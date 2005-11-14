@@ -1,0 +1,86 @@
+{
+    package GCLang::EN;
+
+    use utf8;
+###################################################
+#
+#  Copyright 2005 Tian
+#
+#  This file is part of GCfilms.
+#
+#  GCfilms is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCfilms is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCfilms; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+    
+    use strict;
+    use base 'Exporter';
+
+    our @EXPORT = qw(%lang_GCfilms);
+
+    our %lang_GCfilms = (
+    
+        Description => 'Movies collection',
+        Items => 'Movies',
+    
+        Id => 'Id',
+        Title => 'Title',
+        Date => 'Date',
+        Time => 'Length',
+        Director => 'Director',
+        Country => 'Country',
+        MinimumAge => 'Minimum age',
+        Genre => 'Genre',
+        Image => 'Picture',
+        Original => 'Original title',
+        Actors => 'Cast',
+        Comment => 'Comments',
+        Synopsis => 'Synopsis',
+        Seen => 'Viewed',
+        Number => '# of Media',
+        Rating => 'Rating',
+        Format => 'Media',
+        Url => 'Web page',
+        Place => 'Location',
+        Audio => 'Audio',
+        Video => 'Video format',
+        Trailer => 'Video file',
+        Collection => 'Collection',
+        Rank => 'Rank',
+        Subtitles => 'Subtitles',
+        Borrower => 'Borrower',
+        LendDate => 'Out Since',
+        History => 'Lending History',
+
+        AgeUnrated => 'Unrated',
+        AgeAll => 'All Ages',
+        AgeParent => 'Parental Guidance',
+
+        GroupMain => 'Main items',
+        GroupInfo => 'General',
+        GroupDetails => 'Details',
+        GroupLending => 'Lending',
+
+        Information => 'Information',
+        Languages => 'Language',
+        Language => 'Language',
+        Encoding => 'Encoding',
+
+        FilterAudienceAge => 'Audience age',
+        FilterSeenNo => '_Not Yet Viewed',
+        FilterRatingSelect => 'Rating At _Least...',
+     );
+}
+
+1;

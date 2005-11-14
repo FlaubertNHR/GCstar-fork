@@ -1,0 +1,1955 @@
+package GCGraphicComponents;
+
+###################################################
+#
+#  Copyright 2005 Tian
+#
+#  This file is part of GCfilms.
+#
+#  GCfilms is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCfilms is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCfilms; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+use utf8;
+use Gtk2;
+use GCBorrowings;
+
+use strict;
+
+{
+    package GCShortText;
+    
+    use base "Gtk2::Entry";
+    
+    sub new
+    {
+        my ($proto) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new;
+
+        bless ($self, $class);
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->getValue eq '';
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        return $self->get_text;
+    }
+    
+    sub setValue
+    {
+        my ($self, $value) = @_;
+        $self->set_text($value);
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue('');
+    }
+    
+    sub setWidth
+    {
+        my ($self, $value) = @_;
+        $self->set_width_chars($value);
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        $self->can_focus(!$locked);
+    }
+}
+
+{
+    package GCLongText;
+    
+    use base "Gtk2::ScrolledWindow";
+    
+    sub new
+    {
+        my ($proto) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new;
+    
+        $self->{text} = new Gtk2::TextView;
+        $self->{text}->set_editable(1);
+        $self->{text}->set_wrap_mode('word');
+        $self->set_border_width(0);
+        $self->set_shadow_type('in');
+        $self->set_policy('automatic', 'automatic');
+        #$self->set_size_request(-1,80);
+        $self->add($self->{text});
+
+        bless ($self, $class);
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->getValue eq '';
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        my $buffer = $self->{text}->get_buffer;
+        my $text = $buffer->get_text($buffer->get_start_iter,
+                   $buffer->get_end_iter, 1);
+        $text =~s/\n/<br>/g;
+        return $text;
+    }
+    
+    sub setValue
+    {
+        my ($self, $text) = @_;
+        $text =~s/<br>/\n/g;
+        $self->{text}->get_buffer->set_text($text);
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue('');
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        $self->{text}->can_focus(!$locked);
+    }
+}
+
+{
+    package GCHistoryText;
+    
+    use base "Gtk2::Combo";
+    
+    sub new
+    {
+        my ($proto) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new;
+
+        $self->{history} = {'' => 1};
+
+        bless ($self, $class);
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->getValue eq '';
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        my @children = $self->get_children;
+        return $children[0]->get_text if $children[0];
+    }
+    
+    sub setValue
+    {
+        my ($self, $text) = @_;
+        my @children = $self->get_children;
+        $children[0]->set_text($text);
+    }
+
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue('');
+    }
+    
+    sub setWidth
+    {
+        my ($self, $value) = @_;
+        ($self->get_children)[0]->set_width_chars($value);
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        ($self->get_children)[0]->can_focus(!$locked);
+        ($self->get_children)[1]->set_sensitive(!$locked);
+    }
+    
+    sub addHistory
+    {
+        my $self = shift;
+        my $value = (scalar @_) ? shift : $self->getValue;
+        $value = ucfirst $value;
+        if (!exists $self->{history}->{$value})
+        {
+            my $previousValue = $self->getValue;
+            $self->{history}->{$value} = 1;
+            $self->set_popdown_strings(sort keys %{$self->{history}});
+            $self->setValue($previousValue);
+        }
+    }
+    
+    sub getValues
+    {
+        my $self = shift;
+        my @array = sort keys %{$self->{history}};
+        return \@array;
+    }
+
+    sub setValues
+    {
+        my ($self, $values) = @_;
+        my $previousValue = $self->getValue;
+        $self->set_popdown_strings(@$values);
+        $self->setValue($previousValue);
+        $self->{history}->{$_} = 1 foreach (@$values);
+    }
+}
+
+{
+    package GCNumeric;
+    
+    use base "Gtk2::SpinButton";
+    
+    sub new
+    {
+        my ($proto, $default, $min, $max) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $adj = Gtk2::Adjustment->new($default, $min, $max, 1, 1, 0) ;
+        my $self = $class->SUPER::new($adj, 0, 0);
+        $self->{default} = $default;
+        $self->set_numeric(1);
+
+        bless ($self, $class);
+        return $self;
+    }
+
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->get_text eq '';
+    }
+
+    sub getValue
+    {
+        my $self = shift;
+        return $self->get_text;
+    }
+
+    sub setValue
+    {
+        my ($self, $text) = @_;
+        $self->set_value($text);
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue($self->{default});
+    }
+    
+    sub setWidth
+    {
+        my ($self, $value) = @_;
+        $self->set_width_chars($value);
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        $self->can_focus(!$locked);
+        my $step = ($locked ? 0 : 1);
+        $self->set_increments($step, $step);
+    }
+}
+
+{
+    package GCDate;
+    
+    use base "Gtk2::HBox";
+    
+    sub selectValue
+    {
+        my $self = shift;
+        $self->{dialog} = new GCDateSelectionDialog($self->{parent}->{parent})
+            if ! $self->{dialog};
+        $self->{dialog}->date($self->{entry}->get_text);
+        if ($self->{dialog}->show)
+        {
+            $self->{dialog}->{entry}->set_text($self->{dialog}->date);
+        }
+        $self->{parent}->showMe;
+    }
+
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new;
+        bless ($self, $class);
+        $self->{parent} = $parent;
+        $self->{entry} = Gtk2::Entry->new_with_max_length(10);
+        $self->{entry}->set_width_chars(12);
+        $self->{button} = new Gtk2::Button($parent->{lang}->{PanelDateSelect});
+        $self->{button}->signal_connect('clicked' => sub {
+            $self->selectValue;
+        });
+        $self->pack_start($self->{entry}, 1, 1, 0);
+        $self->pack_start($self->{button}, 1, 1, 0);
+
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->getValue eq '';
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        return $self->{entry}->get_text;
+    }
+
+    sub setValue
+    {
+        my ($self, $text) = @_;
+        $self->{entry}->set_text($text);
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue('');
+    }
+
+    sub setWidth
+    {
+        my ($self, $value) = @_;
+        $self->set_width_chars($value);
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        $self->{entry}->can_focus(!$locked);
+        $self->{button}->set_sensitive(!$locked);
+    }
+}
+
+{
+    package GCFile;
+    
+    use base "Gtk2::HBox";
+    use File::Basename;
+
+    sub selectValue
+    {
+		my $self = shift;
+
+        if (! $self->{dialog})
+        {
+            $self->{dialog} = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelTrailerTitle}, $self->{parent}, 'open');
+        }
+
+		$self->{dialog}->set_filename($self->getValue);
+		my $response = $self->{dialog}->run;
+		if ($response eq 'ok')
+		{
+	        $self->setValue($self->{dialog}->get_filename);
+        }
+        $self->{dialog}->hide;
+        $self->{parent}->showMe;
+    }
+    
+    
+    sub new
+    {
+        my ($proto, $parent, $short) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new;
+        bless ($self, $class);
+        $self->{parent} = $parent;
+        $self->{short} = $short;
+        $self->{entry} = Gtk2::Entry->new;
+        $self->{button} = Gtk2::Button->new_from_stock('gtk-open');
+        $self->{button}->signal_connect('clicked' => sub {
+            $self->selectValue;
+        });
+        $self->pack_start($self->{entry}, 1, 1, 0);
+        $self->pack_start($self->{button}, 0, 0, 0);
+
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->getValue eq '';
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        return $self->{entry}->get_text;
+    }
+
+    sub setValue
+    {
+        my ($self, $text) = @_;
+        $self->{entry}->set_text($text);
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue('');
+    }
+
+    sub setWidth
+    {
+        my ($self, $value) = @_;
+        $self->set_width_chars($value);
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        $self->{entry}->can_focus(!$locked);
+        $self->{button}->set_sensitive(!$locked);
+    }
+}
+
+{
+    package GCButton;
+    
+    use base "Gtk2::Button";
+    
+    sub new
+    {
+        my ($proto, $label) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new($label);
+
+        bless ($self, $class);
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return 0;
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+    }
+    
+    sub setValue
+    {
+        my ($self, $value) = @_;
+        
+        return $value;
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue('');
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        $self->set_sensitive(!$locked);
+    }
+}
+
+{
+    package GCCheckBox;
+    
+    use base "Gtk2::CheckButton";
+    
+    sub new
+    {
+        my ($proto, $label) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new($label);
+
+        bless ($self, $class);
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return 0;
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        return 1 if ($self->get_active);
+        return 0;
+    }
+    
+    sub setValue
+    {
+        my ($self, $value) = @_;
+        $self->set_active($value);
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue(0);
+    }
+
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        $self->set_sensitive(!$locked);
+    }
+}
+
+{
+    package GCCheckBoxWithIgnore;
+    
+    use base "Gtk2::HBox";
+    
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new(0,0);
+        bless ($self, $class);
+        
+        $self->{check}->[0] = new  Gtk2::RadioButton(undef,$parent->{lang}->{CheckUndef});
+        $self->{group} = $self->{check}->[0]->get_group;
+        $self->{check}->[1] = new  Gtk2::RadioButton($self->{group},$parent->{lang}->{CheckNo});
+        $self->{check}->[2] = new  Gtk2::RadioButton($self->{group},$parent->{lang}->{CheckYes});
+        
+        $self->pack_start($self->{check}->[0], 0, 0, 10);
+        $self->pack_start($self->{check}->[1], 0, 0, 10);
+        $self->pack_start($self->{check}->[2], 0, 0, 10);
+        
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->{check}->[0]->get_active;
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        my $i = 0;
+        foreach (@{$self->{check}})
+        {
+            last if $self->{check}->[$i]->get_active;
+            $i++;
+        }
+        $i--;
+        return $i;
+    }
+    
+    sub setValue
+    {
+        my ($self, $value) = @_;
+        $self->{check}->[$value + 1]->set_active(1);
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue(-1);
+    }
+
+    sub lock
+    {
+        my ($self, $locked) = @_;
+
+        $self->set_sensitive(!$locked);
+    }
+}
+
+{
+    package GCSingleList;
+
+    use base "Gtk2::HBox";
+
+    sub new
+    {
+        my ($proto, $label) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new(0,0);
+
+        $self->{history} = {'' => 1};
+
+        $self->{box} = new Gtk2::VBox(0,0);
+        $self->{list} = new Gtk2::SimpleList($label => 'text');
+        my $scroll = new Gtk2::ScrolledWindow;
+        $scroll->set_policy ('automatic', 'automatic');
+        $scroll->set_shadow_type('etched-in');
+        $scroll->set_size_request(-1, 120);
+        $scroll->add($self->{list});
+        $self->{box}->pack_start($scroll, 1, 1, 2);
+        $self->{entry} = Gtk2::Combo->new;
+		my @children = $self->{entry}->get_children;
+		$children[0]->set_width_chars(12);
+        $self->{addButton} = Gtk2::Button->new_from_stock('gtk-add');
+        my $tmpWidget = $self->{addButton};
+        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
+        ($tmpWidget->get_children)[1]->destroy;
+        $self->{addButton}->signal_connect('clicked' => sub {
+            my $item = ($self->{entry}->get_children)[0]->get_text;
+            push @{$self->{list}->{data}}, [$item];
+        });
+        $self->{removeButton} = Gtk2::Button->new_from_stock('gtk-remove');
+        $tmpWidget = $self->{removeButton};
+        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
+        ($tmpWidget->get_children)[1]->destroy;
+        $self->{removeButton}->signal_connect('clicked' => sub {
+            my @idx = $self->{list}->get_selected_indices;
+            my $selected = $idx[0];
+            splice @{$self->{list}->{data}}, $selected, 1;
+            $selected-- if ($selected >= scalar(@{$self->{list}->{data}}));
+            $selected = 0 if $selected < 0 ;
+            $self->{list}->select($selected);
+        });
+		my $hboxActions = new Gtk2::HBox(0,0);
+		$hboxActions->pack_start($self->{entry}, 0, 0, 6);
+		$hboxActions->pack_start($self->{addButton}, 0, 0, 6);
+		$hboxActions->pack_start($self->{removeButton}, 0, 0, 6);
+		$self->{box}->pack_start($hboxActions, 1, 1, 6);
+
+        $self->pack_start($self->{box},1,0,0);
+
+        bless ($self, $class);
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->getValue eq '';
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        my $result = '';
+
+        foreach (@{$self->{list}->{data}})
+        {
+            $result .= $_->[0].',';
+        }
+
+        $result =~ s/,$//;
+        my $formated = shift;
+        if ($formated)
+        {
+            $result =~ s/,([^ ])/, $1/g;
+        }
+        return $result;
+    }
+    
+    sub setValue
+    {
+        my ($self, $value) = @_;
+
+        @{$self->{list}->{data}} = ();
+        my @values = split m/,/, $value;
+        foreach (@values)
+        {
+            push @{$self->{list}->{data}}, [$_];
+        }
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue('');
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        $self->{addButton}->set_sensitive(!$locked);
+        $self->{removeButton}->set_sensitive(!$locked);
+        ($self->{entry}->get_children)[0]->can_focus(!$locked);
+        ($self->{entry}->get_children)[1]->set_sensitive(!$locked);
+    }
+
+    sub addHistory
+    {
+        my $self = shift;
+        my $value = (scalar @_) ? shift : $self->getValue;
+        my @values = split /,/, $value;
+        my $added = 0;
+        
+        foreach (@values)
+        {
+            my $tmp = ucfirst $_;
+            if (!exists $self->{history}->{$tmp})
+            {
+                $self->{history}->{$tmp} = 1;
+                $added = 1;
+            }
+        }
+        if ($added)
+        {
+            $self->{entry}->set_popdown_strings(sort keys %{$self->{history}});
+        }
+    }
+
+    sub getValues
+    {
+        my $self = shift;
+        my @array = sort keys %{$self->{history}};
+        return \@array;
+    }
+    
+    sub setValues
+    {
+        my ($self, $values) = shift;
+        my $previousValue = $self->getValue;
+        $self->set_popdown_strings(@$values);
+        $self->setValue($previousValue);
+        $self->{history}->{$_} = 1 foreach (@$values);
+    }
+}
+
+{
+    package GCDoubleList;
+    
+    use base "Gtk2::HBox";
+    
+    sub new
+    {
+        my ($proto, $label1, $label2) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new(0,0);
+
+        $self->{histories} = [{'' => 1}, {'' => 1}];
+
+        $self->{box} = new Gtk2::VBox(0,0);
+        $self->{list} = new Gtk2::SimpleList($label1 => 'text',
+                                             $label2 => 'text');
+        $self->{list}->get_column(0)->set_resizable(1);
+        my $scroll = new Gtk2::ScrolledWindow;
+        $scroll->set_policy ('automatic', 'automatic');
+        $scroll->set_shadow_type('etched-in');
+        $scroll->set_size_request(-1, 120);
+        $scroll->add($self->{list});
+        $self->{box}->pack_start($scroll, 1, 1, 2);
+        $self->{entries}->[0] = Gtk2::Combo->new;
+		my @children = $self->{entries}->[0]->get_children;
+		$children[0]->set_width_chars(12);
+        $self->{entries}->[1] = Gtk2::Combo->new;
+		@children = $self->{entries}->[1]->get_children;
+		$children[0]->set_width_chars(12);
+        $self->{addButton} = Gtk2::Button->new_from_stock('gtk-add');
+        my $tmpWidget = $self->{addButton};
+        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
+        ($tmpWidget->get_children)[1]->destroy;
+        $self->{addButton}->signal_connect('clicked' => sub {
+            my $item1 = ($self->{entries}->[0]->get_children)[0]->get_text;
+            my $item2 = ($self->{entries}->[1]->get_children)[0]->get_text;
+            push @{$self->{list}->{data}}, [$item1, $item2];
+        });
+        $self->{removeButton} = Gtk2::Button->new_from_stock('gtk-remove');
+        $tmpWidget = $self->{removeButton};
+        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
+        ($tmpWidget->get_children)[1]->destroy;
+        $self->{removeButton}->signal_connect('clicked' => sub {
+            my @idx = $self->{list}->get_selected_indices;
+            my $selected = $idx[0];
+            splice @{$self->{list}->{data}}, $selected, 1;
+            $selected-- if ($selected >= scalar(@{$self->{list}->{data}}));
+            $selected = 0 if $selected < 0 ;
+            $self->{list}->select($selected);
+        });
+		my $hboxActions = new Gtk2::HBox(0,0);
+		$hboxActions->pack_start($self->{entries}->[0], 0, 0, 6);
+		$hboxActions->pack_start($self->{entries}->[1], 0, 0, 6);
+		$hboxActions->pack_start($self->{addButton}, 0, 0, 6);
+		$hboxActions->pack_start($self->{removeButton}, 0, 0, 6);
+		$self->{box}->pack_start($hboxActions, 1, 1, 6);
+
+        $self->pack_start($self->{box},1,0,0);
+
+        bless ($self, $class);
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->getValue eq '';
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        my $result = '';
+
+        foreach (@{$self->{list}->{data}})
+        {
+            $result .= $_->[0].';'.$_->[1].',';
+        }
+
+        $result =~ s/,$//;
+        
+        my $formated = shift;
+        if ($formated)
+        {
+            $result =~ s/;(.*?)(,|$)/$2/g;
+            $result =~ s/,([^ ])/, $1/g;
+        }
+        
+        return $result;
+    }
+    
+    sub setValue
+    {
+        my ($self, $value) = @_;
+
+        @{$self->{list}->{data}} = ();
+        my @values = split m/,/, $value;
+        foreach (@values)
+        {
+            my @items = split m/;/;
+            push @{$self->{list}->{data}}, [$items[0], $items[1]];
+        }
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue('');
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        $self->{addButton}->set_sensitive(!$locked);
+        $self->{removeButton}->set_sensitive(!$locked);
+        ($self->{entries}->[0]->get_children)[0]->can_focus(!$locked);
+        ($self->{entries}->[0]->get_children)[1]->set_sensitive(!$locked);
+        ($self->{entries}->[1]->get_children)[0]->can_focus(!$locked);
+        ($self->{entries}->[1]->get_children)[1]->set_sensitive(!$locked);
+    }
+
+    sub addHistory
+    {
+        my $self = shift;
+        my $value = (scalar @_) ? shift : $self->getValue;
+        my @values = split /,/, $value;
+        my @added = (0,0);
+
+        foreach (@values)
+        {
+            my @items = split m/;/;
+            my $i = 0;
+            foreach my $item(@items)
+            {
+                my $tmp = ucfirst $item;
+                if (!exists $self->{histories}->[$i]->{$tmp})
+                {
+                    $self->{histories}->[$i]->{$tmp} = 1;
+                    $added[$i] = 1;
+                }
+                $i++;
+            }
+        }
+        my $j = 0;
+        foreach (@{$self->{histories}})
+        {
+            $self->{entries}->[$j]->set_popdown_strings(sort keys %$_)
+                if $added[$j];
+            $j++;
+        }
+    }
+
+#    sub getValues
+#    {
+#        my $self = shift;
+#        my @array = sort keys %{$self->{history}};
+#        return \@array;
+#    }
+#    
+#    sub setValues
+#    {
+#        my ($self, $values) = shift;
+#        my $previousValue = $self->getValue;
+#        $self->set_popdown_strings(@$values);
+#        $self->setValue($previousValue);
+#        $self->{history}->{$_} = 1 foreach (@$values);
+#    }
+}
+
+{
+    package GCItemImage;
+    
+    use base "Gtk2::Image";
+    use File::Spec;
+    use File::Basename;
+    
+    sub new
+    {
+        my ($proto, $options, $defaultImage, $fixedSize, $width, $height) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = Gtk2::Image->new_from_file($defaultImage);
+        $self->{options} = $options;
+        $self->{defaultImage} = $defaultImage;
+        $self->{displayedImage} = '';
+        $self->{fixedSize} = $fixedSize;
+        bless ($self, $class);
+        if ($width && $height)
+        {
+            $self->{width} = $width;
+            $self->{height} = $height;
+        }
+        else
+        {
+            $self->{width} = 120;
+            $self->{height} = 160;
+        }
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->getValue eq '';
+    }
+    
+    sub setValue
+    {
+        my ($self, $displayedImage) = @_;
+        $self->{displayedImage} = $displayedImage;
+        
+        $displayedImage = GCUtils::getDisplayedImage($displayedImage,
+                                                     $self->{defaultImage},
+                                                     $self->{options}->file);
+        my $pixbuf;
+        eval
+        {
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
+        };
+        if ($@)
+        {
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{defaultImage});
+        }
+        $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $self->{width}, $self->{height});
+        $self->set_from_pixbuf($pixbuf);
+        $self->set_size_request($self->{width}, $self->{height}) if $self->{fixedSize};
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        return $self->{displayedImage};
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue('');
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    }
+}
+
+{
+    package GCImageButton;
+
+    use base "Gtk2::Button";
+    
+    sub clearImage
+    {
+		my $self = shift;
+
+        my $previous = $self->{parent}->getAsHash;
+        my $imagePrefix = $self->{parent}->{parent}->{imagePrefix};
+        if ($self->{imageFile} =~ /(\/|\\)$imagePrefix[0-9]*\./)
+        {
+            $self->{parent}->{parent}->{items}->markToBeRemoved($self->{imageFile});
+        }
+        $self->image('');
+        my $new = $self->getAsHash;
+        $self->{parent}->{parent}->{moviesList}->changeCurrent($previous, $new);
+    }
+
+    sub changeImage
+    {
+		my $self = shift;
+
+        return 0 if $self->{parent}->{parent}->{locked};
+
+        if (! $self->{imageDialog})
+        {
+            $self->{imageDialog} = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelImageTitle}, $self->{parent}->{parent}, 'open');
+            $self->{imageDialog}->setWithImagePreview(1);    
+        }
+
+		$self->{imageDialog}->set_filename($self->getValue);
+		my $response = $self->{imageDialog}->run;
+		if ($response eq 'ok')
+		{
+	        if ($self->{imageDialog}->get_filename ne $self->{imageFile})
+            {
+                my $imagePrefix = $self->{parent}->{parent}->{imagePrefix};
+                if ($self->{imageFile} =~ /(\/|\\)$imagePrefix[0-9]*\./)
+                {
+                    $self->{parent}->{parent}->{items}->markToBeRemoved($self->{imageFile});
+                }
+            }
+            my $image = $self->{parent}->{parent}->transformPicturePath($self->{imageDialog}->get_filename);
+            my $previous = $self->{parent}->getAsHash;
+            $self->setValue($image);
+            my $new = $self->{parent}->getAsHash;
+            $self->{parent}->{parent}->{moviesList}->changeCurrent($previous, $new);
+        }
+        $self->{imageDialog}->hide;
+        $self->{parent}->showMe;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->getValue eq '';
+    }
+    
+    sub setValue
+    {
+        my ($self, $value) = @_;
+        $self->{img}->setValue($value);
+    }
+
+    sub getValue
+    {
+        my $self = shift;
+        return $self->{img}->getValue;
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->setValue('');
+    }
+
+    sub new
+    {
+        my ($proto, $parent, $img) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new;
+        bless ($self, $class);
+
+        $self->add($img);
+        $self->{img} = $img;
+        $self->set_size_request(130,170);
+
+        $self->{parent} = $parent;
+        $self->{tooltips} = $parent->{parent}->{tooltips};
+
+        $self->{tooltips}->set_tip($self, $parent->{lang}->{PanelImageTip});
+        $self->{imgContext} = new Gtk2::Menu;
+        $self->{imgContext}->append(Gtk2::TearoffMenuItem->new());
+        my $itemClear = Gtk2::ImageMenuItem->new_from_stock('gtk-clear',undef);
+        $itemClear->signal_connect("activate" , sub {
+            $self->clearImage;
+        });
+        $self->{imgContext}->append($itemClear);
+        my $itemOpen = Gtk2::ImageMenuItem->new_from_stock('gtk-open',undef);
+        $itemOpen->signal_connect("activate" , sub {
+            $self->changeImage;
+        });
+        $self->{imgContext}->append($itemOpen);
+        $self->{imgContext}->show_all;
+        $self->signal_connect('clicked' => sub {
+            $self->changeImage
+        });
+        $self->signal_connect('button_press_event' => sub {
+            my ($widget, $event) = @_;
+            return 0 if $self->{locked} || ($event->button ne 3);
+            $self->{imgContext}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            return 0;
+        });
+
+        return $self;
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        $self->set_sensitive(!$locked);
+    }
+}
+
+{
+    package GCMenuList;
+    use base "Gtk2::OptionMenu";
+
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        my $idx = $self->get_history;
+        $idx-- if $idx >= $self->{separatorPosition};
+        return $self->{'values'}->[$idx]->{displayed} eq '';
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+
+        my $result = 0;
+
+        my $idx = $self->get_history;
+        $idx-- if $idx >= $self->{separatorPosition};
+        $result = $self->{'values'}->[$idx]->{value} if $idx > -1;
+        return $result;
+    }
+
+    sub setValue
+    {
+        my ($self, $value) = @_;
+
+        $value = 0 if !$value;
+
+        my $i = 0;
+        if ($value)
+        {
+    		foreach (@{$self->{'values'}})
+            {
+                 last if $_->{value} eq $value;
+                $i++ if $i == $self->{separatorPosition};
+                $i++;
+            }
+        }
+        $self->set_history($i);
+    }
+
+    sub clear
+    {
+        my $self = shift;
+        $self->set_history(0);
+    }
+
+    sub lock
+    {
+        my ($self, $locked) = @_;
+        
+        $self->set_sensitive(!$locked);
+    }
+    
+    sub setValues
+    {
+        my ($self, $values, $separatorPosition) = @_;
+        
+        $self->{'values'} = $values;
+        $self->{separatorPosition} = $separatorPosition || 9999;
+ 
+        if ($self->{menu})
+        {
+            $self->remove_menu;
+            $self->{menu}->destroy;
+        }
+        
+		$self->{menu} = new Gtk2::Menu();
+        my $i = 0;
+		foreach (@$values)
+		{
+            $self->{menu}->append(Gtk2::SeparatorMenuItem->new) if $i == $self->{separatorPosition};
+		    my $item = Gtk2::MenuItem->new_with_label($_->{displayed});
+		    $self->{menu}->append($item);
+		    $i++;
+		}
+
+        $self->set_menu($self->{menu});
+        $self->{menu}->show_all;
+    }
+    
+    sub new
+    {
+        my ($proto, $values, $separatorPosition) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new;
+
+        bless ($self, $class);
+
+        $self->setValues($values, $separatorPosition) if $values;
+        
+        return $self;
+    }
+}
+
+
+{
+    package GCColourLabel;
+    
+    use base "Gtk2::EventBox";
+
+    sub new
+    {
+        my ($proto, $color) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new;
+
+        bless ($self, $class);
+    
+        $self->modify_bg('normal', $color);
+        $self->{label} = Gtk2::Label->new;
+        $self->{label}->show;
+        $self->{hboxFill} = new Gtk2::HBox(0,0);
+        $self->{hboxFill}->pack_start($self->{label},1,1,0);
+        $self->add($self->{hboxFill});
+
+        return $self;
+    }
+
+    sub set_markup
+    {
+        my ($self, $text) = @_;
+        
+        $text =~ s/&/&amp;/g;
+        $self->{label}->set_markup($text);
+    }
+
+    sub AUTOLOAD
+    {
+        my $self = shift;
+        my $name = our $AUTOLOAD;
+        return if $name =~ /::DESTROY$/;
+        $name =~ s/.*?::(.*)/$1/;
+        $self->{label}->$name(@_);
+    }
+}
+
+{
+    package GCDialogHeader;
+    
+    use base "Gtk2::HBox";
+    
+    sub new
+    {
+        my ($proto, $text, $imageStock, $logosDir) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new;
+
+        bless ($self, $class);
+        
+        $self->{label} = new Gtk2::Label;
+        $self->{label}->set_markup("<span size='large' weight='bold'>$text</span>");
+        $self->{label}->set_alignment(0,0.5);
+        
+        if (-f $logosDir.$imageStock.'.png')
+        {
+            $self->{image} = Gtk2::Image->new_from_file($logosDir.$imageStock.'.png');
+            $self->pack_start($self->{image},0,1,5);
+        }
+        
+        $self->pack_start($self->{label},0,1,5);
+        
+        return $self;
+    }
+}
+
+{
+    package GCImageBox;
+    
+    use base "Gtk2::VBox";
+    
+    sub new_from_file
+    {
+        my ($proto, $imageFile, $label) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new();
+
+        bless ($self, $class);
+
+        my $image = Gtk2::Image->new_from_file($imageFile);
+        $self->init($image, $label);
+        
+        return $self;
+    }
+    sub new_from_stock
+    {
+        my ($proto, $stockId, $label) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new();
+
+        bless ($self, $class);
+
+        my $image = Gtk2::Image->new_from_stock($stockId, 'large-toolbar');
+        $self->init($image, $label);
+         
+        return $self;        
+    }
+    
+    sub init
+    {
+        my ($self, $image, $label) = @_;
+        
+        $self->{label} = new Gtk2::Label($label);
+        
+        $self->pack_start($image, 0, 0, 0);
+        $self->pack_start($self->{label}, 0, 0, 0);
+        
+        $self->show_all;
+    }
+}
+
+{
+    package GCMenuBar;
+    use base "Gtk2::MenuBar";
+
+    use GCExport;
+    use GCImport;
+
+    sub addHistoryMenu
+    {
+        my $self = shift;
+        my $parent = $self->{parent};
+
+        $parent->{options}->historysize (5) if $parent->{options}->historysize eq "";
+        $parent->{options}->history ("none|" x ($parent->{options}->historysize - 1) . "none") if $parent->{options}->history eq "";
+
+        my @tmpHistory = split(/\|/, $parent->{options}->history);
+        my $current_size = scalar @tmpHistory;
+        if ($current_size < $parent->{options}->historysize)
+        {
+            $parent->{options}->history ($parent->{options}->history . "|none" x ($parent->{options}->historysize - $current_size));
+        }
+        elsif ($current_size > $parent->{options}->historysize)
+        {
+            my $size = $parent->{options}->historysize - 1;
+            (my $history = $parent->{options}->history) =~ s/^((?:[^\|]*\|){$size})?([^\|]*)\|.*$/$1$2/;
+            $parent->{options}->history ($history);
+        }
+
+        my @history_array = split /\|/, $parent->{options}->history;
+        foreach my $filename(@history_array)
+        {
+            next if $filename eq "none";
+            next if $filename eq "";
+            my $item = Gtk2::MenuItem->new_with_label($filename);
+            $item->signal_connect ("activate" => sub {
+						$parent->openFile($filename);
+					});
+            $self->{menuHistory}->append($item);
+            $item->show();
+        }
+        $self->{menuHistoryItem}->set_submenu($self->{menuHistory});
+    }
+
+    sub initFilters
+    {
+        my ($self, $seen, $borrower, $type, $rating, $age) = @_;
+
+        # TODO Make something generic to init filters from search dialog values
+		
+#		$self->{parent}->{menubar}->{deactivateFilters} = 1;
+#		
+#		$self->{menuSeen}->set_active($seen + 1);
+#		$self->{menuSeen}->get_active->set_active(1);
+#
+#        $self->{menuRating}->set_active(($rating > 0) ? 1 : 0);
+#		$self->{menuRating}->get_active->set_active(1);
+#
+#        $self->{menuAge}->set_active(0) if $age < 2;
+#        $self->{menuAge}->set_active(1) if ($age > 1) && ($age < 5);
+#        $self->{menuAge}->set_active(2) if ($age > 4) && ($age < 8);
+#        $self->{menuAge}->set_active(3) if $age > 7;
+#        $self->{menuAge}->get_active->set_active(1);
+#
+#        my @children = $self->{menuCategories}->get_children;
+#        my $idx = 0;
+#        foreach (@children)
+#        {
+#            last if $_->child->get_label eq $type;
+#            $idx++;
+#        }
+#        $self->{menuCategories}->set_active($idx);
+#        $self->{menuCategories}->get_active->set_active(1);
+#
+#        $idx = 0;
+#        $idx = 1 if $borrower eq 'none';
+#        $self->{menuBorrowing}->set_active($idx);
+#        $self->{menuBorrowing}->get_active->set_active(1);
+#
+#		$self->{parent}->{menubar}->{deactivateFilters} = 0;
+    }
+    
+    sub createFilters
+    {
+        my ($self, $model, $fieldsInfo) = @_;
+        
+        foreach (@{$self->{existingFilters}})
+        {
+            $self->{menuDisplay}->remove($_);
+        }
+        
+        $self->{existingFilters} = [];
+        $self->{model} = $model;
+        $self->{fieldsInfo} = $fieldsInfo;
+        foreach my $filter(@{$model->{filters}})
+        {
+            next if $filter->{quick} ne 'true';
+            my $field = $filter->{field};
+            $self->{'menuFilter'.$field} = Gtk2::Menu->new();
+            
+            my $all = Gtk2::RadioMenuItem->new_with_mnemonic(undef,$self->{parent}->{lang}->{MenuNoFilter});
+            $self->{'group'.$field} = $all->get_group();
+            $self->{'menuFilter'.$field}->append($all);
+            $all->signal_connect('activate' => sub {
+                $self->changeFilter(shift, $field, '');
+            });
+
+            if (($fieldsInfo->{$field}->{type} eq 'history text') ||
+                ($fieldsInfo->{$field}->{type} eq 'single list'))
+            {
+                $self->{dynamicFilters}->{$field} = 1;
+                $self->checkFilter($field);
+            }
+            elsif ($fieldsInfo->{$field}->{type} eq 'checkbox')
+            {
+                if (($filter->{'values'} eq 'on') || ($filter->{'values'} eq 'both'))
+                {
+                    my $on = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field},
+                                                                    $model->getDisplayedText($filter->{labelon}));
+                    $self->{'menuFilter'.$field}->append($on);
+                    $on->signal_connect('activate' => sub {
+                        $self->changeFilter(shift, $field, 1);
+                    });
+                }
+                if (($filter->{'values'} eq 'off') || ($filter->{'values'} eq 'both'))
+                {
+                    my $off = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field},
+                                                                     $model->getDisplayedText($filter->{labeloff}));
+                    $self->{'menuFilter'.$field}->append($off);
+                    $off->signal_connect('activate' => sub {
+                        $self->changeFilter(shift, $field, 0);
+                    });
+                }
+            }
+            elsif ($fieldsInfo->{$field}->{type} eq 'menu list')
+            {
+                my $i = 0;
+                foreach my $valueInfo(@{$model->getValues($fieldsInfo->{$field}->{'values'})})
+                {
+                    $self->{'menuFilter'.$field}->append(Gtk2::SeparatorMenuItem->new)
+                        if $fieldsInfo->{$field}->{separator} == $i;
+                    $i++;
+                    next if $valueInfo->{displayed} eq '';
+                    my $item = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field},
+                                                                      $valueInfo->{displayed});
+                    $self->{'menuFilter'.$field}->append($item);
+                    $item->signal_connect('activate' => sub {
+                        $self->changeFilter(shift, $field, $valueInfo->{value});
+                    });
+                }
+            }
+             elsif ($fieldsInfo->{$field}->{type} eq 'number')
+            {
+                my $item = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field},
+                                                                  $model->getDisplayedText($filter->{labelselect}));
+                $self->{'menuFilter'.$field}->append($item);
+                $item->signal_connect('activate' => sub {
+                    my $widget = shift;
+                    return if ! $widget->get_active;
+                    my $dialog = new GCNumberEntryDialog($self->{parent},
+                                                         $model->getDisplayedText($filter->{labelselect}),
+                                                         $fieldsInfo->{$field}->{min},
+                                                         $fieldsInfo->{$field}->{max});
+                    $self->changeFilter($widget, $field, $dialog->getUserValue);
+                });
+            }
+            
+            my $label = $fieldsInfo->{$field}->{displayed};
+            $label = $model->getDisplayedText($filter->{label}) if $filter->{label};            
+            $self->{'item'.$field} = Gtk2::MenuItem->new_with_mnemonic($label);
+            $self->{'item'.$field}->set_submenu($self->{'menuFilter'.$field});
+            $self->{menuDisplay}->append($self->{'item'.$field});
+            $self->{'item'.$field}->show_all;
+            
+            push @{$self->{existingFilters}}, $self->{'item'.$field}
+        }
+    }
+    
+    sub checkFilter
+    {
+        my ($self, $field) = @_;
+
+        return if ! exists $self->{dynamicFilters}->{$field};
+        
+        $self->{deactivated} = 1;
+        my $values = $self->{parent}->{panel}->getValues($field);
+        my $current = $self->{'menuFilter'.$field}->get_active->child->get_label;
+        my $first = 1;
+        foreach ($self->{'menuFilter'.$field}->get_children)
+        {
+            if ($first)
+            {
+                $first = 0;
+                $_->set_active(1);
+            }
+            else
+            {
+                $self->{'menuFilter'.$field}->remove($_);
+            }
+        }
+        my $active = 0;
+        my $i = 0;
+        foreach (@$values)
+        {
+            next if !$_;
+            my $item = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field}, $_);
+            $self->{'menuFilter'.$field}->append($item);
+            my $value = $_;
+            $item->signal_connect('activate' => sub {
+                $self->changeFilter(shift, $field, $value);
+            });
+            if ($_ eq $current)
+            {
+                $item->set_active(1);
+                $active = $i + 1;
+            }
+            $i++;
+        }
+        $self->{'menuFilter'.$field}->show_all;
+        $self->{'menuFilter'.$field}->set_active($active);
+
+        $self->{deactivated} = 0;
+    }
+    
+    sub changeFilter
+    {
+        my ($self, $widget, $filter, $value) = @_;
+        return if $self->{deactivated};
+        return if ! $widget->get_active;
+        $self->{parent}->setFilter($filter, $value);
+    }
+    
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new();
+
+        $self->{parent} = $parent;
+        $self->{accel} = Gtk2::AccelGroup->new();
+
+        $self->{menuFile} = Gtk2::Menu->new();
+
+        my $fto = Gtk2::TearoffMenuItem->new();
+        $self->{menuFile}->append($fto);
+
+        my $newmovie = Gtk2::ImageMenuItem->new_from_stock('gtk-add', $self->{accel});
+        $self->{menuFile}->append($newmovie);
+        $newmovie->signal_connect ("activate" => sub {
+            $self->{parent}->newMovie;
+        });
+
+
+        my $savedb = Gtk2::ImageMenuItem->new_from_stock('gtk-save', $self->{accel});
+        $self->{menuFile}->append($savedb);
+        $savedb->signal_connect ("activate" => sub {
+            $self->{parent}->saveList;
+        });
+
+        $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
+        #my $newdb = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuNewList});
+        my $newdb = Gtk2::ImageMenuItem->new_from_stock('gtk-new', $self->{accel});
+        $newdb->signal_connect ("activate" => sub {
+            $self->{parent}->newList;
+        });
+        $self->{menuFile}->append($newdb);
+        my $saveasdb = Gtk2::ImageMenuItem->new_from_stock('gtk-save-as', $self->{accel});
+        $saveasdb->signal_connect ("activate" => sub {
+            $self->{parent}->saveAs;
+        });
+        $self->{menuFile}->append($saveasdb);
+        my $opendb = Gtk2::ImageMenuItem->new_from_stock('gtk-open', $self->{accel});
+        $opendb->signal_connect ("activate" => sub {
+            $self->{parent}->openList;
+        });
+        $self->{menuFile}->append($opendb);
+
+       	$self->{menuHistoryItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuHistory});
+        $self->{menuHistory} = Gtk2::Menu->new();
+    		addHistoryMenu($self);
+        $self->{menuFile}->append($self->{menuHistoryItem});
+
+        $self->{playSeparator} = Gtk2::SeparatorMenuItem->new;
+        $self->{menuFile}->append($self->{playSeparator});
+
+        $self->{play} = Gtk2::ImageMenuItem->new_from_stock('gtk-media-play', $self->{accel});
+        $self->{play}->signal_connect ("activate" => sub {
+            $self->{parent}->playTrailer;
+        });
+        $self->{menuFile}->append($self->{play});
+        
+        $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
+
+        my $lend = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuLend});
+        $lend->signal_connect ("activate" => sub {
+            $self->{parent}->showBorrowed;
+        });
+        $self->{menuFile}->append($lend);
+                
+        #my $importItem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuImport});
+        my $importItem = Gtk2::ImageMenuItem->new_from_stock('gtk-convert', $self->{accel});
+        $self->{menuImport} = Gtk2::Menu->new();        
+        foreach my $importer(@GCImport::importersArray)
+        {
+            my $item = Gtk2::MenuItem->new_with_mnemonic($importer->getName($parent));
+            $item->signal_connect ("activate" => sub {
+                    $self->{parent}->import($importer);
+                });
+            $self->{menuImport}->append($item);
+        }        
+        $importItem->set_submenu($self->{menuImport});
+        $self->{menuFile}->append($importItem);        
+
+        #my $exportItem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuExport});
+        my $exportItem = Gtk2::ImageMenuItem->new_from_stock('gtk-revert-to-saved', $self->{accel});
+        $self->{menuExport} = Gtk2::Menu->new();        
+        foreach my $exporter(@GCExport::exportersArray)
+        {
+            my $item = Gtk2::MenuItem->new_with_mnemonic($exporter->getName);
+            $item->signal_connect ("activate" => sub {
+                    $self->{parent}->export($exporter);
+                });
+            $self->{menuExport}->append($item);
+        }        
+        $exportItem->set_submenu($self->{menuExport});
+        $self->{menuFile}->append($exportItem);        
+
+        $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
+
+        my $leave = Gtk2::ImageMenuItem->new_from_stock('gtk-quit', $self->{accel});
+        $self->{menuFile}->append($leave);
+        $leave->signal_connect("activate" ,sub {
+            $self->{parent}->leave;
+        });
+
+        my $fileitem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuFile});
+        $fileitem->set_submenu($self->{menuFile});
+
+        $self->append($fileitem);
+
+		#Edit menu
+		#Container creation
+		$self->{menuEdit} = Gtk2::Menu->new();
+		my $eto = Gtk2::TearoffMenuItem->new();
+        $self->{menuEdit}->append($eto);
+
+		my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd', $self->{accel});
+        $duplicateItem->signal_connect("activate" , sub {
+            $self->{parent}->duplicateMovie;
+        });
+        $self->{menuEdit}->append($duplicateItem);
+
+		my $deleteCurrentItem = Gtk2::ImageMenuItem->new_from_stock('gtk-delete', $self->{accel});
+        $deleteCurrentItem->signal_connect("activate" , sub {
+            $self->{parent}->deleteCurrentMovie;
+        });
+        $self->{menuEdit}->append($deleteCurrentItem);
+
+		my $lockMoviesItem = Gtk2::CheckMenuItem->new_with_mnemonic($parent->{lang}->{MenuEditLockMovies});
+		$self->{menuEdit}->append($lockMoviesItem);
+	 	$lockMoviesItem->set_active($parent->{options}->lockPanel);
+ 		$lockMoviesItem->signal_connect("activate" , sub {
+						my $parent = $self;
+						my $self = shift;
+						$parent->{parent}->{panel}->changeState($parent->{parent}->{panel}, $self->get_active());
+						$parent->{parent}->{options}->lockPanel($self->get_active());
+						$self->toggled();
+			},$lockMoviesItem);
+		$self->{menuEditLockMoviesItem}=$lockMoviesItem;
+		$lockMoviesItem->{parent}=$self->{menuEdit};
+
+		my $edititem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEdit});
+        $edititem->set_submenu($self->{menuEdit});
+        $self->append($edititem);
+
+        $self->{menuDisplay} = Gtk2::Menu->new();
+
+        my $dto = Gtk2::TearoffMenuItem->new();
+        $self->{menuDisplay}->append($dto);
+
+        my $allMovies = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuViewAllMovies});
+        $allMovies->signal_connect("activate" , sub {
+                $self->selectAll;
+        });
+        $self->{menuDisplay}->append($allMovies);
+
+        my $search = Gtk2::ImageMenuItem->new_from_stock('gtk-find', $self->{accel});
+        $search->signal_connect("activate" , sub {
+                $self->{parent}->search('all');
+        }); 
+        $self->{menuDisplay}->append($search);
+
+
+        $self->{menuDisplay}->append(new Gtk2::SeparatorMenuItem);
+        
+#        $self->{menuBorrowing} = Gtk2::Menu->new();
+#        my $allBorrowed = Gtk2::RadioMenuItem->new_with_mnemonic(undef,$parent->{lang}->{MenuAllMovies});
+#        $self->{menuBorrowing}->append($allBorrowed);
+#        $allBorrowed->signal_connect("activate" ,\&on_borrowedChange, $self);
+#        $self->{borrowedGroup} = $allBorrowed->get_group();
+#        my $notBorrowed = Gtk2::RadioMenuItem->new_with_mnemonic($self->{borrowedGroup},$parent->{lang}->{MenuNotBorrowed});
+#        $self->{menuBorrowing}->append($notBorrowed);
+#        $notBorrowed->signal_connect("activate" ,\&on_borrowedChange, $self);
+#        my $isBorrowed = Gtk2::RadioMenuItem->new_with_mnemonic($self->{borrowedGroup},$parent->{lang}->{MenuBorrowed});
+#        $self->{menuBorrowing}->append($isBorrowed);
+#        $isBorrowed->signal_connect("activate" ,\&on_borrowedChange, $self);
+#        $self->{borrowedItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBorrowing});
+#        $self->{borrowedItem}->set_submenu($self->{menuBorrowing});
+#        $self->{menuDisplay}->append($self->{borrowedItem});
+
+        $self->{displayItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDisplay});
+        $self->{displayItem}->set_submenu($self->{menuDisplay});
+
+        $self->append($self->{displayItem});
+
+        $self->{menuConfig} = Gtk2::Menu->new();
+        my $cto = Gtk2::TearoffMenuItem->new();
+        $self->{menuConfig}->append($cto);
+        my $options = Gtk2::ImageMenuItem->new_from_stock('gtk-preferences',$self->{accel});
+        $options->signal_connect("activate" , sub {
+            my ($widget, $window) = @_;
+            $window->options;
+        }, $self->{parent});
+        $self->{menuConfig}->append($options);
+
+        my $displayOptions = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDisplayOptions});
+        $displayOptions->signal_connect ("activate" => sub {
+            $self->{parent}->displayOptions;
+        });
+        $self->{menuConfig}->append($displayOptions);
+
+        my $borrowers = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBorrowers});
+        $borrowers->signal_connect ("activate" => sub {
+            $self->{parent}->borrowers;
+        });
+        $self->{menuConfig}->append($borrowers);
+
+        my $genresConversion = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuGenresConversion});
+        $genresConversion->signal_connect ("activate" => sub {
+            $self->{parent}->genresConversion;
+        });
+        $self->{menuConfig}->append($genresConversion);
+
+        my $rename = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuRename});
+        $rename->signal_connect ("activate" => sub {
+            $self->{parent}->rename;
+        });
+        $self->{menuConfig}->append($rename);
+        
+        my $configitem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuConfiguration});
+        $configitem->set_submenu($self->{menuConfig});
+        $self->append($configitem);
+
+        $self->{menuHelp} = Gtk2::Menu->new();
+        my $hto = Gtk2::TearoffMenuItem->new();
+        $self->{menuHelp}->append($hto);
+        my $help = Gtk2::ImageMenuItem->new_from_stock('gtk-help',$self->{accel});
+        $help->signal_connect("activate" , sub {
+            my ($widget, $window) = @_;
+            $window->help;
+        }, $self->{parent});
+        $self->{menuHelp}->append($help);
+        my $depend = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{InstallDependencies});
+        $depend->signal_connect ("activate" => sub {
+            $self->{parent}->showDependencies;
+        });
+        $self->{menuHelp}->append($depend);
+        my $about = Gtk2::ImageMenuItem->new_from_stock('gtk-about',$self->{accel});
+        $about->signal_connect("activate" , sub {
+            my ($widget, $window) = @_;
+            $window->about;
+        }, $self->{parent});
+        $self->{menuHelp}->append($about);
+
+
+        my $helpitem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuHelp});
+        $helpitem->set_submenu($self->{menuHelp});
+        $self->append($helpitem);
+
+        $parent->add_accel_group($self->{accel});
+
+        #$self->{ratingAsk} = new GCRatingDialog($parent);
+        #$self->{ageAsk} = new GCAgeDialog($parent);
+
+        $self->{deactivateFilters} = 0;
+        $self->{contextUpdating} = 0;
+
+        bless ($self, $class);
+        return $self;
+    }
+
+    sub on_borrowedChange
+    {
+        my ($widget, $self) = @_;
+
+        if ($widget->get_active)
+        {
+            my $value = $widget->child->get_label();
+            my $filter = 'borrowing';
+            my $parameter = '';
+            
+            if ($value eq $self->{parent}->{lang}->{MenuAllMovies})
+            {
+                $parameter = 'all';
+            }
+            elsif ($value eq $self->{parent}->{lang}->{MenuBorrowed})
+            {
+                $parameter = 'yes';
+            }
+            else
+            {
+                $parameter = 'no';
+            }
+            if (! $self->{contextUpdating})
+            {
+                $self->{contextUpdating} = 1;
+                
+                my $pos = 0;
+                $pos = 1 if $parameter eq 'no';
+                $pos = 2 if $parameter eq 'yes';
+                $self->{parent}->{contextMenuBorrowing}->set_active($pos);
+                $self->{parent}->{contextMenuBorrowing}->get_active->set_active(1);
+                
+                $self->{contextUpdating} = 0;
+            }
+            
+            return if $self->{deactivateFilters};        
+
+            $self->{parent}->setFilter($filter, $parameter);
+        }
+    }
+    
+    sub selectAll
+    {
+        my $self = shift;
+        
+        $self->{parent}->removeSearch;
+        $self->{parent}->blockListUpdates(1);
+        $self->{deactivated} = 1;
+        
+        # TODO Set first (any) active for all filters
+        
+#        $self->{menuSeen}->set_active(0);
+#        $self->{menuSeen}->get_active->set_active(1);
+#        $self->{menuCategories}->set_active(0);
+#        $self->{menuCategories}->get_active->set_active(1);
+#        $self->{menuRating}->set_active(0);
+#        $self->{menuRating}->get_active->set_active(1);
+#        $self->{menuAge}->set_active(0);
+#        $self->{menuAge}->get_active->set_active(1);
+#        $self->{menuBorrowing}->set_active(0);
+#        $self->{menuBorrowing}->get_active->set_active(1);
+        $self->{deactivated} = 0;
+        $self->{parent}->blockListUpdates(0);
+    }
+}
+
+{
+    package GCToolBar;
+    use base "Gtk2::Toolbar";
+
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new();
+
+        bless($self, $class);
+
+        $self->{parent} = $parent;
+        $self->{lang} = $parent->{lang};
+        
+        $self->set_name('GCToolbar');
+
+        $self->insert_stock("gtk-add" ,$self->{lang}->{NewMovieTooltip}, undef, sub {$parent->newMovie}, undef, -1);
+        $self->insert_stock("gtk-save" ,$self->{lang}->{SaveListTooltip}, undef, sub {$parent->saveList}, undef, -1);
+        $self->insert_stock("gtk-preferences" ,$self->{lang}->{PreferencesTooltip}, undef, sub {$parent->options}, undef, -1);
+        $self->append_space;
+        $self->insert_stock("gtk-find" ,$self->{lang}->{SearchTooltip}, undef, sub {$parent->search('all')}, undef, -1);
+        $self->insert_stock("gtk-refresh" ,$self->{lang}->{ToolbarAllTooltip}, undef, sub {$parent->allMovies}, undef, -1);
+        $self->insert_stock("gtk-execute" ,$self->{lang}->{RandomTooltip}, undef, sub {$parent->randomMovie}, undef, -1);
+        $self->{play} = $self->insert_stock("gtk-media-play" ,$self->{lang}->{PlayTooltip}, undef, sub {$parent->playTrailer}, undef, -1);
+        $self->append_space;
+
+        return $self;
+    }
+    
+}
+
+1;

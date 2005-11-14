@@ -1,0 +1,329 @@
+<collection name="GCfilms">
+	<lang>GCfilms</lang>
+	<options>
+		<defaults>
+			<image>no.png</image>
+			<groupby>collection</groupby>
+			<orderby>rank</orderby>
+		</defaults>
+		<fields>
+			<id>id</id>
+			<title>title</title>
+			<cover>image</cover>
+			<borrower active="true">
+				<name>borrower</name>
+				<date>lendDate</date>
+			</borrower>
+			<results>
+				<field>title</field>
+				<field>date</field>
+				<field>director</field>
+				<field>actors</field>
+			</results>
+		</fields>
+		<values id="ages">
+			<value displayed="">0</value>
+			<value displayed="AgeUnrated">1</value>
+			<value displayed="AgeAll">2</value>
+			<value displayed="AgeParent">5</value>
+			<value displayed="10">10</value>
+			<value displayed="11">11</value>
+			<value displayed="12">12</value>
+			<value displayed="13">13</value>
+			<value displayed="14">14</value>
+			<value displayed="15">15</value>
+			<value displayed="16">16</value>
+			<value displayed="17">17</value>
+			<value displayed="18">18</value>
+			<value displayed="19">19</value>
+			<value displayed="20">20</value>
+			<value displayed="21">21</value>
+		</values>
+	</options>
+	<groups>
+		<group identifier="main" label="GroupMain"/>
+		<group identifier="info" label="GroupInfo"/>
+		<group identifier="details" label="GroupDetails"/>
+		<group identifier="lending" label="GroupLending"/>
+	</groups>
+	<fields>
+		<field value="id"
+				type="short text"
+				label="Id"
+				init=""
+				group="main"
+				imported="false"/>
+		<field value="title"
+				type="short text"
+				label="Title"
+				init=""
+				group="main"
+				imported="true"/>
+		<field value="date"
+				type="short text"
+				label="Date"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="time"
+				type="short text"
+				label="Time"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="director"
+				type="short text"
+				label="Director"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="country"
+				type="short text"
+				label="Country"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="genre"
+				type="single list"
+				label="Genre"
+				init=",,,"
+				group="info"
+				imported="true"/>
+		<field value="image"
+				type="image"
+				label="Image"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="actors"
+				type="text list"
+				label="Actors"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="original"
+				type="short text"
+				label="Original"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="synopsis"
+				type="long text"
+				label="Synopsis"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="webPage"
+				type="button"
+				label="Url"
+				init=""
+				group="main"
+				imported="true"/>
+		<field value="seen"
+				type="checkbox"
+				label="Seen"
+				init="0"
+				group="details"
+				imported="false"/>
+		<field value="format"
+				type="history text"
+				label="Format"
+				init="DVD"
+				group="details"
+				imported="false"/>
+		<field value="number"
+				type="number"
+				label="Number"
+				init="1"
+				min="0"
+				max="9999"
+				group="details"
+				imported="false"/>
+		<field value="place"
+				type="history text"
+				label="Place"
+				init=""
+				group="details"
+				imported="false"/>
+		<field value="rating"
+				type="number"
+				label="Rating"
+				init="5"
+				min="0"
+				max="10"
+				group="details"
+				imported="false"/>
+		<field value="comment"
+				type="long text"
+				label="Comment"
+				init=""
+				group="details"
+				imported="false"/>
+		<field value="audio"
+				type="double list"
+				label="Audio"
+				label1="Language"
+				label2="Encoding"
+				init=""
+				group="details"
+				imported="true"/>
+		<field value="subt"
+				type="single list"
+				label="Subtitles"
+				init=""
+				group="details"
+				imported="true"/>
+		<field value="borrower"
+				type="menu list"
+				label="Borrower"
+				init="none"
+				values="borrowers"
+				group="lending"
+				imported="false"/>
+		<field value="lendDate"
+				type="date"
+				label="LendDate"
+				init=""
+				group="lending"
+				imported="false"/>
+		<field value="history"
+				type="triple list"
+				label="History"
+				label1="Borrower"
+				label2="LendDate"
+				label3="ReturnDate"
+				init=""
+				group="lending"
+				imported="false"/>
+		<field value="age"
+				type="menu list"
+				label="MinimumAge"
+				init=""
+				values="ages"
+				separator="4"
+				group="info"
+				imported="true"/>
+		<field value="video"
+				type="history text"
+				label="Video"
+				init=""
+				group="details"
+				imported="false"/>
+		<field value="collection"
+				type="history text"
+				label="Collection"
+				init=""
+				group="details"
+				imported="false"/>
+		<field value="rank"
+				type="number"
+				label="Rank"
+				init=""
+				min="0"
+				max="999"
+				group="details"
+				imported="false"/>
+		<field value="trailer"
+				type="file"
+				label="Trailer"
+				init=""
+				group="details"
+				imported="false"/>
+	</fields>
+	<filters>
+		<filter field="title" comparison="contain"/>
+		<filter field="genre" comparison="contain" quick="true"/>
+		<filter field="age" label="FilterAudienceAge" comparison="le" numeric="true" quick="true"/>
+		<filter field="separator"/>
+		<filter field="audio" comparison="contain"/>
+		<filter field="subt" comparison="contain"/>
+		<filter field="separator"/>
+		<filter field="seen" comparison="eq" values="off" labeloff="FilterSeenNo" quick="true"/>
+		<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
+	</filters>
+	<panels>
+		<panel id="form">
+			<item type="line">
+				<item type="value" for="id" width="5"/>
+				<item type="value" for="title" expand="true"/>
+				<item type="special" for="searchButton"/>
+			</item>
+			<item type="notebook" expand="true">
+				<item type="tab" value="info" title="GroupInfo">
+					<item type="line">
+						<item type="label" for="original"/>
+						<item type="value" for="original" expand="true"/>
+					</item>
+					<item type="line">
+						<item type="value" for="image"/>
+						<item type="frame" title="Information" rows="5" cols="2">
+							<item type="label" for="date" row="0" col="0"/>
+							<item type="value" for="date" row="0" col="1"/>
+							<item type="label" for="director" row="1" col="0"/>
+							<item type="value" for="director" row="1" col="1"/>
+							<item type="label" for="time" row="2" col="0"/>
+							<item type="value" for="time" row="2" col="1"/>
+							<item type="label" for="country" row="3" col="0"/>
+							<item type="value" for="country" row="3" col="1"/>
+							<item type="label" for="age" row="4" col="0"/>
+							<item type="value" for="age" row="4" col="1"/>
+						</item>
+					</item>
+					<item type="expander" title="Genre" collapsed="%genre%">
+						<item type="value" for="genre"/>
+					</item>
+					<item type="table" rows="2" cols="2" expand="true">
+						<item type="label" for="actors" row="0" col="0"/>
+						<item type="value" for="actors" row="0" col="1"/>
+						<item type="label" for="synopsis" row="1" col="0"/>
+						<item type="value" for="synopsis" row="1" col="1" expand="true"/>
+					</item>
+				</item>
+				<item type="tab" value="details" title="GroupDetails">
+					<item type="table" rows="5" cols="6">
+						<item type="value" for="seen" row="0" col="0" colspan="2"/>
+						<item type="label" for="rating" row="0" col="2" width="3"/>
+						<item type="value" for="rating" row="0" col="3"/>
+						<item type="label" for="format" row="1" col="0"/>
+						<item type="value" for="format" row="1" col="1" width="13" expand="true"/>
+						<item type="label" for="number" row="1" col="2"/>
+						<item type="value" for="number" row="1" col="3" expand="true"/>
+						<item type="label" for="place" row="1" col="4"/>
+						<item type="value" for="place" row="1" col="5" width="13" expand="true"/>
+						<item type="label" for="video" row="2" col="0"/>
+						<item type="value" for="video" row="2" col="1" width="13"/>
+						<item type="label" for="collection" row="3" col="0"/>
+						<item type="value" for="collection" row="3" col="1" width="13"/>
+						<item type="label" for="rank" row="3" col="2"/>
+						<item type="value" for="rank" row="3" col="3"/>
+						<item type="label" for="trailer" row="4" col="0"/>
+						<item type="value" for="trailer" row="4" col="1" colspan="3" expand="true"/>
+					</item>
+					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
+						<item type="line" expand="true">
+							<item type="value" for="audio"/>
+							<item type="value" for="subt"/>
+						</item>
+					</item>
+					<item type="line" expand="true">
+						<item type="label" for="comment"/>
+						<item type="value" for="comment" expand="true"/>
+					</item>
+				</item>
+				<item type="tab" value="lending" title="GroupLending">
+					<item type="table" row="2" col="4">
+						<item type="label" for="borrower" row="0" col="0"/>
+						<item type="value" for="borrower" row="0" col="1"/>
+						<item type="special" for="mailButton" row="0" col="2"/>
+						<item type="label" for="lendDate" row="1" col="0"/>
+						<item type="value" for="lendDate" row="1" col="1"/>
+					</item>
+				</item>
+			</item>
+		</panel>
+		<panel id="compact">
+		</panel>
+		<panel id="readonly">
+		</panel>
+	</panels>
+</collection>

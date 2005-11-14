@@ -1,0 +1,499 @@
+Task and bugs number refer to items on Gna! project page:
+https://gna.org/projects/gcfilms/
+
+
+6.0
+
+	* Péri is now the GCfilms mascot.
+	  He has been created by le Spektre.
+		http://le-spektre.org/
+
+	* New icons, new skin and changes in graphical interface.
+
+	* Romanian translation added thanks to Mugurel Tudor.
+
+	* New layout modes: 'Read Only' and 'GCfilms Website'.
+	  Information cannot be modified with these layouts.
+	  User has to double-click on a movie to update it.
+
+	* New layout mode: 'Compact'.
+	  All the information are displayed in only one tab on
+	  a reduced area.
+		(task #1993)
+
+	* Movies have a new field: Series. When they are displayed
+	  in detailled mode, it is possible to group them by collection.
+	  You may also use drag and drop in list to organize movies.
+		(task #2009)
+
+	* A video file may be associated to a movie and played from
+	  GCfilms (using a configurable external player)
+		(task #1994)
+
+	* Some information may be extracted from video file. It concerns
+	  movie runtime, size, video and audio formats. It works only for
+	  OGM, AVI, MPEG and QuickTime videos for the moment.
+		(bug #2243)
+
+	* Import and Export plugins for Tellico, a collection manager for
+	  KDE.
+		http://www.periapsis.org/tellico/
+
+	* Plugin to import .tar.gz archives generated through corresponding
+	  export plugin.
+
+	* New plugins for Internet searches: Film Affinity (ES and EN)
+	  and Dicshop.se (SE).
+		(task #1987 et sr #654)
+
+	* Toolbar could be displayed on different places (top, bottom,
+	  left, right) and also undocked.
+
+	* Layout mode for movie information may be changed without
+	  restarting the application.
+
+	* Images size may be changed for picture and detailled modes.
+
+	* When performing a web search, the selected site may be used
+	  automatically for future queries.
+		(task #2056)
+
+	* Searches in collection can be made according to movies years.
+		(bug #2722)
+
+	* Graphical installation program has been changed a lot.
+
+	* Help menu has a new item that let user know what optional
+	  dependencies are not filled and which plugin is concerned by
+	  them.
+
+	* HTML export plugin provides some previews for available templates.
+	  It is also possible to automatically open the generated page into
+	  the web browser.
+
+	* Exporting movie collection can be done according to current
+	  filtering options.
+ 		(task #1357)
+
+	* New feature in Edit menu and context menu: Duplicate a movie.
+	  It will create a new movie with all the fields filled with values
+	  of the current one.
+ 
+	* Double clicking on a movie in list open a window
+	  where movie information can be modified.
+
+	* New field: Video Format
+		(bug #2666)
+
+	* Images can be stored with a path relative to data file.
+		(sr #653)
+
+	* In window asking for confirmation when removing a movie, a
+	  check box lets user change this setting.
+
+	* In image mode, background picture may be changed independently
+	  of what the theme is.
+
+	* Size of windows displayed to show movie information is saved.
+		(bug #2836)
+
+	* A right click on movie picture displays a small context menu
+	  with an option to clear the image.
+		(bug #2705)
+
+	* In detailled mode, movie identifier is updated in list when
+	  modified.
+		(bug #2704)
+
+	* Automatic identifier generation improved.
+		(bug #2702)
+
+	* Ordering by movie identifier is done numerically.
+		(bug #2701)
+
+	* Categories filtering takes spaces into account.
+		(bug #2799)
+
+	* Sort field and sort order used by movies list are stored
+	  between GCfilms uses.
+		(sr #760)
+
+	* Charset problem fixed in HTML export.
+		(bug #2837)
+
+	* Bug fixed in IMDb plugin
+		(bug #2782)
+
+	* Bug fixed in OFDb plugin.
+
+	* Windows installer could install ActiveState Perl if needed.
+
+	* Bug fixed in Windows uninstaller that caused removal of
+	  personal information (movies collection and configuration).
+	  Now this is asked to the user.
+
+	* Removal of websites pictures from packages because of
+	  license problems.
+
+	* Changed default options.
+
+	* Lot of internal changes for performance improvements and easier
+	  maintenance.
+
+--------------------------------------------------------------------
+
+5.3
+
+	* German translation thanks to Gabriel Meier.
+
+	* Unlimited number of audio and subtitles languages.
+		(task #1963)
+		
+	* Added audio encoding information.
+		(task #1964)
+
+	* Search can be made according to audio and subtitles
+	  languages.
+		(task 1989)
+		
+	* New import module from a file containing only a list
+	  of the movies title. It will import the information
+	  from supported websites.
+	 	(task #1950)
+
+	* New plugin for Internet search: AniDB (EN)
+		(task #1988)
+
+	* New plugin for Internet search: AnimeNfo Mangas (EN)
+		(task #1988)
+
+	* New plugin for Internet search: AnimeNfo Anime (EN)
+		(task #1988)
+
+	* New plugin for Internet search: OFDb (DE)
+		(task #1953)
+		
+	* Movie identifier displayed.
+		(task #1936)
+
+	* Proxy settings are now used when a search can be stopped.
+		(bug #2626)
+
+	* Charset problems fixed.
+		(bug #2527)
+		
+	* If a user tried to save in a place without write permission,
+	  it was stored in options file and leaded to problems on startup.
+		(bug #2575)
+		
+	* Problems with pictures copying in HTML export fixed.
+		(bug #2619)
+		
+	* With Amazon.com plugin, movies were not found when exact title was used.
+		(bug #2549)
+
+	* Bug fixed in Alapage plugin due to website changes.
+		(bug #2548)
+		
+	* Bug fixed in Culturalia plugin (thanks to an anonymous
+	  contributor).
+		(bug #2556)
+		
+	* Bug fixes with AMC import plugin.
+		(bug #2591)
+		
+	* Bug fixes in .tar.gz export.
+
+--------------------------------------------------------------------
+
+5.2
+
+	* Fixed problems with image mode when no background picture
+	  is used.
+
+	* Bug fixed in installation program when --prefix was used without
+	  a trailing slash.
+	  
+	* Installation can be made in english, french, spanish or italian
+	  (only two first ones were available).
+
+--------------------------------------------------------------------
+
+5.1
+
+	* Automatic genres conversion as defined by user when
+	  importing from websites.
+		(task #1627)
+
+	* Spanish translation completed (thanks to Adolfo).
+	
+	* Italian translation nearly completed (thanks to Ernic).
+	
+	* Better display for websites plugin selection. Double click
+	  can also be used now.
+		(task #1628)
+	
+	* apt-rpm repository for Fedora Code 3 created (thanks to MeV):
+		http://home.gna.org/gcfilms/install#fc3
+		
+	* Subtitles and audio information can be imported by websites
+	  plugins. DVDFr plugins modified.
+		(task #1334)
+		
+	* Progress bar shown during startup if splash screen is
+	  activated.
+		(task #1780)
+		
+	* Ant Movie Catalog import plugin updated to work with
+	  version 3.5 of AMC.
+		(bug #2355)
+
+	* Added Edition information for DVDFr plugin. All plugins
+	  also hide columns they do not set in search results window.
+		(bug #2284)
+
+	* During first startup, language is set according to $LANG
+	  value or to EN if not present.
+		(bug #2331)
+		
+	* Installation program didn't work in text mode if no X server
+	  is available.
+		(bug #2380)
+		
+	* In history, path names containing a _ were not correctly
+	  displayed.
+		(bug #2379)
+		
+	* Problems with FilmUP plugin fixed.
+		(bug #2333 and bug #2448)
+		
+	* HTML and XML exports were broken on Win32 for some cases.
+		(bug #2348)
+		
+	* Images import didn't work with Win32 version.
+		(bug #2354)
+
+--------------------------------------------------------------------
+
+5.0
+
+	* "Tonight" feature: GCfilms will select a random movie
+	  out of not seen ones.
+		(task #1383)
+		
+	* New movie information : Movie rating for allowed audience
+	  (according to age).
+	  	(task #1607)
+		
+	* The graphical interface can be changed with some skins.
+		(task #1526)
+		
+	* New display mode: Detailled.
+		(task #1547)
+		
+	* Movies list can be locked to avoid any modification.
+		(task #1369)
+		
+	* Context menu on list added.
+		(task #1512)
+
+	* Templates can be used with HTML export.
+		(task #1520)
+		
+	* Many fixes in english translation.
+
+	* New import plugin: CSV
+		(task #1557)
+		
+	* New plugin for Internet search: FilmUP (IT)
+		(task #1606)
+
+	* New plugin for Internet search: Monsieur Cinema (FR)
+		(task #1484)
+		
+	* When movies list is in image mode, a skin
+	  picture can be used as background.
+	  	(task #1519)
+	  
+	 * A picture is added on borrowed movie picture in
+	   image mode.
+	 	(task #1546)
+	 	
+	 * Search feature enhancements.
+	 	(task #1608)
+	 	
+	 * Movie picture was not downloaded with win32 version.
+	 	(bug #2250)
+	 	
+	 * Changes in interface and usability.
+	 	(bug #2262)
+	 	
+	 * yum repository created. More information here:
+		http://home.gna.org/gcfilms/install#fc3
+	 	
+--------------------------------------------------------------------
+
+4.8
+
+	* Files can be dropped from a file browser. They will be converted
+	  if needed using import plugins (so you can drop as an example
+	  an AMC file on GCfilms).
+	  
+	* Partial spanish translation added (nearly 80% completed).
+	
+	* A file can be passed as parameter of the program. It will
+	  be opened.
+
+	* When importing a file, only files with the correct suffix can
+	  be shown.
+
+	* Button below movie information (used to display movie page) can
+	  display web site logo or a simple text.
+
+	* Changes in installation program. It is now possible to remove a previous
+	  installation.
+	  	(task #1419)
+
+	* Installation problem fixed: Some files were not copied.
+
+--------------------------------------------------------------------
+
+4.7:
+
+	* Recently opened files history added.
+		(task #1404)
+
+	* urpmi can be used to install or update GCfilms.
+		(task #1435)
+
+	* Win32 installer provided.
+		(task #1441)
+
+	* New plugin for importation: DVDProfiler (XML).
+		(task #1352)
+
+	* New plugin for importation: Ant Movie Catalog.
+		(task #1420)
+
+	* New export plugin : configurable XML.
+	  Templates for DVDProfiler et Ant Movie Catalog included.
+		(task #1352)
+
+	* New export plugin : CSV
+		(task #1448)
+
+	* User can select which movies information are displayed.
+		(task #1330)
+
+	* New plugin for Internet search: Amazon.fr (FR) et Amazone.de (DE).
+		(task #1364)
+
+	* New plugin for Internet search: Culturalia (ES).
+		(task #1362)
+
+	* New plugin for Internet search: Movie Club (FR and NL).
+		(support #458)
+
+	* Added a plugin system for imports.
+		(task #1415)
+		
+	* New Debian repository
+		(task #1418)
+		
+	* Download area on Gna! has a new organization.
+		(task #1417)
+		
+	* Problems with information download fixed.
+		(bug #2177 and #2173)
+		
+	* If empty fields were returned by internet searches, they were ignored.
+		(bug #2064)
+
+	* User can choose not to save the movies list.
+		(bug #2111)
+
+--------------------------------------------------------------------
+
+4.6a
+
+	* HTML export works again (was broken in 4.6)
+		(bug #2084)
+		
+--------------------------------------------------------------------
+
+4.6:
+
+	* Multi site search: User can define a list of site for Internet
+	  search. If the movie is not found on first one, second one is
+	  used, and so on.
+		(task #1355)
+
+	* New plugin for Internet search: Amazon.com
+		(task #1364)
+		
+	* New export plugin: SQL
+		(task #1403)
+
+	* Quick filter: Available or not movies
+		(task #1397)
+
+	* In toolbar, options for list type (text or image) is a toggle
+	  button instead of list.
+		(task #1350)
+
+	* Colors used for background and selection in images mode can
+	  be modified.
+	  	(task #1396)
+
+	* Export plugins developers can set an option that will make GCfilms
+	  ask to the user for fields to be exported.
+	  	(task #1402)
+
+	* Arrow keys and Enter can be used in an images list to
+	  browse movies.
+
+	* Problems with search stop fixed.
+		(bug #2056)
+
+	* Options dialog layout changed
+		(bug #2072)
+
+--------------------------------------------------------------------
+
+4.5:
+
+	* A search from Internet can be stopped. An option control that.
+	  By default, this option is not activated.
+		(task #1339)
+
+	* Partial italian translation.
+		(task #1343)
+	
+	* New plugin for Internet searches: CinemaMontreal.com
+		(task #1358)
+	
+	* User can choose what options are available for movie format.
+		(task #1342)
+			
+	* Movie picture size can be changed during HTML export.
+		(task #1353)
+			
+	* Export works using a plugin basis and can easily be extended.
+		(task #1329)
+	
+	* Fields in capital letters only are transformed with capital
+	  letters on the words beginning during Internet import.	
+		(task #1333)
+
+	* Export modules that returns error during initialization
+	  are not displayed in export menu.
+	  	(bug #2051)
+
+	* Some HTML code was imported during Internet searches.
+		(bug #2039)
+	
+	* Picture now change in movies list when a new one is downloaded.
+		(bug #2026)
+		
+	* Problem with IMDb plugin fixed.
+		(bug #2059)

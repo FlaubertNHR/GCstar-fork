@@ -1,0 +1,16 @@
+Source: gcfilms
+Section: x11
+Priority: optional
+Maintainer: Dab <dab@brospower.com>
+Build-Depends: debhelper (>= 4.0.0)
+Standards-Version: 3.6.1
+
+Package: gcfilms
+Architecture: all
+Depends: ${shlibs:Depends}, ${misc:Depends}, libgtk2-perl
+Description: Gtk2 Catalogue de films
+ Application permettant de gérer une collection de films.
+ GCfilms désigne Gtk2 Catalogue de films, un programme gtk2-perl qui sert à lister et gérer des films avec
+ toutes les informations les concernant comme le réalisateur, les acteurs, mais aussi l'endroit où on a rangé le support.
+ On peut ensuite les afficher selon différents critères pour pouvoir choisir quel film de sa collection regarder.
+ Plus d'informations : http://home.gna.org/gcfilms/

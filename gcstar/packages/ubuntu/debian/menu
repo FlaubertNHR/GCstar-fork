@@ -1,0 +1,8 @@
+?package(gcfilms):needs="X11" \
+  section="Apps/Databases" \
+  hints="Gnome" \
+  title="GCfilms" \
+  longtitle="Gtk2 Movie Catalogue" \
+  command="/usr/bin/gcfilms" \
+  icon="/usr/share/pixmaps/gcfilms_logo.xpm"
+

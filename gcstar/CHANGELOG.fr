@@ -1,0 +1,527 @@
+Les numéros de tâche et d'anomalies correspondent à ceux présents
+sur la page du projet sur Gna! :
+https://gna.org/projects/gcfilms/
+
+
+6.0
+
+	* Péri est à présent la mascotte de GCfilms.
+	  Il a été créé par le Spektre.
+		http://le-spektre.org/
+
+	* Nouvelles icones, nouveau thème, et changements dans l'interface
+	  graphique.
+	  
+	* Traduction roumaine ajoutée grâce à Mugurel Tudor.
+
+	* Nouvelles dispositions : 'Lecture seule' et 'Site Web GCfilms'.
+	  Les informations ne peuvent pas être modifiées quand ces
+	  dispositions sont choisies. L'utilisateur doit double
+	  cliquer sur un film pour le changer.
+
+	* Nouvelle disposition : Compact.
+	  Toutes les informations sont affichées dans un seul
+	  onglet sur une surface réduite.
+		(tâche #1993)
+
+	* Les films ont un nouveau champ : Série. Quand ils sont
+	  affichés en mode détaillé, il est possible de les grouper par
+	  collection. On peut aussi utiliser le cliquer/déplacer dans
+	  la liste pour changer l'organisation des films.
+		(tâche #2009)
+
+	* Un fichier vidéo peut être associé à un film et lancé depuis
+	  GCfilms (à l'aide d'un lecteur externe configuré).
+		(tâche #1994)
+
+	* Certaines informations peuvent être extraite d'un fichier vidéo.
+	  Il s'agit de la durée du film, sa taille, les formats vidéo et
+	  audio. Pour le moment cela fonctionne uniquement pour les vidéos
+	  OGM, AVI, MPEG et QuickTime.
+		(anomalie #2243)
+		
+	* Modules d'importation et d'exportation pour Tellico, un gestionnaire
+	  de collections pour KDE.
+		http://www.periapsis.org/tellico/
+
+	* Modules d'importation des archives .tar.gz générées par le module
+	  d'exportation correspondant.
+
+	* Nouveaux modules de recherche Internet : Film Affinity (ES et EN)
+	  et Dicshop.se (SE).
+		(tâche #1987 et sr #654)
+
+	* La barre d'outils peut être affichée en différents endroits
+	  (haut, bas, gauche, droite) et détachée.
+
+	* La disposition des information d'un film peut être changée
+	  sans redémarrer l'application.
+
+	* La taille des images peut être changée pour les modes image
+	  et détaillé.
+
+	* Lors d'une recherche sur Internet, le site selectionné
+	  peut automatiquement être réutilisé pour les recherches
+	  suivantes.
+		(tâche #2056)
+
+	* Les recherches dans les collections peut être faites selon
+	  l'année de sortie des films.
+		(anomalie #2722)
+
+	* La version graphique du programme d'installation a grandement
+	  été changée.
+
+	* Le menu d'aide contient un élément permettant de connaître les
+	  dépendances optionnelles qui ne sont pas présentes et quels modules
+	  cela affecte.
+
+	* L'exportation HTML propose des aperçus pour les différents modèles
+	  disponibles. La page générée peut aussi automatiquement être
+	  ouverte dans le navigateur web.
+
+	* Exporter une liste de film peut être fait en tenant compte
+	  des filtrages en place.
+		(tâche #1357)
+
+	* Nouvelle fonctionnalité dans le menu Edition et dans le
+	  menu contextuel : Dupliquer le film.
+	  Cela permet de créer un nouveau film avec tous ses champs
+	  remplis avec les valeurs de celui courant.
+
+	* Double-cliquer sur un film dans la liste ouvre une
+	  fenêtre permettant de modifier ses informations.
+
+	* Nouveau champs: Format Video
+		(anomalie #2666)
+
+	* Les image peuvent être sauvegardées avec un chemin
+	  relatif au fichier de données.
+		(assistance #653)
+		
+	* Dans la fenêtre de confirmation pour la suppression d'un
+	  film, une case à cocher permet de choisir de ne plus voir
+	  cette demande.
+
+	* En mode image, l'image de fond peut être changée
+	  indépendamment du thème.
+
+	* La taille de la fenêtre montrant les informations d'un film
+	  est sauvegardée.
+		(anomalie #2836)
+
+	* Un clic du bouton droit sur l'image d'un film affiche un menu
+	  contextuel permettant de supprimer l'image.
+		(anomalie #2705)
+
+	* En mode détaillé, l'identifiant est mis à jour dans la liste
+	  quand modifié.
+		(anomalie #2704)
+
+	* Amélioration de la génération automatique de l'identifiant.
+		(anomalie #2702)
+
+	* Le classement par identifiant est fait numériquement.
+		(anomalie #2701)
+
+	* Le filtrage par catégorie prend en compte les espaces.
+		(anomalie #2799)
+
+	* L'ordre et le champs utilisé pour le tri de la liste de films sont
+	  sauvegardés entre 2 utilisations de GCfilms.
+		(assistance #760)
+
+	* Problème d'encodage de caractère dans l'exportation HTML corrigé.
+		(anomalie #2837)
+
+	* Problème corrigé dans le module IMDb.
+		(anomalie #2782)
+
+	* Problème corrigé dans le module OFDb.
+
+	* Le programme d'installation Windows peut installer ActiveState Perl
+	  si nécessaire.
+
+	* Problème corrigé dans la désinstallation Windows qui causait la
+	  suppression des informations personnelles (collection de films et
+	  configuration). A présent, cela est demandé à l'utilisateur.
+
+	* Suppression des images des sites web des paquets pour cause de
+	  problèmes de licences.
+
+	* Options par défaut modifiées.
+
+	* Beaucoup de changements internes pour améliorer les performances
+	  et faciliter la maintenance.
+
+--------------------------------------------------------------------
+
+5.3
+
+	* Traduction allemande grâce à Gabriel Meier.
+
+	* Nombre illimité de langues et sous-titres.
+		(tâche #1963)
+		
+	* Ajout des informations d'encodage audio.
+		(tâche #1964)
+		
+	* Une recherche peut être faite sur les langues audio et de
+	  sous-titres.
+		(tâche 1989)
+		
+	* Nouveau module d'importation à partir d'un fichier contenant
+	  uniquement une liste de films. Les informations seront importées
+	  automatiquement depuis un des sites web supportés.
+		(tâche #1950)
+
+	* Nouveau module de recherche Internet : AniDB (EN)
+		(tâche #1988)
+
+	* Nouveau module de recherche Internet : AnimeNfo Mangas (EN)
+		(tâche #1988)
+
+	* Nouveau module de recherche Internet : AnimeNfo Anime (EN)
+		(tâche #1988)
+
+	* Nouveau module de recherche Internet : OFDb (DE)
+		(tâche #1953)
+
+	* Identifiant du film affiché.
+		(tâche #1936)
+
+	* Les réglages de proxy sont maintenant utilisés quand la recherche
+	  peut être arrêtée.
+		(anomalie #2626)
+
+	* Si la liste était sauvegardé dans un endroit sans les droits d'écriture,
+	  c'était quand même sauvé dans les options et conduisait à des erreurs
+	  au démarrage.
+		(anomalie #2575)
+
+	* Problèmes avec la copie d'images dans l'exportation HTML corrigés.
+		(anomalie #2619)
+
+	* Si une recherche étais faite sur un titre exact avec le plugin Amazon.com,
+		le film n'étais pas trouvé
+		(anomalie #2549)
+
+	* Mise à jour du plugin Alapage suite à une modification du site web
+		(anomalie #2548)
+
+	* Correction d'un bug dans le module Culturalia
+	  (grâce à un contributeur anonyme).
+		(anomalie #2556)
+		
+	* Correction d'un bug avec le module d'importation AMC.
+		(anomalie #2591)
+		
+	* Bug fixes in .tar.gz export.
+
+
+--------------------------------------------------------------------
+
+5.2
+
+	* Des problèmes ont été corrigés pour l'affichage en mode image
+	  sans image de fond.
+
+	* Une erreur a été enlevée du programme d'installation quand --prefix
+	  était utilisé sans slash final.
+	  
+	* L'installation peut être faite en français, anglais, espagnol ou
+	  italien (seuls les deux premiers étaient disponibles).
+
+--------------------------------------------------------------------
+
+5.1
+
+	* Conversion automatique des genre comme défini par l'utilisateur
+	  lors de l'importation depuis des sites internet.
+		(tâche #1627)
+
+	* Traduction espagnole terminée (grâce à Adolfo).
+	
+	* Traduction italienne presque terminée (grâce à Ernic).
+	
+	* Meilleur affichage pour la selection des modules de recherche
+	  internet. Le double-click peut être utilisé maintenant.
+		(tâche #1628)
+	
+	* Dépôt apt-rpm pour Fedora Code 3 créé (grâce à MeV):
+		http://home.gna.org/gcfilms/install#fc3
+		
+	* Les sous-titres et les langues peuvent être importés par les
+	  modules de sites web. Le modules DVDFr a été modifié.
+		(tâche #1334)
+	
+	* Une barre de progression est affichée au démarrage si l'écran
+	  de démarrage est activé.
+		(tâche #1780)
+		
+	* Le module d'importation depuis Ant Movie Catalog a été mis à
+	  jour pour fonctionner avec la version 3.5 d'AMC.
+		(anomalie #2355)
+
+	* L'information de l'Edition a été ajoutée pour le module DVDFr.
+	  Tous les modules peuvent aussi cacher les colonnes qu'ils ne
+	  gèrent pas dans la fenêtre de résultats d'une recherche.
+		(anomalie #2284)
+
+	* Lors du premier démarrage, la langue est mise à la valeur de
+	  la variable $LANG ou à EN si elle n'existe pas.
+		(anomalie #2331)
+		
+	* Le programme d'installation ne fonctionnait pas en mode texte
+	  si un serveur X n'est pas disponible.
+		(anomalie #2380)
+		
+	* Dans l'historique, les chemins contenant un _ n'était pas
+	  correctement affichés.
+		(anomalie #2379)
+
+	* Problèmes avec le module FilmUP corrigés.
+		(anomalie #2333 et anomalie #2448)
+		
+	* les modules d'export HTML et XML ne fonctionnaient pas dans
+	  certains cas pour la version Win32.
+		(anomalie #2348)
+		
+	* L'importation d'image ne fonctionnait pas avec la version Win32.
+		(anomalie #2354)
+
+--------------------------------------------------------------------
+
+5.0
+
+	* Fonction "Que vais-je regarder ce soir ?" qui permet de se
+	  voir proposer aléatoirement un film non vu.
+		(tâche #1383)
+
+	* Ajout d'une information pour les films : Age minimum
+	  pour voir le film.
+	  	(tâche #1607)
+
+	* L'interface graphique peut être changée avec des thèmes.
+		(tâche #1526)
+	
+	* Nouveau mode d'affichage de la liste de films : Détaillé
+		(tâche #1547)
+	
+	* La liste de films peut être verrouillée pour empêcher
+	  toute modification.
+	  	(tâche #1369)
+		
+	* Un menu contextuel a été ajouté sur la liste de films.
+		(tâche #1512)
+
+	* Le module d'exportation HTML propose plusieurs modèles.
+		(tâche #1520)
+
+	* Corrections dans la traduction anglaise.
+
+	* Nouveau module pour importer : CSV
+		(tâche #1557)
+
+	* Nouveau module de recherche Internet : FilmUP (IT)
+		(tâche #1606)
+
+	* Nouveau module de recherche Internet : Monsieur Cinema (FR)
+		(tâche #1484)
+
+	* Quand la liste de films est en mode image, une image de fond
+	  spécifique au thème peut être affichée.
+	  	(tâche #1519)
+	  	
+	* Une image est ajoutée sur les films empruntés en mode image.
+	 	(tâche #1546)
+	 	
+	 * Amélioration de la fonction recherche.
+	 	(tâche #1608)
+	 	
+	 * L'image d'un film n'était pas téléchargée avec la
+	   version win32.
+	 	(anomalie #2250)
+	 	
+	 * Changement dans l'interface et l'ergonomie.
+	 	(anomalie #2262)
+	  
+	 * Dépôt yum créé. Plus d'informations ici:
+		http://home.gna.org/gcfilms/install#fc3
+	  
+	  
+--------------------------------------------------------------------
+
+4.8
+
+	* Il est possible de faire glisser des fichiers depuis un navigateur
+	  de fichiers vers GCfilms. Ils seront ouverts apres avoir ete convertis
+	  si necessaire en utilisant les modules d'importation. Par exemple, on
+	  peut directement faire glisser un fichier AMC sur GCfilms.
+	  
+	* Traduction espagnole partielle (a peu pres 80% effectue).
+	
+	* Un fichier peut etre passe en parametre du programme, il sera ouvert.
+
+	* Lors de l'importation, il est possible de n'afficher que les fichiers
+	  geres par le module (en se basant sur le suffixe).
+
+	* Le bouton sous les informations d'un film peut afficher le logo du site
+	  ou un simple texte.
+	
+	* Changements dans le programme d'installation. Il est a present possible
+	  de supprimer une precedente installation.
+	  	(tache #1419)
+
+	* Probleme avec l'installation resolu. Certains fichiers n'etaient pas
+	  copies.
+
+--------------------------------------------------------------------
+
+4.7:
+
+	* Ajout d'un historique des fichiers ouverts
+		(tâche #1404)
+
+	* urpmi peut être utilisé pour installer ou mettre à jour GCfilms.
+		(tâche #1435)
+
+	* Installation Win32 fournie.
+		(tâche #1441)
+
+	* Nouveau module pour importer : DVDProfiler (XML).
+		(tâche #1352)
+
+	* Nouveau module pour importer : Ant Movie Catalog
+		(tâche #1420)
+		
+	* Nouveau module d'exportation : CSV.
+		(tâche #1448)
+
+	* L'utilisateur peut choisir quelles informations associées
+	  à un film doivent être affichées.
+		(tâche #1330)
+
+	* Nouveaux modules de recherche Internet : Amazon.fr (FR) et Amazone.de (DE)
+		(tâche #1364)
+
+	* Nouveau module de recherche Internet : Culturalia (ES)
+		(tâche #1362)
+
+	* Nouveau module de recherche Internet : Movie Club (FR and NL)
+		(support #458)
+
+	* Système de modules pour l'importation
+		(tâche #1415)
+		
+	* Nouveau dépôt Debian
+		(tâche #1418)
+		
+	* Réorganisation de l'espace de téléchargement sur Gna!
+		(tâche #1417)
+		
+	* Problemes avec le téléchargement d'informations réglé.
+		(anomalie #2177 et #2173)
+		
+	* Si des champs étaient retournés vides par une recherche Internet,
+	  ils étaient ignorés.
+		(anomalie #2064)
+		
+	* L'utilisateur peut choisir de ne pas enregistrer
+	  une liste de films.
+		(anomalie #2111)
+		
+--------------------------------------------------------------------
+
+4.6a
+
+	* Export HTML réparé (il a été cassé dans la 4.6)
+		(anomalie #2084)
+		
+--------------------------------------------------------------------
+
+4.6:
+	* Recherche multi site : L'utilisateur peut choisir de
+	  remplir la fenêtre de choix du site de recherche
+	  avec uniquement les sites inclus dans la liste de site
+	  où chercher
+		(tâche #1401)
+
+	* Recherche multi site : L'utilisateur peut définir une liste
+	  de site où chercher. Si le film n'est pas trouvé sur le 1er
+	  site, il est cherché sur le 2nd et ainsi de suite.
+		(tâche #1355)
+
+	* Nouveau module de recherche Internet : Amazon.com
+		(tâche #1364)
+
+	* Nouveau module d'exportation : SQL
+		(tâche #1403)
+
+	* Filtre rapide : Films disponibles ou non
+		(tâche #1397)
+
+	* Dans la barre d'outils, l'option pour le type d'affichage
+	  (texte ou image) est un bouton à états plutôt qu'une liste.
+		(tâche #1350)
+
+	* Les couleurs utilisées pour le fond et la selection dans le
+	  mode image peuvent être changées.
+	  	(tâche #1396)
+
+	* Les développeurs de plugins d'exportation peuvent mettre une option
+	  qui fera demander à l'utilisateur d'indiquer les champs à exporter.
+	  	(tâche #1402)
+
+	* Les touches fléchées et Entrée peuvent être utilisées pour
+	  naviguer dans une liste en mode images.
+
+	* Problèmes avec l'arrêt d'une recherche fixés.
+		(anomalie #2056)
+
+	* Dispositions changées dans la fenêtre des options.
+		(anomalie #2072)
+
+--------------------------------------------------------------------
+
+4.5 :
+
+	* Une recherche sur Internet peut être arrêtée.
+	  Par défaut cette option est désactivée.
+		(tâche #1339)
+
+	* Traduction italienne partielle.
+		(tâche #1343)
+	
+	* Nouveau module de recherche Internet : CinemaMontreal.com
+		(tâche #1358)
+	
+	* L'utilisateur peut choisir les formats disponibles pour un film.
+		(tâche #1342)
+			
+	* La taille de l'image d'un film peut être changée
+	  durant l'exportation HTML
+		(tâche #1353)
+			
+	* L'exportation utilise un système de plugin et peut facilement
+	  être étendue.
+		(tâche #1329)
+	
+	* Les champs tout en majuscule sont convertis pour ne plus
+	  en avoir qu'au début des mots lors de l'importation depuis
+	  Internet.
+		(tâche #1333)
+
+	* Les modules d'exportation qui retournent une erreur durant
+	  l'initialisation ne sont pas affichés dans le menu Exporter.
+	  	(anomalie #2051)
+
+	* Du code HTML était importé dans les recherches Internet.
+		(anomalie #2039)
+	
+	* L'image est changée dans la liste de film si une nouvelle
+	  est téléchargée.
+		(anomalie #2026)
+		
+	* Problème avec le module IMDb corrigé.
+		(anomalie #2059)

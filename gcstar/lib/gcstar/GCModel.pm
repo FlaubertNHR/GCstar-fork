@@ -1,0 +1,166 @@
+package GCModel;
+
+###################################################
+#
+#  Copyright 2005 Tian
+#
+#  This file is part of GCfilms.
+#
+#  GCfilms is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCfilms is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCfilms; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+
+use strict;
+
+{
+    package GCModelLoader;
+
+    use XML::Simple;
+
+    sub load
+    {
+        my ($self, $file) = @_;
+    
+        print "Loading $file\n";
+    
+        open XML, $file;
+        my $xml = do {local $/; <XML>};
+        close XML;
+        my $xs = XML::Simple->new;
+        $self->{collection} = $xs->XMLin($xml, ForceArray => ['item', 'values', 'filter']);
+        $self->{groups} = $self->{collection}->{groups}->{group};
+        $self->{fields} = $self->{collection}->{fields}->{field};
+        $self->{filters} = $self->{collection}->{filters}->{filter};
+        $self->{panels} = $self->{collection}->{panels}->{panel};
+        $self->{options} = $self->{collection}->{options};
+        $self->{commonFields} = $self->{collection}->{options}->{fields};
+        $self->{resultsFields} = $self->{collection}->{options}->{fields}->{results}->{field};
+        $self->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/'.$self->{options}->{defaults}->{image};
+        if (exists $self->{collection}->{lang})
+        {
+            my $lang = $self->{collection}->{lang};
+            my %tmpLang;
+            eval "use GCLang::".$self->{parent}->{options}->lang."::$lang\n";
+            eval "%tmpLang = %GCLang::".$self->{parent}->{options}->lang."::lang_$lang";
+            $self->{lang} = \%tmpLang;
+        }
+        
+        $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$self->getName.'.conf';
+        $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
+    }
+
+    sub getName
+    {
+        my $self = shift;
+        return $self->{collection}->{name};
+    }
+
+    sub getDisplayedText
+    {
+        my ($self, $id) = @_;
+
+        return $self->{lang}->{$id} if exists $self->{lang}->{$id};
+        return $self->{parent}->{lang}->{$id} if exists $self->{parent}->{lang}->{$id};
+        return $id;
+    }
+
+    sub getValues
+    {
+        my ($self, $id) = @_;
+        my @result;
+        push @result, {displayed => $self->getDisplayedText($_->{displayed}), value => $_->{content}}
+           foreach (@{$self->{collection}->{options}->{'values'}->{$id}->{value}});
+        return \@result;
+    }
+
+    sub getFilterType
+    {
+        my ($self, $filter) = @_;
+        
+        if (! $self->{filterTypes})
+        {
+            foreach (@{$self->{filters}})
+            {
+                $self->{filterTypes}->{$_->{field}} = [$_->{comparison}, $_->{numeric}];
+            }
+        }
+        return $self->{filterTypes}->{$filter};
+    }
+
+    sub new
+    {
+        my ($proto, $parent, $file) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = {parent => $parent};
+        bless $self, $class;
+        print "Creating model with $file\n";
+        $self->load($file);
+        
+        return $self;
+    }
+    
+    sub save
+    {
+        my $self = shift;
+        $self->{preferences}->save;
+    }
+}
+
+{
+    package GCModelsCache;
+    
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = {
+            parent => $parent,
+            cache => {},
+            modelsDir => $ENV{GCS_LIB_DIR}.'/GCModels/',
+            modelsSuffix => '.gcm',
+        };
+        bless $self, $class;
+        return $self;
+    }
+    
+    sub getModel
+    {
+        my ($self, $name) = @_;
+
+        if (!exists $self->{cache}->{$name})
+        {
+            my $file = $self->{modelsDir}.$name;
+            $file .= $self->{modelsSuffix}
+                if $file !~ /$self->{modelsSuffix}$/;
+            $self->{cache}->{$name} = new GCModelLoader($self->{parent}, $file);
+        }
+            
+        return $self->{cache}->{$name};
+    }
+    
+    sub getAllModels
+    {
+        my $self = shift;
+        
+        my @results;
+        
+        foreach (glob $self->{modelsDir}.'*'.$self->{modelsSuffix})
+        {
+            push @results, $self->getModel($_);
+        }
+    }
+}
+
+1;
