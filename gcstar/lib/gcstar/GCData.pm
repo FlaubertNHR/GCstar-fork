@@ -61,7 +61,6 @@ use strict;
         my ($self, $model) = @_;
         $model = 'GCfilms' if ! $model;
         $self->{model} = $self->{parent}->setCurrentModel($model);
-        print "I have ", $self->{model}, "\n";
 
         my @fields;
         my %fieldsInfo;
@@ -634,7 +633,7 @@ use strict;
     {
         my ($self, $splash, $fullProgress, $filtering) = @_;
 
-        GCUtils::printStack;
+        #GCUtils::printStack;
 
         return if $self->{block};
         

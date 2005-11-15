@@ -23,6 +23,7 @@ package GCModel;
 ###################################################
 
 use strict;
+use GCPlugins;
 
 {
     package GCModelLoader;
@@ -97,6 +98,16 @@ use strict;
             }
         }
         return $self->{filterTypes}->{$filter};
+    }
+
+    sub getPluginsNames
+    {
+        my $self = shift;
+        
+        print "Returning list for ",$self->getName,"\n";
+        my $tmp = $GCPlugins::pluginsNameArrays{$self->getName};
+        return [] if !$tmp;
+        return $tmp;
     }
 
     sub new

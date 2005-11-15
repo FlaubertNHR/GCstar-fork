@@ -1080,12 +1080,13 @@ my $VERSION = '6.0';
     sub notifyModelChange
     {
         my $self = shift;
-        
+        print "Notifying\n";
         # TODO Notify all classes that needs it.
         $self->setItemsList(1);
         $self->{panel}->createContent($self->{items});
         $self->{menubar}->createFilters($self->{model},
                                         $self->{items}->{fieldsInfo});
+        $self->getDialog('Options')->setModel($self->{model});
     }
 
     sub borrowers

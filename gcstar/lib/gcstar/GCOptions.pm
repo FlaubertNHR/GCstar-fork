@@ -226,21 +226,25 @@ useRelativePaths=0
         $self->{viewOption}->set_menu($self->{view});
        
         my @plugins = @{$self->{plugins}};
-		$self->{options}->plugin('ask') if ! $self->{options}->exists('plugin');
+        #my @plugins = @{$self->{model}->getPluginsName};
+        $self->{model}->{preferences}->plugin('ask')
+            if ! $self->{model}->{preferences}->exists('plugin');
+		#$self->{options}->plugin('ask') if ! $self->{options}->exists('plugin');
         my $i = 0;
         foreach (@plugins)
         {
-            last if ($self->{options}->plugin eq 'ask')
-                     || ($self->{options}->plugin eq 'multi')
-										 || ($self->{options}->plugin eq 'multiask')
-                     || ($_ eq $self->{options}->plugin);
+            last if ($self->{model}->{preferences}->plugin eq 'ask')
+                     || ($self->{model}->{preferences}->plugin eq 'multi')
+                     || ($self->{model}->{preferences}->plugin eq 'multiask')
+                     || ($_ eq $self->{model}->{preferences}->plugin);
             $i++;
         }
         $i++ if $self->{options}->plugin eq 'multiask';
         $i = $i + 2 if $self->{options}->plugin eq 'multi';
-        $self->{plugin}->set_active($i);
-        $self->{pluginOption}->remove_menu;
-        $self->{pluginOption}->set_menu($self->{plugin});
+        #$self->{plugin}->set_active($i);
+        #$self->{pluginOption}->remove_menu;
+        #$self->{pluginOption}->set_menu($self->{plugin});
+        $self->{pluginOption}->set_history($i);
 
         $self->{askImport}->set_active($self->{options}->askImport);
         $self->{searchStop}->set_active($self->{options}->searchStop);
@@ -326,7 +330,9 @@ useRelativePaths=0
         $self->{hboxDetails}->show_all if ($self->{options}->view == 2);
 
         $self->{hboxSMTP}->hide if $self->{options}->mailer eq 'Sendmail';
-        $self->{pluginList}->hide if (($self->{options}->plugin ne 'multi') && ($self->{options}->plugin ne 'multiask'));
+        $self->{pluginList}->hide
+            if (($self->{model}->{preferences}->plugin ne 'multi')
+             && ($self->{model}->{preferences}->plugin ne 'multiask'));
 
         my $code = $self->run;
         $self->hide;
@@ -474,7 +480,7 @@ useRelativePaths=0
 		    }
 		    $plugin = 'multi' if $selPlugin eq $self->{parent}->{lang}->{OptionsPluginsMulti};
 		    $plugin = 'multiask' if $selPlugin eq $self->{parent}->{lang}->{OptionsPluginsMultiAsk};
-		    $self->{options}->plugin($plugin);
+		    $self->{model}->{preferences}->plugin($plugin);
        
             $self->{options}->askImport(($self->{askImport}->get_active) ? 1 : 0);
             $self->{options}->searchStop(($self->{searchStop}->get_active) ? 1 : 0);
@@ -564,6 +570,31 @@ useRelativePaths=0
         $fieldsDialog->destroy;
     }
 
+    sub setModel
+    {
+        my ($self, $model) = @_;
+        
+        $self->{model} = $model;
+        if ($self->{plugin})
+        {
+            $self->{pluginOption}->remove_menu;
+            $self->{plugin}->destroy;
+        }
+        $self->{plugin} = new Gtk2::Menu();
+		my @plugins = ($self->{parent}->{lang}->{OptionsAskPlugins},
+                       $self->{parent}->{lang}->{OptionsPluginsMultiAsk},
+                       $self->{parent}->{lang}->{OptionsPluginsMulti},
+                       @{$model->getPluginsNames});
+		foreach (@plugins)
+		{
+		    my $item = Gtk2::MenuItem->new_with_label($_);
+		    $self->{plugin}->append($item) ;
+		}
+		$self->{plugins} = \@plugins;
+		$self->{pluginOption}->set_menu($self->{plugin});
+		$self->{plugin}->show_all;
+    }
+
     sub new
     {
         my ($proto, $parent, $options) = @_;
@@ -573,6 +604,7 @@ useRelativePaths=0
                               [qw/modal destroy-with-parent/],
                               @GCDialogs::okCancelButtons
                             );
+        bless ($self, $class);
 
         $self->set_has_separator(0);
 
@@ -580,7 +612,7 @@ useRelativePaths=0
         $self->{options} = $options;
         
         $self->{parent} = $parent;
-        $self->{model} = $self->{parent}->{items}->{model};
+
         $self->{lang} = $parent->{lang};
         $self->{tooltips} = $parent->{tooltips};
 
@@ -835,19 +867,9 @@ useRelativePaths=0
 		my $pluginLabel = new Gtk2::Label($parent->{lang}->{OptionsPlugins});
         $pluginLabel->set_alignment(0,0.5);
 		$self->{pluginOption} = new Gtk2::OptionMenu();
-		$self->{plugin} = new Gtk2::Menu();
-        # TODO Use Real module name
-		my @plugins = ($parent->{lang}->{OptionsAskPlugins},
-		  $parent->{lang}->{OptionsPluginsMultiAsk},
-		  $parent->{lang}->{OptionsPluginsMulti},
-		  @{$GCPlugins::pluginsNameArrays{GCfilms}});
-		foreach (@plugins)
-		{
-		    my $item = Gtk2::MenuItem->new_with_label($_);
-		    $self->{plugin}->append( $item) ;
-		}
-		$self->{plugins} = \@plugins;
-		$self->{pluginOption}->set_menu($self->{plugin});		
+
+        $self->setModel($self->{parent}->{items}->{model});
+
 		$self->{pluginList} = new Gtk2::Button($parent->{lang}->{OptionsPluginsList});
 		$self->{pluginList}->signal_connect('clicked' => sub {
 		  $parent->selectMultiPluginsList;
@@ -982,7 +1004,6 @@ useRelativePaths=0
 
         $self->{lang} = $parent->{lang};
 
-        bless ($self, $class);
         return $self;
     }
 
