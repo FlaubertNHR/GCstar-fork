@@ -143,7 +143,7 @@
                 $pluginName = $self->{pluginsList}->{data}->[$idx]->[0 + $self->{withPics}];
 
                 # TODO use model
-	            $self->{plugin} = $pluginsMap{GCfilms}->{$pluginName};
+	            $self->{plugin} = $self->{model}->getPlugin($pluginName);
 
 	            if ($self->{useThisSite}->get_active)
 	            {
@@ -237,9 +237,10 @@
 	    
 	    sub setPluginsList
 	    {
-	        my $self = shift;
-	        my $list = shift;
+	        my ($self, $list, $model) = @_;
             my @plugins_array = sort split (",", $list) if $list;
+
+            $self->{model} = $model;
 
             return if $list && ($self->{currentPluginList} eq $list);
             $self->{currentPluginList} = $list;
@@ -248,26 +249,29 @@
             my $i = 0;
             my @newData;
             # TODO Use Real module name
-	        foreach (sort keys %{$GCPlugins::pluginsMap{GCfilms}})
-	        {
-	            my $plugin = $GCPlugins::pluginsMap{GCfilms}->{$_};
-                if ((!$list) || ($plugin->getName eq $plugins_array[$i]))
-                {
-                    if ($self->{withPics})
+            if ($model)
+            {
+    	        foreach (sort keys %{$model->getAllPlugins})
+    	        {
+    	            my $plugin = $model->getPlugin($_);
+                    if ((!$list) || ($plugin->getName eq $plugins_array[$i]))
                     {
-                        my $picFile = $self->{parent}->{pluginsPicturesDir}.$plugin->getImageFile;
-                        $picFile = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_32x32.png' if ! -f $picFile;
-	          	 	    my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($picFile);
-    	          	 	push @newData, [$pixbuf, $plugin->getName, "\n".$plugin->getLang."\n", $plugin->getAuthor];
+                        if ($self->{withPics})
+                        {
+                            my $picFile = $self->{parent}->{pluginsPicturesDir}.$plugin->getImageFile;
+                            $picFile = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_32x32.png' if ! -f $picFile;
+    	          	 	    my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($picFile);
+        	          	 	push @newData, [$pixbuf, $plugin->getName, "\n".$plugin->getLang."\n", $plugin->getAuthor];
+                        }
+                        else
+                        {
+        	          	 	push @newData, [$plugin->getName, "\n".$plugin->getLang."\n", $plugin->getAuthor];
+                        }
+    	          	 	
+                        $i++;
                     }
-                    else
-                    {
-    	          	 	push @newData, [$plugin->getName, "\n".$plugin->getLang."\n", $plugin->getAuthor];
-                    }
-	          	 	
-                    $i++;
-                }
-	        }
+    	        }
+            }
 	        @{$self->{pluginsList}->{data}} = @newData;
 	        $self->{pluginsList}->select(0);
 	    }
@@ -286,16 +290,15 @@
         {
             my $self = shift;
             
-            # TODO Use Real module name
-            
-            return $pluginsNameArrays{GCfilms};
+            return $self->{model}->getPluginsNames;
         }
         
         sub getData
         {
             my $self = shift;
             
-            my @array = split m/,/, $self->{options}->multisite;
+            print "Getting ",$self->{model}->{preferences}->multisite,"\n";
+            my @array = split m/,/, $self->{model}->{preferences}->multisite;
             return \@array;
         }
         
@@ -304,7 +307,7 @@
             my ($self, $list) = @_;
             
             my $value = join ',', @$list;
-            $self->{options}->multisite($value);
+            $self->{model}->{preferences}->multisite($value);
         }
         
         sub getPlugin
@@ -327,9 +330,9 @@
             
             my @data;
             # TODO Use Real module name
-            foreach (@{$pluginsNameArrays{GCfilms}})
+            foreach (@{$self->{model}->getPluginsNames})
             {
-                push @data, $_ if $pluginsMap{GCfilms}->{$_}->getLang eq $self->{options}->lang;
+                push @data, $_ if $self->{model}->getPlugin($_)->getLang eq $self->{options}->lang;
             }
             $self->setListData(\@data);
         }
@@ -346,11 +349,17 @@
             
             return $self->{parent}->{lang}->{MultiSiteUsed};
         }
-               
-                
+
+        sub setModel
+        {
+            my ($self, $model) = @_;
+            
+            $self->{model} = $model;
+        }               
+
 	    sub new
 	    {
-	        my ($proto, $parent) = @_;
+	        my ($proto, $parent, $model) = @_;
 	        my $class = ref($proto) || $proto;
 	        my $self  = $class->SUPER::new(
 	                                $parent,
@@ -358,7 +367,9 @@
                                 );
             bless ($self, $class);
 
-            if (! $parent->{options}->exists('multisite'))
+            $self->setModel($model);
+
+            if (! $self->{model}->{preferences}->exists('multisite'))
             {
                 $self->preFill;
                 $self->saveList(\@{$self->{usedArray}});
@@ -390,7 +401,7 @@
     sub show
     {
         my $self = shift;
-        for my $i (0..3)
+        for my $i (0..$self->{nbCols} - 1)
         {
             $self->{results}->get_column($i)->set_sort_indicator(0);
         }

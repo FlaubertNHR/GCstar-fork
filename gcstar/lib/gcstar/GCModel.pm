@@ -34,8 +34,6 @@ use GCPlugins;
     {
         my ($self, $file) = @_;
     
-        print "Loading $file\n";
-    
         open XML, $file;
         my $xml = do {local $/; <XML>};
         close XML;
@@ -104,10 +102,25 @@ use GCPlugins;
     {
         my $self = shift;
         
-        print "Returning list for ",$self->getName,"\n";
         my $tmp = $GCPlugins::pluginsNameArrays{$self->getName};
         return [] if !$tmp;
         return $tmp;
+    }
+
+    sub getAllPlugins
+    {
+        my $self = shift;
+        
+        my $tmp = $GCPlugins::pluginsMap{$self->getName};
+        return {} if !$tmp;
+        return $tmp;
+    }
+    
+    sub getPlugin
+    {
+        my ($self, $pluginName) = @_;
+        
+        return $GCPlugins::pluginsMap{$self->getName}->{$pluginName};
     }
 
     sub new
@@ -116,7 +129,6 @@ use GCPlugins;
         my $class = ref($proto) || $proto;
         my $self  = {parent => $parent};
         bless $self, $class;
-        print "Creating model with $file\n";
         $self->load($file);
         
         return $self;

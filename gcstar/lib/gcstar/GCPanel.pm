@@ -74,7 +74,7 @@ use strict;
     {
         my ($self, $data) = @_;
 
-        GCUtils::printStack;
+        #GCUtils::printStack;
 
         if (($self->{model})
          && ($self->{model}->getName ne $data->{model}->getName))

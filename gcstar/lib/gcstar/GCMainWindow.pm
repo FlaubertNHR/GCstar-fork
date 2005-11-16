@@ -297,8 +297,7 @@ my $VERSION = '6.0';
         my $baseUrl;
         my $plugin;
 
-        # TODO Use Real module name
-        foreach (values %{$GCPlugins::pluginsMap{GCfilms}})
+        foreach (values %{$self->{model}->getAllPlugins})
         {
             ($baseUrl = $_->getItemUrl) =~ s/http:\/\/(w{3})?//;
             $plugin = $_;
@@ -331,12 +330,13 @@ my $VERSION = '6.0';
         my ($self, $title, $forceask, $currentPlugin) = @_;
 
         my $plugin;
+
+        print "Using 2 : ",$self->{model}->{preferences}->plugin,"\n";
         
-        if (($self->{options}->plugin eq 'multi') && !$forceask)
+        if (($self->{model}->{preferences}->plugin eq 'multi') && !$forceask)
         {
             my $pluginName = $self->getDialog('MultiSite')->getPlugin($currentPlugin);
-            # TODO Use Real module name
-            $plugin = $GCPlugins::pluginsMap{GCfilms}->{$pluginName};
+            $plugin = $self->{model}->getPlugin($pluginName);
             if (!$plugin)
             {
               my $dialog = Gtk2::MessageDialog->new($self,
@@ -352,9 +352,10 @@ my $VERSION = '6.0';
             
             }
         }
-        elsif ($self->{options}->plugin eq 'multiask')
+        elsif ($self->{model}->{preferences}->plugin eq 'multiask')
         {
-            $self->getDialog('PluginsAsk')->setPluginsList($self->{options}->multisite);
+            $self->getDialog('PluginsAsk')->setPluginsList($self->{options}->multisite,
+                                                           $self->{model});
             $self->getDialog('PluginsAsk')->query($title);
             $self->getDialog('PluginsAsk')->show;
             $plugin = $self->getDialog('PluginsAsk')->plugin;
@@ -440,7 +441,7 @@ my $VERSION = '6.0';
 		{
 		    my $force = 0;
 		    my $idx = 0;
-		    if (!$forceask && ($self->{options}->plugin eq 'multi')
+		    if (!$forceask && ($self->{model}->{preferences}->plugin eq 'multi')
 		     && (($currentPlugin + 1) < $self->getDialog('MultiSite')->getPluginsNumber))
 		    {
 		      $idx = $currentPlugin + 1;
@@ -469,7 +470,7 @@ my $VERSION = '6.0';
 		else
 		{
 		    my $withNext = 0;
-            $withNext = 1 if ($self->{options}->plugin eq 'multi')
+            $withNext = 1 if ($self->{model}->{preferences}->plugin eq 'multi')
 		        && (($currentPlugin + 1) < $self->getDialog('MultiSite')->getPluginsNumber);
 		    
 		    my @items = $plugin->getItems();
@@ -1000,6 +1001,12 @@ my $VERSION = '6.0';
             $self->{PluginsAskDialog} = new GCPluginsDialog($self)
                 if !$self->{PluginsAskDialog};
         }
+        elsif ($name eq 'MultiSite')
+        {
+            $self->{MultiSiteDialog}->{$self->{model}->getName} = new GCMultiSiteDialog($self, $self->{model})
+                if !$self->{MultiSiteDialog}->{$self->{model}->getName};
+            return $self->{MultiSiteDialog}->{$self->{model}->getName};
+        }
         elsif ($name eq 'About')
         {
             $self->{AboutDialog} = new GCAboutDialog($self, $VERSION)
@@ -1080,13 +1087,15 @@ my $VERSION = '6.0';
     sub notifyModelChange
     {
         my $self = shift;
-        print "Notifying\n";
+
         # TODO Notify all classes that needs it.
         $self->setItemsList(1);
         $self->{panel}->createContent($self->{items});
         $self->{menubar}->createFilters($self->{model},
                                         $self->{items}->{fieldsInfo});
         $self->getDialog('Options')->setModel($self->{model});
+        #$self->getDialog('MultiSite')->setModel($self->{model});
+        $self->checkPlugin;
     }
 
     sub borrowers
@@ -1927,7 +1936,7 @@ my $VERSION = '6.0';
         #$splash->setProgress(0.08) if $splash;
 
         $self->checkDisplayed;
-        $self->checkPlugin;
+
         #$self->checkBorrowers;
         $self->checkView;
         $self->checkTransform;
@@ -2101,8 +2110,7 @@ my $VERSION = '6.0';
     {
         my $self = shift;
         $self->{plugin} = undef;
-        # TODO Use Real module name
-        $self->{plugin} = $GCPlugins::pluginsMap{GCfilms}->{$self->{options}->plugin};
+        $self->{plugin} = $self->{model}->getPlugin($self->{model}->{preferences}->plugin);
 
         $self->checkProxy;
     }

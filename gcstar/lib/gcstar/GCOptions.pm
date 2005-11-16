@@ -83,7 +83,6 @@ toolbarPosition=0
 status=1
 transform=1
 articles=le,la,les,l,un,une,des,a,the,der,die,das,ein,eine,el,los,una
-plugin=multiask
 askImport=0
 searchStop=1
 alwaysOriginal=0
@@ -221,15 +220,11 @@ useRelativePaths=0
         $self->{toolbarPositionOption}->set_menu($self->{toolbarPosition});
 
         $self->{options}->view(0) if ! $self->{options}->exists('view');
-        $self->{view}->set_active($self->{options}->view);
-        $self->{viewOption}->remove_menu;
-        $self->{viewOption}->set_menu($self->{view});
+        $self->{viewOption}->set_history($self->{options}->view);
        
         my @plugins = @{$self->{plugins}};
-        #my @plugins = @{$self->{model}->getPluginsName};
         $self->{model}->{preferences}->plugin('ask')
             if ! $self->{model}->{preferences}->exists('plugin');
-		#$self->{options}->plugin('ask') if ! $self->{options}->exists('plugin');
         my $i = 0;
         foreach (@plugins)
         {
@@ -239,11 +234,8 @@ useRelativePaths=0
                      || ($_ eq $self->{model}->{preferences}->plugin);
             $i++;
         }
-        $i++ if $self->{options}->plugin eq 'multiask';
-        $i = $i + 2 if $self->{options}->plugin eq 'multi';
-        #$self->{plugin}->set_active($i);
-        #$self->{pluginOption}->remove_menu;
-        #$self->{pluginOption}->set_menu($self->{plugin});
+        $i++ if $self->{model}->{preferences}->plugin eq 'multiask';
+        $i += 2 if $self->{model}->{preferences}->plugin eq 'multi';
         $self->{pluginOption}->set_history($i);
 
         $self->{askImport}->set_active($self->{options}->askImport);
@@ -259,9 +251,7 @@ useRelativePaths=0
             last if ($_ eq $langCurrent);
             $i++;
         }
-        $self->{langMenu}->set_active($i);
-        $self->{langOption}->remove_menu;
-        $self->{langOption}->set_menu($self->{langMenu});
+        $self->{langOption}->set_history($i);
 
         my @styles= @{$self->{styles}};
         my $styleCurrent = $self->{parent}->{style}->{name};
@@ -271,19 +261,13 @@ useRelativePaths=0
             last if ($_ eq $styleCurrent);
             $i++;
         }
-        $self->{style}->set_active($i);
-        $self->{styleOption}->remove_menu;
-        $self->{styleOption}->set_menu($self->{style});
+        $self->{styleOption}->set_history($i);
 
-        $self->{order}->set_active($self->{options}->order);
-        $self->{orderOption}->remove_menu;
-        $self->{orderOption}->set_menu($self->{order});        
+        $self->{orderOption}->set_history($self->{options}->order);
         
         $self->{options}->mailer('Sendmail') if ! $self->{options}->exists('mailer');
         my $mailer = ($self->{options}->mailer eq 'Sendmail') ? 0 : 1;
-        $self->{mailer}->set_active($mailer);
-        $self->{mailerOption}->remove_menu;
-        $self->{mailerOption}->set_menu($self->{mailer});
+        $self->{mailerOption}->set_history($mailer);
 
         $self->{from}->set_text($self->{options}->from);
         
