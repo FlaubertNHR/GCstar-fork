@@ -190,9 +190,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         $self->{hasField} = {
             title => 1,
-            date => 1,
+            date => 0,
             director => 0,
-            actors => 1,
+            actors => 0,
         };
 
         $self->{isInfo} = 0;
