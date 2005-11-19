@@ -1,5 +1,5 @@
 {
-    package GCLang::EN;
+    package GCLang::EN::GCfilms;
 
     use utf8;
 ###################################################
@@ -27,12 +27,14 @@
     use strict;
     use base 'Exporter';
 
-    our @EXPORT = qw(%lang_GCfilms);
+    our @EXPORT = qw(%lang);
 
-    our %lang_GCfilms = (
+    our %lang = (
     
         Description => 'Movies collection',
         Items => 'Movies',
+        NewItem => 'New movie',
+    
     
         Id => 'Id',
         Title => 'Title',
@@ -56,7 +58,7 @@
         Audio => 'Audio',
         Video => 'Video format',
         Trailer => 'Video file',
-        Collection => 'Collection',
+        Serie => 'Serie',
         Rank => 'Rank',
         Subtitles => 'Subtitles',
         Borrower => 'Borrower',

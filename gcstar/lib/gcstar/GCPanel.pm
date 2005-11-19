@@ -989,7 +989,7 @@ use strict;
     {
         my ($self, $value) = @_;
 
-        $value =~ s/<br>/\n/g;
+        $value =~ s/<br\/>/\n/g;
         return $value;
     }
     
@@ -997,7 +997,7 @@ use strict;
     {
         my ($self, $value) = @_;
 
-        $value =~ s/<br>/\n/g;
+        $value =~ s/<br\/>/\n/g;
         return $value;
     }
     
@@ -1105,7 +1105,7 @@ use strict;
 
     sub new
     {
-        my ($proto, $parent, $options, $readonly, $show) = @_;
+        my ($proto, $parent, $options, $show) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent, $options);
 
@@ -1120,7 +1120,7 @@ use strict;
         $self->{defaultImage} = $parent->{defaultImage};
         $self->{tooltips} = $parent->{tooltips};
 
-        $self->deactivate if ($readonly ||  $parent->{options}->lockPanel);
+        #$self->deactivate if ($readonly ||  $parent->{options}->lockPanel);
         $self->{trailerExtract} = Gtk2::Button->new($parent->{lang}->{ExtractButton});
         $self->{trailerExtract}->signal_connect('clicked' => sub {
             $self->{parent}->extractInfo($self->{trailer}->get_text, $self);
@@ -1187,8 +1187,6 @@ use strict;
         my ($caller, $self, $locked)  = @_;
         
         $self->{locked} = $locked;
-
-        print "Locking $locked\n";
 
         foreach (@{$self->{parent}->{items}->{fields}})
         {

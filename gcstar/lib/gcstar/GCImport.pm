@@ -33,7 +33,7 @@ our @importersArray;
 use Cwd;
 my $oldCwd = getcwd;
 chdir $RealBin;
-foreach (glob "../lib/star/GCImport/*.pm")
+foreach (glob "../lib/gcstar/GCImport/*.pm")
 {
     my $import = basename($_, '.pm')."\n";
     next if $import =~ /GCImportBase/;

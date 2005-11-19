@@ -148,13 +148,13 @@ use GCImport::GCImportBase;
                 $info->{image} = '' if $info->{image} eq 'empty';
                 $info->{image} = $self->{options}->{parent}->downloadPicture($info->{image});
                 $info->{comment} = $self->{options}->{lang}->{ImportListCommentAuto}
-                                 . '<br>'
+                                 . '<br\/>'
                                  . $self->{options}->{lang}->{ImportListCommentSite}
                                  . $plugin->getName()
-                                 . '<br>'
+                                 . '<br\/>'
                                   . $self->{options}->{lang}->{ImportListCommentTitle}
                                  . $_
-                                 . '<br>';
+                                 . '<br\/>';
 		    }
             
             push @result, $info;

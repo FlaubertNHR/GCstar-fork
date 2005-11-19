@@ -101,7 +101,7 @@ use GCImport::GCImportBase;
         return '' if $length == 0;
         read $self->{file}, $string, $length;
         
-        $string =~ s/\n/<br>/gm if !$binary;
+        $string =~ s/\n/<br\/>/gm if !$binary;
         $string =~ s/\|/,/gm if !$binary;
         
         return $string;

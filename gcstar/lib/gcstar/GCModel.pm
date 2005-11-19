@@ -52,7 +52,7 @@ use GCPlugins;
             my $lang = $self->{collection}->{lang};
             my %tmpLang;
             eval "use GCLang::".$self->{parent}->{options}->lang."::$lang\n";
-            eval "%tmpLang = %GCLang::".$self->{parent}->{options}->lang."::lang_$lang";
+            eval "%tmpLang = %GCLang::".$self->{parent}->{options}->lang."::".$lang."::lang";
             $self->{lang} = \%tmpLang;
         }
         

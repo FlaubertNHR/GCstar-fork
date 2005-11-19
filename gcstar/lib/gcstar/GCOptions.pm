@@ -52,6 +52,8 @@ use strict;
     {
         my ($self, $file, $main) = @_;
 
+        print "Loading $file ::: $main\n";
+
         $self->{file} = $file;
 
         $self->{options} = undef;
@@ -1387,6 +1389,7 @@ useRelativePaths=0
         unshift @{$self->{fieldsInfo}->[0]->{items}},
                 {id => 'searchButton', label => 'Search'};
         
+        #GCUtils::printStack;
         $self->{options}->displayed(('1|' x (scalar @{$self->{fields}})))
             if ! $self->{options}->exists('displayed');
           

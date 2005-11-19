@@ -47,12 +47,13 @@ use GCExport::GCExportBase;
     {
         my $value = shift;
         
+        $value =~ s/&(\W)/&amp;$1/g;
         $value =~ s/"/&#34;/g;
-        $value =~ s/'/&#39;/g;
-        $value =~ s/<br>/\n/g;
-        return $value;
-        
         #"
+        $value =~ s/'/&#39;/g;
+        #'
+        $value =~ s/<br\/>/\n/g;
+        return $value;
     }
 
     sub getName

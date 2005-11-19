@@ -3,7 +3,7 @@
 	<options>
 		<defaults>
 			<image>no.png</image>
-			<groupby>collection</groupby>
+			<groupby>serie</groupby>
 			<orderby>rank</orderby>
 		</defaults>
 		<fields>
@@ -209,9 +209,9 @@
 				init=""
 				group="details"
 				imported="false"/>
-		<field value="collection"
+		<field value="serie"
 				type="history text"
-				label="Collection"
+				label="Serie"
 				init=""
 				group="details"
 				imported="false"/>
@@ -292,8 +292,8 @@
 						<item type="value" for="place" row="1" col="5" width="13" expand="true"/>
 						<item type="label" for="video" row="2" col="0"/>
 						<item type="value" for="video" row="2" col="1" width="13"/>
-						<item type="label" for="collection" row="3" col="0"/>
-						<item type="value" for="collection" row="3" col="1" width="13"/>
+						<item type="label" for="serie" row="3" col="0"/>
+						<item type="value" for="serie" row="3" col="1" width="13"/>
 						<item type="label" for="rank" row="3" col="2"/>
 						<item type="value" for="rank" row="3" col="3"/>
 						<item type="label" for="trailer" row="4" col="0"/>

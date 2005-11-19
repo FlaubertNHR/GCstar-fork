@@ -99,7 +99,7 @@ use GCExport::GCExportBase;
         $value =~ s/,+$//;
         $value =~ s /$self->{options}->{sep}/$self->{options}->{rep}/g;            
         $value =~ s/\n|\r//g;
-        $value =~ s/<br>/ /g;
+        $value =~ s/<br\/>/ /g;
         return $value;
     }
 

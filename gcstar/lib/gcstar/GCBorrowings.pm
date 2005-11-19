@@ -70,7 +70,7 @@ use Gtk2;
         }
         $self->{people}->select(0);
         
-        (my $template = $self->{options}->template) =~ s/<br>/\n/g;
+        (my $template = $self->{options}->template) =~ s/<br\/>/\n/g;
         $self->{mailTemplate}->get_buffer->set_text($template);
         
         $self->{subject}->set_text($self->{options}->subject);
@@ -94,7 +94,7 @@ use Gtk2;
         
         my $buffer = $self->{mailTemplate}->get_buffer;
         (my $template = $buffer->get_text($buffer->get_start_iter,
-						 $buffer->get_end_iter, 1)) =~ s/\n/<br>/g;
+						 $buffer->get_end_iter, 1)) =~ s/\n/<br\/>/g;
         $self->{options}->template($template);
  
         $self->{options}->subject($self->{subject}->get_text);
@@ -578,7 +578,7 @@ use Gtk2;
        
         my $content = $parent->{options}->template;
         
-        $content =~ s/<br>/\n/g;
+        $content =~ s/<br\/>/\n/g;
         $content =~ s/%1/$info->{borrower}/g;
         $content =~ s/%2/"$info->{title}"/g;
         $content =~ s/%3/$info->{lendDate}/g;

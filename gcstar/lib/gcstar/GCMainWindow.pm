@@ -61,12 +61,14 @@ my $VERSION = '6.0';
         $options->order(0);
         $options->formats($parent->{options}->formats);
         $options->file($parent->{options}->file);
-        $self->{panel} = new GCFormPanel($parent, $options, 0);
+        $self->{panel} = new GCFormPanel($parent, $options);
+        $self->{panel}->createContent($parent->{items});
 
         #Init combo boxes
         foreach(@{$parent->{items}->{fieldsHistory}})
         {
-            $self->{panel}->setHistory($_, $parent->{items}->getHistory($_));
+            print "Setting $_\n";
+            $self->{panel}->{$_}->setValues($parent->{panel}->{$_}->getValues);
         }
 
         my $scrollPanelItem = new Gtk2::ScrolledWindow;
@@ -80,8 +82,8 @@ my $VERSION = '6.0';
         $self->{panel}->setShowOption($parent->getDialog('DisplayOptions')->{show}, 1);
         
         #Adjust some settings
-        $self->{panel}->{frameAction}->hide;
-        $self->{panel}->{expanderLang}->set_expanded(0);
+        #$self->{panel}->{frameAction}->hide;
+        #$self->{panel}->{expanderLang}->set_expanded(0);
         $self->{panel}->disableAutoUpdate;
 
         $self->set_default_size($parent->{options}->itemWindowWidth,$parent->{options}->itemWindowHeight);
@@ -124,8 +126,10 @@ my $VERSION = '6.0';
         $options->order(0);
         $options->formats($parent->{options}->formats);
         $options->file($parent->{options}->file);
-        $self->{panel} = new GCFormPanel($parent, $options, 1);
-        $self->{panel}->{expanderLang}->set_expanded(0);
+        $self->{panel} = new GCFormPanel($parent, $options);
+        $self->{panel}->createContent($parent->{items});
+        $self->{panel}->deactivate;
+        #$self->{panel}->{expanderLang}->set_expanded(0);
 
         my $scrollPanelItem = new Gtk2::ScrolledWindow;
         $scrollPanelItem->set_policy ('automatic', 'automatic');
@@ -260,14 +264,13 @@ my $VERSION = '6.0';
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 		
-        #deverrouille l'interface a la création d'une nouvelle fiche
         $self->{options}->lockPanel(0);
-        # Question métaphysique : je mémorise ou pas ?, décommenté pour mémoriser
+        # Uncomment to memorize
         #$self->{panel}->changeState($self->{panel}, 0);
         $self->{menubar}->{menuEditLockItemsItem}->set_active(0);
         
         my $info = $self->{items}->getEmptyInfo;
-        $info->{title} = $self->{lang}->{NewItem};
+        $info->{title} = $self->{model}->getDisplayedText('NewItem');
         $info->{seen} = 0;
         $self->addItem($info, 1);
     }
@@ -991,6 +994,8 @@ my $VERSION = '6.0';
     {
         my ($self, $name) = @_;
 
+        #GCUtils::printStack;
+
         if ($name eq 'DisplayOptions')
         {
             $self->{DisplayOptionsDialog} = new GCDisplayOptionsDialog($self)
@@ -1091,6 +1096,7 @@ my $VERSION = '6.0';
         # TODO Notify all classes that needs it.
         $self->setItemsList(1);
         $self->{panel}->createContent($self->{items});
+        $self->{panel}->deactivate if $self->{options}->lockPanel;
         $self->{menubar}->createFilters($self->{model},
                                         $self->{items}->{fieldsInfo});
         $self->getDialog('Options')->setModel($self->{model});
@@ -1962,7 +1968,7 @@ my $VERSION = '6.0';
         else
         {
             #Tabs, All In One or Compact layout
-            $self->{panel} = new GCFormPanel($self, $self->{options}, 0);
+            $self->{panel} = new GCFormPanel($self, $self->{options});
         }
     }
 
@@ -2163,6 +2169,8 @@ my $VERSION = '6.0';
     sub checkPanel
     {
         my $self = shift;
+
+        #GCUtils::printStack;
 
         my $hasToShow = 1;
         $hasToShow = 0 if $self->{items}->{selectToIdArray} && (! scalar @{$self->{items}->{selectToIdArray}});

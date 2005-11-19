@@ -45,7 +45,7 @@
     {
         next if /CVS/ || /pm$/;
         my $lang = basename($_);
-        eval "use GCLang::${lang}::GCcommon";
+        eval "use GCLang::${lang}::GCstar";
         my %tmpLang;
         eval "%tmpLang = %GCLang::${lang}::lang";
         $langs{$lang} = \%tmpLang;

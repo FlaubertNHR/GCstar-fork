@@ -30,8 +30,9 @@ use strict;
     package GCItems;
 
     use GCModel;
-
-   sub new
+    use XML::Simple;
+    
+    sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
@@ -86,6 +87,7 @@ use strict;
         
         $self->{collectionField} = $self->{model}->{preferences}->groupBy;
         $self->{rankField} = $self->{model}->{preferences}->orderBy;
+        $self->{idField} = $self->{model}->{commonFields}->{id};
         $self->{titleField} = $self->{model}->{commonFields}->{title};
         $self->{borrowerField} = $self->{model}->{commonFields}->{borrower}->{name};
         $self->{lendDateField} = $self->{model}->{commonFields}->{borrower}->{date};
@@ -734,7 +736,7 @@ use strict;
         $number = scalar @{$self->{selectToIdArray}} if $self->{selectToIdArray};
         my $status = ' ';
         $status .= $number;
-        $status .= ' '.$self->{parent}->{lang}->{StatusItems};
+        $status .= ' '.$self->{model}->getDisplayedText('Items');
         $self->{parent}->setStatus($status);
     }
 
@@ -869,6 +871,8 @@ use strict;
     {
         my ($self, $options, $splash) = @_;
 
+        print "Options are : $options\n";
+        print "File is ",$options->file,"\n";
         $self->{options} = $options;
 
         $self->restoreSort;
@@ -1006,83 +1010,76 @@ use strict;
         $self->{block} = 0;
 
         return if (!$file);
+
         if (! -e $file)
 		{
+
 		    $self->{nbItems} = 0;
 		    $self->{panel}->hide;
 	            open DATA, ">$file" or die "Cannot create $file\n";
                 binmode(DATA, ':utf8' );
                 my $model = ($self->{model}) ? $self->{model}->getName : 'GCfilms';
-                printf DATA "%s|%d|UTF8\n",
-                            $model,
-                            $self->{nbItems};
+                printf DATA '<?xml version="1.0" encoding="UTF-8"?>
+<collection type="'.$model.'" items="0">
+</collection>
+';
 	            close DATA;
 		}
-		if (! open DATA, "<$file")
-		{
-		    my  $dialog = Gtk2::MessageDialog->new($self->{parent},
-							   [qw/modal destroy-with-parent/],
-							   'error',
-							   'ok',
-							   $self->{parent}->{lang}->{OpenError});
 
+        if (! open DATA, "<$file")
+        {
+            my  $dialog = Gtk2::MessageDialog->new($self->{parent},
+                       [qw/modal destroy-with-parent/],
+                       'error',
+                       'ok',
+                       $self->{parent}->{lang}->{OpenError});
+            
             $dialog->set_position('center-on-parent');
-		    $dialog->run();
-		    $dialog->destroy ;
-		    return;
-		}
+            $dialog->run();
+            $dialog->destroy ;
+            return;
+        }
+
         my %tmpMap = {};
         my $gotFirstLine = 0;
-
-        while (<DATA>)
+        open GCS, $file;
+        binmode(GCS, ':utf8');
+        my $gcs = do {local $/; <GCS>};
+        close GCS;
+        my $xs = XML::Simple->new;
+        my $collection = $xs->XMLin($gcs, KeyAttr => [],
+                                          SuppressEmpty => '');
+        $self->{informations}->{count} = $collection->{items};
+        $splash->setItemsTotal($self->{informations}->{count}) if $splash;
+        $self->initModel($collection->{type});
+        
+        for my $item(@{$collection->{item}})
         {
-            chomp;
-            my @values =  split m/\|/;
-
-            if (!$gotFirstLine)
+            push @{$self->{itemArray}}, $item;
+            for my $field(@{$self->{fieldsHistory}})
             {
-                $gotFirstLine = 1;
-                if ($values[0] =~ /^GC/)
-                {
-                    $self->{informations}->{count} = $values[1];
-                    $splash->setItemsTotal($self->{informations}->{count}) if $splash;
-                    binmode( DATA, ':utf8' ) if $values[2] eq 'UTF8';
-                    $self->initModel($values[0]);
-                    next;
-                }
-                $self->initModel;
-            }
-
-            my $idx = 0;
-            for my $field (@{$self->{fields}})
-            {
-                $self->{itemArray}[$i]->{$field} = $values[$idx];
-                if ($self->{fieldsInfo}->{$field}->{hasHistory})
-                {
-                    #$self->addHistory($field, $values[$idx]);
-                    $self->{panel}->{$field}->addHistory($values[$idx]);
-                }
-                $idx++;
-            }
-
-            if ($self->{itemArray}[$i]->{id} > $self->{maxId})
-            {
-                $self->{maxId} = $self->{itemArray}[$i]->{id};
+                $self->{panel}->{$field}->addHistory($item->{$field});
             }
             
-            if ($self->filterTest($self->{itemArray}[$i]))
+            my $id = $item->{$self->{idField}};
+            if ($id > $self->{maxId})
             {
-                $tmpMap{$values[0]} = 1;
+                $self->{maxId} = $id;
+            }
+            
+            if ($self->filterTest($item))
+            {
+                $tmpMap{$id} = 1;
             }
             else
             {
-                $tmpMap{$values[0]} = 0;
+                $tmpMap{$id} = 0;
             }
 
             $splash->setProgressForItemsLoad($i, $self->{informations}->{count}) if $splash;
 
-            my ($collection, $rank) = ($self->{itemArray}[$i]->{$self->{collectionField}},
-                                       $self->{itemArray}[$i]->{$self->{rankField}});
+            my ($collection, $rank) = ($item->{$self->{collectionField}},
+                                       $item->{$self->{rankField}});
 
             $i++;
             
@@ -1093,6 +1090,7 @@ use strict;
             $self->{maxRanks}->{$collection} = -1 if ! exists $self->{maxRanks}->{$collection};
             $self->{maxRanks}->{$collection} = $rank if ($rank > $self->{maxRanks}->{$collection});
         }
+
         close DATA;
         $self->{nbItems} = $i;
 		$self->{toBeDisplayed} = \%tmpMap;
@@ -1129,7 +1127,28 @@ use strict;
         
         binmode(DATA, ':utf8' );
 
-        printf DATA "%s|%d|UTF8\n",
+#        my $xs = XML::Simple->new;
+#        my $collection = {
+#            type => $self->{model}->getName,
+#            items => $self->{nbItems},
+#            item => $self->{itemArray}
+#        };
+#        my $xml = $xs->XMLout($collection,
+#                              RootName => 'collection',
+#                              XMLDecl => '<?xml version="1.0" encoding="UTF-8"?>',
+#                              NoAttr => 1,
+#                              ValueAttr => {collection => 'type'}
+#                             );
+#
+#        printf DATA $xml;
+#        
+#        close DATA;
+#
+#        return $1;
+
+        printf DATA '<?xml version="1.0" encoding="UTF-8"?>
+<collection type="%s" items="%d">
+',
                     $self->{model}->getName,
                     $self->{nbItems};
 
@@ -1137,14 +1156,16 @@ use strict;
         my $i;
         for ($i = 0; $i < $self->{nbItems}; $i++)
         {
-            $line = '';
-            $self->{itemArray}[$i]->{image} 
-              = $self->{parent}->transformPicturePath($self->{itemArray}[$i]->{image});
-            $line .= $self->{itemArray}[$i]->{$_}."|" foreach (@{$self->{fields}});
-            $line =~ s/.$//;
+            $line = " <item>\n";
+            # TODO : Perform the transformation for each image value
+            $self->{itemArray}[$i]->{$self->{model}->{commonFields}->{cover}} 
+              = $self->{parent}->transformPicturePath($self->{model}->{commonFields}->{cover});
+            $line .= "  <$_>".$self->{itemArray}[$i]->{$_}."</$_>\n" foreach (@{$self->{fields}});
+            $line .= " </item>\n";
 
             printf DATA "$line\n";
         }
+        printf DATA "</collection>\n";
         close DATA;
         
         return 1;

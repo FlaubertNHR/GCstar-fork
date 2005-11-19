@@ -120,14 +120,14 @@ use strict;
         my $buffer = $self->{text}->get_buffer;
         my $text = $buffer->get_text($buffer->get_start_iter,
                    $buffer->get_end_iter, 1);
-        $text =~s/\n/<br>/g;
+        $text =~s/\n/<br\/>/g;
         return $text;
     }
     
     sub setValue
     {
         my ($self, $text) = @_;
-        $text =~s/<br>/\n/g;
+        $text =~s/<br\/>/\n/g;
         $self->{text}->get_buffer->set_text($text);
     }
     
@@ -635,8 +635,6 @@ use strict;
     
         my $self = $class->SUPER::new(0,0);
 
-        $self->{history} = {'' => 1};
-
         $self->{box} = new Gtk2::VBox(0,0);
         $self->{list} = new Gtk2::SimpleList($label => 'text');
         my $scroll = new Gtk2::ScrolledWindow;
@@ -645,15 +643,14 @@ use strict;
         $scroll->set_size_request(-1, 120);
         $scroll->add($self->{list});
         $self->{box}->pack_start($scroll, 1, 1, 2);
-        $self->{entry} = Gtk2::Combo->new;
-		my @children = $self->{entry}->get_children;
-		$children[0]->set_width_chars(12);
+        $self->{entry} = GCHistoryText->new;
+		$self->{entry}->setWidth(12);
         $self->{addButton} = Gtk2::Button->new_from_stock('gtk-add');
         my $tmpWidget = $self->{addButton};
         $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
         ($tmpWidget->get_children)[1]->destroy;
         $self->{addButton}->signal_connect('clicked' => sub {
-            my $item = ($self->{entry}->get_children)[0]->get_text;
+            my $item = $self->{entry}->getValue;
             push @{$self->{list}->{data}}, [$item];
         });
         $self->{removeButton} = Gtk2::Button->new_from_stock('gtk-remove');
@@ -730,8 +727,7 @@ use strict;
     
         $self->{addButton}->set_sensitive(!$locked);
         $self->{removeButton}->set_sensitive(!$locked);
-        ($self->{entry}->get_children)[0]->can_focus(!$locked);
-        ($self->{entry}->get_children)[1]->set_sensitive(!$locked);
+        $self->{entry}->lock($locked);
     }
 
     sub addHistory
@@ -743,33 +739,20 @@ use strict;
         
         foreach (@values)
         {
-            my $tmp = ucfirst $_;
-            if (!exists $self->{history}->{$tmp})
-            {
-                $self->{history}->{$tmp} = 1;
-                $added = 1;
-            }
-        }
-        if ($added)
-        {
-            $self->{entry}->set_popdown_strings(sort keys %{$self->{history}});
+            $self->{entry}->addHistory($_);
         }
     }
 
     sub getValues
     {
         my $self = shift;
-        my @array = sort keys %{$self->{history}};
-        return \@array;
+        return $self->{entry}->getValues;
     }
     
     sub setValues
     {
-        my ($self, $values) = shift;
-        my $previousValue = $self->getValue;
-        $self->set_popdown_strings(@$values);
-        $self->setValue($previousValue);
-        $self->{history}->{$_} = 1 foreach (@$values);
+        my ($self, $values) = @_;
+        $self->{entry}->setValues($values);
     }
 }
 
@@ -797,19 +780,17 @@ use strict;
         $scroll->set_size_request(-1, 120);
         $scroll->add($self->{list});
         $self->{box}->pack_start($scroll, 1, 1, 2);
-        $self->{entries}->[0] = Gtk2::Combo->new;
-		my @children = $self->{entries}->[0]->get_children;
-		$children[0]->set_width_chars(12);
-        $self->{entries}->[1] = Gtk2::Combo->new;
-		@children = $self->{entries}->[1]->get_children;
-		$children[0]->set_width_chars(12);
+        $self->{entries}->[0] = GCHistoryText->new;
+        $self->{entries}->[0]->setWidth(12);
+        $self->{entries}->[1] = GCHistoryText->new;
+        $self->{entries}->[1]->setWidth(12);
         $self->{addButton} = Gtk2::Button->new_from_stock('gtk-add');
         my $tmpWidget = $self->{addButton};
         $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
         ($tmpWidget->get_children)[1]->destroy;
         $self->{addButton}->signal_connect('clicked' => sub {
-            my $item1 = ($self->{entries}->[0]->get_children)[0]->get_text;
-            my $item2 = ($self->{entries}->[1]->get_children)[0]->get_text;
+            my $item1 = $self->{entries}->[0]->getValue;
+            my $item2 = $self->{entries}->[1]->getValue;
             push @{$self->{list}->{data}}, [$item1, $item2];
         });
         $self->{removeButton} = Gtk2::Button->new_from_stock('gtk-remove');
@@ -891,10 +872,8 @@ use strict;
     
         $self->{addButton}->set_sensitive(!$locked);
         $self->{removeButton}->set_sensitive(!$locked);
-        ($self->{entries}->[0]->get_children)[0]->can_focus(!$locked);
-        ($self->{entries}->[0]->get_children)[1]->set_sensitive(!$locked);
-        ($self->{entries}->[1]->get_children)[0]->can_focus(!$locked);
-        ($self->{entries}->[1]->get_children)[1]->set_sensitive(!$locked);
+        $self->{entries}->[0]->lock($locked);
+        $self->{entries}->[1]->lock($locked);
     }
 
     sub addHistory
@@ -910,39 +889,51 @@ use strict;
             my $i = 0;
             foreach my $item(@items)
             {
-                my $tmp = ucfirst $item;
-                if (!exists $self->{histories}->[$i]->{$tmp})
-                {
-                    $self->{histories}->[$i]->{$tmp} = 1;
-                    $added[$i] = 1;
-                }
+                $self->{entries}->[$i]->addHistory($item);
+#                my $tmp = ucfirst $item;
+#                if (!exists $self->{histories}->[$i]->{$tmp})
+#                {
+#                    $self->{histories}->[$i]->{$tmp} = 1;
+#                    $added[$i] = 1;
+#                }
                 $i++;
             }
         }
-        my $j = 0;
-        foreach (@{$self->{histories}})
-        {
-            $self->{entries}->[$j]->set_popdown_strings(sort keys %$_)
-                if $added[$j];
-            $j++;
-        }
+#        my $j = 0;
+#        foreach (@{$self->{histories}})
+#        {
+#            $self->{entries}->[$j]->set_popdown_strings(sort keys %$_)
+#                if $added[$j];
+#            $j++;
+#        }
     }
 
-#    sub getValues
-#    {
-#        my $self = shift;
-#        my @array = sort keys %{$self->{history}};
-#        return \@array;
-#    }
-#    
-#    sub setValues
-#    {
-#        my ($self, $values) = shift;
+    sub getValues
+    {
+        my $self = shift;
+        my @array;
+        foreach (@{$self->{entries}})
+        {
+            push @array, $_->getValues;
+        }
+        # = sort keys %{$self->{history}};
+        return \@array;
+    }
+    
+    sub setValues
+    {
+        my ($self, $values) = @_;
+        my $i = 0;
+        foreach (@$values)
+        {
+            $self->{entries}->[$i]->setValues($_);
+            
+        }
 #        my $previousValue = $self->getValue;
 #        $self->set_popdown_strings(@$values);
 #        $self->setValue($previousValue);
 #        $self->{history}->{$_} = 1 foreach (@$values);
-#    }
+    }
 }
 
 {
@@ -1039,7 +1030,7 @@ use strict;
         }
         $self->image('');
         my $new = $self->getAsHash;
-        $self->{parent}->{parent}->{moviesList}->changeCurrent($previous, $new);
+        $self->{parent}->{parent}->{itemsList}->changeCurrent($previous, $new);
     }
 
     sub changeImage
@@ -1070,7 +1061,7 @@ use strict;
             my $previous = $self->{parent}->getAsHash;
             $self->setValue($image);
             my $new = $self->{parent}->getAsHash;
-            $self->{parent}->{parent}->{moviesList}->changeCurrent($previous, $new);
+            $self->{parent}->{parent}->{itemsList}->changeCurrent($previous, $new);
         }
         $self->{imageDialog}->hide;
         $self->{parent}->showMe;
@@ -1609,10 +1600,10 @@ use strict;
         my $fto = Gtk2::TearoffMenuItem->new();
         $self->{menuFile}->append($fto);
 
-        my $newmovie = Gtk2::ImageMenuItem->new_from_stock('gtk-add', $self->{accel});
-        $self->{menuFile}->append($newmovie);
-        $newmovie->signal_connect ("activate" => sub {
-            $self->{parent}->newMovie;
+        my $newitem = Gtk2::ImageMenuItem->new_from_stock('gtk-add', $self->{accel});
+        $self->{menuFile}->append($newitem);
+        $newitem->signal_connect ("activate" => sub {
+            $self->{parent}->newItem;
         });
 
 
@@ -1711,28 +1702,28 @@ use strict;
 
 		my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd', $self->{accel});
         $duplicateItem->signal_connect("activate" , sub {
-            $self->{parent}->duplicateMovie;
+            $self->{parent}->duplicateItem;
         });
         $self->{menuEdit}->append($duplicateItem);
 
 		my $deleteCurrentItem = Gtk2::ImageMenuItem->new_from_stock('gtk-delete', $self->{accel});
         $deleteCurrentItem->signal_connect("activate" , sub {
-            $self->{parent}->deleteCurrentMovie;
+            $self->{parent}->deleteCurrentItem;
         });
         $self->{menuEdit}->append($deleteCurrentItem);
 
-		my $lockMoviesItem = Gtk2::CheckMenuItem->new_with_mnemonic($parent->{lang}->{MenuEditLockMovies});
-		$self->{menuEdit}->append($lockMoviesItem);
-	 	$lockMoviesItem->set_active($parent->{options}->lockPanel);
- 		$lockMoviesItem->signal_connect("activate" , sub {
+		my $lockItemsItem = Gtk2::CheckMenuItem->new_with_mnemonic($parent->{lang}->{MenuEditLockItems});
+		$self->{menuEdit}->append($lockItemsItem);
+	 	$lockItemsItem->set_active($parent->{options}->lockPanel);
+ 		$lockItemsItem->signal_connect("activate" , sub {
 						my $parent = $self;
 						my $self = shift;
 						$parent->{parent}->{panel}->changeState($parent->{parent}->{panel}, $self->get_active());
 						$parent->{parent}->{options}->lockPanel($self->get_active());
 						$self->toggled();
-			},$lockMoviesItem);
-		$self->{menuEditLockMoviesItem}=$lockMoviesItem;
-		$lockMoviesItem->{parent}=$self->{menuEdit};
+			},$lockItemsItem);
+		$self->{menuEditLockItemsItem}=$lockItemsItem;
+		$lockItemsItem->{parent}=$self->{menuEdit};
 
 		my $edititem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEdit});
         $edititem->set_submenu($self->{menuEdit});
@@ -1743,11 +1734,11 @@ use strict;
         my $dto = Gtk2::TearoffMenuItem->new();
         $self->{menuDisplay}->append($dto);
 
-        my $allMovies = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuViewAllMovies});
-        $allMovies->signal_connect("activate" , sub {
+        my $allItems = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuViewAllItems});
+        $allItems->signal_connect("activate" , sub {
                 $self->selectAll;
         });
-        $self->{menuDisplay}->append($allMovies);
+        $self->{menuDisplay}->append($allItems);
 
         my $search = Gtk2::ImageMenuItem->new_from_stock('gtk-find', $self->{accel});
         $search->signal_connect("activate" , sub {
@@ -1864,7 +1855,7 @@ use strict;
             my $filter = 'borrowing';
             my $parameter = '';
             
-            if ($value eq $self->{parent}->{lang}->{MenuAllMovies})
+            if ($value eq $self->{parent}->{lang}->{MenuAllItems})
             {
                 $parameter = 'all';
             }
@@ -1937,13 +1928,13 @@ use strict;
         
         $self->set_name('GCToolbar');
 
-        $self->insert_stock("gtk-add" ,$self->{lang}->{NewMovieTooltip}, undef, sub {$parent->newMovie}, undef, -1);
+        $self->insert_stock("gtk-add" ,$self->{lang}->{NewItemTooltip}, undef, sub {$parent->newItem}, undef, -1);
         $self->insert_stock("gtk-save" ,$self->{lang}->{SaveListTooltip}, undef, sub {$parent->saveList}, undef, -1);
         $self->insert_stock("gtk-preferences" ,$self->{lang}->{PreferencesTooltip}, undef, sub {$parent->options}, undef, -1);
         $self->append_space;
         $self->insert_stock("gtk-find" ,$self->{lang}->{SearchTooltip}, undef, sub {$parent->search('all')}, undef, -1);
-        $self->insert_stock("gtk-refresh" ,$self->{lang}->{ToolbarAllTooltip}, undef, sub {$parent->allMovies}, undef, -1);
-        $self->insert_stock("gtk-execute" ,$self->{lang}->{RandomTooltip}, undef, sub {$parent->randomMovie}, undef, -1);
+        $self->insert_stock("gtk-refresh" ,$self->{lang}->{ToolbarAllTooltip}, undef, sub {$parent->allItems}, undef, -1);
+        $self->insert_stock("gtk-execute" ,$self->{lang}->{RandomTooltip}, undef, sub {$parent->randomItem}, undef, -1);
         $self->{play} = $self->insert_stock("gtk-media-play" ,$self->{lang}->{PlayTooltip}, undef, sub {$parent->playTrailer}, undef, -1);
         $self->append_space;
 
