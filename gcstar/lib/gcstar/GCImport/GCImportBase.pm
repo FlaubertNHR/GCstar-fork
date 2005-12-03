@@ -117,7 +117,7 @@ use strict;
 
         foreach (@tmpArray)
         {
-            $options->{parent}->{items}->insertMovie($_);
+            $options->{parent}->{items}->insertItem($_);
         }
         $self->{options}->{parent}->restoreCursor;
         

@@ -116,7 +116,7 @@ use GCImport::GCImportBase;
 	    #We check it is a movie collection
 	    if ($collection->{type} != 3)
 	    {
-            $self->{parsingError} = $self->{options}->{lang}->{ImportTellicoNotVideo};
+            $self->{parsingError} = $self->{options}->{moduleLang}->{NotVideo};
             return \@result;
 	    }
 	    

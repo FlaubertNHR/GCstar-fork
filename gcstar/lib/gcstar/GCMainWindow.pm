@@ -67,7 +67,6 @@ my $VERSION = '6.0';
         #Init combo boxes
         foreach(@{$parent->{items}->{fieldsHistory}})
         {
-            print "Setting $_\n";
             $self->{panel}->{$_}->setValues($parent->{panel}->{$_}->getValues);
         }
 
@@ -334,8 +333,6 @@ my $VERSION = '6.0';
 
         my $plugin;
 
-        print "Using 2 : ",$self->{model}->{preferences}->plugin,"\n";
-        
         if (($self->{model}->{preferences}->plugin eq 'multi') && !$forceask)
         {
             my $pluginName = $self->getDialog('MultiSite')->getPlugin($currentPlugin);
@@ -640,10 +637,11 @@ my $VERSION = '6.0';
         else
         {
             $previous = $self->{panel}->getAsHash;
+            my $cover = $self->{items}->{coverField};
             foreach my $field(@{$self->{items}->{fields}})
             {
-                next if ($field eq 'image');
-                if ((! $self->{items}->{fieldsInfo}->{$field}->{isImported})
+                next if ($field eq $cover);
+                if (($self->{items}->{fieldsInfo}->{$field}->{imported} ne 'true')
                  || ($info->{$field} eq $ignore))
                 {
                     $info->{$field} = $previous->{$field};
@@ -654,16 +652,18 @@ my $VERSION = '6.0';
                 }
             }
             
-            if ($info->{image} && ($info->{image} ne $ignore))
+            if ($info->{$cover} && ($info->{$cover} ne $ignore))
             {
-                ($info->{image}, my $picture) = $self->downloadPicture($info->{image});
+                ($info->{$cover}, my $picture) = $self->downloadPicture($info->{$cover});
                 
-                $self->{panel}->image($info->{image});
+                $self->{panel}->$cover($info->{$cover});
                 $self->{items}->markToBeAdded($picture);
                 $self->restoreCursor;
                 
             }
-            $info->{image} = $previous->{image} if $info->{image} eq $ignore;
+            $info->{$cover} = $previous->{$cover} if $info->{$cover} eq $ignore;
+            
+            print "Cover is : ",$info->{$cover},"\n";
             
             $self->{items}->updateCurrent;
             $self->{itemsList}->changeCurrent($previous, $info) if ($self->{panel}->{autoUpdate});
@@ -753,6 +753,9 @@ my $VERSION = '6.0';
         my $self = shift;
 
         $self->saveList if ($self->{options}->autosave) && ($self->{items}->{nbItems});
+
+        $self->getDialog('Models')->show;
+        $self->setCurrentModel($self->getDialog('Models')->model);
 
         $self->{items}->clearList;
         $self->{options}->file('');
@@ -994,8 +997,6 @@ my $VERSION = '6.0';
     {
         my ($self, $name) = @_;
 
-        #GCUtils::printStack;
-
         if ($name eq 'DisplayOptions')
         {
             $self->{DisplayOptionsDialog} = new GCDisplayOptionsDialog($self)
@@ -1016,6 +1017,12 @@ my $VERSION = '6.0';
         {
             $self->{AboutDialog} = new GCAboutDialog($self, $VERSION)
                 if ! $self->{AboutDialog};
+        }
+        elsif ($name eq 'Models')
+        {
+            $self->{ModelsDialog} = new GCModelsDialog($self,
+                                                       $self->{modelsFactory}->getAllModels)
+                if ! $self->{ModelsDialog};
         }
         else
         {
@@ -1085,7 +1092,17 @@ my $VERSION = '6.0';
     {
         my ($self, $model) = @_;
         
-        $self->{model} = $self->{modelsFactory}->getModel($model);
+        $model = 'GCfilms' if ! $model;
+        if ((ref $model) =~ /GCModelLoader/)
+        {
+            $self->{model} = $model;
+        }
+        else
+        {
+            $self->{model} = $self->{modelsFactory}->getModel($model)
+        }
+
+        $self->{items}->initModel($self->{model});
         return $self->{model};
     }
 
@@ -2169,8 +2186,6 @@ my $VERSION = '6.0';
     sub checkPanel
     {
         my $self = shift;
-
-        #GCUtils::printStack;
 
         my $hasToShow = 1;
         $hasToShow = 0 if $self->{items}->{selectToIdArray} && (! scalar @{$self->{items}->{selectToIdArray}});

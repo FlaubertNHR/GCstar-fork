@@ -56,21 +56,21 @@ use GCExport::GCExportBase;
             {
                 name => 'withHeader',
                 type => 'checkBox',
-                label => 'ExportCSVHeader',
+                label => 'Header',
                 default => '1'
             },
 
             {
                 name => 'sep',
                 type => 'shortText',
-                label => 'ExportCSVSeparator',
+                label => 'Separator',
                 default => ';'
             },
 
             {
                 name => 'rep',
                 type => 'shortText',
-                label => 'ExportCSVReplacement',
+                label => 'Replacement',
                 default => ','
             }
         ];
@@ -124,12 +124,12 @@ use GCExport::GCExportBase;
 
     sub getItem
     {
-        my ($self, $movie, $number) = @_;
+        my ($self, $item, $number) = @_;
         my $result;
 
         foreach (@{$self->{options}->{fields}})
         {
-            my $value = $movie->{$_};
+            my $value = $item->{$_};
             $result .= $self->transformValue($value).$self->{options}->{sep};
         }
         $result =~ s/$self->{options}->{sep}$//;

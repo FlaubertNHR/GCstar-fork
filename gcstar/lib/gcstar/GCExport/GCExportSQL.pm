@@ -56,21 +56,21 @@ use GCExport::GCExportBase;
             {
                 name => 'withDrop',
                 type => 'checkBox',
-                label => 'ExportSQLWithDrop',
+                label => 'WithDrop',
                 default => '1'
             },
             {
                 name => 'withCreate',
                 type => 'checkBox',
-                label => 'ExportSQLWithCreate',
+                label => 'WithCreate',
                 default => '1'
             },
             
             {
                 name => 'table',
                 type => 'shortText',
-                label => 'ExportSQLTableName',
-                default => 'movies'
+                label => 'TableName',
+                default => 'items'
             },                        
         ]
     }
@@ -135,7 +135,7 @@ use GCExport::GCExportBase;
 
     sub getItem
     {
-        my ($self, $movie, $number) = @_;
+        my ($self, $item, $number) = @_;
         my $result;
      
         $result = 'INSERT INTO '.$self->{options}->{table}.' (';
@@ -143,7 +143,7 @@ use GCExport::GCExportBase;
         foreach (@{$self->{options}->{fields}})
         {
             $result .= "$_, ";
-            (my $value = $movie->{$_}) =~ s/'/''/g;
+            (my $value = $item->{$_}) =~ s/'/''/g;
             $values .= "'".$value."', ";
             #"
         }
@@ -163,7 +163,7 @@ use GCExport::GCExportBase;
     sub getEndInfo
     {
         my $self = shift;
-        my $message = $self->{options}->{lang}->{ExportSQLInfoFile}.$self->{fileName};
+        my $message = $self->{options}->{lang}->{InfoFile}.$self->{fileName};
         return $message;
     }
 }

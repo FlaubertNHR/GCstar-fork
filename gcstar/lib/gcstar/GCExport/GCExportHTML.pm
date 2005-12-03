@@ -107,7 +107,7 @@ use GCExport::GCExportBase;
             name => 'title',
             type => 'shortText',
             label => 'Title',
-            default => 'Movies list',
+            default => 'Items list',
         },
 	    
     	{
@@ -238,21 +238,21 @@ use GCExport::GCExportBase;
 
     sub getFooter
     {
-        my ($self, $movie) = @_;
+        my ($self, $item) = @_;
  
         my $total = $self->{total};
         my $result = $self->{footer};
         $result =~ s/\$\$PAGETITLE\$\$/$self->{options}->{title}/g;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
         $result =~ s/\$\$GENERATOR_NOTE\$\$/$self->{options}->{moduleLang}->{Note}/g;
-        $result =~ s/\$\$BORROWED_MOVIES\$\$/$self->{options}->{lang}->{BorrowedTitle}/g;
+        $result =~ s/\$\$BORROWED_ITEMS\$\$/$self->{options}->{lang}->{BorrowedTitle}/g;
 
         return $result."\n";
     }
 
     sub getItem
     {
-        my ($self, $movie, $idx) = @_;
+        my ($self, $item, $idx) = @_;
 
         my $total = $self->{total};
         my $result = $self->{item};
@@ -268,19 +268,19 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$([A-Z_]*)_LABEL\$\$/$self->{options}->{model}->getDisplayedText(ucfirst lc $1)/eg;
 
         #Fields that need a special process
-        $result =~ s/\$\$LENDDATE\$\$/$movie->{lendDate}/g;
+        $result =~ s/\$\$LENDDATE\$\$/$item->{lendDate}/g;
         $result =~ s/\$\$HEIGHT_PIC\$\$/$self->{options}->{height_img}/g;
 
         #Free text
-        (my $synopsis = $movie->{synopsis}) =~ s/[\r\n]/<br \/>/g;
+        (my $synopsis = $item->{synopsis}) =~ s/[\r\n]/<br \/>/g;
         $synopsis =~ s/<br>/<br \/>/g;
         $result =~ s/\$\$SYNOPSIS\$\$/$synopsis/g;
-        (my $comment = $movie->{comment}) =~ s/[\r\n]/<br \/>/g;
+        (my $comment = $item->{comment}) =~ s/[\r\n]/<br \/>/g;
         $comment =~ s/<br>/<br \/>/g;
         $result =~ s/\$\$COMMENT\$\$/$comment/g;
 
         #Borrower
-        my $tmpBorrower = $movie->{borrower};
+        my $tmpBorrower = $item->{borrower};
         my $borrowerFlag = 1;
         my $borrowerYesNo = $self->{options}->{moduleLang}->{Borrowed};
         my $borrowerOrEmpty = $tmpBorrower;
@@ -300,7 +300,7 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
 
         #Other fields
-        $result =~ s/\$\$([A-Z_]*)\$\$/$movie->{lc $1}/eg;
+        $result =~ s/\$\$([A-Z_]*)\$\$/$item->{lc $1}/eg;
 
         return $result."\n";
     }
@@ -312,7 +312,7 @@ use GCExport::GCExportBase;
         #Variables to be used in POST section
         my $header = $$headerRef;
         my $body = $$bodyRef;
-        my @movies = @{$self->{options}->{items}};
+        my @items = @{$self->{options}->{items}};
         
         eval $self->{post};
         print "Errors with HTML template in POST:\n  $@\n" if $@;

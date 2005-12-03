@@ -57,7 +57,7 @@ use GCImport::GCImportBase;
     {
         my ($self, $parent) = @_;
         
-        return $parent->{lang}->{ImportListName};
+        return $parent->{moduleLang}->{Name};
     }
     
     sub getFilePatterns
@@ -81,14 +81,14 @@ use GCImport::GCImportBase;
             {
                 name => 'plugin',
                 type => 'list',
-                label => 'ImportListPlugin',
+                label => 'Plugin',
                 valuesList => $pluginsList
             },
 
             {
                 name => 'first',
                 type => 'checkBox',
-                label => 'ImportListUseFirst',
+                label => 'UseFirst',
                 default => '1'
             },
         ];
@@ -147,12 +147,12 @@ use GCImport::GCImportBase;
                 $info = $plugin->getItemInfo;
                 $info->{image} = '' if $info->{image} eq 'empty';
                 $info->{image} = $self->{options}->{parent}->downloadPicture($info->{image});
-                $info->{comment} = $self->{options}->{lang}->{ImportListCommentAuto}
+                $info->{comment} = $self->{options}->{moduleLang}->{CommentAuto}
                                  . '<br\/>'
-                                 . $self->{options}->{lang}->{ImportListCommentSite}
+                                 . $self->{options}->{moduleLang}->{CommentSite}
                                  . $plugin->getName()
                                  . '<br\/>'
-                                  . $self->{options}->{lang}->{ImportListCommentTitle}
+                                  . $self->{options}->{moduleLang}->{CommentTitle}
                                  . $_
                                  . '<br\/>';
 		    }

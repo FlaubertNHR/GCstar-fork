@@ -60,8 +60,8 @@ use GCDialogs;
     {
         my ($self, $options) = @_;
         my $filter = ($self->{filter}->get_active) ? 1 : 0;
-        $options->{items} = $self->{parent}->{items}->getMoviesList($filter);
-        $options->{moviesContainer} = $self->{parent}->{items};
+        $options->{items} = $self->{parent}->{items}->getItemsList($filter);
+        $options->{itemsContainer} = $self->{parent}->{items};
         $options->{collection} = $self->{parent}->{options}->file;
         $options->{defaultImage} = $self->{parent}->{defaultImage};
     }

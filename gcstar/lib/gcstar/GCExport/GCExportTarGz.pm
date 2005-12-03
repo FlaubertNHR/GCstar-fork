@@ -64,7 +64,7 @@ use GCExport::GCExportBase;
         $self->{origDir} = dirname($self->{orig});
         
         my $listFile = 'films.gcs';
-        my $baseDir = 'tmp_movies_tar_gz';
+        my $baseDir = 'tmp_items_tar_gz';
         my $imagesSubDir = 'images';
         my $imageDir = $baseDir.'/'.$imagesSubDir;
 
@@ -73,7 +73,7 @@ use GCExport::GCExportBase;
         my $currentDir = getcwd;
 
         my @tmpArray = @{$options->{items}};
-        my $movie;
+        my $item;
         my $line;
         open LIST, '>'.$baseDir.'/'.$listFile;
         binmode(LIST, ':utf8' );
@@ -81,18 +81,18 @@ use GCExport::GCExportBase;
             $options->{model}->getName,
             scalar @tmpArray;
         
-        foreach $movie(@tmpArray)
+        foreach $item(@tmpArray)
         {
             chdir $self->{origDir};
             my $imageName;
-            $movie->{image} = $self->duplicatePicture($movie->{image}, $currentDir.'/'.$imageDir);
+            $item->{image} = $self->duplicatePicture($item->{image}, $currentDir.'/'.$imageDir);
             
             $line = '';
-            $line .= $movie->{$_}."|" foreach (@{$options->{originalList}->{fields}});
+            $line .= $item->{$_}."|" foreach (@{$options->{originalList}->{fields}});
             $line =~ s/.$//;
 
             printf LIST "$line\n";
-            $movie->{image} = $self->restorePicture;
+            $item->{image} = $self->restorePicture;
         }
         close LIST;
 
@@ -152,7 +152,7 @@ use GCExport::GCExportBase;
     sub getEndInfo
     {
         my $self = shift;
-        my $message = $self->{options}->{lang}->{ExportTarGzInfo}.$self->{fileName};
+        my $message = $self->{options}->{moduleLang}->{Info}.$self->{fileName};
         return $message;
     }
 }

@@ -96,22 +96,22 @@ use GCExport::GCExportBase;
             {
                 name => 'models',
                 type => 'list',
-                label => 'ExportXMLModels',
-                default => 'ExportXMLUseModel',
-                valuesList => 'ExportXMLUseModel,ExportXMLUseFile'.$self->{modelsFiles}
+                label => 'Models',
+                default => 'UseModel',
+                valuesList => 'UseModel,UseFile'.$self->{modelsFiles}
             },
             
             {
                 name => 'file',
                 type => 'fileSelection',
-                label => 'ExportXMLModelFile',
+                label => 'ModelFile',
                 default => ''
             },
 
             {
                 name => 'model',
                 type => 'longText',
-                label => 'ExportXMLModelText',
+                label => 'ModelText',
                 default => '',
                 height => 100
             },
@@ -135,14 +135,14 @@ use GCExport::GCExportBase;
                 
         my $model;
 
-        if ($self->{options}->{models} eq $self->{options}->{lang}->{ExportXMLUseModel})
+        if ($self->{options}->{models} eq $self->{options}->{moduleLang}->{UseModel})
         {
             $model = $self->{options}->{model};
         }
         else
         {
             my $file;
-            if ($self->{options}->{models} eq $self->{options}->{lang}->{ExportXMLUseFile})
+            if ($self->{options}->{models} eq $self->{options}->{moduleLang}->{UseFile})
             {
                 $file = $self->{options}->{file};
             }
@@ -182,12 +182,12 @@ use GCExport::GCExportBase;
 
     sub getItem
     {
-        my ($self, $movie, $number) = @_;
+        my ($self, $item, $number) = @_;
         my $result = $self->{item};
         
         while ($result =~ m/\[LOOP\s+(.*?)\]\n?(.*?)\n\s*\[\/LOOP\]/gms)
         {
-            my $values = transformValue($movie->{$1});
+            my $values = transformValue($item->{$1});
             my $motif = $2;
             my $string;
             foreach my $value(split /,/, $values)
@@ -202,7 +202,7 @@ use GCExport::GCExportBase;
         while ($result =~ m/\[SPLIT\s+value=(.*?)\s+sep=(.)\]\n?(.*?)\n\s*\[\/SPLIT\]/gms)
         {
             my $values = $1;
-            $values = $movie->{$values} if exists $movie->{$values};
+            $values = $item->{$values} if exists $item->{$values};
             $values = transformValue($values);
             my $sep = ${2};
             my $motif = ${3};
@@ -217,26 +217,26 @@ use GCExport::GCExportBase;
             $result =~ s/(\n?)\s*\[SPLIT\s+value=\Q$1\E\s+sep=($sep)\].*?\[\/SPLIT\]/$1$motif/gms;
         }
 
-        foreach (keys %$movie)
+        foreach (keys %$item)
         {
-            my $value = transformValue($movie->{$_});
+            my $value = transformValue($item->{$_});
             $result =~ s/\$\{$_\}/$value/g;
         }        
 
-        if ($movie->{time})
+        if ($item->{time})
         {
             my $min = 0;
-            my $time = $movie->{time};
+            my $time = $item->{time};
             $min = ($1 * 60) + $2 if ($time =~ /([0-9]*)h\.?\s+([0-9]*)m/)
                                   || ($time =~ /([0-9]*):([0-9]*)/);
             $min = $1 if !$min && ($time =~ /([0-9]*)/);
             $result =~ s/\$\{length\}/$min/g;
         }
         
-        if ($movie->{date})
+        if ($item->{date})
         {
             my $year = 0;
-            $movie->{date} =~ /([0-9]{4})/;
+            $item->{date} =~ /([0-9]{4})/;
             $year = $1;
             $result =~ s/\$\{year\}/$year/g;
         }

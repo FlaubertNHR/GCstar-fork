@@ -60,8 +60,12 @@ use strict;
     sub initModel
     {
         my ($self, $model) = @_;
-        $model = 'GCfilms' if ! $model;
-        $self->{model} = $self->{parent}->setCurrentModel($model);
+
+        #GCUtils::printStack;
+
+        #$model = 'GCfilms' if ! $model;
+        $self->{model} = $model;
+        #$self->{parent}->setCurrentModel($model);
 
         my @fields;
         my %fieldsInfo;
@@ -91,6 +95,7 @@ use strict;
         $self->{titleField} = $self->{model}->{commonFields}->{title};
         $self->{borrowerField} = $self->{model}->{commonFields}->{borrower}->{name};
         $self->{lendDateField} = $self->{model}->{commonFields}->{borrower}->{date};
+        $self->{coverField} = $self->{model}->{commonFields}->{cover};
 
         $self->{parent}->notifyModelChange;
         #$self->{parent}->setItemsList(1);
@@ -871,8 +876,6 @@ use strict;
     {
         my ($self, $options, $splash) = @_;
 
-        print "Options are : $options\n";
-        print "File is ",$options->file,"\n";
         $self->{options} = $options;
 
         $self->restoreSort;
@@ -1009,7 +1012,12 @@ use strict;
         $self->clearList;
         $self->{block} = 0;
 
-        return if (!$file);
+        if (!$file)
+        {
+            #$self->initModel;
+            $self->{parent}->setCurrentModel;
+            return;
+        }
 
         if (! -e $file)
 		{
@@ -1051,7 +1059,8 @@ use strict;
                                           SuppressEmpty => '');
         $self->{informations}->{count} = $collection->{items};
         $splash->setItemsTotal($self->{informations}->{count}) if $splash;
-        $self->initModel($collection->{type});
+        #$self->initModel($collection->{type});
+        $self->{parent}->setCurrentModel($collection->{type});
         
         for my $item(@{$collection->{item}})
         {
@@ -1127,25 +1136,6 @@ use strict;
         
         binmode(DATA, ':utf8' );
 
-#        my $xs = XML::Simple->new;
-#        my $collection = {
-#            type => $self->{model}->getName,
-#            items => $self->{nbItems},
-#            item => $self->{itemArray}
-#        };
-#        my $xml = $xs->XMLout($collection,
-#                              RootName => 'collection',
-#                              XMLDecl => '<?xml version="1.0" encoding="UTF-8"?>',
-#                              NoAttr => 1,
-#                              ValueAttr => {collection => 'type'}
-#                             );
-#
-#        printf DATA $xml;
-#        
-#        close DATA;
-#
-#        return $1;
-
         printf DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="%s" items="%d">
 ',
@@ -1154,12 +1144,13 @@ use strict;
 
         my $line;
         my $i;
+        my $cover = $self->{coverField};
         for ($i = 0; $i < $self->{nbItems}; $i++)
         {
             $line = " <item>\n";
             # TODO : Perform the transformation for each image value
-            $self->{itemArray}[$i]->{$self->{model}->{commonFields}->{cover}} 
-              = $self->{parent}->transformPicturePath($self->{model}->{commonFields}->{cover});
+            $self->{itemArray}[$i]->{$cover} 
+              = $self->{parent}->transformPicturePath($self->{itemArray}[$i]->{$cover});
             $line .= "  <$_>".$self->{itemArray}[$i]->{$_}."</$_>\n" foreach (@{$self->{fields}});
             $line .= " </item>\n";
 

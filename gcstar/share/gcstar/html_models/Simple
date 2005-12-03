@@ -91,7 +91,7 @@ td
 [/ITEM]
 [FOOTER]
 </table>
-<p id="legend" class="borrowed1">$$BORROWED_MOVIES$$</p>
+<p id="legend" class="borrowed1">$$BORROWED_ITEMS$$</p>
 <p id="note">$$GENERATOR_NOTE$$</p>
 </body>
 </html>

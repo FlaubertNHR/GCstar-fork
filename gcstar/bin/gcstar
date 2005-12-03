@@ -47,7 +47,7 @@ mkpath $ENV{XDG_DATA_HOME};
 $ENV{GCS_CONFIG_HOME} = $ENV{XDG_CONFIG_HOME}.'/gcstar';
 $ENV{GCS_CONFIG_HOME} = $ENV{XDG_CONFIG_HOME} if ($^O =~ /win32/i);
 mkdir $ENV{GCS_CONFIG_HOME};
-$ENV{GCS_CONFIG_FILE} = $ENV{GCS_CONFIG_HOME}.'/GCcommon.conf';
+$ENV{GCS_CONFIG_FILE} = $ENV{GCS_CONFIG_HOME}.'/GCstar.conf';
 $ENV{GCS_DATA_HOME} = $ENV{XDG_DATA_HOME}.'/gcstar';
 $ENV{GCS_DATA_HOME} = $ENV{XDG_DATA_HOME} if ($^O =~ /win32/i);
 mkdir $ENV{GCS_DATA_HOME};
@@ -66,18 +66,6 @@ $ENV{LANGUAGE} = $lang;
 $ENV{LC_ALL} = $lang;
 setlocale(LC_ALL, $lang);
 
-#if ($ARGV[0] eq '--install-pictures')
-#{
-#    eval '
-#        use GCInstaller;
-#        use GCLang;
-#        ';
-#        my $langContainer = $GCLang::langs{$options->lang};
-#        my $installer = new GCTextInstaller($langContainer, $ENV{GCS_SHARE_DIR});
-#        $installer->install;
-#    exit 0;
-#}
-
 $options->file($ARGV[0]) if $ARGV[0];
 
 pipe(RCOMMAND, WCOMMAND);
@@ -88,7 +76,6 @@ if ($^O !~ /win32/i)
     if (!($pid = fork))
     {
         use GCPlugins;
-        #GCPlugins::loadPlugins;
         close WCOMMAND;
         close RDATA;
         my $searchJob = new GCPluginJob(\*RCOMMAND, \*WDATA);

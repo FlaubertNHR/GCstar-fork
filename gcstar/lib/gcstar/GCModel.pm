@@ -34,6 +34,8 @@ use GCPlugins;
     {
         my ($self, $file) = @_;
     
+        print "Loading model : $file\n";
+    
         open XML, $file;
         my $xml = do {local $/; <XML>};
         close XML;
@@ -64,6 +66,13 @@ use GCPlugins;
     {
         my $self = shift;
         return $self->{collection}->{name};
+    }
+
+    sub getDescription
+    {
+        my $self = shift;
+        print "Lang : ",$self->{lang},"\n";
+        return $self->getDisplayedText('Description');
     }
 
     sub getDisplayedText
@@ -143,6 +152,8 @@ use GCPlugins;
 
 {
     package GCModelsCache;
+
+    use File::Basename;
     
     sub new
     {
@@ -181,9 +192,86 @@ use GCPlugins;
         
         foreach (glob $self->{modelsDir}.'*'.$self->{modelsSuffix})
         {
-            push @results, $self->getModel($_);
+            push @results, $self->getModel(basename($_));
         }
+        return \@results;
     }
 }
+
+use Gtk2;
+ 
+{
+    package GCModelsDialog;
+
+    use base "Gtk2::Dialog";
+
+    sub show
+    {
+        my $self = shift;
+        $self->SUPER::show();
+        $self->show_all;
+        
+        my $response = $self->run;
+        $self->{model} = undef;
+        if ($response eq 'ok')
+        {
+            my $idx = ($self->{modelsList}->get_selected_indices)[0];
+            $self->{model} = $self->{currentModelsList}->[$idx];
+        }
+        $self->hide;
+    }
+
+    sub new
+    {
+        my ($proto, $parent, $list) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($parent->{lang}->{PluginsTitle},
+                  $parent,
+                  [qw/modal destroy-with-parent/],
+                  @GCDialogs::okCancelButtons
+                  );
+        
+        bless ($self, $class);
+        
+        $self->{parent} = $parent;
+
+        $self->{modelsList} = new Gtk2::SimpleList($parent->{lang}->{PluginsTitle} => "text");
+
+        my $scrollPanelList = new Gtk2::ScrolledWindow;
+        $scrollPanelList->set_border_width(5);
+        $scrollPanelList->set_policy ('never', 'automatic');
+        $scrollPanelList->set_shadow_type('etched-in');
+        $scrollPanelList->add($self->{modelsList});
+
+        $self->vbox->pack_start($scrollPanelList, 1, 1, 10);
+        
+        $self->setModelsList($list);
+        $self->set_default_size(1,350);
+        
+        return $self;
+    }
+
+    sub model
+    {
+        my $self = shift;
+    
+        return $self->{model};
+    }
+
+    sub setModelsList
+    {
+        my ($self, $list) = @_;
+
+        $self->{currentModelsList} = $list;
+
+        my @newData;
+        foreach (@$list)
+        {
+            push @newData, [$_->getDescription];
+        }
+        @{$self->{modelsList}->{data}} = @newData;
+    }
+}
+
 
 1;

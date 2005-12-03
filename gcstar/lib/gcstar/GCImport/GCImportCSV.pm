@@ -71,14 +71,14 @@ use GCImport::GCImportBase;
             {
                 name => 'withHeader',
                 type => 'checkBox',
-                label => 'ImportCSVHeader',
+                label => 'Header',
                 default => '1'
             },
 
             {
                 name => 'sep',
                 type => 'shortText',
-                label => 'ExportCSVSeparator',
+                label => 'Separator',
                 default => ';'
             },
         ];

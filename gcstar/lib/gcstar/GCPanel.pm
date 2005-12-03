@@ -76,8 +76,10 @@ use strict;
 
         #GCUtils::printStack;
 
-        if (($self->{model})
-         && ($self->{model}->getName ne $data->{model}->getName))
+        return if $self->{model}
+              && ($self->{model}->getName eq $data->{model}->getName);
+
+        if ($self->{model})
         {
             my @children = $self->{mainBox}->get_children;
             $self->{mainBox}->remove($_) foreach (@children);
@@ -115,6 +117,7 @@ use strict;
         }
         else
         {
+            $self->hide(0);
             $self->{previouslyHidden} = 1;
             return 0;
         }
@@ -1704,6 +1707,7 @@ use strict;
         my $name = our $AUTOLOAD;
         return if $name =~ /::DESTROY$/;
         $name =~ s/.*?::(.*)/$1/;
+        return if !$name;
         
         if (scalar @_)
         {

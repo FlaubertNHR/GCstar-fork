@@ -1077,12 +1077,16 @@ use strict;
     sub setValue
     {
         my ($self, $value) = @_;
+        print "Setting $value\n";
         $self->{img}->setValue($value);
     }
 
     sub getValue
     {
         my $self = shift;
+        use GCUtils;
+        GCUtils::printStack;
+        print "Returning ",$self->{img}->getValue,"\n";
         return $self->{img}->getValue;
     }
     

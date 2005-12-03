@@ -136,7 +136,13 @@ use strict;
         }
         return $newPic;
     }
-        
+    
+    sub restorePicture
+    {
+        my $self = shift;
+        return $self->{saved}->{image};
+    }
+    
     sub initLists
     {
         my $self = shift;
