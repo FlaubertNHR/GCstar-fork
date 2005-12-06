@@ -506,6 +506,12 @@ use strict;
     
         $self->set_sensitive(!$locked);
     }
+    
+    sub setWidth
+    {
+        my ($self, $value) = @_;
+        $self->set_size_request($value, -1);
+    }
 }
 
 {

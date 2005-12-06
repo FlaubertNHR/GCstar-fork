@@ -1059,9 +1059,9 @@ my $VERSION = '6.0';
         $self->checkTransform
             if ($self->{options}->articles ne $articles) || ($self->{options}->transform != $transform);
             
-        $self->checkFormats
-            if (($self->{options}->formats ne $formats)
-             && ($self->{options}->order eq $order));
+#        $self->checkFormats
+#            if (($self->{options}->formats ne $formats)
+#             && ($self->{options}->order eq $order));
 
         $self->changePanel
             if ($self->{options}->order ne $order);
@@ -1992,9 +1992,17 @@ my $VERSION = '6.0';
     sub changePanel
     {
         my $self = shift;
+
+        #Save previous histories
+        my %savedHistories;
+        foreach(@{$self->{items}->{fieldsHistory}})
+        {
+            $savedHistories{$_} = $self->{panel}->{$_}->getValues;
+        }
+
         
-        $self->{options}->expandLang($self->{panel}->{expanderLang}->get_expanded ? 1 : 0)
-            if ($self->{panel}->{expanderLang});
+#        $self->{options}->expandLang($self->{panel}->{expanderLang}->get_expanded ? 1 : 0)
+#            if ($self->{panel}->{expanderLang});
         $self->{items}->updateCurrent;
         $self->{scrollPanelItem}->remove($self->{scrollPanelItem}->get_child);
         $self->{panel}->destroy;
@@ -2002,6 +2010,7 @@ my $VERSION = '6.0';
         $self->{scrollPanelItem}->destroy;
 
         $self->setPanel;
+        $self->{panel}->createContent($self->{items});
 
         $self->{scrollPanelItem} = new Gtk2::ScrolledWindow;
         $self->{scrollPanelItem}->set_policy ('automatic', 'automatic');
@@ -2011,12 +2020,13 @@ my $VERSION = '6.0';
         $self->{scrollPanelItem}->show_all;
         $self->{items}->setPanel($self->{panel});
         $self->checkBorrowers;
-        $self->checkFormats;
+        #$self->checkFormats;
         $self->checkPanel;
 
+        #Restore histories
         foreach(@{$self->{items}->{fieldsHistory}})
         {
-            $self->{panel}->setHistory($_, $self->{items}->getHistory($_));
+            $self->{panel}->{$_}->setValues($savedHistories{$_});
         }
         
         $self->{items}->displayCurrent;
@@ -2175,13 +2185,13 @@ my $VERSION = '6.0';
         $self->reloadList if ! $self->{initializing};
     }
     
-    sub checkFormats
-    {
-        my $self = shift;
-        
-        my @formats = split m/,/, $self->{options}->formats;
-        $self->{panel}->setFormats(\@formats);
-    }
+#    sub checkFormats
+#    {
+#        my $self = shift;
+#        GCUtils::printStack;
+#        my @formats = split m/,/, $self->{options}->formats;
+#        $self->{panel}->setFormats(\@formats);
+#    }
     
     sub checkPanel
     {

@@ -99,7 +99,8 @@ use strict;
             push @{$self->{toDestroy}}, $self->{$_.'Label'};
         }
         $self->createSpecial;
-        $self->createLayout($self->{model}->{panels}->{form}, $self->{mainBox});
+        $self->createAllLayout($self->{options});
+
         $self->show_all;
     }
     
@@ -254,7 +255,14 @@ use strict;
             my $expand = ($info->{expand} eq 'true') ? 1 : 0;
             if ($container->isa('Gtk2::VBox'))
             {
-                $container->pack_start($widget, $expand, $expand, $self->{halfMargin});
+                if ($info->{place} eq 'end')
+                {
+                    $container->pack_end($widget, $expand, $expand, $self->{halfMargin});
+                }
+                else
+                {
+                    $container->pack_start($widget, $expand, $expand, $self->{halfMargin});
+                }
             }
             else
             {
@@ -270,7 +278,7 @@ use strict;
     
     sub createLayout
     {
-        my ($self, $xml, $container, $parent) = @_;
+        my ($self, $xml, $container, $parent, $noTab) = @_;
         foreach (@{$xml->{item}})
         {
             my $widget;
@@ -297,9 +305,23 @@ use strict;
                 $box = $widget;
                 $isContainer = 1;
             }
+            elsif ($_->{type} eq 'box')
+            {
+                $widget = new Gtk2::VBox(0,0);
+                #$widget->set_border_width($self->{halfMargin});
+                $box = $widget;
+                $isContainer = 1;
+            }
             elsif ($_->{type} eq 'notebook')
             {
-                $widget = new Gtk2::Notebook;
+                if ($noTab)
+                {
+                    $widget = new Gtk2::VBox(0,0);
+                }
+                else
+                {
+                    $widget = new Gtk2::Notebook;
+                }
                 #$widget->set_border_width($self->{margin});
                 $box = $widget;
                 $isContainer = 1;
@@ -307,8 +329,22 @@ use strict;
             elsif ($_->{type} eq 'tab')
             {
                 $widget = new Gtk2::VBox(0,0);
-                $widget->set_border_width($self->{margin});
-                $box = $widget;
+                if ($noTab)
+                {
+                    my $label = new Gtk2::Label;
+                    $label->set_markup('<b>'.$self->{model}->getDisplayedText($_->{title}).'</b>');
+                    $label->set_alignment(0,0);
+                    $widget->pack_start($label, 0, 0, 0);
+                    $widget->set_border_width(0);
+                    $box = new Gtk2::VBox(0,0);
+                    $box->set_border_width($self->{margin});
+                    $widget->pack_start($box, 1, 1, 0);
+                }
+                else
+                {
+                    $widget->set_border_width($self->{margin});
+                    $box = $widget;
+                }
                 $isContainer = 1;
             }
             elsif ($_->{type} eq 'table')
@@ -363,7 +399,7 @@ use strict;
             
             if ($isContainer)
             {
-                $self->createLayout($_, $box, $widget);
+                $self->createLayout($_, $box, $widget, $noTab);
             }
             push @{$self->{toDestroy}}, $widget;
             $widget->{realParent} = $parent if $parent;
@@ -1104,6 +1140,11 @@ use strict;
         });
         $self->{tooltips}->set_tip($self->{searchButton}, $self->{parent}->{lang}->{PanelSearchTip}, '');
         push @{$self->{toDestroy}}, $self->{searchButton};
+        
+        $self->{deleteButton} = Gtk2::Button->new_from_stock('gtk-delete');
+        $self->{deleteButton}->signal_connect("clicked" => \&deleteItem, $self);
+        $self->{tooltips}->set_tip($self->{deleteButton}, $self->{parent}->{lang}->{PanelRemoveTip}, '');
+        push @{$self->{toDestroy}}, $self->{deleteButton};
     }
 
     sub new
@@ -1118,8 +1159,6 @@ use strict;
         $self->{mainBox}->set_border_width($self->{margin});
         $self->{lang} = $parent->{lang};
 
-        #my $factory = new GCItemFactory($parent, $parent->{items}->{model});
-
         $self->{defaultImage} = $parent->{defaultImage};
         $self->{tooltips} = $parent->{tooltips};
 
@@ -1129,19 +1168,6 @@ use strict;
             $self->{parent}->extractInfo($self->{trailer}->get_text, $self);
         });
 
-#        $self->{frameLang} = new Gtk2::Frame;
-#        $self->{expanderLang} = new Gtk2::Expander($parent->{lang}->{Panel}->{languages});
-#        $self->{expanderLang}->set_expanded($options->expandLang);
-#        $self->{expanderLang}->signal_connect('activate' => sub {
-#            $self->refreshExpanderLang(1);
-#        });
-#        $self->{frameLang}->set_border_width(0);
-#        $self->{frameLang}->set_shadow_type('etched-in');
-#        $self->{expanderLang}->add($self->{frameLang});
-
-        my $deleteButton = Gtk2::Button->new_from_stock('gtk-delete');
-        $deleteButton->signal_connect("clicked" => \&deleteItem, $self);
-        $self->{tooltips}->set_tip($deleteButton, $parent->{lang}->{PanelRemoveTip}, '');
         $self->{returnedButton} = new Gtk2::Button($parent->{lang}->{PanelReturned});
         $self->{returnedButton}->signal_connect('clicked' => \&returnedItem, $self);
        
@@ -1573,28 +1599,30 @@ use strict;
         });
     }
     
-    sub setFormats
-    {
-        my ($self, $values) = @_;
-
-        my $current = $self->format if $self->{formatMenu};
-
-        my @formats = @{$values};
-
-        $self->{format}->remove_menu;
-        $self->{formatMenu}->destroy if $self->{formatMenu};
-        $self->{formatMenu} = new Gtk2::Menu();
-
-        foreach (@formats)
-        {
-            my $item = Gtk2::MenuItem->new_with_mnemonic($_);
-		    $self->{formatMenu}->append($item);
-        }
-        $self->{formats} = \@formats;
-		$self->{format}->set_menu($self->{formatMenu});
-        $self->format($current) if $self->{formatMenu};
-        $self->{format}->show_all;
-    }
+#    sub setFormats
+#    {
+#        my ($self, $values) = @_;
+#
+#        GCUtils::printStack;
+#
+#        my $current = $self->format if $self->{formatMenu};
+#
+#        my @formats = @{$values};
+#
+#        $self->{format}->remove_menu;
+#        $self->{formatMenu}->destroy if $self->{formatMenu};
+#        $self->{formatMenu} = new Gtk2::Menu();
+#
+#        foreach (@formats)
+#        {
+#            my $item = Gtk2::MenuItem->new_with_mnemonic($_);
+#		    $self->{formatMenu}->append($item);
+#        }
+#        $self->{formats} = \@formats;
+#		$self->{format}->set_menu($self->{formatMenu});
+#        $self->format($current) if $self->{formatMenu};
+#        $self->{format}->show_all;
+#    }
 
 #    sub setHistory
 #    {
@@ -1620,6 +1648,25 @@ use strict;
 #        print "Setting for $field\n";
 #        $self->{$field}->set_popdown_strings(@$values);
 #    }
+
+    sub createAllLayout
+    {
+        my ($self, $options) = @_;
+        
+        print "::: Option is : ",$options->order,"\n";
+        if ($options->order == 0)
+        {
+            $self->createLayout($self->{model}->{panels}->{form}, $self->{mainBox});
+        }
+        elsif ($options->order == 1)
+        {
+            $self->createLayout($self->{model}->{panels}->{form}, $self->{mainBox}, undef, 1);
+        }
+        elsif ($options->order == 2)
+        {
+            $self->createLayout($self->{model}->{panels}->{compact}, $self->{mainBox});
+        }
+    }
 
     sub createItem
     {
