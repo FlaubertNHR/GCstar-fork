@@ -52,8 +52,6 @@ use strict;
     {
         my ($self, $file, $main) = @_;
 
-        print "Loading $file ::: $main\n";
-
         $self->{file} = $file;
 
         $self->{options} = undef;
@@ -405,7 +403,6 @@ useRelativePaths=0
             $self->{options}->listBgColor($self->{mlbg});
             $self->{options}->listFgColor($self->{mlfg});
             $self->{options}->listBgPicture($self->{listBgPicture});
-            #print "Saving ",$self->{$detailsOption}," in $detailsOption \n";
             $self->{model}->{preferences}->details($self->{details});
             $self->{options}->groupMovies($self->{groupMovies});
             $self->{model}->{preferences}->groupBy($self->{groupBy});
@@ -451,7 +448,7 @@ useRelativePaths=0
             {
                 #$self->{parent}->setMoviesList($self->{options}->view,
                 #                               $self->{options}->columns);
-                $self->{parent}->setMoviesList(0);
+                $self->{parent}->setItemsList(0);
             }
 
 		    my $selPlugin = $self->{pluginOption}->child->get_label;

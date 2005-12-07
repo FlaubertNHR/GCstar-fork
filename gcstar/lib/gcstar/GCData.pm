@@ -61,8 +61,6 @@ use strict;
     {
         my ($self, $model) = @_;
 
-        #GCUtils::printStack;
-
         #$model = 'GCfilms' if ! $model;
         $self->{model} = $model;
         #$self->{parent}->setCurrentModel($model);
@@ -640,7 +638,7 @@ use strict;
     {
         my ($self, $splash, $fullProgress, $filtering) = @_;
 
-        #GCUtils::printStack;
+        #CUtils::printStack;
 
         return if $self->{block};
         
@@ -1000,7 +998,7 @@ use strict;
         $self->{panel}->hide if $self->{panel};
         $self->{nbItems} = 0;
         $self->{parent}->{itemsList}->clearCache if $self->{parent}->{itemsList};
-        $self->reloadList if ! $self->{parent}->{initializing};# || $self->{loading});
+        $self->reloadList if ! $self->{parent}->{initializing};
     }
 
     sub load

@@ -73,7 +73,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            if ($tagname eq "cover")
+            if (($tagname eq "cover") || ($tagname eq "jaquette"))
             {
                 $self->{insideImage} = 1;
             }
@@ -81,11 +81,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideURL} = 1;
             }
-			elsif ($tagname eq "fr")
+			elsif (($tagname eq "fr") || ($tagname eq "titres_fr"))
 			{
 				$self->{insideTitleFR} = 1;
 			}
-			elsif ($tagname eq "vo")
+			elsif (($tagname eq "vo") || ($tagname eq "titres_vo"))
 			{
 				$self->{insideTitleVO} = 1;
 			}
@@ -105,10 +105,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			{
 				$self->{insideTime} = 1;
 			}
+			elsif ($tagname eq "realisateur")
+			{
+				$self->{insideDirector} = 1;
+			}
 			elsif ($tagname eq "star")
 			{
 				$self->{insideDirector} = 1 if $attr->{type} eq "Réalisateur";
-				$self->{insideActors} = 1 if $attr->{type} eq "Acteur";
+				$self->{insideActors} = 1
+				    if (! $attr->{type}) || ($attr->{type} eq "Acteur");
 			}
 			elsif ($tagname eq "categorie")
 			{
@@ -179,7 +184,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
 			if ($self->{insideImage})
 			{
-				$self->{curInfo}->{image} = $origtext;
+                if ($origtext =~ m|/microapp/jaquette.php\?id=([0-9]*)|)
+                {
+                    my $dir = int($1 / 1000);
+                    $self->{curInfo}->{image} = "http://dvdfr.com/images/dvd/cover_200x280/$dir/$1.jpg";
+                }
+                else
+                {
+                    $self->{curInfo}->{image} = $origtext;
+                }
 				$self->{insideImage} = 0;
 			}
 			elsif ($self->{insideURL})

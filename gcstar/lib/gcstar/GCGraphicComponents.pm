@@ -1041,36 +1041,43 @@ use strict;
 
     sub changeImage
     {
-		my $self = shift;
+		my ($self, $fileName) = @_;
 
         return 0 if $self->{parent}->{parent}->{locked};
 
-        if (! $self->{imageDialog})
+        if (!$fileName)
         {
-            $self->{imageDialog} = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelImageTitle}, $self->{parent}->{parent}, 'open');
-            $self->{imageDialog}->setWithImagePreview(1);    
-        }
-
-		$self->{imageDialog}->set_filename($self->getValue);
-		my $response = $self->{imageDialog}->run;
-		if ($response eq 'ok')
-		{
-	        if ($self->{imageDialog}->get_filename ne $self->{imageFile})
+            if (! $self->{imageDialog})
             {
-                my $imagePrefix = $self->{parent}->{parent}->{imagePrefix};
-                if ($self->{imageFile} =~ /(\/|\\)$imagePrefix[0-9]*\./)
-                {
-                    $self->{parent}->{parent}->{items}->markToBeRemoved($self->{imageFile});
-                }
+                $self->{imageDialog} = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelImageTitle}, $self->{parent}->{parent}, 'open');
+                $self->{imageDialog}->setWithImagePreview(1);    
             }
-            my $image = $self->{parent}->{parent}->transformPicturePath($self->{imageDialog}->get_filename);
-            my $previous = $self->{parent}->getAsHash;
-            $self->setValue($image);
-            my $new = $self->{parent}->getAsHash;
-            $self->{parent}->{parent}->{itemsList}->changeCurrent($previous, $new);
+    
+    		$self->{imageDialog}->set_filename($self->getValue);
+    		my $response = $self->{imageDialog}->run;
+    		if ($response eq 'ok')
+    		{
+        		$fileName = $self->{imageDialog}->get_filename;
+    		}
+            $self->{imageDialog}->hide;
+            $self->{parent}->showMe;
+            
         }
-        $self->{imageDialog}->hide;
-        $self->{parent}->showMe;
+        
+        
+    	if ($fileName ne $self->{imageFile})
+        {
+            my $imagePrefix = $self->{parent}->{parent}->{imagePrefix};
+            if ($self->{imageFile} =~ /(\/|\\)$imagePrefix[0-9]*\./)
+            {
+                $self->{parent}->{parent}->{items}->markToBeRemoved($self->{imageFile});
+            }
+        }
+        my $image = $self->{parent}->{parent}->transformPicturePath($fileName);
+        my $previous = $self->{parent}->getAsHash;
+        $self->setValue($image);
+        my $new = $self->{parent}->getAsHash;
+        $self->{parent}->{parent}->{itemsList}->changeCurrent($previous, $new);
     }
     
     sub isEmpty
@@ -1083,7 +1090,6 @@ use strict;
     sub setValue
     {
         my ($self, $value) = @_;
-        print "Setting $value\n";
         $self->{img}->setValue($value);
     }
 
@@ -1091,8 +1097,6 @@ use strict;
     {
         my $self = shift;
         use GCUtils;
-        GCUtils::printStack;
-        print "Returning ",$self->{img}->getValue,"\n";
         return $self->{img}->getValue;
     }
     
@@ -1139,6 +1143,27 @@ use strict;
             $self->{imgContext}->popup(undef, undef, undef, undef, $event->button, $event->time);
             return 0;
         });
+
+        #Drag and drop a picture on a button
+        $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
+        my $target_list = Gtk2::TargetList->new();
+        my $atom1 = Gtk2::Gdk::Atom->new('text/uri-list');
+        $target_list->add($atom1, 0, 0);
+        if ($^O =~ /win32/i)
+        {
+            my $atom2 = Gtk2::Gdk::Atom->new('DROPFILES_DND');
+            $target_list->add($atom2, 0, 0);
+        }
+        $self->drag_dest_set_target_list($target_list);
+        $self->signal_connect(drag_data_received => sub {
+            my ($widget, $context, $widget_x, $widget_y, $data, $info,$time) = @_;        
+            my @files = split /\n/, $data->data;
+            (my $fileName = $files[0]) =~ s/^file:\/\/\/?(.*)\W*$/$1/;
+            $fileName =~ s/.$//ms;
+            $self->changeImage($fileName);
+        });
+
+
 
         return $self;
     }

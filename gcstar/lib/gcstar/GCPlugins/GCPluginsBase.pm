@@ -124,6 +124,12 @@ use utf8;
         return "ISO-8859-1";
     }
     
+    sub getNotConverted
+    {
+        my $self = shift;
+        return [];
+    }
+
     sub convertCharset
     {
         my ($self, $string) = @_;
@@ -196,12 +202,15 @@ use utf8;
         $self->{inside} = undef;
         $self->parse($html);
 
+        my @noConversion = @{$self->getNotConverted};
         foreach (keys %{$self->{curInfo}})
         {
             next if $_ eq 'url';
-            $self->{curInfo}->{$_} = $self->convertCharset($self->{curInfo}->{$_});
+            $self->{curInfo}->{$_} = $self->convertCharset($self->{curInfo}->{$_})
+                if ! GCUtils::inArrayTest($_, @noConversion);
             $self->{curInfo}->{$_} =~ s/\|/,/gm;
             $self->{curInfo}->{$_} =~ s/\r//gm;
+            $self->{curInfo}->{$_} =~ s/\s*$//gm;
         }
         
         return $self->{curInfo};

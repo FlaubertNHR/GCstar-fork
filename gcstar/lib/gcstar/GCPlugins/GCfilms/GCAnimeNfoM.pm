@@ -211,6 +211,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return 'EN';
     }
 
+    sub getNotConverted
+    {
+        my $self = shift;
+        return ['orig'];
+    }
 }
 
 1;

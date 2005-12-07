@@ -663,8 +663,6 @@ my $VERSION = '6.0';
             }
             $info->{$cover} = $previous->{$cover} if $info->{$cover} eq $ignore;
             
-            print "Cover is : ",$info->{$cover},"\n";
-            
             $self->{items}->updateCurrent;
             $self->{itemsList}->changeCurrent($previous, $info) if ($self->{panel}->{autoUpdate});
             $self->{itemsList}->showCurrent;
@@ -1110,6 +1108,9 @@ my $VERSION = '6.0';
     {
         my $self = shift;
 
+        #We deactivate some updates
+        $self->{initializing} = 1;
+
         # TODO Notify all classes that needs it.
         $self->setItemsList(1);
         $self->{panel}->createContent($self->{items});
@@ -1119,6 +1120,8 @@ my $VERSION = '6.0';
         $self->getDialog('Options')->setModel($self->{model});
         #$self->getDialog('MultiSite')->setModel($self->{model});
         $self->checkPlugin;
+        
+        $self->{initializing} = 0;
     }
 
     sub borrowers
@@ -1471,7 +1474,7 @@ my $VERSION = '6.0';
         {
             $self->{items}->resetSortField if $view <= 1;
             $self->{items}->restoreSort if $view == 2;
-            #$self->reloadList if ! $self->{initializing};
+            $self->reloadList if ! $self->{initializing};
             Glib::Timeout->add(100 ,\&showCurrent, $self);
             $self->{itemsList}->setSortOrder;
         }
@@ -1924,27 +1927,64 @@ my $VERSION = '6.0';
        
         #$splash->setProgress(0.06) if $splash;
 
-        $self->drag_dest_set('all', ["copy","private","default","move","link","ask"]);
+        $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
 
         $self->signal_connect(drag_data_received => \&drop_handler);
 
         my $target_list = Gtk2::TargetList->new();
-        my $atom1 = Gtk2::Gdk::Atom->new("text/uri-list");
-        my $atom2 = Gtk2::Gdk::Atom->new("text/plain");
+        my $atom1 = Gtk2::Gdk::Atom->new('text/uri-list');
+        my $atom2 = Gtk2::Gdk::Atom->new('text/plain');
         $target_list->add($atom1, 0, 0);
         $target_list->add($atom2, 0, 0);
-
+        if ($^O =~ /win32/i)
+        {
+            my $atom3 = Gtk2::Gdk::Atom->new('DROPFILES_DND');
+            $target_list->add($atom3, 0, 0);
+        }
+        
         $self->drag_dest_set_target_list($target_list);
 
         sub drop_handler {
-            my ($treeview, $context, $widget_x, $widget_y, $data, $info,$time) = @_;
+            my ($widget, $context, $widget_x, $widget_y, $data, $info,$time) = @_;
             my $type = $data->type->name;
-            if ($type eq 'text/uri-list')
+            if (($type eq 'text/uri-list')
+             || ($type eq 'DROPFILES_DND'))
             {
-                $self->newList;
                 my @files = split /\n/, $data->data;
-                $self->importWithDetect($_) foreach @files;
-                $self->{items}->setStatus;
+                my $numbers = scalar @files;
+                $numbers-- if ($files[$#files] =~ /^\W*$/);
+                if (($numbers == 1)
+                 && ($files[0] =~ /\.gcf.?$/))
+                {
+                    #Special case when only one .gcf file is dropped
+                    (my $fileName = $files[0]) =~ s/^file:\/\/\/?(.*)\W*$/$1/;
+                    $fileName =~ s/.$//ms;
+                    $self->openFile($fileName);
+                }
+                else
+                {
+                    my $fileName = $self->{options}->file;
+                    $self->newList;
+                    foreach (@files)
+                    {
+                        if (!$self->importWithDetect($_))
+                        {
+                            my $dialog = Gtk2::MessageDialog->new($self,
+							    [qw/modal destroy-with-parent/],
+							    'error',
+							    'ok',
+							    $self->{lang}->{ImportDropError});
+
+                            $dialog->set_position('center-on-parent');
+                            my $response = $dialog->run;
+                            $dialog->destroy;
+
+                            $self->openFile($fileName);
+                            last;
+                        }
+                    }
+                    $self->{items}->setStatus;
+                }
             }
             elsif ((my $url = $data->data) =~ m/^http:\/\//)
             {
