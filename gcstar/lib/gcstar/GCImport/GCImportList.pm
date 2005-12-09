@@ -53,13 +53,6 @@ use GCImport::GCImportBase;
         return 1;
     }
     
-    sub getName
-    {
-        my ($self, $parent) = @_;
-        
-        return $parent->{moduleLang}->{Name};
-    }
-    
     sub getFilePatterns
     {
        return ();

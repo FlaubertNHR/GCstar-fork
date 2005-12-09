@@ -23,9 +23,13 @@ package GCExport::GCExportBase;
 ###################################################
 
 use strict;
+use GCExportImport;
 
 {
     package GCExport::GCExportBaseClass;
+
+    use base 'GCExportImportBase';
+
     use File::Basename;
     use File::Copy;
     use GCUtils;
@@ -41,16 +45,12 @@ use strict;
     {
         my $proto = shift;
         my $class = ref($proto) || $proto;
-        my $self  = {};
+        my $self  = $class->SUPER::new;
 
         bless ($self, $class);
         return $self;
     }
 
-    sub getName
-    {
-    }
-    
     sub getSuffix
     {
         return '';
@@ -192,7 +192,7 @@ use strict;
         $self->{options} = $options;
         $self->initLists;
 
-        $options->{file}.= $self->getSuffix
+        $options->{file} .= $self->getSuffix
             if ($self->getSuffix) 
             && ($options->{file} !~ /\.\w*$/);
         $self->{fileName} = $options->{file};

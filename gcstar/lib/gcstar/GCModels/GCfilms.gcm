@@ -162,7 +162,7 @@
 		<field value="audio"
 				type="double list"
 				label="Audio"
-				label1="Language"
+				label1="Audio"
 				label2="Encoding"
 				init=""
 				group="details"

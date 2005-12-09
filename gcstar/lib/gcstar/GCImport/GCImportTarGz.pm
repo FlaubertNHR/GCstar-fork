@@ -27,16 +27,17 @@ use GCImport::GCImportBase;
 
 {
     package GCImport::GCImporterTarGz;
-    use base qw(GCImport::GCImportBaseClass);
 
-    eval "use Compress::Zlib"; my $hasZlib = $@ ? 0 : 1;
-    eval "use Archive::Tar"; my $hasTar = $@ ? 0 : 1;
-    eval "use File::Path"; my $hasPath = $@ ? 0 : 1;
+    use base qw(GCImport::GCImportBaseClass);
+ 
+    use File::Spec;
+
     use File::Temp qw/ tempfile tempdir /;
     use Cwd;
     use File::Copy;
     
     use GCData;
+
     
     sub new
     {
@@ -44,10 +45,18 @@ use GCImport::GCImportBase;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
+        #our $gwerg;
+
+        eval "use Compress::Zlib"; my $hasZlib = $@ ? 0 : 1;
+        eval "use Archive::Tar"; my $hasTar = $@ ? 0 : 1;
+        eval "use File::Path"; my $hasPath = $@ ? 0 : 1;
+
         $self->{errors} = '';
         $self->{errors} .= "Compress::Zlib\n" if (!$hasZlib);
         $self->{errors} .= "Archive::Tar\n" if (!$hasTar);
         $self->{errors} .= "File::Path\n" if (!$hasPath);
+        #print "From here 1 : ",$hasXmlSimple," :::\n";
+
         return $self;
     }
 
@@ -95,9 +104,9 @@ use GCImport::GCImportBase;
         chdir $tmpDir;
         my $tar = Archive::Tar->new($tarFilename);
         $tar->extract;
-        my $listFile = './films.gcs';
+        my $listFile = './films.gcf';
         
-        my $loader = new GCMovies;
+        my $loader = new GCItems;
         
         $loader->load($listFile, undef, undef, 1);
         

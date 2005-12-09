@@ -23,9 +23,13 @@ package GCImport::GCImportBase;
 ###################################################
 
 use strict;
+use GCExportImport;
 
 {
     package GCImport::GCImportBaseClass;
+
+    use base 'GCExportImportBase';
+
     use File::Basename;
     
     #Methods to be overriden in specific classes
@@ -34,7 +38,7 @@ use strict;
     {
         my $proto = shift;
         my $class = ref($proto) || $proto;
-        my $self  = {};
+        my $self  = $class->SUPER::new;
 
         $self->{parsingError} = '';
 
@@ -42,10 +46,6 @@ use strict;
         return $self;
     }
 
-    sub getName
-    {
-    }
-    
     sub getFilePatterns
     {
        return (['*.*', '*.*']);
@@ -57,6 +57,12 @@ use strict;
         return '' if ! ($self->getFilePatterns)[0];
         (my $pattern = ($self->getFilePatterns)[0]->[1]) =~ s/.*?([[:alnum:]]+)/$1/;
         return $pattern;
+    }
+
+    #Return model name
+    sub getModels
+    {
+        return ['GCfilms'];
     }
 
     sub getOptions

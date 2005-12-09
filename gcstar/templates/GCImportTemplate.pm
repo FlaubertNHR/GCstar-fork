@@ -73,6 +73,8 @@ use GCImport::GCImportBase;
 
     # getName
     # Used to create Import menu.
+    # If you need  a string that depends on language, do NOT define
+    # this method and provide a member called Name in languages files
     # Returns a string containing the name.
     sub getName
     {

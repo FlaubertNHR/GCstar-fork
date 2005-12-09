@@ -49,7 +49,7 @@ foreach (glob "../lib/gcstar/GCExport/*.pm")
 chdir $oldCwd;
 
 use Gtk2;
-use GCDialogs;
+use GCExportImport;
 
 {
     package GCExportDialog;

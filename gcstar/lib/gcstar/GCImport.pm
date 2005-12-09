@@ -42,12 +42,13 @@ foreach (glob "../lib/gcstar/GCImport/*.pm")
     my $obj;
     eval "\$obj = new GCImport::$importer";
     die "Fatal error with importer $import\n$@" if $@;
+    print "Got errors : ",$obj->{errors},"\n" if $obj->{errors};
     push @importersArray, $obj if ! $obj->{errors};
 }
 chdir $oldCwd;
 
 use Gtk2;
-use GCDialogs;
+use GCExportImport;
 
 
 {
@@ -60,6 +61,23 @@ use GCDialogs;
         my ($self, $options) = @_;
         $options->{newList} = ($self->{newList}->get_active) ? 1 : 0;
         $options->{parent} = $self->{parent};
+    }
+
+    sub setModule
+    {
+        my ($self, $module) = @_;
+        
+        $self->SUPER::setModule($module);
+        $self->{currentList}->set_sensitive(0);
+        $self->{newList}->set_active(1);
+        foreach (@{$module->getModels})
+        {
+            if ($self->{parent}->{model}->getName eq $_)
+            {
+                $self->{currentList}->set_sensitive(1);
+                last;
+            }
+        }
     }
 
     sub new

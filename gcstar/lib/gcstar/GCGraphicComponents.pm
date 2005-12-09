@@ -1693,7 +1693,8 @@ use strict;
         $self->{menuImport} = Gtk2::Menu->new();        
         foreach my $importer(@GCImport::importersArray)
         {
-            my $item = Gtk2::MenuItem->new_with_mnemonic($importer->getName($parent));
+            $importer->setLangName($parent->{options}->lang);
+            my $item = Gtk2::MenuItem->new_with_mnemonic($importer->getName);
             $item->signal_connect ("activate" => sub {
                     $self->{parent}->import($importer);
                 });
@@ -1707,6 +1708,7 @@ use strict;
         $self->{menuExport} = Gtk2::Menu->new();        
         foreach my $exporter(@GCExport::exportersArray)
         {
+            $exporter->setLangName($parent->{options}->lang);
             my $item = Gtk2::MenuItem->new_with_mnemonic($exporter->getName);
             $item->signal_connect ("activate" => sub {
                     $self->{parent}->export($exporter);

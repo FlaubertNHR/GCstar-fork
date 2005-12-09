@@ -30,7 +30,6 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'WithPictures' => 'Copy pictures in a sub-directory',
         'WithDrop' => 'Include DROP instruction',
         'WithCreate' => 'Include CREATE instruction',
         'TableName' => 'Table Name',

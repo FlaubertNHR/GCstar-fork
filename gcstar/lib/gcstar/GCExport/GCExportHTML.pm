@@ -134,7 +134,8 @@ use GCExport::GCExportBase;
         my ($self, $data) = @_;
         my ($parent, $list) = @{$data};
         (my $template = $list->child->get_label) =~ s/ /_/g;
-        my $dialog = new Gtk2::Dialog($self->{options}->{moduleLang}->{Preview}.' - '.$list->child->get_label,
+        print "I am $self\n";
+        my $dialog = new Gtk2::Dialog($self->getLang->{Preview}.' - '.$list->child->get_label,
                                       $parent,
                                       [qw/modal destroy-with-parent/],
                                       'gtk-ok' => 'ok',
@@ -150,7 +151,7 @@ use GCExport::GCExportBase;
         else
         {
             my $label = new Gtk2::Label;
-            $label->set_markup('<b>'.$self->{options}->{moduleLang}->{NoPreview}.'</b>');
+            $label->set_markup('<b>'.$self->getLang->{NoPreview}.'</b>');
             $dialog->vbox->pack_start($label,1,1,0);
             $dialog->set_default_size(300,300);
         }
@@ -218,17 +219,17 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
 
         #Search form
-        $result =~ s/\$\$FORM_INPUT\$\$/$self->{options}->{moduleLang}->{InputTitle}/g;
-        $result =~ s/\$\$FORM_SEARCH1\$\$/$self->{options}->{moduleLang}->{SearchType1}/g;
-        $result =~ s/\$\$FORM_SEARCH2\$\$/$self->{options}->{moduleLang}->{SearchType2}/g;
-        $result =~ s/\$\$FORM_SEARCHBUTTON\$\$/$self->{options}->{moduleLang}->{SearchButton}/g;
-        $result =~ s/\$\$FORM_SEARCHTITLE\$\$/$self->{options}->{moduleLang}->{SearchTitle}/g;
-        $result =~ s/\$\$FORM_ALLBUTTON\$\$/$self->{options}->{moduleLang}->{AllButton}/g;
-        $result =~ s/\$\$FORM_ALLTITLE\$\$/$self->{options}->{moduleLang}->{AllTitle}/g;
-        $result =~ s/\$\$FORM_EXPAND\$\$/$self->{options}->{moduleLang}->{Expand}/g;
-        $result =~ s/\$\$FORM_EXPANDTITLE\$\$/$self->{options}->{moduleLang}->{ExpandTitle}/g;
-        $result =~ s/\$\$FORM_COLLAPSE\$\$/$self->{options}->{moduleLang}->{Collapse}/g;
-        $result =~ s/\$\$FORM_COLLAPSETITLE\$\$/$self->{options}->{moduleLang}->{CollapseTitle}/g;
+        $result =~ s/\$\$FORM_INPUT\$\$/$self->getLang->{InputTitle}/g;
+        $result =~ s/\$\$FORM_SEARCH1\$\$/$self->getLang->{SearchType1}/g;
+        $result =~ s/\$\$FORM_SEARCH2\$\$/$self->getLang->{SearchType2}/g;
+        $result =~ s/\$\$FORM_SEARCHBUTTON\$\$/$self->getLang->{SearchButton}/g;
+        $result =~ s/\$\$FORM_SEARCHTITLE\$\$/$self->getLang->{SearchTitle}/g;
+        $result =~ s/\$\$FORM_ALLBUTTON\$\$/$self->getLang->{AllButton}/g;
+        $result =~ s/\$\$FORM_ALLTITLE\$\$/$self->getLang->{AllTitle}/g;
+        $result =~ s/\$\$FORM_EXPAND\$\$/$self->getLang->{Expand}/g;
+        $result =~ s/\$\$FORM_EXPANDTITLE\$\$/$self->getLang->{ExpandTitle}/g;
+        $result =~ s/\$\$FORM_COLLAPSE\$\$/$self->getLang->{Collapse}/g;
+        $result =~ s/\$\$FORM_COLLAPSETITLE\$\$/$self->getLang->{CollapseTitle}/g;
 
         #Labels
         $result =~ s/\$\$([A-Z_]*)_LABEL\$\$/$self->{options}->{model}->getDisplayedText(ucfirst lc $1)/eg;
@@ -244,7 +245,7 @@ use GCExport::GCExportBase;
         my $result = $self->{footer};
         $result =~ s/\$\$PAGETITLE\$\$/$self->{options}->{title}/g;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
-        $result =~ s/\$\$GENERATOR_NOTE\$\$/$self->{options}->{moduleLang}->{Note}/g;
+        $result =~ s/\$\$GENERATOR_NOTE\$\$/$self->getLang->{Note}/ge;
         $result =~ s/\$\$BORROWED_ITEMS\$\$/$self->{options}->{lang}->{BorrowedTitle}/g;
 
         return $result."\n";
@@ -282,13 +283,13 @@ use GCExport::GCExportBase;
         #Borrower
         my $tmpBorrower = $item->{borrower};
         my $borrowerFlag = 1;
-        my $borrowerYesNo = $self->{options}->{moduleLang}->{Borrowed};
+        my $borrowerYesNo = $self->getLang->{Borrowed};
         my $borrowerOrEmpty = $tmpBorrower;
         if (!$tmpBorrower || ($tmpBorrower eq 'none'))
         {
             $tmpBorrower = $self->{options}->{lang}->{PanelNobody};
             $borrowerFlag = 0;
-            $borrowerYesNo = $self->{options}->{moduleLang}->{NotBorrowed};
+            $borrowerYesNo = $self->getLang->{NotBorrowed};
             $borrowerOrEmpty = '';
         }
         $result =~ s/\$\$BORROWER\$\$/$tmpBorrower/g;
@@ -296,7 +297,7 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$BORROWER_FLAG\$\$/$borrowerFlag/g;
         $result =~ s/\$\$BORROWER_YESNO\$\$/$borrowerYesNo/g;
         $result =~ s/\$\$IDX\$\$/$idx/g;
-        $result =~ s/\$\$TOP\$\$/$self->{options}->{moduleLang}->{Top}/g;
+        $result =~ s/\$\$TOP\$\$/$self->getLang->{Top}/g;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
 
         #Other fields
@@ -333,10 +334,10 @@ use GCExport::GCExportBase;
         }
         else
         {
-            $message = $self->{options}->{moduleLang}->{InfoFile}.$self->{fileName};
+            $message = $self->getLang->{InfoFile}.$self->{fileName};
             $message .= '
 
-'.$self->{options}->{moduleLang}->{InfoDir}.$self->{dirName}
+'.$self->getLang->{InfoDir}.$self->{dirName}
                 if $self->{options}->{withPictures};
         }
             
