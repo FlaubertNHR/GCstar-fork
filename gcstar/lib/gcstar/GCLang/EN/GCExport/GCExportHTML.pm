@@ -31,7 +31,7 @@
 
     our %lang = (
         'WithJS' => 'Use Javascript',
-       	'FileTemplate' => 'Template :',
+       	'FileTemplate' => 'Template:',
         'Preview' => 'Preview',
         'NoPreview' => 'No preview available',
         'Title' => 'Page title',

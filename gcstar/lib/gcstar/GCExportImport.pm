@@ -141,7 +141,6 @@ use Gtk2;
                     $options{model} = $self->{parent}->{items}->{model};
                     $options{file} = $file;
                     $options{lang} = $self->{parent}->{lang};
-                    $options{moduleLang} = $self->{moduleLang};
                     $options{fields} = $self->{fields};
                     $options{originalList} = $self->{parent}->{items};
                     $options{parent} = $self->{parent};
@@ -191,18 +190,12 @@ use Gtk2;
             $self->{optionsVbox}->remove($_);
         }
         
-        (my $langFile = ref $module) =~ s/(GC..port)er/$1/;
-        my %tmpLang;
-        eval "use GCLang::".$self->{parent}->{options}->lang."::$langFile\n";
-        eval "%tmpLang = %GCLang::".$self->{parent}->{options}->lang."::".$langFile."::lang";
-        $self->{moduleLang} = \%tmpLang;
-
         $self->{module} = $module;
         my %options;
         my $option;
         foreach $option (@{$module->getOptions})
         {
-            my $label = $self->{moduleLang}->{$option->{label}};
+            my $label = $module->getLang->{$option->{label}};
             my $widget;
             my $vExpand = 0;
             my $type = $option->{type};
@@ -270,7 +263,7 @@ use Gtk2;
                 $widget->pack_start($in, $hExpand,$hExpand,5);
                 if ($option->{buttonLabel})
                 {
-                    my $button = Gtk2::Button->new($self->{moduleLang}->{$option->{buttonLabel}});
+                    my $button = Gtk2::Button->new($module->getLang->{$option->{buttonLabel}});
                     $button->signal_connect('clicked' => $option->{buttonCallback}, [$self,$in]);
                     $widget->pack_start($button, 0, 0, 5);
                 }

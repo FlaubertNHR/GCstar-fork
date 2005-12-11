@@ -30,9 +30,9 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'WithDrop' => 'Include DROP instruction',
-        'WithCreate' => 'Include CREATE instruction',
-        'TableName' => 'Table Name',
+        'WithDrop' => 'Includi DROP instruction',
+        'WithCreate' => 'Includi CREATE instruction',
+        'TableName' => 'Nome tabella',
         'InfoFile' => 'SQL file: ',
      );
 }

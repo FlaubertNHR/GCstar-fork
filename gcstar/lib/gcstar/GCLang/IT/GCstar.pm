@@ -6,20 +6,20 @@
 #
 #  Copyright 2005 Tian
 #
-#  This file is part of GCfilms.
+#  This file is part of GCstar.
 #
-#  GCfilms is free software; you can redistribute it and/or modify
+#  GCstar is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
 #  the Free Software Foundation; either version 2 of the License, or
 #  (at your option) any later version.
 #
-#  GCfilms is distributed in the hope that it will be useful,
+#  GCstar is distributed in the hope that it will be useful,
 #  but WITHOUT ANY WARRANTY; without even the implied warranty of
 #  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #  GNU General Public License for more details.
 #
 #  You should have received a copy of the GNU General Public License
-#  along with GCfilms; if not, write to the Free Software
+#  along with GCstar; if not, write to the Free Software
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
@@ -46,8 +46,9 @@ web sites authorisation</b>.
 To know which is the web site owning information, you
 can use <b>button below film details</b>.',
         
-        'AllMoviesFiltered' => 'No movie matches your filtering criteria',
+        'AllItemsFiltered' => 'No item matches your filtering criteria',
 
+#Installation
         'InstallDirInfo' => 'Installazione dentro ',
         'InstallMandatory' => 'Componenti obbligatori',
         'InstallOptional' => 'Componenti Facoltativi',
@@ -57,37 +58,67 @@ can use <b>button below film details</b>.',
         'InstallNoError' => 'Nessun errore',
         'InstallLaunch' => 'Per usare questa applicazione, si può lanciare ',
         'InstallDirectory' => 'Indice basso',
-        'InstallTitle' => 'Installazione di GCfilms',
+        'InstallTitle' => 'Installazione di GCstar',
         'InstallDependencies' => 'Dipendenze',
         'InstallPath' => 'Path',
         'InstallOptions' => 'Options',
         'InstallSelectDirectory' => 'Selezioni l\'indice basso per l\'installazione',
         'InstallWithClean' => 'Rimuovi files trovati nella directory di installazione',
-       	'InstallWithMenu' => 'Add GCfilms to Applications menu',
+       	'InstallWithMenu' => 'Add GCstar to Applications menu',
        	'InstallNoPermission' => 'Error: You don\'t have permission to write in the selected directory',
-        'InstallMissingMandatory' => 'Mandatory dependencies are missing. You won\'t be able to install GCfilms until they have been added to your system.',
-        'InstallMissingOptional' => 'Some optional dependencies are missing. There are listed under. GCfilms may be installed but some features won\'t be available.',
-        'InstallMissingNone' => 'There are no missing dependency. You may continue and install GCfilms.',
+        'InstallMissingMandatory' => 'Mandatory dependencies are missing. You won\'t be able to install GCstar until they have been added to your system.',
+        'InstallMissingOptional' => 'Some optional dependencies are missing. There are listed under. GCstar may be installed but some features won\'t be available.',
+        'InstallMissingNone' => 'There are no missing dependency. You may continue and install GCstar.',
         'InstallOK' => 'OK',
         'InstallMissing' => 'Missing',
         'InstallMissingFor' => 'Missing for',
         
+ #Splash
         'SplashInit' => 'Inizio',
         'SplashLoad' => 'Caricamento films',
         'SplashDone' => 'Pronto',
 
+#Menus
+        'MenuFile' => 'Film',
+            'MenuNewList' => 'Nuova lista film',
+            'MenuHistory' => 'Ultimi files aperti',
+            'MenuLend' => 'Visualizza films prestati',
+            'MenuImport' => 'Importa',
+            'MenuExport' => 'Esporta',
+
+		'MenuEdit'  => 'Modifica',
+       	    'MenuDuplicate' => '_Duplicate item',
+    		'MenuEditDeleteCurrent' => 'Cancella film corrente',
+    		'MenuEditLockItems' => 'Blocca la lista',
+
+        'MenuDisplay' => 'Visualizzazione',
+            'MenuViewAllItems' => 'Vedi tutti i films',
+            'MenuSearchItems' => 'Cerca',
+            'MenuNoFilter' => 'Tutti',
+        
+        'MenuConfiguration' => 'Configurazione',
+            'MenuDisplayOptions' => 'Informazioni da visulizzare',
+            'MenuBorrowers' => 'Prestatari',
+            'MenuGenresConversion' => 'Genre _Conversion',
+            'MenuRename' => 'Rinomina una categoria',
+
+        'MenuHelp' => '?',
+            'MenuAbout' => 'Circa GCstar',
+
+        'MenuNewWindow' => 'Visulizza films in una nuova finestra',
+
+        'DialogEnterNumber' => 'Please enter value',
+
         'RemoveConfirm' => 'Desideri rimuovere questo film?',
-        'NewMovie' => 'Nuovo film',
-        'NewMovieTooltip' => 'Aggiungi un nuovo film',
-        'NoMovieFound' => 'Nessun film è stato trovato. Desideri effettuare una ricerca su un altro percorso?',
+        'NewItemTooltip' => 'Aggiungi un nuovo film',
+        'NoItemFound' => 'Nessun film è stato trovato. Desideri effettuare una ricerca su un altro percorso?',
         'OpenList' => 'Scegli la lista film',
         'SaveList' => 'Scegli dove salvare la lista',
         'SaveListTooltip' => 'Salva la lista corrente',
         'SaveCurrentList' => 'In primo luogo specifica dove salvare la lista corrente',
-        'Movies' => 'Films',
         'PreferencesTooltip' => 'Imposta preferenze',
         'ViewTooltip' => 'Cambia il tipo di liste',
-        'PlayTooltip' => 'Play video associated to the movie',
+        'PlayTooltip' => 'Play video associated to the item',
 
         'StatusSearch' => 'Ricerca in progresso...',
         'StatusGetInfo' => 'Ottenere le informazioni...',
@@ -106,21 +137,12 @@ can use <b>button below film details</b>.',
         'RandomNextTip'=> 'Prossimo suggerimento',
         'RandomOkTip'=> 'Accetto questo film',
         
-        'AboutTitle' => 'Circa GCfilms',
+        'AboutTitle' => 'Circa GCstar',
         'AboutDesc' => 'Catalogo di film Gtk2',
         'AboutVersion' => 'Versione',
-	'AboutTeam' => 'Team',
+        'AboutTeam' => 'Team',
         'AboutWho' => 'Tian : Gestione di progetti, Programmazione
-MeV : Programmazione
-Christophe Z : Programmazione
-Adolfo González : Programmazione
-
-Jason Day : Contribuzione
-Gabriel Meier : Contribuzione
-
-Dab : Contribuzione
-rootII : Contribuzione
-VFRMania : Contribuzione',
+Adolfo González : Programmazione',
         'AboutLicense' => 'Distribuito sotto i termini dello GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',
@@ -130,10 +152,6 @@ http://le-spektre.org',
         'ToolbarRandom' => 'Stasera',
 
         'ResultsTitle' => 'Seleziona un film',
-        'ResultsMovieTitle' => 'Titolo',
-        'ResultsMovieYear' => 'Anno',
-        'ResultsMovieDirector' => 'Regista',
-        'ResultsMovieActors' => 'Cast',
         'ResultsNextTip' => 'Cerca nel prossimo sito',
         
         'OptionsTitle' => 'Preferenze',
@@ -143,13 +161,12 @@ http://le-spektre.org',
         'OptionsUseRelativePaths' => 'Use relative paths for images',
         'OptionsOrder' => 'Layout',
         'OptionsStatus' => 'Visualizza la barra di stato in fondo alla finestra',
-        'OptionsUrlPicture' => 'Visualizza il logo del sito sul pulsante usato per aprire la pagina delle ricerche',
         'OptionsWarning' => 'Avvertimento:  Le opzioni cambiate in questo pannello avranno effetto dopo il riavvio dell\' applicazione',
         'OptionsTabs' => 'Etichette',
         'OptionsAllInOne' => 'All In One',
         'OptionsCompact' => 'Compact',
         'OptionsReadOnly' => 'Read Only',
-        'OptionsWebSite' => 'GCfilms Website',
+        'OptionsWebSite' => 'GCstar Website',
         'OptionsRemoveConfirm' => 'Chiedi conferma prima di rimuovere un film dalla lista',
         'OptionsAutoSave' => 'Salva automaticamente la lista dei film',
         'OptionsSplash' => 'Mostra splashscreen',
@@ -172,7 +189,7 @@ http://le-spektre.org',
         'OptionsToolbars' => {0 => 'Nessuno', 1 => 'Piccolo', 2 => 'Grande'},
         'OptionsToolbarPosition' => 'Position',
         'OptionsToolbarPositions' => {0 => 'Top', 1 => 'Bottom', 2 => 'Left', 3 => 'Right'},
-        'OptionsView' => 'Movies display',
+        'OptionsView' => 'Items display',
         'OptionsViews' => {0 => 'Testo', 1 => 'Immagine', 2 => 'Dettagli'},
         'OptionsColumns' => 'Colonne',
         'OptionsMailer' => 'Metodo dei sendings',
@@ -180,7 +197,6 @@ http://le-spektre.org',
         'OptionsFrom' => 'Mittente e-mail',
         'OptionsTransform' => 'Metti gli articoli alla fine dei titoli',
         'OptionsArticles' => 'Articoli (virgola separata)',
-        'OptionsFormats' => 'tipo di supporto (virgola separata)',
         'OptionsSearchStop' => 'L\'utente può arrestare una ricerca',
         'OptionsAlwaysOriginal' => 'Use main title as the original one if none present',
         'OptionsHistory' => 'Dimensione della cronologia',
@@ -202,7 +218,8 @@ http://le-spektre.org',
 		        
         'DetailedOptionsTitle' => 'Settings for detailed list',
         'DetailedOptionsImageSize' => 'Images size',
-        'DetailedOptionsGroupMovies' => 'Group movies by collection',
+        'DetailedOptionsGroupItems' => 'Group items by',
+        'DetailedOptionsOrderItems' => 'Ordered by',
 		'DetailedOptionsFields' => 'Scegli i campi da visualizzare',
 
         'ExtractButton' => 'Information',
@@ -214,7 +231,11 @@ http://le-spektre.org',
         'ExtractImport' => 'Use values',
 
         'ExportTitle' => 'Lista film dell\'esportazione',
-        'ExportFilter' => 'Export only displayed movies',
+        'ExportFilter' => 'Export only displayed items',
+        'ExportFieldsTitle' => 'Campi da esportare',
+        'ExportFieldsTip' => 'Campi prescelti che desideri esportare',
+        'ExportWithPictures' => 'Copia le immagini in una sub directory',
+
         'ImportListTitle' => 'Importa un\'altra lista',
         'ImportExportFile' => 'Lista',
         'ImportExportSave' => 'Seleziona la lista',
@@ -224,95 +245,44 @@ http://le-spektre.org',
         'ImportExportFieldsClear' => 'Nessun campo',
         'ImportExportFieldsEmpty' => 'Dovete scegliere almeno un campo',
         'ImportExportFileEmpty' => 'Devi specificare un nome per il file',
-        'ExportFieldsTitle' => 'Campi da esportare',
-        'ExportFieldsTip' => 'Campi prescelti che desideri esportare',
         'ImportFieldsTitle' => 'Campi da importare',
         'ImportFieldsTip' => 'Scegli i campi che vuoi importare',
         'ImportNewList' => 'Crea una nuova lista',
         'ImportCurrentList' => 'Aggiungi alla lista corrente',
+        'ImportDropError' => 'There was an error opening at least one file. Previous list will be reloaded.',
 
         'FileOverwrite' => 'Questa lista già esiste. Desideri sovrascrivere?',
 
         'PanelSearchButton' => 'Fetch Information',
         'PanelSearchTip' => 'Cerca informazioni secondo il titolo del film inserito',
-        'PanelSeenYes' => 'Movie already viewed',
-        'PanelSeenNo' => 'Movie not viewed',
-        'PanelLanguages' => 'Lingua',
-        'PanelEncoding' => 'Encoding',
+        'PanelSeenYes' => 'Item already viewed',
+        'PanelSeenNo' => 'Item not viewed',
         'PanelImageTip' => 'Clicca sull\'immagine per sceglierne un\'altra. Right click for more options.',
         'PanelImageTitle' => 'Sceglie un\'immagine',
         'PanelTrailerTitle' => 'Select a file',
-        'PanelInfoFrame' => 'Informazioni',
-        'PanelAgeUnknown' => 'Sconosciuto',
-        'PanelAgeNone' => 'Nessuno',
-        'PanelAgeParent' => 'Parent Guidance',
-        'PanelNobody' => 'Nessuno',
-        'PanelUnknown' => 'Sconosciuto',
-        'PanelLendedYes' => 'Lended',
-        'PanelLendedNo' => 'Available',
-        'PanelLendDateSelect' => 'Scegli una data',
-        'PanelReturned' => 'Film restituito',
+
         'PanelRemove' =>'Elimina',
         'PanelClear' =>'Vider',
-        'PanelReturnDate' => 'Data restituzione',
         'PanelWeb' => 'Leggi informazioni del film',
         'PanelWebTip' => 'Leggi informazioni su questo film disponibili sul web',
         'PanelRemoveTip' => 'Rimuovi il film corrente',
-        'PanelMovieInfo' => 'Informazioni film',
-        'PanelPrivateInfo' => 'Informazioni private',
-        'PanelLendInfo' => 'Prestiti',
 
-        'MenuNewList' => 'Nuova lista film',
-        'MenuLend' => 'Visualizza films prestati',
-        'MenuHistory' => 'Ultimi files aperti',
-        'MenuExport' => 'Esporta',
-        'MenuImport' => 'Importa',
-        'MenuMovies' => 'Film',
-        'MenuSearchMovies' => 'Cerca',
-        'MenuSearchSelectedMovies' => 'Cerca nei film visualizzati',
-        'MenuSearchAllMovies' => 'Cerca in tutti i films',
-        'MenuViewAllMovies' => 'Vedi tutti i films',
-        'MenuAllMovies' => 'Tutti',
-        'MenuNotSeen' => 'Non visto',
-        'MenuSeenOrNot' => 'Films visti o non visti',
-        'MenuAllCategories' => 'Tutte le categorie',
-        'MenuCategories' => 'Categoria film',
-        'MenuRating' => 'Valutazione',
-        'MenuAllRating' => 'Tutte le valutazioni',
-        'MenuChooseRating' => 'Film che hanno una valutazione maggiore di...',
-        'MenuBorrowing' => 'Disponibili o non films',
-        'MenuBorrowed' => 'Films prestati',
-        'MenuNotBorrowed' => 'Films disponibili',
-        'MenuAge' => 'Films per un pubblico',
-        'MenuAgeNone' => 'Tutte le età',
-        'MenuAgeParent' => 'Richiede la presenza di un adulto',
-        'MenuAgeLess' => 'Con un età di...',
-		'MenuEdit'  => 'Modifica',
-   	    'MenuDuplicate' => '_Duplicate movie',
-		'MenuEditDeleteCurrent' => 'Cancella film corrente',
-		'MenuEditLockMovies' => 'Blocca la lista',
-        'MenuDisplay' => 'Visualizzazione',
+        'PanelDateSelect' => 'Scegli una data',
+        'PanelNobody' => 'Nessuno',
+        'PanelUnknown' => 'Sconosciuto',
         
-        'MenuConfiguration' => 'Configurazione',
-        'MenuDisplayOptions' => 'Informazioni da visulizzare',
-        'MenuBorrowers' => 'Prestatari',
-        'MenuRename' => 'Rinomina una categoria',
-        'MenuGenresConversion' => 'Genre _Conversion',
-        'MenuAbout' => 'Circa GCfilms',
-        'MenuHelp' => '?',
-        'MenuNewWindow' => 'Visulizza films in una nuova finestra',
-        
+        'PanelReturned' => 'Film restituito',
+        'PanelReturnDate' => 'Data restituzione',
+        'PanelLendedYes' => 'Lended',
+        'PanelLendedNo' => 'Available',
+
+        'CheckUndef' => 'Nessun problema',
+        'CheckYes' => 'Sì',
+        'CheckNo' => 'No',
+
         'ToolbarAll' => 'Visulizza tutto',
         'ToolbarAllTooltip' => 'Visulizza tutti i films',
-        
-        'RatingTitle' => 'Valutazione minima',
-        'RatingLabel' => 'Following value is the minimum value a film rating should be to have this film displayed',
-
-        'AgeTitle' => 'Età pubblico',
-        'AgeLabel' => 'Solo i films adatti ad un pubblico con questa età saranno mostrati',
-
-        'StatusMovies' => 'Film',
-        
+                
         'PluginsTitle' => 'Cerca un film',
         'PluginsFrame' => 'Cerca un sito',
         'PluginsLogo' => 'Logo',
@@ -334,7 +304,7 @@ http://le-spektre.org',
         'BorrowersNotice3' => '%3 sarà restituito con la data del prestito',
 
         'BorrowedTitle' => 'Film prestati',
-        'BorrowedMovie' => 'Film',
+        'BorrowedItem' => 'Film',
         'BorrowedName' => 'Prestatario',
         'BorrowedDate' => 'Da',
 
@@ -347,18 +317,6 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Cerca in tutti i films',
         'SearchTitle' => 'Cerca',
-        'SearchMovieTitle' => 'Il titolo contiene',
-        'SearchRating' => 'Valutazione maggiore o uguale',
-        'SearchDirector' => 'Regista',
-        'SearchActors' => 'Cast (separati dalla virgola)',
-        'SearchType' => 'Genere',
-        'SearchSeen' => 'Già visto',
-        'SearchUndef' => 'Nessun problema',
-        'SearchSeenYes' => 'Sì',
-        'SearchSeenNo' => 'No',
-        'SearchAge' => 'Età pubblico',
-        'SearchYear' => 'Year betweeen',
-        'SearchYearBetween' => 'and',
         
         'RenameTitle' => 'Rinomina una categoria',
         'RenameOld' => 'Nome corrente',
@@ -368,60 +326,6 @@ http://le-spektre.org',
         'ImportViewPicture' => 'Visualizza immagine',
         'ImportSelectAll' => 'Aggiungi tutti',
         'ImportSelectNone' => 'Rimuovi tutti',
-        
-        'ExportTarGzInfo' => 'L\'archivio è in questo file: ',
-	
-        'ExportHTMLWithJS' => 'Usa Javascript',
-        'ExportHTMLFileTemplate' => 'Mascherina :',
-        'ExportHTMLPreview' => 'Preview',
-        'ExportHTMLNoPreview' => 'No preview available',
-        'ExportHTMLTitle' => 'Titolo pagina',
-        'ExportHTMLInfoFile' => 'La lista dei films è nel file: ',
-        'ExportHTMLInfoDir' => 'Immagini sono in: ',
-        'ExportHTMLHeightimg' => 'Altezza in pixel dell\'immagine da esportare : ',
-        'ExportHTMLOpenFileInBrowser' => 'Open generated file in web browser',
-        'ExportHTMLNote' => 'Lista generata con <a href="http://home.gna.org/gcfilms/">GCfilms</a>',
-        'ExportHTMLInputTitle' => 'Immetti testo da cercare',
-        'ExportHTMLSearchType1' => 'Solo il titolo',
-        'ExportHTMLSearchType2' => 'Informazioni complete',
-        'ExportHTMLSearchButton' => 'Cerca',
-        'ExportHTMLSearchTitle' => 'Visualizza solo i films trovati con il criterio precedente',
-        'ExportHTMLAllButton' => 'Tutto',
-        'ExportHTMLAllTitle' => 'Visualizza tutti i films',
-        'ExportHTMLExpand' => 'Estendi tutto',
-        'ExportHTMLExpandTitle' => 'Visulizza tutte le informazioni dei films',
-        'ExportHTMLCollapse' => 'Contrai tutto',
-        'ExportHTMLCollapseTitle' => 'Contrai tutte le informazioni dei films',
-        'ExportHTMLBorrowed' => 'Preso in prestito da: ',
-        'ExportHTMLNotBorrowed' => 'Disponibile',
-        'ExportHTMLTop' => 'Vertice',
-	
-        'ExportSQLWithPictures' => 'Copia le immagini in una sub directory',
-        'ExportSQLWithDrop' => 'Includi DROP instruction',
-        'ExportSQLWithCreate' => 'Includi CREATE instruction',
-        'ExportSQLTableName' => 'Nome tabella',
-        'ExportSQLInfoFile' => 'SQL file: ',
-
-        'ExportXMLModelFile' => 'Template file',
-        'ExportXMLModelText' => 'Template testo',
-        'ExportXMLModels' => 'Template da usare',
-        'ExportXMLUseFile' => 'Usa file',
-        'ExportXMLUseModel' => 'Usa area di testo',
-
-        'ExportCSVHeader' => 'Aggiungi colonna',
-        'ExportCSVSeparator' => 'Delimitatore',
-        'ExportCSVReplacement' => 'Ripeti delimitazione con',
-
-        'ImportCSVHeader' => 'Ignora la prima linea',
-
-        'ImportListName' => 'Titles list',
-        'ImportListPlugin' => 'Site to be used',
-        'ImportListUseFirst' => 'Select first one if many results',
-        'ImportListCommentAuto' => 'Movie automatically imported.',
-        'ImportListCommentSite' => 'Website: ',
-        'ImportListCommentTitle' => 'Title: ',
-
-        'ImportTellicoNotVideo' => 'File is not a Tellico video collection',
 
         'MultiSiteTitle' => 'Sito da usare per le ricerche',
         'MultiSiteUnused' => 'Plugins inutilizzati',
@@ -429,38 +333,7 @@ http://le-spektre.org',
         'MultiSiteLang' => 'Riempi la lista con il plugins inglese',
         'MultiSiteEmptyError' => 'Hai una lista di siti vuota',
         'MultiSiteClear' => 'Pulisci la lista',
-        
-        'FieldsList' => {
-            id => 'Informazione: Id',
-            title => 'Informazione: Titolo',
-            date => 'Informazione: Data',
-            time => 'Informazione: Dureta',
-            director => 'Informazione: Regista',
-            nat => 'Informazione: Nazionalità',
-            age => 'Informazione: Età minima',
-            type => 'Informazione: Genere',
-            image => 'Informazione: Immagine',
-            orig => 'Informazione: Titolo originale',
-            actors => 'Informazione: Cast',
-            comment => 'Personale: Commento',
-            synopsis => 'Informazione: Trama',
-            seen => 'Personale: Già visto',
-            number => 'Supporto: Numero',
-            rating => 'Personale: Valutazione',
-            format => 'Supporto: Tipo',
-            url => 'Informazione: URL',
-            place => 'Supporto: Luogo',
-            video => 'Details: Video format',
-            trailer => 'Détails : Video file',
-            collection => 'Details: Collection',
-            rank => 'Details: Rank',
-            audio => 'Lingue: Audio',
-            subt => 'Lingue: Sottotitoli',
-            borrower => 'Prestiti: Nome',
-            lendDate => 'Prestiti: Data',
-            history => 'Prestiti: Cronologia',
-        },        
-        
+
         'DisplayOptionsTitle' => 'Oggetti da visualizzare',
         'DisplayOptionsAll' => 'Scegli tutto',
         'DisplayOptionsMain' => 'Oggetti principali',

@@ -152,7 +152,7 @@ use GCExport::GCExportBase;
     sub getEndInfo
     {
         my $self = shift;
-        my $message = $self->{options}->{moduleLang}->{Info}.$self->{fileName};
+        my $message = $self->getLang->{Info}.$self->{fileName};
         return $message;
     }
 }

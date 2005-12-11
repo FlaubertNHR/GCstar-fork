@@ -31,10 +31,10 @@
 
     our %lang = (
         'ModelFile' => 'Template file',
-        'ModelText' => 'Template text',
-        'Models' => 'Template to use',
-        'UseFile' => 'Use file',
-        'UseModel' => 'Use text area',
+        'ModelText' => 'Template testo',
+        'Models' => 'Template da usare',
+        'UseFile' => 'Usa file',
+        'UseModel' => 'Usa area di testo',
      );
 }
 

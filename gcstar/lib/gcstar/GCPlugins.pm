@@ -249,8 +249,13 @@
             my $i = 0;
             my @newData;
             # TODO Use Real module name
+            
+            $model = $self->{parent}->{model} if  ! $model;/////////////////
+            
+            print "Set List\n";
             if ($model)
             {
+                print "With model\n";
     	        foreach (sort keys %{$model->getAllPlugins})
     	        {
     	            my $plugin = $model->getPlugin($_);

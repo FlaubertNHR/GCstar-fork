@@ -30,12 +30,12 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => 'Titles list',
-        'Plugin' => 'Site to be used',
-        'UseFirst' => 'Select first one if many results',
-        'CommentAuto' => 'Item automatically imported.',
-        'CommentSite' => 'Website: ',
-        'CommentTitle' => 'Title: ',
+        'Name' => 'Listă titluri',
+        'Plugin' => 'Situl folosit',
+        'UseFirst' => 'Selectaţi primul în caz de prea multe rezultate',
+        'CommentAuto' => 'Film importat automat.',
+        'CommentSite' => 'Sit web: ',
+        'CommentTitle' => 'Titlu: ',
      );
 }
 

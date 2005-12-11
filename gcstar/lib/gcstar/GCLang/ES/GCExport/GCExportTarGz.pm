@@ -30,7 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Info' => 'Archive is in file: ',
+        'Info' => 'El archivo .tar.gz se encuentra en : ',
      );
 }
 

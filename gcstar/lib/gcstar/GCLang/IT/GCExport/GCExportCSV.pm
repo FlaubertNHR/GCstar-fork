@@ -30,9 +30,9 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Header' => 'Include fields names on the top',
-        'Separator' => 'Separator',
-        'Replacement' => 'Replace the separator with',
+        'Header' => 'Aggiungi colonna',
+        'Separator' => 'Delimitatore',
+        'Replacement' => 'Ripeti delimitazione con',
      );
 }
 

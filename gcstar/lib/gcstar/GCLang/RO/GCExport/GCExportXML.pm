@@ -30,11 +30,11 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'ModelFile' => 'Template file',
-        'ModelText' => 'Template text',
-        'Models' => 'Template to use',
-        'UseFile' => 'Use file',
-        'UseModel' => 'Use text area',
+        'ModelFile' => 'Fişier şablon',
+        'ModelText' => 'Şablon text',
+        'Models' => 'Şablonul folosit',
+        'UseFile' => 'Foloseşte fişier',
+        'UseModel' => 'Foloseşte zona de text',
      );
 }
 

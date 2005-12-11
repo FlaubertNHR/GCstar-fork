@@ -30,8 +30,8 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Header' => 'Ignore first line',
-        'Separator' => 'Separator',
+        'Header' => 'Ignora la prima linea',
+        'Separator' => 'Delimitatore',
      );
 }
 
