@@ -45,6 +45,7 @@ use strict;
         $self->{previouslyHidden} = 0;
 
         $self->{expanders} = [];
+        $self->{formatted} = [];
 
         $self->{parent} = $parent;
         $self->{lang} = $parent->{lang};
@@ -74,8 +75,6 @@ use strict;
     {
         my ($self, $data) = @_;
 
-        #GCUtils::printStack;
-
         return if $self->{model}
               && ($self->{model}->getName eq $data->{model}->getName);
 
@@ -95,7 +94,7 @@ use strict;
         {
             $self->{$_} = $self->createItem($data->{fieldsInfo}->{$_});
             push @{$self->{toDestroy}}, $self->{$_};
-            $self->{$_.'Label'} = $self->createLabel($data->{fieldsInfo}->{$_}, 1);
+            $self->{$_.'Label'} = $self->createLabel($data->{fieldsInfo}->{$_}, $self->{withSeparator});
             push @{$self->{toDestroy}}, $self->{$_.'Label'};
         }
         $self->createSpecial;
@@ -197,17 +196,30 @@ use strict;
         {
             $self->setExpanderLabel($_, 1);
         }
+        foreach (@{$self->{formatted}})
+        {
+            $self->setFormattedLabel($_, 1);
+        }
     }
 
     sub createLabel
     {
         my ($self, $info, $withSeparator) = @_;
-        
+
         my $label = $self->{model}->getDisplayedText($info->{label});
         $label .= $self->{parent}->{lang}->{Separator} if $withSeparator;
         my $widget = new Gtk2::Label($label);
         $widget->set_alignment(0,0.5);
         return $widget;
+    }
+    
+    sub formatLabel
+    {
+        my ($self, $format) = @_;
+
+        (my $label = $format) =~ s/%(.*?)%/$self->{$1}->getValue(1)/eg;
+        $label =~ s/@(.*?)@/$self->{model}->getDisplayedText($1)/eg;
+        return $label;
     }
     
     sub setExpanderLabel
@@ -216,11 +228,8 @@ use strict;
 
         if ($expander->get_expanded xor $init)
         {
-            my $label = $expander->{collapsedTemplate};
-            $label =~ s/%(.*?)%/$self->{$1}->getValue(1)/eg;
-            $label =~ s/@(.*?)@/$self->{model}->getDisplayedText($1)/eg;
-            #$label =~ s/,([^ ])/, $1/g;
-            $expander->set_label($expander->{originalLabel}.$self->{parent}->{lang}->{Separator}.$label);
+            $expander->set_label($expander->{originalLabel}.$self->{parent}->{lang}->{Separator}.
+                                 $self->formatLabel($expander->{collapsedTemplate}));
         }
         else
         {
@@ -228,6 +237,14 @@ use strict;
         }
     }
     
+    sub setFormattedLabel
+    {
+        my ($self, $label, $init) = @_;
+
+        my $name = $label->{name};
+        $self->$name($self->formatLabel($label->{format}));
+    }
+
     sub addToContainer
     {
         my ($self, $container, $widget, $info) = @_;
@@ -243,8 +260,9 @@ use strict;
             my $right = $left + ($info->{colspan} ? $info->{colspan} : 1);
             my $top = $info->{row};
             my $bottom = $top + ($info->{rowspan} ? $info->{rowspan} : 1);
-            my $fill = ['fill'];
-            push @$fill, 'expand' if $info->{expand};
+            my $fill = [];
+            push @$fill, 'fill' if ! ($info->{expand} eq 'false');
+            push @$fill, 'expand' if ($info->{expand} eq 'true');
             $container->attach($widget,
                                $left, $right, $top, $bottom,
                                $fill, $fill,
@@ -255,13 +273,15 @@ use strict;
             my $expand = ($info->{expand} eq 'true') ? 1 : 0;
             if ($container->isa('Gtk2::VBox'))
             {
+                my $margin = $self->{halfMargin};
+                $margin = 0 if $info->{nomargin} eq 'true';
                 if ($info->{place} eq 'end')
                 {
-                    $container->pack_end($widget, $expand, $expand, $self->{halfMargin});
+                    $container->pack_end($widget, $expand, $expand, $margin);
                 }
                 else
                 {
-                    $container->pack_start($widget, $expand, $expand, $self->{halfMargin});
+                    $container->pack_start($widget, $expand, $expand, $margin);
                 }
             }
             else
@@ -276,6 +296,11 @@ use strict;
         }
     }
     
+    sub setWidgetStyle
+    {
+        my ($self, $widget, $name, $style) = @_;
+    }
+    
     sub createLayout
     {
         my ($self, $xml, $container, $parent, $noTab) = @_;
@@ -284,7 +309,18 @@ use strict;
             my $widget;
             my $box;
             my $isContainer = 0;
-            if ($_->{type} eq 'value')
+            if ($_->{type} eq 'formatted')
+            {
+                my $info = {};
+                $info->{type} = 'fixed text';
+                $widget = $self->createItem($info);
+                $widget->{format} = $_->{value};
+                $widget->{name} = $_->{name};
+                $self->{$_->{name}} = $widget;
+                push @{$self->{formatted}}, $widget;
+                $_->{for} = $widget->{name};
+            }
+            elsif ($_->{type} eq 'value')
             {
                 $widget = $self->{$_->{for}};
                 $widget->setWidth($_->{width}) if $_->{width};
@@ -310,6 +346,12 @@ use strict;
                 $widget = new Gtk2::VBox(0,0);
                 #$widget->set_border_width($self->{halfMargin});
                 $box = $widget;
+                if ($_->{width})
+                {
+                    $widget = new Gtk2::EventBox;
+                    $widget->add($box);
+                    $widget->set_size_request($_->{width}, -1);
+                }
                 $isContainer = 1;
             }
             elsif ($_->{type} eq 'notebook')
@@ -351,8 +393,8 @@ use strict;
             {
                 $widget = new Gtk2::Table($_->{rows},$_->{cols});
                 #$widget->set_border_width($self->{margin});
-                $widget->set_col_spacings($self->{margin});
-                $widget->set_row_spacings($self->{halfMargin});
+                $widget->set_col_spacings($self->{colSpacing});
+                $widget->set_row_spacings($self->{rowSpacing});
                 $box = $widget;
                 $isContainer = 1;
             }
@@ -403,7 +445,7 @@ use strict;
             }
             push @{$self->{toDestroy}}, $widget;
             $widget->{realParent} = $parent if $parent;
-            
+            $self->setWidgetStyle($widget, $_->{for}, $_->{style}) if $_->{style};
             $self->addToContainer($container, $widget, $_) if $widget;
         }
     }
@@ -424,6 +466,11 @@ use strict;
 
         bless ($self, $class);
 
+        $self->{withSeparator} = 0;
+        $self->{colSpacing} = $self->{quarterMargin};
+        $self->{rowSpacing} = $self->{quarterMargin};
+        $self->{styles} = {};
+
         my $bgColor;
         my $boxColor;
         my $fieldColor;
@@ -432,7 +479,7 @@ use strict;
         my $titleTextColor;
         my $labelTextColor;
         my $fieldTextColor;
-        my $activeTextColor;
+        my $boxTextColor;
         my $inactiveTextColor;
         
         $options->order(3) if (! -d $ENV{GCS_SHARE_DIR}.'/panel/');
@@ -441,30 +488,64 @@ use strict;
         {
             #Classic layout
             $bgColor = new Gtk2::Gdk::Color(65535,65535,65535);
-            $boxColor = new Gtk2::Gdk::Color(60000,60000,60000);
-            $fieldColor = new Gtk2::Gdk::Color(45000,45000,45000);
-            $titleColor = new Gtk2::Gdk::Color(65535,65535,65535);
+            $self->{labelBg} = new Gtk2::Gdk::Color(60000,60000,60000);
+            $self->{fieldBg} = new Gtk2::Gdk::Color(45000,45000,45000);
+            $self->{headerBg} = new Gtk2::Gdk::Color(65535,65535,65535);
+            $self->{boxBg} = new Gtk2::Gdk::Color(60000,60000,60000);
             $labelColor = new Gtk2::Gdk::Color(0,0,0);
             $titleTextColor = '#000000';
             $labelTextColor = '#000000';
             $fieldTextColor = '#ffffff';
-            $activeTextColor = '#000000';
+            $boxTextColor = '#000000';
             $inactiveTextColor = '#444444';
         }
         else
         {
             #Web site layout
             $bgColor = new Gtk2::Gdk::Color(65535,65535,65535);
-            $boxColor = new Gtk2::Gdk::Color(61166,61166,61166);
-            $fieldColor = new Gtk2::Gdk::Color(30583,34952,39321);
-            $titleColor = new Gtk2::Gdk::Color(65535,55255,0);
+            $self->{labelBg} = new Gtk2::Gdk::Color(61166,61166,61166);
+            $self->{fieldBg} = new Gtk2::Gdk::Color(30583,34952,39321);
+            $self->{headerBg} = new Gtk2::Gdk::Color(65535,55255,0);
+            $self->{boxBg} = new Gtk2::Gdk::Color(61166,61166,61166);
             $labelColor = new Gtk2::Gdk::Color(7196,34438,61166);
             $titleTextColor = '#ffffff';
             $labelTextColor = '#1c86ee';
             $fieldTextColor = '#ffffff';
-            $activeTextColor = '#000000';
+            $boxTextColor = '#000000';
             $inactiveTextColor = '#444444';            
         }
+
+        $self->{invisibleBg} = $bgColor;
+        $self->{subheaderBg} = $self->{headerBg};
+
+        $self->{styles}->{field} = "foreground='".$fieldTextColor."'";
+        $self->{styles}->{label} = "weight='bold' foreground='".$labelTextColor."'";
+        $self->{styles}->{header} = "size='xx-large' weight='bold' foreground='".$labelTextColor."'";
+        $self->{styles}->{subheader} = "size='x-large' weight='bold' foreground='".$labelTextColor."'";
+        $self->{styles}->{box} = "weight='bold' foreground='".$boxTextColor."'";
+
+        $self->{mainBox} = new Gtk2::VBox(0, 0);
+        my $hboxMargins = new Gtk2::HBox(0,0);
+        $hboxMargins->pack_start($self->{mainBox}, 1, 1, 50);
+        $self->{bgBox} = new Gtk2::EventBox;
+        $self->{bgBox}->modify_bg('normal', $bgColor);
+        $self->{bgBox}->add($hboxMargins);
+
+        my $realMain = new Gtk2::VBox(0,0);
+        $realMain->pack_start($self->{bgBox},1,1,0);
+
+        $self->add($realMain);
+        $self->show_all;
+
+        $self->{warning} = new GCColorLabel($bgColor);
+
+        $self->{infoBox}->pack_start($self->{warning},1,1,0);
+        $self->{viewAllBox}->modify_bg('normal', $bgColor);
+        $self->{infoBox}->pack_start($self->{viewAllBox},1,1,0);
+        $realMain->pack_start($self->{infoBox},1,1,0);
+
+
+        return $self;
 
         #Item is made of:
         # [Automatic creation?, X, Y, Background color, span style, Table Name, Height, Pre Process?]
@@ -486,11 +567,11 @@ use strict;
             'genreLabel' => [1,0,5,$boxColor,"weight='bold' foreground='".$labelTextColor."'",'info', 0, 0],
             'genre' => [1,1,5,$fieldColor,"foreground='".$fieldTextColor."'",'info', 0, 1],
 
-            'rating' => [0,0,0,0,"foreground='".$activeTextColor."'",'', 0, 1],
+            'rating' => [0,0,0,0,"foreground='".$boxTextColor."'",'', 0, 1],
             'seenYes' => [0,0,0,0,"foreground='".$inactiveTextColor."'",'', 0, 0],
-            'seenNo' => [0,0,0,0,"weight='bold' foreground='".$activeTextColor."'",'', 0, 0],
+            'seenNo' => [0,0,0,0,"weight='bold' foreground='".$boxTextColor."'",'', 0, 0],
             'lendedYes' => [0,0,0,0,"foreground='".$inactiveTextColor."'",'', 0, 0],
-            'lendedNo' => [0,0,0,0,"weight='bold' foreground='".$activeTextColor."'",'', 0, 0],
+            'lendedNo' => [0,0,0,0,"weight='bold' foreground='".$boxTextColor."'",'', 0, 0],
             
             'formatLabel' => [1,0,0,$boxColor,"weight='bold' foreground='".$labelTextColor."'",'perso', 0, 0],
             'format' => [1,1,0,$fieldColor,"foreground='".$fieldTextColor."'",'perso', 0, 1],
@@ -563,7 +644,7 @@ use strict;
             my $item = $self->{items}->{$name};
             next if ! $item->[0];
 
-            $self->{$name} = new GCColourLabel($item->[3]);
+            $self->{$name} = new GCColorLabel($item->[3]);
             if ($name =~ /Label$/)
             {
                 (my $langName = $name) =~ s/Label$//;
@@ -604,8 +685,8 @@ use strict;
                                            $item->[2] + 2,
                                            'expand', 'fill', 0, 0);
 
-        $self->{title} = new GCColourLabel($self->{items}->{title}->[3]);
-        $self->{orig} = new GCColourLabel($self->{items}->{orig}->[3]);
+        $self->{title} = new GCColorLabel($self->{items}->{title}->[3]);
+        $self->{orig} = new GCColorLabel($self->{items}->{orig}->[3]);
         my $floatingBox = new Gtk2::VBox(0,0);
         $floatingBox->pack_start($self->{rating},1,1,2);
         $floatingBox->pack_start($self->{seen},1,1,2);
@@ -718,7 +799,7 @@ use strict;
         $self->add($realMain);
         $self->show_all;
 
-        $self->{warning} = new GCColourLabel($bgColor);
+        $self->{warning} = new GCColorLabel($bgColor);
 
         $self->{infoBox}->pack_start($self->{warning},1,1,0);
         $self->{viewAllBox}->modify_bg('normal', $bgColor);
@@ -736,6 +817,8 @@ use strict;
     sub setShowOption
     {
         my ($self, $show, $hasToShow) = @_;
+       
+        return;
        
         return if ! $self->initShow($show, $hasToShow);
 
@@ -811,7 +894,7 @@ use strict;
         }
     }
 
-    sub url
+    sub webPage
     {
         my $self = shift;
 
@@ -832,11 +915,11 @@ use strict;
 
         if (@_)
         {
-            $self->{image}->setImage(shift);
+            $self->{image}->setValue(shift);
         }
         else
         {
-            return $self->{image}->getImage;
+            return $self->{image}->getValue;
         }
     }
 
@@ -905,6 +988,7 @@ use strict;
     sub history
     {
         my $self = shift;
+        return;
         if (scalar @_)
         {
             my $text = shift;
@@ -921,19 +1005,19 @@ use strict;
             my $number = scalar @lines;
 
             $self->{tables}->{history}->resize($number+1,3);
-            my $label1 = new GCColourLabel($self->{items}->{history}->[3]);
+            my $label1 = new GCColorLabel($self->{items}->{history}->[3]);
             $label1->set_padding(5,5);
             $label1->set_markup("<span ".
                                     $self->{items}->{historyHeader}->[4].
                                 ">".$self->{lang}->{Panel}->{borrower}.'</span>');
             $self->{tables}->{history}->attach($label1,0,1,1,2,'fill','fill',0,0);                
-            my $label2 = new GCColourLabel($self->{items}->{history}->[3]);
+            my $label2 = new GCColorLabel($self->{items}->{history}->[3]);
             $label2->set_padding(5,5);
             $label2->set_markup("<span ".
                                     $self->{items}->{historyHeader}->[4].
                                 ">".$self->{lang}->{Panel}->{lendDate}.'</span>');
             $self->{tables}->{history}->attach($label2,1,2,1,2,'fill','fill',0,0);                
-            my $label3 = new GCColourLabel($self->{items}->{history}->[3]);
+            my $label3 = new GCColorLabel($self->{items}->{history}->[3]);
             $label3->set_padding(5,5);
             $label3->set_markup("<span ".
                                     $self->{items}->{historyHeader}->[4].
@@ -947,7 +1031,7 @@ use strict;
                 my $col = 0;
                 for my $field (@values)
                 {
-                    my $label = new GCColourLabel($self->{items}->{history}->[3]);
+                    my $label = new GCColorLabel($self->{items}->{history}->[3]);
                     $label->set_padding(5,5);
                     $label->set_markup("<span ".
                                             $self->{items}->{history}->[4].
@@ -1028,7 +1112,7 @@ use strict;
     {
         my ($self, $value) = @_;
 
-        $value =~ s/<br\/>/\n/g;
+        #$value =~ s/<br\/>/\n/g;
         return $value;
     }
     
@@ -1083,6 +1167,89 @@ use strict;
         return $value;
     }
 
+    sub createSpecial
+    {
+        my $self = shift;
+    }
+    
+    sub createLabel
+    {
+        my ($self, $info) = @_;
+        
+        my $label = $self->{model}->getDisplayedText($info->{label});
+        my $widget = new GCColorLabel($self->{labelBg});
+        $widget->set_selectable(0);
+        $widget->set_alignment(0,0.5);
+        $widget->set_padding(5,5);
+        $widget->set_justify('fill');
+        $widget->set_markup("<span ".$self->{styles}->{label}.">".$label.'</span>');
+        return $widget;
+    }
+    
+    sub setWidgetStyle
+    {
+        my ($self, $widget, $name, $style) = @_;
+        $self->{style}->{$name} = $style;
+        if ($self->{$style.'Bg'})
+        {
+            $widget->modify_bg('normal', $self->{$style.'Bg'});
+        }
+
+        if ($widget->isa('GCColorLabel'))
+        {
+            $widget->set_alignment(0.5,0.5) if ($style);
+            $widget->set_alignment(0.5,0) if ($style eq 'subheader');
+        }
+    }
+    
+    sub createItem
+    {
+        my ($self, $info) = @_;
+        
+        my $widget;
+        
+        if ($info->{type} eq 'long text')
+        {
+            $widget = new GCColorLabel($self->{fieldBg});
+            my $scroll = new Gtk2::ScrolledWindow;
+            $scroll->set_border_width(0);
+            $scroll->set_shadow_type('none');
+            $scroll->set_policy('automatic', 'automatic');
+            $scroll->set_size_request(-1,$info->{height});
+            $scroll->add_with_viewport($widget);
+            $scroll->child->set_shadow_type('none');      
+        }
+        elsif ($info->{type} eq 'image')
+        {
+            $widget = new GCItemImage($self->{parent}->{options}, 
+                                      $self->{model}->{defaultImage});
+        }
+        elsif ($info->{type} eq 'button')
+        {
+            $widget = new GCButton($self->{model}->getDisplayedText($info->{label}));
+        }
+        else
+        {
+           $widget = new GCColorLabel($self->{fieldBg});
+            $widget->set_alignment(0,0.5);
+            $self->{style}->{$info->{value}} = 'field';
+            $widget->set_selectable(0);
+            $widget->set_padding(5,5);
+            $widget->set_justify('fill');
+            
+        }
+        
+        return $widget;
+    }
+
+    sub createAllLayout
+    {
+        my ($self, $options) = @_;
+        
+        $self->{isWebsite} = ($options->order == 4);
+        $self->createLayout($self->{model}->{panels}->{readonly}, $self->{mainBox}, undef, 1);
+    }
+    
     sub AUTOLOAD
     {
         my $self = shift;
@@ -1108,8 +1275,8 @@ use strict;
             }
             
             $self->{$name}->set_markup("<span ".
-                                            $self->{items}->{$name}->[4].
-                                            ">".$text.'</span>')
+                                       $self->{styles}->{$self->{style}->{$name}}.
+                                       ">".$text.'</span>')
                 if $self->{$name};
         }
         else
@@ -1118,6 +1285,13 @@ use strict;
         }
     }
 }
+
+
+
+
+
+
+
 
 {
     package GCFormPanel;
@@ -1154,6 +1328,10 @@ use strict;
         my $self  = $class->SUPER::new($parent, $options);
 
         bless ($self, $class);
+
+        $self->{withSeparator} = 1;
+        $self->{colSpacing} = $self->{margin};
+        $self->{rowSpacing} = $self->{halfMargin};
 
         $self->{mainBox} = new Gtk2::VBox(0, 0);
         $self->{mainBox}->set_border_width($self->{margin});
@@ -1653,7 +1831,6 @@ use strict;
     {
         my ($self, $options) = @_;
         
-        print "::: Option is : ",$options->order,"\n";
         if ($options->order == 0)
         {
             $self->createLayout($self->{model}->{panels}->{form}, $self->{mainBox});
@@ -1711,6 +1888,11 @@ use strict;
         elsif ($info->{type} eq 'button')
         {
             $widget = new GCButton($self->{model}->getDisplayedText($info->{label}));
+        }
+        elsif ($info->{type} eq 'url')
+        {
+            $widget = new GCUrlButton($self->{model}->getDisplayedText($info->{label}),
+                                      $self->{parent});
         }
         elsif ($info->{type} eq 'checkbox')
         {

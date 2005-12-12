@@ -114,7 +114,7 @@
 				group="info"
 				imported="true"/>
 		<field value="webPage"
-				type="button"
+				type="url"
 				label="Url"
 				init=""
 				group="main"
@@ -397,6 +397,36 @@
 			</item>
 		</panel>
 		<panel id="readonly">
+			<item type="table" row="2" col="3">
+				<item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
+				<item type="box" row="1" col="0" width="100" expand="false" style="invisible"/>
+				<item type="value" for="original" style="subheader" row="1" col="1" expand="true"/>
+				<item type="box" row="1" col="2" width="100" expand="false" style="box">
+					<item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
+					<item type="value" for="borrower" style="box" nomargin="true"/>
+				</item>
+			</item>
+			<item type="line">
+				<item type="box">
+					<item type="value" for="image"/>
+				</item>
+				<item type="box" expand="true">
+					<item type="table" row="6" col="2" expand="true">
+						<item type="label" for="date" row="0" col="0"/>
+						<item type="value" for="date" row="0" col="1" expand="true"/>
+						<item type="label" for="director" row="1" col="0"/>
+						<item type="value" for="director" row="1" col="1" expand="true"/>
+						<item type="label" for="time" row="2" col="0"/>
+						<item type="value" for="time" row="2" col="1" expand="true"/>
+						<item type="label" for="country" row="3" col="0"/>
+						<item type="value" for="country" row="3" col="1" expand="true"/>
+						<item type="label" for="age" row="4" col="0"/>
+						<item type="value" for="age" row="4" col="1" expand="true"/>
+						<item type="label" for="genre" row="5" col="0"/>
+						<item type="value" for="genre" row="5" col="1" expand="true"/>
+					</item>
+				</item>
+			</item>
 		</panel>
 	</panels>
 </collection>

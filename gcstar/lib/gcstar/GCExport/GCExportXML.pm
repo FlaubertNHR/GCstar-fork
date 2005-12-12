@@ -52,7 +52,6 @@ use GCExport::GCExportBase;
         #"
         $value =~ s/'/&#39;/g;
         #'
-        $value =~ s/<br\/>/\n/g;
         return $value;
     }
 

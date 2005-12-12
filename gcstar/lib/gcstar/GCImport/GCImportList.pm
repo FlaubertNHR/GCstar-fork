@@ -89,7 +89,7 @@ use GCImport::GCImportBase;
         
     }
       
-    sub getMoviesArray
+    sub getItemsArray
     {
         my ($self, $file) = @_;
         my @result;
@@ -97,11 +97,11 @@ use GCImport::GCImportBase;
         #First we try to get the correct plugin
         my $plugin = $GCPlugins::pluginsMap{$self->{options}->{plugin}};
 
-        open MOVIES, $file;
+        open ITEMS, $file;
 
         my $i = 0;
 
-        while (<MOVIES>)
+        while (<ITEMS>)
         {
             chomp;
             
@@ -115,26 +115,26 @@ use GCImport::GCImportBase;
             $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$_.')');
             $plugin->load;
 
-    		my $movieNumber = $plugin->getMoviesNumber();
+    		my $itemNumber = $plugin->getItemsNumber();
 
-		    if ($movieNumber != 0)
+		    if ($itemNumber != 0)
 		    {
                 $plugin->{type} = 'info';
-        		if (($movieNumber == 1) || ($self->{options}->{first}))
+        		if (($itemumber == 1) || ($self->{options}->{first}))
                 {
                     $plugin->{wantedIdx} = 0;
                 }
                 else
                 {
                     my $withNext = 0;
-                    my @movies = $plugin->getMovies();
+                    my @items = $plugin->getItems();
                     $self->{options}->{parent}->getDialog('Results')->setWithNext(0);
                     $self->{options}->{parent}->getDialog('Results')->setSearchPlugin($plugin);
-                    $self->{options}->{parent}->getDialog('Results')->setList($_, @movies);
+                    $self->{options}->{parent}->getDialog('Results')->setList($_, @items);
                     $self->{options}->{parent}->getDialog('Results')->show;
                     if ($self->{options}->{parent}->getDialog('Results')->{validated})
 		            {
-                        $plugin->{wantedIdx} = $self->{options}->{parent}->getDialog('Results')->{movieIndex};
+                        $plugin->{wantedIdx} = $self->{options}->{parent}->getDialog('Results')->{itemIndex};
                     }
                 }
                 $info = $plugin->getItemInfo;
@@ -153,7 +153,7 @@ use GCImport::GCImportBase;
             push @result, $info;
             $self->{options}->{parent}->restoreCursor;            
         }
-        close MOVIES;
+        close ITEMS;
 
 
         return \@result;

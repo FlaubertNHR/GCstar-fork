@@ -86,18 +86,18 @@ use GCImport::GCImportBase;
         
     }
       
-    sub getMoviesArray
+    sub getItemsArray
     {
         my ($self, $file) = @_;
         my @result;
 
-        open MOVIES, $file;
+        open ITEMS, $file;
 
         my $i = 0;
         my $sep = $self->{options}->{sep};
         my $ignoreFirstLine = $self->{options}->{withHeader};
 
-        while (<MOVIES>)
+        while (<ITEMS>)
         {
             if ($ignoreFirstLine)
             {
@@ -119,7 +119,7 @@ use GCImport::GCImportBase;
 	    
             $i++;
         }
-        close MOVIES;
+        close ITEMS;
 
 
         return \@result;

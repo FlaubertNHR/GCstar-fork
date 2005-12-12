@@ -240,8 +240,6 @@
 	        my ($self, $list, $model) = @_;
             my @plugins_array = sort split (",", $list) if $list;
 
-            $self->{model} = $model;
-
             return if $list && ($self->{currentPluginList} eq $list);
             $self->{currentPluginList} = $list;
 
@@ -250,7 +248,8 @@
             my @newData;
             # TODO Use Real module name
             
-            $model = $self->{parent}->{model} if  ! $model;/////////////////
+            $model = $self->{parent}->{model} if  ! $model;
+            $self->{model} = $model;
             
             print "Set List\n";
             if ($model)
@@ -422,16 +421,16 @@
         {
             $self->{validated} = 1;
             my @idx = $self->{results}->get_selected_indices;
-            $self->{movieIndex} = $idx[0];
+            $self->{itemIndex} = $idx[0];
         }
         $self->hide;
         return ($code eq 'no');
     }
 
-    sub getMovieIndex
+    sub getItemIndex
     {
         my $self = shift;
-        return $self->{movieIndex};
+        return $self->{itemIndex};
     }
 
     sub setWithNext

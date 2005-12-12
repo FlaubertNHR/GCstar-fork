@@ -68,7 +68,7 @@ use GCImport::GCImportBase;
         return "";
     }
     
-    sub getMoviesArray
+    sub getItemsArray
     {
         my ($self, $file) = @_;
         

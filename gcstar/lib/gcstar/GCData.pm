@@ -1054,6 +1054,8 @@ use strict;
         close GCS;
         my $xs = XML::Simple->new;
         my $collection = $xs->XMLin($gcs, KeyAttr => [],
+                                          SuppressEmpty => '',
+                                          ForceArray => ['item'],
                                           SuppressEmpty => '');
         $self->{informations}->{count} = $collection->{items};
         $splash->setItemsTotal($self->{informations}->{count}) if $splash;
@@ -1150,6 +1152,7 @@ use strict;
             $self->{itemArray}[$i]->{$cover} 
               = $self->{parent}->transformPicturePath($self->{itemArray}[$i]->{$cover});
             $line .= "  <$_>".$self->{itemArray}[$i]->{$_}."</$_>\n" foreach (@{$self->{fields}});
+            print "Saving ",$self->{itemArray}[$i]->{synopsis},"\n";
             $line .= " </item>\n";
 
             printf DATA "$line\n";

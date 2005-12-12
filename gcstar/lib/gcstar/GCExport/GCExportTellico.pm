@@ -126,8 +126,6 @@ use GCExport::GCExportBase;
         my ($self, $movie, $number) = @_;
         my $result;
         
-        (my $synopsis = $movie->{synopsis}) =~ s/<br\/>/\n/gm;
-        (my $comments = $movie->{comment}) =~ s/<br\/>/\n/gm;
         use integer;
         my $rating = $movie->{rating} / 2;
         no integer;

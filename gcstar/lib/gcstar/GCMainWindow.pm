@@ -748,12 +748,23 @@ my $VERSION = '6.0';
 
     sub newList
     {
-        my $self = shift;
+        my ($self, $modelName) = @_;
+
+        GCUtils::printStack;
 
         $self->saveList if ($self->{options}->autosave) && ($self->{items}->{nbItems});
 
-        $self->getDialog('Models')->show;
-        $self->setCurrentModel($self->getDialog('Models')->model);
+        if ($modelName)
+        {
+            $self->setCurrentModel(
+                $self->{modelsFactory}->getModel($modelName)
+            );
+        }
+        else
+        {
+            $self->getDialog('Models')->show;
+            $self->setCurrentModel($self->getDialog('Models')->model);
+        }
 
         $self->{items}->clearList;
         $self->{options}->file('');

@@ -59,10 +59,16 @@ use GCExportImport;
         return $pattern;
     }
 
-    #Return model name
+    #Return supported models name
     sub getModels
     {
         return ['GCfilms'];
+    }
+
+    #Return current model name
+    sub getModelName
+    {
+        return 'GCfilms';
     }
 
     sub getOptions
@@ -93,7 +99,7 @@ use GCExportImport;
     {
     }
     
-    sub getMoviesArray
+    sub getItemsArray
     {
     }
 
@@ -110,11 +116,11 @@ use GCExportImport;
         $options->{parent}->{items}->updateCurrent;
         if ($options->{newList})
         {
-            $options->{parent}->newList;
+            $options->{parent}->newList($self->getModelName);
         }
 
         $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{ImportListTitle}.' ('.$options->{file}.')');
-        my @tmpArray = @{$self->getMoviesArray($options->{file})};
+        my @tmpArray = @{$self->getItemsArray($options->{file})};
         if ($self->{parsingError})
         {
             $self->{options}->{parent}->restoreCursor;
@@ -128,13 +134,13 @@ use GCExportImport;
         $self->{options}->{parent}->restoreCursor;
         
         $options->{parent}->{items}->reloadList;
-        if ((scalar @tmpArray) && ($options->{parent}->{items}->{currentMovie} == -1))
+        if ((scalar @tmpArray) && ($options->{parent}->{items}->{currentItem} == -1))
         {
-            $options->{parent}->{items}->{currentMovie} = 0;
+            $options->{parent}->{items}->{currentItem} = 0;
             $options->{parent}->{items}->{currentId} = 0;
         }
         $options->{parent}->{items}->displayCurrent;
-        $options->{parent}->{moviesList}->showCurrent;
+        $options->{parent}->{itemsList}->showCurrent;
         
         return $self->getEndInfo;
     }

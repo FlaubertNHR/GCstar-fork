@@ -80,7 +80,7 @@ use GCImport::GCImportBase;
         return $self->{parsingError};
     }
     
-    sub getMoviesArray
+    sub getItemsArray
     {
         my ($self, $file) = @_;
 

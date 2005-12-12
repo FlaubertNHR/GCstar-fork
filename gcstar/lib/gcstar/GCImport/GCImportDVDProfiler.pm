@@ -73,7 +73,7 @@ use GCImport::GCImportBase;
         return "";
     }
     
-    sub getMoviesArray
+    sub getItemsArray
     {
 	my ($self, $file) = @_;
 	my $xml;
@@ -87,26 +87,26 @@ use GCImport::GCImportBase;
 	my $film;
 	
 	foreach $film(@{$data->{DVD}}){
-		my $movie;
+		my $item;
 		
-		$movie->{title} = $film->{Title};
-		$movie->{date} = $film->{ProductionYear};
-		$movie->{time} = $film->{RunningTime}.' mn';
-		$movie->{synopsis} = $film->{Overview};
+		$item->{title} = $film->{Title};
+		$item->{date} = $film->{ProductionYear};
+		$item->{time} = $film->{RunningTime}.' mn';
+		$item->{synopsis} = $film->{Overview};
 		####### DIRECTOR #########
 		my $director;
 		
 		if (ref ($film->{Credits}->{Credit}) eq "ARRAY") {
 			foreach $director(@{$film->{Credits}->{Credit}}){
 				if (($director->{CreditType}) eq 'Direction') {
-					$movie->{director} .= $director->{FirstName}.' '.$director->{LastName}.', ';
+					$item->{director} .= $director->{FirstName}.' '.$director->{LastName}.', ';
 					
 				}
 			}
 		}
 		else {
 			if (($film->{Credits}->{Credit}->{CreditType}) eq 'Direction') {
-					$movie->{director} .= $film->{Credits}->{Credit}->{FirstName}.' '.$film->{Credits}->{Credit}->{LastName};
+					$item->{director} .= $film->{Credits}->{Credit}->{FirstName}.' '.$film->{Credits}->{Credit}->{LastName};
 				}
 		}
 		###### END DIRECTOR ######
@@ -117,13 +117,13 @@ use GCImport::GCImportBase;
 		if (ref ($film->{Actors}->{Actor}) eq "ARRAY") {
 			foreach $actor(@{$film->{Actors}->{Actor}}){
 				#print "Acteurs ", $film->{Actors}->{Actor}, "\n";
-				$movie->{actors} .= $actor->{FirstName}.' '.$actor->{LastName}.' '.'('.$actor->{Role}.')'.', ';
+				$item->{actors} .= $actor->{FirstName}.' '.$actor->{LastName}.' '.'('.$actor->{Role}.')'.', ';
 				
 			}
 			}
 		else {
 		#print "Acteurs mais else", $film->{Actors}->{Actor}, "\n";
-		$movie->{actors} .= $film->{Actors}->{Actor}->{'FirstName'}.' '.$film->{Actors}->{Actor}->{LastName}.' '.'('.$film->{Actors}->{Actor}->{Role}.')';
+		$item->{actors} .= $film->{Actors}->{Actor}->{'FirstName'}.' '.$film->{Actors}->{Actor}->{LastName}.' '.'('.$film->{Actors}->{Actor}->{Role}.')';
 		}
 		###### END ACTORS ######
 		
@@ -133,60 +133,60 @@ use GCImport::GCImportBase;
 		if (ref ($film->{Audio}->{AudioFormat}) eq "ARRAY"){
 			foreach $audio(@{$film->{Audio}->{AudioFormat}}){
 				#print "Audio ", $film->{Audio}->{AudioFormat}, "\n";
-				$movie->{audio} .= $audio->{AudioLanguage}.', ';
+				$item->{audio} .= $audio->{AudioLanguage}.', ';
 				
 				}
 		}
 		else  {
 		#print "Audio ", $film->{Audio}->{AudioFormat}, "\n";
-			$movie->{audio} .= $film->{Audio}->{AudioFormat}->{'AudioLanguage'};
+			$item->{audio} .= $film->{Audio}->{AudioFormat}->{'AudioLanguage'};
 		}
 		###### END AUDIO ######
 		####### SUBT #########
 		my $subt;
 		if (ref ($film->{Subtitles}->{Subtitle}) eq "ARRAY"){
 			foreach $subt(@{$film->{Subtitles}->{Subtitle}}){
-				$movie->{subt} .= $subt.', ';
+				$item->{subt} .= $subt.', ';
 				
 			}
 		}
 		else {
-			$movie->{subt} = $film->{Subtitles}->{Subtitle};
+			$item->{subt} = $film->{Subtitles}->{Subtitle};
 		}
 		####### END SUBT #########
 		####### TYPE #########
 		my $type;
 		if (ref ($film->{Genres}->{Genre}) eq "ARRAY"){
 			foreach $type(@{$film->{Genres}->{Genre}}){
-				$movie->{type} .= $type.',';
+				$item->{type} .= $type.',';
 				
 			}
 		}
 		else {
-			$movie->{type} = $film->{Genres}->{Genre};
+			$item->{type} = $film->{Genres}->{Genre};
 		}
 		####### END TYPE #########
 		
-		#$movie->{orig} = $film->{Title};
-		#$movie->{subt} = $film->{Subtitles}->{Subtitle};
-		#$movie->{borrower} = $film->{Title};
-		#$movie->{lendDate} = $film->{Title};
-		#$movie->{history} = $film->{Title};
-		#$movie->{seen} = $film->{Title};# non par defaut ?
-		#$movie->{comment} = $film->{Title};
-		#$movie->{image} = $film->{Title};
-		#$movie->{nat} = $film->{Title};
-		#$movie->{number} = $film->{CollectionNumber};
-		#$movie->{rating} = $film->{Title};# note par defaut
-		#$movie->{format} = $film->{Title};#DVD par d�faut ?
-		#$movie->{url} = $film->{Title};
-		#$movie->{place} = $film->{Title};
-		$movie->{director} =~ s/, $//;
-		$movie->{actors} =~ s/, $//;
-		$movie->{audio} =~ s/, $//;
-		$movie->{subt} =~ s/, $//;
-		$movie->{type} =~ s/, $//;
-		push @result, $movie;
+		#$item->{orig} = $film->{Title};
+		#$item->{subt} = $film->{Subtitles}->{Subtitle};
+		#$item->{borrower} = $film->{Title};
+		#$item->{lendDate} = $film->{Title};
+		#$item->{history} = $film->{Title};
+		#$item->{seen} = $film->{Title};# non par defaut ?
+		#$item->{comment} = $film->{Title};
+		#$item->{image} = $film->{Title};
+		#$item->{nat} = $film->{Title};
+		#$item->{number} = $film->{CollectionNumber};
+		#$item->{rating} = $film->{Title};# note par defaut
+		#$item->{format} = $film->{Title};#DVD par d�faut ?
+		#$item->{url} = $film->{Title};
+		#$item->{place} = $film->{Title};
+		$item->{director} =~ s/, $//;
+		$item->{actors} =~ s/, $//;
+		$item->{audio} =~ s/, $//;
+		$item->{subt} =~ s/, $//;
+		$item->{type} =~ s/, $//;
+		push @result, $item;
 	}
 	return \@result;
 

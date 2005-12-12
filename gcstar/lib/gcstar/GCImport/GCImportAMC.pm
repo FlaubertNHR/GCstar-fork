@@ -107,17 +107,17 @@ use GCImport::GCImportBase;
         return $string;
     }
     
-    sub getMoviesArray
+    sub getItemsArray
     {
         my ($self, $file) = @_;
         my @result;        
         
-        open MOVIES, $file;
-        binmode MOVIES;
-        $self->{file} = \*MOVIES;
+        open ITEMS, $file;
+        binmode ITEMS;
+        $self->{file} = \*ITEMS;
         
         my $identifier;
-        read MOVIES, $identifier, length($self->{fileId});
+        read ITEMS, $identifier, length($self->{fileId});
         ($self->{AMCVersion} = $identifier) =~ s/.*?AMC_(\d+)\.(\d+).*/$1.$2/;
         my @versions = split m/\./, $self->{AMCVersion};
         $self->{AMCMajorVersion} = $versions[0];
@@ -136,7 +136,7 @@ use GCImport::GCImportBase;
 
         my $i = 0;
 
-        while (! eof MOVIES)
+        while (! eof ITEMS)
         {
             my $id = $self->readInt;  #Id
             $self->readInt;  #Add date
@@ -212,7 +212,7 @@ use GCImport::GCImportBase;
             $i++;
         }
 
-        close MOVIES;
+        close ITEMS;
 
         return \@result;     
     }

@@ -87,7 +87,7 @@ use GCImport::GCImportBase;
         return "";
     }
     
-    sub getMoviesArray
+    sub getItemsArray
     {
         my ($self, $file) = @_;
         
@@ -111,7 +111,7 @@ use GCImport::GCImportBase;
         $loader->load($listFile, undef, undef, 1);
         
         #Copying pictures
-        foreach (@{$loader->{movieArray}})
+        foreach (@{$loader->{itemArray}})
         {
             (my $suffix = $_->{image}) =~ s/.*?(\.[^.]*)$/$1/;
             my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix);
@@ -123,7 +123,7 @@ use GCImport::GCImportBase;
         #File::Path::rmtree($tmpDir);
         #unlink $tarFilename;
         
-        return $loader->{movieArray};
+        return $loader->{itemArray};
     }
 }
 

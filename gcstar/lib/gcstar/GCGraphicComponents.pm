@@ -120,14 +120,14 @@ use strict;
         my $buffer = $self->{text}->get_buffer;
         my $text = $buffer->get_text($buffer->get_start_iter,
                    $buffer->get_end_iter, 1);
-        $text =~s/\n/<br\/>/g;
+        #$text =~s/\n/<br\/>/g;
         return $text;
     }
     
     sub setValue
     {
         my ($self, $text) = @_;
-        $text =~s/<br\/>/\n/g;
+        #$text =~s/<br\/>/\n/g;
         $self->{text}->get_buffer->set_text($text);
     }
     
@@ -511,6 +511,41 @@ use strict;
     {
         my ($self, $value) = @_;
         $self->set_size_request($value, -1);
+    }
+}
+
+{
+    package GCUrlButton;
+    
+    use base "GCButton";
+    
+    sub new
+    {
+        my ($proto, $label, $opener) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new($label);
+
+        $self->signal_connect('clicked' => sub {
+            $opener->openUrl($self->{url});
+        });
+
+        bless ($self, $class);
+        return $self;
+    }
+        
+    sub getValue
+    {
+        my $self = shift;
+        
+        return $self->{url};
+    }
+    
+    sub setValue
+    {
+        my ($self, $value) = @_;
+        
+        $self->{url} = $value;
     }
 }
 
@@ -1276,7 +1311,7 @@ use strict;
 
 
 {
-    package GCColourLabel;
+    package GCColorLabel;
     
     use base "Gtk2::EventBox";
 
@@ -1304,6 +1339,24 @@ use strict;
         
         $text =~ s/&/&amp;/g;
         $self->{label}->set_markup($text);
+    }
+
+    sub getValue
+    {
+        my $self = shift;
+
+        (my $label = $self->{label}->get_label) =~ s/<.*?>(.*?)<\/.*?>/$1/g;
+        return $label;
+    }
+
+    sub setBgColor
+    {
+        my ($self, $color) = @_;
+        $self->modify_bg('normal', $color);
+    }
+
+    sub addHistory
+    {
     }
 
     sub AUTOLOAD
