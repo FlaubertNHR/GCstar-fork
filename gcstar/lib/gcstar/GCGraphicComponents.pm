@@ -1414,6 +1414,13 @@ use strict;
         return $self;
     }
 
+    sub setHeight
+    {
+        my ($self, $height) = @_;
+    
+        $self->set_size_request(-1, $height);
+    }
+
     sub AUTOLOAD
     {
         my $self = shift;

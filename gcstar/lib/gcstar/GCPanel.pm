@@ -226,7 +226,8 @@ use strict;
     {
         my ($self, $expander, $init) = @_;
 
-        if ($expander->get_expanded xor $init)
+        if ($expander->{collapsedTemplate}
+        && ($expander->get_expanded xor $init))
         {
             $expander->set_label($expander->{originalLabel}.$self->{parent}->{lang}->{Separator}.
                                  $self->formatLabel($expander->{collapsedTemplate}));
@@ -263,7 +264,6 @@ use strict;
             my $fill = [];
             push @$fill, 'fill' if ! ($info->{expand} eq 'false');
             push @$fill, 'expand' if ($info->{expand} eq 'true');
-            print "Attaching $widget\n";
             $container->attach($widget,
                                $left, $right, $top, $bottom,
                                $fill, $fill,
@@ -314,6 +314,7 @@ use strict;
             {
                 my $info = {};
                 $info->{type} = 'fixed text';
+                $info->{value} = $_->{name};
                 $widget = $self->createItem($info);
                 $widget->{format} = $_->{value};
                 $widget->{name} = $_->{name};
@@ -325,6 +326,7 @@ use strict;
             {
                 $widget = $self->{$_->{for}};
                 $widget->setWidth($_->{width}) if $_->{width};
+                $widget->setHeight($_->{height}) if $_->{height};
             }
             elsif ($_->{type} eq 'label')
             {
@@ -422,7 +424,7 @@ use strict;
             elsif ($_->{type} eq 'expander')
             {
                 $widget = new Gtk2::Expander($self->{model}->getDisplayedText($_->{title}));
-                $widget->{originalLabel} = $_->{title};
+                $widget->{originalLabel} = $self->{model}->getDisplayedText($_->{title});
                 $widget->{collapsedTemplate} = $_->{collapsed};
                 $self->setExpanderLabel($widget, 1);
                 $widget->signal_connect('activate' => sub {
@@ -1050,23 +1052,23 @@ use strict;
         }
     }
 
-    sub number
-    {
-        my $self = shift;
-        if (scalar @_)
-        {
-            my $text = shift;
-            $self->{numberValue} = $text;
-            $text = $self->{formatValue}." (".$text.")";
-            $self->{'format'}->set_markup("<span ".
-                                            $self->{items}->{'format'}->[4].
-                                            ">".$text.'</span>')
-        }
-        else
-        {
-            return $self->{numberValue};
-        }
-    }
+#    sub number
+#    {
+#        my $self = shift;
+#        if (scalar @_)
+#        {
+#            my $text = shift;
+#            $self->{numberValue} = $text;
+#            $text = $self->{formatValue}." (".$text.")";
+#            $self->{'format'}->set_markup("<span ".
+#                                            $self->{items}->{'format'}->[4].
+#                                            ">".$text.'</span>')
+#        }
+#        else
+#        {
+#            return $self->{numberValue};
+#        }
+#    }
     
     sub rank
     {
@@ -1225,7 +1227,15 @@ use strict;
         }
         else
         {
-           $widget = new GCColorLabel($self->{fieldBg});
+            if ($info->{type} eq 'single list')
+            {
+                $self->{prepare}->{$info->{value}} = 'prepareSingleList';
+            }
+            elsif ($info->{type} eq 'double list')
+            {
+                $self->{prepare}->{$info->{value}} = 'prepareDoubleList';
+            }
+            $widget = new GCColorLabel($self->{fieldBg});
             $widget->set_alignment(0,0.5);
             $self->{style}->{$info->{value}} = 'field';
             $widget->set_selectable(0);
@@ -1244,6 +1254,24 @@ use strict;
         $self->createLayout($self->{model}->{panels}->{readonly}, $self->{mainBox}, undef, 1);
     }
     
+    sub prepareSingleList
+    {
+        my ($self, $value) = @_;
+        $value =~ s/,*$//;
+        $value =~ s/,([^ ])/, $1/g;
+        return $value;
+    }
+
+    sub prepareDoubleList
+    {
+        my ($self, $value) = @_;
+
+        $value =~ s/;(.*?)(,|$)/ ($1)$2/g;
+        $value =~ s/,([^ ])/, $1/g;
+        $value =~ s/ \(\)//g;
+        return $value;
+    }
+    
     sub AUTOLOAD
     {
         my $self = shift;
@@ -1253,20 +1281,19 @@ use strict;
         if (scalar @_)
         {
             my $text = shift;
-            my $alreadySaved = shift;
-            $self->{$name.'Value'} = $text if ! $alreadySaved;
-            if ($self->{items}->{$name}->[7])
+            $self->{$name.'Value'} = $text;
+
+            if (my $func = $self->{prepare}->{$name})
             {
-                my $prepare = 'prepare_'.$name;
-                $text = $self->$prepare($text);
+                $text = $self->$func($text);
             }
             $text = ' ' if ! defined $text;
 
-            if ($self->{items}->{$name}->[6])
-            {
-                $Text::Wrap::columns = 80;
-                $text =  wrap('', '', $text);
-            }
+#            if ($self->{items}->{$name}->[6])
+#            {
+#                $Text::Wrap::columns = 80;
+#                $text =  wrap('', '', $text);
+#            }
             
             $self->{$name}->set_markup("<span ".
                                        $self->{styles}->{$self->{style}->{$name}}.
