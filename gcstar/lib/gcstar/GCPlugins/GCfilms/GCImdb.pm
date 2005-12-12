@@ -88,7 +88,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{age} = 18  if ($1 eq 'NC-17') || ($1 eq 'X');
                 }
                 $self->{insideSynopsis} = 0 if ($attr->{href} =~ m/plotsummary/);
-                $self->{insideType} = 0 if ($attr->{href} =~ m/keywords/);
+                $self->{insideGenre} = 0 if ($attr->{href} =~ m/keywords/);
             }
         }
     }
@@ -138,11 +138,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             $self->{insideNat} = 0 if $origtext =~ m/Language:|Color:/;
             $self->{insideOtherTitles} = 0 if $origtext =~ m/Runtime:|MPAA:/;
             $self->{insideSynopsis} = 0 if $origtext =~ m/(User Comments:)|(User Rating:)/;
-            $self->{insideType} = 0 if $origtext =~ m/(User Rating:)|(Plot Outline:)/;
+            $self->{insideGenre} = 0 if $origtext =~ m/(User Rating:)|(Plot Outline:)/;
 
-            if ($self->{insideType})
+            if ($self->{insideGenre})
             {
-                $self->{curInfo}->{type} .= lc($origtext).',' if $origtext !~ m/\//;
+                $self->{curInfo}->{genre} .= lc($origtext).',' if $origtext !~ m/\//;
             }
             elsif ($self->{insideDirector})
             {
@@ -155,7 +155,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideNat})
             {
-                $self->{curInfo}->{nat} .= $origtext;
+                $self->{curInfo}->{country} .= $origtext;
             }
             elsif ($self->{insideTime})
             {
@@ -181,12 +181,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($self->{inside}->{h1})
             {
                 $self->{curInfo}->{date} = $origtext if $origtext =~ m/[0-9]+/;
-                $self->{curInfo}->{orig} = $origtext if !$self->{curInfo}->{orig};
+                $self->{curInfo}->{original} = $origtext if !$self->{curInfo}->{original};
             }
             elsif ($self->{inside}->{b})
             {
                 $self->{insideDirector} = 1 if $origtext =~ m/Directed by/;
-                $self->{insideType} = 1 if $origtext =~ m/Genre:/;
+                $self->{insideGenre} = 1 if $origtext =~ m/Genre:/;
                 $self->{insideSynopsis} = 1 if ($origtext =~ m/Synopsis:|Plot Summary:|Plot Outline:/);
                 $self->{insideOtherTitles} = 1 if ($origtext =~ m/Also Known As:/);
                 $self->{insideTime} = 1 if $origtext =~ m/Runtime:/;

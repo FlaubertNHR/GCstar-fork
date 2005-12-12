@@ -152,7 +152,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext =~ s/Genre :(.*)/$1/;
 								$origtext = $self->capWord($origtext);
                 $origtext  =~ s/ \/ /,/g;
-                $self->{curInfo}->{type} = $origtext if !$self->{curInfo}->{type};
+                $self->{curInfo}->{genre} = $origtext if !$self->{curInfo}->{genre};
             }
             elsif ($origtext =~ m/Année du film :/)
             {

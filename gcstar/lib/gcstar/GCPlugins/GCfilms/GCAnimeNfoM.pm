@@ -104,7 +104,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 								}
 								elsif ($origtext eq "Genres")
 								{
-									$self->{insideType} = 1;
+									$self->{insideGenre} = 1;
 								}
 								elsif ($origtext eq "Author")
 								{
@@ -121,13 +121,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 								}
 								elsif ($self->{insideOrig})
 								{
-	         	      $self->{curInfo}->{orig} = $origtext;
+	         	      $self->{curInfo}->{original} = $origtext;
 									$self->{insideOrig} = 0;
 								}
-								elsif ($self->{insideType})
+								elsif ($self->{insideGenre})
 								{
-	         	      $self->{curInfo}->{type} = $origtext;
-									$self->{insideType} = 0;
+	         	      $self->{curInfo}->{genre} = $origtext;
+									$self->{insideGenre} = 0;
 								}
 								elsif ($self->{insideDirector})
 								{

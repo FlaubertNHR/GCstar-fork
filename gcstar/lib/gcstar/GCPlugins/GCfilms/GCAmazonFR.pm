@@ -160,7 +160,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 						{
             	if ($origtext =~ /Titre Original.\:.([^\[]*)\[endline\]/)
             	{
-		        	  $self->{curInfo}->{orig} = $1;
+		        	  $self->{curInfo}->{original} = $1;
 							}
             	elsif ($origtext =~ /Date de parution.\:.([^\[]*)\[endline\]/)
             	{
@@ -168,7 +168,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 							}
            	 	elsif ($origtext =~ /Origine.\:.([^\[]*)\[endline\]/)
            	 	{
-		       	 	  $self->{curInfo}->{nat} = $1;
+		       	 	  $self->{curInfo}->{country} = $1;
 					   	}
            	 	if ($origtext =~ /Avec.\:.([^\[]*)\[endline\](?:.R.alisateur.\:.([^\[]*)\[endline\])?/)
            	 	{

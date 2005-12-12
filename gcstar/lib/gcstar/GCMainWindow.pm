@@ -553,7 +553,7 @@ my $VERSION = '6.0';
             }
         }
 
-        $info->{orig} = $info->{title} if (!$info->{orig}) && ($self->{options}->alwaysOriginal);
+        $info->{original} = $info->{title} if (!$info->{original}) && ($self->{options}->alwaysOriginal);
         $info->{image} = '' if $info->{image} eq 'empty';        
         
         if ($self->{options}->askImport)
@@ -667,6 +667,7 @@ my $VERSION = '6.0';
             $self->{itemsList}->changeCurrent($previous, $info) if ($self->{panel}->{autoUpdate});
             $self->{itemsList}->showCurrent;
         }
+        $self->{panel}->dataChanged;
     }
     
     sub downloadPicture

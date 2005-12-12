@@ -184,10 +184,10 @@ use utf8;
 
 #        $self->{curInfo}->{title} = '';
 #        $self->{curInfo}->{director} = '';
-#        $self->{curInfo}->{orig} = '';
+#        $self->{curInfo}->{original} = '';
 #        $self->{curInfo}->{actors} = '';
-#        $self->{curInfo}->{type} = '';
-#        $self->{curInfo}->{nat} = '';
+#        $self->{curInfo}->{genre} = '';
+#        $self->{curInfo}->{country} = '';
 #        $self->{curInfo}->{date} = '';
 #        $self->{curInfo}->{time} = '';
 #        $self->{curInfo}->{synopsis} = '';

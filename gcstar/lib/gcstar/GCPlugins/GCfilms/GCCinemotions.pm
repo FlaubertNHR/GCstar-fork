@@ -140,7 +140,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideOrig})
             {
-                $self->{curInfo}->{orig} = $origtext;
+                $self->{curInfo}->{original} = $origtext;
                 $self->{insideOrig} = 0;
             }
             if ($self->{insideInfos})
@@ -152,8 +152,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $type =~ s/\//,/g;
                     
                     $self->{curInfo}->{date} = $date;
-                    $self->{curInfo}->{nat} = $nat;
-                    $self->{curInfo}->{type} = $type;
+                    $self->{curInfo}->{country} = $nat;
+                    $self->{curInfo}->{genre} = $type;
                     $self->{curInfo}->{time} = $time;
                 }
                 $self->{insideInfos} = 0;

@@ -104,7 +104,7 @@ use GCExport::GCExportBase;
     {
         my ($self, $file) = @_;
 
-        my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{orig});
+        my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{original});
         (my $suffix = $image) =~ s/.*?(\.[^.]*)$/$1/;
         $suffix = '.jpeg' if $suffix eq '.jpg';
         my $capsSuffix = uc $suffix;
@@ -169,7 +169,7 @@ use GCExport::GCExportBase;
         }
         $result .= '   </genres>
    <nationalitys>
-    <nationality>'.$movie->{nat}.'</nationality>
+    <nationality>'.$movie->{country}.'</nationality>
    </nationalitys>
    <casts>
 ';

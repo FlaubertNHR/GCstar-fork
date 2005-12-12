@@ -138,14 +138,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{title} = $1 if $origtext =~ m/Title: (.*) /;
                 if ($origtext =~ m/(?:Jap. Kanji|English): (.*) /)
                 {
-                    $self->{curInfo}->{orig} = $1;
+                    $self->{curInfo}->{original} = $1;
                 }
                 $self->{curInfo}->{date} = $1 if $origtext =~ m/Year: (.*)/;
                 $self->{curInfo}->{director} = $1 if $origtext =~ m/Companies: (.*) /;
                 if ($origtext =~ m/Genre: (.*)/)
                 {
-                    $self->{curInfo}->{type} = $1;
-                    $self->{curInfo}->{type} =~ s/ - //;
+                    $self->{curInfo}->{genre} = $1;
+                    $self->{curInfo}->{genre} =~ s/ - //;
                 }
             }
         }

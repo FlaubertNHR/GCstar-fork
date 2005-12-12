@@ -121,7 +121,7 @@ use GCExportImport;
         {
             $newPic = GCUtils::getDisplayedImage($orig,
                                                  $self->{options}->{defaultImage},
-                                                 $self->{orig});
+                                                 $self->{original});
 
             (my $suffix = $newPic) =~ s/.*?(\.[^.]*)$/$1/;
             my $dest = $self->{options}->{parent}->getUniqueImageFileName($suffix,
@@ -196,8 +196,8 @@ use GCExportImport;
             if ($self->getSuffix) 
             && ($options->{file} !~ /\.\w*$/);
         $self->{fileName} = $options->{file};
-        $self->{orig} = $options->{collection};
-        $self->{origDir} = dirname($self->{orig});
+        $self->{original} = $options->{collection};
+        $self->{origDir} = dirname($self->{original});
         $options->{collectionDir} = $self->{origDir};
 
         ($self->{dirName} = $self->{fileName}) =~ s/\.[^.]*?$//;

@@ -159,11 +159,11 @@ use GCImport::GCImportBase;
     #  - $movie->{date}
     #  - $movie->{time}
     #  - $movie->{director}
-    #  - $movie->{nat}
+    #  - $movie->{country}
     #  - $movie->{age}
     #  - $movie->{type}
     #  - $movie->{image}
-    #  - $movie->{orig}
+    #  - $movie->{original}
     #  - $movie->{actors}
     #  - $movie->{comment}
     #  - $movie->{synopsis}

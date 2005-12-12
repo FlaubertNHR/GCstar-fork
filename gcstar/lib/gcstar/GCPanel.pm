@@ -263,6 +263,7 @@ use strict;
             my $fill = [];
             push @$fill, 'fill' if ! ($info->{expand} eq 'false');
             push @$fill, 'expand' if ($info->{expand} eq 'true');
+            print "Attaching $widget\n";
             $container->attach($widget,
                                $left, $right, $top, $bottom,
                                $fill, $fill,
@@ -686,7 +687,7 @@ use strict;
                                            'expand', 'fill', 0, 0);
 
         $self->{title} = new GCColorLabel($self->{items}->{title}->[3]);
-        $self->{orig} = new GCColorLabel($self->{items}->{orig}->[3]);
+        $self->{original} = new GCColorLabel($self->{items}->{original}->[3]);
         my $floatingBox = new Gtk2::VBox(0,0);
         $floatingBox->pack_start($self->{rating},1,1,2);
         $floatingBox->pack_start($self->{seen},1,1,2);
@@ -697,7 +698,7 @@ use strict;
         $greyBox->add($floatingBox);
         my $titlesBox = new Gtk2::VBox(0,0);
         $titlesBox->pack_start($self->{title},1,1,0);
-        $titlesBox->pack_start($self->{orig},1,1,0);
+        $titlesBox->pack_start($self->{original},1,1,0);
         my $titleColorBox = new Gtk2::EventBox;
         $titleColorBox->modify_bg('normal', $titleColor);
         $titleColorBox->set_size_request(-1,50);
@@ -709,8 +710,8 @@ use strict;
             #Web site layout
             $self->{title}->set_alignment(0,0.5);
             $self->{title}->set_padding(10,0);
-            $self->{orig}->set_alignment(0,0.5);
-            $self->{orig}->set_padding(10,0);
+            $self->{original}->set_alignment(0,0.5);
+            $self->{original}->set_padding(10,0);
             my $titleImg = Gtk2::Image->new_from_file($ENV{GCS_SHARE_DIR}.'/panel/title_back.png');
             $self->{tables}->{header}->attach($titleImg,
                                               0, 1, 1, 3, 'fill', 'fill', 0, 0);
@@ -1124,13 +1125,13 @@ use strict;
         return $value;
     }
     
-    sub prepare_format
-    {
-        my ($self, $value) = @_;
-
-        $value = $value." (".$self->{numberValue}.")" if $value;
-        return $value;
-    }
+#    sub prepare_format
+#    {
+#        my ($self, $value) = @_;
+#
+#        $value = $value." (".$self->{numberValue}.")" if $value;
+#        return $value;
+#    }
     
     sub prepare_collection
     {
@@ -1210,14 +1211,8 @@ use strict;
         
         if ($info->{type} eq 'long text')
         {
-            $widget = new GCColorLabel($self->{fieldBg});
-            my $scroll = new Gtk2::ScrolledWindow;
-            $scroll->set_border_width(0);
-            $scroll->set_shadow_type('none');
-            $scroll->set_policy('automatic', 'automatic');
-            $scroll->set_size_request(-1,$info->{height});
-            $scroll->add_with_viewport($widget);
-            $scroll->child->set_shadow_type('none');      
+            $widget = new GCColorText($self->{fieldBg}, $info->{height});
+            $self->{style}->{$info->{value}} = 'field';
         }
         elsif ($info->{type} eq 'image')
         {
@@ -1236,7 +1231,6 @@ use strict;
             $widget->set_selectable(0);
             $widget->set_padding(5,5);
             $widget->set_justify('fill');
-            
         }
         
         return $widget;
@@ -1266,7 +1260,7 @@ use strict;
                 my $prepare = 'prepare_'.$name;
                 $text = $self->$prepare($text);
             }
-            $text = ' ' if !$text;
+            $text = ' ' if ! defined $text;
 
             if ($self->{items}->{$name}->[6])
             {

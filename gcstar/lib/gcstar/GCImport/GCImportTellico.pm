@@ -184,13 +184,13 @@ use GCImport::GCImportBase;
             {
                 for my $nat(@{$entry->{nationalitys}->{nationality}})
                 {
-                    $result[$i]->{nat} .= $nat.', ';
+                    $result[$i]->{country} .= $nat.', ';
                 }
-                $result[$i]->{nat} =~ s/, $//;
+                $result[$i]->{country} =~ s/, $//;
             }
             else
             {
-                $result[$i]->{nat} = $entry->{nationalitys}->{nationality};
+                $result[$i]->{country} = $entry->{nationalitys}->{nationality};
             }
 
             $result[$i]->{video} = $entry->{format} if ref($entry->{format}) ne 'HASH';

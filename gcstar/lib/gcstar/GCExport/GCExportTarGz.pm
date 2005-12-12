@@ -59,9 +59,9 @@ use GCExport::GCExportBase;
         $self->{fileName} = $options->{file};
         $self->{fileName} .= '.tar.gz' if ($self->{fileName} !~ m/\.tar\.gz$/);
         
-        $self->{orig} = $options->{collection};
-        #$self->{orig} =~ s/\\/\//g if ($^O =~ /win32/i);
-        $self->{origDir} = dirname($self->{orig});
+        $self->{original} = $options->{collection};
+        #$self->{original} =~ s/\\/\//g if ($^O =~ /win32/i);
+        $self->{origDir} = dirname($self->{original});
         
         my $listFile = 'list.gcs';
         my $baseDir = 'tmp_items_tar_gz';

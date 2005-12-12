@@ -117,7 +117,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			}
 			elsif ($tagname eq "categorie")
 			{
-				$self->{insideType} = 1;
+				$self->{insideGenre} = 1;
 			}
 			elsif ($tagname eq "rating")
 			{
@@ -207,12 +207,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			}
 			elsif ($self->{insideTitleVO})
 			{
-				$self->{curInfo}->{orig} = $origtext;
+				$self->{curInfo}->{original} = $origtext;
 				$self->{insideTitleVO} = 0;
 			}
 			elsif ($self->{insideNat})
 			{
-				$self->{curInfo}->{nat} .= $self->{curInfo}->{nat} ? ", " . $origtext : $origtext;
+				$self->{curInfo}->{country} .= $self->{curInfo}->{country} ? ", " . $origtext : $origtext;
 				$self->{insideNat} = 0;
 			}
 			elsif ($self->{insideYear})
@@ -244,10 +244,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 				$self->{actorsCounter}++;
 				$self->{insideActors} = 0;
 			}
-			elsif ($self->{insideType})
+			elsif ($self->{insideGenre})
 			{
-				$self->{curInfo}->{type} .= $self->{curInfo}->{type} ? "," . $origtext : $origtext;
-				$self->{insideType} = 0;
+				$self->{curInfo}->{genre} .= $self->{curInfo}->{genre} ? "," . $origtext : $origtext;
+				$self->{insideGenre} = 0;
 			}
 			elsif (($self->{inside}->{track}) && ($self->{inside}->{langue}))
 			{

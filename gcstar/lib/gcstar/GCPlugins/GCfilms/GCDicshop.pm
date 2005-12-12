@@ -137,7 +137,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{isInfo})
             {
                 $origtext =~ /(.*?) fr.n ([0-9]{4}) av (.*?) med (.*?) och (.*)\.$/;
-                $self->{curInfo}->{type} = $1;
+                $self->{curInfo}->{genre} = $1;
                 $self->{curInfo}->{date} = $2;
                 $self->{curInfo}->{director} = $3;
                 $self->{curInfo}->{actors} = "$4,$5";

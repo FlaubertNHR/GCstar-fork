@@ -51,10 +51,10 @@ use GCPlugins::GCPluginsBase;
         
         $self->SUPER::loadUrl($url);
 
-        if (! $self->{curInfo}->{title} && $self->{curInfo}->{orig})
+        if (! $self->{curInfo}->{title} && $self->{curInfo}->{original})
         {
-            $self->{curInfo}->{title} = $self->{curInfo}->{orig};
-            $self->{curInfo}->{orig} = '';
+            $self->{curInfo}->{title} = $self->{curInfo}->{original};
+            $self->{curInfo}->{original} = '';
         }        
     }
     

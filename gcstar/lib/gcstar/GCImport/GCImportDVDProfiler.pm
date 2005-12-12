@@ -167,7 +167,7 @@ use GCImport::GCImportBase;
 		}
 		####### END TYPE #########
 		
-		#$item->{orig} = $film->{Title};
+		#$item->{original} = $film->{Title};
 		#$item->{subt} = $film->{Subtitles}->{Subtitle};
 		#$item->{borrower} = $film->{Title};
 		#$item->{lendDate} = $film->{Title};
@@ -175,7 +175,7 @@ use GCImport::GCImportBase;
 		#$item->{seen} = $film->{Title};# non par defaut ?
 		#$item->{comment} = $film->{Title};
 		#$item->{image} = $film->{Title};
-		#$item->{nat} = $film->{Title};
+		#$item->{country} = $film->{Title};
 		#$item->{number} = $film->{CollectionNumber};
 		#$item->{rating} = $film->{Title};# note par defaut
 		#$item->{format} = $film->{Title};#DVD par d�faut ?

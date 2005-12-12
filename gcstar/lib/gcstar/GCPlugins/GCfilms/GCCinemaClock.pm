@@ -133,12 +133,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 				}
 				elsif ($origtext =~ /Pays\:.(.*)/)
 				{
-                   $self->{curInfo}->{nat} = $1;
+                   $self->{curInfo}->{country} = $1;
 				}
 				elsif ($origtext =~ /Genre\:.(.*)/)
 				{
-                    $self->{curInfo}->{type} = $self->capWord($1);
-                    $self->{curInfo}->{type} =~ s/, /,/g;
+                    $self->{curInfo}->{genre} = $self->capWord($1);
+                    $self->{curInfo}->{genre} =~ s/, /,/g;
 	   			}
                 elsif ($origtext =~ /Dur.e\:.(.*)/)
                 {
@@ -177,7 +177,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 						}
 						elsif ($origtext =~ /Version fran.aise de(.*)/ )
 						{
-							$self->{curInfo}->{orig} = $1;
+							$self->{curInfo}->{original} = $1;
 						}
         }
     } 

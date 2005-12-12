@@ -228,6 +228,7 @@ use strict;
     sub setValues
     {
         my ($self, $values) = @_;
+        $self->{history} = {};
         my $previousValue = $self->getValue;
         $self->set_popdown_strings(@$values);
         $self->setValue($previousValue);
@@ -970,10 +971,6 @@ use strict;
             $self->{entries}->[$i]->setValues($_);
             
         }
-#        my $previousValue = $self->getValue;
-#        $self->set_popdown_strings(@$values);
-#        $self->setValue($previousValue);
-#        $self->{history}->{$_} = 1 foreach (@$values);
     }
 }
 
@@ -1330,6 +1327,8 @@ use strict;
         $self->{hboxFill}->pack_start($self->{label},1,1,0);
         $self->add($self->{hboxFill});
 
+        $self->{history} = {'' => 1};
+
         return $self;
     }
 
@@ -1348,7 +1347,7 @@ use strict;
         (my $label = $self->{label}->get_label) =~ s/<.*?>(.*?)<\/.*?>/$1/g;
         return $label;
     }
-
+    
     sub setBgColor
     {
         my ($self, $color) = @_;
@@ -1357,6 +1356,62 @@ use strict;
 
     sub addHistory
     {
+        my $self = shift;
+        my $value = (scalar @_) ? shift : $self->getValue;
+        $value = ucfirst $value;
+        $self->{history}->{$value} = 1;
+    }
+
+    sub getValues
+    {
+        my $self = shift;
+        my @array = sort keys %{$self->{history}};
+        return \@array;
+    }
+
+    sub setValues
+    {
+        my ($self, $values) = @_;
+        $self->{history} = {};
+        $self->{history}->{$_} = 1 foreach (@$values);
+    }
+
+    sub AUTOLOAD
+    {
+        my $self = shift;
+        my $name = our $AUTOLOAD;
+        return if $name =~ /::DESTROY$/;
+        $name =~ s/.*?::(.*)/$1/;
+        $self->{label}->$name(@_);
+    }
+}
+
+{
+    package GCColorText;
+    
+    use base "Gtk2::ScrolledWindow";
+
+    sub new
+    {
+        my ($proto, $color, $height) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new;
+
+        bless ($self, $class);
+
+        $self->{label} = new GCColorLabel($color);
+        $self->set_border_width(0);
+        $self->set_shadow_type('none');
+        $self->set_policy('automatic', 'automatic');
+        $self->set_size_request(-1,$height);
+        $self->add_with_viewport($self->{label});
+        $self->child->set_shadow_type('none');      
+        $self->{label}->set_alignment(0,0.5);
+        $self->{label}->set_selectable(0);
+        $self->{label}->set_padding(5,5);
+        $self->{label}->set_justify('fill');
+
+        return $self;
     }
 
     sub AUTOLOAD

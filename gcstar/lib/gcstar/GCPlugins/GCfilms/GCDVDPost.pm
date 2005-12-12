@@ -87,7 +87,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
               if ($attr->{style} eq "text-align:right;font-size:9px;color:gray")
             	{
-            		$self->{insideType} = 1;
+            		$self->{insideGenre} = 1;
             	}
             	elsif (($attr->{class} eq "boxText") && $attr->{align} eq "left")
             	{
@@ -153,7 +153,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideNat})
             {
-                $self->{curInfo}->{nat} = $origtext;
+                $self->{curInfo}->{country} = $origtext;
 								$self->{insideNat} = 0;
             }
             elsif ($self->{insideTime})
@@ -170,7 +170,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideOrig})
             {
-                $self->{curInfo}->{orig} = $origtext if !$self->{curInfo}->{orig};
+                $self->{curInfo}->{original} = $origtext if !$self->{curInfo}->{original};
                 $self->{insideOrig} = 0;
             }
 			elsif ($self->{inside}->{b})
@@ -187,11 +187,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     				$self->{curInfo}->{title} = $1 if !$self->{curInfo}->{title};
     				$self->{curInfo}->{date} = $2 if !$self->{curInfo}->{date};
     			}
-    			elsif ($self->{insideType})
+    			elsif ($self->{insideGenre})
     			{
     				$origtext =~ s/\|/,/g;
-    				$self->{curInfo}->{type} = $origtext;
-    				$self->{insideType} = 0;
+    				$self->{curInfo}->{genre} = $origtext;
+    				$self->{insideGenre} = 0;
     			}
     		}
         }

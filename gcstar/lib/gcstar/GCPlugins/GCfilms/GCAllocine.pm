@@ -185,12 +185,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $origtext =~ s/^Genre : //;
                     $origtext =~ s/, /,/g;
-                    $self->{curInfo}->{type} = lc $origtext;
+                    $self->{curInfo}->{genre} = lc $origtext;
                 }
-                elsif (( $origtext =~ /^Film / ) && (!$self->{curInfo}->{nat}))
+                elsif (( $origtext =~ /^Film / ) && (!$self->{curInfo}->{country}))
                 {
                     $origtext =~ s/^Film //;
-                    $self->{curInfo}->{nat} = $origtext;
+                    $self->{curInfo}->{country} = $origtext;
                 }
                 elsif ( $origtext =~ /^Durée/ )
                 {
@@ -206,7 +206,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif ( $origtext =~ /^Titre original/ )
                 {
                     $origtext =~ s/^Titre original : .*?/$1/;
-                    $self->{curInfo}->{orig} = $origtext;
+                    $self->{curInfo}->{original} = $origtext;
                 }
                 elsif (($origtext =~ /^Avec/ ) && (! $self->{curInfo}->{actors}))
                 {

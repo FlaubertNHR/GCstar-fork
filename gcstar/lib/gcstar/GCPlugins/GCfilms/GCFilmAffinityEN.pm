@@ -79,7 +79,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($attr->{src} =~ /^\/imgs\/countries/)
                 {
-                    $self->{curInfo}->{nat} = $attr->{alt};
+                    $self->{curInfo}->{country} = $attr->{alt};
                 }
                 elsif ($attr->{src} =~ /images\.filmaffinity\.com\/movies\/full/)
                 {
@@ -153,7 +153,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isOrig})
             {
-                $self->{curInfo}->{orig} = $origtext;
+                $self->{curInfo}->{original} = $origtext;
                 $self->{isOrig} = 0;   
             }
             elsif ($self->{isDate})
@@ -180,8 +180,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isGenre})
             {
-                $self->{curInfo}->{type} = $origtext;
-                $self->{curInfo}->{type} =~ s/\s*\/\s*/,/g;
+                $self->{curInfo}->{genre} = $origtext;
+                $self->{curInfo}->{genre} =~ s/\s*\/\s*/,/g;
                 $self->{isGenre} = 0;
             }
             elsif ($self->{isSynopsis})

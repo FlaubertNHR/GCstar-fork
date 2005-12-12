@@ -85,8 +85,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                             if ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Land&Text=(.*)/)
                             {
                                 my $country = GCUtils::urlDecode($1);
-                                $self->{curInfo}->{nat} .= ', ' if $self->{curInfo}->{nat};
-                                $self->{curInfo}->{nat} .= $country; 
+                                $self->{curInfo}->{country} .= ', ' if $self->{curInfo}->{country};
+                                $self->{curInfo}->{country} .= $country; 
                             }
 							$self->{curInfo}->{date} = $1
     							if ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Jahr&Text=([0-9]{4})/);
@@ -106,7 +106,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 				{
 					$self->{insideDirector} = 0;
 					$self->{insideActors} = 0;
-					$self->{insideType} = 0;
+					$self->{insideGenre} = 0;
 					$self->{insideInfos} = 0;
 				}
 
@@ -146,20 +146,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideOrig} = 1 if $origtext =~ m/Originaltitel:/;
                 $self->{insideDirector} = 1 if $origtext =~ m/Regie:/;
                 $self->{insideActors} = 1 if $origtext =~ m/Darsteller:/;
-                $self->{insideType} = 1 if $origtext =~ m/Genre\(s\):/;
+                $self->{insideGenre} = 1 if $origtext =~ m/Genre\(s\):/;
                 $self->{insideInfosNames} = 0;
             }
             elsif ($self->{insideInfos} && $self->{inside}->{font})
             {
                 if ($self->{insideOrig})
                 {
-                    $self->{curInfo}->{orig} = $origtext;
+                    $self->{curInfo}->{original} = $origtext;
                     $self->{insideOrig} = 0;
                     $self->{insideInfos} = 0;
                 }
                 elsif ($self->{insideNat})
                 {
-                    $self->{curInfo}->{nat} = $origtext;
+                    $self->{curInfo}->{country} = $origtext;
                     $self->{insideNat} = 0;
                     $self->{insideInfos} = 0;
                 }
@@ -173,9 +173,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         if $self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS;
                     $self->{actorsCounter}++;
                 }
-                elsif ($self->{insideType})
+                elsif ($self->{insideGenre})
                 {
-                    $self->{curInfo}->{type} .= $self->{curInfo}->{type} ? ',' . $origtext : $origtext;
+                    $self->{curInfo}->{genre} .= $self->{curInfo}->{genre} ? ',' . $origtext : $origtext;
                 }
             }
             elsif ($self->{insideSynopsis})

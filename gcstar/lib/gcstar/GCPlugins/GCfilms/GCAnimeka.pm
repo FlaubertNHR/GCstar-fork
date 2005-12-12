@@ -69,13 +69,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 								elsif (($attr->{class} eq "animeslegendimg")
 										&& ($attr->{src} =~ /^\/_distiller\/show_flag\.php\?id=/))
 								{
-									if (!$self->{curInfo}->{nat})
+									if (!$self->{curInfo}->{country})
 									{
-										$self->{curInfo}->{nat} = $attr->{alt};
+										$self->{curInfo}->{country} = $attr->{alt};
 									}
-									elsif ($self->{curInfo}->{nat} !~ $attr->{alt})
+									elsif ($self->{curInfo}->{country} !~ $attr->{alt})
 									{
-										$self->{curInfo}->{nat} .= ", " . $attr->{alt};
+										$self->{curInfo}->{country} .= ", " . $attr->{alt};
 									}
 								}
             }
@@ -133,7 +133,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext =~ s/(.*), $/$1/;
                 if ($origtext =~ /TITRE ORIGINAL : (.*)/)
                 {
-                    $self->{curInfo}->{orig} = $1;
+                    $self->{curInfo}->{original} = $1;
                 }
                 elsif ($origtext =~ /AUTEUR(?:S)? : (.*)/)
                 {
@@ -151,7 +151,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $origtext =~ s/(?:, )|(?: & )/,/g;
                     $origtext =~ /GENRE(?:S)? : (.*)/;
-                    $self->{curInfo}->{type} = $self->capWord($1);
+                    $self->{curInfo}->{genre} = $self->capWord($1);
                 }
                 $self->{insideInfos} = 0;
             }

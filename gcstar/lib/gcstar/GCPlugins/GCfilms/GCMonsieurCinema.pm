@@ -146,8 +146,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if (($origtext =~ /Genre\s*\:\s*(.*)/) || ($origtext =~ /Catégorie\s*\:\s*(.*)/))
 				{
-	               $self->{curInfo}->{type} .= $self->{curInfo}->{type} ? ",".$1 : $1;
-	               $self->{curInfo}->{type} =~ s/, /,/g;
+	               $self->{curInfo}->{genre} .= $self->{curInfo}->{genre} ? ",".$1 : $1;
+	               $self->{curInfo}->{genre} =~ s/, /,/g;
 				}
 				elsif ($origtext =~ /Durée\s*\:\s*(.*)/)
 				{
@@ -155,7 +155,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 				}
 				elsif ($origtext =~ /Pays\s*\:\s*(.*)/)
 				{
-	               $self->{curInfo}->{nat} = $1;
+	               $self->{curInfo}->{country} = $1;
 				}
 				elsif ($origtext =~ /Public\s*\:\s*(.*)/)
 				{

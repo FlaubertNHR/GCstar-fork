@@ -134,11 +134,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         else
         {
             $origtext =~ s/ : //g if !$self->{insideSynopsis};
-            if ($self->{insideType})
+            if ($self->{insideGenre})
             {
                 $origtext =~ s/ - /,/g;
-                $self->{curInfo}->{type} .= $origtext;
-                $self->{insideType} = 0;
+                $self->{curInfo}->{genre} .= $origtext;
+                $self->{insideGenre} = 0;
             }
             elsif ($self->{insideDate})
             {
@@ -158,7 +158,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideNat})
             {
-                $self->{curInfo}->{nat} = $origtext;
+                $self->{curInfo}->{country} = $origtext;
                 $self->{insideNat} = 0;
             }
             elsif ($self->{insideTime})
@@ -174,7 +174,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideOrig})
             {
-                $self->{curInfo}->{orig} = $self->capWord($origtext) if !$self->{curInfo}->{orig};
+                $self->{curInfo}->{original} = $self->capWord($origtext) if !$self->{curInfo}->{original};
                 $self->{insideOrig} = 0;
             }
             elsif (($self->{inside}->{span}) && ($self->{insideName}))
@@ -185,7 +185,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideDate}=1 if $origtext =~ m/Year/;
                 $self->{insideDirector} = 1 if $origtext =~ m/Director\(s\)/;
-                $self->{insideType} = 1 if $origtext =~ m/Genres/;
+                $self->{insideGenre} = 1 if $origtext =~ m/Genres/;
                 $self->{insideOrig} = 1 if $origtext =~ m/Original title/;
                 $self->{insideTime} = 1 if $origtext =~ m/Duration/;
                 $self->{insideNat} = 1 if $origtext =~ m/Country/;

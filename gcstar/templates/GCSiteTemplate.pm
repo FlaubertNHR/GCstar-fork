@@ -173,10 +173,10 @@ use GCPlugins::GCPluginsBase;
     #
     #  $self->{curInfo}->{title}
     #  $self->{curInfo}->{director}
-    #  $self->{curInfo}->{orig}        (Original title)
+    #  $self->{curInfo}->{original}        (Original title)
     #  $self->{curInfo}->{actors}
-    #  $self->{curInfo}->{type}        (Comma separated list of movie type)
-    #  $self->{curInfo}->{nat}        (Movie Nationality or country)
+    #  $self->{curInfo}->{genre}        (Comma separated list of movie type)
+    #  $self->{curInfo}->{country}        (Movie Nationality or country)
     #  $self->{curInfo}->{date}
     #  $self->{curInfo}->{time}
     #  $self->{curInfo}->{synopsis}

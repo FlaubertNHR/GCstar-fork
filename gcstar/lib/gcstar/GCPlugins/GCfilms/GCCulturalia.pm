@@ -127,11 +127,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 							$origtext =~ s/(, )*$//;
 							if ($origtext =~ /Género\:(.*)/)
 							{
-          	  	($self->{curInfo}->{type} = $1) =~ s/ \/ /,/g;
+          	  	($self->{curInfo}->{genre} = $1) =~ s/ \/ /,/g;
 							}
 							elsif ($origtext =~ /Nacionalidad\:(.*)/)
 							{
-          	  	$self->{curInfo}->{nat} = $1;
+          	  	$self->{curInfo}->{country} = $1;
 							}
 							elsif ($origtext =~ /Director\:(.*)/)
 							{
@@ -153,8 +153,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 						}
            	if ($self->{inside}->{i})
            	{
-         	  	$self->{curInfo}->{orig} = $origtext;
-						}
+         	  	$self->{curInfo}->{original} = $origtext;
+            }
         }
     } 
 

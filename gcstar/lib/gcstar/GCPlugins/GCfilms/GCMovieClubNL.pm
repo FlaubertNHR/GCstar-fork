@@ -146,8 +146,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 						}
            	elsif ($self->{insideNatOrType})
            	{
-              $self->{curInfo}->{nat} = $origtext if !$self->{curInfo}->{nat};
-              $self->{curInfo}->{type} = $origtext if $self->{curInfo}->{nat} ne $origtext && !$self->{curInfo}->{type};
+              $self->{curInfo}->{country} = $origtext if !$self->{curInfo}->{country};
+              $self->{curInfo}->{genre} = $origtext if $self->{curInfo}->{country} ne $origtext && !$self->{curInfo}->{genre};
 
 							$self->{insideNatOrType} = 0;
 						}
@@ -158,7 +158,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 						}
            	elsif ($self->{insideOrig})
            	{
-          	  $self->{curInfo}->{orig} = $1 if $origtext =~ /\((.*)\)$/;
+          	  $self->{curInfo}->{original} = $1 if $origtext =~ /\((.*)\)$/;
 							$self->{insideOrig} = 0;
 						}
 						elsif ($self->{inside}->{strong})

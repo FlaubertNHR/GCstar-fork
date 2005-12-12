@@ -161,13 +161,13 @@ use GCImport::GCImportBase;
             $self->readString;  #Source
             $result[$i]->{borrower} = $self->readString;
             $result[$i]->{borrower} = 'none' if ! $result[$i]->{borrower};
-            $result[$i]->{orig} = $self->readString;
+            $result[$i]->{original} = $self->readString;
             $result[$i]->{title} = $self->readString;
-            $result[$i]->{title} = $result[$i]->{orig} if !$result[$i]->{title};
+            $result[$i]->{title} = $result[$i]->{original} if !$result[$i]->{title};
 
             $result[$i]->{director} = $self->readString;
             $self->readString;  #Producer
-            $result[$i]->{nat} = $self->readString;     
+            $result[$i]->{country} = $self->readString;     
             $result[$i]->{type} = $self->readString;
             $result[$i]->{actors} = $self->readString;
             $result[$i]->{url} = $self->readString;            
