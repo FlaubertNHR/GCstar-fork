@@ -115,27 +115,27 @@ style "gcStocks"
   stock["gtk-go-back"] = 
   {
   	{"icons/go-back/16x16.png", *, *, "gtk-menu"},
-  	{"icons/go-back/24x24.png", *, *, "gtk-button"}
+  	{"icons/go-back/16x16.png", *, *, "gtk-button"}
   }
   stock["gtk-go-down"] = 
   {
   	{"icons/go-down/16x16.png", *, *, "gtk-menu"},
-  	{"icons/go-down/24x24.png", *, *, "gtk-button"}
+  	{"icons/go-down/16x16.png", *, *, "gtk-button"}
   }
   stock["gtk-go-forward"] = 
   {
   	{"icons/go-forward/16x16.png", *, *, "gtk-menu"},
-  	{"icons/go-forward/24x24.png", *, *, "gtk-button"}
+  	{"icons/go-forward/16x16.png", *, *, "gtk-button"}
   }
   stock["gtk-go-up"] = 
   {
   	{"icons/go-up/16x16.png", *, *, "gtk-menu"},
-  	{"icons/go-up/24x24.png", *, *, "gtk-button"}
+  	{"icons/go-up/16x16.png", *, *, "gtk-button"}
   }
   stock["gtk-sort-descending"] =
   {
   	{"icons/go-down/16x16.png", *, *, "gtk-menu"},
-  	{"icons/go-down/24x24.png", *, *, "gtk-button"}
+  	{"icons/go-down/16x16.png", *, *, "gtk-button"}
   }
   stock["gtk-sort-ascending"] =
   {
