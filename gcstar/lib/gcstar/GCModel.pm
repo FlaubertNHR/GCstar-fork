@@ -34,8 +34,6 @@ use GCPlugins;
     {
         my ($self, $file) = @_;
     
-        print "Loading model : $file\n";
-    
         open XML, $file;
         my $xml = do {local $/; <XML>};
         close XML;
@@ -71,7 +69,6 @@ use GCPlugins;
     sub getDescription
     {
         my $self = shift;
-        print "Lang : ",$self->{lang},"\n";
         return $self->getDisplayedText('Description');
     }
 

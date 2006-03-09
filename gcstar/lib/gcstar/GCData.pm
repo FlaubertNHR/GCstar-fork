@@ -1152,7 +1152,6 @@ use strict;
             $self->{itemArray}[$i]->{$cover} 
               = $self->{parent}->transformPicturePath($self->{itemArray}[$i]->{$cover});
             $line .= "  <$_>".$self->{itemArray}[$i]->{$_}."</$_>\n" foreach (@{$self->{fields}});
-            print "Saving ",$self->{itemArray}[$i]->{synopsis},"\n";
             $line .= " </item>\n";
 
             printf DATA "$line\n";
