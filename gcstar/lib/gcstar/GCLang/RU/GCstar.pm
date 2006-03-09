@@ -1,0 +1,350 @@
+{
+    package GCLang::EN;
+
+    use utf8;
+###################################################
+#
+#  Copyright 2005 Tian
+#
+#  This file is part of GCfilms.
+#
+#  GCfilms is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCfilms is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCfilms; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+    
+    use strict;
+    use base 'Exporter';
+
+    our @EXPORT = qw(%lang);
+
+    our %lang = (
+
+        'LangName' => 'Russian',
+        
+        'Separator' => ': ',
+        
+        'Warning' => '<b>Предупреждение</b>:
+        
+Информация загруженная с вэб-сайтов (через плагин поиска) 
+предназначена только для <b>персонального</b> использования.
+
+Любое её распространение запрещено без
+<b>соответсвующего разрешения</b> сайта.
+
+Для того что определить какой сайт является владельцем информации 
+вы можете использоватье <b>кнопку на закладке детальной информации о фильме</b>.',
+        
+        'AllItemsFiltered' => 'Нет фильмов удовлетворяющих вашим критериям',
+        
+#Installation
+        'InstallDirInfo' => 'Инсталлировать в ',
+        'InstallMandatory' => 'Необходимые компоненты',
+        'InstallOptional' => 'Допонительные (необязательные) компоненты',
+        'InstallErrorMissing' => 'Ошибка : Следующие Perl-компонеты должны быть установлены: ',
+        'InstallPrompt' => 'Базовая директория для инсталляции [/usr/local]: ',
+        'InstallEnd' => 'Конец инсталляции',
+        'InstallNoError' => 'Без ошибок',
+        'InstallLaunch' => 'Для того что бы использоватть это приложение вы можете запустить ',
+        'InstallDirectory' => 'Базовая директория',
+        'InstallTitle' => 'Инсталляция GCstar',
+        'InstallDependencies' => 'Зависимости',
+        'InstallPath' => 'Путь',
+        'InstallOptions' => 'Опции',
+        'InstallSelectDirectory' => 'Выберите базовую директорию для инсталляции',
+        'InstallWithClean' => 'Удалить файлы найденные в директории для инсталляции',
+        'InstallWithMenu' => 'Добавить GCstar tв меню Приложений',
+        'InstallNoPermission' => 'Ошибка : У вас нет прав на запись в указанную директорию',
+        'InstallMissingMandatory' => 'Необходимые зависмости не удовлетворены. Вы не можете проинсталлировать GCfilms пока не будут установлены зависимые компоненты.',
+        'InstallMissingOptional' => 'Некоторые из дополнительных компонентов отсутствуют. Они перечислены ниже. GCfilms может быть проинсталлированн, но некоторые возможности не будут доступны.',
+        'InstallMissingNone' => 'Не неудовлетворённых зависимостей. Вы можете продолжить инсталляцию GCfilms',
+        'InstallOK' => 'OK',
+        'InstallMissing' => 'Отсутствует',
+        'InstallMissingFor' => 'Отсутствует',
+
+#Splash
+        'SplashInit' => 'Инициализация',
+        'SplashLoad' => 'Загружается',
+        'SplashDone' => 'Всё готово',
+
+#Menus
+        'MenuMovies' => '_Файл',
+            'MenuNewList' => '_Новая коллекция',
+            'MenuHistory' => '_Последние коллеции',
+            'MenuLend' => 'Показать фильмы на _Руках',
+            'MenuImport' => '_Импорт',	
+            'MenuExport' => '_Экспорт',
+
+        'MenuEdit'  => '_Редактирование',
+            'MenuDuplicate' => '_Дублировать фильм',
+            'MenuEditDeleteCurrent' => '_Удалить фильм',
+            'MenuEditLockItems' => '_Зафиксировать коллекцию',
+    
+        'MenuDisplay' => '_Фильтр',
+            'MenuViewAllItems' => 'Показать _ВСЕ фильмы',
+            'MenuSearchItems' => '_Поиск',
+            'MenuNoFilter' => '_Любой',
+    
+        'MenuConfiguration' => '_Настройки',
+            'MenuDisplayOptions' => '_Отображаемая информация',
+            'MenuBorrowers' => '_Должники',
+            'MenuGenresConversion' => '_Преобразование жанров',
+            'MenuRename' => 'Редактировать _Жанры',
+        
+        'MenuHelp' => '_Помощь',
+            'MenuAbout' => '_О GCstar',
+    
+        'MenuNewWindow' => 'Показать фильм в _Новом Окне',
+    
+        'DialogEnterNumber' => 'Please enter value',
+
+        'RemoveConfirm' => 'Вы действительно хотите удалить этот фильм?',
+        'NewItemTooltip' => 'Добавить новый фильм',
+        'NoItemFound' => 'Фильм не был найде. Хотите поискать на другом сайте?',
+        'OpenList' => 'Пожалуйста выберите коллекцию',
+        'SaveList' => 'Пожалуйста выберите куда сохранить коллекцию',
+        'SaveListTooltip' => 'Сохранить текущую коллекцию',
+        'SaveCurrentList' => 'Сначала укажите куда сохранить текущую коллекцию',
+        'PreferencesTooltip' => 'Установите свои предпочтения',
+        'ViewTooltip' => 'Изменить отоюражение коллекции',
+        'PlayTooltip' => 'Воспроизвести видео ассоциируемое с фильмом',
+
+        'StatusSearch' => 'Идёт поиск...',
+        'StatusGetInfo' => 'Получается информация...',
+        'StatusGetImage' => 'Получается изображение...',
+                
+        'SaveError' => 'Не могу сохранить список фильмов. Пожалуйста проверьте права доступа и свободное мето на диске.',
+        'OpenError' => 'Не могу открыть список фильмо. Пожалуйста проверьте права доступа.',
+        'ImageError' => 'Выбранная для сохранения изображение директория не верна. Пожалуйста выюерите другую.',
+        'OptionsCreationError'=> 'Не могу создать файл опций: ',
+        'OptionsOpenError'=> 'Не могу открыть файл опций: ',
+        'OptionsSaveError'=> 'Не могу сохранить файл опций: ',
+        
+        'RandomTooltip' => 'Чего бы посмотреть сегодня вечером ?',
+        'RandomError'=> 'У вас нет непросмотренных фильмов',
+        'RandomEnd'=> 'Больше нет фильмов',
+        'RandomNextTip'=> 'Следущее предложение',
+        'RandomOkTip'=> 'Я согласен на этот фильм',
+        
+        'AboutTitle' => 'О GCstar',
+        'AboutDesc' => 'Gtk2 Каталог Фиьмов',
+        'AboutVersion' => 'Версия',
+        'AboutTeam' => 'Команда',
+        'AboutWho' => 'Tian: Руководитель проекта, Программист
+Adolfo González : Программист',
+        'AboutLicense' => 'Распространяется под лицензией GNU GPL
+Logos Copyright le Spektre
+http://le-spektre.org',
+        'AboutTranslation' => 'Русский перевод Андрей Гуселетов',
+        'AboutDesign' => 'Логотипы и вэб-дизайн : le Spektre',
+
+        'ToolbarRandom' => 'Сегодня вечером',
+        
+        'ResultsTitle' => 'Выберите фильм',
+        'ResultsNextTip' => 'искать на следующем сайте',
+        
+        'OptionsTitle' => 'Предпочтения',
+        'OptionsBrowser' => 'Вэб браузер',
+        'OptionsPlayer' => 'Видео проигрыватель',
+        'OptionsImages' => 'Директория с изображения',
+        'OptionsUseRelativePaths' => 'Использовать относительные пути для изображений',
+        'OptionsOrder' => 'Расположение',
+        'OptionsStatus' => 'Отображать строку статуса',
+        'OptionsWarning' => 'Внимание : изменения на этой вкладке не будут применыны до перезагрузки приложения.',
+        'OptionsTabs' => 'Вкладки',
+        'OptionsAllInOne' => 'Всё одной страницей',
+        'OptionsCompact' => 'Компактно',
+        'OptionsReadOnly' => 'Только для чтения',
+        'OptionsWebSite' => 'Как вэбсайт с GCstar',
+        'OptionsRemoveConfirm' => 'Спрашивать подтверждение перед удалением фильма',
+        'OptionsAutoSave' => 'Автоматически сохранять коллекцию',
+        'OptionsSplash' => 'Показывать стартовый экран',
+        'OptionsImagesTitle' => 'Выберите директорию',
+        'OptionsBrowserTitle' => 'Выберите программу',
+		'OptionsPlugins' => 'Сайт с которого нужно получать данные',
+		'OptionsAskPlugins' => 'Спрашивать (Все сайты)',
+		'OptionsPluginsMulti' => 'Несколько сайтов',
+		'OptionsPluginsMultiAsk' => 'Спрашивать (Несколько сайтов)',
+		'OptionsPluginsList' => 'Задать список',
+        'OptionsAskImport' => 'Выберите поля для импортирования',
+		'OptionsProxy' => 'Использовать прокси',
+        'OptionsLang' => 'Язык',
+        'OptionsMain' => 'Основные',
+        'OptionsPaths' => 'Пути',
+        'OptionsInternet' => 'Интернет',
+        'OptionsConveniences' => 'Возможности',
+        'OptionsDisplay' => 'Отображение',
+        'OptionsToolbar' => 'Панель инструментов',
+        'OptionsToolbars' => {0 => 'Нет', 1 => 'Маленькая', 2 => 'Большая'},
+        'OptionsToolbarPosition' => 'Позиция',
+        'OptionsToolbarPositions' => {0 => 'Вверху', 1 => 'Внизу', 2 => 'Слева', 3 => 'Справа'},
+        'OptionsView' => 'Вид',
+        'OptionsViews' => {0 => 'Текст', 1 => 'Картинка', 2 => 'Детально'},
+        'OptionsColumns' => 'Колонки',
+        'OptionsMailer' => 'Почтовый сервер',
+        'OptionsSMTP' => 'Сервер',
+        'OptionsFrom' => 'Ваш e-mail',
+        'OptionsTransform' => 'Помещать артикли в конце названия',
+        'OptionsArticles' => 'Артикли (разделённые запятой)',
+        'OptionsSearchStop' => 'Разрешить прерывать поиск',
+        'OptionsAlwaysOriginal' => 'Использовать основной заголовок вместо оригинального, если он отсутствует',
+        'OptionsHistory' => 'Размер истории',
+        'OptionsClearHistory' => 'Очистить историю',
+		'OptionsStyle' => 'Шкура',
+        'OptionsDontAsk' => 'Больше не спрашивать',
+
+        'ImagesOptionsButton' => 'Настройки',
+        'ImagesOptionsTitle' => 'Настройки для списка изображений',
+        'ImagesOptionsSelectColor' => 'Выберите цвет',
+        'ImagesOptionsBg' => 'Фон',
+        'ImagesOptionsBgPicture' => 'Выберите фоновое изображение',
+        'ImagesOptionsFg'=> 'Выделение',
+        'ImagesOptionsBgTooltip' => 'Изменить цвет фона',
+        'ImagesOptionsFgTooltip'=> 'Изменить цвет выделения',
+        'ImagesOptionsSizeLabel' => 'Размер',
+        'ImagesOptionsSizeList' => {0 => 'Очень маленькое', 1 => 'Маленькое', 2 => 'Среднее', 3 => 'Большое', 4 => 'Очень большое'},
+        'ImagesOptionsSizeTooltip' => 'Выберите размер изображеня',
+		        
+        'DetailedOptionsTitle' => 'Настройки для детализированного списка',
+        'DetailedOptionsImageSize' => 'Размер изображения',
+        'DetailedOptionsGroupItems' => 'Group items by',
+        'DetailedOptionsOrderItems' => 'Ordered by',
+		'DetailedOptionsFields' => 'Выберите поля для отображения',
+
+        'ExtractButton' => 'Информация',
+        'ExtractTitle' => 'Информация из видеофайла',
+        'ExtractSize' => 'Размер',
+        'ExtractLength' => 'Длительность (минут)',
+        'ExtractType' => 'Видео формат',
+        'ExtractAudioEncoding' => 'Аудиоформат',
+        'ExtractImport' => 'Использовать значения',
+
+        'ExportTitle' => 'Экспортировать список фильмов',
+        'ExportFilter' => 'Экспортировать только показанные фильмы',
+        'ExportFieldsTitle' => 'Поля для экспорта',
+        'ExportFieldsTip' => 'Выберите поля которые вы хотите экспортировать',
+        'ExportWithPictures' => 'Скопировать изображения в под-директорию',
+
+        'ImportListTitle' => 'Импортировать другой список фильмоа',
+        'ImportExportFile' => 'Файл',
+        'ImportExportSave' => 'Пожалуйста, выберите файл',
+        'ImportExportFieldsUnused' => 'Неиспользуемые поля',
+        'ImportExportFieldsUsed' => 'Используемые поля',
+        'ImportExportFieldsFill' => 'Добавить все',
+        'ImportExportFieldsClear' => 'Удалить все',
+        'ImportExportFieldsEmpty' => 'Вы должны выбрать по карйней мере одно поле',
+        'ImportExportFileEmpty' => 'Вы должны указать имя файла',
+        'ImportFieldsTitle' => 'Поля для экспорта',
+        'ImportFieldsTip' => 'Выберите поля которые вы хотите экспортировать',
+        'ImportNewList' => 'Создать новую коллекцию',
+        'ImportCurrentList' => 'Добавить к текущей коллекции',
+        'ImportDropError' => 'Произошла ошибка в процессе открытия, по крайней мере в одном файле. Будет загружен предыдущий список.',
+
+        'FileOverwrite' => 'Такой файл уже сущевутует. Вы хотите перезаписать его?',
+
+        'PanelSearchButton' => 'Получить информацию',
+        'PanelSearchTip' => 'Искать в Инетрнет информацию по этому заголовку',
+        'PanelSeenYes' => 'Смотрел',
+        'PanelSeenNo' => 'Не смотрел',
+        'PanelImageTip' => 'Щёлкните на картинке для выбора другой. Правый щелчок - еще опции',
+        'PanelImageTitle' => 'Выберите картинку',
+        'PanelTrailerTitle' => 'Выберите файл',
+
+        'PanelRemove' =>'Удалить',
+        'PanelClear' =>'Очистить',
+        'PanelWeb' => 'Смотреть информацию',
+        'PanelWebTip' => 'Посмотреть информацию в Интернет об этом фильме',
+        'PanelRemoveTip' => 'Удалить текущий фильм',
+
+        'PanelDateSelect' => 'Выберите дату',
+        'PanelNobody' => 'Никто',
+        'PanelUnknown' => 'Неизвестно',
+
+        'PanelReturned' => 'Фильм возвращён',
+        'PanelReturnDate' => 'Дата возврата',
+        'PanelLendedYes' => 'Взято напрокат',
+        'PanelLendedNo' => 'Доступно',
+
+        'CheckUndef' => 'Или',
+        'CheckYes' => 'Да',
+        'CheckNo' => 'Нет',
+
+        'ToolbarAll' => 'Показать все',
+        'ToolbarAllTooltip' => 'Показать все фильмы',
+        
+        'PluginsTitle' => 'Искать фильм',
+        'PluginsFrame' => 'Искать сайт',
+        'PluginsLogo' => 'Лого',
+        'PluginsName' => 'Имя',
+        'PluginsAuthor' => 'Автор',
+        'PluginsLang' => 'Язык',
+        'PluginsUseSite' => 'Использовать выбранный сайт для последующего поиска',
+
+        'BorrowersTitle' => 'Конфигурация должника',
+        'BorrowersName' => 'Имя',
+        'BorrowersEmail' => 'E-mail',
+        'BorrowersAdd' => 'Добавить',
+        'BorrowersRemove' => 'Удалить',
+        'BorrowersEdit' => 'Редактировать',
+        'BorrowersTemplate' => 'Шаблон для почты',
+        'BorrowersSubject' => 'Тема письма',
+        'BorrowersNotice1' => '%1 будет заменено именем должника',
+        'BorrowersNotice2' => '%2 будет заменено названием фильма',
+        'BorrowersNotice3' => '%3 будет заменено датой',
+
+        'BorrowedTitle' => 'На руках',
+        'BorrowedItem' => 'Фильм',
+        'BorrowedName' => 'Должник',
+        'BorrowedDate' => 'С ',
+
+        'MailTitle' => 'Послать e-mail',
+        'MailFrom' => 'От: ',
+        'MailTo' => 'Кому: ',
+        'MailSubject' => 'Тема: ',
+        'MailSmtpError' => 'Проблемы в процессе присоединения к SMTP серверу',
+        'MailSendmailError' => 'Проблемы при запуске sendmail',
+
+        'SearchTooltip' => 'Искать все фильмы',
+        'SearchTitle' => 'Поиск фильмов',
+
+        'RenameTitle' => 'Редактировать жанры',
+        'RenameOld' => 'Текущее имя',
+        'RenameNew' => 'Новое имя',
+        
+        'ImportWindowTitle' => 'Выберите поля для импортирования',
+        'ImportViewPicture' => 'Посмотреть каринку',
+        'ImportSelectAll' => 'Выбрать все',
+        'ImportSelectNone' => 'Сбросить выбор',
+
+        'MultiSiteTitle' => 'Использовать для поиска сайты',
+        'MultiSiteUnused' => 'Неиспользуемые плагины',
+        'MultiSiteUsed' => 'Использовать плагины',
+        'MultiSiteLang' => 'Заполнить список Английскими плагинами',
+        'MultiSiteEmptyError' => 'У вас пустой список сайтов',
+        'MultiSiteClear' => 'Очистить список',
+        
+        'DisplayOptionsTitle' => 'Отображать',
+        'DisplayOptionsAll' => 'Выбрать все',
+        'DisplayOptionsActions' => 'Кнопки действий',
+        'DisplayOptionsSearch' => 'Кнопки поиска',
+
+        'GenresTitle' => 'Конвертация жанров',
+        'GenresCategoryName' => 'Использовать жанр',
+        'GenresCategoryMembers' => 'Заменить на',
+        'GenresLoad' => 'Загрузить список',
+        'GenresExport' => 'Сохранить список жанров в файл',
+        'GenresModify' => 'Редактировать конвертацию',
+    );
+}
+1;
