@@ -43,9 +43,28 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
 	
         $self->{inside}->{$tagname}++;
-				
+
+        if ($self->{parsingEnded})
+        {
+            if (($tagname eq 'form')
+             && ($attr->{name} eq 'form_note_serie')
+             && (! $self->{movieList}[0]->{"url"}))
+            {
+                $self->{movieIdx} = 0;
+                $self->{movieList}[0]->{"url"} = $attr->{action};
+            }
+            return;
+        }
+
         if ($self->{parsingList})
         {
+            if (($tagname eq "img")
+             && ($attr->{class} eq "rechercheindeximg")
+             && ($attr->{alt} eq "Animesindex"))
+            {
+                $self->{parsingEnded} = 1 if $attr->{src} !~ /rechercheindex\.gif/;
+            }
+
             if ($tagname eq "a")
             {
                 if (($attr->{href} =~ /^\/animes\/detail\//))
@@ -66,18 +85,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{curInfo}->{image} = "http://animeka.com" . $attr->{src};
                 }
-								elsif (($attr->{class} eq "animeslegendimg")
-										&& ($attr->{src} =~ /^\/_distiller\/show_flag\.php\?id=/))
-								{
-									if (!$self->{curInfo}->{country})
-									{
-										$self->{curInfo}->{country} = $attr->{alt};
-									}
-									elsif ($self->{curInfo}->{country} !~ $attr->{alt})
-									{
-										$self->{curInfo}->{country} .= ", " . $attr->{alt};
-									}
-								}
+                elsif (($attr->{class} eq "animeslegendimg")
+                    && ($attr->{src} =~ /^\/_distiller\/show_flag\.php\?id=/))
+                {
+                    if (!$self->{curInfo}->{nat})
+                    {
+                        $self->{curInfo}->{nat} = $attr->{alt};
+                    }
+                    elsif ($self->{curInfo}->{nat} !~ $attr->{alt})
+                    {
+                        $self->{curInfo}->{nat} .= ", " . $attr->{alt};
+                    }
+                }
             }
             elsif ($tagname eq "td")
             {
@@ -87,7 +106,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq "div")
             {
                 $self->{insideSynopsis} = 1 if $attr->{class} eq "synopsis";
-         	  }
+                $self->{insideAlternate} = 1 if $attr->{class} eq "alternate";
+         	}
         }
     }
 
@@ -102,10 +122,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $origtext) = @_;
 
+        return if ($self->{parsingEnded});
+
         return if length($origtext) < 2;
            
         if ($self->{parsingList})
         {
+            if ($self->{inside}->{script})
+            {
+                if ($origtext =~ /document\.location\.href="(.*?)"/)
+                {
+                    $self->{movieIdx} = 0;
+                    $self->{movieList}[0]->{"url"} = $1;
+                }
+                return;
+            }
+            
             if ($self->{isMovie})
             {
                 $self->{movieList}[$self->{movieIdx}]->{"title"} = $origtext;
@@ -113,16 +145,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isInfo} = 1;
                 return;
             }
-						elsif ($self->{isYear})
-						{
-								$origtext =~ s/ : ([0-9]{4}) - [0-9]*\s*[A-Z]*/$1/;
-								$self->{movieList}[$self->{movieIdx}]->{"year"} = $origtext;
-								$self->{isYear} = 0;
-						}
-						elsif ($self->{inside}->{u})
-						{
-							$self->{isYear} = 1 if $origtext =~ /Ann.e \/ nombre et format/;
-						}
+			elsif ($self->{isYear})
+			{
+                $origtext =~ s/ : ([0-9]{4}) - [0-9]*\s*[A-Z]*/$1/;
+                $self->{movieList}[$self->{movieIdx}]->{"year"} = $origtext;
+                $self->{isYear} = 0;
+			}
+			elsif ($self->{inside}->{u})
+			{
+                $self->{isYear} = 1 if $origtext =~ /Ann.e \/ nombre et format/;
+			}
         }
        	else
         {
@@ -139,7 +171,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{curInfo}->{director} = $self->capWord($1);
                 }
-                elsif ($origtext =~ /VOLUMES, TYPE . DUR.E : (.*)/)
+                elsif (($origtext =~ /VOLUMES, TYPE . DUR.E : (.*)/)
+                    || ($origtext =~ /TYPE . DUR.E : (.*)/))
                 {
                     $self->{curInfo}->{time} = $self->capWord($1);
                 }
@@ -157,10 +190,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideName})
             {
-                if ($origtext =~ /(.*)? \(([0-9]{4})\)/)
+                if ($origtext =~ /(.*?)( \(([0-9]{4})\))?$/)
                 {
                     $self->{curInfo}->{title} = $1;
-                    $self->{curInfo}->{date} = $2;
+                    $self->{curInfo}->{date} = $3;
                 }
                 $self->{insideName} = 0;
             }
@@ -170,6 +203,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext =~ s/\[endline\]//g;
                 $self->{curInfo}->{synopsis} = $origtext;
                 $self->{insideSynopsis} = 0;
+            }
+            elsif ($self->{insideAlternate})
+            {
+                $origtext =~ s/\[br\]/\n/g;
+                $origtext =~ s/\[endline\]//g;
+                $self->{curInfo}->{original} = $origtext if ! $self->{curInfo}->{orig};
+                $self->{insideAlternate} = 0;
             }
         }
     } 
@@ -200,6 +240,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $html) = @_;
 
+        $self->{parsingEnded} = 0;
+
         $html =~ s/&nbsp;/ /g;
         $html =~ s/&amp;/&/g;
         $html =~ s/<b>|<\/b>//g;
@@ -210,6 +252,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $html =~ s/\[<a href="\/animes\/(?:studios|genres|pers)\/.*?\.html">([^<]*)<\/a>\] /$1, /g;
         $html =~ s/<a href="\/avis\/index.html"[^>]*>([^<]*)<\/a>/$1/g;
         $html =~ s/<td [^>]*>Synopsis<\/td><\/tr><tr><td [^>]*><table [^>]*><tr><td [^>]*>(.*?)<\/td><\/tr><\/table><\/td>/<div class="synopsis">$1<\/div>/;
+        $html =~ s/<td [^>]*>Titre alternatif<\/td><\/tr><tr><td [^>]*><table [^>]*><tr><td [^>]*>(.*?)<\/td><\/tr><\/table><\/td>/<div class="alternate">$1<\/div>/;
 
         return $html;
     }

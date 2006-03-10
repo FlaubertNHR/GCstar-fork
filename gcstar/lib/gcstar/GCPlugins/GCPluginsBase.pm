@@ -71,7 +71,9 @@ use utf8;
         $self->{isInfo} = 0;
         $self->{movieList} = ();
 
-        my $word = uri_escape($self->{title});
+        #my $word = uri_escape_utf8($self->{title});
+        my $title2 = encode($self->getCharset, $self->{title});
+        my $word = uri_escape($title2);
         $word =~ s/%20/+/g;
 
         $self->{loadedUrl} = $self->getSearchUrl($word);
@@ -136,7 +138,9 @@ use utf8;
 
         my $result = $string;
 
-        $result = decode($self->getCharset, $result);
+        eval {
+            $result = decode($self->getCharset, $result);
+        };
 
         # FIXME: Without this, there are some problems on Mandrake
         #use Encode 'decode_utf8';

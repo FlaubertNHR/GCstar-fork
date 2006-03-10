@@ -42,11 +42,8 @@ use strict;
         {
             my $langFile = $self->{moduleName};
             my %tmpLang;
-            print "Lang File : $langFile\n";
-            print "use GCLang::".$self->{langName}."::$langFile\n";
             eval "use GCLang::".$self->{langName}."::$langFile\n";
             eval "%tmpLang = %GCLang::".$self->{langName}."::".$langFile."::lang";
-            print "Got ",%tmpLang,"\n";
             $self->{lang} = \%tmpLang;
         }
         return $self->{lang};

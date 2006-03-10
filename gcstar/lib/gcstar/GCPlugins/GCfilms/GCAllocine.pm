@@ -248,6 +248,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $html =~ s/&nbsp;/ /gi;
         $html =~ s/<b>|<strong>|<\/b>|<\/strong>|<i>|<\/i>//gi;
         
+        #Remove links for genre
+        $html =~ s|<a href="/film/alaffiche_genre_gen_genre.*?>(.*?)</a>|$1|gi;
+        #"
+        
         return $html;
     }
     

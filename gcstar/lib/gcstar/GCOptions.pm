@@ -42,6 +42,19 @@ use strict;
         return $self;
     }
 
+    sub error
+    {
+        my ($self, $type) = @_;
+        if ($self->{parent})
+        {
+            $self->{parent}->optionsError($type, $self->{file});
+        }
+        else
+        {
+            print "Error performing $type for ".$self->{file}."\n";
+        }
+    }
+
     sub setParent
     {
         my ($self, $parent) = @_;
@@ -58,7 +71,7 @@ use strict;
 
         if (! -e $file)
         {
-            open OPTIONS, ">$file" or $self->{parent}->optionsError('create');
+            open OPTIONS, ">$file" or $self->error('create');
             if ($main)
             {
                 my $tmpLang = $ENV{LANG};
@@ -104,7 +117,7 @@ useRelativePaths=0
             close OPTIONS;
         }
 
-        open OPTIONS, $file or $self->{parent}->optionsError('open');
+        open OPTIONS, $file or $self->error('open');
         
         while (<OPTIONS>)
         {
@@ -134,7 +147,7 @@ useRelativePaths=0
     {
         my $self = shift;
 
-        open OPTIONS, '>'.$self->{file} or $self->{parent}->optionsError('save');
+        open OPTIONS, '>'.$self->{file} or $self->error('save');
    
         my %options = %{$self->{options}};
      

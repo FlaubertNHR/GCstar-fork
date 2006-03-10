@@ -1075,7 +1075,7 @@ use strict;
     {
 		my ($self, $fileName) = @_;
 
-        return 0 if $self->{parent}->{parent}->{locked};
+        return 0 if $self->{locked};
 
         if (!$fileName)
         {
@@ -1084,19 +1084,21 @@ use strict;
                 $self->{imageDialog} = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelImageTitle}, $self->{parent}->{parent}, 'open');
                 $self->{imageDialog}->setWithImagePreview(1);    
             }
-    
-    		$self->{imageDialog}->set_filename($self->getValue);
-    		my $response = $self->{imageDialog}->run;
-    		if ($response eq 'ok')
-    		{
-        		$fileName = $self->{imageDialog}->get_filename;
-    		}
+        
+            $self->{imageDialog}->set_filename($self->getValue);
+            my $response = $self->{imageDialog}->run;
+            if ($response eq 'ok')
+            {
+                $fileName = $self->{imageDialog}->get_filename;
+            }
+            else
+            {
+                return;
+            }
             $self->{imageDialog}->hide;
             $self->{parent}->showMe;
-            
         }
-        
-        
+
     	if ($fileName ne $self->{imageFile})
         {
             my $imagePrefix = $self->{parent}->{parent}->{imagePrefix};
@@ -1155,23 +1157,28 @@ use strict;
         $self->{tooltips}->set_tip($self, $parent->{lang}->{PanelImageTip});
         $self->{imgContext} = new Gtk2::Menu;
         $self->{imgContext}->append(Gtk2::TearoffMenuItem->new());
-        my $itemClear = Gtk2::ImageMenuItem->new_from_stock('gtk-clear',undef);
-        $itemClear->signal_connect("activate" , sub {
-            $self->clearImage;
-        });
-        $self->{imgContext}->append($itemClear);
-        my $itemOpen = Gtk2::ImageMenuItem->new_from_stock('gtk-open',undef);
-        $itemOpen->signal_connect("activate" , sub {
+        $self->{itemOpen} = Gtk2::ImageMenuItem->new_from_stock('gtk-open',undef);
+        $self->{itemOpen}->signal_connect("activate" , sub {
             $self->changeImage;
         });
-        $self->{imgContext}->append($itemOpen);
+        $self->{imgContext}->append($self->{itemOpen});
+        $self->{itemShow} = Gtk2::ImageMenuItem->new_from_stock('gtk-zoom-100',undef);
+        $self->{itemShow}->signal_connect("activate" , sub {
+            $self->showImage;
+        });
+        $self->{imgContext}->append($self->{itemShow});
+        $self->{itemClear} = Gtk2::ImageMenuItem->new_from_stock('gtk-clear',undef);
+        $self->{itemClear}->signal_connect("activate" , sub {
+            $self->clearImage;
+        });
+        $self->{imgContext}->append($self->{itemClear});        
         $self->{imgContext}->show_all;
         $self->signal_connect('clicked' => sub {
             $self->changeImage
         });
         $self->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
-            return 0 if $self->{locked} || ($event->button ne 3);
+            return 0 if $event->button ne 3;
             $self->{imgContext}->popup(undef, undef, undef, undef, $event->button, $event->time);
             return 0;
         });
@@ -1204,7 +1211,19 @@ use strict;
     {
         my ($self, $locked) = @_;
     
-        $self->set_sensitive(!$locked);
+        $self->{locked} = $locked;
+        for my $menu('Open', 'Clear')
+        {
+            $self->{'item'.$menu}->set_sensitive(!$locked);
+        }		
+    }
+    
+    sub showImage
+    {
+        my $self = shift;
+        my $dialog = new GCImageDialog($self->{parent}->{parent}, $self->getValue);
+        $dialog->show;
+        $dialog->destroy;
     }
 }
 

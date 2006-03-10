@@ -42,7 +42,6 @@ foreach (glob "../lib/gcstar/GCImport/*.pm")
     my $obj;
     eval "\$obj = new GCImport::$importer";
     die "Fatal error with importer $import\n$@" if $@;
-    print "Got errors : ",$obj->{errors},"\n" if $obj->{errors};
     push @importersArray, $obj if ! $obj->{errors};
 }
 chdir $oldCwd;

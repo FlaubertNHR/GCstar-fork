@@ -69,10 +69,28 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "img")
             {
-                $self->{curInfo}->{image} = $attr->{src} if $attr->{alt} eq 'cover';
+                if ((
+                     ($self->{inside}->{a}) && 
+                     (($self->{currentHref} =~ m/photogallery/) || ($self->{currentHref} =~ m/posters/)) &&
+                     ($attr->{src} !~ /f\d{2}\.gif/)
+                   ) ||
+                   (
+                      (
+                        ($self->{curInfo}->{title}) &&
+                        ($attr->{alt} eq $self->{curInfo}->{title})
+                      ) ||
+                      (
+                        ($self->{curInfo}->{original}) &&
+                        ($attr->{alt} eq $self->{curInfo}->{original})
+                      )
+                   ))
+                {
+                    $self->{curInfo}->{image} = $attr->{src} if ! $self->{curInfo}->{image};
+                }
             }
             elsif ($tagname eq "a")
             {
+                $self->{currentHref} = $attr->{href};
                 if ($attr->{href} =~ m/fullcredits/)
                 {
                     $self->{insideActors} = 0;
@@ -181,7 +199,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($self->{inside}->{h1})
             {
                 $self->{curInfo}->{date} = $origtext if $origtext =~ m/[0-9]+/;
-                $self->{curInfo}->{original} = $origtext if !$self->{curInfo}->{original};
+                if (!$self->{curInfo}->{original})
+                {
+                    $self->{curInfo}->{original} = $origtext;
+                    $self->{curInfo}->{original} =~ s/\s*$//;
+                }
             }
             elsif ($self->{inside}->{b})
             {
@@ -224,6 +246,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $html) = @_;
         
         $self->{parsingEnded} = 0;
+        
+        $html =~ s/"&#34;/'"/g;
+        $html =~ s/&#34;"/"'/g;
+        $html =~ s|</a></b><br>|</a><br>|;
         
         return $html;
     }

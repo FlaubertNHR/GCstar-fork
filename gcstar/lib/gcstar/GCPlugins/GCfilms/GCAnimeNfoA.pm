@@ -41,38 +41,45 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "a")
             {
-							if ($attr->{href} =~ m/animetitle,[0-9]*,[a-z]*,[a-z0-9_]*\.html/)
-							{
-									$self->{isMovie} = 1;
+                if ($attr->{href} =~ m/animetitle,[0-9]*,[a-z]*,[a-z0-9_]*\.html/)
+                {
+                    $self->{isMovie} = 1;
               		$self->{isInfo} = 1;
               		$self->{movieIdx}++;
               		$self->{movieList}[$self->{movieIdx}]->{'url'} = $attr->{href};
-							}
-						}
-						elsif ($tagname eq "font")
-						{
-							if ($attr->{class} eq "DefaultFont")
-							{
-									$self->{couldBeYear} = 1;
-							}
-						}
+                }
+            }
+            elsif ($tagname eq "td")
+            {
+                if ($attr->{class} eq "anime_info")
+                {
+                    $self->{couldBeYear} = 1;
+                }
+            }
         }
         else
         {
-						if ($tagname eq "font")
-						{
-							if ($attr->{class} eq "DefaultFont")
-							{
-									$self->{insideInfos} = 1;
-							}
-						}
-						elsif ($tagname eq "img")
-						{
-							if (($attr->{border} eq "0") && ($attr->{src} =~ m/^image\/anime_[0-9]*\.jpg$/) && ($attr->{width} eq "120") && ($attr->{height} eq "140"))
-							{
-									$self->{curInfo}->{image} = "http://www.animenfo.com/" . $attr->{src};
-							}
-						}
+            if ($tagname eq 'table')
+            {
+                if ($attr->{class} eq 'anime_info')
+                {
+                    $self->{insideInfos} = 1;
+                }
+            }
+            elsif ($tagname eq 'img')
+            {
+                if ($attr->{class} eq 'float')
+                {
+                    $self->{curInfo}->{image} = 'http://www.animenfo.com/' . $attr->{src};
+                }
+            }
+            elsif ($tagname eq 'a')
+            {
+                if ($attr->{href} =~ /animebygenre\.php\?genre=/)
+                {
+                    $self->{insideGenre} = 1;
+                }
+            }
         }
     }
 
@@ -87,7 +94,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $origtext) = @_;
 
-        return if length($origtext) < 2;
+        return if (length($origtext) < 2) && ($origtext !~ /\d+$/);
            
         if ($self->{parsingList})
         {
@@ -109,61 +116,66 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{insideInfos})
             {
-								if ($origtext eq "Title")
-								{
-									$self->{insideName} = 1;
-								}
-								elsif ($origtext eq "Japanese Title")
-								{
-									$self->{insideOrig} = 1;
-								}
-								elsif ($origtext eq "Genres")
-								{
-									$self->{insideGenre} = 1;
-								}
-								elsif ($origtext eq "Year Published")
-								{
-									$self->{insideDate} = 1;
-								}
-								elsif ($origtext eq "Studio")
-								{
-									$self->{insideDirector} = 1;
-								}
-								elsif ($origtext =~ m/Description/)
-								{
-									$self->{insideSynopsis} = 1;
-								}
-								elsif ($self->{insideName})
-								{
-	         	      $self->{curInfo}->{title} = $origtext;
-									$self->{insideName} = 0;
-								}
-								elsif ($self->{insideOrig})
-								{
-	         	      $self->{curInfo}->{original} = $origtext if $origtext ne "Official Site";
-									$self->{insideOrig} = 0;
-								}
-								elsif ($self->{insideGenre})
-								{
-	         	      $self->{curInfo}->{genre} = $origtext;
-									$self->{insideGenre} = 0;
-								}
-								elsif ($self->{insideDate})
-								{
-	         	      $self->{curInfo}->{date} = $origtext if $origtext =~ m/[0-9]{4}/;
-									$self->{insideDate} = 0;
-								}
-								elsif ($self->{insideDirector})
-								{
-	         	      $self->{curInfo}->{director} = $origtext if $origtext ne "US Distribution";
-									$self->{insideDirector} = 0;
-								}
-								elsif ($self->{insideSynopsis})
-								{
-	         	      $self->{curInfo}->{synopsis} = $origtext if !$self->{curInfo}->{synopsis};
-									$self->{insideSynopsis} = 0;
-								}
-  	            $self->{insideInfos} = 0;
+                if ($origtext eq "Title")
+                {
+                    $self->{insideName} = 1;
+                }
+                elsif ($origtext eq "Japanese Title")
+                {
+                    $self->{insideOrig} = 1;
+                }
+                elsif ($origtext eq "Total Episodes")
+                {
+                    $self->{insideTime} = 1;
+                }
+                elsif ($origtext eq "Year Published")
+                {
+                    $self->{insideDate} = 1;
+                }
+                elsif ($origtext eq "Director")
+                {
+                    $self->{insideDirector} = 1;
+                }
+                elsif ($origtext =~ m/Description/)
+                {
+                    $self->{insideSynopsis} = 1;
+                }
+                elsif ($self->{insideName})
+                {
+                    $self->{curInfo}->{title} = $origtext;
+                	$self->{insideName} = 0;
+                }
+                elsif ($self->{insideOrig})
+                {
+                    $self->{curInfo}->{original} = $origtext if $origtext ne "Official Site";
+                    $self->{insideOrig} = 0;
+                }
+                elsif ($self->{insideTime})
+                {
+                    $origtext =~ s/^(\d+)\s*(.*)/$1 episodes $2/;
+                    $self->{curInfo}->{time} .= $origtext;
+                    $self->{insideTime} = 0;
+                }
+                elsif ($self->{insideGenre})
+                {
+                    $self->{curInfo}->{genre} .= $origtext.',';
+                    $self->{insideGenre} = 0;
+                }
+                elsif ($self->{insideDate})
+                {
+                    $self->{curInfo}->{date} = $origtext if $origtext =~ m/[0-9]{4}/;
+                    $self->{insideDate} = 0;
+                }
+                elsif ($self->{insideDirector})
+                {
+                    $self->{curInfo}->{director} = $origtext if $origtext ne "US Distribution";
+                    $self->{insideDirector} = 0;
+                }
+                elsif ($self->{insideSynopsis})
+                {
+                    $self->{curInfo}->{synopsis} = $origtext if !$self->{curInfo}->{synopsis};
+                    $self->{insideSynopsis} = 0;
+                }
             }
         }
     } 
@@ -194,10 +206,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $html) = @_;
 
-				$html =~ s/<br \/>/\n/g;
-				$html =~ s/<script language='JavaScript'>.*?<\/script>//g;
-				$html =~ s/<a onMouseOut='[^']*' onMouseOver='[^']*' href='animebygenre\.php\?genre=[0-9]*'>([^<]*)<\/a>/$1/g;
-				$html =~ s/<a href='animebyyear\.php\?year=[0-9]{4}'>([0-9]{4})<\/a>/<font class='DefaultFont'>$1<\/font>/;
+        $html =~ s/<br \/>/\n/g;
+        $html =~ s/<script language='JavaScript'>.*?<\/script>//g;
+        $html =~ s|<i>([^<]*)</i>|$1|g;
+        $html =~ s|\t||g;
+        $html =~ s/<a onMouseOut='[^']*' onMouseOver='[^']*' href='animebygenre\.php\?genre=[0-9]*'>([^<]*)<\/a>/$1/g;
+        $html =~ s/<a href='animebyyear\.php\?year=[0-9]{4}'>([0-9]{4})<\/a>/<font class='DefaultFont'>$1<\/font>/;
 
         return $html;
     }
