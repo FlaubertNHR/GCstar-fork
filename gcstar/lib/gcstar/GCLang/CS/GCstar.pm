@@ -1,0 +1,342 @@
+{
+    package GCLang::CS;
+
+    use utf8;
+###################################################
+#
+#  Copyright 2005 Tian
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+    
+    use strict;
+    use base 'Exporter';
+
+    our @EXPORT = qw(%lang);
+
+    our %lang = (
+
+        'LangName' => 'Czech',
+        
+        'Separator' => ': ',
+        
+        'Warning' => '<b>Varování</b>:
+        
+Informace získané ze serverů (vyhledávacím pluginem) 
+jsou pouze pro <b>osobní použití</b>.
+
+Jakákoliv redistribuce je zakázána bez <b>přímého souhlasu</b> serverů.
+
+K rozlišení, který server vlastní dané informace, můžete použít
+<b>tlačítko pod detaily filmu</b>.',
+        
+        'AllItemsFiltered' => 'Žádný záznam pro Vaše zadání',
+        
+#Installation
+        'InstallDirInfo' => 'Instaluji do ',
+        'InstallMandatory' => 'Povinné součásti',
+        'InstallOptional' => 'Volitelné součásti',
+        'InstallErrorMissing' => 'Chyba: Musí být nainstalovány následující komponenty Perlu: ',
+        'InstallPrompt' => 'Základní adresář pro instalaci [/usr/local]: ',
+        'InstallEnd' => 'Konec instalace',
+        'InstallNoError' => 'Bez chyb',
+        'InstallLaunch' => 'Před použitím aplikace musíte spustit ',
+        'InstallDirectory' => 'Základní adresář',
+        'InstallTitle' => 'Instalace GCstar',
+        'InstallDependencies' => 'Závislosti',
+        'InstallPath' => 'Cesta',
+        'InstallOptions' => 'Volby',
+        'InstallSelectDirectory' => 'Vyberte adresář pro instalaci',
+        'InstallWithClean' => 'Odstraňte soubory z adresáře pro instalaci',
+        'InstallWithMenu' => 'Přidat GCstar do menu Aplikace',
+        'InstallNoPermission' => 'Chyba: Nemáte oprávnění k zápisu do zvoleného adresáře',
+        'InstallMissingMandatory' => 'Povinné závislosti chybí. Instalace GCstar není možná, dokud nebudou přidány do systému.',
+        'InstallMissingOptional' => 'Několik volitelných součástí chybí. Jejich seznam je níže. GCstar může být nainstalován, ale některé vlastnosti nebudou dostupné.',
+        'InstallMissingNone' => 'Všechny potřebné součásti jsou nainstalovány. Instalace může pokračovat.',
+        'InstallOK' => 'OK',
+        'InstallMissing' => 'Chybí',
+        'InstallMissingFor' => 'Chybí',
+
+#Splash
+        'SplashInit' => 'Inicializace',
+        'SplashLoad' => 'Nahrávám sbírku',
+        'SplashDone' => 'Hotovo',
+
+#Menus
+        'MenuFile' => '_Soubor',
+            'MenuNewList' => '_Nová sbírka',
+            'MenuHistory' => 'N_edávné sbírky',
+            'MenuLend' => 'Zobraz _půjčené filmy',
+            'MenuImport' => '_Import',	
+            'MenuExport' => '_Export',
+    
+        'MenuEdit'  => '_Úpravy',
+            'MenuDuplicate' => '_Duplikuj film',
+            'MenuEditDeleteCurrent' => '_Vymaž film',
+            'MenuEditLockItems' => '_Zamkni sbírku',
+    
+        'MenuDisplay' => 'F_iltr',
+            'MenuViewAllItems' => 'Zobrazit _všechny filmy',
+            'MenuSearchItems' => '_Hledat',
+            'MenuNoFilter' => '_Všechny filmy',
+    
+        'MenuConfiguration' => '_Nastavení',
+            'MenuDisplayOptions' => '_Zobrazené informace',
+            'MenuBorrowers' => '_Dlužníci',
+            'MenuGenresConversion' => '_Konverze žánru',
+            'MenuRename' => '_Editace žánru',
+        
+        'MenuHelp' => '_Nápověda',
+            'MenuAbout' => '_O aplikaci GCstar',
+    
+        'MenuNewWindow' => 'Zobrazit filmy v _novém okně',
+    
+        'DialogEnterNumber' => 'Please enter value',
+
+        'RemoveConfirm' => 'Opravdu chcete vymazat tento film?',
+        'NewItemTooltip' => 'Přidat nový film',
+        'NoItemFound' => 'Film nebyl nalezen. Chcete ho zkusit najít na jiném serveru?',
+        'OpenList' => 'Prosím vyberte sbírku',
+        'SaveList' => 'Prosím vyberte, kam uložit sbírku',
+        'SaveListTooltip' => 'Uložit současnou sbírku',
+        'SaveCurrentList' => 'Napřed specifikujte, kam uložit současnou sbírku',
+        'PreferencesTooltip' => 'Umožňuje změnu nastavení',
+        'ViewTooltip' => 'Změní zobrazení sbírky',
+        'PlayTooltip' => 'Přehraje video associované filmem',
+
+        'StatusSearch' => 'Hledám...',
+        'StatusGetInfo' => 'Stahuji informace...',
+        'StatusGetImage' => 'Stahuji obrázek...',
+                
+        'SaveError' => 'Nemohu uložit seznam filmů. Prosím zkontrolujte přístupová práva a volné místo na disku.',
+        'OpenError' => 'Nemohu otevřít seznam filmů. Prosím zkontrolujte přístupová práva.',
+        'ImageError' => 'Adresář vybraný k ukládání obrázků není správný. Prosím vyberte jiný.',
+        'OptionsCreationError'=> 'Nemohu vytvořit soubor s nastavením: ',
+        'OptionsOpenError'=> 'Nemohu otevřít soubor s nastavením: ',
+        'OptionsSaveError'=> 'Nemohu uložit soubor s nastavením: ',
+        
+        'RandomTooltip' => 'Na co se dnes večer podívám?',
+        'RandomError'=> 'Nemáte žádné filmy, které jste neviděl',
+        'RandomEnd'=> 'Nemáte další filmy',
+        'RandomNextTip'=> 'Další tip',
+        'RandomOkTip'=> 'Přijmout tento film',
+        
+        'AboutTitle' => 'O aplikaci GCstar',
+        'AboutDesc' => 'Gtk2 katalog filmů',
+        'AboutVersion' => 'Verze',
+        'AboutTeam' => 'Tým',
+        'AboutWho' => 'Tian: Project manager, Programmer
+Adolfo González : Programmer',
+        'AboutLicense' => 'Distribuováno za podmínek GNU GPL
+Logos Copyright le Spektre
+http://le-spektre.org',
+        'AboutTranslation' => 'Český překlad připravil TomCat1',
+        'AboutDesign' => 'Logo a webdesign od le Spektre',
+
+        'ToolbarRandom' => 'Dnes večer',
+        
+        'ResultsTitle' => 'Vyberte film',
+        'ResultsNextTip' => 'Hledat na dalším serveru',
+        
+        'OptionsWarning' => 'Varování: Změny v této záložce budou bez efektu až do restartu aplikace',
+        'OptionsTabs' => 'Záložky',
+        'OptionsAllInOne' => 'Vše najednou',
+        'OptionsCompact' => 'Kompaktní',
+        'OptionsReadOnly' => 'Pouze pro čtení',
+        'OptionsWebSite' => 'GCfilms',
+        'OptionsRemoveConfirm' => 'Před smazáním filmu požadovat potvrzení',
+        'OptionsAutoSave' => 'Automaticky ukládat sbírku',
+        'OptionsSplash' => 'Zobrazit úvodní obrázek',
+        'OptionsImagesTitle' => 'Vyberte adresář pro ukládání obrázků',
+        'OptionsBrowserTitle' => 'Vyberte webový prohlížeč',
+		'OptionsPlugins' => 'Server, odkud stahovat data',
+		'OptionsAskPlugins' => 'Zeptat se (všechny servery)',
+		'OptionsPluginsMulti' => 'Více serverů',
+		'OptionsPluginsMultiAsk' => 'Zeptat se (více serverů)',
+		'OptionsPluginsList' => 'Nastavit seznam',
+        'OptionsAskImport' => 'Vyberte pole, která se importují',
+		'OptionsProxy' => 'Použít proxy',
+        'OptionsLang' => 'Jazyk',
+        'OptionsMain' => 'Hlavní',
+        'OptionsPaths' => 'Cesty',
+        'OptionsInternet' => 'Internet',
+        'OptionsConveniences' => 'Vlastnosti',
+        'OptionsDisplay' => 'Zobrazení',
+        'OptionsToolbar' => 'Nástrojová lišta',
+        'OptionsToolbars' => {0 => 'Žádná', 1 => 'Malá', 2 => 'Velká'},
+        'OptionsToolbarPosition' => 'Umístění',
+        'OptionsToolbarPositions' => {0 => 'Nahoře', 1 => 'Dole', 2 => 'Vlevo', 3 => 'Vpravo'},
+        'OptionsView' => 'Zobrazení',
+        'OptionsViews' => {0 => 'Text', 1 => 'Obrázek', 2 => 'Detailní'},
+        'OptionsColumns' => 'Sloupce',
+        'OptionsMailer' => 'E-mailer',
+        'OptionsSMTP' => 'Server',
+        'OptionsFrom' => 'E-mail',
+        'OptionsTransform' => 'Členy umístit na konce názvů',
+        'OptionsArticles' => 'Členy (odděleny čárkou)',
+        'OptionsSearchStop' => 'Umožnit zrušení hledání',
+        'OptionsAlwaysOriginal' => 'Použít hlavní titul jako originální titul, pokud není vyplněn',
+        'OptionsHistory' => 'Velikost historie',
+        'OptionsClearHistory' => 'Vyčistit historii',
+		'OptionsStyle' => 'Skin',
+        'OptionsDontAsk' => 'Příště se nedotazovat',
+
+        'ImagesOptionsButton' => 'Nastavení',
+        'ImagesOptionsTitle' => 'Nastavení pro seznam obrázků',
+        'ImagesOptionsSelectColor' => 'Vybrat barvu',
+        'ImagesOptionsBg' => 'Pozadí',
+        'ImagesOptionsBgPicture' => 'Použít obrázek na pozadí',
+        'ImagesOptionsFg'=> 'Výběr',
+        'ImagesOptionsBgTooltip' => 'Změna barvy pozadí',
+        'ImagesOptionsFgTooltip'=> 'Změna barvy výběru',
+        'ImagesOptionsSizeLabel' => 'Velikost obrázků',
+        'ImagesOptionsSizeList' => {0 => 'Velmi malé', 1 => 'Malé', 2 => 'Středně velké', 3 => 'Velké', 4 => 'Velmi velké'},
+        'ImagesOptionsSizeTooltip' => 'Výběr velikosti obrázků',
+		        
+        'DetailedOptionsTitle' => 'Nastavení detailního seznamu',
+        'DetailedOptionsImageSize' => 'Velikost obrázků',
+        'DetailedOptionsGroupItems' => 'Group items by',
+        'DetailedOptionsOrderItems' => 'Ordered by',
+		'DetailedOptionsFields' => 'Výběr zobrazených polí',
+
+        'ExtractButton' => 'Informace',
+        'ExtractTitle' => 'Informace o video souboru',
+        'ExtractSize' => 'Velikost',
+        'ExtractLength' => 'Délka (v minutách)',
+        'ExtractType' => 'Video formát',
+        'ExtractAudioEncoding' => 'Audio formát',
+        'ExtractImport' => 'Použít hodnoty',
+
+        'ExportTitle' => 'Export seznamu filmů',
+        'ExportFilter' => 'Export pouze zobrazených filmů',
+        'ExportFieldsTitle' => 'Pole k exportu',
+        'ExportFieldsTip' => 'Vyber pole k exportu',
+        'ExportWithPictures' => 'Zkopírovat obrázky do podadresáře',
+
+        'ImportListTitle' => 'Import dalšího seznamu filmů',
+        'ImportExportFile' => 'Soubor',
+        'ImportExportSave' => 'Prosím vyberte soubor',
+        'ImportExportFieldsUnused' => 'Nepoužité pole',
+        'ImportExportFieldsUsed' => 'Použité pole',
+        'ImportExportFieldsFill' => 'Přidat vše',
+        'ImportExportFieldsClear' => 'Odebrat vše',
+        'ImportExportFieldsEmpty' => 'Musíte vybrat alespoň jedno pole',
+        'ImportExportFileEmpty' => 'Musíte zadat jméno souboru',
+        'ImportFieldsTitle' => 'Pole k importu',
+        'ImportFieldsTip' => 'Vyberte pole k importu',
+        'ImportNewList' => 'Vytvořit novou kolekci',
+        'ImportCurrentList' => 'Přidat do stávojící kolekce',
+        'ImportDropError' => 'Při otevírání souboru se vyskytl problém. Znovu se načte předchozí seznam.',
+
+        'FileOverwrite' => 'Tento soubor již existuje. Chcete jej přepsat?',
+
+        'PanelSearchButton' => 'Stáhnout Informace',
+        'PanelSearchTip' => 'Hledá informace o tomto filmu na webu',
+        'PanelSeenYes' => 'Viděl',
+        'PanelSeenNo' => 'Neviděl',
+        'PanelImageTip' => 'Pro výběr jiného obrázku klikněte na obrázek. Pod pravým tlačítkem je více voleb.',
+        'PanelImageTitle' => 'Vyberte obrázek',
+        'PanelTrailerTitle' => 'Vyberte soubor',
+
+        'PanelRemove' =>'Odstranit',
+        'PanelClear' =>'Vyčistit',
+        'PanelWeb' => 'Zobrazit informace',
+        'PanelWebTip' => 'Zobrazí informace o filmu na webu',
+        'PanelRemoveTip' => 'Odstraní stávající film',
+
+        'PanelDateSelect' => 'Vyberte datum',
+        'PanelNobody' => 'Nikomu',
+        'PanelUnknown' => 'Neznámo',
+
+        'PanelReturned' => 'Film vrácen',
+        'PanelReturnDate' => 'Datum vrácení',
+        'PanelLendedYes' => 'Půjčeno',
+        'PanelLendedNo' => 'Dostupné',
+
+        'CheckUndef' => 'Nezáleží',
+        'CheckYes' => 'Ano',
+        'CheckNo' => 'Ne',
+
+        'ToolbarAll' => 'Zobrazit vše',
+        'ToolbarAllTooltip' => 'Zobrazí všechny filmy',
+        
+        'PluginsTitle' => 'Hledat film',
+        'PluginsFrame' => 'Hledat na serveru',
+        'PluginsLogo' => 'Logo',
+        'PluginsName' => 'Jméno',
+        'PluginsAuthor' => 'Autor',
+        'PluginsLang' => 'Jazyk',
+        'PluginsUseSite' => 'Použít vybraný server pro další hledání',
+
+        'BorrowersTitle' => 'Konfigurace dlužníků',
+        'BorrowersName' => 'Jméno',
+        'BorrowersEmail' => 'E-mail',
+        'BorrowersAdd' => 'Přidat',
+        'BorrowersRemove' => 'Odebrat',
+        'BorrowersEdit' => 'Editace',
+        'BorrowersTemplate' => 'Šablona mailu',
+        'BorrowersSubject' => 'Předmět mailu',
+        'BorrowersNotice1' => '%1 bude nahrazen jménem dlužníka',
+        'BorrowersNotice2' => '%2 bude nahrazen názvem filmu',
+        'BorrowersNotice3' => '%3 bude nahrazen datem výpujčky',
+
+        'BorrowedTitle' => 'Půjčené filmy',
+        'BorrowedItem' => 'Film',
+        'BorrowedName' => 'Dlužník',
+        'BorrowedDate' => 'Od',
+
+        'MailTitle' => 'Poslat e-mail',
+        'MailFrom' => 'Od: ',
+        'MailTo' => 'Komu: ',
+        'MailSubject' => 'Předmět: ',
+        'MailSmtpError' => 'Problém s připojením k SMTP serveru',
+        'MailSendmailError' => 'Problém se spuštěním sendmailu',
+
+        'SearchTooltip' => 'Prohledává všechny filmy',
+        'SearchTitle' => 'Hledání filmů',
+
+        'RenameTitle' => 'Editace žánrů',
+        'RenameOld' => 'Současné jméno',
+        'RenameNew' => 'Nové jméno',
+        
+        'ImportWindowTitle' => 'Vyberte pole k importu',
+        'ImportViewPicture' => 'Zobrazit obrázek',
+        'ImportSelectAll' => 'Vybrat vše',
+        'ImportSelectNone' => 'Nevybírat nic',
+
+        'MultiSiteTitle' => 'Pro hledání použít tyto servery',
+        'MultiSiteUnused' => 'Nepoužité servery',
+        'MultiSiteUsed' => 'Použité servery',
+        'MultiSiteLang' => 'Vybrat české servery',
+        'MultiSiteEmptyError' => 'Máte prázdný seznam serverů',
+        'MultiSiteClear' => 'Vymazat seznam',
+        
+        'DisplayOptionsTitle' => 'Zobrazit položky',
+        'DisplayOptionsAll' => 'Vybrat vše',
+        'DisplayOptionsActions' => 'Dolní tlačítka',
+        'DisplayOptionsSearch' => 'Stáhnout informace',
+
+        'GenresTitle' => 'Konverze žánrů',
+        'GenresCategoryName' => 'Použít žánr',
+        'GenresCategoryMembers' => 'Nahradit žánr',
+        'GenresLoad' => 'Nahrát seznam',
+        'GenresExport' => 'Uložit seznam do souboru',
+        'GenresModify' => 'Upravit konverzi',
+    );
+}
+1;

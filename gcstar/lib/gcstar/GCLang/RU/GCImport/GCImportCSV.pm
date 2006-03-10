@@ -1,5 +1,5 @@
 {
-    package GCLang::EN::GCImport::GCImportCSV;
+    package GCLang::RU::GCImport::GCImportCSV;
 
     use utf8;
 ###################################################

@@ -1,5 +1,5 @@
 {
-    package GCLang::EN::GCModels::GCbooks;
+    package GCLang::RU::GCModels::GCbooks;
 
     use utf8;
 ###################################################

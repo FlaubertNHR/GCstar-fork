@@ -1,0 +1,87 @@
+{
+    package GCLang::PL::GCModels::GCfilms;
+
+    use utf8;
+###################################################
+#
+#  Copyright 2005 Tian
+#
+#  This file is part of GCfilms.
+#
+#  GCfilms is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCfilms is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCfilms; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+    
+    use strict;
+    use base 'Exporter';
+
+    our @EXPORT = qw(%lang);
+
+    our %lang = (
+    
+        Description => 'Movies collection',
+        Items => 'Filmy',
+        NewItem => 'Nowy film',
+    
+    
+        Id => 'Id',
+        Title => 'Tytuł',
+        Date => 'Data',
+        Time => 'Czas trwania',
+        Director => 'Reżyser',
+        Country => 'Kraj',
+        MinimumAge => 'Minimalny wiek',
+        Genre => 'Gatunek',
+        Image => 'Obraz',
+        Original => 'Oryginalny tytuł',
+        Actors => 'Obsada',
+        Comment => 'Komentarz',
+        Synopsis => 'Opis',
+        Seen => 'Oglądany',
+        Number => 'Płyt',
+        Rating => 'Ocena',
+        Format => 'Media',
+        Url => 'Strona internetowa',
+        Place => 'Lokalizacja',
+        Audio => 'Dźwięk',
+        Video => 'Format obrazu',
+        Trailer => 'Plik wideo',
+        Serie => 'Kolekcja',
+        Rank => 'Ranga',
+        Subtitles => 'Napisy',
+        Borrower => 'Dłużnik',
+        LendDate => 'Data pożyczenia',
+        History => 'Historia wypożyczania',
+
+        AgeUnrated => 'Bez ograniczeń wiekowych',
+        AgeAll => 'Bez ograniczeń',
+        AgeParent => 'Ochrona rodzicielska',
+
+        GroupMain => 'Główne pozycje',
+        GroupInfo => 'Główny',
+        GroupDetails => 'Szczegóły',
+        GroupLending => 'Pożyczanie',
+
+        Information => 'Informacja',
+        Languages => 'Języki',
+        Encoding => 'Dekodowanie',
+
+        FilterAudienceAge => 'Widownia',
+        FilterSeenNo => 'Nie oglądane',
+        FilterRatingSelect => 'Notowanie Większe od...',
+     );
+}
+
+1;

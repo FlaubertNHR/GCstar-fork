@@ -1,5 +1,5 @@
 {
-    package GCLang::EN::GCExport::GCExportSQL;
+    package GCLang::RU::GCExport::GCExportSQL;
 
     use utf8;
 ###################################################

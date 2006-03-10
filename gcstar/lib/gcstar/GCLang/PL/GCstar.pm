@@ -1,0 +1,350 @@
+{
+    package GCLang::PL;
+
+    use utf8;
+###################################################
+#
+#  Copyright 2005 Tian
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+    
+    use strict;
+    use base 'Exporter';
+
+    our @EXPORT = qw(%lang);
+
+    our %lang = (
+
+        'LangName' => 'Polski',
+        
+        'Separator' => ': ',
+        
+        'Warning' => '<b>Ostrzeżenie</b>:
+        
+Informacje pobrane z internetu (za pomocą wtyczki 
+do wyszukiwania) są <b>tylko do użytku prywatnego</b>.
+
+Jakakolwiek dystrybucja pobranych danych bez
+autoryzacji, <b>zabroniona</b>.
+
+Aby dowiedzieć się skąd pochodzą dane pobrane
+można użyć <b>przycisku pod szczegółami</b>.',
+        
+        'AllItemsFiltered' => 'Brak filmów pasujących do filtru',
+        
+#Installation
+        'InstallDirInfo' => 'Instalacja w ',
+        'InstallMandatory' => 'Pakiety wymagane',
+        'InstallOptional' => 'Pakiety opcjonalne',
+        'InstallErrorMissing' => 'Błąd : Następujące pakiety Perl, są wymagane: ',
+        'InstallPrompt' => 'Katalog główny dla instalacji [/usr/local]: ',
+        'InstallEnd' => 'Koniec instalacji',
+        'InstallNoError' => 'Brak błędu',
+        'InstallLaunch' => 'Może być uruchomiona tylko jedna kopia',
+        'InstallDirectory' => 'Katalog główny',
+        'InstallTitle' => 'Instalacja GCstar',
+        'InstallDependencies' => 'Elementy',
+        'InstallPath' => 'Ścieżka',
+        'InstallOptions' => 'Opcje',
+        'InstallSelectDirectory' => 'Wybierz katalog główny dla programu',
+        'InstallWithClean' => 'Usuń pliku w katalogu instalacyjnym',
+        'InstallWithMenu' => 'Dodaj GCstar do Menu aplikacji',
+        'InstallNoPermission' => 'Błąd: Nie masz uprawnień do zapisywania w wybranym katalogu',
+        'InstallMissingMandatory' => 'Brakuje wymaganych elementów. Nie będziesz w stanie zainstalować GCstar dopuki ich nie zainstalujesz.',
+        'InstallMissingOptional' => 'Brakuje elementów opcjonalnych. Lista znajduje sie poniżej. Niektóre funkcje GCstar mogą nie działać, lub działać niepoprawnie.',
+        'InstallMissingNone' => 'Możesz kontynuować instalacje GCstar.',
+        'InstallOK' => 'OK',
+        'InstallMissing' => 'Brak',
+        'InstallMissingFor' => 'Brak',
+
+#Splash
+        'SplashInit' => 'Uruchamianie',
+        'SplashLoad' => 'Ładowanie Kolekcji',
+        'SplashDone' => 'Gotowe',
+
+#Menus
+        'MenuFile' => 'Plik',
+            'MenuNewList' => 'Nowa Kolekcja',
+            'MenuHistory' => 'Ostatnio używana Kolekcja',
+            'MenuLend' => 'Wyświetl Pożyczone Filmy',
+            'MenuImport' => 'Import',	
+            'MenuExport' => 'Eksport',
+    
+        'MenuEdit'  => 'Edycja',
+            'MenuDuplicate' => 'Kopiuj film',
+            'MenuEditDeleteCurrent' => 'Usuń Film',
+            'MenuEditLockItems' => 'Zablokuj Kolekcje',
+    
+        'MenuDisplay' => 'Filtr',
+            'MenuViewAllItems' => 'Pokaż wszystkie filmy',
+            'MenuSearchItems' => 'Szukaj',
+            'MenuNoFilter' => 'Wszystkie',
+    
+        'MenuConfiguration' => 'Ustawienia',
+            'MenuDisplayOptions' => 'Wyświetlane informacje',
+            'MenuBorrowers' => 'Dłużnicy',
+            'MenuGenresConversion' => 'Konwersja gatunków',
+            'MenuRename' => 'Edytuj gatunki',
+            
+        'MenuHelp' => 'Pomoc',
+            'MenuAbout' => 'O programie',
+    
+        'MenuNewWindow' => 'Pokaż film w nowym oknie',
+    
+        'DialogEnterNumber' => 'Please enter value',
+
+        'RemoveConfirm' => 'Czy naprawdę chcesz usunąć ten film?',
+        'NewItemTooltip' => 'Dodaj nowy film',
+        'NoItemFound' => 'Nie znaleziono filmu, czy chcesz przeszukać następną stronę?',
+        'OpenList' => 'Wybierz kolekcje',
+        'SaveList' => 'Gdzie mam zapisać kolekcje?',
+        'SaveListTooltip' => 'Zapisz kolekcje',
+        'SaveCurrentList' => 'Określ, gdzie mam zapisać kolekcje',
+        'PreferencesTooltip' => 'Ustaw swoje preferencje',
+        'ViewTooltip' => 'Zmień sposób wyświetlania kolekcji',
+        'PlayTooltip' => 'Odtwórz wideo połączone z filmem',
+
+        'StatusSearch' => 'Trwa wyszukiwanie...',
+        'StatusGetInfo' => 'Pobieranie informacji...',
+        'StatusGetImage' => 'Pobieranie zdjęcia...',
+                
+        'SaveError' => 'Nie mogę zapisać listy filmów. Sprawdź uprawnienia lub wolne miejsce na dysku.',
+        'OpenError' => 'Nie mogę odczytać listy filmów. Sprawdź uprawnienia.',
+        'ImageError' => 'Wybrany katalog dla obrazów jest niewłaściwy. Wybierz inny.',
+        'OptionsCreationError'=> 'Nie mogę stworzyć pliku konfiguracji: ',
+        'OptionsOpenError'=> 'Nie mogę otworzyć pliku konfiguracji: ',
+        'OptionsSaveError'=> 'Nie mogę zapisać pliku konfiguracji: ',
+        
+        'RandomTooltip' => 'Co by tu dziś obejrzeć ?',
+        'RandomError'=> 'Obejrzałeś wszystkie filmy',
+        'RandomEnd'=> 'Nie ma więcej filmów',
+        'RandomNextTip'=> 'Kolejna Propozycja',
+        'RandomOkTip'=> 'Wybierz ten film',
+        
+        'AboutTitle' => 'O programie',
+        'AboutDesc' => 'Katalog Filmów Gtk2',
+        'AboutVersion' => 'Wersja',
+        'AboutTeam' => 'Organizacja',
+        'AboutWho' => 'Tian: Project manager, Programmer
+Adolfo González : Programmer',
+        'AboutLicense' => 'Distributed under the terms of the GNU GPL
+Logos Copyright le Spektre
+http://le-spektre.org',
+        'AboutTranslation' => 'Tłumaczenie: kepin & zomers',
+        'AboutDesign' => 'Logo i webmaster: le Spektre',
+
+        'ToolbarRandom' => 'Dziś wieczór',
+        
+        'ResultsTitle' => 'Wybierz film',
+        'ResultsNextTip' => 'Szukaj na następnej stronie',
+        
+        'OptionsTitle' => 'Preferencje',
+        'OptionsBrowser' => 'Przeglądarka',
+        'OptionsPlayer' => 'Odtwarzacz multimedialny',
+        'OptionsImages' => 'Katalog obrazków',
+        'OptionsUseRelativePaths' => 'Używaj odpowiednich ścieżek dla obrazów',
+        'OptionsOrder' => 'Położenie',
+        'OptionsStatus' => 'Wyświetlaj pasek statusu',
+        'OptionsWarning' => 'Ostrzeżenie: Zmiany zostaną wprowadzone dopiero po ponownym uruchomieniu programu.',
+        'OptionsTabs' => 'Zakładki',
+        'OptionsAllInOne' => 'Wszystko w jednym',
+        'OptionsCompact' => 'Kompaktowy',
+        'OptionsReadOnly' => 'Tylko do odczytu',
+        'OptionsWebSite' => 'Strona GCstar',
+        'OptionsRemoveConfirm' => 'Potwierdzaj przed usunięciem filmu',
+        'OptionsAutoSave' => 'Auto zapis kolekcji',
+        'OptionsSplash' => 'Pokazuj logo przy uruchamianiu',
+        'OptionsImagesTitle' => 'Wybierz katalog',
+        'OptionsBrowserTitle' => 'Wybierz program który chcesz używać',
+		'OptionsPlugins' => 'Strona do pobierania danych',
+		'OptionsAskPlugins' => 'Pytaj (Wszystkie strony)',
+		'OptionsPluginsMulti' => 'Wiele stron',
+		'OptionsPluginsMultiAsk' => 'Pytaj (Wiele stron)',
+		'OptionsPluginsList' => 'Ustaw listę',
+        'OptionsAskImport' => 'Wybierz pola do importu',
+		'OptionsProxy' => 'Używaj proxy',
+        'OptionsLang' => 'Język',
+        'OptionsMain' => 'Główny',
+        'OptionsPaths' => 'Ścieżki',
+        'OptionsInternet' => 'Internet',
+        'OptionsConveniences' => 'Opcje',
+        'OptionsDisplay' => 'Wyświetl',
+        'OptionsToolbar' => 'Menu podręczne',
+        'OptionsToolbars' => {0 => 'Brak', 1 => 'Mało', 2 => 'Dużo'},
+        'OptionsToolbarPosition' => 'Pozycja',
+        'OptionsToolbarPositions' => {0 => 'Góra', 1 => 'Dół', 2 => 'Lewa', 3 => 'Prawa'},
+        'OptionsView' => 'Wyświetlanie',
+        'OptionsViews' => {0 => 'Tekst', 1 => 'Obrazek', 2 => 'Szczegółowy'},
+        'OptionsColumns' => 'Kolumny',
+        'OptionsMailer' => 'E-mailer',
+        'OptionsSMTP' => 'Serwer',
+        'OptionsFrom' => 'Twój adres e-mail',
+        'OptionsTransform' => 'Umieszczaj artykuły na końcu',
+        'OptionsArticles' => 'Artykuły',
+        'OptionsSearchStop' => 'Zezwalaj na zatrzymanie szukania',
+        'OptionsAlwaysOriginal' => 'Używaj głównego tytułu jako tytułu oryginalnego',
+        'OptionsHistory' => 'Rozmiar historii',
+        'OptionsClearHistory' => 'Czyść historie',
+		'OptionsStyle' => 'Skin',
+        'OptionsDontAsk' => 'Nie pytaj więcej',
+
+        'ImagesOptionsButton' => 'Ustawienia',
+        'ImagesOptionsTitle' => 'Ustawienia listy obrazków',
+        'ImagesOptionsSelectColor' => 'Wybierz kolor',
+        'ImagesOptionsBg' => 'Tło',
+        'ImagesOptionsBgPicture' => 'Obrazek jako tło',
+        'ImagesOptionsFg'=> 'Zaznaczenie',
+        'ImagesOptionsBgTooltip' => 'Zmień kolor tła',
+        'ImagesOptionsFgTooltip'=> 'Zmień kolor zaznaczenia',
+        'ImagesOptionsSizeLabel' => 'Rozmiar',
+        'ImagesOptionsSizeList' => {0 => 'Bardzo mały', 1 => 'Mały', 2 => 'Średni', 3 => 'Duży', 4 => 'Ogromny'},
+        'ImagesOptionsSizeTooltip' => 'Wybierz rozmiar obrazka',
+		        
+        'DetailedOptionsTitle' => 'Ustawienia dokładnej listy',
+        'DetailedOptionsImageSize' => 'Rozmiar obrazków',
+        'DetailedOptionsGroupItems' => 'Group items by',
+        'DetailedOptionsOrderItems' => 'Ordered by',
+		'DetailedOptionsFields' => 'Wybierz wyświetlane pola',
+
+        'ExtractButton' => 'Informacje',
+        'ExtractTitle' => 'Informacja o pliku wideo',
+        'ExtractSize' => 'Rozmiar',
+        'ExtractLength' => 'Czas trwania (minuty)',
+        'ExtractType' => 'Format obrazu',
+        'ExtractAudioEncoding' => 'Format dźwięku',
+        'ExtractImport' => 'Używaj wartości',
+
+        'ExportTitle' => 'Eksportuj listę filmów',
+        'ExportFilter' => 'Eksportuj tylko wyświetlane filmy',
+        'ExportFieldsTitle' => 'Pola do eksportowania',
+        'ExportFieldsTip' => 'Wybierz pola, które chcesz wyeksportować',
+        'ExportWithPictures' => 'Kopiuj obrazy do podkatalogu',
+
+        'ImportListTitle' => 'Importuj inną listę filmów',
+        'ImportExportFile' => 'Plik',
+        'ImportExportSave' => 'Wybierz plik, który chcesz użyć',
+        'ImportExportFieldsUnused' => 'Nieużywane pola',
+        'ImportExportFieldsUsed' => 'Używane pola',
+        'ImportExportFieldsFill' => 'Dodaj wszystkie',
+        'ImportExportFieldsClear' => 'Usuń wszystkie',
+        'ImportExportFieldsEmpty' => 'Musisz zaznaczyć chociaż jedno pole',
+        'ImportExportFileEmpty' => 'Musisz określić nazwę pliku',
+        'ImportFieldsTitle' => 'Pola do zaimportowania',
+        'ImportFieldsTip' => 'Wybierz pola, które chcesz zaimportować',
+        'ImportNewList' => 'Stwórz nową kolekcje',
+        'ImportCurrentList' => 'Dodaj do aktualnej kolekcji',
+        'ImportDropError' => 'Jeden lub więcej z ładowanych plików spowodował błąd. Poprzednia lista zostanie przywrócona.',
+
+        'FileOverwrite' => 'Plik już istnieje. Czy chcesz go zastąpić?',
+
+        'PanelSearchButton' => 'Pobierz informacje',
+        'PanelSearchTip' => 'Szukaj w internecie informacji o tym tytule',
+        'PanelSeenYes' => 'Przeglądane',
+        'PanelSeenNo' => 'Nie przeglądane',
+        'PanelImageTip' => 'Kliknij na zdjęciu aby wybrać inne.',
+        'PanelImageTitle' => 'Wybierz zdjęcie',
+        'PanelTrailerTitle' => 'Wybierz plik',
+
+        'PanelRemove' =>'Usuń',
+        'PanelClear' =>'Wyczyść',
+        'PanelWeb' => 'Sprawdź informacje',
+        'PanelWebTip' => 'Sprawdź informacje w sieci, o tym filmie',
+        'PanelRemoveTip' => 'Usuń wybrany film',
+
+        'PanelDateSelect' => 'Wybierz datę',
+        'PanelNobody' => 'Nikt',
+        'PanelUnknown' => 'Nieznany',
+
+        'PanelReturned' => 'Zwrócony Film',
+        'PanelReturnDate' => 'Data zwrotu',
+        'PanelLendedYes' => 'Pożyczone',
+        'PanelLendedNo' => 'Dostępne',
+
+        'CheckUndef' => 'Oba',
+        'CheckYes' => 'Tak',
+        'CheckNo' => 'Nie',
+
+        'ToolbarAll' => 'Zobacz wszystkie',
+        'ToolbarAllTooltip' => 'Zobacz wszystkie filmy',
+        
+        'PluginsTitle' => 'Szukaj filmu',
+        'PluginsFrame' => 'Szukaj strony',
+        'PluginsLogo' => 'Logo',
+        'PluginsName' => 'Nazwa',
+        'PluginsAuthor' => 'Autor',
+        'PluginsLang' => 'Język',
+        'PluginsUseSite' => 'Używaj wybranej strony w kolejnych wyszukiwaniach',
+
+        'BorrowersTitle' => 'Konfiguracja dłużnika',
+        'BorrowersName' => 'Nazwa',
+        'BorrowersEmail' => 'E-mail',
+        'BorrowersAdd' => 'Dodaj',
+        'BorrowersRemove' => 'Usuń',
+        'BorrowersEdit' => 'Edytuj',
+        'BorrowersTemplate' => 'Kopia e-mail',
+        'BorrowersSubject' => 'Temat e-mail',
+        'BorrowersNotice1' => '%1 - nazwa dłużnika',
+        'BorrowersNotice2' => '%2 - tytuł filmu',
+        'BorrowersNotice3' => '%3 - data wypożyczenia',
+
+        'BorrowedTitle' => 'Pożyczone filmy',
+        'BorrowedItem' => 'Filmy',
+        'BorrowedName' => 'Dłużnik',
+        'BorrowedDate' => 'Od',
+
+        'MailTitle' => 'Wyślij e-mail',
+        'MailFrom' => 'Od: ',
+        'MailTo' => 'Do: ',
+        'MailSubject' => 'Temat: ',
+        'MailSmtpError' => 'Problem z serwerem SMTP',
+        'MailSendmailError' => 'Błąd załadowania funkcji sendmail',
+
+        'SearchTooltip' => 'Szukaj w wszystkich filmach',
+        'SearchTitle' => 'Szukanie filmu',
+
+        'RenameTitle' => 'Edytuj gatunek',
+        'RenameOld' => 'Aktualna nazwa',
+        'RenameNew' => 'Nowa nazwa',
+        
+        'ImportWindowTitle' => 'Wybierz pola do importu',
+        'ImportViewPicture' => 'Zobacz obraz',
+        'ImportSelectAll' => 'Zaznacz wszystkie',
+        'ImportSelectNone' => 'Odznacz wszystkie',
+
+        'MultiSiteTitle' => 'Strony używane do wyszukiwania',
+        'MultiSiteUnused' => 'Nieużywane wtyczki',
+        'MultiSiteUsed' => 'Używane wtyczki',
+        'MultiSiteLang' => 'Wypełnij listę angielskimi wtyczkami',
+        'MultiSiteEmptyError' => 'Twoja lista stron jest pusta',
+        'MultiSiteClear' => 'Wyczyść list',
+        
+        'DisplayOptionsTitle' => 'Pozycje do wyświetlenia',
+        'DisplayOptionsAll' => 'Zaznacz wszystkie',
+        'DisplayOptionsActions' => 'Przyciski Akcji',
+        'DisplayOptionsSearch' => 'Przycisk Szukania',
+
+        'GenresTitle' => 'Konwersja gatunków',
+        'GenresCategoryName' => 'Użyj gatunku',
+        'GenresCategoryMembers' => 'Zastąp gatunek',
+        'GenresLoad' => 'Załaduj listę',
+        'GenresExport' => 'Zapisz listę do pliku',
+        'GenresModify' => 'Edytuj konwersje',
+    );
+}
+1;

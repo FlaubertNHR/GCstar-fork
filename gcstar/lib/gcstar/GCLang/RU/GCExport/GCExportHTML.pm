@@ -1,5 +1,5 @@
 {
-    package GCLang::EN::GCExport::GCExportHTML;
+    package GCLang::RU::GCExport::GCExportHTML;
 
     use utf8;
 ###################################################

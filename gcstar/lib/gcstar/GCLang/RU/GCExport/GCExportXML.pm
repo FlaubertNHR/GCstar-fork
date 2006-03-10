@@ -1,5 +1,5 @@
 {
-    package GCLang::EN::GCExport::GCExportXML;
+    package GCLang::RU::GCExport::GCExportXML;
 
     use utf8;
 ###################################################

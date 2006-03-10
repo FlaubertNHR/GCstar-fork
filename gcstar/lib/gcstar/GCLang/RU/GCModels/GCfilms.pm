@@ -1,5 +1,5 @@
 {
-    package GCLang::EN::GCModels::GCfilms;
+    package GCLang::RU::GCModels::GCfilms;
 
     use utf8;
 ###################################################

@@ -1,5 +1,5 @@
 {
-    package GCLang::EN;
+    package GCLang::RU;
 
     use utf8;
 ###################################################
@@ -79,7 +79,7 @@
         'SplashDone' => 'Всё готово',
 
 #Menus
-        'MenuMovies' => '_Файл',
+        'MenuFile' => '_Файл',
             'MenuNewList' => '_Новая коллекция',
             'MenuHistory' => '_Последние коллеции',
             'MenuLend' => 'Показать фильмы на _Руках',
