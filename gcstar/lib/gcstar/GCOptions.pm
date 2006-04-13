@@ -223,14 +223,10 @@ useRelativePaths=0
         $self->{columns} = $self->{options}->columns;
 
         $self->{options}->toolbar(1) if ! $self->{options}->exists('toolbar');
-        $self->{toolbar}->set_active($self->{options}->toolbar);
-        $self->{toolbarOption}->remove_menu;
-        $self->{toolbarOption}->set_menu($self->{toolbar});
+        $self->{toolbarOption}->set_history($self->{options}->toolbar);
 
         $self->{options}->toolbarPosition(0) if ! $self->{options}->exists('toolbarPosition');
-        $self->{toolbarPosition}->set_active($self->{options}->toolbarPosition);
-        $self->{toolbarPositionOption}->remove_menu;
-        $self->{toolbarPositionOption}->set_menu($self->{toolbarPosition});
+        $self->{toolbarPositionOption}->set_history($self->{options}->toolbarPosition);
 
         $self->{options}->view(0) if ! $self->{options}->exists('view');
         $self->{viewOption}->set_history($self->{options}->view);
@@ -302,8 +298,8 @@ useRelativePaths=0
         $self->{model}->{preferences}->details($self->{model}->{commonFields}->{title})
             if ! $self->{model}->{preferences}->exists('details');
         $self->{details} = $self->{model}->{preferences}->details;
-        $self->{options}->groupMovies(1) if ! $self->{options}->exists('groupMovies');
-        $self->{groupMovies} = $self->{options}->groupMovies;
+        $self->{options}->groupItems(1) if ! $self->{options}->exists('groupItems');
+        $self->{groupItems} = $self->{options}->groupItems;
         
         $self->{model}->{preferences}->groupBy($self->{model}->{options}->{defaults}->{groupby})
             if ! $self->{model}->{preferences}->exists('groupBy');
@@ -362,14 +358,7 @@ useRelativePaths=0
                 last if $GCLang::langs{$_}->{LangName} eq $lang;
             }
             
-            my $order = $self->{orderOption}->child->get_label;
-            my $i = 0;
-            foreach (@{$self->{orders}})
-            {
-                $self->{options}->order($i);
-                last if $_ eq $order;
-                $i++;
-            }
+            $self->{options}->order($self->{orderOption}->get_history);
             
 	        my $style = $self->{styleOption}->child->get_label;
             foreach (keys %GCStyle::styles)
@@ -378,27 +367,12 @@ useRelativePaths=0
                 last if $GCStyle::styles{$_}->{name} eq $style;
             }
             	
-	        my %toolbars = %{$self->{parent}->{lang}->{OptionsToolbars}};
-	        foreach my $i (0..(scalar(keys %toolbars) - 1))
-	        {
-	            $self->{options}->toolbar($i);
-	            last if $toolbars{$i} eq $self->{toolbarOption}->child->get_label;
-	        }
+            $self->{options}->toolbar($self->{toolbarOption}->get_history);
 
-	        my %toolbarPositions = %{$self->{parent}->{lang}->{OptionsToolbarPositions}};
-	        foreach my $i (0..(scalar(keys %toolbarPositions) - 1))
-	        {
-	            $self->{options}->toolbarPosition($i);
-	            last if $toolbarPositions{$i} eq $self->{toolbarPositionOption}->child->get_label;
-	        }
+            $self->{options}->toolbarPosition($self->{toolbarPositionOption}->get_history);
 
             my $currentView = $self->{options}->view;
-            my %views = %{$self->{parent}->{lang}->{OptionsViews}};
-	        foreach my $i (0..(scalar(keys %views) - 1))
-	        {
-	            $self->{options}->view($i);
-	            last if $views{$i} eq $self->{viewOption}->child->get_label;
-	        }
+            $self->{options}->view($self->{viewOption}->get_history);
             
             my $currentColumns = $self->{options}->columns;
             my $currentImgSize = $self->{options}->listImgSize;
@@ -407,9 +381,9 @@ useRelativePaths=0
             my $currentFg = $self->{options}->listFgColor;
             my $currentBgPicture = $self->{options}->listBgPicture;
             my $currentDetails = $self->{model}->{preferences}->details;
-            my $currentGroupMovies = $self->{options}->groupMovies;
+            my $currentGroupItems = $self->{options}->groupItems;
             my $currentGroupBy = $self->{model}->{preferences}->groupBy;
-            my $currentOrderBy = $self->{model}->{preferences}->groupBy;
+            my $currentOrderBy = $self->{model}->{preferences}->orderBy;
             $self->{options}->columns($self->{columns});
             $self->{options}->listImgSize($self->{listImgSize});
             $self->{options}->listImgSkin($self->{listImgSkin});
@@ -417,9 +391,20 @@ useRelativePaths=0
             $self->{options}->listFgColor($self->{mlfg});
             $self->{options}->listBgPicture($self->{listBgPicture});
             $self->{model}->{preferences}->details($self->{details});
-            $self->{options}->groupMovies($self->{groupMovies});
+            $self->{options}->groupItems($self->{groupItems});
             $self->{model}->{preferences}->groupBy($self->{groupBy});
             $self->{model}->{preferences}->orderBy($self->{orderBy});
+            
+            if (
+                 ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
+                 ||
+                 ($currentOrderBy ne $self->{model}->{preferences}->orderBy)
+               )
+            {
+                $self->{parent}->{items}->setSerieFields($self->{model}->{preferences}->groupBy,
+                                                         $self->{model}->{preferences}->orderBy);
+            }
+            
             
             if (
                  ($currentView != $self->{options}->view)
@@ -450,17 +435,15 @@ useRelativePaths=0
                       ||
                       ($currentDetails ne $self->{model}->{preferences}->details)
                       ||
-                      ($currentGroupMovies != $self->{options}->groupMovies)
+                      ($currentGroupItems != $self->{options}->groupItems)
                       ||
-                      ($currentGroupBy != $self->{model}->{preferences}->groupBy)
+                      ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
                       ||
-                      ($currentOrderBy != $self->{model}->{preferences}->orderBy)
+                      ($currentOrderBy ne $self->{model}->{preferences}->orderBy)
                     )
                  )
                )
             {
-                #$self->{parent}->setMoviesList($self->{options}->view,
-                #                               $self->{options}->columns);
                 $self->{parent}->setItemsList(0);
             }
 
@@ -550,13 +533,8 @@ useRelativePaths=0
     {
         my $self = shift;
         my $parent = $self->{parent};
-        
         my @tmpOptionsArray = split m/\|/, $self->{details};
-        for my $i (0..$#tmpOptionsArray)
-        {
-            $tmpOptionsArray[$i] = $parent->{items}->{fieldsInfo}->{$tmpOptionsArray[$i]}->{displayed};
-        }
-        
+
         my $fieldsDialog = new GCDetailedOptionsDialog($self,
                                                        \@tmpOptionsArray);
         
@@ -1016,9 +994,7 @@ useRelativePaths=0
         
         $self->{columns}->set_value($self->{parent}->{columns});
         
-        $self->{imgSize}->set_active($self->{parent}->{listImgSize});
-        $self->{imgSizeOption}->remove_menu;
-        $self->{imgSizeOption}->set_menu($self->{imgSize});
+        $self->{imgSizeOption}->set_history($self->{parent}->{listImgSize});
         
         my $idx = 0;
         foreach (@GCStyle::lists)
@@ -1026,9 +1002,7 @@ useRelativePaths=0
             last if $_ eq $self->{parent}->{listImgSkin};
             $idx++;
         }
-        $self->{style}->set_active($idx);
-        $self->{optionStyle}->remove_menu;
-        $self->{optionStyle}->set_menu($self->{style});
+        $self->{optionStyle}->set_history($idx);
         
         $self->{listBgPicture}->set_active($self->{parent}->{listBgPicture});
         $self->activateColors(! $self->{parent}->{listBgPicture});
@@ -1042,12 +1016,7 @@ useRelativePaths=0
         
         $self->{parent}->{columns} = $self->{columns}->get_value;
         
-        my %sizes = %{$self->{parent}->{lang}->{ImagesOptionsSizeList}};
-        foreach my $i (0..(scalar(keys %sizes) - 1))
-        {
-            $self->{parent}->{listImgSize} = $i;
-            last if $sizes{$i} eq $self->{imgSizeOption}->child->get_label;
-        }
+        $self->{parent}->{listImgSize} = $self->{imgSizeOption}->get_history;
 
         $self->{parent}->{listImgSkin} = $self->{optionStyle}->child->get_label;
         $self->{parent}->{mlbg} = $self->{mlbg};
@@ -1191,7 +1160,7 @@ useRelativePaths=0
 }
 
 {
-    # Class used to let user select images options
+    # Class used to let user select detailed options
     package GCDetailedOptionsDialog;
     use GCDialogs;
     use base "GCFieldsSelectionDialog";
@@ -1200,12 +1169,10 @@ useRelativePaths=0
     {
         my $self = shift;
         
-        $self->{imgSize}->set_active($self->{parent}->{listImgSize});
-        $self->{imgSizeOption}->remove_menu;
-        $self->{imgSizeOption}->set_menu($self->{imgSize});
+        $self->{imgSizeOption}->set_history($self->{parent}->{listImgSize});
         
-        $self->{groupMovies}->set_active($self->{parent}->{groupMovies});
-        $self->{groupOptions}->set_sensitive($self->{groupMovies}->get_active);
+        $self->{groupItems}->set_active($self->{parent}->{groupItems});
+        $self->{groupOptions}->set_sensitive($self->{groupItems}->get_active);
 
         my $i = 0;
         foreach (@{$self->{fields}})
@@ -1213,9 +1180,7 @@ useRelativePaths=0
             last if ($_ eq $self->{parent}->{groupBy});
             $i++;
         }
-        $self->{groupByMenu}->set_active($i);
-        $self->{groupByOption}->remove_menu;
-        $self->{groupByOption}->set_menu($self->{groupByMenu});
+        $self->{groupByOption}->set_history($i);
 
         $i = 0;
         foreach (@{$self->{fields}})
@@ -1223,39 +1188,21 @@ useRelativePaths=0
             last if ($_ eq $self->{parent}->{orderBy});
             $i++;
         }
-        $self->{orderByMenu}->set_active($i);
-        $self->{orderByOption}->remove_menu;
-        $self->{orderByOption}->set_menu($self->{orderByMenu});
+        $self->{orderByOption}->set_history($i);
     }
     
     sub saveValues
     {
         my $self = shift;
         
-        my %sizes = %{$self->{parent}->{lang}->{ImagesOptionsSizeList}};
-        foreach my $i (0..(scalar(keys %sizes) - 1))
-        {
-            $self->{parent}->{listImgSize} = $i;
-            last if $sizes{$i} eq $self->{imgSizeOption}->child->get_label;
-        }
+        $self->{parent}->{listImgSize} = $self->{imgSizeOption}->get_history;
 
-        $self->{parent}->{groupMovies} = (($self->{groupMovies}->get_active) ? 1 : 0);
+        $self->{parent}->{groupItems} = (($self->{groupItems}->get_active) ? 1 : 0);
 
         my $i = 0;
-        foreach (@{$self->{fieldsLabel}})
-        {
-            last if ($_ eq $self->{groupByOption}->child->get_label);
-            $i++;
-        }
-        $self->{parent}->{groupBy} = $self->{fields}->[$i];
+        $self->{parent}->{groupBy} =  $self->{fields}->[$self->{groupByOption}->get_history];
 
-        $i = 0;
-        foreach (@{$self->{fieldsLabel}})
-        {
-            last if ($_ eq $self->{orderByOption}->child->get_label);
-            $i++;
-        }
-        $self->{parent}->{orderBy} = $self->{fields}->[$i];
+        $self->{parent}->{orderBy} = $self->{fields}->[$self->{orderByOption}->get_history];
     }
     
     sub show
@@ -1274,12 +1221,13 @@ useRelativePaths=0
     
     sub new
     {
-        my ($proto, $parent, $preList) = @_;
+        my ($proto, $parent, $preIdList) = @_;
         my $class = ref($proto) || $proto;
         
         my $self  = $class->SUPER::new($parent,
                                        $parent->{lang}->{DetailedOptionsTitle},
-                                       $preList);
+                                       $preIdList,
+                                       1);
 
         bless ($self, $class);
 
@@ -1288,7 +1236,7 @@ useRelativePaths=0
         $tableLayout->set_col_spacings(12);
         $tableLayout->set_row_spacings(12);
 
-        $self->{groupMovies} = new Gtk2::CheckButton($parent->{lang}->{DetailedOptionsGroupMovies});
+        $self->{groupItems} = new Gtk2::CheckButton($parent->{lang}->{DetailedOptionsGroupItems});
         $self->{groupOptions} = new Gtk2::HBox(0,0);
         $self->{groupByOption} = new Gtk2::OptionMenu();
 		$self->{groupByMenu} = new Gtk2::Menu();
@@ -1302,7 +1250,7 @@ useRelativePaths=0
             $self->{groupByMenu}->append($item);
         }
         $self->{groupByOption}->set_menu($self->{groupByMenu}) ;
-        my $orderLabel = new Gtk2::Label($parent->{lang}->{DetailedOptionsOrderMovies});
+        my $orderLabel = new Gtk2::Label($parent->{lang}->{DetailedOptionsOrderItems});
         $self->{orderByOption} = new Gtk2::OptionMenu();
 		$self->{orderByMenu} = new Gtk2::Menu();
         foreach (@{$self->{fieldsLabel}})
@@ -1314,8 +1262,8 @@ useRelativePaths=0
         $self->{groupOptions}->pack_start($self->{groupByOption}, 0, 0, 0);
         $self->{groupOptions}->pack_start($orderLabel, 0, 0, 10);
         $self->{groupOptions}->pack_start($self->{orderByOption}, 0, 0, 0);
-        $self->{groupMovies}->signal_connect('clicked' => sub {
-            $self->{groupOptions}->set_sensitive($self->{groupMovies}->get_active);
+        $self->{groupItems}->signal_connect('clicked' => sub {
+            $self->{groupOptions}->set_sensitive($self->{groupItems}->get_active);
         });
         
         my $imgSizeLabel = new Gtk2::Label($parent->{lang}->{DetailedOptionsImageSize});
@@ -1330,7 +1278,7 @@ useRelativePaths=0
         }
         $self->{imgSizeOption}->set_menu($self->{imgSize}) ;
 
-        $tableLayout->attach($self->{groupMovies}, 1, 3, 0, 1, 'shrink', 'fill', 0, 0);
+        $tableLayout->attach($self->{groupItems}, 1, 3, 0, 1, 'shrink', 'fill', 0, 0);
         $tableLayout->attach($self->{groupOptions}, 3, 4, 0, 1, 'fill', 'fill', 0, 0);
         $tableLayout->attach($imgSizeLabel, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
         $tableLayout->attach($self->{imgSizeOption}, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
@@ -1398,8 +1346,7 @@ useRelativePaths=0
         unshift @{$self->{fields}}, 'searchButton';
         unshift @{$self->{fieldsInfo}->[0]->{items}},
                 {id => 'searchButton', label => 'Search'};
-        
-        #GCUtils::printStack;
+
         $self->{options}->displayed(('1|' x (scalar @{$self->{fields}})))
             if ! $self->{options}->exists('displayed');
           

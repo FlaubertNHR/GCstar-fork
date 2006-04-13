@@ -309,7 +309,7 @@ use strict;
         $self->{dialog}->date($self->{entry}->get_text);
         if ($self->{dialog}->show)
         {
-            $self->{dialog}->{entry}->set_text($self->{dialog}->date);
+            $self->{entry}->set_text($self->{dialog}->date);
         }
         $self->{parent}->showMe;
     }
@@ -1263,7 +1263,7 @@ use strict;
         {
     		foreach (@{$self->{'values'}})
             {
-                 last if $_->{value} eq $value;
+                last if $_->{value} eq $value;
                 $i++ if $i == $self->{separatorPosition};
                 $i++;
             }
@@ -1634,7 +1634,7 @@ use strict;
                 ($fieldsInfo->{$field}->{type} eq 'single list'))
             {
                 $self->{dynamicFilters}->{$field} = 1;
-                $self->checkFilter($field);
+                #$self->checkFilter($field);
             }
             elsif ($fieldsInfo->{$field}->{type} eq 'checkbox')
             {
@@ -1698,6 +1698,16 @@ use strict;
             $self->{'item'.$field}->show_all;
             
             push @{$self->{existingFilters}}, $self->{'item'.$field}
+        }
+    }
+    
+    sub refreshFilters
+    {
+        my $self = shift;
+        
+        foreach (keys %{$self->{dynamicFilters}})
+        {
+            $self->checkFilter($_);
         }
     }
     

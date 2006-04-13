@@ -82,7 +82,6 @@ my $VERSION = '6.0';
         
         #Adjust some settings
         #$self->{panel}->{frameAction}->hide;
-        #$self->{panel}->{expanderLang}->set_expanded(0);
         $self->{panel}->disableAutoUpdate;
 
         $self->set_default_size($parent->{options}->itemWindowWidth,$parent->{options}->itemWindowHeight);
@@ -128,7 +127,6 @@ my $VERSION = '6.0';
         $self->{panel} = new GCFormPanel($parent, $options);
         $self->{panel}->createContent($parent->{items});
         $self->{panel}->deactivate;
-        #$self->{panel}->{expanderLang}->set_expanded(0);
 
         my $scrollPanelItem = new Gtk2::ScrolledWindow;
         $scrollPanelItem->set_policy ('automatic', 'automatic');
@@ -202,9 +200,6 @@ my $VERSION = '6.0';
 
         $self->saveList if ($self->{options}->autosave) && ($self->{items}->{nbItems});
 	
-        $self->{options}->expandLang($self->{panel}->{expanderLang}->get_expanded ? 1 : 0)
-            if ($self->{panel}->{expanderLang});
-
 		my ($width, $height) = $self->get_size;	
 		$self->{options}->width($width);
 		$self->{options}->height($height);
@@ -269,8 +264,6 @@ my $VERSION = '6.0';
         $self->{menubar}->{menuEditLockItemsItem}->set_active(0);
         
         my $info = $self->{items}->getEmptyInfo;
-        $info->{title} = $self->{model}->getDisplayedText('NewItem');
-        $info->{seen} = 0;
         $self->addItem($info, 1);
     }
 
@@ -283,9 +276,9 @@ my $VERSION = '6.0';
         my $needReload = 0;
         my $info = $self->{panel}->getAsHash;
 
-        if ($info->{$self->{items}->{collectionField}})
+        if ($info->{$self->{items}->{serieField}})
         {
-            $info->{$self->{items}->{rankField}} = $self->{items}->getMaxRank($info->{$self->{items}->{collectionField}}) + 1;
+            $info->{$self->{items}->{rankField}} = $self->{items}->getMaxRank($info->{$self->{items}->{serieField}}) + 1;
             $needReload = 1;
         }
         $self->addItem($info, 1);
@@ -310,7 +303,7 @@ my $VERSION = '6.0';
         $self->newItem;
         my $info = $plugin->loadUrl($url);
         $self->restoreCursor;
-        return if ! $info->{title};        
+        return if ! $info->{$self->{model}->{commonFields}->{title}};        
         $self->addItem($info, 0);
     }
     
@@ -553,8 +546,8 @@ my $VERSION = '6.0';
             }
         }
 
-        $info->{original} = $info->{title} if (!$info->{original}) && ($self->{options}->alwaysOriginal);
-        $info->{image} = '' if $info->{image} eq 'empty';        
+        #$info->{original} = $info->{title} if (!$info->{original}) && ($self->{options}->alwaysOriginal);
+        #$info->{image} = '' if $info->{image} eq 'empty';        
         
         if ($self->{options}->askImport)
         {
@@ -1277,15 +1270,16 @@ my $VERSION = '6.0';
     sub display
     {
         my ($self, $idx) = @_;
-        $self->{items}->display($idx);
+        return $self->{items}->display($idx);
     }
     
     sub displayInWindow
      {
         my ($self, $idx, $random) = @_;
 
-        my $title = $self->{items}->{itemArray}[$idx]->{title};
-        $title = $self->{items}->currentTitle if $idx == undef;
+        #my $title = $self->{items}->{itemArray}[$idx]->{$self->{model}->{commonFields}->{title}};
+        #$title = $self->{items}->currentTitle if $idx == undef;
+        my $title = $self->{items}->getTitle($idx);
 
         my $window;
         if ($random)
@@ -1303,8 +1297,8 @@ my $VERSION = '6.0';
                           $self->{previousWindowPosition}->{y});
         }
 
-        my @borrowers = split m/\|/, $self->{options}->borrowers;
-        $window->{panel}->setBorrowers(\@borrowers);
+        #my @borrowers = split m/\|/, $self->{options}->borrowers;
+        $window->{panel}->setBorrowers;
         $window->{panel}->disableBorrowerChange;
 
         $self->{items}->displayInPanel($window->{panel}, $idx);
@@ -2027,8 +2021,6 @@ my $VERSION = '6.0';
     {
         my $self = shift;
 
-        $self->{options}->expandLang(1) if !$self->{options}->exists('expandLang');
-
         if ($self->{options}->order >= 3)
         {
             #Read Only or Web Site layout
@@ -2053,8 +2045,6 @@ my $VERSION = '6.0';
         }
 
         
-#        $self->{options}->expandLang($self->{panel}->{expanderLang}->get_expanded ? 1 : 0)
-#            if ($self->{panel}->{expanderLang});
         $self->{items}->updateCurrent;
         $self->{scrollPanelItem}->remove($self->{scrollPanelItem}->get_child);
         $self->{panel}->destroy;
@@ -2204,8 +2194,8 @@ my $VERSION = '6.0';
     {
         my $self = shift;
 
-        my @borrowers = split m/\|/, $self->{options}->borrowers;
-        $self->{panel}->setBorrowers(\@borrowers);
+        #my @borrowers = split m/\|/, $self->{options}->borrowers;
+        $self->{panel}->setBorrowers;
     }
     
     sub checkView

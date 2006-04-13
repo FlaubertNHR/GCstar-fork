@@ -85,8 +85,24 @@ use GCPlugins;
     {
         my ($self, $id) = @_;
         my @result;
-        push @result, {displayed => $self->getDisplayedText($_->{displayed}), value => $_->{content}}
-           foreach (@{$self->{collection}->{options}->{'values'}->{$id}->{value}});
+        if ($id eq $self->{commonFields}->{borrower}->{name})
+        {
+            @result = (
+                        {value => '', displayed => ''},
+                        {value => 'none', displayed => $self->getDisplayedText('PanelNobody')}
+                      );
+            my @borrowers = split m/\|/, $self->{parent}->{options}->borrowers;
+            foreach (@borrowers)
+            {
+                push @result, {value => $_, displayed => $_};
+            }
+            push @result, {value => 'unkonwn', displayed => $self->getDisplayedText('PanelUnknown')};
+        }
+        else
+        {
+            push @result, {displayed => $self->getDisplayedText($_->{displayed}), value => $_->{content}}
+               foreach (@{$self->{collection}->{options}->{'values'}->{$id}->{value}});
+        }
         return \@result;
     }
 

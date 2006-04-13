@@ -51,7 +51,7 @@ my $firstYear = 1895;
     sub compareLessNumbers
     {
         my ($field, $value) = @_;
-        return 0 if !$field;
+        return 0 if !defined($field);
         return $field < $value;
     }
 
@@ -64,7 +64,7 @@ my $firstYear = 1895;
     sub compareLessOrEqualNumbers
     {
         my ($field, $value) = @_;
-        return 0 if !$field;
+        return 0 if !defined($field);
         return $field <= $value;
     }
     
@@ -77,7 +77,7 @@ my $firstYear = 1895;
     sub compareGreaterNumbers
     {
         my ($field, $value) = @_;
-        return 0 if !$field;
+        return 0 if !defined($field);
         return $field > $value;
     }
 
@@ -90,7 +90,7 @@ my $firstYear = 1895;
     sub compareGreaterOrEqualNumbers
     {
         my ($field, $value) = @_;
-        return 0 if !$field;
+        return 0 if !defined($field);
         return $field >= $value;
     }
 
@@ -331,6 +331,15 @@ use Gtk2;
              || ($self->{fieldsInfo}->{$_}->{type} eq 'single list'))
             {
                 $self->{$_}->setValues($self->{parent}->{panel}->{$_}->getValues);
+            }
+            elsif ($self->{fieldsInfo}->{$_}->{type} eq 'double list')
+            {
+                my @values;
+                foreach ($self->{parent}->{panel}->{$_}->getValues)
+                {
+                    push @values, $_->[0];
+                }
+                $self->{$_}->setValues(@values);
             }
         }
     }
@@ -584,7 +593,8 @@ use Gtk2;
                                                     $fieldsInfo->{$field}->{max});
                 }
                 elsif (($fieldsInfo->{$field}->{type} eq 'history text')
-                    || ($fieldsInfo->{$field}->{type} eq 'single list'))
+                    || ($fieldsInfo->{$field}->{type} eq 'single list')
+                    || ($fieldsInfo->{$field}->{type} eq 'double list'))
                 {
                     $self->{$field} = new GCHistoryText;
                 }

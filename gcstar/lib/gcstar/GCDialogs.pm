@@ -433,7 +433,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent->{lang}->{PanelLendDateSelect},
+        my $self  = $class->SUPER::new($parent->{lang}->{PanelDateSelect},
                               $parent,
                               [qw/modal destroy-with-parent/],
                               @GCDialogs::okCancelButtons
@@ -613,7 +613,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         }
         $self->{used}->select($newId);
     }
-    
+
     sub setListData
     {
         my ($self, $new) = @_;
@@ -631,7 +631,18 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         @{$self->{used}->{data}} = ();
         push @{$self->{used}->{data}}, $_ foreach (@{$self->{usedArray}});
     }
-           
+
+    sub setListFromIds
+    {
+        my ($self, $new) = @_;
+        my $count = scalar(@$new) - 1;
+        for my $i (0..$count)
+        {
+            $new->[$i] = $self->{fieldIdToName}->{$new->[$i]};
+        }
+        $self->setListData($new);
+    }
+
     sub clearList
     {
         my $self = shift;
@@ -777,7 +788,6 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         my @array;
         foreach (@{$list})
         {
-            #print "pushing ",$self->{fieldNameToId}->{$_}," for $_\n";
             push @array, $self->{fieldNameToId}->{$_};
         }
         $self->{parent}->{fields} = \@array;
@@ -798,7 +808,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
             
     sub new
     {
-        my ($proto, $parent, $title, $preList) = @_;
+        my ($proto, $parent, $title, $preList, $isIdList) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new(
                                 $parent,
@@ -820,16 +830,28 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $self->{hboxAction}->pack_start($clearButton,1,1,10);
         
         $self->{fieldNameToId} = {};
-        while (my ($key, $value) = each %{$self->{parent}->{parent}->{items}->{fieldsInfo}})
+
+        my $data = $self->{parent}->{parent}->{items};
+        my $model = $data->{model};
+        my $groups = $model->{groups};
+        while (my ($key, $value) = each %{$data->{fieldsInfo}})
         {
-            $self->{fieldNameToId}->{$value->{displayed}} = $key;
-            $self->{fieldIdToName}->{$key} = $value->{displayed};
+            my $displayed = $model->getDisplayedText($groups->{$value->{group}}->{label})
+                          . $model->getDisplayedText('Separator')
+                          . $value->{displayed};
+            $self->{fieldNameToId}->{$displayed} = $key;
+            $self->{fieldIdToName}->{$key} = $displayed;
         }
         
         $self->{scrollPanelUnused}->set_size_request(200,-1);
         $self->{scrollPanelUsed}->set_size_request(200,-1);        
         $self->fillList if ! $preList;
-        $self->setListData($preList) if $preList;
+        
+        if ($preList)
+        {
+            $self->setListData($preList) if !$isIdList;
+            $self->setListFromIds($preList) if $isIdList;
+        }
         $self->saveList(\@{$self->{usedArray}});
         return $self;
     }

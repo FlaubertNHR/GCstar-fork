@@ -14,10 +14,10 @@
 		</fields>
 	</options>
 	<groups>
-		<group identifier="main" label="GroupMain"/>
-		<group identifier="info" label="GroupInfo"/>
-		<group identifier="details" label="GroupDetails"/>
-		<group identifier="lending" label="GroupLending"/>
+		<group id="main" label="GroupMain"/>
+		<group id="info" label="GroupInfo"/>
+		<group id="details" label="GroupDetails"/>
+		<group id="lending" label="GroupLending"/>
 	</groups>
 	<fields>
 		<field value="id"

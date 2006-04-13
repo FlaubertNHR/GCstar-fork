@@ -87,13 +87,15 @@ use strict;
         $self->{fieldsInfo} = \%fieldsInfo;
         $self->{fieldsHistory} = \@fieldsHistory;
         
-        $self->{collectionField} = $self->{model}->{preferences}->groupBy;
+        $self->{serieField} = $self->{model}->{preferences}->groupBy;
         $self->{rankField} = $self->{model}->{preferences}->orderBy;
         $self->{idField} = $self->{model}->{commonFields}->{id};
         $self->{titleField} = $self->{model}->{commonFields}->{title};
         $self->{borrowerField} = $self->{model}->{commonFields}->{borrower}->{name};
         $self->{lendDateField} = $self->{model}->{commonFields}->{borrower}->{date};
         $self->{coverField} = $self->{model}->{commonFields}->{cover};
+
+        $self->restoreSort;
 
         $self->{parent}->notifyModelChange;
         #$self->{parent}->setItemsList(1);
@@ -133,11 +135,11 @@ use strict;
             $i++;
         }
 
-        foreach (@{$self->{model}->{groups}})
+        foreach (keys %{$self->{model}->{groups}})
         {
             push @$result, {
-                title => $self->{model}->getDisplayedText($_->{label}),
-                items => $groups{$_->{identifier}}
+                title => $self->{model}->getDisplayedText($self->{model}->{groups}->{$_}->{label}),
+                items => $groups{$_}
             };
         }
         
@@ -148,7 +150,8 @@ use strict;
     {
         my $self = shift;
         my $info = {};
-        $info->{$_} = $self->{fieldsInfo}->{$_}->{initValue} foreach (@{$self->{fields}});
+        $info->{$_} = $self->{model}->getDisplayedText($self->{fieldsInfo}->{$_}->{init})
+            foreach (@{$self->{fields}});
         return $info;
     }
 
@@ -171,12 +174,10 @@ use strict;
     {
         my $self = shift;
 
-        #GCUtils::printStack;
-
         return if $self->{currentItem} == -1;
-        my $oldTitle = $self->{itemArray}[$self->{currentItem}]->{title};
+        my $oldSortValue = $self->{itemArray}[$self->{currentItem}]->{$self->{currentSortField}};
 
-        my $idField = $self->{model}->{commonFields}->{id};
+        my $idField = $self->{idField};
 
         my $panelId = $self->{panel}->$idField;
         my $previousId = $self->{itemArray}[$self->{currentItem}]->{$idField};
@@ -184,7 +185,7 @@ use strict;
         if ($panelId &&
            ($panelId != $previousId))
         {
-		  $self->{itemArray}[$self->{currentItem}]->{id} = $self->{panel}->$idField;
+		  $self->{itemArray}[$self->{currentItem}]->{$idField} = $self->{panel}->$idField;
 		  $self->{maxId} = $panelId if ($panelId > $self->{maxId});
 		  $self->findMaxId if $previousId == $self->{maxId};
 		  $self->{currentId} = $panelId;
@@ -203,84 +204,82 @@ use strict;
             if ($self->{fieldsInfo}->{$field}->{hasHistory})
             {
                 $self->{panel}->{$field}->addHistory;
-#                my $tmp = $self->{panel}->$field;
-#                if ($self->addHistory($field, $tmp))
-#                {
-#                    $self->{panel}->setHistory($field, $self->getHistory($field));
-#                    if ($field eq 'type')
-#                    {
-#                        $self->{parent}->{menubar}->setTypes($self->getHistory('type'));
-#                    }
-#                    $self->{panel}->$field($tmp);
-#                }
             }
             $info->{$field} = $self->{panel}->$field;
             $self->{parent}->{menubar}->checkFilter($field);
         }
 
-        if (($previous->{$self->{collectionField}})
-         && (($previous->{$self->{collectionField}} != $info->{$self->{collectionField}})
-          || ($self->{minRanks}->{$previous->{$self->{collectionField}}} == $previous->{$self->{rankField}})
-          || ($self->{maxRanks}->{$previous->{$self->{collectionField}}} == $previous->{$self->{rankField}})))
+        if (($previous->{$self->{serieField}})
+         && (($previous->{$self->{serieField}} != $info->{$self->{serieField}})
+          || ($self->{minRanks}->{$previous->{$self->{serieField}}} == $previous->{$self->{rankField}})
+          || ($self->{maxRanks}->{$previous->{$self->{serieField}}} == $previous->{$self->{rankField}})))
         {
-            #Min or max rank has to be changed for previous collection
-            $self->findMinMaxForCollection($previous->{$self->{collectionField}});
+            #Min or max rank has to be changed for previous serie
+            $self->findMinMaxForSerie($previous->{$self->{serieField}});
         }
 
-        if (($info->{$self->{collectionField}})
-         && (($self->{minRanks}->{$info->{$self->{collectionField}}} > $info->{$self->{rankField}})
-          || ($self->{maxRanks}->{$info->{$self->{collectionField}}} < $info->{$self->{rankField}})))
+        if (($info->{$self->{serieField}})
+         && (($self->{minRanks}->{$info->{$self->{serieField}}} > $info->{$self->{rankField}})
+          || ($self->{maxRanks}->{$info->{$self->{serieField}}} < $info->{$self->{rankField}})))
         {
-            #Min or max rank has to be changed for new collection
-            $self->findMinMaxForCollection($info->{$self->{collectionField}});
+            #Min or max rank has to be changed for new serie
+            $self->findMinMaxForSerie($info->{$self->{serieField}});
         }
         
-        $self->{minRanks}->{$info->{$self->{collectionField}}} = $info->{$self->{rankField}}
-            if  $info->{$self->{collectionField}}
-            && ($info->{$self->{rankField}} < $self->{minRanks}->{$info->{$self->{collectionField}}});
-        $self->{maxRanks}->{$info->{$self->{collectionField}}} = $info->{$self->{rankField}}
-            if  $info->{$self->{collectionField}}
-            && ($info->{$self->{rankField}} > $self->{maxRanks}->{$info->{$self->{collectionField}}});
-                
-        if (($oldTitle ne $self->{itemArray}[$self->{currentItem}]->{title}) &&
-            ($self->{currentSortField} eq 'title'))
+        $self->{minRanks}->{$info->{$self->{serieField}}} = $info->{$self->{rankField}}
+            if  $info->{$self->{serieField}}
+            && ($info->{$self->{rankField}} < $self->{minRanks}->{$info->{$self->{serieField}}});
+        $self->{maxRanks}->{$info->{$self->{serieField}}} = $info->{$self->{rankField}}
+            if  $info->{$self->{serieField}}
+            && ($info->{$self->{rankField}} > $self->{maxRanks}->{$info->{$self->{serieField}}});
+
+        # TODO Minimize the case where we reload (e.g. Not needed if it doesn't change the
+        # item rank)
+        if ($oldSortValue ne $self->{itemArray}[$self->{currentItem}]->{$self->{currentSortField}})
         {
-            use locale;
-            my $current = $self->{itemArray}[$self->{currentItem}];
-            my $next = 0;
-            my $previous = 0;
-            
-            $next = $self->{itemArray}[$self->{currentItem} + 1]
-                if $self->{currentItem} < ($self->{nbItems} - 1);
- 
-            $previous = $self->{itemArray}[$self->{currentItem} - 1]
-                if $self->{currentItem} > 0;
- 
-            if (
-                 (
-                    $self->{nbItems} < 4
-                 ) ||
-                 (
-                   $next && $previous &&
-                   (
-                     ($self->compareItems($current, $previous) < 0) ||
-                     ($self->compareItems($current, $next) > 0)
-                   )
-                 ) ||
-                 (
-                    $next &&
-                    ($self->compareItems($current, $next) > 0)
-                 ) ||
-                 (
-                    $previous &&
-                    ($self->compareItems($current, $previous) < 0)
-                 )
-               )
-            {
-    		    $self->reloadList;
-    		    return 1;
-            }
+            $self->reloadList;
+            return 1;
         }
+
+#        if (($oldTitle ne $self->{itemArray}[$self->{currentItem}]->{title}) &&
+#            ($self->{currentSortField} eq $self->{titleField}))
+#        {
+#            use locale;
+#            my $current = $self->{itemArray}[$self->{currentItem}];
+#            my $next = 0;
+#            my $previous = 0;
+#            
+#            $next = $self->{itemArray}[$self->{currentItem} + 1]
+#                if $self->{currentItem} < ($self->{nbItems} - 1);
+# 
+#            $previous = $self->{itemArray}[$self->{currentItem} - 1]
+#                if $self->{currentItem} > 0;
+# 
+#            if (
+#                 (
+#                    $self->{nbItems} < 4
+#                 ) ||
+#                 (
+#                   $next && $previous &&
+#                   (
+#                     ($self->compareItems($current, $previous) < 0) ||
+#                     ($self->compareItems($current, $next) > 0)
+#                   )
+#                 ) ||
+#                 (
+#                    $next &&
+#                    ($self->compareItems($current, $next) > 0)
+#                 ) ||
+#                 (
+#                    $previous &&
+#                    ($self->compareItems($current, $previous) < 0)
+#                 )
+#               )
+#            {
+#    		    $self->reloadList;
+#    		    return 1;
+#            }
+#        }
         if ($self->{parent}->{itemsList}->changeCurrent($previous, $info))
         {
             $self->reloadList;
@@ -289,11 +288,13 @@ use strict;
         return 0;
     }
     
-    sub currentTitle
+    sub getTitle
     {
-        my $self = shift;
+        my ($self, $idx) = shift;
 
-        return $self->{itemArray}[$self->{currentItem}]->{title};
+        my $realIdx = $idx;
+        $realIdx = $self->{currentItem} if $idx == undef;
+        return $self->{itemArray}[$realIdx]->{$self->{titleField}};
     }
     
     sub displayCurrent
@@ -328,7 +329,7 @@ use strict;
         $number = 0 if $number == -1;
 
         $number = $self->selectToId($number);
-        $self->{currentId} = $self->{itemArray}[$number]->{id};
+        $self->{currentId} = $self->{itemArray}[$number]->{$self->{idField}};
 
         my $hasBeenReloaded = 0;
 
@@ -345,6 +346,7 @@ use strict;
 
         $self->{currentItem} = $number if ! $hasBeenReloaded;
         $self->displayCurrent;
+        return $self->{currentItem};
     }
 
     sub setFilter
@@ -459,7 +461,7 @@ use strict;
         my $i;
         for ($i = 0; $i < $self->{nbItems}; $i++)
         {
-            my $id = $self->{itemArray}[$i]->{id};
+            my $id = $self->{itemArray}[$i]->{$self->{idField}};
             if ($self->filterTest($self->{itemArray}[$i]))
             {
                 $tmpMap{$id} = 1;
@@ -546,14 +548,14 @@ use strict;
     {
         my ($self, $field) = @_;
         
-        $field = 'title' if !$field;
+        $field = $self->{titleField} if !$field;
 
         $self->{currentSortOrder} = 0 if ($field ne $self->{currentSortField});
         $self->{currentSortField} = $field;
         $self->{currentSortOrder} = 1 - $self->{currentSortOrder};
         
-        $self->{options}->sortOrder($self->{currentSortOrder});
-        $self->{options}->sortField($self->{currentSortField});
+        $self->{model}->{preferences}->sortOrder($self->{currentSortOrder});
+        $self->{model}->{preferences}->sortField($self->{currentSortField});
         
         $self->reloadList($self->{parent}, 1);
     }
@@ -561,17 +563,19 @@ use strict;
     sub resetSortField
     {
         my $self = shift;
-        $self->{currentSortField} = 'title';
+        $self->{currentSortField} = $self->{titleField};
     }
     
     sub restoreSort
     {
         my $self = shift;
 
-        $self->{options}->sortOrder(1) if ! $self->{options}->exists('sortOrder');
-        $self->{options}->sortField('title') if ! $self->{options}->exists('sortField');
-        $self->{currentSortOrder} = $self->{options}->sortOrder;
-        $self->{currentSortField} = $self->{options}->sortField;
+        my $preferences = $self->{model}->{preferences};
+
+        $preferences->sortOrder(1) if ! $preferences->exists('sortOrder');
+        $preferences->sortField($self->{titleField}) if ! $preferences->exists('sortField');
+        $self->{currentSortOrder} = $preferences->sortOrder;
+        $self->{currentSortField} = $preferences->sortField;
     }
     
     sub getSortOrder
@@ -586,10 +590,12 @@ use strict;
         my ($self, $a, $b) = @_;
     
         use locale;
-        return ($self->{parent}->transformTitle($a->{title}) cmp $self->{parent}->transformTitle($b->{title}))
-            if $self->{currentSortField} eq 'title';
-        return ($a->{id} <=> $b->{id})
-            if $self->{currentSortField} eq 'id';
+        
+        return ($self->{parent}->transformTitle($a->{$self->{currentSortField}}) cmp $self->{parent}->transformTitle($b->{$self->{currentSortField}}))
+            if $self->{currentSortField} eq $self->{titleField};
+        return ($a->{$self->{currentSortField}} <=> $b->{$self->{currentSortField}})
+            if ($self->{fieldsInfo}->{$self->{currentSortField}}->{type} eq 'number')
+            || ($self->{currentSortField} eq $self->{idField});
         return ($a->{$self->{currentSortField}} cmp $b->{$self->{currentSortField}});
     }
     
@@ -605,15 +611,15 @@ use strict;
         my ($self, $idx, $field, $value) = @_;
         
         $self->{itemArray}[$idx]->{$field} = $value;
-        $self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{collectionField}}} = $value
+        $self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
             if ($field eq $self->{rankField})
-            && ($self->{itemArray}[$idx]->{$self->{collectionField}})
-            && ($value > ($self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{collectionField}}}));
-        $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{collectionField}}} = $value
+            && ($self->{itemArray}[$idx]->{$self->{serieField}})
+            && ($value > ($self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
+        $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
             if ($field eq $self->{rankField})
-            && ($self->{itemArray}[$idx]->{$self->{collectionField}})
-            && (($value < ($self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{collectionField}}}))
-             || (!exists $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{collectionField}}}));
+            && ($self->{itemArray}[$idx]->{$self->{serieField}})
+            && (($value < ($self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}))
+             || (!exists $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
         $self->{panel}->$field($value) if $idx == $self->{currentItem};
     }
     
@@ -626,7 +632,7 @@ use strict;
         my $j;
         for ($j = 0; $j < $self->{nbItems}; $j++)
         {
-            if ($self->{toBeDisplayed}->{$self->{itemArray}[$j]->{id}})
+            if ($self->{toBeDisplayed}->{$self->{itemArray}[$j]->{$self->{idField}}})
             {
                 push @results, $self->{itemArray}[$j];
             }
@@ -637,8 +643,6 @@ use strict;
     sub reloadList
     {
         my ($self, $splash, $fullProgress, $filtering) = @_;
-
-        #CUtils::printStack;
 
         return if $self->{block};
         
@@ -673,12 +677,12 @@ use strict;
         for ($j = 0; $j < $self->{nbItems}; $j++)
         {
             $hasId = 0;
-            if ($self->{currentId} == $self->{itemArray}[$j]->{id})
+            if ($self->{currentId} == $self->{itemArray}[$j]->{$self->{idField}})
             {
                 $hasId = 1;
             }
 
-            if ($self->{toBeDisplayed}->{$self->{itemArray}[$j]->{id}})
+            if ($self->{toBeDisplayed}->{$self->{itemArray}[$j]->{$self->{idField}}})
             {
                 $self->{parent}->{itemsList}->addItem($self->{itemArray}[$j]);
                 
@@ -696,7 +700,7 @@ use strict;
                 {
                     $currentDisplayed = $#displayedArray;
                     $self->{currentItem} = $lastDisplayed;
-                    $self->{currentId} = $self->{itemArray}[$lastDisplayed]->{id};
+                    $self->{currentId} = $self->{itemArray}[$lastDisplayed]->{$self->{idField}};
                 }
             }
 
@@ -725,6 +729,7 @@ use strict;
         if (! $self->{parent}->{initializing})
         {
             $self->{parent}->{itemsList}->done;
+            $self->{parent}->{itemsList}->setSortOrder;
             $self->select($currentDisplayed, $self->{currentId}, 0);
         }
 
@@ -755,7 +760,7 @@ use strict;
         my $self = shift;
 
         my $number = $self->{currentItem};
-        my $prevId = $self->{itemArray}[$number]->{id};
+        my $prevId = $self->{itemArray}[$number]->{$self->{idField}};
 
         my $image = $self->{itemArray}[$number]->{image};
         my $imagePrefix = $self->{parent}->{imagePrefix};
@@ -768,19 +773,19 @@ use strict;
 
         $self->{nbItems}--;
 
-        if ($oldInfo->{$self->{collectionField}} &&
-           (($self->{minRanks}->{$oldInfo->{$self->{collectionField}}} == $oldInfo->{$self->{rankField}}) ||
-            ($self->{maxRanks}->{$oldInfo->{$self->{collectionField}}} == $oldInfo->{$self->{rankField}})))
+        if ($oldInfo->{$self->{serieField}} &&
+           (($self->{minRanks}->{$oldInfo->{$self->{serieField}}} == $oldInfo->{$self->{rankField}}) ||
+            ($self->{maxRanks}->{$oldInfo->{$self->{serieField}}} == $oldInfo->{$self->{rankField}})))
         {
             #Min or max rank has to be changed
-            $self->findMinMaxForCollection($oldInfo->{$self->{collectionField}});
+            $self->findMinMaxForSerie($oldInfo->{$self->{serieField}});
         }
 
         $self->{panel}->hide if ! $self->{nbItems};
 
         $self->{currentItem}-- if $self->{currentItem};
         
-        my $id = $self->{itemArray}[$self->{currentItem}]->{id};
+        my $id = $self->{itemArray}[$self->{currentItem}]->{$self->{idField}};
         $self->{currentId} = $id;
 
         if ($self->{parent}->{itemsList}->removeItem($number, $prevId, $oldInfo))
@@ -806,11 +811,11 @@ use strict;
         
         my $currentId = $self->{maxId};
 
-        $self->{itemArray}[$self->{nbItems}]->{id} = $currentId;
+        $self->{itemArray}[$self->{nbItems}]->{$self->{idField}} = $currentId;
         
         for my $field (@{$self->{fields}})
         {
-            next if $field eq 'id';
+            next if $field eq $self->{idField};
             if ($self->{fieldsInfo}->{$field}->{hasHistory})
             {
                 #$self->addHistory($field, $info->{$field});
@@ -844,10 +849,10 @@ use strict;
 
         $self->{maxId}++;
 
-        $self->{itemArray}[$self->{nbItems}]->{id} = $self->{maxId};
+        $self->{itemArray}[$self->{nbItems}]->{$self->{idField}} = $self->{maxId};
         for my $field (@{$self->{fields}})
         {
-            next if $field eq 'id';
+            next if $field eq $self->{idField};
             $self->{itemArray}[$self->{nbItems}]->{$field} = $info->{$field};
             if ($self->{fieldsInfo}->{$field}->{hasHistory})
             {
@@ -876,7 +881,7 @@ use strict;
 
         $self->{options} = $options;
 
-        $self->restoreSort;
+        #$self->restoreSort;
 
         $self->load($options->file, $splash, 0);
     }
@@ -937,37 +942,60 @@ use strict;
     
     sub getMinRank
     {
-        my ($self, $collection) = @_;
+        my ($self, $serie) = @_;
         
-        return $self->{minRanks}->{$collection}
+        return $self->{minRanks}->{$serie}
     }
     
     sub getMaxRank
     {
-        my ($self, $collection) = @_;
-        return $self->{maxRanks}->{$collection}
+        my ($self, $serie) = @_;
+        return $self->{maxRanks}->{$serie}
     }
 
-    sub findMinMaxForCollection
+    sub findMinMaxForSerie
     {
-        my ($self, $collection) = @_;
+        my ($self, $serie) = @_;
 
-        $self->{minRanks}->{$collection} = 1001;
-        $self->{maxRanks}->{$collection} = -1;
+        $self->{minRanks}->{$serie} = 1001;
+        $self->{maxRanks}->{$serie} = -1;
         my $i;
         #We scan all the items to find the new master
         # (May be optimized)
         for ($i = 0; $i < $self->{nbItems}; $i++)
         {
-            next if $self->{itemArray}[$i]->{$self->{collectionField}} ne $collection;
+            next if $self->{itemArray}[$i]->{$self->{serieField}} ne $serie;
             my $rank = $self->{itemArray}[$i]->{$self->{rankField}};
-            $self->{minRanks}->{$collection} = $rank
-                if $rank < $self->{minRanks}->{$collection};
-            $self->{maxRanks}->{$collection} = $rank
-                if $rank > $self->{maxRanks}->{$collection};
+            $self->{minRanks}->{$serie} = $rank
+                if $rank < $self->{minRanks}->{$serie};
+            $self->{maxRanks}->{$serie} = $rank
+                if $rank > $self->{maxRanks}->{$serie};
         }
     }
     
+    sub setSerieFields
+    {
+        my ($self, $serie, $rank) = @_;
+        
+        $self->{serieField} = $serie;
+        $self->{rankField} = $rank;
+        
+        #Now we have to regenerate the min and max info
+        $self->{minRanks} = {};
+        $self->{maxRanks} = {};
+        foreach (@{$self->{itemArray}})
+        {
+            my ($serie, $rank) = ($_->{$serie},
+                                  $_->{$rank});
+            next if ! $serie;
+            
+            $self->{minRanks}->{$serie} = 1001 if ! exists $self->{minRanks}->{$serie};
+            $self->{minRanks}->{$serie} = $rank if ($rank < $self->{minRanks}->{$serie});
+            $self->{maxRanks}->{$serie} = -1 if ! exists $self->{maxRanks}->{$serie};
+            $self->{maxRanks}->{$serie} = $rank if ($rank > $self->{maxRanks}->{$serie});
+        }
+    }
+
     sub findMaxId
     {
         my $self = shift;
@@ -976,8 +1004,8 @@ use strict;
         my $i;
         for ($i = 0; $i < $self->{nbItems}; $i++)
         {
-            $self->{maxId} = $self->{itemArray}[$i]->{id}
-                if $self->{itemArray}[$i]->{id} > $self->{maxId};
+            $self->{maxId} = $self->{itemArray}[$i]->{$self->{idField}}
+                if $self->{itemArray}[$i]->{$self->{idField}} > $self->{maxId};
         }
     }
     
@@ -1087,17 +1115,17 @@ use strict;
 
             $splash->setProgressForItemsLoad($i, $self->{informations}->{count}) if $splash;
 
-            my ($collection, $rank) = ($item->{$self->{collectionField}},
-                                       $item->{$self->{rankField}});
+            my ($serie, $rank) = ($item->{$self->{serieField}},
+                                  $item->{$self->{rankField}});
 
             $i++;
             
-            next if ! $collection;
+            next if ! $serie;
             
-            $self->{minRanks}->{$collection} = 1001 if ! exists $self->{minRanks}->{$collection};
-            $self->{minRanks}->{$collection} = $rank if ($rank < $self->{minRanks}->{$collection});
-            $self->{maxRanks}->{$collection} = -1 if ! exists $self->{maxRanks}->{$collection};
-            $self->{maxRanks}->{$collection} = $rank if ($rank > $self->{maxRanks}->{$collection});
+            $self->{minRanks}->{$serie} = 1001 if ! exists $self->{minRanks}->{$serie};
+            $self->{minRanks}->{$serie} = $rank if ($rank < $self->{minRanks}->{$serie});
+            $self->{maxRanks}->{$serie} = -1 if ! exists $self->{maxRanks}->{$serie};
+            $self->{maxRanks}->{$serie} = $rank if ($rank > $self->{maxRanks}->{$serie});
         }
 
         close DATA;
@@ -1108,6 +1136,8 @@ use strict;
 		{
 		    $self->{panel}->hide;
 		}
+		
+        $self->{parent}->{menubar}->refreshFilters;
 		
         $self->reloadList($splash, $fullProgress) unless $noReload;
     }

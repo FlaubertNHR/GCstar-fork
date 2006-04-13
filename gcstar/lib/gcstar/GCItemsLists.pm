@@ -52,8 +52,7 @@ use strict;
         $self->{list}->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
             my @idx = $sl->get_selected_indices;
-            $parent->display($idx[0]);
-            $self->{currentIdx} = $idx[0];
+            $self->{currentIdx} = $parent->display($idx[0]);
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
@@ -105,7 +104,6 @@ use strict;
     sub reset
     {
         my $self = shift;
-        
         @{$self->{list}->{data}} = ();
     }
     
@@ -147,12 +145,12 @@ use strict;
    		my $path = $self->{list}->get_selection->get_selected_rows;
 		$self->{list}->scroll_to_cell($path) if $path;
     }
-    
+
     sub changeCurrent
     {
         #my ($self, $image, $borrower) = @_;
         my ($self, $previous, $new) = @_;
-        
+
         $self->{list}->{data}->[$self->{currentIdx}] = $self->{parent}->transformTitle($new->{$self->{titleField}});
 
         #No reload needed
@@ -181,6 +179,7 @@ use strict;
         
         $self->{coverField} = $parent->{items}->{model}->{commonFields}->{cover};
         $self->{titleField} = $parent->{items}->{titleField};
+        $self->{idField} = $parent->{items}->{idField};
         $self->{borrowerField} = $parent->{items}->{borrowerField};
         
         $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
@@ -506,17 +505,17 @@ use strict;
     {
         my ($self, $info) = @_;
         
-        if (($info->{id} == '') || 
-            (! $self->{cache}->{$info->{id}}))
+        if (($info->{$self->{idField}} == '') || 
+            (! $self->{cache}->{$info->{$self->{idField}}}))
         {
             my $item = {};
             $item->{eventBox} = $self->createEventBox($info);
             $item->{keyHandler} = 0;
             $item->{mouseHandler} = 0;
         
-            $self->{cache}->{$info->{id}} = $item;
+            $self->{cache}->{$info->{$self->{idField}}} = $item;
         }
-        return $self->{cache}->{$info->{id}};
+        return $self->{cache}->{$info->{$self->{idField}}};
     }
     
     sub addItem
@@ -750,9 +749,9 @@ use strict;
         $self->set_shadow_type('etched-in');
 
         $self->{preferences} = $parent->{items}->{model}->{preferences};
-        $self->{preferences}->details($parent->{items}->{model}->{commonFields}->{title})
+        $self->{preferences}->details($parent->{items}->{titleField})
             if ! $self->{preferences}->exists('details');
-        my @tmpArray = split m/\|/, $parent->{items}->{model}->{preferences}->details;
+        my @tmpArray = split m/\|/, $self->{preferences}->details;
         $self->{fieldsArray} = \@tmpArray;
         
         $self->{imageIndex} = -1;
@@ -761,8 +760,8 @@ use strict;
         $self->{columns} = {};
         my $col = 0;
         
-        $self->{collectionField} = $parent->{items}->{collectionField};
-        $self->{rankField} = $parent->{items}->{rankField};
+        $self->{serieField} = $self->{preferences}->groupBy;
+        $self->{rankField} = $self->{preferences}->orderBy;
         $self->{titleField} = $parent->{items}->{titleField};
         $self->{borrowerField} = $parent->{items}->{borrowerField};
         
@@ -804,7 +803,7 @@ use strict;
                push @columnsType, 'Glib::String';
                $renderer = Gtk2::CellRendererText->new;
                $attribute = 'text';
-               $self->{collectionIndex} = $col if ($field eq $self->{collectionField});
+               $self->{collectionIndex} = $col if ($field eq $self->{serieField});
             }
             $self->{columns}->{$field} = Gtk2::TreeViewColumn->new_with_attributes($title, $renderer, $attribute => $col);
             $self->{columns}->{$field}->set_resizable(1);
@@ -859,8 +858,8 @@ use strict;
         $self->{list}->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
             my $iter = $sl->get_selection->get_selected;
+            $self->{currentIterString} = $self->convertIterToString($iter);
             $parent->display($self->convertIterToIdx($iter));
-            $self->{currentIter} = $iter;
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
@@ -952,15 +951,15 @@ use strict;
                 {
                     #Creating a new collection item
                     my $newIter = $model->append($targetIter);
-                    my $collection = $self->{parent}->{items}->getValue($targetIdx, $self->{collectionField});
+                    my $collection = $self->{parent}->{items}->getValue($targetIdx, $self->{serieField});
                     #We use parent title as collection if there is none.
                     if (!$collection)
                     {
                         $collection = $self->{parent}->{items}->getValue($targetIdx, $self->{titleField}) if !$collection;
-                        $self->{parent}->{items}->setValue($targetIdx, $self->{collectionField}, $collection);
+                        $self->{parent}->{items}->setValue($targetIdx, $self->{serieField}, $collection);
                     }
                     $model->set($newIter,@origData);
-                    $self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, $collection);
+                    $self->{parent}->{items}->setValue($origIdx, $self->{serieField}, $collection);
                     $self->updateRank($newIter, $self->{parent}->{items}->getMaxRank($collection) + 1);
                     $context->finish(1,1,$time);
                 }
@@ -979,7 +978,7 @@ use strict;
                     {
                         #We get an item out of a collection
                         #We change its values and requires a reload to put it as needed by sort.
-                        $self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, '');
+                        $self->{parent}->{items}->setValue($origIdx, $self->{serieField}, '');
                         $self->updateRank($origIter, 0);
                         $self->{parent}->{items}->reloadList;
                     }
@@ -1000,9 +999,9 @@ use strict;
                                                          $targetIter);
                         $newRank++;
                     }
-                    my $collection = $self->{parent}->{items}->getValue($targetIdx, $self->{collectionField});
+                    my $collection = $self->{parent}->{items}->getValue($targetIdx, $self->{serieField});
                     $model->set($newIter,@origData);
-                    $self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, $collection);
+                    $self->{parent}->{items}->setValue($origIdx, $self->{serieField}, $collection);
                     $self->updateRank($newIter, $newRank);
                     $self->checkRanks($newIter);
                     $context->finish(1,1,$time);                    
@@ -1137,6 +1136,14 @@ use strict;
         return ($self->{model}->get($iter))[$self->{collectionIndex}];
     }
     
+    sub convertIterToString
+    {
+        my ($self, $iter) = @_;
+        return '' if ! $iter;
+
+        return $self->{model}->get_string_from_iter($iter);
+    }
+    
     sub convertIterToIdx
     {
         my ($self, $iter) = @_;
@@ -1159,8 +1166,16 @@ use strict;
     {
         my $self = shift;
         
-        return $self->convertIterToIdx($self->{currentIter});
+        return $self->convertIterToIdx($self->getCurrentIter);
     }
+    
+    sub getCurrentIter
+    {
+        my $self = shift;
+        
+        return $self->{model}->get_iter_first if ! $self->{currentIterString};
+        return $self->{model}->get_iter_from_string($self->{currentIterString});
+    }    
 
     sub insertAtPosition
     {
@@ -1203,7 +1218,7 @@ use strict;
 
         $self->{nextItemIdx}++;
 
-        my $collection = ucfirst $info->{$self->{collectionField}};
+        my $collection = ucfirst $info->{$self->{serieField}};
         my $rank = $info->{$self->{rankField}};
 
         #Creating data;        
@@ -1237,7 +1252,7 @@ use strict;
         {
             #Master already exists
             my $master = $self->{model}->get_iter_from_string($self->{alreadyInserted}->{$collection});
-            my $currentIter = 0;
+            my $currentIterString = '';
             my $childIter = $self->insertAtPosition($master, $rank);
             $self->{model}->set($childIter, @data);
         }
@@ -1266,19 +1281,17 @@ use strict;
     sub removeItem
     {
         my ($self, $number, $prevId, $info) = @_;
-        
-        $self->convertIdxToIter($number);
-        
+       
         $self->{cache}->{$prevId}->destroy;
         delete $self->{cache}->{$prevId};
         
         #Do a reload in some situations
         return 1
             ## We have a collection 
-            if ($info->{$self->{collectionField}})
+            if ($info->{$self->{serieField}})
             &&
             # And it is the previous master
-            ($info->{$self->{rankField}} <= $self->{parent}->{items}->getMinRank($info->{$self->{collectionField}}));
+            ($info->{$self->{rankField}} <= $self->{parent}->{items}->getMinRank($info->{$self->{serieField}}));
         
         #Shift backward all following items.
         $self->{model}->foreach(sub {
@@ -1290,7 +1303,7 @@ use strict;
             }
         });
         
-        my $iter = $self->{model}->get_iter_from_string($self->{currentIterString});
+        my $iter = $self->getCurrentIter;
         $self->{model}->remove($iter);
         
         #Reload not needed
@@ -1302,17 +1315,18 @@ use strict;
         my ($self, $idx, $id, $init) = @_;
         $self->convertIdxToIter($idx);
         $self->{currentIterString} = '0' if ! $self->{currentIterString};
-        $self->{currentIter} = $self->{model}->get_iter_from_string($self->{currentIterString});
-        return if !$self->{currentIter};
+        my $currentIter = $self->getCurrentIter;
+        #$self->{currentIter} = $self->{model}->get_iter_from_string($self->{currentIterString});
+        return if !$currentIter;
         if ($init)
         {
-            my $parent = $self->{model}->iter_parent($self->{currentIter});
+            my $parent = $self->{model}->iter_parent($currentIter);
             if ($parent)
             {
                 my $treePath = $self->{model}->get_path($parent);
                 if (!$self->{list}->row_expanded($treePath))
                 {
-                    $self->{currentIter} = $parent;
+                    $self->{currentIterString} = $self->convertIterToString($parent);
                     $idx = $self->getCurrentId;
                 }
             }    
@@ -1322,7 +1336,8 @@ use strict;
             $self->{list}->expand_to_path(Gtk2::TreePath->new($self->{currentIterString}))
                 if $self->{currentIterString} =~ /:/;
         }
-        $self->{list}->get_selection->select_iter($self->{currentIter}) if ($self->{currentIter});
+        $self->{list}->get_selection->select_iter($currentIter) if ($currentIter);
+        #$self->showCurrent;
         return $idx;
     }
     
@@ -1341,6 +1356,8 @@ use strict;
         my $reloadNeeded = 0;
         my @data = ();
         my $col = 0;
+        
+        my $currentIter = $self->getCurrentIter;
         
         foreach my $field(@{$self->{fieldsArray}})
         {
@@ -1364,31 +1381,31 @@ use strict;
         }
         if ($self->{addCollection})
         {
-            push @data, $col, $new->{$self->{collectionField}};
+            push @data, $col, $new->{$self->{serieField}};
             $col++;
-            $hasChanged = 1 if ($new->{$self->{collectionField}} !~ /^$previous->{$self->{collectionField}}$/i);
+            $hasChanged = 1 if ($new->{$self->{serieField}} !~ /^$previous->{$self->{serieField}}$/i);
         }
         return 0 if !$hasChanged;
     
         if ($self->{groupItems})
         {
-            if ($previous->{$self->{collectionField}} && (!$new->{$self->{collectionField}}))
+            if ($previous->{$self->{serieField}} && (!$new->{$self->{serieField}}))
             {
                 #We get an item out of a collection. It needs to be sorted
                 $reloadNeeded = 1;
             }
             elsif (
-                   $new->{$self->{collectionField}}
+                   $new->{$self->{serieField}}
                    &&
                    (
                     (
-                     ($self->{model}->get_path($self->{currentIter})->get_depth == 1) &&
-                     ($new->{$self->{rankField}} >= $self->{parent}->{items}->getMinRank($new->{$self->{collectionField}}))
+                     ($self->{model}->get_path($currentIter)->get_depth == 1) &&
+                     ($new->{$self->{rankField}} >= $self->{parent}->{items}->getMinRank($new->{$self->{serieField}}))
                     )
                     ||
                     (
-                     ($self->{model}->get_path($self->{currentIter})->get_depth == 2) &&
-                     ($new->{$self->{rankField}} == $self->{parent}->{items}->getMinRank($new->{$self->{collectionField}})) &&
+                     ($self->{model}->get_path($currentIter)->get_depth == 2) &&
+                     ($new->{$self->{rankField}} == $self->{parent}->{items}->getMinRank($new->{$self->{serieField}})) &&
                      ($new->{$self->{rankField}} != $previous->{$self->{rankField}})
                     )
                    )
@@ -1397,35 +1414,35 @@ use strict;
                 #Master has been changed
                 $reloadNeeded = 1;
             }
-            elsif (($previous->{$self->{collectionField}} ne $new->{$self->{collectionField}})
+            elsif (($previous->{$self->{serieField}} ne $new->{$self->{serieField}})
                 || ($previous->{$self->{rankField}} != $new->{$self->{rankField}}))
             {
                 #An item is integrated or moved into a collection
                 #First we find its master
                 my $parent;
-                if ($previous->{$self->{collectionField}} eq $new->{$self->{collectionField}})
+                if ($previous->{$self->{serieField}} eq $new->{$self->{serieField}})
                 {
                     #Just moving
-                    $parent = $self->{model}->iter_parent($self->{currentIter});
+                    $parent = $self->{model}->iter_parent($currentIter);
                 }
                 else
                 {   
                     #Changing collection
-                    $parent = $self->findMaster($new->{$self->{collectionField}});
+                    $parent = $self->findMaster($new->{$self->{serieField}});
                 }
                 if ($parent)
                 {
                     #First we insert it at correct position
                     my $childIter = $self->insertAtPosition($parent, $new->{$self->{rankField}});
+                    my $rowReference = new Gtk2::TreeRowReference($self->{model}, $self->get_path($childIter));
                     #We remove previous one
-                    $self->{model}->remove($self->{currentIter});
+                    $self->{model}->remove($currentIter);
                     #And we initialize some vars
-                    $self->{currentIter} = $childIter;
-                    $self->{currentIterString} = $self->{model}->get_path($self->{currentIter})->to_string;
+                    $self->{currentIterString} = $rowReference->get_path->to_string;
                 }
             }
         }
-        $self->{model}->set($self->{currentIter}, @data) if ! $reloadNeeded;
+        $self->{model}->set($currentIter, @data) if ! $reloadNeeded;
         
         return $reloadNeeded;
     }

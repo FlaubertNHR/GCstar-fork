@@ -41,10 +41,10 @@
 		</values>
 	</options>
 	<groups>
-		<group identifier="main" label="GroupMain"/>
-		<group identifier="info" label="GroupInfo"/>
-		<group identifier="details" label="GroupDetails"/>
-		<group identifier="lending" label="GroupLending"/>
+		<group id="main" label="GroupMain"/>
+		<group id="info" label="GroupInfo"/>
+		<group id="details" label="GroupDetails"/>
+		<group id="lending" label="GroupLending"/>
 	</groups>
 	<fields>
 		<field value="id"
@@ -56,7 +56,7 @@
 		<field value="title"
 				type="short text"
 				label="Title"
-				init=""
+				init="NewItem"
 				group="main"
 				imported="true"/>
 		<field value="date"
@@ -177,7 +177,6 @@
 				type="menu list"
 				label="Borrower"
 				init="none"
-				values="borrowers"
 				group="lending"
 				imported="false"/>
 		<field value="lendDate"
@@ -232,7 +231,9 @@
 	</fields>
 	<filters>
 		<filter field="title" comparison="contain"/>
+		<filter field="director" comparison="contain"/>
 		<filter field="genre" comparison="contain" quick="true"/>
+		<filter field="actors" comparison="contain"/>
 		<filter field="age" label="FilterAudienceAge" comparison="le" numeric="true" quick="true"/>
 		<filter field="separator"/>
 		<filter field="audio" comparison="contain"/>
@@ -240,6 +241,8 @@
 		<filter field="separator"/>
 		<filter field="seen" comparison="eq" values="off" labeloff="FilterSeenNo" quick="true"/>
 		<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
+		<filter field="separator"/>
+		<filter field="borrower" comparison="contain"/>
 	</filters>
 	<panels>
 		<panel id="form">

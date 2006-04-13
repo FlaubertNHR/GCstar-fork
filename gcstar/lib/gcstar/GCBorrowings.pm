@@ -529,11 +529,12 @@ use Gtk2;
     {
         my ($proto, $parent, $info) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent->{lang}->{MailTitle},
-                              $parent,
-                              [qw/modal destroy-with-parent/],
-                              @GCDialogs::okCancelButtons
-                            );
+        (my $title = $parent->{lang}->{MailTitle}) =~ s/_//;
+        my $self  = $class->SUPER::new($title,
+                                       $parent,
+                                       [qw/modal destroy-with-parent/],
+                                       @GCDialogs::okCancelButtons
+                                      );
 
         bless ($self, $class);
  
@@ -543,6 +544,7 @@ use Gtk2;
 
         $self->{parent} = $parent;
         $self->{options} = $parent->{options};
+        my $items = $self->{parent}->{items};
 
         my @borrowers = split m/\|/, $self->{options}->borrowers;
         my @emails = split m/\|/, $self->{options}->emails;
@@ -567,7 +569,13 @@ use Gtk2;
         $self->{to}->set_text($info->{borrower}.' <'.$directory{$info->{borrower}}.'>');
         my $labelSubject = new Gtk2::Label($parent->{lang}->{MailSubject});
         $self->{subject} = new Gtk2::Entry;
-        $self->{subject}->set_text($parent->{options}->subject);
+        
+        my $subject = $parent->{options}->subject;
+        $subject =~ s/%1/$info->{borrower}/g;
+        $subject =~ s/%2/"$info->{title}"/g;
+        $subject =~ s/%3/$info->{lendDate}/g;
+        
+        $self->{subject}->set_text($subject);
                 
         $table->attach($labelFrom, 0, 1, 0, 1, 'shrink', 'fill', 0, 0);
         $table->attach($self->{from}, 1, 2, 0, 1, 'fill', 'fill', 0, 0);

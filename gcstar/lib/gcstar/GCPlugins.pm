@@ -627,12 +627,9 @@
             $self->{info} = $info;
         
             my @children = $self->{table}->get_children;
-            my $i = 0;
             foreach (@children)
             {
-                $i++;
-                next if $_->get_name eq 'GtkButton';
-                $_->set_text('') unless $i % 2;
+                $_->set_text('') if $_->get_name eq 'GtkEntry';
             }
         
             foreach (keys %{$info})
@@ -641,25 +638,25 @@
                 (my $tmp = $info->{$_}) =~ s/\n/ /g;
                 $tmp =~ s/(.{50}).*/$1.../m;
                 #Special values for age
-                if ($_ eq 'age')
-                {
-                    if ($tmp == 0)
-                    {
-                        $tmp = '';
-                    }
-                    elsif ($tmp == 1)
-                    {
-                        $tmp = $self->{parent}->{lang}->{PanelAgeUnknown};
-                    }
-                    elsif ($tmp == 2)
-                    {
-                        $tmp = $self->{parent}->{lang}->{PanelAgeNone};
-                    }
-                    elsif ($tmp == 5)
-                    {
-                        $tmp = $self->{parent}->{lang}->{PanelAgeParent};
-                    }
-                }
+#                if ($_ eq 'age')
+#                {
+#                    if ($tmp == 0)
+#                    {
+#                        $tmp = '';
+#                    }
+#                    elsif ($tmp == 1)
+#                    {
+#                        $tmp = $self->{parent}->{lang}->{PanelAgeUnknown};
+#                    }
+#                    elsif ($tmp == 2)
+#                    {
+#                        $tmp = $self->{parent}->{lang}->{PanelAgeNone};
+#                    }
+#                    elsif ($tmp == 5)
+#                    {
+#                        $tmp = $self->{parent}->{lang}->{PanelAgeParent};
+#                    }
+#                }
                 $self->{$_}->set_text($tmp);
             }
         }
@@ -669,8 +666,8 @@
             
             foreach my $field(@{$self->{parent}->{items}->{fields}})
             {
-                next if ! $self->{parent}->{items}->{fieldsInfo}->{$field}->{isImported};
-                next if ($field eq 'url');
+                next if $self->{parent}->{items}->{fieldsInfo}->{$field}->{imported} ne 'true';
+                next if ($self->{parent}->{items}->{fieldsInfo}->{$field}->{type} eq 'url');
                 $self->{info}->{$field} = $ignore if ! $self->{$field.'Cb'}->get_active;
             }            
 
@@ -682,7 +679,7 @@
     {
         use File::Temp qw/ :mktemp  /;
         
-        my $self = shift;
+        my ($self, $field) = @_;
         
         $self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));
         Gtk2->main_iteration while (Gtk2->events_pending);
@@ -697,7 +694,7 @@
         my $browser = LWP::UserAgent->new;
         $browser->proxy(['http'], $self->{parent}->{options}->proxy);
         $browser->agent($self->{parent}->{agent});
-        $browser->get($self->{info}->{image}, ':content_file' => $tmpFile);
+        $browser->get($self->{info}->{$field}, ':content_file' => $tmpFile);
         my $image = Gtk2::Image->new_from_file($tmpFile);
         $dialog->vbox->pack_start($image,0,0,0);
         $dialog->vbox->show_all;
@@ -713,8 +710,12 @@
 
         $self->SUPER::show();
         $self->show_all;
-        $self->{image}->hide if $self->{info}->{image};
-        $self->{buttonImage}->hide if ! $self->{info}->{image};
+        
+        foreach (keys %{$self->{imagesButton}})
+        {
+            $self->{$_}->hide if $self->{info}->{$_};
+            $self->{imagesButton}->{$_}->hide if ! $self->{info}->{$_};
+        }
         my $response = $self->run;
         $self->hide;
         return ($response eq 'ok');
@@ -745,43 +746,35 @@
         
         my $row = 0;
         
+        my $fieldsInfo = $self->{parent}->{items}->{fieldsInfo};
         foreach my $field(@{$self->{parent}->{items}->{fields}})
         {
-            next if ! $self->{parent}->{items}->{fieldsInfo}->{$field}->{isImported};
-            next if ($field eq 'image') || ($field eq 'url');
-            $self->{$field.'Cb'} = new Gtk2::CheckButton($parent->{lang}->{Displayed}->{$field});
+            next if $fieldsInfo->{$field}->{imported} ne 'true';
+            next if ($fieldsInfo->{$field}->{type} eq 'url');
+            $self->{$field.'Cb'} = new Gtk2::CheckButton($self->{parent}->{model}->getDisplayedText($fieldsInfo->{$field}->{label}));
             $self->{$field} = new Gtk2::Entry;
             $self->{$field}->set_editable(0);
             $self->{table}->attach($self->{$field.'Cb'}, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
             $self->{table}->attach($self->{$field}, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
+            if ($fieldsInfo->{$field}->{type} eq 'image')
+            {
+                $self->{imagesButton}->{$field} = new Gtk2::Button($parent->{lang}->{ImportViewPicture});
+                $self->{imagesButton}->{$field}->signal_connect('clicked' => sub {
+                    $self->showImage($field);
+                });
+                $self->{table}->attach($self->{imagesButton}->{$field}, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
+            }
             $row++;
         }
-        
-        $self->{title}->set_width_chars(50);
-        
-        $self->{imageCb} = new Gtk2::CheckButton($parent->{lang}->{Displayed}->{image});
-        $self->{image} = new Gtk2::Entry;
-        $self->{image}->set_editable(0);
-        $self->{table}->attach($self->{imageCb}, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-        $self->{table}->attach($self->{image}, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
-
-        $self->{buttonImage} = new Gtk2::Button($parent->{lang}->{ImportViewPicture});
-        $self->{buttonImage}->signal_connect('clicked' => sub {
-                $self->showImage;
-        });
-        $self->{table}->attach($self->{buttonImage}, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
 
         $row++;
 
         my $button1 = new Gtk2::Button($parent->{lang}->{ImportSelectAll});
         $button1->signal_connect('clicked' => sub {
                 my @children = $self->{table}->get_children;
-                my $i = 0;
                 foreach (@children)
                 {
-                    $i++;
-                    next if $_->get_name eq 'GtkButton';
-                   $_->set_active(1) if $i % 2;
+                    $_->set_active(1) if $_->get_name eq 'GtkCheckButton';
                 }
         });
         $self->{table}->attach($button1, 0, 1, $row, $row + 1, 'expand', 'fill', 0, 0);
@@ -789,12 +782,9 @@
         my $button2 = new Gtk2::Button($parent->{lang}->{ImportSelectNone});
         $button2->signal_connect('clicked' => sub {
                 my @children = $self->{table}->get_children;
-                my $i = 0;
                 foreach (@children)
                 {
-                    $i++;
-                    next if $_->get_name eq 'GtkButton';
-                   $_->set_active(0) if $i % 2;
+                    $_->set_active(0) if $_->get_name eq 'GtkCheckButton';
                 }
         });
         $self->{table}->attach($button2, 0, 1, $row, $row + 1, 'expand', 'fill', 0, 0);

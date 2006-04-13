@@ -1502,8 +1502,9 @@ use strict;
     sub selectTitle
     {
         my $self = shift;
-        $self->{title}->select_region(0, length($self->{title}->get_text()));
-        $self->{title}->grab_focus;
+        my $titleField = $self->{model}->{commonFields}->{title};
+        $self->{$titleField}->select_region(0, length($self->{$titleField}->get_text()));
+        $self->{$titleField}->grab_focus;
     }
 
     sub deleteItem
@@ -1739,63 +1740,57 @@ use strict;
         my ($self, $values) = @_;
 
         return if ! $self->{borrowerControl};
-        
-        my @newValues = ({value => 'none', displayed => $self->{lang}->{PanelNobody}});
-        
-        foreach (@$values)
-        {
-            push @newValues, {value => $_, displayed => $_};
-        }
-        push @newValues, {value => 'unkonwn', displayed => $self->{lang}->{PanelUnknown}};
-        
-        $self->{borrowerControl}->setValues(\@newValues) if $self->{borrowerControl};
+  
+        my $borrowers = $self->{model}->getValues('borrower');
+        shift @{$borrowers} if !$borrowers->[0]->{displayed};
+        $self->{borrowerControl}->setValues($borrowers);
 
         return;
 
-        my $current = $self->borrower if $self->{borrowerMenu};
-
-        my @borrowers = ($self->{lang}->{PanelNobody}, @{$values}, $self->{lang}->{PanelUnknown});
-
-        $self->{borrower}->remove_menu;
-        $self->{borrowerMenu}->destroy if $self->{borrowerMenu};
-        $self->{borrowerMenu} = new Gtk2::Menu();
-
-        foreach (@borrowers)
-        {
-            my $item = Gtk2::MenuItem->new_with_mnemonic($_);
-		    $self->{borrowerMenu}->append($item);
-        }
-        $self->{borrowers} = \@borrowers;
-		$self->{borrower}->set_menu($self->{borrowerMenu});
-
-        $self->borrower($current) if $self->{borrowerMenu};
-
-        $self->{borrower}->show_all;
-
-        $self->{borrowerMenu}->signal_connect(
-          'selection-done' => sub {
-            my $widget = shift;
-            my $borrower;
-            my $previous = $self->getAsHash;
-            $previous->{borrower} = '0';
-            return if !$widget->get_active->child;
-            if ($widget->get_active->child->get_label eq $self->{lang}->{PanelNobody})
-            {
-                $borrower = 'none';
-                $self->{hasBorrower} = 0;
-            }
-            else
-            {
-                $borrower = $widget->get_active->child->get_label;
-                $self->{hasBorrower} = 1;
-            }
-
-    		$self->checkBorrowerButtons;
-            my $new = $self->getAsHash;
-            $new->{borrower} = $borrower;
-            $self->{parent}->{itemsList}->changeCurrent($previous, $new)
-                if $self->image && (! $self->{disableBorrowerChange});
-        });
+#        my $current = $self->borrower if $self->{borrowerMenu};
+#
+#        my @borrowers = ($self->{lang}->{PanelNobody}, @{$values}, $self->{lang}->{PanelUnknown});
+#
+#        $self->{borrower}->remove_menu;
+#        $self->{borrowerMenu}->destroy if $self->{borrowerMenu};
+#        $self->{borrowerMenu} = new Gtk2::Menu();
+#
+#        foreach (@borrowers)
+#        {
+#            my $item = Gtk2::MenuItem->new_with_mnemonic($_);
+#		    $self->{borrowerMenu}->append($item);
+#        }
+#        $self->{borrowers} = \@borrowers;
+#		$self->{borrower}->set_menu($self->{borrowerMenu});
+#
+#        $self->borrower($current) if $self->{borrowerMenu};
+#
+#        $self->{borrower}->show_all;
+#
+#        $self->{borrowerMenu}->signal_connect(
+#          'selection-done' => sub {
+#            my $widget = shift;
+#            my $borrower;
+#            my $previous = $self->getAsHash;
+#            $previous->{borrower} = '0';
+#            return if !$widget->get_active->child;
+#            if ($widget->get_active->child->get_label eq $self->{lang}->{PanelNobody})
+#            {
+#                $borrower = 'none';
+#                $self->{hasBorrower} = 0;
+#            }
+#            else
+#            {
+#                $borrower = $widget->get_active->child->get_label;
+#                $self->{hasBorrower} = 1;
+#            }
+#
+#    		$self->checkBorrowerButtons;
+#            my $new = $self->getAsHash;
+#            $new->{borrower} = $borrower;
+#            $self->{parent}->{itemsList}->changeCurrent($previous, $new)
+#                if $self->image && (! $self->{disableBorrowerChange});
+#        });
     }
     
 #    sub setFormats
@@ -1921,10 +1916,16 @@ use strict;
         }
         elsif ($info->{type} eq 'menu list')
         {
-            $widget = new GCMenuList($self->{model}->getValues($info->{'values'}), $info->{separator});
-            if ($info->{'values'} eq 'borrowers')
+            $info->{values} = $info->{value} if !$info->{values};
+            if ($info->{value} eq $self->{parent}->{items}->{borrowerField})
             {
+                $widget = new GCMenuList;
                 $self->{borrowerControl} = $widget;
+                $self->setBorrowers;
+            }
+            else
+            {
+                $widget = new GCMenuList($self->{model}->getValues($info->{values}), $info->{separator});
             }
         }
         elsif ($info->{type} eq 'file')

@@ -269,7 +269,7 @@ http://le-spektre.org',
         'PanelWebTip' => 'Voir la fiche de l\'élément sur Internet',
         'PanelRemoveTip' => 'Supprimer l\'élément affiché ci-dessus',
 
-        'PanelDateSelect' => '_Changer la date',
+        'PanelDateSelect' => 'Changer la date',
         'PanelNobody' => 'Personne',
         'PanelUnknown' => 'Inconnu',
 
