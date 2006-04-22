@@ -314,9 +314,8 @@ http://le-spektre.org',
         'SearchTooltip' => 'Buscar en todas las películas',	
         'SearchTitle' => 'Búsqueda de películas',	
                 
-        'RenameTitle' => 'Renombrar una categoría',	
-        'RenameOld' => 'Nombre actual',	
-        'RenameNew' => 'Nuevo nombre',	
+        'QueryReplaceOld' => 'Nombre actual',	
+        'QueryReplaceNew' => 'Nuevo nombre',	
         
         'ImportWindowTitle' => 'Elegir los campos que deben importarse',	
         'ImportViewPicture' => 'Ver la imagen',		

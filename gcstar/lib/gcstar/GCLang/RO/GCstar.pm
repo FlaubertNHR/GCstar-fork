@@ -318,9 +318,8 @@ http://le-spektre.org',
         'SearchTooltip' => 'Caută toate filmele',
         'SearchTitle' => 'Căutare film',
 
-        'RenameTitle' => 'Editare genuri',
-        'RenameOld' => 'Numele actual',
-        'RenameNew' => 'Noul nume',
+        'QueryReplaceOld' => 'Numele actual',
+        'QueryReplaceNew' => 'Noul nume',
         
         'ImportWindowTitle' => 'Selectaţi câmpurile pentru import',
         'ImportViewPicture' => 'Afişează imaginea',

@@ -43,8 +43,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($attr->{href} =~ m/animedb\.pl\?show=animeatt&aid=([0-9]*)/)
                 {
-                    $self->{movieIdx} = 0;
-                    $self->{movieList}[0]->{"url"} = "animedb\.pl\?show=anime&aid=" . $1;
+                    $self->{itemIdx} = 0;
+                    $self->{itemsList}[0]->{"url"} = "animedb\.pl\?show=anime&aid=" . $1;
                 }
             }
             return;
@@ -58,8 +58,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
-                    $self->{movieIdx}++ if ($self->{movieIdx} < 0) || ($attr->{href} ne $self->{movieList}[$self->{movieIdx}]->{"url"});
-                    $self->{movieList}[$self->{movieIdx}]->{'url'} = $attr->{href};
+                    $self->{itemIdx}++ if ($self->{itemIdx} < 0) || ($attr->{href} ne $self->{itemsList}[$self->{itemIdx}]->{"url"});
+                    $self->{itemsList}[$self->{itemIdx}]->{'url'} = $attr->{href};
                 }
             }
             elsif ($tagname eq "td")
@@ -113,14 +113,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
             if ($self->{isMovie})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
             elsif ($self->{couldBeYear})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"year"} = $origtext if $origtext =~ m/^ [0-9]{4}(-[0-9]{4})? $/;
+                $self->{itemsList}[$self->{itemIdx}]->{"year"} = $origtext if $origtext =~ m/^ [0-9]{4}(-[0-9]{4})? $/;
                 $self->{couldBeYear} = 0;
             }
         }

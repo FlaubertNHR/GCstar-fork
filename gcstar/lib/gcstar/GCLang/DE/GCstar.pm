@@ -317,9 +317,8 @@ http://le-spektre.org',
         'SearchTooltip' => 'Alle Filme durchsuchen',
         'SearchTitle' => 'Filmsuche',
 
-        'RenameTitle' => 'Genres bearbeiten',
-        'RenameOld' => 'Bisheriger Name',
-        'RenameNew' => 'Neuer Name',
+        'QueryReplaceOld' => 'Bisheriger Name',
+        'QueryReplaceNew' => 'Neuer Name',
         
         'ImportWindowTitle' => 'Wählen Sie die zu importierenden Felder',
         'ImportViewPicture' => 'Bild ansehen',

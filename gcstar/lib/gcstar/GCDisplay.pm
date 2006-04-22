@@ -401,13 +401,7 @@ use Gtk2;
 #                $info{borrower} =  'none' if $self->{borrowerOption}->child->get_label eq $self->{parent}->{lang}->{PanelNobody};
 #                $info{borrowed} = -1;
 
-                $self->{parent}->{menubar}->initFilters(
-                                                        $info{seen},
-                                                        $info{borrower},
-                                                        $info{type},
-                                                        $info{rating},
-                                                        $info{age},
-                                                        );
+                $self->{parent}->{menubar}->initFilters(\%info);
 
                 $self->{search} = \%info;
             }

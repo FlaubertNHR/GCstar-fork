@@ -263,7 +263,7 @@ my $VERSION = '6.0';
         #$self->{panel}->changeState($self->{panel}, 0);
         $self->{menubar}->{menuEditLockItemsItem}->set_active(0);
         
-        my $info = $self->{items}->getEmptyInfo;
+        my $info = $self->{items}->getInitInfo;
         $self->addItem($info, 1);
     }
 
@@ -347,7 +347,7 @@ my $VERSION = '6.0';
         }
         elsif ($self->{model}->{preferences}->plugin eq 'multiask')
         {
-            $self->getDialog('PluginsAsk')->setPluginsList($self->{options}->multisite,
+            $self->getDialog('PluginsAsk')->setPluginsList($self->{model}->{preferences}->multisite,
                                                            $self->{model});
             $self->getDialog('PluginsAsk')->query($title);
             $self->getDialog('PluginsAsk')->show;
@@ -374,6 +374,7 @@ my $VERSION = '6.0';
 
         $plugin->{title} = $title;
         $plugin->{type} = 'load';
+        $plugin->{urlField} = $self->{items}->{urlField};
         
         if (! $self->{options}->searchStop)
         {
@@ -744,8 +745,6 @@ my $VERSION = '6.0';
     {
         my ($self, $modelName) = @_;
 
-        GCUtils::printStack;
-
         $self->saveList if ($self->{options}->autosave) && ($self->{items}->{nbItems});
 
         if ($modelName)
@@ -958,7 +957,9 @@ my $VERSION = '6.0';
                 $errorDialog->run();
                 $errorDialog->hide();
                 $response = '';
-                $response = $fileDialog->run while ($response ne 'ok');
+                $response = $fileDialog->run;
+                exit 1 if $response ne 'ok';
+                # while ($response ne 'ok');
                 $self->{options}->images($fileDialog->get_filename);
             } while ($self->checkImagesDirectory(0));
             $errorDialog->destroy;
@@ -1123,6 +1124,7 @@ my $VERSION = '6.0';
         $self->{menubar}->createFilters($self->{model},
                                         $self->{items}->{fieldsInfo});
         $self->getDialog('Options')->setModel($self->{model});
+        $self->getDialog('Plugins')->setPluginsList;
         #$self->getDialog('MultiSite')->setModel($self->{model});
         $self->checkPlugin;
         
@@ -1146,16 +1148,17 @@ my $VERSION = '6.0';
         $self->getDialog('GenresGroups')->show;
     }
     
-    sub rename
+    sub queryReplace
     {
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 
-        $self->getDialog('Rename')->show;
-        
-        my ($old, $new) = $self->getDialog('Rename')->names;
-        return if ! $old;
-        $self->{items}->rename($old,$new);
+        if ($self->getDialog('QueryReplace')->show)
+        {
+            $self->{items}->queryReplace($self->getDialog('QueryReplace')->{field},
+                                         $self->getDialog('QueryReplace')->{oldValue},
+                                         $self->getDialog('QueryReplace')->{newValue});
+        }
     }
 
     sub about

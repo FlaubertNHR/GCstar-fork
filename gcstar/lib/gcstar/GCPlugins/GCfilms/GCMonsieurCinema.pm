@@ -53,8 +53,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     my $url = $attr->{href}; 
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
-                    $self->{movieIdx}++;
-                    $self->{movieList}[$self->{movieIdx}]->{"url"} = $url;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{"url"} = $url;
                 }
             }
         }
@@ -112,15 +112,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{isMovie})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
 						elsif ($origtext =~ /, de ([^(]*)�\(([0-9]{4})\)/)
 						{
-								$self->{movieList}[$self->{movieIdx}]->{"director"} = $1;
-								$self->{movieList}[$self->{movieIdx}]->{"year"} = $2;
+								$self->{itemsList}[$self->{itemIdx}]->{"director"} = $1;
+								$self->{itemsList}[$self->{itemIdx}]->{"year"} = $2;
 						}
         }
        	else

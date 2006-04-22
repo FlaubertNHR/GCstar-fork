@@ -48,8 +48,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     my $url = $attr->{href};
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 0;
-                    $self->{movieIdx}++;
-                    $self->{movieList}[$self->{movieIdx}]->{"url"} = $url;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{"url"} = $url;
                 }
             }
         }
@@ -114,7 +114,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{isMovie})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
@@ -128,7 +128,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $origtext =~ s/^ de //;
                     $element = "director";
                 }
-                elsif (( $origtext =~ m/^ avec/ ) && (!$self->{movieList}[$self->{movieIdx}]->{actors}))
+                elsif (( $origtext =~ m/^ avec/ ) && (!$self->{itemsList}[$self->{itemIdx}]->{actors}))
                 {
                     $origtext =~ s/ avec //;
                     $element = "actors";
@@ -139,14 +139,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $element = "date";
                     $self->{isInfo} = 0;
                 }
-                $self->{movieList}[$self->{movieIdx}]->{$element} = $origtext if $element;
+                $self->{itemsList}[$self->{itemIdx}]->{$element} = $origtext if $element;
             }
             if ($self->{inside}->{h5})
             {
                 if ( ( $origtext =~ /^ \(.*?\)/ ) && ($self->{isInfo}) )
                 {
                     $origtext =~ s/^ \((.*?)\)/$1/;
-                    $self->{movieList}[$self->{movieIdx}]->{"orig"} = $origtext;
+                    $self->{itemsList}[$self->{itemIdx}]->{"orig"} = $origtext;
                 }
             }
         }

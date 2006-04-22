@@ -47,8 +47,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{isMovie} = 1;
               		$self->{isInfo} = 1;
-              		$self->{movieIdx}++;
-              		$self->{movieList}[$self->{movieIdx}]->{'url'} = $attr->{href};
+              		$self->{itemIdx}++;
+              		$self->{itemsList}[$self->{itemIdx}]->{'url'} = $attr->{href};
                 }
             }
             elsif ($tagname eq "div")
@@ -123,14 +123,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{isMovie})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
 						elsif ($self->{isYear})
 						{
-								$self->{movieList}[$self->{movieIdx}]->{"year"} = $origtext;
+								$self->{itemsList}[$self->{itemIdx}]->{"year"} = $origtext;
 								$self->{isYear} = 0;
 						}
         }

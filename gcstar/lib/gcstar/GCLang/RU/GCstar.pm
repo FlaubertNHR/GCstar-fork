@@ -318,9 +318,8 @@ http://le-spektre.org',
         'SearchTooltip' => 'Искать все фильмы',
         'SearchTitle' => 'Поиск фильмов',
 
-        'RenameTitle' => 'Редактировать жанры',
-        'RenameOld' => 'Текущее имя',
-        'RenameNew' => 'Новое имя',
+        'QueryReplaceOld' => 'Текущее имя',
+        'QueryReplaceNew' => 'Новое имя',
         
         'ImportWindowTitle' => 'Выберите поля для импортирования',
         'ImportViewPicture' => 'Посмотреть каринку',

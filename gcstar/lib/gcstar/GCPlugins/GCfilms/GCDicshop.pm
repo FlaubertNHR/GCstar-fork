@@ -45,13 +45,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
              && ($attr->{href} =~ /ds\.php\?red=ds_produkt/))
             {
                 $self->{isMovie} = 1;
-                $self->{movieIdx}++;
-                $self->{movieList}[$self->{movieIdx}]->{url} = $attr->{href};
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 my $info = $attr->{title};
                 if ($info =~ /.*?fr.n ([0-9]{4}) med (.*?) och (.*)\.$/)
                 {
-                    $self->{movieList}[$self->{movieIdx}]->{date} = $1;
-                    $self->{movieList}[$self->{movieIdx}]->{actors} = "$2,$3";
+                    $self->{itemsList}[$self->{itemIdx}]->{date} = $1;
+                    $self->{itemsList}[$self->{itemIdx}]->{actors} = "$2,$3";
                 }
             }
             elsif (($tagname eq 'font')
@@ -121,9 +121,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideCategoryTitle} = 0;
             }
             elsif (($self->{isMovie})
-                && (!$self->{movieList}[$self->{movieIdx}]->{title}))
+                && (!$self->{itemsList}[$self->{itemIdx}]->{title}))
             {
-                $self->{movieList}[$self->{movieIdx}]->{title} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isMovie} = 1;
             }
         }

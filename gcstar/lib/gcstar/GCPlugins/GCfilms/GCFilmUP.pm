@@ -88,7 +88,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($self->{insideInfos})
                 {
-                    $self->{movieList}[$self->{movieIdx}]->{url} = $self->{lasUrl};
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{lasUrl};
                     $self->{insideInfos} = 0;
                 }
 
@@ -121,8 +121,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($origtext =~ m/FilmUP - Scheda: (.*)/)
                 {
-                    $self->{movieIdx}++;
-                    $self->{movieList}[$self->{movieIdx}]->{title} = $1;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $1;
                     $self->{insideInfos} = 1;
                 }
             }
@@ -130,11 +130,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
              && ($self->{inside}->{table} == 2)
              && $self->{insideInfos})
             {
-                $self->{movieList}[$self->{movieIdx}]->{date} = $1
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $1
                     if $origtext =~ /Anno: ([0-9]+)/;
-                $self->{movieList}[$self->{movieIdx}]->{director} = $1
+                $self->{itemsList}[$self->{itemIdx}]->{director} = $1
                     if $origtext =~ /Regia: (.*?)((Sito)|$)/;
-                $self->{movieList}[$self->{movieIdx}]->{actors} = $1
+                $self->{itemsList}[$self->{itemIdx}]->{actors} = $1
                     if $origtext =~ /Cast: (.*?)$/;
             }
         }

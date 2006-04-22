@@ -320,9 +320,8 @@ http://le-spektre.org',
         'SearchTooltip' => 'Rechercher dans tous les éléments',
         'SearchTitle' => 'Recherche d\'éléments',
         
-        'RenameTitle' => 'Renommer une catégorie',
-        'RenameOld' => 'Nom actuel',
-        'RenameNew' => 'Nouveau nom',
+        'QueryReplaceOld' => 'Valeur actuelle',
+        'QueryReplaceNew' => 'Nouvelle valeur',
         
         'ImportWindowTitle' => 'Choisir les champs à importer',
         'ImportViewPicture' => 'Voir l\'image',

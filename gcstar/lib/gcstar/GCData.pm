@@ -68,6 +68,7 @@ use strict;
         my @fields;
         my %fieldsInfo;
         my @fieldsHistory;
+        my @managedImages;
         my $name;
         foreach (@{$self->{model}->{fields}})
         {
@@ -82,10 +83,16 @@ use strict;
                 push @fieldsHistory, $name;
                 $fieldsInfo{$name}->{hasHistory} = 1;
             }
+            elsif (($_->{type} eq 'image')
+                && ($_->{imported} eq 'true'))
+            {
+                push @managedImages, $name;
+            }
         }
         $self->{fields} = \@fields;
         $self->{fieldsInfo} = \%fieldsInfo;
         $self->{fieldsHistory} = \@fieldsHistory;
+        $self->{managedImages} = \@managedImages;
         
         $self->{serieField} = $self->{model}->{preferences}->groupBy;
         $self->{rankField} = $self->{model}->{preferences}->orderBy;
@@ -94,6 +101,7 @@ use strict;
         $self->{borrowerField} = $self->{model}->{commonFields}->{borrower}->{name};
         $self->{lendDateField} = $self->{model}->{commonFields}->{borrower}->{date};
         $self->{coverField} = $self->{model}->{commonFields}->{cover};
+        $self->{urlField} = $self->{model}->{commonFields}->{url};
 
         $self->restoreSort;
 
@@ -146,7 +154,7 @@ use strict;
         return $result;
     }
  
-    sub getEmptyInfo
+    sub getInitInfo
     {
         my $self = shift;
         my $info = {};
@@ -352,6 +360,7 @@ use strict;
     sub setFilter
     {
         my ($self, $filter, $parameter) = @_;
+
 
 #        my $filtered = 1;
 #        if ($filter eq 'seen')
@@ -645,7 +654,7 @@ use strict;
         my ($self, $splash, $fullProgress, $filtering) = @_;
 
         return if $self->{block};
-        
+                
         if ($splash)
         {
             $splash->initProgress if $fullProgress;
@@ -762,11 +771,14 @@ use strict;
         my $number = $self->{currentItem};
         my $prevId = $self->{itemArray}[$number]->{$self->{idField}};
 
-        my $image = $self->{itemArray}[$number]->{image};
-        my $imagePrefix = $self->{parent}->{imagePrefix};
-        if ($image =~ /(\/|\\)$imagePrefix[0-9]*\./)
+        foreach (@{$self->{managedImages}})
         {
-            $self->markToBeRemoved($image);
+            my $image = $self->{itemArray}[$number]->{$_};
+            my $imagePrefix = $self->{parent}->{imagePrefix};
+            if ($image =~ /(\/|\\)$imagePrefix[0-9]*\./)
+            {
+                $self->markToBeRemoved($image);
+            }
         }
 
         my $oldInfo = splice @{$self->{itemArray}}, $number, 1;
@@ -850,7 +862,7 @@ use strict;
         $self->{maxId}++;
 
         $self->{itemArray}[$self->{nbItems}]->{$self->{idField}} = $self->{maxId};
-        for my $field (@{$self->{fields}})
+        for my $field (@{$self->{fields}}) 
         {
             next if $field eq $self->{idField};
             $self->{itemArray}[$self->{nbItems}]->{$field} = $info->{$field};
@@ -928,13 +940,15 @@ use strict;
         }
     }
 
-    sub rename
+    sub queryReplace
     {
-        my ($self, $old, $new) = @_;
-        
+        my ($self, $field, $old, $new) = @_;
+        print "Replacing $old with $new in $field\n";
         foreach (@{$self->{itemArray}})
         {
-            $_->{type} =~ s/$old,/$new,/gi;
+            print "Before : ",$_->{$field},"\n";
+            $_->{$field} =~ s/$old/$new/gi;
+            print "After : ",$_->{$field},"\n";
         }
         $self->displayCurrent;
         $self->reloadList;
@@ -1174,13 +1188,13 @@ use strict;
 
         my $line;
         my $i;
-        my $cover = $self->{coverField};
         for ($i = 0; $i < $self->{nbItems}; $i++)
         {
             $line = " <item>\n";
-            # TODO : Perform the transformation for each image value
-            $self->{itemArray}[$i]->{$cover} 
-              = $self->{parent}->transformPicturePath($self->{itemArray}[$i]->{$cover});
+            #Perform the transformation for each image value
+            $self->{itemArray}[$i]->{$pic} 
+              = $self->{parent}->transformPicturePath($self->{itemArray}[$i]->{$pic})
+                foreach my $pic (@{$self->{managedImages}});
             $line .= "  <$_>".$self->{itemArray}[$i]->{$_}."</$_>\n" foreach (@{$self->{fields}});
             $line .= " </item>\n";
 

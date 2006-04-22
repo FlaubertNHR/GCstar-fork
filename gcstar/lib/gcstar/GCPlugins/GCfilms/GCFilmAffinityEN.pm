@@ -54,8 +54,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			{
                 my $url = $1;
                 $self->{isMovie} = 1;
-                $self->{movieIdx}++;
-                $self->{movieList}[$self->{movieIdx}]->{url} = $url;
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
             }
             elsif (($tagname eq 'span') && 
                    ($attr->{style} eq 'font-size: 10px; color:#666666'))
@@ -106,7 +106,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($self->{hasUrl})
                 {
-                    $self->{movieList}[0]->{url} = $self->{hasUrl};
+                    $self->{itemsList}[0]->{url} = $self->{hasUrl};
                     $self->{hasUrl} = 0;
                 }
                 return;
@@ -115,29 +115,29 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{parsingEnded} = 1;
                 $self->{hasUrl} = 0;
-                $self->{movieIdx} = 0;
+                $self->{itemIdx} = 0;
             }
             elsif ($self->{isMovie})
             {
                 return if $origtext !~ /\w/;
-                $self->{movieList}[$self->{movieIdx}]->{title} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isTitle} = 1;
             }
             elsif ($self->{isTitle})
             {
                 (my $year = $origtext) =~ s/\s*\(([0-9]{4})\)\s*/$1/;
-                $self->{movieList}[$self->{movieIdx}]->{date} = $year;
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $year;
                 $self->{isTitle} = 0;
             }
             elsif ($self->{isDirector})
             {
-                $self->{movieList}[$self->{movieIdx}]->{director} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{director} = $origtext;
                 $self->{isDirector} = 0;
             }
             elsif ($self->{isActors})
             {
-                $self->{movieList}[$self->{movieIdx}]->{actors} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{actors} = $origtext;
                 $self->{isActors} = 0;
             }
         }

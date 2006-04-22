@@ -317,9 +317,8 @@ http://le-spektre.org',
         'SearchTooltip' => 'Търсене на всички филми',
         'SearchTitle' => 'Търсене на филм',
 
-        'RenameTitle' => 'Редакция на жанр',
-        'RenameOld' => 'Текущо име',
-        'RenameNew' => 'Ново име',
+        'QueryReplaceOld' => 'Текущо име',
+        'QueryReplaceNew' => 'Ново име',
         
         'ImportWindowTitle' => 'Избор на приятели, които да бъдат импортирани',
         'ImportViewPicture' => 'Показване на изображение',

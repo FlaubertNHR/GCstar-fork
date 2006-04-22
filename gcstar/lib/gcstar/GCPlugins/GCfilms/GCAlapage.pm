@@ -47,8 +47,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     my $url = $attr->{href};
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
-                    $self->{movieIdx}++;
-                    $self->{movieList}[$self->{movieIdx}]->{"url"} = $url;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{"url"} = $url;
                 }
             }
             elsif ($tagname eq "div")
@@ -102,19 +102,19 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{isMovie})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
             elsif ($self->{isActors})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"actors"} .= $self->{movieList}[$self->{movieIdx}]->{"actors"} ? ', ' . $self->capWord($origtext) : $self->capWord($origtext);
+                $self->{itemsList}[$self->{itemIdx}]->{"actors"} .= $self->{itemsList}[$self->{itemIdx}]->{"actors"} ? ', ' . $self->capWord($origtext) : $self->capWord($origtext);
                 $self->{isActors} = 0;
             }
             elsif ($self->{isDirector})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"director"} = $self->capWord($origtext);
+                $self->{itemsList}[$self->{itemIdx}]->{"director"} = $self->capWord($origtext);
                 $self->{isDirector} = 0;
             }
 

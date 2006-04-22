@@ -310,9 +310,8 @@ http://le-spektre.org',
         'SearchTooltip' => 'Prohledává všechny filmy',
         'SearchTitle' => 'Hledání filmů',
 
-        'RenameTitle' => 'Editace žánrů',
-        'RenameOld' => 'Současné jméno',
-        'RenameNew' => 'Nové jméno',
+        'QueryReplaceOld' => 'Současné jméno',
+        'QueryReplaceNew' => 'Nové jméno',
         
         'ImportWindowTitle' => 'Vyberte pole k importu',
         'ImportViewPicture' => 'Zobrazit obrázek',

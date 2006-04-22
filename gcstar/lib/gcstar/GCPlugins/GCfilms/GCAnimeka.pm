@@ -48,10 +48,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if (($tagname eq 'form')
              && ($attr->{name} eq 'form_note_serie')
-             && (! $self->{movieList}[0]->{"url"}))
+             && (! $self->{itemsList}[0]->{"url"}))
             {
-                $self->{movieIdx} = 0;
-                $self->{movieList}[0]->{"url"} = $attr->{action};
+                $self->{itemIdx} = 0;
+                $self->{itemsList}[0]->{"url"} = $attr->{action};
             }
             return;
         }
@@ -72,8 +72,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     my $url = $attr->{href};
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
-                    $self->{movieIdx}++;
-                    $self->{movieList}[$self->{movieIdx}]->{"url"} = $url;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{"url"} = $url;
                 }
             }
         }
@@ -132,15 +132,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($origtext =~ /document\.location\.href="(.*?)"/)
                 {
-                    $self->{movieIdx} = 0;
-                    $self->{movieList}[0]->{"url"} = $1;
+                    $self->{itemIdx} = 0;
+                    $self->{itemsList}[0]->{"url"} = $1;
                 }
                 return;
             }
             
             if ($self->{isMovie})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
@@ -148,7 +148,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			elsif ($self->{isYear})
 			{
                 $origtext =~ s/ : ([0-9]{4}) - [0-9]*\s*[A-Z]*/$1/;
-                $self->{movieList}[$self->{movieIdx}]->{"year"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{"year"} = $origtext;
                 $self->{isYear} = 0;
 			}
 			elsif ($self->{inside}->{u})

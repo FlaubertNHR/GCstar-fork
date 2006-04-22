@@ -41,8 +41,8 @@ use utf8;
 
         $ua->agent('Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0');
         
-        $self->{movieIdx} = -1;
-        $self->{movieList} = ();
+        $self->{itemIdx} = -1;
+        $self->{itemsList} = ();
         
         bless ($self, $class);
         return $self;
@@ -52,13 +52,13 @@ use utf8;
     {
         my ($self) = @_;
 
-        return $self->{movieIdx} + 1;
+        return $self->{itemIdx} + 1;
     }
 
     sub getItems
     {
         my ($self) = @_;
-        return @{$self->{movieList}};
+        return @{$self->{itemsList}};
     }
 
     sub load
@@ -67,9 +67,9 @@ use utf8;
         
         $self->checkProxy;
          
-        $self->{movieIdx} = -1;
+        $self->{itemIdx} = -1;
         $self->{isInfo} = 0;
-        $self->{movieList} = ();
+        $self->{itemsList} = ();
 
         #my $word = uri_escape_utf8($self->{title});
         my $title2 = encode($self->getCharset, $self->{title});
@@ -84,9 +84,9 @@ use utf8;
         $self->{inside} = undef;
         $self->parse($html);
         
-        for my $i(0..$self->{movieIdx})
+        for my $i(0..$self->{itemIdx})
         {
-            $self->{movieList}->[$i]->{title} = $self->convertCharset($self->{movieList}->[$i]->{title});
+            $self->{itemsList}->[$i]->{title} = $self->convertCharset($self->{itemsList}->[$i]->{title});
         }
     }
     
@@ -157,7 +157,7 @@ use utf8;
         my $self = shift;
 
         my $idx = $self->{wantedIdx};
-        my $url = $self->getItemUrl($self->{movieList}[$idx]->{'url'});
+        my $url = $self->getItemUrl($self->{itemsList}[$idx]->{$self->{urlField}});
         $self->loadUrl($url);
         
         return $self->{curInfo};
@@ -186,30 +186,14 @@ use utf8;
 
         $self->{curInfo} = {};
 
-#        $self->{curInfo}->{title} = '';
-#        $self->{curInfo}->{director} = '';
-#        $self->{curInfo}->{original} = '';
-#        $self->{curInfo}->{actors} = '';
-#        $self->{curInfo}->{genre} = '';
-#        $self->{curInfo}->{country} = '';
-#        $self->{curInfo}->{date} = '';
-#        $self->{curInfo}->{time} = '';
-#        $self->{curInfo}->{synopsis} = '';
-#        $self->{curInfo}->{image} = '';
-#        $self->{curInfo}->{age} = 0;
-#        $self->{curInfo}->{audio} = '';
-#        $self->{curInfo}->{subt} = '';
-                
- 
-        # TODO use commonFields
-        $self->{curInfo}->{url} = $url;
+        $self->{curInfo}->{$self->{urlField}} = $url;
         $self->{inside} = undef;
         $self->parse($html);
 
         my @noConversion = @{$self->getNotConverted};
         foreach (keys %{$self->{curInfo}})
         {
-            next if $_ eq 'url';
+            next if $_ eq $self->{urlField};
             $self->{curInfo}->{$_} = $self->convertCharset($self->{curInfo}->{$_})
                 if ! GCUtils::inArrayTest($_, @noConversion);
             $self->{curInfo}->{$_} =~ s/\|/,/gm;

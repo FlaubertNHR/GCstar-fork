@@ -52,11 +52,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     my $url = $attr->{href};
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
-                    $self->{movieList}[$self->{movieIdx}]->{'actors'} =~ s/, $// if $self->{movieIdx} >= 0;
-                    $self->{movieIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{'actors'} =~ s/, $// if $self->{itemIdx} >= 0;
+                    $self->{itemIdx}++;
                     $self->{isMember} = 0;
-                    $self->{movieList}[$self->{movieIdx}]->{'url'} = $url;
-                    $self->{movieList}[$self->{movieIdx}]->{'actors'} = '';
+                    $self->{itemsList}[$self->{itemIdx}]->{'url'} = $url;
+                    $self->{itemsList}[$self->{itemIdx}]->{'actors'} = '';
                 }
                 elsif ($attr->{title} eq 'Filmography')
                 {
@@ -109,25 +109,25 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{isMovie})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"title"} = $self->capWord($origtext);
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $self->capWord($origtext);
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
             elsif ($self->{isMember})
             {
-                if (!$self->{movieList}[$self->{movieIdx}]->{'director'})
+                if (!$self->{itemsList}[$self->{itemIdx}]->{'director'})
                 {
-                    $self->{movieList}[$self->{movieIdx}]->{'director'} = $origtext;
+                    $self->{itemsList}[$self->{itemIdx}]->{'director'} = $origtext;
                 }
                 else
                 {
-                    $self->{movieList}[$self->{movieIdx}]->{'actors'} .= $origtext.', ';
+                    $self->{itemsList}[$self->{itemIdx}]->{'actors'} .= $origtext.', ';
                 }
             }
             elsif (($self->{couldBeYear}))
             {
-                $self->{movieList}[$self->{movieIdx}]->{'year'} = $1 if $origtext =~ m/([0-9]{4})/;
+                $self->{itemsList}[$self->{itemIdx}]->{'year'} = $1 if $origtext =~ m/([0-9]{4})/;
                 $self->{couldBeYear} = 0;
             }
         }

@@ -318,9 +318,8 @@ http://le-spektre.org',
         'SearchTooltip' => 'Szukaj w wszystkich filmach',
         'SearchTitle' => 'Szukanie filmu',
 
-        'RenameTitle' => 'Edytuj gatunek',
-        'RenameOld' => 'Aktualna nazwa',
-        'RenameNew' => 'Nowa nazwa',
+        'QueryReplaceOld' => 'Aktualna nazwa',
+        'QueryReplaceNew' => 'Nowa nazwa',
         
         'ImportWindowTitle' => 'Wybierz pola do importu',
         'ImportViewPicture' => 'Zobacz obraz',

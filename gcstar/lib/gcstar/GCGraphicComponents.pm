@@ -1569,9 +1569,61 @@ use strict;
 
     sub initFilters
     {
-        my ($self, $seen, $borrower, $type, $rating, $age) = @_;
+        my ($self, $info) = @_;
 
-        # TODO Make something generic to init filters from search dialog values
+        $self->selectAll;
+        $self->block;
+        my $fieldsInfo = $self->{fieldsInfo};
+        foreach (keys %$info)
+        {
+            my $activeIdx = 0;
+            my $filtersInfo = $self->{filtersInfo}->{$_};
+            next if !$filtersInfo;
+            
+            if ($fieldsInfo->{$_}->{type} eq 'menu list')
+            {
+                foreach my $valueInfo(@{$self->{model}->getValues($fieldsInfo->{$_}->{'values'})})
+                {
+                    last if $valueInfo->{value} eq $info->{$_};
+                    $activeIdx++;
+                }
+                $activeIdx++ if $activeIdx >= $fieldsInfo->{$_}->{separator};
+            }
+            elsif ($fieldsInfo->{$_}->{type} eq 'number')
+            {
+                #The value that means no check
+                my $boundary = $fieldsInfo->{$_}->{min};
+                $boundary = $fieldsInfo->{$_}->{max}
+                    if ($filtersInfo->{type}->{comparison} =~ /^l/);
+                if ($info->{$_} != $boundary)
+                {
+                    $activeIdx = 1;
+                    $self->{numberValues}->{$_} = $info->{$_};
+                }
+            }
+            elsif (($fieldsInfo->{$_}->{type} eq 'history text')
+		        || ($fieldsInfo->{$_}->{type} eq 'single list'))
+            {
+                my @values = @{$self->{parent}->{panel}->getValues($_)};
+                foreach my $value(@values)
+                {
+                    last if $value eq $info->{$_};
+                    $activeIdx++;
+                }
+                $activeIdx = 0 if $activeIdx >= $#values;
+            }
+            elsif ($fieldsInfo->{$_}->{type} eq 'checkbox')
+            {
+                $activeIdx = 1;
+                $activeIdx = 0 if (($filtersInfo->{values} eq 'off') && ($info->{$_} == 1))
+                               || (($filtersInfo->{values} eq 'on') && ($info->{$_} == 0));
+                $activeIdx = 2 if ($filtersInfo->{values} eq 'both') && ($info->{$_} == 0);
+            }
+		    
+		    $self->{'menuFilter'.$_}->set_active($activeIdx);
+		    $self->{'menuFilter'.$_}->get_active->set_active(1);
+		}
+		
 		
 #		$self->{parent}->{menubar}->{deactivateFilters} = 1;
 #		
@@ -1602,25 +1654,28 @@ use strict;
 #        $self->{menuBorrowing}->set_active($idx);
 #        $self->{menuBorrowing}->get_active->set_active(1);
 #
-#		$self->{parent}->{menubar}->{deactivateFilters} = 0;
+        $self->unblock;
     }
     
     sub createFilters
     {
         my ($self, $model, $fieldsInfo) = @_;
-        
+
         foreach (@{$self->{existingFilters}})
         {
             $self->{menuDisplay}->remove($_);
         }
         
         $self->{existingFilters} = [];
+        $self->{existingFiltersMenu} = [];
         $self->{model} = $model;
         $self->{fieldsInfo} = $fieldsInfo;
+        $self->{filtersInfo} = {};
         foreach my $filter(@{$model->{filters}})
         {
             next if $filter->{quick} ne 'true';
             my $field = $filter->{field};
+            $self->{filtersInfo}->{$field} = $filter;
             $self->{'menuFilter'.$field} = Gtk2::Menu->new();
             
             my $all = Gtk2::RadioMenuItem->new_with_mnemonic(undef,$self->{parent}->{lang}->{MenuNoFilter});
@@ -1674,7 +1729,7 @@ use strict;
                     });
                 }
             }
-             elsif ($fieldsInfo->{$field}->{type} eq 'number')
+            elsif ($fieldsInfo->{$field}->{type} eq 'number')
             {
                 my $item = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field},
                                                                   $model->getDisplayedText($filter->{labelselect}));
@@ -1682,11 +1737,19 @@ use strict;
                 $item->signal_connect('activate' => sub {
                     my $widget = shift;
                     return if ! $widget->get_active;
+                    return if $self->{deactivated};
                     my $dialog = new GCNumberEntryDialog($self->{parent},
                                                          $model->getDisplayedText($filter->{labelselect}),
                                                          $fieldsInfo->{$field}->{min},
                                                          $fieldsInfo->{$field}->{max});
-                    $self->changeFilter($widget, $field, $dialog->getUserValue);
+                    $dialog->setValue($self->{numberValues}->{$field})
+                        if $self->{numberValues} != undef;
+                    my $value = $dialog->getUserValue;
+                    if ($value >= 0)
+                    {
+                        $self->changeFilter($widget, $field, $value);
+                        $self->{numberValues}->{$field} = $value;
+                    }
                 });
             }
             
@@ -1697,7 +1760,8 @@ use strict;
             $self->{menuDisplay}->append($self->{'item'.$field});
             $self->{'item'.$field}->show_all;
             
-            push @{$self->{existingFilters}}, $self->{'item'.$field}
+            push @{$self->{existingFilters}}, $self->{'item'.$field};
+            push @{$self->{existingFiltersMenu}}, $self->{'menuFilter'.$field};
         }
     }
     
@@ -1881,6 +1945,15 @@ use strict;
 		my $eto = Gtk2::TearoffMenuItem->new();
         $self->{menuEdit}->append($eto);
 
+		my $queryReplaceItem = Gtk2::ImageMenuItem->new_from_stock('gtk-find-and-replace', $self->{accel});
+        $queryReplaceItem->signal_connect("activate" , sub {
+            $self->{parent}->queryReplace;
+        });
+
+        $self->{menuEdit}->append($queryReplaceItem);
+
+        $self->{menuEdit}->append(Gtk2::SeparatorMenuItem->new);
+
 		my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd', $self->{accel});
         $duplicateItem->signal_connect("activate" , sub {
             $self->{parent}->duplicateItem;
@@ -1892,6 +1965,8 @@ use strict;
             $self->{parent}->deleteCurrentItem;
         });
         $self->{menuEdit}->append($deleteCurrentItem);
+
+        $self->{menuEdit}->append(Gtk2::SeparatorMenuItem->new);
 
 		my $lockItemsItem = Gtk2::CheckMenuItem->new_with_mnemonic($parent->{lang}->{MenuEditLockItems});
 		$self->{menuEdit}->append($lockItemsItem);
@@ -2071,22 +2146,29 @@ use strict;
     {
         my $self = shift;
         
+        $self->block;
         $self->{parent}->removeSearch;
+        
+        foreach (@{$self->{existingFiltersMenu}})
+        {
+            $_->set_active(0);
+            $_->get_active->set_active(1);
+        }
+        $self->unblock;
+    }
+    
+    sub block
+    {
+        my $self = shift;
+
         $self->{parent}->blockListUpdates(1);
         $self->{deactivated} = 1;
-        
-        # TODO Set first (any) active for all filters
-        
-#        $self->{menuSeen}->set_active(0);
-#        $self->{menuSeen}->get_active->set_active(1);
-#        $self->{menuCategories}->set_active(0);
-#        $self->{menuCategories}->get_active->set_active(1);
-#        $self->{menuRating}->set_active(0);
-#        $self->{menuRating}->get_active->set_active(1);
-#        $self->{menuAge}->set_active(0);
-#        $self->{menuAge}->get_active->set_active(1);
-#        $self->{menuBorrowing}->set_active(0);
-#        $self->{menuBorrowing}->get_active->set_active(1);
+    }
+    
+    sub unblock
+    {
+        my $self = shift;
+
         $self->{deactivated} = 0;
         $self->{parent}->blockListUpdates(0);
     }

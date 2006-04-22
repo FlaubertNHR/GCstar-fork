@@ -53,8 +53,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 										$url =~ s/http\:\/\/www\.CinemaClock\.com(.*)/$1/;
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
-                    $self->{movieIdx}++;
-                    $self->{movieList}[$self->{movieIdx}]->{"url"} = $url;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{"url"} = $url;
                 }
             }
         }
@@ -111,14 +111,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{isMovie})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"title"} = $self->capWord($origtext);
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $self->capWord($origtext);
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
 						elsif ($origtext =~ /\(([0-9]{4})\)/)
 						{
-                $self->{movieList}[$self->{movieIdx}]->{"year"} = $1;						
+                $self->{itemsList}[$self->{itemIdx}]->{"year"} = $1;						
 						}
         }
        	else

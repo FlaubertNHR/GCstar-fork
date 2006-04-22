@@ -49,8 +49,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if (($attr->{href} =~ /http\:\/\/images\.amazon\.com\/images\/P\/([0-9A-Z]*)\.[0-9]{2}\.LZZZZZZZ\.jpg/) && ($attr->{class} eq "tiny"))
                 {
-                    $self->{movieIdx} = 0;
-                    $self->{movieList}[0]->{"url"} = '/exec/obidos/ASIN/' . $1;
+                    $self->{itemIdx} = 0;
+                    $self->{itemsList}[0]->{"url"} = '/exec/obidos/ASIN/' . $1;
                 }
             }
             return;
@@ -65,8 +65,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     my $url = $attr->{href}; 
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
-                    $self->{movieIdx}++;
-                    $self->{movieList}[$self->{movieIdx}]->{"url"} = $url;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{"url"} = $url;
                 }
             }
             elsif ($tagname eq "div")
@@ -125,20 +125,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             if ($self->{isMovie})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
             elsif ($self->{isYear})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"year"} = $origtext if $origtext =~ /[0-9]{4}/;
+                $self->{itemsList}[$self->{itemIdx}]->{"year"} = $origtext if $origtext =~ /[0-9]{4}/;
                 $self->{isYear} = 0;
             }
             elsif ($self->{isActors})
             {
                 $origtext =~ s/\n//g;
-                $self->{movieList}[$self->{movieIdx}]->{"actors"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{"actors"} = $origtext;
                 $self->{isActors} = 0;
             }
         }

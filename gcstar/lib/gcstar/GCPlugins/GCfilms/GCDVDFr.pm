@@ -51,8 +51,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 my $url = $attr->{href};
                 $self->{isMovie} = 1;
                 $self->{isInfo} = 1;
-                $self->{movieIdx}++;
-                $self->{movieList}[$self->{movieIdx}]->{url} = $url;
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
             }
             elsif ($tagname eq 'id')
             {
@@ -148,19 +148,19 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
 			if ($self->{isID})
 			{
-				$self->{movieList}[$self->{movieIdx}]->{"url"} = "http://www.dvdfr.com/api/dvd.php?id=$origtext";
+				$self->{itemsList}[$self->{itemIdx}]->{"url"} = "http://www.dvdfr.com/api/dvd.php?id=$origtext";
 				$self->{isID} = 0;
 			}
 			elsif ($self->{isDirector})
 			{
-				$self->{movieList}[$self->{movieIdx}]->{"director"} .= $self->{movieList}[$self->{movieIdx}]->{"director"} ? ", " . $origtext : $origtext
+				$self->{itemsList}[$self->{itemIdx}]->{"director"} .= $self->{itemsList}[$self->{itemIdx}]->{"director"} ? ", " . $origtext : $origtext
 				    if ($self->{directorCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_DIRECTORS);
 				$self->{directorCounter}++;
 				$self->{isDirector} = 0;
 			}
             elsif ($self->{isMovie})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{directorCounter} = 0;
                 $self->{isInfo} = 1;
@@ -168,13 +168,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
 			elsif ($self->{isTitleFR})
 			{
-				$self->{movieList}[$self->{movieIdx}]->{"title"} = $origtext;
+				$self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
 				$self->{isTitleFR} = 0;
 			}
 			elsif ($self->{isEdition})
 			{
                 $origtext = '' if $origtext !~ /\w/;
-				$self->{movieList}[$self->{movieIdx}]->{"extra"} = $origtext;
+				$self->{itemsList}[$self->{itemIdx}]->{"extra"} = $origtext;
 				$self->{isEdition} = 0;
 			}
         }

@@ -142,7 +142,6 @@
 	            my $idx = ($self->{pluginsList}->get_selected_indices)[0];
                 $pluginName = $self->{pluginsList}->{data}->[$idx]->[0 + $self->{withPics}];
 
-                # TODO use model
 	            $self->{plugin} = $self->{model}->getPlugin($pluginName);
 
 	            if ($self->{useThisSite}->get_active)
@@ -246,15 +245,12 @@
 	        my $pluginGroup = undef;
             my $i = 0;
             my @newData;
-            # TODO Use Real module name
             
-            $model = $self->{parent}->{model} if  ! $model;
+            $model = $self->{parent}->{model} if ! $model;
             $self->{model} = $model;
             
-            print "Set List\n";
             if ($model)
             {
-                print "With model\n";
     	        foreach (sort keys %{$model->getAllPlugins})
     	        {
     	            my $plugin = $model->getPlugin($_);
@@ -301,7 +297,6 @@
         {
             my $self = shift;
             
-            print "Getting ",$self->{model}->{preferences}->multisite,"\n";
             my @array = split m/,/, $self->{model}->{preferences}->multisite;
             return \@array;
         }
@@ -333,7 +328,6 @@
             my $self = shift;
             
             my @data;
-            # TODO Use Real module name
             foreach (@{$self->{model}->getPluginsNames})
             {
                 push @data, $_ if $self->{model}->getPlugin($_)->getLang eq $self->{options}->lang;

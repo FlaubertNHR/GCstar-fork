@@ -318,9 +318,8 @@ http://le-spektre.org',
         'SearchTooltip' => 'Search all items',
         'SearchTitle' => 'Item Search',
 
-        'RenameTitle' => 'Edit Genres',
-        'RenameOld' => 'Current name',
-        'RenameNew' => 'New name',
+        'QueryReplaceOld' => 'Current value',
+        'QueryReplaceNew' => 'New value',
         
         'ImportWindowTitle' => 'Select Fields to be Imported',
         'ImportViewPicture' => 'View picture',

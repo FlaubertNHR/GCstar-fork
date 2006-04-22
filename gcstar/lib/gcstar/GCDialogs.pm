@@ -235,6 +235,13 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         return $value;
     }
 
+    sub setValue
+    {
+        my ($self, $value) = @_;
+        
+        $self->{value}->set_value($value);
+    }
+
     sub new
     {
         my ($proto, $parent, $title, $min, $max) = @_;
@@ -452,79 +459,86 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 }
 
 {
-    package GCRenameDialog;
+    package GCQueryReplaceDialog;
     use base "Gtk2::Dialog";
     
     sub show
     {
         my $self = shift;
         
-        $self->setTypes($self->{parent}->{items}->getHistory('type'));
-        
         $self->SUPER::show();
         $self->show_all;
         my $response = $self->run;
-        $self->{newName} = undef;
-        $self->{oldName} = undef;
-        if ($response eq 'ok')
-        {
-            my @children = $self->{type}->get_children;
-            $self->{oldName} = $children[0]->get_text;
-            $self->{newName} = $self->{new}->get_text;
-        }
+        $self->{field} = $self->{model}->{fields}->[$self->{fieldsOption}->get_history]->{value};
+        $self->{oldValue} = $self->{old}->get_text;
+        $self->{newValue} = $self->{new}->get_text;
         $self->hide;
+        return ($response eq 'ok');
     }
     
-    sub names
+    sub setModel
     {
-        my $self = shift;
-        
-        return $self->{oldName}, $self->{newName} ;
-    }
+        my ($self, $model) = @_;
 
-    sub setTypes
-    {
-        my ($self, $values) = @_;
-
-        my $current = ($self->{type}->get_children)[0]->get_text;
-        $self->{type}->set_popdown_strings(@$values);
-        ($self->{type}->get_children)[0]->set_text($current);
+        $self->{model} = $model;
+        if ($self->{fields})
+        {
+            $self->{fieldsOption}->remove_menu;
+            $self->{fields}->destroy;
+        }
+        $self->{fields} = new Gtk2::Menu();
+    
+        foreach (@{$model->{fields}})
+        {
+		    my $item = Gtk2::MenuItem->new_with_label($model->getDisplayedText($_->{label}));
+		    $self->{fields}->append($item) ;
+        }
+		$self->{fieldsOption}->set_menu($self->{fields});
+		$self->{fields}->show_all;        
     }
     
     sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent->{lang}->{RenameTitle},
-                              $parent,
-                              [qw/modal destroy-with-parent/],
-                              @GCDialogs::okCancelButtons
-                              );
+        my $title = Gtk2::Stock->lookup ('gtk-find-and-replace')->{label};
+        $title =~ s/_//g;
+        my $self  = $class->SUPER::new($title,
+                                       $parent,
+                                       [qw/modal destroy-with-parent/],
+                                       @GCDialogs::okCancelButtons
+                                      );
 
         $self->{parent} = $parent;
                               
-        my $table = new Gtk2::Table(2,2,0);
+        my $table = new Gtk2::Table(3,2,0);
         $table->set_row_spacings(10);
         $table->set_col_spacings(10);
         $table->set_border_width(20);
 
-        my $typeLabel = new Gtk2::Label($parent->{lang}->{RenameOld});
-        $typeLabel->set_alignment(0,0.5);
-        $self->{type} = Gtk2::Combo->new;
-        ($self->{type}->get_children)[0]->set_editable(0);
-        $table->attach($typeLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{type}, 1, 2, 0, 1, 'fill', 'expand', 0, 0);
+        my $fieldLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceField});
+        $fieldLabel->set_alignment(0,0.5);
+        $self->{fieldsOption} = new Gtk2::OptionMenu();
+        $table->attach($fieldLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{fieldsOption}, 1, 2, 0, 1, 'fill', 'expand', 0, 0);
+
+        my $oldLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceOld});
+        $oldLabel->set_alignment(0,0.5);
+        $self->{old} = new Gtk2::Entry;
+        $table->attach($oldLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
+        $table->attach($self->{old}, 1, 2, 1, 2, 'fill', 'expand', 0, 0);
                               
-        my $newLabel = new Gtk2::Label($parent->{lang}->{RenameNew});
+        my $newLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceNew});
         $newLabel->set_alignment(0,0.5);
         $self->{new} = new Gtk2::Entry;
-        $table->attach($newLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{new}, 1, 2, 1, 2, 'fill', 'expand', 0, 0);
+        $table->attach($newLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
+        $table->attach($self->{new}, 1, 2, 2, 3, 'fill', 'expand', 0, 0);
         
         $self->vbox->pack_start($table, 1, 1, 5);
         $self->vbox->show_all;
 
         bless ($self, $class);
+        $self->setModel($parent->{model});
         return $self;
     }
 }

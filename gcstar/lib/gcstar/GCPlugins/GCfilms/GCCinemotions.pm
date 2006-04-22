@@ -47,15 +47,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     my $url = $attr->{href};
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
-                    $self->{movieIdx}++;
-                    $self->{movieList}[$self->{movieIdx}]->{"url"} = $url;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{"url"} = $url;
                 }
             }
             elsif (($tagname eq "img") && (($attr->{src} =~ /^\/data\/films\//)
                     || ($attr->{src} =~ /^\/modules\/Films\/img\/webpasdaffiche\.jpg/)))
             {
                 $self->{isMovie} = 0;
-                $self->{movieIdx}--;
+                $self->{itemIdx}--;
             }
             elsif ($tagname eq "font")
             {
@@ -111,7 +111,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{isMovie})
             {
-                $self->{movieList}[$self->{movieIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
@@ -121,12 +121,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if (($origtext =~ /([0-9]{4}) - [0-9]*h[0-9]*/)
                     || ($origtext =~ /([0-9]{4}) - [0-9]* mn/))
                 {
-                    $self->{movieList}[$self->{movieIdx}]->{"year"} = $1;
+                    $self->{itemsList}[$self->{itemIdx}]->{"year"} = $1;
                 }
                 elsif ($origtext =~ /R.alisation : ([^\.]*)(\.\.\..*)?Avec (.*)/)
                 {
-                    $self->{movieList}[$self->{movieIdx}]->{"director"} =$1;
-                    $self->{movieList}[$self->{movieIdx}]->{"actors"} = $3;
+                    $self->{itemsList}[$self->{itemIdx}]->{"director"} =$1;
+                    $self->{itemsList}[$self->{itemIdx}]->{"actors"} = $3;
                 }
                 $self->{isInfo} = 0;
             }
