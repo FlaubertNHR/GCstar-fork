@@ -71,7 +71,7 @@ use GCExport::GCExportBase;
     {
         my $self = shift;
 	
-        $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models';
+        $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;
         $self->{modelsDir} = '"'.$self->{modelsDir}.'"' if ($^O =~ /win32/i) && ($self->{modelsDir} =~ / /);
 
         $self->{modelsFiles} = '';
@@ -134,7 +134,6 @@ use GCExport::GCExportBase;
         my ($self, $data) = @_;
         my ($parent, $list) = @{$data};
         (my $template = $list->child->get_label) =~ s/ /_/g;
-        print "I am $self\n";
         my $dialog = new Gtk2::Dialog($self->getLang->{Preview}.' - '.$list->child->get_label,
                                       $parent,
                                       [qw/modal destroy-with-parent/],
@@ -232,7 +231,7 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$FORM_COLLAPSETITLE\$\$/$self->getLang->{CollapseTitle}/g;
 
         #Labels
-        $result =~ s/\$\$([A-Z_]*)_LABEL\$\$/$self->{options}->{model}->getDisplayedText(ucfirst lc $1)/eg;
+        $result =~ s/\$\$([A-Z_]*)_LABEL\$\$/$self->{model}->getDisplayedText(ucfirst lc $1)/eg;
 
         return $result."\n";
     }
@@ -262,11 +261,11 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$SEPARATOR\$\$/$self->{options}->{lang}->{Separator}/g;
 
         #Labels that need a special process
-        $result =~ s/\$\$LENDDATE_LABEL\$\$/$self->{options}->{model}->getDisplayedText('LendDate')/g;
+        $result =~ s/\$\$LENDDATE_LABEL\$\$/$self->{model}->getDisplayedText('LendDate')/g;
         $result =~ s/\$\$URL_LABEL\$\$/$self->{options}->{lang}->{PanelWeb}/g;
 
         #Other labels
-        $result =~ s/\$\$([A-Z_]*)_LABEL\$\$/$self->{options}->{model}->getDisplayedText(ucfirst lc $1)/eg;
+        $result =~ s/\$\$([A-Z_]*)_LABEL\$\$/$self->{model}->getDisplayedText(ucfirst lc $1)/eg;
 
         #Fields that need a special process
         $result =~ s/\$\$LENDDATE\$\$/$item->{lendDate}/g;

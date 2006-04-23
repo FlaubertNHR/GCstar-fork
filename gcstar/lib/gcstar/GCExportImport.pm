@@ -135,7 +135,7 @@ use Gtk2;
                 {
                     my %options = $self->getOptions;     
                     $self->addOptions(\%options);
-                    $options{model} = $self->{parent}->{items}->{model};
+                    #$options{model} = $self->{parent}->{model};
                     $options{file} = $file;
                     $options{lang} = $self->{parent}->{lang};
                     $options{fields} = $self->{fields};
@@ -187,6 +187,7 @@ use Gtk2;
             $self->{optionsVbox}->remove($_);
         }
         
+        $module->setModel($self->{parent}->{model});
         $self->{module} = $module;
         my %options;
         my $option;

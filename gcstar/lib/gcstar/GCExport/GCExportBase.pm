@@ -181,6 +181,12 @@ use GCExportImport;
         }
     }
     
+    sub setModel
+    {
+        my ($self, $model) = @_;
+        $self->{model} = $model;
+    }
+    
     # If you need really specific processing, you can instead override the process method
     
     sub process

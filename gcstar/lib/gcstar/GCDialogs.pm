@@ -475,7 +475,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $self->hide;
         return ($response eq 'ok');
     }
-    
+
     sub setModel
     {
         my ($self, $model) = @_;
@@ -538,7 +538,6 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $self->vbox->show_all;
 
         bless ($self, $class);
-        $self->setModel($parent->{model});
         return $self;
     }
 }

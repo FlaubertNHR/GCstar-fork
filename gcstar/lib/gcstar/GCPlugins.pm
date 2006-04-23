@@ -201,7 +201,7 @@
 
             $self->{currentPluginList} = undef;
 
-            $self->setPluginsList;
+            #$self->setPluginsList;
 	
             my $scrollPanelList = new Gtk2::ScrolledWindow;
             $scrollPanelList->set_border_width(5);
@@ -233,7 +233,7 @@
 	        
 	        return $self->{plugin};
 	    }
-	    
+
 	    sub setPluginsList
 	    {
 	        my ($self, $list, $model) = @_;

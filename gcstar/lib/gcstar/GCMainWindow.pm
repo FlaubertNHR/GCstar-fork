@@ -1124,6 +1124,7 @@ my $VERSION = '6.0';
         $self->{menubar}->createFilters($self->{model},
                                         $self->{items}->{fieldsInfo});
         $self->getDialog('Options')->setModel($self->{model});
+        $self->getDialog('QueryReplace')->setModel($self->{model});
         $self->getDialog('Plugins')->setPluginsList;
         #$self->getDialog('MultiSite')->setModel($self->{model});
         $self->checkPlugin;

@@ -547,7 +547,7 @@ useRelativePaths=0
     sub setModel
     {
         my ($self, $model) = @_;
-        
+
         $self->{model} = $model;
         if ($self->{plugin})
         {
@@ -842,7 +842,7 @@ useRelativePaths=0
         $pluginLabel->set_alignment(0,0.5);
 		$self->{pluginOption} = new Gtk2::OptionMenu();
 
-        $self->setModel($self->{parent}->{items}->{model});
+        #$self->setModel($self->{parent}->{items}->{model});
 
 		$self->{pluginList} = new Gtk2::Button($parent->{lang}->{OptionsPluginsList});
 		$self->{pluginList}->signal_connect('clicked' => sub {
