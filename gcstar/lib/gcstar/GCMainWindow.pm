@@ -942,6 +942,7 @@ my $VERSION = '6.0';
         return $error if !$withDialog;
         if ($error)
         {
+            $self->{splash}->hide if $self->{splash};
             my $fileDialog = new GCFileChooserDialog($self->{lang}->{OptionsImagesTitle}, $self, 'select-folder');
             my  $errorDialog = Gtk2::MessageDialog->new($self,
 						   [qw/modal destroy-with-parent/],
@@ -1763,7 +1764,7 @@ my $VERSION = '6.0';
 
         if (($self->{options}->splash) || (! $self->{options}->exists('splash')))
         {
-            my $splash = new GCSplashWindow($self, $VERSION);
+            $self->{splash} = new GCSplashWindow($self, $VERSION);
         }
         else
         {            
@@ -2287,6 +2288,12 @@ my $VERSION = '6.0';
     sub initEnd
     {
         my $self = shift;
+        
+        #if ($self->{options}->{created})
+        {
+            $self->{options}->checkPreviousGCfilms($self);
+        }
+        
         $self->{itemsList}->done;
         $self->{items}->display($self->{items}->select(0,undef,1));
     }

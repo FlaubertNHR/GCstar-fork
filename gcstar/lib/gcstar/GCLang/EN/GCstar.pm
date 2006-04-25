@@ -78,6 +78,11 @@ may use the <b>button below item details</b>.',
         'SplashLoad' => 'Loading Collection',
         'SplashDone' => 'Ready',
 
+#Import from GCfilms
+        'GCfilmsImportQuestion' => 'It seems you were using GCfilms before. What do you want to import from GCfilms to GCstar (it won\'t impact GCfilms if you still want to use it)?',
+        'GCfilmsImportOptions' => 'Settings',
+        'GCfilmsImportData' => 'Movies list',
+
 #Menus
         'MenuFile' => '_File',
             'MenuNewList' => '_New Collection',

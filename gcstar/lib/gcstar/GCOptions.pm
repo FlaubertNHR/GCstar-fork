@@ -23,6 +23,7 @@ package GCOptions;
 ###################################################
 
 use strict;
+use Gtk2;
 
 {
     package GCOptionLoader;
@@ -35,7 +36,7 @@ use strict;
     {
         my ($proto, $file, $main) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = {};
+        my $self  = {created => 0};
         
         bless ($self, $class);
         $self->load($file, $main) if $file;
@@ -74,6 +75,8 @@ use strict;
             open OPTIONS, ">$file" or $self->error('create');
             if ($main)
             {
+                $self->{created} = 1;
+            
                 my $tmpLang = $ENV{LANG};
                 $tmpLang =~ s/(..)_.*/\U$1\E/ if $tmpLang;
                 $tmpLang = $DEFAULT_LANG if ! $tmpLang;
@@ -184,6 +187,108 @@ useRelativePaths=0
         {
             return $self->{options}->{$name};
         }
+    }
+    
+    sub checkPreviousGCfilms
+    {
+        my ($self, $parent) = @_;
+        
+        $self->{modelsFactory} = $parent->{modelsFactory};
+        #my $gcfilmsconf = $ENV{XDG_CONFIG_HOME}.'/gcfilms/gcfilms.conf';
+        my $gcfilmsconf = 'D:/cjodar/Perso/Dev/GCfilms/gcfilms/config/gcfilms.conf';
+
+        if ( -e $gcfilmsconf)
+        {
+            my  $dialog = Gtk2::MessageDialog->new($parent,
+                        [qw/modal destroy-with-parent/],
+                        'question',
+                        'ok-cancel',
+                        $parent->{lang}->{GCfilmsImportQuestion});
+            
+            my $withOptionsCb = new Gtk2::CheckButton($parent->{lang}->{GCfilmsImportOptions});
+            my $withDataCb = new Gtk2::CheckButton($parent->{lang}->{GCfilmsImportData});
+            $dialog->vbox->pack_start($withOptionsCb, 0, 0, 0);
+            $dialog->vbox->pack_start($withDataCb, 0, 0, 0);
+            $dialog->vbox->show_all;
+            $parent->{splash}->hide;
+            my $response = $dialog->run;
+            print "Got $response\n";
+            my $withOptions = $withOptionsCb->get_active;
+            my $withData = $withDataCb->get_active;
+            $dialog->destroy;
+            return if $response ne 'ok';
+            my $gcfilmsOptions = GCOptionLoader->new($gcfilmsconf, 0);
+            $self->importGCfilmsOptions($gcfilmsOptions) if $withOptions;
+            $self->importGCfilmsData($gcfilmsOptions) if $withOptions;            
+        }
+    }
+    
+    sub importGCfilmsOptions
+    {
+        my ($self, $options) = @_;
+        
+        my @commonOptions = (
+                                'listImgSize',
+                                'historysize',
+                                'browser',
+                                'listBgColor',
+                                'listFgColor',
+                                'searchStop',
+                                'groupItems',
+                                'order',
+                                'view',
+                                'split',
+                                'images',
+                                'autosave',
+                                'history',
+                                'articles',
+                                'lang',
+                                'template',
+                                'askImport',
+                                'subject',
+                                'toolbar',
+                                'listImgSkin',
+                                'columns',
+                                'lockPanel',
+                                'proxy',
+                                'width',
+                                'mailer',
+                                'smtp',
+                                'status',
+                                'borrowers',
+                                'confirm',
+                                'itemWindowHeight',
+                                'from',
+                                'useRelativePaths',
+                                'toolbarPosition',
+                                'transform',
+                                'itemWindowWidth',
+                                'player',
+                                'height',
+                                'listBgPicture',
+                                'emails',
+                                'splash'
+                            );
+                            
+        my @specificOptions = (
+                                'sortOrder',
+                                'details',
+                                'sortField',
+                                'plugin',
+                                'multisite',
+                              );
+                              
+        foreach (@commonOptions)
+        {
+            (my $gcfilmsOption = $_) =~ s/item/movie/;
+            $self->$_($options->$gcfilmsOption);
+        }
+        my $newOptions = $self->{modelsFactory}->getModel('GCfilms')->{preferences};
+        foreach (@specificOptions)
+        {
+            $newOptions->$_($options->$_);
+        }
+        $newOptions->save;
     }
 }
 
