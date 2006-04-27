@@ -79,6 +79,11 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'SplashLoad' => 'Chargement de la collection',
         'SplashDone' => 'Prêt',
 
+#Import from GCfilms
+        'GCfilmsImportQuestion' => 'Il semblerait que vous utilisiez GCfilms. Que voulez vous importer de GCfilms vers GCstar (Cela n\'affectera pas GCfilms si vous continuez de l\'utiliser)?',
+        'GCfilmsImportOptions' => 'Préférences',
+        'GCfilmsImportData' => 'Liste de films',
+
 #Menus
 	'MenuFile' => '_Fichier',
         'MenuNewList' => '_Nouvelle collection',
@@ -128,6 +133,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         
 		'SaveError' => 'Impossible de sauver la colleciton. Vérifiez les permissions et la place disponible sur le disque.',
 		'OpenError' => 'Impossible d\'ouvrir la collection. Vérifiez les permissions.',
+		'OpenFormatError' => 'Impossible d\'ouvrir la collection. Le format semble ne pas être bon.',
 		'ImageError' => 'Le répertoire choisi pour stocker les images n\'est pas correct. Veuillez en choisir un autre.',
         'OptionsCreationError'=> 'Impossible de créer le fichier d\'options : ',
         'OptionsOpenError'=> 'Impossible d\'ouvrir le fichier d\'options : ',
@@ -320,6 +326,7 @@ http://le-spektre.org',
         'SearchTooltip' => 'Rechercher dans tous les éléments',
         'SearchTitle' => 'Recherche d\'éléments',
         
+        'QueryReplaceField' => 'Champs à modifier',
         'QueryReplaceOld' => 'Valeur actuelle',
         'QueryReplaceNew' => 'Nouvelle valeur',
         

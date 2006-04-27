@@ -78,6 +78,11 @@
         'SplashLoad' => 'Загружается',
         'SplashDone' => 'Всё готово',
 
+#Import from GCfilms
+        'GCfilmsImportQuestion' => 'It seems you were using GCfilms before. What do you want to import from GCfilms to GCstar (it won\'t impact GCfilms if you still want to use it)?',
+        'GCfilmsImportOptions' => 'Settings',
+        'GCfilmsImportData' => 'Movies list',
+
 #Menus
         'MenuFile' => '_Файл',
             'MenuNewList' => '_Новая коллекция',
@@ -126,6 +131,7 @@
                 
         'SaveError' => 'Не могу сохранить список фильмов. Пожалуйста проверьте права доступа и свободное мето на диске.',
         'OpenError' => 'Не могу открыть список фильмо. Пожалуйста проверьте права доступа.',
+        'OpenFormatError' => 'Не могу открыть список фильмо.',
         'ImageError' => 'Выбранная для сохранения изображение директория не верна. Пожалуйста выюерите другую.',
         'OptionsCreationError'=> 'Не могу создать файл опций: ',
         'OptionsOpenError'=> 'Не могу открыть файл опций: ',
@@ -318,6 +324,7 @@ http://le-spektre.org',
         'SearchTooltip' => 'Искать все фильмы',
         'SearchTitle' => 'Поиск фильмов',
 
+        'QueryReplaceField' => 'Field to replace',
         'QueryReplaceOld' => 'Текущее имя',
         'QueryReplaceNew' => 'Новое имя',
         

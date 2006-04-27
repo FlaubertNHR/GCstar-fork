@@ -36,7 +36,7 @@ use GCImport::GCImportBase;
     use Cwd;
     use File::Copy;
     
-    use GCData;
+    #use GCData;
 
     
     sub new

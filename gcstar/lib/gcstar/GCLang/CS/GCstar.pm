@@ -77,6 +77,11 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'SplashLoad' => 'Nahrávám sbírku',
         'SplashDone' => 'Hotovo',
 
+#Import from GCfilms
+        'GCfilmsImportQuestion' => 'It seems you were using GCfilms before. What do you want to import from GCfilms to GCstar (it won\'t impact GCfilms if you still want to use it)?',
+        'GCfilmsImportOptions' => 'Settings',
+        'GCfilmsImportData' => 'Movies list',
+
 #Menus
         'MenuFile' => '_Soubor',
             'MenuNewList' => '_Nová sbírka',
@@ -125,6 +130,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
                 
         'SaveError' => 'Nemohu uložit seznam filmů. Prosím zkontrolujte přístupová práva a volné místo na disku.',
         'OpenError' => 'Nemohu otevřít seznam filmů. Prosím zkontrolujte přístupová práva.',
+        'OpenFormatError' => 'Nemohu otevřít seznam filmů.',
         'ImageError' => 'Adresář vybraný k ukládání obrázků není správný. Prosím vyberte jiný.',
         'OptionsCreationError'=> 'Nemohu vytvořit soubor s nastavením: ',
         'OptionsOpenError'=> 'Nemohu otevřít soubor s nastavením: ',
@@ -310,6 +316,7 @@ http://le-spektre.org',
         'SearchTooltip' => 'Prohledává všechny filmy',
         'SearchTitle' => 'Hledání filmů',
 
+        'QueryReplaceField' => 'Field to replace',
         'QueryReplaceOld' => 'Současné jméno',
         'QueryReplaceNew' => 'Nové jméno',
         

@@ -78,6 +78,11 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'SplashLoad' => 'Încărcare colecţie',
         'SplashDone' => 'Gata',
 
+#Import from GCfilms
+        'GCfilmsImportQuestion' => 'It seems you were using GCfilms before. What do you want to import from GCfilms to GCstar (it won\'t impact GCfilms if you still want to use it)?',
+        'GCfilmsImportOptions' => 'Settings',
+        'GCfilmsImportData' => 'Movies list',
+
 #Menus
         'MenuFile' => '_Fişier',
             'MenuNewList' => 'Colecţie _nouă',
@@ -126,6 +131,7 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
                 
         'SaveError' => 'Nu am putut salva lista de filme. Vă rugăm verificaţi drepturile de acces şi spaţiul liber pe disc.',
         'OpenError' => 'Nu am putut deschide lista de filme. Vă rugăm verificaţi drepturile de acces.',
+        'OpenFormatError' => 'Nu am putut deschide lista de filme.',
         'ImageError' => 'Directorul selectat pentru a salva imaginile nu este corect. Vă rugăm selectaţi alt director.',
         'OptionsCreationError'=> 'Nu pot crea fişierul de opţiuni: ',
         'OptionsOpenError'=> 'Nu pot deschide fişierul de opţiuni: ',
@@ -318,6 +324,7 @@ http://le-spektre.org',
         'SearchTooltip' => 'Caută toate filmele',
         'SearchTitle' => 'Căutare film',
 
+        'QueryReplaceField' => 'Field to replace',
         'QueryReplaceOld' => 'Numele actual',
         'QueryReplaceNew' => 'Noul nume',
         

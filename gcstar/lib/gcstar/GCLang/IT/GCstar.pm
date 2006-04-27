@@ -78,6 +78,11 @@ can use <b>button below film details</b>.',
         'SplashLoad' => 'Caricamento films',
         'SplashDone' => 'Pronto',
 
+#Import from GCfilms
+        'GCfilmsImportQuestion' => 'It seems you were using GCfilms before. What do you want to import from GCfilms to GCstar (it won\'t impact GCfilms if you still want to use it)?',
+        'GCfilmsImportOptions' => 'Settings',
+        'GCfilmsImportData' => 'Movies list',
+
 #Menus
         'MenuFile' => 'Film',
             'MenuNewList' => 'Nuova lista film',
@@ -126,6 +131,7 @@ can use <b>button below film details</b>.',
                 
         'SaveError' => 'Non può conservare la lista di film. Controlli prego i diritti di accesso e lo spazio libero del disco',
         'OpenError' => 'Non può aprire la lista di films. Controlli prego i diritti di accesso.',
+        'OpenFormatError' => 'Non può aprire la lista di films.',
         'ImageError' => 'L\'indice selezionato per conservare le immagini non è corretto.  Selezioni prego altro.',
         'OptionsCreationError'=> 'Non può generare la lista di opzioni: ',
         'OptionsOpenError'=> 'Non può aprire la lista di opzioni: ',
@@ -318,6 +324,7 @@ http://le-spektre.org',
         'SearchTooltip' => 'Cerca in tutti i films',
         'SearchTitle' => 'Cerca',
         
+        'QueryReplaceField' => 'Field to replace',
         'QueryReplaceOld' => 'Nome corrente',
         'QueryReplaceNew' => 'Nuovo nome',
         

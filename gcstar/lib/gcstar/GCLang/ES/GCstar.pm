@@ -73,10 +73,15 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'InstallMissing' => 'No disponible',
         'InstallMissingFor' => 'No disponible por',
         
- #Splash
+#Splash
         'SplashInit' => 'Inicialización',
         'SplashLoad' => 'Cargando películas',
         'SplashDone' => 'Listo',
+
+#Import from GCfilms
+        'GCfilmsImportQuestion' => 'It seems you were using GCfilms before. What do you want to import from GCfilms to GCstar (it won\'t impact GCfilms if you still want to use it)?',
+        'GCfilmsImportOptions' => 'Settings',
+        'GCfilmsImportData' => 'Movies list',
 
 #Menus
         'MenuFile' => '_Películas',	
@@ -126,6 +131,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         
         'SaveError' => 'Imposible guardar la lista de películas. Compruebe los permisos y el espacio disponible en el disco.',
         'OpenError' => 'Imposible abrir la lista de películas. Compruebe los permisos.',
+        'OpenFormatError' => 'Imposible abrir la lista de películas.',
         'ImageError' => 'El repertorio elegido para salvar las imágenes no es correcto.¿Quiere elegir otro?',
         'OptionsCreationError'=> 'Imposible crear el fichero de opciones : ',
         'OptionsOpenError'=> 'Imposible abrir el fichero de opciones : ',
@@ -314,6 +320,7 @@ http://le-spektre.org',
         'SearchTooltip' => 'Buscar en todas las películas',	
         'SearchTitle' => 'Búsqueda de películas',	
                 
+        'QueryReplaceField' => 'Field to replace',
         'QueryReplaceOld' => 'Nombre actual',	
         'QueryReplaceNew' => 'Nuevo nombre',	
         

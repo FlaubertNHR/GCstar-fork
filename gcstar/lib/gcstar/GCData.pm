@@ -943,12 +943,9 @@ use strict;
     sub queryReplace
     {
         my ($self, $field, $old, $new) = @_;
-        print "Replacing $old with $new in $field\n";
         foreach (@{$self->{itemArray}})
         {
-            print "Before : ",$_->{$field},"\n";
             $_->{$field} =~ s/$old/$new/gi;
-            print "After : ",$_->{$field},"\n";
         }
         $self->displayCurrent;
         $self->reloadList;
@@ -1048,15 +1045,12 @@ use strict;
         my ($self, $file, $splash, $fullProgress, $noReload) = @_;
         $self->clean;
         my $i = 0;
-        $self->{block} = 1;
-        $self->clearList;
-        $self->{block} = 0;
 
         if (!$file)
         {
             #$self->initModel;
             $self->{parent}->setCurrentModel;
-            return;
+            return 1;
         }
 
         if (! -e $file)
@@ -1085,7 +1079,7 @@ use strict;
             $dialog->set_position('center-on-parent');
             $dialog->run();
             $dialog->destroy ;
-            return;
+            return 0;
         }
 
         my %tmpMap = {};
@@ -1094,11 +1088,25 @@ use strict;
         binmode(GCS, ':utf8');
         my $gcs = do {local $/; <GCS>};
         close GCS;
-        my $xs = XML::Simple->new;
-        my $collection = $xs->XMLin($gcs, KeyAttr => [],
-                                          SuppressEmpty => '',
-                                          ForceArray => ['item'],
-                                          SuppressEmpty => '');
+        my $collection;
+        eval
+        {
+            my $xs = XML::Simple->new;
+            $collection = $xs->XMLin($gcs, KeyAttr => [],
+                                     SuppressEmpty => '',
+                                     ForceArray => ['item'],
+                                     SuppressEmpty => '');
+        };
+        if ($@)
+        {
+            print "Fatal error while reading $file: $@\n";
+            return 0;
+        }
+
+        $self->{block} = 1;
+        $self->clearList;
+        $self->{block} = 0;
+
         $self->{informations}->{count} = $collection->{items};
         $splash->setItemsTotal($self->{informations}->{count}) if $splash;
         #$self->initModel($collection->{type});
@@ -1154,6 +1162,8 @@ use strict;
         $self->{parent}->{menubar}->refreshFilters;
 		
         $self->reloadList($splash, $fullProgress) unless $noReload;
+        
+        return 1;
     }
 
     sub save
@@ -1192,10 +1202,17 @@ use strict;
         {
             $line = " <item>\n";
             #Perform the transformation for each image value
-            $self->{itemArray}[$i]->{$pic} 
-              = $self->{parent}->transformPicturePath($self->{itemArray}[$i]->{$pic})
-                foreach my $pic (@{$self->{managedImages}});
-            $line .= "  <$_>".$self->{itemArray}[$i]->{$_}."</$_>\n" foreach (@{$self->{fields}});
+            #my $pic;
+            foreach my $pic(@{$self->{managedImages}})
+            {
+                $self->{itemArray}[$i]->{$pic} 
+                    = $self->{parent}->transformPicturePath($self->{itemArray}[$i]->{$pic})
+            }
+            foreach (@{$self->{fields}})
+            {
+                (my $value = $self->{itemArray}[$i]->{$_}) =~ s/&/&amp;/gm;
+                $line .= "  <$_>".$value."</$_>\n";
+            }
             $line .= " </item>\n";
 
             printf DATA "$line\n";

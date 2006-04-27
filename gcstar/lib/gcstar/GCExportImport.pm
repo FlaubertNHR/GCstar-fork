@@ -187,7 +187,8 @@ use Gtk2;
             $self->{optionsVbox}->remove($_);
         }
         
-        $module->setModel($self->{parent}->{model});
+        $module->setModel($self->{parent}->{model})
+            if $self->{type} eq 'export';
         $self->{module} = $module;
         my %options;
         my $option;

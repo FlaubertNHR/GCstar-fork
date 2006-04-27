@@ -112,7 +112,7 @@ mailer=Sendmail
 from=
 subject=GCstar email
 smtp=
-template=Hello %1,<br><br>You borrowed me %2 since %3. I\'d like to get it back shortly.
+template=Hello %1,<br/><br/>You borrowed me %2 since %3. I\'d like to get it back shortly.
 history=none|none|none|none|none
 useRelativePaths=0
 ';
@@ -210,16 +210,15 @@ useRelativePaths=0
             $dialog->vbox->pack_start($withOptionsCb, 0, 0, 0);
             $dialog->vbox->pack_start($withDataCb, 0, 0, 0);
             $dialog->vbox->show_all;
-            $parent->{splash}->hide;
+            $parent->{splash}->hide if $parent->{splash};
             my $response = $dialog->run;
-            print "Got $response\n";
             my $withOptions = $withOptionsCb->get_active;
             my $withData = $withDataCb->get_active;
             $dialog->destroy;
             return if $response ne 'ok';
             my $gcfilmsOptions = GCOptionLoader->new($gcfilmsconf, 0);
             $self->importGCfilmsOptions($gcfilmsOptions) if $withOptions;
-            $self->importGCfilmsData($gcfilmsOptions) if $withOptions;            
+            $self->importGCfilmsData($gcfilmsOptions) if $withData;            
         }
     }
     
@@ -240,7 +239,6 @@ useRelativePaths=0
                                 'split',
                                 'images',
                                 'autosave',
-                                'history',
                                 'articles',
                                 'lang',
                                 'template',
@@ -281,7 +279,9 @@ useRelativePaths=0
         foreach (@commonOptions)
         {
             (my $gcfilmsOption = $_) =~ s/item/movie/;
-            $self->$_($options->$gcfilmsOption);
+            my $value = $options->$gcfilmsOption;
+            $value =~ s|<br>|<br/>|gm;
+            $self->$_($value);
         }
         my $newOptions = $self->{modelsFactory}->getModel('GCfilms')->{preferences};
         foreach (@specificOptions)
@@ -289,6 +289,13 @@ useRelativePaths=0
             $newOptions->$_($options->$_);
         }
         $newOptions->save;
+    }
+    
+    sub importGCfilmsData
+    {
+        my ($self, $options) = @_;
+        $self->{parent}->importWithDetect($options->file, 1);
+        $self->{parent}->{items}->save;
     }
 }
 

@@ -707,18 +707,33 @@ my $VERSION = '6.0';
     sub openFile
     {
         my ($self, $filename) = @_;
+
         $self->saveList if ($self->{options}->autosave) && ($self->{items}->{nbItems});
-        
-        $self->addFileHistory($filename);
-        $self->{options}->file($filename);
-        $self->{options}->save;
-        $self->{items}->load($self->{options}->file, $self, 1);
+
+        if ($self->{items}->load($filename, $self, 1))
+        {
+            $self->addFileHistory($filename);
+            $self->{options}->file($filename);
+            $self->{options}->save;
+            $self->{items}->display($self->{items}->select(0));
+            $self->set_title('GCstar - ['.basename($filename).']');			
+        }
+        else
+        {
+            my $dialog = Gtk2::MessageDialog->new($self,
+                                          [qw/modal destroy-with-parent/],
+                                          'error',
+                                          'ok',
+                                          $self->{lang}->{OpenFormatError});
+            $dialog->set_position('center-on-parent');
+            $dialog->run();
+            $dialog->destroy ;
+        }
+
 #        foreach(@{$self->{items}->{fieldsHistory}})
 #        {
 #            $self->{panel}->setHistory($_, $self->{items}->getHistory($_));
 #        }
-        $self->{items}->display($self->{items}->select(0));
-        $self->set_title('GCstar - ['.basename($filename).']');			
     }
 
     sub openList
@@ -800,7 +815,7 @@ my $VERSION = '6.0';
     {
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
-				my $response = 'yes';
+        my $response = 'yes';
 
         if ($self->{options}->file)
         {
@@ -868,10 +883,13 @@ my $VERSION = '6.0';
 
     sub importWithDetect
     {
-        my ($self, $file) = @_;
-  
-        $file =~ s/^file:\/\/(.*)\W*$/$1/;
-        $file =~ s/.$//ms;
+        my ($self, $file, $realPath) = @_;
+
+        if (!$realPath)
+        {
+            $file =~ s/^file:\/\/(.*)\W*$/$1/;
+            $file =~ s/.$//ms;
+        }
         #(my $suffix = $file) =~ s/.*\.(\w+)\W*$/$1/;
         
         foreach my $importer(@GCImport::importersArray)
@@ -2289,7 +2307,7 @@ my $VERSION = '6.0';
     {
         my $self = shift;
         
-        #if ($self->{options}->{created})
+        if ($self->{options}->{created})
         {
             $self->{options}->checkPreviousGCfilms($self);
         }

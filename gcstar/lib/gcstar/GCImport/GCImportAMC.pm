@@ -110,7 +110,7 @@ use GCImport::GCImportBase;
     sub getItemsArray
     {
         my ($self, $file) = @_;
-        my @result;        
+        my @result;
         
         open ITEMS, $file;
         binmode ITEMS;

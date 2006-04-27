@@ -77,6 +77,11 @@ jeweilige Webseite, von der die Informationen stammen.',
 	'SplashLoad' => 'Lade Filme',
 	'SplashDone' => 'Fertig',
 
+#Import from GCfilms
+    'GCfilmsImportQuestion' => 'It seems you were using GCfilms before. What do you want to import from GCfilms to GCstar (it won\'t impact GCfilms if you still want to use it)?',
+    'GCfilmsImportOptions' => 'Settings',
+    'GCfilmsImportData' => 'Movies list',
+
 #Menus
 	'MenuFile' => '_Datei',
 		'MenuNewList' => '_Neue Filmliste',
@@ -125,6 +130,7 @@ jeweilige Webseite, von der die Informationen stammen.',
                 
         'SaveError' => 'Filmliste kann nicht gespeichert werden. Bitte überprüfen Sie die Dateirechte, und ob genügend freier Speicherplatz zur Verfügung steht.',
         'OpenError' => 'Kann die Filmliste nicht öffnen. Bitte überprüfen Sie die Dateirechte.',
+        'OpenFormatError' => 'Kann die Filmliste nicht öffnen.',
         'ImageError' => 'Das Verzeichnis zum Speichern der Bilder ist nicht korrekt. Bitte wählen Sie ein anderes.',
         'OptionsCreationError'=> 'Kann die Einstellungsdatei nicht erstellen: ',
         'OptionsOpenError'=> 'Kann die Einstellungen nicht laden: ',
@@ -317,6 +323,7 @@ http://le-spektre.org',
         'SearchTooltip' => 'Alle Filme durchsuchen',
         'SearchTitle' => 'Filmsuche',
 
+        'QueryReplaceField' => 'Field to replace',
         'QueryReplaceOld' => 'Bisheriger Name',
         'QueryReplaceNew' => 'Neuer Name',
         

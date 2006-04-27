@@ -78,6 +78,11 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'SplashLoad' => 'Ładowanie Kolekcji',
         'SplashDone' => 'Gotowe',
 
+#Import from GCfilms
+        'GCfilmsImportQuestion' => 'It seems you were using GCfilms before. What do you want to import from GCfilms to GCstar (it won\'t impact GCfilms if you still want to use it)?',
+        'GCfilmsImportOptions' => 'Settings',
+        'GCfilmsImportData' => 'Movies list',
+
 #Menus
         'MenuFile' => 'Plik',
             'MenuNewList' => 'Nowa Kolekcja',
@@ -126,6 +131,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
                 
         'SaveError' => 'Nie mogę zapisać listy filmów. Sprawdź uprawnienia lub wolne miejsce na dysku.',
         'OpenError' => 'Nie mogę odczytać listy filmów. Sprawdź uprawnienia.',
+        'OpenFormatError' => 'Nie mogę odczytać listy filmów.',
         'ImageError' => 'Wybrany katalog dla obrazów jest niewłaściwy. Wybierz inny.',
         'OptionsCreationError'=> 'Nie mogę stworzyć pliku konfiguracji: ',
         'OptionsOpenError'=> 'Nie mogę otworzyć pliku konfiguracji: ',
@@ -318,6 +324,7 @@ http://le-spektre.org',
         'SearchTooltip' => 'Szukaj w wszystkich filmach',
         'SearchTitle' => 'Szukanie filmu',
 
+        'QueryReplaceField' => 'Field to replace',
         'QueryReplaceOld' => 'Aktualna nazwa',
         'QueryReplaceNew' => 'Nowa nazwa',
         

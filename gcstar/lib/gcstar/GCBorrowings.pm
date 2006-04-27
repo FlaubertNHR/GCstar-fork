@@ -70,7 +70,7 @@ use Gtk2;
         }
         $self->{people}->select(0);
         
-        (my $template = $self->{options}->template) =~ s/<br\/>/\n/g;
+        (my $template = $self->{options}->template) =~ s|<br/>|\n|g;
         $self->{mailTemplate}->get_buffer->set_text($template);
         
         $self->{subject}->set_text($self->{options}->subject);

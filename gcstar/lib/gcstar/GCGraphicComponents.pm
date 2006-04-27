@@ -1898,7 +1898,8 @@ use strict;
                 
         #my $importItem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuImport});
         my $importItem = Gtk2::ImageMenuItem->new_from_stock('gtk-convert', $self->{accel});
-        $self->{menuImport} = Gtk2::Menu->new();        
+        $self->{menuImport} = Gtk2::Menu->new();
+       
         foreach my $importer(@GCImport::importersArray)
         {
             $importer->setLangName($parent->{options}->lang);

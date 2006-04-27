@@ -29,8 +29,6 @@ use GCImport::GCImportBase;
     package GCImport::GCImporterGCfilms;
     use base qw(GCImport::GCImportBaseClass);
     
-    use GCData;
-    
     sub new
     {
         my $proto = shift;
@@ -38,6 +36,41 @@ use GCImport::GCImportBase;
         my $self  = $class->SUPER::new();
 
         bless ($self, $class);
+        $self->{errors} = '';
+        
+        #The fields as they were in GCfilms 6.1
+        # If name has changed in GCstar, the comment contains the original one
+        $self->{fields} = [
+                            'id',
+                            'title',
+                            'date',
+                            'time',
+                            'director',
+                            'country',      # nat
+                            'genre',        # type
+                            'image',
+                            'actors',
+                            'original',     # orig
+                            'synopsis',
+                            'webPage',      # url
+                            'seen',
+                            'format',
+                            'number',
+                            'place',
+                            'rating',
+                            'comment',
+                            'audio',
+                            'subt',
+                            'borrower',
+                            'lendDate',
+                            'history',
+                            'age',
+                            'video',
+                            'serie',        # collection
+                            'rank',
+                            'trailer',
+                          ];
+        
         return $self;
     }
 
@@ -71,20 +104,37 @@ use GCImport::GCImportBase;
     sub getItemsArray
     {
         my ($self, $file) = @_;
-        
-        my $loader = new GCMovies;
-        
-        $loader->load($file, undef, undef, 1);
-        
-        #We need to use only absolute pathes for pictures as we may be somewhere else
-        foreach (@{$loader->{movieArray}})
+        my @result;
+
+        open MOVIES, "<$file";
+        my $gotFirstLine = 0;
+        my $i = 0;
+        while (<MOVIES>)
         {
-            $_->{image} = GCUtils::getDisplayedImage($_->{image},
-                                                     $self->{options}->{parent}->{defaultImage},
-                                                     $file);
+            chomp;
+            my @values =  split m/\|/;
+
+            if (!$gotFirstLine)
+            {
+                $gotFirstLine = 1;
+                if ($values[0] eq 'GCfilms')
+                {
+                    binmode( MOVIES, ':utf8' ) if $values[2] eq 'UTF8';
+                    next;
+                }
+            }
+            my $idx = 0;
+            for my $field (@{$self->{fields}})
+            {
+                my $value = $values[$idx];
+                $value =~ s|<br>|\n|;
+                $result[$i]->{$field} = $value;
+                $idx++;
+            }
+            $i++;
         }
+        return \@result;
         
-        return $loader->{movieArray};
     }
 }
 

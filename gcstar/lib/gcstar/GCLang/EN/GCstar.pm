@@ -131,6 +131,7 @@ may use the <b>button below item details</b>.',
                 
         'SaveError' => 'Cannot save items list. Please check access rights and disk free space.',
         'OpenError' => 'Cannot open items list. Please check access rights.',
+		'OpenFormatError' => 'Cannot open items list. Format may be incorrect.',
         'ImageError' => 'Selected directory to save images is not correct. Please select another one.',
         'OptionsCreationError'=> 'Cannot create options file: ',
         'OptionsOpenError'=> 'Cannot open options file: ',
@@ -323,6 +324,7 @@ http://le-spektre.org',
         'SearchTooltip' => 'Search all items',
         'SearchTitle' => 'Item Search',
 
+        'QueryReplaceField' => 'Field to replace',
         'QueryReplaceOld' => 'Current value',
         'QueryReplaceNew' => 'New value',
         
