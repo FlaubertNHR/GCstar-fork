@@ -4,7 +4,7 @@
     use utf8;
 ###################################################
 #
-#  Copyright 2005 Tian
+#  Copyright 2005-2006 Tian
 #
 #  This file is part of GCstar.
 #
@@ -164,7 +164,7 @@ http://le-spektre.org',
         'OptionsPlayer' => 'Video-Player',
         'OptionsImages' => 'Verzeichnis für Bilder',
         'OptionsUseRelativePaths' => 'Relative Pfade für Bilder verwenden',
-        'OptionsOrder' => 'Layout',
+        'OptionsLayout' => 'Layout',
         'OptionsStatus' => 'Statusleiste am unteren Fensterrand anzeigen',
         'OptionsWarning' => 'Warnung: Die Einstellungen in diesem Panel werden erst nach dem Neustart der Anwendung wirksam!',
         'OptionsTabs' => 'Tabs',
@@ -224,7 +224,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Einstellungen für die detaillierte Liste',
         'DetailedOptionsImageSize' => 'Bildgröße',
         'DetailedOptionsGroupItems' => 'Group items by',
-        'DetailedOptionsOrderItems' => 'Ordered by',
+        'DetailedOptionsLayoutItems' => 'Ordered by',
 		'DetailedOptionsFields' => 'Anzuzeigende Felder wählen',
 
         'ExtractButton' => 'Information',

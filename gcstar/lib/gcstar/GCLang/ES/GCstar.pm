@@ -4,7 +4,7 @@
     use utf8;
 ###################################################
 #
-#  Copyright 2005 Tian
+#  Copyright 2005-2006 Tian
 #
 #  This file is part of GCstar.
 #
@@ -165,7 +165,7 @@ http://le-spektre.org',
         'OptionsPlayer' => 'Reproductor de video',
         'OptionsImages' => 'Directorio de imágenes', 	
         'OptionsUseRelativePaths' => 'Usar rutas relativas para las imágenes',
-        'OptionsOrder' => 'Disposición',		
+        'OptionsLayout' => 'Disposición',		
         'OptionsStatus' => 'Barra de estado',	
         'OptionsWarning' => 'Cuidado : Los cambios efectuados en este pestaña no se tendrán en cuenta hasta reiniciar la aplicación', 
         'OptionsTabs' => 'Pestañas',
@@ -225,7 +225,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Preferencias del listado detallado',
         'DetailedOptionsImageSize' => 'Tamaño de la imagen',
         'DetailedOptionsGroupItems' => 'Group items by',
-        'DetailedOptionsOrderItems' => 'Ordered by',
+        'DetailedOptionsLayoutItems' => 'Ordered by',
         'DetailedOptionsFields' => 'Seleccione los campos a mostrar',
 
         'ExtractButton' => 'Información',

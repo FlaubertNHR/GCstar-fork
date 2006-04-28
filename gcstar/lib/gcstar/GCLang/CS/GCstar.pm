@@ -4,7 +4,7 @@
     use utf8;
 ###################################################
 #
-#  Copyright 2005 Tian
+#  Copyright 2005-2006 Tian
 #
 #  This file is part of GCstar.
 #
@@ -217,7 +217,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Nastavení detailního seznamu',
         'DetailedOptionsImageSize' => 'Velikost obrázků',
         'DetailedOptionsGroupItems' => 'Group items by',
-        'DetailedOptionsOrderItems' => 'Ordered by',
+        'DetailedOptionsLayoutItems' => 'Ordered by',
 		'DetailedOptionsFields' => 'Výběr zobrazených polí',
 
         'ExtractButton' => 'Informace',

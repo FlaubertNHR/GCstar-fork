@@ -4,22 +4,22 @@
     use utf8;
 ###################################################
 #
-#  Copyright 2005 Tian
+#  Copyright 2005-2006 Tian
 #
-#  This file is part of GCfilms.
+#  This file is part of GCstar.
 #
-#  GCfilms is free software; you can redistribute it and/or modify
+#  GCstar is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
 #  the Free Software Foundation; either version 2 of the License, or
 #  (at your option) any later version.
 #
-#  GCfilms is distributed in the hope that it will be useful,
+#  GCstar is distributed in the hope that it will be useful,
 #  but WITHOUT ANY WARRANTY; without even the implied warranty of
 #  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #  GNU General Public License for more details.
 #
 #  You should have received a copy of the GNU General Public License
-#  along with GCfilms; if not, write to the Free Software
+#  along with GCstar; if not, write to the Free Software
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
@@ -165,7 +165,7 @@ http://le-spektre.org',
         'OptionsPlayer' => 'Video player',
         'OptionsImages' => 'Images directory',
         'OptionsUseRelativePaths' => 'Use relative paths for images',
-        'OptionsOrder' => 'Layout',
+        'OptionsLayout' => 'Layout',
         'OptionsStatus' => 'Display status bar',
         'OptionsWarning' => 'Warning: Changes in this tab won\'t take effect until the application is restarted.',
         'OptionsTabs' => 'Tabs',
@@ -225,7 +225,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Settings for detailed list',
         'DetailedOptionsImageSize' => 'Images size',
         'DetailedOptionsGroupItems' => 'Group items by',
-        'DetailedOptionsOrderItems' => 'Ordered by',
+        'DetailedOptionsLayoutItems' => 'Ordered by',
 		'DetailedOptionsFields' => 'Select fields to display',
 
         'ExtractButton' => 'Information',
