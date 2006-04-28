@@ -65,6 +65,9 @@
         LendDate => 'Out Since',
         History => 'Lending History',
 
+        SeenYes => 'Viewed',
+        SeenNo => 'Not viewed',
+
         AgeUnrated => 'Unrated',
         AgeAll => 'All Ages',
         AgeParent => 'Parental Guidance',
@@ -73,6 +76,10 @@
         GroupInfo => 'General',
         GroupDetails => 'Details',
         GroupLending => 'Lending',
+
+        PanelCompact => 'Compact',
+        PanelReadOnly => 'Read Only',
+        PanelForm => 'Tabs',
 
         Information => 'Information',
         Languages => 'Languages',

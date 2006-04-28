@@ -38,11 +38,11 @@ use GCPlugins;
         my $xml = do {local $/; <XML>};
         close XML;
         my $xs = XML::Simple->new;
-        $self->{collection} = $xs->XMLin($xml, ForceArray => ['item', 'values', 'filter']);
+        $self->{collection} = $xs->XMLin($xml, ForceArray => ['item', 'values', 'filter', 'panel']);
         $self->{groups} = $self->{collection}->{groups}->{group};
         $self->{fields} = $self->{collection}->{fields}->{field};
         $self->{filters} = $self->{collection}->{filters}->{filter};
-        $self->{panels} = $self->{collection}->{panels}->{panel};
+        $self->initPanels;
         $self->{options} = $self->{collection}->{options};
         $self->{commonFields} = $self->{collection}->{options}->{fields};
         $self->{resultsFields} = $self->{collection}->{options}->{fields}->{results}->{field};
@@ -58,6 +58,26 @@ use GCPlugins;
         
         $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$self->getName.'.conf';
         $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
+    }
+
+    sub initPanels
+    {
+        my $self = shift;
+        my @panels = @{$self->{collection}->{panels}->{panel}};
+        $self->{panelsNames} = [];
+        $self->{panels} = {};
+        foreach (@panels)
+        {
+            push @{$self->{panelsNames}}, $_->{type};
+            $self->{panels}->{$_->{type}} = $_;
+        }
+    }
+
+    sub getDefaultPanel
+    {
+        my $self = shift;
+        
+        return $self->{panels}->{$self->{panelsNames}->[0]};
     }
 
     sub getName
@@ -79,6 +99,16 @@ use GCPlugins;
         return $self->{lang}->{$id} if exists $self->{lang}->{$id};
         return $self->{parent}->{lang}->{$id} if exists $self->{parent}->{lang}->{$id};
         return $id;
+    }
+
+    sub getDisplayedValue
+    {
+        my ($self, $values, $value) = @_;
+        
+        foreach (@{$self->{collection}->{options}->{'values'}->{$values}->{value}})
+        {
+            return $self->getDisplayedText($_->{displayed}) if $_->{content} eq $value;
+        }
     }
 
     sub getValues

@@ -143,6 +143,13 @@ use strict;
     
         $self->{text}->can_focus(!$locked);
     }
+    
+    sub setHeight
+    {
+        my ($self, $height) = @_;
+        
+        # TODO Change height
+    }
 }
 
 {
@@ -228,6 +235,8 @@ use strict;
     sub setValues
     {
         my ($self, $values) = @_;
+        
+        use GCUtils;
         $self->{history} = {};
         my $previousValue = $self->getValue;
         $self->set_popdown_strings(@$values);
@@ -932,22 +941,9 @@ use strict;
             foreach my $item(@items)
             {
                 $self->{entries}->[$i]->addHistory($item);
-#                my $tmp = ucfirst $item;
-#                if (!exists $self->{histories}->[$i]->{$tmp})
-#                {
-#                    $self->{histories}->[$i]->{$tmp} = 1;
-#                    $added[$i] = 1;
-#                }
                 $i++;
             }
         }
-#        my $j = 0;
-#        foreach (@{$self->{histories}})
-#        {
-#            $self->{entries}->[$j]->set_popdown_strings(sort keys %$_)
-#                if $added[$j];
-#            $j++;
-#        }
     }
 
     sub getValues
@@ -969,7 +965,7 @@ use strict;
         foreach (@$values)
         {
             $self->{entries}->[$i]->setValues($_);
-            
+            $i++;
         }
     }
 }
@@ -1087,6 +1083,8 @@ use strict;
         
             $self->{imageDialog}->set_filename($self->getValue);
             my $response = $self->{imageDialog}->run;
+            $self->{imageDialog}->hide;
+            $self->{parent}->showMe;
             if ($response eq 'ok')
             {
                 $fileName = $self->{imageDialog}->get_filename;
@@ -1095,8 +1093,6 @@ use strict;
             {
                 return;
             }
-            $self->{imageDialog}->hide;
-            $self->{parent}->showMe;
         }
 
     	if ($fileName ne $self->{imageFile})
@@ -1333,7 +1329,7 @@ use strict;
 
     sub new
     {
-        my ($proto, $color) = @_;
+        my ($proto, $color, $listType) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new;
 
@@ -1346,12 +1342,19 @@ use strict;
         $self->{hboxFill}->pack_start($self->{label},1,1,0);
         $self->add($self->{hboxFill});
 
-        $self->{history} = {'' => 1};
+        $self->{history1} = {'' => 1};
+        $self->{history2} = {'' => 1};
+
+        # listType contains the type of the original field:
+        #   0: No list
+        #   1: Single list
+        #   2: Double list
+        $self->{listType} = $listType;
 
         return $self;
     }
 
-    sub set_markup
+    sub setMarkup
     {
         my ($self, $text) = @_;
         
@@ -1376,23 +1379,63 @@ use strict;
     sub addHistory
     {
         my $self = shift;
-        my $value = (scalar @_) ? shift : $self->getValue;
-        $value = ucfirst $value;
-        $self->{history}->{$value} = 1;
+        my $value = shift;
+        
+        if ($self->{listType} <= 1)
+        {
+            my @values;
+            push @values, $value if $self->{listType} == 0;
+            @values = split m/,/, $value if $self->{listType} == 1;
+            foreach my $item(@values)
+            {
+                $self->{history1}->{ucfirst $item} = 1;
+            }
+        }
+        elsif ($self->{listType} == 2)
+        {
+            my @values = split m/,/, $value;
+            foreach (@values)
+            {
+                my @items = split m/;/, $_;
+                $self->{history1}->{ucfirst $items[0]} = 1;
+                $self->{history2}->{ucfirst $items[1]} = 1;
+            }
+        }
     }
 
     sub getValues
     {
         my $self = shift;
-        my @array = sort keys %{$self->{history}};
+        my @array;
+        if ($self->{listType} <= 1)
+        {
+            @array = sort keys %{$self->{history1}};
+        }
+        else
+        {
+            my @array1 = sort keys %{$self->{history1}};
+            my @array2 = sort keys %{$self->{history2}};
+            @array = (\@array1,
+                      \@array2);
+        }
         return \@array;
     }
 
     sub setValues
     {
         my ($self, $values) = @_;
-        $self->{history} = {};
-        $self->{history}->{$_} = 1 foreach (@$values);
+        if ($self->{listType} <= 1)
+        {
+            $self->{history1} = {};
+            $self->{history1}->{$_} = 1 foreach (@$values);
+        }
+        else
+        {
+            $self->{history1} = {};
+            $self->{history1}->{$_} = 1 foreach (@{$values->[0]});
+            $self->{history2} = {};
+            $self->{history2}->{$_} = 1 foreach (@{$values->[1]});
+        }
     }
 
     sub AUTOLOAD

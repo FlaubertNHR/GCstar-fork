@@ -86,7 +86,6 @@ autosave=1
 browser=firefox
 player=mplayer
 file='.$ENV{GCS_DATA_HOME}.'/collection.gcs
-order=0
 split=300
 width=920
 height=640
@@ -234,7 +233,6 @@ useRelativePaths=0
                                 'listFgColor',
                                 'searchStop',
                                 'groupItems',
-                                'order',
                                 'view',
                                 'split',
                                 'images',
@@ -288,6 +286,14 @@ useRelativePaths=0
         {
             $newOptions->$_($options->$_);
         }
+        
+        # Special processing for order -> layout
+        my $layout = 'form';
+        my $order = $options->order;
+        $layout = 'compact' if ($order == 1) || ($order == 2);
+        $layout = 'readonly' if ($order == 3) || ($order == 4);
+        $newOptions->layout($layout);
+
         $newOptions->save;
     }
     
@@ -384,7 +390,13 @@ useRelativePaths=0
         }
         $self->{styleOption}->set_history($i);
 
-        $self->{orderOption}->set_history($self->{options}->order);
+        my $layoutIdx = 0;
+        foreach (@{$self->{model}->{panelsNames}})
+        {
+            last if $_ eq $self->{model}->{preferences}->layout;
+            $layoutIdx++;
+        }
+        $self->{layoutOption}->set_history($layoutIdx);
         
         $self->{options}->mailer('Sendmail') if ! $self->{options}->exists('mailer');
         my $mailer = ($self->{options}->mailer eq 'Sendmail') ? 0 : 1;
@@ -470,7 +482,8 @@ useRelativePaths=0
                 last if $GCLang::langs{$_}->{LangName} eq $lang;
             }
             
-            $self->{options}->order($self->{orderOption}->get_history);
+            my $layoutIndex = $self->{layoutOption}->get_history;
+            $self->{model}->{preferences}->layout($self->{model}->{panelsNames}->[$layoutIndex]);
             
 	        my $style = $self->{styleOption}->child->get_label;
             foreach (keys %GCStyle::styles)
@@ -679,6 +692,22 @@ useRelativePaths=0
 		$self->{plugins} = \@plugins;
 		$self->{pluginOption}->set_menu($self->{plugin});
 		$self->{plugin}->show_all;
+		
+		if ($self->{layout})
+		{
+            $self->{layoutOption}->remove_menu;
+            $self->{layout}->destroy;
+		}
+        $self->{layout} = new Gtk2::Menu();
+        foreach (@{$model->{panelsNames}})
+        {
+            my $text = $model->getDisplayedText($model->{panels}->{$_}->{label});
+            my $item = Gtk2::MenuItem->new_with_label($text);
+            $self->{layout}->append($item);
+        }
+        
+        $self->{layoutOption}->set_menu($self->{layout}) ;
+		
     }
 
     sub new
@@ -868,26 +897,11 @@ useRelativePaths=0
         $tableDisplay1->attach($self->{hboxImages}, 2, 4, 0, 1, 'fill', 'fill', 10, 0);
         $tableDisplay1->attach($self->{hboxDetails}, 2, 4, 0, 1, 'fill', 'fill', 10, 0);
 
-        my $labelOrder = new Gtk2::Label($parent->{lang}->{OptionsOrder});
-        $labelOrder->set_alignment(0,0.5);
-		$self->{orderOption} = new Gtk2::OptionMenu();
-		$self->{order} = new Gtk2::Menu();
-        my @orders = ($parent->{lang}->{OptionsTabs},
-                      $parent->{lang}->{OptionsAllInOne},
-                      $parent->{lang}->{OptionsCompact},
-                      $parent->{lang}->{OptionsReadOnly});
-                      
-        push @orders, $parent->{lang}->{OptionsWebSite}
-            if (-d $ENV{GCS_SHARE_DIR}.'/panel/');
-        foreach (@orders)
-		{
-		    my $item = Gtk2::MenuItem->new_with_label($_);
-		    $self->{order}->append($item);
-		}
-		$self->{orders} = \@orders;
-		$self->{orderOption}->set_menu($self->{order}) ;
-        $tableDisplay1->attach($labelOrder, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $tableDisplay1->attach($self->{orderOption}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
+        my $labelLayout = new Gtk2::Label($parent->{lang}->{OptionsOrder});
+        $labelLayout->set_alignment(0,0.5);
+		$self->{layoutOption} = new Gtk2::OptionMenu();
+        $tableDisplay1->attach($labelLayout, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
+        $tableDisplay1->attach($self->{layoutOption}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
 
         my $labelToolbar = new Gtk2::Label($parent->{lang}->{OptionsToolbar});
         $labelToolbar->set_alignment(0,0.5);

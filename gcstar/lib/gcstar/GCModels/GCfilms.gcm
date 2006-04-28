@@ -40,6 +40,10 @@
 			<value displayed="20">20</value>
 			<value displayed="21">21</value>
 		</values>
+		<values id="seen">
+			<value displayed="SeenYes">0</value>
+			<value displayed="SeenNo">1</value>
+		</values>
 	</options>
 	<groups>
 		<group id="main" label="GroupMain"/>
@@ -246,7 +250,7 @@
 		<filter field="borrower" comparison="contain"/>
 	</filters>
 	<panels>
-		<panel id="form">
+		<panel type="form" label="PanelForm" editable="true">
 			<item type="line">
 				<item type="value" for="id" width="5"/>
 				<item type="value" for="title" expand="true"/>
@@ -325,7 +329,7 @@
 				</item>
 			</item>
 		</panel>
-		<panel id="compact">
+		<panel type="compact" label="PanelCompact" editable="true">
 			<item type="line">
 				<item type="value" for="id" width="5"/>
 				<item type="value" for="title" expand="true"/>
@@ -400,7 +404,7 @@
 				</item>
 			</item>
 		</panel>
-		<panel id="readonly">
+		<panel type="readonly" label="PanelReadOnly" editable="false">
 			<item type="table" row="2" col="3">
 				<item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
 				<item type="box" row="1" col="0" width="100" expand="false" style="invisible"/>
@@ -408,6 +412,7 @@
 				<item type="box" row="1" col="2" width="100" expand="false" style="box">
 					<item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
 					<item type="value" for="borrower" style="box" nomargin="true"/>
+					<item type="value" for="seen" style="box" nomargin="true" values="seen"/>
 				</item>
 			</item>
 			<item type="line">
@@ -425,7 +430,7 @@
 						<item type="label" for="country" row="3" col="0"/>
 						<item type="value" for="country" row="3" col="1" expand="true"/>
 						<item type="label" for="age" row="4" col="0"/>
-						<item type="value" for="age" row="4" col="1" expand="true"/>
+						<item type="value" for="age" row="4" col="1" expand="true" values="ages"/>
 						<item type="label" for="genre" row="5" col="0"/>
 						<item type="value" for="genre" row="5" col="1" expand="true"/>
 					</item>

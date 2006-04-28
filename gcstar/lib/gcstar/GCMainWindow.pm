@@ -58,16 +58,15 @@ my $VERSION = '6.0';
 
         my $options = new GCOptionLoader;
         $options->lockPanel(0);
-        $options->order(0);
         $options->formats($parent->{options}->formats);
         $options->file($parent->{options}->file);
-        $self->{panel} = new GCFormPanel($parent, $options);
+        $self->{panel} = new GCFormPanel($parent, $options, $parent->{model}->getDefaultPanel);
         $self->{panel}->createContent($parent->{items});
 
         #Init combo boxes
         foreach(@{$parent->{items}->{fieldsHistory}})
         {
-            $self->{panel}->{$_}->setValues($parent->{panel}->{$_}->getValues);
+            $self->{panel}->{$_}->setValues($parent->{panel}->getValues($_));
         }
 
         my $scrollPanelItem = new Gtk2::ScrolledWindow;
@@ -81,7 +80,6 @@ my $VERSION = '6.0';
         $self->{panel}->setShowOption($parent->getDialog('DisplayOptions')->{show}, 1);
         
         #Adjust some settings
-        #$self->{panel}->{frameAction}->hide;
         $self->{panel}->disableAutoUpdate;
 
         $self->set_default_size($parent->{options}->itemWindowWidth,$parent->{options}->itemWindowHeight);
@@ -101,7 +99,6 @@ my $VERSION = '6.0';
         my $self = shift;
 
         $self->SUPER::show();
-        #$self->show_all;
         my $code = $self->run;
         return $code;
     }
@@ -121,10 +118,9 @@ my $VERSION = '6.0';
 
         my $options = new GCOptionLoader;
         $options->lockPanel(1);
-        $options->order(0);
         $options->formats($parent->{options}->formats);
         $options->file($parent->{options}->file);
-        $self->{panel} = new GCFormPanel($parent, $options);
+        $self->{panel} = new GCFormPanel($parent, $options, $parent->{model}->getDefaultPanel);
         $self->{panel}->createContent($parent->{items});
         $self->{panel}->deactivate;
 
@@ -146,7 +142,6 @@ my $VERSION = '6.0';
         $self->{panel}->setShowOption($parent->getDialog('DisplayOptions')->{show}, 1);
 
         $self->set_default_size($parent->{options}->itemWindowWidth,$parent->{options}->itemWindowHeight);
-        #$self->set_position('center-always');
         
         return $self;
     }
@@ -310,7 +305,7 @@ my $VERSION = '6.0';
     sub searchItemForPanel
     {
         my ($self, $title, $panel) = @_;
-
+    
         if ($panel)
         {
             $self->{previousPanel} = $self->{panel};
@@ -352,7 +347,6 @@ my $VERSION = '6.0';
             $self->getDialog('PluginsAsk')->query($title);
             $self->getDialog('PluginsAsk')->show;
             $plugin = $self->getDialog('PluginsAsk')->plugin;
-#            $plugin->setProxy($self->{options}->proxy);
             return if !$plugin;
             $title = $self->getDialog('PluginsAsk')->query;
         }
@@ -362,7 +356,6 @@ my $VERSION = '6.0';
             $self->getDialog('Plugins')->show;
             $plugin = $self->getDialog('Plugins')->plugin;
             return if !$plugin;
-#            $plugin->setProxy($self->{options}->proxy);
             $title = $self->getDialog('Plugins')->query;
         }
         else
@@ -730,10 +723,6 @@ my $VERSION = '6.0';
             $dialog->destroy ;
         }
 
-#        foreach(@{$self->{items}->{fieldsHistory}})
-#        {
-#            $self->{panel}->setHistory($_, $self->{items}->getHistory($_));
-#        }
     }
 
     sub openList
@@ -890,7 +879,6 @@ my $VERSION = '6.0';
             $file =~ s/^file:\/\/(.*)\W*$/$1/;
             $file =~ s/.$//ms;
         }
-        #(my $suffix = $file) =~ s/.*\.(\w+)\W*$/$1/;
         
         foreach my $importer(@GCImport::importersArray)
         {
@@ -978,7 +966,6 @@ my $VERSION = '6.0';
                 $response = '';
                 $response = $fileDialog->run;
                 exit 1 if $response ne 'ok';
-                # while ($response ne 'ok');
                 $self->{options}->images($fileDialog->get_filename);
             } while ($self->checkImagesDirectory(0));
             $errorDialog->destroy;
@@ -1072,7 +1059,7 @@ my $VERSION = '6.0';
         my $transform = $self->{options}->transform;
         my $articles = $self->{options}->articles;
         my $formats = $self->{options}->formats;
-        my $order = $self->{options}->order;
+        my $layout = $self->{model}->{preferences}->layout;
         my $status = $self->{options}->status;
         my $toolbar = $self->{options}->toolbar;
         my $toolbarPosition = $self->{options}->toolbarPosition;
@@ -1082,12 +1069,8 @@ my $VERSION = '6.0';
         $self->checkTransform
             if ($self->{options}->articles ne $articles) || ($self->{options}->transform != $transform);
             
-#        $self->checkFormats
-#            if (($self->{options}->formats ne $formats)
-#             && ($self->{options}->order eq $order));
-
         $self->changePanel
-            if ($self->{options}->order ne $order);
+            if ($self->{model}->{preferences}->layout ne $layout);
        
         $self->checkDisplayed
             if ($self->{options}->status ne $status) || ($self->{options}->toolbar ne $toolbar);
@@ -1132,14 +1115,17 @@ my $VERSION = '6.0';
     sub notifyModelChange
     {
         my $self = shift;
-
         #We deactivate some updates
         $self->{initializing} = 1;
 
         # TODO Notify all classes that needs it.
         $self->setItemsList(1);
-        $self->{panel}->createContent($self->{items});
-        $self->{panel}->deactivate if $self->{options}->lockPanel;
+        $self->changePanel;
+        if (%{$self->{panel}})
+        {
+            $self->{panel}->createContent($self->{items});
+            $self->{panel}->deactivate if $self->{options}->lockPanel;
+        }
         $self->{menubar}->createFilters($self->{model},
                                         $self->{items}->{fieldsInfo});
         $self->getDialog('Options')->setModel($self->{model});
@@ -1300,8 +1286,6 @@ my $VERSION = '6.0';
      {
         my ($self, $idx, $random) = @_;
 
-        #my $title = $self->{items}->{itemArray}[$idx]->{$self->{model}->{commonFields}->{title}};
-        #$title = $self->{items}->currentTitle if $idx == undef;
         my $title = $self->{items}->getTitle($idx);
 
         my $window;
@@ -1320,7 +1304,6 @@ my $VERSION = '6.0';
                           $self->{previousWindowPosition}->{y});
         }
 
-        #my @borrowers = split m/\|/, $self->{options}->borrowers;
         $window->{panel}->setBorrowers;
         $window->{panel}->disableBorrowerChange;
 
@@ -1589,7 +1572,6 @@ my $VERSION = '6.0';
         });
         $menuDisplay->append($allItems);
         
-        #my $searchSelectedItems = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuSearchSelectedItems});
         my $searchSelectedItems = Gtk2::ImageMenuItem->new_from_stock('gtk-find',undef);
         $searchSelectedItems->signal_connect("activate" , sub {
                 $self->search('displayed');
@@ -1847,7 +1829,6 @@ my $VERSION = '6.0';
         $self->{options}->save if $self->checkImagesDirectory(1);
         
         $self->createStockItems;
-        #GCPlugins::loadPlugins;
 
         $splash->setProgress(0.01) if $splash;
 
@@ -1887,20 +1868,11 @@ my $VERSION = '6.0';
         #$splash->setProgress(0.02) if $splash;
         
         $self->createContextMenu;
-#        $self->setItemsList($self->{options}->view, $self->{options}->columns, 1);
 
         $splash->setProgress(0.03) if $splash;
         
         $self->{items} = new GCItems($self);
-
-        $self->setPanel;
-        
-        $self->{scrollPanelItem} = new Gtk2::ScrolledWindow;
-        $self->{scrollPanelItem}->set_policy ('automatic', 'automatic');
-        $self->{scrollPanelItem}->set_shadow_type('etched-in');
-        $self->{scrollPanelItem}->add_with_viewport($self->{panel});
-
-        $self->{items}->setPanel($self->{panel});
+        $self->{panel} = 0;
 
         $self->{menubar} = new GCMenuBar($self);
         $self->{menubar}->set_name('GCMenubar');
@@ -1925,14 +1897,10 @@ my $VERSION = '6.0';
             $self->{logoButton}->add($self->{logoImage});
         }
 
-        $self->enablePlay(0);
-
         $self->{mainVbox} = new Gtk2::VBox(0, 0);
         $self->{mainHbox} = new Gtk2::HBox(0, 0);
         $self->{pane} = new Gtk2::HPaned;
 
-        #$self->{pane}->pack1($self->{itemsList},1,0);
-        $self->{pane}->pack2($self->{scrollPanelItem},1,1);
         $self->{pane}->set_position($self->{options}->split);
 
         $self->{mainVbox}->pack_start($self->{menubar}, 0, 0, 1);
@@ -2029,10 +1997,8 @@ my $VERSION = '6.0';
 
         $self->checkDisplayed;
 
-        #$self->checkBorrowers;
         $self->checkView;
         $self->checkTransform;
-        #$self->checkPanel;
         
         $splash->setProgress(0.09) if $splash;
         
@@ -2044,16 +2010,25 @@ my $VERSION = '6.0';
     {
         my $self = shift;
 
-        if ($self->{options}->order >= 3)
+        my $panelInfo;
+        if (! $self->{model}->{preferences}->exists('layout'))
         {
-            #Read Only or Web Site layout
-            $self->{panel} = new GCReadOnlyPanel($self, $self->{options});
+            $panelInfo = $self->{model}->getDefaultPanel;
+            $self->{model}->{preferences}->layout($panelInfo->{type})
         }
         else
         {
-            #Tabs, All In One or Compact layout
-            $self->{panel} = new GCFormPanel($self, $self->{options});
+            $panelInfo = $self->{model}->{panels}->{$self->{model}->{preferences}->layout};
         }
+        if ($panelInfo->{editable} eq 'true')
+        {
+            $self->{panel} = new GCFormPanel($self, $self->{options}, $panelInfo);
+        }
+        else
+        {
+            $self->{panel} = new GCReadOnlyPanel($self, $self->{options}, $panelInfo);
+        }
+        $self->enablePlay(0);        
     }
 
     sub changePanel
@@ -2062,17 +2037,19 @@ my $VERSION = '6.0';
 
         #Save previous histories
         my %savedHistories;
-        foreach(@{$self->{items}->{fieldsHistory}})
+        if ($self->{panel})
         {
-            $savedHistories{$_} = $self->{panel}->{$_}->getValues;
+            foreach(@{$self->{items}->{fieldsHistory}})
+            {
+                $savedHistories{$_} = $self->{panel}->getValues($_);
+            }
+            
+            $self->{items}->updateCurrent;
+            $self->{scrollPanelItem}->remove($self->{scrollPanelItem}->get_child);
+            $self->{panel}->destroy;
+            $self->{pane}->remove($self->{scrollPanelItem});
+            $self->{scrollPanelItem}->destroy;
         }
-
-        
-        $self->{items}->updateCurrent;
-        $self->{scrollPanelItem}->remove($self->{scrollPanelItem}->get_child);
-        $self->{panel}->destroy;
-        $self->{pane}->remove($self->{scrollPanelItem});
-        $self->{scrollPanelItem}->destroy;
 
         $self->setPanel;
         $self->{panel}->createContent($self->{items});
@@ -2088,10 +2065,13 @@ my $VERSION = '6.0';
         #$self->checkFormats;
         $self->checkPanel;
 
-        #Restore histories
-        foreach(@{$self->{items}->{fieldsHistory}})
+        if (%savedHistories)
         {
-            $self->{panel}->{$_}->setValues($savedHistories{$_});
+            #Restore histories
+            foreach(@{$self->{items}->{fieldsHistory}})
+            {
+                $self->{panel}->{$_}->setValues($savedHistories{$_});
+            }
         }
         
         $self->{items}->displayCurrent;
@@ -2275,6 +2255,7 @@ my $VERSION = '6.0';
         my $splash = shift;
 
         $self->{items}->setOptions($self->{options}, $splash);
+        #$self->changePanel;
         $self->checkPanel;
         $self->checkBorrowers;
 #        $self->{menubar}->createFilters($self->{items}->{model},
