@@ -127,7 +127,8 @@ use GCImport::GCImportBase;
             for my $field (@{$self->{fields}})
             {
                 my $value = $values[$idx];
-                $value =~ s|<br>|\n|;
+                $value =~ s|<br>|\n|gm;
+                $value =~ s|<.*?>||gm;
                 $result[$i]->{$field} = $value;
                 $idx++;
             }

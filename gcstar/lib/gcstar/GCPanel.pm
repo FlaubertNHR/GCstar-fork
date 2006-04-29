@@ -576,9 +576,11 @@ use strict;
     {
         my ($self, $show, $hasToShow) = @_;
        
-        return;
+        #return;
        
         return if ! $self->initShow($show, $hasToShow);
+
+        return;
 
         foreach (keys %{$show})
         {
