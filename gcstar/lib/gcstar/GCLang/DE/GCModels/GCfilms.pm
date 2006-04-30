@@ -65,6 +65,9 @@
         LendDate => 'verliehen am',
         History => 'Verlauf',
 
+        PanelSeenYes => 'Film bereits gesehen',
+        PanelSeenNo => 'Film noch nicht gesehen',
+
         AgeUnrated => 'Unbewertet',
         AgeAll => 'Jedes Alter',
         AgeParent => 'Aufsicht der Eltern',
@@ -73,6 +76,10 @@
         GroupInfo => 'Allgemein',
         GroupDetails => 'Details',
         GroupLending => 'Verleih',
+
+        PanelCompact => 'Compact',
+        PanelReadOnly => 'Read Only',
+        PanelForm => 'Tabs',
 
         Information => 'Informationen',
         Languages => 'Sprachen',

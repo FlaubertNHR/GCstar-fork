@@ -261,8 +261,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Obţine informaţii',
         'PanelSearchTip' => 'Caută pe web informaţii despre acest titlu',
-        'PanelSeenYes' => 'Vizionat',
-        'PanelSeenNo' => 'Nevizionat',
         'PanelImageTip' => 'Clic pe imagine pentru a selecta alta. Clic dreapta pentru mai multe opţiuni.',
         'PanelImageTitle' => 'Selectaţi o imagine',
         'PanelTrailerTitle' => 'Selectaţi un fişier',

@@ -65,6 +65,9 @@
         LendDate => 'С ',
         History => 'История',
 
+        PanelSeenYes => 'Смотрел',
+        PanelSeenNo => 'Не смотрел',
+
         AgeUnrated => 'Unbewertet',
         AgeAll => 'Для _Любого возраста',
         AgeParent => 'Под присмотром родителей',
@@ -73,6 +76,10 @@
         GroupInfo => 'Общие',
         GroupDetails => 'Детали',
         GroupLending => 'На руках',
+
+        PanelCompact => 'Compact',
+        PanelReadOnly => 'Read Only',
+        PanelForm => 'Tabs',
 
         Information => 'Информация',
         Languages => 'Языки',

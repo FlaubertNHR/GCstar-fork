@@ -65,6 +65,9 @@
         LendDate => 'Data',
         History => 'Cronologia',
 
+        PanelSeenYes => 'Item already viewed',
+        PanelSeenNo => 'Item not viewed',
+
         AgeUnrated => 'Sconosciuto',
         AgeAll => 'Nessuno',
         AgeParent => 'Parent Guidance',
@@ -73,6 +76,10 @@
         GroupInfo => 'Informazioni film',
         GroupDetails => 'Informazioni private',
         GroupLending => 'Prestiti',
+
+        PanelCompact => 'Compact',
+        PanelReadOnly => 'Read Only',
+        PanelForm => 'Tabs',
 
         Information => 'Informazioni',
         Languages => 'Lingua',

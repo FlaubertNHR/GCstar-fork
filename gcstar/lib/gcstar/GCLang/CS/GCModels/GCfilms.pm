@@ -65,6 +65,9 @@
         LendDate => 'Půjčeno od',
         History => 'Historie zápůjček',
 
+        PanelSeenYes => 'Viděl',
+        PanelSeenNo => 'Neviděl',
+
         AgeUnrated => 'Nestanoven',
         AgeAll => 'Pro všechny',
         AgeParent => 'Pod dozorem rodičů',
@@ -73,6 +76,10 @@
         GroupInfo => 'Hlavní',
         GroupDetails => 'Detaily',
         GroupLending => 'Zápůjčky',
+
+        PanelCompact => 'Compact',
+        PanelReadOnly => 'Read Only',
+        PanelForm => 'Tabs',
 
         Information => 'Informace',
         Languages => 'Jazyky',

@@ -261,8 +261,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Получить информацию',
         'PanelSearchTip' => 'Искать в Инетрнет информацию по этому заголовку',
-        'PanelSeenYes' => 'Смотрел',
-        'PanelSeenNo' => 'Не смотрел',
         'PanelImageTip' => 'Щёлкните на картинке для выбора другой. Правый щелчок - еще опции',
         'PanelImageTitle' => 'Выберите картинку',
         'PanelTrailerTitle' => 'Выберите файл',

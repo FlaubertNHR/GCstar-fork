@@ -261,8 +261,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Descargar',
         'PanelSearchTip' => 'Buscar información relativa a la película',
-        'PanelSeenYes' => 'Película ya vista',
-        'PanelSeenNo' => 'Película no vista',
         'PanelImageTip' => 'Pulse en la imagen para elegir otra. Click con el botón derecho para mas opciones.',
         'PanelImageTitle' => 'Seleccionar una imagen',	
         'PanelTrailerTitle' => 'Seleccione un fichero',

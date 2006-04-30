@@ -260,8 +260,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Добиване на информация',
         'PanelSearchTip' => 'Търсене в уеб за информация относно това заглавие',
-        'PanelSeenYes' => 'Показани',
-        'PanelSeenNo' => 'Непоказани',
         'PanelImageTip' => 'Щракнете върху изображението за да изберете друго. Десен бутон за повече възможности.',
         'PanelImageTitle' => 'Избор на изображение',
         'PanelTrailerTitle' => 'Избор на файл',

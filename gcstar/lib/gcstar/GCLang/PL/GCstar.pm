@@ -261,8 +261,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Pobierz informacje',
         'PanelSearchTip' => 'Szukaj w internecie informacji o tym tytule',
-        'PanelSeenYes' => 'Przeglądane',
-        'PanelSeenNo' => 'Nie przeglądane',
         'PanelImageTip' => 'Kliknij na zdjęciu aby wybrać inne.',
         'PanelImageTitle' => 'Wybierz zdjęcie',
         'PanelTrailerTitle' => 'Wybierz plik',

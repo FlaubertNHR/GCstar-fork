@@ -253,8 +253,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Stáhnout Informace',
         'PanelSearchTip' => 'Hledá informace o tomto filmu na webu',
-        'PanelSeenYes' => 'Viděl',
-        'PanelSeenNo' => 'Neviděl',
         'PanelImageTip' => 'Pro výběr jiného obrázku klikněte na obrázek. Pod pravým tlačítkem je více voleb.',
         'PanelImageTitle' => 'Vyberte obrázek',
         'PanelTrailerTitle' => 'Vyberte soubor',

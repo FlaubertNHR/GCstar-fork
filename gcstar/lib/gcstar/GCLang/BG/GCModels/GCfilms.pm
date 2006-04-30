@@ -65,6 +65,9 @@
         LendDate => 'Не е наличен от',
         History => 'История на заемането',
 
+        SeenYes => 'Показани',
+        SeenNo => 'Непоказани',
+
         AgeUnrated => 'Без рейтинг',
         AgeAll => 'Всички възрасти',
         AgeParent => 'Ръководство на родителя',
@@ -73,6 +76,10 @@
         GroupInfo => 'Общи',
         GroupDetails => 'Детайли',
         GroupLending => 'Заемане',
+
+        PanelCompact => 'Compact',
+        PanelReadOnly => 'Read Only',
+        PanelForm => 'Tabs',
 
         Information => 'Информация',
         Languages => 'Езици',

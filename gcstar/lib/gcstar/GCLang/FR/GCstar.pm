@@ -263,8 +263,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Télécharger',
         'PanelSearchTip' => 'Rechercher les informations concernant l\élément dont le nom a été saisi',
-        'PanelSeenYes' => 'Vu',
-        'PanelSeenNo' => 'Non vu',
         'PanelImageTip' => 'Cliquez sur l\'image pour en choisir une autre. Clic droit pour plus d\'options.',
         'PanelImageTitle' => 'Sélectionnez une image',
         'PanelTrailerTitle' => 'Sélectionnez un fichier',

@@ -260,8 +260,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Internetsuche',
         'PanelSearchTip' => 'Im Internet nach Informationen zu diesem Titel suchen',
-        'PanelSeenYes' => 'Film bereits gesehen',
-        'PanelSeenNo' => 'Film noch nicht gesehen',
         'PanelImageTip' => 'Klicken, um das Bild zu ändern. Rechtsklick für weitere Optionen.',
         'PanelImageTitle' => 'Wählen Sie ein Bild',
         'PanelTrailerTitle' => 'Datei auswählen',

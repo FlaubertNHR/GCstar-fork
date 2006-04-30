@@ -65,6 +65,9 @@
         LendDate => 'Data pożyczenia',
         History => 'Historia wypożyczania',
 
+        PanelSeenYes => 'Przeglądane',
+        PanelSeenNo => 'Nie przeglądane',
+
         AgeUnrated => 'Bez ograniczeń wiekowych',
         AgeAll => 'Bez ograniczeń',
         AgeParent => 'Ochrona rodzicielska',
@@ -73,6 +76,10 @@
         GroupInfo => 'Główny',
         GroupDetails => 'Szczegóły',
         GroupLending => 'Pożyczanie',
+
+        PanelCompact => 'Compact',
+        PanelReadOnly => 'Read Only',
+        PanelForm => 'Tabs',
 
         Information => 'Informacja',
         Languages => 'Języki',

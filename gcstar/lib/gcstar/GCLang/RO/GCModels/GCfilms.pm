@@ -65,6 +65,9 @@
         LendDate => 'Din data',
         History => 'Istoric împrumuturi',
 
+        PanelSeenYes => 'Vizionat',
+        PanelSeenNo => 'Nevizionat',
+
         AgeUnrated => 'Neevaluat',
         AgeAll => 'Toate vârstele',
         AgeParent => 'Acord parental',
@@ -73,6 +76,10 @@
         GroupInfo => 'General',
         GroupDetails => 'Detalii',
         GroupLending => 'Împrumuturi',
+
+        PanelCompact => 'Compact',
+        PanelReadOnly => 'Read Only',
+        PanelForm => 'Tabs',
 
         Information => 'Informaţii',
         Languages => 'Limbi',

@@ -65,6 +65,9 @@
         LendDate => 'Date d\'emprunt',
         History => 'Historique des emprunts',
 
+        PanelSeenYes => 'Vu',
+        PanelSeenNo => 'Non vu',
+
         AgeUnrated => 'Inconnu',
         AgeAll => 'Aucune restriction',
         AgeParent => 'Accord parental',
@@ -73,6 +76,10 @@
         GroupInfo => 'Fiche du film',
         GroupDetails => 'Détails',
         GroupLending => 'Emprunts',
+
+        PanelCompact => 'Compact',
+        PanelReadOnly => 'Read Only',
+        PanelForm => 'Tabs',
 
         Information => 'Informations',
         Languages => 'Langues',
