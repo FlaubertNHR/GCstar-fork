@@ -2036,7 +2036,7 @@ use strict;
 
         my $allItems = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuViewAllItems});
         $allItems->signal_connect("activate" , sub {
-                $self->selectAll;
+                $self->{parent}->selectAll
         });
         $self->{menuDisplay}->append($allItems);
 

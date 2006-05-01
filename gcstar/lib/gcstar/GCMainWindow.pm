@@ -1703,7 +1703,8 @@ my $VERSION = '6.0';
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 
-        $self->{menubar}->selectAll;        
+        $self->{menubar}->selectAll;
+        $self->reloadList;
     }
     
     sub transformTitle

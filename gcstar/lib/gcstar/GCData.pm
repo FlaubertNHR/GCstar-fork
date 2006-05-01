@@ -654,7 +654,7 @@ use strict;
         my ($self, $splash, $fullProgress, $filtering) = @_;
 
         return if $self->{block};
-                
+        GCUtils::printStack;
         if ($splash)
         {
             $splash->initProgress if $fullProgress;

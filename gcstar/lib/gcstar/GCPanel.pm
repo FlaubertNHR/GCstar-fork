@@ -636,31 +636,26 @@ use strict;
         my ($self, $values) = @_;
     }
 
-    sub setFormats
-    {
-        my ($self, $values) = @_;
-    }
-
 #    sub setHistory
 #    {
 #        my ($self, $values) = @_;
 #    }
 
-    sub trailer
-    {
-        my $self = shift;
-
-        if (@_)
-        {
-            my $value = shift;
-            $self->{parent}->enablePlay($value ? 1 : 0);
-            $self->{trailerValue} = $value;
-        }
-        else
-        {
-            return $self->{trailerValue};
-        }
-    }
+#    sub trailer
+#    {
+#        my $self = shift;
+#
+#        if (@_)
+#        {
+#            my $value = shift;
+#            $self->{parent}->enablePlay($value ? 1 : 0);
+#            $self->{trailerValue} = $value;
+#        }
+#        else
+#        {
+#            return $self->{trailerValue};
+#        }
+#    }
 
     sub webPage
     {
@@ -897,12 +892,6 @@ use strict;
         }
     }
 }
-
-
-
-
-
-
 
 
 {
