@@ -398,6 +398,16 @@ useRelativePaths=0
         }
         $self->{layoutOption}->set_history($layoutIdx);
         
+        my @panelStyles= @{$self->{panelStyles}};
+        my $panelStylesCurrent = $self->{options}->panelStyle;
+        $i = 0;
+        foreach (@panelStyles)
+        {
+            last if ($_ eq $panelStylesCurrent);
+            $i++;
+        }
+        $self->{panelStyleOption}->set_history($i);
+
         $self->{options}->mailer('Sendmail') if ! $self->{options}->exists('mailer');
         my $mailer = ($self->{options}->mailer eq 'Sendmail') ? 0 : 1;
         $self->{mailerOption}->set_history($mailer);
@@ -440,7 +450,9 @@ useRelativePaths=0
         $self->initValues;
         
         $self->show_all;
-                
+
+        $self->{layoutOption}->signal_emit('changed');
+ 
         $self->{hboxImages}->hide;
         $self->{hboxDetails}->hide;
         $self->{hboxImages}->show_all if ($self->{options}->view == 1);
@@ -485,6 +497,9 @@ useRelativePaths=0
             my $layoutIndex = $self->{layoutOption}->get_history;
             $self->{model}->{preferences}->layout($self->{model}->{panelsNames}->[$layoutIndex]);
             
+            my $panelStyleIndex = $self->{panelStyleOption}->get_history;
+            $self->{options}->panelStyle($self->{panelStyleOption}->child->get_label);
+
 	        my $style = $self->{styleOption}->child->get_label;
             foreach (keys %GCStyle::styles)
             {
@@ -900,8 +915,39 @@ useRelativePaths=0
         my $labelLayout = new Gtk2::Label($parent->{lang}->{OptionsLayout});
         $labelLayout->set_alignment(0,0.5);
 		$self->{layoutOption} = new Gtk2::OptionMenu();
+        $self->{layoutOption}->signal_connect('changed' => sub {
+                my $layoutIndex = $self->{layoutOption}->get_history;
+                my $panelName = $self->{model}->{panelsNames}->[$layoutIndex];
+                my $readonly = ($self->{model}->{panels}->{$panelName}->{editable} eq 'false');
+                if ($readonly)
+                {
+                    $self->{labelPanelStyle}->show;
+                    $self->{panelStyleOption}->show;
+                }
+                else
+                {
+                    $self->{labelPanelStyle}->hide;
+                    $self->{panelStyleOption}->hide;
+                }
+        });
         $tableDisplay1->attach($labelLayout, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
         $tableDisplay1->attach($self->{layoutOption}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
+
+        $self->{labelPanelStyle} = new Gtk2::Label($parent->{lang}->{OptionsStyle});
+        $self->{labelPanelStyle}->set_alignment(0,0.5);
+        $self->{labelPanelStyle}->set_padding(10, 0);
+        $self->{panelStyleOption} = new Gtk2::OptionMenu();
+        my @panelStyles = sort @GCStyle::readOnlyStyles;
+        $self->{panelStyle} = new Gtk2::Menu();
+        foreach (@panelStyles)
+        {
+            my $item = Gtk2::MenuItem->new_with_label($_);
+            $self->{panelStyle}->append($item);
+        }
+        $self->{panelStyles} = \@panelStyles;
+        $self->{panelStyleOption}->set_menu($self->{panelStyle});
+        $tableDisplay1->attach($self->{labelPanelStyle}, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
+        $tableDisplay1->attach($self->{panelStyleOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);
 
         my $labelToolbar = new Gtk2::Label($parent->{lang}->{OptionsToolbar});
         $labelToolbar->set_alignment(0,0.5);
@@ -1473,8 +1519,13 @@ useRelativePaths=0
         unshift @{$self->{fieldsInfo}->[0]->{items}},
                 {id => 'searchButton', label => 'Search'};
 
-        $self->{options}->displayed(('1|' x (scalar @{$self->{fields}})))
-            if ! $self->{options}->exists('displayed');
+        #$self->{options}->displayed(('1|' x (scalar @{$self->{fields}})))
+        #    if ! $self->{options}->exists('displayed');
+        if (! $self->{options}->exists('displayed'))
+        {
+            my $displayed = '|';
+            $displayed .= $_.'|' foreach (@{$self->{fields}});
+        }
           
         $self->createComponents;
         $self->initValues;
@@ -1487,13 +1538,17 @@ useRelativePaths=0
         my $self = shift;
         $self->{show} = {};
         
-        my @values = split m/\|/, $self->{options}->displayed;
-        my $i = 0;
+        #my @values = split m/\|/, $self->{options}->displayed;
+        #my $i = 0;
         foreach (@{$self->{fields}})
         {
-            $self->{show}->{$_} = $values[$i];
-            $self->{$_}->set_active($values[$i]);
-            $i++;
+            #$self->{show}->{$_} = $values[$i];
+            #$self->{$_}->set_active($values[$i]);
+            #$i++;
+            my $isShown = 0;
+            $isShown = 1 if ($self->{options}->displayed =~ m/\|$_\|/);
+            $self->{show}->{$_} = $isShown;
+            $self->{$_}->set_active($isShown);
         }
     }
     
@@ -1502,14 +1557,23 @@ useRelativePaths=0
         my $self = shift;
         $self->{show} = {};
         
-        my @values;
+        my $displayed = '|';
         foreach (@{$self->{fields}})
         {
-            my $value = $self->{$_}->get_active ? 1 : 0;
-            $self->{show}->{$_} = $value;
-            push @values, $value;
+            my $isShown = 0;
+            $isShown = 1 if $self->{$_}->get_active;
+            $self->{show}->{$_} = $isShown;
+            $displayed .= $_.'|' if $isShown;
         }
-        $self->{options}->displayed(join '|', @values);
+        #my @values;
+        #foreach (@{$self->{fields}})
+        #{
+        #    my $value = $self->{$_}->get_active ? 1 : 0;
+        #    $self->{show}->{$_} = $value;
+        #    push @values, $value;
+        #}
+        #$self->{options}->displayed(join '|', @values);
+        $self->{options}->displayed($displayed);
         $self->{options}->save;
     }
     

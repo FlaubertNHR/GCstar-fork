@@ -46,6 +46,8 @@ use strict;
 
         $self->{expanders} = [];
         $self->{formatted} = [];
+        #Stores for each fields the formatted label which depends on it
+        $self->{dependencies} = {};
 
         $self->{parent} = $parent;
         $self->{lang} = $parent->{lang};
@@ -75,6 +77,11 @@ use strict;
         return $self;
     }
     
+    sub loadStyles
+    {
+        my ($self, $style) = @_;
+    }    
+    
     sub createContent
     {
         my ($self, $data) = @_;
@@ -92,6 +99,7 @@ use strict;
             }
         }
 
+        $self->{data} = $data;
         $self->{model} = $data->{model};
         $self->{fieldsInfo} = $data->{fieldsInfo};
         $self->{toDestroy} = [];
@@ -139,6 +147,57 @@ use strict;
         $self->{previouslyHidden} = 0;
     }
     
+    sub setShowOption
+    {
+        my ($self, $show, $hasToShow) = @_;
+        return if ! $self->initShow($show, $hasToShow);
+        
+        my %parentsToHide;
+        foreach (keys %{$show})
+        {
+            $self->{$_.'Label'}->hide if (! $show->{$_}) && ($self->{$_.'Label'});
+            my $widget = $self->{$_};
+            if ($widget)
+            {
+                if ($show->{$_})
+                {
+                    $parentsToHide{$widget->{realParent}} = 0;
+                    foreach my $dependency(@{$self->{dependencies}->{$_}})
+                    {
+                        $parentsToHide{$dependency->{realParent}} = 0;
+                    }
+                }
+                else
+                {
+                    $widget->hide;
+                    $parentsToHide{$widget->{realParent}} = $widget->{realParent} if ! exists $parentsToHide{$widget->{realParent}};
+                    foreach my $dependency(@{$self->{dependencies}->{$_}})
+                    {
+                        $dependency->hide;
+                    }
+                }
+            }
+        }
+
+        foreach (keys %parentsToHide)
+        {
+            if ($parentsToHide{$_})
+            {
+                $parentsToHide{$_}->hide;
+                $parentsToHide{$_}->{realParent}->hide
+                    if ($parentsToHide{$_}->{realParent})
+                    && ($parentsToHide{$_}->{realParent}->isa('Gtk2::Expander'));
+            }
+        }
+        
+        $self->setShowOptionForSpecials($show, $hasToShow);
+    }
+
+    sub setShowOptionForSpecials
+    {
+        my ($self, $show, $hasToShow) = @_;
+    }
+
     sub hide
     {
         my ($self, $filtering) = @_;
@@ -329,6 +388,10 @@ use strict;
                 $widget->{name} = $_->{name};
                 $self->{$_->{name}} = $widget;
                 push @{$self->{formatted}}, $widget;
+                while ($_->{value} =~ /%(.*?)%/g)
+                {
+                    push @{$self->{dependencies}->{$1}}, $widget;
+                }
                 $_->{for} = $widget->{name};
             }
             elsif ($_->{type} eq 'value')
@@ -482,60 +545,7 @@ use strict;
         $self->{withSeparator} = 0;
         $self->{colSpacing} = $self->{quarterMargin};
         $self->{rowSpacing} = $self->{quarterMargin};
-        $self->{styles} = {};
-
-        my $bgColor;
-        my $boxColor;
-        my $fieldColor;
-        my $titleColor;
-        my $labelColor;
-        my $titleTextColor;
-        my $labelTextColor;
-        my $fieldTextColor;
-        my $boxTextColor;
-        my $inactiveTextColor;
-        
-        if ($options->order == 3)
-        {
-            #Classic layout
-            $bgColor = new Gtk2::Gdk::Color(65535,65535,65535);
-            $self->{labelBg} = new Gtk2::Gdk::Color(60000,60000,60000);
-            $self->{fieldBg} = new Gtk2::Gdk::Color(45000,45000,45000);
-            $self->{headerBg} = new Gtk2::Gdk::Color(65535,65535,65535);
-            $self->{boxBg} = new Gtk2::Gdk::Color(60000,60000,60000);
-            $labelColor = new Gtk2::Gdk::Color(0,0,0);
-            $titleTextColor = '#000000';
-            $labelTextColor = '#000000';
-            $fieldTextColor = '#ffffff';
-            $boxTextColor = '#000000';
-            $inactiveTextColor = '#444444';
-        }
-        else
-        {
-            #Web site layout
-            $bgColor = new Gtk2::Gdk::Color(65535,65535,65535);
-            $self->{labelBg} = new Gtk2::Gdk::Color(61166,61166,61166);
-            $self->{fieldBg} = new Gtk2::Gdk::Color(30583,34952,39321);
-            $self->{headerBg} = new Gtk2::Gdk::Color(65535,55255,0);
-            $self->{boxBg} = new Gtk2::Gdk::Color(61166,61166,61166);
-            $labelColor = new Gtk2::Gdk::Color(7196,34438,61166);
-            $titleTextColor = '#ffffff';
-            $labelTextColor = '#1c86ee';
-            $fieldTextColor = '#ffffff';
-            $boxTextColor = '#000000';
-            $inactiveTextColor = '#444444';            
-        }
-        $self->{invisibleBg} = $bgColor;
-        $self->{subheaderBg} = $bgColor;
-        $self->{styles}->{field} = "foreground='".$fieldTextColor."'";
-        $self->{styles}->{label} = "weight='bold' foreground='".$labelTextColor."'";
-        $self->{styles}->{header} = "size='xx-large' weight='bold' foreground='".$titleTextColor."'";
-        $self->{styles}->{subheader} = "size='x-large' weight='bold' foreground='".$labelTextColor."'";
-        $self->{styles}->{box} = "weight='bold' foreground='".$boxTextColor."'";
-
-
-
-
+        $self->loadStyles($options->panelStyle);
 
         $self->{inBox} = new Gtk2::VBox(0, 0);
         $self->{inBox}->set_border_width($self->{margin});
@@ -546,7 +556,7 @@ use strict;
         my $hboxMargins = new Gtk2::HBox(0,0);
         $hboxMargins->pack_start($self->{inBox}, 1, 1, 50);
         $self->{mainBox} = new Gtk2::EventBox;
-        $self->{mainBox}->modify_bg('normal', $bgColor);
+        $self->{mainBox}->modify_bg('normal', $self->{styles}->{page}->{bg});
         $self->{mainBox}->add($hboxMargins);
 
         my $realMain = new Gtk2::VBox(0,0);
@@ -567,56 +577,109 @@ use strict;
         return $self;
     }
     
+    sub loadStyles
+    {
+        my ($self, $style) = @_;
+        
+        $self->{styles} = {};
+        my $styleFile = $ENV{GCS_SHARE_DIR}.'/panels/'.$style;
+        
+        open STYLE, $styleFile;
+        while (<STYLE>)
+        {
+            chomp;
+            next if !$_;
+            m/^(.*?)\s*=\s*(.*)$/;
+            my $item = $1;
+            (my $value = $2) =~ s/^"(.*?)"$/$1/;
+            $item =~ /(.*?)(Bg|Color|Style)/;
+            my $comp = $1;
+            my $style = lc $2;
+            $self->{styles}->{$comp}->{$style} = $value;
+        }            
+        close STYLE;
+        foreach (keys %{$self->{styles}})
+        {
+            $self->{styles}->{$_}->{bg} = Gtk2::Gdk::Color->parse($self->{styles}->{$_}->{bg});
+            $self->{styles}->{$_}->{style} = $self->{styles}->{$_}->{style}
+                                           . " foreground='".$self->{styles}->{$_}->{color}."'";
+        }
+        #$self->{styles}->{invisible}->{}
+    }
+    
     sub deactivate
 	{
         my $self = shift;
 	}
    
-    sub setShowOption
-    {
-        my ($self, $show, $hasToShow) = @_;
-       
-        #return;
-       
-        return if ! $self->initShow($show, $hasToShow);
-
-        return;
-
-        foreach (keys %{$show})
-        {
-            $self->{$_.'Label'}->hide if (! $show->{$_}) && ($self->{$_.'Label'});
-            $self->{$_}->hide if (! $show->{$_}) && ($self->{$_});
-            $self->{'scroll'.$_}->hide if (! $show->{$_}) && $self->{items}->{$_}->[6];
-        }
-
-        $self->{tables}->{history}->hide if (! $show->{history});
-
-        my $showExpander = 0;
-        my @children = $self->{tables}->{perso}->get_children;
-        foreach (@children)
-        {
-            next if $_->get_name =~ /^fillLabel/;
-            if ($_->visible)
-            {
-                $showExpander = 1;
-                last;
-            }
-        }
-        $self->{expanderPerso}->visible($showExpander);
-        
-        $showExpander = 0;
-        @children = $self->{tables}->{lending}->get_children;
-        foreach (@children)
-        {
-            next if $_->get_name =~ /^fillLabel/;
-            if ($_->visible)
-            {
-                $showExpander = 1;
-                last;
-            }
-        }
-        $self->{expanderLending}->visible($showExpander);
-    }
+#    sub setShowOption
+#    {
+#        my ($self, $show, $hasToShow) = @_;
+#       
+#        #return;
+#       
+#        return if ! $self->initShow($show, $hasToShow);
+#
+#         my %parentsToHide;
+#        foreach (keys %{$show})
+#        {
+#            $self->{$_.'Label'}->hide if (! $show->{$_}) && ($self->{$_.'Label'});
+#            my $widget = $self->{$_};
+#            if ($widget)
+#            {
+#                if ($show->{$_})
+#                {
+#                    $parentsToHide{$widget->{realParent}} = 0;
+#                }
+#                else
+#                {
+#                    $widget->hide;
+#                    $parentsToHide{$widget->{realParent}} = $widget->{realParent} if ! exists $parentsToHide{$widget->{realParent}};
+#                }
+#            }
+#        }
+#
+#        foreach (keys %parentsToHide)
+#        {
+#            $parentsToHide{$_}->hide if $parentsToHide{$_};
+#        }
+#        return;
+#
+#        foreach (keys %{$show})
+#        {
+#            $self->{$_.'Label'}->hide if (! $show->{$_}) && ($self->{$_.'Label'});
+#            $self->{$_}->hide if (! $show->{$_}) && ($self->{$_});
+#            $self->{'scroll'.$_}->hide if (! $show->{$_}) && $self->{items}->{$_}->[6];
+#        }
+#
+#        $self->{tables}->{history}->hide if (! $show->{history});
+#
+#        my $showExpander = 0;
+#        my @children = $self->{tables}->{perso}->get_children;
+#        foreach (@children)
+#        {
+#            next if $_->get_name =~ /^fillLabel/;
+#            if ($_->visible)
+#            {
+#                $showExpander = 1;
+#                last;
+#            }
+#        }
+#        $self->{expanderPerso}->visible($showExpander);
+#        
+#        $showExpander = 0;
+#        @children = $self->{tables}->{lending}->get_children;
+#        foreach (@children)
+#        {
+#            next if $_->get_name =~ /^fillLabel/;
+#            if ($_->visible)
+#            {
+#                $showExpander = 1;
+#                last;
+#            }
+#        }
+#        $self->{expanderLending}->visible($showExpander);
+#    }
 
     sub getValues
     {
@@ -760,12 +823,12 @@ use strict;
         my ($self, $info) = @_;
         
         my $label = $self->{model}->getDisplayedText($info->{label});
-        my $widget = new GCColorLabel($self->{labelBg});
+        my $widget = new GCColorLabel($self->{styles}->{label}->{bg});
         $widget->set_selectable(0);
         $widget->set_alignment(0,0.5);
         $widget->set_padding(5,5);
         $widget->set_justify('fill');
-        $widget->set_markup("<span ".$self->{styles}->{label}.">".$label.'</span>');
+        $widget->set_markup("<span ".$self->{styles}->{label}->{style}.">".$label.'</span>');
         return $widget;
     }
     
@@ -773,9 +836,9 @@ use strict;
     {
         my ($self, $widget, $name, $style) = @_;
         $self->{style}->{$name} = $style;
-        if ($self->{$style.'Bg'})
+        if ($self->{styles}->{$style}->{bg})
         {
-            $widget->modify_bg('normal', $self->{$style.'Bg'});
+            $widget->modify_bg('normal', $self->{styles}->{$style}->{bg});
         }
 
         if ($widget->isa('GCColorLabel'))
@@ -793,7 +856,7 @@ use strict;
         
         if ($info->{type} eq 'long text')
         {
-            $widget = new GCColorText($self->{fieldBg}, $info->{height});
+            $widget = new GCColorText($self->{styles}->{field}->{bg}, $info->{height});
             $self->{style}->{$info->{value}} = 'field';
         }
         elsif ($info->{type} eq 'image')
@@ -819,7 +882,11 @@ use strict;
                 $self->{prepare}->{$info->{value}} = 'prepareDoubleList';
                 $listType = 2;
             }
-            $widget = new GCColorLabel($self->{fieldBg}, $listType);
+            elsif ($info->{value} eq $self->{data}->{borrowerField})
+            {
+                $self->{prepare}->{$info->{value}} = 'prepareBorrower';
+            }
+            $widget = new GCColorLabel($self->{styles}->{field}->{bg}, $listType);
             $widget->set_alignment(0,0.5);
             $self->{style}->{$info->{value}} = 'field';
             $widget->set_selectable(0);
@@ -848,6 +915,14 @@ use strict;
         return $value;
     }
     
+    sub prepareBorrower
+    {
+        my ($self, $value) = @_;
+
+        $value = $self->{lang}->{PanelNobody} if $value eq 'none';
+        return $value;
+    }
+
     sub AUTOLOAD
     {
         my $self = shift;
@@ -877,12 +952,12 @@ use strict;
 
 #            if ($self->{items}->{$name}->[6])
 #            {
-#                $Text::Wrap::columns = 80;
-#                $text =  wrap('', '', $text);
+                $Text::Wrap::columns = 100;
+                $text =  wrap('', '', $text);
 #            }
             
             $self->{$name}->setMarkup("<span ".
-                                       $self->{styles}->{$self->{style}->{$name}}.
+                                       $self->{styles}->{$self->{style}->{$name}}->{style}.
                                        ">".$text.'</span>')
                 if $self->{$name};
         }
@@ -1003,36 +1078,9 @@ use strict;
         $self->{mailButton}->set_sensitive(!$locked);
     }
     
-    sub setShowOption
+    sub setShowOptionForSpecials
     {
         my ($self, $show, $hasToShow) = @_;
-        return if ! $self->initShow($show, $hasToShow);
-        
-        my %parentsToHide;
-        foreach (keys %{$show})
-        {
-            $self->{$_.'Label'}->hide if (! $show->{$_}) && ($self->{$_.'Label'});
-            my $widget = $self->{$_};
-            if ($widget)
-            {
-                if ($show->{$_})
-                {
-                    $parentsToHide{$widget->{realParent}} = 0;
-                }
-                else
-                {
-                    $widget->hide;
-                    $parentsToHide{$widget->{realParent}} = $widget->{realParent} if ! exists $parentsToHide{$widget->{realParent}};
-                }
-            }
-        }
-
-        foreach (keys %parentsToHide)
-        {
-            $parentsToHide{$_}->hide if $parentsToHide{$_};
-        }
-
-        # Special Items
 
         $self->{mailButton}->hide
             if ! $show->{$self->{model}->{commonFields}->{borrower}->{name}};

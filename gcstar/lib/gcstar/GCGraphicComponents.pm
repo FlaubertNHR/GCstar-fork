@@ -1233,6 +1233,7 @@ use strict;
         
         my $idx = $self->get_history;
         $idx-- if $idx >= $self->{separatorPosition};
+        $idx = 0 if $idx < 0;
         return $self->{'values'}->[$idx]->{displayed} eq '';
     }
     
@@ -2166,18 +2167,6 @@ use strict;
             else
             {
                 $parameter = 'no';
-            }
-            if (! $self->{contextUpdating})
-            {
-                $self->{contextUpdating} = 1;
-                
-                my $pos = 0;
-                $pos = 1 if $parameter eq 'no';
-                $pos = 2 if $parameter eq 'yes';
-                $self->{parent}->{contextMenuBorrowing}->set_active($pos);
-                $self->{parent}->{contextMenuBorrowing}->get_active->set_active(1);
-                
-                $self->{contextUpdating} = 0;
             }
             
             return if $self->{deactivateFilters};        

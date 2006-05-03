@@ -26,13 +26,14 @@
     use strict;
     
     use base 'Exporter';
-	our @EXPORT = qw(%styles @lists $defaultList);
+	our @EXPORT = qw(%styles @lists $defaultList @readOnlyStyles);
 
     use FindBin qw($RealBin);
     use File::Basename;
     our %styles;
     our @lists;
     our $defaultList;
+    our @readOnlyStyles;
 
     sub initStyles
     {
@@ -54,6 +55,13 @@
             my $bg = basename($_);
             next if $bg eq 'CVS';
             push @lists, $bg;
+        }
+        foreach (glob "../share/gcstar/panels/*")
+        {
+            my $style = basename($_);
+            next if $style eq 'CVS';
+            print "Pushing $style\n";
+            push @readOnlyStyles, $style;
         }
         $defaultList = 'Wood';
         chdir $oldCwd;

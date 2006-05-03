@@ -335,7 +335,6 @@ use strict;
         my $number = shift;
 
         $number = 0 if $number == -1;
-
         $number = $self->selectToId($number);
         $self->{currentId} = $self->{itemArray}[$number]->{$self->{idField}};
 

@@ -41,8 +41,8 @@
 			<value displayed="21">21</value>
 		</values>
 		<values id="seen">
-			<value displayed="SeenYes">0</value>
-			<value displayed="SeenNo">1</value>
+			<value displayed="SeenNo">0</value>
+			<value displayed="SeenYes">1</value>
 		</values>
 	</options>
 	<groups>
@@ -407,7 +407,7 @@
 		<panel type="readonly" label="PanelReadOnly" editable="false">
 			<item type="table" row="2" col="3">
 				<item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
-				<item type="box" row="1" col="0" width="100" expand="false" style="invisible"/>
+				<item type="box" row="1" col="0" width="100" expand="false" style="page"/>
 				<item type="value" for="original" style="subheader" row="1" col="1" expand="true"/>
 				<item type="box" row="1" col="2" width="100" expand="false" style="box">
 					<item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
@@ -416,7 +416,7 @@
 				</item>
 			</item>
 			<item type="line">
-				<item type="box" width="150" style="invisible">
+				<item type="box" width="150" style="page">
 					<item type="value" for="image"/>
 				</item>
 				<item type="box" expand="true">
@@ -448,7 +448,7 @@
 				<item type="expander" title="GroupDetails">
 					<item type="table" row="7" col="2" expand="true">
 						<item type="label" for="format" row="0" col="0"/>
-						<item type="formatted" name="fullformat" value="%format% (%number%)" row="0" col="1"/>
+						<item type="formatted" name="fullformat" value="%format% (%number%)" row="0" col="1" expand="true"/>
 						<item type="label" for="place" row="1" col="0"/>
 						<item type="value" for="place" row="1" col="1" expand="true"/>
 						<item type="label" for="serie" row="2" col="0"/>

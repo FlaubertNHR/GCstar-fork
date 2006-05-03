@@ -1060,6 +1060,7 @@ my $VERSION = '6.0';
         my $articles = $self->{options}->articles;
         my $formats = $self->{options}->formats;
         my $layout = $self->{model}->{preferences}->layout;
+        my $panelStyle = $self->{options}->panelStyle;
         my $status = $self->{options}->status;
         my $toolbar = $self->{options}->toolbar;
         my $toolbarPosition = $self->{options}->toolbarPosition;
@@ -1070,8 +1071,9 @@ my $VERSION = '6.0';
             if ($self->{options}->articles ne $articles) || ($self->{options}->transform != $transform);
             
         $self->changePanel
-            if ($self->{model}->{preferences}->layout ne $layout);
-       
+            if ($self->{model}->{preferences}->layout ne $layout)
+            || ($self->{options}->panelStyle ne $panelStyle);
+            
         $self->checkDisplayed
             if ($self->{options}->status ne $status) || ($self->{options}->toolbar ne $toolbar);
 
@@ -1568,7 +1570,7 @@ my $VERSION = '6.0';
         
         my $allItems = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
         $allItems->signal_connect("activate" , sub {
-                $self->{menubar}->selectAll;
+                $self->allItems;
         });
         $menuDisplay->append($allItems);
         
@@ -1577,100 +1579,6 @@ my $VERSION = '6.0';
                 $self->search('displayed');
         });
         $menuDisplay->append($searchSelectedItems);
-        
-        $menuDisplay->append(Gtk2::SeparatorMenuItem->new);
-        
-        $self->{contextMenuSeen} = Gtk2::Menu->new();
-        my $allSeen = Gtk2::RadioMenuItem->new_with_mnemonic(undef,$self->{lang}->{MenuAllItems});
-        $self->{contextMenuSeen}->append($allSeen);
-        $allSeen->signal_connect("activate", sub {
-            $self->contextDisplayChange(shift, 'menuSeen', 0);
-        });
-        my $seenGroup = $allSeen->get_group();
-        my $notseen = Gtk2::RadioMenuItem->new_with_mnemonic($seenGroup,$self->{lang}->{MenuNotSeen});
-        $self->{contextMenuSeen}->append($notseen);
-        $notseen->signal_connect("activate", sub {
-            $self->contextDisplayChange(shift, 'menuSeen', 1);
-        });
-        my $seenItem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuSeenOrNot});
-        $seenItem->set_submenu($self->{contextMenuSeen});
-        $menuDisplay->append($seenItem);
-
-        $self->{contextMenuBorrowing} = Gtk2::Menu->new();
-        my $allBorrowed = Gtk2::RadioMenuItem->new_with_mnemonic(undef,$self->{lang}->{MenuAllItems});
-        $self->{contextMenuBorrowing}->append($allBorrowed);
-        $allBorrowed->signal_connect("activate", sub {
-            $self->contextDisplayChange(shift, 'menuBorrowing', 0);
-        });
-        my $borrowedGroup = $allBorrowed->get_group();
-        my $notBorrowed = Gtk2::RadioMenuItem->new_with_mnemonic($borrowedGroup,$self->{lang}->{MenuNotBorrowed});
-        $self->{contextMenuBorrowing}->append($notBorrowed);
-        $notBorrowed->signal_connect("activate", sub {
-            $self->contextDisplayChange(shift, 'menuBorrowing', 1);
-        });
-        my $isBorrowed = Gtk2::RadioMenuItem->new_with_mnemonic($borrowedGroup,$self->{lang}->{MenuBorrowed});
-        $self->{contextMenuBorrowing}->append($isBorrowed);
-        $isBorrowed->signal_connect("activate", sub {
-            $self->contextDisplayChange(shift, 'menuBorrowing', 2);
-        });
-        my $borrowedItem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuBorrowing});
-        $borrowedItem->set_submenu($self->{contextMenuBorrowing});
-        $menuDisplay->append($borrowedItem);
-
-        $self->{contextMenuCategories} = Gtk2::Menu->new();
-        my $allCat = Gtk2::RadioMenuItem->new_with_mnemonic(undef,$self->{lang}->{MenuAllCategories});
-        $self->{contextMenuCategories}->append($allCat);
-        $allCat->signal_connect("activate", sub {
-            $self->contextDisplayChange(shift, 'menuCategories', 0);
-        });
-        my $catGroup = $allCat->get_group();
-        my $catitem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuCategories});
-        $catitem->set_submenu($self->{contextMenuCategories});
-        $menuDisplay->append($catitem);
-        $self->{contextMenuCategories}->{group} = $catGroup;
-        $self->{context}->{menuCategories} = $self->{contextMenuCategories};
-
-        $self->{contextMenuAge} = Gtk2::Menu->new();
-        my $allItemsAge = Gtk2::RadioMenuItem->new_with_mnemonic(undef,$self->{lang}->{MenuAllItems});
-        $self->{contextMenuAge}->append($allItemsAge);
-        $allItemsAge->signal_connect("activate", sub {
-            $self->contextDisplayChange(shift, 'menuAge', 0);
-        });
-        my $ageGroup = $allItemsAge->get_group();
-        my $noneAge = Gtk2::RadioMenuItem->new_with_mnemonic($ageGroup,$self->{lang}->{MenuAgeNone});
-        $self->{contextMenuAge}->append($noneAge);
-        $noneAge->signal_connect("activate" , sub {
-            $self->contextDisplayChange(shift, 'menuAge', 1);
-        });
-        my $parentAge = Gtk2::RadioMenuItem->new_with_mnemonic($ageGroup,$self->{lang}->{MenuAgeParent});
-        $self->{contextMenuAge}->append($parentAge);
-        $parentAge->signal_connect("activate" , sub {
-            $self->contextDisplayChange(shift, 'menuAge', 2);
-        });
-        my $chooseAge = Gtk2::RadioMenuItem->new_with_mnemonic($ageGroup,$self->{lang}->{MenuAgeLess});
-        $self->{contextMenuAge}->append($chooseAge);
-        $chooseAge->signal_connect("activate" , sub {
-            $self->contextDisplayChange(shift, 'menuAge', 3);
-        });
-        my $ageItem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuAge});
-        $ageItem->set_submenu($self->{contextMenuAge});
-        $menuDisplay->append($ageItem);
-
-        $self->{contextMenuRating} = Gtk2::Menu->new();
-        my $allRating = Gtk2::RadioMenuItem->new_with_mnemonic(undef,$self->{lang}->{MenuAllRating});
-        $self->{contextMenuRating}->append($allRating);
-        $allRating->signal_connect("activate", sub {
-            $self->contextDisplayChange(shift, 'menuRating', 0);
-        });
-        my $ratingGroup = $allRating->get_group();
-        my $chooseRating = Gtk2::RadioMenuItem->new_with_mnemonic($ratingGroup,$self->{lang}->{MenuChooseRating});
-        $self->{contextMenuRating}->append($chooseRating);
-        $chooseRating->signal_connect("activate" , sub {
-            $self->contextDisplayChange(shift, 'menuRating', 1);
-        });
-        my $ratingItem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuRating});
-        $ratingItem->set_submenu($self->{contextMenuRating});
-        $menuDisplay->append($ratingItem);
         
         $displayItem->set_submenu($menuDisplay);
         $self->{context}->append($displayItem);

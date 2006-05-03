@@ -52,7 +52,8 @@ use strict;
         $self->{list}->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
             my @idx = $sl->get_selected_indices;
-            $self->{currentIdx} = $parent->display($idx[0]);
+            $parent->display($idx[0]);
+            $self->{currentIdx} = $idx[0];
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
@@ -115,7 +116,6 @@ use strict;
     sub addItem
     {
         my ($self, $info) = @_;
-        
         push @{$self->{list}->{data}}, $self->{parent}->transformTitle($info->{$self->{titleField}});
     }
     

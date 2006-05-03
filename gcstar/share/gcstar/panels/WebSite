@@ -1,0 +1,21 @@
+pageBg = "#ffffff"
+
+boxBg = "#eeeeee"
+boxColor = "#000000"
+boxStyle = "weight='bold'"
+
+headerBg = "#ffd700"
+headerColor = "#ffffff"
+headerStyle = "size='xx-large' weight='bold'"
+
+subheaderBg = "#ffffff"
+subheaderColor = "#1c86ee"
+subheaderStyle = "size='x-large' weight='bold'"
+
+labelBg = "#eeeeee"
+labelColor = "#1c86ee"
+labelStyle = "weight='bold'"
+
+fieldBg = "#778899"
+fieldColor = "#ffffff"
+fieldStyle = ""
