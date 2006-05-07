@@ -2,22 +2,22 @@
 
 ###################################################
 #
-#  Copyright 2005 Tian
+#  Copyright 2005-2006 Tian
 #
-#  This file is part of GCfilms.
+#  This file is part of GCstar.
 #
-#  GCfilms is free software; you can redistribute it and/or modify
+#  GCstar is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
 #  the Free Software Foundation; either version 2 of the License, or
 #  (at your option) any later version.
 #
-#  GCfilms is distributed in the hope that it will be useful,
+#  GCstar is distributed in the hope that it will be useful,
 #  but WITHOUT ANY WARRANTY; without even the implied warranty of
 #  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #  GNU General Public License for more details.
 #
 #  You should have received a copy of the GNU General Public License
-#  along with GCfilms; if not, write to the Free Software
+#  along with GCstar; if not, write to the Free Software
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
@@ -55,29 +55,14 @@ my ($withHelp, $withText, $withPrefix, $withoutMenu, $withoutClean);
 our $binName = 'gcstar';
 
 chdir $RealBin;
+$ENV{GCS_LIB_DIR} = 'lib/gcstar';
 
 our %lang;
 
-if ($ENV{LANG} =~ /fr/i)
-{
-    %lang = %{$GCLang::langs{'FR'}};
-}
-elsif ($ENV{LANG} =~ /es/i)
-{
-    %lang = %{$GCLang::langs{'ES'}};
-}
-elsif ($ENV{LANG} =~ /it/i)
-{
-    %lang = %{$GCLang::langs{'IT'}};
-}
-elsif ($ENV{LANG} =~ /de/i)
-{
-    %lang = %{$GCLang::langs{'DE'}};
-}
-else
-{
-    %lang = %{$GCLang::langs{'EN'}};
-}
+GCLang::loadLangs;
+(my $langCode = uc $ENV{LANG}) =~ s/(^.{2}).*$/$1/;
+$langCode = 'EN' if !$langCode;
+%lang = %{$GCLang::langs{$langCode}};
 
 our $type = 'graphic';
 
@@ -241,16 +226,27 @@ sub checkDependencies
     my $optionalsModules = {};
 
     my @files = glob 'lib/gcstar/*';
-    push @files, glob 'lib/gcstar/GCLang/*';
-    push @files, glob 'lib/gcstar/GCPlugins/*';
-    push @files, glob 'lib/gcstar/GCExport/*';
-    push @files, glob 'lib/gcstar/GCImport/*';
+    for my $component('GCPlugins', 'GCExport', 'GCImport')
+    {
+        foreach (glob "lib/gcstar/$component/*")
+        {
+            if (-d $_)
+            {
+                push @files, glob "lib/gcstar/$component/$_/*.pm";
+            }
+            else
+            {
+                push @files, $_;
+            }
+        }
+    }
+  
     foreach my $file(@files)
     {
         open FILE, $file;
         while (<FILE>)
         {
-            push (@dependencies, $1) if ((/^\s*use\s*(.*?);/) && ($1 !~ /base|vars|locale|integer|^lib|utf8|strict|^$pref/));
+            push (@dependencies, $1) if ((/^\s*use\s*(.*?)\s*(qw.*?)?;/) && ($1 !~ /base|vars|locale|integer|^lib|utf8|strict|^$pref/));
             if ((/eval.*?[\"\']use\s*(.*?)[\"\'];/) && ($1 !~ /base|vars|locale|integer|^lib|utf8|strict|\$opt|^$pref/))
             #"
             {

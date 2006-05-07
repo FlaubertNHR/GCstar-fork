@@ -151,17 +151,12 @@ my $VERSION = '6.0';
     package GCFrame;
     use base "Gtk2::Window";
 
-    if ($^O =~ /win32/i)
-    {
-        use File::DosGlob 'glob';
-    }
-
     use GCItemsLists;
     use GCPlugins;
     use GCModel;
     use GCGraphicComponents;
     use GCPanel;
-    use GCUtils;
+    use GCUtils 'glob';
     use GCOptions;
     use GCStyle;
     use GCBorrowings;
@@ -573,6 +568,7 @@ my $VERSION = '6.0';
             /$sysPrefix([0-9]*)\./ && $1;
         } @tmp_filenames;
         my $mostRecent = $numbers[0];
+        $mostRecent = 0 if !$mostRecent;
 
         my $picture = $filePrefix.$mostRecent.$suffix;
 
@@ -679,6 +675,7 @@ my $VERSION = '6.0';
     {
         my ($self, $path, $file) = @_;
         
+        return '' if !$path;
         $file = $self->{options}->file if !$file;
         my $dir = undef;
         $dir = dirname($file) if $file;
@@ -759,7 +756,7 @@ my $VERSION = '6.0';
         }
         else
         {
-            $self->getDialog('Models')->show;
+            return if ! $self->getDialog('Models')->show;
             $self->setCurrentModel($self->getDialog('Models')->model);
         }
 
@@ -1130,6 +1127,7 @@ my $VERSION = '6.0';
         }
         $self->{menubar}->createFilters($self->{model},
                                         $self->{items}->{fieldsInfo});
+        $self->{menubar}->initExportList($self->{model});
         $self->getDialog('Options')->setModel($self->{model});
         $self->getDialog('QueryReplace')->setModel($self->{model});
         $self->getDialog('Plugins')->setPluginsList;
@@ -1648,8 +1646,13 @@ my $VERSION = '6.0';
             $self->{hasPluginsPictures} = 1 if $#pics > 0;
         }
 
+        GCLang::loadLangs;
         $self->{lang} = $GCLang::langs{$self->{options}->lang};
         GCLang::addGeneratedStrings($self->{lang}, $self->{hasPictures});
+
+        GCPlugins::loadPlugins;
+        GCExport::loadExporters;
+        GCImport::loadImporters;
 
         if (! $options->exists('style'))
         {
@@ -2152,7 +2155,8 @@ my $VERSION = '6.0';
         my $self = shift;
 
         my $hasToShow = 1;
-        $hasToShow = 0 if $self->{items}->{selectToIdArray} && (! scalar @{$self->{items}->{selectToIdArray}});
+        $hasToShow = 0 if (! $self->{options}->file)
+                       || ($self->{items}->{selectToIdArray} && (! scalar @{$self->{items}->{selectToIdArray}}));
 
         $self->{panel}->setShowOption($self->getDialog('DisplayOptions')->{show}, $hasToShow);
         $self->showPlay($self->getDialog('DisplayOptions')->{show}->{trailer});
@@ -2200,6 +2204,11 @@ my $VERSION = '6.0';
         if ($self->{options}->{created})
         {
             $self->{options}->checkPreviousGCfilms($self);
+        }
+        
+        if (! $self->{options}->file)
+        {
+            $self->newList;
         }
         
         $self->{itemsList}->done;

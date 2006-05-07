@@ -653,7 +653,6 @@ use strict;
         my ($self, $splash, $fullProgress, $filtering) = @_;
 
         return if $self->{block};
-        GCUtils::printStack;
         if ($splash)
         {
             $splash->initProgress if $fullProgress;
@@ -1054,17 +1053,16 @@ use strict;
 
         if (! -e $file)
 		{
-
-		    $self->{nbItems} = 0;
-		    $self->{panel}->hide;
-	            open DATA, ">$file" or die "Cannot create $file\n";
-                binmode(DATA, ':utf8' );
-                my $model = ($self->{model}) ? $self->{model}->getName : 'GCfilms';
-                printf DATA '<?xml version="1.0" encoding="UTF-8"?>
+            $self->{nbItems} = 0;
+            $self->{panel}->hide if $self->{panel};
+            open DATA, ">$file" or die "Cannot create $file\n";
+            binmode(DATA, ':utf8' );
+            my $model = ($self->{model}) ? $self->{model}->getName : 'GCfilms';
+            printf DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="'.$model.'" items="0">
 </collection>
 ';
-	            close DATA;
+            close DATA;
 		}
 
         if (! open DATA, "<$file")

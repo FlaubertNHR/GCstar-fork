@@ -157,8 +157,10 @@ http://le-spektre.org',
 
         'ToolbarRandom' => 'În seara asta',
         
+        'ModelsSelect' => 'Select a collection type',
+
         'ResultsTitle' => 'Selectaţi un film',
-       'ResultsNextTip' => 'Caută pe următorul sit',
+        'ResultsNextTip' => 'Caută pe următorul sit',
         
         'OptionsTitle' => 'Preferinţe',
         'OptionsBrowser' => 'Navigator web',

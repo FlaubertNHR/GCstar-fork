@@ -53,6 +53,18 @@ use GCImport::GCImportBase;
        return (['Ant Movie Catalog (.amc)', '*.amc']);
     }
     
+    #Return supported models name
+    sub getModels
+    {
+        return ['GCfilms'];
+    }
+
+    #Return current model name
+    sub getModelName
+    {
+        return 'GCfilms';
+    }
+
     sub getOptions
     {
         my $self = shift;
@@ -101,7 +113,7 @@ use GCImport::GCImportBase;
         return '' if $length == 0;
         read $self->{file}, $string, $length;
         
-        $string =~ s/\n/<br\/>/gm if !$binary;
+        #$string =~ s/\n/<br\/>/gm if !$binary;
         $string =~ s/\|/,/gm if !$binary;
         
         return $string;
@@ -168,7 +180,7 @@ use GCImport::GCImportBase;
             $result[$i]->{director} = $self->readString;
             $self->readString;  #Producer
             $result[$i]->{country} = $self->readString;     
-            $result[$i]->{type} = $self->readString;
+            $result[$i]->{genre} = $self->readString;
             $result[$i]->{actors} = $self->readString;
             $result[$i]->{url} = $self->readString;            
             $result[$i]->{synopsis} = $self->readString;

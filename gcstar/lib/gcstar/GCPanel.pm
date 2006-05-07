@@ -121,7 +121,7 @@ use strict;
     sub initShow
     {
         my ($self, $show, $hasToShow) = @_;
-       
+
         $self->{show} = $show;
        
         if ($hasToShow)

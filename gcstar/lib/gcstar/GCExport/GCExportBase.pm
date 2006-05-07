@@ -32,12 +32,7 @@ use GCExportImport;
 
     use File::Basename;
     use File::Copy;
-    use GCUtils;
-    
-    if ($^O =~ /win32/i)
-    {
-        use File::DosGlob 'glob';
-    }
+    use GCUtils 'glob';
     
     #Methods to be overriden in specific classes
     
@@ -54,6 +49,11 @@ use GCExportImport;
     sub getSuffix
     {
         return '';
+    }
+    
+    sub getModels
+    {
+        return [];
     }
     
     sub needsUTF8
@@ -113,9 +113,10 @@ use GCExportImport;
     
     sub duplicatePicture
     {
-        my ($self, $orig, $dir) = @_;
+        my ($self, $item, $field, $dir) = @_;
         
-        $self->{saved}->{image} = $orig;
+        my $orig = $item->{$field};
+        $self->{saved}->{$field} = $orig;
         my $newPic = $orig;
         if ($orig && $self->{options}->{withPictures})
         {
@@ -143,48 +144,42 @@ use GCExportImport;
         return $self->{saved}->{image};
     }
     
-    sub initLists
-    {
-        my $self = shift;
-
-        $self->{lists} = [];
-
-        foreach (@{$self->{options}->{moviesContainer}->{fields}})
-        {
-            push @{$self->{lists}}, $_
-                if ($self->{options}->{moviesContainer}->{fieldsInfo}->{$_}->{isList});
-        }
-    }
+#    sub initLists
+#    {
+#        my $self = shift;
+#
+#        $self->{lists} = [];
+#
+#        foreach (@{$self->{options}->{itemsContainer}->{fields}})
+#        {
+#            push @{$self->{lists}}, $_
+#                if ($self->{options}->{itemsContainer}->{fieldsInfo}->{$_}->{isList});
+#        }
+#    }
     
-    sub cleanLists
-    {
-        my ($self, $info) = @_;
-        
-        foreach (@{$self->{lists}})
-        {
-            $self->{saved}->{$_} = $info->{$_};
-            $info->{$_} =~ s/,*$//;
-        }
-    }
+#    sub cleanLists
+#    {
+#        my ($self, $info) = @_;
+#        
+#        foreach (@{$self->{lists}})
+#        {
+#            $self->{saved}->{$_} = $info->{$_};
+#            $info->{$_} =~ s/,*$//;
+#        }
+#    }
 
     sub restoreInfo
     {
         my ($self, $info) = @_;
 
-        $info->{audio} = $info->{audioEncoding};
-        delete $info->{audioEncoding};
-        delete $info->{year};
+#        $info->{audio} = $info->{audioEncoding};
+#        delete $info->{audioEncoding};
+#        delete $info->{year};
 
         foreach (keys %{$self->{saved}})
         {
             $info->{$_} = $self->{saved}->{$_};
         }
-    }
-    
-    sub setModel
-    {
-        my ($self, $model) = @_;
-        $self->{model} = $model;
     }
     
     # If you need really specific processing, you can instead override the process method
@@ -196,7 +191,7 @@ use GCExportImport;
         $self->{saved} = {};
 
         $self->{options} = $options;
-        $self->initLists;
+#        $self->initLists;
 
         $options->{file} .= $self->getSuffix
             if ($self->getSuffix) 
@@ -227,21 +222,24 @@ use GCExportImport;
         my $header = $self->getHeader($#tmpArray + 1);
         my $body = '';
 
-        my $movie;
+        my $item;
         my $idx = 0;
-        foreach $movie(@tmpArray)
+        foreach $item(@tmpArray)
         {
-            $movie->{image} = $self->duplicatePicture($movie->{image}, $self->{dirName});
+            foreach my $pic(@{$options->{originalList}->{managedImages}})
+            {
+                $item->{$pic} = $self->duplicatePicture($item, $pic, $self->{dirName});
+            }
 
-            $self->cleanLists($movie);
+#            $self->cleanLists($item);
 
-            $movie->{audioEncoding} = $movie->{audio};
-            $movie->{audio} =~ s/;.*?(,|$)/$1/g;
-            $movie->{year} = GCUtils::extractYear($movie->{date});
+            #$movie->{audioEncoding} = $movie->{audio};
+            #$movie->{audio} =~ s/;.*?(,|$)/$1/g;
+            #$movie->{year} = GCUtils::extractYear($movie->{date});
 
-            $body .= $self->getItem($movie, $idx);
+            $body .= $self->getItem($item, $idx);
 
-            $self->restoreInfo($movie);
+            $self->restoreInfo($item);
 
 	        $idx++;
         }

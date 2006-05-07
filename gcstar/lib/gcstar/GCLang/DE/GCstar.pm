@@ -156,6 +156,8 @@ http://le-spektre.org',
         
         'ToolbarRandom' => 'Heute Abend',
         
+        'ModelsSelect' => 'Select a collection type',
+
         'ResultsTitle' => 'Wählen Sie einen Film',
         'ResultsNextTip' => 'Auf der nächsten Seite suchen',
         

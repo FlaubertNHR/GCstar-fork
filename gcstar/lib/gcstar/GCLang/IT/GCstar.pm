@@ -157,6 +157,8 @@ http://le-spektre.org',
 
         'ToolbarRandom' => 'Stasera',
 
+        'ModelsSelect' => 'Select a collection type',
+
         'ResultsTitle' => 'Seleziona un film',
         'ResultsNextTip' => 'Cerca nel prossimo sito',
         

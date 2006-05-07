@@ -118,18 +118,18 @@ use GCExportImport;
         $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{ImportListTitle}.' ('.$options->{file}.')');
         my @tmpArray = @{$self->getItemsArray($options->{file})};
 
+        if ($self->{parsingError})
+        {
+            $self->{options}->{parent}->restoreCursor;
+            return $self->getEndInfo;
+        }
+
         # Here we really know the model so we force a new list if needed (2nd test)
         my $realModel = $self->getModelName;
         if (($options->{newList})
          || ($options->{parent}->{model}->getName ne $realModel))
         {
             $options->{parent}->newList($realModel);
-        }
-
-        if ($self->{parsingError})
-        {
-            $self->{options}->{parent}->restoreCursor;
-            return $self->getEndInfo;
         }
 
         foreach (@tmpArray)

@@ -23,6 +23,22 @@ package GCUtils;
 ###################################################
 
 use strict;
+use Exporter;
+
+use base 'Exporter';
+our @EXPORT_OK = qw(glob);
+
+
+sub glob
+{
+    my ($pattern) = @_;
+    
+    if ($^O =~ /win32/i)
+    {
+        $pattern = '"'.$pattern.'"' if $pattern =~ / /;
+    }
+    return glob "$pattern";
+}
 
 sub round 
 {
@@ -179,6 +195,7 @@ sub inArrayTest
     return 0;
 }
 
+use Gtk2;
 my $rc_style = Gtk2::RcStyle->new;
 
 sub setWidgetPixmap

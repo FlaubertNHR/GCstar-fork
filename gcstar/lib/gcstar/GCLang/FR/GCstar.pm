@@ -156,9 +156,11 @@ Logos Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Traduction française par Tian',
         'AboutDesign' => 'Logo et webdesign par le Spektre',
-        
+
         'ToolbarRandom' => 'Ce soir',
-        
+
+        'ModelsSelect' => 'Choisissez un type de collection',
+
         'ResultsTitle' => 'Choisissez un résultat',
         'ResultsNextTip' => 'Rechercher sur le site suivant',
 

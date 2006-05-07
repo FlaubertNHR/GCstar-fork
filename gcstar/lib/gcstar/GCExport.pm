@@ -25,28 +25,27 @@ package GCExport;
 use strict;
 
 use File::Basename;
-use FindBin qw($RealBin);
+use GCUtils 'glob';
 
 use base 'Exporter';
 our @EXPORT = qw(@exportersArray);
 
 our @exportersArray;
 
-use Cwd;
-my $oldCwd = getcwd;
-chdir $RealBin;
-foreach (glob "../lib/gcstar/GCExport/*.pm")
+sub loadExporters
 {
-    my $export = basename($_, '.pm')."\n";
-    next if $export =~ /GCExportBase/;
-    eval "use GCExport::$export";
-    (my $exporter = $export) =~ s/^GCExport/GCExporter/;
-    my $obj;
-    eval "\$obj = new GCExport::$exporter";
-    die "Fatal error with exporter $export\n$@" if $@;
-    push @exportersArray, $obj if ! $obj->{errors};
+    foreach (glob $ENV{GCS_LIB_DIR}.'/GCExport/*.pm')
+    {
+        my $export = basename($_, '.pm')."\n";
+        next if $export =~ /GCExportBase/;
+        eval "use GCExport::$export";
+        (my $exporter = $export) =~ s/^GCExport/GCExporter/;
+        my $obj;
+        eval "\$obj = new GCExport::$exporter";
+        die "Fatal error with exporter $export\n$@" if $@;
+        push @exportersArray, $obj if ! $obj->{errors};
+    }
 }
-chdir $oldCwd;
 
 use Gtk2;
 use GCExportImport;

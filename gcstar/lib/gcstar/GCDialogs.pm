@@ -276,6 +276,8 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     package GCDependenciesDialog;
     use base "Gtk2::Dialog";
 
+    use GCUtils 'glob';
+
     sub show
     {
         my $self = shift;
@@ -295,9 +297,21 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         my $optionalsModules = {};
     
         my @files = glob $ENV{GCS_LIB_DIR}.'/*.pm';
-        push @files, glob $ENV{GCS_LIB_DIR}.'/GCPlugins/*.pm';
-        push @files, glob $ENV{GCS_LIB_DIR}.'/GCExport/*.pm';
-        push @files, glob $ENV{GCS_LIB_DIR}.'/GCImport/*.pm';
+        
+        for my $component('GCPlugins', 'GCExport', 'GCImport')
+        {
+            foreach (glob $ENV{GCS_LIB_DIR}."/$component/*")
+            {
+                if (-d $_)
+                {
+                    push @files, glob $ENV{GCS_LIB_DIR}."/$component/$_/*.pm";
+                }
+                else
+                {
+                    push @files, $_;
+                }
+            }
+        }
         foreach my $file(@files)
         {
             open FILE, $file;

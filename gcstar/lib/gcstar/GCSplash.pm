@@ -126,6 +126,7 @@ use Gtk2;
         }
         else
         {
+            $self->hide;
             $self->{parent}->initEnd;
             Glib::Timeout->add(700 ,\&destroyMe, $self);
             return 0;

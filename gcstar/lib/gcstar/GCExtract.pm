@@ -520,6 +520,8 @@ use Gtk2;
         open FILE, '<'.$self->{fileName};
         binmode FILE;
 
+        my $info = {};
+
         $self->{file} = \*FILE;
         my $magic;
         $self->{magic} = $magic;
@@ -528,28 +530,28 @@ use Gtk2;
                 
         if ($magic eq 'RIFF')
         {
-            return $self->getAviInfo;
+            $info = $self->getAviInfo;
         }
         elsif ($magic eq 'OggS')
         {
-            return $self->getOgmInfo;
+            $info = $self->getOgmInfo;
         }
         elsif (($numMagic == 0x000001ba) || ($numMagic == 0x000001b3))
         {
-            return $self->getMpgInfo;
+            $info = $self->getMpgInfo;
         }
         else
         {
             my $magic2;
             read FILE,$magic2,4;
-            if ($magic2 =~ /(moov|notp|wide)/)
+            if ($magic2 =~ /(moov|notp|wide|ftyp)/)
             {
-                return $self->getMovInfo;
+                $info = $self->getMovInfo;
             }
-            return {};
         }
         
         close FILE;
+        return $info;
     }
     
     sub new

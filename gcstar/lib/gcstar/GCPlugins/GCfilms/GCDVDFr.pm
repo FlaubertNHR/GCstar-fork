@@ -142,7 +142,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $origtext) = @_;
 
-        return if length($origtext) < 2;
+        return if (length($origtext) < 2) && (! $self->{isID});
            
         if ($self->{parsingList})
         {

@@ -156,6 +156,8 @@ http://le-spektre.org',
 
         'ToolbarRandom' => 'Dnes večer',
         
+        'ModelsSelect' => 'Select a collection type',
+
         'ResultsTitle' => 'Vyberte film',
         'ResultsNextTip' => 'Hledat na dalším serveru',
         

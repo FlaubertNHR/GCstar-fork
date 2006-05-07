@@ -1701,6 +1701,27 @@ use strict;
         $self->unblock;
     }
     
+    sub initExportList
+    {
+        my ($self, $model) = @_;
+        
+        my $modelName = $model->getName;
+        #It will hide the export modules that don't support current model
+        foreach my $exporter(@GCExport::exportersArray)
+        {
+            my $item = $self->{exporters}->{$exporter->getName};
+            my @models = @{$exporter->getModels};
+            my $show = 0;
+            $show = 1 if !@models;
+            foreach (@models)
+            {
+                $show = 1 if $modelName eq $_;
+            }
+            $item->hide if !$show;
+            $item->show if $show;
+        }
+    }
+    
     sub createFilters
     {
         my ($self, $model, $fieldsInfo) = @_;
@@ -1958,7 +1979,8 @@ use strict;
 
         #my $exportItem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuExport});
         my $exportItem = Gtk2::ImageMenuItem->new_from_stock('gtk-revert-to-saved', $self->{accel});
-        $self->{menuExport} = Gtk2::Menu->new();        
+        $self->{menuExport} = Gtk2::Menu->new();
+        $self->{exporters} = {};
         foreach my $exporter(@GCExport::exportersArray)
         {
             $exporter->setLangName($parent->{options}->lang);
@@ -1967,6 +1989,7 @@ use strict;
                     $self->{parent}->export($exporter);
                 });
             $self->{menuExport}->append($item);
+            $self->{exporters}->{$exporter->getName} = $item;
         }        
         $exportItem->set_submenu($self->{menuExport});
         $self->{menuFile}->append($exportItem);        

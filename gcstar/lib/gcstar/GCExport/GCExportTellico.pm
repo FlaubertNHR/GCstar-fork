@@ -46,6 +46,12 @@ use GCExport::GCExportBase;
         $self->{errors} .= "MIME::Base64\n" if (!$hasBase64);
         $self->{errors} .= "Digest::MD5\n" if (!$hasMD5);
         
+        #List of collections: http://www.periapsis.org/tellico/doc/collection-type-values.html
+        # [ entryTitle, type, extra fields ]
+        $self->{models} = {
+                              GCfilms => ['Videos', '3', '<field flags="2" title="Rating" category="Personal" allowed="5;4;3;2;1" format="4" type="3" name="rating" />']
+                          };
+        
         return $self;
     }
 
@@ -54,6 +60,14 @@ use GCExport::GCExportBase;
         my $self = shift;
         
         return "Tellico";
+    }
+    
+    sub getModels
+    {
+        my $self = shift;
+        
+        my @models = keys %{$self->{models}};
+        return \@models;
     }
     
     sub needsUTF8
@@ -87,13 +101,17 @@ use GCExport::GCExportBase;
         my ($self, $number) = @_;
         my $result;
 
+        my $model = $self->{model};
+        my $title = $model->getDescription;
+        my $info = $self->{models}->{$model->getName};
+
         $result = '<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE tellico PUBLIC "-//Robby Stephenson/DTD Tellico V7.0//EN" "http://periapsis.org/tellico/dtd/v7/tellico.dtd">
 <tellico xmlns="http://periapsis.org/tellico/" syntaxVersion="7" >
- <collection title="GCstar collection" entryTitle="Videos" type="3" >
+ <collection title="'.$title.'" entryTitle="'.$info->[0].'" type="'.$info->[1].'" >
   <fields>
    <field name="_default" />
-   <field flags="2" title="Rating" category="Personal" allowed="5;4;3;2;1" format="4" type="3" name="rating" />
+   '.$info->[2].'
   </fields>
 ';
 
@@ -104,6 +122,8 @@ use GCExport::GCExportBase;
     {
         my ($self, $file) = @_;
 
+        #print "Encoding $file\n";
+
         my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{original});
         (my $suffix = $image) =~ s/.*?(\.[^.]*)$/$1/;
         $suffix = '.jpeg' if $suffix eq '.jpg';
@@ -111,7 +131,7 @@ use GCExport::GCExportBase;
         open PIC, "<$image" or return (undef,undef,undef);
         my $data = do {local $/; <PIC>};
         close PIC;
-        my $pictureId =  Digest::MD5::md5_hex($data).$suffix;
+        my $pictureId = Digest::MD5::md5_hex($data).$suffix;
         my %infos;
         $infos{id} = $pictureId;
         $infos{format} = $capsSuffix;
@@ -123,9 +143,21 @@ use GCExport::GCExportBase;
 
     sub getItem
     {
+        my ($self, $item, $number) = @_;
+        
+        my $methodName = 'get'.$self->{model}->getName.'Item';
+        
+        return $self->$methodName($item);
+    }
+    
+    sub getGCfilmsItem
+    {
         my ($self, $movie, $number) = @_;
         my $result;
         
+       (my $synopsis = $movie->{synopsis}) =~ s/<br>/\n/gm;
+       (my $comments = $movie->{comment}) =~ s/<br>/\n/gm;
+  
         use integer;
         my $rating = $movie->{rating} / 2;
         no integer;
@@ -157,13 +189,16 @@ use GCExport::GCExportBase;
         my $imageInfos = $self->encodeImage($movie->{image});
         push @{$self->{imagesInfos}}, $imageInfos;
 
+        my $year = GCUtils::extractYear($movie->{date});
+
         $result = '  <entry>
    <title>'.$movie->{title}.'</title>
-   <year>'.$movie->{year}.'</year>
+   <medium>'.$movie->{format}.'</medium>
+   <year>'.$year.'</year>
    <certification>'.$certification.'</certification>
    <genres>
 ';
-        foreach (split ',', $movie->{type})
+        foreach (split ',', $movie->{genre})
         {
             $result .= "    <genre>$_</genre>\n";
         }
@@ -185,6 +220,7 @@ use GCExport::GCExportBase;
 ';
         foreach (split ',', $movie->{audio})
         {
+            s/;.*$//;
             $result .= "    <language>$_</language>\n";
         }
         $result .= '   </languages>

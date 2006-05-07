@@ -140,14 +140,14 @@ use GCImport::GCImportBase;
                 $info = $plugin->getItemInfo;
                 $info->{image} = '' if $info->{image} eq 'empty';
                 $info->{image} = $self->{options}->{parent}->downloadPicture($info->{image});
-                $info->{comment} = $self->{options}->{moduleLang}->{CommentAuto}
-                                 . '<br\/>'
-                                 . $self->{options}->{moduleLang}->{CommentSite}
+                $info->{comment} = $self->getLang->{CommentAuto}
+                                 . "\n"
+                                 . $self->getLang->{CommentSite}
                                  . $plugin->getName()
-                                 . '<br\/>'
-                                  . $self->{options}->{moduleLang}->{CommentTitle}
+                                 . "\n"
+                                  . $self->getLang->{CommentTitle}
                                  . $_
-                                 . '<br\/>';
+                                 . "\n";
 		    }
             
             push @result, $info;

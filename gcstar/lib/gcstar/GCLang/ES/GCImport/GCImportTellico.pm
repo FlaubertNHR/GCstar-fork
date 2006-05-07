@@ -1,5 +1,5 @@
 {
-    package GCLang::ES::GCImport::GCImportCSV;
+    package GCLang::ES::GCImport::GCImportTellico;
 
     use utf8;
 ###################################################
@@ -30,7 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'NotVideo' => 'El fichero no es una colección de video Tellico',
+        'NotSupported' => 'El fichero no es una colección de video Tellico',
      );
 }
 

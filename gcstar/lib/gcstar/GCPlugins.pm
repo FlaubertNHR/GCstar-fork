@@ -23,20 +23,19 @@
 #
 ###################################################
 
-    use strict;
-    
-    use base 'Exporter';
-    our @EXPORT = qw(%pluginsMap %pluginsNameArrays);
-    
-    our %pluginsMap;
-    our %pluginsNameArrays;
+use strict;
+use File::Basename;
+use GCUtils 'glob';    
 
-    use Cwd;
-    use File::Basename;
-    use FindBin qw($RealBin);
-    my $oldCwd = getcwd;
-    chdir $RealBin;
-    foreach my $dir(glob "../lib/gcstar/GCPlugins/*")
+use base 'Exporter';
+our @EXPORT = qw(%pluginsMap %pluginsNameArrays);
+
+our %pluginsMap;
+our %pluginsNameArrays;
+
+sub loadPlugins
+{
+    foreach my $dir(glob $ENV{GCS_LIB_DIR}.'/GCPlugins/*')
     {
         my $model = basename($dir);
         next if $model !~ /^GC/;
@@ -54,8 +53,7 @@
         my @names = sort keys %{$pluginsMap{$model}};
         $pluginsNameArrays{$model} = \@names;
     }
-
-    chdir $oldCwd;
+}
     
     {
         package GCPluginJob;

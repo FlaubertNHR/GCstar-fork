@@ -156,6 +156,8 @@ http://le-spektre.org',
         'AboutDesign' => 'Logo and webdesign by le Spektre',
 
         'ToolbarRandom' => 'Tonight',
+
+        'ModelsSelect' => 'Select a collection type',
         
         'ResultsTitle' => 'Select an item',
         'ResultsNextTip' => 'Search in next site',

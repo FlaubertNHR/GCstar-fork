@@ -3,15 +3,47 @@
 	<options>
 		<defaults>
 			<image>no.png</image>
+			<groupby>serie</groupby>
+			<orderby>rank</orderby>
 		</defaults>
 		<fields>
 			<id>id</id>
 			<title>title</title>
+			<cover>image</cover>
+			<url>url</url>
 			<borrower active="true">
 				<name>borrower</name>
 				<date>lendDate</date>
 			</borrower>
+			<results>
+				<field>title</field>
+				<field>date</field>
+				<field>director</field>
+				<field>actors</field>
+			</results>
 		</fields>
+		<values id="ages">
+			<value displayed="">0</value>
+			<value displayed="AgeUnrated">1</value>
+			<value displayed="AgeAll">2</value>
+			<value displayed="AgeParent">5</value>
+			<value displayed="10">10</value>
+			<value displayed="11">11</value>
+			<value displayed="12">12</value>
+			<value displayed="13">13</value>
+			<value displayed="14">14</value>
+			<value displayed="15">15</value>
+			<value displayed="16">16</value>
+			<value displayed="17">17</value>
+			<value displayed="18">18</value>
+			<value displayed="19">19</value>
+			<value displayed="20">20</value>
+			<value displayed="21">21</value>
+		</values>
+		<values id="seen">
+			<value displayed="SeenNo">0</value>
+			<value displayed="SeenYes">1</value>
+		</values>
 	</options>
 	<groups>
 		<group id="main" label="GroupMain"/>
@@ -29,7 +61,7 @@
 		<field value="title"
 				type="short text"
 				label="Title"
-				init=""
+				init="NewItem"
 				group="main"
 				imported="true"/>
 		<field value="date"
@@ -55,7 +87,7 @@
 				label="Country"
 				init=""
 				group="info"
-				imported="1"/>
+				imported="true"/>
 		<field value="genre"
 				type="single list"
 				label="Genre"
@@ -87,8 +119,8 @@
 				group="info"
 				imported="true"/>
 		<field value="webPage"
-				type="button"
-				label = "Url"
+				type="url"
+				label="Url"
 				init=""
 				group="main"
 				imported="true"/>
@@ -135,7 +167,7 @@
 		<field value="audio"
 				type="double list"
 				label="Audio"
-				label1="Language"
+				label1="Audio"
 				label2="Encoding"
 				init=""
 				group="details"
@@ -171,6 +203,8 @@
 				type="menu list"
 				label="MinimumAge"
 				init=""
+				values="ages"
+				separator="4"
 				group="info"
 				imported="true"/>
 		<field value="video"
@@ -179,9 +213,9 @@
 				init=""
 				group="details"
 				imported="false"/>
-		<field value="collection"
+		<field value="serie"
 				type="history text"
-				label="Collection"
+				label="Serie"
 				init=""
 				group="details"
 				imported="false"/>
@@ -202,7 +236,9 @@
 	</fields>
 	<filters>
 		<filter field="title" comparison="contain"/>
+		<filter field="director" comparison="contain"/>
 		<filter field="genre" comparison="contain" quick="true"/>
+		<filter field="actors" comparison="contain"/>
 		<filter field="age" label="FilterAudienceAge" comparison="le" numeric="true" quick="true"/>
 		<filter field="separator"/>
 		<filter field="audio" comparison="contain"/>
@@ -210,9 +246,11 @@
 		<filter field="separator"/>
 		<filter field="seen" comparison="eq" values="off" labeloff="FilterSeenNo" quick="true"/>
 		<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
+		<filter field="separator"/>
+		<filter field="borrower" comparison="contain"/>
 	</filters>
 	<panels>
-		<panel id="form">
+		<panel type="form" label="PanelForm" editable="true">
 			<item type="line">
 				<item type="value" for="id" width="5"/>
 				<item type="value" for="title" expand="true"/>
@@ -255,19 +293,25 @@
 						<item type="label" for="rating" row="0" col="2" width="3"/>
 						<item type="value" for="rating" row="0" col="3"/>
 						<item type="label" for="format" row="1" col="0"/>
-						<item type="value" for="format" row="1" col="1" width="10"/>
+						<item type="value" for="format" row="1" col="1" width="13" expand="true"/>
 						<item type="label" for="number" row="1" col="2"/>
-						<item type="value" for="number" row="1" col="3"/>
+						<item type="value" for="number" row="1" col="3" expand="true"/>
 						<item type="label" for="place" row="1" col="4"/>
-						<item type="value" for="place" row="1" col="5" width="15"/>
+						<item type="value" for="place" row="1" col="5" width="13" expand="true"/>
 						<item type="label" for="video" row="2" col="0"/>
-						<item type="value" for="video" row="2" col="1" colspan="3"/>
-						<item type="label" for="collection" row="3" col="0"/>
-						<item type="value" for="collection" row="3" col="1" colspan="3"/>
-						<item type="label" for="rank" row="3" col="4"/>
-						<item type="value" for="rank" row="3" col="5"/>
+						<item type="value" for="video" row="2" col="1" width="13"/>
+						<item type="label" for="serie" row="3" col="0"/>
+						<item type="value" for="serie" row="3" col="1" width="13"/>
+						<item type="label" for="rank" row="3" col="2"/>
+						<item type="value" for="rank" row="3" col="3"/>
 						<item type="label" for="trailer" row="4" col="0"/>
-						<item type="value" for="trailer" row="4" col="1" colspan="3"/>
+						<item type="value" for="trailer" row="4" col="1" colspan="3" expand="true"/>
+					</item>
+					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
+						<item type="line" expand="true">
+							<item type="value" for="audio"/>
+							<item type="value" for="subt"/>
+						</item>
 					</item>
 					<item type="line" expand="true">
 						<item type="label" for="comment"/>
@@ -285,9 +329,140 @@
 				</item>
 			</item>
 		</panel>
-		<panel id="compact">
+		<panel type="compact" label="PanelCompact" editable="true">
+			<item type="line">
+				<item type="value" for="id" width="5"/>
+				<item type="value" for="title" expand="true"/>
+				<item type="special" for="searchButton"/>
+				<item type="special" for="deleteButton"/>
+			</item>
+			<item type="line">
+				<item type="box">
+					<item type="value" for="image"/>
+				</item>
+				<item type="box" expand="true">
+					<item type="table" for="title" row="6" col="8">
+						<item type="label" for="original" row="0" col="0"/>
+						<item type="value" for="original" row="0" col="1" colspan="4"/>
+						<item type="label" for="country" row="0" col="6"/>
+						<item type="value" for="country" row="0" col="7" width="18" expand="true"/>
+						<item type="label" for="date" row="1" col="0"/>
+						<item type="value" for="date" row="1" col="1" width="18" expand="true"/>
+						<item type="label" for="time" row="1" col="3"/>
+						<item type="value" for="time" row="1" col="4" width="8" expand="true"/>
+						<item type="label" for="age" row="1" col="6"/>
+						<item type="value" for="age" row="1" col="7"/>
+						<item type="label" for="director" row="2" col="0"/>
+						<item type="value" for="director" row="2" col="1" width="18"/>
+						<item type="label" for="rating" row="2" col="3"/>
+						<item type="value" for="rating" row="2" col="4"/>
+						<item type="label" for="video" row="2" col="6"/>
+						<item type="value" for="video" row="2" col="7" width="8"/>
+						<item type="label" for="serie" row="3" col="0"/>
+						<item type="value" for="serie" row="3" col="1" width="8"/>
+						<item type="label" for="rank" row="3" col="3"/>
+						<item type="value" for="rank" row="3" col="4"/>
+						<item type="label" for="place" row="3" col="6"/>
+						<item type="value" for="place" row="3" col="7" width="8"/>
+						<item type="label" for="format" row="4" col="0"/>
+						<item type="value" for="format" row="4" col="1" width="8"/>
+						<item type="label" for="number" row="4" col="3"/>
+						<item type="value" for="number" row="4" col="4"/>
+						<item type="value" for="seen" row="4" col="6" colspan="2"/>
+						<item type="label" for="trailer" row="5" col="0"/>
+						<item type="value" for="trailer" row="5" col="1" colspan="4" expand="true"/>
+					</item>
+					<item type="expander" title="Genre" collapsed="%genre%">
+						<item type="value" for="genre"/>
+					</item>
+					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
+						<item type="line" expand="true">
+							<item type="value" for="audio"/>
+							<item type="value" for="subt"/>
+						</item>
+					</item>
+				</item>
+			</item>
+			<item type="table" rows="3" cols="2" expand="true">
+				<item type="label" for="actors" row="0" col="0"/>
+				<item type="value" for="actors" row="0" col="1"/>
+				<item type="label" for="synopsis" row="1" col="0"/>
+				<item type="value" for="synopsis" row="1" col="1" expand="true"/>
+				<item type="label" for="comment" row="2" col="0"/>
+				<item type="value" for="comment" row="2" col="1" expand="true"/>
+			</item>
+			<item type="line">
+				<item type="frame" value="lending" title="GroupLending" row="2" col="4" expand="true">
+					<item type="label" for="borrower" row="0" col="0"/>
+					<item type="value" for="borrower" row="0" col="1"/>
+					<item type="special" for="mailButton" row="0" col="2"/>
+					<item type="label" for="lendDate" row="1" col="0"/>
+					<item type="value" for="lendDate" row="1" col="1"/>
+				</item>
+				<item type="box">
+					<item type="value" for="webPage" place="end" width="200"/>
+				</item>
+			</item>
 		</panel>
-		<panel id="readonly">
+		<panel type="readonly" label="PanelReadOnly" editable="false">
+			<item type="table" row="2" col="3">
+				<item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
+				<item type="box" row="1" col="0" width="100" expand="false" style="page"/>
+				<item type="value" for="original" style="subheader" row="1" col="1" expand="true"/>
+				<item type="box" row="1" col="2" width="100" expand="false" style="box">
+					<item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
+					<item type="value" for="borrower" style="box" nomargin="true"/>
+					<item type="value" for="seen" style="box" nomargin="true" values="seen"/>
+				</item>
+			</item>
+			<item type="line">
+				<item type="box" width="150" style="page">
+					<item type="value" for="image"/>
+				</item>
+				<item type="box" expand="true">
+					<item type="table" row="6" col="2" expand="true">
+						<item type="label" for="date" row="0" col="0"/>
+						<item type="value" for="date" row="0" col="1" expand="true"/>
+						<item type="label" for="director" row="1" col="0"/>
+						<item type="value" for="director" row="1" col="1" expand="true"/>
+						<item type="label" for="time" row="2" col="0"/>
+						<item type="value" for="time" row="2" col="1" expand="true"/>
+						<item type="label" for="country" row="3" col="0"/>
+						<item type="value" for="country" row="3" col="1" expand="true"/>
+						<item type="label" for="age" row="4" col="0"/>
+						<item type="value" for="age" row="4" col="1" expand="true" values="ages"/>
+						<item type="label" for="genre" row="5" col="0"/>
+						<item type="value" for="genre" row="5" col="1" expand="true"/>
+					</item>
+				</item>
+			</item>
+			<item type="box">
+				<item type="table" row="4" col="2" expand="true">
+					<item type="label" for="actors" row="1" col="0"/>
+					<item type="value" for="actors" row="1" col="1" expand="true"/>
+					<item type="label" for="synopsis" row="2" col="0"/>
+					<item type="value" for="synopsis" row="2" col="1" height="100"/>
+					<item type="label" for="comment" row="3" col="0"/>
+					<item type="value" for="comment" row="3" col="1" height="100"/>
+				</item>
+				<item type="expander" title="GroupDetails">
+					<item type="table" row="7" col="2" expand="true">
+						<item type="label" for="format" row="0" col="0"/>
+						<item type="formatted" name="fullformat" value="%format% (%number%)" row="0" col="1" expand="true"/>
+						<item type="label" for="place" row="1" col="0"/>
+						<item type="value" for="place" row="1" col="1" expand="true"/>
+						<item type="label" for="serie" row="2" col="0"/>
+						<item type="value" for="serie" row="2" col="1" expand="true"/>
+						<item type="label" for="audio" row="3" col="0"/>
+						<item type="value" for="audio" row="3" col="1" expand="true"/>
+						<item type="label" for="subt" row="4" col="0"/>
+						<item type="value" for="subt" row="4" col="1" expand="true"/>
+						<item type="label" for="video" row="5" col="0"/>
+						<item type="value" for="video" row="5" col="1" expand="true"/>
+					</item>
+				</item>
+
+			</item>
 		</panel>
 	</panels>
 </collection>

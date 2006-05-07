@@ -30,6 +30,7 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
 
     use GCExtract;
+    use GCUtils 'glob';
     
     sub new
     {

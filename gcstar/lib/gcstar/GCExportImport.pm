@@ -56,6 +56,12 @@ use strict;
         return $self->getLang->{Name};
     }
     
+    sub setModel
+    {
+        my ($self, $model) = @_;
+        $self->{model} = $model;
+    }
+    
     sub new
     {
         my ($proto) = @_;
@@ -187,8 +193,8 @@ use Gtk2;
             $self->{optionsVbox}->remove($_);
         }
         
-        $module->setModel($self->{parent}->{model})
-            if $self->{type} eq 'export';
+        $module->setModel($self->{parent}->{model});
+        #    if $self->{type} eq 'export';
         $self->{module} = $module;
         my %options;
         my $option;
@@ -323,13 +329,17 @@ use Gtk2;
         $self->{optionsVbox}->pack_start(new Gtk2::HSeparator, 1, 1, 5)
             if ($module->wantsImagesSelection) || ($module->wantsFieldsSelection);
         
+        $options{withPictures} = new Gtk2::CheckButton($self->{parent}->{lang}->{ExportWithPictures});
         if ($module->wantsImagesSelection)
         {
             my $value = ((exists $module->{options}) ? $module->{options}->{withPictures} : 1);
-            $options{withPictures} = new Gtk2::CheckButton($self->{parent}->{lang}->{ExportWithPictures});
             $options{withPictures}->set_active($value);
             $self->{optionsVbox}->pack_start($options{withPictures},0,0,0);
             $options{withPictures}->show;
+        }
+        else
+        {
+            $options{withPictures}->set_active(1);
         }
         
         if ($module->wantsFieldsSelection)

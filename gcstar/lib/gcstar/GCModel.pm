@@ -33,7 +33,6 @@ use GCPlugins;
     sub load
     {
         my ($self, $file) = @_;
-    
         open XML, $file;
         my $xml = do {local $/; <XML>};
         close XML;
@@ -197,6 +196,7 @@ use GCPlugins;
     package GCModelsCache;
 
     use File::Basename;
+    use GCUtils 'glob';
     
     sub new
     {
@@ -254,21 +254,24 @@ use Gtk2;
         $self->SUPER::show();
         $self->show_all;
         
+        my $result = 0;
         my $response = $self->run;
         $self->{model} = undef;
         if ($response eq 'ok')
         {
+            $result = 1;
             my $idx = ($self->{modelsList}->get_selected_indices)[0];
             $self->{model} = $self->{currentModelsList}->[$idx];
         }
         $self->hide;
+        return $result;
     }
 
     sub new
     {
         my ($proto, $parent, $list) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent->{lang}->{PluginsTitle},
+        my $self  = $class->SUPER::new($parent->{lang}->{ModelsSelect},
                   $parent,
                   [qw/modal destroy-with-parent/],
                   @GCDialogs::okCancelButtons

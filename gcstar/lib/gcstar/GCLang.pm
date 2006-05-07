@@ -23,25 +23,21 @@
 #
 ###################################################
 
-    use strict;
+use strict;
+
+use base 'Exporter';
+our @EXPORT = qw(%langs @langsNames);
+
+use File::Basename;
+use FindBin qw($RealBin $Script);
+use GCUtils 'glob';
     
-    use base 'Exporter';
-	our @EXPORT = qw(%langs @langsNames);
+our %langs;
+our @langsNames;
 
-    use File::Basename;
-    use FindBin qw($RealBin $Script);
-
-    my $baseDir = $RealBin;
-    $baseDir .= '/bin' if $Script =~ m/install$/;
-    $baseDir = '..' if $Script eq '-e';
-    
-    our %langs;
-
-    use Cwd;
-    my $oldCwd = getcwd;
-    chdir $baseDir;
-    use lib '../lib/gcstar/';
-    foreach (glob "../lib/gcstar/GCLang/*")
+sub loadLangs
+{
+    foreach (glob $ENV{GCS_LIB_DIR}.'/GCLang/*')
     {
         next if /CVS/ || /pm$/;
         my $lang = basename($_);
@@ -50,14 +46,13 @@
         eval "%tmpLang = %GCLang::${lang}::lang";
         $langs{$lang} = \%tmpLang;
     }
-    chdir $oldCwd;
-    our @langsNames;
+
     foreach (keys %langs)
     {
         push @langsNames, $langs{$_}->{LangName};
     }
     @langsNames = sort @langsNames;
-    
+}
 
 sub addGeneratedStrings
 {

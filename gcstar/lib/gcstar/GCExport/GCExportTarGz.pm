@@ -35,6 +35,7 @@ use GCExport::GCExportBase;
     use File::Copy;
     use File::Basename;
     use Cwd;
+    use GCUtils 'glob';
     use base qw(GCExport::GCExportBaseClass);
 
     sub new
@@ -77,23 +78,38 @@ use GCExport::GCExportBase;
         my $line;
         open LIST, '>'.$baseDir.'/'.$listFile;
         binmode(LIST, ':utf8' );
-        printf LIST "%s|%d|UTF8\n",
-            $options->{model}->getName,
-            scalar @tmpArray;
+        
+        printf LIST '<?xml version="1.0" encoding="UTF-8"?>
+<collection type="%s" items="%d">
+',
+                    $self->{model}->getName,
+                    scalar @tmpArray;
+
         
         foreach $item(@tmpArray)
         {
             chdir $self->{origDir};
             my $imageName;
-            $item->{image} = $self->duplicatePicture($item->{image}, $currentDir.'/'.$imageDir);
-            
-            $line = '';
-            $line .= $item->{$_}."|" foreach (@{$options->{originalList}->{fields}});
-            $line =~ s/.$//;
+
+            $line = " <item>\n";
+            #Perform the transformation for each image value
+            #my $pic;
+            foreach my $pic(@{$options->{originalList}->{managedImages}})
+            {
+                $item->{$pic} = $self->duplicatePicture($item, $pic, $currentDir.'/'.$imageDir);
+            }
+            foreach (@{$options->{originalList}->{fields}})
+            {
+                (my $value = $item->{$_}) =~ s/&/&amp;/gm;
+                $line .= "  <$_>".$value."</$_>\n";
+            }
+            $line .= " </item>\n";
 
             printf LIST "$line\n";
-            $item->{image} = $self->restorePicture;
+
+            $self->restoreInfo($item);
         }
+        printf LIST "</collection>\n";
         close LIST;
 
         chdir $currentDir;

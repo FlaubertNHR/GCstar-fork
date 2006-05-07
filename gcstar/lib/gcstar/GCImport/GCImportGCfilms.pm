@@ -28,6 +28,9 @@ use GCImport::GCImportBase;
 {
     package GCImport::GCImporterGCfilms;
     use base qw(GCImport::GCImportBaseClass);
+    use File::Basename;
+    use File::Copy;
+    use GCUtils;
     
     sub new
     {
@@ -127,9 +130,31 @@ use GCImport::GCImportBase;
             for my $field (@{$self->{fields}})
             {
                 my $value = $values[$idx];
-                $value =~ s|<br>|\n|gm;
-                $value =~ s|<.*?>||gm;
-                $result[$i]->{$field} = $value;
+                if ($field eq 'image')
+                {
+                    my $origPath = GCUtils::getDisplayedImage($value, '', $file);
+                    my $origFile = basename($origPath);
+                    $origFile = $origPath = '' if ! -f $origPath;
+                    # We copy the image only if it was a generated one
+                    if ($origFile =~ /^gcfilms_/)
+                    {
+                        # We don't change the filename as gcstar as a different pattern for automatic files
+                        my $destPath = $self->{options}->{parent}->{options}->images;
+                        copy($origPath, $destPath);
+                        $result[$i]->{image} = $destPath.$origFile;
+                    }
+                    else
+                    {
+                        # We use the full path
+                        $result[$i]->{image} = $origPath;
+                    }
+                }
+                else
+                {
+                    $value =~ s|<br>|\n|gm;
+                    $value =~ s|<.*?>||gm;
+                    $result[$i]->{$field} = $value;
+                }
                 $idx++;
             }
             $i++;

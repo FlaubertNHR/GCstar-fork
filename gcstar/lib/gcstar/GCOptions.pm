@@ -209,7 +209,7 @@ useRelativePaths=0
             $dialog->vbox->pack_start($withOptionsCb, 0, 0, 0);
             $dialog->vbox->pack_start($withDataCb, 0, 0, 0);
             $dialog->vbox->show_all;
-            $parent->{splash}->hide if $parent->{splash};
+            #$parent->{splash}->hide if $parent->{splash};
             my $response = $dialog->run;
             my $withOptions = $withOptionsCb->get_active;
             my $withData = $withDataCb->get_active;
@@ -1525,6 +1525,7 @@ useRelativePaths=0
         {
             my $displayed = '|';
             $displayed .= $_.'|' foreach (@{$self->{fields}});
+            $self->{options}->displayed($displayed);
         }
           
         $self->createComponents;

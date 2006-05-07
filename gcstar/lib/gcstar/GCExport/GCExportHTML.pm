@@ -33,6 +33,7 @@ use GCExport::GCExportBase;
     use File::Copy;
     use File::Basename;
     use base qw(GCExport::GCExportBaseClass);
+    use GCUtils 'glob';
 
     sub new
     {

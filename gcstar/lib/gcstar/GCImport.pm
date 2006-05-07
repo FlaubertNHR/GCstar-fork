@@ -23,28 +23,27 @@ package GCImport;
 ###################################################
 
 use File::Basename;
-use FindBin qw($RealBin);
+use GCUtils 'glob';
 
 use base 'Exporter';
 our @EXPORT = qw(@importersArray);
 
 our @importersArray;
 
-use Cwd;
-my $oldCwd = getcwd;
-chdir $RealBin;
-foreach (glob "../lib/gcstar/GCImport/*.pm")
+sub loadImporters
 {
-    my $import = basename($_, '.pm')."\n";
-    next if $import =~ /GCImportBase/;
-    eval "use GCImport::$import";
-    (my $importer = $import) =~ s/^GCImport/GCImporter/;
-    my $obj;
-    eval "\$obj = new GCImport::$importer";
-    die "Fatal error with importer $import\n$@" if $@;
-    push @importersArray, $obj if ! $obj->{errors};
+    foreach (glob $ENV{GCS_LIB_DIR}.'/GCImport/*.pm')
+    {
+        my $import = basename($_, '.pm')."\n";
+        next if $import =~ /GCImportBase/;
+        eval "use GCImport::$import";
+        (my $importer = $import) =~ s/^GCImport/GCImporter/;
+        my $obj;
+        eval "\$obj = new GCImport::$importer";
+        die "Fatal error with importer $import\n$@" if $@;
+        push @importersArray, $obj if ! $obj->{errors};
+    }
 }
-chdir $oldCwd;
 
 use Gtk2;
 use GCExportImport;
