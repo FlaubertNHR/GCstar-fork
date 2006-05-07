@@ -891,9 +891,12 @@ use strict;
 
         $self->{options} = $options;
 
-        #$self->restoreSort;
-
-        $self->load($options->file, $splash, 0);
+        if (! $self->load($options->file, $splash, 0))
+        {
+            $options->file('');
+            return 0;
+        }
+        return 1;
     }
 
     sub markToBeRemoved
@@ -1048,14 +1051,20 @@ use strict;
         {
             #$self->initModel;
             $self->{parent}->setCurrentModel;
-            return 1;
+            return 0;
         }
 
         if (! -e $file)
 		{
             $self->{nbItems} = 0;
             $self->{panel}->hide if $self->{panel};
-            open DATA, ">$file" or die "Cannot create $file\n";
+            if (!open DATA, ">$file")
+            {
+                #die "Cannot create $file\n";
+                print "Cannot create $file\n";
+                $self->{parent}->setCurrentModel;
+                return 0;
+            }
             binmode(DATA, ':utf8' );
             my $model = ($self->{model}) ? $self->{model}->getName : 'GCfilms';
             printf DATA '<?xml version="1.0" encoding="UTF-8"?>

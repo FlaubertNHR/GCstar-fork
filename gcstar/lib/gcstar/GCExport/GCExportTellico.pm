@@ -106,7 +106,7 @@ use GCExport::GCExportBase;
         my $info = $self->{models}->{$model->getName};
 
         $result = '<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE tellico PUBLIC "-//Robby Stephenson/DTD Tellico V7.0//EN" "http://periapsis.org/tellico/dtd/v7/tellico.dtd">
+<!DOCTYPE tellico PUBLIC "-//Robby Stephenson/DTD Tellico V9.0//EN" "http://periapsis.org/tellico/dtd/v9/tellico.dtd">
 <tellico xmlns="http://periapsis.org/tellico/" syntaxVersion="7" >
  <collection title="'.$title.'" entryTitle="'.$info->[0].'" type="'.$info->[1].'" >
   <fields>
@@ -118,11 +118,18 @@ use GCExport::GCExportBase;
         return $result;
     }
     
+    sub transformData
+    {
+        my ($self, $data) = @_;
+        
+        $data =~ s/&/&amp;/g;
+        
+        return $data;
+    }
+    
     sub encodeImage
     {
         my ($self, $file) = @_;
-
-        #print "Encoding $file\n";
 
         my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{original});
         (my $suffix = $image) =~ s/.*?(\.[^.]*)$/$1/;
@@ -155,8 +162,8 @@ use GCExport::GCExportBase;
         my ($self, $movie, $number) = @_;
         my $result;
         
-       (my $synopsis = $movie->{synopsis}) =~ s/<br>/\n/gm;
-       (my $comments = $movie->{comment}) =~ s/<br>/\n/gm;
+       #(my $synopsis = $movie->{synopsis}) =~ s/<br>/\n/gm;
+       #(my $comments = $movie->{comment}) =~ s/<br>/\n/gm;
   
         use integer;
         my $rating = $movie->{rating} / 2;
@@ -192,29 +199,29 @@ use GCExport::GCExportBase;
         my $year = GCUtils::extractYear($movie->{date});
 
         $result = '  <entry>
-   <title>'.$movie->{title}.'</title>
-   <medium>'.$movie->{format}.'</medium>
+   <title>'.$self->transformData($movie->{title}).'</title>
+   <medium>'.$self->transformData($movie->{format}).'</medium>
    <year>'.$year.'</year>
    <certification>'.$certification.'</certification>
    <genres>
 ';
         foreach (split ',', $movie->{genre})
         {
-            $result .= "    <genre>$_</genre>\n";
+            $result .= "    <genre>".$self->transformData($_)."</genre>\n";
         }
         $result .= '   </genres>
    <nationalitys>
-    <nationality>'.$movie->{country}.'</nationality>
+    <nationality>'.$self->transformData($movie->{country}).'</nationality>
    </nationalitys>
    <casts>
 ';
         foreach (split ',', $movie->{actors})
         {
-            $result .= "    <cast><column>$_</column></cast>\n";
+            $result .= "    <cast><column>".$self->transformData($_)."</column></cast>\n";
         }
         $result .= '   </casts>
    <directors>
-    <director>'.$movie->{director}.'</director>
+    <director>'.$self->transformData($movie->{director}).'</director>
    </directors>
    <languages>
 ';
@@ -224,10 +231,10 @@ use GCExport::GCExportBase;
             $result .= "    <language>$_</language>\n";
         }
         $result .= '   </languages>
-   <running-time>'.$movie->{time}.'</running-time>
-   <plot>'.$synopsis.'</plot>
+   <running-time>'.$self->transformData($movie->{time}).'</running-time>
+   <plot>'.$self->transformData($movie->{synopsis}).'</plot>
    <rating>'.$rating.'</rating>
-   <comments>'.$comments.'</comments>
+   <comments>'.$self->transformData($movie->{comments}).'</comments>
 ';
         if (($movie->{borrower}) && ($movie->{borrower} ne 'none'))
         {

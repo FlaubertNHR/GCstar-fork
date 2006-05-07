@@ -193,8 +193,7 @@ useRelativePaths=0
         my ($self, $parent) = @_;
         
         $self->{modelsFactory} = $parent->{modelsFactory};
-        #my $gcfilmsconf = $ENV{XDG_CONFIG_HOME}.'/gcfilms/gcfilms.conf';
-        my $gcfilmsconf = 'D:/cjodar/Perso/Dev/GCfilms/gcfilms/config/gcfilms.conf';
+        my $gcfilmsconf = $ENV{XDG_CONFIG_HOME}.'/gcfilms/gcfilms.conf';
 
         if ( -e $gcfilmsconf)
         {

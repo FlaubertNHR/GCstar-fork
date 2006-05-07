@@ -292,7 +292,7 @@ use Gtk2;
         $self->vbox->pack_start($scrollPanelList, 1, 1, 10);
         
         $self->setModelsList($list);
-        $self->set_default_size(1,350);
+        $self->set_default_size(300,350);
         
         return $self;
     }

@@ -1114,6 +1114,7 @@ my $VERSION = '6.0';
     sub notifyModelChange
     {
         my $self = shift;
+
         #We deactivate some updates
         $self->{initializing} = 1;
 
@@ -2167,29 +2168,18 @@ my $VERSION = '6.0';
         my $self = shift;
         my $splash = shift;
 
-        $self->{items}->setOptions($self->{options}, $splash);
-        #$self->changePanel;
+        if (! $self->{items}->setOptions($self->{options}, $splash))
+        {
+            $self->set_title('GCstar - []');
+        }
+
         $self->checkPanel;
         $self->checkBorrowers;
-#        $self->{menubar}->createFilters($self->{items}->{model},
-#                                        $self->{items}->{fieldsInfo});
-
-        #$self->notifyModelChange;
 
         $self->{itemsList}->setSortOrder;
 
         my $splashValue = 0.91;
 #        my $splashStep = 0.08 / (scalar @{$self->{items}->{fieldsHistory}});
-#        foreach(@{$self->{items}->{fieldsHistory}})
-#        {
-#            $self->{panel}->setHistory($_, $self->{items}->getHistory($_));
-#            $splash->setProgress($splashValue) if $splash;
-#            $splashValue += $splashStep;
-#        }
-
-#        $self->{menubar}->setTypes($self->{items}->getHistory('type'));
-#        $self->{menubar}->setTypes($self->{items}->getHistory('type'),
-#                                   $self->{context}->{menuCategories});
         $splash->setProgress(0.99) if $splash;
         
         # Windows program starts iconify to hide console window.
