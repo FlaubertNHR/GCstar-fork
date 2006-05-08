@@ -1062,8 +1062,8 @@ use strict;
         {
             $self->{parent}->{parent}->{items}->markToBeRemoved($self->{imageFile});
         }
-        $self->image('');
-        my $new = $self->getAsHash;
+        $self->setValue('');
+        my $new = $self->{parent}->getAsHash;
         $self->{parent}->{parent}->{itemsList}->changeCurrent($previous, $new);
     }
 

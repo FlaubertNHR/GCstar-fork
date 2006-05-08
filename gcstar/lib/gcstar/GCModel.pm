@@ -281,11 +281,14 @@ use Gtk2;
         
         $self->{parent} = $parent;
 
-        $self->{modelsList} = new Gtk2::SimpleList($parent->{lang}->{PluginsTitle} => "text");
+        $self->{modelsList} = new Gtk2::SimpleList($parent->{lang}->{ModelsList} => "text");
+        $self->{modelsList}->signal_connect(row_activated => sub {
+            $self->response('ok');
+        });
 
         my $scrollPanelList = new Gtk2::ScrolledWindow;
         $scrollPanelList->set_border_width(5);
-        $scrollPanelList->set_policy ('never', 'automatic');
+        $scrollPanelList->set_policy('never', 'automatic');
         $scrollPanelList->set_shadow_type('etched-in');
         $scrollPanelList->add($self->{modelsList});
 

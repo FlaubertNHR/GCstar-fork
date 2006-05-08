@@ -157,6 +157,7 @@ http://le-spektre.org',
         'ToolbarRandom' => 'Довечера',
         
         'ModelsSelect' => 'Select a collection type',
+        'ModelsList' => 'Collection types',
 
         'ResultsTitle' => 'Избор на филм',
         'ResultsNextTip' => 'Търсене в следващ сайт',

@@ -158,6 +158,7 @@ http://le-spektre.org',
         'ToolbarRandom' => 'Сегодня вечером',
         
         'ModelsSelect' => 'Select a collection type',
+        'ModelsList' => 'Collection types',
 
         'ResultsTitle' => 'Выберите фильм',
         'ResultsNextTip' => 'искать на следующем сайте',

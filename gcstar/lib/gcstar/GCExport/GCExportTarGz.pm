@@ -54,12 +54,14 @@ use GCExport::GCExportBase;
     sub process
     {
         my ($self, $options) = @_;
-        
+
         $self->{options} = $options;
         $self->{options}->{withPictures} = 1;
         $self->{fileName} = $options->{file};
         $self->{fileName} .= '.tar.gz' if ($self->{fileName} !~ m/\.tar\.gz$/);
         
+        chdir dirname($self->{fileName});
+
         $self->{original} = $options->{collection};
         #$self->{original} =~ s/\\/\//g if ($^O =~ /win32/i);
         $self->{origDir} = dirname($self->{original});
@@ -116,6 +118,7 @@ use GCExport::GCExportBase;
 
         my $tar = Archive::Tar->new();
         chdir $baseDir;
+        print "I am in ",getcwd,"\n";
         $tar->add_files($listFile, $imagesSubDir);
         my @images = glob $imagesSubDir.'/*';
         $tar->add_files($_) foreach (@images);

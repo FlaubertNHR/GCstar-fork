@@ -160,6 +160,7 @@ http://le-spektre.org',
         'ToolbarRandom' => 'Ce soir',
 
         'ModelsSelect' => 'Choisissez un type de collection',
+        'ModelsList' => 'Types de collection',
 
         'ResultsTitle' => 'Choisissez un résultat',
         'ResultsNextTip' => 'Rechercher sur le site suivant',

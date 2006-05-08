@@ -158,6 +158,7 @@ http://le-spektre.org',
         'ToolbarRandom' => 'Tonight',
 
         'ModelsSelect' => 'Select a collection type',
+        'ModelsList' => 'Collection types',
         
         'ResultsTitle' => 'Select an item',
         'ResultsNextTip' => 'Search in next site',

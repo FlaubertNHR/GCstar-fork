@@ -158,6 +158,7 @@ http://le-spektre.org',
         'ToolbarRandom' => 'Esta noche',
 
         'ModelsSelect' => 'Select a collection type',
+        'ModelsList' => 'Collection types',
 
         'ResultsTitle' => 'Elija una película',
         'ResultsNextTip' => 'Buscar en el siguiente sitio',

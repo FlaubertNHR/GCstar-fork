@@ -106,7 +106,7 @@ use GCImport::GCImportBase;
         $tar->extract;
         my $listFile = './list.gcs';
         
-        my $loader = new GCItems;
+        my $loader = new GCItems($self->{options}->{parent});
         
         $loader->load($listFile, undef, undef, 1);
         
