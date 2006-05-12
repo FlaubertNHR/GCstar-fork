@@ -1135,7 +1135,7 @@ use strict;
             $widget = new GCUrlButton($self->{model}->getDisplayedText($info->{label}),
                                       $self->{parent});
         }
-        elsif ($info->{type} eq 'checkbox')
+        elsif ($info->{type} eq 'yesno')
         {
             $widget = new GCCheckBox($self->{model}->getDisplayedText($info->{label}));
         }

@@ -979,9 +979,9 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         my ($self, $file) = @_;
         
         my $dir = '.';
-		$dir = dirname($self->{parent}->{options}->file)
-		if ($self->{parent}->{options})
-		&& ($self->{parent}->{options}->file);
+        $dir = dirname($self->{parent}->{options}->file)
+            if ($self->{parent}->{options})
+    		&& ($self->{parent}->{options}->file);
         my $empty = 0;
         $empty = 1 if !$file;
         $file = $ENV{HOME}.'/' if !$file;

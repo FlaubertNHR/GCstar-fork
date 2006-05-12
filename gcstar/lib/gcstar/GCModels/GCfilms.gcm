@@ -133,7 +133,7 @@
 				group="main"
 				imported="true"/>
 		<field value="seen"
-				type="checkbox"
+				type="yesno"
 				label="Seen"
 				init="0"
 				group="details"

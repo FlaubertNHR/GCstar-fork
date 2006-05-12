@@ -393,32 +393,67 @@ use strict;
     {
 		my $self = shift;
 
-        if (! $self->{dialog})
-        {
-            $self->{dialog} = GCFileChooserDialog->new($self->{title}, $self->{parent}->{parent}, 'open');
-        }
-
-		$self->{dialog}->set_filename($self->getValue);
-		my $response = $self->{dialog}->run;
+        my $dialog = $self->getDialog;
+		$dialog->set_filename($self->getValue);
+		my $response = $dialog->run;
 		if ($response eq 'ok')
 		{
-	        $self->setValue($self->{dialog}->get_filename);
+	        $self->setValue($dialog->get_filename);
         }
-        $self->{dialog}->hide;
+        $dialog->hide;
         $self->{parent}->showMe;
     }
     
+    sub setPatternFilter
+    {
+        my ($self, $patterns) = @_;
+        
+        $self->getDialog->set_pattern_filter($patterns);
+    }
+    
+    sub getDialog
+    {
+        my $self = shift;
+    
+        if (! $self->{dialog})
+        {
+            $self->{dialog} = GCFileChooserDialog->new($self->{title},
+                                                       $self->{parent}->{parent},
+                                                       $self->{type},
+                                                       $self->{withFilter});
+        }
+        return $self->{dialog};
+    }
+    
+    sub setType
+    {
+        my ($self, $type, $withFilter) = @_;
+        
+        if (($type != $self->{type}) || ($withFilter != $self->{withFilter}))
+        {
+            $self->{dialog}->destroy;
+            $self->{dialog} = undef;
+            $self->{type} = $type;
+            $self->{withFilter} = $withFilter;
+        }
+    }
     
     sub new
     {
-        my ($proto, $parent, $title) = @_;
+        my ($proto, $parent, $title, $type, $withFilter) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
         bless ($self, $class);
         $self->{parent} = $parent;
+ 
         $title = $self->{parent}->{lang}->{PanelTrailerTitle} if !$title;
         $self->{title} = $title;
+        $type = 'open' if !$type;
+        $self->{type} = $type;
+        $withFilter = 0 if !$withFilter;
+        $self->{withFilter} = $withFilter;
+
         $self->{entry} = Gtk2::Entry->new;
         $self->{button} = Gtk2::Button->new_from_stock('gtk-open');
         $self->{button}->signal_connect('clicked' => sub {
@@ -1761,7 +1796,7 @@ use strict;
                 }
                 $activeIdx = 0 if $activeIdx >= $#values;
             }
-            elsif ($fieldsInfo->{$_}->{type} eq 'checkbox')
+            elsif ($fieldsInfo->{$_}->{type} eq 'yesno')
             {
                 $activeIdx = 1;
                 $activeIdx = 0 if (($filtersInfo->{values} eq 'off') && ($info->{$_} == 1))
@@ -1861,7 +1896,7 @@ use strict;
                 $self->{dynamicFilters}->{$field} = 1;
                 #$self->checkFilter($field);
             }
-            elsif ($fieldsInfo->{$field}->{type} eq 'checkbox')
+            elsif ($fieldsInfo->{$field}->{type} eq 'yesno')
             {
                 if (($filter->{'values'} eq 'on') || ($filter->{'values'} eq 'both'))
                 {

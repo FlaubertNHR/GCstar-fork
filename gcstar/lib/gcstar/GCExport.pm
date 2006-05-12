@@ -76,7 +76,7 @@ use GCExportImport;
         $self->{fieldsTip} = $parent->{lang}->{ExportFieldsTip};
 
         $self->{filter} = new Gtk2::CheckButton($parent->{lang}->{ExportFilter});
-        $self->vbox->pack_start(new Gtk2::HSeparator, 1, 1, 5);
+        $self->vbox->pack_start(new Gtk2::HSeparator, 0, 0, 5);
         $self->vbox->pack_start($self->{filter},0,0,0);
 
         return $self;

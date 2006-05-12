@@ -145,7 +145,7 @@ use GCExport::GCExportBase;
             $result .= "$_, ";
             (my $value = $item->{$_}) =~ s/'/''/g;
             $values .= "'".$value."', ";
-            #"
+
         }
         $result =~ s/, $//;
         $values =~ s/, $//;
@@ -163,7 +163,7 @@ use GCExport::GCExportBase;
     sub getEndInfo
     {
         my $self = shift;
-        my $message = $self->{options}->{lang}->{InfoFile}.$self->{fileName};
+        my $message = $self->getLang->{InfoFile}.$self->{fileName};
         return $message;
     }
 }

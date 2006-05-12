@@ -597,7 +597,7 @@ use Gtk2;
                     $self->{$field} = new GCMenuList;
                     $self->{$field}->setValues($model->getValues($fieldsInfo->{$field}->{'values'}), $fieldsInfo->{$field}->{separator});
                 }
-                elsif ($fieldsInfo->{$field}->{type} eq 'checkbox')
+                elsif ($fieldsInfo->{$field}->{type} eq 'yesno')
                 {
                     $self->{$field} = new GCCheckBoxWithIgnore($parent);
                 }
