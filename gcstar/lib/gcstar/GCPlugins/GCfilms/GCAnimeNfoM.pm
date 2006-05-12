@@ -46,7 +46,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 									$self->{isMovie} = 1;
               		$self->{isInfo} = 1;
               		$self->{itemIdx}++;
-              		$self->{itemsList}[$self->{itemIdx}]->{'url'} = $attr->{href};
+              		$self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
 							}
 						}
         }

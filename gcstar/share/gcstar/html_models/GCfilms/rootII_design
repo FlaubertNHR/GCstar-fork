@@ -97,8 +97,8 @@
 				<tr><td><small>$$DIRECTOR_LABEL$$$$SEPARATOR$$</small></td><td><small>$$DIRECTOR$$</small></td></tr>
 				<tr><td><small>$$DATE_LABEL$$$$SEPARATOR$$</small></td><td><small>$$DATE$$</small></td></tr>
 				<tr><td><small>$$TIME_LABEL$$$$SEPARATOR$$</small></td><td><small>$$TIME$$</small></td></tr>
-				<tr><td><small>$$NAT_LABEL$$$$SEPARATOR$$</small></td><td><small>$$NAT$$</small></td></tr>
-				<tr><td><small>$$TYPE_LABEL$$$$SEPARATOR$$</small></td><td><small>$$TYPE$$</small></td></tr>
+				<tr><td><small>$$COUNTRY_LABEL$$$$SEPARATOR$$</small></td><td><small>$$COUNTRY$$</small></td></tr>
+				<tr><td><small>$$GENRE_LABEL$$$$SEPARATOR$$</small></td><td><small>$$GENRE$$</small></td></tr>
 				<tr><td><small>$$ACTORS_LABEL$$$$SEPARATOR$$</small></td><td><small>$$ACTORS$$</small></td></tr>
 				<tr><td colspan=3><div class="synopsis" id="synop$$IDX$$" [JS_START]onMouseOut='hidelayer("synop$$IDX$$")'[JS_END]>$$SYNOPSIS$$</div></td></tr>
 				<tr><td colspan=3><hr></td></tr>

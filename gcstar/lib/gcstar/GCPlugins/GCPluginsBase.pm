@@ -157,7 +157,7 @@ use utf8;
         my $self = shift;
 
         my $idx = $self->{wantedIdx};
-        my $url = $self->getItemUrl($self->{itemsList}[$idx]->{$self->{urlField}});
+        my $url = $self->getItemUrl($self->{itemsList}[$idx]->{url});
         $self->loadUrl($url);
         
         return $self->{curInfo};

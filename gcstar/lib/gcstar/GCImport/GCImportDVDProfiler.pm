@@ -179,7 +179,7 @@ use GCImport::GCImportBase;
 		#$item->{number} = $film->{CollectionNumber};
 		#$item->{rating} = $film->{Title};# note par defaut
 		#$item->{format} = $film->{Title};#DVD par d�faut ?
-		#$item->{url} = $film->{Title};
+		#$item->{webPage} = $film->{Title};
 		#$item->{place} = $film->{Title};
 		$item->{director} =~ s/, $//;
 		$item->{actors} =~ s/, $//;

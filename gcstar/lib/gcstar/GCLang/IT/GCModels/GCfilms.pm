@@ -65,17 +65,17 @@
         LendDate => 'Data',
         History => 'Cronologia',
 
-        PanelSeenYes => 'Item already viewed',
-        PanelSeenNo => 'Item not viewed',
+        SeenYes => 'Item already viewed',
+        SeenNo => 'Item not viewed',
 
         AgeUnrated => 'Sconosciuto',
         AgeAll => 'Nessuno',
         AgeParent => 'Parent Guidance',
 
-        GroupMain => 'Oggetti principali',
-        GroupInfo => 'Informazioni film',
-        GroupDetails => 'Informazioni private',
-        GroupLending => 'Prestiti',
+        Main => 'Oggetti principali',
+        General => 'Informazioni film',
+        Details => 'Informazioni private',
+        Lending => 'Prestiti',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

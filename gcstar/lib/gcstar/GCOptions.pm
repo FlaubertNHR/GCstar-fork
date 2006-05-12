@@ -30,13 +30,15 @@ use Gtk2;
 
     my $DEFAULT_LANG='EN';
 
-    #use GCLang;
+    use GCLang;
 
     sub new
     {
         my ($proto, $file, $main) = @_;
         my $class = ref($proto) || $proto;
         my $self  = {created => 0};
+        
+        GCLang::loadLangs;
         
         bless ($self, $class);
         $self->load($file, $main) if $file;
@@ -85,6 +87,7 @@ use Gtk2;
 autosave=1
 browser=firefox
 player=mplayer
+audio=xmms
 file='.$ENV{GCS_DATA_HOME}.'/collection.gcs
 split=300
 width=920
@@ -129,7 +132,6 @@ useRelativePaths=0
         }
                 
         close OPTIONS;
-        
         $self->lang($DEFAULT_LANG) if $main && (! exists $GCLang::langs{$self->lang});
     }
 
@@ -323,9 +325,10 @@ useRelativePaths=0
     {
         my $self = shift;
         
-        $self->{browser}->set_text($self->{options}->browser);
-        $self->{player}->set_text($self->{options}->player);
-        $self->{images}->set_text($self->{options}->images);
+        $self->{browser}->setValue($self->{options}->browser);
+        $self->{player}->setValue($self->{options}->player);
+        $self->{audio}->setValue($self->{options}->audio);
+        $self->{images}->setValue($self->{options}->images);
         $self->{confirm}->set_active($self->{options}->confirm);
         $self->{autosave}->set_active($self->{options}->autosave);
         $self->{splash}->set_active($self->{options}->splash);
@@ -442,6 +445,13 @@ useRelativePaths=0
         $self->{orderBy} = $self->{model}->{preferences}->orderBy;
     }
     
+    sub showMe
+    {
+        my $self = shift;
+
+        $self->present;
+    }
+
     sub show
     {
         my $self = shift;
@@ -466,9 +476,10 @@ useRelativePaths=0
         $self->hide;
         if ($code eq 'ok')
         {
-            $self->{options}->browser($self->{browser}->get_text);
-            $self->{options}->player($self->{player}->get_text);
-            $self->{options}->images($self->{images}->get_text);
+            $self->{options}->browser($self->{browser}->getValue);
+            $self->{options}->player($self->{player}->getValue);
+            $self->{options}->audio($self->{audio}->getValue);
+            $self->{options}->images($self->{images}->getValue);
 	        $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
 	        $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
 	        $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
@@ -624,7 +635,7 @@ useRelativePaths=0
     {
         my ($widget, $self) = @_;
         
-        $self->{browserDialog} = new GCFileChooserDialog($self->{parent}->{lang}->{OptionsBrowserTitle}, $self->{parent}, 'open')
+        $self->{browserDialog} = new GCFileChooserDialog($self->{parent}->{lang}->{OptionsProgramTitle}, $self->{parent}, 'open')
             if ! $self->{browserDialog};
         
         $self->{browserDialog}->set_filename($self->{browser}->get_text);
@@ -650,6 +661,22 @@ useRelativePaths=0
 	            $self->{player}->set_text($self->{playerDialog}->get_filename);
 		}
         $self->{playerDialog}->hide;
+    }
+
+    sub audioBrowse
+    {
+        my ($widget, $self) = @_;
+
+        $self->{audioDialog} = new GCFileChooserDialog($self->{parent}->{lang}->{OptionsAudioTitle}, $self->{parent}, 'open')
+            if ! $self->{audioDialog};
+
+        $self->{audioDialog}->set_filename($self->{audio}->get_text);
+		my $response = $self->{audioDialog}->run;
+		if ($response eq 'ok')
+		{
+	            $self->{audio}->set_text($self->{audioDialog}->get_filename);
+		}
+        $self->{audioDialog}->hide;
     }
 
     sub imagesBrowse
@@ -745,7 +772,7 @@ useRelativePaths=0
         $self->{lang} = $parent->{lang};
         $self->{tooltips} = $parent->{tooltips};
 
-        my $tablePath = new Gtk2::Table(4, 3, 0);
+        my $tablePath = new Gtk2::Table(5, 2, 0);
         $tablePath->set_row_spacings(10);
         $tablePath->set_col_spacings(10);
         $tablePath->set_border_width(20);
@@ -753,37 +780,47 @@ useRelativePaths=0
         my $labelBrowser = new Gtk2::Label($parent->{lang}->{OptionsBrowser});
         $labelBrowser->set_alignment(0,0.5);
         $tablePath->attach($labelBrowser, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $self->{browser} = new Gtk2::Entry;
-        $self->{browser}->set_width_chars(40);
+        $self->{browser} = new GCFile($self, $self->{parent}->{lang}->{OptionsProgramTitle});
+        $self->{browser}->setWidth(40);
         $tablePath->attach($self->{browser}, 1, 2, 0, 1, 'expand', 'fill', 0, 0);
-        my $browserButton = Gtk2::Button->new_from_stock('gtk-open');
-        $browserButton->signal_connect('clicked', \&browserBrowse, $self);
-        $tablePath->attach($browserButton, 2, 3, 0, 1, 'fill', 'fill', 0, 0);
+#        my $browserButton = Gtk2::Button->new_from_stock('gtk-open');
+#        $browserButton->signal_connect('clicked', \&browserBrowse, $self);
+#        $tablePath->attach($browserButton, 2, 3, 0, 1, 'fill', 'fill', 0, 0);
 
         my $labelPlayer = new Gtk2::Label($parent->{lang}->{OptionsPlayer});
         $labelPlayer->set_alignment(0,0.5);
         $tablePath->attach($labelPlayer, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $self->{player} = new Gtk2::Entry;
-        $self->{player}->set_width_chars(40);
+        $self->{player} = new GCFile($self, $self->{parent}->{lang}->{OptionsProgramTitle});
+        $self->{player}->setWidth(40);
         $tablePath->attach($self->{player}, 1, 2, 1, 2, 'expand', 'fill', 0, 0);
-        my $playerButton = Gtk2::Button->new_from_stock('gtk-open');
-        $playerButton->signal_connect('clicked', \&playerBrowse, $self);
-        $tablePath->attach($playerButton, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
+#        my $playerButton = Gtk2::Button->new_from_stock('gtk-open');
+#        $playerButton->signal_connect('clicked', \&playerBrowse, $self);
+#        $tablePath->attach($playerButton, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
+
+        my $labelAudio = new Gtk2::Label($parent->{lang}->{OptionsAudio});
+        $labelAudio->set_alignment(0,0.5);
+        $tablePath->attach($labelAudio, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
+        $self->{audio} = new GCFile($self, $self->{parent}->{lang}->{OptionsProgramTitle});
+        $self->{audio}->setWidth(40);
+        $tablePath->attach($self->{audio}, 1, 2, 2, 3, 'expand', 'fill', 0, 0);
+#        my $audioButton = Gtk2::Button->new_from_stock('gtk-open');
+#        $audioButton->signal_connect('clicked', \&audioBrowse, $self);
+#        $tablePath->attach($audioButton, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
 
         my $labelImages = new Gtk2::Label($parent->{lang}->{OptionsImages});
         $labelImages->set_alignment(0,0.5);
-        $tablePath->attach($labelImages, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
-        $self->{images} = new Gtk2::Entry;
-        $self->{images}->set_width_chars(40);
-        $tablePath->attach($self->{images}, 1, 2, 2, 3, 'expand', 'fill', 0, 0);
-        my $imagesButton = Gtk2::Button->new_from_stock('gtk-open');
-        $imagesButton->signal_connect('clicked', \&imagesBrowse, $self);
-        $tablePath->attach($imagesButton, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
+        $tablePath->attach($labelImages, 0, 1, 3, 4, 'fill', 'fill', 0, 0);
+        $self->{images} = new GCFile($self, $self->{parent}->{lang}->{OptionsImagesTitle});
+        $self->{images}->setWidth(40);
+        $tablePath->attach($self->{images}, 1, 2, 3, 4, 'expand', 'fill', 0, 0);
+#        my $imagesButton = Gtk2::Button->new_from_stock('gtk-open');
+#        $imagesButton->signal_connect('clicked', \&imagesBrowse, $self);
+#        $tablePath->attach($imagesButton, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
 	
 	    $self->{useRelativePaths} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseRelativePaths});
         $self->{useRelativePaths}->set_active($options->useRelativePaths);
         $self->{useRelativePaths}->set_active(0) if (! $options->exists('useRelativePaths'));
-        $tablePath->attach($self->{useRelativePaths}, 0, 3, 3, 4, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{useRelativePaths}, 0, 2, 4, 5, 'fill', 'fill', 0, 0);
 
         my $tableMain = new Gtk2::Table(2,2,0);
         $tableMain->set_row_spacings(10);
@@ -1516,7 +1553,8 @@ useRelativePaths=0
         #Add special items
         unshift @{$self->{fields}}, 'searchButton';
         unshift @{$self->{fieldsInfo}->[0]->{items}},
-                {id => 'searchButton', label => 'Search'};
+                {id => 'searchButton',
+                 label => $parent->{items}->{model}->getDisplayedText('PanelSearchButton')};
 
         #$self->{options}->displayed(('1|' x (scalar @{$self->{fields}})))
         #    if ! $self->{options}->exists('displayed');
@@ -1538,13 +1576,8 @@ useRelativePaths=0
         my $self = shift;
         $self->{show} = {};
         
-        #my @values = split m/\|/, $self->{options}->displayed;
-        #my $i = 0;
         foreach (@{$self->{fields}})
         {
-            #$self->{show}->{$_} = $values[$i];
-            #$self->{$_}->set_active($values[$i]);
-            #$i++;
             my $isShown = 0;
             $isShown = 1 if ($self->{options}->displayed =~ m/\|$_\|/);
             $self->{show}->{$_} = $isShown;
@@ -1606,8 +1639,8 @@ useRelativePaths=0
 		$myTabs->set_border_width(12);
 
         foreach (@{$self->{fieldsInfo}})
-		{
-		    my $frame = new Gtk2::Frame();
+        {
+            my $frame = new Gtk2::Frame();
             $frame->set_shadow_type('none');
             $frame->set_border_width(12);
             $frame->set_label_align(1.0, 0.0);
@@ -1615,7 +1648,7 @@ useRelativePaths=0
             $self->initBox($vbox, $_->{items});
             $frame->add($vbox);
             $myTabs->append_page($frame, $_->{title});
-		}
+        }
 		
 		my $hboxActions = new Gtk2::HBox(0,0);
 		my $allButton = new Gtk2::Button($self->{lang}->{DisplayOptionsAll});

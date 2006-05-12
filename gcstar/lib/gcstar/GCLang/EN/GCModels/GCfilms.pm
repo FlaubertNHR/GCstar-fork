@@ -72,10 +72,10 @@
         AgeAll => 'All Ages',
         AgeParent => 'Parental Guidance',
 
-        GroupMain => 'Main items',
-        GroupInfo => 'General',
-        GroupDetails => 'Details',
-        GroupLending => 'Lending',
+        Main => 'Main items',
+        General => 'General',
+        Details => 'Details',
+        Lending => 'Lending',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

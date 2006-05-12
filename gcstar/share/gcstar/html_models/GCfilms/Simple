@@ -75,7 +75,7 @@ td
 <tr>
  <th>$$TITLE_LABEL$$</th>
  <th>$$DIRECTOR_LABEL$$</th>
- <th>$$TYPE_LABEL$$</th>
+ <th>$$GENRE_LABEL$$</th>
  <th>$$DATE_LABEL$$</th>
  <th>$$TIME_LABEL$$</th>
 </tr>
@@ -84,7 +84,7 @@ td
 <tr class="borrowed$$BORROWER_FLAG$$">
   <td>$$TITLE$$</td>
   <td>$$DIRECTOR$$</td>
-  <td>$$TYPE$$</td>
+  <td>$$GENRE$$</td>
   <td>$$DATE$$</td>
   <td>$$TIME$$</td>
 </tr>

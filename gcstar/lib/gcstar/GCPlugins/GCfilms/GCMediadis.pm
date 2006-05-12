@@ -48,7 +48,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
                     $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{'url'} = $url;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                 }
             }
             if (($tagname eq 'td') && ($attr->{align} eq 'center') && ($attr->{class} eq 'search-list'))
@@ -134,7 +134,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideNat})
             {
-                $self->{curInfo}->{nat} = $origtext;
+                $self->{curInfo}->{country} = $origtext;
                 $self->{insideNat} = 0;
             }
             elsif ($self->{insideTime})
@@ -150,7 +150,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideOrig})
             {
-                $self->{curInfo}->{orig} = $self->capWord($origtext) if !$self->{curInfo}->{orig};
+                $self->{curInfo}->{original} = $self->capWord($origtext) if !$self->{curInfo}->{original};
                 $self->{insideOrig} = 0;
             }
             elsif (($self->{inside}->{span}) && ($self->{insideName}))

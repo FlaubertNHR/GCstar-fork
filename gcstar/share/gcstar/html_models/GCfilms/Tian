@@ -110,6 +110,9 @@ function searchMovies(text)
    font-size:120%;
    color:#aaaaaa;
   }
+  .letter {
+   padding:0 0.5em;
+  }
   img {
    float:left;
    margin:0 1em 1em 1em;
@@ -169,14 +172,19 @@ function searchMovies(text)
    padding:0.5em;
   }
   .borrowed0 {
-   color:#00ff0c;
+   font-size:80%;
+   color:#c0b9cc;
    background:transparent;
    text-decoration:none;
   }
   .borrowed1 {
-   color:#ff0000;
+   font-size:80%;
+   color:purple;
    background:transparent;
    text-decoration:none;
+  }
+  #note a {
+    text-decoration:underline;
   }
  </style>
 </head>
@@ -213,14 +221,14 @@ function searchMovies(text)
     <img src="$$IMAGE$$" alt="$$TITLE$$" title= "$$TITLE$$" height="$$HEIGHT_PIC$$" />
     <table>
      <tr class="tr1"><th>$$TIME_LABEL$$</th><td>$$TIME$$</td></tr>
-     <tr class="tr2"><th>$$TYPE_LABEL$$</th><td>$$TYPE$$</td></tr>
+     <tr class="tr2"><th>$$GENRE_LABEL$$</th><td>$$GENRE$$</td></tr>
      <tr class="tr1"><th>$$DATE_LABEL$$</th><td>$$DATE$$</td></tr>
      <tr class="tr2"><th>$$DIRECTOR_LABEL$$</th><td>$$DIRECTOR$$</td></tr>
      <tr class="tr1"><th>$$ACTORS_LABEL$$</th><td>$$ACTORS$$</td></tr>
      <tr class="tr2"><th>$$FORMAT_LABEL$$</th><td>$$FORMAT$$ ($$NUMBER$$)</td></tr>
-     <tr class="tr2"><th>$$RATING_LABEL$$</th><td>$$RATING$$/10</td></tr>
+     <tr class="tr1"><th>$$RATING_LABEL$$</th><td>$$RATING$$/10</td></tr>
      <tr class="tr2"><th>$$AUDIO_LABEL$$</th><td>$$AUDIO$$</td></tr>
-     <tr class="tr2"><th>$$SUBT_LABEL$$</th><td>$$SUBT$$</td></tr>
+     <tr class="tr1"><th>$$SUBT_LABEL$$</th><td>$$SUBT$$</td></tr>
     </table>
     <p>$$SYNOPSIS$$<br /><br /><em>$$COMMENT$$</em></p>
    </div>
@@ -237,7 +245,7 @@ function searchMovies(text)
   my %letters = ();
   my $idx = 0;
 
-  foreach (@movies)
+  foreach (@items)
   {
     my $firstLetter = uc(substr($_->{title}, 0, 1));
     $firstLetter =~ s/[^A-Z]/_/;
@@ -251,6 +259,8 @@ function searchMovies(text)
 
   foreach (keys %letters)
   {
-    $header =~ s/\| $_ \|/| <a href="#$_">$_<\/a> |/;
+    $header =~ s/\| $_ \|/| <a class="letter" href="#$_">$_<\/a> |/;
   }
+  $header =~ s/\| ([^<|]) /| <span class="letter">$1<\/span> /g;
+  #$header =~ s/\| ([^<]) \|/| <span class="letter">$1<\/span> |/g;
 [/POST]

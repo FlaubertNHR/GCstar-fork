@@ -395,7 +395,7 @@ use strict;
 
         if (! $self->{dialog})
         {
-            $self->{dialog} = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelTrailerTitle}, $self->{parent}, 'open');
+            $self->{dialog} = GCFileChooserDialog->new($self->{title}, $self->{parent}->{parent}, 'open');
         }
 
 		$self->{dialog}->set_filename($self->getValue);
@@ -411,13 +411,14 @@ use strict;
     
     sub new
     {
-        my ($proto, $parent, $short) = @_;
+        my ($proto, $parent, $title) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
         bless ($self, $class);
         $self->{parent} = $parent;
-        $self->{short} = $short;
+        $title = $self->{parent}->{lang}->{PanelTrailerTitle} if !$title;
+        $self->{title} = $title;
         $self->{entry} = Gtk2::Entry->new;
         $self->{button} = Gtk2::Button->new_from_stock('gtk-open');
         $self->{button}->signal_connect('clicked' => sub {
@@ -457,7 +458,7 @@ use strict;
     sub setWidth
     {
         my ($self, $value) = @_;
-        $self->set_width_chars($value);
+        $self->{entry}->set_width_chars($value);
     }
     
     sub lock
@@ -537,7 +538,7 @@ use strict;
         my $self = $class->SUPER::new($label);
 
         $self->signal_connect('clicked' => sub {
-            $opener->openUrl($self->{url});
+            $opener->launch($self->{url}, 'url');
         });
 
         bless ($self, $class);
@@ -556,6 +557,7 @@ use strict;
         my ($self, $value) = @_;
         
         $self->{url} = $value;
+        $self->lock(!$self->{url});
     }
 }
 
@@ -701,8 +703,7 @@ use strict;
         $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
         ($tmpWidget->get_children)[1]->destroy;
         $self->{addButton}->signal_connect('clicked' => sub {
-            my $item = $self->{entry}->getValue;
-            push @{$self->{list}->{data}}, [$item];
+            $self->addValue;
         });
         $self->{removeButton} = Gtk2::Button->new_from_stock('gtk-remove');
         $tmpWidget = $self->{removeButton};
@@ -726,6 +727,16 @@ use strict;
 
         bless ($self, $class);
         return $self;
+    }
+    
+    sub addValue
+    {
+        my ($self, $value) = @_;
+    
+        $value = $self->{entry}->getValue if !$value;
+        push @{$self->{list}->{data}}, [$value];
+        $self->{entry}->addHistory($value);
+        $self->{entry}->clear;
     }
     
     sub isEmpty
@@ -840,9 +851,7 @@ use strict;
         $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
         ($tmpWidget->get_children)[1]->destroy;
         $self->{addButton}->signal_connect('clicked' => sub {
-            my $item1 = $self->{entries}->[0]->getValue;
-            my $item2 = $self->{entries}->[1]->getValue;
-            push @{$self->{list}->{data}}, [$item1, $item2];
+            $self->addValues;
         });
         $self->{removeButton} = Gtk2::Button->new_from_stock('gtk-remove');
         $tmpWidget = $self->{removeButton};
@@ -868,7 +877,20 @@ use strict;
         bless ($self, $class);
         return $self;
     }
+
+    sub addValues
+    {
+        my ($self, @values) = @_;
     
+        for my $i (0..1)
+        {
+            $values[$i] = $self->{entries}->[$i]->getValue if !$values[$i];
+            $self->{entries}->[$i]->addHistory($values[$i]);
+            $self->{entries}->[$i]->clear;
+        }
+        push @{$self->{list}->{data}}, \@values;
+    }
+
     sub isEmpty
     {
         my $self = shift;
@@ -1056,15 +1078,12 @@ use strict;
     {
 		my $self = shift;
 
-        my $previous = $self->{parent}->getAsHash;
-        my $imagePrefix = $self->{parent}->{parent}->{imagePrefix};
+        my $imagePrefix = $self->{mainParent}->{imagePrefix};
         if ($self->{imageFile} =~ /(\/|\\)$imagePrefix[0-9]*\./)
         {
-            $self->{parent}->{parent}->{items}->markToBeRemoved($self->{imageFile});
+            $self->{mainParent}->{items}->markToBeRemoved($self->{imageFile});
         }
-        $self->setValue('');
-        my $new = $self->{parent}->getAsHash;
-        $self->{parent}->{parent}->{itemsList}->changeCurrent($previous, $new);
+        $self->setValueWithParent('');
     }
 
     sub changeImage
@@ -1077,7 +1096,7 @@ use strict;
         {
             if (! $self->{imageDialog})
             {
-                $self->{imageDialog} = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelImageTitle}, $self->{parent}->{parent}, 'open');
+                $self->{imageDialog} = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelImageTitle}, $self->{mainParent}, 'open');
                 $self->{imageDialog}->setWithImagePreview(1);    
             }
         
@@ -1097,17 +1116,14 @@ use strict;
 
     	if ($fileName ne $self->{imageFile})
         {
-            my $imagePrefix = $self->{parent}->{parent}->{imagePrefix};
+            my $imagePrefix = $self->{mainParent}->{imagePrefix};
             if ($self->{imageFile} =~ /(\/|\\)$imagePrefix[0-9]*\./)
             {
-                $self->{parent}->{parent}->{items}->markToBeRemoved($self->{imageFile});
+                $self->{mainParent}->{items}->markToBeRemoved($self->{imageFile});
             }
         }
-        my $image = $self->{parent}->{parent}->transformPicturePath($fileName);
-        my $previous = $self->{parent}->getAsHash;
-        $self->setValue($image);
-        my $new = $self->{parent}->getAsHash;
-        $self->{parent}->{parent}->{itemsList}->changeCurrent($previous, $new);
+        my $image = $self->{mainParent}->transformPicturePath($fileName);
+        $self->setValueWithParent($image);
     }
     
     sub isEmpty
@@ -1121,6 +1137,22 @@ use strict;
     {
         my ($self, $value) = @_;
         $self->{img}->setValue($value);
+    }
+
+    sub setValueWithParent
+    {
+        my ($self, $value) = @_;
+        if ($self->{isCover})
+        {
+            my $previous = $self->{parent}->getAsHash;
+            $self->setValue($value);
+            my $new = $self->{parent}->getAsHash;
+            $self->{mainParent}->{itemsList}->changeCurrent($previous, $new);
+        }
+        else
+        {
+            $self->setValue($value);
+        }
     }
 
     sub getValue
@@ -1138,7 +1170,7 @@ use strict;
 
     sub new
     {
-        my ($proto, $parent, $img) = @_;
+        my ($proto, $parent, $img, $isCover) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new;
         bless ($self, $class);
@@ -1146,8 +1178,12 @@ use strict;
         $self->add($img);
         $self->{img} = $img;
         $self->set_size_request(130,170);
+        
+        # True if this is the cover used in image mode
+        $self->{isCover} = $isCover;
 
         $self->{parent} = $parent;
+        $self->{mainParent} = $parent->{parent};
         $self->{tooltips} = $parent->{parent}->{tooltips};
 
         $self->{tooltips}->set_tip($self, $parent->{lang}->{PanelImageTip});
@@ -1198,8 +1234,6 @@ use strict;
             $self->changeImage($fileName);
         });
 
-
-
         return $self;
     }
     
@@ -1217,9 +1251,7 @@ use strict;
     sub showImage
     {
         my $self = shift;
-        my $dialog = new GCImageDialog($self->{parent}->{parent}, $self->getValue);
-        $dialog->show;
-        $dialog->destroy;
+        $self->{mainParent}->launch($self->getValue, 'image');
     }
 }
 
@@ -1438,7 +1470,14 @@ use strict;
             $self->{history2}->{$_} = 1 foreach (@{$values->[1]});
         }
     }
-
+    sub set_justify
+    {
+        my ($self, $value) = @_;
+        $self->{label}->set_justify($value);
+        $self->{label}->set_alignment(0.5,0) if $value eq 'center';
+        $self->{label}->set_alignment(1,0) if $value eq 'right';
+    }
+    
     sub AUTOLOAD
     {
         my $self = shift;
@@ -1451,7 +1490,7 @@ use strict;
 
 {
     package GCColorText;
-    
+
     use base "Gtk2::ScrolledWindow";
 
     sub new
@@ -1466,7 +1505,7 @@ use strict;
         $self->set_border_width(0);
         $self->set_shadow_type('none');
         $self->set_policy('automatic', 'automatic');
-        $self->set_size_request(-1,$height);
+        #$self->set_size_request(-1,$height);
         $self->add_with_viewport($self->{label});
         $self->child->set_shadow_type('none');      
         $self->{label}->set_alignment(0,0.5);
@@ -1474,14 +1513,80 @@ use strict;
         $self->{label}->set_padding(5,5);
         $self->{label}->set_justify('fill');
 
+        #$self->signal_connect('size-allocate' => sub {
+        #        $self->resize;
+        #});
+        #$self->unblockResize;
+        
+        my $layout = $self->create_pango_layout('G');
+        my (undef, $rect) = $layout->get_pixel_extents;
+        $self->{em} = 1.5 * $rect->{height};        
+
+        $self->setHeight($height);
+
         return $self;
+    }
+
+    sub blockResize
+    {
+        my $self = shift;
+        $self->signal_handler_disconnect($self->{signalHandler})
+            if $self->{signalHandler};
+    }
+
+    sub unblockResize
+    {
+        my $self = shift;
+        Gtk2->main_iteration while (Gtk2->events_pending);
+        $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
+                $self->resize;
+        });
+    }
+
+    sub resize
+    {
+        my $self = shift;
+        return if !$self->visible || $self->{blockResize};
+        (my $text = $self->{text}) =~ s/(<.*?>)(.*?)(<\/.*?>)/$2/gms;
+        my $before = $1;
+        my $after = $3;
+        $text = GCToScreen::wrapText($self, $text);
+        $self->blockResize;
+        $self->{label}->set_markup($before.$text.$after);
+        $self->unblockResize;
+    }
+
+    sub setMarkup
+    {
+        my ($self, $text) = @_;
+        
+        $text =~ s/&/&amp;/g;
+        $self->{text} = $text;
+        if ($self->{resize})
+        {
+            $self->resize;
+        }
+        else
+        {
+            $self->{label}->set_markup($text);
+        }
+    }
+
+    sub getValue
+    {
+        my $self = shift;
+
+        (my $label = $self->{text}) =~ s/<.*?>(.*?)<\/.*?>/$1/g;
+        return $label;
     }
 
     sub setHeight
     {
         my ($self, $height) = @_;
-    
+        $self->blockResize;
+        $height =~ s/^([0-9]+)em$/$1*$self->{em}/e;
         $self->set_size_request(-1, $height);
+        $self->unblockResize;
     }
 
     sub AUTOLOAD
@@ -1944,15 +2049,6 @@ use strict;
     		addHistoryMenu($self);
         $self->{menuFile}->append($self->{menuHistoryItem});
 
-        $self->{playSeparator} = Gtk2::SeparatorMenuItem->new;
-        $self->{menuFile}->append($self->{playSeparator});
-
-        $self->{play} = Gtk2::ImageMenuItem->new_from_stock('gtk-media-play', $self->{accel});
-        $self->{play}->signal_connect ("activate" => sub {
-            $self->{parent}->playTrailer;
-        });
-        $self->{menuFile}->append($self->{play});
-        
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
 
         my $lend = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuLend});
@@ -2254,7 +2350,6 @@ use strict;
         $self->insert_stock("gtk-find" ,$self->{lang}->{SearchTooltip}, undef, sub {$parent->search('all')}, undef, -1);
         $self->insert_stock("gtk-refresh" ,$self->{lang}->{ToolbarAllTooltip}, undef, sub {$parent->allItems}, undef, -1);
         $self->insert_stock("gtk-execute" ,$self->{lang}->{RandomTooltip}, undef, sub {$parent->randomItem}, undef, -1);
-        $self->{play} = $self->insert_stock("gtk-media-play" ,$self->{lang}->{PlayTooltip}, undef, sub {$parent->playTrailer}, undef, -1);
         $self->append_space;
 
         return $self;

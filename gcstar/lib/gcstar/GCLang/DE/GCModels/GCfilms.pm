@@ -65,17 +65,17 @@
         LendDate => 'verliehen am',
         History => 'Verlauf',
 
-        PanelSeenYes => 'Film bereits gesehen',
-        PanelSeenNo => 'Film noch nicht gesehen',
+        SeenYes => 'Film bereits gesehen',
+        SeenNo => 'Film noch nicht gesehen',
 
         AgeUnrated => 'Unbewertet',
         AgeAll => 'Jedes Alter',
         AgeParent => 'Aufsicht der Eltern',
 
-        GroupMain => 'Wichtigste Felder',
-        GroupInfo => 'Allgemein',
-        GroupDetails => 'Details',
-        GroupLending => 'Verleih',
+        Main => 'Wichtigste Felder',
+        General => 'Allgemein',
+        Details => 'Details',
+        Lending => 'Verleih',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

@@ -180,7 +180,7 @@ http://le-spektre.org',
         'OptionsAutoSave' => 'Auto zapis kolekcji',
         'OptionsSplash' => 'Pokazuj logo przy uruchamianiu',
         'OptionsImagesTitle' => 'Wybierz katalog',
-        'OptionsBrowserTitle' => 'Wybierz program który chcesz używać',
+        'OptionsProgramTitle' => 'Wybierz program który chcesz używać',
 		'OptionsPlugins' => 'Strona do pobierania danych',
 		'OptionsAskPlugins' => 'Pytaj (Wszystkie strony)',
 		'OptionsPluginsMulti' => 'Wiele stron',
@@ -354,4 +354,5 @@ http://le-spektre.org',
         'GenresModify' => 'Edytuj konwersje',
     );
 }
+1;
 1;

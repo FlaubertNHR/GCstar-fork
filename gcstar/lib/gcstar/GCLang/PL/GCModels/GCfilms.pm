@@ -65,17 +65,17 @@
         LendDate => 'Data pożyczenia',
         History => 'Historia wypożyczania',
 
-        PanelSeenYes => 'Przeglądane',
-        PanelSeenNo => 'Nie przeglądane',
+        SeenYes => 'Przeglądane',
+        SeenNo => 'Nie przeglądane',
 
         AgeUnrated => 'Bez ograniczeń wiekowych',
         AgeAll => 'Bez ograniczeń',
         AgeParent => 'Ochrona rodzicielska',
 
-        GroupMain => 'Główne pozycje',
-        GroupInfo => 'Główny',
-        GroupDetails => 'Szczegóły',
-        GroupLending => 'Pożyczanie',
+        Main => 'Główne pozycje',
+        General => 'Główny',
+        Details => 'Szczegóły',
+        Lending => 'Pożyczanie',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

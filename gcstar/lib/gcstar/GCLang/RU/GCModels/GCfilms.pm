@@ -65,17 +65,17 @@
         LendDate => 'С ',
         History => 'История',
 
-        PanelSeenYes => 'Смотрел',
-        PanelSeenNo => 'Не смотрел',
+        SeenYes => 'Смотрел',
+        SeenNo => 'Не смотрел',
 
         AgeUnrated => 'Unbewertet',
         AgeAll => 'Для _Любого возраста',
         AgeParent => 'Под присмотром родителей',
 
-        GroupMain => 'Основное',
-        GroupInfo => 'Общие',
-        GroupDetails => 'Детали',
-        GroupLending => 'На руках',
+        Main => 'Основное',
+        General => 'Общие',
+        Details => 'Детали',
+        Lending => 'На руках',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

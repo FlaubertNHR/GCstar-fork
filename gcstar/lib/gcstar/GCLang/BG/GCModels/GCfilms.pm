@@ -72,10 +72,10 @@
         AgeAll => 'Всички възрасти',
         AgeParent => 'Ръководство на родителя',
 
-        GroupMain => 'Основни',
-        GroupInfo => 'Общи',
-        GroupDetails => 'Детайли',
-        GroupLending => 'Заемане',
+        Main => 'Основни',
+        General => 'Общи',
+        Details => 'Детайли',
+        Lending => 'Заемане',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

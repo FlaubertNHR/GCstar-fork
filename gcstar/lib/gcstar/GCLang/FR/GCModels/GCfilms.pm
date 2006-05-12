@@ -65,17 +65,17 @@
         LendDate => 'Date d\'emprunt',
         History => 'Historique des emprunts',
 
-        PanelSeenYes => 'Vu',
-        PanelSeenNo => 'Non vu',
+        SeenYes => 'Vu',
+        SeenNo => 'Non vu',
 
         AgeUnrated => 'Inconnu',
         AgeAll => 'Aucune restriction',
         AgeParent => 'Accord parental',
 
-        GroupMain => 'Principaux éléments',
-        GroupInfo => 'Fiche du film',
-        GroupDetails => 'Détails',
-        GroupLending => 'Emprunts',
+        Main => 'Principaux éléments',
+        General => 'Fiche du film',
+        Details => 'Détails',
+        Lending => 'Emprunts',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

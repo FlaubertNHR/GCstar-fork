@@ -179,13 +179,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isOrig})
             {
-                $self->{curInfo}->{orig} = $origtext
+                $self->{curInfo}->{original} = $origtext
                     if $origtext !~ /\(/;
                 $self->{isOrig} = 0;   
             }
             elsif ($self->{isCountry})
             {
-                $self->{curInfo}->{nat} .= $self->{curInfo}->{nat} ? ", " . $origtext : $origtext;
+                $self->{curInfo}->{country} .= $self->{curInfo}->{country} ? ", " . $origtext : $origtext;
                 $self->{isCountry} = 0;
             }
             elsif ($self->{isGenre})

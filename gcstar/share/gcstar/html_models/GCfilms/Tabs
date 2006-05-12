@@ -209,8 +209,8 @@ h3 {
    <dd>$$DIRECTOR$$</dd>
    <dt>$$TIME_LABEL$$</dt>
    <dd>$$TIME$$</dd>
-   <dt>$$TYPE_LABEL$$</dt>
-   <dd>$$TYPE$$</dd>
+   <dt>$$GENRE_LABEL$$</dt>
+   <dd>$$GENRE$$</dd>
    <dt>$$ACTORS_LABEL$$</dt>
    <dd>$$ACTORS$$</dd>
   </dl>
@@ -221,9 +221,9 @@ h3 {
    <dt>$$RATING_LABEL$$</dt>
    <dd><div class="note$$RATING$$">$$RATING$$/10</div></dd>
    <dt>$$FORMAT_LABEL$$</dt>
-   <dd>$$FORMAT$$</dd>
-   <dt>$$NUMBER_LABEL$$</dt>
-   <dd>$$NUMBER$$</dd>
+   <dd>$$FORMAT$$ ($$NUMBER$$)</dd>
+   <dt>$$AUDIO_LABEL$$</dt>
+   <dd>$$AUDIO$$</dd>
    <dt>$$BORROWER_LABEL$$</dt>
    <dd>$$BORROWER$$</dd>
   </dl>

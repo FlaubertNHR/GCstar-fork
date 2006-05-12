@@ -55,7 +55,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{itemsList}[$self->{itemIdx}]->{'actors'} =~ s/, $// if $self->{itemIdx} >= 0;
                     $self->{itemIdx}++;
                     $self->{isMember} = 0;
-                    $self->{itemsList}[$self->{itemIdx}]->{'url'} = $url;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                     $self->{itemsList}[$self->{itemIdx}]->{'actors'} = '';
                 }
                 elsif ($attr->{title} eq 'Filmography')

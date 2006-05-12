@@ -88,7 +88,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
             $self->{about}->set_transient_for($parent);
             $self->{about}->set_url_hook( sub {
                 my ($widget, $url) = @_;
-    	        $self->{parent}->openUrl($url);
+    	        $self->{parent}->launch($url, 'url');
             });
 
             if (-f $logoFile)
@@ -136,7 +136,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     	    $button->signal_connect('clicked', sub {
     	        my ($widget, $parent) = @_;
     	        (my $url = $widget->get_label) =~ s/^_//;
-    	        $parent->openUrl($url);
+    	        $parent->launch($url, 'url');
     	    }, $parent);
        	    my $labelDesign = Gtk2::Label->new($parent->{lang}->{AboutDesign});
     	    my $designButton = Gtk2::Button->new_with_mnemonic('http://www.le-spektre.org/');
@@ -144,7 +144,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     	    $designButton->signal_connect('clicked', sub {
     	        my ($widget, $parent) = @_;
     	        (my $url = $widget->get_label) =~ s/^_//;
-    	        $parent->openUrl($url);
+    	        $parent->launch($url, 'url');
     	    }, $parent);
     
     	    $self->vbox->set_homogeneous(0);
@@ -860,7 +860,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
         my $data = $self->{parent}->{parent}->{items};
         my $model = $data->{model};
-        my $groups = $model->{groups};
+        my $groups = $model->getGroups;
         while (my ($key, $value) = each %{$data->{fieldsInfo}})
         {
             my $displayed = $model->getDisplayedText($groups->{$value->{group}}->{label})
@@ -903,6 +903,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         eval { my $dialog = new Gtk2::FileChooserDialog($title, $parent, $action) };
         if ($@)
         {
+            print "Errors : $@\n";
             $self->{dialog}  = new Gtk2::FileSelection($title);
             $self->{dialog}->main_vbox->show_all;
             my @vboxChildren = $self->{dialog}->main_vbox->get_children;

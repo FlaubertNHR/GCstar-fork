@@ -143,11 +143,11 @@ use strict;
             $i++;
         }
 
-        foreach (keys %{$self->{model}->{groups}})
+        foreach (@{$self->{model}->{groups}})
         {
             push @$result, {
-                title => $self->{model}->getDisplayedText($self->{model}->{groups}->{$_}->{label}),
-                items => $groups{$_}
+                title => $self->{model}->getDisplayedText($_->{label}),
+                items => $groups{$_->{id}}
             };
         }
         
@@ -205,7 +205,7 @@ use strict;
         my $info = $self->{itemArray}[$self->{currentItem}];
         
         my $previous = {$idField => $previousId};
-        for my $field (keys %{$info})
+        for my $field (@{$self->{fields}})
         {
             next if $field eq $idField;
             $previous->{$field} = $info->{$field};
@@ -213,6 +213,7 @@ use strict;
             {
                 $self->{panel}->{$field}->addHistory;
             }
+
             $info->{$field} = $self->{panel}->$field;
             $self->{parent}->{menubar}->checkFilter($field);
         }

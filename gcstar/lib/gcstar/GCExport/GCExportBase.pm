@@ -143,38 +143,10 @@ use GCExportImport;
         my $self = shift;
         return $self->{saved}->{image};
     }
-    
-#    sub initLists
-#    {
-#        my $self = shift;
-#
-#        $self->{lists} = [];
-#
-#        foreach (@{$self->{options}->{itemsContainer}->{fields}})
-#        {
-#            push @{$self->{lists}}, $_
-#                if ($self->{options}->{itemsContainer}->{fieldsInfo}->{$_}->{isList});
-#        }
-#    }
-    
-#    sub cleanLists
-#    {
-#        my ($self, $info) = @_;
-#        
-#        foreach (@{$self->{lists}})
-#        {
-#            $self->{saved}->{$_} = $info->{$_};
-#            $info->{$_} =~ s/,*$//;
-#        }
-#    }
 
     sub restoreInfo
     {
         my ($self, $info) = @_;
-
-#        $info->{audio} = $info->{audioEncoding};
-#        delete $info->{audioEncoding};
-#        delete $info->{year};
 
         foreach (keys %{$self->{saved}})
         {
@@ -190,7 +162,6 @@ use GCExportImport;
         $self->{saved} = {};
 
         $self->{options} = $options;
-#        $self->initLists;
 
         $options->{file} .= $self->getSuffix
             if ($self->getSuffix) 
@@ -229,12 +200,6 @@ use GCExportImport;
             {
                 $item->{$pic} = $self->duplicatePicture($item, $pic, $self->{dirName});
             }
-
-#            $self->cleanLists($item);
-
-            #$movie->{audioEncoding} = $movie->{audio};
-            #$movie->{audio} =~ s/;.*?(,|$)/$1/g;
-            #$movie->{year} = GCUtils::extractYear($movie->{date});
 
             $body .= $self->getItem($item, $idx);
 

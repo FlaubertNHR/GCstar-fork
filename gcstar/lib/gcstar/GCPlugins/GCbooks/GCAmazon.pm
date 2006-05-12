@@ -50,7 +50,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 if (($attr->{href} =~ /http\:\/\/images\.amazon\.com\/images\/P\/([0-9A-Z]*)\.[0-9]{2}\.LZZZZZZZ\.jpg/) && ($attr->{class} eq "tiny"))
                 {
                     $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{"url"} = '/exec/obidos/ASIN/' . $1;
+                    $self->{itemsList}[0]->{url} = '/exec/obidos/ASIN/' . $1;
                 }
             }
             return;
@@ -66,7 +66,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
                     $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{"url"} = $url;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                 }
             }
             elsif ($tagname eq "div")

@@ -72,10 +72,10 @@
         AgeAll => 'Pro všechny',
         AgeParent => 'Pod dozorem rodičů',
 
-        GroupMain => 'Hlavní položky',
-        GroupInfo => 'Hlavní',
-        GroupDetails => 'Detaily',
-        GroupLending => 'Zápůjčky',
+        Main => 'Hlavní položky',
+        General => 'Hlavní',
+        Details => 'Detaily',
+        Lending => 'Zápůjčky',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

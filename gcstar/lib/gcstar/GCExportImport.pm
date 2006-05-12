@@ -145,6 +145,7 @@ use Gtk2;
                     $options{file} = $file;
                     $options{lang} = $self->{parent}->{lang};
                     $options{fields} = $self->{fields};
+                    $options{fieldsInfo} = $self->{parent}->{items}->{fieldsInfo};
                     $options{originalList} = $self->{parent}->{items};
                     $options{parent} = $self->{parent};
                     

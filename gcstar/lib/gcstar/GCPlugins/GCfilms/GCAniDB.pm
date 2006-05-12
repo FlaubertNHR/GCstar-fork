@@ -44,7 +44,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if ($attr->{href} =~ m/animedb\.pl\?show=animeatt&aid=([0-9]*)/)
                 {
                     $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{"url"} = "animedb\.pl\?show=anime&aid=" . $1;
+                    $self->{itemsList}[0]->{url} = "animedb\.pl\?show=anime&aid=" . $1;
                 }
             }
             return;
@@ -58,8 +58,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
-                    $self->{itemIdx}++ if ($self->{itemIdx} < 0) || ($attr->{href} ne $self->{itemsList}[$self->{itemIdx}]->{"url"});
-                    $self->{itemsList}[$self->{itemIdx}]->{'url'} = $attr->{href};
+                    $self->{itemIdx}++ if ($self->{itemIdx} < 0) || ($attr->{href} ne $self->{itemsList}[$self->{itemIdx}]->{url});
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 }
             }
             elsif ($tagname eq "td")

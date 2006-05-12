@@ -1187,23 +1187,33 @@ my $VERSION = '6.0';
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 
-        $self->openUrl('http://home.gna.org/gcfilms/doc');
+        $self->launch('http://home.gna.org/gcfilms/doc', 'url');
     }
 
-    sub openUrl
+    sub launch
     {
-        my ($self, $url) = @_;
-
-        return if !$url;
-
-        my $command = $self->{options}->browser.' "'.$url.'"';
+        my ($self, $file, $format) = @_;
+        
+        # For image, we have an internal viewer
+        if ($format eq 'image')
+        {
+            my $dialog = new GCImageDialog($self, $file);
+            $dialog->show;
+            $dialog->destroy;
+            return;
+        }
+        
+        # For the other ones, we use external programs
+        my $command;
+        $command = $self->{options}->browser if $format eq 'url';
+        $command = $self->{options}->player if $format eq 'video';
+        $command .= ' "'.$file.'"';
         if ($^O =~ /win32/i)
         {
             system "start $command";
         }
         else
         {
-            #$command =~ s/&/\\&/g;
             system "$command &";
         }
     }
@@ -1215,53 +1225,6 @@ my $VERSION = '6.0';
         my $infoExtractor = new GCVideoInfo($file);
         $self->getDialog('Extract')->setInfo($infoExtractor->getInfo, $panel);
         $self->getDialog('Extract')->show;
-    }
-
-    sub playTrailer
-    {
-        my ($self, $url) = @_;
-
-        $url = $self->{panel}->trailer
-            if $url == undef;
-        return if !$url;
-
-        my $command = $self->{options}->player.' "'.$url.'"';
-        if ($^O =~ /win32/i)
-        {
-            system "start $command";
-        }
-        else
-        {
-            system "$command &";
-        }
-    }
-
-    sub enablePlay
-    {
-        my ($self, $enable) = @_;
-
-        $self->{toolbar}->{play}->set_sensitive($enable);
-        $self->{menubar}->{play}->set_sensitive($enable);
-        $self->{panel}->{trailerExtract}->set_sensitive($enable)
-            if $self->{panel}->{trailerExtract};
-    }
-    
-    sub showPlay
-    {
-        my ($self, $show) = @_;
-
-        if ($show)
-        {
-            $self->{toolbar}->{play}->show;
-            $self->{menubar}->{play}->show;
-            $self->{menubar}->{playSeparator}->show;
-        }
-        else
-        {
-            $self->{toolbar}->{play}->hide;
-            $self->{menubar}->{play}->hide;
-            $self->{menubar}->{playSeparator}->hide;
-        }
     }
 
     sub setStatus
@@ -1647,7 +1610,6 @@ my $VERSION = '6.0';
             $self->{hasPluginsPictures} = 1 if $#pics > 0;
         }
 
-        GCLang::loadLangs;
         $self->{lang} = $GCLang::langs{$self->{options}->lang};
         GCLang::addGeneratedStrings($self->{lang}, $self->{hasPictures});
 
@@ -1941,7 +1903,6 @@ my $VERSION = '6.0';
         {
             $self->{panel} = new GCReadOnlyPanel($self, $self->{options}, $panelInfo);
         }
-        $self->enablePlay(0);        
     }
 
     sub changePanel
@@ -2160,7 +2121,6 @@ my $VERSION = '6.0';
                        || ($self->{items}->{selectToIdArray} && (! scalar @{$self->{items}->{selectToIdArray}}));
 
         $self->{panel}->setShowOption($self->getDialog('DisplayOptions')->{show}, $hasToShow);
-        $self->showPlay($self->getDialog('DisplayOptions')->{show}->{trailer});
     }
     
     sub loadPrevious

@@ -148,7 +148,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
 			if ($self->{isID})
 			{
-				$self->{itemsList}[$self->{itemIdx}]->{"url"} = "http://www.dvdfr.com/api/dvd.php?id=$origtext";
+				$self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.dvdfr.com/api/dvd.php?id=$origtext";
 				$self->{isID} = 0;
 			}
 			elsif ($self->{isDirector})
@@ -197,7 +197,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			}
 			elsif ($self->{insideURL})
 			{
-				$self->{curInfo}->{url} = $origtext;
+				$self->{curInfo}->{$self->{urlField}} = $origtext;
 				$self->{insideURL} = 0;
 			}
 			elsif ($self->{insideTitleFR})
@@ -320,7 +320,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $url) = @_;
         
         $url =~ s/\/dvd\//\/api\//;
-        
+
         return $url;
     }
 

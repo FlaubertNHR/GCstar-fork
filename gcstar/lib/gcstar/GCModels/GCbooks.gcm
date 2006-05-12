@@ -10,7 +10,7 @@
 			<id>id</id>
 			<title>title</title>
 			<cover>image</cover>
-			<url>url</url>
+			<url>webPage</url>
 			<borrower active="true">
 				<name>borrower</name>
 				<date>lendDate</date>
@@ -46,10 +46,10 @@
 		</values>
 	</options>
 	<groups>
-		<group id="main" label="GroupMain"/>
-		<group id="info" label="GroupInfo"/>
-		<group id="details" label="GroupDetails"/>
-		<group id="lending" label="GroupLending"/>
+		<group id="main" label="Main"/>
+		<group id="info" label="General"/>
+		<group id="details" label="Details"/>
+		<group id="lending" label="Lending"/>
 	</groups>
 	<fields>
 		<field value="id"
@@ -257,7 +257,7 @@
 				<item type="special" for="searchButton"/>
 			</item>
 			<item type="notebook" expand="true">
-				<item type="tab" value="info" title="GroupInfo">
+				<item type="tab" value="info" title="General">
 					<item type="line">
 						<item type="label" for="original"/>
 						<item type="value" for="original" expand="true"/>
@@ -287,7 +287,7 @@
 						<item type="value" for="synopsis" row="1" col="1" expand="true"/>
 					</item>
 				</item>
-				<item type="tab" value="details" title="GroupDetails">
+				<item type="tab" value="details" title="Details">
 					<item type="table" rows="5" cols="6">
 						<item type="value" for="seen" row="0" col="0" colspan="2"/>
 						<item type="label" for="rating" row="0" col="2" width="3"/>
@@ -318,7 +318,7 @@
 						<item type="value" for="comment" expand="true"/>
 					</item>
 				</item>
-				<item type="tab" value="lending" title="GroupLending">
+				<item type="tab" value="lending" title="Lending">
 					<item type="table" row="2" col="4">
 						<item type="label" for="borrower" row="0" col="0"/>
 						<item type="value" for="borrower" row="0" col="1"/>
@@ -392,7 +392,7 @@
 				<item type="value" for="comment" row="2" col="1" expand="true"/>
 			</item>
 			<item type="line">
-				<item type="frame" value="lending" title="GroupLending" row="2" col="4" expand="true">
+				<item type="frame" value="lending" title="Lending" row="2" col="4" expand="true">
 					<item type="label" for="borrower" row="0" col="0"/>
 					<item type="value" for="borrower" row="0" col="1"/>
 					<item type="special" for="mailButton" row="0" col="2"/>
@@ -445,7 +445,7 @@
 					<item type="label" for="comment" row="3" col="0"/>
 					<item type="value" for="comment" row="3" col="1" height="100"/>
 				</item>
-				<item type="expander" title="GroupDetails">
+				<item type="expander" title="Details">
 					<item type="table" row="7" col="2" expand="true">
 						<item type="label" for="format" row="0" col="0"/>
 						<item type="formatted" name="fullformat" value="%format% (%number%)" row="0" col="1" expand="true"/>

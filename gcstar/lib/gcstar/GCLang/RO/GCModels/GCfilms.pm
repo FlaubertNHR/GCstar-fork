@@ -65,17 +65,17 @@
         LendDate => 'Din data',
         History => 'Istoric împrumuturi',
 
-        PanelSeenYes => 'Vizionat',
-        PanelSeenNo => 'Nevizionat',
+        SeenYes => 'Vizionat',
+        SeenNo => 'Nevizionat',
 
         AgeUnrated => 'Neevaluat',
         AgeAll => 'Toate vârstele',
         AgeParent => 'Acord parental',
 
-        GroupMain => 'Elemente principale',
-        GroupInfo => 'General',
-        GroupDetails => 'Detalii',
-        GroupLending => 'Împrumuturi',
+        Main => 'Elemente principale',
+        General => 'General',
+        Details => 'Detalii',
+        Lending => 'Împrumuturi',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

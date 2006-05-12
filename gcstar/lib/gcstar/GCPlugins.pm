@@ -626,7 +626,7 @@ sub loadPlugins
         
             foreach (keys %{$info})
             {
-                next if $_ eq 'url';
+                next if $_ eq $self->{parent}->{items}->{urlField};
                 (my $tmp = $info->{$_}) =~ s/\n/ /g;
                 $tmp =~ s/(.{50}).*/$1.../m;
                 #Special values for age
@@ -677,22 +677,12 @@ sub loadPlugins
         Gtk2->main_iteration while (Gtk2->events_pending);
         my $tmpFile = mktemp('/tmp/gcstarXXXXXX');
         
-        my $dialog = new Gtk2::Dialog($self->{parent}->{lang}->{ImportViewPicture},
-                                                       $self,
-                                                       [qw/modal destroy-with-parent/],
-                                                       'gtk-ok' => 'ok',
-                                             );
-                                             
         my $browser = LWP::UserAgent->new;
         $browser->proxy(['http'], $self->{parent}->{options}->proxy);
         $browser->agent($self->{parent}->{agent});
         $browser->get($self->{info}->{$field}, ':content_file' => $tmpFile);
-        my $image = Gtk2::Image->new_from_file($tmpFile);
-        $dialog->vbox->pack_start($image,0,0,0);
-        $dialog->vbox->show_all;
         $self->window->set_cursor(Gtk2::Gdk::Cursor->new('left_ptr'));
-        $dialog->run;
-        $dialog->destroy;
+        $self->{parent}->launch($tmpFile, 'image');
         unlink $tmpFile;
     }
     
@@ -711,6 +701,17 @@ sub loadPlugins
         my $response = $self->run;
         $self->hide;
         return ($response eq 'ok');
+    }
+
+    sub createItem
+    {
+        my ($self, $field, $row) = @_;
+        my $fieldsInfo = $self->{parent}->{items}->{fieldsInfo};
+        $self->{$field.'Cb'} = new Gtk2::CheckButton($self->{parent}->{model}->getDisplayedText($fieldsInfo->{$field}->{label}));
+        $self->{$field} = new Gtk2::Entry;
+        $self->{$field}->set_editable(0);
+        $self->{table}->attach($self->{$field.'Cb'}, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
+        $self->{table}->attach($self->{$field}, 1, 2, $row, $row + 1, ['fill', 'expand'], 'fill', 0, 0);
     }
 
     sub new
@@ -739,23 +740,29 @@ sub loadPlugins
         my $row = 0;
         
         my $fieldsInfo = $self->{parent}->{items}->{fieldsInfo};
-        foreach my $field(@{$self->{parent}->{items}->{fields}})
+        my @picFields;
+        my $field;
+        foreach $field(@{$self->{parent}->{items}->{fields}})
         {
             next if $fieldsInfo->{$field}->{imported} ne 'true';
             next if ($fieldsInfo->{$field}->{type} eq 'url');
-            $self->{$field.'Cb'} = new Gtk2::CheckButton($self->{parent}->{model}->getDisplayedText($fieldsInfo->{$field}->{label}));
-            $self->{$field} = new Gtk2::Entry;
-            $self->{$field}->set_editable(0);
-            $self->{table}->attach($self->{$field.'Cb'}, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-            $self->{table}->attach($self->{$field}, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
             if ($fieldsInfo->{$field}->{type} eq 'image')
             {
-                $self->{imagesButton}->{$field} = new Gtk2::Button($parent->{lang}->{ImportViewPicture});
-                $self->{imagesButton}->{$field}->signal_connect('clicked' => sub {
-                    $self->showImage($field);
-                });
-                $self->{table}->attach($self->{imagesButton}->{$field}, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
+                push @picFields, $field;
+                next;
             }
+            $self->createItem($field, $row);
+            $row++;
+        }
+        
+        foreach $field(@picFields)
+        {
+            $self->createItem($field, $row);
+            $self->{imagesButton}->{$field} = new Gtk2::Button($parent->{lang}->{ImportViewPicture});
+            $self->{imagesButton}->{$field}->signal_connect('clicked' => sub {
+                $self->showImage($field);
+            });
+            $self->{table}->attach($self->{imagesButton}->{$field}, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
             $row++;
         }
 
@@ -769,7 +776,7 @@ sub loadPlugins
                     $_->set_active(1) if $_->get_name eq 'GtkCheckButton';
                 }
         });
-        $self->{table}->attach($button1, 0, 1, $row, $row + 1, 'expand', 'fill', 0, 0);
+        $self->{table}->attach($button1, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
         $row++;
         my $button2 = new Gtk2::Button($parent->{lang}->{ImportSelectNone});
         $button2->signal_connect('clicked' => sub {
@@ -779,7 +786,7 @@ sub loadPlugins
                     $_->set_active(0) if $_->get_name eq 'GtkCheckButton';
                 }
         });
-        $self->{table}->attach($button2, 0, 1, $row, $row + 1, 'expand', 'fill', 0, 0);
+        $self->{table}->attach($button2, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
 
 
         my $scrollPanelList = new Gtk2::ScrolledWindow;

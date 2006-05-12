@@ -24,6 +24,7 @@ package GCUtils;
 
 use strict;
 use Exporter;
+use Gtk2;
 
 use base 'Exporter';
 our @EXPORT_OK = qw(glob);
@@ -38,6 +39,50 @@ sub glob
         $pattern = '"'.$pattern.'"' if $pattern =~ / /;
     }
     return glob "$pattern";
+}
+
+{
+    package GCToScreen;
+
+    use Text::Wrap;
+
+    sub singleList
+    {
+        my $value = shift;
+        $value =~ s/,*$//;
+        $value =~ s/,([^ ])/, $1/g;
+        return $value;
+    }
+
+    sub doubleList
+    {
+        my $value = shift;
+        $value =~ s/;(.*?)(,|$)/ ($1)$2/g;
+        $value =~ s/,([^ ])/, $1/g;
+        $value =~ s/ \(\)//g;
+        return $value;
+    }
+    
+    sub wrapText
+    {
+        my ($widget, $text) = @_;
+        my $width = $widget->allocation->width;
+        $width -= 30;
+        (my $oneline = $text) =~ s/\n/ /gm;
+        my $layout = $widget->create_pango_layout($oneline);
+        my (undef, $rect) = $layout->get_pixel_extents;
+        my $textWidth = $rect->{width};
+        my $lines = $textWidth / $width;
+        $lines = 1 if $lines <= 0;
+        my $columns = length($text) / $lines;
+        #print "Length : ",length($text),"; TextWidth : $textWidth;  Width : $width; Lines : $lines; ","\n";
+        use integer;
+        $Text::Wrap::columns = $columns - 5;
+        $Text::Wrap::columns = 1 if $Text::Wrap::columns <= 0;
+        no integer;
+        $text = Text::Wrap::wrap('', '', $text);
+        return $text;        
+    }
 }
 
 sub round 
@@ -195,7 +240,6 @@ sub inArrayTest
     return 0;
 }
 
-use Gtk2;
 my $rc_style = Gtk2::RcStyle->new;
 
 sub setWidgetPixmap

@@ -46,7 +46,8 @@ use strict;
 
         $self->{expanders} = [];
         $self->{formatted} = [];
-        #Stores for each fields the formatted label which depends on it
+        #Stores for each fields the widgets which depends on it
+        # (used for formatted and launcher)
         $self->{dependencies} = {};
 
         $self->{parent} = $parent;
@@ -111,7 +112,7 @@ use strict;
             push @{$self->{toDestroy}}, $self->{$_.'Label'};
         }
         $self->createSpecial;
-        #$self->createAllLayout($self->{options});
+
         $self->{displayedValues} = {};
         $self->createLayout($self->{layout}, $self->{layoutBox});
 
@@ -368,6 +369,13 @@ use strict;
         my ($self, $widget, $name, $style) = @_;
     }
     
+    sub getWidget
+    {
+        my ($self, $field, $info) = @_;
+    
+        return $self->{$field};
+    }
+    
     sub createLayout
     {
         my ($self, $xml, $container, $parent, $noTab) = @_;
@@ -396,7 +404,7 @@ use strict;
             }
             elsif ($_->{type} eq 'value')
             {
-                $widget = $self->{$_->{for}};
+                $widget = $self->getWidget($_->{for}, $_);
                 $widget->setWidth($_->{width}) if $_->{width};
                 $widget->setHeight($_->{height}) if $_->{height};
                 $self->{displayedValues}->{$_->{for}} = $_->{values} if $_->{values};
@@ -409,6 +417,16 @@ use strict;
             {
                 $widget = $self->{$_->{for}};
                 $widget->{param} = $_->{param};
+            }
+            elsif ($_->{type} eq 'launcher')
+            {
+                $widget = Gtk2::Button->new_from_stock('gtk-media-play');
+                my $valueWidget = $self->{$_->{for}};
+                my $format = $self->{data}->{fieldsInfo}->{$_->{for}}->{format};
+                $widget->signal_connect('clicked' => sub {
+                    $self->{parent}->launch($valueWidget->getValue, $format);
+                });
+                push @{$self->{dependencies}->{$_->{for}}}, $widget;
             }
             elsif ($_->{type} eq 'line')
             {
@@ -532,7 +550,6 @@ use strict;
     use base 'GCItemPanel';
 
     use File::Basename;
-    use Text::Wrap;
 
     sub new
     {
@@ -592,7 +609,7 @@ use strict;
             m/^(.*?)\s*=\s*(.*)$/;
             my $item = $1;
             (my $value = $2) =~ s/^"(.*?)"$/$1/;
-            $item =~ /(.*?)(Bg|Color|Style)/;
+            $item =~ /(.*?)(Bg|Color|Style|Justify)/;
             my $comp = $1;
             my $style = lc $2;
             $self->{styles}->{$comp}->{$style} = $value;
@@ -611,75 +628,6 @@ use strict;
 	{
         my $self = shift;
 	}
-   
-#    sub setShowOption
-#    {
-#        my ($self, $show, $hasToShow) = @_;
-#       
-#        #return;
-#       
-#        return if ! $self->initShow($show, $hasToShow);
-#
-#         my %parentsToHide;
-#        foreach (keys %{$show})
-#        {
-#            $self->{$_.'Label'}->hide if (! $show->{$_}) && ($self->{$_.'Label'});
-#            my $widget = $self->{$_};
-#            if ($widget)
-#            {
-#                if ($show->{$_})
-#                {
-#                    $parentsToHide{$widget->{realParent}} = 0;
-#                }
-#                else
-#                {
-#                    $widget->hide;
-#                    $parentsToHide{$widget->{realParent}} = $widget->{realParent} if ! exists $parentsToHide{$widget->{realParent}};
-#                }
-#            }
-#        }
-#
-#        foreach (keys %parentsToHide)
-#        {
-#            $parentsToHide{$_}->hide if $parentsToHide{$_};
-#        }
-#        return;
-#
-#        foreach (keys %{$show})
-#        {
-#            $self->{$_.'Label'}->hide if (! $show->{$_}) && ($self->{$_.'Label'});
-#            $self->{$_}->hide if (! $show->{$_}) && ($self->{$_});
-#            $self->{'scroll'.$_}->hide if (! $show->{$_}) && $self->{items}->{$_}->[6];
-#        }
-#
-#        $self->{tables}->{history}->hide if (! $show->{history});
-#
-#        my $showExpander = 0;
-#        my @children = $self->{tables}->{perso}->get_children;
-#        foreach (@children)
-#        {
-#            next if $_->get_name =~ /^fillLabel/;
-#            if ($_->visible)
-#            {
-#                $showExpander = 1;
-#                last;
-#            }
-#        }
-#        $self->{expanderPerso}->visible($showExpander);
-#        
-#        $showExpander = 0;
-#        @children = $self->{tables}->{lending}->get_children;
-#        foreach (@children)
-#        {
-#            next if $_->get_name =~ /^fillLabel/;
-#            if ($_->visible)
-#            {
-#                $showExpander = 1;
-#                last;
-#            }
-#        }
-#        $self->{expanderLending}->visible($showExpander);
-#    }
 
     sub getValues
     {
@@ -698,56 +646,6 @@ use strict;
     {
         my ($self, $values) = @_;
     }
-
-#    sub setHistory
-#    {
-#        my ($self, $values) = @_;
-#    }
-
-#    sub trailer
-#    {
-#        my $self = shift;
-#
-#        if (@_)
-#        {
-#            my $value = shift;
-#            $self->{parent}->enablePlay($value ? 1 : 0);
-#            $self->{trailerValue} = $value;
-#        }
-#        else
-#        {
-#            return $self->{trailerValue};
-#        }
-#    }
-
-    sub webPage
-    {
-        my $self = shift;
-
-        if (@_)
-        {
-            my $value = shift;
-            $self->{urlValue} = $value;
-        }
-        else
-        {
-            return $self->{urlValue};
-        }
-    }
-
-#    sub image
-#    {
-#        my $self = shift;
-#
-#        if (@_)
-#        {
-#            $self->{image}->setValue(shift);
-#        }
-#        else
-#        {
-#            return $self->{image}->getValue;
-#        }
-#    }
 
     sub history
     {
@@ -841,10 +739,10 @@ use strict;
             $widget->modify_bg('normal', $self->{styles}->{$style}->{bg});
         }
 
-        if ($widget->isa('GCColorLabel'))
+        if ($widget->isa('GCColorLabel') || $widget->isa('GCColorText'))
         {
-            $widget->set_alignment(0.5,0.5) if ($style);
-            $widget->set_alignment(0.5,0) if ($style eq 'subheader');
+            my $justify = $self->{styles}->{$style}->{justify};
+            $widget->set_justify($justify) if $justify;
         }
     }
     
@@ -854,9 +752,9 @@ use strict;
         
         my $widget;
         
-        if ($info->{type} eq 'long text')
+        if (($info->{type} eq 'long text') || ($info->{type} eq 'text list'))
         {
-            $widget = new GCColorText($self->{styles}->{field}->{bg}, $info->{height});
+            $widget = new GCColorText($self->{styles}->{field}->{bg}, 0);
             $self->{style}->{$info->{value}} = 'field';
         }
         elsif ($info->{type} eq 'image')
@@ -893,26 +791,37 @@ use strict;
             $widget->set_padding(5,5);
             $widget->set_justify('fill');
         }
-        
+        $widget->{name} = $info->{value};        
+        return $widget;
+    }
+
+    sub getWidget
+    {
+        my ($self, $field, $info) = @_;
+
+        my $widget = $self->{$field};
+        if ($widget->isa('GCColorLabel') && $info->{height})
+        {
+            my $style = $info->{style};
+            $style = 'field' if !$style;
+            $widget = new GCColorText($self->{styles}->{$style}->{bg}, 0);
+            $widget->{name} = $self->{$field}->{name};
+            $self->{$field} = $widget;
+        }
+
         return $widget;
     }
 
     sub prepareSingleList
     {
         my ($self, $value) = @_;
-        $value =~ s/,*$//;
-        $value =~ s/,([^ ])/, $1/g;
-        return $value;
+        return GCToScreen::singleList($value);
     }
 
     sub prepareDoubleList
     {
         my ($self, $value) = @_;
-
-        $value =~ s/;(.*?)(,|$)/ ($1)$2/g;
-        $value =~ s/,([^ ])/, $1/g;
-        $value =~ s/ \(\)//g;
-        return $value;
+        return GCToScreen::doubleList($value);
     }
     
     sub prepareBorrower
@@ -920,6 +829,7 @@ use strict;
         my ($self, $value) = @_;
 
         $value = $self->{lang}->{PanelNobody} if $value eq 'none';
+        $value = $self->{lang}->{PanelUnknown} if $value eq 'unknown';
         return $value;
     }
 
@@ -949,12 +859,6 @@ use strict;
             {
                 $text = $self->{model}->getDisplayedValue($self->{displayedValues}->{$name}, $text);
             }
-
-#            if ($self->{items}->{$name}->[6])
-#            {
-                $Text::Wrap::columns = 100;
-                $text =  wrap('', '', $text);
-#            }
             
             $self->{$name}->setMarkup("<span ".
                                        $self->{styles}->{$self->{style}->{$name}}->{style}.
@@ -1076,6 +980,7 @@ use strict;
         # TODO Lock specials
         $self->{searchButton}->set_sensitive(!$locked);
         $self->{mailButton}->set_sensitive(!$locked);
+        $self->{deleteButton}->set_sensitive(!$locked);
     }
     
     sub setShowOptionForSpecials
@@ -1139,38 +1044,6 @@ use strict;
        $self->{parent}->deleteCurrentItem;
     }
 
-    sub setBrowser
-    {
-        my ($self, $cmd) = @_;
-
-        $self->{browser} = $cmd;
-    }
-
-    sub viewItemPage
-    {
-        my ($widget, $self) = @_;
-        $self->{parent}->openUrl($self->url);
-    }
-
-    sub changeTrailer
-    {
-		my $self = shift;
-
-        if (! $self->{trailerDialog})
-        {
-            $self->{trailerDialog} = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelTrailerTitle}, $self->{parent}, 'open');
-        }
-
-		$self->{trailerDialog}->set_filename($self->{trailer}->get_text);
-		my $response = $self->{trailerDialog}->run;
-		if ($response eq 'ok')
-		{
-	        $self->{trailer}->set_text($self->{trailerDialog}->get_filename);
-        }
-        $self->{trailerDialog}->hide;
-        $self->showMe;
-    }
-
     sub history
     {
         my $self = shift;
@@ -1199,167 +1072,6 @@ use strict;
         }
     }
 
-#    sub genre
-#    {
-#        return;
-#    
-#        my $self = shift;
-#        if (@_)
-#        {
-#            $_ = shift;
-#            my @styles = split m/,/;
-#            my @stylesLists = @{$self->{genre}};
-#            my $style;
-#            foreach $style (@stylesLists)
-#            {
-#                my @children = $style->get_children;
-#                my $genre = shift @styles;
-#                $genre =~ s/^\s*//;
-#                $children[0]->set_text($genre);
-#            }
-#        }
-#        else
-#        {
-#            my $result = '';
-#            my @stylesLists = @{$self->{genre}};
-#            my $style;
-#            foreach $style (@stylesLists)
-#            {
-#                my @children = $style->get_children;
-#                $result .= $children[0]->get_text if @children[0];
-#                $result .= ',';
-#            }
-#            return $result;
-#        }
-#    }
-
-#    sub audio
-#    {
-#        my $self = shift;
-#        if (@_)
-#        {
-#            $_ = shift;
-#            @{$self->{audioList}->{data}} = ();
-#            my @audios = split m/,/;
-#
-#            foreach my $info(@audios)
-#            {
-#                my @track = split m/;/, $info;
-#                push @{$self->{audioList}->{data}}, \@track;
-#            }
-#            $self->refreshExpanderLang(0);
-#        }
-#        else
-#        {
-#            my $result = '';
-#
-#            foreach (@{$self->{audioList}->{data}})
-#            {
-#                $result .= join ';', @$_;
-#                $result .= ',';
-#            }
-#
-#            return $result;
-#        }
-#    }
-
-#    sub subt
-#    {
-#        my $self = shift;
-#
-#        if (@_)
-#        {
-#            $_ = shift;
-#            @{$self->{subList}->{data}} = ();
-#            my @subs = split m/,/;
-#
-#            foreach my $info(@subs)
-#            {
-#                push @{$self->{subList}->{data}}, [$info];
-#            }
-#            $self->refreshExpanderLang(0);
-#        }
-#        else
-#        {
-#            my $result = '';
-#
-#            foreach (@{$self->{subList}->{data}})
-#            {
-#                $result .= $_->[0].',';
-#            }
-#
-#            return $result;
-#        }
-#    }
-
-    sub getLangsAsString
-    {
-        my $self = shift;
-
-        my $audio = $self->audio;
-        my $subt = $self->subt;
-
-        $audio =~ s/;.*?(,|$)/$1/g;
-        $audio =~ s/,$//;
-        $subt =~ s/,$//;
-
-        return '['.$self->{lang}->{Panel}->{audio}.$self->{lang}->{Separator}.$audio
-          .'] - ['.$self->{lang}->{Panel}->{subt}.$self->{lang}->{Separator}.$subt.']';
-    }
-
-    sub url
-    {
-        #use GCPlugins;
-        my $self = shift;
-        if (@_)
-        {
-            my $url = shift;
-            $self->{url} = $url;
-            if ($self->{urlType} eq 'text')
-            {
-                $self->{webPage}->set_sensitive($url ? 1 : 0);
-                return;   
-            }
-            my $baseUrl;
-            my $plugin;
-            foreach (values %GCPlugins::pluginsMap)
-            {
-                ($baseUrl = $_->getItemUrl) =~ s/http:\/\/(w{3})?//;
-                 $plugin = $_;
-                last if $url =~ m/$baseUrl/;
-            }
-            if ($url =~ m/$baseUrl/)
-            {
-                if ($self->{parent}->{hasPluginsPictures})
-                {
-                    my $picFile = $self->{parent}->{pluginsPicturesDir}.$plugin->getImageFile;
-                    $picFile = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_32x32.png' if ! -f $picFile;
-                    $self->{urlImage}->set_from_file($picFile);
-                    $self->{urlImage}->set_size_request(128,32);
-                }
-                else
-                {
-                    $self->{urlLabel}->set_label($plugin->getName);
-                }
-                $self->{webPage}->set_sensitive(1);
-            }
-            else
-            {
-                if ($self->{parent}->{hasPluginsPictures})
-                {
-                    $self->{urlImage}->set_from_file($self->{parent}->{pluginsPicturesDir}.'default.png');
-                    $self->{urlImage}->set_size_request(128,32);
-                }
-                else
-                {
-                    $self->{urlLabel}->set_label('');
-                }
-                $self->{webPage}->set_sensitive(0);
-            }
-        }
-        return $self->{url};
-    }
-
     sub setBorrowers
     {
         my ($self, $values) = @_;
@@ -1372,122 +1084,8 @@ use strict;
 
         return;
 
-#        my $current = $self->borrower if $self->{borrowerMenu};
-#
-#        my @borrowers = ($self->{lang}->{PanelNobody}, @{$values}, $self->{lang}->{PanelUnknown});
-#
-#        $self->{borrower}->remove_menu;
-#        $self->{borrowerMenu}->destroy if $self->{borrowerMenu};
-#        $self->{borrowerMenu} = new Gtk2::Menu();
-#
-#        foreach (@borrowers)
-#        {
-#            my $item = Gtk2::MenuItem->new_with_mnemonic($_);
-#		    $self->{borrowerMenu}->append($item);
-#        }
-#        $self->{borrowers} = \@borrowers;
-#		$self->{borrower}->set_menu($self->{borrowerMenu});
-#
-#        $self->borrower($current) if $self->{borrowerMenu};
-#
-#        $self->{borrower}->show_all;
-#
-#        $self->{borrowerMenu}->signal_connect(
-#          'selection-done' => sub {
-#            my $widget = shift;
-#            my $borrower;
-#            my $previous = $self->getAsHash;
-#            $previous->{borrower} = '0';
-#            return if !$widget->get_active->child;
-#            if ($widget->get_active->child->get_label eq $self->{lang}->{PanelNobody})
-#            {
-#                $borrower = 'none';
-#                $self->{hasBorrower} = 0;
-#            }
-#            else
-#            {
-#                $borrower = $widget->get_active->child->get_label;
-#                $self->{hasBorrower} = 1;
-#            }
-#
-#    		$self->checkBorrowerButtons;
-#            my $new = $self->getAsHash;
-#            $new->{borrower} = $borrower;
-#            $self->{parent}->{itemsList}->changeCurrent($previous, $new)
-#                if $self->image && (! $self->{disableBorrowerChange});
-#        });
     }
     
-#    sub setFormats
-#    {
-#        my ($self, $values) = @_;
-#
-#        GCUtils::printStack;
-#
-#        my $current = $self->format if $self->{formatMenu};
-#
-#        my @formats = @{$values};
-#
-#        $self->{format}->remove_menu;
-#        $self->{formatMenu}->destroy if $self->{formatMenu};
-#        $self->{formatMenu} = new Gtk2::Menu();
-#
-#        foreach (@formats)
-#        {
-#            my $item = Gtk2::MenuItem->new_with_mnemonic($_);
-#		    $self->{formatMenu}->append($item);
-#        }
-#        $self->{formats} = \@formats;
-#		$self->{format}->set_menu($self->{formatMenu});
-#        $self->format($current) if $self->{formatMenu};
-#        $self->{format}->show_all;
-#    }
-
-#    sub setHistory
-#    {
-#        my ($self, $field, $values) = (shift, shift, shift);
-#
-#        return;
-#
-#        if ($field eq 'genre')
-#        {
-#            my @stylesLists = @{$self->{genre}};
-#            my $style;
-#            foreach $style (@stylesLists)
-#            {
-#                $style->set_popdown_strings(@$values);
-#            }
-#            return;
-#        }
-#        elsif ($field eq 'audio')
-#        {
-#            my $encodings = shift;
-#            $self->{encoding}->set_popdown_strings(@$encodings);
-#        }
-#        print "Setting for $field\n";
-#        $self->{$field}->set_popdown_strings(@$values);
-#    }
-
-#    sub createAllLayout
-#    {
-#        my ($self, $options) = @_;
-#        
-#        $self->createLayout($self->{layout}, $self->{mainBox});
-#        
-##        if ($options->order == 0)
-##        {
-##            $self->createLayout($self->{model}->{panels}->{form}, $self->{mainBox});
-##        }
-##        elsif ($options->order == 1)
-##        {
-##            $self->createLayout($self->{model}->{panels}->{form}, $self->{mainBox}, undef, 1);
-##        }
-##        elsif ($options->order == 2)
-##        {
-##            $self->createLayout($self->{model}->{panels}->{compact}, $self->{mainBox});
-##        }
-#    }
-
     sub createItem
     {
         my ($self, $info) = @_;
@@ -1557,7 +1155,7 @@ use strict;
         }
         elsif ($info->{type} eq 'file')
         {
-            $widget = new GCFile($self, 1);
+            $widget = new GCFile($self, $info->{format});
         }
         elsif ($info->{type} eq 'date')
         {

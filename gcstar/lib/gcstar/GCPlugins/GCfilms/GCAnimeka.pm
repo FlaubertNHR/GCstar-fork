@@ -48,10 +48,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if (($tagname eq 'form')
              && ($attr->{name} eq 'form_note_serie')
-             && (! $self->{itemsList}[0]->{"url"}))
+             && (! $self->{itemsList}[0]->{url}))
             {
                 $self->{itemIdx} = 0;
-                $self->{itemsList}[0]->{"url"} = $attr->{action};
+                $self->{itemsList}[0]->{url} = $attr->{action};
             }
             return;
         }
@@ -73,7 +73,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
                     $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{"url"} = $url;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                 }
             }
         }
@@ -88,13 +88,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif (($attr->{class} eq "animeslegendimg")
                     && ($attr->{src} =~ /^\/_distiller\/show_flag\.php\?id=/))
                 {
-                    if (!$self->{curInfo}->{nat})
+                    if (!$self->{curInfo}->{country})
                     {
-                        $self->{curInfo}->{nat} = $attr->{alt};
+                        $self->{curInfo}->{country} = $attr->{alt};
                     }
-                    elsif ($self->{curInfo}->{nat} !~ $attr->{alt})
+                    elsif ($self->{curInfo}->{country} !~ $attr->{alt})
                     {
-                        $self->{curInfo}->{nat} .= ", " . $attr->{alt};
+                        $self->{curInfo}->{country} .= ", " . $attr->{alt};
                     }
                 }
             }
@@ -133,7 +133,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if ($origtext =~ /document\.location\.href="(.*?)"/)
                 {
                     $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{"url"} = $1;
+                    $self->{itemsList}[0]->{url} = $1;
                 }
                 return;
             }
@@ -208,7 +208,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $origtext =~ s/\[br\]/\n/g;
                 $origtext =~ s/\[endline\]//g;
-                $self->{curInfo}->{original} = $origtext if ! $self->{curInfo}->{orig};
+                $self->{curInfo}->{original} = $origtext if ! $self->{curInfo}->{original};
                 $self->{insideAlternate} = 0;
             }
         }

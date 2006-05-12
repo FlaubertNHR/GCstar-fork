@@ -45,7 +45,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if ($attr->{href} =~ m/mymovies\/list\?pending\&add=([0-9]*)/)
                 {
                     $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{"url"} = '/title/tt'.$1.'/';
+                    $self->{itemsList}[0]->{url} = '/title/tt'.$1.'/';
                 }
             }
             return;
@@ -61,7 +61,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
                     $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{"url"} = $url;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                 }
             }
         }

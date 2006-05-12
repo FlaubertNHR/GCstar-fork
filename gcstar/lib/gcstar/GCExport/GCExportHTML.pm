@@ -170,6 +170,23 @@ use GCExport::GCExportBase;
         return 1;
     }
     
+    sub transformData
+    {
+        my ($self, $item, $field) = @_;
+        
+        my $type = $self->{options}->{fieldsInfo}->{$field}->{type};
+        my $data = $item->{$field};
+        if ($type eq 'single list')
+        {
+            $data = GCToScreen::singleList($data);
+        }
+        elsif ($type eq 'double list')
+        {
+            $data = GCToScreen::doubleList($data);
+        }
+        return $data;
+    }
+    
     sub preProcess
     {
         my $self =  shift;
@@ -217,19 +234,20 @@ use GCExport::GCExportBase;
         $self->{total} = $total;
         $result =~ s/\$\$PAGETITLE\$\$/$self->{options}->{title}/g;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
+        $result =~ s/\$\$ITEMS\$\$/$self->{model}->getDisplayedText('Items')/eg;
 
         #Search form
-        $result =~ s/\$\$FORM_INPUT\$\$/$self->getLang->{InputTitle}/g;
-        $result =~ s/\$\$FORM_SEARCH1\$\$/$self->getLang->{SearchType1}/g;
-        $result =~ s/\$\$FORM_SEARCH2\$\$/$self->getLang->{SearchType2}/g;
-        $result =~ s/\$\$FORM_SEARCHBUTTON\$\$/$self->getLang->{SearchButton}/g;
-        $result =~ s/\$\$FORM_SEARCHTITLE\$\$/$self->getLang->{SearchTitle}/g;
-        $result =~ s/\$\$FORM_ALLBUTTON\$\$/$self->getLang->{AllButton}/g;
-        $result =~ s/\$\$FORM_ALLTITLE\$\$/$self->getLang->{AllTitle}/g;
-        $result =~ s/\$\$FORM_EXPAND\$\$/$self->getLang->{Expand}/g;
-        $result =~ s/\$\$FORM_EXPANDTITLE\$\$/$self->getLang->{ExpandTitle}/g;
-        $result =~ s/\$\$FORM_COLLAPSE\$\$/$self->getLang->{Collapse}/g;
-        $result =~ s/\$\$FORM_COLLAPSETITLE\$\$/$self->getLang->{CollapseTitle}/g;
+        $result =~ s/\$\$FORM_INPUT\$\$/$self->getLang->{InputTitle}/eg;
+        $result =~ s/\$\$FORM_SEARCH1\$\$/$self->getLang->{SearchType1}/eg;
+        $result =~ s/\$\$FORM_SEARCH2\$\$/$self->getLang->{SearchType2}/eg;
+        $result =~ s/\$\$FORM_SEARCHBUTTON\$\$/$self->getLang->{SearchButton}/eg;
+        $result =~ s/\$\$FORM_SEARCHTITLE\$\$/$self->getLang->{SearchTitle}/eg;
+        $result =~ s/\$\$FORM_ALLBUTTON\$\$/$self->getLang->{AllButton}/eg;
+        $result =~ s/\$\$FORM_ALLTITLE\$\$/$self->getLang->{AllTitle}/eg;
+        $result =~ s/\$\$FORM_EXPAND\$\$/$self->getLang->{Expand}/eg;
+        $result =~ s/\$\$FORM_EXPANDTITLE\$\$/$self->getLang->{ExpandTitle}/eg;
+        $result =~ s/\$\$FORM_COLLAPSE\$\$/$self->getLang->{Collapse}/eg;
+        $result =~ s/\$\$FORM_COLLAPSETITLE\$\$/$self->getLang->{CollapseTitle}/eg;
 
         #Labels
         $result =~ s/\$\$([A-Z_]*)_LABEL\$\$/$self->{model}->getDisplayedText(ucfirst lc $1)/eg;
@@ -245,7 +263,7 @@ use GCExport::GCExportBase;
         my $result = $self->{footer};
         $result =~ s/\$\$PAGETITLE\$\$/$self->{options}->{title}/g;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
-        $result =~ s/\$\$GENERATOR_NOTE\$\$/$self->getLang->{Note}/ge;
+        $result =~ s/\$\$GENERATOR_NOTE\$\$/$self->getLang->{Note}/eg;
         $result =~ s/\$\$BORROWED_ITEMS\$\$/$self->{options}->{lang}->{BorrowedTitle}/g;
 
         return $result."\n";
@@ -281,7 +299,8 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$COMMENT\$\$/$comment/g;
 
         #Borrower
-        my $tmpBorrower = $item->{borrower};
+        my $borrowerField = $self->{options}->{originalList}->{borrowerField};
+        my $tmpBorrower = $item->{$borrowerField};
         my $borrowerFlag = 1;
         my $borrowerYesNo = $self->getLang->{Borrowed};
         my $borrowerOrEmpty = $tmpBorrower;
@@ -292,16 +311,22 @@ use GCExport::GCExportBase;
             $borrowerYesNo = $self->getLang->{NotBorrowed};
             $borrowerOrEmpty = '';
         }
+        elsif ($tmpBorrower eq 'unknown')
+        {
+            $tmpBorrower = $self->{options}->{lang}->{PanelUnknown};
+        }
         $result =~ s/\$\$BORROWER\$\$/$tmpBorrower/g;
         $result =~ s/\$\$BORROWER_OREMPTY\$\$/$borrowerOrEmpty/g;
         $result =~ s/\$\$BORROWER_FLAG\$\$/$borrowerFlag/g;
         $result =~ s/\$\$BORROWER_YESNO\$\$/$borrowerYesNo/g;
+
         $result =~ s/\$\$IDX\$\$/$idx/g;
-        $result =~ s/\$\$TOP\$\$/$self->getLang->{Top}/g;
+        $result =~ s/\$\$TOP\$\$/$self->getLang->{Top}/eg;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
 
         #Other fields
-        $result =~ s/\$\$([A-Z_]*)\$\$/$item->{lc $1}/eg;
+        #$result =~ s/\$\$([A-Z_]*)\$\$/$item->{lc $1}/eg;
+        $result =~ s/\$\$([A-Z_]*)\$\$/$self->transformData($item, lc $1)/eg;
 
         return $result."\n";
     }
@@ -330,7 +355,7 @@ use GCExport::GCExportBase;
         
         if ($self->{options}->{open})
         {
-            $self->{options}->{parent}->openUrl($self->{fileName});
+            $self->{options}->{parent}->launch($self->{fileName}, 'url');
         }
         else
         {

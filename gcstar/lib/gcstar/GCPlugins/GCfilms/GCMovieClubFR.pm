@@ -54,8 +54,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                    my $url = $attr->{href} . "&language=fr"; 
                    $self->{isMovie} = 1;
                    $self->{isInfo} = 1;
-                   $self->{itemIdx}++ if ($self->{itemIdx} < 0) || ($url ne $self->{itemsList}[$self->{itemIdx}]->{"url"});
-                   $self->{itemsList}[$self->{itemIdx}]->{"url"} = $url;
+                   $self->{itemIdx}++ if ($self->{itemIdx} < 0) || ($url ne $self->{itemsList}[$self->{itemIdx}]->{url});
+                   $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                 }
             }
         }

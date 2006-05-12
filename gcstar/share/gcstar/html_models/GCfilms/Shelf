@@ -169,18 +169,18 @@ function hidePrevious()
  </div>
  <div class="info">
    <h2>$$TITLE$$</h2>
-   <h3>$$INFO_LABEL$$</h3>
+   <h3>$$GENERAL_LABEL$$</h3>
    <table>
     <tr><th>$$DATE_LABEL$$</th><td>$$DATE$$</td></tr>
     <tr><th>$$DIRECTOR_LABEL$$</th><td>$$DIRECTOR$$</td></tr>
     <tr><th>$$TIME_LABEL$$</th><td>$$TIME$$</td></tr>
-    <tr><th>$$TYPE_LABEL$$</th><td>$$TYPE$$</td></tr>
+    <tr><th>$$GENRE_LABEL$$</th><td>$$GENRE$$</td></tr>
     <tr><th>$$ACTORS_LABEL$$</th><td>$$ACTORS$$</td></tr>
    </table>
    <p class="synopsis">
      $$SYNOPSIS$$
    </p>
-   <h3>$$PERSO_LABEL$$</h3>
+   <h3>$$DETAILS_LABEL$$</h3>
    <table>
     <tr><th>$$RATING_LABEL$$</td><td>$$RATING$$/10</td></tr>
     <tr><th>$$FORMAT_LABEL$$</td><td>$$FORMAT$$ ($$NUMBER$$)</td></tr>

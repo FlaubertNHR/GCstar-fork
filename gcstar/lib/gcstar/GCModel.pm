@@ -37,7 +37,11 @@ use GCPlugins;
         my $xml = do {local $/; <XML>};
         close XML;
         my $xs = XML::Simple->new;
-        $self->{collection} = $xs->XMLin($xml, ForceArray => ['item', 'values', 'filter', 'panel']);
+        $self->{collection} = $xs->XMLin($xml,
+                                         ForceArray => ['item', 'values', 'filter', 'panel'],
+                                         KeyAttr => {'group' => '',
+                                                     'values' => 'id'}
+                                        );
         $self->{groups} = $self->{collection}->{groups}->{group};
         $self->{fields} = $self->{collection}->{fields}->{field};
         $self->{filters} = $self->{collection}->{filters}->{filter};
@@ -67,9 +71,27 @@ use GCPlugins;
         $self->{panels} = {};
         foreach (@panels)
         {
-            push @{$self->{panelsNames}}, $_->{type};
-            $self->{panels}->{$_->{type}} = $_;
+            push @{$self->{panelsNames}}, $_->{name};
+            $self->{panels}->{$_->{name}} = $_;
         }
+    }
+
+    sub getGroups
+    {
+        my $self = shift;
+        
+        if (!$self->{groupsHash})
+        {
+            $self->{groupsHash} = {};
+            foreach (@{$self->{groups}})
+            {
+                $self->{groupsHash}->{$_->{id}} = {
+                                                      'id' => $_->{id},
+                                                      'label' => $_->{label}
+                                                  };
+            }
+        }
+        return $self->{groupsHash};
     }
 
     sub getDefaultPanel
@@ -125,7 +147,7 @@ use GCPlugins;
             {
                 push @result, {value => $_, displayed => $_};
             }
-            push @result, {value => 'unkonwn', displayed => $self->getDisplayedText('PanelUnknown')};
+            push @result, {value => 'unknown', displayed => $self->getDisplayedText('PanelUnknown')};
         }
         else
         {

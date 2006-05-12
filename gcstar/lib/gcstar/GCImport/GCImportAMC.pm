@@ -182,7 +182,7 @@ use GCImport::GCImportBase;
             $result[$i]->{country} = $self->readString;     
             $result[$i]->{genre} = $self->readString;
             $result[$i]->{actors} = $self->readString;
-            $result[$i]->{url} = $self->readString;            
+            $result[$i]->{webPage} = $self->readString;            
             $result[$i]->{synopsis} = $self->readString;
             $result[$i]->{comment} = $self->readString;
             $result[$i]->{video} = $self->readString;
