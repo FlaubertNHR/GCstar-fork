@@ -102,7 +102,7 @@ use GCExport::GCExportBase;
             },
             
             {
-                name => 'file',
+                name => 'templatefile',
                 type => 'fileSelection',
                 label => 'ModelFile',
                 default => ''

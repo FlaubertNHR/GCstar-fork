@@ -81,32 +81,6 @@ use Gtk2;
     package GCExportImportDialog;
     use base 'Gtk2::Dialog';
 
-    sub selectFile
-    {
-        my ($widget, $self) = @_;
-        
-        my $dialog;
-        if ($self->{module}->wantsDirectorySelection)
-        {
-            $dialog = $self->{directoryDialog};
-        }
-        else
-        {
-            $dialog = $self->{fileDialog};
-        }        
-        
-        $dialog->set_filename($self->{file}->get_text);
-        $dialog->set_pattern_filter($self->{module}->getFilePatterns)
-            if ($self->{type} eq 'import');
-        
-		my $response = $dialog->run;
-		if ($response eq 'ok')
-		{
-	            $self->{file}->set_text($dialog->get_filename);
-		}
-        $dialog->hide;
-    }
-
     sub showMe
     {
         my $self = shift;
@@ -268,6 +242,8 @@ use Gtk2;
                 elsif ($type eq 'fileSelection')
                 {
                     $in = new GCFile($self, $label, 'open');
+                    $in->setValue($value);
+                    $hExpand = 1;
                 }
                 elsif ($type eq 'list')
                 {
@@ -282,7 +258,7 @@ use Gtk2;
                         $label = $module->getLang->{$_}
                             if ($module->getLang->{$_});
                         my $item = Gtk2::MenuItem->new_with_label($label);
-                        $current = $i if ($_ eq $value);
+                        $current = $i if ($label eq $value);
                         $menu->append( $item);
                         $i++;
                     }
@@ -441,11 +417,7 @@ use Gtk2;
                                    $parent->{lang}->{ImportExportSave},
                                    $self->{fileType},
                                    $self->{withFilter});
-#        my $button = Gtk2::Button->new_from_stock('gtk-open');
-#        $button->signal_connect('clicked', \&selectFile, $self);
         $hbox->pack_start($self->{file},1,1,5);
-#        $hbox->pack_start($button,0,0,5);
-
 
         $self->{fileVbox}->pack_start($sep, 0, 0, 2);
         $self->{fileVbox}->pack_start($hbox, 0, 0, 10);
@@ -453,12 +425,6 @@ use Gtk2;
         $self->vbox->set_homogeneous(0);
         $self->vbox->pack_start($self->{optionsVbox},1,1,12);
         $self->vbox->pack_start($self->{fileVbox}, 0, 0, 0);
-        
-
-        #$type = ($type eq 'import') ? 'open' : 'save';
-#        my $withFilter = ($self->{type} eq 'import') ? 1 : 0;
-#        $self->{fileDialog} = new GCFileChooserDialog($parent->{lang}->{ImportExportSave}, $parent, $type, $withFilter);
-#        $self->{directoryDialog} = new GCFileChooserDialog($parent->{lang}->{ImportExportSave}, $parent, 'select-folder', 0);
 
         bless ($self, $class);
         return $self;

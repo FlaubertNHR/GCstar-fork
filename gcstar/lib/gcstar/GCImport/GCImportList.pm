@@ -63,9 +63,9 @@ use GCImport::GCImportBase;
         my $self = shift;
         
         my $pluginsList = '';
-        foreach (sort keys %GCPlugins::pluginsMap)
+        foreach (@{$self->{model}->getPluginsNames})
 	    {
-            my $plugin = $GCPlugins::pluginsMap{$_};
+            my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$_};
             $pluginsList .= $plugin->getName . ',';
         }
         
