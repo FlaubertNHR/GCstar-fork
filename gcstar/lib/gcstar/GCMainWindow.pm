@@ -549,7 +549,7 @@ my $VERSION = '6.0';
     
     sub getUniqueImageFileName
     {
-        my ($self, $suffix, $imagesDir) = @_;
+        my ($self, $suffix, $imagesDir, $imagePrefix) = @_;
     
         $imagesDir = $self->{options}->images if ! $imagesDir;
         $imagesDir =~ s+([^/])$+$1/+;
@@ -559,7 +559,8 @@ my $VERSION = '6.0';
             mkdir($imagesDir);
         }
 
-        my $filePrefix = $imagesDir.$self->{imagePrefix};
+        $imagePrefix = $self->{imagePrefix} if !$imagePrefix;
+        my $filePrefix = $imagesDir.$imagePrefix;
         my @tmp_filenames;
         @tmp_filenames = glob $filePrefix.'*.*';
         my $sysPrefix = $filePrefix;

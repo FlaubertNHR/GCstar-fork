@@ -111,9 +111,18 @@ use GCExportImport;
 
     #End of methods to be overriden
     
+    sub getUniqueImageFileName
+    {
+        my ($self, $suffix, $dir, $title) = @_;
+        
+        (my $prefix = $title) =~ s/[^-a-zA-Z0-9_.]/_/g;
+        $prefix .= '_';
+        return $self->{options}->{parent}->getUniqueImageFileName($suffix, $dir, $prefix);
+    }
+    
     sub duplicatePicture
     {
-        my ($self, $item, $field, $dir) = @_;
+        my ($self, $item, $field, $dir, $title) = @_;
         
         my $orig = $item->{$field};
         $self->{saved}->{$field} = $orig;
@@ -124,11 +133,19 @@ use GCExportImport;
                                                  $self->{options}->{defaultImage},
                                                  $self->{original});
 
-            (my $suffix = $newPic) =~ s/.*?(\.[^.]*)$/$1/;
-            my $dest = $self->{options}->{parent}->getUniqueImageFileName($suffix,
-                                                                          $dir);
-            copy($newPic, $dest);
-            $newPic = basename($dir).'/'.basename($dest);
+            if ($newPic eq $self->{options}->{defaultImage})
+            {
+                $newPic = $self->{defaultImage};
+            }
+            else
+            {
+                (my $suffix = $newPic) =~ s/.*?(\.[^.]*)$/$1/;
+                my $dest = $self->getUniqueImageFileName($suffix,
+                                                         $dir,
+                                                         $title);
+                copy($newPic, $dest);
+                $newPic = basename($dir).'/'.basename($dest);
+            }
             $newPic =~ s/\//\\/g if ($^O =~ /win32/i);
         }
         else
@@ -180,12 +197,16 @@ use GCExportImport;
             rmdir $self->{dirName};
             unlink $self->{dirName} if ( -e $self->{dirName});
         }
-        mkdir $self->{dirName} if ($self->{options}->{withPictures});
+        if ($self->{options}->{withPictures})
+        {
+            mkdir $self->{dirName};
+            #Get a copy of default picture
+            copy($self->{options}->{defaultImage},$self->{dirName});
+            $self->{defaultImage} = basename($self->{dirName}).'/'
+                                    .basename($self->{options}->{defaultImage});
+       }
 
-        #Get a copy of default picture
-        copy($self->{options}->{defaultImage},$self->{dirName});
-
-        $self->preProcess();
+        $self->preProcess;
 
         my @tmpArray = @{$options->{items}};
 
@@ -198,7 +219,8 @@ use GCExportImport;
         {
             foreach my $pic(@{$options->{originalList}->{managedImages}})
             {
-                $item->{$pic} = $self->duplicatePicture($item, $pic, $self->{dirName});
+                $item->{$pic} = $self->duplicatePicture($item, $pic, $self->{dirName},
+                                                        $item->{$options->{originalList}->{titleField}});
             }
 
             $body .= $self->getItem($item, $idx);
