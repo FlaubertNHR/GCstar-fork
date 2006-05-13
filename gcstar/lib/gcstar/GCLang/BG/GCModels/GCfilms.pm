@@ -77,9 +77,9 @@
         Details => 'Детайли',
         Lending => 'Заемане',
 
-        PanelCompact => 'Compact',
-        PanelReadOnly => 'Read Only',
-        PanelForm => 'Tabs',
+        PanelCompact => 'Компактен',
+        PanelReadOnly => 'Само за четене',
+        PanelForm => 'Табове',
 
         Information => 'Информация',
         Languages => 'Езици',

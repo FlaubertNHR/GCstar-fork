@@ -78,8 +78,8 @@
         Lending => 'Emprunts',
 
         PanelCompact => 'Compact',
-        PanelReadOnly => 'Read Only',
-        PanelForm => 'Tabs',
+        PanelReadOnly => 'Lecture seule',
+        PanelForm => 'Onglets',
 
         Information => 'Informations',
         Languages => 'Langues',

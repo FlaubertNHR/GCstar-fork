@@ -77,9 +77,9 @@
         Details => 'Detaily',
         Lending => 'Zápůjčky',
 
-        PanelCompact => 'Compact',
-        PanelReadOnly => 'Read Only',
-        PanelForm => 'Tabs',
+        PanelCompact => 'Kompaktní',
+        PanelReadOnly => 'Pouze pro čtení',
+        PanelForm => 'Záložky',
 
         Information => 'Informace',
         Languages => 'Jazyky',

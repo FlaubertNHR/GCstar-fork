@@ -78,8 +78,8 @@
         Lending => 'Împrumuturi',
 
         PanelCompact => 'Compact',
-        PanelReadOnly => 'Read Only',
-        PanelForm => 'Tabs',
+        PanelReadOnly => 'Doar pentru citire',
+        PanelForm => 'Taburi',
 
         Information => 'Informaţii',
         Languages => 'Limbi',

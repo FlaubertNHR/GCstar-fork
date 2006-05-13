@@ -79,7 +79,7 @@
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',
-        PanelForm => 'Tabs',
+        PanelForm => 'Etichette',
 
         Information => 'Informazioni',
         Languages => 'Lingua',

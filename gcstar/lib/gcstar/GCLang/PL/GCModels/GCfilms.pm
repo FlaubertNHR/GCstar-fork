@@ -77,9 +77,9 @@
         Details => 'Szczegóły',
         Lending => 'Pożyczanie',
 
-        PanelCompact => 'Compact',
-        PanelReadOnly => 'Read Only',
-        PanelForm => 'Tabs',
+        PanelCompact => 'Kompaktowy',
+        PanelReadOnly => 'Tylko do odczytu',
+        PanelForm => 'Zakładki',
 
         Information => 'Informacja',
         Languages => 'Języki',
