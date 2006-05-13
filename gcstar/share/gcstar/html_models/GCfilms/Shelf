@@ -57,6 +57,14 @@ img
  cursor:pointer;
 [JS_END]
 }
+.imginfo
+{
+ float:left;
+ margin-top:0.5em;
+[JS_START]
+ cursor:default;
+[JS_END]
+}
 .info
 {
  position:fixed;
@@ -170,6 +178,7 @@ function hidePrevious()
  <div class="info">
    <h2>$$TITLE$$</h2>
    <h3>$$GENERAL_LABEL$$</h3>
+   <img class="imginfo" src="$$IMAGE$$" height="$$HEIGHT_PIC$$" alt="$$TITLE$$" title="$$TITLE$$" />
    <table>
     <tr><th>$$DATE_LABEL$$</th><td>$$DATE$$</td></tr>
     <tr><th>$$DIRECTOR_LABEL$$</th><td>$$DIRECTOR$$</td></tr>
