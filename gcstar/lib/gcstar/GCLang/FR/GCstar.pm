@@ -140,7 +140,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'OptionsSaveError'=> 'Impossible d\'enregistrer le fichier d\'options : ',
 
         'RandomTooltip' => 'Que vais-je regarder ce soir ?',
-        'RandomError'=> 'Vous n\'avez pas d\'élément non vu',
+        'RandomError'=> 'Vous n\'avez pas d\'élément pouvant être selectionné',
         'RandomEnd'=> 'Il n\'y a plus d\'autre élément',
         'RandomNextTip'=> 'Proposition suivante',
         'RandomOkTip'=> 'Accepter cet élément',
@@ -309,7 +309,6 @@ http://le-spektre.org',
         'BorrowersNotice3' => '%3 sera remplacé par la date de l\'emprunt',
       
         'BorrowedTitle' => 'Eléments empruntés',
-        'BorrowedItem' => 'Elément',
         'BorrowedName' => 'Emprunteur',
         'BorrowedDate' => 'Depuis le',
         

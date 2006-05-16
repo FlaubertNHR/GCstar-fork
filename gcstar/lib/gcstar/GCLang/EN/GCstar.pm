@@ -138,7 +138,7 @@ may use the <b>button below item details</b>.',
         'OptionsSaveError'=> 'Cannot save options file: ',
         
         'RandomTooltip' => 'What to see this evening ?',
-        'RandomError'=> 'You have no unseen items',
+        'RandomError'=> 'You have no item that could be selected',
         'RandomEnd'=> 'There are no more items',
         'RandomNextTip'=> 'Next suggestion',
         'RandomOkTip'=> 'Accept this item',
@@ -312,7 +312,6 @@ http://le-spektre.org',
         'BorrowersNotice3' => '%3 will be replaced with the borrow date',
 
         'BorrowedTitle' => 'Borrowed items',
-        'BorrowedItem' => 'Item',
         'BorrowedName' => 'Borrower',
         'BorrowedDate' => 'Since',
 

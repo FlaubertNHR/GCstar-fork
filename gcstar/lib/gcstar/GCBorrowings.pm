@@ -355,7 +355,7 @@ use Gtk2;
         my $hbox = new Gtk2::HBox(0,0);
         
         $self->{items} = new Gtk2::SimpleList(
-                $parent->{lang}->{BorrowedMovie} => "text",
+                $parent->{model}->getDisplayedText('Items') => "text",
                 $parent->{lang}->{BorrowedName} => "text",
                 $parent->{lang}->{BorrowedDate} => "text");
 

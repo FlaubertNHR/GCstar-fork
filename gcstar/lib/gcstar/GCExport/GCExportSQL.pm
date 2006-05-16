@@ -113,9 +113,9 @@ use GCExport::GCExportBase;
             
             foreach (@{$self->{options}->{fields}})
             {
-                my $format;
-                $format = 'NUMBER' if ($_ =~ /seen|number|rating/);
-                $format = 'TEXT' if ($_ !~ /seen|number|rating/);
+                my $type = $self->{options}->{fieldsInfo}->{$_}->{type};
+                my $format = 'TEXT';
+                $format = 'NUMBER' if ($type eq 'number') || ($type eq 'yesno');
                 $result .= "$_ $format, ";
             }
             $result =~ s/, $//;

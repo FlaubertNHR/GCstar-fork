@@ -612,6 +612,8 @@ sub loadPlugins
     {
         my $self = shift;
         
+        my $fieldsInfo = $self->{parent}->{items}->{fieldsInfo};
+        
         if (@_)
         {
             my $info = shift;
@@ -627,28 +629,14 @@ sub loadPlugins
             foreach (keys %{$info})
             {
                 next if $_ eq $self->{parent}->{items}->{urlField};
-                (my $tmp = $info->{$_}) =~ s/\n/ /g;
+                my $tmp = $info->{$_};
+                if ($fieldsInfo->{$_}->{values})
+                {
+                    $tmp = $self->{parent}->{model}->getDisplayedValue($fieldsInfo->{$_}->{values},
+                                                                       $tmp);
+                }
+                $tmp =~ s/\n/ /g;
                 $tmp =~ s/(.{50}).*/$1.../m;
-                #Special values for age
-#                if ($_ eq 'age')
-#                {
-#                    if ($tmp == 0)
-#                    {
-#                        $tmp = '';
-#                    }
-#                    elsif ($tmp == 1)
-#                    {
-#                        $tmp = $self->{parent}->{lang}->{PanelAgeUnknown};
-#                    }
-#                    elsif ($tmp == 2)
-#                    {
-#                        $tmp = $self->{parent}->{lang}->{PanelAgeNone};
-#                    }
-#                    elsif ($tmp == 5)
-#                    {
-#                        $tmp = $self->{parent}->{lang}->{PanelAgeParent};
-#                    }
-#                }
                 $self->{$_}->set_text($tmp);
             }
         }
@@ -658,8 +646,8 @@ sub loadPlugins
             
             foreach my $field(@{$self->{parent}->{items}->{fields}})
             {
-                next if $self->{parent}->{items}->{fieldsInfo}->{$field}->{imported} ne 'true';
-                next if ($self->{parent}->{items}->{fieldsInfo}->{$field}->{type} eq 'url');
+                next if $fieldsInfo->{$field}->{imported} ne 'true';
+                next if ($fieldsInfo->{$field}->{type} eq 'url');
                 $self->{info}->{$field} = $ignore if ! $self->{$field.'Cb'}->get_active;
             }            
 

@@ -40,7 +40,8 @@ use GCPlugins;
         $self->{collection} = $xs->XMLin($xml,
                                          ForceArray => ['item', 'values', 'filter', 'panel'],
                                          KeyAttr => {'group' => '',
-                                                     'values' => 'id'}
+                                                     'values' => 'id'
+                                                    }
                                         );
         $self->{groups} = $self->{collection}->{groups}->{group};
         $self->{fields} = $self->{collection}->{fields}->{field};
@@ -50,6 +51,7 @@ use GCPlugins;
         $self->{commonFields} = $self->{collection}->{options}->{fields};
         $self->{resultsFields} = $self->{collection}->{options}->{fields}->{results}->{field};
         $self->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/'.$self->{options}->{defaults}->{image};
+        $self->{random} = $self->{collection}->{random}->{filter};
         if (exists $self->{collection}->{lang})
         {
             my $lang = $self->{collection}->{lang};

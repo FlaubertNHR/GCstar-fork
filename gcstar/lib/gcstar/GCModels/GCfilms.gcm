@@ -58,6 +58,9 @@
 		<group id="lending" label="Lending"/>
 	</groups>
 
+	<random>
+		<filter field="seen" comparison="eq" numeric="true" value="0"/>
+	</random>
 	
 	<fields>
 		<field value="id"

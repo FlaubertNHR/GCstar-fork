@@ -1309,9 +1309,18 @@ my $VERSION = '6.0';
         #Initialize items array.
         $self->{randomPool} = [];
         my $realId = 0;
+        my $filterSearch = new GCFilterSearch;
+        foreach my $filter(@{$self->{model}->{random}})
+        {
+            $filterSearch->setFilter($filter->{field},
+                                     $filter->{value},
+                                     [$filter->{comparison}, $filter->{numeric}]);
+        }
+
         foreach (@{$self->{items}->{itemArray}})
         {
-            if (!$_->{seen})
+            #if (!$_->{seen})
+            if ($filterSearch->test($_))
             {
                 $_->{realId} = $realId;
                 push @{$self->{randomPool}}, $_;
