@@ -61,9 +61,6 @@
         Serie => 'Sbírka',
         Rank => 'Pořadí',
         Subtitles => 'Titulky',
-        Borrower => 'Dlužník',
-        LendDate => 'Půjčeno od',
-        History => 'Historie zápůjček',
 
         PanelSeenYes => 'Viděl',
         PanelSeenNo => 'Neviděl',
@@ -75,7 +72,6 @@
         Main => 'Hlavní položky',
         General => 'Hlavní',
         Details => 'Detaily',
-        Lending => 'Zápůjčky',
 
         PanelCompact => 'Kompaktní',
         PanelReadOnly => 'Pouze pro čtení',

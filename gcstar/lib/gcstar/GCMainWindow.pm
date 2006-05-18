@@ -1621,7 +1621,6 @@ my $VERSION = '6.0';
         }
 
         $self->{lang} = $GCLang::langs{$self->{options}->lang};
-        GCLang::addGeneratedStrings($self->{lang}, $self->{hasPictures});
 
         GCPlugins::loadPlugins;
         GCExport::loadExporters;

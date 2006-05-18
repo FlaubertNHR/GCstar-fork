@@ -61,9 +61,6 @@
         Serie => 'Колекция',
         Rank => 'Ранг',
         Subtitles => 'Субтитри',
-        Borrower => 'Взел',
-        LendDate => 'Не е наличен от',
-        History => 'История на заемането',
 
         SeenYes => 'Показани',
         SeenNo => 'Непоказани',
@@ -75,7 +72,6 @@
         Main => 'Основни',
         General => 'Общи',
         Details => 'Детайли',
-        Lending => 'Заемане',
 
         PanelCompact => 'Компактен',
         PanelReadOnly => 'Само за четене',

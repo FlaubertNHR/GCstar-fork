@@ -38,7 +38,7 @@ use GCPlugins;
         close XML;
         my $xs = XML::Simple->new;
         $self->{collection} = $xs->XMLin($xml,
-                                         ForceArray => ['item', 'values', 'filter', 'panel'],
+                                         ForceArray => ['item', 'values', 'filter', 'panel', 'group'],
                                          KeyAttr => {'group' => '',
                                                      'values' => 'id'
                                                     }
@@ -63,6 +63,59 @@ use GCPlugins;
         
         $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$self->getName.'.conf';
         $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
+        $self->checkLending;
+    }
+
+    sub checkLending
+    {
+        my $self = shift;
+        $self->{hasLending} = 0;
+        return if ! $self->{collection}->{fields}->{lending} eq 'true';
+        $self->{hasLending} = 1;        
+
+        # Add group
+        push @{$self->{groups}}, {
+                                id => 'lending',
+                                label => 'PanelLending'
+                              };
+        
+        # Add lending fields
+        push @{$self->{fields}}, (
+            {
+                value => 'borrower',
+                type => 'menu list',
+                label => 'PanelBorrower',
+                init => 'none',
+                group => 'lending',
+                imported => 'false'
+            },
+            {
+                value => 'lendDate',
+                type => 'date',
+                label => 'PanelLendDate',
+                init => '',
+                group => 'lending',
+                imported => 'false'
+            },
+            {
+                value => 'borrowings',
+                type => 'triple list',
+                label => 'PanelHistory',
+                label1 => 'PanelBorrower',
+                label2 => 'PanelLendDate',
+                label3 => 'PanelReturnDate',
+                init => '',
+                group => 'lending',
+                imported => 'false'
+            },
+        );
+        
+        # Set fields names
+        $self->{commonFields}->{borrower} = {
+                                                name => 'borrower',
+                                                date => 'lendDate',
+                                                history => 'borrowings'
+                                            };
     }
 
     sub initPanels

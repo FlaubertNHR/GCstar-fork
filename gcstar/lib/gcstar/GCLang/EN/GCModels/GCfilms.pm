@@ -61,9 +61,6 @@
         Serie => 'Serie',
         Rank => 'Rank',
         Subtitles => 'Subtitles',
-        Borrower => 'Borrower',
-        LendDate => 'Out Since',
-        History => 'Lending History',
 
         SeenYes => 'Viewed',
         SeenNo => 'Not viewed',
@@ -75,7 +72,6 @@
         Main => 'Main items',
         General => 'General',
         Details => 'Details',
-        Lending => 'Lending',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

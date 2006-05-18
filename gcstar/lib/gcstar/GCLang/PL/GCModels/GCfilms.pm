@@ -61,9 +61,6 @@
         Serie => 'Kolekcja',
         Rank => 'Ranga',
         Subtitles => 'Napisy',
-        Borrower => 'Dłużnik',
-        LendDate => 'Data pożyczenia',
-        History => 'Historia wypożyczania',
 
         SeenYes => 'Przeglądane',
         SeenNo => 'Nie przeglądane',
@@ -75,7 +72,6 @@
         Main => 'Główne pozycje',
         General => 'Główny',
         Details => 'Szczegóły',
-        Lending => 'Pożyczanie',
 
         PanelCompact => 'Kompaktowy',
         PanelReadOnly => 'Tylko do odczytu',

@@ -100,6 +100,7 @@ use strict;
         $self->{titleField} = $self->{model}->{commonFields}->{title};
         $self->{borrowerField} = $self->{model}->{commonFields}->{borrower}->{name};
         $self->{lendDateField} = $self->{model}->{commonFields}->{borrower}->{date};
+        $self->{borrowingsField} = $self->{model}->{commonFields}->{borrower}->{history};
         $self->{coverField} = $self->{model}->{commonFields}->{cover};
         $self->{urlField} = $self->{model}->{commonFields}->{url};
 
@@ -483,76 +484,6 @@ use strict;
        $self->{toBeDisplayed} = \%tmpMap;
     }
 
-#    sub clearHistories
-#    {
-#        my $self = shift;
-#        
-#        foreach (@{$self->{fieldsHistory}})
-#        {
-#            $self->{$_.'History'} = {};
-#        }
-#    }
-
-#    sub addHistory
-#    {
-#        my ($self, $field, $value) = @_;
-#        my $added = 0;
-#        if ($self->{fieldsInfo}->{$field}->{isList})
-#        {
-#            my @values = split m/,/, $value;
-#            foreach (@values)
-#            {
-#                next if $_ eq '';
-#                if (! exists $self->{$field.'History'}->{$_})
-#                {
-#                    $self->{$field.'History'}->{ucfirst $_} = 1;
-#                    $added = 1;
-#                }
-#            }
-#        }
-#        else
-#        {
-#            if (($value ne '')
-#             && (! exists $self->{$field.'History'}->{$value}))
-#            {
-#                $self->{$field.'History'}->{ucfirst $value} = 1;
-#                $added = 1;
-#            }
-#        }
-#        return $added;
-#    }
-#
-#    sub getHistory
-#    {
-#        my ($self, $field) = @_;
-#
-#        return $self->getAudioHistory if $field eq 'audio';
-#        use locale;
-#        my @result = ('', sort keys %{$self->{$field.'History'}});
-#        return \@result;
-#    }
-#
-#    sub getAudioHistory
-#    {
-#        my $self = shift;
-#        my (@audios, @encodings);
-#        my (%audios, %encodings);
-#
-#        use locale;
-#        
-#        foreach (sort keys %{$self->{audioHistory}})
-#        {
-#            my @track = split ';';
-#            $audios{$track[0]} = 1 if ($track[0]);
-#            $encodings{$track[1]} = 1 if ($track[1]);
-#        }
-#
-#        @audios = ('', sort keys %audios);
-#        @encodings = ('', sort keys %encodings);
-#        
-#        return (\@audios, \@encodings);
-#    }
-    
     sub changeOrder
     {
         my ($self, $field) = @_;
@@ -829,7 +760,6 @@ use strict;
             next if $field eq $self->{idField};
             if ($self->{fieldsInfo}->{$field}->{hasHistory})
             {
-                #$self->addHistory($field, $info->{$field});
                 $self->{panel}->{$field}->addHistory($info->{$field});
             }
             $self->{itemArray}[$self->{nbItems}]->{$field} = $info->{$field};
@@ -867,7 +797,6 @@ use strict;
             $self->{itemArray}[$self->{nbItems}]->{$field} = $info->{$field};
             if ($self->{fieldsInfo}->{$field}->{hasHistory})
             {
-                #$self->addHistory($field, $info->{$field});
                 $self->{panel}->{$field}->addHistory($info->{$field});
             }
 

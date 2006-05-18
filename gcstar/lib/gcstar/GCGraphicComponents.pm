@@ -521,6 +521,24 @@ use strict;
         return $self;
     }
     
+    sub newFromStock
+    {
+        my ($proto, $stock, $nolabel) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new_from_stock($stock);
+        
+        if ($nolabel)
+        {
+            my $tmpWidget = $self;
+            $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
+            ($tmpWidget->get_children)[1]->destroy;
+        }
+
+        bless ($self, $class);
+        return $self;
+    }
+    
     sub isEmpty
     {
         my $self = shift;
@@ -712,38 +730,69 @@ use strict;
 }
 
 {
-    package GCSingleList;
-
+    package GCMultipleList;
+    
     use base "Gtk2::HBox";
-
+    
     sub new
     {
-        my ($proto, $label) = @_;
+        my ($proto, $number, $labels, $readonly) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new(0,0);
 
+        $self->{number} = $number;
+        $self->{readonly} = $readonly;
+
+		my $hboxActions = new Gtk2::HBox(0,0);
+
+        my @histories;
+        my @listColumns;
+        my $i;
+        for $i (0..($number - 1))
+        {
+            push @histories, {'' => 1};
+            push @listColumns, ($labels->[$i] => 'text');
+            next if $readonly;
+            $self->{entries}->[$i] = GCHistoryText->new;
+            $self->{entries}->[$i]->setWidth(12);
+            $hboxActions->pack_start($self->{entries}->[$i], 0, 0, 6);
+        }
+
+        $self->{histories} = [\@histories];
+
         $self->{box} = new Gtk2::VBox(0,0);
-        $self->{list} = new Gtk2::SimpleList($label => 'text');
+        $self->{list} = new Gtk2::SimpleList(@listColumns);
+        for $i (0..($number - 1))
+        {
+            $self->{list}->get_column($i)->set_resizable(1);
+        }
         my $scroll = new Gtk2::ScrolledWindow;
         $scroll->set_policy ('automatic', 'automatic');
         $scroll->set_shadow_type('etched-in');
         $scroll->set_size_request(-1, 120);
         $scroll->add($self->{list});
         $self->{box}->pack_start($scroll, 1, 1, 2);
-        $self->{entry} = GCHistoryText->new;
-		$self->{entry}->setWidth(12);
-        $self->{addButton} = Gtk2::Button->new_from_stock('gtk-add');
-        my $tmpWidget = $self->{addButton};
-        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
-        ($tmpWidget->get_children)[1]->destroy;
-        $self->{addButton}->signal_connect('clicked' => sub {
-            $self->addValue;
-        });
-        $self->{removeButton} = Gtk2::Button->new_from_stock('gtk-remove');
-        $tmpWidget = $self->{removeButton};
-        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
-        ($tmpWidget->get_children)[1]->destroy;
+        if (!$readonly)
+        {
+            $self->{addButton} = GCButton->newFromStock('gtk-add', 1);
+            $self->{addButton}->signal_connect('clicked' => sub {
+                $self->addValues;
+            });
+            $self->{removeButton} = GCButton->newFromStock('gtk-remove', 1);
+            $hboxActions->pack_start($self->{addButton}, 0, 0, 6);
+            $hboxActions->pack_start($self->{removeButton}, 0, 0, 6);
+            $self->{box}->pack_start($hboxActions, 1, 1, 6);
+        }
+        else
+        {
+            $self->{removeButton} = GCButton->newFromStock('gtk-remove', 0);
+            $self->{clearButton} = GCButton->newFromStock('gtk-clear', 0);
+            $hboxActions->pack_start($self->{removeButton}, 1, 0, 6);
+            $hboxActions->pack_start($self->{clearButton}, 1, 0, 6);
+            $self->{box}->pack_start($hboxActions, 0, 0, 6);
+        }
+
         $self->{removeButton}->signal_connect('clicked' => sub {
             my @idx = $self->{list}->get_selected_indices;
             my $selected = $idx[0];
@@ -752,162 +801,8 @@ use strict;
             $selected = 0 if $selected < 0 ;
             $self->{list}->select($selected);
         });
-		my $hboxActions = new Gtk2::HBox(0,0);
-		$hboxActions->pack_start($self->{entry}, 0, 0, 6);
-		$hboxActions->pack_start($self->{addButton}, 0, 0, 6);
-		$hboxActions->pack_start($self->{removeButton}, 0, 0, 6);
-		$self->{box}->pack_start($hboxActions, 1, 1, 6);
 
-        $self->pack_start($self->{box},1,0,0);
-
-        bless ($self, $class);
-        return $self;
-    }
-    
-    sub addValue
-    {
-        my ($self, $value) = @_;
-    
-        $value = $self->{entry}->getValue if !$value;
-        push @{$self->{list}->{data}}, [$value];
-        $self->{entry}->addHistory($value);
-        $self->{entry}->clear;
-    }
-    
-    sub isEmpty
-    {
-        my $self = shift;
-        
-        return $self->getValue eq '';
-    }
-    
-    sub getValue
-    {
-        my $self = shift;
-        my $result = '';
-
-        foreach (@{$self->{list}->{data}})
-        {
-            $result .= $_->[0].',';
-        }
-
-        $result =~ s/,$//;
-        my $formated = shift;
-        if ($formated)
-        {
-            $result =~ s/,([^ ])/, $1/g;
-        }
-        return $result;
-    }
-    
-    sub setValue
-    {
-        my ($self, $value) = @_;
-
-        @{$self->{list}->{data}} = ();
-        my @values = split m/,/, $value;
-        foreach (@values)
-        {
-            push @{$self->{list}->{data}}, [$_];
-        }
-    }
-    
-    sub clear
-    {
-        my $self = shift;
-        $self->setValue('');
-    }
-    
-    sub lock
-    {
-        my ($self, $locked) = @_;
-    
-        $self->{addButton}->set_sensitive(!$locked);
-        $self->{removeButton}->set_sensitive(!$locked);
-        $self->{entry}->lock($locked);
-    }
-
-    sub addHistory
-    {
-        my $self = shift;
-        my $value = (scalar @_) ? shift : $self->getValue;
-        my @values = split /,/, $value;
-        my $added = 0;
-        
-        foreach (@values)
-        {
-            $self->{entry}->addHistory($_);
-        }
-    }
-
-    sub getValues
-    {
-        my $self = shift;
-        return $self->{entry}->getValues;
-    }
-    
-    sub setValues
-    {
-        my ($self, $values) = @_;
-        $self->{entry}->setValues($values);
-    }
-}
-
-{
-    package GCDoubleList;
-    
-    use base "Gtk2::HBox";
-    
-    sub new
-    {
-        my ($proto, $label1, $label2) = @_;
-        my $class = ref($proto) || $proto;
-    
-        my $self = $class->SUPER::new(0,0);
-
-        $self->{histories} = [{'' => 1}, {'' => 1}];
-
-        $self->{box} = new Gtk2::VBox(0,0);
-        $self->{list} = new Gtk2::SimpleList($label1 => 'text',
-                                             $label2 => 'text');
-        $self->{list}->get_column(0)->set_resizable(1);
-        my $scroll = new Gtk2::ScrolledWindow;
-        $scroll->set_policy ('automatic', 'automatic');
-        $scroll->set_shadow_type('etched-in');
-        $scroll->set_size_request(-1, 120);
-        $scroll->add($self->{list});
-        $self->{box}->pack_start($scroll, 1, 1, 2);
-        $self->{entries}->[0] = GCHistoryText->new;
-        $self->{entries}->[0]->setWidth(12);
-        $self->{entries}->[1] = GCHistoryText->new;
-        $self->{entries}->[1]->setWidth(12);
-        $self->{addButton} = Gtk2::Button->new_from_stock('gtk-add');
-        my $tmpWidget = $self->{addButton};
-        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
-        ($tmpWidget->get_children)[1]->destroy;
-        $self->{addButton}->signal_connect('clicked' => sub {
-            $self->addValues;
-        });
-        $self->{removeButton} = Gtk2::Button->new_from_stock('gtk-remove');
-        $tmpWidget = $self->{removeButton};
-        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
-        ($tmpWidget->get_children)[1]->destroy;
-        $self->{removeButton}->signal_connect('clicked' => sub {
-            my @idx = $self->{list}->get_selected_indices;
-            my $selected = $idx[0];
-            splice @{$self->{list}->{data}}, $selected, 1;
-            $selected-- if ($selected >= scalar(@{$self->{list}->{data}}));
-            $selected = 0 if $selected < 0 ;
-            $self->{list}->select($selected);
-        });
-		my $hboxActions = new Gtk2::HBox(0,0);
-		$hboxActions->pack_start($self->{entries}->[0], 0, 0, 6);
-		$hboxActions->pack_start($self->{entries}->[1], 0, 0, 6);
-		$hboxActions->pack_start($self->{addButton}, 0, 0, 6);
-		$hboxActions->pack_start($self->{removeButton}, 0, 0, 6);
-		$self->{box}->pack_start($hboxActions, 1, 1, 6);
-
-        $self->pack_start($self->{box},1,0,0);
+        $self->pack_start($self->{box},1,$self->{readonly},0);
 
         bless ($self, $class);
         return $self;
@@ -916,12 +811,14 @@ use strict;
     sub addValues
     {
         my ($self, @values) = @_;
-    
-        for my $i (0..1)
+        if (!$self->{readonly})
         {
-            $values[$i] = $self->{entries}->[$i]->getValue if !$values[$i];
-            $self->{entries}->[$i]->addHistory($values[$i]);
-            $self->{entries}->[$i]->clear;
+            for my $i (0..($self->{number} - 1))
+            {
+                $values[$i] = $self->{entries}->[$i]->getValue if !$values[$i];
+                $self->{entries}->[$i]->addHistory($values[$i]);
+                $self->{entries}->[$i]->clear;
+            }
         }
         push @{$self->{list}->{data}}, \@values;
     }
@@ -940,7 +837,11 @@ use strict;
 
         foreach (@{$self->{list}->{data}})
         {
-            $result .= $_->[0].';'.$_->[1].',';
+            foreach my $value(@{$_})
+            {
+                $result .= $value.';'
+            }
+            $result =~ s/;$/,/;
         }
 
         $result =~ s/,$//;
@@ -964,7 +865,7 @@ use strict;
         foreach (@values)
         {
             my @items = split m/;/;
-            push @{$self->{list}->{data}}, [$items[0], $items[1]];
+            push @{$self->{list}->{data}}, \@items;
         }
     }
     
@@ -977,19 +878,21 @@ use strict;
     sub lock
     {
         my ($self, $locked) = @_;
-    
+        return if $self->{readonly};
         $self->{addButton}->set_sensitive(!$locked);
         $self->{removeButton}->set_sensitive(!$locked);
-        $self->{entries}->[0]->lock($locked);
-        $self->{entries}->[1]->lock($locked);
+        foreach (@{$self->{entries}})
+        {
+            $_->lock($locked);
+        }
     }
 
     sub addHistory
     {
         my $self = shift;
+        return if $self->{readonly};
         my $value = (scalar @_) ? shift : $self->getValue;
         my @values = split /,/, $value;
-        my @added = (0,0);
 
         foreach (@values)
         {
@@ -1006,6 +909,7 @@ use strict;
     sub getValues
     {
         my $self = shift;
+        return [] if $self->{readonly};
         my @array;
         foreach (@{$self->{entries}})
         {
@@ -1018,6 +922,7 @@ use strict;
     sub setValues
     {
         my ($self, $values) = @_;
+        return if $self->{readonly};
         my $i = 0;
         foreach (@$values)
         {
@@ -1026,6 +931,7 @@ use strict;
         }
     }
 }
+
 
 {
     package GCItemImage;
@@ -1332,6 +1238,7 @@ use strict;
                 $i++;
             }
         }
+        $i-- if ($self->{default} == -1) && ($i >= $self->{count});
         $self->set_history($i);
     }
 
@@ -1365,14 +1272,25 @@ use strict;
         my $i = 0;
 		foreach (@$values)
 		{
-            $self->{menu}->append(Gtk2::SeparatorMenuItem->new) if $i == $self->{separatorPosition};
+            if ($i == $self->{separatorPosition})
+            {
+                $self->{menu}->append(Gtk2::SeparatorMenuItem->new);
+                $i++;
+            }
 		    my $item = Gtk2::MenuItem->new_with_label($_->{displayed});
 		    $self->{menu}->append($item);
 		    $i++;
 		}
 
+        $self->{count} = $i;
         $self->set_menu($self->{menu});
         $self->{menu}->show_all;
+    }
+    
+    sub setLastForDefault
+    {
+        my $self = shift;
+        $self->{default} = -1;
     }
     
     sub new
@@ -1384,6 +1302,7 @@ use strict;
         bless ($self, $class);
 
         $self->setValues($values, $separatorPosition) if $values;
+        $self->{default} = 0;
         
         return $self;
     }
@@ -1475,16 +1394,21 @@ use strict;
     {
         my $self = shift;
         my @array;
-        if ($self->{listType} <= 1)
+        
+        
+        if ($self->{listType} < 1)
         {
             @array = sort keys %{$self->{history1}};
         }
         else
         {
             my @array1 = sort keys %{$self->{history1}};
-            my @array2 = sort keys %{$self->{history2}};
-            @array = (\@array1,
-                      \@array2);
+            push @array, \@array1;
+            if ($self->{listType} == 2)
+            {
+                my @array2 = sort keys %{$self->{history2}};
+                push @array, \@array2;
+            }
         }
         return \@array;
     }
@@ -1492,7 +1416,7 @@ use strict;
     sub setValues
     {
         my ($self, $values) = @_;
-        if ($self->{listType} <= 1)
+        if ($self->{listType} < 1)
         {
             $self->{history1} = {};
             $self->{history1}->{$_} = 1 foreach (@$values);
@@ -1501,8 +1425,11 @@ use strict;
         {
             $self->{history1} = {};
             $self->{history1}->{$_} = 1 foreach (@{$values->[0]});
-            $self->{history2} = {};
-            $self->{history2}->{$_} = 1 foreach (@{$values->[1]});
+            if ($self->{listType} == 2)
+            {
+                $self->{history2} = {};
+                $self->{history2}->{$_} = 1 foreach (@{$values->[1]});
+            }
         }
     }
     sub set_justify
@@ -1521,6 +1448,108 @@ use strict;
         $name =~ s/.*?::(.*)/$1/;
         $self->{label}->$name(@_);
     }
+}
+
+{
+    package GCColorTable;
+    
+    use base "Gtk2::Table";
+
+    sub new
+    {
+        my ($proto, $columns, $labels, $headerStyle, $contentStyle) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new(1, $columns);
+
+        bless ($self, $class);
+
+        $self->set_col_spacings(3);
+        $self->set_row_spacings(3);
+        $self->{number} = $columns;
+        $self->{style} = $contentStyle;
+        my $i;
+        for $i(0..($columns - 1))
+        {
+            my $header = new GCColorLabel($headerStyle->{bg});
+            $header->set_padding(6,6);
+            $header->setMarkup('<span '.$headerStyle->{style}.'>'.$labels->[$i].'</span>');
+            $self->attach($header, $i, $i + 1, 0, 1, ['expand', 'fill'], 'fill', 0, 0);
+        }
+
+        $self->{history1} = {'' => 1};
+        $self->{history2} = {'' => 1};
+
+        return $self;
+    }
+
+    sub setValue
+    {
+        my ($self, $text) = @_;
+        $self->{value} = $text;
+        my @lines = split m/,/, $text;
+        my $i = 1;
+        print "Resizing ",$#lines + 2,",",$self->{number},"\n";
+        $self->resize($#lines + 2, $self->{number});
+        foreach (@lines)
+        {
+            my @cols = split m/;/, $_;
+            my $j = 0;
+            for my $col(@cols)
+            {
+                my $label = new GCColorLabel($self->{style}->{bg});
+                $label->set_padding(6,6);
+                $label->setMarkup('<span '.$self->{style}->{style}.'>'.$col.'</span>');
+                $label->attach($label, $j, $j + 1, $i, $i + 1, ['expand', 'fill'], 'fill', 0, 0);
+                $j++;
+            }
+            $i++;
+        }
+    }
+
+    sub getValue
+    {
+        my $self = shift;
+        return $self->{value};
+    }
+    
+    sub setBgColor
+    {
+        my ($self, $color) = @_;
+        return;
+    }
+
+    sub addHistory
+    {
+        my ($self, $value) = @_;
+        return;
+    }
+
+    sub getValues
+    {
+        my $self = shift;
+        return;
+    }
+
+    sub setValues
+    {
+        my ($self, $values) = @_;
+        return;
+    }
+    sub set_justify
+    {
+        my ($self, $value) = @_;
+        return;
+    }
+    
+#    sub AUTOLOAD
+#    {
+#        my $self = shift;
+#        return;
+#        my $name = our $AUTOLOAD;
+#        return if $name =~ /::DESTROY$/;
+#        $name =~ s/.*?::(.*)/$1/;
+#        $self->{label}->$name(@_);
+#    }
 }
 
 {
@@ -1788,7 +1817,11 @@ use strict;
             elsif (($fieldsInfo->{$_}->{type} eq 'history text')
 		        || ($fieldsInfo->{$_}->{type} eq 'single list'))
             {
-                my @values = @{$self->{parent}->{panel}->getValues($_)};
+                my @values;
+                @values = @{$self->{parent}->{panel}->getValues($_)}
+                    if ($fieldsInfo->{$_}->{type} eq 'history text');
+                @values = @{$self->{parent}->{panel}->getValues($_)->[0]}
+                    if ($fieldsInfo->{$_}->{type} eq 'single list');
                 foreach my $value(@values)
                 {
                     last if $value eq $info->{$_};
@@ -1976,6 +2009,7 @@ use strict;
         
         foreach (keys %{$self->{dynamicFilters}})
         {
+            print "Checking $_\n";
             $self->checkFilter($_);
         }
     }
@@ -1988,6 +2022,7 @@ use strict;
         
         $self->{deactivated} = 1;
         my $values = $self->{parent}->{panel}->getValues($field);
+        $values = $values->[0] if ref($values->[0]) eq 'ARRAY';
         my $current = $self->{'menuFilter'.$field}->get_active->child->get_label;
         my $first = 1;
         foreach ($self->{'menuFilter'.$field}->get_children)
@@ -2246,18 +2281,12 @@ use strict;
         });
         $self->{menuConfig}->append($borrowers);
 
-        my $genresConversion = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuGenresConversion});
-        $genresConversion->signal_connect ("activate" => sub {
-            $self->{parent}->genresConversion;
-        });
-        $self->{menuConfig}->append($genresConversion);
+#        my $genresConversion = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuGenresConversion});
+#        $genresConversion->signal_connect ("activate" => sub {
+#            $self->{parent}->genresConversion;
+#        });
+#        $self->{menuConfig}->append($genresConversion);
 
-        my $rename = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuRename});
-        $rename->signal_connect ("activate" => sub {
-            $self->{parent}->rename;
-        });
-        $self->{menuConfig}->append($rename);
-        
         my $configitem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuConfiguration});
         $configitem->set_submenu($self->{menuConfig});
         $self->append($configitem);
@@ -2300,34 +2329,34 @@ use strict;
         return $self;
     }
 
-    sub on_borrowedChange
-    {
-        my ($widget, $self) = @_;
-
-        if ($widget->get_active)
-        {
-            my $value = $widget->child->get_label();
-            my $filter = 'borrowing';
-            my $parameter = '';
-            
-            if ($value eq $self->{parent}->{lang}->{MenuAllItems})
-            {
-                $parameter = 'all';
-            }
-            elsif ($value eq $self->{parent}->{lang}->{MenuBorrowed})
-            {
-                $parameter = 'yes';
-            }
-            else
-            {
-                $parameter = 'no';
-            }
-            
-            return if $self->{deactivateFilters};        
-
-            $self->{parent}->setFilter($filter, $parameter);
-        }
-    }
+#    sub on_borrowedChange
+#    {
+#        my ($widget, $self) = @_;
+#
+#        if ($widget->get_active)
+#        {
+#            my $value = $widget->child->get_label();
+#            my $filter = 'borrowing';
+#            my $parameter = '';
+#            
+#            if ($value eq $self->{parent}->{lang}->{MenuAllItems})
+#            {
+#                $parameter = 'all';
+#            }
+#            elsif ($value eq $self->{parent}->{lang}->{MenuBorrowed})
+#            {
+#                $parameter = 'yes';
+#            }
+#            else
+#            {
+#                $parameter = 'no';
+#            }
+#            
+#            return if $self->{deactivateFilters};        
+#
+#            $self->{parent}->setFilter($filter, $parameter);
+#        }
+#    }
     
     sub selectAll
     {

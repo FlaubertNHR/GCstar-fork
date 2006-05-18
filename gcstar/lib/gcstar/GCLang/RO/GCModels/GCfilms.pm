@@ -61,9 +61,6 @@
         Serie => 'Colecţie',
         Rank => 'Poziţie',
         Subtitles => 'Subtitrări',
-        Borrower => 'Împrumutat',
-        LendDate => 'Din data',
-        History => 'Istoric împrumuturi',
 
         SeenYes => 'Vizionat',
         SeenNo => 'Nevizionat',
@@ -75,7 +72,6 @@
         Main => 'Elemente principale',
         General => 'General',
         Details => 'Detalii',
-        Lending => 'Împrumuturi',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Doar pentru citire',

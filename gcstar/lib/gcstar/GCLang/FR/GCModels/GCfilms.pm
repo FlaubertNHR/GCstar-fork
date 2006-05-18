@@ -61,9 +61,6 @@
         Serie => 'Série',
         Rank => 'Rang',
         Subtitles => 'Sous-titres',
-        Borrower => 'Emprunteur',
-        LendDate => 'Date d\'emprunt',
-        History => 'Historique des emprunts',
 
         SeenYes => 'Vu',
         SeenNo => 'Non vu',
@@ -75,7 +72,6 @@
         Main => 'Principaux éléments',
         General => 'Fiche du film',
         Details => 'Détails',
-        Lending => 'Emprunts',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Lecture seule',

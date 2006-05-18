@@ -61,9 +61,6 @@
         Serie => 'Serie',
         Rank => 'Capítulo',
         Subtitles => 'Subtítulos',
-        Borrower => 'Prestatario',
-        LendDate => 'Fecha',
-        History => 'Historial',
 
         SeenYes => 'Película ya vista',
         SeenNo => 'Película no vista',

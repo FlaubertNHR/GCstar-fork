@@ -894,7 +894,7 @@ useRelativePaths=0
         $self->{historysize} = Gtk2::SpinButton->new($adjHistory, 0, 0);
         $self->{buttonClearHistory} = new Gtk2::Button($parent->{lang}->{OptionsClearHistory});
         $self->{buttonClearHistory}->signal_connect('clicked' => sub {
-            $self->{options}->history("");
+            $self->{options}->history('');
         });
         $tableHistory->attach($labelHistorysize, 0, 1, 0, 1, 'fill', 'fill', 0, 10);
         $tableHistory->attach($self->{historysize}, 1, 2, 0, 1, 'fill', 'fill', 0, 10);

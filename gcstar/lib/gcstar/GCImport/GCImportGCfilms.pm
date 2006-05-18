@@ -66,7 +66,7 @@ use GCImport::GCImportBase;
                             'subt',
                             'borrower',
                             'lendDate',
-                            'history',
+                            'borrowings',   # history
                             'age',
                             'video',
                             'serie',        # collection
@@ -151,6 +151,7 @@ use GCImport::GCImportBase;
                 }
                 else
                 {
+                    $value =~ s|:|;|gm if $field eq 'borrowings';
                     $value =~ s|<br>|\n|gm;
                     $value =~ s|<.*?>||gm;
                     $result[$i]->{$field} = $value;

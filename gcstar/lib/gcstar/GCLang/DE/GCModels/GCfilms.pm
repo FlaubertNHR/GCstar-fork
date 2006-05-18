@@ -61,9 +61,6 @@
         Serie => 'Sammlung',
         Rank => 'Teil/Folge',
         Subtitles => 'Untertitel',
-        Borrower => 'Entleiher',
-        LendDate => 'verliehen am',
-        History => 'Verlauf',
 
         SeenYes => 'Film bereits gesehen',
         SeenNo => 'Film noch nicht gesehen',
@@ -75,7 +72,6 @@
         Main => 'Wichtigste Felder',
         General => 'Allgemein',
         Details => 'Details',
-        Lending => 'Verleih',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

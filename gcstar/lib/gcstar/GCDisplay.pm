@@ -327,12 +327,12 @@ use Gtk2;
             {
                 $self->{$_}->clear if $self->{$_};
             }
-            if (($self->{fieldsInfo}->{$_}->{type} eq 'history text')
-             || ($self->{fieldsInfo}->{$_}->{type} eq 'single list'))
+            if ($self->{fieldsInfo}->{$_}->{type} eq 'history text')
             {
                 $self->{$_}->setValues($self->{parent}->{panel}->{$_}->getValues);
             }
-            elsif ($self->{fieldsInfo}->{$_}->{type} eq 'double list')
+            if (($self->{fieldsInfo}->{$_}->{type} eq 'single list')
+             || ($self->{fieldsInfo}->{$_}->{type} eq 'double list'))
             {
                 my @values;
                 foreach ($self->{parent}->{panel}->{$_}->getValues)

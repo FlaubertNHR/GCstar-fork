@@ -54,45 +54,7 @@ sub loadLangs
     @langsNames = sort @langsNames;
 }
 
-sub addGeneratedStrings
-{
-    my ($lang, $hasPictures) = @_;
-    
-    foreach my $key(keys %{$lang->{FieldsList}})
-    {
-        my $value = $lang->{FieldsList}->{$key};
-        $value =~ s/^.*?$lang->{Separator}(.*)$/$1/;
-        #Strings in dialog box to select what has to be displayed
-        # and in lists
-        $lang->{Displayed}->{$key} = $value;
-        $value .= $lang->{Separator} unless 
-            ($key eq 'seen')
-         || ($key eq 'history')
-         || ($key eq 'borrower')
-         || ($key eq 'lendDate')
-         || ($key eq 'audio')
-         || ($key eq 'subt');
-        #Strings displayed in panel
-        $lang->{Panel}->{$key} = $value;
-    }
-    $lang->{Panel}->{encoding} = $lang->{PanelEncoding};
-    $lang->{Panel}->{returnDate} = $lang->{PanelReturnDate};
-    #Strings in dialog box to select what has to be displayed
-    $lang->{Displayed}->{actions} = $lang->{DisplayOptionsActions};
-    $lang->{Displayed}->{search} = $lang->{DisplayOptionsSearch};
-    ($lang->{Displayed}->{mail} = $lang->{MailTitle}) =~ s/_//g;
-    $lang->{Displayed}->{info} = $lang->{PanelMovieInfo};
-    $lang->{Displayed}->{perso} = $lang->{PanelPrivateInfo};
-    $lang->{Displayed}->{borrowings} = $lang->{PanelLendInfo};
-    $lang->{Panel}->{info} = $lang->{PanelMovieInfo};
-    $lang->{Panel}->{perso} = $lang->{PanelPrivateInfo};
-    $lang->{Panel}->{borrowings} = $lang->{PanelLendInfo};
-    if (!$hasPictures)
-    {
-        $lang->{AboutLicense} =~ s/^(.*)\n.*$/$1/m;
-    }
-}
-    
+# TODO Make it working with GCstar
 # Used to check languages (which translation are missing)
 # Usage: perl -e "use GCLang; GCLang::checkLangs"
 sub checkLangs

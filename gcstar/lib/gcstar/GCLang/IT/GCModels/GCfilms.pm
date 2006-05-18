@@ -61,9 +61,6 @@
         Serie => 'Serie',
         Rank => 'Rank',
         Subtitles => 'Sottotitoli',
-        Borrower => 'Prestiti',
-        LendDate => 'Data',
-        History => 'Cronologia',
 
         SeenYes => 'Item already viewed',
         SeenNo => 'Item not viewed',
@@ -75,7 +72,6 @@
         Main => 'Oggetti principali',
         General => 'Informazioni film',
         Details => 'Informazioni private',
-        Lending => 'Prestiti',
 
         PanelCompact => 'Compact',
         PanelReadOnly => 'Read Only',

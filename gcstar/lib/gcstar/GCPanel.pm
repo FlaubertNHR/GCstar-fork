@@ -276,7 +276,7 @@ use strict;
         my $label = $self->{model}->getDisplayedText($info->{label});
         $label .= $self->{parent}->{lang}->{Separator} if $withSeparator;
         my $widget = new Gtk2::Label($label);
-        $widget->set_alignment(0,0.5);
+        $widget->set_alignment(0, 0.5);
         return $widget;
     }
     
@@ -412,6 +412,18 @@ use strict;
             elsif ($_->{type} eq 'label')
             {
                 $widget = $self->{$_->{for}.'Label'};
+                if ($_->{align} eq 'center')
+                {
+                    $widget->set_alignment(0.5, 0.5);
+                    if ($self->{withSeparator})
+                    {
+                        my $label = $widget->get_label;
+                        my $sep = $self->{parent}->{lang}->{Separator};
+                        $label =~ s/$sep$//;
+                        $widget->set_label($label);
+                    }
+                }
+                $widget->set_alignment(0, 0) if $_->{align} eq 'top';
             }
             elsif ($_->{type} eq 'special')
             {
@@ -766,6 +778,20 @@ use strict;
         {
             $widget = new GCButton($self->{model}->getDisplayedText($info->{label}));
         }
+        elsif ($info->{type} eq 'triple list')
+        {
+            my $number = 3;
+            if ($info->{value} eq $self->{data}->{borrowerField})
+            {
+                $self->{prepare}->{$info->{value}} = 'prepareBorrower';
+            }
+            my @labels;
+            for my $i (1..$number)
+            {
+                push @labels, $self->{model}->getDisplayedText($info->{'label'.$i});
+            }
+            $widget = new GCColorTable($number, \@labels, $self->{styles}->{label}, $self->{styles}->{field});
+        }
         else
         {
             # See GCColorLabel constructor for the meaning of listType;
@@ -849,6 +875,11 @@ use strict;
                 $self->{$name}->setValue($text);
                 return;
             }
+            elsif ($self->{fieldsInfo}->{$name}->{type} eq 'triple list')
+            {
+                $self->{$name}->setValue($text);
+                return;
+            }
 
             if (my $func = $self->{prepare}->{$name})
             {
@@ -882,20 +913,26 @@ use strict;
     {
         my $self = shift;
     
-        $self->{mailButton} = new Gtk2::Button($self->{parent}->{lang}->{MailTitle});
+        $self->{mailButton} = new GCButton($self->{parent}->{lang}->{MailTitle});
         $self->{mailButton}->signal_connect('clicked' => sub {
             $self->sendEmail;
         });
         push @{$self->{toDestroy}}, $self->{mailButton};
 
-        $self->{searchButton} = GCButton->new_from_stock('gtk-jump-to');
+        $self->{itemBackButton} = new GCButton($self->{parent}->{lang}->{PanelReturned});
+        $self->{itemBackButton}->signal_connect('clicked' => sub {
+            $self->itemBack;
+        });
+        push @{$self->{toDestroy}}, $self->{mailButton};
+
+        $self->{searchButton} = GCButton->newFromStock('gtk-jump-to');
         $self->{searchButton}->signal_connect('clicked' => sub {
             $self->searchItem;
         });
         $self->{tooltips}->set_tip($self->{searchButton}, $self->{parent}->{lang}->{PanelSearchTip}, '');
         push @{$self->{toDestroy}}, $self->{searchButton};
         
-        $self->{deleteButton} = Gtk2::Button->new_from_stock('gtk-delete');
+        $self->{deleteButton} = GCButton->newFromStock('gtk-delete');
         $self->{deleteButton}->signal_connect("clicked" => \&deleteItem, $self);
         $self->{tooltips}->set_tip($self->{deleteButton}, $self->{parent}->{lang}->{PanelRemoveTip}, '');
         push @{$self->{toDestroy}}, $self->{deleteButton};
@@ -921,9 +958,6 @@ use strict;
         $self->{trailerExtract}->signal_connect('clicked' => sub {
             $self->{parent}->extractInfo($self->{trailer}->get_text, $self);
         });
-
-        $self->{returnedButton} = new Gtk2::Button($parent->{lang}->{PanelReturned});
-        $self->{returnedButton}->signal_connect('clicked' => \&returnedItem, $self);
        
         $self->set_name('GCItemFrame');
 
@@ -956,8 +990,34 @@ use strict;
     sub checkBorrowerButtons
     {
         my $self = shift;
-        $self->{mailButton}->set_sensitive($self->{hasBorrower} && !$self->{locked});
-        $self->{returnedButton}->set_sensitive($self->{hasBorrower} && !$self->{locked});
+        return if ! $self->{$self->{data}->{borrowerField}};
+        my $locked = (($self->{$self->{data}->{borrowerField}}->getValue eq 'none')
+                   || ($self->{$self->{data}->{borrowerField}}->getValue eq 'unknown'));
+        $self->{mailButton}->lock($locked)
+            if $self->{mailButton};
+        $locked = ($self->{$self->{data}->{borrowerField}}->getValue eq 'none');
+        $self->{itemBackButton}->lock($locked)
+            if $self->{itemBackButton};
+    }
+    
+    sub itemBack
+    {
+        my $self = shift;
+
+        my $dialog = new GCDateSelectionDialog($self->{parent});
+        if ($dialog->show)
+        {
+            my @data = ($self->{$self->{data}->{borrowerField}}->getValue,
+                        $self->{$self->{data}->{lendDateField}}->getValue,
+                        $dialog->date);
+            $self->{$self->{data}->{borrowingsField}}->addValues(@data);
+            my $previous = $self->getAsHash;
+            $self->{$self->{data}->{borrowerField}}->setValue('none');
+            $self->{$self->{data}->{lendDateField}}->clear;
+            my $new = $self->getAsHash;           
+            $self->{parent}->{itemsList}->changeCurrent($previous, $new) if $self->image;
+        }
+        $self->showMe;
     }
     
     sub deactivate
@@ -978,38 +1038,21 @@ use strict;
         }
 
         # TODO Lock specials
-        $self->{searchButton}->set_sensitive(!$locked);
-        $self->{mailButton}->set_sensitive(!$locked);
-        $self->{deleteButton}->set_sensitive(!$locked);
+        $self->{searchButton}->lock($locked);
+        $self->{mailButton}->lock($locked);
+        $self->{itemBackButton}->lock($locked);
+        $self->{deleteButton}->lock($locked);
     }
     
     sub setShowOptionForSpecials
     {
         my ($self, $show, $hasToShow) = @_;
 
-        $self->{mailButton}->hide
-            if ! $show->{$self->{model}->{commonFields}->{borrower}->{name}};
-   }
-
-   sub returnedItem
-   {
-        use GCDialogs;
-
-        shift;
-        my $self = shift;
-
-        my $dialog = new GCDateSelectionDialog($self->{parent});
-        if ($dialog->show)
+        if (! $show->{$self->{model}->{commonFields}->{borrower}->{name}})
         {
-            my @data = [$self->borrower, $self->lendDate, $dialog->date];
-            unshift @{$self->{history}->{data}}, @data;
-            my $previous = $self->getAsHash;
-            $self->borrower('none');
-            $self->lendDate('');
-            my $new = $self->getAsHash;           
-            $self->{parent}->{itemsList}->changeCurrent($previous, $new) if $self->image;
+            $self->{mailButton}->hide;
+            $self->{itemBackButton}->hide;
         }
-        $self->showMe;
    }
 
     sub sendEmail
@@ -1044,41 +1087,13 @@ use strict;
        $self->{parent}->deleteCurrentItem;
     }
 
-    sub history
-    {
-        my $self = shift;
-        return;
-        if (@_)
-        {
-            my $value = shift;
-            @{$self->{history}->{data}} = ();
-            my @lines = split m/,/, $value;
-            foreach (@lines)
-            {
-                my @values = split m/:/;
-                my @data = [ $values[0], $values[1], $values[2]];
-                push @{$self->{history}->{data}}, @data;
-            }
-        }
-        else
-        {
-            my $result = '';
-            foreach (@{$self->{history}->{data}})
-            {
-                $result .= $_->[0].':'.$_->[1].':'.$_->[2].',';
-            }
-            $result =~ s/.$//;
-            return $result;
-        }
-    }
-
     sub setBorrowers
     {
-        my ($self, $values) = @_;
+        my $self = shift;
 
         return if ! $self->{borrowerControl};
   
-        my $borrowers = $self->{model}->getValues('borrower');
+        my $borrowers = $self->{model}->getValues($self->{parent}->{items}->{borrowerField});
         shift @{$borrowers} if !$borrowers->[0]->{displayed};
         $self->{borrowerControl}->setValues($borrowers);
 
@@ -1104,14 +1119,47 @@ use strict;
         {
             $widget = new GCHistoryText;
         }
-        elsif ($info->{type} eq 'single list')
+        elsif ($info->{type} eq 'menu list')
         {
-            $widget = new GCSingleList($self->{model}->getDisplayedText($info->{label}));
+            $info->{values} = $info->{value} if !$info->{values};
+            if ($info->{value} eq $self->{parent}->{items}->{borrowerField})
+            {
+                $widget = new GCMenuList;
+                #When borrower not found, we use the last choice: unknown
+                $widget->setLastForDefault;
+                $self->{borrowerControl} = $widget;
+                $widget->signal_connect('changed' => sub {
+                    $self->checkBorrowerButtons;
+                });
+                $self->setBorrowers;
+            }
+            else
+            {
+                $widget = new GCMenuList($self->{model}->getValues($info->{values}), $info->{separator});
+            }
         }
-        elsif ($info->{type} eq 'double list')
+        elsif ($info->{type} =~ /(.*?) list$/)
         {
-            $widget = new GCDoubleList($self->{model}->getDisplayedText($info->{label1}),
-                                       $self->{model}->getDisplayedText($info->{label2}));
+            my $number;
+            my $readonly = 0;
+            my @labels;
+            $readonly = 1
+                if $info->{value} eq $self->{parent}->{items}->{borrowingsField};
+            if ($1 eq 'single')
+            {
+                $number = 1;
+                @labels = ($self->{model}->getDisplayedText($info->{label}));
+            }
+            else
+            {
+                $number = 2 if $1 eq 'double';
+                $number = 3 if $1 eq 'triple';
+                for my $i (1..$number)
+                {
+                    push @labels, $self->{model}->getDisplayedText($info->{'label'.$i});
+                }
+            }
+            $widget = new GCMultipleList($number, \@labels, $readonly);
         }
         elsif ($info->{type} eq 'number')
         {
@@ -1138,20 +1186,6 @@ use strict;
         elsif ($info->{type} eq 'yesno')
         {
             $widget = new GCCheckBox($self->{model}->getDisplayedText($info->{label}));
-        }
-        elsif ($info->{type} eq 'menu list')
-        {
-            $info->{values} = $info->{value} if !$info->{values};
-            if ($info->{value} eq $self->{parent}->{items}->{borrowerField})
-            {
-                $widget = new GCMenuList;
-                $self->{borrowerControl} = $widget;
-                $self->setBorrowers;
-            }
-            else
-            {
-                $widget = new GCMenuList($self->{model}->getValues($info->{values}), $info->{separator});
-            }
         }
         elsif ($info->{type} eq 'file')
         {

@@ -61,9 +61,6 @@
         Serie => 'Коллеция',
         Rank => 'Rank',
         Subtitles => 'Субтитры',
-        Borrower => 'Должник',
-        LendDate => 'С ',
-        History => 'История',
 
         SeenYes => 'Смотрел',
         SeenNo => 'Не смотрел',

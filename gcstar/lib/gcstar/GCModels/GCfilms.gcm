@@ -14,10 +14,6 @@
 			<title>title</title>
 			<cover>image</cover>
 			<url>webPage</url>
-			<borrower active="true">
-				<name>borrower</name>
-				<date>lendDate</date>
-			</borrower>
 			<results>
 				<field>title</field>
 				<field>date</field>
@@ -55,14 +51,13 @@
 		<group id="main" label="Main"/>
 		<group id="info" label="General"/>
 		<group id="details" label="Details"/>
-		<group id="lending" label="Lending"/>
 	</groups>
 
 	<random>
 		<filter field="seen" comparison="eq" numeric="true" value="0"/>
 	</random>
 	
-	<fields>
+	<fields lending="true">
 		<field value="id"
 				type="short text"
 				label="Id"
@@ -189,27 +184,6 @@
 				init=""
 				group="details"
 				imported="true"/>
-		<field value="borrower"
-				type="menu list"
-				label="Borrower"
-				init="none"
-				group="lending"
-				imported="false"/>
-		<field value="lendDate"
-				type="date"
-				label="LendDate"
-				init=""
-				group="lending"
-				imported="false"/>
-		<field value="history"
-				type="triple list"
-				label="History"
-				label1="Borrower"
-				label2="LendDate"
-				label3="ReturnDate"
-				init=""
-				group="lending"
-				imported="false"/>
 		<field value="age"
 				type="menu list"
 				label="MinimumAge"
@@ -298,7 +272,7 @@
 					</item>
 					<item type="table" rows="2" cols="2" expand="true">
 						<item type="label" for="actors" row="0" col="0"/>
-						<item type="value" for="actors" row="0" col="1"/>
+						<item type="value" for="actors" row="0" col="1" expand="true"/>
 						<item type="label" for="synopsis" row="1" col="0"/>
 						<item type="value" for="synopsis" row="1" col="1" expand="true"/>
 					</item>
@@ -335,13 +309,20 @@
 						<item type="value" for="comment" expand="true"/>
 					</item>
 				</item>
-				<item type="tab" value="lending" title="Lending">
-					<item type="table" row="2" col="4">
+				<item type="tab" value="lending" title="PanelLending">
+					<item type="table" row="3" col="3">
 						<item type="label" for="borrower" row="0" col="0"/>
 						<item type="value" for="borrower" row="0" col="1"/>
 						<item type="special" for="mailButton" row="0" col="2"/>
 						<item type="label" for="lendDate" row="1" col="0"/>
 						<item type="value" for="lendDate" row="1" col="1"/>
+						<item type="special" for="itemBackButton" row="1" col="2"/>
+					</item>
+					<item type="label" for="borrowings" align="center"/>
+					<item type="line" expand="true">
+						<item type="box" width="50"/>
+						<item type="value" for="borrowings" expand="true"/>
+						<item type="box" width="50"/>
 					</item>
 				</item>
 			</item>
@@ -414,12 +395,14 @@
 				<item type="value" for="comment" row="2" col="1" expand="true"/>
 			</item>
 			<item type="line">
-				<item type="frame" value="lending" title="Lending" row="2" col="4" expand="true">
+				<item type="frame" value="lending" title="PanelLending" row="4" col="4" expand="true">
 					<item type="label" for="borrower" row="0" col="0"/>
 					<item type="value" for="borrower" row="0" col="1"/>
 					<item type="special" for="mailButton" row="0" col="2"/>
 					<item type="label" for="lendDate" row="1" col="0"/>
 					<item type="value" for="lendDate" row="1" col="1"/>
+					<item type="label" for="borrowings" row="2" col="0" colspan="1" align="top"/>
+					<item type="value" for="borrowings" row="2" col="1" colspan="2"/>
 				</item>
 				<item type="box">
 					<item type="value" for="webPage" place="end" width="200"/>
@@ -482,6 +465,18 @@
 						<item type="value" for="subt" row="4" col="1" expand="true"/>
 						<item type="label" for="video" row="5" col="0"/>
 						<item type="value" for="video" row="5" col="1" expand="true"/>
+					</item>
+				</item>
+				<item type="expander" title="PanelLending">
+					<item type="table" row="3" col="2" expand="true">
+						<item type="label" for="lendDate" row="1" col="0"/>
+						<item type="value" for="lendDate" row="1" col="1" expand="true"/>
+						<item type="label" for="borrowings" row="2" col="0"/>
+						<item type="line"  row="2" col="1" expand="true">
+							<item type="box" width="50" style="page"/>
+							<item type="value" for="borrowings" expand="true"/>
+							<item type="box" width="50" style="page"/>
+						</item>
 					</item>
 				</item>
 			</item>
