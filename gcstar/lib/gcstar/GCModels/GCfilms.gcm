@@ -134,6 +134,7 @@
 				type="yesno"
 				label="Seen"
 				init="0"
+				notnull="true"
 				group="details"
 				imported="false"/>
 		<field value="format"
@@ -232,7 +233,7 @@
 		<filter field="audio" comparison="contain"/>
 		<filter field="subt" comparison="contain"/>
 		<filter field="separator"/>
-		<filter field="seen" comparison="eq" values="off" labeloff="FilterSeenNo" quick="true"/>
+		<filter field="seen" comparison="eq" values="both" labeloff="FilterSeenNo" labelon="FilterSeenYes" quick="true"/>
 		<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
 		<filter field="separator"/>
 		<filter field="borrower" comparison="contain"/>

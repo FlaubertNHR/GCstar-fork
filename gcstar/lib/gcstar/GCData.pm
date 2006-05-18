@@ -68,6 +68,7 @@ use strict;
         my @fields;
         my %fieldsInfo;
         my @fieldsHistory;
+        my @fieldsNotNull;
         my @managedImages;
         my $name;
         foreach (@{$self->{model}->{fields}})
@@ -88,10 +89,13 @@ use strict;
             {
                 push @managedImages, $name;
             }
+            push @fieldsNotNull, $name
+                if $_->{notnull} eq 'true';
         }
         $self->{fields} = \@fields;
         $self->{fieldsInfo} = \%fieldsInfo;
         $self->{fieldsHistory} = \@fieldsHistory;
+        $self->{fieldsNotNull} = \@fieldsNotNull;
         $self->{managedImages} = \@managedImages;
         
         $self->{serieField} = $self->{model}->{preferences}->groupBy;
@@ -1047,13 +1051,17 @@ use strict;
         $splash->setItemsTotal($self->{informations}->{count}) if $splash;
         #$self->initModel($collection->{type});
         $self->{parent}->setCurrentModel($collection->{type});
-        
+        my $field;
         for my $item(@{$collection->{item}})
         {
             push @{$self->{itemArray}}, $item;
-            for my $field(@{$self->{fieldsHistory}})
+            for $field(@{$self->{fieldsHistory}})
             {
                 $self->{panel}->{$field}->addHistory($item->{$field});
+            }
+            for $field(@{$self->{fieldsNotNull}})
+            {
+                $item->{$field} = $self->{fieldsInfo}->{$field}->{init} if ! $item->{$field};
             }
             
             my $id = $item->{$self->{idField}};
