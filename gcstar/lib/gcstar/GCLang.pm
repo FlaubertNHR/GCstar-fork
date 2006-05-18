@@ -37,6 +37,7 @@ our @langsNames;
 
 sub loadLangs
 {
+    return if $#langsNames > 0;
     foreach (glob $ENV{GCS_LIB_DIR}.'/GCLang/*')
     {
         next if /CVS/ || /pm$/;

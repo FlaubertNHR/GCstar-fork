@@ -444,6 +444,7 @@ use strict;
             {
                 $widget = new Gtk2::HBox(0,0);
                 #$widget->set_border_width($self->{halfMargin});
+                $widget->set_size_request(-1, $_->{height}) if $_->{height};
                 $box = $widget;
                 $isContainer = 1;
             }
@@ -454,8 +455,8 @@ use strict;
                 $box = $widget;
                 if ($_->{width})
                 {
-                    $widget = new Gtk2::EventBox;
-                    $widget->add($box);
+#                    $widget = new Gtk2::EventBox;
+#                    $widget->add($box);
                     $widget->set_size_request($_->{width}, -1);
                 }
                 $isContainer = 1;
@@ -781,16 +782,15 @@ use strict;
         elsif ($info->{type} eq 'triple list')
         {
             my $number = 3;
-            if ($info->{value} eq $self->{data}->{borrowerField})
-            {
-                $self->{prepare}->{$info->{value}} = 'prepareBorrower';
-            }
             my @labels;
             for my $i (1..$number)
             {
                 push @labels, $self->{model}->getDisplayedText($info->{'label'.$i});
             }
-            $widget = new GCColorTable($number, \@labels, $self->{styles}->{label}, $self->{styles}->{field});
+            $widget = new GCColorTable($number, \@labels,
+                                       $self->{styles}->{label},
+                                       $self->{styles}->{field},
+                                       $self->{model}->getDisplayedText($info->{label}));
         }
         else
         {

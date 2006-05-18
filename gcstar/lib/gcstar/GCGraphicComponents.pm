@@ -1457,7 +1457,7 @@ use strict;
 
     sub new
     {
-        my ($proto, $columns, $labels, $headerStyle, $contentStyle) = @_;
+        my ($proto, $columns, $labels, $headerStyle, $contentStyle, $topHeader) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new(1, $columns);
 
@@ -1467,17 +1467,24 @@ use strict;
         $self->set_row_spacings(3);
         $self->{number} = $columns;
         $self->{style} = $contentStyle;
+        $self->{firstRow} = 0;
+        if ($topHeader)
+        {
+            $self->{firstRow}++;
+            my $top = new GCColorLabel($headerStyle->{bg});
+            $top->set_padding(6,6);
+            $top->setMarkup('<span '.$headerStyle->{style}.'>'.$topHeader.'</span>');
+            $self->attach($top, 0, $columns, 0, 1, ['expand', 'fill'], 'fill', 0, 0);            
+        }
         my $i;
         for $i(0..($columns - 1))
         {
             my $header = new GCColorLabel($headerStyle->{bg});
             $header->set_padding(6,6);
             $header->setMarkup('<span '.$headerStyle->{style}.'>'.$labels->[$i].'</span>');
-            $self->attach($header, $i, $i + 1, 0, 1, ['expand', 'fill'], 'fill', 0, 0);
+            $self->attach($header, $i, $i + 1, $self->{firstRow}, $self->{firstRow} + 1, ['expand', 'fill'], 'fill', 0, 0);
         }
-
-        $self->{history1} = {'' => 1};
-        $self->{history2} = {'' => 1};
+        $self->{firstRow}++;
 
         return $self;
     }
@@ -1486,10 +1493,22 @@ use strict;
     {
         my ($self, $text) = @_;
         $self->{value} = $text;
+ 
+        foreach (@{$self->{labels}})
+        {
+            $self->remove($_);
+            $_->destroy;
+        }
+
+        $self->{labels} = [];
         my @lines = split m/,/, $text;
-        my $i = 1;
-        print "Resizing ",$#lines + 2,",",$self->{number},"\n";
-        $self->resize($#lines + 2, $self->{number});
+        if ($#lines < 0)
+        {
+            $self->hide_all;
+            return;
+        }
+        my $i = $self->{firstRow};
+        $self->resize($#lines + 1 + $self->{firstRow}, $self->{number});
         foreach (@lines)
         {
             my @cols = split m/;/, $_;
@@ -1499,11 +1518,13 @@ use strict;
                 my $label = new GCColorLabel($self->{style}->{bg});
                 $label->set_padding(6,6);
                 $label->setMarkup('<span '.$self->{style}->{style}.'>'.$col.'</span>');
-                $label->attach($label, $j, $j + 1, $i, $i + 1, ['expand', 'fill'], 'fill', 0, 0);
+                $self->attach($label, $j, $j + 1, $i, $i + 1, ['expand', 'fill'], 'fill', 0, 0);
+                push @{$self->{labels}}, $label;
                 $j++;
             }
             $i++;
         }
+        $self->show_all;
     }
 
     sub getValue

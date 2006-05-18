@@ -318,11 +318,11 @@
 						<item type="value" for="lendDate" row="1" col="1"/>
 						<item type="special" for="itemBackButton" row="1" col="2"/>
 					</item>
-					<item type="label" for="borrowings" align="center"/>
+					<item type="label" for="borrowings" align="left"/>
 					<item type="line" expand="true">
-						<item type="box" width="50"/>
+						<item type="box" width="64"/>
 						<item type="value" for="borrowings" expand="true"/>
-						<item type="box" width="50"/>
+						<item type="box" width="64"/>
 					</item>
 				</item>
 			</item>
@@ -417,7 +417,6 @@
 				<item type="value" for="original" style="subheader" row="1" col="1" expand="true"/>
 				<item type="box" row="1" col="2" width="100" expand="false" style="box">
 					<item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
-					<item type="value" for="borrower" style="box" nomargin="true"/>
 					<item type="value" for="seen" style="box" nomargin="true" values="seen"/>
 				</item>
 			</item>
@@ -468,11 +467,13 @@
 					</item>
 				</item>
 				<item type="expander" title="PanelLending">
-					<item type="table" row="3" col="2" expand="true">
+					<item type="table" row="4" col="2" expand="true">
+						<item type="label" for="borrower" row="0" col="0"/>
+						<item type="value" for="borrower" row="0" col="1" expand="true"/>
 						<item type="label" for="lendDate" row="1" col="0"/>
 						<item type="value" for="lendDate" row="1" col="1" expand="true"/>
-						<item type="label" for="borrowings" row="2" col="0"/>
-						<item type="line"  row="2" col="1" expand="true">
+						<item type="line" row="2" col="0" colspan="2" height="12" expand="true"/>
+						<item type="line"  row="3" col="0" colspan="2" expand="true">
 							<item type="box" width="50" style="page"/>
 							<item type="value" for="borrowings" expand="true"/>
 							<item type="box" width="50" style="page"/>
