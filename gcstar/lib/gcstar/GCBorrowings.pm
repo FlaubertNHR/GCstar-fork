@@ -23,11 +23,12 @@ package GCBorrowings;
 ###################################################
 
 use strict;
-use Gtk2;
+use GCDialogs;
+use GCUtils;
 
 {
     package GCBorrowersDialog;
-    use base "Gtk2::Dialog";
+    use base 'GCModalDialog';
 
     sub initValues
     {
@@ -71,7 +72,7 @@ use Gtk2;
         $self->{people}->select(0);
         
         (my $template = $self->{options}->template) =~ s|<br/>|\n|g;
-        $self->{mailTemplate}->get_buffer->set_text($template);
+        $self->{mailTemplate}->setValue($template);
         
         $self->{subject}->set_text($self->{options}->subject);
    }
@@ -93,8 +94,7 @@ use Gtk2;
         $self->{options}->emails($emails);
         
         my $buffer = $self->{mailTemplate}->get_buffer;
-        (my $template = $buffer->get_text($buffer->get_start_iter,
-						 $buffer->get_end_iter, 1)) =~ s/\n/<br\/>/g;
+        (my $template = $self->{mailTemplate}->getValue) =~ s/\n/<br\/>/g;
         $self->{options}->template($template);
  
         $self->{options}->subject($self->{subject}->get_text);
@@ -188,15 +188,13 @@ use Gtk2;
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent->{lang}->{BorrowersTitle},
-                              $parent,
-                              [qw/modal destroy-with-parent/],
-                              @GCDialogs::okCancelButtons
-                            );
+        my $self  = $class->SUPER::new($parent,
+                                       $parent->{lang}->{BorrowersTitle},
+                                      );
 
         bless ($self, $class);
  
-        $self->set_modal(1);
+        #$self->set_modal(1);
 		$self->set_position('center');
         $self->set_default_size(400,400);
 
@@ -205,6 +203,7 @@ use Gtk2;
         $self->{parent} = $parent;
         $self->{options} = $parent->{options};
 
+        my $borrowersFrame = new GCGroup($self->{parent}->{lang}->{BorrowersList});
         my $hbox = new Gtk2::HBox(0,0);
         
         $self->{people} = new Gtk2::SimpleList($parent->{lang}->{BorrowersName} => "text",
@@ -227,6 +226,7 @@ use Gtk2;
         my $scrollPanelList = new Gtk2::ScrolledWindow;
         $scrollPanelList->set_policy ('never', 'automatic');
         $scrollPanelList->set_shadow_type('etched-in');
+        $scrollPanelList->set_border_width(0);
         $scrollPanelList->add($self->{people});
         
         my $vboxButtons = new Gtk2::VBox(0,0);
@@ -240,34 +240,33 @@ use Gtk2;
             });
             
         #my $editButton = new Gtk2::Button($parent->{lang}->{BorrowersEdit});
-        $vboxButtons->pack_start($addButton,0,0,5);
-        $vboxButtons->pack_start($removeButton,0,0,5);
+        $vboxButtons->pack_start($addButton,0,0,$GCUtils::halfMargin);
+        $vboxButtons->pack_start($removeButton,0,0,$GCUtils::halfMargin);
         #$vboxButtons->pack_start($editButton,0,0,0);
        
-        $hbox->pack_start($scrollPanelList,1,1,10);
-        $hbox->pack_start($vboxButtons,0,0,10);
+        $hbox->pack_start($scrollPanelList,1,1,0);
+        $hbox->pack_start($vboxButtons,0,0,$GCUtils::margin);
+        $hbox->set_border_width(0);
+        $borrowersFrame->addWidget($hbox);
+        $self->vbox->pack_start($borrowersFrame,1,1,0);
 
-        my $labelTemplate  = new Gtk2::Label($self->{parent}->{lang}->{BorrowersTemplate});
-        $self->{mailTemplate} = new Gtk2::TextView;
-        $self->{mailTemplate}->set_editable(1);
-        $self->{mailTemplate}->set_wrap_mode('word');
-        my $scrollTemplate = new Gtk2::ScrolledWindow;
-        $scrollTemplate->set_border_width(0);
-        $scrollTemplate->set_shadow_type('in');
-        $scrollTemplate->set_policy('automatic', 'automatic');
-        $scrollTemplate->set_size_request(-1,80);
-        $scrollTemplate->add($self->{mailTemplate});
+        my $templateFrame = new GCGroup($self->{parent}->{lang}->{BorrowersTemplate});
+        my $templateBox = new Gtk2::VBox(0,0);
+        $templateFrame->addWidget($templateBox);
+
+        $self->{mailTemplate} = new GCLongText;
+        $self->{mailTemplate}->set_size_request(-1,80);
 
         my $hboxSubject = new Gtk2::HBox(0,0);
         my $labelSubject = new Gtk2::Label($self->{parent}->{lang}->{BorrowersSubject});
         $self->{subject} = new Gtk2::Entry;
         $hboxSubject->pack_start($labelSubject,0,0,0);
-        $hboxSubject->pack_start($self->{subject},0,0,5);
+        $hboxSubject->pack_start($self->{subject},0,0,$GCUtils::halfMargin);
         
-        $self->vbox->pack_start($hbox,1,1,10);
-        $self->vbox->pack_start($labelTemplate,0,0,10);
-        $self->vbox->pack_start($hboxSubject,0,0,10);
-        $self->vbox->pack_start($scrollTemplate,1,1,10);
+
+#        $templateBox->pack_start($labelTemplate,0,0,$GCUtils::halfMargin);
+        $templateBox->pack_start($hboxSubject,0,0,0);
+        $templateBox->pack_start($self->{mailTemplate},1,1,$GCUtils::halfMargin);
         
         my $label1 = new Gtk2::Label($self->{parent}->{lang}->{BorrowersNotice1});
         $label1->set_alignment(0,0);
@@ -275,10 +274,12 @@ use Gtk2;
         $label2->set_alignment(0,0);
         my $label3 = new Gtk2::Label($self->{parent}->{lang}->{BorrowersNotice3});
         $label3->set_alignment(0,0);
-        $self->vbox->pack_start($label1,0,0,0);
-        $self->vbox->pack_start($label2,0,0,0);
-        $self->vbox->pack_start($label3,0,0,0);
- 
+        $templateBox->pack_start($label1,0,0,0);
+        $templateBox->pack_start($label2,0,0,0);
+        $templateBox->pack_start($label3,0,0,0);
+        
+        $self->vbox->pack_start($templateFrame, 1, 1, 0);
+        
         return $self;
     }
     
@@ -299,8 +300,11 @@ use Gtk2;
         foreach (@{$movies})
         {
             next if (!$_->{$self->{borrowerField}}) || ($_->{$self->{borrowerField}} eq 'none');
+            my $borrower = $_->{$self->{borrowerField}};
+            $borrower = $self->{parent}->{model}->getDisplayedText('PanelUnknown')
+                if $borrower eq 'unknown';
             my @infos = [ $_->{$self->{titleField}},
-                          $_->{$self->{borrowerField}},
+                          $borrower,
                           $_->{$self->{lendDateField}} ];
             push @{$self->{items}->{data}}, @infos;
         }
@@ -356,7 +360,7 @@ use Gtk2;
         
         $self->{items} = new Gtk2::SimpleList(
                 $parent->{model}->getDisplayedText('Items') => "text",
-                $parent->{lang}->{BorrowedName} => "text",
+                $parent->{lang}->{PanelBorrower} => "text",
                 $parent->{lang}->{BorrowedDate} => "text");
 
         $self->{items}->set_rules_hint(1);

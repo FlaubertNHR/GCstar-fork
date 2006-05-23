@@ -32,6 +32,48 @@ eval 'Gtk2::AboutDialog->set_email_hook(undef, undef)';
 my $hasAboutDialog = ($@ ? 0 : 1);
 
 {
+    package GCModalDialog;
+    use base "Gtk2::Dialog";
+    
+    sub showMe
+    {
+        my $self = shift;
+
+        $self->present;
+    }
+
+    sub setOkLabel
+    {
+        my ($self, $label) = @_;
+        
+        my @buttons = $self->action_area->get_children;
+        my $tmpWidget = $buttons[0];
+        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
+        ($tmpWidget->get_children)[1]->set_label($label);        
+    }
+    
+    sub new
+    {
+        my ($proto, $parent, $title, $okLabel, @extraButtons) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($title,
+                              $parent,
+                              [qw/modal destroy-with-parent/],
+                              @extraButtons,
+                              @GCDialogs::okCancelButtons
+                              );
+        bless ($self, $class);
+        
+        $self->setOkLabel($okLabel) if $okLabel;
+        $self->set_default_response('ok');
+
+        $self->vbox->set_border_width($GCUtils::margin);
+
+        return $self;
+    }
+}
+
+{
     package GCAboutDialog;
     if (!$hasAboutDialog)
     {
@@ -100,12 +142,12 @@ my $hasAboutDialog = ($@ ? 0 : 1);
             $self->{about}->set_comments($parent->{lang}->{AboutDesc});
             $self->{about}->set_version($version);
             $self->{about}->set_authors(@authors);
-            $self->{about}->set_documenters(("",'Tian','http://home.gna.org/gcfilms/doc'));
+            $self->{about}->set_documenters(("",'Tian','http://www.gcstar.org/doc'));
             $self->{about}->set_artists("",$parent->{lang}->{AboutDesign}, 'http://le-spektre.org/');
             $self->{about}->set_copyright($parent->{lang}->{AboutLicense});
             $self->{about}->set_license($license);
             $self->{about}->set_translator_credits("\n".$parent->{lang}->{AboutTranslation});
-            $self->{about}->set_website("http://home.gna.org/gcfilms/");
+            $self->{about}->set_website("http://www.gcstar.org/");
             $self->{vBox} = $self->{about}->get_children;
             $self->{border} = $self->{vBox}->get_border_width;
             if ($self->{about}->signal_query('style_set'))
@@ -131,7 +173,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
             my $labelTranslation = Gtk2::Label->new($parent->{lang}->{AboutTranslation});
     	    my $labelLicense = Gtk2::Label->new($parent->{lang}->{AboutLicense});
     	    $labelLicense->set_justify('center');
-    	    my $button = Gtk2::Button->new_with_mnemonic('_http://home.gna.org/gcfilms/');
+    	    my $button = Gtk2::Button->new_with_mnemonic('_http://www.gcstar.org/');
     	    $button->child->set_padding(10,0);
     	    $button->signal_connect('clicked', sub {
     	        my ($widget, $parent) = @_;
@@ -515,7 +557,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $title = Gtk2::Stock->lookup ('gtk-find-and-replace')->{label};
+        my $title = Gtk2::Stock->lookup('gtk-find-and-replace')->{label};
         $title =~ s/_//g;
         my $self  = $class->SUPER::new($title,
                                        $parent,

@@ -71,9 +71,9 @@ use strict;
             $self->{parent}->allItems;
         });
 
-        $self->{margin} = 12;
-        $self->{halfMargin} = $self->{margin} / 2;
-        $self->{quarterMargin} = $self->{margin} / 4;
+        $self->{margin} = $GCUtils::margin;
+        $self->{halfMargin} = $GCUtils::halfMargin;;
+        $self->{quarterMargin} = $GCUtils::quarterMargin;;
 
         return $self;
     }
@@ -507,22 +507,14 @@ use strict;
             }
             elsif ($_->{type} eq 'frame')
             {
-                $widget = new Gtk2::Frame;
-                $widget->set_shadow_type('none');
-                $widget->set_label_align(0,0);
-                my $label = new Gtk2::Label;
-                $label->set_markup('<b>'.$self->{model}->getDisplayedText($_->{title}).'</b>');
-                $widget->set_label_widget($label);
+                $widget = new GCGroup($self->{model}->getDisplayedText($_->{title}));
                 $widget->set_border_width(0);
-                my $inBox = new Gtk2::HBox(0,0);
-                my $marginBox = new Gtk2::VBox(0,0);
+                $widget->setPadding(0);
                 $box = new Gtk2::Table($_->{rows},$_->{cols});
                 $box->set_border_width($self->{halfMargin});
                 $box->set_col_spacings($self->{margin});
                 $box->set_row_spacings($self->{halfMargin});
-                $inBox->pack_start($marginBox,0,0,$self->{margin});
-                $inBox->pack_start($box,1,1,0);
-                $widget->add($inBox);
+                $widget->addWidget($box);
                 $isContainer = 1;
             }
             elsif ($_->{type} eq 'expander')
@@ -841,13 +833,13 @@ use strict;
     sub prepareSingleList
     {
         my ($self, $value) = @_;
-        return GCToScreen::singleList($value);
+        return GCPreProcess::singleList($value);
     }
 
     sub prepareDoubleList
     {
         my ($self, $value) = @_;
-        return GCToScreen::doubleList($value);
+        return GCPreProcess::doubleList($value);
     }
     
     sub prepareBorrower

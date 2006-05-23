@@ -27,8 +27,6 @@ use utf8;
 use strict;
 use Gtk2;
 
-my $VERSION = '6.0';
-
 {
     package GCItemWindow;
     use base "Gtk2::Dialog";
@@ -71,7 +69,7 @@ my $VERSION = '6.0';
 
         my $scrollPanelItem = new Gtk2::ScrolledWindow;
         $scrollPanelItem->set_policy ('automatic', 'automatic');
-        $scrollPanelItem->set_shadow_type('etched-in');
+        $scrollPanelItem->set_shadow_type('none');
         $scrollPanelItem->add_with_viewport($self->{panel});
 
         $self->vbox->add($scrollPanelItem);
@@ -126,7 +124,7 @@ my $VERSION = '6.0';
 
         my $scrollPanelItem = new Gtk2::ScrolledWindow;
         $scrollPanelItem->set_policy ('automatic', 'automatic');
-        $scrollPanelItem->set_shadow_type('etched-in');
+        $scrollPanelItem->set_shadow_type('none');
         $scrollPanelItem->add_with_viewport($self->{panel});
 
         $self->{nextButton} = Gtk2::Button->new_from_stock('gtk-go-forward');
@@ -1023,7 +1021,7 @@ my $VERSION = '6.0';
         }
         elsif ($name eq 'About')
         {
-            $self->{AboutDialog} = new GCAboutDialog($self, $VERSION)
+            $self->{AboutDialog} = new GCAboutDialog($self, $self->{version})
                 if ! $self->{AboutDialog};
         }
         elsif ($name eq 'Models')
@@ -1035,6 +1033,7 @@ my $VERSION = '6.0';
         else
         {
             my $className = 'GC'.$name.'Dialog';
+            print "Creating $className\n";
             $self->{$name.'Dialog'} = new $className($self)
                 if ! $self->{$name.'Dialog'};
         }
@@ -1148,13 +1147,13 @@ my $VERSION = '6.0';
         $self->checkBorrowers;
     }
 
-    sub genresConversion
-    {
-        my ($self, $self2) = @_;
-        $self = $self2 if $self2;
-
-        $self->getDialog('GenresGroups')->show;
-    }
+#    sub genresConversion
+#    {
+#        my ($self, $self2) = @_;
+#        $self = $self2 if $self2;
+#
+#        $self->getDialog('GenresGroups')->show;
+#    }
     
     sub queryReplace
     {
@@ -1188,7 +1187,7 @@ my $VERSION = '6.0';
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 
-        $self->launch('http://home.gna.org/gcfilms/doc', 'url');
+        $self->launch('http://www.gcstar.org/doc', 'url');
     }
 
     sub launch
@@ -1600,14 +1599,14 @@ my $VERSION = '6.0';
     
     sub new
     {
-        my ($proto, $options, $searchJob) = @_;
+        my ($proto, $options, $version, $searchJob) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new('toplevel');
         bless ($self, $class);
 
         $options->setParent($self);
         $self->{options} = $options;
-
+        $self->{version} = $version;
         $self->{searchJob} = $searchJob;
         
         $self->{logosDir} = $ENV{GCS_SHARE_DIR}.'/logos/';
@@ -1648,7 +1647,7 @@ my $VERSION = '6.0';
 
         if (($self->{options}->splash) || (! $self->{options}->exists('splash')))
         {
-            $self->{splash} = new GCSplashWindow($self, $VERSION);
+            $self->{splash} = new GCSplashWindow($self, $self->{version});
         }
         else
         {            
@@ -1695,8 +1694,14 @@ my $VERSION = '6.0';
         $baseStock->{label} = $self->{lang}->{PanelSearchButton};
         Gtk2::Stock->add($baseStock);
 
+        $baseStock->{stock_id} = 'gtk-help';
+        #$baseStock->{keyval} = 'F1';
+        #$baseStock->{modifier} = [];
+        $baseStock->{label} = $self->{lang}->{MenuHelpContent};
+        Gtk2::Stock->add($baseStock);
+
         $baseStock->{stock_id} = 'gtk-about';
-        $baseStock->{label} = $self->{lang}->{AboutTitle};
+        $baseStock->{label} = $self->{lang}->{MenuAbout};
         Gtk2::Stock->add($baseStock);
         
         my $addStock = Gtk2::Stock->lookup('gtk-add');
@@ -1939,7 +1944,7 @@ my $VERSION = '6.0';
 
         $self->{scrollPanelItem} = new Gtk2::ScrolledWindow;
         $self->{scrollPanelItem}->set_policy ('automatic', 'automatic');
-        $self->{scrollPanelItem}->set_shadow_type('etched-in');
+        $self->{scrollPanelItem}->set_shadow_type('none');
         $self->{scrollPanelItem}->add_with_viewport($self->{panel});
         $self->{pane}->pack2($self->{scrollPanelItem},1,1);
         $self->{scrollPanelItem}->show_all;

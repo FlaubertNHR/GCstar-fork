@@ -41,7 +41,7 @@ use strict;
         $self->{titleField} = $parent->{items}->{titleField};
         
         $self->set_policy ('automatic', 'automatic');
-        $self->set_shadow_type('etched-in');
+        $self->set_shadow_type('none');
         
         $self->{list} = new Gtk2::SimpleList($title => 'text');
         $self->{list}->set_name('GCItemsTextList');
@@ -221,7 +221,7 @@ use strict;
         
         $self->{scroll} = new Gtk2::ScrolledWindow;
         $self->{scroll}->set_policy ('automatic', 'automatic');
-        $self->{scroll}->set_shadow_type('etched-in');
+        $self->{scroll}->set_shadow_type('none');
         
         $self->{parent} = $parent;
         
@@ -746,7 +746,7 @@ use strict;
         $self->clearCache;
         
         $self->set_policy ('automatic', 'automatic');
-        $self->set_shadow_type('etched-in');
+        $self->set_shadow_type('none');
 
         $self->{preferences} = $parent->{items}->{model}->{preferences};
         $self->{preferences}->details($parent->{items}->{titleField})

@@ -23,7 +23,7 @@ package GCDisplay;
 ###################################################
 
 use strict;
-#use GCUtils;
+use GCUtils;
 
 my $firstYear = 1895;
 
@@ -94,6 +94,21 @@ my $firstYear = 1895;
         return $field >= $value;
     }
 
+    sub compareRangeStrings
+    {
+        my ($field, $value) = @_;
+        my @values = split m/;/, $value;
+        return ($field ge $values[0]) && ($field le $values[1]);
+    }
+
+    sub compareRangeNumbers
+    {
+        my ($field, $value) = @_;
+        return 0 if !defined($field);
+        my @values = split m/;/, $value;
+        return ($field >= $values[0]) && ($field <= $values[1]);
+    }
+
     sub new
     {
         my ($proto, $info) = @_;
@@ -150,7 +165,27 @@ my $firstYear = 1895;
             return \&compareGreaterOrEqualStrings if ($numeric ne 'true');
             return \&compareGreaterOrEqualNumbers if ($numeric eq 'true');
         }
+        elsif ($comparison eq 'range')
+        {
+            return \&compareRangeStrings if ($numeric ne 'true');
+            return \&compareRangeNumbers if ($numeric eq 'true');
+        }
     }
+    
+    sub getPreProcessFunction
+    {
+        my ($self, $type) = @_;
+        
+        my ($comparison, $numeric, $preProcess) = @$type;
+        if (!$preProcess)
+        {
+            return undef;
+        }
+        else
+        {
+            return $preProcess;
+        }
+    }    
     
     sub setFilter
     {
@@ -169,7 +204,8 @@ my $firstYear = 1895;
             $self->{cleared} = 0;
             $self->{info}->{$filter} = {
                                         value => $value,
-                                        comp => $self->getComparisonFunction($type)
+                                        comp => $self->getComparisonFunction($type),
+                                        preprocess => $type->[2]
                                        };
         }
     }
@@ -180,101 +216,17 @@ my $firstYear = 1895;
         return 1 if $self->{cleared};
         foreach my $field(keys %{$self->{info}})
         {
+            my $value = $info->{$field};
+            if ($self->{info}->{$field}->{preprocess})
+            {
+                my $preProcess = 'GCPreProcess::'.$self->{info}->{$field}->{preprocess};
+                eval "\$value = $preProcess(\"$value\")";
+            }
             return 0 if $self->{info}->{$field}
-                     && ! $self->{info}->{$field}->{comp}->($info->{$field}, $self->{info}->{$field}->{value});
+                     && ! $self->{info}->{$field}->{comp}->($value, $self->{info}->{$field}->{value});
         }
         return 1;
     }
-
-#    sub setOptions
-#    {
-#        my ($self, $info) = @_;
-#        $self->{cleared} = 0;
-#        $self->{info} = $info;
-#    }
-#
-#    sub setSeen
-#    {
-#        my ($self, $seen) = @_;
-#        
-#        $self->{cleared} = 0;
-#        $self->{info}->{seen} = $seen;
-#    }
-#    
-#    sub setRating
-#    {
-#        my ($self, $rating) = @_;
-#        
-#        $self->{cleared} = 0;
-#        $self->{info}->{rating} = $rating;
-#    }
-#    
-#    sub setAge
-#    {
-#        my ($self, $rating) = @_;
-#        
-#        $self->{cleared} = 0;
-#        $self->{info}->{age} = $rating;
-#    }
-#    
-#    sub setBorrowed
-#    {
-#        my ($self, $borrowing) = @_;
-#        
-#        $self->{cleared} = 0;
-#        $self->{info}->{borrowed} = $borrowing;
-#    }
-#    
-#    sub setType
-#    {
-#        my ($self, $type) = @_;
-#        
-#        $self->{cleared} = 0;
-#        $self->{info}->{type} = $type;
-#    }
-#
-#    sub test
-#    {
-#        my ($self, $info) = @_;
-#
-#        return 1 if $self->{cleared};
-#
-#        return 0 if ($self->{info}->{seen} != -1) && ($info->{seen} != $self->{info}->{seen});
-#        return 0 if $self->{info}->{title} && ($info->{title} !~ m/$self->{info}->{title}/i);
-#        return 0 if $self->{info}->{director} && ($info->{director} !~ m/$self->{info}->{director}/i);
-#        return 0 if $self->{info}->{type} && ($info->{type} !~ m/$self->{info}->{type}(,|$)/i);
-#
-#        return 0 if $self->{info}->{audio} && ($info->{audio} !~ m/$self->{info}->{audio}/i);
-#        return 0 if $self->{info}->{subt} && ($info->{subt} !~ m/$self->{info}->{subt}/i);
-#
-#        return 0 if $self->{info}->{borrower} && ($info->{borrower} ne $self->{info}->{borrower});
-#        return 0 if (($info->{borrower} eq 'none') || !$info->{borrower})
-#                 && ($self->{info}->{borrowed} == 1);
-#        return 0 if ($info->{borrower} ne 'none') && ($self->{info}->{borrowed} == 0);
-#
-#        return 0 if $self->{info}->{rating} && ($info->{rating} < $self->{info}->{rating});
-#
-#        return 0 if (($self->{info}->{age} > 1)
-#                 && (($info->{age} > $self->{info}->{age}) || ($info->{age} < 2)));
-#
-#        if ($self->{info}->{actors})
-#        {
-#            my @actors = split m/,/, $self->{info}->{actors};
-#            foreach (@actors)
-#            {
-#                s/^\s*//;
-#                s/\s*$//;
-#                return 0 if $info->{actors} !~ /$_/i;
-#            }
-#        }
-#        my $year = GCUtils::extractYear($info->{date});
-#        return 0 if !$year && $self->{info}->{yearMin} && ($self->{info}->{yearMin} != $firstYear);
-#        return 0 if ($year) &&
-#                (($year < $self->{info}->{yearMin})
-#              || ($year > $self->{info}->{yearMax}));
-#
-#        return 1;
-#    }
 }
 
 {
@@ -309,7 +261,7 @@ use Gtk2;
     
     use GCGraphicComponents;
     
-    use base "Gtk2::Dialog";
+    use base "GCModalDialog";
     
     sub initValues
     {
@@ -348,14 +300,6 @@ use Gtk2;
     {
         my $self = shift;
 
-#        $self->setTypes($self->{parent}->{items}->getHistory('type'));
-#
-#        $self->setAudios($self->{parent}->{items}->getHistory('audio'));
-#        $self->setSubts($self->{parent}->{items}->getHistory('subt'));
-#        
-#        my @borrowers = split m/\|/, $self->{parent}->{options}->borrowers;
-#        $self->setBorrowers(\@borrowers);
-        
         $self->initValues;
         
         $self->SUPER::show();
@@ -374,32 +318,6 @@ use Gtk2;
                     $info{$_} = $self->{$_}->getValue
                         if ! $self->{$_}->isEmpty;
                 }
-            
-#                $info{title} = $self->{title}->get_text;
-#                $info{director} = $self->{director}->get_text;
-#                $info{type} = ($self->{type}->get_children)[0]->get_text;
-#                $info{actors} = $self->{actors}->get_text;
-#                $info{age} = $self->{age}->get_text;
-#                $info{yearMin} = $self->{yearMin}->get_value;
-#                $info{yearMax} = $self->{yearMax}->get_value;
-#
-#                $info{audio} = $self->{audioOption}->child->get_label;
-#                $info{subt} = $self->{subtOption}->child->get_label;
-#                $self->{previousAudio} = $info{audio};
-#                $self->{previousSubt} = $info{subt};
-            
-#                my $seen = -1;
-#                foreach (@{$self->{seen}})
-#                {
-#                    last if $_->get_active;
-#                    $seen++;
-#                }
-#                $info{seen} = $seen;
-#                $info{rating} = $self->{rating}->get_value;
-#                
-#                $info{borrower} = $self->{borrowerOption}->child->get_label;
-#                $info{borrower} =  'none' if $self->{borrowerOption}->child->get_label eq $self->{parent}->{lang}->{PanelNobody};
-#                $info{borrowed} = -1;
 
                 $self->{parent}->{menubar}->initFilters(\%info);
 
@@ -421,27 +339,6 @@ use Gtk2;
         }
         
         
-#        $self->{title}->set_text('');
-#        $self->{director}->set_text('');
-#        ($self->{type}->get_children)[0]->set_text('');
-#        $self->{actors}->set_text('');
-#        $self->{age}->set_text(0);
-#        $self->{yearMin}->set_value($self->{firstYear});
-#        $self->{yearMax}->set_value($self->{currentYear});
-#
-#        $self->{audioOption}->remove_menu;
-#        $self->{audio}->set_active(0) if $self->{audio};
-#        $self->{audioOption}->set_menu($self->{audio}) if $self->{audio};
-#        $self->{subtOption}->remove_menu;
-#        $self->{subt}->set_active(0) if $self->{subt};
-#        $self->{subtOption}->set_menu($self->{subt}) if $self->{subt};
-#
-#        $self->{seen}[0]->set_active(1);
-#        $self->{rating}->set_value(0);
-#
-#        $self->{borrowerOption}->remove_menu;
-#        $self->{borrower}->set_active(0) if $self->{borrower};
-#        $self->{borrowerOption}->set_menu($self->{borrower}) if $self->{borrower};
     }
     
     sub search
@@ -450,304 +347,115 @@ use Gtk2;
         
         return $self->{search};
     }
-
-#    sub setTypes
-#    {
-#        my ($self, $values) = @_;
-#
-#        my $current = ($self->{type}->get_children)[0]->get_text;
-#        $self->{type}->set_popdown_strings(@$values);
-#        ($self->{type}->get_children)[0]->set_text($current);
-#    }
-#    
-#    sub setBorrowers
-#    {
-#        my ($self, $values) = @_;
-#        
-#        my @borrowers = ('', $self->{parent}->{lang}->{PanelNobody}, @{$values}, $self->{parent}->{lang}->{PanelUnknown});
-#
-#        $self->{borrowerOption}->remove_menu;
-#        $self->{borrower}->destroy if $self->{borrower};
-#        $self->{borrower} = new Gtk2::Menu();
-#
-#        foreach (@borrowers)
-#        {
-#            my $item = Gtk2::MenuItem->new_with_label($_);
-#		    $self->{borrower}->append($item);
-#        }
-#        $self->{borrowers} = \@borrowers;
-#		$self->{borrowerOption}->set_menu($self->{borrower});
-#        
-#        $self->{borrowerOption}->show_all;
-#    }
-#    
-#    sub setAudios
-#    {
-#        my ($self, $values) = @_;
-#        
-#        $self->{audioOption}->remove_menu;
-#        $self->{audio}->destroy if $self->{audio};
-#        $self->{audio} = new Gtk2::Menu();
-#
-#        my $i = 0;
-#        my $idx = 0;
-#
-#        foreach (@$values)
-#        {
-#            my $item = Gtk2::MenuItem->new_with_label($_);
-#            $idx = $i if ($_ eq $self->{previousAudio});
-#		    $self->{audio}->append($item);
-#		    $i++;
-#        }
-#        $self->{audio}->set_active($idx);        
-#		$self->{audioOption}->set_menu($self->{audio});
-#                
-#        $self->{audioOption}->show_all;
-#    }
-#    
-#    sub setSubts
-#    {
-#        my ($self, $values) = @_;
-#        
-#        $self->{subtOption}->remove_menu;
-#        $self->{subt}->destroy if $self->{subt};
-#        $self->{subt} = new Gtk2::Menu();
-#
-#        my $i = 0;
-#        my $idx = 0;
-#
-#        foreach (@$values)
-#        {
-#            my $item = Gtk2::MenuItem->new_with_label($_);
-#            $idx = $i if ($_ eq $self->{previousSubt});
-#		    $self->{subt}->append($item);
-#		    $i++;
-#        }
-#        $self->{subt}->set_active($idx);        
-#		$self->{subtOption}->set_menu($self->{subt});
-#        
-#        $self->{subtOption}->show_all;
-#    }
-
     
     sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent->{lang}->{SearchTitle},
-                              $parent,
-                              [qw/modal destroy-with-parent/],
-                              'gtk-clear' => 'reject',
-                              @GCDialogs::okCancelButtons
-                              );
+        my $self  = $class->SUPER::new($parent,
+                                       $parent->{lang}->{SearchTitle},
+                                       Gtk2::Stock->lookup('gtk-find')->{label},
+                                       'gtk-clear' => 'reject',
+                                      );
+        bless ($self, $class);
 
         $self->{parent} = $parent;
-
-        #my $header = new GCDialogHeader($parent->{lang}->{SearchTitle}, 'find', $parent->{logosDir});
-        #$self->vbox->pack_start($header, 0, 0, 0);
-
+        
         my $model = $parent->{items}->{model};
         my $fieldsInfo = $parent->{items}->{fieldsInfo};
         $self->{fieldsInfo} = $fieldsInfo;
-        my @filters = @{$model->{filters}};
-
-        my $table = new Gtk2::Table($#filters,2,0);
-        $table->set_row_spacings(5);
-        $table->set_col_spacings(10);
-        $table->set_border_width(20);
+        my @filtersGroup = @{$model->{filtersGroup}};
+        my @filtersTotal = @{$model->{filtersGroup}};
 
         my $row = 0;
 
-        foreach my $filter(@filters)
+        my $table = new Gtk2::Table($#filtersTotal + (2 * $#filtersGroup),4,0);
+        $table->set_row_spacings($GCUtils::halfMargin);
+        $table->set_col_spacings($GCUtils::margin);
+        $table->set_border_width($GCUtils::margin);
+
+        foreach my $group(@filtersGroup)
         {
-            my $field = $filter->{field};
-            if ($field ne 'separator')
+            $row++;
+            my @filters = @{$group->{filter}};
+            my $label = new Gtk2::Label;
+            $label->set_markup('<b>'.$parent->{model}->getDisplayedText($group->{label}).'</b>');
+            $label->set_alignment(0,1);
+            $table->attach($label, 0, 4, $row, $row + 1, 'fill', 'expand', 0, 0);
+            $row++;
+            
+            foreach my $filter(@filters)
             {
-                push @{$self->{fields}}, $field;
-                my $labelText = $fieldsInfo->{$field}->{displayed};
-                $labelText = $model->getDisplayedText($filter->{label}) if $filter->{label};            
-                my $label = new Gtk2::Label($labelText);
-                $label->set_alignment(0,0.5);
-                $table->attach($label, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-                if ($fieldsInfo->{$field}->{type} eq 'short text')
+                my $field = $filter->{field};
+                if ($field ne 'separator')
                 {
-                    $self->{$field} = new GCShortText;
-                    $self->{$field}->signal_connect('activate' => sub {$self->response('ok')} );
-                }
-                elsif ($fieldsInfo->{$field}->{type} eq 'number')
-                {
-                    #If we want to have values that are less to the specified one,
-                    #we use max as default to be sure everything will be returned
-                    #in that case.
-                    my $default = $fieldsInfo->{$field}->{min};
-                    $default = $fieldsInfo->{$field}->{max}
-                        if $filter->{comparison} =~ /^l/;
-                    $self->{$field} = new GCNumeric($default,
-                                                    $fieldsInfo->{$field}->{min},
-                                                    $fieldsInfo->{$field}->{max});
-                }
-                elsif (($fieldsInfo->{$field}->{type} eq 'history text')
-                    || ($fieldsInfo->{$field}->{type} eq 'single list')
-                    || ($fieldsInfo->{$field}->{type} eq 'double list'))
-                {
-                    $self->{$field} = new GCHistoryText;
-                }
-                elsif ($fieldsInfo->{$field}->{type} eq 'menu list')
-                {
-                    $self->{$field} = new GCMenuList;
-                    $self->{$field}->setValues($model->getValues($fieldsInfo->{$field}->{'values'}), $fieldsInfo->{$field}->{separator});
-                }
-                elsif ($fieldsInfo->{$field}->{type} eq 'yesno')
-                {
-                    $self->{$field} = new GCCheckBoxWithIgnore($parent);
+                    push @{$self->{fields}}, $field;
+                    my $labelText = $fieldsInfo->{$field}->{displayed};
+                    $labelText = $model->getDisplayedText($filter->{label}) if $filter->{label};            
+                    my $label = new Gtk2::Label($labelText);
+                    $label->set_alignment(0,0.5);
+                    $table->attach($label, 2, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
+                    if ($fieldsInfo->{$field}->{type} eq 'short text')
+                    {
+                        if ($filter->{comparison} eq 'range')
+                        {
+                            $self->{$field} = new GCRange('text', $parent->{lang});
+                            $self->{$field}->setWidth(16);
+                            
+                        }
+                        else
+                        {
+                            $self->{$field} = new GCShortText;
+                        }
+                        $self->{$field}->signal_connect('activate' => sub {$self->response('ok')} );
+                    }
+                    elsif ($fieldsInfo->{$field}->{type} eq 'number')
+                    {
+                        #If we want to have values that are less to the specified one,
+                        #we use max as default to be sure everything will be returned
+                        #in that case.
+                        my $default = $fieldsInfo->{$field}->{min};
+                        $default = $fieldsInfo->{$field}->{max}
+                            if $filter->{comparison} =~ /^l/;
+                        $self->{$field} = new GCNumeric($default,
+                                                        $fieldsInfo->{$field}->{min},
+                                                        $fieldsInfo->{$field}->{max});
+                    }
+                    elsif (($fieldsInfo->{$field}->{type} eq 'history text')
+                        || ($fieldsInfo->{$field}->{type} eq 'single list')
+                        || ($fieldsInfo->{$field}->{type} eq 'double list'))
+                    {
+                        $self->{$field} = new GCHistoryText;
+                    }
+                    elsif ($fieldsInfo->{$field}->{type} eq 'menu list')
+                    {
+                        $self->{$field} = new GCMenuList;
+                        $self->{$field}->setValues($model->getValues($fieldsInfo->{$field}->{'values'}), $fieldsInfo->{$field}->{separator});
+                    }
+                    elsif ($fieldsInfo->{$field}->{type} eq 'yesno')
+                    {
+                        $self->{$field} = new GCCheckBoxWithIgnore($parent);
+                    }
+                    else
+                    {
+                        $self->{$field} = new GCShortText;
+                    }
+                    $table->attach($self->{$field}, 3, 4, $row, $row + 1, 'fill', 'expand', 0, 0);
                 }
                 else
                 {
-                    $self->{$field} = new GCShortText;
+                    $table->attach(Gtk2::HSeparator->new, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
                 }
-                $table->attach($self->{$field}, 1, 2, $row, $row + 1, 'fill', 'expand', 0, 0);
+                $row++;
             }
-            else
-            {
-                $table->attach(Gtk2::HSeparator->new, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
-            }
-            $row++;
-        }
 
-#        my $titleLabel = new Gtk2::Label($parent->{lang}->{SearchMovieTitle});
-#        $titleLabel->set_alignment(0,0.5);
-#        $self->{title} = new Gtk2::Entry;
-#        $self->{title}->signal_connect('activate' => sub {$self->response('ok')} );
-#        $table->attach($titleLabel, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        $table->attach($self->{title}, 1, 2, $row, $row + 1, 'fill', 'expand', 0, 0);
-#
-#        $row++;
-#
-#        my $directorLabel = new Gtk2::Label($parent->{lang}->{SearchDirector});
-#        $directorLabel->set_alignment(0,0.5);
-#        $self->{director} = new Gtk2::Entry;
-#        $self->{director}->signal_connect('activate' => sub {$self->response('ok')} );
-#        $table->attach($directorLabel, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        $table->attach($self->{director}, 1, 2, $row, $row + 1, 'fill', 'expand', 0, 0);
-#
-#        $row++;
-#
-#        my $typeLabel = new Gtk2::Label($parent->{lang}->{SearchType});
-#        $typeLabel->set_alignment(0,0.5);
-#        $self->{type} = Gtk2::Combo->new;
-#        ($self->{type}->get_children)[0]->set_editable(0);
-#        $table->attach($typeLabel, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        $table->attach($self->{type}, 1, 2, $row, $row + 1, 'fill', 'expand', 0, 0);
-#        
-#        $row++;
-#        
-#        my $actorsLabel = new Gtk2::Label($parent->{lang}->{SearchActors});
-#        $actorsLabel->set_alignment(0,0.5);
-#        $self->{actors} = new Gtk2::Entry;
-#        $self->{actors}->signal_connect('activate' => sub {$self->response('ok')} );
-#        $table->attach($actorsLabel, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        $table->attach($self->{actors}, 1, 2, $row, $row + 1, 'fill', 'expand', 0, 0);
-#
-#        $row++;
-#
-#        my $ageLabel = new Gtk2::Label($parent->{lang}->{SearchAge});
-#        $ageLabel->set_alignment(0,0.5);
-#        $self->{age} = new GCAgeChooser($parent->{lang}, 'public',150);
-#        $table->attach($ageLabel, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        $table->attach($self->{age}, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
-#
-#        $row++;
-#
-#        my $yearLabel = new Gtk2::Label($parent->{lang}->{SearchYear});
-#        $yearLabel->set_alignment(0,0.5);
-#        my $betweenYearLabel = new Gtk2::Label($parent->{lang}->{SearchYearBetween});
-#        $self->{firstYear} = $firstYear;
-#        my $adjYear1 = Gtk2::Adjustment->new($self->{firstYear}, $self->{firstYear}, 9999, 1, 10, 0) ;
-#        $self->{yearMin} = Gtk2::SpinButton->new($adjYear1, 0, 0);
-#        $self->{yearMin}->set_numeric(1);
-#        $self->{yearMin}->signal_connect('activate' => sub {$self->response('ok')} );
-#        my ($secondes, $minutes, $hours, $day, $month, $year) = localtime;
-#        $self->{currentYear} = $year + 1900;
-#        my $adjYear2 = Gtk2::Adjustment->new($self->{currentYear}, $self->{firstYear}, 9999, 1, 10, 0) ;
-#        $self->{yearMax} = Gtk2::SpinButton->new($adjYear2, 0, 0);
-#        $self->{yearMax}->set_numeric(1);
-#        $self->{yearMax}->signal_connect('activate' => sub {$self->response('ok')} );
-#        $self->{yearBox} = new Gtk2::HBox(0,0);
-#        $self->{yearBox}->pack_start($self->{yearMin},1,1,0);
-#        $self->{yearBox}->pack_start($betweenYearLabel,1,1,20);
-#        $self->{yearBox}->pack_start($self->{yearMax},1,1,0);
-#        $table->attach($yearLabel, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        $table->attach($self->{yearBox}, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
-#
-#        $row++;
-#
-#        $table->attach(Gtk2::HSeparator->new, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
-#
-#        $row++;
-#
-#        my $audioLabel = new Gtk2::Label($parent->{lang}->{Displayed}->{audio});
-#        $audioLabel->set_alignment(0,0.5);
-#        $self->{audioOption} = new Gtk2::OptionMenu();
-#        $self->{audioOption}->signal_connect('activate' => sub {$self->response('ok')} );
-#        $table->attach($audioLabel, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        $table->attach($self->{audioOption}, 1, 2, $row, $row + 1, 'fill', 'expand', 0, 0);
-#
-#        $row++;
-#
-#        my $subLabel = new Gtk2::Label($parent->{lang}->{Displayed}->{subt});
-#        $subLabel->set_alignment(0,0.5);
-#        $self->{subtOption} = new Gtk2::OptionMenu();
-#        $self->{subtOption}->signal_connect('activate' => sub {$self->response('ok')} );
-#        $table->attach($subLabel, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        $table->attach($self->{subtOption}, 1, 2, $row, $row + 1, 'fill', 'expand', 0, 0);
-#
-#        $row++;
-#
-#        $table->attach(Gtk2::HSeparator->new, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        
-#        $row++;
-#        
-#        my $hboxSeen = new Gtk2::HBox(0,0);
-#        my $labelSeen = new Gtk2::Label($parent->{lang}->{SearchSeen});
-#        $labelSeen->set_alignment(0,0.5);
-#		$self->{seen}[0] = new  Gtk2::RadioButton(undef,$parent->{lang}->{SearchUndef});
-#		my $seenGroup = $self->{seen}[0]->get_group;
-#        $self->{seen}[1] = new  Gtk2::RadioButton($seenGroup,$parent->{lang}->{SearchSeenNo});
-#        $self->{seen}[2] = new  Gtk2::RadioButton($seenGroup,$parent->{lang}->{SearchSeenYes});
-# 		$hboxSeen->pack_start($self->{seen}[0],0,0,10);
-#		$hboxSeen->pack_start($self->{seen}[1],0,0,10);
-#		$hboxSeen->pack_start($self->{seen}[2],0,0,10);
-#        $table->attach($labelSeen, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        $table->attach($hboxSeen, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        
-#        $row++;
-#        
-#        my $ratingLabel = new Gtk2::Label($parent->{lang}->{SearchRating});
-#        $ratingLabel->set_alignment(0,0.5);
-#        my  $adj = Gtk2::Adjustment->new(0, 0, 10, 1, 1, 0) ;
-#        $self->{rating} = Gtk2::SpinButton->new($adj, 0, 0);
-#        $self->{rating}->set_numeric(1);
-#        $self->{rating}->signal_connect('activate' => sub {$self->response('ok')} );
-#        $table->attach($ratingLabel, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        $table->attach($self->{rating}, 1, 2, $row, $row + 1, 'fill', 'expand', 0, 0);
-#
-#        $row++;
-#
-#        $table->attach(Gtk2::HSeparator->new, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        
-#        $row++;
-#        
-#        my $borrowerLabel = new Gtk2::Label($parent->{lang}->{Displayed}->{borrower});
-#        $borrowerLabel->set_alignment(0,0.5);
-#        $self->{borrowerOption} = new Gtk2::OptionMenu();
-#        $self->{borrowerOption}->signal_connect('activate' => sub {$self->response('ok')} );
-#        $table->attach($borrowerLabel, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
-#        $table->attach($self->{borrowerOption}, 1, 2, $row, $row + 1, 'fill', 'expand', 0, 0);
+
+        }
         
         $self->vbox->pack_start($table, 1, 1, 0);
+
         $self->vbox->show_all;
 
-        bless ($self, $class);
         return $self;
     }
 }

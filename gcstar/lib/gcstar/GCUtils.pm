@@ -29,6 +29,9 @@ use Gtk2;
 use base 'Exporter';
 our @EXPORT_OK = qw(glob);
 
+our $margin = 12;
+our $halfMargin = $margin / 2;
+our $quarterMargin = $margin / 4;
 
 sub glob
 {
@@ -42,7 +45,7 @@ sub glob
 }
 
 {
-    package GCToScreen;
+    package GCPreProcess;
 
     use Text::Wrap;
 
@@ -83,6 +86,16 @@ sub glob
         $text = Text::Wrap::wrap('', '', $text);
         return $text;        
     }
+    
+    sub extractYear
+    {
+        my $date = shift;
+        
+        return 0 if $date !~ /[0-9]{4}/;
+        (my $year = $date) =~ s/.*?(([0-9]{4})).*?/$1/;
+        
+        return $year;
+    }
 }
 
 sub round 
@@ -97,16 +110,6 @@ sub urlDecode
     $text =~ tr/+/ /;
     $text =~ s/%([a-fA-F0-9][a-fA-F0-9])/pack("C", hex($1))/eg;
     return $text;
-}
-
-sub extractYear
-{
-    my $date = shift;
-    
-    return 0 if $date !~ /[0-9]{4}/;
-    (my $year = $date) =~ s/.*?(([0-9]{4})).*?/$1/;
-    
-    return $year;
 }
 
 sub scaleMaxPixbuf

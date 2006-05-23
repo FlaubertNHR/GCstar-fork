@@ -306,6 +306,91 @@ use strict;
 }
 
 {
+    package GCRange;
+    
+    use base "Gtk2::HBox";
+    
+    sub new
+    {
+        my ($proto, $type, $lang, $min, $max) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new;
+        bless ($self, $class);
+
+        if ($type eq 'text')
+        {
+            $self->{from} = new GCShortText;
+            $self->{to} = new GCShortText;
+        }
+        else
+        {
+            $self->{from} = new GCNumeric($min, $max);
+            $self->{to} = new GCNumeric($min, $max);
+        }
+        $self->pack_start(Gtk2::Label->new($lang->{PanelFrom}), 0, 0, 12);
+        $self->pack_start($self->{from}, 1, 1, 0);
+        $self->pack_start(Gtk2::Label->new($lang->{PanelTo}), 0, 0, 12);
+        $self->pack_start($self->{to}, 1, 1, 0);
+        
+        return $self;
+    }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return $self->getValue eq '';
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        return $self->{from}->getValue.';'.$self->{to}->getValue;
+    }
+    
+    sub setValue
+    {
+        my ($self, $value) = @_;
+        my @values = split m/;/, $value;
+        $self->{from}->setValue($values[0]);
+        $self->{to}->setValue($values[0]);
+    }
+    
+    sub setWidth
+    {
+        my ($self, $value) = @_;
+        $self->{from}->setWidth($value / 2);
+        $self->{to}->setWidth($value / 2);
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+    
+        $self->{from}->lock(!$locked);
+        $self->{to}->lock(!$locked);
+    }
+    
+    sub signal_connect
+    {
+        my $self = shift;
+        $self->{from}->signal_connect(@_);
+        $self->{to}->signal_connect(@_);
+    }
+    
+    sub AUTOLOAD
+    {
+        my $self = shift;
+        my $name = our $AUTOLOAD;
+        return if $name =~ /::DESTROY$/;
+        $name =~ s/.*?::(.*)/$1/;
+        $self->{from}->$name(@_);
+        $self->{to}->$name(@_);
+    }
+}
+
+{
     package GCDate;
     
     use base "Gtk2::HBox";
@@ -523,7 +608,7 @@ use strict;
     
     sub newFromStock
     {
-        my ($proto, $stock, $nolabel) = @_;
+        my ($proto, $stock, $nolabel, $label) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new_from_stock($stock);
@@ -533,6 +618,12 @@ use strict;
             my $tmpWidget = $self;
             $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
             ($tmpWidget->get_children)[1]->destroy;
+        }
+        elsif ($label)
+        {
+            my $tmpWidget = $self;
+            $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
+            ($tmpWidget->get_children)[1]->set_label($label);        
         }
 
         bless ($self, $class);
@@ -1255,11 +1346,20 @@ use strict;
         $self->set_sensitive(!$locked);
     }
     
+    sub getValues
+    {
+        my $self = shift;
+        
+        my @values;
+        return $self->{values};
+    }
+    
     sub setValues
     {
         my ($self, $values, $separatorPosition) = @_;
         
-        $self->{'values'} = $values;
+        $self->{values} = $values;
+        #$self->{textValues} = [];
         $self->{separatorPosition} = $separatorPosition || 9999;
  
         if ($self->{menu})
@@ -1277,6 +1377,7 @@ use strict;
                 $self->{menu}->append(Gtk2::SeparatorMenuItem->new);
                 $i++;
             }
+            #push @{$self->{textValues}}, $_->{displayed};
 		    my $item = Gtk2::MenuItem->new_with_label($_->{displayed});
 		    $self->{menu}->append($item);
 		    $i++;
@@ -1635,7 +1736,7 @@ use strict;
         (my $text = $self->{text}) =~ s/(<.*?>)(.*?)(<\/.*?>)/$2/gms;
         my $before = $1;
         my $after = $3;
-        $text = GCToScreen::wrapText($self, $text);
+        $text = GCPreProcess::wrapText($self, $text);
         $self->blockResize;
         $self->{label}->set_markup($before.$text.$after);
         $self->unblockResize;
@@ -1755,6 +1856,48 @@ use strict;
         $self->pack_start($self->{label}, 0, 0, 0);
         
         $self->show_all;
+    }
+}
+
+{
+    package GCGroup;
+    use base 'Gtk2::Frame';
+    
+    sub new
+    {
+        my ($proto, $title) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new;
+
+        bless ($self, $class);
+
+        $self->set_shadow_type('none');
+        $self->set_border_width($GCUtils::margin);
+        my $label = new Gtk2::Label;
+        $label->set_padding(0,0);
+        #$label->set_border_width(0);
+        $label->set_markup('<b>'.$title.'</b>');
+        $self->set_label_widget($label);
+        $self->set_label_align(0,0);
+
+        $self->{marginBox} = new Gtk2::HBox(0,0);
+        $self->{marginBox}->set_border_width($GCUtils::halfMargin);
+        $self->add($self->{marginBox});
+
+        return $self;        
+    }
+    
+    sub addWidget
+    {
+        my ($self, $widget) = @_;
+        $self->{marginBox}->pack_start($widget, 1, 1, $GCUtils::halfMargin);
+    }
+    
+    sub setPadding
+    {
+        my ($self, $value) = @_;
+        
+        $self->{marginBox}->set_border_width($value);
     }
 }
 
@@ -1973,11 +2116,14 @@ use strict;
             }
             elsif ($fieldsInfo->{$field}->{type} eq 'menu list')
             {
+                $self->{dynamicFilters}->{$field} = 1
+                    if $field eq $self->{parent}->{items}->{borrowerField};
                 my $i = 0;
                 foreach my $valueInfo(@{$model->getValues($fieldsInfo->{$field}->{'values'})})
                 {
                     $self->{'menuFilter'.$field}->append(Gtk2::SeparatorMenuItem->new)
-                        if $fieldsInfo->{$field}->{separator} == $i;
+                        if (exists $fieldsInfo->{$field}->{separator})
+                        && ($fieldsInfo->{$field}->{separator} == $i);
                     $i++;
                     next if $valueInfo->{displayed} eq '';
                     my $item = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field},
@@ -2030,7 +2176,6 @@ use strict;
         
         foreach (keys %{$self->{dynamicFilters}})
         {
-            print "Checking $_\n";
             $self->checkFilter($_);
         }
     }
@@ -2063,13 +2208,18 @@ use strict;
         foreach (@$values)
         {
             next if !$_;
-            my $item = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field}, $_);
+            my ($label, $value) = ($_, $_);
+            if (ref($_) eq 'HASH')
+            {
+                $label = $_->{displayed};
+                $value = $_->{value};
+            }
+            my $item = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field}, $label);
             $self->{'menuFilter'.$field}->append($item);
-            my $value = $_;
             $item->signal_connect('activate' => sub {
                 $self->changeFilter(shift, $field, $value);
             });
-            if ($_ eq $current)
+            if ($label eq $current)
             {
                 $item->set_active(1);
                 $active = $i + 1;

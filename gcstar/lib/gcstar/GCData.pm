@@ -366,76 +366,6 @@ use strict;
     {
         my ($self, $filter, $parameter) = @_;
 
-
-#        my $filtered = 1;
-#        if ($filter eq 'seen')
-#        {
-#            if ($parameter eq 'notseen')
-#            {
-#                $self->{filterSearch}->setSeen(0);
-#            }
-#            else
-#            {
-#                $self->{filterSearch}->setSeen(-1);
-#            }
-#        }
-#        elsif ($filter eq 'genre')
-#        {
-#            if ($parameter eq 'all')
-#            {
-#                $self->{filterSearch}->setType('');
-#            }
-#            else
-#            {
-#                $self->{filterSearch}->setType($parameter);
-#            }
-#        }
-#        elsif ($filter eq 'rating')
-#        {
-#            if ($parameter eq 'all')
-#            {
-#                $self->{filterSearch}->setRating(0);
-#            }
-#            else
-#            {
-#                $self->{filterSearch}->setRating($parameter);
-#            }
-#        }
-#        elsif ($filter eq 'age')
-#        {
-#            if ($parameter eq 'all')
-#            {
-#                $self->{filterSearch}->setAge(-1);
-#            }
-#            else
-#            {
-#                $self->{filterSearch}->setAge($parameter);
-#            }
-#        }
-#        elsif ($filter eq 'borrowing')
-#        {
-#            if ($parameter eq 'all')
-#            {
-#                $self->{filterSearch}->setBorrowed(-1);
-#            }
-#            else
-#            {
-#                $self->{filterSearch}->setBorrowed(($parameter eq 'yes') ? 1 : 0);
-#            }
-#        }
-#        elsif ($filter eq 'search')
-#        {
-#            if ($parameter eq 'all')
-#            {
-#                $filtered = 0;
-#                $self->{filterSearch}->clear;
-#            }
-#            else
-#            {
-#                $self->{filterSearch}->setOptions($parameter);
-#            }
-#        }
-
         my $filtered = 1;
 
         $self->{filterSearch}->setFilter($filter, $parameter, $self->{model}->getFilterType($filter));
@@ -615,12 +545,13 @@ use strict;
         my $lastDisplayed = -1;
         my $hasId = 0;
         my $currentDisplayed = 0;
+        my $waitingForDisplayed = 0;
         my $j;
         
         for ($j = 0; $j < $self->{nbItems}; $j++)
         {
             $hasId = 0;
-            if ($self->{currentId} == $self->{itemArray}[$j]->{$self->{idField}})
+            if ($self->{currentId} eq $self->{itemArray}[$j]->{$self->{idField}})
             {
                 $hasId = 1;
             }
@@ -629,11 +560,17 @@ use strict;
             {
                 $self->{parent}->{itemsList}->addItem($self->{itemArray}[$j]);
                 
-                if ($hasId)
+                if (($hasId) || $waitingForDisplayed)
                 {
 				    $self->{currentItem} = $j;
 				    $currentDisplayed = $#displayedArray + 1;
+                    if ($waitingForDisplayed)
+                    {
+                        $self->{currentId} = $self->{itemArray}[$j]->{$self->{idField}};
+                        $waitingForDisplayed = 0;   
+                    }
                 }
+                
                 push @displayedArray, $j;
                 $lastDisplayed = $j;
             }
@@ -643,7 +580,9 @@ use strict;
                 {
                     $currentDisplayed = $#displayedArray;
                     $self->{currentItem} = $lastDisplayed;
-                    $self->{currentId} = $self->{itemArray}[$lastDisplayed]->{$self->{idField}};
+                    $self->{currentId} = $self->{itemArray}[$lastDisplayed]->{$self->{idField}}
+                        unless $lastDisplayed < 0;
+                    $waitingForDisplayed = 1 if $lastDisplayed < 0;
                 }
             }
 
@@ -665,9 +604,12 @@ use strict;
         {
             $splash->endProgress;
         }
-        
-        $self->{currentId}  = $self->selectToId(0)
-            if ($self->{currentId} == -1);
+
+        if ($self->{currentId} == -1)
+        {
+            #$currentDisplayed = 0;
+            $self->{currentId}  = $self->selectToId(0);
+        }
 
         if (! $self->{parent}->{initializing})
         {
@@ -695,6 +637,14 @@ use strict;
     {
 		my ($self, $value, $id, $init) = @_;
 
+        # Display it if not already displayed
+#        my $idField = $self->{idField};
+#        $self->displayCurrent;
+#        if ($self->{panel}->$idField ne $id)
+#        {
+#            $self->displayCurrent;
+#        }
+        
 		$self->{parent}->{itemsList}->select($value, $id, $init) unless  $value < 0;
     }
 

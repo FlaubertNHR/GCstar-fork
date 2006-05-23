@@ -196,7 +196,7 @@ use GCExport::GCExportBase;
         my $imageInfos = $self->encodeImage($movie->{image});
         push @{$self->{imagesInfos}}, $imageInfos;
 
-        my $year = GCUtils::extractYear($movie->{date});
+        my $year = GCPreProcess::extractYear($movie->{date});
 
         $result = '  <entry>
    <title>'.$self->transformData($movie->{title}).'</title>

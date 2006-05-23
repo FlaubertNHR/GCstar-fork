@@ -75,18 +75,11 @@ use strict;
     }
 }
 
-use Gtk2;
+use GCDialogs;
 
 {
     package GCExportImportDialog;
-    use base 'Gtk2::Dialog';
-
-    sub showMe
-    {
-        my $self = shift;
-
-        $self->present;
-    }
+    use base 'GCModalDialog';
 
     sub show
     {
@@ -181,17 +174,20 @@ use Gtk2;
         $self->{file}->setPatternFilter($module->getFilePatterns)
             if ($self->{type} eq 'import');
 
-        foreach ($self->{optionsVbox}->get_children)
-        {
-            $self->{optionsVbox}->remove($_);
-        }
-        
         $module->setModel($self->{parent}->{model});
-        #    if $self->{type} eq 'export';
+        foreach ($self->{optionsTable}->get_children)
+        {
+            $self->{optionsTable}->remove($_);
+            $_->destroy;
+        }
+        my @optionsList = @{$module->getOptions};
+        $self->{optionsTable}->resize($#optionsList, 3);
+        
         $self->{module} = $module;
         my %options;
         my $option;
-        foreach $option (@{$module->getOptions})
+        my $row = 0;
+        foreach $option (@optionsList)
         {
             my $label = $module->getLang->{$option->{label}};
             my $widget;
@@ -200,8 +196,8 @@ use Gtk2;
             my $value = ((exists $module->{options}) ? $module->{options}->{$option->{name}} : $option->{default});
             if ($type eq 'checkBox')
             {
-                $widget = new Gtk2::CheckButton($label);
-                $widget->set_active($value);
+                $widget = new GCCheckBox($label);
+                $self->{optionsTable}->attach($widget, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
             }
             elsif ( ($type eq 'shortText') || 
                       ($type eq 'longText') ||
@@ -209,111 +205,94 @@ use Gtk2;
                       ($type eq 'list') ||
                       ($type eq 'fileSelection'))
             {
-                my $hExpand = 0;
-                $widget = new Gtk2::HBox(0,0);
-                $widget->pack_start(new Gtk2::Label($label), 0,0,0);
-                my $in;
+                my $labelWidget = Gtk2::Label->new($label);
+                $labelWidget->set_alignment(0,0.5);
+                $self->{optionsTable}->attach($labelWidget, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
 
                 if ($type eq 'shortText')
                 {
-                    $in = new Gtk2::Entry;
-                    $in->set_text($value);
-                    $hExpand = 1;
+                    $widget = new GCShortText;
                 }
                 elsif ($type eq 'longText')
                 {
-                    my $text = new Gtk2::TextView;
-                    $text->set_editable(1);
-                    $text->set_wrap_mode('word');
-                    $in = new Gtk2::ScrolledWindow;
-                    $in->set_border_width(2);
-                    $in->set_shadow_type('in');
-                    $in->set_policy('automatic', 'automatic');
-                    $in->set_size_request(-1,$option->{height});
-                    $in->add($text);
-                    $hExpand = 1;
-                    $vExpand = 1;
+                    $widget = new GCLongText;
+                    $widget->set_size_request(-1,$option->{height});
                 }
                 elsif ($type eq 'number')
                 {
-                    my  $adj = Gtk2::Adjustment->new($value, $option->{min}, $option->{max}, 1, 1, 0) ;
-                    $in = new Gtk2::SpinButton($adj, 0, 0);
+                    #my $adj = Gtk2::Adjustment->new($value, $option->{min}, $option->{max}, 1, 1, 0) ;
+                    #$widget = new Gtk2::SpinButton($adj, 0, 0);
+                    $widget = new GCNumeric($value, $option->{min}, $option->{max});
                 }
                 elsif ($type eq 'fileSelection')
                 {
-                    $in = new GCFile($self, $label, 'open');
-                    $in->setValue($value);
-                    $hExpand = 1;
+                    $widget = new GCFile($self, $label, 'open');
                 }
                 elsif ($type eq 'list')
                 {
-                    $in = new Gtk2::OptionMenu();
-                    my $menu = new Gtk2::Menu();
+                    $widget = new GCMenuList;
+                    my @valuesList;
                     my @values = split m/,/, $option->{valuesList};
-                    my $i = 0;
-                    my $current;
                     foreach (@values)
                     {
-                        my $label = $_;
-                        $label = $module->getLang->{$_}
+                        my $item = {
+                                       value => $_,
+                                       displayed => $_
+                                   };
+                        $item->{displayed} = $module->getLang->{$_}
                             if ($module->getLang->{$_});
-                        my $item = Gtk2::MenuItem->new_with_label($label);
-                        $current = $i if ($label eq $value);
-                        $menu->append( $item);
-                        $i++;
+                        push @valuesList, $item;
                     }
-                    $menu->set_active($current);
-                    $in->set_menu($menu);
+                    $widget->setValues(\@valuesList);
                 }
-                $widget->pack_start($in, $hExpand,$hExpand,5);
                 if ($option->{buttonLabel})
                 {
                     my $button = Gtk2::Button->new($module->getLang->{$option->{buttonLabel}});
-                    $button->signal_connect('clicked' => $option->{buttonCallback}, [$self,$in]);
-                    $widget->pack_start($button, 0, 0, 5);
+                    $button->signal_connect('clicked' => $option->{buttonCallback}, [$self,$widget]);
+                    $self->{optionsTable}->attach($button, 2, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
                 }
+                $self->{optionsTable}->attach($widget, 1, 2, $row, $row + 1, ['expand', 'fill'], 'fill', 0, 0);
             }
-            elsif ($type eq 'colorSelection')
-            {
-                $widget = new Gtk2::HBox(0,0);
-                $widget->pack_start(new Gtk2::Label($label), 0,0,0);
-                my $entry = new Gtk2::Entry;
-                $entry->set_text($value);
-                $widget->pack_start($entry, 1,1,5);
-
-                my $button = Gtk2::Button->new_from_stock('gtk-select-color');
-                $button->signal_connect('clicked' => sub {
-                    my $dialog = new Gtk2::ColorSelectionDialog($label);
-                    my $previous = Gtk2::Gdk::Color->parse($entry->get_text);
-                    $dialog->colorsel->set_current_color($previous) if $previous;
-                    my $response = $dialog->run;
-                    if ($response eq 'ok')
-                    {
-                        my $color = $dialog->colorsel->get_current_color;
-                        my $red = $color->red / 257;
-                        my $blue = $color->blue / 257;
-                        my $green = $color->green / 257;
-                        my $colorString = sprintf ("#%X%X%X", $red, $blue, $green);
-                        $entry->set_text($colorString);
-                    }
-                    $dialog->destroy;
-                });
-                $widget->pack_start($button, 0,0,0);
-            }
+#            elsif ($type eq 'colorSelection')
+#            {
+#                $widget = new Gtk2::HBox(0,0);
+#                $widget->pack_start(new Gtk2::Label($label), 0,0,0);
+#                my $entry = new Gtk2::Entry;
+#                $entry->set_text($value);
+#                $widget->pack_start($entry, 1,1,5);
+#
+#                my $button = Gtk2::Button->new_from_stock('gtk-select-color');
+#                $button->signal_connect('clicked' => sub {
+#                    my $dialog = new Gtk2::ColorSelectionDialog($label);
+#                    my $previous = Gtk2::Gdk::Color->parse($entry->get_text);
+#                    $dialog->colorsel->set_current_color($previous) if $previous;
+#                    my $response = $dialog->run;
+#                    if ($response eq 'ok')
+#                    {
+#                        my $color = $dialog->colorsel->get_current_color;
+#                        my $red = $color->red / 257;
+#                        my $blue = $color->blue / 257;
+#                        my $green = $color->green / 257;
+#                        my $colorString = sprintf ("#%X%X%X", $red, $blue, $green);
+#                        $entry->set_text($colorString);
+#                    }
+#                    $dialog->destroy;
+#                });
+#                $widget->pack_start($button, 0,0,0);
+#            }
             
-            $self->{optionsVbox}->pack_start($widget,$vExpand,$vExpand,5);
+            $widget->setValue($value);
             $options{$option->{name}} = $widget;
+            $row++;
         }
         
-        $self->{optionsVbox}->pack_start(new Gtk2::HSeparator, 0, 0, 5)
-            if ($module->wantsImagesSelection) || ($module->wantsFieldsSelection);
-        
-        $options{withPictures} = new Gtk2::CheckButton($self->{parent}->{lang}->{ExportWithPictures});
+        $options{withPictures} = new GCCheckBox($self->{parent}->{lang}->{ExportWithPictures});
         if ($module->wantsImagesSelection)
         {
             my $value = ((exists $module->{options}) ? $module->{options}->{withPictures} : 1);
             $options{withPictures}->set_active($value);
-            $self->{optionsVbox}->pack_start($options{withPictures},0,0,0);
+            $self->{optionsTable}->attach($options{withPictures}, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
+            $row++;
             $options{withPictures}->show;
         }
         else
@@ -323,22 +302,17 @@ use Gtk2;
         
         if ($module->wantsFieldsSelection)
         {
-            my $hboxFields = new Gtk2::HBox(0,0);
-            $hboxFields->set_border_width(0);
             my $button = new Gtk2::Button($self->{fieldsButtonLabel});
             $self->{parent}->{tooltips}->set_tip($button,
                                      $self->{fieldsTip});
-            $hboxFields->pack_start($button,1,1,20);
-            my $margin = 0;
-            $margin = 5 if ($module->wantsImagesSelection);
-            $self->{optionsVbox}->pack_start($hboxFields,0,0,$margin);
+            $self->{optionsTable}->attach($button, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
             $button->signal_connect('clicked' => sub {
                 $self->{fieldsDialog}->show;
             });
         }
 
         $self->{options} = \%options;
-        $self->{optionsVbox}->show_all;
+        $self->{optionsFrame}->show_all;
     }
     
     sub getOptions
@@ -350,37 +324,7 @@ use Gtk2;
         {
             my $value;
             my $widget = $self->{options}->{$_};
-            if ($widget->isa('Gtk2::HBox'))
-            {
-                $widget = ($widget->get_children)[1];
-                if ($widget->isa('Gtk2::Entry'))
-                {
-                    $value = $widget->get_text;
-                }
-                elsif ($widget->isa('Gtk2::SpinButton'))
-                {
-                    $value = $widget->get_value;
-                }
-                elsif ($widget->isa('Gtk2::OptionMenu'))
-                {
-                    $value = $widget->child->get_label;
-                }
-                elsif ($widget->isa('Gtk2::ScrolledWindow'))
-                {
-                    my $buffer = $widget->child->get_buffer;
-                    $value = $buffer->get_text($buffer->get_start_iter,
-                                               $buffer->get_end_iter, 1);
-                }
-                elsif ($widget->isa('GCFile'))
-                {
-                    $value = $widget->getValue;
-                }
-            }
-            elsif ($widget->isa('Gtk2::CheckButton'))
-            {
-                $value = $widget->get_active
-            }
-            $result{$_} = $value;
+            $result{$_} = $widget->getValue;
         }
         
         return %result;
@@ -390,11 +334,16 @@ use Gtk2;
     {
         my ($proto, $parent, $title, $type) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($title,
-                              $parent,
-                              [qw/modal destroy-with-parent/],
-                              @GCDialogs::okCancelButtons
-                              );
+        
+        my $okLabel;
+        print "ID : ",'Menu'.ucfirst($type),"\n";
+        $okLabel = $parent->{lang}->{'Menu'.ucfirst($type)};
+        $okLabel =~ s/_//g;
+        
+        my $self  = $class->SUPER::new($parent,
+                                       $title,
+                                       $okLabel
+                                      );
 
         $self->{parent} = $parent;
         $self->{title} = $title;
@@ -402,7 +351,12 @@ use Gtk2;
         $self->{fields} = [];
         $self->{type} = $type;
         
-        $self->{optionsVbox} = new Gtk2::VBox(0,0);
+        $self->{optionsFrame} = new GCGroup($parent->{lang}->{OptionsTitle});
+        $self->{optionsTable} = new Gtk2::Table(0,3);
+        $self->{optionsTable}->set_border_width($GCUtils::halfMargin);
+        $self->{optionsTable}->set_col_spacings($GCUtils::margin);
+        $self->{optionsTable}->set_row_spacings($GCUtils::halfMargin);
+        $self->{optionsFrame}->addWidget($self->{optionsTable});
 
         $self->{fileVbox} = new Gtk2::VBox(0,0);
 
@@ -419,11 +373,11 @@ use Gtk2;
                                    $self->{withFilter});
         $hbox->pack_start($self->{file},1,1,5);
 
-        $self->{fileVbox}->pack_start($sep, 0, 0, 2);
+        #$self->{fileVbox}->pack_start($sep, 0, 0, 2);
         $self->{fileVbox}->pack_start($hbox, 0, 0, 10);
 
         $self->vbox->set_homogeneous(0);
-        $self->vbox->pack_start($self->{optionsVbox},1,1,12);
+        $self->vbox->pack_start($self->{optionsFrame},1,1,0);
         $self->vbox->pack_start($self->{fileVbox}, 0, 0, 0);
 
         bless ($self, $class);

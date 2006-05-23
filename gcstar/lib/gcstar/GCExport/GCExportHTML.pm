@@ -178,11 +178,11 @@ use GCExport::GCExportBase;
         my $data = $item->{$field};
         if ($type eq 'single list')
         {
-            $data = GCToScreen::singleList($data);
+            $data = GCPreProcess::singleList($data);
         }
         elsif ($type eq 'double list')
         {
-            $data = GCToScreen::doubleList($data);
+            $data = GCPreProcess::doubleList($data);
         }
         return $data;
     }

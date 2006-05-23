@@ -1642,7 +1642,7 @@ useRelativePaths=0
         {
             my $frame = new Gtk2::Frame();
             $frame->set_shadow_type('none');
-            $frame->set_border_width(12);
+            $frame->set_border_width($GCUtils::margin);
             $frame->set_label_align(1.0, 0.0);
             my $vbox = new Gtk2::VBox(0,0);
             $self->initBox($vbox, $_->{items});

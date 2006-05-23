@@ -45,7 +45,8 @@ use GCPlugins;
                                         );
         $self->{groups} = $self->{collection}->{groups}->{group};
         $self->{fields} = $self->{collection}->{fields}->{field};
-        $self->{filters} = $self->{collection}->{filters}->{filter};
+        #$self->{filters} = $self->{collection}->{filters}->{filter};
+        $self->initFilters;
         $self->initPanels;
         $self->{options} = $self->{collection}->{options};
         $self->{commonFields} = $self->{collection}->{options}->{fields};
@@ -64,6 +65,20 @@ use GCPlugins;
         $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$self->getName.'.conf';
         $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
         $self->checkLending;
+    }
+
+    sub initFilters
+    {
+        my $self = shift;
+        
+        for my $group (@{$self->{collection}->{filters}->{group}})
+        {
+            foreach (@{$group->{filter}})
+            {
+                push @{$self->{filters}}, $_;
+            }
+        }
+        $self->{filtersGroup} = $self->{collection}->{filters}->{group};
     }
 
     sub checkLending
@@ -220,7 +235,7 @@ use GCPlugins;
         {
             foreach (@{$self->{filters}})
             {
-                $self->{filterTypes}->{$_->{field}} = [$_->{comparison}, $_->{numeric}];
+                $self->{filterTypes}->{$_->{field}} = [$_->{comparison}, $_->{numeric}, $_->{preprocess}];
             }
         }
         return $self->{filterTypes}->{$filter};

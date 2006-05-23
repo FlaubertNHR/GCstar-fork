@@ -224,19 +224,25 @@
 
 	
 	<filters>
-		<filter field="title" comparison="contain"/>
-		<filter field="director" comparison="contain"/>
-		<filter field="genre" comparison="contain" quick="true"/>
-		<filter field="actors" comparison="contain"/>
-		<filter field="age" label="FilterAudienceAge" comparison="le" numeric="true" quick="true"/>
-		<filter field="separator"/>
-		<filter field="audio" comparison="contain"/>
-		<filter field="subt" comparison="contain"/>
-		<filter field="separator"/>
-		<filter field="seen" comparison="eq" values="both" labeloff="FilterSeenNo" labelon="FilterSeenYes" quick="true"/>
-		<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
-		<filter field="separator"/>
-		<filter field="borrower" comparison="contain"/>
+		<group label="General">
+			<filter field="title" comparison="contain"/>
+			<filter field="director" comparison="contain"/>
+			<filter field="genre" comparison="contain" quick="true"/>
+			<filter field="actors" comparison="contain"/>
+			<filter field="age" label="FilterAudienceAge" comparison="le" numeric="true" quick="true"/>
+			<filter field="date" comparison="range" numeric="true" preprocess="extractYear"/>
+		</group>
+		<group label="Languages">
+			<filter field="audio" comparison="contain"/>
+			<filter field="subt" comparison="contain"/>
+		</group>
+		<group label="Details">
+			<filter field="seen" comparison="eq" values="both" labeloff="FilterSeenNo" labelon="FilterSeenYes" quick="true"/>
+			<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
+		</group>
+		<group label="PanelLending">
+			<filter field="borrower" comparison="contain" quick="true"/>
+		</group>
 	</filters>
 
 
