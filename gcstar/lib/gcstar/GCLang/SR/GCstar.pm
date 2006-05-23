@@ -1,0 +1,355 @@
+﻿{
+    package GCLang::SR;
+
+    use utf8;
+###################################################
+#
+#  Copyright 2005 Tian
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more Details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+    
+    use strict;
+    use base 'Exporter';
+
+    our @EXPORT = qw(%lang);
+
+    our %lang = (
+
+        'LangName' => 'Srpski',
+        
+        'Separator' => ': ',
+        
+        'Warning' => '<b>Upozorenje</b>:
+        
+Informacije skinute sa web sajtova (putem modula za pretragu) su <b>samo za ličnu upotrebu</b>.
+
+Svaka daljna distribucija je zabranjena bez <b>jasne dozvole</b> sajta.
+
+Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugme ispod podataka o filmu</b>.',
+        
+        'AllItemsFiltered' => 'Nijedan film ne odgovara zadatom kriterijumu',
+        
+#Installation
+    	'InstallDirInfo' => 'Instaliraj u',
+    	'InstallMandatory' => 'Obavezne komponente',
+    	'InstallOptional' => 'Opcione komponente',
+    	'InstallErrorMissing' => 'Greška : Sledeće Perl komponente moraju prethodno da budu instalirane: ',
+    	'InstallPrompt' => 'Osnovni direktorijum za instalaciju [/usr/local]: ',
+    	'InstallEnd' => 'Kraj instalacije',
+    	'InstallNoError' => 'Bez grešaka',
+    	'InstallLaunch' => 'Da biste koristili ovaj program, možete pokrenuti ',
+    	'InstallDirectory' => 'Osnovni direktorijum',
+    	'InstallTitle' => 'GCstar instalacija',
+    	'InstallDependencies' => 'Zavisnosti',
+        'InstallPath' => 'Putanja',
+        'InstallOptions' => 'Opcije',
+    	'InstallSelectDirectory' => 'Izaberite osnovni direktorijum za instalaciju',
+    	'InstallWithClean' => 'Obriš fajlove koji se nalaze u instalacionom direktorijumu',
+    	'InstallWithMenu' => 'Dodaj GCstar u listu programa',
+    	'InstallNoPermission' => 'Greška: Nemate dozvolu za pisanje u direktorijum koji ste odabrali',
+    	'InstallMissingMandatory' => 'Nedostaju obavezne zavisne komponente. Nećete moći da instalirate GCstar dok ih ne dodate u sistem.',
+    	'InstallMissingOptional' => 'Nedostaju neke obavezne zavisne komponente. Imena su im izlistana ispod. GCstar se može instalirati, ali neke funkcije vam neće raditi.',
+    	'InstallMissingNone' => 'Sve zavisnosti su u redu. Možete da nastavite sa GCstar instalacijom.',
+    	'InstallOK' => 'OK',
+    	'InstallMissing' => 'Nedostaju',
+    	'InstallMissingFor' => 'Nedostaju',
+
+#Update
+        'UpdateUseProxy' => 'Koristi proxy (pritisnite enter ako ih nema): ',
+        'UpdateNoPermission' => 'Odbijena dozvola za pisanje u ovom direktorijumu: ',
+        'UpdateNone' => 'Novija verzija nije pronađena',
+        'UpdateFileNotFound' => 'Fajl nije pronađen',
+
+#Splash
+    	'SplashInit' => 'Startovanje',
+    	'SplashLoad' => 'Učitavam kolekciju',
+    	'SplashDone' => 'Spremno',
+
+#Menus
+    	'MenuFile' => '_Fajl',
+    		'MenuNewList' => '_Nova Kolekcija',
+    		'MenuHistory' => '_Poslednje Kolekcije',
+    		'MenuLend' => 'Prikaži Po_zajmljene Filmove',
+    		'MenuImport' => '_Uvezi',	
+    		'MenuExport' => '_Izvezi',
+    
+    	'MenuEdit'  => '_Izmeni',
+       	    'MenuDuplicate' => '_Dupliraj Film',
+    		'MenuEditDeleteCurrent' => '_Obriši Film',
+    		'MenuEditLockItems' => '_Zaključaj Kolekciju',
+    
+    	'MenuDisplay' => 'F_ilter',
+    		'MenuViewAllItems' => 'Prikaži _Sve Filmove',
+            'MenuNoFilter' => '_Bilo Koji',
+    
+    	'MenuConfiguration' => '_Podešavanja',
+    		'MenuDisplayOptions' => '_Prikazane Informacije',
+    		'MenuBorrowers' => '_Pozajmljivači',
+            'MenuGenresConversion' => 'Prebacivanje _Žanra',
+    		'MenuRename' => '_Izmeni Žanrove',
+    
+    	'MenuHelp' => '_Pomoć',
+        	'MenuHelpContent' => '_Pomoć',
+    		'MenuAbout' => '_O GCstar',
+    
+    	'MenuNewWindow' => 'Prikaži Film U _Novom Prozoru',
+
+        'DialogEnterNumber' => 'Please enter value',
+
+        'RemoveConfirm' => 'Da listvarno želite da obrišete ovaj film?',
+        'NewItemTooltip' => 'Dodaj novi film',
+        'NoItemFound' => 'Film nije pronađen. Da li želite da pretražite drugi sajt?',
+        'OpenList' => 'Odaberite kolekciju',
+        'SaveList' => 'Odaberite gde ćete da sačuvate kolekciju',
+        'SaveListTooltip' => 'Sačuvaj trenutnu kolekciju',
+        'SaveCurrentList' => 'Prvi precizirajte gde želite da sačuvate trenutnu kolekciju',
+        'PreferencesTooltip' => 'Podesite svoje parametre',
+        'ViewTooltip' => 'Promenite prikaz kolekcije',
+        'PlayTooltip' => 'Pustite film',
+
+        'StatusSearch' => 'Pretraga u toku...',
+        'StatusGetInfo' => 'Prikupljanje informacija u toku...',
+        'StatusGetImage' => 'Snimanje slike u toku...',
+                
+        'SaveError' => 'Ne mogu da sačuvam listu filmova. Proverite prava pristupa i slobodan prostor na disku.',
+        'OpenError' => 'Ne mogu da otvorim listu filmova. Proverite prava pristupa.',
+		'OpenFormatError' => 'Cannot open items list. Format may be incorrect.',
+        'ImageError' => 'Odabrani direktorijum za čuvanje slika nije ispravan. Odaberite drugi.',
+        'OptionsCreationError'=> 'Ne mogu da napravim fajl sa opcijama: ',
+        'OptionsOpenError'=> 'Ne mogu da otvorim fajl sa opcijama: ',
+        'OptionsSaveError'=> 'Ne mogu da sačuvam fajl sa opcijama:  ',
+        
+        'RandomTooltip' => 'Šta gledati večeras ?',
+        'RandomError'=> 'Nemate neodgledanih filmova',
+        'RandomEnd'=> 'Nemate više filmova',
+        'RandomNextTip'=> 'Sledeći predlog',
+        'RandomOkTip'=> 'Biram ovaj film',
+        
+        'AboutTitle' => 'O GCstar',
+        'AboutDesc' => 'Gtk2 Katalog Filmova',
+        'AboutVersion' => 'Verzija',
+        'AboutTeam' => 'Tim',
+        'AboutWho' => 'Tian: Vođa projekta, Programer
+Adolfo GonzĂˇlez : Programer',
+        'AboutLicense' => 'Distribuirano pod GNU GPL uslovima
+Logo Copyright le Spektre
+http://le-spektre.org',
+        'AboutTranslation' => 'Prevod na srpski Mario Tomić (http://www.mariotomic.com)',
+        'AboutDesign' => 'Logo i web dizajn le Spektre',
+
+        'ToolbarRandom' => 'Večeras',
+        
+        'ModelsSelect' => 'Select a collection type',
+        'ModelsList' => 'Collection types',
+        
+        'ResultsTitle' => 'Odaberite film',
+        'ResultsNextTip' => 'Pretraži sledeći sajt',
+        
+        'OptionsTitle' => 'Podešavanja',
+        'OptionsBrowser' => 'Web brauzer',
+        'OptionsPlayer' => 'Video plejer',
+        'OptionsAudio' => 'Audio player',
+        'OptionsImages' => 'Direktorijum sa slikama',
+        'OptionsUseRelativePaths' => 'Koristi relativnu putanju do slika',
+        'OptionsLayout' => 'Izgled',
+        'OptionsStatus' => 'Pokaži statusnu liniju',
+        'OptionsWarning' => 'Upozorenje: Izmene sa ove kartice se neće videti dok se program ponovo ne pokrene.',
+        'OptionsRemoveConfirm' => 'Traži potvrdu pre nego što obrišeš film',
+        'OptionsAutoSave' => 'Automatski sačuvaj kolekciju',
+        'OptionsSplash' => 'Prikaži uvodni ekran (splash screen)',
+        'OptionsImagesTitle' => 'Odaberite direktorijum',
+        'OptionsProgramTitle' => 'Odaberite koji program želite da koristite',
+		'OptionsPlugins' => 'Sajt sa kog želite da preuzmete podatke',
+		'OptionsAskPlugins' => 'Pitaj me (Svi sajtovi)',
+		'OptionsPluginsMulti' => 'Neki sajtovi',
+		'OptionsPluginsMultiAsk' => 'Pitaj me (Neki sajtovi)',
+		'OptionsPluginsList' => 'Zadaj listu',
+        'OptionsAskImport' => 'Odaberite polja za uvoženje',
+		'OptionsProxy' => 'Koristi proxy',
+        'OptionsLang' => 'Jezik',
+        'OptionsMain' => 'Glavni',
+        'OptionsPaths' => 'Putanje',
+        'OptionsInternet' => 'Internet',
+        'OptionsConveniences' => 'Funkcije',
+        'OptionsDisplay' => 'Prikaz',
+        'OptionsToolbar' => 'Alati',
+        'OptionsToolbars' => {0 => 'Bez', 1 => 'Mali', 2 => 'Veliki'},
+        'OptionsToolbarPosition' => 'Pozicija',
+        'OptionsToolbarPositions' => {0 => 'Vrh', 1 => 'Dno', 2 => 'Levo', 3 => 'Desno'},
+        'OptionsView' => 'Prikaz',
+        'OptionsViews' => {0 => 'Tekst', 1 => 'Slika', 2 => 'Detaljno'},
+        'OptionsColumns' => 'Kolone',
+        'OptionsMailer' => 'E-mail servis',
+        'OptionsSMTP' => 'Server',
+        'OptionsFrom' => 'Vaš e-mail',
+        'OptionsTransform' => 'Stavi članove posle naslova filma',
+        'OptionsArticles' => 'Članovi (Odvojeni zarezom)',
+        'OptionsSearchStop' => 'Dozvoli da pretraga bude prekinuta',
+        'OptionsAlwaysOriginal' => 'Koristi glavni naslov kao originalni ukoliko originalnog nema',
+        'OptionsHistory' => 'Veličina istorije',
+        'OptionsClearHistory' => 'Obriši istoriju',
+		'OptionsStyle' => 'Promena izgleda',
+        'OptionsDontAsk' => 'Ne pitaj više',
+
+        'ImagesOptionsButton' => 'Podešavanja',
+        'ImagesOptionsTitle' => 'Podešavanja za liste slika',
+        'ImagesOptionsSelectColor' => 'Odaberi boju',
+        'ImagesOptionsBg' => 'Pozadina',
+        'ImagesOptionsBgPicture' => 'Upotrebi pozadisku sliku',
+        'ImagesOptionsFg'=> 'Selekcija',
+        'ImagesOptionsBgTooltip' => 'Promeni boju pozadine',
+        'ImagesOptionsFgTooltip'=> 'Promeni boju selekcije',
+        'ImagesOptionsSizeLabel' => 'Veličina',
+        'ImagesOptionsSizeList' => {0 => 'Vrlo mali', 1 => 'Mali', 2 => 'Srednji', 3 => 'Veliki', 4 => 'Vrlo veliki'},
+        'ImagesOptionsSizeTooltip' => 'Odaberi veličinu slike',
+		        
+        'DetailedOptionsTitle' => 'Podešavanja za detaljnu listu',
+        'DetailedOptionsImageSize' => 'Veličina slike',
+        'DetailedOptionsGroupItems' => 'Grupiši filmove prema kolekciji',
+        'DetailedOptionsOrderItems' => 'Ordered by',
+		'DetailedOptionsFields' => 'Odaberi polja za prikaz',
+
+        'ExtractButton' => 'Informacije',
+        'ExtractTitle' => 'Informacije o video fajlu',
+        'ExtractSize' => 'Veličina',
+        'ExtractLength' => 'Trajanje (minuta)',
+        'ExtractType' => 'Video format',
+        'ExtractAudioEncoding' => 'Audio format',
+        'ExtractImport' => 'Koristi vrednosti',
+
+        'ExportTitle' => 'Izvezi listu filmova',
+        'ExportFilter' => 'Izvezi samo prikazane filmove',
+        'ExportFieldsTitle' => 'Polja za izvoženje',
+        'ExportFieldsTip' => 'Odaberi polja koja želiš da izvezeš',
+        'ExportWithPictures' => 'Kopiraj slike u pod-direktorijum',
+
+        'ImportListTitle' => 'Uvezi drugu listu filmova',
+        'ImportExportFile' => 'Fajl',
+        'ImportExportSave' => 'Odaberi fajl koji ?eš da koristiš',
+        'ImportExportFieldsUnused' => 'Neiskorišćena polja',
+        'ImportExportFieldsUsed' => 'Iskorišćena polja',
+        'ImportExportFieldsFill' => 'Dodaj sva',
+        'ImportExportFieldsClear' => 'Ukloni sva',
+        'ImportExportFieldsEmpty' => 'Moraš da izabereš barem jedno polje',
+        'ImportExportFileEmpty' => 'Moraš da navedeš ime fajla',
+        'ImportFieldsTitle' => 'Polja za uvoženje',
+        'ImportFieldsTip' => 'Odaberi polja koja želiš da uvezeš',
+        'ImportNewList' => 'Napravi novu kolekciju',
+        'ImportCurrentList' => 'Dodaj u trenutnu kolekciju',
+        'ImportDropError' => 'Došlo je do greške pri otvaranju najmanje jednog fajla. Učitaće se prethodna lista.',
+
+        'FileOverwrite' => 'Ovaj fajl već postoji. Da li želite da ga zamenite novim fajlom?',
+
+        'PanelSearchButton' => 'Prikupi informacije',
+        'PanelSearchTip' => 'Pretraži internet za informacije o ovom filmu',
+        'PanelImageTip' => 'Klikni na sliku da odabereš neku drugu. Desni klik za više opcija.',
+        'PanelImageTitle' => 'Odaberi sliku',
+        'PanelSelectFileTitle' => 'Odaberi fajl',
+
+        'PanelFrom' =>'From',
+        'PanelTo' =>'To',
+
+        'PanelWeb' => 'Pogledaj Informacije',
+        'PanelWebTip' => 'Pogledaj Informacije o ovom filmu na internetu',
+        'PanelRemoveTip' => 'Obriši ovaj film',
+
+        'PanelDateSelect' => 'Odaberi datum',
+        'PanelNobody' => 'Niko',
+        'PanelUnknown' => 'Nepoznat',
+
+        'PanelLending' => 'Pozajmljivanje',
+        'PanelBorrower' => 'Pozajmio',
+        'PanelLendDate' => 'Pozajmljen Od',
+        'PanelHistory' => 'Istorija Pozajmljivanja',
+        'PanelReturned' => 'Vraćen Film',
+        'PanelReturnDate' => 'Datum vraćanja',
+        'PanelLendedYes' => 'Pozajmljen',
+        'PanelLendedNo' => 'Ovde',
+
+        'CheckUndef' => 'Ili',
+        'CheckYes' => 'Da',
+        'CheckNo' => 'Ne',
+
+        'ToolbarAll' => 'Vidi sve',
+        'ToolbarAllTooltip' => 'Vidi sve filmove',
+        
+        'PluginsTitle' => 'Traži po filmovima',
+        'PluginsFrame' => 'Traži po internet sajtu',
+        'PluginsLogo' => 'Logo',
+        'PluginsName' => 'Ime',
+        'PluginsAuthor' => 'Autor',
+        'PluginsLang' => 'Jezik',
+        'PluginsUseSite' => 'Koristi odabrani sajt za sledeće pretrage',
+
+        'BorrowersTitle' => 'Opcije za pozajmljivače',
+        'BorrowersList' => 'Pozajmljivači',
+        'BorrowersName' => 'Ime',
+        'BorrowersEmail' => 'E-mail',
+        'BorrowersAdd' => 'Dodaj',
+        'BorrowersRemove' => 'Obriši',
+        'BorrowersEdit' => 'Promeni',
+        'BorrowersTemplate' => 'Predefinisani mail šablon',
+        'BorrowersSubject' => 'Naslov maila',
+        'BorrowersNotice1' => '%1 će biti zamenjeno imenom onog kome pozajmljuješ',
+        'BorrowersNotice2' => '%2 će biti zamenjeno imenom filma',
+        'BorrowersNotice3' => '%3 će biti zamenjeno datumom pozajmice',
+
+        'BorrowedTitle' => 'Pozajmljeni filmovi',
+        'BorrowedDate' => 'Od',
+
+        'MailTitle' => 'Pošalji mu e-mail',
+        'MailFrom' => 'Od: ',
+        'MailTo' => 'Za: ',
+        'MailSubject' => 'Naslov: ',
+        'MailSmtpError' => 'Problem sa povezivanjem na server za slanje maila (SMTP server)',
+        'MailSendmailError' => 'Problem sa startovanjem mail servera (sendmail)',
+
+        'SearchTooltip' => 'Pretraži sve filmove',
+        'SearchTitle' => 'Traži film',
+
+        'QueryReplaceField' => 'Field to replace',
+        'QueryReplaceOld' => 'Trenutno ime',
+        'QueryReplaceNew' => 'Novo ime',
+        
+        'ImportWindowTitle' => 'Odaberi polja koja će se uvesti',
+        'ImportViewPicture' => 'Vidi sliku',
+        'ImportSelectAll' => 'Odaberi sve',
+        'ImportSelectNone' => 'Poništi odabrano',
+
+        'MultiSiteTitle' => 'Za pretragu koristi ove sajtove',
+        'MultiSiteUnused' => 'Nekorišćeni dodaci',
+        'MultiSiteUsed' => 'Koristi ove dodatke',
+        'MultiSiteLang' => 'Ubaci u listu dodatke na engleskom',
+        'MultiSiteEmptyError' => 'Lista sajtova je prazna',
+        'MultiSiteClear' => 'Obriši listu',
+        
+        'DisplayOptionsTitle' => 'Prikaži sledeće',
+        'DisplayOptionsAll' => 'Odaberi sve',
+        'DisplayOptionsActions' => 'Tasteri za akcije',
+        'DisplayOptionsSearch' => 'Taster pretrage',
+
+        'GenresTitle' => 'Menjanje Žanrova',
+        'GenresCategoryName' => 'Žanr',
+        'GenresCategoryMembers' => 'Umesto žanra',
+        'GenresLoad' => 'Učitaj listu',
+        'GenresExport' => 'Sačuvaj listu kao fajl',
+        'GenresModify' => 'Izmeni menjanje žanrova',
+    );
+}
+1;
