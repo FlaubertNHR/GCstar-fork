@@ -73,6 +73,12 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'InstallMissing' => 'Lipsă',
         'InstallMissingFor' => 'Lipsă pentru',
 
+#Update
+        'UpdateUseProxy' => 'Proxy to use (just press enter if none): ',
+        'UpdateNoPermission' => 'Write permission denied in this directory: ',
+        'UpdateNone' => 'No update have been found',
+        'UpdateFileNotFound' => 'File not found',
+
 #Splash
         'SplashInit' => 'Iniţializare',
         'SplashLoad' => 'Încărcare colecţie',
@@ -98,7 +104,6 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
     
         'MenuDisplay' => 'F_iltrare',
             'MenuViewAllItems' => 'Afişează to_ate filmele',
-            'MenuSearchItems' => '_Caută',
             'MenuNoFilter' => '_Oricare',
 
         'MenuConfiguration' => '_Setări',
@@ -108,6 +113,7 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
             'MenuRename' => 'Editare _gen',
 
         'MenuHelp' => '_Ajutor',
+            'MenuHelpContent' => '_Ajutor',
             'MenuAbout' => '_Despre GCstar',
     
         'MenuNewWindow' => 'Afişează filmul în fereastră _nouă',
@@ -224,7 +230,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Setări pentru lista detaliată',
         'DetailedOptionsImageSize' => 'Mărime imagini',
         'DetailedOptionsGroupItems' => 'Grupează filmele după',
-        'DetailedOptionsLayoutItems' => 'Ordered by',
+        'DetailedOptionsOrderItems' => 'Ordered by',
 		'DetailedOptionsFields' => 'Selectează câmpurile afişate',
 
         'ExtractButton' => 'Informaţii',
@@ -264,8 +270,9 @@ http://le-spektre.org',
         'PanelImageTitle' => 'Selectaţi o imagine',
         'PanelSelectFileTitle' => 'Selectaţi un fişier',
 
-        'PanelRemove' =>'Şterge',
-        'PanelClear' =>'Şterge tot',
+        'PanelFrom' =>'From',
+        'PanelTo' =>'To',
+
         'PanelWeb' => 'Mai multe informaţii',
         'PanelWebTip' => 'Afişează informaţii de pe web despre acest film',
         'PanelRemoveTip' => 'Şterge filmul curent',
@@ -299,6 +306,7 @@ http://le-spektre.org',
         'PluginsUseSite' => 'Foloseşte situl selectat pentru viitoarele căutări',
 
         'BorrowersTitle' => 'Configurare împrumuturi',
+        'BorrowersList' => 'Persoane care au împrumutat',
         'BorrowersName' => 'Nume',
         'BorrowersEmail' => 'E-mail',
         'BorrowersAdd' => 'Adaugă',
@@ -311,8 +319,6 @@ http://le-spektre.org',
         'BorrowersNotice3' => '%3 va fi înlocuit cu data împrumutării',
 
         'BorrowedTitle' => 'Filme împrumutate',
-        'BorrowedItem' => 'Film',
-        'BorrowedName' => 'Persoana care a împrumutat',
         'BorrowedDate' => 'Din data de',
 
         'MailTitle' => 'Trimite un email',

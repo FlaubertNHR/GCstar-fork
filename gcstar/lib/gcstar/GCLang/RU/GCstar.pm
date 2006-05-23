@@ -73,6 +73,12 @@
         'InstallMissing' => 'Отсутствует',
         'InstallMissingFor' => 'Отсутствует',
 
+#Update
+        'UpdateUseProxy' => 'Использовать прокси-сервер (или просто нажмите Enter если не нужно): ',
+        'UpdateNoPermission' => 'Права записи в эту директорию отсутствуют : ',
+        'UpdateNone' => 'Обновлений не найдены',
+        'UpdateFileNotFound' => 'Файл не найден',
+
 #Splash
         'SplashInit' => 'Инициализация',
         'SplashLoad' => 'Загружается',
@@ -98,7 +104,6 @@
     
         'MenuDisplay' => '_Фильтр',
             'MenuViewAllItems' => 'Показать _ВСЕ фильмы',
-            'MenuSearchItems' => '_Поиск',
             'MenuNoFilter' => '_Любой',
     
         'MenuConfiguration' => '_Настройки',
@@ -108,6 +113,7 @@
             'MenuRename' => 'Редактировать _Жанры',
         
         'MenuHelp' => '_Помощь',
+            'MenuHelpContent' => '_Помощь',
             'MenuAbout' => '_О GCstar',
     
         'MenuNewWindow' => 'Показать фильм в _Новом Окне',
@@ -224,7 +230,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Настройки для детализированного списка',
         'DetailedOptionsImageSize' => 'Размер изображения',
         'DetailedOptionsGroupItems' => 'Group items by',
-        'DetailedOptionsLayoutItems' => 'Ordered by',
+        'DetailedOptionsOrderItems' => 'Ordered by',
 		'DetailedOptionsFields' => 'Выберите поля для отображения',
 
         'ExtractButton' => 'Информация',
@@ -264,8 +270,9 @@ http://le-spektre.org',
         'PanelImageTitle' => 'Выберите картинку',
         'PanelSelectFileTitle' => 'Выберите файл',
 
-        'PanelRemove' =>'Удалить',
-        'PanelClear' =>'Очистить',
+        'PanelFrom' =>'From',
+        'PanelTo' =>'To',
+
         'PanelWeb' => 'Смотреть информацию',
         'PanelWebTip' => 'Посмотреть информацию в Интернет об этом фильме',
         'PanelRemoveTip' => 'Удалить текущий фильм',
@@ -299,6 +306,7 @@ http://le-spektre.org',
         'PluginsUseSite' => 'Использовать выбранный сайт для последующего поиска',
 
         'BorrowersTitle' => 'Конфигурация должника',
+        'BorrowersList' => 'Должники',
         'BorrowersName' => 'Имя',
         'BorrowersEmail' => 'E-mail',
         'BorrowersAdd' => 'Добавить',
@@ -311,8 +319,6 @@ http://le-spektre.org',
         'BorrowersNotice3' => '%3 будет заменено датой',
 
         'BorrowedTitle' => 'На руках',
-        'BorrowedItem' => 'Фильм',
-        'BorrowedName' => 'Должник',
         'BorrowedDate' => 'С ',
 
         'MailTitle' => 'Послать e-mail',

@@ -73,6 +73,12 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'InstallMissing' => 'No disponible',
         'InstallMissingFor' => 'No disponible por',
         
+#Update
+        'UpdateUseProxy' => 'Proxy a usar (si no usa ninguno presione Enter): ',
+        'UpdateNoPermission' => 'Permiso de escritura denegado en este directorio: ',
+        'UpdateNone' => 'No se ha encontrado ninguna actualización',
+        'UpdateFileNotFound' => 'Fichero no encontrado',
+
 #Splash
         'SplashInit' => 'Inicialización',
         'SplashLoad' => 'Cargando películas',
@@ -98,7 +104,6 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         
         'MenuDisplay' => '_Visualización',        
             'MenuViewAllItems' => '_Ver todas las películas',	
-            'MenuSearchItems' => '_Buscar',		
             'MenuNoFilter' => 'Todas las películas',	
 
         'MenuConfiguration' => '_Configuración',	
@@ -108,6 +113,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
             'MenuRename' => 'Renombrar una _categoría',	
 
         'MenuHelp' => '_?',
+            'MenuHelpContent' => '_?',
             'MenuAbout' => 'A propósito de _GCstar',	
 
         'MenuNewWindow' => 'Mostrar películas en una nueva ventana',
@@ -224,7 +230,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Preferencias del listado detallado',
         'DetailedOptionsImageSize' => 'Tamaño de la imagen',
         'DetailedOptionsGroupItems' => 'Group items by',
-        'DetailedOptionsLayoutItems' => 'Ordered by',
+        'DetailedOptionsOrderItems' => 'Ordered by',
         'DetailedOptionsFields' => 'Seleccione los campos a mostrar',
 
         'ExtractButton' => 'Información',
@@ -264,8 +270,9 @@ http://le-spektre.org',
         'PanelImageTitle' => 'Seleccionar una imagen',	
         'PanelSelectFileTitle' => 'Seleccione un fichero',
 
-        'PanelRemove' =>'Eliminar',	
-        'PanelClear' =>'Vacíar',	
+        'PanelFrom' =>'From',
+        'PanelTo' =>'To',
+
         'PanelWeb' => 'Ver la ficha en Internet',
         'PanelWebTip' => 'Ver la ficha de la película en Internet',	
         'PanelRemoveTip' => 'Eliminar la película anteriormente mencionada', 
@@ -295,6 +302,7 @@ http://le-spektre.org',
         'PluginsUseSite' => 'Usar sitio seleccionado para futuras búsquedas',
         
         'BorrowersTitle' => 'Configuración de los prestatarios',	
+        'BorrowersList' => 'Prestatarios',	
         'BorrowersName' => 'Nombre',	
         'BorrowersEmail' => 'Correo electrónico',	
         'BorrowersAdd' => 'Añadir',	
@@ -307,8 +315,6 @@ http://le-spektre.org',
         'BorrowersNotice3' => '%3 se sustituirá por la fecha del préstamo',	
       
         'BorrowedTitle' => 'Películas prestadas',	
-        'BorrowedItem' => 'Película',	
-        'BorrowedName' => 'Prestatario',	
         'BorrowedDate' => 'Desde el',	
         
         'MailTitle' => 'Enviar un correo electrónico',	

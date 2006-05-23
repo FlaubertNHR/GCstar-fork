@@ -37,7 +37,7 @@
         'Title' => 'Titre de la page',
         'InfoFile' => 'La liste se trouve dans le fichier : ',
         'InfoDir' => 'Les images se trouvent dans : ',
-        'HeightImg' => 'Hauteur en pixel de l\'image à exporter : ',
+        'HeightImg' => 'Hauteur en pixels des images : ',
         'OpenFileInBrowser' => 'Ouvrir le fichier généré dans le navigateur web',
         'Note' => 'Liste générée avec <a href="http://home.gna.org/gcstar/">GCstar</a>',
         'InputTitle' => 'Entrez le texte à rechercher',

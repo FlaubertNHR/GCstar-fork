@@ -72,6 +72,12 @@ jeweilige Webseite, von der die Informationen stammen.',
 	'InstallMissing' => 'Fehlt',
 	'InstallMissingFor' => 'Fehlt für',
 
+#Update
+    'UpdateUseProxy' => 'Proxy to use (just press enter if none): ',
+    'UpdateNoPermission' => 'Write permission denied in this directory: ',
+    'UpdateNone' => 'No update have been found',
+    'UpdateFileNotFound' => 'File not found',
+
 #Splash
 	'SplashInit' => 'Initialisiere',
 	'SplashLoad' => 'Lade Filme',
@@ -97,7 +103,6 @@ jeweilige Webseite, von der die Informationen stammen.',
 
 	'MenuDisplay' => '_Filter',
 		'MenuViewAllItems' => '_Alle Filme anzeigen',
-		'MenuSearchItems' => '_Suchen',
 		'MenuNoFilter' => '_Alle',
 
 	'MenuConfiguration' => '_Einstellungen',
@@ -107,6 +112,7 @@ jeweilige Webseite, von der die Informationen stammen.',
 		'MenuRename' => '_Genres bearbeiten',
 
 	'MenuHelp' => '_Hilfe',
+    	'MenuHelpContent' => '_Hilfe',
 		'MenuAbout' => '_Über GCstar',
 
 	'MenuNewWindow' => 'Film in neuem _Fenster zeigen',
@@ -223,7 +229,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Einstellungen für die detaillierte Liste',
         'DetailedOptionsImageSize' => 'Bildgröße',
         'DetailedOptionsGroupItems' => 'Group items by',
-        'DetailedOptionsLayoutItems' => 'Ordered by',
+        'DetailedOptionsOrderItems' => 'Ordered by',
 		'DetailedOptionsFields' => 'Anzuzeigende Felder wählen',
 
         'ExtractButton' => 'Information',
@@ -263,8 +269,9 @@ http://le-spektre.org',
         'PanelImageTitle' => 'Wählen Sie ein Bild',
         'PanelSelectFileTitle' => 'Datei auswählen',
 
-        'PanelRemove' =>'Entfernen',
-        'PanelClear' =>'Löschen',
+        'PanelFrom' =>'From',
+        'PanelTo' =>'To',
+
         'PanelWeb' => 'Zeige Informationen',
         'PanelWebTip' => 'Zeige Informationen über diesen Film im Internet',
         'PanelRemoveTip' => 'Diesen Film entfernen',
@@ -298,6 +305,7 @@ http://le-spektre.org',
         'PluginsUseSite' => 'Gewählte Seite für zukünftige Suchen verwenden',
 
         'BorrowersTitle' => 'Entleiher bearbeiten',
+		'BorrowersList' => 'Entleiher',
         'BorrowersName' => 'Name',
         'BorrowersEmail' => 'E-Mail',
         'BorrowersAdd' => 'Hinzufügen',
@@ -310,8 +318,6 @@ http://le-spektre.org',
         'BorrowersNotice3' => '%3 wird durch das Entleihdatum ersetzt',
 
         'BorrowedTitle' => 'Verliehene Filme',
-        'BorrowedItem' => 'Film',
-        'BorrowedName' => 'Entleiher',
         'BorrowedDate' => 'Seit',
 
         'MailTitle' => 'E-Mail senden',

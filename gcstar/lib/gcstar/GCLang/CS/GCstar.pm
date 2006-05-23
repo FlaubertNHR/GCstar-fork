@@ -72,6 +72,12 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'InstallMissing' => 'Chybí',
         'InstallMissingFor' => 'Chybí',
 
+#Update
+        'UpdateUseProxy' => 'Použít Proxy (pokud není potřeba, stiskni enter): ',
+        'UpdateNoPermission' => 'Nemáte právo zápisu v tomto adresáři: ',
+        'UpdateNone' => 'Update není k dispozici',
+        'UpdateFileNotFound' => 'Soubor nenalezen',
+
 #Splash
         'SplashInit' => 'Inicializace',
         'SplashLoad' => 'Nahrávám sbírku',
@@ -97,7 +103,6 @@ K rozlišení, který server vlastní dané informace, můžete použít
     
         'MenuDisplay' => 'F_iltr',
             'MenuViewAllItems' => 'Zobrazit _všechny filmy',
-            'MenuSearchItems' => '_Hledat',
             'MenuNoFilter' => '_Všechny filmy',
     
         'MenuConfiguration' => '_Nastavení',
@@ -107,6 +112,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
             'MenuRename' => '_Editace žánru',
         
         'MenuHelp' => '_Nápověda',
+            'MenuHelpContent' => '_Nápověda',
             'MenuAbout' => '_O aplikaci GCstar',
     
         'MenuNewWindow' => 'Zobrazit filmy v _novém okně',
@@ -223,7 +229,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Nastavení detailního seznamu',
         'DetailedOptionsImageSize' => 'Velikost obrázků',
         'DetailedOptionsGroupItems' => 'Group items by',
-        'DetailedOptionsLayoutItems' => 'Ordered by',
+        'DetailedOptionsOrderItems' => 'Ordered by',
 		'DetailedOptionsFields' => 'Výběr zobrazených polí',
 
         'ExtractButton' => 'Informace',
@@ -263,8 +269,9 @@ http://le-spektre.org',
         'PanelImageTitle' => 'Vyberte obrázek',
         'PanelSelectFileTitle' => 'Vyberte soubor',
 
-        'PanelRemove' =>'Odstranit',
-        'PanelClear' =>'Vyčistit',
+        'PanelFrom' =>'From',
+        'PanelTo' =>'To',
+
         'PanelWeb' => 'Zobrazit informace',
         'PanelWebTip' => 'Zobrazí informace o filmu na webu',
         'PanelRemoveTip' => 'Odstraní stávající film',
@@ -298,6 +305,7 @@ http://le-spektre.org',
         'PluginsUseSite' => 'Použít vybraný server pro další hledání',
 
         'BorrowersTitle' => 'Konfigurace dlužníků',
+        'BorrowersList' => 'Dlužníci',
         'BorrowersName' => 'Jméno',
         'BorrowersEmail' => 'E-mail',
         'BorrowersAdd' => 'Přidat',
@@ -310,8 +318,6 @@ http://le-spektre.org',
         'BorrowersNotice3' => '%3 bude nahrazen datem výpujčky',
 
         'BorrowedTitle' => 'Půjčené filmy',
-        'BorrowedItem' => 'Film',
-        'BorrowedName' => 'Dlužník',
         'BorrowedDate' => 'Od',
 
         'MailTitle' => 'Poslat e-mail',

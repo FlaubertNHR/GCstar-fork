@@ -81,6 +81,7 @@
 
         FilterAudienceAge => 'Audience age',
         FilterSeenNo => '_Not Yet Viewed',
+        FilterSeenYes => '_Already Viewed',
         FilterRatingSelect => 'Rating At _Least...',
      );
 }

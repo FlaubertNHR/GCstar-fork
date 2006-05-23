@@ -73,6 +73,12 @@ can use <b>button below film details</b>.',
         'InstallMissing' => 'Missing',
         'InstallMissingFor' => 'Missing for',
         
+#Update
+        'UpdateUseProxy' => 'Proxy to use (just press enter if none): ',
+        'UpdateNoPermission' => 'Write permission denied in this directory: ',
+        'UpdateNone' => 'No update have been found',
+        'UpdateFileNotFound' => 'File not found',
+
  #Splash
         'SplashInit' => 'Inizio',
         'SplashLoad' => 'Caricamento films',
@@ -98,7 +104,6 @@ can use <b>button below film details</b>.',
 
         'MenuDisplay' => 'Visualizzazione',
             'MenuViewAllItems' => 'Vedi tutti i films',
-            'MenuSearchItems' => 'Cerca',
             'MenuNoFilter' => 'Tutti',
         
         'MenuConfiguration' => 'Configurazione',
@@ -108,6 +113,7 @@ can use <b>button below film details</b>.',
             'MenuRename' => 'Rinomina una categoria',
 
         'MenuHelp' => '?',
+            'MenuHelpContent' => '?',
             'MenuAbout' => 'Circa GCstar',
 
         'MenuNewWindow' => 'Visulizza films in una nuova finestra',
@@ -224,7 +230,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Settings for detailed list',
         'DetailedOptionsImageSize' => 'Images size',
         'DetailedOptionsGroupItems' => 'Group items by',
-        'DetailedOptionsLayoutItems' => 'Ordered by',
+        'DetailedOptionsOrderItems' => 'Ordered by',
 		'DetailedOptionsFields' => 'Scegli i campi da visualizzare',
 
         'ExtractButton' => 'Information',
@@ -264,8 +270,9 @@ http://le-spektre.org',
         'PanelImageTitle' => 'Sceglie un\'immagine',
         'PanelSelectFileTitle' => 'Select a file',
 
-        'PanelRemove' =>'Elimina',
-        'PanelClear' =>'Vider',
+        'PanelFrom' =>'From',
+        'PanelTo' =>'To',
+
         'PanelWeb' => 'Leggi informazioni del film',
         'PanelWebTip' => 'Leggi informazioni su questo film disponibili sul web',
         'PanelRemoveTip' => 'Rimuovi il film corrente',
@@ -299,6 +306,7 @@ http://le-spektre.org',
         'PluginsUseSite' => 'Use selected site for future searches',
 
         'BorrowersTitle' => 'Configurazione di chi prende in prestito',
+        'BorrowersList' => 'Prestatari',
         'BorrowersName' => 'Nome',
         'BorrowersEmail' => 'E-mail',
         'BorrowersAdd' => 'Aggiungi',
@@ -311,8 +319,6 @@ http://le-spektre.org',
         'BorrowersNotice3' => '%3 sarà restituito con la data del prestito',
 
         'BorrowedTitle' => 'Film prestati',
-        'BorrowedItem' => 'Film',
-        'BorrowedName' => 'Prestatario',
         'BorrowedDate' => 'Da',
 
         'MailTitle' => 'Manda un e-mail',

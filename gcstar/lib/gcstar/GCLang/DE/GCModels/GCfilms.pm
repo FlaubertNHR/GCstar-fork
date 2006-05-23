@@ -83,6 +83,7 @@
 
         FilterAudienceAge => 'Altersfreigabe',
         FilterSeenNo => 'Noch _nicht gesehen',
+        FilterSeenYes => '_Already Viewed',
         FilterRatingSelect => 'Bewertung _mindestens...',
      );
 }

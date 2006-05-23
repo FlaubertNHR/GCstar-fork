@@ -72,6 +72,12 @@
 	'InstallMissing' => 'Липсващ',
 	'InstallMissingFor' => 'Липсващ за',
 
+#Update
+    'UpdateUseProxy' => 'Proxy to use (just press enter if none): ',
+    'UpdateNoPermission' => 'Write permission denied in this directory: ',
+    'UpdateNone' => 'No update have been found',
+    'UpdateFileNotFound' => 'File not found',
+
 #Splash
 	'SplashInit' => 'Инициализация',
 	'SplashLoad' => 'Зареждане на колекцията',
@@ -97,7 +103,6 @@
 
 	'MenuDisplay' => 'Ф_илтър',
 		'MenuViewAllItems' => 'Показване на _всички филми',
-		'MenuSearchItems' => '_Търсене',
 		'MenuNoFilter' => '_Всякакъв',
 
 	'MenuConfiguration' => '_Настройки',
@@ -106,8 +111,9 @@
         'MenuGenresConversion' => 'Конвертиране на жанр',
 		'MenuRename' => 'Редактиране на жанр',
 
-	'MenuHelp' => '_Помощ',
-		'MenuAbout' => '_Относно GCstar',
+    'MenuHelp' => '_Помощ',
+        'MenuHelpContent' => '_Помощ',
+        'MenuAbout' => '_Относно GCstar',
 
 	'MenuNewWindow' => 'Показване на филм в _Нов Прозорец',
 
@@ -223,7 +229,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Настройки за детайлен списък',
         'DetailedOptionsImageSize' => 'Размер на изображение',
         'DetailedOptionsGroupItems' => 'Group items by',
-        'DetailedOptionsLayoutItems' => 'Ordered by',
+        'DetailedOptionsOrderItems' => 'Ordered by',
 		'DetailedOptionsFields' => 'ИЗбор на приятели за показване',
 
         'ExtractButton' => 'Информация',
@@ -263,8 +269,9 @@ http://le-spektre.org',
         'PanelImageTitle' => 'Избор на изображение',
         'PanelSelectFileTitle' => 'Избор на файл',
 
-        'PanelRemove' =>'Премахване',
-        'PanelClear' =>'Изчистване',
+        'PanelFrom' =>'From',
+        'PanelTo' =>'To',
+
         'PanelWeb' => 'Показване на информация',
         'PanelWebTip' => 'Показване на информация от уеб за този филм',
         'PanelRemoveTip' => 'Премахване на текущ филм',
@@ -298,6 +305,7 @@ http://le-spektre.org',
         'PluginsUseSite' => 'Използване на избрания сайт за бъдещи търсения',
 
         'BorrowersTitle' => 'Конфигуриране на наемателя',
+		'BorrowersList' => 'Наематели',
         'BorrowersName' => 'Име',
         'BorrowersEmail' => 'Е-поща',
         'BorrowersAdd' => 'Добавяне',
@@ -310,8 +318,6 @@ http://le-spektre.org',
         'BorrowersNotice3' => '%3 ще бъде заменено с датата на заемане',
 
         'BorrowedTitle' => 'Дадени филми',
-        'BorrowedItem' => 'Филм',
-        'BorrowedName' => 'Взел',
         'BorrowedDate' => 'От',
 
         'MailTitle' => 'Изпращане на е-поща',

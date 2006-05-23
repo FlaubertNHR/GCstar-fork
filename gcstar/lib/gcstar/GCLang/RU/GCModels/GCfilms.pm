@@ -84,6 +84,7 @@
 
         FilterAudienceAge => 'Возраст аудитории:',
         FilterSeenNo => 'Нет',
+        FilterSeenYes => '_Already Viewed',
         FilterRatingSelect => 'По Крайней мере...',
      );
 }

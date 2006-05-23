@@ -83,6 +83,7 @@
 
         FilterAudienceAge => 'Věk diváka',
         FilterSeenNo => '_Jen ty, které jsem neviděl',
+        FilterSeenYes => '_Already Viewed',
         FilterRatingSelect => '_Hodnocení minimálně...',
      );
 }

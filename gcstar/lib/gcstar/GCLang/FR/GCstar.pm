@@ -74,6 +74,12 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'InstallMissing' => 'Manquant',
         'InstallMissingFor' => 'Manquant pour',
 
+#Update
+        'UpdateUseProxy' => 'Proxy to use (just press enter if none): ',
+        'UpdateNoPermission' => 'Write permission denied in this directory: ',
+        'UpdateNone' => 'No update have been found',
+        'UpdateFileNotFound' => 'File not found',
+
 #Splash
         'SplashInit' => 'Initialisation',
         'SplashLoad' => 'Chargement de la collection',
@@ -99,7 +105,6 @@ le <b>bouton situé en dessous de sa fiche</b>.',
 
     'MenuDisplay' => 'Fil_tres',
         'MenuViewAllItems' => 'Voir _tous les éléments',
-        'MenuSearchItems' => 'Re_chercher',
         'MenuNoFilter' => '_Tous',
 
     'MenuConfiguration' => '_Configuration',
@@ -108,7 +113,8 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'MenuGenresConversion' => 'Conversions de _genres',
         'MenuRename' => '_Renommer un genre',
 
-    'MenuHelp' => '_?',
+    'MenuHelp' => '_Aide',
+        'MenuHelpContent' => '_Contenu',
         'MenuAbout' => 'A _propos de GCstar',
 
     'MenuNewWindow' => 'Afficher l\'élément dans une nouvelle fenêtre',
@@ -226,7 +232,7 @@ http://le-spektre.org',
         'DetailedOptionsTitle' => 'Réglages pour la liste détaillée',
         'DetailedOptionsImageSize' => 'Taille des images',
         'DetailedOptionsGroupItems' => 'Grouper les éléments par',
-        'DetailedOptionsLayoutItems' => 'Ordonner par',
+        'DetailedOptionsOrderItems' => 'Ordonner par',
 		'DetailedOptionsFields' => 'Choisir les champs à afficher',
 
         'ExtractButton' => 'Informations',
@@ -266,8 +272,9 @@ http://le-spektre.org',
         'PanelImageTitle' => 'Sélectionnez une image',
         'PanelSelectFileTitle' => 'Sélectionnez un fichier',
 
-        'PanelRemove' =>'S_upprimer',
-        'PanelClear' =>'_Vider',
+        'PanelFrom' =>'Entre',
+        'PanelTo' =>'et',
+
         'PanelWeb' => 'Voir la fiche Internet',
         'PanelWebTip' => 'Voir la fiche de l\'élément sur Internet',
         'PanelRemoveTip' => 'Supprimer l\'élément affiché ci-dessus',
@@ -301,6 +308,7 @@ http://le-spektre.org',
         'PluginsUseSite' => 'Utiliser le site sélectionné pour les futures recherches',
         
         'BorrowersTitle' => 'Configuration des emprunteurs',
+        'BorrowersList' => 'Emprunteurs',
         'BorrowersName' => 'Nom',
         'BorrowersEmail' => 'E-mail',
         'BorrowersAdd' => 'Ajouter',
@@ -313,7 +321,6 @@ http://le-spektre.org',
         'BorrowersNotice3' => '%3 sera remplacé par la date de l\'emprunt',
       
         'BorrowedTitle' => 'Eléments empruntés',
-        'BorrowedName' => 'Emprunteur',
         'BorrowedDate' => 'Depuis le',
         
         'MailTitle' => '_Envoyer un e-mail',

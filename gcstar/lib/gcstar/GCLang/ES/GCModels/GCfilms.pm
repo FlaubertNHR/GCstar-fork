@@ -84,6 +84,7 @@
 
         FilterAudienceAge => 'Edad mínima',
         FilterSeenNo => 'Películas no vistas',
+        FilterSeenYes => '_Already Viewed',
         FilterRatingSelect => 'Notas al menos iguales a...',
      );
 }

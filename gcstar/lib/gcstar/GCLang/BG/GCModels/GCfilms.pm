@@ -83,6 +83,7 @@
 
         FilterAudienceAge => 'Зрителска възраст',
         FilterSeenNo => '_Още не показани',
+        FilterSeenYes => '_Already Viewed',
         FilterRatingSelect => 'Рейтинг най-малко...',
      );
 }

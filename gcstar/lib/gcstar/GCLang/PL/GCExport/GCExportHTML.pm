@@ -39,7 +39,7 @@
         'InfoDir' => 'Obrazy są w : ',
         'HeightImg' => 'Wysokość (w pikselach) obrazu do eksportu: ',
         'OpenFileInBrowser' => 'Otwórz wygenerowany plik w przeglądarce',
-        'Note' => 'Lista wygenerowana przez program <a href="http://home.gna.org/gcfilms/">GCfilms</a>',
+        'Note' => 'Lista wygenerowana przez program <a href="http://www.gcstar.org/">GCfilms</a>',
         'InputTitle' => 'Wpisz szukany ciąg znaków',
         'SearchType1' => 'Tylko tytuł',
         'SearchType2' => 'Pełna informacja',
