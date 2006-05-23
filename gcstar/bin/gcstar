@@ -2,22 +2,22 @@
 
 ###################################################
 #
-#  Copyright 2005 Tian
+#  Copyright 2005-2006 Tian
 #
-#  This file is part of GCfilms.
+#  This file is part of GCstar.
 #
-#  GCfilms is free software; you can redistribute it and/or modify
+#  GCstar is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
 #  the Free Software Foundation; either version 2 of the License, or
 #  (at your option) any later version.
 #
-#  GCfilms is distributed in the hope that it will be useful,
+#  GCstar is distributed in the hope that it will be useful,
 #  but WITHOUT ANY WARRANTY; without even the implied warranty of
 #  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #  GNU General Public License for more details.
 #
 #  You should have received a copy of the GNU General Public License
-#  along with GCfilms; if not, write to the Free Software
+#  along with GCstar; if not, write to the Free Software
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
@@ -25,11 +25,17 @@
 use strict;
 use utf8;
 
+my $VERSION = '0.1';
+
+use Getopt::Long;
 use File::Path;
 use File::Spec;
 use FindBin qw($RealBin);
 use POSIX qw(locale_h);
 
+$ENV{GCS_BIN_DIR} = $RealBin;
+($ENV{GCS_LIB_DIR} = $ENV{GCS_BIN_DIR}) =~ s/bin\/?$/lib\/gcstar/;
+($ENV{GCS_SHARE_DIR} = $ENV{GCS_BIN_DIR}) =~ s/bin\/?$/share\/gcstar/;
 use lib File::Spec->canonpath("$RealBin/../lib/gcstar");
 
 #XDG stuff
@@ -52,10 +58,6 @@ $ENV{GCS_DATA_HOME} = $ENV{XDG_DATA_HOME}.'/gcstar';
 $ENV{GCS_DATA_HOME} = $ENV{XDG_DATA_HOME} if ($^O =~ /win32/i);
 mkdir $ENV{GCS_DATA_HOME};
 
-$ENV{GCS_BIN_DIR} = $RealBin;
-($ENV{GCS_LIB_DIR} = $ENV{GCS_BIN_DIR}) =~ s/bin\/?$/lib\/gcstar/;
-
-($ENV{GCS_SHARE_DIR} = $ENV{GCS_BIN_DIR}) =~ s/bin\/?$/share\/gcstar/;
 
 use GCOptions;
 my $options = new GCOptionLoader($ENV{GCS_CONFIG_FILE}, 1);
@@ -64,7 +66,49 @@ my $lang = $options->getFullLang;
 $ENV{LANG} = $lang;
 $ENV{LANGUAGE} = $lang;
 $ENV{LC_ALL} = $lang;
+$ENV{LC_CTYPE} = $lang;
 setlocale(LC_ALL, $lang);
+
+sub usage
+{
+    print "Usage: $0 [[-u|--update [-a|--all] [-c|--collection] [-w|--website] [-i|--import] [-e|--export] [-l|--lang]] | [FILE]]\n";
+}
+
+Getopt::Long::Configure ('bundling');
+my ($help, $update, $toBeUpdated, $noProxy) = (0, 0, {}, 0);
+(usage, exit 1) if !GetOptions("h|help" => \$help,
+                               "u|update" => \$update,
+                               "a|all" => \$toBeUpdated->{all},
+                               "c|collection" => \$toBeUpdated->{models},
+                               "w|website" => \$toBeUpdated->{plugins},
+                               "i|import" => \$toBeUpdated->{import},
+                               "e|export" => \$toBeUpdated->{export},
+                               "l|lang" => \$toBeUpdated->{lang},
+                               "n|noproxy" => \$noProxy);
+
+my $atLeastOne = 0;
+foreach (keys %$toBeUpdated)
+{
+    $atLeastOne = 1 if $toBeUpdated->{$_};
+}
+(usage, exit 1) if $help || ($atLeastOne && !$update);
+
+if ($update)
+{
+    eval '
+        use GCUpdater;
+        use GCLang;
+        ';
+    my $langContainer = $GCLang::langs{$options->lang};
+    $toBeUpdated->{all} = 1 if !$atLeastOne;
+    my $updater = new GCTextUpdater($langContainer,
+                                    $ENV{GCS_LIB_DIR},
+                                    $toBeUpdated,
+                                    $noProxy,
+                                    $VERSION);
+    $updater->update;
+    exit 0;
+}
 
 $options->file($ARGV[0]) if $ARGV[0];
 
@@ -101,7 +145,7 @@ if ($^O =~ /win32/i)
     close RDATA;
 }
 
-my $window = new GCFrame($options, \%searchJob);
+my $window = new GCFrame($options, $VERSION, \%searchJob);
 
 #Gtk2->set_locale;
 
