@@ -88,13 +88,6 @@ use GCExport::GCExportBase;
         
         return [
         {
-            name => 'withJs',
-            type => 'checkBox',
-            label => 'WithJS',
-            default => '1'
-        },
-
-        {
             name => 'fileExport',
             type => 'list',
             label => 'FileTemplate',
@@ -120,6 +113,13 @@ use GCExport::GCExportBase;
             max => 250,
         },   
                         
+        {
+            name => 'withJs',
+            type => 'checkBox',
+            label => 'WithJS',
+            default => '1'
+        },
+
         {
             name => 'open',
             type => 'checkBox',

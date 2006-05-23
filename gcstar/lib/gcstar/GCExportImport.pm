@@ -87,7 +87,9 @@ use GCDialogs;
         $self->SUPER::show();
         $self->show_all;
         
-        $self->{fileVbox}->hide if ! $self->{module}->wantsFileSelection;
+        $self->{optionsFrame}->hide if ! $self->{nbOptions};
+        # TODO : Hide File selection when not wanted
+        #$self->{fileVbox}->hide if ! $self->{module}->wantsFileSelection;
         
         $self->resize(1,1);
         my $ok = 0;
@@ -181,7 +183,8 @@ use GCDialogs;
             $_->destroy;
         }
         my @optionsList = @{$module->getOptions};
-        $self->{optionsTable}->resize($#optionsList, 3);
+        $self->{optionsTable}->resize($#optionsList + 1, 3)
+            if $#optionsList >= 0;
         
         $self->{module} = $module;
         my %options;
@@ -191,7 +194,7 @@ use GCDialogs;
         {
             my $label = $module->getLang->{$option->{label}};
             my $widget;
-            my $vExpand = 0;
+            my @vExpand = ('fill');
             my $type = $option->{type};
             my $value = ((exists $module->{options}) ? $module->{options}->{$option->{name}} : $option->{default});
             if ($type eq 'checkBox')
@@ -217,6 +220,7 @@ use GCDialogs;
                 {
                     $widget = new GCLongText;
                     $widget->set_size_request(-1,$option->{height});
+                    push @vExpand, 'expand';
                 }
                 elsif ($type eq 'number')
                 {
@@ -251,7 +255,7 @@ use GCDialogs;
                     $button->signal_connect('clicked' => $option->{buttonCallback}, [$self,$widget]);
                     $self->{optionsTable}->attach($button, 2, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
                 }
-                $self->{optionsTable}->attach($widget, 1, 2, $row, $row + 1, ['expand', 'fill'], 'fill', 0, 0);
+                $self->{optionsTable}->attach($widget, 1, 2, $row, $row + 1, ['expand', 'fill'], \@vExpand, 0, 0);
             }
 #            elsif ($type eq 'colorSelection')
 #            {
@@ -289,6 +293,7 @@ use GCDialogs;
         $options{withPictures} = new GCCheckBox($self->{parent}->{lang}->{ExportWithPictures});
         if ($module->wantsImagesSelection)
         {
+            $self->{optionsTable}->resize($row, 3);
             my $value = ((exists $module->{options}) ? $module->{options}->{withPictures} : 1);
             $options{withPictures}->set_active($value);
             $self->{optionsTable}->attach($options{withPictures}, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
@@ -302,6 +307,7 @@ use GCDialogs;
         
         if ($module->wantsFieldsSelection)
         {
+            $self->{optionsTable}->resize($row, 3);
             my $button = new Gtk2::Button($self->{fieldsButtonLabel});
             $self->{parent}->{tooltips}->set_tip($button,
                                      $self->{fieldsTip});
@@ -309,8 +315,10 @@ use GCDialogs;
             $button->signal_connect('clicked' => sub {
                 $self->{fieldsDialog}->show;
             });
+            $row++;
         }
 
+        $self->{nbOptions} = $row;
         $self->{options} = \%options;
         $self->{optionsFrame}->show_all;
     }
@@ -358,12 +366,20 @@ use GCDialogs;
         $self->{optionsTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{optionsFrame}->addWidget($self->{optionsTable});
 
-        $self->{fileVbox} = new Gtk2::VBox(0,0);
+        #$self->{fileVbox} = new Gtk2::VBox(0,0);
 
-        my $sep = new Gtk2::HSeparator;
-        my $hbox = new Gtk2::HBox(0,0);
-        my $labelFile = new Gtk2::Label($parent->{lang}->{ImportExportFile});
-        $hbox->pack_start($labelFile,0,0,5);
+        #my $sep = new Gtk2::HSeparator;
+        #my $hbox = new Gtk2::HBox(0,0);
+        
+        $self->{dataFrame} = new GCGroup($parent->{lang}->{ImportExportData});
+        $self->{dataTable} = new Gtk2::Table(1,2);
+        $self->{dataTable}->set_border_width($GCUtils::halfMargin);
+        $self->{dataTable}->set_col_spacings($GCUtils::margin);
+        $self->{dataTable}->set_row_spacings($GCUtils::halfMargin);
+        $self->{dataFrame}->addWidget($self->{dataTable});
+        
+        $self->{labelFile} = new Gtk2::Label($parent->{lang}->{ImportExportFile});
+        #$hbox->pack_start($labelFile,0,0,5);
         
         $self->{fileType} = ($type eq 'import') ? 'open' : 'save';        
         $self->{withFilter} = ($self->{type} eq 'import') ? 1 : 0;
@@ -371,14 +387,16 @@ use GCDialogs;
                                    $parent->{lang}->{ImportExportSave},
                                    $self->{fileType},
                                    $self->{withFilter});
-        $hbox->pack_start($self->{file},1,1,5);
+
+        #$hbox->pack_start($self->{file},1,1,5);
 
         #$self->{fileVbox}->pack_start($sep, 0, 0, 2);
-        $self->{fileVbox}->pack_start($hbox, 0, 0, 10);
+        #$self->{fileVbox}->pack_start($hbox, 0, 0, 10);
 
         $self->vbox->set_homogeneous(0);
         $self->vbox->pack_start($self->{optionsFrame},1,1,0);
-        $self->vbox->pack_start($self->{fileVbox}, 0, 0, 0);
+        $self->vbox->pack_start($self->{dataFrame},0,0,0);
+        #$self->vbox->pack_start($self->{fileVbox}, 0, 0, 0);
 
         bless ($self, $class);
         return $self;

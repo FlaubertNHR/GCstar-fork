@@ -54,13 +54,6 @@ use GCExport::GCExportBase;
         
         return [
             {
-                name => 'withHeader',
-                type => 'checkBox',
-                label => 'Header',
-                default => '1'
-            },
-
-            {
                 name => 'sep',
                 type => 'shortText',
                 label => 'Separator',
@@ -72,7 +65,15 @@ use GCExport::GCExportBase;
                 type => 'shortText',
                 label => 'Replacement',
                 default => ','
-            }
+            },
+
+            {
+                name => 'withHeader',
+                type => 'checkBox',
+                label => 'Header',
+                default => '1'
+            },
+
         ];
         
     }

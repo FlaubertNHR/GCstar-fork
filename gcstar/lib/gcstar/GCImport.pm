@@ -91,11 +91,17 @@ use GCExportImport;
         $self->{newList} = new Gtk2::RadioButton(undef, $parent->{lang}->{ImportNewList});
         $self->{currentList} = new Gtk2::RadioButton($self->{newList}->get_group, $parent->{lang}->{ImportCurrentList});
                 
-        $vboxInsert->pack_start($self->{newList},1,1,0);
-        $vboxInsert->pack_start($self->{currentList},1,1,0);
-        
-        $self->vbox->pack_start(new Gtk2::HSeparator, 1, 1, 5);
-        $self->vbox->pack_start($vboxInsert,0,0,0);
+#        $vboxInsert->pack_start($self->{newList},1,1,0);
+#        $vboxInsert->pack_start($self->{currentList},1,1,0);
+#        
+#        $self->vbox->pack_start(new Gtk2::HSeparator, 1, 1, 5);
+#        $self->vbox->pack_start($vboxInsert,0,0,0);
+
+        $self->{dataTable}->resize(4, 2);
+        $self->{dataTable}->attach($self->{newList}, 0, 2, 0, 1, 'fill', 'fill', 0, 0);
+        $self->{dataTable}->attach($self->{currentList}, 0, 2, 1, 2, 'fill', 'fill', 0, 0);
+        $self->{dataTable}->attach($self->{labelFile}, 0, 1, 3, 4, 'fill', 'fill', 0, 0);
+        $self->{dataTable}->attach($self->{file}, 1, 2, 3, 4, ['fill', 'expand'], 'fill', 0, 0);
 
         $self->{fieldsDialog} = new GCFieldsSelectionDialog($self, $parent->{lang}->{ImportFieldsTitle});
         $self->{fieldsButtonLabel} = $parent->{lang}->{ImportFieldsTitle};

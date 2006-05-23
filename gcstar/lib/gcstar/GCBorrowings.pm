@@ -380,9 +380,10 @@ use GCUtils;
         my $scrollPanelList = new Gtk2::ScrolledWindow;
         $scrollPanelList->set_policy ('never', 'automatic');
         $scrollPanelList->set_shadow_type('etched-in');
+        $scrollPanelList->set_border_width($GCUtils::margin);
         $scrollPanelList->add($self->{items});
 
-        $self->vbox->pack_start($scrollPanelList,1,1,10);
+        $self->vbox->pack_start($scrollPanelList,1,1,0);
  
         return $self;
     }

@@ -76,8 +76,13 @@ use GCExportImport;
         $self->{fieldsTip} = $parent->{lang}->{ExportFieldsTip};
 
         $self->{filter} = new Gtk2::CheckButton($parent->{lang}->{ExportFilter});
-        $self->vbox->pack_start(new Gtk2::HSeparator, 0, 0, 5);
-        $self->vbox->pack_start($self->{filter},0,0,0);
+        $self->{dataTable}->resize(2, 2);
+        $self->{dataTable}->attach($self->{filter}, 0, 2, 0, 1, 'fill', 'fill', 0, 0);
+        $self->{dataTable}->attach($self->{labelFile}, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
+        $self->{dataTable}->attach($self->{file}, 1, 2, 1, 2, ['fill', 'expand'], 'fill', 0, 0);
+
+#        $self->vbox->pack_start(new Gtk2::HSeparator, 0, 0, 5);
+#        $self->vbox->pack_start($self->{filter},0,0,0);
 
         return $self;
     }

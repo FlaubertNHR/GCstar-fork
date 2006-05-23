@@ -54,6 +54,12 @@ use GCExport::GCExportBase;
         
         return [
             {
+                name => 'table',
+                type => 'shortText',
+                label => 'TableName',
+                default => 'items'
+            },                        
+            {
                 name => 'withDrop',
                 type => 'checkBox',
                 label => 'WithDrop',
@@ -65,14 +71,7 @@ use GCExport::GCExportBase;
                 label => 'WithCreate',
                 default => '1'
             },
-            
-            {
-                name => 'table',
-                type => 'shortText',
-                label => 'TableName',
-                default => 'items'
-            },                        
-        ]
+                    ]
     }
     
     sub wantsFieldsSelection

@@ -516,7 +516,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
 {
     package GCQueryReplaceDialog;
-    use base "Gtk2::Dialog";
+    use base "GCModalDialog";
     
     sub show
     {
@@ -559,10 +559,9 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         my $class = ref($proto) || $proto;
         my $title = Gtk2::Stock->lookup('gtk-find-and-replace')->{label};
         $title =~ s/_//g;
-        my $self  = $class->SUPER::new($title,
-                                       $parent,
-                                       [qw/modal destroy-with-parent/],
-                                       @GCDialogs::okCancelButtons
+        my $self  = $class->SUPER::new($parent,
+                                       $title,
+                                       $parent->{lang}->{QueryReplaceLaunch}
                                       );
 
         $self->{parent} = $parent;
