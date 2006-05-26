@@ -55,19 +55,19 @@ use GCExport::GCExportBase;
         return [
             {
                 name => 'table',
-                type => 'shortText',
+                type => 'short text',
                 label => 'TableName',
                 default => 'items'
             },                        
             {
                 name => 'withDrop',
-                type => 'checkBox',
+                type => 'yesno',
                 label => 'WithDrop',
                 default => '1'
             },
             {
                 name => 'withCreate',
-                type => 'checkBox',
+                type => 'yesno',
                 label => 'WithCreate',
                 default => '1'
             },

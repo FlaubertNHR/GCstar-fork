@@ -378,9 +378,7 @@ use Gtk2;
         {
             $row++;
             my @filters = @{$group->{filter}};
-            my $label = new Gtk2::Label;
-            $label->set_markup('<b>'.$parent->{model}->getDisplayedText($group->{label}).'</b>');
-            $label->set_alignment(0,1);
+            my $label = new GCHeaderLabel($parent->{model}->getDisplayedText($group->{label}));
             $table->attach($label, 0, 4, $row, $row + 1, 'fill', 'expand', 0, 0);
             $row++;
             

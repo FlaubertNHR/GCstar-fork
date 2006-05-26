@@ -55,21 +55,21 @@ use GCExport::GCExportBase;
         return [
             {
                 name => 'sep',
-                type => 'shortText',
+                type => 'short text',
                 label => 'Separator',
                 default => ';'
             },
 
             {
                 name => 'rep',
-                type => 'shortText',
+                type => 'short text',
                 label => 'Replacement',
                 default => ','
             },
 
             {
                 name => 'withHeader',
-                type => 'checkBox',
+                type => 'yesno',
                 label => 'Header',
                 default => '1'
             },

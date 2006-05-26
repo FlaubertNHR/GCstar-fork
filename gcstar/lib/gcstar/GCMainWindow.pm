@@ -108,7 +108,8 @@ use Gtk2;
         my $self  = $class->SUPER::new('',
                               undef,
                               [qw/no-separator destroy-with-parent/],
-                              @GCDialogs::okCancelButtons);
+                              @GCDialogs::okCancelButtons,
+                              'gtk-go-forward' => 'no');
         bless ($self, $class);
         
         $self->set_modal(1);
@@ -127,13 +128,12 @@ use Gtk2;
         $scrollPanelItem->set_shadow_type('none');
         $scrollPanelItem->add_with_viewport($self->{panel});
 
-        $self->{nextButton} = Gtk2::Button->new_from_stock('gtk-go-forward');
-        $parent->{tooltips}->set_tip(($self->action_area->get_children)[0],
+        $parent->{tooltips}->set_tip(($self->action_area->get_children)[1],
                                      $parent->{lang}->{RandomOkTip});
-        $parent->{tooltips}->set_tip($self->{nextButton},
+        $parent->{tooltips}->set_tip(($self->action_area->get_children)[0],
                                      $parent->{lang}->{RandomNextTip});
 
-        $self->add_action_widget($self->{nextButton}, 'no');
+        $self->set_default_response('no');
         $self->vbox->add($scrollPanelItem);
 
         $self->vbox->show_all;
@@ -153,6 +153,7 @@ use Gtk2;
     use GCPlugins;
     use GCModel;
     use GCGraphicComponents;
+    use GCMenu;
     use GCPanel;
     use GCUtils 'glob';
     use GCOptions;
@@ -1033,7 +1034,6 @@ use Gtk2;
         else
         {
             my $className = 'GC'.$name.'Dialog';
-            print "Creating $className\n";
             $self->{$name.'Dialog'} = new $className($self)
                 if ! $self->{$name.'Dialog'};
         }
@@ -1342,9 +1342,14 @@ use Gtk2;
             $message = $self->{lang}->{RandomEnd} if $code eq 'no';
             if ($code eq 'ok')
             {
-                $self->{items}->{itemArray}[$realId]->{seen} = 1;
-                $self->{panel}->seen(1)
-                    if $self->{items}->{currentItem} == $realId;
+                foreach my $filter(@{$self->{model}->{random}})
+                {
+                    next if !exists $filter->{after};
+                    my $field = $filter->{field};
+                    $self->{items}->{itemArray}[$realId]->{$field} = $filter->{after};
+                    $self->{panel}->$field($filter->{after})
+                        if $self->{items}->{currentItem} == $realId;
+                }
             }
         }
     	else

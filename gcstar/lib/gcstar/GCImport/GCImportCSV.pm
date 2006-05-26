@@ -70,14 +70,14 @@ use GCImport::GCImportBase;
         return [
             {
                 name => 'sep',
-                type => 'shortText',
+                type => 'short text',
                 label => 'Separator',
                 default => ';'
             },
 
             {
                 name => 'withHeader',
-                type => 'checkBox',
+                type => 'yesno',
                 label => 'Header',
                 default => '1'
             },

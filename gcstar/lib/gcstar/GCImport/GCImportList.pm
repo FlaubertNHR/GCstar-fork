@@ -73,14 +73,14 @@ use GCImport::GCImportBase;
         return [
             {
                 name => 'plugin',
-                type => 'list',
+                type => 'menu list',
                 label => 'Plugin',
                 valuesList => $pluginsList
             },
 
             {
                 name => 'first',
-                type => 'checkBox',
+                type => 'yesno',
                 label => 'UseFirst',
                 default => '1'
             },

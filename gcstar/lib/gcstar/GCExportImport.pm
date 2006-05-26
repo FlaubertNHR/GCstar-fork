@@ -197,26 +197,26 @@ use GCDialogs;
             my @vExpand = ('fill');
             my $type = $option->{type};
             my $value = ((exists $module->{options}) ? $module->{options}->{$option->{name}} : $option->{default});
-            if ($type eq 'checkBox')
+            if ($type eq 'yesno')
             {
                 $widget = new GCCheckBox($label);
                 $self->{optionsTable}->attach($widget, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
             }
-            elsif ( ($type eq 'shortText') || 
-                      ($type eq 'longText') ||
+            elsif ( ($type eq 'short text') || 
+                      ($type eq 'long text') ||
                       ($type eq 'number') ||
-                      ($type eq 'list') ||
-                      ($type eq 'fileSelection'))
+                      ($type eq 'menu list') ||
+                      ($type eq 'file'))
             {
                 my $labelWidget = Gtk2::Label->new($label);
                 $labelWidget->set_alignment(0,0.5);
                 $self->{optionsTable}->attach($labelWidget, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
 
-                if ($type eq 'shortText')
+                if ($type eq 'short text')
                 {
                     $widget = new GCShortText;
                 }
-                elsif ($type eq 'longText')
+                elsif ($type eq 'long text')
                 {
                     $widget = new GCLongText;
                     $widget->set_size_request(-1,$option->{height});
@@ -228,11 +228,11 @@ use GCDialogs;
                     #$widget = new Gtk2::SpinButton($adj, 0, 0);
                     $widget = new GCNumeric($value, $option->{min}, $option->{max});
                 }
-                elsif ($type eq 'fileSelection')
+                elsif ($type eq 'file')
                 {
                     $widget = new GCFile($self, $label, 'open');
                 }
-                elsif ($type eq 'list')
+                elsif ($type eq 'menu list')
                 {
                     $widget = new GCMenuList;
                     my @valuesList;
@@ -344,7 +344,6 @@ use GCDialogs;
         my $class = ref($proto) || $proto;
         
         my $okLabel;
-        print "ID : ",'Menu'.ucfirst($type),"\n";
         $okLabel = $parent->{lang}->{'Menu'.ucfirst($type)};
         $okLabel =~ s/_//g;
         

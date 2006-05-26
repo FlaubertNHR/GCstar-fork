@@ -95,7 +95,7 @@ use GCExport::GCExportBase;
         return [
             {
                 name => 'models',
-                type => 'list',
+                type => 'menu list',
                 label => 'Models',
                 default => 'UseModel',
                 valuesList => 'UseModel,UseFile'.$self->{modelsFiles}
@@ -103,14 +103,14 @@ use GCExport::GCExportBase;
             
             {
                 name => 'templatefile',
-                type => 'fileSelection',
+                type => 'file',
                 label => 'ModelFile',
                 default => ''
             },
 
             {
                 name => 'model',
-                type => 'longText',
+                type => 'long text',
                 label => 'ModelText',
                 default => '',
                 height => 100

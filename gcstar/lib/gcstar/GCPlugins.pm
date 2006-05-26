@@ -26,6 +26,7 @@
 use strict;
 use File::Basename;
 use GCUtils 'glob';    
+use GCDialogs;
 
 use base 'Exporter';
 our @EXPORT = qw(%pluginsMap %pluginsNameArrays);
@@ -121,7 +122,7 @@ sub loadPlugins
 	{
 	    package GCPluginsDialog;
 	    
-	    use base "Gtk2::Dialog";
+	    use base 'GCModalDialog';
 	
 	    sub show
 	    {
@@ -155,24 +156,24 @@ sub loadPlugins
 	    {
             my ($proto, $parent) = @_;
             my $class = ref($proto) || $proto;
-            my $self  = $class->SUPER::new($parent->{lang}->{PluginsTitle},
-                                  $parent,
-                                  [qw/modal destroy-with-parent/],
-                                  @GCDialogs::okCancelButtons
-                                  );
+            my $self  = $class->SUPER::new($parent,
+                                           $parent->{lang}->{PluginsTitle},
+                                          );
     
     	        bless ($self, $class);
     
             $self->{parent} = $parent;
             $self->{withPics} = $parent->{hasPluginsPictures};
-    
-            $self->{query} = new Gtk2::Entry();
-            $self->vbox->pack_start($self->{query}, 0, 0, 10);
+
+            $self->{titleGroup} = new GCGroup('');
+            $self->{query} = new GCShortText;
+            $self->{titleGroup}->addWidget($self->{query});
+            $self->vbox->pack_start($self->{titleGroup}, 0, 0, 0);
+    	
     	
             my $pluginGroup = undef;
-            my $pluginsFrame = new Gtk2::Frame($parent->{lang}->{PluginsFrame});
-            $pluginsFrame->set_border_width(5);
-            
+            my $pluginsFrame = new GCGroup($parent->{lang}->{PluginsFrame});
+             
             if ($self->{withPics})
             {
                 $self->{pluginsList} = new Gtk2::SimpleList($parent->{lang}->{PluginsLogo} => "pixbuf",
@@ -207,12 +208,16 @@ sub loadPlugins
             $scrollPanelList->set_shadow_type('etched-in');
             $scrollPanelList->add($self->{pluginsList});
 
-            $pluginsFrame->add($scrollPanelList);
-            $self->vbox->pack_start($pluginsFrame, 1, 1, 10);
-	        
             $self->{useThisSite} = Gtk2::CheckButton->new($parent->{lang}->{PluginsUseSite});
-            $self->vbox->pack_start($self->{useThisSite}, 0, 0, 5);
 	        
+            my $pluginBox = new Gtk2::VBox(0,0);
+            $pluginBox->pack_start($scrollPanelList, 1, 1, 0);
+            $pluginBox->pack_start(Gtk2::VBox->new, 0, 0, $GCUtils::halfMargin);
+            $pluginBox->pack_start($self->{useThisSite}, 0, 0, 0);
+	        
+            $pluginsFrame->addWidget($pluginBox);
+            $self->vbox->pack_start($pluginsFrame, 1, 1, 0);
+
             $self->set_default_size(1,550);
 	        
 	        return $self;
@@ -221,8 +226,8 @@ sub loadPlugins
 	    sub query
 	    {
 	        my $self = shift;
-	        $self->{query}->set_text(shift) if @_;
-	        return $self->{query}->get_text;
+	        $self->{query}->setValue(shift) if @_;
+	        return $self->{query}->getValue;
 	    }
 	
 	    sub plugin
@@ -235,7 +240,16 @@ sub loadPlugins
 	    sub setPluginsList
 	    {
 	        my ($self, $list, $model) = @_;
+            $model = $self->{parent}->{model} if ! $model;
             my @plugins_array = sort split (",", $list) if $list;
+
+            if ($model)
+            {
+                my $titleField = $model->{commonFields}->{title};
+                my $titleInfo = $self->{parent}->{items}->{fieldsInfo}->{$titleField};
+                my $titleText = $model->getDisplayedText($titleInfo->{label});
+                $self->{titleGroup}->setLabel($titleText);
+            }
 
             return if $list && ($self->{currentPluginList} eq $list);
             $self->{currentPluginList} = $list;
@@ -244,7 +258,6 @@ sub loadPlugins
             my $i = 0;
             my @newData;
             
-            $model = $self->{parent}->{model} if ! $model;
             $self->{model} = $model;
             
             if ($model)
@@ -274,15 +287,13 @@ sub loadPlugins
 	        $self->{pluginsList}->select(0);
 	    }
 	}
-	 
-    use GCDialogs;
  
     {
         #Class that is used to let user select
         #plugins he wants to use in a multi-site search.
         package GCMultiSiteDialog;
 
-        use base "GCDoubleListDialog";
+        use base 'GCDoubleListDialog';
         
         sub getInitData
         {
@@ -373,16 +384,18 @@ sub loadPlugins
             }
 
             my $langButton = new Gtk2::Button($parent->{lang}->{MultiSiteLang});
+            $langButton->set_border_width($GCUtils::margin);
             $langButton->signal_connect('clicked' => sub {
                 $self->preFill;
             });
             my $clearButton = new Gtk2::Button($parent->{lang}->{MultiSiteClear});
+            $clearButton->set_border_width($GCUtils::margin);
             $clearButton->signal_connect('clicked' => sub {
                 $self->clearList;
             });            
             
-            $self->{hboxAction}->pack_start($langButton,1,1,10);
-            $self->{hboxAction}->pack_start($clearButton,1,1,10);
+            $self->{vboxUnused}->pack_start($langButton, 0, 0, 0);
+            $self->{vboxUsed}->pack_start($clearButton, 0, 0, 0);
             
 	        return $self;
 	    }
@@ -392,7 +405,7 @@ sub loadPlugins
 
 {
     package GCResultsDialog;
-    use base "Gtk2::Dialog";
+    use base 'GCModalDialog';
 
     sub show
     {
@@ -461,11 +474,9 @@ sub loadPlugins
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent->{lang}->{ResultsTitle},
-                              $parent,
-                              [qw/modal destroy-with-parent/],
-                              @GCDialogs::okCancelButtons
-                            );
+        my $self  = $class->SUPER::new($parent,
+                                       $parent->{lang}->{ResultsTitle},
+                                      );
         bless ($self, $class);
 
         $self->{withExtra} = 0;
@@ -606,7 +617,7 @@ sub loadPlugins
 
 {
     package GCImportFieldsDialog;
-    use base "Gtk2::Dialog";
+    use base 'GCModalDialog';
 
     sub info
     {
@@ -698,7 +709,7 @@ sub loadPlugins
         $self->{$field.'Cb'} = new Gtk2::CheckButton($self->{parent}->{model}->getDisplayedText($fieldsInfo->{$field}->{label}));
         $self->{$field} = new Gtk2::Entry;
         $self->{$field}->set_editable(0);
-        $self->{table}->attach($self->{$field.'Cb'}, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
+        $self->{table}->attach($self->{$field.'Cb'}, 0, 1, $row, $row + 1, 'fill', ['fill', 'expand'], 0, 0);
         $self->{table}->attach($self->{$field}, 1, 2, $row, $row + 1, ['fill', 'expand'], 'fill', 0, 0);
     }
 
@@ -706,11 +717,9 @@ sub loadPlugins
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent->{lang}->{ImportWindowTitle},
-                              $parent,
-                              [qw/modal destroy-with-parent/],
-                              @GCDialogs::okCancelButtons
-                            );
+        my $self  = $class->SUPER::new($parent,
+                                       $parent->{lang}->{ImportWindowTitle}
+                                      );
 
         bless ($self, $class);
         
@@ -720,14 +729,14 @@ sub loadPlugins
 		$self->set_position('center');
         $self->set_default_size(1,500);
 
-        $self->{table} = new Gtk2::Table(15,2,0);
-        $self->{table}->set_row_spacings(10);
-        $self->{table}->set_col_spacings(10);
-        $self->{table}->set_border_width(20);
+        my $fieldsInfo = $self->{parent}->{items}->{fieldsInfo};
+        $self->{table} = new Gtk2::Table($#fieldsInfo + 3, 2, 0);
+        $self->{table}->set_row_spacings($GCUtils::halfMargin);
+        $self->{table}->set_col_spacings($GCUtils::margin);
+        $self->{table}->set_border_width($GCUtils::margin);
         
         my $row = 0;
         
-        my $fieldsInfo = $self->{parent}->{items}->{fieldsInfo};
         my @picFields;
         my $field;
         foreach $field(@{$self->{parent}->{items}->{fields}})
@@ -779,10 +788,10 @@ sub loadPlugins
 
         my $scrollPanelList = new Gtk2::ScrolledWindow;
         $scrollPanelList->set_policy ('never', 'automatic');
-        $scrollPanelList->set_shadow_type('etched-in');
+        $scrollPanelList->set_shadow_type('none');
         $scrollPanelList->add_with_viewport($self->{table});
 
-        $self->vbox->pack_start($scrollPanelList,1,1,10);
+        $self->vbox->pack_start($scrollPanelList,1,1,$GCUtils::margin);
  
         return $self;
     }

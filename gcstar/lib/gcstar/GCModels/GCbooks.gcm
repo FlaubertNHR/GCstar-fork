@@ -1,20 +1,19 @@
 <collection name="GCbooks">
 	<lang>GCbooks</lang>
+
 	<options>
+
 		<defaults>
 			<image>no.png</image>
 			<groupby>serie</groupby>
 			<orderby>rank</orderby>
 		</defaults>
+
 		<fields>
 			<id>id</id>
 			<title>title</title>
 			<cover>image</cover>
 			<url>webPage</url>
-			<borrower active="true">
-				<name>borrower</name>
-				<date>lendDate</date>
-			</borrower>
 			<results>
 				<field>title</field>
 				<field>date</field>
@@ -22,6 +21,7 @@
 				<field>actors</field>
 			</results>
 		</fields>
+
 		<values id="ages">
 			<value displayed="">0</value>
 			<value displayed="AgeUnrated">1</value>
@@ -45,13 +45,19 @@
 			<value displayed="SeenYes">1</value>
 		</values>
 	</options>
+
+	
 	<groups>
 		<group id="main" label="Main"/>
 		<group id="info" label="General"/>
 		<group id="details" label="Details"/>
-		<group id="lending" label="Lending"/>
 	</groups>
-	<fields>
+
+	<random>
+		<filter field="seen" comparison="eq" numeric="true" value="0" after="1"/>
+	</random>
+	
+	<fields lending="true">
 		<field value="id"
 				type="short text"
 				label="Id"
@@ -125,9 +131,10 @@
 				group="main"
 				imported="true"/>
 		<field value="seen"
-				type="checkbox"
+				type="yesno"
 				label="Seen"
 				init="0"
+				notnull="true"
 				group="details"
 				imported="false"/>
 		<field value="format"
@@ -178,27 +185,6 @@
 				init=""
 				group="details"
 				imported="true"/>
-		<field value="borrower"
-				type="menu list"
-				label="Borrower"
-				init="none"
-				group="lending"
-				imported="false"/>
-		<field value="lendDate"
-				type="date"
-				label="LendDate"
-				init=""
-				group="lending"
-				imported="false"/>
-		<field value="history"
-				type="triple list"
-				label="History"
-				label1="Borrower"
-				label2="LendDate"
-				label3="ReturnDate"
-				init=""
-				group="lending"
-				imported="false"/>
 		<field value="age"
 				type="menu list"
 				label="MinimumAge"
@@ -229,28 +215,38 @@
 				imported="false"/>
 		<field value="trailer"
 				type="file"
+				format="video"
 				label="Trailer"
 				init=""
 				group="details"
 				imported="false"/>
 	</fields>
+
+	
 	<filters>
-		<filter field="title" comparison="contain"/>
-		<filter field="director" comparison="contain"/>
-		<filter field="genre" comparison="contain" quick="true"/>
-		<filter field="actors" comparison="contain"/>
-		<filter field="age" label="FilterAudienceAge" comparison="le" numeric="true" quick="true"/>
-		<filter field="separator"/>
-		<filter field="audio" comparison="contain"/>
-		<filter field="subt" comparison="contain"/>
-		<filter field="separator"/>
-		<filter field="seen" comparison="eq" values="off" labeloff="FilterSeenNo" quick="true"/>
-		<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
-		<filter field="separator"/>
-		<filter field="borrower" comparison="contain"/>
+		<group label="General">
+			<filter field="title" comparison="contain"/>
+			<filter field="director" comparison="contain"/>
+			<filter field="actors" comparison="contain"/>
+			<filter field="age" label="FilterAudienceAge" comparison="le" numeric="true" quick="true"/>
+			<filter field="date" comparison="range" numeric="true" preprocess="extractYear"/>
+		</group>
+		<group label="Languages">
+			<filter field="audio" comparison="contain"/>
+			<filter field="subt" comparison="contain"/>
+		</group>
+		<group label="Details">
+			<filter field="seen" comparison="eq" values="both" labeloff="FilterSeenNo" labelon="FilterSeenYes" quick="true"/>
+			<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
+		</group>
+		<group label="PanelLending">
+			<filter field="borrower" comparison="contain" quick="true"/>
+		</group>
 	</filters>
+
+
 	<panels>
-		<panel type="form" label="PanelForm" editable="true">
+		<panel name="form" label="PanelForm" editable="true">
 			<item type="line">
 				<item type="value" for="id" width="5"/>
 				<item type="value" for="title" expand="true"/>
@@ -282,7 +278,7 @@
 					</item>
 					<item type="table" rows="2" cols="2" expand="true">
 						<item type="label" for="actors" row="0" col="0"/>
-						<item type="value" for="actors" row="0" col="1"/>
+						<item type="value" for="actors" row="0" col="1" expand="true"/>
 						<item type="label" for="synopsis" row="1" col="0"/>
 						<item type="value" for="synopsis" row="1" col="1" expand="true"/>
 					</item>
@@ -306,6 +302,7 @@
 						<item type="value" for="rank" row="3" col="3"/>
 						<item type="label" for="trailer" row="4" col="0"/>
 						<item type="value" for="trailer" row="4" col="1" colspan="3" expand="true"/>
+						<item type="launcher" for="trailer" label="Play" row="4" col="4" expand="true"/>
 					</item>
 					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
 						<item type="line" expand="true">
@@ -318,18 +315,30 @@
 						<item type="value" for="comment" expand="true"/>
 					</item>
 				</item>
-				<item type="tab" value="lending" title="Lending">
-					<item type="table" row="2" col="4">
+				<item type="tab" value="lending" title="PanelLending">
+					<item type="table" row="3" col="3">
 						<item type="label" for="borrower" row="0" col="0"/>
 						<item type="value" for="borrower" row="0" col="1"/>
 						<item type="special" for="mailButton" row="0" col="2"/>
 						<item type="label" for="lendDate" row="1" col="0"/>
 						<item type="value" for="lendDate" row="1" col="1"/>
+						<item type="special" for="itemBackButton" row="1" col="2"/>
+					</item>
+					<item type="label" for="borrowings" align="left"/>
+					<item type="line" expand="true">
+						<item type="box" width="64"/>
+						<item type="value" for="borrowings" expand="true"/>
+						<item type="box" width="64"/>
 					</item>
 				</item>
 			</item>
+			<item type="line">
+				<item type="value" for="webPage" expand="true"/>
+				<item type="special" for="deleteButton" expand="true"/>
+			</item>
 		</panel>
-		<panel type="compact" label="PanelCompact" editable="true">
+
+		<panel name="compact" label="PanelCompact" editable="true">
 			<item type="line">
 				<item type="value" for="id" width="5"/>
 				<item type="value" for="title" expand="true"/>
@@ -392,26 +401,28 @@
 				<item type="value" for="comment" row="2" col="1" expand="true"/>
 			</item>
 			<item type="line">
-				<item type="frame" value="lending" title="Lending" row="2" col="4" expand="true">
+				<item type="frame" value="lending" title="PanelLending" row="4" col="4" expand="true">
 					<item type="label" for="borrower" row="0" col="0"/>
 					<item type="value" for="borrower" row="0" col="1"/>
 					<item type="special" for="mailButton" row="0" col="2"/>
 					<item type="label" for="lendDate" row="1" col="0"/>
 					<item type="value" for="lendDate" row="1" col="1"/>
+					<item type="label" for="borrowings" row="2" col="0" colspan="1" align="top"/>
+					<item type="value" for="borrowings" row="2" col="1" colspan="2"/>
 				</item>
 				<item type="box">
 					<item type="value" for="webPage" place="end" width="200"/>
 				</item>
 			</item>
 		</panel>
-		<panel type="readonly" label="PanelReadOnly" editable="false">
+
+		<panel name="readonly" label="PanelReadOnly" editable="false">
 			<item type="table" row="2" col="3">
 				<item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
 				<item type="box" row="1" col="0" width="100" expand="false" style="page"/>
 				<item type="value" for="original" style="subheader" row="1" col="1" expand="true"/>
 				<item type="box" row="1" col="2" width="100" expand="false" style="box">
 					<item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
-					<item type="value" for="borrower" style="box" nomargin="true"/>
 					<item type="value" for="seen" style="box" nomargin="true" values="seen"/>
 				</item>
 			</item>
@@ -439,7 +450,7 @@
 			<item type="box">
 				<item type="table" row="4" col="2" expand="true">
 					<item type="label" for="actors" row="1" col="0"/>
-					<item type="value" for="actors" row="1" col="1" expand="true"/>
+					<item type="value" for="actors" row="1" col="1" expand="true" height="2em"/>
 					<item type="label" for="synopsis" row="2" col="0"/>
 					<item type="value" for="synopsis" row="2" col="1" height="100"/>
 					<item type="label" for="comment" row="3" col="0"/>
@@ -461,8 +472,22 @@
 						<item type="value" for="video" row="5" col="1" expand="true"/>
 					</item>
 				</item>
-
+				<item type="expander" title="PanelLending">
+					<item type="table" row="4" col="2" expand="true">
+						<item type="label" for="borrower" row="0" col="0"/>
+						<item type="value" for="borrower" row="0" col="1" expand="true"/>
+						<item type="label" for="lendDate" row="1" col="0"/>
+						<item type="value" for="lendDate" row="1" col="1" expand="true"/>
+						<item type="line" row="2" col="0" colspan="2" height="12" expand="true"/>
+						<item type="line"  row="3" col="0" colspan="2" expand="true">
+							<item type="box" width="50" style="page"/>
+							<item type="value" for="borrowings" expand="true"/>
+							<item type="box" width="50" style="page"/>
+						</item>
+					</item>
+				</item>
 			</item>
 		</panel>
 	</panels>
+
 </collection>

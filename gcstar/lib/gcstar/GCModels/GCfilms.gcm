@@ -54,7 +54,7 @@
 	</groups>
 
 	<random>
-		<filter field="seen" comparison="eq" numeric="true" value="0"/>
+		<filter field="seen" comparison="eq" numeric="true" value="0" after="1"/>
 	</random>
 	
 	<fields lending="true">

@@ -89,7 +89,7 @@ use GCExport::GCExportBase;
         return [
         {
             name => 'fileExport',
-            type => 'list',
+            type => 'menu list',
             label => 'FileTemplate',
             default => 'Tian',
             valuesList => $self->{modelsFiles},
@@ -99,7 +99,7 @@ use GCExport::GCExportBase;
                       
         {
             name => 'title',
-            type => 'shortText',
+            type => 'short text',
             label => 'Title',
             default => 'Items list',
         },
@@ -115,14 +115,14 @@ use GCExport::GCExportBase;
                         
         {
             name => 'withJs',
-            type => 'checkBox',
+            type => 'yesno',
             label => 'WithJS',
             default => '1'
         },
 
         {
             name => 'open',
-            type => 'checkBox',
+            type => 'yesno',
             label => 'OpenFileInBrowser',
             default => '0'
         },

@@ -66,6 +66,8 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         
         $self->setOkLabel($okLabel) if $okLabel;
         $self->set_default_response('ok');
+        
+        $self->{parent} = $parent;
 
         $self->vbox->set_border_width($GCUtils::margin);
 
@@ -602,7 +604,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     #item from a list and order them.
     package GCDoubleListDialog;
 
-    use base "Gtk2::Dialog";
+    use base 'GCModalDialog';
     
     sub init
     {
@@ -728,14 +730,10 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     {
         my ($proto, $parent, $title) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($title,
-                              $parent,
-                              [qw/modal destroy-with-parent/],
-                              @GCDialogs::okCancelButtons
-                              );
+        my $self  = $class->SUPER::new($parent, $title);
+
         bless ($self, $class);
 
-	        $self->{parent} = $parent;
         $self->{options} = $parent->{options};
 
         $self->{initialized} = 0;
@@ -750,6 +748,8 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $self->{scrollPanelUnused}->set_policy ('never', 'automatic');
         $self->{scrollPanelUnused}->set_shadow_type('etched-in');
         $self->{scrollPanelUnused}->add($self->{unused});
+        $self->{vboxUnused} = new Gtk2::VBox(0,0);
+        $self->{vboxUnused}->pack_start($self->{scrollPanelUnused}, 1, 1, 0);
 
         my $vboxChange = new Gtk2::VBox(1,1);
         my $tmpVbox = new Gtk2::VBox(0,0);
@@ -765,8 +765,8 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $toLeft->signal_connect('clicked' => sub {
             $self->moveFromTo('used', 'unused');
         });
-        $tmpVbox->pack_start($toRight,0,0,10);
-        $tmpVbox->pack_start($toLeft,0,0,10);
+        $tmpVbox->pack_start($toRight,0,0,$GCUtils::margin);
+        $tmpVbox->pack_start($toLeft,0,0,$GCUtils::margin);
         $vboxChange->pack_start($tmpVbox,1,0,0);
         
         #list containing used items
@@ -777,6 +777,8 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $self->{scrollPanelUsed}->set_policy ('never', 'automatic');
         $self->{scrollPanelUsed}->set_shadow_type('etched-in');
         $self->{scrollPanelUsed}->add($self->{used});
+        $self->{vboxUsed} = new Gtk2::VBox(0,0);
+        $self->{vboxUsed}->pack_start($self->{scrollPanelUsed}, 1, 1, 0);
 
         $self->{unused}->signal_connect ('row-activated' => sub {
             $self->moveFromTo('unused', 'used');
@@ -798,20 +800,22 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $toDown->signal_connect('clicked' => sub {
             $self->moveDownUp(1);
         });
-        $vboxMove->pack_start($toUp, 0, 0, 10);
-        $vboxMove->pack_start($toDown, 0, 0, 10);
+        $vboxMove->pack_start($toUp, 0, 0, $GCUtils::margin);
+        $vboxMove->pack_start($toDown, 0, 0, $GCUtils::margin);
                     
-        $hboxMain->pack_start(new Gtk2::HBox,0,0,24);
-        $hboxMain->pack_start($self->{scrollPanelUnused},1,1,6);
-        $hboxMain->pack_start($vboxChange,0,0,6);
-        $hboxMain->pack_start($self->{scrollPanelUsed},1,1,6);
-        $hboxMain->pack_start($vboxMove,0,0,6);
-        $hboxMain->pack_start(new Gtk2::HBox,0,0,3);
+        $hboxMain->pack_start(new Gtk2::HBox,0,0,$GCUtils::margin);
+        $hboxMain->pack_start($self->{vboxUnused},1,1,$GCUtils::halfMargin);
+        $hboxMain->pack_start($vboxChange,0,0,$GCUtils::halfMargin);
+        $hboxMain->pack_start($self->{vboxUsed},1,1,$GCUtils::halfMargin);
+        $hboxMain->pack_start($vboxMove,0,0,$GCUtils::halfMargin);
+        $hboxMain->pack_start(new Gtk2::HBox,0,0,$GCUtils::quarterMargin);
         
-        $self->{hboxAction} = new Gtk2::HBox(1,0);
+#        $self->{hboxAction} = new Gtk2::HBox(1,0);
         
-        $self->vbox->pack_start($hboxMain, 1, 1, 10);
-        $self->vbox->pack_start($self->{hboxAction}, 0, 0, 5);
+        $self->{marginBox} = new Gtk2::VBox;
+        $self->vbox->pack_start($self->{marginBox}, 0, 0, $GCUtils::halfMargin);
+        $self->vbox->pack_start($hboxMain, 1, 1, 0);
+#        $self->vbox->pack_start($self->{hboxAction}, 0, 0, $GCUtils::halfMargin);
         
         $self->set_default_size(-1,400);
         $self->{scrollPanelUnused}->set_size_request(150,-1);
@@ -886,16 +890,20 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         bless ($self, $class);
         
         my $fillButton = new Gtk2::Button($parent->{lang}->{ImportExportFieldsFill});
+        $fillButton->set_border_width($GCUtils::margin);
         $fillButton->signal_connect('clicked' => sub {
             $self->fillList;
         });
         my $clearButton = new Gtk2::Button($parent->{lang}->{ImportExportFieldsClear});
+        $clearButton->set_border_width($GCUtils::margin);
         $clearButton->signal_connect('clicked' => sub {
             $self->clearList;
         });            
         
-        $self->{hboxAction}->pack_start($fillButton,1,1,10);
-        $self->{hboxAction}->pack_start($clearButton,1,1,10);
+#        $self->{hboxAction}->pack_start($fillButton,1,1,4 * $GCUtils::margin);
+#        $self->{hboxAction}->pack_start($clearButton,1,1,4 * $GCUtils::margin);
+        $self->{vboxUnused}->pack_start($fillButton, 0, 0, 0);
+        $self->{vboxUsed}->pack_start($clearButton, 0, 0, 0);
         
         $self->{fieldNameToId} = {};
 

@@ -1102,6 +1102,10 @@ use strict;
         if (($info->{type} eq 'short text') || ($info->{type} eq 'text list'))
         {
             $widget = new GCShortText;
+            $widget->signal_connect('activate', sub {
+                $self->searchItem;
+            }) if $info->{value} eq $self->{parent}->{items}->{titleField};
+            
         }
         elsif ($info->{type} eq 'long text')
         {
