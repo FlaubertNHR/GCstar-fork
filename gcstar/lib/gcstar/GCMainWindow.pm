@@ -1908,7 +1908,7 @@ use Gtk2;
         if (! $self->{model}->{preferences}->exists('layout'))
         {
             $panelInfo = $self->{model}->getDefaultPanel;
-            $self->{model}->{preferences}->layout($panelInfo->{type})
+            $self->{model}->{preferences}->layout($panelInfo->{name})
         }
         else
         {

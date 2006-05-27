@@ -1,11 +1,11 @@
-; NSIS for GCfilms ( http://home.gna.org/gcfilms/ )
+; NSIS for GCstar ( http://www.gcstar.org/ )
 ; Based on Frozen Bubble NSIS
 
 ; Helper defines
-!define PRODUCT_NAME "GCfilms"
-!define PRODUCT_VERSION "6.0"
+!define PRODUCT_NAME "GCstar"
+!define PRODUCT_VERSION "0.1"
 !define PRODUCT_PUBLISHER "Tian"
-!define PRODUCT_WEB_SITE "http://home.gna.org/gcfilms/"
+!define PRODUCT_WEB_SITE "http://www.gcstar.org/"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\${PRODUCT_NAME}"
 !define PRODUCT_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
 !define PRODUCT_UNINST_ROOT_KEY "HKLM"
@@ -28,11 +28,11 @@
 !define MUI_COMPONENTSPAGE_CHECKBITMAP "img\checks.bmp"
 
 !define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_FUNCTION "LaunchGCfilms"
+!define MUI_FINISHPAGE_RUN_FUNCTION "LaunchGCstar"
 !define MUI_FINISHPAGE_RUN_TEXT "$(FINISH_LAUNCH)"
 
 !define MUI_FINISHPAGE_LINK "$(FINISH_WEBSITE)"
-!define MUI_FINISHPAGE_LINK_LOCATION "http://home.gna.org/gcfilms/"
+!define MUI_FINISHPAGE_LINK_LOCATION "${PRODUCT_WEB_SITE}"
 !define MUI_FINISHPAGE_LINK_COLOR "1C86EE"
 
 ;COLORS
@@ -51,7 +51,7 @@
 !insertmacro MUI_PAGE_WELCOME
 ; License page
 !define MUI_LICENSEPAGE_CHECKBOX
-!insertmacro MUI_PAGE_LICENSE "gcfilms\LICENSE"
+!insertmacro MUI_PAGE_LICENSE "gcstar\LICENSE"
 ; Components page
 !insertmacro MUI_PAGE_COMPONENTS
 ; Directory page
@@ -59,7 +59,7 @@
 ; Start menu page
 var ICONS_GROUP
 ;!define MUI_STARTMENUPAGE_NODISABLE
-!define MUI_STARTMENUPAGE_DEFAULTFOLDER "GCfilms"
+!define MUI_STARTMENUPAGE_DEFAULTFOLDER "GCstar"
 !define MUI_STARTMENUPAGE_REGISTRY_ROOT "${PRODUCT_UNINST_ROOT_KEY}"
 !define MUI_STARTMENUPAGE_REGISTRY_KEY "${PRODUCT_UNINST_KEY}"
 !define MUI_STARTMENUPAGE_REGISTRY_VALUENAME "${PRODUCT_STARTMENU_REGVAL}"
@@ -75,20 +75,20 @@ var ICONS_GROUP
 ; MUI end ------
 
 ; Languages
-!include "gcf_lang.nsh"
+!include "gcs_lang.nsh"
 
 ${LANG_LOAD} "English"
 ${LANG_LOAD} "French"
 
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
 OutFile "${PRODUCT_NAME}_${PRODUCT_VERSION}_Setup.exe"
-InstallDir "$PROGRAMFILES\GCfilms"
+InstallDir "$PROGRAMFILES\GCstar"
 InstallDirRegKey HKLM "${PRODUCT_DIR_REGKEY}" ""
 ShowInstDetails hide
 ShowUnInstDetails hide
 
-InstType "$(INSTALL_GCFILMS_DEP)"
-InstType "$(INSTALL_GCFILMS_ONLY)"
+InstType "$(INSTALL_GCSTAR_DEP)"
+InstType "$(INSTALL_GCSTAR_ONLY)"
 InstType "$(INSTALL_FULL)"
 
 Function .onInit
@@ -96,7 +96,7 @@ Function .onInit
   !insertmacro MUI_LANGDLL_DISPLAY
 
   ;Prevent Multiple Instances:
-  System::Call 'kernel32::CreateMutexA(i 0, i 0, t "GCfilmsSetup") i .r1 ?e'
+  System::Call 'kernel32::CreateMutexA(i 0, i 0, t "GCstarSetup") i .r1 ?e'
   Pop $R0
   StrCmp $R0 0 +3
   MessageBox MB_OK|MB_ICONEXCLAMATION "$(PRE_MULTIPLE)"
@@ -124,8 +124,9 @@ Function .onInit
       Return
 FunctionEnd
 
-Function LaunchGCfilms
-  Exec "perl.exe $\"$INSTDIR\bin\gcfilms$\""
+Function LaunchGCstar
+  SetOutPath "$INSTDIR\bin"
+  Exec "$\"$INSTDIR\bin\gcstar.bat$\""
 FunctionEnd
 
 Section "$(SEC_UN)" SEC01
@@ -197,15 +198,15 @@ Section "$(SEC_PPM)" SEC04
   SetOverwrite on
   File "gtk-perl\*"
   ;ExecWait "perl -e $\"`ppm install ExtUtils-PkgConfig.ppd`$\"" $1
-  ;ExecWait "perl -e $\"`ppm repository add GCfilms_current .`$\"" $1
+  ;ExecWait "perl -e $\"`ppm repository add GCstar_current .`$\"" $1
   ;ExecWait "perl -e $\"`ppm install Glib.ppd -force`$\"" $1
   ;ExecWait "perl -e $\"`ppm install Gtk2.ppd -force`$\"" $1
-  ;ExecWait "perl -e $\"`ppm repository delete GCfilms_current`$\"" $1
+  ;ExecWait "perl -e $\"`ppm repository delete GCstar_current`$\"" $1
   
   ExecWait "perl -e $\" \
   	$$| = 1; \
   	print '$(PERL_VERIFYING)$\n'; \
-  	`ppm repository add GCfilms_current .`; \
+  	`ppm repository add GCstar_current .`; \
     $$file=(glob 'Gtk2*.tgz')[0]; \
     ($$newVersion = $$file) =~ s/.*?Gtk2-([0-9.]*)\.tgz/$$1/; \
     ($$query = `ppm query Gtk2`); \
@@ -216,6 +217,8 @@ Section "$(SEC_PPM)" SEC04
     } \
     if (!$$installedVersion) \
     { \
+        print '$(PERL_INSTALLING) ExtUtils-Depends...$\n'; \
+        `ppm install ExtUtils-Depends.ppd`; \
     	print '$(PERL_INSTALLING) ExtUtils-PkgConfig...$\n'; \
 	    `ppm install ExtUtils-PkgConfig.ppd`; \
     	print '$(PERL_INSTALLING) Glib...$\n'; \
@@ -228,9 +231,11 @@ Section "$(SEC_PPM)" SEC04
     	print '$(PERL_UPDATING) Gtk2. $(PERL_WAIT)$\n'; \
     	`ppm install Gtk2.ppd -force`; \
     } \
+    exit 0 \
   $\"" $1
   
   StrCmp $1 0 "" Failed
+  Delete "$TEMP\ExtUtils-Depends*"
   Delete "$TEMP\ExtUtils-PkgConfig*"
   Delete "$TEMP\Glib*"
   Delete "$TEMP\Gtk2*"
@@ -245,18 +250,21 @@ SectionEnd
 SectionGroupEnd
 SectionGroupEnd
 
-Section "!GCfilms" SEC02
+Section "!GCstar" SEC02
   SectionIn 1 2 3 RO
   SetOutPath "$INSTDIR"
   SetOverwrite try
-  File /r "gcfilms\*"
+  File /r "gcstar\*"
   
   Call SetFileAssociation
+  
+  SetOutPath "$INSTDIR\bin"
+  File "gcstar.bat"
   
 ; Shortcuts
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
   CreateDirectory "$SMPROGRAMS\$ICONS_GROUP"
-  CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\GCfilms.lnk" "perl.exe" '"$INSTDIR\bin\gcfilms"' $INSTDIR\share\gcfilms\icons\gcfilms_16x16.ico "" SW_SHOWMINIMIZED "" "$(LINK_APPLICATION)"
+  CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\GCstar.lnk" '"$INSTDIR\bin\gcstar.bat"' "" $INSTDIR\share\gcstar\icons\GCstar.ico "" SW_SHOWMINIMIZED "" "$(LINK_APPLICATION)"
   !insertmacro MUI_STARTMENU_WRITE_END
 SectionEnd
 
@@ -264,13 +272,15 @@ SectionGroup "$(SEC_ICONS)" GroupSec02
 
 Section "$(SEC_DSK)" SEC05
   SectionIn 1 3
-  CreateShortCut "$DESKTOP\GCfilms.lnk" "perl.exe" '"$INSTDIR\bin\gcfilms"' $INSTDIR\share\gcfilms\icons\gcfilms_32x32.ico "" SW_SHOWMINIMIZED "" "$(LINK_APPLICATION)"
+  SetOutPath "$INSTDIR\bin"
+  CreateShortCut "$DESKTOP\GCstar.lnk" '"$INSTDIR\bin\gcstar.bat"' "" $INSTDIR\share\gcstar\icons\GCstar.ico "" SW_SHOWMINIMIZED "" "$(LINK_APPLICATION)"
 SectionEnd
 
 Section "$(SEC_QUICK)" SEC06
   SectionIn 1 3
-  StrCmp $QUICKLAUNCH $TEMP +2
-  CreateShortCut "$QUICKLAUNCH\GCfilms.lnk" "perl.exe" '"$INSTDIR\bin\gcfilms"' $INSTDIR\share\gcfilms\icons\gcfilms_16x16.ico "" SW_SHOWMINIMIZED "" "$(LINK_APPLICATION)"
+  StrCmp $QUICKLAUNCH $TEMP +3
+  SetOutPath "$INSTDIR\bin"
+  CreateShortCut "$QUICKLAUNCH\GCstar.lnk" '"$INSTDIR\bin\gcstar.bat"' "" $INSTDIR\share\gcstar\icons\GCstar.ico "" SW_SHOWMINIMIZED "" "$(LINK_APPLICATION)"
 SectionEnd
 
 SectionGroupEnd
@@ -278,17 +288,17 @@ SectionGroupEnd
 Section -AdditionalIcons
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
   WriteIniStr "$INSTDIR\${PRODUCT_NAME}.url" "InternetShortcut" "URL" "${PRODUCT_WEB_SITE}"
-  CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Website.lnk" "$INSTDIR\${PRODUCT_NAME}.url" "" $INSTDIR\share\gcfilms\icons\web.ico "" "" "" "$(LINK_SITE)"
+  CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Website.lnk" "$INSTDIR\${PRODUCT_NAME}.url" "" $INSTDIR\share\gcstar\icons\web.ico "" "" "" "$(LINK_SITE)"
   CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\Uninstall.lnk" "$INSTDIR\uninst.exe" "" "" "" "" "" "$(LINK_REMOVE)"
   !insertmacro MUI_STARTMENU_WRITE_END
 SectionEnd
 
 Section -Post
   WriteUninstaller "$INSTDIR\uninst.exe"
-  WriteRegStr HKLM "${PRODUCT_DIR_REGKEY}" "" "$INSTDIR\bin\gcfilms"
+  WriteRegStr HKLM "${PRODUCT_DIR_REGKEY}" "" "$INSTDIR\bin\gcstar"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayName" "$(^Name)"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "UninstallString" "$INSTDIR\uninst.exe"
-  WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayIcon" "$INSTDIR\gcfilms"
+  WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayIcon" "$INSTDIR\gcstar"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayVersion" "${PRODUCT_VERSION}"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "URLInfoAbout" "${PRODUCT_WEB_SITE}"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "Publisher" "${PRODUCT_PUBLISHER}"
@@ -302,7 +312,7 @@ SectionEnd
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC03} "$(DESC_GTK)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC04} "$(DESC_PERL)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC01} "$(DESC_UN)"
-  !insertmacro MUI_DESCRIPTION_TEXT ${SEC02} "$(DESC_GCFILMS)"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC02} "$(DESC_GCSTAR)"
   !insertmacro MUI_DESCRIPTION_TEXT ${GroupSec02} "$(DESC_ICONS)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC05} "$(DESC_DESKTOP)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC06} "$(DESC_QUICK)"
@@ -331,9 +341,9 @@ Section Uninstall
 
   Delete "$SMPROGRAMS\$ICONS_GROUP\Uninstall.lnk"
   Delete "$SMPROGRAMS\$ICONS_GROUP\Website.lnk"
-  Delete "$DESKTOP\GCfilms.lnk"
-  Delete "$QUICKLAUNCH\GCfilms.lnk"
-  Delete "$SMPROGRAMS\$ICONS_GROUP\GCfilms.lnk"
+  Delete "$DESKTOP\GCstar.lnk"
+  Delete "$QUICKLAUNCH\GCstar.lnk"
+  Delete "$SMPROGRAMS\$ICONS_GROUP\GCstar.lnk"
   RMDir "$SMPROGRAMS\$ICONS_GROUP"
 
   RMDir /r "$INSTDIR\bin"
@@ -616,38 +626,38 @@ FunctionEnd
 ;====================================================
 Function SetFileAssociation
     !define Index "Line${__LINE__}"
-      ReadRegStr $1 HKCR ".gcf" ""
+      ReadRegStr $1 HKCR ".gcs" ""
       StrCmp $1 "" "${Index}-NoBackup"
-        StrCmp $1 "GCfilmsFile" "${Index}-NoBackup"
-        WriteRegStr HKCR ".gcf" "backup_val" $1
+        StrCmp $1 "GCstarFile" "${Index}-NoBackup"
+        WriteRegStr HKCR ".gcs" "backup_val" $1
     "${Index}-NoBackup:"
-      WriteRegStr HKCR ".gcf" "" "GCfilmsFile"
-      ReadRegStr $0 HKCR "GCfilmsFile" ""
+      WriteRegStr HKCR ".gcs" "" "GCstarFile"
+      ReadRegStr $0 HKCR "GCstarFile" ""
       StrCmp $0 "" 0 "${Index}-Skip"
-        WriteRegStr HKCR "GCfilmsFile" "" "GCfilms movies collection"
-        WriteRegStr HKCR "GCfilmsFile\shell" "" "open"
-        WriteRegStr HKCR "GCfilmsFile\DefaultIcon" "" "$INSTDIR\share\gcfilms\icons\gcfilms.ico"
+        WriteRegStr HKCR "GCstarFile" "" "GCstar movies collection"
+        WriteRegStr HKCR "GCstarFile\shell" "" "open"
+        WriteRegStr HKCR "GCstarFile\DefaultIcon" "" "$INSTDIR\share\gcstar\icons\GCstar.ico"
     "${Index}-Skip:"
-      WriteRegStr HKCR "GCfilmsFile\shell\open\command" "" \
-        '"perl" "$INSTDIR\bin\gcfilms" "%1"'
+      WriteRegStr HKCR "GCstarFile\shell\open\command" "" \
+        '"perl" "$INSTDIR\bin\gcstar" "%1"'
     !undef Index
     Call RefreshShellIcons
 FunctionEnd
 
 Function un.RemoveFileAssociation
     !define Index "Line${__LINE__}"
-      ReadRegStr $1 HKCR ".gcf" ""
-      StrCmp $1 "GCfilmsFile" 0 "${Index}-NoOwn" ; only do this if we own it
-        ReadRegStr $1 HKCR ".gcf" "backup_val"
+      ReadRegStr $1 HKCR ".gcs" ""
+      StrCmp $1 "GCstarFile" 0 "${Index}-NoOwn" ; only do this if we own it
+        ReadRegStr $1 HKCR ".gcs" "backup_val"
         StrCmp $1 "" 0 "${Index}-Restore" ; if backup="" then delete the whole key
-          DeleteRegKey HKCR ".gcf"
+          DeleteRegKey HKCR ".gcs"
         Goto "${Index}-NoOwn"
     "${Index}-Restore:"
-          WriteRegStr HKCR ".gcf" "" $1
-          DeleteRegValue HKCR ".gcf" "backup_val"
+          WriteRegStr HKCR ".gcs" "" $1
+          DeleteRegValue HKCR ".gcs" "backup_val"
     
     "${Index}-NoOwn:"
-    DeleteRegKey HKCR "GCfilmsFile" ;Delete key with association settings
+    DeleteRegKey HKCR "GCstarFile" ;Delete key with association settings
     !undef Index
     Call un.RefreshShellIcons
 FunctionEnd

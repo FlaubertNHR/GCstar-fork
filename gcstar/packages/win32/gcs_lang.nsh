@@ -1,9 +1,9 @@
-;Title          Lang support for GCfilms installer. Made from AbiWord one.
+;Title          Lang support for GCstar installer. Made from AbiWord one.
 ;FileDesc       functions/macros/etc for supporting multi-language text within installer
 
 
-!ifndef _GCF_LANG_NSH_
-!define _GCF_LANG_NSH_
+!ifndef _GCS_LANG_NSH_
+!define _GCS_LANG_NSH_
 
   ; Languages, include MUI & NSIS language support
   ; then include app install specific language support
@@ -47,9 +47,9 @@
       ;LicenseLangString LicenseTXT "${LANG_${LANG}}" "..\AbiSuite\Copying"
       !verbose push
       !verbose 3
-      !include "gcf_${LANG}.nsh"   ; Localized Installer Messages (Language Strings)
+      !include "gcs_${LANG}.nsh"   ; Localized Installer Messages (Language Strings)
       !define SETDEFLANG
-      ;!include "gcf_${DEF_LANG}.nsh"
+      ;!include "gcs_${DEF_LANG}.nsh"
       !verbose pop
       !ifdef APPSET_LANGUAGEFILE_DEFAULT_USED
         !undef APPSET_LANGUAGEFILE_DEFAULT_USED
@@ -61,5 +61,5 @@
     !macroend
     !define LANG_LOAD "!insertmacro LANG_LOAD"
 
-!endif ; _GCF_LANG_NSH_
+!endif ; _GCS_LANG_NSH_
 ; End of file
