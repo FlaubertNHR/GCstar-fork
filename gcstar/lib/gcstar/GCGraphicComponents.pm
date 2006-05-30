@@ -1273,7 +1273,9 @@ use strict;
         $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
         my $target_list = Gtk2::TargetList->new();
         my $atom1 = Gtk2::Gdk::Atom->new('text/uri-list');
+        my $atom2 = Gtk2::Gdk::Atom->new('text/plain');
         $target_list->add($atom1, 0, 0);
+        $target_list->add($atom2, 0, 0);
         if ($^O =~ /win32/i)
         {
             my $atom2 = Gtk2::Gdk::Atom->new('DROPFILES_DND');
