@@ -292,6 +292,8 @@ http://le-spektre.org',
         'PanelNobody' => 'Nobody',
         'PanelUnknown' => 'Unknown',
 
+        'PanelIsMaster' => 'Is master',
+
         'PanelLending' => 'Lending',
         'PanelBorrower' => 'Borrower',
         'PanelLendDate' => 'Out Since',

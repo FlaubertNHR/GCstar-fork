@@ -88,7 +88,7 @@ autosave=1
 oowser=firefox
 player=mplayer
 audio=xmms
-file='.$ENV{GCS_DATA_HOME}.'/collection.gcs
+file=
 split=300
 width=920
 height=640
@@ -1495,28 +1495,43 @@ useRelativePaths=0
 
         $self->{lang} = $parent->{lang};
         
-        $self->{fieldsInfo} = $parent->{items}->getDisplayedInfo;
-        $self->{fields} = $parent->{items}->getFieldsCopy;
+        #$self->createContent($parent->{items}, $parent->{model});
+        
+        return $self;
+    }
+    
+    sub createContent
+    {
+        my ($self, $items, $model) = @_;
+    
+        my @children = $self->vbox->get_children;
+        foreach (@children)
+        {
+            $self->vbox->remove($_);
+            $_->destroy;
+        }
+    
+        $self->{fieldsInfo} = $items->getDisplayedInfo;
+        $self->{fields} = $items->getFieldsCopy;
         
         #Add special items
         unshift @{$self->{fields}}, 'searchButton';
         unshift @{$self->{fieldsInfo}->[0]->{items}},
                 {id => 'searchButton',
-                 label => $parent->{items}->{model}->getDisplayedText('PanelSearchButton')};
+                 label => $model->getDisplayedText('PanelSearchButton')};
 
-        #$self->{options}->displayed(('1|' x (scalar @{$self->{fields}})))
-        #    if ! $self->{options}->exists('displayed');
-        if (! $self->{options}->exists('displayed'))
+        if ($model->{masterType} eq 'empty')
         {
-            my $displayed = '|';
-            $displayed .= $_.'|' foreach (@{$self->{fields}});
-            $self->{options}->displayed($displayed);
+            unshift @{$self->{fields}}, 'isMaster';
+            unshift @{$self->{fieldsInfo}->[0]->{items}},
+                    {id => 'isMaster',
+                     label => $model->getDisplayedText('PanelIsMaster')};
         }
-          
+
+
         $self->createComponents;
         $self->initValues;
-        
-        return $self;
+
     }
     
     sub initValues
@@ -1526,8 +1541,8 @@ useRelativePaths=0
         
         foreach (@{$self->{fields}})
         {
-            my $isShown = 0;
-            $isShown = 1 if ($self->{options}->displayed =~ m/\|$_\|/);
+            my $isShown = 1;
+            $isShown = 0 if ($self->{options}->hidden =~ m/\|$_\|/);
             $self->{show}->{$_} = $isShown;
             $self->{$_}->set_active($isShown);
         }
@@ -1538,23 +1553,15 @@ useRelativePaths=0
         my $self = shift;
         $self->{show} = {};
         
-        my $displayed = '|';
+        my $hidden = '|';
         foreach (@{$self->{fields}})
         {
             my $isShown = 0;
             $isShown = 1 if $self->{$_}->get_active;
             $self->{show}->{$_} = $isShown;
-            $displayed .= $_.'|' if $isShown;
+            $hidden .= $_.'|' if !$isShown;
         }
-        #my @values;
-        #foreach (@{$self->{fields}})
-        #{
-        #    my $value = $self->{$_}->get_active ? 1 : 0;
-        #    $self->{show}->{$_} = $value;
-        #    push @values, $value;
-        #}
-        #$self->{options}->displayed(join '|', @values);
-        $self->{options}->displayed($displayed);
+        $self->{options}->hidden($hidden);
         $self->{options}->save;
     }
     

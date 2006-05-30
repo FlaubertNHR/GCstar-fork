@@ -64,6 +64,7 @@ use GCPlugins;
         
         $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$self->getName.'.conf';
         $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
+        $self->checkMaster;
         $self->checkLending;
     }
 
@@ -79,6 +80,25 @@ use GCPlugins;
             }
         }
         $self->{filtersGroup} = $self->{collection}->{filters}->{group};
+    }
+
+    sub checkMaster
+    {
+        my $self = shift;
+        $self->{masterType} = $self->{collection}->{options}->{master};
+        return if !($self->{masterType} eq 'empty');
+        # Add master field
+        push @{$self->{fields}}, (
+            {
+                value => 'isMaster',
+                type => 'yesno',
+                label => 'PanelIsMaster',
+                init => '0',
+                group => '',
+                imported => 'false'
+            }
+        );
+        
     }
 
     sub checkLending

@@ -1017,6 +1017,8 @@ use strict;
     {
         my ($self, $iter, $rank) = @_;
         
+        return if ($self->{parent}->{items}->{hasEmptyMaster});
+        
         my $idx = $self->convertIterToIdx($iter);
         
         $self->{model}->set($iter, $self->{rankIndex}, $rank);
@@ -1103,6 +1105,19 @@ use strict;
     {
         my $self = shift;
         $self->{list}->set_model($self->{model});
+        # Add all the items without master
+        foreach my $collection(keys %{$self->{waiting}})
+        {
+            foreach my $childRank (sort {$a <=> $b} keys( %{ $self->{waiting}->{$collection} } ))
+            {
+                foreach my $childInfo(@{$self->{waiting}->{$collection}->{$childRank}})
+                {
+                    my $iter = $self->{model}->append(undef);
+                    $self->{model}->set($iter, @{$childInfo->[1]});
+                }
+            }
+        }
+        delete $self->{waiting};
     }
 
     sub transformValue
@@ -1256,7 +1271,7 @@ use strict;
             my $childIter = $self->insertAtPosition($master, $rank);
             $self->{model}->set($childIter, @data);
         }
-        elsif ($rank > $self->{parent}->{items}->getMinRank($collection))
+        elsif (!$self->{parent}->{items}->isMaster($info))
         {
             #No master and we are a child;
             push @{$self->{waiting}->{$collection}->{$rank}}, [$self->{nextItemIdx}, \@data];
@@ -1275,6 +1290,7 @@ use strict;
                     $self->{model}->set($childIter, @{$childInfo->[1]});
                 }
             }
+            delete $self->{waiting}->{$collection};
         }
     }
     
@@ -1282,16 +1298,19 @@ use strict;
     {
         my ($self, $number, $prevId, $info) = @_;
        
-        $self->{cache}->{$prevId}->destroy;
-        delete $self->{cache}->{$prevId};
-        
+        if ($self->{cache}->{$prevId})
+        {
+            $self->{cache}->{$prevId}->destroy;
+            delete $self->{cache}->{$prevId};
+        }
+
         #Do a reload in some situations
         return 1
             ## We have a collection 
             if ($info->{$self->{serieField}})
             &&
             # And it is the previous master
-            ($info->{$self->{rankField}} <= $self->{parent}->{items}->getMinRank($info->{$self->{serieField}}));
+            $self->{parent}->{items}->isMaster($info);
         
         #Shift backward all following items.
         $self->{model}->foreach(sub {
@@ -1400,12 +1419,12 @@ use strict;
                    (
                     (
                      ($self->{model}->get_path($currentIter)->get_depth == 1) &&
-                     ($new->{$self->{rankField}} >= $self->{parent}->{items}->getMinRank($new->{$self->{serieField}}))
+                     (! $self->{parent}->{items}->isMaster($new))
                     )
                     ||
                     (
                      ($self->{model}->get_path($currentIter)->get_depth == 2) &&
-                     ($new->{$self->{rankField}} == $self->{parent}->{items}->getMinRank($new->{$self->{serieField}})) &&
+                     ($self->{parent}->{items}->isMaster($new)) &&
                      ($new->{$self->{rankField}} != $previous->{$self->{rankField}})
                     )
                    )

@@ -28,9 +28,18 @@ use GCBorrowings;
 use strict;
 
 {
+    package GCGraphicComponent;
+    
+    sub expand
+    {
+        my $self = shift;
+    }    
+}
+
+{
     package GCShortText;
     
-    use base 'Gtk2::Entry';
+    @GCShortText::ISA = ('Gtk2::Entry', 'GCGraphicComponent');
     
     sub new
     {
@@ -85,8 +94,8 @@ use strict;
 {
     package GCLongText;
     
-    use base 'Gtk2::ScrolledWindow';
-    
+    @GCLongText::ISA = ('Gtk2::ScrolledWindow', 'GCGraphicComponent');
+
     sub new
     {
         my ($proto) = @_;
@@ -155,7 +164,7 @@ use strict;
 {
     package GCHistoryText;
     
-    use base 'Gtk2::Combo';
+    @GCHistoryText::ISA = ('Gtk2::Combo', 'GCGraphicComponent');
     
     sub new
     {
@@ -248,7 +257,7 @@ use strict;
 {
     package GCNumeric;
     
-    use base 'Gtk2::SpinButton';
+    @GCNumeric::ISA = ('Gtk2::SpinButton', 'GCGraphicComponent');
     
     sub new
     {
@@ -308,7 +317,7 @@ use strict;
 {
     package GCRange;
     
-    use base 'Gtk2::HBox';
+    @GCRange::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
     
     sub new
     {
@@ -393,7 +402,7 @@ use strict;
 {
     package GCDate;
     
-    use base 'Gtk2::HBox';
+    @GCDate::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
     
     sub selectValue
     {
@@ -471,7 +480,8 @@ use strict;
 {
     package GCFile;
     
-    use base 'Gtk2::HBox';
+    @GCFile::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
+
     use File::Basename;
 
     sub selectValue
@@ -593,7 +603,7 @@ use strict;
 {
     package GCButton;
     
-    use base 'Gtk2::Button';
+    @GCButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
     
     sub new
     {
@@ -672,7 +682,7 @@ use strict;
 {
     package GCUrlButton;
     
-    use base 'GCButton';
+    @GCUrlButton::ISA = ('GCButton', 'GCGraphicComponent');
     
     sub new
     {
@@ -708,7 +718,7 @@ use strict;
 {
     package GCCheckBox;
     
-    use base 'Gtk2::CheckButton';
+    @GCCheckBox::ISA = ('Gtk2::CheckButton', 'GCGraphicComponent');
     
     sub new
     {
@@ -758,7 +768,7 @@ use strict;
 {
     package GCCheckBoxWithIgnore;
     
-    use base 'Gtk2::HBox';
+    @GCCheckBoxWithIgnore::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
     
     sub new
     {
@@ -823,7 +833,7 @@ use strict;
 {
     package GCMultipleList;
     
-    use base 'Gtk2::HBox';
+    @GCMultipleList::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
     
     sub new
     {
@@ -847,7 +857,7 @@ use strict;
             next if $readonly;
             $self->{entries}->[$i] = GCHistoryText->new;
             $self->{entries}->[$i]->setWidth(12);
-            $hboxActions->pack_start($self->{entries}->[$i], 0, 0, 6);
+            $hboxActions->pack_start($self->{entries}->[$i], 1, 1, 6);
         }
 
         $self->{histories} = [\@histories];
@@ -873,7 +883,6 @@ use strict;
             $self->{removeButton} = GCButton->newFromStock('gtk-remove', 1);
             $hboxActions->pack_start($self->{addButton}, 0, 0, 6);
             $hboxActions->pack_start($self->{removeButton}, 0, 0, 6);
-            $self->{box}->pack_start($hboxActions, 1, 1, 6);
         }
         else
         {
@@ -881,8 +890,8 @@ use strict;
             $self->{clearButton} = GCButton->newFromStock('gtk-clear', 0);
             $hboxActions->pack_start($self->{removeButton}, 1, 0, 6);
             $hboxActions->pack_start($self->{clearButton}, 1, 0, 6);
-            $self->{box}->pack_start($hboxActions, 0, 0, 6);
         }
+        $self->{box}->pack_start($hboxActions, 0, 0, 6);
 
         $self->{removeButton}->signal_connect('clicked' => sub {
             my @idx = $self->{list}->get_selected_indices;
@@ -897,6 +906,12 @@ use strict;
 
         bless ($self, $class);
         return $self;
+    }
+
+    sub expand
+    {
+        my $self = shift;
+        $self->set_child_packing($self->{box},1,1,0,'start');
     }
 
     sub addValues
@@ -1027,7 +1042,8 @@ use strict;
 {
     package GCItemImage;
     
-    use base 'Gtk2::Image';
+    @GCItemImage::ISA = ('Gtk2::Image', 'GCGraphicComponent');
+
     use File::Spec;
     use File::Basename;
     
@@ -1104,7 +1120,7 @@ use strict;
 {
     package GCImageButton;
 
-    use base 'Gtk2::Button';
+    @GCImageButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
     
     sub clearImage
     {
@@ -1202,14 +1218,19 @@ use strict;
 
     sub new
     {
-        my ($proto, $parent, $img, $isCover) = @_;
+        my ($proto, $parent, $img, $isCover, $default) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new;
         bless ($self, $class);
 
+        $default = 'open' if !$default;
+
         $self->add($img);
         $self->{img} = $img;
-        $self->set_size_request(130,170);
+        $self->{default} = $default;
+        #$self->set_size_request(130,170);
+        $self->{width} = -1;
+        $self->{height} = -1;
         
         # True if this is the cover used in image mode
         $self->{isCover} = $isCover;
@@ -1238,7 +1259,8 @@ use strict;
         $self->{imgContext}->append($self->{itemClear});        
         $self->{imgContext}->show_all;
         $self->signal_connect('clicked' => sub {
-            $self->changeImage
+            $self->changeImage if $self->{default} eq 'open';
+            $self->showImage if $self->{default} eq 'view';
         });
         $self->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
@@ -1285,11 +1307,29 @@ use strict;
         my $self = shift;
         $self->{mainParent}->launch($self->getValue, 'image');
     }
+    
+    sub setWidth
+    {
+        my ($self, $value) = @_;
+        $self->{width} = $value;
+        $self->set_size_request($value, $self->{height});
+        $self->{img}->{width} = $value - $GCUtils::margin;
+    }
+
+    sub setHeight
+    {
+        my ($self, $value) = @_;
+        $self->{height} = $value;
+        $self->set_size_request($self->{width}, $value);
+        $self->{img}->{height} = $value - $GCUtils::margin;
+    }
+    
 }
 
 {
     package GCMenuList;
-    use base 'Gtk2::OptionMenu';
+
+    @GCMenuList::ISA = ('Gtk2::OptionMenu', 'GCGraphicComponent');
 
     sub isEmpty
     {
@@ -1436,7 +1476,7 @@ use strict;
 {
     package GCColorLabel;
     
-    use base 'Gtk2::EventBox';
+    @GCColorLabel::ISA = ('Gtk2::EventBox', 'GCGraphicComponent');
 
     sub new
     {
@@ -1577,7 +1617,7 @@ use strict;
 {
     package GCColorTable;
     
-    use base 'Gtk2::Table';
+    @GCColorTable::ISA = ('Gtk2::Table', 'GCGraphicComponent');
 
     sub new
     {
@@ -1700,7 +1740,7 @@ use strict;
 {
     package GCColorText;
 
-    use base 'Gtk2::ScrolledWindow';
+    @GCColorText::ISA = ('Gtk2::ScrolledWindow', 'GCGraphicComponent');
 
     sub new
     {
@@ -1884,7 +1924,8 @@ use strict;
 
 {
     package GCGroup;
-    use base 'Gtk2::Frame';
+
+    @GCGroup::ISA = ('Gtk2::Frame', 'GCGraphicComponent');
     
     sub new
     {

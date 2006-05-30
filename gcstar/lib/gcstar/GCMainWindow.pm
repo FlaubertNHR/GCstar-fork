@@ -356,22 +356,29 @@ use Gtk2;
         {
             $plugin = $self->{plugin};
         }
-
-        $plugin->setProxy($self->{options}->proxy);
-
-        $plugin->{title} = $title;
-        $plugin->{type} = 'load';
-        $plugin->{urlField} = $self->{items}->{urlField};
         
         if (! $self->{options}->searchStop)
         {
+            $plugin->setProxy($self->{options}->proxy);
+    
+            $plugin->{title} = $title;
+            $plugin->{type} = 'load';
+            $plugin->{urlField} = $self->{items}->{urlField};
             $self->setWaitCursor($self->{lang}->{StatusSearch}.' ('.$plugin->getName.')');
             $plugin->load;
             $self->restoreCursor;
         }
         else
         {
-            store_fd $plugin, $self->{searchJob}->{command};
+            my $info = {
+                            name => $plugin->getName,
+                            model => $self->{model}->getName,
+                            proxy => $self->{options}->proxy,
+                            title => $title,
+                            type  => 'load',
+                            urlField => $self->{items}->{urlField}
+                       };
+            store_fd $info, $self->{searchJob}->{command};
             my $getInfo = 0;
             my $dialog = Gtk2::MessageDialog->new($self,
                 [qw/modal destroy-with-parent/],
@@ -1004,12 +1011,7 @@ use Gtk2;
     {
         my ($self, $name) = @_;
 
-        if ($name eq 'DisplayOptions')
-        {
-            $self->{DisplayOptionsDialog} = new GCDisplayOptionsDialog($self)
-                if !$self->{DisplayOptionsDialog};
-        }
-        elsif ($name eq 'PluginsAsk')
+        if ($name eq 'PluginsAsk')
         {
             $self->{PluginsAskDialog} = new GCPluginsDialog($self)
                 if !$self->{PluginsAskDialog};
@@ -1087,10 +1089,10 @@ use Gtk2;
         $self = $self2 if $self2;
 
         my $dialog = $self->getDialog('DisplayOptions');
-        my $displayed = $self->{items}->{model}->{preferences}->displayed;
+        my $hidden = $self->{items}->{model}->{preferences}->hidden;
         $dialog->show;
         $self->checkPanel
-            if ($self->{items}->{model}->{preferences}->displayed ne $displayed);
+            if ($self->{items}->{model}->{preferences}->hidden ne $hidden);
     }
 
     sub setCurrentModel
@@ -1120,7 +1122,7 @@ use Gtk2;
 
         # TODO Notify all classes that needs it.
         $self->setItemsList(1);
-        $self->changePanel;
+        $self->changePanel(1);
         if (%{$self->{panel}})
         {
             $self->{panel}->createContent($self->{items});
@@ -1132,6 +1134,7 @@ use Gtk2;
         $self->getDialog('Options')->setModel($self->{model});
         $self->getDialog('QueryReplace')->setModel($self->{model});
         $self->getDialog('Plugins')->setPluginsList;
+        $self->getDialog('DisplayOptions')->createContent($self->{items}, $self->{model});
         #$self->getDialog('MultiSite')->setModel($self->{model});
         $self->checkPlugin;
         
@@ -1926,18 +1929,21 @@ use Gtk2;
 
     sub changePanel
     {
-        my $self = shift;
+        my ($self, $modelChanged) = @_;
 
         #Save previous histories
         my %savedHistories;
         if ($self->{panel})
         {
-            foreach(@{$self->{items}->{fieldsHistory}})
+            if (!$modelChanged)
             {
-                $savedHistories{$_} = $self->{panel}->getValues($_);
-            }
+                foreach(@{$self->{items}->{fieldsHistory}})
+                {
+                    $savedHistories{$_} = $self->{panel}->getValues($_);
+                }
             
-            $self->{items}->updateCurrent;
+                $self->{items}->updateCurrent;
+            }
             $self->{scrollPanelItem}->remove($self->{scrollPanelItem}->get_child);
             $self->{panel}->destroy;
             $self->{pane}->remove($self->{scrollPanelItem});
@@ -1955,7 +1961,6 @@ use Gtk2;
         $self->{scrollPanelItem}->show_all;
         $self->{items}->setPanel($self->{panel});
         $self->checkBorrowers;
-        #$self->checkFormats;
         $self->checkPanel;
 
         if (%savedHistories)

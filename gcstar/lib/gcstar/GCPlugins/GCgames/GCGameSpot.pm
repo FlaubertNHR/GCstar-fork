@@ -1,0 +1,238 @@
+package GCPlugins::GCgames::GCGameSpot;
+
+###################################################
+#
+#  Copyright 2005-2006 Tian
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+
+use strict;
+use utf8;
+
+use GCPlugins::GCgames::GCgamesCommon;
+
+{
+    package GCPlugins::GCgames::GCPluginGameSpot;
+
+    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
+
+    sub start
+    {
+        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
+	
+        $self->{inside}->{$tagname}++;
+        if ($self->{parsingList})
+        {
+            if ($tagname eq 'div')
+            {
+                $self->{isMovie} = 1
+                    if $attr->{class} eq 'f18';
+                $self->{isDate} = 1
+                    if $attr->{class} eq 'f11 fwb';
+            }
+            elsif (($tagname eq 'a') && ($self->{isMovie}))
+            {
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                $self->{isName} = 1;
+            }
+        }
+        else
+        {
+            if ($tagname eq 'img')
+            {
+                $self->{curInfo}->{box} = $attr->{src}
+                    if (! $self->{curInfo}->{box}) && ($attr->{src} =~ /box/);
+            }
+            elsif ($tagname eq 'h1')
+            {
+                $self->{isName} = 1 if ! $self->{curInfo}->{name};
+            }
+            elsif ($tagname eq 'div')
+            {
+                $self->{isDesc} = 1 if $attr->{class} eq 'f12 dots pb5 mb5';
+            }
+            elsif ($tagname eq 'span')
+            {
+                $self->{isInfo} = 1 if $attr->{class} eq 'txt2';
+            }
+            elsif ($tagname eq 'title')
+            {
+                $self->{isPlatform} = 1;
+            }
+        }
+    }
+
+    sub end
+    {
+		my ($self, $tagname) = @_;
+		
+        $self->{inside}->{$tagname}--;
+        if ($self->{parsingList})
+        {
+            $self->{isMovie} = 0
+                if ($tagname eq 'div');
+        }
+    }
+
+    sub text
+    {
+        my ($self, $origtext) = @_;
+
+        if ($self->{parsingList})
+        {
+            if ($self->{isName})
+            {
+                $origtext =~ /^(.*?)\s*\((.*?)\)\s*$/;
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $1;
+                $self->{itemsList}[$self->{itemIdx}]->{platform} = $2;
+                $self->{isName} = 0;
+            }
+            elsif ($self->{isDate})
+            {
+                $origtext =~ /^\s*Release Date:\s*(.*?)\s*$/ms;
+                $self->{itemsList}[$self->{itemIdx}]->{released} = $1;
+                $self->{isDate} = 0;
+            }
+        }
+        else
+        {
+            if ($self->{isName})
+            {
+                $self->{curInfo}->{name} = $origtext;
+                $self->{isName} = 0;
+            }
+            elsif ($self->{isDesc})
+            {
+                $origtext =~ s/^\s*//;
+                $origtext =~ s/\s*$//;
+                $self->{curInfo}->{description} = $origtext;
+                $self->{isDesc} = 0;
+            }
+            elsif ($self->{isInfo})
+            {
+                $self->{isReleased} = 1 if $origtext =~ /Release Date:\s*/;
+                $self->{isEditor} = 1 if $origtext =~ /By:\s*/;
+                $self->{isGenre} = 1 if $origtext =~ /Genre:\s*/;
+                $self->{isPlayers} = 1 if $origtext =~ /Players:\s*/;
+                $self->{isInfo} = 0;
+            }
+            elsif ($self->{isPlatform})
+            {
+                $origtext =~ /^.*?for\s*(.*?)\s*-/;
+                $self->{curInfo}->{platform} = $1;
+                $self->{isPlatform} = 0;
+            }
+            else
+            {
+                $origtext =~ s/^\s*//;
+                $origtext =~ s/\s*$//;
+                return if !$origtext;
+                if ($self->{isReleased})
+                {
+                    $self->{curInfo}->{released} = $origtext;
+                    $self->{isReleased} = 0;
+                }
+                elsif ($self->{isEditor})
+                {
+                    $self->{curInfo}->{editor} = $origtext;
+                    $self->{isEditor} = 0;
+                }
+                elsif ($self->{isGenre})
+                {
+                    $self->{curInfo}->{genre} = $origtext;
+                    $self->{isGenre} = 0;
+                }
+                elsif ($self->{isPlayers})
+                {
+                    $origtext =~ s/(Players?)?\s*\(.*?$//;
+                    $self->{curInfo}->{players} = $origtext;
+                    $self->{isPlayers} = 0;
+                }
+            }
+        }
+    } 
+
+    sub new
+    {
+        my $proto = shift;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new();
+        bless ($self, $class);
+
+        $self->{hasField} = {
+            name => 1,
+            platform => 1,
+            released => 1,
+        };
+
+        $self->{isName} = 0;
+        $self->{isMovie} = 0;
+        $self->{isDate} = 0;
+        $self->{isDesc} = 0;
+        $self->{isInfo} = 0;
+
+        return $self;
+    }
+
+    sub preProcess
+    {
+        my ($self, $html) = @_;
+
+        return $html;
+    }
+    
+    sub getSearchUrl
+    {
+		my ($self, $word) = @_;
+	
+        return 'http://www.gamespot.com/search.html?qs='.$word.'&sub=g&stype=11&type=11';
+    }
+    
+    sub getItemUrl
+    {
+		my ($self, $url) = @_;
+		
+        return 'http://www.gamespot.com' . $url;
+    }
+
+    sub getName
+    {
+        return 'GameSpot';
+    }
+    
+    sub getAuthor
+    {
+        return 'Tian';
+    }
+    
+    sub getLang
+    {
+        return 'EN';
+    }
+
+    sub getCharset
+    {
+        my $self = shift;
+    
+        return "ISO-8859-1";
+    }
+}
+
+1;

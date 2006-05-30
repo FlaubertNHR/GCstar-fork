@@ -1,0 +1,250 @@
+<collection name="GCgames">
+	<lang>GCgames</lang>
+
+	<options>
+
+		<master>empty</master>
+		<defaults>
+			<image>no.png</image>
+			<groupby>platform</groupby>
+			<orderby>name</orderby>
+		</defaults>
+
+		<fields>
+			<id>id</id>
+			<title>name</title>
+			<cover>box</cover>
+			<url>web</url>
+			<results>
+				<field>name</field>
+				<field>platform</field>
+				<field>released</field>
+			</results>
+		</fields>
+
+		<values id="">
+			<value displayed=""></value>
+		</values>
+	</options>
+
+	
+	<groups>
+		<group id="info" label="General"/>
+		<group id="details" label="Details"/>
+		<group id="tips" label="Tips"/>
+	</groups>
+
+	<random>
+		<filter field="completion" comparison="lt" numeric="true" value="100"/>
+	</random>
+	
+	<fields lending="true">
+		<field value="id"
+				type="short text"
+				label="Id"
+				init=""
+				group="info"
+				imported="false"/>
+		<field value="name"
+				type="short text"
+				label="Name"
+				init="NewItem"
+				group="info"
+				imported="true"/>
+		<field value="box"
+				type="image"
+				label="Box"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="platform"
+				type="history text"
+				label="Platform"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="players"
+				type="short text"
+				label="Players"
+				init="1"
+				min="1"
+				max="10"
+				group="info"
+				imported="true"/>
+		<field value="editor"
+				type="short text"
+				label="Editor"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="released"
+				type="short text"
+				label="Released"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="description"
+				type="long text"
+				label="GameDescription"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="web"
+				type="url"
+				label="Url"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="genre"
+				type="single list"
+				label="Genre"
+				init=""
+				group="info"
+				imported="true"/>
+		<field value="rating"
+				type="number"
+				label="Rating"
+				init="5"
+				min="0"
+				max="10"
+				group="details"
+				imported="false"/>
+		<field value="completion"
+				type="number"
+				label="Completion"
+				init="0"
+				min="0"
+				max="100"
+				group="details"
+				imported="false"/>
+		<field value="location"
+				type="history text"
+				label="Location"
+				init=""
+				group="details"
+				imported="false"/>
+		<field value="screenshot1"
+				type="image"
+				label="Screenshot1"
+				init=""
+				default="view"
+				group="details"
+				imported="false"/>
+		<field value="screenshot2"
+				type="image"
+				label="Screenshot2"
+				init=""
+				default="view"
+				group="details"
+				imported="false"/>
+		<field value="code"
+				type="double list"
+				label="Codes"
+				label1="Code"
+				label2="Effect"
+				init=""
+				group="tips"
+				imported="false"/>
+		<field value="secrets"
+				type="long text"
+				label="Secrets"
+				init=""
+				group="tips"
+				imported="false"/>
+	</fields>
+
+	
+	<filters>
+		<group label="General">
+			<filter field="name" comparison="contain"/>
+			<filter field="genre" comparison="contain" quick="true"/>
+		</group>
+		<group label="Details">
+			<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
+			<filter field="completion" comparison="range" numeric="true"/>
+		</group>
+	</filters>
+
+
+	<panels>
+		<panel name="form" label="PanelForm" editable="true">
+			<item type="line">
+				<item type="value" for="id" width="5"/>
+				<item type="value" for="name" expand="true"/>
+				<item type="special" for="searchButton"/>
+			</item>
+			<item type="value" for="isMaster" nomargin="true"/>
+			<item type="notebook" expand="true">
+				<item type="tab" value="info" title="General">
+					<item type="line">
+						<item type="box">
+							<item type="value" for="box" width="200" height="200"/>
+						</item>
+						<item type="frame" title="Information" rows="5" cols="5">
+							<item type="label" for="platform" row="0" col="0"/>
+							<item type="value" for="platform" row="0" col="1"/>
+							<item type="label" for="players" row="1" col="0"/>
+							<item type="value" for="players" row="1" col="1"/>
+							<item type="label" for="editor" row="2" col="0"/>
+							<item type="value" for="editor" row="2" col="1"/>
+							<item type="label" for="released" row="3" col="0"/>
+							<item type="value" for="released" row="3" col="1"/>
+							<item type="expander" title="Genre" collapsed="%genre%" row="4" col="0" colspan="2">
+								<item type="value" for="genre"/>
+							</item>
+						</item>
+					</item>
+					<item type="label" for="description"/>
+					<item type="value" for="description" expand="true"/>
+				</item>
+				<item type="tab" value="details" title="Details">
+					<item type="table" rows="3" cols="2">
+						<item type="label" for="rating" row="0" col="0"/>
+						<item type="value" for="rating" row="0" col="1"/>
+						<item type="label" for="completion" row="1" col="0"/>
+						<item type="value" for="completion" row="1" col="1"/>
+						<item type="label" for="location" row="2" col="0"/>
+						<item type="value" for="location" row="2" col="1"/>
+					</item>
+<!--					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
+						<item type="line" expand="true">
+							<item type="value" for="audio" expand="true"/>
+							<item type="value" for="subt" expand="true"/>
+						</item>
+</item>-->
+					<item type="table" rows="2" cols="2">
+						<item type="label" label="Screenshots" row="0" col="0" colspan="2" expand="true"/>
+						<item type="value" for="screenshot1" row="1" col="0" width="200" height="150"/>
+						<item type="value" for="screenshot2" row="1" col="1" width="200" height="150"/>
+					</item>
+				</item>
+				<item type="tab" value="tips" title="Tips">
+					<item type="value" for="code" expand="true"/>
+					<item type="label" for="secrets"/>
+					<item type="value" for="secrets" expand="true"/>
+				</item>
+				<item type="tab" value="lending" title="PanelLending">
+					<item type="table" row="3" col="3">
+						<item type="label" for="borrower" row="0" col="0"/>
+						<item type="value" for="borrower" row="0" col="1"/>
+						<item type="special" for="mailButton" row="0" col="2"/>
+						<item type="label" for="lendDate" row="1" col="0"/>
+						<item type="value" for="lendDate" row="1" col="1"/>
+						<item type="special" for="itemBackButton" row="1" col="2"/>
+					</item>
+					<item type="label" for="borrowings" align="left"/>
+					<item type="line" expand="true">
+						<item type="box" width="64"/>
+						<item type="value" for="borrowings" expand="true"/>
+						<item type="box" width="64"/>
+					</item>
+				</item>
+			</item>
+			<item type="line">
+				<item type="value" for="web" expand="true"/>
+				<item type="special" for="deleteButton" expand="true"/>
+			</item>
+		</panel>
+	</panels>
+
+</collection>

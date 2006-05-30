@@ -86,7 +86,6 @@ use strict;
     sub createContent
     {
         my ($self, $data) = @_;
-
         return if $self->{model}
               && ($self->{model}->getName eq $data->{model}->getName);
 
@@ -372,7 +371,6 @@ use strict;
     sub getWidget
     {
         my ($self, $field, $info) = @_;
-    
         return $self->{$field};
     }
     
@@ -407,11 +405,19 @@ use strict;
                 $widget = $self->getWidget($_->{for}, $_);
                 $widget->setWidth($_->{width}) if $_->{width};
                 $widget->setHeight($_->{height}) if $_->{height};
+                $widget->expand if $_->{expand} eq 'true';
                 $self->{displayedValues}->{$_->{for}} = $_->{values} if $_->{values};
             }
             elsif ($_->{type} eq 'label')
             {
-                $widget = $self->{$_->{for}.'Label'};
+                if ($_->{for})
+                { 
+                    $widget = $self->{$_->{for}.'Label'};
+                }
+                else
+                {
+                    $widget = $self->createLabel($_, $self->{withSeparator});;
+                }
                 if ($_->{align} eq 'center')
                 {
                     $widget->set_alignment(0.5, 0.5);
@@ -1020,12 +1026,16 @@ use strict;
 
 	sub changeState
     {
-        my ($caller, $self, $locked)  = @_;
+        my ($caller, $self, $locked, $masterLock)  = @_;
         
         $self->{locked} = $locked;
 
         foreach (@{$self->{parent}->{items}->{fields}})
         {
+            next if $masterLock && (($_ eq 'isMaster')
+                                 || ($_ eq $self->{model}->{commonFields}->{title})
+                                 || ($_ eq $self->{model}->{preferences}->groupBy)
+                                 || ($_ eq $self->{model}->{preferences}->orderBy));
             $self->{$_}->lock($locked) if ($self->{$_});
         }
 
@@ -1167,8 +1177,9 @@ use strict;
         {
             my $img = new GCItemImage($self->{parent}->{options}, 
                                       $self->{model}->{defaultImage});
-                                      
-            $widget = new GCImageButton($self, $img);
+            my $isCover = 0;
+            $isCover = 1 if $info->{value} eq $self->{parent}->{items}->{coverField};
+            $widget = new GCImageButton($self, $img, $isCover, $info->{default});
         }
         elsif ($info->{type} eq 'button')
         {
@@ -1182,6 +1193,12 @@ use strict;
         elsif ($info->{type} eq 'yesno')
         {
             $widget = new GCCheckBox($self->{model}->getDisplayedText($info->{label}));
+            if ($info->{value} eq 'isMaster')
+            {
+                $widget->signal_connect('toggled' => sub {
+                    $self->changeState($self, $widget->get_active, 1);
+                })
+            }
         }
         elsif ($info->{type} eq 'file')
         {

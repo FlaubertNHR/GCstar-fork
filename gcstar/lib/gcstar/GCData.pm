@@ -107,6 +107,7 @@ use strict;
         $self->{borrowingsField} = $self->{model}->{commonFields}->{borrower}->{history};
         $self->{coverField} = $self->{model}->{commonFields}->{cover};
         $self->{urlField} = $self->{model}->{commonFields}->{url};
+        $self->{hasEmptyMaster} = ($self->{model}->{masterType} eq 'empty');
 
         $self->restoreSort;
 
@@ -120,7 +121,7 @@ use strict;
         my @result;
         foreach (@{$self->{fields}})
         {
-            push @result, $_;
+            push @result, $_ if $self->{fieldsInfo}->{$_}->{group};
         }
         return \@result;
     }
@@ -143,7 +144,7 @@ use strict;
             push @{$groups{$group}}, {
                 id => $_,
                 label => $self->{model}->getDisplayedText($info->{label})
-            };
+            } if $group;
             
             $i++;
         }
@@ -223,23 +224,26 @@ use strict;
             $self->{parent}->{menubar}->checkFilter($field);
         }
 
-        if (($previous->{$self->{serieField}})
-         && (($previous->{$self->{serieField}} != $info->{$self->{serieField}})
-          || ($self->{minRanks}->{$previous->{$self->{serieField}}} == $previous->{$self->{rankField}})
-          || ($self->{maxRanks}->{$previous->{$self->{serieField}}} == $previous->{$self->{rankField}})))
+        if (!$self->{hasEmptyMaster})
         {
-            #Min or max rank has to be changed for previous serie
-            $self->findMinMaxForSerie($previous->{$self->{serieField}});
+            if (($previous->{$self->{serieField}})
+             && (($previous->{$self->{serieField}} != $info->{$self->{serieField}})
+              || ($self->{minRanks}->{$previous->{$self->{serieField}}} == $previous->{$self->{rankField}})
+              || ($self->{maxRanks}->{$previous->{$self->{serieField}}} == $previous->{$self->{rankField}})))
+            {
+                #Min or max rank has to be changed for previous serie
+                $self->findMinMaxForSerie($previous->{$self->{serieField}});
+            }
+    
+            if (($info->{$self->{serieField}})
+             && (($self->{minRanks}->{$info->{$self->{serieField}}} > $info->{$self->{rankField}})
+              || ($self->{maxRanks}->{$info->{$self->{serieField}}} < $info->{$self->{rankField}})))
+            {
+                #Min or max rank has to be changed for new serie
+                $self->findMinMaxForSerie($info->{$self->{serieField}});
+            }
         }
-
-        if (($info->{$self->{serieField}})
-         && (($self->{minRanks}->{$info->{$self->{serieField}}} > $info->{$self->{rankField}})
-          || ($self->{maxRanks}->{$info->{$self->{serieField}}} < $info->{$self->{rankField}})))
-        {
-            #Min or max rank has to be changed for new serie
-            $self->findMinMaxForSerie($info->{$self->{serieField}});
-        }
-        
+                
         $self->{minRanks}->{$info->{$self->{serieField}}} = $info->{$self->{rankField}}
             if  $info->{$self->{serieField}}
             && ($info->{$self->{rankField}} < $self->{minRanks}->{$info->{$self->{serieField}}});
@@ -669,12 +673,15 @@ use strict;
 
         $self->{nbItems}--;
 
-        if ($oldInfo->{$self->{serieField}} &&
-           (($self->{minRanks}->{$oldInfo->{$self->{serieField}}} == $oldInfo->{$self->{rankField}}) ||
-            ($self->{maxRanks}->{$oldInfo->{$self->{serieField}}} == $oldInfo->{$self->{rankField}})))
+        if (!$self->{hasEmptyMaster})
         {
-            #Min or max rank has to be changed
-            $self->findMinMaxForSerie($oldInfo->{$self->{serieField}});
+            if ($oldInfo->{$self->{serieField}} &&
+               (($self->{minRanks}->{$oldInfo->{$self->{serieField}}} == $oldInfo->{$self->{rankField}}) ||
+                ($self->{maxRanks}->{$oldInfo->{$self->{serieField}}} == $oldInfo->{$self->{rankField}})))
+            {
+                #Min or max rank has to be changed
+                $self->findMinMaxForSerie($oldInfo->{$self->{serieField}});
+            }
         }
 
         $self->{panel}->hide if ! $self->{nbItems};
@@ -834,6 +841,20 @@ use strict;
         }
         $self->displayCurrent;
         $self->reloadList;
+    }
+    
+    sub isMaster
+    {
+        my ($self, $info) = @_;
+        if ($self->{hasEmptyMaster})
+        {
+            return 1 if $info->{isMaster};
+            return 0;
+        }
+        my $serieField = $self->{model}->{preferences}->groupBy;
+        my $rankField = $self->{model}->{preferences}->orderBy;
+        return 1 if $info->{$rankField} <= $self->{minRanks}->{$info->{$serieField}};
+        return 1;
     }
     
     sub getMinRank

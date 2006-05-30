@@ -3,6 +3,7 @@
 
 	<options>
 
+		<master>full</master>
 		<defaults>
 			<image>no.png</image>
 			<groupby>serie</groupby>
@@ -260,7 +261,7 @@
 						<item type="value" for="original" expand="true"/>
 					</item>
 					<item type="line">
-						<item type="value" for="image"/>
+						<item type="value" for="image" width="130" height="170"/>
 						<item type="frame" title="Information" rows="5" cols="2">
 							<item type="label" for="date" row="0" col="0"/>
 							<item type="value" for="date" row="0" col="1"/>
@@ -307,8 +308,8 @@
 					</item>
 					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
 						<item type="line" expand="true">
-							<item type="value" for="audio"/>
-							<item type="value" for="subt"/>
+							<item type="value" for="audio" expand="true"/>
+							<item type="value" for="subt" expand="true"/>
 						</item>
 					</item>
 					<item type="line" expand="true">
@@ -348,7 +349,7 @@
 			</item>
 			<item type="line">
 				<item type="box">
-					<item type="value" for="image"/>
+					<item type="value" for="image" width="130" height="170"/>
 				</item>
 				<item type="box" expand="true">
 					<item type="table" for="title" row="6" col="8">
@@ -402,7 +403,7 @@
 				<item type="value" for="comment" row="2" col="1" expand="true"/>
 			</item>
 			<item type="line">
-				<item type="frame" value="lending" title="PanelLending" row="4" col="4" expand="true">
+				<item type="frame" value="lending" title="PanelLending" row="4" col="4" expand="true" nomargin="true">
 					<item type="label" for="borrower" row="0" col="0"/>
 					<item type="value" for="borrower" row="0" col="1"/>
 					<item type="special" for="mailButton" row="0" col="2"/>

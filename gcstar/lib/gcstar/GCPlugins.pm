@@ -61,6 +61,7 @@ sub loadPlugins
         
         use Storable qw(store_fd fd_retrieve);
         use IO::Handle;
+        use GCPlugins::GCPluginsBase;
         
         sub new
         {
@@ -70,6 +71,7 @@ sub loadPlugins
             my $self  = {command => $command, data => $data};
             $command->autoflush(1);
             $data->autoflush(1);
+            GCPlugins::loadPlugins;
                         
             bless ($self, $class);
             return $self;
@@ -82,14 +84,14 @@ sub loadPlugins
             my $command = $self->{command};
             while (1)
             {
-                my $plugin = fd_retrieve($command);
-                $self->beginSearch($plugin);
+                my $info = fd_retrieve($command);
+                $self->beginSearch($info);
             }
         }
         
         sub beginSearch
         {
-            my ($self, $plugin) = @_;
+            my ($self, $info) = @_;
             
             my $pid;
             if ($pid = fork)
@@ -103,13 +105,25 @@ sub loadPlugins
             }
             else
             {
-                if ($plugin->{type} eq 'load')
+                #$info could be a simple hash or the plugin itself depending on the phase
+                if ($info->{type} eq 'load')
                 {
+                    # Here we create the plugin
+                    my $plugin = $pluginsMap{$info->{model}}->{$info->{name}};
+                    $plugin->setProxy($info->{proxy});        
+                    $plugin->{type} = $info->{type};
+                    $plugin->{urlField} = $info->{urlField};
+
+                    $self->{currentPlugin} = $plugin;
+
+                    $plugin->{title} = $info->{title};
                     $plugin->load;
                     store_fd $plugin, $self->{data};
                 }
                 else
                 {
+                    # Here we re-use it
+                    my $plugin = $info;
                     store_fd $plugin->getItemInfo, $self->{data};
                 }
                 exit;   

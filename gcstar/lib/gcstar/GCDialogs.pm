@@ -241,6 +241,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         my $self = shift;
         $self->SUPER::show();
         $self->show_all;
+        $self->set_position('center-always');
         my $code = $self->run;
         $self->hide;
     }
@@ -257,6 +258,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         bless($self, $class);
 
         $self->{parent} = $parent;
+
 
         my $image = Gtk2::Image->new_from_file($file);
         $self->vbox->pack_start($image,0,0,0);

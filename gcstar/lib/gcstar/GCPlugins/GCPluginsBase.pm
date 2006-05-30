@@ -84,10 +84,10 @@ use utf8;
         $self->{inside} = undef;
         $self->parse($html);
         
-        for my $i(0..$self->{itemIdx})
-        {
-            $self->{itemsList}->[$i]->{title} = $self->convertCharset($self->{itemsList}->[$i]->{title});
-        }
+#        for my $i(0..$self->{itemIdx})
+#        {
+#            $self->{itemsList}->[$i]->{title} = $self->convertCharset($self->{itemsList}->[$i]->{title});
+#        }
     }
     
     sub loadPage
