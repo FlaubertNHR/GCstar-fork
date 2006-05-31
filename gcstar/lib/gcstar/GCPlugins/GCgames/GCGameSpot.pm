@@ -41,12 +41,12 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ($tagname eq 'div')
             {
-                $self->{isMovie} = 1
+                $self->{isGame} = 1
                     if $attr->{class} eq 'f18';
                 $self->{isDate} = 1
                     if $attr->{class} eq 'f11 fwb';
             }
-            elsif (($tagname eq 'a') && ($self->{isMovie}))
+            elsif (($tagname eq 'a') && ($self->{isGame}))
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
@@ -96,7 +96,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{inside}->{$tagname}--;
         if ($self->{parsingList})
         {
-            $self->{isMovie} = 0
+            $self->{isGame} = 0
                 if ($tagname eq 'div');
         }
     }
@@ -193,7 +193,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         };
 
         $self->{isName} = 0;
-        $self->{isMovie} = 0;
+        $self->{isGame} = 0;
         $self->{isDate} = 0;
         $self->{isDesc} = 0;
         $self->{isInfo} = 0;

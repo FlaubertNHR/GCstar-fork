@@ -18,6 +18,7 @@
 			<results>
 				<field>name</field>
 				<field>platform</field>
+				<field>genre</field>
 				<field>released</field>
 			</results>
 		</fields>
