@@ -276,7 +276,9 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Internetsuche',
         'PanelSearchTip' => 'Im Internet nach Informationen zu diesem Titel suchen',
-        'PanelImageTip' => 'Klicken, um das Bild zu ändern. Rechtsklick für weitere Optionen.',
+        'PanelImageTipOpen' => 'Klicken, um das Bild zu ändern.',
+        'PanelImageTipView' => 'Click on the picture to view it in real size.',
+        'PanelImageTipMenu' => ' Rechtsklick für weitere Optionen.',
         'PanelImageTitle' => 'Wählen Sie ein Bild',
         'PanelSelectFileTitle' => 'Datei auswählen',
 
@@ -290,6 +292,8 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Wählen Sie ein Datum',
         'PanelNobody' => 'Niemand',
         'PanelUnknown' => 'Unbekannt',
+
+        'PanelIsMaster' => 'Is master',
 
         'PanelLending' => 'Verleih',
         'PanelBorrower'=> 'Entleiher',

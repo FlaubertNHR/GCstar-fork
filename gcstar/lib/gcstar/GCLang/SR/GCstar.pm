@@ -269,7 +269,9 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Prikupi informacije',
         'PanelSearchTip' => 'Pretraži internet za informacije o ovom filmu',
-        'PanelImageTip' => 'Klikni na sliku da odabereš neku drugu. Desni klik za više opcija.',
+        'PanelImageTipOpen' => 'Klikni na sliku da odabereš neku drugu.',
+        'PanelImageTipView' => 'Click on the picture to view it in real size.',
+        'PanelImageTipMenu' => ' Desni klik za više opcija.',
         'PanelImageTitle' => 'Odaberi sliku',
         'PanelSelectFileTitle' => 'Odaberi fajl',
 
@@ -283,6 +285,8 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Odaberi datum',
         'PanelNobody' => 'Niko',
         'PanelUnknown' => 'Nepoznat',
+
+        'PanelIsMaster' => 'Is master',
 
         'PanelLending' => 'Pozajmljivanje',
         'PanelBorrower' => 'Pozajmio',

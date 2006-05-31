@@ -440,7 +440,7 @@ sub loadPlugins
         {
             $self->{validated} = 1;
             my @idx = $self->{results}->get_selected_indices;
-            $self->{itemIndex} = $idx[0];
+            $self->{itemIndex} = $self->{items}->[$idx[0]]->{'#'};
         }
         $self->hide;
         return ($code eq 'no');
@@ -611,6 +611,7 @@ sub loadPlugins
 
         @{$self->{results}->{data}} = ();
 
+        my $idx = 0;
         foreach my $item (@items)
         {
             my $infos = [];
@@ -619,7 +620,9 @@ sub loadPlugins
                 (my $shortField = $item->{$field}) =~ s/(.{40}).*/$1.../;
                 push @$infos, $shortField."\n";
             }
+            $item->{'#'} = $idx if ! exists $item->{'#'};
             push @{$self->{results}->{data}}, $infos;
+            $idx++;
         }
         $self->{results}->select(0);
         $self->{results}->columns_autosize;

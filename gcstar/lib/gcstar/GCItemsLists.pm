@@ -858,8 +858,8 @@ use strict;
         $self->{list}->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
             my $iter = $sl->get_selection->get_selected;
-            $self->{currentIterString} = $self->convertIterToString($iter);
             $parent->display($self->convertIterToIdx($iter));
+            $self->{currentIterString} = $self->convertIterToString($iter);
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
@@ -1453,7 +1453,7 @@ use strict;
                 {
                     #First we insert it at correct position
                     my $childIter = $self->insertAtPosition($parent, $new->{$self->{rankField}});
-                    my $rowReference = new Gtk2::TreeRowReference($self->{model}, $self->get_path($childIter));
+                    my $rowReference = new Gtk2::TreeRowReference($self->{model}, $self->{model}->get_path($childIter));
                     #We remove previous one
                     $self->{model}->remove($currentIter);
                     #And we initialize some vars

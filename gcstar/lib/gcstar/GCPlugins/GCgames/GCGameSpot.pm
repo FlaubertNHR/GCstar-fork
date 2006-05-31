@@ -59,6 +59,16 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{curInfo}->{box} = $attr->{src}
                     if (! $self->{curInfo}->{box}) && ($attr->{src} =~ /box/);
+                if ($attr->{src} =~ /thumb/)
+                {
+                    my $pic = $attr->{src};
+                    $pic =~ s/thumb00([0-9])/screen00$1/;
+                    if ($1 && ($1 <= 2))
+                    {
+                        $self->{curInfo}->{'screenshot'.$1} = $pic
+                            if ! $self->{curInfo}->{'screenshot'.$1};
+                    }
+                }
             }
             elsif ($tagname eq 'h1')
             {

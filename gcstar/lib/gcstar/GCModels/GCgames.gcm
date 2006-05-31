@@ -129,14 +129,14 @@
 				init=""
 				default="view"
 				group="details"
-				imported="false"/>
+				imported="true"/>
 		<field value="screenshot2"
 				type="image"
 				label="Screenshot2"
 				init=""
 				default="view"
 				group="details"
-				imported="false"/>
+				imported="true"/>
 		<field value="code"
 				type="double list"
 				label="Codes"

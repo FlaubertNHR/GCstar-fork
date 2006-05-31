@@ -34,6 +34,7 @@
         Description => 'Video games collection',
         Items => 'Games',
         NewItem => 'New game',
+        PanelIsMaster => 'Is a platform',
     
         Id => 'Id',
         Name => 'Name',
@@ -53,12 +54,13 @@
         Location => 'Location',
         Screenshots => 'Screenshots',
         Screenshot1 => 'First screenshot',
-        Screenshot2 => 'Second screenshot',        
+        Screenshot2 => 'Second screenshot',
+        Url => 'Web page',
 
         General => 'General',
         Details => 'Details',
         Tips => 'Tips',
-        Informations => 'Informations',
+        Information => 'Information',
 
         PanelForm => 'Tabs',
 

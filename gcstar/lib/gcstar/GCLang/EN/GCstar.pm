@@ -277,7 +277,9 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Fetch Information',
         'PanelSearchTip' => 'Search web for information on this name',
-        'PanelImageTip' => 'Click on the picture to select different one. Right click for more options.',
+        'PanelImageTipOpen' => 'Click on the picture to select different one.',
+        'PanelImageTipView' => 'Click on the picture to view it in real size.',
+        'PanelImageTipMenu' => ' Right click for more options.',
         'PanelImageTitle' => 'Select a picture',
         'PanelSelectFileTitle' => 'Select a file',
 

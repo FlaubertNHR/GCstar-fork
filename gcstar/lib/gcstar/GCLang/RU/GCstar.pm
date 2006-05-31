@@ -277,7 +277,9 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Получить информацию',
         'PanelSearchTip' => 'Искать в Инетрнет информацию по этому заголовку',
-        'PanelImageTip' => 'Щёлкните на картинке для выбора другой. Правый щелчок - еще опции',
+        'PanelImageTipOpen' => 'Щёлкните на картинке для выбора другой.',
+        'PanelImageTipView' => 'Click on the picture to view it in real size.',
+        'PanelImageTipMenu' => ' Правый щелчок - еще опции',
         'PanelImageTitle' => 'Выберите картинку',
         'PanelSelectFileTitle' => 'Выберите файл',
 
@@ -291,6 +293,8 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Выберите дату',
         'PanelNobody' => 'Никто',
         'PanelUnknown' => 'Неизвестно',
+
+        'PanelIsMaster' => 'Is master',
 
         'PanelLending' => 'На руках',
         'PanelBorrower' => 'Должник',

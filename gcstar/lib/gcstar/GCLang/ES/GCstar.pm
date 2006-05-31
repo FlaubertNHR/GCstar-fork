@@ -277,7 +277,9 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Descargar',
         'PanelSearchTip' => 'Buscar información relativa a la película',
-        'PanelImageTip' => 'Pulse en la imagen para elegir otra. Click con el botón derecho para mas opciones.',
+        'PanelImageTipOpen' => 'Pulse en la imagen para elegir otra.',
+        'PanelImageTipView' => 'Click on the picture to view it in real size.',
+        'PanelImageTipMenu' => ' Click con el botón derecho para mas opciones.',
         'PanelImageTitle' => 'Seleccionar una imagen',	
         'PanelSelectFileTitle' => 'Seleccione un fichero',
 
@@ -291,6 +293,8 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Cambiar la fecha',	
         'PanelNobody' => 'Nadie',	
         'PanelUnknown' => 'Desconocido',	
+
+        'PanelIsMaster' => 'Is master',
 
         'PanelLending' => 'Préstamo',
         'PanelBorrower' => 'Prestatario',

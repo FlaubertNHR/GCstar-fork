@@ -277,7 +277,9 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Obţine informaţii',
         'PanelSearchTip' => 'Caută pe web informaţii despre acest titlu',
-        'PanelImageTip' => 'Clic pe imagine pentru a selecta alta. Clic dreapta pentru mai multe opţiuni.',
+        'PanelImageTipOpen' => 'Clic pe imagine pentru a selecta alta.',
+        'PanelImageTipView' => 'Click on the picture to view it in real size.',
+        'PanelImageTipMenu' => ' Clic dreapta pentru mai multe opţiuni.',
         'PanelImageTitle' => 'Selectaţi o imagine',
         'PanelSelectFileTitle' => 'Selectaţi un fişier',
 
@@ -291,6 +293,8 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Selectaţi o dată',
         'PanelNobody' => 'Nimeni',
         'PanelUnknown' => 'Necunoscut',
+
+        'PanelIsMaster' => 'Is master',
 
         'PanelLending' => 'Împrumuturi',
         'PanelBorrower' => 'Împrumutat',

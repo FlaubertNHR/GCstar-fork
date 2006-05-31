@@ -33,7 +33,16 @@ use strict;
     sub expand
     {
         my $self = shift;
-    }    
+    }
+    
+    sub getMainParent
+    {
+        my $self = shift;
+        return if ! $self->{parent};
+        my $tmpWidget = $self;
+        $tmpWidget = $tmpWidget->{parent} while $tmpWidget && (! $tmpWidget->isa('GCFrame'));
+        $self->{mainParent} = $tmpWidget;
+    }
 }
 
 {
@@ -407,7 +416,7 @@ use strict;
     sub selectValue
     {
         my $self = shift;
-        $self->{dialog} = new GCDateSelectionDialog($self->{parent}->{parent})
+        $self->{dialog} = new GCDateSelectionDialog($self->{mainParent})
             if ! $self->{dialog};
         $self->{dialog}->date($self->{entry}->get_text);
         if ($self->{dialog}->show)
@@ -425,6 +434,7 @@ use strict;
         my $self = $class->SUPER::new;
         bless ($self, $class);
         $self->{parent} = $parent;
+        $self->getMainParent;
         $self->{entry} = Gtk2::Entry->new_with_max_length(10);
         $self->{entry}->set_width_chars(12);
         $self->{button} = new Gtk2::Button($parent->{lang}->{PanelDateSelect});
@@ -513,7 +523,7 @@ use strict;
         if (! $self->{dialog})
         {
             $self->{dialog} = GCFileChooserDialog->new($self->{title},
-                                                       $self->{parent}->{parent},
+                                                       $self->{mainParent},
                                                        $self->{type},
                                                        $self->{withFilter});
         }
@@ -541,6 +551,7 @@ use strict;
         my $self = $class->SUPER::new;
         bless ($self, $class);
         $self->{parent} = $parent;
+        $self->getMainParent;
  
         $title = $self->{parent}->{lang}->{PanelTrailerTitle} if !$title;
         $self->{title} = $title;
@@ -1185,6 +1196,7 @@ use strict;
     {
         my ($self, $value) = @_;
         $self->{img}->setValue($value);
+        $self->{imageFile} = $value;
     }
 
     sub setValueWithParent
@@ -1231,15 +1243,18 @@ use strict;
         #$self->set_size_request(130,170);
         $self->{width} = -1;
         $self->{height} = -1;
+        $self->{imageFile} = $img->getValue;
         
         # True if this is the cover used in image mode
         $self->{isCover} = $isCover;
 
         $self->{parent} = $parent;
-        $self->{mainParent} = $parent->{parent};
-        $self->{tooltips} = $parent->{parent}->{tooltips};
+        $self->getMainParent;
+        $self->{tooltips} = $self->{mainParent}->{tooltips};
 
-        $self->{tooltips}->set_tip($self, $parent->{lang}->{PanelImageTip});
+        my $tip = ($default eq 'open') ? $parent->{lang}->{PanelImageTipOpen} : $parent->{lang}->{PanelImageTipView};
+        $tip .= $parent->{lang}->{PanelImageTipMenu};
+        $self->{tooltips}->set_tip($self, $tip);
         $self->{imgContext} = new Gtk2::Menu;
         $self->{imgContext}->append(Gtk2::TearoffMenuItem->new());
         $self->{itemOpen} = Gtk2::ImageMenuItem->new_from_stock('gtk-open',undef);
@@ -1283,10 +1298,18 @@ use strict;
         }
         $self->drag_dest_set_target_list($target_list);
         $self->signal_connect(drag_data_received => sub {
-            my ($widget, $context, $widget_x, $widget_y, $data, $info,$time) = @_;        
+            my ($widget, $context, $widget_x, $widget_y, $data, $info,$time) = @_;
             my @files = split /\n/, $data->data;
-            (my $fileName = $files[0]) =~ s/^file:\/\/\/?(.*)\W*$/$1/;
-            $fileName =~ s/.$//ms;
+            my $fileName = $files[0];
+            if ($fileName =~ /^http/)
+            {
+                $fileName = $self->{mainParent}->downloadPicture($fileName);
+            }
+            else
+            {
+                $fileName =~ s/^file:\/\/\/?(.*)\W*$/$1/;
+                $fileName =~ s/.$//ms;
+            }
             $self->changeImage($fileName);
         });
 

@@ -627,10 +627,16 @@ use Gtk2;
         else
         {
             $previous = $self->{panel}->getAsHash;
-            my $cover = $self->{items}->{coverField};
+            #my $cover = $self->{items}->{coverField};
+            my @picFields = ();
             foreach my $field(@{$self->{items}->{fields}})
             {
-                next if ($field eq $cover);
+                if ($self->{items}->{fieldsInfo}->{$field}->{type} eq 'image')
+                {
+                    push @picFields, $field;
+                    next;
+                }
+                #next if ($field eq $cover);
                 if (($self->{items}->{fieldsInfo}->{$field}->{imported} ne 'true')
                  || ($info->{$field} eq $ignore))
                 {
@@ -642,17 +648,17 @@ use Gtk2;
                 }
             }
             
-            if ($info->{$cover} && ($info->{$cover} ne $ignore))
+            foreach my $pic(@picFields)
             {
-                ($info->{$cover}, my $picture) = $self->downloadPicture($info->{$cover});
-                
-                $self->{panel}->$cover($info->{$cover});
-                $self->{items}->markToBeAdded($picture);
-                $self->restoreCursor;
-                
+                if ($info->{$pic} && ($info->{$pic} ne $ignore))
+                {
+                    ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic});                
+                    $self->{panel}->$pic($info->{$pic});
+                    $self->restoreCursor;
+                }
+                $info->{$pic} = $previous->{$pic} if $info->{$pic} eq $ignore;
             }
-            $info->{$cover} = $previous->{$cover} if $info->{$cover} eq $ignore;
-            
+                        
             $self->{items}->updateCurrent;
             $self->{itemsList}->changeCurrent($previous, $info) if ($self->{panel}->{autoUpdate});
             $self->{itemsList}->showCurrent;
@@ -674,7 +680,7 @@ use Gtk2;
 
         $browser->get($pictureURL, ':content_file' => $picture);
         $self->restoreCursor;
-            
+        $self->{items}->markToBeAdded($picture);            
         return ($self->transformPicturePath($picture), $picture);
     }
 

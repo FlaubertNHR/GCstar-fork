@@ -279,7 +279,9 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Télécharger',
         'PanelSearchTip' => 'Rechercher les informations concernant l\'élément dont le nom a été saisi',
-        'PanelImageTip' => 'Cliquez sur l\'image pour en choisir une autre. Clic droit pour plus d\'options.',
+        'PanelImageTipOpen' => 'Cliquez sur l\'image pour en choisir une autre.',
+        'PanelImageTipView' => 'Cliquez sur l\'image pour la voir en taille réelle.',
+        'PanelImageTipMenu' => ' Clic droit pour plus d\'options.',
         'PanelImageTitle' => 'Sélectionnez une image',
         'PanelSelectFileTitle' => 'Sélectionnez un fichier',
 
@@ -293,6 +295,8 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Changer la date',
         'PanelNobody' => 'Personne',
         'PanelUnknown' => 'Inconnu',
+
+        'PanelIsMaster' => 'Maître',
 
         'PanelLending' => 'Emprunts',
         'PanelBorrower' => 'Emprunteur',

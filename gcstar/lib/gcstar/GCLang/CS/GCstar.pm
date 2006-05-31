@@ -276,7 +276,9 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Stáhnout Informace',
         'PanelSearchTip' => 'Hledá informace o tomto filmu na webu',
-        'PanelImageTip' => 'Pro výběr jiného obrázku klikněte na obrázek. Pod pravým tlačítkem je více voleb.',
+        'PanelImageTipOpen' => 'Pro výběr jiného obrázku klikněte na obrázek.',
+        'PanelImageTipView' => 'Click on the picture to view it in real size.',
+        'PanelImageTipMenu' => ' Pod pravým tlačítkem je více voleb.',
         'PanelImageTitle' => 'Vyberte obrázek',
         'PanelSelectFileTitle' => 'Vyberte soubor',
 
@@ -290,6 +292,8 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Vyberte datum',
         'PanelNobody' => 'Nikomu',
         'PanelUnknown' => 'Neznámo',
+
+        'PanelIsMaster' => 'Is master',
 
         'PanelLending' => 'Zápůjčky',
         'PanelBorrower' => 'Dlužník',
