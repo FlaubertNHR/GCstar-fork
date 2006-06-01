@@ -1724,8 +1724,8 @@ use strict;
 
     sub setValue
     {
-        my ($self, $text) = @_;
-        $self->{value} = $text;
+        my ($self, $value) = @_;
+        $self->{value} = $value;
  
         foreach (@{$self->{labels}})
         {
@@ -1734,7 +1734,17 @@ use strict;
         }
 
         $self->{labels} = [];
-        my @lines = split m/,/, $text;
+        my @lines;
+        if (ref($value) eq 'HASH')
+        {
+            @lines = @{$value->{line}};
+            print "Got 1 @lines";
+        }
+        else
+        {
+            @lines = split m/,/, $value;
+            print "Got 2 @lines";
+        }
         if ($#lines < 0)
         {
             $self->hide_all;
@@ -1744,7 +1754,15 @@ use strict;
         $self->resize($#lines + 1 + $self->{firstRow}, $self->{number});
         foreach (@lines)
         {
-            my @cols = split m/;/, $_;
+            my @cols;
+            if (ref($value) eq 'HASH')
+            {
+                @cols = @{$_->{col}};
+            }
+            else
+            {
+                @cols = split m/;/, $_;
+            }
             my $j = 0;
             for my $col(@cols)
             {

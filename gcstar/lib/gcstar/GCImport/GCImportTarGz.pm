@@ -104,7 +104,7 @@ use GCImport::GCImportBase;
         chdir $tmpDir;
         my $tar = Archive::Tar->new($tarFilename);
         $tar->extract;
-        my $listFile = './list.gcs';
+        my $listFile = './collection.gcs';
         
         my $loader = new GCItems($self->{options}->{parent});
         

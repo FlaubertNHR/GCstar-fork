@@ -66,7 +66,7 @@ use GCExport::GCExportBase;
         #$self->{original} =~ s/\\/\//g if ($^O =~ /win32/i);
         $self->{origDir} = dirname($self->{original});
         
-        my $listFile = 'list.gcs';
+        my $listFile = 'collection.gcs';
         my $baseDir = 'tmp_items_tar_gz';
         my $imagesSubDir = 'images';
         my $imageDir = $baseDir.'/'.$imagesSubDir;
