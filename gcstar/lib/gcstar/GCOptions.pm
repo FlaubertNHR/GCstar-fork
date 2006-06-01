@@ -1503,14 +1503,15 @@ useRelativePaths=0
     sub createContent
     {
         my ($self, $items, $model) = @_;
-    
-        my @children = $self->vbox->get_children;
-        foreach (@children)
+
+        if ($self->{tabs})
         {
-            $self->vbox->remove($_);
-            $_->destroy;
+            $self->vbox->remove($self->{hboxActions});
+            $self->{hboxActions}->destroy;
+            $self->vbox->remove($self->{tabs});
+            $self->{tabs}->destroy;
         }
-    
+
         $self->{fieldsInfo} = $items->getDisplayedInfo;
         $self->{fields} = $items->getFieldsCopy;
         
@@ -1590,8 +1591,8 @@ useRelativePaths=0
     {
         my $self = shift;
         
-		my $myTabs = Gtk2::Notebook->new();
-		$myTabs->set_border_width(12);
+        $self->{tabs} = Gtk2::Notebook->new();
+        $self->{tabs}->set_border_width(12);
 
         foreach (@{$self->{fieldsInfo}})
         {
@@ -1602,18 +1603,18 @@ useRelativePaths=0
             my $vbox = new Gtk2::VBox(0,0);
             $self->initBox($vbox, $_->{items});
             $frame->add($vbox);
-            $myTabs->append_page($frame, $_->{title});
+            $self->{tabs}->append_page($frame, $_->{title});
         }
 		
-		my $hboxActions = new Gtk2::HBox(0,0);
+		$self->{hboxActions} = new Gtk2::HBox(0,0);
 		my $allButton = new Gtk2::Button($self->{lang}->{DisplayOptionsAll});
 		$allButton->signal_connect( clicked => sub {
 		  $self->selectAll;
 		});
-		$hboxActions->pack_end($allButton,1,0,20);
+		$self->{hboxActions}->pack_end($allButton,1,0,20);
 		
-		$self->vbox->pack_start($myTabs, 1, 1, 2);
-        $self->vbox->pack_start($hboxActions, 0, 0, 10);
+		$self->vbox->pack_start($self->{tabs}, 1, 1, 2);
+        $self->vbox->pack_start($self->{hboxActions}, 0, 0, 10);
     }
 }
 

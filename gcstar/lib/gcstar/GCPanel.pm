@@ -1125,7 +1125,7 @@ use strict;
         {
             $widget = new GCHistoryText;
         }
-        elsif ($info->{type} eq 'menu list')
+        elsif ($info->{type} eq 'options')
         {
             $info->{values} = $info->{value} if !$info->{values};
             if ($info->{value} eq $self->{parent}->{items}->{borrowerField})

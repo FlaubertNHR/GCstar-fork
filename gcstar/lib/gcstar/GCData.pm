@@ -24,8 +24,6 @@ package GCData;
 
 use strict;
 
-#use GCDisplay;
-
 {
     package GCItems;
 
@@ -1005,7 +1003,7 @@ use strict;
             my $xs = XML::Simple->new;
             $collection = $xs->XMLin($gcs, KeyAttr => [],
                                      SuppressEmpty => '',
-                                     ForceArray => ['item'],
+                                     ForceArray => ['item', 'line', 'col'],
                                      SuppressEmpty => '');
         };
         if ($@)
@@ -1103,36 +1101,34 @@ use strict;
             return 0;
         }
         
-        binmode(DATA, ':utf8' );
-
-        printf DATA '<?xml version="1.0" encoding="UTF-8"?>
-<collection type="%s" items="%d">
-',
-                    $self->{model}->getName,
-                    $self->{nbItems};
-
-        my $line;
+        binmode(DATA, ':utf8');
         my $i;
         for ($i = 0; $i < $self->{nbItems}; $i++)
         {
-            $line = " <item>\n";
             #Perform the transformation for each image value
-            #my $pic;
             foreach my $pic(@{$self->{managedImages}})
             {
                 $self->{itemArray}[$i]->{$pic} 
-                    = $self->{parent}->transformPicturePath($self->{itemArray}[$i]->{$pic})
+                    = $self->{parent}->transformPicturePath($self->{itemArray}[$i]->{$pic});
             }
-            foreach (@{$self->{fields}})
-            {
-                (my $value = $self->{itemArray}[$i]->{$_}) =~ s/&/&amp;/gm;
-                $line .= "  <$_>".$value."</$_>\n";
-            }
-            $line .= " </item>\n";
-
-            printf DATA "$line\n";
         }
-        printf DATA "</collection>\n";
+        
+        my $xs = XML::Simple->new;
+        my $collection = {
+                             'item' => $self->{itemArray}                                            
+                         };
+        my $xmlData = $xs->XMLout($collection,
+                                  NoAttr => 1,
+                                  RootName => '');
+        printf DATA '<?xml version="1.0" encoding="UTF-8"?>
+<collection type="%s" items="%d">
+%s</collection>
+',
+                    $self->{model}->getName,
+                    $self->{nbItems},
+                    $xmlData;
+
+
         close DATA;
         
         return 1;

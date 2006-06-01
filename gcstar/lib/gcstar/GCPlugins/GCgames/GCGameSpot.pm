@@ -53,12 +53,27 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{isName} = 1;
             }
         }
+        elsif ($self->{parsingTips})
+        {
+            if ($tagname eq 'div')
+            {
+                $self->{isSection} = 1
+                    if $attr->{class} eq 'pt10 pl5 pr5 pb5 cb';
+            }
+            elsif ($tagname eq 'td')
+            {
+                $self->{isCheat} = 1
+                    if $attr->{class} eq 'w50p fwb p5';
+                $self->{isDesc} = 1
+                    if $attr->{class} eq 'w50p p5';
+            }
+        }
         else
         {
             if ($tagname eq 'img')
             {
-                $self->{curInfo}->{box} = $attr->{src}
-                    if (! $self->{curInfo}->{box}) && ($attr->{src} =~ /box/);
+                $self->{curInfo}->{boxPicture} = $attr->{src}
+                    if (! $self->{curInfo}->{boxPicture}) && ($attr->{src} =~ /box/);
                 if ($attr->{src} =~ /thumb/)
                 {
                     my $pic = $attr->{src};
@@ -99,6 +114,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             $self->{isGame} = 0
                 if ($tagname eq 'div');
         }
+        elsif ($self->{parsingTips})
+        {
+        }
     }
 
     sub text
@@ -119,6 +137,19 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $origtext =~ /^\s*Release Date:\s*(.*?)\s*$/ms;
                 $self->{itemsList}[$self->{itemIdx}]->{released} = $1;
                 $self->{isDate} = 0;
+            }
+        }
+        elsif ($self->{parsingTips})
+        {
+            if ($self->{isSection})
+            {
+                ($self->{section} = $origtext) =~ s/^\s*//;
+                $self->{section} =~ s/\s*$//;
+                $self->{isSection} = 0;
+            }
+            elsif ($self->{isCheat})
+            {
+                
             }
         }
         else
@@ -179,6 +210,15 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
     } 
 
+    sub getTipsUrl
+    {
+        my $self = shift;
+        
+        my $url = $self->{curInfo}->{$self->{urlField}};
+        $url =~ s/index\.html/hints.html/;
+        return $url;
+    }
+
     sub new
     {
         my $proto = shift;
@@ -197,6 +237,10 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{isDate} = 0;
         $self->{isDesc} = 0;
         $self->{isInfo} = 0;
+        $self->{isCheat} = 0;
+        $self->{isDesc} = 0;
+        $self->{section} = '';
+        $self->{isSection} = 0;
 
         return $self;
     }
@@ -205,6 +249,11 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $html) = @_;
 
+        if ($self->{parsingTips})
+        {
+            $html =~ s|<b>(.*?)</b>|$1|g;
+        }
+            
         return $html;
     }
     

@@ -69,6 +69,18 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
             }
         }
+        elsif ($self->{parsingTips})
+        {
+            if (
+                (($tagname eq 'h2') && ($attr->{class} eq 'simple'))
+                ||
+                (($tagname eq 'div') && ($attr->{class} eq 'desc'))
+               )
+            {
+                $self->{isTip} = 1;
+            }
+            
+        }
         else
         {
             if ($tagname eq 'div')
@@ -76,6 +88,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 if ($attr->{class} eq 'colleft')
                 {
                     $self->{isInfo} = 1;
+                    $self->{is} = '';
                 }
                 elsif ($attr->{class} eq 'titrejeu1')
                 {
@@ -88,8 +101,12 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($tagname eq 'img')
             {
-                $self->{curInfo}->{box} = $attr->{src} if $self->{isBox};
-                $self->{isBox} = 0;
+                if ($self->{isBox})
+                {
+                    $self->{curInfo}->{boxPicture} = $attr->{src}
+                        if $attr->{src} =~ /^http/;
+                    $self->{isBox} = 0;
+                }
                 if ($self->{isScreen})
                 {
                     $attr->{src} =~ /.*?id=([0-9]*)/;
@@ -116,6 +133,9 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             $self->{isGame} = 0
                 if ($tagname eq 'tr');
+        }
+        elsif ($self->{parsingTips})
+        {
         }
         else
         {
@@ -145,6 +165,15 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{isGenre} = 0;
             }
         }
+        elsif ($self->{parsingTips})
+        {
+            if ($self->{isTip})
+            {
+                $self->{curInfo}->{secrets} .= "\n\n" if $self->{curInfo}->{secrets};
+                $self->{curInfo}->{secrets} .= $origtext;
+                $self->{isTip} = 0;
+            }
+        }
         else
         {
             if ($self->{isInfo})
@@ -162,13 +191,22 @@ use GCPlugins::GCgames::GCgamesCommon;
                 if ($self->{is} eq 'players')
                 {
                     $origtext =~ s/Exclusivement Solo/1/;
-                    $origtext =~ s/\s*joueur\s//i;
+                    $origtext =~ s/\s*joueurs?//i;
                 }
                 $self->{curInfo}->{$self->{is}} = $origtext;
                 $self->{is} = '';
             }
         }
     } 
+
+    sub getTipsUrl
+    {
+        my $self = shift;
+        
+        my $url = $self->{curInfo}->{$self->{urlField}};
+        $url =~ s/fiche-/astuce-/;
+        return $url;
+    }
 
     sub new
     {
@@ -191,9 +229,37 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{isInfo} = 0;
         $self->{isBox} = 0;
         $self->{isScreen} = 0;
+        $self->{isTip} = 0;
         $self->{is} = '';
 
+        $self->{key} = {
+                        b => 'Bas',
+                        h => 'Haut',
+                        g => 'Gauche',
+                        d => 'Droite'
+                       };
+
         return $self;
+    }
+
+    sub toKey
+    {
+        my ($self, $value) = @_;
+        
+        if (length($value) <= 2)
+        {
+            $value = substr($value, 0, 1);
+        }
+        elsif ($value =~ /_/)
+        {
+            $value =~ s/(.)_(.)/$self->{key}->{$1}.'-'.$self->{key}->{$2}/ge;
+        }
+        else
+        {
+            $value = ucfirst $value;            
+        }
+        
+        return $value;
     }
 
     sub preProcess
@@ -203,6 +269,11 @@ use GCPlugins::GCgames::GCgamesCommon;
         if ($self->{parsingList})
         {
             $html =~ s|<br />|, |;
+        }
+        elsif ($self->{parsingTips})
+        {
+            $html =~ s|<b>(.*?)</b>|$1|g;
+            $html =~ s|<img src='http://www\.jeuxvideo\.fr/style/img/man/bt_([a-z_]*)\.gif' align='absmiddle'>|$self->toKey($1)|ge;
         }
 
         return $html;

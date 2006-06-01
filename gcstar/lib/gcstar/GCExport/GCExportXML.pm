@@ -95,7 +95,7 @@ use GCExport::GCExportBase;
         return [
             {
                 name => 'models',
-                type => 'menu list',
+                type => 'options',
                 label => 'Models',
                 default => 'UseModel',
                 valuesList => 'UseModel,UseFile'.$self->{modelsFiles}

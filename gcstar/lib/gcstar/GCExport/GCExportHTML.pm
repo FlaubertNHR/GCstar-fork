@@ -89,7 +89,7 @@ use GCExport::GCExportBase;
         return [
         {
             name => 'fileExport',
-            type => 'menu list',
+            type => 'options',
             label => 'FileTemplate',
             default => 'Tian',
             valuesList => $self->{modelsFiles},

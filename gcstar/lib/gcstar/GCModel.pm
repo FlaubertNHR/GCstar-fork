@@ -118,7 +118,7 @@ use GCPlugins;
         push @{$self->{fields}}, (
             {
                 value => 'borrower',
-                type => 'menu list',
+                type => 'options',
                 label => 'PanelBorrower',
                 init => 'none',
                 group => 'lending',

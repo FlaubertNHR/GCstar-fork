@@ -687,12 +687,14 @@ use Gtk2;
     sub transformPicturePath
     {
         my ($self, $path, $file) = @_;
-        
+
         return '' if !$path;
         $file = $self->{options}->file if !$file;
+        $path = GCUtils::getDisplayedImage($path, '', $file);
         my $dir = undef;
         $dir = dirname($file) if $file;
-        return File::Spec->rel2abs($path,$dir) if !$self->{options}->useRelativePaths;
+        return File::Spec->rel2abs($path,$dir)
+            if !$self->{options}->useRelativePaths;
         return File::Spec->abs2rel($path,$dir);
     }
 

@@ -73,7 +73,7 @@ use GCImport::GCImportBase;
         return [
             {
                 name => 'plugin',
-                type => 'menu list',
+                type => 'options',
                 label => 'Plugin',
                 valuesList => $pluginsList
             },

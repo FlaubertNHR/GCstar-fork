@@ -33,6 +33,7 @@ use GCPlugins::GCPluginsBase;
     package GCPlugins::GCgames::GCgamesPluginsBase;
 
     use base qw(GCPluginParser);
+    use HTML::Entities;
     
     sub new
     {
@@ -42,6 +43,39 @@ use GCPlugins::GCPluginsBase;
         bless ($self, $class);
         return $self;
     }    
+    
+    sub getTipsUrl
+    {
+        my $self = shift;
+        
+        return '';
+    }
+    
+    sub getTips
+    {
+        my $self = shift;
+        my $url = $self->getTipsUrl;
+        if ($url)
+        {
+            $self->{parsingTips} = 1;
+            my $html = $self->loadPage($url);
+            $html = $self->preProcess($html);
+            decode_entities($html);
+            $self->{inside} = undef;
+            $self->parse($html);
+            $self->{parsingTips} = 0;
+        }
+    }
+    
+    sub getItemInfo
+    {
+        my $self = shift;
+
+        $self->SUPER::getItemInfo;
+        $self->getTips;
+        
+        return $self->{curInfo};
+    }
     
 }
 

@@ -13,7 +13,7 @@
 		<fields>
 			<id>id</id>
 			<title>name</title>
-			<cover>box</cover>
+			<cover>boxPicture</cover>
 			<url>web</url>
 			<results>
 				<field>name</field>
@@ -52,7 +52,7 @@
 				init="NewItem"
 				group="info"
 				imported="true"/>
-		<field value="box"
+		<field value="boxPicture"
 				type="image"
 				label="Box"
 				init=""
@@ -151,7 +151,7 @@
 				label="Secrets"
 				init=""
 				group="tips"
-				imported="false"/>
+				imported="true"/>
 	</fields>
 
 	
@@ -179,7 +179,7 @@
 				<item type="tab" value="info" title="General">
 					<item type="line">
 						<item type="box">
-							<item type="value" for="box" width="200" height="200"/>
+							<item type="value" for="boxPicture" width="200" height="200"/>
 						</item>
 						<item type="frame" title="Information" rows="5" cols="5">
 							<item type="label" for="platform" row="0" col="0"/>

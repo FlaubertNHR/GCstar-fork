@@ -52,18 +52,63 @@ sub glob
     sub singleList
     {
         my $value = shift;
-        $value =~ s/,*$//;
-        $value =~ s/,([^ ])/, $1/g;
-        return $value;
+        if (ref($value) eq 'HASH')
+        {
+            my $string = '';
+            foreach (@{$value->{line}})
+            {
+                $string .= $_->{col}->[0].', ';
+            }
+            $string =~ s/ \(\)//g;
+            $string =~ s/, $//;
+            return $string;
+        }
+        else
+        {
+            $value =~ s/,*$//;
+            $value =~ s/,([^ ])/, $1/g;
+            return $value;
+        }
     }
-
+    
     sub doubleList
     {
         my $value = shift;
-        $value =~ s/;(.*?)(,|$)/ ($1)$2/g;
-        $value =~ s/,([^ ])/, $1/g;
-        $value =~ s/ \(\)//g;
-        return $value;
+        if (ref($value) eq 'HASH')
+        {
+            my $string = '';
+            foreach (@{$value->{line}})
+            {
+                $string .= $_->{col}->[0].' ('.$_->{col}->[1].'), ';
+            }
+            $string =~ s/ \(\)//g;
+            $string =~ s/, $//;
+            return $string;
+        }
+        else
+        {
+            $value =~ s/;(.*?)(,|$)/ ($1)$2/g;
+            $value =~ s/,([^ ])/, $1/g;
+            $value =~ s/ \(\)//g;
+            return $value;
+        }
+    }
+    
+    sub multipleList
+    {
+        my ($value, $number) = @_;
+        
+        $number = 2 if $number =~ /double/;
+        
+        if ($number == 2)
+        {
+            return doubleList($value);
+        }
+        else
+        {
+            #We only return the first column of each line in a string
+            return singleList($value);
+        }
     }
     
     sub wrapText
@@ -259,10 +304,6 @@ use File::Basename;
 sub getDisplayedImage
 {
     my ($displayedImage, $default, $file) = @_;
-#    if (File::Spec->file_name_is_absolute($displayedImage))
-#    {
-#        $displayedImage = $default; # if (! -e $displayedImage);
-#    }
     if (!File::Spec->file_name_is_absolute($displayedImage))
     {
         my $dir;

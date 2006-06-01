@@ -425,7 +425,7 @@ use Gtk2;
                     {
                         $self->{$field} = new GCHistoryText;
                     }
-                    elsif ($fieldsInfo->{$field}->{type} eq 'menu list')
+                    elsif ($fieldsInfo->{$field}->{type} eq 'options')
                     {
                         $self->{$field} = new GCMenuList;
                         $self->{$field}->setValues($model->getValues($fieldsInfo->{$field}->{'values'}), $fieldsInfo->{$field}->{separator});

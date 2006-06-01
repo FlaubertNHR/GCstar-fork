@@ -205,7 +205,7 @@ use GCDialogs;
             elsif ( ($type eq 'short text') || 
                       ($type eq 'long text') ||
                       ($type eq 'number') ||
-                      ($type eq 'menu list') ||
+                      ($type eq 'options') ||
                       ($type eq 'file'))
             {
                 my $labelWidget = Gtk2::Label->new($label);
@@ -232,7 +232,7 @@ use GCDialogs;
                 {
                     $widget = new GCFile($self, $label, 'open');
                 }
-                elsif ($type eq 'menu list')
+                elsif ($type eq 'options')
                 {
                     $widget = new GCMenuList;
                     my @valuesList;

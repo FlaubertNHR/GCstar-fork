@@ -950,25 +950,44 @@ use strict;
     sub getValue
     {
         my $self = shift;
-        my $result = '';
+        my $result = {
+                        line => []
+                     };
 
         foreach (@{$self->{list}->{data}})
         {
+            my $cols = {
+                          col => []
+                       };
             foreach my $value(@{$_})
             {
-                $result .= $value.';'
+                push @{$cols->{col}}, $value;
             }
-            $result =~ s/;$/,/;
+            push @{$result->{line}}, $cols;
         }
-
-        $result =~ s/,$//;
         
         my $formated = shift;
         if ($formated)
         {
-            $result =~ s/;(.*?)(,|$)/$2/g;
-            $result =~ s/,([^ ])/, $1/g;
+            $result = GCPreProcess::multipleList($result, $self->{number});
+#            if ($self->{number} == 2)
+#            {
+#                $result = GCPreProcess::doubleList($result);
+#            }
+#            else
+#            {
+#                #We only return the first column of each line in a string
+#                $result = GCPreProcess::singleList($result);
+#            }
+#            my $string = '';
+#            foreach (@{$result->{line}})
+#            {
+#                $string .= $_->{col}->[0].', ';
+#            }
+#            $string =~ s/, $//;
+#            $result = $string;
         }
+        
         
         return $result;
     }
@@ -978,11 +997,19 @@ use strict;
         my ($self, $value) = @_;
 
         @{$self->{list}->{data}} = ();
-        my @values = split m/,/, $value;
-        foreach (@values)
+        if (ref($value) eq 'HASH')
         {
-            my @items = split m/;/;
-            push @{$self->{list}->{data}}, \@items;
+            push @{$self->{list}->{data}}, $_->{col}
+                foreach (@{$value->{line}})
+        }
+        else
+        {
+            my @values = split m/,/, $value;
+            foreach (@values)
+            {
+                my @items = split m/;/;
+                push @{$self->{list}->{data}}, \@items;
+            }
         }
     }
     
@@ -1009,16 +1036,33 @@ use strict;
         my $self = shift;
         return if $self->{readonly};
         my $value = (scalar @_) ? shift : $self->getValue;
-        my @values = split /,/, $value;
 
-        foreach (@values)
+        my $i;
+        if (ref($value) eq 'HASH')
         {
-            my @items = split m/;/;
-            my $i = 0;
-            foreach my $item(@items)
+            foreach (@{$value->{line}})
             {
-                $self->{entries}->[$i]->addHistory($item);
-                $i++;
+                $i = 0;
+                foreach my $item(@{$_->{col}})
+                {
+                    $self->{entries}->[$i]->addHistory($item);
+                    $i++;                   
+                }
+            }
+        }
+        else
+        {
+            my @values = split m/,/, $value;
+            foreach (@values)
+            {
+                my @items = split m/;/;
+                $i = 0;
+                foreach my $item(@items)
+                {
+                    $self->{entries}->[$i]->addHistory($item);
+                    $i++;
+                }
+                #push @{$self->{list}->{data}}, \@items;
             }
         }
     }

@@ -762,6 +762,14 @@ use strict;
         
         $self->{serieField} = $self->{preferences}->groupBy;
         $self->{rankField} = $self->{preferences}->orderBy;
+        if ($parent->{items}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
+        {
+            $self->{isRankNumeric} = 1;
+        }
+        else
+        {
+            $self->{isRankNumeric} = 0;
+        }
         $self->{titleField} = $parent->{items}->{titleField};
         $self->{borrowerField} = $parent->{items}->{borrowerField};
         
@@ -1108,7 +1116,11 @@ use strict;
         # Add all the items without master
         foreach my $collection(keys %{$self->{waiting}})
         {
-            foreach my $childRank (sort {$a <=> $b} keys( %{ $self->{waiting}->{$collection} } ))
+            sub compare
+            {
+                return $self->compareItems($a, $b);
+            }
+            foreach my $childRank (sort compare keys( %{ $self->{waiting}->{$collection} } ))
             {
                 foreach my $childInfo(@{$self->{waiting}->{$collection}->{$childRank}})
                 {
@@ -1125,7 +1137,10 @@ use strict;
         my ($self, $value, $field) = @_;
         
         my $newValue = $value;
-        $newValue =~ s/;.*?(,|$)/$1/g if $self->{parent}->{items}->{fieldsInfo}->{$field}->{type} eq 'double list';
+        my $type = $self->{parent}->{items}->{fieldsInfo}->{$field}->{type};
+        #$newValue =~ s/;.*?(,|$)/$1/g if $self->{parent}->{items}->{fieldsInfo}->{$field}->{type} eq 'double list';
+
+        $newValue = GCPreProcess::multipleList($newValue, $type) if $type =~ /list/;
         $newValue =~ s/,*$//;
         $newValue =~ s/,([^ ])/, $1/g;
         $newValue = $self->{parent}->transformTitle($newValue) if $field eq $self->{titleField};
@@ -1199,7 +1214,14 @@ use strict;
         my $nextIter = $self->{model}->iter_nth_child($master, 0);
         while ($nextIter)
         {
-            last if $self->getIterRank($nextIter) > $rank;
+            if ($self->{isRankNumeric})
+            {
+                last if $self->getIterRank($nextIter) > $rank;
+            }
+            else
+            {
+                last if $self->getIterRank($nextIter) gt $rank;
+            }
             $nextIter = $self->{model}->iter_next($nextIter);
         }
         my $childIter;
@@ -1225,6 +1247,22 @@ use strict;
             $master = $self->{model}->iter_next($master);
         }
         return $master;
+    }
+
+    sub compareItems
+    {
+        my ($self, $a, $b) = @_;
+    
+        use locale;
+
+        if ($self->{isRankNumeric})
+        {
+            return $a <=> $b;
+        }
+        else
+        {
+            return $a cmp $b;
+        }
     }
 
     sub addItem
@@ -1282,7 +1320,11 @@ use strict;
             my $iter = $self->{model}->append(undef);
             $self->{alreadyInserted}->{$collection} = $self->{model}->get_path($iter)->to_string;
             $self->{model}->set($iter, @data);
-            foreach my $childRank(sort {$a <=> $b} keys %{$self->{waiting}->{$collection}})
+            sub compare
+            {
+                return $self->compareItems($a, $b);
+            }
+            foreach my $childRank(sort compare keys %{$self->{waiting}->{$collection}})
             {
                 foreach my $childInfo(@{$self->{waiting}->{$collection}->{$childRank}})
                 {

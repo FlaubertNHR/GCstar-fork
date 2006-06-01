@@ -81,7 +81,7 @@ use strict;
             my $filtersInfo = $self->{filtersInfo}->{$_};
             next if !$filtersInfo;
             
-            if ($fieldsInfo->{$_}->{type} eq 'menu list')
+            if ($fieldsInfo->{$_}->{type} eq 'options')
             {
                 foreach my $valueInfo(@{$self->{model}->getValues($fieldsInfo->{$_}->{'values'})})
                 {
@@ -209,7 +209,7 @@ use strict;
                     });
                 }
             }
-            elsif ($fieldsInfo->{$field}->{type} eq 'menu list')
+            elsif ($fieldsInfo->{$field}->{type} eq 'options')
             {
                 $self->{dynamicFilters}->{$field} = 1
                     if $field eq $self->{parent}->{items}->{borrowerField};
