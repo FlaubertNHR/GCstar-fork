@@ -653,11 +653,16 @@ sub loadPlugins
             {
                 $_->set_text('') if $_->get_name eq 'GtkEntry';
             }
-        
+
+            my $fieldsInfo = $self->{parent}->{items}->{fieldsInfo};        
             foreach (keys %{$info})
             {
                 next if $_ eq $self->{parent}->{items}->{urlField};
                 my $tmp = $info->{$_};
+                if ($fieldsInfo->{$_}->{type} =~ /list/)
+                {
+                    $tmp = GCPreProcess::multipleList($tmp, $fieldsInfo->{$_}->{type});
+                }
                 if ($fieldsInfo->{$_}->{values})
                 {
                     $tmp = $self->{parent}->{model}->getDisplayedValue($fieldsInfo->{$_}->{values},

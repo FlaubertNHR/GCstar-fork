@@ -123,7 +123,6 @@ sub glob
         my $lines = $textWidth / $width;
         $lines = 1 if $lines <= 0;
         my $columns = length($text) / $lines;
-        #print "Length : ",length($text),"; TextWidth : $textWidth;  Width : $width; Lines : $lines; ","\n";
         use integer;
         $Text::Wrap::columns = $columns - 5;
         $Text::Wrap::columns = 1 if $Text::Wrap::columns <= 0;
