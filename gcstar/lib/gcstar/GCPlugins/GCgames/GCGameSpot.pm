@@ -31,6 +31,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     package GCPlugins::GCgames::GCPluginGameSpot;
 
     use base 'GCPlugins::GCgames::GCgamesPluginsBase';
+    use Text::Wrap;
 
     sub start
     {
@@ -57,8 +58,17 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ($tagname eq 'div')
             {
-                $self->{isSection} = 1
-                    if $attr->{class} eq 'pt10 pl5 pr5 pb5 cb';
+                if ($attr->{class} eq 'module_head')
+                {
+                    $self->{section} = '';
+                    $self->{isSection} = 1;
+                }
+                if ($attr->{class} eq 'tar p5')
+                {
+                    # To be sure we don't get extra data
+                    $self->{section} = '';
+                    $self->{isSection} = 0;
+                }
             }
             elsif ($tagname eq 'td')
             {
@@ -141,15 +151,49 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
-            if ($self->{isSection})
+            if (($self->{isSection}) && $self->{inside}->{h2})
             {
-                ($self->{section} = $origtext) =~ s/^\s*//;
-                $self->{section} =~ s/\s*$//;
+                $self->{section} = 'Codes' if $origtext =~ /Cheat Codes$/;    
+                $self->{section} = 'Secrets' if $origtext =~ /Secrets$/;    
+                $self->{section} = 'Unlockables' if $origtext =~ /Unlockables$/;    
+                $self->{curInfo}->{code} = {line => []} if $self->{section} eq 'Codes';
+                $self->{curInfo}->{unlockable} = {line => []} if $self->{section} eq 'Unlockables';
                 $self->{isSection} = 0;
             }
-            elsif ($self->{isCheat})
+            elsif (($self->{section} eq 'Codes') || ($self->{section} eq 'Unlockables'))
             {
+                $origtext =~ s/^\s*//;
+                $origtext =~ s/\s*$//;
+                $Text::Wrap::columns = 80;
+                $origtext = Text::Wrap::wrap('', '', $origtext);
                 
+                if ($self->{isCheat})
+                {
+                    $self->{tmpCheatLine} = {col => []};
+                    push @{$self->{tmpCheatLine}->{col}}, $origtext;
+                    $self->{isCheat} = 0;
+                }
+                elsif ($self->{isDesc})
+                {
+                    push @{$self->{tmpCheatLine}->{col}}, $origtext;
+                    if ($self->{section} eq 'Codes')
+                    {
+                        push @{$self->{curInfo}->{code}->{line}}, $self->{tmpCheatLine};
+                    }
+                    else
+                    {
+                        push @{$self->{curInfo}->{unlockable}->{line}}, $self->{tmpCheatLine};
+                    }
+                    $self->{isDesc} = 0;
+                }
+            }
+            elsif ($self->{section} eq 'Secrets')
+            {
+                $origtext =~ s/^\s*//;
+                $origtext =~ s/\s*$//;
+                return if !$origtext;
+                $self->{curInfo}->{secrets} .= "\n\n" if $self->{curInfo}->{secrets};
+                $self->{curInfo}->{secrets} .= $origtext;
             }
         }
         else

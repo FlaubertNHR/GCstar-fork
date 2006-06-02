@@ -145,7 +145,15 @@
 				label2="Effect"
 				init=""
 				group="tips"
-				imported="false"/>
+				imported="true"/>
+		<field value="unlockable"
+				type="double list"
+				label="Unlockables"
+				label1="Unlockable"
+				label2="HowTo"
+				init=""
+				group="tips"
+				imported="true"/>
 		<field value="secrets"
 				type="long text"
 				label="Secrets"
@@ -220,7 +228,12 @@
 					</item>
 				</item>
 				<item type="tab" value="tips" title="Tips">
-					<item type="value" for="code" expand="true"/>
+					<item type="expander" title="Codes">
+						<item type="value" for="code" expand="true"/>
+					</item>
+					<item type="expander" title="Unlockables">
+						<item type="value" for="unlockable" expand="true"/>
+					</item>
 					<item type="label" for="secrets"/>
 					<item type="value" for="secrets" expand="true"/>
 				</item>
