@@ -584,7 +584,7 @@ use strict;
         my $hboxMargins = new Gtk2::HBox(0,0);
         $hboxMargins->pack_start($self->{inBox}, 1, 1, 50);
         $self->{mainBox} = new Gtk2::EventBox;
-        $self->{mainBox}->modify_bg('normal', $self->{styles}->{page}->{bg});
+        $self->{mainBox}->modify_bg('normal', $self->{styles}->{page}->{bgColor});
         $self->{mainBox}->add($hboxMargins);
 
         my $realMain = new Gtk2::VBox(0,0);
@@ -628,7 +628,7 @@ use strict;
         close STYLE;
         foreach (keys %{$self->{styles}})
         {
-            $self->{styles}->{$_}->{bg} = Gtk2::Gdk::Color->parse($self->{styles}->{$_}->{bg});
+            $self->{styles}->{$_}->{bgColor} = Gtk2::Gdk::Color->parse($self->{styles}->{$_}->{bg});
             $self->{styles}->{$_}->{style} = $self->{styles}->{$_}->{style}
                                            . " foreground='".$self->{styles}->{$_}->{color}."'";
         }
@@ -668,7 +668,7 @@ use strict;
         my ($self, $info) = @_;
         
         my $label = $self->{model}->getDisplayedText($info->{label});
-        my $widget = new GCColorLabel($self->{styles}->{label}->{bg});
+        my $widget = new GCColorLabel($self->{styles}->{label}->{bgColor});
         $widget->set_selectable(0);
         $widget->set_alignment(0,0.5);
         $widget->set_padding(5,5);
@@ -681,9 +681,9 @@ use strict;
     {
         my ($self, $widget, $name, $style) = @_;
         $self->{style}->{$name} = $style;
-        if ($self->{styles}->{$style}->{bg})
+        if ($self->{styles}->{$style}->{bgColor})
         {
-            $widget->modify_bg('normal', $self->{styles}->{$style}->{bg});
+            $widget->modify_bg('normal', $self->{styles}->{$style}->{bgColor});
         }
 
         if ($widget->isa('GCColorLabel') || $widget->isa('GCColorText'))
@@ -701,7 +701,7 @@ use strict;
         
         if (($info->{type} eq 'long text') || ($info->{type} eq 'text list'))
         {
-            $widget = new GCColorText($self->{styles}->{field}->{bg}, 0);
+            $widget = new GCColorText($self->{styles}->{field}->{bgColor}, 0);
             $self->{style}->{$info->{value}} = 'field';
         }
         elsif ($info->{type} eq 'image')
@@ -744,7 +744,7 @@ use strict;
             {
                 $self->{prepare}->{$info->{value}} = 'prepareBorrower';
             }
-            $widget = new GCColorLabel($self->{styles}->{field}->{bg}, $listType);
+            $widget = new GCColorLabel($self->{styles}->{field}->{bgColor}, $listType);
             $widget->set_alignment(0,0.5);
             $self->{style}->{$info->{value}} = 'field';
             $widget->set_selectable(0);
@@ -764,7 +764,7 @@ use strict;
         {
             my $style = $info->{style};
             $style = 'field' if !$style;
-            $widget = new GCColorText($self->{styles}->{$style}->{bg}, 0);
+            $widget = new GCColorText($self->{styles}->{$style}->{bgColor}, 0);
             $widget->{name} = $self->{$field}->{name};
             $self->{$field} = $widget;
         }
