@@ -877,6 +877,14 @@ use strict;
         $self->{list} = new Gtk2::SimpleList(@listColumns);
         for $i (0..($number - 1))
         {
+            $self->{list}->set_column_editable($i, 1);
+        }
+        $self->{list}->unset_rows_drag_source;
+        $self->{list}->unset_rows_drag_dest;
+        #($self->{list}->get_column(0)->get_cell_renderers)[0]->set('wrap-mode' => 'word');
+
+        for $i (0..($number - 1))
+        {
             $self->{list}->get_column($i)->set_resizable(1);
         }
         my $scroll = new Gtk2::ScrolledWindow;
@@ -970,22 +978,6 @@ use strict;
         if ($formated)
         {
             $result = GCPreProcess::multipleList($result, $self->{number});
-#            if ($self->{number} == 2)
-#            {
-#                $result = GCPreProcess::doubleList($result);
-#            }
-#            else
-#            {
-#                #We only return the first column of each line in a string
-#                $result = GCPreProcess::singleList($result);
-#            }
-#            my $string = '';
-#            foreach (@{$result->{line}})
-#            {
-#                $string .= $_->{col}->[0].', ';
-#            }
-#            $string =~ s/, $//;
-#            $result = $string;
         }
         
         
@@ -1554,7 +1546,7 @@ use strict;
         my $self  = $class->SUPER::new;
 
         bless ($self, $class);
-    
+
         $self->modify_bg('normal', $color);
         $self->{label} = Gtk2::Label->new;
         $self->{label}->show;
@@ -1704,7 +1696,7 @@ use strict;
         if ($topHeader)
         {
             $self->{firstRow}++;
-            my $top = new GCColorLabel($headerStyle->{bg});
+            my $top = new GCColorLabel($headerStyle->{bgColor});
             $top->set_padding(6,6);
             $top->setMarkup('<span '.$headerStyle->{style}.'>'.$topHeader.'</span>');
             $self->attach($top, 0, $columns, 0, 1, ['expand', 'fill'], 'fill', 0, 0);            
@@ -1712,7 +1704,7 @@ use strict;
         my $i;
         for $i(0..($columns - 1))
         {
-            my $header = new GCColorLabel($headerStyle->{bg});
+            my $header = new GCColorLabel($headerStyle->{bgColor});
             $header->set_padding(6,6);
             $header->setMarkup('<span '.$headerStyle->{style}.'>'.$labels->[$i].'</span>');
             $self->attach($header, $i, $i + 1, $self->{firstRow}, $self->{firstRow} + 1, ['expand', 'fill'], 'fill', 0, 0);
@@ -1766,7 +1758,7 @@ use strict;
             my $j = 0;
             for my $col(@cols)
             {
-                my $label = new GCColorLabel($self->{style}->{bg});
+                my $label = new GCColorLabel($self->{style}->{bgColor});
                 $label->set_padding(6,6);
                 $label->setMarkup('<span '.$self->{style}->{style}.'>'.$col.'</span>');
                 $self->attach($label, $j, $j + 1, $i, $i + 1, ['expand', 'fill'], 'fill', 0, 0);
@@ -1833,78 +1825,68 @@ use strict;
     {
         my ($proto, $color, $height) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new;
+    
+        my $self = $class->SUPER::new;
 
-        bless ($self, $class);
-
-        $self->{label} = new GCColorLabel($color);
+        $self->{text} = new Gtk2::TextView;
+        $self->{text}->set_editable(0);
+        $self->{text}->set_wrap_mode('word');
+        $self->{background} = $color;
+        $self->{text}->modify_base('normal', $color);
+        $self->{text}->modify_bg('normal', $color);
+        $self->{text}->set_border_width($GCUtils::halfMargin);
         $self->set_border_width(0);
         $self->set_shadow_type('none');
         $self->set_policy('automatic', 'automatic');
-        #$self->set_size_request(-1,$height);
-        $self->add_with_viewport($self->{label});
-        $self->child->set_shadow_type('none');      
-        $self->{label}->set_alignment(0,0.5);
-        $self->{label}->set_selectable(0);
-        $self->{label}->set_padding(5,5);
-        $self->{label}->set_justify('fill');
+        $self->add($self->{text});
 
-        #$self->signal_connect('size-allocate' => sub {
-        #        $self->resize;
-        #});
-        #$self->unblockResize;
-        
         my $layout = $self->create_pango_layout('G');
         my (undef, $rect) = $layout->get_pixel_extents;
         $self->{em} = 1.5 * $rect->{height};        
 
-        $self->setHeight($height);
-
+        bless ($self, $class);
         return $self;
     }
 
-    sub blockResize
+    sub getTagFromSpan
     {
-        my $self = shift;
-        $self->signal_handler_disconnect($self->{signalHandler})
-            if $self->{signalHandler};
+        my ($self, $desc) = @_;
+        my @result = (); #('background' => $self->{background});
+        my @keyvalues = split / /, $desc;
+        foreach (@keyvalues)
+        {
+            /([^=]*)=(.*)/;
+            my $key = $1;
+            my $value = $2;
+            $value =~ s/('|")//g;
+            #"'
+            next if $key =~ /=/;
+            push @result, ($key, $value);
+        }
+        return @result;
+        
     }
-
-    sub unblockResize
-    {
-        my $self = shift;
-        Gtk2->main_iteration while (Gtk2->events_pending);
-        $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
-                $self->resize;
-        });
-    }
-
-    sub resize
-    {
-        my $self = shift;
-        return if !$self->visible || $self->{blockResize};
-        (my $text = $self->{text}) =~ s/(<.*?>)(.*?)(<\/.*?>)/$2/gms;
-        my $before = $1;
-        my $after = $3;
-        $text = GCPreProcess::wrapText($self, $text);
-        $self->blockResize;
-        $self->{label}->set_markup($before.$text.$after);
-        $self->unblockResize;
-    }
-
+    
     sub setMarkup
     {
         my ($self, $text) = @_;
         
         $text =~ s/&/&amp;/g;
-        $self->{text} = $text;
         if ($self->{resize})
         {
             $self->resize;
         }
         else
         {
-            $self->{label}->set_markup($text);
+            my $buffer = $self->{text}->get_buffer;
+            $self->{text}->get_buffer->set_text('');
+            $text =~ s|<span ([^>]*?)>([^<]*?)</span>|$2|;
+            if ($self->{spanTag})
+            {
+                $buffer->get('tag-table')->remove($self->{spanTag});
+            }
+            $self->{spanTag} = $buffer->create_tag('span', $self->getTagFromSpan($1));
+            $buffer->insert_with_tags_by_name ($buffer->get_start_iter, $text, 'span');
         }
     }
 
@@ -1919,10 +1901,8 @@ use strict;
     sub setHeight
     {
         my ($self, $height) = @_;
-        $self->blockResize;
         $height =~ s/^([0-9]+)em$/$1*$self->{em}/e;
         $self->set_size_request(-1, $height);
-        $self->unblockResize;
     }
 
     sub AUTOLOAD
@@ -1931,7 +1911,7 @@ use strict;
         my $name = our $AUTOLOAD;
         return if $name =~ /::DESTROY$/;
         $name =~ s/.*?::(.*)/$1/;
-        $self->{label}->$name(@_);
+        $self->{text}->$name(@_);
     }
 }
 
