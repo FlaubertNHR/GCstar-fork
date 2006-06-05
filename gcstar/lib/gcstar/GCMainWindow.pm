@@ -1293,6 +1293,11 @@ use Gtk2;
             $self->{items}->updateCurrentFromPanel($window->{panel});
             $self->{items}->displayInPanel($self->{panel}, $idx);
             $self->{itemsList}->changeCurrent($previous, $new);
+            #Init combo boxes
+            foreach(@{$self->{items}->{fieldsHistory}})
+            {
+                $self->{panel}->{$_}->setValues($window->{panel}->getValues($_));
+            }
         }
 
         my ($width, $height) = $window->get_size;

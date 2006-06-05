@@ -315,7 +315,7 @@ use strict;
     sub addToContainer
     {
         my ($self, $container, $widget, $info) = @_;
-        
+        print "Adding ",$info->{for},"\n";
         if ($container->isa('Gtk2::Notebook'))
         {
             $container->append_page($widget,
@@ -713,9 +713,9 @@ use strict;
         {
             $widget = new GCButton($self->{model}->getDisplayedText($info->{label}));
         }
-        elsif ($info->{type} eq 'triple list')
+        elsif($info->{type} =~ /list$/)
         {
-            my $number = 3;
+            my $number = GCUtils::listNameToNumber($info->{type});
             my @labels;
             for my $i (1..$number)
             {
@@ -724,27 +724,16 @@ use strict;
             $widget = new GCColorTable($number, \@labels,
                                        $self->{styles}->{label},
                                        $self->{styles}->{field},
-                                       $self->{model}->getDisplayedText($info->{label}));
+                                       $self->{model}->getDisplayedText($info->{label}));            
         }
         else
         {
             # See GCColorLabel constructor for the meaning of listType;
-            my $listType = 0;
-            if ($info->{type} eq 'single list')
+            if ($info->{value} eq $self->{data}->{borrowerField})
             {
-                $self->{prepare}->{$info->{value}} = 'prepareSingleList';
-                $listType = 1;
+                $self->{prepare}->{$info->{value}}->{func} = 'prepareBorrower';
             }
-            elsif ($info->{type} eq 'double list')
-            {
-                $self->{prepare}->{$info->{value}} = 'prepareDoubleList';
-                $listType = 2;
-            }
-            elsif ($info->{value} eq $self->{data}->{borrowerField})
-            {
-                $self->{prepare}->{$info->{value}} = 'prepareBorrower';
-            }
-            $widget = new GCColorLabel($self->{styles}->{field}->{bgColor}, $listType);
+            $widget = new GCColorLabel($self->{styles}->{field}->{bgColor});
             $widget->set_alignment(0,0.5);
             $self->{style}->{$info->{value}} = 'field';
             $widget->set_selectable(0);
@@ -764,24 +753,33 @@ use strict;
         {
             my $style = $info->{style};
             $style = 'field' if !$style;
+            $widget->destroy;
             $widget = new GCColorText($self->{styles}->{$style}->{bgColor}, 0);
             $widget->{name} = $self->{$field}->{name};
+            $self->{$field} = $widget;
+        }
+        if ($widget->isa('GCColorTable') && ($info->{flat} eq 'true'))
+        {
+            my $columns = $widget->{number};
+            $widget->destroy;
+            $self->{prepare}->{$field}->{func} = 'prepareMultipleList';
+            $self->{prepare}->{$field}->{extra} = $columns;
+            $widget = new GCColorLabel($self->{styles}->{field}->{bgColor}, $columns);
+            $widget->set_alignment(0,0.5);
+            $self->{style}->{$field} = 'field';
+            $widget->set_selectable(0);
+            $widget->set_padding(5,5);
+            $widget->set_justify('fill');
             $self->{$field} = $widget;
         }
 
         return $widget;
     }
 
-    sub prepareSingleList
+    sub prepareMultipleList
     {
-        my ($self, $value) = @_;
-        return GCPreProcess::singleList($value);
-    }
-
-    sub prepareDoubleList
-    {
-        my ($self, $value) = @_;
-        return GCPreProcess::doubleList($value);
+        my ($self, $value, $extra) = @_;
+        return GCPreProcess::multipleList($value, $extra);
     }
     
     sub prepareBorrower
@@ -804,20 +802,9 @@ use strict;
             my $text = shift;
             $self->{$name.'Value'} = $text;
 
-            if ($self->{fieldsInfo}->{$name}->{type} eq 'image')
+            if (my $func = $self->{prepare}->{$name}->{func})
             {
-                $self->{$name}->setValue($text);
-                return;
-            }
-            elsif ($self->{fieldsInfo}->{$name}->{type} eq 'triple list')
-            {
-                $self->{$name}->setValue($text);
-                return;
-            }
-
-            if (my $func = $self->{prepare}->{$name})
-            {
-                $text = $self->$func($text);
+                $text = $self->$func($text, $self->{prepare}->{$name}->{extra});
             }
             $text = ' ' if ! defined $text;
             if ($self->{displayedValues}->{$name})
@@ -825,10 +812,19 @@ use strict;
                 $text = $self->{model}->getDisplayedValue($self->{displayedValues}->{$name}, $text);
             }
             
-            $self->{$name}->setMarkup("<span ".
-                                       $self->{styles}->{$self->{style}->{$name}}->{style}.
-                                       ">".$text.'</span>')
-                if $self->{$name};
+            if ($self->{$name})
+            {
+                if ($self->{$name}->acceptMarkup)
+                {
+                    $self->{$name}->setMarkup("<span ".
+                                              $self->{styles}->{$self->{style}->{$name}}->{style}.
+                                              ">".$text.'</span>');
+                }
+                else
+                {
+                    $self->{$name}->setValue($text);
+                }
+            }
         }
         else
         {
@@ -1080,22 +1076,20 @@ use strict;
                 $widget = new GCMenuList($self->{model}->getValues($info->{values}), $info->{separator});
             }
         }
-        elsif ($info->{type} =~ /(.*?) list$/)
+        elsif ($info->{type} =~ /list$/)
         {
             my $number;
             my $readonly = 0;
             my @labels;
             $readonly = 1
                 if $info->{value} eq $self->{parent}->{items}->{borrowingsField};
-            if ($1 eq 'single')
+            my $number = GCUtils::listNameToNumber($info->{type});
+            if ($number == 1)
             {
-                $number = 1;
                 @labels = ($self->{model}->getDisplayedText($info->{label}));
             }
             else
             {
-                $number = 2 if $1 eq 'double';
-                $number = 3 if $1 eq 'triple';
                 for my $i (1..$number)
                 {
                     push @labels, $self->{model}->getDisplayedText($info->{'label'.$i});

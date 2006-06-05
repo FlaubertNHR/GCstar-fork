@@ -445,7 +445,7 @@
 						<item type="label" for="age" row="4" col="0"/>
 						<item type="value" for="age" row="4" col="1" expand="true" values="ages"/>
 						<item type="label" for="genre" row="5" col="0"/>
-						<item type="value" for="genre" row="5" col="1" expand="true"/>
+						<item type="value" for="genre" flat="true" row="5" col="1" expand="true"/>
 					</item>
 				</item>
 			</item>
@@ -467,9 +467,9 @@
 						<item type="label" for="serie" row="2" col="0"/>
 						<item type="value" for="serie" row="2" col="1" expand="true"/>
 						<item type="label" for="audio" row="3" col="0"/>
-						<item type="value" for="audio" row="3" col="1" expand="true"/>
+						<item type="value" for="audio" flat="true" row="3" col="1" expand="true"/>
 						<item type="label" for="subt" row="4" col="0"/>
-						<item type="value" for="subt" row="4" col="1" expand="true"/>
+						<item type="value" for="subt" flat="true" row="4" col="1" expand="true"/>
 						<item type="label" for="video" row="5" col="0"/>
 						<item type="value" for="video" row="5" col="1" expand="true"/>
 					</item>

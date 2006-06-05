@@ -215,12 +215,6 @@
 						<item type="label" for="location" row="2" col="0"/>
 						<item type="value" for="location" row="2" col="1"/>
 					</item>
-<!--					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
-						<item type="line" expand="true">
-							<item type="value" for="audio" expand="true"/>
-							<item type="value" for="subt" expand="true"/>
-						</item>
-</item>-->
 					<item type="table" rows="2" cols="2">
 						<item type="label" label="Screenshots" row="0" col="0" colspan="2" expand="true"/>
 						<item type="value" for="screenshot1" row="1" col="0" width="200" height="150"/>
@@ -257,6 +251,42 @@
 			<item type="line">
 				<item type="value" for="web" expand="true"/>
 				<item type="special" for="deleteButton" expand="true"/>
+			</item>
+		</panel>
+		
+		<panel name="readonly" label="PanelReadOnly" editable="false">
+			<item type="table" row="2" col="3">
+				<item type="value" for="name" style="header" row="0" col="0" colspan="3" expand="true"/>
+				<item type="box" row="1" col="0" width="100" expand="false" style="page"/>
+				<item type="value" for="platform" style="subheader" row="1" col="1" expand="true"/>
+				<item type="box" row="1" col="2" width="100" expand="false" style="box">
+					<item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
+					<item type="value" for="editor" style="box" nomargin="true"/>
+				</item>
+			</item>
+			<item type="line">
+				<item type="box" width="150" style="page">
+					<item type="value" for="boxPicture"/>
+				</item>
+				<item type="box" expand="true">
+					<item type="table" row="5" col="2" expand="true">
+						<item type="label" for="genre" row="0" col="0"/>
+						<item type="value" for="genre" flat="true" row="0" col="1" expand="true"/>
+						<item type="label" for="players" row="1" col="0"/>
+						<item type="value" for="players" row="1" col="1" expand="true"/>
+						<item type="label" for="released" row="2" col="0"/>
+						<item type="value" for="released" row="2" col="1" expand="true"/>
+						<item type="label" for="completion" row="3" col="0"/>
+						<item type="value" for="completion" row="3" col="1" expand="true"/>
+						<item type="label" for="location" row="4" col="0"/>
+						<item type="value" for="location" row="4" col="1" expand="true"/>
+					</item>
+				</item>
+			</item>
+			<item type="value" for="description" height="5em"/>
+			<item type="table" row="1" col="2" expand="true">
+				<item type="value" for="screenshot1" row="0" col="0"/>
+				<item type="value" for="screenshot2" row="0" col="1"/>
 			</item>
 		</panel>
 	</panels>

@@ -44,6 +44,16 @@ sub glob
     return glob "$pattern";
 }
 
+sub listNameToNumber
+{
+    my $value = shift;
+    
+    return 1 if $value =~ /single/;
+    return 2 if $value =~ /double/;
+    return 3 if $value =~ /triple/;
+    return 0;
+}
+
 {
     package GCPreProcess;
 
@@ -97,9 +107,9 @@ sub glob
     sub multipleList
     {
         my ($value, $number) = @_;
-        
-        $number = 2 if $number =~ /double/;
-        
+
+        $number = GCUtils::listNameToNumber($number) if $number !~ /^[0-9]+$/;
+
         if ($number == 2)
         {
             return doubleList($value);

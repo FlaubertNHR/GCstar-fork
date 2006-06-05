@@ -43,6 +43,12 @@ use strict;
         $tmpWidget = $tmpWidget->{parent} while $tmpWidget && (! $tmpWidget->isa('GCFrame'));
         $self->{mainParent} = $tmpWidget;
     }
+    
+    sub acceptMarkup
+    {
+        my $self = shift;
+        return 0;
+    }
 }
 
 {
@@ -253,8 +259,7 @@ use strict;
     sub setValues
     {
         my ($self, $values) = @_;
-        
-        use GCUtils;
+
         $self->{history} = {};
         my $previousValue = $self->getValue;
         $self->set_popdown_strings(@$values);
@@ -1535,9 +1540,103 @@ use strict;
 }
 
 {
+    package GCPseudoHistoryComponent;
+    
+    sub initHistory
+    {
+        my ($self, $listType) = @_;
+        $self->{history} = {};
+
+        # listType contains the type of the original field:
+        #   0: No list
+        #   >0: Multiple list (number of columns)
+        $self->{listType} = $listType;
+        
+        $self->{history}->{0} = {'' => 1};
+        for(my $i = 1; $i < $listType; $i++)
+        {
+            $self->{history}->{$i} = {'' => 1};
+        }
+    }
+
+    sub addHistory
+    {
+        my $self = shift;
+        my $value = shift;
+        my $i;
+        if (ref($value) eq 'HASH')
+        {
+            foreach (@{$value->{line}})
+            {
+                $i = 0;
+                foreach my $item(@{$_->{col}})
+                {
+                    $self->{history}->{$i}->{ucfirst $item} = 1;
+                    $i++;                   
+                }
+            }
+        }
+        else
+        {
+            my @values = split m/,/, $value;
+            foreach (@values)
+            {
+                my @items = split m/;/;
+                $i = 0;
+                foreach my $item(@items)
+                {
+                    $self->{history}->{$i}->{ucfirst $item} = 1;
+                    $i++;
+                }
+            }
+        }
+    }
+
+    sub getValues
+    {
+        my $self = shift;
+        my @array;
+        
+        
+        if ($self->{listType} < 1)
+        {
+            @array = sort keys %{$self->{history}->{0}};
+        }
+        else
+        {
+            foreach (sort keys %{$self->{history}})
+            {
+                my @tmpArray = sort keys %{$self->{history}->{$_}};
+                push @array, \@tmpArray;
+            }
+        }
+        return \@array;
+    }
+
+    sub setValues
+    {
+        my ($self, $values) = @_;
+
+        if ($self->{listType} == 0)
+        {
+            $self->{history} = {};
+            $self->{history}->{0}->{$_} = 1 foreach (@$values);
+        }
+        else
+        {
+            $self->{history} = {};
+            for (my $i = 0; $i < $self->{listType}; $i++)
+            {
+                $self->{history}->{$i}->{$_} = 1 foreach (@{$values->[$i]});
+            }
+        }
+    }
+}
+
+{
     package GCColorLabel;
     
-    @GCColorLabel::ISA = ('Gtk2::EventBox', 'GCGraphicComponent');
+    @GCColorLabel::ISA = ('Gtk2::EventBox', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
     sub new
     {
@@ -1547,6 +1646,7 @@ use strict;
 
         bless ($self, $class);
 
+        $listType = 0 if !$listType;
         $self->modify_bg('normal', $color);
         $self->{label} = Gtk2::Label->new;
         $self->{label}->show;
@@ -1554,16 +1654,15 @@ use strict;
         $self->{hboxFill}->pack_start($self->{label},1,1,0);
         $self->add($self->{hboxFill});
 
-        $self->{history1} = {'' => 1};
-        $self->{history2} = {'' => 1};
-
-        # listType contains the type of the original field:
-        #   0: No list
-        #   1: Single list
-        #   2: Double list
-        $self->{listType} = $listType;
+        $self->initHistory($listType);
 
         return $self;
+    }
+
+    sub acceptMarkup
+    {
+        my $self = shift;
+        return 1;
     }
 
     sub setMarkup
@@ -1588,75 +1687,6 @@ use strict;
         $self->modify_bg('normal', $color);
     }
 
-    sub addHistory
-    {
-        my $self = shift;
-        my $value = shift;
-        
-        if ($self->{listType} <= 1)
-        {
-            my @values;
-            push @values, $value if $self->{listType} == 0;
-            @values = split m/,/, $value if $self->{listType} == 1;
-            foreach my $item(@values)
-            {
-                $self->{history1}->{ucfirst $item} = 1;
-            }
-        }
-        elsif ($self->{listType} == 2)
-        {
-            my @values = split m/,/, $value;
-            foreach (@values)
-            {
-                my @items = split m/;/, $_;
-                $self->{history1}->{ucfirst $items[0]} = 1;
-                $self->{history2}->{ucfirst $items[1]} = 1;
-            }
-        }
-    }
-
-    sub getValues
-    {
-        my $self = shift;
-        my @array;
-        
-        
-        if ($self->{listType} < 1)
-        {
-            @array = sort keys %{$self->{history1}};
-        }
-        else
-        {
-            my @array1 = sort keys %{$self->{history1}};
-            push @array, \@array1;
-            if ($self->{listType} == 2)
-            {
-                my @array2 = sort keys %{$self->{history2}};
-                push @array, \@array2;
-            }
-        }
-        return \@array;
-    }
-
-    sub setValues
-    {
-        my ($self, $values) = @_;
-        if ($self->{listType} < 1)
-        {
-            $self->{history1} = {};
-            $self->{history1}->{$_} = 1 foreach (@$values);
-        }
-        else
-        {
-            $self->{history1} = {};
-            $self->{history1}->{$_} = 1 foreach (@{$values->[0]});
-            if ($self->{listType} == 2)
-            {
-                $self->{history2} = {};
-                $self->{history2}->{$_} = 1 foreach (@{$values->[1]});
-            }
-        }
-    }
     sub set_justify
     {
         my ($self, $value) = @_;
@@ -1678,7 +1708,7 @@ use strict;
 {
     package GCColorTable;
     
-    @GCColorTable::ISA = ('Gtk2::Table', 'GCGraphicComponent');
+    @GCColorTable::ISA = ('Gtk2::Table', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
     sub new
     {
@@ -1702,15 +1732,18 @@ use strict;
             $self->attach($top, 0, $columns, 0, 1, ['expand', 'fill'], 'fill', 0, 0);            
         }
         my $i;
-        for $i(0..($columns - 1))
+        if ($columns > 1)
         {
-            my $header = new GCColorLabel($headerStyle->{bgColor});
-            $header->set_padding(6,6);
-            $header->setMarkup('<span '.$headerStyle->{style}.'>'.$labels->[$i].'</span>');
-            $self->attach($header, $i, $i + 1, $self->{firstRow}, $self->{firstRow} + 1, ['expand', 'fill'], 'fill', 0, 0);
+            for $i(0..($columns - 1))
+            {
+                my $header = new GCColorLabel($headerStyle->{bgColor});
+                $header->set_padding(6,6);
+                $header->setMarkup('<span '.$headerStyle->{style}.'>'.$labels->[$i].'</span>');
+                $self->attach($header, $i, $i + 1, $self->{firstRow}, $self->{firstRow} + 1, ['expand', 'fill'], 'fill', 0, 0);
+            }
+            $self->{firstRow}++;
         }
-        $self->{firstRow}++;
-
+        $self->initHistory($columns);
         return $self;
     }
 
@@ -1730,12 +1763,10 @@ use strict;
         if (ref($value) eq 'HASH')
         {
             @lines = @{$value->{line}};
-            print "Got 1 @lines";
         }
         else
         {
             @lines = split m/,/, $value;
-            print "Got 2 @lines";
         }
         if ($#lines < 0)
         {
@@ -1782,38 +1813,12 @@ use strict;
         return;
     }
 
-    sub addHistory
-    {
-        my ($self, $value) = @_;
-        return;
-    }
-
-    sub getValues
-    {
-        my $self = shift;
-        return;
-    }
-
-    sub setValues
-    {
-        my ($self, $values) = @_;
-        return;
-    }
     sub set_justify
     {
         my ($self, $value) = @_;
         return;
     }
     
-#    sub AUTOLOAD
-#    {
-#        my $self = shift;
-#        return;
-#        my $name = our $AUTOLOAD;
-#        return if $name =~ /::DESTROY$/;
-#        $name =~ s/.*?::(.*)/$1/;
-#        $self->{label}->$name(@_);
-#    }
 }
 
 {
@@ -1867,6 +1872,12 @@ use strict;
         
     }
     
+    sub acceptMarkup
+    {
+        my $self = shift;
+        return 1;
+    }
+
     sub setMarkup
     {
         my ($self, $text) = @_;
