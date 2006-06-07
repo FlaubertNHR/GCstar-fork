@@ -274,6 +274,10 @@ http://le-spektre.org',
 
         'FileOverwrite' => 'Този файл вече съществува. Желаете ли презапис?',
 
+        'PanelCompact' => 'Компактен',
+        'PanelReadOnly' => 'Само за четене',
+        'PanelForm' => 'Табове',
+
         'PanelSearchButton' => 'Добиване на информация',
         'PanelSearchTip' => 'Търсене в уеб за информация относно това заглавие',
         'PanelImageTipOpen' => 'Щракнете върху изображението за да изберете друго.',

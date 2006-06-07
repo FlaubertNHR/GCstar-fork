@@ -1167,6 +1167,18 @@ use strict;
     {
         my ($self, $locked) = @_;
     }
+    
+    sub setWidth
+    {
+        my ($self, $value) = @_;
+        $self->{width} = $value;
+    }
+
+    sub setHeight
+    {
+        my ($self, $value) = @_;
+        $self->{height} = $value;
+    }
 }
 
 {
@@ -1766,6 +1778,7 @@ use strict;
         }
         else
         {
+            $value =~ s/^\s*//;
             @lines = split m/,/, $value;
         }
         if ($#lines < 0)

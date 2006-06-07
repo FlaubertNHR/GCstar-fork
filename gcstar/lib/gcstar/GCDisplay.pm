@@ -355,14 +355,15 @@ use Gtk2;
         my $self  = $class->SUPER::new($parent,
                                        $parent->{lang}->{SearchTitle},
                                        Gtk2::Stock->lookup('gtk-find')->{label},
+                                       0,
                                        'gtk-clear' => 'reject',
                                       );
         bless ($self, $class);
 
         $self->{parent} = $parent;
         
-        my $model = $parent->{items}->{model};
-        my $fieldsInfo = $parent->{items}->{fieldsInfo};
+        my $model = $parent->{model};
+        my $fieldsInfo = $model->{fieldsInfo};
         $self->{fieldsInfo} = $fieldsInfo;
         my @filtersGroup = @{$model->{filtersGroup}};
         my @filtersTotal = @{$model->{filtersGroup}};

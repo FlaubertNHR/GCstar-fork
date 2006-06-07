@@ -56,13 +56,14 @@
         Screenshot1 => 'First screenshot',
         Screenshot2 => 'Second screenshot',
         Url => 'Web page',
+        Unlockables => 'Unlockables',
+        Unlockable => 'Unlockable',
+        HowTo => 'How to unlock',
 
         General => 'General',
         Details => 'Details',
         Tips => 'Tips',
         Information => 'Information',
-
-        PanelForm => 'Tabs',
 
         FilterRatingSelect => 'Rating At _Least...',
      );

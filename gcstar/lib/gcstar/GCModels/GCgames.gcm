@@ -266,7 +266,7 @@
 			</item>
 			<item type="line">
 				<item type="box" width="150" style="page">
-					<item type="value" for="boxPicture"/>
+					<item type="value" for="boxPicture" width="140"/>
 				</item>
 				<item type="box" expand="true">
 					<item type="table" row="5" col="2" expand="true">
@@ -285,9 +285,33 @@
 			</item>
 			<item type="value" for="description" height="5em"/>
 			<item type="table" row="1" col="2" expand="true">
-				<item type="value" for="screenshot1" row="0" col="0"/>
-				<item type="value" for="screenshot2" row="0" col="1"/>
+				<item type="value" for="screenshot1" row="0" col="0" width="200" height="150" expand="true"/>
+				<item type="value" for="screenshot2" row="0" col="1" width="200" height="150" expand="true"/>
 			</item>
+			<item type="expander" title="Codes">
+				<item type="value" for="code" expand="true"/>
+			</item>
+			<item type="expander" title="Unlockables">
+				<item type="value" for="unlockable" expand="true"/>
+			</item>
+			<item type="expander" title="Secrets">
+				<item type="value" for="secrets" expand="true" height="5em"/>
+			</item>
+			<item type="expander" title="PanelLending">
+				<item type="table" row="4" col="2" expand="true">
+					<item type="label" for="borrower" row="0" col="0"/>
+					<item type="value" for="borrower" row="0" col="1" expand="true"/>
+					<item type="label" for="lendDate" row="1" col="0"/>
+					<item type="value" for="lendDate" row="1" col="1" expand="true"/>
+					<item type="line" row="2" col="0" colspan="2" height="12" expand="true"/>
+					<item type="line"  row="3" col="0" colspan="2" expand="true">
+						<item type="box" width="50" style="page"/>
+						<item type="value" for="borrowings" expand="true"/>
+						<item type="box" width="50" style="page"/>
+					</item>
+				</item>
+			</item>
+
 		</panel>
 	</panels>
 

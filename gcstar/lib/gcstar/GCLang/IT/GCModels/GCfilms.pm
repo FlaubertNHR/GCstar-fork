@@ -73,10 +73,6 @@
         General => 'Informazioni film',
         Details => 'Informazioni private',
 
-        PanelCompact => 'Compact',
-        PanelReadOnly => 'Read Only',
-        PanelForm => 'Etichette',
-
         Information => 'Informazioni',
         Languages => 'Lingua',
         Encoding => 'Encoding',

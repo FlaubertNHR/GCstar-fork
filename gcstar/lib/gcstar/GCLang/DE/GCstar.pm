@@ -274,6 +274,10 @@ http://le-spektre.org',
 
         'FileOverwrite' => 'Diese Datei existiert bereits. Möchten Sie sie überschreiben?',
 
+        'PanelCompact' => 'Compact',
+        'PanelReadOnly' => 'Read Only',
+        'PanelForm' => 'Tabs',
+
         'PanelSearchButton' => 'Internetsuche',
         'PanelSearchTip' => 'Im Internet nach Informationen zu diesem Titel suchen',
         'PanelImageTipOpen' => 'Klicken, um das Bild zu ändern.',

@@ -112,7 +112,7 @@ use GCExport::GCExportBase;
             
             foreach (@{$self->{options}->{fields}})
             {
-                my $type = $self->{options}->{fieldsInfo}->{$_}->{type};
+                my $type = $self->{model}->{fieldsInfo}->{$_}->{type};
                 my $format = 'TEXT';
                 $format = 'NUMBER' if ($type eq 'number') || ($type eq 'yesno');
                 $result .= "$_ $format, ";
@@ -142,9 +142,10 @@ use GCExport::GCExportBase;
         foreach (@{$self->{options}->{fields}})
         {
             $result .= "$_, ";
-            (my $value = $item->{$_}) =~ s/'/''/g;
+            my $value = $self->transformValue($item->{$_}, $_);
+            $value =~ s/'/''/g;
+            #'
             $values .= "'".$value."', ";
-
         }
         $result =~ s/, $//;
         $values =~ s/, $//;

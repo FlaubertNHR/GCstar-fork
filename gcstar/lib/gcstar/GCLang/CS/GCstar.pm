@@ -274,6 +274,10 @@ http://le-spektre.org',
 
         'FileOverwrite' => 'Tento soubor již existuje. Chcete jej přepsat?',
 
+        'PanelCompact' => 'Kompaktní',
+        'PanelReadOnly' => 'Pouze pro čtení',
+        'PanelForm' => 'Záložky',
+
         'PanelSearchButton' => 'Stáhnout Informace',
         'PanelSearchTip' => 'Hledá informace o tomto filmu na webu',
         'PanelImageTipOpen' => 'Pro výběr jiného obrázku klikněte na obrázek.',

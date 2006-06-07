@@ -56,13 +56,14 @@
         Screenshot1 => '1ère capture',
         Screenshot2 => '2ème capture',
         Url => 'Page Web',
+        Unlockables => 'Unlockables',
+        Unlockable => 'Unlockable',
+        HowTo => 'How to unlock',
 
         General => 'Général',
         Details => 'Détails',
         Tips => 'Astuces',
         Information => 'Informations',
-
-        PanelForm => 'Onglets',
 
         FilterRatingSelect => 'Notes au moins égales à...',
      );

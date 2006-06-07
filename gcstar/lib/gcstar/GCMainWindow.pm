@@ -28,127 +28,10 @@ use strict;
 use Gtk2;
 
 {
-    package GCItemWindow;
-    use base "Gtk2::Dialog";
-    use GCGraphicComponents;
-
-    sub show
-    {
-        my $self = shift;
-
-        $self->SUPER::show();
-        my $code = $self->run;
-        return $code;
-    }
-
-    sub new
-    {
-        my ($proto, $parent, $title) = @_;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new('',
-                              undef,
-                              [qw/no-separator destroy-with-parent/],
-                              @GCDialogs::okCancelButtons);
-        bless ($self, $class);
-        
-        $self->set_modal(1);
-        $self->set_title('GCstar - '.$title);
-
-        my $options = new GCOptionLoader;
-        $options->lockPanel(0);
-        $options->formats($parent->{options}->formats);
-        $options->file($parent->{options}->file);
-        $self->{panel} = new GCFormPanel($parent, $options, $parent->{model}->getDefaultPanel);
-        $self->{panel}->createContent($parent->{items});
-
-        #Init combo boxes
-        foreach(@{$parent->{items}->{fieldsHistory}})
-        {
-            $self->{panel}->{$_}->setValues($parent->{panel}->getValues($_));
-        }
-
-        my $scrollPanelItem = new Gtk2::ScrolledWindow;
-        $scrollPanelItem->set_policy ('automatic', 'automatic');
-        $scrollPanelItem->set_shadow_type('none');
-        $scrollPanelItem->add_with_viewport($self->{panel});
-
-        $self->vbox->add($scrollPanelItem);
-
-        $self->vbox->show_all;
-        $self->{panel}->setShowOption($parent->getDialog('DisplayOptions')->{show}, 1);
-        
-        #Adjust some settings
-        $self->{panel}->disableAutoUpdate;
-
-        $self->set_default_size($parent->{options}->itemWindowWidth,$parent->{options}->itemWindowHeight);
-        $self->set_position('center-on-parent');
-        
-        return $self;
-    }
-}
-
-{
-    package GCRandomItemWindow;
-    use base "Gtk2::Dialog";
-    use GCGraphicComponents;
-
-    sub show
-    {
-        my $self = shift;
-
-        $self->SUPER::show();
-        my $code = $self->run;
-        return $code;
-    }
-
-    sub new
-    {
-        my ($proto, $parent, $title, $width, $height) = @_;
-        my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new('',
-                              undef,
-                              [qw/no-separator destroy-with-parent/],
-                              @GCDialogs::okCancelButtons,
-                              'gtk-go-forward' => 'no');
-        bless ($self, $class);
-        
-        $self->set_modal(1);
-        $self->set_title('GCstar - '.$title);
-
-        my $options = new GCOptionLoader;
-        $options->lockPanel(1);
-        $options->formats($parent->{options}->formats);
-        $options->file($parent->{options}->file);
-        $self->{panel} = new GCFormPanel($parent, $options, $parent->{model}->getDefaultPanel);
-        $self->{panel}->createContent($parent->{items});
-        $self->{panel}->deactivate;
-
-        my $scrollPanelItem = new Gtk2::ScrolledWindow;
-        $scrollPanelItem->set_policy ('automatic', 'automatic');
-        $scrollPanelItem->set_shadow_type('none');
-        $scrollPanelItem->add_with_viewport($self->{panel});
-
-        $parent->{tooltips}->set_tip(($self->action_area->get_children)[1],
-                                     $parent->{lang}->{RandomOkTip});
-        $parent->{tooltips}->set_tip(($self->action_area->get_children)[0],
-                                     $parent->{lang}->{RandomNextTip});
-
-        $self->set_default_response('no');
-        $self->vbox->add($scrollPanelItem);
-
-        $self->vbox->show_all;
-        $self->{panel}->setShowOption($parent->getDialog('DisplayOptions')->{show}, 1);
-
-        $self->set_default_size($parent->{options}->itemWindowWidth,$parent->{options}->itemWindowHeight);
-        
-        return $self;
-    }
-}
-
-{
     package GCFrame;
     use base "Gtk2::Window";
 
+    use GCDialogs;
     use GCItemsLists;
     use GCPlugins;
     use GCModel;
@@ -159,7 +42,6 @@ use Gtk2;
     use GCOptions;
     use GCStyle;
     use GCBorrowings;
-    use GCDialogs;
     use GCExtract;
     use GCExport;
     use GCImport;
@@ -252,7 +134,7 @@ use Gtk2;
         #$self->{panel}->changeState($self->{panel}, 0);
         $self->{menubar}->{menuEditLockItemsItem}->set_active(0);
         
-        my $info = $self->{items}->getInitInfo;
+        my $info = $self->{model}->getInitInfo;
         $self->addItem($info, 1);
     }
 
@@ -363,7 +245,7 @@ use Gtk2;
     
             $plugin->{title} = $title;
             $plugin->{type} = 'load';
-            $plugin->{urlField} = $self->{items}->{urlField};
+            $plugin->{urlField} = $self->{model}->{commonFields}->{url};
             $self->setWaitCursor($self->{lang}->{StatusSearch}.' ('.$plugin->getName.')');
             $plugin->load;
             $self->restoreCursor;
@@ -376,7 +258,7 @@ use Gtk2;
                             proxy => $self->{options}->proxy,
                             title => $title,
                             type  => 'load',
-                            urlField => $self->{items}->{urlField}
+                            urlField => $self->{model}->{commonFields}->{url}
                        };
             store_fd $info, $self->{searchJob}->{command};
             my $getInfo = 0;
@@ -463,7 +345,7 @@ use Gtk2;
 		    
 		    my @items = $plugin->getItems();
 		    my $resultsDialog = $self->getDialog('Results');
-		    $resultsDialog->setModel($self->{items}->{model}, $self->{items}->{fieldsInfo});
+		    $resultsDialog->setModel($self->{items}->{model}, $self->{model}->{fieldsInfo});
             $resultsDialog->setWithNext($withNext);
             $resultsDialog->setSearchPlugin($plugin);
 		    $resultsDialog->setList('', @items);
@@ -616,7 +498,7 @@ use Gtk2;
         
         if ($newItem)
         {
-            for my $field (@{$self->{items}->{fields}})
+            for my $field (@{$self->{model}->{fieldsNames}})
             {
                 $self->{panel}->$field($info->{$field});
             }
@@ -627,17 +509,16 @@ use Gtk2;
         else
         {
             $previous = $self->{panel}->getAsHash;
-            #my $cover = $self->{items}->{coverField};
             my @picFields = ();
-            foreach my $field(@{$self->{items}->{fields}})
+            foreach my $field(@{$self->{model}->{fieldsNames}})
             {
-                if ($self->{items}->{fieldsInfo}->{$field}->{type} eq 'image')
+                if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
                 {
                     push @picFields, $field;
                     next;
                 }
                 #next if ($field eq $cover);
-                if (($self->{items}->{fieldsInfo}->{$field}->{imported} ne 'true')
+                if (($self->{model}->{fieldsInfo}->{$field}->{imported} ne 'true')
                  || ($info->{$field} eq $ignore))
                 {
                     $info->{$field} = $previous->{$field};
@@ -1133,16 +1014,16 @@ use Gtk2;
         $self->changePanel(1);
         if (%{$self->{panel}})
         {
-            $self->{panel}->createContent($self->{items});
+            $self->{panel}->createContent($self->{model});
             $self->{panel}->deactivate if $self->{options}->lockPanel;
         }
         $self->{menubar}->createFilters($self->{model},
-                                        $self->{items}->{fieldsInfo});
+                                        $self->{model}->{fieldsInfo});
         $self->{menubar}->initExportList($self->{model});
         $self->getDialog('Options')->setModel($self->{model});
         $self->getDialog('QueryReplace')->setModel($self->{model});
         $self->getDialog('Plugins')->setPluginsList;
-        $self->getDialog('DisplayOptions')->createContent($self->{items}, $self->{model});
+        $self->getDialog('DisplayOptions')->createContent($self->{model});
         #$self->getDialog('MultiSite')->setModel($self->{model});
         $self->checkPlugin;
         
@@ -1211,6 +1092,7 @@ use Gtk2;
             my $dialog = new GCImageDialog($self, $file);
             $dialog->show;
             $dialog->destroy;
+            $self->{itemWindow}->showMe if $self->{itemWindow};
             return;
         }
         
@@ -1284,7 +1166,9 @@ use Gtk2;
 
         $self->{items}->displayInPanel($window->{panel}, $idx);
         
+        $self->{itemWindow} = $window;
         my $code = $window->show;
+        $self->{itemWindow} = 0;
 
         if (!$random && ($code eq 'ok'))
         {
@@ -1294,7 +1178,7 @@ use Gtk2;
             $self->{items}->displayInPanel($self->{panel}, $idx);
             $self->{itemsList}->changeCurrent($previous, $new);
             #Init combo boxes
-            foreach(@{$self->{items}->{fieldsHistory}})
+            foreach(@{$self->{model}->{fieldsHistory}})
             {
                 $self->{panel}->{$_}->setValues($window->{panel}->getValues($_));
             }
@@ -1629,6 +1513,7 @@ use Gtk2;
         $self->{options} = $options;
         $self->{version} = $version;
         $self->{searchJob} = $searchJob;
+        $self->{itemWindow} = 0;
         
         $self->{logosDir} = $ENV{GCS_SHARE_DIR}.'/logos/';
         $self->{hasPictures} = (-f $self->{logosDir}.'splash.png');
@@ -1950,7 +1835,7 @@ use Gtk2;
         {
             if (!$modelChanged)
             {
-                foreach(@{$self->{items}->{fieldsHistory}})
+                foreach(@{$self->{model}->{fieldsHistory}})
                 {
                     $savedHistories{$_} = $self->{panel}->getValues($_);
                 }
@@ -1964,7 +1849,7 @@ use Gtk2;
         }
 
         $self->setPanel;
-        $self->{panel}->createContent($self->{items});
+        $self->{panel}->createContent($self->{model});
 
         $self->{scrollPanelItem} = new Gtk2::ScrolledWindow;
         $self->{scrollPanelItem}->set_policy ('automatic', 'automatic');
@@ -1979,7 +1864,7 @@ use Gtk2;
         if (%savedHistories)
         {
             #Restore histories
-            foreach(@{$self->{items}->{fieldsHistory}})
+            foreach(@{$self->{model}->{fieldsHistory}})
             {
                 $self->{panel}->{$_}->setValues($savedHistories{$_});
             }
@@ -2176,7 +2061,7 @@ use Gtk2;
         $self->{itemsList}->setSortOrder;
 
         my $splashValue = 0.91;
-#        my $splashStep = 0.08 / (scalar @{$self->{items}->{fieldsHistory}});
+#        my $splashStep = 0.08 / (scalar @{$self->{model}->{fieldsHistory}});
         $splash->setProgress(0.99) if $splash;
         
         # Windows program starts iconify to hide console window.

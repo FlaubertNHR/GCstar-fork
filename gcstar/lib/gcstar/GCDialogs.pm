@@ -54,13 +54,18 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     
     sub new
     {
-        my ($proto, $parent, $title, $okLabel, @extraButtons) = @_;
+        my ($proto, $parent, $title, $okLabel, $extraAfter, @extraButtons) = @_;
         my $class = ref($proto) || $proto;
+        my @buttons = @GCDialogs::okCancelButtons;
+        if (@extraButtons)
+        {
+            push @buttons, @extraButtons if $extraAfter;
+            unshift @buttons, @extraButtons if !$extraAfter;
+        }
         my $self  = $class->SUPER::new($title,
                               $parent,
                               [qw/modal destroy-with-parent/],
-                              @extraButtons,
-                              @GCDialogs::okCancelButtons
+                              @buttons
                               );
         bless ($self, $class);
         
@@ -615,6 +620,11 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $self->{initialized} = 1;
     }
     
+    sub hideExtra
+    {
+        my $self = shift;
+    }
+    
     sub show
     {
         my $self = shift;
@@ -623,6 +633,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
 	    $self->SUPER::show();
         $self->show_all;
+        $self->hideExtra;
         
         my $response = $self->run;
 
@@ -912,7 +923,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         my $data = $self->{parent}->{parent}->{items};
         my $model = $data->{model};
         my $groups = $model->getGroups;
-        while (my ($key, $value) = each %{$data->{fieldsInfo}})
+        while (my ($key, $value) = each %{$model->{fieldsInfo}})
         {
             my $displayed = $model->getDisplayedText($groups->{$value->{group}}->{label})
                           . $model->getDisplayedText('Separator')
@@ -1167,5 +1178,80 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     }
 }
 
+{
+    package GCItemWindow;
+    use base 'GCModalDialog';
+    use GCGraphicComponents;
+
+    sub show
+    {
+        my $self = shift;
+
+        $self->SUPER::show();
+        my $code = $self->run;
+        return $code;
+    }
+
+    sub new
+    {
+        my ($proto, $parent, $title, @extraButtons) = @_;
+        my $class = ref($proto) || $proto;
+        my $self = $class->SUPER::new($parent, 'GCstar - '.$title, '', 1, @extraButtons);
+        bless ($self, $class);
+        
+        my $options = new GCOptionLoader;
+        $options->lockPanel(0);
+        $options->file($parent->{options}->file);
+        $self->{panel} = new GCFormPanel($parent, $options, $parent->{model}->getDefaultPanel);
+        $self->{panel}->createContent($parent->{model});
+
+        #Init combo boxes
+        foreach(@{$parent->{model}->{fieldsHistory}})
+        {
+            $self->{panel}->{$_}->setValues($parent->{panel}->getValues($_));
+        }
+
+        my $scrollPanelItem = new Gtk2::ScrolledWindow;
+        $scrollPanelItem->set_policy ('automatic', 'automatic');
+        $scrollPanelItem->set_shadow_type('none');
+        $scrollPanelItem->add_with_viewport($self->{panel});
+
+        $self->vbox->add($scrollPanelItem);
+
+        $self->vbox->show_all;
+        $self->{panel}->setShowOption($parent->getDialog('DisplayOptions')->{show}, 1);
+        
+        #Adjust some settings
+        $self->{panel}->disableAutoUpdate;
+
+        $self->set_default_size($parent->{options}->itemWindowWidth,$parent->{options}->itemWindowHeight);
+        
+        return $self;
+    }
+}
+
+{
+    package GCRandomItemWindow;
+    use base 'GCItemWindow';
+
+    sub new
+    {
+        my ($proto, $parent, $title) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($parent, 'GCstar - '.$title,
+                                       'gtk-go-forward' => 'no');
+        bless ($self, $class);
+        
+        $self->{panel}->deactivate;
+
+        $parent->{tooltips}->set_tip(($self->action_area->get_children)[1],
+                                     $parent->{lang}->{RandomOkTip});
+        $parent->{tooltips}->set_tip(($self->action_area->get_children)[0],
+                                     $parent->{lang}->{RandomNextTip});
+
+        $self->set_default_response('no');
+        return $self;
+    }
+}
 
 1;

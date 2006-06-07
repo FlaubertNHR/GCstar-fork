@@ -46,8 +46,9 @@ use GCExport::GCExportBase;
 
     sub transformValue
     {
-        my $value = shift;
+        my ($self, $value, $field) = @_;
         
+        $value = $self->SUPER::transformValue($value, $field);
         $value =~ s/&(\W)/&amp;$1/g;
         $value =~ s/"/&#34;/g;
         #"
@@ -187,7 +188,7 @@ use GCExport::GCExportBase;
         
         while ($result =~ m/\[LOOP\s+(.*?)\]\n?(.*?)\n\s*\[\/LOOP\]/gms)
         {
-            my $values = transformValue($item->{$1});
+            my $values = $self->transformValue($item->{$1}, $1);
             my $motif = $2;
             my $string;
             foreach my $value(split /,/, $values)
@@ -203,7 +204,7 @@ use GCExport::GCExportBase;
         {
             my $values = $1;
             $values = $item->{$values} if exists $item->{$values};
-            $values = transformValue($values);
+            $values = $self->transformValue($values, $1);
             my $sep = ${2};
             my $motif = ${3};
             my $i = 0;
@@ -219,7 +220,7 @@ use GCExport::GCExportBase;
 
         foreach (keys %$item)
         {
-            my $value = transformValue($item->{$_});
+            my $value = $self->transformValue($item->{$_}, $_);
             $result =~ s/\$\{$_\}/$value/g;
         }        
 

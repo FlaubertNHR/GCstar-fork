@@ -38,7 +38,7 @@ use strict;
         bless ($self, $class);
 
         $self->{parent} = $parent;
-        $self->{titleField} = $parent->{items}->{titleField};
+        $self->{titleField} = $parent->{model}->{commonFields}->{title};
         
         $self->set_policy ('automatic', 'automatic');
         $self->set_shadow_type('none');
@@ -177,10 +177,10 @@ use strict;
         
         $self->{withImage} = $parent->{options}->listBgPicture;
         
-        $self->{coverField} = $parent->{items}->{model}->{commonFields}->{cover};
-        $self->{titleField} = $parent->{items}->{titleField};
-        $self->{idField} = $parent->{items}->{idField};
-        $self->{borrowerField} = $parent->{items}->{borrowerField};
+        $self->{coverField} = $parent->{model}->{commonFields}->{cover};
+        $self->{titleField} = $parent->{model}->{commonFields}->{title};
+        $self->{idField} = $parent->{model}->{commonFields}->{id};
+        $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
         
         $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
         $self->{skin} = $parent->{options}->listImgSkin;
@@ -742,6 +742,7 @@ use strict;
         $self->{imgHeight} *= $self->{factor};
         
         $self->{defaultImage} = $parent->{defaultImage};
+        $self->{titleField} = $parent->{model}->{commonFields}->{title};
 
         $self->clearCache;
         
@@ -749,7 +750,7 @@ use strict;
         $self->set_shadow_type('none');
 
         $self->{preferences} = $parent->{items}->{model}->{preferences};
-        $self->{preferences}->details($parent->{items}->{titleField})
+        $self->{preferences}->details($self->{titleField})
             if ! $self->{preferences}->exists('details');
         my @tmpArray = split m/\|/, $self->{preferences}->details;
         $self->{fieldsArray} = \@tmpArray;
@@ -761,8 +762,15 @@ use strict;
         my $col = 0;
         
         $self->{serieField} = $self->{preferences}->groupBy;
-        $self->{rankField} = $self->{preferences}->orderBy;
-        if ($parent->{items}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
+        if ($parent->{model}->{masterType} eq 'empty')
+        {
+            $self->{rankField} = $parent->{items}->{currentSortField};
+        }
+        else
+        {
+            $self->{rankField} = $self->{preferences}->orderBy;
+        }
+        if ($parent->{model}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
         {
             $self->{isRankNumeric} = 1;
         }
@@ -770,8 +778,8 @@ use strict;
         {
             $self->{isRankNumeric} = 0;
         }
-        $self->{titleField} = $parent->{items}->{titleField};
-        $self->{borrowerField} = $parent->{items}->{borrowerField};
+
+        $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
         
         $self->{collectionIndex} = -1;
         $self->{rankIndex} = -1;
@@ -781,11 +789,11 @@ use strict;
 
         foreach my $field(@tmpArray)
         {
-            my $title = $parent->{items}->{fieldsInfo}->{$field}->{displayed};
+            my $title = $parent->{model}->{fieldsInfo}->{$field}->{displayed};
         
             my $renderer;
             my $attribute;
-            if ($parent->{items}->{fieldsInfo}->{$field}->{type} eq 'image')
+            if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
             {
                 push @columnsType, 'Gtk2::Gdk::Pixbuf';
                 $renderer = Gtk2::CellRendererPixbuf->new;
@@ -816,7 +824,7 @@ use strict;
             $self->{columns}->{$field} = Gtk2::TreeViewColumn->new_with_attributes($title, $renderer, $attribute => $col);
             $self->{columns}->{$field}->set_resizable(1);
             #$self->{columns}->{$field}->set_reorderable(1);
-            if ($parent->{items}->{fieldsInfo}->{$field}->{type} eq 'image')
+            if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
             {
                 $self->{columns}->{$field}->set_clickable (0);
             }
@@ -834,7 +842,7 @@ use strict;
         $self->{idxColumn} = $col;
         if ($self->{rankIndex} == -1)
         {
-            if ($parent->{items}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
+            if ($parent->{model}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
             {
                 push @columnsType, 'Glib::Int';
             }
@@ -1025,7 +1033,7 @@ use strict;
     {
         my ($self, $iter, $rank) = @_;
         
-        return if ($self->{parent}->{items}->{hasEmptyMaster});
+        return if ($self->{model}->{masterType} eq 'empty');
         
         my $idx = $self->convertIterToIdx($iter);
         
@@ -1055,21 +1063,20 @@ use strict;
     sub setSortOrder
     {
         my $self = shift;
-        my ($order, $field) = $self->{parent}->{items}->getSortOrder;
+        ($self->{sortOrder}, $self->{sortField}) = $self->{parent}->{items}->getSortOrder;
 
         foreach (keys %{$self->{columns}})
         {
-            if ($_ eq $field)
+            if ($_ eq $self->{sortField})
             {
                 $self->{columns}->{$_}->set_sort_indicator(1);
-                $self->{columns}->{$_}->set_sort_order($order ? 'ascending' : 'descending');
+                $self->{columns}->{$_}->set_sort_order($self->{sortOrder} ? 'ascending' : 'descending');
             }
             else
             {
                 $self->{columns}->{$_}->set_sort_indicator(0);
             }
         }
-        $self->{sortField} = $field;
     }
 
     sub getPixbufFromCache
@@ -1107,6 +1114,18 @@ use strict;
         $self->{waiting} = {};
         $self->{currentIdx} = 0;
         $self->{nextItemIdx} = -1;
+        if ($self->{parent}->{model}->{masterType} eq 'empty')
+        {
+            $self->{rankField} = $self->{parent}->{items}->{currentSortField};
+            if ($self->{parent}->{model}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
+            {
+                $self->{isRankNumeric} = 1;
+            }
+            else
+            {
+                $self->{isRankNumeric} = 0;
+            }
+        }
     }
 
     sub done
@@ -1120,13 +1139,10 @@ use strict;
             {
                 return $self->compareItems($a, $b);
             }
-            foreach my $childRank (sort compare keys( %{ $self->{waiting}->{$collection} } ))
+            foreach my $childInfo(@{$self->getWaiting($collection)})
             {
-                foreach my $childInfo(@{$self->{waiting}->{$collection}->{$childRank}})
-                {
-                    my $iter = $self->{model}->append(undef);
-                    $self->{model}->set($iter, @{$childInfo->[1]});
-                }
+                my $iter = $self->{model}->append(undef);
+                $self->{model}->set($iter, @{$childInfo->[1]});
             }
         }
         delete $self->{waiting};
@@ -1137,16 +1153,15 @@ use strict;
         my ($self, $value, $field) = @_;
         
         my $newValue = $value;
-        my $type = $self->{parent}->{items}->{fieldsInfo}->{$field}->{type};
+        my $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
         #$newValue =~ s/;.*?(,|$)/$1/g if $self->{parent}->{items}->{fieldsInfo}->{$field}->{type} eq 'double list';
-
         $newValue = GCPreProcess::multipleList($newValue, $type) if $type =~ /list/;
         $newValue =~ s/,*$//;
         $newValue =~ s/,([^ ])/, $1/g;
         $newValue = $self->{parent}->transformTitle($newValue) if $field eq $self->{titleField};
         $newValue = $self->{parent}->{lang}->{PanelNobody}
             if ($field eq $self->{borrowerField}) && ((! $value) || ($value eq 'none'));
-        if ($self->{parent}->{items}->{fieldsInfo}->{$field}->{type} eq 'image')
+        if ($self->{parent}->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
         {
             $newValue = $self->getPixbufFromCache($value);
         }
@@ -1210,28 +1225,36 @@ use strict;
     sub insertAtPosition
     {
         my ($self, $master, $rank) = @_;
-    
-        my $nextIter = $self->{model}->iter_nth_child($master, 0);
-        while ($nextIter)
-        {
-            if ($self->{isRankNumeric})
-            {
-                last if $self->getIterRank($nextIter) > $rank;
-            }
-            else
-            {
-                last if $self->getIterRank($nextIter) gt $rank;
-            }
-            $nextIter = $self->{model}->iter_next($nextIter);
-        }
+
         my $childIter;
-        if ($nextIter)
+        if ($self->{parent}->{model}->{masterType} eq 'empty')
         {
-            $childIter = $self->{model}->insert_before($master, $nextIter);                 
+            # Already sorted by data container
+            $childIter = $self->{model}->append($master);
         }
         else
         {
-            $childIter = $self->{model}->append($master);
+            my $nextIter = $self->{model}->iter_nth_child($master, 0);
+            while ($nextIter)
+            {
+                if ($self->{isRankNumeric})
+                {
+                    last if $self->getIterRank($nextIter) > $rank;
+                }
+                else
+                {
+                    last if $self->getIterRank($nextIter) gt $rank;
+                }
+                $nextIter = $self->{model}->iter_next($nextIter);
+            }
+            if ($nextIter)
+            {
+                $childIter = $self->{model}->insert_before($master, $nextIter);                 
+            }
+            else
+            {
+                $childIter = $self->{model}->append($master);
+            }
         }
         return $childIter;
     }
@@ -1252,17 +1275,64 @@ use strict;
     sub compareItems
     {
         my ($self, $a, $b) = @_;
-    
+
+        my $result;
         use locale;
 
+        return 1 if ($self->{parent}->{model}->{masterType} eq 'empty');
         if ($self->{isRankNumeric})
         {
-            return $a <=> $b;
+            $result = $a <=> $b;
         }
         else
         {
-            return $a cmp $b;
+            $result = $a cmp $b;
         }
+        return $result;
+    }
+
+    sub addToWaiting
+    {
+        my ($self, $data, $collection, $rank) = @_;
+        if ($self->{parent}->{model}->{masterType} eq 'empty')
+        {
+            push @{$self->{waiting}->{$collection}}, $data;
+        }
+        else
+        {
+            push @{$self->{waiting}->{$collection}->{$rank}}, $data;
+        }
+    }
+
+    sub getWaiting
+    {
+        my ($self, $collection) = @_;
+        if ($self->{parent}->{model}->{masterType} eq 'empty')
+        {
+            return $self->{waiting}->{$collection}
+                if $self->{waiting}->{$collection};
+            return [];
+        }
+        else
+        {
+            my @waitings;
+            sub compare
+            {
+                return $self->compareItems($a, $b);
+            }
+            foreach my $childRank(sort compare keys %{$self->{waiting}->{$collection}})
+            {
+                push @waitings, @{$self->{waiting}->{$collection}->{$childRank}};
+            }
+            return \@waitings;
+        }
+        
+    }
+
+    sub removeWaiting
+    {
+        my ($self, $collection) = @_;
+        delete $self->{waiting}->{$collection};
     }
 
     sub addItem
@@ -1272,7 +1342,7 @@ use strict;
         $self->{nextItemIdx}++;
 
         my $collection = ucfirst $info->{$self->{serieField}};
-        my $rank = $info->{$self->{rankField}};
+        my $rank = $self->transformValue($info->{$self->{rankField}}, $self->{rankField});
 
         #Creating data;        
         my @data;
@@ -1312,7 +1382,7 @@ use strict;
         elsif (!$self->{parent}->{items}->isMaster($info))
         {
             #No master and we are a child;
-            push @{$self->{waiting}->{$collection}->{$rank}}, [$self->{nextItemIdx}, \@data];
+            $self->addToWaiting([$self->{nextItemIdx}, \@data], $collection, $rank);
         }
         else
         {
@@ -1324,15 +1394,12 @@ use strict;
             {
                 return $self->compareItems($a, $b);
             }
-            foreach my $childRank(sort compare keys %{$self->{waiting}->{$collection}})
+            foreach my $childInfo(@{$self->getWaiting($collection)})
             {
-                foreach my $childInfo(@{$self->{waiting}->{$collection}->{$childRank}})
-                {
-                    my $childIter = $self->{model}->append($iter);
-                    $self->{model}->set($childIter, @{$childInfo->[1]});
-                }
+                my $childIter = $self->{model}->append($iter);
+                $self->{model}->set($childIter, @{$childInfo->[1]});
             }
-            delete $self->{waiting}->{$collection};
+            $self->removeWaiting($collection);
         }
     }
     
@@ -1422,13 +1489,13 @@ use strict;
         
         foreach my $field(@{$self->{fieldsArray}})
         {
-            my $newValue = $new->{$field};
-            if ($newValue ne $previous->{$field})
+            my $newValue = $self->transformValue($new->{$field}, $field);
+            my $oldValue = $self->transformValue($previous->{$field}, $field);
+            if ($newValue ne $oldValue)
             {
                 $hasChanged = 1;
                 $reloadNeeded = 1 if ($field eq $self->{sortField});
             }
-            $newValue = $self->transformValue($newValue, $field);
             push @data, $col, $newValue;
             $col++;
         }

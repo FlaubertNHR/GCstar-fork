@@ -73,10 +73,6 @@
         General => 'General',
         Details => 'Details',
 
-        PanelCompact => 'Compact',
-        PanelReadOnly => 'Read Only',
-        PanelForm => 'Tabs',
-
         Information => 'Information',
         Languages => 'Languages',
         Encoding => 'Encoding',

@@ -275,6 +275,10 @@ http://le-spektre.org',
 
         'FileOverwrite' => 'Este fichero existe. ¿Quiere sustituirlo?',
 
+        'PanelCompact' => 'Compacto',
+        'PanelReadOnly' => 'Sólo Lectura',
+        'PanelForm' => 'Pestañas',
+
         'PanelSearchButton' => 'Descargar',
         'PanelSearchTip' => 'Buscar información relativa a la película',
         'PanelImageTipOpen' => 'Pulse en la imagen para elegir otra.',

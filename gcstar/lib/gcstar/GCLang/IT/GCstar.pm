@@ -275,6 +275,10 @@ http://le-spektre.org',
 
         'FileOverwrite' => 'Questa lista già esiste. Desideri sovrascrivere?',
 
+        'PanelCompact' => 'Compact',
+        'PanelReadOnly' => 'Read Only',
+        'PanelForm' => 'Etichette',
+
         'PanelSearchButton' => 'Fetch Information',
         'PanelSearchTip' => 'Cerca informazioni secondo il titolo del film inserito',
         'PanelImageTipOpen' => 'Clicca sull\'immagine per sceglierne un\'altra.',

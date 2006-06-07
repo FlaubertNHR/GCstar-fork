@@ -95,8 +95,12 @@ use GCExport::GCExportBase;
 
     sub transformValue
     {
-        my ($self, $value) = @_;
+        my ($self, $value, $field) = @_;
         
+        if ($field)
+        {
+            $value = $self->SUPER::transformValue($value, $field);
+        }
         $value =~ s/,+$//;
         $value =~ s /$self->{options}->{sep}/$self->{options}->{rep}/g;            
         $value =~ s/\n|\r//g;
@@ -113,7 +117,8 @@ use GCExport::GCExportBase;
         {
             foreach (@{$self->{options}->{fields}})
             {
-                my $column = $self->{options}->{lang}->{FieldsList}->{$_};
+                #my $column = $self->{options}->{lang}->{FieldsList}->{$_};
+                my $column = $self->{model}->{fieldsInfo}->{$_}->{displayed};
                 $result .= $self->transformValue($column).$self->{options}->{sep};
             }
             $result =~ s/$self->{options}->{sep}$//;
@@ -131,7 +136,7 @@ use GCExport::GCExportBase;
         foreach (@{$self->{options}->{fields}})
         {
             my $value = $item->{$_};
-            $result .= $self->transformValue($value).$self->{options}->{sep};
+            $result .= $self->transformValue($value, $_).$self->{options}->{sep};
         }
         $result =~ s/$self->{options}->{sep}$//;
         $result .= "\n";

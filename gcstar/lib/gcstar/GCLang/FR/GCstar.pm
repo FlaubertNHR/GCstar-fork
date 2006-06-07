@@ -277,6 +277,10 @@ http://le-spektre.org',
         
         'FileOverwrite' => 'Ce fichier existe. Voulez vous le remplacer ?',
 
+        'PanelCompact' => 'Compact',
+        'PanelReadOnly' => 'Lecture seule',
+        'PanelForm' => 'Onglets',
+
         'PanelSearchButton' => 'Télécharger',
         'PanelSearchTip' => 'Rechercher les informations concernant l\'élément dont le nom a été saisi',
         'PanelImageTipOpen' => 'Cliquez sur l\'image pour en choisir une autre.',

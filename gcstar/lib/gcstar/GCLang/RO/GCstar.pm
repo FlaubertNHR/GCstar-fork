@@ -275,6 +275,10 @@ http://le-spektre.org',
 
         'FileOverwrite' => 'Acest fişier deja există. Doriţi să îl suprascrieţi?',
 
+        'PanelCompact' => 'Compact',
+        'PanelReadOnly' => 'Doar pentru citire',
+        'PanelForm' => 'Taburi',
+
         'PanelSearchButton' => 'Obţine informaţii',
         'PanelSearchTip' => 'Caută pe web informaţii despre acest titlu',
         'PanelImageTipOpen' => 'Clic pe imagine pentru a selecta alta.',

@@ -85,9 +85,9 @@ use strict;
     
     sub createContent
     {
-        my ($self, $data) = @_;
+        my ($self, $model) = @_;
         return if $self->{model}
-              && ($self->{model}->getName eq $data->{model}->getName);
+              && ($self->{model}->getName eq $model->getName);
 
         if ($self->{model})
         {
@@ -99,15 +99,14 @@ use strict;
             }
         }
 
-        $self->{data} = $data;
-        $self->{model} = $data->{model};
-        $self->{fieldsInfo} = $data->{fieldsInfo};
+        $self->{model} = $model;
+        $self->{fieldsInfo} = $self->{model}->{fieldsInfo};
         $self->{toDestroy} = [];
-        foreach (@{$data->{fields}})
+        foreach (@{$model->{fieldsNames}})
         {
-            $self->{$_} = $self->createItem($data->{fieldsInfo}->{$_});
+            $self->{$_} = $self->createItem($self->{model}->{fieldsInfo}->{$_});
             push @{$self->{toDestroy}}, $self->{$_};
-            $self->{$_.'Label'} = $self->createLabel($data->{fieldsInfo}->{$_}, $self->{withSeparator});
+            $self->{$_.'Label'} = $self->createLabel($self->{model}->{fieldsInfo}->{$_}, $self->{withSeparator});
             push @{$self->{toDestroy}}, $self->{$_.'Label'};
         }
         $self->createSpecial;
@@ -231,7 +230,7 @@ use strict;
     {
         my $self = shift;
         my $hash = {};
-        $hash->{$_} = $self->$_ foreach(@{$self->{parent}->{items}->{fields}});
+        $hash->{$_} = $self->$_ foreach(@{$self->{parent}->{model}->{fieldsNames}});
         return $hash;
     }
     
@@ -315,7 +314,6 @@ use strict;
     sub addToContainer
     {
         my ($self, $container, $widget, $info) = @_;
-        print "Adding ",$info->{for},"\n";
         if ($container->isa('Gtk2::Notebook'))
         {
             $container->append_page($widget,
@@ -440,7 +438,7 @@ use strict;
             {
                 $widget = Gtk2::Button->new_from_stock('gtk-media-play');
                 my $valueWidget = $self->{$_->{for}};
-                my $format = $self->{data}->{fieldsInfo}->{$_->{for}}->{format};
+                my $format = $self->{model}->{fieldsInfo}->{$_->{for}}->{format};
                 $widget->signal_connect('clicked' => sub {
                     $self->{parent}->launch($valueWidget->getValue, $format);
                 });
@@ -729,7 +727,7 @@ use strict;
         else
         {
             # See GCColorLabel constructor for the meaning of listType;
-            if ($info->{value} eq $self->{data}->{borrowerField})
+            if ($info->{value} eq $self->{model}->{commonFields}->{borrower}->{name})
             {
                 $self->{prepare}->{$info->{value}}->{func} = 'prepareBorrower';
             }
@@ -920,12 +918,13 @@ use strict;
     sub checkBorrowerButtons
     {
         my $self = shift;
-        return if ! $self->{$self->{data}->{borrowerField}};
-        my $locked = (($self->{$self->{data}->{borrowerField}}->getValue eq 'none')
-                   || ($self->{$self->{data}->{borrowerField}}->getValue eq 'unknown'));
+        my $borrowerField = $self->{model}->{commonFields}->{borrower}->{name};
+        return if ! $self->{$borrowerField};
+        my $locked = (($self->{$borrowerField}->getValue eq 'none')
+                   || ($self->{$borrowerField}->getValue eq 'unknown'));
         $self->{mailButton}->lock($locked)
             if $self->{mailButton};
-        $locked = ($self->{$self->{data}->{borrowerField}}->getValue eq 'none');
+        $locked = ($self->{$borrowerField}->getValue eq 'none');
         $self->{itemBackButton}->lock($locked)
             if $self->{itemBackButton};
     }
@@ -937,13 +936,16 @@ use strict;
         my $dialog = new GCDateSelectionDialog($self->{parent});
         if ($dialog->show)
         {
-            my @data = ($self->{$self->{data}->{borrowerField}}->getValue,
-                        $self->{$self->{data}->{lendDateField}}->getValue,
+            my $borrowerField = $self->{model}->{commonFields}->{borrower}->{name};
+            my $lendDateField = $self->{model}->{commonFields}->{borrower}->{date};
+            my $borrowingsField = $self->{model}->{commonFields}->{borrower}->{history};
+            my @data = ($self->{$borrowerField}->getValue,
+                        $self->{$lendDateField}->getValue,
                         $dialog->date);
-            $self->{$self->{data}->{borrowingsField}}->addValues(@data);
+            $self->{$borrowingsField}->addValues(@data);
             my $previous = $self->getAsHash;
-            $self->{$self->{data}->{borrowerField}}->setValue('none');
-            $self->{$self->{data}->{lendDateField}}->clear;
+            $self->{$borrowerField}->setValue('none');
+            $self->{$lendDateField}->clear;
             my $new = $self->getAsHash;           
             $self->{parent}->{itemsList}->changeCurrent($previous, $new) if $self->image;
         }
@@ -962,7 +964,7 @@ use strict;
         
         $self->{locked} = $locked;
 
-        foreach (@{$self->{parent}->{items}->{fields}})
+        foreach (@{$self->{parent}->{model}->{fieldsNames}})
         {
             next if $masterLock && (($_ eq 'isMaster')
                                  || ($_ eq $self->{model}->{commonFields}->{title})
@@ -1027,7 +1029,7 @@ use strict;
 
         return if ! $self->{borrowerControl};
   
-        my $borrowers = $self->{model}->getValues($self->{parent}->{items}->{borrowerField});
+        my $borrowers = $self->{model}->getValues($self->{model}->{commonFields}->{borrower}->{name});
         shift @{$borrowers} if !$borrowers->[0]->{displayed};
         $self->{borrowerControl}->setValues($borrowers);
 
@@ -1046,7 +1048,7 @@ use strict;
             $widget = new GCShortText;
             $widget->signal_connect('activate', sub {
                 $self->searchItem;
-            }) if $info->{value} eq $self->{parent}->{items}->{titleField};
+            }) if $info->{value} eq $self->{model}->{commonFields}->{title};
             
         }
         elsif ($info->{type} eq 'long text')
@@ -1060,7 +1062,7 @@ use strict;
         elsif ($info->{type} eq 'options')
         {
             $info->{values} = $info->{value} if !$info->{values};
-            if ($info->{value} eq $self->{parent}->{items}->{borrowerField})
+            if ($info->{value} eq $self->{model}->{commonFields}->{borrower}->{name})
             {
                 $widget = new GCMenuList;
                 #When borrower not found, we use the last choice: unknown
@@ -1082,7 +1084,7 @@ use strict;
             my $readonly = 0;
             my @labels;
             $readonly = 1
-                if $info->{value} eq $self->{parent}->{items}->{borrowingsField};
+                if $info->{value} eq $self->{model}->{commonFields}->{borrower}->{history};
             my $number = GCUtils::listNameToNumber($info->{type});
             if ($number == 1)
             {
@@ -1108,7 +1110,7 @@ use strict;
             my $img = new GCItemImage($self->{parent}->{options}, 
                                       $self->{model}->{defaultImage});
             my $isCover = 0;
-            $isCover = 1 if $info->{value} eq $self->{parent}->{items}->{coverField};
+            $isCover = 1 if $info->{value} eq $self->{model}->{commonFields}->{cover};
             $widget = new GCImageButton($self, $img, $isCover, $info->{default});
         }
         elsif ($info->{type} eq 'button')

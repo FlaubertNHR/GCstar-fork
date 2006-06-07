@@ -212,7 +212,7 @@ use strict;
             elsif ($fieldsInfo->{$field}->{type} eq 'options')
             {
                 $self->{dynamicFilters}->{$field} = 1
-                    if $field eq $self->{parent}->{items}->{borrowerField};
+                    if $field eq $self->{parent}->{model}->{commonFields}->{borrower}->{name};
                 my $i = 0;
                 foreach my $valueInfo(@{$model->getValues($fieldsInfo->{$field}->{'values'})})
                 {

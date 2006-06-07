@@ -35,6 +35,7 @@ use GCExport::GCExportBase;
     use File::Copy;
     use File::Basename;
     use Cwd;
+    use XML::Simple;
     use GCUtils 'glob';
     use base qw(GCExport::GCExportBaseClass);
 
@@ -93,21 +94,26 @@ use GCExport::GCExportBase;
             chdir $self->{origDir};
             my $imageName;
 
-            $line = " <item>\n";
+            #$line = " <item>\n";
             #Perform the transformation for each image value
             #my $pic;
-            foreach my $pic(@{$options->{originalList}->{managedImages}})
+            foreach my $pic(@{$self->{model}->{managedImages}})
             {
-                $item->{$pic} = $self->duplicatePicture($item, $pic, $currentDir.'/'.$imageDir);
+                $item->{$pic} = $self->duplicatePicture($item, $pic, $currentDir.'/'.$imageDir,
+                                                        $item->{$self->{model}->{commonFields}->{title}});
             }
-            foreach (@{$options->{originalList}->{fields}})
-            {
-                (my $value = $item->{$_}) =~ s/&/&amp;/gm;
-                $line .= "  <$_>".$value."</$_>\n";
-            }
-            $line .= " </item>\n";
+#            foreach (@{$options->{originalList}->{fields}})
+#            {
+#                (my $value = $item->{$_}) =~ s/&/&amp;/gm;
+#                $line .= "  <$_>".$value."</$_>\n";
+#            }
+#            $line .= " </item>\n";
 
-            printf LIST "$line\n";
+            my $xs = XML::Simple->new;
+            $line = $xs->XMLout($item,
+                                NoAttr => 1,
+                                RootName => 'item');
+            printf LIST "$line\n";            
 
             $self->restoreInfo($item);
         }
@@ -118,7 +124,7 @@ use GCExport::GCExportBase;
 
         my $tar = Archive::Tar->new();
         chdir $baseDir;
-        print "I am in ",getcwd,"\n";
+
         $tar->add_files($listFile, $imagesSubDir);
         my @images = glob $imagesSubDir.'/*';
         $tar->add_files($_) foreach (@images);

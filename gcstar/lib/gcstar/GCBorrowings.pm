@@ -345,9 +345,9 @@ use GCUtils;
         
         $self->{parent} = $parent;
 
-        $self->{titleField} = $parent->{items}->{titleField};
-        $self->{borrowerField} = $parent->{items}->{borrowerField};
-        $self->{lendDateField} = $parent->{items}->{lendDateField};
+        $self->{titleField} = $parent->{model}->{commonFields}->{title};
+        $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
+        $self->{lendDateField} = $parent->{model}->{commonFields}->{borrower}->{date};
  
         $self->set_modal(1);
 		$self->set_position('center');

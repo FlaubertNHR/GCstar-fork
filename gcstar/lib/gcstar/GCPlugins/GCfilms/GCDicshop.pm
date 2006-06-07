@@ -74,7 +74,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 elsif ($attr->{color} eq '#909090')
                 {
-                    print "Detected 1\n";
                     $self->{isPotentialSynopsis} = 1;
                 }
             }
@@ -146,7 +145,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{isSynopsis})
             {
                 $self->{isPotentialSynopsis} = 0;
-                print "Adding $origtext\n";
                 $self->{curInfo}->{synopsis} .= $origtext;
             }
             elsif ($self->{isPotentialSynopsis})
@@ -154,7 +152,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if ($origtext eq 'Handling:')
                 {
                     $self->{isSynopsis} = 1;
-                    print "Detected 2\n";
                     $self->{curInfo}->{synopsis} = '';
                 }
             }

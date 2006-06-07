@@ -117,11 +117,11 @@ use GCDialogs;
                 {
                     my %options = $self->getOptions;     
                     $self->addOptions(\%options);
-                    #$options{model} = $self->{parent}->{model};
+                    $options{model} = $self->{parent}->{model};
                     $options{file} = $file;
                     $options{lang} = $self->{parent}->{lang};
                     $options{fields} = $self->{fields};
-                    $options{fieldsInfo} = $self->{parent}->{items}->{fieldsInfo};
+                    $options{fieldsInfo} = $self->{parent}->{model}->{fieldsInfo};
                     $options{originalList} = $self->{parent}->{items};
                     $options{parent} = $self->{parent};
                     

@@ -74,10 +74,6 @@
         Details => 'Детали',
         Lending => 'На руках',
 
-        PanelCompact => 'Компактно',
-        PanelReadOnly => 'Только для чтения',
-        PanelForm => 'Вкладки',
-
         Information => 'Информация',
         Languages => 'Языки',
         Encoding => 'Кодирование',

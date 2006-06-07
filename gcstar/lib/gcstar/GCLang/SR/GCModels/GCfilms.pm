@@ -73,10 +73,6 @@
         General => 'Opšte',
         Details => 'Detalji',
 
-        PanelCompact => 'Sažeti',
-        PanelReadOnly => 'Samo Za čitanje',
-        PanelForm => 'Kartice',
-
         Information => 'Informacije',
         Languages => 'Jezici',
         Encoding => 'Kodna strana',

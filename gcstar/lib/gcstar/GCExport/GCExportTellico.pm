@@ -127,6 +127,30 @@ use GCExport::GCExportBase;
         return $data;
     }
     
+    sub transformList
+    {
+        my ($self, $list, $tag) = @_;
+
+        my $result = '';
+        if (ref($list) eq 'HASH')
+        {
+            foreach (@{$list->{line}})
+            {
+                $result .= "    <$tag>".$self->transformData($_->{col}->[0])
+                        ."</$tag>\n";
+            }
+        }
+        else
+        {
+            foreach (split ',', $list)
+            {
+                s/;.*$//;
+                $result .= "    <$tag>".$self->transformData($_)."</$tag>\n";
+            }
+        }
+        return $result;
+    }
+    
     sub encodeImage
     {
         my ($self, $file) = @_;
@@ -205,10 +229,7 @@ use GCExport::GCExportBase;
    <certification>'.$certification.'</certification>
    <genres>
 ';
-        foreach (split ',', $movie->{genre})
-        {
-            $result .= "    <genre>".$self->transformData($_)."</genre>\n";
-        }
+        $result .= $self->transformList($movie->{genre}, 'genre');
         $result .= '   </genres>
    <nationalitys>
     <nationality>'.$self->transformData($movie->{country}).'</nationality>
@@ -225,11 +246,7 @@ use GCExport::GCExportBase;
    </directors>
    <languages>
 ';
-        foreach (split ',', $movie->{audio})
-        {
-            s/;.*$//;
-            $result .= "    <language>$_</language>\n";
-        }
+        $result .= $self->transformList($movie->{audio}, 'language');
         $result .= '   </languages>
    <running-time>'.$self->transformData($movie->{time}).'</running-time>
    <plot>'.$self->transformData($movie->{synopsis}).'</plot>

@@ -73,10 +73,6 @@
         General => 'Hlavní',
         Details => 'Detaily',
 
-        PanelCompact => 'Kompaktní',
-        PanelReadOnly => 'Pouze pro čtení',
-        PanelForm => 'Záložky',
-
         Information => 'Informace',
         Languages => 'Jazyky',
         Encoding => 'Kódování',

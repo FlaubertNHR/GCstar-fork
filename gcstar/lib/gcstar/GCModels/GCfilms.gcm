@@ -108,7 +108,7 @@
 				group="info"
 				imported="true"/>
 		<field value="actors"
-				type="text list"
+				type="short text"
 				label="Actors"
 				init=""
 				group="info"

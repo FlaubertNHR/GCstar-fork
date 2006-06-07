@@ -267,6 +267,10 @@ http://le-spektre.org',
 
         'FileOverwrite' => 'Ovaj fajl već postoji. Da li želite da ga zamenite novim fajlom?',
 
+        'PanelCompact' => 'Sažeti',
+        'PanelReadOnly' => 'Samo Za čitanje',
+        'PanelForm' => 'Kartice',
+
         'PanelSearchButton' => 'Prikupi informacije',
         'PanelSearchTip' => 'Pretraži internet za informacije o ovom filmu',
         'PanelImageTipOpen' => 'Klikni na sliku da odabereš neku drugu.',

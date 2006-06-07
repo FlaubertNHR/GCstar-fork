@@ -260,7 +260,7 @@ sub loadPlugins
             if ($model)
             {
                 my $titleField = $model->{commonFields}->{title};
-                my $titleInfo = $self->{parent}->{items}->{fieldsInfo}->{$titleField};
+                my $titleInfo = $self->{parent}->{model}->{fieldsInfo}->{$titleField};
                 my $titleText = $model->getDisplayedText($titleInfo->{label});
                 $self->{titleGroup}->setLabel($titleText);
             }
@@ -640,7 +640,7 @@ sub loadPlugins
     {
         my $self = shift;
         
-        my $fieldsInfo = $self->{parent}->{items}->{fieldsInfo};
+        my $fieldsInfo = $self->{parent}->{model}->{fieldsInfo};
         
         if (@_)
         {
@@ -654,10 +654,10 @@ sub loadPlugins
                 $_->set_text('') if $_->get_name eq 'GtkEntry';
             }
 
-            my $fieldsInfo = $self->{parent}->{items}->{fieldsInfo};        
+            my $fieldsInfo = $self->{parent}->{model}->{fieldsInfo};        
             foreach (keys %{$info})
             {
-                next if $_ eq $self->{parent}->{items}->{urlField};
+                next if $_ eq $self->{parent}->{model}->{commonFields}->{url};
                 my $tmp = $info->{$_};
                 if ($fieldsInfo->{$_}->{type} =~ /list/)
                 {
@@ -677,7 +677,7 @@ sub loadPlugins
         {
             my $ignore = $self->{parent}->{ignoreString};
             
-            foreach my $field(@{$self->{parent}->{items}->{fields}})
+            foreach my $field(@{$self->{parent}->{model}->{fieldsNames}})
             {
                 next if $fieldsInfo->{$field}->{imported} ne 'true';
                 next if ($fieldsInfo->{$field}->{type} eq 'url');
@@ -727,7 +727,7 @@ sub loadPlugins
     sub createItem
     {
         my ($self, $field, $row) = @_;
-        my $fieldsInfo = $self->{parent}->{items}->{fieldsInfo};
+        my $fieldsInfo = $self->{parent}->{model}->{fieldsInfo};
         $self->{$field.'Cb'} = new Gtk2::CheckButton($self->{parent}->{model}->getDisplayedText($fieldsInfo->{$field}->{label}));
         $self->{$field} = new Gtk2::Entry;
         $self->{$field}->set_editable(0);
@@ -751,7 +751,7 @@ sub loadPlugins
 		$self->set_position('center');
         $self->set_default_size(1,500);
 
-        my $fieldsInfo = $self->{parent}->{items}->{fieldsInfo};
+        my $fieldsInfo = $self->{parent}->{model}->{fieldsInfo};
         $self->{table} = new Gtk2::Table($#fieldsInfo + 3, 2, 0);
         $self->{table}->set_row_spacings($GCUtils::halfMargin);
         $self->{table}->set_col_spacings($GCUtils::margin);
@@ -761,7 +761,7 @@ sub loadPlugins
         
         my @picFields;
         my $field;
-        foreach $field(@{$self->{parent}->{items}->{fields}})
+        foreach $field(@{$self->{parent}->{model}->{fieldsNames}})
         {
             next if $fieldsInfo->{$field}->{imported} ne 'true';
             next if ($fieldsInfo->{$field}->{type} eq 'url');

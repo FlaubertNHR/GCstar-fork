@@ -73,10 +73,6 @@
         General => 'Общи',
         Details => 'Детайли',
 
-        PanelCompact => 'Компактен',
-        PanelReadOnly => 'Само за четене',
-        PanelForm => 'Табове',
-
         Information => 'Информация',
         Languages => 'Езици',
         Encoding => 'Кодиране',

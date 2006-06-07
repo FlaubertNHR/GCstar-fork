@@ -73,10 +73,6 @@
         General => 'Główny',
         Details => 'Szczegóły',
 
-        PanelCompact => 'Kompaktowy',
-        PanelReadOnly => 'Tylko do odczytu',
-        PanelForm => 'Zakładki',
-
         Information => 'Informacja',
         Languages => 'Języki',
         Encoding => 'Dekodowanie',

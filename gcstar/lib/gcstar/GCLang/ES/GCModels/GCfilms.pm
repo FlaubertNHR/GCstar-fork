@@ -74,10 +74,6 @@
         Details => 'Información personal',
         Lending => 'Préstamo',
 
-        PanelCompact => 'Compacto',
-        PanelReadOnly => 'Sólo Lectura',
-        PanelForm => 'Pestañas',
-
         Information => 'Informacion',
         Languages => 'Idiomas',
         Encoding => 'Codificación',

@@ -53,7 +53,7 @@
         Number => 'Nombre',
         Rating => 'Note',
         Format => 'Format',
-        Url => 'URL de la fiche',
+        Url => 'Page web',
         Place => 'Emplacement',
         Audio => 'Audio',
         Video => 'Format vidéo',
@@ -72,10 +72,6 @@
         Main => 'Principaux éléments',
         General => 'Fiche du film',
         Details => 'Détails',
-
-        PanelCompact => 'Compact',
-        PanelReadOnly => 'Lecture seule',
-        PanelForm => 'Onglets',
 
         Information => 'Informations',
         Languages => 'Langues',

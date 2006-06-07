@@ -174,17 +174,8 @@ use GCExport::GCExportBase;
     {
         my ($self, $item, $field) = @_;
         
-        my $type = $self->{options}->{fieldsInfo}->{$field}->{type};
         my $data = $item->{$field};
-        if ($type eq 'single list')
-        {
-            $data = GCPreProcess::singleList($data);
-        }
-        elsif ($type eq 'double list')
-        {
-            $data = GCPreProcess::doubleList($data);
-        }
-        return $data;
+        return $self->transformValue($data, $field);
     }
     
     sub preProcess
@@ -299,7 +290,7 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$COMMENT\$\$/$comment/g;
 
         #Borrower
-        my $borrowerField = $self->{options}->{originalList}->{borrowerField};
+        my $borrowerField = $self->{model}->{commonFields}->{borrower}->{name};
         my $tmpBorrower = $item->{$borrowerField};
         my $borrowerFlag = 1;
         my $borrowerYesNo = $self->getLang->{Borrowed};

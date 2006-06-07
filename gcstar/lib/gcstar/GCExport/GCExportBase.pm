@@ -171,6 +171,13 @@ use GCExportImport;
         }
     }
     
+    sub transformValue
+    {
+        my ($self, $value, $field) = @_;
+        
+        return $self->{options}->{originalList}->transformValue($value, $field);
+    }
+    
     # If you need really specific processing, you can instead override the process method
     sub process
     {
@@ -217,10 +224,10 @@ use GCExportImport;
         my $idx = 0;
         foreach $item(@tmpArray)
         {
-            foreach my $pic(@{$options->{originalList}->{managedImages}})
+            foreach my $pic(@{$self->{model}->{managedImages}})
             {
                 $item->{$pic} = $self->duplicatePicture($item, $pic, $self->{dirName},
-                                                        $item->{$options->{originalList}->{titleField}});
+                                                        $item->{$self->{model}->{commonFields}->{title}});
             }
 
             $body .= $self->getItem($item, $idx);

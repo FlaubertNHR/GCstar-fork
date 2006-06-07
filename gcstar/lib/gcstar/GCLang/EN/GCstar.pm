@@ -275,6 +275,11 @@ http://le-spektre.org',
 
         'FileOverwrite' => 'This file already exists. Do you want to overwrite it?',
 
+        #Some default panels
+        'PanelCompact' => 'Compact',
+        'PanelReadOnly' => 'Read Only',
+        'PanelForm' => 'Tabs',
+
         'PanelSearchButton' => 'Fetch Information',
         'PanelSearchTip' => 'Search web for information on this name',
         'PanelImageTipOpen' => 'Click on the picture to select different one.',

@@ -73,10 +73,6 @@
         General => 'General',
         Details => 'Detalii',
 
-        PanelCompact => 'Compact',
-        PanelReadOnly => 'Doar pentru citire',
-        PanelForm => 'Taburi',
-
         Information => 'Informaţii',
         Languages => 'Limbi',
         Encoding => 'Codare',

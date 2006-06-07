@@ -66,6 +66,44 @@ use GCPlugins;
         $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
         $self->checkMaster;
         $self->checkLending;
+        $self->initFields;
+    }
+
+    sub initFields
+    {
+        my $self = shift;
+        
+        my @fieldsNames;
+        my %fieldsInfo;
+        my @fieldsHistory;
+        my @fieldsNotNull;
+        my @managedImages;
+        my $name;
+        foreach (@{$self->{fields}})
+        {
+            $name = $_->{value};
+            push @fieldsNames, $name;
+            $fieldsInfo{$name} = $_;
+            $fieldsInfo{$name}->{displayed} = $self->getDisplayedText($fieldsInfo{$name}->{label});
+            if (($_->{type} =~ /history/)
+             || ($_->{type} =~ /list/))
+            {
+                push @fieldsHistory, $name;
+                $fieldsInfo{$name}->{hasHistory} = 1;
+            }
+            elsif (($_->{type} eq 'image')
+                && ($_->{imported} eq 'true'))
+            {
+                push @managedImages, $name;
+            }
+            push @fieldsNotNull, $name
+                if $_->{notnull} eq 'true';
+        }
+        $self->{fieldsNames} = \@fieldsNames;
+        $self->{fieldsInfo} = \%fieldsInfo;
+        $self->{fieldsHistory} = \@fieldsHistory;
+        $self->{fieldsNotNull} = \@fieldsNotNull;
+        $self->{managedImages} = \@managedImages;
     }
 
     sub initFilters
@@ -246,6 +284,61 @@ use GCPlugins;
         }
         return \@result;
     }
+
+    sub getFieldsCopy
+    {
+        my $self = shift;
+        my @result;
+        foreach (@{$self->{fieldsNames}})
+        {
+            push @result, $_ if $self->{fieldsInfo}->{$_}->{group};
+        }
+        return \@result;
+    }
+ 
+    sub getDisplayedInfo
+    {
+        my $self = shift;
+        # It will return a reference to an array. Each item will
+        # be like this :
+        # title => 'title of the corresponding tab'
+        # items => [ collection of items {id => '', label => ''} ]
+        my $result = [];
+        my %groups;
+        
+        my $i = 0;
+        foreach (@{$self->{fieldsNames}})
+        {
+            my $info = $self->{fieldsInfo}->{$_};
+            my $group = $info->{group};
+            push @{$groups{$group}}, {
+                id => $_,
+                label => $self->getDisplayedText($info->{label})
+            } if $group;
+            
+            $i++;
+        }
+
+        foreach (@{$self->{groups}})
+        {
+            push @$result, {
+                title => $self->getDisplayedText($_->{label}),
+                items => $groups{$_->{id}}
+            };
+        }
+        
+        return $result;
+    }
+
+    sub getInitInfo
+    {
+        my $self = shift;
+        my $info = {};
+        $info->{$_} = $self->getDisplayedText($self->{fieldsInfo}->{$_}->{init})
+            foreach (@{$self->{fieldsNames}});
+        return $info;
+    }
+
 
     sub getFilterType
     {

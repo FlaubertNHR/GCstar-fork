@@ -454,7 +454,7 @@ useRelativePaths=0
         $self->show_all;
 
         $self->{layoutOption}->signal_emit('changed');
- 
+
         $self->{hboxImages}->hide;
         $self->{hboxDetails}->hide;
         $self->{hboxImages}->show_all if ($self->{options}->view == 1);
@@ -544,8 +544,7 @@ useRelativePaths=0
                  ($currentOrderBy ne $self->{model}->{preferences}->orderBy)
                )
             {
-                $self->{parent}->{items}->setSerieFields($self->{model}->{preferences}->groupBy,
-                                                         $self->{model}->{preferences}->orderBy);
+                $self->{parent}->{items}->setSerieFields;
             }
             
             
@@ -1342,6 +1341,17 @@ useRelativePaths=0
         $self->{parent}->{orderBy} = $self->{fields}->[$self->{orderByOption}->get_history];
     }
     
+    sub hideExtra
+    {
+        my $self = shift;
+
+        if ($self->{parent}->{model}->{masterType} eq 'empty')
+        {
+            $self->{orderLabel}->hide;
+            $self->{orderByOption}->hide;            
+        }
+    }
+
     sub show
     {
         my $self = shift;
@@ -1363,7 +1373,7 @@ useRelativePaths=0
         my $sensitive = $self->{groupItems}->get_active;
         $self->{groupByOption}->set_sensitive($sensitive);
         $self->{orderLabel}->set_sensitive($sensitive);
-        $self->{orderByOption}->set_sensitive($sensitive);        
+        $self->{orderByOption}->set_sensitive($sensitive);
     }
     
     sub new
@@ -1387,11 +1397,11 @@ useRelativePaths=0
         #$self->{groupOptions} = new Gtk2::HBox(0,0);
         $self->{groupByOption} = new Gtk2::OptionMenu();
 		$self->{groupByMenu} = new Gtk2::Menu();
-        $self->{fields} = $parent->{parent}->{items}->{fields};
+        $self->{fields} = $parent->{parent}->{model}->{fieldsNames};
         $self->{fieldsLabel} = [];
         foreach (@{$self->{fields}})
         {
-            my $label = $parent->{parent}->{items}->{fieldsInfo}->{$_}->{displayed};
+            my $label = $parent->{parent}->{model}->{fieldsInfo}->{$_}->{displayed};
             my $item = Gtk2::MenuItem->new_with_label($label);
             push @{$self->{fieldsLabel}}, $label;
             $self->{groupByMenu}->append($item);
@@ -1495,14 +1505,12 @@ useRelativePaths=0
 
         $self->{lang} = $parent->{lang};
         
-        #$self->createContent($parent->{items}, $parent->{model});
-        
         return $self;
     }
     
     sub createContent
     {
-        my ($self, $items, $model) = @_;
+        my ($self, $model) = @_;
 
         if ($self->{tabs})
         {
@@ -1512,8 +1520,8 @@ useRelativePaths=0
             $self->{tabs}->destroy;
         }
 
-        $self->{fieldsInfo} = $items->getDisplayedInfo;
-        $self->{fields} = $items->getFieldsCopy;
+        $self->{fieldsInfo} = $model->getDisplayedInfo;
+        $self->{fields} = $model->getFieldsCopy;
         
         #Add special items
         unshift @{$self->{fields}}, 'searchButton';
