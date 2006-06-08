@@ -39,7 +39,7 @@
         'InfoDir' => 'Изображенията са в: ',
         'HeightImg' => 'Височина в (пиксели) на изображения за експортиране: ',
         'OpenFileInBrowser' => 'Отваряне на генерирания файл в уеб-четец',
-        'Note' => 'Списък, генериран от <a href="http://home.gna.org/gcstar/">GCstar</a>',
+        'Note' => 'Списък, генериран от <a href="http://www.gcstar.org/">GCstar</a>',
         'InputTitle' => 'Въведете текст за търсене',
         'SearchType1' => 'Само заглавие',
         'SearchType2' => 'Пълна информация',

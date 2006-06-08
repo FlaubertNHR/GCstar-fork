@@ -177,7 +177,6 @@ use GCExport::GCExportBase;
         my $data = $item->{$field};
         if ($asATable)
         {
-            print "Getting Table for $field : $data\n";
             return '' if !$data;
             my $result = '';
             my $i = 1;

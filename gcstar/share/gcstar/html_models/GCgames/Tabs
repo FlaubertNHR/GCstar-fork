@@ -99,7 +99,7 @@ dd {
  color:#555555;
 }
 .codes {
- width:100%;
+ width:99%;
 }
 .codes td, .codes th {
  padding:0.2em;

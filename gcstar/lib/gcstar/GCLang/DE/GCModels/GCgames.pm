@@ -46,7 +46,7 @@
         Box => 'Box picture',
         Rating => 'Rating',
         Completion => 'Completion (%)',
-        GameDescription => 'Description',
+        Gamedescription => 'Description',
         Codes => 'Codes',
         Code => 'Code',
         Effect => 'Effect',
@@ -58,7 +58,7 @@
         Url => 'Web page',
         Unlockables => 'Unlockables',
         Unlockable => 'Unlockable',
-        HowTo => 'How to unlock',
+        Howto => 'How to unlock',
 
         General => 'General',
         Details => 'Details',

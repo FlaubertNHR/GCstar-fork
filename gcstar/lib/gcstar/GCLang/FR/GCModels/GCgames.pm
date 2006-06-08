@@ -46,7 +46,7 @@
         Box => 'Boîtier',
         Rating => 'Note',
         Completion => 'Avancement (%)',
-        GameDescription => 'Description',
+        Gamedescription => 'Description',
         Codes => 'Codes',
         Code => 'Code',
         Effect => 'Effet',
@@ -58,7 +58,7 @@
         Url => 'Page Web',
         Unlockables => 'Unlockables',
         Unlockable => 'Unlockable',
-        HowTo => 'How to unlock',
+        Howto => 'How to unlock',
 
         General => 'Général',
         Details => 'Détails',

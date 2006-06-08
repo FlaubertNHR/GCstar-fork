@@ -39,7 +39,7 @@
         'InfoDir' => 'Imaginile sunt în: ',
         'HeightImg' => 'Înălţimea (în pixeli) a imaginilor exportate: ',
         'OpenFileInBrowser' => 'Deschide fişierul generat într-un navigator web',
-        'Note' => 'Listă generată de către <a href="http://home.gna.org/gcstar/">GCstar</a>',
+        'Note' => 'Listă generată de către <a href="http://www.gcstar.org/">GCstar</a>',
         'InputTitle' => 'Introduceţi textul pentru căutare',
         'SearchType1' => 'Doar titlul',
         'SearchType2' => 'Informaţii complete',

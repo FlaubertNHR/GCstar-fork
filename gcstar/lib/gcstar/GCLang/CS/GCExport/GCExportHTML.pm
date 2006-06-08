@@ -39,7 +39,7 @@
         'InfoDir' => 'Obrázky jsou v: ',
         'HeightImg' => 'Výška obrázků (v pixelech): ',
         'OpenFileInBrowser' => 'Generovaný soubor otevřít ve webovém prohlížeči',
-        'Note' => 'Seznam generován aplikací <a href="http://home.gna.org/gcstar/">GCstar</a>',
+        'Note' => 'Seznam generován aplikací <a href="http://www.gcstar.org/">GCstar</a>',
         'InputTitle' => 'Zadejte text k vyhledání',
         'SearchType1' => 'Pouze název',
         'SearchType2' => 'Všechny informace',

@@ -39,7 +39,7 @@
         'InfoDir' => 'Las imágenes se encuentran en : ',
         'HeightImg' => 'Altura en pixels de las imágenes a exportar : ',
         'OpenFileInBrowser' => 'Abrir el fichero generado en el navegador web',
-        'Note' => 'Listado generado con <a href="http://home.gna.org/gcstar/">GCstar</a>',
+        'Note' => 'Listado generado con <a href="http://www.gcstar.org/">GCstar</a>',
         'InputTitle' => 'Introduzca el texto a buscar',
         'SearchType1' => 'Sólo el Título',
         'SearchType2' => 'Toda la información',

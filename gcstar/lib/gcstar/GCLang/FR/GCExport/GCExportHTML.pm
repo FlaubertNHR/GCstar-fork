@@ -39,7 +39,7 @@
         'InfoDir' => 'Les images se trouvent dans : ',
         'HeightImg' => 'Hauteur en pixels des images : ',
         'OpenFileInBrowser' => 'Ouvrir le fichier généré dans le navigateur web',
-        'Note' => 'Liste générée avec <a href="http://home.gna.org/gcstar/">GCstar</a>',
+        'Note' => 'Liste générée avec <a href="http://www.gcstar.org/">GCstar</a>',
         'InputTitle' => 'Entrez le texte à rechercher',
         'SearchType1' => 'Titre seulement',
         'SearchType2' => 'Toutes les informations',
