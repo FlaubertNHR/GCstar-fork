@@ -109,7 +109,7 @@ use GCExport::GCExportBase;
             type => 'number',
             label => 'HeightImg',
             default => 160,
-            min => 100,
+            min => 50,
             max => 250,
         },   
                         
@@ -172,10 +172,34 @@ use GCExport::GCExportBase;
     
     sub transformData
     {
-        my ($self, $item, $field) = @_;
+        my ($self, $item, $field, $asATable) = @_;
         
         my $data = $item->{$field};
-        return $self->transformValue($data, $field);
+        if ($asATable)
+        {
+            print "Getting Table for $field : $data\n";
+            return '' if !$data;
+            my $result = '';
+            my $i = 1;
+            foreach (@{$data->{line}})
+            {
+                my $class = ($i % 2) ? 'even' : 'odd';
+                $result .= " <tr class=\"$class\">\n";
+                foreach my $item(@{$_->{col}})
+                {
+                    $result .= "  <td>$item</td>\n";
+                }
+                $result .= " </tr>\n";
+                $i++;
+            }
+            return $result;
+        }
+        else
+        {
+            my $value = $self->transformValue($data, $field);
+            $value =~ s|\n|<br />|g;
+            return $value;
+        }
     }
     
     sub preProcess
@@ -241,7 +265,7 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$FORM_COLLAPSETITLE\$\$/$self->getLang->{CollapseTitle}/eg;
 
         #Labels
-        $result =~ s/\$\$([A-Z_]*)_LABEL\$\$/$self->{model}->getDisplayedText(ucfirst lc $1)/eg;
+        $result =~ s/\$\$([A-Z0-9_]*)_LABEL\$\$/$self->{model}->getDisplayedText(ucfirst lc $1)/eg;
 
         return $result."\n";
     }
@@ -275,7 +299,7 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$URL_LABEL\$\$/$self->{options}->{lang}->{PanelWeb}/g;
 
         #Other labels
-        $result =~ s/\$\$([A-Z_]*)_LABEL\$\$/$self->{model}->getDisplayedText(ucfirst lc $1)/eg;
+        $result =~ s/\$\$([A-Z0-9_]*)_LABEL\$\$/$self->{model}->getDisplayedText(ucfirst lc $1)/eg;
 
         #Fields that need a special process
         $result =~ s/\$\$LENDDATE\$\$/$item->{lendDate}/g;
@@ -315,9 +339,12 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$TOP\$\$/$self->getLang->{Top}/eg;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
 
+        #Multiple list displayed as a table
+        $result =~ s/\$\$([A-Z0-9_]*)_TABLE\$\$/$self->transformData($item, lc $1, 1)/eg;
+
         #Other fields
         #$result =~ s/\$\$([A-Z_]*)\$\$/$item->{lc $1}/eg;
-        $result =~ s/\$\$([A-Z_]*)\$\$/$self->transformData($item, lc $1)/eg;
+        $result =~ s/\$\$([A-Z0-9_]*)\$\$/$self->transformData($item, lc $1, 0)/eg;
 
         return $result."\n";
     }

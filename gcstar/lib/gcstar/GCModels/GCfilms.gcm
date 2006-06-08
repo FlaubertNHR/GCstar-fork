@@ -60,7 +60,7 @@
 	
 	<fields lending="true">
 		<field value="id"
-				type="short text"
+				type="number"
 				label="Id"
 				init=""
 				group="main"

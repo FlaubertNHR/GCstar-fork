@@ -13,7 +13,7 @@
 		<fields>
 			<id>id</id>
 			<title>name</title>
-			<cover>boxPicture</cover>
+			<cover>boxpic</cover>
 			<url>web</url>
 			<results>
 				<field>name</field>
@@ -41,7 +41,7 @@
 	
 	<fields lending="true">
 		<field value="id"
-				type="short text"
+				type="number"
 				label="Id"
 				init=""
 				group="info"
@@ -52,7 +52,7 @@
 				init="NewItem"
 				group="info"
 				imported="true"/>
-		<field value="boxPicture"
+		<field value="boxpic"
 				type="image"
 				label="Box"
 				init=""
@@ -86,7 +86,7 @@
 				imported="true"/>
 		<field value="description"
 				type="long text"
-				label="GameDescription"
+				label="Gamedescription"
 				init=""
 				group="info"
 				imported="true"/>
@@ -108,6 +108,7 @@
 				init="5"
 				min="0"
 				max="10"
+				step="0.1"
 				group="details"
 				imported="false"/>
 		<field value="completion"
@@ -115,7 +116,8 @@
 				label="Completion"
 				init="0"
 				min="0"
-				max="100"
+				max="200"
+				step="0.1"
 				group="details"
 				imported="false"/>
 		<field value="location"
@@ -150,7 +152,7 @@
 				type="double list"
 				label="Unlockables"
 				label1="Unlockable"
-				label2="HowTo"
+				label2="Howto"
 				init=""
 				group="tips"
 				imported="true"/>
@@ -187,7 +189,7 @@
 				<item type="tab" value="info" title="General">
 					<item type="line">
 						<item type="box">
-							<item type="value" for="boxPicture" width="200" height="200"/>
+							<item type="value" for="boxpic" width="200" height="200"/>
 						</item>
 						<item type="frame" title="Information" rows="5" cols="5">
 							<item type="label" for="platform" row="0" col="0"/>
@@ -266,7 +268,7 @@
 			</item>
 			<item type="line">
 				<item type="box" width="150" style="page">
-					<item type="value" for="boxPicture" width="140"/>
+					<item type="value" for="boxpic" width="140"/>
 				</item>
 				<item type="box" expand="true">
 					<item type="table" row="5" col="2" expand="true">
