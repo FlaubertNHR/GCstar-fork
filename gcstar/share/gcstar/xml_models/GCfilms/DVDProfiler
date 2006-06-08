@@ -33,7 +33,7 @@
   <RunningTime>${length}</RunningTime>
   <CaseType></CaseType>
   <Genres>
-  [LOOP type]
+  [LOOP genre]
     <Genre>$$</Genre>
   [/LOOP]
   </Genres>
@@ -64,7 +64,7 @@
     <FeatureTHXCertified>False</FeatureTHXCertified>
   </Features>
   <Studios>
-    <Studio>20th Century Fox</Studio>
+    <Studio></Studio>
   </Studios>
   <Audio>
   [LOOP audio]
