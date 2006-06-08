@@ -224,9 +224,7 @@ use GCDialogs;
                 }
                 elsif ($type eq 'number')
                 {
-                    #my $adj = Gtk2::Adjustment->new($value, $option->{min}, $option->{max}, 1, 1, 0) ;
-                    #$widget = new Gtk2::SpinButton($adj, 0, 0);
-                    $widget = new GCNumeric($value, $option->{min}, $option->{max});
+                    $widget = new GCNumeric($value, $option->{min}, $option->{max}, $option->{step});
                 }
                 elsif ($type eq 'file')
                 {

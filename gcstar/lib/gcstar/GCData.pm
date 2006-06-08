@@ -373,8 +373,7 @@ use strict;
         my $field = $self->{currentSortField};
         my $type = $self->{model}->{fieldsInfo}->{$field}->{type};
         return ($a->{$field} <=> $b->{$field})
-            if ($type eq 'number')
-            || ($field eq $self->{model}->{commonFields}->{id});
+            if ($type eq 'number');
         my $value1 = $self->transformValue($a->{$field}, $field);
         my $value2 = $self->transformValue($b->{$field}, $field);
         return ($self->transformValue($a->{$field}, $field) cmp $self->transformValue($b->{$field}, $field));

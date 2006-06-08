@@ -238,10 +238,14 @@ use strict;
                     my $widget = shift;
                     return if ! $widget->get_active;
                     return if $self->{deactivated};
+                    my $title = $model->getDisplayedText($filter->{labelselect});
+                    $title =~ s/_//g;
+                    $title =~ s/\.\.\.//g;
                     my $dialog = new GCNumberEntryDialog($self->{parent},
-                                                         $model->getDisplayedText($filter->{labelselect}),
+                                                         $title,
                                                          $fieldsInfo->{$field}->{min},
-                                                         $fieldsInfo->{$field}->{max});
+                                                         $fieldsInfo->{$field}->{max},
+                                                         $fieldsInfo->{$field}->{step});
                     $dialog->setValue($self->{numberValues}->{$field})
                         if $self->{numberValues} != undef;
                     my $value = $dialog->getUserValue;

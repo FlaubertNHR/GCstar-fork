@@ -697,7 +697,7 @@ use strict;
         
         my $widget;
         
-        if (($info->{type} eq 'long text') || ($info->{type} eq 'text list'))
+        if ($info->{type} eq 'long text')
         {
             $widget = new GCColorText($self->{styles}->{field}->{bgColor}, 0);
             $self->{style}->{$info->{value}} = 'field';
@@ -1043,7 +1043,7 @@ use strict;
         
         my $widget;
         
-        if (($info->{type} eq 'short text') || ($info->{type} eq 'text list'))
+        if ($info->{type} eq 'short text')
         {
             $widget = new GCShortText;
             $widget->signal_connect('activate', sub {
@@ -1101,9 +1101,17 @@ use strict;
         }
         elsif ($info->{type} eq 'number')
         {
-            $widget = new GCNumeric($info->{init}, 
-                                    $info->{min},
-                                    $info->{max});
+            if (exists $info->{min})
+            {
+                $widget = new GCNumeric($info->{init}, 
+                                        $info->{min},
+                                        $info->{max},
+                                        $info->{step});
+            }
+            else
+            {
+                $widget = new GCNumericText;
+            }
         }
         elsif ($info->{type} eq 'image')
         {

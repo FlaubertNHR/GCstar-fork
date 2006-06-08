@@ -275,12 +275,27 @@ use strict;
     
     sub new
     {
-        my ($proto, $default, $min, $max) = @_;
+        my ($proto, $default, $min, $max, $step) = @_;
         my $class = ref($proto) || $proto;
-    
-        my $adj = Gtk2::Adjustment->new($default, $min, $max, 1, 1, 0) ;
-        my $self = $class->SUPER::new($adj, 0, 0);
+
+        $step = 1 if !$step;
+        my $pageStep = 10 * $step;
+
+        my $decimals = 0;
+        $decimals = length($1) if $step =~ /\.(.*)$/;
+
+        my $accel = 0;
+        my $values = ($max - $min) / $step;
+        $accel = 0.2 if $values > 100;
+        $accel = 0.5 if $values > 500;
+        $accel = 1.0 if $values > 2000;
+
+        my $adj = Gtk2::Adjustment->new($default, $min, $max, $step, $pageStep, 0) ;
+        my $self = $class->SUPER::new($adj, $accel, $decimals);
         $self->{default} = $default;
+        $self->{step} = $step;
+        $self->{pageStep} = $pageStep;
+        $self->{accel} = $accel;
         $self->set_numeric(1);
 
         bless ($self, $class);
@@ -321,10 +336,32 @@ use strict;
     sub lock
     {
         my ($self, $locked) = @_;
-    
+
         $self->can_focus(!$locked);
-        my $step = ($locked ? 0 : 1);
-        $self->set_increments($step, $step);
+        my $step = ($locked ? 0 : $self->{step});
+        $self->set_increments($step, $self->{pageStep});
+    }
+}
+
+{
+    package GCNumericText;
+    @GCNumericText::ISA = ('GCShortText');
+    
+    sub new
+    {
+        my ($proto, $type, $lang, $min, $max) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new;
+        bless ($self, $class);
+
+        $self->signal_connect('insert-text' => sub {
+    			# Remove non numeric characters
+    			$_[1] =~ s/[^0-9]//g;
+    			() # this callback must return either 2 or 0 items.
+    		});
+
+		return $self;
     }
 }
 

@@ -416,13 +416,20 @@ use Gtk2;
                         my $default = $fieldsInfo->{$field}->{min};
                         $default = $fieldsInfo->{$field}->{max}
                             if $filter->{comparison} =~ /^l/;
-                        $self->{$field} = new GCNumeric($default,
-                                                        $fieldsInfo->{$field}->{min},
-                                                        $fieldsInfo->{$field}->{max});
+                        if (exists $fieldsInfo->{$field}->{min})
+                        {
+                            $self->{$field} = new GCNumeric($default,
+                                                            $fieldsInfo->{$field}->{min},
+                                                            $fieldsInfo->{$field}->{max},
+                                                            $fieldsInfo->{$field}->{step});
+                        }
+                        else
+                        {
+                            $self->{$field} = new GCNumericText;
+                        }
                     }
                     elsif (($fieldsInfo->{$field}->{type} eq 'history text')
-                        || ($fieldsInfo->{$field}->{type} eq 'single list')
-                        || ($fieldsInfo->{$field}->{type} eq 'double list'))
+                        || ($fieldsInfo->{$field}->{type} =~ /list/))
                     {
                         $self->{$field} = new GCHistoryText;
                     }

@@ -295,7 +295,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
     sub new
     {
-        my ($proto, $parent, $title, $min, $max) = @_;
+        my ($proto, $parent, $title, $min, $max, $step) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($title,
                               $parent,
@@ -306,8 +306,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         my $label = Gtk2::Label->new($parent->{lang}->{DialogEnterNumber});
         $label->set_line_wrap(1);
         $label->set_padding(5,0);
-        my  $adj = Gtk2::Adjustment->new(($min + $max) / 2, $min, $max, 1, 1, 0) ;
-        $self->{value} = Gtk2::SpinButton->new($adj, 0, 0);
+        $self->{value} = new GCNumeric(($min + $max) / 2, $min, $max, $step);
 
         my $hboxRating = new Gtk2::HBox(1,10);
 
