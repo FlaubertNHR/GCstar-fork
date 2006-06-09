@@ -434,14 +434,11 @@ useRelativePaths=0
         $self->{model}->{preferences}->details($self->{model}->{commonFields}->{title})
             if ! $self->{model}->{preferences}->exists('details');
         $self->{details} = $self->{model}->{preferences}->details;
-        $self->{options}->groupItems(1) if ! $self->{options}->exists('groupItems');
-        $self->{groupItems} = $self->{options}->groupItems;
+        #$self->{options}->groupItems(1) if ! $self->{options}->exists('groupItems');
+        #$self->{groupItems} = $self->{options}->groupItems;
         
-        $self->{model}->{preferences}->groupBy($self->{model}->{options}->{defaults}->{groupby})
-            if ! $self->{model}->{preferences}->exists('groupBy');
         $self->{groupBy} = $self->{model}->{preferences}->groupBy;
-        $self->{model}->{preferences}->orderBy($self->{model}->{options}->{defaults}->{orderby})
-            if ! $self->{model}->{preferences}->exists('orderBy');
+        $self->{masterType} = $self->{model}->{preferences}->masterType;
         $self->{orderBy} = $self->{model}->{preferences}->orderBy;
     }
     
@@ -524,8 +521,9 @@ useRelativePaths=0
             my $currentFg = $self->{options}->listFgColor;
             my $currentBgPicture = $self->{options}->listBgPicture;
             my $currentDetails = $self->{model}->{preferences}->details;
-            my $currentGroupItems = $self->{options}->groupItems;
+            #my $currentGroupItems = $self->{options}->groupItems;
             my $currentGroupBy = $self->{model}->{preferences}->groupBy;
+            my $currentMasterType = $self->{model}->{preferences}->masterType;
             my $currentOrderBy = $self->{model}->{preferences}->orderBy;
             $self->{options}->columns($self->{columns});
             $self->{options}->listImgSize($self->{listImgSize});
@@ -534,12 +532,15 @@ useRelativePaths=0
             $self->{options}->listFgColor($self->{mlfg});
             $self->{options}->listBgPicture($self->{listBgPicture});
             $self->{model}->{preferences}->details($self->{details});
-            $self->{options}->groupItems($self->{groupItems});
+            #$self->{options}->groupItems($self->{groupItems});
             $self->{model}->{preferences}->groupBy($self->{groupBy});
+            $self->{model}->{preferences}->masterType($self->{masterType});
             $self->{model}->{preferences}->orderBy($self->{orderBy});
             
             if (
                  ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
+                 ||
+                 ($currentMasterType ne $self->{model}->{preferences}->masterType)
                  ||
                  ($currentOrderBy ne $self->{model}->{preferences}->orderBy)
                )
@@ -577,15 +578,18 @@ useRelativePaths=0
                       ||
                       ($currentDetails ne $self->{model}->{preferences}->details)
                       ||
-                      ($currentGroupItems != $self->{options}->groupItems)
-                      ||
+                      #($currentGroupItems != $self->{options}->groupItems)
+                      #||
                       ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
+                      ||
+                      ($currentMasterType ne $self->{model}->{preferences}->masterType)
                       ||
                       ($currentOrderBy ne $self->{model}->{preferences}->orderBy)
                     )
                  )
                )
             {
+                print "Recreating view\n";
                 $self->{parent}->setItemsList(0);
             }
 
@@ -1299,7 +1303,7 @@ useRelativePaths=0
     # Class used to let user select detailed options
     package GCDetailedOptionsDialog;
     use GCDialogs;
-    use base "GCFieldsSelectionDialog";
+    use base 'GCFieldsSelectionDialog';
     
     sub initValues
     {
@@ -1307,16 +1311,29 @@ useRelativePaths=0
         
         $self->{imgSizeOption}->set_history($self->{parent}->{listImgSize});
         
-        $self->{groupItems}->set_active($self->{parent}->{groupItems});
-        $self->checkGroupOptions;
+        #$self->{groupItems}->set_active($self->{parent}->{groupItems});
+        #$self->checkGroupOptions;
 
         my $i = 0;
-        foreach (@{$self->{fields}})
+        if ($self->{parent}->{groupBy})
         {
-            last if ($_ eq $self->{parent}->{groupBy});
             $i++;
+            foreach (@{$self->{fields}})
+            {
+                last if ($_ eq $self->{parent}->{groupBy});
+                $i++;
+            }
         }
         $self->{groupByOption}->set_history($i);
+
+        if ($self->{parent}->{masterType} eq 'generated')
+        {
+            $self->{masterAuto}->set_active(1);
+        }
+        else
+        {
+            $self->{masterDetermined}->set_active(1);
+        }
 
         $i = 0;
         foreach (@{$self->{fields}})
@@ -1333,10 +1350,20 @@ useRelativePaths=0
         
         $self->{parent}->{listImgSize} = $self->{imgSizeOption}->get_history;
 
-        $self->{parent}->{groupItems} = (($self->{groupItems}->get_active) ? 1 : 0);
+        #$self->{parent}->{groupItems} = (($self->{groupItems}->get_active) ? 1 : 0);
 
-        my $i = 0;
-        $self->{parent}->{groupBy} =  $self->{fields}->[$self->{groupByOption}->get_history];
+        my $i = $self->{groupByOption}->get_history;
+        $self->{parent}->{groupBy} = '';
+        $self->{parent}->{groupBy} =  $self->{fields}->[$i - 1] if $i;
+
+        if ($self->{masterAuto}->get_active())
+        {
+            $self->{parent}->{masterType} = 'generated';
+        }
+        else
+        {
+            $self->{parent}->{masterType} = 'ordered';
+        }
 
         $self->{parent}->{orderBy} = $self->{fields}->[$self->{orderByOption}->get_history];
     }
@@ -1345,11 +1372,11 @@ useRelativePaths=0
     {
         my $self = shift;
 
-        if ($self->{parent}->{model}->{masterType} eq 'empty')
-        {
-            $self->{orderLabel}->hide;
-            $self->{orderByOption}->hide;            
-        }
+#        if ($self->{parent}->{model}->{masterType} eq 'empty')
+#        {
+#            $self->{orderLabel}->hide;
+#            $self->{orderByOption}->hide;            
+#        }
     }
 
     sub show
@@ -1370,10 +1397,16 @@ useRelativePaths=0
     {
         my $self = shift;
 
-        my $sensitive = $self->{groupItems}->get_active;
-        $self->{groupByOption}->set_sensitive($sensitive);
-        $self->{orderLabel}->set_sensitive($sensitive);
+        #my $sensitive = $self->{groupItems}->get_active;
+        my $sensitive = ($self->{groupByOption}->get_history != 0);
+        #$self->{groupByOption}->set_sensitive($sensitive);
+        #$self->{orderLabel}->set_sensitive($sensitive);
         $self->{orderByOption}->set_sensitive($sensitive);
+        $self->{masterLabel}->set_sensitive($sensitive);
+        $self->{masterAuto}->set_sensitive($sensitive);
+        $self->{masterDetermined}->set_sensitive($sensitive);
+        $self->{orderByOption}->set_sensitive($sensitive);
+        
     }
     
     sub new
@@ -1388,17 +1421,21 @@ useRelativePaths=0
 
         bless ($self, $class);
 
-        my $tableLayout = new Gtk2::Table(5,6);
+        my $tableLayout = new Gtk2::Table(8,4);
         $tableLayout->set_border_width($GCUtils::margin);
         $tableLayout->set_col_spacings($GCUtils::margin);
         $tableLayout->set_row_spacings($GCUtils::halfMargin);
 
-        $self->{groupItems} = new Gtk2::CheckButton($parent->{lang}->{DetailedOptionsGroupItems});
+        #$self->{groupItems} = new Gtk2::CheckButton($parent->{lang}->{DetailedOptionsGroupItems});
+        $self->{groupItems} = new Gtk2::Label($parent->{lang}->{DetailedOptionsGroupItems});
+        $self->{groupItems}->set_alignment(0,0.5);
         #$self->{groupOptions} = new Gtk2::HBox(0,0);
         $self->{groupByOption} = new Gtk2::OptionMenu();
 		$self->{groupByMenu} = new Gtk2::Menu();
         $self->{fields} = $parent->{parent}->{model}->{fieldsNames};
         $self->{fieldsLabel} = [];
+        my $noGroupBy = Gtk2::MenuItem->new_with_label('');
+        $self->{groupByMenu}->append($noGroupBy);        
         foreach (@{$self->{fields}})
         {
             my $label = $parent->{parent}->{model}->{fieldsInfo}->{$_}->{displayed};
@@ -1407,7 +1444,10 @@ useRelativePaths=0
             $self->{groupByMenu}->append($item);
         }
         $self->{groupByOption}->set_menu($self->{groupByMenu});
-        $self->{orderLabel} = new Gtk2::Label($parent->{lang}->{DetailedOptionsOrderItems});
+        #$self->{orderLabel} = new Gtk2::Label($parent->{lang}->{DetailedOptionsOrderItems});
+        $self->{groupByOption}->signal_connect('changed' => sub {
+            $self->checkGroupOptions;
+        });
         $self->{orderByOption} = new Gtk2::OptionMenu();
 		$self->{orderByMenu} = new Gtk2::Menu();
         foreach (@{$self->{fieldsLabel}})
@@ -1419,10 +1459,23 @@ useRelativePaths=0
         #$self->{groupOptions}->pack_start($self->{groupByOption}, 0, 0, 0);
         #$self->{groupOptions}->pack_start($orderLabel, 0, 0, 10);
         #$self->{groupOptions}->pack_start($self->{orderByOption}, 0, 0, 0);
-        $self->{groupItems}->signal_connect('clicked' => sub {
-            #$self->{groupOptions}->set_sensitive($self->{groupItems}->get_active);
-            $self->checkGroupOptions;
-        });
+#        $self->{groupItems}->signal_connect('clicked' => sub {
+#            #$self->{groupOptions}->set_sensitive($self->{groupItems}->get_active);
+#            $self->checkGroupOptions;
+#        });
+
+        $self->{masterLabel} = new Gtk2::Label('Group master is');
+        $self->{masterLabel}->set_alignment(0,0.5);       
+#        my $masterGroup = new GCGroup('Group master is');
+#        $masterGroup->set_border_width(0);
+        $self->{masterAuto} = new Gtk2::RadioButton(undef, 'Auto generated');
+        $self->{masterRadioGroup} = $self->{masterAuto}->get_group;
+        $self->{masterDetermined} = new Gtk2::RadioButton($self->{masterRadioGroup}, 'Determined by');
+#        my $masterTable = new Gtk2::Table(2,2);
+#        $masterTable->attach($self->{masterAuto}, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
+#        $masterTable->attach($self->{masterDetermined}, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
+#        $masterTable->attach($self->{orderByOption}, 1, 2, 1, 2, 'fill', 'fill', $GCUtils::margin, 0);
+#        $masterGroup->addWidget($masterTable);
         
         my $imgSizeLabel = new Gtk2::Label($parent->{lang}->{DetailedOptionsImageSize});
         $imgSizeLabel->set_alignment(0,0.5);
@@ -1439,19 +1492,23 @@ useRelativePaths=0
         my $preferencesLabel = new GCHeaderLabel($parent->{lang}->{OptionsDetailedPreferencesGroup});
         $tableLayout->attach($preferencesLabel, 0, 6, 0, 1, 'fill', 'fill', 0, 0);
 
-        $tableLayout->attach($self->{groupItems}, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
-        #$tableLayout->attach($self->{groupOptions}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{groupByOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{orderLabel}, 4, 5, 1, 2, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{orderByOption}, 5, 6, 1, 2, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($imgSizeLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{imgSizeOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);
 
-        $tableLayout->attach($imgSizeLabel, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{imgSizeOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{groupItems}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
+        #$tableLayout->attach($self->{groupOptions}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{groupByOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
+        #$tableLayout->attach($self->{orderLabel}, 4, 5, 2, 3, 'fill', 'fill', 0, 0);
+        #$tableLayout->attach($self->{orderByOption}, 5, 6, 2, 3, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{masterLabel}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{masterAuto}, 2, 3, 4, 5, 'fill', 'fill', $GCUtils::margin, 0);
+        $tableLayout->attach($self->{masterDetermined}, 2, 3, 5, 6, 'fill', 'fill', $GCUtils::margin, 0);
+        $tableLayout->attach($self->{orderByOption}, 3, 4, 5, 6, 'fill', 'fill', 0, 0);
 
         #$tableLayout->show_all;
         
         my $fieldsLabel = new GCHeaderLabel($parent->{lang}->{DetailedOptionsFields});
-        $tableLayout->attach($fieldsLabel, 0, 6, 4, 5, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($fieldsLabel, 0, 6, 7, 8, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($tableLayout,0,0,0);
         $self->vbox->remove($self->{marginBox});
@@ -1461,6 +1518,8 @@ useRelativePaths=0
         #$self->vbox->reorder_child($fieldsLabel,0);
         #$self->vbox->reorder_child($separator,0);
         $self->vbox->reorder_child($tableLayout,0);
+
+        $self->set_default_size(-1,480);
 
         return $self;
     }
@@ -1500,7 +1559,7 @@ useRelativePaths=0
         bless($self, $class);
 
         $self->{show} = {};
-        $self->{options} = $parent->{items}->{model}->{preferences};
+        $self->{options} = $parent->{model}->{preferences};
         $self->{parent} = $parent;
 
         $self->{lang} = $parent->{lang};

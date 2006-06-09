@@ -668,9 +668,56 @@ use strict;
         $self->insert_stock("gtk-execute" ,$self->{lang}->{RandomTooltip}, undef, sub {$parent->randomItem}, undef, -1);
         $self->append_space;
 
+        $self->{groupOption} = new Gtk2::OptionMenu;
+        $self->{groupOption}->signal_connect('changed' => sub {
+            return if $self->{blocked};
+            $self->{parent}->setGrouping($self->{fields}->[$self->{groupOption}->get_history]);
+        });
+        $self->{groupBox} = new Gtk2::VBox(0,0);
+        $self->{groupBox}->pack_start($self->{groupOption}, 1, 0, 0);
+        
+        $self->append_widget($self->{groupBox}, 'Change grouping option', undef);
+        $self->{blocked} = 1;
         return $self;
     }
     
+    sub setModel
+    {
+        my ($self, $model) = @_;
+        
+        if ($self->{groupMenu})
+        {
+            $self->{groupOption}->remove_menu;
+            $self->{groupMenu}->destroy;
+        }
+        $self->{groupMenu} = new Gtk2::Menu;
+        my $emptyItem = Gtk2::MenuItem->new_with_label('');
+        $self->{groupMenu}->append($emptyItem);
+        $self->{fields} = [''];
+        foreach (@{$model->{fieldsNames}})
+        {
+            next if $model->{fieldsInfo}->{$_}->{type} eq 'image';
+            push @{$self->{fields}}, $_;
+            my $label = $model->{fieldsInfo}->{$_}->{displayed};
+            my $item = Gtk2::MenuItem->new_with_label($label);
+            $self->{groupMenu}->append($item);
+        }
+        $self->{groupOption}->set_menu($self->{groupMenu});
+        $self->{groupOption}->show_all;
+    }
+    
+    sub setGroupField
+    {
+        my ($self, $field) = @_;
+        print "Setting $field\n";
+        my $i = 0;
+        foreach (@{$self->{fields}})
+        {
+            last if $_ eq $field;
+            $i++;
+        }
+        $self->{groupOption}->set_history($i);
+    }
 }
 
 1;

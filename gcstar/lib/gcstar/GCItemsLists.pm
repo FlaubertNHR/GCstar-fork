@@ -711,8 +711,8 @@ use strict;
 
         $self->{parent} = $parent;
         
-        $parent->{options}->groupItems(1) if ! $parent->{options}->exists('groupItems');
-        $self->{groupItems} = $parent->{options}->groupItems;
+        #$parent->{options}->groupItems(1) if ! $parent->{options}->exists('groupItems');
+        #$self->{groupItems} = $parent->{options}->groupItems;
         
         $self->{imgWidth} = 60;
         $self->{imgHeight} = 80;
@@ -749,7 +749,7 @@ use strict;
         $self->set_policy ('automatic', 'automatic');
         $self->set_shadow_type('none');
 
-        $self->{preferences} = $parent->{items}->{model}->{preferences};
+        $self->{preferences} = $parent->{model}->{preferences};
         $self->{preferences}->details($self->{titleField})
             if ! $self->{preferences}->exists('details');
         my @tmpArray = split m/\|/, $self->{preferences}->details;
@@ -760,24 +760,6 @@ use strict;
         $self->{columnsArray} = [];
         $self->{columns} = {};
         my $col = 0;
-        
-        $self->{serieField} = $self->{preferences}->groupBy;
-        if ($parent->{model}->{masterType} eq 'empty')
-        {
-            $self->{rankField} = $parent->{items}->{currentSortField};
-        }
-        else
-        {
-            $self->{rankField} = $self->{preferences}->orderBy;
-        }
-        if ($parent->{model}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
-        {
-            $self->{isRankNumeric} = 1;
-        }
-        else
-        {
-            $self->{isRankNumeric} = 0;
-        }
 
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
         
@@ -786,6 +768,8 @@ use strict;
 
         $self->{addCollection} = 0;        
         $self->{addRank} = 0;
+
+        $self->setGroupingInformation;
 
         foreach my $field(@tmpArray)
         {
@@ -868,11 +852,17 @@ use strict;
         $self->{list}->set_headers_clickable(1);
         $self->{list}->set_rules_hint(1);
         $self->{list}->set_reorderable(1);
-                
+
+        if ($self->{generateMaster})
+        {
+            $self->{list}->set_expander_column($self->{columns}->{$self->{titleField}});
+        }
+
         #$self->{list}->get_selection->set_mode ('multiple');
         
         $self->{list}->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
+            print "Bla\n";
             my $iter = $sl->get_selection->get_selected;
             $parent->display($self->convertIterToIdx($iter));
             $self->{currentIterString} = $self->convertIterToString($iter);
@@ -930,6 +920,36 @@ use strict;
         return $self;
     }
 
+    sub setGroupingInformation
+    {
+        my $self = shift;
+
+        $self->{serieField} = $self->{preferences}->groupBy;
+        $self->{groupItems} = ($self->{serieField} ne '');
+        $self->{generateMaster} = 0;
+        return if !$self->{groupItems};
+        if ($self->{parent}->{model}->{preferences}->masterType eq 'generated')
+        {
+            $self->{rankField} = $self->{parent}->{items}->{currentSortField};
+            $self->{generateMaster} = 1;
+        }
+        else
+        {
+            $self->{rankField} = $self->{preferences}->orderBy;
+            $self->{generateMaster} = 0;
+        }
+        if ($self->{parent}->{model}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
+        {
+            $self->{isRankNumeric} = 1;
+        }
+        else
+        {
+            $self->{isRankNumeric} = 0;
+        }
+        $self->{sortOrder} = $self->{parent}->{items}->{currentSortOrder};
+        
+    }
+
     sub dropHandler
     {
         my ($treeview, $context, $widget_x, $widget_y, $data, $info,$time, $self) = @_;
@@ -966,12 +986,29 @@ use strict;
                 else
                 {
                     #Creating a new collection item
-                    my $newIter = $model->append($targetIter);
+                    my $newIter;
+                    if ($self->{generateMaster})
+                    {
+                        # For auto-generated we do not allow user to drop on a single item
+                        if (! $model->iter_has_child($targetIter))
+                        {
+                            $context->finish(1,0,$time);
+                            return;
+                        }
+                        #return if ! $model->iter_has_child($origIter);
+                        my $rank = $self->{parent}->{items}->getValue($origIdx, $self->{rankField});
+                        $rank = $self->transformValue($rank, $self->{rankField});
+                        $newIter = $self->insertAtPosition($targetIter, $rank, 1);
+                    }
+                    else
+                    {
+                        $newIter = $model->append($targetIter);
+                    }
                     my $collection = $self->{parent}->{items}->getValue($targetIdx, $self->{serieField});
                     #We use parent title as collection if there is none.
                     if (!$collection)
                     {
-                        $collection = $self->{parent}->{items}->getValue($targetIdx, $self->{titleField}) if !$collection;
+                        $collection = $self->{parent}->{items}->getValue($targetIdx, $self->{titleField});
                         $self->{parent}->{items}->setValue($targetIdx, $self->{serieField}, $collection);
                     }
                     $model->set($newIter,@origData);
@@ -1033,7 +1070,7 @@ use strict;
     {
         my ($self, $iter, $rank) = @_;
         
-        return if ($self->{model}->{masterType} eq 'empty');
+        return if ($self->{generateMaster});
         
         my $idx = $self->convertIterToIdx($iter);
         
@@ -1111,21 +1148,11 @@ use strict;
         $self->{list}->set_model(undef);
         $self->{model}->clear;
         $self->{alreadyInserted} = {};
-        $self->{waiting} = {};
+        $self->{waiting} = undef;
         $self->{currentIdx} = 0;
         $self->{nextItemIdx} = -1;
-        if ($self->{parent}->{model}->{masterType} eq 'empty')
-        {
-            $self->{rankField} = $self->{parent}->{items}->{currentSortField};
-            if ($self->{parent}->{model}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
-            {
-                $self->{isRankNumeric} = 1;
-            }
-            else
-            {
-                $self->{isRankNumeric} = 0;
-            }
-        }
+
+        $self->setGroupingInformation;
     }
 
     sub done
@@ -1133,16 +1160,23 @@ use strict;
         my $self = shift;
         $self->{list}->set_model($self->{model});
         # Add all the items without master
-        foreach my $collection(keys %{$self->{waiting}})
+        if ($self->{generateMaster})
         {
-            sub compare
-            {
-                return $self->compareItems($a, $b);
-            }
-            foreach my $childInfo(@{$self->getWaiting($collection)})
+            foreach my $childInfo(@{$self->getWaiting})
             {
                 my $iter = $self->{model}->append(undef);
                 $self->{model}->set($iter, @{$childInfo->[1]});
+            }
+        }
+        else
+        {
+            foreach my $collection(keys %{$self->{waiting}})
+            {
+                foreach my $childInfo(@{$self->getWaiting($collection)})
+                {
+                    my $iter = $self->{model}->append(undef);
+                    $self->{model}->set($iter, @{$childInfo->[1]});
+                }
             }
         }
         delete $self->{waiting};
@@ -1150,7 +1184,7 @@ use strict;
 
     sub transformValue
     {
-        my ($self, $value, $field) = @_;
+        my ($self, $value, $field, $isGeneratedMaster) = @_;
         
         my $newValue = $value;
         my $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
@@ -1158,12 +1192,23 @@ use strict;
         $newValue = GCPreProcess::multipleList($newValue, $type) if $type =~ /list/;
         $newValue =~ s/,*$//;
         $newValue =~ s/,([^ ])/, $1/g;
-        $newValue = $self->{parent}->transformTitle($newValue) if $field eq $self->{titleField};
         $newValue = $self->{parent}->{lang}->{PanelNobody}
             if ($field eq $self->{borrowerField}) && ((! $value) || ($value eq 'none'));
+        if ($field eq $self->{titleField})
+        {
+           $newValue = $self->{parent}->transformTitle($newValue);
+           #$newValue = '    '.$newValue if ! $isGeneratedMaster;
+        }
         if ($self->{parent}->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
         {
-            $newValue = $self->getPixbufFromCache($value);
+            if ($isGeneratedMaster)
+            {
+                $newValue = undef;
+            }
+            else
+            {
+                $newValue = $self->getPixbufFromCache($value);
+            }
         }
         return $newValue;
     }
@@ -1171,7 +1216,6 @@ use strict;
     sub getIterRank
     {
         my ($self, $iter) = @_;
-        
         return ($self->{model}->get($iter))[$self->{rankIndex}];
     }
 
@@ -1224,10 +1268,10 @@ use strict;
 
     sub insertAtPosition
     {
-        my ($self, $master, $rank) = @_;
+        my ($self, $master, $rank, $forceSort) = @_;
 
         my $childIter;
-        if ($self->{parent}->{model}->{masterType} eq 'empty')
+        if ($master && ($self->{generateMaster}) && !$forceSort)
         {
             # Already sorted by data container
             $childIter = $self->{model}->append($master);
@@ -1235,17 +1279,13 @@ use strict;
         else
         {
             my $nextIter = $self->{model}->iter_nth_child($master, 0);
-            while ($nextIter)
+            if ($nextIter && $self->isRankAfter($rank, $self->getIterRank($nextIter)))
             {
-                if ($self->{isRankNumeric})
+                while ($nextIter)
                 {
-                    last if $self->getIterRank($nextIter) > $rank;
+                    last if ($self->isRankAfter($self->getIterRank($nextIter), $rank));
+                    $nextIter = $self->{model}->iter_next($nextIter);
                 }
-                else
-                {
-                    last if $self->getIterRank($nextIter) gt $rank;
-                }
-                $nextIter = $self->{model}->iter_next($nextIter);
             }
             if ($nextIter)
             {
@@ -1272,6 +1312,35 @@ use strict;
         return $master;
     }
 
+    sub isRankAfter
+    {
+        my ($self, $rank1, $rank2) = @_;
+        use locale;
+        if ($self->{isRankNumeric})
+        {
+            if ($self->{generateMaster} && ! $self->{sortOrder})
+            {
+                return 1 if $rank1 < $rank2;
+            }
+            else
+            {
+                return 1 if $rank1 > $rank2;
+            }
+        }
+        else
+        {
+            if ($self->{generateMaster} && ! $self->{sortOrder})
+            {
+                return 1 if $rank1 lt $rank2;
+            }
+            else
+            {
+                return 1 if $rank1 gt $rank2;
+            }
+        }
+        return 0;
+    }
+
     sub compareItems
     {
         my ($self, $a, $b) = @_;
@@ -1279,7 +1348,7 @@ use strict;
         my $result;
         use locale;
 
-        return 1 if ($self->{parent}->{model}->{masterType} eq 'empty');
+        return 1 if ($self->{generateMaster});
         if ($self->{isRankNumeric})
         {
             $result = $a <=> $b;
@@ -1294,9 +1363,9 @@ use strict;
     sub addToWaiting
     {
         my ($self, $data, $collection, $rank) = @_;
-        if ($self->{parent}->{model}->{masterType} eq 'empty')
+        if ($self->{generateMaster})
         {
-            push @{$self->{waiting}->{$collection}}, $data;
+            push @{$self->{waiting}}, $data;
         }
         else
         {
@@ -1307,10 +1376,9 @@ use strict;
     sub getWaiting
     {
         my ($self, $collection) = @_;
-        if ($self->{parent}->{model}->{masterType} eq 'empty')
+        if ($self->{generateMaster})
         {
-            return $self->{waiting}->{$collection}
-                if $self->{waiting}->{$collection};
+            return $self->{waiting} if $self->{waiting};
             return [];
         }
         else
@@ -1335,26 +1403,20 @@ use strict;
         delete $self->{waiting}->{$collection};
     }
 
-    sub addItem
+    sub createRowsData
     {
-        my ($self, $info) = @_;
-
-        $self->{nextItemIdx}++;
-
-        my $collection = ucfirst $info->{$self->{serieField}};
+        my ($self, $info, $collection, $idx) = @_;
         my $rank = $self->transformValue($info->{$self->{rankField}}, $self->{rankField});
-
-        #Creating data;        
         my @data;
         my $col = 0;
         
         foreach my $field(@{$self->{fieldsArray}})
         {
-            my $value = $self->transformValue($info->{$field}, $field);
+            my $value = $self->transformValue($info->{$field}, $field, $info->{isGeneratedMaster});
             push @data, $col, $value;
             $col++;
         }
-        push @data, $col, $self->{nextItemIdx};
+        push @data, $col, $idx;
         $col++;
         if ($self->{addRank})
         {
@@ -1362,27 +1424,79 @@ use strict;
             $col++;
         }
         push @data, $col, $collection if $self->{addCollection};
+        return @data;
+    }
+
+    sub addItem
+    {
+        my ($self, $info) = @_;
+
+        $self->{nextItemIdx}++;
+
+        my $collection = ucfirst $self->transformValue($info->{$self->{serieField}}, $self->{serieField});
+        my $rank = $self->transformValue($info->{$self->{rankField}}, $self->{rankField});
+
+        #Creating data;
+        my @data = $self->createRowsData($info, $collection, $self->{nextItemIdx});
                 
         if ((!$collection) || (!$self->{groupItems}))
         {
             #Simple entry
-            my $iter = $self->{model}->append(undef);
-            $self->{model}->set($iter, @data);
+            if ($self->{generateMaster})
+            {
+                #All the simple entry are added on the end
+                $self->addToWaiting([$self->{nextItemIdx}, \@data]);
+            }
+            else
+            {
+                my $iter = $self->{model}->append(undef);
+                $self->{model}->set($iter, @data);
+            }
             return;
         }
         
         if (exists $self->{alreadyInserted}->{$collection})
         {
             #Master already exists
-            my $master = $self->{model}->get_iter_from_string($self->{alreadyInserted}->{$collection});
-            my $currentIterString = '';
+            my $master;
+            if ($self->{generateMaster})
+            {
+                $master = $self->findMaster($collection);
+            }
+            else
+            {
+                $master = $self->{model}->get_iter_from_string($self->{alreadyInserted}->{$collection});
+            }
             my $childIter = $self->insertAtPosition($master, $rank);
             $self->{model}->set($childIter, @data);
         }
         elsif (!$self->{parent}->{items}->isMaster($info))
         {
             #No master and we are a child;
-            $self->addToWaiting([$self->{nextItemIdx}, \@data], $collection, $rank);
+            if ($self->{generateMaster})
+            {
+                #Create the master
+                # TODO Not insert it on the end but where it should be
+                #my $master = $self->{model}->append(undef);
+                my $master = $self->insertAtPosition(undef, $collection);
+                $self->{alreadyInserted}->{$collection} = 1;
+                my $masterName = $collection;
+                my %info = (
+                               $self->{titleField} => $masterName,
+                               $self->{serieField} => $collection,
+                               isGeneratedMaster => 1
+                           );
+                my @masterData = $self->createRowsData(\%info, $collection, $self->{nextItemIdx});
+                $self->{model}->set($master, @masterData);
+                #Insert the child
+                my $childIter = $self->insertAtPosition($master, $rank);
+                $self->{model}->set($childIter, @data);
+            }
+            else
+            {
+                #Wait for a real master
+                $self->addToWaiting([$self->{nextItemIdx}, \@data], $collection, $rank);
+            }
         }
         else
         {
@@ -1390,10 +1504,6 @@ use strict;
             my $iter = $self->{model}->append(undef);
             $self->{alreadyInserted}->{$collection} = $self->{model}->get_path($iter)->to_string;
             $self->{model}->set($iter, @data);
-            sub compare
-            {
-                return $self->compareItems($a, $b);
-            }
             foreach my $childInfo(@{$self->getWaiting($collection)})
             {
                 my $childIter = $self->{model}->append($iter);
@@ -1495,6 +1605,7 @@ use strict;
             {
                 $hasChanged = 1;
                 $reloadNeeded = 1 if ($field eq $self->{sortField});
+                print "Reload needed 1\n";
             }
             push @data, $col, $newValue;
             $col++;
@@ -1520,6 +1631,7 @@ use strict;
             if ($previous->{$self->{serieField}} && (!$new->{$self->{serieField}}))
             {
                 #We get an item out of a collection. It needs to be sorted
+                print "Reload needed 2\n";
                 $reloadNeeded = 1;
             }
             elsif (
@@ -1540,6 +1652,7 @@ use strict;
                   )
             {
                 #Master has been changed
+                print "Reload needed 3\n";
                 $reloadNeeded = 1;
             }
             elsif (($previous->{$self->{serieField}} ne $new->{$self->{serieField}})

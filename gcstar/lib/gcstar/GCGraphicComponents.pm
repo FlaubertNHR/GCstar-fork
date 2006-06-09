@@ -831,10 +831,10 @@ use strict;
         my $self = $class->SUPER::new(0,0);
         bless ($self, $class);
         
-        $self->{check}->[0] = new  Gtk2::RadioButton(undef,$parent->{lang}->{CheckUndef});
+        $self->{check}->[0] = new Gtk2::RadioButton(undef,$parent->{lang}->{CheckUndef});
         $self->{group} = $self->{check}->[0]->get_group;
-        $self->{check}->[1] = new  Gtk2::RadioButton($self->{group},$parent->{lang}->{CheckNo});
-        $self->{check}->[2] = new  Gtk2::RadioButton($self->{group},$parent->{lang}->{CheckYes});
+        $self->{check}->[1] = new Gtk2::RadioButton($self->{group},$parent->{lang}->{CheckNo});
+        $self->{check}->[2] = new Gtk2::RadioButton($self->{group},$parent->{lang}->{CheckYes});
         
         $self->pack_start($self->{check}->[0], 0, 0, 10);
         $self->pack_start($self->{check}->[1], 0, 0, 10);

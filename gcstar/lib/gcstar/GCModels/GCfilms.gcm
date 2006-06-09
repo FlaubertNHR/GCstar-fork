@@ -3,11 +3,11 @@
 
 	<options>
 
-		<master>full</master>
 		<defaults>
 			<image>no.png</image>
 			<groupby>serie</groupby>
 			<orderby>rank</orderby>
+			<mastertype>ordered</mastertype>
 		</defaults>
 
 		<fields>

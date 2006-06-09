@@ -77,7 +77,7 @@ use Gtk2;
 		$self->{options}->split($self->{pane}->get_position) if ($self->{pane});
 	
 		$self->{options}->save;
-		$self->{items}->{model}->save;
+		$self->{model}->save;
 
         $self->{items}->clean;
 
@@ -345,7 +345,7 @@ use Gtk2;
 		    
 		    my @items = $plugin->getItems();
 		    my $resultsDialog = $self->getDialog('Results');
-		    $resultsDialog->setModel($self->{items}->{model}, $self->{model}->{fieldsInfo});
+		    $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
             $resultsDialog->setWithNext($withNext);
             $resultsDialog->setSearchPlugin($plugin);
 		    $resultsDialog->setList('', @items);
@@ -978,10 +978,10 @@ use Gtk2;
         $self = $self2 if $self2;
 
         my $dialog = $self->getDialog('DisplayOptions');
-        my $hidden = $self->{items}->{model}->{preferences}->hidden;
+        my $hidden = $self->{model}->{preferences}->hidden;
         $dialog->show;
         $self->checkPanel
-            if ($self->{items}->{model}->{preferences}->hidden ne $hidden);
+            if ($self->{model}->{preferences}->hidden ne $hidden);
     }
 
     sub setCurrentModel
@@ -989,6 +989,7 @@ use Gtk2;
         my ($self, $model) = @_;
         
         $model = 'GCfilms' if ! $model;
+        $self->{model}->save if $self->{model};
         if ((ref $model) =~ /GCModelLoader/)
         {
             $self->{model} = $model;
@@ -1000,6 +1001,16 @@ use Gtk2;
 
         $self->{items}->initModel($self->{model});
         return $self->{model};
+    }
+
+    sub setGrouping
+    {
+        my ($self, $field) = @_;
+
+        $self->{options}->view(2);
+        $self->{model}->{preferences}->groupBy($field);
+        $self->{model}->{preferences}->masterType('generated');
+        $self->setItemsList(0);
     }
 
     sub notifyModelChange
@@ -1020,6 +1031,10 @@ use Gtk2;
         $self->{menubar}->createFilters($self->{model},
                                         $self->{model}->{fieldsInfo});
         $self->{menubar}->initExportList($self->{model});
+
+        $self->{toolbar}->setModel($self->{model});
+        $self->checkToolbarOptions;        
+
         $self->getDialog('Options')->setModel($self->{model});
         $self->getDialog('QueryReplace')->setModel($self->{model});
         $self->getDialog('Plugins')->setPluginsList;
@@ -1352,8 +1367,8 @@ use Gtk2;
         
         $self->{pane}->remove($self->{itemsList}) if $self->{pane} && $self->{itemsList};
         $self->{itemsList}->destroy if $self->{itemsList};
-        
-        $self->{itemsList} = new GCTextList($self, $self->{items}->{model}->getDisplayedText('Items'))
+
+        $self->{itemsList} = new GCTextList($self, $self->{model}->getDisplayedText('Items'))
             if $view == 0;
         $self->{itemsList} = new GCImageList($self, $columns) if $view == 1;
         $self->{itemsList} = new GCDetailedList($self) if $view == 2;
@@ -1376,6 +1391,26 @@ use Gtk2;
         $self->{ignoreContextActivation} = 0;
         #Assign context menu to items list that will be in charge of displaying it.
         $self->{itemsList}->{context} = $self->{context};
+        
+        if (!$init)
+        {
+            $self->checkToolbarOptions;
+        }
+    }
+    
+    sub checkToolbarOptions
+    {
+        my $self = shift;
+        $self->{toolbar}->{blocked} = 1;
+        if ($self->{options}->view == 2)
+        {
+            $self->{toolbar}->setGroupField($self->{model}->{preferences}->groupBy);
+        }
+        else
+        {
+            $self->{toolbar}->setGroupField('')
+        }
+        $self->{toolbar}->{blocked} = 0;        
     }
     
     sub createContextMenu

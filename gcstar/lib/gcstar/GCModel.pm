@@ -64,9 +64,27 @@ use GCPlugins;
         
         $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$self->getName.'.conf';
         $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
-        $self->checkMaster;
+        #$self->checkMaster;
         $self->checkLending;
         $self->initFields;
+        $self->setDefaults;
+    }
+
+    sub setDefaults
+    {
+        my $self = shift;
+        
+        $self->{model}->{options}->{defaults}->{mastertype} = 'generated'
+            if ! exists $self->{model}->{options}->{defaults}->{mastertype};
+        $self->{model}->{options}->{defaults}->{orderby} = $self->{commonFields}->{title}
+            if ! exists $self->{model}->{options}->{defaults}->{orderby};
+            
+        $self->{preferences}->groupBy($self->{options}->{defaults}->{groupby})
+            if ! $self->{preferences}->exists('groupBy');
+        $self->{preferences}->masterType($self->{options}->{defaults}->{mastertype})
+            if ! $self->{preferences}->exists('masterType');
+        $self->{preferences}->orderBy($self->{options}->{defaults}->{orderby})
+            if ! $self->{preferences}->exists('orderBy');
     }
 
     sub initFields
@@ -120,24 +138,24 @@ use GCPlugins;
         $self->{filtersGroup} = $self->{collection}->{filters}->{group};
     }
 
-    sub checkMaster
-    {
-        my $self = shift;
-        $self->{masterType} = $self->{collection}->{options}->{master};
-        return if !($self->{masterType} eq 'empty');
-        # Add master field
-        push @{$self->{fields}}, (
-            {
-                value => 'isMaster',
-                type => 'yesno',
-                label => 'PanelIsMaster',
-                init => '0',
-                group => '',
-                imported => 'false'
-            }
-        );
-        
-    }
+#    sub checkMaster
+#    {
+#        my $self = shift;
+#        $self->{masterType} = $self->{collection}->{options}->{master};
+#        return if !($self->{masterType} eq 'empty');
+#        # Add master field
+#        push @{$self->{fields}}, (
+#            {
+#                value => 'isMaster',
+#                type => 'yesno',
+#                label => 'PanelIsMaster',
+#                init => '0',
+#                group => '',
+#                imported => 'false'
+#            }
+#        );
+#        
+#    }
 
     sub checkLending
     {
