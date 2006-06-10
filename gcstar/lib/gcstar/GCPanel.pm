@@ -952,6 +952,13 @@ use strict;
         $self->showMe;
     }
     
+    sub lock
+    {
+        my ($self, $value) = @_;
+        
+        $self->changeState($self, $value);
+    }
+    
     sub deactivate
 	{
         my $self = shift;

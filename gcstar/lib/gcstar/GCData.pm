@@ -415,7 +415,13 @@ use strict;
                 && (($value lt ($self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}))
                  || (!exists $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
         }
-        $self->{panel}->$field($value) if $idx == $self->{currentItem};
+        print "Comparing $idx with ",$self->{currentItem},"\n";
+        print "Setting $field with $value\n";
+        if ($idx == $self->{currentItem})
+        {
+            $self->{panel}->$field($value);
+            $self->{panel}->dataChanged;
+        }
     }
     
     sub getItemsList

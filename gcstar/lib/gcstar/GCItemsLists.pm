@@ -862,10 +862,13 @@ use strict;
         
         $self->{list}->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
-            print "Bla\n";
             my $iter = $sl->get_selection->get_selected;
+            $self->{selectedIterString} = $self->convertIterToString($iter);
+            $self->{currentRemoved} = 0;
             $parent->display($self->convertIterToIdx($iter));
-            $self->{currentIterString} = $self->convertIterToString($iter);
+            $self->{currentIterString} = $self->{selectedIterString}
+                if !$self->{currentRemoved};
+            $self->checkLock;
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
@@ -999,6 +1002,7 @@ use strict;
                         my $rank = $self->{parent}->{items}->getValue($origIdx, $self->{rankField});
                         $rank = $self->transformValue($rank, $self->{rankField});
                         $newIter = $self->insertAtPosition($targetIter, $rank, 1);
+                        $self->removeParentIfNeeded($origIter);
                     }
                     else
                     {
@@ -1063,6 +1067,17 @@ use strict;
             $self->select($origIdx);
             #$context->abort($time);
             #return 1;
+        }
+    }
+
+    sub removeParentIfNeeded
+    {
+        my ($self, $iter) = @_;
+        #Destroy the previous auto-generated item if there was only one child
+        my $parentIter = $self->{model}->iter_parent($iter);
+        if ($parentIter && ($self->{model}->iter_n_children($parentIter) <= 1))
+        {
+            $self->{model}->remove($parentIter);
         }
     }
 
@@ -1476,8 +1491,6 @@ use strict;
             if ($self->{generateMaster})
             {
                 #Create the master
-                # TODO Not insert it on the end but where it should be
-                #my $master = $self->{model}->append(undef);
                 my $master = $self->insertAtPosition(undef, $collection);
                 $self->{alreadyInserted}->{$collection} = 1;
                 my $masterName = $collection;
@@ -1523,26 +1536,39 @@ use strict;
             delete $self->{cache}->{$prevId};
         }
 
-        #Do a reload in some situations
-        return 1
-            ## We have a collection 
-            if ($info->{$self->{serieField}})
-            &&
-            # And it is the previous master
-            $self->{parent}->{items}->isMaster($info);
-        
-        #Shift backward all following items.
-        $self->{model}->foreach(sub {
-            my ($model, $path, $iter) = @_;
-            my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
-            if ($currentIdx > $number)
+        my $parentToRemove = undef;
+        my $currentIter = $self->getCurrentIter;
+        if ($self->{generateMaster})
+        {
+            my $parentIter = $self->{model}->iter_parent($currentIter);
+            if ($parentIter && ($self->{model}->iter_n_children($parentIter) <= 1))
             {
-                $model->set($iter, $self->{idxColumn}, $currentIdx - 1);
+                $parentToRemove = $parentIter;
             }
-        });
-        
-        my $iter = $self->getCurrentIter;
-        $self->{model}->remove($iter);
+        }
+        else
+        {
+            #Do a reload in some situations
+            return 1
+                ## We have a collection 
+                if ($info->{$self->{serieField}})
+                &&
+                # And it is the previous master
+                $self->{parent}->{items}->isMaster($info);
+            
+            #Shift backward all following items.
+            $self->{model}->foreach(sub {
+                my ($model, $path, $iter) = @_;
+                my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
+                if ($currentIdx > $number)
+                {
+                    $model->set($iter, $self->{idxColumn}, $currentIdx - 1);
+                }
+            });
+        }
+    
+        $self->{model}->remove($currentIter);
+        $self->{model}->remove($parentToRemove) if $parentToRemove;
         
         #Reload not needed
         return 0;
@@ -1574,9 +1600,28 @@ use strict;
             $self->{list}->expand_to_path(Gtk2::TreePath->new($self->{currentIterString}))
                 if $self->{currentIterString} =~ /:/;
         }
-        $self->{list}->get_selection->select_iter($currentIter) if ($currentIter);
         #$self->showCurrent;
+        #Lock panel if we are on a master
+        $self->checkLock($currentIter);
+        
+        $self->{list}->get_selection->select_iter($currentIter) if ($currentIter);
+        
         return $idx;
+    }
+    
+    sub checkLock
+    {
+        my ($self, $iter) = @_;
+        $iter = $self->getCurrentIter if !$iter;
+        if ($self->{model}->iter_n_children($iter) > 0)
+        {
+            print "Locking \n";
+            $self->{parent}->{panel}->lock(1);
+        }
+        else
+        {
+            $self->{parent}->{panel}->lock(0);
+        }
     }
     
     sub showCurrent
@@ -1596,6 +1641,15 @@ use strict;
         my $col = 0;
         
         my $currentIter = $self->getCurrentIter;
+        my $currentDepth = $self->{model}->get_path($currentIter)->get_depth;
+        
+        if (($self->{generateMaster})
+         && ($currentDepth == 1)
+         && $self->{model}->iter_has_child($currentIter))
+        {
+            # We do nothing for generated masters
+            return 0;
+        }
         
         foreach my $field(@{$self->{fieldsArray}})
         {
@@ -1605,63 +1659,66 @@ use strict;
             {
                 $hasChanged = 1;
                 $reloadNeeded = 1 if ($field eq $self->{sortField});
-                print "Reload needed 1\n";
             }
             push @data, $col, $newValue;
             $col++;
         }
         push @data, $col, $self->getCurrentId;
         $col++;
+        my $previousRank = $self->transformValue($previous->{$self->{rankField}}, $self->{rankField});
+        my $newRank = $self->transformValue($new->{$self->{rankField}}, $self->{rankField});
         if ($self->{addRank})
         {
-            push @data, $col, $new->{$self->{rankField}};
+            push @data, $col, $newRank;
             $col++;
-            $hasChanged = 1 if ($new->{$self->{rankField}} != $previous->{$self->{rankField}});
+            $hasChanged = 1 if ($newRank != $previousRank);
         }
+        my $previousCollection = $self->transformValue($previous->{$self->{serieField}}, $self->{serieField});
+        my $newCollection = $self->transformValue($new->{$self->{serieField}}, $self->{serieField});
         if ($self->{addCollection})
         {
-            push @data, $col, $new->{$self->{serieField}};
+            push @data, $col, $newCollection;
             $col++;
-            $hasChanged = 1 if ($new->{$self->{serieField}} !~ /^$previous->{$self->{serieField}}$/i);
+            $hasChanged = 1 if ($newCollection !~ /^$previousCollection$/i);
         }
         return 0 if !$hasChanged;
-    
+
         if ($self->{groupItems})
         {
-            if ($previous->{$self->{serieField}} && (!$new->{$self->{serieField}}))
+            if ($previousCollection && (!$newCollection))
             {
                 #We get an item out of a collection. It needs to be sorted
-                print "Reload needed 2\n";
                 $reloadNeeded = 1;
             }
             elsif (
-                   $new->{$self->{serieField}}
+                   (! $self->{generateMaster})
+                   &&
+                   $newCollection
                    &&
                    (
                     (
-                     ($self->{model}->get_path($currentIter)->get_depth == 1) &&
+                     ($currentDepth == 1) &&
                      (! $self->{parent}->{items}->isMaster($new))
                     )
                     ||
                     (
-                     ($self->{model}->get_path($currentIter)->get_depth == 2) &&
+                     ($currentDepth == 2) &&
                      ($self->{parent}->{items}->isMaster($new)) &&
-                     ($new->{$self->{rankField}} != $previous->{$self->{rankField}})
+                     ($newRank != $previousRank)
                     )
                    )
                   )
             {
                 #Master has been changed
-                print "Reload needed 3\n";
                 $reloadNeeded = 1;
             }
-            elsif (($previous->{$self->{serieField}} ne $new->{$self->{serieField}})
-                || ($previous->{$self->{rankField}} != $new->{$self->{rankField}}))
+            elsif (($previousCollection ne $newCollection)
+                || ($previousRank != $newRank))
             {
                 #An item is integrated or moved into a collection
                 #First we find its master
                 my $parent;
-                if ($previous->{$self->{serieField}} eq $new->{$self->{serieField}})
+                if ($previousCollection eq $newCollection)
                 {
                     #Just moving
                     $parent = $self->{model}->iter_parent($currentIter);
@@ -1669,17 +1726,38 @@ use strict;
                 else
                 {   
                     #Changing collection
-                    $parent = $self->findMaster($new->{$self->{serieField}});
+                    $parent = $self->findMaster($newCollection);
+                    if ($self->{generateMaster} && !$parent)
+                    {
+                        #We have to create a new parent
+                        #Create the master
+                        $parent = $self->insertAtPosition(undef, $newCollection);
+                        $self->{alreadyInserted}->{$newCollection} = 1;
+                        my %info = (
+                               $self->{titleField} => $newCollection,
+                               $self->{serieField} => $newCollection,
+                               isGeneratedMaster => 1
+                        );
+                        my @masterData = $self->createRowsData(\%info, $newCollection, $self->convertIterToIdx($currentIter));
+                        $self->{model}->set($parent, @masterData);
+                        #Insert the child
+                    }
                 }
                 if ($parent)
                 {
                     #First we insert it at correct position
-                    my $childIter = $self->insertAtPosition($parent, $new->{$self->{rankField}});
-                    my $rowReference = new Gtk2::TreeRowReference($self->{model}, $self->{model}->get_path($childIter));
-                    #We remove previous one
+                    my $childIter = $self->insertAtPosition($parent, $newRank, 1);
+                    $self->{model}->set($childIter, @data);
+                    #First we store if we are removing the one that has been selected
+                    my $removedCurrent = ($self->{selectedIterString} eq $self->{currentIterString});
                     $self->{model}->remove($currentIter);
-                    #And we initialize some vars
+                    $self->{currentRemoved} = 1;
+                    my $childPath = $self->{model}->get_path($childIter);
+                    my $rowReference = new Gtk2::TreeRowReference($self->{model}, $childPath);
                     $self->{currentIterString} = $rowReference->get_path->to_string;
+                    $self->{list}->expand_to_path($childPath);
+                    $self->{list}->get_selection->select_iter($childIter) if $removedCurrent;
+                    return 0;
                 }
             }
         }
