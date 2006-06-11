@@ -132,7 +132,8 @@ use strict;
     sub select
     {
         my ($self, $idx, $id, $init) = @_;
-        
+
+        $idx = 0 if $idx == -1;
         $self->{list}->select($idx);
         $self->{currentIdx} = $idx;
         return $idx;
@@ -600,10 +601,11 @@ use strict;
     sub select
     {
         my ($self, $idx, $id, $init) = @_;
-        
+
+        $idx = 0 if $idx == -1;
         my @boxes = @{$self->{boxes}};
-        
-        return if ! scalar(@boxes);
+
+        return $idx if ! scalar(@boxes);
         
         my $previous = $self->{current};
         $self->{current} = $idx;
@@ -1081,6 +1083,22 @@ use strict;
         }
     }
 
+    sub removeFromModel
+    {
+        my ($self, $iter) = @_;
+        my $parentToRemove = undef;
+        if ($self->{generateMaster})
+        {
+            my $parentIter = $self->{model}->iter_parent($iter);
+            if ($parentIter && ($self->{model}->iter_n_children($parentIter) <= 1))
+            {
+                $parentToRemove = $parentIter;
+            }            
+        }
+        $self->{model}->remove($iter);
+        $self->{model}->remove($parentToRemove) if $parentToRemove;        
+    }
+
     sub updateRank
     {
         my ($self, $iter, $rank) = @_;
@@ -1444,7 +1462,7 @@ use strict;
 
     sub addItem
     {
-        my ($self, $info) = @_;
+        my ($self, $info, $immediate) = @_;
 
         $self->{nextItemIdx}++;
 
@@ -1460,7 +1478,15 @@ use strict;
             if ($self->{generateMaster})
             {
                 #All the simple entry are added on the end
-                $self->addToWaiting([$self->{nextItemIdx}, \@data]);
+                if ($immediate)
+                {
+                    my $iter = $self->{model}->append(undef);
+                    $self->{model}->set($iter, @data);
+                }
+                else
+                {
+                    $self->addToWaiting([$self->{nextItemIdx}, \@data]);
+                }
             }
             else
             {
@@ -1538,15 +1564,7 @@ use strict;
 
         my $parentToRemove = undef;
         my $currentIter = $self->getCurrentIter;
-        if ($self->{generateMaster})
-        {
-            my $parentIter = $self->{model}->iter_parent($currentIter);
-            if ($parentIter && ($self->{model}->iter_n_children($parentIter) <= 1))
-            {
-                $parentToRemove = $parentIter;
-            }
-        }
-        else
+        if (! $self->{generateMaster})
         {
             #Do a reload in some situations
             return 1
@@ -1567,8 +1585,7 @@ use strict;
             });
         }
     
-        $self->{model}->remove($currentIter);
-        $self->{model}->remove($parentToRemove) if $parentToRemove;
+        $self->removeFromModel($currentIter);
         
         #Reload not needed
         return 0;
@@ -1577,9 +1594,19 @@ use strict;
     sub select
     {
         my ($self, $idx, $id, $init) = @_;
-        $self->convertIdxToIter($idx);
-        $self->{currentIterString} = '0' if ! $self->{currentIterString};
-        my $currentIter = $self->getCurrentIter;
+        my $currentIter;
+        if ($idx == -1)
+        {
+            $self->{currentIterString} = '0';
+            $currentIter = $self->{model}->get_iter_first;
+            $idx = $self->convertIterToIdx($currentIter);
+        }
+        else
+        {
+            $self->convertIdxToIter($idx);
+            $self->{currentIterString} = '0' if ! $self->{currentIterString};
+            $currentIter = $self->getCurrentIter;
+        }
         #$self->{currentIter} = $self->{model}->get_iter_from_string($self->{currentIterString});
         return if !$currentIter;
         if ($init)
@@ -1615,7 +1642,6 @@ use strict;
         $iter = $self->getCurrentIter if !$iter;
         if ($self->{model}->iter_n_children($iter) > 0)
         {
-            print "Locking \n";
             $self->{parent}->{panel}->lock(1);
         }
         else
@@ -1750,7 +1776,7 @@ use strict;
                     $self->{model}->set($childIter, @data);
                     #First we store if we are removing the one that has been selected
                     my $removedCurrent = ($self->{selectedIterString} eq $self->{currentIterString});
-                    $self->{model}->remove($currentIter);
+                    $self->removeFromModel($currentIter);
                     $self->{currentRemoved} = 1;
                     my $childPath = $self->{model}->get_path($childIter);
                     my $rowReference = new Gtk2::TreeRowReference($self->{model}, $childPath);

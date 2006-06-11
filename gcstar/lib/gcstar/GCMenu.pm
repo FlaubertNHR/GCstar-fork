@@ -684,7 +684,7 @@ use strict;
     sub setModel
     {
         my ($self, $model) = @_;
-        
+        $self->{blocked} = 1;
         if ($self->{groupMenu})
         {
             $self->{groupOption}->remove_menu;
@@ -704,12 +704,13 @@ use strict;
         }
         $self->{groupOption}->set_menu($self->{groupMenu});
         $self->{groupOption}->show_all;
+        $self->setGroupField($model->{preferences}->groupBy);
+        $self->{blocked} = 0;
     }
     
     sub setGroupField
     {
         my ($self, $field) = @_;
-        print "Setting $field\n";
         my $i = 0;
         foreach (@{$self->{fields}})
         {

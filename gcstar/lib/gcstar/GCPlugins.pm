@@ -159,7 +159,7 @@ sub loadPlugins
 
 	            if ($self->{useThisSite}->get_active)
 	            {
-	               $self->{parent}->{options}->plugin($pluginName);
+	               $self->{parent}->{model}->{preferences}->plugin($pluginName);
 	               $self->{parent}->checkPlugin;
 	            }
 	        }

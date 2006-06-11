@@ -415,8 +415,6 @@ use strict;
                 && (($value lt ($self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}))
                  || (!exists $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
         }
-        print "Comparing $idx with ",$self->{currentItem},"\n";
-        print "Setting $field with $value\n";
         if ($idx == $self->{currentItem})
         {
             $self->{panel}->$field($value);
@@ -564,7 +562,7 @@ use strict;
     {
 		my ($self, $value, $id, $init) = @_;
 
-		$self->{parent}->{itemsList}->select($value, $id, $init) unless  $value < 0;
+		$self->{parent}->{itemsList}->select($value, $id, $init) unless  $value < -1;
     }
 
     sub removeCurrentItem
@@ -645,7 +643,7 @@ use strict;
         $self->{toBeDisplayed}->{$self->{currentId}} = 1;
 
         $self->{toBeDisplayed}->{$self->{currentId}} = 1;
-        $self->{parent}->{itemsList}->addItem($self->{itemArray}[$self->{nbItems}]);
+        $self->{parent}->{itemsList}->addItem($self->{itemArray}[$self->{nbItems}], 1);
 
         $self->{currentItem} = $self->{nbItems};
         push @{$self->{selectToIdArray}}, $self->{nbItems};

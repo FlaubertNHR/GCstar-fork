@@ -61,13 +61,18 @@ use GCPlugins;
             eval "%tmpLang = %GCLang::".$self->{parent}->{options}->lang."::GCModels::".$lang."::lang";
             $self->{lang} = \%tmpLang;
         }
-        
-        $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$self->getName.'.conf';
-        $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
+        $self->loadPreferences;
         #$self->checkMaster;
         $self->checkLending;
         $self->initFields;
         $self->setDefaults;
+    }
+    
+    sub loadPreferences
+    {
+        my $self = shift;
+        $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$self->getName.'.conf';
+        $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
     }
 
     sub setDefaults

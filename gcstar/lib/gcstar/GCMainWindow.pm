@@ -601,7 +601,7 @@ use Gtk2;
             $self->addFileHistory($filename);
             $self->{options}->file($filename);
             $self->{options}->save;
-            $self->{items}->display($self->{items}->select(0));
+            $self->{items}->display($self->{items}->select(-1));
             $self->set_title('GCstar - ['.basename($filename).']');			
         }
         else
@@ -1006,7 +1006,6 @@ use Gtk2;
     sub setGrouping
     {
         my ($self, $field) = @_;
-
         $self->{options}->view(2);
         $self->{model}->{preferences}->groupBy($field);
         $self->{model}->{preferences}->masterType('generated');
@@ -2119,7 +2118,7 @@ use Gtk2;
         }
         
         $self->{itemsList}->done;
-        $self->{items}->display($self->{items}->select(0,undef,1));
+        $self->{items}->display($self->{items}->select(-1,undef,1));
     }
 
 }
