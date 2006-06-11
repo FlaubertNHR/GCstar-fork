@@ -1426,10 +1426,8 @@ useRelativePaths=0
         $tableLayout->set_col_spacings($GCUtils::margin);
         $tableLayout->set_row_spacings($GCUtils::halfMargin);
 
-        #$self->{groupItems} = new Gtk2::CheckButton($parent->{lang}->{DetailedOptionsGroupItems});
         $self->{groupItems} = new Gtk2::Label($parent->{lang}->{DetailedOptionsGroupItems});
         $self->{groupItems}->set_alignment(0,0.5);
-        #$self->{groupOptions} = new Gtk2::HBox(0,0);
         $self->{groupByOption} = new Gtk2::OptionMenu();
 		$self->{groupByMenu} = new Gtk2::Menu();
         $self->{fields} = $parent->{parent}->{model}->{fieldsNames};
@@ -1444,7 +1442,6 @@ useRelativePaths=0
             $self->{groupByMenu}->append($item);
         }
         $self->{groupByOption}->set_menu($self->{groupByMenu});
-        #$self->{orderLabel} = new Gtk2::Label($parent->{lang}->{DetailedOptionsOrderItems});
         $self->{groupByOption}->signal_connect('changed' => sub {
             $self->checkGroupOptions;
         });
@@ -1456,26 +1453,12 @@ useRelativePaths=0
             $self->{orderByMenu}->append($item);
         }
         $self->{orderByOption}->set_menu($self->{orderByMenu}) ;
-        #$self->{groupOptions}->pack_start($self->{groupByOption}, 0, 0, 0);
-        #$self->{groupOptions}->pack_start($orderLabel, 0, 0, 10);
-        #$self->{groupOptions}->pack_start($self->{orderByOption}, 0, 0, 0);
-#        $self->{groupItems}->signal_connect('clicked' => sub {
-#            #$self->{groupOptions}->set_sensitive($self->{groupItems}->get_active);
-#            $self->checkGroupOptions;
-#        });
 
-        $self->{masterLabel} = new Gtk2::Label('Group master is');
+        $self->{masterLabel} = new Gtk2::Label($parent->{lang}->{DetailedOptionsMasterOption});
         $self->{masterLabel}->set_alignment(0,0.5);       
-#        my $masterGroup = new GCGroup('Group master is');
-#        $masterGroup->set_border_width(0);
-        $self->{masterAuto} = new Gtk2::RadioButton(undef, 'Auto generated');
+        $self->{masterAuto} = new Gtk2::RadioButton(undef, $parent->{lang}->{DetailedOptionsMasterGenerated});
         $self->{masterRadioGroup} = $self->{masterAuto}->get_group;
-        $self->{masterDetermined} = new Gtk2::RadioButton($self->{masterRadioGroup}, 'Determined by');
-#        my $masterTable = new Gtk2::Table(2,2);
-#        $masterTable->attach($self->{masterAuto}, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-#        $masterTable->attach($self->{masterDetermined}, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-#        $masterTable->attach($self->{orderByOption}, 1, 2, 1, 2, 'fill', 'fill', $GCUtils::margin, 0);
-#        $masterGroup->addWidget($masterTable);
+        $self->{masterDetermined} = new Gtk2::RadioButton($self->{masterRadioGroup}, $parent->{lang}->{DetailedOptionsMasterOrdered});
         
         my $imgSizeLabel = new Gtk2::Label($parent->{lang}->{DetailedOptionsImageSize});
         $imgSizeLabel->set_alignment(0,0.5);
@@ -1496,27 +1479,17 @@ useRelativePaths=0
         $tableLayout->attach($self->{imgSizeOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);
 
         $tableLayout->attach($self->{groupItems}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
-        #$tableLayout->attach($self->{groupOptions}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
         $tableLayout->attach($self->{groupByOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
-        #$tableLayout->attach($self->{orderLabel}, 4, 5, 2, 3, 'fill', 'fill', 0, 0);
-        #$tableLayout->attach($self->{orderByOption}, 5, 6, 2, 3, 'fill', 'fill', 0, 0);
         $tableLayout->attach($self->{masterLabel}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
         $tableLayout->attach($self->{masterAuto}, 2, 3, 4, 5, 'fill', 'fill', $GCUtils::margin, 0);
         $tableLayout->attach($self->{masterDetermined}, 2, 3, 5, 6, 'fill', 'fill', $GCUtils::margin, 0);
         $tableLayout->attach($self->{orderByOption}, 3, 4, 5, 6, 'fill', 'fill', 0, 0);
 
-        #$tableLayout->show_all;
-        
         my $fieldsLabel = new GCHeaderLabel($parent->{lang}->{DetailedOptionsFields});
         $tableLayout->attach($fieldsLabel, 0, 6, 7, 8, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($tableLayout,0,0,0);
         $self->vbox->remove($self->{marginBox});
-        #$self->vbox->pack_start($separator,0,0,0);
-        #$self->vbox->pack_start($fieldsLabel,0,0,10);
-
-        #$self->vbox->reorder_child($fieldsLabel,0);
-        #$self->vbox->reorder_child($separator,0);
         $self->vbox->reorder_child($tableLayout,0);
 
         $self->set_default_size(-1,480);
