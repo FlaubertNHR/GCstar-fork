@@ -601,7 +601,7 @@ use Gtk2;
             $self->addFileHistory($filename);
             $self->{options}->file($filename);
             $self->{options}->save;
-            $self->{items}->display($self->{items}->select(-1));
+            $self->selectFirst;
             $self->set_title('GCstar - ['.basename($filename).']');			
         }
         else
@@ -716,6 +716,13 @@ use Gtk2;
 	       $dialog->destroy ;
 		   $self->saveAs if ($response eq 'yes');
         }
+    }
+
+    sub selectFirst
+    {
+        my $self = shift;
+
+        $self->{items}->display($self->{items}->select(-1));        
     }
 
     sub removeSearch

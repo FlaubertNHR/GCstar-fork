@@ -144,8 +144,9 @@ use GCExportImport;
             $options->{parent}->{items}->{currentItem} = 0;
             $options->{parent}->{items}->{currentId} = 0;
         }
-        $options->{parent}->{items}->displayCurrent;
-        $options->{parent}->{itemsList}->showCurrent;
+        $options->{parent}->selectFirst;
+        #$options->{parent}->{items}->displayCurrent;
+        #$options->{parent}->{itemsList}->showCurrent;
         
         return $self->getEndInfo;
     }

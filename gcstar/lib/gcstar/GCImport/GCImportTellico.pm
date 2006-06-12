@@ -50,7 +50,8 @@ use GCImport::GCImportBase;
 
         # Associate a Tellico type to a GCstar model
         $self->{models} = {
-                              3 => 'GCfilms'
+                              3 => 'GCfilms',
+                              11 => 'GCgames'
                           };
 
         return $self;
@@ -123,8 +124,10 @@ use GCImport::GCImportBase;
 	
 	    #Then we parse XML data
         my $xs = XML::Simple->new;
-        my $tellico = $xs->XMLin($xml);
-        my $collection = $tellico->{collection};
+        my $tellico = $xs->XMLin($xml,
+                                 SuppressEmpty => '',
+                                 ForceArray => 1);
+        my $collection = $tellico->{collection}->[0];
 	
     	$self->{extractedModel} = $self->{models}->{$collection->{type}};
         #We check we know this model
@@ -150,7 +153,6 @@ use GCImport::GCImportBase;
         {
             %tmpMap = %{$collection->{entry}};
         }
-
 	    #Loop on entries
 	    my $i = 0;
 
@@ -172,11 +174,10 @@ use GCImport::GCImportBase;
         
         my %result;
     
-        $result{title} = $entry->{title} if ref($entry->{title}) ne 'HASH';
-        $result{format} = $entry->{medium} if ref($entry->{medium}) ne 'HASH';
-        $result{date} = $entry->{year} if ref($entry->{year}) ne 'HASH';
-
-        my $certification = $entry->{certification};
+        $result{title} = $entry->{title}->[0];
+        $result{format} = $entry->{medium}->[0];
+        $result{date} = $entry->{year}->[0];
+        my $certification = $entry->{certification}->[0];
         if ($certification eq 'U (USA)')
         {
             $result{age} = 1;
@@ -197,100 +198,51 @@ use GCImport::GCImportBase;
         {
             $result{age} = 17;
         }
-
-        if (ref ($entry->{genres}->{genre}) eq 'ARRAY')
+        $result{genre} = {'line' => []};
+        for my $genre(@{$entry->{genres}->[0]->{genre}})
         {
-            for my $genre(@{$entry->{genres}->{genre}})
-            {
-                $result{genre} .= $genre.',';
-            }
-            $result{type} =~ s/,$//;
+            push @{$result{genre}->{line}}, {'col' => [$genre]};
         }
-        else
+        $result{country} = {'line' => []};
+        for my $nat(@{$entry->{nationalitys}->[0]->{nationality}})
         {
-            $result{genre} = $entry->{genres}->{genre};
+            push @{$result{country}->{line}}, {'col' => [$nat]};
         }
-
-        if (ref ($entry->{nationalitys}->{nationality}) eq 'ARRAY')
+    
+        $result{video} = $entry->{format}->[0];
+    
+        for my $cast(@{$entry->{casts}->[0]->{cast}})
         {
-            for my $nat(@{$entry->{nationalitys}->{nationality}})
-            {
-                $result{country} .= $nat.', ';
-            }
-            $result{country} =~ s/, $//;
+            $result{actors} .= $cast->{column}->[0];
+            $result{actors} .= ' ('.$cast->{column}->[1].')' if $cast->{column}->[1];
+            $result{actors} .= ', ';
         }
-        else
+        $result{actors} =~ s/, $//;
+    
+        for my $director(@{$entry->{directors}->[0]->{director}})
         {
-            $result{country} = $entry->{nationalitys}->{nationality};
+            $result{director} .= $director.', ';
         }
-
-        $result{video} = $entry->{format} if ref($entry->{format}) ne 'HASH';
-
-        if (ref ($entry->{casts}->{cast}) eq 'ARRAY')
-        {
-            for my $cast(@{$entry->{casts}->{cast}})
-            {
-                if (ref ($cast->{column}) eq 'ARRAY')
-                {
-                    $result{actors} .= $cast->{column}->[0];
-                    $result{actors} .= ' ('.$cast->{column}->[1].')' if ref($cast->{column}->[1]) ne 'HASH';
-                    $result{actors} .= ', ';
-                }
-                else
-                {
-                     $result{actors} .= $cast->{column}.', ';
-                }
-            }
-            $result{actors} =~ s/, $//;
-        }
-        else
-        {
-            $result{actors} = $entry->{casts}->{cast};
-        }
-
-        if (ref ($entry->{directors}->{director}) eq 'ARRAY')
-        {
-            for my $director(@{$entry->{directors}->{director}})
-            {
-                $result{director} .= $director.', ';
-            }
-            $result{director} =~ s/, $//;
-        }
-        else
-        {
-            $result{director} = $entry->{directors}->{director};
-        }
+        $result{director} =~ s/, $//;
         
-        if (ref ($entry->{languages}->{language}) eq 'ARRAY')
+        $result{audio} = {'line' => []};
+        for my $language(@{$entry->{languages}->[0]->{language}})
         {
-            for my $language(@{$entry->{languages}->{language}})
-            {
-                $result{audio} .= $language.',';
-            }
-            $result{audio} =~ s/,$//;
-        }
-        else
-        {
-            $result{audio} = $entry->{languages}->{language};
-        }
-        if (ref ($entry->{subtitles}->{subtitle}) eq 'ARRAY')
-        {
-            for my $subtitle(@{$entry->{subtitles}->{subtitle}})
-            {
-                $result{subt} .= $subtitle.',';
-            }
-            $result{subt} =~ s/,$//;
-        }
-        else
-        {
-            $result{subt} = $entry->{subtitles}->{subtitle};
+            push @{$result{audio}->{line}}, {'col' => [$language]};
         }
 
-        $result{time} = $entry->{'running-time'} if ref($entry->{'running-time'}) ne 'HASH';
-        $result{synopsis} = $entry->{plot} if ref($entry->{plot}) ne 'HASH';
+        $result{subt} = {'line' => []};
+        for my $subtitle(@{$entry->{subtitles}->[0]->{subtitle}})
+        {
+            push @{$result{subt}->{line}}, {'col' => [$language]};
+        }
+        $result{subt} =~ s/,$//;
+    
+        $result{time} = $entry->{'running-time'}->[0];
+        $result{synopsis} = $entry->{plot}->[0];
         $result{synopsis} =~ s{(<|&lt;)br/>}{\n}g;
-
-        my $rating = $entry->{rating};
+    
+        my $rating = $entry->{rating}->[0];
         if ($rating =~ /^5/)
         {
             $result{rating} = 10;
@@ -311,13 +263,106 @@ use GCImport::GCImportBase;
         {
             $result{rating} = 5;
         }
-
+    
         #$result{borrower} = 'none' if (! $entry->{loaned});
-        $result{borrower} = 'Unknown' if ($entry->{loaned} eq 'true');
-        $result{comment} = $entry->{comments} if ref($entry->{comments}) ne 'HASH';
-
+        $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
+        $result{comment} = $entry->{comments}->[0];
+    
         #Picture management
-        my $imageId = $entry->{cover};
+        $result{image} = $self->getPicture($collection, $entry->{cover}->[0]);
+        
+        return \%result;
+    }
+	
+    sub getGCgamesItem
+    {
+        my ($self, $entry, $collection) = @_;
+        
+        my %result;
+    
+        $result{name} = $entry->{title}->[0];
+        $result{platform} = $entry->{platform}->[0];
+        $result{released} = $entry->{year}->[0];
+        for my $genre(@{$entry->{genres}->[0]->{genre}})
+        {
+            $result{genre} .= $genre.',';
+        }
+        $result{type} =~ s/,$//;
+        for my $nat(@{$entry->{nationalitys}->[0]->{nationality}})
+        {
+            $result{country} .= $nat.', ';
+        }
+        $result{country} =~ s/, $//;
+    
+        $result{video} = $entry->{format}->[0];
+    
+        for my $cast(@{$entry->{casts}->[0]->{cast}})
+        {
+            $result{actors} .= $cast->{column}->[0];
+            $result{actors} .= ' ('.$cast->{column}->[1].')' if $cast->{column}->[1];
+            $result{actors} .= ', ';
+        }
+        $result{actors} =~ s/, $//;
+    
+        for my $director(@{$entry->{directors}->[0]->{director}})
+        {
+            $result{director} .= $director.', ';
+        }
+        $result{director} =~ s/, $//;
+        
+        for my $language(@{$entry->{languages}->[0]->{language}})
+        {
+            $result{audio} .= $language.',';
+        }
+        $result{audio} =~ s/,$//;
+
+        for my $subtitle(@{$entry->{subtitles}->[0]->{subtitle}})
+        {
+            $result{subt} .= $subtitle.',';
+        }
+        $result{subt} =~ s/,$//;
+    
+        $result{time} = $entry->{'running-time'}->[0];
+        $result{synopsis} = $entry->{plot}->[0];
+        $result{synopsis} =~ s{(<|&lt;)br/>}{\n}g;
+    
+        my $rating = $entry->{rating}->[0];
+        if ($rating =~ /^5/)
+        {
+            $result{rating} = 10;
+        }
+        elsif ($rating =~ /^4/)
+        {
+            $result{rating} = 7;
+        }
+        elsif ($rating =~ /^2/)
+        {
+            $result{rating} = 3;
+        }
+        elsif ($rating =~ /^1/)
+        {
+            $result{rating} = 0;
+        }
+        else #if ($rating =~ /^3/) || ($rating == undef)
+        {
+            $result{rating} = 5;
+        }
+    
+        #$result{borrower} = 'none' if (! $entry->{loaned});
+        $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
+        $result{comment} = $entry->{comments}->[0];
+    
+        #Picture management
+        $result{image} = $self->getPicture($collection, $entry->{cover}->[0]);
+        
+        return \%result;
+    }
+	
+    sub getPicture
+    {
+        my ($self, $collection, $imageId) = @_;
+	   
+	    my $result = undef;
         if ($imageId && (ref($imageId) ne 'HASH'))
         {
             (my $suffix = $imageId) =~ s/.*?(\.[^.]*)$/$1/;
@@ -344,11 +389,13 @@ use GCImport::GCImportBase;
                     $fileName = '';
                 }
             }
-            $result{image} = $self->{options}->{parent}->transformPicturePath($fileName);
+            $result = $self->{options}->{parent}->transformPicturePath($fileName);
         }
-	    
-        return \%result;
+        return $result;
 	}
 }
+
+
+
 
 1;

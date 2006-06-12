@@ -681,7 +681,7 @@ use strict;
         $self->{groupBox}->set_border_width($GCUtils::halfMargin);
         $self->{groupBox}->pack_start($self->{groupOption}, 1, 0, 0);
         
-        $self->append_widget($self->{groupBox}, 'Change grouping option', undef);
+        $self->append_widget($self->{groupBox}, undef, undef);
         $self->{blocked} = 1;
         return $self;
     }
