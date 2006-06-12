@@ -589,7 +589,6 @@ useRelativePaths=0
                  )
                )
             {
-                print "Recreating view\n";
                 $self->{parent}->setItemsList(0);
             }
 

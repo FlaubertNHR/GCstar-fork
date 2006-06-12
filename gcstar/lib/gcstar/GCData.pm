@@ -599,19 +599,19 @@ use strict;
 
         $self->{panel}->hide if ! $self->{nbItems};
 
-        $self->{currentItem}-- if $self->{currentItem};
+        #$self->{currentItem}-- if $self->{currentItem};
+        #$self->{currentItem}-- if $self->{currentItem} == $self->{nbItems};
         
         my $id = $self->{itemArray}[$self->{currentItem}]->{$self->{model}->{commonFields}->{id}};
         $self->{currentId} = $id;
 
-        if ($self->{parent}->{itemsList}->removeItem($number, $prevId, $oldInfo))
+        my ($needReload, $newIdx) = $self->{parent}->{itemsList}->removeItem($number, $prevId, $oldInfo);
+        if ($needReload)
         {
             $self->reloadList;
+            $self->{parent}->{itemsList}->grab_focus;
         }
-        else
-        {
-            $self->{parent}->{itemsList}->select($self->{currentItem});
-        }
+        $self->{currentItem} = $newIdx;
 
         $self->{hasBeenDeleted} = 1;
 

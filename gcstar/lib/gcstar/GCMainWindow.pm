@@ -1372,6 +1372,8 @@ use Gtk2;
         $self->{itemsList} = new GCImageList($self, $columns) if $view == 1;
         $self->{itemsList} = new GCDetailedList($self) if $view == 2;
 
+        $self->setExpandCollapseInContext($self->{itemsList}->couldExpandAll);
+
         $self->{pane}->pack1($self->{itemsList},1,0) if $self->{pane};
         $self->{itemsList}->show_all;
         if ($self->{items})
@@ -1421,6 +1423,22 @@ use Gtk2;
         
         $self->{context}->append(Gtk2::TearoffMenuItem->new());
         
+        $self->{contextExpand}->{expand} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{ContextExpandAll});
+        $self->{contextExpand}->{expand}->signal_connect('activate', sub {
+            $self->{itemsList}->expandAll;
+        });
+        $self->{context}->append($self->{contextExpand}->{expand});
+
+        $self->{contextExpand}->{collapse} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{ContextCollapseAll});
+        $self->{contextExpand}->{collapse}->signal_connect('activate', sub {
+            $self->{itemsList}->collapseAll;
+        });
+        $self->{context}->append($self->{contextExpand}->{collapse});
+        
+        
+        #$self->{contextExpand}->{separator} = new Gtk2::SeparatorMenuItem;
+        $self->{context}->append(Gtk2::SeparatorMenuItem->new);
+
         my $itemDuplicate = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd',undef);
         $itemDuplicate->signal_connect("activate" , sub {
             $self->duplicateItem;
@@ -1495,6 +1513,16 @@ use Gtk2;
         
         $self->{context}->show_all;
       
+    }
+    
+    sub setExpandCollapseInContext
+    {
+        my ($self, $active) = @_;
+        
+        foreach (keys %{$self->{contextExpand}})
+        {
+            $self->{contextExpand}->{$_}->set_sensitive($active);
+        }
     }
     
     sub contextDisplayChange

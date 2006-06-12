@@ -668,12 +668,17 @@ use strict;
         $self->insert_stock("gtk-execute" ,$self->{lang}->{RandomTooltip}, undef, sub {$parent->randomItem}, undef, -1);
         $self->append_space;
 
+        $self->{groupLabel} = new Gtk2::Label($self->{lang}->{DetailedOptionsGroupItems});
+        $self->append_widget($self->{groupLabel}, undef, undef);
         $self->{groupOption} = new Gtk2::OptionMenu;
         $self->{groupOption}->signal_connect('changed' => sub {
             return if $self->{blocked};
-            $self->{parent}->setGrouping($self->{fields}->[$self->{groupOption}->get_history]);
+            my $field = $self->{fields}->[$self->{groupOption}->get_history];
+            return if $self->{currentGroupField} eq $field;
+            $self->{parent}->setGrouping($field);
         });
         $self->{groupBox} = new Gtk2::VBox(0,0);
+        $self->{groupBox}->set_border_width($GCUtils::halfMargin);
         $self->{groupBox}->pack_start($self->{groupOption}, 1, 0, 0);
         
         $self->append_widget($self->{groupBox}, 'Change grouping option', undef);
@@ -712,6 +717,8 @@ use strict;
     {
         my ($self, $field) = @_;
         my $i = 0;
+        return if $self->{currentGroupField} eq $field;
+        $self->{currentGroupField} = $field;
         foreach (@{$self->{fields}})
         {
             last if $_ eq $field;

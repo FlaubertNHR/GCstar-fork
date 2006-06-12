@@ -90,6 +90,13 @@ use strict;
         return $self;
     }
 
+    sub couldExpandAll
+    {
+        my $self = shift;
+        
+        return 0;
+    }
+
     sub setSortOrder
     {
         my $self = shift;
@@ -124,9 +131,11 @@ use strict;
         my ($self, $number) = @_;
         
         splice @{$self->{list}->{data}}, $number, 1;
+        $number-- if $number >= scalar @{$self->{list}->{data}};
+        $self->select($number);
         
         #Reload not needed
-        return 0;
+        return (0, $number);
     }
     
     sub select
@@ -309,6 +318,13 @@ use strict;
         
         
         return $self;
+    }
+
+    sub couldExpandAll
+    {
+        my $self = shift;
+        
+        return 0;
     }
 
     sub DESTROY
@@ -587,15 +603,23 @@ use strict;
         $self->{number}++;
     }
     
+    sub grab_focus
+    {
+        my $self = shift;
+        $self->SUPER::grab_focus;
+        $self->{boxes}->[$self->{current}]->grab_focus;
+    }
+    
     sub removeItem
     {
         my ($self, $number, $id) = @_;
 
         $self->{cache}->{$id}->{eventBox}->destroy;
         delete $self->{cache}->{$id};
+        #$self->select($number);
 
         #Reload needed
-        return 1;
+        return (1, $number - 1);
     }
         
     sub select
@@ -925,6 +949,27 @@ use strict;
         return $self;
     }
 
+    sub couldExpandAll
+    {
+        my $self = shift;
+        
+        return 1;
+    }
+
+    sub expandAll
+    {
+        my $self = shift;
+        
+        $self->{list}->expand_all;
+    }
+
+    sub collapseAll
+    {
+        my $self = shift;
+        
+        $self->{list}->collapse_all;
+    }
+
     sub setGroupingInformation
     {
         my $self = shift;
@@ -1090,10 +1135,26 @@ use strict;
         if ($self->{generateMaster})
         {
             my $parentIter = $self->{model}->iter_parent($iter);
-            if ($parentIter && ($self->{model}->iter_n_children($parentIter) <= 1))
+            if ($parentIter)
             {
-                $parentToRemove = $parentIter;
-            }            
+                if ($self->{model}->iter_n_children($parentIter) <= 1)
+                {
+                    $parentToRemove = $parentIter;
+                }
+                else
+                {
+                    # If we removed the 1st one, we should change the index of the master
+                    # to be the new 1st
+                    my $removedIdx = $self->convertIterToIdx($iter);
+                    my $firstIdx = $self->convertIterToIdx($self->{model}->iter_children($parentIter));
+                    print "Comparing $removedIdx with $firstIdx\n";
+                    if ($firstIdx == $removedIdx)
+                    {
+                        my $newIdx = $self->convertIterToIdx($self->{model}->iter_nth_child($parentIter, 1));
+                        $self->{model}->set($parentIter, $self->{idxColumn}, $newIdx);
+                    }
+                }
+            }
         }
         $self->{model}->remove($iter);
         $self->{model}->remove($parentToRemove) if $parentToRemove;        
@@ -1280,7 +1341,16 @@ use strict;
         $self->{model}->foreach(sub {
             my ($model, $path, $iter) = @_;
             $self->{currentIterString} = $model->get_path($iter)->to_string;
-            return 1 if ($model->get($iter))[$self->{idxColumn}] == $idx;
+            my $gotIt = (($model->get($iter))[$self->{idxColumn}] == $idx);
+            return 1 if (
+                          (($model->get($iter))[$self->{idxColumn}] == $idx)
+                          &&
+                            (
+                              (!$self->{generateMaster})
+                              ||
+                              ($self->{generateMaster} && !$model->iter_n_children($iter))
+                            )
+                         );
         });
     }
     
@@ -1573,22 +1643,30 @@ use strict;
                 &&
                 # And it is the previous master
                 $self->{parent}->{items}->isMaster($info);
-            
-            #Shift backward all following items.
-            $self->{model}->foreach(sub {
-                my ($model, $path, $iter) = @_;
-                my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
-                if ($currentIdx > $number)
-                {
-                    $model->set($iter, $self->{idxColumn}, $currentIdx - 1);
-                }
-            });
         }
-    
+        
+        #Shift backward all following items.
+        $self->{model}->foreach(sub {
+            my ($model, $path, $iter) = @_;
+            my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
+            if ($currentIdx > $number)
+            {
+                $model->set($iter, $self->{idxColumn}, $currentIdx - 1);
+            }
+        });
+
+        my $nextIter = $self->{model}->iter_next($currentIter);
+        $nextIter = $self->{model}->iter_next($self->{model}->iter_parent($currentIter))
+            if !$nextIter;
+        #$nextIter =  $self->{model}->iter_children($nextIter)
+        #    if $self->{model}->iter_n_children($nextIter);
+        my $newIdx = $self->convertIterToIdx($nextIter);
+        $self->select($newIdx);
+
         $self->removeFromModel($currentIter);
         
         #Reload not needed
-        return 0;
+        return (0, $newIdx);
     }
 
     sub select
