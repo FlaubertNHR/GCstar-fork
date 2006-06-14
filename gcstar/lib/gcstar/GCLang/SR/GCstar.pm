@@ -109,6 +109,9 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
     		'MenuAbout' => '_O GCstar',
     
     	'MenuNewWindow' => 'Prikaži Film U _Novom Prozoru',
+        
+        'ContextExpandAll' => 'Expand all',
+        'ContextCollapseAll' => 'Collapse all',
 
         'DialogEnterNumber' => 'Please enter value',
 

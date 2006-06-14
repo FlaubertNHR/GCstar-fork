@@ -117,6 +117,9 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
             'MenuAbout' => '_Despre GCstar',
     
         'MenuNewWindow' => 'Afişează filmul în fereastră _nouă',
+        
+        'ContextExpandAll' => 'Expand all',
+        'ContextCollapseAll' => 'Collapse all',
 
         'DialogEnterNumber' => 'Please enter value',
 

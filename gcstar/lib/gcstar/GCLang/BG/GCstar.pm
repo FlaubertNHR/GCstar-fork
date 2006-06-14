@@ -116,8 +116,11 @@
         'MenuAbout' => '_Относно GCstar',
 
 	'MenuNewWindow' => 'Показване на филм в _Нов Прозорец',
+        
+        'ContextExpandAll' => 'Expand all',
+        'ContextCollapseAll' => 'Collapse all',
 
-    'DialogEnterNumber' => 'Please enter value',
+        'DialogEnterNumber' => 'Please enter value',
 
         'RemoveConfirm' => 'Сигурни ли сте, че желаето премахването на филма?',
         'NewItemTooltip' => 'Добавяне на нов филм',

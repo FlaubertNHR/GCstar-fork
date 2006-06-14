@@ -82,8 +82,8 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ($tagname eq 'img')
             {
-                $self->{curInfo}->{boxPicture} = $attr->{src}
-                    if (! $self->{curInfo}->{boxPicture}) && ($attr->{src} =~ /box/);
+                $self->{curInfo}->{boxpic} = $attr->{src}
+                    if (! $self->{curInfo}->{boxpic}) && ($attr->{src} =~ /box/);
                 if ($attr->{src} =~ /thumb/)
                 {
                     my $pic = $attr->{src};

@@ -142,6 +142,7 @@
 				imported="true"/>
 		<field value="code"
 				type="double list"
+				history="false"
 				label="Codes"
 				label1="Code"
 				label2="Effect"
@@ -150,6 +151,7 @@
 				imported="true"/>
 		<field value="unlockable"
 				type="double list"
+				history="false"
 				label="Unlockables"
 				label1="Unlockable"
 				label2="Howto"

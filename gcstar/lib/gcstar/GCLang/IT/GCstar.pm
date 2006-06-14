@@ -117,6 +117,9 @@ can use <b>button below film details</b>.',
             'MenuAbout' => 'Circa GCstar',
 
         'MenuNewWindow' => 'Visulizza films in una nuova finestra',
+        
+        'ContextExpandAll' => 'Expand all',
+        'ContextCollapseAll' => 'Collapse all',
 
         'DialogEnterNumber' => 'Please enter value',
 

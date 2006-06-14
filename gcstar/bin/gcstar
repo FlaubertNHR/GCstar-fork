@@ -25,7 +25,9 @@
 use strict;
 use utf8;
 
-my $VERSION = '0.1';
+my $VERSION = '0.2';
+
+my $MULTI_PROCESS = 1;
 
 use Getopt::Long;
 use File::Path;
@@ -112,43 +114,52 @@ if ($update)
 
 $options->file($ARGV[0]) if $ARGV[0];
 
-pipe(RCOMMAND, WCOMMAND);
-pipe(RDATA, WDATA);
 my $pid;
-if ($^O !~ /win32/i)
+if ($MULTI_PROCESS)
 {
-    if (!($pid = fork))
+    pipe(RCOMMAND, WCOMMAND);
+    pipe(RDATA, WDATA);
+    if ($^O !~ /win32/i)
     {
-        use GCPlugins;
-        close WCOMMAND;
-        close RDATA;
-        my $searchJob = new GCPluginJob(\*RCOMMAND, \*WDATA);
-    
-        $searchJob->run;
+        if (!($pid = fork))
+        {
+            use GCPlugins;
+            close WCOMMAND;
+            close RDATA;
+            my $searchJob = new GCPluginJob(\*RCOMMAND, \*WDATA);
+        
+            $searchJob->run;
+        }
     }
 }
 
-use Gtk2 "-init";
+use Gtk2;
 use GCMainWindow;
 
-close RCOMMAND;
-close WDATA;
-my %searchJob = (
-    pid => $pid,
-    command => \*WCOMMAND,
-    data => \*RDATA
-);
+my %searchJob = {};
 
-if ($^O =~ /win32/i)
+if ($MULTI_PROCESS)
 {
-    close WCOMMAND;
-    close RDATA;
+    close RCOMMAND;
+    close WDATA;
+    %searchJob = (
+        pid => $pid,
+        command => \*WCOMMAND,
+        data => \*RDATA
+    );
+    
+    if ($^O =~ /win32/i)
+    {
+        close WCOMMAND;
+        close RDATA;
+    }
 }
-
+print "Hi\n";
+Gtk2->init;
 my $window = new GCFrame($options, $VERSION, \%searchJob);
+print "Hello\n";
 
 #Gtk2->set_locale;
-
 Gtk2->main;
 
 0;

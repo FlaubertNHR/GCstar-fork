@@ -117,6 +117,9 @@ można użyć <b>przycisku pod szczegółami</b>.',
             'MenuAbout' => 'O programie',
     
         'MenuNewWindow' => 'Pokaż film w nowym oknie',
+        
+        'ContextExpandAll' => 'Expand all',
+        'ContextCollapseAll' => 'Collapse all',
     
         'DialogEnterNumber' => 'Please enter value',
 

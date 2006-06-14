@@ -116,6 +116,9 @@ K rozlišení, který server vlastní dané informace, můžete použít
             'MenuAbout' => '_O aplikaci GCstar',
     
         'MenuNewWindow' => 'Zobrazit filmy v _novém okně',
+        
+        'ContextExpandAll' => 'Expand all',
+        'ContextCollapseAll' => 'Collapse all',
     
         'DialogEnterNumber' => 'Please enter value',
 

@@ -1574,6 +1574,7 @@ use Gtk2;
     sub new
     {
         my ($proto, $options, $version, $searchJob) = @_;
+
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new('toplevel');
         bless ($self, $class);
@@ -1713,10 +1714,12 @@ use Gtk2;
         }
         
         $self->{tooltips} = Gtk2::Tooltips->new();
+        if ($self->{searchJob}->{command})
+        {
+            $self->{searchJob}->{command}->autoflush(1);
+            $self->{searchJob}->{data}->autoflush(1);
+        }
         
-        $self->{searchJob}->{command}->autoflush(1);
-        $self->{searchJob}->{data}->autoflush(1);
-
         my $tmpTitle = $self->{options}->file ? basename($self->{options}->file) : '';
         $self->set_title('GCstar - ['.$tmpTitle.']');
         my $iconPrefix = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_';

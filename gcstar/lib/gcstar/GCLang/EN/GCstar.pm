@@ -117,7 +117,10 @@ may use the <b>button below item details</b>.',
             'MenuAbout' => '_About GCstar',
     
         'MenuNewWindow' => 'Show item in _New Window',
-    
+        
+        'ContextExpandAll' => 'Expand all',
+        'ContextCollapseAll' => 'Collapse all',
+        
         'DialogEnterNumber' => 'Please enter value',
 
         'RemoveConfirm' => 'Do you really want to remove this item?',

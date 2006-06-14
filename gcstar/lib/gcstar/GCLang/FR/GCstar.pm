@@ -91,35 +91,38 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'GCfilmsImportData' => 'Liste de films',
 
 #Menus
-	'MenuFile' => '_Fichier',
-        'MenuNewList' => '_Nouvelle collection',
-        'MenuHistory' => 'Fichiers récemment ouverts',
-        'MenuLend' => 'Voir les éléments empruntés',
-        'MenuImport' => '_Importer',
-        'MenuExport' => '_Exporter',
-
-    'MenuEdit'  => '_Edition',
-   	    'MenuDuplicate' => '_Dupliquer l\'élément',
-        'MenuEditDeleteCurrent' => 'Su_pprimer l\'élément courant',
-        'MenuEditLockItems' => 'Verroui_ller les informations',
-
-    'MenuDisplay' => 'Fil_tres',
-        'MenuViewAllItems' => 'Voir _tous les éléments',
-        'MenuNoFilter' => '_Tous',
-
-    'MenuConfiguration' => '_Configuration',
-        'MenuDisplayOptions' => '_Informations à afficher',
-        'MenuBorrowers' => '_Emprunteurs',
-        'MenuGenresConversion' => 'Conversions de _genres',
-        'MenuRename' => '_Renommer un genre',
-
-    'MenuHelp' => '_Aide',
-        'MenuHelpContent' => '_Contenu',
-        'MenuAbout' => 'A _propos de GCstar',
-
-    'MenuNewWindow' => 'Afficher l\'élément dans une nouvelle fenêtre',
+    	'MenuFile' => '_Fichier',
+            'MenuNewList' => '_Nouvelle collection',
+            'MenuHistory' => 'Fichiers récemment ouverts',
+            'MenuLend' => 'Voir les éléments empruntés',
+            'MenuImport' => '_Importer',
+            'MenuExport' => '_Exporter',
+    
+        'MenuEdit'  => '_Edition',
+       	    'MenuDuplicate' => '_Dupliquer l\'élément',
+            'MenuEditDeleteCurrent' => 'Su_pprimer l\'élément courant',
+            'MenuEditLockItems' => 'Verroui_ller les informations',
+    
+        'MenuDisplay' => 'Fil_tres',
+            'MenuViewAllItems' => 'Voir _tous les éléments',
+            'MenuNoFilter' => '_Tous',
+    
+        'MenuConfiguration' => '_Configuration',
+            'MenuDisplayOptions' => '_Informations à afficher',
+            'MenuBorrowers' => '_Emprunteurs',
+            'MenuGenresConversion' => 'Conversions de _genres',
+            'MenuRename' => '_Renommer un genre',
+    
+        'MenuHelp' => '_Aide',
+            'MenuHelpContent' => '_Contenu',
+            'MenuAbout' => 'A _propos de GCstar',
+    
+        'MenuNewWindow' => 'Afficher l\'élément dans une nouvelle fenêtre',
                 
-    'DialogEnterNumber' => 'Veuillez entrer une valeur',
+        'ContextExpandAll' => 'Tout développer',
+        'ContextCollapseAll' => 'Tout réduire',
+
+        'DialogEnterNumber' => 'Veuillez entrer une valeur',
  
 
         'RemoveConfirm' => 'Voulez-vous vraiment supprimer cet élément ?',

@@ -1089,7 +1089,10 @@ use strict;
         {
             my $number;
             my $readonly = 0;
+            my $withHistory = 1;
             my @labels;
+            $withHistory = 0
+                if $info->{history} eq 'false';
             $readonly = 1
                 if $info->{value} eq $self->{model}->{commonFields}->{borrower}->{history};
             my $number = GCUtils::listNameToNumber($info->{type});
@@ -1104,7 +1107,7 @@ use strict;
                     push @labels, $self->{model}->getDisplayedText($info->{'label'.$i});
                 }
             }
-            $widget = new GCMultipleList($number, \@labels, $readonly);
+            $widget = new GCMultipleList($number, \@labels, $withHistory, $readonly);
         }
         elsif ($info->{type} eq 'number')
         {

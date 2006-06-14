@@ -117,6 +117,9 @@
             'MenuAbout' => '_О GCstar',
     
         'MenuNewWindow' => 'Показать фильм в _Новом Окне',
+        
+        'ContextExpandAll' => 'Expand all',
+        'ContextCollapseAll' => 'Collapse all',
     
         'DialogEnterNumber' => 'Please enter value',
 

@@ -109,7 +109,7 @@ use GCPlugins;
             $fieldsInfo{$name} = $_;
             $fieldsInfo{$name}->{displayed} = $self->getDisplayedText($fieldsInfo{$name}->{label});
             if (($_->{type} =~ /history/)
-             || ($_->{type} =~ /list/))
+            || (($_->{type} =~ /list/) && ($_->{history} ne 'false')))
             {
                 push @fieldsHistory, $name;
                 $fieldsInfo{$name}->{hasHistory} = 1;

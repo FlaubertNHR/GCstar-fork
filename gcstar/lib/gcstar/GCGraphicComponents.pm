@@ -52,6 +52,100 @@ use strict;
 }
 
 {
+    package GCPseudoHistoryComponent;
+    
+    sub initHistory
+    {
+        my ($self, $listType) = @_;
+        $self->{history} = {};
+
+        # listType contains the type of the original field:
+        #   0: No list
+        #   >0: Multiple list (number of columns)
+        $self->{listType} = $listType;
+        
+        $self->{history}->{0} = {'' => 1};
+        for(my $i = 1; $i < $listType; $i++)
+        {
+            $self->{history}->{$i} = {'' => 1};
+        }
+    }
+
+    sub addHistory
+    {
+        my $self = shift;
+        my $value = shift;
+        my $i;
+        if (ref($value) eq 'HASH')
+        {
+            foreach (@{$value->{line}})
+            {
+                $i = 0;
+                foreach my $item(@{$_->{col}})
+                {
+                    $self->{history}->{$i}->{ucfirst $item} = 1;
+                    $i++;                   
+                }
+            }
+        }
+        else
+        {
+            my @values = split m/,/, $value;
+            foreach (@values)
+            {
+                my @items = split m/;/;
+                $i = 0;
+                foreach my $item(@items)
+                {
+                    $self->{history}->{$i}->{ucfirst $item} = 1;
+                    $i++;
+                }
+            }
+        }
+    }
+
+    sub getValues
+    {
+        my $self = shift;
+        my @array;
+        
+        
+        if ($self->{listType} < 1)
+        {
+            @array = sort keys %{$self->{history}->{0}};
+        }
+        else
+        {
+            foreach (sort keys %{$self->{history}})
+            {
+                my @tmpArray = sort keys %{$self->{history}->{$_}};
+                push @array, \@tmpArray;
+            }
+        }
+        return \@array;
+    }
+
+    sub setValues
+    {
+        my ($self, $values) = @_;
+
+        if ($self->{listType} == 0)
+        {
+            $self->{history} = {};
+            $self->{history}->{0}->{$_} = 1 foreach (@$values);
+        }
+        else
+        {
+            $self->{history} = {};
+            for (my $i = 0; $i < $self->{listType}; $i++)
+            {
+                $self->{history}->{$i}->{$_} = 1 foreach (@{$values->[$i]});
+            }
+        }
+    }
+}
+
+{
     package GCShortText;
     
     @GCShortText::ISA = ('Gtk2::Entry', 'GCGraphicComponent');
@@ -890,13 +984,14 @@ use strict;
     
     sub new
     {
-        my ($proto, $number, $labels, $readonly) = @_;
+        my ($proto, $number, $labels, $withHistory, $readonly) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new(0,0);
 
         $self->{number} = $number;
         $self->{readonly} = $readonly;
+        $self->{withHistory} = $withHistory;
 
 		my $hboxActions = new Gtk2::HBox(0,0);
 
@@ -908,7 +1003,14 @@ use strict;
             push @histories, {'' => 1};
             push @listColumns, ($labels->[$i] => 'text');
             next if $readonly;
-            $self->{entries}->[$i] = GCHistoryText->new;
+            if ($withHistory)
+            {
+                $self->{entries}->[$i] = GCHistoryText->new;
+            }
+            else
+            {
+                $self->{entries}->[$i] = GCShortText->new;
+            }
             $self->{entries}->[$i]->setWidth(12);
             $hboxActions->pack_start($self->{entries}->[$i], 1, 1, 6);
         }
@@ -983,7 +1085,8 @@ use strict;
             for my $i (0..($self->{number} - 1))
             {
                 $values[$i] = $self->{entries}->[$i]->getValue if !$values[$i];
-                $self->{entries}->[$i]->addHistory($values[$i]);
+                $self->{entries}->[$i]->addHistory($values[$i])
+                    if $self->{withHistory};
                 $self->{entries}->[$i]->clear;
             }
         }
@@ -1585,100 +1688,6 @@ use strict;
     {
         my ($self, $label) = @_;
         $self->set_markup('<b>'.$label.'</b>');        
-    }
-}
-
-{
-    package GCPseudoHistoryComponent;
-    
-    sub initHistory
-    {
-        my ($self, $listType) = @_;
-        $self->{history} = {};
-
-        # listType contains the type of the original field:
-        #   0: No list
-        #   >0: Multiple list (number of columns)
-        $self->{listType} = $listType;
-        
-        $self->{history}->{0} = {'' => 1};
-        for(my $i = 1; $i < $listType; $i++)
-        {
-            $self->{history}->{$i} = {'' => 1};
-        }
-    }
-
-    sub addHistory
-    {
-        my $self = shift;
-        my $value = shift;
-        my $i;
-        if (ref($value) eq 'HASH')
-        {
-            foreach (@{$value->{line}})
-            {
-                $i = 0;
-                foreach my $item(@{$_->{col}})
-                {
-                    $self->{history}->{$i}->{ucfirst $item} = 1;
-                    $i++;                   
-                }
-            }
-        }
-        else
-        {
-            my @values = split m/,/, $value;
-            foreach (@values)
-            {
-                my @items = split m/;/;
-                $i = 0;
-                foreach my $item(@items)
-                {
-                    $self->{history}->{$i}->{ucfirst $item} = 1;
-                    $i++;
-                }
-            }
-        }
-    }
-
-    sub getValues
-    {
-        my $self = shift;
-        my @array;
-        
-        
-        if ($self->{listType} < 1)
-        {
-            @array = sort keys %{$self->{history}->{0}};
-        }
-        else
-        {
-            foreach (sort keys %{$self->{history}})
-            {
-                my @tmpArray = sort keys %{$self->{history}->{$_}};
-                push @array, \@tmpArray;
-            }
-        }
-        return \@array;
-    }
-
-    sub setValues
-    {
-        my ($self, $values) = @_;
-
-        if ($self->{listType} == 0)
-        {
-            $self->{history} = {};
-            $self->{history}->{0}->{$_} = 1 foreach (@$values);
-        }
-        else
-        {
-            $self->{history} = {};
-            for (my $i = 0; $i < $self->{listType}; $i++)
-            {
-                $self->{history}->{$i}->{$_} = 1 foreach (@{$values->[$i]});
-            }
-        }
     }
 }
 

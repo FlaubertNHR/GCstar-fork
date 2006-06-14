@@ -116,8 +116,11 @@ jeweilige Webseite, von der die Informationen stammen.',
 		'MenuAbout' => '_Über GCstar',
 
 	'MenuNewWindow' => 'Film in neuem _Fenster zeigen',
+        
+        'ContextExpandAll' => 'Expand all',
+        'ContextCollapseAll' => 'Collapse all',
 
-    'DialogEnterNumber' => 'Please enter value',
+        'DialogEnterNumber' => 'Please enter value',
 
         'RemoveConfirm' => 'Wollen Sie diesen Film wirklich entfernen?',
         'NewItemTooltip' => 'Film hinzufügen',
