@@ -154,10 +154,8 @@ if ($MULTI_PROCESS)
         close RDATA;
     }
 }
-print "Hi\n";
 Gtk2->init;
 my $window = new GCFrame($options, $VERSION, \%searchJob);
-print "Hello\n";
 
 #Gtk2->set_locale;
 Gtk2->main;
