@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        Description => 'Collection de jeux vidéos',
+        Description => 'Collection de jeux vidéo',
         Items => 'Jeux',
         NewItem => 'Nouveau jeu',
         PanelIsMaster => 'Console',
