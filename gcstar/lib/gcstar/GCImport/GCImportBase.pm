@@ -139,11 +139,11 @@ use GCExportImport;
         $self->{options}->{parent}->restoreCursor;
         
         $options->{parent}->{items}->reloadList;
-        if ((scalar @tmpArray) && ($options->{parent}->{items}->{currentItem} == -1))
-        {
-            $options->{parent}->{items}->{currentItem} = 0;
-            $options->{parent}->{items}->{currentId} = 0;
-        }
+#        if ((scalar @tmpArray) && ($options->{parent}->{items}->{currentItem} == -1))
+#        {
+#            $options->{parent}->{items}->{currentItem} = 0;
+#            $options->{parent}->{items}->{currentId} = 0;
+#        }
         $options->{parent}->selectFirst;
         #$options->{parent}->{items}->displayCurrent;
         #$options->{parent}->{itemsList}->showCurrent;

@@ -87,7 +87,6 @@ use strict;
     sub updateCurrent
     {
         my $self = shift;
-
         return if $self->{currentItem} == -1;
         my $oldSortValue = $self->{itemArray}[$self->{currentItem}]->{$self->{currentSortField}};
 
@@ -215,7 +214,6 @@ use strict;
     sub displayInPanel
     {
         my ($self, $panel, $idx) = @_;
-        
         $idx = $self->{currentItem} if $idx == undef;
         return if $self->{currentItem} < 0;
         
@@ -230,7 +228,6 @@ use strict;
     sub display
     {
         my $self = shift;
-
         return if ! $self->{nbItems};
 
         my $number = shift;
@@ -472,7 +469,6 @@ use strict;
         my $currentDisplayed = 0;
         my $waitingForDisplayed = 0;
         my $j;
-        
         for ($j = 0; $j < $self->{nbItems}; $j++)
         {
             $hasId = 0;
@@ -663,7 +659,6 @@ use strict;
         my ($self, $info) = @_;
 
         $self->{maxId}++;
-
         $self->{itemArray}[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $self->{maxId};
         for my $field (@{$self->{model}->{fieldsNames}}) 
         {

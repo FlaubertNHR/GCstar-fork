@@ -99,7 +99,7 @@ use GCImport::GCImportBase;
     {
         my ($self, $file) = @_;
 
-        my @result;
+        my @result = ();
     	
     	my $xml;
     	
@@ -156,14 +156,13 @@ use GCImport::GCImportBase;
 	    #Loop on entries
 	    my $i = 0;
 
-	    my $methodName = 'get'.$self->{model}->getName.'Item';
+	    my $methodName = 'get'.$self->{extractedModel}.'Item';
 	    
         while (my ($id, $entry) = each (%tmpMap))
         {
             $result[$i] = $self->$methodName($entry, $collection);
             $i++;
         }
-	    
         return \@result;
 
     }
@@ -203,11 +202,11 @@ use GCImport::GCImportBase;
         {
             push @{$result{genre}->{line}}, {'col' => [$genre]};
         }
-        $result{country} = {'line' => []};
-        for my $nat(@{$entry->{nationalitys}->[0]->{nationality}})
+        for my $country(@{$entry->{nationalitys}->[0]->{nationality}})
         {
-            push @{$result{country}->{line}}, {'col' => [$nat]};
+            $result{country} .= $country.', ';
         }
+        $result{country} =~ s/, $//;
     
         $result{video} = $entry->{format}->[0];
     
@@ -234,36 +233,14 @@ use GCImport::GCImportBase;
         $result{subt} = {'line' => []};
         for my $subtitle(@{$entry->{subtitles}->[0]->{subtitle}})
         {
-            push @{$result{subt}->{line}}, {'col' => [$language]};
+            push @{$result{subt}->{line}}, {'col' => [$subtitle]};
         }
-        $result{subt} =~ s/,$//;
     
         $result{time} = $entry->{'running-time'}->[0];
         $result{synopsis} = $entry->{plot}->[0];
         $result{synopsis} =~ s{(<|&lt;)br/>}{\n}g;
     
-        my $rating = $entry->{rating}->[0];
-        if ($rating =~ /^5/)
-        {
-            $result{rating} = 10;
-        }
-        elsif ($rating =~ /^4/)
-        {
-            $result{rating} = 7;
-        }
-        elsif ($rating =~ /^2/)
-        {
-            $result{rating} = 3;
-        }
-        elsif ($rating =~ /^1/)
-        {
-            $result{rating} = 0;
-        }
-        else #if ($rating =~ /^3/) || ($rating == undef)
-        {
-            $result{rating} = 5;
-        }
-    
+        $result{rating} = $self->convertRating($entry->{rating}->[0]);
         #$result{borrower} = 'none' if (! $entry->{loaned});
         $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
         $result{comment} = $entry->{comments}->[0];
@@ -283,78 +260,21 @@ use GCImport::GCImportBase;
         $result{name} = $entry->{title}->[0];
         $result{platform} = $entry->{platform}->[0];
         $result{released} = $entry->{year}->[0];
+        $result{genre} = {'line' => []};
         for my $genre(@{$entry->{genres}->[0]->{genre}})
         {
-            $result{genre} .= $genre.',';
+            push @{$result{genre}->{line}}, {'col' => [$genre]};
         }
-        $result{type} =~ s/,$//;
-        for my $nat(@{$entry->{nationalitys}->[0]->{nationality}})
+        for my $editor(@{$entry->{publishers}->[0]->{publisher}})
         {
-            $result{country} .= $nat.', ';
+            $result{editor} .= $editor.', ';
         }
-        $result{country} =~ s/, $//;
-    
-        $result{video} = $entry->{format}->[0];
-    
-        for my $cast(@{$entry->{casts}->[0]->{cast}})
-        {
-            $result{actors} .= $cast->{column}->[0];
-            $result{actors} .= ' ('.$cast->{column}->[1].')' if $cast->{column}->[1];
-            $result{actors} .= ', ';
-        }
-        $result{actors} =~ s/, $//;
-    
-        for my $director(@{$entry->{directors}->[0]->{director}})
-        {
-            $result{director} .= $director.', ';
-        }
-        $result{director} =~ s/, $//;
-        
-        for my $language(@{$entry->{languages}->[0]->{language}})
-        {
-            $result{audio} .= $language.',';
-        }
-        $result{audio} =~ s/,$//;
-
-        for my $subtitle(@{$entry->{subtitles}->[0]->{subtitle}})
-        {
-            $result{subt} .= $subtitle.',';
-        }
-        $result{subt} =~ s/,$//;
-    
-        $result{time} = $entry->{'running-time'}->[0];
-        $result{synopsis} = $entry->{plot}->[0];
-        $result{synopsis} =~ s{(<|&lt;)br/>}{\n}g;
-    
-        my $rating = $entry->{rating}->[0];
-        if ($rating =~ /^5/)
-        {
-            $result{rating} = 10;
-        }
-        elsif ($rating =~ /^4/)
-        {
-            $result{rating} = 7;
-        }
-        elsif ($rating =~ /^2/)
-        {
-            $result{rating} = 3;
-        }
-        elsif ($rating =~ /^1/)
-        {
-            $result{rating} = 0;
-        }
-        else #if ($rating =~ /^3/) || ($rating == undef)
-        {
-            $result{rating} = 5;
-        }
-    
-        #$result{borrower} = 'none' if (! $entry->{loaned});
+        $result{editor} =~ s/, $//;
+        $result{description} = $entry->{description}->[0];
+        $result{rating} = $self->convertRating($entry->{rating}->[0]);
+        $result{completion} = 100 if $entry->{completed}->[0] eq 'true';
         $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
-        $result{comment} = $entry->{comments}->[0];
-    
-        #Picture management
-        $result{image} = $self->getPicture($collection, $entry->{cover}->[0]);
-        
+        $result{boxpic} = $self->getPicture($collection, $entry->{cover}->[0]);
         return \%result;
     }
 	
@@ -392,7 +312,18 @@ use GCImport::GCImportBase;
             $result = $self->{options}->{parent}->transformPicturePath($fileName);
         }
         return $result;
+    }
+
+    sub convertRating
+    {
+        my ($self, $rating) = @_;
+        return 10 if $rating =~ /^5/;
+        return 7 if $rating =~ /^4/;
+        return 3 if $rating =~ /^2/;
+        return 0 if $rating =~ /^1/;
+        return 5; #if ($rating =~ /^3/) || ($rating == undef);
 	}
+	
 }
 
 
