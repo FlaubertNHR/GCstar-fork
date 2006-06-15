@@ -321,6 +321,8 @@ http://le-spektre.org',
 
         'ToolbarAll' => 'Zobacz wszystkie',
         'ToolbarAllTooltip' => 'Zobacz wszystkie filmy',
+        'ToolbarGroupBy' => 'Group by',
+        'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
         
         'PluginsTitle' => 'Szukaj filmu',
         'PluginsFrame' => 'Szukaj strony',

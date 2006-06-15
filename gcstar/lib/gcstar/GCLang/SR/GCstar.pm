@@ -313,6 +313,8 @@ http://le-spektre.org',
 
         'ToolbarAll' => 'Vidi sve',
         'ToolbarAllTooltip' => 'Vidi sve filmove',
+        'ToolbarGroupBy' => 'Group by',
+        'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
         
         'PluginsTitle' => 'Traži po filmovima',
         'PluginsFrame' => 'Traži po internet sajtu',

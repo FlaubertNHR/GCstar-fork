@@ -320,6 +320,8 @@ http://le-spektre.org',
 
         'ToolbarAll' => 'Zeige alle',
         'ToolbarAllTooltip' => 'Alle Filme anzeigen',
+        'ToolbarGroupBy' => 'Group by',
+        'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
         
         'PluginsTitle' => 'Nach einem Film suchen',
         'PluginsFrame' => 'Eine Website durchsuchen',

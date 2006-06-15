@@ -238,7 +238,7 @@ http://le-spektre.org',
         'ImagesOptionsSizeLabel' => 'Размер',
         'ImagesOptionsSizeList' => {0 => 'Много малък', 1 => 'Малък', 2 => 'Среден', 3 => 'Голям', 4 => 'Много голям'},
         'ImagesOptionsSizeTooltip' => 'Избор на размер на изображение',
-		        
+
         'DetailedOptionsTitle' => 'Настройки за детайлен списък',
         'DetailedOptionsImageSize' => 'Размер на изображение',
         'DetailedOptionsGroupItems' => 'Group items by',
@@ -320,6 +320,8 @@ http://le-spektre.org',
 
         'ToolbarAll' => 'Показване на всички',
         'ToolbarAllTooltip' => 'Показване на всички филми',
+        'ToolbarGroupBy' => 'Group by',
+        'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
         
         'PluginsTitle' => 'Търсене на филм',
         'PluginsFrame' => 'Сайт за търсене',

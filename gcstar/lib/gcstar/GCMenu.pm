@@ -668,7 +668,7 @@ use strict;
         $self->insert_stock("gtk-execute" ,$self->{lang}->{RandomTooltip}, undef, sub {$parent->randomItem}, undef, -1);
         $self->append_space;
 
-        $self->{groupLabel} = new Gtk2::Label($self->{lang}->{DetailedOptionsGroupItems});
+        $self->{groupLabel} = new Gtk2::Label($self->{lang}->{ToolbarGroupBy});
         $self->append_widget($self->{groupLabel}, undef, undef);
         $self->{groupOption} = new Gtk2::OptionMenu;
         $self->{groupOption}->signal_connect('changed' => sub {
@@ -680,6 +680,7 @@ use strict;
         $self->{groupBox} = new Gtk2::VBox(0,0);
         $self->{groupBox}->set_border_width($GCUtils::halfMargin);
         $self->{groupBox}->pack_start($self->{groupOption}, 1, 0, 0);
+        $parent->{tooltips}->set_tip($self->{groupOption}, $self->{lang}->{ToolbarGroupByTooltip}, '');
         
         $self->append_widget($self->{groupBox}, undef, undef);
         $self->{blocked} = 1;

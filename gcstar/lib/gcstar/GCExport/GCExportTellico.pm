@@ -49,7 +49,8 @@ use GCExport::GCExportBase;
         #List of collections: http://www.periapsis.org/tellico/doc/collection-type-values.html
         # [ entryTitle, type, extra fields ]
         $self->{models} = {
-                              GCfilms => ['Videos', '3', '<field flags="2" title="Rating" category="Personal" allowed="5;4;3;2;1" format="4" type="3" name="rating" />']
+                              GCfilms => ['Videos', '3', '<field flags="2" title="Rating" category="Personal" allowed="5;4;3;2;1" format="4" type="3" name="rating" />'],
+                              GCgames => ['Games', '11', '']
                           };
         
         return $self;
@@ -155,7 +156,9 @@ use GCExport::GCExportBase;
     {
         my ($self, $file) = @_;
 
-        my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{original});
+        print "Input : $file\n";
+        my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{fileName});
+        print "Using : $image\n";
         (my $suffix = $image) =~ s/.*?(\.[^.]*)$/$1/;
         $suffix = '.jpeg' if $suffix eq '.jpg';
         my $capsSuffix = uc $suffix;
@@ -268,6 +271,54 @@ use GCExport::GCExportBase;
         return $result;
     }
     
+    sub getGCgamesItem
+    {
+        my ($self, $item, $number) = @_;
+        my $result;
+        
+        use integer;
+        my $rating = $item->{rating} / 2;
+        no integer;
+
+        my $imageInfos = $self->encodeImage($item->{boxpic});
+        push @{$self->{imagesInfos}}, $imageInfos;
+
+        my $year = GCPreProcess::extractYear($item->{released});
+
+        $result = '  <entry>
+   <title>'.$self->transformData($item->{name}).'</title>
+   <platform>'.$self->transformData($item->{platform}).'</platform>
+   <description>'.$self->transformData($item->{description}).'</description>
+   <year>'.$year.'</year>
+   <genres>
+';
+        $result .= $self->transformList($item->{genre}, 'genre');
+        $result .= '   </genres>
+   <publishers>
+    <publisher>'.$self->transformData($item->{editor}).'</publisher>
+   </publishers>
+   <rating>'.$rating.'</rating>
+';
+        if (($item->{borrower}) && ($item->{borrower} ne 'none'))
+        {
+            $result .= '   <loaned>true</loaned>
+';
+        }
+        if ($item->{completion} >= 100)
+        {
+            $result .= '   <completed>true</completed>
+';
+        }
+        
+        $result .= '   <cover>'.$imageInfos->{id}.'</cover>
+';
+        
+        $result .= '  </entry>
+';
+
+        return $result;
+    }
+
     sub getFooter
     {
         my $self = shift;

@@ -320,6 +320,8 @@ http://le-spektre.org',
 
         'ToolbarAll' => 'Zobrazit vše',
         'ToolbarAllTooltip' => 'Zobrazí všechny filmy',
+        'ToolbarGroupBy' => 'Group by',
+        'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
         
         'PluginsTitle' => 'Hledat film',
         'PluginsFrame' => 'Hledat na serveru',

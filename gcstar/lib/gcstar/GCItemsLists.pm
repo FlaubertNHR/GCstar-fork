@@ -265,8 +265,8 @@ use strict;
         {
             my $bgdir = $ENV{GCS_SHARE_DIR}.'/list_bg/'.$self->{skin};
 
-            $self->{selectedPixmap} = $bgdir.'/list_bg_selected.png';
-            $self->{unselectedPixmap} = $bgdir.'/list_bg_unselected.png';
+#            $self->{selectedPixmap} = $bgdir.'/list_bg_selected.png';
+#            $self->{unselectedPixmap} = $bgdir.'/list_bg.png';
             $self->{bgPixmap} = $bgdir.'/list_bg.png';
 
             my $tmpPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{bgPixmap});
@@ -279,16 +279,16 @@ use strict;
             $tmpPixbuf->save($self->{tmpBgPixmap}, 'png');
             GCUtils::setWidgetPixmap($self->{list}->parent, $self->{tmpBgPixmap});
             
-            $self->{backgroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{unselectedPixmap});
+            $self->{backgroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{bgPixmap});
             $self->{backgroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{backgroundPixbuf},
                                                                 $self->{vboxWidth},
                                                                 $self->{vboxHeight},
                                                                 1);
-            $self->{selectedPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{selectedPixmap});
-            $self->{selectedPixbuf} = GCUtils::scaleMaxPixbuf($self->{selectedPixbuf},
-                                                              $self->{vboxWidth},
-                                                              $self->{vboxHeight},
-                                                              1);
+#            $self->{selectedPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{selectedPixmap});
+#            $self->{selectedPixbuf} = GCUtils::scaleMaxPixbuf($self->{selectedPixbuf},
+#                                                              $self->{vboxWidth},
+#                                                              $self->{vboxHeight},
+#                                                              1);
         }
         else
         {
@@ -429,17 +429,21 @@ use strict;
         my ($self, $displayedImage, $borrower) = @_;
     
         my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
+        my $width = $self->{imgWidth};
+        my $height = $self->{imgHeight};
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,
                                           $self->{imgWidth},
                                           $self->{imgHeight},
-                                          $self->{withImage},
+                                          0,
                                           $self->{initializing});
+        $width = $pixbuf->get_width;
+        $height = $pixbuf->get_height;
 
         if ($borrower && ($borrower ne 'none'))
         {
            $self->{lendPixbuf}->composite($pixbuf,
                                           0, 0, 
-                                          $pixbuf->get_width, $pixbuf->get_height,
+                                          $width, $height,
                                           0, 0,
                                           1, 1, 
                                           'nearest', 255);
@@ -447,15 +451,22 @@ use strict;
         
         if ($self->{withImage})
         {
-            my $offsetX = 5 * $self->{factor};
-            my $offsetY = 15 * $self->{factor};
+            my $offsetX = 5 * $self->{factor} + (($self->{imgWidth} - $width) / 2);
+            my $offsetY = 15 * $self->{factor} + ($self->{imgHeight} - $height);
             my $bgPixbuf = $self->{backgroundPixbuf}->copy;
             $pixbuf->composite($bgPixbuf,
                                   $offsetX, $offsetY, 
-                                  $self->{imgWidth}, $self->{imgHeight},
+                                  $width, $height,
                                   $offsetX, $offsetY,
                                   1, 1, 
                                   'nearest', 255);
+#            $bgPixbuf->composite($pixbuf,
+#                                  0, 0, 
+#                                  $width, $height,
+#                                  $offsetX, $offsetY,
+#                                  1, 1, 
+#                                  'nearest', 255);
+
             $pixbuf = $bgPixbuf;
         }
         return $pixbuf;
@@ -634,12 +645,7 @@ use strict;
         my $previous = $self->{current};
         $self->{current} = $idx;
         
-        if ($self->{withImage})
-        {
-            GCUtils::setWidgetPixmap($boxes[$previous], $self->{unselectedPixmap});
-            GCUtils::setWidgetPixmap($boxes[$self->{current}], $self->{selectedPixmap});
-        }
-        else
+        if (! $self->{withImage})
         {
             $boxes[$previous]->modify_bg('normal', $self->{inactiveBg});  
             $boxes[$self->{current}]->modify_bg('normal', $self->{activeBg});
@@ -650,16 +656,15 @@ use strict;
         my $pixbuf = $boxes[$self->{current}]->child->get_pixbuf;
         $self->{previousPixbuf} = $pixbuf->copy;
         
-        $pixbuf->saturate_and_pixelate($pixbuf, 1.5, 0);
+        $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
 
-        $self->{selectedPixbuf}->composite($pixbuf,
-                           0, 0, 
-                           $self->{vboxWidth}, $self->{vboxHeight},
-                           0, 0,
-                           1, 1, 
-                           'nearest', 255)
-            if $self->{withImage};
-        
+#        $self->{selectedPixbuf}->composite($pixbuf,
+#                           0, 0, 
+#                           $self->{vboxWidth}, $self->{vboxHeight},
+#                           0, 0,
+#                           1, 1, 
+#                           'nearest', 255)
+#            if $self->{withImage};
             
         $boxes[$self->{current}]->child->set_from_pixbuf($pixbuf);
         
@@ -707,14 +712,14 @@ use strict;
         my $pixbuf = $self->createPixbuf($displayedImage, $borrower);
 
         $self->{previousPixbuf} = $pixbuf->copy;
-        $pixbuf->saturate_and_pixelate($pixbuf, 1.5, 0);
-        $self->{selectedPixbuf}->composite($pixbuf,
-                                           0, 0, 
-                                           $self->{vboxWidth}, $self->{vboxHeight},
-                                           0, 0,
-                                           1, 1, 
-                                           'nearest', 255)
-            if $self->{withImage};
+        $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
+#        $self->{selectedPixbuf}->composite($pixbuf,
+#                                           0, 0, 
+#                                           $self->{vboxWidth}, $self->{vboxHeight},
+#                                           0, 0,
+#                                           1, 1, 
+#                                           'nearest', 255)
+#            if $self->{withImage};
         $boxes[$self->{current}]->child->set_from_pixbuf($pixbuf);
 
         #No reload needed

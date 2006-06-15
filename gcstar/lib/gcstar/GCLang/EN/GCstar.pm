@@ -322,6 +322,8 @@ http://le-spektre.org',
 
         'ToolbarAll' => 'View All',
         'ToolbarAllTooltip' => 'View all items',
+        'ToolbarGroupBy' => 'Group by',
+        'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
         
         'PluginsTitle' => 'Search an item',
         'PluginsFrame' => 'Search site',

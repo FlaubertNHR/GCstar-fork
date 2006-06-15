@@ -321,6 +321,8 @@ http://le-spektre.org',
 
         'ToolbarAll' => 'Afişează tot',
         'ToolbarAllTooltip' => 'Afişează toate filmele',
+        'ToolbarGroupBy' => 'Group by',
+        'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
         
         'PluginsTitle' => 'Cautare filme',
         'PluginsFrame' => 'Sit pentru căutare',

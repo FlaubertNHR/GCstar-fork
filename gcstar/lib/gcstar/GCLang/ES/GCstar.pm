@@ -317,6 +317,8 @@ http://le-spektre.org',
 
         'ToolbarAll' => 'Ver todas',	
         'ToolbarAllTooltip' => 'Ver todas las películas',	
+        'ToolbarGroupBy' => 'Group by',
+        'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
 
         'PluginsTitle' => 'Buscar una película',	
         'PluginsFrame' => 'Sitio donde buscar ',
