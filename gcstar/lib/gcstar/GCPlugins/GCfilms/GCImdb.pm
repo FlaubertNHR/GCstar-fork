@@ -140,14 +140,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             if ($self->{isMovie})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
             if ($self->{isInfo})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{"year"} = $1 if $origtext =~ m/\(([0-9]*)\)/;
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $1 if $origtext =~ m/\(([0-9]*)\)/;
                 $self->{isInfo} = 0;
             }
         }
