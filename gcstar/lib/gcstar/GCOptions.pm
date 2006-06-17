@@ -85,7 +85,7 @@ use Gtk2;
             
                 printf OPTIONS 'images='.$ENV{GCS_DATA_HOME}.'/images/
 autosave=1
-oowser=firefox
+browser=firefox
 player=mplayer
 audio=xmms
 file=
