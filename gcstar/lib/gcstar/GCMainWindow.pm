@@ -593,7 +593,6 @@ use Gtk2;
     sub openFile
     {
         my ($self, $filename) = @_;
-
         $self->saveList if ($self->{options}->autosave) && ($self->{items}->{nbItems});
 
         if ($self->{items}->load($filename, $self, 1))
@@ -795,9 +794,10 @@ use Gtk2;
                 $options{lang} = $self->{lang};
                 $importer->process(\%options);
                 $self->restoreCursor;
-                return;
+                return 1;
             }
         }
+        return 0;
     }
 
     sub optionsError
@@ -1818,17 +1818,17 @@ use Gtk2;
                 my $numbers = scalar @files;
                 $numbers-- if ($files[$#files] =~ /^\W*$/);
                 if (($numbers == 1)
-                 && ($files[0] =~ /\.gcf.?$/))
+                 && ($files[0] =~ /\.gcs.?$/))
                 {
-                    #Special case when only one .gcf file is dropped
-                    (my $fileName = $files[0]) =~ s/^file:\/\/\/?(.*)\W*$/$1/;
+                    #Special case when only one .gcs file is dropped
+                    (my $fileName = $files[0]) =~ s/^file:\/\/(.*)\W*$/$1/;
                     $fileName =~ s/.$//ms;
                     $self->openFile($fileName);
                 }
                 else
                 {
                     my $fileName = $self->{options}->file;
-                    $self->newList;
+                    #$self->newList;
                     foreach (@files)
                     {
                         if (!$self->importWithDetect($_))
