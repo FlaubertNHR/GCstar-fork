@@ -1429,16 +1429,18 @@ useRelativePaths=0
         $self->{groupItems}->set_alignment(0,0.5);
         $self->{groupByOption} = new Gtk2::OptionMenu();
 		$self->{groupByMenu} = new Gtk2::Menu();
-        $self->{fields} = $parent->{parent}->{model}->{fieldsNames};
+        $self->{fields} = [];
         $self->{fieldsLabel} = [];
         my $noGroupBy = Gtk2::MenuItem->new_with_label('');
         $self->{groupByMenu}->append($noGroupBy);        
-        foreach (@{$self->{fields}})
+        foreach (@{$parent->{parent}->{model}->{fieldsNames}})
         {
+            next if $parent->{parent}->{model}->{fieldsInfo}->{$_}->{type} eq 'image';
             my $label = $parent->{parent}->{model}->{fieldsInfo}->{$_}->{displayed};
             my $item = Gtk2::MenuItem->new_with_label($label);
-            push @{$self->{fieldsLabel}}, $label;
             $self->{groupByMenu}->append($item);
+            push @{$self->{fieldsLabel}}, $label;
+            push @{$self->{fields}}, $_;
         }
         $self->{groupByOption}->set_menu($self->{groupByMenu});
         $self->{groupByOption}->signal_connect('changed' => sub {
@@ -1543,6 +1545,7 @@ useRelativePaths=0
     {
         my ($self, $model) = @_;
 
+        $self->{options} = $model->{preferences};
         if ($self->{tabs})
         {
             $self->vbox->remove($self->{hboxActions});

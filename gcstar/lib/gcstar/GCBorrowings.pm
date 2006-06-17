@@ -93,7 +93,6 @@ use GCUtils;
         $self->{options}->borrowers($borrowers);
         $self->{options}->emails($emails);
         
-        my $buffer = $self->{mailTemplate}->get_buffer;
         (my $template = $self->{mailTemplate}->getValue) =~ s/\n/<br\/>/g;
         $self->{options}->template($template);
  

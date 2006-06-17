@@ -1028,6 +1028,7 @@ use Gtk2;
 
         # TODO Notify all classes that needs it.
         $self->setItemsList(1);
+        $self->getDialog('DisplayOptions')->createContent($self->{model});
         $self->changePanel(1);
         if (%{$self->{panel}})
         {
@@ -1044,7 +1045,6 @@ use Gtk2;
         $self->getDialog('Options')->setModel($self->{model});
         $self->getDialog('QueryReplace')->setModel($self->{model});
         $self->getDialog('Plugins')->setPluginsList;
-        $self->getDialog('DisplayOptions')->createContent($self->{model});
         #$self->getDialog('MultiSite')->setModel($self->{model});
         $self->checkPlugin;
         
