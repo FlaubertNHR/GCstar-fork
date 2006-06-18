@@ -2121,7 +2121,6 @@ use Gtk2;
     {
         my $self = shift;
         my $splash = shift;
-
         if (! $self->{items}->setOptions($self->{options}, $splash))
         {
             $self->set_title('GCstar - []');
@@ -2157,6 +2156,8 @@ use Gtk2;
         
         $self->{itemsList}->done;
         $self->{items}->display($self->{items}->select(-1,undef,1));
+
+        #exit 0;
     }
 
 }

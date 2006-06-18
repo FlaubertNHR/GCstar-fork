@@ -26,9 +26,12 @@ use strict;
 
 {
     package GCItems;
+    
+    my $useSimpleParser = 0;
 
     use GCModel;
     use XML::Simple;
+    use XML::Parser;
     
     sub new
     {
@@ -881,30 +884,30 @@ use strict;
 		$self->{itemArray} = [];
 		$self->{informations} = {};
 		$self->{selectToIdArray} = [];
-        my %tmpMap = {};
         $self->{minRanks} = {};
         $self->{maxRanks} = {};
 		$self->{currentId} = -1;
-		$self->{toBeDisplayed} = \%tmpMap;
+		$self->{toBeDisplayed} = {};
         $self->{panel}->hide if $self->{panel};
         $self->{nbItems} = 0;
         $self->{parent}->{itemsList}->clearCache if $self->{parent}->{itemsList};
         $self->reloadList if ! $self->{parent}->{initializing};
     }
 
+    my $globalInstance;
+
     sub load
     {
         my ($self, $file, $splash, $fullProgress, $noReload) = @_;
         $self->clean;
         my $i = 0;
-
+        my $k = 0;
         if (!$file)
         {
             #$self->initModel;
             $self->{parent}->setCurrentModel;
             return 0;
         }
-
         if (! -e $file)
 		{
             $self->{nbItems} = 0;
@@ -945,13 +948,28 @@ use strict;
         my $gcs = do {local $/; <GCS>};
         close GCS;
         my $collection;
+
+        $self->{block} = 1;
+        $self->clearList;
+        $self->{block} = 0;
+
         eval
         {
-            my $xs = XML::Simple->new;
-            $collection = $xs->XMLin($gcs, KeyAttr => [],
-                                     SuppressEmpty => '',
-                                     ForceArray => ['item', 'line', 'col'],
-                                     SuppressEmpty => '');
+            if ($useSimpleParser)
+            {
+                my $xs = XML::Simple->new;
+                $collection = $xs->XMLin($gcs, KeyAttr => [],
+                                         SuppressEmpty => '',
+                                         ForceArray => ['item', 'line', 'col'],
+                                         SuppressEmpty => '');
+            }
+            else
+            {
+                $globalInstance = $self;
+                $self->{splash} = $splash;
+                my $parser = XML::Parser->new(Style => 'Stream');
+                $parser->parse($gcs);
+            }
         };
         if ($@)
         {
@@ -959,70 +977,71 @@ use strict;
             return 0;
         }
 
-        $self->{block} = 1;
-        $self->clearList;
-        $self->{block} = 0;
-
-        $self->{informations}->{count} = $collection->{items};
-        $splash->setItemsTotal($self->{informations}->{count}) if $splash;
-
-        $self->{parent}->setCurrentModel($collection->{type});
-        my $field;
-        for my $item(@{$collection->{item}})
+        if ($useSimpleParser)
         {
-            push @{$self->{itemArray}}, $item;
-            for $field(@{$self->{model}->{fieldsHistory}})
+            $self->{informations}->{count} = $collection->{items};
+            $splash->setItemsTotal($self->{informations}->{count}) if $splash;
+    
+            $self->{parent}->setCurrentModel($collection->{type});
+            my $field;
+    
+    
+            for my $item(@{$collection->{item}})
             {
-                $self->{panel}->{$field}->addHistory($item->{$field});
+                push @{$self->{itemArray}}, $item;
+                for $field(@{$self->{model}->{fieldsHistory}})
+                {
+                    $self->{panel}->{$field}->addHistory($item->{$field});
+                }
+                for $field(@{$self->{model}->{fieldsNotNull}})
+                {
+                    $item->{$field} = $self->{model}->{fieldsInfo}->{$field}->{init} if ! $item->{$field};
+                }
+                
+                my $id = $item->{$self->{model}->{commonFields}->{id}};
+                if ($id > $self->{maxId})
+                {
+                    $self->{maxId} = $id;
+                }
+                
+                if ($self->filterTest($item))
+                {
+                    $self->{toBeDisplayed}->{$id} = 1;
+                }
+                else
+                {
+                    $self->{toBeDisplayed}->{$id} = 0;
+                }
+    
+                $splash->setProgressForItemsLoad($i, $self->{informations}->{count}) if $splash;
+    
+                my ($serie, $rank) = ($item->{$self->{serieField}},
+                                      $item->{$self->{rankField}});
+    
+                $i++;
+                
+                next if ! $serie;
+                
+                if ($self->isRankNumeric)
+                {            
+                    $self->{minRanks}->{$serie} = 1001 if ! exists $self->{minRanks}->{$serie};
+                    $self->{maxRanks}->{$serie} = -1 if ! exists $self->{maxRanks}->{$serie};
+                    $self->{minRanks}->{$serie} = $rank if ($rank < $self->{minRanks}->{$serie});
+                    $self->{maxRanks}->{$serie} = $rank if ($rank > $self->{maxRanks}->{$serie});
+                }
+                else
+                {            
+                    $self->{minRanks}->{$serie} = 'ZZZZZ' if ! exists $self->{minRanks}->{$serie};
+                    $self->{maxRanks}->{$serie} = ' ' if ! exists $self->{maxRanks}->{$serie};
+                    $self->{minRanks}->{$serie} = $rank if ($rank lt $self->{minRanks}->{$serie});
+                    $self->{maxRanks}->{$serie} = $rank if ($rank gt $self->{maxRanks}->{$serie});
+                }            
             }
-            for $field(@{$self->{model}->{fieldsNotNull}})
-            {
-                $item->{$field} = $self->{model}->{fieldsInfo}->{$field}->{init} if ! $item->{$field};
-            }
-            
-            my $id = $item->{$self->{model}->{commonFields}->{id}};
-            if ($id > $self->{maxId})
-            {
-                $self->{maxId} = $id;
-            }
-            
-            if ($self->filterTest($item))
-            {
-                $tmpMap{$id} = 1;
-            }
-            else
-            {
-                $tmpMap{$id} = 0;
-            }
-
-            $splash->setProgressForItemsLoad($i, $self->{informations}->{count}) if $splash;
-
-            my ($serie, $rank) = ($item->{$self->{serieField}},
-                                  $item->{$self->{rankField}});
-
-            $i++;
-            
-            next if ! $serie;
-            
-            if ($self->isRankNumeric)
-            {            
-                $self->{minRanks}->{$serie} = 1001 if ! exists $self->{minRanks}->{$serie};
-                $self->{maxRanks}->{$serie} = -1 if ! exists $self->{maxRanks}->{$serie};
-                $self->{minRanks}->{$serie} = $rank if ($rank < $self->{minRanks}->{$serie});
-                $self->{maxRanks}->{$serie} = $rank if ($rank > $self->{maxRanks}->{$serie});
-            }
-            else
-            {            
-                $self->{minRanks}->{$serie} = 'ZZZZZ' if ! exists $self->{minRanks}->{$serie};
-                $self->{maxRanks}->{$serie} = ' ' if ! exists $self->{maxRanks}->{$serie};
-                $self->{minRanks}->{$serie} = $rank if ($rank lt $self->{minRanks}->{$serie});
-                $self->{maxRanks}->{$serie} = $rank if ($rank gt $self->{maxRanks}->{$serie});
-            }            
         }
 
         close DATA;
-        $self->{nbItems} = $i;
-		$self->{toBeDisplayed} = \%tmpMap;
+        $self->{nbItems} = $self->{informations}->{count};
+		#$self->{toBeDisplayed} = \%tmpMap;
 	
 		if (! $i)
 		{
@@ -1089,6 +1108,150 @@ use strict;
         close DATA;
         
         return 1;
+    }
+    
+    
+    # Parser routines
+    
+    sub StartDocument
+    {
+        my $self = $globalInstance;
+        $self->{currentTag} = '';
+        $self->{currentCol} = '';
+        $self->{currentCount} = 0;        
+    }
+    
+    sub StartTag
+    {
+        my ($expat, $tag) = @_;
+        my $self = $globalInstance;
+        if ($tag eq 'collection')
+        {
+            $self->{informations}->{count} = $_{items};
+            $self->{splash}->setItemsTotal($self->{informations}->{count})
+                if $self->{splash};
+            $self->{parent}->setCurrentModel($_{type});
+        }
+        elsif ($tag eq 'item')
+        {
+            $self->{newItem} = {};
+        }
+        elsif ($tag eq 'line')
+        {
+            $self->{inLine} = 1;
+            if ($self->{newItem}->{$self->{currentTag}})
+            {
+                push @{$self->{newItem}->{$self->{currentTag}}->{line}}, {col => []};
+            }
+            else
+            {
+                $self->{newItem}->{$self->{currentTag}} = {line => [{col => []}]};
+            }
+        }
+        elsif ($tag eq 'col')
+        {
+            $self->{inCol} = 1;
+            $self->{newItem}->{$self->{currentTag}} = {line => []}
+                if ! $self->{newItem}->{$self->{currentTag}};
+        }
+        else
+        {
+            $self->{currentTag} = $tag;
+        }
+    }
+
+    sub EndTag
+    {
+        my ($expat, $tag) = @_;
+        my $self = $globalInstance;
+        if ($tag eq 'item')
+        {
+            
+            my $item = $self->{newItem};
+            push @{$self->{itemArray}}, $item;
+            $self->{currentCount}++;
+            
+            my $field;
+            
+            
+            for $field(@{$self->{model}->{fieldsHistory}})
+            {
+                $self->{panel}->{$field}->addHistory($item->{$field});
+            }
+            for $field(@{$self->{model}->{fieldsNotNull}})
+            {
+                $item->{$field} = $self->{model}->{fieldsInfo}->{$field}->{init} if ! $item->{$field};
+            }
+            
+            my $id = $item->{$self->{model}->{commonFields}->{id}};
+            if ($id > $self->{maxId})
+            {
+                $self->{maxId} = $id;
+            }
+            
+            if ($self->filterTest($item))
+            {
+                $self->{toBeDisplayed}->{$id} = 1;
+            }
+            else
+            {
+                $self->{toBeDisplayed}->{$id} = 0;
+            }
+
+            $self->{splash}->setProgressForItemsLoad($self->{currentCount}, $self->{informations}->{count})
+                if $self->{splash};
+
+            my ($serie, $rank) = ($item->{$self->{serieField}},
+                                  $item->{$self->{rankField}});
+            if ($serie)
+            {
+                if ($self->isRankNumeric)
+                {            
+                    $self->{minRanks}->{$serie} = 1001 if ! exists $self->{minRanks}->{$serie};
+                    $self->{maxRanks}->{$serie} = -1 if ! exists $self->{maxRanks}->{$serie};
+                    $self->{minRanks}->{$serie} = $rank if ($rank < $self->{minRanks}->{$serie});
+                    $self->{maxRanks}->{$serie} = $rank if ($rank > $self->{maxRanks}->{$serie});
+                }
+                else
+                {            
+                    $self->{minRanks}->{$serie} = 'ZZZZZ' if ! exists $self->{minRanks}->{$serie};
+                    $self->{maxRanks}->{$serie} = ' ' if ! exists $self->{maxRanks}->{$serie};
+                    $self->{minRanks}->{$serie} = $rank if ($rank lt $self->{minRanks}->{$serie});
+                    $self->{maxRanks}->{$serie} = $rank if ($rank gt $self->{maxRanks}->{$serie});
+                }            
+            }
+        }
+        elsif ($tag eq 'line')
+        {
+            $self->{inLine} = 0;
+        }
+        elsif ($tag eq 'col')
+        {
+            my @lines = @{$self->{newItem}->{$self->{currentTag}}->{line}};
+            push @{$lines[$#lines]->{col}}, $self->{currentCol};
+            $self->{currentCol} = '';
+            $self->{inCol} = 0;
+        }
+        else
+        {
+            $self->{currentTag} = '';
+        }
+    }
+
+    sub Text
+    {
+        my $expat = shift;
+        my $self = $globalInstance;
+        if ($self->{inCol})
+        {
+            $self->{currentCol}  .= $_
+                if $_ !~ /^\s*$/ms;
+        }
+        else
+        {
+            $self->{newItem}->{$self->{currentTag}} .= $_
+                if $_ !~ /^\s*$/ms;
+        }
     }
 }
 
