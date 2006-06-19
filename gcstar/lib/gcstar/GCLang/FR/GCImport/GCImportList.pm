@@ -30,7 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => 'Liste de titres',
+        'Name' => 'Liste de noms',
         'Plugin' => 'Site à utiliser',
         'UseFirst' => 'Choisir le 1er si plusieurs résultats',
         'CommentAuto' => 'Film importé automatiquement.',
