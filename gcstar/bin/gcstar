@@ -25,6 +25,13 @@
 use strict;
 use utf8;
 
+my $initTime;
+if ($ENV{GCS_PROFILING} eq '1')
+{
+    eval 'use Time::HiRes';
+    $initTime = [Time::HiRes::gettimeofday()];
+}
+
 my $VERSION = '0.2';
 
 my $MULTI_PROCESS = 1;
@@ -159,5 +166,11 @@ my $window = new GCFrame($options, $VERSION, \%searchJob);
 
 #Gtk2->set_locale;
 Gtk2->main;
+
+if ($ENV{GCS_PROFILING} eq '1')
+{
+    my $elapsed = Time::HiRes::tv_interval($initTime);
+    print "Elapsed : $elapsed\n";
+}
 
 0;

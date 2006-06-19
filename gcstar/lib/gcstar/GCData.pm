@@ -51,6 +51,9 @@ use strict;
         $self->{block} = 0;
         $self->{filterSearch} = new GCFilterSearch;
 
+        $useSimpleParser = 1
+            if ($ENV{GCS_FORCE_XML_SIMPLE} eq '1');
+
         bless ($self, $class);
         return $self;
     }
@@ -894,6 +897,63 @@ use strict;
         $self->reloadList if ! $self->{parent}->{initializing};
     }
 
+    sub addNewItem
+    {
+        my ($self, $item) = @_;
+
+        push @{$self->{itemArray}}, $item;
+        $self->{currentCount}++;
+        
+        my $field;
+        
+        for $field(@{$self->{model}->{fieldsHistory}})
+        {
+            $self->{panel}->{$field}->addHistory($item->{$field}, 1);
+        }
+        for $field(@{$self->{model}->{fieldsNotNull}})
+        {
+            $item->{$field} = $self->{model}->{fieldsInfo}->{$field}->{init} if ! $item->{$field};
+        }
+        
+        my $id = $item->{$self->{model}->{commonFields}->{id}};
+        if ($id > $self->{maxId})
+        {
+            $self->{maxId} = $id;
+        }
+        
+        if ($self->filterTest($item))
+        {
+            $self->{toBeDisplayed}->{$id} = 1;
+        }
+        else
+        {
+            $self->{toBeDisplayed}->{$id} = 0;
+        }
+
+            $self->{splash}->setProgressForItemsLoad($self->{currentCount}, $self->{informations}->{count})
+            if $self->{splash};
+
+            my ($serie, $rank) = ($item->{$self->{serieField}},
+                              $item->{$self->{rankField}});
+        if ($serie)
+        {
+            if ($self->isRankNumeric)
+            {            
+                $self->{minRanks}->{$serie} = 1001 if ! exists $self->{minRanks}->{$serie};
+                $self->{maxRanks}->{$serie} = -1 if ! exists $self->{maxRanks}->{$serie};
+                $self->{minRanks}->{$serie} = $rank if ($rank < $self->{minRanks}->{$serie});
+                $self->{maxRanks}->{$serie} = $rank if ($rank > $self->{maxRanks}->{$serie});
+            }
+            else
+            {            
+                $self->{minRanks}->{$serie} = 'ZZZZZ' if ! exists $self->{minRanks}->{$serie};
+                $self->{maxRanks}->{$serie} = ' ' if ! exists $self->{maxRanks}->{$serie};
+                $self->{minRanks}->{$serie} = $rank if ($rank lt $self->{minRanks}->{$serie});
+                $self->{maxRanks}->{$serie} = $rank if ($rank gt $self->{maxRanks}->{$serie});
+            }            
+        }
+    }
+
     my $globalInstance;
 
     sub load
@@ -941,22 +1001,21 @@ use strict;
             return 0;
         }
 
-        my %tmpMap = {};
-        my $gotFirstLine = 0;
-        open GCS, $file;
-        binmode(GCS, ':utf8');
-        my $gcs = do {local $/; <GCS>};
-        close GCS;
         my $collection;
 
         $self->{block} = 1;
         $self->clearList;
         $self->{block} = 0;
-
+        $self->{currentCount} = 0;        
+        $self->{splash} = $splash;
         eval
         {
             if ($useSimpleParser)
             {
+                open GCS, $file;
+                binmode(GCS, ':utf8');
+                my $gcs = do {local $/; <GCS>};
+                close GCS;
                 my $xs = XML::Simple->new;
                 $collection = $xs->XMLin($gcs, KeyAttr => [],
                                          SuppressEmpty => '',
@@ -966,9 +1025,8 @@ use strict;
             else
             {
                 $globalInstance = $self;
-                $self->{splash} = $splash;
                 my $parser = XML::Parser->new(Style => 'Stream');
-                $parser->parse($gcs);
+                $parser->parsefile($file);
             }
         };
         if ($@)
@@ -988,58 +1046,16 @@ use strict;
     
             for my $item(@{$collection->{item}})
             {
-                push @{$self->{itemArray}}, $item;
-                for $field(@{$self->{model}->{fieldsHistory}})
-                {
-                    $self->{panel}->{$field}->addHistory($item->{$field});
-                }
-                for $field(@{$self->{model}->{fieldsNotNull}})
-                {
-                    $item->{$field} = $self->{model}->{fieldsInfo}->{$field}->{init} if ! $item->{$field};
-                }
-                
-                my $id = $item->{$self->{model}->{commonFields}->{id}};
-                if ($id > $self->{maxId})
-                {
-                    $self->{maxId} = $id;
-                }
-                
-                if ($self->filterTest($item))
-                {
-                    $self->{toBeDisplayed}->{$id} = 1;
-                }
-                else
-                {
-                    $self->{toBeDisplayed}->{$id} = 0;
-                }
-    
-                $splash->setProgressForItemsLoad($i, $self->{informations}->{count}) if $splash;
-    
-                my ($serie, $rank) = ($item->{$self->{serieField}},
-                                      $item->{$self->{rankField}});
-    
-                $i++;
-                
-                next if ! $serie;
-                
-                if ($self->isRankNumeric)
-                {            
-                    $self->{minRanks}->{$serie} = 1001 if ! exists $self->{minRanks}->{$serie};
-                    $self->{maxRanks}->{$serie} = -1 if ! exists $self->{maxRanks}->{$serie};
-                    $self->{minRanks}->{$serie} = $rank if ($rank < $self->{minRanks}->{$serie});
-                    $self->{maxRanks}->{$serie} = $rank if ($rank > $self->{maxRanks}->{$serie});
-                }
-                else
-                {            
-                    $self->{minRanks}->{$serie} = 'ZZZZZ' if ! exists $self->{minRanks}->{$serie};
-                    $self->{maxRanks}->{$serie} = ' ' if ! exists $self->{maxRanks}->{$serie};
-                    $self->{minRanks}->{$serie} = $rank if ($rank lt $self->{minRanks}->{$serie});
-                    $self->{maxRanks}->{$serie} = $rank if ($rank gt $self->{maxRanks}->{$serie});
-                }            
+                $self->addNewItem($item);
             }
+            close DATA;
         }
 
-        close DATA;
+        for (@{$self->{model}->{fieldsHistory}})
+        {
+            $self->{panel}->{$_}->setDropDown;
+        }
+
         $self->{nbItems} = $self->{informations}->{count};
 		#$self->{toBeDisplayed} = \%tmpMap;
 	
@@ -1118,7 +1134,11 @@ use strict;
         my $self = $globalInstance;
         $self->{currentTag} = '';
         $self->{currentCol} = '';
-        $self->{currentCount} = 0;        
+    }
+    
+    sub EndDocument
+    {
+        my $self = $globalInstance;
     }
     
     sub StartTag
@@ -1166,60 +1186,7 @@ use strict;
         my $self = $globalInstance;
         if ($tag eq 'item')
         {
-            
-            my $item = $self->{newItem};
-            push @{$self->{itemArray}}, $item;
-            $self->{currentCount}++;
-            
-            my $field;
-            
-            
-            for $field(@{$self->{model}->{fieldsHistory}})
-            {
-                $self->{panel}->{$field}->addHistory($item->{$field});
-            }
-            for $field(@{$self->{model}->{fieldsNotNull}})
-            {
-                $item->{$field} = $self->{model}->{fieldsInfo}->{$field}->{init} if ! $item->{$field};
-            }
-            
-            my $id = $item->{$self->{model}->{commonFields}->{id}};
-            if ($id > $self->{maxId})
-            {
-                $self->{maxId} = $id;
-            }
-            
-            if ($self->filterTest($item))
-            {
-                $self->{toBeDisplayed}->{$id} = 1;
-            }
-            else
-            {
-                $self->{toBeDisplayed}->{$id} = 0;
-            }
-
-            $self->{splash}->setProgressForItemsLoad($self->{currentCount}, $self->{informations}->{count})
-                if $self->{splash};
-
-            my ($serie, $rank) = ($item->{$self->{serieField}},
-                                  $item->{$self->{rankField}});
-            if ($serie)
-            {
-                if ($self->isRankNumeric)
-                {            
-                    $self->{minRanks}->{$serie} = 1001 if ! exists $self->{minRanks}->{$serie};
-                    $self->{maxRanks}->{$serie} = -1 if ! exists $self->{maxRanks}->{$serie};
-                    $self->{minRanks}->{$serie} = $rank if ($rank < $self->{minRanks}->{$serie});
-                    $self->{maxRanks}->{$serie} = $rank if ($rank > $self->{maxRanks}->{$serie});
-                }
-                else
-                {            
-                    $self->{minRanks}->{$serie} = 'ZZZZZ' if ! exists $self->{minRanks}->{$serie};
-                    $self->{maxRanks}->{$serie} = ' ' if ! exists $self->{maxRanks}->{$serie};
-                    $self->{minRanks}->{$serie} = $rank if ($rank lt $self->{minRanks}->{$serie});
-                    $self->{maxRanks}->{$serie} = $rank if ($rank gt $self->{maxRanks}->{$serie});
-                }            
-            }
+            $self->addNewItem($self->{newItem});
         }
         elsif ($tag eq 'line')
         {

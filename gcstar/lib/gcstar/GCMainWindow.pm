@@ -2156,8 +2156,11 @@ use Gtk2;
         
         $self->{itemsList}->done;
         $self->{items}->display($self->{items}->select(-1,undef,1));
-
-        #exit 0;
+        
+        if ($ENV{GCS_PROFILING} eq '1')
+        {
+            $self->leave;
+        }
     }
 
 }

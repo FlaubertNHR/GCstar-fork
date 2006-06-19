@@ -104,6 +104,10 @@ use strict;
         }
     }
 
+    sub setDropDown
+    {
+    }
+
     sub getValues
     {
         my $self = shift;
@@ -333,14 +337,25 @@ use strict;
     {
         my $self = shift;
         my $value = (scalar @_) ? shift : $self->getValue;
+        my $noUpdate = shift;
         $value = ucfirst $value;
         if (!exists $self->{history}->{$value})
         {
-            my $previousValue = $self->getValue;
             $self->{history}->{$value} = 1;
-            $self->set_popdown_strings(sort keys %{$self->{history}});
-            $self->setValue($previousValue);
+            if (!$noUpdate)
+            {
+                $self->setDropDown(sort keys %{$self->{history}});
+            }
         }
+    }
+    
+    sub setDropDown
+    {
+        my $self = shift;
+        my @values = (scalar @_) ? @_ : sort keys %{$self->{history}};
+        my $previousValue = $self->getValue;
+        $self->set_popdown_strings(@values);
+        $self->setValue($previousValue);
     }
     
     sub getValues
@@ -355,9 +370,10 @@ use strict;
         my ($self, $values) = @_;
 
         $self->{history} = {};
-        my $previousValue = $self->getValue;
-        $self->set_popdown_strings(@$values);
-        $self->setValue($previousValue);
+        $self->setDropDown(@$values);
+#        my $previousValue = $self->getValue;
+#        $self->set_popdown_strings(@$values);
+#        $self->setValue($previousValue);
         $self->{history}->{$_} = 1 foreach (@$values);
     }
 }
@@ -1173,6 +1189,7 @@ use strict;
         my $self = shift;
         return if $self->{readonly};
         my $value = (scalar @_) ? shift : $self->getValue;
+        my $noUpdate = shift;
 
         my $i;
         if (ref($value) eq 'HASH')
@@ -1182,7 +1199,7 @@ use strict;
                 $i = 0;
                 foreach my $item(@{$_->{col}})
                 {
-                    $self->{entries}->[$i]->addHistory($item);
+                    $self->{entries}->[$i]->addHistory($item, $noUpdate);
                     $i++;                   
                 }
             }
@@ -1196,11 +1213,21 @@ use strict;
                 $i = 0;
                 foreach my $item(@items)
                 {
-                    $self->{entries}->[$i]->addHistory($item);
+                    $self->{entries}->[$i]->addHistory($item, $noUpdate);
                     $i++;
                 }
                 #push @{$self->{list}->{data}}, \@items;
             }
+        }
+    }
+
+    sub setDropDown
+    {
+        my $self = shift;
+        
+        foreach (@{$self->{entries}})
+        {
+            $_->setDropDown;
         }
     }
 
