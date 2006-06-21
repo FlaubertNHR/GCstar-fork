@@ -110,7 +110,6 @@ may use the <b>button below item details</b>.',
             'MenuDisplayOptions' => '_Displayed Information',
             'MenuBorrowers' => '_Borrowers',
             'MenuGenresConversion' => 'Genre _Conversion',
-            'MenuRename' => 'Edit _Genres',
         
         'MenuHelp' => '_Help',
            'MenuHelpContent' => '_Content',

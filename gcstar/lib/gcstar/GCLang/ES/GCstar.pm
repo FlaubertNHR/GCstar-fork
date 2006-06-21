@@ -110,7 +110,6 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
             'MenuDisplayOptions' => '_Información a mostrar',
             'MenuBorrowers' => 'Pres_tatarios',	
             'MenuGenresConversion' => 'Conversión de _géneros',
-            'MenuRename' => 'Renombrar una _categoría',	
 
         'MenuHelp' => '_?',
             'MenuHelpContent' => '_?',

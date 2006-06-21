@@ -109,7 +109,6 @@ K rozlišení, který server vlastní dané informace, můžete použít
             'MenuDisplayOptions' => '_Zobrazené informace',
             'MenuBorrowers' => '_Dlužníci',
             'MenuGenresConversion' => '_Konverze žánru',
-            'MenuRename' => '_Editace žánru',
         
         'MenuHelp' => '_Nápověda',
             'MenuHelpContent' => '_Nápověda',

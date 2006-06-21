@@ -109,7 +109,6 @@ jeweilige Webseite, von der die Informationen stammen.',
 		'MenuDisplayOptions' => 'Sichtbare _Felder',
 		'MenuBorrowers' => 'Ent_leiher',
         'MenuGenresConversion' => 'Genres _konvertieren',
-		'MenuRename' => '_Genres bearbeiten',
 
 	'MenuHelp' => '_Hilfe',
     	'MenuHelpContent' => '_Hilfe',

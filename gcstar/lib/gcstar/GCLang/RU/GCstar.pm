@@ -110,7 +110,6 @@
             'MenuDisplayOptions' => '_Отображаемая информация',
             'MenuBorrowers' => '_Должники',
             'MenuGenresConversion' => '_Преобразование жанров',
-            'MenuRename' => 'Редактировать _Жанры',
         
         'MenuHelp' => '_Помощь',
             'MenuHelpContent' => '_Помощь',

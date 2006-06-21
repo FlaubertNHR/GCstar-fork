@@ -110,7 +110,6 @@ can use <b>button below film details</b>.',
             'MenuDisplayOptions' => 'Informazioni da visulizzare',
             'MenuBorrowers' => 'Prestatari',
             'MenuGenresConversion' => 'Genre _Conversion',
-            'MenuRename' => 'Rinomina una categoria',
 
         'MenuHelp' => '?',
             'MenuHelpContent' => '?',

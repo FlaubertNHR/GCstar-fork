@@ -109,7 +109,6 @@
 		'MenuDisplayOptions' => '_Показана информация',
 		'MenuBorrowers' => '_Наематели',
         'MenuGenresConversion' => 'Конвертиране на жанр',
-		'MenuRename' => 'Редактиране на жанр',
 
     'MenuHelp' => '_Помощ',
         'MenuHelpContent' => '_Помощ',

@@ -110,7 +110,6 @@ można użyć <b>przycisku pod szczegółami</b>.',
             'MenuDisplayOptions' => 'Wyświetlane informacje',
             'MenuBorrowers' => 'Dłużnicy',
             'MenuGenresConversion' => 'Konwersja gatunków',
-            'MenuRename' => 'Edytuj gatunki',
             
         'MenuHelp' => 'Pomoc',
             'MenuHelpContent' => 'Pomoc',

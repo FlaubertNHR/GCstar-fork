@@ -111,7 +111,6 @@ le <b>bouton situé en dessous de sa fiche</b>.',
             'MenuDisplayOptions' => '_Informations à afficher',
             'MenuBorrowers' => '_Emprunteurs',
             'MenuGenresConversion' => 'Conversions de _genres',
-            'MenuRename' => '_Renommer un genre',
     
         'MenuHelp' => '_Aide',
             'MenuHelpContent' => '_Contenu',

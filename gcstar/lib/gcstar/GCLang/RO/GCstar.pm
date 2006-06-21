@@ -110,7 +110,6 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
             'MenuDisplayOptions' => '_Informaţii afişate',
             'MenuBorrowers' => '_Persoane care au împrumutat',
             'MenuGenresConversion' => '_Conversie gen',
-            'MenuRename' => 'Editare _gen',
 
         'MenuHelp' => '_Ajutor',
             'MenuHelpContent' => '_Ajutor',

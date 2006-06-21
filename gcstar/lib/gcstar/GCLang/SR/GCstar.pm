@@ -102,7 +102,6 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
     		'MenuDisplayOptions' => '_Prikazane Informacije',
     		'MenuBorrowers' => '_Pozajmljivači',
             'MenuGenresConversion' => 'Prebacivanje _Žanra',
-    		'MenuRename' => '_Izmeni Žanrove',
     
     	'MenuHelp' => '_Pomoć',
         	'MenuHelpContent' => '_Pomoć',
