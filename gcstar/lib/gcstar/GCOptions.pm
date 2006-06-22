@@ -1563,15 +1563,6 @@ useRelativePaths=0
                 {id => 'searchButton',
                  label => $model->getDisplayedText('PanelSearchButton')};
 
-        if ($model->{masterType} eq 'empty')
-        {
-            unshift @{$self->{fields}}, 'isMaster';
-            unshift @{$self->{fieldsInfo}->[0]->{items}},
-                    {id => 'isMaster',
-                     label => $model->getDisplayedText('PanelIsMaster')};
-        }
-
-
         $self->createComponents;
         $self->initValues;
 

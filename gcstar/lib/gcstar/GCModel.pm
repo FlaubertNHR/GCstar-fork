@@ -143,25 +143,6 @@ use GCPlugins;
         $self->{filtersGroup} = $self->{collection}->{filters}->{group};
     }
 
-#    sub checkMaster
-#    {
-#        my $self = shift;
-#        $self->{masterType} = $self->{collection}->{options}->{master};
-#        return if !($self->{masterType} eq 'empty');
-#        # Add master field
-#        push @{$self->{fields}}, (
-#            {
-#                value => 'isMaster',
-#                type => 'yesno',
-#                label => 'PanelIsMaster',
-#                init => '0',
-#                group => '',
-#                imported => 'false'
-#            }
-#        );
-#        
-#    }
-
     sub checkLending
     {
         my $self = shift;

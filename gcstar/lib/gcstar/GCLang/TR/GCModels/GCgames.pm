@@ -1,5 +1,5 @@
 {
-    package GCLang::IT::GCModels::GCbooks;
+    package GCLang::TR::GCModels::GCgames;
 
     use utf8;
 ###################################################
@@ -31,56 +31,40 @@
 
     our %lang = (
     
-        Description => 'Books collection',
-        Items => 'Movies',
-        NewItem => 'New movie',
-    
+        Description => 'Video games collection',
+        Items => 'Games',
+        NewItem => 'New game',
+        PanelIsMaster => 'Is a platform',
     
         Id => 'Id',
-        Title => 'Title',
-        Date => 'Date',
-        Time => 'Length',
-        Director => 'Author',
-        Country => 'Country',
-        MinimumAge => 'Minimum age',
+        Name => 'Name',
+        Platform => 'Platform',
+        Players => 'Number of players',
+        Released => 'Release Date',
+        Editor => 'Editor',
         Genre => 'Genre',
-        Image => 'Picture',
-        Original => 'Original title',
-        Actors => 'Cast',
-        Comment => 'Comments',
-        Synopsis => 'Synopsis',
-        Seen => 'Viewed',
-        Number => '# of Media',
+        Box => 'Box picture',
         Rating => 'Rating',
-        Format => 'Media',
+        Completion => 'Completion (%)',
+        Gamedescription => 'Description',
+        Codes => 'Codes',
+        Code => 'Code',
+        Effect => 'Effect',
+        Secrets => 'Secrets',
+        Location => 'Location',
+        Screenshots => 'Screenshots',
+        Screenshot1 => 'First screenshot',
+        Screenshot2 => 'Second screenshot',
         Url => 'Web page',
-        Place => 'Location',
-        Audio => 'Audio',
-        Video => 'Video format',
-        Trailer => 'Video file',
-        Serie => 'Serie',
-        Rank => 'Rank',
-        Subtitles => 'Subtitles',
-        Borrower => 'Borrower',
-        LendDate => 'Out Since',
-        History => 'Lending History',
+        Unlockables => 'Unlockables',
+        Unlockable => 'Unlockable',
+        Howto => 'How to unlock',
 
-        AgeUnrated => 'Unrated',
-        AgeAll => 'All Ages',
-        AgeParent => 'Parental Guidance',
-
-        Main => 'Main items',
         General => 'General',
         Details => 'Details',
-        Lending => 'Lending',
-
+        Tips => 'Tips',
         Information => 'Information',
-        Languages => 'Language',
-        Language => 'Language',
-        Encoding => 'Encoding',
 
-        FilterAudienceAge => 'Audience age',
-        FilterSeenNo => '_Not Yet Viewed',
         FilterRatingSelect => 'Rating At _Least...',
      );
 }

@@ -1,5 +1,5 @@
 {
-    package GCLang::EN::GCModels::GCgames;
+    package GCLang::RO::GCModels::GCgames;
 
     use utf8;
 ###################################################
