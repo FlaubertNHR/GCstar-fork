@@ -197,7 +197,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $origtext =~ s/^Durée : (.*)?/$1/;
                     $self->{curInfo}->{time} = $origtext;
                 }
-                elsif ( $origtext =~ /^Date de sortie/ )
+                elsif ( $origtext =~ /Date de sortie/ )
                 {
                     $origtext =~ s/Date de sortie : (.*)/$1/;
                     $origtext =~ s/\s*$//;
