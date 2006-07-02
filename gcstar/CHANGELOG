@@ -10,8 +10,14 @@ https://gna.org/projects/gcfilms/
 	  GameSpot.com (EN) and JeuxVideo.fr (FR). They also
 	  import screenshots and the tips that could be found.
 
+	* Added Turkish translation thanks to KaraGarga.
+
+	* Collections member could be grouped directly from toolbar.
+	  More options are available for different kind of grouping
+	  in preferences dialog.
+
 	* A picture could be dragged and dropped from a web browser
 	  to any displayed picture (movie cover for GCfilms,
 	  box picture or screenshot for GCgames).
 
-	* Bug fixes
+	* Bug fixes and performances enhancements.

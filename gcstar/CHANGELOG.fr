@@ -13,9 +13,15 @@ https://gna.org/projects/gcfilms/
 	  Ils peuvent aussi importer des captures d'écran et
 	  les astuces trouvées.
 
+	* Traduction turque ajoutée grâce à KaraGarga.
+	
+	* Les membres d'une collection peuvent directement être
+	  regroupés depuis la barre d'outils. Plus d'options à ce
+	  sujet sont présente dans les préférences.
+
 	* Une image peut être déposée à la souris depuis un
 	  navigateur web sur les images affichées (l'affiche du
 	  film pour GCfilms, la boîte du jeu ou les captures d'écran
 	  pour GCgames).
 
-	* Correction d'anomalies.
+	* Correction d'anomalies et amélioration des performances.
