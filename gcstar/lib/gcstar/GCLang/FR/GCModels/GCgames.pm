@@ -34,7 +34,6 @@
         Description => 'Collection de jeux vidéo',
         Items => 'Jeux',
         NewItem => 'Nouveau jeu',
-        PanelIsMaster => 'Console',
     
         Id => 'Identifiant',
         Name => 'Nom',

@@ -34,7 +34,6 @@
         Description => 'Video games collection',
         Items => 'Games',
         NewItem => 'New game',
-        PanelIsMaster => 'Is a platform',
     
         Id => 'Id',
         Name => 'Name',
