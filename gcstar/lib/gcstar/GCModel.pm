@@ -47,7 +47,6 @@ use GCPlugins;
         $self->{fields} = $self->{collection}->{fields}->{field};
         #$self->{filters} = $self->{collection}->{filters}->{filter};
         $self->initFilters;
-        $self->initPanels;
         $self->{options} = $self->{collection}->{options};
         $self->{commonFields} = $self->{collection}->{options}->{fields};
         $self->{resultsFields} = $self->{collection}->{options}->{fields}->{results}->{field};
@@ -66,6 +65,7 @@ use GCPlugins;
         $self->checkLending;
         $self->initFields;
         $self->setDefaults;
+        $self->initPanels;
     }
     
     sub loadPreferences
@@ -198,6 +198,7 @@ use GCPlugins;
     sub initPanels
     {
         my $self = shift;
+        $self->createDefaultPanel if !$self->{collection}->{panels}->{panel};
         my @panels = @{$self->{collection}->{panels}->{panel}};
         $self->{panelsNames} = [];
         $self->{panels} = {};
@@ -206,6 +207,81 @@ use GCPlugins;
             push @{$self->{panelsNames}}, $_->{name};
             $self->{panels}->{$_->{name}} = $_;
         }
+    }
+
+    sub createDefaultPanel
+    {
+        my $self = shift;
+        my $panel;
+        $panel->{name} = 'form';
+        $panel->{label} = 'PanelForm';
+        $panel->{editable} = 'true';
+        my @items;
+        my $header = {type => 'line',
+                    item => [
+                                {
+                                    type => 'value',
+                                    for => $self->{commonFields}->{id},
+                                    width => '5'
+                                },
+                                {
+                                    type => 'value',
+                                    for => $self->{commonFields}->{title},
+                                    expand => 'true'
+                                },
+                                {
+                                    type => 'special',
+                                    for => 'searchButton',
+                                }
+                            ]
+                   };
+        push @items, $header;
+        
+        my $fields = $self->getDisplayedInfo;
+        my $notebook = {type => 'notebook', expand => 'true'};
+        
+        foreach (@{$fields})
+        {
+            my $tab = {type => 'tab', value => 'bla', title => $_->{title} };
+            $tab->{item} = [{type => 'table', cols => '2'}];
+            my $row = 0;
+            foreach my $item (@{$_->{items}})
+            {
+                next if ($item->{id} eq $self->{commonFields}->{id})
+                     || ($item->{id} eq $self->{commonFields}->{title})
+                     || ($item->{id} eq $self->{commonFields}->{url});
+                my $label = {type => 'label', for => $item->{id},
+                             row => $row, col => '0'};
+                my $value = {type => 'value', for => $item->{id},
+                             row => $row, col => '1', expand => 'true'};
+                push @{$tab->{item}->[0]->{item}}, $label;
+                push @{$tab->{item}->[0]->{item}}, $value;
+                $row++;
+            }
+            $tab->{item}->[0]->{rows} = $row;
+            push @{$notebook->{item}}, $tab;
+        }
+        
+        push @items, $notebook;
+        
+        my $footer = {type => 'line',
+                    item => [
+                                {
+                                    type => 'value',
+                                    for => $self->{commonFields}->{url},
+                                    expand => 'true'
+                                },
+                                {
+                                    type => 'special',
+                                    for => 'deleteButton',
+                                    expand => 'true'
+                                }
+                            ]
+                   };
+        push @items, $footer;
+
+        $panel->{item} = \@items;
+        $self->{collection}->{panels}->{panel}->[0] = $panel;        
     }
 
     sub getGroups
@@ -242,7 +318,8 @@ use GCPlugins;
     sub getDescription
     {
         my $self = shift;
-        return $self->getDisplayedText('Description');
+        my $description = $self->getDisplayedText('Description');
+        return $description eq 'Description' ? $self->getName : $description;
     }
 
     sub getDisplayedText
@@ -414,7 +491,7 @@ use GCPlugins;
         my $self  = {
             parent => $parent,
             cache => {},
-            modelsDir => $ENV{GCS_LIB_DIR}.'/GCModels/',
+            modelsDirectories => [$ENV{GCS_DATA_HOME}.'/GCModels/', $ENV{GCS_LIB_DIR}.'/GCModels/'],
             modelsSuffix => '.gcm',
         };
         bless $self, $class;
@@ -427,10 +504,15 @@ use GCPlugins;
 
         if (!exists $self->{cache}->{$name})
         {
-            my $file = $self->{modelsDir}.$name;
-            $file .= $self->{modelsSuffix}
-                if $file !~ /$self->{modelsSuffix}$/;
-            $self->{cache}->{$name} = new GCModelLoader($self->{parent}, $file);
+            my $dir;
+            foreach $dir(@{$self->{modelsDirectories}})
+            {
+                my $file = $dir.$name;
+                $file .= $self->{modelsSuffix}
+                    if $file !~ /$self->{modelsSuffix}$/;
+                next if ! -e $file;
+                $self->{cache}->{$name} = new GCModelLoader($self->{parent}, $file);
+            }
         }
             
         return $self->{cache}->{$name};
@@ -441,10 +523,14 @@ use GCPlugins;
         my $self = shift;
         
         my @results;
-        
-        foreach (glob $self->{modelsDir}.'*'.$self->{modelsSuffix})
+        my $file;
+        my $dir;
+        foreach $dir(@{$self->{modelsDirectories}})
         {
-            push @results, $self->getModel(basename($_));
+            foreach $file(glob $dir.'*'.$self->{modelsSuffix})
+            {
+                push @results, $self->getModel(basename($file));
+            }
         }
         return \@results;
     }
