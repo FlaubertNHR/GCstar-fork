@@ -39,7 +39,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingEnded})
         {
-            if ($tagname eq "a")
+            if ($tagname eq 'a')
             {
                 if ($attr->{href} =~ m/animedb\.pl\?show=animeatt&aid=([0-9]*)/)
                 {
@@ -52,7 +52,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq "a")
+            if ($tagname eq 'a')
             {
                 if ($attr->{href} =~ m/animedb\.pl\?show=anime&aid=[0-9]*/)
                 {
@@ -62,27 +62,27 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 }
             }
-            elsif ($tagname eq "td")
+            elsif ($tagname eq 'td')
             {
-                $self->{couldBeYear} = 1 if ($attr->{align} eq "center");
+                $self->{couldBeYear} = 1 if ($attr->{align} eq 'center');
             }
-            elsif ($tagname eq "h1")
+            elsif ($tagname eq 'h1')
             {
                 $self->{insideHeadline} = 1;
             }
         }
         else
         {
-            if ($tagname eq "img")
+            if ($tagname eq 'img')
             {
                 if (($attr->{src} =~ m/http\:\/\/img[0-9]\.anidb\.info\/pics\/anime\/[0-9]*\.jpg/) && ($attr->{border} eq "0"))
                 {
                     $self->{curInfo}->{image} = $attr->{src} if !$self->{curInfo}->{image};
                 }
             }
-            elsif ($tagname eq "div")
+            elsif ($tagname eq 'div')
             {
-                if ($attr->{class} eq "synopsis")
+                if ($attr->{class} eq 'synopsis')
                 {
                     $self->{insideSynopsis} = 1;
                 }
@@ -113,14 +113,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
             if ($self->{isMovie})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext
+                    if ! $self->{itemsList}[$self->{itemIdx}]->{title};
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
             elsif ($self->{couldBeYear})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{"year"} = $origtext if $origtext =~ m/^ [0-9]{4}(-[0-9]{4})? $/;
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $origtext if $origtext =~ m/^ [0-9]{4}(-[0-9]{4})? $/;
                 $self->{couldBeYear} = 0;
             }
         }
@@ -195,7 +196,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         
         #Remove Headline tag
         $html =~ s/>\W*?<!-- headline -->/>/;
-
         return $html;
     }
     
@@ -215,14 +215,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "AniDB";
+        return 'AniDB';
     }
     
-    sub getImageFile
-    {
-        return "anidb.png";
-    }
-
     sub getAuthor
     {
         return 'MeV';

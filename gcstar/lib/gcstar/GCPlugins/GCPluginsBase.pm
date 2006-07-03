@@ -77,7 +77,7 @@ use utf8;
         $word =~ s/%20/+/g;
 
         $self->{loadedUrl} = $self->getSearchUrl($word);
-        my $html = get($self->{loadedUrl});
+        my $html = $self->loadPage($self->{loadedUrl});
         $self->{parsingList} = 1;
         $html = $self->preProcess($html);
         decode_entities($html);
@@ -94,7 +94,10 @@ use utf8;
     {
         my ($self, $url) = @_;
         
-        return get($url);
+        my $response = $ua->get($url);
+
+        return $response->decoded_content;
+        #return get($url);
     }
     
     sub capWord
@@ -178,7 +181,7 @@ use utf8;
         
         $url = $self->changeUrl($url);
         
-        my $html = get($url);
+        my $html = $self->loadPage($url);
         $self->{parsingList} = 0;
         #$html = $self->convertCharset($html);
         $html = $self->preProcess($html);
