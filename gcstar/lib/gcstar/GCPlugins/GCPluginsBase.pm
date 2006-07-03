@@ -28,7 +28,7 @@ use utf8;
 {
     package GCPluginParser;
     use base qw(HTML::Parser);
-    use LWP::Simple qw($ua get);
+    use LWP::Simple qw($ua);
     use URI::Escape;
     use HTML::Entities;
     use Encode;
@@ -97,7 +97,6 @@ use utf8;
         my $response = $ua->get($url);
 
         return $response->decoded_content;
-        #return get($url);
     }
     
     sub capWord
