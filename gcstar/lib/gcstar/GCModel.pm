@@ -34,10 +34,16 @@ use GCPlugins;
     {
         my ($self, $file) = @_;
         open XML, $file;
-        my $xml = do {local $/; <XML>};
+        $self->{xmlString} = do {local $/; <XML>};
+        $self->loadFromString;
         close XML;
+    }
+
+    sub loadFromString
+    {
+        my $self = shift;
         my $xs = XML::Simple->new;
-        $self->{collection} = $xs->XMLin($xml,
+        $self->{collection} = $xs->XMLin($self->{xmlString},
                                          ForceArray => ['item', 'values', 'filter', 'panel', 'group'],
                                          KeyAttr => {'group' => '',
                                                      'values' => 'id'
@@ -66,6 +72,31 @@ use GCPlugins;
         $self->initFields;
         $self->setDefaults;
         $self->initPanels;
+    }
+    
+    sub toString
+    {
+        my ($self, $root) = @_;
+        use Storable qw(dclone);
+        my $xs = XML::Simple->new;
+        #First we clone our collection to do remove everything that have been auto-generated
+        my $collection = dclone $self->{collection};
+        delete $collection->{panels};
+        if ($self->{hasLending})
+        {
+            my @fields = @{$collection->{fields}->{field}};
+            for (my $i = 0; $i <= $#fields; $i++)
+            {
+                delete $collection->{fields}->{field}->[$i]
+                    if $fields[$i]->{group} eq 'lending';
+            }
+            delete $collection->{groups}->{group}->[(scalar @{$collection->{groups}->{group}}) - 1];
+        }
+        my $xmlData = $xs->XMLout($collection,
+                                  RootName => $root,
+                                  KeyAttr => {'group' => '',
+                                              'values' => 'id'
+                                             });
     }
     
     sub loadPreferences
@@ -467,7 +498,19 @@ use GCPlugins;
         my $self  = {parent => $parent};
         bless $self, $class;
         $self->load($file);
-        
+        $self->{isInline} = 0;
+        return $self;
+    }
+
+    sub newFromInline
+    {
+        my ($proto, $parent, $container) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = {parent => $parent};
+        bless $self, $class;
+        $self->{xmlString} = $container->{inlineModel};
+        $self->loadFromString;
+        $self->{isInline} = 1;        
         return $self;
     }
     
@@ -511,7 +554,7 @@ use GCPlugins;
                 $file .= $self->{modelsSuffix}
                     if $file !~ /$self->{modelsSuffix}$/;
                 next if ! -e $file;
-                $self->{cache}->{$name} = new GCModelLoader($self->{parent}, $file);
+                $self->{cache}->{$name} = GCModelLoader->new($self->{parent}, $file);
             }
         }
             

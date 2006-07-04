@@ -61,7 +61,6 @@ use strict;
     sub initModel
     {
         my ($self, $model) = @_;
-
         #$model = 'GCfilms' if ! $model;
         $self->{model} = $model;
         #$self->{parent}->setCurrentModel($model);
@@ -834,7 +833,6 @@ use strict;
     sub setSerieFields
     {
         my $self = shift;
-        
         my $serie = $self->{model}->{preferences}->groupBy;
         my $rank = $self->{model}->{preferences}->orderBy;
         $self->{serieField} = $serie;
@@ -1025,6 +1023,8 @@ use strict;
             else
             {
                 $globalInstance = $self;
+                $self->{inlineModel} = '';
+                $self->{captureModel} = 0;
                 my $parser = XML::Parser->new(Style => 'Stream');
                 $parser->parsefile($file);
             }
@@ -1109,15 +1109,30 @@ use strict;
         my $collection = {
                              'item' => $self->{itemArray}                                            
                          };
+                         
+        my $xmlModel = '';
+        my $collectionType;
+        if ($self->{model}->{isInline})
+        {
+            $xmlModel = $self->{model}->toString('collectionInlineDescription');
+            $collectionType = 'inline';
+        }
+        else
+        {
+            $collectionType = $self->{model}->getName;
+        }
+
         my $xmlData = $xs->XMLout($collection,
                                   NoAttr => 1,
                                   RootName => '');
         printf DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="%s" items="%d">
+%s
 %s</collection>
 ',
-                    $self->{model}->getName,
+                    $collectionType,
                     $self->{nbItems},
+                    $xmlModel,
                     $xmlData;
 
 
@@ -1126,8 +1141,18 @@ use strict;
         return 1;
     }
     
-    
     # Parser routines
+    
+    sub HashToXMLString
+    {
+        my %hash = @_;
+        my $result = '';
+        foreach (keys %hash)
+        {
+            $result .= " $_=\"".$hash{$_}.'"';
+        }
+        return $result;
+    }
     
     sub StartDocument
     {
@@ -1145,12 +1170,25 @@ use strict;
     {
         my ($expat, $tag) = @_;
         my $self = $globalInstance;
-        if ($tag eq 'collection')
+        if ($self->{captureModel})
+        {
+            $self->{inlineModel} .= "<$tag".HashToXMLString(%_).'>';
+            return;
+        }
+        if ($tag eq 'collectionInlineDescription')
+        {
+            $self->{captureModel} = 1;
+            $self->{inlineModel} = '<collection'.HashToXMLString(%_).">\n";
+        }
+        elsif ($tag eq 'collection')
         {
             $self->{informations}->{count} = $_{items};
             $self->{splash}->setItemsTotal($self->{informations}->{count})
                 if $self->{splash};
-            $self->{parent}->setCurrentModel($_{type});
+            if ($_{type} ne 'inline')
+            {
+                $self->{parent}->setCurrentModel($_{type});
+            }
         }
         elsif ($tag eq 'item')
         {
@@ -1184,7 +1222,13 @@ use strict;
     {
         my ($expat, $tag) = @_;
         my $self = $globalInstance;
-        if ($tag eq 'item')
+        if ($tag eq 'collectionInlineDescription')
+        {
+            $self->{captureModel} = 0;
+            $self->{inlineModel} .= '</collection>';
+            $self->{parent}->setCurrentModelFromInline($self);
+        }
+        elsif ($tag eq 'item')
         {
             $self->addNewItem($self->{newItem});
         }
@@ -1203,13 +1247,22 @@ use strict;
         {
             $self->{currentTag} = '';
         }
+
+        if ($self->{captureModel})
+        {
+            $self->{inlineModel} .= "</$tag>\n";
+        }
     }
 
     sub Text
     {
         my $expat = shift;
         my $self = $globalInstance;
-        if ($self->{inCol})
+        if ($self->{captureModel})
+        {
+            $self->{inlineModel} .= $_;
+        }
+        elsif ($self->{inCol})
         {
             $self->{currentCol}  .= $_
                 if $_ !~ /^\s*$/ms;

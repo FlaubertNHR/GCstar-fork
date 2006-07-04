@@ -1661,14 +1661,23 @@ use strict;
         });
 
         my $nextIter = $self->{model}->iter_next($currentIter);
-        $nextIter = $self->{model}->iter_next($self->{model}->iter_parent($currentIter))
-            if !$nextIter;
-        #$nextIter =  $self->{model}->iter_children($nextIter)
-        #    if $self->{model}->iter_n_children($nextIter);
+        if (!$nextIter)
+        {
+            my $parentIter = $self->{model}->iter_parent($currentIter);
+            if ($parentIter)
+            {
+                $nextIter = $self->{model}->iter_next($parentIter);
+            }
+            if (!$nextIter)
+            {
+                $nextIter = $self->{model}->iter_nth_child($parentIter,
+                                                           $self->{model}->iter_n_children($parentIter) - 2);
+            }
+        }
+        $self->removeFromModel($currentIter);
+
         my $newIdx = $self->convertIterToIdx($nextIter);
         $self->select($newIdx);
-
-        $self->removeFromModel($currentIter);
         
         #Reload not needed
         return (0, $newIdx);

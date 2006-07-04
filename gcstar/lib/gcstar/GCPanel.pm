@@ -331,7 +331,7 @@ use strict;
             $container->attach($widget,
                                $left, $right, $top, $bottom,
                                $fill, $fill,
-                               0, 0);            
+                               0, 0);
         }
         else
         {

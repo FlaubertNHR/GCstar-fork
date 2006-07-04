@@ -994,7 +994,6 @@ use Gtk2;
     sub setCurrentModel
     {
         my ($self, $model) = @_;
-        
         $model = 'GCfilms' if ! $model;
         $self->{model}->save if $self->{model};
         if ((ref $model) =~ /GCModelLoader/)
@@ -1005,9 +1004,16 @@ use Gtk2;
         {
             $self->{model} = $self->{modelsFactory}->getModel($model)
         }
-
         $self->{items}->initModel($self->{model});
         return $self->{model};
+    }
+    
+    sub setCurrentModelFromInline
+    {
+        my ($self, $container) = @_;
+        
+        my $model = GCModelLoader->newFromInline($self, $container);
+        $self->setCurrentModel($model);
     }
 
     sub setGrouping
