@@ -327,7 +327,14 @@ use strict;
             my $bottom = $top + ($info->{rowspan} ? $info->{rowspan} : 1);
             my $fill = [];
             push @$fill, 'fill' if ! ($info->{expand} eq 'false');
-            push @$fill, 'expand' if ($info->{expand} eq 'true');
+            push @$fill, 'expand' if $info->{expand} eq 'true';
+            if ($info->{expand} eq 'shrink')
+            {
+                $fill = ['expand', 'fill'];
+                my $hbox = new Gtk2::HBox(0,0);
+                $hbox->pack_start($widget,0,0,0);
+                $widget = $hbox;
+            }
             $container->attach($widget,
                                $left, $right, $top, $bottom,
                                $fill, $fill,
@@ -924,7 +931,7 @@ use strict;
                    || ($self->{$borrowerField}->getValue eq 'unknown'));
         $self->{mailButton}->lock($locked)
             if $self->{mailButton};
-        $locked = ($self->{$borrowerField}->getValue eq 'none');
+        $locked = ($self->{locked} || ($self->{$borrowerField}->getValue eq 'none'));
         $self->{itemBackButton}->lock($locked)
             if $self->{itemBackButton};
     }
@@ -955,7 +962,6 @@ use strict;
     sub lock
     {
         my ($self, $value) = @_;
-        
         $self->changeState($self, $value);
     }
     
@@ -967,23 +973,19 @@ use strict;
 
 	sub changeState
     {
-        my ($caller, $self, $locked, $masterLock)  = @_;
-        
+        my ($caller, $self, $locked)  = @_;
+        $locked = 1 if $self->{parent}->{options}->lockPanel;
+        return if $self->{locked} == $locked;
         $self->{locked} = $locked;
 
         foreach (@{$self->{parent}->{model}->{fieldsNames}})
         {
-            next if $masterLock && (($_ eq 'isMaster')
-                                 || ($_ eq $self->{model}->{commonFields}->{title})
-                                 || ($_ eq $self->{model}->{preferences}->groupBy)
-                                 || ($_ eq $self->{model}->{preferences}->orderBy));
             $self->{$_}->lock($locked) if ($self->{$_});
         }
 
         # TODO Lock specials
         $self->{searchButton}->lock($locked);
-        $self->{mailButton}->lock($locked);
-        $self->{itemBackButton}->lock($locked);
+        $self->checkBorrowerButtons;
         $self->{deleteButton}->lock($locked);
     }
     
@@ -1181,7 +1183,6 @@ use strict;
         return if $name =~ /::DESTROY$/;
         $name =~ s/.*?::(.*)/$1/;
         return if !$name;
-        
         if (scalar @_)
         {
             my $text = shift;

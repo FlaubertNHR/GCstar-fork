@@ -1626,7 +1626,6 @@ useRelativePaths=0
         
         $self->{tabs} = Gtk2::Notebook->new();
         $self->{tabs}->set_border_width(12);
-
         foreach (@{$self->{fieldsInfo}})
         {
             my $frame = new Gtk2::Frame();

@@ -235,7 +235,7 @@
 					<item type="value" for="secrets" expand="true"/>
 				</item>
 				<item type="tab" value="lending" title="PanelLending">
-					<item type="table" row="3" col="3">
+					<item type="table" rows="3" cols="3">
 						<item type="label" for="borrower" row="0" col="0"/>
 						<item type="value" for="borrower" row="0" col="1"/>
 						<item type="special" for="mailButton" row="0" col="2"/>
@@ -258,7 +258,7 @@
 		</panel>
 		
 		<panel name="readonly" label="PanelReadOnly" editable="false">
-			<item type="table" row="2" col="3">
+			<item type="table" rows="2" cols="3">
 				<item type="value" for="name" style="header" row="0" col="0" colspan="3" expand="true"/>
 				<item type="box" row="1" col="0" width="150" expand="false" style="page"/>
 				<item type="value" for="platform" style="subheader" row="1" col="1" expand="true"/>
@@ -272,7 +272,7 @@
 					<item type="value" for="boxpic" width="140"/>
 				</item>
 				<item type="box" expand="true">
-					<item type="table" row="5" col="2" expand="true">
+					<item type="table" rows="5" cols="2" expand="true">
 						<item type="label" for="genre" row="0" col="0"/>
 						<item type="value" for="genre" flat="true" row="0" col="1" expand="true"/>
 						<item type="label" for="players" row="1" col="0"/>
@@ -287,7 +287,7 @@
 				</item>
 			</item>
 			<item type="value" for="description" height="5em"/>
-			<item type="table" row="1" col="2" expand="true">
+			<item type="table" rows="1" cols="2" expand="true">
 				<item type="value" for="screenshot1" row="0" col="0" width="200" height="150" expand="true"/>
 				<item type="value" for="screenshot2" row="0" col="1" width="200" height="150" expand="true"/>
 			</item>
@@ -301,7 +301,7 @@
 				<item type="value" for="secrets" expand="true" height="5em"/>
 			</item>
 			<item type="expander" title="PanelLending">
-				<item type="table" row="4" col="2" expand="true">
+				<item type="table" rows="4" cols="2" expand="true">
 					<item type="label" for="borrower" row="0" col="0"/>
 					<item type="value" for="borrower" row="0" col="1" expand="true"/>
 					<item type="label" for="lendDate" row="1" col="0"/>

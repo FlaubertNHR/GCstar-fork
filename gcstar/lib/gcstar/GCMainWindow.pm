@@ -504,7 +504,8 @@ use Gtk2;
             }
             $self->{panel}->selectTitle;
             my $id = $self->{items}->addItem($info);
-            $self->{panel}->id($id);
+            my $idField = $self->{model}->{commonFields}->{id};
+            $self->{panel}->$idField($id);
         }
         else
         {
@@ -1055,6 +1056,30 @@ use Gtk2;
         $self->checkPlugin;
         
         $self->{initializing} = 0;
+    }
+
+    sub editModel
+    {
+        my $self = shift;
+        # TODO Reinit the dialog from model
+        if ($self->getDialog('ModelsSettings')->show)
+        {
+            # TODO to be removed when managed
+            $self->{model}->{collection}->{groups}->{group} = [{id => 'Main', label => 'Main'}];
+            $self->{model}->{collection}->{name} = 'GCPerso1';
+            $self->{model}->{collection}->{options}->{fields} = {
+                                                id => '3',
+                                    			title => '1',
+                                      			cover => '',
+                                    			url => '',
+                                             };
+
+
+            $self->{model}->setFields($self->getDialog('ModelsSettings')->{fields});
+            
+            
+            $self->notifyModelChange;
+        }
     }
 
     sub borrowers

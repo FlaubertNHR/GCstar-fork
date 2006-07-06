@@ -318,7 +318,7 @@
 					</item>
 				</item>
 				<item type="tab" value="lending" title="PanelLending">
-					<item type="table" row="3" col="3">
+					<item type="table" rows="3" cols="3">
 						<item type="label" for="borrower" row="0" col="0"/>
 						<item type="value" for="borrower" row="0" col="1"/>
 						<item type="special" for="mailButton" row="0" col="2"/>
@@ -352,7 +352,7 @@
 					<item type="value" for="image" width="130" height="170"/>
 				</item>
 				<item type="box" expand="true">
-					<item type="table" for="title" row="6" col="8">
+					<item type="table" for="title" rows="6" cols="8">
 						<item type="label" for="original" row="0" col="0"/>
 						<item type="value" for="original" row="0" col="1" colspan="4"/>
 						<item type="label" for="country" row="0" col="6"/>
@@ -419,7 +419,7 @@
 		</panel>
 
 		<panel name="readonly" label="PanelReadOnly" editable="false">
-			<item type="table" row="2" col="3">
+			<item type="table" rows="2" cols="3">
 				<item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
 				<item type="box" row="1" col="0" width="100" expand="false" style="page"/>
 				<item type="value" for="original" style="subheader" row="1" col="1" expand="true"/>
@@ -433,7 +433,7 @@
 					<item type="value" for="image"/>
 				</item>
 				<item type="box" expand="true">
-					<item type="table" row="6" col="2" expand="true">
+					<item type="table" rows="6" cols="2" expand="true">
 						<item type="label" for="date" row="0" col="0"/>
 						<item type="value" for="date" row="0" col="1" expand="true"/>
 						<item type="label" for="director" row="1" col="0"/>
@@ -450,7 +450,7 @@
 				</item>
 			</item>
 			<item type="box">
-				<item type="table" row="4" col="2" expand="true">
+				<item type="table" rows="4" cols="2" expand="true">
 					<item type="label" for="actors" row="1" col="0"/>
 					<item type="value" for="actors" row="1" col="1" expand="true" height="2em"/>
 					<item type="label" for="synopsis" row="2" col="0"/>
@@ -459,7 +459,7 @@
 					<item type="value" for="comment" row="3" col="1" height="100"/>
 				</item>
 				<item type="expander" title="Details">
-					<item type="table" row="7" col="2" expand="true">
+					<item type="table" rows="7" cols="2" expand="true">
 						<item type="label" for="format" row="0" col="0"/>
 						<item type="formatted" name="fullformat" value="%format% (%number%)" row="0" col="1" expand="true"/>
 						<item type="label" for="place" row="1" col="0"/>
@@ -475,7 +475,7 @@
 					</item>
 				</item>
 				<item type="expander" title="PanelLending">
-					<item type="table" row="4" col="2" expand="true">
+					<item type="table" rows="4" cols="2" expand="true">
 						<item type="label" for="borrower" row="0" col="0"/>
 						<item type="value" for="borrower" row="0" col="1" expand="true"/>
 						<item type="label" for="lendDate" row="1" col="0"/>

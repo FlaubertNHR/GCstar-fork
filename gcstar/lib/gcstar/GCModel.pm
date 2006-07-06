@@ -49,6 +49,12 @@ use GCPlugins;
                                                      'values' => 'id'
                                                     }
                                         );
+        $self->doInitialization;
+    }
+    
+    sub doInitialization
+    {
+        my $self = shift;
         $self->{groups} = $self->{collection}->{groups}->{group};
         $self->{fields} = $self->{collection}->{fields}->{field};
         #$self->{filters} = $self->{collection}->{filters}->{filter};
@@ -72,6 +78,14 @@ use GCPlugins;
         $self->initFields;
         $self->setDefaults;
         $self->initPanels;
+    }
+    
+    sub setFields
+    {
+        my ($self, $fields) = @_;
+        delete $self->{collection}->{panels}->{panel};
+        $self->{collection}->{fields}->{field} = $fields;
+        $self->doInitialization;
     }
     
     sub toString
@@ -178,7 +192,7 @@ use GCPlugins;
     {
         my $self = shift;
         $self->{hasLending} = 0;
-        return if ! $self->{collection}->{fields}->{lending} eq 'true';
+        return if ! ($self->{collection}->{fields}->{lending} eq 'true');
         $self->{hasLending} = 1;        
 
         # Add group
@@ -230,6 +244,7 @@ use GCPlugins;
     {
         my $self = shift;
         $self->createDefaultPanel if !$self->{collection}->{panels}->{panel};
+        return if !$self->{collection}->{panels}->{panel};
         my @panels = @{$self->{collection}->{panels}->{panel}};
         $self->{panelsNames} = [];
         $self->{panels} = {};
@@ -243,6 +258,7 @@ use GCPlugins;
     sub createDefaultPanel
     {
         my $self = shift;
+        return if ! $self->{commonFields}->{title};
         my $panel;
         $panel->{name} = 'form';
         $panel->{label} = 'PanelForm';
@@ -259,49 +275,125 @@ use GCPlugins;
                                     type => 'value',
                                     for => $self->{commonFields}->{title},
                                     expand => 'true'
-                                },
-                                {
-                                    type => 'special',
-                                    for => 'searchButton',
                                 }
                             ]
                    };
         push @items, $header;
         
         my $fields = $self->getDisplayedInfo;
-        my $notebook = {type => 'notebook', expand => 'true'};
+        my $notebook;
+        my $hasTabs = (scalar @$fields > 1);
+        if ($hasTabs)
+        {
+            $notebook = {type => 'notebook', expand => 'true'};
+        }
         
+        my $i = 0;
+        my $infoFrame;
         foreach (@{$fields})
         {
-            my $tab = {type => 'tab', value => 'bla', title => $_->{title} };
-            $tab->{item} = [{type => 'table', cols => '2'}];
+            next if $_->{id} eq 'lending';
+            my $tab;
+            if ($hasTabs)
+            {
+                $tab = {type => 'tab', value => 'bla', title => $_->{title}};
+            }
+            else
+            {
+                $tab = {type => 'box'};
+                $notebook = $tab;
+            }
+            my $tabRank = 0;
+            my $hasInfoFrame = 0;
+            if ($i == 0 && $self->{commonFields}->{cover})
+            {
+                $tab->{item} = [
+                                {type => 'line', item => [{type => 'value',
+                                                           for => $self->{commonFields}->{cover},
+                                                           width => 150,
+                                                           height => 150}]},
+                                {type => 'table', cols => '2'}
+                               ];
+                $infoFrame = {type => 'frame', cols => '2'};
+                push @{$tab->{item}->[0]->{item}}, $infoFrame;
+                $tabRank = 1;
+                $hasInfoFrame = 1;
+            }
+            else
+            {
+                $tab->{item} = [{type => 'table', cols => '2'}];
+            }
             my $row = 0;
+            my $frameRow = 0;
             foreach my $item (@{$_->{items}})
             {
                 next if ($item->{id} eq $self->{commonFields}->{id})
                      || ($item->{id} eq $self->{commonFields}->{title})
+                     || ($item->{id} eq $self->{commonFields}->{cover})
                      || ($item->{id} eq $self->{commonFields}->{url});
-                my $label = {type => 'label', for => $item->{id},
-                             row => $row, col => '0'};
-                my $value = {type => 'value', for => $item->{id},
-                             row => $row, col => '1', expand => 'true'};
-                push @{$tab->{item}->[0]->{item}}, $label;
-                push @{$tab->{item}->[0]->{item}}, $value;
-                $row++;
+                my $type = $self->{fieldsInfo}->{$item->{id}}->{type};
+                my $longField = ($type eq 'long text') || ($type eq 'image')
+                             || ($type =~ /list$/);
+                if ($hasInfoFrame && ($frameRow < 5) && ! $longField)
+                {
+                    my $label = {type => 'label', for => $item->{id},
+                                 row => $frameRow, col => '0'};
+                    my $value = {type => 'value', for => $item->{id},
+                                 row => $frameRow, col => '1', expand => 'true'};
+                    push @{$infoFrame->{item}}, $label;
+                    push @{$infoFrame->{item}}, $value;
+                    $frameRow++;
+                }
+                else
+                {
+                    my $expand = $longField ? 'true' : 'shrink';
+                    
+                    my $label = {type => 'label', for => $item->{id},
+                                 row => $row, col => '0'};
+                    my $value = {type => 'value', for => $item->{id},
+                                 row => $row, col => '1', expand => $expand};
+                    push @{$tab->{item}->[$tabRank]->{item}}, $label;
+                    push @{$tab->{item}->[$tabRank]->{item}}, $value;
+                    $row++;
+                }
             }
-            $tab->{item}->[0]->{rows} = $row;
-            push @{$notebook->{item}}, $tab;
+            $tab->{item}->[$tabRank]->{rows} = $row;
+            push @{$notebook->{item}}, $tab
+                if $hasTabs;
+            $i++;
+        }
+        if ($self->{hasLending})
+        {
+            my $tab = {type => 'tab', value => 'lending',
+                       title => 'PanelLending',
+                       item => [
+                         {type => 'table', rows => '3', 
+                          item => [
+                            {type => 'label', for => 'borrower', row => '0', col => '0'},
+                            {type => 'value', for => 'borrower', row => '0', col => '1'},
+                            {type => 'special', for => 'mailButton', row => '0', col => '2'},
+                            {type => 'label', for => 'lendDate', row => '1', col => '0'},
+                            {type => 'value', for => 'lendDate', row => '1', col => '1'},
+                            {type => 'special', for => 'itemBackButton', row => '1', col => '2'}
+                          ]
+                         },
+                         {type => 'label', for => 'borrowings', align => 'left'},
+                         {type => 'line', expand => 'true',
+                          item => [
+                            {type => 'box', width => '64'},
+                            {type => 'value', for => 'borrowings', expand => 'true'},
+                            {type => 'box', width => '64'}
+                          ]
+                         }
+                       ]
+                      };
+            push @{$notebook->{item}}, $tab
         }
         
         push @items, $notebook;
         
         my $footer = {type => 'line',
-                    item => [
-                                {
-                                    type => 'value',
-                                    for => $self->{commonFields}->{url},
-                                    expand => 'true'
-                                },
+                      item => [
                                 {
                                     type => 'special',
                                     for => 'deleteButton',
@@ -309,6 +401,14 @@ use GCPlugins;
                                 }
                             ]
                    };
+                   
+        unshift @{$footer->{item}}, {
+                                    type => 'value',
+                                    for => $self->{commonFields}->{url},
+                                    expand => 'true'
+        } if $self->{commonFields}->{url};
+                   
+                   
         push @items, $footer;
 
         $panel->{item} = \@items;
@@ -419,6 +519,7 @@ use GCPlugins;
         my %groups;
         
         my $i = 0;
+
         foreach (@{$self->{fieldsNames}})
         {
             my $info = $self->{fieldsInfo}->{$_};
@@ -430,10 +531,10 @@ use GCPlugins;
             
             $i++;
         }
-
         foreach (@{$self->{groups}})
         {
             push @$result, {
+                id => $_->{id},
                 title => $self->getDisplayedText($_->{label}),
                 items => $groups{$_->{id}}
             };
@@ -514,6 +615,18 @@ use GCPlugins;
         return $self;
     }
     
+    sub newEmpty
+    {
+        my ($proto, $parent, $container) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = {parent => $parent};
+        bless $self, $class;
+        $self->{xmlString} = '<collection><options/><groups/><fields lending="false"/></collection>';
+        $self->loadFromString;
+        $self->{isInline} = 1;        
+        return $self;
+    }
+    
     sub save
     {
         my $self = shift;
@@ -580,7 +693,7 @@ use GCPlugins;
 }
 
 use Gtk2;
- 
+
 {
     package GCModelsDialog;
 
@@ -599,7 +712,14 @@ use Gtk2;
         {
             $result = 1;
             my $idx = ($self->{modelsList}->get_selected_indices)[0];
-            $self->{model} = $self->{currentModelsList}->[$idx];
+            if ($idx == 0)
+            {
+                $self->{model} = GCModelLoader->newEmpty($self->{parent});
+            }
+            else
+            {
+                $self->{model} = $self->{currentModelsList}->[$idx - 1];
+            }
         }
         $self->hide;
         return $result;
@@ -651,7 +771,7 @@ use Gtk2;
 
         $self->{currentModelsList} = $list;
 
-        my @newData;
+        my @newData = ('Empty');
         foreach (@$list)
         {
             push @newData, [$_->getDescription];
@@ -661,4 +781,209 @@ use Gtk2;
 }
 
 
+
+{
+    package GCModelsSettingsDialog;
+
+    use base 'GCModalDialog';
+
+    sub initList
+    {
+        my $self = shift;
+    
+        @{$self->{fieldsList}->{data}} = ();
+        $self->{maxId} = 0;
+        foreach (@{$self->{fields}})
+        {
+            push @{$self->{fieldsList}->{data}}, [$_->{label}];
+            $self->{maxId} = $_->{value} if $self->{maxId} < $_->{value};
+        }
+        $self->displayField(0);
+    }
+
+    sub show
+    {
+        my $self = shift;
+        $self->SUPER::show();
+        $self->show_all;
+        
+        my $response = $self->run;
+        $self->hide;
+        return ($response eq 'ok');
+    }
+
+    sub displayField
+    {
+        my ($self, $idx) = @_;
+        
+        $self->{currentField} = $idx;
+        foreach (keys %{$self->{params}})
+        {
+            $self->{params}->{$_}->setValue($self->{fields}->[$idx]->{$_});
+        }
+        $self->{fieldsList}->select($idx);
+    }
+
+    sub moveDownUp
+    {
+        my ($self, $dir) = @_;
+        my $newField = $self->{currentField} + $dir;
+        return if ($newField < 0) || ($newField >= scalar @{$self->{fields}});
+        ($self->{fields}->[$self->{currentField}], $self->{fields}->[$newField])
+         = ($self->{fields}->[$newField], $self->{fields}->[$self->{currentField}]);
+        $self->initList;
+        $self->displayField($newField);
+    }
+
+    sub addField
+    {
+        my $self = shift;
+        $self->{maxId}++;
+        push (@{$self->{fields}}, {value => $self->{maxId}});
+        push (@{$self->{fieldsList}->{data}}, []);
+        $self->displayField(scalar(@{$self->{fields}}) - 1);
+    }
+
+    sub new
+    {
+        my ($proto, $parent, $list) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($parent,
+                                       $parent->{lang}->{ModelsSelect},
+                                      );
+        bless ($self, $class);
+        $self->{parent} = $parent;
+        
+        $self->{fields} = [
+            {value => '1', label => 'Title', type => 'short text', group => 'Main'},
+            {value => '2', label => 'Description', type => 'long text', group => 'Main'},
+            {value => '3', label => 'Rating', type => 'number', min => 0, max => 10, group => 'Main'}
+        ];
+        
+        my $notebook = new Gtk2::Notebook;
+        $notebook->set_tab_pos('left');
+        $notebook->set_show_border(0);
+        
+        my $vboxFields = new Gtk2::VBox(0,0);
+        my $vboxOptions = new Gtk2::VBox(0,0);
+        my $vboxFilters = new Gtk2::VBox(0,0);
+
+        $self->{fieldsList} = new Gtk2::SimpleList(
+            '' => "text"
+        );
+        $self->{fieldsList}->signal_connect (cursor_changed => sub {
+            my ($sl, $path, $column) = @_;
+            my @idx = $sl->get_selected_indices;
+            $self->displayField($idx[0]);
+        });
+        
+        $self->{fieldsList}->set_headers_visible(0);
+        my $vboxFieldsList = new Gtk2::VBox(0,0);
+        $self->{scrollPanelFields} = new Gtk2::ScrolledWindow;
+        $self->{scrollPanelFields}->set_policy ('never', 'automatic');
+        $self->{scrollPanelFields}->set_shadow_type('etched-in');
+        $self->{scrollPanelFields}->add($self->{fieldsList});
+        $vboxFieldsList->pack_start($self->{scrollPanelFields},1,1,0);
+        my $hboxFieldsActions = new Gtk2::HBox(0,0);
+        my $addButton = Gtk2::Button->new_from_stock('gtk-add');
+        $addButton->signal_connect('clicked' => sub {
+                $self->addField;
+            });
+        my $removeButton = Gtk2::Button->new_from_stock('gtk-remove');
+        $removeButton->signal_connect('clicked' => sub {
+                $self->removeCurrent;
+            });
+        $hboxFieldsActions->pack_start($addButton,1,1,$GCUtils::halfMargin);
+        $hboxFieldsActions->pack_start($removeButton,1,1,$GCUtils::halfMargin);  
+        $vboxFieldsList->pack_start($hboxFieldsActions,0,0,$GCUtils::halfMargin);
+
+        my $vboxMove = new Gtk2::VBox(0,0);
+        my $toUp = new Gtk2::Button('^');
+        $toUp->remove($toUp->child);
+        $toUp->add(Gtk2::Image->new_from_stock('gtk-go-up', 'button'));
+        $toUp->signal_connect('clicked' => sub {
+            $self->moveDownUp(-1);
+        });
+        my $toDown = new Gtk2::Button('_');
+        $toDown->remove($toDown->child);
+        $toDown->add(Gtk2::Image->new_from_stock('gtk-go-down', 'button'));
+        $toDown->signal_connect('clicked' => sub {
+            $self->moveDownUp(1);
+        });
+        $vboxMove->pack_start($toUp, 0, 0, $GCUtils::margin);
+        $vboxMove->pack_start($toDown, 0, 0, $GCUtils::margin);
+        
+        my $fieldsOptionsTable = new Gtk2::Table(10, 4);
+        $fieldsOptionsTable->set_row_spacings($GCUtils::halfMargin);
+        $fieldsOptionsTable->set_col_spacings($GCUtils::margin);
+        $fieldsOptionsTable->set_border_width($GCUtils::margin);
+
+        my $nameLabel = GCLabel->new($parent->{lang}->{ModelFieldName});
+        $self->{params}->{label} = new GCShortText;
+        my $typeLabel = GCLabel->new($parent->{lang}->{ModelFieldType});
+        $self->{params}->{type} = new GCMenuList;
+        $self->{params}->{type}->setValues([
+                                    {value => 'short text', displayed => $parent->{lang}->{ModelFieldTypeShortText}},
+                                    {value => 'history text', displayed => $parent->{lang}->{ModelFieldTypeHistoryText}},
+                                    {value => 'long text', displayed => $parent->{lang}->{ModelFieldTypeLongText}},
+                                    {value => 'yesno', displayed => $parent->{lang}->{ModelFieldTypeYesNo}},
+                                    {value => 'number', displayed => $parent->{lang}->{ModelFieldTypeNumber}},
+                                    {value => 'date', displayed => $parent->{lang}->{ModelFieldTypeDate}},
+                                    {value => 'options', displayed => $parent->{lang}->{ModelFieldTypeOptions}},
+                                    {value => 'image', displayed => $parent->{lang}->{ModelFieldTypeImage}},
+                                    {value => 'single list', displayed => $parent->{lang}->{ModelFieldTypeSingleList}},
+                                    {value => 'double list', displayed => $parent->{lang}->{ModelFieldTypeDoubleList}},
+                                    {value => 'button', displayed => $parent->{lang}->{ModelFieldTypeButton}},
+                                    {value => 'url', displayed => $parent->{lang}->{ModelFieldTypeUrl}},
+                                    {value => 'file', displayed => $parent->{lang}->{ModelFieldTypeFile}},
+                                 ]);
+        my $groupLabel = GCLabel->new($parent->{lang}->{ModelFieldGroup});
+        $self->{params}->{group} = new GCHistoryText;
+        my $informationLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldInformation});
+        $fieldsOptionsTable->attach($informationLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($nameLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($self->{params}->{label}, 3, 4, 1, 2, ['expand', 'fill'], 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($typeLabel, 2, 3, 2, 3, 'fill', 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($self->{params}->{type}, 3, 4, 2, 3, ['expand', 'fill'], 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($groupLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($self->{params}->{group}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);  
+        
+        my $initLabel = GCLabel->new($parent->{lang}->{ModelFieldInit});
+        $self->{params}->{init} = new GCShortText;
+        my $minLabel = GCLabel->new($parent->{lang}->{ModelFieldMin});
+        $self->{params}->{min} = new GCShortText;
+        my $maxLabel = GCLabel->new($parent->{lang}->{ModelFieldMax});
+        $self->{params}->{max} = new GCShortText;
+        my $valuesListLabel = GCLabel->new($parent->{lang}->{ModelFieldList});
+        $self->{params}->{valuesList} = new GCShortText;
+        my $valuesLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldValues});
+        $fieldsOptionsTable->attach($valuesLabel, 0, 4, 5, 6, 'fill', 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($initLabel, 2, 3, 6, 7, 'fill', 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($self->{params}->{init}, 3, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($minLabel, 2, 3, 7, 8, 'fill', 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($self->{params}->{min}, 3, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($maxLabel, 2, 3, 8, 9, 'fill', 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($self->{params}->{max}, 3, 4, 8, 9, ['expand', 'fill'], 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($valuesListLabel, 2, 3, 9, 10, 'fill', 'fill', 0, 0);  
+        $fieldsOptionsTable->attach($self->{params}->{valuesList}, 3, 4, 9, 10, ['expand', 'fill'], 'fill', 0, 0);  
+        
+        my $hboxFields = new Gtk2::HBox(0,0);
+        $hboxFields->set_border_width($GCUtils::margin);
+        $hboxFields->pack_start($vboxFieldsList, 0, 0, 0);
+        $hboxFields->pack_start($vboxMove, 0, 0, $GCUtils::halfMargin);
+        $hboxFields->pack_start($fieldsOptionsTable, 1, 1, $GCUtils::halfMargin);
+        $vboxFields->pack_start($hboxFields, 1, 1, 0);
+
+        $notebook->append_page($vboxFields, 'Fields');
+        $notebook->append_page($vboxOptions, 'Options');
+        $notebook->append_page($vboxFilters, 'Filters');
+
+        $self->vbox->pack_start($notebook, 1, 1, 0);
+
+        $self->initList;
+
+        return $self;
+    }
+}
+ 
 1;

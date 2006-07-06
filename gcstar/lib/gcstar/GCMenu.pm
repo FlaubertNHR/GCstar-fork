@@ -479,6 +479,15 @@ use strict;
         $self->{menuEdit}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
+		my $editFieldsItem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEditFields});
+        $editFieldsItem->signal_connect('activate' , sub {
+            $self->{parent}->editModel;
+        });
+        $self->{menuEdit}->append($editFieldsItem);
+
+        $self->{menuEdit}->append(Gtk2::SeparatorMenuItem->new);
+        ############################
+
 		my $queryReplaceItem = Gtk2::ImageMenuItem->new_from_stock('gtk-find-and-replace', $self->{accel});
         $queryReplaceItem->signal_connect('activate' , sub {
             $self->{parent}->queryReplace;
@@ -494,8 +503,8 @@ use strict;
  		$lockItemsItem->signal_connect('activate' , sub {
 						my $parent = $self;
 						my $self = shift;
-						$parent->{parent}->{panel}->changeState($parent->{parent}->{panel}, $self->get_active());
 						$parent->{parent}->{options}->lockPanel($self->get_active());
+						$parent->{parent}->{panel}->changeState($parent->{parent}->{panel}, $self->get_active());
 						$self->toggled();
 			},$lockItemsItem);
 		$self->{menuEditLockItemsItem}=$lockItemsItem;

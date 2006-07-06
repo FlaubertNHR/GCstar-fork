@@ -561,17 +561,20 @@ use GCUtils;
         }
               
         my $table = new Gtk2::Table(2,2,0);
-        $table->set_row_spacings(10);
+        $table->set_row_spacings($GCUtils::margin);
         $table->set_col_spacings(0);
-        $table->set_border_width(10);
+        $table->set_border_width($GCUtils::margin);
         
         my $labelFrom = new Gtk2::Label($parent->{lang}->{MailFrom});
+        $labelFrom->set_alignment(0,0.5);
         $self->{from} = new Gtk2::Entry;
         $self->{from}->set_text($parent->{options}->from);
         my $labelTo = new Gtk2::Label($parent->{lang}->{MailTo});
+        $labelTo->set_alignment(0,0.5);
         $self->{to} = new Gtk2::Entry;
         $self->{to}->set_text($info->{borrower}.' <'.$directory{$info->{borrower}}.'>');
         my $labelSubject = new Gtk2::Label($parent->{lang}->{MailSubject});
+        $labelSubject->set_alignment(0,0.5);
         $self->{subject} = new Gtk2::Entry;
         
         my $subject = $parent->{options}->subject;
@@ -581,11 +584,11 @@ use GCUtils;
         
         $self->{subject}->set_text($subject);
                 
-        $table->attach($labelFrom, 0, 1, 0, 1, 'shrink', 'fill', 0, 0);
+        $table->attach($labelFrom, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
         $table->attach($self->{from}, 1, 2, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($labelTo, 0, 1, 1, 2, 'shrink', 'fill', 0, 0);
+        $table->attach($labelTo, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
         $table->attach($self->{to}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($labelSubject, 0, 1, 2, 3, 'shrink', 'fill', 0, 0);
+        $table->attach($labelSubject, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
         $table->attach($self->{subject}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
        
         my $content = $parent->{options}->template;

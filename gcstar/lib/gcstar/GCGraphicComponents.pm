@@ -1719,6 +1719,22 @@ use strict;
 }
 
 {
+    package GCLabel;
+    
+    @GCLabel::ISA = ('Gtk2::Label', 'GCGraphicComponent');
+
+    sub new
+    {
+        my ($proto, $label) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($label);
+        bless ($self, $class);
+        $self->set_alignment(0,0.5);
+        return $self;
+    }
+}
+
+{
     package GCColorLabel;
     
     @GCColorLabel::ISA = ('Gtk2::EventBox', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
