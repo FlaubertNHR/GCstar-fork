@@ -26,6 +26,7 @@ use strict;
 use GCPlugins;
 
 our $modelsSuffix = '.gcm';
+our $autoId = 'GCSAutoId';
 
 {
     package GCModelLoader;
@@ -76,6 +77,7 @@ our $modelsSuffix = '.gcm';
         }
         $self->loadPreferences;
         #$self->checkMaster;
+        $self->addDefaultFields;
         $self->checkLending;
         $self->initFields;
         $self->setDefaults;
@@ -91,9 +93,7 @@ our $modelsSuffix = '.gcm';
             print "Could not save collection description in $file\n";
             return 0;
         }
-        print DATA '<collection>
-'.$self->toString.'
-</collection>';
+        print DATA $self->toString('collection', 1);
         close DATA;
         
         $self->{isInline} = 0;
@@ -102,6 +102,7 @@ our $modelsSuffix = '.gcm';
     sub setFields
     {
         my ($self, $fields) = @_;
+        #Force panel generation
         delete $self->{collection}->{panels}->{panel};
         $self->{collection}->{fields}->{field} = $fields;
         $self->doInitialization;
@@ -109,12 +110,12 @@ our $modelsSuffix = '.gcm';
     
     sub toString
     {
-        my ($self, $root) = @_;
+        my ($self, $root, $withPanel) = @_;
         use Storable qw(dclone);
         my $xs = XML::Simple->new;
         #First we clone our collection to do remove everything that have been auto-generated
         my $collection = dclone $self->{collection};
-        delete $collection->{panels};
+        delete $collection->{panels} if ! $withPanel;
         if ($self->{hasLending})
         {
             my @fields = @{$collection->{fields}->{field}};
@@ -144,6 +145,9 @@ our $modelsSuffix = '.gcm';
     {
         my $self = shift;
         
+        $self->{fieldsInfo}->{$self->{commonFields}->{title}}->{init} = 'DefaultNewItem'
+            if ! $self->{fieldsInfo}->{$self->{commonFields}->{title}}->{init};
+        
         $self->{model}->{options}->{defaults}->{mastertype} = 'generated'
             if ! exists $self->{model}->{options}->{defaults}->{mastertype};
         $self->{model}->{options}->{defaults}->{orderby} = $self->{commonFields}->{title}
@@ -155,6 +159,13 @@ our $modelsSuffix = '.gcm';
             if ! $self->{preferences}->exists('masterType');
         $self->{preferences}->orderBy($self->{options}->{defaults}->{orderby})
             if ! $self->{preferences}->exists('orderBy');
+    }
+
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return (!$self->{fields} || ((scalar @{$self->{fields}}) == 0));
     }
 
     sub initFields
@@ -206,6 +217,25 @@ our $modelsSuffix = '.gcm';
             }
         }
         $self->{filtersGroup} = $self->{collection}->{filters}->{group};
+    }
+
+    sub addDefaultFields
+    {
+        my $self = shift;
+        return if $self->isEmpty;
+        if (! $self->{commonFields}->{id})
+        {
+            $self->{commonFields}->{id} = $GCModel::autoId;
+            push @{$self->{fields}},
+                {
+                    value => $self->{commonFields}->{id},
+                    type => 'number',
+                    label => '',
+                    init => '',
+                    group => '',
+                    imported => 'false'
+                };
+        }
     }
 
     sub checkLending
@@ -284,20 +314,19 @@ our $modelsSuffix = '.gcm';
         $panel->{label} = 'PanelForm';
         $panel->{editable} = 'true';
         my @items;
-        my $header = {type => 'line',
-                    item => [
-                                {
+        
+        my $header = {type => 'line'};
+        push @{$header->{item}}, {
                                     type => 'value',
                                     for => $self->{commonFields}->{id},
                                     width => '5'
-                                },
-                                {
+                                 }
+            if $self->{commonFields}->{id} && ($self->{commonFields}->{id} ne $GCModel::autoId);
+        push @{$header->{item}}, {
                                     type => 'value',
                                     for => $self->{commonFields}->{title},
                                     expand => 'true'
-                                }
-                            ]
-                   };
+                                 };
         push @items, $header;
         
         my $fields = $self->getDisplayedInfo;
@@ -469,7 +498,8 @@ our $modelsSuffix = '.gcm';
     sub getDescription
     {
         my $self = shift;
-        my $description = $self->getDisplayedText('Description');
+        my $description = $self->{collection}->{description} ? 
+        $self->{collection}->{description} : $self->getDisplayedText('Description');
         return $description eq 'Description' ? $self->getName : $description;
     }
 
@@ -694,7 +724,7 @@ our $modelsSuffix = '.gcm';
             
         return $self->{cache}->{$name};
     }
-    
+
     sub getAllModels
     {
         my $self = shift;
@@ -792,7 +822,7 @@ use Gtk2;
 
         $self->{currentModelsList} = $list;
 
-        my @newData = ('Empty');
+        my @newData = ($self->{parent}->{lang}->{ModelNewType});
         foreach (@$list)
         {
             push @newData, [$_->getDescription];
@@ -808,7 +838,7 @@ use Gtk2;
 
     use base 'GCModalDialog';
 
-    sub initList
+    sub initFields
     {
         my $self = shift;
     
@@ -817,7 +847,8 @@ use Gtk2;
         foreach (@{$self->{fields}})
         {
             push @{$self->{fieldsList}->{data}}, [$_->{label}];
-            $self->{maxId} = $_->{value} if $self->{maxId} < $_->{value};
+            $_->{value} =~ /([0-9]*)/;
+            $self->{maxId} = $1 if $self->{maxId} < $1;
         }
         $self->displayField(0);
     }
@@ -829,19 +860,28 @@ use Gtk2;
         $self->show_all;
         
         my $response = $self->run;
+        $self->savePrevious;
         $self->hide;
         return ($response eq 'ok');
     }
 
     sub getName
     {
-        # returns (collection name, full file name)
+        # returns (collection description, safe name, full file name)
         my $self = shift;
-        my $name = $self->{collectionName}->getValue;
-        my $file = GCUtils::getSafeFileName($name);
-        $file .= $GCModel::modelsSuffix;
-        $file = $ENV{GCS_DATA_HOME}.'/GCModels/'.$file;
-        return ($name, $file);
+        my $description = $self->{collectionName}->getValue;
+        my $name = GCUtils::getSafeFileName($description);
+        my $file = $ENV{GCS_DATA_HOME}.'/GCModels/'.$name.$GCModel::modelsSuffix;
+        return ($description, $name, $file);
+    }
+
+    sub savePrevious
+    {
+        my $self = shift;
+        foreach (keys %{$self->{params}})
+        {
+            $self->{fields}->[$self->{currentField}]->{$_} = $self->{params}->{$_}->getValue;
+        }
     }
 
     sub displayField
@@ -863,7 +903,7 @@ use Gtk2;
         return if ($newField < 0) || ($newField >= scalar @{$self->{fields}});
         ($self->{fields}->[$self->{currentField}], $self->{fields}->[$newField])
          = ($self->{fields}->[$newField], $self->{fields}->[$self->{currentField}]);
-        $self->initList;
+        $self->initFields;
         $self->displayField($newField);
     }
 
@@ -871,7 +911,7 @@ use Gtk2;
     {
         my $self = shift;
         $self->{maxId}++;
-        push (@{$self->{fields}}, {value => $self->{maxId}});
+        push (@{$self->{fields}}, {value => $self->{fieldsPrefix}.$self->{maxId}});
         push (@{$self->{fieldsList}->{data}}, []);
         $self->displayField(scalar(@{$self->{fields}}) - 1);
     }
@@ -881,16 +921,18 @@ use Gtk2;
         my ($proto, $parent, $list) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent,
-                                       $parent->{lang}->{ModelsSelect},
+                                       $parent->{lang}->{ModelSettings},
                                       );
         bless ($self, $class);
         $self->{parent} = $parent;
         
         $self->{fields} = [
-            {value => 'Perso1', label => 'Title', type => 'short text', group => 'Main'},
-            {value => 'Perso2', label => 'Description', type => 'long text', group => 'Main'},
-            {value => 'Perso3', label => 'Rating', type => 'number', min => 0, max => 10, group => 'Main'}
+            {value => 'GCSField1', label => 'Title', type => 'short text', group => 'Main'},
+            {value => 'GCSField2', label => 'Description', type => 'long text', group => 'Main'},
+            {value => 'GCSField3', label => 'Rating', type => 'number', min => 0, max => 10, group => 'Main'}
         ];
+        
+        $self->{fieldsPrefix} = 'GCSField';
         
         my $hboxCollectionName = new Gtk2::HBox(0,0);
         my $collectionNameLabel = new GCLabel($parent->{lang}->{ModelName});
@@ -912,6 +954,7 @@ use Gtk2;
         $self->{fieldsList}->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
             my @idx = $sl->get_selected_indices;
+            $self->savePrevious;
             $self->displayField($idx[0]);
         });
         
@@ -1019,7 +1062,7 @@ use Gtk2;
         $self->vbox->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
         $self->vbox->pack_start($notebook, 1, 1, 0);
 
-        $self->initList;
+        $self->initFields;
 
         return $self;
     }

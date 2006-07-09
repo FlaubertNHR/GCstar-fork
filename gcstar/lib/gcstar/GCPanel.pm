@@ -1021,7 +1021,8 @@ use strict;
     {
         my $self = shift;
         my $titleField = $self->{model}->{commonFields}->{title};
-        $self->{$titleField}->select_region(0, length($self->{$titleField}->get_text()));
+        #$self->{$titleField}->select_region(0, length($self->{$titleField}->getValue));
+        $self->{$titleField}->selectAll;
         $self->{$titleField}->grab_focus;
     }
 

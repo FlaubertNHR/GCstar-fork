@@ -32,7 +32,6 @@ use strict;
     
     sub expand
     {
-        my $self = shift;
     }
     
     sub getMainParent
@@ -48,6 +47,10 @@ use strict;
     {
         my $self = shift;
         return 0;
+    }
+
+    sub selectAll
+    {
     }
 }
 
@@ -170,6 +173,12 @@ use strict;
         my $self = shift;
         
         return $self->getValue eq '';
+    }
+    
+    sub selectAll
+    {
+        my $self = shift;
+        $self->select_region(0, length($self->getValue));
     }
     
     sub getValue
@@ -299,6 +308,12 @@ use strict;
         return $self->getValue eq '';
     }
     
+    sub selectAll
+    {
+        my $self = shift;
+        $self->entry->selectAll;
+    }
+
     sub getValue
     {
         my $self = shift;
@@ -419,6 +434,12 @@ use strict;
         return $self->get_text eq '';
     }
 
+    sub selectAll
+    {
+        my $self = shift;
+        $self->select_region(0, length($self->getValue));
+    }
+    
     sub getValue
     {
         my $self = shift;

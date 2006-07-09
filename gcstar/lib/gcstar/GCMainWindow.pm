@@ -654,6 +654,8 @@ use Gtk2;
         {
             return if ! $self->getDialog('Models')->show;
             $self->setCurrentModel($self->getDialog('Models')->model);
+            $self->editModel
+                if $self->{model}->isEmpty;
         }
 
         $self->{items}->clearList;
@@ -1065,17 +1067,17 @@ use Gtk2;
         if ($self->getDialog('ModelsSettings')->show)
         {
             my $file;
-            ($self->{model}->{collection}->{name}, $file) = $self->getDialog('ModelsSettings')->getName;
+            ($self->{model}->{collection}->{description}, $self->{model}->{collection}->{name}, $file)
+             = $self->getDialog('ModelsSettings')->getName;
 
             # TODO to be removed when managed
             $self->{model}->{collection}->{groups}->{group} = [{id => 'Main', label => 'Main'}];
             $self->{model}->{collection}->{options}->{fields} = {
-                                                id => 'Perso3',
-                                    			title => 'Perso1',
+                                                id => '',
+                                    			title => 'GCSField1',
                                       			cover => '',
                                     			url => '',
                                              };
-
 
             $self->{model}->setFields($self->getDialog('ModelsSettings')->{fields});
             $self->{model}->saveToFile($file);
