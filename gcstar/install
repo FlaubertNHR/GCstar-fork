@@ -61,7 +61,7 @@ our %lang;
 
 GCLang::loadLangs;
 (my $langCode = uc $ENV{LANG}) =~ s/(^.{2}).*$/$1/;
-$langCode = 'EN' if !$langCode;
+$langCode = 'EN' if !$langCode || !$GCLang::langs{$langCode};
 %lang = %{$GCLang::langs{$langCode}};
 
 our $type = 'graphic';
