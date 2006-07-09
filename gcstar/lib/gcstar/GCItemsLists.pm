@@ -774,7 +774,6 @@ use strict;
         
         $self->{defaultImage} = $parent->{defaultImage};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
-
         $self->clearCache;
         
         $self->set_policy ('automatic', 'automatic');
@@ -815,26 +814,13 @@ use strict;
                 $attribute = 'pixbuf';
                 $self->{imageIndex} = $col;
             }
-            elsif ($field eq $self->{rankField})
-            {
-                #if ($parent->{items}->{fieldsInfo}->{$field}->{type} eq 'number')
-                #{
-                #    push @columnsType, 'Glib::Int';
-                #}
-                #else
-                #{
-                    push @columnsType, 'Glib::String';
-                #}
-                $renderer = Gtk2::CellRendererText->new;
-                $attribute = 'text';
-                $self->{rankIndex} = $col;
-            }
             else
             {
-               push @columnsType, 'Glib::String';
-               $renderer = Gtk2::CellRendererText->new;
-               $attribute = 'text';
-               $self->{collectionIndex} = $col if ($field eq $self->{serieField});
+                push @columnsType, 'Glib::String';
+                $renderer = Gtk2::CellRendererText->new;
+                $attribute = 'text';
+                $self->{collectionIndex} = $col if ($field eq $self->{serieField});
+                $self->{rankIndex} = $col if ($field eq $self->{rankField});
             }
             $self->{columns}->{$field} = Gtk2::TreeViewColumn->new_with_attributes($title, $renderer, $attribute => $col);
             $self->{columns}->{$field}->set_resizable(1);
@@ -879,6 +865,7 @@ use strict;
         $self->{model} = new Gtk2::TreeStore(@columnsType);
         $self->{list} = Gtk2::TreeView->new_with_model($self->{model});
         $self->{list}->append_column($_) foreach (@{$self->{columnsArray}});
+        
         $self->{list}->set_name('GCItemsDetailsList');
         $self->{list}->set_headers_clickable(1);
         $self->{list}->set_rules_hint(1);
@@ -950,7 +937,8 @@ use strict;
         }
 
         $self->reset;
-        
+
+        $self->show_all;
         return $self;
     }
 
@@ -1002,7 +990,6 @@ use strict;
             $self->{isRankNumeric} = 0;
         }
         $self->{sortOrder} = $self->{parent}->{items}->{currentSortOrder};
-        
     }
 
     sub dropHandler
@@ -1152,7 +1139,6 @@ use strict;
                     # to be the new 1st
                     my $removedIdx = $self->convertIterToIdx($iter);
                     my $firstIdx = $self->convertIterToIdx($self->{model}->iter_children($parentIter));
-                    print "Comparing $removedIdx with $firstIdx\n";
                     if ($firstIdx == $removedIdx)
                     {
                         my $newIdx = $self->convertIterToIdx($self->{model}->iter_nth_child($parentIter, 1));
@@ -1257,6 +1243,7 @@ use strict;
     sub done
     {
         my $self = shift;
+
         $self->{list}->set_model($self->{model});
         # Add all the items without master
         if ($self->{generateMaster})
@@ -1546,7 +1533,7 @@ use strict;
 
         #Creating data;
         my @data = $self->createRowsData($info, $collection, $self->{nextItemIdx});
-                
+
         if ((!$collection) || (!$self->{groupItems}))
         {
             #Simple entry

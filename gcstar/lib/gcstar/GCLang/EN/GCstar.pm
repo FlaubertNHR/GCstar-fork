@@ -168,6 +168,7 @@ http://le-spektre.org',
 
         'ModelsSelect' => 'Select a collection type',
         'ModelsList' => 'Collection types',
+        'ModelName' => 'Name of the collection type:',
         'ModelFieldInformation' => 'Information',
         'ModelFieldName' => 'Label:',
         'ModelFieldType' => 'Type:',

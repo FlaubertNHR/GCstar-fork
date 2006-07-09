@@ -115,7 +115,7 @@ use GCExportImport;
     {
         my ($self, $suffix, $dir, $title) = @_;
         
-        (my $prefix = $title) =~ s/[^-a-zA-Z0-9_.]/_/g;
+        my $prefix = GCUtils::getSafeFileName($title);
         $prefix .= '_';
         return $self->{options}->{parent}->getUniqueImageFileName($suffix, $dir, $prefix);
     }

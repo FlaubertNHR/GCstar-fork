@@ -44,6 +44,14 @@ sub glob
     return glob "$pattern";
 }
 
+sub getSafeFileName
+{
+    my $file = shift;
+    
+    $file =~ s/[^-a-zA-Z0-9_.]/_/g;
+    return $file;
+}
+
 sub listNameToNumber
 {
     my $value = shift;

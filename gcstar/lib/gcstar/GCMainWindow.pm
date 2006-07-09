@@ -1064,21 +1064,23 @@ use Gtk2;
         # TODO Reinit the dialog from model
         if ($self->getDialog('ModelsSettings')->show)
         {
+            my $file;
+            ($self->{model}->{collection}->{name}, $file) = $self->getDialog('ModelsSettings')->getName;
+
             # TODO to be removed when managed
             $self->{model}->{collection}->{groups}->{group} = [{id => 'Main', label => 'Main'}];
-            $self->{model}->{collection}->{name} = 'GCPerso1';
             $self->{model}->{collection}->{options}->{fields} = {
-                                                id => '3',
-                                    			title => '1',
+                                                id => 'Perso3',
+                                    			title => 'Perso1',
                                       			cover => '',
                                     			url => '',
                                              };
 
 
             $self->{model}->setFields($self->getDialog('ModelsSettings')->{fields});
-            
-            
+            $self->{model}->saveToFile($file);
             $self->notifyModelChange;
+            $self->reloadList;
         }
     }
 

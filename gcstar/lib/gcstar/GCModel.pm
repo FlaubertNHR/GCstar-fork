@@ -25,6 +25,8 @@ package GCModel;
 use strict;
 use GCPlugins;
 
+our $modelsSuffix = '.gcm';
+
 {
     package GCModelLoader;
 
@@ -80,6 +82,23 @@ use GCPlugins;
         $self->initPanels;
     }
     
+    sub saveToFile
+    {
+        my ($self, $file) = @_;
+        
+        if (!open DATA, '>'.$file)
+        {
+            print "Could not save collection description in $file\n";
+            return 0;
+        }
+        print DATA '<collection>
+'.$self->toString.'
+</collection>';
+        close DATA;
+        
+        $self->{isInline} = 0;
+    }
+    
     sub setFields
     {
         my ($self, $fields) = @_;
@@ -111,6 +130,7 @@ use GCPlugins;
                                   KeyAttr => {'group' => '',
                                               'values' => 'id'
                                              });
+        return $xmlData;
     }
     
     sub loadPreferences
@@ -644,11 +664,12 @@ use GCPlugins;
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
+        mkdir $ENV{GCS_DATA_HOME}.'/GCModels/';
         my $self  = {
             parent => $parent,
             cache => {},
             modelsDirectories => [$ENV{GCS_DATA_HOME}.'/GCModels/', $ENV{GCS_LIB_DIR}.'/GCModels/'],
-            modelsSuffix => '.gcm',
+            modelsSuffix => $GCModel::modelsSuffix
         };
         bless $self, $class;
         return $self;
@@ -812,6 +833,17 @@ use Gtk2;
         return ($response eq 'ok');
     }
 
+    sub getName
+    {
+        # returns (collection name, full file name)
+        my $self = shift;
+        my $name = $self->{collectionName}->getValue;
+        my $file = GCUtils::getSafeFileName($name);
+        $file .= $GCModel::modelsSuffix;
+        $file = $ENV{GCS_DATA_HOME}.'/GCModels/'.$file;
+        return ($name, $file);
+    }
+
     sub displayField
     {
         my ($self, $idx) = @_;
@@ -855,10 +887,16 @@ use Gtk2;
         $self->{parent} = $parent;
         
         $self->{fields} = [
-            {value => '1', label => 'Title', type => 'short text', group => 'Main'},
-            {value => '2', label => 'Description', type => 'long text', group => 'Main'},
-            {value => '3', label => 'Rating', type => 'number', min => 0, max => 10, group => 'Main'}
+            {value => 'Perso1', label => 'Title', type => 'short text', group => 'Main'},
+            {value => 'Perso2', label => 'Description', type => 'long text', group => 'Main'},
+            {value => 'Perso3', label => 'Rating', type => 'number', min => 0, max => 10, group => 'Main'}
         ];
+        
+        my $hboxCollectionName = new Gtk2::HBox(0,0);
+        my $collectionNameLabel = new GCLabel($parent->{lang}->{ModelName});
+        $self->{collectionName} = new GCShortText;
+        $hboxCollectionName->pack_start($collectionNameLabel, 0, 0, $GCUtils::margin);
+        $hboxCollectionName->pack_start($self->{collectionName}, 1, 1, 0);
         
         my $notebook = new Gtk2::Notebook;
         $notebook->set_tab_pos('left');
@@ -978,6 +1016,7 @@ use Gtk2;
         $notebook->append_page($vboxOptions, 'Options');
         $notebook->append_page($vboxFilters, 'Filters');
 
+        $self->vbox->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
         $self->vbox->pack_start($notebook, 1, 1, 0);
 
         $self->initList;
