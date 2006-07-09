@@ -3,6 +3,13 @@ sur la page du projet sur Gna! :
 https://gna.org/projects/gcfilms/
 
 
+0.3
+
+	* L'installation ne s'exécutait pas quand une langue non supportée
+	  était utilisée.
+		(anomalie #6324)
+
+--------------------------------------------------------------------
 0.2
 
 	* Ajout de la gestion de jeux vidéos: GCgames.

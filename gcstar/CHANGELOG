@@ -2,6 +2,13 @@ Task and bugs number refer to items on Gna! project page:
 https://gna.org/projects/gcfilms/
 
 
+0.3
+
+	* Installer failed when an unsupported locale was used
+		(bug #6324)
+
+--------------------------------------------------------------------
+
 0.2
 
 	* Added Video games management: GCgames.
