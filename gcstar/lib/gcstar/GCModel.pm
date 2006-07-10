@@ -25,8 +25,11 @@ package GCModel;
 use strict;
 use GCPlugins;
 
+use Storable;
+
 our $modelsSuffix = '.gcm';
 our $autoId = 'GCSAutoId';
+our $autoField = 'GCSAuto';
 
 {
     package GCModelLoader;
@@ -46,6 +49,7 @@ our $autoId = 'GCSAutoId';
     {
         my $self = shift;
         my $xs = XML::Simple->new;
+        return if ! $self->{xmlString};
         $self->{collection} = $xs->XMLin($self->{xmlString},
                                          ForceArray => ['item', 'values', 'filter', 'panel', 'group'],
                                          KeyAttr => {'group' => '',
@@ -101,20 +105,19 @@ our $autoId = 'GCSAutoId';
     
     sub setFields
     {
-        my ($self, $fields) = @_;
+        my ($self, $fields, $hasLending) = @_;
         #Force panel generation
         delete $self->{collection}->{panels}->{panel};
         $self->{collection}->{fields}->{field} = $fields;
+        $self->{collection}->{fields}->{lending} = ($hasLending ? 'true' : 'false');
         $self->doInitialization;
     }
     
-    sub toString
+    sub getOriginalCollection
     {
-        my ($self, $root, $withPanel) = @_;
-        use Storable qw(dclone);
-        my $xs = XML::Simple->new;
+        my ($self, $withPanel) = @_;
         #First we clone our collection to do remove everything that have been auto-generated
-        my $collection = dclone $self->{collection};
+        my $collection = Storable::dclone($self->{collection});
         delete $collection->{panels} if ! $withPanel;
         if ($self->{hasLending})
         {
@@ -126,6 +129,14 @@ our $autoId = 'GCSAutoId';
             }
             delete $collection->{groups}->{group}->[(scalar @{$collection->{groups}->{group}}) - 1];
         }
+        return $collection;
+    }
+    
+    sub toString
+    {
+        my ($self, $root, $withPanel) = @_;
+        my $xs = XML::Simple->new;
+        my $collection = $self->getOriginalCollection($withPanel);
         my $xmlData = $xs->XMLout($collection,
                                   RootName => $root,
                                   KeyAttr => {'group' => '',
@@ -840,17 +851,52 @@ use Gtk2;
 
     sub initFields
     {
-        my $self = shift;
-    
+        my ($self, $fields) = @_;
+        
+        # A clone was already made by caller
+        #$self->{fields} = Storable::dclone($fields) if $fields;
+        $self->{fields} = $fields if $fields;
+
         @{$self->{fieldsList}->{data}} = ();
         $self->{maxId} = 0;
+        my $i = -1;
         foreach (@{$self->{fields}})
         {
+            $i++;
+            if ($_->{value} eq $GCModel::autoId)
+            {
+                delete $self->{fields}->[$i];
+                next;
+            }
             push @{$self->{fieldsList}->{data}}, [$_->{label}];
-            $_->{value} =~ /([0-9]*)/;
+            $_->{value} =~ /([0-9]+)$/;
             $self->{maxId} = $1 if $self->{maxId} < $1;
         }
-        $self->displayField(0);
+        $self->displayField(0) if scalar(@{$self->{fields}});
+    }
+
+    sub getGroups
+    {
+        my $self = shift;
+        my $groups = [];
+        my %alreadyPushed = ();
+        foreach (@{$self->{fields}})
+        {
+            push @$groups, {id => $_->{group}, label => $_->{group}}
+                if  $_->{group}
+                && !$alreadyPushed{$_->{group}};
+            $alreadyPushed{$_->{group}} = 1;
+        }
+        if (! scalar(@$groups))
+        {
+            push @$groups, {id => 'Main', label => 'OptionsMain'};
+        }
+        my $defaultGroup = $groups->[0]->{id};
+        foreach (@{$self->{fields}})
+        {
+            $_->{group} = $defaultGroup if ! $_->{group};
+        }        
+        return $groups;
     }
 
     sub show
@@ -860,7 +906,7 @@ use Gtk2;
         $self->show_all;
         
         my $response = $self->run;
-        $self->savePrevious;
+        $self->saveCurrent;
         $self->hide;
         return ($response eq 'ok');
     }
@@ -875,13 +921,22 @@ use Gtk2;
         return ($description, $name, $file);
     }
 
-    sub savePrevious
+    sub saveCurrent
     {
         my $self = shift;
+        return if $self->{currentField} < 0;
         foreach (keys %{$self->{params}})
         {
             $self->{fields}->[$self->{currentField}]->{$_} = $self->{params}->{$_}->getValue;
         }
+        $self->{params}->{group}->addHistory;
+    }
+
+    sub changeCurrentLabel
+    {
+        my $self = shift;
+        return if $self->{currentField} < 0;
+        $self->{fieldsList}->{data}->[$self->{currentField}]->[0] = $self->{params}->{label}->getValue;
     }
 
     sub displayField
@@ -894,6 +949,16 @@ use Gtk2;
             $self->{params}->{$_}->setValue($self->{fields}->[$idx]->{$_});
         }
         $self->{fieldsList}->select($idx);
+    }
+
+    sub clearForm
+    {
+        my $self = shift;
+        foreach (keys %{$self->{params}})
+        {
+            $self->{params}->{$_}->setValue('');
+        }
+        
     }
 
     sub moveDownUp
@@ -910,10 +975,113 @@ use Gtk2;
     sub addField
     {
         my $self = shift;
+        my $newLabel = 'New field';
+        $self->saveCurrent;
         $self->{maxId}++;
-        push (@{$self->{fields}}, {value => $self->{fieldsPrefix}.$self->{maxId}});
-        push (@{$self->{fieldsList}->{data}}, []);
-        $self->displayField(scalar(@{$self->{fields}}) - 1);
+        push (@{$self->{fields}}, {value => $self->{fieldsPrefix}.$self->{maxId},
+                                   label => $newLabel});
+        push (@{$self->{fieldsList}->{data}}, [$newLabel]);
+        my $nbFields = scalar(@{$self->{fields}});
+        if ($nbFields)
+        {
+            $self->{fieldsOptionsTable}->set_sensitive(1);
+            $self->checkFieldType;
+        }
+        $self->displayField($nbFields - 1);
+    }
+
+    sub removeCurrent
+    {
+        my $self = shift;
+        GCUtils::mySimpleListSplice($self->{fieldsList}, $self->{currentField}, 1);
+        splice(@{$self->{fields}}, $self->{currentField}, 1);
+        $self->{currentField}-- if $self->{currentField} >= scalar @{$self->{fields}};
+        if ($self->{currentField} < 0)
+        {
+            $self->clearForm;
+            $self->{fieldsOptionsTable}->set_sensitive(0);
+        }
+        else
+        {
+            $self->displayField($self->{currentField});
+        }
+    }
+
+    sub initCommonFields
+    {
+        my $self = shift;
+        
+        my @imgValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
+        my @txtValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
+        foreach (@{$self->{fields}})
+        {
+            my $value = {value => $_->{value}, displayed => $_->{label}};
+            if ($_->{type} eq 'image')
+            {
+                push @imgValues, $value;
+            }
+            else
+            {
+                push @txtValues, $value;
+            }
+        }
+        $self->{common}->{title}->setValues(\@txtValues);
+        $self->{common}->{id}->setValues(\@txtValues);
+        $self->{common}->{cover}->setValues(\@imgValues);
+    }
+
+    sub getIdField
+    {
+        my $self = shift;
+        my $value = $self->{common}->{id}->getValue;
+        $value = '' if $value eq $GCModel::autoField;
+        return $value;
+    }
+
+    sub getCoverField
+    {
+        my $self = shift;
+        my $value = $self->{common}->{cover}->getValue;
+        $value = '' if $value eq $GCModel::autoField;
+        return $value;
+    }
+
+    sub getTitleField
+    {
+        my $self = shift;
+        my $value = $self->{common}->{title}->getValue;
+        if ($value eq $GCModel::autoField)
+        {
+            # TODO We should filter to find the 1st suitable one
+            $value = $self->{fields}->[0]->{value};
+        }
+        return $value;
+    }
+
+    sub hasLending
+    {
+        my $self = shift;
+        
+        return $self->{hasLending}->getValue;
+    }
+
+    sub checkFieldType
+    {
+        my $self = shift;
+        
+        my $type = $self->{params}->{type}->getValue;
+        
+        my $sensitive = 0;
+        $sensitive = 1 if $type eq 'number';
+        $self->{minLabel}->set_sensitive($sensitive);
+        $self->{params}->{min}->set_sensitive($sensitive);
+        $self->{maxLabel}->set_sensitive($sensitive);
+        $self->{params}->{max}->set_sensitive($sensitive);
+        $sensitive = 0;
+        $sensitive = 1 if $type eq 'options';        
+        $self->{valuesListLabel}->set_sensitive($sensitive);
+        $self->{params}->{valuesList}->set_sensitive($sensitive);
+        $self->{valuesListLegend}->set_sensitive($sensitive);
     }
 
     sub new
@@ -926,12 +1094,9 @@ use Gtk2;
         bless ($self, $class);
         $self->{parent} = $parent;
         
-        $self->{fields} = [
-            {value => 'GCSField1', label => 'Title', type => 'short text', group => 'Main'},
-            {value => 'GCSField2', label => 'Description', type => 'long text', group => 'Main'},
-            {value => 'GCSField3', label => 'Rating', type => 'number', min => 0, max => 10, group => 'Main'}
-        ];
-        
+        # TODO Everything should be deactivated when there are no fields.
+
+        $self->{currentField} = -1;
         $self->{fieldsPrefix} = 'GCSField';
         
         my $hboxCollectionName = new Gtk2::HBox(0,0);
@@ -954,7 +1119,8 @@ use Gtk2;
         $self->{fieldsList}->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
             my @idx = $sl->get_selected_indices;
-            $self->savePrevious;
+            $self->changeCurrentLabel;
+            $self->saveCurrent;
             $self->displayField($idx[0]);
         });
         
@@ -994,13 +1160,17 @@ use Gtk2;
         $vboxMove->pack_start($toUp, 0, 0, $GCUtils::margin);
         $vboxMove->pack_start($toDown, 0, 0, $GCUtils::margin);
         
-        my $fieldsOptionsTable = new Gtk2::Table(10, 4);
-        $fieldsOptionsTable->set_row_spacings($GCUtils::halfMargin);
-        $fieldsOptionsTable->set_col_spacings($GCUtils::margin);
-        $fieldsOptionsTable->set_border_width($GCUtils::margin);
+        $self->{fieldsOptionsTable} = new Gtk2::Table(11, 4);
+        $self->{fieldsOptionsTable}->set_row_spacings($GCUtils::halfMargin);
+        $self->{fieldsOptionsTable}->set_col_spacings($GCUtils::margin);
+        $self->{fieldsOptionsTable}->set_border_width($GCUtils::margin);
 
         my $nameLabel = GCLabel->new($parent->{lang}->{ModelFieldName});
         $self->{params}->{label} = new GCShortText;
+        $self->{params}->{label}->signal_connect('focus-out-event' => sub {
+            $self->changeCurrentLabel;
+            return 0;
+        });
         my $typeLabel = GCLabel->new($parent->{lang}->{ModelFieldType});
         $self->{params}->{type} = new GCMenuList;
         $self->{params}->{type}->setValues([
@@ -1018,43 +1188,81 @@ use Gtk2;
                                     {value => 'url', displayed => $parent->{lang}->{ModelFieldTypeUrl}},
                                     {value => 'file', displayed => $parent->{lang}->{ModelFieldTypeFile}},
                                  ]);
+        $self->{params}->{type}->signal_connect('changed' => sub {
+            $self->checkFieldType;
+        });
         my $groupLabel = GCLabel->new($parent->{lang}->{ModelFieldGroup});
         $self->{params}->{group} = new GCHistoryText;
         my $informationLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldInformation});
-        $fieldsOptionsTable->attach($informationLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($nameLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($self->{params}->{label}, 3, 4, 1, 2, ['expand', 'fill'], 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($typeLabel, 2, 3, 2, 3, 'fill', 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($self->{params}->{type}, 3, 4, 2, 3, ['expand', 'fill'], 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($groupLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($self->{params}->{group}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($informationLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($nameLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{label}, 3, 4, 1, 2, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($typeLabel, 2, 3, 2, 3, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{type}, 3, 4, 2, 3, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($groupLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{group}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);  
         
         my $initLabel = GCLabel->new($parent->{lang}->{ModelFieldInit});
         $self->{params}->{init} = new GCShortText;
-        my $minLabel = GCLabel->new($parent->{lang}->{ModelFieldMin});
+        $self->{minLabel} = GCLabel->new($parent->{lang}->{ModelFieldMin});
         $self->{params}->{min} = new GCShortText;
-        my $maxLabel = GCLabel->new($parent->{lang}->{ModelFieldMax});
+        $self->{maxLabel} = GCLabel->new($parent->{lang}->{ModelFieldMax});
         $self->{params}->{max} = new GCShortText;
-        my $valuesListLabel = GCLabel->new($parent->{lang}->{ModelFieldList});
+        $self->{valuesListLabel} = GCLabel->new($parent->{lang}->{ModelFieldList});
         $self->{params}->{valuesList} = new GCShortText;
+        $self->{valuesListLegend} = GCLabel->new($parent->{lang}->{ModelFieldListLegend});
         my $valuesLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldValues});
-        $fieldsOptionsTable->attach($valuesLabel, 0, 4, 5, 6, 'fill', 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($initLabel, 2, 3, 6, 7, 'fill', 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($self->{params}->{init}, 3, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($minLabel, 2, 3, 7, 8, 'fill', 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($self->{params}->{min}, 3, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($maxLabel, 2, 3, 8, 9, 'fill', 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($self->{params}->{max}, 3, 4, 8, 9, ['expand', 'fill'], 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($valuesListLabel, 2, 3, 9, 10, 'fill', 'fill', 0, 0);  
-        $fieldsOptionsTable->attach($self->{params}->{valuesList}, 3, 4, 9, 10, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 4, 5, 6, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($initLabel, 2, 3, 6, 7, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{init}, 3, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{minLabel}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{min}, 3, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{maxLabel}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{max}, 3, 4, 8, 9, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{valuesList}, 3, 4, 9, 10, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 4, 10, 11, ['expand', 'fill'], 'fill', 0, 0);  
         
         my $hboxFields = new Gtk2::HBox(0,0);
         $hboxFields->set_border_width($GCUtils::margin);
         $hboxFields->pack_start($vboxFieldsList, 0, 0, 0);
         $hboxFields->pack_start($vboxMove, 0, 0, $GCUtils::halfMargin);
-        $hboxFields->pack_start($fieldsOptionsTable, 1, 1, $GCUtils::halfMargin);
+        $hboxFields->pack_start($self->{fieldsOptionsTable}, 1, 1, $GCUtils::halfMargin);
         $vboxFields->pack_start($hboxFields, 1, 1, 0);
 
+
+        my $optionsTable = new Gtk2::Table(7, 4);
+        $optionsTable->set_row_spacings($GCUtils::halfMargin);
+        $optionsTable->set_col_spacings($GCUtils::margin);
+        $optionsTable->set_border_width($GCUtils::margin);
+
+        my $titleFieldLabel = GCLabel->new($parent->{lang}->{ModelOptionsFieldsTitle});
+        $self->{common}->{title} = new GCMenuList;
+        my $coverFieldLabel = GCLabel->new($parent->{lang}->{ModelOptionsFieldsCover});
+        $self->{common}->{cover} = new GCMenuList;
+        my $idFieldLabel = GCLabel->new($parent->{lang}->{ModelOptionsFieldsId});
+        $self->{common}->{id} = new GCMenuList;
+        $self->{hasLending} = new GCCheckBox($parent->{lang}->{ModelCollectionSettingsLending});
+
+        my $commonFieldsLabel = new GCHeaderLabel($parent->{lang}->{ModelOptionsFields});
+        $optionsTable->attach($commonFieldsLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
+        $optionsTable->attach($titleFieldLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
+        $optionsTable->attach($self->{common}->{title}, 3, 4, 1, 2, ['expand', 'fill'], 'fill', 0, 0);
+        $optionsTable->attach($coverFieldLabel, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
+        $optionsTable->attach($self->{common}->{cover}, 3, 4, 2, 3, ['expand', 'fill'], 'fill', 0, 0);
+        $optionsTable->attach($idFieldLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
+        $optionsTable->attach($self->{common}->{id}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);
+        my $collectionSettingsLabel = new GCHeaderLabel($parent->{lang}->{ModelCollectionSettings});
+        $optionsTable->attach($collectionSettingsLabel, 0, 4, 5, 6, 'fill', 'fill', 0, 0);
+        $optionsTable->attach($self->{hasLending}, 2, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);
+
+        $vboxOptions->pack_start($optionsTable, 1, 1, 0);
+
+        $notebook->signal_connect('switch-page' => sub {
+            my ($widget, $pointer, $number) = @_;
+            $self->saveCurrent;
+            $self->initCommonFields if $number == 1;
+        });
         $notebook->append_page($vboxFields, 'Fields');
         $notebook->append_page($vboxOptions, 'Options');
         $notebook->append_page($vboxFilters, 'Filters');
@@ -1062,7 +1270,9 @@ use Gtk2;
         $self->vbox->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
         $self->vbox->pack_start($notebook, 1, 1, 0);
 
-        $self->initFields;
+        $self->{fieldsOptionsTable}->set_sensitive(0);
+
+        #$self->initFields;
 
         return $self;
     }

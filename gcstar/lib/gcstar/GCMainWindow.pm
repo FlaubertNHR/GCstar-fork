@@ -1064,23 +1064,24 @@ use Gtk2;
     {
         my $self = shift;
         # TODO Reinit the dialog from model
-        if ($self->getDialog('ModelsSettings')->show)
+        my $dialog = $self->getDialog('ModelsSettings');
+        $dialog->initFields($self->{model}->getOriginalCollection->{fields}->{field});
+        if ($dialog->show)
         {
             my $file;
             ($self->{model}->{collection}->{description}, $self->{model}->{collection}->{name}, $file)
-             = $self->getDialog('ModelsSettings')->getName;
+             = $dialog->getName;
 
-            # TODO to be removed when managed
-            $self->{model}->{collection}->{groups}->{group} = [{id => 'Main', label => 'Main'}];
             $self->{model}->{collection}->{options}->{fields} = {
-                                                id => '',
-                                    			title => 'GCSField1',
-                                      			cover => '',
-                                    			url => '',
+                                                id => $dialog->getIdField,
+                                    			title => $dialog->getTitleField,
+                                      			cover => $dialog->getCoverField
                                              };
 
-            $self->{model}->setFields($self->getDialog('ModelsSettings')->{fields});
-            $self->{model}->saveToFile($file);
+            $self->{model}->{collection}->{groups}->{group} = $dialog->getGroups;
+            $self->{model}->setFields($dialog->{fields}, $dialog->hasLending);
+            $self->{model}->saveToFile($file)
+                if $self->{model}->{collection}->{name};
             $self->notifyModelChange;
             $self->reloadList;
         }

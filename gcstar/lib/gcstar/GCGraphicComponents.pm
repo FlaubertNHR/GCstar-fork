@@ -1748,8 +1748,9 @@ use strict;
     {
         my ($proto, $label) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($label);
+        my $self  = $class->SUPER::new;
         bless ($self, $class);
+        $self->set_markup($label);
         $self->set_alignment(0,0.5);
         return $self;
     }
