@@ -24,6 +24,12 @@ package GCData;
 
 use strict;
 
+our $collectionTag = 'collection';
+our $inlineCollectionTag = 'collectionInlineDescription';
+our $preferencesTag = 'preferences';
+our $inlinePreferencesTag = 'collectionInlinePreferences';
+
+
 {
     package GCItems;
     
@@ -265,7 +271,9 @@ use strict;
 
         my $filtered = 1;
 
-        $self->{filterSearch}->setFilter($filter, $parameter, $self->{model}->getFilterType($filter));
+        $self->{filterSearch}->setFilter($filter, $parameter,
+                                         $self->{model}->getFilterType($filter),
+                                         $self->{model});
 
         $self->filter;
         $self->reloadList($self->{parent}, 1, $filtered);
@@ -278,7 +286,9 @@ use strict;
         my ($self, $info) = @_;
         
         $self->{filterSearch}->clear;
-        $self->{filterSearch}->setFilter($_, $info->{$_}, $self->{model}->getFilterType($_))
+        $self->{filterSearch}->setFilter($_, $info->{$_},
+                                         $self->{model}->getFilterType($_),
+                                         $self->{model})
             foreach (keys %$info);
 
         $self->filter;
@@ -300,6 +310,7 @@ use strict;
 
         my %tmpMap = {};        
         my $i;
+        $self->{filterSearch}->setModel($self->{model});
         for ($i = 0; $i < $self->{nbItems}; $i++)
         {
             my $id = $self->{itemArray}[$i]->{$self->{model}->{commonFields}->{id}};
@@ -1025,6 +1036,8 @@ use strict;
                 $globalInstance = $self;
                 $self->{inlineModel} = '';
                 $self->{captureModel} = 0;
+                $self->{inlinePreferences} = '';
+                $self->{capturePReferences} = 0;
                 my $parser = XML::Parser->new(Style => 'Stream');
                 $parser->parsefile($file);
             }
@@ -1042,7 +1055,6 @@ use strict;
     
             $self->{parent}->setCurrentModel($collection->{type});
             my $field;
-    
     
             for my $item(@{$collection->{item}})
             {
@@ -1111,10 +1123,12 @@ use strict;
                          };
                          
         my $xmlModel = '';
+        my $xmlPreferences = '';
         my $collectionType;
         if ($self->{model}->{isInline})
         {
-            $xmlModel = $self->{model}->toString('collectionInlineDescription');
+            $xmlModel = $self->{model}->toString($GCData::inlineCollectionTag);
+            $xmlPreferences = $self->{model}->{preferences}->toXmlString;
             $collectionType = 'inline';
         }
         else
@@ -1128,11 +1142,13 @@ use strict;
         printf DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="%s" items="%d">
 %s
+%s
 %s</collection>
 ',
                     $collectionType,
                     $self->{nbItems},
                     $xmlModel,
+                    $xmlPreferences,
                     $xmlData;
 
 
@@ -1175,12 +1191,22 @@ use strict;
             $self->{inlineModel} .= "<$tag".HashToXMLString(%_).'>';
             return;
         }
-        if ($tag eq 'collectionInlineDescription')
+        elsif ($self->{capturePreferences})
+        {
+            $self->{inlinePreferences} .= "<$tag".HashToXMLString(%_).'>';
+            return;
+        }
+        if ($tag eq $GCData::inlineCollectionTag)
         {
             $self->{captureModel} = 1;
             $self->{inlineModel} = '<collection'.HashToXMLString(%_).">\n";
         }
-        elsif ($tag eq 'collection')
+        elsif ($tag eq $GCData::inlinePreferencesTag)
+        {
+            $self->{capturePreferences} = 1;
+            $self->{inlinePreferences} = '<preferences'.HashToXMLString(%_).">\n";
+        }
+        elsif ($tag eq $GCData::collectionTag)
         {
             $self->{informations}->{count} = $_{items};
             $self->{splash}->setItemsTotal($self->{informations}->{count})
@@ -1222,11 +1248,19 @@ use strict;
     {
         my ($expat, $tag) = @_;
         my $self = $globalInstance;
-        if ($tag eq 'collectionInlineDescription')
+        if ($tag eq $GCData::inlineCollectionTag)
         {
             $self->{captureModel} = 0;
-            $self->{inlineModel} .= '</collection>';
-            $self->{parent}->setCurrentModelFromInline($self);
+            $self->{inlineModel} .= '</'.$GCData::collectionTag.'>';
+            $self->{parent}->setCurrentModelFromInline($self)
+                if $self->{inlinePreferences};
+        }
+        elsif ($tag eq $GCData::inlinePreferencesTag)
+        {
+            $self->{capturePreferences} = 0;
+            $self->{inlinePreferences} .= '</'.$GCData::preferencesTag.'>';
+            $self->{parent}->setCurrentModelFromInline($self)
+                if $self->{inlineModel};
         }
         elsif ($tag eq 'item')
         {
@@ -1252,6 +1286,10 @@ use strict;
         {
             $self->{inlineModel} .= "</$tag>\n";
         }
+        elsif ($self->{capturePreferences})
+        {
+            $self->{inlinePreferences} .= "</$tag>\n";
+        }
     }
 
     sub Text
@@ -1261,6 +1299,10 @@ use strict;
         if ($self->{captureModel})
         {
             $self->{inlineModel} .= $_;
+        }
+        elsif ($self->{capturePreferences})
+        {
+            $self->{inlinePreferences} .= $_;
         }
         elsif ($self->{inCol})
         {

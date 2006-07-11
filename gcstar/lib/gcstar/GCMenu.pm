@@ -156,7 +156,6 @@ use strict;
     sub createFilters
     {
         my ($self, $model, $fieldsInfo) = @_;
-
         foreach (@{$self->{existingFilters}})
         {
             $self->{menuDisplay}->remove($_);
@@ -164,6 +163,7 @@ use strict;
         
         $self->{existingFilters} = [];
         $self->{existingFiltersMenu} = [];
+        $self->{dynamicFilters} = {};
         $self->{model} = $model;
         $self->{fieldsInfo} = $fieldsInfo;
         $self->{filtersInfo} = {};
@@ -286,7 +286,6 @@ use strict;
         my ($self, $field) = @_;
 
         return if ! exists $self->{dynamicFilters}->{$field};
-        
         $self->{deactivated} = 1;
         my $values = $self->{parent}->{panel}->getValues($field);
         $values = $values->[0] if ref($values->[0]) eq 'ARRAY';
@@ -712,6 +711,7 @@ use strict;
         foreach (@{$model->{fieldsNames}})
         {
             next if $model->{fieldsInfo}->{$_}->{type} eq 'image';
+            next if ! $model->{fieldsInfo}->{$_}->{displayed};
             push @{$self->{fields}}, $_;
             my $label = $model->{fieldsInfo}->{$_}->{displayed};
             my $item = Gtk2::MenuItem->new_with_label($label);

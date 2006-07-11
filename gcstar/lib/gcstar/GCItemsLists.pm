@@ -781,7 +781,7 @@ use strict;
 
         $self->{preferences} = $parent->{model}->{preferences};
         $self->{preferences}->details($self->{titleField})
-            if ! $self->{preferences}->exists('details');
+            if ! $self->{preferences}->details;
         my @tmpArray = split m/\|/, $self->{preferences}->details;
         $self->{fieldsArray} = \@tmpArray;
         

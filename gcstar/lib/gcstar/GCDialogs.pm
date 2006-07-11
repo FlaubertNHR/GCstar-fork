@@ -925,7 +925,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         while (my ($key, $value) = each %{$model->{fieldsInfo}})
         {
             next if !$value->{displayed};
-            my $displayed = $model->getDisplayedText($groups->{$value->{group}}->{label})
+            my $displayed = $groups->{$value->{group}}->{displayed}
                           . $model->getDisplayedText('Separator')
                           . $value->{displayed};
             $self->{fieldNameToId}->{$displayed} = $key;

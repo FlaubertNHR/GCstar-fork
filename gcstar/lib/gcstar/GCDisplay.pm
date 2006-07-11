@@ -172,24 +172,9 @@ my $firstYear = 1895;
         }
     }
     
-    sub getPreProcessFunction
-    {
-        my ($self, $type) = @_;
-        
-        my ($comparison, $numeric, $preProcess) = @$type;
-        if (!$preProcess)
-        {
-            return undef;
-        }
-        else
-        {
-            return $preProcess;
-        }
-    }    
-    
     sub setFilter
     {
-        my ($self, $filter, $value, $type) = @_;
+        my ($self, $filter, $value, $type, $model) = @_;
         if (!$filter)
         {
             $self->clear;
@@ -202,12 +187,28 @@ my $firstYear = 1895;
         else
         {
             $self->{cleared} = 0;
+            my $preprocess = $type->[2];
+            if (!$preprocess)
+            {
+                my $fieldType = $model->{fieldsInfo}->{$filter}->{type};
+                $preprocess = ($fieldType eq 'single list') ? 'singleList'
+                            : ($fieldType eq 'double list') ? 'doubleList'
+                            : ($fieldType =~ /list$/) ? 'singleList'
+                            : '';
+            }
             $self->{info}->{$filter} = {
                                         value => $value,
                                         comp => $self->getComparisonFunction($type),
-                                        preprocess => $type->[2]
+                                        preprocess => $preprocess
                                        };
         }
+    }
+
+    sub setModel
+    {
+        my ($self, $model) = @_;
+        
+        $self->{model} = $model;
     }
 
     sub test
@@ -220,7 +221,10 @@ my $firstYear = 1895;
             if ($self->{info}->{$field}->{preprocess})
             {
                 my $preProcess = 'GCPreProcess::'.$self->{info}->{$field}->{preprocess};
-                eval "\$value = $preProcess(\"$value\")";
+                eval {
+                    no strict qw/refs/;
+                    $value = $preProcess->($value);
+                };
             }
             return 0 if $self->{info}->{$field}
                      && ! $self->{info}->{$field}->{comp}->($value, $self->{info}->{$field}->{value});

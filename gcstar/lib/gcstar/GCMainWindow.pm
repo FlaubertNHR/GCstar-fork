@@ -653,7 +653,7 @@ use Gtk2;
         else
         {
             return if ! $self->getDialog('Models')->show;
-            $self->setCurrentModel($self->getDialog('Models')->model);
+            $self->setCurrentModel($self->getDialog('Models')->getModel);
             $self->editModel
                 if $self->{model}->isEmpty;
         }
@@ -929,7 +929,7 @@ use Gtk2;
         elsif ($name eq 'Models')
         {
             $self->{ModelsDialog} = new GCModelsDialog($self,
-                                                       $self->{modelsFactory}->getAllModels)
+                                                       $self->{modelsFactory})
                 if ! $self->{ModelsDialog};
         }
         else
@@ -1063,22 +1063,27 @@ use Gtk2;
     sub editModel
     {
         my $self = shift;
-        # TODO Reinit the dialog from model
+
         my $dialog = $self->getDialog('ModelsSettings');
-        $dialog->initFields($self->{model}->getOriginalCollection->{fields}->{field});
+        $dialog->setDescription($self->{model}->getDescription);
+        $dialog->initFields($self->{model}->getOriginalCollection->{fields}->{field},
+                            $self->{model}->getGroups,
+                            $self->{model}->getCommonFields,
+                            $self->{model}->{hasLending});
         if ($dialog->show)
         {
             my $file;
             ($self->{model}->{collection}->{description}, $self->{model}->{collection}->{name}, $file)
              = $dialog->getName;
 
-            $self->{model}->{collection}->{options}->{fields} = {
-                                                id => $dialog->getIdField,
-                                    			title => $dialog->getTitleField,
-                                      			cover => $dialog->getCoverField
-                                             };
+            $self->{model}->setOptions($dialog->getIdField,
+                                       $dialog->getTitleField,
+                                       $dialog->getCoverField,
+                                       'no.png'
+                                      );
 
-            $self->{model}->{collection}->{groups}->{group} = $dialog->getGroups;
+            #$self->{model}->setDefaultImage('no.png');
+            $self->{model}->setGroups($dialog->getGroups);
             $self->{model}->setFields($dialog->{fields}, $dialog->hasLending);
             $self->{model}->saveToFile($file)
                 if $self->{model}->{collection}->{name};
@@ -1270,7 +1275,8 @@ use Gtk2;
         {
             $filterSearch->setFilter($filter->{field},
                                      $filter->{value},
-                                     [$filter->{comparison}, $filter->{numeric}]);
+                                     [$filter->{comparison}, $filter->{numeric}],
+                                     $self->{model});
         }
 
         foreach (@{$self->{items}->{itemArray}})

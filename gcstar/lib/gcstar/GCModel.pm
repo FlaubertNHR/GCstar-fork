@@ -30,6 +30,7 @@ use Storable;
 our $modelsSuffix = '.gcm';
 our $autoId = 'GCSAutoId';
 our $autoField = 'GCSAuto';
+our $initDefault = 'DefaultNewItem';
 
 {
     package GCModelLoader;
@@ -99,7 +100,6 @@ our $autoField = 'GCSAuto';
         }
         print DATA $self->toString('collection', 1);
         close DATA;
-        
         $self->{isInline} = 0;
     }
     
@@ -111,6 +111,31 @@ our $autoField = 'GCSAuto';
         $self->{collection}->{fields}->{field} = $fields;
         $self->{collection}->{fields}->{lending} = ($hasLending ? 'true' : 'false');
         $self->doInitialization;
+    }
+    
+    sub setGroups
+    {
+        my ($self, $groups) = @_;
+        
+        $self->{collection}->{groups}->{group} = $groups;
+    }
+    
+    sub setOptions
+    {
+        my ($self, $id, $title, $cover, $defaultImage) = @_;
+        $self->{collection}->{options}->{fields} = {
+            id => $id,
+            title => $title,
+            cover => $cover
+        };
+        $self->{collection}->{options}->{defaults}->{image} = $defaultImage;
+    }
+    
+    sub getCommonFields
+    {
+        my $self = shift;
+        
+        return $self->{collection}->{options}->{fields};
     }
     
     sub getOriginalCollection
@@ -148,22 +173,25 @@ our $autoField = 'GCSAuto';
     sub loadPreferences
     {
         my $self = shift;
-        $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$self->getName.'.conf';
-        $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
+        if (! $self->{isInline})
+        {
+            $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$self->getName.'.conf';
+            $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
+        }
     }
 
     sub setDefaults
     {
         my $self = shift;
         
-        $self->{fieldsInfo}->{$self->{commonFields}->{title}}->{init} = 'DefaultNewItem'
+        $self->{fieldsInfo}->{$self->{commonFields}->{title}}->{init} = $GCModel::initDefault
             if ! $self->{fieldsInfo}->{$self->{commonFields}->{title}}->{init};
         
         $self->{model}->{options}->{defaults}->{mastertype} = 'generated'
             if ! exists $self->{model}->{options}->{defaults}->{mastertype};
         $self->{model}->{options}->{defaults}->{orderby} = $self->{commonFields}->{title}
             if ! exists $self->{model}->{options}->{defaults}->{orderby};
-            
+
         $self->{preferences}->groupBy($self->{options}->{defaults}->{groupby})
             if ! $self->{preferences}->exists('groupBy');
         $self->{preferences}->masterType($self->{options}->{defaults}->{mastertype})
@@ -177,6 +205,13 @@ our $autoField = 'GCSAuto';
         my $self = shift;
         
         return (!$self->{fields} || ((scalar @{$self->{fields}}) == 0));
+    }
+
+    sub isPersonal
+    {
+        my $self = shift;
+        
+        return ($self->{isInline} || $self->{isPersonal});
     }
 
     sub initFields
@@ -485,8 +520,9 @@ our $autoField = 'GCSAuto';
             foreach (@{$self->{groups}})
             {
                 $self->{groupsHash}->{$_->{id}} = {
-                                                      'id' => $_->{id},
-                                                      'label' => $_->{label}
+                                                      id => $_->{id},
+                                                      label => $_->{label},
+                                                      displayed => $self->getDisplayedText($_->{label})
                                                   };
             }
         }
@@ -552,8 +588,17 @@ our $autoField = 'GCSAuto';
         }
         else
         {
-            push @result, {displayed => $self->getDisplayedText($_->{displayed}), value => $_->{content}}
-               foreach (@{$self->{collection}->{options}->{'values'}->{$id}->{value}});
+            if ($id =~ /,/)
+            {
+                # If it contains a comma, it needs no translation (used by user-defined collections)
+                push @result, {displayed => $_, value => $_}
+                   foreach (split /\s*,\s*/, $id);
+            }
+            else
+            {
+                push @result, {displayed => $self->getDisplayedText($_->{displayed}), value => $_->{content}}
+                   foreach (@{$self->{collection}->{options}->{'values'}->{$id}->{value}});
+            }
         }
         return \@result;
     }
@@ -659,8 +704,8 @@ our $autoField = 'GCSAuto';
         my $class = ref($proto) || $proto;
         my $self  = {parent => $parent};
         bless $self, $class;
-        $self->load($file);
         $self->{isInline} = 0;
+        $self->load($file);
         return $self;
     }
 
@@ -670,9 +715,10 @@ our $autoField = 'GCSAuto';
         my $class = ref($proto) || $proto;
         my $self  = {parent => $parent};
         bless $self, $class;
+        $self->{isInline} = 1;
         $self->{xmlString} = $container->{inlineModel};
+        $self->{preferences} = GCOptionLoader->newFromXmlString($container->{inlinePreferences});
         $self->loadFromString;
-        $self->{isInline} = 1;        
         return $self;
     }
     
@@ -682,16 +728,18 @@ our $autoField = 'GCSAuto';
         my $class = ref($proto) || $proto;
         my $self  = {parent => $parent};
         bless $self, $class;
+        $self->{isInline} = 1;
         $self->{xmlString} = '<collection><options/><groups/><fields lending="false"/></collection>';
+        $self->{preferences} = GCOptionLoader->newFromXmlString('');
         $self->loadFromString;
-        $self->{isInline} = 1;        
         return $self;
     }
     
     sub save
     {
         my $self = shift;
-        $self->{preferences}->save;
+        $self->{preferences}->save
+            if ! $self->{isInline};
     }
 }
 
@@ -709,9 +757,13 @@ our $autoField = 'GCSAuto';
         my $self  = {
             parent => $parent,
             cache => {},
-            modelsDirectories => [$ENV{GCS_DATA_HOME}.'/GCModels/', $ENV{GCS_LIB_DIR}.'/GCModels/'],
+            persoDirectory => $ENV{GCS_DATA_HOME}.'/GCModels/',
+            defaultDirectory => $ENV{GCS_LIB_DIR}.'/GCModels/',
             modelsSuffix => $GCModel::modelsSuffix
         };
+        
+        $self->{modelsDirectories} = [$self->{persoDirectory}, $self->{defaultDirectory}],
+        
         bless $self, $class;
         return $self;
     }
@@ -730,10 +782,33 @@ our $autoField = 'GCSAuto';
                     if $file !~ /$self->{modelsSuffix}$/;
                 next if ! -e $file;
                 $self->{cache}->{$name} = GCModelLoader->new($self->{parent}, $file);
+                $self->{cache}->{$name}->{isPersonal} = 1 if $dir eq $self->{persoDirectory}
             }
         }
             
         return $self->{cache}->{$name};
+    }
+
+    sub getInfoFromFile
+    {
+        my ($self, $file) = @_;
+        my $result;
+        open DATA, $file;
+        
+        while (<DATA>)
+        {
+            if ($_ =~ /<collection description="([^"]*?)".*?name="([^"]*?)"/)
+            {
+                $result = {
+                            description => $1,
+                            name => $2
+                };
+                last;
+            }
+        }
+        
+        close DATA;
+        return $result;
     }
 
     sub getAllModels
@@ -752,6 +827,42 @@ our $autoField = 'GCSAuto';
         }
         return \@results;
     }
+    
+    sub getPersonalModels
+    {
+        my $self = shift;
+        
+        #Results is [ {name => '', description => ''} ]
+        # name could be used with getModel
+        
+        my @results;
+
+        foreach (glob $self->{persoDirectory}.'*'.$self->{modelsSuffix})
+        {
+            my $info = $self->getInfoFromFile($_);
+            next if (! $info->{description}) || (! $info->{name});
+            push @results, $info;
+        }
+        return \@results;
+    }
+
+    sub getDefaultModels
+    {
+        my $self = shift;
+        
+        #Results is [ {name => '', description => ''} ]
+        # name could be used with getModel
+        
+        my @results;
+
+        foreach (glob $self->{defaultDirectory}.'*'.$self->{modelsSuffix})
+        {
+            my $model = $self->getModel(basename($_));
+            push @results, {name => $model->getName,
+                            description => $model->getDescription};
+        }
+        return \@results;
+    }
 }
 
 use Gtk2;
@@ -759,29 +870,58 @@ use Gtk2;
 {
     package GCModelsDialog;
 
-    use base "Gtk2::Dialog";
+    use base "GCModalDialog";
 
     sub show
     {
         my $self = shift;
+        
+        $self->setModelsList;
+        
         $self->SUPER::show();
         $self->show_all;
         
         my $result = 0;
-        my $response = $self->run;
         $self->{model} = undef;
-        if ($response eq 'ok')
+        $self->{gotKey} = 0;
+        while (1)
         {
-            $result = 1;
-            my $idx = ($self->{modelsList}->get_selected_indices)[0];
-            if ($idx == 0)
+            my $response = $self->run;
+            if ($response eq 'ok')
             {
-                $self->{model} = GCModelLoader->newEmpty($self->{parent});
+                $result = 1;
+                my $path = ($self->{modelsList}->get_cursor)[0];
+                my @indices = $path->get_indices;
+                if ($indices[0] == 0)
+                {
+                    $self->{model} = GCModelLoader->newEmpty($self->{parent});
+                }
+                else
+                {
+                    if (!exists $indices[1])
+                    {
+                        if ($self->{gotKey})
+                        {
+                            # We expand/collapse row if called by a pressed key
+                            if ($self->{modelsList}->row_expanded($path))
+                            {
+                                $self->{modelsList}->collapse_row($path)
+                            }
+                            else
+                            {
+                                $self->{modelsList}->expand_row($path, 0)
+                            }
+                            $self->{gotKey} = 0;
+                        }
+                        $self->{modelsList}->grab_focus;
+                        next;
+                    }
+                    my $name = (($indices[0] == 1) ? 
+                        $self->{persoList}->[$indices[1]]->{name} : $self->{defaultList}->[$indices[1]]->{name});
+                    $self->{model} = $self->{factory}->getModel($name);
+                }
             }
-            else
-            {
-                $self->{model} = $self->{currentModelsList}->[$idx - 1];
-            }
+            last;
         }
         $self->hide;
         return $result;
@@ -789,22 +929,23 @@ use Gtk2;
 
     sub new
     {
-        my ($proto, $parent, $list) = @_;
+        my ($proto, $parent, $factory) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent->{lang}->{ModelsSelect},
-                  $parent,
-                  [qw/modal destroy-with-parent/],
-                  @GCDialogs::okCancelButtons
-                  );
+        my $self  = $class->SUPER::new($parent, $parent->{lang}->{ModelsSelect});
         
         bless ($self, $class);
-        
         $self->{parent} = $parent;
 
-        $self->{modelsList} = new Gtk2::SimpleList($parent->{lang}->{ModelsList} => "text");
-        $self->{modelsList}->signal_connect(row_activated => sub {
-            $self->response('ok');
-        });
+        my $column = Gtk2::TreeViewColumn->new_with_attributes('', Gtk2::CellRendererText->new, 
+                                                               'text' => 0);
+        $self->{modelsModel} = new Gtk2::TreeStore('Glib::String');
+        $self->{modelsList} = Gtk2::TreeView->new_with_model($self->{modelsModel});
+        $self->{modelsList}->append_column($column);
+        $self->{modelsList}->set_headers_visible(0);
+        $self->{modelsList}->signal_connect ('row-activated' => sub {
+             $self->{gotKey} = 1;
+             $self->response('ok');
+        });        
 
         my $scrollPanelList = new Gtk2::ScrolledWindow;
         $scrollPanelList->set_border_width(5);
@@ -814,31 +955,47 @@ use Gtk2;
 
         $self->vbox->pack_start($scrollPanelList, 1, 1, 10);
         
-        $self->setModelsList($list);
+        $self->{factory} = $factory;
         $self->set_default_size(300,350);
         
         return $self;
     }
 
-    sub model
+    sub getModel
     {
         my $self = shift;
-    
+
         return $self->{model};
     }
 
     sub setModelsList
     {
-        my ($self, $list) = @_;
+        my $self = shift;
+        $self->{modelsModel}->clear;
 
-        $self->{currentModelsList} = $list;
+        my $iter = $self->{modelsModel}->append(undef);
+        $self->{modelsModel}->set($iter, (0 => $self->{parent}->{lang}->{ModelNewType}));
 
-        my @newData = ($self->{parent}->{lang}->{ModelNewType});
-        foreach (@$list)
+        my $persoIter = $self->{modelsModel}->append(undef);
+        $self->{modelsModel}->set($persoIter, (0 => $self->{parent}->{lang}->{ModelsPersonal}));
+        $self->{persoList} = $self->{factory}->getPersonalModels;
+        foreach (@{$self->{persoList}})
         {
-            push @newData, [$_->getDescription];
+            $iter = $self->{modelsModel}->append($persoIter);
+            $self->{modelsModel}->set($iter, (0 => $_->{description}));
         }
-        @{$self->{modelsList}->{data}} = @newData;
+        
+        my $defaultIter = $self->{modelsModel}->append(undef);
+        $self->{modelsModel}->set($defaultIter, (0 => $self->{parent}->{lang}->{ModelsDefault}));
+        $self->{defaultList} = $self->{factory}->getDefaultModels;
+        foreach (@{$self->{defaultList}})
+        {
+            $iter = $self->{modelsModel}->append($defaultIter);
+            $self->{modelsModel}->set($iter, (0 => $_->{description}));
+        }
+
+        $self->{modelsList}->get_selection->select_iter($self->{modelsModel}->get_iter_first);
+        $self->{modelsList}->grab_focus;
     }
 }
 
@@ -849,30 +1006,63 @@ use Gtk2;
 
     use base 'GCModalDialog';
 
+    sub setDescription
+    {
+        my ($self, $desc) = @_;
+        $self->{collectionName}->setValue($desc);
+    }
+
+    sub setSensitive
+    {
+        my ($self, $value) = @_;
+        $self->{fieldsOptionsTable}->set_sensitive($value);
+        $self->{removeButton}->set_sensitive($value);
+        $self->{toUp}->set_sensitive($value);
+        $self->{toDown}->set_sensitive($value);
+    }
+
     sub initFields
     {
-        my ($self, $fields) = @_;
+        my ($self, $fields, $groups, $commonFields, $withLending) = @_;
         
         # A clone was already made by caller
         #$self->{fields} = Storable::dclone($fields) if $fields;
-        $self->{fields} = $fields if $fields;
+        $self->{fields} = $fields;
 
+        $self->clearForm;
+        $self->{params}->{group}->setValues([]);
         @{$self->{fieldsList}->{data}} = ();
         $self->{maxId} = 0;
         my $i = -1;
-        foreach (@{$self->{fields}})
+        if ($fields)
         {
-            $i++;
-            if ($_->{value} eq $GCModel::autoId)
+            if (scalar @$fields)
             {
-                delete $self->{fields}->[$i];
-                next;
+                $self->setSensitive(1);
+                $self->checkFieldType;
             }
-            push @{$self->{fieldsList}->{data}}, [$_->{label}];
-            $_->{value} =~ /([0-9]+)$/;
-            $self->{maxId} = $1 if $self->{maxId} < $1;
+            $self->{idToLabel} = {};
+            foreach (@{$self->{fields}})
+            {
+                $i++;
+                $_->{label} = $_->{displayed} if $_->{displayed};
+                $_->{group} = $groups->{$_->{group}}->{displayed}
+                    if $groups->{$_->{group}}->{displayed};
+                $self->{params}->{group}->addHistory($_->{group});
+                if ($_->{value} eq $GCModel::autoId)
+                {
+                    delete $self->{fields}->[$i];
+                    next;
+                }
+                push @{$self->{fieldsList}->{data}}, [$_->{label}];
+                $_->{value} =~ /([0-9]+)$/;
+                $self->{maxId} = $1 if $self->{maxId} < $1;
+                $self->{idToLabel}->{$_->{value}} = $_->{label};
+            }
+            $self->displayField(0) if scalar(@{$self->{fields}});
         }
-        $self->displayField(0) if scalar(@{$self->{fields}});
+        $self->initCommonFields($commonFields);
+        $self->{hasLending}->setValue($withLending);
     }
 
     sub getGroups
@@ -889,7 +1079,8 @@ use Gtk2;
         }
         if (! scalar(@$groups))
         {
-            push @$groups, {id => 'Main', label => 'OptionsMain'};
+            push @$groups, {id => 'Main', label => 'OptionsMain',
+                            displayed => $self->{parent}->{lang}->{OptionsMain}};
         }
         my $defaultGroup = $groups->[0]->{id};
         foreach (@{$self->{fields}})
@@ -927,7 +1118,8 @@ use Gtk2;
         return if $self->{currentField} < 0;
         foreach (keys %{$self->{params}})
         {
-            $self->{fields}->[$self->{currentField}]->{$_} = $self->{params}->{$_}->getValue;
+            $self->{fields}->[$self->{currentField}]->{$_} = $self->{params}->{$_}->getValue
+                if $self->{params}->{$_}->is_sensitive;
         }
         $self->{params}->{group}->addHistory;
     }
@@ -946,7 +1138,12 @@ use Gtk2;
         $self->{currentField} = $idx;
         foreach (keys %{$self->{params}})
         {
-            $self->{params}->{$_}->setValue($self->{fields}->[$idx]->{$_});
+            my $value = $self->{fields}->[$idx]->{$_};
+            if ($_ eq 'init')
+            {
+                $value = '' if $value eq $GCModel::initDefault;
+            }
+            $self->{params}->{$_}->setValue($value);
         }
         $self->{fieldsList}->select($idx);
     }
@@ -968,14 +1165,15 @@ use Gtk2;
         return if ($newField < 0) || ($newField >= scalar @{$self->{fields}});
         ($self->{fields}->[$self->{currentField}], $self->{fields}->[$newField])
          = ($self->{fields}->[$newField], $self->{fields}->[$self->{currentField}]);
-        $self->initFields;
+         $self->{fieldsList}->{data}->[$self->{currentField}] = [$self->{fields}->[$self->{currentField}]->{label}];
+         $self->{fieldsList}->{data}->[$newField] = [$self->{fields}->[$newField]->{label}];
         $self->displayField($newField);
     }
 
     sub addField
     {
         my $self = shift;
-        my $newLabel = 'New field';
+        my $newLabel = $self->{parent}->{lang}->{ModelNewField};
         $self->saveCurrent;
         $self->{maxId}++;
         push (@{$self->{fields}}, {value => $self->{fieldsPrefix}.$self->{maxId},
@@ -984,7 +1182,7 @@ use Gtk2;
         my $nbFields = scalar(@{$self->{fields}});
         if ($nbFields)
         {
-            $self->{fieldsOptionsTable}->set_sensitive(1);
+            $self->setSensitive(1);
             $self->checkFieldType;
         }
         $self->displayField($nbFields - 1);
@@ -999,7 +1197,7 @@ use Gtk2;
         if ($self->{currentField} < 0)
         {
             $self->clearForm;
-            $self->{fieldsOptionsTable}->set_sensitive(0);
+            $self->setSensitive(0);
         }
         else
         {
@@ -1009,25 +1207,38 @@ use Gtk2;
 
     sub initCommonFields
     {
-        my $self = shift;
+        my ($self, $init) = @_;
         
         my @imgValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
         my @txtValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
-        foreach (@{$self->{fields}})
+        if ($self->{fields})
         {
-            my $value = {value => $_->{value}, displayed => $_->{label}};
-            if ($_->{type} eq 'image')
+            foreach (@{$self->{fields}})
             {
-                push @imgValues, $value;
-            }
-            else
-            {
-                push @txtValues, $value;
+                my $value = {value => $_->{value}, displayed => $_->{label}};
+                if ($_->{type} eq 'image')
+                {
+                    push @imgValues, $value;
+                }
+                else
+                {
+                    push @txtValues, $value;
+                }
             }
         }
-        $self->{common}->{title}->setValues(\@txtValues);
-        $self->{common}->{id}->setValues(\@txtValues);
-        $self->{common}->{cover}->setValues(\@imgValues);
+        
+        $self->{common}->{title}->setValues(\@txtValues, 0, 1);
+        $self->{common}->{id}->setValues(\@txtValues, 0, 1);
+        $self->{common}->{cover}->setValues(\@imgValues, 0, 1);
+        
+        if ($init)
+        {
+            foreach (keys %{$self->{common}})
+            {
+                my $value = $init->{$_};
+                $self->{common}->{$_}->setValue($value);
+            }
+        }
     }
 
     sub getIdField
@@ -1080,7 +1291,7 @@ use Gtk2;
         $sensitive = 0;
         $sensitive = 1 if $type eq 'options';        
         $self->{valuesListLabel}->set_sensitive($sensitive);
-        $self->{params}->{valuesList}->set_sensitive($sensitive);
+        $self->{params}->{values}->set_sensitive($sensitive);
         $self->{valuesListLegend}->set_sensitive($sensitive);
     }
 
@@ -1094,8 +1305,6 @@ use Gtk2;
         bless ($self, $class);
         $self->{parent} = $parent;
         
-        # TODO Everything should be deactivated when there are no fields.
-
         $self->{currentField} = -1;
         $self->{fieldsPrefix} = 'GCSField';
         
@@ -1136,29 +1345,25 @@ use Gtk2;
         $addButton->signal_connect('clicked' => sub {
                 $self->addField;
             });
-        my $removeButton = Gtk2::Button->new_from_stock('gtk-remove');
-        $removeButton->signal_connect('clicked' => sub {
+        $self->{removeButton} = Gtk2::Button->new_from_stock('gtk-remove');
+        $self->{removeButton}->signal_connect('clicked' => sub {
                 $self->removeCurrent;
             });
         $hboxFieldsActions->pack_start($addButton,1,1,$GCUtils::halfMargin);
-        $hboxFieldsActions->pack_start($removeButton,1,1,$GCUtils::halfMargin);  
+        $hboxFieldsActions->pack_start($self->{removeButton},1,1,$GCUtils::halfMargin);  
         $vboxFieldsList->pack_start($hboxFieldsActions,0,0,$GCUtils::halfMargin);
 
         my $vboxMove = new Gtk2::VBox(0,0);
-        my $toUp = new Gtk2::Button('^');
-        $toUp->remove($toUp->child);
-        $toUp->add(Gtk2::Image->new_from_stock('gtk-go-up', 'button'));
-        $toUp->signal_connect('clicked' => sub {
+        $self->{toUp} =GCButton->newFromStock('gtk-go-up', 1);
+        $self->{toUp}->signal_connect('clicked' => sub {
             $self->moveDownUp(-1);
         });
-        my $toDown = new Gtk2::Button('_');
-        $toDown->remove($toDown->child);
-        $toDown->add(Gtk2::Image->new_from_stock('gtk-go-down', 'button'));
-        $toDown->signal_connect('clicked' => sub {
+        $self->{toDown} =GCButton->newFromStock('gtk-go-down', 1);
+        $self->{toDown}->signal_connect('clicked' => sub {
             $self->moveDownUp(1);
         });
-        $vboxMove->pack_start($toUp, 0, 0, $GCUtils::margin);
-        $vboxMove->pack_start($toDown, 0, 0, $GCUtils::margin);
+        $vboxMove->pack_start($self->{toUp}, 0, 0, $GCUtils::margin);
+        $vboxMove->pack_start($self->{toDown}, 0, 0, $GCUtils::margin);
         
         $self->{fieldsOptionsTable} = new Gtk2::Table(11, 4);
         $self->{fieldsOptionsTable}->set_row_spacings($GCUtils::halfMargin);
@@ -1209,7 +1414,7 @@ use Gtk2;
         $self->{maxLabel} = GCLabel->new($parent->{lang}->{ModelFieldMax});
         $self->{params}->{max} = new GCShortText;
         $self->{valuesListLabel} = GCLabel->new($parent->{lang}->{ModelFieldList});
-        $self->{params}->{valuesList} = new GCShortText;
+        $self->{params}->{values} = new GCShortText;
         $self->{valuesListLegend} = GCLabel->new($parent->{lang}->{ModelFieldListLegend});
         my $valuesLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldValues});
         $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 4, 5, 6, 'fill', 'fill', 0, 0);  
@@ -1220,7 +1425,7 @@ use Gtk2;
         $self->{fieldsOptionsTable}->attach($self->{maxLabel}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{params}->{max}, 3, 4, 8, 9, ['expand', 'fill'], 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{valuesList}, 3, 4, 9, 10, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 4, 9, 10, ['expand', 'fill'], 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 4, 10, 11, ['expand', 'fill'], 'fill', 0, 0);  
         
         my $hboxFields = new Gtk2::HBox(0,0);
@@ -1270,9 +1475,7 @@ use Gtk2;
         $self->vbox->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
         $self->vbox->pack_start($notebook, 1, 1, 0);
 
-        $self->{fieldsOptionsTable}->set_sensitive(0);
-
-        #$self->initFields;
+        $self->setSensitive(0);
 
         return $self;
     }

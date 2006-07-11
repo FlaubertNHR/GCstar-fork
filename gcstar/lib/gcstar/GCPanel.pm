@@ -1114,7 +1114,7 @@ use strict;
         }
         elsif ($info->{type} eq 'number')
         {
-            if (exists $info->{min})
+            if ((exists $info->{min}) && ($info->{min} ne ''))
             {
                 $widget = new GCNumeric($info->{init}, 
                                         $info->{min},
@@ -1173,7 +1173,6 @@ use strict;
     sub getValues
     {
         my ($self, $field) = @_;
-        
         return $self->{$field}->getValues;
     }
     

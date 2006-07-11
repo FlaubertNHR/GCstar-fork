@@ -1662,7 +1662,9 @@ use strict;
     
     sub setValues
     {
-        my ($self, $values, $separatorPosition) = @_;
+        my ($self, $values, $separatorPosition, $preserveValue) = @_;
+        
+        my $previous = $self->getValue if $preserveValue;
         
         $self->{values} = $values;
         #$self->{textValues} = [];
@@ -1692,6 +1694,8 @@ use strict;
         $self->{count} = $i;
         $self->set_menu($self->{menu});
         $self->{menu}->show_all;
+        
+        $self->setValue($previous) if $preserveValue;
     }
     
     sub setLastForDefault

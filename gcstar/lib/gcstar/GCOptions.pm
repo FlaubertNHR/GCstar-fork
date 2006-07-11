@@ -30,6 +30,7 @@ use Gtk2;
 
     my $DEFAULT_LANG='EN';
 
+    use XML::Simple;
     use GCLang;
 
     sub new
@@ -43,6 +44,33 @@ use Gtk2;
         bless ($self, $class);
         $self->load($file, $main) if $file;
         return $self;
+    }
+
+    sub newFromXmlString
+    {
+        my ($proto, $string) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = {created => 0};
+        bless ($self, $class);
+        if ($string)
+        {
+            my $xs = XML::Simple->new;
+            $self->{options} = $xs->XMLin($string);
+        }
+        return $self;
+    }
+
+    sub toXmlString
+    {
+        my $self = shift;
+
+        my $result = "<".$GCData::inlinePreferencesTag.">\n";
+        while (my ($key,$value) = each(%{$self->{options}}))
+        {
+            $result .= "  <$key>$value</$key>\n";
+        }
+        $result .= "</$GCData::inlinePreferencesTag>";
+        return $result;
     }
 
     sub error
@@ -442,6 +470,18 @@ useRelativePaths=0
         $self->{orderBy} = $self->{model}->{preferences}->orderBy;
     }
     
+    sub activateInternetOptions
+    {
+        my ($self, $value) = @_;
+        
+        $self->{dataGroupLabel}->set_sensitive($value);
+        $self->{pluginLabel}->set_sensitive($value);
+        $self->{pluginOption}->set_sensitive($value);
+        $self->{pluginList}->set_sensitive($value);
+        $self->{askImport}->set_sensitive($value);
+        $self->{searchStop}->set_sensitive($value);
+    }
+    
     sub show
     {
         my $self = shift;
@@ -456,6 +496,7 @@ useRelativePaths=0
         $self->{hboxDetails}->hide;
         $self->{hboxImages}->show_all if ($self->{options}->view == 1);
         $self->{hboxDetails}->show_all if ($self->{options}->view == 2);
+        $self->activateInternetOptions(! $self->{model}->isPersonal);
 
         $self->{hboxSMTP}->hide if $self->{options}->mailer eq 'Sendmail';
         $self->{pluginList}->hide
@@ -946,11 +987,10 @@ useRelativePaths=0
         $tableInternet->set_col_spacings($GCUtils::margin);
         $tableInternet->set_border_width($GCUtils::margin);
 	
-        my $dataGroupLabel = new GCHeaderLabel($parent->{lang}->{OptionsInternetDataGroup});
-        $tableInternet->attach($dataGroupLabel, 0, 5, 0, 1, 'fill', 'fill', 0, 0); 
+        $self->{dataGroupLabel} = new GCHeaderLabel($parent->{lang}->{OptionsInternetDataGroup});
+        $tableInternet->attach($self->{dataGroupLabel}, 0, 5, 0, 1, 'fill', 'fill', 0, 0); 
 	    
-		my $pluginLabel = new Gtk2::Label($parent->{lang}->{OptionsPlugins});
-        $pluginLabel->set_alignment(0,0.5);
+		$self->{pluginLabel} = new GCLabel($parent->{lang}->{OptionsPlugins});
 		$self->{pluginOption} = new Gtk2::OptionMenu();
 		$self->{pluginList} = new Gtk2::Button($parent->{lang}->{OptionsPluginsList});
 		$self->{pluginList}->signal_connect('clicked' => sub {
@@ -967,7 +1007,7 @@ useRelativePaths=0
             }
 	    });		
         $self->{askImport} = new Gtk2::CheckButton($parent->{lang}->{OptionsAskImport});
-        $tableInternet->attach($pluginLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0); 
+        $tableInternet->attach($self->{pluginLabel}, 2, 3, 1, 2, 'fill', 'fill', 0, 0); 
         $tableInternet->attach($self->{pluginOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0); 
         $tableInternet->attach($self->{pluginList}, 4, 5, 1, 2, 'fill', 'fill', 20, 0);
         $tableInternet->attach($self->{askImport}, 2, 5, 2, 3, 'fill', 'fill', 0, 0); 
