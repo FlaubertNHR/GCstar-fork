@@ -31,7 +31,6 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
     
     eval "use XML::Simple"; my $hasXmlSimple = $@ ? 0 : 1;    
-    use Data::Dumper;
         
     sub new
     {

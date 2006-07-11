@@ -82,11 +82,29 @@ use GCExport::GCExportBase;
         open LIST, '>'.$baseDir.'/'.$listFile;
         binmode(LIST, ':utf8' );
         
+        my $xmlModel = '';
+        my $xmlPreferences = '';
+        my $collectionType;
+        if ($self->{model}->isPersonal)
+        {
+            $xmlModel = $self->{model}->toString($GCData::inlineCollectionTag);
+            $xmlPreferences = $self->{model}->{preferences}->toXmlString;
+            $collectionType = 'inline';
+        }
+        else
+        {
+            $collectionType = $self->{model}->getName;
+        }
+
         printf LIST '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="%s" items="%d">
+%s
+%s
 ',
-                    $self->{model}->getName,
-                    scalar @tmpArray;
+                    $collectionType,
+                    scalar @tmpArray,
+                    $xmlModel,
+                    $xmlPreferences;
 
         
         foreach $item(@tmpArray)
@@ -102,12 +120,6 @@ use GCExport::GCExportBase;
                 $item->{$pic} = $self->duplicatePicture($item, $pic, $currentDir.'/'.$imageDir,
                                                         $item->{$self->{model}->{commonFields}->{title}});
             }
-#            foreach (@{$options->{originalList}->{fields}})
-#            {
-#                (my $value = $item->{$_}) =~ s/&/&amp;/gm;
-#                $line .= "  <$_>".$value."</$_>\n";
-#            }
-#            $line .= " </item>\n";
 
             my $xs = XML::Simple->new;
             $line = $xs->XMLout($item,

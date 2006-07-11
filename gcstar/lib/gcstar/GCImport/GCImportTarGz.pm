@@ -111,8 +111,11 @@ use GCImport::GCImportBase;
         $loader->load($listFile, undef, undef, 1);
         
         #Copying pictures
+        
+        # TODO Change that to be generic (here it uses field with hard-coded name image!)
         foreach (@{$loader->{itemArray}})
         {
+            print "COPYING\n";
             (my $suffix = $_->{image}) =~ s/.*?(\.[^.]*)$/$1/;
             my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix);
             copy($_->{image}, $imageFile);

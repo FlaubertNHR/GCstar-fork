@@ -1071,7 +1071,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $self->{nbItems} = $self->{informations}->{count};
 		#$self->{toBeDisplayed} = \%tmpMap;
 	
-		if (! $i)
+		if (! $self->{nbItems})
 		{
 		    $self->{panel}->hide;
 		}

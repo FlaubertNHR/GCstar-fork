@@ -1356,7 +1356,7 @@ use strict;
     sub getCurrentIter
     {
         my $self = shift;
-        
+
         return $self->{model}->get_iter_first if ! $self->{currentIterString};
         return $self->{model}->get_iter_from_string($self->{currentIterString});
     }    
@@ -1744,8 +1744,8 @@ use strict;
         my $reloadNeeded = 0;
         my @data = ();
         my $col = 0;
-        
         my $currentIter = $self->getCurrentIter;
+        return if !$currentIter;
         my $currentDepth = $self->{model}->get_path($currentIter)->get_depth;
         
         if (($self->{generateMaster})

@@ -1035,7 +1035,6 @@ use Gtk2;
         #We deactivate some updates
         $self->{initializing} = 1;
 
-        # TODO Notify all classes that needs it.
         $self->setItemsList(1);
         $self->getDialog('DisplayOptions')->createContent($self->{model});
         $self->changePanel(1);

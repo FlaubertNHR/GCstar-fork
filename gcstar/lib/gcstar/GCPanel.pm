@@ -983,7 +983,6 @@ use strict;
             $self->{$_}->lock($locked) if ($self->{$_});
         }
 
-        # TODO Lock specials
         $self->{searchButton}->lock($locked);
         $self->checkBorrowerButtons;
         $self->{deleteButton}->lock($locked);

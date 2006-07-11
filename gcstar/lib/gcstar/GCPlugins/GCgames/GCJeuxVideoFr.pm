@@ -193,25 +193,6 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $origtext =~ s/Exclusivement Solo/1/;
                     $origtext =~ s/\s*joueurs?//i;
                 }
-#                elsif ($self->{is} eq 'genre')
-#                {
-#                    print "Splitting $origtext\n";
-#                    my @genres = split m|/|, $origtext;
-#                    print "Got : ",@genres,"\n";
-#                    $origtext = {
-#                        line => []
-#                     };
-#
-#                    foreach (@genres)
-#                    {
-#                        my $cols = {
-#                            col => [$_]
-#                        };
-#                        push @{$origtext->{line}}, $cols;
-#                    }
-#                    use Data::Dumper;
-#                    print Dumper ($origtext);
-#                }            
                 
                 $self->{curInfo}->{$self->{is}} = $origtext;
                 $self->{is} = '';
