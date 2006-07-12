@@ -351,11 +351,4 @@ sub printStack
     print "$current from $caller\n";
 }
 
-sub sensitive
-{
-    my ($widget, $value) = @_;
-    
-    $widget->set_sensitive($value);
-}
-
 1;

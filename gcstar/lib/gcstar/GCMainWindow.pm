@@ -640,22 +640,25 @@ use Gtk2;
 
     sub newList
     {
-        my ($self, $modelName) = @_;
+        my ($self, $modelName, $modelAlreadySet) = @_;
 
         $self->saveList if ($self->{options}->autosave) && ($self->{items}->{nbItems});
 
-        if ($modelName)
+        if (!$modelAlreadySet)
         {
-            $self->setCurrentModel(
-                $self->{modelsFactory}->getModel($modelName)
-            );
-        }
-        else
-        {
-            return if ! $self->getDialog('Models')->show;
-            $self->setCurrentModel($self->getDialog('Models')->getModel);
-            $self->editModel
-                if $self->{model}->isEmpty;
+            if ($modelName)
+            {
+                $self->setCurrentModel(
+                    $self->{modelsFactory}->getModel($modelName)
+                );
+            }
+            else
+            {
+                return if ! $self->getDialog('Models')->show;
+                $self->setCurrentModel($self->getDialog('Models')->getModel);
+                $self->editModel
+                    if $self->{model}->isEmpty;
+            }
         }
 
         $self->{items}->clearList;
@@ -997,6 +1000,7 @@ use Gtk2;
     sub setCurrentModel
     {
         my ($self, $model) = @_;
+
         $model = 'GCfilms' if ! $model;
         $self->{model}->save if $self->{model};
         if ((ref $model) =~ /GCModelLoader/)
@@ -1014,7 +1018,7 @@ use Gtk2;
     sub setCurrentModelFromInline
     {
         my ($self, $container) = @_;
-        
+
         my $model = GCModelLoader->newFromInline($self, $container);
         $self->setCurrentModel($model);
     }
@@ -2138,14 +2142,6 @@ use Gtk2;
         
         $self->reloadList if ! $self->{initializing};
     }
-    
-#    sub checkFormats
-#    {
-#        my $self = shift;
-#        GCUtils::printStack;
-#        my @formats = split m/,/, $self->{options}->formats;
-#        $self->{panel}->setFormats(\@formats);
-#    }
     
     sub checkPanel
     {

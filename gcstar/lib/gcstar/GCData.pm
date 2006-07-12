@@ -67,17 +67,10 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     sub initModel
     {
         my ($self, $model) = @_;
-        #$model = 'GCfilms' if ! $model;
         $self->{model} = $model;
-        #$self->{parent}->setCurrentModel($model);
-
         $self->setSerieFields;
-        #$self->{hasEmptyMaster} = ($self->{model}->{preferences}->masterType eq 'generated');
-
         $self->restoreSort;
-
         $self->{parent}->notifyModelChange;
-        #$self->{parent}->setItemsList(1);
     }
 
     sub setPanel

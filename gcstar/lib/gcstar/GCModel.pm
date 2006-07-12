@@ -222,6 +222,7 @@ our $initDefault = 'DefaultNewItem';
         my %fieldsInfo;
         my @fieldsHistory;
         my @fieldsNotNull;
+        my @fieldsImage;
         my @managedImages;
         my $name;
         foreach (@{$self->{fields}})
@@ -236,10 +237,10 @@ our $initDefault = 'DefaultNewItem';
                 push @fieldsHistory, $name;
                 $fieldsInfo{$name}->{hasHistory} = 1;
             }
-            elsif (($_->{type} eq 'image')
-                && ($_->{imported} eq 'true'))
+            elsif ($_->{type} eq 'image')
             {
-                push @managedImages, $name;
+                push @fieldsImage, $name;
+                push @managedImages, $name if $_->{imported} eq 'true';
             }
             push @fieldsNotNull, $name
                 if $_->{notnull} eq 'true';
@@ -249,6 +250,7 @@ our $initDefault = 'DefaultNewItem';
         $self->{fieldsHistory} = \@fieldsHistory;
         $self->{fieldsNotNull} = \@fieldsNotNull;
         $self->{managedImages} = \@managedImages;
+        $self->{fieldsImage} = \@fieldsImage;
     }
 
     sub initFilters
@@ -772,7 +774,9 @@ our $initDefault = 'DefaultNewItem';
     {
         my ($self, $name) = @_;
 
-        if (!exists $self->{cache}->{$name})
+        my $suffix = $self->{modelsSuffix};
+        (my $cacheId = $name) =~ s/$suffix$//;
+        if (!exists $self->{cache}->{$cacheId})
         {
             my $dir;
             foreach $dir(@{$self->{modelsDirectories}})
@@ -781,12 +785,11 @@ our $initDefault = 'DefaultNewItem';
                 $file .= $self->{modelsSuffix}
                     if $file !~ /$self->{modelsSuffix}$/;
                 next if ! -e $file;
-                $self->{cache}->{$name} = GCModelLoader->new($self->{parent}, $file);
-                $self->{cache}->{$name}->{isPersonal} = 1 if $dir eq $self->{persoDirectory}
+                $self->{cache}->{$cacheId} = GCModelLoader->new($self->{parent}, $file);
+                $self->{cache}->{$cacheId}->{isPersonal} = 1 if $dir eq $self->{persoDirectory}
             }
         }
-            
-        return $self->{cache}->{$name};
+        return $self->{cache}->{$cacheId};
     }
 
     sub getInfoFromFile

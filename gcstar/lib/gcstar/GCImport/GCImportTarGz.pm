@@ -55,7 +55,6 @@ use GCImport::GCImportBase;
         $self->{errors} .= "Compress::Zlib\n" if (!$hasZlib);
         $self->{errors} .= "Archive::Tar\n" if (!$hasTar);
         $self->{errors} .= "File::Path\n" if (!$hasPath);
-        #print "From here 1 : ",$hasXmlSimple," :::\n";
 
         return $self;
     }
@@ -109,22 +108,24 @@ use GCImport::GCImportBase;
         my $loader = new GCItems($self->{options}->{parent});
         
         $loader->load($listFile, undef, undef, 1);
-        
+        $self->{modelAlreadySet} = 1;
+
         #Copying pictures
         
-        # TODO Change that to be generic (here it uses field with hard-coded name image!)
         foreach (@{$loader->{itemArray}})
         {
-            print "COPYING\n";
-            (my $suffix = $_->{image}) =~ s/.*?(\.[^.]*)$/$1/;
-            my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix);
-            copy($_->{image}, $imageFile);
-            $_->{image} = $imageFile;
+            foreach my $field(@{$self->{options}->{parent}->{model}->{fieldsImage}})
+            {
+                (my $suffix = $_->{$field}) =~ s/.*?(\.[^.]*)$/$1/;
+                my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix);
+                copy($_->{$field}, $imageFile);
+                $_->{$field} = $imageFile;
+            }
         }
-        
+
         chdir $oldCwd;
-        #File::Path::rmtree($tmpDir);
-        #unlink $tarFilename;
+        File::Path::rmtree($tmpDir);
+        unlink $tarFilename;
         
         return $loader->{itemArray};
     }

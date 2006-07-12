@@ -115,7 +115,7 @@ use GCExport::GCExportBase;
             #$line = " <item>\n";
             #Perform the transformation for each image value
             #my $pic;
-            foreach my $pic(@{$self->{model}->{managedImages}})
+            foreach my $pic(@{$self->{model}->{fieldsImage}})
             {
                 $item->{$pic} = $self->duplicatePicture($item, $pic, $currentDir.'/'.$imageDir,
                                                         $item->{$self->{model}->{commonFields}->{title}});

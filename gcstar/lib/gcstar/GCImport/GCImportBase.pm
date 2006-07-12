@@ -29,7 +29,6 @@ use GCExportImport;
     package GCImport::GCImportBaseClass;
 
     use base 'GCExportImportBase';
-
     use File::Basename;
     
     #Methods to be overriden in specific classes
@@ -41,6 +40,7 @@ use GCExportImport;
         my $self  = $class->SUPER::new;
 
         $self->{parsingError} = '';
+        $self->{modelAlreadySet} = 0;
 
         bless ($self, $class);
         return $self;
@@ -124,12 +124,13 @@ use GCExportImport;
             return $self->getEndInfo;
         }
 
-        # Here we really know the model so we force a new list if needed (2nd test)
         my $realModel = $self->getModelName;
+
+        # Here we really know the model so we force a new list if needed
         if (($options->{newList})
          || ($options->{parent}->{model}->getName ne $realModel))
         {
-            $options->{parent}->newList($realModel);
+            $options->{parent}->newList($realModel, $self->{modelAlreadySet});
         }
 
         foreach (@tmpArray)
