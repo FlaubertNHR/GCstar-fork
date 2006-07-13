@@ -894,7 +894,7 @@ use Gtk2;
             {
                 $result = 1;
                 my $path = ($self->{modelsList}->get_cursor)[0];
-                my @indices = $path->get_indices;
+                my @indices = $path ? $path->get_indices : (0);
                 if ($indices[0] == 0)
                 {
                     $self->{model} = GCModelLoader->newEmpty($self->{parent});

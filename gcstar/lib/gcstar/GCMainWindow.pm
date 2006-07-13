@@ -49,7 +49,7 @@ use Gtk2;
     use GCLang;
     use GCDisplay;
     use GCData;
-    use GCGenres;
+    #use GCGenres;
 
     use LWP;
     use URI::Escape;
@@ -136,6 +136,9 @@ use Gtk2;
         
         my $info = $self->{model}->getInitInfo;
         $self->addItem($info, 1);
+        
+        $self->displayInWindow(undef, 0, 1)
+            if $self->{panel}->isReadOnly;
     }
 
     sub duplicateItem
@@ -469,21 +472,21 @@ use Gtk2;
         return $picture;
     }
     
-    sub changeInfo
-    {
-        my ($self, $info) = @_;
-
-        my @genres = split /,/, $info->{type};
-        my $newGenres = '';
-        
-        foreach (@genres)
-        {
-            $newGenres .= $self->getDialog('GenresGroups')->{convertor}->convert($_).',';
-        }
-        $newGenres =~ s/.$//;
-        
-        $info->{type} = $newGenres;
-    }
+#    sub changeInfo
+#    {
+#        my ($self, $info) = @_;
+#
+#        my @genres = split /,/, $info->{type};
+#        my $newGenres = '';
+#        
+#        foreach (@genres)
+#        {
+#            $newGenres .= $self->getDialog('GenresGroups')->{convertor}->convert($_).',';
+#        }
+#        $newGenres =~ s/.$//;
+#        
+#        $info->{type} = $newGenres;
+#    }
     
     sub addItem
     {
@@ -491,7 +494,7 @@ use Gtk2;
 
         $self->{items}->updateCurrent if $newItem;
         
-        $self->changeInfo($info);
+        #$self->changeInfo($info);
 
         my $ignore = $self->{ignoreString};
         my $previous;
@@ -1206,8 +1209,8 @@ use Gtk2;
     
     sub displayInWindow
      {
-        my ($self, $idx, $random) = @_;
-
+        my ($self, $idx, $random, $select) = @_;
+        print "Displaying $idx\n";
         my $title = $self->{items}->getTitle($idx);
 
         my $window;
@@ -1230,6 +1233,7 @@ use Gtk2;
         $window->{panel}->disableBorrowerChange;
 
         $self->{items}->displayInPanel($window->{panel}, $idx);
+        $window->{panel}->selectTitle if $select;
         
         $self->{itemWindow} = $window;
         my $code = $window->show;

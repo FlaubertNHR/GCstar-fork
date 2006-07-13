@@ -226,6 +226,11 @@ use strict;
         $parent->present if $parent;
     }
     
+    sub isReadOnly
+    {
+        return 1;
+    }
+    
     sub getAsHash
     {
         my $self = shift;
@@ -593,6 +598,14 @@ use strict;
         $self->{mainBox}->add($hboxMargins);
 
         my $realMain = new Gtk2::VBox(0,0);
+
+#        GCUtils::setWidgetPixmap($self->{mainBox},$ENV{GCS_SHARE_DIR}.'/logos/splash.png');
+
+#        $self->{backgroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/logos/splash.png');
+#        $self->{mainBox}->signal_connect('expose-event' => sub {
+#            $self->paintBg;
+#        });
+
         $realMain->pack_start($self->{mainBox},1,1,0);
 
         $self->{layoutBox} = $self->{inBox};
@@ -653,10 +666,24 @@ use strict;
                 
     }
     
+
     sub selectTitle
     {
         my $self = shift;
+        $self->myRealize;
     }
+
+#    sub paintBg
+#    {
+#        my $self = shift;
+#        my $window = $self->{mainBox}->window;
+#        $self->{mainBox}->set_app_paintable(1);
+#        if (! $self->{gcMain})
+#        {
+#            $self->{gcMain} = Gtk2::Gdk::GC->new($window);
+#        }
+#        $window->draw_pixbuf($self->{gcMain}, $self->{backgroundPixbuf}, 0, 0, 0, 0, -1, -1, "none", 5, 5); 
+#    }
 
     sub setBorrowers
     {
@@ -911,6 +938,11 @@ use strict;
         $realMain->pack_start($self->{infoBox},1,1,0);
         
         return $self;
+    }
+    
+    sub isReadOnly
+    {
+        return 0;
     }
 
     sub searchItem
