@@ -200,6 +200,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ($self->{isName})
             {
+                $origtext =~ s/\n//g;
                 $self->{curInfo}->{name} = $origtext;
                 $self->{isName} = 0;
             }
