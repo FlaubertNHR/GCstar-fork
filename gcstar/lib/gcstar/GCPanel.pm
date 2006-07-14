@@ -333,13 +333,6 @@ use strict;
             my $fill = [];
             push @$fill, 'fill' if ! ($info->{expand} eq 'false');
             push @$fill, 'expand' if $info->{expand} eq 'true';
-            if ($info->{expand} eq 'shrink')
-            {
-                $fill = ['expand', 'fill'];
-                my $hbox = new Gtk2::HBox(0,0);
-                $hbox->pack_start($widget,0,0,0);
-                $widget = $hbox;
-            }
             $container->attach($widget,
                                $left, $right, $top, $bottom,
                                $fill, $fill,
