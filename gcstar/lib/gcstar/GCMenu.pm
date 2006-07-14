@@ -68,6 +68,16 @@ use strict;
         $self->{menuHistoryItem}->set_submenu($self->{menuHistory});
     }
 
+    sub setModel
+    {
+        my ($self, $model) = @_;
+        $self->{model} = $model;
+        $self->createFilters($model,
+                             $model->{fieldsInfo});
+        $self->initExportList($model);
+        $self->{editFieldsItem}->set_sensitive($model->isPersonal);
+    }
+
     sub initFilters
     {
         my ($self, $info) = @_;
@@ -164,7 +174,6 @@ use strict;
         $self->{existingFilters} = [];
         $self->{existingFiltersMenu} = [];
         $self->{dynamicFilters} = {};
-        $self->{model} = $model;
         $self->{fieldsInfo} = $fieldsInfo;
         $self->{filtersInfo} = {};
         my $position = 1;
@@ -478,11 +487,11 @@ use strict;
         $self->{menuEdit}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-		my $editFieldsItem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEditFields});
-        $editFieldsItem->signal_connect('activate' , sub {
+		$self->{editFieldsItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEditFields});
+        $self->{editFieldsItem}->signal_connect('activate' , sub {
             $self->{parent}->editModel;
         });
-        $self->{menuEdit}->append($editFieldsItem);
+        $self->{menuEdit}->append($self->{editFieldsItem});
 
         $self->{menuEdit}->append(Gtk2::SeparatorMenuItem->new);
         ############################

@@ -1050,10 +1050,7 @@ use Gtk2;
             $self->{panel}->createContent($self->{model});
             $self->{panel}->deactivate if $self->{options}->lockPanel;
         }
-        $self->{menubar}->createFilters($self->{model},
-                                        $self->{model}->{fieldsInfo});
-        $self->{menubar}->initExportList($self->{model});
-
+        $self->{menubar}->setModel($self->{model});
         $self->{toolbar}->setModel($self->{model});
         $self->checkToolbarOptions;        
 
@@ -1168,6 +1165,7 @@ use Gtk2;
         my $command;
         $command = $self->{options}->browser if $format eq 'url';
         $command = $self->{options}->player if $format eq 'video';
+        $command = $self->{options}->audio if $format eq 'audio';
         $command .= ' "'.$file.'"';
         if ($^O =~ /win32/i)
         {
@@ -1210,7 +1208,6 @@ use Gtk2;
     sub displayInWindow
      {
         my ($self, $idx, $random, $select) = @_;
-        print "Displaying $idx\n";
         my $title = $self->{items}->getTitle($idx);
 
         my $window;
