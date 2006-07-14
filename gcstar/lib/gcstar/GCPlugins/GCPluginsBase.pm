@@ -105,7 +105,7 @@ use utf8;
         
         use locale;
         
-        (my $newmsg = lc $msg) =~ s/(\s|^)(\w)(\w)(\w*?)/$1\U$2\E$3$4/gi;
+        (my $newmsg = lc $msg) =~ s/(\s|,|^)(\w)(\w)(\w*?)/$1\U$2\E$3$4/gi;
         return $newmsg;
     }
 

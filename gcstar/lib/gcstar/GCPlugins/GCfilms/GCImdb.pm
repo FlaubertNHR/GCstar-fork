@@ -156,11 +156,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             $self->{insideNat} = 0 if $origtext =~ m/Language:|Color:/;
             $self->{insideOtherTitles} = 0 if $origtext =~ m/Runtime:|MPAA:/;
             $self->{insideSynopsis} = 0 if $origtext =~ m/(User Comments:)|(User Rating:)/;
-            $self->{insideGenre} = 0 if $origtext =~ m/(User Rating:)|(Plot Outline:)/;
+            $self->{insideGenre} = 0 if $origtext =~ m/(User Rating:)|(Plot Outline:)|(Plot Summary:)|(Tagline:)|(User Comments:)/;
 
             if ($self->{insideGenre})
             {
-                $self->{curInfo}->{genre} .= lc($origtext).',' if $origtext !~ m/\//;
+                $self->{curInfo}->{genre} .= $self->capWord($origtext).',' if $origtext !~ m/\//;
             }
             elsif ($self->{insideDirector})
             {

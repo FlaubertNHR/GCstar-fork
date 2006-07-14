@@ -185,12 +185,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $origtext =~ s/^Genre : //;
                     $origtext =~ s/, /,/g;
-                    $self->{curInfo}->{genre} = lc $origtext;
+                    $self->{curInfo}->{genre} = $self->capWord($origtext);
                 }
                 elsif (( $origtext =~ /^Film / ) && (!$self->{curInfo}->{country}))
                 {
                     $origtext =~ s/^Film //;
-                    $self->{curInfo}->{country} = $origtext;
+                    $self->{curInfo}->{country} = ucfirst $origtext;
                 }
                 elsif ( $origtext =~ /^Durée/ )
                 {
@@ -200,6 +200,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif ( $origtext =~ /Date de sortie/ )
                 {
                     $origtext =~ s/Date de sortie : (.*)/$1/;
+                    $origtext =~ s/^[\s\n]*//;
                     $origtext =~ s/\s*$//;
                     $self->{curInfo}->{date} = $origtext;
                 }

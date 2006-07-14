@@ -190,7 +190,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isGenre})
             {
-                $self->{curInfo}->{type} .= $self->{curInfo}->{type} ? ", " . $origtext : $origtext;
+                $self->{curInfo}->{genre} .= $self->{curInfo}->{type} ? ", " . $origtext : $origtext;
                 $self->{isGenre} = 0;
             }
             elsif ($self->{isDate})
