@@ -6,9 +6,14 @@ ${LSTR} INSTALL_GCSTAR_ONLY "GCstar only"
 
 ${LSTR} PRE_MULTIPLE "The ${PRODUCT_NAME} ${PRODUCT_VERSION} installer is already running."
 
-${LSTR} LINK_APPLICATION "Movies collection manager"
-${LSTR} LINK_SITE "Visit GCstar website"
-${LSTR} LINK_REMOVE "Remove GCstar from the system"
+${LSTR} LINK_APPLICATION "GCstar"
+${LSTR} LINK_APPLICATION_DESCRIPTION "Movies collection manager"
+${LSTR} LINK_UPDATE "Update plugins"
+${LSTR} LINK_UPDATE_DESCRIPTION "Download and install bug fixes in plugins (do not change the application itself)"
+${LSTR} LINK_SITE "Website"
+${LSTR} LINK_SITE_DESCRIPTION "Visit GCstar website"
+${LSTR} LINK_REMOVE "Uninstall"
+${LSTR} LINK_REMOVE_DESCRIPTION "Remove GCstar from the system"
 
 ${LSTR} DOWNLOAD_DOWNLOADING "Downloading %s"
 ${LSTR} DOWNLOAD_CONNECTING "Connecting..."

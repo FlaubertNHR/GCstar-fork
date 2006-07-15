@@ -6,9 +6,14 @@ ${LSTR} INSTALL_GCSTAR_ONLY "Seulement GCstar"
 
 ${LSTR} PRE_MULTIPLE "Le programme d'installation de ${PRODUCT_NAME} ${PRODUCT_VERSION} est déjà lancé."
 
-${LSTR} LINK_APPLICATION "Gestionnaire de collections de films"
-${LSTR} LINK_SITE "Visiter le site Web de GCstar"
-${LSTR} LINK_REMOVE "Supprimer GCstar du système"
+${LSTR} LINK_APPLICATION "GCstar"
+${LSTR} LINK_APPLICATION_DESCRIPTION "Gestionnaire de collections de films"
+${LSTR} LINK_UPDATE "Mettre à jour les modules"
+${LSTR} LINK_UPDATE_DESCRIPTION "Télécharge et installe les corrections dans les modules (ne modifie pas l'application elle-même)"
+${LSTR} LINK_SITE "Site web"
+${LSTR} LINK_SITE_DESCRIPTION "Visiter le site Web de GCstar"
+${LSTR} LINK_REMOVE "Désinstaller"
+${LSTR} LINK_REMOVE_DESCRIPTION "Supprimer GCstar du système"
 
 ${LSTR} DOWNLOAD_DOWNLOADING "Téléchargement de %s"
 ${LSTR} DOWNLOAD_CONNECTING "Connection en cours..."
