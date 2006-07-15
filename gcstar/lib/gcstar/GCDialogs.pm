@@ -554,7 +554,9 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     
         foreach (@{$model->{fields}})
         {
-		    my $item = Gtk2::MenuItem->new_with_label($model->getDisplayedText($_->{label}));
+            my $label = $model->getDisplayedText($_->{label});
+            next if ! $label;
+		    my $item = Gtk2::MenuItem->new_with_label($label);
 		    $self->{fields}->append($item) ;
         }
 		$self->{fieldsOption}->set_menu($self->{fields});

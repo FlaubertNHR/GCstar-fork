@@ -370,7 +370,7 @@ use Gtk2;
         my $fieldsInfo = $model->{fieldsInfo};
         $self->{fieldsInfo} = $fieldsInfo;
         my @filtersGroup = @{$model->{filtersGroup}};
-        my @filtersTotal = @{$model->{filtersGroup}};
+        my @filtersTotal = @{$model->{filters}};
 
         my $row = 0;
 

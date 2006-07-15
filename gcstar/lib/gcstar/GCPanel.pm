@@ -1170,12 +1170,6 @@ use strict;
         elsif ($info->{type} eq 'yesno')
         {
             $widget = new GCCheckBox($self->{model}->getDisplayedText($info->{label}));
-            if ($info->{value} eq 'isMaster')
-            {
-                $widget->signal_connect('toggled' => sub {
-                    $self->changeState($self, $widget->get_active, 1);
-                })
-            }
         }
         elsif ($info->{type} eq 'file')
         {

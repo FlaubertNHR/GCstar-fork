@@ -1073,6 +1073,7 @@ use Gtk2;
                             $self->{model}->getGroups,
                             $self->{model}->getCommonFields,
                             $self->{model}->{hasLending});
+        $dialog->initFilters($self->{model}->{filters});
         if ($dialog->show)
         {
             my $file;
@@ -1088,6 +1089,7 @@ use Gtk2;
             #$self->{model}->setDefaultImage('no.png');
             $self->{model}->setGroups($dialog->getGroups);
             $self->{model}->setFields($dialog->{fields}, $dialog->hasLending);
+            $self->{model}->setFilters($dialog->{filters});
             $self->{model}->saveToFile($file)
                 if $self->{model}->{collection}->{name};
             $self->notifyModelChange;

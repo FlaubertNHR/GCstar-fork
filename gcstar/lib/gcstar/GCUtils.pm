@@ -52,6 +52,13 @@ sub getSafeFileName
     return $file;
 }
 
+sub boolToText
+{
+    my $value = shift;
+    
+    return $value ? 'true' : 'false';
+}
+
 sub listNameToNumber
 {
     my $value = shift;

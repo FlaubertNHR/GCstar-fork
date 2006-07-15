@@ -257,6 +257,35 @@ our $initDefault = 'DefaultNewItem';
         $self->{fieldsImage} = \@fieldsImage;
     }
 
+    sub setFilters
+    {
+        my ($self, $filters) = @_;
+        $self->{filters} = [];
+        $self->{filtersGroup} = [];
+        my %existingGroups = ();
+        my $idxGroup = 0;
+        # The filters have not groups. And we need to do some copy here
+        foreach (keys %$filters)
+        {
+            my $filter = {
+                           field => $_,
+                           comparison => $filters->{$_}->{comparison},
+                           numeric => $filters->{$_}->{numeric},
+                           quick => $filters->{$_}->{quick}
+            };
+            push @{$self->{filters}}, $filter;
+            my $group = $self->{fieldsInfo}->{$_}->{group};
+            if (! exists $existingGroups{$group})
+            {
+                $existingGroups{$group} = $idxGroup;
+                $self->{filtersGroup}->[$idxGroup] = {label => $group};
+                $idxGroup++;
+            }
+            push @{$self->{filtersGroup}->[$existingGroups{$group}]->{filter}}, $filter;
+        }
+        $self->{collection}->{filters}->{group} = $self->{filtersGroup};
+    }
+
     sub initFilters
     {
         my $self = shift;
@@ -435,13 +464,18 @@ our $initDefault = 'DefaultNewItem';
                 my $type = $self->{fieldsInfo}->{$item->{id}}->{type};
                 my $longField = ($type eq 'long text') || ($type eq 'image')
                              || ($type =~ /list$/);
+                my $label = undef;
+                $label = {type => 'label', for => $item->{id},
+                          col => '0'} if $type ne 'yesno';
+                my $value = {type => 'value', for => $item->{id},
+                             col => ($label ? 1 : 0), expand => 'true',
+                             colspan => ($label ? 1 : 2)};
+            
                 if ($hasInfoFrame && ($frameRow < 5) && ! $longField)
                 {
-                    my $label = {type => 'label', for => $item->{id},
-                                 row => $frameRow, col => '0'};
-                    my $value = {type => 'value', for => $item->{id},
-                                 row => $frameRow, col => '1', expand => 'true'};
-                    push @{$infoFrame->{item}}, $label;
+                    $label->{row} = $frameRow if $label;
+                    $value->{row} = $frameRow;
+                    push @{$infoFrame->{item}}, $label if $label;
                     push @{$infoFrame->{item}}, $value;
                     $frameRow++;
                 }
@@ -450,21 +484,16 @@ our $initDefault = 'DefaultNewItem';
                     my ($colspan, $expand);
                     if ($longField)
                     {
-                        $colspan = 3;
-                        $expand = 'true';
+                        $value->{colspan} = 3;
                     }
                     else
                     {
-                        $colspan = 1;
-                        $expand = 'fill';
+                        $value->{expand} = 'fill';
                     }
                     
-                    my $label = {type => 'label', for => $item->{id},
-                                 row => $row, col => 0};
-                    my $value = {type => 'value', for => $item->{id},
-                                 row => $row, col => 1, colspan => $colspan,
-                                 expand => $expand};
-                    push @{$tab->{item}->[$tabRank]->{item}}, $label;
+                    $label->{row} = $row if $label;
+                    $value->{row} = $row;
+                    push @{$tab->{item}->[$tabRank]->{item}}, $label if $label;
                     push @{$tab->{item}->[$tabRank]->{item}}, $value;
                     $row++;
                 }
@@ -994,15 +1023,17 @@ use Gtk2;
         my $iter = $self->{modelsModel}->append(undef);
         $self->{modelsModel}->set($iter, (0 => $self->{parent}->{lang}->{ModelNewType}));
 
-        my $persoIter = $self->{modelsModel}->append(undef);
-        $self->{modelsModel}->set($persoIter, (0 => $self->{parent}->{lang}->{ModelsPersonal}));
         $self->{persoList} = $self->{factory}->getPersonalModels;
-        foreach (@{$self->{persoList}})
+        if (scalar @{$self->{persoList}})
         {
-            $iter = $self->{modelsModel}->append($persoIter);
-            $self->{modelsModel}->set($iter, (0 => $_->{description}));
+            my $persoIter = $self->{modelsModel}->append(undef);
+            $self->{modelsModel}->set($persoIter, (0 => $self->{parent}->{lang}->{ModelsPersonal}));
+            foreach (@{$self->{persoList}})
+            {
+                $iter = $self->{modelsModel}->append($persoIter);
+                $self->{modelsModel}->set($iter, (0 => $_->{description}));
+            }
         }
-        
         my $defaultIter = $self->{modelsModel}->append(undef);
         $self->{modelsModel}->set($defaultIter, (0 => $self->{parent}->{lang}->{ModelsDefault}));
         $self->{defaultList} = $self->{factory}->getDefaultModels;
@@ -1016,7 +1047,6 @@ use Gtk2;
         $self->{modelsList}->grab_focus;
     }
 }
-
 
 
 {
@@ -1083,6 +1113,24 @@ use Gtk2;
         $self->{hasLending}->setValue($withLending);
     }
 
+    sub initFilters
+    {
+        my ($self, $filters) = @_;
+
+        $self->{filters} = {};
+        foreach (@{$filters})
+        {
+            $self->{filters}->{$_->{field}} = {
+                comparison => $_->{comparison},
+                numeric => $_->{numeric},
+                quick => $_->{quick}
+            };
+        }
+        
+        $self->displayFilter(0) if scalar(@{$self->{fields}});
+        $self->checkFilterActivated;
+    }
+
     sub getGroups
     {
         my $self = shift;
@@ -1116,6 +1164,7 @@ use Gtk2;
         
         my $response = $self->run;
         $self->saveCurrent;
+        $self->saveCurrentFilter;
         $self->hide;
         return ($response eq 'ok');
     }
@@ -1157,6 +1206,26 @@ use Gtk2;
         $self->{params}->{group}->addHistory;
     }
 
+    sub saveCurrentFilter
+    {
+        my $self = shift;
+        return if $self->{currentFilter} < 0;
+        # As we use the same model, the index is the same in the fields array
+        my $field = $self->{fields}->[$self->{currentFilter}]->{value};
+        if ($self->{filter}->{activated}->getValue)
+        {
+            $self->{filters}->{$field} = {
+                                            comparison => $self->{filter}->{comparison}->getValue,
+                                            numeric => $self->{filter}->{numeric}->getValueAsText,
+                                            quick => $self->{filter}->{quick}->getValueAsText
+                                         };
+        }
+        else
+        {
+            delete $self->{filters}->{$field};
+        }
+    }
+
     sub changeCurrentLabel
     {
         my $self = shift;
@@ -1188,6 +1257,29 @@ use Gtk2;
             $self->{params}->{history}->setValue(1);
         }
         $self->{fieldsList}->select($idx);
+    }
+
+    sub displayFilter
+    {
+        my ($self, $idx) = @_;
+        
+        $self->{currentFilter} = $idx;
+        my $field = $self->{fields}->[$idx]->{value};
+        if (exists $self->{filters}->{$field})
+        {
+            $self->{filter}->{activated}->setValue(1);
+            $self->{filter}->{comparison}->setValue($self->{filters}->{$field}->{comparison});
+            $self->{filter}->{numeric}->setValue($self->{filters}->{$field}->{numeric} eq 'true');
+            $self->{filter}->{quick}->setValue($self->{filters}->{$field}->{quick} eq 'true');
+        }
+        else
+        {
+            $self->{filter}->{activated}->setValue(0);
+            $self->{filter}->{comparison}->setValue(0);
+            $self->{filter}->{numeric}->setValue(0);
+            $self->{filter}->{quick}->setValue(0);
+        }
+        $self->{filtersList}->select($idx);
     }
 
     sub clearForm
@@ -1356,6 +1448,17 @@ use Gtk2;
         $self->{params}->{history}->set_sensitive($sensitive);
     }
 
+    sub checkFilterActivated
+    {
+        my $self = shift;
+        
+        my $activated = $self->{filter}->{activated}->getValue;
+        $self->{comparisonLabel}->set_sensitive($activated);
+        $self->{filter}->{comparison}->set_sensitive($activated);
+        $self->{filter}->{numeric}->set_sensitive($activated);
+        $self->{filter}->{quick}->set_sensitive($activated);
+    }
+
     sub new
     {
         my ($proto, $parent, $list) = @_;
@@ -1367,6 +1470,7 @@ use Gtk2;
         $self->{parent} = $parent;
         
         $self->{currentField} = -1;
+        $self->{currentFilter} = -1;
         $self->{fieldsPrefix} = 'GCSField';
         
         my $hboxCollectionName = new Gtk2::HBox(0,0);
@@ -1397,7 +1501,7 @@ use Gtk2;
         $self->{fieldsList}->set_headers_visible(0);
         my $vboxFieldsList = new Gtk2::VBox(0,0);
         $self->{scrollPanelFields} = new Gtk2::ScrolledWindow;
-        $self->{scrollPanelFields}->set_policy ('never', 'automatic');
+        $self->{scrollPanelFields}->set_policy ('automatic', 'automatic');
         $self->{scrollPanelFields}->set_shadow_type('etched-in');
         $self->{scrollPanelFields}->add($self->{fieldsList});
         $vboxFieldsList->pack_start($self->{scrollPanelFields},1,1,0);
@@ -1552,8 +1656,67 @@ use Gtk2;
         $notebook->signal_connect('switch-page' => sub {
             my ($widget, $pointer, $number) = @_;
             $self->saveCurrent;
+            $self->saveCurrentFilter;
             $self->initCommonFields if $number == 1;
         });
+
+
+        $self->{filtersList} = new Gtk2::SimpleList('' => "text");
+        $self->{filtersList}->set_model($self->{fieldsList}->get_model);
+        $self->{filtersList}->signal_connect (cursor_changed => sub {
+            my ($sl, $path, $column) = @_;
+            my @idx = $sl->get_selected_indices;
+            $self->saveCurrentFilter;
+            $self->displayFilter($idx[0]);
+        });
+
+        $self->{filtersList}->set_headers_visible(0);
+        $self->{scrollPanelFilters} = new Gtk2::ScrolledWindow;
+        $self->{scrollPanelFilters}->set_policy ('automatic', 'automatic');
+        $self->{scrollPanelFilters}->set_shadow_type('etched-in');
+        $self->{scrollPanelFilters}->add($self->{filtersList});
+
+        $self->signal_connect('size-allocate' => sub {
+            $self->{scrollPanelFilters}->set_size_request($self->{scrollPanelFields}->allocation->width, -1);
+        });
+
+        $self->{filter}->{activated} = GCCheckBox->new($parent->{lang}->{ModelFilterActivated});
+        $self->{filter}->{activated}->signal_connect('toggled' => sub {
+            $self->checkFilterActivated;
+        });
+        $self->{comparisonLabel} = GCLabel->new($parent->{lang}->{ModelFilterComparison});
+        $self->{filter}->{comparison} = new GCMenuList;
+        $self->{filter}->{comparison}->setValues([
+                                    {value => 'contain', displayed => $parent->{lang}->{ModelFilterContain}},
+                                    {value => 'range', displayed => $parent->{lang}->{ModelFilterRange}},
+                                    {value => 'eq', displayed => '='},
+                                    {value => 'lt', displayed => '<'},
+                                    {value => 'le', displayed => '<='},
+                                    {value => 'gt', displayed => '>'},
+                                    {value => 'ge', displayed => '>='},
+                                 ]);
+        $self->{filter}->{numeric} = GCCheckBox->new($parent->{lang}->{ModelFilterNumeric});
+        $self->{filter}->{quick} = GCCheckBox->new($parent->{lang}->{ModelFilterQuick});
+
+        $self->{filtersOptionsTable} = new Gtk2::Table(4, 4);
+        $self->{filtersOptionsTable}->set_row_spacings($GCUtils::halfMargin);
+        $self->{filtersOptionsTable}->set_col_spacings($GCUtils::margin);
+        $self->{filtersOptionsTable}->set_border_width($GCUtils::margin);
+ 
+        $self->{filtersOptionsTable}->attach($self->{filter}->{activated}, 0, 4, 0, 1, 'fill', 'fill', 0, 0);  
+        $self->{filtersOptionsTable}->attach($self->{comparisonLabel}, 2, 3, 1, 2, 'fill', 'fill', 0, 0);  
+        $self->{filtersOptionsTable}->attach($self->{filter}->{comparison}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);  
+        $self->{filtersOptionsTable}->attach($self->{filter}->{numeric}, 2, 4, 2, 3, 'fill', 'fill', 0, 0);  
+        $self->{filtersOptionsTable}->attach($self->{filter}->{quick}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);  
+
+        my $hboxFilters = new Gtk2::HBox(0,0);
+        $hboxFilters->set_border_width($GCUtils::margin);
+        $hboxFilters->pack_start($self->{scrollPanelFilters}, 0, 0, 0);
+        $hboxFilters->pack_start($self->{filtersOptionsTable}, 1, 1, $GCUtils::halfMargin);
+        $vboxFilters->pack_start($hboxFilters,1,1,0);
+        
+
+
         $notebook->append_page($vboxFields, 'Fields');
         $notebook->append_page($vboxOptions, 'Options');
         $notebook->append_page($vboxFilters, 'Filters');

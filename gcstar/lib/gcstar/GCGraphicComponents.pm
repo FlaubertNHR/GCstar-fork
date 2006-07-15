@@ -929,6 +929,13 @@ use strict;
         return 0;
     }
     
+    sub getValueAsText
+    {
+        my $self = shift;
+        return 'true' if ($self->get_active);
+        return 'false';
+    }
+    
     sub setValue
     {
         my ($self, $value) = @_;
