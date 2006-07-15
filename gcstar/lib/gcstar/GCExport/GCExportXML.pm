@@ -83,7 +83,6 @@ use GCExport::GCExportBase;
         my $self = shift;
 
         $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/xml_models'.$self->{model}->getName;        
-        $self->{modelsDir} = '"'.$self->{modelsDir}.'"' if ($^O =~ /win32/i) && ($self->{modelsDir} =~ / /);
         $self->{modelsFiles} = '';
 
         foreach (glob $self->{modelsDir}.'/*')
