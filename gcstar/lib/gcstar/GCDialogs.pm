@@ -575,7 +575,6 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
         my $fieldLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceField});
         $fieldLabel->set_alignment(0,0.5);
-#        $self->{fieldsOption} = new Gtk2::OptionMenu();
         $self->{fieldsOption} = new GCMenuList;
         $table->attach($fieldLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
         $table->attach($self->{fieldsOption}, 1, 2, 0, 1, 'fill', 'expand', 0, 0);
@@ -1122,7 +1121,6 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
         if ($value)
         {
-            #$self->{preview} = Gtk2::Image->new_from_file($self->{defaultImage});
             $self->{preview} = new GCItemImage($self->{parent}->{options}, $self->{parent}->{defaultImage},1);
             if ($self->{type} eq 'new')
             {

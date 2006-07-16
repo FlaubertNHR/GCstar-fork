@@ -304,7 +304,7 @@
 						<item type="value" for="rank" row="3" col="3"/>
 						<item type="label" for="trailer" row="4" col="0"/>
 						<item type="value" for="trailer" row="4" col="1" colspan="3" expand="true"/>
-						<item type="launcher" for="trailer" label="Play" row="4" col="4" expand="true"/>
+						<item type="launcher" for="trailer" row="4" col="4"/>
 					</item>
 					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
 						<item type="line" expand="true">

@@ -605,7 +605,7 @@ use Gtk2;
             $self->{options}->file($filename);
             $self->{options}->save;
             $self->selectFirst;
-            $self->set_title('GCstar - ['.basename($filename).']');			
+            $self->setTitle(basename($filename));			
         }
         else
         {
@@ -666,7 +666,7 @@ use Gtk2;
 
         $self->{items}->clearList;
         $self->{options}->file('');
-        $self->set_title('GCstar - []');
+        $self->setTitle('');
     }
 
     sub saveAs
@@ -688,7 +688,7 @@ use Gtk2;
                 if ($self->saveList())
                 {
                     $self->{options}->save;
-                    $self->set_title('GCstar - ['.basename($filename).']');
+                    $self->setTitle(basename($filename));
                     last;
                 }
                 else
@@ -881,6 +881,13 @@ use Gtk2;
             $fileDialog->destroy;
         }
         return $error;
+    }
+
+    sub setTitle
+    {
+        my ($self, $filename) = @_;
+
+        $self->set_title('GCstar - ['.$filename.']');
     }
 
     sub setWaitCursor
@@ -1769,7 +1776,7 @@ use Gtk2;
         }
         
         my $tmpTitle = $self->{options}->file ? basename($self->{options}->file) : '';
-        $self->set_title('GCstar - ['.$tmpTitle.']');
+        $self->setTitle($tmpTitle);
         my $iconPrefix = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_';
         my $pixbuf16 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'16x16.png');
         my $pixbuf32 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'32x32.png');
@@ -2163,7 +2170,7 @@ use Gtk2;
         my $splash = shift;
         if (! $self->{items}->setOptions($self->{options}, $splash))
         {
-            $self->set_title('GCstar - []');
+            $self->setTitle('');
         }
 
         $self->checkPanel;

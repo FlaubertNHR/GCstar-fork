@@ -471,13 +471,27 @@ our $initDefault = 'DefaultNewItem';
                 my $value = {type => 'value', for => $item->{id},
                              col => ($label ? 1 : 0), expand => 'true',
                              colspan => ($label ? 1 : 2)};
-            
+                my $extra = undef;
+                if ($type eq 'file')
+                {
+                    $extra = {type => 'launcher', for => $item->{id},
+                              col => '2', expand => 'shrink'}
+                        if $self->{fieldsInfo}->{$item->{id}}->{format} ne 'file';
+                }
                 if ($hasInfoFrame && ($frameRow < 5) && ! $longField)
                 {
-                    $label->{row} = $frameRow if $label;
+                    if ($label)
+                    {
+                        $label->{row} = $frameRow;
+                        push @{$infoFrame->{item}}, $label;
+                    }
                     $value->{row} = $frameRow;
-                    push @{$infoFrame->{item}}, $label if $label;
                     push @{$infoFrame->{item}}, $value;
+                    if ($extra)
+                    {
+                        $extra->{row} = $frameRow;
+                        push @{$infoFrame->{item}}, $extra;
+                    }
                     $frameRow++;
                 }
                 else
@@ -491,11 +505,18 @@ our $initDefault = 'DefaultNewItem';
                     {
                         $value->{expand} = 'fill';
                     }
-                    
-                    $label->{row} = $row if $label;
+                    if ($label)
+                    {
+                        $label->{row} = $row;
+                        push @{$tab->{item}->[$tabRank]->{item}}, $label;
+                    }
                     $value->{row} = $row;
-                    push @{$tab->{item}->[$tabRank]->{item}}, $label if $label;
                     push @{$tab->{item}->[$tabRank]->{item}}, $value;
+                    if ($extra)
+                    {
+                        $extra->{row} = $row;
+                        push @{$tab->{item}->[$tabRank]->{item}}, $extra;
+                    }
                     $row++;
                 }
             }
@@ -1282,7 +1303,8 @@ use Gtk2;
         
         $self->{currentFilter} = $idx;
         my $field = $self->{fields}->[$idx]->{value};
-        if (exists $self->{filters}->{$field})
+        my $hasFilter = (exists $self->{filters}->{$field});
+        if ($hasFilter)
         {
             $self->{filter}->{activated}->setValue(1);
             $self->{filter}->{comparison}->setValue($self->{filters}->{$field}->{comparison});
@@ -1296,6 +1318,7 @@ use Gtk2;
             $self->{filter}->{numeric}->setValue(0);
             $self->{filter}->{quick}->setValue(0);
         }
+        $self->checkQuick;
         $self->{filtersList}->select($idx);
     }
 
@@ -1475,6 +1498,27 @@ use Gtk2;
         $self->{filter}->{comparison}->set_sensitive($activated);
         $self->{filter}->{numeric}->set_sensitive($activated);
         $self->{filter}->{quick}->set_sensitive($activated);
+        $self->checkQuick;
+    }
+
+    sub checkQuick
+    {
+        my $self = shift;
+        # We activate quick filter only for some fields
+        my $activated = 0;
+        my $info = $self->{fields}->[$self->{currentFilter}];
+        my $hasFilter = $self->{filter}->{activated}->getValue;
+        $activated = 1
+            if $hasFilter && (
+                ($info->{history} eq 'true')
+             || ($info->{type} eq 'history text')
+             || ($info->{type} eq 'yesno')
+             || ($info->{type} eq 'number')
+             || ($info->{type} eq 'date')
+             || ($info->{type} eq 'options')
+            );
+        $self->{filter}->{quick}->set_sensitive($activated);
+        $self->{filter}->{quick}->setValue(0) if !$activated;        
     }
 
     sub new
@@ -1598,9 +1642,10 @@ use Gtk2;
         $self->{formatLabel} = GCLabel->new($parent->{lang}->{ModelFieldFileFormat});
         $self->{params}->{format} = new GCMenuList;
         $self->{params}->{format}->setValues([
-                                    {value => 'image', displayed => $parent->{lang}->{ModelFieldFileImage}},
+                                    {value => 'file', displayed => $parent->{lang}->{ModelFieldFileFile}},
                                     {value => 'video', displayed => $parent->{lang}->{ModelFieldFileVideo}},
                                     {value => 'audio', displayed => $parent->{lang}->{ModelFieldFileAudio}},
+                                    {value => 'image', displayed => $parent->{lang}->{ModelFieldFileImage}},
                                     {value => 'program', displayed => $parent->{lang}->{ModelFieldFileProgram}},
                                     {value => 'url', displayed => $parent->{lang}->{ModelFieldFileUrl}}
                                  ]);

@@ -72,8 +72,8 @@ use strict;
         });
 
         $self->{margin} = $GCUtils::margin;
-        $self->{halfMargin} = $GCUtils::halfMargin;;
-        $self->{quarterMargin} = $GCUtils::quarterMargin;;
+        $self->{halfMargin} = $GCUtils::halfMargin;
+        $self->{quarterMargin} = $GCUtils::quarterMargin;
 
         return $self;
     }
@@ -333,6 +333,13 @@ use strict;
             my $fill = [];
             push @$fill, 'fill' if ! ($info->{expand} eq 'false');
             push @$fill, 'expand' if $info->{expand} eq 'true';
+            if ($info->{expand} eq 'shrink')
+            {
+                $fill = ['expand', 'fill'];
+                my $hbox = new Gtk2::HBox(0,0);
+                $hbox->pack_start($widget,0,0,0);
+                $widget = $hbox;
+            }
             $container->attach($widget,
                                $left, $right, $top, $bottom,
                                $fill, $fill,
@@ -419,7 +426,7 @@ use strict;
                 }
                 else
                 {
-                    $widget = $self->createLabel($_, $self->{withSeparator});;
+                    $widget = $self->createLabel($_, $self->{withSeparator});
                 }
                 if ($_->{align} eq 'center')
                 {
@@ -1172,7 +1179,7 @@ use strict;
         }
         elsif ($info->{type} eq 'file')
         {
-            $widget = new GCFile($self, $info->{format});
+            $widget = new GCFile($self);
         }
         elsif ($info->{type} eq 'date')
         {
