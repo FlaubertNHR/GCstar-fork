@@ -1089,7 +1089,7 @@ use Gtk2;
             #$self->{model}->setDefaultImage('no.png');
             $self->{model}->setGroups($dialog->getGroups);
             $self->{model}->setFields($dialog->{fields}, $dialog->hasLending);
-            $self->{model}->setFilters($dialog->{filters});
+            $self->{model}->setFilters($dialog->getFilters($self->{model}->{fieldsInfo}));
             $self->{model}->saveToFile($file)
                 if $self->{model}->{collection}->{name};
             $self->notifyModelChange;

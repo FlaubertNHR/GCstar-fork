@@ -179,6 +179,7 @@ use strict;
     {
         my $self = shift;
         $self->select_region(0, length($self->getValue));
+        $self->grab_focus;
     }
     
     sub getValue
@@ -1614,6 +1615,17 @@ use strict;
         return $self->{'values'}->[$idx]->{displayed} eq '';
     }
     
+    sub valueToDisplayed
+    {
+        my ($self, $value) = @_;
+    
+        foreach (@{$self->{'values'}})
+        {
+            return $_->{displayed} if $_->{value} eq $value
+        }
+        return '';
+    }
+    
     sub getValue
     {
         my $self = shift;
@@ -1623,6 +1635,18 @@ use strict;
         my $idx = $self->get_history;
         $idx-- if $idx >= $self->{separatorPosition};
         $result = $self->{'values'}->[$idx]->{value} if $idx > -1;
+        return $result;
+    }
+
+    sub getDisplayedValue
+    {
+        my $self = shift;
+
+        my $result = 0;
+
+        my $idx = $self->get_history;
+        $idx-- if $idx >= $self->{separatorPosition};
+        $result = $self->{'values'}->[$idx]->{displayed} if $idx > -1;
         return $result;
     }
 

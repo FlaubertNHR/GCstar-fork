@@ -273,6 +273,7 @@ our $initDefault = 'DefaultNewItem';
                            numeric => $filters->{$_}->{numeric},
                            quick => $filters->{$_}->{quick}
             };
+            $filter->{labelselect} = $filters->{$_}->{labelselect} if $filters->{$_}->{labelselect};
             push @{$self->{filters}}, $filter;
             my $group = $self->{fieldsInfo}->{$_}->{group};
             if (! exists $existingGroups{$group})
@@ -1131,6 +1132,22 @@ use Gtk2;
         $self->checkFilterActivated;
     }
 
+    sub getFilters
+    {
+        my ($self, $fieldsInfo) = @_;
+        
+        my $type;
+        foreach (keys %{$self->{filters}})
+        {
+            my $filter = $self->{filters}->{$_};
+            $type = $fieldsInfo->{$_}->{type};
+            $filter->{labelselect} = $self->{filter}->{comparison}->valueToDisplayed($filter->{comparison})
+                if $type eq 'number';
+        }
+        
+        return $self->{filters};
+    }
+
     sub getGroups
     {
         my $self = shift;
@@ -1321,6 +1338,7 @@ use Gtk2;
             $self->checkFieldType;
         }
         $self->displayField($nbFields - 1);
+        $self->{params}->{label}->selectAll;
     }
 
     sub removeCurrent
@@ -1554,7 +1572,6 @@ use Gtk2;
                                     {value => 'options', displayed => $parent->{lang}->{ModelFieldTypeOptions}},
                                     {value => 'image', displayed => $parent->{lang}->{ModelFieldTypeImage}},
                                     {value => 'single list', displayed => $parent->{lang}->{ModelFieldTypeSingleList}},
-                                    {value => 'double list', displayed => $parent->{lang}->{ModelFieldTypeDoubleList}},
                                     {value => 'button', displayed => $parent->{lang}->{ModelFieldTypeButton}},
                                     {value => 'url', displayed => $parent->{lang}->{ModelFieldTypeUrl}},
                                     {value => 'file', displayed => $parent->{lang}->{ModelFieldTypeFile}},

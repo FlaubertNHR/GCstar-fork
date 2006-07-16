@@ -1598,11 +1598,13 @@ useRelativePaths=0
         $self->{fields} = $model->getFieldsCopy;
         
         #Add special items
-        unshift @{$self->{fields}}, 'searchButton';
-        unshift @{$self->{fieldsInfo}->[0]->{items}},
-                {id => 'searchButton',
-                 label => $model->getDisplayedText('PanelSearchButton')};
-
+        if (! $model->isPersonal)
+        {
+            unshift @{$self->{fields}}, 'searchButton';
+            unshift @{$self->{fieldsInfo}->[0]->{items}},
+                    {id => 'searchButton',
+                     label => $model->getDisplayedText('PanelSearchButton')};
+        }
         $self->createComponents;
         $self->initValues;
 

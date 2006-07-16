@@ -1047,7 +1047,6 @@ use strict;
         my $titleField = $self->{model}->{commonFields}->{title};
         #$self->{$titleField}->select_region(0, length($self->{$titleField}->getValue));
         $self->{$titleField}->selectAll;
-        $self->{$titleField}->grab_focus;
     }
 
     sub deleteItem

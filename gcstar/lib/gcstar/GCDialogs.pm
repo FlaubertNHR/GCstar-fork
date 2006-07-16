@@ -93,7 +93,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
         if ($hasAboutDialog)
         {
-            $self->{about}->set_position('center-on-parent');           
+            $self->{about}->set_position('center-on-parent');
             $self->{about}->run;
         }
         else
@@ -533,7 +533,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $self->SUPER::show();
         $self->show_all;
         my $response = $self->run;
-        $self->{field} = $self->{model}->{fields}->[$self->{fieldsOption}->get_history]->{value};
+        $self->{field} = $self->{fieldsOption}->getValue;
         $self->{oldValue} = $self->{old}->get_text;
         $self->{newValue} = $self->{new}->get_text;
         $self->hide;
@@ -545,22 +545,14 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         my ($self, $model) = @_;
 
         $self->{model} = $model;
-        if ($self->{fields})
-        {
-            $self->{fieldsOption}->remove_menu;
-            $self->{fields}->destroy;
-        }
-        $self->{fields} = new Gtk2::Menu();
-    
+        my @values;
         foreach (@{$model->{fields}})
         {
             my $label = $model->getDisplayedText($_->{label});
             next if ! $label;
-		    my $item = Gtk2::MenuItem->new_with_label($label);
-		    $self->{fields}->append($item) ;
+            push @values, {value => $_->{value}, displayed => $label};
         }
-		$self->{fieldsOption}->set_menu($self->{fields});
-		$self->{fields}->show_all;        
+		$self->{fieldsOption}->setValues(\@values);
     }
     
     sub new
@@ -583,7 +575,8 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
         my $fieldLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceField});
         $fieldLabel->set_alignment(0,0.5);
-        $self->{fieldsOption} = new Gtk2::OptionMenu();
+#        $self->{fieldsOption} = new Gtk2::OptionMenu();
+        $self->{fieldsOption} = new GCMenuList;
         $table->attach($fieldLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
         $table->attach($self->{fieldsOption}, 1, 2, 0, 1, 'fill', 'expand', 0, 0);
 
