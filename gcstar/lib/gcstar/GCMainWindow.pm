@@ -1061,6 +1061,7 @@ use Gtk2;
         $self->{toolbar}->setModel($self->{model});
         $self->checkToolbarOptions;        
 
+        $self->getDialog('Search')->setModel($self->{model});
         $self->getDialog('Options')->setModel($self->{model});
         $self->getDialog('QueryReplace')->setModel($self->{model});
         $self->getDialog('Plugins')->setPluginsList;

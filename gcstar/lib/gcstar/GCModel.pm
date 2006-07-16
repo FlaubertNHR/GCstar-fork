@@ -265,8 +265,10 @@ our $initDefault = 'DefaultNewItem';
         my %existingGroups = ();
         my $idxGroup = 0;
         # The filters have not groups. And we need to do some copy here
-        foreach (keys %$filters)
+        #foreach (keys %$filters)
+        foreach (@{$self->{fieldsNames}})
         {
+            next if ! exists $filters->{$_};
             my $filter = {
                            field => $_,
                            comparison => $filters->{$_}->{comparison},
@@ -1163,7 +1165,7 @@ use Gtk2;
             my $filter = $self->{filters}->{$_};
             $type = $fieldsInfo->{$_}->{type};
             $filter->{labelselect} = $self->{filter}->{comparison}->valueToDisplayed($filter->{comparison})
-                if $type eq 'number';
+                if ($type eq 'number') || ($type eq 'date');
         }
         
         return $self->{filters};
@@ -1318,7 +1320,7 @@ use Gtk2;
             $self->{filter}->{numeric}->setValue(0);
             $self->{filter}->{quick}->setValue(0);
         }
-        $self->checkQuick;
+        $self->checkFilterSettings;
         $self->{filtersList}->select($idx);
     }
 
@@ -1498,10 +1500,10 @@ use Gtk2;
         $self->{filter}->{comparison}->set_sensitive($activated);
         $self->{filter}->{numeric}->set_sensitive($activated);
         $self->{filter}->{quick}->set_sensitive($activated);
-        $self->checkQuick;
+        $self->checkFilterSettings;
     }
 
-    sub checkQuick
+    sub checkFilterSettings
     {
         my $self = shift;
         # We activate quick filter only for some fields
@@ -1518,7 +1520,15 @@ use Gtk2;
              || ($info->{type} eq 'options')
             );
         $self->{filter}->{quick}->set_sensitive($activated);
-        $self->{filter}->{quick}->setValue(0) if !$activated;        
+        $self->{filter}->{quick}->setValue(0) if !$activated;
+        $activated = 0;
+        $activated = 1
+            if $hasFilter
+             && ($info->{type} ne 'date')
+             && ($info->{type} ne 'yesno')
+             && ($info->{type} ne 'number');
+        $self->{filter}->{numeric}->set_sensitive($activated);
+        $self->{filter}->{numeric}->setValue(($info->{type} eq 'number')) if !$activated;
     }
 
     sub new

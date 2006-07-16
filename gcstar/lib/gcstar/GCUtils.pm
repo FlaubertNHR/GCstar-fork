@@ -156,6 +156,18 @@ sub listNameToNumber
         return $text;        
     }
     
+    # Useful to compare date
+    sub reverseDate
+    {
+        (my $date = shift) =~ s|([0-9]{2})/([0-9]{2})/([0-9]{4})|$3/$2/$1|;
+        return $date;
+    }
+    sub restoreDate
+    {
+        (my $date = shift) =~ s|([0-9]{4})/([0-9]{2})/([0-9]{2})|$3/$2/$1|;
+        return $date;
+    }
+
     sub extractYear
     {
         my $date = shift;

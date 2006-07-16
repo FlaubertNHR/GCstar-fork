@@ -1183,7 +1183,7 @@ use strict;
         }
         elsif ($info->{type} eq 'date')
         {
-            $widget = new GCDate($self);
+            $widget = new GCDate($self, $self->{lang});
         }
         else
         {

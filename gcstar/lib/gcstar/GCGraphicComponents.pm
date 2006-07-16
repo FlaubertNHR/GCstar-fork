@@ -602,16 +602,17 @@ use strict;
 
     sub new
     {
-        my ($proto, $parent) = @_;
+        my ($proto, $parent, $lang, $reverseDate) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
         bless ($self, $class);
         $self->{parent} = $parent;
         $self->getMainParent;
+        $self->{reverseDate} = $reverseDate;
         $self->{entry} = Gtk2::Entry->new_with_max_length(10);
         $self->{entry}->set_width_chars(12);
-        $self->{button} = new Gtk2::Button($parent->{lang}->{PanelDateSelect});
+        $self->{button} = new Gtk2::Button($lang->{PanelDateSelect});
         $self->{button}->signal_connect('clicked' => sub {
             $self->selectValue;
         });
@@ -631,12 +632,15 @@ use strict;
     sub getValue
     {
         my $self = shift;
-        return $self->{entry}->get_text;
+        my $value = $self->{entry}->get_text;
+        return GCPreProcess::reverseDate($value) if $self->{reverseDate};
+        return $value;
     }
 
     sub setValue
     {
         my ($self, $text) = @_;
+        $text = GCPreProcess::restoreDate($text) if $self->{reverseDate};
         $self->{entry}->set_text($text);
     }
     

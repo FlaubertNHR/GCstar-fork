@@ -191,7 +191,8 @@ my $firstYear = 1895;
             if (!$preprocess)
             {
                 my $fieldType = $model->{fieldsInfo}->{$filter}->{type};
-                $preprocess = ($fieldType eq 'single list') ? 'singleList'
+                $preprocess = ($fieldType eq 'date') ? 'reverseDate'
+                            : ($fieldType eq 'single list') ? 'singleList'
                             : ($fieldType eq 'double list') ? 'doubleList'
                             : ($fieldType =~ /list$/) ? 'singleList'
                             : '';
@@ -287,8 +288,17 @@ use Gtk2;
             {
                 $self->{$_}->setValues($self->{parent}->{panel}->{$_}->getValues);
             }
-            if (($self->{fieldsInfo}->{$_}->{type} eq 'single list')
-             || ($self->{fieldsInfo}->{$_}->{type} eq 'double list'))
+            if (
+                 (
+                   ($self->{fieldsInfo}->{$_}->{type} eq 'single list')
+                   ||
+                   ($self->{fieldsInfo}->{$_}->{type} eq 'double list')
+                 )
+                 &&
+                 (
+                   $self->{parent}->{panel}->{$_}->{withHistory}
+                 )
+               )
             {
                 my @values;
                 foreach ($self->{parent}->{panel}->{$_}->getValues)
@@ -365,28 +375,42 @@ use Gtk2;
         bless ($self, $class);
 
         $self->{parent} = $parent;
+        $self->{layoutTable} = new Gtk2::Table(1,4,0);
+        $self->{layoutTable}->set_row_spacings($GCUtils::halfMargin);
+        $self->{layoutTable}->set_col_spacings($GCUtils::margin);
+        $self->{layoutTable}->set_border_width($GCUtils::margin);
         
-        my $model = $parent->{model};
+        $self->vbox->pack_start($self->{layoutTable}, 1, 1, 0);
+        return $self;
+    }
+    
+    sub setModel
+    {
+        my ($self, $model) = @_;
+
+        foreach ($self->{layoutTable}->get_children)
+        {
+            $self->{layoutTable}->remove($_);
+            $_->destroy;
+        }
+
         my $fieldsInfo = $model->{fieldsInfo};
         $self->{fieldsInfo} = $fieldsInfo;
         my @filtersGroup = @{$model->{filtersGroup}};
         my @filtersTotal = @{$model->{filters}};
 
         my $row = 0;
+        return if ($#filtersTotal + (2 * $#filtersGroup)) <= 0;
+        $self->{layoutTable}->resize($#filtersTotal + (2 * $#filtersGroup),4);
 
-        my $table = new Gtk2::Table($#filtersTotal + (2 * $#filtersGroup),4,0);
-        $table->set_row_spacings($GCUtils::halfMargin);
-        $table->set_col_spacings($GCUtils::margin);
-        $table->set_border_width($GCUtils::margin);
-
+        $self->{fields} = [];
         foreach my $group(@filtersGroup)
         {
             $row++;
             my @filters = @{$group->{filter}};
-            my $label = new GCHeaderLabel($parent->{model}->getDisplayedText($group->{label}));
-            $table->attach($label, 0, 4, $row, $row + 1, 'fill', 'expand', 0, 0);
+            my $label = new GCHeaderLabel($model->getDisplayedText($group->{label}));
+            $self->{layoutTable}->attach($label, 0, 4, $row, $row + 1, 'fill', 'expand', 0, 0);
             $row++;
-            
             foreach my $filter(@filters)
             {
                 my $field = $filter->{field};
@@ -397,12 +421,12 @@ use Gtk2;
                     $labelText = $model->getDisplayedText($filter->{label}) if $filter->{label};            
                     my $label = new Gtk2::Label($labelText);
                     $label->set_alignment(0,0.5);
-                    $table->attach($label, 2, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
+                    $self->{layoutTable}->attach($label, 2, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
                     if ($fieldsInfo->{$field}->{type} eq 'short text')
                     {
                         if ($filter->{comparison} eq 'range')
                         {
-                            $self->{$field} = new GCRange('text', $parent->{lang});
+                            $self->{$field} = new GCRange('text', $self->{parent}->{lang});
                             $self->{$field}->setWidth(16);
                             
                         }
@@ -433,7 +457,8 @@ use Gtk2;
                         }
                     }
                     elsif (($fieldsInfo->{$field}->{type} eq 'history text')
-                        || ($fieldsInfo->{$field}->{type} =~ /list/))
+                        || (($fieldsInfo->{$field}->{type} =~ /list/)
+                         && ($fieldsInfo->{$field}->{history} ne 'false')))
                     {
                         $self->{$field} = new GCHistoryText;
                     }
@@ -444,29 +469,25 @@ use Gtk2;
                     }
                     elsif ($fieldsInfo->{$field}->{type} eq 'yesno')
                     {
-                        $self->{$field} = new GCCheckBoxWithIgnore($parent);
+                        $self->{$field} = new GCCheckBoxWithIgnore($self->{parent});
+                    }
+                    elsif ($fieldsInfo->{$field}->{type} eq 'date')
+                    {
+                        $self->{$field} = new GCDate($self, $self->{parent}->{lang}, 1);
                     }
                     else
                     {
                         $self->{$field} = new GCShortText;
                     }
-                    $table->attach($self->{$field}, 3, 4, $row, $row + 1, 'fill', 'expand', 0, 0);
+                    $self->{layoutTable}->attach($self->{$field}, 3, 4, $row, $row + 1, 'fill', 'expand', 0, 0);
                 }
                 else
                 {
-                    $table->attach(Gtk2::HSeparator->new, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
+                    $self->{layoutTable}->attach(Gtk2::HSeparator->new, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
                 }
                 $row++;
             }
-
-
         }
-        
-        $self->vbox->pack_start($table, 1, 1, 0);
-
-        $self->vbox->show_all;
-
-        return $self;
     }
 }
 

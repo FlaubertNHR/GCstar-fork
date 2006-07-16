@@ -112,6 +112,15 @@ use strict;
                     $self->{numberValues}->{$_} = $info->{$_};
                 }
             }
+            elsif ($fieldsInfo->{$_}->{type} eq 'date')
+            {
+                #The value that means no check
+                if ($info->{$_})
+                {
+                    $activeIdx = 1;
+                    $self->{dateValues}->{$_} = $info->{$_};
+                }
+            }
             elsif (($fieldsInfo->{$_}->{type} eq 'history text')
 		        || ($fieldsInfo->{$_}->{type} eq 'single list'))
             {
@@ -262,6 +271,30 @@ use strict;
                     {
                         $self->changeFilter($widget, $field, $value);
                         $self->{numberValues}->{$field} = $value;
+                    }
+                });
+            }
+            elsif ($fieldsInfo->{$field}->{type} eq 'date')
+            {
+                my $item = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field},
+                                                                  $model->getDisplayedText($filter->{labelselect}));
+                $self->{'menuFilter'.$field}->append($item);
+                $item->signal_connect('activate' => sub {
+                    my $widget = shift;
+                    return if ! $widget->get_active;
+                    return if $self->{deactivated};
+                    my $title = $model->getDisplayedText($filter->{labelselect});
+                    $title =~ s/_//g;
+                    $title =~ s/\.\.\.//g;
+                    my $dialog = new GCDateSelectionDialog($self->{parent});
+
+                    $dialog->date(GCPreProcess::restoreDate($self->{dateValues}->{$field}))
+                        if $self->{dateValues} != undef;
+                    if ($dialog->show)
+                    {
+                        my $value = GCPreProcess::reverseDate($dialog->date);
+                        $self->changeFilter($widget, $field, $value);
+                        $self->{dateValues}->{$field} = $value;
                     }
                 });
             }
