@@ -92,6 +92,7 @@ use GCImport::GCImportBase;
         my @result;
 
         open ITEMS, $file;
+        binmode(ITEMS, ':utf8');
 
         my $i = 0;
         my $sep = $self->{options}->{sep};
