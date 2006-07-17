@@ -1369,7 +1369,7 @@ use Gtk2;
     sub removeCurrent
     {
         my $self = shift;
-        GCUtils::mySimpleListSplice($self->{fieldsList}, $self->{currentField}, 1);
+        splice(@{$self->{fieldsList}->{data}}, $self->{currentField}, 1);
         splice(@{$self->{fields}}, $self->{currentField}, 1);
         $self->{currentField}-- if $self->{currentField} >= scalar @{$self->{fields}};
         if ($self->{currentField} < 0)

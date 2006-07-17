@@ -228,58 +228,6 @@ sub scaleMaxPixbuf
 	return $pixbuf;
 }
 
-sub mySimpleListSplice
-{
-    my ($sl, $idx, $length, @new) = @_;
-
-    my $data = $sl->{data};
-
-    if ($^O =~ /win32/i)
-    {
-        my @newData;
-        my $i = 0;
-        my $pushed = 0;
-        foreach (@$data)
-        {
-            push @newData, [$_->[0]] if ($i < $idx) || ($i >= $idx + $length);
-            push @newData, @new if ($i == $idx);
-            $pushed = 1 if ($i == $idx);
-            $i++;
-        }
-        push @newData, @new if !$pushed;
-        @{$data} = @newData;
-    }
-    else
-    {
-        splice @$data, $idx, $length, @new;
-    }    
-}
-
-sub mySplice
-{
-    my ($data, $idx, $length, @new) = @_;
-
-    if ($^O =~ /win32/i)
-    {
-        my @newData;
-        my $i = 0;
-        my $pushed = 0;
-        foreach (@$data)
-        {
-            push @newData, $_ if ($i < $idx) || ($i >= $idx + $length);
-            push @newData, @new if ($i == $idx);
-            $pushed = 1 if ($i == $idx);
-            $i++;
-        }
-        push @newData, @new if !$pushed;
-        @{$data} = @newData;
-    }
-    else
-    {
-        splice @$data, $idx, $length, @new;
-    }    
-}
-
 sub findPosition
 {
     use locale;

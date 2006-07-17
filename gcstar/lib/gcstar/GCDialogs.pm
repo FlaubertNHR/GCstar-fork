@@ -642,16 +642,17 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     sub moveFromTo
     {
         my ($self, $from, $to) = @_;
-        
         my $fromId = ($self->{$from}->get_selected_indices)[0];
         my $fromString = $self->{$from.'Array'}->[$fromId];
         return if !$fromString;
         my $toId = ($self->{$to}->get_selected_indices)[0];
-        $toId = (scalar @{$self->{$to.'Array'}}) if $toId eq '';
+        my $toTotal = scalar @{$self->{$to.'Array'}};
+        $toId = $toTotal if $toId eq '';
+        $toId++ if $toId < $toTotal;
         $toId = 0 if ($toId < 0);
 
-        GCUtils::mySimpleListSplice($self->{$from}, $fromId, 1);
-        GCUtils::mySimpleListSplice($self->{$to}, $toId, 0, $fromString);
+        splice(@{$self->{$from}->{data}}, $fromId, 1);
+        splice(@{$self->{$to}->{data}}, $toId, 0, $fromString);
         splice(@{$self->{$from.'Array'}}, $fromId, 1);
         splice(@{$self->{$to.'Array'}}, $toId, 0, $fromString);
         
@@ -671,6 +672,8 @@ my $hasAboutDialog = ($@ ? 0 : 1);
             }
         }
         $self->{$to}->select($toId);
+        $self->{$from}->select($fromId);
+        $self->{$from}->grab_focus;
     }
     
     sub moveDownUp
