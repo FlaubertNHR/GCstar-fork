@@ -156,9 +156,7 @@ use GCExport::GCExportBase;
     {
         my ($self, $file) = @_;
 
-        print "Input : $file\n";
         my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{fileName});
-        print "Using : $image\n";
         (my $suffix = $image) =~ s/.*?(\.[^.]*)$/$1/;
         $suffix = '.jpeg' if $suffix eq '.jpg';
         my $capsSuffix = uc $suffix;
