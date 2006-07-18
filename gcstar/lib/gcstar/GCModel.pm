@@ -602,7 +602,6 @@ our $initDefault = 'DefaultNewItem';
     sub getDefaultPanel
     {
         my $self = shift;
-        
         return $self->{panels}->{$self->{panelsNames}->[0]};
     }
 

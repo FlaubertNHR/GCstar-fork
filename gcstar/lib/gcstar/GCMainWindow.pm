@@ -1934,7 +1934,7 @@ use Gtk2;
         my $self = shift;
 
         my $panelInfo;
-        if (! $self->{model}->{preferences}->exists('layout'))
+        if (! $self->{model}->{preferences}->exists('layout') || (! $self->{model}->{preferences}->layout))
         {
             $panelInfo = $self->{model}->getDefaultPanel;
             $self->{model}->{preferences}->layout($panelInfo->{name})

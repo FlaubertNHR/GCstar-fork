@@ -55,7 +55,8 @@ use Gtk2;
         if ($string)
         {
             my $xs = XML::Simple->new;
-            $self->{options} = $xs->XMLin($string);
+            $self->{options} = $xs->XMLin($string,
+                                          SuppressEmpty => 1);
         }
         return $self;
     }
