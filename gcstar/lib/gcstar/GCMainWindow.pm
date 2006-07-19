@@ -1066,6 +1066,8 @@ use Gtk2;
         $self->getDialog('QueryReplace')->setModel($self->{model});
         $self->getDialog('Plugins')->setPluginsList;
         #$self->getDialog('MultiSite')->setModel($self->{model});
+        $self->getDialog('Export')->setModel;
+        $self->getDialog('Import')->setModel;
         $self->checkPlugin;
         
         $self->{initializing} = 0;

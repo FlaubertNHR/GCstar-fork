@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        Description => 'Movies collection',
+        Description => 'Film Koleksiyonu',
         Items => 'Filmler',
         NewItem => 'Film Ekle',
     
@@ -79,7 +79,7 @@
 
         FilterAudienceAge => 'İzleyici grubu',
         FilterSeenNo => 'İzlen_medi',
-        FilterSeenYes => '_Already Viewed',
+        FilterSeenYes => 'İ_zlendi',
         FilterRatingSelect => '_Puanı En Az...',
      );
 }

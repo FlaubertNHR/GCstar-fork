@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        Description => 'Movies collection',
+        Description => 'Katalog Filmů',
         Items => 'Filmy',
         NewItem => 'Nový film',
     
@@ -78,8 +78,8 @@
         Encoding => 'Kódování',
 
         FilterAudienceAge => 'Věk diváka',
-        FilterSeenNo => '_Jen ty, které jsem neviděl',
-        FilterSeenYes => '_Already Viewed',
+        FilterSeenNo => '_Neshlédnuté filmy',
+        FilterSeenYes => '_Shlédnuté filmy',
         FilterRatingSelect => '_Hodnocení minimálně...',
      );
 }

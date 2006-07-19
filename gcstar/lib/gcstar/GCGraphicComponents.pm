@@ -489,7 +489,7 @@ use strict;
 
         $self->signal_connect('insert-text' => sub {
     			# Remove non numeric characters
-    			$_[1] =~ s/[^0-9]//g;
+    			$_[1] =~ s/[^0-9.]//g;
     			() # this callback must return either 2 or 0 items.
     		});
 

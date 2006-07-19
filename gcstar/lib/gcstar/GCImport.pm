@@ -77,6 +77,12 @@ use GCExportImport;
             }
         }
     }
+    
+    sub setModel
+    {
+        my $self = shift;
+        $self->{fieldsDialog} = new GCFieldsSelectionDialog($self, $self->{parent}->{lang}->{ImportFieldsTitle});
+    }
 
     sub new
     {
@@ -103,7 +109,6 @@ use GCExportImport;
         $self->{dataTable}->attach($self->{labelFile}, 0, 1, 3, 4, 'fill', 'fill', 0, 0);
         $self->{dataTable}->attach($self->{file}, 1, 2, 3, 4, ['fill', 'expand'], 'fill', 0, 0);
 
-        $self->{fieldsDialog} = new GCFieldsSelectionDialog($self, $parent->{lang}->{ImportFieldsTitle});
         $self->{fieldsButtonLabel} = $parent->{lang}->{ImportFieldsTitle};
         $self->{fieldsTip} = $parent->{lang}->{ImportFieldsTip};
 

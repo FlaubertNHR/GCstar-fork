@@ -64,6 +64,12 @@ use GCExportImport;
         $options->{defaultImage} = $self->{parent}->{defaultImage};
     }
 
+    sub setModel
+    {
+        my $self = shift;
+        $self->{fieldsDialog} = new GCFieldsSelectionDialog($self, $self->{parent}->{lang}->{ExportFieldsTitle});
+    }
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -71,7 +77,6 @@ use GCExportImport;
         my $self  = $class->SUPER::new($parent, $parent->{lang}->{ExportTitle}, 'export');
         bless ($self, $class);
 
-        $self->{fieldsDialog} = new GCFieldsSelectionDialog($self, $parent->{lang}->{ExportFieldsTitle});
         $self->{fieldsButtonLabel} = $parent->{lang}->{ExportFieldsTitle};
         $self->{fieldsTip} = $parent->{lang}->{ExportFieldsTip};
 

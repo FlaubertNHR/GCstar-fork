@@ -916,8 +916,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         
         $self->{fieldNameToId} = {};
 
-        my $data = $self->{parent}->{parent}->{items};
-        my $model = $data->{model};
+        my $model = $self->{parent}->{parent}->{model};
         my $groups = $model->getGroups;
         while (my ($key, $value) = each %{$model->{fieldsInfo}})
         {
