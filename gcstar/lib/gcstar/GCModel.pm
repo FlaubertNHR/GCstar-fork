@@ -1539,6 +1539,7 @@ use Gtk2;
                                       );
         bless ($self, $class);
         $self->{parent} = $parent;
+        $self->{tooltips} = Gtk2::Tooltips->new();
         
         $self->{currentField} = -1;
         $self->{currentFilter} = -1;
@@ -1547,6 +1548,8 @@ use Gtk2;
         my $hboxCollectionName = new Gtk2::HBox(0,0);
         my $collectionNameLabel = new GCLabel($parent->{lang}->{ModelName});
         $self->{collectionName} = new GCShortText;
+        $self->{tooltips}->set_tip($self->{collectionName},
+                                   $parent->{lang}->{ModelTooltipName});
         $hboxCollectionName->pack_start($collectionNameLabel, 0, 0, $GCUtils::margin);
         $hboxCollectionName->pack_start($self->{collectionName}, 1, 1, 0);
         
@@ -1610,6 +1613,8 @@ use Gtk2;
         #############
         my $nameLabel = GCLabel->new($parent->{lang}->{ModelFieldName});
         $self->{params}->{label} = new GCShortText;
+        $self->{tooltips}->set_tip($self->{params}->{label},
+                                   $parent->{lang}->{ModelTooltipLabel});
         $self->{params}->{label}->signal_connect('focus-out-event' => sub {
             $self->changeCurrentLabel;
             return 0;
@@ -1634,6 +1639,8 @@ use Gtk2;
         });
         my $groupLabel = GCLabel->new($parent->{lang}->{ModelFieldGroup});
         $self->{params}->{group} = new GCHistoryText;
+        $self->{tooltips}->set_tip($self->{params}->{group},
+                                   $parent->{lang}->{ModelTooltipGroup});
         my $informationLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldInformation});
         $self->{fieldsOptionsTable}->attach($informationLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($nameLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);  
@@ -1646,10 +1653,14 @@ use Gtk2;
         # Parameters
         #############
         $self->{params}->{history} = GCCheckBox->new($parent->{lang}->{ModelFieldHasHistory});
+        $self->{tooltips}->set_tip($self->{params}->{history},
+                                   $parent->{lang}->{ModelTooltipHistory});
         $self->{stepLabel} = GCLabel->new($parent->{lang}->{ModelFieldStep});
         $self->{params}->{step} = new GCNumericText;
         $self->{formatLabel} = GCLabel->new($parent->{lang}->{ModelFieldFileFormat});
         $self->{params}->{format} = new GCMenuList;
+        $self->{tooltips}->set_tip($self->{params}->{format},
+                                   $parent->{lang}->{ModelTooltipFormat});
         $self->{params}->{format}->setValues([
                                     {value => 'file', displayed => $parent->{lang}->{ModelFieldFileFile}},
                                     {value => 'video', displayed => $parent->{lang}->{ModelFieldFileVideo}},
@@ -1709,6 +1720,8 @@ use Gtk2;
         my $idFieldLabel = GCLabel->new($parent->{lang}->{ModelOptionsFieldsId});
         $self->{common}->{id} = new GCMenuList;
         $self->{hasLending} = new GCCheckBox($parent->{lang}->{ModelCollectionSettingsLending});
+        $self->{tooltips}->set_tip($self->{hasLending},
+                                   $parent->{lang}->{ModelTooltipLending});
 
         my $commonFieldsLabel = new GCHeaderLabel($parent->{lang}->{ModelOptionsFields});
         $optionsTable->attach($commonFieldsLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
@@ -1767,7 +1780,11 @@ use Gtk2;
                                     {value => 'ge', displayed => '>='},
                                  ]);
         $self->{filter}->{numeric} = GCCheckBox->new($parent->{lang}->{ModelFilterNumeric});
+        $self->{tooltips}->set_tip($self->{filter}->{numeric},
+                                   $parent->{lang}->{ModelTooltipNumeric});
         $self->{filter}->{quick} = GCCheckBox->new($parent->{lang}->{ModelFilterQuick});
+        $self->{tooltips}->set_tip($self->{filter}->{quick},
+                                   $parent->{lang}->{ModelTooltipQuick});
 
         $self->{filtersOptionsTable} = new Gtk2::Table(4, 4);
         $self->{filtersOptionsTable}->set_row_spacings($GCUtils::halfMargin);

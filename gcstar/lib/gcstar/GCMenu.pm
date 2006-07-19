@@ -208,10 +208,12 @@ use strict;
             }
             elsif ($fieldsInfo->{$field}->{type} eq 'yesno')
             {
+                $filter->{'values'} = 'both' if ! $filter->{'values'} ;
                 if (($filter->{'values'} eq 'on') || ($filter->{'values'} eq 'both'))
                 {
+                    my $labelOn = $filter->{labelon} || 'CheckYes';
                     my $on = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field},
-                                                                    $model->getDisplayedText($filter->{labelon}));
+                                                                    $model->getDisplayedText($labelOn));
                     $self->{'menuFilter'.$field}->append($on);
                     $on->signal_connect('activate' => sub {
                         $self->changeFilter(shift, $field, 1);
@@ -219,8 +221,9 @@ use strict;
                 }
                 if (($filter->{'values'} eq 'off') || ($filter->{'values'} eq 'both'))
                 {
+                    my $labelOff = $filter->{labeloff} || 'CheckNo';
                     my $off = Gtk2::RadioMenuItem->new_with_mnemonic($self->{'group'.$field},
-                                                                     $model->getDisplayedText($filter->{labeloff}));
+                                                                     $model->getDisplayedText($labelOff));
                     $self->{'menuFilter'.$field}->append($off);
                     $off->signal_connect('activate' => sub {
                         $self->changeFilter(shift, $field, 0);
