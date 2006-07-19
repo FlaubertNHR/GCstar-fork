@@ -30,41 +30,41 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-    
+
         Description => 'Oyun Koleksiyonu',
         Items => 'Oyunlar',
         NewItem => 'Yeni Oyun',
-    
+        
         Id => 'No',
-        Name => 'Adi',
+        Name => 'Ad',
         Platform => 'Platform',
-        Players => 'Oyuncu Sayisi',
-        Released => 'Yay�nlanma Tarihi',
-        Editor => 'Edit�r',
-        Genre => 'T�r',
+        Players => 'Oyuncu Sayısı',
+        Released => 'Yayınlanma Tarihi',
+        Editor => 'Editör',
+        Genre => 'Kategori',
         Box => 'Kapak Resmi',
         Rating => 'Puan',
         Completion => 'Tamamlanma (%)',
         Gamedescription => 'Bilgi',
         Codes => 'Kodlar',
         Code => 'Kod',
-        Effect => 'Efekt',
-        Secrets => 'S�rlar',
+        Effect => 'Etki',
+        Secrets => 'Sırlar',
         Location => 'Yer',
-        Screenshots => 'Ekran G�r�nt�leri',
-        Screenshot1 => '1. Ekran G�r�nt�s�',
-        Screenshot2 => '2. Ekran G�r�nt�s�',
-        Url => 'Web Sayfas�',
-        Unlockables => 'Kilitler',
-        Unlockable => 'Kilit',
-        Howto => 'Nas�l a��l�r?',
-
+        Screenshots => 'Ekran Görüntüleri',
+        Screenshot1 => '1. Ekran Görüntüsü',
+        Screenshot2 => '2. Ekran Görüntüsü',
+        Url => 'Web Sayfası',
+        Unlockables => 'Kilitlenmiş Özellikler',
+        Unlockable => 'Kilitlenen',
+        Howto => 'Nasıl çözülür?',
+        
         General => 'Genel',
         Details => 'Detay',
-        Tips => '�pucu',
+        Tips => 'İpucu',
         Information => 'Bilgi',
-
-        FilterRatingSelect => 'En _Az Puan�...',
+        
+        FilterRatingSelect => 'En _Az Puanı...',
      );
 }
 
