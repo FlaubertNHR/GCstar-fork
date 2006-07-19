@@ -1534,7 +1534,7 @@ use strict;
         #Creating data;
         my @data = $self->createRowsData($info, $collection, $self->{nextItemIdx});
 
-        if ((!$collection) || (!$self->{groupItems}))
+        if (($collection eq '') || (! defined $collection) || (!$self->{groupItems}))
         {
             #Simple entry
             if ($self->{generateMaster})
