@@ -123,6 +123,8 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'SaveList' => 'Odaberite gde ćete da sačuvate kolekciju',
         'SaveListTooltip' => 'Sačuvaj trenutnu kolekciju',
         'SaveCurrentList' => 'Prvi precizirajte gde želite da sačuvate trenutnu kolekciju',
+        'SaveUnsavedChanges' => 'There are unsaved changes in your collection. Do you want to save them?',
+        'SaveDontSave' => 'Don\'t save',
         'PreferencesTooltip' => 'Podesite svoje parametre',
         'ViewTooltip' => 'Promenite prikaz kolekcije',
         'PlayTooltip' => 'Pustite film',

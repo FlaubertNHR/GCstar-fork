@@ -99,6 +99,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $panelId = $self->{panel}->$idField;
         my $previousId = $self->{itemArray}[$self->{currentItem}]->{$idField};
         
+        my $changed = 0;
+        
         if ($panelId &&
            ($panelId != $previousId))
         {
@@ -108,6 +110,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 		  $self->{currentId} = $panelId;
 		  $self->{toBeDisplayed}->{$panelId} = 1;
 		  $self->{toBeDisplayed}->{$previousId} = 0;
+		  $changed = 1;
         }
         $self->{panel}->$idField($self->{itemArray}[$self->{currentItem}]->{$idField}) if $self->{panel}->$idField;
 
@@ -123,6 +126,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 $self->{panel}->{$field}->addHistory;
             }
 
+            $changed = 1 if !$changed && ($info->{$field} ne $self->{panel}->$field);
             $info->{$field} = $self->{panel}->$field;
             $self->{parent}->{menubar}->checkFilter($field);
         }
@@ -180,24 +184,27 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                     && ($info->{$self->{rankField}} gt $self->{maxRanks}->{$info->{$self->{serieField}}});
             }
         }
-                
 
-        # TODO Minimize the case where we reload (e.g. Not needed if it doesn't change the
-        # item rank)
-        if ($self->transformValue($oldSortValue, $self->{currentSortField}) ne
-            $self->transformValue($self->{itemArray}[$self->{currentItem}]->{$self->{currentSortField}},
-                                  $self->{currentSortField}))
+        my $reloaded = 0;                
+        if ($changed)
         {
-            $self->reloadList;
-            return 1;
+            # TODO Minimize the case where we reload (e.g. Not needed if it doesn't change the
+            # item rank)
+            if ($self->transformValue($oldSortValue, $self->{currentSortField}) ne
+                $self->transformValue($self->{itemArray}[$self->{currentItem}]->{$self->{currentSortField}},
+                                      $self->{currentSortField}))
+            {
+                $self->reloadList;
+                $reloaded = 1;
+            }
+            elsif ($self->{parent}->{itemsList}->changeCurrent($previous, $info))
+            {
+                $self->reloadList;
+                $reloaded = 1;
+            }
+            $self->{parent}->markAsUpdated;
         }
-
-        if ($self->{parent}->{itemsList}->changeCurrent($previous, $info))
-        {
-            $self->reloadList;
-            return 1;
-        }
-        return 0;
+        return $reloaded;
     }
     
     sub getTitle
@@ -1146,6 +1153,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
 
         close DATA;
+        
+        $self->{parent}->removeUpdatedMark;
         
         return 1;
     }

@@ -69,7 +69,7 @@ use Gtk2;
     {
         my $self = shift;
 
-        $self->saveList if ($self->{options}->autosave) && ($self->{items}->{nbItems});
+        return if !$self->checkAndSave;
 	
 		my ($width, $height) = $self->get_size;	
 		$self->{options}->width($width);
@@ -597,7 +597,7 @@ use Gtk2;
     sub openFile
     {
         my ($self, $filename) = @_;
-        $self->saveList if ($self->{options}->autosave) && ($self->{items}->{nbItems});
+        return if !$self->checkAndSave;
 
         if ($self->{items}->load($filename, $self, 1))
         {
@@ -645,7 +645,7 @@ use Gtk2;
     {
         my ($self, $modelName, $modelAlreadySet) = @_;
 
-        $self->saveList if ($self->{options}->autosave) && ($self->{items}->{nbItems});
+        return if !$self->checkAndSave;
 
         if (!$modelAlreadySet)
         {
@@ -700,6 +700,45 @@ use Gtk2;
         }
         $fileDialog->destroy;
     } 
+
+    sub checkAndSave
+    {
+        my $self = shift;
+        # Return value 1 means everything is OK.
+        # 0 means the user clicked cancel for save confirmation and then
+        # the process should be stopped.
+        return 1 if !$self->{items}->{nbItems};
+        if ($self->{options}->autosave)
+        {
+            $self->saveList;
+            return 1;
+        }
+        $self->{items}->updateCurrent;
+        return 1 if !$self->{saveIsNeeded};
+ 	    my $dialog = Gtk2::MessageDialog->new($self,
+                                              [qw/modal destroy-with-parent/],
+                                              'warning',
+                                              'none',
+                                              $self->{lang}->{SaveUnsavedChanges});
+        my $noButton = Gtk2::Button->new($self->{lang}->{SaveDontSave});
+        $dialog->add_action_widget($noButton, 'no');
+        my $cancelButton = Gtk2::Button->new_from_stock('gtk-cancel');
+        $dialog->add_action_widget($cancelButton, 'cancel');
+        my $saveButton = Gtk2::Button->new_from_stock('gtk-save');
+        $saveButton->can_default(1);
+        $dialog->add_action_widget($saveButton, 'yes');
+        $noButton->show_all;
+        $cancelButton->show_all;
+        $saveButton->show_all;
+        $dialog->set_default_response('yes');
+        $dialog->set_position('center-on-parent');
+        my $response = $dialog->run();
+        $dialog->destroy;
+        ($response eq 'yes') ? $self->saveList :
+        ($response eq 'cancel') ? return 0 :
+        $self->removeUpdatedMark;
+        return 1;
+    }
 
     sub saveList
     {
@@ -887,7 +926,22 @@ use Gtk2;
     {
         my ($self, $filename) = @_;
 
-        $self->set_title('GCstar - ['.$filename.']');
+        $self->{windowTitle} = 'GCstar - ['.$filename.']';
+        $self->set_title($self->{windowTitle});
+    }
+
+    sub markAsUpdated
+    {
+        my $self = shift;
+        $self->{saveIsNeeded} = 1;
+        $self->set_title($self->{windowTitle}.' *');
+    }
+
+    sub removeUpdatedMark
+    {
+        my $self = shift;
+        $self->{saveIsNeeded} = 0;
+        $self->set_title($self->{windowTitle});
     }
 
     sub setWaitCursor

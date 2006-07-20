@@ -131,6 +131,8 @@
         'SaveList' => 'Моля изберете къде да се съхрани колекцията',
         'SaveListTooltip' => 'Съхраняване на текуща колекция',
         'SaveCurrentList' => 'Първо определете къде да бъде съхранена текущата колекция',
+        'SaveUnsavedChanges' => 'There are unsaved changes in your collection. Do you want to save them?',
+        'SaveDontSave' => 'Don\'t save',
         'PreferencesTooltip' => 'Установете предпочитанията си',
         'ViewTooltip' => 'Промяна на изгледа на колекция',
         'PlayTooltip' => 'Възпроизвеждане на видео, асоцииран с филм',

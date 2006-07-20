@@ -135,6 +135,8 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'SaveList' => 'Listeyi nereye kaydedeceğiniz seçiniz',
         'SaveListTooltip' => 'Açık olan veritabanını kaydetmek için tıklayınız',
         'SaveCurrentList' => 'Listeyi nereye kaydedeceğiniz seçiniz',
+        'SaveUnsavedChanges' => 'There are unsaved changes in your collection. Do you want to save them?',
+        'SaveDontSave' => 'Don\'t save',
         'PreferencesTooltip' => 'Ayarları yapmak için tıklayınız',
         'ViewTooltip' => 'Koleksiyonun görsel ayarlarını değiştirir',
         'PlayTooltip' => 'Dosyayı lişkilendirilmiş oynatıcı ile başlatır',

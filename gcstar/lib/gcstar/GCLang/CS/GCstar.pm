@@ -130,6 +130,8 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'SaveList' => 'Prosím vyberte, kam uložit sbírku',
         'SaveListTooltip' => 'Uložit současnou sbírku',
         'SaveCurrentList' => 'Napřed specifikujte, kam uložit současnou sbírku',
+        'SaveUnsavedChanges' => 'There are unsaved changes in your collection. Do you want to save them?',
+        'SaveDontSave' => 'Don\'t save',
         'PreferencesTooltip' => 'Umožňuje změnu nastavení',
         'ViewTooltip' => 'Změní zobrazení sbírky',
         'PlayTooltip' => 'Přehraje video associované filmem',
