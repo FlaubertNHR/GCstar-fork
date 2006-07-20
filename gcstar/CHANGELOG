@@ -4,8 +4,21 @@ https://gna.org/projects/gcfilms/
 
 0.3
 
-	* Installer failed when an unsupported locale was used
+	* It is now possible to create personal collections.
+	  Such a collection will contain some fields set by the
+	  user according to her or his needs. More information
+	  in the documentation:
+		http://www.gcstar.org/doc.models.en.php
+
+	* Installer failed when an unsupported locale was used.
 		(bug #6324)
+		
+	* CSV import didn't correcty set the charset to UTF-8.
+
+	* Added an update shortcut in Start menu for Windows users.
+		
+	* HTML templates was not listed on Windows systems.
+		(bug #6366)
 
 --------------------------------------------------------------------
 

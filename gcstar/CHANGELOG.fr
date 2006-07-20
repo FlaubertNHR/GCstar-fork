@@ -5,9 +5,24 @@ https://gna.org/projects/gcfilms/
 
 0.3
 
-	* L'installation ne s'exécutait pas quand une langue non supportée
-	  était utilisée.
+	* Possibilité de créer des collections personnelles. Une
+	  telle collection contiendra des champs définis par
+	  l'utilisateur selon ses besoins. Plus d'informations
+	  dans la documentation :
+		http://www.gcstar.org/doc.models.fr.php
+
+	* L'installation ne s'exécutait pas quand une langue non
+	  supportée était utilisée.
 		(anomalie #6324)
+
+	* L'importation CSV ne passait pas le fichier en UTF-8.
+
+	* Ajout d'un raccourci de mise à jour dans le menu Démarrer
+	  pour les utilisateurs Windows.
+		
+	* Les modèles HTML n'étaient pas listés sur les systèmes
+	  Windows
+		(anomalie #6366)
 
 --------------------------------------------------------------------
 0.2
