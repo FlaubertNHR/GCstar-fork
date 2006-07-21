@@ -112,7 +112,7 @@ use Gtk2;
                 $tmpLang =~ s/(..)_.*/\U$1\E/ if $tmpLang;
                 $tmpLang = $DEFAULT_LANG if ! $tmpLang;
             
-                printf OPTIONS 'images='.$ENV{GCS_DATA_HOME}.'/images/
+                print OPTIONS 'images='.$ENV{GCS_DATA_HOME}.'/images/
 autosave=1
 browser=firefox
 player=mplayer

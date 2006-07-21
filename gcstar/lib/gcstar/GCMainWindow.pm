@@ -755,13 +755,13 @@ use Gtk2;
 	       my $dialog = Gtk2::MessageDialog->new($self,
                                                   [qw/modal destroy-with-parent/],
                                                   'info',
-                                                  'yes-no',
+                                                  'ok-cancel',
                                                   $self->{lang}->{SaveCurrentList});
 
            $dialog->set_position('center-on-parent');
 	       $response = $dialog->run();
 	       $dialog->destroy ;
-		   $self->saveAs if ($response eq 'yes');
+		   $self->saveAs if ($response eq 'ok');
         }
     }
 
@@ -1678,8 +1678,9 @@ use Gtk2;
 
         return $title if ! $self->{options}->transform;
         
-        return $title if $title !~ /^($self->{articlesRegexp})(\s+|('))(.*)/i;
+        return $title if $title !~ /$self->{articlesRegexp}/;
         #'
+        #return $title if $title !~ /^($self->{articlesRegexp})(\s+|('))(.*)/i;
         return ucfirst($4)." ($1$3)";
     }
     
@@ -2205,8 +2206,9 @@ use Gtk2;
         chomp $tmpExpr;
         
         $self->{articles} = \@array;
-        $self->{articlesRegexp} = $tmpExpr;
-        
+        #$self->{articlesRegexp} = $tmpExpr;
+        $self->{articlesRegexp} = qr/^($tmpExpr)(\s+|('))(.*)/i;
+        #'
         $self->reloadList if ! $self->{initializing};
     }
     

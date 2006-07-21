@@ -1272,31 +1272,32 @@ use strict;
     {
         my ($self, $value, $field, $isGeneratedMaster) = @_;
         
-        my $newValue = $value;
         my $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
-        #$newValue =~ s/;.*?(,|$)/$1/g if $self->{parent}->{items}->{fieldsInfo}->{$field}->{type} eq 'double list';
-        $newValue = GCPreProcess::multipleList($newValue, $type) if $type =~ /list/;
-        $newValue =~ s/,*$//;
-        $newValue =~ s/,([^ ])/, $1/g;
-        $newValue = $self->{parent}->{lang}->{PanelNobody}
-            if ($field eq $self->{borrowerField}) && ((! $value) || ($value eq 'none'));
-        if ($field eq $self->{titleField})
+
+        
+        if ($type eq 'image')
         {
-           $newValue = $self->{parent}->transformTitle($newValue);
-           #$newValue = '    '.$newValue if ! $isGeneratedMaster;
+            $value = ($isGeneratedMaster ? undef : $self->getPixbufFromCache($value));
         }
-        if ($self->{parent}->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
+        else
         {
-            if ($isGeneratedMaster)
+            if ($field eq $self->{borrowerField})
             {
-                $newValue = undef;
+                $value = $self->{parent}->{lang}->{PanelNobody} if (! $value) || ($value eq 'none');
             }
             else
             {
-                $newValue = $self->getPixbufFromCache($value);
+                if ($type =~ /list$/o)
+                {
+                    $value = GCPreProcess::multipleList($value, $type);
+                }
+                if ($field eq $self->{titleField})
+                {
+                   $value = $self->{parent}->transformTitle($value);
+                }
             }
         }
-        return $newValue;
+        return $value;
     }
 
     sub getIterRank
@@ -1500,8 +1501,7 @@ use strict;
 
     sub createRowsData
     {
-        my ($self, $info, $collection, $idx) = @_;
-        my $rank = $self->transformValue($info->{$self->{rankField}}, $self->{rankField});
+        my ($self, $info, $collection, $rank, $idx) = @_;
         my @data;
         my $col = 0;
         
@@ -1532,7 +1532,7 @@ use strict;
         my $rank = $self->transformValue($info->{$self->{rankField}}, $self->{rankField});
 
         #Creating data;
-        my @data = $self->createRowsData($info, $collection, $self->{nextItemIdx});
+        my @data = $self->createRowsData($info, $collection, $rank, $self->{nextItemIdx});
 
         if (($collection eq '') || (! defined $collection) || (!$self->{groupItems}))
         {
@@ -1542,8 +1542,7 @@ use strict;
                 #All the simple entry are added on the end
                 if ($immediate)
                 {
-                    my $iter = $self->{model}->append(undef);
-                    $self->{model}->set($iter, @data);
+                    $self->{model}->set($self->{model}->append(undef), @data);
                 }
                 else
                 {
@@ -1552,8 +1551,7 @@ use strict;
             }
             else
             {
-                my $iter = $self->{model}->append(undef);
-                $self->{model}->set($iter, @data);
+                $self->{model}->set($self->{model}->append(undef), @data);
             }
             return;
         }
@@ -1587,7 +1585,7 @@ use strict;
                                $self->{serieField} => $collection,
                                isGeneratedMaster => 1
                            );
-                my @masterData = $self->createRowsData(\%info, $collection, $self->{nextItemIdx});
+                my @masterData = $self->createRowsData(\%info, $collection, $rank, $self->{nextItemIdx});
                 $self->{model}->set($master, @masterData);
                 #Insert the child
                 my $childIter = $self->insertAtPosition($master, $rank);
@@ -1607,8 +1605,7 @@ use strict;
             $self->{model}->set($iter, @data);
             foreach my $childInfo(@{$self->getWaiting($collection)})
             {
-                my $childIter = $self->{model}->append($iter);
-                $self->{model}->set($childIter, @{$childInfo->[1]});
+                $self->{model}->set($self->{model}->append($iter), @{$childInfo->[1]});
             }
             $self->removeWaiting($collection);
         }
@@ -1843,7 +1840,7 @@ use strict;
                                $self->{serieField} => $newCollection,
                                isGeneratedMaster => 1
                         );
-                        my @masterData = $self->createRowsData(\%info, $newCollection, $self->convertIterToIdx($currentIter));
+                        my @masterData = $self->createRowsData(\%info, $newCollection, '', $self->convertIterToIdx($currentIter));
                         $self->{model}->set($parent, @masterData);
                         #Insert the child
                     }

@@ -115,20 +115,29 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $self->{panel}->$idField($self->{itemArray}[$self->{currentItem}]->{$idField}) if $self->{panel}->$idField;
 
         my $info = $self->{itemArray}[$self->{currentItem}];
-        
         my $previous = {$idField => $previousId};
+
         for my $field (@{$self->{model}->{fieldsNames}})
         {
             next if $field eq $idField;
             $previous->{$field} = $info->{$field};
-            if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory})
+            $self->{panel}->{$field}->addHistory if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory});
+            #$changed = $changed || $self->{panel}->{$field}->hasChanged;
+            if (!$changed)
             {
-                $self->{panel}->{$field}->addHistory;
+                if ($self->{model}->{fieldsInfo}->{$field}->{type} =~ /list$/o)
+                {
+                    my $columns = GCUtils::listNameToNumber($self->{model}->{fieldsInfo}->{$field}->{type});
+                    $changed = 1 if GCPreProcess::multipleList($info->{$field}, $columns)
+                                 ne GCPreProcess::multipleList($self->{panel}->$field, $columns);
+                }
+                else
+                {
+                    $changed = 1 if ($info->{$field} ne $self->{panel}->$field);
+                }
             }
-
-            $changed = 1 if !$changed && ($info->{$field} ne $self->{panel}->$field);
             $info->{$field} = $self->{panel}->$field;
-            $self->{parent}->{menubar}->checkFilter($field);
+            $self->{parent}->{menubar}->checkFilter($field) if $changed;
         }
 
         if (!($self->{model}->{preferences}->masterType eq 'generated'))
@@ -369,13 +378,12 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
     sub transformValue
     {
-        my ($self, $value, $field) = @_;
+        my ($self, $value, $field, $type) = @_;
         
-        my $newValue = $value;
-        my $type = $self->{model}->{fieldsInfo}->{$field}->{type};
-        $newValue = $self->{parent}->transformTitle($value) if $field eq $self->{model}->{commonFields}->{title};
-        $newValue = GCPreProcess::multipleList($newValue, $type) if $type =~ /list/;
-        return $newValue;
+        $type ||= $self->{model}->{fieldsInfo}->{$field}->{type};
+        $value = $self->{parent}->transformTitle($value) if $field eq $self->{model}->{commonFields}->{title};
+        $value = GCPreProcess::multipleList($value, $type) if $type =~ /list$/o;
+        return $value;
     }
 
     sub compareItems
@@ -387,9 +395,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $type = $self->{model}->{fieldsInfo}->{$field}->{type};
         return ($a->{$field} <=> $b->{$field})
             if ($type eq 'number');
-        my $value1 = $self->transformValue($a->{$field}, $field);
-        my $value2 = $self->transformValue($b->{$field}, $field);
-        return ($self->transformValue($a->{$field}, $field) cmp $self->transformValue($b->{$field}, $field));
+        return ($self->transformValue($a->{$field}, $field, $type) cmp $self->transformValue($b->{$field}, $field, $type));
     }
     
     sub getValue
@@ -913,22 +919,16 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         push @{$self->{itemArray}}, $item;
         $self->{currentCount}++;
         
-        my $field;
-        
-        for $field(@{$self->{model}->{fieldsHistory}})
+        $self->{panel}->{$_}->addHistory($item->{$_}, 1)
+            foreach (@{$self->{model}->{fieldsHistory}});
+        foreach (@{$self->{model}->{fieldsNotNull}})
         {
-            $self->{panel}->{$field}->addHistory($item->{$field}, 1);
-        }
-        for $field(@{$self->{model}->{fieldsNotNull}})
-        {
-            $item->{$field} = $self->{model}->{fieldsInfo}->{$field}->{init} if ! $item->{$field};
+            $item->{$_} = $self->{model}->{fieldsInfo}->{$_}->{init} if ! $item->{$_};
         }
         
         my $id = $item->{$self->{model}->{commonFields}->{id}};
-        if ($id > $self->{maxId})
-        {
-            $self->{maxId} = $id;
-        }
+        $self->{maxId} = $id
+            if $id > $self->{maxId};
         
         if ($self->filterTest($item))
         {
@@ -939,10 +939,10 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $self->{toBeDisplayed}->{$id} = 0;
         }
 
-            $self->{splash}->setProgressForItemsLoad($self->{currentCount}, $self->{informations}->{count})
+        $self->{splash}->setProgressForItemsLoad($self->{currentCount}, $self->{informations}->{count})
             if $self->{splash};
 
-            my ($serie, $rank) = ($item->{$self->{serieField}},
+        my ($serie, $rank) = ($item->{$self->{serieField}},
                               $item->{$self->{rankField}});
         if ($serie)
         {
@@ -989,7 +989,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             }
             binmode(DATA, ':utf8' );
             my $model = ($self->{model}) ? $self->{model}->getName : 'GCfilms';
-            printf DATA '<?xml version="1.0" encoding="UTF-8"?>
+            print DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="'.$model.'" items="0">
 </collection>
 ';
@@ -1139,17 +1139,12 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $xmlData = $xs->XMLout($collection,
                                   NoAttr => 1,
                                   RootName => '');
-        printf DATA '<?xml version="1.0" encoding="UTF-8"?>
-<collection type="%s" items="%d">
-%s
-%s
-%s</collection>
-',
-                    $collectionType,
-                    $self->{nbItems},
-                    $xmlModel,
-                    $xmlPreferences,
-                    $xmlData;
+        print DATA '<?xml version="1.0" encoding="UTF-8"?>
+<collection type="',$collectionType,'" items="',$self->{nbItems},'">
+',$xmlModel,'
+',$xmlPreferences,'
+',$xmlData,'</collection>
+';
 
 
         close DATA;
@@ -1188,61 +1183,67 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     {
         my ($expat, $tag) = @_;
         my $self = $globalInstance;
-        if ($self->{captureModel})
+        if ($self->{isItem})
         {
-            $self->{inlineModel} .= "<$tag".HashToXMLString(%_).'>';
-            return;
-        }
-        elsif ($self->{capturePreferences})
-        {
-            $self->{inlinePreferences} .= "<$tag".HashToXMLString(%_).'>';
-            return;
-        }
-        if ($tag eq $GCData::inlineCollectionTag)
-        {
-            $self->{captureModel} = 1;
-            $self->{inlineModel} = '<collection'.HashToXMLString(%_).">\n";
-        }
-        elsif ($tag eq $GCData::inlinePreferencesTag)
-        {
-            $self->{capturePreferences} = 1;
-            $self->{inlinePreferences} = '<preferences'.HashToXMLString(%_).">\n";
-        }
-        elsif ($tag eq $GCData::collectionTag)
-        {
-            $self->{informations}->{count} = $_{items};
-            $self->{splash}->setItemsTotal($self->{informations}->{count})
-                if $self->{splash};
-            if ($_{type} ne 'inline')
+            if ($tag eq 'line')
             {
-                $self->{parent}->setCurrentModel($_{type});
+                $self->{inLine} = 1;
+                if ($self->{newItem}->{$self->{currentTag}})
+                {
+                    push @{$self->{newItem}->{$self->{currentTag}}->{line}}, {col => []};
+                }
+                else
+                {
+                    $self->{newItem}->{$self->{currentTag}} = {line => [{col => []}]};
+                }
             }
-        }
-        elsif ($tag eq 'item')
-        {
-            $self->{newItem} = {};
-        }
-        elsif ($tag eq 'line')
-        {
-            $self->{inLine} = 1;
-            if ($self->{newItem}->{$self->{currentTag}})
+            elsif ($tag eq 'col')
             {
-                push @{$self->{newItem}->{$self->{currentTag}}->{line}}, {col => []};
+                $self->{inCol} = 1;
+                $self->{newItem}->{$self->{currentTag}} = {line => []}
+                    if ! $self->{newItem}->{$self->{currentTag}};
             }
             else
             {
-                $self->{newItem}->{$self->{currentTag}} = {line => [{col => []}]};
+                $self->{currentTag} = $tag;
             }
-        }
-        elsif ($tag eq 'col')
-        {
-            $self->{inCol} = 1;
-            $self->{newItem}->{$self->{currentTag}} = {line => []}
-                if ! $self->{newItem}->{$self->{currentTag}};
         }
         else
         {
-            $self->{currentTag} = $tag;
+            if ($tag eq 'item')
+            {
+                $self->{newItem} = {};
+                $self->{isItem} = 1;
+                return;
+            }
+            elsif ($self->{captureModel})
+            {
+                $self->{inlineModel} .= "<$tag".HashToXMLString(%_).'>';
+            }
+            elsif ($self->{capturePreferences})
+            {
+                $self->{inlinePreferences} .= "<$tag".HashToXMLString(%_).'>';
+            }
+            elsif ($tag eq $GCData::inlineCollectionTag)
+            {
+                $self->{captureModel} = 1;
+                $self->{inlineModel} = '<collection'.HashToXMLString(%_).">\n";
+            }
+            elsif ($tag eq $GCData::inlinePreferencesTag)
+            {
+                $self->{capturePreferences} = 1;
+                $self->{inlinePreferences} = '<preferences'.HashToXMLString(%_).">\n";
+            }
+            elsif ($tag eq $GCData::collectionTag)
+            {
+                $self->{informations}->{count} = $_{items};
+                $self->{splash}->setItemsTotal($self->{informations}->{count})
+                    if $self->{splash};
+                if ($_{type} ne 'inline')
+                {
+                    $self->{parent}->setCurrentModel($_{type});
+                }
+            }
         }
     }
 
@@ -1250,23 +1251,43 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     {
         my ($expat, $tag) = @_;
         my $self = $globalInstance;
-        if ($tag eq $GCData::inlineCollectionTag)
+        my $done = 0;
+        if ($self->{captureModel})
         {
-            $self->{captureModel} = 0;
-            $self->{inlineModel} .= '</'.$GCData::collectionTag.'>';
-            $self->{parent}->setCurrentModelFromInline($self)
-                if $self->{inlinePreferences};
+            if ($tag eq $GCData::inlineCollectionTag)
+            {
+                $self->{captureModel} = 0;
+                $self->{inlineModel} .= '</'.$GCData::collectionTag.'>';
+                $self->{parent}->setCurrentModelFromInline($self)
+                    if $self->{inlinePreferences};
+            }
+            else
+            {
+                $self->{inlineModel} .= "</$tag>\n";
+            }
+            $done = 1;
         }
-        elsif ($tag eq $GCData::inlinePreferencesTag)
+        elsif ($self->{capturePreferences})
         {
-            $self->{capturePreferences} = 0;
-            $self->{inlinePreferences} .= '</'.$GCData::preferencesTag.'>';
-            $self->{parent}->setCurrentModelFromInline($self)
-                if $self->{inlineModel};
+            if ($tag eq $GCData::inlinePreferencesTag)
+            {
+                $self->{capturePreferences} = 0;
+                $self->{inlinePreferences} .= '</'.$GCData::preferencesTag.'>';
+                $self->{parent}->setCurrentModelFromInline($self)
+                    if $self->{inlineModel};
+            }
+            else
+            {
+                $self->{inlinePreferences} .= "</$tag>\n";
+            }
+            $done = 1;
         }
-        elsif ($tag eq 'item')
+        return if $done;
+
+        if ($tag eq 'item')
         {
             $self->addNewItem($self->{newItem});
+            $self->{isItem} = 0;
         }
         elsif ($tag eq 'line')
         {
@@ -1284,37 +1305,35 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $self->{currentTag} = '';
         }
 
-        if ($self->{captureModel})
-        {
-            $self->{inlineModel} .= "</$tag>\n";
-        }
-        elsif ($self->{capturePreferences})
-        {
-            $self->{inlinePreferences} .= "</$tag>\n";
-        }
     }
 
     sub Text
     {
         my $expat = shift;
         my $self = $globalInstance;
-        if ($self->{captureModel})
+        if ($self->{isItem})
         {
-            $self->{inlineModel} .= $_;
-        }
-        elsif ($self->{capturePreferences})
-        {
-            $self->{inlinePreferences} .= $_;
-        }
-        elsif ($self->{inCol})
-        {
-            $self->{currentCol}  .= $_
-                if $_ !~ /^\s*$/ms;
+            if ($self->{inCol})
+            {
+                $self->{currentCol}  .= $_
+                    if $_ !~ /^\s*$/oms;
+            }
+            else
+            {
+                $self->{newItem}->{$self->{currentTag}} .= $_
+                    if $_ !~ /^\s*$/oms;
+            }
         }
         else
         {
-            $self->{newItem}->{$self->{currentTag}} .= $_
-                if $_ !~ /^\s*$/ms;
+            if ($self->{captureModel})
+            {
+                $self->{inlineModel} .= $_;
+            }
+            elsif ($self->{capturePreferences})
+            {
+                $self->{inlinePreferences} .= $_;
+            }
         }
     }
 }

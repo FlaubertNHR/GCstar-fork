@@ -847,7 +847,7 @@ use strict;
         
         return $value;
     }
-    
+
     sub clear
     {
         my $self = shift;
@@ -902,6 +902,7 @@ use strict;
         $self->{url} = $value;
         $self->lock(!$self->{url});
     }
+
 }
 
 {
@@ -1100,6 +1101,9 @@ use strict;
         {
             $self->{removeButton} = GCButton->newFromStock('gtk-remove', 0);
             $self->{clearButton} = GCButton->newFromStock('gtk-clear', 0);
+            $self->{clearButton}->signal_connect('clicked' => sub {
+                $self->clear;
+            });            
             $hboxActions->pack_start($self->{removeButton}, 1, 0, 6);
             $hboxActions->pack_start($self->{clearButton}, 1, 0, 6);
         }
@@ -1449,22 +1453,22 @@ use strict;
     {
         my ($self, $value) = @_;
         $self->{img}->setValue($value);
-        $self->{imageFile} = $value;
     }
 
     sub setValueWithParent
     {
         my ($self, $value) = @_;
+        $self->{imageFile} = $value;
         if ($self->{isCover})
         {
             my $previous = $self->{parent}->getAsHash;
-            $self->setValue($value);
+            $self->{img}->setValue($value);
             my $new = $self->{parent}->getAsHash;
             $self->{mainParent}->{itemsList}->changeCurrent($previous, $new);
         }
         else
         {
-            $self->setValue($value);
+            $self->{img}->setValue($value);
         }
     }
 
@@ -1842,7 +1846,7 @@ use strict;
         (my $label = $self->{label}->get_label) =~ s/<.*?>(.*?)<\/.*?>/$1/g;
         return $label;
     }
-    
+
     sub setBgColor
     {
         my ($self, $color) = @_;

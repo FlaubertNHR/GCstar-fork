@@ -242,9 +242,9 @@ use GCExportImport;
 
         open EXPORTFILE, ">".$options->{file};
         binmode( EXPORTFILE, ':utf8') if $self->needsUTF8;
-        printf EXPORTFILE "$header";
-        printf EXPORTFILE "$body";
-        printf EXPORTFILE "$footer";
+        print EXPORTFILE "$header";
+        print EXPORTFILE "$body";
+        print EXPORTFILE "$footer";
         close EXPORTFILE;
 
         return $self->getEndInfo;

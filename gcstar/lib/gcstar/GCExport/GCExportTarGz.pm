@@ -97,14 +97,10 @@ use GCExport::GCExportBase;
         }
 
         printf LIST '<?xml version="1.0" encoding="UTF-8"?>
-<collection type="%s" items="%d">
-%s
-%s
-',
-                    $collectionType,
-                    scalar @tmpArray,
-                    $xmlModel,
-                    $xmlPreferences;
+<collection type="',$collectionType,'" items="',scalar @tmpArray,'">
+',$xmlModel,'
+',$xmlPreferences,'
+';
 
         
         foreach $item(@tmpArray)

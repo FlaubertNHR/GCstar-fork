@@ -466,7 +466,7 @@ our $initDefault = 'DefaultNewItem';
                      || ($item->{id} eq $self->{commonFields}->{url});
                 my $type = $self->{fieldsInfo}->{$item->{id}}->{type};
                 my $longField = ($type eq 'long text') || ($type eq 'image')
-                             || ($type =~ /list$/);
+                             || ($type =~ /list$/o);
                 my $label = undef;
                 $label = {type => 'label', for => $item->{id},
                           col => '0'} if $type ne 'yesno';
@@ -1486,7 +1486,7 @@ use Gtk2;
         $self->{formatLabel}->set_sensitive($sensitive);
         $self->{params}->{format}->set_sensitive($sensitive);
         $sensitive = 0;
-        $sensitive = 1 if ($type eq 'short text') || ($type =~ /list$/);
+        $sensitive = 1 if ($type eq 'short text') || ($type =~ /list$/o);
         $self->{params}->{history}->set_sensitive($sensitive);
     }
 
@@ -1630,8 +1630,6 @@ use Gtk2;
                                     {value => 'options', displayed => $parent->{lang}->{ModelFieldTypeOptions}},
                                     {value => 'image', displayed => $parent->{lang}->{ModelFieldTypeImage}},
                                     {value => 'single list', displayed => $parent->{lang}->{ModelFieldTypeSingleList}},
-                                    {value => 'button', displayed => $parent->{lang}->{ModelFieldTypeButton}},
-                                    {value => 'url', displayed => $parent->{lang}->{ModelFieldTypeUrl}},
                                     {value => 'file', displayed => $parent->{lang}->{ModelFieldTypeFile}},
                                  ]);
         $self->{params}->{type}->signal_connect('changed' => sub {

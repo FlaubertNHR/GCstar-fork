@@ -194,7 +194,7 @@ my $firstYear = 1895;
                 $preprocess = ($fieldType eq 'date') ? 'reverseDate'
                             : ($fieldType eq 'single list') ? 'singleList'
                             : ($fieldType eq 'double list') ? 'doubleList'
-                            : ($fieldType =~ /list$/) ? 'singleList'
+                            : ($fieldType =~ /list$/o) ? 'singleList'
                             : '';
             }
             $self->{info}->{$filter} = {

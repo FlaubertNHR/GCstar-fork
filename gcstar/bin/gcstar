@@ -29,7 +29,7 @@ my $initTime;
 if ($ENV{GCS_PROFILING} eq '1')
 {
     eval 'use Time::HiRes';
-    $initTime = [Time::HiRes::gettimeofday()];
+    eval '$initTime = [Time::HiRes::gettimeofday()]';
 }
 
 my $VERSION = '0.3';

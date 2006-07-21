@@ -745,7 +745,7 @@ use strict;
         {
             $widget = new GCButton($self->{model}->getDisplayedText($info->{label}));
         }
-        elsif($info->{type} =~ /list$/)
+        elsif($info->{type} =~ /list$/o)
         {
             my $number = GCUtils::listNameToNumber($info->{type});
             my @labels;
@@ -978,7 +978,7 @@ use strict;
             my $borrowerField = $self->{model}->{commonFields}->{borrower}->{name};
             my $lendDateField = $self->{model}->{commonFields}->{borrower}->{date};
             my $borrowingsField = $self->{model}->{commonFields}->{borrower}->{history};
-            my @data = ($self->{$borrowerField}->getValue,
+            my @data = ($self->{$borrowerField}->getDisplayedValue,
                         $self->{$lendDateField}->getValue,
                         $dialog->date);
             $self->{$borrowingsField}->addValues(@data);
@@ -1118,7 +1118,7 @@ use strict;
                 $widget = new GCMenuList($self->{model}->getValues($info->{values}), $info->{separator});
             }
         }
-        elsif ($info->{type} =~ /list$/)
+        elsif ($info->{type} =~ /list$/o)
         {
             my $number;
             my $readonly = 0;
