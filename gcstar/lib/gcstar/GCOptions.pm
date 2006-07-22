@@ -169,10 +169,10 @@ useRelativePaths=0
         my $self = shift;
         
         (my $lang = $self->lang) =~ s/(.*)/\L$1\E_$1/;
-        $lang =~ s/_EN/_US/;
-        
+        $lang =~ s/_EN/_US/; # Fix for english
+        $lang =~ s/_CS/_CZ/; # Fix for Czech
         $lang .= '.UTF-8';
-        
+        $lang = 'sr@Latn' if $lang =~ /^sr/;  # Fix for serbian        
         return $lang;
     }
 
@@ -400,26 +400,8 @@ useRelativePaths=0
         $self->{searchStop}->set_active($self->{options}->searchStop);
         #$self->{alwaysOriginal}->set_active($self->{options}->alwaysOriginal);
         
-        my @langs= @{$self->{langs}};
-        #my $langCurrent = $self->{parent}->{lang}->{LangName};
-        my $langCurrent = $langs{$self->{options}->lang}->{LangName};
-        $i = 0;
-        foreach (@langs)
-        {
-            last if ($_ eq $langCurrent);
-            $i++;
-        }
-        $self->{langOption}->set_history($i);
-
-        my @styles= @{$self->{styles}};
-        my $styleCurrent = $self->{parent}->{style}->{name};
-        $i = 0;
-        foreach (@styles)
-        {
-            last if ($_ eq $styleCurrent);
-            $i++;
-        }
-        $self->{styleOption}->set_history($i);
+        $self->{langOption}->setValue($self->{options}->lang);
+        $self->{styleOption}->setValue($self->{options}->style);
 
         my $layoutIdx = 0;
         foreach (@{$self->{model}->{panelsNames}})
@@ -529,12 +511,8 @@ useRelativePaths=0
 	            $self->{options}->proxy('');
 		    }
 	
-	        my $lang = $self->{langOption}->child->get_label;
-            foreach (keys %GCLang::langs)
-            {
-                $self->{options}->lang($_);
-                last if $GCLang::langs{$_}->{LangName} eq $lang;
-            }
+            $self->{options}->lang($self->{langOption}->getValue);
+            $self->{options}->style($self->{styleOption}->getValue);
             
             my $layoutIndex = $self->{layoutOption}->get_history;
             $self->{model}->{preferences}->layout($self->{model}->{panelsNames}->[$layoutIndex]);
@@ -542,13 +520,6 @@ useRelativePaths=0
             my $panelStyleIndex = $self->{panelStyleOption}->get_history;
             $self->{options}->panelStyle($self->{panelStyleOption}->child->get_label);
 
-	        my $style = $self->{styleOption}->child->get_label;
-            foreach (keys %GCStyle::styles)
-            {
-                $self->{options}->style($_);
-                last if $GCStyle::styles{$_}->{name} eq $style;
-            }
-            	
             $self->{options}->toolbar($self->{toolbarOption}->get_history);
 
             $self->{options}->toolbarPosition($self->{toolbarPositionOption}->get_history);
@@ -753,31 +724,22 @@ useRelativePaths=0
         
         my $labelLang = new Gtk2::Label($parent->{lang}->{OptionsLang});
         $labelLang->set_alignment(0,0.5);
-		$self->{langOption} = new Gtk2::OptionMenu();
-		$self->{langMenu} = new Gtk2::Menu();
-		my @langs = @GCLang::langsNames;
-		foreach (@langs)
-		{
-		    my $item = Gtk2::MenuItem->new_with_label($_);
-		    $self->{langMenu}->append($item);
-		}
-		$self->{langs} = \@langs;
-		$self->{langOption}->set_menu($self->{langMenu}) ;
+        $self->{langOption} = new GCMenuList;
+        my @langValues;
+        push @langValues, {value => $_, displayed => $GCLang::langs{$_}->{LangName}}
+            foreach (keys %GCLang::langs);
+        @langValues = sort {$a->{displayed} cmp $b->{displayed}} @langValues;
+        $self->{langOption}->setValues(\@langValues);
+
         $tableMain->attach($labelLang, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
         $tableMain->attach($self->{langOption}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
 
         my $labelStyle = new Gtk2::Label($parent->{lang}->{OptionsStyle});
         $labelStyle->set_alignment(0,0.5);
-		$self->{styleOption} = new Gtk2::OptionMenu();
-		$self->{style} = new Gtk2::Menu();
-		my @styles = sort keys %GCStyle::styles;
-		foreach (@styles)
-		{
-		    my $item = Gtk2::MenuItem->new_with_label($_);
-		    $self->{style}->append($item);
-		}
-		$self->{styles} = \@styles;
-		$self->{styleOption}->set_menu($self->{style}) ;
+		$self->{styleOption} = new GCMenuList;
+		my @styleValues;
+		push @styleValues, {value => $_, displayed => $_} foreach (sort keys %GCStyle::styles);
+		$self->{styleOption}->setValues(\@styleValues);
         $tableMain->attach($labelStyle, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
         $tableMain->attach($self->{styleOption}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
 	
