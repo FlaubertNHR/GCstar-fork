@@ -118,8 +118,9 @@ use Gtk2;
 	
 		if ($response eq 'yes')
 		{
-		    $self->{items}->removeCurrentItem;
-		    $self->{options}->confirm($confirm);
+            $self->markAsUpdated;
+            $self->{items}->removeCurrentItem;
+            $self->{options}->confirm($confirm);
 		}
     }
 
@@ -492,7 +493,11 @@ use Gtk2;
     {
         my ($self, $info, $newItem) = @_;
 
-        $self->{items}->updateCurrent if $newItem;
+        if ($newItem)
+        {
+            $self->{items}->updateCurrent;
+            $self->markAsUpdated;
+        }
         
         #$self->changeInfo($info);
 
