@@ -1033,9 +1033,9 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             {
                 $globalInstance = $self;
                 $self->{inlineModel} = '';
-                $self->{captureModel} = 0;
+                $self->{modCap} = 0;
                 $self->{inlinePreferences} = '';
-                $self->{capturePreferences} = 0;
+                $self->{prefCap} = 0;
                 my $parser = XML::Parser->new(Style => 'Stream');
                 $parser->parsefile($file);
             }
@@ -1215,22 +1215,22 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 $self->{isItem} = 1;
                 return;
             }
-            elsif ($self->{captureModel})
+            elsif ($self->{modCap})
             {
                 $self->{inlineModel} .= "<$tag".HashToXMLString(%_).'>';
             }
-            elsif ($self->{capturePreferences})
+            elsif ($self->{prefCap})
             {
                 $self->{inlinePreferences} .= "<$tag".HashToXMLString(%_).'>';
             }
             elsif ($tag eq $GCData::inlineCollectionTag)
             {
-                $self->{captureModel} = 1;
+                $self->{modCap} = 1;
                 $self->{inlineModel} = '<collection'.HashToXMLString(%_).">\n";
             }
             elsif ($tag eq $GCData::inlinePreferencesTag)
             {
-                $self->{capturePreferences} = 1;
+                $self->{prefCap} = 1;
                 $self->{inlinePreferences} = '<preferences'.HashToXMLString(%_).">\n";
             }
             elsif ($tag eq $GCData::collectionTag)
@@ -1251,11 +1251,11 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my ($expat, $tag) = @_;
         my $self = $globalInstance;
         my $done = 0;
-        if ($self->{captureModel})
+        if ($self->{modCap})
         {
             if ($tag eq $GCData::inlineCollectionTag)
             {
-                $self->{captureModel} = 0;
+                $self->{modCap} = 0;
                 $self->{inlineModel} .= '</'.$GCData::collectionTag.'>';
                 $self->{parent}->setCurrentModelFromInline($self)
                     if $self->{inlinePreferences};
@@ -1266,11 +1266,11 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             }
             $done = 1;
         }
-        elsif ($self->{capturePreferences})
+        elsif ($self->{prefCap})
         {
             if ($tag eq $GCData::inlinePreferencesTag)
             {
-                $self->{capturePreferences} = 0;
+                $self->{prefCap} = 0;
                 $self->{inlinePreferences} .= '</'.$GCData::preferencesTag.'>';
                 $self->{parent}->setCurrentModelFromInline($self)
                     if $self->{inlineModel};
@@ -1283,26 +1283,49 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         return if $done;
 
-        if ($tag eq 'item')
+        if ($self->{inCol})
         {
-            $self->addNewItem($self->{newItem});
-            $self->{isItem} = 0;
-        }
-        elsif ($tag eq 'line')
-        {
-            $self->{inLine} = 0;
-        }
-        elsif ($tag eq 'col')
-        {
+            # We are closing a col as it could not have tags inside
             my @lines = @{$self->{newItem}->{$self->{currentTag}}->{line}};
             push @{$lines[$#lines]->{col}}, $self->{currentCol};
             $self->{currentCol} = '';
-            $self->{inCol} = 0;
+            $self->{inCol} = 0;            
         }
         else
         {
-            $self->{currentTag} = '';
+            # If a tag is closed and we are not in a col, it is a line
+            $self->{inLine} = 0 if $self->{inLine};
+            if ($tag eq 'item')
+            {
+                $self->addNewItem($self->{newItem});
+                $self->{isItem} = 0;
+            }
+            else
+            {
+                $self->{currentTag} = '';
+            }
         }
+
+#        if ($tag eq 'item')
+#        {
+#            $self->addNewItem($self->{newItem});
+#            $self->{isItem} = 0;
+#        }
+#        elsif ($tag eq 'line')
+#        {
+#            $self->{inLine} = 0;
+#        }
+#        elsif ($tag eq 'col')
+#        {
+#            my @lines = @{$self->{newItem}->{$self->{currentTag}}->{line}};
+#            push @{$lines[$#lines]->{col}}, $self->{currentCol};
+#            $self->{currentCol} = '';
+#            $self->{inCol} = 0;
+#        }
+#        else
+#        {
+#            $self->{currentTag} = '';
+#        }
 
     }
 
@@ -1325,11 +1348,11 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         else
         {
-            if ($self->{captureModel})
+            if ($self->{modCap})
             {
                 $self->{inlineModel} .= $_;
             }
-            elsif ($self->{capturePreferences})
+            elsif ($self->{prefCap})
             {
                 $self->{inlinePreferences} .= $_;
             }
