@@ -604,6 +604,8 @@ use Gtk2;
         my ($self, $filename) = @_;
         return if !$self->checkAndSave;
 
+        $self->initProgress;
+        $self->{openingFile} = 1;
         if ($self->{items}->load($filename, $self, 1))
         {
             $self->addFileHistory($filename);
@@ -623,7 +625,7 @@ use Gtk2;
             $dialog->run();
             $dialog->destroy ;
         }
-
+        $self->{openingFile} = 0;
     }
 
     sub openList
@@ -1417,7 +1419,7 @@ use Gtk2;
     sub initProgress
     {
         my $self = shift;
- 
+        return if $self->{openingFile};
         $self->setProgress(0.0);
         $self->set_sensitive(0);
     }
@@ -1450,6 +1452,20 @@ use Gtk2;
 
     sub setProgressForItemsLoad
     {
+        my ($self, $current) = @_;
+        return if ! $self->{openingFile};
+        return if ($current % $self->{step});
+        if ($self->{total})
+        {
+            my $value = ($current / $self->{total}) / 2;
+            $value = 0.5 if $value > 0.5;
+            $self->{progress}->set_fraction($value);
+        }
+        else
+        {
+            $self->{progress}->set_fraction(0.3);
+        }
+        Gtk2->main_iteration while (Gtk2->events_pending);
     }
 
     sub setProgressForItemsDisplay
@@ -1458,13 +1474,14 @@ use Gtk2;
         return if ($current % $self->{step});
         if ($self->{total})
         {
-            my $value = $current / $self->{total};
+            my $value = ($current / $self->{total});
+            $value = ($value / 2) + 0.5 if $self->{openingFile};
             $value = 1.0 if $value > 1;
             $self->{progress}->set_fraction($value);
         }
         else
         {
-            $self->{progress}->set_fraction(0.5);
+            $self->{progress}->set_fraction(0.7);
         }
         Gtk2->main_iteration while (Gtk2->events_pending);
     }

@@ -318,12 +318,11 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $self = shift;
 
         my %tmpMap = {};        
-        my $i;
         $self->{filterSearch}->setModel($self->{model});
-        for ($i = 0; $i < $self->{nbItems}; $i++)
+        foreach (@{$self->{itemArray}})
         {
-            my $id = $self->{itemArray}[$i]->{$self->{model}->{commonFields}->{id}};
-            if ($self->filterTest($self->{itemArray}[$i]))
+            my $id = $_->{$self->{model}->{commonFields}->{id}};
+            if ($self->filterTest($_))
             {
                 $tmpMap{$id} = 1;
             }
@@ -447,12 +446,11 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         
         return $self->{itemArray} if ! $filter;
         my @results = ();
-        my $j;
-        for ($j = 0; $j < $self->{nbItems}; $j++)
+        foreach (@{$self->{itemArray}})
         {
-            if ($self->{toBeDisplayed}->{$self->{itemArray}[$j]->{$self->{model}->{commonFields}->{id}}})
+            if ($self->{toBeDisplayed}->{$_->{$self->{model}->{commonFields}->{id}}})
             {
-                push @results, $self->{itemArray}[$j];
+                push @results, $_;
             }
         }
         return \@results;
@@ -466,7 +464,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         if ($splash)
         {
             $splash->initProgress if $fullProgress;
-            $splash->setItemsTotal($self->{informations}->{count});
+            $splash->setItemsTotal($self->{nbItems});
         }
         
         $self->{parent}->{itemsList}->reset if $self->{parent}->{itemsList};
@@ -490,18 +488,18 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $hasId = 0;
         my $currentDisplayed = 0;
         my $waitingForDisplayed = 0;
-        my $j;
-        for ($j = 0; $j < $self->{nbItems}; $j++)
+        my $j = 0;
+        foreach (@{$self->{itemArray}})
         {
             $hasId = 0;
-            if ($self->{currentId} eq $self->{itemArray}[$j]->{$self->{model}->{commonFields}->{id}})
+            if ($self->{currentId} eq $_->{$self->{model}->{commonFields}->{id}})
             {
                 $hasId = 1;
             }
 
-            if ($self->{toBeDisplayed}->{$self->{itemArray}[$j]->{$self->{model}->{commonFields}->{id}}})
+            if ($self->{toBeDisplayed}->{$_->{$self->{model}->{commonFields}->{id}}})
             {
-                $self->{parent}->{itemsList}->addItem($self->{itemArray}[$j]);
+                $self->{parent}->{itemsList}->addItem($_);
                 
                 if (($hasId) || $waitingForDisplayed)
                 {
@@ -509,7 +507,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 				    $currentDisplayed = $#displayedArray + 1;
                     if ($waitingForDisplayed)
                     {
-                        $self->{currentId} = $self->{itemArray}[$j]->{$self->{model}->{commonFields}->{id}};
+                        $self->{currentId} =$_->{$self->{model}->{commonFields}->{id}};
                         $waitingForDisplayed = 0;   
                     }
                 }
@@ -530,6 +528,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             }
 
             $splash->setProgressForItemsDisplay($j) if $splash;
+            $j++;
         }
 
         $self->{selectToIdArray} = \@displayedArray;
@@ -826,10 +825,10 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $isNumeric = $self->isRankNumeric;
         #We scan all the items to find the new master
         # (May be optimized)
-        for ($i = 0; $i < $self->{nbItems}; $i++)
+        foreach (@{$self->{itemArray}})
         {
-            next if $self->{itemArray}[$i]->{$self->{serieField}} ne $serie;
-            my $rank = $self->{itemArray}[$i]->{$self->{rankField}};
+            next if $_->{$self->{serieField}} ne $serie;
+            my $rank = $_->{$self->{rankField}};
             if ($isNumeric)
             {
                 $self->{minRanks}->{$serie} = $rank
@@ -886,11 +885,10 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $self = shift;
 
         $self->{maxId} = -1;
-        my $i;
-        for ($i = 0; $i < $self->{nbItems}; $i++)
+        foreach (@{$self->{itemArray}})
         {
-            $self->{maxId} = $self->{itemArray}[$i]->{$self->{model}->{commonFields}->{id}}
-                if $self->{itemArray}[$i]->{$self->{model}->{commonFields}->{id}} > $self->{maxId};
+            $self->{maxId} = $_->{$self->{model}->{commonFields}->{id}}
+                if $_->{$self->{model}->{commonFields}->{id}} > $self->{maxId};
         }
     }
     
@@ -939,7 +937,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $self->{toBeDisplayed}->{$id} = 0;
         }
 
-        $self->{splash}->setProgressForItemsLoad($self->{currentCount}, $self->{informations}->{count})
+        $self->{splash}->setProgressForItemsLoad($self->{currentCount})
             if $self->{splash};
 
         my ($serie, $rank) = ($item->{$self->{serieField}},
@@ -1037,7 +1035,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 $self->{inlineModel} = '';
                 $self->{captureModel} = 0;
                 $self->{inlinePreferences} = '';
-                $self->{capturePReferences} = 0;
+                $self->{capturePreferences} = 0;
                 my $parser = XML::Parser->new(Style => 'Stream');
                 $parser->parsefile($file);
             }
@@ -1050,8 +1048,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
         if ($useSimpleParser)
         {
-            $self->{informations}->{count} = $collection->{items};
-            $splash->setItemsTotal($self->{informations}->{count}) if $splash;
+            $self->{nbItems} = $collection->{items};
+            $splash->setItemsTotal($self->{nbItems}) if $splash;
     
             $self->{parent}->setCurrentModel($collection->{type});
             my $field;
@@ -1068,8 +1066,10 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $self->{panel}->{$_}->setDropDown;
         }
 
-        $self->{nbItems} = $self->{informations}->{count};
+        #$self->{nbItems} = $self->{informations}->{count};
 		#$self->{toBeDisplayed} = \%tmpMap;
+		# Now we calculate nbItems to be sure we have the correct value
+		$self->{nbItems} = scalar @{$self->{itemArray}};
 	
 		if (! $self->{nbItems})
 		{
@@ -1106,14 +1106,13 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         
         binmode(DATA, ':utf8');
-        my $i;
-        for ($i = 0; $i < $self->{nbItems}; $i++)
+        foreach ({$self->{itemArray}})
         {
             #Perform the transformation for each image value
             foreach my $pic(@{$self->{model}->{managedImages}})
             {
-                $self->{itemArray}[$i]->{$pic} 
-                    = $self->{parent}->transformPicturePath($self->{itemArray}[$i]->{$pic});
+                $_->{$pic} 
+                    = $self->{parent}->transformPicturePath($_->{$pic});
             }
         }
         
@@ -1236,8 +1235,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             }
             elsif ($tag eq $GCData::collectionTag)
             {
-                $self->{informations}->{count} = $_{items};
-                $self->{splash}->setItemsTotal($self->{informations}->{count})
+                $self->{nbItems} = $_{items};
+                $self->{splash}->setItemsTotal($self->{nbItems})
                     if $self->{splash};
                 if ($_{type} ne 'inline')
                 {
