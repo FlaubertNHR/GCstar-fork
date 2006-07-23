@@ -135,12 +135,12 @@ use GCImport::GCImportBase;
                     my $origPath = GCUtils::getDisplayedImage($value, '', $file);
                     my $origFile = basename($origPath);
                     $origFile = $origPath = '' if ! -f $origPath;
-                    # We copy the image only if it was a generated one
+                    # We copy the image only if it was a generated one and if we use the default path
                     if ($origFile =~ /^gcfilms_/)
                     {
-                        # We don't change the filename as gcstar as a different pattern for automatic files
+                        # We don't change the filename as gcstar has a different pattern for automatic files
                         my $destPath = $self->{options}->{parent}->{options}->images;
-                        copy($origPath, $destPath);
+                        copy($origPath, $destPath) if $origPath ne $destPath;
                         $result[$i]->{image} = $destPath.$origFile;
                     }
                     else

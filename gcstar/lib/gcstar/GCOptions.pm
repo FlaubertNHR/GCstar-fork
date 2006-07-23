@@ -265,7 +265,6 @@ useRelativePaths=0
                                 'groupItems',
                                 'view',
                                 'split',
-                                'images',
                                 'autosave',
                                 'articles',
                                 'lang',
