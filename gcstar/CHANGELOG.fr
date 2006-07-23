@@ -1,6 +1,6 @@
 Les numéros de tâche et d'anomalies correspondent à ceux présents
 sur la page du projet sur Gna! :
-https://gna.org/projects/gcfilms/
+https://gna.org/projects/gcstar/
 
 
 0.3
@@ -10,6 +10,10 @@ https://gna.org/projects/gcfilms/
 	  l'utilisateur selon ses besoins. Plus d'informations
 	  dans la documentation :
 		http://www.gcstar.org/doc.models.fr.php
+
+	* S'il y a eu des changements dans une collection et que
+	  la fonctionnalité de sauvegarde automatique n'est pas activée,
+	  l'utilisateur est prévenu au moment de fermer la collection.
 
 	* L'installation ne s'exécutait pas quand une langue non
 	  supportée était utilisée.

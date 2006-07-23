@@ -143,7 +143,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'StatusGetInfo' => 'Récupération des informations...',
         'StatusGetImage' => 'Téléchargement de l\'image...',
         
-		'SaveError' => 'Impossible de sauver la colleciton. Vérifiez les permissions et la place disponible sur le disque.',
+		'SaveError' => 'Impossible de sauver la collection. Vérifiez les permissions et la place disponible sur le disque.',
 		'OpenError' => 'Impossible d\'ouvrir la collection. Vérifiez les permissions.',
 		'OpenFormatError' => 'Impossible d\'ouvrir la collection. Le format semble ne pas être bon.',
 		'ImageError' => 'Le répertoire choisi pour stocker les images n\'est pas correct. Veuillez en choisir un autre.',

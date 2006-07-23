@@ -29,8 +29,6 @@ use Gtk2;
     package GCSplashWindow;
     use base "Gtk2::Window";
     
-    use Time::HiRes qw( usleep ualarm gettimeofday tv_interval );
-
     sub new
     {
         my $proto = shift;
@@ -92,8 +90,6 @@ use Gtk2;
         $self->{vbox}->show_all;
         $self->show;
         $self->{label}->set_size_request(300,-1);
-        
-        #$self->{initial} = [gettimeofday];
         
         return $self;
     }
@@ -186,10 +182,7 @@ use Gtk2;
     {
         my $self = shift;
         
-        #my $elapsed = tv_interval($self->{initial}, [gettimeofday]);
-        #print "Elapsed = $elapsed\n";
         $self->destroy;
-        #exit;
         return 0;
     }
 

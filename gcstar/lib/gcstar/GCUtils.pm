@@ -115,6 +115,7 @@ sub listNameToNumber
             $value =~ s/;(.*?)(,|$)/ ($1)$2/g;
             $value =~ s/,([^ ])/, $1/g;
             $value =~ s/ \(\)//g;
+            $value =~ s/(, ?)*$//;
             return $value;
         }
     }

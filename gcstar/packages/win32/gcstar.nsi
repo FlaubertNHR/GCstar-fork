@@ -3,7 +3,7 @@
 
 ; Helper defines
 !define PRODUCT_NAME "GCstar"
-!define PRODUCT_VERSION "0.2"
+!define PRODUCT_VERSION "0.3"
 !define PRODUCT_PUBLISHER "Tian"
 !define PRODUCT_WEB_SITE "http://www.gcstar.org/"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\${PRODUCT_NAME}"
@@ -87,8 +87,8 @@ InstallDirRegKey HKLM "${PRODUCT_DIR_REGKEY}" ""
 ShowInstDetails hide
 ShowUnInstDetails hide
 
-InstType "$(INSTALL_GCSTAR_DEP)"
-InstType "$(INSTALL_GCSTAR_ONLY)"
+InstType "$(INSTALL_APP_DEP)"
+InstType "$(INSTALL_APP_ONLY)"
 InstType "$(INSTALL_FULL)"
 
 Function .onInit
@@ -314,7 +314,7 @@ SectionEnd
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC03} "$(DESC_GTK)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC04} "$(DESC_PERL)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC01} "$(DESC_UN)"
-  !insertmacro MUI_DESCRIPTION_TEXT ${SEC02} "$(DESC_GCSTAR)"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC02} "$(DESC_APP)"
   !insertmacro MUI_DESCRIPTION_TEXT ${GroupSec02} "$(DESC_ICONS)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC05} "$(DESC_DESKTOP)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC06} "$(DESC_QUICK)"
@@ -636,7 +636,7 @@ Function SetFileAssociation
       WriteRegStr HKCR ".gcs" "" "GCstarFile"
       ReadRegStr $0 HKCR "GCstarFile" ""
       StrCmp $0 "" 0 "${Index}-Skip"
-        WriteRegStr HKCR "GCstarFile" "" "GCstar movies collection"
+        WriteRegStr HKCR "GCstarFile" "" "$(FILE_DESC)"
         WriteRegStr HKCR "GCstarFile\shell" "" "open"
         WriteRegStr HKCR "GCstarFile\DefaultIcon" "" "$INSTDIR\share\gcstar\icons\GCstar.ico"
     "${Index}-Skip:"
@@ -683,9 +683,6 @@ Function RemovePrevious
   ReadRegStr $R0 HKLM \
   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}" \
   "DisplayVersion"
-
-  StrCmp $R0 "5.3" 0 +2
-  MessageBox MB_ICONQUESTION|MB_YESNO|MB_DEFBUTTON2 "$(UN_BUGWARNING)" IDNO no_remove_uninstaller  
 
   ReadRegStr $R0 HKLM \
   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}" \

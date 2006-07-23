@@ -1,5 +1,5 @@
 Task and bugs number refer to items on Gna! project page:
-https://gna.org/projects/gcfilms/
+https://gna.org/projects/gcstar/
 
 
 0.3
@@ -10,6 +10,10 @@ https://gna.org/projects/gcfilms/
 	  in the documentation:
 		http://www.gcstar.org/doc.models.en.php
 
+	* If something is changed in a collection and the
+	  auto-save feature is not activated, the user is warned
+	  when closing the collection.
+
 	* Installer failed when an unsupported locale was used.
 		(bug #6324)
 		
@@ -19,6 +23,9 @@ https://gna.org/projects/gcfilms/
 		
 	* HTML templates was not listed on Windows systems.
 		(bug #6366)
+
+	* Website plugins works also if sites send pages in a compressed
+	  format (useful for AniDB that was broken).
 
 --------------------------------------------------------------------
 

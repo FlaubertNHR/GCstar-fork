@@ -190,7 +190,7 @@ useRelativePaths=0
         while (($key,$value) = each(%options))
         {
             $line = $key.'='.$value;
-            printf OPTIONS "$line\n";            
+            print OPTIONS "$line\n";            
         }
         
         close OPTIONS;
@@ -331,7 +331,9 @@ useRelativePaths=0
     {
         my ($self, $options) = @_;
         $self->{parent}->importWithDetect($options->file, 1);
+        $self->{options}->{file} = $ENV{GCS_DATA_HOME}.'/films.gcs';
         $self->{parent}->{items}->save;
+        $self->{parent}->setFileName($self->{options}->{file});
     }
 }
 

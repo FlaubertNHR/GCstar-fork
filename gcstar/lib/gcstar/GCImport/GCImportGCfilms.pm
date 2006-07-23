@@ -154,6 +154,11 @@ use GCImport::GCImportBase;
                     $value =~ s|:|;|gm if $field eq 'borrowings';
                     $value =~ s|<br>|\n|gm;
                     $value =~ s|<.*?>||gm;
+                    if (!$value)
+                    {
+                        $value = 0 if $field eq 'age';
+                        $value = 'none' if $field eq 'borrower';
+                    }
                     $result[$i]->{$field} = $value;
                 }
                 $idx++;

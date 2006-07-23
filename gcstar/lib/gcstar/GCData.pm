@@ -125,11 +125,16 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             #$changed = $changed || $self->{panel}->{$field}->hasChanged;
             if (!$changed)
             {
-                if ($self->{model}->{fieldsInfo}->{$field}->{type} =~ /list$/o)
+                my $type = $self->{model}->{fieldsInfo}->{$field}->{type};
+                if ($type =~ /list$/o)
                 {
                     my $columns = GCUtils::listNameToNumber($self->{model}->{fieldsInfo}->{$field}->{type});
                     $changed = 1 if GCPreProcess::multipleList($info->{$field}, $columns)
                                  ne GCPreProcess::multipleList($self->{panel}->$field, $columns);
+                }
+                elsif ($type eq 'number')
+                {
+                    $changed = 1 if ($info->{$field} != $self->{panel}->$field);
                 }
                 else
                 {
@@ -988,7 +993,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             binmode(DATA, ':utf8' );
             my $model = ($self->{model}) ? $self->{model}->getName : 'GCfilms';
             print DATA '<?xml version="1.0" encoding="UTF-8"?>
-<collection type="'.$model.'" items="0">
+<collection type="',$model,'" items="0">
 </collection>
 ';
             close DATA;
@@ -1090,7 +1095,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $self->updateCurrent if ($self->{currentItem} > -1);
         $self->addMarkedPictures;
         $self->removeMarkedPictures;
-
         if (!open DATA, ">".$self->{options}->file)
         {
             my  $dialog = Gtk2::MessageDialog->new($self->{parent},

@@ -665,9 +665,16 @@ use Gtk2;
             else
             {
                 return if ! $self->getDialog('Models')->show;
-                $self->setCurrentModel($self->getDialog('Models')->getModel);
-                $self->editModel
-                    if $self->{model}->isEmpty;
+                my $model = $self->getDialog('Models')->getModel;
+                if ($model->isEmpty)
+                {
+                    $self->{model} = $model;
+                    $self->editModel;
+                }
+                else
+                {
+                    $self->setCurrentModel($model);
+                }
             }
         }
 
@@ -848,7 +855,7 @@ use Gtk2;
                 $options{file} = $file;
                 $options{lang} = $self->{lang};
                 $importer->process(\%options);
-                $self->restoreCursor;
+                #$self->restoreCursor;
                 return 1;
             }
         }
@@ -927,6 +934,12 @@ use Gtk2;
             $fileDialog->destroy;
         }
         return $error;
+    }
+
+    sub setFileName
+    {
+        my ($self, $file) = @_;
+        $self->setTitle(basename($file));
     }
 
     sub setTitle
@@ -1163,7 +1176,8 @@ use Gtk2;
             $self->{model}->setFilters($dialog->getFilters($self->{model}->{fieldsInfo}));
             $self->{model}->saveToFile($file)
                 if $self->{model}->{collection}->{name};
-            $self->notifyModelChange;
+            #$self->notifyModelChange;
+            $self->{items}->initModel($self->{model});
             $self->reloadList;
         }
     }
