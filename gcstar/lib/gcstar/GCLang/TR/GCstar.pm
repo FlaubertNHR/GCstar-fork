@@ -86,6 +86,7 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
 #Splash
     	'SplashInit' => 'Program açılıyor...',
     	'SplashLoad' => 'Veritabanı yükleniyor...',
+        'SplashDisplay' => 'Displaying Collection',
     	'SplashDone' => 'Hazır.',
 
 #Import from GCfilms

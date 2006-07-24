@@ -385,11 +385,17 @@ use strict;
         $self->{parent}->setFilter($filter, $value);
     }
     
+    sub setSaveActive
+    {
+        my ($self, $value) = @_;
+        $self->{savedb}->set_sensitive($value);
+    }
     sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
+        bless ($self, $class);
 
         $self->{parent} = $parent;
         $self->{accel} = Gtk2::AccelGroup->new();
@@ -418,11 +424,11 @@ use strict;
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-        my $savedb = Gtk2::ImageMenuItem->new_from_stock('gtk-save', $self->{accel});
-        $savedb->signal_connect ('activate' => sub {
+        $self->{savedb} = Gtk2::ImageMenuItem->new_from_stock('gtk-save', $self->{accel});
+        $self->{savedb}->signal_connect ('activate' => sub {
             $self->{parent}->saveList;
         });
-        $self->{menuFile}->append($savedb);
+        $self->{menuFile}->append($self->{savedb});
 
         my $saveasdb = Gtk2::ImageMenuItem->new_from_stock('gtk-save-as', $self->{accel});
         $saveasdb->signal_connect ('activate' => sub {
@@ -659,7 +665,7 @@ use strict;
         $self->{deactivateFilters} = 0;
         $self->{contextUpdating} = 0;
 
-        bless ($self, $class);
+        $self->setSaveActive(0);
         return $self;
     }
 
@@ -737,7 +743,20 @@ use strict;
         
         $self->append_widget($self->{groupBox}, undef, undef);
         $self->{blocked} = 1;
+        $self->setSaveActive(0);
         return $self;
+    }
+    
+    sub setSaveActive
+    {
+        my ($self, $value) = @_;
+        ($self->get_children)[1]->set_sensitive($value);
+    }
+    
+    sub setAddActive
+    {
+        my ($self, $value) = @_;
+        ($self->get_children)[0]->set_sensitive($value);
     }
     
     sub setModel

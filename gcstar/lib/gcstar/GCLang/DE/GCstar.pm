@@ -81,6 +81,7 @@ jeweilige Webseite, von der die Informationen stammen.',
 #Splash
 	'SplashInit' => 'Initialisiere',
 	'SplashLoad' => 'Lade Filme',
+    'SplashDisplay' => 'Displaying Collection',
 	'SplashDone' => 'Fertig',
 
 #Import from GCfilms

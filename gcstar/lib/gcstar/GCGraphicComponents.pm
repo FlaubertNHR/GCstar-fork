@@ -504,7 +504,7 @@ use strict;
     
     sub new
     {
-        my ($proto, $type, $lang, $min, $max) = @_;
+        my ($proto, $type, $lang, $min, $max, $step) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
@@ -515,10 +515,15 @@ use strict;
             $self->{from} = new GCShortText;
             $self->{to} = new GCShortText;
         }
+        elsif ($type eq 'numeric text')
+        {
+            $self->{from} = new GCNumericText;
+            $self->{to} = new GCNumericText;
+        }
         else
         {
-            $self->{from} = new GCNumeric($min, $max);
-            $self->{to} = new GCNumeric($min, $max);
+            $self->{from} = new GCNumeric($min, $min, $max, $step);
+            $self->{to} = new GCNumeric($max, $min, $max, $step);
         }
         $self->pack_start(Gtk2::Label->new($lang->{PanelFrom}), 0, 0, 12);
         $self->pack_start($self->{from}, 1, 1, 0);

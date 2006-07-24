@@ -901,6 +901,8 @@ use Gtk2;
         {
             $! = '';
             $error = 1 if (!mkdir($self->{options}->images));
+            # FIXME I have no idea why, but it doesn't work on Win32 system without doing it twice!
+            mkdir($self->{options}->images) if ($^O =~ /win32/i);
             rmdir $self->{options}->images if ! $!;
         }
         else
@@ -955,6 +957,8 @@ use Gtk2;
         my $self = shift;
         $self->{saveIsNeeded} = 1;
         $self->set_title($self->{windowTitle}.' *');
+        $self->{menubar}->setSaveActive(1);
+        $self->{toolbar}->setSaveActive(1);
     }
 
     sub removeUpdatedMark
@@ -962,6 +966,8 @@ use Gtk2;
         my $self = shift;
         $self->{saveIsNeeded} = 0;
         $self->set_title($self->{windowTitle});
+        $self->{menubar}->setSaveActive(0);
+        $self->{toolbar}->setSaveActive(0);
     }
 
     sub setWaitCursor

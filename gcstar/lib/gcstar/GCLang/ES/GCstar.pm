@@ -82,6 +82,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
 #Splash
         'SplashInit' => 'Inicialización',
         'SplashLoad' => 'Cargando películas',
+        'SplashDisplay' => 'Displaying Collection',
         'SplashDone' => 'Listo',
 
 #Import from GCfilms

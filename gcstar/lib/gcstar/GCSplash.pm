@@ -46,6 +46,8 @@ use Gtk2;
         $self->set_destroy_with_parent(1);
         $self->set_position('center-always');
         
+        $self->{title} = new Gtk2::Label;
+        $self->{title}->set_markup('<span size="xx-large" weight="bold" color="#1c86ee">GCstar</span>');
         $self->{label} = new Gtk2::Label('test');
 
         $self->{vbox} = new Gtk2::VBox(0,0);        
@@ -56,6 +58,7 @@ use Gtk2;
         my $color_fg = Gtk2::Gdk::Color->parse('#1c86ee');
         my $color_progress_bg = Gtk2::Gdk::Color->parse('#ffffff');
         my $color_progress_fg = Gtk2::Gdk::Color->parse('#1c86ee');
+        my $color_progress_text = Gtk2::Gdk::Color->parse('#cdad00');
 
         $self->{label}->modify_fg('normal', $color_fg);
         $self->{progress}->modify_bg('normal', $color_progress_bg);
@@ -67,8 +70,9 @@ use Gtk2;
         my $inbox = new Gtk2::Fixed;
         $eventbox->add($inbox);
         $inbox->put($img,0,0);
-        $inbox->put($self->{label},0,120);
-        $inbox->put($self->{progress},30,150);
+        $inbox->put($self->{title},0,110);
+        $inbox->put($self->{label},0,145);
+        $inbox->put($self->{progress},30,170);
 	    $self->{vbox}->pack_start($eventbox,0,0,0);
 	    
         $self->add($self->{vbox});
@@ -89,6 +93,7 @@ use Gtk2;
         $self->set_position('center-always');
         $self->{vbox}->show_all;
         $self->show;
+        $self->{title}->set_size_request(300,-1);
         $self->{label}->set_size_request(300,-1);
         
         return $self;
@@ -100,7 +105,7 @@ use Gtk2;
 
         if ($self->{phase} == 0)
         {
-            $self->{label}->set_markup('<b>'.$self->{parent}->{lang}->{SplashInit}.'</b>');
+            $self->setLabel($self->{parent}->{lang}->{SplashInit});
             $self->{phase} = 1;
         }
         elsif ($self->{phase} == 1)
@@ -109,7 +114,7 @@ use Gtk2;
             $self->{parent}->init($self);
             $self->setProgress(0.1);
             $self->{phase} = 2;
-            $self->{label}->set_markup('<b>'.$self->{parent}->{lang}->{SplashLoad}.'</b>');
+            $self->setLabel($self->{parent}->{lang}->{SplashLoad});
         }
         elsif ($self->{phase} == 2)
         {
@@ -118,7 +123,7 @@ use Gtk2;
             $self->{parent}->{initializing} = 0;
             $self->{parent}->set_sensitive(1);
             $self->{phase} = 3;
-            $self->{label}->set_markup('<b>'.$self->{parent}->{lang}->{SplashDone}.'</b>');
+            $self->setLabel($self->{parent}->{lang}->{SplashDone});
         }
         else
         {
@@ -127,10 +132,16 @@ use Gtk2;
             Glib::Timeout->add(700 ,\&destroyMe, $self);
             return 0;
         }
-        
         Glib::Timeout->add(100 ,\&init, $self);           
 
         return 0;
+    }
+
+    sub setLabel
+    {
+        my ($self, $text) = @_;
+        #$text =~ s|^(.)|<span size="x-large" color="#cdad00">$1</span>|;
+        $self->{label}->set_markup('<b>'.$text.'</b>');    
     }
 
     sub setItemsTotal
@@ -151,6 +162,7 @@ use Gtk2;
         else
         {
             return if ($current % $self->{step});
+            $self->setLabel($self->{parent}->{lang}->{SplashLoad}." <span color='#cdad00'>($current/".$self->{total}.')</span>');
             $self->{progress}->set_fraction(0.1 + (($current / $self->{total}) * 0.3));
         }
         Gtk2->main_iteration while (Gtk2->events_pending);
@@ -166,6 +178,7 @@ use Gtk2;
         else
         {
             return if ($current % $self->{step});
+            $self->setLabel($self->{parent}->{lang}->{SplashDisplay}." <span color='#cdad00'>($current/".$self->{total}.')</span>');
             $self->{progress}->set_fraction(0.4 + (($current / $self->{total}) * 0.5));
         }
         Gtk2->main_iteration while (Gtk2->events_pending);

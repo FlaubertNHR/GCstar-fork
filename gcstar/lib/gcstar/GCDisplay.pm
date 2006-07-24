@@ -351,8 +351,6 @@ use Gtk2;
         {
             $self->{$_}->clear;
         }
-        
-        
     }
     
     sub search
@@ -393,6 +391,7 @@ use Gtk2;
             $self->{layoutTable}->remove($_);
             $_->destroy;
         }
+        #$self->{layoutTable}->set_size_request(-1,-1);
 
         my $fieldsInfo = $model->{fieldsInfo};
         $self->{fieldsInfo} = $fieldsInfo;
@@ -446,14 +445,34 @@ use Gtk2;
                             if $filter->{comparison} =~ /^l/;
                         if (exists $fieldsInfo->{$field}->{min})
                         {
-                            $self->{$field} = new GCNumeric($default,
-                                                            $fieldsInfo->{$field}->{min},
-                                                            $fieldsInfo->{$field}->{max},
-                                                            $fieldsInfo->{$field}->{step});
+                            if ($filter->{comparison} eq 'range')
+                            {
+                                $self->{$field} = new GCRange('number',
+                                                              $self->{parent}->{lang},
+                                                              $fieldsInfo->{$field}->{min},
+                                                              $fieldsInfo->{$field}->{max},
+                                                              $fieldsInfo->{$field}->{step});
+                                $self->{$field}->setWidth(16);
+                            }
+                            else
+                            {
+                                $self->{$field} = new GCNumeric($default,
+                                                                $fieldsInfo->{$field}->{min},
+                                                                $fieldsInfo->{$field}->{max},
+                                                                $fieldsInfo->{$field}->{step});
+                            }
                         }
                         else
                         {
-                            $self->{$field} = new GCNumericText;
+                            if ($filter->{comparison} eq 'range')
+                            {
+                                $self->{$field} = new GCRange('numeric text', $self->{parent}->{lang});
+                                $self->{$field}->setWidth(16);
+                            }
+                            else
+                            {
+                                $self->{$field} = new GCNumericText;
+                            }
                         }
                     }
                     elsif (($fieldsInfo->{$field}->{type} eq 'history text')
@@ -488,6 +507,7 @@ use Gtk2;
                 $row++;
             }
         }
+        #$self->resize(1,1);
     }
 }
 

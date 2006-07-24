@@ -82,6 +82,7 @@ can use <b>button below film details</b>.',
  #Splash
         'SplashInit' => 'Inizio',
         'SplashLoad' => 'Caricamento films',
+        'SplashDisplay' => 'Displaying Collection',
         'SplashDone' => 'Pronto',
 
 #Import from GCfilms

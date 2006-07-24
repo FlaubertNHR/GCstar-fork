@@ -82,6 +82,7 @@
 #Splash
         'SplashInit' => 'Инициализация',
         'SplashLoad' => 'Зареждане на колекцията',
+        'SplashDisplay' => 'Displaying Collection',
         'SplashDone' => 'Готово',
 
 #Import from GCfilms

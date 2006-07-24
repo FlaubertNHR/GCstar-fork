@@ -1065,7 +1065,7 @@ use Gtk2;
             $iter = $self->{modelsModel}->append($defaultIter);
             $self->{modelsModel}->set($iter, (0 => $_->{description}));
         }
-
+        $self->{modelsList}->expand_row($self->{modelsModel}->get_path($defaultIter), 0);
         $self->{modelsList}->get_selection->select_iter($self->{modelsModel}->get_iter_first);
         $self->{modelsList}->grab_focus;
     }

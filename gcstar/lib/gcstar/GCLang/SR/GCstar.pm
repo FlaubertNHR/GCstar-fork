@@ -79,6 +79,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
 #Splash
     	'SplashInit' => 'Startovanje',
     	'SplashLoad' => 'Učitavam kolekciju',
+        'SplashDisplay' => 'Displaying Collection',
     	'SplashDone' => 'Spremno',
 
 #Menus

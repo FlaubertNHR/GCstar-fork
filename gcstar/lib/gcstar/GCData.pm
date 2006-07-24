@@ -1038,9 +1038,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             {
                 $globalInstance = $self;
                 $self->{inlineModel} = '';
-                $self->{modCap} = 0;
                 $self->{inlinePreferences} = '';
-                $self->{prefCap} = 0;
                 my $parser = XML::Parser->new(Style => 'Stream');
                 $parser->parsefile($file);
             }
@@ -1170,81 +1168,97 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         return $result;
     }
     
+    # Some globals to speed up things
+    my $inCol;
+    my $inLine;
+    my $currentTag;
+    my $currentCol;
+    my $isItem;
+    my $newItem;
+    my $modCap;
+    my $prefCap;
+    
     sub StartDocument
     {
-        my $self = $globalInstance;
-        $self->{currentTag} = '';
-        $self->{currentCol} = '';
+        #my $self = $globalInstance;
+        $isItem = 0;
+        $inLine = 0;
+        $inCol = 0;
+        $currentTag = '';
+        $currentCol = '';
+        $modCap = 0;
+        $prefCap = 0;
     }
     
     sub EndDocument
     {
-        my $self = $globalInstance;
+        #my $self = $globalInstance;
     }
     
     sub StartTag
     {
         my ($expat, $tag) = @_;
-        my $self = $globalInstance;
-        if ($self->{isItem})
+        #my $self = $globalInstance;
+        if ($isItem)
         {
-            if ($tag eq 'line')
+            if ($inLine)
             {
-                $self->{inLine} = 1;
-                if ($self->{newItem}->{$self->{currentTag}})
+                #Only a col could start in a line
+                $inCol = 1;
+                $newItem->{$currentTag} = {line => []}
+                    if ! $newItem->{$currentTag};
+            }
+            elsif ($tag eq 'line')
+            {
+                $inLine = 1;
+                if ($newItem->{$currentTag})
                 {
-                    push @{$self->{newItem}->{$self->{currentTag}}->{line}}, {col => []};
+                    push @{$newItem->{$currentTag}->{line}}, {col => []};
                 }
                 else
                 {
-                    $self->{newItem}->{$self->{currentTag}} = {line => [{col => []}]};
+                    $newItem->{$currentTag} = {line => [{col => []}]};
                 }
-            }
-            elsif ($tag eq 'col')
-            {
-                $self->{inCol} = 1;
-                $self->{newItem}->{$self->{currentTag}} = {line => []}
-                    if ! $self->{newItem}->{$self->{currentTag}};
             }
             else
             {
-                $self->{currentTag} = $tag;
+                $currentTag = $tag;
             }
         }
         else
         {
             if ($tag eq 'item')
             {
-                $self->{newItem} = {};
-                $self->{isItem} = 1;
+                $newItem = {};
+                $isItem = 1;
                 return;
             }
-            elsif ($self->{modCap})
+            elsif ($modCap)
             {
-                $self->{inlineModel} .= "<$tag".HashToXMLString(%_).'>';
+                $globalInstance->{inlineModel} .= "<$tag".HashToXMLString(%_).'>';
             }
-            elsif ($self->{prefCap})
+            elsif ($prefCap)
             {
-                $self->{inlinePreferences} .= "<$tag".HashToXMLString(%_).'>';
+                $globalInstance->{inlinePreferences} .= "<$tag".HashToXMLString(%_).'>';
             }
             elsif ($tag eq $GCData::inlineCollectionTag)
             {
-                $self->{modCap} = 1;
-                $self->{inlineModel} = '<collection'.HashToXMLString(%_).">\n";
+                $modCap = 1;
+                $globalInstance->{inlineModel} = '<collection'.HashToXMLString(%_).">\n";
             }
             elsif ($tag eq $GCData::inlinePreferencesTag)
             {
-                $self->{prefCap} = 1;
-                $self->{inlinePreferences} = '<preferences'.HashToXMLString(%_).">\n";
+                $prefCap = 1;
+                $globalInstance->{inlinePreferences} = '<preferences'.HashToXMLString(%_).">\n";
             }
             elsif ($tag eq $GCData::collectionTag)
             {
-                $self->{nbItems} = $_{items};
-                $self->{splash}->setItemsTotal($self->{nbItems})
-                    if $self->{splash};
+                $globalInstance->{nbItems} = $_{items};
+                $globalInstance->{splash}->setItemsTotal($globalInstance->{nbItems})
+                    if $globalInstance->{splash};
                 if ($_{type} ne 'inline')
                 {
-                    $self->{parent}->setCurrentModel($_{type});
+                    $globalInstance->{parent}->setCurrentModel($_{type});
                 }
             }
         }
@@ -1253,112 +1267,90 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     sub EndTag
     {
         my ($expat, $tag) = @_;
-        my $self = $globalInstance;
-        my $done = 0;
-        if ($self->{modCap})
+        #my $self = $globalInstance;
+        if ($modCap)
         {
             if ($tag eq $GCData::inlineCollectionTag)
             {
-                $self->{modCap} = 0;
-                $self->{inlineModel} .= '</'.$GCData::collectionTag.'>';
-                $self->{parent}->setCurrentModelFromInline($self)
-                    if $self->{inlinePreferences};
+                $modCap = 0;
+                $globalInstance->{inlineModel} .= '</'.$GCData::collectionTag.'>';
+                $globalInstance->{parent}->setCurrentModelFromInline($globalInstance)
+                    if $globalInstance->{inlinePreferences};
             }
             else
             {
-                $self->{inlineModel} .= "</$tag>\n";
+                $globalInstance->{inlineModel} .= "</$tag>\n";
             }
-            $done = 1;
+            return;
         }
-        elsif ($self->{prefCap})
+        elsif ($prefCap)
         {
             if ($tag eq $GCData::inlinePreferencesTag)
             {
-                $self->{prefCap} = 0;
-                $self->{inlinePreferences} .= '</'.$GCData::preferencesTag.'>';
-                $self->{parent}->setCurrentModelFromInline($self)
-                    if $self->{inlineModel};
+                $prefCap = 0;
+                $globalInstance->{inlinePreferences} .= '</'.$GCData::preferencesTag.'>';
+                $globalInstance->{parent}->setCurrentModelFromInline($globalInstance)
+                    if $globalInstance->{inlineModel};
             }
             else
             {
-                $self->{inlinePreferences} .= "</$tag>\n";
+                $globalInstance->{inlinePreferences} .= "</$tag>\n";
             }
-            $done = 1;
+            return;
         }
-        return if $done;
 
-        if ($self->{inCol})
+        if ($inCol)
         {
             # We are closing a col as it could not have tags inside
-            my @lines = @{$self->{newItem}->{$self->{currentTag}}->{line}};
-            push @{$lines[$#lines]->{col}}, $self->{currentCol};
-            $self->{currentCol} = '';
-            $self->{inCol} = 0;            
+            my $linesRef = $newItem->{$currentTag}->{line};
+            push @{$linesRef->[$#{$linesRef}]->{col}}, $currentCol;
+            $currentCol = '';
+            $inCol = 0;            
         }
         else
         {
             # If a tag is closed and we are not in a col, it is a line
-            $self->{inLine} = 0 if $self->{inLine};
+            $inLine = 0 if $inLine;
             if ($tag eq 'item')
             {
-                $self->addNewItem($self->{newItem});
-                $self->{isItem} = 0;
+                $globalInstance->addNewItem($newItem);
+                $isItem = 0;
             }
             else
             {
-                $self->{currentTag} = '';
+                $currentTag = '';
             }
         }
-
-#        if ($tag eq 'item')
-#        {
-#            $self->addNewItem($self->{newItem});
-#            $self->{isItem} = 0;
-#        }
-#        elsif ($tag eq 'line')
-#        {
-#            $self->{inLine} = 0;
-#        }
-#        elsif ($tag eq 'col')
-#        {
-#            my @lines = @{$self->{newItem}->{$self->{currentTag}}->{line}};
-#            push @{$lines[$#lines]->{col}}, $self->{currentCol};
-#            $self->{currentCol} = '';
-#            $self->{inCol} = 0;
-#        }
-#        else
-#        {
-#            $self->{currentTag} = '';
-#        }
-
     }
 
     sub Text
     {
         my $expat = shift;
-        my $self = $globalInstance;
-        if ($self->{isItem})
+        #my $self = $globalInstance;
+        if ($isItem)
         {
-            if ($self->{inCol})
+            if ($inCol)
             {
-                $self->{currentCol}  .= $_
+                $currentCol .= $_
                     if $_ !~ /^\s*$/oms;
             }
             else
             {
-                $self->{newItem}->{$self->{currentTag}} .= $_
-                    if $_ !~ /^\s*$/oms;
+#                $newItem->{$currentTag} .= $_
+#                    if $_ !~ /^\s*$/oms;
+                $newItem->{$currentTag} .= $_
+                    if /\w/oms;
             }
         }
         else
         {
-            if ($self->{modCap})
+            if ($modCap)
             {
-                $self->{inlineModel} .= $_;
+                $globalInstance->{inlineModel} .= $_;
             }
-            elsif ($self->{prefCap})
+            elsif ($prefCap)
             {
-                $self->{inlinePreferences} .= $_;
+                $globalInstance->{inlinePreferences} .= $_;
             }
         }
     }

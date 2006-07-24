@@ -82,6 +82,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
 #Splash
         'SplashInit' => 'Uruchamianie',
         'SplashLoad' => 'Ładowanie Kolekcji',
+        'SplashDisplay' => 'Displaying Collection',
         'SplashDone' => 'Gotowe',
 
 #Import from GCfilms

@@ -82,6 +82,7 @@ may use the <b>button below item details</b>.',
 #Splash
         'SplashInit' => 'Initialization',
         'SplashLoad' => 'Loading Collection',
+        'SplashDisplay' => 'Displaying Collection',
         'SplashDone' => 'Ready',
 
 #Import from GCfilms
