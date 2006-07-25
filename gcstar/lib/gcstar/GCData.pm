@@ -409,29 +409,28 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my ($self, $idx, $field, $value) = @_;
         
         $self->{itemArray}[$idx]->{$field} = $value;
-        if ($self->isRankNumeric)
+        if ($field eq $self->{rankField})
         {
-            $self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
-                if ($field eq $self->{rankField})
-                && ($self->{itemArray}[$idx]->{$self->{serieField}})
-                && ($value > ($self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
-            $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
-                if ($field eq $self->{rankField})
-                && ($self->{itemArray}[$idx]->{$self->{serieField}})
-                && (($value < ($self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}))
-                 || (!exists $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
-        }
-        else
-        {
-            $self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
-                if ($field eq $self->{rankField})
-                && ($self->{itemArray}[$idx]->{$self->{serieField}})
-                && ($value gt ($self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
-            $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
-                if ($field eq $self->{rankField})
-                && ($self->{itemArray}[$idx]->{$self->{serieField}})
-                && (($value lt ($self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}))
-                 || (!exists $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
+            if ($self->isRankNumeric)
+            {
+                $self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
+                    if ($self->{itemArray}[$idx]->{$self->{serieField}})
+                    && ($value > ($self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
+                $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
+                    if ($self->{itemArray}[$idx]->{$self->{serieField}})
+                    && (($value < ($self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}))
+                     || (!exists $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
+            }
+            else
+            {
+                $self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
+                    if ($self->{itemArray}[$idx]->{$self->{serieField}})
+                    && ($value gt ($self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
+                $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
+                    if ($self->{itemArray}[$idx]->{$self->{serieField}})
+                    && (($value lt ($self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}))
+                     || (!exists $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
+            }
         }
         if ($idx == $self->{currentItem})
         {
@@ -968,7 +967,14 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $globalInstance = $self;
             $self->{inlineModel} = '';
             $self->{inlinePreferences} = '';
-            my $parser = XML::Parser->new(Style => 'Stream');
+            #my $parser = XML::Parser->new(Style => 'Stream');
+            my $parser = XML::Parser->new(Handlers => {
+                Init  => \&StartDocument,
+                Final => \&EndDocument,
+                Start => \&StartTag,
+                End   => \&EndTag,
+                Char  => \&Text
+            });
             $parser->parsefile($file);
         };
         if ($@)
@@ -982,8 +988,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $self->{panel}->{$_}->setDropDown;
         }
 
-        #$self->{nbItems} = $self->{informations}->{count};
-		#$self->{toBeDisplayed} = \%tmpMap;
 		# Now we calculate nbItems to be sure we have the correct value
 		$self->{nbItems} = scalar @{$self->{itemArray}};
 	
@@ -1097,7 +1101,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $isItem = 0;
         $inLine = 0;
         $inCol = 0;
-        $currentTag = '';
         $currentCol = '';
         $currentCount = 0;
         $modCap = 0;
@@ -1110,15 +1113,15 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     
     sub StartTag
     {
-        my ($expat, $tag) = @_;
+        my ($expat, $tag, %attrs) = @_;
         if ($isItem)
         {
             if ($inLine)
             {
                 #Only a col could start in a line
                 $inCol = 1;
-                $newItem->{$currentTag} = {line => []}
-                    if ! $newItem->{$currentTag};
+#                $newItem->{$$currentTag} = {line => []}
+#                    if ! $newItem->{$$currentTag};
             }
             elsif ($tag eq 'line')
             {
@@ -1147,30 +1150,30 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             }
             elsif ($modCap)
             {
-                $globalInstance->{inlineModel} .= "<$tag".HashToXMLString(%_).'>';
+                $globalInstance->{inlineModel} .= "<$tag".HashToXMLString(%attrs).'>';
             }
             elsif ($prefCap)
             {
-                $globalInstance->{inlinePreferences} .= "<$tag".HashToXMLString(%_).'>';
+                $globalInstance->{inlinePreferences} .= "<$tag".HashToXMLString(%attrs).'>';
             }
             elsif ($tag eq $GCData::inlineCollectionTag)
             {
                 $modCap = 1;
-                $globalInstance->{inlineModel} = '<collection'.HashToXMLString(%_).">\n";
+                $globalInstance->{inlineModel} = '<collection'.HashToXMLString(%attrs).">\n";
             }
             elsif ($tag eq $GCData::inlinePreferencesTag)
             {
                 $prefCap = 1;
-                $globalInstance->{inlinePreferences} = '<preferences'.HashToXMLString(%_).">\n";
+                $globalInstance->{inlinePreferences} = '<preferences'.HashToXMLString(%attrs).">\n";
             }
             elsif ($tag eq $GCData::collectionTag)
             {
-                $globalInstance->{nbItems} = $_{items};
+                $globalInstance->{nbItems} = $attrs{items};
                 $globalInstance->{splash}->setItemsTotal($globalInstance->{nbItems})
                     if $globalInstance->{splash};
-                if ($_{type} ne 'inline')
+                if ($attrs{type} ne 'inline')
                 {
-                    $globalInstance->{parent}->setCurrentModel($_{type});
+                    $globalInstance->{parent}->setCurrentModel($attrs{type});
                 }
             }
         }
@@ -1179,38 +1182,89 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     sub EndTag
     {
         my ($expat, $tag) = @_;
-        if ($modCap)
+        if ($modCap || $prefCap)
         {
-            if ($tag eq $GCData::inlineCollectionTag)
+            if ($modCap)
             {
-                $modCap = 0;
-                $globalInstance->{inlineModel} .= '</'.$GCData::collectionTag.'>';
-                $globalInstance->{parent}->setCurrentModelFromInline($globalInstance)
-                    if $globalInstance->{inlinePreferences};
+                if ($tag eq $GCData::inlineCollectionTag)
+                {
+                    $modCap = 0;
+                    $globalInstance->{inlineModel} .= '</'.$GCData::collectionTag.'>';
+                    $globalInstance->{parent}->setCurrentModelFromInline($globalInstance)
+                        if $globalInstance->{inlinePreferences};
+                }
+                else
+                {
+                    $globalInstance->{inlineModel} .= "</$tag>\n";
+                }
+                return;
             }
             else
             {
-                $globalInstance->{inlineModel} .= "</$tag>\n";
+                if ($tag eq $GCData::inlinePreferencesTag)
+                {
+                    $prefCap = 0;
+                    $globalInstance->{inlinePreferences} .= '</'.$GCData::preferencesTag.'>';
+                    $globalInstance->{parent}->setCurrentModelFromInline($globalInstance)
+                        if $globalInstance->{inlineModel};
+                }
+                else
+                {
+                    $globalInstance->{inlinePreferences} .= "</$tag>\n";
+                }
+                return;
             }
-            return;
-        }
-        elsif ($prefCap)
-        {
-            if ($tag eq $GCData::inlinePreferencesTag)
-            {
-                $prefCap = 0;
-                $globalInstance->{inlinePreferences} .= '</'.$GCData::preferencesTag.'>';
-                $globalInstance->{parent}->setCurrentModelFromInline($globalInstance)
-                    if $globalInstance->{inlineModel};
-            }
-            else
-            {
-                $globalInstance->{inlinePreferences} .= "</$tag>\n";
-            }
-            return;
         }
 
-        if ($inCol)
+        if ($tag eq 'item')
+        {
+            push @{$globalInstance->{itemArray}}, $newItem;
+            $currentCount++;
+
+            $globalInstance->{panel}->{$_}->addHistory($newItem->{$_}, 1)
+                foreach (@{$globalInstance->{model}->{fieldsHistory}});
+            foreach (@{$globalInstance->{model}->{fieldsNotNull}})
+            {
+                $newItem->{$_} = $globalInstance->{model}->{fieldsInfo}->{$_}->{init} if ! $newItem->{$_};
+            }
+            
+            my $id = $newItem->{$globalInstance->{model}->{commonFields}->{id}};
+            $globalInstance->{maxId} = $id
+                if $id > $globalInstance->{maxId};
+            if ($globalInstance->filterTest($newItem))
+            {
+                $globalInstance->{toBeDisplayed}->{$id} = 1;
+            }
+            else
+            {
+                $globalInstance->{toBeDisplayed}->{$id} = 0;
+            }
+    
+            $globalInstance->{splash}->setProgressForItemsLoad($currentCount)
+                if $globalInstance->{splash};
+
+                my ($serie, $rank) = ($newItem->{$globalInstance->{serieField}},
+                                  $newItem->{$globalInstance->{rankField}});
+            if ($serie)
+            {
+                if ($globalInstance->isRankNumeric)
+                {            
+                    $globalInstance->{minRanks}->{$serie} = 1001 if ! exists $globalInstance->{minRanks}->{$serie};
+                    $globalInstance->{maxRanks}->{$serie} = -1 if ! exists $globalInstance->{maxRanks}->{$serie};
+                    $globalInstance->{minRanks}->{$serie} = $rank if ($rank < $globalInstance->{minRanks}->{$serie});
+                    $globalInstance->{maxRanks}->{$serie} = $rank if ($rank > $globalInstance->{maxRanks}->{$serie});
+                }
+                else
+                {            
+                    $globalInstance->{minRanks}->{$serie} = 'ZZZZZ' if ! exists $globalInstance->{minRanks}->{$serie};
+                    $globalInstance->{maxRanks}->{$serie} = ' ' if ! exists $globalInstance->{maxRanks}->{$serie};
+                    $globalInstance->{minRanks}->{$serie} = $rank if ($rank lt $globalInstance->{minRanks}->{$serie});
+                    $globalInstance->{maxRanks}->{$serie} = $rank if ($rank gt $globalInstance->{maxRanks}->{$serie});
+                }            
+            }
+            $isItem = 0;
+        }
+        elsif ($inCol)
         {
             # We are closing a col as it could not have tags inside
             my $linesRef = $newItem->{$currentTag}->{line};
@@ -1220,88 +1274,37 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         else
         {
-            # If a tag is closed and we are not in a col, it is a line
-            $inLine = 0 if $inLine;
-            if ($tag eq 'item')
-            {
-                push @{$globalInstance->{itemArray}}, $newItem;
-                $currentCount++;
-
-                $globalInstance->{panel}->{$_}->addHistory($newItem->{$_}, 1)
-                    foreach (@{$globalInstance->{model}->{fieldsHistory}});
-                foreach (@{$globalInstance->{model}->{fieldsNotNull}})
-                {
-                    $newItem->{$_} = $globalInstance->{model}->{fieldsInfo}->{$_}->{init} if ! $newItem->{$_};
-                }
-                
-                my $id = $newItem->{$globalInstance->{model}->{commonFields}->{id}};
-                $globalInstance->{maxId} = $id
-                    if $id > $globalInstance->{maxId};
-                if ($globalInstance->filterTest($newItem))
-                {
-                    $globalInstance->{toBeDisplayed}->{$id} = 1;
-                }
-                else
-                {
-                    $globalInstance->{toBeDisplayed}->{$id} = 0;
-                }
-        
-                $globalInstance->{splash}->setProgressForItemsLoad($currentCount)
-                    if $globalInstance->{splash};
-
-                my ($serie, $rank) = ($newItem->{$globalInstance->{serieField}},
-                                      $newItem->{$globalInstance->{rankField}});
-                if ($serie)
-                {
-                    if ($globalInstance->isRankNumeric)
-                    {            
-                        $globalInstance->{minRanks}->{$serie} = 1001 if ! exists $globalInstance->{minRanks}->{$serie};
-                        $globalInstance->{maxRanks}->{$serie} = -1 if ! exists $globalInstance->{maxRanks}->{$serie};
-                        $globalInstance->{minRanks}->{$serie} = $rank if ($rank < $globalInstance->{minRanks}->{$serie});
-                        $globalInstance->{maxRanks}->{$serie} = $rank if ($rank > $globalInstance->{maxRanks}->{$serie});
-                    }
-                    else
-                    {            
-                        $globalInstance->{minRanks}->{$serie} = 'ZZZZZ' if ! exists $globalInstance->{minRanks}->{$serie};
-                        $globalInstance->{maxRanks}->{$serie} = ' ' if ! exists $globalInstance->{maxRanks}->{$serie};
-                        $globalInstance->{minRanks}->{$serie} = $rank if ($rank lt $globalInstance->{minRanks}->{$serie});
-                        $globalInstance->{maxRanks}->{$serie} = $rank if ($rank gt $globalInstance->{maxRanks}->{$serie});
-                    }            
-                }
-                $isItem = 0;
-            }
-            else
-            {
-                $currentTag = '';
-            }
+            # The only tag that could prevent us from closing a line is col, but it has
+            # already been managed
+            $inLine = 0;
         }
     }
 
     sub Text
     {
-        my $expat = shift;
+        my ($expat, $text) = @_;
         if ($isItem)
         {
             if ($inCol)
             {
-                $currentCol .= $_
-                    if $_ !~ /^\s*$/oms;
+                $currentCol .= $text
+                    if $text !~ /^\s*$/oms;
             }
             else
             {
-                $newItem->{$currentTag} .= $_
-                    if /\w/oms;
+                $newItem->{$currentTag} .= $text
+                    if $text =~ /\w/oms;
             }
         }
         else
         {
             if ($modCap)
             {
-                $globalInstance->{inlineModel} .= $_;
+                $globalInstance->{inlineModel} .= $text;
             }
             elsif ($prefCap)
             {
-                $globalInstance->{inlinePreferences} .= $_;
+                $globalInstance->{inlinePreferences} .= $text;
             }
         }
     }

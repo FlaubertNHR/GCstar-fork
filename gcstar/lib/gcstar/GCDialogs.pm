@@ -966,7 +966,6 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         eval { my $dialog = new Gtk2::FileChooserDialog($title, $parent, $action) };
         if ($@)
         {
-            print "Errors : $@\n";
             $self->{dialog}  = new Gtk2::FileSelection($title);
             $self->{dialog}->main_vbox->show_all;
             my @vboxChildren = $self->{dialog}->main_vbox->get_children;

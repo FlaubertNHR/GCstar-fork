@@ -121,11 +121,11 @@ use GCExport::GCExportBase;
             $line = $xs->XMLout($item,
                                 NoAttr => 1,
                                 RootName => 'item');
-            printf LIST "$line\n";            
+            print LIST "$line\n";            
 
             $self->restoreInfo($item);
         }
-        printf LIST "</collection>\n";
+        print LIST "</collection>\n";
         close LIST;
 
         chdir $currentDir;

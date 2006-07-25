@@ -1738,7 +1738,7 @@ use Gtk2;
     {
         my ($self, $title) = @_;
 
-        return $title if ! $self->{options}->transform;
+        return $title if ! $self->{options}->{options}->{transform};
         
         return $title if $title !~ /$self->{articlesRegexp}/;
         #'

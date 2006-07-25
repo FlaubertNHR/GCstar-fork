@@ -112,32 +112,26 @@ use GCImport::GCImportBase;
 		
 		####### ACTORS #########
 		my $actor;
-		#print "Acteurs ", $film->{Actors}->{Actor}, "\n";
 		if (ref ($film->{Actors}->{Actor}) eq "ARRAY") {
 			foreach $actor(@{$film->{Actors}->{Actor}}){
-				#print "Acteurs ", $film->{Actors}->{Actor}, "\n";
 				$item->{actors} .= $actor->{FirstName}.' '.$actor->{LastName}.' '.'('.$actor->{Role}.')'.', ';
 				
 			}
 			}
 		else {
-		#print "Acteurs mais else", $film->{Actors}->{Actor}, "\n";
 		$item->{actors} .= $film->{Actors}->{Actor}->{'FirstName'}.' '.$film->{Actors}->{Actor}->{LastName}.' '.'('.$film->{Actors}->{Actor}->{Role}.')';
 		}
 		###### END ACTORS ######
 		
 		####### AUDIO #########
 		my $audio;
-		#print "Audio ", $film->{Audio}->{AudioFormat}, "\n";
 		if (ref ($film->{Audio}->{AudioFormat}) eq "ARRAY"){
 			foreach $audio(@{$film->{Audio}->{AudioFormat}}){
-				#print "Audio ", $film->{Audio}->{AudioFormat}, "\n";
 				$item->{audio} .= $audio->{AudioLanguage}.', ';
 				
 				}
 		}
 		else  {
-		#print "Audio ", $film->{Audio}->{AudioFormat}, "\n";
 			$item->{audio} .= $film->{Audio}->{AudioFormat}->{'AudioLanguage'};
 		}
 		###### END AUDIO ######

@@ -175,7 +175,8 @@ Gtk2->main;
 
 if ($ENV{GCS_PROFILING} eq '1')
 {
-    my $elapsed = Time::HiRes::tv_interval($initTime);
+    my $elapsed;
+    eval '$elapsed = Time::HiRes::tv_interval($initTime)';
     print "Elapsed : $elapsed\n";
 }
 

@@ -87,7 +87,7 @@ use strict;
                 $i = 0;
                 foreach my $item(@{$_->{col}})
                 {
-                    $self->{history}->{$i}->{ucfirst $item} = 1;
+                    $self->{history}->{$i}->{$item} = 1;
                     $i++;                   
                 }
             }
@@ -101,7 +101,7 @@ use strict;
                 $i = 0;
                 foreach my $item(@items)
                 {
-                    $self->{history}->{$i}->{ucfirst $item} = 1;
+                    $self->{history}->{$i}->{$item} = 1;
                     $i++;
                 }
             }
@@ -355,7 +355,7 @@ use strict;
         my $self = shift;
         my $value = (scalar @_) ? shift : $self->getValue;
         my $noUpdate = shift;
-        $value = ucfirst $value;
+        #$value = ucfirst $value;
         if (!exists $self->{history}->{$value})
         {
             $self->{history}->{$value} = 1;
@@ -445,7 +445,9 @@ use strict;
     sub getValue
     {
         my $self = shift;
-        return $self->get_text;
+        my $value = $self->get_text;
+        $value =~ s/,/./;
+        return $value;
     }
 
     sub setValue
@@ -1230,18 +1232,18 @@ use strict;
     sub addHistory
     {
         my $self = shift;
-
-        return if $self->{readonly};
         my $value = (scalar @_) ? shift : $self->getValue;
         my $noUpdate = shift;
 
+        return if $self->{readonly};
         my $i;
+        my $item;
         if (ref($value) eq 'HASH')
         {
             foreach (@{$value->{line}})
             {
                 $i = 0;
-                foreach my $item(@{$_->{col}})
+                foreach $item(@{$_->{col}})
                 {
                     $self->{entries}->[$i]->addHistory($item, $noUpdate);
                     $i++;                   
