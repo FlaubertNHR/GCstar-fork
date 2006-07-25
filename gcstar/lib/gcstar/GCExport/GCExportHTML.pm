@@ -68,23 +68,35 @@ use GCExport::GCExportBase;
         return 1;
     }
     
+    sub getModels
+    {
+        my $self = shift;
+        
+        my @models;
+        foreach (glob $ENV{GCS_SHARE_DIR}.'/html_models/GC*')
+        {
+            /.*?(GC\w*)$/;
+            push @models, $1;
+        }
+        return \@models;
+    }
+
     sub getOptions
     {
         my $self = shift;
-	
-        $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;
-
         $self->{modelsFiles} = '';
 
-        my @tmp_filenames;
-
-        foreach (glob $self->{modelsDir}.'/*')
+        if ($self->{model}->getName)
         {
-            next if ($_ =~ /\/CVS$/) || ($_ =~ /\.png$/);
-            (my $mod = basename($_)) =~ s/_/ /g;
-            $self->{modelsFiles} .= $mod.',';
+            $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;    
+            foreach (glob $self->{modelsDir}.'/*')
+            {
+                next if ($_ =~ /\/CVS$/) || ($_ =~ /\.png$/);
+                (my $mod = basename($_)) =~ s/_/ /g;
+                $self->{modelsFiles} .= $mod.',';
+            }
         }
-        
+
         return [
         {
             name => 'fileExport',

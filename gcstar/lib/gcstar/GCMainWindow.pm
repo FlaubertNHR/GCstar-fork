@@ -222,8 +222,8 @@ use Gtk2;
         }
         elsif ($self->{model}->{preferences}->plugin eq 'multiask')
         {
-            $self->getDialog('PluginsAsk')->setPluginsList($self->{model}->{preferences}->multisite,
-                                                           $self->{model});
+            $self->getDialog('PluginsAsk')->setModel($self->{model},
+                                                     $self->{model}->{preferences}->multisite);
             $self->getDialog('PluginsAsk')->query($title);
             $self->getDialog('PluginsAsk')->show;
             $plugin = $self->getDialog('PluginsAsk')->plugin;
@@ -1028,8 +1028,14 @@ use Gtk2;
         else
         {
             my $className = 'GC'.$name.'Dialog';
-            $self->{$name.'Dialog'} = new $className($self)
-                if ! $self->{$name.'Dialog'};
+            if (! $self->{$name.'Dialog'})
+            {
+                $self->{$name.'Dialog'} = new $className($self);
+                # Actually Plugins, Export and Import don't need the parameter, but
+                # it has no impact and make the code more simple
+                $self->{$name.'Dialog'}->setModel($self->{model})
+                    if $name =~ /^(Search|Options|QueryReplace|Plugins|Export|Import)$/;
+            }
         }
 
         return $self->{$name.'Dialog'};
@@ -1141,13 +1147,27 @@ use Gtk2;
         $self->{toolbar}->setModel($self->{model});
         $self->checkToolbarOptions;        
 
-        $self->getDialog('Search')->setModel($self->{model});
-        $self->getDialog('Options')->setModel($self->{model});
-        $self->getDialog('QueryReplace')->setModel($self->{model});
-        $self->getDialog('Plugins')->setPluginsList;
-        #$self->getDialog('MultiSite')->setModel($self->{model});
-        $self->getDialog('Export')->setModel;
-        $self->getDialog('Import')->setModel;
+#        $self->getDialog('Search')->setModel($self->{model});
+#        $self->getDialog('Options')->setModel($self->{model});
+#        $self->getDialog('QueryReplace')->setModel($self->{model});
+#        $self->getDialog('Plugins')->setModel;
+#        $self->getDialog('Export')->setModel;
+#        $self->getDialog('Import')->setModel;
+
+        $self->getDialog('Search')->setModel($self->{model})
+            if $self->{SearchDialog};
+        $self->getDialog('Options')->setModel($self->{model})
+            if $self->{OptionsDialog};
+        $self->getDialog('QueryReplace')->setModel($self->{model})
+            if $self->{QueryReplaceDialog};
+        $self->getDialog('Plugins')->setModel
+            if $self->{PluginsDialog};
+        $self->getDialog('Export')->setModel
+            if $self->{ExportDialog};
+        $self->getDialog('Import')->setModel
+            if $self->{ImportDialog};
+
+
         $self->checkPlugin;
         
         $self->{initializing} = 0;

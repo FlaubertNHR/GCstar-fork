@@ -1090,6 +1090,7 @@ use Gtk2;
         $self->{removeButton}->set_sensitive($value);
         $self->{toUp}->set_sensitive($value);
         $self->{toDown}->set_sensitive($value);
+        $self->activateOkButton($value);
     }
 
     sub initFields
@@ -1538,6 +1539,7 @@ use Gtk2;
                                        $parent->{lang}->{ModelSettings},
                                       );
         bless ($self, $class);
+
         $self->{parent} = $parent;
         $self->{tooltips} = Gtk2::Tooltips->new();
         
@@ -1653,8 +1655,6 @@ use Gtk2;
         $self->{params}->{history} = GCCheckBox->new($parent->{lang}->{ModelFieldHasHistory});
         $self->{tooltips}->set_tip($self->{params}->{history},
                                    $parent->{lang}->{ModelTooltipHistory});
-        $self->{stepLabel} = GCLabel->new($parent->{lang}->{ModelFieldStep});
-        $self->{params}->{step} = new GCNumericText;
         $self->{formatLabel} = GCLabel->new($parent->{lang}->{ModelFieldFileFormat});
         $self->{params}->{format} = new GCMenuList;
         $self->{tooltips}->set_tip($self->{params}->{format},
@@ -1670,10 +1670,8 @@ use Gtk2;
         my $parametersLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldParameters});
         $self->{fieldsOptionsTable}->attach($parametersLabel, 0, 4, 5, 6, 'fill', 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{params}->{history}, 2, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{stepLabel}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{step}, 3, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{formatLabel}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{format}, 3, 4, 8, 9, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{formatLabel}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{format}, 3, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);  
 
         # Values
         #############
@@ -1683,17 +1681,21 @@ use Gtk2;
         $self->{params}->{min} = new GCShortText;
         $self->{maxLabel} = GCLabel->new($parent->{lang}->{ModelFieldMax});
         $self->{params}->{max} = new GCShortText;
+        $self->{stepLabel} = GCLabel->new($parent->{lang}->{ModelFieldStep});
+        $self->{params}->{step} = new GCNumericText;
         $self->{valuesListLabel} = GCLabel->new($parent->{lang}->{ModelFieldList});
         $self->{params}->{values} = new GCShortText;
         $self->{valuesListLegend} = GCLabel->new($parent->{lang}->{ModelFieldListLegend});
         my $valuesLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldValues});
-        $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 4, 10, 11, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($initLabel, 2, 3, 11, 12, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{init}, 3, 4, 11, 12, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{minLabel}, 2, 3, 12, 13, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{min}, 3, 4, 12, 13, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{maxLabel}, 2, 3, 13, 14, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{max}, 3, 4, 13, 14, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 4, 9, 10, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($initLabel, 2, 3, 10, 11, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{init}, 3, 4, 10, 11, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{minLabel}, 2, 3, 11, 12, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{min}, 3, 4, 11, 12, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{maxLabel}, 2, 3, 12, 13, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{max}, 3, 4, 12, 13, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{stepLabel}, 2, 3, 13, 14, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{step}, 3, 4, 13, 14, ['expand', 'fill'], 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 3, 14, 15, 'fill', 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 4, 14, 15, ['expand', 'fill'], 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 4, 15, 16, ['expand', 'fill'], 'fill', 0, 0);  

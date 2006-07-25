@@ -166,6 +166,7 @@ use strict;
             foreach (@models)
             {
                 $show = 1 if $modelName eq $_;
+                last if $show;
             }
             $item->hide if !$show;
             $item->show if $show;

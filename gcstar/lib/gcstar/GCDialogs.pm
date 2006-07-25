@@ -42,10 +42,15 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $self->present;
     }
 
+    sub activateOkButton
+    {
+        my ($self, $value) = @_;
+        ($self->action_area->get_children)[0]->set_sensitive($value);
+    }
+
     sub setOkLabel
     {
         my ($self, $label) = @_;
-        
         my @buttons = $self->action_area->get_children;
         my $tmpWidget = $buttons[0];
         $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');

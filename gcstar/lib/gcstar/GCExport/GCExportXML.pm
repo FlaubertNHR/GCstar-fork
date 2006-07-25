@@ -82,16 +82,19 @@ use GCExport::GCExportBase;
     {
         my $self = shift;
 
-        $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/xml_models'.$self->{model}->getName;        
         $self->{modelsFiles} = '';
 
-        foreach (glob $self->{modelsDir}.'/*')
+        if ($self->{model}->getName)
         {
-            next if $_ =~ /\/CVS$/;
-            (my $mod = basename($_)) =~ s/_/ /g;
-            $self->{modelsFiles} .= ','.$mod;
+            $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/xml_models'.$self->{model}->getName;        
+            foreach (glob $self->{modelsDir}.'/*')
+            {
+                next if $_ =~ /\/CVS$/;
+                (my $mod = basename($_)) =~ s/_/ /g;
+                $self->{modelsFiles} .= ','.$mod;
+            }
         }
-        
+
         return [
             {
                 name => 'models',

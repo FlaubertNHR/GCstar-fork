@@ -214,7 +214,7 @@ sub loadPlugins
 
             $self->{currentPluginList} = undef;
 
-            #$self->setPluginsList;
+            #$self->setModel;
 	
             my $scrollPanelList = new Gtk2::ScrolledWindow;
             $scrollPanelList->set_border_width(5);
@@ -251,9 +251,9 @@ sub loadPlugins
 	        return $self->{plugin};
 	    }
 
-	    sub setPluginsList
+	    sub setModel
 	    {
-	        my ($self, $list, $model) = @_;
+	        my ($self, $model, $list) = @_;
             $model = $self->{parent}->{model} if ! $model;
             my @plugins_array = sort split (",", $list) if $list;
 

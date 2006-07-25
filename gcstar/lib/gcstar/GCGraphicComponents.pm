@@ -77,6 +77,7 @@ use strict;
     sub addHistory
     {
         my $self = shift;
+
         my $value = shift;
         my $i;
         if (ref($value) eq 'HASH')
@@ -1229,6 +1230,7 @@ use strict;
     sub addHistory
     {
         my $self = shift;
+
         return if $self->{readonly};
         my $value = (scalar @_) ? shift : $self->getValue;
         my $noUpdate = shift;
