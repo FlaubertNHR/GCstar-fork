@@ -641,7 +641,7 @@ Function SetFileAssociation
         WriteRegStr HKCR "GCstarFile\DefaultIcon" "" "$INSTDIR\share\gcstar\icons\GCstar.ico"
     "${Index}-Skip:"
       WriteRegStr HKCR "GCstarFile\shell\open\command" "" \
-        '"perl" "$INSTDIR\bin\gcstar" "%1"'
+        '"wperl" "$INSTDIR\bin\gcstar.bat" "%1"'
     !undef Index
     Call RefreshShellIcons
 FunctionEnd

@@ -1,7 +1,7 @@
-Gtk2 Catalogue de films
+GCstar, gestionnaire de collections personnelles
 
-Application permettant de gérer une collection de films.
-Plus d'informations : http://home.gna.org/gcfilms/
+Application permettant de gérer ses collections.
+Plus d'informations : http://www.gcstar.org/
 
 Installation
 ------------
@@ -20,39 +20,18 @@ Pour automatiquement installer dans un répertoire :
 ./install --prefix=/chemin/vers/le/repertoire
 
 
-Développement d'ajouts pour GCfilms
------------------------------------
+Contribution
+------------
 
-Si vous voulez contribuer à GCfilms, vous pouvez soumettre différentes choses :
+Si vous souhaitez contribuer à GCstar, consultez cette page :
 
-- Module d'exportation :
-    Il s'agit d'un module qui permet de générer un fichier dans un autre
-    format que celui de GCfilms à partir d'une liste de films.
-
-- Module de recherche :
-    C'est un module qui autorise la recherche des informations
-    associées à un film sur un site web.
-
-- Traductions :
-    Cela se présente sous la forme d'un fichier contenant les traductions
-    de tous les messages présents dans l'interface de GCfilms.
+http://gcstar.org/contribute
 
 
-Pour les 2 premiers, vous pourrez trouver des exemples dans le répertoire
-templates. Une fois le fichier crée, il doit être placé respectivement dans
-(RACINE_DE_GCFILMS)/lib/gcfilms/GCExport ou
-(RACINE_DE_GCFILMS)/lib/gcfilms/GCPlugins en suivant les conventions de
-nommage indiquées dans les exemples. Vous pouvez aussi vous inspirer des
-fichiers présents dans ces répertoires.
+Rapport d'anomalie
+------------------
 
-Pour les traductions, copiez depuis (RACINE_DE_GCFILMS)/lib/gcfilms/GCLang
-le fichier correspondant à la langue que vous parlez. Copiez-le sous un
-autre nom (en le nommant avec les 2 caractères du code langue) et
-effectuez les modifications nécessaires.
+Pour soumettre un rapport d'anomalie, rendez vous ici :
 
-Dans tous les cas, les ajouts sont détectés automatiquement mais nécessitent
-un redémarrage de GCfilms.
+https://gna.org/bugs/?func=additem&group=gcstar
 
-Vous pouvez ensuite utiliser le formulaire suivant pour soumettre votre ajout :
-
-https://gna.org/patch/?func=additem&group=gcfilms

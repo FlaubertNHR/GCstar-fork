@@ -1,3 +1,3 @@
 @echo off
 set PATH=..\usr\bin;%PATH%
-start wperl gcstar
+start wperl gcstar %1
