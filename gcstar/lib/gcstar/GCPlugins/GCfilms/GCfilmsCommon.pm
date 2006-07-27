@@ -40,8 +40,6 @@ use GCPlugins::GCPluginsBase;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
-        $self->{actorsCounter} = 0;
-        $self->{directorCounter} = 0;
         return $self;
     }
     
@@ -49,6 +47,8 @@ use GCPlugins::GCPluginsBase;
     {
         my ($self, $url) = @_;
         
+        $self->{actorsCounter} = 0;
+        $self->{directorCounter} = 0;
         $self->SUPER::loadUrl($url);
 
         if (! $self->{curInfo}->{title} && $self->{curInfo}->{original})
