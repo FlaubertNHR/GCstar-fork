@@ -814,6 +814,12 @@ use strict;
                 $attribute = 'pixbuf';
                 $self->{imageIndex} = $col;
             }
+            elsif ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'yesno')
+            {
+                push @columnsType, 'Glib::Boolean';
+                $renderer = Gtk2::CellRendererToggle->new;
+                $attribute = 'active';
+            }
             else
             {
                 push @columnsType, 'Glib::String';
@@ -822,7 +828,8 @@ use strict;
                 $self->{collectionIndex} = $col if ($field eq $self->{serieField});
                 $self->{rankIndex} = $col if ($field eq $self->{rankField});
             }
-            $self->{columns}->{$field} = Gtk2::TreeViewColumn->new_with_attributes($title, $renderer, $attribute => $col);
+            $self->{columns}->{$field} = Gtk2::TreeViewColumn->new_with_attributes($title, $renderer, 
+                                                                                   ($attribute) ? ($attribute => $col) : ());
             $self->{columns}->{$field}->set_resizable(1);
             #$self->{columns}->{$field}->set_reorderable(1);
             if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
