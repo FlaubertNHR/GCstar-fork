@@ -137,6 +137,8 @@ jeweilige Webseite, von der die Informationen stammen.',
         'ViewTooltip' => 'Anzeige der Filmliste ändern',
         'PlayTooltip' => 'Mit dem Film verknüpftes Video abspielen',
 
+        'StatusSave' => 'Saving...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Suche...',
         'StatusGetInfo' => 'Lade Informationen...',
         'StatusGetImage' => 'Lade Bild...',

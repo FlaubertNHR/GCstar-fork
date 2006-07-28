@@ -130,6 +130,8 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'ViewTooltip' => 'Promenite prikaz kolekcije',
         'PlayTooltip' => 'Pustite film',
 
+        'StatusSave' => 'Saving...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Pretraga u toku...',
         'StatusGetInfo' => 'Prikupljanje informacija u toku...',
         'StatusGetImage' => 'Snimanje slike u toku...',

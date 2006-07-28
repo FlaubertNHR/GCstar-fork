@@ -140,6 +140,8 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'ViewTooltip' => 'Changer le type de liste',
         'PlayTooltip' => 'Lancer la lecture de la vidéo associée',
         
+        'StatusSave' => 'Sauvegarde...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Recherche en cours...',
         'StatusGetInfo' => 'Récupération des informations...',
         'StatusGetImage' => 'Téléchargement de l\'image...',

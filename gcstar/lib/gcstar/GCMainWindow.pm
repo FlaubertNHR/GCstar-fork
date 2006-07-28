@@ -604,7 +604,7 @@ use Gtk2;
         my ($self, $filename) = @_;
         return if !$self->checkAndSave;
 
-        $self->initProgress;
+        $self->initProgress($self->{lang}->{StatusLoad});
         $self->{openingFile} = 1;
         if ($self->{items}->load($filename, $self, 1))
         {
@@ -762,7 +762,7 @@ use Gtk2;
 
         if ($self->{options}->file)
         {
-            return $self->{items}->save;
+            return $self->{items}->save($self);
         }
         else
         {
@@ -1133,6 +1133,7 @@ use Gtk2;
         my $self = shift;
 
         #We deactivate some updates
+        my $previousInitializing = $self->{initializing};
         $self->{initializing} = 1;
 
         $self->setItemsList(1);
@@ -1146,13 +1147,6 @@ use Gtk2;
         $self->{menubar}->setModel($self->{model});
         $self->{toolbar}->setModel($self->{model});
         $self->checkToolbarOptions;        
-
-#        $self->getDialog('Search')->setModel($self->{model});
-#        $self->getDialog('Options')->setModel($self->{model});
-#        $self->getDialog('QueryReplace')->setModel($self->{model});
-#        $self->getDialog('Plugins')->setModel;
-#        $self->getDialog('Export')->setModel;
-#        $self->getDialog('Import')->setModel;
 
         $self->getDialog('Search')->setModel($self->{model})
             if $self->{SearchDialog};
@@ -1170,7 +1164,7 @@ use Gtk2;
 
         $self->checkPlugin;
         
-        $self->{initializing} = 0;
+        $self->{initializing} = $previousInitializing;
     }
 
     sub editModel
@@ -1308,7 +1302,6 @@ use Gtk2;
     sub restoreStatus
     {
         my $self = shift;
-        
         $self->{status}->pop(1);
     }
 
@@ -1458,21 +1451,35 @@ use Gtk2;
     
     sub initProgress
     {
-        my $self = shift;
+        my ($self, $label) = @_;
+        if ($label)
+        {
+            $self->setStatus($label);
+            $self->{restoreNeeded} = 1;
+        }
         return if $self->{openingFile};
         $self->setProgress(0.0);
-        $self->set_sensitive(0);
+        $self->{menubar}->set_sensitive(0);
+        $self->{toolbar}->set_sensitive(0);
+        $self->{pane}->set_sensitive(0);
     }
     
     sub endProgress
     {
         my $self = shift;
         $self->setProgress(1.0);
+        if ($self->{restoreNeeded})
+        {
+            $self->{restoreNeeded} = 0;
+            $self->restoreStatus;
+        }
         Glib::Timeout->add(500 , sub {
             $self->setProgress(0.0);
             return 0;
         });
-        $self->set_sensitive(1);
+        $self->{menubar}->set_sensitive(1);
+        $self->{toolbar}->set_sensitive(1);
+        $self->{pane}->set_sensitive(1);
     }
     
     sub setProgress

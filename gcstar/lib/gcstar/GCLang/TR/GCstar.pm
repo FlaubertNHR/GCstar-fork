@@ -142,6 +142,8 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'ViewTooltip' => 'Koleksiyonun görsel ayarlarını değiştirir',
         'PlayTooltip' => 'Dosyayı lişkilendirilmiş oynatıcı ile başlatır',
 
+        'StatusSave' => 'Saving...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Aranıyor...',
         'StatusGetInfo' => 'Bilgiler alınıyor...',
         'StatusGetImage' => 'Kapak alınıyor...',

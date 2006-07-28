@@ -138,6 +138,8 @@
         'ViewTooltip' => 'Изменить отоюражение коллекции',
         'PlayTooltip' => 'Воспроизвести видео ассоциируемое с фильмом',
 
+        'StatusSave' => 'Saving...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Идёт поиск...',
         'StatusGetInfo' => 'Получается информация...',
         'StatusGetImage' => 'Получается изображение...',

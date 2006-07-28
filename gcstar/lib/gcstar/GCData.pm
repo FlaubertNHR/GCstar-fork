@@ -577,7 +577,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     sub select
     {
 		my ($self, $value, $id, $init) = @_;
-
 		$self->{parent}->{itemsList}->select($value, $id, $init) unless  $value < -1;
     }
 
@@ -1005,7 +1004,10 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
     sub save
     {
-        my $self = shift;
+        my ($self, $splash) = @_;
+
+        $splash->initProgress($self->{parent}->{lang}->{StatusSave});
+        $splash->setItemsTotal($self->{nbItems});
 
         $self->updateCurrent if ($self->{currentItem} > -1);
         $self->addMarkedPictures;
@@ -1025,21 +1027,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         
         binmode(DATA, ':utf8');
-        foreach ({$self->{itemArray}})
-        {
-            #Perform the transformation for each image value
-            foreach my $pic(@{$self->{model}->{managedImages}})
-            {
-                $_->{$pic} 
-                    = $self->{parent}->transformPicturePath($_->{$pic});
-            }
-        }
-        
-        my $xs = XML::Simple->new;
-        my $collection = {
-                             'item' => $self->{itemArray}                                            
-                         };
-                         
+
         my $xmlModel = '';
         my $xmlPreferences = '';
         my $collectionType;
@@ -1054,21 +1042,47 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $collectionType = $self->{model}->getName;
         }
 
-        my $xmlData = $xs->XMLout($collection,
-                                  NoAttr => 1,
-                                  RootName => '');
         print DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="',$collectionType,'" items="',$self->{nbItems},'">
 ',$xmlModel,'
 ',$xmlPreferences,'
-',$xmlData,'</collection>
 ';
+        my $i = 1;
+        foreach (@{$self->{itemArray}})
+        {
+            #Perform the transformation for each image value
+            foreach my $pic(@{$self->{model}->{managedImages}})
+            {
+                $_->{$pic} 
+                    = $self->{parent}->transformPicturePath($_->{$pic});
+            }
 
-
+                print DATA ' <item>
+';
+            foreach my $field(@{$self->{model}->{fieldsNames}})
+            {
+                if (ref($_->{$field}) eq 'HASH')
+                {
+                    print DATA '  <', $field, '>
+', GCUtils::listToXml($_->{$field}), '  </', $field, '>
+';
+                }
+                else
+                {
+                    print DATA '  <', $field, '>', $_->{$field}, '</', $field, '>
+';
+                }
+            }
+            print DATA ' </item>
+';
+            $splash->setProgressForItemsDisplay($i);
+            $i++;
+        }
+        print DATA '</collection>
+';
         close DATA;
-        
+        $self->{parent}->endProgress;
         $self->{parent}->removeUpdatedMark;
-        
         return 1;
     }
     

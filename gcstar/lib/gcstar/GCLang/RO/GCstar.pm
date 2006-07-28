@@ -138,6 +138,8 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'ViewTooltip' => 'Schimbă afişarea colecţiei',
         'PlayTooltip' => 'Redă fişierul video asociat acestui film',
 
+        'StatusSave' => 'Saving...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Căutare în curs...',
         'StatusGetInfo' => 'Obţin informaţiile...',
         'StatusGetImage' => 'Obţin imaginea...',

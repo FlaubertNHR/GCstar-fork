@@ -138,6 +138,8 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'ViewTooltip' => 'Cambiar el tipo de lista',
         'PlayTooltip' => 'Reproducir archivo de video asociado a la película',
         
+        'StatusSave' => 'Saving...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Búsqueda en curso...',
         'StatusGetInfo' => 'Descargando la información...',
         'StatusGetImage' => 'Descarga a distancia de la imagen...',	

@@ -138,6 +138,8 @@ may use the <b>button below item details</b>.',
         'ViewTooltip' => 'Change collection display',
         'PlayTooltip' => 'Play video associated to the item',
 
+        'StatusSave' => 'Saving...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Search in progress...',
         'StatusGetInfo' => 'Getting information...',
         'StatusGetImage' => 'Getting picture...',

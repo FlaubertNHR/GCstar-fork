@@ -137,6 +137,8 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'ViewTooltip' => 'Změní zobrazení sbírky',
         'PlayTooltip' => 'Přehraje video associované filmem',
 
+        'StatusSave' => 'Saving...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Hledám...',
         'StatusGetInfo' => 'Stahuji informace...',
         'StatusGetImage' => 'Stahuji obrázek...',

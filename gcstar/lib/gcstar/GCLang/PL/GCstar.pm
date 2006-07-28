@@ -138,6 +138,8 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'ViewTooltip' => 'Zmień sposób wyświetlania kolekcji',
         'PlayTooltip' => 'Odtwórz wideo połączone z filmem',
 
+        'StatusSave' => 'Saving...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Trwa wyszukiwanie...',
         'StatusGetInfo' => 'Pobieranie informacji...',
         'StatusGetImage' => 'Pobieranie zdjęcia...',

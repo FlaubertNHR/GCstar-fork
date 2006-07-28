@@ -138,6 +138,8 @@ can use <b>button below film details</b>.',
         'ViewTooltip' => 'Cambia il tipo di liste',
         'PlayTooltip' => 'Play video associated to the item',
 
+        'StatusSave' => 'Saving...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Ricerca in progresso...',
         'StatusGetInfo' => 'Ottenere le informazioni...',
         'StatusGetImage' => 'Ottenere immagine...',

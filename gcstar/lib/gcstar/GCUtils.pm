@@ -69,6 +69,25 @@ sub listNameToNumber
     return 0;
 }
 
+sub listToXml
+{
+    my $value = shift;
+    my $xml = '';
+    my $col;
+    foreach (@{$value->{line}})
+    {
+        $xml .= '   <line>
+';
+        foreach $col(@{$_->{col}})
+        {
+            $xml .= "    <col>$col</col>\n";
+        }
+        $xml .= '   </line>
+';
+    }
+    return $xml;
+}
+
 {
     package GCPreProcess;
 

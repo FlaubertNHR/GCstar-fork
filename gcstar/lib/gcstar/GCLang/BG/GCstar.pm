@@ -138,6 +138,8 @@
         'ViewTooltip' => 'Промяна на изгледа на колекция',
         'PlayTooltip' => 'Възпроизвеждане на видео, асоцииран с филм',
 
+        'StatusSave' => 'Saving...',
+        'StatusLoad' => 'Loading...',
         'StatusSearch' => 'Извършва се търсене...',
         'StatusGetInfo' => 'Получаване на информация...',
         'StatusGetImage' => 'Получаване на изображение...',
