@@ -730,10 +730,10 @@ use strict;
 
         $self->{groupLabel} = new Gtk2::Label($self->{lang}->{ToolbarGroupBy});
         $self->append_widget($self->{groupLabel}, undef, undef);
-        $self->{groupOption} = new Gtk2::OptionMenu;
+        $self->{groupOption} = new GCMenuList;
         $self->{groupOption}->signal_connect('changed' => sub {
             return if $self->{blocked};
-            my $field = $self->{fields}->[$self->{groupOption}->get_history];
+            my $field = $self->{groupOption}->getValue;
             return if $self->{currentGroupField} eq $field;
             $self->{parent}->setGrouping($field);
         });
@@ -745,6 +745,7 @@ use strict;
         $self->append_widget($self->{groupBox}, undef, undef);
         $self->{blocked} = 1;
         $self->setSaveActive(0);
+
         return $self;
     }
     
@@ -764,42 +765,26 @@ use strict;
     {
         my ($self, $model) = @_;
         $self->{blocked} = 1;
-        if ($self->{groupMenu})
-        {
-            $self->{groupOption}->remove_menu;
-            $self->{groupMenu}->destroy;
-        }
-        $self->{groupMenu} = new Gtk2::Menu;
-        my $emptyItem = Gtk2::MenuItem->new_with_label('');
-        $self->{groupMenu}->append($emptyItem);
-        $self->{fields} = [''];
+        my @values = ({value => '', displayed => ''});
         foreach (@{$model->{fieldsNames}})
         {
             next if $model->{fieldsInfo}->{$_}->{type} eq 'image';
             next if ! $model->{fieldsInfo}->{$_}->{displayed};
-            push @{$self->{fields}}, $_;
-            my $label = $model->{fieldsInfo}->{$_}->{displayed};
-            my $item = Gtk2::MenuItem->new_with_label($label);
-            $self->{groupMenu}->append($item);
+            push @values, {value => $_, 
+                           displayed => $model->{fieldsInfo}->{$_}->{displayed}};
         }
-        $self->{groupOption}->set_menu($self->{groupMenu});
-        $self->{groupOption}->show_all;
-        $self->setGroupField($model->{preferences}->groupBy);
+        $self->{groupOption}->setValues(\@values);
+        $self->setGroupField($model->{preferences}->groupBy, 1);
         $self->{blocked} = 0;
     }
     
     sub setGroupField
     {
-        my ($self, $field) = @_;
+        my ($self, $field, $force) = @_;
         my $i = 0;
-        return if $self->{currentGroupField} eq $field;
+        return if ($self->{currentGroupField} eq $field) && !$force;
         $self->{currentGroupField} = $field;
-        foreach (@{$self->{fields}})
-        {
-            last if $_ eq $field;
-            $i++;
-        }
-        $self->{groupOption}->set_history($i);
+        $self->{groupOption}->setValue($field);
     }
 }
 
