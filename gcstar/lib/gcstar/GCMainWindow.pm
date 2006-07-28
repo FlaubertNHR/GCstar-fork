@@ -103,9 +103,14 @@ use Gtk2;
 		    my  $dialog = Gtk2::MessageDialog->new($self,
 							   [qw/modal destroy-with-parent/],
 							   'question',
-							   'yes-no',
+							   'cancel',
 							   $self->{lang}->{RemoveConfirm});
 
+            my $delButton = Gtk2::Button->new_from_stock('gtk-delete');
+            $delButton->can_default(1);
+            $dialog->add_action_widget($delButton, 'yes');
+            $delButton->show_all;
+            $dialog->set_default_response('yes');
             $dialog->set_position('center-on-parent');
             my $check = new Gtk2::CheckButton($self->{lang}->{OptionsDontAsk});
             $dialog->vbox->pack_start($check,0,0,5);
@@ -441,17 +446,26 @@ use Gtk2;
     
     sub getUniqueImageFileName
     {
-        my ($self, $suffix, $imagesDir, $imagePrefix) = @_;
+        my ($self, $suffix, $itemTitle, $imagesDir) = @_;
     
-        $imagesDir = $self->{options}->images if ! $imagesDir;
+        $imagesDir ||= $self->{options}->images;
         $imagesDir =~ s+([^/])$+$1/+;
+        my $imagePrefix;
+        if ($self->{options}->useTitleForPics)
+        {
+            $imagePrefix = GCUtils::getSafeFileName($itemTitle);
+            $imagePrefix .= '_';
+        }
+        else
+        {
+            $imagePrefix = $self->{imagePrefix};
+        }
 
         if ( ! -e $imagesDir)
         {
             mkdir($imagesDir);
         }
 
-        $imagePrefix = $self->{imagePrefix} if !$imagePrefix;
         my $filePrefix = $imagesDir.$imagePrefix;
         my @tmp_filenames;
         @tmp_filenames = glob $filePrefix.'*.*';
@@ -537,12 +551,16 @@ use Gtk2;
                     $self->{panel}->$field($info->{$field});
                 }
             }
-            
+            my $title = $info->{$self->{model}->{commonFields}->{title}};
+            my $imagePrefix = $self->{imagePrefix};
             foreach my $pic(@picFields)
             {
                 if ($info->{$pic} && ($info->{$pic} ne $ignore))
                 {
-                    ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic});                
+                    $self->{items}->markToBeRemoved($self->{panel}->$pic)
+                        if ($self->{panel}->$pic =~ /(\/|\\)$imagePrefix[0-9]*\./);                    
+                    
+                    ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic}, $title);                
                     $self->{panel}->$pic($info->{$pic});
                     $self->restoreCursor;
                 }
@@ -558,7 +576,7 @@ use Gtk2;
     
     sub downloadPicture
     {
-        my ($self, $pictureURL) = @_;
+        my ($self, $pictureURL, $title) = @_;
     
         $self->setWaitCursor($self->{lang}->{StatusGetImage});
         my $browser = LWP::UserAgent->new;
@@ -566,7 +584,7 @@ use Gtk2;
         $browser->agent($self->{agent});
   
         my ($name,$path,$suffix) = fileparse($pictureURL, "\.gif", "\.jpg", "\.jpeg", "\.png");
-        my $picture = $self->getUniqueImageFileName($suffix);
+        my $picture = $self->getUniqueImageFileName($suffix, $title);
 
         $browser->get($pictureURL, ':content_file' => $picture);
         $self->restoreCursor;

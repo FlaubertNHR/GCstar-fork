@@ -94,7 +94,7 @@ use GCExport::GCExportBase;
     {
         my $self =  shift;
         
-        $self->{imagesInfos} = [];
+        $self->{imagesInfos} = {};
     }
 
     sub getHeader
@@ -219,7 +219,7 @@ use GCExport::GCExportBase;
         }
 
         my $imageInfos = $self->encodeImage($movie->{image});
-        push @{$self->{imagesInfos}}, $imageInfos;
+        $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
 
         my $year = GCPreProcess::extractYear($movie->{date});
 
@@ -279,7 +279,7 @@ use GCExport::GCExportBase;
         no integer;
 
         my $imageInfos = $self->encodeImage($item->{boxpic});
-        push @{$self->{imagesInfos}}, $imageInfos;
+        $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
 
         my $year = GCPreProcess::extractYear($item->{released});
 
@@ -324,7 +324,7 @@ use GCExport::GCExportBase;
         
         $result = '  <images>
 ';
-        foreach (@{$self->{imagesInfos}})
+        foreach (values %{$self->{imagesInfos}})
         {
             $result .= '   <image id="'.$_->{id}.'" format="'.$_->{format}.
                        '" width="'.$_->{width}.'" height="'.$_->{height}.'">'.

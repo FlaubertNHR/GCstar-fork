@@ -1,6 +1,15 @@
 Task and bugs number refer to items on Gna! project page:
 https://gna.org/projects/gcstar/
 
+0.4
+
+	* Pictures could be saved with a file name that is prefixed
+	  with the item title or name (instead of gcstar_).
+		(sr #1175)
+
+	* Saving is faster and gives more feedback to user.
+
+--------------------------------------------------------------------
 
 0.3
 

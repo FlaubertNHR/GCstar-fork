@@ -146,6 +146,7 @@ smtp=
 template=Hello %1,<br/><br/>You borrowed me %2 since %3. I\'d like to get it back shortly.
 history=none|none|none|none|none
 useRelativePaths=0
+useTitleForPics=0
 ';
             }
             close OPTIONS;
@@ -369,6 +370,15 @@ useRelativePaths=0
         $self->{transform}->set_active($self->{options}->transform);
         $self->{articles}->set_text($self->{options}->articles);
 
+        if ($self->{options}->useTitleForPics)
+        {
+            $self->{picturesNameTitle}->set_active(1);
+        }
+        else
+        {
+            $self->{picturesNameAuto}->set_active(1);
+        }
+
         $self->{options}->columns(3) if ! $self->{options}->exists('columns');
         $self->{columns} = $self->{options}->columns;
 
@@ -500,6 +510,7 @@ useRelativePaths=0
 	        $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
 	        $self->{options}->splash(($self->{splash}->get_active) ? 1 : 0);
 	        $self->{options}->useRelativePaths(($self->{useRelativePaths}->get_active) ? 1 : 0);
+	        $self->{options}->useTitleForPics(($self->{picturesNameTitle}->get_active) ? 1 : 0);
 	        $self->{options}->transform(($self->{transform}->get_active) ? 1 : 0);
             $self->{options}->articles($self->{articles}->get_text);
 
@@ -723,8 +734,7 @@ useRelativePaths=0
         $tableMain->set_col_spacings(20);
         $tableMain->set_border_width(0);
         
-        my $labelLang = new Gtk2::Label($parent->{lang}->{OptionsLang});
-        $labelLang->set_alignment(0,0.5);
+        my $labelLang = new GCLabel($parent->{lang}->{OptionsLang});
         $self->{langOption} = new GCMenuList;
         my @langValues;
         push @langValues, {value => $_, displayed => $GCLang::langs{$_}->{LangName}}
@@ -735,8 +745,7 @@ useRelativePaths=0
         $tableMain->attach($labelLang, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
         $tableMain->attach($self->{langOption}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
 
-        my $labelStyle = new Gtk2::Label($parent->{lang}->{OptionsStyle});
-        $labelStyle->set_alignment(0,0.5);
+        my $labelStyle = new GCLabel($parent->{lang}->{OptionsStyle});
 		$self->{styleOption} = new GCMenuList;
 		my @styleValues;
 		push @styleValues, {value => $_, displayed => $_} foreach (sort keys %GCStyle::styles);
@@ -767,8 +776,7 @@ useRelativePaths=0
         my $labelDisplayInformationGroup = new GCHeaderLabel($parent->{lang}->{OptionsDisplayInformationGroup});
         $tableDisplay->attach($labelDisplayInformationGroup, 0, 6, 0, 1, 'fill', 'fill', 0, 0);
 
-        my $labelView = new Gtk2::Label($parent->{lang}->{OptionsView});
-        $labelView->set_alignment(0,0.5);
+        my $labelView = new GCLabel($parent->{lang}->{OptionsView});
         $self->{viewOption} = new Gtk2::OptionMenu();
 		$self->{view} = new Gtk2::Menu();
 		my %views = %{$parent->{lang}->{OptionsViews}};
@@ -809,8 +817,7 @@ useRelativePaths=0
         $tableDisplay->attach($self->{hboxImages}, 4, 6, 1, 2, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{hboxDetails}, 4, 6, 1, 2, 'fill', 'fill', 0, 0);
 
-        my $labelLayout = new Gtk2::Label($parent->{lang}->{OptionsLayout});
-        $labelLayout->set_alignment(0,0.5);
+        my $labelLayout = new GCLabel($parent->{lang}->{OptionsLayout});
 		$self->{layoutOption} = new Gtk2::OptionMenu();
         $self->{layoutOption}->signal_connect('changed' => sub {
                 my $layoutIndex = $self->{layoutOption}->get_history;
@@ -830,8 +837,7 @@ useRelativePaths=0
         $tableDisplay->attach($labelLayout, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{layoutOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
 
-        $self->{labelPanelStyle} = new Gtk2::Label($parent->{lang}->{OptionsStyle});
-        $self->{labelPanelStyle}->set_alignment(0,0.5);
+        $self->{labelPanelStyle} = new GCLabel($parent->{lang}->{OptionsStyle});
         $self->{panelStyleOption} = new Gtk2::OptionMenu();
         my @panelStyles = sort @GCStyle::readOnlyStyles;
         $self->{panelStyle} = new Gtk2::Menu();
@@ -845,8 +851,7 @@ useRelativePaths=0
         $tableDisplay->attach($self->{labelPanelStyle}, 4, 5, 2, 3, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{panelStyleOption}, 5, 6, 2, 3, ['fill'], 'fill', 30, 0);
 
-        my $labelToolbar = new Gtk2::Label($parent->{lang}->{OptionsToolbar});
-        $labelToolbar->set_alignment(0,0.5);
+        my $labelToolbar = new GCLabel($parent->{lang}->{OptionsToolbar});
         $self->{toolbarOption} = new Gtk2::OptionMenu();
 		$self->{toolbar} = new Gtk2::Menu();
 		my %toolbars = %{$parent->{lang}->{OptionsToolbars}};
@@ -859,8 +864,7 @@ useRelativePaths=0
         $tableDisplay->attach($labelToolbar, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{toolbarOption}, 3, 4, 3, 4, 'fill', 'fill', 0, 0);
 
-        my $labelToolbarPosition = new Gtk2::Label($parent->{lang}->{OptionsToolbarPosition});
-        $labelToolbarPosition->set_alignment(0,0.5);
+        my $labelToolbarPosition = new GCLabel($parent->{lang}->{OptionsToolbarPosition});
         $self->{toolbarPositionOption} = new Gtk2::OptionMenu();
 		$self->{toolbarPosition} = new Gtk2::Menu();
 		my %toolbarPositions = %{$parent->{lang}->{OptionsToolbarPositions}};
@@ -883,7 +887,7 @@ useRelativePaths=0
 
         $self->{transform} = new Gtk2::CheckButton($parent->{lang}->{OptionsTransform});
         $tableDisplay->attach($self->{transform}, 2, 6, 7, 8, 'fill', 'fill', 0, 0);
-        my $labelArticles = new Gtk2::Label($parent->{lang}->{OptionsArticles});
+        my $labelArticles = new GCLabel($parent->{lang}->{OptionsArticles});
         $tableDisplay->attach($labelArticles, 2, 4, 8, 9, 'fill', 'fill', 0, 0); 
 		$self->{articles} = new Gtk2::Entry;
 		$self->{articles}->set_width_chars(10);
@@ -899,29 +903,26 @@ useRelativePaths=0
         #################
         my $vboxPath = new Gtk2::VBox(0,0);
 
-        my $tablePath = new Gtk2::Table(8, 4, 0);
+        my $tablePath = new Gtk2::Table(11, 4, 0);
         $tablePath->set_row_spacings($GCUtils::halfMargin);
         $tablePath->set_col_spacings($GCUtils::margin);
         $tablePath->set_border_width($GCUtils::margin);
 
         my $labelProgramsGroup = new GCHeaderLabel($parent->{lang}->{OptionsPathProgramsGroup});
         $tablePath->attach($labelProgramsGroup, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
-        my $labelBrowser = new Gtk2::Label($parent->{lang}->{OptionsBrowser});
-        $labelBrowser->set_alignment(0,0.5);
+        my $labelBrowser = new GCLabel($parent->{lang}->{OptionsBrowser});
         $tablePath->attach($labelBrowser, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
         $self->{browser} = new GCFile($self, $self->{parent}->{lang}->{OptionsProgramTitle});
         $self->{browser}->setWidth(40);
         $tablePath->attach($self->{browser}, 3, 4, 1, 2, ['expand', 'fill'], 'fill', 0, 0);
 
-        my $labelPlayer = new Gtk2::Label($parent->{lang}->{OptionsPlayer});
-        $labelPlayer->set_alignment(0,0.5);
+        my $labelPlayer = new GCLabel($parent->{lang}->{OptionsPlayer});
         $tablePath->attach($labelPlayer, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
         $self->{player} = new GCFile($self, $self->{parent}->{lang}->{OptionsProgramTitle});
         $self->{player}->setWidth(40);
         $tablePath->attach($self->{player}, 3, 4, 2, 3, ['expand', 'fill'], 'fill', 0, 0);
 
-        my $labelAudio = new Gtk2::Label($parent->{lang}->{OptionsAudio});
-        $labelAudio->set_alignment(0,0.5);
+        my $labelAudio = new GCLabel($parent->{lang}->{OptionsAudio});
         $tablePath->attach($labelAudio, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
         $self->{audio} = new GCFile($self, $self->{parent}->{lang}->{OptionsProgramTitle});
         $self->{audio}->setWidth(40);
@@ -929,17 +930,24 @@ useRelativePaths=0
 
         my $labelImagesGroup = new GCHeaderLabel($parent->{lang}->{OptionsPathImagesGroup});
         $tablePath->attach($labelImagesGroup, 0, 4, 5, 6, 'fill', 'fill', 0, 0);
-        my $labelImages = new Gtk2::Label($parent->{lang}->{OptionsImages});
-        $labelImages->set_alignment(0,0.5);
+        my $labelImages = new GCLabel($parent->{lang}->{OptionsImages});
         $tablePath->attach($labelImages, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
         $self->{images} = new GCFile($self, $self->{parent}->{lang}->{OptionsImagesTitle}, 'select-folder');
         $self->{images}->setWidth(40);
         $tablePath->attach($self->{images}, 3, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);
 	
+	    $self->{picturesNameFormat} = new GCLabel($parent->{lang}->{OptionsPicturesFormat});
+        $tablePath->attach($self->{picturesNameFormat}, 2, 4, 7, 8, 'fill', 'fill', 0, 0);
+        $self->{picturesNameAuto} = new Gtk2::RadioButton(undef, $parent->{lang}->{OptionsPicturesFormatInternal});
+        $tablePath->attach($self->{picturesNameAuto}, 2, 4, 8, 9, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $self->{picturesNameGroup} = $self->{picturesNameAuto}->get_group;
+        $self->{picturesNameTitle} = new Gtk2::RadioButton($self->{picturesNameGroup}, $parent->{lang}->{OptionsPicturesFormatTitle});
+        $tablePath->attach($self->{picturesNameTitle}, 2, 4, 9, 10, 'fill', 'fill', 2*$GCUtils::margin, 0);
+
 	    $self->{useRelativePaths} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseRelativePaths});
         $self->{useRelativePaths}->set_active($options->useRelativePaths);
         $self->{useRelativePaths}->set_active(0) if (! $options->exists('useRelativePaths'));
-        $tablePath->attach($self->{useRelativePaths}, 2, 4, 7, 8, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{useRelativePaths}, 2, 4, 10, 11, 'fill', 'fill', 0, 0);
 
         $vboxPath->pack_start($tablePath, 0, 0, 0);
 
@@ -998,14 +1006,12 @@ useRelativePaths=0
         $tableInternet->attach($self->{proxycb}, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{proxyurl}, 3, 4, 6, 7, 'fill', 'shrink', 0, 0);
         
-        my $labelFrom = new Gtk2::Label($self->{parent}->{lang}->{OptionsFrom});
-        $labelFrom->set_alignment(0,0.5);
+        my $labelFrom = new GCLabel($self->{parent}->{lang}->{OptionsFrom});
         $self->{from} = new Gtk2::Entry;
         $tableInternet->attach($labelFrom, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{from}, 3, 4, 7, 8, 'fill', 'fill', 0, 0);
 
-        my $mailerLabel = new Gtk2::Label($parent->{lang}->{OptionsMailer});
-        $mailerLabel->set_alignment(0,0.5);
+        my $mailerLabel = new GCLabel($parent->{lang}->{OptionsMailer});
 		$self->{mailerOption} = new Gtk2::OptionMenu();
 		$self->{mailer} = new Gtk2::Menu();
 		my @mailers = ('Sendmail', 'SMTP');
@@ -1020,7 +1026,7 @@ useRelativePaths=0
         $tableInternet->attach($self->{mailerOption}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
         
         $self->{hboxSMTP} = new Gtk2::HBox(0,0);
-        my $SMTPLabel = new Gtk2::Label($parent->{lang}->{OptionsSMTP});
+        my $SMTPLabel = new GCLabel($parent->{lang}->{OptionsSMTP});
         $self->{smtp} = new Gtk2::Entry;
 		$self->{smtp}->set_text($options->smtp);
 		$self->{smtp}->set_width_chars(20);
@@ -1071,8 +1077,7 @@ useRelativePaths=0
         my $fileHistoryLabel = new GCHeaderLabel($fileHistoryLabelText);
         $tableFeature->attach($fileHistoryLabel, 0, 4, 6, 7, 'fill', 'fill', 0, 0);        
 
-        my $labelHistorysize = new Gtk2::Label($parent->{lang}->{OptionsHistory});
-        $labelHistorysize->set_alignment(0,0.5);
+        my $labelHistorysize = new GCLabel($parent->{lang}->{OptionsHistory});
         my $adjHistory = Gtk2::Adjustment->new(0, 1, 20, 1, 1, 0) ;
         $self->{historysize} = Gtk2::SpinButton->new($adjHistory, 0, 0);
         $self->{buttonClearHistory} = new Gtk2::Button($parent->{lang}->{OptionsClearHistory});
@@ -1224,13 +1229,11 @@ useRelativePaths=0
         $tableLayout->set_col_spacings($GCUtils::margin);
         $tableLayout->set_border_width($GCUtils::margin);
 
-        my $labelColumns = new Gtk2::Label($parent->{lang}->{OptionsColumns});
-        $labelColumns->set_alignment(0,0.5);
+        my $labelColumns = new GCLabel($parent->{lang}->{OptionsColumns});
         my  $adj = Gtk2::Adjustment->new(0, 1, 10, 1, 1, 0) ;
         $self->{columns} = Gtk2::SpinButton->new($adj, 0, 0);
 
-        my $imgSizeLabel = new Gtk2::Label($parent->{lang}->{ImagesOptionsSizeLabel});
-        $imgSizeLabel->set_alignment(0,0.5);
+        my $imgSizeLabel = new GCLabel($parent->{lang}->{ImagesOptionsSizeLabel});
         $self->{imgSizeOption} = new Gtk2::OptionMenu();
 		$self->{imgSize} = new Gtk2::Menu();
 		my %imgSizes = %{$parent->{lang}->{ImagesOptionsSizeList}};
@@ -1246,8 +1249,7 @@ useRelativePaths=0
             $self->activateColors(! $self->{listBgPicture}->get_active);
         });
         
-        $self->{labelStyle} = new Gtk2::Label($parent->{lang}->{OptionsStyle});
-        $self->{labelStyle}->set_alignment(0,0.5);
+        $self->{labelStyle} = new GCLabel($parent->{lang}->{OptionsStyle});
 		$self->{optionStyle} = new Gtk2::OptionMenu();
 		$self->{style} = new Gtk2::Menu();
 		foreach (@GCStyle::lists)
@@ -1258,8 +1260,7 @@ useRelativePaths=0
 		$self->{optionStyle}->set_menu($self->{style}) ;
 
        
-        $self->{labelBg} = new Gtk2::Label($parent->{lang}->{ImagesOptionsBg});
-        $self->{labelBg}->set_alignment(0,0.5);
+        $self->{labelBg} = new GCLabel($parent->{lang}->{ImagesOptionsBg});
         $self->{buttonBg} = new Gtk2::Button($parent->{lang}->{ImagesOptionsSelectColor});
         $parent->{tooltips}->set_tip($self->{buttonBg},
                                      $parent->{lang}->{ImagesOptionsBgTooltip});
@@ -1267,8 +1268,7 @@ useRelativePaths=0
             $self->changeColor('bg');
         });
         
-        $self->{labelFg} = new Gtk2::Label($parent->{lang}->{ImagesOptionsFg});
-        $self->{labelFg}->set_alignment(0,0.5);
+        $self->{labelFg} = new GCLabel($parent->{lang}->{ImagesOptionsFg});
         $self->{buttonFg} = new Gtk2::Button($parent->{lang}->{ImagesOptionsSelectColor});
         $self->{buttonFg}->signal_connect('clicked' => sub {
             $self->changeColor('fg');
@@ -1429,8 +1429,7 @@ useRelativePaths=0
         $tableLayout->set_col_spacings($GCUtils::margin);
         $tableLayout->set_row_spacings($GCUtils::halfMargin);
 
-        $self->{groupItems} = new Gtk2::Label($parent->{lang}->{DetailedOptionsGroupItems});
-        $self->{groupItems}->set_alignment(0,0.5);
+        $self->{groupItems} = new GCLabel($parent->{lang}->{DetailedOptionsGroupItems});
         $self->{groupByOption} = new Gtk2::OptionMenu();
 		$self->{groupByMenu} = new Gtk2::Menu();
         $self->{fields} = [];
@@ -1459,14 +1458,12 @@ useRelativePaths=0
         }
         $self->{orderByOption}->set_menu($self->{orderByMenu}) ;
 
-        $self->{masterLabel} = new Gtk2::Label($parent->{lang}->{DetailedOptionsMasterOption});
-        $self->{masterLabel}->set_alignment(0,0.5);       
+        $self->{masterLabel} = new GCLabel($parent->{lang}->{DetailedOptionsMasterOption});
         $self->{masterAuto} = new Gtk2::RadioButton(undef, $parent->{lang}->{DetailedOptionsMasterGenerated});
         $self->{masterRadioGroup} = $self->{masterAuto}->get_group;
         $self->{masterDetermined} = new Gtk2::RadioButton($self->{masterRadioGroup}, $parent->{lang}->{DetailedOptionsMasterOrdered});
         
-        my $imgSizeLabel = new Gtk2::Label($parent->{lang}->{DetailedOptionsImageSize});
-        $imgSizeLabel->set_alignment(0,0.5);
+        my $imgSizeLabel = new GCLabel($parent->{lang}->{DetailedOptionsImageSize});
         $self->{imgSizeOption} = new Gtk2::OptionMenu();
 		$self->{imgSize} = new Gtk2::Menu();
         my %imgSizes = %{$parent->{lang}->{ImagesOptionsSizeList}};

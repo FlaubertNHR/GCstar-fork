@@ -2,6 +2,17 @@ Les numéros de tâche et d'anomalies correspondent à ceux présents
 sur la page du projet sur Gna! :
 https://gna.org/projects/gcstar/
 
+0.4
+
+	* Les images peuvent être enregistrées en utilisant
+	  le titre ou le nom de l'élément comme préfixe (au
+	  lieu de gcstar_).
+
+	* La sauvegarde est plus rapide et renseigne mieux
+	  l'utilisateur.
+
+--------------------------------------------------------------------
+
 
 0.3
 

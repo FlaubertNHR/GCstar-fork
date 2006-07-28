@@ -300,7 +300,7 @@ use GCDialogs;
         }
         else
         {
-            $options{withPictures}->set_active(1);
+            $options{withPictures}->set_active(0);
         }
         
         if ($module->wantsFieldsSelection)

@@ -136,7 +136,7 @@ use GCImport::GCImportBase;
             $self->{parsingError} = $self->getLang->{NotSupported};
             return \@result;
         }
-	    
+
         my %tmpMap;
         # If there are no ids, we have an array in $collection
         if (ref ($collection->{entry}) eq 'ARRAY')
@@ -246,7 +246,7 @@ use GCImport::GCImportBase;
         $result{comment} = $entry->{comments}->[0];
     
         #Picture management
-        $result{image} = $self->getPicture($collection, $entry->{cover}->[0]);
+        $result{image} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});
         
         return \%result;
     }
@@ -274,19 +274,19 @@ use GCImport::GCImportBase;
         $result{rating} = $self->convertRating($entry->{rating}->[0]);
         $result{completion} = 100 if $entry->{completed}->[0] eq 'true';
         $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
-        $result{boxpic} = $self->getPicture($collection, $entry->{cover}->[0]);
+        $result{boxpic} = $self->getPicture($collection, $entry->{cover}->[0], $result{name});
         return \%result;
     }
 	
     sub getPicture
     {
-        my ($self, $collection, $imageId) = @_;
+        my ($self, $collection, $imageId, $title) = @_;
 	   
 	    my $result = undef;
         if ($imageId && (ref($imageId) ne 'HASH'))
         {
             (my $suffix = $imageId) =~ s/.*?(\.[^.]*)$/$1/;
-            my $fileName = $self->{options}->{parent}->getUniqueImageFileName($suffix);
+            my $fileName = $self->{options}->{parent}->getUniqueImageFileName($suffix, $title);
             if ((exists $collection->{images}->{image}->{$imageId}) &&
                 (exists $collection->{images}->{image}->{$imageId}->{content}))
             {

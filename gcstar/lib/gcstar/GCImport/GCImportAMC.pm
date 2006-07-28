@@ -205,7 +205,8 @@ use GCImport::GCImportBase;
 
             if ($result[$i]->{image} =~ /^\..{3}/)
             {
-                my $pictureName = $self->{options}->{parent}->getUniqueImageFileName($result[$i]->{image});            
+                my $pictureName = $self->{options}->{parent}->getUniqueImageFileName($result[$i]->{image},
+                                                                                     $result[$i]->{title});            
                 open PIC, "> $pictureName";
                 binmode PIC;
                 print PIC $picture;

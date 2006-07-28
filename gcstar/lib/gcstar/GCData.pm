@@ -45,8 +45,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
         $self->{parent} = $parent;
 
-        $self->{imagesToBeRemoved} = ();
-        $self->{imagesToBeAdded} = ();
+        $self->{imagesToBeRemoved} = [];
+        $self->{imagesToBeAdded} = [];
         $self->{itemArray} = [];
 
         $self->{currentItem} = -1;
@@ -739,23 +739,23 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             unlink $image;
         }
 
-        $self->{imagesToBeRemoved} = ();
+        $self->{imagesToBeRemoved} = [];
     }
 
     sub addMarkedPictures
     {
         my $self = shift;
 
-        $self->{imagesToBeAdded} = ();
+        $self->{imagesToBeAdded} = [];
     }
     
     sub clean
     {
         my $self = shift;
         my $image;
-        foreach $image(@{$self->{imagesToBeAdded}})
+        foreach (@{$self->{imagesToBeAdded}})
         {
-            unlink $image;
+            unlink $_;
         }
     }
 

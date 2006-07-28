@@ -115,9 +115,7 @@ use GCExportImport;
     {
         my ($self, $suffix, $dir, $title) = @_;
         
-        my $prefix = GCUtils::getSafeFileName($title);
-        $prefix .= '_';
-        return $self->{options}->{parent}->getUniqueImageFileName($suffix, $dir, $prefix);
+        return $self->{options}->{parent}->getUniqueImageFileName($suffix, $title, $dir);
     }
     
     sub duplicatePicture

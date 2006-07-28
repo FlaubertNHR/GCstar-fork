@@ -114,10 +114,11 @@ use GCImport::GCImportBase;
         
         foreach (@{$loader->{itemArray}})
         {
-            foreach my $field(@{$self->{options}->{parent}->{model}->{fieldsImage}})
+            my $title = $_->{$loader->{model}->->{commonFields}->{title};
+            foreach my $field(@{$loader->{model}->{fieldsImage}})
             {
                 (my $suffix = $_->{$field}) =~ s/.*?(\.[^.]*)$/$1/;
-                my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix);
+                my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix, $title);
                 copy($_->{$field}, $imageFile);
                 $_->{$field} = $imageFile;
             }
