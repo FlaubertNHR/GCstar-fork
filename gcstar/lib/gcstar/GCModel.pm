@@ -429,11 +429,11 @@ our $initDefault = 'DefaultNewItem';
             my $tab;
             if ($hasTabs)
             {
-                $tab = {type => 'tab', value => 'bla', title => $_->{title}};
+                $tab = {type => 'tab', value => 'bla', title => $_->{title}, expand => 'true'};
             }
             else
             {
-                $tab = {type => 'box'};
+                $tab = {type => 'box', expand => 'true'};
                 $notebook = $tab;
             }
             my $tabRank = 0;
@@ -454,7 +454,7 @@ our $initDefault = 'DefaultNewItem';
             }
             else
             {
-                $tab->{item} = [{type => 'table', cols => '4'}];
+                $tab->{item} = [{type => 'table', cols => '4', expand => 'true'}];
             }
             my $row = 0;
             my $frameRow = 0;

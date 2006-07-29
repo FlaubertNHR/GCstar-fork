@@ -1132,7 +1132,6 @@ use Gtk2;
     sub setCurrentModelFromInline
     {
         my ($self, $container) = @_;
-
         my $model = GCModelLoader->newFromInline($self, $container);
         $self->setCurrentModel($model);
     }
@@ -1153,7 +1152,6 @@ use Gtk2;
         #We deactivate some updates
         my $previousInitializing = $self->{initializing};
         $self->{initializing} = 1;
-
         $self->setItemsList(1);
         $self->getDialog('DisplayOptions')->createContent($self->{model});
         $self->changePanel(1);

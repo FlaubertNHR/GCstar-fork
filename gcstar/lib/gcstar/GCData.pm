@@ -1033,7 +1033,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $collectionType;
         if ($self->{model}->{isInline})
         {
-            $xmlModel = $self->{model}->toString($GCData::inlineCollectionTag);
+            $xmlModel = $self->{model}->toString($GCData::inlineCollectionTag, 1);
             $xmlPreferences = $self->{model}->{preferences}->toXmlString;
             $collectionType = 'inline';
         }
@@ -1156,19 +1156,19 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         else
         {
-            if ($tag eq 'item')
-            {
-                $newItem = {};
-                $isItem = 1;
-                return;
-            }
-            elsif ($modCap)
+            if ($modCap)
             {
                 $globalInstance->{inlineModel} .= "<$tag".HashToXMLString(%attrs).'>';
             }
             elsif ($prefCap)
             {
                 $globalInstance->{inlinePreferences} .= "<$tag".HashToXMLString(%attrs).'>';
+            }
+            elsif ($tag eq 'item')
+            {
+                $newItem = {};
+                $isItem = 1;
+                return;
             }
             elsif ($tag eq $GCData::inlineCollectionTag)
             {

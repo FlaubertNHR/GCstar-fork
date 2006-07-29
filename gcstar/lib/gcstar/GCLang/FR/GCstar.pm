@@ -102,7 +102,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'MenuEdit'  => '_Edition',
        	    'MenuDuplicate' => '_Dupliquer l\'élément',
             'MenuEditDeleteCurrent' => 'Su_pprimer l\'élément courant',
-            'MenuEditFields' => '_Change collection fields',
+            'MenuEditFields' => '_Changer les champs de la collection',
             'MenuEditLockItems' => 'Verroui_ller les informations',
     
         'MenuDisplay' => 'Fil_tres',
