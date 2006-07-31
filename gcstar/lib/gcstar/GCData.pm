@@ -1123,6 +1123,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     
     sub EndDocument
     {
+        $globalInstance->{parent}->setCurrentModelFromInline($globalInstance)
+            if $globalInstance->{inlineModel};
     }
     
     sub StartTag
@@ -1204,8 +1206,12 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 {
                     $modCap = 0;
                     $globalInstance->{inlineModel} .= '</'.$GCData::collectionTag.'>';
-                    $globalInstance->{parent}->setCurrentModelFromInline($globalInstance)
-                        if $globalInstance->{inlinePreferences};
+                    if ($globalInstance->{inlinePreferences})
+                    {
+                        $globalInstance->{parent}->setCurrentModelFromInline($globalInstance);
+                        $globalInstance->{inlineModel} = '';
+                    }
+                        
                 }
                 else
                 {
@@ -1219,8 +1225,11 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 {
                     $prefCap = 0;
                     $globalInstance->{inlinePreferences} .= '</'.$GCData::preferencesTag.'>';
-                    $globalInstance->{parent}->setCurrentModelFromInline($globalInstance)
-                        if $globalInstance->{inlineModel};
+                    if ($globalInstance->{inlineModel})
+                    {
+                        $globalInstance->{parent}->setCurrentModelFromInline($globalInstance);
+                        $globalInstance->{inlineModel} = '';
+                    }
                 }
                 else
                 {

@@ -474,8 +474,7 @@ use Gtk2;
         my @numbers = sort {$b <=> $a} map {
             /$sysPrefix([0-9]*)\./ && $1;
         } @tmp_filenames;
-        my $mostRecent = $numbers[0];
-        $mostRecent = 0 if !$mostRecent;
+        my $mostRecent = $numbers[0] || 0;
 
         my $picture = $filePrefix.$mostRecent.$suffix;
 

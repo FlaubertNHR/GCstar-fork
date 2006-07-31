@@ -88,7 +88,13 @@ our $initDefault = 'DefaultNewItem';
         $self->setDefaults;
         $self->initPanels;
     }
-    
+
+    sub hasRandom
+    {
+        my $self = shift;
+        return ($self->{random} && (scalar @{$self->{random}})) ? 1 : 0;
+    }
+
     sub saveToFile
     {
         my ($self, $file) = @_;

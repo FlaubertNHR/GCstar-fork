@@ -775,6 +775,11 @@ use strict;
         }
         $self->{groupOption}->setValues(\@values);
         $self->setGroupField($model->{preferences}->groupBy, 1);
+        
+        # Hide tonight button if needed
+        ($self->get_children)[5]->show_all;
+        ($self->get_children)[5]->hide if !$model->hasRandom;
+        
         $self->{blocked} = 0;
     }
     
