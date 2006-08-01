@@ -801,7 +801,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
             $self->moveFromTo('used', 'unused');
         });
                      
-        my $vboxMove = new Gtk2::VBox(0,0);
+        $self->{vboxRight} = new Gtk2::VBox(0,0);
         my $toUp = new Gtk2::Button('^');
         $toUp->remove($toUp->child);
         $toUp->add(Gtk2::Image->new_from_stock('gtk-go-up', 'button'));
@@ -814,14 +814,14 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $toDown->signal_connect('clicked' => sub {
             $self->moveDownUp(1);
         });
-        $vboxMove->pack_start($toUp, 0, 0, $GCUtils::margin);
-        $vboxMove->pack_start($toDown, 0, 0, $GCUtils::margin);
+        $self->{vboxRight}->pack_start($toUp, 0, 0, $GCUtils::margin);
+        $self->{vboxRight}->pack_start($toDown, 0, 0, $GCUtils::margin);
                     
         $hboxMain->pack_start(new Gtk2::HBox,0,0,$GCUtils::margin);
         $hboxMain->pack_start($self->{vboxUnused},1,1,$GCUtils::halfMargin);
         $hboxMain->pack_start($vboxChange,0,0,$GCUtils::halfMargin);
         $hboxMain->pack_start($self->{vboxUsed},1,1,$GCUtils::halfMargin);
-        $hboxMain->pack_start($vboxMove,0,0,$GCUtils::halfMargin);
+        $hboxMain->pack_start($self->{vboxRight},0,0,$GCUtils::halfMargin);
         $hboxMain->pack_start(new Gtk2::HBox,0,0,$GCUtils::quarterMargin);
         
 #        $self->{hboxAction} = new Gtk2::HBox(1,0);
@@ -890,8 +890,67 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         my $self = shift;
         
         return $self->{parent}->{lang}->{ImportExportFieldsUsed};
-    }           
-            
+    }
+
+    sub loadFromFile
+    {
+        my $self = shift;
+        my $fileDialog = new GCFileChooserDialog($self->{parent}->{lang}->{FieldsListOpen}, $self, 'open', 1);
+        $fileDialog->set_filename($self->{filename});
+        my $response = $fileDialog->run;
+        if ($response eq 'ok')
+        {
+            $self->{filename} = $fileDialog->get_filename;
+            open FILE, '<'.$self->{filename};
+            my $model = <FILE>;
+            chop $model;
+            if ($model eq $self->{model}->getName)
+            {
+                $self->clearList;
+                my @data;
+                while (<FILE>)
+                {
+                    chop;
+                    push @data, $self->{fieldIdToName}->{$_};
+                }
+                $self->setListData(\@data);
+            }
+            else
+            {
+                my $dialog = Gtk2::MessageDialog->new($self,
+                                          [qw/modal destroy-with-parent/],
+                                          'error',
+                                          'ok',
+                                          $self->{parent}->{lang}->{FieldsListError});
+                $dialog->set_position('center-on-parent');
+                $dialog->run();
+                $dialog->destroy ;
+            }
+            close FILE;
+        }        
+        $fileDialog->destroy;
+    }
+
+    sub saveToFile
+    {
+        my $self = shift;
+        my $fileDialog = new GCFileChooserDialog($self->{parent}->{lang}->{FieldsListSave}, $self, 'save', 1);
+        $fileDialog->set_filename($self->{filename});
+        my $response = $fileDialog->run;
+        if ($response eq 'ok')
+        {
+            $self->{filename} = $fileDialog->get_filename;
+            open FILE, '>'.$self->{filename};
+            print FILE $self->{model}->getName, "\n" if $self->{model};
+            foreach (@{$self->{usedArray}})
+            {
+                print FILE $self->{fieldNameToId}->{$_}, "\n";
+            }
+            close FILE;
+        }        
+        $fileDialog->destroy;
+    }
+
     sub new
     {
         my ($proto, $parent, $title, $preList, $isIdList) = @_;
@@ -902,7 +961,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
                             );
 
         bless ($self, $class);
-        
+        $self->{lang} = $parent->{lang};
         my $fillButton = new Gtk2::Button($parent->{lang}->{ImportExportFieldsFill});
         $fillButton->set_border_width($GCUtils::margin);
         $fillButton->signal_connect('clicked' => sub {
@@ -919,6 +978,22 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $self->{vboxUnused}->pack_start($fillButton, 0, 0, 0);
         $self->{vboxUsed}->pack_start($clearButton, 0, 0, 0);
         
+        my $loadButton = new Gtk2::Button('open');
+        $loadButton->remove($loadButton->child);
+        $loadButton->add(Gtk2::Image->new_from_stock('gtk-open', 'button'));
+        $loadButton->signal_connect('clicked' => sub {
+            $self->loadFromFile;
+        });
+        my $saveButton = new Gtk2::Button('save');
+        $saveButton->remove($saveButton->child);
+        $saveButton->add(Gtk2::Image->new_from_stock('gtk-save', 'button'));
+        $saveButton->signal_connect('clicked' => sub {
+            $self->saveToFile;
+        });            
+        
+        $self->{vboxRight}->pack_start($loadButton, 0, 0, $GCUtils::halfMargin);
+        $self->{vboxRight}->pack_start($saveButton, 0, 0, $GCUtils::halfMargin);
+        
         $self->{fieldNameToId} = {};
 
         my $model = $self->{parent}->{parent}->{model};
@@ -932,7 +1007,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
             $self->{fieldNameToId}->{$displayed} = $key;
             $self->{fieldIdToName}->{$key} = $displayed;
         }
-        
+        $self->{model} = $model;
         $self->{scrollPanelUnused}->set_size_request(200,-1);
         $self->{scrollPanelUsed}->set_size_request(200,-1);        
         $self->fillList if ! $preList;
@@ -1040,12 +1115,15 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     {
         my ($self, $file) = @_;
         
+        $file ||= $ENV{HOME};
         my $dir = '.';
-        $dir = dirname($self->{parent}->{options}->file)
-            if ($self->{parent}->{options})
-    		&& ($self->{parent}->{options}->file);
+        if (! File::Spec->file_name_is_absolute( $file ))
+        {
+            $dir = dirname($self->{parent}->{options}->file)
+                if ($self->{parent}->{options})
+    	        && ($self->{parent}->{options}->file);
+        }
         my $empty = 0;
-        $empty = 1 if !$file;
         $file = $ENV{HOME}.'/' if !$file;
 		$file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
         $file =~ s/\//\\/g if ($^O =~ /win32/i);
