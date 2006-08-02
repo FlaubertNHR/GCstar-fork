@@ -913,6 +913,14 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     sub load
     {
         my ($self, $file, $splash, $fullProgress, $noReload) = @_;
+
+        my $initTime;
+        if ($ENV{GCS_PROFILING} > 0)
+        {
+            eval 'use Time::HiRes';
+            eval '$initTime = [Time::HiRes::gettimeofday()]';
+        }
+
         $self->clean;
         my $i = 0;
         my $k = 0;
@@ -972,7 +980,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 Final => \&EndDocument,
                 Start => \&StartTag,
                 End   => \&EndTag,
-                Char  => \&Text
+                Char  => \&Text,
             });
             $parser->parsefile($file);
         };
@@ -999,12 +1007,26 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 		
         $self->reloadList($splash, $fullProgress) unless $noReload;
         
+        if ($ENV{GCS_PROFILING} > 0)
+        {
+            my $elapsed;
+            eval '$elapsed = Time::HiRes::tv_interval($initTime)';
+            print "Load time : $elapsed\n";
+        }
+
         return 1;
     }
 
     sub save
     {
         my ($self, $splash) = @_;
+
+        my $initTime;
+        if ($ENV{GCS_PROFILING} > 0)
+        {
+            eval 'use Time::HiRes';
+            eval '$initTime = [Time::HiRes::gettimeofday()]';
+        }
 
         $splash->initProgress($self->{parent}->{lang}->{StatusSave});
         $splash->setItemsTotal($self->{nbItems});
@@ -1069,7 +1091,13 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 }
                 else
                 {
-                    print DATA '  <', $field, '>', $_->{$field}, '</', $field, '>
+                    # TODO the same for multiple lists
+                    (my $data = $_->{$field}) =~ s/&/&amp;/g;
+                    $data =~ s/</&lt;/g;
+                    $data =~ s/>/&gt;/g;
+                    $data =~ s/"/&quot;/g;
+                    #"
+                    print DATA '  <', $field, '>', $data, '</', $field, '>
 ';
                 }
             }
@@ -1083,6 +1111,13 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         close DATA;
         $self->{parent}->endProgress;
         $self->{parent}->removeUpdatedMark;
+
+        if ($ENV{GCS_PROFILING} > 0)
+        {
+            my $elapsed;
+            eval '$elapsed = Time::HiRes::tv_interval($initTime)';
+            print "Save time : $elapsed\n";
+        }
         return 1;
     }
     
@@ -1308,15 +1343,14 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my ($expat, $text) = @_;
         if ($isItem)
         {
+            return if $text =~ /^\s*$/oms;
             if ($inCol)
             {
-                $currentCol .= $text
-                    if $text !~ /^\s*$/oms;
+                $currentCol .= $text;
             }
             else
             {
-                $newItem->{$currentTag} .= $text
-                    if $text =~ /\w/oms;
+                $newItem->{$currentTag} .= $text;
             }
         }
         else
@@ -1331,6 +1365,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             }
         }
     }
+    
 }
 
 1;

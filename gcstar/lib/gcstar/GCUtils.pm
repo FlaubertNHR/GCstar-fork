@@ -80,6 +80,11 @@ sub listToXml
 ';
         foreach $col(@{$_->{col}})
         {
+            $col =~ s/&/&amp;/g;
+            $col =~ s/</&lt;/g;
+            $col =~ s/>/&gt;/g;
+            $col =~ s/"/&quot;/g;
+            #"
             $xml .= "    <col>$col</col>\n";
         }
         $xml .= '   </line>
