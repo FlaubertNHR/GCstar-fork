@@ -95,8 +95,9 @@ use GCImport::GCImportBase;
         my @result;
 
         #First we try to get the correct plugin
-        my $plugin = $GCPlugins::pluginsMap{$self->{options}->{plugin}};
+        my $plugin = $GCPlugins::pluginsMap{$self->{options}->{model}->getName}->{$self->{options}->{plugin}};
 
+        my $titleField = $self->{options}->{model}->{commonFields}->{title};
         open ITEMS, $file;
 
         my $i = 0;
@@ -110,36 +111,40 @@ use GCImport::GCImportBase;
             $plugin->{type} = 'load';
 
             #Initialize what will be pushed in the array
-            my $info = {'title' => $_};
+            my $info = {$titleField => $_};
         
             $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$_.')');
             $plugin->load;
 
-    		my $itemNumber = $plugin->getItemsNumber();
+    		my $itemNumber = $plugin->getItemsNumber;
 
 		    if ($itemNumber != 0)
 		    {
                 $plugin->{type} = 'info';
-        		if (($itemumber == 1) || ($self->{options}->{first}))
+                if (($itemNumber == 1) || ($self->{options}->{first}))
                 {
                     $plugin->{wantedIdx} = 0;
                 }
                 else
                 {
                     my $withNext = 0;
-                    my @items = $plugin->getItems();
+                    my @items = $plugin->getItems;
                     $self->{options}->{parent}->getDialog('Results')->setWithNext(0);
                     $self->{options}->{parent}->getDialog('Results')->setSearchPlugin($plugin);
                     $self->{options}->{parent}->getDialog('Results')->setList($_, @items);
                     $self->{options}->{parent}->getDialog('Results')->show;
                     if ($self->{options}->{parent}->getDialog('Results')->{validated})
-		            {
+                    {
                         $plugin->{wantedIdx} = $self->{options}->{parent}->getDialog('Results')->{itemIndex};
                     }
                 }
                 $info = $plugin->getItemInfo;
-                $info->{image} = '' if $info->{image} eq 'empty';
-                $info->{image} = $self->{options}->{parent}->downloadPicture($info->{image});
+                my $title = $info->{$titleField};
+                foreach my $field(@{$self->{options}->{model}->{managedImages}})
+                {
+                    $info->{$field} = '' if $info->{image} eq 'empty';
+                    ($info->{$field}) = $self->{options}->{parent}->downloadPicture($info->{$field}, $title);
+                }
                 $info->{comment} = $self->getLang->{CommentAuto}
                                  . "\n"
                                  . $self->getLang->{CommentSite}
@@ -154,8 +159,6 @@ use GCImport::GCImportBase;
             $self->{options}->{parent}->restoreCursor;            
         }
         close ITEMS;
-
-
         return \@result;
     }
     

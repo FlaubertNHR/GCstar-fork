@@ -114,7 +114,7 @@ use GCImport::GCImportBase;
         
         foreach (@{$loader->{itemArray}})
         {
-            my $title = $_->{$loader->{model}->->{commonFields}->{title};
+            my $title = $_->{$loader->{model}->{commonFields}->{title};
             foreach my $field(@{$loader->{model}->{fieldsImage}})
             {
                 (my $suffix = $_->{$field}) =~ s/.*?(\.[^.]*)$/$1/;
