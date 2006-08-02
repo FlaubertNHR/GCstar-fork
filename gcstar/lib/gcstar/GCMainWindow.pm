@@ -55,6 +55,7 @@ use Gtk2;
     use URI::Escape;
     use File::Basename;
     use File::Spec;
+    use File::Copy;
     use IO::Handle;
     use Storable qw(store_fd fd_retrieve);
 
@@ -575,19 +576,27 @@ use Gtk2;
     
     sub downloadPicture
     {
-        my ($self, $pictureURL, $title) = @_;
+        my ($self, $pictureUrl, $title) = @_;
     
-        $self->setWaitCursor($self->{lang}->{StatusGetImage});
-        my $browser = LWP::UserAgent->new;
-        $browser->proxy(['http'], $self->{options}->proxy);
-        $browser->agent($self->{agent});
-  
-        my ($name,$path,$suffix) = fileparse($pictureURL, "\.gif", "\.jpg", "\.jpeg", "\.png");
+        my ($name,$path,$suffix) = fileparse($pictureUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
         my $picture = $self->getUniqueImageFileName($suffix, $title);
 
-        $browser->get($pictureURL, ':content_file' => $picture);
-        $self->restoreCursor;
-        $self->{items}->markToBeAdded($picture);            
+        if ($pictureUrl =~ m|^http://|)
+        {
+            $self->setWaitCursor($self->{lang}->{StatusGetImage});
+            my $browser = LWP::UserAgent->new;
+            $browser->proxy(['http'], $self->{options}->proxy);
+            $browser->agent($self->{agent});
+    
+            $browser->get($pictureUrl, ':content_file' => $picture);
+            $self->restoreCursor;
+        }
+        else
+        {
+            copy $pictureUrl, $picture;
+            unlink $pictureUrl;
+        }
+        $self->{items}->markToBeAdded($picture);
         return ($self->transformPicturePath($picture), $picture);
     }
 
@@ -1199,11 +1208,13 @@ use Gtk2;
             ($self->{model}->{collection}->{description}, $self->{model}->{collection}->{name}, $file)
              = $dialog->getName;
 
-            $self->{model}->setOptions($dialog->getIdField,
-                                       $dialog->getTitleField,
-                                       $dialog->getCoverField,
-                                       'no.png'
-                                      );
+            my %fields = (
+                id => $dialog->getIdField,
+                title => $dialog->getTitleField,
+                cover => $dialog->getCoverField,
+                play => $dialog->getPlayField,
+            );
+            $self->{model}->setOptions(\%fields, 'no.png');
 
             #$self->{model}->setDefaultImage('no.png');
             $self->{model}->setGroups($dialog->getGroups);
@@ -1267,6 +1278,14 @@ use Gtk2;
         $self = $self2 if $self2;
 
         $self->launch('http://www.gcstar.org/doc', 'url');
+    }
+
+    sub playItem
+    {
+        my $self = shift;
+        my $field = $self->{model}->{commonFields}->{play};
+        my $format = $self->{model}->{fieldsInfo}->{$field}->{format};
+        $self->launch($self->{panel}->$field, $format);
     }
 
     sub launch
@@ -2347,7 +2366,7 @@ use Gtk2;
         $self->{itemsList}->done;
         $self->{items}->display($self->{items}->select(-1,undef,1));
         
-        if ($ENV{GCS_PROFILING} eq '1')
+        if ($ENV{GCS_PROFILING} > 2)
         {
             $self->leave;
         }

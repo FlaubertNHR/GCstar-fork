@@ -95,6 +95,12 @@ our $initDefault = 'DefaultNewItem';
         return ($self->{random} && (scalar @{$self->{random}})) ? 1 : 0;
     }
 
+    sub hasPlay
+    {
+        my $self = shift;
+        return ($self->{commonFields}->{play}) ? 1 : 0;
+    }
+
     sub saveToFile
     {
         my ($self, $file) = @_;
@@ -128,12 +134,8 @@ our $initDefault = 'DefaultNewItem';
     
     sub setOptions
     {
-        my ($self, $id, $title, $cover, $defaultImage) = @_;
-        $self->{collection}->{options}->{fields} = {
-            id => $id,
-            title => $title,
-            cover => $cover
-        };
+        my ($self, $fields, $defaultImage) = @_;
+        $self->{collection}->{options}->{fields} = $fields;
         $self->{collection}->{options}->{defaults}->{image} = $defaultImage;
     }
     
@@ -483,7 +485,7 @@ our $initDefault = 'DefaultNewItem';
                 if ($type eq 'file')
                 {
                     $extra = {type => 'launcher', for => $item->{id},
-                              col => '2', expand => 'shrink'}
+                              col => '2'}
                         if $self->{fieldsInfo}->{$item->{id}}->{format} ne 'file';
                 }
                 if ($hasInfoFrame && ($frameRow < 5) && ! $longField)
@@ -511,7 +513,7 @@ our $initDefault = 'DefaultNewItem';
                     }
                     else
                     {
-                        $value->{expand} = 'fill';
+                        $value->{expand} = 'default';
                     }
                     if ($label)
                     {
@@ -1395,6 +1397,7 @@ use Gtk2;
         
         my @imgValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
         my @txtValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
+        my @fileValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
         if ($self->{fields})
         {
             foreach (@{$self->{fields}})
@@ -1403,6 +1406,10 @@ use Gtk2;
                 if ($_->{type} eq 'image')
                 {
                     push @imgValues, $value;
+                }
+                elsif ($_->{type} eq 'file')
+                {
+                    push @fileValues, $value;
                 }
                 else
                 {
@@ -1414,6 +1421,7 @@ use Gtk2;
         $self->{common}->{title}->setValues(\@txtValues, 0, 1);
         $self->{common}->{id}->setValues(\@txtValues, 0, 1);
         $self->{common}->{cover}->setValues(\@imgValues, 0, 1);
+        $self->{common}->{play}->setValues(\@fileValues, 0, 1);
         
         if ($init)
         {
@@ -1459,6 +1467,23 @@ use Gtk2;
             # TODO We should filter to find the 1st suitable one
             $value = $self->{fields}->[0]->{value};
         }
+        return $value;
+    }
+
+    sub getPlayField
+    {
+        my $self = shift;
+        my $value = $self->{common}->{play}->getValue;
+        # We look for the 1st file
+        if ($value eq $GCModel::autoField)
+        {
+            $value = '';
+            foreach (@{$self->{fields}})
+            {
+                ($value = $_->{value}, last) if $_->{type} eq 'file';
+            }
+        }
+        # TODO We should check it is a file
         return $value;
     }
 
@@ -1714,7 +1739,7 @@ use Gtk2;
         $vboxFields->pack_start($hboxFields, 1, 1, 0);
 
 
-        my $optionsTable = new Gtk2::Table(7, 4);
+        my $optionsTable = new Gtk2::Table(8, 4);
         $optionsTable->set_row_spacings($GCUtils::halfMargin);
         $optionsTable->set_col_spacings($GCUtils::margin);
         $optionsTable->set_border_width($GCUtils::margin);
@@ -1725,6 +1750,8 @@ use Gtk2;
         $self->{common}->{cover} = new GCMenuList;
         my $idFieldLabel = GCLabel->new($parent->{lang}->{ModelOptionsFieldsId});
         $self->{common}->{id} = new GCMenuList;
+        my $playFieldLabel = GCLabel->new($parent->{lang}->{ModelOptionsFieldsPlay});
+        $self->{common}->{play} = new GCMenuList;
         $self->{hasLending} = new GCCheckBox($parent->{lang}->{ModelCollectionSettingsLending});
         $self->{tooltips}->set_tip($self->{hasLending},
                                    $parent->{lang}->{ModelTooltipLending});
@@ -1737,9 +1764,11 @@ use Gtk2;
         $optionsTable->attach($self->{common}->{cover}, 3, 4, 2, 3, ['expand', 'fill'], 'fill', 0, 0);
         $optionsTable->attach($idFieldLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
         $optionsTable->attach($self->{common}->{id}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);
+        $optionsTable->attach($playFieldLabel, 2, 3, 4, 5, 'fill', 'fill', 0, 0);
+        $optionsTable->attach($self->{common}->{play}, 3, 4, 4, 5, ['expand', 'fill'], 'fill', 0, 0);
         my $collectionSettingsLabel = new GCHeaderLabel($parent->{lang}->{ModelCollectionSettings});
-        $optionsTable->attach($collectionSettingsLabel, 0, 4, 5, 6, 'fill', 'fill', 0, 0);
-        $optionsTable->attach($self->{hasLending}, 2, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);
+        $optionsTable->attach($collectionSettingsLabel, 0, 4, 6, 7, 'fill', 'fill', 0, 0);
+        $optionsTable->attach($self->{hasLending}, 2, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);
 
         $vboxOptions->pack_start($optionsTable, 1, 1, 0);
 

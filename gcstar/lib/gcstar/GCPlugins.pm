@@ -681,7 +681,13 @@ sub loadPlugins
             {
                 next if $fieldsInfo->{$field}->{imported} ne 'true';
                 next if ($fieldsInfo->{$field}->{type} eq 'url');
-                $self->{info}->{$field} = $ignore if ! $self->{$field.'Cb'}->get_active;
+                if (! $self->{$field.'Cb'}->get_active)
+                {
+                    unlink $self->{info}->{$field}
+                        if ($fieldsInfo->{$field}->{type} eq 'image')
+                        && ($self->{info}->{$field} !~ m|^http://|);
+                    $self->{info}->{$field} = $ignore;
+                }
             }            
 
             return $self->{info};
@@ -690,21 +696,29 @@ sub loadPlugins
     
     sub showImage
     {
-        use File::Temp qw/ :mktemp  /;
+        use File::Temp qw/ :POSIX  /;
         
         my ($self, $field) = @_;
         
-        $self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));
-        Gtk2->main_iteration while (Gtk2->events_pending);
-        my $tmpFile = mktemp('/tmp/gcstarXXXXXX');
-        
-        my $browser = LWP::UserAgent->new;
-        $browser->proxy(['http'], $self->{parent}->{options}->proxy);
-        $browser->agent($self->{parent}->{agent});
-        $browser->get($self->{info}->{$field}, ':content_file' => $tmpFile);
-        $self->window->set_cursor(Gtk2::Gdk::Cursor->new('left_ptr'));
-        $self->{parent}->launch($tmpFile, 'image');
-        unlink $tmpFile;
+        my $location = $self->{info}->{$field};
+        if ($location =~ m|^http://|)
+        {
+            my ($name,$path,$suffix) = File::Basename::fileparse($location, "\.gif", "\.jpg", "\.jpeg", "\.png");
+            $self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));
+            Gtk2->main_iteration while (Gtk2->events_pending);
+            (my $tmpFile = tmpnam) .= $suffix;
+            my $browser = LWP::UserAgent->new;
+            $browser->proxy(['http'], $self->{parent}->{options}->proxy);
+            $browser->agent($self->{parent}->{agent});
+            $browser->get($location, ':content_file' => $tmpFile);
+            $self->window->set_cursor(Gtk2::Gdk::Cursor->new('left_ptr'));
+            $self->{parent}->launch($tmpFile, 'image');
+            $self->{info}->{$field} = $tmpFile;
+        }
+        else
+        {
+            $self->{parent}->launch($location, 'image');
+        }
     }
     
     sub show

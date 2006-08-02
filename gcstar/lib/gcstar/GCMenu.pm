@@ -719,13 +719,14 @@ use strict;
         
         $self->set_name('GCToolbar');
 
-        $self->insert_stock("gtk-add" ,$self->{lang}->{NewItemTooltip}, undef, sub {$parent->newItem}, undef, -1);
-        $self->insert_stock("gtk-save" ,$self->{lang}->{SaveListTooltip}, undef, sub {$parent->saveList}, undef, -1);
+        $self->{add} = $self->insert_stock("gtk-add" ,$self->{lang}->{NewItemTooltip}, undef, sub {$parent->newItem}, undef, -1);
+        $self->{save} = $self->insert_stock("gtk-save" ,$self->{lang}->{SaveListTooltip}, undef, sub {$parent->saveList}, undef, -1);
         $self->insert_stock("gtk-preferences" ,$self->{lang}->{PreferencesTooltip}, undef, sub {$parent->options}, undef, -1);
         $self->append_space;
         $self->insert_stock("gtk-find" ,$self->{lang}->{SearchTooltip}, undef, sub {$parent->search('all')}, undef, -1);
         $self->insert_stock("gtk-refresh" ,$self->{lang}->{ToolbarAllTooltip}, undef, sub {$parent->allItems}, undef, -1);
-        $self->insert_stock("gtk-execute" ,$self->{lang}->{RandomTooltip}, undef, sub {$parent->randomItem}, undef, -1);
+        $self->{tonight} = $self->insert_stock("gtk-execute" ,$self->{lang}->{RandomTooltip}, undef, sub {$parent->randomItem}, undef, -1);
+        $self->{play} = $self->insert_stock("gtk-media-play" ,$self->{lang}->{PlayTooltip}, undef, sub {$parent->playItem}, undef, -1);
         $self->append_space;
 
         $self->{groupLabel} = new Gtk2::Label($self->{lang}->{ToolbarGroupBy});
@@ -752,13 +753,13 @@ use strict;
     sub setSaveActive
     {
         my ($self, $value) = @_;
-        ($self->get_children)[1]->set_sensitive($value);
+        $self->{save}->set_sensitive($value);
     }
     
     sub setAddActive
     {
         my ($self, $value) = @_;
-        ($self->get_children)[0]->set_sensitive($value);
+        $self->{add}->set_sensitive($value);
     }
     
     sub setModel
@@ -777,9 +778,13 @@ use strict;
         $self->setGroupField($model->{preferences}->groupBy, 1);
         
         # Hide tonight button if needed
-        ($self->get_children)[5]->show_all;
-        ($self->get_children)[5]->hide if !$model->hasRandom;
+        $self->{tonight}->show_all;
+        $self->{tonight}->hide if !$model->hasRandom;
         
+        # Hide play button if needed
+        $self->{play}->show_all;
+        $self->{play}->hide if !$model->hasPlay;
+
         $self->{blocked} = 0;
     }
     
