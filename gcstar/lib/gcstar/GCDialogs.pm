@@ -962,6 +962,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
         bless ($self, $class);
         $self->{lang} = $parent->{lang};
+        $self->{tooltips} = Gtk2::Tooltips->new();
         my $fillButton = new Gtk2::Button($parent->{lang}->{ImportExportFieldsFill});
         $fillButton->set_border_width($GCUtils::margin);
         $fillButton->signal_connect('clicked' => sub {
@@ -979,12 +980,16 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         $self->{vboxUsed}->pack_start($clearButton, 0, 0, 0);
         
         my $loadButton = new Gtk2::Button('open');
+        $self->{tooltips}->set_tip($loadButton,
+                                   $parent->{lang}->{FieldsListOpen});
         $loadButton->remove($loadButton->child);
         $loadButton->add(Gtk2::Image->new_from_stock('gtk-open', 'button'));
         $loadButton->signal_connect('clicked' => sub {
             $self->loadFromFile;
         });
         my $saveButton = new Gtk2::Button('save');
+        $self->{tooltips}->set_tip($saveButton,
+                                   $parent->{lang}->{FieldsListSave});
         $saveButton->remove($saveButton->child);
         $saveButton->add(Gtk2::Image->new_from_stock('gtk-save', 'button'));
         $saveButton->signal_connect('clicked' => sub {
