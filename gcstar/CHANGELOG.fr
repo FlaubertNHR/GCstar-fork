@@ -8,8 +8,17 @@ https://gna.org/projects/gcstar/
 	  le titre ou le nom de l'élément comme préfixe (au
 	  lieu de gcstar_).
 
+	* Un bouton Lecture est présent dans la barre d'outils
+	  pour les collections qui le nécessite (comme les
+	  collections de films). Les collections définies par
+	  l'utilisateur peuvent aussi régler cela.
+
 	* La sauvegarde est plus rapide et renseigne mieux
 	  l'utilisateur.
+	  
+	* Lors de l'importation de données depuis Internet, si la
+	  prévisualisation d'une image est utilisée, elle ne sera
+	  téléchargée qu'une fois.
 
 --------------------------------------------------------------------
 

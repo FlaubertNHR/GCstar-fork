@@ -7,7 +7,14 @@ https://gna.org/projects/gcstar/
 	  with the item title or name (instead of gcstar_).
 		(sr #1175)
 
+	* A play button is in toolbar for collections that needs one
+	  (as for movies collections). It could also be set for
+	  user-defined collections.
+
 	* Saving is faster and gives more feedback to user.
+
+	* When importing data from Internet, if the preview for an
+	  image is used, it won't be downloaded only once.
 
 --------------------------------------------------------------------
 
