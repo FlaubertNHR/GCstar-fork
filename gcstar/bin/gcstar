@@ -26,7 +26,7 @@ use strict;
 use utf8;
 
 my $initTime;
-if ($ENV{GCS_PROFILING} eq '1')
+if ($ENV{GCS_PROFILING} > 0)
 {
     eval 'use Time::HiRes';
     eval '$initTime = [Time::HiRes::gettimeofday()]';
@@ -173,7 +173,7 @@ my $window = new GCFrame($options, $VERSION, \%searchJob);
 #Gtk2->set_locale;
 Gtk2->main;
 
-if ($ENV{GCS_PROFILING} eq '1')
+if ($ENV{GCS_PROFILING} > 0)
 {
     my $elapsed;
     eval '$elapsed = Time::HiRes::tv_interval($initTime)';
