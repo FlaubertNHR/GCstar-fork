@@ -699,7 +699,8 @@ use strict;
     {
         my ($self, $patterns) = @_;
         
-        $self->getDialog->set_pattern_filter($patterns);
+        $self->getDialog->set_pattern_filter($patterns)
+            if $patterns;
     }
     
     sub getDialog
