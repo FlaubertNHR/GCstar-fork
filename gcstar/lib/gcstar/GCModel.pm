@@ -30,6 +30,7 @@ use Storable;
 our $modelsSuffix = '.gcm';
 our $autoId = 'GCSAutoId';
 our $autoField = 'GCSAuto';
+our $noneField = 'GCSNone';
 our $initDefault = 'DefaultNewItem';
 
 {
@@ -1314,6 +1315,7 @@ use Gtk2;
         $self->{currentFilter} = $idx;
         my $field = $self->{fields}->[$idx]->{value};
         my $hasFilter = (exists $self->{filters}->{$field});
+        my $info = $self->{fields}->[$self->{currentFilter}];
         if ($hasFilter)
         {
             $self->{filter}->{activated}->setValue(1);
@@ -1397,7 +1399,8 @@ use Gtk2;
         
         my @imgValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
         my @txtValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
-        my @fileValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}});
+        my @fileValues = ({value => $GCModel::autoField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsAuto}},
+                          {value => $GCModel::noneField, displayed => $self->{parent}->{lang}->{ModelOptionsFieldsNone}});
         if ($self->{fields})
         {
             foreach (@{$self->{fields}})
@@ -1428,6 +1431,7 @@ use Gtk2;
             foreach (keys %{$self->{common}})
             {
                 my $value = $init->{$_};
+                $value ||= (($_ eq 'play') ? $GCModel::noneField : $GCModel::autoField);
                 $self->{common}->{$_}->setValue($value);
             }
         }
@@ -1474,6 +1478,7 @@ use Gtk2;
     {
         my $self = shift;
         my $value = $self->{common}->{play}->getValue;
+        $value = '' if $value eq $GCModel::noneField;
         # We look for the 1st file
         if ($value eq $GCModel::autoField)
         {
@@ -1541,25 +1546,30 @@ use Gtk2;
         my $activated = 0;
         my $info = $self->{fields}->[$self->{currentFilter}];
         my $hasFilter = $self->{filter}->{activated}->getValue;
+        my $type = $info->{type};
         $activated = 1
             if $hasFilter && (
                 ($info->{history} eq 'true')
-             || ($info->{type} eq 'history text')
-             || ($info->{type} eq 'yesno')
-             || ($info->{type} eq 'number')
-             || ($info->{type} eq 'date')
-             || ($info->{type} eq 'options')
+             || ($type eq 'history text')
+             || ($type eq 'yesno')
+             || ($type eq 'number')
+             || ($type eq 'date')
+             || ($type eq 'options')
             );
         $self->{filter}->{quick}->set_sensitive($activated);
         $self->{filter}->{quick}->setValue(0) if !$activated;
         $activated = 0;
         $activated = 1
             if $hasFilter
-             && ($info->{type} ne 'date')
-             && ($info->{type} ne 'yesno')
-             && ($info->{type} ne 'number');
+             && ($type ne 'date')
+             && ($type ne 'yesno')
+             && ($type ne 'number');
         $self->{filter}->{numeric}->set_sensitive($activated);
         $self->{filter}->{numeric}->setValue(($info->{type} eq 'number')) if !$activated;
+        $activated = 1;
+        $activated = 0 if $type eq 'image';
+        $self->{filter}->{activated}->set_sensitive($activated);
+        $self->{filter}->{comparison}->set_sensitive($activated);
     }
 
     sub new
