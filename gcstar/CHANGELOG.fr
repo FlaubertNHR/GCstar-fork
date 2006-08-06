@@ -20,6 +20,16 @@ https://gna.org/projects/gcstar/
 	  prévisualisation d'une image est utilisée, elle ne sera
 	  téléchargée qu'une fois.
 
+	* Certains modèles utilisés par l'exportation HTML ont été
+	  rendus valides XHTML 1.0 strict :
+	  Shelf, Tabs, Tian, Tian-Mario
+
+	* Nouvelle option dans les préférences pour décider si la
+	  collection précédente doit être chargée au démarrage.
+	  
+	* L'information de verrouillage est stockée dans la collection
+	  elle-même.
+
 --------------------------------------------------------------------
 
 

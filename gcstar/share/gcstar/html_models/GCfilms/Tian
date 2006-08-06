@@ -3,7 +3,7 @@
       "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="fr" lang="fr">
 <!--
-  Template made by Tian. It is based on design of Tian website:
+  Template made by Tian. It is based on design of Tian's website:
   http://www.c-sait.net/
 -->
 <head>
@@ -11,6 +11,7 @@
  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 [JS_START]
  <script type="text/javascript">
+<!--
 expandTooltip="Afficher les informations du film";
 collapseTooltip="Masquer les informations du film";
 function prn(s)
@@ -68,6 +69,7 @@ function searchMovies(text)
   alldd[i].style.display=st
  }
 }
+-->
  </script>
 [JS_END]
  <style type="text/css">
@@ -164,7 +166,7 @@ function searchMovies(text)
    float:left;
    margin:0.2em;
   }
-  p {
+  p, #note {
    background:white;
    border:2px solid purple;
    clear:left;
@@ -176,12 +178,17 @@ function searchMovies(text)
    color:#c0b9cc;
    background:transparent;
    text-decoration:none;
+   display:block;
   }
   .borrowed1 {
    font-size:80%;
    color:purple;
    background:transparent;
    text-decoration:none;
+   display:block;
+  }
+  #note {
+  	text-align:center;
   }
   #note a {
     text-decoration:underline;
@@ -191,7 +198,8 @@ function searchMovies(text)
 <body>
  <h1><a id="top">$$PAGETITLE$$</a></h1>
 [JS_START]
- <form onsubmit="searchMovies(getE('searchText').value); return false">
+ <form onsubmit="searchMovies(getE('searchText').value); return false" action="">
+  <div>
   <input type="text" id="searchText" title="$$FORM_INPUT$$" />
   <select id="searchType">
    <option value="title">$$FORM_SEARCH1$$</option>
@@ -203,6 +211,7 @@ function searchMovies(text)
   <br />
   <input  type="button" class="submit" value="$$FORM_EXPAND$$" onclick="expcolAll('block','$$TOTALNUMBER$$')" title="$$FORM_EXPANDTITLE$$" />
   <input  type="button" id="collapseAll" class="submit" value="$$FORM_COLLAPSE$$" onclick="expcolAll('none','$$TOTALNUMBER$$')" title="$$FORM_COLLAPSETITLE$$" />
+  </div>
  </form>
 [JS_END]
  <div id="links">| _ | A | B | C | D | E | F | G | H | I | J | K | L | M | N | O | P | Q | R | S | T | U | V | W | X | Y | Z |</div>
@@ -214,7 +223,7 @@ function searchMovies(text)
    <script type="text/javascript">writeExpandControl('$$IDX$$',1)</script>
 [JS_END]
    <a id="movielink_$$IDX$$" href="$$URL$$">$$TITLE$$</a> | <a class="topl" href="#top">($$TOP$$)</a>   
-   <div class="borrowed$$BORROWER_FLAG$$">$$BORROWER_YESNO$$$$BORROWER_OREMPTY$$</div>
+   <span class="borrowed$$BORROWER_FLAG$$">$$BORROWER_YESNO$$$$BORROWER_OREMPTY$$</span>
   </dt>
   <dd>
    <div id="movie$$IDX$$" style="display:none;">
@@ -236,7 +245,7 @@ function searchMovies(text)
 [/ITEM]
 [FOOTER]
  </dl>
- <div id="note" align="center"><p>$$GENERATOR_NOTE$$</p></div>
+ <div id="note">$$GENERATOR_NOTE$$</div>
 </body>
 </html>
 [/FOOTER]

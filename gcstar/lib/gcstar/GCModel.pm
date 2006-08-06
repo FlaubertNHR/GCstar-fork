@@ -995,7 +995,7 @@ use Gtk2;
                         $self->{modelsList}->grab_focus;
                         next;
                     }
-                    my $name = (($indices[0] == 1) ? 
+                    my $name = ((($indices[0] == 1) && (scalar @{$self->{persoList}})) ? 
                         $self->{persoList}->[$indices[1]]->{name} : $self->{defaultList}->[$indices[1]]->{name});
                     $self->{model} = $self->{factory}->getModel($name);
                 }

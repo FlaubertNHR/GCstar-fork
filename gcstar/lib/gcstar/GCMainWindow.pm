@@ -71,14 +71,16 @@ use Gtk2;
         my $self = shift;
 
         return if !$self->checkAndSave;
-	
-		my ($width, $height) = $self->get_size;	
-		$self->{options}->width($width);
-		$self->{options}->height($height);
-		$self->{options}->split($self->{pane}->get_position) if ($self->{pane});
-	
-		$self->{options}->save;
-		$self->{model}->save;
+
+        my ($width, $height) = $self->get_size;
+        $self->{options}->file('')
+            if $self->{options}->noautoload;
+        $self->{options}->width($width);
+        $self->{options}->height($height);
+        $self->{options}->split($self->{pane}->get_position) if ($self->{pane});
+        
+        $self->{options}->save;
+        $self->{model}->save;
 
         $self->{items}->clean;
 
@@ -136,10 +138,10 @@ use Gtk2;
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 		
-        $self->{options}->lockPanel(0);
+        #$self->{options}->lockPanel(0);
         # Uncomment to memorize
         #$self->{panel}->changeState($self->{panel}, 0);
-        $self->{menubar}->{menuEditLockItemsItem}->set_active(0);
+        $self->{menubar}->setCollectionLock(0);
         
         my $info = $self->{model}->getInitInfo;
         $self->addItem($info, 1);
@@ -638,7 +640,8 @@ use Gtk2;
             $self->{options}->file($filename);
             $self->{options}->save;
             $self->selectFirst;
-            $self->setTitle(basename($filename));			
+            $self->setTitle(basename($filename));
+            $self->{menubar}->setLock($self->{items}->getLock);
         }
         else
         {
@@ -1153,6 +1156,15 @@ use Gtk2;
         $self->setItemsList(0);
     }
 
+    sub setLock
+    {
+        my ($self, $value) = @_;
+    
+        $self->{items}->setLock($value);
+        $self->{panel}->changeState($self->{panel}, $value);
+        $self->markAsUpdated;
+    }
+
     sub notifyModelChange
     {
         my $self = shift;
@@ -1166,7 +1178,7 @@ use Gtk2;
         if (%{$self->{panel}})
         {
             $self->{panel}->createContent($self->{model});
-            $self->{panel}->deactivate if $self->{options}->lockPanel;
+            $self->{panel}->deactivate if $self->{items}->getLock;
         }
         $self->{menubar}->setModel($self->{model});
         $self->{toolbar}->setModel($self->{model});
@@ -2334,6 +2346,7 @@ use Gtk2;
         {
             $self->setTitle('');
         }
+        $self->{menubar}->setLock($self->{items}->getLock);
 
         $self->checkPanel;
         $self->checkBorrowers;

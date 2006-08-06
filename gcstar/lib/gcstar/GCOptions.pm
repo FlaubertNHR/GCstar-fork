@@ -114,6 +114,7 @@ use Gtk2;
             
                 print OPTIONS 'images='.$ENV{GCS_DATA_HOME}.'/images/
 autosave=1
+noautoload=0
 browser=firefox
 player=mplayer
 audio=xmms
@@ -275,7 +276,6 @@ useTitleForPics=0
                                 'toolbar',
                                 'listImgSkin',
                                 'columns',
-                                'lockPanel',
                                 'proxy',
                                 'width',
                                 'mailer',
@@ -362,6 +362,7 @@ useTitleForPics=0
         $self->{images}->setValue($self->{options}->images);
         $self->{confirm}->set_active($self->{options}->confirm);
         $self->{autosave}->set_active($self->{options}->autosave);
+        $self->{autoload}->set_active(! $self->{options}->noautoload);
         $self->{splash}->set_active($self->{options}->splash);
         $self->{useRelativePaths}->set_active($self->{options}->useRelativePaths);
         $self->{status}->set_active($self->{options}->status);
@@ -507,6 +508,7 @@ useTitleForPics=0
             $self->{options}->images($self->{images}->getValue);
 	        $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
 	        $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
+	        $self->{options}->noautoload(($self->{autoload}->get_active) ? 0 : 1);
 	        $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
 	        $self->{options}->splash(($self->{splash}->get_active) ? 1 : 0);
 	        $self->{options}->useRelativePaths(($self->{useRelativePaths}->get_active) ? 1 : 0);
@@ -1053,7 +1055,7 @@ useTitleForPics=0
         # Features options
         ###################
         my $vboxConvenience = new Gtk2::VBox(0,0);
-        my $tableFeature = new Gtk2::Table(9, 4, 0);
+        my $tableFeature = new Gtk2::Table(10, 4, 0);
         $tableFeature->set_row_spacings($GCUtils::halfMargin);
         $tableFeature->set_col_spacings($GCUtils::margin);
         $tableFeature->set_border_width($GCUtils::margin);
@@ -1062,6 +1064,8 @@ useTitleForPics=0
         $self->{confirm}->set_active($options->confirm);
         $self->{autosave} = new Gtk2::CheckButton($parent->{lang}->{OptionsAutoSave});
         $self->{autosave}->set_active($options->autosave);
+        $self->{autoload} = new Gtk2::CheckButton($parent->{lang}->{OptionsAutoLoad});
+        $self->{autoload}->set_active(! $options->noautoload);
         $self->{splash} = new Gtk2::CheckButton($parent->{lang}->{OptionsSplash});
         $self->{splash}->set_active($options->splash);
         $self->{splash}->set_active(1) if (! $options->exists('splash'));
@@ -1070,12 +1074,13 @@ useTitleForPics=0
         $tableFeature->attach($conveniencesLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
         $tableFeature->attach($self->{confirm}, 2, 4, 1, 2, 'fill', 'fill', 0, 0);
         $tableFeature->attach($self->{autosave}, 2, 4, 2, 3, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{splash}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{autoload}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{splash}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
 
         my $fileHistoryLabelText = $parent->{lang}->{MenuHistory};
         $fileHistoryLabelText =~ s/_//g;
         my $fileHistoryLabel = new GCHeaderLabel($fileHistoryLabelText);
-        $tableFeature->attach($fileHistoryLabel, 0, 4, 6, 7, 'fill', 'fill', 0, 0);        
+        $tableFeature->attach($fileHistoryLabel, 0, 4, 7, 8, 'fill', 'fill', 0, 0);        
 
         my $labelHistorysize = new GCLabel($parent->{lang}->{OptionsHistory});
         my $adjHistory = Gtk2::Adjustment->new(0, 1, 20, 1, 1, 0) ;
@@ -1084,9 +1089,9 @@ useTitleForPics=0
         $self->{buttonClearHistory}->signal_connect('clicked' => sub {
             $self->{options}->history('');
         });
-        $tableFeature->attach($labelHistorysize, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{historysize}, 3, 4, 7, 8, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{buttonClearHistory}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($labelHistorysize, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{historysize}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{buttonClearHistory}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
 
         $vboxConvenience->pack_start($tableFeature,0,0,0);
 

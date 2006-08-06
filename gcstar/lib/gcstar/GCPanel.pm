@@ -1006,7 +1006,7 @@ use strict;
 	sub changeState
     {
         my ($caller, $self, $locked)  = @_;
-        $locked = 1 if $self->{parent}->{options}->lockPanel;
+        $locked = 1 if $self->{parent}->{items}->getLock;
         return if $self->{locked} == $locked;
         $self->{locked} = $locked;
 

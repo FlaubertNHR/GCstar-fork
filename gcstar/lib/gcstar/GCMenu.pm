@@ -391,6 +391,13 @@ use strict;
         my ($self, $value) = @_;
         $self->{savedb}->set_sensitive($value);
     }
+    
+    sub setCollectionLock
+    {
+        my ($self, $value) = @_;
+        $self->{menuEditLockItemsItem}->set_active(0);
+    }
+    
     sub new
     {
         my ($proto, $parent) = @_;
@@ -550,12 +557,12 @@ use strict;
 
 		my $lockItemsItem = Gtk2::CheckMenuItem->new_with_mnemonic($parent->{lang}->{MenuEditLockItems});
 		$self->{menuEdit}->append($lockItemsItem);
-	 	$lockItemsItem->set_active($parent->{options}->lockPanel);
+	 	#$lockItemsItem->set_active($parent->{items}->getLock);
  		$lockItemsItem->signal_connect('activate' , sub {
 						my $parent = $self;
 						my $self = shift;
-						$parent->{parent}->{options}->lockPanel($self->get_active());
-						$parent->{parent}->{panel}->changeState($parent->{parent}->{panel}, $self->get_active());
+						return if $parent->{deactivated};
+						$parent->{parent}->setLock($self->get_active);
 						$self->toggled();
 			},$lockItemsItem);
 		$self->{menuEditLockItemsItem}=$lockItemsItem;
@@ -668,6 +675,14 @@ use strict;
 
         $self->setSaveActive(0);
         return $self;
+    }
+
+    sub setLock
+    {
+        my ($self, $value) = @_;
+        $self->block;
+        $self->{menuEditLockItemsItem}->set_active($value);
+        $self->unblock;
     }
 
     sub selectAll

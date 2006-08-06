@@ -896,7 +896,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $self->{currentItem} = -1;
         $self->{maxId} = 0;
 		$self->{itemArray} = [];
-		$self->{informations} = {};
+		$self->{information} = {};
 		$self->{selectToIdArray} = [];
         $self->{minRanks} = {};
         $self->{maxRanks} = {};
@@ -906,6 +906,18 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $self->{nbItems} = 0;
         $self->{parent}->{itemsList}->clearCache if $self->{parent}->{itemsList};
         $self->reloadList if ! $self->{parent}->{initializing};
+    }
+
+    sub setLock
+    {
+        my ($self, $value) = @_;
+        $self->{information}->{locked} = $value;
+    }
+
+    sub getLock
+    {
+        my $self = shift;
+        return $self->{information}->{locked};
     }
 
     my $globalInstance;
@@ -1063,11 +1075,18 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         {
             $collectionType = $self->{model}->getName;
         }
+        my $information = ' <information>
+';
+        $information .= "  <$_>".$self->{information}->{$_}."</$_>\n"
+            foreach (keys %{$self->{information}});
+        $information .= ' </information>';
+
 
         print DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="',$collectionType,'" items="',$self->{nbItems},'">
 ',$xmlModel,'
 ',$xmlPreferences,'
+',$information,'
 ';
         my $i = 1;
         foreach (@{$self->{itemArray}})
@@ -1141,6 +1160,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     my $currentCol;
     my $currentCount;
     my $isItem;
+    my $isInfo;
     my $newItem;
     my $modCap;
     my $prefCap;
@@ -1191,6 +1211,10 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 $currentTag = $tag;
             }
         }
+        elsif ($isInfo)
+        {
+            $currentTag = $tag;
+        }
         else
         {
             if ($modCap)
@@ -1205,7 +1229,11 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             {
                 $newItem = {};
                 $isItem = 1;
-                return;
+            }
+            elsif ($tag eq 'information')
+            {
+                $globalInstance->{information} = {};
+                $isInfo = 1;
             }
             elsif ($tag eq $GCData::inlineCollectionTag)
             {
@@ -1322,6 +1350,10 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             }
             $isItem = 0;
         }
+        elsif ($tag eq 'information')
+        {
+            $isInfo = 0 if !$isItem;
+        }
         elsif ($inCol)
         {
             # We are closing a col as it could not have tags inside
@@ -1352,6 +1384,11 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             {
                 $newItem->{$currentTag} .= $text;
             }
+        }
+        elsif ($isInfo)
+        {
+            return if $text =~ /^\s*$/oms;
+            $globalInstance->{information}->{$currentTag} .= $text;
         }
         else
         {

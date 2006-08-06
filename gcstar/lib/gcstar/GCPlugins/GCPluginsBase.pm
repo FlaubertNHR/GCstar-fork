@@ -77,6 +77,7 @@ use utf8;
         $word =~ s/%20/+/g;
 
         $self->{loadedUrl} = $self->getSearchUrl($word);
+        print "Loading ",$self->{loadedUrl},"\n";
         my $html = $self->loadPage($self->{loadedUrl});
         $self->{parsingList} = 1;
         $html = $self->preProcess($html);
@@ -95,8 +96,7 @@ use utf8;
         my ($self, $url) = @_;
         
         my $response = $ua->get($url);
-
-        return $response->decoded_content;
+        return $response->decoded_content || $response->content;
     }
     
     sub capWord

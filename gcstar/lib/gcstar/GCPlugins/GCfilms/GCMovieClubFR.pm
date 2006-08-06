@@ -61,28 +61,32 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-						if ($tagname eq "img")
-						{
-								if (($attr->{src} =~ /images\/\w*\.jpg/) && ($attr->{border} eq "0") && (!$self->{inside}->{a}))
-								{
-									$self->{curInfo}->{image} = "http://www.movieclub.be/catalog/" . $attr->{src} if !$self->{curInfo}->{image};
-								}
-						}
-						elsif ($tagname eq "span")
-						{
-								$self->{insideName} = 1 if $attr->{class} eq "titrepers";
-						}
-						elsif ($tagname eq "font")
-						{
-								$self->{insideOrig} = 1 if ($attr->{size} eq "1") && ($attr->{color} eq "");
-								$self->{insideDateOrSynopsis} = 1 if ($attr->{size} eq "2") && ($attr->{color} eq "");
-						}
-						elsif ($tagname eq "a")
-						{
-								$self->{insideActors} = 1 if $attr->{href} =~ /^product_infolist\.php\?person_id=[0-9]*&language_id=[0-9]&choice=1$/;
-								$self->{insideDirector} = 1 if $attr->{href} =~ /^product_infolist\.php\?person_id=[0-9]*&language_id=[0-9]&choice=2$/;
-								$self->{insideNatOrType} = 1 if $attr->{href} =~ /^\/catalog\/default\.php\?cPath=[0-9]*_[0-9]*$/;
-						}
+            if ($tagname eq "img")
+            {
+                if (($attr->{src} =~ /images\/\w*\.jpg/) && ($attr->{border} eq "0") && (!$self->{inside}->{a}))
+                {
+                    $self->{curInfo}->{image} = "http://www.movieclub.be/catalog/" . $attr->{src} if !$self->{curInfo}->{image};
+                }
+            }
+            elsif ($tagname eq "span")
+            {
+                    $self->{insideName} = 1 if $attr->{class} eq "titrepers";
+            }
+            elsif ($tagname eq "font")
+            {
+                $self->{insideOrig} = 1 if ($attr->{size} eq "1") && ($attr->{color} eq "");
+                $self->{insideDateOrSynopsis} = 1 if ($attr->{size} eq "2") && ($attr->{color} eq "");
+            }
+            elsif ($tagname eq "a")
+            {
+                $self->{insideActors} = 1 if $attr->{href} =~ /^product_infolist\.php\?person_id=[0-9]*&language_id=[0-9]&choice=1$/;
+                $self->{insideDirector} = 1 if $attr->{href} =~ /^product_infolist\.php\?person_id=[0-9]*&language_id=[0-9]&choice=2$/;
+                if ($attr->{href} =~ /^\/catalog\/default\.php\?cPath=([0-9]*)_[0-9]*$/)
+                {
+                    $self->{insideNat} = 1 if $1 eq '1100';
+                    $self->{insideGenre} = 1 unless $1 eq '1100';
+                }
+            }
         }
     }
 
@@ -141,18 +145,21 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 						}
            	elsif ($self->{insideDirector})
            	{
-              $self->{curInfo}->{director} .= ', ' .  $origtext;
-              $self->{curInfo}->{director} =~ s/^, //;
-							$self->{insideDirector} = 0;
-						}
-           	elsif ($self->{insideNatOrType})
+                $self->{curInfo}->{director} .= ', ' .  $origtext;
+                $self->{curInfo}->{director} =~ s/^, //;
+                $self->{insideDirector} = 0;
+            }
+           	elsif ($self->{insideNat})
            	{
                 $self->{curInfo}->{country} = $origtext if !$self->{curInfo}->{country};
-                $self->{curInfo}->{genre} = $origtext
-                    if $self->{curInfo}->{country} ne $origtext && !$self->{curInfo}->{genre};
-
-                $self->{insideNatOrType} = 0;
+                $self->{insideNat} = 0;
             }
+           	elsif ($self->{insideGenre})
+           	{
+           	    $self->{curInfo}->{genre} .= ',' if $self->{curInfo}->{genre};
+                $self->{curInfo}->{genre} .= $origtext;
+                $self->{insideGenre} = 0;
+            }            
           	elsif ($self->{insideTime})
            	{
                 $self->{curInfo}->{time} = $origtext;
@@ -195,7 +202,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
-				$html =~ s/<a href=product_info\.php\?products_id=[0-9]*>Voir la fiche<\/a>//g;
+		$html =~ s/<a href=product_info\.php\?products_id=[0-9]*>Voir la fiche<\/a>//g;
         return $html;
     }
     

@@ -11,6 +11,7 @@
  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 [JS_START]
  <script type="text/javascript">
+<!--
 expandTooltip="Afficher les informations du film";
 collapseTooltip="Masquer les informations du film";
 function prn(s)
@@ -68,6 +69,7 @@ function searchMovies(text)
   alldd[i].style.display=st
  }
 }
+-->
  </script>
 [JS_END]
  <style type="text/css">
@@ -168,7 +170,7 @@ function searchMovies(text)
    float:left;
    margin:0.2em;
   }
-  p {
+  p, #note {
    color:#b2b2b2;
    background:#000000;
    border:1px dashed #999999;
@@ -180,20 +182,26 @@ function searchMovies(text)
    color:#222222;
    background:transparent;
    text-decoration:none;
-	font-size:50%
+   font-size:50%;
+   display:block;
   }
   .borrowed1 {
    color:#333333;
    background:transparent;
    text-decoration:none;
-   font-size:50%
+   font-size:50%;
+   display:block;
+  }
+  #note {
+  	text-align:center;
   }
  </style>
 </head>
 <body>
  <h1><a id="top">$$PAGETITLE$$</a></h1>
 [JS_START]
- <form onsubmit="searchMovies(getE('searchText').value); return false">
+ <form onsubmit="searchMovies(getE('searchText').value); return false" action="">
+  <div>
   <input type="text" id="searchText" title="$$FORM_INPUT$$" />
   <select id="searchType">
    <option value="title">$$FORM_SEARCH1$$</option>
@@ -205,6 +213,7 @@ function searchMovies(text)
   <br />
   <input  type="button" class="submit" value="$$FORM_EXPAND$$" onclick="expcolAll('block','$$TOTALNUMBER$$')" title="$$FORM_EXPANDTITLE$$" />
   <input  type="button" id="collapseAll" class="submit" value="$$FORM_COLLAPSE$$" onclick="expcolAll('none','$$TOTALNUMBER$$')" title="$$FORM_COLLAPSETITLE$$" />
+  </div>
  </form>
 [JS_END]
  <div id="links">| _ | A | B | C | D | E | F | G | H | I | J | K | L | M | N | O | P | Q | R | S | T | U | V | W | X | Y | Z |</div>
@@ -216,7 +225,7 @@ function searchMovies(text)
    <script type="text/javascript">writeExpandControl('$$IDX$$',1)</script>
 [JS_END]
    <a id="movielink_$$IDX$$" href="$$URL$$">$$TITLE$$</a> | <a class="topl" href="#top">($$TOP$$)</a>   
-   <div class="borrowed$$BORROWER_FLAG$$">$$BORROWER_YESNO$$$$BORROWER_OREMPTY$$</div>
+   <span class="borrowed$$BORROWER_FLAG$$">$$BORROWER_YESNO$$$$BORROWER_OREMPTY$$</span>
   </dt>
   <dd>
    <div id="movie$$IDX$$" style="display:none;">
@@ -229,7 +238,7 @@ function searchMovies(text)
      <tr class="tr1"><th>$$ACTORS_LABEL$$</th><td>$$ACTORS$$</td></tr>
      <tr class="tr2"><th>$$FORMAT_LABEL$$</th><td>$$FORMAT$$ ($$NUMBER$$)</td></tr>
      <tr class="tr1"><th>$$RATING_LABEL$$</th><td>$$RATING$$/10</td></tr>
-     <tr class="tr2"><th>$$AUDIO_LABEL$$</th><td>$$AUDIOENCODING$$</td></tr>
+     <tr class="tr2"><th>$$AUDIO_LABEL$$</th><td>$$AUDIO$$</td></tr>
      <tr class="tr1"><th>$$SUBT_LABEL$$</th><td>$$SUBT$$</td></tr>
     </table>
     <p>$$SYNOPSIS$$<br /><br /><em>$$COMMENT$$</em></p>
@@ -238,7 +247,7 @@ function searchMovies(text)
 [/ITEM]
 [FOOTER]
  </dl>
- <div id="note" align="center"><p>$$GENERATOR_NOTE$$</p></div>
+ <div id="note">$$GENERATOR_NOTE$$</div>
 </body>
 </html>
 [/FOOTER]

@@ -1282,7 +1282,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         bless ($self, $class);
         
         my $options = new GCOptionLoader;
-        $options->lockPanel(0);
+        #$options->lockPanel(0);
         $options->file($parent->{options}->file);
         $self->{panel} = new GCFormPanel($parent, $options, $parent->{model}->getDefaultPanel);
         $self->{panel}->createContent($parent->{model});

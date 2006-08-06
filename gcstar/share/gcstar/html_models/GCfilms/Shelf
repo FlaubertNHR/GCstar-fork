@@ -122,6 +122,7 @@ td
 </style>
 [JS_START]
 <script type="text/javascript">
+<!--
 function getBoxes()
 {
   return document.getElementById("left").getElementsByTagName("div")
@@ -163,6 +164,7 @@ function hidePrevious()
     currentImg.style.padding = "2em 1em 0em"
   }
 }
+-->
 </script>
 [JS_END]
 </head>
@@ -191,9 +193,9 @@ function hidePrevious()
    </p>
    <h3>$$DETAILS_LABEL$$</h3>
    <table>
-    <tr><th>$$RATING_LABEL$$</td><td>$$RATING$$/10</td></tr>
-    <tr><th>$$FORMAT_LABEL$$</td><td>$$FORMAT$$ ($$NUMBER$$)</td></tr>
-    <tr><th>$$BORROWER_LABEL$$</td><td>$$BORROWER$$</td></tr>
+    <tr><th>$$RATING_LABEL$$</th><td>$$RATING$$/10</td></tr>
+    <tr><th>$$FORMAT_LABEL$$</th><td>$$FORMAT$$ ($$NUMBER$$)</td></tr>
+    <tr><th>$$BORROWER_LABEL$$</th><td>$$BORROWER$$</td></tr>
    </table>
  </div>
 </div>

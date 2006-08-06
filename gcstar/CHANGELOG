@@ -15,6 +15,15 @@ https://gna.org/projects/gcstar/
 
 	* When importing data from Internet, if the preview for an
 	  image is used, it won't be downloaded only once.
+	  
+	* Some templates used by HTML export have been made valid
+	  XHTML 1.0 Strict: Shelf, Tabs, Tian, Tian-Mario
+	  
+	* New option in preferences to set if the previous
+	  collection should be loaded on startup.
+	  
+	* Locked status is stored in the collection itself and not
+	  globally.
 
 --------------------------------------------------------------------
 
