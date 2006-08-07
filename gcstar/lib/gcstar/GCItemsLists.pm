@@ -742,6 +742,8 @@ use strict;
 
         $self->{parent} = $parent;
         
+        $self->{multi} = 1;
+        
         #$parent->{options}->groupItems(1) if ! $parent->{options}->exists('groupItems');
         #$self->{groupItems} = $parent->{options}->groupItems;
         
@@ -1277,7 +1279,7 @@ use strict;
 
     sub transformValue
     {
-        my ($self, $value, $field, $isGeneratedMaster) = @_;
+        my ($self, $value, $field, $isGeneratedMaster, $multiAllowed) = @_;
         
         my $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
 
@@ -1296,7 +1298,14 @@ use strict;
             {
                 if ($type =~ /list$/o)
                 {
-                    $value = GCPreProcess::multipleList($value, $type);
+                    if ($multiAllowed && $self->{multi})
+                    {
+                        $value = GCPreProcess::multipleListToArray($value);
+                    }
+                    else
+                    {
+                        $value = GCPreProcess::multipleList($value, $type);
+                    }
                 }
                 if ($field eq $self->{titleField})
                 {
@@ -1535,13 +1544,15 @@ use strict;
 
         $self->{nextItemIdx}++;
 
-        my $collection = ucfirst $self->transformValue($info->{$self->{serieField}}, $self->{serieField});
+        my $collection = $self->transformValue($info->{$self->{serieField}}, $self->{serieField},
+                                               0, $self->{groupItems});
         my $rank = $self->transformValue($info->{$self->{rankField}}, $self->{rankField});
 
         #Creating data;
         my @data = $self->createRowsData($info, $collection, $rank, $self->{nextItemIdx});
 
-        if (($collection eq '') || (! defined $collection) || (!$self->{groupItems}))
+        if (($collection eq '') || (! defined $collection) 
+         || (!$self->{groupItems}) || ((ref($collection) eq 'ARRAY') && (! scalar @$collection)))
         {
             #Simple entry
             if ($self->{generateMaster})
@@ -1563,58 +1574,66 @@ use strict;
             return;
         }
         
-        if (exists $self->{alreadyInserted}->{$collection})
+        if (ref($collection) ne 'ARRAY')
         {
-            #Master already exists
-            my $master;
-            if ($self->{generateMaster})
-            {
-                $master = $self->findMaster($collection);
-            }
-            else
-            {
-                $master = $self->{model}->get_iter_from_string($self->{alreadyInserted}->{$collection});
-            }
-            my $childIter = $self->insertAtPosition($master, $rank);
-            $self->{model}->set($childIter, @data);
+            my @array = ($collection);
+            $collection = \@array;
         }
-        elsif (!$self->{parent}->{items}->isMaster($info))
+        foreach (@$collection)
         {
-            #No master and we are a child;
-            if ($self->{generateMaster})
+            if (exists $self->{alreadyInserted}->{$_})
             {
-                #Create the master
-                my $master = $self->insertAtPosition(undef, $collection);
-                $self->{alreadyInserted}->{$collection} = 1;
-                my $masterName = $collection;
-                my %info = (
-                               $self->{titleField} => $masterName,
-                               $self->{serieField} => $collection,
-                               isGeneratedMaster => 1
-                           );
-                my @masterData = $self->createRowsData(\%info, $collection, $rank, $self->{nextItemIdx});
-                $self->{model}->set($master, @masterData);
-                #Insert the child
+                #Master already exists
+                my $master;
+                if ($self->{generateMaster})
+                {
+                    $master = $self->findMaster($_);
+                }
+                else
+                {
+                    $master = $self->{model}->get_iter_from_string($self->{alreadyInserted}->{$_});
+                }
                 my $childIter = $self->insertAtPosition($master, $rank);
                 $self->{model}->set($childIter, @data);
             }
+            elsif (!$self->{parent}->{items}->isMaster($info))
+            {
+                #No master and we are a child;
+                if ($self->{generateMaster})
+                {
+                    #Create the master
+                    my $master = $self->insertAtPosition(undef, $_);
+                    $self->{alreadyInserted}->{$_} = 1;
+                    my $masterName = $_;
+                    my %info = (
+                                   $self->{titleField} => $masterName,
+                                   $self->{serieField} => $_,
+                                   isGeneratedMaster => 1
+                               );
+                    my @masterData = $self->createRowsData(\%info, $_, $rank, $self->{nextItemIdx});
+                    $self->{model}->set($master, @masterData);
+                    #Insert the child
+                    my $childIter = $self->insertAtPosition($master, $rank);
+                    $self->{model}->set($childIter, @data);
+                }
+                else
+                {
+                    #Wait for a real master
+                    $self->addToWaiting([$self->{nextItemIdx}, \@data], $_, $rank);
+                }
+            }
             else
             {
-                #Wait for a real master
-                $self->addToWaiting([$self->{nextItemIdx}, \@data], $collection, $rank);
+                #A new master
+                my $iter = $self->{model}->append(undef);
+                $self->{alreadyInserted}->{$_} = $self->{model}->get_path($iter)->to_string;
+                $self->{model}->set($iter, @data);
+                foreach my $childInfo(@{$self->getWaiting($_)})
+                {
+                    $self->{model}->set($self->{model}->append($iter), @{$childInfo->[1]});
+                }
+                $self->removeWaiting($_);
             }
-        }
-        else
-        {
-            #A new master
-            my $iter = $self->{model}->append(undef);
-            $self->{alreadyInserted}->{$collection} = $self->{model}->get_path($iter)->to_string;
-            $self->{model}->set($iter, @data);
-            foreach my $childInfo(@{$self->getWaiting($collection)})
-            {
-                $self->{model}->set($self->{model}->append($iter), @{$childInfo->[1]});
-            }
-            $self->removeWaiting($collection);
         }
     }
     

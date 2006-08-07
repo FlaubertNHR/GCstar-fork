@@ -161,6 +161,24 @@ sub listToXml
         }
     }
     
+    sub multipleListToArray
+    {
+        my $value = shift;
+        my @result;
+        if (ref($value) eq 'HASH')
+        {
+            foreach (@{$value->{line}})
+            {
+                push @result, $_->{col}->[0];
+            }
+        }
+        else
+        {
+            @result = split /,/, $value;
+        }
+        return \@result;
+    }
+    
     sub wrapText
     {
         my ($widget, $text) = @_;

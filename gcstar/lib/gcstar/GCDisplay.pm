@@ -97,6 +97,7 @@ my $firstYear = 1895;
     sub compareRangeStrings
     {
         my ($field, $value) = @_;
+        return 1 if $value eq ';';
         my @values = split m/;/, $value;
         return ($field ge $values[0]) && ($field le $values[1]);
     }
@@ -104,6 +105,7 @@ my $firstYear = 1895;
     sub compareRangeNumbers
     {
         my ($field, $value) = @_;
+        return 1 if $value eq ';';
         return 0 if !defined($field);
         my @values = split m/;/, $value;
         return ($field >= $values[0]) && ($field <= $values[1]);
@@ -227,6 +229,7 @@ my $firstYear = 1895;
                     $value = $preProcess->($value);
                 };
             }
+            print "Compare $value with ",$self->{info}->{$field}->{value},"\n";
             return 0 if $self->{info}->{$field}
                      && ! $self->{info}->{$field}->{comp}->($value, $self->{info}->{$field}->{value});
         }
