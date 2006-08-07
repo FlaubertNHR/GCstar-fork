@@ -81,9 +81,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{curInfo}->{country} = $attr->{alt};
                 }
-                elsif ($attr->{src} =~ /^\/imgs\/movies\/full/)
+                elsif ($attr->{src} =~ /filmaffinity\.com\/imgs\/movies\/full/)
                 {
-                    $self->{curInfo}->{image} = 'http://www.filmaffinity.com'.$attr->{src};
+                    $self->{curInfo}->{image} = $attr->{src};
                 }
             }
         }
@@ -94,6 +94,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		my ($self, $tagname) = @_;
 		
         $self->{inside}->{$tagname}--;
+    }
+
+    sub adjustSynopsis
+    {
+        my ($self, $synopsis) = @_;
+        $synopsis =~ s/(SINOPSIS:\s|\s\(FILMAFFINITY\))//g;
+        $synopsis =~ s/(SINOPSIS CORTA:\s|\s\(FILMAFFINITY\))//g;
+        $synopsis =~ s/(SINOPSIS LARGA:\s|\s\(FILMAFFINITY\))//g;
+
+        return $synopsis;
     }
 
     sub text
@@ -120,6 +130,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{isMovie})
             {
                 return if $origtext !~ /\w/;
+                return if $origtext eq 'Añadir a listas';
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isTitle} = 1;
@@ -145,7 +156,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $origtext =~ s/^\s*//;
                  
-            return if !$origtext;       
+            return if (!$origtext || $origtext eq 'Más información');       
             if ($self->{isTitle})
             {
                 $self->{curInfo}->{title} = $origtext;
@@ -173,28 +184,31 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isActors})
             {
-                if ($self->{inside}->{a})
+                if ($self->{inside}->{a} && $origtext)
                 {
-                    $self->{curInfo}->{actors} .= $origtext.',';
+                    $self->{curInfo}->{actors} .= $origtext.', ';
                 }
             }
             elsif ($self->{isDescription})
             {
-            	my $origtextback = $origtext;
+                my $origtextback = $origtext;
+                my @arrayFinal;
+
+                $self->{curInfo}->{synopsis} = $origtext;
                 $origtext =~ /^(.*?)\/(.*?)\/(.*?)$/ms;
                 if (! $1)
-                {	
-                	$origtextback =~ /^(.*?)\/(.*?)$/ms;
-                	$self->{curInfo}->{genre} = $1;
-                	$self->{curInfo}->{synopsis} = $2;
+                {
+                    $origtextback =~ /^(.*?)\/(.*?)$/ms;
+                    $self->{curInfo}->{genre} = $1;
+                    @arrayFinal = ($self->adjustSynopsis($2));
                 }
                 else
                 {
-                	$self->{curInfo}->{genre} = $2;
-                	$self->{curInfo}->{synopsis} = $3;
+                    $self->{curInfo}->{genre} = $2;
+                    @arrayFinal = ($self->adjustSynopsis($3),'---------------', $1);
                 }
+                $self->{curInfo}->{synopsis} = join("\n\n",@arrayFinal);
                 $self->{curInfo}->{genre} =~ s/\.\s*/,/g;
-                $self->{curInfo}->{synopsis} =~ s/(SINOPSIS:\s|\s\(FILMAFFINITY\))//g;
                 $self->{curInfo}->{synopsis} =~ s/^\s+//;
                 $self->{isDescription} = 0;
             }
@@ -223,7 +237,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 elsif ($origtext eq 'PRODUCTORA')
                 {
-                    $self->{curInfo}->{actors} =~ s/,$//;
+                    $self->{curInfo}->{actors} =~ s/,\s*$//g;
+                    $self->{curInfo}->{actors} =~ s/, PRODUCTORA//;
                     $self->{isActors} = 0;
                 }
                 elsif ($origtext eq 'GÉNERO Y CRÍTICA')
@@ -306,7 +321,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getAuthor
     {
-        return 'Tian';
+        return 'Tian && PIN';
     }
     
     sub getLang

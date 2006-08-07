@@ -43,7 +43,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($self->{parsingEnded})
             {
                 if (($tagname eq 'img') && 
-                   ($attr->{src} =~ m{images\.filmaffinity\.com/movies/full/[0-9]+/([0-9]*)}))
+                   ($attr->{src} =~ m{filmaffinity\.com/imgs/movies/full/[0-9]+/([0-9]*)}))
                 {
                     $self->{hasUrl} = 'film'.$1.'.html';
                 }
@@ -81,7 +81,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{curInfo}->{country} = $attr->{alt};
                 }
-                elsif ($attr->{src} =~ /images\.filmaffinity\.com\/movies\/full/)
+                elsif ($attr->{src} =~ /filmaffinity\.com\/imgs\/movies\/full/)
                 {
                     $self->{curInfo}->{image} = $attr->{src};
                 }
@@ -120,6 +120,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{isMovie})
             {
                 return if $origtext !~ /\w/;
+                return if $origtext eq 'Add to lists';
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isTitle} = 1;
@@ -173,9 +174,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isActors})
             {
-                if ($self->{inside}->{a})
+                if ($self->{inside}->{a} && $origtext)
                 {
-                    $self->{curInfo}->{actors} .= $origtext.',';
+                    $self->{curInfo}->{actors} .= $origtext.', ';
                 }
             }
             elsif ($self->{isGenre})
@@ -192,36 +193,36 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             
             if ($self->{inside}->{b})
             {
-                if ($origtext eq 'ORIGINAL TITLE')
+                if ($origtext eq 'ORIGINAL TITLE:')
                 {
                     $self->{isOrig} = 1;
                 }
-                elsif ($origtext eq 'YEAR')
+                elsif ($origtext eq 'YEAR:')
                 {
                     $self->{isDate} = 1;
                 }
-                elsif ($origtext eq 'RUNNING TIME')
+                elsif ($origtext eq 'RUNNING TIME:')
                 {
                     $self->{isTime} = 1;
                 }
-                elsif ($origtext eq 'DIRECTOR')
+                elsif ($origtext eq 'DIRECTOR:')
                 {
                     $self->{isDirector} = 1;
                 }
-                elsif ($origtext eq 'CAST')
+                elsif ($origtext eq 'CAST:')
                 {
                     $self->{isActors} = 1;
                 }
-                elsif ($origtext eq 'STUDIO / PRODUCER')
+                elsif ($origtext eq 'STUDIO/PRODUCER:')
                 {
-                    $self->{curInfo}->{actors} =~ s/,$//;
+                    $self->{curInfo}->{actors} =~ s/, $//;
                     $self->{isActors} = 0;
                 }
-                elsif ($origtext eq 'GENRE')
+                elsif ($origtext eq 'GENRE:')
                 {
                     $self->{isGenre} = 1;
                 }
-                elsif ($origtext eq 'SYNOPSIS')
+                elsif ($origtext eq 'SYNOPSIS:')
                 {
                     $self->{isSynopsis} = 1;
                 }                
@@ -301,7 +302,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getAuthor
     {
-        return 'Tian';
+        return 'Tian & PIN';
     }
     
     sub getLang
