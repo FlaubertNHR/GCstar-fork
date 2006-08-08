@@ -23,9 +23,9 @@ package GCPlugins::GCfilms::GCAmazonFR;
 ###################################################
 
 ###################################
-#														   #
-#			Plugin soumis par MeV			   #
-#														   #
+#                                                           #
+#            Plugin soumis par MeV               #
+#                                                           #
 ###################################
 
 use strict;
@@ -40,7 +40,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+    
         $self->{inside}->{$tagname}++;
 
         if ($self->{parsingList})
@@ -101,7 +101,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub end
     {
-		my ($self, $tagname) = @_;
+        my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
     }
@@ -138,44 +138,44 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isActors} = 0;
             }
         }
-       	else
+        else
         {
             $origtext =~ s/\s{2,}//g;
             $origtext =~ s/\n//g if !$self->{insideSynopsis};
 
-           	if ($self->{insideName})
-           	{
-							$origtext =~ s/\[endline\]//g;
-          	  $self->{curInfo}->{title} = $origtext if !$self->{curInfo}->{title};
-							$self->{insideName} = 0;
-						}
+               if ($self->{insideName})
+               {
+                            $origtext =~ s/\[endline\]//g;
+                $self->{curInfo}->{title} = $origtext if !$self->{curInfo}->{title};
+                            $self->{insideName} = 0;
+                        }
             elsif ($self->{insideSynopsis})
             {
-							$origtext =~ s/\[endline\]/\n/g;
-            	$origtext =~ s/^\n*//g;
-		          $self->{curInfo}->{synopsis} = $origtext;
-							$self->{insideSynopsis} = 0;
-						}
-						elsif ($self->{insideInfos})
-						{
-            	if ($origtext =~ /Titre Original.\:.([^\[]*)\[endline\]/)
-            	{
-		        	  $self->{curInfo}->{original} = $1;
-							}
-            	elsif ($origtext =~ /Date de parution.\:.([^\[]*)\[endline\]/)
-            	{
-		       	 	  $self->{curInfo}->{date} = $1;
-							}
-           	 	elsif ($origtext =~ /Origine.\:.([^\[]*)\[endline\]/)
-           	 	{
-		       	 	  $self->{curInfo}->{country} = $1;
-					   	}
-           	 	if ($origtext =~ /Avec.\:.([^\[]*)\[endline\](?:.R.alisateur.\:.([^\[]*)\[endline\])?/)
-           	 	{
-		       	 	  $self->{curInfo}->{actors} = $1;
-		       	 	  $self->{curInfo}->{director} = $2;
-					   	}
-						}
+                $origtext =~ s/\[endline\]/\n/g;
+                $origtext =~ s/^\n*//g;
+                $self->{curInfo}->{synopsis} = $origtext;
+                $self->{insideSynopsis} = 0;
+            }
+            elsif ($self->{insideInfos})
+            {
+                if ($origtext =~ /Titre Original.\:.([^\[]*)\[endline\]/)
+                {
+                      $self->{curInfo}->{original} = $1;
+                }
+                elsif ($origtext =~ /Date de parution.\:.([^\[]*)\[endline\]/)
+                {
+                          $self->{curInfo}->{date} = $1;
+                }
+                elsif ($origtext =~ /Origine.\:.([^\[]*)\[endline\]/)
+                {
+                    $self->{curInfo}->{country} = $1;
+                }
+                if ($origtext =~ /Avec.\:.([^\[]*)\[endline\](?:.R.alisateur.\:.([^\[]*)\[endline\])?/)
+                {
+                    $self->{curInfo}->{actors} = $1;
+                    $self->{curInfo}->{director} = $2;
+                }
+            }
         }
     } 
 
@@ -230,21 +230,19 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-	
+        my ($self, $word) = @_;
         return "http://www.amazon.fr/exec/obidos/search-handle-url/index=dvd-fr&field-keywords=$word/402-8537922-2237709";
     }
     
     sub getItemUrl
     {
-		my ($self, $url) = @_;
-		
+        my ($self, $url) = @_;
         return "http://www.amazon.fr" . $url;
     }
 
     sub getName
     {
-        return "Amazon.fr";
+        return "Amazon (FR)";
     }
     
     sub getImageFile

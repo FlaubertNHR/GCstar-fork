@@ -625,7 +625,7 @@ use strict;
             $self->selectValue;
         });
         $self->pack_start($self->{entry}, 1, 1, 0);
-        $self->pack_start($self->{button}, 1, 1, 0);
+        $self->pack_start($self->{button}, 0, 0, 0);
 
         return $self;
     }

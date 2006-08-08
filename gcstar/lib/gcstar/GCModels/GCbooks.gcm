@@ -1,0 +1,142 @@
+<collection name="GCbooks">
+	<lang>GCbooks</lang>
+
+	<options>
+		<defaults>
+		 <image>no.png</image>
+	</defaults>
+		<fields>
+			<id>isbn</id>
+			<title>title</title>
+			<cover>cover</cover>
+			<url>web</url>
+			<results>
+				<field>title</field>
+				<field>authors</field>
+				<field>publication</field>
+				<field>format</field>
+				<field>edition</field>
+			</results>
+		</fields>
+	</options>
+
+	<groups>
+		<group id="Main" label="General" />
+		<group id="Details" label="Details" />
+	</groups>
+
+	<random>
+	 <filter field="read" comparison="eq" numeric="true" value="0" after="1"/>
+	</random>
+
+	<fields lending="true">
+		<field group="Main" init="" label="Isbn" max="" min="" step="" type="number" value="isbn" imported="true"/>
+		<field group="Main" init="NewItem" label="Title" type="short text" value="title" imported="true" />
+		<field group="Main" init="" label="Cover" type="image" value="cover" default="view" imported="true" />
+		<field group="Main" history="true" init="" label="Authors" type="single list" value="authors" imported="true" />
+		<field group="Main" init="" label="Publisher" type="history text" value="publisher" imported="true" />
+		<field group="Main" init="" label="Publication" type="date" value="publication" imported="true" />
+		<field group="Main" init="" label="Language" type="history text" value="language" imported="true" />
+		<field group="Main" init="" label="Edition" type="short text" value="edition" imported="true" />
+		<field group="Main" init="" label="Format" type="history text" value="format" imported="true" />
+		<field group="Main" history="true" init="" label="Genre" type="single list" value="genre" imported="true" />
+		<field group="Main" init="" label="Bookdescription" type="long text" value="description" imported="true" />
+		<field group="Main" init="" label="Pages" max="" min="" step="" type="number" value="pages" imported="true" />
+		<field group="Main" init="" label="Url" type="url" value="web" imported="true" />
+		<field group="Details" init="" label="Read" type="yesno" value="read" />
+		<field group="Details" init="5" label="Rating" max="10" min="0" step="" type="number" value="rating" />
+		<field group="Details" init="" label="Acquisition" type="date" value="acquisition" />
+		<field group="Details" init="" label="Location" type="history text" value="location" />
+		<field group="Details" init="" label="Comments" type="long text" value="comments" />
+	</fields>
+
+	<filters>
+		<group label="Main">
+			<filter comparison="eq" field="isbn" labelselect="=" numeric="true" quick="false" />
+			<filter comparison="contain" field="title" numeric="false" quick="false" />
+			<filter comparison="contain" field="authors" numeric="false" quick="true" />
+			<filter comparison="contain" field="publisher" numeric="false" quick="true" />
+			<filter comparison="contain" field="language" numeric="false" quick="true" />
+			<filter comparison="contain" field="genre" numeric="false" quick="true" />
+			<filter comparison="ge" field="rating" labelselect="&gt;=" numeric="true" quick="false" />
+		</group>
+		<group label="Details">
+			<filter comparison="eq" field="read" numeric="false" quick="true" />
+			<filter comparison="ge" field="acquisition" labelselect="&gt;=" numeric="false" quick="false" />
+		</group>
+	</filters>
+
+	<panels>
+		<panel editable="true" label="PanelForm" name="form">
+			<item type="line">
+				<item for="isbn" type="value" width="10" />
+				<item expand="true" for="title" type="value" />
+				<item type="special" for="searchButton"/>
+			</item>
+			<item expand="true" type="notebook">
+				<item expand="true" title="Main" type="tab" value="bla">
+					<item type="line">
+						<item for="cover" height="170" width="130" type="value"/>
+						<item cols="2" rows="4" type="frame">
+							<item col="0" for="publication" row="0" type="label" />
+							<item col="1" colspan="1" expand="true" for="publication" row="0" type="value" />
+							<item col="0" for="publisher" row="1" type="label" />
+							<item col="1" colspan="1" expand="true" for="publisher" row="1" type="value" />
+							<item col="0" for="language" row="2" type="label" />
+							<item col="1" colspan="1" expand="true" for="language" row="2" type="value" />
+							<item col="0" for="pages" row="3" type="label" />
+							<item col="1" colspan="1" expand="true" for="pages" row="3" type="value" />
+						 </item>
+					</item>
+					<item type="expander" title="Authors" collapsed="%authors%" row="0" col="0" colspan="4">
+						<item type="value" for="authors"/>
+					</item>
+					<item type="expander" title="Genre" collapsed="%genre%" row="1" col="0" colspan="4">
+						<item type="value" for="genre"/>
+					</item>
+					<item cols="4" rows="3" type="table" expand="true">
+						<item col="0" for="description" row="0" type="label" />
+						<item col="1" colspan="3" expand="true" for="description" row="0" type="value" />
+					</item>
+				</item>
+				<item expand="true" title="Details" type="tab" value="bla">
+					<item cols="4" expand="true" rows="7" type="table">
+						<item col="0" colspan="2" for="read" row="0" type="value" />
+						<item col="0" for="rating" row="1" type="label" />
+						<item col="1" for="rating" row="1" type="value" />
+						<item col="0" for="edition" row="2" type="label" />
+						<item col="1" for="edition" row="2" type="value" />
+						<item col="0" for="format" row="3" type="label" />
+						<item col="1" for="format" width="13" row="3" type="value" />
+						<item col="0" for="location" row="4" type="label" />
+						<item col="1" for="location" width="13" row="4" type="value" />
+						<item col="0" for="acquisition" row="5" type="label" />
+						<item col="1" for="acquisition" row="5" type="value" />
+						<item col="0" for="comments" row="6" type="label" />
+						<item col="1" colspan="3" expand="true" for="comments" row="6" type="value" />
+					</item>
+				</item>
+				<item type="tab" value="lending" title="PanelLending">
+					<item type="table" rows="3" cols="3">
+						<item type="label" for="borrower" row="0" col="0"/>
+						<item type="value" for="borrower" row="0" col="1"/>
+						<item type="special" for="mailButton" row="0" col="2"/>
+						<item type="label" for="lendDate" row="1" col="0"/>
+						<item type="value" for="lendDate" row="1" col="1"/>
+						<item type="special" for="itemBackButton" row="1" col="2"/>
+					</item>
+					<item type="label" for="borrowings" align="left"/>
+					<item type="line" expand="true">
+						<item type="box" width="64"/>
+						<item type="value" for="borrowings" expand="true"/>
+						<item type="box" width="64"/>
+					</item>
+				</item>
+			</item>
+			<item type="line">
+				<item expand="true" for="web" type="value" />
+				<item expand="true" for="deleteButton" type="special" />
+			</item>
+		</panel>
+	</panels>
+</collection>

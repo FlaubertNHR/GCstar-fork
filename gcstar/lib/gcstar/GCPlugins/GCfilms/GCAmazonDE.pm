@@ -240,7 +240,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "Amazon.de";
+        return "Amazon (DE)";
     }
     
     sub getImageFile

@@ -3,6 +3,14 @@ https://gna.org/projects/gcstar/
 
 0.4
 
+	* Added books collection management.
+	
+	* 2 plugins for books: Amazon.com (EN) and Amazon.fr (FR).
+	
+	* If grouping is done using a value that is a list, it will
+	  be splitted. So an item will appear many times, for each
+	  value.
+
 	* Pictures could be saved with a file name that is prefixed
 	  with the item title or name (instead of gcstar_).
 		(sr #1175)

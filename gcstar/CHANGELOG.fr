@@ -4,6 +4,14 @@ https://gna.org/projects/gcstar/
 
 0.4
 
+	* Ajout de la gestion des collections de livres.
+	
+	* 2 modules pour les livres : Amazon.com (EN) and Amazon.fr (FR).
+	
+	* Si le groupage est fait selon une valeur qui est une liste,
+	  elle sera séparée en plusieurs valeurs. Ainsi un élément
+	  apparaîtra plusieurs fois, une pour chaque valeur.
+
 	* Les images peuvent être enregistrées en utilisant
 	  le titre ou le nom de l'élément comme préfixe (au
 	  lieu de gcstar_).

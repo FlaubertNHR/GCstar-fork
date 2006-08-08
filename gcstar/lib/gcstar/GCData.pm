@@ -1110,7 +1110,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 }
                 else
                 {
-                    # TODO the same for multiple lists
                     (my $data = $_->{$field}) =~ s/&/&amp;/g;
                     $data =~ s/</&lt;/g;
                     $data =~ s/>/&gt;/g;
@@ -1191,20 +1190,12 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             {
                 #Only a col could start in a line
                 $inCol = 1;
-#                $newItem->{$$currentTag} = {line => []}
-#                    if ! $newItem->{$$currentTag};
             }
             elsif ($tag eq 'line')
             {
                 $inLine = 1;
-                if ($newItem->{$currentTag})
-                {
-                    push @{$newItem->{$currentTag}->{line}}, {col => []};
-                }
-                else
-                {
-                    $newItem->{$currentTag} = {line => [{col => []}]};
-                }
+                $newItem->{$currentTag} =  {} if (ref($newItem->{$currentTag})  ne 'HASH');
+                push @{$newItem->{$currentTag}->{line}}, {col => []};
             }
             else
             {
@@ -1367,6 +1358,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             # The only tag that could prevent us from closing a line is col, but it has
             # already been managed
             $inLine = 0;
+            $currentTag = '';
         }
     }
 
@@ -1375,13 +1367,16 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my ($expat, $text) = @_;
         if ($isItem)
         {
-            return if $text =~ /^\s*$/oms;
             if ($inCol)
             {
+                return if $text =~ /^\s*$/oms;
                 $currentCol .= $text;
             }
             else
             {
+                return if (! $currentTag)
+                       || $inLine;
+#                       || (($text =~ /^\s*$/oms) && (!));
                 $newItem->{$currentTag} .= $text;
             }
         }

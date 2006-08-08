@@ -280,7 +280,7 @@
 					</item>
 					<item type="table" rows="2" cols="2" expand="true">
 						<item type="label" for="actors" row="0" col="0"/>
-						<item type="value" for="actors" row="0" col="1" expand="true"/>
+						<item type="value" for="actors" row="0" col="1"/>
 						<item type="label" for="synopsis" row="1" col="0"/>
 						<item type="value" for="synopsis" row="1" col="1" expand="true"/>
 					</item>
