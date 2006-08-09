@@ -1158,6 +1158,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     my $currentTag;
     my $currentCol;
     my $currentCount;
+    my $currentIsList;
     my $isItem;
     my $isInfo;
     my $newItem;
@@ -1194,11 +1195,13 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             elsif ($tag eq 'line')
             {
                 $inLine = 1;
+                $currentIsList = 1;
                 $newItem->{$currentTag} =  {} if (ref($newItem->{$currentTag})  ne 'HASH');
                 push @{$newItem->{$currentTag}->{line}}, {col => []};
             }
             else
             {
+                $currentIsList = 0;
                 $currentTag = $tag;
             }
         }
@@ -1357,8 +1360,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         {
             # The only tag that could prevent us from closing a line is col, but it has
             # already been managed
+            $currentTag = '' if !$inLine;
             $inLine = 0;
-            $currentTag = '';
         }
     }
 
@@ -1375,8 +1378,9 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             else
             {
                 return if (! $currentTag)
-                       || $inLine;
-#                       || (($text =~ /^\s*$/oms) && (!));
+                       || $inLine
+                       || $currentIsList
+                       || (($text =~ /^\s*$/oms) && (!$newItem->{$currentTag}));
                 $newItem->{$currentTag} .= $text;
             }
         }

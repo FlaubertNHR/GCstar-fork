@@ -39,12 +39,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
 	    if ($self->{parsingEnded})
         {
-            if ($tagname eq "a")
+            if (($tagname eq "a") && ($self->{itemIdx} < 0))
             {
-                if (($attr->{href} =~ /http\:\/\/images\.amazon\.com\/images\/P\/([0-9A-Z]*)\.[0-9]{2}\.LZZZZZZZ\.jpg/) && ($attr->{class} eq "tiny"))
+                if ($attr->{onclick} =~ m|return amz_js_PopWin\('http://www\.amazon\.com/gp/product/images/| )
+                {
+                    #'
+                    $attr->{href} =~ m|/([0-9]+)/|;
+                    $self->{itemIdx} = 0;
+                    $self->{itemsList}[0]->{url} = '/gp/product/' . $1;
+                }
+                elsif ($attr->{href} =~ m|/gp/reader/([0-9]+)/|)
                 {
                     $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{url} = '/exec/obidos/ASIN/' . $1;
+                    $self->{itemsList}[0]->{url} = '/gp/product/' . $1;
                 }
             }
             return;
@@ -244,6 +251,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $html =~ s|([^>])</li>|$1\n|gm;
             $html =~ s|<br ?/?>|\n|g;
             $self->{insideDesc} = 0;
+            $self->{insidePublisher} = 0;
+            $self->{insideLanguage} = 0;
+            $self->{insideSerie} = 0;
+            $self->{insidePages} = 0;
+            $self->{insideIsbn} = 0;
         }
         
         $self->{parsingEnded} = 0;

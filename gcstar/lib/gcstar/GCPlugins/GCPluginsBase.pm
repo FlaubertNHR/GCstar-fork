@@ -77,6 +77,7 @@ use utf8;
         $word =~ s/%20/+/g;
 
         $self->{loadedUrl} = $self->getSearchUrl($word);
+#        print "Loading ",$self->{loadedUrl},"\n";
         my $html = $self->loadPage($self->{loadedUrl});
         $self->{parsingList} = 1;
         $html = $self->preProcess($html);
@@ -159,6 +160,7 @@ use utf8;
 
         my $idx = $self->{wantedIdx};
         my $url = $self->getItemUrl($self->{itemsList}[$idx]->{url});
+#        print "Getting ",$url,"\n";
         $self->loadUrl($url);
         
         return $self->{curInfo};
