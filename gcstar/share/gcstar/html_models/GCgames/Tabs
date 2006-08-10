@@ -193,6 +193,7 @@ td.desc p {
 </style>
 [JS_START]
 <script type="text/javascript">
+<!--
  function showMe(cssClass, objectId)
  {
   divs = document.getElementById('item'+objectId).getElementsByTagName("div")
@@ -216,6 +217,7 @@ td.desc p {
    }
   }
  }
+-->
 </script>
 [JS_END]
 </head>
@@ -252,9 +254,9 @@ td.desc p {
  <div class="description">
   <h3[JS_START] onclick="showMe('description', $$IDX$$)"[JS_END]>$$GAMEDESCRIPTION_LABEL$$</h3>
   <table>
-   <tr><td><a href="$$SCREENSHOT1$$"><img height="100" src="$$SCREENSHOT1$$" /></a></td>
-   <td><a href="$$SCREENSHOT2$$"><img height="100" src="$$SCREENSHOT2$$" /></a></td></tr>
-   <tr><td colspan="2" class="desc"><p>$$DESCRIPTION$$<p></td></tr>
+   <tr><td><a href="$$SCREENSHOT1$$"><img height="100" src="$$SCREENSHOT1$$" alt="$$SCREENSHOT1_LABEL$$" /></a></td>
+   <td><a href="$$SCREENSHOT2$$"><img height="100" src="$$SCREENSHOT2$$" alt="$$SCREENSHOT1_LABEL$$" /></a></td></tr>
+   <tr><td colspan="2" class="desc"><p>$$DESCRIPTION$$</p></td></tr>
   </table>
  </div>
  <div class="tips">

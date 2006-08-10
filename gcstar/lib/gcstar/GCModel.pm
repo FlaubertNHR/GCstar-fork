@@ -111,6 +111,7 @@ our $initDefault = 'DefaultNewItem';
             print "Could not save collection description in $file\n";
             return 0;
         }
+        binmode(DATA, ':utf8');
         print DATA $self->toString('collection', 1);
         close DATA;
         $self->{isInline} = 0;
@@ -687,7 +688,8 @@ our $initDefault = 'DefaultNewItem';
         my @result;
         foreach (@{$self->{fieldsNames}})
         {
-            push @result, $_ if $self->{fieldsInfo}->{$_}->{group};
+            push @result, $_ if $self->{fieldsInfo}->{$_}->{group}
+                             && $self->{fieldsInfo}->{$_}->{label};
         }
         return \@result;
     }
@@ -707,6 +709,7 @@ our $initDefault = 'DefaultNewItem';
         foreach (@{$self->{fieldsNames}})
         {
             my $info = $self->{fieldsInfo}->{$_};
+            next if ! $info->{label};
             my $group = $info->{group};
             push @{$groups{$group}}, {
                 id => $_,
@@ -1112,7 +1115,8 @@ use Gtk2;
 
         $self->clearForm;
         $self->{params}->{group}->setValues([]);
-        @{$self->{fieldsList}->{data}} = ();
+        $self->{currentField} = -1;
+        $self->{fieldsList}->get_model->clear;
         $self->{maxId} = 0;
         my $i = -1;
         if ($fields)
@@ -1121,6 +1125,10 @@ use Gtk2;
             {
                 $self->setSensitive(1);
                 $self->checkFieldType;
+            }
+            else
+            {
+                $self->setSensitive(0);
             }
             $self->{idToLabel} = {};
             foreach (@{$self->{fields}})

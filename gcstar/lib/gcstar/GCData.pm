@@ -638,10 +638,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my ($self, $info) = @_;
         $self->{panel}->show if ! $self->{nbItems};
 
-        $self->{maxId}++;
-        
+        $self->{maxId}++;        
         my $currentId = $self->{maxId};
-
         $self->{itemArray}[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $currentId;
         
         for my $field (@{$self->{model}->{fieldsNames}})

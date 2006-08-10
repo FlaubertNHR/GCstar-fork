@@ -1216,6 +1216,7 @@ use Gtk2;
         $dialog->initFilters($self->{model}->{filters});
         if ($dialog->show)
         {
+            $self->markAsUpdated;
             my $file;
             ($self->{model}->{collection}->{description}, $self->{model}->{collection}->{name}, $file)
              = $dialog->getName;

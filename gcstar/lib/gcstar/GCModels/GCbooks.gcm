@@ -6,7 +6,7 @@
 		 <image>no.png</image>
 	</defaults>
 		<fields>
-			<id>isbn</id>
+			<id>id</id>
 			<title>title</title>
 			<cover>cover</cover>
 			<url>web</url>
@@ -30,6 +30,7 @@
 	</random>
 
 	<fields lending="true">
+		<field group="Main" init="" label="" type="number" value="id" imported="false"/>
 		<field group="Main" init="" label="Isbn" max="" min="" step="" type="number" value="isbn" imported="true"/>
 		<field group="Main" init="NewItem" label="Title" type="short text" value="title" imported="true" />
 		<field group="Main" init="" label="Cover" type="image" value="cover" default="view" imported="true" />
@@ -38,8 +39,8 @@
 		<field group="Main" init="" label="Publication" type="date" value="publication" imported="true" />
 		<field group="Main" init="" label="Language" type="history text" value="language" imported="true" />
 		<field group="Main" init="" label="Serie" type="history text" value="serie" imported="true" />
-		<field group="Main" init="" label="Edition" type="short text" value="edition" imported="true" />
-		<field group="Main" init="" label="Format" type="history text" value="format" imported="true" />
+		<field group="Details" init="" label="Edition" type="short text" value="edition" imported="true" />
+		<field group="Details" init="" label="Format" type="history text" value="format" imported="true" />
 		<field group="Main" history="true" init="" label="Genre" type="single list" value="genre" imported="true" />
 		<field group="Main" init="" label="Bookdescription" type="long text" value="description" imported="true" />
 		<field group="Main" init="" label="Pages" type="number" value="pages" imported="true" />
