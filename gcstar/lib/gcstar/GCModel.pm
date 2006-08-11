@@ -625,8 +625,8 @@ our $initDefault = 'DefaultNewItem';
     {
         my $self = shift;
         my $description = $self->{collection}->{description} ? 
-        $self->{collection}->{description} : $self->getDisplayedText('Description');
-        return $description eq 'Description' ? $self->getName : $description;
+        $self->{collection}->{description} : $self->getDisplayedText('CollectionDescription');
+        return $description eq 'CollectionDescription' ? $self->getName : $description;
     }
 
     sub getDisplayedText

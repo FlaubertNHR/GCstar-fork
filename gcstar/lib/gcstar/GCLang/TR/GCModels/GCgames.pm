@@ -31,7 +31,7 @@
 
     our %lang = (
 
-        Description => 'Oyun Koleksiyonu',
+        CollectionDescription => 'Oyun Koleksiyonu',
         Items => 'Oyunlar',
         NewItem => 'Yeni Oyun',
         
@@ -45,7 +45,7 @@
         Box => 'Kapak Resmi',
         Rating => 'Puan',
         Completion => 'Tamamlanma (%)',
-        Gamedescription => 'Bilgi',
+        Description => 'Bilgi',
         Codes => 'Kodlar',
         Code => 'Kod',
         Effect => 'Etki',

@@ -86,7 +86,7 @@
 				imported="true"/>
 		<field value="description"
 				type="long text"
-				label="Gamedescription"
+				label="Description"
 				init=""
 				group="info"
 				imported="true"/>

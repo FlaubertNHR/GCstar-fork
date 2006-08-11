@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        Description => 'Books collection',
+        CollectionDescription => 'Books collection',
         Items => 'Books',
         NewItem => 'New book',
     

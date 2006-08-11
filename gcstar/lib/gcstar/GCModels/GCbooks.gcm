@@ -42,7 +42,7 @@
 		<field group="Details" init="" label="Edition" type="short text" value="edition" imported="true" />
 		<field group="Details" init="" label="Format" type="history text" value="format" imported="true" />
 		<field group="Main" history="true" init="" label="Genre" type="single list" value="genre" imported="true" />
-		<field group="Main" init="" label="Bookdescription" type="long text" value="description" imported="true" />
+		<field group="Main" init="" label="Description" type="long text" value="description" imported="true" />
 		<field group="Main" init="" label="Pages" type="number" value="pages" imported="true" />
 		<field group="Main" init="" label="Url" type="url" value="web" imported="true" />
 		<field group="Details" init="" label="Read" type="yesno" value="read" />

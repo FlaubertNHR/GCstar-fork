@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        Description => 'Collection de jeux vidéo',
+        CollectionDescription => 'Collection de jeux vidéo',
         Items => 'Jeux',
         NewItem => 'Nouveau jeu',
     
@@ -45,7 +45,7 @@
         Box => 'Boîtier',
         Rating => 'Note',
         Completion => 'Avancement (%)',
-        Gamedescription => 'Description',
+        Description => 'Description',
         Codes => 'Codes',
         Code => 'Code',
         Effect => 'Effet',

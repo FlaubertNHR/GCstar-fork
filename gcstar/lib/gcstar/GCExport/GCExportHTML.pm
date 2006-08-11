@@ -32,6 +32,7 @@ use GCExport::GCExportBase;
 
     use File::Copy;
     use File::Basename;
+    use XML::Simple;
     use base qw(GCExport::GCExportBaseClass);
     use GCUtils 'glob';
 
@@ -90,10 +91,11 @@ use GCExport::GCExportBase;
         my $self = shift;
         $self->{modelsFiles} = '';
 
+        $self->{genericModelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/GCstar';
         $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;
         if ((! $self->{model}->getName) || (! -e $self->{modelsDir}))
         {
-            $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/GCstar';
+            $self->{modelsDir} = $self->{genericModelsDir};
             $self->{genericModels} = 1;
         }
 
@@ -273,6 +275,17 @@ use GCExport::GCExportBase;
         open FILE, $file;
         $model = do { local $/; <FILE> };
         close FILE;
+
+        if ($model =~ /^<metamodel>/)
+        {
+            my $xs = XML::Simple->new;
+            my $meta = $xs->XMLin($model,
+                                  ForceArray => ['field']);
+            open FILE, $self->{genericModelsDir}.'/'.$meta->{model};
+            $model = do { local $/; <FILE> };
+            close FILE;
+            $self->{options}->{fields} = $meta->{fields}->{field};
+        }
 
         if ($self->{options}->{withJs})
         {

@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        Description => 'Katalog Her',
+        CollectionDescription => 'Katalog Her',
         Items => 'Hry',
         NewItem => 'Nová hra',
     
@@ -45,7 +45,7 @@
         Box => 'Obrázek obalu',
         Rating => 'Hodnocení',
         Completion => 'Dokončeno (%)',
-        Gamedescription => 'Popis',
+        Description => 'Popis',
         Codes => 'Cheaty',
         Code => 'Cheat',
         Effect => 'Účel',

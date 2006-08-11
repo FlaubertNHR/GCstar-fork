@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        Description => 'Video games collection',
+        CollectionDescription => 'Video games collection',
         Items => 'Games',
         NewItem => 'New game',
     
@@ -45,7 +45,7 @@
         Box => 'Box picture',
         Rating => 'Rating',
         Completion => 'Completion (%)',
-        Gamedescription => 'Description',
+        Description => 'Description',
         Codes => 'Codes',
         Code => 'Code',
         Effect => 'Effect',

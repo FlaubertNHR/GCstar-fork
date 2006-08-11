@@ -252,7 +252,7 @@ td.desc p {
   </dl>
  </div>
  <div class="description">
-  <h3[JS_START] onclick="showMe('description', $$IDX$$)"[JS_END]>$$GAMEDESCRIPTION_LABEL$$</h3>
+  <h3[JS_START] onclick="showMe('description', $$IDX$$)"[JS_END]>$$DESCRIPTION_LABEL$$</h3>
   <table>
    <tr><td><a href="$$SCREENSHOT1$$"><img height="100" src="$$SCREENSHOT1$$" alt="$$SCREENSHOT1_LABEL$$" /></a></td>
    <td><a href="$$SCREENSHOT2$$"><img height="100" src="$$SCREENSHOT2$$" alt="$$SCREENSHOT1_LABEL$$" /></a></td></tr>
