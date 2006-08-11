@@ -35,13 +35,16 @@ use GCExport::GCExportBase;
     use base qw(GCExport::GCExportBaseClass);
     use GCUtils 'glob';
 
+    our $FieldsList = 'GCSfields';
+    our $GroupsList = 'GCSgroups';
+
     sub new
     {
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         
-        $self->{previousLetter} = ' ';	
+        $self->{genericModels} = 0;
 	
         bless ($self, $class);
         return $self;
@@ -72,13 +75,14 @@ use GCExport::GCExportBase;
     {
         my $self = shift;
         
-        my @models;
-        foreach (glob $ENV{GCS_SHARE_DIR}.'/html_models/GC*')
-        {
-            /.*?(GC\w*)$/;
-            push @models, $1;
-        }
-        return \@models;
+        return [];
+#        my @models;
+#        foreach (glob $ENV{GCS_SHARE_DIR}.'/html_models/GC*')
+#        {
+#            /.*?(GC\w*)$/;
+#            push @models, $1;
+#        }
+#        return \@models;
     }
 
     sub getOptions
@@ -86,15 +90,18 @@ use GCExport::GCExportBase;
         my $self = shift;
         $self->{modelsFiles} = '';
 
-        if ($self->{model}->getName)
+        $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;
+        if ((! $self->{model}->getName) || (! -e $self->{modelsDir}))
         {
-            $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;    
-            foreach (glob $self->{modelsDir}.'/*')
-            {
-                next if ($_ =~ /\/CVS$/) || ($_ =~ /\.png$/);
-                (my $mod = basename($_)) =~ s/_/ /g;
-                $self->{modelsFiles} .= $mod.',';
-            }
+            $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/GCstar';
+            $self->{genericModels} = 1;
+        }
+
+        foreach (glob $self->{modelsDir}.'/*')
+        {
+            next if ($_ =~ /\/CVS$/) || ($_ =~ /\.png$/);
+            (my $mod = basename($_)) =~ s/_/ /g;
+            $self->{modelsFiles} .= $mod.',';
         }
 
         return [
@@ -104,6 +111,7 @@ use GCExport::GCExportBase;
             label => 'FileTemplate',
             default => 'Tian',
             valuesList => $self->{modelsFiles},
+            #changeCallback => sub {$self->checkAutoModel}
             buttonLabel => 'Preview',
             buttonCallback => sub {shift; $self->preview(@_)}
         },
@@ -173,7 +181,8 @@ use GCExport::GCExportBase;
     
     sub wantsFieldsSelection
     {
-        return 0;
+        my $self = shift;
+        return $self->{genericModels};
     }
     
     sub wantsImagesSelection
@@ -212,6 +221,44 @@ use GCExport::GCExportBase;
         }
     }
     
+    sub getValues
+    {
+        my ($self, $values, $filter) = @_;
+        my $needFilter = (length($filter) > 2);
+        my @result;
+        if ($values eq $GroupsList)
+        {
+            # We generate the list of group for the selected fields
+            my %groups;
+            foreach (@{$self->{options}->{fields}})
+            {
+                my $group = $self->{options}->{fieldsInfo}->{$_}->{group};
+                $groups{$group} = 1;
+            }
+            foreach (@{$self->{options}->{model}->{groups}})
+            {
+                my $group = $_->{id};
+                push @result, $group if $groups{$group};
+            }
+        }
+        else
+        {
+            # We could have a group name or a list of fields types
+            my $type;
+            my $group;
+            foreach (@{$self->{options}->{fields}})
+            {
+                $type = $self->{options}->{fieldsInfo}->{$_}->{type};
+                $group = $self->{options}->{fieldsInfo}->{$_}->{group};
+                push @result, $_
+                    if ($type ne 'triple list')
+                    && (($group =~ /^$values$/i) || ($values eq $FieldsList))
+                    && (!$needFilter || ($needFilter && ($filter =~ /$type/)));
+            }
+        }
+        return \@result;        
+    }
+    
     sub preProcess
     {
         my $self =  shift;
@@ -237,6 +284,27 @@ use GCExport::GCExportBase;
             $model =~ s/\[JS_START\].*?\[JS_END\]//gms;
             $model =~ s/(\[NOJS_START\])|(\[NOJS_END\])//gms;
         }
+
+
+        #Loops
+        while ($model =~ m/\[LOOP([0-9]+)?\s+values=([^\s]*?)\s+idx=([^\s]*?)(\s+filter=([^\s]*?))?\]\n?(.*?)\n\s*\[\/LOOP\1\]/gms)
+        {
+            my $loopNumber = $1;
+            my $values = $2;
+            my $index = $3;
+            my $filter = ','.$5.',';
+            my $motif = $6;
+            my $valuesArray = $self->getValues($values, $filter);
+            my $string;
+            foreach my $value(@$valuesArray)
+            {
+                (my $line = $motif) =~ s/$index/\U$value\E/gms;
+                $string .= $line;
+            }
+            $model =~ s/(\n?)\s*\[LOOP$loopNumber\s+values=$values\s+idx=$index(\s+filter=$filter)?\].*?\[\/LOOP$loopNumber\]/$1$string/gms;
+        }
+        $model =~ s/TITLE_FIELD/uc $self->{options}->{model}->{commonFields}->{title}/eg;
+        $model =~ s/COVER_FIELD/uc $self->{options}->{model}->{commonFields}->{cover}/eg;
 
         $model =~ m{
             \[HEADER\]\n?(.*?)\n?\[\/HEADER\].*?

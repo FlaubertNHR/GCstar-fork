@@ -246,6 +246,8 @@ use GCDialogs;
                         push @valuesList, $item;
                     }
                     $widget->setValues(\@valuesList);
+                    $widget->signal_connect('changed' => $option->{changedCallback})
+                        if $option->{changedCallback};
                 }
                 if ($option->{buttonLabel})
                 {
@@ -309,7 +311,7 @@ use GCDialogs;
             my $button = new Gtk2::Button($self->{fieldsButtonLabel});
             $self->{parent}->{tooltips}->set_tip($button,
                                      $self->{fieldsTip});
-            $self->{optionsTable}->attach($button, 0, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
+            $self->{optionsTable}->attach($button, 0, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
             $button->signal_connect('clicked' => sub {
                 $self->{fieldsDialog}->show;
             });

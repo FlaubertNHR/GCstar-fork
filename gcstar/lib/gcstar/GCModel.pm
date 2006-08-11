@@ -28,7 +28,7 @@ use GCPlugins;
 use Storable;
 
 our $modelsSuffix = '.gcm';
-our $autoId = 'GCSAutoId';
+our $autoId = 'gcsautoid';
 our $autoField = 'GCSAuto';
 our $noneField = 'GCSNone';
 our $initDefault = 'DefaultNewItem';
@@ -633,6 +633,8 @@ our $initDefault = 'DefaultNewItem';
     {
         my ($self, $id) = @_;
 
+        return $self->{fieldsInfo}->{lc $id}->{displayed}
+            if $id =~ /^gcsfield/i;
         return $self->{lang}->{$id} if exists $self->{lang}->{$id};
         return $self->{parent}->{lang}->{$id} if exists $self->{parent}->{lang}->{$id};
         return $id;
@@ -1594,7 +1596,7 @@ use Gtk2;
         
         $self->{currentField} = -1;
         $self->{currentFilter} = -1;
-        $self->{fieldsPrefix} = 'GCSField';
+        $self->{fieldsPrefix} = 'gcsfield';
         
         my $hboxCollectionName = new Gtk2::HBox(0,0);
         my $collectionNameLabel = new GCLabel($parent->{lang}->{ModelName});
