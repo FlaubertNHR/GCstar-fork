@@ -181,7 +181,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{inside}->{b})
             {
-                $self->{insideDesc} = 1 if $origtext eq 'Book Description';
+                $self->{insideDesc} = 1 if $origtext eq 'Book Description' 
+                                        || $origtext eq 'Amazon.com';
                 $self->{insidePublisher} = 1 if $origtext =~ /Publisher:/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Language:/;
 				$self->{insideIsbn} = 1 if $origtext =~ /ISBN:/;
