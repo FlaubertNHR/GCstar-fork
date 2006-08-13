@@ -155,7 +155,6 @@ use GCExport::GCExportBase;
     sub encodeImage
     {
         my ($self, $file) = @_;
-
         my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{fileName});
         (my $suffix = $image) =~ s/.*?(\.[^.]*)$/$1/;
         $suffix = '.jpeg' if $suffix eq '.jpg';

@@ -222,10 +222,13 @@ use GCExportImport;
         my $idx = 0;
         foreach $item(@tmpArray)
         {
-            foreach my $pic(@{$self->{model}->{managedImages}})
+            if ($self->{options}->{withPictures})
             {
-                $item->{$pic} = $self->duplicatePicture($item, $pic, $self->{dirName},
-                                                        $item->{$self->{model}->{commonFields}->{title}});
+                foreach my $pic(@{$self->{model}->{managedImages}})
+                {
+                    $item->{$pic} = $self->duplicatePicture($item, $pic, $self->{dirName},
+                                                            $item->{$self->{model}->{commonFields}->{title}});
+                }
             }
 
             $body .= $self->getItem($item, $idx);
