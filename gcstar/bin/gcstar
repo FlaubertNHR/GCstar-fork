@@ -89,7 +89,7 @@ sub usage
 Getopt::Long::Configure ('bundling');
 my ($help, $update, $toBeUpdated, $noProxy) = (0, 0, {}, 0);
 my ($collection, $website, $import, $export) = (undef, undef, undef, undef);
-my ($execute, $title, $output) = (0, '', '');
+my ($execute, $title, $output, $inPrefs, $outPrefs) = (0, '', '', '', '');
 (usage, exit 1) if !GetOptions("h|help" => \$help,
                                "u|update" => \$update,
                                "x|execute" => \$execute,
@@ -102,6 +102,8 @@ my ($execute, $title, $output) = (0, '', '');
                                "n|noproxy" => \$noProxy,
                                "download=s" => \$title,
                                "o|output=s" => \$output,
+                               "importprefs=s" => \$inPrefs,
+                               "exportprefs=s" => \$outPrefs,
                                );
 
 my $atLeastOne = 0;
@@ -144,7 +146,7 @@ elsif ($execute)
     {
         if ($import)
         {
-            $execution->import($ARGV[0]);
+            $execution->import($ARGV[0], $inPrefs);
         }
         else
         {
@@ -154,7 +156,7 @@ elsif ($execute)
     $execution->load($title) if $title;
     if ($export)
     {
-        $execution->export($output);
+        $execution->export($output, $outPrefs);
     }
     else
     {

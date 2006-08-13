@@ -25,6 +25,68 @@ package GCCommandLine;
 use strict;
 
 {
+    package GCPseudoFrame;
+    
+    use GCUtils;
+    
+    sub new
+    {
+        my ($proto, $options, $lang) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = {
+                        options => $options,
+                        imagePrefix => 'gcstar_',
+                        lang => $lang
+                    };
+        bless ($self, $class);
+        
+        return $self;
+    }
+
+    sub getUniqueImageFileName
+    {
+        my ($self, $suffix, $itemTitle, $imagesDir) = @_;
+    
+        $imagesDir ||= $self->{options}->images;
+        $imagesDir =~ s+([^/])$+$1/+;
+        my $imagePrefix;
+        if ($self->{options}->useTitleForPics)
+        {
+            $imagePrefix = GCUtils::getSafeFileName($itemTitle);
+            $imagePrefix .= '_';
+        }
+        else
+        {
+            $imagePrefix = $self->{imagePrefix};
+        }
+
+        if ( ! -e $imagesDir)
+        {
+            mkdir($imagesDir);
+        }
+
+        my $filePrefix = $imagesDir.$imagePrefix;
+        my @tmp_filenames;
+        @tmp_filenames = glob $filePrefix.'*.*';
+        my $sysPrefix = $filePrefix;
+        $sysPrefix =~ s/\\/\\\\/g if ($^O =~ /win32/i);
+        my @numbers = sort {$b <=> $a} map {
+            /$sysPrefix([0-9]*)\./ && $1;
+        } @tmp_filenames;
+        my $mostRecent = $numbers[0] || 0;
+
+        my $picture = $filePrefix.$mostRecent.$suffix;
+
+        while (-e $picture)
+        {
+            $mostRecent++;
+            $picture = $filePrefix.$mostRecent.$suffix;
+        }
+        return $picture;
+    }
+}
+
+{
 
     package GCCommandExecution;
 
@@ -46,10 +108,8 @@ use strict;
 
         GCPlugins::loadPlugins;
         GCExport::loadExporters;
-        $self->{parent} = 
-        {
-            options => $options
-        };
+        $self->{lang} = $GCLang::langs{$options->lang};
+        $self->{parent} = new GCPseudoFrame($options, $self->{lang});
 
         my $modelFactory = new GCModelsCache($self->{parent});
         $self->{model} = $modelFactory->getModel($model);
@@ -79,16 +139,35 @@ use strict;
                 }
             }
             $self->{exporter}->setModel($self->{model});
+            $self->{exporter}->setLangName($options->lang);
+            $self->{exportOptions} = {
+                                         lang => $self->{lang}
+                                     };
+            foreach (@{$self->{exporter}->getOptions})
+            {
+                $self->{exportOptions}->{$_->{name}} = $_->{default};
+            }
         }
 
+        $self->{toBeRemoved} = [];
+
+        $self->{data} = new GCItems($self->{parent});
+
         return $self;
+    }
+    
+    sub DESTROY
+    {
+        my $self = shift;
+        
+        unlink $_ foreach (@{$self->{toBeRemoved}});
     }
     
     sub load
     {
         my ($self, $title) = @_;
         
-        $self->{data} = [];
+        my @data;
         $self->{plugin}->{title} = $title;
         $self->{plugin}->{type} = 'load';
         $self->{plugin}->{urlField} = $self->{model}->{commonFields}->{url};
@@ -105,9 +184,9 @@ use strict;
             {
                 $info->{$_} = $self->downloadPicture($info->{$_});
             }
-            push @{$self->{data}}, $info;
+            push @data, $info;
         }
-        
+        $self->{data}->{itemArray} = \@data;
     }
     
     sub open
@@ -122,19 +201,22 @@ use strict;
     
     sub export
     {
-        my ($self, $output) = @_;
+        my ($self, $output, $prefs) = @_;
         my $tmpFile;
         (undef, $tmpFile) = tmpnam;
 
-        my $exportOptions = {};
-        $exportOptions->{withPictures} = 0;
-        $exportOptions->{file} = $tmpFile;
-        $exportOptions->{collection} = $tmpFile;
-        $exportOptions->{items} = $self->{data};
-        $exportOptions->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/no.jpg';
-        $self->{exporter}->process($exportOptions);
+        $self->{exportOptions}->{parent} = $self->{parent};
+        $self->{exportOptions}->{originalList} = $self->{data};
+        $self->{exportOptions}->{withPictures} = 1;
+        $self->{exportOptions}->{file} = $tmpFile;
+        $self->{exportOptions}->{collection} = $tmpFile;
+        $self->{exportOptions}->{items} = $self->{data}->{itemArray};
+        $self->{exportOptions}->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/no.jpg';
+        $self->parsePrefs($prefs, $self->{exportOptions});
 
-        open IN, $tmpFile;
+        $self->{exporter}->process($self->{exportOptions});
+
+        open IN, $self->{exportOptions}->{file};
         if ($output)
         {
             open OUT, ">$output";
@@ -145,9 +227,8 @@ use strict;
         {
             print $_ while (<IN>);
         }
-        close $tmpFile;
-        unlink $tmpFile;
-        
+        close $self->{exportOptions}->{file};
+        unlink $self->{exportOptions}->{file};
     }
 
     sub downloadPicture
@@ -162,7 +243,23 @@ use strict;
         $browser->proxy(['http'], $self->{parent}->{options}->proxy);
         $browser->agent($self->{agent});
         $browser->get($pictureUrl, ':content_file' => $picture);
+        push @{$self->{toBeRemoved}}, $picture;
         return $picture;
+    }
+    
+    sub parsePrefs
+    {
+        my ($self, $prefs, $cont) = @_;
+        
+        foreach (split /,/, $prefs)
+        {
+            my @option = split /=>/, $_;
+            $option[0] =~ s/^\s*//g;
+            $option[0] =~ s/\s*$//g;
+            $option[1] =~ s/^\s*//g;
+            $option[1] =~ s/\s*$//g;
+            $cont->{$option[0]} = $option[1];
+        }
     }
 }
 
