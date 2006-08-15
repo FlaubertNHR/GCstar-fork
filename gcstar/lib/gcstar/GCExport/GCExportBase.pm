@@ -130,7 +130,7 @@ use GCExportImport;
             $newPic = GCUtils::getDisplayedImage($orig,
                                                  $self->{options}->{defaultImage},
                                                  $self->{original});
-
+            print "New is $newPic\n";
             if ($newPic eq $self->{options}->{defaultImage})
             {
                 $newPic = $self->{defaultImage};
@@ -150,6 +150,7 @@ use GCExportImport;
         {
             $newPic = basename($dir).'/'.basename($self->{options}->{defaultImage});
         }
+        print "Returning $newPic\n";
         return $newPic;
     }
     

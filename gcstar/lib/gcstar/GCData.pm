@@ -1013,7 +1013,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 		    $self->{panel}->hide;
 		}
 		
-        $self->{parent}->{menubar}->refreshFilters;
+        $self->{parent}->refreshFilters;
 		
         $self->reloadList($splash, $fullProgress) unless $noReload;
         

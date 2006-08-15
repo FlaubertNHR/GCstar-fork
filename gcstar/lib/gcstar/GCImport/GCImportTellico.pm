@@ -108,7 +108,10 @@ use GCImport::GCImportBase;
     	# X is for XML
     	$self->{type} = ($file =~ m/tc$/) ? 'T' : 'X';
     	#Then we test to be sure
-    	$self->{zip} = Archive::Zip->new($file);
+    	eval
+    	{
+    	   $self->{zip} = Archive::Zip->new($file);
+    	};
     	
         #First we uncompress file
         if (($self->{type} eq 'T') && ($self->{zip}))
@@ -117,6 +120,7 @@ use GCImport::GCImportBase;
         }
         else
         {
+            $self->{type} = 'X';
             open XML, $file;
             $xml = do {local $/; <XML>};
             close XML;
@@ -198,44 +202,59 @@ use GCImport::GCImportBase;
             $result{age} = 17;
         }
         $result{genre} = {'line' => []};
-        for my $genre(@{$entry->{genres}->[0]->{genre}})
+        if ($entry->{genres}->[0])
         {
-            push @{$result{genre}->{line}}, {'col' => [$genre]};
+            for my $genre(@{$entry->{genres}->[0]->{genre}})
+            {
+                push @{$result{genre}->{line}}, {'col' => [$genre]};
+            }
         }
-        for my $country(@{$entry->{nationalitys}->[0]->{nationality}})
+        if ($entry->{nationalitys}->[0])
         {
-            $result{country} .= $country.', ';
+            for my $country(@{$entry->{nationalitys}->[0]->{nationality}})
+            {
+                $result{country} .= $country.', ';
+            }
         }
         $result{country} =~ s/, $//;
     
         $result{video} = $entry->{format}->[0];
-    
-        for my $cast(@{$entry->{casts}->[0]->{cast}})
+        if ($entry->{casts}->[0])
         {
-            $result{actors} .= $cast->{column}->[0];
-            $result{actors} .= ' ('.$cast->{column}->[1].')' if $cast->{column}->[1];
-            $result{actors} .= ', ';
+            for my $cast(@{$entry->{casts}->[0]->{cast}})
+            {
+                $result{actors} .= $cast->{column}->[0];
+                $result{actors} .= ' ('.$cast->{column}->[1].')' if $cast->{column}->[1];
+                $result{actors} .= ', ';
+            }
         }
         $result{actors} =~ s/, $//;
     
-        for my $director(@{$entry->{directors}->[0]->{director}})
+        if ($entry->{directors}->[0])
         {
-            $result{director} .= $director.', ';
+            for my $director(@{$entry->{directors}->[0]->{director}})
+            {
+                $result{director} .= $director.', ';
+            }
         }
         $result{director} =~ s/, $//;
         
         $result{audio} = {'line' => []};
-        for my $language(@{$entry->{languages}->[0]->{language}})
+        if ($entry->{languages}->[0])
         {
-            push @{$result{audio}->{line}}, {'col' => [$language]};
+            for my $language(@{$entry->{languages}->[0]->{language}})
+            {
+                push @{$result{audio}->{line}}, {'col' => [$language]};
+            }
         }
-
         $result{subt} = {'line' => []};
-        for my $subtitle(@{$entry->{subtitles}->[0]->{subtitle}})
+        if ($entry->{subtitles}->[0])
         {
-            push @{$result{subt}->{line}}, {'col' => [$subtitle]};
-        }
-    
+            for my $subtitle(@{$entry->{subtitles}->[0]->{subtitle}})
+            {
+                push @{$result{subt}->{line}}, {'col' => [$subtitle]};
+            }
+        }    
         $result{time} = $entry->{'running-time'}->[0];
         $result{synopsis} = $entry->{plot}->[0];
         $result{synopsis} =~ s{(<|&lt;)br/>}{\n}g;
@@ -287,11 +306,11 @@ use GCImport::GCImportBase;
         {
             (my $suffix = $imageId) =~ s/.*?(\.[^.]*)$/$1/;
             my $fileName = $self->{options}->{parent}->getUniqueImageFileName($suffix, $title);
-            if ((exists $collection->{images}->{image}->{$imageId}) &&
-                (exists $collection->{images}->{image}->{$imageId}->{content}))
+            if ((exists $collection->{images}->[0]->{image}->{$imageId}) &&
+                (exists $collection->{images}->[0]->{image}->{$imageId}->{content}))
             {
                 # Picture is embedded
-                my $data = MIME::Base64::decode_base64($collection->{images}->{image}->{$imageId}->{content});
+                my $data = MIME::Base64::decode_base64($collection->{images}->[0]->{image}->{$imageId}->{content});
                 open PIC, ">$fileName";
                 print PIC $data;
                 close PIC;

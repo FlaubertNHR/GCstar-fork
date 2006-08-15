@@ -86,11 +86,9 @@ use GCExport::GCExportBase;
 #        return \@models;
     }
 
-    sub getOptions
+    sub setModelsDir
     {
         my $self = shift;
-        $self->{modelsFiles} = '';
-
         $self->{genericModelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/GCstar';
         $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;
         if ((! $self->{model}->getName) || (! -e $self->{modelsDir}))
@@ -98,6 +96,14 @@ use GCExport::GCExportBase;
             $self->{modelsDir} = $self->{genericModelsDir};
             $self->{genericModels} = 1;
         }
+    }
+
+    sub getOptions
+    {
+        my $self = shift;
+        $self->{modelsFiles} = '';
+
+        $self->setModelsDir;
 
         foreach (glob $self->{modelsDir}.'/*')
         {
@@ -108,7 +114,7 @@ use GCExport::GCExportBase;
 
         return [
         {
-            name => 'fileExport',
+            name => 'template',
             type => 'options',
             label => 'FileTemplate',
             default => 'Tian',
@@ -126,7 +132,7 @@ use GCExport::GCExportBase;
         },
 	    
     	{
-            name => 'height_img',
+            name => 'imgHeight',
             type => 'number',
             label => 'HeightImg',
             default => 160,
@@ -237,7 +243,7 @@ use GCExport::GCExportBase;
                 my $group = $self->{options}->{fieldsInfo}->{$_}->{group};
                 $groups{$group} = 1;
             }
-            foreach (@{$self->{options}->{model}->{groups}})
+            foreach (@{$self->{model}->{groups}})
             {
                 my $group = $_->{id};
                 push @result, $group if $groups{$group};
@@ -265,13 +271,13 @@ use GCExport::GCExportBase;
     {
         my $self =  shift;
 	
-        $self->{options}->{fileExport} =~ s/ /_/;
+        $self->setModelsDir;
+        $self->{options}->{template} =~ s/ /_/;
 	
         my $model;
-        my $file = $self->{modelsDir}.'/'.$self->{options}->{fileExport};
+        my $file = $self->{modelsDir}.'/'.$self->{options}->{template};
         $file =~ s/"//g;
         #"
-
         open FILE, $file;
         $model = do { local $/; <FILE> };
         close FILE;
@@ -316,8 +322,8 @@ use GCExport::GCExportBase;
             }
             $model =~ s/(\n?)\s*\[LOOP$loopNumber\s+values=$values\s+idx=$index(\s+filter=$filter)?\].*?\[\/LOOP$loopNumber\]/$1$string/gms;
         }
-        $model =~ s/TITLE_FIELD/uc $self->{options}->{model}->{commonFields}->{title}/eg;
-        $model =~ s/COVER_FIELD/uc $self->{options}->{model}->{commonFields}->{cover}/eg;
+        $model =~ s/TITLE_FIELD/uc $self->{model}->{commonFields}->{title}/eg;
+        $model =~ s/COVER_FIELD/uc $self->{model}->{commonFields}->{cover}/eg;
 
         $model =~ m{
             \[HEADER\]\n?(.*?)\n?\[\/HEADER\].*?
@@ -378,7 +384,6 @@ use GCExport::GCExportBase;
     sub getItem
     {
         my ($self, $item, $idx) = @_;
-
         my $total = $self->{total};
         my $result = $self->{item};
 
@@ -394,7 +399,7 @@ use GCExport::GCExportBase;
 
         #Fields that need a special process
         $result =~ s/\$\$LENDDATE\$\$/$item->{lendDate}/g;
-        $result =~ s/\$\$HEIGHT_PIC\$\$/$self->{options}->{height_img}/g;
+        $result =~ s/\$\$HEIGHT_PIC\$\$/$self->{options}->{imgHeight}/g;
 
         #Free text
         (my $synopsis = $item->{synopsis}) =~ s/[\r\n]/<br \/>/g;
@@ -436,7 +441,6 @@ use GCExport::GCExportBase;
         #Other fields
         #$result =~ s/\$\$([A-Z_]*)\$\$/$item->{lc $1}/eg;
         $result =~ s/\$\$([A-Z0-9_]*)\$\$/$self->transformData($item, lc $1, 0)/eg;
-
         return $result."\n";
     }
 

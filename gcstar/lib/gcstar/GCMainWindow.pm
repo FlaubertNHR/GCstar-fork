@@ -607,7 +607,7 @@ use Gtk2;
         my ($self, $path, $file) = @_;
 
         return '' if !$path;
-        $file = $self->{options}->file if !$file;
+        $file ||= $self->{options}->file;
         $path = GCUtils::getDisplayedImage($path, '', $file);
         my $dir = undef;
         $dir = dirname($file) if $file;
@@ -997,6 +997,12 @@ use Gtk2;
         $self->set_title($self->{windowTitle});
         $self->{menubar}->setSaveActive(0);
         $self->{toolbar}->setSaveActive(0);
+    }
+
+    sub refreshFilters
+    {
+        my $self = shift;
+        $self->{menubar}->refreshFilters;
     }
 
     sub setWaitCursor

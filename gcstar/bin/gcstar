@@ -141,7 +141,8 @@ elsif ($execute)
                                            $collection,
                                            $website,
                                            $import,
-                                           $export);
+                                           $export,
+                                           $output);
     if ($ARGV[0])
     {
         if ($import)
@@ -150,17 +151,17 @@ elsif ($execute)
         }
         else
         {
-            $execution->load($ARGV[0]);
+            $execution->open($ARGV[0]);
         }
     }
     $execution->load($title) if $title;
     if ($export)
     {
-        $execution->export($output, $outPrefs);
+        $execution->export($outPrefs);
     }
     else
     {
-        $execution->save($output);
+        $execution->save;
     }
     exit 0;
 }

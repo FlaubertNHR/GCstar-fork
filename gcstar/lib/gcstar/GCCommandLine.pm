@@ -27,22 +27,41 @@ use strict;
 {
     package GCPseudoFrame;
     
+    use File::Basename;
     use GCUtils;
     
     sub new
     {
-        my ($proto, $options, $lang) = @_;
+        my ($proto, $parent, $options, $lang) = @_;
         my $class = ref($proto) || $proto;
         my $self  = {
                         options => $options,
                         imagePrefix => 'gcstar_',
-                        lang => $lang
+                        lang => $lang,
+                        parent => $parent,
                     };
         bless ($self, $class);
         
         return $self;
     }
 
+    sub setCurrentModel
+    {
+        my ($self, $model) = @_;
+        
+        $self->{parent}->setModel($model);
+    }
+
+    sub refreshFilters
+    {
+    }
+    
+    sub transformTitle
+    {
+        my ($self, $title) = @_;
+        return $title;
+    }
+    
     sub getUniqueImageFileName
     {
         my ($self, $suffix, $itemTitle, $imagesDir) = @_;
@@ -84,6 +103,20 @@ use strict;
         }
         return $picture;
     }
+
+    sub transformPicturePath
+    {
+        my ($self, $path, $file) = @_;
+
+        return '' if !$path;
+        $file ||= $self->{parent}->{file};
+        $path = GCUtils::getDisplayedImage($path, '', $file);
+        my $dir = undef;
+        $dir = dirname($file) if $file;
+        return File::Spec->rel2abs($path,$dir)
+            if !$self->{options}->useRelativePaths;
+        return File::Spec->abs2rel($path,$dir);
+    }
 }
 
 {
@@ -101,35 +134,41 @@ use strict;
 
     sub new
     {
-        my ($proto, $options, $model, $plugin, $import, $export) = @_;
+        my ($proto, $options, $model, $plugin, $import, $export, $output) = @_;
         my $class = ref($proto) || $proto;
         my $self  = {};
         bless ($self, $class);
 
         GCPlugins::loadPlugins;
-        GCExport::loadExporters;
         $self->{lang} = $GCLang::langs{$options->lang};
-        $self->{parent} = new GCPseudoFrame($options, $self->{lang});
+        $self->{parent} = new GCPseudoFrame($self, $options, $self->{lang});
 
-        my $modelFactory = new GCModelsCache($self->{parent});
-        $self->{model} = $modelFactory->getModel($model);
+        $self->{modelFactory} = new GCModelsCache($self->{parent});
+        $self->{model} = $self->{modelFactory}->getModel($model);
 
         $self->{plugin} = $pluginsMap{$model}->{$plugin};
 
         if ($import)
         {
+            GCImport::loadImporters;
             foreach (@importersArray)
             {
-                if ($_->getName eq $import)
+                if ($_->getName =~ /$import/)
                 {
                     $self->{importer} = $_;
                     last;
                 }
             }
             $self->{importer}->setModel($self->{model});
+            $self->{importOptions} = {};
+            foreach (@{$self->{importer}->getOptions})
+            {
+                $self->{importOptions}->{$_->{name}} = $_->{default};
+            }
         }
         if ($export)
         {
+            GCExport::loadExporters;
             foreach (@exportersArray)
             {
                 if ($_->getName eq $export)
@@ -148,6 +187,15 @@ use strict;
                 $self->{exportOptions}->{$_->{name}} = $_->{default};
             }
         }
+        
+        $self->{file} = $output;
+        $self->{useStdOut} = 0;
+        if (!$output)
+        {
+            (undef, $self->{file}) = tmpnam;
+            $self->{useStdOut} = 1;
+        }
+
 
         $self->{toBeRemoved} = [];
 
@@ -163,10 +211,20 @@ use strict;
         unlink $_ foreach (@{$self->{toBeRemoved}});
     }
     
+    sub setModel
+    {
+        my ($self, $model) = @_;
+        
+        $self->{model} = $self->{modelFactory}->getModel($model);
+        $self->{exporter}->setModel($self->{model})
+            if $self->{exporter};
+        $self->{importer}->setModel($self->{model})
+            if $self->{importer};
+    }
+    
     sub load
     {
         my ($self, $title) = @_;
-        
         my @data;
         $self->{plugin}->{title} = $title;
         $self->{plugin}->{type} = 'load';
@@ -192,49 +250,59 @@ use strict;
     sub open
     {
         my ($self, $file) = @_;
+        $self->{data}->load($file, undef, undef, 1);
     }
 
     sub import
     {
-        my ($self, $file) = @_;
+        my ($self, $file, $prefs) = @_;
+
+        $self->{importOptions}->{parent} = $self->{parent};
+        $self->{importOptions}->{file} = $file;
+#        $self->{importOptions}->{collection} = $file;
+#        $self->{importOptions}->{fieldsInfo} = $self->{model}->{fieldsInfo};
+#        $self->{importOptions}->{items} = $self->{data}->{itemArray};
+#        $self->{importOptions}->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/no.jpg';
+        $self->parsePrefs($prefs, $self->{importOptions});
+        $self->{importer}->{options} = $self->{importOptions};
+        $self->{data}->{itemArray} = $self->{importer}->getItemsArray($file);
+        $self->setModel($self->{importer}->getModelName);
+        $self->{data}->{model} = $self->{model}
+            if $self->{data};
     }
     
     sub export
     {
-        my ($self, $output, $prefs) = @_;
-        my $tmpFile;
-        (undef, $tmpFile) = tmpnam;
+        my ($self, $prefs) = @_;
 
         $self->{exportOptions}->{parent} = $self->{parent};
         $self->{exportOptions}->{originalList} = $self->{data};
         $self->{exportOptions}->{withPictures} = 1;
-        $self->{exportOptions}->{file} = $tmpFile;
-        $self->{exportOptions}->{collection} = $tmpFile;
+        $self->{exportOptions}->{file} = $self->{file};
+        $self->{exportOptions}->{collection} = $self->{file};
+        $self->{exportOptions}->{fieldsInfo} = $self->{model}->{fieldsInfo};
         $self->{exportOptions}->{items} = $self->{data}->{itemArray};
-        $self->{exportOptions}->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/no.jpg';
+        $self->{exportOptions}->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/no.png';
         $self->parsePrefs($prefs, $self->{exportOptions});
+        $self->{data}->{model} = $self->{model}
+            if $self->{data};
 
         $self->{exporter}->process($self->{exportOptions});
 
         open IN, $self->{exportOptions}->{file};
-        if ($output)
-        {
-            open OUT, ">$output";
-            print OUT $_ while (<IN>);
-            close OUT;
-        }
-        else
+        if ($self->{useStdOut})
         {
             print $_ while (<IN>);
         }
         close $self->{exportOptions}->{file};
-        unlink $self->{exportOptions}->{file};
+        unlink $self->{exportOptions}->{file} if $self->{useStdOut};
     }
 
     sub downloadPicture
     {
         my ($self, $pictureUrl) = @_;
     
+        return '' if ! $pictureUrl;
         my ($name,$path,$suffix) = fileparse($pictureUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
         (undef, my $picture) = tmpnam;
         $picture .= $suffix;
@@ -242,6 +310,7 @@ use strict;
         my $browser = LWP::UserAgent->new;
         $browser->proxy(['http'], $self->{parent}->{options}->proxy);
         $browser->agent($self->{agent});
+        print "Downloading $pictureUrl in $picture\n";
         $browser->get($pictureUrl, ':content_file' => $picture);
         push @{$self->{toBeRemoved}}, $picture;
         return $picture;
