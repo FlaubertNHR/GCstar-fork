@@ -310,7 +310,6 @@ use strict;
         my $browser = LWP::UserAgent->new;
         $browser->proxy(['http'], $self->{parent}->{options}->proxy);
         $browser->agent($self->{agent});
-        print "Downloading $pictureUrl in $picture\n";
         $browser->get($pictureUrl, ':content_file' => $picture);
         push @{$self->{toBeRemoved}}, $picture;
         return $picture;
