@@ -89,7 +89,7 @@ sub usage
 Getopt::Long::Configure ('bundling');
 my ($help, $update, $toBeUpdated, $noProxy) = (0, 0, {}, 0);
 my ($collection, $website, $import, $export) = (undef, undef, undef, undef);
-my ($execute, $title, $output, $inPrefs, $outPrefs) = (0, '', '', '', '');
+my ($execute, $title, $output, $inPrefs, $outPrefs, $fields) = (0, '', '', '', '', '');
 (usage, exit 1) if !GetOptions("h|help" => \$help,
                                "u|update" => \$update,
                                "x|execute" => \$execute,
@@ -104,6 +104,7 @@ my ($execute, $title, $output, $inPrefs, $outPrefs) = (0, '', '', '', '');
                                "o|output=s" => \$output,
                                "importprefs=s" => \$inPrefs,
                                "exportprefs=s" => \$outPrefs,
+                               "f|fields=s" => \$fields,
                                );
 
 my $atLeastOne = 0;
@@ -154,6 +155,7 @@ elsif ($execute)
             $execution->open($ARGV[0]);
         }
     }
+    $execution->setFields($fields) if $fields;
     $execution->load($title) if $title;
     if ($export)
     {

@@ -222,6 +222,21 @@ use strict;
             if $self->{importer};
     }
     
+    sub setFields
+    {
+        my ($self, $fieldsFile) = @_;
+
+        $self->{fields} = [];        
+        open FIELDS, '<'.$fieldsFile;
+        my $model = <FIELDS>;
+        chop $model;
+        while (<FIELDS>)
+        {
+            chop;
+            push @{$self->{fields}}, $_;
+        }
+    }
+    
     sub load
     {
         my ($self, $title) = @_;
@@ -259,10 +274,7 @@ use strict;
 
         $self->{importOptions}->{parent} = $self->{parent};
         $self->{importOptions}->{file} = $file;
-#        $self->{importOptions}->{collection} = $file;
-#        $self->{importOptions}->{fieldsInfo} = $self->{model}->{fieldsInfo};
-#        $self->{importOptions}->{items} = $self->{data}->{itemArray};
-#        $self->{importOptions}->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/no.jpg';
+        $self->{importOptions}->{fields} = $self->{fields};
         $self->parsePrefs($prefs, $self->{importOptions});
         $self->{importer}->{options} = $self->{importOptions};
         $self->{data}->{itemArray} = $self->{importer}->getItemsArray($file);
@@ -276,6 +288,7 @@ use strict;
         my ($self, $prefs) = @_;
 
         $self->{exportOptions}->{parent} = $self->{parent};
+        $self->{exportOptions}->{fields} = $self->{fields};
         $self->{exportOptions}->{originalList} = $self->{data};
         $self->{exportOptions}->{withPictures} = 1;
         $self->{exportOptions}->{file} = $self->{file};

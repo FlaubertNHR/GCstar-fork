@@ -132,7 +132,6 @@ use GCExport::GCExportBase;
     {
         my ($self, $item, $number) = @_;
         my $result;
-
         foreach (@{$self->{options}->{fields}})
         {
             my $value = $item->{$_};
