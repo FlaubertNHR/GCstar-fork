@@ -57,6 +57,8 @@
         General => 'Fiche',
         Details => 'Détails',
 
+        ReadNo => 'Not read',
+        ReadYes => 'Read',
      );
 }
 

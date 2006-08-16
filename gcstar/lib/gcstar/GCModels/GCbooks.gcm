@@ -3,8 +3,8 @@
 
 	<options>
 		<defaults>
-		 <image>no.png</image>
-	</defaults>
+			<image>no.png</image>
+		</defaults>
 		<fields>
 			<id>id</id>
 			<title>title</title>
@@ -18,6 +18,10 @@
 				<field>edition</field>
 			</results>
 		</fields>
+		<values id="read">
+			<value displayed="ReadNo">0</value>
+			<value displayed="ReadYes">1</value>
+		</values>
 	</options>
 
 	<groups>
@@ -142,5 +146,68 @@
 				<item expand="true" for="deleteButton" type="special" />
 			</item>
 		</panel>
-	</panels>
+
+			<panel name="readonly" label="PanelReadOnly" editable="false">
+			<item type="table" rows="2" cols="3">
+				<item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
+				<item type="box" row="1" col="0" width="100" expand="false" style="page"/>
+				<item type="value" for="authors" flat="true" style="subheader" row="1" col="1" expand="true"/>
+				<item type="box" row="1" col="2" width="100" expand="false" style="box">
+					<item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
+					<item type="value" for="read" style="box" nomargin="true" values="read"/>
+				</item>
+			</item>
+			<item type="line">
+				<item type="box" width="150" style="page">
+					<item type="value" for="cover" width="140"/>
+				</item>
+				<item type="box" expand="true">
+					<item type="table" rows="6" cols="2" expand="true">
+						<item type="label" for="publication" row="0" col="0"/>
+						<item type="value" for="publication" row="0" col="1" expand="true"/>
+						<item type="label" for="publisher" row="1" col="0"/>
+						<item type="value" for="publisher" row="1" col="1" expand="true"/>
+						<item type="label" for="serie" row="2" col="0"/>
+						<item type="value" for="serie" row="2" col="1" expand="true"/>
+						<item type="label" for="language" row="3" col="0"/>
+						<item type="value" for="language" row="3" col="1" expand="true"/>
+						<item type="label" for="pages" row="4" col="0"/>
+						<item type="value" for="pages" row="4" col="1" expand="true"/>
+						<item type="label" for="genre" row="5" col="0"/>
+						<item type="value" for="genre" flat="true" row="5" col="1" expand="true"/>
+					</item>
+				</item>
+			</item>
+			<item type="value" for="description" height="5em"/>
+			<item type="expander" title="Details">
+				<item cols="4" expand="true" rows="5" type="table">
+					<item col="0" for="edition" row="0" type="label" />
+					<item col="1" for="edition" row="0" type="value" />
+					<item col="0" for="format" row="1" type="label" />
+					<item col="1" for="format" row="1" type="value" />
+					<item col="0" for="location" row="2" type="label" />
+					<item col="1" for="location" row="2" type="value" />
+					<item col="0" for="acquisition" row="3" type="label" />
+					<item col="1" for="acquisition" row="3" type="value" />
+					<item col="0" for="comments" row="4" type="label" />
+					<item col="1" expand="true" height="5em" for="comments" row="4" type="value" />
+				</item>
+			</item>
+			<item type="expander" title="PanelLending">
+				<item type="table" rows="4" cols="2" expand="true">
+					<item type="label" for="borrower" row="0" col="0"/>
+					<item type="value" for="borrower" row="0" col="1" expand="true"/>
+					<item type="label" for="lendDate" row="1" col="0"/>
+					<item type="value" for="lendDate" row="1" col="1" expand="true"/>
+					<item type="line" row="2" col="0" colspan="2" height="12" expand="true"/>
+					<item type="line"  row="3" col="0" colspan="2" expand="true">
+						<item type="box" width="50" style="page"/>
+						<item type="value" for="borrowings" expand="true"/>
+						<item type="box" width="50" style="page"/>
+					</item>
+				</item>
+			</item>
+		</panel>
+
+</panels>
 </collection>
