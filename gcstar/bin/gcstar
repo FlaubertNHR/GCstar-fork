@@ -106,8 +106,8 @@ Execute options:
   -f, --fields FILENAME        File containing fields list to use for import/export
   -o, --output FILENAME        Write output in FILENAME instead of standard output
   --download TITLE             Search for the item with TITLE as name
-  --importprefs PREFERENCES    Preferences for the import plugin.
-  --exportprefs PREFERENCES    Preferences for the export plugin.
+  --importprefs PREFERENCES    Preferences for the import plugin
+  --exportprefs PREFERENCES    Preferences for the export plugin
 
   Preferences for import/export plugins are specified using this schema:
     \"Key1=>Value1,Key2=>Value2\"
@@ -122,7 +122,7 @@ Environment variables:
 
 Bugs reporting:
 
-  To report bugs, use this form:
+  To report bugs, please use this form:
     https://gna.org/bugs/?func=additem&group=gcstar
   
 ";
