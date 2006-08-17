@@ -587,7 +587,138 @@ our $initDefault = 'DefaultNewItem';
         push @items, $footer;
 
         $panel->{item} = \@items;
-        $self->{collection}->{panels}->{panel}->[0] = $panel;        
+        $self->{collection}->{panels}->{panel}->[0] = $panel;
+        $self->createDefaultReadOnlyPanel;
+    }
+
+    sub createDefaultReadOnlyPanel
+    {
+        my $self = shift;
+        return if ! $self->{commonFields}->{title};
+        my $panel;
+        $panel->{name} = 'readonly';
+        $panel->{label} = 'PanelReadOnly';
+        $panel->{editable} = 'false';
+        my @items;
+        
+        my $header = {
+                        type => 'line', item => [
+                            {type => 'value', for => $self->{commonFields}->{title},
+                            style => 'header', row => 0, col => 0, colspan => 3,
+                            expand => 'true'}
+                        ]
+                     };
+        push @items, $header;
+        
+        my $fields = $self->getDisplayedInfo;
+        my $i = 0;
+        my $infoTable;
+        my $currentTable;
+        foreach (@{$fields})
+        {
+            $infoTable = 0;
+            next if $_->{id} eq 'lending';
+            my $container;
+            my $inExpander = 0;
+            if ($i == 0)
+            {
+                if ($self->{commonFields}->{cover})
+                {
+                    my $line = {type => 'line',
+                                 item => [
+                                    {type => 'box', width => '150', style => 'page',
+                                     item => [
+                                        {type => 'value', width => '140', for => $self->{commonFields}->{cover}}
+                                     ]
+                                    }
+                                 ]
+                               };
+                    my $infoBox = {type => 'box', expand => 'true', item => []};
+                    $infoTable = {type => 'table', cols => '2', expand => 'true'};
+                    push @{$infoBox->{item}}, $infoTable;
+                    push @{$line->{item}}, $infoBox;
+                    push @items, $line;
+                }
+                $container = {type => 'table', cols => '2', expand => 'true'};
+                push @items, $container;
+            }
+            else
+            {
+                my $expander = {type => 'expander', title => $_->{title},
+                                item => [
+                                    {type => 'table', cols => 2, expand => 'true', item => []}
+                                ]
+                               };
+                push @items, $expander;
+                $container = $expander->{item}->[0];
+                $inExpander = 1;
+            }
+            my $row = 0;
+            my $infoRow = 0;
+            foreach my $item (@{$_->{items}})
+            {
+                next if  ($item->{id} eq $self->{commonFields}->{title})
+                      || ($item->{id} eq $self->{commonFields}->{cover})
+                      || ($item->{id} eq $self->{commonFields}->{url});
+                my $type = $self->{fieldsInfo}->{$item->{id}}->{type};
+                my $longField = ($type eq 'long text') || ($type eq 'image')
+                             || ($type =~ /list$/o);
+                my $label = undef;
+                $label = {type => 'label', for => $item->{id},
+                          col => '0'};
+                my $value = {type => 'value', for => $item->{id},
+                             col => 1, expand => 'true', flat => 'true',
+                             colspan => 1};
+                if ($infoTable && ($infoRow < 5) && ! $longField)
+                {
+                     $label->{row} = $infoRow;
+                     push @{$infoTable->{item}}, $label;
+                     $value->{row} = $infoRow;
+                     push @{$infoTable->{item}}, $value;
+                     $infoRow++;
+                }
+                else
+                {
+                    my ($colspan, $expand);
+                    $label->{row} = $row;
+                    $value->{row} = $row;
+                    push @{$container->{item}}, $label;
+                    push @{$container->{item}}, $value;
+                    $row++;
+                }
+            }
+            $container->{rows} = $row;
+            $i++;
+        }
+        if ($self->{hasLending})
+        {
+            my $lendingExpander = {
+                       type => 'expander',
+                       title => 'PanelLending',
+                       item => [
+                         {type => 'table', rows => '4', cols => '2',
+                          item => [
+                            {type => 'label', for => 'borrower', row => '0', col => '0'},
+                            {type => 'value', for => 'borrower', row => '0', col => '1', expand => 'true'},
+                            {type => 'label', for => 'lendDate', row => '1', col => '0'},
+                            {type => 'value', for => 'lendDate', row => '1', col => '1', expand => 'true'},
+                            {type => 'line', row => '2', col => '0', colspan => '2', height => '12', expand => 'true'},
+                            {type => 'line', row => '2', col => '0', colspan => '2', expand => 'true',
+                             item => [
+                                {type => 'box', width => '50', style => 'page'},
+                                {type => 'value', for => 'borrowings',  expand => 'true'},
+                                {type => 'box', width => '50', style => 'page'},
+                             ]
+                            }
+                          ]
+                         }
+                       ]
+            };
+            push @items, $lendingExpander;
+        }
+        
+        $panel->{item} = \@items;
+        $self->{collection}->{panels}->{panel}->[1] = $panel;        
     }
 
     sub getGroups

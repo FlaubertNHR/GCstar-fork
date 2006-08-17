@@ -11,13 +11,26 @@ https://gna.org/projects/gcstar/
 	  be splitted. So an item will appear many times, for each
 	  value.
 
+	* New command line options to execute some tasks automatically.
+	  More information here:
+		http://www.gcstar.org/doc.execute
+
 	* Pictures could be saved with a file name that is prefixed
 	  with the item title or name (instead of gcstar_).
 		(sr #1175)
 
+	* It is now possible to set some properties on a collection
+	  (a name, owner name and e-mail address, description). It is
+	  done through File menu, Properties item.
+
 	* A play button is in toolbar for collections that needs one
 	  (as for movies collections). It could also be set for
 	  user-defined collections.
+
+	* For user-defined collections, a read-only layout is also
+	  generated.
+	  
+	* HTML export is also possible for user-defined collections.
 
 	* Saving is faster and gives more feedback to user.
 

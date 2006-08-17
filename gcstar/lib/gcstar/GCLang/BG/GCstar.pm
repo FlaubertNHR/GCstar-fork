@@ -454,6 +454,12 @@ http://le-spektre.org',
         'GenresLoad' => 'Зареждане на списък',
         'GenresExport' => 'Съхраняване на списък във файл',
         'GenresModify' => 'Редактиране на конвертирането',
+
+        'PropertiesName' => 'Collection name',
+        'PropertiesOwner' => 'Owner',
+        'PropertiesEmail' => 'Email',
+        'PropertiesDescription' => 'Description',
+
     );
 }
 1;

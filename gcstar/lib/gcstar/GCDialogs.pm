@@ -528,6 +528,88 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 }
 
 {
+    package GCPropertiesDialog;
+    use base "GCModalDialog";
+    
+    sub show
+    {
+        my $self = shift;
+        
+        $self->SUPER::show();
+        $self->show_all;
+        my $response = $self->run;
+        $self->hide;
+        return ($response eq 'ok');
+    }
+
+    sub setProperties
+    {
+        my ($self, $properties) = @_;
+
+        foreach (keys %{$self->{properties}})
+        {
+            $self->{properties}->{$_}->setValue($properties->{$_});
+        }
+    }
+
+    sub getProperties
+    {
+        my $self = shift;
+
+        my %properties;
+        foreach (keys %{$self->{properties}})
+        {
+            $properties{$_} = $self->{properties}->{$_}->getValue;
+        }
+        return \%properties;
+    }
+    
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        my $title = Gtk2::Stock->lookup('gtk-properties')->{label};
+        $title =~ s/_//g;
+        my $self  = $class->SUPER::new($parent,
+                                       $title);
+
+        $self->{parent} = $parent;
+                              
+        my $table = new Gtk2::Table(3,2,0);
+        $table->set_row_spacings($GCUtils::halfMargin);
+        $table->set_col_spacings($GCUtils::halfMargin);
+        $table->set_border_width($GCUtils::margin);
+
+        my $nameLabel = new GCLabel($parent->{lang}->{PropertiesName});
+        $self->{properties}->{name} = new GCShortText;
+        $table->attach($nameLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{name}, 1, 2, 0, 1, ['expand', 'fill'], 'fill', 0, 0);
+
+        my $ownerLabel = new GCLabel($parent->{lang}->{PropertiesOwner});
+        $self->{properties}->{owner} = new GCShortText;
+        $table->attach($ownerLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{owner}, 1, 2, 1, 2, ['expand', 'fill'], 'fill', 0, 0);
+
+        my $emailLabel = new GCLabel($parent->{lang}->{PropertiesEmail});
+        $self->{properties}->{email} = new GCShortText;
+        $table->attach($emailLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{email}, 1, 2, 2, 3, ['expand', 'fill'], 'fill', 0, 0);
+
+        my $descriptionLabel = new GCLabel($parent->{lang}->{PropertiesDescription});
+        $self->{properties}->{description} = new GCLongText;
+        $table->attach($descriptionLabel, 0, 1, 3, 4, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{description}, 1, 2, 3, 4, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
+
+        
+        $self->vbox->pack_start($table, 1, 1, 5);
+        $self->vbox->show_all;
+
+        bless ($self, $class);
+        return $self;
+    }
+}
+
+{
     package GCQueryReplaceDialog;
     use base "GCModalDialog";
     

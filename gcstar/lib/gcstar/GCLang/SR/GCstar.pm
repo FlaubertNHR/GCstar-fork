@@ -446,6 +446,12 @@ http://le-spektre.org',
         'GenresLoad' => 'Učitaj listu',
         'GenresExport' => 'Sačuvaj listu kao fajl',
         'GenresModify' => 'Izmeni menjanje žanrova',
+
+        'PropertiesName' => 'Collection name',
+        'PropertiesOwner' => 'Owner',
+        'PropertiesEmail' => 'Email',
+        'PropertiesDescription' => 'Description',
+
     );
 }
 1;

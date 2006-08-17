@@ -6,20 +6,37 @@ https://gna.org/projects/gcstar/
 
 	* Ajout de la gestion des collections de livres.
 	
-	* 2 modules pour les livres : Amazon.com (EN) and Amazon.fr (FR).
+	* 2 modules pour les livres : Amazon.com (EN)
+	  et Amazon.fr (FR).
 	
 	* Si le groupage est fait selon une valeur qui est une liste,
 	  elle sera séparée en plusieurs valeurs. Ainsi un élément
 	  apparaîtra plusieurs fois, une pour chaque valeur.
 
+	* Nouvelles options en ligne de commande pour automatiquement
+	  réaliser certaines opérations. Plus de détails :
+		http://www.gcstar.org/doc.execute
+
 	* Les images peuvent être enregistrées en utilisant
 	  le titre ou le nom de l'élément comme préfixe (au
 	  lieu de gcstar_).
+		(assistance #1175)
+
+	* Il est à présent possible de rajouter des informations
+	  à une collection (Nom, propriétaire, adresse e-mail,
+	  description). Cela se fait par le menu Fichier, élément
+	  Propriétés.
 
 	* Un bouton Lecture est présent dans la barre d'outils
 	  pour les collections qui le nécessite (comme les
 	  collections de films). Les collections définies par
 	  l'utilisateur peuvent aussi régler cela.
+
+	* Pour les collections définies par l'utilisateur, un
+	  affichage en lecture seule est également généré.
+	  
+	* L'exportation HTML est aussi disponible pour les
+	  collections définies par l'utilisateur.
 
 	* La sauvegarde est plus rapide et renseigne mieux
 	  l'utilisateur.

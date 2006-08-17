@@ -444,6 +444,7 @@ use strict;
         });
         $self->{menuFile}->append($saveasdb);
 
+
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
@@ -452,6 +453,12 @@ use strict;
             $self->{parent}->newItem;
         });
         $self->{menuFile}->append($newitem);
+
+        my $properties = Gtk2::ImageMenuItem->new_from_stock('gtk-properties', $self->{accel});
+        $properties->signal_connect ('activate' => sub {
+            $self->{parent}->properties;
+        });
+        $self->{menuFile}->append($properties);
 
         my $lend = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuLend});
         $lend->signal_connect ('activate' => sub {

@@ -459,6 +459,12 @@ http://le-spektre.org\'a aittir.',
         'GenresLoad' => 'Liste yükle',
         'GenresExport' => 'Listeyi kaydet',
         'GenresModify' => 'Tür Düzenle',
+
+        'PropertiesName' => 'Collection name',
+        'PropertiesOwner' => 'Owner',
+        'PropertiesEmail' => 'Email',
+        'PropertiesDescription' => 'Description',
+
     );
 }
 1;

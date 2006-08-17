@@ -454,7 +454,13 @@ http://le-spektre.org',
         'GenresLoad' => 'Załaduj listę',
         'GenresExport' => 'Zapisz listę do pliku',
         'GenresModify' => 'Edytuj konwersje',
+
+        'PropertiesName' => 'Collection name',
+        'PropertiesOwner' => 'Owner',
+        'PropertiesEmail' => 'Email',
+        'PropertiesDescription' => 'Description',
+
     );
 }
-1;
+
 1;

@@ -457,6 +457,12 @@ http://le-spektre.org',
         'GenresLoad' => 'Charger une liste prédéfinie',
         'GenresExport' => 'Exporter la liste dans un fichier',
         'GenresModify' => 'Changer la conversion',
+
+        'PropertiesName' => 'Nom de la collection',
+        'PropertiesOwner' => 'Propriétaire',
+        'PropertiesEmail' => 'Adresse e-mail',
+        'PropertiesDescription' => 'Description',
+
     );
 }
 1;

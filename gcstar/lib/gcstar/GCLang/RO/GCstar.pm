@@ -455,6 +455,12 @@ http://le-spektre.org',
         'GenresLoad' => 'Încarcă o listă',
         'GenresExport' => 'Salvează lista într-un fişier',
         'GenresModify' => 'Editează conversia',
+
+        'PropertiesName' => 'Collection name',
+        'PropertiesOwner' => 'Owner',
+        'PropertiesEmail' => 'Email',
+        'PropertiesDescription' => 'Description',
+
     );
 }
 1;

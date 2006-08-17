@@ -180,7 +180,7 @@
 			</item>
 			<item type="value" for="description" height="5em"/>
 			<item type="expander" title="Details">
-				<item cols="4" expand="true" rows="5" type="table">
+				<item cols="2" expand="true" rows="5" type="table">
 					<item col="0" for="edition" row="0" type="label" />
 					<item col="1" for="edition" row="0" type="value" />
 					<item col="0" for="format" row="1" type="label" />

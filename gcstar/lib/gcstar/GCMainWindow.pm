@@ -640,7 +640,7 @@ use Gtk2;
             $self->{options}->file($filename);
             $self->{options}->save;
             $self->selectFirst;
-            $self->setTitle(basename($filename));
+            $self->setTitle(basename($filename), $self->{items}->{information}->{name});
             $self->{menubar}->setLock($self->{items}->getLock);
         }
         else
@@ -731,7 +731,7 @@ use Gtk2;
                 if ($self->saveList())
                 {
                     $self->{options}->save;
-                    $self->setTitle(basename($filename));
+                    $self->setTitle(basename($filename), $self->{items}->{information}->{name});
                     last;
                 }
                 else
@@ -975,10 +975,24 @@ use Gtk2;
 
     sub setTitle
     {
-        my ($self, $filename) = @_;
-
-        $self->{windowTitle} = 'GCstar - ['.$filename.']';
+        my ($self, $filename, $name) = @_;
+        $name ||= $filename;
+        $self->{windowTitle} = 'GCstar - ['.$name.']';
         $self->set_title($self->{windowTitle});
+    }
+
+    sub properties
+    {
+        my $self = shift;
+        
+        my $dialog = $self->getDialog('Properties');
+        $dialog->setProperties($self->{items}->{information});
+        if ($dialog->show)
+        {
+            $self->{items}->{information} = $dialog->getProperties;
+            $self->setTitle($self->{options}->file, $self->{items}->{information}->{name});
+            $self->markAsUpdated;
+        }
     }
 
     sub markAsUpdated
@@ -1956,7 +1970,7 @@ use Gtk2;
         }
         
         my $tmpTitle = $self->{options}->file ? basename($self->{options}->file) : '';
-        $self->setTitle($tmpTitle);
+        $self->setTitle($tmpTitle, $self->{items}->{information}->{name});
         my $iconPrefix = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_';
         my $pixbuf16 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'16x16.png');
         my $pixbuf32 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'32x32.png');
@@ -2352,6 +2366,10 @@ use Gtk2;
         if (! $self->{items}->setOptions($self->{options}, $splash))
         {
             $self->setTitle('');
+        }
+        else
+        {
+            $self->setTitle($self->{options}->file, $self->{items}->{information}->{name});
         }
         $self->{menubar}->setLock($self->{items}->getLock);
 

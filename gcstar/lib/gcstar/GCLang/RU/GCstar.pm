@@ -454,6 +454,12 @@ http://le-spektre.org',
         'GenresLoad' => 'Загрузить список',
         'GenresExport' => 'Сохранить список жанров в файл',
         'GenresModify' => 'Редактировать конвертацию',
+
+        'PropertiesName' => 'Collection name',
+        'PropertiesOwner' => 'Owner',
+        'PropertiesEmail' => 'Email',
+        'PropertiesDescription' => 'Description',
+
     );
 }
 1;
