@@ -55,6 +55,16 @@ https://gna.org/projects/gcstar/
 	* L'information de verrouillage est stockée dans la collection
 	  elle-même.
 
+	* Encodage UTF-8 imposé pour les modèles de collections.
+		(anomalie #6545)
+
+	* Correction d'un problème avec la recherche.
+		(anomalie #6536)
+
+	* Problème corrigé lorsqu'aucun collection utilisateur
+	  n'existe.
+		(anomalie #6520)
+
 --------------------------------------------------------------------
 
 

@@ -46,6 +46,15 @@ https://gna.org/projects/gcstar/
 	* Locked status is stored in the collection itself and not
 	  globally.
 
+	* Force UTF-8 encoding for models files.
+		(bug #6545)
+
+	* Bug fixed with search.
+		(bug #6536)
+
+	* Bug fixed when no user-defined collection exists.
+		(bug #6520)
+
 --------------------------------------------------------------------
 
 0.3
