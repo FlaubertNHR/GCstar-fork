@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Katalog Filmů',
+        CollectionDescription => 'Sbírka Filmů',
         Items => 'Filmy',
         NewItem => 'Nový film',
     

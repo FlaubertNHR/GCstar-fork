@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Katalog Her',
+        CollectionDescription => 'Sbírka Her',
         Items => 'Hry',
         NewItem => 'Nová hra',
     
@@ -64,7 +64,7 @@
         Tips => 'Tipy',
         Information => 'Informace',
 
-        FilterRatingSelect => 'Hodnocení _Minimálně...',
+        FilterRatingSelect => 'Hodnocení _minimálně...',
      );
 }
 
