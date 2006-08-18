@@ -199,6 +199,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($self->{inside}->{h1})
             {
                 $self->{curInfo}->{date} = $origtext if $origtext =~ m/[0-9]+/;
+                $self->{curInfo}->{date} = $1 if $origtext =~ m/\[(TV-Series.*)\]/;
                 if (!$self->{curInfo}->{original})
                 {
                     $self->{curInfo}->{original} = $origtext;
