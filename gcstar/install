@@ -95,6 +95,7 @@ sub clean
     }
     
     unlink $baseDir.'/bin/'.$binName;
+    unlink $baseDir.'/man/man1'.$binName.'1';
 }
 
 sub recursiveCopy
@@ -140,6 +141,11 @@ sub doInstall
 
     mkpath $baseDir.'/bin';
     copy 'bin/gcstar', $baseDir.'/bin/'.$binName;
+    
+    mkpath $baseDir.'/man/man1';
+    my $manPage = "$baseDir/man/man1/$binName.1";
+    copy 'man/gcstar.1', $manPage;
+    `gzip $manPage 2>&1 >/dev/null`;
     
     chmod 0755, $baseDir.'/bin/'.$binName;
 

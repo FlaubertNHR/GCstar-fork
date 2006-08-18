@@ -1,11 +1,11 @@
 Name:           gcstar
-Version:        0.3
+Version:        0.4
 Release:        1%{?dist}
 Summary:        Collection manager
 
 Group:          Applications/Databases
 License:        GPL
-URL:            https://www.gcstar.org/
+URL:            http://www.gcstar.org/
 Source0:        http://download.gna.org/gcstar/gcstar-%{version}.tar.gz
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildArch:      noarch
@@ -18,11 +18,11 @@ Requires(postun): desktop-file-utils, shared-mime-info
 %define desktop_vendor gna
 
 %description
-GCstar is an application for managing your collections.
-Detailed information on each item can be automatically retrieved from the internet
-and you can store additional data, depending on the collection type. And also who you've lent
-your them to.
-You may also search and filter your collection by criteria.
+GCstar is an application for managing your personal collections.
+Detailed information on each item can be automatically retrieved
+from the internet and you can store additional data, depending on
+the collection type. And also who you've lent your them to. You
+may also search and filter your collection by criteria.
 
 %prep
 %setup -n gcstar
@@ -39,6 +39,9 @@ rm -rf %{buildroot}
 %{__cp} -a lib/gcstar %{buildroot}%{_libdir}
 %{__install} -d %{buildroot}%{_datadir}
 %{__cp} -a share/gcstar %{buildroot}%{_datadir}
+%{__install} -d %{buildroot}%{_mandir}/man1
+%{__install} man/gcstar.1 %{buildroot}%{_mandir}/man1
+gzip %{buildroot}%{_mandir}/man1/gcstar.1
 
 # Install menu entry
 %{__cat} > %{name}.desktop << EOF
@@ -92,35 +95,11 @@ update-mime-database %{_datadir}/mime &> /dev/null || :
 %doc CHANGELOG README LICENSE
 %{_libdir}/gcstar
 %{_datadir}/gcstar
+%{_mandir}/man1/gcstar.1.gz
 %attr(0755,root,root) %{_bindir}/gcstar
 %{_datadir}/applications/%{desktop_vendor}-%{name}.desktop
 %{_datadir}/mime/packages/%{name}.xml
 
 %changelog
-* Sun Oct 2 2005 Tian <tian@c-sait.net> - 6.0-1
-  - New upstream version.
-  - Changed description to follow upstream conventions.
-  - Use of new iconset.
-* Fri Jul 1 2005 Tian <tian@c-sait.net> - 5.3-1
-  - New upstream version.
-  - Added dist tag
-* Wed Jun 22 2005 Tian <tian@c-sait.net> - 5.2-1
-  - New upstream version with important bug fixes.
-* Sun Jun 19 2005 Tian <tian@c-sait.net> - 5.1-1
-  - Fixed days of the week in changelog section.
-  - New upstream version.
-* Sat May 21 2005 Tian <tian@c-sait.net> - 5.0-5
-  - Removed useless lines about doc into install section.
-* Fri May 20 2005 Tian <tian@c-sait.net> - 5.0-4
-  - Changed prep section to specify gcstar directory
-  - Reduced other lines thanks to previous modification
-* Mon May 16 2005 Tian <tian@c-sait.net> - 5.0-3
-  - Replaced multiple __install with a few __cp -a
-* Mon May 09 2005 Tian <tian@c-sait.net> - 5.0-2
-  - Use install binary for install section
-  - Removed _without_freedesktop use.
-  - Full URL for Source0.
-  - Small changes in files.
-  - Requires(post) and Requires(postun) added.
-* Mon Apr 25 2005 Tian <tian@c-sait.net> - 5.0-1
-  - First Fedora version.
+* Mon Apr 25 2006 Tian <tian@c-sait.net> - 0.4-1
+  - First Fedora Extras version.
