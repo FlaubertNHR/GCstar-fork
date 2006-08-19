@@ -476,7 +476,7 @@ our $initDefault = 'DefaultNewItem';
                      || ($item->{id} eq $self->{commonFields}->{url});
                 my $type = $self->{fieldsInfo}->{$item->{id}}->{type};
                 my $longField = ($type eq 'long text') || ($type eq 'image')
-                             || ($type =~ /list$/o);
+                             || ($type =~ /list$/);
                 my $label = undef;
                 $label = {type => 'label', for => $item->{id},
                           col => '0'} if $type ne 'yesno';
@@ -508,26 +508,41 @@ our $initDefault = 'DefaultNewItem';
                 }
                 else
                 {
-                    my ($colspan, $expand);
-                    if ($longField)
+                    if (($type =~ /list$/) && ($self->{fieldsInfo}->{$item->{id}}->{flat} eq 'true'))
                     {
-                        $value->{colspan} = 3;
+                        my $label = 
+                        push @{$tab->{item}->[$tabRank]->{item}}, 
+                              {type => 'expander', title => $self->{fieldsInfo}->{$item->{id}}->{label},
+                               collapsed => '%'.$item->{id}.'%',
+                               row => $row, col => 0, colspan => 3,
+                               item => [
+                                {type => 'value', for => $item->{id}}
+                               ]
+                              };
                     }
                     else
                     {
-                        $value->{expand} = 'default';
-                    }
-                    if ($label)
-                    {
-                        $label->{row} = $row;
-                        push @{$tab->{item}->[$tabRank]->{item}}, $label;
-                    }
-                    $value->{row} = $row;
-                    push @{$tab->{item}->[$tabRank]->{item}}, $value;
-                    if ($extra)
-                    {
-                        $extra->{row} = $row;
-                        push @{$tab->{item}->[$tabRank]->{item}}, $extra;
+                        my ($colspan, $expand);
+                        if ($longField)
+                        {
+                            $value->{colspan} = 3;
+                        }
+                        else
+                        {
+                            $value->{expand} = 'default';
+                        }
+                        if ($label)
+                        {
+                            $label->{row} = $row;
+                            push @{$tab->{item}->[$tabRank]->{item}}, $label;
+                        }
+                        $value->{row} = $row;
+                        push @{$tab->{item}->[$tabRank]->{item}}, $value;
+                        if ($extra)
+                        {
+                            $extra->{row} = $row;
+                            push @{$tab->{item}->[$tabRank]->{item}}, $extra;
+                        }
                     }
                     $row++;
                 }
@@ -667,7 +682,7 @@ our $initDefault = 'DefaultNewItem';
                 $label = {type => 'label', for => $item->{id},
                           col => '0'};
                 my $value = {type => 'value', for => $item->{id},
-                             col => 1, expand => 'true', flat => 'true',
+                             col => 1, expand => 'true', flat => ($item->{flat} || 'false'),
                              colspan => 1};
                 if ($infoTable && ($infoRow < 5) && ! $longField)
                 {
@@ -1393,6 +1408,9 @@ use Gtk2;
         $self->{fields}->[$self->{currentField}]->{history} = 
             $self->{fields}->[$self->{currentField}]->{history} ? 'true' : 'false'
             if exists $self->{fields}->[$self->{currentField}]->{history};
+        $self->{fields}->[$self->{currentField}]->{flat} = 
+            $self->{fields}->[$self->{currentField}]->{flat} ? 'true' : 'false'
+            if exists $self->{fields}->[$self->{currentField}]->{flat};
         $self->{params}->{group}->addHistory;
     }
 
@@ -1435,7 +1453,7 @@ use Gtk2;
             {
                 $value = '' if $value eq $GCModel::initDefault;
             }
-            elsif ($_ eq 'history')
+            elsif (($_ eq 'history') || ($_ eq 'flat'))
             {
                 $value = ($value eq 'true') ? 1 : 0;
             }
@@ -1664,8 +1682,11 @@ use Gtk2;
         $self->{formatLabel}->set_sensitive($sensitive);
         $self->{params}->{format}->set_sensitive($sensitive);
         $sensitive = 0;
-        $sensitive = 1 if ($type eq 'short text') || ($type =~ /list$/o);
+        $sensitive = 1 if ($type eq 'short text') || ($type =~ /list$/);
         $self->{params}->{history}->set_sensitive($sensitive);
+        $sensitive = 0;
+        $sensitive = 1 if $type =~ /list$/;
+        $self->{params}->{flat}->set_sensitive($sensitive);
     }
 
     sub checkFilterActivated
@@ -1788,7 +1809,7 @@ use Gtk2;
         $vboxMove->pack_start($self->{toUp}, 0, 0, $GCUtils::margin);
         $vboxMove->pack_start($self->{toDown}, 0, 0, $GCUtils::margin);
         
-        $self->{fieldsOptionsTable} = new Gtk2::Table(16, 4);
+        $self->{fieldsOptionsTable} = new Gtk2::Table(17, 4);
         $self->{fieldsOptionsTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{fieldsOptionsTable}->set_col_spacings($GCUtils::margin);
         $self->{fieldsOptionsTable}->set_border_width($GCUtils::margin);
@@ -1835,6 +1856,7 @@ use Gtk2;
         # Parameters
         #############
         $self->{params}->{history} = GCCheckBox->new($parent->{lang}->{ModelFieldHasHistory});
+        $self->{params}->{flat} = GCCheckBox->new($parent->{lang}->{ModelFieldFlat});
         $self->{tooltips}->set_tip($self->{params}->{history},
                                    $parent->{lang}->{ModelTooltipHistory});
         $self->{formatLabel} = GCLabel->new($parent->{lang}->{ModelFieldFileFormat});
@@ -1852,8 +1874,9 @@ use Gtk2;
         my $parametersLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldParameters});
         $self->{fieldsOptionsTable}->attach($parametersLabel, 0, 4, 5, 6, 'fill', 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{params}->{history}, 2, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{formatLabel}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{format}, 3, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{flat}, 2, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{formatLabel}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{format}, 3, 4, 8, 9, ['expand', 'fill'], 'fill', 0, 0);  
 
         # Values
         #############
@@ -1869,18 +1892,18 @@ use Gtk2;
         $self->{params}->{values} = new GCShortText;
         $self->{valuesListLegend} = GCLabel->new($parent->{lang}->{ModelFieldListLegend});
         my $valuesLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldValues});
-        $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 4, 9, 10, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($initLabel, 2, 3, 10, 11, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{init}, 3, 4, 10, 11, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{minLabel}, 2, 3, 11, 12, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{min}, 3, 4, 11, 12, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{maxLabel}, 2, 3, 12, 13, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{max}, 3, 4, 12, 13, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{stepLabel}, 2, 3, 13, 14, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{step}, 3, 4, 13, 14, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 3, 14, 15, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 4, 14, 15, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 4, 15, 16, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 4, 10, 11, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($initLabel, 2, 3, 11, 12, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{init}, 3, 4, 11, 12, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{minLabel}, 2, 3, 12, 13, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{min}, 3, 4, 12, 13, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{maxLabel}, 2, 3, 13, 14, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{max}, 3, 4, 13, 14, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{stepLabel}, 2, 3, 14, 15, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{step}, 3, 4, 14, 15, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 3, 15, 16, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 4, 15, 16, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 4, 16, 17, ['expand', 'fill'], 'fill', 0, 0);  
         
         my $hboxFields = new Gtk2::HBox(0,0);
         $hboxFields->set_border_width($GCUtils::margin);

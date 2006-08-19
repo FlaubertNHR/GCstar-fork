@@ -50,6 +50,7 @@ use GCImport::GCImportBase;
 
         # Associate a Tellico type to a GCstar model
         $self->{models} = {
+                              2 => 'GCbooks',
                               3 => 'GCfilms',
                               11 => 'GCgames'
                           };
@@ -280,15 +281,21 @@ use GCImport::GCImportBase;
         $result{platform} = $entry->{platform}->[0];
         $result{released} = $entry->{year}->[0];
         $result{genre} = {'line' => []};
-        for my $genre(@{$entry->{genres}->[0]->{genre}})
+        if ($entry->{genres}->[0])
         {
-            push @{$result{genre}->{line}}, {'col' => [$genre]};
+            for my $genre(@{$entry->{genres}->[0]->{genre}})
+            {
+                push @{$result{genre}->{line}}, {'col' => [$genre]};
+            }
         }
-        for my $editor(@{$entry->{publishers}->[0]->{publisher}})
+        if ($entry->{publishers}->[0])
         {
-            $result{editor} .= $editor.', ';
+            for my $editor(@{$entry->{publishers}->[0]->{publisher}})
+            {
+                $result{editor} .= $editor.', ';
+            }
+            $result{editor} =~ s/, $//;
         }
-        $result{editor} =~ s/, $//;
         $result{description} = $entry->{description}->[0];
         $result{rating} = $self->convertRating($entry->{rating}->[0]);
         $result{completion} = 100 if $entry->{completed}->[0] eq 'true';
@@ -297,6 +304,52 @@ use GCImport::GCImportBase;
         return \%result;
     }
 	
+    sub getGCbooksItem
+    {
+        my ($self, $entry, $collection) = @_;
+        
+        my %result;
+    
+        $result{title} = $entry->{title}->[0];
+        $result{authors} = {'line' => []};
+        if ($entry->{authors}->[0])
+        {
+            for my $author(@{$entry->{authors}->[0]->{author}})
+            {
+                push @{$result{authors}->{line}}, {'col' => [$author]};
+            }
+        }
+        $result{publisher} = $entry->{publisher}->[0];
+        $result{publication} = $entry->{pub_year}->[0];
+        if ($entry->{languages}->[0])
+        {
+            for my $language(@{$entry->{languages}->[0]->{language}})
+            {
+                $result{language} .= $language.', ';
+            }
+            $result{language} =~ s/, $//;
+        }
+        $result{serie} = $entry->{series}->[0];
+        $result{edition} = $entry->{edition}->[0];
+        $result{format} = $entry->{binding}->[0];
+        $result{description} = $entry->{comments}->[0];
+        $result{pages} = $entry->{pages}->[0];
+        $result{read} = 1 if ($entry->{read}->[0] eq 'true');
+        $result{acquisition} = $entry->{pur_date}->[0];
+        $result{genre} = {'line' => []};
+        if ($entry->{genres}->[0])
+        {
+            for my $genre(@{$entry->{genres}->[0]->{genre}})
+            {
+                push @{$result{genre}->{line}}, {'col' => [$genre]};
+            }
+        }
+        $result{rating} = $self->convertRating($entry->{rating}->[0]);
+        $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
+        $result{cover} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});
+        return \%result;
+    }
+
     sub getPicture
     {
         my ($self, $collection, $imageId, $title) = @_;

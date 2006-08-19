@@ -990,7 +990,7 @@ use Gtk2;
         if ($dialog->show)
         {
             $self->{items}->{information} = $dialog->getProperties;
-            $self->setTitle($self->{options}->file, $self->{items}->{information}->{name});
+            $self->setTitle(basename($self->{options}->file), $self->{items}->{information}->{name});
             $self->markAsUpdated;
         }
     }
@@ -2369,7 +2369,7 @@ use Gtk2;
         }
         else
         {
-            $self->setTitle($self->{options}->file, $self->{items}->{information}->{name});
+            $self->setTitle(basename($self->{options}->file), $self->{items}->{information}->{name});
         }
         $self->{menubar}->setLock($self->{items}->getLock);
 
