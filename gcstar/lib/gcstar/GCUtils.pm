@@ -36,11 +36,7 @@ our $quarterMargin = $margin / 4;
 sub glob
 {
     my ($pattern) = @_;
-    
-    if ($^O =~ /win32/i)
-    {
-        $pattern = '"'.$pattern.'"' if $pattern =~ / /;
-    }
+    $pattern = '"'.$pattern.'"' if $pattern =~ /[^\\] /;
     return glob "$pattern";
 }
 

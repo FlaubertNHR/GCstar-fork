@@ -723,7 +723,8 @@ use strict;
         
         if (($type != $self->{type}) || ($withFilter != $self->{withFilter}))
         {
-            $self->{dialog}->destroy;
+            $self->{dialog}->destroy
+                if $self->{dialog};
             $self->{dialog} = undef;
             $self->{type} = $type;
             $self->{withFilter} = $withFilter;

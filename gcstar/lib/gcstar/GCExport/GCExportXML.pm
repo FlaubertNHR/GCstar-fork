@@ -138,14 +138,14 @@ use GCExport::GCExportBase;
                 
         my $model;
 
-        if ($self->{options}->{models} eq $self->getLang->{UseModel})
+        if ($self->{options}->{models} eq 'UseModel')
         {
             $model = $self->{options}->{model};
         }
         else
         {
             my $file;
-            if ($self->{options}->{models} eq $self->getLang->{UseFile})
+            if ($self->{options}->{models} eq 'UseFile')
             {
                 $file = $self->{options}->{file};
             }
