@@ -49,6 +49,7 @@ use GCExport::GCExportBase;
         #List of collections: http://www.periapsis.org/tellico/doc/collection-type-values.html
         # [ entryTitle, type, extra fields ]
         $self->{models} = {
+                              GCbooks => ['Books', '2', ''],
                               GCfilms => ['Videos', '3', '<field flags="2" title="Rating" category="Personal" allowed="5;4;3;2;1" format="4" type="3" name="rating" />'],
                               GCgames => ['Games', '11', '']
                           };
@@ -304,6 +305,65 @@ use GCExport::GCExportBase;
         if ($item->{completion} >= 100)
         {
             $result .= '   <completed>true</completed>
+';
+        }
+        
+        $result .= '   <cover>'.$imageInfos->{id}.'</cover>
+';
+        
+        $result .= '  </entry>
+';
+
+        return $result;
+    }
+
+    sub getGCbooksItem
+    {
+        my ($self, $item, $number) = @_;
+        my $result;
+        
+        use integer;
+        my $rating = $item->{rating} / 2;
+        no integer;
+
+        my $imageInfos = $self->encodeImage($item->{cover});
+        $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
+
+        my $year = GCPreProcess::extractYear($item->{publication});
+
+        $result = '  <entry>
+   <title>'.$self->transformData($item->{title}).'</title>
+   <isbn>'.$self->transformData($item->{isbn}).'</isbn>
+   <series>'.$self->transformData($item->{serie}).'</series>
+   <edition>'.$self->transformData($item->{edition}).'</edition>
+   <binding>'.$self->transformData($item->{format}).'</binding>
+   <comments>'.$self->transformData($item->{description}).'</comments>
+   <pages>'.$self->transformData($item->{pages}).'</pages>
+   <pur_date>'.$self->transformData($item->{acquisition}).'</pur_date>
+   <pub_year>'.$year.'</pub_year>
+   <publisher>'.$self->transformData($item->{publisher}).'</publisher>
+   <authors>
+';
+        $result .= $self->transformList($item->{authors}, 'author');
+        $result .= '   </authors>
+   <languages>
+';
+        $result .= $self->transformList($item->{language}, 'language');
+        $result .= '   </languages>
+   <genres>
+';
+        $result .= $self->transformList($item->{genre}, 'genre');
+        $result .= '   </genres>
+   <rating>'.$rating.'</rating>
+';
+        if (($item->{borrower}) && ($item->{borrower} ne 'none'))
+        {
+            $result .= '   <loaned>true</loaned>
+';
+        }
+        if ($item->{read})
+        {
+            $result .= '   <read>true</read>
 ';
         }
         

@@ -9,6 +9,10 @@ https://gna.org/projects/gcstar/
 	* 2 modules pour les livres : Amazon.com (EN)
 	  et Amazon.fr (FR).
 	
+	* Importation des collections de livres depuis Tellico
+	  et Alexandria.
+	  Exportation des collections de livres vers Tellico.
+	
 	* Si le groupage est fait selon une valeur qui est une liste,
 	  elle sera séparée en plusieurs valeurs. Ainsi un élément
 	  apparaîtra plusieurs fois, une pour chaque valeur.

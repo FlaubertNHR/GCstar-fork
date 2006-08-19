@@ -7,6 +7,9 @@ https://gna.org/projects/gcstar/
 	
 	* 2 plugins for books: Amazon.com (EN) and Amazon.fr (FR).
 	
+	* Import book collections from Tellico and Alexandria.
+	  Export book collections to Tellico.
+	
 	* If grouping is done using a value that is a list, it will
 	  be splitted. So an item will appear many times, for each
 	  value.
