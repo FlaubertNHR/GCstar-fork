@@ -929,10 +929,8 @@ use Gtk2;
         if ( ! -e $self->{options}->images)
         {
             $! = '';
-            $error = 1 if (!mkdir($self->{options}->images));
-            # FIXME I have no idea why, but it doesn't work on Win32 system without doing it twice!
-            mkdir($self->{options}->images) if ($^O =~ /win32/i);
-            rmdir $self->{options}->images if ! $!;
+            mkdir($self->{options}->images);
+            $error = 1 if $!;
         }
         else
         {

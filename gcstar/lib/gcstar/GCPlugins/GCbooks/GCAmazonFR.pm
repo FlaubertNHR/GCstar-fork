@@ -163,7 +163,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{publication} = $2;
                 $self->{curInfo}->{publisher} = $1;
                 $self->{insidePublisher} = 0;
-                $self->{curInfo}->{publication} =~ s|([A-Za-z]*) ([0-9]*), ([0-9]*)|$2.'/'.$self->{monthNumber}->{$1}.'/'.$3|e;
+                $self->{curInfo}->{publication} =~ s|([0-9]*)? ?([A-Za-z]*) ([0-9]*)|$1.'/'.$self->{monthNumber}->{lc $2}.'/'.$3|e;
             }
             elsif ($self->{insideLanguage})
             {
@@ -215,17 +215,28 @@ use GCPlugins::GCbooks::GCbooksCommon;
         bless ($self, $class);
 
         $self->{monthNumber} = {
+            'jan' => '01',
             'janvier' => '01',
+            'fév' => '02',
             'février' => '02',
+            'mar' => '03',
             'mars' => '03',
+            'avr' => '04',
             'avril' => '04',
             'mai' => '05',
+            'jui' => '06',
             'juin' => '06',
+            'juil' => '07',
             'juillet' => '07',
+            'aoû' => '08',
             'août' => '08',
+            'sep' => '09',
             'septembre' => '09',
+            'oct' => '10',
             'octobre' => '10',
+            'nov' => '11',
             'novembre' => '11',
+            'déc' => '12',
             'décembre' => '12'
         };
 
