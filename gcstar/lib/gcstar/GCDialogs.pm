@@ -61,7 +61,16 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     {
         my ($proto, $parent, $title, $okLabel, $extraAfter, @extraButtons) = @_;
         my $class = ref($proto) || $proto;
-        my @buttons = @GCDialogs::okCancelButtons;
+        my @buttons;
+        if ($okLabel =~ /^gtk-/)
+        {
+            @buttons = ('gtk-cancel'=>'cancel', $okLabel=>'ok');
+            $okLabel = '';
+        }
+        else
+        {
+            @buttons = @GCDialogs::okCancelButtons;
+        }
         if (@extraButtons)
         {
             push @buttons, @extraButtons if $extraAfter;

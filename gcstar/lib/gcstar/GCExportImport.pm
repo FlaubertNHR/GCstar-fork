@@ -344,7 +344,8 @@ use GCDialogs;
         my $class = ref($proto) || $proto;
         
         my $okLabel;
-        $okLabel = $parent->{lang}->{'Menu'.ucfirst($type)};
+        #$okLabel = $parent->{lang}->{'Menu'.ucfirst($type)};
+        $okLabel = ($type eq 'import') ? 'gtk-convert' : 'gtk-revert-to-saved';
         $okLabel =~ s/_//g;
         
         my $self  = $class->SUPER::new($parent,
@@ -380,7 +381,7 @@ use GCDialogs;
         $self->{labelFile} = new Gtk2::Label($parent->{lang}->{ImportExportFile});
         #$hbox->pack_start($labelFile,0,0,5);
         
-        $self->{fileType} = ($type eq 'import') ? 'open' : 'save';        
+        $self->{fileType} = ($type eq 'import') ? 'open' : 'save';
         $self->{withFilter} = ($self->{type} eq 'import') ? 1 : 0;
         $self->{file} = new GCFile($self,
                                    $parent->{lang}->{ImportExportSave},

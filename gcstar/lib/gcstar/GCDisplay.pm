@@ -229,7 +229,6 @@ my $firstYear = 1895;
                     $value = $preProcess->($value);
                 };
             }
-            print "Compare $value with ",$self->{info}->{$field}->{value},"\n";
             return 0 if $self->{info}->{$field}
                      && ! $self->{info}->{$field}->{comp}->($value, $self->{info}->{$field}->{value});
         }
@@ -269,7 +268,7 @@ use Gtk2;
     
     use GCGraphicComponents;
     
-    use base "GCModalDialog";
+    use base 'GCModalDialog';
     
     sub initValues
     {
@@ -369,7 +368,7 @@ use Gtk2;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent,
                                        $parent->{lang}->{SearchTitle},
-                                       Gtk2::Stock->lookup('gtk-find')->{label},
+                                       'gtk-find',
                                        0,
                                        'gtk-clear' => 'reject',
                                       );

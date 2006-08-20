@@ -150,7 +150,7 @@ use GCUtils;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent,
                                        $parent->{lang}->{BorrowersImportTitle},
-                                       'Import'
+                                       'gtk-convert'
                                       );
         bless ($self, $class);
         $self->{parent} = $parent;

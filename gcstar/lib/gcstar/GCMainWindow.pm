@@ -2353,8 +2353,9 @@ use Gtk2;
         my $self = shift;
 
         my $hasToShow = 1;
-        $hasToShow = 0 if (! $self->{options}->file)
-                       || ($self->{items}->{selectToIdArray} && (! scalar @{$self->{items}->{selectToIdArray}}));
+        $hasToShow = 0 if ($self->{items}->{selectToIdArray} && (! scalar @{$self->{items}->{selectToIdArray}}));
+                       
+        #print "Has to show : $
 
         $self->{panel}->setShowOption($self->getDialog('DisplayOptions')->{show}, $hasToShow);
     }
