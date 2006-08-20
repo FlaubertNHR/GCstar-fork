@@ -38,6 +38,7 @@ sub loadPlugins
 {
     foreach my $dir(glob $ENV{GCS_LIB_DIR}.'/GCPlugins/*')
     {
+        next if $dir =~ /PluginsBase/;
         my $model = basename($dir);
         next if $model !~ /^GC/;
         foreach (glob "$dir/*.pm")

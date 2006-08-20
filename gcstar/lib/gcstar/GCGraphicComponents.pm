@@ -741,7 +741,7 @@ use strict;
         $self->{parent} = $parent;
         $self->getMainParent;
  
-        $title = $self->{parent}->{lang}->{PanelTrailerTitle} if !$title;
+        $title = $self->{parent}->{lang}->{PanelSelectFileTitle} if !$title;
         $self->{title} = $title;
         $type = 'open' if !$type;
         $self->{type} = $type;

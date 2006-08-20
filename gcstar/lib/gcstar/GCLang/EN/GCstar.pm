@@ -416,6 +416,10 @@ http://le-spektre.org',
         'BorrowersNotice2' => '%2 will be replaced with the item title',
         'BorrowersNotice3' => '%3 will be replaced with the borrow date',
 
+        'BorrowersImportTitle' => 'Import borrowers information',
+        'BorrowersImportType' => 'File format:',
+        'BorrowersImportFile' => 'File:',
+
         'BorrowedTitle' => 'Borrowed items',
         'BorrowedDate' => 'Since',
 

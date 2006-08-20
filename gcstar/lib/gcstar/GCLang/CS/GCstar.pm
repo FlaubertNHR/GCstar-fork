@@ -414,6 +414,10 @@ http://le-spektre.org',
         'BorrowersNotice2' => '%2 bude nahrazen názvem položky',
         'BorrowersNotice3' => '%3 bude nahrazen datem výpůjčky',
 
+        'BorrowersImportTitle' => 'Import borrowers information',
+        'BorrowersImportType' => 'File format:',
+        'BorrowersImportFile' => 'File:',
+
         'BorrowedTitle' => 'Půjčené položky',
         'BorrowedDate' => 'Od',
 

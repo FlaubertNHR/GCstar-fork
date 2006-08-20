@@ -417,6 +417,10 @@ http://le-spektre.org',
         'BorrowersNotice2' => '%2 sera remplacé par le nom de l\'élément',
         'BorrowersNotice3' => '%3 sera remplacé par la date de l\'emprunt',
       
+        'BorrowersImportTitle' => 'Importer les informations d\'emprunteurs',
+        'BorrowersImportType' => 'Format du fichier :',
+        'BorrowersImportFile' => 'Fichier :',
+
         'BorrowedTitle' => 'Eléments empruntés',
         'BorrowedDate' => 'Depuis le',
         

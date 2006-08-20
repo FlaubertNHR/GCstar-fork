@@ -407,6 +407,10 @@ http://le-spektre.org',
         'BorrowersNotice2' => '%2 će biti zamenjeno imenom filma',
         'BorrowersNotice3' => '%3 će biti zamenjeno datumom pozajmice',
 
+        'BorrowersImportTitle' => 'Import borrowers information',
+        'BorrowersImportType' => 'File format:',
+        'BorrowersImportFile' => 'File:',
+
         'BorrowedTitle' => 'Pozajmljeni filmovi',
         'BorrowedDate' => 'Od',
 

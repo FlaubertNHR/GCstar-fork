@@ -415,6 +415,10 @@ http://le-spektre.org',
         'BorrowersNotice2' => '%2 va fi înlocuit cu numele filmului',
         'BorrowersNotice3' => '%3 va fi înlocuit cu data împrumutării',
 
+        'BorrowersImportTitle' => 'Import borrowers information',
+        'BorrowersImportType' => 'File format:',
+        'BorrowersImportFile' => 'File:',
+
         'BorrowedTitle' => 'Filme împrumutate',
         'BorrowedDate' => 'Din data de',
 

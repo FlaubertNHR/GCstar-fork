@@ -415,6 +415,10 @@ http://le-spektre.org',
         'BorrowersNotice2' => '%2 будет заменено названием фильма',
         'BorrowersNotice3' => '%3 будет заменено датой',
 
+        'BorrowersImportTitle' => 'Import borrowers information',
+        'BorrowersImportType' => 'File format:',
+        'BorrowersImportFile' => 'File:',
+
         'BorrowedTitle' => 'На руках',
         'BorrowedDate' => 'С ',
 

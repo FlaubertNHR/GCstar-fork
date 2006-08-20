@@ -33,6 +33,15 @@ our $margin = 12;
 our $halfMargin = $margin / 2;
 our $quarterMargin = $margin / 4;
 
+sub printStack
+{
+    my ($package, $filename, $line, $subroutine) = caller(1);
+    my $current = "$package::$subroutine";
+    ($package, $filename, $line, $subroutine) = caller(2);
+    my $caller = "$package::$subroutine";
+    print "$current from $caller\n";
+}
+
 sub glob
 {
     my ($pattern) = @_;
@@ -346,15 +355,6 @@ sub getDisplayedImage
     $displayedImage = $default if ! -f $displayedImage;
     
     return $displayedImage;
-}
-
-sub printStack
-{
-    my ($package, $filename, $line, $subroutine) = caller(1);
-    my $current = "$package::$subroutine";
-    ($package, $filename, $line, $subroutine) = caller(2);
-    my $caller = "$package::$subroutine";
-    print "$current from $caller\n";
 }
 
 1;

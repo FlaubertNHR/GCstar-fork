@@ -415,6 +415,10 @@ http://le-spektre.org',
         'BorrowersNotice2' => '%2 sarà restituito con il titolo del film',
         'BorrowersNotice3' => '%3 sarà restituito con la data del prestito',
 
+        'BorrowersImportTitle' => 'Import borrowers information',
+        'BorrowersImportType' => 'File format:',
+        'BorrowersImportFile' => 'File:',
+
         'BorrowedTitle' => 'Film prestati',
         'BorrowedDate' => 'Da',
 

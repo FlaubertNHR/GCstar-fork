@@ -18,6 +18,12 @@ https://gna.org/projects/gcstar/
 	  More information here:
 		http://www.gcstar.org/doc.execute
 
+	* "gcstar --help" is more verbose. A man page has also been
+	  created.
+
+	* Borrowers information (Name and e-mail address) could be
+	  imported from these formats: LDIF, Sylpheed-Claws, VCARD.
+
 	* Pictures could be saved with a file name that is prefixed
 	  with the item title or name (instead of gcstar_).
 		(sr #1175)

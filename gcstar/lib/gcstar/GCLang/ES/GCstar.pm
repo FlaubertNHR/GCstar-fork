@@ -411,6 +411,10 @@ http://le-spektre.org',
         'BorrowersNotice2' => '%2 se sustituirá por el título de la película',	
         'BorrowersNotice3' => '%3 se sustituirá por la fecha del préstamo',	
       
+        'BorrowersImportTitle' => 'Import borrowers information',
+        'BorrowersImportType' => 'File format:',
+        'BorrowersImportFile' => 'File:',
+
         'BorrowedTitle' => 'Películas prestadas',	
         'BorrowedDate' => 'Desde el',	
         

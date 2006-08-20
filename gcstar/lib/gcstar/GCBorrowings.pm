@@ -27,6 +27,162 @@ use GCDialogs;
 use GCUtils;
 
 {
+    package GCImportBorrowersDialog;
+    use base 'GCModalDialog';
+
+    use XML::Simple;
+
+    sub importSylpheed
+    {
+        my ($self, $file) = @_;
+        my @result;
+        open XML, $file;
+        my $xmlString = do {local $/; <XML>};
+        close XML;
+        my $xs = XML::Simple->new;
+        my $addressBook = $xs->XMLin($xmlString,
+                                     ForceArray => ['address', 'person']
+                                    );
+        foreach (@{$addressBook->{person}})
+        {
+            push @result, [$_->{cn}, $_->{'address-list'}->{address}->[0]->{email}];
+        }
+        return \@result;
+    }
+
+    sub importLdif
+    {
+        my ($self, $file) = @_;
+        my @result;
+        open DATA, $file;
+        my %current;
+        while (<DATA>)
+        {
+            if (/^dn/)
+            {
+                push @result, [$current{name}, $current{email}] if %current;
+                %current = {};
+            }
+            $current{name} = $1 if (/^cn:\s*(.*)$/);
+            $current{email} = $1 if (/^mail:\s*(.*)$/);
+        }
+        close DATA;
+        push @result, [$current{name}, $current{email}] if %current;
+        return \@result;
+    }
+
+    sub importVcard
+    {
+        my ($self, $file) = @_;
+        my @result;
+        open DATA, $file;
+        my %current;
+        while (<DATA>)
+        {
+            push @result, [$current{name}, $current{email}] if /^END:VCARD/i;
+            $current{name} = $1 if (/^FN:(.*)$/i);
+            $current{email} = $1 if (/^EMAIL;INTERNET:(.*)$/);
+        }
+        close DATA;
+        return \@result;
+    }
+
+    sub show
+    {
+        my $self = shift;
+        $self->SUPER::show();
+        $self->show_all;
+        $self->set_position('center');
+        my $done = 0;
+        my $code;
+        while (!$done)
+        {
+            $code = $self->run;
+            if ($code ne 'ok')
+            {
+                $done = 1;
+            }
+            else
+            {
+                my $type = $self->{type}->getValue;
+                my $file = $self->{file}->getValue;
+                if (!$file)
+                {
+                    my $dialog = Gtk2::MessageDialog->new($self,
+                                                          [qw/modal destroy-with-parent/],
+                                                          'error',
+                                                          'ok',
+                                                          $self->{parent}->{lang}->{ImportExportFileEmpty});
+
+                    $dialog->set_position('center-on-parent');
+                    $dialog->run();
+                    $dialog->destroy;
+                    next;
+                }
+                if ($type eq 'sylpheed')
+                {
+                    $self->{borrowers} = $self->importSylpheed($file);
+                }
+                elsif ($type eq 'ldif')
+                {
+                    $self->{borrowers} = $self->importLdif($file);
+                }
+                elsif ($type eq 'vcard')
+                {
+                    $self->{borrowers} = $self->importVcard($file);
+                }
+                $done = 1;
+            }
+        }
+        $self->hide;
+        return ($code eq 'ok');
+    }
+
+    sub getBorrowers
+    {
+        my $self = shift;
+        return $self->{borrowers};
+    }
+
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($parent,
+                                       $parent->{lang}->{BorrowersImportTitle},
+                                       'Import'
+                                      );
+        bless ($self, $class);
+        $self->{parent} = $parent;
+        $self->{lang} = $parent->{lang};
+
+        my $table = new Gtk2::Table(2,2,0);
+        $table->set_row_spacings($GCUtils::halfMargin);
+        $table->set_col_spacings($GCUtils::halfMargin);
+        $table->set_border_width($GCUtils::margin);
+
+        my $typeLabel = new GCLabel($parent->{lang}->{BorrowersImportType});
+        $self->{type} = new GCMenuList;
+        $self->{type}->setValues([
+            {value => 'ldif', displayed => 'LDIF'},
+            {value => 'sylpheed', displayed => 'Sylpheed-Claws'},
+            {value => 'vcard', displayed => 'VCARD'},
+        ]);
+        my $fileLabel = new GCLabel($parent->{lang}->{BorrowersImportFile});
+        $self->{file} = new GCFile($self);
+
+        $table->attach($typeLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{type}, 1, 2, 0, 1, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($fileLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
+        $table->attach($self->{file}, 1, 2, 1, 2, ['expand', 'fill'], 'fill', 0, 0);
+
+        $self->vbox->pack_start($table, 1, 1, 0);
+
+        return $self;
+    }
+}
+
+{
     package GCBorrowersDialog;
     use base 'GCModalDialog';
 
@@ -117,6 +273,19 @@ use GCUtils;
         $self->hide;
     }
 
+    sub importBorrowers
+    {
+        my $self = shift;
+        
+        $self->{importDialog} = new GCImportBorrowersDialog($self)
+            if ! $self->{importDialog};
+            
+        if ($self->{importDialog}->show)
+        {
+            unshift @{$self->{people}->{data}}, @{$self->{importDialog}->getBorrowers};
+        }
+    }
+
     sub removeCurrent
     {
         my $self = shift;
@@ -200,6 +369,7 @@ use GCUtils;
         $self->{reverse} = 0;
 
         $self->{parent} = $parent;
+        $self->{lang} = $parent->{lang};
         $self->{options} = $parent->{options};
 
         my $borrowersFrame = new GCGroup($self->{parent}->{lang}->{BorrowersList});
@@ -238,9 +408,15 @@ use GCUtils;
                 $self->removeCurrent;
             });
             
+        my $importButton = Gtk2::Button->new_from_stock('gtk-convert');
+        $importButton->signal_connect('clicked' => sub {
+                $self->importBorrowers;
+            });
+            
         #my $editButton = new Gtk2::Button($parent->{lang}->{BorrowersEdit});
         $vboxButtons->pack_start($addButton,0,0,$GCUtils::halfMargin);
         $vboxButtons->pack_start($removeButton,0,0,$GCUtils::halfMargin);
+        $vboxButtons->pack_start($importButton,0,0,$GCUtils::halfMargin);
         #$vboxButtons->pack_start($editButton,0,0,0);
        
         $hbox->pack_start($scrollPanelList,1,1,0);

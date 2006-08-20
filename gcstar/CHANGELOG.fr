@@ -21,6 +21,13 @@ https://gna.org/projects/gcstar/
 	  réaliser certaines opérations. Plus de détails :
 		http://www.gcstar.org/doc.execute
 
+	* "gcstar --help" donne plus d'insformations. Une page de
+	  manuel a aussi été créée.
+
+	* Les informations sur les emprunteurs (nom et adresse
+	  e-mail peuvent être importés depuis ces formats :
+	  LDIF, Sylpheed-Claws, VCARD.
+
 	* Les images peuvent être enregistrées en utilisant
 	  le titre ou le nom de l'élément comme préfixe (au
 	  lieu de gcstar_).

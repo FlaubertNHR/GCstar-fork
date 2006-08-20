@@ -415,6 +415,10 @@ http://le-spektre.org',
         'BorrowersNotice2' => '%2 ще бъде заменено със заглавието на филма',
         'BorrowersNotice3' => '%3 ще бъде заменено с датата на заемане',
 
+        'BorrowersImportTitle' => 'Import borrowers information',
+        'BorrowersImportType' => 'File format:',
+        'BorrowersImportFile' => 'File:',
+
         'BorrowedTitle' => 'Дадени филми',
         'BorrowedDate' => 'От',
 

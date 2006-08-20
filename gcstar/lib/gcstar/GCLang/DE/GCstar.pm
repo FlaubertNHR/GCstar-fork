@@ -414,6 +414,10 @@ http://le-spektre.org',
         'BorrowersNotice2' => '%2 wird durch den Filmtitel ersetzt',
         'BorrowersNotice3' => '%3 wird durch das Entleihdatum ersetzt',
 
+        'BorrowersImportTitle' => 'Import borrowers information',
+        'BorrowersImportType' => 'File format:',
+        'BorrowersImportFile' => 'File:',
+
         'BorrowedTitle' => 'Verliehene Filme',
         'BorrowedDate' => 'Seit',
 

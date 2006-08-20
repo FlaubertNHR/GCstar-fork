@@ -420,6 +420,10 @@ http://le-spektre.org\'a aittir.',
         'BorrowersNotice2' => '%2 - Film adı',
         'BorrowersNotice3' => '%3  - Ödün alma tarihi',
 
+        'BorrowersImportTitle' => 'Import borrowers information',
+        'BorrowersImportType' => 'File format:',
+        'BorrowersImportFile' => 'File:',
+
         'BorrowedTitle' => 'Ödünç verilmiş filmler',
         'BorrowedDate' => 'Alma Tarihi',
 
