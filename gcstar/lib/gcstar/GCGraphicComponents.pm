@@ -1463,6 +1463,7 @@ use strict;
     sub setValue
     {
         my ($self, $value) = @_;
+        $self->{imageFile} = $value;
         $self->{img}->setValue($value);
     }
 
@@ -1575,7 +1576,7 @@ use strict;
             }
             else
             {
-                $fileName =~ s/^file:\/\/\/?(.*)\W*$/$1/;
+                $fileName =~ s/^file:\/\/?(.*)\W*$/$1/;
                 $fileName =~ s/.$//ms;
             }
             $self->changeImage($fileName);
