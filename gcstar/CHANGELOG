@@ -1,6 +1,16 @@
 Task and bugs number refer to items on Gna! project page:
 https://gna.org/projects/gcstar/
 
+0.5
+
+	* Search could be performed according to original
+	  title for movies collections.
+
+	* Bug fixed with old HTTP::Headers versions.
+		(sr #1245)
+
+--------------------------------------------------------------------
+
 0.4
 
 	* Added books collection management.

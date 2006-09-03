@@ -227,6 +227,7 @@
 	<filters>
 		<group label="General">
 			<filter field="title" comparison="contain"/>
+			<filter field="original" comparison="contain"/>
 			<filter field="director" comparison="contain"/>
 			<filter field="genre" comparison="contain" quick="true"/>
 			<filter field="actors" comparison="contain"/>

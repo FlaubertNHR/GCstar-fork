@@ -96,7 +96,11 @@ use utf8;
         my ($self, $url) = @_;
         
         my $response = $ua->get($url);
-        return $response->decoded_content || $response->content;
+        my $result;
+        eval {
+            $result = $response->decoded_content;
+        };
+        return $result || $response->content;
     }
     
     sub capWord

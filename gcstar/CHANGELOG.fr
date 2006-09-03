@@ -2,6 +2,17 @@ Les numéros de tâche et d'anomalies correspondent à ceux présents
 sur la page du projet sur Gna! :
 https://gna.org/projects/gcstar/
 
+0.5
+
+	* La rechercher peut être faite selon le titre original
+	  pour les collections de films.
+
+	* Problème corrigé avec les anciennes versions
+	  de HTTP::Headers
+		(assistance #1245)
+
+--------------------------------------------------------------------
+
 0.4
 
 	* Ajout de la gestion des collections de livres.
