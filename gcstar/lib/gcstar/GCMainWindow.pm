@@ -620,6 +620,7 @@ use Gtk2;
     {
         my ($self, $filename) = @_;
         (my $history = $self->{options}->history) =~ s/\|?\Q$filename\E\|?/|/;
+        $filename =~ s/\\/\\\\/g if ($^O =~ /win32/i);
         $history =~ s/(.*?)\|[^\|]*?$/$filename\|$1/ if $history !~ /^$filename/;
         $self->{options}->history($history);
         $self->{menubar}->{menuHistoryItem}->remove_submenu();
