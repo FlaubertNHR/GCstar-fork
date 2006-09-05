@@ -33,7 +33,7 @@ use FindBin qw($RealBin $Script);
 use GCUtils 'glob';
     
 our %langs;
-our @langsNames;
+our @langsNames = ();
 
 sub loadLangs
 {

@@ -58,7 +58,6 @@ use strict;
         {
             next if $filename eq "none";
             next if $filename eq "";
-            $filename =~ s/\\\\/\\/g if ($^O =~ /win32/i);
             my $item = Gtk2::MenuItem->new_with_label($filename);
             $item->signal_connect ("activate" => sub {
 						$parent->openFile($filename);

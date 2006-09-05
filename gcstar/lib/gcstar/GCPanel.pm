@@ -1120,7 +1120,6 @@ use strict;
         }
         elsif ($info->{type} =~ /list$/o)
         {
-            my $number;
             my $readonly = 0;
             my $withHistory = 1;
             my @labels;

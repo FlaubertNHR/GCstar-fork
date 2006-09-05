@@ -3,7 +3,7 @@
 
 ; Helper defines
 !define PRODUCT_NAME "GCstar"
-!define PRODUCT_VERSION "0.4"
+!define PRODUCT_VERSION "0.4.1"
 !define PRODUCT_PUBLISHER "Tian"
 !define PRODUCT_WEB_SITE "http://www.gcstar.org/"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\${PRODUCT_NAME}"
@@ -641,7 +641,7 @@ Function SetFileAssociation
         WriteRegStr HKCR "GCstarFile\DefaultIcon" "" "$INSTDIR\share\gcstar\icons\GCstar.ico"
     "${Index}-Skip:"
       WriteRegStr HKCR "GCstarFile\shell\open\command" "" \
-        '"wperl" "$INSTDIR\bin\gcstar.bat" "%1"'
+        '"$INSTDIR\bin\gcstar.bat" "%1"'
     !undef Index
     Call RefreshShellIcons
 FunctionEnd

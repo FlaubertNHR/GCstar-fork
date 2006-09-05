@@ -6,10 +6,15 @@ https://gna.org/projects/gcstar/
 
 	* La rechercher peut être faite selon le titre original
 	  pour les collections de films.
+		(assistance #1246)
 
 	* Problème corrigé avec les anciennes versions
 	  de HTTP::Headers
 		(assistance #1245)
+		
+	* Problème corrigé pour les utilisateurs Windows avec
+	  le lancement de programmes externes.
+		(anomalie #6762)
 
 --------------------------------------------------------------------
 

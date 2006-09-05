@@ -619,9 +619,9 @@ use Gtk2;
     sub addFileHistory
     {
         my ($self, $filename) = @_;
-        (my $history = $self->{options}->history) =~ s/\|?\Q$filename\E\|?/|/;
-        $filename =~ s/\\/\\\\/g if ($^O =~ /win32/i);
-        $history =~ s/(.*?)\|[^\|]*?$/$filename\|$1/ if $history !~ /^$filename/;
+        #$filename =~ s/\\/\\\\/g if ($^O =~ /win32/i);
+        (my $history = $self->{options}->history) =~ s/\|?\Q$filename\E\|?/|/g;
+        $history =~ s/(.*?)\|[^\|]*?$/$filename\|$1/ if $history !~ /^\Q$filename\E/;
         $self->{options}->history($history);
         $self->{menubar}->{menuHistoryItem}->remove_submenu();
         $self->{menubar}->{menuHistory} = Gtk2::Menu->new();
@@ -1339,6 +1339,7 @@ use Gtk2;
         $command = $self->{options}->browser if $format eq 'url';
         $command = $self->{options}->player if $format eq 'video';
         $command = $self->{options}->audio if $format eq 'audio';
+        $command = '""' if ($format eq 'program') && ($^O =~ /win32/i);
         $command .= ' "'.$file.'"';
         if ($^O =~ /win32/i)
         {
