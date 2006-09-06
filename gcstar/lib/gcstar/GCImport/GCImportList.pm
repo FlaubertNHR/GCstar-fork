@@ -102,6 +102,7 @@ use GCImport::GCImportBase;
 
         my $i = 0;
 
+        $self->{options}->{parent}->getDialog('Results')->setModel($self->{options}->{model}, $self->{model}->{fieldsInfo});
         while (<ITEMS>)
         {
             chomp;
