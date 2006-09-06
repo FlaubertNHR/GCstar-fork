@@ -77,7 +77,6 @@ use utf8;
         $word =~ s/%20/+/g;
 
         $self->{loadedUrl} = $self->getSearchUrl($word);
-#        print "Loading ",$self->{loadedUrl},"\n";
         my $html = $self->loadPage($self->{loadedUrl});
         $self->{parsingList} = 1;
         $html = $self->preProcess($html);

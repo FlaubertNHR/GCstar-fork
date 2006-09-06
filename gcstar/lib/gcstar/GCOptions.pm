@@ -344,6 +344,7 @@ useTitleForPics=0
     use Gtk2;
     use GCLang;
     use GCStyle;
+    use GCMail;
     use base 'GCModalDialog';
 
     sub on_destroy
@@ -434,8 +435,7 @@ useTitleForPics=0
         $self->{panelStyleOption}->set_history($i);
 
         $self->{options}->mailer('Sendmail') if ! $self->{options}->exists('mailer');
-        my $mailer = ($self->{options}->mailer eq 'Sendmail') ? 0 : 1;
-        $self->{mailerOption}->set_history($mailer);
+        $self->{mailerOption}->setValue($self->{options}->mailer);
 
         $self->{from}->set_text($self->{options}->from);
         
@@ -493,7 +493,7 @@ useTitleForPics=0
         $self->{hboxDetails}->show_all if ($self->{options}->view == 2);
         $self->activateInternetOptions(! $self->{model}->isPersonal);
 
-        $self->{hboxSMTP}->hide if $self->{options}->mailer eq 'Sendmail';
+        $self->{hboxSMTP}->hide if $self->{options}->mailer ne 'SMTP';
         $self->{pluginList}->hide
             if (($self->{model}->{preferences}->plugin ne 'multi')
              && ($self->{model}->{preferences}->plugin ne 'multiask'));
@@ -637,7 +637,7 @@ useTitleForPics=0
             $self->{options}->searchStop(($self->{searchStop}->get_active) ? 1 : 0);
             #$self->{options}->alwaysOriginal(($self->{alwaysOriginal}->get_active) ? 1 : 0);
 
-            $self->{options}->mailer($self->{mailerOption}->child->get_label);
+            $self->{options}->mailer($self->{mailerOption}->getValue);
             $self->{options}->smtp($self->{smtp}->get_text);
 	        $self->{options}->from($self->{from}->get_text);
             
@@ -1014,16 +1014,14 @@ useTitleForPics=0
         $tableInternet->attach($self->{from}, 3, 4, 7, 8, 'fill', 'fill', 0, 0);
 
         my $mailerLabel = new GCLabel($parent->{lang}->{OptionsMailer});
-		$self->{mailerOption} = new Gtk2::OptionMenu();
-		$self->{mailer} = new Gtk2::Menu();
-		my @mailers = ('Sendmail', 'SMTP');
-		foreach (@mailers)
-		{
-		    my $item = Gtk2::MenuItem->new_with_label($_);
-		    $self->{mailer}->append( $item) ;
-		}
-		$self->{mailers} = \@mailers;
-		$self->{mailerOption}->set_menu($self->{mailer});
+        $self->{mailerOption} = new GCMenuList;
+        my @mailers = ({value => 'Sendmail', displayed => 'Sendmail'},
+                       {value => 'SMTP', displayed => 'SMTP'});
+        foreach (keys %GCMail::MUA)
+        {
+            push @mailers, {value => $_, displayed => $_};
+        }
+        $self->{mailerOption}->setValues(\@mailers);
         $tableInternet->attach($mailerLabel, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{mailerOption}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
         
@@ -1037,7 +1035,7 @@ useTitleForPics=0
         $tableInternet->attach($self->{hboxSMTP}, 4, 5, 8, 9, 'fill', 'fill', 0, 0);
 
         $self->{mailerOption}->signal_connect('changed' => sub {
-	            if ('SMTP' eq $self->{mailerOption}->child->get_label)
+	            if ('SMTP' eq $self->{mailerOption}->getValue)
                 {
                     $self->{hboxSMTP}->show;
                 }
@@ -1239,7 +1237,7 @@ useTitleForPics=0
         $self->{columns} = Gtk2::SpinButton->new($adj, 0, 0);
 
         my $imgSizeLabel = new GCLabel($parent->{lang}->{ImagesOptionsSizeLabel});
-        $self->{imgSizeOption} = new Gtk2::OptionMenu();
+        $self->{imgSizeOption} = new Gtk2::OptionMenu;
 		$self->{imgSize} = new Gtk2::Menu();
 		my %imgSizes = %{$parent->{lang}->{ImagesOptionsSizeList}};
 		foreach (0..(scalar(keys %imgSizes) - 1))

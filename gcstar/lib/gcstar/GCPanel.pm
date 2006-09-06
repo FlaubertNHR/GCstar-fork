@@ -877,7 +877,7 @@ use strict;
     
         $self->{mailButton} = new GCButton($self->{parent}->{lang}->{MailTitle});
         $self->{mailButton}->signal_connect('clicked' => sub {
-            $self->sendEmail;
+            $self->sendBorrowerEmail;
         });
         push @{$self->{toDestroy}}, $self->{mailButton};
 
@@ -1031,7 +1031,7 @@ use strict;
         }
    }
 
-    sub sendEmail
+    sub sendBorrowerEmail
     {
         use GCDialogs;
 
@@ -1041,11 +1041,11 @@ use strict;
         $info{title} = $self->{$self->{model}->{commonFields}->{title}}->getValue;
         $info{borrower} = $self->{$self->{model}->{commonFields}->{borrower}->{name}}->getValue;
         $info{lendDate} = $self->{$self->{model}->{commonFields}->{borrower}->{date}}->getValue;
-
-        my $dialog = new GCMailDialog($self->{parent}, \%info);
-
-        $dialog->show;
-        $self->showMe;
+        $self->{parent}->sendBorrowerEmail(\%info);
+#        my $dialog = new GCMailDialog($self->{parent}, \%info);
+#
+#        $dialog->show;
+#        $self->showMe;
     }
 
     sub selectTitle
@@ -1120,6 +1120,7 @@ use strict;
         }
         elsif ($info->{type} =~ /list$/o)
         {
+            my $number;
             my $readonly = 0;
             my $withHistory = 1;
             my @labels;

@@ -49,6 +49,7 @@ use Gtk2;
     use GCLang;
     use GCDisplay;
     use GCData;
+    use GCMail;
     #use GCGenres;
 
     use LWP;
@@ -619,9 +620,9 @@ use Gtk2;
     sub addFileHistory
     {
         my ($self, $filename) = @_;
-        #$filename =~ s/\\/\\\\/g if ($^O =~ /win32/i);
-        (my $history = $self->{options}->history) =~ s/\|?\Q$filename\E\|?/|/g;
-        $history =~ s/(.*?)\|[^\|]*?$/$filename\|$1/ if $history !~ /^\Q$filename\E/;
+        (my $history = $self->{options}->history) =~ s/\|?\Q$filename\E\|?/|/;
+        $filename =~ s/\\/\\\\/g if ($^O =~ /win32/i);
+        $history =~ s/(.*?)\|[^\|]*?$/$filename\|$1/ if $history !~ /^$filename/;
         $self->{options}->history($history);
         $self->{menubar}->{menuHistoryItem}->remove_submenu();
         $self->{menubar}->{menuHistory} = Gtk2::Menu->new();
@@ -1324,6 +1325,7 @@ use Gtk2;
     {
         my ($self, $file, $format) = @_;
         
+        $format ||= 'program';
         # For image, we have an internal viewer
         if ($format eq 'image')
         {
@@ -1339,8 +1341,16 @@ use Gtk2;
         $command = $self->{options}->browser if $format eq 'url';
         $command = $self->{options}->player if $format eq 'video';
         $command = $self->{options}->audio if $format eq 'audio';
-        $command = '""' if ($format eq 'program') && ($^O =~ /win32/i);
-        $command .= ' "'.$file.'"';
+        if (($format ne 'program') || ($^O =~ /win32/i))
+        {
+            $file =~ s/([^\\])"/$1\\"/g;
+            #"
+            $command .= ' "'.$file.'"';
+        }
+        else
+        {
+            $command = $file;
+        }
         if ($^O =~ /win32/i)
         {
             system "start $command";
@@ -1349,6 +1359,14 @@ use Gtk2;
         {
             system "$command &";
         }
+    }
+
+    sub sendBorrowerEmail
+    {
+        my ($self, $info) = @_;
+
+        $self->{mailer} = new GCMailer($self) if ! $self->{mailer};
+        $self->{mailer}->sendBorrowerEmail($info);
     }
 
     sub extractInfo
