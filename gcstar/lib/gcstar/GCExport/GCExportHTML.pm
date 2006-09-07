@@ -400,6 +400,8 @@ use GCExport::GCExportBase;
         #Fields that need a special process
         $result =~ s/\$\$LENDDATE\$\$/$item->{lendDate}/g;
         $result =~ s/\$\$HEIGHT_PIC\$\$/$self->{options}->{imgHeight}/g;
+        my $url = $item->{$self->{model}->{commonFields}->{url}} || '#';
+        $result =~ s/\$\$URL\$\$/$url/g;
 
         #Free text
         (my $synopsis = $item->{synopsis}) =~ s/[\r\n]/<br \/>/g;
