@@ -60,7 +60,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             return if ! $self->{beginParsing};
             if ($tagname eq 'a')
             {
-                if ($attr->{href} =~ m|/exec/obidos/ASIN/[A-Z0-9]*/qid=[0-9]*/sr=([0-3]-[0-9]*)|)
+                if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
                 {
                     return if $self->{alreadyRetrieved}->{$1};
                     $self->{alreadyRetrieved}->{$1} = 1;
@@ -76,11 +76,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($tagname eq "img")
             {
-                if ($attr->{src} =~ m|^http://.*?images-eu.amazon\.com/images/P/[-A-Za-z0-9_.,]*?ZZZZZZZ.?\.jpg|)
+                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
+                 && (!$self->{curInfo}->{cover}))
                 {
                     $self->{curInfo}->{cover} = $attr->{src};
-                    #$self->{curInfo}->{cover} =~ s/(.*?),([^,]*,)*(.*)/$1$3/;
-                    #$self->{curInfo}->{cover} =~ s|(.*?/images/P/[0-9]*\.)(.*?)(_SCLZZZZZZZ_.jpg)|$1$3|;
+                    $self->{curInfo}->{cover} =~ s%(.*?/images/P/[0-9]*\.)(.*?)(_SC.ZZZZZZZ_(.*?)\.(jpg|gif))%$1$3%;
+                    $self->{curInfo}->{cover} =~ s/_PE[0-9]{2}_/_/;
                 }
             }
         }
@@ -100,11 +101,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            if (($self->{inside}->{title}) && ($origtext !~ /Amazon.fr:.*R.*sultats/))
+            if (($self->{inside}->{title})
+             && ($origtext !~ /Amazon.fr:.*R.*sultats/)
+             && ($origtext !~ /Amazon.fr\s+Livres\s*:/))
             {
                 $self->{parsingEnded} = 1;
             }
-            if (($self->{inside}->{b}) && ($origtext eq 'Résultats listés :'))
+            if (
+                (($self->{inside}->{b})
+                || ($self->{inside}->{span}))            
+             && ($origtext =~ /Trier par/))
             {
                 $self->{beginParsing} = 1;
                 return;
@@ -144,13 +150,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             $origtext =~ s/^\s*//;
             $origtext =~ s/\s*$//;
-            if ($self->{inside}->{book})
+            if ($self->{inside}->{title})
             {
-	            $self->{curInfo}->{title} = $origtext;
-            }
-            elsif ($self->{inside}->{authors})
-            {
-	            $self->{curInfo}->{authors} = $origtext;
+                $origtext =~ m/Amazon.fr\s*:\s*(.*?):\s*Livres:\s*(.*)\s*$/;
+	            $self->{curInfo}->{title} = $1;
+	            $self->{curInfo}->{authors} = $2;
             }
             elsif ($self->{insideDesc})
             {
@@ -161,9 +165,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $origtext =~ /^\s*(.*?)\(([^(]*?)\)$/;
                 $self->{curInfo}->{publication} = $2;
-                $self->{curInfo}->{publisher} = $1;
+                my @array = split /;\s*/, $1;
+                $self->{curInfo}->{publisher} = $array[0];
+                $self->{curInfo}->{edition} = $array[1];
                 $self->{insidePublisher} = 0;
-                $self->{curInfo}->{publication} =~ s|([0-9]*)? ?([A-Za-z]*) ([0-9]*)|$1.'/'.$self->{monthNumber}->{lc $2}.'/'.$3|e;
+                $self->{curInfo}->{publication} =~ s|([A-Za-z]*) ([0-9]*), ([0-9]*)|$2.'/'.$self->{monthNumber}->{$1}.'/'.$3|e;
             }
             elsif ($self->{insideLanguage})
             {
@@ -180,29 +186,27 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{isbn} = $origtext;
                 $self->{insideIsbn} = 0;
             }
-            elsif ($self->{insideFormat})
+            elsif ($self->{insidePages})
             {
-                $origtext =~ /^([^\n]*)(.*?- ([0-9]*) pages( .*)?)?/ms;
-                $self->{curInfo}->{format} = $1;
-                $self->{curInfo}->{pages} = $3;
-                $self->{curInfo}->{edition} = $4;
-                $self->{curInfo}->{edition} =~ s/^\s*//;
-                $self->{insideFormat} = 0;
+                $self->{curInfo}->{pages} = $origtext;
+                $self->{insidePages} = 0;
             }
-            elsif ($self->{inside}->{description})
+            elsif ($self->{inside}->{b})
             {
-                $self->{insideDesc} = 1
-                    if ($origtext eq 'Description')
-                    || ($origtext =~ /Pr.*?sentation de l'.*?diteur/);
-                #'
-            }
-            elsif ($self->{inside}->{strong})
-            {
+                $self->{insideDesc} = 1 if $origtext =~ /Pr.sentation de l..diteur/
+                                        || $origtext eq 'Amazon.fr';
                 $self->{insidePublisher} = 1 if $origtext =~ /.*diteur/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Langue/;
 				$self->{insideIsbn} = 1 if $origtext =~ /ISBN/;
 				$self->{insideSerie} = 1 if $origtext =~ /Collection/;
-				$self->{insideFormat} = 1 if $origtext =~ /Format/;
+				if ($self->{insideDetails})
+                {
+                    $origtext =~ s/:$//;
+                    $self->{curInfo}->{format} = $origtext;
+                    $self->{insidePages} = 1;
+                    $self->{insideDetails} = 0;
+                }
+				$self->{insideDetails} = 1 if $origtext =~ /D.tails sur le produit/;
             }        
         }
     } 
@@ -264,7 +268,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{parsingEnded} = 0;
         if ($self->{parsingList})
         {
-            $html =~ s|\((.*?)\)\n<br> de (.*)\n--\n(.*)\n|<publication>$1</publication><author>$2</author><format>$3</format>|gm;
+            $html =~ s|^\s+par(.*)$|<author>$1</author>|gm;
+            $html =~ s|<span class="bindingBlock">\(<span class="binding">(.*?)</span> - (.*?[0-9]{4})\)</span>|<format>$1</format><publication>$2</publication>|gsm;
             $self->{parsingEnded} = 1
                 if $html !~ /<title>/;
         }
@@ -273,17 +278,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $self->{insidePublisher} = 0;
             $self->{insideLanguage} = 0;
             $self->{insideSerie} = 0;
-            $self->{insideFormat} = 0;
+            $self->{insideDetails} = 0;
             $self->{insideIsbn} = 0;
             $self->{insideDesc} = 0;
-            $html =~ s|<b class="sans">(.*?) ?(<br>)?</b>|<book>$1</book>|gms;
-            $html =~ s|<a[^>]*>([^<]*)</a>|$1|gms;
-            $html =~ s|<font face=verdana,arial,helvetica size=-1>de (.*?)</font>|<authors>$1</authors>|gms;
-            $html =~ s|<b>(.*?) ?:</b>|<strong>$1</strong>|gm;
-            $html =~ s|<span class="small"><b><i>(.*?)</i></b></span>|<description>$1</description>|g;
-            $html =~ s|<span class="serif">([^<]*?)</span>|$1|gms;
             $html =~ s/(<i>|<\/i>)//gm;
+            $html =~ s/(<ul>|<\/ul>)/\n/gm;
+            $html =~ s/<li>([^<])/- $1/gm;
+            $html =~ s|([^>])</li>|$1\n|gm;
             $html =~ s|<br ?/?>|\n|g;
+#            $html =~ s|<a[^>]*>([^<]*)</a>|$1|gms;
+#            $html =~ s|<span class="small"><b><i>(.*?)</i></b></span>|<description>$1</description>|g;
+#            $html =~ s|<span class="serif">([^<]*?)</span>|$1|gms;
+#            $html =~ s/(<i>|<\/i>)//gm;
+#            $html =~ s|<br ?/?>|\n|g;
         }
         
         $self->{alreadyRetrieved} = {};
@@ -295,7 +302,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
 		my ($self, $word) = @_;
 	
-        return "http://www.amazon.fr/gp/search/104-7490950-2451157?redirect=true&search-alias=books&keywords=$word";
+        return "http://www.amazon.fr/gp/search/?redirect=true&search-alias=books&keywords=$word";
     }
     
     sub getItemUrl

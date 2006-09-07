@@ -22,12 +22,6 @@ package GCPlugins::GCfilms::GCAmazonDE;
 #
 ###################################################
 
-###################################
-#														   #
-#			Plugin soumis par MeV			   #
-#														   #
-###################################
-
 use strict;
 
 use GCPlugins::GCfilms::GCfilmsCommon;
@@ -43,62 +37,63 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 	
         $self->{inside}->{$tagname}++;
 
-        if ($self->{parsingList})
+	    if ($self->{parsingEnded})
         {
-            if ($tagname eq "b")
+            if (($tagname eq "a") && ($self->{itemIdx} < 0))
             {
-                if ($attr->{class} eq 'h3color')
+                if ($attr->{onclick} =~ m|return amz_js_PopWin\('http://www\.amazon\.com/gp/product/images/| )
                 {
-                    $self->{insideH3Color} = 1;
+                    #'
+                    $attr->{href} =~ m|/([0-9]+)/|;
+                    $self->{itemIdx} = 0;
+                    $self->{itemsList}[0]->{url} = '/gp/product/' . $1;
                 }
-                else
+                elsif ($attr->{href} =~ m|/gp/reader/([0-9]+)/|)
                 {
-                    $self->{insideH3Color} = 0;
+                    $self->{itemIdx} = 0;
+                    $self->{itemsList}[0]->{url} = '/gp/product/' . $1;
                 }
             }
-            return if ! $self->{parsingRealList};
+            return;
+        }
 
+        if ($self->{parsingList})
+        {
+            if ($tagname eq 'input')
+            {
+                $self->{beginParsing} = 1
+                    if $attr->{src} =~ /go-button-search/;
+            }
+            return if ! $self->{beginParsing};
             if ($tagname eq "a")
             {
-                if ($attr->{href} =~ /^\/exec\/obidos\/ASIN\/[A-Z0-9]*\/qid=/)
+                if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
                 {
+                    return if $self->{alreadyRetrieved}->{$1};
+                    $self->{alreadyRetrieved}->{$1} = 1;
                     my $url = $attr->{href}; 
                     $self->{isMovie} = 1;
-                    $self->{isInfo} = 1;
                     $self->{itemIdx}++;
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                 }
             }
-						elsif ($tagname eq "div")
-						{
-							$self->{isYear} = 1 if $attr->{class} eq "year";
-						}
-						elsif ($tagname eq "font")
-						{
-							$self->{isActors} = 1 if (($attr->{face} eq "verdana,arial,helvetica") && ($attr->{size} eq "-1"));
-						}
         }
         else
         {
-						if ($tagname eq "a")
-						{
-								if ($attr->{href} =~ /^http\:\/\/images-eu\.amazon\.com\/images\/P\/[A-Z0-9]*\.[0-9]*\.LZZZZZZZ\.jpg/)
-								{
-									$self->{curInfo}->{image} = $attr->{href};
-								}
-						}
-						elsif ($tagname eq "b")
-						{
-							$self->{insideName} = 1 if $attr->{class} eq "sans";
-						}
-						elsif ($tagname eq "div")
-						{
-							$self->{insideSynopsis} = 1 if $attr->{class} eq "synopsis";
-						}
-						elsif ($tagname eq "ul")
-						{
-							$self->{insideInfos} = 1 if $attr->{class} eq "small";
-						}
+            if ($tagname eq "img")
+            {
+                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
+                 && (!$self->{curInfo}->{image}))
+                {
+                    $self->{curInfo}->{image} = $attr->{src};
+                    $self->{curInfo}->{image} =~ s%(.*?/images/P/[0-9]*\.)(.*?)(_SC.ZZZZZZZ_(.*?)\.(jpg|gif))%$1$3%;
+                    $self->{curInfo}->{image} =~ s/_PE[0-9]{2}_/_/;
+                }
+            }
+            elsif ($tagname eq "b")
+            {
+            	$self->{insideNameAndDate} = 1 if $attr->{class} eq "sans";
+            }
         }
     }
 
@@ -114,70 +109,91 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $origtext) = @_;
 
         return if length($origtext) < 2;
-           
+        return if ($self->{parsingEnded});
+
         if ($self->{parsingList})
         {
-            $self->{parsingRealList} = 1
-                if ($self->{insideH3Color}) && ($origtext =~ /Alle [0-9]* Treffer f.r/);
-
-            return if ! $self->{parsingRealList};
-
-            if ($self->{isMovie})
+            if (($self->{inside}->{title})
+            && ($origtext !~ /Amazon.de.? DVD Search Results/)
+            && ($origtext !~ /Amazon.de\s*DVD:/))
             {
-								$origtext =~ s/\n//g;
-								$origtext =~ s/^\s*//;
-                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
-                $self->{isMovie} = 0;
-                $self->{isInfo} = 1;
+                $self->{parsingEnded} = 1;
+            }
+            if (
+                (($self->{inside}->{b})
+                || ($self->{inside}->{span}))            
+             && ($origtext =~ /Sortieren nach/))
+            {
+                $self->{beginParsing} = 1;
                 return;
             }
-						elsif ($self->{isYear})
-						{
-								$self->{itemsList}[$self->{itemIdx}]->{"year"} = $origtext;
-								$self->{isYear} = 0;
-						}
-						elsif ($self->{isActors})
-						{
-							if ($origtext =~ /mit.(.*)/)
-							{
-								$self->{itemsList}[$self->{itemIdx}]->{"actors"} = $1;
-							}
-								$self->{isActors} = 0;
-						}
+            return if ! $self->{beginParsing};
+            if ($self->{isMovie})
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
+                $self->{isMovie} = 0;
+                return;
+            }
+            elsif ($self->{inside}->{actors})
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{actors} = $origtext
+                    if ! $self->{itemsList}[$self->{itemIdx}]->{actors};
+            }
+            elsif ($self->{inside}->{director})
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{director} = $origtext
+                    if ! $self->{itemsList}[$self->{itemIdx}]->{director};
+            }
         }
        	else
         {
             $origtext =~ s/\s{2,}//g;
-            $origtext =~ s/\n//g if !$self->{insideSynopsis};
 
-           	if ($self->{insideName})
-           	{
-							$origtext =~ s/\[endline\]//g;
-          	  $self->{curInfo}->{title} = $origtext if !$self->{curInfo}->{title};
-							$self->{insideName} = 0;
-						}
+            if ($self->{insideNameAndDate})
+            {
+                $self->{curInfo}->{title} = $origtext;
+                $self->{insideNameAndDate} = 0;
+            }
+            elsif ($self->{insideActors})
+            {
+                $origtext =~ s/^\s//;
+                $origtext =~ s/,.$//;
+                $self->{curInfo}->{actors} = $origtext;
+                $self->{insideActors} = 0;
+            }
+            elsif ($self->{insideAge})
+            {
+                $origtext =~ m/([0-9]{1,2})/;
+                $self->{curInfo}->{age} = $1;
+                $self->{insideAge} = 0;
+            }
+            elsif ($self->{insideDirector})
+            {
+                $origtext =~ s/^\s//;
+                $origtext =~ s/,.$//;
+                $self->{curInfo}->{director} = $origtext;
+                $self->{insideDirector} = 0;
+            }
+            elsif ($self->{insideTime})
+            {
+                $origtext =~ s/^\s//;
+                $origtext =~ s/\n//g;
+                $self->{curInfo}->{time} = $origtext;
+                $self->{insideTime} = 0;
+            }
             elsif ($self->{insideSynopsis})
             {
-							$origtext =~ s/\[endline\]/\n/g;
-            	$origtext =~ s/^\n*//g;
-		          $self->{curInfo}->{synopsis} = $origtext;
-							$self->{insideSynopsis} = 0;
-						}
-						elsif ($self->{insideInfos})
-						{
-							if ($origtext =~ /DVD Erscheinungstermin\:.(.*)/)
-            	{
-		       	 	  $self->{curInfo}->{date} = $1;
-							}
-           	 	elsif ($origtext =~ /Darsteller\:(.*)/)
-           	 	{
-		       	 	  ($self->{curInfo}->{actors} = $1) =~ s/,$//;
-					   	}
-           	 	if ($origtext =~ /Regie\:(.*)/)
-           	 	{
-		       	 	  ($self->{curInfo}->{director} = $1) =~ s/, $//;
-					   	}
-						}
+                $self->{curInfo}->{synopsis} = $origtext;
+                $self->{insideSynopsis} = 0;
+            }
+            elsif ($self->{inside}->{b})
+            {
+                $self->{insideActors} = 1 if $origtext =~ /Darsteller:/;
+				$self->{insideDirector} = 1 if $origtext =~ /Regisseur\(e\):/;
+				$self->{insideAge} = 1 if $origtext =~ /FSK:/;
+				$self->{insideTime} = 1 if $origtext =~ /Spieldauer:/;
+    			$self->{insideSynopsis} = 1 if $origtext =~ /VideoWoche/;
+			}        
         }
     } 
 
@@ -192,10 +208,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             title => 1,
             date => 0,
             director => 0,
-            actors => 0,
+            actors => 1,
         };
 
-        $self->{isInfo} = 0;
         $self->{isMovie} = 0;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
@@ -207,19 +222,25 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $html) = @_;
 
-        $html =~ s/<b class="h1">([^<]*)<\/b>/$1/g;
-        $html =~ s/<b>|<\/b>|<i>|<\/i>|<span class="(small|serif)">|<\/span>|<\/form>//gi;
-        $html =~ s/<a href=\/exec\/obidos\/ASIN\/[A-Z0-9]*\/qid=[0-9]*\/sr=[0-9]*-[0-9]*\/ref=sr_[0-9]*_[0-9]*_[0-9]*\/[0-9]*-[0-9]*-[0-9]*><img src="http\:\/\/images-eu\.amazon\.com\/images\/[A-Z]\/([A-Z0-9]*\.[0-9]*\.THUMBZZZ\.jpg|[0-9]*\/general\/no-img-de_[0-9]*x[0-9]*.gif)" width=[0-9]* height=[0-9]* border=0><\/a>//g;
-        $html =~ s/<a href="\/exec\/obidos\/ASIN\/[A-Z0-9]*\/qid=[0-9]*\/sr=[0-9]*-[0-9]*\/ref=sr_sp_bow\/[0-9]*-[0-9]*-[0-9]*">//g;
-        $html =~ s/<p>|<\/p>|<br>/\[endline\]/gi;
-        $html =~ s/\[endline\].Erscheinungstermin ([0-9]{1,2}?\.? ?\S* ?[0-9]{4})\[endline\]\n[A-Z]*\n\[endline\].(<font color=#990000> )?<font face=verdana,arial,helvetica size=-1>/<div class="year">$1<\/div>\n$2<font face=verdana,arial,helvetica size=-1>/g;
-        $html =~ s/<a href="?\/exec\/obidos\/ASIN\/[A-Z0-9]*\/[0-9]*-[0-9]*-[0-9]*"?>([^<]*)<\/a>/$1/g;
-        $html =~ s/<img src="http\:\/\/g-images\.amazon\.com\/images\/[^"]*"[^>]*>//g;
-        #"
-        $html =~ s/<a href="?\/exec\/obidos\/tg\/?[a-z0-9]*\/detail\/-\/?[a-z0-9]*\/[A-Z0-9]*\/?[a-z0-9]*\/[0-9]*-[0-9]*-[0-9]*[^>]*"?>([^<]*)<\/a>/$1/g;
-        $html =~ s/<a name="[a-z0-9]*">//g;
-        $html =~ s/<a name="amzn-reviews">Rezensionen\[endline\]<\/a>([^<]*)/<div class="synopsis">$1<\/div>\n/g;
-        $html =~ s/<a href="\/exec\/obidos\/search-handle-url\/index=(?:video-)?dvd-de&field-(?:actor|director)=[^\/]*\/ref=sr_sp_dp_[0-9]*_[0-9]*\/[0-9]*-[0-9]*-[0-9]*">([^<]*)<\/a>,?/$1,/g;
+        if ($self->{parsingList})
+        {
+            $html =~ s|^\s+von\s+([^<]*)|<actors>$1</actors>|gm;
+        }
+        else
+        {
+            $html =~ s/(<i>|<\/i>)//gm;
+            $html =~ s/(<ul>|<\/ul>)/\n/gm;
+            $html =~ s/<li>([^<])/- $1/gm;
+            $html =~ s|([^>])</li>|$1\n|gm;
+            $html =~ s|<br ?/?>|\n|g;
+            $html =~ s|<a href="/gp/imdb/[^"]*">(.*?)</a>|$1|gm;
+            #"
+            $html =~ s/<a href="\/exec\/obidos\/search-handle-url\/index=dvd-de&field-(?:actor|director|keywords)=[^\/]*\/[-0-9]*">([^<]*)<\/a>/$1/gm;
+        }
+
+        $self->{parsingEnded} = 0;
+        $self->{alreadyRetrieved} = {};
+        $self->{beginParsing} = 0;
 
         return $html;
     }
@@ -228,14 +249,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
 		my ($self, $word) = @_;
 	
-        return "http://www.amazon.de/exec/obidos/search-handle-url/index=dvd-de&field-keywords=$word/028-8412067-4725342";
+        return "http://www.amazon.de/gp/search/?redirect=true&search-alias=dvd&keywords=$word";
     }
     
     sub getItemUrl
     {
 		my ($self, $url) = @_;
 		
-        return "http://www.amazon.de" . $url;
+        return 'http://www.amazon.de' if !$url;
+        return $url;
     }
 
     sub getName
@@ -245,18 +267,19 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     
     sub getImageFile
     {
-        return "amazon.de.png";
+        return "amazon.png";
     }
 
     sub getAuthor
     {
-        return 'MeV';
+        return 'Tian';
     }
-
+    
     sub getLang
     {
         return 'DE';
     }
+
 }
 
 1;

@@ -67,7 +67,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             return if ! $self->{beginParsing};
             if ($tagname eq "a")
             {
-                if ($attr->{href} =~ m|/exec/obidos/tg/detail/-/[A-Z0-9]*/qid=[0-9]*/sr=([0-3]-[0-9]*)|)
+                if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
                 {
                     return if $self->{alreadyRetrieved}->{$1};
                     $self->{alreadyRetrieved}->{$1} = 1;
@@ -82,11 +82,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($tagname eq "img")
             {
-                if ($attr->{src} =~ m|^http://.*?images[.-]amazon\.com/images/P/[-A-Za-z0-9_.,]*?ZZZZZZZ.?\.jpg|)
+                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
+                 && (!$self->{curInfo}->{cover}))
                 {
                     $self->{curInfo}->{cover} = $attr->{src};
-                    #$self->{curInfo}->{cover} =~ s/(.*?),([^,]*,)*(.*)/$1$3/;
-                    $self->{curInfo}->{cover} =~ s|(.*?/images/P/[0-9]*\.)(.*?)(_SCLZZZZZZZ_.jpg)|$1$3|;
+                    $self->{curInfo}->{cover} =~ s%(.*?/images/P/[0-9]*\.)(.*?)(_SC.ZZZZZZZ_(.*?)\.(jpg|gif))%$1$3%;
+                    $self->{curInfo}->{cover} =~ s/_PE[0-9]{2}_/_/;
                 }
             }
         }
@@ -107,11 +108,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            if (($self->{inside}->{title}) && ($origtext !~ /Amazon.com.? Books Search Results/))
+            if (($self->{inside}->{title})
+            && ($origtext !~ /Amazon.com.? Books Search Results/)
+            && ($origtext !~ /Amazon.com Books:/))
             {
                 $self->{parsingEnded} = 1;
             }
-            if (($self->{inside}->{b}) && ($origtext eq 'Sort by:'))
+            if (
+                (($self->{inside}->{b})
+                || ($self->{inside}->{span}))            
+             && ($origtext =~ /Sort by/))
             {
                 $self->{beginParsing} = 1;
                 return;
@@ -241,8 +247,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            $html =~ s|<font face=verdana,arial,helvetica size=-1>(.*?)</font>|<author>$1</author>|g;
-            $html =~ s|\(<b>(.*?)\n?</b> - (.*?[0-9]{4})\)|<format>$1</format><publication>$2</publication>|gsm;
+            $html =~ s|^\s+by(.*)$|<author>$1</author>|gm;
+            $html =~ s|<span class="bindingBlock">\(<span class="binding">(.*?)</span> - (.*?[0-9]{4})\)</span>|<format>$1</format><publication>$2</publication>|gsm;
         }
         else
         {
@@ -269,14 +275,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
 		my ($self, $word) = @_;
 	
-        return "http://www.amazon.com/gp/search/104-7490950-2451157?redirect=true&search-alias=books&keywords=$word";
+        return "http://www.amazon.com/gp/search/?redirect=true&search-alias=books&keywords=$word";
     }
     
     sub getItemUrl
     {
 		my ($self, $url) = @_;
 		
-        return "http://www.amazon.com" . $url;
+        return 'http://www.amazon.com' if !$url;
+        return $url;
     }
 
     sub getName
