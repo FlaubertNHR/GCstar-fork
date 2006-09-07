@@ -30,6 +30,8 @@ our %MUA = (
     'Thunderbird' => 'thunderbird -compose "mailto:%t?subject=%s&body=%b"',
 );
 
+our $mailersConfigurationFile = 'GCmailers.conf';
+
 {
     package GCMailDialog;
     use base "Gtk2::Dialog";
@@ -260,6 +262,192 @@ our %MUA = (
 
 }
 
+{
+    package GCMailProgramsDialog;
+    use base 'GCModalDialog';
+    use XML::Simple;
+
+    sub initValues
+    {        
+        my $self = shift;
+        use locale;
+        
+        open MAILERS, $ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile";
+        my $xmlString = do {local $/; <MAILERS>};
+        close MAILERS;
+        my $xs = XML::Simple->new;
+        my $mailers = $xs->XMLin($xmlString);
+        @{$self->{mailers}->{data}} = ();
+        foreach (sort keys %{$mailers->{mailer}})
+        {
+            my @infos = [$_, $mailers->{mailer}->{$_}->{command}];
+            push @{$self->{mailers}->{data}}, @infos;
+        }
+        $self->{mailers}->select(0);
+   }
+    
+   sub saveValues
+   {
+        my $self = shift;
+       
+        my $borrowers = '';
+        my $emails = '';
+        foreach (@{$self->{people}->{data}})
+        {
+            $borrowers .= $_->[0].'|';
+            $emails .= $_->[1].'|';
+        }
+        $borrowers =~ s/.$//;
+        $emails =~ s/.$//;
+        $self->{options}->borrowers($borrowers);
+        $self->{options}->emails($emails);
+        
+        (my $template = $self->{mailTemplate}->getValue) =~ s/\n/<br\/>/g;
+        $self->{options}->template($template);
+ 
+        $self->{options}->subject($self->{subject}->get_text);
+        
+        $self->{options}->save;
+    }
+   
+    sub show
+    {
+        my $self = shift;
+
+        $self->initValues;
+        
+        $self->SUPER::show();
+        $self->show_all;
+        
+        if ($self->run eq 'ok')
+        {
+            $self->saveValues;
+        }
+        $self->hide;
+    }
+
+    sub removeCurrent
+    {
+        my $self = shift;
+        my @idx = $self->{mailers}->get_selected_indices;
+        splice @{$self->{mailers}->{data}}, $idx[0], 1;
+    }
+    
+    sub add
+    {
+        my $self = shift;
+        
+        my $dialog = new Gtk2::Dialog($self->{parent}->{lang}->{BorrowersAdd},
+                                                        $self,
+                                                        [qw/modal destroy-with-parent/],
+                                                        @GCDialogs::okCancelButtons
+                                                    );
+        
+        my $table = new Gtk2::Table(2,2,0);
+                                                    
+        my $labelName = new Gtk2::Label($self->{parent}->{lang}->{BorrowersName});
+        $table->attach($labelName, 0, 1, 0, 1, 'expand', 'fill', 5, 5);
+        my $name = new Gtk2::Entry;
+        $table->attach($name, 1, 2, 0, 1, 'expand', 'fill', 5, 5);
+ 
+        my $labelEmail = new Gtk2::Label($self->{parent}->{lang}->{BorrowersEmail});
+        $table->attach($labelEmail, 0, 1, 1, 2, 'expand', 'fill', 5, 5);
+        my $email = new Gtk2::Entry;
+        $table->attach($email, 1, 2, 1, 2, 'expand', 'fill', 5, 5);
+       
+        $dialog->vbox->pack_start($table,1,1,0);
+        $dialog->vbox->show_all;
+                                                    
+        if ($dialog->run eq 'ok')
+        {
+            unshift @{$self->{mailers}->{data}}, [$name->get_text, $email->get_text];
+        }
+        
+        $dialog->destroy;
+    }
+    
+    sub sort
+    {
+        my $self = shift;
+
+        $self->{reverse} = 1 - $self->{reverse};
+
+        $self->{mailers}->get_column(0)->set_sort_indicator(1);
+        $self->{mailers}->get_column(0)->set_sort_order($self->{reverse} ? 'descending' : 'ascending');
+        $self->initValues(1);
+    }
+
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($parent,
+                                       $parent->{lang}->{BorrowersTitle},
+                                      );
+
+        bless ($self, $class);
+ 
+        #$self->set_modal(1);
+		$self->set_position('center');
+        $self->set_default_size(400,400);
+
+        $self->{reverse} = 0;
+
+        $self->{parent} = $parent;
+        $self->{lang} = $parent->{lang};
+        $self->{options} = $parent->{options};
+
+        my $borrowersFrame = new GCGroup($self->{parent}->{lang}->{BorrowersList});
+        my $hbox = new Gtk2::HBox(0,0);
+        
+        $self->{mailers} = new Gtk2::SimpleList($parent->{lang}->{BorrowersName} => "text",
+                                                $parent->{lang}->{BorrowersEmail} => "text");
+        $self->{mailers}->set_column_editable(1, 1);
+#        $self->{people}->set_headers_clickable(1);
+        $self->{mailers}->set_rules_hint(1);
+        $self->{mailers}->get_column(0)->signal_connect('clicked' => sub {
+                $self->sort;
+            });
+        $self->{mailers}->get_column(0)->set_sort_indicator(1);
+        $self->{mailers}->get_column(0)->set_clickable(1);
+        for my $i (0..1)
+        {
+            $self->{mailers}->get_column($i)->set_resizable(1);
+        }
+        $self->{order} = 1;
+        $self->{sort} = -1;
+
+        my $scrollPanelList = new Gtk2::ScrolledWindow;
+        $scrollPanelList->set_policy ('never', 'automatic');
+        $scrollPanelList->set_shadow_type('etched-in');
+        $scrollPanelList->set_border_width(0);
+        $scrollPanelList->add($self->{mailers});
+        
+        my $vboxButtons = new Gtk2::VBox(0,0);
+        my $addButton = Gtk2::Button->new_from_stock('gtk-add');
+        $addButton->signal_connect('clicked' => sub {
+                $self->add;
+            });
+        my $removeButton = Gtk2::Button->new_from_stock('gtk-remove');
+        $removeButton->signal_connect('clicked' => sub {
+                $self->removeCurrent;
+            });
+            
+        #my $editButton = new Gtk2::Button($parent->{lang}->{BorrowersEdit});
+        $vboxButtons->pack_start($addButton,0,0,$GCUtils::halfMargin);
+        $vboxButtons->pack_start($removeButton,0,0,$GCUtils::halfMargin);
+        #$vboxButtons->pack_start($editButton,0,0,0);
+       
+        $hbox->pack_start($scrollPanelList,1,1,0);
+        $hbox->pack_start($vboxButtons,0,0,$GCUtils::margin);
+        $hbox->set_border_width(0);
+        $borrowersFrame->addWidget($hbox);
+        $self->vbox->pack_start($borrowersFrame,1,1,0);
+        
+        return $self;
+    }
+    
+}
 
 
 1;

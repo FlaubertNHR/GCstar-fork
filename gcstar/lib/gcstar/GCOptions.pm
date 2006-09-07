@@ -956,7 +956,7 @@ useTitleForPics=0
         ###################
         # Internet options
         ###################
-        my $tableInternet = new Gtk2::Table(9, 5, 0);
+        my $tableInternet = new Gtk2::Table(10, 5, 0);
         $tableInternet->set_row_spacings($GCUtils::halfMargin);
         $tableInternet->set_col_spacings($GCUtils::margin);
         $tableInternet->set_border_width($GCUtils::margin);
@@ -1017,11 +1017,11 @@ useTitleForPics=0
         $self->{mailerOption} = new GCMenuList;
         my @mailers = ({value => 'Sendmail', displayed => 'Sendmail'},
                        {value => 'SMTP', displayed => 'SMTP'});
-        foreach (keys %GCMail::MUA)
+        foreach (sort keys %GCMail::MUA)
         {
             push @mailers, {value => $_, displayed => $_};
         }
-        $self->{mailerOption}->setValues(\@mailers);
+        $self->{mailerOption}->setValues(\@mailers, 2);
         $tableInternet->attach($mailerLabel, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{mailerOption}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
         
@@ -1045,6 +1045,13 @@ useTitleForPics=0
                 }
 	        });
         
+        my $mailersButton = new GCButton('Click');
+        $tableInternet->attach($mailersButton, 1, 2, 9, 10, 'fill', 'fill', 0, 0);
+        $mailersButton->signal_connect('clicked' => sub {
+            my $dialog = $self->{parent}->getDialog('MailPrograms');
+            $dialog->show;
+        });
+
         my $vboxInternet = new Gtk2::VBox(0,0);
         $vboxInternet->set_border_width(0);
         $vboxInternet->pack_start($tableInternet,0,0,0);
