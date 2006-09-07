@@ -1323,7 +1323,7 @@ use Gtk2;
 
     sub launch
     {
-        my ($self, $file, $format) = @_;
+        my ($self, $file, $format, $withParams) = @_;
         
         $format ||= 'program';
         # For image, we have an internal viewer
@@ -1341,22 +1341,41 @@ use Gtk2;
         $command = $self->{options}->browser if $format eq 'url';
         $command = $self->{options}->player if $format eq 'video';
         $command = $self->{options}->audio if $format eq 'audio';
-        if (($format ne 'program') || ($^O =~ /win32/i))
-        {
-            $file =~ s/([^\\])"/$1\\"/g;
-            #"
-            $command .= ' "'.$file.'"';
-        }
-        else
-        {
-            $command = $file;
-        }
         if ($^O =~ /win32/i)
         {
+            #"
+            if ($format eq 'program')
+            {
+                if ($withParams)
+                {
+                    $command = $file;
+                }
+                else
+                {
+                    $file =~ s/([^\\])"/$1\\"/g;
+                    $command = '"'.$file.'"';
+                }
+                $command = '"" '.$command ;
+            }
+            else
+            {
+                $file =~ s/([^\\])"/$1\\"/g;
+                $command .= ' "'.$file.'"';
+            }
             system "start $command";
         }
         else
         {
+            if ($format ne 'program')
+            {
+                $file =~ s/([^\\])"/$1\\"/g;
+                #"
+                $command .= ' "'.$file.'"';
+            }
+            else
+            {
+                $command = $file;
+            }
             system "$command &";
         }
     }

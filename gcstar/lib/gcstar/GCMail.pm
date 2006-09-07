@@ -26,7 +26,8 @@ use strict;
 use utf8;
 
 our %MUA = (
-    'Sylpheed-Claws' => 'sylpheed-claws --compose "mailto:%t?subject=%s&body=%b"'
+    'Sylpheed-Claws' => 'sylpheed-claws --compose "mailto:%t?subject=%s&body=%b"',
+    'Thunderbird' => 'thunderbird -compose "mailto:%t?subject=%s&body=%b"',
 );
 
 {
@@ -253,7 +254,7 @@ our %MUA = (
             $command =~ s/%b/$mail->{body}/gx;
             
             #system $command;
-            $self->{parent}->launch($command);
+            $self->{parent}->launch($command, 'program', 1);
         }
     }
 
