@@ -341,17 +341,6 @@ use GCUtils;
         $dialog->destroy;
     }
     
-    sub sort
-    {
-        my $self = shift;
-
-        $self->{reverse} = 1 - $self->{reverse};
-
-        $self->{people}->get_column(0)->set_sort_indicator(1);
-        $self->{people}->get_column(0)->set_sort_order($self->{reverse} ? 'descending' : 'ascending');
-        $self->initValues(1);
-    }
-
     sub new
     {
         my ($proto, $parent) = @_;
@@ -378,13 +367,11 @@ use GCUtils;
         $self->{people} = new Gtk2::SimpleList($parent->{lang}->{BorrowersName} => "text",
                                                 $parent->{lang}->{BorrowersEmail} => "text");
         $self->{people}->set_column_editable(1, 1);
-#        $self->{people}->set_headers_clickable(1);
         $self->{people}->set_rules_hint(1);
-        $self->{people}->get_column(0)->signal_connect('clicked' => sub {
-                $self->sort;
-            });
-        $self->{people}->get_column(0)->set_sort_indicator(1);
-        $self->{people}->get_column(0)->set_clickable(1);
+
+        $self->{people}->get_column(0)->set_sort_column_id(0);
+        $self->{people}->get_model->set_sort_column_id(0, 'ascending');
+
         for my $i (0..1)
         {
             $self->{people}->get_column($i)->set_resizable(1);

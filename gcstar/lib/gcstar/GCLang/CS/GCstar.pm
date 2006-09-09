@@ -295,6 +295,7 @@ http://le-spektre.org',
         'OptionsPicturesFormat' => 'Předpona použitá pro obrázky:',
         'OptionsPicturesFormatInternal' => 'gcstar__',
         'OptionsPicturesFormatTitle' => 'Titul nebo název asociované položky',
+        'OptionsConfigureMailers' => 'Configure mailing programs',
 
         'ImagesOptionsButton' => 'Nastavení',
         'ImagesOptionsTitle' => 'Nastavení pro seznam obrázků',
@@ -464,6 +465,14 @@ http://le-spektre.org',
         'PropertiesEmail' => 'Email',
         'PropertiesDescription' => 'Description',
 
+        'MailProgramsTitle' => 'Programs for mail sending',
+        'MailProgramsName' => 'Name',
+        'MailProgramsCommand' => 'Command line',
+        'MailProgramsInstructions' => 'In command line, some substitutions are made:
+ %f is replaced with user\'s e-mail address.
+ %t is replaced with the recipient address.
+ %s is replaced with the subject of the message.
+ %b is replaced with the body of the message.',
     );
 }
 1;

@@ -289,11 +289,11 @@ our $mailersConfigurationFile = 'GCmailers.conf';
    sub saveValues
    {
         my $self = shift;
-       
-        my $borrowers = '';
-        my $emails = '';
-        foreach (@{$self->{people}->{data}})
+
+        my $mailers;
+        foreach (@{$self->{mailers}->{data}})
         {
+            push @{$mailers->{mailer}}, {name => $_->[0], command => $_->[1]}
             $borrowers .= $_->[0].'|';
             $emails .= $_->[1].'|';
         }
@@ -366,23 +366,12 @@ our $mailersConfigurationFile = 'GCmailers.conf';
         $dialog->destroy;
     }
     
-    sub sort
-    {
-        my $self = shift;
-
-        $self->{reverse} = 1 - $self->{reverse};
-
-        $self->{mailers}->get_column(0)->set_sort_indicator(1);
-        $self->{mailers}->get_column(0)->set_sort_order($self->{reverse} ? 'descending' : 'ascending');
-        $self->initValues(1);
-    }
-
     sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent,
-                                       $parent->{lang}->{BorrowersTitle},
+                                       $parent->{lang}->{MailProgramsTitle},
                                       );
 
         bless ($self, $class);
@@ -397,19 +386,16 @@ our $mailersConfigurationFile = 'GCmailers.conf';
         $self->{lang} = $parent->{lang};
         $self->{options} = $parent->{options};
 
-        my $borrowersFrame = new GCGroup($self->{parent}->{lang}->{BorrowersList});
         my $hbox = new Gtk2::HBox(0,0);
         
-        $self->{mailers} = new Gtk2::SimpleList($parent->{lang}->{BorrowersName} => "text",
-                                                $parent->{lang}->{BorrowersEmail} => "text");
+        $self->{mailers} = new Gtk2::SimpleList($parent->{lang}->{MailProgramsName} => "text",
+                                                $parent->{lang}->{MailProgramsCommand} => "text");
         $self->{mailers}->set_column_editable(1, 1);
-#        $self->{people}->set_headers_clickable(1);
         $self->{mailers}->set_rules_hint(1);
-        $self->{mailers}->get_column(0)->signal_connect('clicked' => sub {
-                $self->sort;
-            });
-        $self->{mailers}->get_column(0)->set_sort_indicator(1);
-        $self->{mailers}->get_column(0)->set_clickable(1);
+
+        $self->{mailers}->get_column(0)->set_sort_column_id(0);
+        $self->{mailers}->get_model->set_sort_column_id(0, 'ascending');
+
         for my $i (0..1)
         {
             $self->{mailers}->get_column($i)->set_resizable(1);
@@ -433,16 +419,18 @@ our $mailersConfigurationFile = 'GCmailers.conf';
                 $self->removeCurrent;
             });
             
-        #my $editButton = new Gtk2::Button($parent->{lang}->{BorrowersEdit});
         $vboxButtons->pack_start($addButton,0,0,$GCUtils::halfMargin);
         $vboxButtons->pack_start($removeButton,0,0,$GCUtils::halfMargin);
         #$vboxButtons->pack_start($editButton,0,0,0);
-       
+
+        my $instructions = new GCLabel($parent->{lang}->{MailProgramsInstructions});
+        $instructions->set_padding($GCUtils::margin, $GCUtils::halfMargin);
+
         $hbox->pack_start($scrollPanelList,1,1,0);
         $hbox->pack_start($vboxButtons,0,0,$GCUtils::margin);
-        $hbox->set_border_width(0);
-        $borrowersFrame->addWidget($hbox);
-        $self->vbox->pack_start($borrowersFrame,1,1,0);
+        $hbox->set_border_width($GCUtils::margin);
+        $self->vbox->pack_start($hbox,1,1,0);
+        $self->vbox->pack_start($instructions,0,0,0);
         
         return $self;
     }

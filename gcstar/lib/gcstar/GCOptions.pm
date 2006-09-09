@@ -1045,8 +1045,10 @@ useTitleForPics=0
                 }
 	        });
         
-        my $mailersButton = new GCButton('Click');
-        $tableInternet->attach($mailersButton, 1, 2, 9, 10, 'fill', 'fill', 0, 0);
+        my $mailersButton = new GCButton($parent->{lang}->{OptionsConfigureMailers});
+        my $hboxMua = new Gtk2::HBox(0,0);
+        $hboxMua->pack_start($mailersButton,0,0,0);
+        $tableInternet->attach($hboxMua, 2, 4, 9, 10, 'fill', 'fill', 0, 0);
         $mailersButton->signal_connect('clicked' => sub {
             my $dialog = $self->{parent}->getDialog('MailPrograms');
             $dialog->show;

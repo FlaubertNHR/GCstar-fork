@@ -298,6 +298,7 @@ http://le-spektre.org',
         'OptionsPicturesFormat' => 'Préfixe à utiliser pour les images :',
         'OptionsPicturesFormatInternal' => 'gcstar__',
         'OptionsPicturesFormatTitle' => 'Le titre ou le nom de l\'élément associé',
+        'OptionsConfigureMailers' => 'Configurer les clients mail',
 
         'ImagesOptionsButton' => 'Réglages',
         'ImagesOptionsTitle' => 'Réglages pour la liste d\'images',
@@ -468,6 +469,14 @@ http://le-spektre.org',
         'PropertiesEmail' => 'Adresse e-mail',
         'PropertiesDescription' => 'Description',
 
+        'MailProgramsTitle' => 'Programmes pour envoyer des emails',
+        'MailProgramsName' => 'Nom',
+        'MailProgramsCommand' => 'Ligne de commande',
+        'MailProgramsInstructions' => 'Dans la ligne de commande des substitutions seront effectuées :
+ %f sera remplacé par l\'adresse email de l\'utilisateur.
+ %t sera remplacé par le destinataire.
+ %s sera remplacé par le sujet du message.
+ %b sera remplacé par le contenu du message.',
     );
 }
 1;

@@ -47,7 +47,14 @@ use strict;
         $self->{list}->set_name('GCItemsTextList');
         $self->{list}->set_headers_clickable(1);
         $self->{list}->set_rules_hint(1);
+
         $self->{list}->get_column(0)->set_sort_indicator(1);
+        $self->{list}->get_column(0)->signal_connect('clicked' => sub {
+            $parent->{items}->changeOrder;
+            $self->setSortOrder;
+        });
+#        $self->{list}->get_column(0)->set_sort_column_id(0);
+#        $self->{list}->get_model->set_sort_column_id(0, 'ascending');
         
         $self->{list}->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
@@ -80,11 +87,6 @@ use strict;
                 return 0;
         });
         
-        $self->{list}->get_column(0)->signal_connect('clicked' => sub {
-            $parent->{items}->changeOrder;
-            $self->setSortOrder;
-        });
-
         $self->{currentIdx} = 0;
 
         return $self;
@@ -844,6 +846,7 @@ use strict;
                     $parent->{items}->changeOrder($field);
                     $self->setSortOrder;
                 });
+#                $self->{columns}->{$field}->set_sort_column_id($col);
             }
             push @{$self->{columnsArray}}, $self->{columns}->{$field};
             $col++;
@@ -879,6 +882,8 @@ use strict;
         $self->{list}->set_headers_clickable(1);
         $self->{list}->set_rules_hint(1);
         $self->{list}->set_reorderable(1);
+
+#        $self->{list}->get_model->set_sort_column_id(0, 'ascending');
 
         if ($self->{generateMaster})
         {

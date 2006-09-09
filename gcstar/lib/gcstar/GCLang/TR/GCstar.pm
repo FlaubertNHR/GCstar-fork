@@ -300,6 +300,7 @@ http://le-spektre.org\'a aittir.',
         'OptionsPicturesFormat' => 'Prefix to use for pictures:',
         'OptionsPicturesFormatInternal' => 'gcstar__',
         'OptionsPicturesFormatTitle' => 'Title or name of the associated item',
+        'OptionsConfigureMailers' => 'Configure mailing programs',
 
         'ImagesOptionsButton' => 'Ayarlar',
         'ImagesOptionsTitle' => 'Kağak listesi için ayarlar',
@@ -470,6 +471,14 @@ http://le-spektre.org\'a aittir.',
         'PropertiesEmail' => 'Email',
         'PropertiesDescription' => 'Description',
 
+        'MailProgramsTitle' => 'Programs for mail sending',
+        'MailProgramsName' => 'Name',
+        'MailProgramsCommand' => 'Command line',
+        'MailProgramsInstructions' => 'In command line, some substitutions are made:
+ %f is replaced with user\'s e-mail address.
+ %t is replaced with the recipient address.
+ %s is replaced with the subject of the message.
+ %b is replaced with the body of the message.',
     );
 }
 1;
