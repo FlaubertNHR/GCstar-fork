@@ -1,7 +1,7 @@
 Task and bugs number refer to items on Gna! project page:
 https://gna.org/projects/gcstar/
 
-0.5
+0.4.1
 
 	* Mail programs could be defined. They will be used to
 	  send e-mails instead of Sendmail or direct SMTP server.

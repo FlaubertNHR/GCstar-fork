@@ -2,7 +2,7 @@ Les numéros de tâche et d'anomalies correspondent à ceux présents
 sur la page du projet sur Gna! :
 https://gna.org/projects/gcstar/
 
-0.5
+0.4.1
 
 	* Des programmes peuvent être définis pour les emails.
 	  Ils seront utilisés à la place de Sendmail ou d'un 
