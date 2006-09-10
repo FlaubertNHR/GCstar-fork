@@ -109,6 +109,11 @@ use GCExportImport;
     {
     }
 
+    sub wantsOsSeparator
+    {
+        return 1;
+    }    
+
     #End of methods to be overriden
     
     sub getUniqueImageFileName
@@ -143,12 +148,12 @@ use GCExportImport;
                 copy($newPic, $dest);
                 $newPic = basename($dir).'/'.basename($dest);
             }
-            $newPic =~ s/\//\\/g if ($^O =~ /win32/i);
         }
         else
         {
             $newPic = basename($dir).'/'.basename($self->{options}->{defaultImage});
         }
+        $newPic =~ s/\//\\/g if ($^O =~ /win32/i) && $self->wantsOsSeparator;
         return $newPic;
     }
     

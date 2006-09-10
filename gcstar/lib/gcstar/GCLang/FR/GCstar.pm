@@ -472,6 +472,8 @@ http://le-spektre.org',
         'MailProgramsTitle' => 'Programmes pour envoyer des emails',
         'MailProgramsName' => 'Nom',
         'MailProgramsCommand' => 'Ligne de commande',
+        'MailProgramsRestore' => 'Programmes par défaut',
+        'MailProgramsAdd' => 'Ajouter un programme',
         'MailProgramsInstructions' => 'Dans la ligne de commande des substitutions seront effectuées :
  %f sera remplacé par l\'adresse email de l\'utilisateur.
  %t sera remplacé par le destinataire.

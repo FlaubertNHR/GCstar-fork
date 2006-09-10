@@ -709,6 +709,20 @@ useTitleForPics=0
 		
     }
 
+    sub initMailerOption
+    {
+        my $self = shift;
+        use locale;
+        my @mailers = ({value => 'Sendmail', displayed => 'Sendmail'},
+                       {value => 'SMTP', displayed => 'SMTP'});
+        my $mailPrograms = GCMail::getMailers;
+        foreach (sort keys %{$mailPrograms})
+        {
+            push @mailers, {value => $_, displayed => $_};
+        }
+        $self->{mailerOption}->setValues(\@mailers, 2);
+    }
+
     sub new
     {
         my ($proto, $parent, $options) = @_;
@@ -1015,13 +1029,7 @@ useTitleForPics=0
 
         my $mailerLabel = new GCLabel($parent->{lang}->{OptionsMailer});
         $self->{mailerOption} = new GCMenuList;
-        my @mailers = ({value => 'Sendmail', displayed => 'Sendmail'},
-                       {value => 'SMTP', displayed => 'SMTP'});
-        foreach (sort keys %GCMail::MUA)
-        {
-            push @mailers, {value => $_, displayed => $_};
-        }
-        $self->{mailerOption}->setValues(\@mailers, 2);
+        $self->initMailerOption;
         $tableInternet->attach($mailerLabel, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{mailerOption}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
         
@@ -1051,7 +1059,7 @@ useTitleForPics=0
         $tableInternet->attach($hboxMua, 2, 4, 9, 10, 'fill', 'fill', 0, 0);
         $mailersButton->signal_connect('clicked' => sub {
             my $dialog = $self->{parent}->getDialog('MailPrograms');
-            $dialog->show;
+            $self->initMailerOption if $dialog->show;
         });
 
         my $vboxInternet = new Gtk2::VBox(0,0);

@@ -79,7 +79,9 @@ style "gcStocks"
   }
   stock["gtk-convert"] = 
   {
-  	{"icons/convert/16x16.png", *, *, "gtk-menu"}
+  	{"icons/convert/16x16.png", *, *, "gtk-menu"},
+  	{"icons/convert/24x24.png", *, *, "gtk-button"},
+  	{"icons/convert/32x32.png"}
   }
   stock["gtk-delete"] = 
   {
@@ -231,7 +233,9 @@ style "gcStocks"
   }
   stock["gtk-revert-to-saved"] = 
   {
-  	{"icons/revert-to-saved/16x16.png", *, *, "gtk-menu"}
+  	{"icons/revert-to-saved/16x16.png", *, *, "gtk-menu"},
+  	{"icons/revert-to-saved/24x24.png", *, *, "gtk-button"},
+  	{"icons/revert-to-saved/32x32.png"}
   }
   stock["gtk-save"] = 
   {

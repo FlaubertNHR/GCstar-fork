@@ -25,12 +25,38 @@ package GCMail;
 use strict;
 use utf8;
 
-our %MUA = (
+our $muas = 0;
+
+our %defaultMua = (
+    'Evolution' => 'evolution "mailto:%t?subject=%s&body=%b"',
     'Sylpheed-Claws' => 'sylpheed-claws --compose "mailto:%t?subject=%s&body=%b"',
     'Thunderbird' => 'thunderbird -compose "mailto:%t?subject=%s&body=%b"',
 );
 
 our $mailersConfigurationFile = 'GCmailers.conf';
+
+sub getMailers
+{
+    my $mailers;
+    if (!$muas)
+    {
+        if (-f $ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile")
+        {
+            open MAILERS, $ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile";
+            my $xmlString = do {local $/; <MAILERS>};
+            close MAILERS;
+            my $xs = XML::Simple->new;
+            $mailers = $xs->XMLin($xmlString,
+                                  ContentKey => '-content');
+            $muas = $mailers->{mailer};
+        }
+        else
+        {
+            $muas = \%defaultMua;
+        }
+    }
+    return $muas;
+}
 
 {
     package GCMailDialog;
@@ -249,7 +275,7 @@ our $mailersConfigurationFile = 'GCmailers.conf';
         {
             $mail->{body} = uri_escape($mail->{body});
             
-            my $command = $MUA{$self->{parent}->{options}->mailer};
+            my $command = $muas->{$self->{parent}->{options}->mailer};
             $command =~ s/%f/$mail->{from}/gx;
             $command =~ s/%t/$mail->{to}/gx;
             $command =~ s/%s/$mail->{subject}/gx;
@@ -271,16 +297,12 @@ our $mailersConfigurationFile = 'GCmailers.conf';
     {        
         my $self = shift;
         use locale;
-        
-        open MAILERS, $ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile";
-        my $xmlString = do {local $/; <MAILERS>};
-        close MAILERS;
-        my $xs = XML::Simple->new;
-        my $mailers = $xs->XMLin($xmlString);
+    
+        my $mailers = GCMail::getMailers;
         @{$self->{mailers}->{data}} = ();
-        foreach (sort keys %{$mailers->{mailer}})
+        foreach (sort keys %$mailers)
         {
-            my @infos = [$_, $mailers->{mailer}->{$_}->{command}];
+            my @infos = [$_, $mailers->{$_}];
             push @{$self->{mailers}->{data}}, @infos;
         }
         $self->{mailers}->select(0);
@@ -290,24 +312,20 @@ our $mailersConfigurationFile = 'GCmailers.conf';
    {
         my $self = shift;
 
+        $muas = {};
         my $mailers;
         foreach (@{$self->{mailers}->{data}})
         {
-            push @{$mailers->{mailer}}, {name => $_->[0], command => $_->[1]}
-            $borrowers .= $_->[0].'|';
-            $emails .= $_->[1].'|';
+            push @{$mailers->{mailer}}, {name => $_->[0], content => $_->[1]};
+            $muas->{$_->[0]} = $_->[1];
         }
-        $borrowers =~ s/.$//;
-        $emails =~ s/.$//;
-        $self->{options}->borrowers($borrowers);
-        $self->{options}->emails($emails);
-        
-        (my $template = $self->{mailTemplate}->getValue) =~ s/\n/<br\/>/g;
-        $self->{options}->template($template);
- 
-        $self->{options}->subject($self->{subject}->get_text);
-        
-        $self->{options}->save;
+        my $xs = XML::Simple->new;
+        my $xmlData = $xs->XMLout($mailers,
+                                  RootName => 'mailers'
+                                 );
+        open MAILERS, '>'.$ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile";
+        print MAILERS $xmlData;
+        close MAILERS;
     }
    
     sub show
@@ -319,11 +337,20 @@ our $mailersConfigurationFile = 'GCmailers.conf';
         $self->SUPER::show();
         $self->show_all;
         
-        if ($self->run eq 'ok')
+        my $result = $self->run;
+        $self->saveValues if $result eq 'ok';
         {
             $self->saveValues;
         }
         $self->hide;
+        return ($result eq 'ok');
+    }
+
+    sub restoreDefault
+    {
+        my $self = shift;
+        $muas = \%defaultMua;
+        $self->initValues;
     }
 
     sub removeCurrent
@@ -337,7 +364,7 @@ our $mailersConfigurationFile = 'GCmailers.conf';
     {
         my $self = shift;
         
-        my $dialog = new Gtk2::Dialog($self->{parent}->{lang}->{BorrowersAdd},
+        my $dialog = new Gtk2::Dialog($self->{parent}->{lang}->{MailProgramsAdd},
                                                         $self,
                                                         [qw/modal destroy-with-parent/],
                                                         @GCDialogs::okCancelButtons
@@ -345,13 +372,13 @@ our $mailersConfigurationFile = 'GCmailers.conf';
         
         my $table = new Gtk2::Table(2,2,0);
                                                     
-        my $labelName = new Gtk2::Label($self->{parent}->{lang}->{BorrowersName});
-        $table->attach($labelName, 0, 1, 0, 1, 'expand', 'fill', 5, 5);
+        my $labelName = new GCLabel($self->{parent}->{lang}->{MailProgramsName});
+        $table->attach($labelName, 0, 1, 0, 1, 'fill', 'fill', 5, 5);
         my $name = new Gtk2::Entry;
         $table->attach($name, 1, 2, 0, 1, 'expand', 'fill', 5, 5);
  
-        my $labelEmail = new Gtk2::Label($self->{parent}->{lang}->{BorrowersEmail});
-        $table->attach($labelEmail, 0, 1, 1, 2, 'expand', 'fill', 5, 5);
+        my $labelEmail = new GCLabel($self->{parent}->{lang}->{MailProgramsCommand});
+        $table->attach($labelEmail, 0, 1, 1, 2, 'fill', 'fill', 5, 5);
         my $email = new Gtk2::Entry;
         $table->attach($email, 1, 2, 1, 2, 'expand', 'fill', 5, 5);
        
@@ -390,6 +417,7 @@ our $mailersConfigurationFile = 'GCmailers.conf';
         
         $self->{mailers} = new Gtk2::SimpleList($parent->{lang}->{MailProgramsName} => "text",
                                                 $parent->{lang}->{MailProgramsCommand} => "text");
+        $self->{mailers}->set_column_editable(0, 1);
         $self->{mailers}->set_column_editable(1, 1);
         $self->{mailers}->set_rules_hint(1);
 
@@ -419,9 +447,14 @@ our $mailersConfigurationFile = 'GCmailers.conf';
                 $self->removeCurrent;
             });
             
+        my $restoreButton = Gtk2::Button->new($parent->{lang}->{MailProgramsRestore});
+        $restoreButton->signal_connect('clicked' => sub {
+                $self->restoreDefault;
+            });
+            
         $vboxButtons->pack_start($addButton,0,0,$GCUtils::halfMargin);
         $vboxButtons->pack_start($removeButton,0,0,$GCUtils::halfMargin);
-        #$vboxButtons->pack_start($editButton,0,0,0);
+        $vboxButtons->pack_start($restoreButton,0,0,$GCUtils::halfMargin);
 
         my $instructions = new GCLabel($parent->{lang}->{MailProgramsInstructions});
         $instructions->set_padding($GCUtils::margin, $GCUtils::halfMargin);

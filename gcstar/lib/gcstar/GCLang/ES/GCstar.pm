@@ -465,6 +465,8 @@ http://le-spektre.org',
         'MailProgramsTitle' => 'Programs for mail sending',
         'MailProgramsName' => 'Name',
         'MailProgramsCommand' => 'Command line',
+        'MailProgramsRestore' => 'Restore defaults',
+        'MailProgramsAdd' => 'Add a program',
         'MailProgramsInstructions' => 'In command line, some substitutions are made:
  %f is replaced with user\'s e-mail address.
  %t is replaced with the recipient address.

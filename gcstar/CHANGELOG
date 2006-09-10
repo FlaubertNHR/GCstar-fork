@@ -1,7 +1,12 @@
 Task and bugs number refer to items on Gna! project page:
 https://gna.org/projects/gcstar/
 
-0.4.1
+0.5
+
+	* Mail programs could be defined. They will be used to
+	  send e-mails instead of Sendmail or direct SMTP server.
+	  Default configuration provided for Sylpheed-Claws,
+	  Thunderbird and Evolution.
 
 	* Search could be performed according to original
 	  title for movies collections.

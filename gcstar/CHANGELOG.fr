@@ -4,7 +4,13 @@ https://gna.org/projects/gcstar/
 
 0.5
 
-	* La rechercher peut être faite selon le titre original
+	* Des programmes peuvent être définis pour les emails.
+	  Ils seront utilisés à la place de Sendmail ou d'un 
+	  serveur SMTP. Une configuration par défaut est fournie
+	  pour pouvoir utiliser Sylpheed-Claws,
+	  Thunderbird et Evolution.
+
+	* La recherche peut être faite selon le titre original
 	  pour les collections de films.
 		(assistance #1246)
 

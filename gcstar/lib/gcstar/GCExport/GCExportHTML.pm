@@ -198,6 +198,11 @@ use GCExport::GCExportBase;
         return 1;
     }
     
+    sub wantsOsSeparator
+    {
+        return 0;
+    }    
+
     sub transformData
     {
         my ($self, $item, $field, $asATable) = @_;
