@@ -68,6 +68,64 @@ use strict;
         $self->{menuHistoryItem}->set_submenu($self->{menuHistory});
     }
 
+    sub setBookmarks
+    {
+        my ($self, $bookmarks) = @_;
+        $self->{bookmarks} = $bookmarks;
+        $self->addBookmarksDir($self->{bookmarks}, undef);
+    }
+
+    sub clearBookmarks
+    {
+        my $self = shift;
+        my $i = 0;
+        foreach ($self->{menuBookmarks}->get_children)
+        {
+            $i++;
+            next if $i < 5;
+            $self->{menuBookmarks}->remove($_);
+            $_->destroy;
+        }
+    }
+    
+    sub addBookmarksDir
+    {
+        my ($self, $dir, $parent) = @_;
+        if ($parent)
+        {
+            my $subMenu = Gtk2::Menu->new();
+            my $item = Gtk2::MenuItem->new_with_mnemonic($dir->{name});
+            $item->set_submenu($subMenu);
+            $parent->append($item);
+            $parent = $subMenu;
+            $dir->{menu} = $subMenu;
+        }
+        else
+        {
+            $parent = $self->{menuBookmarks};
+        }
+        foreach my $sub(@{$dir->{dir}})
+        {
+            $self->addBookmarksDir($sub, $parent);
+        }
+        foreach my $file(@{$dir->{file}})
+        {
+            $self->addBookmark($file, $parent);
+        }
+    }
+    
+    sub addBookmark
+    {
+        my ($self, $bookmark, $parent) = @_;
+        
+        my $item = Gtk2::MenuItem->new_with_mnemonic($bookmark->{name});
+        $item->signal_connect ('activate' => sub {
+					$self->{parent}->openFile($bookmark->{path});
+				});        
+        $parent->append($item);
+        
+    }
+
     sub setModel
     {
         my ($self, $model) = @_;
@@ -646,6 +704,30 @@ use strict;
         my $configitem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuConfiguration});
         $configitem->set_submenu($self->{menuConfig});
         $self->append($configitem);
+
+        ############################
+        # Bookmarks Menu
+        ############################
+        $self->{menuBookmarks} = Gtk2::Menu->new();
+        my $bto = Gtk2::TearoffMenuItem->new();
+        $self->{menuBookmarks}->append($bto);
+        my $addBookmark = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksAdd});
+        $addBookmark->signal_connect('activate' , sub {
+            $self->{parent}->addBookmark;
+        });
+        $self->{menuBookmarks}->append($addBookmark);
+
+        my $editBookmark = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksEdit});
+        $editBookmark->signal_connect('activate' , sub {
+            $self->{parent}->editBookmark;
+        });
+        $self->{menuBookmarks}->append($editBookmark);
+
+        $self->{menuBookmarks}->append(new Gtk2::SeparatorMenuItem);
+
+        my $bookmarksitem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarks});
+        $bookmarksitem->set_submenu($self->{menuBookmarks});
+        $self->append($bookmarksitem);
 
         ############################
         # Help Menu

@@ -113,6 +113,10 @@ may use the <b>button below item details</b>.',
             'MenuBorrowers' => '_Borrowers',
             'MenuGenresConversion' => 'Genre _Conversion',
         
+        'MenuBookmarks' => 'My _Collections',
+            'MenuBookmarksAdd' => '_Add current collection',
+            'MenuBookmarksEdit' => '_Edit bookmarked collections',
+
         'MenuHelp' => '_Help',
            'MenuHelpContent' => '_Content',
             'MenuAbout' => '_About GCstar',
@@ -477,6 +481,11 @@ http://le-spektre.org',
  %t is replaced with the recipient address.
  %s is replaced with the subject of the message.
  %b is replaced with the body of the message.',
+ 
+        'BookmarksDirectory' => 'Directory',
+        'BookmarksLabel' => 'Label',
+        'BookmarksPath' => 'Path',
+ 
     );
 }
 1;

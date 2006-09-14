@@ -676,7 +676,7 @@ use strict;
 {
     package GCFile;
     
-    @GCFile::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
+    @GCFile::ISA = ('Gtk2::HBox', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
     use File::Basename;
 
@@ -741,9 +741,9 @@ use strict;
         $self->{parent} = $parent;
         $self->getMainParent;
  
-        $title = $self->{parent}->{lang}->{PanelSelectFileTitle} if !$title;
+        $title ||= $self->{parent}->{lang}->{PanelSelectFileTitle};
         $self->{title} = $title;
-        $type = 'open' if !$type;
+        $type ||= 'open';
         $self->{type} = $type;
         $withFilter = 0 if !$withFilter;
         $self->{withFilter} = $withFilter;
@@ -1044,7 +1044,7 @@ use strict;
     
     sub new
     {
-        my ($proto, $number, $labels, $withHistory, $readonly) = @_;
+        my ($proto, $parent, $number, $labels, $withHistory, $readonly, $useFiles) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new(0,0);
@@ -1063,13 +1063,20 @@ use strict;
             push @histories, {'' => 1};
             push @listColumns, ($labels->[$i] => 'text');
             next if $readonly;
-            if ($withHistory)
+            if ($useFiles)
             {
-                $self->{entries}->[$i] = GCHistoryText->new;
+                $self->{entries}->[$i] = GCFile->new($parent);
             }
             else
             {
-                $self->{entries}->[$i] = GCShortText->new;
+                if ($withHistory)
+                {
+                    $self->{entries}->[$i] = GCHistoryText->new;
+                }
+                else
+                {
+                    $self->{entries}->[$i] = GCShortText->new;
+                }
             }
             $self->{entries}->[$i]->setWidth(12);
             $hboxActions->pack_start($self->{entries}->[$i], 1, 1, 6);

@@ -50,6 +50,7 @@ use Gtk2;
     use GCDisplay;
     use GCData;
     use GCMail;
+    use GCBookmarks;
     #use GCGenres;
 
     use LWP;
@@ -615,6 +616,16 @@ use Gtk2;
         return File::Spec->rel2abs($path,$dir)
             if !$self->{options}->useRelativePaths;
         return File::Spec->abs2rel($path,$dir);
+    }
+
+    sub addBookmark
+    {
+        my $self = shift;
+        
+        my $dialog = $self->getDialog('BookmarkAdder');
+        $dialog->setBookmark($self->{options}->file, $self->{items}->{information}->{name});
+        $dialog->setBookmarksFolders($self->{bookmarksLoader}->{bookmarks});
+        $dialog->show;
     }
 
     sub addFileHistory
@@ -2028,6 +2039,7 @@ use Gtk2;
 
         $self->{menubar} = new GCMenuBar($self);
         $self->{menubar}->set_name('GCMenubar');
+        $self->{bookmarksLoader} = new GCBookmarksLoader($self, $self->{menubar});
 
         #$splash->setProgress(0.04) if $splash;
 

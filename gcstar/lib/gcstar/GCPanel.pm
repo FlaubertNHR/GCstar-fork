@@ -1140,7 +1140,7 @@ use strict;
                     push @labels, $self->{model}->getDisplayedText($info->{'label'.$i});
                 }
             }
-            $widget = new GCMultipleList($number, \@labels, $withHistory, $readonly);
+            $widget = new GCMultipleList($self, $number, \@labels, $withHistory, $readonly);
         }
         elsif ($info->{type} eq 'number')
         {
