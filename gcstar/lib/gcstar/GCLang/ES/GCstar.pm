@@ -113,6 +113,10 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
             'MenuBorrowers' => 'Pres_tatarios',	
             'MenuGenresConversion' => 'Conversión de _géneros',
 
+        'MenuBookmarks' => 'My _Collections',
+            'MenuBookmarksAdd' => '_Add current collection',
+            'MenuBookmarksEdit' => '_Edit bookmarked collections',
+
         'MenuHelp' => '_?',
             'MenuHelpContent' => '_?',
             'MenuAbout' => 'A propósito de _GCstar',	
@@ -472,6 +476,10 @@ http://le-spektre.org',
  %t is replaced with the recipient address.
  %s is replaced with the subject of the message.
  %b is replaced with the body of the message.',
+
+        'BookmarksDirectory' => 'Directory',
+        'BookmarksLabel' => 'Label',
+        'BookmarksPath' => 'Path',
     );
 }
 1;

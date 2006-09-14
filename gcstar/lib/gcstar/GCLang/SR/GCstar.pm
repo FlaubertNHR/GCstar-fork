@@ -105,6 +105,10 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
     		'MenuBorrowers' => '_Pozajmljivači',
             'MenuGenresConversion' => 'Prebacivanje _Žanra',
     
+        'MenuBookmarks' => 'My _Collections',
+            'MenuBookmarksAdd' => '_Add current collection',
+            'MenuBookmarksEdit' => '_Edit bookmarked collections',
+
     	'MenuHelp' => '_Pomoć',
         	'MenuHelpContent' => '_Pomoć',
     		'MenuAbout' => '_O GCstar',
@@ -468,6 +472,10 @@ http://le-spektre.org',
  %t is replaced with the recipient address.
  %s is replaced with the subject of the message.
  %b is replaced with the body of the message.',
+
+        'BookmarksDirectory' => 'Directory',
+        'BookmarksLabel' => 'Label',
+        'BookmarksPath' => 'Path',
     );
 }
 1;

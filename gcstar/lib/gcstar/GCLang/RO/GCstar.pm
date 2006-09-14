@@ -113,6 +113,10 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
             'MenuBorrowers' => '_Persoane care au împrumutat',
             'MenuGenresConversion' => '_Conversie gen',
 
+        'MenuBookmarks' => 'My _Collections',
+            'MenuBookmarksAdd' => '_Add current collection',
+            'MenuBookmarksEdit' => '_Edit bookmarked collections',
+
         'MenuHelp' => '_Ajutor',
             'MenuHelpContent' => '_Ajutor',
             'MenuAbout' => '_Despre GCstar',
@@ -477,6 +481,10 @@ http://le-spektre.org',
  %t is replaced with the recipient address.
  %s is replaced with the subject of the message.
  %b is replaced with the body of the message.',
+
+        'BookmarksDirectory' => 'Directory',
+        'BookmarksLabel' => 'Label',
+        'BookmarksPath' => 'Path',
     );
 }
 1;

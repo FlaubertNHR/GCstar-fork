@@ -117,6 +117,10 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
             'MenuBorrowers' => '_Ödünç Alanlar',
             'MenuGenresConversion' => '_Tür Çevrimi',
         
+        'MenuBookmarks' => 'My _Collections',
+            'MenuBookmarksAdd' => '_Add current collection',
+            'MenuBookmarksEdit' => '_Edit bookmarked collections',
+
         'MenuHelp' => '_Yardım',
            'MenuHelpContent' => '_Yardım',
             'MenuAbout' => 'GCstar _Hakkında',
@@ -481,6 +485,10 @@ http://le-spektre.org\'a aittir.',
  %t is replaced with the recipient address.
  %s is replaced with the subject of the message.
  %b is replaced with the body of the message.',
+
+        'BookmarksDirectory' => 'Directory',
+        'BookmarksLabel' => 'Label',
+        'BookmarksPath' => 'Path',
     );
 }
 1;

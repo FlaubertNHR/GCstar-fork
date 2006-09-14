@@ -114,6 +114,10 @@ le <b>bouton situé en dessous de sa fiche</b>.',
             'MenuBorrowers' => '_Emprunteurs',
             'MenuGenresConversion' => 'Conversions de _genres',
     
+        'MenuBookmarks' => 'Mes _collections',
+            'MenuBookmarksAdd' => '_Ajouter la collection courante',
+            'MenuBookmarksEdit' => '_Editer les collections sauvegardées',
+
         'MenuHelp' => '_Aide',
             'MenuHelpContent' => '_Contenu',
             'MenuAbout' => 'A _propos de GCstar',
@@ -479,6 +483,10 @@ http://le-spektre.org',
  %t sera remplacé par le destinataire.
  %s sera remplacé par le sujet du message.
  %b sera remplacé par le contenu du message.',
+
+        'BookmarksDirectory' => 'Répertoire',
+        'BookmarksLabel' => 'Nom',
+        'BookmarksPath' => 'Chemin',
     );
 }
 1;

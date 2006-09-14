@@ -112,6 +112,10 @@ K rozlišení, který server vlastní dané informace, můžete použít
             'MenuBorrowers' => '_Dlužníci',
             'MenuGenresConversion' => '_Konverze žánru',
         
+        'MenuBookmarks' => 'My _Collections',
+            'MenuBookmarksAdd' => '_Add current collection',
+            'MenuBookmarksEdit' => '_Edit bookmarked collections',
+
         'MenuHelp' => '_Nápověda',
             'MenuHelpContent' => '_Nápověda',
             'MenuAbout' => '_O aplikaci GCstar',
@@ -475,6 +479,10 @@ http://le-spektre.org',
  %t is replaced with the recipient address.
  %s is replaced with the subject of the message.
  %b is replaced with the body of the message.',
+
+        'BookmarksDirectory' => 'Directory',
+        'BookmarksLabel' => 'Label',
+        'BookmarksPath' => 'Path',
     );
 }
 1;

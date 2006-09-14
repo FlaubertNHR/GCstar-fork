@@ -113,6 +113,10 @@
             'MenuBorrowers' => '_Наематели',
             'MenuGenresConversion' => 'Конвертиране на жанр',
 
+        'MenuBookmarks' => 'My _Collections',
+            'MenuBookmarksAdd' => '_Add current collection',
+            'MenuBookmarksEdit' => '_Edit bookmarked collections',
+
         'MenuHelp' => '_Помощ',
             'MenuHelpContent' => '_Помощ',
             'MenuAbout' => '_Относно GCstar',
@@ -476,6 +480,10 @@ http://le-spektre.org',
  %t is replaced with the recipient address.
  %s is replaced with the subject of the message.
  %b is replaced with the body of the message.',
+
+        'BookmarksDirectory' => 'Directory',
+        'BookmarksLabel' => 'Label',
+        'BookmarksPath' => 'Path',
     );
 }
 1;
