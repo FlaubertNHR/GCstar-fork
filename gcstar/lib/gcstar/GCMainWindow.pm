@@ -625,7 +625,22 @@ use Gtk2;
         my $dialog = $self->getDialog('BookmarkAdder');
         $dialog->setBookmark($self->{options}->file, $self->{items}->{information}->{name});
         $dialog->setBookmarksFolders($self->{bookmarksLoader}->{bookmarks});
-        $dialog->show;
+        if ($dialog->show)
+        {
+            $self->{bookmarksLoader}->save($dialog->getBookmarks);
+        }
+    }
+
+    sub editBookmark
+    {
+        my $self = shift;
+        
+        my $dialog = $self->getDialog('BookmarksEdit');
+        $dialog->setBookmarks($self->{bookmarksLoader}->{bookmarks});
+        if ($dialog->show)
+        {
+            $self->{bookmarksLoader}->save($dialog->getBookmarks);
+        }
     }
 
     sub addFileHistory

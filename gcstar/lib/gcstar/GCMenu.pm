@@ -73,6 +73,7 @@ use strict;
         my ($self, $bookmarks) = @_;
         $self->{bookmarks} = $bookmarks;
         $self->addBookmarksDir($self->{bookmarks}, undef);
+        $self->{menuBookmarks}->show_all;
     }
 
     sub clearBookmarks

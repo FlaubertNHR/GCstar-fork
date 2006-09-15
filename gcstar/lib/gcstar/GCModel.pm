@@ -189,7 +189,7 @@ our $initDefault = 'DefaultNewItem';
         my $self = shift;
         if (! $self->{isInline})
         {
-            $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$self->getName.'.conf';
+            $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/GCModels/'.$self->getName.'.conf';
             $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
         }
     }

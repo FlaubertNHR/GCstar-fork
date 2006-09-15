@@ -477,9 +477,10 @@ http://le-spektre.org',
  %s is replaced with the subject of the message.
  %b is replaced with the body of the message.',
 
-        'BookmarksDirectory' => 'Directory',
+        'BookmarksFolder' => 'Directory',
         'BookmarksLabel' => 'Label',
         'BookmarksPath' => 'Path',
+        'BookmarksNewFolder' => 'New folder',
     );
 }
 1;
