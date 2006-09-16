@@ -172,6 +172,13 @@ use strict;
         $parent ||= $self->{model}->get_iter_first;
         $self->{model}->set($self->{model}->append($parent), @data);
     }
+
+    sub removeFolder
+    {
+        my $self = shift;
+        my $iter = $self->get_selection->get_selected;
+        $self->{model}->remove($iter);
+    }
     
     sub getBookmarks
     {
@@ -372,7 +379,13 @@ use GCDialogs;
         my $hboxFolders = new Gtk2::HBox(0,0);
         my $vboxFolders = new Gtk2::VBox(0,0);
         my $newFolder = new Gtk2::Button->new_from_stock('gtk-new');
+        $newFolder->signal_connect('clicked' => sub {
+            $self->addFolder;
+        });
         my $removeFolder = new Gtk2::Button->new_from_stock('gtk-delete');
+        $removeFolder->signal_connect('clicked' => sub {
+            $self->{folders}->removeFolder;
+        });
         $vboxFolders->pack_start($newFolder,0,0,0);
         $vboxFolders->pack_start($removeFolder,0,0,0);
         $hboxFolders->pack_start($vboxFolders,0,0,$GCUtils::margin);
@@ -381,8 +394,8 @@ use GCDialogs;
         $self->{bookmarksList}->set_rules_hint(1);
         #$self->{bookmarksList}->set_column_editable(0, 1);
         #$self->{bookmarksList}->set_headers_visible(0);
-        $self->{bookmarksList}->get_column(0)->set_sort_column_id(0);
-        $self->{bookmarksList}->get_model->set_sort_column_id(0, 'ascending');
+        #$self->{bookmarksList}->get_column(0)->set_sort_column_id(0);
+        #$self->{bookmarksList}->get_model->set_sort_column_id(0, 'ascending');
         $self->{bookmarksList}->get_column(1)->set_visible(0);
 
         my $scroller2 = new Gtk2::ScrolledWindow;
@@ -395,7 +408,13 @@ use GCDialogs;
         $hboxList->pack_start($vboxList,0,0,$GCUtils::margin);
         
         my $up = new Gtk2::Button->new_from_stock('gtk-go-up');
+        $up->signal_connect('clicked' => sub {
+            $self->moveDownUp(-1);
+        });
         my $down = new Gtk2::Button->new_from_stock('gtk-go-down');
+        $down->signal_connect('clicked' => sub {
+            $self->moveDownUp(1);
+        });
         my $edit = new Gtk2::Button->new_from_stock('gtk-edit');
         my $new = new Gtk2::Button->new_from_stock('gtk-new');
         my $delete = new Gtk2::Button->new_from_stock('gtk-delete');
@@ -414,10 +433,33 @@ use GCDialogs;
 
 
         $self->vbox->pack_start($paned, 1, 1, $GCUtils::margin);
-        $self->set_default_size(400, 300);
+        $self->set_default_size(500, 400);
         return $self;
     }
     
+    sub moveDownUp
+    {
+        my ($self, $dir) = @_;
+        my $currentId = ($self->{bookmarksList}->get_selected_indices)[0];
+        my $newId = $currentId + $dir;
+        return if ($newId < 0) || ($newId >= scalar @{$self->{bookmarksList}->{data}});
+        my @data;
+        foreach (@{$self->{bookmarksList}->{data}})
+        {
+            push @data, [$_->[0], $_->[1]];
+        }
+        ($data[$currentId], $data[$newId]) = ($data[$newId], $data[$currentId]);
+        @{$self->{bookmarksList}->{data}} = @data;
+        $self->{bookmarksList}->select($newId);
+    }
+
+    sub addFolder
+    {
+        my $self = shift;
+        my $dialog = new GCBookmarkNewFolderDialog($self);
+        $self->{folders}->addFolder($dialog->{entry}->getValue) if $dialog->show;
+    }
+
     sub setBookmarksFolders
     {
         my ($self, $bookmarks) = @_;
