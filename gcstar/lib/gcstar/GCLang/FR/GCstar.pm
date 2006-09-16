@@ -484,6 +484,7 @@ http://le-spektre.org',
  %s sera remplacé par le sujet du message.
  %b sera remplacé par le contenu du message.',
 
+        'BookmarksBookmarks' => 'Bookmarks',
         'BookmarksFolder' => 'Répertoire',
         'BookmarksLabel' => 'Nom',
         'BookmarksPath' => 'Chemin',

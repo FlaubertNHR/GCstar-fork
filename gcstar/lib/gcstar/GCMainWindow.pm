@@ -635,8 +635,10 @@ use Gtk2;
     {
         my $self = shift;
         
-        my $dialog = $self->getDialog('BookmarksEdit');
-        $dialog->setBookmarks($self->{bookmarksLoader}->{bookmarks});
+        #my $dialog = $self->getDialog('BookmarksEdit');
+        my $dialog = new GCBookmarksEditDialog($self);
+        
+        $dialog->setBookmarksFolders($self->{bookmarksLoader}->{bookmarks});
         if ($dialog->show)
         {
             $self->{bookmarksLoader}->save($dialog->getBookmarks);

@@ -486,6 +486,7 @@ http://le-spektre.org\'a aittir.',
  %s is replaced with the subject of the message.
  %b is replaced with the body of the message.',
 
+        'BookmarksBookmarks' => 'Bookmarks',
         'BookmarksFolder' => 'Directory',
         'BookmarksLabel' => 'Label',
         'BookmarksPath' => 'Path',

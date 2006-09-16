@@ -88,9 +88,10 @@ use strict;
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
 
-        my $model = new Gtk2::TreeStore('Glib::String', 'Glib::Int');
-        my $self = $class->SUPER::new_with_model($model);
-        
+        #my $model = new Gtk2::TreeStore('Glib::String', 'Glib::Int');
+        my $self = $class->SUPER::new();
+        $self->{model} = new Gtk2::TreeStore('Glib::String', 'Glib::Int');
+        $self->set_model($self->{model});
         $self->{parent} = $parent;
         my $column = Gtk2::TreeViewColumn->new_with_attributes($parent->{lang}->{BookmarksFolder}, Gtk2::CellRendererText->new, 
                                                                'text' => 0, 'editable' => 1);
@@ -99,7 +100,7 @@ use strict;
         $self->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
             my $iter = $sl->get_selection->get_selected;
-            $self->{currentIdx} = ($self->get_model->get($iter))[1];
+            $self->{currentIdx} = ($self->{model}->get($iter))[1];
             $self->{parent}->setBookmarksList($self->{bookmarks}->[$self->{currentIdx}]);
         });
 
@@ -118,6 +119,7 @@ use strict;
 #        $self->signal_connect('drag_data_received' => \&dropHandler, $self);
 
         bless($self, $class);
+        return $self;
     }
     
     sub dropHandler
@@ -133,7 +135,7 @@ use strict;
         $self->{bookmarks} = [];
         $self->{bookmarkIdx} = 0;
         $self->{currentIdx} = 0;
-        $self->get_model->clear;
+        $self->{model}->clear;
         $self->addBookmarksDir($bookmarks, undef);
         $self->expand_row(Gtk2::TreePath->new_from_string('0'), 0);
     }
@@ -146,8 +148,8 @@ use strict;
         my @data = (0 => $name, 1 => $self->{bookmarkIdx});
         $self->{bookmarks}->[$self->{bookmarkIdx}] = $dir->{file};
         $self->{bookmarkIdx}++;
-        my $newDir = $self->get_model->append($parent);
-        $self->get_model->set($newDir, @data);
+        my $newDir = $self->{model}->append($parent);
+        $self->{model}->set($newDir, @data);
         foreach my $sub(@{$dir->{dir}})
         {
             $self->addBookmarksDir($sub, $newDir);
@@ -167,8 +169,8 @@ use strict;
         $self->{bookmarks}->[$self->{bookmarkIdx}] = [];
         $self->{bookmarkIdx}++;
         my $parent = $self->get_selection->get_selected;
-        $parent ||= $self->get_model->get_iter_first;
-        $self->get_model->set($self->get_model->append($parent), @data);
+        $parent ||= $self->{model}->get_iter_first;
+        $self->{model}->set($self->{model}->append($parent), @data);
     }
     
     sub getBookmarks
@@ -176,25 +178,32 @@ use strict;
         my $self = shift;
         
         my $result = {};
-        $self->dumpTree($result, $self->get_model->get_iter_first, 1);
+        $self->dumpTree($result, $self->{model}->get_iter_first, 1);
         return $result;
     }
     
     sub dumpTree
     {
         my ($self, $dir, $iter, $first) = @_;
-        my @data = $self->get_model->get($iter);
+        my @data = $self->{model}->get($iter);
         $dir->{name} = $data[0] if ! $first;
         $dir->{file} = $self->{bookmarks}->[$data[1]];
         $dir->{dir} = [];
         my $i = 0;
         my $child;
-        while ($child = $self->get_model->iter_nth_child($iter, $i))
+        while ($child = $self->{model}->iter_nth_child($iter, $i))
         {
             $dir->{dir}->[$i] = {};
             $self->dumpTree($dir->{dir}->[$i], $child);
             $i++;
         }
+    }
+    
+    sub setBookmarksInCurrentFolder
+    {
+        my ($self, $bookmarksList) = @_;
+        
+        
     }
 }
 
@@ -339,51 +348,93 @@ use GCDialogs;
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        (my $title = $parent->{lang}->{MenuBookmarksAdd}) =~ s/_//g;
+        (my $title = $parent->{lang}->{MenuBookmarksEdit}) =~ s/_//g;
         my $self  = $class->SUPER::new($parent,
                                        $title,
-                                       'gtk-add',
-                                       0,
-                                       $parent->{lang}->{BookmarksNewFolder} => 'yes',
+                                       'gtk-save',
                                       );
+        bless ($self, $class);
                                       
         $self->{lang} = $parent->{lang};
 
-        my $table = new Gtk2::Table(2, 2);
-        $table->set_row_spacings($GCUtils::halfMargin);
-        $table->set_col_spacings($GCUtils::margin);
-        $table->set_border_width($GCUtils::margin);
-        my $labelLabel = new GCLabel($parent->{lang}->{BookmarksLabel});
-        $self->{label} = new GCShortText;
-        my $pathLabel = new GCLabel($parent->{lang}->{BookmarksPath});
-        $self->{path} = new GCShortText;
-        
-        $table->attach($labelLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{label}, 1, 2, 0, 1, ['fill', 'expand'], 'fill', 0, 0);
-        $table->attach($pathLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{path}, 1, 2, 1, 2, ['fill', 'expand'], 'fill', 0, 0);
-        
-        $self->{folders} = new GCBookmarksFolders($self);        
-        my $scroller = new Gtk2::ScrolledWindow;
-        $scroller->set_policy ('automatic', 'automatic');
-        $scroller->add($self->{folders});
-        $table->attach($scroller, 0, 2, 2, 3, ['fill', 'expand'], ['fill', 'expand'], 0, 0);
+#        my $table = new Gtk2::Table(2, 1);
+#        $table->set_row_spacings($GCUtils::halfMargin);
+#        $table->set_col_spacings($GCUtils::margin);
+#        $table->set_border_width($GCUtils::margin);
 
-        $self->vbox->pack_start($table, 1, 1, 0);
-        $self->set_default_size(400, 300);
+        $self->{folders} = new GCBookmarksFolders($self);        
+        my $scroller1 = new Gtk2::ScrolledWindow;
+        $scroller1->set_policy ('automatic', 'automatic');
+        $scroller1->add($self->{folders});
+        $self->{bookmarksList} = new Gtk2::SimpleList($parent->{lang}->{BookmarksBookmarks} => 'text',
+                                                      'Path' => 'text');
+                                                      
+        my $hboxFolders = new Gtk2::HBox(0,0);
+        my $vboxFolders = new Gtk2::VBox(0,0);
+        my $newFolder = new Gtk2::Button->new_from_stock('gtk-new');
+        my $removeFolder = new Gtk2::Button->new_from_stock('gtk-delete');
+        $vboxFolders->pack_start($newFolder,0,0,0);
+        $vboxFolders->pack_start($removeFolder,0,0,0);
+        $hboxFolders->pack_start($vboxFolders,0,0,$GCUtils::margin);
+        $hboxFolders->pack_start($scroller1,1,1,0);
+
+        $self->{bookmarksList}->set_rules_hint(1);
+        #$self->{bookmarksList}->set_column_editable(0, 1);
+        #$self->{bookmarksList}->set_headers_visible(0);
+        $self->{bookmarksList}->get_column(0)->set_sort_column_id(0);
+        $self->{bookmarksList}->get_model->set_sort_column_id(0, 'ascending');
+        $self->{bookmarksList}->get_column(1)->set_visible(0);
+
+        my $scroller2 = new Gtk2::ScrolledWindow;
+        $scroller2->set_policy ('automatic', 'automatic');
+        $scroller2->add($self->{bookmarksList});
         
-        bless ($self, $class);
+        my $hboxList = new Gtk2::HBox(0,0);
+        $hboxList->pack_start($scroller2,1,1,0);
+        my $vboxList = new Gtk2::VBox(0,0);
+        $hboxList->pack_start($vboxList,0,0,$GCUtils::margin);
+        
+        my $up = new Gtk2::Button->new_from_stock('gtk-go-up');
+        my $down = new Gtk2::Button->new_from_stock('gtk-go-down');
+        my $edit = new Gtk2::Button->new_from_stock('gtk-edit');
+        my $new = new Gtk2::Button->new_from_stock('gtk-new');
+        my $delete = new Gtk2::Button->new_from_stock('gtk-delete');
+        $vboxList->pack_start($up,0,0,0);
+        $vboxList->pack_start($down,0,0,0);
+        $vboxList->pack_start($edit,0,0,0);
+        $vboxList->pack_start($new,0,0,0);
+        $vboxList->pack_start($delete,0,0,0);
+        
+        my $paned = new Gtk2::HPaned;
+        $paned->pack1($hboxFolders, 1, 0);
+        $paned->pack2($hboxList, 1, 0);
+
+
+#        $table->attach($scroller, 0, 1, 0, 1, ['fill', 'expand'], ['fill', 'expand'], 0, 0);
+
+
+        $self->vbox->pack_start($paned, 1, 1, $GCUtils::margin);
+        $self->set_default_size(400, 300);
+        return $self;
     }
     
-    sub setBookmarks
+    sub setBookmarksFolders
     {
         my ($self, $bookmarks) = @_;
+        
         $self->{folders}->setBookmarks($bookmarks);
         
     }
 
     sub setBookmarksList
     {
+        my ($self, $list) = @_;
+        
+        @{$self->{bookmarksList}->{data}} = ();
+        foreach (@$list)
+        {
+            push @{$self->{bookmarksList}->{data}}, [$_->{name}, $_->{path}];
+        }
     }
 
     sub getBookmarks
