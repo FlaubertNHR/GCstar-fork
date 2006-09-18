@@ -138,6 +138,7 @@ use strict;
         $self->{model}->clear;
         $self->addBookmarksDir($bookmarks, undef);
         $self->expand_row(Gtk2::TreePath->new_from_string('0'), 0);
+        $self->{parent}->setBookmarksList($self->{bookmarks}->[$self->{currentIdx}]);
     }
 
     sub addBookmarksDir
@@ -210,7 +211,7 @@ use strict;
     {
         my ($self, $bookmarksList) = @_;
         
-        
+        $self->{bookmarks}->[$self->{currentIdx}] = $bookmarksList;
     }
 }
 
@@ -243,6 +244,51 @@ use GCDialogs;
         $self->SUPER::show();
         $self->show_all;
         $self->{entry}->grab_focus;
+        my $code = $self->run;
+        $self->hide;
+        return ($code eq 'ok');
+    }
+}
+
+{
+    package GCBookmarkPropertiesDialog;
+    use base 'GCModalDialog';
+    
+    sub new
+    {
+        my ($proto, $parent, $title, $okLabel) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($parent,
+                                       $title,
+                                       $okLabel,
+                                      );
+        bless($self, $class);
+
+        my $table = new Gtk2::Table(2, 2);
+        $table->set_row_spacings($GCUtils::halfMargin);
+        $table->set_col_spacings($GCUtils::margin);
+        $table->set_border_width($GCUtils::margin);
+        my $labelLabel = new GCLabel($parent->{lang}->{BookmarksLabel});
+        $self->{label} = new GCShortText;
+        $self->{label}->signal_connect('activate' => sub {$self->response('ok')} );
+        my $pathLabel = new GCLabel($parent->{lang}->{BookmarksPath});
+        $self->{path} = new GCShortText;
+        $self->{path}->signal_connect('activate' => sub {$self->response('ok')} );
+        $table->attach($labelLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{label}, 1, 2, 0, 1, ['fill', 'expand'], 'fill', 0, 0);
+        $table->attach($pathLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
+        $table->attach($self->{path}, 1, 2, 1, 2, ['fill', 'expand'], 'fill', 0, 0);
+        $self->vbox->pack_start($table, 1, 1, 0);
+        $table->show_all;
+        return $self;
+    }
+    
+    sub show
+    {
+        my $self = shift;
+        $self->SUPER::show();
+        $self->show_all;
+        $self->{label}->grab_focus;
         my $code = $self->run;
         $self->hide;
         return ($code eq 'ok');
@@ -386,8 +432,8 @@ use GCDialogs;
         $removeFolder->signal_connect('clicked' => sub {
             $self->{folders}->removeFolder;
         });
-        $vboxFolders->pack_start($newFolder,0,0,0);
-        $vboxFolders->pack_start($removeFolder,0,0,0);
+        $vboxFolders->pack_start($newFolder,0,0,$GCUtils::halfMargin);
+        $vboxFolders->pack_start($removeFolder,0,0,$GCUtils::halfMargin);
         $hboxFolders->pack_start($vboxFolders,0,0,$GCUtils::margin);
         $hboxFolders->pack_start($scroller1,1,1,0);
 
@@ -416,27 +462,78 @@ use GCDialogs;
             $self->moveDownUp(1);
         });
         my $edit = new Gtk2::Button->new_from_stock('gtk-edit');
+        $edit->signal_connect('clicked' => sub {
+            $self->edit;
+        });
         my $new = new Gtk2::Button->new_from_stock('gtk-new');
+        $new->signal_connect('clicked' => sub {
+            $self->newBookmark;
+        });
         my $delete = new Gtk2::Button->new_from_stock('gtk-delete');
-        $vboxList->pack_start($up,0,0,0);
-        $vboxList->pack_start($down,0,0,0);
-        $vboxList->pack_start($edit,0,0,0);
-        $vboxList->pack_start($new,0,0,0);
-        $vboxList->pack_start($delete,0,0,0);
+        $delete->signal_connect('clicked' => sub {
+            $self->deleteBookmark;
+        });
+        $vboxList->pack_start($up,0,0,$GCUtils::halfMargin);
+        $vboxList->pack_start($down,0,0,$GCUtils::halfMargin);
+        $vboxList->pack_start($edit,0,0,$GCUtils::halfMargin);
+        $vboxList->pack_start($new,0,0,$GCUtils::halfMargin);
+        $vboxList->pack_start($delete,0,0,$GCUtils::halfMargin);
         
         my $paned = new Gtk2::HPaned;
         $paned->pack1($hboxFolders, 1, 0);
         $paned->pack2($hboxList, 1, 0);
-
-
-#        $table->attach($scroller, 0, 1, 0, 1, ['fill', 'expand'], ['fill', 'expand'], 0, 0);
-
 
         $self->vbox->pack_start($paned, 1, 1, $GCUtils::margin);
         $self->set_default_size(500, 400);
         return $self;
     }
     
+    sub edit
+    {
+        my $self = shift;
+        my $currentId = ($self->{bookmarksList}->get_selected_indices)[0];
+        return if (!defined($currentId)) || ($currentId < 0);
+        my ($label, $path) = @{$self->{bookmarksList}->{data}->[$currentId]};
+        (my $title = Gtk2::Stock->lookup('gtk-edit')->{label}) =~ s/_//;
+        my $dialog = new GCBookmarkPropertiesDialog($self, $title);
+        $dialog->{label}->setValue($label);
+        $dialog->{path}->setValue($path);
+        if ($dialog->show)
+        {
+            $self->{bookmarksList}->{data}->[$currentId] = [$dialog->{label}->getValue,
+                                                            $dialog->{path}->getValue];
+            $self->saveBookmarks;
+        }
+        $dialog->destroy;
+    }
+    
+    sub newBookmark
+    {
+        my $self = shift;
+        (my $title = Gtk2::Stock->lookup('gtk-new')->{label}) =~ s/_//;
+        my $dialog = new GCBookmarkPropertiesDialog($self, $title, 'gtk-new');
+        $dialog->{label}->clear();
+        $dialog->{path}->clear();
+        if ($dialog->show)
+        {
+            push @{$self->{bookmarksList}->{data}}, [$dialog->{label}->getValue, $dialog->{path}->getValue];
+            $self->saveBookmarks;
+            $self->{bookmarksList}->select($#{$self->{bookmarksList}->{data}});
+        }
+        $dialog->destroy;
+    }
+    
+    sub deleteBookmark
+    {
+        my $self = shift;
+        my $currentId = ($self->{bookmarksList}->get_selected_indices)[0];
+        return if (!defined($currentId)) || ($currentId < 0);
+        splice (@{$self->{bookmarksList}->{data}}, $currentId, 1);
+        $currentId--;
+        $currentId = 0 if $currentId < 0;
+        $self->{bookmarksList}->select($currentId);
+    }
+
     sub moveDownUp
     {
         my ($self, $dir) = @_;
@@ -451,6 +548,7 @@ use GCDialogs;
         ($data[$currentId], $data[$newId]) = ($data[$newId], $data[$currentId]);
         @{$self->{bookmarksList}->{data}} = @data;
         $self->{bookmarksList}->select($newId);
+        $self->saveBookmarks;
     }
 
     sub addFolder
@@ -490,6 +588,17 @@ use GCDialogs;
         my $self = shift;
         my $dialog = new GCBookmarkNewFolderDialog($self);
         $self->{folders}->addFolder($dialog->{entry}->getValue) if $dialog->show;
+    }
+
+    sub saveBookmarks
+    {
+        my $self = shift;
+        my @bookmarks;
+        foreach (@{$self->{bookmarksList}->{data}})
+        {
+            push @bookmarks, {name => $_->[0], path => $_->[1]};
+        }
+        $self->{folders}->setBookmarksInCurrentFolder(\@bookmarks);
     }
 
     sub show
