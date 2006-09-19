@@ -88,8 +88,8 @@ use strict;
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
 
-        #my $model = new Gtk2::TreeStore('Glib::String', 'Glib::Int');
         my $self = $class->SUPER::new();
+        $self->{class} = $class;
         $self->{model} = new Gtk2::TreeStore('Glib::String', 'Glib::Int');
         $self->set_model($self->{model});
         $self->{parent} = $parent;
@@ -104,19 +104,27 @@ use strict;
             $self->{parent}->setBookmarksList($self->{bookmarks}->[$self->{currentIdx}]);
         });
 
-        my $targetEntryMove = {
-            target => 'MY_ROW_TARGET',
+        my $targetEntryReorder = {
+            target => 'text/plain',
             flags => ['same-widget'],
-            info => 42,
+            info => 0,
+        };
+        my $targetEntryMove = {
+            target => 'text/plain',
+            flags => ['same-app'],
+            info => 1,
         };
         
-        $self->set_reorderable(1);
-#        $self->enable_model_drag_source('button1-mask','move', $targetEntryMove);
-#        $self->enable_model_drag_dest('move', $targetEntryMove);
-#        $self->signal_connect('drag_data_get' => sub {
-#            return 1;
-#        });
-#        $self->signal_connect('drag_data_received' => \&dropHandler, $self);
+        #$self->enable_model_drag_source('button1-mask','move', $targetEntryReorder, $targetEntryMove);
+        #$self->enable_model_drag_dest('move', $targetEntryReorder, $targetEntryMove);
+        #$self->signal_connect('drag_data_get' => sub {
+        #    return 1;
+        #});
+        #$self->set_reorderable(1);
+        $self->enable_model_drag_source('button1-mask','move', $targetEntryReorder, $targetEntryMove);
+        $self->enable_model_drag_dest('move', $targetEntryReorder, $targetEntryMove);
+        $self->signal_connect_after('drag_data_received' => \&dropHandler, $self);
+
 
         bless($self, $class);
         return $self;
@@ -126,7 +134,93 @@ use strict;
     {
         my ($treeview, $context, $widget_x, $widget_y, $data, $info,$time, $self) = @_;
         my $source = $context->get_source_widget;
+        my ($targetPath, $targetPos) = $treeview->get_dest_row_at_pos($widget_x, $widget_y);
+        return if !$targetPath;
+        my $targetIter = $self->get_model->get_iter($targetPath);
+        my $origIter = $source->get_selection->get_selected;
+        if ($targetIter == $origIter)
+        {
+            $context->finish(1,0,$time);
+            return;
+        }
+        
+        if ($source == $self)
+        {
+            return if ($self->{model}->is_ancestor($origIter, $targetIter));
+            my $newIter;
+            my $parent;
+            my $pos;
+            my $ref;
+            if ($targetPos =~ /^into/)
+            {
+                $parent = $targetIter;
+                $pos = 0;
+                $ref = 0;
+            }
+            else
+            {
+                $parent = $self->{model}->iter_parent($targetIter);
+                $pos = ($targetPos eq 'before') ? 1 : 0;
+                $ref = $targetIter;
+            }
+            $self->copyIter($origIter, $parent, $pos, $ref);
+        }
+        else
+        {
+            my @origData = $source->get_model->get_value($origIter);
+            my $bookmark = {'name' => $origData[0], 'path' => $origData[1]};
+            my $idx = ($self->{model}->get($targetIter))[1];
+            push @{$self->{bookmarks}->[$idx]}, $bookmark;
+            my @bookmarks;
+            my $i = -1;
+            my $selected = ($source->get_selected_indices)[0];
+            foreach (@{$source->{data}})
+            {
+                $i++;
+                next if $i == $selected;
+                push @bookmarks, {name => $_->[0], path => $_->[1]};
+            }
+            $self->{bookmarks}->[$self->{currentIdx}] = \@bookmarks;
+        }
         $context->finish(1,1,$time);
+    }
+
+    sub copyIter
+    {
+        my ($self, $iter, $parent, $pos, $ref) = @_;
+        
+        my @origData;
+        my $i = 0;
+        foreach ($self->get_model->get_value($iter))
+        {
+            push @origData, $i, $_;
+            $i++;
+        }
+        my $newIter;
+        if ($ref)
+        {
+            if ($pos)
+            {
+                $newIter = $self->{model}->insert_before($parent,
+                                                         $ref);
+            }
+            else
+            {
+                $newIter = $self->{model}->insert_after($parent,
+                                                        $ref);
+            }
+        }
+        else
+        {
+            $newIter = $self->{model}->append($parent);
+        }
+        $self->{model}->set($newIter, @origData);
+        my $childIter = $self->{model}->iter_children($iter);
+        while ($childIter)
+        {
+            $self->copyIter($childIter, $newIter);
+            $childIter = $self->{model}->iter_next($childIter);
+        }
     }
     
     sub setBookmarks
@@ -410,18 +504,33 @@ use GCDialogs;
                                       
         $self->{lang} = $parent->{lang};
 
-#        my $table = new Gtk2::Table(2, 1);
-#        $table->set_row_spacings($GCUtils::halfMargin);
-#        $table->set_col_spacings($GCUtils::margin);
-#        $table->set_border_width($GCUtils::margin);
-
         $self->{folders} = new GCBookmarksFolders($self);        
         my $scroller1 = new Gtk2::ScrolledWindow;
         $scroller1->set_policy ('automatic', 'automatic');
         $scroller1->add($self->{folders});
         $self->{bookmarksList} = new Gtk2::SimpleList($parent->{lang}->{BookmarksBookmarks} => 'text',
                                                       'Path' => 'text');
-                                                      
+        $self->{blockAddSignal} = 0;
+        $self->{bookmarksList}->get_model->signal_connect('row-inserted' => sub {
+            return if $self->{blockAddSignal};
+            $self->saveBookmarks;
+        });
+        $self->{bookmarksList}->set_rules_hint(1);
+        #$self->{bookmarksList}->set_column_editable(0, 1);
+        #$self->{bookmarksList}->set_headers_visible(0);
+        #$self->{bookmarksList}->get_column(0)->set_sort_column_id(0);
+        #$self->{bookmarksList}->get_model->set_sort_column_id(0, 'ascending');
+        $self->{bookmarksList}->get_column(1)->set_visible(0);
+
+        my $targetEntryMove = {
+            target => 'text/plain',
+            flags => ['same-app'],
+            info => 14,
+        };
+        
+        $self->{bookmarksList}->enable_model_drag_source('button1-mask','move', $targetEntryMove);
+        #$self->{bookmarksList}->set_reorderable(1);
+
         my $hboxFolders = new Gtk2::HBox(0,0);
         my $vboxFolders = new Gtk2::VBox(0,0);
         my $newFolder = new Gtk2::Button->new_from_stock('gtk-new');
@@ -437,12 +546,6 @@ use GCDialogs;
         $hboxFolders->pack_start($vboxFolders,0,0,$GCUtils::margin);
         $hboxFolders->pack_start($scroller1,1,1,0);
 
-        $self->{bookmarksList}->set_rules_hint(1);
-        #$self->{bookmarksList}->set_column_editable(0, 1);
-        #$self->{bookmarksList}->set_headers_visible(0);
-        #$self->{bookmarksList}->get_column(0)->set_sort_column_id(0);
-        #$self->{bookmarksList}->get_model->set_sort_column_id(0, 'ascending');
-        $self->{bookmarksList}->get_column(1)->set_visible(0);
 
         my $scroller2 = new Gtk2::ScrolledWindow;
         $scroller2->set_policy ('automatic', 'automatic');
@@ -510,6 +613,7 @@ use GCDialogs;
     sub newBookmark
     {
         my $self = shift;
+        $self->{blockAddSignal} = 1;
         (my $title = Gtk2::Stock->lookup('gtk-new')->{label}) =~ s/_//;
         my $dialog = new GCBookmarkPropertiesDialog($self, $title, 'gtk-new');
         $dialog->{label}->clear();
@@ -521,6 +625,7 @@ use GCDialogs;
             $self->{bookmarksList}->select($#{$self->{bookmarksList}->{data}});
         }
         $dialog->destroy;
+        $self->{blockAddSignal} = 0;
     }
     
     sub deleteBookmark
@@ -537,6 +642,7 @@ use GCDialogs;
     sub moveDownUp
     {
         my ($self, $dir) = @_;
+        $self->{blockAddSignal} = 1;
         my $currentId = ($self->{bookmarksList}->get_selected_indices)[0];
         my $newId = $currentId + $dir;
         return if ($newId < 0) || ($newId >= scalar @{$self->{bookmarksList}->{data}});
@@ -549,6 +655,7 @@ use GCDialogs;
         @{$self->{bookmarksList}->{data}} = @data;
         $self->{bookmarksList}->select($newId);
         $self->saveBookmarks;
+        $self->{blockAddSignal} = 0;
     }
 
     sub addFolder
@@ -569,12 +676,13 @@ use GCDialogs;
     sub setBookmarksList
     {
         my ($self, $list) = @_;
-        
+        $self->{blockAddSignal} = 1;
         @{$self->{bookmarksList}->{data}} = ();
         foreach (@$list)
         {
             push @{$self->{bookmarksList}->{data}}, [$_->{name}, $_->{path}];
         }
+        $self->{blockAddSignal} = 0;
     }
 
     sub getBookmarks
