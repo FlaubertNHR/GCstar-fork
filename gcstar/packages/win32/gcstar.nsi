@@ -202,8 +202,9 @@ Section "$(SEC_PPM)" SEC04
   ;ExecWait "perl -e $\"`ppm install Glib.ppd -force`$\"" $1
   ;ExecWait "perl -e $\"`ppm install Gtk2.ppd -force`$\"" $1
   ;ExecWait "perl -e $\"`ppm repository delete GCstar_current`$\"" $1
-  
-  ExecWait "perl -e $\" \
+
+  ReadRegStr $0 HKLM "Software\Perl" BinDir
+  ExecWait "$0 -e $\" \
   	$$| = 1; \
   	print '$(PERL_VERIFYING)$\n'; \
   	`ppm repository add GCstar_current .`; \
@@ -231,6 +232,7 @@ Section "$(SEC_PPM)" SEC04
     	print '$(PERL_UPDATING) Gtk2. $(PERL_WAIT)$\n'; \
     	`ppm install Gtk2.ppd -force`; \
     } \
+    `ppm repository delete GCstar_current`; \
     exit 0 \
   $\"" $1
   
@@ -261,6 +263,18 @@ Section "!GCstar" SEC02
   SetOutPath "$INSTDIR\bin"
   File "gcstar.bat"
   File "update.bat"
+
+  ReadRegStr $0 HKLM "Software\Perl" BinDir
+  StrCpy $R0 $0 -8
+  FileOpen $1 "gcstar.bat" a
+  FileSeek $1 0 END
+  FileWrite $1 "start $\"$\" $\"$R0wperl.exe$\" gcstar %1$\r$\n"
+  FileClose $1
+  FileOpen $1 "update.bat" a
+  FileSeek $1 0 END
+  FileWrite $1 "start $\"$\" $\"$0$\" gcstar -u$\r$\n"
+  FileClose $1
+
   
 ; Shortcuts
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
