@@ -138,15 +138,14 @@ use strict;
         return if !$targetPath;
         my $targetIter = $self->get_model->get_iter($targetPath);
         my $origIter = $source->get_selection->get_selected;
-        if ($targetIter == $origIter)
-        {
-            $context->finish(1,0,$time);
-            return;
-        }
-        
         if ($source == $self)
         {
-            return if ($self->{model}->is_ancestor($origIter, $targetIter));
+            if (($targetPath->to_string eq $self->get_model->get_path($origIter)->to_string)
+            || ($self->{model}->is_ancestor($origIter, $targetIter)))
+            {
+                $context->finish(1,0,$time);
+                return;
+            }
             my $newIter;
             my $parent;
             my $pos;
