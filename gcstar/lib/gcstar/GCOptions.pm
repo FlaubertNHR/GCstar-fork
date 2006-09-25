@@ -150,6 +150,10 @@ useRelativePaths=0
 useTitleForPics=0
 ';
             }
+            else
+            {
+                print OPTIONS "\n";
+            }
             close OPTIONS;
         }
 

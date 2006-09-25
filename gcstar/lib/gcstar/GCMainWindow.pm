@@ -1280,8 +1280,12 @@ use Gtk2;
             $self->{model}->setGroups($dialog->getGroups);
             $self->{model}->setFields($dialog->{fields}, $dialog->hasLending);
             $self->{model}->setFilters($dialog->getFilters($self->{model}->{fieldsInfo}));
-            $self->{model}->saveToFile($file)
-                if $self->{model}->{collection}->{name};
+            if ($self->{model}->{collection}->{name})
+            {
+                $self->{model}->saveToFile($file);
+                # This is done twice, because the 1st time the model thought it is online
+                $self->{model}->loadPreferences;
+            }
             #$self->notifyModelChange;
             $self->{items}->initModel($self->{model});
             $self->reloadList;
@@ -2420,8 +2424,6 @@ use Gtk2;
         my $hasToShow = 1;
         $hasToShow = 0 if ($self->{items}->{selectToIdArray} && (! scalar @{$self->{items}->{selectToIdArray}}));
                        
-        #print "Has to show : $
-
         $self->{panel}->setShowOption($self->getDialog('DisplayOptions')->{show}, $hasToShow);
     }
     

@@ -187,11 +187,9 @@ our $initDefault = 'DefaultNewItem';
     sub loadPreferences
     {
         my $self = shift;
-        print "Loading preferences\n";
         if (! $self->{isInline})
         {
             $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/GCModels/'.$self->getName.'.conf';
-            print "Prefs in ",$self->{configFile},"\n";
             $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
         }
     }
