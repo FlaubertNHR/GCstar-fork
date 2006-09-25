@@ -197,11 +197,6 @@ Section "$(SEC_PPM)" SEC04
   SetOutPath "$TEMP"
   SetOverwrite on
   File "gtk-perl\*"
-  ;ExecWait "perl -e $\"`ppm install ExtUtils-PkgConfig.ppd`$\"" $1
-  ;ExecWait "perl -e $\"`ppm repository add GCstar_current .`$\"" $1
-  ;ExecWait "perl -e $\"`ppm install Glib.ppd -force`$\"" $1
-  ;ExecWait "perl -e $\"`ppm install Gtk2.ppd -force`$\"" $1
-  ;ExecWait "perl -e $\"`ppm repository delete GCstar_current`$\"" $1
 
   ReadRegStr $0 HKLM "Software\Perl" BinDir
   ExecWait "$0 -e $\" \
