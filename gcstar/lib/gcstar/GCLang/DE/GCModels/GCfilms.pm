@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Movies collection',
+        CollectionDescription => 'Filmsammlung',
         Items => 'Filme',
         NewItem => 'Neuer Film',
     
@@ -79,7 +79,7 @@
 
         FilterAudienceAge => 'Altersfreigabe',
         FilterSeenNo => 'Noch _nicht gesehen',
-        FilterSeenYes => '_Already Viewed',
+        FilterSeenYes => 'Bereits _gesehen',
         FilterRatingSelect => 'Bewertung _mindestens...',
      );
 }
