@@ -31,7 +31,7 @@
 
     our %lang = (
         'Header' => 'Erste Zeile ignorieren',
-        'Separator' => 'Separator',
+        'Separator' => 'Feldtrenner',
      );
 }
 

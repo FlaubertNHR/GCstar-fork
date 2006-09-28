@@ -31,8 +31,8 @@
 
     our %lang = (
         'Header' => 'Feldnamen im Header exportieren',
-        'Separator' => 'Separator',
-        'Replacement' => 'Separator ersetzen durch',
+        'Separator' => 'Feldtrenner',
+        'Replacement' => 'Feldtrenner ersetzen durch',
      );
 }
 

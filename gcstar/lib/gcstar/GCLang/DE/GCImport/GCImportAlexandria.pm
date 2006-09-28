@@ -30,9 +30,9 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Where' => 'Where should it search',
-        'Default' => 'Default Alexandria\'s directory',
-        'Specified' => 'Directory specified below',
+        'Where' => 'Wo soll gesucht werden',
+        'Default' => 'Vorgabeverzeichnis von Alexandria',
+        'Specified' => 'Verzeichnis wie untern angegeben',
      );
 }
 

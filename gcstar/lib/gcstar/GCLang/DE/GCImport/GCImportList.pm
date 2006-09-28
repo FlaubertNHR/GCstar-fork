@@ -33,7 +33,7 @@
         'Name' => 'Titelliste',
         'Plugin' => 'Zu verwendende Seite',
         'UseFirst' => 'Bei mehreren Ergebnissen erstes verwenden',
-        'CommentAuto' => 'Film automatisch importiert.',
+        'CommentAuto' => 'Element automatisch importiert.',
         'CommentSite' => 'Webseite: ',
         'CommentTitle' => 'Titel: ',
      );
