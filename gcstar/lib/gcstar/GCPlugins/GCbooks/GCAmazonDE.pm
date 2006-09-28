@@ -140,9 +140,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $origtext =~ s/\s*$//;
             if ($self->{inside}->{title})
             {
-                $origtext =~ m/Amazon.de: (.*?): B.+?cher: (.*)$/;
+                $origtext =~ m/Amazon.de: (.*?): (B.+?cher|English Books): (.*)$/;
 	            $self->{curInfo}->{title} = $1;
-	            $self->{curInfo}->{authors} = $2;
+	            $self->{curInfo}->{authors} = $3;
             }
             elsif ($self->{insideDesc})
             {
@@ -177,7 +177,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{inside}->{b})
             {
                 $self->{insideDesc} = 1 if $origtext eq 'Kurzbeschreibung' 
-                                        || $origtext eq 'Amazon.de';
+                                        || $origtext eq 'Amazon.de'
+                                        || $origtext eq 'Aus der Amazon.de-Redaktion';
                 $self->{insidePublisher} = 1 if $origtext =~ /Verlag:/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Sprache:/;
 				$self->{insideIsbn} = 1 if $origtext =~ /ISBN:/;
@@ -255,17 +256,18 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            $html =~ s/(<i>|<\/i>)//gm;
+            $html =~ s/(<i>|<\/i>)//gim;
             $html =~ s/(<ul>|<\/ul>)/\n/gm;
             $html =~ s/<li>([^<])/- $1/gm;
             $html =~ s|([^>])</li>|$1\n|gm;
-            $html =~ s|<br ?/?>|\n|g;
+            $html =~ s|<br ?/?>|\n|gi;
             $self->{insideDesc} = 0;
             $self->{insidePublisher} = 0;
             $self->{insideLanguage} = 0;
             $self->{insideSerie} = 0;
             $self->{insidePages} = 0;
             $self->{insideIsbn} = 0;
+        print "$html\n";
         }
         
         $self->{parsingEnded} = 0;

@@ -149,9 +149,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $origtext =~ s/\s*$//;
             if ($self->{inside}->{title})
             {
-                $origtext =~ m/Amazon.fr\s*:\s*(.*?):\s*Livres:\s*(.*)\s*$/;
+                $origtext =~ m/Amazon.fr\s*:\s*(.*?):\s*Livres( en anglais)?:\s*(.*)\s*$/;
 	            $self->{curInfo}->{title} = $1;
-	            $self->{curInfo}->{authors} = $2;
+	            $self->{curInfo}->{authors} = $3;
             }
             elsif ($self->{insideDesc})
             {
@@ -160,13 +160,29 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{insidePublisher})
             {
-                $origtext =~ /^\s*(.*?)\(([^(]*?)\)$/;
-                $self->{curInfo}->{publication} = $2;
-                my @array = split /;\s*/, $1;
-                $self->{curInfo}->{publisher} = $array[0];
-                $self->{curInfo}->{edition} = $array[1];
-                $self->{insidePublisher} = 0;
-                $self->{curInfo}->{publication} =~ s|([0-9]*) ([A-Za-z]*) ([0-9]*)|$1.'/'.$self->{monthNumber}->{lc $2}.'/'.$3|e;
+                if ($origtext =~ /^\s*(.*?)\(([^(]*?)\)$/)
+                {
+                    $self->{curInfo}->{publication} = $2;
+                    my @array = split /;\s*/, $1;
+                    $self->{curInfo}->{publisher} = $array[0];
+                    $self->{curInfo}->{edition} = $array[1];
+                    $self->{insidePublisher} = 0;
+                    $self->{curInfo}->{publication} =~ s|([0-9]*) ([A-Za-z]*) ([0-9]*)|$1.'/'.$self->{monthNumber}->{lc $2}.'/'.$3|e;
+                }
+                else
+                {
+                    ($self->{curInfo}->{publication} = $origtext) =~ s/;\s*$//;
+                }
+            }
+            elsif ($self->{insidePublication})
+            {
+                if ($origtext =~ /^\s*(.*?)\s*\(([^(]*?)\)$/)
+                {
+                    $self->{curInfo}->{publication} = $2;
+                    $self->{curInfo}->{edition} = $1;
+                    $self->{insidePublication} = 0;
+                    $self->{curInfo}->{publication} =~ s|([0-9]*) ([A-Za-z]*) ([0-9]*)|$1.'/'.$self->{monthNumber}->{lc $2}.'/'.$3|e;
+                }
             }
             elsif ($self->{insideLanguage})
             {
@@ -191,8 +207,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{inside}->{b})
             {
                 $self->{insideDesc} = 1 if $origtext =~ /Pr.sentation de l..diteur/
-                                        || $origtext eq 'Amazon.fr';
+                                        || $origtext eq 'Amazon.fr'
+                                        || $origtext eq 'Amazon.com';
                 $self->{insidePublisher} = 1 if $origtext =~ /.*diteur/;
+                $self->{insidePublication} = 1 if $origtext =~ /.*dition/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Langue/;
 				$self->{insideIsbn} = 1 if $origtext =~ /ISBN/;
 				$self->{insideSerie} = 1 if $origtext =~ /Collection/;
@@ -298,7 +316,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
-	
         return "http://www.amazon.fr/gp/search/?redirect=true&search-alias=books&keywords=$word";
     }
     
