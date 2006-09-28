@@ -10,6 +10,10 @@
 			<title>title</title>
 			<cover>cover</cover>
 			<url>web</url>
+			<search>
+				<field>isbn</field>
+				<field>title</field>
+			</search>
 			<results>
 				<field>title</field>
 				<field>authors</field>

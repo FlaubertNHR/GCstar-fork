@@ -1386,7 +1386,6 @@ use strict;
     sub insertAtPosition
     {
         my ($self, $master, $rank, $forceSort) = @_;
-
         my $childIter;
         if ($master && ($self->{generateMaster}) && !$forceSort)
         {
@@ -1747,7 +1746,8 @@ use strict;
     {
         my ($self, $iter) = @_;
         $iter = $self->getCurrentIter if !$iter;
-        if ($self->{model}->iter_n_children($iter) > 0)
+        if (($self->{model}->iter_n_children($iter) > 0)
+         && ($self->{generateMaster}))
         {
             $self->{parent}->{panel}->lock(1);
         }
@@ -1884,7 +1884,7 @@ use strict;
                     #First we store if we are removing the one that has been selected
                     my $removedCurrent = ($self->{selectedIterString} eq $self->{currentIterString});
                     $self->removeFromModel($currentIter);
-                    $self->{currentRemoved} = 1;
+                    $self->{currentRemoved} = $removedCurrent;
                     my $childPath = $self->{model}->get_path($childIter);
                     my $rowReference = new Gtk2::TreeRowReference($self->{model}, $childPath);
                     $self->{currentIterString} = $rowReference->get_path->to_string;

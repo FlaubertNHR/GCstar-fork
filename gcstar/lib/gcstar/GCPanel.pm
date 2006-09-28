@@ -949,7 +949,8 @@ use strict;
     {
         my $self = shift;
 
-        $self->{parent}->searchItemForPanel($self->{$self->{model}->{commonFields}->{title}}->getValue, $self);
+        #$self->{parent}->searchItemForPanel($self->{$self->{model}->{commonFields}->{title}}->getValue, $self);
+        $self->{parent}->searchItemForPanel($self);
 
         $self->showMe;
     }
@@ -1088,8 +1089,7 @@ use strict;
             $widget = new GCShortText;
             $widget->signal_connect('activate', sub {
                 $self->searchItem;
-            }) if $info->{value} eq $self->{model}->{commonFields}->{title};
-            
+            }) if $self->{model}->isSearchField($info->{value});
         }
         elsif ($info->{type} eq 'long text')
         {
@@ -1155,6 +1155,9 @@ use strict;
             {
                 $widget = new GCNumericText;
             }
+            $widget->signal_connect('activate', sub {
+                $self->searchItem;
+            }) if $self->{model}->isSearchField($info->{value});
         }
         elsif ($info->{type} eq 'image')
         {

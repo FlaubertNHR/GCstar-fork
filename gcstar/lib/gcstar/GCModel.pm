@@ -53,7 +53,7 @@ our $initDefault = 'DefaultNewItem';
         my $xs = XML::Simple->new;
         return if ! $self->{xmlString};
         $self->{collection} = $xs->XMLin($self->{xmlString},
-                                         ForceArray => ['item', 'values', 'filter', 'panel', 'group'],
+                                         ForceArray => ['item', 'values', 'filter', 'panel', 'group', 'field'],
                                          KeyAttr => {'group' => '',
                                                      'values' => 'id'
                                                     }
@@ -84,10 +84,41 @@ our $initDefault = 'DefaultNewItem';
         $self->loadPreferences;
         #$self->checkMaster;
         $self->addDefaultFields;
+        $self->{searchFields} = 0;
         $self->checkLending;
         $self->initFields;
         $self->setDefaults;
         $self->initPanels;
+    }
+
+    sub getSearchFields
+    {
+        my $self = shift;
+        
+        if (!$self->{searchFields})
+        {
+            if (exists $self->{collection}->{options}->{fields}->{search})
+            {
+                $self->{searchFields} = [];
+                push @{$self->{searchFields}}, $_
+                    foreach (@{$self->{collection}->{options}->{fields}->{search}->{field}})
+            }
+            else
+            {
+                $self->{searchFields} = [$self->{commonFields}->{title}];
+            }
+        }
+        return $self->{searchFields};
+    }
+
+    sub isSearchField
+    {
+        my ($self, $field) = @_;
+        foreach (@{$self->getSearchFields})
+        {
+            return 1 if $field eq $_;
+        }
+        return 0;
     }
 
     sub hasRandom
@@ -1013,7 +1044,7 @@ our $initDefault = 'DefaultNewItem';
                     if $file !~ /$self->{modelsSuffix}$/;
                 next if ! -e $file;
                 $self->{cache}->{$cacheId} = GCModelLoader->new($self->{parent}, $file);
-                $self->{cache}->{$cacheId}->{isPersonal} = 1 if $dir eq $self->{persoDirectory}
+                $self->{cache}->{$cacheId}->{isPersonal} = 1 if $dir eq $self->{persoDirectory};
             }
         }
         return $self->{cache}->{$cacheId};

@@ -396,6 +396,7 @@ http://le-spektre.org',
         'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
 
         'PluginsTitle' => 'Buscar una película',	
+        'PluginsQuery' => 'Query',
         'PluginsFrame' => 'Sitio donde buscar ',
         'PluginsLogo' => 'Logo',
         'PluginsName' => 'Nombre',

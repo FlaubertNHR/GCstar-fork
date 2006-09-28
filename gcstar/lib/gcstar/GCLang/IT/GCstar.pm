@@ -400,6 +400,7 @@ http://le-spektre.org',
         'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
                
         'PluginsTitle' => 'Cerca un film',
+        'PluginsQuery' => 'Query',
         'PluginsFrame' => 'Cerca un sito',
         'PluginsLogo' => 'Logo',
         'PluginsName' => 'Name',

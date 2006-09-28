@@ -399,6 +399,7 @@ http://le-spektre.org',
         'ToolbarGroupByTooltip' => 'Wählen Sie das Feld, nach dem die Einträge gruppiert werden sollen',
         
         'PluginsTitle' => 'Nach einem Element suchen',
+        'PluginsQuery' => 'Query',
         'PluginsFrame' => 'Eine Website durchsuchen',
         'PluginsLogo' => 'Logo',
         'PluginsName' => 'Name',

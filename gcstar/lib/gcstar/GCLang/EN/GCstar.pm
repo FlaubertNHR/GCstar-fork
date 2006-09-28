@@ -401,6 +401,7 @@ http://le-spektre.org',
         'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
         
         'PluginsTitle' => 'Search an item',
+        'PluginsQuery' => 'Query',
         'PluginsFrame' => 'Search site',
         'PluginsLogo' => 'Logo',
         'PluginsName' => 'Name',

@@ -392,6 +392,7 @@ http://le-spektre.org',
         'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
         
         'PluginsTitle' => 'Traži po filmovima',
+        'PluginsQuery' => 'Query',
         'PluginsFrame' => 'Traži po internet sajtu',
         'PluginsLogo' => 'Logo',
         'PluginsName' => 'Ime',

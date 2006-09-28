@@ -117,7 +117,8 @@ sub loadPlugins
 
                     $self->{currentPlugin} = $plugin;
 
-                    $plugin->{title} = $info->{title};
+                    $plugin->{title} = $info->{query};
+                    $plugin->{searchField} = $info->{field};
                     $plugin->load;
                     store_fd $plugin, $self->{data};
                 }
@@ -180,7 +181,7 @@ sub loadPlugins
             $self->{parent} = $parent;
             $self->{withPics} = $parent->{hasPluginsPictures};
 
-            $self->{titleGroup} = new GCGroup('');
+            $self->{titleGroup} = new GCGroup($parent->{lang}->{PluginsQuery});
             $self->{query} = new GCShortText;
             $self->{titleGroup}->addWidget($self->{query});
             $self->vbox->pack_start($self->{titleGroup}, 0, 0, 0);
@@ -241,8 +242,12 @@ sub loadPlugins
 	    sub query
 	    {
 	        my $self = shift;
-	        $self->{query}->setValue(shift) if @_;
-	        return $self->{query}->getValue;
+	        if (@_)
+	        {
+	           $self->{query}->setValue(shift);
+	           $self->{searchField} = shift;
+	        }
+	        return ($self->{query}->getValue, $self->{searchField});
 	    }
 	
 	    sub plugin
@@ -258,13 +263,13 @@ sub loadPlugins
             $model = $self->{parent}->{model} if ! $model;
             my @plugins_array = sort split (",", $list) if $list;
 
-            if ($model)
-            {
-                my $titleField = $model->{commonFields}->{title};
-                my $titleInfo = $self->{parent}->{model}->{fieldsInfo}->{$titleField};
-                my $titleText = $model->getDisplayedText($titleInfo->{label});
-                $self->{titleGroup}->setLabel($titleText);
-            }
+#            if ($model)
+#            {
+#                my $titleField = $model->{commonFields}->{title};
+#                my $titleInfo = $self->{parent}->{model}->{fieldsInfo}->{$titleField};
+#                my $titleText = $model->getDisplayedText($titleInfo->{label});
+#                $self->{titleGroup}->setLabel($titleText);
+#            }
 
             return if $list && ($self->{currentPluginList} eq $list);
             $self->{currentPluginList} = $list;

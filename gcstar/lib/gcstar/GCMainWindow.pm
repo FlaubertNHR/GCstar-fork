@@ -194,20 +194,27 @@ use Gtk2;
     
     sub searchItemForPanel
     {
-        my ($self, $title, $panel) = @_;
+        my ($self, $panel) = @_;
     
         if ($panel)
         {
             $self->{previousPanel} = $self->{panel};
             $self->{panel} = $panel;
         }
-        $self->searchItem($title, 0, 0);
+        my $query;
+        my $field;
+        foreach (@{$self->{model}->getSearchFields})
+        {
+            $query = $self->{panel}->getValue($_);
+            ($field = $_, last) if ($query);
+        }
+        $self->searchItem($query, 0, 0, $field);
         $self->{panel} = $self->{previousPanel} if ($panel);
     }
     
     sub searchItem
     {
-        my ($self, $title, $forceask, $currentPlugin) = @_;
+        my ($self, $query, $forceask, $currentPlugin, $searchField) = @_;
 
         my $plugin;
 
@@ -217,36 +224,37 @@ use Gtk2;
             $plugin = $self->{model}->getPlugin($pluginName);
             if (!$plugin)
             {
-              my $dialog = Gtk2::MessageDialog->new($self,
+                my $dialog = Gtk2::MessageDialog->new($self,
 							   [qw/modal destroy-with-parent/],
 							   'error',
 							   'ok',
 							   $self->{lang}->{MultiSiteEmptyError});
 
-              $dialog->set_position('center-on-parent');
-		      my $response = $dialog->run;
-		      $dialog->destroy;
-		      return;
-            
+                $dialog->set_position('center-on-parent');
+                my $response = $dialog->run;
+                $dialog->destroy;
+                return;
             }
         }
         elsif ($self->{model}->{preferences}->plugin eq 'multiask')
         {
             $self->getDialog('PluginsAsk')->setModel($self->{model},
                                                      $self->{model}->{preferences}->multisite);
-            $self->getDialog('PluginsAsk')->query($title);
+            $self->getDialog('PluginsAsk')->query($query, $searchField);
             $self->getDialog('PluginsAsk')->show;
             $plugin = $self->getDialog('PluginsAsk')->plugin;
             return if !$plugin;
-            $title = $self->getDialog('PluginsAsk')->query;
+            ($query, $searchField) = $self->getDialog('PluginsAsk')->query;
+
         }
         elsif ($forceask || ! $self->{plugin})
         {
-            $self->getDialog('Plugins')->query($title);
+            $self->getDialog('Plugins')->query($query, $searchField);
             $self->getDialog('Plugins')->show;
             $plugin = $self->getDialog('Plugins')->plugin;
             return if !$plugin;
-            $title = $self->getDialog('Plugins')->query;
+            ($query, $searchField) = $self->getDialog('Plugins')->query;
+            
         }
         else
         {
@@ -257,9 +265,11 @@ use Gtk2;
         {
             $plugin->setProxy($self->{options}->proxy);
     
-            $plugin->{title} = $title;
+            $plugin->{title} = $query;
             $plugin->{type} = 'load';
             $plugin->{urlField} = $self->{model}->{commonFields}->{url};
+            $plugin->{searchField} = $searchField;
+            
             $self->setWaitCursor($self->{lang}->{StatusSearch}.' ('.$plugin->getName.')');
             $plugin->load;
             $self->restoreCursor;
@@ -270,7 +280,8 @@ use Gtk2;
                             name => $plugin->getName,
                             model => $self->{model}->getName,
                             proxy => $self->{options}->proxy,
-                            title => $title,
+                            query => $query,
+                            field => $searchField,
                             type  => 'load',
                             urlField => $self->{model}->{commonFields}->{url}
                        };
@@ -345,7 +356,7 @@ use Gtk2;
 		      $force = 1;
 		    }
 		    
-            $self->searchItem($title,$force, $idx);
+            $self->searchItem($query, $force, $idx, $searchField);
 		}
 		elsif ($itemNumber == 1)
 		{
@@ -371,7 +382,7 @@ use Gtk2;
 		    }
 		    elsif ($next)
 		    {
-		      $self->searchItem($title,0, $currentPlugin + 1);
+		      $self->searchItem($query, 0, $currentPlugin + 1, $searchField);
 		    }
 		}
     }

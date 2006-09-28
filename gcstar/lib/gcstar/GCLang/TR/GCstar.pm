@@ -405,6 +405,7 @@ http://le-spektre.org\'a aittir.',
         'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
         
         'PluginsTitle' => 'Film arayınız',
+        'PluginsQuery' => 'Query',
         'PluginsFrame' => 'Arama sitesi',
         'PluginsLogo' => 'Logo',
         'PluginsName' => 'Adı',

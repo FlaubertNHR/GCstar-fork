@@ -399,6 +399,7 @@ http://le-spektre.org',
         'ToolbarGroupByTooltip' => 'Vyberte pole, podle kterého se mají řadit položky seznamu',
         
         'PluginsTitle' => 'Hledat',
+        'PluginsQuery' => 'Query',
         'PluginsFrame' => 'Hledat na serveru',
         'PluginsLogo' => 'Logo',
         'PluginsName' => 'Jméno',

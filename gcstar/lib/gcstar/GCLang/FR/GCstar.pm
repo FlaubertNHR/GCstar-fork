@@ -402,6 +402,7 @@ http://le-spektre.org',
         'ToolbarGroupByTooltip' => 'Choisir le champ à utiliser pour regrouper les éléments dans la liste',
 
         'PluginsTitle' => 'Chercher un élément',
+        'PluginsQuery' => 'Recherche',
         'PluginsFrame' => 'Site où rechercher',
         'PluginsLogo' => 'Logo',
         'PluginsName' => 'Nom',
