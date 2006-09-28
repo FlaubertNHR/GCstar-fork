@@ -39,13 +39,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
 	    if ($self->{parsingEnded})
         {
-            if ($tagname eq 'a')
+            if ($self->{itemIdx} < 0)
             {
-                if (($attr->{href} =~ m|http://images-eu.amazon\.com/images/P/([0-9A-Z]*)\.[0-9]{2}\.LZZZZZZZ\.jpg|))
-                {
-                    $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{url} = 'http://www.amazon.fr/exec/obidos/ASIN/' . $1;
-                }
+                $self->{itemIdx} = 0;
+                $self->{itemsList}[0]->{url} = $self->{loadedUrl};
             }
             return;
         }
@@ -169,7 +166,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{publisher} = $array[0];
                 $self->{curInfo}->{edition} = $array[1];
                 $self->{insidePublisher} = 0;
-                $self->{curInfo}->{publication} =~ s|([A-Za-z]*) ([0-9]*), ([0-9]*)|$2.'/'.$self->{monthNumber}->{$1}.'/'.$3|e;
+                $self->{curInfo}->{publication} =~ s|([0-9]*) ([A-Za-z]*) ([0-9]*)|$1.'/'.$self->{monthNumber}->{lc $2}.'/'.$3|e;
             }
             elsif ($self->{insideLanguage})
             {

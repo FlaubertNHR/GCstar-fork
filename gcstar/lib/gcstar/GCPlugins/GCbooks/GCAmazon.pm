@@ -30,6 +30,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     package GCPlugins::GCbooks::GCPluginAmazon;
 
     use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
+    use URI::Escape;
 
     sub start
     {
@@ -39,20 +40,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
 	    if ($self->{parsingEnded})
         {
-            if (($tagname eq "a") && ($self->{itemIdx} < 0))
+            if ($self->{itemIdx} < 0)
             {
-                if ($attr->{onclick} =~ m|return amz_js_PopWin\('http://www\.amazon\.com/gp/product/images/| )
-                {
-                    #'
-                    $attr->{href} =~ m|/([0-9]+)/|;
-                    $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{url} = '/gp/product/' . $1;
-                }
-                elsif ($attr->{href} =~ m|/gp/reader/([0-9]+)/|)
-                {
-                    $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{url} = '/gp/product/' . $1;
-                }
+                $self->{itemIdx} = 0;
+                $self->{itemsList}[0]->{url} = $self->{loadedUrl};
             }
             return;
         }

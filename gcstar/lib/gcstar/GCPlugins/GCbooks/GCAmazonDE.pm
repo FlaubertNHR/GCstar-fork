@@ -39,20 +39,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
 	    if ($self->{parsingEnded})
         {
-            if (($tagname eq "a") && ($self->{itemIdx} < 0))
+            if ($self->{itemIdx} < 0)
             {
-                if ($attr->{onclick} =~ m|return amz_js_PopWin\('http://www\.amazon\.de/gp/product/images/| )
-                {
-                    #'
-                    $attr->{href} =~ m|/([0-9]+)/|;
-                    $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{url} = 'http://www.amazon.de/exec/obidos/ASIN/' . $1;
-                }
-                elsif ($attr->{href} =~ m|/gp/reader/([0-9]+)/|)
-                {
-                    $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{url} = '/gp/product/' . $1;
-                }
+                $self->{itemIdx} = 0;
+                $self->{itemsList}[0]->{url} = $self->{loadedUrl};
             }
             return;
         }

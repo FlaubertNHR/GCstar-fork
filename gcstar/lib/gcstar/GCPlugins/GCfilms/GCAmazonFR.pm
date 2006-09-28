@@ -39,13 +39,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
 	    if ($self->{parsingEnded})
         {
-            if ($tagname eq 'a')
+            if ($self->{itemIdx} < 0)
             {
-                if (($attr->{href} =~ m|http://images-eu.amazon\.com/images/P/([0-9A-Z]*)\.[0-9]{2}\.LZZZZZZZ\.jpg|))
-                {
-                    $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{url} = 'http://www.amazon.fr/exec/obidos/ASIN/' . $1;
-                }
+                $self->{itemIdx} = 0;
+                $self->{itemsList}[0]->{url} = $self->{loadedUrl};
             }
             return;
         }
