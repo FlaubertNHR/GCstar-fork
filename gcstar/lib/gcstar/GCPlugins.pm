@@ -146,6 +146,7 @@ sub loadPlugins
 	        $self->{useThisSite}->set_active(0);
 	        $self->SUPER::show();
 	        $self->show_all;
+	        $self->{fieldsList}->hide if $self->{hideFieldsList};
 	        my $path = $self->{pluginsList}->get_selection->get_selected_rows;
 		    $self->{pluginsList}->scroll_to_cell($path) if $path;
 	        
@@ -174,6 +175,7 @@ sub loadPlugins
             my $class = ref($proto) || $proto;
             my $self  = $class->SUPER::new($parent,
                                            $parent->{lang}->{PluginsTitle},
+                                           'gtk-jump-to'
                                           );
     
     	        bless ($self, $class);
@@ -182,8 +184,16 @@ sub loadPlugins
             $self->{withPics} = $parent->{hasPluginsPictures};
 
             $self->{titleGroup} = new GCGroup($parent->{lang}->{PluginsQuery});
+            my $queryHbox = new Gtk2::HBox(0,0);
             $self->{query} = new GCShortText;
-            $self->{titleGroup}->addWidget($self->{query});
+            $self->{query}->signal_connect(activate => sub {
+                $self->response('ok');
+            });
+
+            $self->{fieldsList} = new GCMenuList;
+            $queryHbox->pack_start($self->{query}, 1, 1, 0);
+            $queryHbox->pack_start($self->{fieldsList}, 0, 0, $GCUtils::halfMargin);
+            $self->{titleGroup}->addWidget($queryHbox);
             $self->vbox->pack_start($self->{titleGroup}, 0, 0, 0);
     	
     	
@@ -239,29 +249,47 @@ sub loadPlugins
 	        return $self;
 	    }
 	
-	    sub query
-	    {
-	        my $self = shift;
-	        if (@_)
-	        {
-	           $self->{query}->setValue(shift);
-	           $self->{searchField} = shift;
-	        }
-	        return ($self->{query}->getValue, $self->{searchField});
-	    }
+        sub query
+        {
+            my $self = shift;
+            if (@_)
+            {
+               $self->{query}->setValue(shift);
+               $self->{fieldsList}->setValue(shift);
+               #$self->{searchField} = shift;
+            }
+            return ($self->{query}->getValue, $self->{fieldsList}->getValue);
+        }
 	
-	    sub plugin
-	    {
-	        my $self = shift;
-	        
-	        return $self->{plugin};
-	    }
+        sub plugin
+        {
+            my $self = shift;
+            
+            return $self->{plugin};
+        }
 
-	    sub setModel
-	    {
-	        my ($self, $model, $list) = @_;
-            $model = $self->{parent}->{model} if ! $model;
+        sub setModel
+        {
+            my ($self, $model, $list) = @_;
+            $model ||= $self->{parent}->{model};
             my @plugins_array = sort split (",", $list) if $list;
+    
+            my @fields = @{$model->getSearchFields};
+            if ($#fields < 1)
+            {
+                $self->{hideFieldsList} = 1;
+            }
+            else
+            {
+                $self->{hideFieldsList} = 0;
+                my @values;
+                foreach (@fields)
+                {
+                    push @values, {value => $_,
+                                   displayed => $model->getDisplayedText($model->{fieldsInfo}->{$_}->{label})};
+                }
+                $self->{fieldsList}->setValues(\@values);
+            }
 
 #            if ($model)
 #            {
@@ -274,7 +302,7 @@ sub loadPlugins
             return if $list && ($self->{currentPluginList} eq $list);
             $self->{currentPluginList} = $list;
 
-	        my $pluginGroup = undef;
+            my $pluginGroup = undef;
             my $i = 0;
             my @newData;
             
@@ -303,11 +331,11 @@ sub loadPlugins
                     }
     	        }
             }
-	        @{$self->{pluginsList}->{data}} = @newData;
-	        $self->{pluginsList}->select(0);
-	    }
-	}
- 
+            @{$self->{pluginsList}->{data}} = @newData;
+            $self->{pluginsList}->select(0);
+        }
+    }
+     
     {
         #Class that is used to let user select
         #plugins he wants to use in a multi-site search.

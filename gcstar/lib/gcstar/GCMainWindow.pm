@@ -660,7 +660,7 @@ use Gtk2;
     {
         my ($self, $filename) = @_;
         (my $history = $self->{options}->history) =~ s/\|?\Q$filename\E\|?/|/;
-        $history =~ s/(.*?)\|[^\|]*?$/$filename\|$1/ if $history !~ /^$filename/;
+        $history =~ s/(.*?)\|[^\|]*?$/$filename\|$1/ if $history !~ /^\Q$filename\E/;
         $self->{options}->history($history);
         $self->{menubar}->{menuHistoryItem}->remove_submenu();
         $self->{menubar}->{menuHistory} = Gtk2::Menu->new();
