@@ -296,16 +296,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $self->{insideDetails} = 0;
             $self->{insideIsbn} = 0;
             $self->{insideDesc} = 0;
-            $html =~ s/(<i>|<\/i>)//gm;
-            $html =~ s/(<ul>|<\/ul>)/\n/gm;
-            $html =~ s/<li>([^<])/- $1/gm;
-            $html =~ s|([^>])</li>|$1\n|gm;
-            $html =~ s|<br ?/?>|\n|g;
-#            $html =~ s|<a[^>]*>([^<]*)</a>|$1|gms;
-#            $html =~ s|<span class="small"><b><i>(.*?)</i></b></span>|<description>$1</description>|g;
-#            $html =~ s|<span class="serif">([^<]*?)</span>|$1|gms;
-#            $html =~ s/(<i>|<\/i>)//gm;
-#            $html =~ s|<br ?/?>|\n|g;
+            $html =~ s/(<i>|<\/i>)//gim;
+            $html =~ s/(<ul>|<\/ul>)/\n/gim;
+            $html =~ s/<li>([^<])/- $1/gim;
+            $html =~ s|([^>])</li>|$1\n|gim;
+            $html =~ s|<br ?/?>|\n|gi;
         }
         
         $self->{alreadyRetrieved} = {};

@@ -243,11 +243,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            $html =~ s/(<i>|<\/i>)//gm;
-            $html =~ s/(<ul>|<\/ul>)/\n/gm;
-            $html =~ s/<li>([^<])/- $1/gm;
-            $html =~ s|([^>])</li>|$1\n|gm;
-            $html =~ s|<br ?/?>|\n|g;
+            $html =~ s/(<i>|<\/i>)//gim;
+            $html =~ s/(<ul>|<\/ul>)/\n/gim;
+            $html =~ s/<li>([^<])/- $1/gim;
+            $html =~ s|([^>])</li>|$1\n|gim;
+            $html =~ s|<br ?/?>|\n|gi;
             $self->{insideDesc} = 0;
             $self->{insidePublisher} = 0;
             $self->{insideLanguage} = 0;

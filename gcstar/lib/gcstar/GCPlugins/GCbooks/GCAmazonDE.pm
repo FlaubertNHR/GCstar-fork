@@ -257,8 +257,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         else
         {
             $html =~ s/(<i>|<\/i>)//gim;
-            $html =~ s/(<ul>|<\/ul>)/\n/gm;
-            $html =~ s/<li>([^<])/- $1/gm;
+            $html =~ s/(<ul>|<\/ul>)/\n/gim;
+            $html =~ s/<li>([^<])/- $1/gim;
             $html =~ s|([^>])</li>|$1\n|gm;
             $html =~ s|<br ?/?>|\n|gi;
             $self->{insideDesc} = 0;

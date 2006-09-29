@@ -218,11 +218,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            $html =~ s/(<i>|<\/i>)//gm;
-            $html =~ s/(<ul>|<\/ul>)/\n/gm;
-            $html =~ s/<li>([^<])/- $1/gm;
-            $html =~ s|([^>])</li>|$1\n|gm;
-            $html =~ s|<br ?/?>|\n|g;
+            $html =~ s/(<i>|<\/i>)//gim;
+            $html =~ s/(<ul>|<\/ul>)/\n/gim;
+            $html =~ s/<li>([^<])/- $1/gim;
+            $html =~ s|([^>])</li>|$1\n|gim;
+            $html =~ s|<br ?/?>|\n|gi;
             $html =~ s|<a href="/gp/imdb/[^"]*">(.*?)</a>|$1|gm;
             #"
             $html =~ s/<a href="\/exec\/obidos\/search-handle-url\/index=dvd-de&field-(?:actor|director|keywords)=[^\/]*\/[-0-9]*">([^<]*)<\/a>/$1/gm;
