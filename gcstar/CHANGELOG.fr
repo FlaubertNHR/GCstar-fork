@@ -2,6 +2,32 @@ Les numéros de tâche et d'anomalies correspondent à ceux présents
 sur la page du projet sur Gna! :
 https://gna.org/projects/gcstar/
 
+0.5.0
+
+	* Gestion des favoris (Menu "Mes collections").
+	  Cela peut servir à organiser des collections et y
+	  avoir rapidement accès depuis GCstar.
+	  
+	* La recherche sur Internet peut être faite selon plusieurs
+	  champs. Ca concerne pour le moment seulement les collections
+	  de livres où la recherche peut se faire aussi avec l'ISBN.
+		(anomalie #6898)
+
+	* Nouveau module pour les jeux vidéos utilisant JeuxVideo.com
+	  (FR) fourni par TPF.
+
+	* Nouveau module pour les livres utilisant Amazon.de (DE) fourni
+	  par Frenkx.
+
+	* Nouveau module pour les livres utilisant Amazon.uk (EN).
+
+	* Traduction allemande mise à jour par Frenkx.
+	
+	* Problème corrigé dans le programme d'installation Windows.
+		(anomalie #7122)
+
+--------------------------------------------------------------------
+
 0.4.1
 
 	* Des programmes peuvent être définis pour les emails.

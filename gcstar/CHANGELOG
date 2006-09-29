@@ -7,9 +7,9 @@ https://gna.org/projects/gcstar/
 	  It could be used to organize your collections and have
 	  a quicker access to them from GCstar.
 	  
-	* Search could be made according to many fields. It concerns
-	  for the moment only books collections where search could be
-	  made using ISBN.
+	* Internet search could be made according to many fields. It
+	  concerns for the moment only books collections where search
+	  could be made using ISBN.
 		(bug #6898)
 
 	* New plugins for video games using JeuxVideo.com (FR) website
