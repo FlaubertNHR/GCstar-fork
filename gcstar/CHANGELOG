@@ -1,6 +1,32 @@
 Task and bugs number refer to items on Gna! project page:
 https://gna.org/projects/gcstar/
 
+0.5.0
+
+	* Bookmarks management (Menu "My Collections").
+	  It could be used to organize your collections and have
+	  a quicker access to them from GCstar.
+	  
+	* Search could be made according to many fields. It concerns
+	  for the moment only books collections where search could be
+	  made using ISBN.
+		(bug #6898)
+
+	* New plugins for video games using JeuxVideo.com (FR) website
+	  provided by TPF.
+
+	* New plugins for books using Amazon.de (DE) website
+	  provided by Frenkx.
+
+	* New plugins for books using Amazon.uk (EN) website.
+
+	* German translation updated by Frenkx.
+	
+	* Bug has been fixed for Windows installation program
+		(bug #7122)
+
+--------------------------------------------------------------------
+
 0.4.1
 
 	* Mail programs could be defined. They will be used to
