@@ -284,6 +284,7 @@ use GCExport::GCExportBase;
         $file =~ s/"//g;
         #"
         open FILE, $file;
+        binmode(FILE, ':utf8' );
         $model = do { local $/; <FILE> };
         close FILE;
 
@@ -293,6 +294,7 @@ use GCExport::GCExportBase;
             my $meta = $xs->XMLin($model,
                                   ForceArray => ['field']);
             open FILE, $self->{genericModelsDir}.'/'.$meta->{model};
+            binmode(FILE, ':utf8' );
             $model = do { local $/; <FILE> };
             close FILE;
             $self->{options}->{fields} = $meta->{fields}->{field};

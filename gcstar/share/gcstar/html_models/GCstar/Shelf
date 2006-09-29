@@ -126,6 +126,18 @@ td
 {
   clear: both;
 }
+[JS_START]
+.expander
+{
+ padding:0;
+ width:1em;
+ display:block;
+ float:left;
+ text-align:center;
+ margin-right:0.5em;
+ cursor:pointer;
+}
+[JS_END]
 </style>
 [JS_START]
 <script type="text/javascript">
@@ -148,6 +160,28 @@ function init()
         div = this.parentNode
         showMe(div.getElementsByTagName("div")[1], this)
       }
+    }
+  }
+  headers = document.getElementById("left").getElementsByTagName("h3")
+  for(i=0; i < headers.length; i++)
+  {
+    header =  headers[i]
+    header.style.cursor = 'pointer'
+    header.innerHTML = '<span class="expander">−</span> ' + header.innerHTML
+    header.onclick = function(evt)
+    {
+      table = this.nextSibling
+      while (table.tagName != "TABLE") { table = table.nextSibling }
+      if (table.style.display == "none")
+      {
+        table.style.display = "table"
+        this.innerHTML = this.innerHTML.replace(/\+<\/span>/, '−</span>')
+      }
+      else
+      {
+        table.style.display = "none"
+        this.innerHTML = this.innerHTML.replace(/−<\/span>/, '+</span>')
+      }     
     }
   }
 }
