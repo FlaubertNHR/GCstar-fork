@@ -479,6 +479,28 @@ use strict;
 }
 
 {
+    package GCIsbnFormat;
+    @GCIsbnFormat::ISA = ('GCShortText');
+    
+    sub new
+    {
+        my ($proto) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new;
+        bless ($self, $class);
+
+        $self->signal_connect('insert-text' => sub {
+    			# Remove non numeric characters
+    			$_[1] =~ s/[^0-9X]//g;
+    			() # this callback must return either 2 or 0 items.
+    		});
+
+		return $self;
+    }
+}
+
+{
     package GCNumericText;
     @GCNumericText::ISA = ('GCShortText');
     

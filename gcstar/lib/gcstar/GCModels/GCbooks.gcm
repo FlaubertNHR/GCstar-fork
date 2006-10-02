@@ -39,7 +39,7 @@
 
 	<fields lending="true">
 		<field group="Main" init="" label="" type="number" value="id" imported="false"/>
-		<field group="Main" init="" label="Isbn" max="" min="" step="" type="number" value="isbn" imported="true"/>
+		<field group="Main" init="" label="Isbn" max="" min="" step="" type="isbn format" value="isbn" imported="true"/>
 		<field group="Main" init="NewItem" label="Title" type="short text" value="title" imported="true" />
 		<field group="Main" init="" label="Cover" type="image" value="cover" default="view" imported="true" />
 		<field group="Main" history="true" init="" label="Authors" type="single list" value="authors" imported="true" />
@@ -62,7 +62,7 @@
 
 	<filters>
 		<group label="Main">
-			<filter comparison="eq" field="isbn" labelselect="=" numeric="true" quick="false" />
+			<filter comparison="contain" field="isbn" numeric="false" quick="false" />
 			<filter comparison="contain" field="title" numeric="false" quick="false" />
 			<filter comparison="contain" field="authors" numeric="false" quick="true" />
 			<filter comparison="contain" field="publisher" numeric="false" quick="true" />
@@ -79,7 +79,7 @@
 	<panels>
 		<panel editable="true" label="PanelForm" name="form">
 			<item type="line">
-				<item for="isbn" type="value" width="10" />
+				<item for="isbn" type="value" width="13" />
 				<item expand="true" for="title" type="value" />
 				<item type="special" for="searchButton"/>
 			</item>

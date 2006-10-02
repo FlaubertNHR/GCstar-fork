@@ -1142,6 +1142,13 @@ use strict;
             }
             $widget = new GCMultipleList($self, $number, \@labels, $withHistory, $readonly);
         }
+		elsif ($info->{type} eq 'isbn format')
+		{
+			$widget = new GCIsbnFormat;
+			$widget->signal_connect('activate', sub {
+				$self->searchItem;
+			}) if $self->{model}->isSearchField($info->{value});
+		}
         elsif ($info->{type} eq 'number')
         {
             if ((exists $info->{min}) && ($info->{min} ne ''))
