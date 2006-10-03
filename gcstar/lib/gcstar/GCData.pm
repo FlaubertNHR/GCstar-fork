@@ -959,7 +959,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             close DATA;
 		}
 
-        if (! open DATA, "<$file")
+        if (! -r $file)
         {
             my  $dialog = Gtk2::MessageDialog->new($self->{parent},
                        [qw/modal destroy-with-parent/],
