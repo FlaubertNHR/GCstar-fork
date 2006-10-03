@@ -114,8 +114,9 @@ use GCImport::GCImportBase;
         my $loader = new GCItems($self->{options}->{parent});
         
         $loader->load($listFile, undef, undef, 1);
+        $loader->{model} = $self->{options}->{parent}->{model};
         $self->{modelAlreadySet} = 1;
-        $self->{extractedModel} = $self->{options}->{parent}->{model}->getName;
+        $self->{extractedModel} = $loader->{model}->getName;
 
         #Copying pictures
         foreach (@{$loader->{itemArray}})
@@ -125,7 +126,8 @@ use GCImport::GCImportBase;
             {
                 (my $suffix = $_->{$field}) =~ s/.*?(\.[^.]*)$/$1/;
                 my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix, $title);
-                copy($_->{$field}, $imageFile);
+                copy($_->{$field}, $imageFile)
+                        if $_->{$field};
                 $_->{$field} = $imageFile;
             }
         }

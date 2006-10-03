@@ -148,7 +148,7 @@ use GCExportImport;
         $options->{parent}->selectFirst;
         #$options->{parent}->{items}->displayCurrent;
         #$options->{parent}->{itemsList}->showCurrent;
-        
+        $options->{parent}->markAsUpdated;
         return $self->getEndInfo;
     }
 }
