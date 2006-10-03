@@ -1918,7 +1918,7 @@ use Gtk2;
         $self->{maxLabel} = GCLabel->new($parent->{lang}->{ModelFieldMax});
         $self->{params}->{max} = new GCShortText;
         $self->{stepLabel} = GCLabel->new($parent->{lang}->{ModelFieldStep});
-        $self->{params}->{step} = new GCNumericText;
+        $self->{params}->{step} = new GCCheckedText('0-9.');
         $self->{valuesListLabel} = GCLabel->new($parent->{lang}->{ModelFieldList});
         $self->{params}->{values} = new GCShortText;
         $self->{valuesListLegend} = GCLabel->new($parent->{lang}->{ModelFieldListLegend});

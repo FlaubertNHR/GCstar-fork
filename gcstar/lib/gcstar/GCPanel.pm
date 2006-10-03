@@ -1142,9 +1142,9 @@ use strict;
             }
             $widget = new GCMultipleList($self, $number, \@labels, $withHistory, $readonly);
         }
-		elsif ($info->{type} eq 'isbn format')
+		elsif ($info->{type} eq 'checked text')
 		{
-			$widget = new GCIsbnFormat;
+			$widget = new GCCheckedText($info->{format});
 			$widget->signal_connect('activate', sub {
 				$self->searchItem;
 			}) if $self->{model}->isSearchField($info->{value});
@@ -1160,7 +1160,7 @@ use strict;
             }
             else
             {
-                $widget = new GCNumericText;
+                $widget = new GCCheckedText('0-9.');
             }
             $widget->signal_connect('activate', sub {
                 $self->searchItem;

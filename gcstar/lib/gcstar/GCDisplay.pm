@@ -473,7 +473,7 @@ use Gtk2;
                             }
                             else
                             {
-                                $self->{$field} = new GCNumericText;
+                                $self->{$field} = new GCCheckedText('0-9.');
                             }
                         }
                     }
