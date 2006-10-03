@@ -95,11 +95,17 @@ use GCExport::GCExportBase;
         {
             $collectionType = $self->{model}->getName;
         }
+        my $information = ' <information>
+';
+        $information .= "  <$_>".$options->{originalList}->{information}->{$_}."</$_>\n"
+            foreach (keys %{$options->{originalList}->{information}});
+        $information .= ' </information>';
 
-        printf LIST '<?xml version="1.0" encoding="UTF-8"?>
+        print LIST '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="',$collectionType,'" items="',scalar @tmpArray,'">
 ',$xmlModel,'
 ',$xmlPreferences,'
+',$information,'
 ';
 
         
@@ -121,7 +127,7 @@ use GCExport::GCExportBase;
             $line = $xs->XMLout($item,
                                 NoAttr => 1,
                                 RootName => 'item');
-            print LIST "$line\n";            
+            print LIST "$line\n";        
 
             $self->restoreInfo($item);
         }
@@ -150,6 +156,7 @@ use GCExport::GCExportBase;
         $gz->gzclose;
         close TAR;
         unlink foreach (@images);
+
         unlink $listFile;
         rmdir $imagesSubDir;
         chdir '..';
