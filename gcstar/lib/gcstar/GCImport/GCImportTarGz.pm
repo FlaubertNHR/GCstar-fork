@@ -45,7 +45,6 @@ use GCImport::GCImportBase;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
-        #our $gwerg;
 
         eval "use Compress::Zlib"; my $hasZlib = $@ ? 0 : 1;
         eval "use Archive::Tar"; my $hasTar = $@ ? 0 : 1;
@@ -69,6 +68,13 @@ use GCImport::GCImportBase;
        return (['Tar gzip (.tar.gz)', '*.tar.gz']);
     }
     
+    sub getModelName
+    {
+        my $self = shift;
+        
+        return $self->{extractedModel};
+    }
+
     sub getOptions
     {
         my $self = shift;
@@ -91,7 +97,7 @@ use GCImport::GCImportBase;
         my ($self, $file) = @_;
         
         my ($tarFh, $tarFilename) = tempfile();
-        
+
         my $gz = gzopen($file, "rb");
         my $buffer;
         print $tarFh $buffer while $gz->gzread($buffer) > 0 ;
@@ -109,12 +115,12 @@ use GCImport::GCImportBase;
         
         $loader->load($listFile, undef, undef, 1);
         $self->{modelAlreadySet} = 1;
+        $self->{extractedModel} = $self->{options}->{parent}->{model}->getName;
 
         #Copying pictures
-        
         foreach (@{$loader->{itemArray}})
         {
-            my $title = $_->{$loader->{model}->{commonFields}->{title};
+            my $title = $_->{$loader->{model}->{commonFields}->{title}};
             foreach my $field(@{$loader->{model}->{fieldsImage}})
             {
                 (my $suffix = $_->{$field}) =~ s/.*?(\.[^.]*)$/$1/;

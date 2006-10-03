@@ -70,6 +70,12 @@ use GCImport::GCImportBase;
         return ();
     }
     
+    #Return supported models name
+    sub getModels
+    {
+        return ['GCbooks'];
+    }
+
     sub getModelName
     {
         my $self = shift;

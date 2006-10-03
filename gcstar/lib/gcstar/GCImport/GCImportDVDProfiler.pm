@@ -62,6 +62,12 @@ use GCImport::GCImportBase;
        return (['DVDProfiler (.xml)', '*.xml']);
     }
     
+    #Return supported models name
+    sub getModels
+    {
+        return ['GCfilms'];
+    }
+
     # Ignored for the moment
     sub wantsFieldsSelection
     {

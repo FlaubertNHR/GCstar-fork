@@ -66,7 +66,7 @@ use GCExportImport;
         my ($self, $module) = @_;
         
         $self->SUPER::setModule($module);
-        $self->{currentList}->set_sensitive(0);
+        $self->{currentList}->set_sensitive(scalar @{$module->getModels} == 0);
         $self->{newList}->set_active(1);
         foreach (@{$module->getModels})
         {

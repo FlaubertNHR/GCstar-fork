@@ -87,6 +87,12 @@ use GCImport::GCImportBase;
        return (['GCfilms (.gcf)', '*.gcf']);
     }
     
+    #Return supported models name
+    sub getModels
+    {
+        return ['GCfilms'];
+    }
+
     sub getOptions
     {
         my $self = shift;

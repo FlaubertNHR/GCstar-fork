@@ -62,7 +62,7 @@ use GCExportImport;
     #Return supported models name
     sub getModels
     {
-        return ['GCfilms'];
+        return [];
     }
 
     #Return current model name
