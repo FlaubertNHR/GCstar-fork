@@ -520,8 +520,8 @@ use strict;
         }
         elsif ($type eq 'numeric text')
         {
-            $self->{from} = new GCNumericText;
-            $self->{to} = new GCNumericText;
+            $self->{from} = new GCCheckedText('0-9.');
+            $self->{to} = new GCCheckedText('0-9.');
         }
         else
         {
