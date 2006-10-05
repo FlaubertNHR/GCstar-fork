@@ -13,6 +13,10 @@ https://gna.org/projects/gcstar/
 	  de livres où la recherche peut se faire aussi avec l'ISBN.
 		(anomalie #6898)
 
+	* Nouveau module d'importation pour fusionner 2 collections
+	  GCstar.
+		(assistance #1293)
+
 	* Nouveau module pour les jeux vidéos utilisant JeuxVideo.com
 	  (FR) fourni par TPF.
 
@@ -23,6 +27,12 @@ https://gna.org/projects/gcstar/
 
 	* Traduction allemande mise à jour par Frenkx.
 	
+	* Problème corrigés avec les modules d'importation lors de
+	  l'insertion des éléments dans la collection courante.
+
+	* Le module d'exportation en .tar.gz enregistre aussi les
+	  informations sur la collection (description, propriétaire,...)
+
 	* Problème corrigé dans le programme d'installation Windows.
 		(anomalie #7122)
 

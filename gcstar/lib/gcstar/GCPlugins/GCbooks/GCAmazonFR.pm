@@ -155,7 +155,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{insideDesc})
             {
-                $self->{curInfo}->{description} = $origtext;
+                $self->{curInfo}->{description} = $origtext
+                    if length($origtext) > 7;
                 $self->{insideDesc} = 0 if $origtext;
             }
             elsif ($self->{insidePublisher})
@@ -208,8 +209,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{insideDesc} = 1 if $origtext =~ /Pr.sentation de l..diteur/
                                         || $origtext eq 'Amazon.fr'
-                                        || $origtext eq 'Amazon.com';
-                $self->{insidePublisher} = 1 if $origtext =~ /.*diteur/;
+                                        || $origtext eq 'Amazon.com'
+                                        || $origtext eq 'SDM';
+                $self->{insidePublisher} = 1 if $origtext =~ /^(.|&[^;]*;)diteur.*?:/;
                 $self->{insidePublication} = 1 if $origtext =~ /.*dition/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Langue/;
 				$self->{insideIsbn} = 1 if $origtext =~ /ISBN/;

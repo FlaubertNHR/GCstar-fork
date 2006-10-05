@@ -489,14 +489,14 @@ use strict;
     
         my $self = $class->SUPER::new;
         bless ($self, $class);
-		$format = '[^'.$format.']';
+        my $forbidden = qr/[^$format]/;
         $self->signal_connect('insert-text' => sub {
-    			# Remove non numeric characters
-    			$_[1] =~ s/$format//g;
-    			() # this callback must return either 2 or 0 items.
-    		});
+                # Remove forbidden characters
+                $_[1] =~ s/$forbidden//g;
+                () # this callback must return either 2 or 0 items.
+        });
 
-		return $self;
+        return $self;
     }
 }
 

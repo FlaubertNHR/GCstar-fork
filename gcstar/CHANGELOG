@@ -12,6 +12,9 @@ https://gna.org/projects/gcstar/
 	  could be made using ISBN.
 		(bug #6898)
 
+	* New import plugin to merge 2 GCstar collections.
+		(sr #1293)
+
 	* New plugins for video games using JeuxVideo.com (FR) website
 	  provided by TPF.
 
@@ -22,6 +25,12 @@ https://gna.org/projects/gcstar/
 
 	* German translation updated by Frenkx.
 	
+	* Bugs fixed with import plugins when inserting items in current
+	  collection.
+
+	* Export plugin for .tar.gz also stores collection information
+	  (description, owner,...)
+
 	* Bug has been fixed for Windows installation program
 		(bug #7122)
 
