@@ -240,6 +240,7 @@ http://le-spektre.org',
 
         'ResultsTitle' => 'Wybierz film',
         'ResultsNextTip' => 'Szukaj na następnej stronie',
+        'ResultsPreview' => 'Preview',
         
         'OptionsTitle' => 'Preferencje',
         'OptionsBrowser' => 'Przeglądarka',

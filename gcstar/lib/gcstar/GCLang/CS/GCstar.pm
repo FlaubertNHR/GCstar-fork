@@ -239,6 +239,7 @@ http://le-spektre.org',
 
         'ResultsTitle' => 'Vyberte si ze seznamu',
         'ResultsNextTip' => 'Hledat na dalším serveru',
+        'ResultsPreview' => 'Preview',
         
         'OptionsTitle' => 'Možnosti',
         'OptionsBrowser' => 'Webový prohlížeč',

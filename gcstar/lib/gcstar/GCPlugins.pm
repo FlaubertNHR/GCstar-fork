@@ -469,12 +469,23 @@ sub loadPlugins
         $self->SUPER::show();
         $self->show_all;
         $self->{nextButton}->hide if !$self->{withNext};
-        my $code = $self->run;
-        if ($code eq 'ok')
+        my $ended = 0;
+        while (!$ended)
         {
-            $self->{validated} = 1;
-            my @idx = $self->{results}->get_selected_indices;
-            $self->{itemIndex} = $self->{items}->[$idx[0]]->{'#'};
+            my $code = $self->run;
+            if ($code eq 'ok')
+            {
+                $self->{validated} = 1;
+                my @idx = $self->{results}->get_selected_indices;
+                $self->{itemIndex} = $self->{items}->[$idx[0]]->{'#'};
+            }
+            elsif ($code eq 'yes')
+            {
+                my @idx = $self->{results}->get_selected_indices;
+                my $itemIndex = $self->{items}->[$idx[0]]->{'#'};
+                $self->{parent}->getItemInfo($self->{plugin}, $itemIndex, 1);
+            }
+            $ended = 1 if ($code eq 'ok') || ($code eq 'cancel') || ($code eq 'delete-event');
         }
         $self->hide;
         return ($code eq 'no');
@@ -497,8 +508,8 @@ sub loadPlugins
     {
         my ($self, $plugin) = @_;
        
+        $self->{plugin} = $plugin;
         $self->set_title($self->{parent}->{lang}->{ResultsTitle}.' ('.$plugin->getName.')');
-       
  
         for my $i (0..$self->{nbCols} - 2)
         {
@@ -524,6 +535,8 @@ sub loadPlugins
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent,
                                        $parent->{lang}->{ResultsTitle},
+                                       undef, 0,
+                                       'gtk-zoom-in' => 'yes'
                                       );
         bless ($self, $class);
 
@@ -670,6 +683,19 @@ sub loadPlugins
     package GCImportFieldsDialog;
     use base 'GCModalDialog';
 
+    sub setReadOnly
+    {
+        my ($self, $value) = @_;
+        $self->{readOnly} = $value;
+        my @children = $self->{table}->get_children;
+        foreach (@children)
+        {
+            $_->set_sensitive(!$value) if $_->get_name eq 'GtkCheckButton';
+        }
+        $self->set_title($value ? $self->{parent}->{lang}->{ResultsPreview}
+                                : $self->{parent}->{lang}->{ImportWindowTitle});
+    }
+
     sub info
     {
         my $self = shift;
@@ -761,6 +787,12 @@ sub loadPlugins
 
         $self->SUPER::show();
         $self->show_all;
+        if ($self->{readOnly})
+        {
+            $self->{selectAll}->hide;
+            $self->{selectNone}->hide;
+            ($self->action_area->get_children)[1]->hide;
+        }
         
         foreach (keys %{$self->{imagesButton}})
         {
@@ -835,25 +867,25 @@ sub loadPlugins
 
         $row++;
 
-        my $button1 = new Gtk2::Button($parent->{lang}->{ImportSelectAll});
-        $button1->signal_connect('clicked' => sub {
+        $self->{selectAll} = new Gtk2::Button($parent->{lang}->{ImportSelectAll});
+        $self->{selectAll}->signal_connect('clicked' => sub {
                 my @children = $self->{table}->get_children;
                 foreach (@children)
                 {
                     $_->set_active(1) if $_->get_name eq 'GtkCheckButton';
                 }
         });
-        $self->{table}->attach($button1, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
+        $self->{table}->attach($self->{selectAll}, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
         $row++;
-        my $button2 = new Gtk2::Button($parent->{lang}->{ImportSelectNone});
-        $button2->signal_connect('clicked' => sub {
+        $self->{selectNone} = new Gtk2::Button($parent->{lang}->{ImportSelectNone});
+        $self->{selectNone}->signal_connect('clicked' => sub {
                 my @children = $self->{table}->get_children;
                 foreach (@children)
                 {
                     $_->set_active(0) if $_->get_name eq 'GtkCheckButton';
                 }
         });
-        $self->{table}->attach($button2, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
+        $self->{table}->attach($self->{selectNone}, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
 
 
         my $scrollPanelList = new Gtk2::ScrolledWindow;

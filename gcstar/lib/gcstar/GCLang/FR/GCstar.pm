@@ -242,6 +242,7 @@ http://le-spektre.org',
 
         'ResultsTitle' => 'Choisissez un résultat',
         'ResultsNextTip' => 'Rechercher sur le site suivant',
+        'ResultsPreview' => 'Aperçu',
 
         'OptionsTitle' => 'Préférences',
         'OptionsBrowser' => 'Navigateur web',

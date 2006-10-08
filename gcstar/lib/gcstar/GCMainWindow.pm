@@ -218,6 +218,8 @@ use Gtk2;
 
         my $plugin;
 
+        $self->{previewCache} = {};
+
         if (($self->{model}->{preferences}->plugin eq 'multi') && !$forceask)
         {
             my $pluginName = $self->getDialog('MultiSite')->getPlugin($currentPlugin);
@@ -389,75 +391,95 @@ use Gtk2;
 
     sub getItemInfo
     {
-        my ($self, $plugin, $idx) = @_;
-        
-        $plugin->{wantedIdx} = $idx;
-        $plugin->{type} = 'info';
+        my ($self, $plugin, $idx, $withPreview) = @_;
+
         my $info;
         
-        if (! $self->{options}->searchStop)
+        # Gets from cache if we already previewed it
+        if ($self->{previewCache}->{$idx})
         {
-            $self->setWaitCursor($self->{lang}->{StatusGetInfo});
-            $info = $plugin->getItemInfo;
-            $self->restoreCursor;
+            $info = $self->{previewCache}->{$idx};
         }
         else
         {
-            store_fd $plugin, $self->{searchJob}->{command};
-            my $getInfo = 0;
-            my $dialogGet = Gtk2::MessageDialog->new($self,
-                [qw/modal destroy-with-parent/],
-                'info',
-                'cancel',
-                $self->{lang}->{StatusGetInfo});
-                
-            my $progress = new Gtk2::ProgressBar;
-            $dialogGet->vbox->pack_start($progress,1,1,10);
-            $progress->set_pulse_step(0.05);
-            $progress->show_all;
-            my $pulseTimeout = Glib::Timeout->add(50 , sub {
-                return 0 if $getInfo;
-                $progress->pulse;
-                return 1;
-            });
-                
-            my $watch = Glib::IO->add_watch(fileno($self->{searchJob}->{data}),
-                                'in',
-                                sub {
-                                    return if !$dialogGet;
-                                    $dialogGet->response('cancel');
-                                    $getInfo = 1;
-                                    return 0;
-                                });
-
-            $dialogGet->set_position('center-on-parent');
-            $dialogGet->run if !$getInfo;
-            Glib::Source->remove($watch);
-            Glib::Source->remove($pulseTimeout);
-            $dialogGet->destroy;
-            my $command = $self->{searchJob}->{command};
-            if ($getInfo)
+            $plugin->{wantedIdx} = $idx;
+            $plugin->{type} = 'info';
+            
+            if (! $self->{options}->searchStop)
             {
-                $info = fd_retrieve($self->{searchJob}->{data});
-                print $command "OK\n";
+                $self->setWaitCursor($self->{lang}->{StatusGetInfo});
+                $info = $plugin->getItemInfo;
+                $self->restoreCursor;
             }
             else
             {
-                print $command "STOP\n";
-                return;
+                store_fd $plugin, $self->{searchJob}->{command};
+                my $getInfo = 0;
+                my $dialogGet = Gtk2::MessageDialog->new($self,
+                    [qw/modal destroy-with-parent/],
+                    'info',
+                    'cancel',
+                    $self->{lang}->{StatusGetInfo});
+                    
+                my $progress = new Gtk2::ProgressBar;
+                $dialogGet->vbox->pack_start($progress,1,1,10);
+                $progress->set_pulse_step(0.05);
+                $progress->show_all;
+                my $pulseTimeout = Glib::Timeout->add(50 , sub {
+                    return 0 if $getInfo;
+                    $progress->pulse;
+                    return 1;
+                });
+                    
+                my $watch = Glib::IO->add_watch(fileno($self->{searchJob}->{data}),
+                                    'in',
+                                    sub {
+                                        return if !$dialogGet;
+                                        $dialogGet->response('cancel');
+                                        $getInfo = 1;
+                                        return 0;
+                                    });
+    
+                $dialogGet->set_position('center-on-parent');
+                $dialogGet->run if !$getInfo;
+                Glib::Source->remove($watch);
+                Glib::Source->remove($pulseTimeout);
+                $dialogGet->destroy;
+                my $command = $self->{searchJob}->{command};
+                if ($getInfo)
+                {
+                    $info = fd_retrieve($self->{searchJob}->{data});
+                    print $command "OK\n";
+                }
+                else
+                {
+                    print $command "STOP\n";
+                    return;
+                }
             }
         }
-
         #$info->{original} = $info->{title} if (!$info->{original}) && ($self->{options}->alwaysOriginal);
         #$info->{image} = '' if $info->{image} eq 'empty';        
         
-        if ($self->{options}->askImport)
+        if ($withPreview)
         {
+            # Stores in cache
+            $self->{previewCache}->{$idx} = $info;
             $self->getDialog('ImportFields')->info($info);
-            return if ! $self->getDialog('ImportFields')->show;
-            $info = $self->getDialog('ImportFields')->info;
+            $self->getDialog('ImportFields')->setReadOnly(1);
+            $self->getDialog('ImportFields')->show;
         }
-        $self->addItem($info, 0);
+        else
+        {
+            if ($self->{options}->askImport)
+            {
+                $self->getDialog('ImportFields')->info($info);
+                $self->getDialog('ImportFields')->setReadOnly(0);
+                return if ! $self->getDialog('ImportFields')->show;
+                $info = $self->getDialog('ImportFields')->info;
+            }
+            $self->addItem($info, 0);
+        }
     }
     
     sub getUniqueImageFileName
@@ -1458,7 +1480,7 @@ use Gtk2;
     }
     
     sub displayInWindow
-     {
+    {
         my ($self, $idx, $random, $select) = @_;
         my $title = $self->{items}->getTitle($idx);
 
@@ -1514,6 +1536,39 @@ use Gtk2;
         return $code;
 
     }
+
+#    sub previewInfo
+#    {
+#        my ($self, $info) = @_;
+#        my $title = $info->{$self->{model}->{commonFields}->{title}};
+#        my $window;
+#        $window = new GCItemWindow($self, $title);			
+#
+#        if ($self->{previousWindowPosition})
+#        {
+#            $window->move($self->{previousWindowPosition}->{x},
+#                          $self->{previousWindowPosition}->{y});
+#        }
+#        for (@{$self->{model}->{fieldsNames}})
+#        {
+#            $window->{panel}->$_($info->{$_});
+#        }
+#        $window->{panel}->lock;
+#        
+#        #$window->{panel}->setBorrowers;
+#        #$window->{panel}->disableBorrowerChange;
+#        #$self->{items}->displayInPanel($window->{panel}, $idx);
+#        $self->{itemWindow} = $window;
+#        my $code = $window->show;
+#        $self->{itemWindow} = 0;
+#        my ($width, $height) = $window->get_size;
+#        $self->{options}->itemWindowWidth($width);
+#        $self->{options}->itemWindowHeight($height);
+#        ($self->{previousWindowPosition}->{x}, $self->{previousWindowPosition}->{y})
+#            = $window->get_position;
+#        $window->destroy;
+#        return $code;
+#    }
    
     sub randomItem
     {
@@ -2006,6 +2061,10 @@ use Gtk2;
 
         $baseStock->{stock_id} = 'gtk-about';
         $baseStock->{label} = $self->{lang}->{MenuAbout};
+        Gtk2::Stock->add($baseStock);
+        
+        $baseStock->{stock_id} = 'gtk-zoom-in';
+        $baseStock->{label} = $self->{lang}->{ResultsPreview};
         Gtk2::Stock->add($baseStock);
         
         my $addStock = Gtk2::Stock->lookup('gtk-add');

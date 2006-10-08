@@ -244,6 +244,7 @@ http://le-spektre.org\'a aittir.',
         
         'ResultsTitle' => 'Bir başlık seçiniz',
         'ResultsNextTip' => 'Bir sonraki sitede ara',
+        'ResultsPreview' => 'Preview',
         
         'OptionsTitle' => 'Ayarlar',
         'OptionsBrowser' => 'Web tarayıcı',

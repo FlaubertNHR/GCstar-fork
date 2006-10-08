@@ -239,6 +239,7 @@ http://le-spektre.org',
 
         'ResultsTitle' => 'Wählen Sie einen Eintrag',
         'ResultsNextTip' => 'Auf der nächsten Seite suchen',
+        'ResultsPreview' => 'Preview',
         
         'OptionsTitle' => 'Einstellungen',
         'OptionsBrowser' => 'Web-Browser',

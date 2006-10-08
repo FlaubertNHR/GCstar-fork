@@ -240,6 +240,7 @@ http://le-spektre.org',
 
         'ResultsTitle' => 'Selectaţi un film',
         'ResultsNextTip' => 'Caută pe următorul sit',
+        'ResultsPreview' => 'Preview',
         
         'OptionsTitle' => 'Preferinţe',
         'OptionsBrowser' => 'Navigator web',

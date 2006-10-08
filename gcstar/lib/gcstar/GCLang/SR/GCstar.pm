@@ -232,6 +232,7 @@ http://le-spektre.org',
         
         'ResultsTitle' => 'Odaberite film',
         'ResultsNextTip' => 'Pretraži sledeći sajt',
+        'ResultsPreview' => 'Preview',
         
         'OptionsTitle' => 'Podešavanja',
         'OptionsBrowser' => 'Web brauzer',

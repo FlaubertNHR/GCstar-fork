@@ -240,6 +240,7 @@ http://le-spektre.org',
         
         'ResultsTitle' => 'Select an item',
         'ResultsNextTip' => 'Search in next site',
+        'ResultsPreview' => 'Preview',
         
         'OptionsTitle' => 'Preferences',
         'OptionsBrowser' => 'Web browser',

@@ -513,5 +513,41 @@ use Gtk2;
     }
 }
 
+{
+    package GCAdvancedSearchDialog;
+    
+    use GCGraphicComponents;
+    
+    use base 'GCSearchDialog';
+    
+    sub addItem
+    {
+        my $self = shift;
+    }
+    
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($parent);
+        bless ($self, $class);
+        $self->vbox->remove($self->{layoutTable});
+        
+        my $hbox = new Gtk2::HBox(0,$GCUtils::margin);
+        $self->{vboxField} = new Gtk2::VBox(0,$GCUtils::halfMargin);
+        $self->{vboxComparator} = new Gtk2::VBox(0,$GCUtils::halfMargin);
+        $self->{vboxValue} = new Gtk2::VBox(0,$GCUtils::halfMargin);
+        $self->{vboxButtons} = new Gtk2::VBox(0,$GCUtils::halfMargin);
+        
+        return $self;
+    }
+    
+    sub setModel
+    {
+        my ($self, $model) = @_;
+
+        $self->{model} = $model;
+    }
+}
 
 1;
