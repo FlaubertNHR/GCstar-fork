@@ -30,11 +30,16 @@ https://gna.org/projects/gcstar/
 
 	* German translation updated by Frenkx.
 	
+	* ISBN field could contain an 'X' character.
+
 	* Bugs fixed with import plugins when inserting items in current
 	  collection.
 
 	* Export plugin for .tar.gz also stores collection information
 	  (description, owner,...)
+
+	* HTML template "Shelf" has a new feature. Information within a
+	  group could be hidden or shown.
 
 	* Bug has been fixed for Windows installation program
 		(bug #7122)
