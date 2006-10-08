@@ -77,7 +77,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                  && (!$self->{curInfo}->{cover}))
                 {
                     $self->{curInfo}->{cover} = $attr->{src};
-                    $self->{curInfo}->{cover} =~ s%(.*?/images/P/[0-9]*\.)(.*?)(_SC.ZZZZZZZ_(.*?)\.(jpg|gif))%$1$3%;
+                    $self->{curInfo}->{cover} =~ s%(.*?/images/P/[0-9X.]*\.)(.*?)(_SC.ZZZZZZZ_(.*?)\.(jpg|gif))%$1$3%;
                     $self->{curInfo}->{cover} =~ s/_PE[0-9]{2}_/_/;
                 }
             }
