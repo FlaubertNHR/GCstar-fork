@@ -1268,6 +1268,8 @@ use Gtk2;
 
     use base 'GCModalDialog';
 
+    use GCGraphicComponents;
+
     sub setDescription
     {
         my ($self, $desc) = @_;
@@ -2009,16 +2011,7 @@ use Gtk2;
             $self->checkFilterActivated;
         });
         $self->{comparisonLabel} = GCLabel->new($parent->{lang}->{ModelFilterComparison});
-        $self->{filter}->{comparison} = new GCMenuList;
-        $self->{filter}->{comparison}->setValues([
-                                    {value => 'contain', displayed => $parent->{lang}->{ModelFilterContain}},
-                                    {value => 'range', displayed => $parent->{lang}->{ModelFilterRange}},
-                                    {value => 'eq', displayed => '='},
-                                    {value => 'lt', displayed => '<'},
-                                    {value => 'le', displayed => '<='},
-                                    {value => 'gt', displayed => '>'},
-                                    {value => 'ge', displayed => '>='},
-                                 ]);
+        $self->{filter}->{comparison} = new GCComparisonSelector($parent);
         $self->{filter}->{numeric} = GCCheckBox->new($parent->{lang}->{ModelFilterNumeric});
         $self->{tooltips}->set_tip($self->{filter}->{numeric},
                                    $parent->{lang}->{ModelTooltipNumeric});

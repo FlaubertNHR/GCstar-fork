@@ -105,6 +105,7 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
             'MenuEditLockItems' => 'B_lochează colecţia',
     
         'MenuDisplay' => 'F_iltrare',
+            'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Afişează to_ate filmele',
             'MenuNoFilter' => '_Oricare',
 

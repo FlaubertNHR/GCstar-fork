@@ -105,6 +105,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
             'MenuEditLockItems' => 'Zablokuj Kolekcje',
     
         'MenuDisplay' => 'Filtr',
+            'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Pokaż wszystkie filmy',
             'MenuNoFilter' => 'Wszystkie',
     

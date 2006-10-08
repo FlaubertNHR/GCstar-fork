@@ -2237,4 +2237,59 @@ use strict;
     }
 }
 
+{
+    package GCFieldSelector;
+    @GCFieldSelector::ISA = ('GCMenuList');
+
+    sub new
+    {
+        my ($proto, $withImages, $model) = @_;
+        my $class = ref($proto) || $proto;
+        my $self = $class->SUPER::new;
+        bless($self, $class);
+        $self->{withImages} = $withImages;
+        $self->setModel($model) if $model;
+        return $self;
+     }
+     
+     sub setModel
+     {
+        my ($self, $model) = @_;
+        
+        my @values = ({value => '', displayed => ''});
+        foreach (@{$model->{fieldsNames}})
+        {
+            next if ($model->{fieldsInfo}->{$_}->{type} eq 'image') && (!$self->{withImages});
+            next if ! $model->{fieldsInfo}->{$_}->{displayed};
+            push @values, {value => $_, 
+                           displayed => $model->{fieldsInfo}->{$_}->{displayed}};
+        }
+        $self->setValues(\@values);
+        
+     }
+}
+
+{
+    package GCComparisonSelector;
+    @GCComparisonSelector::ISA = ('GCMenuList');
+
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        my $self = $class->SUPER::new;
+        bless($self, $class);
+        $self->setValues([
+                          {value => 'contain', displayed => $parent->{lang}->{ModelFilterContain}},
+                          {value => 'range', displayed => $parent->{lang}->{ModelFilterRange}},
+                          {value => 'eq', displayed => '='},
+                          {value => 'lt', displayed => '<'},
+                          {value => 'le', displayed => '<='},
+                          {value => 'gt', displayed => '>'},
+                          {value => 'ge', displayed => '>='},
+                        ]);
+        return $self;
+     }
+}
+
 1;

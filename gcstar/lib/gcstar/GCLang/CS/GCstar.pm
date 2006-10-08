@@ -104,6 +104,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
             'MenuEditLockItems' => '_Uzamkni sbírku',
     
         'MenuDisplay' => '_Filtr',
+            'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Zobrazit _všechny položky',
             'MenuNoFilter' => '_Vše',
     

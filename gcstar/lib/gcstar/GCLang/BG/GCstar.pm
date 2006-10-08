@@ -105,6 +105,7 @@
             'MenuEditLockItems' => '_Заключване на колекция',
 
         'MenuDisplay' => 'Ф_илтър',
+            'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Показване на _всички филми',
             'MenuNoFilter' => '_Всякакъв',
 

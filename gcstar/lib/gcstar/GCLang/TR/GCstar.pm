@@ -109,6 +109,7 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
             'MenuEditLockItems' => '_Veritabanını kilitle',
     
         'MenuDisplay' => '_Filtrele',
+            'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Tümünü Göste',
             'MenuNoFilter' => '_Hepsi',
     

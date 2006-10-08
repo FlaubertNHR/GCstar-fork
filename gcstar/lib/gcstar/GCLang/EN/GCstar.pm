@@ -99,12 +99,13 @@ may use the <b>button below item details</b>.',
             'MenuExport' => '_Export',
     
         'MenuEdit'  => '_Edit',
-            'MenuDuplicate' => '_Duplicate item',
+            'MenuDuplicate' => 'Du_plicate item',
             'MenuEditDeleteCurrent' => '_Remove item',
             'MenuEditFields' => '_Change collection fields',
             'MenuEditLockItems' => '_Lock Collection',
     
         'MenuDisplay' => 'F_ilter',
+            'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Show _All items',
             'MenuNoFilter' => '_Any',
     

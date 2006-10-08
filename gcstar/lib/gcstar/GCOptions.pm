@@ -1337,22 +1337,7 @@ useTitleForPics=0
         my $self = shift;
         
         $self->{imgSizeOption}->set_history($self->{parent}->{listImgSize});
-        
-        #$self->{groupItems}->set_active($self->{parent}->{groupItems});
-        #$self->checkGroupOptions;
-
-        my $i = 0;
-        if ($self->{parent}->{groupBy})
-        {
-            $i++;
-            foreach (@{$self->{fields}})
-            {
-                last if ($_ eq $self->{parent}->{groupBy});
-                $i++;
-            }
-        }
-        $self->{groupByOption}->set_history($i);
-
+        $self->{groupByOption}->setValue($self->{parent}->{groupBy});
         if ($self->{parent}->{masterType} eq 'generated')
         {
             $self->{masterAuto}->set_active(1);
@@ -1362,13 +1347,14 @@ useTitleForPics=0
             $self->{masterDetermined}->set_active(1);
         }
 
-        $i = 0;
-        foreach (@{$self->{fields}})
-        {
-            last if ($_ eq $self->{parent}->{orderBy});
-            $i++;
-        }
-        $self->{orderByOption}->set_history($i);
+#        my $i = 0;
+#        foreach (@{$self->{fields}})
+#        {
+#            last if ($_ eq $self->{parent}->{orderBy});
+#            $i++;
+#        }
+#        $self->{orderByOption}->set_history($i);
+        $self->{orderByOption}->setValue($self->{parent}->{orderBy});
     }
     
     sub saveValues
@@ -1379,9 +1365,10 @@ useTitleForPics=0
 
         #$self->{parent}->{groupItems} = (($self->{groupItems}->get_active) ? 1 : 0);
 
-        my $i = $self->{groupByOption}->get_history;
-        $self->{parent}->{groupBy} = '';
-        $self->{parent}->{groupBy} =  $self->{fields}->[$i - 1] if $i;
+#        my $i = $self->{groupByOption}->get_history;
+#        $self->{parent}->{groupBy} = '';
+#        $self->{parent}->{groupBy} =  $self->{fields}->[$i - 1] if $i;
+        $self->{parent}->{groupBy} =  $self->{groupByOption}->getValue;
 
         if ($self->{masterAuto}->get_active())
         {
@@ -1392,7 +1379,8 @@ useTitleForPics=0
             $self->{parent}->{masterType} = 'ordered';
         }
 
-        $self->{parent}->{orderBy} = $self->{fields}->[$self->{orderByOption}->get_history];
+#        $self->{parent}->{orderBy} = $self->{fields}->[$self->{orderByOption}->get_history];
+        $self->{parent}->{orderBy} = $self->{orderByOption}->getValue;
     }
     
     sub hideExtra
@@ -1425,14 +1413,13 @@ useTitleForPics=0
         my $self = shift;
 
         #my $sensitive = $self->{groupItems}->get_active;
-        my $sensitive = ($self->{groupByOption}->get_history != 0);
+        my $sensitive = ($self->{groupByOption}->getValue ne '');
         #$self->{groupByOption}->set_sensitive($sensitive);
         #$self->{orderLabel}->set_sensitive($sensitive);
         $self->{orderByOption}->set_sensitive($sensitive);
         $self->{masterLabel}->set_sensitive($sensitive);
         $self->{masterAuto}->set_sensitive($sensitive);
         $self->{masterDetermined}->set_sensitive($sensitive);
-        $self->{orderByOption}->set_sensitive($sensitive);
         
     }
     
@@ -1454,33 +1441,13 @@ useTitleForPics=0
         $tableLayout->set_row_spacings($GCUtils::halfMargin);
 
         $self->{groupItems} = new GCLabel($parent->{lang}->{DetailedOptionsGroupItems});
-        $self->{groupByOption} = new Gtk2::OptionMenu();
-		$self->{groupByMenu} = new Gtk2::Menu();
-        $self->{fields} = [];
-        $self->{fieldsLabel} = [];
-        my $noGroupBy = Gtk2::MenuItem->new_with_label('');
-        $self->{groupByMenu}->append($noGroupBy);        
-        foreach (@{$parent->{parent}->{model}->{fieldsNames}})
-        {
-            next if $parent->{parent}->{model}->{fieldsInfo}->{$_}->{type} eq 'image';
-            my $label = $parent->{parent}->{model}->{fieldsInfo}->{$_}->{displayed};
-            my $item = Gtk2::MenuItem->new_with_label($label);
-            $self->{groupByMenu}->append($item);
-            push @{$self->{fieldsLabel}}, $label;
-            push @{$self->{fields}}, $_;
-        }
-        $self->{groupByOption}->set_menu($self->{groupByMenu});
+        $self->{groupByOption} = new GCFieldSelector;
+        $self->{groupByOption}->setModel($parent->{parent}->{model});
         $self->{groupByOption}->signal_connect('changed' => sub {
             $self->checkGroupOptions;
         });
-        $self->{orderByOption} = new Gtk2::OptionMenu();
-		$self->{orderByMenu} = new Gtk2::Menu();
-        foreach (@{$self->{fieldsLabel}})
-        {
-            my $item = Gtk2::MenuItem->new_with_label($_);
-            $self->{orderByMenu}->append($item);
-        }
-        $self->{orderByOption}->set_menu($self->{orderByMenu}) ;
+        $self->{orderByOption} = new GCFieldSelector;
+        $self->{orderByOption}->setModel($parent->{parent}->{model});
 
         $self->{masterLabel} = new GCLabel($parent->{lang}->{DetailedOptionsMasterOption});
         $self->{masterAuto} = new Gtk2::RadioButton(undef, $parent->{lang}->{DetailedOptionsMasterGenerated});

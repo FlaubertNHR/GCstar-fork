@@ -60,8 +60,8 @@ use strict;
             next if $filename eq "";
             my $item = Gtk2::MenuItem->new_with_label($filename);
             $item->signal_connect ("activate" => sub {
-						$parent->openFile($filename);
-					});
+                        $parent->openFile($filename);
+                    });
             $self->{menuHistory}->append($item);
             $item->show();
         }
@@ -121,8 +121,8 @@ use strict;
         
         my $item = Gtk2::MenuItem->new_with_mnemonic($bookmark->{name});
         $item->signal_connect ('activate' => sub {
-					$self->{parent}->openFile($bookmark->{path});
-				});        
+                    $self->{parent}->openFile($bookmark->{path});
+                });        
         $parent->append($item);
         
     }
@@ -181,7 +181,7 @@ use strict;
                 }
             }
             elsif (($fieldsInfo->{$_}->{type} eq 'history text')
-		        || ($fieldsInfo->{$_}->{type} eq 'single list'))
+                || ($fieldsInfo->{$_}->{type} eq 'single list'))
             {
                 my @values;
                 @values = @{$self->{parent}->{panel}->getValues($_)}
@@ -202,12 +202,12 @@ use strict;
                                || (($filtersInfo->{values} eq 'on') && ($info->{$_} == 0));
                 $activeIdx = 2 if ($filtersInfo->{values} eq 'both') && ($info->{$_} == 0);
             }
-		    
-		    $self->{'menuFilter'.$_}->set_active($activeIdx);
-		    $self->{'menuFilter'.$_}->get_active->set_active(1);
-		}
+            
+            $self->{'menuFilter'.$_}->set_active($activeIdx);
+            $self->{'menuFilter'.$_}->get_active->set_active(1);
+        }
 
-		$self->unblock;
+        $self->unblock;
     }
     
     sub initExportList
@@ -528,9 +528,9 @@ use strict;
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-       	$self->{menuHistoryItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuHistory});
+           $self->{menuHistoryItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuHistory});
         $self->{menuHistory} = Gtk2::Menu->new();
-    		addHistoryMenu($self);
+            addHistoryMenu($self);
         $self->{menuFile}->append($self->{menuHistoryItem});
 
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
@@ -584,17 +584,17 @@ use strict;
         ############################
         # Edit Menu
         ############################
-		$self->{menuEdit} = Gtk2::Menu->new();
-		my $eto = Gtk2::TearoffMenuItem->new();
+        $self->{menuEdit} = Gtk2::Menu->new();
+        my $eto = Gtk2::TearoffMenuItem->new();
         $self->{menuEdit}->append($eto);
 
-		my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd', $self->{accel});
+        my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd', $self->{accel});
         $duplicateItem->signal_connect('activate' , sub {
             $self->{parent}->duplicateItem;
         });
         $self->{menuEdit}->append($duplicateItem);
 
-		my $deleteCurrentItem = Gtk2::ImageMenuItem->new_from_stock('gtk-delete', $self->{accel});
+        my $deleteCurrentItem = Gtk2::ImageMenuItem->new_from_stock('gtk-delete', $self->{accel});
         $deleteCurrentItem->signal_connect('activate' , sub {
             $self->{parent}->deleteCurrentItem;
         });
@@ -603,7 +603,7 @@ use strict;
         $self->{menuEdit}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-		$self->{editFieldsItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEditFields});
+        $self->{editFieldsItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEditFields});
         $self->{editFieldsItem}->signal_connect('activate' , sub {
             $self->{parent}->editModel;
         });
@@ -612,7 +612,7 @@ use strict;
         $self->{menuEdit}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-		my $queryReplaceItem = Gtk2::ImageMenuItem->new_from_stock('gtk-find-and-replace', $self->{accel});
+        my $queryReplaceItem = Gtk2::ImageMenuItem->new_from_stock('gtk-find-and-replace', $self->{accel});
         $queryReplaceItem->signal_connect('activate' , sub {
             $self->{parent}->queryReplace;
         });
@@ -621,20 +621,20 @@ use strict;
         $self->{menuEdit}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-		my $lockItemsItem = Gtk2::CheckMenuItem->new_with_mnemonic($parent->{lang}->{MenuEditLockItems});
-		$self->{menuEdit}->append($lockItemsItem);
-	 	#$lockItemsItem->set_active($parent->{items}->getLock);
- 		$lockItemsItem->signal_connect('activate' , sub {
-						my $parent = $self;
-						my $self = shift;
-						return if $parent->{deactivated};
-						$parent->{parent}->setLock($self->get_active);
-						$self->toggled();
-			},$lockItemsItem);
-		$self->{menuEditLockItemsItem}=$lockItemsItem;
-		$lockItemsItem->{parent}=$self->{menuEdit};
+        my $lockItemsItem = Gtk2::CheckMenuItem->new_with_mnemonic($parent->{lang}->{MenuEditLockItems});
+        $self->{menuEdit}->append($lockItemsItem);
+         #$lockItemsItem->set_active($parent->{items}->getLock);
+        $lockItemsItem->signal_connect('activate' , sub {
+                        my $parent = $self;
+                        my $self = shift;
+                        return if $parent->{deactivated};
+                        $parent->{parent}->setLock($self->get_active);
+                        $self->toggled();
+        },$lockItemsItem);
+        $self->{menuEditLockItemsItem}=$lockItemsItem;
+        $lockItemsItem->{parent}=$self->{menuEdit};
 
-		my $edititem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEdit});
+        my $edititem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEdit});
         $edititem->set_submenu($self->{menuEdit});
         $self->append($edititem);
 
@@ -654,6 +654,14 @@ use strict;
                 $self->{parent}->search('all');
         }); 
         $self->{menuDisplay}->append($search);
+
+        my $advancedSearch = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuAdvancedSearch});
+        my $advancedImage = Gtk2::Image->new_from_stock('gtk-find', 'menu');
+        $advancedSearch->set_image($advancedImage);
+        $advancedSearch->signal_connect('activate' , sub {
+                $self->{parent}->advancedSearch;
+        }); 
+        $self->{menuDisplay}->append($advancedSearch);
 
         my $random = Gtk2::ImageMenuItem->new_from_stock('gtk-execute', $self->{accel});
         $random->signal_connect('activate' , sub {
@@ -836,7 +844,7 @@ use strict;
 
         $self->{groupLabel} = new Gtk2::Label($self->{lang}->{ToolbarGroupBy});
         $self->append_widget($self->{groupLabel}, undef, undef);
-        $self->{groupOption} = new GCMenuList;
+        $self->{groupOption} = new GCFieldSelector;
         $self->{groupOption}->signal_connect('changed' => sub {
             return if $self->{blocked};
             my $field = $self->{groupOption}->getValue;
@@ -871,15 +879,7 @@ use strict;
     {
         my ($self, $model) = @_;
         $self->{blocked} = 1;
-        my @values = ({value => '', displayed => ''});
-        foreach (@{$model->{fieldsNames}})
-        {
-            next if $model->{fieldsInfo}->{$_}->{type} eq 'image';
-            next if ! $model->{fieldsInfo}->{$_}->{displayed};
-            push @values, {value => $_, 
-                           displayed => $model->{fieldsInfo}->{$_}->{displayed}};
-        }
-        $self->{groupOption}->setValues(\@values);
+        $self->{groupOption}->setModel($model);
         $self->setGroupField($model->{preferences}->groupBy, 1);
         
         # Hide tonight button if needed

@@ -523,22 +523,90 @@ use Gtk2;
     sub addItem
     {
         my $self = shift;
+        $self->{layoutTable}->resize($self->{nbFields} + 1, 3);
+        my $field = new GCFieldSelector(0, $self->{model});
+        push @{$self->{fields}}, $field;
+        $self->{layoutTable}->attach($field, 0, 1, $self->{nbFields}, $self->{nbFields}+1,
+                                     ['expand', 'fill'], 'fill', 0, 0);
+        $field->show_all;
+
+        my $comp = new GCComparisonSelector($self->{parent});
+        push @{$self->{comps}}, $comp;
+        $self->{layoutTable}->attach($comp, 1, 2, $self->{nbFields}, $self->{nbFields}+1,
+                                     ['expand', 'fill'], 'fill', 0, 0);
+        $comp->show_all;
+
+        my $value = new GCShortText;
+        push @{$self->{values}}, $value;
+        $self->{layoutTable}->attach($value, 2, 3, $self->{nbFields}, $self->{nbFields}+1,
+                                     ['expand', 'fill'], 'fill', 0, 0);
+        $value->show_all;
+        
+        $self->{nbFields}++;
     }
     
+    sub removeItem
+    {
+        my $self = shift;
+        $self->{layoutTable}->remove(pop @{$self->{fields}});
+        $self->{layoutTable}->remove(pop @{$self->{comps}});
+        $self->{layoutTable}->remove(pop @{$self->{values}});
+        $self->{layoutTable}->resize(--$self->{nbFields}, 3);
+    }
+
+    sub show
+    {
+        my $self = shift;
+        
+        $self->show_all;
+        $self->{search} = undef;
+        my $ended = 0;
+        while (!$ended)
+        {
+            my $response = $self->run;
+            if ($response eq 'ok')
+            {
+                my %info;
+                my $i = 0;
+                foreach (@{$self->{fields}})
+                {
+                    $info{$_->getValue} = $self->{values}->[$i]->getValue
+                        if ! $self->{values}->[$i]->isEmpty;
+                    $i++;
+                }
+                $self->{search} = \%info;
+            }
+            $ended = 1 if ($response eq 'ok') || ($response eq 'cancel') || ($response eq 'delete-event');
+            $self->clear if ($response eq 'reject');
+        }
+        $self->hide;
+    }
+
     sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent);
         bless ($self, $class);
+
         $self->vbox->remove($self->{layoutTable});
-        
-        my $hbox = new Gtk2::HBox(0,$GCUtils::margin);
-        $self->{vboxField} = new Gtk2::VBox(0,$GCUtils::halfMargin);
-        $self->{vboxComparator} = new Gtk2::VBox(0,$GCUtils::halfMargin);
-        $self->{vboxValue} = new Gtk2::VBox(0,$GCUtils::halfMargin);
-        $self->{vboxButtons} = new Gtk2::VBox(0,$GCUtils::halfMargin);
-        
+        my $scrolled = new Gtk2::ScrolledWindow;
+        $scrolled->set_policy ('never', 'automatic');
+        $scrolled->add_with_viewport($self->{layoutTable});
+        $self->vbox->pack_start($scrolled, 1, 1, $GCUtils::halfMargin);
+
+        my $hboxAction = new Gtk2::HBox(0,0);
+        my $add = Gtk2::Button->new_from_stock('gtk-add');
+        $add->signal_connect('clicked' => sub {
+            $self->addItem;
+        });
+        $hboxAction->pack_start($add, 0, 0, $GCUtils::margin);
+        my $remove = Gtk2::Button->new_from_stock('gtk-remove');
+        $remove->signal_connect('clicked' => sub {
+            $self->removeItem;
+        });
+        $hboxAction->pack_start($remove, 0, 0, $GCUtils::margin);
+        $self->vbox->pack_start($hboxAction, 0, 0, $GCUtils::halfMargin);
         return $self;
     }
     
@@ -547,6 +615,16 @@ use Gtk2;
         my ($self, $model) = @_;
 
         $self->{model} = $model;
+        $self->{nbFields} = 0;
+        $self->{fields} = [];
+        $self->{comps} = [];
+        $self->{values} = [];
+        foreach ($self->{layoutTable}->get_children)
+        {
+            $self->{layoutTable}->remove($_);
+            $_->destroy;
+        }
+        $self->addItem;
     }
 }
 

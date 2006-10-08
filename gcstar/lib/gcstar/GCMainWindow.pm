@@ -900,6 +900,15 @@ use Gtk2;
         $self->{items}->setSearch($info);
     }
     
+    sub advancedSearch
+    {
+        my $self = shift;
+        $self->getDialog('AdvancedSearch')->show;
+        my $info = $self->getDialog('AdvancedSearch')->search;
+        return if ! $info;
+        $self->{items}->setSearchWithTypes($info);
+    }
+    
     sub showBorrowed
     {
         my $self = shift;
@@ -1143,7 +1152,7 @@ use Gtk2;
                 # Actually Plugins, Export and Import don't need the parameter, but
                 # it has no impact and make the code more simple
                 $self->{$name.'Dialog'}->setModel($self->{model})
-                    if $name =~ /^(Search|Options|QueryReplace|Plugins|Export|Import)$/;
+                    if $name =~ /^(AdvancedSearch|Search|Options|QueryReplace|Plugins|Export|Import)$/;
             }
         }
 

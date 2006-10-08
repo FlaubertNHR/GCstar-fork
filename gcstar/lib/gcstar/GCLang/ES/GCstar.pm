@@ -105,6 +105,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
             'MenuEditLockItems' => '_Bloquear la información',
         
         'MenuDisplay' => '_Visualización',        
+            'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => '_Ver todas las películas',	
             'MenuNoFilter' => 'Todas las películas',	
 

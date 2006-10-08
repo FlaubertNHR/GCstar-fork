@@ -105,6 +105,7 @@ can use <b>button below film details</b>.',
     		'MenuEditLockItems' => 'Blocca la lista',
 
         'MenuDisplay' => 'Visualizzazione',
+            'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Vedi tutti i films',
             'MenuNoFilter' => 'Tutti',
         

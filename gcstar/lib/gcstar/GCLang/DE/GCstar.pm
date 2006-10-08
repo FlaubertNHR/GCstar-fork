@@ -104,6 +104,7 @@ jeweilige Webseite, von der die Informationen stammen.',
 		'MenuEditLockItems' => 'Liste _sperren',
 
 	'MenuDisplay' => '_Filter',
+        'MenuAdvancedSearch' => 'A_dvanced Search',
 		'MenuViewAllItems' => '_Alle Elemente anzeigen',
 		'MenuNoFilter' => '_Alle',
 

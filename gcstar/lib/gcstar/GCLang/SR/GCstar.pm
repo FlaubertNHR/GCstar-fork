@@ -97,6 +97,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
     		'MenuEditLockItems' => '_Zaključaj Kolekciju',
     
     	'MenuDisplay' => 'F_ilter',
+            'MenuAdvancedSearch' => 'A_dvanced Search',
     		'MenuViewAllItems' => 'Prikaži _Sve Filmove',
             'MenuNoFilter' => '_Bilo Koji',
     

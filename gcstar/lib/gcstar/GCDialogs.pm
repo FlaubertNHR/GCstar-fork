@@ -431,7 +431,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         my $i = 0;
         my $labelOpt = new Gtk2::Label;
         $labelOpt->set_markup('<b>'.$self->{parent}->{lang}->{InstallOptional}.'</b>');
-        $self->{tableDepend}->attach($labelOpt, 0, 2, $i, $i+1, 'expand', 'fill', 0, 10);
+        $self->{tableDepend}->attach($labelOpt, 0, 2, $i, $i+1, 'expand', 'fill', 0, $GCUtils::margin);
         $i++;
         
         foreach (@missings)

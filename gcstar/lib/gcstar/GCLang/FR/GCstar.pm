@@ -106,6 +106,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
             'MenuEditLockItems' => 'Verroui_ller les informations',
     
         'MenuDisplay' => 'Fil_tres',
+            'MenuAdvancedSearch' => 'Recherche _Avancée',
             'MenuViewAllItems' => 'Voir _tous les éléments',
             'MenuNoFilter' => '_Tous',
     

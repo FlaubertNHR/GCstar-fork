@@ -105,6 +105,7 @@
             'MenuEditLockItems' => '_Зафиксировать коллекцию',
     
         'MenuDisplay' => '_Фильтр',
+            'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Показать _ВСЕ фильмы',
             'MenuNoFilter' => '_Любой',
     
