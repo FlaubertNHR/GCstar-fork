@@ -7,10 +7,15 @@ https://gna.org/projects/gcstar/
 	  It could be used to organize your collections and have
 	  a quicker access to them from GCstar.
 	  
+	* New "Advanced" search where the user could define the filter
+	  to use.
+
 	* Internet search could be made according to many fields. It
 	  concerns for the moment only books collections where search
 	  could be made using ISBN.
 		(bug #6898)
+
+	* Results of web search could be previewed.
 
 	* New import plugin to merge 2 GCstar collections.
 		(sr #1293)

@@ -8,10 +8,16 @@ https://gna.org/projects/gcstar/
 	  Cela peut servir à organiser des collections et y
 	  avoir rapidement accès depuis GCstar.
 	  
+	* Ajout d'une recherche "Avancée" où l'utilisateur peut définir
+	  les filtres à appliquer dans le détail.
+
 	* La recherche sur Internet peut être faite selon plusieurs
 	  champs. Ca concerne pour le moment seulement les collections
 	  de livres où la recherche peut se faire aussi avec l'ISBN.
 		(anomalie #6898)
+
+	* Un aperçu est disponible pour les résultats d'une recherche
+	  sur le web.
 
 	* Nouveau module d'importation pour fusionner 2 collections
 	  GCstar.
