@@ -460,7 +460,6 @@ http://le-spektre.org',
         
         'DisplayOptionsTitle' => 'Eléments à afficher',
         'DisplayOptionsAll' => 'Tout sélectionner',
-        'DisplayOptionsMain' => 'Principaux éléments',
         'DisplayOptionsSearch' => 'Bouton recherche',
         
         'GenresTitle' => 'Conversions de genres',

@@ -458,7 +458,6 @@ http://le-spektre.org',
 
         'DisplayOptionsTitle' => 'Oggetti da visualizzare',
         'DisplayOptionsAll' => 'Scegli tutto',
-        'DisplayOptionsMain' => 'Oggetti principali',
         'DisplayOptionsSearch' => 'Bottone ricerche',
 
         'GenresTitle' => 'Genre Conversion',

@@ -458,7 +458,6 @@ http://le-spektre.org',
 
         'DisplayOptionsTitle' => 'Elemente afişate',
         'DisplayOptionsAll' => 'Selectează tot',
-        'DisplayOptionsMain' => 'Elemente principale',
         'DisplayOptionsSearch' => 'Buton căutare',
 
         'GenresTitle' => 'Conversie gen',
