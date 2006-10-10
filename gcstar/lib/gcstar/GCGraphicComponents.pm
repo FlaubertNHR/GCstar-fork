@@ -1809,15 +1809,17 @@ use strict;
     sub getValue
     {
         my $self = shift;
-
-        return ($self->{model}->get($self->get_active_iter))[0];
+        my $iter = $self->get_active_iter;
+        return ($self->{model}->get($iter))[0] if $iter;
+        return '';
     }
 
     sub getDisplayedValue
     {
         my $self = shift;
-
-        return ($self->{model}->get($self->get_active_iter))[1];
+        my $iter = $self->get_active_iter;
+        return ($self->{model}->get($iter))[1] if $iter;
+        return '';
     }
 
     sub setValue
