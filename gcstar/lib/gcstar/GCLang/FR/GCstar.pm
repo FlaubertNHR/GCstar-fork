@@ -121,6 +121,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
 
         'MenuHelp' => '_Aide',
             'MenuHelpContent' => '_Contenu',
+            'MenuBugReport' => 'Signaler un _dysfonctionnement',
             'MenuAbout' => 'A _propos de GCstar',
     
         'MenuNewWindow' => 'Afficher l\'élément dans une nouvelle fenêtre',

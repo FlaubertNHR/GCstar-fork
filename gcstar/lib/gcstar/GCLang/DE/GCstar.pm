@@ -119,6 +119,7 @@ jeweilige Webseite, von der die Informationen stammen.',
 
 	'MenuHelp' => '_Hilfe',
     	'MenuHelpContent' => '_Hilfe',
+        'MenuBugReport' => 'Report a _bug',
 		'MenuAbout' => '_Über GCstar',
 
 	'MenuNewWindow' => 'Elemente in neuem _Fenster zeigen',

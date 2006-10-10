@@ -120,6 +120,7 @@
 
         'MenuHelp' => '_Помощь',
             'MenuHelpContent' => '_Помощь',
+            'MenuBugReport' => 'Report a _bug',
             'MenuAbout' => '_О GCstar',
     
         'MenuNewWindow' => 'Показать фильм в _Новом Окне',

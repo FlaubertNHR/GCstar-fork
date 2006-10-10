@@ -120,6 +120,7 @@ can use <b>button below film details</b>.',
 
         'MenuHelp' => '?',
             'MenuHelpContent' => '?',
+            'MenuBugReport' => 'Report a _bug',
             'MenuAbout' => 'Circa GCstar',
 
         'MenuNewWindow' => 'Visulizza films in una nuova finestra',

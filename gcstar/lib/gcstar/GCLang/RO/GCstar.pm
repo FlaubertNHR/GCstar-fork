@@ -120,6 +120,7 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
 
         'MenuHelp' => '_Ajutor',
             'MenuHelpContent' => '_Ajutor',
+            'MenuBugReport' => 'Report a _bug',
             'MenuAbout' => '_Despre GCstar',
     
         'MenuNewWindow' => 'Afişează filmul în fereastră _nouă',

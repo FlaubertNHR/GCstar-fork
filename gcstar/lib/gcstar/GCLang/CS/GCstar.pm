@@ -119,6 +119,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
 
         'MenuHelp' => '_Nápověda',
             'MenuHelpContent' => '_Nápověda',
+            'MenuBugReport' => 'Report a _bug',
             'MenuAbout' => '_O aplikaci GCstar',
     
         'MenuNewWindow' => 'Zobrazit položky v _novém okně',

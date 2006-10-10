@@ -755,6 +755,12 @@ use strict;
             $self->{parent}->showDependencies;
         });
         $self->{menuHelp}->append($depend);
+        my $bug = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuBugReport});
+        $bug->signal_connect('activate' , sub {
+            my ($widget, $window) = @_;
+            $window->reportBug;
+        }, $self->{parent});
+        $self->{menuHelp}->append($bug);
         my $about = Gtk2::ImageMenuItem->new_from_stock('gtk-about',$self->{accel});
         $about->signal_connect('activate' , sub {
             my ($widget, $window) = @_;

@@ -1386,6 +1386,14 @@ use Gtk2;
         $self->launch('http://www.gcstar.org/doc', 'url');
     }
 
+    sub reportBug
+    {
+        my ($self, $self2) = @_;
+        $self = $self2 if $self2;
+
+        $self->launch('https://gna.org/bugs/?func=additem&group=gcstar', 'url');
+    }
+
     sub playItem
     {
         my $self = shift;

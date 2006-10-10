@@ -33,6 +33,8 @@ https://gna.org/projects/gcstar/
 
 	* Traduction allemande mise à jour par Frenkx.
 	
+	* Nouvel élément dans le menu "Aide" pour signaler un problème.
+
 	* Le champ ISBN peut contenir le caractère 'X'.
 
 	* Problème corrigés avec les modules d'importation lors de

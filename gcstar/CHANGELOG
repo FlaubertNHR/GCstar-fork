@@ -30,6 +30,8 @@ https://gna.org/projects/gcstar/
 
 	* German translation updated by Frenkx.
 	
+	* New item in "Help" menu to report a bug.
+	
 	* ISBN field could contain an 'X' character.
 
 	* Bugs fixed with import plugins when inserting items in current

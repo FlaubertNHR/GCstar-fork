@@ -170,6 +170,7 @@
 	<filters>
 		<group label="General">
 			<filter field="name" comparison="contain"/>
+			<filter field="platform" comparison="eq" quick="true"/>
 			<filter field="genre" comparison="contain" quick="true"/>
 		</group>
 		<group label="Details">

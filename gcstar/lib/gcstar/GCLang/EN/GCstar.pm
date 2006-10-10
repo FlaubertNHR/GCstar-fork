@@ -119,7 +119,8 @@ may use the <b>button below item details</b>.',
             'MenuBookmarksEdit' => '_Edit bookmarked collections',
 
         'MenuHelp' => '_Help',
-           'MenuHelpContent' => '_Content',
+            'MenuHelpContent' => '_Content',
+            'MenuBugReport' => 'Report a _bug',
             'MenuAbout' => '_About GCstar',
     
         'MenuNewWindow' => 'Show item in _New Window',

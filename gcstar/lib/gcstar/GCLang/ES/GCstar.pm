@@ -120,6 +120,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
 
         'MenuHelp' => '_?',
             'MenuHelpContent' => '_?',
+            'MenuBugReport' => 'Report a _bug',
             'MenuAbout' => 'A propósito de _GCstar',	
 
         'MenuNewWindow' => 'Mostrar películas en una nueva ventana',

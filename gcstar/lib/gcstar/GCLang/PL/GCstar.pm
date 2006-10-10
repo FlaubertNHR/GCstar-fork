@@ -120,6 +120,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
 
         'MenuHelp' => 'Pomoc',
             'MenuHelpContent' => 'Pomoc',
+            'MenuBugReport' => 'Report a _bug',
             'MenuAbout' => 'O programie',
     
         'MenuNewWindow' => 'Pokaż film w nowym oknie',

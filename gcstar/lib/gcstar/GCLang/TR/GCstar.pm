@@ -123,7 +123,8 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
             'MenuBookmarksEdit' => '_Edit bookmarked collections',
 
         'MenuHelp' => '_Yardım',
-           'MenuHelpContent' => '_Yardım',
+            'MenuHelpContent' => '_Yardım',
+            'MenuBugReport' => 'Report a _bug',
             'MenuAbout' => 'GCstar _Hakkında',
     
         'MenuNewWindow' => '_Yeni Pencerede Göster',
