@@ -67,6 +67,7 @@ use strict;
     {
         my ($self, $bookmarks) = @_;
         
+        $self->{bookmarks} = $bookmarks;
         my $xs = XML::Simple->new;
         my $xmlString = $xs->XMLout($bookmarks,
                                     RootName => 'bookmarks');
@@ -115,16 +116,20 @@ use strict;
             info => 1,
         };
         
-        #$self->enable_model_drag_source('button1-mask','move', $targetEntryReorder, $targetEntryMove);
-        #$self->enable_model_drag_dest('move', $targetEntryReorder, $targetEntryMove);
-        #$self->signal_connect('drag_data_get' => sub {
-        #    return 1;
-        #});
-        #$self->set_reorderable(1);
         $self->enable_model_drag_source('button1-mask','move', $targetEntryReorder, $targetEntryMove);
         $self->enable_model_drag_dest('move', $targetEntryReorder, $targetEntryMove);
         $self->signal_connect_after('drag_data_received' => \&dropHandler, $self);
 
+        $self->signal_connect('key-press-event' => sub {
+                my ($widget, $event) = @_;
+                my $key = Gtk2::Gdk->keyval_name($event->keyval);
+                if ($key eq 'Delete')
+                {
+                    $self->removeFolder;
+                    return 1;
+                }
+                return 0;
+        });
 
         bless($self, $class);
         return $self;
@@ -515,20 +520,23 @@ use GCDialogs;
             $self->saveBookmarks;
         });
         $self->{bookmarksList}->set_rules_hint(1);
-        #$self->{bookmarksList}->set_column_editable(0, 1);
-        #$self->{bookmarksList}->set_headers_visible(0);
-        #$self->{bookmarksList}->get_column(0)->set_sort_column_id(0);
-        #$self->{bookmarksList}->get_model->set_sort_column_id(0, 'ascending');
         $self->{bookmarksList}->get_column(1)->set_visible(0);
-
         my $targetEntryMove = {
             target => 'text/plain',
             flags => ['same-app'],
             info => 14,
         };
-        
         $self->{bookmarksList}->enable_model_drag_source('button1-mask','move', $targetEntryMove);
-        #$self->{bookmarksList}->set_reorderable(1);
+        $self->{bookmarksList}->signal_connect('key-press-event' => sub {
+                my ($widget, $event) = @_;
+                my $key = Gtk2::Gdk->keyval_name($event->keyval);
+                if ($key eq 'Delete')
+                {
+                    $self->deleteBookmark;
+                    return 1;
+                }
+                return 0;
+        });
 
         my $hboxFolders = new Gtk2::HBox(0,0);
         my $vboxFolders = new Gtk2::VBox(0,0);
@@ -635,6 +643,7 @@ use GCDialogs;
         splice (@{$self->{bookmarksList}->{data}}, $currentId, 1);
         $currentId--;
         $currentId = 0 if $currentId < 0;
+        $self->saveBookmarks;
         $self->{bookmarksList}->select($currentId);
     }
 
@@ -713,18 +722,8 @@ use GCDialogs;
         my $self = shift;
         $self->SUPER::show();
         $self->show_all;
-        my $response;
         my $done = 0;
-        while (!$done)
-        {
-            $response = $self->run;
-            if ($response eq 'ok')
-            {
-                $self->{folders}->addBookmark($self->{path}->getValue, $self->{label}->getValue);
-            }
-            $self->addFolder if ($response eq 'yes');
-            $done = 1 if ($response eq 'ok') || ($response eq 'cancel') || ($response eq 'delete-event');
-        }
+        my $response = $self->run;
         $self->hide;
         return ($response eq 'ok');
     }
