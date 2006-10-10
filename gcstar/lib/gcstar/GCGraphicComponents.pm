@@ -1628,9 +1628,9 @@ use strict;
 }
 
 {
-    package GCMenuList;
+    package GCOldMenuList;
 
-    @GCMenuList::ISA = ('Gtk2::OptionMenu', 'GCGraphicComponent');
+    @GCOldMenuList::ISA = ('Gtk2::OptionMenu', 'GCGraphicComponent');
 
     sub isEmpty
     {
@@ -1769,6 +1769,147 @@ use strict;
         my $self  = $class->SUPER::new;
 
         bless ($self, $class);
+
+        $self->setValues($values, $separatorPosition) if $values;
+        $self->{default} = 0;
+        
+        return $self;
+    }
+}
+
+{
+    package GCMenuList;
+
+    @GCMenuList::ISA = ('Gtk2::ComboBox', 'GCGraphicComponent');
+
+    our $separatorValue = 'GCSSeparator';
+
+    sub isEmpty
+    {
+        my $self = shift;
+        
+        return ($self->{model}->get($self->get_active_iter))[1] eq '';
+        my $idx = $self->get_history;
+        $idx-- if $idx >= $self->{separatorPosition};
+        $idx = 0 if $idx < 0;
+        return $self->{'values'}->[$idx]->{displayed} eq '';
+    }
+    
+    sub valueToDisplayed
+    {
+        my ($self, $value) = @_;
+    
+        foreach (@{$self->{'values'}})
+        {
+            return $_->{displayed} if $_->{value} eq $value
+        }
+        return '';
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+
+        return ($self->{model}->get($self->get_active_iter))[0];
+    }
+
+    sub getDisplayedValue
+    {
+        my $self = shift;
+
+        return ($self->{model}->get($self->get_active_iter))[1];
+    }
+
+    sub setValue
+    {
+        my ($self, $value) = @_;
+
+        $value = 0 if !$value;
+
+        my $i = 0;
+        if ($value)
+        {
+    		foreach (@{$self->{values}})
+            {
+                last if $_->{value} eq $value;
+                $i++ if $i == $self->{separatorPosition};
+                $i++;
+            }
+        }
+        $i-- if ($self->{default} == -1) && ($i >= $self->{count});
+        $self->set_active($i);
+    }
+
+    sub clear
+    {
+        my $self = shift;
+        $self->set_active(0);
+    }
+
+    sub lock
+    {
+        my ($self, $locked) = @_;
+        
+        $self->set_sensitive(!$locked);
+    }
+    
+    sub getValues
+    {
+        my $self = shift;
+        
+        my @values;
+        return $self->{values};
+    }
+    
+    sub setValues
+    {
+        my ($self, $values, $separatorPosition, $preserveValue) = @_;
+        my $model = $self->{model};
+        my $previous = $self->getValue if $preserveValue;
+        $self->{values} = $values;
+        $self->{separatorPosition} = $separatorPosition || 9999;
+
+        $model->clear;
+        my $i = 0;
+        foreach (@$values)
+        {
+            if ($i == $self->{separatorPosition})
+            {
+                $model->set($model->append, 0 => 'GCSSeparator', 1 => '');
+                $i++;
+            }
+            $model->set($model->append,
+                        0 => $_->{value},
+                        1 => $_->{displayed});
+            $i++;
+        }
+
+        $self->{count} = $i;
+        $self->setValue($previous) if $preserveValue;
+    }
+    
+    sub setLastForDefault
+    {
+        my $self = shift;
+        $self->{default} = -1;
+    }
+    
+    sub new
+    {
+        my ($proto, $values, $separatorPosition) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new;
+        bless ($self, $class);
+
+        $self->{model} = Gtk2::ListStore->new('Glib::String', 'Glib::String');
+        $self->set_model($self->{model});
+        my $renderer = Gtk2::CellRendererText->new;
+        $self->pack_start($renderer, 1);
+        $self->add_attribute($renderer, text => 1);
+        $self->set_row_separator_func(sub {
+            my ($model, $iter) = @_;
+            return ($model->get($iter, 0))[0] eq $separatorValue;
+        });
 
         $self->setValues($values, $separatorPosition) if $values;
         $self->{default} = 0;

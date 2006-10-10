@@ -541,7 +541,7 @@ use Gtk2;
         $self->{layoutTable}->attach($value, 2, 3, $self->{nbFields}, $self->{nbFields}+1,
                                      ['expand', 'fill'], 'fill', 0, 0);
         $value->show_all;
-        
+        $self->{remove}->set_sensitive(1);
         $self->{nbFields}++;
     }
     
@@ -552,6 +552,7 @@ use Gtk2;
         $self->{layoutTable}->remove(pop @{$self->{comps}});
         $self->{layoutTable}->remove(pop @{$self->{values}});
         $self->{layoutTable}->resize(--$self->{nbFields}, 3);
+        $self->{remove}->set_sensitive(0) if $self->{nbFields} < 2;
     }
 
     sub show
@@ -570,7 +571,13 @@ use Gtk2;
                 my $i = 0;
                 foreach (@{$self->{fields}})
                 {
-                    $info{$_->getValue} = $self->{values}->[$i]->getValue
+                    my $field = $_->getValue;
+                    $info{$field} = {
+                        value => $self->{values}->[$i]->getValue,
+                        filter => [$self->{comps}->[$i]->getValue,
+                                   $self->{model}->{fieldsInfo}->{$field}->{type} eq 'number',
+                                   undef]
+                    }
                         if ! $self->{values}->[$i]->isEmpty;
                     $i++;
                 }
@@ -591,22 +598,26 @@ use Gtk2;
 
         $self->vbox->remove($self->{layoutTable});
         my $scrolled = new Gtk2::ScrolledWindow;
+        $scrolled->set_border_width($GCUtils::margin);
         $scrolled->set_policy ('never', 'automatic');
         $scrolled->add_with_viewport($self->{layoutTable});
-        $self->vbox->pack_start($scrolled, 1, 1, $GCUtils::halfMargin);
+        $self->vbox->pack_start($scrolled, 1, 1, 0);
 
         my $hboxAction = new Gtk2::HBox(0,0);
-        my $add = Gtk2::Button->new_from_stock('gtk-add');
-        $add->signal_connect('clicked' => sub {
+        $self->{add} = Gtk2::Button->new_from_stock('gtk-add');
+        $self->{add}->signal_connect('clicked' => sub {
             $self->addItem;
         });
-        $hboxAction->pack_start($add, 0, 0, $GCUtils::margin);
-        my $remove = Gtk2::Button->new_from_stock('gtk-remove');
-        $remove->signal_connect('clicked' => sub {
+        $hboxAction->pack_start($self->{add}, 0, 0, $GCUtils::margin);
+        $self->{remove} = Gtk2::Button->new_from_stock('gtk-remove');
+        $self->{remove}->signal_connect('clicked' => sub {
             $self->removeItem;
         });
-        $hboxAction->pack_start($remove, 0, 0, $GCUtils::margin);
-        $self->vbox->pack_start($hboxAction, 0, 0, $GCUtils::halfMargin);
+        $hboxAction->pack_start($self->{remove}, 0, 0, $GCUtils::margin);
+        $self->vbox->pack_start($hboxAction, 0, 0, 0);
+        $self->vbox->pack_start(Gtk2::HBox->new(0,0), 0, 0, $GCUtils::halfMargin);
+        
+        $self->set_size_request(400, 300);
         return $self;
     }
     
@@ -625,6 +636,7 @@ use Gtk2;
             $_->destroy;
         }
         $self->addItem;
+        $self->{remove}->set_sensitive(0)
     }
 }
 

@@ -305,6 +305,22 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         
         $self->displayCurrent;
     }
+    
+    sub setSearchWithTypes
+    {
+        my ($self, $info) = @_;
+        
+        $self->{filterSearch}->clear;
+        $self->{filterSearch}->setFilter($_, $info->{$_}->{value},
+                                         $info->{$_}->{filter},
+                                         $self->{model})
+            foreach (keys %$info);
+
+        $self->filter;
+        $self->reloadList($self->{parent}, 1, 1);
+        
+        $self->displayCurrent;
+    }
 
     sub filterTest
     {
