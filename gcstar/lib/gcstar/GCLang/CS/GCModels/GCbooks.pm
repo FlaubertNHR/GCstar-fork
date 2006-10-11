@@ -57,8 +57,8 @@
         General => 'Hlavní',
         Details => 'Detaily',
 
-        ReadNo => 'Not read',
-        ReadYes => 'Read',
+        ReadNo => 'Nepřečteno',
+        ReadYes => 'Přečteno',
      );
 }
 

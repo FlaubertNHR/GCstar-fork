@@ -43,7 +43,7 @@
         'InputTitle' => 'Zadejte text k vyhledání',
         'SearchType1' => 'Pouze název',
         'SearchType2' => 'Všechny informace',
-        'SearchButton' => 'Hledání',    
+        'SearchButton' => 'Hledání',
         'SearchTitle' => 'Vyhledá filmy, které vyhovují zadaným kritériím',
         'AllButton' => 'Vše',
         'AllTitle' => 'Zobrazí všechny filmy',

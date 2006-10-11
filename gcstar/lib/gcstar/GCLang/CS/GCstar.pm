@@ -104,7 +104,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
             'MenuEditLockItems' => '_Uzamkni sbírku',
     
         'MenuDisplay' => '_Filtr',
-            'MenuAdvancedSearch' => 'A_dvanced Search',
+            'MenuAdvancedSearch' => '_Pokročilé vyhledávání',
             'MenuViewAllItems' => 'Zobrazit _všechny položky',
             'MenuNoFilter' => '_Vše',
     
@@ -113,9 +113,9 @@ K rozlišení, který server vlastní dané informace, můžete použít
             'MenuBorrowers' => '_Dlužníci',
             'MenuGenresConversion' => '_Konverze žánru',
         
-        'MenuBookmarks' => 'My _Collections',
-            'MenuBookmarksAdd' => '_Add current collection',
-            'MenuBookmarksEdit' => '_Edit bookmarked collections',
+        'MenuBookmarks' => 'Mé _Sbíky',
+            'MenuBookmarksAdd' => '_Přidat aktuální sbírku',
+            'MenuBookmarksEdit' => '_Editovat bookmarked sbírky',	# Edit bookmarked collections
 
         'MenuHelp' => '_Nápověda',
             'MenuHelpContent' => '_Nápověda',
@@ -241,7 +241,7 @@ http://le-spektre.org',
 
         'ResultsTitle' => 'Vyberte si ze seznamu',
         'ResultsNextTip' => 'Hledat na dalším serveru',
-        'ResultsPreview' => 'Preview',
+        'ResultsPreview' => 'Náhled',
         
         'OptionsTitle' => 'Možnosti',
         'OptionsBrowser' => 'Webový prohlížeč',
@@ -302,7 +302,7 @@ http://le-spektre.org',
         'OptionsPicturesFormat' => 'Předpona použitá pro obrázky:',
         'OptionsPicturesFormatInternal' => 'gcstar__',
         'OptionsPicturesFormatTitle' => 'Titul nebo název asociované položky',
-        'OptionsConfigureMailers' => 'Configure mailing programs',
+        'OptionsConfigureMailers' => 'Nastavení e-mailových programů',
 
         'ImagesOptionsButton' => 'Nastavení',
         'ImagesOptionsTitle' => 'Nastavení pro seznam obrázků',
@@ -423,9 +423,9 @@ http://le-spektre.org',
         'BorrowersNotice2' => '%2 bude nahrazen názvem položky',
         'BorrowersNotice3' => '%3 bude nahrazen datem výpůjčky',
 
-        'BorrowersImportTitle' => 'Import borrowers information',
-        'BorrowersImportType' => 'File format:',
-        'BorrowersImportFile' => 'File:',
+        'BorrowersImportTitle' => 'Importovat informace o dlužnících',
+        'BorrowersImportType' => 'Formát souboru:',
+        'BorrowersImportFile' => 'Soubor:',
 
         'BorrowedTitle' => 'Půjčené položky',
         'BorrowedDate' => 'Od',
@@ -468,27 +468,27 @@ http://le-spektre.org',
         'GenresExport' => 'Uložit seznam do souboru',
         'GenresModify' => 'Upravit konverzi',
 
-        'PropertiesName' => 'Collection name',
-        'PropertiesOwner' => 'Owner',
-        'PropertiesEmail' => 'Email',
-        'PropertiesDescription' => 'Description',
+        'PropertiesName' => 'Název sbírky',
+        'PropertiesOwner' => 'Vlastník',
+        'PropertiesEmail' => 'E-mail',
+        'PropertiesDescription' => 'Popis',
 
-        'MailProgramsTitle' => 'Programs for mail sending',
-        'MailProgramsName' => 'Name',
-        'MailProgramsCommand' => 'Command line',
-        'MailProgramsRestore' => 'Restore defaults',
-        'MailProgramsAdd' => 'Add a program',
-        'MailProgramsInstructions' => 'In command line, some substitutions are made:
- %f is replaced with user\'s e-mail address.
- %t is replaced with the recipient address.
- %s is replaced with the subject of the message.
- %b is replaced with the body of the message.',
+        'MailProgramsTitle' => 'Programy pro odesílání mailů',
+        'MailProgramsName' => 'Název',
+        'MailProgramsCommand' => 'Příkazová řádka',
+        'MailProgramsRestore' => 'Obnovit implicitní',
+        'MailProgramsAdd' => 'Přidat program',
+        'MailProgramsInstructions' => 'V příkazové řádce je provedeno několik substitucí:
+ %f je nahrazeno e-mailovou adresou uživatele.
+ %t je nahrazeno adresou příjemce.
+ %s je nahrazeno předmětem zprávy.
+ %b je nahrazeno obsahem zprávy.',
 
-        'BookmarksBookmarks' => 'Bookmarks',
-        'BookmarksFolder' => 'Directory',
-        'BookmarksLabel' => 'Label',
-        'BookmarksPath' => 'Path',
-        'BookmarksNewFolder' => 'New folder',
+        'BookmarksBookmarks' => 'Záložky',
+        'BookmarksFolder' => 'Adresář',
+        'BookmarksLabel' => 'Štítek',					#Label
+        'BookmarksPath' => 'Cesta',
+        'BookmarksNewFolder' => 'Nový adresář',
     );
 }
 1;
