@@ -617,10 +617,16 @@ use Gtk2;
         $self->vbox->pack_start($hboxAction, 0, 0, 0);
         $self->vbox->pack_start(Gtk2::HBox->new(0,0), 0, 0, $GCUtils::halfMargin);
         
-        $self->set_size_request(400, 300);
+        $self->set_size_request(-1, 300);
         return $self;
     }
     
+    sub clear
+    {
+        my $self = shift;
+        $self->setModel($self->{model});
+    }
+
     sub setModel
     {
         my ($self, $model) = @_;
