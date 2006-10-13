@@ -243,7 +243,7 @@
 			<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
 		</group>
 		<group label="PanelLending">
-			<filter field="borrower" comparison="contain" quick="true"/>
+			<filter field="borrower" comparison="eq" quick="true"/>
 		</group>
 	</filters>
 
