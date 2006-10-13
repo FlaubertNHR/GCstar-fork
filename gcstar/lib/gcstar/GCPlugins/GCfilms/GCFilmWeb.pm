@@ -77,21 +77,25 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($tagname eq 'div')
             { 
                 $self->{isTitle} = 1
-                    if ($attr->{class} eq 'tyt');
+                    if ($attr->{id} eq 'filmTitle');
+                $self->{isImage} = 1
+                    if ($attr->{id} eq 'filmPhoto');
+                $self->{isActors} = 1
+                    if ($attr->{class} eq 'filmActor');
             }
             elsif ($tagname eq 'span')
             {
                 $self->{isOrig} = 1
-                    if ($attr->{class} eq 'styt');
+                    if ($attr->{class} eq 'otherTitle');
             }
             elsif ($tagname eq 'a')
             {
                 $self->{isCountry} = 1
                     if (! ($self->{curInfo}->{date} || $self->{curInfo}->{type}))
-                    && ($attr->{href} =~ m|http://www\.filmweb\.pl/TopFilm\?country\.id=|);
+                    && ($attr->{href} =~ m|/film/top/world\?country\.id=|);
                 $self->{isGenre} = 1
-                    if ($attr->{href} =~ m|http://www\.filmweb\.pl/TopFilm\?genre\.id=|);
-                if ($attr->{href} =~ m|http://www\.filmweb\.pl/FilmDescriptions|)
+                    if ($attr->{href} =~ m|/film/top/world\?genre\.id=|);
+                if ($attr->{href} =~ m|,FilmDescriptions,|)
                 {
                     my $page = $self->loadPage($attr->{href});
                     $page =~ m|<li><div align="justify">(.*?)</div></li>|ms;
@@ -104,12 +108,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{isPreDate} = 1
                     if ($attr->{class} eq 'gr3');
-                $self->{isImage} = 1
-                    if ($attr->{class} eq 'k1');
-                $self->{isActors} = 1
-                    if ($attr->{width} eq '194')
-                    && ($attr->{align} eq 'right');
-                    
             }
             elsif ($tagname eq 'b')
             {
@@ -162,7 +160,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext =~ m|(.*?)\(([0-9]{4})\)$|;
                 
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $1;
-                $self->{itemsList}[$self->{itemIdx}]->{year} = $2;
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $2;
                 $self->{isMovie} = 0;
             }
         }
@@ -190,7 +188,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isGenre})
             {
-                $self->{curInfo}->{genre} .= $self->{curInfo}->{type} ? ", " . $origtext : $origtext;
+                $self->{curInfo}->{genre} .= $self->{curInfo}->{genre} ? ", " . $origtext : $origtext;
                 $self->{isGenre} = 0;
             }
             elsif ($self->{isDate})
@@ -212,13 +210,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isActors})
             {
-                if ($origtext !~ /^:/)
-                {
-                    $self->{curInfo}->{actors} .= $self->{curInfo}->{actors} ? ", " . $origtext : $origtext
-                        if ($self->{actorsCounter} < $GCPluginParser::MAX_ACTORS);
-                    $self->{actorsCounter}++;
-                    $self->{isActors} = 0;
-                }
+                $self->{curInfo}->{actors} .= $self->{curInfo}->{actors} ? ", " . $origtext : $origtext
+                    if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                $self->{actorsCounter}++;
+                $self->{isActors} = 0;
             }            
         }
     } 
@@ -253,10 +248,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{insideResults} = 0;
         $self->{actorsCounter} = 0;
 
-        $html =~ s|<\!-- z backup -->(.*?)</div>|<details>$1</details></div>|gms;
-        my $details = $1;
-        $details =~ s|<a[^>]*>([^<]*)</a>|$1|gms;
-        $html =~ s|<details>(.*?)</details>|<details>$details</details>|gms;
+        if (!$self->{parsingList})
+        {
+            $html =~ s|<div style="margin: 0px 15px 5px 15px; font-family: Verdana, Geneva, Arial, Helvetica, sans-serif; font-size: 11px;">(.*?)</div>|<details>$1</details></div>|gms;
+            #$html =~ s|<\!-- z backup -->(.*?)</div>|<details>$1</details></div>|gms;
+            my $details = $1;
+            $details =~ s|<a[^>]*>([^<]*)</a>|$1|gms;
+            $html =~ s|<details>(.*?)</details>|<details>$details</details>|gms;
+        }
         $html =~ s|<span style='color: #8D0000;'>(.*?)</span>|$1|gm;
         $html =~ s|<span style="font-size: 15px">(.*?)</span>|$1|gm;
 
