@@ -1888,6 +1888,7 @@ use strict;
 
         $self->{count} = $i;
         $self->setValue($previous) if $preserveValue;
+        $self->set_active(0) if !$preserveValue;
     }
     
     sub setLastForDefault
