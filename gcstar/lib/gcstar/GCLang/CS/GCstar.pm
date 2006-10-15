@@ -489,6 +489,11 @@ http://le-spektre.org',
         'BookmarksLabel' => 'Štítek',					#Label
         'BookmarksPath' => 'Cesta',
         'BookmarksNewFolder' => 'Nový adresář',
+
+        'AdvancedSearchType' => 'Type of search',
+        'AdvancedSearchTypeAnd' => 'Items matching all criteria',
+        'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
+        'AdvancedSearchCriteria' => 'Criteria',
     );
 }
 1;

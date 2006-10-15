@@ -492,6 +492,11 @@ http://le-spektre.org',
         'BookmarksLabel' => 'Nom',
         'BookmarksPath' => 'Chemin',
         'BookmarksNewFolder' => 'Nouveau répertoire',
+
+        'AdvancedSearchType' => 'Type de recherche',
+        'AdvancedSearchTypeAnd' => 'Eléments correspondants à tous les critères',
+        'AdvancedSearchTypeOr' => 'Eléments correspondants à au moins un critère',
+        'AdvancedSearchCriteria' => 'Criteria',
     );
 }
 1;

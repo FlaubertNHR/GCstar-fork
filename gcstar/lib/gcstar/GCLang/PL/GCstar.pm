@@ -490,6 +490,11 @@ http://le-spektre.org',
         'BookmarksLabel' => 'Label',
         'BookmarksPath' => 'Path',
         'BookmarksNewFolder' => 'New folder',
+
+        'AdvancedSearchType' => 'Type of search',
+        'AdvancedSearchTypeAnd' => 'Items matching all criteria',
+        'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
+        'AdvancedSearchCriteria' => 'Criteria',
     );
 }
 

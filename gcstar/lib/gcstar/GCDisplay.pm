@@ -121,7 +121,7 @@ my $firstYear = 1895;
 
         $self->{info} = $info if $info;
         $self->clear if !$info;
-
+        $self->setMode;
         return $self;
     }
 
@@ -176,7 +176,7 @@ my $firstYear = 1895;
     
     sub setFilter
     {
-        my ($self, $filter, $value, $type, $model) = @_;
+        my ($self, $filter, $value, $type, $model, $add) = @_;
         if (!$filter)
         {
             $self->clear;
@@ -199,11 +199,33 @@ my $firstYear = 1895;
                             : ($fieldType =~ /list$/o) ? 'singleList'
                             : '';
             }
-            $self->{info}->{$filter} = {
-                                        value => $value,
-                                        comp => $self->getComparisonFunction($type),
-                                        preprocess => $preprocess
-                                       };
+            my $info = {
+                            value => $value,
+                            comp => $self->getComparisonFunction($type),
+                            preprocess => $preprocess,
+                            temporary => $add
+                         };
+            if ($add)
+            {
+                push @{$self->{info}->{$filter}}, $info;
+            }
+            else
+            {
+                $self->{info}->{$filter} = [$info];
+            }
+        }
+    }
+    
+    sub removeTemporaryFilters
+    {
+        my $self = shift;
+        
+        foreach (keys %{$self->{info}})
+        {
+            foreach my $i(0 .. scalar @{$self->{info}->{$_}} - 1)
+            {
+                delete $self->{info}->{$_}->[$i] if $self->{info}->{$_}->[$i]->{temporary};
+            }
         }
     }
 
@@ -214,50 +236,60 @@ my $firstYear = 1895;
         $self->{model} = $model;
     }
 
-    sub test
+    sub testAnd
     {
         my ($self, $info) = @_;
         return 1 if $self->{cleared};
         foreach my $field(keys %{$self->{info}})
         {
             my $value = $info->{$field};
-            if ($self->{info}->{$field}->{preprocess})
+            foreach my $info(@{$self->{info}->{$field}})
             {
-                my $preProcess = 'GCPreProcess::'.$self->{info}->{$field}->{preprocess};
-                eval {
-                    no strict qw/refs/;
-                    $value = $preProcess->($value);
-                };
+                if ($info->{preprocess})
+                {
+                    my $preProcess = 'GCPreProcess::'.$info->{preprocess};
+                    eval {
+                        no strict qw/refs/;
+                        $value = $preProcess->($value);
+                    };
+                }
+                return 0 if $info
+                         && ! $info->{comp}->($value, $info->{value});
             }
-            return 0 if $self->{info}->{$field}
-                     && ! $self->{info}->{$field}->{comp}->($value, $self->{info}->{$field}->{value});
         }
         return 1;
     }
-}
 
-{
-    package GCFilterBorrowing;
-
-    sub new
-    {
-        my ($proto, $borrowed) = @_;
-        my $class = ref($proto) || $proto;
-        my $self  = {};
-        
-        $self->{borrowed} = $borrowed;
-        
-        bless ($self, $class);
-        return $self;
-    }
-
-    sub test
+    sub testOr
     {
         my ($self, $info) = @_;
+        return 1 if $self->{cleared};
+        foreach my $field(keys %{$self->{info}})
+        {
+            my $value = $info->{$field};
+            foreach my $info(@{$self->{info}->{$field}})
+            {
+                if ($info->{preprocess})
+                {
+                    my $preProcess = 'GCPreProcess::'.$info->{preprocess};
+                    eval {
+                        no strict qw/refs/;
+                        $value = $preProcess->($value);
+                    };
+                }
+                return 1 if $info
+                         && $info->{comp}->($value, $info->{value});
+            }
+        }
+        return 0;
+    }
 
-        return (($info->{borrower} eq 'none') || !$info->{borrower}) 
-            if ! $self->{borrowed};
-        return (($info->{borrower} ne 'none') && $info->{borrower}) 
+    sub setMode
+    {
+        my ($self, $mode) = @_;
+        $mode ||= 'and';
+        *test = \&testAnd if $mode eq 'and';
+        *test = \&testOr if $mode eq 'or';
     }
 }
 
@@ -280,7 +312,7 @@ use Gtk2;
         {
             if (exists $info->{$_})
             {
-                $self->{$_}->setValue($info->{$_}->{value});
+                $self->{$_}->setValue($info->{$_}->[0]->{value});
             }
             else
             {
@@ -567,12 +599,13 @@ use Gtk2;
             my $response = $self->run;
             if ($response eq 'ok')
             {
-                my %info;
+                my @info;
                 my $i = 0;
                 foreach (@{$self->{fields}})
                 {
                     my $field = $_->getValue;
-                    $info{$field} = {
+                    push @info, {
+                        field => $field,
                         value => $self->{values}->[$i]->getValue,
                         filter => [$self->{comps}->[$i]->getValue,
                                    $self->{model}->{fieldsInfo}->{$field}->{type} eq 'number',
@@ -581,12 +614,19 @@ use Gtk2;
                         if ! $self->{values}->[$i]->isEmpty;
                     $i++;
                 }
-                $self->{search} = \%info;
+                $self->{search} = \@info;
             }
             $ended = 1 if ($response eq 'ok') || ($response eq 'cancel') || ($response eq 'delete-event');
             $self->clear if ($response eq 'reject');
         }
         $self->hide;
+    }
+
+    sub getMode
+    {
+        my $self = shift;
+        
+        return ($self->{testAnd}->get_active ? 'and' : 'or');
     }
 
     sub new
@@ -597,27 +637,47 @@ use Gtk2;
         bless ($self, $class);
 
         $self->vbox->remove($self->{layoutTable});
+
+        my $allTable = new Gtk2::Table(7,3,0);
+        $allTable->set_row_spacings($GCUtils::halfMargin);
+        $allTable->set_col_spacings($GCUtils::margin);
+        $allTable->set_border_width($GCUtils::margin);
+        
+        my $labelType = new GCHeaderLabel($parent->{lang}->{AdvancedSearchType});
+        $self->{testAnd} = new Gtk2::RadioButton(undef, $parent->{lang}->{AdvancedSearchTypeAnd});
+        $self->{testOr} = new Gtk2::RadioButton($self->{testAnd}->get_group, $parent->{lang}->{AdvancedSearchTypeOr});
+
+        $allTable->attach($labelType, 0, 3, 0, 1, 'fill', 'fill', 0, 0);
+        $allTable->attach($self->{testAnd}, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
+        $allTable->attach($self->{testOr}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
+
+        my $labelCriteria = new GCHeaderLabel($parent->{lang}->{AdvancedSearchCriteria});
         my $scrolled = new Gtk2::ScrolledWindow;
-        $scrolled->set_border_width($GCUtils::margin);
         $scrolled->set_policy ('never', 'automatic');
+        $scrolled->set_border_width(0);
+        $scrolled->set_shadow_type('none');
         $scrolled->add_with_viewport($self->{layoutTable});
-        $self->vbox->pack_start($scrolled, 1, 1, 0);
+
+        $allTable->attach($labelCriteria, 0, 3, 4, 5, 'fill', 'fill', 0, 0);
+        $allTable->attach($scrolled, 2, 3, 5, 6, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
 
         my $hboxAction = new Gtk2::HBox(0,0);
         $self->{add} = Gtk2::Button->new_from_stock('gtk-add');
         $self->{add}->signal_connect('clicked' => sub {
             $self->addItem;
         });
-        $hboxAction->pack_start($self->{add}, 0, 0, $GCUtils::margin);
+        $hboxAction->pack_start($self->{add}, 0, 0, 0);
         $self->{remove} = Gtk2::Button->new_from_stock('gtk-remove');
         $self->{remove}->signal_connect('clicked' => sub {
             $self->removeItem;
         });
         $hboxAction->pack_start($self->{remove}, 0, 0, $GCUtils::margin);
-        $self->vbox->pack_start($hboxAction, 0, 0, 0);
-        $self->vbox->pack_start(Gtk2::HBox->new(0,0), 0, 0, $GCUtils::halfMargin);
+        $allTable->attach($hboxAction, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
+
+        $self->vbox->pack_start($allTable,1,1,0);
+        #$self->vbox->pack_start(Gtk2::HBox->new(0,0), 0, 0, $GCUtils::halfMargin);
         
-        $self->set_size_request(-1, 300);
+        $self->set_size_request(-1, 400);
         return $self;
     }
     

@@ -305,28 +305,27 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         
         $self->displayCurrent;
     }
-    
+
     sub setSearchWithTypes
     {
-        my ($self, $info) = @_;
+        my ($self, $info, $mode) = @_;
         
         $self->{filterSearch}->clear;
-        $self->{filterSearch}->setFilter($_, $info->{$_}->{value},
-                                         $info->{$_}->{filter},
-                                         $self->{model})
-            foreach (keys %$info);
+        foreach (@$info)
+        {
+            $self->{filterSearch}->setFilter($_->{field},
+                                             $_->{value},
+                                             $_->{filter},
+                                             $self->{model},
+                                             1);
+        }
+        $self->{filterSearch}->setMode($mode);
 
         $self->filter;
         $self->reloadList($self->{parent}, 1, 1);
-        
+        $self->{filterSearch}->removeTemporaryFilters;
         $self->displayCurrent;
-    }
-
-    sub filterTest
-    {
-        my ($self, $value) = @_;
-
-		return $self->{filterSearch}->test($value);
+        $self->{filterSearch}->setMode;
     }
 
     sub filter
@@ -338,7 +337,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         foreach (@{$self->{itemArray}})
         {
             my $id = $_->{$self->{model}->{commonFields}->{id}};
-            if ($self->filterTest($_))
+            if ($self->{filterSearch}->test($_))
             {
                 $tmpMap{$id} = 1;
             }
@@ -1325,7 +1324,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             my $id = $newItem->{$globalInstance->{model}->{commonFields}->{id}};
             $globalInstance->{maxId} = $id
                 if $id > $globalInstance->{maxId};
-            if ($globalInstance->filterTest($newItem))
+            if ($globalInstance->{filterSearch}->test($newItem))
             {
                 $globalInstance->{toBeDisplayed}->{$id} = 1;
             }

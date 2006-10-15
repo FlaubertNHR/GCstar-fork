@@ -906,7 +906,7 @@ use Gtk2;
         $self->getDialog('AdvancedSearch')->show;
         my $info = $self->getDialog('AdvancedSearch')->search;
         return if ! $info;
-        $self->{items}->setSearchWithTypes($info);
+        $self->{items}->setSearchWithTypes($info, $self->getDialog('AdvancedSearch')->getMode);
     }
     
     sub showBorrowed

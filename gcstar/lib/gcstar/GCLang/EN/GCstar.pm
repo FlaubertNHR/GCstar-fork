@@ -485,12 +485,17 @@ http://le-spektre.org',
  %t is replaced with the recipient address.
  %s is replaced with the subject of the message.
  %b is replaced with the body of the message.',
- 
+
         'BookmarksBookmarks' => 'Bookmarks',
         'BookmarksFolder' => 'Folders',
         'BookmarksLabel' => 'Label',
         'BookmarksPath' => 'Path',
         'BookmarksNewFolder' => 'New folder',
+
+        'AdvancedSearchType' => 'Type of search',
+        'AdvancedSearchTypeAnd' => 'Items matching all criteria',
+        'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
+        'AdvancedSearchCriteria' => 'Criteria',
  
     );
 }
