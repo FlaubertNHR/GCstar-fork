@@ -82,10 +82,14 @@ use GCImport::GCImportBase;
                 default => '1'
             },
         ];
-        
-        
     }
       
+    sub getModelName
+    {
+        my $self = shift;
+        return $self->{model}->getName;
+    }
+
     sub getItemsArray
     {
         my ($self, $file) = @_;
