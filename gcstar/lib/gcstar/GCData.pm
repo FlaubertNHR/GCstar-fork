@@ -1053,9 +1053,11 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             eval '$initTime = [Time::HiRes::gettimeofday()]';
         }
 
-        $splash->initProgress($self->{parent}->{lang}->{StatusSave});
-        $splash->setItemsTotal($self->{nbItems});
-
+        if ($splash)
+        {
+            $splash->initProgress($self->{parent}->{lang}->{StatusSave});
+            $splash->setItemsTotal($self->{nbItems});
+        }
         $self->updateCurrent if ($self->{currentItem} > -1);
         $self->addMarkedPictures;
         $self->removeMarkedPictures;
@@ -1091,7 +1093,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $information = ' <information>
 ';
         $information .= "  <$_>".$self->{information}->{$_}."</$_>\n"
-            foreach (keys %{$self->{information}});
+            foreach (sort keys %{$self->{information}});
         $information .= ' </information>';
 
 
@@ -1134,7 +1136,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             }
             print DATA ' </item>
 ';
-            $splash->setProgressForItemsDisplay($i);
+            $splash->setProgressForItemsDisplay($i) if $splash;
             $i++;
         }
         print DATA '</collection>

@@ -117,6 +117,14 @@ use strict;
             if !$self->{options}->useRelativePaths;
         return File::Spec->abs2rel($path,$dir);
     }
+    
+    sub endProgress
+    {
+    }
+    
+    sub removeUpdatedMark
+    {
+    }
 }
 
 {
@@ -196,10 +204,10 @@ use strict;
             $self->{useStdOut} = 1;
         }
 
-
         $self->{toBeRemoved} = [];
 
         $self->{data} = new GCItems($self->{parent});
+        $self->{data}->{options} = $options;
 
         return $self;
     }
@@ -262,6 +270,23 @@ use strict;
         $self->{data}->{itemArray} = \@data;
     }
     
+    sub save
+    {
+        my $self = shift;
+        my $previousFile = $self->{data}->{options}->file;
+        $self->{data}->{options}->file($self->{file});
+        $self->{data}->{model} = $self->{model};
+        $self->{data}->save;
+        $self->{data}->{options}->file($previousFile);
+        open IN, $self->{file};
+        if ($self->{useStdOut})
+        {
+            print $_ while (<IN>);
+        }
+        close IN;
+        unlink $self->{file} if $self->{useStdOut};
+    }
+    
     sub open
     {
         my ($self, $file) = @_;
@@ -307,7 +332,7 @@ use strict;
         {
             print $_ while (<IN>);
         }
-        close $self->{exportOptions}->{file};
+        close IN;
         unlink $self->{exportOptions}->{file} if $self->{useStdOut};
     }
 
