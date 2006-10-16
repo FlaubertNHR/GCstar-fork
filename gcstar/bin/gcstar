@@ -32,7 +32,7 @@ if ($ENV{GCS_PROFILING} > 0)
     eval '$initTime = [Time::HiRes::gettimeofday()]';
 }
 
-my $VERSION = '0.4.1';
+my $VERSION = '0.5.0';
 
 my $MULTI_PROCESS = 1;
 
