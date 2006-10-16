@@ -509,6 +509,10 @@ use Gtk2;
                             }
                         }
                     }
+                    elsif ($fieldsInfo->{$field}->{type} eq 'checked text')
+                    {
+                        $self->{$field} = new GCCheckedText($fieldsInfo->{$field}->{format});
+                    }
                     elsif (($fieldsInfo->{$field}->{type} eq 'history text')
                         || (($fieldsInfo->{$field}->{type} =~ /list/)
                          && ($fieldsInfo->{$field}->{history} ne 'false')))
