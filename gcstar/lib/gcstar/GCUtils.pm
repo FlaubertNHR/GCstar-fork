@@ -210,6 +210,7 @@ sub listToXml
         (my $date = shift) =~ s|([0-9]{2})/([0-9]{2})/([0-9]{4})|$3/$2/$1|;
         return $date;
     }
+    
     sub restoreDate
     {
         (my $date = shift) =~ s|([0-9]{4})/([0-9]{2})/([0-9]{2})|$3/$2/$1|;
@@ -224,6 +225,13 @@ sub listToXml
         (my $year = $date) =~ s/.*?(([0-9]{4})).*?/$1/;
         
         return $year;
+    }
+    
+    sub noNullNumber
+    {
+        my $num = shift;
+        return 0 if ($num eq '') || (! defined($num));
+        return $num;
     }
 }
 
