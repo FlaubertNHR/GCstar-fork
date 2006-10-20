@@ -49,6 +49,20 @@ sub glob
     return glob "$pattern";
 }
 
+sub sizeToHuman
+{
+    my ($size, $sizesSymbols) = @_;
+    
+    #my @prefixes = ('', 'K', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y');
+    my $i = 0;
+    while ((($size / 1024) > 1) && ($i < scalar @$sizesSymbols))
+    {
+        $size /= 1024;
+        $i++;
+    }
+    return sprintf("%.1f %s%s", $size, $sizesSymbols->[$i]);
+}
+
 sub getSafeFileName
 {
     my $file = shift;

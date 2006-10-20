@@ -211,7 +211,8 @@ use strict;
     {
         my ($self, $locked) = @_;
     
-        $self->can_focus(!$locked);
+        #$self->can_focus(!$locked);
+        $self->set_editable(!$locked);
     }
 }
 
@@ -1827,17 +1828,16 @@ use strict;
         my ($self, $value) = @_;
 
         $value = 0 if !$value;
-
         my $i = 0;
         if ($value)
         {
     		foreach (@{$self->{values}})
             {
                 last if $_->{value} eq $value;
-                $i++ if $i == $self->{separatorPosition};
                 $i++;
             }
         }
+        $i++ if $i >= $self->{separatorPosition};
         $i-- if ($self->{default} == -1) && ($i >= $self->{count});
         $self->set_active($i);
     }

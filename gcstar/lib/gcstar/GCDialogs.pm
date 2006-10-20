@@ -553,12 +553,16 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
     sub setProperties
     {
-        my ($self, $properties) = @_;
+        my ($self, $properties, $file, $count) = @_;
 
         foreach (keys %{$self->{properties}})
         {
             $self->{properties}->{$_}->setValue($properties->{$_});
         }
+        $self->{info}->{file}->setValue($file);
+        $self->{info}->{items}->setValue($count);
+        $self->{info}->{size}->setValue(GCUtils::sizeToHuman((-s $file),
+                                        $self->{parent}->{lang}->{PropertiesFileSizeSymbols}));
     }
 
     sub getProperties
@@ -584,32 +588,59 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
         $self->{parent} = $parent;
                               
-        my $table = new Gtk2::Table(3,2,0);
+        my $table = new Gtk2::Table(11,4,0);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::halfMargin);
         $table->set_border_width($GCUtils::margin);
 
+
+        my $fileGroupLabel = new GCHeaderLabel($parent->{lang}->{PropertiesFile});
+        $table->attach($fileGroupLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
+
+        my $fileLabel = new GCLabel($parent->{lang}->{PropertiesFilePath});
+        $self->{info}->{file} = new GCShortText;
+        $self->{info}->{file}->lock(1);
+        $table->attach($fileLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
+        $table->attach($self->{info}->{file}, 3, 4, 1, 2, ['expand', 'fill'], 'fill', 0, 0);
+        
+        my $itemsLabel = new GCLabel($parent->{lang}->{PropertiesItemsNumber});
+        $self->{info}->{items} = new GCShortText;
+        $self->{info}->{items}->lock(1);
+        $table->attach($itemsLabel, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
+        $table->attach($self->{info}->{items}, 3, 4, 2, 3, ['expand', 'fill'], 'fill', 0, 0);
+        
+        my $sizeLabel = new GCLabel($parent->{lang}->{PropertiesFileSize});
+        $self->{info}->{size} = new GCShortText;
+        $self->{info}->{size}->lock(1);
+        $table->attach($sizeLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
+        $table->attach($self->{info}->{size}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);
+                
+
+        my $collectionGroupLabel = new GCHeaderLabel($parent->{lang}->{PropertiesCollection});
+        $table->attach($collectionGroupLabel, 0, 4, 6, 7, 'fill', 'fill', 0, 0);
+
         my $nameLabel = new GCLabel($parent->{lang}->{PropertiesName});
         $self->{properties}->{name} = new GCShortText;
-        $table->attach($nameLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{name}, 1, 2, 0, 1, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($nameLabel, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{name}, 3, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);
 
         my $ownerLabel = new GCLabel($parent->{lang}->{PropertiesOwner});
         $self->{properties}->{owner} = new GCShortText;
-        $table->attach($ownerLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{owner}, 1, 2, 1, 2, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($ownerLabel, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{owner}, 3, 4, 8, 9, ['expand', 'fill'], 'fill', 0, 0);
 
         my $emailLabel = new GCLabel($parent->{lang}->{PropertiesEmail});
         $self->{properties}->{email} = new GCShortText;
-        $table->attach($emailLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{email}, 1, 2, 2, 3, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($emailLabel, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{email}, 3, 4, 9, 10, ['expand', 'fill'], 'fill', 0, 0);
 
         my $descriptionLabel = new GCLabel($parent->{lang}->{PropertiesDescription});
         $self->{properties}->{description} = new GCLongText;
-        $table->attach($descriptionLabel, 0, 1, 3, 4, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{description}, 1, 2, 3, 4, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
+        $table->attach($descriptionLabel, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{description}, 3, 4, 10, 11, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
 
-        
+
+
         $self->vbox->pack_start($table, 1, 1, 5);
         $self->vbox->show_all;
 

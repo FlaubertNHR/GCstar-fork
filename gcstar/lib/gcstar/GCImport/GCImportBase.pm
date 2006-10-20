@@ -114,7 +114,12 @@ use GCExportImport;
         $self->{options} = $options;
         
         $options->{parent}->{items}->updateCurrent;
-
+        my $alreadySaved = 0;
+        if ($options->{newList})
+        {
+            return if !$options->{parent}->checkAndSave;
+            $alreadySaved = 1;
+        }
         $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{ImportListTitle}.' ('.$options->{file}.')');
         my @tmpArray = @{$self->getItemsArray($options->{file})};
 
@@ -130,7 +135,7 @@ use GCExportImport;
         if (($options->{newList})
          || ($options->{parent}->{model}->getName ne $realModel))
         {
-            $options->{parent}->newList($realModel, $self->{modelAlreadySet});
+            $options->{parent}->newList($realModel, $self->{modelAlreadySet}, $alreadySaved);
         }
 
         foreach (@tmpArray)

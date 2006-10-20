@@ -741,9 +741,9 @@ use Gtk2;
 
     sub newList
     {
-        my ($self, $modelName, $modelAlreadySet) = @_;
+        my ($self, $modelName, $modelAlreadySet, $saveAlreadyDone) = @_;
 
-        return if !$self->checkAndSave;
+        return if !$saveAlreadyDone && !$self->checkAndSave;
 
         if (!$modelAlreadySet)
         {
@@ -839,9 +839,15 @@ use Gtk2;
         $dialog->set_position('center-on-parent');
         my $response = $dialog->run();
         $dialog->destroy;
+#        ($response eq 'yes') ? $self->saveList :
+#        ($response eq 'cancel') ? return 0 :
+#        $self->removeUpdatedMark;
+
         ($response eq 'yes') ? $self->saveList :
-        ($response eq 'cancel') ? return 0 :
-        $self->removeUpdatedMark;
+            return 0 if $response eq 'cancel';
+#        $self->removeUpdatedMark;
+
+
         return 1;
     }
 
@@ -1055,7 +1061,9 @@ use Gtk2;
         my $self = shift;
         
         my $dialog = $self->getDialog('Properties');
-        $dialog->setProperties($self->{items}->{information});
+        $dialog->setProperties($self->{items}->{information},
+                               $self->{options}->file,
+                               $self->{items}->{nbItems});
         if ($dialog->show)
         {
             $self->{items}->{information} = $dialog->getProperties;
