@@ -15,6 +15,7 @@
 			<title>title</title>
 			<cover>image</cover>
 			<url>webPage</url>
+			<play>trailer</play>
 			<results>
 				<field>title</field>
 				<field>date</field>
