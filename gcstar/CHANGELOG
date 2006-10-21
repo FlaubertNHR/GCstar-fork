@@ -1,6 +1,13 @@
 Task and bugs number refer to items on Gna! project page:
 https://gna.org/projects/gcstar/
 
+0.6.0
+
+	* In file properties dialog, there are also the full file
+	  path, the file size and the number of items in the collection.
+
+--------------------------------------------------------------------
+
 0.5.0
 
 	* Bookmarks management (Menu "My Collections").

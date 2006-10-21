@@ -2,6 +2,14 @@ Les numéros de tâche et d'anomalies correspondent à ceux présents
 sur la page du projet sur Gna! :
 https://gna.org/projects/gcstar/
 
+0.6.0
+
+	* Dans la fenêtre des propriétés d'un fichier, il y aussi
+	  le chemin complet, la taille du fichier et le nombre
+	  d'éléments dans la collection.
+
+--------------------------------------------------------------------
+
 0.5.0
 
 	* Gestion des favoris (Menu "Mes collections").

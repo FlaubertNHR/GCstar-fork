@@ -39,18 +39,25 @@ sub usage
     print "	--prefix=PREFIX		Installs GCstar in PREFIX [/usr/local]\n";
     print "	--nomenu		Don't install menu entry\n";
     print "	--noclean		Don't remove previous installation files\n";
+    print "	--verbose		Display more information during installation\n";
     print "	--help			Show this message\n";
 }
 
 use Getopt::Long;
-my ($withHelp, $withText, $withPrefix, $withoutMenu, $withoutClean);
-(usage, exit 1) if !GetOptions("help"=>\$withHelp,
-                               "text"=>\$withText,
-                               "prefix=s"=>\$withPrefix,
-                               "nomenu"=>\$withoutMenu,
-                               "noclean",\$withoutClean);
+my ($withHelp, $withText, $withPrefix, $withoutMenu, $withoutClean, $verbose);
+(usage, exit 1) if !GetOptions("help" => \$withHelp,
+                               "text" => \$withText,
+                               "prefix=s" => \$withPrefix,
+                               "nomenu" => \$withoutMenu,
+                               "noclean" => \$withoutClean,
+                               "verbose" => \$verbose);
            
 (usage, exit 1) if ($ARGV[0]);
+
+sub verbosePrint
+{
+    print @_,"\n" if $verbose;
+}
 
 our $binName = 'gcstar';
 
@@ -76,6 +83,7 @@ sub clean
 {
     my $baseDir = shift;
 
+    verbosePrint $lang{InstallCleanDirectory}, $baseDir;
     foreach (glob $baseDir.'/lib/gcstar/*')
     {
         unlink if -f $_;
@@ -95,7 +103,7 @@ sub clean
     }
     
     unlink $baseDir.'/bin/'.$binName;
-    unlink $baseDir.'/man/man1'.$binName.'1';
+    unlink $baseDir.'/man/man1/'.$binName.'.1.gz';
 }
 
 sub recursiveCopy
@@ -120,10 +128,14 @@ sub installMenu
 {
 	my $home = $ENV{HOME};
 
-	if (-w '/usr/share/applications') {
+	if (-w '/usr/share/applications')
+	{
+        verbosePrint $lang{InstallCopyDesktop}, '/usr/share/applications';
 		copy 'share/applications/gcstar.desktop', '/usr/share/applications';
 	}
-	else {
+	else
+	{
+        verbosePrint $lang{InstallCopyDesktop}, $home.'/.local/share/applications';
 		copy 'share/applications/gcstar.desktop', $home.'/.local/share/applications';
 	}
 
@@ -139,20 +151,24 @@ sub doInstall
     $baseDir .= '/' if $baseDir !~ /\/$/;
     print $lang{InstallDirInfo}.$baseDir."\n";
 
+    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'/bin';
     mkpath $baseDir.'/bin';
     copy 'bin/gcstar', $baseDir.'/bin/'.$binName;
     
+    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'/man/man1';
     mkpath $baseDir.'/man/man1';
     my $manPage = "$baseDir/man/man1/$binName.1";
     copy 'man/gcstar.1', $manPage;
-    `gzip $manPage 2>&1 >/dev/null`;
+    `gzip -f $manPage 2>&1 >/dev/null`;
     
     chmod 0755, $baseDir.'/bin/'.$binName;
 
     #Copying lib
+    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'/lib/gcstar';
     recursiveCopy('lib/gcstar', $baseDir.'/lib/gcstar');
 
     #Copying share
+    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'/share/gcstar';
     recursiveCopy('share/gcstar', $baseDir.'/share/gcstar');
 }
 
@@ -170,7 +186,7 @@ if ($type eq 'text')
     foreach (sort keys %mand)
     {
         print $_, ' 'x(35-length($_)), $mand{$_}, "\n";
-        push @missing, $_  if ($mand{$_} eq 'KO');
+        push @missing, $_  if ($mand{$_} eq $lang{InstallMissing});
     }
 
     print "\n".$lang{InstallOptional}."\n\n";
@@ -179,7 +195,7 @@ if ($type eq 'text')
     {
         print $_, ' 'x(35-length($_)), $opt{$_}, "\n";
     }
-
+    print "\n";
     if (scalar(@missing))
     {
         print "\n".$lang{InstallErrorMissing}."\n\n";
@@ -211,7 +227,7 @@ if ($type eq 'text')
         installMenu unless ($withoutMenu);
         doInstall $dir;
     	$dir .= '/' if $dir !~ /\/$/;
-        print $lang{InstallEnd}."\n".$lang{InstallNoError}."\n".$lang{InstallLaunch}.$dir."bin/".$binName."\n";
+        print "\n",$lang{InstallEnd},"\n",$lang{InstallNoError},"\n",$lang{InstallLaunch},$dir,"bin/",$binName,"\n";
 	
         exit 0;
      }
@@ -277,15 +293,15 @@ sub checkDependencies
 
     foreach (@dependencies)
     {
-        $mandatoryResults{$_} = 'OK';
+        $mandatoryResults{$_} = $lang{InstallOK};
         eval "use $_";
-        $mandatoryResults{$_} = 'KO' if ($@);
+        $mandatoryResults{$_} = $lang{InstallMissing} if ($@);
     }
     foreach (@optionals)
     {
-        $optionalResults{$_} = 'OK';
+        $optionalResults{$_} = $lang{InstallOK};
         eval "use $_";
-        $optionalResults{$_} = 'KO' if ($@);
+        $optionalResults{$_} = $lang{InstallMissing} if ($@);
     }
 
     return \%mandatoryResults, \%optionalResults, $optionalsModules;
@@ -393,7 +409,7 @@ foreach (sort keys %mand)
     my $label1 = new Gtk2::Label($_);
     my $label2 = new Gtk2::Label;
     
-    if ($mand{$_} eq 'KO')
+    if ($mand{$_} eq $lang{InstallMissing})
     {
         $label2->set_markup("<span color='red' weight='bold'>".$lang{InstallMissing}."</span>");
         $mandMissing = 1;
@@ -437,7 +453,7 @@ foreach (sort keys %opt)
     my $label1 = new Gtk2::Label($_);
     my $label2 = new Gtk2::Label;
 
-    if ($opt{$_} eq 'KO')
+    if ($opt{$_} eq $lang{InstallMissing})
     {
         my $value;
         foreach my $module (@{$optModules->{$_}})
