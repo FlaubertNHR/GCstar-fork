@@ -71,6 +71,9 @@ Webseite, von der die Informationen stammen.',
 	'InstallOK' => 'OK',
 	'InstallMissing' => 'Fehlt',
 	'InstallMissingFor' => 'Fehlt für',
+    'InstallCleanDirectory' => 'Removing GCstar\'s files in directory: ',
+    'InstallCopyDirectory' => 'Copying files in directory: ',
+    'InstallCopyDesktop' => 'Copying desktop file in: ',
 
 #Update
     'UpdateUseProxy' => 'Proxy (drücken Sie Enter für keinen): ',

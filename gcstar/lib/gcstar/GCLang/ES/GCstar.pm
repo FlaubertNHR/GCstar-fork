@@ -72,6 +72,9 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'InstallOK' => 'OK',
         'InstallMissing' => 'No disponible',
         'InstallMissingFor' => 'No disponible por',
+        'InstallCleanDirectory' => 'Removing GCstar\'s files in directory: ',
+        'InstallCopyDirectory' => 'Copying files in directory: ',
+        'InstallCopyDesktop' => 'Copying desktop file in: ',
         
 #Update
         'UpdateUseProxy' => 'Proxy a usar (si no usa ninguno presione Enter): ',

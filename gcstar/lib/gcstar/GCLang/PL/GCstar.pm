@@ -72,6 +72,9 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'InstallOK' => 'OK',
         'InstallMissing' => 'Brak',
         'InstallMissingFor' => 'Brak',
+        'InstallCleanDirectory' => 'Removing GCstar\'s files in directory: ',
+        'InstallCopyDirectory' => 'Copying files in directory: ',
+        'InstallCopyDesktop' => 'Copying desktop file in: ',
 
 #Update
         'UpdateUseProxy' => 'Wybierz serwer proxy (naciśnij Enter aby pominąć): ', 

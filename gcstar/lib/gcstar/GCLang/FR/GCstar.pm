@@ -73,6 +73,9 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'InstallOK' => 'OK',
         'InstallMissing' => 'Manquant',
         'InstallMissingFor' => 'Manquant pour',
+        'InstallCleanDirectory' => 'Suppression des fichiers GCstar dans le répertoire : ',
+        'InstallCopyDirectory' => 'Copie des fichiers dans le répertoire : ',
+        'InstallCopyDesktop' => 'Copie du fichier de lancement (.desktop) dans le répertoire : ',
 
 #Update
         'UpdateUseProxy' => 'Proxy to use (just press enter if none): ',

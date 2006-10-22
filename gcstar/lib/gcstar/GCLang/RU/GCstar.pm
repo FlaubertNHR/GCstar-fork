@@ -72,6 +72,9 @@
         'InstallOK' => 'OK',
         'InstallMissing' => 'Отсутствует',
         'InstallMissingFor' => 'Отсутствует',
+        'InstallCleanDirectory' => 'Removing GCstar\'s files in directory: ',
+        'InstallCopyDirectory' => 'Copying files in directory: ',
+        'InstallCopyDesktop' => 'Copying desktop file in: ',
 
 #Update
         'UpdateUseProxy' => 'Использовать прокси-сервер (или просто нажмите Enter если не нужно): ',

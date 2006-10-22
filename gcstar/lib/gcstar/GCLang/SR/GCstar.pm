@@ -69,6 +69,9 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
     	'InstallOK' => 'OK',
     	'InstallMissing' => 'Nedostaju',
     	'InstallMissingFor' => 'Nedostaju',
+        'InstallCleanDirectory' => 'Removing GCstar\'s files in directory: ',
+        'InstallCopyDirectory' => 'Copying files in directory: ',
+        'InstallCopyDesktop' => 'Copying desktop file in: ',
 
 #Update
         'UpdateUseProxy' => 'Koristi proxy (pritisnite enter ako ih nema): ',

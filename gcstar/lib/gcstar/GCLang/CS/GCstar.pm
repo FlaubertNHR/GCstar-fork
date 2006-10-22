@@ -71,6 +71,9 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'InstallOK' => 'OK',
         'InstallMissing' => 'Chybí',
         'InstallMissingFor' => 'Chybí',
+        'InstallCleanDirectory' => 'Removing GCstar\'s files in directory: ',
+        'InstallCopyDirectory' => 'Copying files in directory: ',
+        'InstallCopyDesktop' => 'Copying desktop file in: ',
 
 #Update
         'UpdateUseProxy' => 'Použít Proxy (pokud není potřeba, stiskni enter): ',

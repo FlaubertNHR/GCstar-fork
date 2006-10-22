@@ -76,6 +76,9 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'InstallOK' => 'Tamam',
         'InstallMissing' => 'Eksik',
         'InstallMissingFor' => 'Eksikler',
+        'InstallCleanDirectory' => 'Removing GCstar\'s files in directory: ',
+        'InstallCopyDirectory' => 'Copying files in directory: ',
+        'InstallCopyDesktop' => 'Copying desktop file in: ',
 
 #Update
         'UpdateUseProxy' => 'Kullanılacak Proxy (emin değilseniz sadece entere basınız): ',
