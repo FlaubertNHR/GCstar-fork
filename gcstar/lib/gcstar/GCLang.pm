@@ -35,17 +35,33 @@ use GCUtils 'glob';
 our %langs;
 our @langsNames = ();
 
+sub loadLang
+{
+    my $lang = shift;
+    
+    eval "use GCLang::${lang}::GCstar";
+    my %tmpLang;
+    eval "%tmpLang = %GCLang::${lang}::lang";
+    $langs{$lang} = \%tmpLang;        
+}
+
 sub loadLangs
 {
-    return if $#langsNames > 0;
-    foreach (glob $ENV{GCS_LIB_DIR}.'/GCLang/*')
+    my $lang = shift;
+
+    return if $#langsNames >= 0;
+    if ($lang)
     {
-        next if /CVS/ || /pm$/;
-        my $lang = basename($_);
-        eval "use GCLang::${lang}::GCstar";
-        my %tmpLang;
-        eval "%tmpLang = %GCLang::${lang}::lang";
-        $langs{$lang} = \%tmpLang;
+        loadLang($lang);
+    }
+    else
+    {
+        foreach (glob $ENV{GCS_LIB_DIR}.'/GCLang/*')
+        {
+            next if /CVS/ || /pm$/;
+            my $lang = basename($_);
+            loadLang($lang);
+        }
     }
 
     foreach (keys %langs)
@@ -55,18 +71,49 @@ sub loadLangs
     @langsNames = sort @langsNames;
 }
 
-# TODO Make it working with GCstar
+sub loadPluginsLangs
+{
+    foreach (glob $ENV{GCS_LIB_DIR}.'/GCLang/*')
+    {
+        next if /CVS/ || /pm$/;
+        my $lang = basename($_);
+        foreach my $dir(glob $ENV{GCS_LIB_DIR}."/GCLang/$lang/*")
+        {
+            $dir = basename($dir);
+            foreach my $plugin(glob "$dir/*.pm")
+            {
+                my %tmpLang;
+                ($plugin = basename($plugin)) =~ s/\.pm$//;
+                eval "use GCLang::".$lang."::".$dir."::".$plugin."\n";
+                eval "%tmpLang = %GCLang::".$lang."::".$dir."::".$plugin."::lang";
+                foreach my $key(keys %tmpLang)
+                {
+                    $langs{$lang}->{$plugin.'::'.$key} = $tmpLang{$key};
+                }
+            }
+        }
+    }
+    
+}
+
 # Used to check languages (which translation are missing)
 # Usage: perl -e "use GCLang; GCLang::checkLangs"
 sub checkLangs
 {
-    my $ref = 'FR';
-    my $otherRef = 'EN';
-    my %results;
+    my @langsToCheck = @_;
+
+    my $ref = 'EN';
+    my $otherRef = 'FR';
     
+    loadLangs;
+    loadPluginsLangs;
+    
+    my @langsList = scalar @langsToCheck ? @langsToCheck : keys %langs;
+    
+    my %results;
     foreach (sort keys %{$langs{$ref}})
     {
-        foreach my $langName(keys %langs)
+        foreach my $langName(@langsList)
         {
             next if $langName eq $ref;
             if (! exists $langs{$langName}->{$_})
@@ -83,18 +130,33 @@ sub checkLangs
         }
     }
     
-    foreach (keys %results)
+    foreach (sort keys %results)
     {
         print "\n\nLang $_\n-------\n\n";
         print "Errors:\n\n";
         foreach my $value(@{$results{$_}{error}})
         {
-            print "'$value' => '",$langs{$otherRef}->{$value},"',\n";
+            next if $value =~ /^GC.*?::/;
+            print "$value => '",$langs{$ref}->{$value},"',\n";
         }
+        print "\n";
+        foreach my $value(@{$results{$_}{error}})
+        {
+            next if $value !~ /^GC.*?::/;
+            print "$value => '",$langs{$ref}->{$value},"',\n";
+        }
+        next if $ENV{GCS_ERRORS_ONLY} eq 'YES';
         print "\nWarnings:\n\n";
         foreach my $value(@{$results{$_}{warning}})
         {
-            print "'$value' => '",$langs{$_}->{$value},"',\n";
+            next if $value =~ /^GC.*?::/;
+            print "$value => '",$langs{$_}->{$value},"',\n";
+        }
+        print "\n";
+        foreach my $value(@{$results{$_}{warning}})
+        {
+            next if $value !~ /^GC.*?::/;
+            print "$value => '",$langs{$_}->{$value},"',\n";
         }
     }
 }

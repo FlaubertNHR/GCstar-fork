@@ -39,7 +39,7 @@ use Gtk2;
         my $class = ref($proto) || $proto;
         my $self  = {created => 0};
         
-        GCLang::loadLangs;
+        #GCLang::loadLangs;
         
         bless ($self, $class);
         $self->load($file, $main) if $file;
@@ -109,7 +109,7 @@ use Gtk2;
                 $self->{created} = 1;
             
                 my $tmpLang = $ENV{LANG};
-                $tmpLang =~ s/(..)_.*/\U$1\E/ if $tmpLang;
+                $tmpLang =~ s/(..)_?.*/\U$1\E/ if $tmpLang;
                 $tmpLang = $DEFAULT_LANG if ! $tmpLang;
             
                 print OPTIONS 'images='.$ENV{GCS_DATA_HOME}.'/images/
@@ -167,7 +167,12 @@ useTitleForPics=0
         }
                 
         close OPTIONS;
-        $self->lang($DEFAULT_LANG) if $main && (! exists $GCLang::langs{$self->lang});
+        GCLang::loadLangs($self->lang);
+        if ($main && (! exists $GCLang::langs{$self->lang}))
+        {
+            $self->lang($DEFAULT_LANG);
+            GCLang::loadLangs($self->lang);
+        }
     }
 
     sub getFullLang

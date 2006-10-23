@@ -2002,7 +2002,6 @@ use Gtk2;
             my @pics = glob($self->{pluginsPicturesDir}.'/*.png');
             $self->{hasPluginsPictures} = 1 if $#pics > 0;
         }
-
         $self->{lang} = $GCLang::langs{$self->{options}->lang};
 
         GCPlugins::loadPlugins;

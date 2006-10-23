@@ -85,6 +85,11 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'SplashDisplay' => 'Displaying Collection',
     	'SplashDone' => 'Spremno',
 
+#Import from GCfilms
+        'GCfilmsImportQuestion' => 'It seems you were using GCfilms before. What do you want to import from GCfilms to GCstar (it won\'t impact GCfilms if you still want to use it)?',
+        'GCfilmsImportOptions' => 'Settings',
+        'GCfilmsImportData' => 'Movies list',
+
 #Menus
     	'MenuFile' => '_Fajl',
     		'MenuNewList' => '_Nova Kolekcija',

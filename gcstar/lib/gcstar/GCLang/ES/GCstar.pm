@@ -396,6 +396,10 @@ http://le-spektre.org',
         'PanelLendedYes' => 'Prestada',
         'PanelLendedNo' => 'Disponible',
 
+        'CheckUndef' => 'Either',
+        'CheckYes' => 'Yes',
+        'CheckNo' => 'No',
+
         'ToolbarAll' => 'Ver todas',	
         'ToolbarAllTooltip' => 'Ver todas las películas',	
         'ToolbarGroupBy' => 'Group by',
