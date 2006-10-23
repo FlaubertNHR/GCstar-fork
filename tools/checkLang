@@ -1,0 +1,16 @@
+#!/usr/bin/perl
+
+use strict;
+
+use lib './gcstar/lib/gcstar/';
+use GCLang;
+
+$ENV{GCS_LIB_DIR} = './gcstar/lib/gcstar/';
+
+if ($ARGV[0] eq '--errors-only')
+{
+    $ENV{GCS_ERRORS_ONLY} = 'YES';
+    shift @ARGV;
+}
+
+GCLang::checkLangs(@ARGV);
