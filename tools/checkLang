@@ -2,10 +2,12 @@
 
 use strict;
 
-use lib './gcstar/lib/gcstar/';
+use constant GCSTAR_LIB_ROOT => './lib/gcstar/';
+
+use lib GCSTAR_LIB_ROOT;
 use GCLang;
 
-$ENV{GCS_LIB_DIR} = './gcstar/lib/gcstar/';
+$ENV{GCS_LIB_DIR} = GCSTAR_LIB_ROOT;
 
 if ($ARGV[0] eq '--errors-only')
 {
