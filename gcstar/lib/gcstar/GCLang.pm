@@ -79,16 +79,17 @@ sub loadPluginsLangs
         my $lang = basename($_);
         foreach my $dir(glob $ENV{GCS_LIB_DIR}."/GCLang/$lang/*")
         {
-            $dir = basename($dir);
+            next if /\.pm$/;
             foreach my $plugin(glob "$dir/*.pm")
             {
+                my $module = basename($dir);
                 my %tmpLang;
                 ($plugin = basename($plugin)) =~ s/\.pm$//;
-                eval "use GCLang::".$lang."::".$dir."::".$plugin."\n";
-                eval "%tmpLang = %GCLang::".$lang."::".$dir."::".$plugin."::lang";
+                eval "use GCLang::".$lang."::".$module."::".$plugin."\n";
+                eval "%tmpLang = %GCLang::".$lang."::".$module."::".$plugin."::lang";
                 foreach my $key(keys %tmpLang)
                 {
-                    $langs{$lang}->{$plugin.'::'.$key} = $tmpLang{$key};
+                    $langs{$lang}->{$module.'/'.$plugin."/ '".$key."'"} = $tmpLang{$key};
                 }
             }
         }
@@ -136,26 +137,26 @@ sub checkLangs
         print "Errors:\n\n";
         foreach my $value(@{$results{$_}{error}})
         {
-            next if $value =~ /^GC.*?::/;
-            print "$value => '",$langs{$ref}->{$value},"',\n";
+            next if $value =~ m|^GC.*?/|;
+            print "'$value' => '",$langs{$ref}->{$value},"',\n";
         }
         print "\n";
         foreach my $value(@{$results{$_}{error}})
         {
-            next if $value !~ /^GC.*?::/;
+            next if $value !~ m|^GC.*?/|;
             print "$value => '",$langs{$ref}->{$value},"',\n";
         }
         next if $ENV{GCS_ERRORS_ONLY} eq 'YES';
         print "\nWarnings:\n\n";
         foreach my $value(@{$results{$_}{warning}})
         {
-            next if $value =~ /^GC.*?::/;
-            print "$value => '",$langs{$_}->{$value},"',\n";
+            next if $value =~ m|^GC.*?/|;
+            print "'$value' => '",$langs{$_}->{$value},"',\n";
         }
         print "\n";
         foreach my $value(@{$results{$_}{warning}})
         {
-            next if $value !~ /^GC.*?::/;
+            next if $value !~ m|^GC.*?/|;
             print "$value => '",$langs{$_}->{$value},"',\n";
         }
     }

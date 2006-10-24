@@ -39,7 +39,7 @@ use Gtk2;
         my $class = ref($proto) || $proto;
         my $self  = {created => 0};
         
-        #GCLang::loadLangs;
+        GCLang::loadLangs;
         
         bless ($self, $class);
         $self->load($file, $main) if $file;
@@ -167,12 +167,8 @@ useTitleForPics=0
         }
                 
         close OPTIONS;
-        GCLang::loadLangs($self->lang);
-        if ($main && (! exists $GCLang::langs{$self->lang}))
-        {
-            $self->lang($DEFAULT_LANG);
-            GCLang::loadLangs($self->lang);
-        }
+        #GCLang::loadLangs($self->lang);
+        $self->lang($DEFAULT_LANG) if $main && (! exists $GCLang::langs{$self->lang});
     }
 
     sub getFullLang
