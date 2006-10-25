@@ -62,8 +62,8 @@
         Rank => 'Pořadí',
         Subtitles => 'Titulky',
 
-        PanelSeenYes => 'Viděl',
-        PanelSeenNo => 'Neviděl',
+        SeenYes => 'Shlédnuto',
+        SeenNo => 'Neshlédnuto',
 
         AgeUnrated => 'Nestanoven',
         AgeAll => 'Pro všechny',
