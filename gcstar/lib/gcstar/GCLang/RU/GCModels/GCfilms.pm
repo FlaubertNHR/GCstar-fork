@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Movies collection',
+        CollectionDescription => 'Коллекция фильмов',
         Items => 'Фильмы',
         NewItem => 'Новый фильм',
     
@@ -53,19 +53,19 @@
         Number => '# носителей',
         Rating => 'Рейтинг',
         Format => 'Носитель',
-        Url => 'Web',
+        Url => 'ВЭБ',
         Place => 'Размещение',
         Audio => 'Аудио',
         Video => 'Видео формат',
         Trailer => 'Видео файл',
         Serie => 'Коллеция',
-        Rank => 'Rank',
+        Rank => 'Ранг',
         Subtitles => 'Субтитры',
 
         SeenYes => 'Смотрел',
         SeenNo => 'Не смотрел',
 
-        AgeUnrated => 'Unbewertet',
+        AgeUnrated => 'Без ограничений',
         AgeAll => 'Для _Любого возраста',
         AgeParent => 'Под присмотром родителей',
 
@@ -80,7 +80,7 @@
 
         FilterAudienceAge => 'Возраст аудитории:',
         FilterSeenNo => 'Нет',
-        FilterSeenYes => '_Already Viewed',
+        FilterSeenYes => '_Уже просмотрено',
         FilterRatingSelect => 'По Крайней мере...',
      );
 }
