@@ -55,8 +55,8 @@
         Screenshot1 => 'Первый снимок',
         Screenshot2 => 'Второй снимок',
         Url => 'ВЭБ страница',
-        Unlockables => 'Unlockables',
-        Unlockable => 'Unlockable',
+        Unlockables => 'Бонусы',
+        Unlockable => 'Бонусы',
         Howto => 'How to unlock',
 
         General => 'Общее',
