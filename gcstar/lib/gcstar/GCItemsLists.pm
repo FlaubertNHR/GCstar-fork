@@ -534,7 +534,6 @@ use strict;
     sub getFromCache
     {
         my ($self, $info) = @_;
-        
         if (($info->{$self->{idField}} == '') || 
             (! $self->{cache}->{$info->{$self->{idField}}}))
         {
@@ -632,13 +631,12 @@ use strict;
         #$self->select($number);
 
         #Reload needed
-        return (1, $number - 1);
+        return (1, ($number < (scalar(@{$self->{boxes}}) - 1) ? $number : ($number - 1)));
     }
         
     sub select
     {
         my ($self, $idx, $id, $init) = @_;
-
         $idx = 0 if $idx == -1;
         my @boxes = @{$self->{boxes}};
 
@@ -698,8 +696,8 @@ use strict;
         #To ease comparison, do some modifications.
         #empty borrower is equivalent to 'none'.
 
-        $previous->{$self->{borrowerField}} = '' if $previous->{$self->{borrowerField}} eq 'none';
-        $new->{$self->{borrowerField}} = '' if $new->{$self->{borrowerField}} eq 'none';
+        $previous->{$self->{borrowerField}} = 'none' if $previous->{$self->{borrowerField}} eq '';
+        $new->{$self->{borrowerField}} = 'none' if $new->{$self->{borrowerField}} eq '';
         $self->{tooltips}->set_tip($self->{boxes}->[$self->{current}], $self->{parent}->transformTitle($new->{$self->{titleField}}), '')
             if ($new->{$self->{titleField}} ne $previous->{$self->{titleField}});
         return 0 if ($previous->{$self->{coverField}} eq $new->{$self->{coverField}}) && ($previous->{$self->{borrowerField}} eq $new->{$self->{borrowerField}});
@@ -1457,25 +1455,6 @@ use strict;
         return 0;
     }
 
-    sub compareItems
-    {
-        my ($self, $a, $b) = @_;
-
-        my $result;
-        use locale;
-
-        return 1 if ($self->{generateMaster});
-        if ($self->{isRankNumeric})
-        {
-            $result = $a <=> $b;
-        }
-        else
-        {
-            $result = $a cmp $b;
-        }
-        return $result;
-    }
-
     sub addToWaiting
     {
         my ($self, $data, $collection, $rank) = @_;
@@ -1502,7 +1481,9 @@ use strict;
             my @waitings;
             sub compare
             {
-                return $self->compareItems($a, $b);
+                use locale;
+                return 1 if ($self->{generateMaster});
+                return ($self->{isRankNumeric} ? ($a <=> $b) : ($a cmp $b));
             }
             foreach my $childRank(sort compare keys %{$self->{waiting}->{$collection}})
             {

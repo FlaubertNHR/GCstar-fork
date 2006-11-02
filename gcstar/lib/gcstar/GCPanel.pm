@@ -1212,20 +1212,16 @@ use strict;
     
     sub AUTOLOAD
     {
-        my $self = shift;
-        my $name = our $AUTOLOAD;
-        return if $name =~ /::DESTROY$/;
-        $name =~ s/.*?::(.*)/$1/;
+        return if our $AUTOLOAD =~ /::DESTROY$/;
+        (my $name = $AUTOLOAD) =~ s/.*?::(.*)/$1/;
         return if !$name;
-        if (scalar @_)
-        {
-            my $text = shift;
-            $self->{$name}->setValue($text);
-        }
-        else
-        {
+        no strict 'refs';
+        *{$AUTOLOAD} = sub {
+            my $self = shift;
+            ($self->{$name}->setValue(shift), return) if scalar @_;
             return $self->{$name}->getValue;
-        }
+        };
+        goto &{$AUTOLOAD};
     }
 }
 
