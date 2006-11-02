@@ -321,6 +321,7 @@ sub getMailers
         }
         my $xs = XML::Simple->new;
         my $xmlData = $xs->XMLout($mailers,
+                                  XMLDecl => '<?xml version="1.0" encoding="UTF-8"?>',
                                   RootName => 'mailers'
                                  );
         open MAILERS, '>'.$ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile";

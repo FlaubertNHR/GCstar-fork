@@ -42,6 +42,7 @@ our $initDefault = 'DefaultNewItem';
     {
         my ($self, $file) = @_;
         open XML, $file;
+        binmode(XML, ':utf8');
         $self->{xmlString} = do {local $/; <XML>};
         $self->loadFromString;
         close XML;
@@ -143,6 +144,8 @@ our $initDefault = 'DefaultNewItem';
             return 0;
         }
         binmode(DATA, ':utf8');
+        print DATA '<?xml version="1.0" encoding="UTF-8"?>
+';
         print DATA $self->toString('collection', 1);
         close DATA;
         $self->{isInline} = 0;

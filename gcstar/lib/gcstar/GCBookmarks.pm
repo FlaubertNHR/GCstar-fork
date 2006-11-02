@@ -70,6 +70,7 @@ use strict;
         $self->{bookmarks} = $bookmarks;
         my $xs = XML::Simple->new;
         my $xmlString = $xs->XMLout($bookmarks,
+                                    XMLDecl => '<?xml version="1.0" encoding="UTF-8"?>',
                                     RootName => 'bookmarks');
         open BOOKMARKS, '>'.$ENV{GCS_CONFIG_HOME}."/$bookmarksFile";
         binmode(BOOKMARKS, ':utf8');
