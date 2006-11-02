@@ -1,7 +1,7 @@
 Name:           gcstar
 Version:        0.5.0
-Release:        1%{?dist}
-Summary:        Collection manager
+Release:        4%{?dist}
+Summary:        Personal collections manager
 
 Group:          Applications/Databases
 License:        GPL
@@ -12,10 +12,8 @@ BuildArch:      noarch
 
 BuildRequires:    desktop-file-utils
 Requires:         perl-Gtk2
-Requires(post):   desktop-file-utils, shared-mime-info
-Requires(postun): desktop-file-utils, shared-mime-info
 
-%define desktop_vendor gna
+%define desktop_vendor fedora
 
 %description
 GCstar is an application for managing your personal collections.
@@ -25,7 +23,7 @@ the collection type. And also who you've lent your them to. You
 may also search and filter your collection by criteria.
 
 %prep
-%setup -n gcstar
+%setup -q -n gcstar
 
 
 %build
@@ -48,9 +46,9 @@ gzip %{buildroot}%{_mandir}/man1/gcstar.1
 [Desktop Entry]
 Name=GCstar
 Comment=Manage your collections
-GenericName=Collection manager
+GenericName=Personal collections manager
 Exec=gcstar
-Icon=%{_datadir}/gcstar/icons/gcstar.png
+Icon=%{_datadir}/gcstar/icons/gcstar_64x64.png
 Terminal=false
 Type=Application
 MimeType=application/x-gcstar
@@ -101,5 +99,13 @@ update-mime-database %{_datadir}/mime &> /dev/null || :
 %{_datadir}/mime/packages/%{name}.xml
 
 %changelog
-* Mon Apr 25 2006 Tian <tian@c-sait.net> - 0.4-1
+* Sat Oct 28 2006 Tian <tian@c-sait.net> - 0.5.0-4
+  - Re-creation of the module because of a problem with previous import
+* Sun Oct 22 2006 Tian <tian@c-sait.net> - 0.5.0-3
+  - Restored BuildRequires
+* Sat Oct 21 2006 Tian <tian@c-sait.net> - 0.5.0-2
+  - Changed desktop vendor
+  - Removed desktop-file-utils and shared-mime-info from required
+  - Fixed icon path in desktop file
+* Sat Oct 21 2006 Tian <tian@c-sait.net> - 0.5.0-1
   - First Fedora Extras version.
