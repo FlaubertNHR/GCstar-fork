@@ -37,6 +37,7 @@ our $initDefault = 'DefaultNewItem';
     package GCModelLoader;
 
     use XML::Simple;
+    $XML::Simple::PREFERRED_PARSER='XML::Parser';
 
     sub load
     {
