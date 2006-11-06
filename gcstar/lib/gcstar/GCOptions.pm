@@ -196,6 +196,7 @@ useTitleForPics=0
 		my $value;
         while (($key,$value) = each(%options))
         {
+            next if !$key;
             $line = $key.'='.$value;
             print OPTIONS "$line\n";            
         }

@@ -699,7 +699,7 @@ use Gtk2;
         if ($self->{items}->load($filename, $self, 1))
         {
             $self->addFileHistory($filename);
-            $self->{options}->file($filename);
+            $self->setFile($filename);
             $self->{options}->save;
             $self->selectFirst;
             $self->setTitle(basename($filename), $self->{items}->{information}->{name});
@@ -770,7 +770,8 @@ use Gtk2;
         }
 
         $self->{items}->clearList;
-        $self->{options}->file('');
+        $self->setFile('');
+        $self->{menubar}->setAddBookmarkActive(0);
         $self->setTitle('');
     }
 
@@ -789,7 +790,7 @@ use Gtk2;
                 my $filename = $fileDialog->get_filename;
                 $self->addFileHistory($filename);
                 my $previousFile = $self->{options}->file;
-                $self->{options}->file($filename);
+                $self->setFile($filename);
                 if ($self->saveList())
                 {
                     $self->{options}->save;
@@ -798,7 +799,7 @@ use Gtk2;
                 }
                 else
                 {
-                    $self->{options}->file($previousFile);
+                    $self->setFile($previousFile);
                 }            
     		}
     		last if ($response ne 'ok')
@@ -1042,6 +1043,14 @@ use Gtk2;
         return $error;
     }
 
+    sub setFile
+    {
+        my ($self, $filename) = @_;
+        
+        $self->{options}->file($filename);
+        $self->{menubar}->setAddBookmarkActive($filename ne '');
+    }
+    
     sub setFileName
     {
         my ($self, $file) = @_;

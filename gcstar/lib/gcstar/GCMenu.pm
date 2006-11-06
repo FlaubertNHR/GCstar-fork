@@ -109,6 +109,7 @@ use strict;
         {
             $self->addBookmarksDir($sub, $parent);
         }
+        return if !$dir->{file};
         foreach my $file(@{$dir->{file}})
         {
             $self->addBookmark($file, $parent);
@@ -451,6 +452,12 @@ use strict;
         $self->{savedb}->set_sensitive($value);
     }
     
+    sub setAddBookmarkActive
+    {
+        my ($self, $value) = @_;
+        $self->{addBookmark}->set_sensitive($value);
+    }
+    
     sub setCollectionLock
     {
         my ($self, $value) = @_;
@@ -720,11 +727,11 @@ use strict;
         $self->{menuBookmarks} = Gtk2::Menu->new();
         my $bto = Gtk2::TearoffMenuItem->new();
         $self->{menuBookmarks}->append($bto);
-        my $addBookmark = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksAdd});
-        $addBookmark->signal_connect('activate' , sub {
+        $self->{addBookmark} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksAdd});
+        $self->{addBookmark}->signal_connect('activate' , sub {
             $self->{parent}->addBookmark;
         });
-        $self->{menuBookmarks}->append($addBookmark);
+        $self->{menuBookmarks}->append($self->{addBookmark});
 
         my $editBookmark = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksEdit});
         $editBookmark->signal_connect('activate' , sub {
