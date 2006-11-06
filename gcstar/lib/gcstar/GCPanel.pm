@@ -823,27 +823,68 @@ use strict;
         return $value;
     }
 
+#    sub AUTOLOAD
+#    {
+#        my $self = shift;
+#        my $name = our $AUTOLOAD;
+#        return if $name =~ /::DESTROY$/;
+#        $name =~ s/.*?::(.*)/$1/;
+#        if (scalar @_)
+#        {
+#            my $text = shift;
+#            $self->{$name.'Value'} = $text;
+#
+#            if (my $func = $self->{prepare}->{$name}->{func})
+#            {
+#                $text = $self->$func($text, $self->{prepare}->{$name}->{extra});
+#            }
+#            $text = ' ' if ! defined $text;
+#            if ($self->{displayedValues}->{$name})
+#            {
+#                $text = $self->{model}->getDisplayedValue($self->{displayedValues}->{$name}, $text);
+#            }
+#            
+#            if ($self->{$name})
+#            {
+#                if ($self->{$name}->acceptMarkup)
+#                {
+#                    $self->{$name}->setMarkup("<span ".
+#                                              $self->{styles}->{$self->{style}->{$name}}->{style}.
+#                                              ">".$text.'</span>');
+#                }
+#                else
+#                {
+#                    $self->{$name}->setValue($text);
+#                }
+#            }
+#        }
+#        else
+#        {
+#            return $self->{$name.'Value'};
+#        }
+#    }
+
+
     sub AUTOLOAD
     {
-        my $self = shift;
-        my $name = our $AUTOLOAD;
-        return if $name =~ /::DESTROY$/;
-        $name =~ s/.*?::(.*)/$1/;
-        if (scalar @_)
-        {
+        return if our $AUTOLOAD =~ /::DESTROY$/;
+        (my $name = $AUTOLOAD) =~ s/.*?::(.*)/$1/;
+        return if !$name;
+        no strict 'refs';
+        
+        *{$AUTOLOAD} = sub {
+            my $self = shift;
+            return $self->{$name.'Value'}
+                if !(scalar @_);
             my $text = shift;
             $self->{$name.'Value'} = $text;
-
             if (my $func = $self->{prepare}->{$name}->{func})
             {
                 $text = $self->$func($text, $self->{prepare}->{$name}->{extra});
             }
             $text = ' ' if ! defined $text;
-            if ($self->{displayedValues}->{$name})
-            {
-                $text = $self->{model}->getDisplayedValue($self->{displayedValues}->{$name}, $text);
-            }
-            
+            $text = $self->{model}->getDisplayedValue($self->{displayedValues}->{$name}, $text)
+                if ($self->{displayedValues}->{$name});
             if ($self->{$name})
             {
                 if ($self->{$name}->acceptMarkup)
@@ -857,11 +898,8 @@ use strict;
                     $self->{$name}->setValue($text);
                 }
             }
-        }
-        else
-        {
-            return $self->{$name.'Value'};
-        }
+        };
+        goto &{$AUTOLOAD};
     }
 }
 
@@ -1218,8 +1256,9 @@ use strict;
         no strict 'refs';
         *{$AUTOLOAD} = sub {
             my $self = shift;
-            ($self->{$name}->setValue(shift), return) if scalar @_;
-            return $self->{$name}->getValue;
+            return $self->{$name}->getValue
+                if !(scalar @_);
+            ($self->{$name}->setValue(shift), return);
         };
         goto &{$AUTOLOAD};
     }
