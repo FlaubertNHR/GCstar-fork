@@ -94,7 +94,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'GCfilmsImportData' => 'Listado de películas',
 
 #Menus
-        'MenuFile' => '_Películas',	
+        'MenuFile' => '_Archivo',	
             'MenuNewList' => '_Nueva lista de películas',	
             'MenuHistory' => '_Ficheros abiertos recientemente',
             'MenuLend' => '_Ver películas prestadas',	
