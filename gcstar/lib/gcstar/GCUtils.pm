@@ -85,6 +85,7 @@ sub listNameToNumber
     return 1 if $value =~ /single/;
     return 2 if $value =~ /double/;
     return 3 if $value =~ /triple/;
+    return 4 if $value =~ /quadruple/;
     return 0;
 }
 
@@ -162,7 +163,29 @@ sub listToXml
             return $value;
         }
     }
-    
+
+    sub otherList
+    {
+        my $value = shift;
+        if (ref($value) eq 'HASH')
+        {
+            my $string = '';
+            foreach my $line(@{$value->{line}})
+            {
+                $string .= $_.'|' foreach (@{$_->{col}});
+                $string .= ', ';
+            }
+            $string =~ s/, $//;
+            return $string;
+        }
+        else
+        {
+            $value =~ s/,([^ ])/, $1/g;
+            $value =~ s/(, ?)*$//;
+            return $value;
+        }
+    }
+
     sub multipleList
     {
         my ($value, $number) = @_;

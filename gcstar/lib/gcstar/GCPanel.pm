@@ -456,6 +456,15 @@ use strict;
                 });
                 push @{$self->{dependencies}->{$_->{for}}}, $widget;
             }
+            elsif ($_->{type} eq 'extractor')
+            {
+                $widget = Gtk2::Button->new($parent->{lang}->{ExtractButton});
+                my $valueWidget = $self->{$_->{for}};
+                $widget->signal_connect('clicked' => sub {
+                    $self->{parent}->extractInfo($valueWidget->getValue, $self);
+                });
+                push @{$self->{dependencies}->{$_->{for}}}, $widget;
+            }
             elsif ($_->{type} eq 'line')
             {
                 $widget = new Gtk2::HBox(0,0);
@@ -954,10 +963,10 @@ use strict;
         $self->{mainBox}->set_border_width($self->{margin});
 
         #$self->deactivate if ($readonly ||  $parent->{options}->lockPanel);
-        $self->{trailerExtract} = Gtk2::Button->new($parent->{lang}->{ExtractButton});
-        $self->{trailerExtract}->signal_connect('clicked' => sub {
-            $self->{parent}->extractInfo($self->{trailer}->get_text, $self);
-        });
+#        $self->{trailerExtract} = Gtk2::Button->new($parent->{lang}->{ExtractButton});
+#        $self->{trailerExtract}->signal_connect('clicked' => sub {
+#            $self->{parent}->extractInfo($self->{trailer}->get_text, $self);
+#        });
        
         $self->set_name('GCItemFrame');
 

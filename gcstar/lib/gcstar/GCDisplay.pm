@@ -197,6 +197,7 @@ my $firstYear = 1895;
                             : ($fieldType eq 'number') ? 'noNullNumber'
                             : ($fieldType eq 'single list') ? 'singleList'
                             : ($fieldType eq 'double list') ? 'doubleList'
+                            : ($fieldType eq 'triple list') ? 'otherList'
                             : ($fieldType =~ /list$/o) ? 'singleList'
                             : '';
             }

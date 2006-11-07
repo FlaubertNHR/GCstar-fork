@@ -1490,9 +1490,12 @@ use Gtk2;
     {
         my ($self, $file, $panel) = @_;
         
-        my $infoExtractor = new GCVideoInfo($file);
-        $self->getDialog('Extract')->setInfo($infoExtractor->getInfo, $panel);
-        $self->getDialog('Extract')->show;
+        my $infoExtractor = $self->{model}->getExtracter($self, $file, $panel);
+        #$self->getDialog('Extract')->setInfo($infoExtractor->getInfo, $panel);
+        #$self->getDialog('Extract')->show;
+        my $dialog = new GCExtractDialog($self, $self->{model}, $infoExtractor);
+        $dialog->setInfo($infoExtractor, $panel);
+        $dialog->show;
     }
 
     sub setStatus

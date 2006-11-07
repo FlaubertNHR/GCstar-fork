@@ -821,6 +821,13 @@ our $initDefault = 'DefaultNewItem';
         return $id;
     }
 
+    sub getDisplayedLabel
+    {
+        my ($self, $field) = @_;
+
+        return $self->getDisplayedText($self->{fieldsInfo}->{$field}->{label});
+    }
+
     sub getDisplayedValue
     {
         my ($self, $values, $value) = @_;
@@ -960,6 +967,19 @@ our $initDefault = 'DefaultNewItem';
         my ($self, $pluginName) = @_;
         
         return $GCPlugins::pluginsMap{$self->getName}->{$pluginName};
+    }
+
+    sub getExtracter
+    {
+        my $self = shift;
+        return $self->{extracter} if exists $self->{extracter};
+        return 0 if $self->isPersonal;
+        my $extracter;
+        eval 'use GCExtract::'.$self->getName;
+        my $extracterName = 'GCExtract::'.$self->getName.'Extracter';
+        $extracter = new $extracterName(@_);
+        $self->{extracter} = ($extracter->{errors} ? 0 : $extracter);
+        return $self->{extracter};
     }
 
     sub new
