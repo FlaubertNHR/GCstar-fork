@@ -82,6 +82,8 @@
         FilterSeenNo => 'Нет',
         FilterSeenYes => '_Уже просмотрено',
         FilterRatingSelect => 'По Крайней мере...',
+
+        ExtractSize => 'Размер',
      );
 }
 

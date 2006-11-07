@@ -329,10 +329,6 @@ http://le-spektre.org',
 
         'ExtractButton' => 'Informace',
         'ExtractTitle' => 'Informace o video souboru',
-        'ExtractSize' => 'Velikost',
-        'ExtractLength' => 'Délka (v minutách)',
-        'ExtractType' => 'Video formát',
-        'ExtractAudioEncoding' => 'Audio formát',
         'ExtractImport' => 'Použít hodnoty',
 
         'FieldsListOpen' => 'Nahrát seznam polí ze souboru',

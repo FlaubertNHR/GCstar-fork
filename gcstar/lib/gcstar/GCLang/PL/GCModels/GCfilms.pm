@@ -80,6 +80,8 @@
         FilterAudienceAge => 'Widownia',
         FilterSeenNo => 'Nie oglądane',
         FilterRatingSelect => 'Notowanie Większe od...',
+
+        ExtractSize => 'Rozmiar',
      );
 }
 

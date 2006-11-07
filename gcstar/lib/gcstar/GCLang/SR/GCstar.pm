@@ -327,10 +327,6 @@ http://le-spektre.org',
 
         'ExtractButton' => 'Informacije',
         'ExtractTitle' => 'Informacije o video fajlu',
-        'ExtractSize' => 'Veličina',
-        'ExtractLength' => 'Trajanje (minuta)',
-        'ExtractType' => 'Video format',
-        'ExtractAudioEncoding' => 'Audio format',
         'ExtractImport' => 'Koristi vrednosti',
 
         'FieldsListOpen' => 'Load a fields list from a file',

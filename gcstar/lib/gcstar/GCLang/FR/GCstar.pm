@@ -332,10 +332,6 @@ http://le-spektre.org',
 
         'ExtractButton' => 'Informations',
         'ExtractTitle' => 'Informations du fichier vidéo',
-        'ExtractSize' => 'Dimensions',
-        'ExtractLength' => 'Durée (minutes)',
-        'ExtractType' => 'Format vidéo',
-        'ExtractAudioEncoding' => 'Format audio',
         'ExtractImport' => 'Utiliser les valeurs',
 
         'FieldsListOpen' => 'Charger une liste de champs depuis un fichier',

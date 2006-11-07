@@ -81,6 +81,8 @@
         FilterSeenNo => 'Noch _nicht gesehen',
         FilterSeenYes => 'Bereits _gesehen',
         FilterRatingSelect => 'Bewertung _mindestens...',
+
+        ExtractSize => 'Größe',
      );
 }
 

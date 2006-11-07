@@ -118,7 +118,7 @@ use Gtk2;
     
     sub new
     {
-        my ($proto, $parent, $fileName, $panel) = @_;
+        my ($proto, $parent, $fileName, $panel, $model) = @_;
         my $class = ref($proto) || $proto;
         
         my $fileSize = -s $fileName;
@@ -126,7 +126,8 @@ use Gtk2;
         my $self = {fileName => $fileName,
                     fileSize => $fileSize,
                     parent => $parent,
-                    panel => $panel};
+                    panel => $panel,
+                    model => $model};
         
         bless($self, $class);
         

@@ -81,6 +81,8 @@
         FilterSeenNo => '_Non visto',
         FilterSeenYes => '_Already Viewed',
         FilterRatingSelect => 'Valutazione maggiore di...',
+
+        ExtractSize => 'Size',
      );
 }
 

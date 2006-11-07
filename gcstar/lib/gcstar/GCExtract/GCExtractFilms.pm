@@ -447,7 +447,7 @@ use GCExtract;
             my $comment = $self->{panel}->comment;
             $comment .= "\n" if $comment && ($comment !~ /\n$/m);
             $result->{comment}->{displayed} = 
-                $self->{parent}->{lang}->{ExtractSize}.$self->{parent}->{lang}->{Separator}.
+                $self->{model}->getDisplayedText('ExtractSize').$self->{parent}->{lang}->{Separator}.
                 $info->{width}.'*'.$info->{height};
             $result->{comment}->{value} = $comment . $result->{comment}->{displayed};
         }

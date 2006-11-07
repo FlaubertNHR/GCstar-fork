@@ -81,6 +81,8 @@
         FilterSeenNo => '_Nevizionat',
         FilterSeenYes => '_Already Viewed',
         FilterRatingSelect => 'Evaluat la cel _puţin...',
+
+        ExtractSize => 'Mărime',
      );
 }
 

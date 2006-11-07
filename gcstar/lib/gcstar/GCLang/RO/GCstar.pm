@@ -330,10 +330,6 @@ http://le-spektre.org',
 
         'ExtractButton' => 'Informaţii',
         'ExtractTitle' => 'Informaţii fişier video',
-        'ExtractSize' => 'Mărime',
-        'ExtractLength' => 'Durată (minute)',
-        'ExtractType' => 'Format video',
-        'ExtractAudioEncoding' => 'Format audio',
         'ExtractImport' => 'Foloseşte valorile',
 
         'FieldsListOpen' => 'Load a fields list from a file',

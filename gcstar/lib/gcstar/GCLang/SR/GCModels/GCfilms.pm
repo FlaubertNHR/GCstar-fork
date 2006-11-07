@@ -81,6 +81,8 @@
         FilterSeenNo => '_Negledani',
         FilterSeenYes => '_Already Viewed',
         FilterRatingSelect => 'Ocena _Najmanje...',
+
+        ExtractSize => 'Veličina',
      );
 }
 

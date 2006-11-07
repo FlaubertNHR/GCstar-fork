@@ -329,11 +329,7 @@ http://le-spektre.org',
 		'DetailedOptionsMasterOrdered' => 'Determined by',
 
         'ExtractButton' => 'Information',
-        'ExtractTitle' => 'Video file information',
-        'ExtractSize' => 'Size',
-        'ExtractLength' => 'Runtime (minutes)',
-        'ExtractType' => 'Video format',
-        'ExtractAudioEncoding' => 'Audio format',
+        'ExtractTitle' => 'File information',
         'ExtractImport' => 'Use values',
 
         'FieldsListOpen' => 'Load a fields list from a file',

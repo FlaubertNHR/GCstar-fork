@@ -1490,7 +1490,7 @@ use Gtk2;
     {
         my ($self, $file, $panel) = @_;
         
-        my $infoExtractor = $self->{model}->getExtracter($self, $file, $panel);
+        my $infoExtractor = $self->{model}->getExtracter($self, $file, $panel, $self->{model});
         #$self->getDialog('Extract')->setInfo($infoExtractor->getInfo, $panel);
         #$self->getDialog('Extract')->show;
         my $dialog = new GCExtractDialog($self, $self->{model}, $infoExtractor);

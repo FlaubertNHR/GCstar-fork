@@ -81,6 +81,8 @@
         FilterSeenNo => 'Films _non vus',
         FilterSeenYes => 'Films _déjà vus',
         FilterRatingSelect => 'Notes au moins égales à...',
+
+        ExtractSize => 'Dimensions',
      );
 }
 

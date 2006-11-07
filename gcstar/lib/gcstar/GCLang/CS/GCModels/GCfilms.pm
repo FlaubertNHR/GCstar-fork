@@ -81,6 +81,8 @@
         FilterSeenNo => '_Neshlédnuté filmy',
         FilterSeenYes => '_Shlédnuté filmy',
         FilterRatingSelect => '_Hodnocení minimálně...',
+
+        ExtractSize => 'Velikost',
      );
 }
 

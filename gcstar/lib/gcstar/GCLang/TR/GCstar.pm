@@ -334,10 +334,6 @@ http://le-spektre.org\'a aittir.',
 
         'ExtractButton' => 'Bilgi',
         'ExtractTitle' => 'Video Bilgisi',
-        'ExtractSize' => 'Boyut',
-        'ExtractLength' => 'Süre (dakika)',
-        'ExtractType' => 'Video formatı',
-        'ExtractAudioEncoding' => 'Ses formatı',
         'ExtractImport' => 'Bu değerleri kullan',
 
         'FieldsListOpen' => 'Load a fields list from a file',

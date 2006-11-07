@@ -458,7 +458,7 @@ use strict;
             }
             elsif ($_->{type} eq 'extractor')
             {
-                $widget = Gtk2::Button->new($parent->{lang}->{ExtractButton});
+                $widget = Gtk2::Button->new($self->{parent}->{lang}->{ExtractButton});
                 my $valueWidget = $self->{$_->{for}};
                 $widget->signal_connect('clicked' => sub {
                     $self->{parent}->extractInfo($valueWidget->getValue, $self);

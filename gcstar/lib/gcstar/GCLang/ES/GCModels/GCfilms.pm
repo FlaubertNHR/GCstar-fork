@@ -82,6 +82,8 @@
         FilterSeenNo => 'Películas no vistas',
         FilterSeenYes => '_Ya vista',
         FilterRatingSelect => 'Puntuación al _menos...',
+
+        ExtractSize => 'Tamaño',
      );
 }
 

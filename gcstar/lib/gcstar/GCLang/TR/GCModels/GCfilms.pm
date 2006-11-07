@@ -81,6 +81,8 @@
         FilterSeenNo => 'İzlen_medi',
         FilterSeenYes => 'İ_zlendi',
         FilterRatingSelect => '_Puanı En Az...',
+
+        ExtractSize => 'Boyut',
      );
 }
 
