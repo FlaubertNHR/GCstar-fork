@@ -362,7 +362,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     
         my @files = glob $ENV{GCS_LIB_DIR}.'/*.pm';
         
-        for my $component('GCPlugins', 'GCExport', 'GCImport')
+        for my $component('GCPlugins', 'GCExport', 'GCImport', 'GCExtract')
         {
             foreach (glob $ENV{GCS_LIB_DIR}."/$component/*")
             {

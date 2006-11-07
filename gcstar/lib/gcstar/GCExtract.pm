@@ -41,8 +41,8 @@ use Gtk2;
             {
                 $self->{info}->{$_} = ''
                     if (! $self->{$_.'Cb'}->get_active);
-                $self->{panel}->$_($self->{info}->{$_})
-                    if $self->{info}->{$_};
+                $self->{panel}->$_($self->{info}->{$_}->{value})
+                    if $self->{info}->{$_}->{value};
             }
         }
         $self->hide;
@@ -58,7 +58,7 @@ use Gtk2;
             next if ! $self->{$_};
             if ($info->{$_})
             {
-                $self->{$_}->set_text($info->{$_});
+                $self->{$_}->set_text($info->{$_}->{displayed});
                 $self->{$_}->set_selectable(1);
             }
             else
