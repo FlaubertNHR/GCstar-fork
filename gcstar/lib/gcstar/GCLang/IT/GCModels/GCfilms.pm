@@ -36,8 +36,8 @@
         NewItem => 'Nuovo film',
     
     
-        Id => 'Id',Titolo
-        Title => 'Title',
+        Id => 'Id',
+        Title => 'Titolo',
         Date => 'Data',
         Time => 'Dureta',
         Director => 'Regista',

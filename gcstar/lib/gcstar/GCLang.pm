@@ -89,7 +89,7 @@ sub loadPluginsLangs
                 eval "%tmpLang = %GCLang::".$lang."::".$module."::".$plugin."::lang";
                 foreach my $key(keys %tmpLang)
                 {
-                    $langs{$lang}->{$module.'/'.$plugin."/ '".$key."'"} = $tmpLang{$key};
+                    $langs{$lang}->{$module.'/'.$plugin.".pm '".$key."'"} = $tmpLang{$key};
                 }
             }
         }
