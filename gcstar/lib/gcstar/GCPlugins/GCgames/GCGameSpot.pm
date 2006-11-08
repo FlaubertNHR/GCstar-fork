@@ -312,7 +312,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getItemUrl
     {
 		my ($self, $url) = @_;
-		
+
         return 'http://www.gamespot.com' . $url;
     }
 
