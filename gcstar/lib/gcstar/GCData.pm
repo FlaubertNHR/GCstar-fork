@@ -85,6 +85,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     sub updateCurrent
     {
         my $self = shift;
+
         return if $self->{currentItem} == -1;
         my $oldSortValue = $self->{itemArray}[$self->{currentItem}]->{$self->{currentSortField}};
 

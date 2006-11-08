@@ -207,7 +207,7 @@
 							</item>
 						</item>
 					</item>
-					<item type="box">
+					<item type="box" expand="true">
 						<item type="label" for="description"/>
 						<item type="value" for="description" expand="true"/>
 					</item>

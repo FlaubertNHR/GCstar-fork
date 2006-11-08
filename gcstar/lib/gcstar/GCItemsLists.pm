@@ -1116,6 +1116,7 @@ use strict;
                 }
             }
             $self->select($origIdx);
+            $self->{parent}->markAsUpdated;
             #$context->abort($time);
             #return 1;
         }

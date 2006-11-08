@@ -150,7 +150,6 @@ use strict;
     {
         my ($self, $show, $hasToShow) = @_;
         return if ! $self->initShow($show, $hasToShow);
-        GCUtils::printStack;
         my %parentsToHide;
         foreach (keys %{$show})
         {
