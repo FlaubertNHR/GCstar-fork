@@ -1093,6 +1093,7 @@ use strict;
         }
         $self->{list}->unset_rows_drag_source;
         $self->{list}->unset_rows_drag_dest;
+        $self->{list}->set_reorderable(1);
         #($self->{list}->get_column(0)->get_cell_renderers)[0]->set('wrap-mode' => 'word');
 
         for $i (0..($number - 1))
