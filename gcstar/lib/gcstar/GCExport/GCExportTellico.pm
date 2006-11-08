@@ -32,9 +32,6 @@ use GCExport::GCExportBase;
     use base qw(GCExport::GCExportBaseClass);
     use GCUtils;
 
-    eval "use MIME::Base64"; my $hasBase64 = $@ ? 0 : 1;
-    eval "use Digest::MD5"; my $hasMD5 = $@ ? 0 : 1;
-
     sub new
     {
         my $proto = shift;
@@ -42,10 +39,9 @@ use GCExport::GCExportBase;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
 
-        $self->{errors} = '';
-        $self->{errors} .= "MIME::Base64\n" if (!$hasBase64);
-        $self->{errors} .= "Digest::MD5\n" if (!$hasMD5);
-        
+        $self->checkModule('MIME::Base64');
+        $self->checkModule('Digest::MD5');
+
         #List of collections: http://www.periapsis.org/tellico/doc/collection-type-values.html
         # [ entryTitle, type, extra fields ]
         $self->{models} = {

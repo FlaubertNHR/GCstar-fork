@@ -30,7 +30,7 @@ use GCImport::GCImportBase;
 
     use base qw(GCImport::GCImportBaseClass);
     
-    eval "use XML::Simple"; my $hasXmlSimple = $@ ? 0 : 1;    
+    use XML::Simple;    
         
     sub new
     {
@@ -39,9 +39,6 @@ use GCImport::GCImportBase;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
         
-        $self->{errors} = '';
-        $self->{errors} .= "XML::Simple\n" if (!$hasXmlSimple);
-
         return $self;
     }
 

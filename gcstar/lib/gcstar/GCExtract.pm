@@ -47,7 +47,7 @@ use Gtk2;
         }
         $self->hide;
     }
-    
+
     sub setInfo
     {
         my ($self, $infoExtractor, $panel) = @_;
@@ -109,13 +109,16 @@ use Gtk2;
         return $self;
 }
 
+use GCExportImport;
+
 {
     package GCItemExtracter;
+    use base 'GCExportImportBase';
     
     sub getInfo
     {
     }
-    
+
     sub new
     {
         my ($proto, $parent, $fileName, $panel, $model) = @_;

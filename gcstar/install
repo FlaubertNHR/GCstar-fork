@@ -248,7 +248,7 @@ sub checkDependencies
     my $optionalsModules = {};
 
     my @files = glob 'lib/gcstar/*';
-    for my $component('GCPlugins', 'GCExport', 'GCImport')
+    for my $component('GCPlugins', 'GCExport', 'GCImport', 'GCExtract')
     {
         foreach (glob "lib/gcstar/$component/*")
         {
@@ -269,9 +269,14 @@ sub checkDependencies
         while (<FILE>)
         {
             push (@dependencies, $1) if ((/^\s*use\s*(.*?)\s*(qw.*?)?;/) && ($1 !~ /base|vars|locale|integer|^lib|utf8|strict|^$pref/));
-            if ((/eval.*?[\"\']use\s*(.*?)[\"\'];/) && ($1 !~ /base|vars|locale|integer|^lib|utf8|strict|\$opt|^$pref/))
+            if (
+                ((/eval.*?[\"\']use\s*(.*?)[\"\'];/) && ($1 !~ /base|vars|locale|integer|^lib|utf8|strict|\$opt|\$module|^$pref/))
+                ||
+                (/checkModule\([\"\'](.*?)[\"\']\)/)
+               )
             #"
             {
+                next if $1 eq 'Time::HiRes';
                 push (@optionals, $1);
                 push @{$optionalsModules->{$1}}, $file;
             }

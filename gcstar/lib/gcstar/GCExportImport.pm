@@ -62,6 +62,19 @@ use strict;
         $self->{model} = $model;
     }
     
+    sub checkModule
+    {
+        my ($self, $module, $version) = @_;
+
+        eval "use $module";
+        ($self->{errors} .= "$module\n", return 0) if $@;
+        return 1 if !defined $version;
+        no strict 'refs';
+        ($self->{errors} .= "$module\n", return 0)
+            if (${$module.'::VERSION'} < $version);
+        return 1;
+    }
+    
     sub new
     {
         my ($proto) = @_;
@@ -69,7 +82,8 @@ use strict;
         
         (my $moduleName = $class) =~ s/(GC..port)er/$1/;
         
-        my $self = {moduleName => $moduleName};
+        my $self = {moduleName => $moduleName,
+                    errors => ''};
         bless($self, $class);
         return $self;
     }

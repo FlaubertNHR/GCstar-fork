@@ -4,7 +4,7 @@
 
 	<options>
 		<defaults image="no.png" />
-		<fields cover="cover" id="gcsautoid" play="playlist" title="title">
+		<fields cover="cover" id="gcsautoid" play="playlist" title="title" url="web">
 			<borrower date="lendDate" history="borrowings" name="borrower" />
 			<results></results>
 		</fields>
@@ -18,21 +18,22 @@
 	<random></random>
 
 	<fields lending="true">
-		<field group="" imported="false" init="" label="" type="number" value="gcsautoid" />
-		<field group="Main" init="" label="Unique" type="short text" value="unique" />
-		<field group="Main" init="NewItem" label="Title" type="short text" value="title" imported="true"/>
-		<field default="view" group="Main" init="" label="Cover" type="image" value="cover" imported="true"/>
-		<field group="Main" init="" label="Artist" type="short text" value="artist" imported="true" />
-		<field group="Main" init="" label="Format" type="short text" value="format" />
-		<field group="Main" init="0" label="Running" max="" min="" step="" type="number" value="running" imported="true" />
-		<field group="Main" init="" label="Release" type="date" value="release" imported="true" />
-		<field flat="true" group="Main" history="true" init="" label="Genre" type="single list" value="genre" imported="true" />
-		<field flat="true" group="Main" history="false" init="" label="Composer" type="single list" value="composer" imported="true" />
-		<field group="Main" init="" label="Comments" type="long text" value="comments" />
-		<field group="Details" init="" label="Label" type="history text" value="label" imported="true"/>
-		<field group="Details" init="" label="Location" type="history text" value="location" imported="false"/>
-		<field  flat="false" group="Details" history="false" init="" label="Tracks" type="triple list" value="tracks" imported="true" label1="Number" label2="Track" label3="Time"/>
-		<field format="audio" group="Details" init="" label="Playlist" type="file" value="playlist" />
+		<field value="gcsautoid" group="" imported="false" init="" label="" type="number" />
+		<field value="unique" group="Main" init="" label="Unique" type="short text" />
+		<field value="title" group="Main" init="NewItem" label="Title" type="short text" imported="true"/>
+		<field value="cover" default="view" group="Main" init="" label="Cover" type="image" imported="true"/>
+		<field value="artist" group="Main" init="" label="Artist" type="short text" imported="true" />
+		<field value="format" group="Main" init="" label="Format" type="short text" />
+		<field value="running" group="Main" init="0" label="Running" max="" min="" step="" type="number" imported="true" />
+		<field value="release" group="Main" init="" label="Release" type="date" imported="true" />
+		<field value="genre" flat="true" group="Main" history="true" init="" label="Genre" type="single list" imported="true" />
+		<field value="composer" flat="true" group="Main" history="false" init="" label="Composer" type="single list" imported="true" />
+		<field value="comments" group="Main" init="" label="Comments" type="long text" />
+		<field value="web" group="Main" init="" label="Url" type="url" imported="true" />
+		<field value="label" group="Details" init="" label="Label" type="history text" imported="true"/>
+		<field value="location" group="Details" init="" label="Location" type="history text" imported="false"/>
+		<field value="tracks"  flat="false" group="Details" history="false" init="" label="Tracks" type="triple list" imported="true" label1="Number" label2="Track" label3="Time"/>
+		<field value="playlist" format="audio" group="Details" init="" label="Playlist" type="file" />
 	</fields>
 
 	<filters>
@@ -75,7 +76,9 @@
 					<item collapsed="%composer%" colspan="3" title="Composer" type="expander">
 						<item for="composer" type="value" />
 					</item>
-					<item expand="true" for="comments" type="value" />
+					<item type="box">
+						<item expand="true" for="comments" type="value" />
+					</item>
 				</item>
 				<item expand="true" title="Details" type="tab" value="bla">
 					<item cols="5" expand="true" rows="6" type="table">
@@ -108,6 +111,7 @@
 				</item>
 			</item>
 			<item type="line">
+				<item expand="true" for="web" type="value" />
 				<item expand="true" for="deleteButton" type="special" />
 			</item>
 		</panel>

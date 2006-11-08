@@ -381,9 +381,14 @@ my $hasAboutDialog = ($@ ? 0 : 1);
             open FILE, $file;
             while (<FILE>)
             {
-                if ((/eval.*?[\"\']use\s*(.*?)[\"\'];/) && ($1 !~ /base|vars|locale|integer|^lib|utf8|\$opt|strict|^$pref/))
+                if (
+                    ((/eval.*?[\"\']use\s*(.*?)[\"\'];/) && ($1 !~ /base|vars|locale|integer|^lib|utf8|\$opt|\$module|strict|^$pref/))
+                    ||
+                    (/checkModule\([\"\'](.*?)[\"\']\)/)
+                   )
                 #"
                 {
+                    next if $1 eq 'Time::HiRes';
                     push (@optionals, $1);
                     push @{$optionalsModules->{$1}}, $file;
                 }
@@ -405,6 +410,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
             my $label1 = new Gtk2::Label($opt);
             my $label2 = new Gtk2::Label;
 
+            $@ = '';
             eval "use $opt";
             if ($@)
             {

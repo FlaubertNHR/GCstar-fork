@@ -207,8 +207,10 @@
 							</item>
 						</item>
 					</item>
-					<item type="label" for="description"/>
-					<item type="value" for="description" expand="true"/>
+					<item type="box">
+						<item type="label" for="description"/>
+						<item type="value" for="description" expand="true"/>
+					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
 					<item type="table" rows="3" cols="2">

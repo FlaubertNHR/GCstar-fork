@@ -462,11 +462,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $self = shift;
 
         my $initTime;
-#        if ($ENV{GCS_PROFILING} > 0)
-#        {
-#            eval 'use Time::HiRes';
-#            eval '$initTime = [Time::HiRes::gettimeofday()]';
-#        }
+
         $self->{sortCache} = {};
         sub compare
         {
@@ -490,12 +486,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         {
             @{$self->{itemArray}} = reverse sort compare @{$self->{itemArray}};
         }
-#        if ($ENV{GCS_PROFILING} > 0)
-#        {
-#            my $elapsed;
-#            eval '$elapsed = Time::HiRes::tv_interval($initTime)';
-#            print "Sort time : $elapsed\n";
-#        }
     }
 
     sub reloadList

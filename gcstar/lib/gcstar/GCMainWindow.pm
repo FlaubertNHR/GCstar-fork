@@ -2552,10 +2552,9 @@ use Gtk2;
 
         $self->{itemsList}->setSortOrder;
 
-        my $splashValue = 0.91;
 #        my $splashStep = 0.08 / (scalar @{$self->{model}->{fieldsHistory}});
         $splash->setProgress(0.99) if $splash;
-        
+
         # Windows program starts iconify to hide console window.
         # Here we make only main window become visible.
         $self->deiconify if ($^O =~ /win32/i);

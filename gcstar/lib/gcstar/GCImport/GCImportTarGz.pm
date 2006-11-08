@@ -46,14 +46,9 @@ use GCImport::GCImportBase;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
 
-        eval "use Compress::Zlib"; my $hasZlib = $@ ? 0 : 1;
-        eval "use Archive::Tar"; my $hasTar = $@ ? 0 : 1;
-        eval "use File::Path"; my $hasPath = $@ ? 0 : 1;
-
-        $self->{errors} = '';
-        $self->{errors} .= "Compress::Zlib\n" if (!$hasZlib);
-        $self->{errors} .= "Archive::Tar\n" if (!$hasTar);
-        $self->{errors} .= "File::Path\n" if (!$hasPath);
+        $self->checkModule('Compress::Zlib');
+        $self->checkModule('Archive::Tar');
+        $self->checkModule('File::Path');
 
         return $self;
     }
@@ -97,13 +92,12 @@ use GCImport::GCImportBase;
         my ($self, $file) = @_;
         
         my ($tarFh, $tarFilename) = tempfile();
-
-        my $gz = gzopen($file, "rb");
+        my $gz = Compress::Zlib::gzopen($file, "rb");
         my $buffer;
         print $tarFh $buffer while $gz->gzread($buffer) > 0 ;
         close $tarFh;
         $gz->gzclose;
-        
+
         my $tmpDir = tempdir();
         my $oldCwd = getcwd;
         chdir $tmpDir;
@@ -112,7 +106,7 @@ use GCImport::GCImportBase;
         my $listFile = './collection.gcs';
         
         my $loader = new GCItems($self->{options}->{parent});
-        
+
         $loader->load($listFile, undef, undef, 1);
         $loader->{model} = $self->{options}->{parent}->{model};
         $self->{modelAlreadySet} = 1;
@@ -131,7 +125,6 @@ use GCImport::GCImportBase;
                 $_->{$field} = $imageFile;
             }
         }
-
         chdir $oldCwd;
         File::Path::rmtree($tmpDir);
         unlink $tarFilename;

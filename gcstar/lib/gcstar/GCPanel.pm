@@ -150,7 +150,7 @@ use strict;
     {
         my ($self, $show, $hasToShow) = @_;
         return if ! $self->initShow($show, $hasToShow);
-        
+        GCUtils::printStack;
         my %parentsToHide;
         foreach (keys %{$show})
         {
@@ -832,48 +832,6 @@ use strict;
         return $value;
     }
 
-#    sub AUTOLOAD
-#    {
-#        my $self = shift;
-#        my $name = our $AUTOLOAD;
-#        return if $name =~ /::DESTROY$/;
-#        $name =~ s/.*?::(.*)/$1/;
-#        if (scalar @_)
-#        {
-#            my $text = shift;
-#            $self->{$name.'Value'} = $text;
-#
-#            if (my $func = $self->{prepare}->{$name}->{func})
-#            {
-#                $text = $self->$func($text, $self->{prepare}->{$name}->{extra});
-#            }
-#            $text = ' ' if ! defined $text;
-#            if ($self->{displayedValues}->{$name})
-#            {
-#                $text = $self->{model}->getDisplayedValue($self->{displayedValues}->{$name}, $text);
-#            }
-#            
-#            if ($self->{$name})
-#            {
-#                if ($self->{$name}->acceptMarkup)
-#                {
-#                    $self->{$name}->setMarkup("<span ".
-#                                              $self->{styles}->{$self->{style}->{$name}}->{style}.
-#                                              ">".$text.'</span>');
-#                }
-#                else
-#                {
-#                    $self->{$name}->setValue($text);
-#                }
-#            }
-#        }
-#        else
-#        {
-#            return $self->{$name.'Value'};
-#        }
-#    }
-
-
     sub AUTOLOAD
     {
         return if our $AUTOLOAD =~ /::DESTROY$/;
@@ -962,12 +920,6 @@ use strict;
         $self->{mainBox} = new Gtk2::VBox(0, 0);
         $self->{mainBox}->set_border_width($self->{margin});
 
-        #$self->deactivate if ($readonly ||  $parent->{options}->lockPanel);
-#        $self->{trailerExtract} = Gtk2::Button->new($parent->{lang}->{ExtractButton});
-#        $self->{trailerExtract}->signal_connect('clicked' => sub {
-#            $self->{parent}->extractInfo($self->{trailer}->get_text, $self);
-#        });
-       
         $self->set_name('GCItemFrame');
 
         my $realMain = new Gtk2::VBox(0,0);

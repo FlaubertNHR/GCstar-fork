@@ -31,10 +31,6 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
     use File::Spec;
  
-    eval "use XML::Simple"; my $hasXmlSimple = $@ ? 0 : 1;    
-    eval "use Archive::Zip"; my $hasZip = $@ ? 0 : 1;
-    eval "use MIME::Base64"; my $hasBase64 = $@ ? 0 : 1;
-
     sub new
     {
         my $proto = shift;
@@ -42,11 +38,8 @@ use GCImport::GCImportBase;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
 
-        $self->{errors} = '';
-
-        $self->{errors} .= "XML::Simple\n" if (!$hasXmlSimple);
-        $self->{errors} .= "Archive::Zip\n" if (!$hasZip);
-        $self->{errors} .= "Mime::Base64\n" if (!$hasBase64);
+        $self->checkModule('Archive::Zip');
+        $self->checkModule('MIME::Base64');
 
         # Associate a Tellico type to a GCstar model
         $self->{models} = {

@@ -29,7 +29,15 @@ use GCExtract;
     package GCExtract::GCfilmsExtracter;
     use base 'GCItemExtracter';
     
-    eval 'use Tar::Archiver';
+    sub new
+    {
+        my $proto = shift;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new(@_);
+        bless ($self, $class);
+
+        return $self;
+    }
     
     sub readInt
     {
