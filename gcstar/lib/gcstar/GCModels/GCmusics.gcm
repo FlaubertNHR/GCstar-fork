@@ -23,14 +23,15 @@
 		<field value="title" group="Main" init="NewItem" label="Title" type="short text" imported="true"/>
 		<field value="cover" default="view" group="Main" init="" label="Cover" type="image" imported="true"/>
 		<field value="artist" group="Main" init="" label="Artist" type="short text" imported="true" />
-		<field value="format" group="Main" init="" label="Format" type="short text" />
+		<field value="format" group="Main" init="" label="Format" type="history text" />
 		<field value="running" group="Main" init="0" label="Running" max="" min="" step="" type="number" imported="true" />
 		<field value="release" group="Main" init="" label="Release" type="date" imported="true" />
+		<field value="label" group="Main" init="" label="Label" type="history text" imported="true"/>
 		<field value="genre" flat="true" group="Main" history="true" init="" label="Genre" type="single list" imported="true" />
 		<field value="composer" flat="true" group="Main" history="false" init="" label="Composer" type="single list" imported="true" />
 		<field value="comments" group="Main" init="" label="Comments" type="long text" />
 		<field value="web" group="Main" init="" label="Url" type="url" imported="true" />
-		<field value="label" group="Details" init="" label="Label" type="history text" imported="true"/>
+		<field value="rating" group="Details" init="5" label="Rating" max="10" min="0" step="" type="number" />
 		<field value="location" group="Details" init="" label="Location" type="history text" imported="false"/>
 		<field value="tracks"  flat="false" group="Details" history="false" init="" label="Tracks" type="triple list" imported="true" label1="Number" label2="Track" label3="Time"/>
 		<field value="playlist" format="audio" group="Details" init="" label="Playlist" type="file" />
@@ -51,23 +52,24 @@
 	<panels>
 		<panel editable="true" label="PanelForm" name="form">
 			<item type="line">
+				<item for="unique" type="value" width="13" />
 				<item expand="true" for="title" type="value" />
 			</item>
 			<item expand="true" type="notebook">
 				<item expand="true" title="Main" type="tab" value="bla">
 					<item type="line">
 						<item for="cover" height="150" type="value" width="150" />
-						<item cols="2" type="frame">
-							<item col="0" for="unique" row="0" type="label" />
-							<item col="1" colspan="1" expand="true" for="unique" row="0" type="value" />
-							<item col="0" for="artist" row="1" type="label" />
-							<item col="1" colspan="1" expand="true" for="artist" row="1" type="value" />
-							<item col="0" for="format" row="2" type="label" />
-							<item col="1" colspan="1" expand="true" for="format" row="2" type="value" />
-							<item col="0" for="running" row="3" type="label" />
-							<item col="1" colspan="1" expand="true" for="running" row="3" type="value" />
-							<item col="0" for="release" row="4" type="label" />
-							<item col="1" colspan="1" expand="true" for="release" row="4" type="value" />
+						<item cols="2" rows="5" type="frame">
+							<item col="0" row="0" for="artist" type="label" />
+							<item col="1" row="0" expand="true" for="artist" type="value" />
+							<item col="0" row="1" for="running" type="label" />
+							<item col="1" row="1" expand="true" for="running" type="value" />
+							<item col="0" row="2" for="release" type="label" />
+							<item col="1" row="2" expand="true" for="release" type="value" />
+							<item col="0" row="3" for="label" type="label" />
+							<item col="1" row="3" expand="true" for="label" type="value" />
+							<item col="0" row="4" for="format" type="label" />
+							<item col="1" row="4" expand="true" for="format" type="value" />
 						</item>
 					</item>
 					<item collapsed="%genre%" colspan="3" title="Genre" type="expander">
@@ -81,16 +83,17 @@
 					</item>
 				</item>
 				<item expand="true" title="Details" type="tab" value="bla">
-					<item cols="5" expand="true" rows="6" type="table">
-						<item col="0" row="0" type="label" for="label"/>
-						<item col="1" row="0" type="value" for="label"/>
-						<item col="3" row="0" type="label" for="location"/>
-						<item col="4" row="0" type="value" for="location"/>
-						<item col="0" row="1" for="playlist" type="label" />
-						<item col="1" row="1" expand="default" for="playlist" type="value" />
-						<item col="2" row="1" for="playlist" type="launcher"/>
-						<item col="0" row="4" for="tracks" type="label" />
-						<item col="1" row="4" colspan="4" expand="true" for="tracks" type="value" />
+					<item cols="4" expand="true" rows="6" type="table">
+						<item col="0" row="0" type="label" for="rating"/>
+						<item col="1" row="0" type="value" for="rating"/>
+						<item col="0" row="1" type="label" for="location"/>
+						<item col="1" row="1" type="value" for="location"/>
+						<item col="0" row="2" for="playlist" type="label" />
+						<item col="1" row="2" expand="default" for="playlist" type="value" />
+						<item col="2" row="2" for="playlist" type="launcher"/>
+						<item col="3" row="2" for="playlist" type="extractor"/>
+						<item col="0" row="5" for="tracks" type="label" />
+						<item col="1" row="5" colspan="3" expand="true" for="tracks" type="value" />
 					</item>
 				</item>
 				<item title="PanelLending" type="tab" value="lending">
@@ -117,42 +120,48 @@
 		</panel>
 
 		<panel editable="false" label="PanelReadOnly" name="readonly">
-			<item type="line">
-				<item col="0" colspan="3" expand="true" for="title" row="0" style="header" type="value" />
+
+			
+			
+			
+			<item type="table" rows="2" cols="3">
+				<item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
+				<item type="box" row="1" col="0" width="100" expand="false" style="page"/>
+				<item type="value" for="artist" flat="true" style="subheader" row="1" col="1" expand="true"/>
+				<item type="box" row="1" col="2" width="100" expand="false" style="box">
+					<item type="value" for="format" style="box" nomargin="true"/>
+					<item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
+				</item>
 			</item>
 			<item type="line">
 				<item style="page" type="box">
 					<item for="cover" type="value" width="200" height="200" />
 				</item>
 				<item expand="true" type="box">
-					<item cols="2" expand="true" type="table">
-						<item col="0" for="unique" row="0" type="label" />
-						<item col="1" colspan="1" expand="true" flat="false" for="unique" row="0" type="value" />
-						<item col="0" for="artist" row="1" type="label" />
-						<item col="1" colspan="1" expand="true" flat="false" for="artist" row="1" type="value" />
-						<item col="0" for="format" row="2" type="label" />
-						<item col="1" colspan="1" expand="true" flat="false" for="format" row="2" type="value" />
-						<item col="0" for="running" row="3" type="label" />
-						<item col="1" colspan="1" expand="true" flat="false" for="running" row="3" type="value" />
-						<item col="0" for="release" row="4" type="label" />
-						<item col="1" colspan="1" expand="true" flat="false" for="release" row="4" type="value" />
+					<item cols="2" rows="4" expand="true" type="table">
+						<item col="0" row="0" for="running" type="label" />
+						<item col="1" row="0" colspan="1" expand="true" for="running" type="value" />
+						<item col="0" row="1" for="release" type="label" />
+						<item col="1" row="1" colspan="1" expand="true" for="release" type="value" />
+						<item col="0" row="2" for="label" type="label" />
+						<item col="1" row="2" colspan="1" expand="true" for="label" type="value" flat="true"/>
+						<item col="0" row="3" for="location" type="label" />
+						<item col="1" row="3" colspan="1" expand="true" for="location" type="value" flat="true"/>
 					</item>
 				</item>
 			</item>
-			<item cols="2" expand="true" rows="1" type="table">
-				<item col="0" for="genre" row="0" type="label" />
-				<item col="1" colspan="1" expand="true" flat="false" for="genre" row="0" type="value" />
+			<item type="table" rows="1" cols="2">
+				<item col="0" row="0" type="label" for="genre"/>
+				<item col="1" row="0" type="value" for="genre" flat="true" expand="true"/>
+				<item col="0" row="1" for="composer" type="label" />
+				<item col="1" row="1" colspan="1" expand="true" for="composer" type="value" flat="true"/>
 			</item>
-			<item title="Details" type="expander">
-				<item cols="2" expand="true" rows="4" type="table">
-					<item col="0" for="tracks" row="0" type="label" />
-					<item col="1" colspan="1" expand="true" flat="false" for="tracks" row="0" type="value" />
-					<item col="0" for="composer" row="1" type="label" />
-					<item col="1" colspan="1" expand="true" flat="false" for="composer" row="1" type="value" />
-					<item col="0" for="playlist" row="2" type="label" />
-					<item col="1" colspan="1" expand="true" flat="false" for="playlist" row="2" type="value" />
-					<item col="0" for="comments" row="3" type="label" />
-					<item col="1" colspan="1" expand="true" flat="false" for="comments" row="3" type="value" />
+			<item type="value" for="comments" height="5em"/>
+			<item type="expander" title="Tracks">
+				<item type="line" expand="true">
+					<item type="box" width="20" style="page"/>
+					<item type="value" for="tracks" expand="true" header="false"/>
+					<item type="box" width="20" style="page"/>
 				</item>
 			</item>
 			<item title="PanelLending" type="expander">

@@ -152,7 +152,7 @@
 			</item>
 		</panel>
 
-			<panel name="readonly" label="PanelReadOnly" editable="false">
+		<panel name="readonly" label="PanelReadOnly" editable="false">
 			<item type="table" rows="2" cols="3">
 				<item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
 				<item type="box" row="1" col="0" width="100" expand="false" style="page"/>
