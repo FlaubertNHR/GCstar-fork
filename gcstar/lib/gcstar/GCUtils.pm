@@ -172,7 +172,7 @@ sub listToXml
             my $string = '';
             foreach my $line(@{$value->{line}})
             {
-                $string .= $_.'|' foreach (@{$_->{col}});
+                $string .= $_.'|' foreach (@{$line->{col}});
                 $string .= ', ';
             }
             $string =~ s/, $//;
@@ -199,7 +199,7 @@ sub listToXml
         else
         {
             #We only return the first column of each line in a string
-            return singleList($value);
+            return otherList($value);
         }
     }
     

@@ -72,12 +72,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($tagname eq "img")
             {
-                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
+                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/([A-Z0-9]*)(\.[0-9]+\.)?[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
                  && (!$self->{curInfo}->{cover}))
                 {
-                    $self->{curInfo}->{cover} = $attr->{src};
-                    $self->{curInfo}->{cover} =~ s%(.*?/images/P/[0-9X]*\.)(.*?)(_SC.ZZZZZZZ_(.*?)\.(jpg|gif))%$1$3%;
-                    $self->{curInfo}->{cover} =~ s/_PE[0-9]{2}_/_/;
+                    $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$1.$2.'MZZZZZZZ.jpg';
                 }
             }
         }
@@ -99,7 +97,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if (($self->{inside}->{title})
             && ($origtext !~ /Amazon.com.*? B.+?cher/)
-            && ($origtext !~ /Amazon.de B.+?cher:/))
+            && ($origtext !~ /Amazon.de:?\s+.*?B.+?cher$/))
             {
                 $self->{parsingEnded} = 1;
             }
@@ -177,7 +175,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{inside}->{b})
             {
                 $self->{insideDesc} = 1 if $origtext eq 'Kurzbeschreibung' 
-                                        || $origtext eq 'Amazon.de'
+                                        || $origtext =~ /^Amazon.de/
                                         || $origtext eq 'Aus der Amazon.de-Redaktion';
                 $self->{insidePublisher} = 1 if $origtext =~ /Verlag:/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Sprache:/;
@@ -257,17 +255,23 @@ use GCPlugins::GCbooks::GCbooksCommon;
         else
         {
             $html =~ s/(<i>|<\/i>)//gim;
+            $html =~ s/<p>/\n/gim;
+            $html =~ s|</p>|\n|gim;
             $html =~ s/(<ul>|<\/ul>)/\n/gim;
             $html =~ s/<li>([^<])/- $1/gim;
             $html =~ s|([^>])</li>|$1\n|gm;
             $html =~ s|<br ?/?>|\n|gi;
+            $html =~ s|&#252;|ü|g;
+            $html =~ s|&#223;|ß|g;
+            $html =~ s|&#246;|ö|g;
+            $html =~ s|&#220;|Ü|g;
+            $html =~ s|&#228;|ä|g;
             $self->{insideDesc} = 0;
             $self->{insidePublisher} = 0;
             $self->{insideLanguage} = 0;
             $self->{insideSerie} = 0;
             $self->{insidePages} = 0;
             $self->{insideIsbn} = 0;
-#        print "$html\n";
         }
         
         $self->{parsingEnded} = 0;
@@ -276,6 +280,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return $html;
     }
     
+    sub getCharset
+    {
+        my $self = shift;
+    
+        return "UTF-8";
+    }
+
     sub getSearchUrl
     {
 		my ($self, $word) = @_;

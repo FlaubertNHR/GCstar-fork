@@ -72,12 +72,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($tagname eq "img")
             {
-                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
+                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/([A-Z0-9]*)(\.[0-9]+\.)?[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
                  && (!$self->{curInfo}->{cover}))
                 {
-                    $self->{curInfo}->{cover} = $attr->{src};
-                    $self->{curInfo}->{cover} =~ s%(.*?/images/P/[0-9]*\.)(.*?)(_SC.ZZZZZZZ_(.*?)\.(jpg|gif))%$1$3%;
-                    $self->{curInfo}->{cover} =~ s/_PE[0-9]{2}_/_/;
+                    $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$1.$2.'MZZZZZZZ.jpg';
                 }
             }
         }
@@ -100,7 +98,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if (($self->{inside}->{title})
             && ($origtext !~ /Amazon.co.uk? Books Search Results/)
-            && ($origtext !~ /Amazon.co.uk Books:/))
+            && ($origtext !~ /Amazon.co.uk:?\s+.*?Books$/))
             {
                 $self->{parsingEnded} = 1;
             }
@@ -178,7 +176,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{inside}->{b})
             {
                 $self->{insideDesc} = 1 if $origtext eq 'Book Description' 
-                                        || $origtext eq 'Amazon.co.uk';
+                                        || $origtext =~ /^Amazon.co.uk/;
                 $self->{insidePublisher} = 1 if $origtext =~ /Publisher:/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Language:/;
 				$self->{insideIsbn} = 1 if $origtext =~ /ISBN:/;
@@ -255,6 +253,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         else
         {
             $html =~ s/(<i>|<\/i>)//gim;
+            $html =~ s/<p>/\n/gim;
+            $html =~ s|</p>|\n|gim;
             $html =~ s/(<ul>|<\/ul>)/\n/gim;
             $html =~ s/<li>([^<])/- $1/gim;
             $html =~ s|([^>])</li>|$1\n|gim;

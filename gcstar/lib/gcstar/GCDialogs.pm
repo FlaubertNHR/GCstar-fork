@@ -109,6 +109,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         {
             $self->{about}->set_position('center-on-parent');
             $self->{about}->run;
+            $self->{about}->hide;
         }
         else
         {
@@ -162,7 +163,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
             $self->{about}->set_name('GCstar');
             $self->{about}->set_comments($parent->{lang}->{AboutDesc});
             $self->{about}->set_version($version);
-            $self->{about}->set_authors(@authors);
+            $self->{about}->set_authors('', @authors);
             $self->{about}->set_documenters(("",'Tian','http://www.gcstar.org/doc'));
             $self->{about}->set_artists("",$parent->{lang}->{AboutDesign}, 'http://le-spektre.org/');
             $self->{about}->set_copyright($parent->{lang}->{AboutLicense});

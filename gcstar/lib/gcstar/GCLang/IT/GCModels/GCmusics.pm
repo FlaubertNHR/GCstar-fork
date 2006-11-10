@@ -51,6 +51,7 @@
         Time => 'Time',
 
         Composer => 'Composer',
+        Producer => 'Producer',
         Playlist => 'Playlist',
         Comments => 'Comments',
         Label => 'Label',

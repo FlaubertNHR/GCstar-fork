@@ -80,7 +80,8 @@ use utf8;
         my $html = $self->loadPage($self->{loadedUrl});
         $self->{parsingList} = 1;
         $html = $self->preProcess($html);
-        decode_entities($html);
+        decode_entities($html)
+            if $self->decodeEntitiesWanted;
         $self->{inside} = undef;
         $self->parse($html);
         
@@ -137,15 +138,30 @@ use utf8;
         return [];
     }
 
+    sub decodeEntitiesWanted
+    {
+        return 1;
+    }
+
     sub convertCharset
     {
-        my ($self, $string) = @_;
+        my ($self, $value) = @_;
 
-        my $result = $string;
-
-        eval {
-            $result = decode($self->getCharset, $result);
-        };
+        my $result = $value;
+        if (ref($value) eq 'HASH')
+        {
+            foreach my $line(@{$value->{line}})
+            {
+                my $i = 0;
+                map {$_ = decode($self->getCharset, $_)} @{$line->{col}};
+            }
+        }
+        else
+        {
+            eval {
+                $result = decode($self->getCharset, $result);
+            };
+        }
 
         # FIXME: Without this, there are some problems on Mandrake
         #use Encode 'decode_utf8';
@@ -163,9 +179,8 @@ use utf8;
 
         my $idx = $self->{wantedIdx};
         my $url = $self->getItemUrl($self->{itemsList}[$idx]->{url});
-#        print "Getting ",$url,"\n";
         $self->loadUrl($url);
-        
+
         return $self->{curInfo};
     }
         
@@ -175,7 +190,7 @@ use utf8;
         
         return $url;
     }
-        
+    
     sub loadUrl
     {
         my ($self, $url) = @_;
@@ -188,7 +203,8 @@ use utf8;
         $self->{parsingList} = 0;
         #$html = $self->convertCharset($html);
         $html = $self->preProcess($html);
-        decode_entities($html);
+        decode_entities($html)
+            if $self->decodeEntitiesWanted;
 
         $self->{curInfo} = {};
 
@@ -202,9 +218,12 @@ use utf8;
             next if $_ eq $self->{urlField};
             $self->{curInfo}->{$_} = $self->convertCharset($self->{curInfo}->{$_})
                 if ! GCUtils::inArrayTest($_, @noConversion);
-            $self->{curInfo}->{$_} =~ s/\|/,/gm;
-            $self->{curInfo}->{$_} =~ s/\r//gm;
-            $self->{curInfo}->{$_} =~ s/\s*$//gm;
+            if (ref($self->{curInfo}->{$_}) ne 'HASH')
+            {
+                $self->{curInfo}->{$_} =~ s/\|/,/gm;
+                $self->{curInfo}->{$_} =~ s/\r//gm;
+                $self->{curInfo}->{$_} =~ s/\s*$//gm;
+            }
         }
         
         return $self->{curInfo};

@@ -73,12 +73,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($tagname eq "img")
             {
-                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
+                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/([A-Z0-9]*)(\.[0-9]+\.)?[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
                  && (!$self->{curInfo}->{cover}))
                 {
-                    $self->{curInfo}->{cover} = $attr->{src};
-                    $self->{curInfo}->{cover} =~ s%(.*?/images/P/[0-9X.]*\.)(.*?)(_SC.ZZZZZZZ_(.*?)\.(jpg|gif))%$1$3%;
-                    $self->{curInfo}->{cover} =~ s/_PE[0-9]{2}_/_/;
+                    $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$1.$2.'MZZZZZZZ.jpg';
                 }
             }
         }
@@ -100,7 +98,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if (($self->{inside}->{title})
              && ($origtext !~ /Amazon.fr:.*R.*sultats/)
-             && ($origtext !~ /Amazon.fr\s+Livres\s*:/))
+             && ($origtext !~ /Amazon.fr:?\s+.*?Livres$/))
             {
                 $self->{parsingEnded} = 1;
             }
@@ -292,17 +290,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
+            $html =~ s/(<i>|<\/i>)//gim;
+            $html =~ s/<p>/\n/gim;
+            $html =~ s|</p>|\n|gim;
+            $html =~ s/(<ul>|<\/ul>)/\n/gim;
+            $html =~ s/<li>([^<])/- $1/gim;
+            $html =~ s|([^>])</li>|$1\n|gim;
+            $html =~ s|<br ?/?>|\n|gi;
             $self->{insidePublisher} = 0;
             $self->{insideLanguage} = 0;
             $self->{insideSerie} = 0;
             $self->{insideDetails} = 0;
             $self->{insideIsbn} = 0;
             $self->{insideDesc} = 0;
-            $html =~ s/(<i>|<\/i>)//gim;
-            $html =~ s/(<ul>|<\/ul>)/\n/gim;
-            $html =~ s/<li>([^<])/- $1/gim;
-            $html =~ s|([^>])</li>|$1\n|gim;
-            $html =~ s|<br ?/?>|\n|gi;
         }
         
         $self->{alreadyRetrieved} = {};
