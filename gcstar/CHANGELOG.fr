@@ -2,11 +2,35 @@ Les numéros de tâche et d'anomalies correspondent à ceux présents
 sur la page du projet sur Gna! :
 https://gna.org/projects/gcstar/
 
-0.6.0
+1.0.0
+
+	* Gestion des collections musicales.
+
+	* L'Extraction des informations des vidéos depuis un
+	  fichier a été introduit à nouveau (cela avait été
+	  supprimé lors de la création de GCstar à partir de
+	  GCfilms).
+	  
+	* Module pour les collections musicales récupérant les
+	  informations depuis le site MusicBrainz.
 
 	* Dans la fenêtre des propriétés d'un fichier, il y aussi
 	  le chemin complet, la taille du fichier et le nombre
 	  d'éléments dans la collection.
+
+	* Les listes utilisées pour certaines données (comme le
+	  genre pour les films ou les codes pour les jeux vidéos)
+	  peuvent être ré-ordonnés à la souris.
+
+	* L'option --verbose a été ajoutée au programme
+	  d'installation.
+	
+	* Tous les modules Amazon ont été changé pour cause de
+	  changements sur le site web.
+	
+	* Corrections de bugs avec l'encodage des caractères
+	  dans les fichiers XML.
+		(anomalie #7584)
 
 --------------------------------------------------------------------
 

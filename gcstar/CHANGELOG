@@ -1,10 +1,28 @@
 Task and bugs number refer to items on Gna! project page:
 https://gna.org/projects/gcstar/
 
-0.6.0
+1.0.0
+
+	* Management of music collection.
+
+	* Extraction of video information from a file has been
+	  re-added (it has been removed when creating GCstar
+	  from GCfilms).
+	  
+	* Plugin for music collection using MusicBrainz website.
 
 	* In file properties dialog, there are also the full file
 	  path, the file size and the number of items in the collection.
+
+	* Lists used for some data (such as genre for movies or codes
+	  for video games) could be reordered using drag and drop.
+
+	* --verbose option added to installation program.
+	
+	* All Amazon plugins changed because of website changes.
+	
+	* Fixed bug with character encoding in XML files.
+		(bug #7584)
 
 --------------------------------------------------------------------
 
