@@ -192,15 +192,10 @@ sub listToXml
 
         $number = GCUtils::listNameToNumber($number) if $number !~ /^[0-9]+$/;
 
-        if ($number == 2)
-        {
-            return doubleList($value);
-        }
-        else
-        {
-            #We only return the first column of each line in a string
-            return otherList($value);
-        }
+        return singleList($value) if $number == 1;
+        return doubleList($value) if $number == 2;
+        #We only return the first column of each line in a string
+        return otherList($value);
     }
     
     sub multipleListToArray

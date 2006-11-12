@@ -1194,6 +1194,7 @@ use strict;
         my $formated = shift;
         if ($formated)
         {
+            print "";
             $result = GCPreProcess::multipleList($result, $self->{number});
         }
         
