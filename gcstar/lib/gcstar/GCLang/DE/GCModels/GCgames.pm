@@ -46,25 +46,25 @@
         Rating => 'Bewertung',
         Completion => 'Durchgespielt (%)',
         Description => 'Beschreibung',
-        Codes => 'Codes',
-        Code => 'Code',
-        Effect => 'Effekte',
+        Codes => 'Cheats',
+        Code => 'Cheatcode',
+        Effect => 'Effekt',
         Secrets => 'Geheimnisse',
         Location => 'Ort',
         Screenshots => 'Bildschirm Foto',
         Screenshot1 => 'Erstes Bildschirm Foto',
         Screenshot2 => 'Zweites Bildschirm Foto',
         Url => 'Internetseite',
-        Unlockables => 'Unlockables',
-        Unlockable => 'Unlockable',
-        Howto => 'How to unlock',
+        Unlockables => 'Lösungen',
+        Unlockable => 'Ziel',
+        Howto => 'Lösungsweg',
 
         General => 'Allgemein',
         Details => 'Details',
-        Tips => 'Tips',
+        Tips => 'Tipps',
         Information => 'Information',
 
-        FilterRatingSelect => 'Rating At _Least...',
+        FilterRatingSelect => 'Bewertung _mindestens ...',
      );
 }
 

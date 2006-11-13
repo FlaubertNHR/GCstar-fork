@@ -31,33 +31,33 @@
 
     our %lang = (
     
-        CollectionDescription => 'Music collection',
-        Items => 'Albums',
-        NewItem => 'New album',
+        CollectionDescription => 'Musiksammlung',
+        Items => 'Alben',
+        NewItem => 'Neues Album',
     
         Unique => 'ISRC/EAN',
-        Title => 'Title',
+        Title => 'Titel',
         Cover => 'Cover',
-        Artist => 'Artist',
+        Artist => 'Künstler',
         Format => 'Format',
-        Running => 'Running time',
-        Release => 'Release date',
+        Running => 'Laufzeit',
+        Release => 'Veröffentlichungsdatum',
         Genre => 'Genre',
 
 #For tracks list
-        Tracks => 'Tracks list',
-        Number => 'Number',
-        Track => 'Title',
-        Time => 'Time',
+        Tracks => 'Titelliste',
+        Number => 'Nummer',
+        Track => 'Titel',
+        Time => 'Zeit',
 
-        Composer => 'Composer',
-        Producer => 'Producer',
-        Playlist => 'Playlist',
-        Comments => 'Comments',
+        Composer => 'Komponist/in',
+        Producer => 'Produzent/in',
+        Playlist => 'Wiedergabeliste',
+        Comments => 'Kommentare',
         Label => 'Label',
-        Location => 'Location',
+        Location => 'Ort',
 
-        General => 'General',
+        General => 'Allgemein',
         Details => 'Details',
      );
 }

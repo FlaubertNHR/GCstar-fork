@@ -56,8 +56,8 @@
         Url => 'Internetseite',
         Place => 'Ort',
         Audio => 'Audio',
-        Video => 'Video format',
-        Trailer => 'Video file',
+        Video => 'Videoformat',
+        Trailer => 'Videodatei',
         Serie => 'Sammlung',
         Rank => 'Teil/Folge',
         Subtitles => 'Untertitel',
@@ -75,7 +75,7 @@
 
         Information => 'Informationen',
         Languages => 'Sprachen',
-        Encoding => 'Codierung',
+        Encoding => 'Kodierung',
 
         FilterAudienceAge => 'Altersfreigabe',
         FilterSeenNo => 'Noch _nicht gesehen',
