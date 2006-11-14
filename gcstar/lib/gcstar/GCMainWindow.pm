@@ -1441,7 +1441,6 @@ use Gtk2;
         $command = $self->{options}->audio if $format eq 'audio';
         if ($^O =~ /win32/i)
         {
-            #"
             if ($format eq 'program')
             {
                 if ($withParams)
@@ -1453,14 +1452,14 @@ use Gtk2;
                     $file =~ s/([^\\])"/$1\\"/g;
                     $command = '"'.$file.'"';
                 }
-                $command = '"" '.$command ;
             }
             else
             {
+                $command = '"'.$command.'"';
                 $file =~ s/([^\\])"/$1\\"/g;
                 $command .= ' "'.$file.'"';
             }
-            system "start $command";
+            system "start \"\" $command";
         }
         else
         {

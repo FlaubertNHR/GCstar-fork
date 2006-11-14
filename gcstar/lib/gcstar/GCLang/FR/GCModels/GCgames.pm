@@ -55,9 +55,9 @@
         Screenshot1 => '1ère capture',
         Screenshot2 => '2ème capture',
         Url => 'Page Web',
-        Unlockables => 'Unlockables',
-        Unlockable => 'Unlockable',
-        Howto => 'How to unlock',
+        Unlockables => 'Déblocables',
+        Unlockable => 'Déblocable',
+        Howto => 'Comment débloquer',
 
         General => 'Général',
         Details => 'Détails',

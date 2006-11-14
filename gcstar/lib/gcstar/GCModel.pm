@@ -825,7 +825,11 @@ our $initDefault = 'DefaultNewItem';
     {
         my ($self, $field) = @_;
 
-        return $self->getDisplayedText($self->{fieldsInfo}->{$field}->{label});
+        return $self->getDisplayedText($self->{fieldsInfo}->{$field}->{label})
+            if exists $self->{fieldsInfo}->{$field};
+        return $self->getGroups->{$field}->{displayed}
+            if exists $self->getGroups->{$field};
+        return $self->getDisplayedText($field);
     }
 
     sub getDisplayedValue

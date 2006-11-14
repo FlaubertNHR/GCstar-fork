@@ -85,7 +85,7 @@
 				<item type="special" for="searchButton"/>
 			</item>
 			<item expand="true" type="notebook">
-				<item expand="true" title="Main" type="tab" value="bla">
+				<item expand="true" title="General" type="tab" value="main">
 					<item type="line">
 						<item for="cover" height="170" width="130" type="value"/>
 						<item cols="2" rows="5" type="frame">
