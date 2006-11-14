@@ -11,7 +11,8 @@
 !define PRODUCT_UNINST_ROOT_KEY "HKLM"
 !define PRODUCT_STARTMENU_REGVAL "NSIS:StartMenuDir"
 ;Check current version on http://www.activestate.com/Products/Download/Download.plex?id=ActivePerl
-!define PERL_VERSION "5.8.7.813-MSWin32-x86-148120"
+;!define PERL_VERSION "5.8.7.813-MSWin32-x86-148120"
+!define PERL_VERSION "5.8.8.819-MSWin32-x86-267479"
 
 ; MUI 1.67 compatible ------
 !include "MUI.nsh"
@@ -198,37 +199,49 @@ Section "$(SEC_PPM)" SEC04
   SetOverwrite on
   File "gtk-perl\*"
 
+;   `ppm repo add GCstar_current .`; \
+
+  ;  Shorten because of windows limitation to length of command line arguments
+  ; $v  = ppm version
+  ; $f  = Gtk2 tarball file
+  ; $n = New Gtk2 version
+  ; $i  = Installed Gtk2 version
+  ; $r  = Repo number
+  ; $q  = ppm query result
+
   ReadRegStr $0 HKLM "Software\Perl" BinDir
-  ExecWait "$0 -e $\" \
-  	$$| = 1; \
-  	print '$(PERL_VERIFYING)$\n'; \
-  	`ppm repository add GCstar_current .`; \
-    $$file=(glob 'Gtk2*.tgz')[0]; \
-    ($$newVersion = $$file) =~ s/.*?Gtk2-([0-9.]*)\.tgz/$$1/; \
-    ($$query = `ppm query Gtk2`); \
-    $$installedVersion = 0; \
-    if ($$query =~ /\[([0-9.]+)\]/) \
-    { \
-    	$$installedVersion = $$1; \
-    } \
-    if (!$$installedVersion) \
-    { \
-        print '$(PERL_INSTALLING) ExtUtils-Depends...$\n'; \
-        `ppm install ExtUtils-Depends.ppd`; \
-    	print '$(PERL_INSTALLING) ExtUtils-PkgConfig...$\n'; \
-	    `ppm install ExtUtils-PkgConfig.ppd`; \
-    	print '$(PERL_INSTALLING) Glib...$\n'; \
-	    `ppm install Glib.ppd`; \
-    	print '$(PERL_INSTALLING) Gtk2...$\n'; \
-	    `ppm install Gtk2.ppd`; \
-    } \
-    elsif ($$installedVersion ne $$newVersion) \
-    { \
-    	print '$(PERL_UPDATING) Gtk2. $(PERL_WAIT)$\n'; \
-    	`ppm install Gtk2.ppd -force`; \
-    } \
-    `ppm repository delete GCstar_current`; \
-    exit 0 \
+  ExecWait "$0 -e $\" $$| = 1; print '$(PERL_VERIFYING)$\n'; \
+	($$v = `ppm version`)=~s/ppm ([.0-9]+).*/$$1/ms; \
+    $$f=(glob 'Gtk2*.tgz')[0]; \
+    ($$n=$$f)=~s/.*?Gtk2-([0-9.]*)\.tgz/$$1/; \
+    $$ENV{COLUMNS}='80'; $$ENV{LINES}='10'; \
+	($$q=`ppm query Gtk2`); \
+	if ($$v>=4) { \
+		($$r = `ppm repo add . GCstar_current`) =~ s|.*?Repo (.*) added.*|$$1|; \
+        $$i=$$1 if $$q=~/\W\s*([0-9.]+)\s*\W/m; \
+	} else { \
+	   `ppm repository add GCstar_current .`; \
+        $$i=$$1 if $$q=~/\[([0-9.]+)\]/; \
+	} \
+	if (!$$i) \
+	{ \
+		print '$(PERL_INSTALLING) ExtUtils-Depends...$\n'; \
+		`ppm install ExtUtils-Depends.ppd`; \
+		print '$(PERL_INSTALLING) ExtUtils-PkgConfig...$\n'; \
+		`ppm install ExtUtils-PkgConfig.ppd`; \
+		print '$(PERL_INSTALLING) Glib...$\n'; \
+		`ppm install Glib.ppd`; \
+		print '$(PERL_INSTALLING) Gtk2...$\n'; \
+		`ppm install Gtk2.ppd`; \
+	} \
+	elsif ($$i ne $$n) \
+	{ \
+		print '$(PERL_UPDATING) Gtk2. $(PERL_WAIT)$\n'; \
+		`ppm install Gtk2.ppd -force`; \
+	} \
+	if ($$v>=4) {`ppm repo delete $$r`} \
+	else {`ppm repository delete GCstar_current`;} \
+	exit 0 \
   $\"" $1
   
   StrCmp $1 0 "" Failed
@@ -306,7 +319,7 @@ SectionEnd
 
 Section -Post
   WriteUninstaller "$INSTDIR\uninst.exe"
-  WriteRegStr HKLM "${PRODUCT_DIR_REGKEY}" "" "$INSTDIR\bin\gcstar"
+  WriteRegStr HKLM "${PRODUCT_DIR_REGKEY}" "" "$INSTDIR"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayName" "$(^Name)"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "UninstallString" "$INSTDIR\uninst.exe"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayIcon" "$INSTDIR\gcstar"
@@ -359,6 +372,7 @@ Section Uninstall
 
   RMDir /r "$INSTDIR\bin"
   RMDir /r "$INSTDIR\lib"
+  RMDir /r "$INSTDIR\man"
   RMDir /r "$INSTDIR\packages"
   RMDir /r "$INSTDIR\share"
   RMDir /r "$INSTDIR\templates"
@@ -375,21 +389,14 @@ Section Uninstall
 
   Call un.RemoveFileAssociation
 
-  ;Push $4
-  ;Call un.IsNT
-  ;Pop $1
-  ;StrCmp $1 0 SkipProfileSelection
-  ;Call un.select_NT_profile
-  ;Pop  $4
- ;SkipProfileSelection:
-  ;StrCpy $5 "all"
-  ;Push "$INSTDIR\usr\lib"
-  ;Call un.RemoveFromPath
   StrCpy $5 "all"
   Push "$INSTDIR\usr\bin"
   Call un.RemoveFromPath
   DeleteRegKey ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}"
   DeleteRegKey HKLM "${PRODUCT_DIR_REGKEY}"
+  
+  RMDir "$INSTDIR"
+  
   SetAutoClose true
 SectionEnd
 
