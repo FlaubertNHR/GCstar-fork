@@ -226,51 +226,51 @@ td.desc p {
 [/HEADER]
 [ITEM]
 <div class="item" id="item$$IDX$$">
- <h2>$$NAME$$</h2>
+ <h2>$$name$$</h2>
  <div class="imgbox">
-  <img src="$$BOXPIC$$" height="$$HEIGHT_PIC$$" alt="$$NAME$$" title="$$NAME$$" />
+  <img src="$$boxpic$$" height="$$HEIGHT_PIC$$" alt="$$name$$" title="$$name$$" />
  </div>
  <div class="info[JS_START]_active info[JS_END]">
-  <h3[JS_START] onclick="showMe('info', $$IDX$$)"[JS_END]>$$GENERAL_LABEL$$</h3>
+  <h3[JS_START] onclick="showMe('info', $$IDX$$)"[JS_END]>$$info_LABEL$$</h3>
   <dl>
-   <dt>$$PLATFORM_LABEL$$</dt>
-   <dd>$$PLATFORM$$</dd>
-   <dt>$$GENRE_LABEL$$</dt>
-   <dd>$$GENRE$$</dd>
-   <dt>$$PLAYERS_LABEL$$</dt>
-   <dd>$$PLAYERS$$</dd>
-   <dt>$$EDITOR_LABEL$$</dt>
-   <dd>$$EDITOR$$</dd>
-   <dt>$$RELEASED_LABEL$$</dt>
-   <dd>$$RELEASED$$</dd>
-   <dt>$$RATING_LABEL$$</dt>
-   <dd>$$RATING$$/10</dd>
-   <dt>$$COMPLETION_LABEL$$</dt>
-   <dd>$$COMPLETION$$</dd>
-   <dt>$$BORROWER_LABEL$$</dt>
-   <dd>$$BORROWER$$</dd>
+   <dt>$$platform_LABEL$$</dt>
+   <dd>$$platform$$</dd>
+   <dt>$$genre_LABEL$$</dt>
+   <dd>$$genre$$</dd>
+   <dt>$$players_LABEL$$</dt>
+   <dd>$$players$$</dd>
+   <dt>$$editor_LABEL$$</dt>
+   <dd>$$editor$$</dd>
+   <dt>$$released_LABEL$$</dt>
+   <dd>$$released$$</dd>
+   <dt>$$rating_LABEL$$</dt>
+   <dd>$$rating$$/10</dd>
+   <dt>$$completion_LABEL$$</dt>
+   <dd>$$completion$$</dd>
+   <dt>$$borrower_LABEL$$</dt>
+   <dd>$$borrower$$</dd>
   </dl>
  </div>
  <div class="description">
-  <h3[JS_START] onclick="showMe('description', $$IDX$$)"[JS_END]>$$DESCRIPTION_LABEL$$</h3>
+  <h3[JS_START] onclick="showMe('description', $$IDX$$)"[JS_END]>$$description_LABEL$$</h3>
   <table>
-   <tr><td><a href="$$SCREENSHOT1$$"><img height="100" src="$$SCREENSHOT1$$" alt="$$SCREENSHOT1_LABEL$$" /></a></td>
-   <td><a href="$$SCREENSHOT2$$"><img height="100" src="$$SCREENSHOT2$$" alt="$$SCREENSHOT1_LABEL$$" /></a></td></tr>
-   <tr><td colspan="2" class="desc"><p>$$DESCRIPTION$$</p></td></tr>
+   <tr><td><a href="$$screenshot1$$"><img height="100" src="$$screenshot1$$" alt="$$screenshot1_LABEL$$" /></a></td>
+   <td><a href="$$screenshot2$$"><img height="100" src="$$screenshot2$$" alt="$$screenshot2_LABEL$$" /></a></td></tr>
+   <tr><td colspan="2" class="desc"><p>$$description$$</p></td></tr>
   </table>
  </div>
  <div class="tips">
-  <h3[JS_START] onclick="showMe('tips', $$IDX$$)"[JS_END]>$$TIPS_LABEL$$</h3>
+  <h3[JS_START] onclick="showMe('tips', $$IDX$$)"[JS_END]>$$tips_LABEL$$</h3>
   <div>
    <table class="codes">
-   <tr><th>$$CODE_LABEL$$</th><th>$$EFFECT_LABEL$$</th></tr>
-    $$CODE_TABLE$$
+   <tr><th>$$code_LABEL$$</th><th>$$Effect_LABEL$$</th></tr>
+    $$code_TABLE$$
    </table>
    <table class="codes">
-   <tr><th>$$UNLOCKABLE_LABEL$$</th><th>$$HOWTO_LABEL$$</th></tr>
-    $$UNLOCKABLE_TABLE$$
+   <tr><th>$$unlockable_LABEL$$</th><th>$$Howto_LABEL$$</th></tr>
+    $$unlockable_TABLE$$
    </table>
-   <p>$$SECRETS$$</p>
+   <p>$$secrets$$</p>
   </div>
  </div>
 </div>

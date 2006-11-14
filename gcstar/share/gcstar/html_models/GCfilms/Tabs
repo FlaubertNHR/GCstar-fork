@@ -198,41 +198,41 @@ h3 {
 [/HEADER]
 [ITEM]
 <div class="movie" id="movie$$IDX$$">
- <h2>$$TITLE$$</h2>
+ <h2>$$title$$</h2>
  <div class="imgbox">
-  <img src="$$IMAGE$$" height="$$HEIGHT_PIC$$" alt="$$TITLE$$" title="$$TITLE$$" />
+  <img src="$$image$$" height="$$HEIGHT_PIC$$" alt="$$title$$" title="$$title$$" />
  </div>
  <div class="info[JS_START]_active info[JS_END]">
-  <h3[JS_START] onclick="showMe('info', $$IDX$$)"[JS_END]>$$INFO_LABEL$$</h3>
+  <h3[JS_START] onclick="showMe('info', $$IDX$$)"[JS_END]>$$info_LABEL$$</h3>
   <dl>
-   <dt>$$DATE_LABEL$$</dt>
-   <dd>$$DATE$$</dd>
-   <dt>$$DIRECTOR_LABEL$$</dt>
-   <dd>$$DIRECTOR$$</dd>
-   <dt>$$TIME_LABEL$$</dt>
-   <dd>$$TIME$$</dd>
-   <dt>$$GENRE_LABEL$$</dt>
-   <dd>$$GENRE$$</dd>
-   <dt>$$ACTORS_LABEL$$</dt>
-   <dd>$$ACTORS$$</dd>
+   <dt>$$date_LABEL$$</dt>
+   <dd>$$date$$</dd>
+   <dt>$$director_LABEL$$</dt>
+   <dd>$$director$$</dd>
+   <dt>$$time_LABEL$$</dt>
+   <dd>$$time$$</dd>
+   <dt>$$genre_LABEL$$</dt>
+   <dd>$$genre$$</dd>
+   <dt>$$actors_LABEL$$</dt>
+   <dd>$$actors$$</dd>
   </dl>
  </div>
  <div class="details">
-  <h3[JS_START] onclick="showMe('details', $$IDX$$)"[JS_END]>$$PERSO_LABEL$$</h3>
+  <h3[JS_START] onclick="showMe('details', $$IDX$$)"[JS_END]>$$details_LABEL$$</h3>
   <dl>
-   <dt>$$RATING_LABEL$$</dt>
-   <dd><div class="note$$RATING$$">$$RATING$$/10</div></dd>
-   <dt>$$FORMAT_LABEL$$</dt>
-   <dd>$$FORMAT$$ ($$NUMBER$$)</dd>
-   <dt>$$AUDIO_LABEL$$</dt>
-   <dd>$$AUDIO$$</dd>
-   <dt>$$BORROWER_LABEL$$</dt>
-   <dd>$$BORROWER$$</dd>
+   <dt>$$rating_LABEL$$</dt>
+   <dd><div class="note$$RATING$$">$$rating$$/10</div></dd>
+   <dt>$$format_LABEL$$</dt>
+   <dd>$$format$$ ($$number$$)</dd>
+   <dt>$$audio_LABEL$$</dt>
+   <dd>$$audio$$</dd>
+   <dt>$$borrower_LABEL$$</dt>
+   <dd>$$borrower$$</dd>
   </dl>
  </div>
  <div class="synopsis">
-  <h3[JS_START] onclick="showMe('synopsis', $$IDX$$)"[JS_END]>$$SYNOPSIS_LABEL$$</h3>
-  <p>$$SYNOPSIS$$</p>
+  <h3[JS_START] onclick="showMe('synopsis', $$IDX$$)"[JS_END]>$$synopsis_LABEL$$</h3>
+  <p>$$synopsis$$</p>
  </div>
 </div>
 [/ITEM]

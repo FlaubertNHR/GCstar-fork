@@ -73,20 +73,20 @@ td
 <h1>$$PAGETITLE$$</h1>
 <table>
 <tr>
- <th>$$TITLE_LABEL$$</th>
- <th>$$DIRECTOR_LABEL$$</th>
- <th>$$GENRE_LABEL$$</th>
- <th>$$DATE_LABEL$$</th>
- <th>$$TIME_LABEL$$</th>
+ <th>$$title_LABEL$$</th>
+ <th>$$director_LABEL$$</th>
+ <th>$$genre_LABEL$$</th>
+ <th>$$date_LABEL$$</th>
+ <th>$$time_LABEL$$</th>
 </tr>
 [/HEADER]
 [ITEM]
-<tr class="borrowed$$BORROWER_FLAG$$">
-  <td>$$TITLE$$</td>
-  <td>$$DIRECTOR$$</td>
-  <td>$$GENRE$$</td>
-  <td>$$DATE$$</td>
-  <td>$$TIME$$</td>
+<tr class="borrowed$$borrower_FLAG$$">
+  <td>$$title$$</td>
+  <td>$$director$$</td>
+  <td>$$genre$$</td>
+  <td>$$date$$</td>
+  <td>$$time$$</td>
 </tr>
 [/ITEM]
 [FOOTER]

@@ -117,7 +117,6 @@ use GCExport::GCExportBase;
             name => 'template',
             type => 'options',
             label => 'FileTemplate',
-            default => 'Tian',
             valuesList => $self->{modelsFiles},
             #changeCallback => sub {$self->checkAutoModel}
             buttonLabel => 'Preview',
@@ -161,8 +160,8 @@ use GCExport::GCExportBase;
     {
         my ($self, $data) = @_;
         my ($parent, $list) = @{$data};
-        (my $template = $list->child->get_label) =~ s/ /_/g;
-        my $dialog = new Gtk2::Dialog($self->getLang->{Preview}.' - '.$list->child->get_label,
+        (my $template = $list->getValue) =~ s/ /_/g;
+        my $dialog = new Gtk2::Dialog($self->getLang->{Preview}.' - '.$list->getValue,
                                       $parent,
                                       [qw/modal destroy-with-parent/],
                                       'gtk-ok' => 'ok',
@@ -324,13 +323,13 @@ use GCExport::GCExportBase;
             my $string;
             foreach my $value(@$valuesArray)
             {
-                (my $line = $motif) =~ s/$index/\U$value\E/gms;
+                (my $line = $motif) =~ s/$index/$value/gms;
                 $string .= $line;
             }
             $model =~ s/(\n?)\s*\[LOOP$loopNumber\s+values=$values\s+idx=$index(\s+filter=$filter)?\].*?\[\/LOOP$loopNumber\]/$1$string/gms;
         }
-        $model =~ s/TITLE_FIELD/uc $self->{model}->{commonFields}->{title}/eg;
-        $model =~ s/COVER_FIELD/uc $self->{model}->{commonFields}->{cover}/eg;
+        $model =~ s/TITLE_FIELD/$self->{model}->{commonFields}->{title}/eg;
+        $model =~ s/COVER_FIELD/$self->{model}->{commonFields}->{cover}/eg;
 
         $model =~ m{
             \[HEADER\]\n?(.*?)\n?\[\/HEADER\].*?
@@ -369,7 +368,7 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$FORM_COLLAPSETITLE\$\$/$self->getLang->{CollapseTitle}/eg;
 
         #Labels
-        $result =~ s/\$\$([A-Z0-9_]*)_LABEL\$\$/$self->{model}->getDisplayedText(ucfirst lc $1)/eg;
+        $result =~ s/\$\$([a-zA-Z0-9_]*)_LABEL\$\$/$self->{model}->getDisplayedLabel($1)/eg;
 
         return $result."\n";
     }
@@ -398,25 +397,15 @@ use GCExport::GCExportBase;
         $result =~ s/\$\$SEPARATOR\$\$/$self->{options}->{lang}->{Separator}/g;
 
         #Labels that need a special process
-        $result =~ s/\$\$LENDDATE_LABEL\$\$/$self->{model}->getDisplayedText('LendDate')/g;
         $result =~ s/\$\$URL_LABEL\$\$/$self->{options}->{lang}->{PanelWeb}/g;
 
         #Other labels
-        $result =~ s/\$\$([A-Z0-9_]*)_LABEL\$\$/$self->{model}->getDisplayedText(ucfirst lc $1)/eg;
+        $result =~ s/\$\$([a-zA-Z0-9_]*)_LABEL\$\$/$self->{model}->getDisplayedLabel($1)/eg;
 
         #Fields that need a special process
-        $result =~ s/\$\$LENDDATE\$\$/$item->{lendDate}/g;
         $result =~ s/\$\$HEIGHT_PIC\$\$/$self->{options}->{imgHeight}/g;
         my $url = $item->{$self->{model}->{commonFields}->{url}} || '#';
         $result =~ s/\$\$URL\$\$/$url/g;
-
-        #Free text
-        (my $synopsis = $item->{synopsis}) =~ s/[\r\n]/<br \/>/g;
-        $synopsis =~ s/<br>/<br \/>/g;
-        $result =~ s/\$\$SYNOPSIS\$\$/$synopsis/g;
-        (my $comment = $item->{comment}) =~ s/[\r\n]/<br \/>/g;
-        $comment =~ s/<br>/<br \/>/g;
-        $result =~ s/\$\$COMMENT\$\$/$comment/g;
 
         #Borrower
         my $borrowerField = $self->{model}->{commonFields}->{borrower}->{name};
@@ -435,21 +424,21 @@ use GCExport::GCExportBase;
         {
             $tmpBorrower = $self->{options}->{lang}->{PanelUnknown};
         }
-        $result =~ s/\$\$BORROWER\$\$/$tmpBorrower/g;
-        $result =~ s/\$\$BORROWER_OREMPTY\$\$/$borrowerOrEmpty/g;
-        $result =~ s/\$\$BORROWER_FLAG\$\$/$borrowerFlag/g;
-        $result =~ s/\$\$BORROWER_YESNO\$\$/$borrowerYesNo/g;
+        $result =~ s/\$\$borrower\$\$/$tmpBorrower/g;
+        $result =~ s/\$\$borrower_OREMPTY\$\$/$borrowerOrEmpty/g;
+        $result =~ s/\$\$borrower_FLAG\$\$/$borrowerFlag/g;
+        $result =~ s/\$\$borrower_YESNO\$\$/$borrowerYesNo/g;
 
         $result =~ s/\$\$IDX\$\$/$idx/g;
         $result =~ s/\$\$TOP\$\$/$self->getLang->{Top}/eg;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
 
         #Multiple list displayed as a table
-        $result =~ s/\$\$([A-Z0-9_]*)_TABLE\$\$/$self->transformData($item, lc $1, 1)/eg;
+        $result =~ s/\$\$([a-zA-Z0-9_]*)_TABLE\$\$/$self->transformData($item, $1, 1)/eg;
 
         #Other fields
         #$result =~ s/\$\$([A-Z_]*)\$\$/$item->{lc $1}/eg;
-        $result =~ s/\$\$([A-Z0-9_]*)\$\$/$self->transformData($item, lc $1, 0)/eg;
+        $result =~ s/\$\$([a-zA-Z0-9_]*)\$\$/$self->transformData($item, $1, 0)/eg;
         return $result."\n";
     }
 

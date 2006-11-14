@@ -222,24 +222,24 @@ function searchMovies(text)
 [JS_START]
    <script type="text/javascript">writeExpandControl('$$IDX$$',1)</script>
 [JS_END]
-   <a id="movielink_$$IDX$$" href="$$URL$$">$$TITLE$$</a> | <a class="topl" href="#top">($$TOP$$)</a>   
-   <span class="borrowed$$BORROWER_FLAG$$">$$BORROWER_YESNO$$$$BORROWER_OREMPTY$$</span>
+   <a id="movielink_$$IDX$$" href="$$URL$$">$$title$$</a> | <a class="topl" href="#top">($$TOP$$)</a>   
+   <span class="borrowed$$borrower_FLAG$$">$$borrower_YESNO$$$$borrower_OREMPTY$$</span>
   </dt>
   <dd>
    <div id="movie$$IDX$$" style="display:none;">
-    <img src="$$IMAGE$$" alt="$$TITLE$$" title= "$$TITLE$$" height="$$HEIGHT_PIC$$" />
+    <img src="$$image$$" alt="$$title$$" title= "$$title$$" height="$$HEIGHT_PIC$$" />
     <table>
-     <tr class="tr1"><th>$$TIME_LABEL$$</th><td>$$TIME$$</td></tr>
-     <tr class="tr2"><th>$$GENRE_LABEL$$</th><td>$$GENRE$$</td></tr>
-     <tr class="tr1"><th>$$DATE_LABEL$$</th><td>$$DATE$$</td></tr>
-     <tr class="tr2"><th>$$DIRECTOR_LABEL$$</th><td>$$DIRECTOR$$</td></tr>
-     <tr class="tr1"><th>$$ACTORS_LABEL$$</th><td>$$ACTORS$$</td></tr>
-     <tr class="tr2"><th>$$FORMAT_LABEL$$</th><td>$$FORMAT$$ ($$NUMBER$$)</td></tr>
-     <tr class="tr1"><th>$$RATING_LABEL$$</th><td>$$RATING$$/10</td></tr>
-     <tr class="tr2"><th>$$AUDIO_LABEL$$</th><td>$$AUDIO$$</td></tr>
-     <tr class="tr1"><th>$$SUBT_LABEL$$</th><td>$$SUBT$$</td></tr>
+     <tr class="tr1"><th>$$time_LABEL$$</th><td>$$time$$</td></tr>
+     <tr class="tr2"><th>$$genre_LABEL$$</th><td>$$genre$$</td></tr>
+     <tr class="tr1"><th>$$date_LABEL$$</th><td>$$date$$</td></tr>
+     <tr class="tr2"><th>$$director_LABEL$$</th><td>$$director$$</td></tr>
+     <tr class="tr1"><th>$$actors_LABEL$$</th><td>$$actors$$</td></tr>
+     <tr class="tr2"><th>$$format_LABEL$$</th><td>$$format$$ ($$number$$)</td></tr>
+     <tr class="tr1"><th>$$rating_LABEL$$</th><td>$$rating$$/10</td></tr>
+     <tr class="tr2"><th>$$audio_LABEL$$</th><td>$$audio$$</td></tr>
+     <tr class="tr1"><th>$$subt_LABEL$$</th><td>$$subt$$</td></tr>
     </table>
-    <p>$$SYNOPSIS$$<br /><br /><em>$$COMMENT$$</em></p>
+    <p>$$synopsis$$<br /><br /><em>$$comment$$</em></p>
    </div>
   </dd>
 [/ITEM]

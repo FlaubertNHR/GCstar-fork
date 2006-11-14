@@ -79,19 +79,19 @@ a:hover {
 <table cellpadding="8" cellspacing="0">
 [/HEADER]
 [ITEM]
-<tr class="borrowed$$BORROWER_FLAG$$">
+<tr class="borrowed$$borrower_FLAG$$">
   <td valign="top" align="center" bgcolor="#ddd" width="80" >
-  	<img align="top" src="$$IMAGE$$" height="$$HEIGHT_PIC$$" border="0" alt="$$TITLE$$" title="$$TITLE$$" class="image">
+  	<img align="top" src="$$image$$" height="$$HEIGHT_PIC$$" border="0" alt="$$title$$" title="$$title$$" class="image">
   </td>
   <td valign="top">
-  	<div class="detail">$$GENRE$$ - $$COUNTRY$$ - $$TIME$$<br>
-    $$DATE$$</div>
+  	<div class="detail">$$genre$$ - $$country$$ - $$time$$<br>
+    $$date$$</div>
     
-  	<div class="title">$$TITLE$$</div>
-    $$DIRECTOR$$ <br>
+  	<div class="title">$$title$$</div>
+    $$director$$ <br>
     
-    <div class="synopsis">$$ACTORS_LABEL$$$$SEPARATOR$$$$ACTORS$$<br>
-    	$$SYNOPSIS$$
+    <div class="synopsis">$$actors_LABEL$$$$SEPARATOR$$$$actors$$<br>
+    	$$synopsis$$
     </div>
     
   </td>

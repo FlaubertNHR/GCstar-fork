@@ -79,7 +79,7 @@ td
 </tr>
 [/HEADER]
 [ITEM]
-<tr class="borrowed$$BORROWER_FLAG$$">
+<tr class="borrowed$$borrower_FLAG$$">
  [LOOP2 values=GCSfields idx=field]
  <td>$$field$$</td>
  [/LOOP2]

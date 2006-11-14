@@ -209,34 +209,34 @@ function hidePrevious()
 [ITEM]
 <div class="movie">
  <div class="imgbox">
-  <img src="$$IMAGE$$" height="$$HEIGHT_PIC$$" alt="$$TITLE$$" title="$$TITLE$$" />
+  <img src="$$image$$" height="$$HEIGHT_PIC$$" alt="$$title$$" title="$$title$$" />
  </div>
  <div class="info">
-   <h2>$$TITLE$$</h2>
-   <h3>$$GENERAL_LABEL$$</h3>
+   <h2>$$title$$</h2>
+   <h3>$$info_LABEL$$</h3>
    <table>
     <tr>
       <td rowspan="5" width="10%">
-        <img class="imginfo" src="$$IMAGE$$" height="$$HEIGHT_PIC$$" alt="$$TITLE$$" title="$$TITLE$$" />
+        <img class="imginfo" src="$$image$$" height="$$HEIGHT_PIC$$" alt="$$title$$" title="$$title$$" />
       </td>
-      <th>$$DATE_LABEL$$</th><td>$$DATE$$</td>
+      <th>$$date_LABEL$$</th><td>$$date$$</td>
     </tr>
-    <tr><th>$$DIRECTOR_LABEL$$</th><td>$$DIRECTOR$$</td></tr>
-    <tr><th>$$TIME_LABEL$$</th><td>$$TIME$$</td></tr>
-    <tr><th>$$GENRE_LABEL$$</th><td>$$GENRE$$</td></tr>
-    <tr><th>$$ACTORS_LABEL$$</th><td>$$ACTORS$$</td></tr>
+    <tr><th>$$director_LABEL$$</th><td>$$director$$</td></tr>
+    <tr><th>$$time_LABEL$$</th><td>$$time$$</td></tr>
+    <tr><th>$$genre_LABEL$$</th><td>$$genre$$</td></tr>
+    <tr><th>$$actors_LABEL$$</th><td>$$actors$$</td></tr>
     <tr>
       <td colspan="3">
         <p class="synopsis">
-          $$SYNOPSIS$$
+          $$synopsis$$
         </p>
       </td>
    </table>
-   <h3>$$DETAILS_LABEL$$</h3>
+   <h3>$$details_LABEL$$</h3>
    <table>
-    <tr><th>$$RATING_LABEL$$</th><td>$$RATING$$/10</td></tr>
-    <tr><th>$$FORMAT_LABEL$$</th><td>$$FORMAT$$ ($$NUMBER$$)</td></tr>
-    <tr><th>$$BORROWER_LABEL$$</th><td>$$BORROWER$$</td></tr>
+    <tr><th>$$rating_LABEL$$</th><td>$$rating$$/10</td></tr>
+    <tr><th>$$format_LABEL$$</th><td>$$format$$ ($$number$$)</td></tr>
+    <tr><th>$$borrower_LABEL$$</th><td>$$borrower$$</td></tr>
    </table>
  </div>
 </div>
