@@ -165,6 +165,11 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     
         return "UTF-8";
     }
+
+    sub getSearchFieldsArray
+    {
+        return ['title', 'artist'];
+    }
 }
 
 1;

@@ -113,6 +113,21 @@ use utf8;
         return $newmsg;
     }
 
+    sub getSearchFieldsArray
+    {
+        return [''];
+    }
+
+    sub getSearchFields
+    {
+        my ($self, $model) = @_;
+        
+        my $result = '';
+        $result .= $model->getDisplayedLabel($_).', ' foreach (@{$self->getSearchFieldsArray});
+        $result =~ s/, $//;
+        return $result;
+    }
+
     sub hasField
     {
         my ($self, $field) = @_;

@@ -43,6 +43,11 @@ use GCPlugins::GCPluginsBase;
         return $self;
     }
     
+    sub getSearchFieldsArray
+    {
+        return ['title'];
+    }
+
     sub addTrack
     {
         my ($self, $title, $time, $number) = @_;

@@ -1391,8 +1391,13 @@ use Gtk2;
     sub showDependencies
     {
         my $self = shift;
-        
         $self->getDialog('Dependencies')->show;
+    }
+
+    sub showAllPlugins
+    {
+        my $self = shift;
+        $self->getDialog('AllPlugins')->show;
     }
 
     sub help
@@ -2283,6 +2288,9 @@ use Gtk2;
         
         $self->show_all;
 
+        # Workaround for a Gtk2 bug. Field selector is not shown again when hidden.
+        $self->{toolbar}->setShowFieldsSelection($self->{options}->toolbarPosition <= 1);
+
         #$splash->setProgress(0.08) if $splash;
 
         $self->checkDisplayed;
@@ -2399,6 +2407,7 @@ use Gtk2;
             $self->{toolbar}->set_style('icons');
             $self->{mainHbox}->pack_start($self->{handleToolbar},0,0,0);
             $self->{handleToolbar}->set_handle_position('top');
+            #$self->{toolbar}->setShowFieldsSelection(0);
             if ($position == 2) # left
             {
                 $self->{handleToolbar}->set_snap_edge('left');
@@ -2414,9 +2423,10 @@ use Gtk2;
         {
             $self->{boxToolbar} = new Gtk2::HBox(0,0);
             $self->{toolbar}->set_orientation('horizontal');
-            $self->{toolbar}->unset_style;
+            #$self->{toolbar}->unset_style;
             $self->{mainVbox}->pack_start($self->{handleToolbar},0,0,0 );
             $self->{handleToolbar}->set_handle_position('left');
+            #$self->{toolbar}->setShowFieldsSelection(1);
             if ($position == 1) # bottom
             {
                 $self->{handleToolbar}->set_snap_edge('bottom');
@@ -2432,6 +2442,7 @@ use Gtk2;
         $self->{boxToolbar}->pack_start($self->{logoButton},0,0,0);
         $self->{handleToolbar}->add($self->{boxToolbar});
         $self->{handleToolbar}->show_all;
+        $self->{toolbar}->setShowFieldsSelection($position <= 1);
     }
 
     sub checkDisplayed

@@ -429,8 +429,13 @@ use strict;
     sub createPixbuf
     {
         my ($self, $displayedImage, $borrower) = @_;
-    
-        my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
+
+        my $pixbuf;
+        eval {
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
+        };
+        $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{defaultImage})
+            if $@;
         my $width = $self->{imgWidth};
         my $height = $self->{imgHeight};
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,

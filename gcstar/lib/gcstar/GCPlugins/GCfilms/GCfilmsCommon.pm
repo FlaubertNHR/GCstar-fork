@@ -43,6 +43,11 @@ use GCPlugins::GCPluginsBase;
         return $self;
     }
     
+    sub getSearchFieldsArray
+    {
+        return ['title'];
+    }
+
     sub loadUrl
     {
         my ($self, $url) = @_;

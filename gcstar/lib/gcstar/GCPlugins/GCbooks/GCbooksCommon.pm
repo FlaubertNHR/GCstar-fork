@@ -40,6 +40,12 @@ use GCPlugins::GCPluginsBase;
         bless ($self, $class);
         return $self;
     }    
+
+    sub getSearchFieldsArray
+    {
+        return ['title'];
+    }
+
 }
 
 1;

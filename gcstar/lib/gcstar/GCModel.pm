@@ -1151,6 +1151,7 @@ our $initDefault = 'DefaultNewItem';
             push @results, {name => $model->getName,
                             description => $model->getDescription};
         }
+        @results = sort {$a->{description} cmp $b->{description}} @results;
         return \@results;
     }
 }

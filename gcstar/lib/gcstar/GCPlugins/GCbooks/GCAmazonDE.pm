@@ -322,6 +322,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return 'DE';
     }
 
+    sub getSearchFieldsArray
+    {
+        return ['isbn', 'title'];
+    }
 }
 
 1;
