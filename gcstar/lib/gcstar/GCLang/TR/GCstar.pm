@@ -127,6 +127,7 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
 
         'MenuHelp' => '_Yardım',
             'MenuHelpContent' => '_Yardım',
+            'MenuAllPlugins' => 'View _plugins',
             'MenuBugReport' => 'Report a _bug',
             'MenuAbout' => 'GCstar _Hakkında',
     
@@ -411,6 +412,7 @@ http://le-spektre.org\'a aittir.',
         'PluginsFrame' => 'Arama sitesi',
         'PluginsLogo' => 'Logo',
         'PluginsName' => 'Adı',
+        'PluginsSearchFields' => 'Search fields',
         'PluginsAuthor' => 'Yazarı',
         'PluginsLang' => 'Dil',
         'PluginsUseSite' => 'Her zaman bu siteyi kullan',

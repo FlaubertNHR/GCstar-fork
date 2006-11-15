@@ -123,6 +123,7 @@
 
         'MenuHelp' => '_Помощь',
             'MenuHelpContent' => '_Помощь',
+            'MenuAllPlugins' => 'View _plugins',
             'MenuBugReport' => 'Отправить отчёт об _ошибке',
             'MenuAbout' => '_О GCstar',
     
@@ -406,6 +407,7 @@ http://le-spektre.org',
         'PluginsFrame' => 'Искать сайт',
         'PluginsLogo' => 'Лого',
         'PluginsName' => 'Имя',
+        'PluginsSearchFields' => 'Search fields',
         'PluginsAuthor' => 'Автор',
         'PluginsLang' => 'Язык',
         'PluginsUseSite' => 'Использовать выбранный сайт для последующего поиска',

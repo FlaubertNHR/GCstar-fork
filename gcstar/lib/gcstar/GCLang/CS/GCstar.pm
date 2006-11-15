@@ -122,6 +122,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
 
         'MenuHelp' => '_Nápověda',
             'MenuHelpContent' => '_Nápověda',
+            'MenuAllPlugins' => 'View _plugins',
             'MenuBugReport' => 'Nahlásit _chybu',
             'MenuAbout' => '_O aplikaci GCstar',
     
@@ -405,6 +406,7 @@ http://le-spektre.org',
         'PluginsFrame' => 'Hledat na serveru',
         'PluginsLogo' => 'Logo',
         'PluginsName' => 'Jméno',
+        'PluginsSearchFields' => 'Search fields',
         'PluginsAuthor' => 'Autor',
         'PluginsLang' => 'Jazyk',
         'PluginsUseSite' => 'Použít vybraný server pro další hledání',

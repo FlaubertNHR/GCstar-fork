@@ -120,6 +120,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
 
     	'MenuHelp' => '_Pomoć',
         	'MenuHelpContent' => '_Pomoć',
+            'MenuAllPlugins' => 'View _plugins',
             'MenuBugReport' => 'Report a _bug',
     		'MenuAbout' => '_O GCstar',
     
@@ -403,6 +404,7 @@ http://le-spektre.org',
         'PluginsFrame' => 'Traži po internet sajtu',
         'PluginsLogo' => 'Logo',
         'PluginsName' => 'Ime',
+        'PluginsSearchFields' => 'Search fields',
         'PluginsAuthor' => 'Autor',
         'PluginsLang' => 'Jezik',
         'PluginsUseSite' => 'Koristi odabrani sajt za sledeće pretrage',
