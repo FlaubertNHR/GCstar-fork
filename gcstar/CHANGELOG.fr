@@ -10,6 +10,7 @@ https://gna.org/projects/gcstar/
 	  fichier a été introduit à nouveau (cela avait été
 	  supprimé lors de la création de GCstar à partir de
 	  GCfilms).
+		(anomalie #7157)
 	  
 	* Module pour les collections musicales récupérant les
 	  informations depuis le site MusicBrainz.
@@ -22,6 +23,17 @@ https://gna.org/projects/gcstar/
 	  genre pour les films ou les codes pour les jeux vidéos)
 	  peuvent être ré-ordonnés à la souris.
 
+	* Les largeurs des colonnes dans le mode détaillé sont
+	  sauvegardées quand l'application est quittée ou qu'un
+	  autre fichier est ouvert.
+		(anomalie #7666)
+
+	* Dans la liste des modules pour la recherche Internet, la
+	  liste des champs pouvant être utilisés est affichée.
+
+	* Nouvel élément dans le menu Aide pour afficher tous les
+	  modules disponibles pour les recherches Internet.
+
 	* L'option --verbose a été ajoutée au programme
 	  d'installation.
 	
@@ -31,6 +43,22 @@ https://gna.org/projects/gcstar/
 	* Corrections de bugs avec l'encodage des caractères
 	  dans les fichiers XML.
 		(anomalie #7584)
+
+	* Quand un champ de regroupement est spécifié depuis la
+	  barre d'outils, le 1er élément des groupes est
+	  automatiquement généré.
+		(anomalie #7500)
+
+	* Correction d'une anomalie avec l'importation CVS pour les
+	  collections autres que de films.
+
+	* Correction d'un problème avec le programme d'installation
+	  qui empêchait la mise à jour par dessus une version
+	  existante.
+		(anomalie #7481)
+
+	* Les programmes externes contenant un espace dans le nom
+	  peuvent être utilisés sur les systèmes Win32.
 
 --------------------------------------------------------------------
 
