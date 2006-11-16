@@ -76,8 +76,8 @@ use utf8;
         my $word = uri_escape($title2);
         $word =~ s/%20/+/g;
 
-        $self->{loadedUrl} = $self->getSearchUrl($word);
-        my $html = $self->loadPage($self->{loadedUrl});
+        my $post;
+        my $html = $self->loadPage($self->getSearchUrl($word));
         $self->{parsingList} = 1;
         $html = $self->preProcess($html);
         decode_entities($html)
@@ -93,9 +93,17 @@ use utf8;
     
     sub loadPage
     {
-        my ($self, $url) = @_;
+        my ($self, $url, $post) = @_;
         
-        my $response = $ua->get($url);
+        my $response;
+        if ($post)
+        {
+            $response = $ua->post($url, $post);
+        }
+        else
+        {
+            $response = $ua->get($url);
+        }
         my $result;
         eval {
             $result = $response->decoded_content;

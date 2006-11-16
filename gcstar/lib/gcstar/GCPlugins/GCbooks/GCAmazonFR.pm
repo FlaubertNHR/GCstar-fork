@@ -24,25 +24,35 @@ package GCPlugins::GCbooks::GCAmazonFR;
 
 use strict;
 
-use GCPlugins::GCbooks::GCbooksCommon;
+use GCPlugins::GCbooks::GCbooksAmazonCommon;
 
 {
     package GCPlugins::GCbooks::GCPluginAmazonFR;
 
-    use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
+    use base qw(GCPlugins::GCbooks::GCbooksAmazonPluginsBase);
 
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
         $self->{inside}->{$tagname}++;
 
 	    if ($self->{parsingEnded})
         {
             if ($self->{itemIdx} < 0)
             {
-                $self->{itemIdx} = 0;
-                $self->{itemsList}[0]->{url} = $self->{loadedUrl};
+                if ($self->{loadedUrl} !~ m|^http://s1\.amazon|)
+                {
+                    $self->{itemIdx} = 0;
+                    $self->{itemsList}[0]->{url} = $self->{loadedUrl};
+                }
+                else
+                {
+                    if (($tagname eq 'a') && ($attr->{href} =~ m|exec/obidos/ASIN| ))
+                    {
+                        $self->{itemIdx} = 0;
+                        $self->{itemsList}[0]->{url} = $attr->{href};
+                    }
+                }
             }
             return;
         }
@@ -71,13 +81,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            if ($tagname eq "img")
+            if (($tagname eq "img") && (!$self->{curInfo}->{cover}))
             {
-                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/([A-Z0-9]*)(\.[0-9]+\.)?[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
-                 && (!$self->{curInfo}->{cover}))
-                {
-                    $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$1.$2.'MZZZZZZZ.jpg';
-                }
+                $self->{curInfo}->{cover} = $self->extractImage($attr->{src});
             }
         }
     }
@@ -271,6 +277,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
 
+        $self->{suffix} = 'fr';
+
         return $self;
     }
 
@@ -310,33 +318,29 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return $html;
     }
     
-    sub getSearchUrl
-    {
-		my ($self, $word) = @_;
-        return "http://www.amazon.fr/gp/search/?redirect=true&search-alias=books&keywords=$word";
-    }
-    
-    sub getItemUrl
-    {
-		my ($self, $url) = @_;
-		
-        return 'http://www.amazon.fr' if !$url;
-        return $url;
-    }
+#    sub getSearchUrl
+#    {
+#        my ($self, $word) = @_;
+#        if ($self->{searchField} eq 'isbn')
+#        {
+#            (my $code = $word) =~ s/\D//g;
+#            return ('http://s1.amazon.fr/exec/varzea/sdp/sai-condition/', ['sdp-sai-asin' => $code])
+#                if $code =~ /^978/;
+#        }
+#        return "http://www.amazon.fr/gp/search/?redirect=true&search-alias=books&keywords=$word";
+#    }
+#    
+#    sub getItemUrl
+#    {
+#		my ($self, $url) = @_;
+#		
+#        return 'http://www.amazon.fr' if !$url;
+#        return $url;
+#    }
 
     sub getName
     {
         return 'Amazon (FR)';
-    }
-    
-    sub getImageFile
-    {
-        return "amazon.png";
-    }
-
-    sub getAuthor
-    {
-        return 'Tian';
     }
     
     sub getLang
@@ -344,10 +348,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return 'FR';
     }
 
-    sub getSearchFieldsArray
-    {
-        return ['isbn', 'title'];
-    }
 }
 
 1;

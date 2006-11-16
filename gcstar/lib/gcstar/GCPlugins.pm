@@ -40,7 +40,7 @@ sub loadPlugins
     {
         next if $dir =~ /PluginsBase/;
         my $model = basename($dir);
-        next if $model !~ /^GC/;
+        next if ($model !~ /^GC/) || ($model eq 'GCstar');
         foreach (glob "$dir/*.pm")
         {
             my $plugin = basename($_, '.pm')."\n";

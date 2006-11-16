@@ -38,6 +38,7 @@ use GCPlugins::GCPluginsBase;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
+        $self->{searchType} = 'books';
         return $self;
     }    
 
