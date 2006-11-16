@@ -1835,11 +1835,12 @@ use strict;
 
     sub new
     {
-        my ($proto, $label) = @_;
+        my ($proto, $label, $disableMarkup) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new;
         bless ($self, $class);
-        $self->set_markup($label);
+        $self->set_markup($label) unless $disableMarkup;
+        $self->set_label($label) if $disableMarkup;
         $self->set_alignment(0,0.5);
         return $self;
     }
@@ -2311,9 +2312,9 @@ use strict;
                           {value => 'range', displayed => $parent->{lang}->{ModelFilterRange}},
                           {value => 'eq', displayed => '='},
                           {value => 'lt', displayed => '<'},
-                          {value => 'le', displayed => '<='},
+                          {value => 'le', displayed => '≤'},
                           {value => 'gt', displayed => '>'},
-                          {value => 'ge', displayed => '>='},
+                          {value => 'ge', displayed => '≥'},
                         ]);
         return $self;
      }

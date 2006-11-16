@@ -92,6 +92,10 @@ use strict;
         return $self;
     }
 
+    sub savePreferences
+    {
+    }
+
     sub couldExpandAll
     {
         my $self = shift;
@@ -320,6 +324,10 @@ use strict;
         
         
         return $self;
+    }
+
+    sub savePreferences
+    {
     }
 
     sub couldExpandAll
@@ -886,6 +894,20 @@ use strict;
         $self->{list}->set_rules_hint(1);
         $self->{list}->set_reorderable(1);
 
+        # Restore size of columns
+        if ($self->{preferences}->exists('columnsWidths'))
+        {
+            my $i = 0;
+            my @widths = split /\|/, $self->{preferences}->columnsWidths;
+            foreach (@{$self->{columnsArray}})
+            {
+                $_->set_sizing('fixed');
+                $_->set_resizable(1);
+                $_->set_fixed_width($widths[$i] || 70);
+                $i++;
+            }
+        }
+
 #        $self->{list}->get_model->set_sort_column_id(0, 'ascending');
 
         if ($self->{generateMaster})
@@ -957,6 +979,16 @@ use strict;
 
         $self->show_all;
         return $self;
+    }
+
+    sub savePreferences
+    {
+        my ($self, $preferences) = @_;
+        # We store it as a pipe separated list of pixel sizes
+       
+        my $value = '';
+        $value .= $_->get_width.'|' foreach (@{$self->{columnsArray}});
+        $preferences->columnsWidths($value);
     }
 
     sub couldExpandAll

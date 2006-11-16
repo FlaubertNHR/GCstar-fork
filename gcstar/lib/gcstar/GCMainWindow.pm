@@ -82,6 +82,7 @@ use Gtk2;
         $self->{options}->split($self->{pane}->get_position) if ($self->{pane});
         
         $self->{options}->save;
+        $self->{itemsList}->savePreferences($self->{model}->{preferences});
         $self->{model}->save;
 
         $self->{items}->clean;
@@ -1233,6 +1234,8 @@ use Gtk2;
         my ($self, $model) = @_;
 
         $model = 'GCfilms' if ! $model;
+        $self->{itemsList}->savePreferences($self->{model}->{preferences})
+            if $self->{itemsList};
         $self->{model}->save if $self->{model};
         if ((ref $model) =~ /GCModelLoader/)
         {
