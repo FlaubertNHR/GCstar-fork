@@ -45,6 +45,7 @@ use GCImport::GCImportBase;
         $self->{models} = {
                               2 => 'GCbooks',
                               3 => 'GCfilms',
+                              4 => 'GCmusics',
                               11 => 'GCgames'
                           };
 
@@ -345,6 +346,57 @@ use GCImport::GCImportBase;
                 push @{$result{genre}->{line}}, {'col' => [$genre]};
             }
         }
+        $result{rating} = $self->convertRating($entry->{rating}->[0]);
+        $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
+        $result{cover} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});
+        return \%result;
+    }
+
+    sub getGCmusicsItem
+    {
+        my ($self, $entry, $collection) = @_;
+        
+        my %result;
+    
+        $result{title} = $entry->{title}->[0]; 
+        $result{format} = $entry->{medium}->[0]; 
+        if ($entry->{artists}->[0])
+        {
+            for my $artist(@{$entry->{artists}->[0]->{artist}})
+            {
+                $result{artist} .= $artist.', ';
+            }
+            $result{artist} =~ s/, $//;
+        }
+        if ($entry->{labels}->[0])
+        {
+            for my $label(@{$entry->{labels}->[0]->{label}})
+            {
+                $result{label} .= $label.', ';
+            }
+            $result{label} =~ s/, $//;
+        }
+        $result{release} = $entry->{year}->[0];
+        $result{genre} = {'line' => []};
+        if ($entry->{genres}->[0])
+        {
+            for my $genre(@{$entry->{genres}->[0]->{genre}})
+            {
+                push @{$result{genre}->{line}}, {'col' => [$genre]};
+            }
+        }
+        if ($entry->{tracks}->[0])
+        {
+            my $trackNum = 1;
+            for my $track(@{$entry->{tracks}->[0]->{track}})
+            {
+                push @{$result{tracks}->{line}}, {'col' => [$trackNum,
+                                                            $track->{column}->[0],
+                                                            $track->{column}->[2]]};
+                $trackNum++;
+            }
+        }
+        $result{comment} = $entry->{comments}->[0];        
         $result{rating} = $self->convertRating($entry->{rating}->[0]);
         $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
         $result{cover} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});

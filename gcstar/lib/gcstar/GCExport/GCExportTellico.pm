@@ -47,6 +47,7 @@ use GCExport::GCExportBase;
         $self->{models} = {
                               GCbooks => ['Books', '2', ''],
                               GCfilms => ['Videos', '3', '<field flags="2" title="Rating" category="Personal" allowed="5;4;3;2;1" format="4" type="3" name="rating" />'],
+                              GCmusics => ['Music', '4', ''],
                               GCgames => ['Games', '11', '']
                           };
         
@@ -366,6 +367,64 @@ use GCExport::GCExportBase;
         $result .= '   <cover>'.$imageInfos->{id}.'</cover>
 ';
         
+        $result .= '  </entry>
+';
+
+        return $result;
+    }
+
+    sub getGCmusicsItem
+    {
+        my ($self, $item, $number) = @_;
+        my $result;
+        
+        use integer;
+        my $rating = $item->{rating} / 2;
+        no integer;
+
+        my $imageInfos = $self->encodeImage($item->{cover});
+        $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
+
+        my $year = GCPreProcess::extractYear($item->{release});
+
+        $result = '  <entry>
+   <title>'.$self->transformData($item->{title}).'</title>
+   <medium>'.$self->transformData($item->{format}).'</medium>
+   <year>'.$year.'</year>
+   <label>'.$self->transformData($item->{label}).'</label>
+   <comments>'.$self->transformData($item->{comment}).'</comments>
+   <artists>
+';
+        $result .= $self->transformList($item->{artist}, 'artist');
+        $result .= '   </artists>
+   <genres>
+';
+        $result .= $self->transformList($item->{genre}, 'genre');
+        $result .= '   </genres>
+   <rating>'.$rating.'</rating>
+   <tracks>';
+        foreach (@{$item->{tracks}->{line}})
+        {
+            $result .= '
+      <track>
+         <column>'.$self->transformData($_->{col}->[1]).'</column>
+         <column>'.$self->transformData($item->{artist}).'</column>
+         <column>'.$self->transformData($_->{col}->[2]).'</column>
+      </track>'
+        }
+        $result .= '
+   </tracks>
+';
+
+
+        if (($item->{borrower}) && ($item->{borrower} ne 'none'))
+        {
+            $result .= '   <loaned>true</loaned>
+';
+        }
+        $result .= '   <cover>'.$imageInfos->{id}.'</cover>
+';
+      
         $result .= '  </entry>
 ';
 

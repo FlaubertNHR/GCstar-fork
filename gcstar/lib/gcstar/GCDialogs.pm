@@ -507,7 +507,9 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         {
             $_ = shift;
             return if ! $_;
-            my ($day, $month, $year) = split m/\//;
+            my ($day, $month, $year);
+            ($day, $month, $year) = split m|/|;
+            ($day, $month, $year) = (01, 01, $_) if ! m|/|;
             $self->{calendar}->select_month($month - 1, $year);
             $self->{calendar}->select_day($day);
         }
