@@ -37,9 +37,10 @@ use GCExtract;
         bless ($self, $class);
 
         $self->{hasAudioFile} = $self->checkModule('Audio::File');
-        $self->{hasAudioTagLib} = $self->checkModule('Audio::TagLib');
+        #$self->{hasAudioTagLib} = $self->checkModule('Audio::TagLib');
         $self->{hasAudioFileInfo} = $self->checkModule('AudioFile::Info');
         $self->{hasMP3Info} = $self->checkModule('MP3::Info');
+        $self->{hasOggVorbisHeader} = $self->checkModule('Ogg::Vorbis::Header::PurePerl');
         # Even previous check fails, we want to use it for tracks feature
         $self->{errors} = 0;
         return $self;
@@ -120,12 +121,52 @@ use GCExtract;
     sub addFirstTrackInfo
     {
         my ($self, $info) = @_;
-        return if ! $self->{hasAudioInfo}; 
-        my $song = AudioFile::Info->new($self->{firstTrack});
-        $info->{title} = $song->album;
-        $info->{artist} = $song->artist;
-        $info->{release} = '01/01/'.$song->year;
-        $info->{genre} = $song->genre;
+        if ($self->{hasAudioFile})
+        {
+            print "using Audio::File\n";
+            my $song = Audio::File->new($self->{firstTrack});
+            $info->{title} = $song->tag->album;
+            $info->{artist} = $song->tag->artist;
+            $info->{release} = $song->tag->year;
+            $info->{genre} = $song->tag->genre;
+            
+        }
+        elsif ($self->{hasAudioFileInfo})
+        { 
+            print "using AudioFile::Info\n";
+            my $song = AudioFile::Info->new($self->{firstTrack});
+            $info->{title} = $song->album;
+            $info->{artist} = $song->artist;
+            $info->{release} = $song->year;
+            $info->{genre} = $song->genre;
+        }
+        elsif ($self->{firstTrack} =~ /mp3$/i)
+        {
+            if ($self->{hasMP3Info})
+            {
+                print "using MP3::Info\n";
+                MP3::Info::use_mp3_utf8(1);
+                my $song = MP3::Info::get_mp3tag($self->{firstTrack});
+                $info->{title} = $song->{ALBUM};
+                $info->{artist} = $song->{ARTIST};
+                $info->{release} = $song->{YEAR};
+                $info->{genre} = $song->{GENRE};
+            }
+        }
+        elsif ($self->{firstTrack} =~ /ogg$/i)
+        {
+            if ($self->{hasOggVorbisHeader})
+            {
+                print "using Ogg::Vorbis::Header::PurePerl\n";
+                my $song = Ogg::Vorbis::Header::PurePerl->new($self->{firstTrack});
+                $info->{title} = ($song->comment('album'))[0];
+                $info->{artist} .= $_.', ' foreach $song->comment('artist');
+                $info->{artist} =~ s/, $//;
+                ($info->{release} = ($song->comment('date'))[0]) =~ s|^(\d{4})-(\d{2})-(\d{2}).*$|$3/$2/$1|;
+                $info->{genre} .= $_.', ' foreach $song->comment('genre');
+                $info->{genre} =~ s/, $//;
+            }
+        }
     }
 
     sub getInfo
