@@ -976,15 +976,16 @@ our $initDefault = 'DefaultNewItem';
     sub getExtracter
     {
         my $self = shift;
-        return $self->{extracter} if exists $self->{extracter};
+        #return $self->{extracter} if exists $self->{extracter};
         return 0 if $self->isPersonal;
         my $extracter;
         (my $module = 'GCExtract::GCExtract'.$self->getName) =~ s/(GCExtract)GC(.)/$1\U$2\E/;
         eval "use $module";
         my $extracterName = 'GCExtract::'.$self->getName.'Extracter';
         $extracter = new $extracterName(@_);
-        $self->{extracter} = ($extracter->{errors} ? 0 : $extracter);
-        return $self->{extracter};
+        #$self->{extracter} = ($extracter->{errors} ? 0 : $extracter);
+        #return $self->{extracter};
+        return ($extracter->{errors} ? 0 : $extracter);
     }
 
     sub new

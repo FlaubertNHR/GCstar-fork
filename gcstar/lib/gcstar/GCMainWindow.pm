@@ -841,14 +841,10 @@ use Gtk2;
         $dialog->set_position('center-on-parent');
         my $response = $dialog->run();
         $dialog->destroy;
-#        ($response eq 'yes') ? $self->saveList :
-#        ($response eq 'cancel') ? return 0 :
-#        $self->removeUpdatedMark;
 
-        ($response eq 'yes') ? $self->saveList :
-            return 0 if $response eq 'cancel';
+        $self->saveList if $response eq 'yes';
+        return 0 if $response eq 'cancel';
 #        $self->removeUpdatedMark;
-
 
         return 1;
     }
@@ -858,7 +854,6 @@ use Gtk2;
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
         my $response = 'yes';
-
         if ($self->{options}->file)
         {
             return $self->{items}->save($self);

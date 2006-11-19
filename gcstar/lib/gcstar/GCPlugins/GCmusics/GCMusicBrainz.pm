@@ -78,6 +78,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             {
                 $self->addTrack($track->{title}, $track->{duration} / 1000);
             }
+            $self->{curInfo}->{tracks} = $self->getTracks;
             $self->{curInfo}->{running} = $self->getTotalTime;
             $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.MZZZZZZZ.jpg';
         }
@@ -131,7 +132,6 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub getItemUrl
     {
 		my ($self, $url) = @_;
-		
         return $url unless $url eq '';
         return "http://musicbrainz.org/";
     }
@@ -164,6 +164,12 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         my $self = shift;
     
         return "UTF-8";
+    }
+
+    sub getNotConverted
+    {
+        my $self = shift;
+        return [];
     }
 
     sub getSearchFieldsArray

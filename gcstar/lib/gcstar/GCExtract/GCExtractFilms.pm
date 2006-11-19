@@ -469,7 +469,4 @@ use GCExtract;
     }
 }
 
-   
-}
-
 1;

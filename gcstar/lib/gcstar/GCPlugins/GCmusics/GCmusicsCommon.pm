@@ -25,11 +25,13 @@ package GCPlugins::GCmusics::GCmusicsCommon;
 use strict;
 
 use GCPlugins::GCPluginsBase;
+use GCExtract::GCExtractMusics;
 
 {
     package GCPlugins::GCmusics::GCmusicsPluginsBase;
 
-    use base qw(GCPluginParser);
+    use base ('GCPluginParser', 'GCExtract::GCmusicsExtracter');
+    #use base ('GCPluginParser');
     use HTML::Entities;
     
     sub new
@@ -38,39 +40,22 @@ use GCPlugins::GCPluginsBase;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
-        $self->{currentTrack} = 0;
-        $self->{totalTime} = 0;
         return $self;
     }
-    
+
     sub getSearchFieldsArray
     {
         return ['title'];
     }
 
-    sub addTrack
+    sub loadUrl
     {
-        my ($self, $title, $time, $number) = @_;
-        $self->{currentTrack}++;
-        $self->{totalTime} += $time;
-        $number = $self->{currentTrack} if !defined $number;
-        push @{$self->{curInfo}->{tracks}->{line}},
-            {
-                col => [$number, $title, $self->secondsToString($time)]
-            };
+        my ($self, $url) = @_;
+        
+        $self->resetTracks;
+        $self->SUPER::loadUrl($url);
     }
-    
-    sub getTotalTime
-    {
-        my $self = shift;
-        return $self->secondsToString($self->{totalTime});
-    }
-    
-    sub secondsToString
-    {
-        my ($self, $time) = @_;
-        return int($time / 60) .':'. ($time %60);
-    }
+
 }
 
 1;

@@ -107,6 +107,7 @@ use Gtk2;
 
         $self->{parent} = $parent;
         return $self;
+    }
 }
 
 use GCExportImport;
@@ -138,7 +139,5 @@ use GCExportImport;
     }
 }
 
-   
-}
 
 1;

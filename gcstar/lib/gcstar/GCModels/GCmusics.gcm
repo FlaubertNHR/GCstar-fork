@@ -33,7 +33,7 @@
 		<field value="cover" default="view" group="Main" init="" label="Cover" type="image" imported="true"/>
 		<field value="artist" group="Main" init="" label="Artist" type="short text" imported="true" />
 		<field value="format" group="Main" init="" label="Format" type="history text" />
-		<field value="running" group="Main" init="0" label="Running" max="" min="" step="" type="number" imported="true" />
+		<field value="running" group="Main" init="0" label="Running" type="short text" imported="true" />
 		<field value="release" group="Main" init="" label="Release" type="date" imported="true" />
 		<field value="label" group="Main" init="" label="Label" type="history text" imported="true"/>
 		<field value="genre" group="Main" history="true" init="" label="Genre" type="single list" imported="true" />
