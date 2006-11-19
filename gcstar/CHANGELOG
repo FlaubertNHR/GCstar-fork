@@ -12,6 +12,8 @@ https://gna.org/projects/gcstar/
 
 	* Plugin for music collection using MusicBrainz website.
 
+	* Import and export music collections from and to Tellico.
+
 	* In file properties dialog, there are also the full file
 	  path, the file size and the number of items in the collection.
 
