@@ -176,7 +176,8 @@ use utf8;
             foreach my $line(@{$value->{line}})
             {
                 my $i = 0;
-                map {$_ = decode($self->getCharset, $_)} @{$line->{col}};
+                map {$_ = decode($self->getCharset, $_)} @{$line->{col}}
+                    unless $self->getCharset eq 'UTF-8';
             }
         }
         else
