@@ -39,10 +39,9 @@ https://gna.org/projects/gcstar/
 	
 	* Tous les modules Amazon ont été changé pour cause de
 	  changements sur le site web.
-	
-	* Corrections de bugs avec l'encodage des caractères
-	  dans les fichiers XML.
-		(anomalie #7584)
+
+	* Dans la boîte de dialogue de recherche des informations
+	  ont été ajoutées à propos du type de comparaison effectuée.
 
 	* Quand un champ de regroupement est spécifié depuis la
 	  barre d'outils, le 1er élément des groupes est
@@ -51,6 +50,10 @@ https://gna.org/projects/gcstar/
 
 	* Correction d'une anomalie avec l'importation CVS pour les
 	  collections autres que de films.
+
+	* Corrections de bugs avec l'encodage des caractères
+	  dans les fichiers XML.
+		(anomalie #7584)
 
 	* Correction d'un problème avec le programme d'installation
 	  qui empêchait la mise à jour par dessus une version

@@ -32,8 +32,8 @@ https://gna.org/projects/gcstar/
 	
 	* All Amazon plugins changed because of website changes.
 	
-	* Fixed bug with character encoding in XML files.
-		(bug #7584)
+	* Added in search dialog some information about the kind of
+	  comparison that will be performed.
 
 	* When specifying a grouping field from toolbar, the master
 	  is always auto-generated.
@@ -41,6 +41,9 @@ https://gna.org/projects/gcstar/
 
 	* Fixed bug with CVS import for collections that are not movies
 	  collections.
+
+	* Fixed bug with character encoding in XML files.
+		(bug #7584)
 
 	* Fixed bug with installation program that prevented an upgrade
 	  without manual removal of previous files.
