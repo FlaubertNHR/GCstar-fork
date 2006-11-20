@@ -37,6 +37,11 @@ https://gna.org/projects/gcstar/
 	* Nouvel élément dans le menu Aide pour afficher tous les
 	  modules disponibles pour les recherches Internet.
 
+	* Modèles pour l'exportation HTML des collections musicales.
+
+	* Nouveau modèle pour l'exportation HTML des collections de
+	  livres : FloFred fourni par Florent.
+
 	* L'option --verbose a été ajoutée au programme
 	  d'installation.
 	

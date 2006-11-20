@@ -30,6 +30,11 @@ https://gna.org/projects/gcstar/
 	* New item in Help menu to display all the available plugins
 	  for web searches.
 
+	* Templates provided for HTML export of music collections.
+
+	* New template for HTML export of book collections: FloFred
+	  provided by Florent.
+
 	* --verbose option added to installation program.
 	
 	* All Amazon plugins changed because of website changes.
