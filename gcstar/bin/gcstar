@@ -68,7 +68,6 @@ $ENV{GCS_DATA_HOME} = $ENV{XDG_DATA_HOME}.'/gcstar';
 $ENV{GCS_DATA_HOME} = $ENV{XDG_DATA_HOME} if ($^O =~ /win32/i);
 mkdir $ENV{GCS_DATA_HOME};
 
-
 use GCOptions;
 my $options = new GCOptionLoader($ENV{GCS_CONFIG_FILE}, 1);
                
@@ -264,6 +263,22 @@ my $window = new GCFrame($options, $VERSION, \%searchJob);
 
 #Gtk2->set_locale;
 Gtk2->main;
+
+if ($^O =~ /win32/i)
+{
+    # We store the language in .bat file if possible
+    my $batch = 'gcstar.bat';
+    if (-w $batch)
+    {
+        local $/ = undef;
+        open BATCH, "<$batch";
+        (my $bat = <BATCH>) =~ s/set LANG=.*$/set LANG=$options->lang/x;
+        close BATCH;
+        open BATCH, ">$batch";
+        print BATCH $bat;
+        close BATCH;
+    }
+}
 
 if ($ENV{GCS_PROFILING} > 0)
 {
