@@ -647,9 +647,9 @@ use Gtk2;
         $path = GCUtils::getDisplayedImage($path, '', $file);
         my $dir = undef;
         $dir = dirname($file) if $file;
-        return File::Spec->rel2abs($path,$dir)
+        return GCUtils::pathToUnix(File::Spec->rel2abs($path,$dir))
             if !$self->{options}->useRelativePaths;
-        return File::Spec->abs2rel($path,$dir);
+        return GCUtils::pathToUnix(File::Spec->abs2rel($path,$dir));
     }
 
     sub addBookmark
@@ -1430,6 +1430,7 @@ use Gtk2;
         # For image, we have an internal viewer
         if ($format eq 'image')
         {
+            $file = GCUtils::getDisplayedImage($file, '', $self->{options}->file);
             my $dialog = new GCImageDialog($self, $file);
             $dialog->show;
             $dialog->destroy;

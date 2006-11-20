@@ -49,6 +49,13 @@ sub glob
     return glob "$pattern";
 }
 
+sub pathToUnix
+{
+    my $path = shift;
+    $path =~ s|\\|/|g if ($^O =~ /win32/i);
+    return $path;
+}
+
 sub sizeToHuman
 {
     my ($size, $sizesSymbols) = @_;
@@ -393,8 +400,8 @@ sub getDisplayedImage
         $displayedImage = $default if ! -f $displayedImage;
     }
     $displayedImage = $default if ! -f $displayedImage;
-    
-    return $displayedImage;
+
+    return GCUtils::pathToUnix($displayedImage);
 }
 
 1;

@@ -279,9 +279,17 @@ my $hasAboutDialog = ($@ ? 0 : 1);
 
         $self->{parent} = $parent;
 
-
-        my $image = Gtk2::Image->new_from_file($file);
-        $self->vbox->pack_start($image,0,0,0);
+        if (-f $file)
+        {
+            my $image = Gtk2::Image->new_from_file($file);
+            $self->vbox->pack_start($image,0,0,0);
+        }
+        else
+        {
+            my $label = new Gtk2::Label;
+            $label->set_markup('<b>'.$parent->{lang}->{PanelImageNoImage}.'</b>');
+            $self->vbox->pack_start($label,1,1,4 * $GCUtils::margin);
+        }
 
         return $self;
     }
@@ -1223,6 +1231,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
     {
         my ($self, $file) = @_;
         
+        #$file = GCUtils::pathToUnix($file);
         if ($self->{autoAppend})
         {
             my $tmpFilter = $self->{dialog}->get_filter;
@@ -1244,6 +1253,7 @@ my $hasAboutDialog = ($@ ? 0 : 1);
         my $self = shift;
         my $filename = $self->{dialog}->get_filename;
         $filename .= (($^O =~ /win32/i) ? '\\' : '/') if ($self->{action} eq 'select-folder');
+        #$filename .= '/' if ($self->{action} eq 'select-folder');
         return $self->transformFilename($filename);
     }
 

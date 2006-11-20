@@ -656,6 +656,14 @@ use strict;
         return $self->getValue eq '';
     }
     
+    sub getCurrentDate
+    {
+        my $self = shift;
+        
+        my ($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = localtime(time);
+        return $mday.'/'.($mon+1).'/'.(1900+$year);
+    }
+    
     sub getValue
     {
         my $self = shift;
@@ -668,6 +676,7 @@ use strict;
     {
         my ($self, $text) = @_;
         $text = GCPreProcess::restoreDate($text) if $self->{reverseDate};
+        $text = $self->getCurrentDate if $text eq 'current';
         $self->{entry}->set_text($text);
     }
     
