@@ -20,31 +20,31 @@
 	</options>
 
 	<groups>
-		<group id="Main" label="Main" />
-		<group id="Details" label="Details" />
+		<group id="main" label="Main" />
+		<group id="details" label="Details" />
 	</groups>
 
 	<random></random>
 
 	<fields lending="true">
 		<field value="gcsautoid" group="" imported="false" init="" label="" type="number" />
-		<field value="unique" group="Main" init="" label="Unique" type="short text" />
-		<field value="title" group="Main" init="NewItem" label="Title" type="short text" imported="true"/>
-		<field value="cover" default="view" group="Main" init="" label="Cover" type="image" imported="true"/>
-		<field value="artist" group="Main" init="" label="Artist" type="short text" imported="true" />
-		<field value="format" group="Main" init="" label="Format" type="history text" />
-		<field value="running" group="Main" init="0" label="Running" type="short text" imported="true" />
-		<field value="release" group="Main" init="" label="Release" type="date" imported="true" />
-		<field value="label" group="Main" init="" label="Label" type="history text" imported="true"/>
-		<field value="genre" group="Main" history="true" init="" label="Genre" type="single list" imported="true" />
-		<field value="tracks" group="Main" history="false" init="" label="Tracks" type="triple list" imported="true" label1="Number" label2="Track" label3="Time"/>
-		<field value="composer" group="Details" init="" label="Composer" type="short text" imported="true" />
-		<field value="producer" group="Details" init="" label="Producer" type="short text" imported="true" />
-		<field value="comments" group="Details" init="" label="Comments" type="long text" />
-		<field value="web" group="Main" init="" label="Url" type="url" imported="true" />
-		<field value="rating" group="Details" init="5" label="Rating" max="10" min="0" step="0.5" type="number" />
-		<field value="location" group="Details" init="" label="Location" type="history text" imported="false"/>
-		<field value="playlist" format="audio" group="Details" init="" label="Playlist" type="file" />
+		<field value="unique" group="main" init="" label="Unique" type="short text" />
+		<field value="title" group="main" init="NewItem" label="Title" type="short text" imported="true"/>
+		<field value="cover" default="view" group="main" init="" label="Cover" type="image" imported="true"/>
+		<field value="artist" group="main" init="" label="Artist" type="short text" imported="true" />
+		<field value="format" group="main" init="" label="Format" type="history text" />
+		<field value="running" group="main" init="0" label="Running" type="short text" imported="true" />
+		<field value="release" group="main" init="" label="Release" type="date" imported="true" />
+		<field value="label" group="main" init="" label="Label" type="history text" imported="true"/>
+		<field value="genre" group="main" history="true" init="" label="Genre" type="single list" imported="true" />
+		<field value="tracks" group="main" history="false" init="" label="Tracks" type="triple list" imported="true" label1="Number" label2="Track" label3="Time"/>
+		<field value="composer" group="details" init="" label="Composer" type="short text" imported="true" />
+		<field value="producer" group="details" init="" label="Producer" type="short text" imported="true" />
+		<field value="comments" group="details" init="" label="Comments" type="long text" />
+		<field value="web" group="main" init="" label="Url" type="url" imported="true" />
+		<field value="rating" group="details" init="5" label="Rating" max="10" min="0" step="0.5" type="number" />
+		<field value="location" group="details" init="" label="Location" type="history text" imported="false"/>
+		<field value="playlist" format="audio" group="details" init="" label="Playlist" type="file" />
 	</fields>
 
 	<filters>
