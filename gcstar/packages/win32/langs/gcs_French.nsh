@@ -1,3 +1,4 @@
+${LSTR} LANG_CODE "FR"
 
 ${LSTR} INSTALL_APP_DEP "Défaut"
 ${LSTR} INSTALL_FULL "Complète"

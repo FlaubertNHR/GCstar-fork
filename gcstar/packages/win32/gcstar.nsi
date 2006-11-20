@@ -78,8 +78,18 @@ var ICONS_GROUP
 ; Languages
 !include "gcs_lang.nsh"
 
+${LANG_LOAD} "Bulgarian"
+${LANG_LOAD} "Czech"
+${LANG_LOAD} "German"
 ${LANG_LOAD} "English"
+${LANG_LOAD} "Spanish"
 ${LANG_LOAD} "French"
+${LANG_LOAD} "Italian"
+${LANG_LOAD} "Polish"
+${LANG_LOAD} "Romanian"
+${LANG_LOAD} "Russian"
+${LANG_LOAD} "SerbianLatin"
+${LANG_LOAD} "Turkish"
 
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
 OutFile "${PRODUCT_NAME}_${PRODUCT_VERSION}_Setup.exe"
@@ -199,8 +209,6 @@ Section "$(SEC_PPM)" SEC04
   SetOverwrite on
   File "gtk-perl\*"
 
-;   `ppm repo add GCstar_current .`; \
-
   ;  Shorten because of windows limitation to length of command line arguments
   ; $v  = ppm version
   ; $f  = Gtk2 tarball file
@@ -276,6 +284,7 @@ Section "!GCstar" SEC02
   StrCpy $R0 $0 -8
   FileOpen $1 "gcstar.bat" a
   FileSeek $1 0 END
+  FileWrite $1 "set LANG=$(LANG_CODE)$\r$\n"
   FileWrite $1 "start $\"$\" $\"$R0wperl.exe$\" gcstar %1$\r$\n"
   FileClose $1
   FileOpen $1 "update.bat" a
@@ -283,7 +292,6 @@ Section "!GCstar" SEC02
   FileWrite $1 "start $\"$\" $\"$0$\" gcstar -u$\r$\n"
   FileClose $1
 
-  
 ; Shortcuts
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
   CreateDirectory "$SMPROGRAMS\$ICONS_GROUP"

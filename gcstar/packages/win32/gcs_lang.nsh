@@ -47,7 +47,7 @@
       ;LicenseLangString LicenseTXT "${LANG_${LANG}}" "..\AbiSuite\Copying"
       !verbose push
       !verbose 3
-      !include "gcs_${LANG}.nsh"   ; Localized Installer Messages (Language Strings)
+      !include "langs\gcs_${LANG}.nsh"   ; Localized Installer Messages (Language Strings)
       !define SETDEFLANG
       ;!include "gcs_${DEF_LANG}.nsh"
       !verbose pop

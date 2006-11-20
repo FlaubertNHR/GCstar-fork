@@ -1,3 +1,4 @@
+${LSTR} LANG_CODE "EN"
 
 ${LSTR} REMOVE_PREVIOUS "A previous installation of ${PRODUCT_NAME} has been detected. Do you want to uninstall it before continuing?"
 ${LSTR} INSTALL_APP_DEP "Default"
