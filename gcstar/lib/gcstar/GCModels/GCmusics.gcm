@@ -20,7 +20,7 @@
 	</options>
 
 	<groups>
-		<group id="main" label="Main" />
+		<group id="main" label="General" />
 		<group id="details" label="Details" />
 	</groups>
 
