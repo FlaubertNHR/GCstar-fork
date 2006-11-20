@@ -56,9 +56,10 @@
         Comments => 'Commentaires',
         Label => 'Label',
         Location => 'Emplacement',
-#
-#        General => 'Géneral',
-#        Details => 'Détails',
+        Url => 'Page web',
+
+        General => 'Géneral',
+        Details => 'Détails',
      );
 }
 

@@ -56,6 +56,7 @@
         Comments => 'Kommentare',
         Label => 'Label',
         Location => 'Ort',
+        Url => 'Web page',
 
         General => 'Allgemein',
         Details => 'Details',
