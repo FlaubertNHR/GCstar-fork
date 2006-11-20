@@ -37,9 +37,9 @@ use GCExtract;
         bless ($self, $class);
 
         $self->{hasAudioFile} = $self->checkModule('Audio::File');
-        #$self->{hasAudioTagLib} = $self->checkModule('Audio::TagLib');
         $self->{hasAudioFileInfo} = $self->checkModule('AudioFile::Info');
         $self->{hasMP3Info} = $self->checkModule('MP3::Info');
+        $self->{hasMP3Tag} = $self->checkModule('MP3::Tag');
         $self->{hasOggVorbisHeader} = $self->checkModule('Ogg::Vorbis::Header::PurePerl');
         # Even previous check fails, we want to use it for tracks feature
         $self->{errors} = 0;
@@ -151,6 +151,12 @@ use GCExtract;
                 $info->{artist} = $song->{ARTIST};
                 $info->{release} = $song->{YEAR};
                 $info->{genre} = $song->{GENRE};
+            }
+            elsif ($self->{hasMP3Tag})
+            {
+                print "using MP3::Tag\n";
+                my $song = MP3::Tag->new($self->{firstTrack});
+                (undef, undef, $info->{artist}, $info->{title}) = $song->autoinfo;
             }
         }
         elsif ($self->{firstTrack} =~ /ogg$/i)
