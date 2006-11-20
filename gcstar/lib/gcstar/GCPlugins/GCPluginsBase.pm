@@ -221,9 +221,9 @@ use utf8;
         
         $self->checkProxy;
         
-        $url = $self->changeUrl($url);
+        my $realUrl = $self->changeUrl($url);
         
-        my $html = $self->loadPage($url);
+        my $html = $self->loadPage($realUrl);
         $self->{parsingList} = 0;
         #$html = $self->convertCharset($html);
         $html = $self->preProcess($html);
