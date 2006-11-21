@@ -371,6 +371,7 @@ http://le-spektre.org',
         'PanelImageTipView' => 'Click on the picture to view it in real size.',
         'PanelImageTipMenu' => ' Десен бутон за повече възможности.',
         'PanelImageTitle' => 'Избор на изображение',
+        'PanelImageNoImage' => 'No image',
         'PanelSelectFileTitle' => 'Избор на файл',
 
         'PanelFrom' =>'From',

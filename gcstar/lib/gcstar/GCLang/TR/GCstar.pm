@@ -376,6 +376,7 @@ http://le-spektre.org\'a aittir.',
         'PanelImageTipView' => 'Click on the picture to view it in real size.',
         'PanelImageTipMenu' => ' Daha fazla seçenek için sağ tıklayınız.',
         'PanelImageTitle' => 'Kapak seç',
+        'PanelImageNoImage' => 'No image',
         'PanelSelectFileTitle' => 'Dosya Seçiniz',
 
         'PanelFrom' =>'From',

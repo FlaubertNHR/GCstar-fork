@@ -368,6 +368,7 @@ http://le-spektre.org',
         'PanelImageTipView' => 'Click on the picture to view it in real size.',
         'PanelImageTipMenu' => ' Desni klik za više opcija.',
         'PanelImageTitle' => 'Odaberi sliku',
+        'PanelImageNoImage' => 'No image',
         'PanelSelectFileTitle' => 'Odaberi fajl',
 
         'PanelFrom' =>'From',

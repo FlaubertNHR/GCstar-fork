@@ -370,6 +370,7 @@ http://le-spektre.org',
         'PanelImageTipView' => 'Pro zobrazení skutečné velikosti obrázku na něj klikněte.',
         'PanelImageTipMenu' => 'Pod pravým tlačítkem je více voleb.',
         'PanelImageTitle' => 'Vyberte obrázek',
+        'PanelImageNoImage' => 'No image',
         'PanelSelectFileTitle' => 'Vyberte soubor',
 
         'PanelFrom' =>'Od',

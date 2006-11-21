@@ -370,6 +370,7 @@ http://le-spektre.org',
         'PanelImageTipView' => 'Klicken, um das Bild in Orginalgröße anzuzeigen.',
         'PanelImageTipMenu' => ' Rechtsklick für weitere Optionen.',
         'PanelImageTitle' => 'Wählen Sie ein Bild',
+        'PanelImageNoImage' => 'No image',
         'PanelSelectFileTitle' => 'Datei auswählen',
 
         'PanelFrom' =>'From',
