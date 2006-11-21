@@ -142,7 +142,7 @@ style "gcStocks"
   stock["gtk-sort-ascending"] =
   {
   	{"icons/go-up/16x16.png", *, *, "gtk-menu"},
-  	{"icons/go-up/24x24.png", *, *, "gtk-button"}
+  	{"icons/go-up/16x16.png", *, *, "gtk-button"}
   }
   stock["gtk-help"] = 
   {

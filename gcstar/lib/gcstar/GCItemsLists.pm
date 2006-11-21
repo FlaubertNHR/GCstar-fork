@@ -241,7 +241,7 @@ use strict;
         
         $self->{parent} = $parent;
         
-        $self->{sortButton} = Gtk2::Button->new_from_stock('gtk-sort-ascending');
+        $self->{sortButton} = Gtk2::Button->new_from_stock('gtk-sort-descending');
         
         #$self->{list} = new Gtk2::Table(0,$columns,1);
         $self->{list} = new Gtk2::VBox(0,0);
@@ -352,7 +352,7 @@ use strict;
         
         $self->remove($self->{sortButton});
         $self->{sortButton}->destroy;
-        $self->{sortButton} = Gtk2::Button->new_from_stock($order ? 'gtk-sort-ascending' : 'gtk-sort-descending');
+        $self->{sortButton} = Gtk2::Button->new_from_stock($order ? 'gtk-sort-descending' : 'gtk-sort-ascending');
         $self->pack_start($self->{sortButton},0,0,0);
         $self->reorder_child($self->{sortButton},0);
         $self->{sortButton}->show_all;
