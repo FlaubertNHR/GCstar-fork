@@ -36,13 +36,13 @@ use GCExtract;
         my $self  = $class->SUPER::new(@_);
         bless ($self, $class);
 
-        $self->{hasAudioFile} = $self->checkModule('Audio::File');
-        $self->{hasAudioFileInfo} = $self->checkModule('AudioFile::Info');
         $self->{hasMP3Info} = $self->checkModule('MP3::Info');
         $self->{hasMP3Tag} = $self->checkModule('MP3::Tag');
         $self->{hasOggVorbisHeader} = $self->checkModule('Ogg::Vorbis::Header::PurePerl');
         # Even previous check fails, we want to use it for tracks feature
         $self->{errors} = 0;
+
+        $self->{fields} = ['title', 'artist', 'release', 'genre', 'running', 'tracks'];
         return $self;
     }
 
@@ -99,48 +99,58 @@ use GCExtract;
                 next if ! /^#EXTINF:(.*)/;
                 my @values = split /,/, $1;
                 $self->addTrack($values[1], $values[0]);
-                #EXTINF:677,Iron Maiden - Sing Of The Cross
             }
             else
             {
-                next if $self->{firstTrack};
-                ($self->{firstTrack} = $_) =~ s|\\|/|g;
-                if ($^O =~ /win32/i)
-                {
-                    $self->{fileName} =~ /^(.{2})/;
-                    my $drive = $1;
-                    $self->{firstTrack} = $drive.$self->{firstTrack}
-                        if $self->{firstTrack} =~ m|^/|;
-                }
+                $self->{firstTrack} = $_
+                    if !$self->{firstTrack};
             }
         }
         $info->{tracks} = $self->getTracks;
+        $info->{running} = $self->getTotalTime;
+        return $info;
+    }
+
+    sub getPLSInfo
+    {
+        my ($self, $file) = shift;
+        my $file = $self->{file};
+        my $info = {};
+        my @tracks;
+        while (<$file>)
+        {
+            chomp;
+            s/\r//;
+            next if ! /(File|Title|Length)(\d+)=(.*)$/;
+            $tracks[$2]->{$1} = $3;
+            $tracks[$2]->{Number} = $2;
+        }
+        foreach (@tracks)
+        {
+            next if !$_->{Title};
+            $self->addTrack($_->{Title}, $_->{Length}, $_->{Number});
+        }
+            
+        $info->{tracks} = $self->getTracks;
+        $info->{running} = $self->getTotalTime;
+        $self->{firstTrack} = $tracks[1]->{File};
         return $info;
     }
 
     sub addFirstTrackInfo
     {
         my ($self, $info) = @_;
-        if ($self->{hasAudioFile})
+ 
+        if ($^O =~ /win32/i)
         {
-            print "using Audio::File\n";
-            my $song = Audio::File->new($self->{firstTrack});
-            $info->{title} = $song->tag->album;
-            $info->{artist} = $song->tag->artist;
-            $info->{release} = $song->tag->year;
-            $info->{genre} = $song->tag->genre;
-            
+            $self->{firstTrack} =~ s|\\|/|g;
+            $self->{fileName} =~ /^(.{2})/;
+            my $drive = $1;
+            $self->{firstTrack} = $drive.$self->{firstTrack}
+                if $self->{firstTrack} =~ m|^/|;
         }
-        elsif ($self->{hasAudioFileInfo})
-        { 
-            print "using AudioFile::Info\n";
-            my $song = AudioFile::Info->new($self->{firstTrack});
-            $info->{title} = $song->album;
-            $info->{artist} = $song->artist;
-            $info->{release} = $song->year;
-            $info->{genre} = $song->genre;
-        }
-        elsif ($self->{firstTrack} =~ /mp3$/i)
+
+        if ($self->{firstTrack} =~ /mp3$/i)
         {
             if ($self->{hasMP3Info})
             {
@@ -198,8 +208,9 @@ use GCExtract;
         my $result;
         my $firstTrackName = $info->{tracks}->{line}->[0]->{col}->[1];
         $result->{tracks} = {displayed => $firstTrackName, value => $info->{tracks}};
-        foreach ('title', 'artist', 'release', 'genre')
+        foreach (@{$self->{fields}})
         {
+            next if /^tracks$/;
             $result->{$_} = {displayed => $info->{$_}, value => $info->{$_}};
         }
         return $result;
@@ -207,7 +218,8 @@ use GCExtract;
     
     sub getFields
     {
-        return ['title', 'artist', 'release', 'genre', 'tracks'];
+        my $self = shift;
+        return $self->{fields};
     }
 }
 
