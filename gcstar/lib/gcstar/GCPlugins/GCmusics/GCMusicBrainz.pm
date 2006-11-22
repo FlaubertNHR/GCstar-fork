@@ -88,7 +88,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
         my ($self, $date) = @_;
         $date =~ /([0-9]{4})-?([0-9]{2})?-?([0-9]{2})?/;
-        return ($3 ? $3 : '01').'/'.($2 ? $2 : '01')."/$1";
+        return $3 .($3 ? '/' : '').$2.($2 ? '/' : '').$1;
     }
 
     sub new

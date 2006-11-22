@@ -396,6 +396,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         
         $type ||= $self->{model}->{fieldsInfo}->{$field}->{type};
         $value = $self->{parent}->transformTitle($value) if $field eq $self->{model}->{commonFields}->{title};
+        $value = GCPreProcess::reverseDate($value) if $type eq 'date';
         $value = GCPreProcess::multipleList($value, $type) if $type =~ /list$/o;
         return $value;
     }
@@ -472,6 +473,12 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             my $type = $self->{model}->{fieldsInfo}->{$field}->{type};
             return ($a->{$field} <=> $b->{$field})
                 if ($type eq 'number');
+#            return (
+#                    ($self->{sortCache}->{$a->{$field}} ||= $self->transformValue($a->{$field}, $field, $type))
+#                    cmp
+#                    ($self->{sortCache}->{$b->{$field}} ||= $self->transformValue($b->{$field}, $field, $type))
+#                   )
+#                if ($type eq 'date');;
             return (
                     ($self->{sortCache}->{$a->{$field}} ||= $self->transformValue($a->{$field}, $field, $type))
                     cmp
