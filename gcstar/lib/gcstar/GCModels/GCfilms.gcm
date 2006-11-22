@@ -223,6 +223,12 @@
 				init=""
 				group="details"
 				imported="false"/>
+		<field value="added"
+				type="date"
+				label="Added"
+				init="current"
+				group="details"
+				imported="false"/>
 	</fields>
 
 	
@@ -265,7 +271,8 @@
 					</item>
 					<item type="line">
 						<item type="value" for="image" width="130" height="170"/>
-						<item type="frame" title="Information" rows="5" cols="2">
+						<item type="box" width="6"/>
+						<item type="table" rows="6" cols="2">
 							<item type="label" for="date" row="0" col="0"/>
 							<item type="value" for="date" row="0" col="1"/>
 							<item type="label" for="director" row="1" col="0"/>
@@ -276,6 +283,8 @@
 							<item type="value" for="country" row="3" col="1"/>
 							<item type="label" for="age" row="4" col="0"/>
 							<item type="value" for="age" row="4" col="1"/>
+							<item type="label" for="added" row="5" col="0"/>
+							<item type="value" for="added" row="5" col="1"/>
 						</item>
 					</item>
 					<item type="expander" title="Genre" collapsed="%genre%">
@@ -386,6 +395,8 @@
 						<item type="value" for="seen" row="4" col="6" colspan="2"/>
 						<item type="label" for="trailer" row="5" col="0"/>
 						<item type="value" for="trailer" row="5" col="1" colspan="4" expand="true"/>
+						<item type="label" for="added" row="5" col="6"/>
+						<item type="value" for="added" row="5" col="7"/>
 					</item>
 					<item type="expander" title="Genre" collapsed="%genre%">
 						<item type="value" for="genre"/>
