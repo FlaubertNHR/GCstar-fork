@@ -61,6 +61,7 @@
         Serie => 'Sbírka',
         Rank => 'Pořadí',
         Subtitles => 'Titulky',
+        Added => 'Add date',
 
         SeenYes => 'Shlédnuto',
         SeenNo => 'Neshlédnuto',

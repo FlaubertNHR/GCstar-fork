@@ -61,6 +61,7 @@
         Serie => 'Colecţie',
         Rank => 'Poziţie',
         Subtitles => 'Subtitrări',
+        Added => 'Add date',
 
         SeenYes => 'Vizionat',
         SeenNo => 'Nevizionat',

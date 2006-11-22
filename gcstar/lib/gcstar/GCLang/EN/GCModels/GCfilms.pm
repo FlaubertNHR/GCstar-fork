@@ -61,6 +61,7 @@
         Serie => 'Serie',
         Rank => 'Rank',
         Subtitles => 'Subtitles',
+        Added => 'Add date',
 
         SeenYes => 'Viewed',
         SeenNo => 'Not viewed',

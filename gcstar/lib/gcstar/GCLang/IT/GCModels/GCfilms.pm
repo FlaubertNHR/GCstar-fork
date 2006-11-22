@@ -61,6 +61,7 @@
         Serie => 'Serie',
         Rank => 'Rank',
         Subtitles => 'Sottotitoli',
+        Added => 'Add date',
 
         SeenYes => 'Item already viewed',
         SeenNo => 'Item not viewed',

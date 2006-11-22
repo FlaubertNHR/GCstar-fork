@@ -61,6 +61,7 @@
         Serie => 'Kolekcija',
         Rank => 'Ocena',
         Subtitles => 'Prevod',
+        Added => 'Add date',
 
         SeenYes => 'Gledao',
         SeenNo => 'Neodgledan',
