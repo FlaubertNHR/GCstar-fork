@@ -61,7 +61,7 @@
         Serie => 'Serie',
         Rank => 'Capítulo',
         Subtitles => 'Subtítulos',
-        Added => 'Add date',
+        Added => 'Añadida el (fecha)',
 
         SeenYes => 'Película ya vista',
         SeenNo => 'Película no vista',

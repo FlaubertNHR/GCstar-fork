@@ -31,35 +31,35 @@
 
     our %lang = (
     
-        CollectionDescription => 'Music collection',
+        CollectionDescription => 'Colección de música',
         Items => 'Albums',
-        NewItem => 'New album',
+        NewItem => 'Album nuevo',
     
         Unique => 'ISRC/EAN',
-        Title => 'Title',
-        Cover => 'Cover',
-        Artist => 'Artist',
-        Format => 'Format',
-        Running => 'Running time',
-        Release => 'Release date',
-        Genre => 'Genre',
+        Title => 'Título',
+        Cover => 'Portada',
+        Artist => 'Artista',
+        Format => 'Formato',
+        Running => 'Duración',
+        Release => 'Fecha de publicación',
+        Genre => 'Género',
 
 #For tracks list
-        Tracks => 'Tracks list',
-        Number => 'Number',
-        Track => 'Title',
-        Time => 'Time',
+        Tracks => 'Lista de canciones',
+        Number => 'Número',
+        Track => 'Título',
+        Time => 'Duración',
 
-        Composer => 'Composer',
-        Producer => 'Producer',
-        Playlist => 'Playlist',
-        Comments => 'Comments',
-        Label => 'Label',
-        Location => 'Location',
-        Url => 'Web page',
+        Composer => 'Compositor',
+        Producer => 'Productor',
+        Playlist => 'Lista de reproducción',
+        Comments => 'Comentarios',
+        Label => 'Discográfica',
+        Location => 'Localización',
+        Url => 'Página web',
 
         General => 'General',
-        Details => 'Details',
+        Details => 'Detalles',
      );
 }
 
