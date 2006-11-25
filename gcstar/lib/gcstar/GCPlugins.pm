@@ -887,7 +887,8 @@ sub loadPlugins
                 }
                 $tmp =~ s/\n/ /g;
                 $tmp =~ s/(.{50}).*/$1.../m;
-                $self->{$_}->set_text($tmp);
+                $self->{$_}->set_text($tmp)
+                    if $self->{$_};
             }
         }
         else

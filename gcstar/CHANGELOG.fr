@@ -18,6 +18,9 @@ https://gna.org/projects/gcstar/
 	* Importation et exportation des collections musicales
 	  depuis et vers Tellico.
 
+	* Les informations d'un album peuvent être extraites
+	  depuis une liste de lecture (playlist)
+
 	* Dans la fenêtre des propriétés d'un fichier, il y aussi
 	  le chemin complet, la taille du fichier et le nombre
 	  d'éléments dans la collection.
