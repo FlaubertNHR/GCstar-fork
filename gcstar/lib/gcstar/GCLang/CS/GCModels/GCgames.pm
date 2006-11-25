@@ -54,6 +54,7 @@
         Screenshots => 'Snímek ze hry',
         Screenshot1 => 'První snímek ze hry',
         Screenshot2 => 'Druhý snímek ze hry',
+        Comments => 'Komentář',
         Url => 'Web',
         Unlockables => 'Možnosti odemčení',
         Unlockable => 'Odemčení',

@@ -54,6 +54,7 @@
         Screenshots => 'Screenshots',
         Screenshot1 => 'First screenshot',
         Screenshot2 => 'Second screenshot',
+        Comments => 'Comments',
         Url => 'Web page',
         Unlockables => 'Unlockables',
         Unlockable => 'Unlockable',

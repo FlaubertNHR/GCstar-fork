@@ -54,6 +54,7 @@
         Screenshots => 'Captures',
         Screenshot1 => '1ère capture',
         Screenshot2 => '2ème capture',
+        Comments => 'Commentaires',
         Url => 'Page Web',
         Unlockables => 'Déblocables',
         Unlockable => 'Déblocable',

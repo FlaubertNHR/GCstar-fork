@@ -54,6 +54,7 @@
         Screenshots => 'Bildschirm Foto',
         Screenshot1 => 'Erstes Bildschirm Foto',
         Screenshot2 => 'Zweites Bildschirm Foto',
+        Comments => 'Kommentar',
         Url => 'Internetseite',
         Unlockables => 'Lösungen',
         Unlockable => 'Ziel',

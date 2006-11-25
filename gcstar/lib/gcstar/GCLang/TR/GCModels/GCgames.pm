@@ -54,6 +54,7 @@
         Screenshots => 'Ekran Görüntüleri',
         Screenshot1 => '1. Ekran Görüntüsü',
         Screenshot2 => '2. Ekran Görüntüsü',
+        Comments => 'Comments',
         Url => 'Web Sayfası',
         Unlockables => 'Kilitlenmiş Özellikler',
         Unlockable => 'Kilitlenen',
