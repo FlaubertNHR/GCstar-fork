@@ -840,6 +840,7 @@ use strict;
         
         *{$AUTOLOAD} = sub {
             my $self = shift;
+            return 0 if !$self->{$name};
             return $self->{$name.'Value'}
                 if !(scalar @_);
             my $text = shift;
@@ -977,6 +978,7 @@ use strict;
             my $borrowerField = $self->{model}->{commonFields}->{borrower}->{name};
             my $lendDateField = $self->{model}->{commonFields}->{borrower}->{date};
             my $borrowingsField = $self->{model}->{commonFields}->{borrower}->{history};
+            my $coverField = $self->{model}->{commonFields}->{cover};
             my @data = ($self->{$borrowerField}->getDisplayedValue,
                         $self->{$lendDateField}->getValue,
                         $dialog->date);
@@ -984,8 +986,9 @@ use strict;
             my $previous = $self->getAsHash;
             $self->{$borrowerField}->setValue('none');
             $self->{$lendDateField}->clear;
-            my $new = $self->getAsHash;           
-            $self->{parent}->{itemsList}->changeCurrent($previous, $new) if $self->image;
+            my $new = $self->getAsHash;
+            $self->{parent}->{itemsList}->changeCurrent($previous, $new)
+                if $self->$coverField;
         }
         $self->showMe;
     }
@@ -1216,6 +1219,7 @@ use strict;
         no strict 'refs';
         *{$AUTOLOAD} = sub {
             my $self = shift;
+            return 0 if !$self->{$name};
             return $self->{$name}->getValue
                 if !(scalar @_);
             ($self->{$name}->setValue(shift), return);

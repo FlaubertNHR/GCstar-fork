@@ -1290,12 +1290,16 @@ use Gtk2;
 
         $self->getDialog('Search')->setModel($self->{model})
             if $self->{SearchDialog};
+        $self->getDialog('AdvancedSearch')->setModel($self->{model})
+            if $self->{AdvancedSearchDialog};
         $self->getDialog('Options')->setModel($self->{model})
             if $self->{OptionsDialog};
         $self->getDialog('QueryReplace')->setModel($self->{model})
             if $self->{QueryReplaceDialog};
         $self->getDialog('Plugins')->setModel
             if $self->{PluginsDialog};
+        $self->getDialog('ImportFields')->setModel($self->{model})
+            if $self->{ImportFieldsDialog};
         $self->getDialog('Export')->setModel
             if $self->{ExportDialog};
         $self->getDialog('Import')->setModel

@@ -989,17 +989,43 @@ sub loadPlugins
         $self->set_position('center');
         $self->set_default_size(1,500);
 
-        my $fieldsInfo = $self->{parent}->{model}->{fieldsInfo};
-        $self->{table} = new Gtk2::Table($#fieldsInfo + 3, 2, 0);
+        $self->{table} = new Gtk2::Table(1, 2, 0);
         $self->{table}->set_row_spacings($GCUtils::halfMargin);
         $self->{table}->set_col_spacings($GCUtils::margin);
         $self->{table}->set_border_width($GCUtils::margin);
+
+        $self->{scrollPanelList} = new Gtk2::ScrolledWindow;
+        $self->{scrollPanelList}->set_policy ('never', 'automatic');
+        $self->{scrollPanelList}->set_shadow_type('none');
+        $self->{scrollPanelList}->add_with_viewport($self->{table});
+
+        $self->vbox->pack_start($self->{scrollPanelList},1,1,$GCUtils::margin);
+
+        $self->setModel($parent->{model});
+
+        return $self;
+    }
+    
+    sub setModel
+    {
+        my ($self, $model) = @_;
         
+        my $parent = $self->{parent};
+        
+        $self->{model} = $model;
+        my $fieldsInfo = $model->{fieldsInfo};
+
+        foreach ($self->{table}->get_children)
+        {
+            $self->{table}->remove($_);
+            $_->destroy;
+        }
+
         my $row = 0;
         
         my @picFields;
         my $field;
-        foreach $field(@{$self->{parent}->{model}->{fieldsNames}})
+        foreach $field(@{$model->{fieldsNames}})
         {
             next if $fieldsInfo->{$field}->{imported} ne 'true';
             next if ($fieldsInfo->{$field}->{type} eq 'url');
@@ -1046,14 +1072,6 @@ sub loadPlugins
         $self->{table}->attach($self->{selectNone}, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
 
 
-        my $scrollPanelList = new Gtk2::ScrolledWindow;
-        $scrollPanelList->set_policy ('never', 'automatic');
-        $scrollPanelList->set_shadow_type('none');
-        $scrollPanelList->add_with_viewport($self->{table});
-
-        $self->vbox->pack_start($scrollPanelList,1,1,$GCUtils::margin);
- 
-        return $self;
     }
     
 }
