@@ -606,7 +606,7 @@ use Gtk2;
             }
                         
             $self->{items}->updateCurrent;
-            $self->{itemsList}->changeCurrent($previous, $info) if ($self->{panel}->{autoUpdate});
+            #$self->{itemsList}->changeCurrent($previous, $info) if ($self->{panel}->{autoUpdate});
             $self->{itemsList}->showCurrent;
         }
         $self->{panel}->dataChanged;

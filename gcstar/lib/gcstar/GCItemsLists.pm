@@ -1464,6 +1464,24 @@ use strict;
         return $master;
     }
 
+    sub removeInCollection
+    {
+        my ($self, $collec, $idx) = @_;
+        my $master = $self->findMaster($collec);
+        my $iter = $self->{model}->iter_nth_child($master, 0);
+        while ($iter)
+        {
+            last if $idx == $self->convertIterToIdx($iter);
+            $iter = $self->{model}->iter_next($iter);
+        }
+        if ($iter)
+        {
+            my $removedCurrent = ($self->{selectedIterString} eq $self->{currentIterString});
+            $self->removeFromModel($iter);
+            $self->{currentRemoved} = $removedCurrent;
+        }
+    }
+
     sub isRankAfter
     {
         my ($self, $rank1, $rank2) = @_;
@@ -1815,7 +1833,8 @@ use strict;
             push @data, $col, $newValue;
             $col++;
         }
-        push @data, $col, $self->getCurrentId;
+        my $idx = $self->getCurrentId;
+        push @data, $col, $idx;
         $col++;
         my $previousRank = $self->transformValue($previous->{$self->{rankField}}, $self->{rankField});
         my $newRank = $self->transformValue($new->{$self->{rankField}}, $self->{rankField});
@@ -1869,41 +1888,90 @@ use strict;
             {
                 #An item is integrated or moved into a collection
                 #First we find its master
-                my $parent;
+                my @parents;
                 if ($previousCollection eq $newCollection)
                 {
                     #Just moving
-                    $parent = $self->{model}->iter_parent($currentIter);
+                    $parents[0] = $self->{model}->iter_parent($currentIter);
                 }
                 else
                 {   
                     #Changing collection
-                    $parent = $self->findMaster($newCollection);
-                    if ($self->{generateMaster} && !$parent)
+                    my $previousCollectionArray = $self->transformValue($previous->{$self->{serieField}}, $self->{serieField}, 0, $self->{groupItems});
+                    my $newCollectionArray = $self->transformValue($new->{$self->{serieField}}, $self->{serieField}, 0, $self->{groupItems});
+                    if (ref($previousCollectionArray) ne 'ARRAY')
                     {
-                        #We have to create a new parent
-                        #Create the master
-                        $parent = $self->insertAtPosition(undef, $newCollection);
-                        $self->{alreadyInserted}->{$newCollection} = 1;
-                        my %info = (
-                               $self->{titleField} => $newCollection,
-                               $self->{serieField} => $newCollection,
-                               isGeneratedMaster => 1
-                        );
-                        my @masterData = $self->createRowsData(\%info, $newCollection, '', $self->convertIterToIdx($currentIter));
-                        $self->{model}->set($parent, @masterData);
-                        #Insert the child
+                        my @array = ($previousCollectionArray);
+                        $previousCollectionArray = \@array;
                     }
+                    if (ref($newCollectionArray) ne 'ARRAY')
+                    {
+                        my @array = ($newCollectionArray);
+                        $newCollectionArray = \@array;
+                    }
+                    
+                    foreach my $collec(@$newCollectionArray)
+                    {
+                        push @parents, $self->findMaster($collec);
+                        if ($self->{generateMaster})
+                        {
+                            if (!$parents[-1])
+                            {
+                                #We have to create a new parent
+                                #Create the master
+                                $parents[-1] = $self->insertAtPosition(undef, $newCollection);
+                                $self->{alreadyInserted}->{$newCollection} = 1;
+                                my %info = (
+                                       $self->{titleField} => $newCollection,
+                                       $self->{serieField} => $newCollection,
+                                       isGeneratedMaster => 1
+                                );
+                                my @masterData = $self->createRowsData(\%info, $newCollection, '', $self->convertIterToIdx($currentIter));
+                                $self->{model}->set($parents[-1], @masterData);
+                            }
+                            else
+                            {
+                                # The parent already exists
+                                # Check if the child were already there
+                                
+                                # If it was, we remove it from parents
+                                pop @parents if GCUtils::inArrayTest($collec, @$previousCollectionArray);
+                            }
+                        }
+                    }
+                    
+                    # Now we remove the previous ones for generated master
+                    if ($self->{generateMaster})
+                    {
+                        foreach my $collec(@$previousCollectionArray)
+                        {
+                            $self->removeInCollection($collec, $idx)
+                                if !GCUtils::inArrayTest($collec, @$newCollectionArray);
+                        }
+                    }
+                    
                 }
-                if ($parent)
+                if ($#parents >= 0)
                 {
-                    #First we insert it at correct position
-                    my $childIter = $self->insertAtPosition($parent, $newRank, 1);
-                    $self->{model}->set($childIter, @data);
-                    #First we store if we are removing the one that has been selected
-                    my $removedCurrent = ($self->{selectedIterString} eq $self->{currentIterString});
-                    $self->removeFromModel($currentIter);
-                    $self->{currentRemoved} = $removedCurrent;
+                    my $childIter = 0;
+                    foreach my $parent(@parents)
+                    {
+                        #First we insert it at correct position
+                        my $cIter = $self->insertAtPosition($parent, $newRank, 1);
+                        $self->{model}->set($cIter, @data);
+                        # We point to the 1st one
+                        $childIter = $cIter if !$childIter;
+                    }
+                    
+                    my $removedCurrent = 0;
+                    # When master is generated, we already managed this
+                    if (!$self->{generateMaster})
+                    {
+                        #First we store if we are removing the one that has been selected
+                        $removedCurrent = ($self->{selectedIterString} eq $self->{currentIterString});
+                        $self->removeFromModel($currentIter);
+                        $self->{currentRemoved} = $removedCurrent;
+                    }
                     my $childPath = $self->{model}->get_path($childIter);
                     my $rowReference = new Gtk2::TreeRowReference($self->{model}, $childPath);
                     $self->{currentIterString} = $rowReference->get_path->to_string;
