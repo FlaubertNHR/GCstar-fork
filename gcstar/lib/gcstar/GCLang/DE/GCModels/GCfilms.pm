@@ -61,7 +61,7 @@
         Serie => 'Sammlung',
         Rank => 'Teil/Folge',
         Subtitles => 'Untertitel',
-        Added => 'Add date',
+        Added => 'Hinzufügedatum',
 
         SeenYes => 'Film bereits gesehen',
         SeenNo => 'Film noch nicht gesehen',
