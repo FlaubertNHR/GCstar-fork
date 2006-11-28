@@ -31,35 +31,35 @@
 
     our %lang = (
     
-        CollectionDescription => 'Music collection',
-        Items => 'Albums',
-        NewItem => 'New album',
+        CollectionDescription => 'hudební sbírka',
+        Items => 'Alba',
+        NewItem => 'Nové album',
     
         Unique => 'ISRC/EAN',
-        Title => 'Title',
-        Cover => 'Cover',
-        Artist => 'Artist',
-        Format => 'Format',
-        Running => 'Running time',
-        Release => 'Release date',
-        Genre => 'Genre',
+        Title => 'Název',
+        Cover => 'Obal',
+        Artist => 'Umělec',
+        Format => 'Formát',
+        Running => 'Délka',
+        Release => 'Datum vydání',
+        Genre => 'Žánr',
 
 #For tracks list
         Tracks => 'Tracks list',
-        Number => 'Number',
-        Track => 'Title',
-        Time => 'Time',
+        Number => 'Číslo',
+        Track => 'Název',
+        Time => 'Čas',
 
-        Composer => 'Composer',
-        Producer => 'Producer',
+        Composer => 'Skladatel',
+        Producer => 'Producent',
         Playlist => 'Playlist',
-        Comments => 'Comments',
-        Label => 'Label',
-        Location => 'Location',
-        Url => 'Web page',
+        Comments => 'Poznámky',
+        Label => 'Vydavatel',		#Label
+        Location => 'Umístění',
+        Url => 'Webová stránka',
 
-        General => 'General',
-        Details => 'Details',
+        General => 'Hlavní',
+        Details => 'Detaily',
      );
 }
 
