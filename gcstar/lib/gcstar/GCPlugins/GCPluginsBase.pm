@@ -94,7 +94,7 @@ use utf8;
     sub loadPage
     {
         my ($self, $url, $post) = @_;
-        
+        $self->{loadedUrl} = $url;
         my $response;
         if ($post)
         {
