@@ -104,7 +104,7 @@
         'MenuEdit'  => '_Редактирование',
             'MenuDuplicate' => '_Дублировать фильм',
             'MenuEditDeleteCurrent' => '_Удалить фильм',
-            'MenuEditFields' => '_Change collection fields',
+            'MenuEditFields' => '_Изменить поля коллекции',
             'MenuEditLockItems' => '_Зафиксировать коллекцию',
     
         'MenuDisplay' => '_Фильтр',
@@ -123,7 +123,7 @@
 
         'MenuHelp' => '_Помощь',
             'MenuHelpContent' => '_Помощь',
-            'MenuAllPlugins' => 'View _plugins',
+            'MenuAllPlugins' => 'Все подключаемые _модули',
             'MenuBugReport' => 'Отправить отчёт об _ошибке',
             'MenuAbout' => '_О GCstar',
     
@@ -359,7 +359,7 @@ http://le-spektre.org',
         'ImportCurrentList' => 'Добавить к текущей коллекции',
         'ImportDropError' => 'Произошла ошибка в процессе открытия, по крайней мере в одном файле. Будет загружен предыдущий список.',
 
-        'FileOverwrite' => 'Такой файл уже сущевутует. Вы хотите перезаписать его?',
+        'FileOverwrite' => 'Такой файл уже существует. Вы хотите перезаписать его?',
 
         'PanelCompact' => 'Компактно',
         'PanelReadOnly' => 'Только для чтения',
@@ -368,7 +368,7 @@ http://le-spektre.org',
         'PanelSearchButton' => 'Получить информацию',
         'PanelSearchTip' => 'Искать в Инетрнет информацию по этому заголовку',
         'PanelImageTipOpen' => 'Щёлкните на картинке для выбора другой.',
-        'PanelImageTipView' => 'Click on the picture to view it in real size.',
+        'PanelImageTipView' => 'Нажмите на картинке для просмотра её в оригинальном размере.',
         'PanelImageTipMenu' => ' Правый щелчок - еще опции',
         'PanelImageTitle' => 'Выберите картинку',
         'PanelImageNoImage' => 'No image',
@@ -408,7 +408,7 @@ http://le-spektre.org',
         'PluginsFrame' => 'Искать сайт',
         'PluginsLogo' => 'Лого',
         'PluginsName' => 'Имя',
-        'PluginsSearchFields' => 'Search fields',
+        'PluginsSearchFields' => 'Поля для поиска',
         'PluginsAuthor' => 'Автор',
         'PluginsLang' => 'Язык',
         'PluginsUseSite' => 'Использовать выбранный сайт для последующего поиска',
@@ -501,7 +501,7 @@ http://le-spektre.org',
 
         'AdvancedSearchType' => 'Тип поиска',
         'AdvancedSearchTypeAnd' => 'Элементы удовлетворяющие всем критериям',
-        'AdvancedSearchTypeOr' => 'Элементы удовлетворяющие по крйней мере одному критерию',
+        'AdvancedSearchTypeOr' => 'Элементы удовлетворяющие по крайней мере одному критерию',
         'AdvancedSearchCriteria' => 'Критерий',
     );
 }

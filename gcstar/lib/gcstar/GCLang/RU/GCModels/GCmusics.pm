@@ -1,4 +1,4 @@
-{
+﻿{
     package GCLang::RU::GCModels::GCmusics;
 
     use utf8;
@@ -31,35 +31,35 @@
 
     our %lang = (
     
-        CollectionDescription => 'Music collection',
-        Items => 'Albums',
-        NewItem => 'New album',
+        CollectionDescription => 'Коллекция музыки',
+        Items => 'Альбомы',
+        NewItem => 'Новый альбом',
     
         Unique => 'ISRC/EAN',
-        Title => 'Title',
-        Cover => 'Cover',
-        Artist => 'Artist',
-        Format => 'Format',
-        Running => 'Running time',
-        Release => 'Release date',
-        Genre => 'Genre',
+        Title => 'Название',
+        Cover => 'Обложка',
+        Artist => 'Исполнитель',
+        Format => 'Формат',
+        Running => 'Время звучания',
+        Release => 'Дата выпуска',
+        Genre => 'Жанр',
 
 #For tracks list
-        Tracks => 'Tracks list',
-        Number => 'Number',
-        Track => 'Title',
-        Time => 'Time',
+        Tracks => 'Список композиций',
+        Number => 'Номер',
+        Track => 'Название',
+        Time => 'Время',
 
-        Composer => 'Composer',
-        Producer => 'Producer',
-        Playlist => 'Playlist',
-        Comments => 'Comments',
+        Composer => 'Композитор',
+        Producer => 'Продюсер',
+        Playlist => 'Плейлист',
+        Comments => 'Комментарии',
         Label => 'Label',
-        Location => 'Location',
-        Url => 'Web page',
+        Location => 'Размещение',
+        Url => 'ВЭБ страница',
 
-        General => 'General',
-        Details => 'Details',
+        General => 'Общее',
+        Details => 'Дательно',
      );
 }
 

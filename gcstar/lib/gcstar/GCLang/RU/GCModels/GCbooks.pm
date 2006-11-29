@@ -1,4 +1,4 @@
-{
+ï»¿{
     package GCLang::RU::GCModels::GCbooks;
 
     use utf8;
@@ -31,34 +31,34 @@
 
     our %lang = (
     
-        CollectionDescription => 'Êîëëåêöèÿ êíèã',
-        Items => 'Êíèãè',
-        NewItem => 'Íîâàÿ êíèãà',
+        CollectionDescription => 'ÐšÐ¾Ð»Ð»ÐµÐºÑ†Ð¸Ñ ÐºÐ½Ð¸Ð³',
+        Items => 'ÐšÐ½Ð¸Ð³Ð¸',
+        NewItem => 'ÐÐ¾Ð²Ð°Ñ ÐºÐ½Ð¸Ð³Ð°',
     
         Isbn => 'ISBN',
-        Title => 'Çàãîëîâîê',
-        Cover => 'Îáëîæêà',
-        Authors => 'Àâòîðû',
-        Publisher => 'Èçäàòåëü',
-        Publication => 'Äàòà èçäàíèÿ',
-        Language => 'ßçûê',
-        Genre => 'Æàíð',
-        Bookdescription => 'Îïèñàíèå',
-        Pages => 'Ñòðàíèö',
-        Read => 'Ïðî÷òåíî?',
-        Rating => 'Ðåéòèíã',
-        Acquisition => 'Äàòà ïîëó÷åíèÿ',
-        Location => 'Ìåñòîïîëîæåíèå',
-        Edition => 'Ðåäàêöèÿ',
-        Format => 'Ôîðìàò',
-        Comments => 'Êîììåíòàðèè',
-        Url => 'Óçåë ÂÝÁ',
+        Title => 'Ð—Ð°Ð³Ð¾Ð»Ð¾Ð²Ð¾Ðº',
+        Cover => 'ÐžÐ±Ð»Ð¾Ð¶ÐºÐ°',
+        Authors => 'ÐÐ²Ñ‚Ð¾Ñ€Ñ‹',
+        Publisher => 'Ð˜Ð·Ð´Ð°Ñ‚ÐµÐ»ÑŒ',
+        Publication => 'Ð”Ð°Ñ‚Ð° Ð¸Ð·Ð´Ð°Ð½Ð¸Ñ',
+        Language => 'Ð¯Ð·Ñ‹Ðº',
+        Genre => 'Ð–Ð°Ð½Ñ€',
+        Bookdescription => 'ÐžÐ¿Ð¸ÑÐ°Ð½Ð¸Ðµ',
+        Pages => 'Ð¡Ñ‚Ñ€Ð°Ð½Ð¸Ñ†',
+        Read => 'ÐŸÑ€Ð¾Ñ‡Ñ‚ÐµÐ½Ð¾?',
+        Rating => 'Ð ÐµÐ¹Ñ‚Ð¸Ð½Ð³',
+        Acquisition => 'Ð”Ð°Ñ‚Ð° Ð¿Ð¾Ð»ÑƒÑ‡ÐµÐ½Ð¸Ñ',
+        Location => 'ÐœÐµÑÑ‚Ð¾Ð¿Ð¾Ð»Ð¾Ð¶ÐµÐ½Ð¸Ðµ',
+        Edition => 'Ð ÐµÐ´Ð°ÐºÑ†Ð¸Ñ',
+        Format => 'Ð¤Ð¾Ñ€Ð¼Ð°Ñ‚',
+        Comments => 'ÐšÐ¾Ð¼Ð¼ÐµÐ½Ñ‚Ð°Ñ€Ð¸Ð¸',
+        Url => 'Ð£Ð·ÐµÐ» Ð’Ð­Ð‘',
 
-        General => 'Îáùåå',
-        Details => 'Äåòàëè',
+        General => 'ÐžÐ±Ñ‰ÐµÐµ',
+        Details => 'Ð”ÐµÑ‚Ð°Ð»Ð¸',
 
-        ReadNo => 'Íå ïðî÷èòàíî',
-        ReadYes => 'Ïðî÷èòàíî',
+        ReadNo => 'ÐÐµ Ð¿Ñ€Ð¾Ñ‡Ð¸Ñ‚Ð°Ð½Ð¾',
+        ReadYes => 'ÐŸÑ€Ð¾Ñ‡Ð¸Ñ‚Ð°Ð½Ð¾',
      );
 }
 

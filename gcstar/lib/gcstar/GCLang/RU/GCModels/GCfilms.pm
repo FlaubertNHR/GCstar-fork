@@ -61,7 +61,7 @@
         Serie => 'Коллеция',
         Rank => 'Ранг',
         Subtitles => 'Субтитры',
-        Added => 'Add date',
+        Added => 'Добавить дату',
 
         SeenYes => 'Смотрел',
         SeenNo => 'Не смотрел',

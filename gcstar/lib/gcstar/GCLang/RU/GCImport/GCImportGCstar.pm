@@ -1,4 +1,4 @@
-{
+п»ї{
     package GCLang::RU::GCImport::GCImportGCstar;
 
     use utf8;
@@ -30,7 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'CopyPictures' => 'Копировать изображения',
+        'CopyPictures' => 'РљРѕРїРёСЂРѕРІР°С‚СЊ РёР·РѕР±СЂР°Р¶РµРЅРёСЏ',
      );
 }
 

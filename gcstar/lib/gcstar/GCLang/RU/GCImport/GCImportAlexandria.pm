@@ -1,4 +1,4 @@
-{
+п»ї{
     package GCLang::RU::GCImport::GCImportAlexandria;
 
     use utf8;
@@ -30,9 +30,9 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Where' => 'Где следует искать',
-        'Default' => 'Директория Alexandria по-умолчанию',
-        'Specified' => 'Директория указанная ниже',
+        'Where' => 'Р“РґРµ СЃР»РµРґСѓРµС‚ РёСЃРєР°С‚СЊ',
+        'Default' => 'Р”РёСЂРµРєС‚РѕСЂРёСЏ Alexandria РїРѕ-СѓРјРѕР»С‡Р°РЅРёСЋ',
+        'Specified' => 'Р”РёСЂРµРєС‚РѕСЂРёСЏ СѓРєР°Р·Р°РЅРЅР°СЏ РЅРёР¶Рµ',
      );
 }
 
