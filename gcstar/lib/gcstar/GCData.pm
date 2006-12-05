@@ -1097,12 +1097,12 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
 
 		# Now we calculate nbItems to be sure we have the correct value
-		$self->{nbItems} = scalar @{$self->{itemArray}};
+        $self->{nbItems} = scalar @{$self->{itemArray}};
 	
-		if (! $self->{nbItems})
-		{
-		    $self->{panel}->hide;
-		}
+        if (! $self->{nbItems})
+        {
+            $self->{panel}->hide;
+        }
 		
         $self->{parent}->refreshFilters;
 		
@@ -1168,7 +1168,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         my $information = ' <information>
 ';
-        $information .= "  <$_>".$self->{information}->{$_}."</$_>\n"
+        $information .= "  <$_>".GCUtils::encodeEntities($self->{information}->{$_})."</$_>\n"
             foreach (sort keys %{$self->{information}});
         $information .= ' </information>';
 

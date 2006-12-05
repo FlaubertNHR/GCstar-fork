@@ -222,7 +222,6 @@ use strict;
     sub setModel
     {
         my ($self, $model) = @_;
-        
         $self->{model} = $self->{modelFactory}->getModel($model);
         $self->{exporter}->setModel($self->{model})
             if $self->{exporter};
