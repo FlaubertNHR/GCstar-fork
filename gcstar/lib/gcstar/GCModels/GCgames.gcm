@@ -242,8 +242,10 @@
 					<item type="expander" title="Unlockables">
 						<item type="value" for="unlockable" expand="true"/>
 					</item>
-					<item type="label" for="secrets"/>
-					<item type="value" for="secrets" expand="true"/>
+					<item type="box" expand="true" nomargin="true">
+						<item type="label" for="secrets"/>
+						<item type="value" for="secrets" expand="true"/>
+					</item>
 				</item>
 				<item type="tab" value="lending" title="PanelLending">
 					<item type="table" rows="3" cols="3">
