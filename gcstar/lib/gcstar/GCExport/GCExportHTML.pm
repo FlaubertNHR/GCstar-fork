@@ -90,11 +90,14 @@ use GCExport::GCExportBase;
     {
         my $self = shift;
         $self->{genericModelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/GCstar';
-        $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;
-        if ((! $self->{model}->getName) || (! -e $self->{modelsDir}))
+        if ($self->{model})
         {
-            $self->{modelsDir} = $self->{genericModelsDir};
-            $self->{genericModels} = 1;
+            $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;
+            if ((! $self->{model}->getName) || (! -e $self->{modelsDir}))
+            {
+                $self->{modelsDir} = $self->{genericModelsDir};
+                $self->{genericModels} = 1;
+            }
         }
     }
 
