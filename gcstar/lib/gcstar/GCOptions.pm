@@ -68,7 +68,7 @@ use Gtk2;
         my $result = "<".$GCData::inlinePreferencesTag.">\n";
         while (my ($key,$value) = each(%{$self->{options}}))
         {
-            $result .= "  <$key>$value</$key>\n";
+            $result .= "  <$key>".GCUtils::encodeEntities($value)."</$key>\n";
         }
         $result .= "</$GCData::inlinePreferencesTag>";
         return $result;
