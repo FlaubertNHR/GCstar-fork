@@ -218,38 +218,39 @@ Section "$(SEC_PPM)" SEC04
   ; $q  = ppm query result
 
   ReadRegStr $0 HKLM "Software\Perl" BinDir
-  ExecWait "$0 -e $\" $$| = 1; print '$(PERL_VERIFYING)$\n'; \
-	($$v = `ppm version`)=~s/ppm ([.0-9]+).*/$$1/ms; \
-    $$f=(glob 'Gtk2*.tgz')[0]; \
-    ($$n=$$f)=~s/.*?Gtk2-([0-9.]*)\.tgz/$$1/; \
-    $$ENV{COLUMNS}='80'; $$ENV{LINES}='10'; \
-	($$q=`ppm query Gtk2`); \
-	if ($$v>=4) { \
-		($$r = `ppm repo add . GCstar_current`) =~ s|.*?Repo (.*) added.*|$$1|; \
-        $$i=$$1 if $$q=~/\W\s*([0-9.]+)\s*\W/m; \
-	} else { \
-	   `ppm repository add GCstar_current .`; \
-        $$i=$$1 if $$q=~/\[([0-9.]+)\]/; \
-	} \
-	if (!$$i) \
-	{ \
-		print '$(PERL_INSTALLING) ExtUtils-Depends...$\n'; \
-		`ppm install ExtUtils-Depends.ppd`; \
-		print '$(PERL_INSTALLING) ExtUtils-PkgConfig...$\n'; \
-		`ppm install ExtUtils-PkgConfig.ppd`; \
-		print '$(PERL_INSTALLING) Glib...$\n'; \
-		`ppm install Glib.ppd`; \
-		print '$(PERL_INSTALLING) Gtk2...$\n'; \
-		`ppm install Gtk2.ppd`; \
-	} \
-	elsif ($$i ne $$n) \
-	{ \
-		print '$(PERL_UPDATING) Gtk2. $(PERL_WAIT)$\n'; \
-		`ppm install Gtk2.ppd -force`; \
-	} \
-	if ($$v>=4) {`ppm repo delete $$r`} \
-	else {`ppm repository delete GCstar_current`;} \
-	exit 0 \
+  ExecWait "$0 -e $\" $$| = 1; ($$PPM='$0')=~s/perl.exe/ppm/;\
+     print '$(PERL_VERIFYING)$\n';\
+	($$v = `$$PPM version`)=~s/ppm ([.0-9]+).*/$$1/ms;\
+    $$f=(glob 'Gtk2*.tgz')[0];\
+    ($$n=$$f)=~s/.*?Gtk2-([0-9.]*)\.tgz/$$1/;\
+    $$ENV{COLUMNS}='80'; $$ENV{LINES}='10';\
+	($$q=`$$PPM query Gtk2`);\
+	if ($$v>=4) {\
+		($$r = `$$PPM repo add . GCdir`) =~ s|.*?Repo (.*) added.*|$$1|;\
+        $$i=$$1 if $$q=~/\W\s*([0-9.]+)\s*\W/m;\
+	} else {\
+	   `$$PPM repository add GCdir .`;\
+        $$i=$$1 if $$q=~/\[([0-9.]+)\]/;\
+	}\
+	if (!$$i)\
+	{\
+		print '$(PERL_INSTALLING) ExtUtils-Depends$\n';\
+		`$$PPM install ExtUtils-Depends.ppd`;\
+		print '$(PERL_INSTALLING) ExtUtils-PkgConfig$\n';\
+		`$$PPM install ExtUtils-PkgConfig.ppd`;\
+		print '$(PERL_INSTALLING) Glib$\n';\
+		`$$PPM install Glib.ppd`;\
+		print '$(PERL_INSTALLING) Gtk2$\n';\
+		`$$PPM install Gtk2.ppd`;\
+	}\
+	elsif ($$i ne $$n)\
+	{\
+		print '$(PERL_UPDATING) Gtk2. $(PERL_WAIT)$\n';\
+		`$$PPM install Gtk2.ppd -force`;\
+	}\
+	if ($$v>=4) {`$$PPM repo delete $$r`}\
+	else {`$$PPM repository delete GCdir`;}\
+	exit 0\
   $\"" $1
   
   StrCmp $1 0 "" Failed
