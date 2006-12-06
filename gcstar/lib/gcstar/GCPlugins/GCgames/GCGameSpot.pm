@@ -80,10 +80,13 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         else
         {
+            return if $self->{infoEnded};
             if ($tagname eq 'img')
             {
+                $self->{curInfo}->{boxpic} = ' '
+                    if $attr->{src} =~ /no_preview/;
                 $self->{curInfo}->{boxpic} = $attr->{src}
-                    if (! $self->{curInfo}->{boxpic}) && ($attr->{src} =~ /box/);
+                    if (! $self->{curInfo}->{boxpic}) && ($attr->{src} =~ /[^xo]box/);
                 if ($attr->{src} =~ /thumb/)
                 {
                     my $pic = $attr->{src};
@@ -198,6 +201,12 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         else
         {
+            if ($self->{inside}->{h2})
+            {
+                $self->{infoEnded} = 1
+                    if $origtext eq 'Similar Games';
+            }
+            return if $self->{infoEnded};
             if ($self->{isName})
             {
                 $origtext =~ s/\n//g;
@@ -286,6 +295,8 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{isDesc} = 0;
         $self->{section} = '';
         $self->{isSection} = 0;
+
+        $self->{infoEnded} = 0;
 
         return $self;
     }
