@@ -113,9 +113,9 @@ use strict;
         $path = GCUtils::getDisplayedImage($path, '', $file);
         my $dir = undef;
         $dir = dirname($file) if $file;
-        return File::Spec->rel2abs($path,$dir)
+        return GCUtils::pathToUnix(File::Spec->rel2abs($path,$dir))
             if !$self->{options}->useRelativePaths;
-        return File::Spec->abs2rel($path,$dir);
+        return GCUtils::pathToUnix(File::Spec->abs2rel($path,$dir));
     }
     
     sub endProgress
