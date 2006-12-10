@@ -1261,7 +1261,13 @@ use strict;
         
         if (! $self->{cache}->{$realPath})
         {
-            my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($realPath);
+            my $pixbuf;
+            eval {
+                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($realPath);
+            };
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{defaultImage})
+                if $@;
+
             $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,
                                               $self->{imgWidth},
                                               $self->{imgHeight},
