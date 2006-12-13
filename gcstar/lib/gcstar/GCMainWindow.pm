@@ -1415,7 +1415,14 @@ use Gtk2;
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 
-        $self->launch('https://gna.org/bugs/?func=additem&group=gcstar', 'url');
+        my %topicIds = (
+            EN => '4',
+            FR => '9'
+        );
+        
+        my $id = $topicIds{$self->{options}->lang} || $topicIds{EN};
+        #$self->launch('https://gna.org/bugs/?func=additem&group=gcstar', 'url');
+        $self->launch('http://forums.gcstar.org/post.php?fid='.$id, 'url');
     }
 
     sub playItem
