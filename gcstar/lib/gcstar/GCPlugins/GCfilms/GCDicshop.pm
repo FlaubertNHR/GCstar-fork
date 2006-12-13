@@ -42,7 +42,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             return if $self->{parsingEnded};
             if (($tagname eq 'a')
-             && ($attr->{href} =~ /ds\.php\?red=ds_produkt/))
+             && ($attr->{href} =~ /ds\.php\?red=ds_produkt/)
+             && ($attr->{class} eq 'PRODUCTLINK'))
             {
                 $self->{isMovie} = 1;
                 $self->{itemIdx}++;
@@ -59,27 +60,34 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideCategoryTitle} = 1;
             }
+            elsif (($tagname eq 'span')
+                && ($attr->{class} eq 'GREY'))
+            {
+                $self->{isPotentialDate} = 1;
+            }
         }
         else
         {
-            if ($tagname eq 'font')
+            if (($tagname eq 'span')
+             && ($attr->{class} eq 'HEADER_PRODUCT'))
+            {
+                $self->{isTitle} = 1;
+            }
+            elsif ($tagname eq 'font')
             {
                 if ($attr->{class} eq 'dsrubrik3')
                 {
                     $self->{isInfo} = 1;
                 }
-                elsif ($attr->{class} eq 'dsrubrik5')
-                {
-                    $self->{isTitle} = 1;
-                }
-                elsif ($attr->{color} eq '#909090')
-                {
-                    $self->{isPotentialSynopsis} = 1;
-                }
+            }
+            elsif (($tagname eq 'tr')
+                && ($attr->{bgcolor} eq '#EEEEEE'))
+            {
+                $self->{isPotentialSynopsis} = 1;
             }
             elsif ($tagname eq 'img')
             {
-                if ($attr->{src} =~ m{http://www.discshop.se/LIVE/shop/img/omslag/front_normal/})
+                if ($attr->{src} =~ m{http://www.discshop.se/shop/img/omslag/front_normal/})
                 {
                     $self->{curInfo}->{image} = $attr->{src};
                 }
@@ -120,10 +128,35 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideCategoryTitle} = 0;
             }
             elsif (($self->{isMovie})
-                && (!$self->{itemsList}[$self->{itemIdx}]->{title}))
+                && (!$self->{itemsList}[$self->{itemIdx}]->{title})
+                && ($origtext))
             {
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isMovie} = 1;
+                $self->{isInfo} = 1;
+                $self->{isMovie} = 0;
+            }
+            elsif ($self->{isPotentialDate})
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $1
+                    if $origtext =~ /\(([-\d]*)\)/;
+                $self->{isPotentialDate} = 0;
+            }
+            elsif ($self->{isInfo})
+            {
+                $origtext =~ /^.*?(\d{4}) +(med +([^-.]*))?/;
+                if ($1)
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{date} = $1 if $1;
+                    $self->{itemsList}[$self->{itemIdx}]->{actors} = $3;
+                }
+                else
+                {
+                    $origtext =~ /med +([^-.]*)/;
+                    $self->{itemsList}[$self->{itemIdx}]->{actors} = $1
+                        if $1;
+                }
+                $self->{itemsList}[$self->{itemIdx}]->{actors} =~ s/ och/,/g;
+                $self->{isInfo} = 0;
             }
         }
         else
@@ -149,7 +182,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isPotentialSynopsis})
             {
-                if ($origtext eq 'Handling:')
+                if ($origtext =~ /(Filmens) handling:/i)
                 {
                     $self->{isSynopsis} = 1;
                     $self->{curInfo}->{synopsis} = '';
@@ -193,12 +226,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $self->{isInfo} = 0;
             $self->{isTitle} = 0;
+            $self->{isPotentialDate} = 0;
             $self->{isPotentialSynopsis} = 0;
             $self->{isSynopsis} = 0;
-            $html =~ s/<A.*?ds_kategori.*?>(.*?)<\/A>/$1/g;
-            $html =~ s/<A.*?ds_person.*?>(.*?)<\/A>/$1/g;
-            $html =~ s/<FONT COLOR="white">i<\/font>//g;
+           # $html =~ s/<A.*?ds_kategori.*?>(.*?)<\/A>/$1/g;
+           # $html =~ s/<A.*?ds_person.*?>(.*?)<\/A>/$1/g;
+            $html =~ s|<a CLASS="blackNUL"[^>]*>([^<]*)</a>|$1|gi;
+            $html =~ s|<FONT COLOR="white">i</FONT>||gi;
             $html =~ s/<IMG SRC="img\/design\/pix.gif" WIDTH=2 HEIGHT=5>//g;
+            
+            print "Parsing $html\n";
         }
 
         return $html;
@@ -208,14 +245,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
 		my ($self, $word) = @_;
 	
-        return "http://www.discshop.se/LIVE/shop/sokresultat.php?ref=&lang=&soktext=$word&sok_typ=titel";
+        return "http://www.discshop.se/shop/search_result.php?ref=&subsite=movies&lang=se&_q=$word&__search=1&sok_typ=titel";
     }
     
     sub getItemUrl
     {
 		my ($self, $url) = @_;
 		
-        return 'http://www.discshop.se/LIVE/shop/'.$url;
+        return 'http://www.discshop.se/shop/'.$url;
     }
 
     sub changeUrl
