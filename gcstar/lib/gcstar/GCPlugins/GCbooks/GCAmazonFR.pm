@@ -307,12 +307,12 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             $html =~ s/<li>([^<])/- $1/gim;
             $html =~ s|([^>])</li>|$1\n|gim;
             $html =~ s|<br ?/?>|\n|gi;
+            $self->{insideDesc} = 0;
             $self->{insidePublisher} = 0;
             $self->{insideLanguage} = 0;
             $self->{insideSerie} = 0;
             $self->{insideDetails} = 0;
             $self->{insideIsbn} = 0;
-            $self->{insideDesc} = 0;
         }
         
         $self->{alreadyRetrieved} = {};
@@ -320,26 +320,6 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
         return $html;
     }
     
-#    sub getSearchUrl
-#    {
-#        my ($self, $word) = @_;
-#        if ($self->{searchField} eq 'isbn')
-#        {
-#            (my $code = $word) =~ s/\D//g;
-#            return ('http://s1.amazon.fr/exec/varzea/sdp/sai-condition/', ['sdp-sai-asin' => $code])
-#                if $code =~ /^978/;
-#        }
-#        return "http://www.amazon.fr/gp/search/?redirect=true&search-alias=books&keywords=$word";
-#    }
-#    
-#    sub getItemUrl
-#    {
-#		my ($self, $url) = @_;
-#		
-#        return 'http://www.amazon.fr' if !$url;
-#        return $url;
-#    }
-
     sub getName
     {
         return 'Amazon (FR)';

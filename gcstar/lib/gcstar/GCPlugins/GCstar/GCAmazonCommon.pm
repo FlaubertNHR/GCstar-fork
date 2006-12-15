@@ -60,7 +60,7 @@ use GCPlugins::GCPluginsBase;
                 if $self->isEAN($code);
                 # =~ /^978/;
         }
-        return "http://www.amazon.fr/gp/search/?redirect=true&search-alias=".$self->{searchType}."&keywords=$word";
+        return "http://www.amazon.".$self->{suffix}."/gp/search/?redirect=true&search-alias=".$self->{searchType}."&keywords=$word";
     }
     
     sub getItemUrl
