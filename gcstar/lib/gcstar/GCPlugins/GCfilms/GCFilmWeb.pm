@@ -86,7 +86,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq 'span')
             {
                 $self->{isOrig} = 1
-                    if ($attr->{class} eq 'otherTitle');
+                    if (($attr->{class} eq 'otherTitle') && !$self->{curInfo}->{original});
             }
             elsif ($tagname eq 'a')
             {
@@ -177,8 +177,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isOrig})
             {
-                $self->{curInfo}->{original} = $origtext
-                    if $origtext !~ /\(/;
+                $self->{curInfo}->{original} = $origtext if (($origtext !~ /\(/) && ($origtext !~ /rednia ocena:/) );
+                $self->{curInfo}->{original} =~ s/(.*), (.*)/\2 \1/;
                 $self->{isOrig} = 0;   
             }
             elsif ($self->{isCountry})
