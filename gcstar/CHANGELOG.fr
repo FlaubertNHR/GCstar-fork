@@ -21,6 +21,15 @@ https://gna.org/projects/gcstar/
 	* Les informations d'un album peuvent être extraites
 	  depuis une liste de lecture (playlist)
 
+	* Nouveau module pour les jeux vidéos utilisant
+	  MobyGames (EN) créé par TPF.
+
+	* Nouveau module pour les livres utilisant Alapage (FR)
+	  créé par TPF.
+	
+	* Nouveau module pour les films utilisant MovieCovers.com
+	 (FR) créé par Patrick Fratczak.
+
 	* Dans la fenêtre des propriétés d'un fichier, il y aussi
 	  le chemin complet, la taille du fichier et le nombre
 	  d'éléments dans la collection.
@@ -50,6 +59,9 @@ https://gna.org/projects/gcstar/
 	
 	* Tous les modules Amazon ont été changé pour cause de
 	  changements sur le site web.
+
+	* Patch fourni par tiwek pour récupérer le titre original
+	  depuis FilmWeb.
 
 	* Dans la boîte de dialogue de recherche des informations
 	  ont été ajoutées à propos du type de comparaison effectuée.

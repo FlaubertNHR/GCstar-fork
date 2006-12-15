@@ -17,6 +17,13 @@ https://gna.org/projects/gcstar/
 	* Information about an album could be extracted from a
 	  playlist.
 
+	* New plugin for video games using MobyGames (EN) made by TPF.
+
+	* New plugin for books using Alapage (FR) made by TPF.
+	
+	* New plugin for movies using MovieCovers.com (FR) made by
+	  Patrick Fratczak.
+
 	* In file properties dialog, there are also the full file
 	  path, the file size and the number of items in the collection.
 
@@ -41,6 +48,8 @@ https://gna.org/projects/gcstar/
 	* --verbose option added to installation program.
 	
 	* All Amazon plugins changed because of website changes.
+	
+	* Patch from tiwek to get original titles from FilmWeb.
 	
 	* Added in search dialog some information about the kind of
 	  comparison that will be performed.
