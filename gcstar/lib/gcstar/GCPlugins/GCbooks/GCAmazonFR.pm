@@ -104,7 +104,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
         {
             if (($self->{inside}->{title})
              && ($origtext !~ /Amazon.fr:.*R.*sultats/)
-             && ($origtext !~ /Amazon.fr:?\s+.*?Livres$/))
+             && ($origtext !~ /Amazon.fr:\s+.*?Livres$/))
             {
                 $self->{parsingEnded} = 1;
             }
@@ -153,7 +153,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             $origtext =~ s/\s*$//;
             if ($self->{inside}->{title})
             {
-                $origtext =~ m/Amazon.fr\s*:\s*(.*?):\s*Livres( en anglais)?:\s*(.*)\s*$/;
+                $origtext =~ m/Amazon.fr\s*:\s*(.*?):\s*Livres( en anglais)?:?\s*(.*)\s*$/;
 	            $self->{curInfo}->{title} = $1;
 	            $self->{curInfo}->{authors} = $3;
             }
@@ -176,8 +176,9 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                 }
                 else
                 {
-                    ($self->{curInfo}->{publication} = $origtext) =~ s/;\s*$//;
+                    ($self->{curInfo}->{publisher} = $origtext) =~ s/;\s*$//;
                 }
+                $self->{insidePublisher} = 0;
             }
             elsif ($self->{insidePublication})
             {
@@ -188,6 +189,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                     $self->{insidePublication} = 0;
                     $self->{curInfo}->{publication} =~ s|([0-9]*) ([A-Za-z]*) ([0-9]*)|$1.'/'.$self->{monthNumber}->{lc $2}.'/'.$3|e;
                 }
+                $self->{insidePublication} = 0;
             }
             elsif ($self->{insideLanguage})
             {
@@ -201,7 +203,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             }
             elsif ($self->{insideIsbn})
             {
-                $self->{curInfo}->{isbn} = $origtext;
+                ($self->{curInfo}->{isbn} = $origtext) =~ s/[^0-9X]//g;
                 $self->{insideIsbn} = 0;
             }
             elsif ($self->{insidePages})
