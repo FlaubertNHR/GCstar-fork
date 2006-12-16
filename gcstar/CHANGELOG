@@ -24,6 +24,9 @@ https://gna.org/projects/gcstar/
 	* New plugin for movies using MovieCovers.com (FR) made by
 	  Patrick Fratczak.
 
+	* It's possible to search using EAN or UPC code (barcode)
+	  instead of ISBN for books using one of the plugins for Amazon.
+
 	* In file properties dialog, there are also the full file
 	  path, the file size and the number of items in the collection.
 

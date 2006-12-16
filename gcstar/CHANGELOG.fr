@@ -30,6 +30,10 @@ https://gna.org/projects/gcstar/
 	* Nouveau module pour les films utilisant MovieCovers.com
 	 (FR) créé par Patrick Fratczak.
 
+	* Il est possible de chercher en utilisant un code EAN ou
+	  UPC (code barre) au lieu de l'ISBN pour les livres avec
+	  les modules Amazon.
+
 	* Dans la fenêtre des propriétés d'un fichier, il y aussi
 	  le chemin complet, la taille du fichier et le nombre
 	  d'éléments dans la collection.
