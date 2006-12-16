@@ -24,12 +24,12 @@ package GCPlugins::GCbooks::GCAmazonUK;
 
 use strict;
 
-use GCPlugins::GCbooks::GCbooksCommon;
+use GCPlugins::GCbooks::GCbooksAmazonCommon;
 
 {
     package GCPlugins::GCbooks::GCPluginAmazonUK;
 
-    use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
+    use base qw(GCPlugins::GCbooks::GCbooksAmazonPluginsBase);
 
     sub start
     {
@@ -41,8 +41,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($self->{itemIdx} < 0)
             {
-                $self->{itemIdx} = 0;
-                $self->{itemsList}[0]->{url} = $self->{loadedUrl};
+                if ($self->{loadedUrl} !~ m|^http://s1\.amazon|)
+                {
+                    $self->{itemIdx} = 0;
+                    $self->{itemsList}[0]->{url} = $self->{loadedUrl};
+                }
+                else
+                {
+                    if (($tagname eq 'a') && ($attr->{href} =~ m|exec/obidos/ASIN| ))
+                    {
+                        $self->{itemIdx} = 0;
+                        $self->{itemsList}[0]->{url} = $attr->{href};
+                    }
+                }
             }
             return;
         }
@@ -55,12 +66,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     if $attr->{src} =~ /go-button-search/;
             }
             return if ! $self->{beginParsing};
-            if ($tagname eq "a")
+            if ($tagname eq 'a')
             {
                 if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
                 {
                     return if $self->{alreadyRetrieved}->{$1};
                     $self->{alreadyRetrieved}->{$1} = 1;
+                    $self->{currentRetrieved} = $1;
                     my $url = $attr->{href}; 
                     $self->{isBook} = 1;
                     $self->{itemIdx}++;
@@ -70,21 +82,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            if ($tagname eq "img")
+            if (($tagname eq "img") && (!$self->{curInfo}->{cover}))
             {
-                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/([A-Z0-9]*)(\.[0-9]+\.)?[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
-                 && (!$self->{curInfo}->{cover}))
-                {
-                    $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$1.$2.'MZZZZZZZ.jpg';
-                }
+                $self->{curInfo}->{cover} = $self->extractImage($attr->{src});
             }
         }
     }
 
     sub end
     {
-		my ($self, $tagname) = @_;
-
+        my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
     }
 
@@ -110,6 +117,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{beginParsing} = 1;
                 return;
             }
+            
             return if ! $self->{beginParsing};
             if ($self->{isBook})
             {
@@ -187,7 +195,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{insidePages} = 1;
                     $self->{insideDetails} = 0;
                 }
-				$self->{insideDetails} = 1 if $origtext =~ /^Product Details$/i;
+				$self->{insideDetails} = 1 if $origtext eq 'Product Details';
             }        
         }
     } 
@@ -238,6 +246,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
 
+        $self->{suffix} = 'co.uk';
+
         return $self;
     }
 
@@ -245,10 +255,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $html) = @_;
 
+        $html =~ s/&nbsp;/ /gi;
+        $html =~ s/&#146;/'/gm;
+        $self->{parsingEnded} = 0;
         if ($self->{parsingList})
         {
             $html =~ s|^\s+by(.*)$|<author>$1</author>|gm;
             $html =~ s|<span class="bindingBlock">\(<span class="binding">(.*?)</span> - (.*?[0-9]{4})\)</span>|<format>$1</format><publication>$2</publication>|gsm;
+            $self->{parsingEnded} = 1
+                if $html !~ /<title>/;
         }
         else
         {
@@ -267,25 +282,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $self->{insideIsbn} = 0;
         }
         
-        $self->{parsingEnded} = 0;
         $self->{alreadyRetrieved} = {};
         $self->{beginParsing} = 0;
         return $html;
-    }
-    
-    sub getSearchUrl
-    {
-		my ($self, $word) = @_;
-	
-        return "http://www.amazon.co.uk/gp/search/?redirect=true&search-alias=books&keywords=$word";
-    }
-    
-    sub getItemUrl
-    {
-		my ($self, $url) = @_;
-		
-        return 'http://www.amazon.co.uk' if !$url;
-        return $url;
     }
 
     sub getName
@@ -293,24 +292,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "Amazon (UK)";
     }
     
-    sub getImageFile
-    {
-        return "amazon.png";
-    }
-
-    sub getAuthor
-    {
-        return 'Tian';
-    }
-    
     sub getLang
     {
         return 'EN';
-    }
-
-    sub getSearchFieldsArray
-    {
-        return ['isbn', 'title'];
     }
 }
 
