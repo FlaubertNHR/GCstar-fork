@@ -61,7 +61,6 @@
         Serie => 'Kolekcja',
         Rank => 'Ranga',
         Subtitles => 'Napisy',
-        Added => 'Add date',
 
         SeenYes => 'Przeglądane',
         SeenNo => 'Nie przeglądane',

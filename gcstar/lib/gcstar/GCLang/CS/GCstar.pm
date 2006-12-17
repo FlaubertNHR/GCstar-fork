@@ -383,6 +383,7 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Vyberte datum',
         'PanelNobody' => 'Nikomu',
         'PanelUnknown' => 'Neznámo',
+        'PanelAdded' => 'Přidáno',
 
         'PanelLending' => 'Zápůjčky',
         'PanelBorrower' => 'Dlužník',

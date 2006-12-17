@@ -384,6 +384,7 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Cambiar la fecha',	
         'PanelNobody' => 'Nadie',	
         'PanelUnknown' => 'Desconocido',	
+        'PanelAdded' => 'Añadida el (fecha)',
 
         'PanelLending' => 'Préstamo',
         'PanelBorrower' => 'Prestatario',
@@ -432,7 +433,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Películas prestadas',	
         'BorrowedDate' => 'Desde el',	
-        
+
         'MailTitle' => 'Enviar un correo electrónico',	
         'MailFrom' => 'De: ',	
         'MailTo' => 'Para: ',	

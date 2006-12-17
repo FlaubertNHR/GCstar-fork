@@ -383,6 +383,7 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Wählen Sie ein Datum',
         'PanelNobody' => 'Niemand',
         'PanelUnknown' => 'Unbekannt',
+        'PanelAdded' => 'Hinzufügedatum',
 
         'PanelLending' => 'Verleih',
         'PanelBorrower'=> 'Entleiher',

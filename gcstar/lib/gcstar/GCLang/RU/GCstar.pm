@@ -384,6 +384,7 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Выберите дату',
         'PanelNobody' => 'Никто',
         'PanelUnknown' => 'Неизвестно',
+        'PanelAdded' => 'Добавить дату',
 
         'PanelLending' => 'На руках',
         'PanelBorrower' => 'Должник',

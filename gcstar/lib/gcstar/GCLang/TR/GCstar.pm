@@ -389,6 +389,7 @@ http://le-spektre.org\'a aittir.',
         'PanelDateSelect' => 'Tarih Seçiniz',
         'PanelNobody' => 'Kimse',
         'PanelUnknown' => 'Bilinmiyor',
+        'PanelAdded' => 'Add date',
 
         'PanelLending' => 'Ödünç',
         'PanelBorrower' => 'Ödünç Alan',

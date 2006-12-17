@@ -142,7 +142,7 @@
 				imported="false"/>
 		<field value="added"
 				type="date"
-				label="Added"
+				label="PanelAdded"
 				init="current"
 				group="details"
 				imported="false"/>

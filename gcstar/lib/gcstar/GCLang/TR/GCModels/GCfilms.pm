@@ -61,7 +61,6 @@
         Serie => 'Koleksiyon',
         Rank => 'Sıralama',
         Subtitles => 'Altyazı(lar)',
-        Added => 'Add date',
 
         SeenYes => 'İzlendi',
         SeenNo => 'İzlenmedi',

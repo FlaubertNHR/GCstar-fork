@@ -384,6 +384,7 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Scegli una data',
         'PanelNobody' => 'Nessuno',
         'PanelUnknown' => 'Sconosciuto',
+        'PanelAdded' => 'Add date',
         
         'PanelLending' => 'Prestiti',
         'PanelBorrower' => 'Prestiti',

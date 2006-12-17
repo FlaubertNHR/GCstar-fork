@@ -386,6 +386,7 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Changer',
         'PanelNobody' => 'Personne',
         'PanelUnknown' => 'Inconnu',
+        'PanelAdded' => 'Date d\'ajout',
 
         'PanelLending' => 'Emprunts',
         'PanelBorrower' => 'Emprunteur',
@@ -434,7 +435,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Eléments empruntés',
         'BorrowedDate' => 'Depuis le',
-        
+
         'MailTitle' => '_Envoyer un e-mail',
         'MailFrom' => 'De : ',
         'MailTo' => 'A : ',

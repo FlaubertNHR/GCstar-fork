@@ -381,6 +381,7 @@ http://le-spektre.org',
         'PanelDateSelect' => 'Odaberi datum',
         'PanelNobody' => 'Niko',
         'PanelUnknown' => 'Nepoznat',
+        'PanelAdded' => 'Add date',
 
         'PanelLending' => 'Pozajmljivanje',
         'PanelBorrower' => 'Pozajmio',
