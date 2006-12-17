@@ -54,6 +54,7 @@
         Screenshots => 'Снимки экраны',
         Screenshot1 => 'Первый снимок',
         Screenshot2 => 'Второй снимок',
+        Comments => 'Comments',
         Url => 'ВЭБ страница',
         Unlockables => 'Бонусы',
         Unlockable => 'Бонусы',
