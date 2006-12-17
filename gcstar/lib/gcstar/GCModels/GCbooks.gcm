@@ -55,6 +55,7 @@
 		<field value="pages" group="Main" init="" label="Pages" type="number" imported="true" />
 		<field value="web" group="Main" init="" label="Url" type="url" imported="true" />
 		<field value="read" group="Details" init="" label="Read" type="yesno" />
+		<field value="added" group="Details" init="current" label="PanelAdded" type="date" />
 		<field value="rating" group="Details" init="5" label="Rating" max="10" min="0" step="" type="number" />
 		<field value="acquisition" group="Details" init="" label="Acquisition" type="date" />
 		<field value="location" group="Details" init="" label="Location" type="history text" />
@@ -113,20 +114,22 @@
 					</item>
 				</item>
 				<item expand="true" title="Details" type="tab" value="bla">
-					<item cols="4" expand="true" rows="7" type="table">
+					<item cols="4" expand="true" rows="8" type="table">
 						<item col="0" colspan="2" for="read" row="0" type="value" />
-						<item col="0" for="rating" row="1" type="label" />
-						<item col="1" for="rating" row="1" type="value" />
-						<item col="0" for="edition" row="2" type="label" />
-						<item col="1" for="edition" row="2" type="value" />
-						<item col="0" for="format" row="3" type="label" />
-						<item col="1" for="format" width="13" row="3" type="value" />
-						<item col="0" for="location" row="4" type="label" />
-						<item col="1" for="location" width="13" row="4" type="value" />
-						<item col="0" for="acquisition" row="5" type="label" />
-						<item col="1" for="acquisition" row="5" type="value" />
-						<item col="0" for="comments" row="6" type="label" />
-						<item col="1" colspan="3" expand="true" for="comments" row="6" type="value" />
+						<item col="0" for="added" row="1" type="label" />
+						<item col="1" for="added" row="1" type="value" />
+						<item col="0" for="rating" row="2" type="label" />
+						<item col="1" for="rating" row="2" type="value" />
+						<item col="0" for="edition" row="3" type="label" />
+						<item col="1" for="edition" row="3" type="value" />
+						<item col="0" for="format" row="4" type="label" />
+						<item col="1" for="format" width="13" row="4" type="value" />
+						<item col="0" for="location" row="5" type="label" />
+						<item col="1" for="location" width="13" row="5" type="value" />
+						<item col="0" for="acquisition" row="6" type="label" />
+						<item col="1" for="acquisition" row="6" type="value" />
+						<item col="0" for="comments" row="7" type="label" />
+						<item col="1" colspan="3" expand="true" for="comments" row="7" type="value" />
 					</item>
 				</item>
 				<item type="tab" value="lending" title="PanelLending">
