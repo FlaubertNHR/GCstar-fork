@@ -2,6 +2,14 @@ Les numéros de tâche et d'anomalies correspondent à ceux présents
 sur la page du projet sur Gna! :
 https://gna.org/projects/gcstar/
 
+1.1.0
+
+	* Nouveau champ pour les collections par défaut : Date d'ajout.
+	  sa valeur par défaut lors de l'ajout d'un nouvel élément est
+	  la date courante.
+
+--------------------------------------------------------------------
+
 1.0.0
 
 	* Gestion des collections musicales.

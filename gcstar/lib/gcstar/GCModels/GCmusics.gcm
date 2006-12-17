@@ -43,6 +43,7 @@
 		<field value="comments" group="details" init="" label="Comments" type="long text" />
 		<field value="web" group="main" init="" label="Url" type="url" imported="true" />
 		<field value="rating" group="details" init="5" label="Rating" max="10" min="0" step="0.5" type="number" />
+		<field value="added" group="details" init="current" label="PanelAdded" type="date" />
 		<field value="location" group="details" init="" label="Location" type="history text" imported="false"/>
 		<field value="playlist" format="audio" group="details" init="" label="Playlist" type="file" />
 	</fields>
@@ -94,10 +95,12 @@
 					<item cols="4" rows="6" expand="true" type="table">
 						<item col="0" row="0" type="label" for="rating"/>
 						<item col="1" row="0" type="value" for="rating"/>
+						<item col="2" row="0" type="label" for="added"/>
+						<item col="3" row="0" type="value" for="added"/>
 						<item col="0" row="1" type="label" for="location"/>
 						<item col="1" row="1" type="value" for="location"/>
 						<item col="0" row="2" for="playlist" type="label" />
-						<item col="1" row="2" expand="default" for="playlist" type="value" />
+						<item col="1" row="2" expand="default" for="playlist" type="value"/>
 						<item col="2" row="2" for="playlist" type="launcher"/>
 						<item col="3" row="2" for="playlist" type="extractor"/>
 						<item col="0" row="3" type="label" for="composer"/>

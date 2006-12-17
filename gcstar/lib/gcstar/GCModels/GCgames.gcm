@@ -111,6 +111,12 @@
 				step="0.1"
 				group="details"
 				imported="false"/>
+		<field value="added"
+				type="date"
+				label="PanelAdded"
+				init="current"
+				group="details"
+				imported="false"/>
 		<field value="completion"
 				type="number"
 				label="Completion"
@@ -219,13 +225,15 @@
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="3" cols="2">
-						<item type="label" for="rating" row="0" col="0"/>
-						<item type="value" for="rating" row="0" col="1"/>
-						<item type="label" for="completion" row="1" col="0"/>
-						<item type="value" for="completion" row="1" col="1"/>
-						<item type="label" for="location" row="2" col="0"/>
-						<item type="value" for="location" row="2" col="1"/>
+					<item type="table" rows="4" cols="2">
+						<item type="label" for="added" row="0" col="0"/>
+						<item type="value" for="added" row="0" col="1"/>
+						<item type="label" for="rating" row="1" col="0"/>
+						<item type="value" for="rating" row="1" col="1"/>
+						<item type="label" for="completion" row="2" col="0"/>
+						<item type="value" for="completion" row="2" col="1"/>
+						<item type="label" for="location" row="3" col="0"/>
+						<item type="value" for="location" row="3" col="1"/>
 					</item>
 					<item type="table" rows="4" cols="2" expand="true">
 						<item type="label" label="Screenshots" row="0" col="0" colspan="2"/>

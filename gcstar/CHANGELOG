@@ -1,6 +1,13 @@
 Task and bugs number refer to items on Gna! project page:
 https://gna.org/projects/gcstar/
 
+1.1.0
+
+	* New fields for default collections: Add date. Its default
+	  value when adding a new item is the current date.
+
+--------------------------------------------------------------------
+
 1.0.0
 
 	* Management of music collection.
