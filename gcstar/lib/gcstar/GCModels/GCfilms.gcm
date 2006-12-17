@@ -140,6 +140,12 @@
 				notnull="true"
 				group="details"
 				imported="false"/>
+		<field value="added"
+				type="date"
+				label="Added"
+				init="current"
+				group="details"
+				imported="false"/>
 		<field value="format"
 				type="history text"
 				label="Format"
@@ -291,9 +297,11 @@
 				</item>
 				<item type="tab" value="details" title="Details">
 					<item type="table" rows="5" cols="6">
-						<item type="value" for="seen" row="0" col="0" colspan="2"/>
+						<item type="value" for="seen" row="0" col="0" colspan="1"/>
 						<item type="label" for="rating" row="0" col="2" width="3"/>
 						<item type="value" for="rating" row="0" col="3"/>
+						<item type="label" for="added" row="0" col="4"/>
+						<item type="value" for="added" row="0" col="5"/>
 						<item type="label" for="format" row="1" col="0"/>
 						<item type="value" for="format" row="1" col="1" width="13" expand="true"/>
 						<item type="label" for="number" row="1" col="2"/>
@@ -387,6 +395,8 @@
 						<item type="value" for="seen" row="4" col="6" colspan="2"/>
 						<item type="label" for="trailer" row="5" col="0"/>
 						<item type="value" for="trailer" row="5" col="1" colspan="4" expand="true"/>
+						<item type="label" for="added" row="5" col="6"/>
+						<item type="value" for="added" row="5" col="7"/>
 					</item>
 					<item type="expander" title="Genre" collapsed="%genre%">
 						<item type="value" for="genre"/>

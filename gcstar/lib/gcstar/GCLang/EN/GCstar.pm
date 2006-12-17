@@ -382,7 +382,7 @@ http://le-spektre.org',
         'PanelWebTip' => 'View information on the web about this item',
         'PanelRemoveTip' => 'Remove current item',
 
-        'PanelDateSelect' => 'Select a Date',
+        'PanelDateSelect' => 'Select',
         'PanelNobody' => 'Nobody',
         'PanelUnknown' => 'Unknown',
 
