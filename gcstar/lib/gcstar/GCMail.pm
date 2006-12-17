@@ -29,7 +29,7 @@ our $muas = 0;
 
 our %defaultMua = (
     'Evolution' => 'evolution "mailto:%t?subject=%s&body=%b"',
-    'Sylpheed-Claws' => 'sylpheed-claws --compose "mailto:%t?subject=%s&body=%b"',
+    'Claws Mail' => 'sylpheed-claws --compose "mailto:%t?subject=%s&body=%b"',
     'Thunderbird' => 'thunderbird -compose "mailto:%t?subject=%s&body=%b"',
 );
 
