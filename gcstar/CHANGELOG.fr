@@ -8,6 +8,9 @@ https://gna.org/projects/gcstar/
 	  sa valeur par défaut lors de l'ajout d'un nouvel élément est
 	  la date courante.
 
+	* Double-cliquer sur une date dans la boîte de dialogue
+	  correspondante la valide.
+
 --------------------------------------------------------------------
 
 1.0.0

@@ -542,6 +542,9 @@ my $hasAboutDialog = ($@ ? 0 : 1);
                               );
 
         $self->{calendar} = new Gtk2::Calendar;
+        $self->{calendar}->signal_connect('day-selected-double-click' => sub {
+            $self->response('ok');
+        });
         
         $self->vbox->pack_start($self->{calendar}, 0, 0, 5);
         $self->vbox->show_all;

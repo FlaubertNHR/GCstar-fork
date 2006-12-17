@@ -6,6 +6,9 @@ https://gna.org/projects/gcstar/
 	* New fields for default collections: Add date. Its default
 	  value when adding a new item is the current date.
 
+	* In dialog for date selection, double-clicking on a date
+	  validate it.
+
 --------------------------------------------------------------------
 
 1.0.0
