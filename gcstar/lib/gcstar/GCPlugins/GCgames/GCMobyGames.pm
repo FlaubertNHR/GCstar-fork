@@ -39,6 +39,10 @@ use GCPlugins::GCgames::GCgamesCommon;
         my $answer = "";
         my @tmpAnswer = ();
         my $html = $self->loadPage($html_ini);
+        $html =~ s|<pre>||g;
+        $html =~ s|</pre>||g;
+        $html =~ s|<b>||g;
+        $html =~ s|</b>||g;
         my $found = index($html,"class=\"sbL sbB sbT\">");
         if ( $found >= 0 )
         {

@@ -337,7 +337,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             $html =~ s|<img src="../pics/psx/croix.gif" />|croix|g;
             $html =~ s|<img src="../pics/psx/carre.gif" />|carre|g;
             $html =~ s|<img src="../pics/psx/triangle.gif" />|triangle|g;
-
+            $html =~ s|\x{92}|'|g;
         }
         return $html;
     }
