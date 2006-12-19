@@ -8,6 +8,9 @@ https://gna.org/projects/gcstar/
 
 	* In dialog for date selection, double-clicking on a date
 	  validate it.
+	  
+	* Image was not updated in images list when downloading
+	  information.
 
 --------------------------------------------------------------------
 

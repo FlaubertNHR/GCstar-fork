@@ -203,6 +203,9 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 $self->transformValue($self->{itemArray}[$self->{currentItem}]->{$self->{currentSortField}},
                                       $self->{currentSortField}))
             {
+                # Lists could cache some information. So in any case we have to
+                # update current one.
+                $self->{parent}->{itemsList}->changeCurrent($previous, $info);
                 $self->reloadList;
                 $reloaded = 1;
             }
@@ -506,7 +509,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $splash->initProgress if $fullProgress;
             $splash->setItemsTotal($self->{nbItems});
         }
-        
         $self->{parent}->{itemsList}->reset if $self->{parent}->{itemsList};
         
         $self->sortItems;

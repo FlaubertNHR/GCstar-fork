@@ -11,6 +11,9 @@ https://gna.org/projects/gcstar/
 	* Double-cliquer sur une date dans la boîte de dialogue
 	  correspondante la valide.
 
+	* L'image n'était pas mise à jour lors du téléchargement
+	  d'informations en mode image.
+
 --------------------------------------------------------------------
 
 1.0.0
