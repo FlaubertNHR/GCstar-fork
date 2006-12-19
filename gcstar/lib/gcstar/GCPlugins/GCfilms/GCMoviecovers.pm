@@ -63,7 +63,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			    {
 			        if ($alt =~ /^Recto/)
 			        {
-			            $self->{curInfo}->{image} = $src;
+						$src =~ s/http\:\/\/www\.moviecovers\.com\/DATA\/thumbs\/films\-[A-Za-z0-9-]+\/(.*)/$1/;
+						$self->{curInfo}->{image} = "http://data.moviecovers.com/DATA/zipcache/" . $src;
 			        }			        			    
 			    }
 			}
@@ -116,6 +117,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			{
 				if ($self->{insideOriginal})
 	            {
+					$origtext =~ s/^\s+//;
+					$origtext =~ s/\s+$//;						
 					$self->{curInfo}->{original} = $origtext;
 					$self->{insideOriginal} = 0;
 	            }
@@ -136,7 +139,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 				}
 				elsif ($self->{insideTime})
 	            {
-	                $self->{curInfo}->{time} = $origtext;
+					$origtext =~ s/^\s+//;
+					$origtext =~ s/\s+$//;	                
+					$self->{curInfo}->{time} = $origtext;
 	                $self->{insideTime} = 0;
 	            }
 				elsif ($self->{insideDate} && ($self->{inside}->{a}))
