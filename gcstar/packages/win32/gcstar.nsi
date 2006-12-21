@@ -210,46 +210,49 @@ Section "$(SEC_PPM)" SEC04
   File "gtk-perl\*"
 
   ;  Shorten because of windows limitation to length of command line arguments
+  ; $w  = perl binaries location
+  ; $p  = ppm executable
   ; $v  = ppm version
   ; $f  = Gtk2 tarball file
-  ; $n = New Gtk2 version
+  ; $n  = New Gtk2 version
   ; $i  = Installed Gtk2 version
   ; $r  = Repo number
   ; $q  = ppm query result
 
   ReadRegStr $0 HKLM "Software\Perl" BinDir
-  ExecWait "$0 -e $\" $$| = 1; ($$PPM='$0')=~s/perl.exe/ppm/;\
-     print '$(PERL_VERIFYING)$\n';\
-	($$v = `$$PPM version`)=~s/ppm ([.0-9]+).*/$$1/ms;\
+  ExecWait "$0 -e $\" $$| = 1; ($$w='$0')=~s/perl.exe//; $$p=$$w.'ppm';\
+	$$ENV{PATH}=$$w.';'.$$ENV{PATH};\
+	print '$(PERL_VERIFYING)$\n';\
+	($$v = `$$p version`)=~s/ppm ([.0-9]+).*/$$1/ms;\
     $$f=(glob 'Gtk2*.tgz')[0];\
     ($$n=$$f)=~s/.*?Gtk2-([0-9.]*)\.tgz/$$1/;\
     $$ENV{COLUMNS}='80'; $$ENV{LINES}='10';\
-	($$q=`$$PPM query Gtk2`);\
+	($$q=`$$p query Gtk2`);\
 	if ($$v>=4) {\
-		($$r = `$$PPM repo add . GCdir`) =~ s|.*?Repo (.*) added.*|$$1|;\
+		($$r = `$$p repo add . GCdir`) =~ s|.*?Repo (.*) added.*|$$1|;\
         $$i=$$1 if $$q=~/\W\s*([0-9.]+)\s*\W/m;\
 	} else {\
-	   `$$PPM repository add GCdir .`;\
+	   `$$p repository add GCdir .`;\
         $$i=$$1 if $$q=~/\[([0-9.]+)\]/;\
 	}\
 	if (!$$i)\
 	{\
 		print '$(PERL_INSTALLING) ExtUtils-Depends$\n';\
-		`$$PPM install ExtUtils-Depends.ppd`;\
+		`$$p install ExtUtils-Depends.ppd`;\
 		print '$(PERL_INSTALLING) ExtUtils-PkgConfig$\n';\
-		`$$PPM install ExtUtils-PkgConfig.ppd`;\
+		`$$p install ExtUtils-PkgConfig.ppd`;\
 		print '$(PERL_INSTALLING) Glib$\n';\
-		`$$PPM install Glib.ppd`;\
+		`$$p install Glib.ppd`;\
 		print '$(PERL_INSTALLING) Gtk2$\n';\
-		`$$PPM install Gtk2.ppd`;\
+		`$$p install Gtk2.ppd`;\
 	}\
 	elsif ($$i ne $$n)\
 	{\
 		print '$(PERL_UPDATING) Gtk2. $(PERL_WAIT)$\n';\
-		`$$PPM install Gtk2.ppd -force`;\
+		`$$p install Gtk2.ppd -force`;\
 	}\
-	if ($$v>=4) {`$$PPM repo delete $$r`}\
-	else {`$$PPM repository delete GCdir`;}\
+	if ($$v>=4) {`$$p repo delete $$r`}\
+	else {`$$p repository delete GCdir`;}\
 	exit 0\
   $\"" $1
   
