@@ -39,7 +39,7 @@ use Gtk2;
         my $class = ref($proto) || $proto;
         my $self  = {created => 0};
         
-        GCLang::loadLangs;
+        #GCLang::loadLangs;
         
         bless ($self, $class);
         $self->load($file, $main) if $file;
@@ -167,8 +167,11 @@ useTitleForPics=0
         }
                 
         close OPTIONS;
-        #GCLang::loadLangs($self->lang);
-        $self->lang($DEFAULT_LANG) if $main && (! exists $GCLang::langs{$self->lang});
+        if (!GCLang::loadLangs($self->lang) && $main)
+        {
+            $self->lang($DEFAULT_LANG);
+            GCLang::loadLangs($self->lang);
+        }
     }
 
     sub getFullLang
@@ -192,8 +195,8 @@ useTitleForPics=0
         my %options = %{$self->{options}};
      
         my $line = '';
-		my $key;
-		my $value;
+        my $key;
+        my $value;
         while (($key,$value) = each(%options))
         {
             next if !$key;
@@ -363,6 +366,8 @@ useTitleForPics=0
     {
         my $self = shift;
         
+        $self->{expert}->set_active($self->{options}->expert);
+
         $self->{browser}->setValue($self->{options}->browser);
         $self->{player}->setValue($self->{options}->player);
         $self->{audio}->setValue($self->{options}->audio);
@@ -374,7 +379,7 @@ useTitleForPics=0
         $self->{useRelativePaths}->set_active($self->{options}->useRelativePaths);
         $self->{status}->set_active($self->{options}->status);
         $self->{proxycb}->set_active($self->{options}->proxy);
-		$self->{proxyurl}->set_text($self->{options}->proxy);
+        $self->{proxyurl}->set_text($self->{options}->proxy);
         $self->{transform}->set_active($self->{options}->transform);
         $self->{articles}->set_text($self->{options}->articles);
 
@@ -454,20 +459,59 @@ useTitleForPics=0
         $self->{searchStop}->set_sensitive($value);
     }
     
+    sub show_all
+    {
+        my $self = shift;
+        $self->SUPER::show_all;
+        $self->{hboxImages}->hide;
+        $self->{hboxDetails}->hide;
+        $self->{hboxImages}->show_all if ($self->{options}->view == 1);
+        $self->{hboxDetails}->show_all if ($self->{options}->view == 2);
+        if (!$self->{expert}->get_active)
+        {
+            # Toolbar and status bar
+            $self->{labelToolbar}->hide_all;
+            $self->{toolbarOption}->hide_all;
+            $self->{labelToolbarPosition}->hide_all;
+            $self->{toolbarPositionOption}->hide_all;
+            $self->{status}->hide_all;
+            # Pictures
+            $self->{labelImagesGroup}->hide_all;
+            $self->{labelImages}->hide_all;
+            $self->{images}->hide_all;
+            $self->{picturesNameFormat}->hide_all;
+            $self->{picturesNameAuto}->hide_all;
+            $self->{picturesNameTitle}->hide_all;
+            $self->{useRelativePaths}->hide_all;
+            # Internet searches
+            $self->{searchStop}->hide_all;
+            # Internet access
+            $self->{proxycb}->hide_all;
+            $self->{proxyurl}->hide_all;
+            $self->{mailerLabel}->hide_all;
+            $self->{mailerOption}->hide_all;
+            $self->{hboxSMTP}->hide_all;
+            $self->{hboxMua}->hide_all;
+            # Features
+            $self->{autoload}->hide_all;
+            # History
+            $self->{fileHistoryLabel}->hide_all;
+            $self->{labelHistorysize}->hide_all;
+            $self->{historysize}->hide_all;
+            $self->{buttonClearHistory}->hide_all;
+        }
+        $self->{allShown} = 1;
+    }
+
     sub show
     {
         my $self = shift;
 
         $self->initValues;
-        
-        $self->show_all;
+        $self->show_all if !$self->{allShown};
 
         $self->{layoutOption}->signal_emit('changed');
 
-        $self->{hboxImages}->hide;
-        $self->{hboxDetails}->hide;
-        $self->{hboxImages}->show_all if ($self->{options}->view == 1);
-        $self->{hboxDetails}->show_all if ($self->{options}->view == 2);
         $self->activateInternetOptions(! $self->{model}->isPersonal);
 
         $self->{hboxSMTP}->hide if $self->{options}->mailer ne 'SMTP';
@@ -479,29 +523,31 @@ useTitleForPics=0
         $self->hide;
         if ($code eq 'ok')
         {
+            $self->{options}->expert(($self->{expert}->get_active) ? 1 : 0);
+
             $self->{options}->browser($self->{browser}->getValue);
             $self->{options}->player($self->{player}->getValue);
             $self->{options}->audio($self->{audio}->getValue);
             $self->{options}->images($self->{images}->getValue);
-	        $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
-	        $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
-	        $self->{options}->noautoload(($self->{autoload}->get_active) ? 0 : 1);
-	        $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
-	        $self->{options}->splash(($self->{splash}->get_active) ? 1 : 0);
-	        $self->{options}->useRelativePaths(($self->{useRelativePaths}->get_active) ? 1 : 0);
-	        $self->{options}->useTitleForPics(($self->{picturesNameTitle}->get_active) ? 1 : 0);
-	        $self->{options}->transform(($self->{transform}->get_active) ? 1 : 0);
+            $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
+            $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
+            $self->{options}->noautoload(($self->{autoload}->get_active) ? 0 : 1);
+            $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
+            $self->{options}->splash(($self->{splash}->get_active) ? 1 : 0);
+            $self->{options}->useRelativePaths(($self->{useRelativePaths}->get_active) ? 1 : 0);
+            $self->{options}->useTitleForPics(($self->{picturesNameTitle}->get_active) ? 1 : 0);
+            $self->{options}->transform(($self->{transform}->get_active) ? 1 : 0);
             $self->{options}->articles($self->{articles}->get_text);
 
             if ($self->{proxycb}->get_active)
-		    {
-	            $self->{options}->proxy($self->{proxyurl}->get_text);
-		    }
-		    else
-		    {
-	            $self->{options}->proxy('');
-		    }
-	
+            {
+                $self->{options}->proxy($self->{proxyurl}->get_text);
+            }
+            else
+            {
+                $self->{options}->proxy('');
+            }
+
             $self->{options}->lang($self->{langOption}->getValue);
             $self->{options}->style($self->{styleOption}->getValue);
             $self->{model}->{preferences}->layout($self->{layoutOption}->getValue);
@@ -594,9 +640,9 @@ useTitleForPics=0
 
             $self->{options}->mailer($self->{mailerOption}->getValue);
             $self->{options}->smtp($self->{smtp}->get_text);
-	        $self->{options}->from($self->{from}->get_text);
-            
-	        $self->{parent}->checkImagesDirectory(1);	       
+            $self->{options}->from($self->{from}->get_text);
+
+            $self->{parent}->checkImagesDirectory(1);
             $self->{options}->historysize($self->{historysize}->get_value);
             $self->{parent}->{menubar}->{menuHistoryItem}->remove_submenu();
             $self->{parent}->{menubar}->{menuHistory} = Gtk2::Menu->new();
@@ -604,8 +650,8 @@ useTitleForPics=0
             
             #$self->{model}->{preferences}->details($self->{details});
             
-	        $self->{options}->save;
-	    }
+            $self->{options}->save;
+        }
     }
 
     sub changeDetails
@@ -667,6 +713,7 @@ useTitleForPics=0
                                       );
         bless ($self, $class);
 
+        $self->{allShown} = 0;
         $self->set_has_separator(0);
 
         $options = $parent->{options} if !$options;
@@ -697,18 +744,18 @@ useTitleForPics=0
         $tableMain->attach($self->{langOption}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
 
         my $labelStyle = new GCLabel($parent->{lang}->{OptionsStyle});
-		$self->{styleOption} = new GCMenuList;
-		my @styleValues;
-		push @styleValues, {value => $_, displayed => $_} foreach (sort keys %GCStyle::styles);
-		$self->{styleOption}->setValues(\@styleValues);
+        $self->{styleOption} = new GCMenuList;
+        my @styleValues;
+        push @styleValues, {value => $_, displayed => $_} foreach (sort keys %GCStyle::styles);
+        $self->{styleOption}->setValues(\@styleValues);
         $tableMain->attach($labelStyle, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
         $tableMain->attach($self->{styleOption}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
 	
         my $labelWarning = new Gtk2::Label;
         $labelWarning->set_markup('<b>'.$parent->{lang}->{OptionsWarning}.'</b>');
         $labelWarning->set_use_underline(1);
-		$labelWarning->set_line_wrap(1);
-		$labelWarning->set_justify('center');
+        $labelWarning->set_line_wrap(1);
+        $labelWarning->set_justify('center');
         
         my $vboxMain = new Gtk2::VBox(0,0);
         $vboxMain->set_border_width(20);
@@ -760,7 +807,7 @@ useTitleForPics=0
                 $self->{hboxDetails}->hide;
                 $self->{hboxImages}->show_all if ($i == 1);
                 $self->{hboxDetails}->show_all if ($i == 2);
-	        });
+        });
         $tableDisplay->attach($self->{hboxImages}, 4, 6, 1, 2, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{hboxDetails}, 4, 6, 1, 2, 'fill', 'fill', 0, 0);
 
@@ -792,24 +839,24 @@ useTitleForPics=0
         $tableDisplay->attach($self->{labelPanelStyle}, 4, 5, 2, 3, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{panelStyleOption}, 5, 6, 2, 3, ['fill'], 'fill', 30, 0);
 
-        my $labelToolbar = new GCLabel($parent->{lang}->{OptionsToolbar});
+        $self->{labelToolbar} = new GCLabel($parent->{lang}->{OptionsToolbar});
         $self->{toolbarOption} = new GCMenuList;
         my %toolbars = %{$parent->{lang}->{OptionsToolbars}};
         my @toolbarValues = map {{value => $_, displayed => $toolbars{$_}}}
                                 (sort keys %toolbars);
         $self->{toolbarOption}->setValues(\@toolbarValues);
 
-        $tableDisplay->attach($labelToolbar, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($self->{labelToolbar}, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{toolbarOption}, 3, 4, 3, 4, 'fill', 'fill', 0, 0);
 
-        my $labelToolbarPosition = new GCLabel($parent->{lang}->{OptionsToolbarPosition});
+        $self->{labelToolbarPosition} = new GCLabel($parent->{lang}->{OptionsToolbarPosition});
         $self->{toolbarPositionOption} = new GCMenuList;
         my %toolbarPositions = %{$parent->{lang}->{OptionsToolbarPositions}};
         my @positionValues = map {{value => $_, displayed => $toolbarPositions{$_}}}
                                  (sort keys %toolbarPositions);
         $self->{toolbarPositionOption}->setValues(\@positionValues);
 
-        $tableDisplay->attach($labelToolbarPosition, 4, 5, 3, 4, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($self->{labelToolbarPosition}, 4, 5, 3, 4, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{toolbarPositionOption}, 5, 6, 3, 4, ['fill'], 'fill', 30, 0);
 
         $self->{status} = new Gtk2::CheckButton($parent->{lang}->{OptionsStatus});
@@ -863,15 +910,15 @@ useTitleForPics=0
         $self->{audio}->setWidth(40);
         $tablePath->attach($self->{audio}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);
 
-        my $labelImagesGroup = new GCHeaderLabel($parent->{lang}->{OptionsPathImagesGroup});
-        $tablePath->attach($labelImagesGroup, 0, 4, 5, 6, 'fill', 'fill', 0, 0);
-        my $labelImages = new GCLabel($parent->{lang}->{OptionsImages});
-        $tablePath->attach($labelImages, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
+        $self->{labelImagesGroup} = new GCHeaderLabel($parent->{lang}->{OptionsPathImagesGroup});
+        $tablePath->attach($self->{labelImagesGroup}, 0, 4, 5, 6, 'fill', 'fill', 0, 0);
+        $self->{labelImages} = new GCLabel($parent->{lang}->{OptionsImages});
+        $tablePath->attach($self->{labelImages}, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
         $self->{images} = new GCFile($self, $self->{parent}->{lang}->{OptionsImagesTitle}, 'select-folder');
         $self->{images}->setWidth(40);
         $tablePath->attach($self->{images}, 3, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);
 	
-	    $self->{picturesNameFormat} = new GCLabel($parent->{lang}->{OptionsPicturesFormat});
+        $self->{picturesNameFormat} = new GCLabel($parent->{lang}->{OptionsPicturesFormat});
         $tablePath->attach($self->{picturesNameFormat}, 2, 4, 7, 8, 'fill', 'fill', 0, 0);
         $self->{picturesNameAuto} = new Gtk2::RadioButton(undef, $parent->{lang}->{OptionsPicturesFormatInternal});
         $tablePath->attach($self->{picturesNameAuto}, 2, 4, 8, 9, 'fill', 'fill', 2*$GCUtils::margin, 0);
@@ -879,7 +926,7 @@ useTitleForPics=0
         $self->{picturesNameTitle} = new Gtk2::RadioButton($self->{picturesNameGroup}, $parent->{lang}->{OptionsPicturesFormatTitle});
         $tablePath->attach($self->{picturesNameTitle}, 2, 4, 9, 10, 'fill', 'fill', 2*$GCUtils::margin, 0);
 
-	    $self->{useRelativePaths} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseRelativePaths});
+        $self->{useRelativePaths} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseRelativePaths});
         $self->{useRelativePaths}->set_active($options->useRelativePaths);
         $self->{useRelativePaths}->set_active(0) if (! $options->exists('useRelativePaths'));
         $tablePath->attach($self->{useRelativePaths}, 2, 4, 10, 11, 'fill', 'fill', 0, 0);
@@ -897,23 +944,23 @@ useTitleForPics=0
         $self->{dataGroupLabel} = new GCHeaderLabel($parent->{lang}->{OptionsInternetDataGroup});
         $tableInternet->attach($self->{dataGroupLabel}, 0, 5, 0, 1, 'fill', 'fill', 0, 0); 
 	    
-		$self->{pluginLabel} = new GCLabel($parent->{lang}->{OptionsPlugins});
+        $self->{pluginLabel} = new GCLabel($parent->{lang}->{OptionsPlugins});
         $self->{pluginOption} = new GCMenuList;
-		$self->{pluginList} = new Gtk2::Button($parent->{lang}->{OptionsPluginsList});
-		$self->{pluginList}->signal_connect('clicked' => sub {
-		  $parent->selectMultiPluginsList;
-		});
-		$self->{pluginOption}->signal_connect('changed' => sub {
-	       if (($self->{pluginOption}->getValue eq 'multi') 
-	        || ($self->{pluginOption}->getValue eq 'multiask'))
-           {
-               $self->{pluginList}->show;
-           }
-           else
-           {
-               $self->{pluginList}->hide;
+        $self->{pluginList} = new Gtk2::Button($parent->{lang}->{OptionsPluginsList});
+        $self->{pluginList}->signal_connect('clicked' => sub {
+            $parent->selectMultiPluginsList;
+        });
+        $self->{pluginOption}->signal_connect('changed' => sub {
+            if (($self->{pluginOption}->getValue eq 'multi') 
+             || ($self->{pluginOption}->getValue eq 'multiask'))
+            {
+                $self->{pluginList}->show;
             }
-	    });		
+            else
+            {
+                $self->{pluginList}->hide;
+            }
+        });		
         $self->{askImport} = new Gtk2::CheckButton($parent->{lang}->{OptionsAskImport});
         $tableInternet->attach($self->{pluginLabel}, 2, 3, 1, 2, 'fill', 'fill', 0, 0); 
         $tableInternet->attach($self->{pluginOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0); 
@@ -927,18 +974,18 @@ useTitleForPics=0
 	
         $self->{proxycb} = new Gtk2::CheckButton($parent->{lang}->{OptionsProxy});
         $self->{proxycb}->set_active($options->proxy);
-		$self->{proxyurl} = new Gtk2::Entry;
-		$self->{proxyurl}->set_text($options->proxy);
+        $self->{proxyurl} = new Gtk2::Entry;
+        $self->{proxyurl}->set_text($options->proxy);
         $self->{proxycb}->signal_connect('clicked' => sub {
-	            if ($self->{proxycb}->get_active)
-                {
-                    $self->{proxyurl}->set_editable(1);
-                }
-                else
-                {
-                    $self->{proxyurl}->set_editable(0);
-                }
-	        });
+            if ($self->{proxycb}->get_active)
+            {
+                $self->{proxyurl}->set_editable(1);
+            }
+            else
+            {
+                $self->{proxyurl}->set_editable(0);
+            }
+        });
         $tableInternet->attach($self->{proxycb}, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{proxyurl}, 3, 4, 6, 7, 'fill', 'shrink', 0, 0);
         
@@ -947,36 +994,36 @@ useTitleForPics=0
         $tableInternet->attach($labelFrom, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{from}, 3, 4, 7, 8, 'fill', 'fill', 0, 0);
 
-        my $mailerLabel = new GCLabel($parent->{lang}->{OptionsMailer});
+        $self->{mailerLabel} = new GCLabel($parent->{lang}->{OptionsMailer});
         $self->{mailerOption} = new GCMenuList;
         $self->initMailerOption;
-        $tableInternet->attach($mailerLabel, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{mailerLabel}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{mailerOption}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
         
         $self->{hboxSMTP} = new Gtk2::HBox(0,0);
         my $SMTPLabel = new GCLabel($parent->{lang}->{OptionsSMTP});
         $self->{smtp} = new Gtk2::Entry;
-		$self->{smtp}->set_text($options->smtp);
-		$self->{smtp}->set_width_chars(20);
+        $self->{smtp}->set_text($options->smtp);
+        $self->{smtp}->set_width_chars(20);
         $self->{hboxSMTP}->pack_start($SMTPLabel,0,0,0);
         $self->{hboxSMTP}->pack_start($self->{smtp},0,0,5);
         $tableInternet->attach($self->{hboxSMTP}, 4, 5, 8, 9, 'fill', 'fill', 0, 0);
 
         $self->{mailerOption}->signal_connect('changed' => sub {
-	            if ('SMTP' eq $self->{mailerOption}->getValue)
-                {
-                    $self->{hboxSMTP}->show;
-                }
-                else
-                {
-                    $self->{hboxSMTP}->hide;
-                }
-	        });
+            if ('SMTP' eq $self->{mailerOption}->getValue)
+            {
+                $self->{hboxSMTP}->show;
+            }
+            else
+            {
+                $self->{hboxSMTP}->hide;
+            }
+        });
         
         my $mailersButton = new GCButton($parent->{lang}->{OptionsConfigureMailers});
-        my $hboxMua = new Gtk2::HBox(0,0);
-        $hboxMua->pack_start($mailersButton,0,0,0);
-        $tableInternet->attach($hboxMua, 2, 4, 9, 10, 'fill', 'fill', 0, 0);
+        $self->{hboxMua} = new Gtk2::HBox(0,0);
+        $self->{hboxMua}->pack_start($mailersButton,0,0,0);
+        $tableInternet->attach($self->{hboxMua}, 2, 4, 9, 10, 'fill', 'fill', 0, 0);
         $mailersButton->signal_connect('clicked' => sub {
             my $dialog = $self->{parent}->getDialog('MailPrograms');
             $self->initMailerOption if $dialog->show;
@@ -1007,24 +1054,24 @@ useTitleForPics=0
 
         my $conveniencesLabel = new GCHeaderLabel($parent->{lang}->{OptionsFeaturesConveniencesGroup});
         $tableFeature->attach($conveniencesLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{confirm}, 2, 4, 1, 2, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{autosave}, 2, 4, 2, 3, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{autoload}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{splash}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{splash}, 2, 4, 1, 2, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{confirm}, 2, 4, 2, 3, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{autosave}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{autoload}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
 
         my $fileHistoryLabelText = $parent->{lang}->{MenuHistory};
         $fileHistoryLabelText =~ s/_//g;
-        my $fileHistoryLabel = new GCHeaderLabel($fileHistoryLabelText);
-        $tableFeature->attach($fileHistoryLabel, 0, 4, 7, 8, 'fill', 'fill', 0, 0);        
+        $self->{fileHistoryLabel} = new GCHeaderLabel($fileHistoryLabelText);
+        $tableFeature->attach($self->{fileHistoryLabel}, 0, 4, 7, 8, 'fill', 'fill', 0, 0);        
 
-        my $labelHistorysize = new GCLabel($parent->{lang}->{OptionsHistory});
+        $self->{labelHistorysize} = new GCLabel($parent->{lang}->{OptionsHistory});
         my $adjHistory = Gtk2::Adjustment->new(0, 1, 20, 1, 1, 0) ;
         $self->{historysize} = Gtk2::SpinButton->new($adjHistory, 0, 0);
         $self->{buttonClearHistory} = new Gtk2::Button($parent->{lang}->{OptionsClearHistory});
         $self->{buttonClearHistory}->signal_connect('clicked' => sub {
             $self->{options}->history('');
         });
-        $tableFeature->attach($labelHistorysize, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{labelHistorysize}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
         $tableFeature->attach($self->{historysize}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
         $tableFeature->attach($self->{buttonClearHistory}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
 
@@ -1061,6 +1108,13 @@ useTitleForPics=0
         $tabs->set_tab_label_packing ($vboxConvenience, 1, 0, 'start');
 
         $self->vbox->pack_start($tabs, 1, 1, 0);
+
+        $self->{expert} = new Gtk2::CheckButton('Expert Mode');
+        $self->{expert}->signal_connect('toggled' => sub {
+	    $self->show_all;
+        });
+        $self->{expert}->set_border_width($GCUtils::margin);
+        $self->vbox->pack_start($self->{expert}, 1, 1, 0);
 
         $self->{lang} = $parent->{lang};
 
