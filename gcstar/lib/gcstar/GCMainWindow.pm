@@ -101,16 +101,16 @@ use Gtk2;
     sub deleteCurrentItem
     {
         my $self = shift;
-		my $response = 'yes';
-	    my $confirm = 0;
+        my $response = 'yes';
+        my $confirm = 0;
 
-		if ($self->{options}->confirm)
-		{
-		    my  $dialog = Gtk2::MessageDialog->new($self,
-							   [qw/modal destroy-with-parent/],
-							   'question',
-							   'cancel',
-							   $self->{lang}->{RemoveConfirm});
+        if ($self->{options}->confirm)
+        {
+            my  $dialog = Gtk2::MessageDialog->new($self,
+                                                   [qw/modal destroy-with-parent/],
+                                                   'question',
+                                                   'cancel',
+                                                   $self->{lang}->{RemoveConfirm});
 
             my $delButton = Gtk2::Button->new_from_stock('gtk-delete');
             $delButton->can_default(1);
@@ -122,17 +122,17 @@ use Gtk2;
             $dialog->vbox->pack_start($check,0,0,5);
             $dialog->vbox->pack_start(Gtk2::HSeparator->new,0,0,5);
             $dialog->vbox->show_all;
-		    $response = $dialog->run;
-		    $confirm = ($check->get_active ? 0 : 1);
-		    $dialog->destroy;
-		}
+            $response = $dialog->run;
+            $confirm = ($check->get_active ? 0 : 1);
+            $dialog->destroy;
+        }
 	
-		if ($response eq 'yes')
-		{
+        if ($response eq 'yes')
+        {
             $self->markAsUpdated;
             $self->{items}->removeCurrentItem;
             $self->{options}->confirm($confirm);
-		}
+        }
     }
 
     sub newItem
@@ -140,7 +140,7 @@ use Gtk2;
 			
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
-		
+
         #$self->{options}->lockPanel(0);
         # Uncomment to memorize
         #$self->{panel}->changeState($self->{panel}, 0);
@@ -1103,17 +1103,17 @@ use Gtk2;
 
     sub setWaitCursor
     {
-		my ($self, $message) = @_;
+        my ($self, $message) = @_;
         $self->setStatus($message);
-		$self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));
-		Gtk2->main_iteration while (Gtk2->events_pending);
+        $self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));
+        Gtk2->main_iteration while (Gtk2->events_pending);
     }
     sub restoreCursor
     {
-		my $self = shift;
+        my $self = shift;
         $self->restoreStatus;
-		$self->window->set_cursor(Gtk2::Gdk::Cursor->new('left_ptr'));
-		Gtk2->main_iteration while (Gtk2->events_pending);
+        $self->window->set_cursor(Gtk2::Gdk::Cursor->new('left_ptr'));
+        Gtk2->main_iteration while (Gtk2->events_pending);
     }
 
     sub setFilter
@@ -1514,8 +1514,8 @@ use Gtk2;
 
     sub setStatus
     {
-		my ($self, $status) = @_;
-		$self->{status}->push(1, $status) if ($self->{status});
+        my ($self, $status) = @_;
+        $self->{status}->push(1, $status) if ($self->{status});
     }
     
     sub restoreStatus

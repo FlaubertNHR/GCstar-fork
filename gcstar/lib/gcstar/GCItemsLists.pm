@@ -135,7 +135,6 @@ use strict;
     sub removeItem
     {
         my ($self, $number) = @_;
-        
         splice @{$self->{list}->{data}}, $number, 1;
         $number-- if $number >= scalar @{$self->{list}->{data}};
         $self->select($number);
