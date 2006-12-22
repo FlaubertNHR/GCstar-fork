@@ -603,8 +603,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
     sub select
     {
-		my ($self, $value, $id, $init) = @_;
-		$self->{parent}->{itemsList}->select($value, $id, $init) unless  $value < -1;
+        my ($self, $value, $id, $init) = @_;
+        $self->{parent}->{itemsList}->select($value, $id, $init) unless  $value < -1;
     }
 
     sub removeCurrentItem
@@ -626,6 +626,25 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
         my $oldInfo = splice @{$self->{itemArray}}, $number, 1;
 
+        # Synchronizing list of displayed
+        my $i = scalar @{$self->{selectToIdArray}} - 1;
+        my $after = 1;
+        my $listItem;
+        while ($i >= 0)
+        {
+            if ($self->{selectToIdArray}->[$i] == $number)
+            {
+                splice @{$self->{selectToIdArray}}, $i, 1;
+                $listItem = $i;
+                $after = 0;
+            }
+            elsif ($after)
+            {
+                $self->{selectToIdArray}->[$i]--;
+            }
+            $i--;
+        }
+
         $self->{nbItems}--;
 
         if (!($self->{model}->{preferences}->masterType eq 'generated'))
@@ -641,24 +660,18 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
         $self->{panel}->hide if ! $self->{nbItems};
 
-        #$self->{currentItem}-- if $self->{currentItem};
-        #$self->{currentItem}-- if $self->{currentItem} == $self->{nbItems};
-        
-#        my $id = $self->{itemArray}[$self->{currentItem}]->{$self->{model}->{commonFields}->{id}};
-#        $self->{currentId} = $id;
-
-        my ($needReload, $newIdx) = $self->{parent}->{itemsList}->removeItem($number, $prevId, $oldInfo);
+        my ($needReload, $newIdx) = $self->{parent}->{itemsList}->removeItem($listItem, $prevId, $oldInfo);
         $self->{currentId} = $self->{itemArray}[$newIdx]->{$self->{model}->{commonFields}->{id}};
         if ($needReload)
         {
             $self->reloadList;
             $self->{parent}->{itemsList}->grab_focus;
         }
-        $self->{currentItem} = $newIdx;
-
+        $self->{currentItem} = $self->selectToId($newIdx);
         $self->{hasBeenDeleted} = 1;
 
         $self->displayCurrent if $self->{nbItems};
+        $self->setStatus;
     }
 
     sub addItem
@@ -724,9 +737,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
     sub selectToId
     {
-		my ($self, $i) = @_;
-	
-		return $self->{selectToIdArray}[$i];
+        my ($self, $i) = @_;
+        return $self->{selectToIdArray}[$i];
     }
 
     sub setOptions
@@ -921,13 +933,13 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $self = shift;
         $self->{currentItem} = -1;
         $self->{maxId} = 0;
-		$self->{itemArray} = [];
-		$self->{information} = {};
-		$self->{selectToIdArray} = [];
+        $self->{itemArray} = [];
+        $self->{information} = {};
+        $self->{selectToIdArray} = [];
         $self->{minRanks} = {};
         $self->{maxRanks} = {};
-		$self->{currentId} = -1;
-		$self->{toBeDisplayed} = {};
+        $self->{currentId} = -1;
+        $self->{toBeDisplayed} = {};
         $self->{panel}->hide if $self->{panel};
         $self->{nbItems} = 0;
         $self->{parent}->{itemsList}->clearCache if $self->{parent}->{itemsList};
@@ -985,7 +997,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 </collection>
 ';
             close DATA;
-		}
+        }
 
         if (! -r $file)
         {
