@@ -300,10 +300,6 @@ use strict;
 
         $self->{history} = {'' => 1};
         
-#        $self->entry->signal_connect('activate', sub {
-#            print "Hello\n";
-#        });
-
         bless ($self, $class);
         return $self;
     }
