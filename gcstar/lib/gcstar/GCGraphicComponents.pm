@@ -1235,7 +1235,6 @@ use strict;
         my $formated = shift;
         if ($formated)
         {
-            print "";
             $result = GCPreProcess::multipleList($result, $self->{number});
         }
         
@@ -1454,7 +1453,7 @@ use strict;
     
     sub clearImage
     {
-		my $self = shift;
+        my $self = shift;
 
         my $imagePrefix = $self->{mainParent}->{imagePrefix};
         if ($self->{imageFile} =~ /(\/|\\)$imagePrefix[0-9]*\./)
@@ -1466,8 +1465,7 @@ use strict;
 
     sub changeImage
     {
-		my ($self, $fileName) = @_;
-
+        my ($self, $fileName) = @_;
         return 0 if $self->{locked};
 
         if (!$fileName)
@@ -1627,7 +1625,8 @@ use strict;
             }
             else
             {
-                $fileName =~ s/^file:\/\/?(.*)\W*$/$1/;
+                $fileName =~ s|^file://?(.*)\W*$|$1|;
+                $fileName =~ s|^/*|| if ($^O =~ /win32/i);
                 $fileName =~ s/.$//ms;
             }
             $self->changeImage($fileName);
