@@ -697,10 +697,11 @@ use Gtk2;
 
         $self->initProgress($self->{lang}->{StatusLoad});
         $self->{openingFile} = 1;
+        my $previousFile = $self->{options}->file;
+        $self->setFile($filename);
         if ($self->{items}->load($filename, $self, 1))
         {
             $self->addFileHistory($filename);
-            $self->setFile($filename);
             $self->{options}->save;
             $self->selectFirst;
             $self->setTitle(basename($filename), $self->{items}->{information}->{name});
@@ -716,6 +717,7 @@ use Gtk2;
             $dialog->set_position('center-on-parent');
             $dialog->run();
             $dialog->destroy ;
+            $self->setFile($previousFile);
         }
         $self->{openingFile} = 0;
     }

@@ -507,7 +507,7 @@ use strict;
     sub createEventBox
     {
         my ($self, $info) = @_;
-    
+
         my $eventBox = new Gtk2::EventBox;
         $eventBox->can_focus(1);
                 

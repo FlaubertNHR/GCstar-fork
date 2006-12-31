@@ -394,6 +394,7 @@ use File::Basename;
 sub getDisplayedImage
 {
     my ($displayedImage, $default, $file) = @_;
+
     if (!File::Spec->file_name_is_absolute($displayedImage))
     {
         my $dir;
