@@ -23,6 +23,7 @@ package GCPlugins::GCfilms::GCAniDB;
 ###################################################
 
 use strict;
+use utf8;
 
 use GCPlugins::GCfilms::GCfilmsCommon;
 
@@ -64,7 +65,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($tagname eq 'td')
             {
-                $self->{couldBeYear} = 1 if ($attr->{align} eq 'center');
+                $self->{isYear} = 1 if ($attr->{class} eq 'date year');
             }
             elsif ($tagname eq 'h1')
             {
@@ -75,17 +76,21 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq 'img')
             {
-                if (($attr->{src} =~ m/http\:\/\/img[0-9]\.anidb\.info\/pics\/anime\/[0-9]*\.jpg/) && ($attr->{border} eq "0"))
+                if ($attr->{src} =~ m/http\:\/\/img[0-9]\.anidb\.info\/pics\/anime\/[0-9]*\.jpg/)
                 {
                     $self->{curInfo}->{image} = $attr->{src} if !$self->{curInfo}->{image};
                 }
             }
-            elsif ($tagname eq 'div')
+            elsif ($tagname eq 'p')
             {
-                if ($attr->{class} eq 'synopsis')
+                if ($attr->{class} eq 'desc')
                 {
                     $self->{insideSynopsis} = 1;
                 }
+            }
+            elsif ($tagname eq 'th')
+            {
+                $self->{isField} = 1 if $attr->{class} eq 'field';
             }
         }
     }
@@ -95,6 +100,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
+        $self->{insideSynopsis} = 0 if $tagname eq 'p';
     }
 
     sub text
@@ -119,34 +125,68 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isInfo} = 1;
                 return;
             }
-            elsif ($self->{couldBeYear})
+            elsif ($self->{isYear})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{date} = $origtext if $origtext =~ m/^ [0-9]{4}(-[0-9]{4})? $/;
-                $self->{couldBeYear} = 0;
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $origtext;# if $origtext =~ m/^ [0-9]{4}(-[0-9]{4})? $/;
+                $self->{isYear} = 0;
             }
         }
         else
         {
             if ($self->{insideSynopsis})
             {
-                ($self->{curInfo}->{synopsis} = $origtext) =~ s/\s{2,}/ /g;
-                $self->{curInfo}->{synopsis} =~ s|GCBRGC|<br>|g;
-                $self->{curInfo}->{synopsis} =~ s/^\s*//;
+                $origtext =~ s/\s{2,}/ /g;
+                $self->{curInfo}->{synopsis} .= $origtext;
+                #$self->{curInfo}->{synopsis} =~ s|GCBRGC|<br>|g;
+                #$self->{curInfo}->{synopsis} =~ s/^\s*//;
                 $self->{insideSynopsis} = 0;
             }
-            elsif ($self->{inside}->{div})
+#            elsif ($self->{inside}->{div})
+#            {
+#                $self->{curInfo}->{title} = $1 if $origtext =~ m/Title: (.*) /;
+#                if ($origtext =~ m/(?:Jap. Kanji|English): (.*) /)
+#                {
+#                    $self->{curInfo}->{original} = $1;
+#                }
+#                $self->{curInfo}->{date} = $1 if $origtext =~ m/Year: (.*)/;
+#                $self->{curInfo}->{director} = $1 if $origtext =~ m/Companies: (.*) /;
+#                if ($origtext =~ m/Genre: (.*)/)
+#                {
+#                    $self->{curInfo}->{genre} = $1;
+#                    $self->{curInfo}->{genre} =~ s/ - //;
+#                }
+#            }
+            elsif ($self->{isField})
             {
-                $self->{curInfo}->{title} = $1 if $origtext =~ m/Title: (.*) /;
-                if ($origtext =~ m/(?:Jap. Kanji|English): (.*) /)
+                $self->{isTitle} = 1 if $origtext eq 'Title';
+                $self->{isOrig} = 1 if $origtext =~ /kanji/i;
+                $self->{isYear} = 1 if $origtext eq 'Year';
+                $self->{isGenre} = 1 if $origtext eq 'Genre';
+                $self->{isField} = 0;
+            }
+            elsif ($self->{inside}->{td})
+            {
+                if ($self->{isTitle})
                 {
-                    $self->{curInfo}->{original} = $1;
+                    $self->{curInfo}->{title} = $origtext;
+                    $self->{isTitle} = 0;
                 }
-                $self->{curInfo}->{date} = $1 if $origtext =~ m/Year: (.*)/;
-                $self->{curInfo}->{director} = $1 if $origtext =~ m/Companies: (.*) /;
-                if ($origtext =~ m/Genre: (.*)/)
+                elsif ($self->{isOrig})
                 {
-                    $self->{curInfo}->{genre} = $1;
-                    $self->{curInfo}->{genre} =~ s/ - //;
+                    $self->{curInfo}->{original} = $origtext;
+                    print "Saving $origtext\n";
+                    $self->{isOrig} = 0;
+                }
+                elsif ($self->{isYear})
+                {
+                    $self->{curInfo}->{date} = $origtext;
+                    $self->{isYear} = 0;
+                }
+                elsif ($self->{isGenre})
+                {
+                    ($self->{curInfo}->{genre} = $origtext) =~ s/\s//g;
+                    $self->{curInfo}->{genre} =~ s/-$//;
+                    $self->{isGenre} = 0;
                 }
             }
         }
@@ -170,7 +210,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{isMovie} = 0;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
-
+        $self->{isField} = 0;
         return $self;
     }
 
@@ -183,19 +223,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $html =~ s/<a href="animedb\.pl\?show=producer&prid=[0-9]*" title="[^"]*">([^<]*)<\/a>/$1/g;
         #"
         $html =~ s/<a href="animedb\.pl\?show=genre" target="_blank">(Genre:)<\/a>/$1/g;
-        $html =~ s/<a href="animedb\.pl\?show=animelist&genid=[^"]*" title="[^"]*">([^<]*)<\/a>/$1/g;
+        $html =~ s/<a href="animedb\.pl\?show=animelist&amp;genid=[^"]*" title="[^"]*">([^<]*)<\/a>/$1/g;
         $html =~ s/ - <a href="animedb\.pl\?show=search&do\.search=1(&search\.anime.genre.[0-9]*=on){1,}" title="search for other animes with all of these genres">\[similar\]<\/a> //;
-        $html =~ s/<td> ([^:]*): <\/td>\s*<td> ([^<]*) ?<\/td>/<div>$1: $2<\/div>/g;
-        $html =~ s/<br \/>/GCBRGC/g;
+        #$html =~ s/<td> ([^:]*): <\/td>\s*<td> ([^<]*) ?<\/td>/<div>$1: $2<\/div>/g;
+        $html =~ s/<br \/>/\n/g;
         $html =~ s/<b>Awards:<\/b><br><a href="[^"]*" target="_blank"><img src="[^"]*" border=0 alt="[^"]*" title="[^"]*"><\/a> <hr>//g;
 
         #Removed italic strings (useful for synopsis source)
         $html =~ s|<i>(.*?)</i>|$1|g;
         #Extract synopsis
-        $html =~ s|<td>([^<]*?)</td>\s*?</tr>\s*?</table>\s*?<hr>|<div class="synopsis">$1</div>|ms;
+        #$html =~ s|<td>([^<]*?)</td>\s*?</tr>\s*?</table>\s*?<hr>|<div class="synopsis">$1</div>|ms;
         
         #Remove Headline tag
         $html =~ s/>\W*?<!-- headline -->/>/;
+        
         return $html;
     }
     
@@ -228,11 +269,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return 'EN';
     }
 
-    sub getNotConverted
+    sub getCharset
     {
         my $self = shift;
-        return ['orig'];
+    
+        return "UTF-8";
     }
+
 }
 
 1;
