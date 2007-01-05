@@ -3,14 +3,23 @@ https://gna.org/projects/gcstar/
 
 1.1.0
 
+	* Numismatic collections added thanks to szdavid.
+
+	* Catala translation added thanks to Ponç J. Llaneras.
+
 	* New fields for default collections: Add date. Its default
 	  value when adding a new item is the current date.
+
+	* Some options not useful for most users are hidden until the
+	  expert mode is activated
 
 	* In dialog for date selection, double-clicking on a date
 	  validate it.
 	  
 	* Image was not updated in images list when downloading
 	  information.
+
+	* Number of items was not updated when an item was removed.
 
 --------------------------------------------------------------------
 
