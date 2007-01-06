@@ -12,6 +12,10 @@ https://gna.org/projects/gcstar/
 	  sa valeur par défaut lors de l'ajout d'un nouvel élément est
 	  la date courante.
 
+	* Quand une valeur est tronquée dans les résultats d'une
+	  recherche web, une bulle contenant le texte complet est
+	  affiché lorsque le pointeur de la souris est au-dessus.
+
 	* Certaines options inutiles pour la plupart des utilisateurs
 	  sont cachées à moins que le mode expert ne soit activée.
 
