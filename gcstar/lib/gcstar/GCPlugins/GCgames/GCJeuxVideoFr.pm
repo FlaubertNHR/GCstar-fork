@@ -181,6 +181,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{is} = 'platform' if $origtext =~ /Plateforme/;
                 $self->{is} = 'genre' if $origtext =~ /Genre/;
                 $self->{is} = 'editor' if $origtext =~ /Editeur/;
+                $self->{is} = 'developer' if $origtext =~ /D.veloppeur/;
                 $self->{is} = 'players' if $origtext =~ /Mode de jeu/;
                 $self->{is} = 'released' if $origtext =~ /Date de sortie/;
                 $self->{isInfo} = 0;

@@ -78,6 +78,12 @@
 				init=""
 				group="info"
 				imported="true"/>
+		<field value="developer"
+				type="short text"
+				label="Developer"
+				init=""
+				group="info"
+				imported="true"/>
 		<field value="released"
 				type="short text"
 				label="Released"
@@ -109,6 +115,18 @@
 				min="0"
 				max="10"
 				step="0.1"
+				group="details"
+				imported="false"/>
+		<field value="case"
+				type="yesno"
+				label="Case"
+				init=""
+				group="details"
+				imported="false"/>
+		<field value="manual"
+				type="yesno"
+				label="Manual"
+				init=""
 				group="details"
 				imported="false"/>
 		<field value="added"
@@ -205,16 +223,19 @@
 						<item type="box">
 							<item type="value" for="boxpic" width="200" height="200"/>
 						</item>
-						<item type="frame" title="Information" rows="5" cols="5">
+						<item type="box" width="6"/>
+						<item type="table" title="Information" rows="6" cols="5">
 							<item type="label" for="platform" row="0" col="0"/>
 							<item type="value" for="platform" row="0" col="1"/>
 							<item type="label" for="players" row="1" col="0"/>
 							<item type="value" for="players" row="1" col="1"/>
 							<item type="label" for="editor" row="2" col="0"/>
 							<item type="value" for="editor" row="2" col="1"/>
-							<item type="label" for="released" row="3" col="0"/>
-							<item type="value" for="released" row="3" col="1"/>
-							<item type="expander" title="Genre" collapsed="%genre%" row="4" col="0" colspan="2">
+							<item type="label" for="developer" row="3" col="0"/>
+							<item type="value" for="developer" row="3" col="1"/>
+							<item type="label" for="released" row="4" col="0"/>
+							<item type="value" for="released" row="4" col="1"/>
+							<item type="expander" title="Genre" collapsed="%genre%" row="5" col="0" colspan="2">
 								<item type="value" for="genre"/>
 							</item>
 						</item>
@@ -225,15 +246,17 @@
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="4" cols="2">
-						<item type="label" for="added" row="0" col="0"/>
-						<item type="value" for="added" row="0" col="1"/>
-						<item type="label" for="rating" row="1" col="0"/>
-						<item type="value" for="rating" row="1" col="1"/>
-						<item type="label" for="completion" row="2" col="0"/>
-						<item type="value" for="completion" row="2" col="1"/>
-						<item type="label" for="location" row="3" col="0"/>
-						<item type="value" for="location" row="3" col="1"/>
+					<item type="table" rows="5" cols="4">
+						<item type="value" for="case" row="0" col="0" colspan="2"/>
+						<item type="value" for="manual" row="0" col="2" colspan="2"/>
+						<item type="label" for="added" row="1" col="0"/>
+						<item type="value" for="added" row="1" col="1"/>
+						<item type="label" for="rating" row="2" col="0"/>
+						<item type="value" for="rating" row="2" col="1"/>
+						<item type="label" for="completion" row="3" col="0"/>
+						<item type="value" for="completion" row="3" col="1"/>
+						<item type="label" for="location" row="4" col="0"/>
+						<item type="value" for="location" row="4" col="1"/>
 					</item>
 					<item type="table" rows="4" cols="2" expand="true">
 						<item type="label" label="Screenshots" row="0" col="0" colspan="2"/>
@@ -293,17 +316,19 @@
 					<item type="value" for="boxpic" width="140"/>
 				</item>
 				<item type="box" expand="true">
-					<item type="table" rows="5" cols="2" expand="true">
+					<item type="table" rows="6" cols="2" expand="true">
 						<item type="label" for="genre" row="0" col="0"/>
 						<item type="value" for="genre" flat="true" row="0" col="1" expand="true"/>
-						<item type="label" for="players" row="1" col="0"/>
-						<item type="value" for="players" row="1" col="1" expand="true"/>
-						<item type="label" for="released" row="2" col="0"/>
-						<item type="value" for="released" row="2" col="1" expand="true"/>
-						<item type="label" for="completion" row="3" col="0"/>
-						<item type="value" for="completion" row="3" col="1" expand="true"/>
-						<item type="label" for="location" row="4" col="0"/>
-						<item type="value" for="location" row="4" col="1" expand="true"/>
+						<item type="label" for="developer" row="1" col="0"/>
+						<item type="value" for="developer" row="1" col="1" expand="true"/>
+						<item type="label" for="players" row="2" col="0"/>
+						<item type="value" for="players" row="2" col="1" expand="true"/>
+						<item type="label" for="released" row="3" col="0"/>
+						<item type="value" for="released" row="3" col="1" expand="true"/>
+						<item type="label" for="completion" row="4" col="0"/>
+						<item type="value" for="completion" row="4" col="1" expand="true"/>
+						<item type="label" for="location" row="5" col="0"/>
+						<item type="value" for="location" row="5" col="1" expand="true"/>
 					</item>
 				</item>
 			</item>

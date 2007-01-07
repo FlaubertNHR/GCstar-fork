@@ -223,6 +223,11 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{is} = 'editor';
                     $self->{isEditor} = 0;
             }
+            elsif ( ($tagname eq 'a') && ($self->{isDeveloper}) )
+            {
+                    $self->{is} = 'developer';
+                    $self->{isDeveloper} = 0;
+            }
             elsif ( ($tagname eq 'a') && ($self->{isDate}) )
             {
                     $self->{is} = 'released';
@@ -424,6 +429,10 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                     $self->{curInfo}->{description} .= $origtext;
             }
+            elsif ($origtext eq 'Developed by')
+            {
+                $self->{isDeveloper} = 1
+            }
             elsif ($origtext eq 'Released')
             {
                 $self->{isDate} = 1
@@ -462,6 +471,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{isGame} = 0;
         $self->{isPlatform} = 0;
         $self->{isEditor} = 0;
+        $self->{isDeveloper} = 0;
         $self->{isDate} = 0;
         $self->{isGenre} = 0;
         $self->{isDescription} = 0;
@@ -492,7 +502,8 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $url) = @_;
 		
-        return $url;
+        return $url unless $url eq '';
+        return 'http://www.mobygames.com/';
     }
 
     sub getName

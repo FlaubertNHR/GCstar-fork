@@ -107,6 +107,11 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{is} = 'editor';
                     $self->{isEditor} = 0;
             }
+            elsif ( ($tagname eq 'a') && ($self->{isDeveloper}) )
+            {
+                    $self->{is} = 'developer';
+                    $self->{isDeveloper} = 0;
+            }
             elsif ( ($tagname eq 'td') && ($self->{isGenre}) )
             {
                     $self->{is} = 'genre';
@@ -252,6 +257,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{isDate} = 1 if $origtext =~ /Sortie :/;
                 $self->{isGenre} = 1 if $origtext =~ /Type :/;
                 $self->{isEditor} = 1 if $origtext =~ /Editeur :/;
+                $self->{isDeveloper} = 1 if $origtext =~ /D.veloppeur :/;
                 $self->{isStrong} = 0;
             }
             elsif ($self->{isTest} eq '2')
@@ -310,6 +316,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{isName} = 0;
         $self->{isGame} = 0;
         $self->{isEditor} = 0;
+        $self->{isDeveloper} = 0;
         $self->{isDate} = 0;
         $self->{isGenre} = 0;
         $self->{isBox} = 0;
@@ -353,7 +360,8 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
 		my ($self, $url) = @_;
 		
-        return $url;
+        return $url unless $url eq '';
+        return 'http://www.jeuxvideo.com/';
     }
 
     sub getName
