@@ -627,9 +627,10 @@ sub loadPlugins
         $self->show_all;
         $self->{nextButton}->hide if !$self->{withNext};
         my $ended = 0;
+        my $code;
         while (!$ended)
         {
-            my $code = $self->run;
+            $code = $self->run;
             if ($code eq 'ok')
             {
                 $self->{validated} = 1;

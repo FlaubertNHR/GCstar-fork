@@ -1129,7 +1129,7 @@ use strict;
                 if $info->{history} eq 'false';
             $readonly = 1
                 if $info->{value} eq $self->{model}->{commonFields}->{borrower}->{history};
-            my $number = GCUtils::listNameToNumber($info->{type});
+            $number = GCUtils::listNameToNumber($info->{type});
             if ($number == 1)
             {
                 @labels = ($self->{model}->getDisplayedText($info->{label}));

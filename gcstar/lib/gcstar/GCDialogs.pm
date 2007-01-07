@@ -28,8 +28,9 @@ use utf8;
 
 our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
 
+my $hasAboutDialog = 1;
 eval 'Gtk2::AboutDialog->set_email_hook(undef, undef)';
-my $hasAboutDialog = ($@ ? 0 : 1);
+$hasAboutDialog = 0 if $@;
 
 {
     package GCModalDialog;

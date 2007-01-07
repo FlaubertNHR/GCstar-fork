@@ -23,7 +23,7 @@ package GCGraphicComponents;
 ###################################################
 use utf8;
 use Gtk2;
-use GCBorrowings;
+#use GCBorrowings;
 
 use strict;
 
@@ -51,6 +51,25 @@ use strict;
 
     sub selectAll
     {
+    }
+
+    sub getTagFromSpan
+    {
+        my ($self, $desc) = @_;
+        my @result = (); #('background' => $self->{background});
+        my @keyvalues = split / /, $desc;
+        foreach (@keyvalues)
+        {
+            /([^=]*)=(.*)/;
+            my $key = $1;
+            my $value = $2;
+            $value =~ s/('|")//g;
+            #"'
+            next if $key =~ /=/;
+            push @result, ($key, $value);
+        }
+        return @result;
+        
     }
 }
 
@@ -1924,6 +1943,73 @@ use strict;
 }
 
 {
+    package GCColorLongLabel;
+
+    @GCColorLongLabel::ISA = ('Gtk2::TextView', 'GCGraphicComponent');
+
+    sub new
+    {
+        my ($proto, $color) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new;
+        bless ($self, $class);
+
+        $self->set_editable(0);
+        $self->set_wrap_mode('word');
+        $self->{background} = $color;
+        $self->modify_base('normal', $color);
+        $self->modify_bg('normal', $color);
+        $self->set_border_width($GCUtils::halfMargin);
+
+        my $layout = $self->create_pango_layout('G');
+        my (undef, $rect) = $layout->get_pixel_extents;
+        $self->{em} = 1.5 * $rect->{height};        
+
+
+        return $self;
+    }
+    
+    sub acceptMarkup
+    {
+        my $self = shift;
+        return 1;
+    }
+
+    sub setMarkup
+    {
+        my ($self, $text) = @_;
+        
+        $text =~ s/&/&amp;/g;
+        if ($self->{resize})
+        {
+            $self->resize;
+        }
+        else
+        {
+            my $buffer = $self->get_buffer;
+            $self->get_buffer->set_text('');
+            $text =~ s|<span ([^>]*?)>([^<]*?)</span>|$2|;
+            if ($self->{spanTag})
+            {
+                $buffer->get('tag-table')->remove($self->{spanTag});
+            }
+            $self->{spanTag} = $buffer->create_tag('span', $self->getTagFromSpan($1));
+            $buffer->insert_with_tags_by_name ($buffer->get_start_iter, $text, 'span');
+        }
+    }
+
+    sub getValue
+    {
+        my $self = shift;
+
+        (my $label = $self) =~ s/<.*?>(.*?)<\/.*?>/$1/g;
+        return $label;
+    }
+
+}
+
+{
     package GCColorTable;
     
     @GCColorTable::ISA = ('Gtk2::Table', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
@@ -2008,8 +2094,11 @@ use strict;
             my $j = 0;
             for my $col(@cols)
             {
+                # TODO Optimize GCColorLongLabel. It offers a better display (no scrollbar)
+                # but it slows down the display.
                 my $label = new GCColorLabel($self->{style}->{bgColor});
                 $label->set_padding(6,6);
+                #my $label = new GCColorLongLabel($self->{style}->{bgColor}, '2em');
                 $label->setMarkup('<span '.$self->{style}->{style}.'>'.$col.'</span>');
                 $self->attach($label, $j, $j + 1, $i, $i + 1, ['expand', 'fill'], 'fill', 0, 0);
                 push @{$self->{labels}}, $label;
@@ -2051,6 +2140,7 @@ use strict;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
+        bless ($self, $class);
 
         $self->{text} = new Gtk2::TextView;
         $self->{text}->set_editable(0);
@@ -2068,27 +2158,9 @@ use strict;
         my (undef, $rect) = $layout->get_pixel_extents;
         $self->{em} = 1.5 * $rect->{height};        
 
-        bless ($self, $class);
-        return $self;
-    }
+        $self->setHeight($height) if $height;
 
-    sub getTagFromSpan
-    {
-        my ($self, $desc) = @_;
-        my @result = (); #('background' => $self->{background});
-        my @keyvalues = split / /, $desc;
-        foreach (@keyvalues)
-        {
-            /([^=]*)=(.*)/;
-            my $key = $1;
-            my $value = $2;
-            $value =~ s/('|")//g;
-            #"'
-            next if $key =~ /=/;
-            push @result, ($key, $value);
-        }
-        return @result;
-        
+        return $self;
     }
     
     sub acceptMarkup
@@ -2138,6 +2210,7 @@ use strict;
     sub AUTOLOAD
     {
         my $self = shift;
+        GCUtils::printStack;
         my $name = our $AUTOLOAD;
         return if $name =~ /::DESTROY$/;
         $name =~ s/.*?::(.*)/$1/;
