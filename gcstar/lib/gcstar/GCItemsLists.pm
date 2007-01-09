@@ -980,6 +980,14 @@ use strict;
         return $self;
     }
 
+    sub destroy
+    {
+        my $self = shift;
+        # Unlock panel if we locked it when displaying a category
+        $self->{parent}->{panel}->lock(0);
+        $self->SUPER::destroy;
+    }
+
     sub savePreferences
     {
         my ($self, $preferences) = @_;
