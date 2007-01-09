@@ -1177,12 +1177,19 @@ use strict;
         }
         elsif ($info->{type} eq 'button')
         {
-            $widget = new GCButton($self->{model}->getDisplayedText($info->{label}));
+            if ($info->{format} eq 'url')
+            {
+                $widget = new GCUrlButton($self->{model}->getDisplayedText($info->{label}),
+                                          $self->{parent});
+            }
+            else
+            {
+                $widget = new GCButton($self->{model}->getDisplayedText($info->{label}));
+            }
         }
         elsif ($info->{type} eq 'url')
         {
-            $widget = new GCUrlButton($self->{model}->getDisplayedText($info->{label}),
-                                      $self->{parent});
+            $widget = new GCUrl($self->{parent});
         }
         elsif ($info->{type} eq 'yesno')
         {

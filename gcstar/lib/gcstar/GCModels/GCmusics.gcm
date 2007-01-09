@@ -41,7 +41,7 @@
 		<field value="composer" group="details" init="" label="Composer" type="short text" imported="true" />
 		<field value="producer" group="details" init="" label="Producer" type="short text" imported="true" />
 		<field value="comments" group="details" init="" label="Comments" type="long text" />
-		<field value="web" group="main" init="" label="Url" type="url" imported="true" />
+		<field value="web" group="main" init="" label="Url" type="button" format="url" imported="true" />
 		<field value="rating" group="details" init="5" label="Rating" max="10" min="0" step="0.5" type="number" />
 		<field value="added" group="details" init="current" label="PanelAdded" type="date" />
 		<field value="location" group="details" init="" label="Location" type="history text" imported="false"/>

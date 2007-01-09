@@ -844,6 +844,31 @@ use strict;
 }
 
 {
+    package GCUrl;
+    
+    @GCUrl::ISA = ('GCFile');
+
+    sub selectValue
+    {
+		my $self = shift;
+		my $url = $self->getValue;
+		return if !$url;
+		$self->{opener}->launch($url, 'url');
+    }
+
+    sub new
+    {
+        my ($proto, $opener) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new(undef, '', 'url');
+        $self->{opener} = $opener;
+        bless ($self, $class);
+        return $self;
+    }
+}
+
+{
     package GCButton;
     
     @GCButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');

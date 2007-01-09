@@ -53,7 +53,7 @@
 		<field value="genre" group="Main" history="true" init="" label="Genre" type="single list" imported="true" />
 		<field value="description" group="Main" init="" label="Description" type="long text" imported="true" />
 		<field value="pages" group="Main" init="" label="Pages" type="number" imported="true" />
-		<field value="web" group="Main" init="" label="Url" type="url" imported="true" />
+		<field value="web" group="Main" init="" label="Url" type="button" format="url" imported="true" />
 		<field value="read" group="Details" init="" label="Read" type="yesno" />
 		<field value="added" group="Details" init="current" label="PanelAdded" type="date" />
 		<field value="rating" group="Details" init="5" label="Rating" max="10" min="0" step="" type="number" />

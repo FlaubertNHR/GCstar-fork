@@ -97,7 +97,8 @@
 				group="info"
 				imported="true"/>
 		<field value="web"
-				type="url"
+				type="button"
+				format="url"
 				label="Url"
 				init=""
 				group="info"

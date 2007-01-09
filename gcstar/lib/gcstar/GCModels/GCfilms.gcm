@@ -128,7 +128,8 @@
 				group="info"
 				imported="true"/>
 		<field value="webPage"
-				type="url"
+				type="button"
+				format="url"
 				label="Url"
 				init=""
 				group="main"
