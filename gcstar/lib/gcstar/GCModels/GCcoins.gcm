@@ -48,7 +48,7 @@
 		<field group="Description" init="" label="Tail" type="long text" value="tail" />
 		<field group="Main" init="" label="Comments" type="long text" value="comments" />
 		<field group="Other" init="" label="History" type="long text" value="history" />
-		<field group="Other" init="" label="Website" type="short text" value="website" />
+		<field group="Other" init="" label="Website" type="url" value="website" />
 		<field group="Other" init="" label="Estimate" type="number" value="estimate" />
 		<field group="Other" init="" label="References" type="long text" value="references" />
 		<field default="view" group="Pictures" init="" label="Head" type="image" value="front" />
@@ -116,19 +116,18 @@
 					</item>
 				</item>
 				<item expand="true" title="Photos" type="tab" value="bla">
-					<item cols="4" expand="true" rows="6" type="table">
-						<item col="0" for="front" row="0" type="label" />
-						<item col="1" colspan="3" expand="true" for="front" row="0" type="value" />
-						<item col="0" for="back" row="1" type="label" />
-						<item col="1" colspan="3" expand="true" for="back" row="1" type="value" />
-						<item col="0" for="edge1" row="2" type="label" />
-						<item col="1" colspan="3" expand="true" for="edge1" row="2" type="value" />
-						<item col="0" for="edge2" row="3" type="label" />
-						<item col="1" colspan="3" expand="true" for="edge2" row="3" type="value" />
-						<item col="0" for="edge3" row="4" type="label" />
-						<item col="1" colspan="3" expand="true" for="edge3" row="4" type="value" />
-						<item col="0" for="edge4" row="5" type="label" />
-						<item col="1" colspan="3" expand="true" for="edge4" row="5" type="value" />
+					<item type="box" expand="true">
+						<item cols="2" rows="5" expand="true" type="table">
+							<item row="0" col="0" expand="true" type="label" label="Front" align="center" />
+							<item row="0" col="1" expand="true" type="label" label="Back" align="center" />
+							<item row="1" col="0" expand="true" for="front" type="value" height="150" />
+							<item row="1" col="1" expand="true" for="back" type="value" height="150" />
+							<item row="2" col="0" expand="true" colspan="2" type="label" label="Edge" align="center" />
+							<item row="3" col="0" expand="true" for="edge1" type="value" height="150" />
+							<item row="3" col="1" expand="true" for="edge2" type="value" height="150" />
+							<item row="4" col="0" expand="true" for="edge3" type="value" height="150" />
+							<item row="4" col="1" expand="true" for="edge4" type="value" height="150" />
+						</item>
 					</item>
 				</item>
 			</item>
