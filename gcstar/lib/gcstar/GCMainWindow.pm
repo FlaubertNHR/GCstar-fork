@@ -616,6 +616,8 @@ use Gtk2;
     {
         my ($self, $pictureUrl, $title) = @_;
     
+        $title ||= $self->{panel}->getValue($self->{model}->{commonFields}->{title});
+
         my ($name,$path,$suffix) = fileparse($pictureUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
         my $picture = $self->getUniqueImageFileName($suffix, $title);
 
