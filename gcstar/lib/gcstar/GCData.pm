@@ -1203,7 +1203,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                     = $self->{parent}->transformPicturePath($_->{$pic});
             }
 
-                print DATA ' <item>
+            print DATA ' <item>
 ';
             foreach my $field(@{$self->{model}->{fieldsNames}})
             {
