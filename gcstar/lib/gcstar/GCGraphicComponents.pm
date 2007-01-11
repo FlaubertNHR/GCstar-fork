@@ -226,6 +226,14 @@ use strict;
         $self->set_width_chars($value);
     }
     
+    sub setReadOnly
+    {
+        my $self = shift;
+        $self->set_editable(0);
+        # We change the lock sub so it will never change that
+        *{lock} = sub { return };
+    }
+
     sub lock
     {
         my ($self, $locked) = @_;

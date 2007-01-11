@@ -307,6 +307,17 @@ use strict;
         }
     }
     
+    sub setAsFormatted
+    {
+        my ($self, $widget, $format) = @_;
+        $widget->{format} = $format;
+        push @{$self->{formatted}}, $widget;
+        while ($_->{value} =~ /%(.*?)%/g)
+        {
+            push @{$self->{dependencies}->{$1}}, $widget;
+        }
+    }
+
     sub setFormattedLabel
     {
         my ($self, $label, $init) = @_;
@@ -399,14 +410,9 @@ use strict;
                 $info->{type} = 'short text';
                 $info->{value} = $_->{name};
                 $widget = $self->createItem($info);
-                $widget->{format} = $_->{value};
                 $widget->{name} = $_->{name};
                 $self->{$_->{name}} = $widget;
-                push @{$self->{formatted}}, $widget;
-                while ($_->{value} =~ /%(.*?)%/g)
-                {
-                    push @{$self->{dependencies}->{$1}}, $widget;
-                }
+                $self->setAsFormatted($widget, $_->{value});
                 $_->{for} = $widget->{name};
             }
             elsif ($_->{type} eq 'value')
@@ -779,6 +785,8 @@ use strict;
             $widget->set_selectable(0);
             $widget->set_padding(5,5);
             $widget->set_justify('fill');
+            $self->setAsFormatted($widget, $info->{init})
+                if ($info->{type} eq 'formatted');
         }
         $widget->{name} = $info->{value};        
         return $widget;
@@ -1202,6 +1210,12 @@ use strict;
         elsif ($info->{type} eq 'date')
         {
             $widget = new GCDate($self, $self->{lang});
+        }
+        elsif ($info->{type} eq 'formatted')
+        {
+            $widget = new GCShortText;
+            $widget->setReadOnly;
+            $self->setAsFormatted($widget, $info->{init});
         }
         else
         {
