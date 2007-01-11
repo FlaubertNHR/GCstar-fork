@@ -57,6 +57,7 @@ use Gtk2;
     use URI::Escape;
     use File::Basename;
     use File::Spec;
+    use File::Path;
     use File::Copy;
     use IO::Handle;
     use Storable qw(store_fd fd_retrieve);
@@ -483,11 +484,23 @@ use Gtk2;
         }
     }
     
+    sub getImagesDir
+    {
+        my $self = shift;
+
+        my $imagesDir = $self->{items}->{information}->{images};
+        #We use the global one if none exists in the collection
+        $imagesDir ||= $self->{options}->images;
+        # TODO : Manage the case where WORKING_DIR is used for global path
+        $imagesDir =~ s/^(%WORKING_DIR%|\.)/dirname($self->{options}->{file})/e;
+    }
+
     sub getUniqueImageFileName
     {
         my ($self, $suffix, $itemTitle, $imagesDir) = @_;
-    
-        $imagesDir ||= $self->{options}->images;
+        
+        # If none specified, we use the default one
+        $imagesDir ||= $self->getImagesDir;
         $imagesDir =~ s+([^/])$+$1/+;
         my $imagePrefix;
         if ($self->{options}->useTitleForPics)
@@ -1069,6 +1082,9 @@ use Gtk2;
     {
         my $self = shift;
         
+        my $prevImages = $self->{items}->{information}->{images}
+                      || $self->{options}->images;
+
         my $dialog = $self->getDialog('Properties');
         $dialog->setProperties($self->{items}->{information},
                                $self->{options}->file,
@@ -1077,7 +1093,30 @@ use Gtk2;
         {
             $self->{items}->{information} = $dialog->getProperties;
             $self->setTitle(basename($self->{options}->file), $self->{items}->{information}->{name});
+            # We always do it as this method will check if this required or not
+            $self->moveImages($prevImages, $self->{items}->{information}->{images});
             $self->markAsUpdated;
+        }
+    }
+
+    sub moveImages
+    {
+        my ($self, $prev, $new) = @_;
+
+        # TODO : Better test if the paths are really different or not
+        return if $prev eq $new;
+        mkpath $new;
+        foreach (@{$self->{items}->{itemArray}})
+        {
+            foreach my $pic(@{$self->{model}->{managedImages}})
+            {
+                my $file = GCUtils::getDisplayedImage($_->{$pic},
+                                                     $self->{defaultImage},
+                                                     $self->{options}->file);
+                # Not moving picture if it is not in the previous directory
+                next if $file !~ /^$prev/;
+                move $file, $new;
+            }
         }
     }
 
