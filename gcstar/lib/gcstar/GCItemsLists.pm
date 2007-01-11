@@ -1605,8 +1605,18 @@ use strict;
         #Creating data;
         my @data = $self->createRowsData($info, $collection, $rank, $self->{nextItemIdx});
 
-        if (($collection eq '') || (! defined $collection) 
-         || (!$self->{groupItems}) || ((ref($collection) eq 'ARRAY') && (! scalar @$collection)))
+        if (
+              ($collection eq '')
+           || (! defined $collection) 
+           || (!$self->{groupItems})
+           || (
+                (ref($collection) eq 'ARRAY')
+             && (
+                  (! scalar @$collection)
+               || ((scalar @$collection == 1) && ($collection->[0] eq ''))
+                )
+              )
+           )
         {
             #Simple entry
             if ($self->{generateMaster})
@@ -1635,6 +1645,7 @@ use strict;
         }
         foreach (@$collection)
         {
+            next if $_ eq '';
             if (exists $self->{alreadyInserted}->{$_})
             {
                 #Master already exists
@@ -1927,6 +1938,7 @@ use strict;
                     
                     foreach my $collec(@$newCollectionArray)
                     {
+                        next if $collec eq '';
                         push @parents, $self->findMaster($collec);
                         if ($self->{generateMaster})
                         {
