@@ -2600,6 +2600,7 @@ use Gtk2;
     {
         my $self = shift;
         my $splash = shift;
+
         if (! $self->{items}->setOptions($self->{options}, $splash))
         {
             $self->setTitle('');

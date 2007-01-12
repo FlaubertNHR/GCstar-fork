@@ -309,10 +309,11 @@ use strict;
     
     sub setAsFormatted
     {
-        my ($self, $widget, $format) = @_;
+        my ($self, $widget, $name, $format) = @_;
         $widget->{format} = $format;
+        $widget->{name} = $name;
         push @{$self->{formatted}}, $widget;
-        while ($_->{value} =~ /%(.*?)%/g)
+        while ($format =~ /%(.*?)%/g)
         {
             push @{$self->{dependencies}->{$1}}, $widget;
         }
@@ -410,9 +411,8 @@ use strict;
                 $info->{type} = 'short text';
                 $info->{value} = $_->{name};
                 $widget = $self->createItem($info);
-                $widget->{name} = $_->{name};
                 $self->{$_->{name}} = $widget;
-                $self->setAsFormatted($widget, $_->{value});
+                $self->setAsFormatted($widget, $_->{name}, $_->{value});
                 $_->{for} = $widget->{name};
             }
             elsif ($_->{type} eq 'value')
@@ -785,7 +785,7 @@ use strict;
             $widget->set_selectable(0);
             $widget->set_padding(5,5);
             $widget->set_justify('fill');
-            $self->setAsFormatted($widget, $info->{init})
+            $self->setAsFormatted($widget, $info->{value}, $info->{init})
                 if ($info->{type} eq 'formatted');
         }
         $widget->{name} = $info->{value};        
@@ -1215,7 +1215,7 @@ use strict;
         {
             $widget = new GCShortText;
             $widget->setReadOnly;
-            $self->setAsFormatted($widget, $info->{init});
+            $self->setAsFormatted($widget, $info->{value}, $info->{init});
         }
         else
         {

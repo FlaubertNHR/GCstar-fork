@@ -231,7 +231,7 @@ use strict;
         my $self = shift;
         $self->set_editable(0);
         # We change the lock sub so it will never change that
-        *{lock} = sub { return };
+        *lock = sub { return };
     }
 
     sub lock

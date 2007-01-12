@@ -54,6 +54,7 @@ our $initDefault = 'DefaultNewItem';
         my $self = shift;
         my $xs = XML::Simple->new;
         return if ! $self->{xmlString};
+        
         $self->{collection} = $xs->XMLin($self->{xmlString},
                                          ForceArray => ['item', 'values', 'filter', 'panel', 'group', 'field'],
                                          KeyAttr => {'group' => '',
@@ -271,6 +272,7 @@ our $initDefault = 'DefaultNewItem';
         my %fieldsInfo;
         my @fieldsHistory;
         my @fieldsNotNull;
+        my @fieldsNotFormatted;
         my @fieldsImage;
         my @managedImages;
         my $name;
@@ -293,11 +295,14 @@ our $initDefault = 'DefaultNewItem';
             }
             push @fieldsNotNull, $name
                 if $_->{notnull} eq 'true';
+            push @fieldsNotFormatted, $name
+                if $_->{type} ne 'formatted';
         }
         $self->{fieldsNames} = \@fieldsNames;
         $self->{fieldsInfo} = \%fieldsInfo;
         $self->{fieldsHistory} = \@fieldsHistory;
         $self->{fieldsNotNull} = \@fieldsNotNull;
+        $self->{fieldsNotFormatted} = \@fieldsNotFormatted;
         $self->{managedImages} = \@managedImages;
         $self->{fieldsImage} = \@fieldsImage;
     }
@@ -1900,6 +1905,7 @@ use Gtk2;
                                     {value => 'image', displayed => $parent->{lang}->{ModelFieldTypeImage}},
                                     {value => 'single list', displayed => $parent->{lang}->{ModelFieldTypeSingleList}},
                                     {value => 'file', displayed => $parent->{lang}->{ModelFieldTypeFile}},
+                                    {value => 'formatted', displayed => $parent->{lang}->{ModelFieldTypeFormatted}},
                                  ]);
         $self->{params}->{type}->signal_connect('changed' => sub {
             $self->checkFieldType;

@@ -35,7 +35,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     
     use GCModel;
     use XML::Parser;
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -240,7 +240,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $idx = $self->{currentItem} if $idx == undef;
         return if $self->{currentItem} < 0;
         
-        for my $field (@{$self->{model}->{fieldsNames}})
+        for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
             $panel->$field($self->{itemArray}[$idx]->{$field});
         }
@@ -999,6 +999,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             close DATA;
         }
 
+
         if (! -r $file)
         {
             my  $dialog = Gtk2::MessageDialog->new($self->{parent},
@@ -1019,12 +1020,13 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $self->clearList;
         $self->{block} = 0;
         $self->{splash} = $splash;
+
         eval
         {
             $globalInstance = $self;
             $self->{inlineModel} = '';
             $self->{inlinePreferences} = '';
-            #my $parser = XML::Parser->new(Style => 'Stream');
+#            my $parser = XML::Parser->new(Style => 'Stream');
             my $parser = XML::Parser->new(Handlers => {
                 Init  => \&StartDocument,
                 Final => \&EndDocument,
@@ -1033,76 +1035,17 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 Char  => \&Text,
             });
             $parser->parsefile($file);
-
-#            use XML::LibXML qw(:all);
-#            my $parser = XML::LibXML->new;
-#            my $doc = $parser->parse_file($file);
-#            my $root = $doc->getDocumentElement();
-#            my $currentCount = 0;
-#            $self->{nbItems} = $root->getAttribute('items');
-#            $self->{splash}->setItemsTotal($self->{nbItems})
-#                if $self->{splash};
-#            if ($root->getAttribute('type') ne 'inline')
-#            {
-#                $self->{parent}->setCurrentModel($root->getAttribute('type'));
-#            }
-#            
-#            for my $node($root->getChildrenByTagName('item'))
-#            {
-#                my $item;
-#                $currentCount++;
-#                for my $data($node->getChildNodes)
-#                {
-#                    next if $data->nodeType eq XML_TEXT_NODE;
-#                    $item->{$data->getName} = $data->textContent;
-#                }
-#                push @{$self->{itemArray}}, $item;
-#                my $id = $item->{$self->{model}->{commonFields}->{id}};
-#                if ($self->{filterSearch}->test($item))
-#                {
-#                    $self->{toBeDisplayed}->{$id} = 1;
-#                }
-#                else
-#                {
-#                    $self->{toBeDisplayed}->{$id} = 0;
-#                }
-#                $self->{splash}->setProgressForItemsLoad($currentCount)
-#                    if $self->{splash};
-#            }
-
-
-
-#            use XML::Twig;
-#
-#            sub item
-#            {
-#                my ($twig, $item) = @_;
-#                #print "Got one\n";
-#            }
-#
-#            my $twig= new XML::Twig( 
-#                                    TwigHandlers => {item => \&item}
-#                                   );            
-#            $twig->parsefile($file);    # build the twig
-#            my $root= $twig->root;           # get the root of the twig (stats)
-#            #my @players= $root->children;    # get the player list
-
-
-
-
-            if ($ENV{GCS_PROFILING} > 0)
-            {
-                my $elapsed;
-                eval '$elapsed = Time::HiRes::tv_interval($initTime)';
-                print "Load time : $elapsed\n";
-            }
-
-
         };
         if ($@)
         {
             print "Fatal error while reading $file: $@\n";
             return 0;
+        }
+        elsif ($ENV{GCS_PROFILING} > 0)
+        {
+            my $elapsed;
+            eval '$elapsed = Time::HiRes::tv_interval($initTime)';
+            print "Load time : $elapsed\n";
         }
 
         for (@{$self->{model}->{fieldsHistory}})
@@ -1371,6 +1314,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 if ($_[1] eq $GCData::inlineCollectionTag)
                 {
                     $anyCap = $prefCap;
+                    $modCap = 0;
                     $globalInstance->{inlineModel} .= '</'.$GCData::collectionTag.'>';
                     if ($globalInstance->{inlinePreferences})
                     {
@@ -1390,6 +1334,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 if ($_[1] eq $GCData::inlinePreferencesTag)
                 {
                     $anyCap = $modCap;
+                    $prefCap = 0;
                     $globalInstance->{inlinePreferences} .= '</'.$GCData::preferencesTag.'>';
                     if ($globalInstance->{inlineModel})
                     {
