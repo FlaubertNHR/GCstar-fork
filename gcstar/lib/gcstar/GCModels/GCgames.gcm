@@ -15,6 +15,10 @@
 			<title>name</title>
 			<cover>boxpic</cover>
 			<url>web</url>
+			<search>
+				<field>ean</field>
+				<field>name</field>
+			</search>
 			<results>
 				<field>name</field>
 				<field>platform</field>
@@ -46,6 +50,12 @@
 				init=""
 				group="info"
 				imported="false"/>
+		<field value="ean"
+				type="number"
+				label="Id"
+				init=""
+				group="info"
+				imported="true"/>
 		<field value="name"
 				type="short text"
 				label="Name"
@@ -214,7 +224,7 @@
 	<panels>
 		<panel name="form" label="PanelForm" editable="true">
 			<item type="line">
-				<item type="value" for="id" width="5"/>
+				<item type="value" for="ean" width="7" tip=""/>
 				<item type="value" for="name" expand="true"/>
 				<item type="special" for="searchButton"/>
 			</item>
