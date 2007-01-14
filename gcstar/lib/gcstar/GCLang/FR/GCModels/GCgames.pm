@@ -36,6 +36,7 @@
         NewItem => 'Nouveau jeu',
     
         Id => 'Identifiant',
+        Ean => 'EAN',
         Name => 'Nom',
         Platform => 'Plate-forme',
         Players => 'Nombre de joueurs',

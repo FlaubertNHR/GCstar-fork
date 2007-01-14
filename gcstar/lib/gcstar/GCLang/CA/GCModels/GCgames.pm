@@ -36,6 +36,7 @@
         NewItem => 'Joc nou',
     
         Id => 'Id',
+        Ean => 'EAN',
         Name => 'Nom',
         Platform => 'Plataforma',
         Players => 'Nombre de jugadors',

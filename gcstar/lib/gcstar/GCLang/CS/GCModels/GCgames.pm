@@ -36,6 +36,7 @@
         NewItem => 'Nová hra',
     
         Id => 'Id',
+        Ean => 'EAN',
         Name => 'Název',
         Platform => 'Platforma',
         Players => 'Počet hráčů',

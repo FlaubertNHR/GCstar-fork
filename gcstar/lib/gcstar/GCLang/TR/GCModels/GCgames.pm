@@ -36,6 +36,7 @@
         NewItem => 'Yeni Oyun',
         
         Id => 'No',
+        Ean => 'EAN',
         Name => 'Ad',
         Platform => 'Platform',
         Players => 'Oyuncu Sayısı',

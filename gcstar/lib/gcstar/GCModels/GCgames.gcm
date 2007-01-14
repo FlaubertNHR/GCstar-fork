@@ -52,7 +52,7 @@
 				imported="false"/>
 		<field value="ean"
 				type="number"
-				label="Id"
+				label="Ean"
 				init=""
 				group="info"
 				imported="true"/>
