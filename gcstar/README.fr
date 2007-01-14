@@ -33,5 +33,5 @@ Rapport d'anomalie
 
 Pour soumettre un rapport d'anomalie, rendez vous ici :
 
-https://gna.org/bugs/?func=additem&group=gcstar
+http://forums.gcstar.org/viewforum.php?id=9
 
