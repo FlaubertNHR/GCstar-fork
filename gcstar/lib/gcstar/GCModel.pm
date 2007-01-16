@@ -1364,11 +1364,50 @@ use Gtk2;
                 $_->{value} =~ /([0-9]+)$/;
                 $self->{maxId} = $1 if $self->{maxId} < $1;
                 $self->{idToLabel}->{$_->{value}} = $_->{label};
+                $_->{init} = $self->convertFormat($_->{init}, 1)
+                    if $_->{type} eq 'formatted';
             }
             $self->displayField(0) if scalar(@{$self->{fields}});
         }
         $self->initCommonFields($commonFields);
         $self->{hasLending}->setValue($withLending);
+    }
+
+    sub convertFormat
+    {
+        my ($self, $format, $toUser) = @_;
+        my $converted = $format;
+        if ($toUser)
+        {
+            $converted =~ s/%(.*?)%/$self->idToLabel($1)/ge;
+        }
+        else
+        {
+            $converted =~ s/%(.*?)%/$self->labelToId($1)/ge;
+        }
+        return $converted;
+    }
+
+    sub idToLabel
+    {
+        my ($self, $id) = @_;
+        for my $field (@{$self->{fields}})
+        {
+            return $field->{label}
+                if $field->{value} eq $id;
+        }
+        return '';
+    }
+
+    sub labelToId
+    {
+        my ($self, $label) = @_;
+        for my $field (@{$self->{fields}})
+        {
+            return $field->{value}
+                if $field->{id} eq $label;
+        }
+        return '';
     }
 
     sub initFilters
@@ -1440,6 +1479,15 @@ use Gtk2;
         $self->saveCurrent;
         $self->saveCurrentFilter;
         $self->hide;
+        if ($response eq 'ok')
+        {
+            # Restore formats
+            foreach my $field(@{$self->{fields}})
+            {
+                $field->{init} = $self->convertFormat($field->{init}, 0)
+                    if $field->{type} eq 'formatted';
+            }
+        }
         return ($response eq 'ok');
     }
 
