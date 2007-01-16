@@ -1251,7 +1251,18 @@ use strict;
                 $self->{entries}->[$i]->clear;
             }
         }
-        push @{$self->{list}->{data}}, \@values;
+        # Check that at least one value is not empty
+        my $isEmpty = 1;
+        for my $val (@values)
+        {
+            if ($val)
+            {
+                $isEmpty = 0;
+                last;
+            }
+        }
+        push @{$self->{list}->{data}}, \@values
+            if !$isEmpty;
     }
 
     sub isEmpty
