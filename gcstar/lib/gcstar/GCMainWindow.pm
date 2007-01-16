@@ -57,7 +57,6 @@ use Gtk2;
     use URI::Escape;
     use File::Basename;
     use File::Spec;
-    use File::Path;
     use File::Copy;
     use IO::Handle;
     use Storable qw(store_fd fd_retrieve);
@@ -493,6 +492,8 @@ use Gtk2;
         $imagesDir ||= $self->{options}->images;
         # TODO : Manage the case where WORKING_DIR is used for global path
         $imagesDir =~ s/^(%WORKING_DIR%|\.)/dirname($self->{options}->{file})/e;
+        
+        return $imagesDir;
     }
 
     sub getUniqueImageFileName
@@ -1093,30 +1094,13 @@ use Gtk2;
         {
             $self->{items}->{information} = $dialog->getProperties;
             $self->setTitle(basename($self->{options}->file), $self->{items}->{information}->{name});
-            # We always do it as this method will check if this required or not
-            $self->moveImages($prevImages, $self->{items}->{information}->{images});
-            $self->markAsUpdated;
-        }
-    }
-
-    sub moveImages
-    {
-        my ($self, $prev, $new) = @_;
-
-        # TODO : Better test if the paths are really different or not
-        return if $prev eq $new;
-        mkpath $new;
-        foreach (@{$self->{items}->{itemArray}})
-        {
-            foreach my $pic(@{$self->{model}->{managedImages}})
+            # We check if it has changed
+            if ($prevImages ne $self->{items}->{information}->{images})
             {
-                my $file = GCUtils::getDisplayedImage($_->{$pic},
-                                                     $self->{defaultImage},
-                                                     $self->{options}->file);
-                # Not moving picture if it is not in the previous directory
-                next if $file !~ /^$prev/;
-                move $file, $new;
+                $self->{items}->setNewImagesDirectory($self->{items}->{information}->{images}, $prevImages);
             }
+            #$self->moveImages($prevImages, $self->{items}->{information}->{images});
+            $self->markAsUpdated;
         }
     }
 

@@ -35,6 +35,9 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     
     use GCModel;
     use XML::Parser;
+    use File::Copy;
+    use File::Path;
+    use File::Basename;
 
     sub new
     {
@@ -795,6 +798,18 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         {
             unlink $_;
         }
+        $self->{oldImagesDirectory} = {};
+        $self->{newImagesDirectory} = undef;
+    }
+
+    sub setNewImagesDirectory
+    {
+        # $prev is also a parameter because we didn't store it here
+        my ($self, $new, $prev) = @_;
+        $self->{newImagesDirectory} = $new;
+        # We stored the previous one is a hash as it will be easier for tests
+        $prev =~ s|/$||;
+        $self->{oldImagesDirectory}->{$prev} = 1;
     }
 
     sub queryReplace
@@ -1075,6 +1090,36 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         return 1;
     }
 
+    sub movePictures
+    {
+        my ($self) = @_;
+        
+        mkpath $self->{newImagesDirectory};
+        my $file;
+        foreach (@{$self->{itemArray}})
+        {
+            foreach my $pic(@{$self->{model}->{managedImages}})
+            {
+                $file = GCUtils::getDisplayedImage($_->{$pic},
+                                                   '',
+                                                   $self->{options}->file);
+                # Not moving picture if it is not in the previous directory
+                next if !$file;
+                next if ! exists $self->{oldImagesDirectory}->{dirname($file)};
+                (my $suffix = $file) =~ s/.*?(\.[^.]*)$/$1/;
+                my $new = 
+                    $self->{parent}->getUniqueImageFileName(
+                        $suffix, 
+                        $_->{$self->{model}->{commonFields}->{title}});
+                
+                move $file, $new;
+                $_->{$pic} = $new;
+            }
+        }
+        $self->{newImagesDirectory} = undef;
+        $self->{oldImagesDirectory} = {};
+    }
+
     sub save
     {
         my ($self, $splash) = @_;
@@ -1085,6 +1130,10 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             eval 'use Time::HiRes';
             eval '$initTime = [Time::HiRes::gettimeofday()]';
         }
+
+        # TODO : Use progress bar for this operation also
+        $self->movePictures
+            if $self->{newImagesDirectory};
 
         if ($splash)
         {
