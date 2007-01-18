@@ -660,7 +660,7 @@ $hasAboutDialog = 0 if $@;
         $table->attach($descriptionLabel, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
         $table->attach($self->{properties}->{description}, 3, 4, 10, 11, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
 
-        my $picturesDirLabel = new GCLabel($parent->{lang}->{PropertiesPicturesDir});
+        my $picturesDirLabel = new GCLabel($parent->{lang}->{OptionsImages});
         $self->{properties}->{images} = new GCFile($self, $parent->{lang}->{OptionsImagesTitle}, 'select-folder');
         $table->attach($picturesDirLabel, 2, 3, 11, 12, 'fill', 'fill', 0, 0);
         $table->attach($self->{properties}->{images}, 3, 4, 11, 12, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
