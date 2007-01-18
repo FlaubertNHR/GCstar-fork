@@ -246,7 +246,7 @@ use utf8;
             {
                 $self->{curInfo}->{$_} =~ s/\|/,/gm;
                 $self->{curInfo}->{$_} =~ s/\r//gm;
-                $self->{curInfo}->{$_} =~ s/\s*$//gm;
+                $self->{curInfo}->{$_} =~ s/[ \t]*$//gm;
             }
         }
         
