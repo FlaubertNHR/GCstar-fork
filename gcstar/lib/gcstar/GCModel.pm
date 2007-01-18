@@ -1379,12 +1379,14 @@ use Gtk2;
         my $converted = $format;
         if ($toUser)
         {
-            $converted =~ s/%(.*?)%/$self->idToLabel($1)/ge;
+            $converted =~ s/%(.*?)%/'%'.$self->idToLabel($1).'%'/ge;
         }
         else
         {
-            $converted =~ s/%(.*?)%/$self->labelToId($1)/ge;
+            $converted =~ s/%(.*?)%/'%'.$self->labelToId($1).'%'/ge;
         }
+        # If some replacements failed, we clean the string
+        $converted =~ s/%%//g;
         return $converted;
     }
 
@@ -1405,7 +1407,7 @@ use Gtk2;
         for my $field (@{$self->{fields}})
         {
             return $field->{value}
-                if $field->{id} eq $label;
+                if $field->{label} eq $label;
         }
         return '';
     }
