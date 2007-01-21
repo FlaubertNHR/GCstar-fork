@@ -862,7 +862,7 @@ use strict;
 
         $self->{groupLabel} = new Gtk2::Label($self->{lang}->{ToolbarGroupBy});
         $self->append_widget($self->{groupLabel}, undef, undef);
-        $self->{groupOption} = new GCFieldSelector;
+        $self->{groupOption} = new GCFieldSelector(0, undef, 1);
         $self->{groupOption}->set_focus_on_click(0);
         $self->{groupOption}->signal_connect('changed' => sub {
             return if $self->{blocked};

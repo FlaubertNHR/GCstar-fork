@@ -2393,11 +2393,13 @@ use strict;
 
     sub new
     {
-        my ($proto, $withImages, $model) = @_;
+        # $advancedFilter: Should we remove some fields that could not be used for grouping
+        my ($proto, $withImages, $model, $advancedFilter) = @_;
         my $class = ref($proto) || $proto;
         my $self = $class->SUPER::new;
         bless($self, $class);
         $self->{withImages} = $withImages;
+        $self->{advancedFilter} = $advancedFilter;
         $self->setModel($model) if $model;
         return $self;
      }
@@ -2410,6 +2412,12 @@ use strict;
         foreach (@{$model->{fieldsNames}})
         {
             next if ($model->{fieldsInfo}->{$_}->{type} eq 'image') && (!$self->{withImages});
+            next if ($self->{advancedFilter}
+                  && (
+                         ($_ eq $model->{commonFields}->{id})
+                      || ($_ eq $model->{commonFields}->{title})
+                     )
+                    );
             next if ! $model->{fieldsInfo}->{$_}->{displayed};
             push @values, {value => $_, 
                            displayed => $model->{fieldsInfo}->{$_}->{displayed}};

@@ -1376,7 +1376,7 @@ useTitleForPics=1
         $tableLayout->set_row_spacings($GCUtils::halfMargin);
 
         $self->{groupItems} = new GCLabel($parent->{lang}->{DetailedOptionsGroupItems});
-        $self->{groupByOption} = new GCFieldSelector;
+        $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
         $self->{groupByOption}->setModel($parent->{parent}->{model});
         $self->{groupByOption}->signal_connect('changed' => sub {
             $self->checkGroupOptions;
