@@ -363,6 +363,7 @@ http://le-spektre.org\'a aittir.',
         'ImportNewList' => 'Yeni veritabanı oluştur',
         'ImportCurrentList' => 'Açık olan veritabanına aktar',
         'ImportDropError' => 'Dosyanın açılmasında sorun çıktı. Bir önceki veritabanı yüklenecek.',
+        'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileOverwrite' => 'Bu dosya zaten var. Üzerine yazmak istediğinizden emin misiniz?',
 

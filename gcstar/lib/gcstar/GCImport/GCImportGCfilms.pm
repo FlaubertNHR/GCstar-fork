@@ -96,14 +96,25 @@ use GCImport::GCImportBase;
     sub getOptions
     {
         my $self = shift;
-        my @options;
-        return \@options;
+        return [
+            {
+                name => 'generate',
+                type => 'yesno',
+                label => 'ImportGenerateId',
+                default => '1'
+            },
+        ];
     }
     
     # Ignored for the moment
     sub wantsFieldsSelection
     {
         return 0;
+    }
+    sub generateId
+    {
+        my $self = shift;
+        return $self->{options}->{generate};
     }
     sub getEndInfo
     {

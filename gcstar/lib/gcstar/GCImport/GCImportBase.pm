@@ -95,6 +95,11 @@ use GCExportImport;
         return 0;
     }
     
+    sub generateId
+    {
+        return 1;
+    }
+    
     sub getEndInfo
     {
     }
@@ -138,9 +143,10 @@ use GCExportImport;
             $options->{parent}->newList($realModel, $self->{modelAlreadySet}, $alreadySaved);
         }
 
+        my $generateId = $self->generateId;
         foreach (@tmpArray)
         {
-            $options->{parent}->{items}->insertItem($_);
+            $options->{parent}->{items}->insertItem($_, $generateId);
         }
         $self->{options}->{parent}->restoreCursor;
         

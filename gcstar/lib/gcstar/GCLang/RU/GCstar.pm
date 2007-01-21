@@ -359,6 +359,7 @@ http://le-spektre.org',
         'ImportNewList' => 'Создать новую коллекцию',
         'ImportCurrentList' => 'Добавить к текущей коллекции',
         'ImportDropError' => 'Произошла ошибка в процессе открытия, по крайней мере в одном файле. Будет загружен предыдущий список.',
+        'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileOverwrite' => 'Такой файл уже существует. Вы хотите перезаписать его?',
 

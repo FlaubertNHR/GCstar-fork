@@ -359,6 +359,7 @@ http://le-spektre.org',
         'ImportNewList' => 'Create a new collection',
         'ImportCurrentList' => 'Add to current collection',
         'ImportDropError' => 'There was an error opening at least one file. Previous list will be reloaded.',
+        'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileOverwrite' => 'This file already exists. Do you want to overwrite it?',
 

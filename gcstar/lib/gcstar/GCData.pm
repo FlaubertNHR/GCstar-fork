@@ -717,13 +717,25 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     
     sub insertItem
     {
-        my ($self, $info) = @_;
+        my ($self, $info, $generateId) = @_;
 
-        $self->{maxId}++;
-        $self->{itemArray}[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $self->{maxId};
+        # The importer already set the id and we should not generate a new one 
+        my $id;
+        if ($generateId)
+        {
+            $self->{maxId}++;
+            $id = $self->{maxId};
+            $self->{itemArray}[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $id;
+        }
+        else
+        {
+            $id = $info->{$self->{model}->{commonFields}->{id}};
+            $self->{maxId} = $id
+                if $self->{maxId} < $id;
+        }
         for my $field (@{$self->{model}->{fieldsNames}}) 
         {
-            next if $field eq $self->{model}->{commonFields}->{id};
+            next if $field eq $self->{model}->{commonFields}->{id} && $generateId;
             $self->{itemArray}[$self->{nbItems}]->{$field} = $info->{$field};
             if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory})
             {
@@ -735,7 +747,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $self->{nbItems}++;
 
         #$self->{currentId} = $self->{maxId};
-        $self->{toBeDisplayed}->{$self->{maxId}} = 1;
+        $self->{toBeDisplayed}->{$id} = 1;
     }
 
     sub selectToId

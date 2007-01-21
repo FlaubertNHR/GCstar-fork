@@ -356,6 +356,7 @@ http://le-spektre.org',
         'ImportNewList' => 'Napravi novu kolekciju',
         'ImportCurrentList' => 'Dodaj u trenutnu kolekciju',
         'ImportDropError' => 'Došlo je do greške pri otvaranju najmanje jednog fajla. Učitaće se prethodna lista.',
+        'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileOverwrite' => 'Ovaj fajl već postoji. Da li želite da ga zamenite novim fajlom?',
 

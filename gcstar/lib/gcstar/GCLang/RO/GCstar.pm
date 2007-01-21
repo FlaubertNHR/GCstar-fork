@@ -359,6 +359,7 @@ http://le-spektre.org',
         'ImportNewList' => 'Creează o nouă colecţie',
         'ImportCurrentList' => 'Adaugă la colecţia curentă',
         'ImportDropError' => 'A intervenit o eroare la deschiderea a cel puţin unui fişier. Listă precedentă va fi reîncărcată.',
+        'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileOverwrite' => 'Acest fişier deja există. Doriţi să îl suprascrieţi?',
 

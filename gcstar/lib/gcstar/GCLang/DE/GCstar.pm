@@ -358,6 +358,7 @@ http://le-spektre.org',
         'ImportNewList' => 'Eine Neue Sammlung erstellen',
         'ImportCurrentList' => 'Zur aktuellen Sammlung hinzufügen',
         'ImportDropError' => 'Es gab mindestens einen Fehler beim Öffnen der Dateien. Vorherige Liste wird wiederhergestellt.',
+        'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileOverwrite' => 'Diese Datei existiert bereits. Möchten Sie sie überschreiben?',
 

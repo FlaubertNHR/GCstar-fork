@@ -359,6 +359,7 @@ http://le-spektre.org',
         'ImportNewList' => 'Stwórz nową kolekcje',
         'ImportCurrentList' => 'Dodaj do aktualnej kolekcji',
         'ImportDropError' => 'Jeden lub więcej z ładowanych plików spowodował błąd. Poprzednia lista zostanie przywrócona.',
+        'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileOverwrite' => 'Plik już istnieje. Czy chcesz go zastąpić?',
 

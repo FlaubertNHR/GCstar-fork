@@ -358,6 +358,7 @@ http://le-spektre.org',
         'ImportNewList' => 'Vytvořit novou kolekci',
         'ImportCurrentList' => 'Přidat do stávající kolekce',
         'ImportDropError' => 'Při otevírání souboru se vyskytl problém. Znovu se načte předchozí seznam.',
+        'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileOverwrite' => 'Tento soubor již existuje. Chcete jej přepsat?',
 

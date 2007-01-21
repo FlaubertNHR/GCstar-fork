@@ -361,6 +361,7 @@ http://le-spektre.org',
         'ImportNewList' => 'Créer une nouvelle liste',
         'ImportCurrentList' => 'Ajouter à la liste courante',
         'ImportDropError' => 'Il y a eu une erreur dans l\'ouverture d\'au moins un fichier. La liste précédente va être rechargée.',
+        'ImportGenerateId' => 'Générer l\'identifiant de chaque élément',
         
         'FileOverwrite' => 'Ce fichier existe. Voulez vous le remplacer ?',
 

@@ -359,6 +359,7 @@ http://le-spektre.org',
         'ImportNewList' => 'Crear un nou llistat',
         'ImportCurrentList' => 'Afegir al llistat actual',
         'ImportDropError' => 'Hi ha hagut un error obrint al menys un fitxer. Es recarregarà el llistat anterior.',
+        'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileOverwrite' => 'Aquest fitxer existeix. Vols substituir-lo?',
 
