@@ -1179,6 +1179,7 @@ $hasAboutDialog = 0 if $@;
     use GCGraphicComponents;
     use File::Basename;
     use File::Spec;
+    use Cwd 'realpath';
 
     sub new
     {
@@ -1280,7 +1281,7 @@ $hasAboutDialog = 0 if $@;
         $file = $ENV{HOME}.'/' if !$file;
 		$file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
         $file =~ s/\//\\/g if ($^O =~ /win32/i);
-        $file = File::Spec->canonpath($file);
+        $file = Cwd::realpath($file);
         $self->{dialog}->set_filename($file) if (!$empty && !(-d $file));
         $self->{dialog}->set_current_folder($file.'/')
             if (($self->{type} eq 'new') && 
