@@ -44,7 +44,7 @@
         Release => 'Veröffentlichungsdatum',
         Genre => 'Genre',
 
-#For tracks list
+		# For tracks list
         Tracks => 'Titelliste',
         Number => 'Nummer',
         Track => 'Titel',
@@ -54,7 +54,7 @@
         Producer => 'Produzent/in',
         Playlist => 'Wiedergabeliste',
         Comments => 'Kommentare',
-        Label => 'Label',
+        Label => 'Verlag',
         Location => 'Ort',
         Url => 'Internetseite',
 
