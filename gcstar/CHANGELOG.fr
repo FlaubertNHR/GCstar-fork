@@ -22,8 +22,15 @@ https://gna.org/projects/gcstar/
 	* Double-cliquer sur une date dans la boîte de dialogue
 	  correspondante la valide.
 
+	* Lors de l'importation depuis GCfilms, il est possible de
+	  réutiliser les identifiants uniques au lieu de les
+	  regénérer.
+
 	* L'image n'était pas mise à jour lors du téléchargement
 	  d'informations en mode image.
+	
+	* Problème corrigé lors du dépôt d'une image glissée depuis
+	  une page web.
 	
 	* Le nombre d'éléments n'était pas mis à jour lors de la
 	  suppression d'un élément.

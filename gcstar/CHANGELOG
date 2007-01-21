@@ -19,9 +19,14 @@ https://gna.org/projects/gcstar/
 
 	* In dialog for date selection, double-clicking on a date
 	  validate it.
+	
+	* When importing from GCfilms, it's possible to reuse unique
+	  identifiers instead of generating them.
 	  
 	* Image was not updated in images list when downloading
 	  information.
+	  
+	* Bug fixed when dropping a picture dragged from a web page.
 
 	* Number of items was not updated when an item was removed.
 
