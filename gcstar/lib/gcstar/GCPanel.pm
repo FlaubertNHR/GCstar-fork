@@ -259,15 +259,15 @@ use strict;
 
     sub dataChanged
     {
-        my $self = shift;
-        
+        my ($self, $info) = @_;
+
         foreach (@{$self->{expanders}})
         {
             $self->setExpanderLabel($_, 1);
         }
         foreach (@{$self->{formatted}})
         {
-            $self->setFormattedLabel($_, 1);
+            $self->setFormattedLabel($_, 1, $info);
         }
     }
 
@@ -321,10 +321,13 @@ use strict;
 
     sub setFormattedLabel
     {
-        my ($self, $label, $init) = @_;
+        my ($self, $label, $init, $info) = @_;
 
         my $name = $label->{name};
         $self->$name($self->formatLabel($label->{format}));
+        # We store here the value so it could be used by caller if needed
+        # The user is GCData::updateCurrent
+        $info->{$name} = $self->$name if defined $info;
     }
 
     sub addToContainer

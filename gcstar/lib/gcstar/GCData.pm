@@ -197,6 +197,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             }
         }
 
+        $self->{panel}->dataChanged($info);
         my $reloaded = 0;                
         if ($changed)
         {
@@ -233,8 +234,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     
     sub displayCurrent
     {
-        my $self = shift;
-        $self->displayInPanel($self->{panel});
+        my ($self) = @_;
+        $self->displayInPanel($self->{panel}, undef);
     }
     
     sub displayInPanel
