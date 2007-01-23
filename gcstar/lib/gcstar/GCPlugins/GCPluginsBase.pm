@@ -201,6 +201,9 @@ use utf8;
     {
         my $self = shift;
 
+        eval {
+            $self->init;
+        };
         my $idx = $self->{wantedIdx};
         my $url = $self->getItemUrl($self->{itemsList}[$idx]->{url});
         $self->loadUrl($url);
@@ -218,7 +221,6 @@ use utf8;
     sub loadUrl
     {
         my ($self, $url) = @_;
-        
         $self->checkProxy;
         
         my $realUrl = $self->changeUrl($url);
