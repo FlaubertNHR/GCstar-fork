@@ -819,6 +819,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     {
         # $prev is also a parameter because we didn't store it here
         my ($self, $new, $prev) = @_;
+        $new =~ s|/$||;
         $self->{newImagesDirectory} = $new;
         # We stored the previous one is a hash as it will be easier for tests
         $prev =~ s|/$||;
@@ -1118,7 +1119,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                                                    $self->{options}->file);
                 # Not moving picture if it is not in the previous directory
                 next if !$file;
-                next if ! exists $self->{oldImagesDirectory}->{dirname($file)};
+                next if ! exists $self->{oldImagesDirectory}->{Cwd::realpath(dirname($file))};
                 (my $suffix = $file) =~ s/.*?(\.[^.]*)$/$1/;
                 my $new = 
                     $self->{parent}->getUniqueImageFileName(
@@ -1129,6 +1130,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 $_->{$pic} = $new;
             }
         }
+        $self->displayCurrent;
         $self->{newImagesDirectory} = undef;
         $self->{oldImagesDirectory} = {};
     }

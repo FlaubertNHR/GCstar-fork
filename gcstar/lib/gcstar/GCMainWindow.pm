@@ -487,11 +487,12 @@ use Gtk2;
     {
         my $self = shift;
 
-        my $imagesDir = $self->{items}->{information}->{images};
+        #my $imagesDir = shift; 
+        my $imagesDir ||= $self->{items}->{information}->{images};
         #We use the global one if none exists in the collection
         $imagesDir ||= $self->{options}->images;
         # TODO : Manage the case where WORKING_DIR is used for global path
-        $imagesDir =~ s/^(%WORKING_DIR%|\.)/dirname($self->{options}->{file})/e;
+        $imagesDir =~ s/^(%WORKING_DIR%|\.)/dirname($self->{options}->file)/e;
         
         return $imagesDir;
     }
@@ -1083,8 +1084,9 @@ use Gtk2;
     {
         my $self = shift;
         
-        my $prevImages = $self->{items}->{information}->{images}
-                      || $self->{options}->images;
+#        my $prevImages = $self->{items}->{information}->{images}
+#                      || $self->{options}->images;
+        my $prevImages = $self->getImagesDir;
 
         my $dialog = $self->getDialog('Properties');
         $dialog->setProperties($self->{items}->{information},
@@ -1095,9 +1097,10 @@ use Gtk2;
             $self->{items}->{information} = $dialog->getProperties;
             $self->setTitle(basename($self->{options}->file), $self->{items}->{information}->{name});
             # We check if it has changed
-            if ($prevImages ne $self->{items}->{information}->{images})
+            my $newImages = $self->getImagesDir;
+            if ($prevImages ne $newImages)
             {
-                $self->{items}->setNewImagesDirectory($self->{items}->{information}->{images}, $prevImages);
+                $self->{items}->setNewImagesDirectory($newImages, $prevImages);
             }
             #$self->moveImages($prevImages, $self->{items}->{information}->{images});
             $self->markAsUpdated;
