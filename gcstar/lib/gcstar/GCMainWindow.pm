@@ -2,7 +2,7 @@ package GCMainWindow;
 
 ###################################################
 #
-#  Copyright 2005-2006 Tian
+#  Copyright 2005-2007 Tian
 #
 #  This file is part of GCstar.
 #
@@ -1437,7 +1437,7 @@ use Gtk2;
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 
-        $self->launch('http://www.gcstar.org/doc', 'url');
+        $self->launch('http://wiki.gcstar.org/', 'url');
     }
 
     sub reportBug

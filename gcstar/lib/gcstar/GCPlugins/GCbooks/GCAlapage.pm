@@ -2,7 +2,7 @@ package GCPlugins::GCbooks::GCAlapage;
 
 ###################################################
 #
-#  Copyright 2005-2006 Tian
+#  Copyright 2005-2007 Tian
 #
 #  This file is part of GCstar.
 #
@@ -200,7 +200,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             if ($self->{isTitle})
             {
                 $self->{curInfo}->{title} = $origtext;
-                $self->{curInfo}->{language} = 'Français';
+                $self->{curInfo}->{language} = 'Franï¿½ais';
                 $self->{isTitle} = 0 ;
             }
             elsif ($self->{isAuthor})
@@ -305,7 +305,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                $html = substr($html, $found +length('<!--DEBUT ARTICLE-->'),length($html)- $found -length('<!--DEBUT ARTICLE-->'));
             }
-            $found = index($html,"<TD width=\"100%\" class=\"tx14grisbold\">&nbsp;Déposez votre avis</TD>");
+            $found = index($html,"<TD width=\"100%\" class=\"tx14grisbold\">&nbsp;Dï¿½posez votre avis</TD>");
             if ( $found >= 0 )
             {
                $html = substr($html, 0, $found);

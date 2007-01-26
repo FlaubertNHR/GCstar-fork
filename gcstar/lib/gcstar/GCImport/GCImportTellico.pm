@@ -2,7 +2,7 @@ package GCImport::GCImportTellico;
 
 ###################################################
 #
-#  Copyright 2005-2006 Tian
+#  Copyright 2005-2007 Tian
 #
 #  This file is part of GCstar.
 #
@@ -46,6 +46,7 @@ use GCImport::GCImportBase;
                               2 => 'GCbooks',
                               3 => 'GCfilms',
                               4 => 'GCmusics',
+                              8 => 'GCcoins',
                               11 => 'GCgames'
                           };
 
@@ -129,7 +130,7 @@ use GCImport::GCImportBase;
             close XML;
         }
 	
-	    #Then we parse XML data
+	#Then we parse XML data
         my $xs = XML::Simple->new;
         my $tellico = $xs->XMLin($xml,
                                  SuppressEmpty => '',
@@ -400,6 +401,38 @@ use GCImport::GCImportBase;
         $result{rating} = $self->convertRating($entry->{rating}->[0]);
         $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
         $result{cover} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});
+        return \%result;
+    }
+
+    sub getGCcoinsItem
+    {
+        my ($self, $entry, $collection) = @_;
+        
+        my %result;
+    
+        $result{name} = $entry->{title}->[0];
+        $result{platform} = $entry->{platform}->[0];
+        $result{released} = $entry->{year}->[0];
+        $result{genre} = {'line' => []};
+        if ($entry->{genres}->[0])
+        {
+            for my $genre(@{$entry->{genres}->[0]->{genre}})
+            {
+                push @{$result{genre}->{line}}, {'col' => [$genre]};
+            }
+        }
+        if ($entry->{publishers}->[0])
+        {
+            for my $editor(@{$entry->{publishers}->[0]->{publisher}})
+            {
+                $result{editor} .= $editor.', ';
+            }
+            $result{editor} =~ s/, $//;
+        }
+        $result{description} = $entry->{description}->[0];
+        $result{rating} = $self->convertRating($entry->{rating}->[0]);
+        $result{completion} = 100 if $entry->{completed}->[0] eq 'true';
+        $result{picture} = $self->getPicture($collection, $entry->{cover}->[0], $result{name});
         return \%result;
     }
 
