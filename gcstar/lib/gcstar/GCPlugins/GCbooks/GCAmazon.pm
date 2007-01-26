@@ -181,10 +181,16 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                 $self->{curInfo}->{language} = $origtext;
                 $self->{insideLanguage} = 0;
             }
-            elsif ($self->{insideIsbn})
+            elsif ($self->{insideIsbn10})
+            {
+                $self->{curInfo}->{isbn} = $origtext unless $self->{haveIsbn13};
+                $self->{insideIsbn10} = 0;
+            }
+            elsif ($self->{insideIsbn13})
             {
                 $self->{curInfo}->{isbn} = $origtext;
-                $self->{insideIsbn} = 0;
+                $self->{insideIsbn13} = 0;
+                $self->{haveIsbn13} = 1;
             }
             elsif ($self->{insidePages})
             {
@@ -197,7 +203,8 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                                         || $origtext =~ /^Amazon.com(?! Sales)/;
                 $self->{insidePublisher} = 1 if $origtext =~ /Publisher:/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Language:/;
-				$self->{insideIsbn} = 1 if $origtext =~ /ISBN:/;
+                $self->{insideIsbn10} = 1 if $origtext =~ /ISBN(-10)?:/;
+                $self->{insideIsbn13} = 1 if $origtext =~ /ISBN-13:/;
 				if ($self->{insideDetails})
                 {
                     $origtext =~ s/:$//;
@@ -277,7 +284,8 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             $self->{insideLanguage} = 0;
             $self->{insideSerie} = 0;
             $self->{insidePages} = 0;
-            $self->{insideIsbn} = 0;
+            $self->{insideIsbn10} = 0;
+            $self->{insideIsbn13} = 0;
         }
         
         $self->{alreadyRetrieved} = {};
