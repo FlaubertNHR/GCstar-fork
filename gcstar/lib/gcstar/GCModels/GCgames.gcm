@@ -53,6 +53,7 @@
 		<field value="ean"
 				type="number"
 				label="Ean"
+				tip="Ean"
 				init=""
 				group="info"
 				imported="true"/>
