@@ -7,6 +7,12 @@ https://gna.org/projects/gcstar/
 
 	* Catala translation added thanks to Ponç J. Llaneras.
 
+	* A new type of field is available for user-defined
+	  collections: "Dependant on other fields". It will be generated
+	  thanks to other fields. The Default value should then contain the
+	  format were %Name of other field% will be replaced with the
+	  value of the field.
+
 	* New fields for default collections: Add date. Its default
 	  value when adding a new item is the current date.
 

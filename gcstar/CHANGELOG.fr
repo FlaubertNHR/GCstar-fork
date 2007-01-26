@@ -8,6 +8,12 @@ https://gna.org/projects/gcstar/
 
 	* Traduction catalane ajoutée grâce à Ponç J. Llaneras
 
+	* Nouveau type de champ pour les collections utilisateurs :
+	  "Dépendant d'autres champs". Son contenu sera généré à
+	  partir d'autres champs. La valeur Défaut doit alors contenir
+	  le format où %Nom d'un champ% sera replacé par la valeur du
+	  champ correspondant.
+
 	* Nouveau champ pour les collections par défaut : Date d'ajout.
 	  sa valeur par défaut lors de l'ajout d'un nouvel élément est
 	  la date courante.
