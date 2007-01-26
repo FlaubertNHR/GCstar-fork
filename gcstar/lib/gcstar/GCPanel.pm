@@ -1226,6 +1226,9 @@ use strict;
             $widget = 0;
         }
         
+         $self->{tooltips}->set_tip($widget, $self->{model}->getDisplayedText($info->{tip}), '')
+            if $info->{tip};
+        
         return $widget;
     }
     
