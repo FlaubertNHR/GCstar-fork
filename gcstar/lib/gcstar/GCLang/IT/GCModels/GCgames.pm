@@ -65,7 +65,7 @@
         Howto => 'How to unlock',
 
         General => 'General',
-        Details => 'Details',
+        Details => 'Dettagli',
         Tips => 'Tips',
         Information => 'Information',
 

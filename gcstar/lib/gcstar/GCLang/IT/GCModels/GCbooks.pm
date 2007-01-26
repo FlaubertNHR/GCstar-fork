@@ -55,7 +55,7 @@
         Url => 'Web page',
 
         General => 'General',
-        Details => 'Details',
+        Details => 'Dettagli',
 
         ReadNo => 'Not read',
         ReadYes => 'Read',

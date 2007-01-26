@@ -59,7 +59,7 @@
         Url => 'Web page',
 
         General => 'General',
-        Details => 'Details',
+        Details => 'Dettagli',
      );
 }
 

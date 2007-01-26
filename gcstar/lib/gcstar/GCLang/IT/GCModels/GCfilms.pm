@@ -32,14 +32,14 @@
     our %lang = (
     
         CollectionDescription => 'Movies collection',
-        Items => 'Films',
+        Items => 'Film',
         NewItem => 'Nuovo film',
     
     
         Id => 'Id',
         Title => 'Titolo',
         Date => 'Data',
-        Time => 'Dureta',
+        Time => 'Durata',
         Director => 'Regista',
         Country => 'Nazionalità',
         MinimumAge => 'Età minima',
@@ -71,7 +71,7 @@
 
         Main => 'Oggetti principali',
         General => 'Informazioni film',
-        Details => 'Informazioni private',
+        Details => 'Dettagli',
 
         Information => 'Informazioni',
         Languages => 'Lingua',
