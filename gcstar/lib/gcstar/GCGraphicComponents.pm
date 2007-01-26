@@ -1760,10 +1760,12 @@ use strict;
     
     sub getValue
     {
-        my $self = shift;
+        my ($self, $formatted) = @_;
         my $iter = $self->get_active_iter;
-        return ($self->{model}->get($iter))[0] if $iter;
-        return '';
+        my $value = '';
+        $value = ($self->{model}->get($iter))[0] if $iter;
+        $value = $self->valueToDisplayed($value) if $formatted;
+        return $value;
     }
 
     sub getDisplayedValue

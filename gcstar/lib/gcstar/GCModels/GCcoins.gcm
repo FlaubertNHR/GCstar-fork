@@ -12,6 +12,38 @@
 			<value displayed="Coin">coin</value>
 			<value displayed="Banknote">banknote</value>
 		</values>
+		<values id="grades">
+			<value displayed="Grade1">1</value>
+			<value displayed="Grade2">2</value>
+			<value displayed="Grade3">3</value>
+			<value displayed="Grade4">4</value>
+			<value displayed="Grade6">6</value>
+			<value displayed="Grade8">8</value>
+			<value displayed="Grade10">10</value>
+			<value displayed="Grade12">12</value>
+			<value displayed="Grade15">15</value>
+			<value displayed="Grade20">20</value>
+			<value displayed="Grade25">25</value>
+			<value displayed="Grade30">30</value>
+			<value displayed="Grade35">35</value>
+			<value displayed="Grade40">40</value>
+			<value displayed="Grade45">45</value>
+			<value displayed="Grade50">50</value>
+			<value displayed="Grade53">53</value>
+			<value displayed="Grade55">55</value>
+			<value displayed="Grade58">58</value>
+			<value displayed="Grade60">60</value>
+			<value displayed="Grade61">61</value>
+			<value displayed="Grade62">62</value>
+			<value displayed="Grade63">63</value>
+			<value displayed="Grade64">64</value>
+			<value displayed="Grade65">65</value>
+			<value displayed="Grade66">66</value>
+			<value displayed="Grade67">67</value>
+			<value displayed="Grade68">68</value>
+			<value displayed="Grade69">69</value>
+			<value displayed="Grade70">70</value>
+		</values>
 	</options>
 
 	<groups>
@@ -35,7 +67,8 @@
 
 	<fields lending="false">
 		<field displayed="" group="" imported="false" init="" label="" type="number" value="gcsautoid" />
-		<field group="Main" init="DefaultNewItem" label="Name" type="short text" value="name" />
+		<field group="Main" init="%type% %value% %currency% %year%" label="Name" type="formatted" value="name" />
+		<field group="Main" init="" label="Condition" type="options" value="condition" values="grades" />
 		<field group="Main" label="Country" type="history text" value="country" />
 		<field group="Main" init="" label="Year" type="number" value="year" />
 		<field flat="true" group="Main" history="true" init="" label="Currency" type="single list" value="currency" />
@@ -69,23 +102,25 @@
 				<item expand="true" title="Principal" type="tab" value="bla">
 					<item type="line">
 						<item for="picture" height="150" type="value" width="150" />
-						<item cols="2" type="frame">
-							<item col="0" for="country" row="0" type="label" />
-							<item col="1" colspan="1" expand="true" for="country" row="0" type="value" />
-							<item col="0" for="year" row="1" type="label" />
-							<item col="1" colspan="1" expand="true" for="year" row="1" type="value" />
-							<item col="0" for="value" row="2" type="label" />
-							<item col="1" colspan="1" expand="true" for="value" row="2" type="value" />
-							<item col="0" for="type" row="3" type="label" />
-							<item col="1" colspan="1" expand="true" for="type" row="3" type="value" />
+						<item cols="2" rows="5" type="frame">
+							<item col="0" for="condition" row="0" type="label" />
+							<item col="1" colspan="1" expand="true" for="condition" row="0" type="value" />
+							<item col="0" for="country" row="1" type="label" />
+							<item col="1" colspan="1" expand="true" for="country" row="1" type="value" />
+							<item col="0" for="year" row="2" type="label" />
+							<item col="1" colspan="1" expand="true" for="year" row="2" type="value" />
+							<item col="0" for="value" row="3" type="label" />
+							<item col="1" colspan="1" expand="true" for="value" row="3" type="value" />
+							<item col="0" for="type" row="4" type="label" />
+							<item col="1" colspan="1" expand="true" for="type" row="4" type="value" />
 						</item>
 					</item>
-					<item cols="2" rows="2" type="table">
+					<item cols="4" rows="3" type="table" expand="true">
 						<item col="0" collapsed="%currency%" colspan="3" row="0" title="Devise" type="expander">
 							<item for="currency" type="value" />
 						</item>
 						<item col="0" for="comments" row="1" type="label" />
-						<item col="1" colspan="3" expand="true" for="comments" row="1" type="value" />
+						<item col="0" colspan="4" expand="true" for="comments" row="2" type="value" />
 					</item>
 				</item>
 				<item expand="true" title="Description" type="tab" value="bla">
