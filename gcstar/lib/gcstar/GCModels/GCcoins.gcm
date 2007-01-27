@@ -67,7 +67,7 @@
 
 	<fields lending="false">
 		<field displayed="" group="" imported="false" init="" label="" type="number" value="gcsautoid" />
-		<field group="Main" init="%type% %currency% %value% %year%" label="Name" type="formatted" value="name" />
+		<field group="Main" init="%currency% %value% (%year%)" label="Name" type="formatted" value="name" />
 		<field group="Main" init="" label="Condition" type="options" value="condition" values="grades" />
 		<field group="Main" label="Country" type="history text" value="country" />
 		<field group="Main" init="" label="Year" type="number" value="year" />
