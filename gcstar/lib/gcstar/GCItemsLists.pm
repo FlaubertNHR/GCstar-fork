@@ -797,6 +797,7 @@ use strict;
         $self->{preferences}->details($self->{titleField})
             if ! $self->{preferences}->details;
         my @tmpArray = split m/\|/, $self->{preferences}->details;
+        
         $self->{fieldsArray} = \@tmpArray;
         
         $self->{imageIndex} = -1;
@@ -911,7 +912,14 @@ use strict;
 
         if ($self->{generateMaster})
         {
-            $self->{list}->set_expander_column($self->{columns}->{$self->{titleField}});
+            # If title is not displayed, we will use the 1st column to display
+            # the generated masters
+            $self->{generatedField} = $self->{titleField};
+            if (!exists $self->{columns}->{$self->{titleField}})
+            {
+                $self->{generatedField} = $tmpArray[0];
+            }
+            $self->{list}->set_expander_column($self->{columns}->{$self->{generatedField}});
         }
 
         #$self->{list}->get_selection->set_mode ('multiple');
@@ -1361,6 +1369,10 @@ use strict;
                         $value = GCPreProcess::multipleList($value, $type);
                     }
                 }
+                elsif ($type eq 'options')
+                {
+                    $value = $self->{parent}->{items}->valueToDisplayed($value, $field) || $value;
+                }
                 if ($field eq $self->{titleField})
                 {
                    $value = $self->{parent}->transformTitle($value);
@@ -1471,17 +1483,17 @@ use strict;
         
         while ($master)
         {
-            last if $self->getIterCollection($master) eq $collection;
+            return $master if $self->getIterCollection($master) eq $collection;
             $master = $self->{model}->iter_next($master);
         }
-        return $master;
+        return undef;
     }
 
     sub removeInCollection
     {
         my ($self, $collec, $idx) = @_;
         my $master = $self->findMaster($collec);
-        my $iter = $self->{model}->iter_nth_child($master, 0);
+        my $iter = $self->{model}->iter_nth_child($master, 0) || $master;
         while ($iter)
         {
             last if $idx == $self->convertIterToIdx($iter);
@@ -1671,7 +1683,7 @@ use strict;
                     $self->{alreadyInserted}->{$_} = 1;
                     my $masterName = $_;
                     my %info = (
-                                   $self->{titleField} => $masterName,
+                                   $self->{generatedField} => $masterName,
                                    $self->{serieField} => $_,
                                    isGeneratedMaster => 1
                                );
@@ -1949,7 +1961,7 @@ use strict;
                                 $parents[-1] = $self->insertAtPosition(undef, $newCollection);
                                 $self->{alreadyInserted}->{$newCollection} = 1;
                                 my %info = (
-                                       $self->{titleField} => $collec,
+                                       $self->{generatedField} => $collec,
                                        $self->{serieField} => $newCollection,
                                        isGeneratedMaster => 1
                                 );
@@ -1967,10 +1979,6 @@ use strict;
                         }
                     }
                     
-                    if ($self->{generateMaster})
-                    {
-                    }
-                    
                 }
 
                 my $childIter = 0;
@@ -1984,7 +1992,11 @@ use strict;
                 }
                 
                 my $removedCurrent = 0;
-                # When master is generated, we already managed this
+                #First we store if we are removing the one that has been selected
+                $removedCurrent = ($self->{selectedIterString} eq $self->{currentIterString});
+                $self->removeFromModel($currentIter);
+                $self->{currentRemoved} = $removedCurrent;
+
                 if ($self->{generateMaster})
                 {
                     # Now we remove the previous ones for generated master
@@ -1993,13 +2005,6 @@ use strict;
                         $self->removeInCollection($collec, $idx)
                             if !GCUtils::inArrayTest($collec, @$newCollectionArray);
                     }
-                }
-                else
-                {
-                    #First we store if we are removing the one that has been selected
-                    $removedCurrent = ($self->{selectedIterString} eq $self->{currentIterString});
-                    $self->removeFromModel($currentIter);
-                    $self->{currentRemoved} = $removedCurrent;
                 }
                 if ($childIter)
                 {

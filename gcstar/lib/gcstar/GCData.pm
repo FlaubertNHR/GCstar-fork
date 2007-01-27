@@ -397,6 +397,12 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         return ($self->{currentSortOrder}, $self->{currentSortField});        
     }
 
+    sub valueToDisplayed
+    {
+        my ($self, $value, $field) = @_;
+        return $self->{model}->getDisplayedValue($self->{model}->{fieldsInfo}->{$field}->{values}, $value);
+    }
+                
     sub transformValue
     {
         my ($self, $value, $field, $type) = @_;
@@ -404,6 +410,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $type ||= $self->{model}->{fieldsInfo}->{$field}->{type};
         $value = $self->{parent}->transformTitle($value) if $field eq $self->{model}->{commonFields}->{title};
         $value = GCPreProcess::reverseDate($value) if $type eq 'date';
+        $value = $self->valueToDisplayed($value, $field) if $type eq 'options';
         $value = GCPreProcess::multipleList($value, $type) if $type =~ /list$/o;
         return $value;
     }

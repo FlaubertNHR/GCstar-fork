@@ -71,6 +71,14 @@ use strict;
         return @result;
         
     }
+    
+    sub valueToDisplayed
+    {
+        # 1st parameter is self
+        shift;
+        # Here we don't change the value;
+        return shift;
+    }
 }
 
 {

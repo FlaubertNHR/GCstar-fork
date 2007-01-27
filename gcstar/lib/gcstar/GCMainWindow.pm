@@ -1593,11 +1593,8 @@ use Gtk2;
 
         if (!$random && ($code eq 'ok'))
         {
-            my $previous = $self->{panel}->getAsHash;
-            my $new = $window->{panel}->getAsHash;
             $self->{items}->updateCurrentFromPanel($window->{panel});
             $self->{items}->displayInPanel($self->{panel}, $idx);
-            $self->{itemsList}->changeCurrent($previous, $new);
             #Init combo boxes
             foreach(@{$self->{model}->{fieldsHistory}})
             {

@@ -424,7 +424,12 @@ use strict;
                 $widget->setWidth($_->{width}) if $_->{width};
                 $widget->setHeight($_->{height}) if $_->{height};
                 $widget->expand if $_->{expand} eq 'true';
-                $self->{displayedValues}->{$_->{for}} = $_->{values} if $_->{values};
+                if ($_->{values} || $self->{model}->{fieldsInfo}->{$_->{for}}->{values})
+                {
+                    $self->{displayedValues}->{$_->{for}} = 
+                            $_->{values}
+                         || $self->{model}->{fieldsInfo}->{$_->{for}}->{values};
+                }
             }
             elsif ($_->{type} eq 'label')
             {
