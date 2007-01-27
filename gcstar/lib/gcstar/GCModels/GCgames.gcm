@@ -132,13 +132,13 @@
 		<field value="case"
 				type="yesno"
 				label="Case"
-				init=""
+				init="1"
 				group="details"
 				imported="false"/>
 		<field value="manual"
 				type="yesno"
 				label="Manual"
-				init=""
+				init="1"
 				group="details"
 				imported="false"/>
 		<field value="added"
