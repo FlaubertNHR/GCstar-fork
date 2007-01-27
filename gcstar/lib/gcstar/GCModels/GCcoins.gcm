@@ -67,11 +67,11 @@
 
 	<fields lending="false">
 		<field displayed="" group="" imported="false" init="" label="" type="number" value="gcsautoid" />
-		<field group="Main" init="%type% %value% %currency% %year%" label="Name" type="formatted" value="name" />
+		<field group="Main" init="%type% %currency% %value% %year%" label="Name" type="formatted" value="name" />
 		<field group="Main" init="" label="Condition" type="options" value="condition" values="grades" />
 		<field group="Main" label="Country" type="history text" value="country" />
 		<field group="Main" init="" label="Year" type="number" value="year" />
-		<field flat="true" group="Main" history="true" init="" label="Currency" type="single list" value="currency" />
+		<field flat="true" group="Main" history="true" init="" label="Currency" type="history text" value="currency" />
 		<field group="Main" init="" label="Value" type="number" value="value" />
 		<field default="view" group="Main" init="" label="Picture" type="image" value="picture" />
 		<field group="Description" init="" label="Diameter" type="number" value="diameter" />
@@ -102,25 +102,26 @@
 				<item expand="true" title="Principal" type="tab" value="bla">
 					<item type="line">
 						<item for="picture" height="150" type="value" width="150" />
-						<item cols="2" rows="5" type="frame">
-							<item col="0" for="condition" row="0" type="label" />
-							<item col="1" colspan="1" expand="true" for="condition" row="0" type="value" />
-							<item col="0" for="country" row="1" type="label" />
-							<item col="1" colspan="1" expand="true" for="country" row="1" type="value" />
-							<item col="0" for="year" row="2" type="label" />
-							<item col="1" colspan="1" expand="true" for="year" row="2" type="value" />
-							<item col="0" for="value" row="3" type="label" />
-							<item col="1" colspan="1" expand="true" for="value" row="3" type="value" />
-							<item col="0" for="type" row="4" type="label" />
-							<item col="1" colspan="1" expand="true" for="type" row="4" type="value" />
+						<item cols="2" rows="5" type="table">
+							<item row="0" col="0" for="currency" type="label" />
+							<item row="0" col="1" for="currency" expand="true" type="value" />
+							<item row="1" col="0" for="value" type="label" />
+							<item row="1" col="1" for="value" expand="true" type="value" />
+							<item row="2" col="0" for="year" type="label" />
+							<item row="2" col="1" for="year" expand="true" type="value" />
+							<item row="3" col="0" for="country" type="label" />
+							<item row="3" col="1" for="country" expand="true" type="value" />
+							<item row="4" col="0" for="type" type="label" />
+							<item row="4" col="1" for="type" expand="true" type="value" />
 						</item>
 					</item>
-					<item cols="4" rows="3" type="table" expand="true">
-						<item col="0" collapsed="%currency%" colspan="3" row="0" title="Devise" type="expander">
-							<item for="currency" type="value" />
+					<item type="box" expand="true">
+						<item type="line">
+							<item for="condition" type="label" />
+							<item for="condition" type="value" />
 						</item>
-						<item col="0" for="comments" row="1" type="label" />
-						<item col="0" colspan="4" expand="true" for="comments" row="2" type="value" />
+						<item for="comments" type="label" />
+						<item for="comments" expand="true" type="value" />
 					</item>
 				</item>
 				<item expand="true" title="Description" type="tab" value="bla">
