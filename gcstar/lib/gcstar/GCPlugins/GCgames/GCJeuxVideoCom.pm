@@ -248,6 +248,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             if ($self->{is})
             {
                 $origtext =~ s/^\s*//;
+                $origtext =~ s/\n$//;
                 
                 $self->{curInfo}->{$self->{is}} = $origtext;
                 $self->{is} = '';
