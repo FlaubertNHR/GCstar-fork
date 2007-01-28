@@ -259,7 +259,10 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                $html = substr($html, $found +length('<!--DEBUT ARTICLE-->'),length($html)- $found -length('<!--DEBUT ARTICLE-->'));
             }
-            $found = index($html,"<TD width=\"100%\" class=\"tx14grisbold\">&nbsp;Déposez votre avis</TD>");
+            {
+                no utf8;
+                $found = index($html,"<TD width=\"100%\" class=\"tx14grisbold\">&nbsp;Dï¿½posez votre avis</TD>");
+            }
             if ( $found >= 0 )
             {
                $html = substr($html, 0, $found);
