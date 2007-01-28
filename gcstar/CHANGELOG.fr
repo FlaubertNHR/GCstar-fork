@@ -8,6 +8,11 @@ https://gna.org/projects/gcstar/
 
 	* Traduction catalane ajoutée grâce à Ponç J. Llaneras
 
+	* Nouveau modules de récuperation de données depuis des
+	  sites Internet. Tous ont été écrits par TPF.
+		Livres : Adlibris (FI, SV), Casadelibro (ES)
+		Jeux vidéos : Alapage (FR), Amazon (US, DE, FR, UK)
+
 	* Nouveau type de champ pour les collections utilisateurs :
 	  "Dépendant d'autres champs". Son contenu sera généré à
 	  partir d'autres champs. La valeur Défaut doit alors contenir

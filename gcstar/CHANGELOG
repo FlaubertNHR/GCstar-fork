@@ -7,6 +7,11 @@ https://gna.org/projects/gcstar/
 
 	* Catala translation added thanks to Ponç J. Llaneras.
 
+	* New plugins to get information from websites. All of them
+	  are made by TPF.
+		Books: Adlibris (FI, SV), Casadelibro (ES)
+		Video games: Alapage (FR), Amazon (US, DE, FR, UK)
+
 	* A new type of field is available for user-defined
 	  collections: "Dependant on other fields". It will be generated
 	  thanks to other fields. The Default value should then contain the
