@@ -909,8 +909,12 @@ use strict;
         push @{$self->{toDestroy}}, $self->{mailButton};
 
         $self->{searchButton} = GCButton->newFromStock('gtk-jump-to');
-        $self->{searchButton}->signal_connect('clicked' => sub {
+        $self->{searchButton}->signal_connect('activate' => sub {
             $self->searchItem;
+        });
+        $self->{searchButton}->signal_connect('button_release_event' => sub {
+            my ($widget, $event) = @_;
+            $self->searchItem($event->button == 3);
         });
         $self->{tooltips}->set_tip($self->{searchButton}, $self->{parent}->{lang}->{PanelSearchTip}, '');
         push @{$self->{toDestroy}}, $self->{searchButton};
@@ -962,10 +966,10 @@ use strict;
 
     sub searchItem
     {
-        my $self = shift;
+        my ($self, $forceSelection) = @_;
 
         #$self->{parent}->searchItemForPanel($self->{$self->{model}->{commonFields}->{title}}->getValue, $self);
-        $self->{parent}->searchItemForPanel($self);
+        $self->{parent}->searchItemForPanel($self, $forceSelection);
 
         $self->showMe;
     }

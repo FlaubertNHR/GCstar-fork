@@ -195,7 +195,7 @@ use Gtk2;
     
     sub searchItemForPanel
     {
-        my ($self, $panel) = @_;
+        my ($self, $panel, $forceSelection) = @_;
     
         if ($panel)
         {
@@ -209,7 +209,7 @@ use Gtk2;
             $query = $self->{panel}->getValue($_);
             ($field = $_, last) if ($query);
         }
-        $self->searchItem($query, 0, 0, $field);
+        $self->searchItem($query, $forceSelection, 0, $field);
         $self->{panel} = $self->{previousPanel} if ($panel);
     }
     
