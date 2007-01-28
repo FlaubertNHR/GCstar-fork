@@ -53,6 +53,8 @@
         Format => 'Формат',
         Comments => 'Комментарии',
         Url => 'Узел ВЭБ',
+        Translator => 'Translator',
+        Artist => 'Artist',
 
         General => 'Общее',
         Details => 'Детали',

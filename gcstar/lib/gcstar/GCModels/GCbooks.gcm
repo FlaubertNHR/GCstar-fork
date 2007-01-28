@@ -60,6 +60,8 @@
 		<field value="acquisition" group="Details" init="" label="Acquisition" type="date" />
 		<field value="location" group="Details" init="" label="Location" type="history text" />
 		<field value="comments" group="Details" init="" label="Comments" type="long text" />
+		<field value="translator" group="Details" init="" label="Translator" type="short text" />
+		<field value="artist" group="Details" init="" label="Artist" type="short text" />
 	</fields>
 
 	<filters>
@@ -89,7 +91,7 @@
 				<item expand="true" title="General" type="tab" value="main">
 					<item type="line">
 						<item for="cover" height="170" width="130" type="value"/>
-						<item cols="2" rows="5" type="frame">
+						<item cols="2" rows="5" type="table">
 							<item col="0" for="publication" row="0" type="label" />
 							<item col="1" colspan="1" expand="true" for="publication" row="0" type="value" />
 							<item col="0" for="publisher" row="1" type="label" />
@@ -114,22 +116,26 @@
 					</item>
 				</item>
 				<item expand="true" title="Details" type="tab" value="bla">
-					<item cols="4" expand="true" rows="8" type="table">
-						<item col="0" colspan="2" for="read" row="0" type="value" />
-						<item col="0" for="added" row="1" type="label" />
-						<item col="1" for="added" row="1" type="value" />
-						<item col="0" for="rating" row="2" type="label" />
-						<item col="1" for="rating" row="2" type="value" />
-						<item col="0" for="edition" row="3" type="label" />
-						<item col="1" for="edition" row="3" type="value" />
-						<item col="0" for="format" row="4" type="label" />
-						<item col="1" for="format" width="13" row="4" type="value" />
-						<item col="0" for="location" row="5" type="label" />
-						<item col="1" for="location" width="13" row="5" type="value" />
-						<item col="0" for="acquisition" row="6" type="label" />
-						<item col="1" for="acquisition" row="6" type="value" />
-						<item col="0" for="comments" row="7" type="label" />
-						<item col="1" colspan="3" expand="true" for="comments" row="7" type="value" />
+					<item cols="6" expand="true" rows="7" type="table">
+						<item col="0" row="0" colspan="2" for="read" type="value" />
+						<item col="0" row="1" for="added" type="label" />
+						<item col="1" row="1" for="added" type="value" />
+						<item col="0" row="2" for="translator" type="label" />
+						<item col="1" row="2" for="translator" type="value" />
+						<item col="3" row="2" for="artist" type="label" />
+						<item col="4" row="2" for="artist" type="value" />
+						<item col="0" row="3" for="rating" type="label" />
+						<item col="1" row="3" for="rating" type="value" />
+						<item col="3" row="3" for="location" type="label" />
+						<item col="4" row="3" for="location" width="13" type="value" />
+						<item col="0" row="4" for="edition" type="label" />
+						<item col="1" row="4" for="edition" type="value" />
+						<item col="3" row="4" for="format" type="label" />
+						<item col="4" row="4" for="format" width="13" type="value" />
+						<item col="0" row="5" for="acquisition" type="label" />
+						<item col="1" row="5" for="acquisition" type="value" />
+						<item col="0" row="6" for="comments" type="label" />
+						<item col="1" row="6" colspan="5" expand="true" for="comments" type="value" />
 					</item>
 				</item>
 				<item type="tab" value="lending" title="PanelLending">
@@ -189,7 +195,7 @@
 			</item>
 			<item type="value" for="description" height="5em"/>
 			<item type="expander" title="Details">
-				<item cols="2" expand="true" rows="5" type="table">
+				<item cols="2" expand="true" rows="7" type="table">
 					<item col="0" for="edition" row="0" type="label" />
 					<item col="1" for="edition" row="0" type="value" />
 					<item col="0" for="format" row="1" type="label" />
@@ -198,8 +204,12 @@
 					<item col="1" for="location" row="2" type="value" />
 					<item col="0" for="acquisition" row="3" type="label" />
 					<item col="1" for="acquisition" row="3" type="value" />
-					<item col="0" for="comments" row="4" type="label" />
-					<item col="1" expand="true" height="5em" for="comments" row="4" type="value" />
+					<item col="0" for="translator" row="4" type="label" />
+					<item col="1" for="translator" row="4" type="value" />
+					<item col="0" for="artist" row="5" type="label" />
+					<item col="1" for="artist" row="5" type="value" />
+					<item col="0" for="comments" row="6" type="label" />
+					<item col="1" expand="true" height="5em" for="comments" row="6" type="value" />
 				</item>
 			</item>
 			<item type="expander" title="PanelLending">

@@ -53,6 +53,8 @@
         Format => 'Rozměr',
         Comments => 'Poznámky',
         Url => 'Web',
+        Translator => 'Translator',
+        Artist => 'Artist',
 
         General => 'Hlavní',
         Details => 'Detaily',
