@@ -8,7 +8,7 @@
 <head>
 	<meta content="text/html; charset=utf-8"  http-equiv="content-type">
 	<title>$$PAGETITLE$$</title>
-[JS_START]
+[JAVASCRIPT]
 	<script type="text/javascript" language="javascript1.2"><!--
 		var	alreadyOpennedLayer="";
 		function hidelayer(id){
@@ -24,7 +24,7 @@
 			}
 		}
 //--></script>
-[JS_END]
+[/JAVASCRIPT]
 <style type="text/css" media="screen">
 	body {
 		font-family:helvetica, verdana, arial;
@@ -92,7 +92,7 @@
 				<tr><td colspan=3><strong>$$title$$</strong></td></tr>
 				<tr><td width="80" rowspan=7><img align="top" src="$$image$$" height="$$HEIGHT_PIC$$" border="0"
 												name="image$$IDX$$" alt="$$title$$" title="$$title$$"
-												[JS_START]onMouseOver='showlayer("synop$$IDX$$")'[JS_END]></td>
+												[JAVASCRIPT]onMouseOver='showlayer("synop$$IDX$$")'[/JAVASCRIPT]></td>
 						<td width="100"><small>$$original_LABEL$$$$SEPARATOR$$</small></td><td><small>$$original$$</small></td></tr>
 				<tr><td><small>$$director_LABEL$$$$SEPARATOR$$</small></td><td><small>$$director$$</small></td></tr>
 				<tr><td><small>$$date_LABEL$$$$SEPARATOR$$</small></td><td><small>$$date$$</small></td></tr>
@@ -100,7 +100,7 @@
 				<tr><td><small>$$country_LABEL$$$$SEPARATOR$$</small></td><td><small>$$country$$</small></td></tr>
 				<tr><td><small>$$genre_LABEL$$$$SEPARATOR$$</small></td><td><small>$$genre$$</small></td></tr>
 				<tr><td><small>$$actors_LABEL$$$$SEPARATOR$$</small></td><td><small>$$actors$$</small></td></tr>
-				<tr><td colspan=3><div class="synopsis" id="synop$$IDX$$" [JS_START]onMouseOut='hidelayer("synop$$IDX$$")'[JS_END]>$$synopsis$$</div></td></tr>
+				<tr><td colspan=3><div class="synopsis" id="synop$$IDX$$" [JAVASCRIPT]onMouseOut='hidelayer("synop$$IDX$$")'[/JAVASCRIPT]>$$synopsis$$</div></td></tr>
 				<tr><td colspan=3><hr></td></tr>
 			</table>
 [/ITEM]

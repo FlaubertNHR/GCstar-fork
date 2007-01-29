@@ -87,7 +87,7 @@ td
 [/ITEM]
 [FOOTER]
 </table>
-<p id="legend" class="borrowed1">$$BORROWED_ITEMS$$</p>
+[LENDING]<p id="legend" class="borrowed1">$$BORROWED_ITEMS$$</p>[/LENDING]
 <p id="note">$$GENERATOR_NOTE$$</p>
 </body>
 </html>

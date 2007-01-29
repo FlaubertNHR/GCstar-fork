@@ -106,7 +106,7 @@ dd {
  font-weight:bold;
  color:#7c551a;
 }
-[NOJS_START]
+[NOJAVASCRIPT]
 .info:hover dl,.details:hover dl, .synopsis:hover p {
  padding-top:1em;
  display:block;
@@ -130,8 +130,8 @@ dd {
  border-bottom:0.1em solid white;
  z-index:999;
 }
-[NOJS_END]
-[JS_START]
+[/NOJAVASCRIPT]
+[JAVASCRIPT]
 h3 {
  cursor:pointer;
  background:#e8ded0 ! important;
@@ -161,9 +161,9 @@ h3 {
 .synopsis p {
  overflow:auto;
 }
-[JS_END]
+[/JAVASCRIPT]
 </style>
-[JS_START]
+[JAVASCRIPT]
 <script type="text/javascript">
 <!--
  function showMe(cssClass, objectId)
@@ -191,7 +191,7 @@ h3 {
  }
 -->
 </script>
-[JS_END]
+[/JAVASCRIPT]
 </head>
 <body>
 <h1>$$PAGETITLE$$</h1>
@@ -202,8 +202,8 @@ h3 {
  <div class="imgbox">
   <img src="$$image$$" height="$$HEIGHT_PIC$$" alt="$$title$$" title="$$title$$" />
  </div>
- <div class="info[JS_START]_active info[JS_END]">
-  <h3[JS_START] onclick="showMe('info', $$IDX$$)"[JS_END]>$$info_LABEL$$</h3>
+ <div class="info[JAVASCRIPT]_active info[/JAVASCRIPT]">
+  <h3[JAVASCRIPT] onclick="showMe('info', $$IDX$$)"[/JAVASCRIPT]>$$info_LABEL$$</h3>
   <dl>
    <dt>$$date_LABEL$$</dt>
    <dd>$$date$$</dd>
@@ -218,7 +218,7 @@ h3 {
   </dl>
  </div>
  <div class="details">
-  <h3[JS_START] onclick="showMe('details', $$IDX$$)"[JS_END]>$$details_LABEL$$</h3>
+  <h3[JAVASCRIPT] onclick="showMe('details', $$IDX$$)"[/JAVASCRIPT]>$$details_LABEL$$</h3>
   <dl>
    <dt>$$rating_LABEL$$</dt>
    <dd><div class="note$$RATING$$">$$rating$$/10</div></dd>
@@ -231,7 +231,7 @@ h3 {
   </dl>
  </div>
  <div class="synopsis">
-  <h3[JS_START] onclick="showMe('synopsis', $$IDX$$)"[JS_END]>$$synopsis_LABEL$$</h3>
+  <h3[JAVASCRIPT] onclick="showMe('synopsis', $$IDX$$)"[/JAVASCRIPT]>$$synopsis_LABEL$$</h3>
   <p>$$synopsis$$</p>
  </div>
 </div>

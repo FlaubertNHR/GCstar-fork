@@ -125,7 +125,7 @@ dd {
  font-weight:bold;
  color:#7c551a;
 }
-[NOJS_START]
+[NOJAVASCRIPT]
 .info:hover dl,.description:hover table, .tips:hover div {
  padding-top:1em;
  display:block;
@@ -149,8 +149,8 @@ dd {
  border-bottom:0.1em solid white;
  z-index:999;
 }
-[NOJS_END]
-[JS_START]
+[/NOJAVASCRIPT]
+[JAVASCRIPT]
 h3 {
  cursor:pointer;
  background:#e8ded0 ! important;
@@ -189,9 +189,9 @@ td.desc p {
  overflow:auto;
  height:7em;
 }
-[JS_END]
+[/JAVASCRIPT]
 </style>
-[JS_START]
+[JAVASCRIPT]
 <script type="text/javascript">
 <!--
  function showMe(cssClass, objectId)
@@ -219,7 +219,7 @@ td.desc p {
  }
 -->
 </script>
-[JS_END]
+[/JAVASCRIPT]
 </head>
 <body>
 <h1>$$PAGETITLE$$</h1>
@@ -230,8 +230,8 @@ td.desc p {
  <div class="imgbox">
   <img src="$$boxpic$$" height="$$HEIGHT_PIC$$" alt="$$name$$" title="$$name$$" />
  </div>
- <div class="info[JS_START]_active info[JS_END]">
-  <h3[JS_START] onclick="showMe('info', $$IDX$$)"[JS_END]>$$info_LABEL$$</h3>
+ <div class="info[JAVASCRIPT]_active info[/JAVASCRIPT]">
+  <h3[JAVASCRIPT] onclick="showMe('info', $$IDX$$)"[/JAVASCRIPT]>$$info_LABEL$$</h3>
   <dl>
    <dt>$$platform_LABEL$$</dt>
    <dd>$$platform$$</dd>
@@ -252,7 +252,7 @@ td.desc p {
   </dl>
  </div>
  <div class="description">
-  <h3[JS_START] onclick="showMe('description', $$IDX$$)"[JS_END]>$$description_LABEL$$</h3>
+  <h3[JAVASCRIPT] onclick="showMe('description', $$IDX$$)"[/JAVASCRIPT]>$$description_LABEL$$</h3>
   <table>
    <tr><td><a href="$$screenshot1$$"><img height="100" src="$$screenshot1$$" alt="$$screenshot1_LABEL$$" /></a></td>
    <td><a href="$$screenshot2$$"><img height="100" src="$$screenshot2$$" alt="$$screenshot2_LABEL$$" /></a></td></tr>
@@ -260,7 +260,7 @@ td.desc p {
   </table>
  </div>
  <div class="tips">
-  <h3[JS_START] onclick="showMe('tips', $$IDX$$)"[JS_END]>$$tips_LABEL$$</h3>
+  <h3[JAVASCRIPT] onclick="showMe('tips', $$IDX$$)"[/JAVASCRIPT]>$$tips_LABEL$$</h3>
   <div>
    <table class="codes">
    <tr><th>$$code_LABEL$$</th><th>$$Effect_LABEL$$</th></tr>

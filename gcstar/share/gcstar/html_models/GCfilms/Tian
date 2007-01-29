@@ -9,7 +9,7 @@
 <head>
  <title>$$PAGETITLE$$</title>
  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-[JS_START]
+[JAVASCRIPT]
  <script type="text/javascript">
 <!--
 expandTooltip="Afficher les informations du film";
@@ -71,7 +71,7 @@ function searchMovies(text)
 }
 -->
  </script>
-[JS_END]
+[/JAVASCRIPT]
  <style type="text/css">
    body {
    background:#f7f8ff;
@@ -197,7 +197,7 @@ function searchMovies(text)
 </head>
 <body>
  <h1><a id="top">$$PAGETITLE$$</a></h1>
-[JS_START]
+[JAVASCRIPT]
  <form onsubmit="searchMovies(getE('searchText').value); return false" action="">
   <div>
   <input type="text" id="searchText" title="$$FORM_INPUT$$" />
@@ -213,15 +213,15 @@ function searchMovies(text)
   <input  type="button" id="collapseAll" class="submit" value="$$FORM_COLLAPSE$$" onclick="expcolAll('none','$$TOTALNUMBER$$')" title="$$FORM_COLLAPSETITLE$$" />
   </div>
  </form>
-[JS_END]
+[/JAVASCRIPT]
  <div id="links">| _ | A | B | C | D | E | F | G | H | I | J | K | L | M | N | O | P | Q | R | S | T | U | V | W | X | Y | Z |</div>
  <dl>
 [/HEADER]
 [ITEM]
   <dt>
-[JS_START]
+[JAVASCRIPT]
    <script type="text/javascript">writeExpandControl('$$IDX$$',1)</script>
-[JS_END]
+[/JAVASCRIPT]
    <a id="movielink_$$IDX$$" href="$$URL$$">$$title$$</a> | <a class="topl" href="#top">($$TOP$$)</a>   
    <span class="borrowed$$borrower_FLAG$$">$$borrower_YESNO$$$$borrower_OREMPTY$$</span>
   </dt>

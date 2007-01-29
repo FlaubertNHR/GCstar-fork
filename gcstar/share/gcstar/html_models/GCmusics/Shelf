@@ -38,9 +38,9 @@ h3
 }
 #left
 {
-[JS_START]
+[JAVASCRIPT]
  width:48%;
-[JS_END]
+[/JAVASCRIPT]
  border:1px dashed #6c7b8b;
  background:#f0f0f0;
 }
@@ -54,17 +54,17 @@ img
 {
  margin:0;
  padding:0;
-[JS_START]
+[JAVASCRIPT]
  cursor:pointer;
-[JS_END]
+[/JAVASCRIPT]
 }
 .imginfo
 {
  float:left;
  margin-top:0.5em;
-[JS_START]
+[JAVASCRIPT]
  cursor:default;
-[JS_END]
+[/JAVASCRIPT]
 }
 .info
 {
@@ -120,9 +120,9 @@ tr.odd td
 {
  text-align:center;
  padding-top:0.5em;
-[JS_START]
+[JAVASCRIPT]
  width:48%;
-[JS_END]
+[/JAVASCRIPT]
  color:#6c7b8b;
 }
 #note a
@@ -138,7 +138,7 @@ tr.odd td
 {
   clear: both;
 }
-[JS_START]
+[JAVASCRIPT]
 .expander
 {
  padding:0;
@@ -149,9 +149,9 @@ tr.odd td
  margin-right:0.5em;
  cursor:pointer;
 }
-[JS_END]
+[/JAVASCRIPT]
 </style>
-[JS_START]
+[JAVASCRIPT]
 <script type="text/javascript">
 <!--
 function getBoxes()
@@ -219,9 +219,9 @@ function hidePrevious()
 }
 -->
 </script>
-[JS_END]
+[/JAVASCRIPT]
 </head>
-<body [JS_START]onload="init()"[JS_END]>
+<body [JAVASCRIPT]onload="init()"[/JAVASCRIPT]>
 <h1>$$PAGETITLE$$</h1>
 <div id="left">
 [/HEADER]
