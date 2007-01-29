@@ -53,8 +53,8 @@
         Format => 'Format',
         Comments => 'Kommentare',
         Url => 'Webseite',
-        Translator => 'Translator',
-        Artist => 'Artist',
+        Translator => 'Übersetzung',
+        Artist => 'Künstler',
 
         General => 'Allgemein',
         Details => 'Details',

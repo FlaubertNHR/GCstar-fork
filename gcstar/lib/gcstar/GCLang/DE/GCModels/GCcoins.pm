@@ -64,7 +64,7 @@
         Other => 'andere Informationen',
         Pictures => 'Bilder',
     
-        Condition => 'Condition (PCGS)',
+        Condition => 'Erhaltungsgrad nach PCGS',
         Grade1  => 'BS-1',
         Grade2  => 'FR-2',
         Grade3  => 'AG-3',
