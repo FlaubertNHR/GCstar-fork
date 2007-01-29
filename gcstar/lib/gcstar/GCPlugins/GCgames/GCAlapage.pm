@@ -261,7 +261,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             {
                 no utf8;
-                $found = index($html,"<TD width=\"100%\" class=\"tx14grisbold\">&nbsp;Dï¿½posez votre avis</TD>");
+               $found = index($html,"<TD width=\"100%\" class=\"tx14grisbold\">&nbsp;Déposez votre avis</TD>");
             }
             if ( $found >= 0 )
             {
@@ -297,7 +297,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             $self->{ean} = '';
         }
 
-        return 'http://www.alapage.com/-/Liste/JeuxVideo/fulltext='.$word;
+        return 'http://www.alapage.com/mx/?tp=L&type=52&requete='.$word;
     }
     
     sub getItemUrl
