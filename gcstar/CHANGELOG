@@ -21,6 +21,10 @@ https://gna.org/projects/gcstar/
 	* New fields for default collections: Add date. Its default
 	  value when adding a new item is the current date.
 
+	* If the Fetch button is clicked with right button of the mouse,
+	  the plugin to use will be asked to the user, even if one is
+	  specified in preferences.
+
 	* When a value is truncated in web search results, a tooltip
 	  popup containing the whole text is displayed when the mouse
 	  pointer is over it.

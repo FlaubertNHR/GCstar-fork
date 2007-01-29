@@ -23,6 +23,11 @@ https://gna.org/projects/gcstar/
 	  sa valeur par défaut lors de l'ajout d'un nouvel élément est
 	  la date courante.
 
+	* Si le bouton permettant de récupérer les informations sur
+	  Internet est cliqué avec le bouton droit de la souris, le
+	  module à utiliser est demandé à l'utilisateur. Ceci même s'il
+	  y en a un de spécifié dans les préférences.
+
 	* Quand une valeur est tronquée dans les résultats d'une
 	  recherche web, une bulle contenant le texte complet est
 	  affiché lorsque le pointeur de la souris est au-dessus.
