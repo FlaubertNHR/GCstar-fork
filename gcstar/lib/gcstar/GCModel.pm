@@ -2125,9 +2125,9 @@ use Gtk2;
         
 
 
-        $notebook->append_page($vboxFields, 'Fields');
-        $notebook->append_page($vboxOptions, 'Options');
-        $notebook->append_page($vboxFilters, 'Filters');
+        $notebook->append_page($vboxFields, $parent->{lang}->{ModelFields});
+        $notebook->append_page($vboxOptions, $parent->{lang}->{ModelOptions});
+        $notebook->append_page($vboxFilters, $parent->{lang}->{ModelFilters});
 
         $self->vbox->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
         $self->vbox->pack_start($notebook, 1, 1, 0);
