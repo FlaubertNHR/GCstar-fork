@@ -180,7 +180,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 				$self->{insideDirector} = 1 if $origtext =~ /Regisseur\(e\):/;
 				$self->{insideAge} = 1 if $origtext =~ /FSK:/;
 				$self->{insideTime} = 1 if $origtext =~ /Spieldauer:/;
-    			$self->{insideSynopsis} = 1 if $origtext =~ /VideoWoche/;
+    			$self->{insideSynopsis} = 1 if $origtext =~ /(VideoWoche|Amazon\.de|Movieman\.de|VideoWoche|VideoMarkt|Kurzbeschreibung)/;
 			}        
         }
     } 
