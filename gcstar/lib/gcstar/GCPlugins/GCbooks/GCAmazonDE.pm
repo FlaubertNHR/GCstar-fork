@@ -189,7 +189,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                                         || $origtext eq 'Aus der Amazon.de-Redaktion';
                 $self->{insidePublisher} = 1 if $origtext =~ /Verlag:/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Sprache:/;
-				$self->{insideIsbn} = 1 if $origtext =~ /ISBN:/;
+				$self->{insideIsbn} = 1 if $origtext =~ /ISBN-13:/;
 				if ($self->{insideDetails})
                 {
                     $origtext =~ s/:$//;
