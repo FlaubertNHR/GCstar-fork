@@ -1728,6 +1728,14 @@ use Gtk2;
         }
     }
     
+    sub setSensitive
+    {
+        my ($self, $sensitive) = @_;
+        $self->{menubar}->set_sensitive($sensitive);
+        $self->{toolbar}->set_sensitive($sensitive);
+        $self->{pane}->set_sensitive($sensitive);
+    }
+    
     sub initProgress
     {
         my ($self, $label) = @_;
@@ -1738,9 +1746,7 @@ use Gtk2;
         }
         return if $self->{openingFile};
         $self->setProgress(0.0);
-        $self->{menubar}->set_sensitive(0);
-        $self->{toolbar}->set_sensitive(0);
-        $self->{pane}->set_sensitive(0);
+        $self->setSensitive(0);
     }
     
     sub endProgress
@@ -1756,9 +1762,7 @@ use Gtk2;
             $self->setProgress(0.0);
             return 0;
         });
-        $self->{menubar}->set_sensitive(1);
-        $self->{toolbar}->set_sensitive(1);
-        $self->{pane}->set_sensitive(1);
+        $self->setSensitive(1);
     }
     
     sub setProgress
@@ -2079,7 +2083,6 @@ use Gtk2;
         $self->{style} = $style;
         
         $self->{initializing} = 1;
-        $self->set_sensitive(0);
 
         if (($self->{options}->splash) || (! $self->{options}->exists('splash')))
         {
@@ -2091,7 +2094,7 @@ use Gtk2;
             $self->loadPrevious;
             $self->initEnd;
             $self->{initializing} = 0;
-            $self->set_sensitive(1);
+            $self->setSensitive(1);
         }
 
         return $self;
@@ -2196,8 +2199,6 @@ use Gtk2;
         $self->signal_connect(delete_event => \&beforeDestroy, $self);
         $self->signal_connect(destroy => sub { Gtk2->main_quit; });
         
-        #$splash->setProgress(0.02) if $splash;
-        
         $self->createContextMenu;
 
         $splash->setProgress(0.03) if $splash;
@@ -2208,8 +2209,6 @@ use Gtk2;
         $self->{menubar} = new GCMenuBar($self);
         $self->{menubar}->set_name('GCMenubar');
         $self->{bookmarksLoader} = new GCBookmarksLoader($self, $self->{menubar});
-
-        #$splash->setProgress(0.04) if $splash;
 
         $self->{toolbar} = GCToolBar->new($self);
         $self->{handleToolbar} = new Gtk2::HandleBox;
@@ -2246,15 +2245,13 @@ use Gtk2;
         $self->{status}->pack_start($self->{progress}, 0, 0, 5);
         $self->{mainVbox}->pack_start($self->{status},0,0,0);
 
+        $self->setSensitive(0);
         $self->checkToolbarPosition;
-
         $self->add($self->{mainVbox});
 
         $splash->setProgress(0.05) if $splash;
 
         $self->set_default_size($self->{options}->width,$self->{options}->height);
-       
-        #$splash->setProgress(0.06) if $splash;
 
         $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
 
@@ -2327,8 +2324,6 @@ use Gtk2;
 
         # Workaround for a Gtk2 bug. Field selector is not shown again when hidden.
         $self->{toolbar}->setShowFieldsSelection($self->{options}->toolbarPosition <= 1);
-
-        #$splash->setProgress(0.08) if $splash;
 
         $self->checkDisplayed;
 
