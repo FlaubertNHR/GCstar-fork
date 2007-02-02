@@ -259,6 +259,10 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
 
         $html =~ s/&nbsp;/ /gi;
         $html =~ s/&#146;/'/gm;
+		$html =~ s/&#150;/-/gm;
+		$html =~ s/&#132;/&#187;/gm;
+		$html =~ s/&#147;/&#171;/gm;
+		HTML::Entities::decode_entities($html);
         $self->{parsingEnded} = 0;
         if ($self->{parsingList})
         {
