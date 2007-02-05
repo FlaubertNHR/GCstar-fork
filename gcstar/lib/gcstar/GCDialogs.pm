@@ -1281,7 +1281,8 @@ $hasAboutDialog = 0 if $@;
         $file = $ENV{HOME}.'/' if !$file;
 		$file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
         $file =~ s/\//\\/g if ($^O =~ /win32/i);
-        $file = Cwd::realpath($file);
+        $file = Cwd::realpath($file)
+            if -e $file;
         $self->{dialog}->set_filename($file) if (!$empty && !(-d $file));
         $self->{dialog}->set_current_folder($file.'/')
             if (($self->{type} eq 'new') && 
