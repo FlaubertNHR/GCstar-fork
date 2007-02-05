@@ -2,7 +2,7 @@ package GCPlugins::GCgames::GCAlapage;
 
 ###################################################
 #
-#  Copyright 2005-2006 Tian
+#  Copyright 2005-2007 Tian
 #
 #  This file is part of GCstar.
 #
@@ -261,7 +261,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             {
                 no utf8;
-               $found = index($html,"<TD width=\"100%\" class=\"tx14grisbold\">&nbsp;Déposez votre avis</TD>");
+               $found = index($html,"<TD width=\"100%\" class=\"tx14grisbold\">&nbsp;Dï¿½posez votre avis</TD>");
             }
             if ( $found >= 0 )
             {
