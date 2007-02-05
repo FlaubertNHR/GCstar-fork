@@ -31,6 +31,7 @@ use Gtk2;
     package GCFrame;
     use base "Gtk2::Window";
 
+    # Internal modules
     use GCDialogs;
     use GCItemsLists;
     use GCPlugins;
@@ -53,6 +54,7 @@ use Gtk2;
     use GCBookmarks;
     #use GCGenres;
 
+    # External modules
     use LWP;
     use URI::Escape;
     use File::Basename;
@@ -60,6 +62,7 @@ use Gtk2;
     use File::Copy;
     use IO::Handle;
     use Storable qw(store_fd fd_retrieve);
+    use File::Temp qw(tempdir);
 
     sub beforeDestroy
     {
@@ -491,10 +494,22 @@ use Gtk2;
         my $imagesDir ||= $self->{items}->{information}->{images};
         #We use the global one if none exists in the collection
         $imagesDir ||= $self->{options}->images;
-        # TODO : Manage the case where WORKING_DIR is used for global path
-        $imagesDir =~ s/^(%WORKING_DIR%|\.)/dirname($self->{options}->file)/e;
+        # TODO : We should have an error somewhere if WORKING_DIR is not on the beginning
+        if ($self->{options}->file)
+        {
+            $imagesDir =~ s/^(%WORKING_DIR%|\.)/dirname($self->{options}->file)/e;
+            $imagesDir =~ s/%FILE_BASE%/basename($self->{options}->file,  '.gcs')/e;
+        }
+        else
+        {
+            # If value contains one of the variables and we don't have a directory name
+            # we store everything in the temporary directory
+            $imagesDir = $self->{tmpImageDir}
+                if ($imagesDir =~ m/^(%WORKING_DIR%|\.)/)
+                || ($imagesDir =~ m/%FILE_BASE%/);
+        }
         
-        return $imagesDir;
+        return GCUtils::pathToUnix($imagesDir);
     }
 
     sub getUniqueImageFileName
@@ -804,17 +819,25 @@ use Gtk2;
             
         while (1)
         {
-    	   	my $response = $fileDialog->run;
+            my $response = $fileDialog->run;
             if ($response eq 'ok')
             {
                 my $filename = $fileDialog->get_filename;
                 $self->addFileHistory($filename);
                 my $previousFile = $self->{options}->file;
+                my $prevImages = $self->getImagesDir;
                 $self->setFile($filename);
-                if ($self->saveList())
+                # We re-generate it because it could have changed with new file name
+                my $newImages = $self->getImagesDir;
+                if ($prevImages ne $newImages)
+                {
+                    $self->{items}->setNewImagesDirectory($newImages, $prevImages);
+                }
+                if ($self->{items}->save($self))
                 {
                     $self->{options}->save;
                     $self->setTitle(basename($filename), $self->{items}->{information}->{name});
+
                     last;
                 }
                 else
@@ -879,16 +902,16 @@ use Gtk2;
         }
         else
         {
-	       my $dialog = Gtk2::MessageDialog->new($self,
+            my $dialog = Gtk2::MessageDialog->new($self,
                                                   [qw/modal destroy-with-parent/],
                                                   'info',
                                                   'ok-cancel',
                                                   $self->{lang}->{SaveCurrentList});
 
-           $dialog->set_position('center-on-parent');
-	       $response = $dialog->run();
-	       $dialog->destroy ;
-		   $self->saveAs if ($response eq 'ok');
+            $dialog->set_position('center-on-parent');
+            $response = $dialog->run();
+            $dialog->destroy ;
+            $self->saveAs if ($response eq 'ok');
         }
     }
 
@@ -2059,6 +2082,8 @@ use Gtk2;
             my @pics = glob($self->{pluginsPicturesDir}.'/*.png');
             $self->{hasPluginsPictures} = 1 if $#pics > 0;
         }
+        $self->{tmpImageDir} = tempdir(CLEANUP => 1);
+
         $self->{lang} = $GCLang::langs{$self->{options}->lang};
 
         GCPlugins::loadPlugins;
