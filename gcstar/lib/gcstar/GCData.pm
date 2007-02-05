@@ -820,15 +820,17 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         $self->{oldImagesDirectory} = {};
         $self->{newImagesDirectory} = undef;
+        $self->{copyImagesWhenChangingDir} = 0;
     }
 
     sub setNewImagesDirectory
     {
         # $prev is also a parameter because we didn't store it here
-        my ($self, $new, $prev) = @_;
+        my ($self, $new, $prev, $withCopy) = @_;
         $new =~ s|/$||;
         $self->{newImagesDirectory} = $new;
-        # We stored the previous one is a hash as it will be easier for tests
+        $self->{copyImagesWhenChangingDir} = $withCopy;
+        # We stored the previous one as a hash so it will be easier for tests
         $prev =~ s|/$||;
         $self->{oldImagesDirectory}->{$prev} = 1;
     }
@@ -1133,12 +1135,20 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                         $suffix, 
                         $_->{$self->{model}->{commonFields}->{title}});
                 
-                move $file, $new;
+                if ($self->{copyImagesWhenChangingDir})
+                {
+                    copy $file, $new;
+                }
+                else
+                {
+                    move $file, $new;
+                }
                 $_->{$pic} = $new;
             }
         }
         $self->displayCurrent;
         $self->{newImagesDirectory} = undef;
+        $self->{copyImagesWhenChangingDir} = 0;
         $self->{oldImagesDirectory} = {};
     }
 

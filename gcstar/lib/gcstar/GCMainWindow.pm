@@ -831,7 +831,8 @@ use Gtk2;
                 my $newImages = $self->getImagesDir;
                 if ($prevImages ne $newImages)
                 {
-                    $self->{items}->setNewImagesDirectory($newImages, $prevImages);
+                    # The last 1 means we want copy, not move
+                    $self->{items}->setNewImagesDirectory($newImages, $prevImages, 1);
                 }
                 if ($self->{items}->save($self))
                 {
@@ -1123,7 +1124,8 @@ use Gtk2;
             my $newImages = $self->getImagesDir;
             if ($prevImages ne $newImages)
             {
-                $self->{items}->setNewImagesDirectory($newImages, $prevImages);
+                # Here we want to move pictures
+                $self->{items}->setNewImagesDirectory($newImages, $prevImages, 0);
             }
             #$self->moveImages($prevImages, $self->{items}->{information}->{images});
             $self->markAsUpdated;
