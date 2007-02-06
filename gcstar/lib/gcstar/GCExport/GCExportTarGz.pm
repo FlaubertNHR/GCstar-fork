@@ -49,6 +49,11 @@ use GCExport::GCExportBase;
         return $self;
     }
     
+    sub wantsOsSeparator
+    {
+        return 0;
+    }    
+
     sub process
     {
         my ($self, $options) = @_;
