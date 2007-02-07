@@ -1163,6 +1163,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             eval '$initTime = [Time::HiRes::gettimeofday()]';
         }
 
+        $self->updateCurrent if ($self->{currentItem} > -1);
+
         # TODO : Use progress bar for this operation also
         $self->movePictures
             if $self->{newImagesDirectory};
@@ -1172,7 +1174,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $splash->initProgress($self->{parent}->{lang}->{StatusSave});
             $splash->setItemsTotal($self->{nbItems});
         }
-        $self->updateCurrent if ($self->{currentItem} > -1);
         $self->addMarkedPictures;
         $self->removeMarkedPictures;
         if (!open DATA, ">".$self->{options}->file)
