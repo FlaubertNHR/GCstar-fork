@@ -933,8 +933,15 @@ our $initDefault = 'DefaultNewItem';
     {
         my $self = shift;
         my $info = {};
-        $info->{$_} = $self->getDisplayedText($self->{fieldsInfo}->{$_}->{init})
-            foreach (@{$self->{fieldsNames}});
+        foreach my $field (@{$self->{fieldsNames}})
+        {
+            $info->{$field} = $self->getDisplayedText($self->{fieldsInfo}->{$field}->{init});
+            if ($self->{fieldsInfo}->{$field}->{type} eq 'formatted')
+            {
+                $info->{$field} =~ s/%(.*?)%//g;
+            }
+            #foreach (@{$self->{fieldsNames}});
+        }
         return $info;
     }
 
