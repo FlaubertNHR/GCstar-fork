@@ -54,7 +54,6 @@
         Rating => 'Ocena',
         Format => 'Medij',
         Url => 'Internet',
-        Place => 'Lokacija',
         Audio => 'Zvuk',
         Video => 'Video format',
         Trailer => 'Video fajl',

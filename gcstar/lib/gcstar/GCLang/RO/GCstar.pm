@@ -391,6 +391,7 @@ http://le-spektre.org',
         'PanelNobody' => 'Nimeni',
         'PanelUnknown' => 'Necunoscut',
         'PanelAdded' => 'Add date',
+        'PanelLocation' => 'Locaţie',
 
         'PanelLending' => 'Împrumuturi',
         'PanelBorrower' => 'Împrumutat',

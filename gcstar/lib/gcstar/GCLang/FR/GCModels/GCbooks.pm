@@ -48,7 +48,6 @@
         Read => 'Lu',
         Rating => 'Note',
         Acquisition => 'Date d\'acquisition',
-        Location => 'Emplacement',
         Edition => 'Edition',
         Format => 'Format',
         Comments => 'Commentaires',

@@ -48,7 +48,6 @@
         Read => 'Gelesen',
         Rating => 'Bewertung',
         Acquisition => 'Anschaffungsdatum',
-        Location => 'Ort',
         Edition => 'Edition',
         Format => 'Format',
         Comments => 'Kommentare',

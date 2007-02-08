@@ -391,6 +391,7 @@ http://le-spektre.org',
         'PanelNobody' => 'Никой',
         'PanelUnknown' => 'Неизвестен',
         'PanelAdded' => 'Add date',
+        'PanelLocation' => 'Местоположение',
 
         'PanelLending' => 'Заемане',
         'PanelBorrower' => 'Взел',

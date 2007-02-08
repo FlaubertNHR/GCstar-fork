@@ -393,6 +393,7 @@ http://le-spektre.org',
         'PanelNobody' => 'Personne',
         'PanelUnknown' => 'Inconnu',
         'PanelAdded' => 'Date d\'ajout',
+        'PanelLocation' => 'Emplacement',
 
         'PanelLending' => 'Emprunts',
         'PanelBorrower' => 'Emprunteur',

@@ -158,7 +158,7 @@
 				imported="false"/>
 		<field value="location"
 				type="history text"
-				label="Location"
+				label="PanelLocation"
 				init=""
 				group="details"
 				imported="false"/>

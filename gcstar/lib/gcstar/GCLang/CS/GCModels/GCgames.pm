@@ -54,7 +54,6 @@
         Code => 'Cheat',
         Effect => 'Účel',
         Secrets => 'Tajemství',
-        Location => 'Lokace',
         Screenshots => 'Snímek ze hry',
         Screenshot1 => 'První snímek ze hry',
         Screenshot2 => 'Druhý snímek ze hry',

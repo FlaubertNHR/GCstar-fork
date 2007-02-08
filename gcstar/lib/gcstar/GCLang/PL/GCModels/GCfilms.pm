@@ -54,7 +54,6 @@
         Rating => 'Ocena',
         Format => 'Media',
         Url => 'Strona internetowa',
-        Place => 'Lokalizacja',
         Audio => 'Dźwięk',
         Video => 'Format obrazu',
         Trailer => 'Plik wideo',

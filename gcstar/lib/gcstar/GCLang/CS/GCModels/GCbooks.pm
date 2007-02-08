@@ -48,7 +48,6 @@
         Read => 'Přečteno',
         Rating => 'Hodnocení',
         Acquisition => 'Datum pořízení',
-        Location => 'Umístění',
         Edition => 'Náklad',
         Format => 'Rozměr',
         Comments => 'Poznámky',

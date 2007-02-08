@@ -54,7 +54,6 @@
         Code => 'Код',
         Effect => 'Эффект',
         Secrets => 'Секреты',
-        Location => 'Расположение',
         Screenshots => 'Снимки экраны',
         Screenshot1 => 'Первый снимок',
         Screenshot2 => 'Второй снимок',

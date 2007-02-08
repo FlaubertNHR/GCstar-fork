@@ -411,6 +411,7 @@ hali83@cec.sy',
         'PanelNobody' => 'لا أحد',
         'PanelUnknown' => 'غير معروف',
         'PanelAdded' => 'Add date',
+        'PanelLocation' => 'المكان',
 
         'PanelLending' => 'إعارة',
         'PanelBorrower' => 'مستعير',

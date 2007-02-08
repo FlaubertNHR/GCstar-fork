@@ -55,7 +55,6 @@
         Playlist => 'Плейлист',
         Comments => 'Комментарии',
         Label => 'Label',
-        Location => 'Размещение',
         Url => 'ВЭБ страница',
 
         General => 'Общее',

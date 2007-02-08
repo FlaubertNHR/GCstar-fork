@@ -55,7 +55,6 @@
         Playlist => 'Llista de reproducció',
         Comments => 'Comentaris',
         Label => 'Discogràfica',
-        Location => 'Localització',
         Url => 'Pàgina Web',
 
         General => 'General',

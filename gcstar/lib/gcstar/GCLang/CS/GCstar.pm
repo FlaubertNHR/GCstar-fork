@@ -390,6 +390,7 @@ http://le-spektre.org',
         'PanelNobody' => 'Nikomu',
         'PanelUnknown' => 'Neznámo',
         'PanelAdded' => 'Přidáno',
+        'PanelLocation' => 'Umístění',
 
         'PanelLending' => 'Zápůjčky',
         'PanelBorrower' => 'Dlužník',

@@ -54,7 +54,6 @@
         Rating => 'Note',
         Format => 'Format',
         Url => 'Page web',
-        Place => 'Emplacement',
         Audio => 'Audio',
         Video => 'Format vidéo',
         Trailer => 'Fichier vidéo',

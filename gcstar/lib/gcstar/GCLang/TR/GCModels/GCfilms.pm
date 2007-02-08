@@ -54,7 +54,6 @@
         Rating => 'Puan',
         Format => 'Medya',
         Url => 'Web',
-        Place => 'Yer',
         Audio => 'Ses',
         Video => 'Video formatı',
         Trailer => 'Video dosyası',

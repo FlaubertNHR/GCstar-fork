@@ -54,7 +54,6 @@
         Rating => 'Evaluare',
         Format => 'Mediu',
         Url => 'Web',
-        Place => 'Locaţie',
         Audio => 'Audio',
         Video => 'Format video',
         Trailer => 'Fişier video',

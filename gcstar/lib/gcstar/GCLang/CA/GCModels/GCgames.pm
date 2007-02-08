@@ -54,7 +54,6 @@
         Code => 'Codi',
         Effect => 'Efecte',
         Secrets => 'Secrets',
-        Location => 'Localització',
         Screenshots => 'Captures de pantalla',
         Screenshot1 => 'Primera captura de pantalla',
         Screenshot2 => 'Segona captura de pantalla',

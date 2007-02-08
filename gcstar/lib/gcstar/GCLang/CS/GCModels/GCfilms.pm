@@ -54,7 +54,6 @@
         Rating => 'Hodnocení',
         Format => 'Medium',
         Url => 'Web',
-        Place => 'Umístění',
         Audio => 'Zvuk',
         Video => 'Video formát',
         Trailer => 'Soubor s filmem',

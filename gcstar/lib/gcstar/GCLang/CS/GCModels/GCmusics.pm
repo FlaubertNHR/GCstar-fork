@@ -55,7 +55,6 @@
         Playlist => 'Playlist',
         Comments => 'Poznámky',
         Label => 'Vydavatel',		#Label
-        Location => 'Umístění',
         Url => 'Webová stránka',
 
         General => 'Hlavní',

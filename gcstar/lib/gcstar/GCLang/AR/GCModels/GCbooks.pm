@@ -48,7 +48,6 @@
         Read => 'قُرء',
         Rating => 'تقييم',
         Acquisition => 'تاريخ الحصول على الكتاب',
-        Location => 'المكان',
         Edition => 'الطبعة',
         Format => 'الصيغة',
         Comments => 'تعليقات',

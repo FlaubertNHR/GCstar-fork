@@ -48,7 +48,6 @@
         Read => 'Leído',
         Rating => 'Puntuación',
         Acquisition => 'Fecha de adquisición',
-        Location => 'Localización',
         Edition => 'Edición',
         Format => 'Formato',
         Comments => 'Comentarios',

@@ -55,7 +55,6 @@
         Playlist => 'Liste de lecture',
         Comments => 'Commentaires',
         Label => 'Label',
-        Location => 'Emplacement',
         Url => 'Page web',
 
         General => 'Géneral',

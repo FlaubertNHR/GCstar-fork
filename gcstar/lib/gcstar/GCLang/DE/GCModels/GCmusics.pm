@@ -55,7 +55,6 @@
         Playlist => 'Wiedergabeliste',
         Comments => 'Kommentare',
         Label => 'Verlag',
-        Location => 'Ort',
         Url => 'Internetseite',
 
         General => 'Allgemein',

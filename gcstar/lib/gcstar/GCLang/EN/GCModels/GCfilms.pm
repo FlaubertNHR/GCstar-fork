@@ -54,7 +54,6 @@
         Rating => 'Rating',
         Format => 'Media',
         Url => 'Web page',
-        Place => 'Location',
         Audio => 'Audio',
         Video => 'Video format',
         Trailer => 'Video file',

@@ -58,7 +58,7 @@
 		<field value="added" group="Details" init="current" label="PanelAdded" type="date" />
 		<field value="rating" group="Details" init="5" label="Rating" max="10" min="0" step="" type="number" />
 		<field value="acquisition" group="Details" init="" label="Acquisition" type="date" />
-		<field value="location" group="Details" init="" label="Location" type="history text" />
+		<field value="location" group="Details" init="" label="PanelLocation" type="history text" />
 		<field value="comments" group="Details" init="" label="Comments" type="long text" />
 		<field value="translator" group="Details" init="" label="Translator" type="short text" imported="true" />
 		<field value="artist" group="Details" init="" label="Artist" type="short text" />

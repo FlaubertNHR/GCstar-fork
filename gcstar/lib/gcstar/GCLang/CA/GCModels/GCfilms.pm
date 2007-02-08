@@ -54,7 +54,6 @@
         Rating => 'Nota',
         Format => 'Suport',
         Url => 'URL',
-        Place => 'Lloc',
         Audio => 'Audio',
         Video => 'Format de vídeo',
         Trailer => 'Fitxer de vídeo',

@@ -54,7 +54,6 @@
         Code => 'Cheatcode',
         Effect => 'Effekt',
         Secrets => 'Geheimnisse',
-        Location => 'Ort',
         Screenshots => 'Bildschirm Foto',
         Screenshot1 => 'Erstes Bildschirm Foto',
         Screenshot2 => 'Zweites Bildschirm Foto',

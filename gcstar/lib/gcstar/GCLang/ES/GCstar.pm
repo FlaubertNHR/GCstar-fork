@@ -391,6 +391,7 @@ http://le-spektre.org',
         'PanelNobody' => 'Nadie',	
         'PanelUnknown' => 'Desconocido',	
         'PanelAdded' => 'Añadida el (fecha)',
+        'PanelLocation' => 'Sitio',
 
         'PanelLending' => 'Préstamo',
         'PanelBorrower' => 'Prestatario',

@@ -48,7 +48,6 @@
         Read => 'Llegit',
         Rating => 'Valoració',
         Acquisition => 'Data d\'adquisició',
-        Location => 'Localització',
         Edition => 'Edició',
         Format => 'Format',
         Comments => 'Comentaris',

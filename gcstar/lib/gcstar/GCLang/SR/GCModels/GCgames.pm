@@ -54,7 +54,6 @@
         Code => 'Code',
         Effect => 'Effect',
         Secrets => 'Secrets',
-        Location => 'Location',
         Screenshots => 'Screenshots',
         Screenshot1 => 'First screenshot',
         Screenshot2 => 'Second screenshot',

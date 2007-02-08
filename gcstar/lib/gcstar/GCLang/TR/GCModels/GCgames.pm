@@ -54,7 +54,6 @@
         Code => 'Kod',
         Effect => 'Etki',
         Secrets => 'Sırlar',
-        Location => 'Yer',
         Screenshots => 'Ekran Görüntüleri',
         Screenshot1 => '1. Ekran Görüntüsü',
         Screenshot2 => '2. Ekran Görüntüsü',

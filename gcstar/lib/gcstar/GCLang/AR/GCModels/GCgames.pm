@@ -66,7 +66,6 @@
         Code => 'شيفرة',
         Effect => 'تأثير',
         Secrets => 'أسرار',
-        Location => 'المكان',
         Screenshots => 'لقطات',
         Screenshot1 => 'أول لقطة',
         Screenshot2 => 'ثاني لقطة',
