@@ -1958,7 +1958,7 @@ use strict;
         $self->{hboxFill} = new Gtk2::HBox(0,0);
         $self->{hboxFill}->pack_start($self->{label},1,1,0);
         $self->add($self->{hboxFill});
-
+        $self->set_alignment(0,0.5);
         $self->initHistory($listType);
 
         return $self;
@@ -2007,6 +2007,32 @@ use strict;
         return if $name =~ /::DESTROY$/;
         $name =~ s/.*?::(.*)/$1/;
         $self->{label}->$name(@_);
+    }
+}
+
+{
+    package GCColorLink;
+    
+    @GCColorLink::ISA = ('GCColorLabel');
+
+    sub new
+    {
+        my ($proto, $color, $opener) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($color);
+        bless ($self, $class);
+        $self->{opener} = $opener;
+        $self->signal_connect('button-release-event' => sub {
+            my $value = $self->getValue;
+            return if !$value;
+            $self->{opener}->launch($value, 'url');
+        });
+        $self->signal_connect('enter-notify-event' => sub {
+            $self->window->set_cursor(Gtk2::Gdk::Cursor->new('hand2'))
+                if $self->getValue;
+        });
+        #$self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));
+        return $self;
     }
 }
 

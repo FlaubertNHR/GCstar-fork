@@ -734,7 +734,6 @@ use strict;
         my $label = $self->{model}->getDisplayedText($info->{label});
         my $widget = new GCColorLabel($self->{styles}->{label}->{bgColor});
         $widget->set_selectable(0);
-        $widget->set_alignment(0,0.5);
         $widget->set_padding(5,5);
         $widget->set_justify('fill');
         $widget->set_markup("<span ".$self->{styles}->{label}->{style}.">".$label.'</span>');
@@ -790,6 +789,12 @@ use strict;
                                        $self->{styles}->{field},
                                        $self->{model}->getDisplayedText($info->{label}));            
         }
+        elsif ($info->{type} eq 'url')
+        {
+            $widget = new GCColorLink($self->{styles}->{field}->{bgColor}, $self->{parent});
+            $self->{style}->{$info->{value}} = 'field';
+            $widget->set_selectable(0);
+        }
         else
         {
             # See GCColorLabel constructor for the meaning of listType;
@@ -798,7 +803,6 @@ use strict;
                 $self->{prepare}->{$info->{value}}->{func} = 'prepareBorrower';
             }
             $widget = new GCColorLabel($self->{styles}->{field}->{bgColor});
-            $widget->set_alignment(0,0.5);
             $self->{style}->{$info->{value}} = 'field';
             $widget->set_selectable(0);
             $widget->set_padding(5,5);
@@ -831,7 +835,6 @@ use strict;
             $self->{prepare}->{$field}->{func} = 'prepareMultipleList';
             $self->{prepare}->{$field}->{extra} = $columns;
             $widget = new GCColorLabel($self->{styles}->{field}->{bgColor}, $columns);
-            $widget->set_alignment(0,0.5);
             $self->{style}->{$field} = 'field';
             $widget->set_selectable(0);
             $widget->set_padding(5,5);
