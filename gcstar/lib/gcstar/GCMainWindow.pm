@@ -60,6 +60,7 @@ use Gtk2;
     use File::Basename;
     use File::Spec;
     use File::Copy;
+    use File::Path;
     use IO::Handle;
     use Storable qw(store_fd fd_retrieve);
     use File::Temp qw(tempdir);
@@ -1043,10 +1044,11 @@ use Gtk2;
     {
         my ($self, $withDialog) = @_;
         my $error = 0;
-        if ( ! -e $self->{options}->images)
+        my $imagesDir = $self->getImagesDir;
+        if ( ! -e $imagesDir)
         {
             $! = '';
-            mkdir($self->{options}->images);
+            mkpath $imagesDir;
             $error = 1 if $!;
         }
         else
@@ -1065,7 +1067,7 @@ use Gtk2;
 						   $self->{lang}->{ImageError});
 
             $errorDialog->set_position('center-on-parent');
-            $fileDialog->set_filename($self->{options}->images);
+            $fileDialog->set_filename($imagesDir);
             my $response;
             do
             {

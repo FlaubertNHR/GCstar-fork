@@ -377,6 +377,7 @@ http://le-spektre.org',
         'PanelImageTitle' => 'Wählen Sie ein Bild',
         'PanelImageNoImage' => 'kein Bild',
         'PanelSelectFileTitle' => 'Datei auswählen',
+        'PanelRestoreDefault' => 'Restore default',
 
         'PanelFrom' =>'From',
         'PanelTo' =>'To',

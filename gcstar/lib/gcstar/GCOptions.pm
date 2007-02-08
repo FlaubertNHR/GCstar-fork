@@ -25,10 +25,13 @@ package GCOptions;
 use strict;
 use Gtk2;
 
+our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
+
 {
     package GCOptionLoader;
 
     my $DEFAULT_LANG='EN';
+    #my $DEFAULT_IMG_DIR=$ENV{GCS_DATA_HOME}.'/images/';
 
     use XML::Simple;
     use GCLang;
@@ -112,7 +115,7 @@ use Gtk2;
                 $tmpLang =~ s/(..)_?.*/\U$1\E/ if $tmpLang;
                 $tmpLang = $DEFAULT_LANG if ! $tmpLang;
             
-                print OPTIONS 'images='.$ENV{GCS_DATA_HOME}.'/images/
+                print OPTIONS 'images='.$GCOptions::DEFAULT_IMG_DIR.'
 autosave=1
 noautoload=0
 browser=firefox
@@ -914,7 +917,11 @@ useTitleForPics=1
         $tablePath->attach($self->{labelImagesGroup}, 0, 4, 5, 6, 'fill', 'fill', 0, 0);
         $self->{labelImages} = new GCLabel($parent->{lang}->{OptionsImages});
         $tablePath->attach($self->{labelImages}, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
-        $self->{images} = new GCFile($self, $self->{parent}->{lang}->{OptionsImagesTitle}, 'select-folder');
+        $self->{images} = new GCFile($self,
+                                     $self->{parent}->{lang}->{OptionsImagesTitle},
+                                     'select-folder',
+                                     0,
+                                     $GCOptions::DEFAULT_IMG_DIR);
         $self->{images}->setWidth(40);
         $tablePath->attach($self->{images}, 3, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);
 	

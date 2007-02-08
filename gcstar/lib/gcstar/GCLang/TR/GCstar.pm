@@ -383,6 +383,7 @@ http://le-spektre.org\'a aittir.',
         'PanelImageTitle' => 'Kapak seç',
         'PanelImageNoImage' => 'No image',
         'PanelSelectFileTitle' => 'Dosya Seçiniz',
+        'PanelRestoreDefault' => 'Restore default',
 
         'PanelFrom' =>'From',
         'PanelTo' =>'To',

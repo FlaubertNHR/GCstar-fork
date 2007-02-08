@@ -793,7 +793,7 @@ use strict;
     
     sub new
     {
-        my ($proto, $parent, $title, $type, $withFilter) = @_;
+        my ($proto, $parent, $title, $type, $withFilter, $defaultValue) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
@@ -809,11 +809,25 @@ use strict;
         $self->{withFilter} = $withFilter;
 
         $self->{entry} = Gtk2::Entry->new;
-        $self->{button} = Gtk2::Button->new_from_stock('gtk-open');
+        $self->{button} = GCButton->newFromStock('gtk-open');
         $self->{button}->signal_connect('clicked' => sub {
             $self->selectValue;
         });
+        
         $self->pack_start($self->{entry}, 1, 1, 0);
+
+        if ($defaultValue)
+        {
+            $self->{defaultButton} = GCButton->newFromStock('gtk-undo', 0, $parent->{lang}->{PanelRestoreDefault});
+            $parent->{tooltips}->set_tip($self->{defaultButton},
+                $parent->{lang}->{PanelRestoreDefault}.$parent->{lang}->{Separator}.$defaultValue)
+                    if $parent->{tooltips};
+            $self->pack_start($self->{defaultButton}, 0, 0, 0);
+            $self->{defaultButton}->signal_connect('clicked' => sub {
+                $self->setValue($defaultValue);
+            });
+        }
+        
         $self->pack_start($self->{button}, 0, 0, 0);
 
         return $self;

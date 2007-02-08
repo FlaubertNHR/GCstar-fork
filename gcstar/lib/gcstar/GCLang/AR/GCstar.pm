@@ -398,6 +398,7 @@ hali83@cec.sy',
         'PanelImageTitle' => 'حدد صورة',
         'PanelImageNoImage' => 'لا توجد صورة',
         'PanelSelectFileTitle' => 'حدد ملف',
+        'PanelRestoreDefault' => 'Restore default',
 
         'PanelFrom' =>'من',
         'PanelTo' =>'إلى',

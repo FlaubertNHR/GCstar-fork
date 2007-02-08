@@ -375,6 +375,7 @@ http://le-spektre.org',
         'PanelImageTitle' => 'Odaberi sliku',
         'PanelImageNoImage' => 'No image',
         'PanelSelectFileTitle' => 'Odaberi fajl',
+        'PanelRestoreDefault' => 'Restore default',
 
         'PanelFrom' =>'From',
         'PanelTo' =>'To',

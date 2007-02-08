@@ -380,6 +380,7 @@ http://le-spektre.org',
         'PanelImageTitle' => 'Sélectionnez une image',
         'PanelImageNoImage' => 'Pas d\'image',
         'PanelSelectFileTitle' => 'Sélectionnez un fichier',
+        'PanelRestoreDefault' => 'Rétablir défaut',
 
         'PanelFrom' =>'Entre',
         'PanelTo' =>'et',

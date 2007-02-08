@@ -1283,10 +1283,12 @@ $hasAboutDialog = 0 if $@;
         $file =~ s/\//\\/g if ($^O =~ /win32/i);
         $file = Cwd::realpath($file)
             if -e $file;
-        $self->{dialog}->set_filename($file) if (!$empty && !(-d $file));
-        $self->{dialog}->set_current_folder($file.'/')
-            if (($self->{type} eq 'new') && 
-               (($empty) || (-d $file)));
+        eval {
+           $self->{dialog}->set_filename($file) if (!$empty && !(-d $file));
+            $self->{dialog}->set_current_folder($file.'/')
+                if (($self->{type} eq 'new') && 
+                (($empty) || (-d $file)));
+        };
         if ($self->{preview})
         {
             $self->updatePreview($self) if ($self->{type} eq 'old');
