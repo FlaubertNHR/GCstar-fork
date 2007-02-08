@@ -178,8 +178,8 @@
 				</item>
 				<item expand="true" type="box">
 					<item type="table" cols="2" rows="4" expand="true">
-                				<item col="0" row="0" for="currency" type="label" />
-		                		<item col="1" row="0" for="currency" type="value" expand="true" />
+						<item col="0" row="0" for="currency" type="label" />
+						<item col="1" row="0" for="currency" type="value" expand="true" />
 						<item col="0" row="1" for="value" type="label" />
 						<item col="1" row="1" for="value" type="value" expand="true" />
 						<item col="0" row="2" for="year" type="label" />
@@ -189,51 +189,53 @@
 					</item>
 				</item>
 			</item>
-			<item type="table" cols="2" rows="3" expand="true">
-        			<item col="0" row="0" for="condition" type="label" />
-				<item col="1" row="0" for="condition" type="value" expand="true" />
-        			<item col="0" row="1" for="type" type="label" />
-				<item col="1" row="1" for="type" type="value" expand="true" />
-				<item col="0" row="2" for="comments" type="label" />
-				<item col="1" row="2" for="comments" type="value" expand="true" />
-			</item>
-			<item type="expander" title="Description">
-				<item type="table" cols="2" rows="5" expand="true">
-					<item col="0" row="0" for="diameter" type="label" />
-					<item col="1" row="0" for="diameter" type="value" expand="true" />
-					<item col="0" row="1" for="metal" type="label" />
-					<item col="1" row="1" for="metal" type="value" expand="true" flat="true" />
-					<item col="0" row="2" for="edge" type="label" />
-					<item col="1" row="2" for="edge" type="value" expand="true" />
-					<item col="0" row="3" for="head" type="label" />
-					<item col="1" row="3" for="head" type="value" expand="true" />
-					<item col="0" row="4" for="tail" type="label" />
-					<item col="1" row="4" for="tail" type="value" expand="true" />
+			<item type="box">
+				<item type="table" cols="2" rows="3" expand="true">
+					<item col="0" row="0" for="condition" type="label" />
+					<item col="1" row="0" for="condition" type="value" />
+					<item col="0" row="1" for="type" type="label" />
+					<item col="1" row="1" for="type" type="value" />
+					<item col="0" row="2" for="comments" type="label" />
+					<item col="1" row="2" for="comments" type="value" expand="horizontal" height="5em" />
 				</item>
-			</item>
-			<item type="expander" title="Other">
-				<item type="table" cols="2" rows="4" expand="true">
-					<item col="0" row="0" for="history" type="label" />
-					<item col="1" row="0" for="history" type="value" expand="true" />
-					<item col="0" row="1" for="website" type="label" />
-					<item col="1" row="1" for="website" type="value" expand="true" />
-					<item col="0" row="2" for="estimate" type="label" />
-					<item col="1" row="2" for="estimate" type="value" expand="true" />
-					<item col="0" row="3" for="references" type="label" />
-					<item col="1" row="3" for="references" type="value" expand="true" />
+				<item type="expander" title="Description">
+					<item type="table" cols="2" rows="5" expand="true">
+						<item col="0" row="0" for="diameter" type="label" />
+						<item col="1" row="0" for="diameter" type="value" />
+						<item col="0" row="1" for="metal" type="label" />
+						<item col="1" row="1" for="metal" type="value" flat="true" />
+						<item col="0" row="2" for="edge" type="label" />
+						<item col="1" row="2" for="edge" type="value" expand="true" />
+						<item col="0" row="3" for="head" type="label" />
+						<item col="1" row="3" for="head" type="value" expand="true" />
+						<item col="0" row="4" for="tail" type="label" />
+						<item col="1" row="4" for="tail" type="value" expand="true" />
+					</item>
 				</item>
-			</item>
-			<item type="expander" title="Pictures">
-				<item type="table" cols="2" rows="5" expand="true">
-				        <item row="0" col="0" type="label" label="Front" align="center" expand="true" />
-					<item row="0" col="1" type="label" label="Back" align="center" expand="true" />
-					<item row="1" col="0" for="front" type="value" expand="true" />
-					<item row="1" col="1" for="back" type="value" expand="true" />
-				        <item row="2" col="0" colspan="2" type="label" label="Edge" align="center" expand="true" />
-					<item row="3" col="0" for="edge1" type="value" expand="true" />
-					<item row="3" col="1" for="edge2" type="value" expand="true" />
-					<item row="4" col="0" for="edge3" type="value" expand="true" />
-					<item row="4" col="1" for="edge4" type="value" expand="true" />
+				<item type="expander" title="Other">
+					<item type="table" cols="2" rows="4" expand="true">
+						<item col="0" row="0" for="history" type="label" />
+						<item col="1" row="0" for="history" type="value" expand="true" />
+						<item col="0" row="1" for="website" type="label" />
+						<item col="1" row="1" for="website" type="value" expand="true" />
+						<item col="0" row="2" for="estimate" type="label" />
+						<item col="1" row="2" for="estimate" type="value" expand="true" />
+						<item col="0" row="3" for="references" type="label" />
+						<item col="1" row="3" for="references" type="value" expand="true" />
+					</item>
+				</item>
+				<item type="expander" title="Pictures">
+					<item type="table" cols="2" rows="5" expand="true">
+					        <item row="0" col="0" type="label" label="Front" align="center" expand="true" />
+						<item row="0" col="1" type="label" label="Back" align="center" expand="true" />
+						<item row="1" col="0" for="front" type="value" expand="true" />
+						<item row="1" col="1" for="back" type="value" expand="true" />
+					        <item row="2" col="0" colspan="2" type="label" label="Edge" align="center" expand="true" />
+						<item row="3" col="0" for="edge1" type="value" expand="true" />
+						<item row="3" col="1" for="edge2" type="value" expand="true" />
+						<item row="4" col="0" for="edge3" type="value" expand="true" />
+						<item row="4" col="1" for="edge4" type="value" expand="true" />
+					</item>
 				</item>
 			</item>
 		</panel>

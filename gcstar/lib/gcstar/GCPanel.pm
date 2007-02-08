@@ -354,10 +354,20 @@ use strict;
                 $hbox->pack_start($widget,0,0,0);
                 $widget = $hbox;
             }
-            $container->attach($widget,
-                               $left, $right, $top, $bottom,
-                               $fill, $fill,
-                               0, 0);
+            if ($info->{expand} eq 'horizontal')
+            {
+                $container->attach($widget,
+                                   $left, $right, $top, $bottom,
+                                   ['expand', 'fill'], [],
+                                   0, 0);
+            }
+            else
+            {
+                $container->attach($widget,
+                                   $left, $right, $top, $bottom,
+                                   $fill, $fill,
+                                   0, 0);
+            }
         }
         else
         {
