@@ -411,27 +411,14 @@ use GCImport::GCImportBase;
         my %result;
     
         $result{name} = $entry->{title}->[0];
-        $result{platform} = $entry->{platform}->[0];
-        $result{released} = $entry->{year}->[0];
-        $result{genre} = {'line' => []};
-        if ($entry->{genres}->[0])
-        {
-            for my $genre(@{$entry->{genres}->[0]->{genre}})
-            {
-                push @{$result{genre}->{line}}, {'col' => [$genre]};
-            }
-        }
-        if ($entry->{publishers}->[0])
-        {
-            for my $editor(@{$entry->{publishers}->[0]->{publisher}})
-            {
-                $result{editor} .= $editor.', ';
-            }
-            $result{editor} =~ s/, $//;
-        }
-        $result{description} = $entry->{description}->[0];
-        $result{rating} = $self->convertRating($entry->{rating}->[0]);
-        $result{completion} = 100 if $entry->{completed}->[0] eq 'true';
+        #type
+        $result{year} = $entry->{years}->{year}->[0];
+        $result{country} = $entry->{country}->[0];
+        #grade
+        $result{added} = $entry->{pur_date}->[0];
+        $result{estimate} = $entry->{pur_price}->[0];
+        $result{location} = $entry->{location}->[0];
+
         $result{picture} = $self->getPicture($collection, $entry->{cover}->[0], $result{name});
         return \%result;
     }
