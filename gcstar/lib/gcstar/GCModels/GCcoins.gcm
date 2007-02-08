@@ -66,31 +66,33 @@
 	<random></random>
 
 	<fields lending="false">
-		<field displayed="" group="" imported="false" init="" label="" type="number" value="gcsautoid" />
-		<field group="Main" init="%currency% %value% (%year%)" label="Name" type="formatted" value="name" />
-		<field group="Main" init="" label="Condition" type="options" value="condition" values="grades" />
-		<field group="Main" label="Country" type="history text" value="country" />
-		<field group="Main" init="" label="Year" type="number" value="year" />
-		<field flat="true" group="Main" history="true" init="" label="Currency" type="history text" value="currency" />
-		<field group="Main" init="" label="Value" type="number" value="value" />
-		<field default="view" group="Main" init="" label="Picture" type="image" value="picture" />
-		<field group="Description" init="" label="Diameter" type="number" value="diameter" />
-		<field flat="true" group="Description" history="true" init="" label="Metal" type="single list" value="metal" />
-		<field group="Description" init="" label="Edge" type="long text" value="edge" />
-		<field group="Description" init="" label="Head" type="long text" value="head" />
-		<field group="Description" init="" label="Tail" type="long text" value="tail" />
-		<field group="Main" init="" label="Comments" type="long text" value="comments" />
-		<field group="Other" init="" label="History" type="long text" value="history" />
-		<field group="Other" init="" label="Website" type="url" value="website" />
-		<field group="Other" init="" label="Estimate" type="number" value="estimate" />
-		<field group="Other" init="" label="References" type="long text" value="references" />
-		<field default="view" group="Pictures" init="" label="Head" type="image" value="front" />
-		<field default="view" group="Pictures" init="" label="Tail" type="image" value="back" />
-		<field default="view" group="Pictures" init="" label="Edge1" type="image" value="edge1" />
-		<field default="view" group="Pictures" init="" label="Edge2" type="image" value="edge2" />
-		<field default="view" group="Pictures" init="" label="Edge3" type="image" value="edge3" />
-		<field default="view" group="Pictures" init="" label="Edge4" type="image" value="edge4" />
-		<field group="Main" init="" label="Type" type="options" value="type" values="types" />
+		<field value="gcsautoid" displayed="" group="" imported="false" init="" label="" type="number" />
+		<field value="name" group="Main" init="%currency% %value% (%year%)" label="Name" type="formatted" />
+		<field value="picture" default="view" group="Main" init="" label="Picture" type="image" />
+		<field value="currency" flat="true" group="Main" history="true" init="" label="Currency" type="history text" />
+		<field value="country" group="Main" label="Country" type="history text" />
+		<field value="value" group="Main" init="" label="Value" type="number" />
+		<field value="year" group="Main" init="" label="Year" type="number" />
+		<field value="added" group="Main" init="current" label="PanelAdded" type="date" />
+		<field values="grades" group="Main" init="" label="Condition" type="options" value="condition" />
+		<field value="comments" group="Main" init="" label="Comments" type="long text" />
+		<field value="diameter" group="Description" init="" label="Diameter" type="number" />
+		<field value="metal" flat="true" group="Description" history="true" init="" label="Metal" type="single list" />
+		<field value="edge" group="Description" init="" label="Edge" type="long text" />
+		<field value="head" group="Description" init="" label="Head" type="long text" />
+		<field value="tail" group="Description" init="" label="Tail" type="long text" />
+		<field value="location" group="Description" init="current" label="Location" type="history text" />
+		<field value="history" group="Other" init="" label="History" type="long text" />
+		<field value="website" group="Other" init="" label="Website" type="url" />
+		<field value="estimate" group="Other" init="" label="Estimate" type="number" />
+		<field value="references" group="Other" init="" label="References" type="long text" />
+		<field value="front" default="view" group="Pictures" init="" label="Head" type="image" />
+		<field value="back" default="view" group="Pictures" init="" label="Tail" type="image" />
+		<field value="edge1" default="view" group="Pictures" init="" label="Edge1" type="image" />
+		<field value="edge2" default="view" group="Pictures" init="" label="Edge2" type="image" />
+		<field value="edge3" default="view" group="Pictures" init="" label="Edge3" type="image" />
+		<field value="edge4" default="view" group="Pictures" init="" label="Edge4" type="image" />
+		<field value="type" group="Main" init="" label="Type" type="options" values="types" />
 	</fields>
 
 	<panels>
@@ -116,9 +118,11 @@
 						</item>
 					</item>
 					<item type="box" expand="true">
-						<item type="line">
-							<item for="condition" type="label" />
-							<item for="condition" type="value" />
+						<item type="table" rows="2" cols="2">
+							<item row="0" col="0" for="added" type="label" />
+							<item row="0" col="1" expand="default" for="added" type="value" />
+							<item row="1" col="0" for="condition" type="label" />
+							<item row="1" col="1" for="condition" type="value" />
 						</item>
 						<item for="comments" type="label" />
 						<item for="comments" expand="true" type="value" />
@@ -126,29 +130,31 @@
 				</item>
 				<item expand="true" title="Description" type="tab" value="bla">
 					<item cols="4" expand="true" rows="5" type="table">
-						<item col="0" for="diameter" row="0" type="label" />
-						<item col="1" colspan="1" expand="default" for="diameter" row="0" type="value" />
-						<item col="0" collapsed="%metal%" colspan="3" row="1" title="Métal" type="expander">
+						<item row="0" col="0" for="diameter" type="label" />
+						<item row="0" col="1" expand="default" for="diameter" type="value" />
+						<item row="1" col="0" collapsed="%metal%" colspan="3" title="Métal" type="expander">
 							<item for="metal" type="value" />
 						</item>
-						<item col="0" for="edge" row="2" type="label" />
-						<item col="1" colspan="3" expand="true" for="edge" row="2" type="value" />
-						<item col="0" for="head" row="3" type="label" />
-						<item col="1" colspan="3" expand="true" for="head" row="3" type="value" />
-						<item col="0" for="tail" row="4" type="label" />
-						<item col="1" colspan="3" expand="true" for="tail" row="4" type="value" />
+						<item row="2" col="0" for="edge" type="label" />
+						<item row="2" col="1" colspan="3" expand="true" for="edge" type="value" />
+						<item row="3" col="0" for="head" type="label" />
+						<item row="3" col="1" colspan="3" expand="true" for="head" type="value" />
+						<item row="4" col="0" for="tail" type="label" />
+						<item row="4" col="1" colspan="3" expand="true" for="tail" type="value" />
 					</item>
 				</item>
 				<item expand="true" title="Other" type="tab" value="bla">
-					<item cols="4" expand="true" rows="4" type="table">
-						<item col="0" row="0" for="history" type="label" />
-						<item col="1" row="0" colspan="3" expand="true" for="history" type="value" />
-						<item col="0" row="1" for="website" type="label" />
-						<item col="1" row="1" expand="default" for="website" type="value" />
-						<item col="0" row="2" for="estimate" type="label" />
-						<item col="1" row="2" expand="default" for="estimate" type="value" />
-						<item col="0" row="3" for="references" type="label" />
-						<item col="1" row="3" colspan="3" expand="true" for="references" type="value" />
+					<item cols="4" expand="true" rows="5" type="table">
+						<item col="0" row="0" for="location" type="label" />
+						<item col="1" row="0" for="location" type="value" />
+						<item col="0" row="1" for="estimate" type="label" />
+						<item col="1" row="1" expand="default" for="estimate" type="value" />
+						<item col="0" row="2" for="website" type="label" />
+						<item col="1" row="2" expand="default" for="website" type="value" />
+						<item col="0" row="3" for="history" type="label" />
+						<item col="1" row="3" colspan="3" expand="true" for="history" type="value" />
+						<item col="0" row="4" for="references" type="label" />
+						<item col="1" row="4" colspan="3" expand="true" for="references" type="value" />
 					</item>
 				</item>
 				<item expand="true" title="Pictures" type="tab" value="bla">
@@ -171,6 +177,7 @@
 				<item expand="true" for="deleteButton" type="special" />
 			</item>
 		</panel>
+
 		<panel editable="false" label="PanelReadOnly" name="readonly">
 			<item type="line">
 				<item style="page" type="box" width="150">
@@ -190,13 +197,15 @@
 				</item>
 			</item>
 			<item type="box">
-				<item type="table" cols="2" rows="3" expand="true">
-					<item col="0" row="0" for="condition" type="label" />
-					<item col="1" row="0" for="condition" type="value" />
-					<item col="0" row="1" for="type" type="label" />
-					<item col="1" row="1" for="type" type="value" />
-					<item col="0" row="2" for="comments" type="label" />
-					<item col="1" row="2" for="comments" type="value" expand="horizontal" height="5em" />
+				<item type="table" cols="2" rows="4" expand="true">
+					<item col="0" row="0" for="added" type="label" />
+					<item col="1" row="0" for="added" type="value" />
+					<item col="0" row="1" for="condition" type="label" />
+					<item col="1" row="1" for="condition" type="value" />
+					<item col="0" row="2" for="type" type="label" />
+					<item col="1" row="2" for="type" type="value" />
+					<item col="0" row="3" for="comments" type="label" />
+					<item col="1" row="3" for="comments" type="value" expand="horizontal" height="5em" />
 				</item>
 				<item type="expander" title="Description">
 					<item type="table" cols="2" rows="5" expand="true">
@@ -213,15 +222,17 @@
 					</item>
 				</item>
 				<item type="expander" title="Other">
-					<item type="table" cols="2" rows="4" expand="true">
-						<item col="0" row="0" for="history" type="label" />
-						<item col="1" row="0" for="history" type="value" expand="true" />
-						<item col="0" row="1" for="website" type="label" />
-						<item col="1" row="1" for="website" type="value" expand="true" />
-						<item col="0" row="2" for="estimate" type="label" />
-						<item col="1" row="2" for="estimate" type="value" expand="true" />
-						<item col="0" row="3" for="references" type="label" />
-						<item col="1" row="3" for="references" type="value" expand="true" />
+					<item type="table" cols="2" rows="5" expand="true">
+						<item col="0" row="0" for="location" type="label" />
+						<item col="1" row="0" for="location" type="value" expand="true" />
+						<item col="0" row="1" for="estimate" type="label" />
+						<item col="1" row="1" for="estimate" type="value" expand="true" />
+						<item col="0" row="2" for="website" type="label" />
+						<item col="1" row="2" for="website" type="value" expand="true" />
+						<item col="0" row="3" for="history" type="label" />
+						<item col="1" row="3" for="history" type="value" expand="true" />
+						<item col="0" row="4" for="references" type="label" />
+						<item col="1" row="4" for="references" type="value" expand="true" />
 					</item>
 				</item>
 				<item type="expander" title="Pictures">
