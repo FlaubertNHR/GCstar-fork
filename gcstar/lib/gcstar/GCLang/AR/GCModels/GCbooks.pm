@@ -52,8 +52,8 @@
         Format => 'الصيغة',
         Comments => 'تعليقات',
         Url => 'صفحة الإنترنت',
-        Translator => 'Translator',
-        Artist => 'Artist',
+		Translator => 'المترجم',
+        Artist => 'الرسّام',
 
         General => 'عام',
         Details => 'تفاصيل',

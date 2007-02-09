@@ -42,9 +42,9 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Where' => '���� �����',
-        'Default' => '���� Alexandria ���������',
-        'Specified' => '������ ������� �����',
+        'Where' => 'مكان البحث',
+        'Default' => 'مسار Alexandria الإفتراضي',
+        'Specified' => 'المسار المحدّد أدناه',
      );
 }
 

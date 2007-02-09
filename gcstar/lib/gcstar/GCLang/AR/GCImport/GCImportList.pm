@@ -42,12 +42,12 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => '����� �������',
-        'Plugin' => '���� ���� ��������',
-        'UseFirst' => '��� ��� �����',
-        'CommentAuto' => '���� ���� �������� ���� ������',
-        'CommentSite' => '���� ������: ',
-        'CommentTitle' => '�����: ',
+        'Name' => 'قائمة الأسماء',
+        'Plugin' => 'موقع سيتم إستعماله',
+        'UseFirst' => 'حدد أول نتيجة',
+        'CommentAuto' => 'عنصر سيتم إستيراده بشكل تلقائي',
+        'CommentSite' => 'موقع إنترنت: ',
+        'CommentTitle' => 'عنوان: ',
      );
 }
 

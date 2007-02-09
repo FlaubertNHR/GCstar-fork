@@ -42,7 +42,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'NotSupported' => '����� �� ���� ������ Tellico ',
+        'NotSupported' => 'الملف لا يدعم مجموعة Tellico ',
      );
 }
 

@@ -42,9 +42,9 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Header' => '����� ����� ������ �������',
-        'Separator' => '�������',
-        'Replacement' => '������� ������� ��',
+        'Header' => 'تضمين أسماء الحقول بالأعلى',
+        'Separator' => 'الفاصلة',
+        'Replacement' => 'إستبدال الفاصلة بـ',
      );
 }
 

@@ -42,8 +42,8 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Header' => '����� ����� �����',
-        'Separator' => '�������',
+        'Header' => 'تجاهل السطر الأول',
+        'Separator' => 'الفاصلة',
      );
 }
 

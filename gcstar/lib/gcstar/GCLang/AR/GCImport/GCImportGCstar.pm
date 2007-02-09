@@ -42,7 +42,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'CopyPictures' => '��� �����',
+        'CopyPictures' => 'نسخ الصور',
      );
 }
 

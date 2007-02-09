@@ -42,11 +42,11 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'ModelFile' => '��� ������',
-        'ModelText' => '�� ������',
-        'Models' => '���� ���� ��������',
-        'UseFile' => '������ �����',
-        'UseModel' => '������ ���� ����',
+        'ModelFile' => 'ملف القالب',
+        'ModelText' => 'نص القالب',
+        'Models' => 'قالب سيتم إستعماله',
+        'UseFile' => 'إستعمل الملف',
+        'UseModel' => 'إستعمل مربع النص',
      );
 }
 

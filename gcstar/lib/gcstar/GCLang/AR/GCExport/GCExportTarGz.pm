@@ -42,7 +42,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Info' => '����� �����: ',
+        'Info' => 'أرشفة للملف: ',
      );
 }
 
