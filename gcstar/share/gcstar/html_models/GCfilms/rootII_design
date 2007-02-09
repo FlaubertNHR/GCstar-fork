@@ -6,7 +6,7 @@
 	Template for HTML export of a GCfilms collection
 	------------------------------------------------------------------------------------------------ -->
 <head>
-	<meta content="text/html; charset=utf-8"  http-equiv="content-type">
+	<meta content="text/html; charset=UTF-8"  http-equiv="content-type">
 	<title>$$PAGETITLE$$</title>
 [JAVASCRIPT]
 	<script type="text/javascript" language="javascript1.2"><!--

@@ -5,7 +5,7 @@
   Template par Florent pour fred. Adapaté de  rootII.
 -->
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <title>$$PAGETITLE$$</title>
 <style type="text/css">
 body
