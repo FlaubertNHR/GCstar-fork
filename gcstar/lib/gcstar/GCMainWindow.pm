@@ -1495,6 +1495,7 @@ use Gtk2;
         my ($self, $file, $format, $withParams) = @_;
         
         $format ||= 'program';
+        my $command;
         # For image, we have an internal viewer
         if ($format eq 'image')
         {
@@ -1505,15 +1506,9 @@ use Gtk2;
             $self->{itemWindow}->showMe if $self->{itemWindow};
             return;
         }
-        
-        # For the other ones, we use external programs
-        my $command;
-        $command = $self->{options}->browser if $format eq 'url';
-        $command = $self->{options}->player if $format eq 'video';
-        $command = $self->{options}->audio if $format eq 'audio';
-        if ($^O =~ /win32/i)
+        elsif ($format eq 'program')
         {
-            if ($format eq 'program')
+           if ($^O =~ /win32/i)
             {
                 if ($withParams)
                 {
@@ -1527,26 +1522,52 @@ use Gtk2;
             }
             else
             {
+                $command = $file;
+            }
+        }
+        else
+        {
+            # For the other ones, we use external programs
+            if ($self->{options}->programs eq 'system')
+            {
+                $command = ($^O =~ /win32/i) ? ''
+                         : ($^O =~ /macos/i) ? '/usr/bin/open'
+                         :                     $ENV{GCS_SHARE_DIR}.'/helpers/xdg-open';
+            }
+            else
+            {
+                $command = $self->{options}->browser if $format eq 'url';
+                $command = $self->{options}->player if $format eq 'video';
+                $command = $self->{options}->audio if $format eq 'audio';
+            }
+
+            if ($^O =~ /win32/i)
+            {
                 $command = '"'.$command.'"';
                 $file =~ s/([^\\])"/$1\\"/g;
                 $command .= ' "'.$file.'"';
             }
-            system "start \"\" $command";
-        }
-        else
-        {
-            if ($format ne 'program')
+            else
             {
                 $file =~ s/([^\\])"/$1\\"/g;
                 #"
                 $command .= ' "'.$file.'"';
             }
-            else
-            {
-                $command = $file;
-            }
-            system "$command &";
+
         }
+        
+        # Finalize the command line
+        if ($^O =~ /win32/i)
+        {
+            $command = "start \"\" $command";
+        }
+        else
+        {
+            $command = "$command &";
+        }
+        
+        system "$command";
+        
     }
 
     sub sendBorrowerEmail

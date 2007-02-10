@@ -663,7 +663,12 @@ $hasAboutDialog = 0 if $@;
         my $picturesDirLabel = new GCLabel($parent->{lang}->{OptionsImages});
         $self->{properties}->{images} = new GCFile($self, $parent->{lang}->{OptionsImagesTitle}, 'select-folder');
         $table->attach($picturesDirLabel, 2, 3, 11, 12, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{images}, 3, 4, 11, 12, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
+        $table->attach($self->{properties}->{images}, 3, 4, 11, 12, ['expand', 'fill'], ['fill'], 0, 0);
+#
+#        $self->{labelPicturesWorkingDir} = new GCLabel($parent->{lang}->{OptionsPicturesWorkingDir});
+#        $table->attach($self->{labelPicturesWorkingDir}, 2, 4, 12, 13, 'fill', 'fill', 2*$GCUtils::margin, 0);
+#        $self->{labelPicturesFileBase} = new GCLabel($parent->{lang}->{OptionsPicturesFileBase});
+#        $table->attach($self->{labelPicturesFileBase}, 2, 4, 13, 14, 'fill', 'fill', 2*$GCUtils::margin, 0);
 
         $self->vbox->pack_start($table, 1, 1, 5);
         $self->vbox->show_all;

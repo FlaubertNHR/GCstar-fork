@@ -118,6 +118,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 print OPTIONS 'images='.$GCOptions::DEFAULT_IMG_DIR.'
 autosave=1
 noautoload=0
+programs=system
 browser=firefox
 player=mplayer
 audio=xmms
@@ -371,9 +372,23 @@ useTitleForPics=1
         
         $self->{expert}->set_active($self->{options}->expert);
 
-        $self->{browser}->setValue($self->{options}->browser);
-        $self->{player}->setValue($self->{options}->player);
-        $self->{audio}->setValue($self->{options}->audio);
+#        $self->{browser}->setValue($self->{options}->browser);
+#        $self->{player}->setValue($self->{options}->player);
+#        $self->{audio}->setValue($self->{options}->audio);
+
+        if ($self->{options}->programs eq 'system')
+        {
+            $self->{systemPrograms}->set_active(1);
+        }
+        else
+        {
+            $self->{userPrograms}->set_active(1);
+        }
+        $self->{defineProgramsButton}->lock($self->{systemPrograms}->get_active);
+        $self->{browser} = $self->{options}->browser;
+        $self->{player} = $self->{options}->player;
+        $self->{audio} = $self->{options}->audio;
+
         $self->{images}->setValue($self->{options}->images);
         $self->{confirm}->set_active($self->{options}->confirm);
         $self->{autosave}->set_active($self->{options}->autosave);
@@ -479,9 +494,9 @@ useTitleForPics=1
             $self->{toolbarPositionOption}->hide_all;
             $self->{status}->hide_all;
             # Pictures
-            $self->{labelImagesGroup}->hide_all;
-            $self->{labelImages}->hide_all;
-            $self->{images}->hide_all;
+#            $self->{labelImagesGroup}->hide_all;
+#            $self->{labelImages}->hide_all;
+#            $self->{images}->hide_all;
             $self->{picturesNameFormat}->hide_all;
             $self->{picturesNameAuto}->hide_all;
             $self->{picturesNameTitle}->hide_all;
@@ -528,9 +543,14 @@ useTitleForPics=1
         {
             $self->{options}->expert(($self->{expert}->get_active) ? 1 : 0);
 
-            $self->{options}->browser($self->{browser}->getValue);
-            $self->{options}->player($self->{player}->getValue);
-            $self->{options}->audio($self->{audio}->getValue);
+#            $self->{options}->browser($self->{browser}->getValue);
+#            $self->{options}->player($self->{player}->getValue);
+#            $self->{options}->audio($self->{audio}->getValue);
+            $self->{options}->programs(($self->{systemPrograms}->get_active) ? 'system' : 'user');
+            $self->{options}->browser($self->{browser});
+            $self->{options}->player($self->{player});
+            $self->{options}->audio($self->{audio});
+
             $self->{options}->images($self->{images}->getValue);
             $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
             $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
@@ -790,9 +810,10 @@ useTitleForPics=1
         $tableDisplay->attach($self->{viewOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);
 
         $self->{hboxImages} = new Gtk2::HBox(0,0);
-        $self->{imagesOptionsDialog} = new GCImagesOptionsDialog($self);
         $self->{imagesButton} = new Gtk2::Button($parent->{lang}->{ImagesOptionsButton});
         $self->{imagesButton}->signal_connect('clicked', sub {
+            $self->{imagesOptionsDialog} = new GCImagesOptionsDialog($self)
+                if ! $self->{imagesOptionsDialog};
             $self->{imagesOptionsDialog}->show;
         });
         $self->{hboxImages}->pack_start($self->{imagesButton}, 0, 0, 0);
@@ -888,55 +909,61 @@ useTitleForPics=1
         #################
         my $vboxPath = new Gtk2::VBox(0,0);
 
-        my $tablePath = new Gtk2::Table(11, 4, 0);
+        my $tablePath = new Gtk2::Table(13, 4, 0);
         $tablePath->set_row_spacings($GCUtils::halfMargin);
         $tablePath->set_col_spacings($GCUtils::margin);
         $tablePath->set_border_width($GCUtils::margin);
 
         my $labelProgramsGroup = new GCHeaderLabel($parent->{lang}->{OptionsPathProgramsGroup});
         $tablePath->attach($labelProgramsGroup, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
-        my $labelBrowser = new GCLabel($parent->{lang}->{OptionsBrowser});
-        $tablePath->attach($labelBrowser, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
-        $self->{browser} = new GCFile($self, $self->{parent}->{lang}->{OptionsProgramTitle});
-        $self->{browser}->setWidth(40);
-        $tablePath->attach($self->{browser}, 3, 4, 1, 2, ['expand', 'fill'], 'fill', 0, 0);
-
-        my $labelPlayer = new GCLabel($parent->{lang}->{OptionsPlayer});
-        $tablePath->attach($labelPlayer, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
-        $self->{player} = new GCFile($self, $self->{parent}->{lang}->{OptionsProgramTitle});
-        $self->{player}->setWidth(40);
-        $tablePath->attach($self->{player}, 3, 4, 2, 3, ['expand', 'fill'], 'fill', 0, 0);
-
-        my $labelAudio = new GCLabel($parent->{lang}->{OptionsAudio});
-        $tablePath->attach($labelAudio, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
-        $self->{audio} = new GCFile($self, $self->{parent}->{lang}->{OptionsProgramTitle});
-        $self->{audio}->setWidth(40);
-        $tablePath->attach($self->{audio}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);
+        
+        $self->{systemPrograms} = new Gtk2::RadioButton(undef, $parent->{lang}->{OptionsProgramsSystem});
+        $tablePath->attach($self->{systemPrograms}, 2, 4, 1, 2, 'fill', 'fill', 0, 0);
+        $self->{programTypeGroup} = $self->{systemPrograms}->get_group;
+        $self->{userPrograms} = new Gtk2::RadioButton($self->{programTypeGroup}, $parent->{lang}->{OptionsProgramsUser});
+        $tablePath->attach($self->{userPrograms}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
+        $self->{defineProgramsButton} = new GCButton($parent->{lang}->{OptionsProgramsSet});
+        $self->{defineProgramsButton}->signal_connect('clicked' => sub {
+            $self->{programsDialog} = new GCProgramsOptionsDialog($self)
+                if ! $self->{programsDialog};
+            $self->{programsDialog}->show;
+        });
+        my $hboxDefinePrograms = new Gtk2::HBox(0,0);
+        $hboxDefinePrograms->pack_start($self->{defineProgramsButton}, 0, 0, 0);
+        $tablePath->attach($hboxDefinePrograms, 3, 4, 2, 3, 'fill', [], 2*$GCUtils::margin, 0);
+        $self->{userPrograms}->signal_connect('toggled' => sub {
+            $self->{defineProgramsButton}->lock(! $self->{userPrograms}->get_active);
+        });
 
         $self->{labelImagesGroup} = new GCHeaderLabel($parent->{lang}->{OptionsPathImagesGroup});
-        $tablePath->attach($self->{labelImagesGroup}, 0, 4, 5, 6, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{labelImagesGroup}, 0, 4, 4, 5, 'fill', 'fill', 0, 0);
         $self->{labelImages} = new GCLabel($parent->{lang}->{OptionsImages});
-        $tablePath->attach($self->{labelImages}, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{labelImages}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
         $self->{images} = new GCFile($self,
                                      $self->{parent}->{lang}->{OptionsImagesTitle},
                                      'select-folder',
                                      0,
                                      $GCOptions::DEFAULT_IMG_DIR);
         $self->{images}->setWidth(40);
-        $tablePath->attach($self->{images}, 3, 4, 6, 7, ['expand', 'fill'], 'fill', 0, 0);
+        $tablePath->attach($self->{images}, 3, 4, 5, 6, ['expand', 'fill'], 'fill', 0, 0);
 	
+        $self->{labelPicturesWorkingDir} = new GCLabel($parent->{lang}->{OptionsPicturesWorkingDir});
+        $tablePath->attach($self->{labelPicturesWorkingDir}, 2, 4, 6, 7, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $self->{labelPicturesFileBase} = new GCLabel($parent->{lang}->{OptionsPicturesFileBase});
+        $tablePath->attach($self->{labelPicturesFileBase}, 2, 4, 7, 8, 'fill', 'fill', 2*$GCUtils::margin, 0);
+
         $self->{picturesNameFormat} = new GCLabel($parent->{lang}->{OptionsPicturesFormat});
-        $tablePath->attach($self->{picturesNameFormat}, 2, 4, 7, 8, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{picturesNameFormat}, 2, 4, 9, 10, 'fill', 'fill', 0, 0);
         $self->{picturesNameAuto} = new Gtk2::RadioButton(undef, $parent->{lang}->{OptionsPicturesFormatInternal});
-        $tablePath->attach($self->{picturesNameAuto}, 2, 4, 8, 9, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $tablePath->attach($self->{picturesNameAuto}, 2, 4, 10, 11, 'fill', 'fill', 2*$GCUtils::margin, 0);
         $self->{picturesNameGroup} = $self->{picturesNameAuto}->get_group;
         $self->{picturesNameTitle} = new Gtk2::RadioButton($self->{picturesNameGroup}, $parent->{lang}->{OptionsPicturesFormatTitle});
-        $tablePath->attach($self->{picturesNameTitle}, 2, 4, 9, 10, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $tablePath->attach($self->{picturesNameTitle}, 2, 4, 11, 12, 'fill', 'fill', 2*$GCUtils::margin, 0);
 
         $self->{useRelativePaths} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseRelativePaths});
         $self->{useRelativePaths}->set_active($options->useRelativePaths);
         $self->{useRelativePaths}->set_active(0) if (! $options->exists('useRelativePaths'));
-        $tablePath->attach($self->{useRelativePaths}, 2, 4, 10, 11, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{useRelativePaths}, 2, 4, 12, 13, 'fill', 'fill', 0, 0);
 
         $vboxPath->pack_start($tablePath, 0, 0, 0);
 
@@ -1118,7 +1145,7 @@ useTitleForPics=1
 
         $self->{expert} = new Gtk2::CheckButton('Expert Mode');
         $self->{expert}->signal_connect('toggled' => sub {
-	    $self->show_all;
+            $self->show_all;
         });
         $self->{expert}->set_border_width($GCUtils::margin);
         $self->vbox->pack_start($self->{expert}, 1, 1, 0);
@@ -1425,6 +1452,82 @@ useTitleForPics=1
 
         $self->set_default_size(-1,480);
 
+        return $self;
+    }
+}
+
+{
+    # Class used to let user select program to run
+    package GCProgramsOptionsDialog;
+    use base "GCModalDialog";
+    
+    sub initValues
+    {
+        my $self = shift;
+        
+        foreach (@{$self->{programs}})
+        {
+            $self->{paths}->{$_}->setValue($self->{parent}->{$_});
+        }
+    }
+    
+    sub saveValues
+    {
+        my $self = shift;
+        
+        foreach (@{$self->{programs}})
+        {
+            $self->{parent}->{$_} = $self->{paths}->{$_}->getValue;
+        }
+    }
+    
+    sub show
+    {
+        my $self = shift;
+
+        $self->initValues;
+        
+        $self->show_all;
+        my $code = $self->run;
+        if ($code eq 'ok')
+        {
+            $self->saveValues;
+        }
+        $self->hide;
+    }
+    
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+
+        my $self  = $class->SUPER::new($parent,
+                                       $parent->{lang}->{OptionsProgramsSet},
+                                      );
+
+        $self->{programs} = ['browser', 'player', 'audio'];
+
+        my $tablePath = new Gtk2::Table(scalar @{$self->{programs}}, 2);
+        $tablePath->set_row_spacings($GCUtils::halfMargin);
+        $tablePath->set_col_spacings($GCUtils::margin);
+        $tablePath->set_border_width($GCUtils::margin);
+
+        my $line = 0;
+        foreach my $program(@{$self->{programs}})
+        {
+            my $label = new GCLabel($parent->{lang}->{'Options'.ucfirst($program)});
+            $tablePath->attach($label, 0, 1, $line, $line + 1, 'fill', 'fill', 0, 0);
+            $self->{paths}->{$program} = new GCFile($parent, $parent->{lang}->{OptionsProgramTitle});
+            $self->{paths}->{$program}->setWidth(40);
+            $tablePath->attach($self->{paths}->{$program}, 1, 2, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+            $line++;
+        }
+
+        $tablePath->show_all;
+
+        $self->vbox->pack_start($tablePath,1,1,0);
+
+        bless ($self, $class);
         return $self;
     }
 }
