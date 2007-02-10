@@ -12,7 +12,7 @@ https://gna.org/projects/gcstar/
 
 	* Nouveau modules de récuperation de données depuis des
 	  sites Internet. Tous ont été écrits par TPF.
-		Livres : Adlibris (FI, SV), Casadelibro (ES)
+		Livres : Adlibris (FI, SV), Casadelibro (ES), Fnac (FR)
 		Jeux vidéos : Alapage (FR), Amazon (US, DE, FR, UK)
 
 	* Nouveau type de champ pour les collections utilisateurs :
