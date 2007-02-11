@@ -1,10 +1,18 @@
-Les numéros de tâche et d'anomalies correspondent à ceux présents
-sur la page du projet sur Gna! :
-https://gna.org/projects/gcstar/
+La documentation a été transféré vers un wiki:
+
+	http://wiki.gcstar.org/fr/
 
 1.1.0
 
+	* Au lieu de définir plusieurs applications externes (pour
+	  les pages web, les fichiers vidéo ou audio), il est
+	  possible d'utiliser les réglages du système. Cela fonctionne
+	  pour tous les Unix (dont GNU/Linux) qui utilise XFCE, Gnome
+	  ou KDE, et aussi pour MacOS X et Microsoft Windows.
+
 	* Collections numismatiques ajoutée grâce à szdavid.
+	  Elles peuvent être importées et exportées
+	  depuis/vers Tellico.
 
 	* Traduction catalane ajoutée grâce à Ponç J. Llaneras
 
@@ -14,6 +22,19 @@ https://gna.org/projects/gcstar/
 	  sites Internet. Tous ont été écrits par TPF.
 		Livres : Adlibris (FI, SV), Casadelibro (ES), Fnac (FR)
 		Jeux vidéos : Alapage (FR), Amazon (US, DE, FR, UK)
+
+	* Le répertoire utilisé pour stocker les images peut être
+	  spécifique à une collection. Il est défini dans les
+	  propriétés de la collection (Menu Fichier > Propriétés)
+
+	* Le chemin du répertoire utilisé pour stocker les images
+	  peut contenir des chaînes spéciales :
+		- %WORKING_DIR% ou . sera remplacé par le répertoire de
+			la collection (seulement utilisable en début)
+		- %FILE_BASE% sera remplacé par le fichier contenant
+			la collection sans son suffixe (.gcs)',
+	  La valeur par défaut (qui peut être restorée) est à présent :
+			./%FILE_BASE%_pictures/
 
 	* Nouveau type de champ pour les collections utilisateurs :
 	  "Dépendant d'autres champs". Son contenu sera généré à
@@ -55,6 +76,10 @@ https://gna.org/projects/gcstar/
 
 
 --------------------------------------------------------------------
+
+Les numéros de tâche et d'anomalies correspondent à ceux présents
+sur la page du projet sur Gna! :
+https://gna.org/projects/gcstar/
 
 1.0.0
 

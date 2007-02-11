@@ -1,9 +1,17 @@
-Task and bugs number refer to items on Gna! project page:
-https://gna.org/projects/gcstar/
+Documentation has been migrated to a wiki:
+
+	http://wiki.gcstar.org/en/
 
 1.1.0
 
+	* Instead of specifying many external applications (for web
+	  pages, video and audio files), you may use the settings
+	  defined by the system. It works for any Unix (including
+	  GNU/Linux) using XFCE, Gnome or KDE) and also for MacOS X and
+	  for Microsoft Windows.
+
 	* Numismatic collections added thanks to szdavid.
+	  They could be imported and exported from/to Tellico.
 
 	* Catala translation added thanks to Ponç J. Llaneras.
 
@@ -13,6 +21,19 @@ https://gna.org/projects/gcstar/
 	  are made by TPF.
 		Books: Adlibris (FI, SV), Casadelibro (ES), Fnac (FR)
 		Video games: Alapage (FR), Amazon (US, DE, FR, UK)
+
+	* The directory used to store pictures could be specific to a
+	  collection. It's defined in the collection properties
+	  (File menu > Properties)
+
+	* Path of directory used to store pictures could contain some
+	  special text.
+		- %WORKING_DIR% or . will be replaced with collection directory
+			(use only on beginning of path)
+		- %FILE_BASE% will be replaced by collection file name
+			without suffix (.gcs)
+	  Default value (that could be restored) is now:
+			./%FILE_BASE%_pictures/
 
 	* A new type of field is available for user-defined
 	  collections: "Dependant on other fields". It will be generated
@@ -47,7 +68,14 @@ https://gna.org/projects/gcstar/
 
 	* Number of items was not updated when an item was removed.
 
+	* Windows installation program doesn't install dependencies.
+	  More information here:
+		http://wiki.gcstar.org/en/install_windows
+
 --------------------------------------------------------------------
+
+Task and bugs number refer to items on Gna! project page:
+https://gna.org/projects/gcstar/
 
 1.0.0
 
