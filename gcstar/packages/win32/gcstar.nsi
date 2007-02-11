@@ -3,7 +3,7 @@
 
 ; Helper defines
 !define PRODUCT_NAME "GCstar"
-!define PRODUCT_VERSION "1.0.0"
+!define PRODUCT_VERSION "1.1.0"
 !define PRODUCT_PUBLISHER "Tian"
 !define PRODUCT_WEB_SITE "http://www.gcstar.org/"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\${PRODUCT_NAME}"
@@ -11,8 +11,7 @@
 !define PRODUCT_UNINST_ROOT_KEY "HKLM"
 !define PRODUCT_STARTMENU_REGVAL "NSIS:StartMenuDir"
 ;Check current version on http://www.activestate.com/Products/Download/Download.plex?id=ActivePerl
-;!define PERL_VERSION "5.8.7.813-MSWin32-x86-148120"
-!define PERL_VERSION "5.8.8.819-MSWin32-x86-267479"
+;!define PERL_VERSION "5.8.8.819-MSWin32-x86-267479"
 
 ; MUI 1.67 compatible ------
 !include "MUI.nsh"
@@ -113,16 +112,14 @@ Function .onInit
   MessageBox MB_OK|MB_ICONEXCLAMATION "$(PRE_MULTIPLE)"
   Abort
 
-  ReadRegStr $0 HKLM "Software\Perl" BinDir
-  StrCmp $0 "" NoPerl
-    SectionSetFlags 2 16
-    SectionSetInstTypes 2 0
-    ;SectionSetText 2 ""
-    Goto TestRemove
+;  ReadRegStr $0 HKLM "Software\Perl" BinDir
+;  StrCmp $0 "" NoPerl
+;    SectionSetFlags 2 16
+;    SectionSetInstTypes 2 0
+;    Goto TestRemove
 
-  NoPerl:
-    ;SectionSetInstTypes 2 7
-    SectionSetFlags 2 25
+;  NoPerl:
+;    SectionSetFlags 2 25
   
   TestRemove:
     ReadRegStr $R0 HKLM \
@@ -150,127 +147,123 @@ Section "$(SEC_UN)" SEC01
  NoRemove:
 SectionEnd
 
-SectionGroup  "$(SEC_DEPENDENCIES)" GroupSec00
-
-Section "!$(SEC_ACTIVEPERL)" SEC00
-  SectionIn 1 2 3 RO
-  ReadRegStr $0 HKLM "Software\Perl" BinDir
-  StrCmp $0 "" 0 GotPerl
-    call ConnectInternet
-    NSISdl::download \
-      /TRANSLATE "$(DOWNLOAD_DOWNLOADING)" \
-                 "$(DOWNLOAD_CONNECTING)" \
-                 "$(DOWNLOAD_SECOND)" \
-                 "$(DOWNLOAD_MINUTE)" \
-                 "$(DOWNLOAD_HOUR)" \
-                 "$(DOWNLOAD_PLURAL)" \
-                 "$(DOWNLOAD_PROGRESS)" \
-                 "$(DOWNLOAD_REMAINING)" \
-      "http://downloads.activestate.com/ActivePerl/Windows/5.8/ActivePerl-${PERL_VERSION}.msi" \
-      "$TEMP\perl-installer.msi"
-    Pop $R0 ;Get the return value
-    StrCmp $R0 "success" 0 +3  
-    ExecWait 'msiexec /i $TEMP\perl-installer.msi'
-    IfErrors 0 +6
-      Delete $TEMP\perl-installer.msi
-      MessageBox MB_YESNO|MB_ICONEXCLAMATION "$(PERL_INSTALLERROR)" IDNO +2
-      ExecShell open http://www.activestate.com/Products/ActivePerl/
-      Abort
-
-    Delete $TEMP\perl-installer.msi
-  GotPerl:
-SectionEnd
-
-SectionGroup "GTK-Perl" GroupSec01
-
-Section "$(SEC_LIB)" SEC03
-  SectionIn 1 3
-  SetOutPath "$INSTDIR\usr"
-  SetOverwrite try
-  File /r "usr\*"
-  Push $4
-  Call IsNT
-  Pop $1
-  StrCmp $1 0 SkipProfileSelection
-  ;Call select_NT_profile
-  ;Pop  $4
-  StrCpy $4 "all"
- SkipProfileSelection:
-  ;Push "$INSTDIR\usr\lib"
-  ;Call AddToPath
-  Push "$INSTDIR\usr\bin"
-  Call AddToPath
-  Pop $4
-SectionEnd
-
-Section "$(SEC_PPM)" SEC04
-  SectionIn 1 3
-  SetOutPath "$TEMP"
-  SetOverwrite on
-  File "gtk-perl\*"
-
-  ;  Shorten because of windows limitation to length of command line arguments
-  ; $w  = perl binaries location
-  ; $p  = ppm executable
-  ; $v  = ppm version
-  ; $f  = Gtk2 tarball file
-  ; $n  = New Gtk2 version
-  ; $i  = Installed Gtk2 version
-  ; $r  = Repo number
-  ; $q  = ppm query result
-
-  ReadRegStr $0 HKLM "Software\Perl" BinDir
-  ExecWait "$0 -e $\" $$| = 1; ($$w='$0')=~s/perl.exe//; $$p=$$w.'ppm';\
-	$$ENV{PATH}=$$w.';'.$$ENV{PATH};\
-	print '$(PERL_VERIFYING)$\n';\
-	($$v = `$$p version`)=~s/ppm ([.0-9]+).*/$$1/ms;\
-    $$f=(glob 'Gtk2*.tgz')[0];\
-    ($$n=$$f)=~s/.*?Gtk2-([0-9.]*)\.tgz/$$1/;\
-    $$ENV{COLUMNS}='80'; $$ENV{LINES}='10';\
-	($$q=`$$p query Gtk2`);\
-	if ($$v>=4) {\
-		($$r = `$$p repo add . GCdir`) =~ s|.*?Repo (.*) added.*|$$1|;\
-        $$i=$$1 if $$q=~/\W\s*([0-9.]+)\s*\W/m;\
-	} else {\
-	   `$$p repository add GCdir .`;\
-        $$i=$$1 if $$q=~/\[([0-9.]+)\]/;\
-	}\
-	if (!$$i)\
-	{\
-		print '$(PERL_INSTALLING) ExtUtils-Depends$\n';\
-		`$$p install ExtUtils-Depends.ppd`;\
-		print '$(PERL_INSTALLING) ExtUtils-PkgConfig$\n';\
-		`$$p install ExtUtils-PkgConfig.ppd`;\
-		print '$(PERL_INSTALLING) Glib$\n';\
-		`$$p install Glib.ppd`;\
-		print '$(PERL_INSTALLING) Gtk2$\n';\
-		`$$p install Gtk2.ppd`;\
-	}\
-	elsif ($$i ne $$n)\
-	{\
-		print '$(PERL_UPDATING) Gtk2. $(PERL_WAIT)$\n';\
-		`$$p install Gtk2.ppd -force`;\
-	}\
-	if ($$v>=4) {`$$p repo delete $$r`}\
-	else {`$$p repository delete GCdir`;}\
-	exit 0\
-  $\"" $1
-  
-  StrCmp $1 0 "" Failed
-  Delete "$TEMP\ExtUtils-Depends*"
-  Delete "$TEMP\ExtUtils-PkgConfig*"
-  Delete "$TEMP\Glib*"
-  Delete "$TEMP\Gtk2*"
-  Return
-  
-  Failed:
-  MessageBox MB_OK|MB_ICONSTOP "Installation failed. Please install \
-Gtk-Perl manually and run this installer again."
-  Abort
-SectionEnd
-
-SectionGroupEnd
-SectionGroupEnd
+;SectionGroup  "$(SEC_DEPENDENCIES)" GroupSec00
+;
+;Section "!$(SEC_ACTIVEPERL)" SEC00
+;  SectionIn 1 2 3 RO
+;  ReadRegStr $0 HKLM "Software\Perl" BinDir
+;  StrCmp $0 "" 0 GotPerl
+;    call ConnectInternet
+;    NSISdl::download \
+;      /TRANSLATE "$(DOWNLOAD_DOWNLOADING)" \
+;                 "$(DOWNLOAD_CONNECTING)" \
+;                 "$(DOWNLOAD_SECOND)" \
+;                 "$(DOWNLOAD_MINUTE)" \
+;                 "$(DOWNLOAD_HOUR)" \
+;                 "$(DOWNLOAD_PLURAL)" \
+;                 "$(DOWNLOAD_PROGRESS)" \
+;                 "$(DOWNLOAD_REMAINING)" \
+;      "http://downloads.activestate.com/ActivePerl/Windows/5.8/ActivePerl-${PERL_VERSION}.msi" \
+;      "$TEMP\perl-installer.msi"
+;    Pop $R0 ;Get the return value
+;    StrCmp $R0 "success" 0 +3  
+;    ExecWait 'msiexec /i $TEMP\perl-installer.msi'
+;    IfErrors 0 +6
+;      Delete $TEMP\perl-installer.msi
+;      MessageBox MB_YESNO|MB_ICONEXCLAMATION "$(PERL_INSTALLERROR)" IDNO +2
+;      ExecShell open http://www.activestate.com/Products/ActivePerl/
+;      Abort
+;
+;    Delete $TEMP\perl-installer.msi
+;  GotPerl:
+;SectionEnd
+;
+;SectionGroup "GTK-Perl" GroupSec01
+;
+;Section "$(SEC_LIB)" SEC03
+;  SectionIn 1 3
+;  SetOutPath "$INSTDIR\usr"
+;  SetOverwrite try
+;  File /r "usr\*"
+;  Push $4
+;  Call IsNT
+;  Pop $1
+;  StrCmp $1 0 SkipProfileSelection
+;  StrCpy $4 "all"
+; SkipProfileSelection:
+;  Push "$INSTDIR\usr\bin"
+;  Call AddToPath
+;  Pop $4
+;SectionEnd
+;
+;Section "$(SEC_PPM)" SEC04
+;  SectionIn 1 3
+;  SetOutPath "$TEMP"
+;  SetOverwrite on
+;  File "gtk-perl\*"
+;
+;  ;  Shorten because of windows limitation to length of command line arguments
+;  ; $w  = perl binaries location
+;  ; $p  = ppm executable
+;  ; $v  = ppm version
+;  ; $f  = Gtk2 tarball file
+;  ; $n  = New Gtk2 version
+;  ; $i  = Installed Gtk2 version
+;  ; $r  = Repo number
+;  ; $q  = ppm query result
+;
+;  ReadRegStr $0 HKLM "Software\Perl" BinDir
+;  ExecWait "$0 -e $\" $$| = 1; ($$w='$0')=~s/perl.exe//; $$p=$$w.'ppm';\
+;	$$ENV{PATH}=$$w.';'.$$ENV{PATH};\
+;	print '$(PERL_VERIFYING)$\n';\
+;	($$v = `$$p version`)=~s/ppm ([.0-9]+).*/$$1/ms;\
+;    $$f=(glob 'Gtk2*.tgz')[0];\
+;    ($$n=$$f)=~s/.*?Gtk2-([0-9.]*)\.tgz/$$1/;\
+;    $$ENV{COLUMNS}='80'; $$ENV{LINES}='10';\
+;	($$q=`$$p query Gtk2`);\
+;	if ($$v>=4) {\
+;		($$r = `$$p repo add . GCdir`) =~ s|.*?Repo (.*) added.*|$$1|;\
+;        $$i=$$1 if $$q=~/\W\s*([0-9.]+)\s*\W/m;\
+;	} else {\
+;	   `$$p repository add GCdir .`;\
+;        $$i=$$1 if $$q=~/\[([0-9.]+)\]/;\
+;	}\
+;	if (!$$i)\
+;	{\
+;		print '$(PERL_INSTALLING) ExtUtils-Depends$\n';\
+;		`$$p install ExtUtils-Depends.ppd`;\
+;		print '$(PERL_INSTALLING) ExtUtils-PkgConfig$\n';\
+;		`$$p install ExtUtils-PkgConfig.ppd`;\
+;		print '$(PERL_INSTALLING) Glib$\n';\
+;		`$$p install Glib.ppd`;\
+;		print '$(PERL_INSTALLING) Gtk2$\n';\
+;		`$$p install Gtk2.ppd`;\
+;	}\
+;	elsif ($$i ne $$n)\
+;	{\
+;		print '$(PERL_UPDATING) Gtk2. $(PERL_WAIT)$\n';\
+;		`$$p install Gtk2.ppd -force`;\
+;	}\
+;	if ($$v>=4) {`$$p repo delete $$r`}\
+;	else {`$$p repository delete GCdir`;}\
+;	exit 0\
+;  $\"" $1
+;  
+;  StrCmp $1 0 "" Failed
+;  Delete "$TEMP\ExtUtils-Depends*"
+;  Delete "$TEMP\ExtUtils-PkgConfig*"
+;  Delete "$TEMP\Glib*"
+;  Delete "$TEMP\Gtk2*"
+;  Return
+;  
+;  Failed:
+;  MessageBox MB_OK|MB_ICONSTOP "Installation failed. Please install \
+;Gtk-Perl manually and run this installer again."
+;  Abort
+;SectionEnd
+;
+;SectionGroupEnd
+;SectionGroupEnd
 
 Section "!GCstar" SEC02
   SectionIn 1 2 3 RO
@@ -342,11 +335,11 @@ SectionEnd
 
 ; Section descriptions
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${GroupSec00} "$(DESC_DEPENDENCIES)"
-  !insertmacro MUI_DESCRIPTION_TEXT ${SEC00} "$(DESC_ACTIVEPERL)"
-  !insertmacro MUI_DESCRIPTION_TEXT ${GroupSec01} "$(DESC_GTKPERL)"
-  !insertmacro MUI_DESCRIPTION_TEXT ${SEC03} "$(DESC_GTK)"
-  !insertmacro MUI_DESCRIPTION_TEXT ${SEC04} "$(DESC_PERL)"
+;  !insertmacro MUI_DESCRIPTION_TEXT ${GroupSec00} "$(DESC_DEPENDENCIES)"
+;  !insertmacro MUI_DESCRIPTION_TEXT ${SEC00} "$(DESC_ACTIVEPERL)"
+;  !insertmacro MUI_DESCRIPTION_TEXT ${GroupSec01} "$(DESC_GTKPERL)"
+;  !insertmacro MUI_DESCRIPTION_TEXT ${SEC03} "$(DESC_GTK)"
+;  !insertmacro MUI_DESCRIPTION_TEXT ${SEC04} "$(DESC_PERL)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC01} "$(DESC_UN)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC02} "$(DESC_APP)"
   !insertmacro MUI_DESCRIPTION_TEXT ${GroupSec02} "$(DESC_ICONS)"
@@ -375,11 +368,12 @@ Section Uninstall
   
   !insertmacro MUI_STARTMENU_GETFOLDER "Application" $ICONS_GROUP
 
-  Delete "$SMPROGRAMS\$ICONS_GROUP\Uninstall.lnk"
-  Delete "$SMPROGRAMS\$ICONS_GROUP\Website.lnk"
-  Delete "$DESKTOP\GCstar.lnk"
-  Delete "$QUICKLAUNCH\GCstar.lnk"
-  Delete "$SMPROGRAMS\$ICONS_GROUP\GCstar.lnk"
+  Delete "$DESKTOP\$(LINK_APPLICATION).lnk"
+  Delete "$QUICKLAUNCH\$(LINK_APPLICATION).lnk"
+  Delete "$SMPROGRAMS\$ICONS_GROUP\$(LINK_APPLICATION).lnk"
+  Delete "$SMPROGRAMS\$ICONS_GROUP\$(LINK_UPDATE).lnk"
+  Delete "$SMPROGRAMS\$ICONS_GROUP\$(LINK_SITE).lnk"
+  Delete "$SMPROGRAMS\$ICONS_GROUP\$(LINK_REMOVE).lnk"
   RMDir "$SMPROGRAMS\$ICONS_GROUP"
 
   RMDir /r "$INSTDIR\bin"
