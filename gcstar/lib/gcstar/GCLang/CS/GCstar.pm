@@ -315,6 +315,7 @@ http://le-spektre.org',
         'OptionsPicturesFormatTitle' => 'Titul nebo název asociované položky',
         'OptionsPicturesWorkingDir' => '%WORKING_DIR% or . will be replaced with collection directory (use only on beginning of path)',
         'OptionsPicturesFileBase' => '%FILE_BASE% will be replaced by collection file name without suffix (.gcs)',
+        'OptionsPicturesWorkingDirError' => '%WORKING_DIR% could only be used on the beginning of the path for pictures',
         'OptionsConfigureMailers' => 'Nastavení e-mailových programů',
 
         'ImagesOptionsButton' => 'Nastavení',

@@ -335,6 +335,7 @@ hali83@cec.sy',
         'OptionsPicturesFormatTitle' => 'عنوان أو اسم العنصر المرتبط',
         'OptionsPicturesWorkingDir' => '%WORKING_DIR% or . will be replaced with collection directory (use only on beginning of path)',
         'OptionsPicturesFileBase' => '%FILE_BASE% will be replaced by collection file name without suffix (.gcs)',
+        'OptionsPicturesWorkingDirError' => '%WORKING_DIR% could only be used on the beginning of the path for pictures',
         'OptionsConfigureMailers' => 'تهيئة برامج البريد الإلكتروني',
 
         'ImagesOptionsButton' => 'إعدادات',

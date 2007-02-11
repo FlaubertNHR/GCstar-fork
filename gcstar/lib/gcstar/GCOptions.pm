@@ -465,6 +465,154 @@ useTitleForPics=1
         $self->{orderBy} = $self->{model}->{preferences}->orderBy;
     }
     
+    sub saveValues
+    {
+        my $self = shift;
+        
+        $self->{options}->expert(($self->{expert}->get_active) ? 1 : 0);
+
+#        $self->{options}->browser($self->{browser}->getValue);
+#        $self->{options}->player($self->{player}->getValue);
+#        $self->{options}->audio($self->{audio}->getValue);
+        $self->{options}->programs(($self->{systemPrograms}->get_active) ? 'system' : 'user');
+        $self->{options}->browser($self->{browser});
+        $self->{options}->player($self->{player});
+        $self->{options}->audio($self->{audio});
+
+        $self->{options}->images($self->{images}->getValue);
+        $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
+        $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
+        $self->{options}->noautoload(($self->{autoload}->get_active) ? 0 : 1);
+        $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
+        $self->{options}->splash(($self->{splash}->get_active) ? 1 : 0);
+        $self->{options}->useRelativePaths(($self->{useRelativePaths}->get_active) ? 1 : 0);
+        $self->{options}->useTitleForPics(($self->{picturesNameTitle}->get_active) ? 1 : 0);
+        $self->{options}->transform(($self->{transform}->get_active) ? 1 : 0);
+        $self->{options}->articles($self->{articles}->get_text);
+
+            if ($self->{proxycb}->get_active)
+        {
+            $self->{options}->proxy($self->{proxyurl}->get_text);
+        }
+        else
+        {
+            $self->{options}->proxy('');
+        }
+
+            $self->{options}->lang($self->{langOption}->getValue);
+        $self->{options}->style($self->{styleOption}->getValue);
+        $self->{model}->{preferences}->layout($self->{layoutOption}->getValue);
+        $self->{options}->panelStyle($self->{panelStyleOption}->getValue);
+        $self->{options}->toolbar($self->{toolbarOption}->getValue);
+        $self->{options}->toolbarPosition($self->{toolbarPositionOption}->getValue);
+
+            my $currentView = $self->{options}->view;
+        $self->{options}->view($self->{viewOption}->getValue);
+        
+        my $currentColumns = $self->{options}->columns;
+        my $currentImgSize = $self->{options}->listImgSize;
+        my $currentImgSkin = $self->{options}->listImgSkin;
+        my $currentBg = $self->{options}->listBgColor;
+        my $currentFg = $self->{options}->listFgColor;
+        my $currentBgPicture = $self->{options}->listBgPicture;
+        my $currentDetails = $self->{model}->{preferences}->details;
+        my $currentGroupBy = $self->{model}->{preferences}->groupBy;
+        my $currentMasterType = $self->{model}->{preferences}->masterType;
+        my $currentOrderBy = $self->{model}->{preferences}->orderBy;
+        $self->{options}->columns($self->{columns});
+        $self->{options}->listImgSize($self->{listImgSize});
+        $self->{options}->listImgSkin($self->{listImgSkin});
+        $self->{options}->listBgColor($self->{mlbg});
+        $self->{options}->listFgColor($self->{mlfg});
+        $self->{options}->listBgPicture($self->{listBgPicture});
+        $self->{model}->{preferences}->details($self->{details});
+        $self->{model}->{preferences}->groupBy($self->{groupBy});
+        $self->{model}->{preferences}->masterType($self->{masterType});
+        $self->{model}->{preferences}->orderBy($self->{orderBy});
+        
+        if (
+             ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
+             ||
+             ($currentMasterType ne $self->{model}->{preferences}->masterType)
+             ||
+             ($currentOrderBy ne $self->{model}->{preferences}->orderBy)
+           )
+        {
+            $self->{parent}->{items}->setSerieFields;
+        }
+        
+        
+        if (
+             ($currentView != $self->{options}->view)
+             ||
+             (
+                ($self->{options}->view == 1)
+                &&
+                (
+                  ($currentColumns != $self->{options}->columns)
+                  ||
+                  ($currentImgSize ne $self->{options}->listImgSize)
+                  ||
+                  ($currentImgSkin ne $self->{options}->listImgSkin)
+                  ||
+                  ($currentBg ne $self->{options}->listBgColor)
+                  ||
+                  ($currentFg ne $self->{options}->listFgColor)
+                  ||
+                  ($currentBgPicture != $self->{options}->listBgPicture)
+                )
+             )
+             ||
+             (
+                ($self->{options}->view == 2)
+                &&
+                (
+                  ($currentImgSize ne $self->{options}->listImgSize)
+                  ||
+                  ($currentDetails ne $self->{model}->{preferences}->details)
+                  ||
+                  ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
+                  ||
+                  ($currentMasterType ne $self->{model}->{preferences}->masterType)
+                  ||
+                  ($currentOrderBy ne $self->{model}->{preferences}->orderBy)
+                )
+             )
+           )
+        {
+            $self->{parent}->setItemsList(0);
+        }
+
+            $self->{model}->{preferences}->plugin($self->{pluginOption}->getValue);
+   
+        $self->{options}->askImport(($self->{askImport}->get_active) ? 1 : 0);
+        $self->{options}->searchStop(($self->{searchStop}->get_active) ? 1 : 0);
+        #$self->{options}->alwaysOriginal(($self->{alwaysOriginal}->get_active) ? 1 : 0);
+
+            $self->{options}->mailer($self->{mailerOption}->getValue);
+        $self->{options}->smtp($self->{smtp}->get_text);
+        $self->{options}->from($self->{from}->get_text);
+
+            $self->{parent}->checkImagesDirectory(1);
+        $self->{options}->historysize($self->{historysize}->get_value);
+        $self->{parent}->{menubar}->{menuHistoryItem}->remove_submenu();
+        $self->{parent}->{menubar}->{menuHistory} = Gtk2::Menu->new();
+        $self->{parent}->{menubar}->addHistoryMenu();
+        
+        #$self->{model}->{preferences}->details($self->{details});
+        
+        $self->{options}->save;
+    }
+    
+    sub checkValues
+    {
+        my $self = shift;
+        
+        return $self->{parent}->{lang}->{OptionsPicturesWorkingDirError}
+            if $self->{images}->getValue =~ /.%WORKING_DIR%/;
+        return undef;
+    }
+    
     sub activateInternetOptions
     {
         my ($self, $value) = @_;
@@ -537,144 +685,29 @@ useTitleForPics=1
             if (($self->{model}->{preferences}->plugin ne 'multi')
              && ($self->{model}->{preferences}->plugin ne 'multiask'));
 
-        my $code = $self->run;
-        $self->hide;
-        if ($code eq 'ok')
+        while (1)
         {
-            $self->{options}->expert(($self->{expert}->get_active) ? 1 : 0);
-
-#            $self->{options}->browser($self->{browser}->getValue);
-#            $self->{options}->player($self->{player}->getValue);
-#            $self->{options}->audio($self->{audio}->getValue);
-            $self->{options}->programs(($self->{systemPrograms}->get_active) ? 'system' : 'user');
-            $self->{options}->browser($self->{browser});
-            $self->{options}->player($self->{player});
-            $self->{options}->audio($self->{audio});
-
-            $self->{options}->images($self->{images}->getValue);
-            $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
-            $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
-            $self->{options}->noautoload(($self->{autoload}->get_active) ? 0 : 1);
-            $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
-            $self->{options}->splash(($self->{splash}->get_active) ? 1 : 0);
-            $self->{options}->useRelativePaths(($self->{useRelativePaths}->get_active) ? 1 : 0);
-            $self->{options}->useTitleForPics(($self->{picturesNameTitle}->get_active) ? 1 : 0);
-            $self->{options}->transform(($self->{transform}->get_active) ? 1 : 0);
-            $self->{options}->articles($self->{articles}->get_text);
-
-            if ($self->{proxycb}->get_active)
+            my $code = $self->run;
+            last if $code ne 'ok';
+            my $errorMessage = $self->checkValues;
+            if (!$errorMessage)
             {
-                $self->{options}->proxy($self->{proxyurl}->get_text);
+                $self->saveValues;
+                last;
             }
             else
             {
-                $self->{options}->proxy('');
+                my  $dialog = Gtk2::MessageDialog->new_with_markup($self->{parent},
+                        [qw/modal destroy-with-parent/],
+                        'error',
+                        'ok',
+                        $errorMessage);
+                $dialog->run;
+                $dialog->destroy;
+                next;
             }
-
-            $self->{options}->lang($self->{langOption}->getValue);
-            $self->{options}->style($self->{styleOption}->getValue);
-            $self->{model}->{preferences}->layout($self->{layoutOption}->getValue);
-            $self->{options}->panelStyle($self->{panelStyleOption}->getValue);
-            $self->{options}->toolbar($self->{toolbarOption}->getValue);
-            $self->{options}->toolbarPosition($self->{toolbarPositionOption}->getValue);
-
-            my $currentView = $self->{options}->view;
-            $self->{options}->view($self->{viewOption}->getValue);
-            
-            my $currentColumns = $self->{options}->columns;
-            my $currentImgSize = $self->{options}->listImgSize;
-            my $currentImgSkin = $self->{options}->listImgSkin;
-            my $currentBg = $self->{options}->listBgColor;
-            my $currentFg = $self->{options}->listFgColor;
-            my $currentBgPicture = $self->{options}->listBgPicture;
-            my $currentDetails = $self->{model}->{preferences}->details;
-            my $currentGroupBy = $self->{model}->{preferences}->groupBy;
-            my $currentMasterType = $self->{model}->{preferences}->masterType;
-            my $currentOrderBy = $self->{model}->{preferences}->orderBy;
-            $self->{options}->columns($self->{columns});
-            $self->{options}->listImgSize($self->{listImgSize});
-            $self->{options}->listImgSkin($self->{listImgSkin});
-            $self->{options}->listBgColor($self->{mlbg});
-            $self->{options}->listFgColor($self->{mlfg});
-            $self->{options}->listBgPicture($self->{listBgPicture});
-            $self->{model}->{preferences}->details($self->{details});
-            $self->{model}->{preferences}->groupBy($self->{groupBy});
-            $self->{model}->{preferences}->masterType($self->{masterType});
-            $self->{model}->{preferences}->orderBy($self->{orderBy});
-            
-            if (
-                 ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
-                 ||
-                 ($currentMasterType ne $self->{model}->{preferences}->masterType)
-                 ||
-                 ($currentOrderBy ne $self->{model}->{preferences}->orderBy)
-               )
-            {
-                $self->{parent}->{items}->setSerieFields;
-            }
-            
-            
-            if (
-                 ($currentView != $self->{options}->view)
-                 ||
-                 (
-                    ($self->{options}->view == 1)
-                    &&
-                    (
-                      ($currentColumns != $self->{options}->columns)
-                      ||
-                      ($currentImgSize ne $self->{options}->listImgSize)
-                      ||
-                      ($currentImgSkin ne $self->{options}->listImgSkin)
-                      ||
-                      ($currentBg ne $self->{options}->listBgColor)
-                      ||
-                      ($currentFg ne $self->{options}->listFgColor)
-                      ||
-                      ($currentBgPicture != $self->{options}->listBgPicture)
-                    )
-                 )
-                 ||
-                 (
-                    ($self->{options}->view == 2)
-                    &&
-                    (
-                      ($currentImgSize ne $self->{options}->listImgSize)
-                      ||
-                      ($currentDetails ne $self->{model}->{preferences}->details)
-                      ||
-                      ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
-                      ||
-                      ($currentMasterType ne $self->{model}->{preferences}->masterType)
-                      ||
-                      ($currentOrderBy ne $self->{model}->{preferences}->orderBy)
-                    )
-                 )
-               )
-            {
-                $self->{parent}->setItemsList(0);
-            }
-
-            $self->{model}->{preferences}->plugin($self->{pluginOption}->getValue);
-       
-            $self->{options}->askImport(($self->{askImport}->get_active) ? 1 : 0);
-            $self->{options}->searchStop(($self->{searchStop}->get_active) ? 1 : 0);
-            #$self->{options}->alwaysOriginal(($self->{alwaysOriginal}->get_active) ? 1 : 0);
-
-            $self->{options}->mailer($self->{mailerOption}->getValue);
-            $self->{options}->smtp($self->{smtp}->get_text);
-            $self->{options}->from($self->{from}->get_text);
-
-            $self->{parent}->checkImagesDirectory(1);
-            $self->{options}->historysize($self->{historysize}->get_value);
-            $self->{parent}->{menubar}->{menuHistoryItem}->remove_submenu();
-            $self->{parent}->{menubar}->{menuHistory} = Gtk2::Menu->new();
-            $self->{parent}->{menubar}->addHistoryMenu();
-            
-            #$self->{model}->{preferences}->details($self->{details});
-            
-            $self->{options}->save;
         }
+        $self->hide;
     }
 
     sub changeDetails

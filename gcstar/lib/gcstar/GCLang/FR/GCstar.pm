@@ -318,6 +318,7 @@ http://le-spektre.org',
         'OptionsPicturesFormatTitle' => 'Le titre ou le nom de l\'élément associé',
         'OptionsPicturesWorkingDir' => '%WORKING_DIR% ou . sera remplacé par le répertoire de la collection (seulement utilisable en début)',
         'OptionsPicturesFileBase' => '%FILE_BASE% sera remplacé par le fichier contenant la collection sans son suffixe (.gcs)',
+        'OptionsPicturesWorkingDirError' => '%WORKING_DIR% peut seulement être utilisé au début du chemin pour les images',
         'OptionsConfigureMailers' => 'Configurer les clients mail',
 
         'ImagesOptionsButton' => 'Réglages',

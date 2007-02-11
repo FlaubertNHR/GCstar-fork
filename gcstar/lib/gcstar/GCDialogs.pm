@@ -561,13 +561,36 @@ $hasAboutDialog = 0 if $@;
     package GCPropertiesDialog;
     use base "GCModalDialog";
     
+    sub checkValues
+    {
+        my $self = shift;
+        
+        return $self->{parent}->{lang}->{OptionsPicturesWorkingDirError}
+            if $self->{properties}->{images}->getValue =~ /.%WORKING_DIR%/;
+        return undef;
+    }
+
     sub show
     {
         my $self = shift;
         
         $self->SUPER::show();
         $self->show_all;
-        my $response = $self->run;
+        my $response;
+        while(1)
+        {
+            $response = $self->run;
+            last if $response ne 'ok';
+            my $errorMessage = $self->checkValues;
+            last if !$errorMessage;
+            my  $dialog = Gtk2::MessageDialog->new_with_markup($self->{parent},
+                    [qw/modal destroy-with-parent/],
+                    'error',
+                    'ok',
+                    $errorMessage);
+            $dialog->run;
+            $dialog->destroy;
+        }
         $self->hide;
         return ($response eq 'ok');
     }
