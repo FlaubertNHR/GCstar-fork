@@ -1121,7 +1121,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $file;
         foreach (@{$self->{itemArray}})
         {
-            foreach my $pic(@{$self->{model}->{managedImages}})
+            foreach my $pic(@{$self->{model}->{fieldsImage}})
             {
                 $file = GCUtils::getDisplayedImage($_->{$pic},
                                                    '',

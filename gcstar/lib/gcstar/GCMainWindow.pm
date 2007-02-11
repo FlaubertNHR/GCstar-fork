@@ -1047,9 +1047,8 @@ use Gtk2;
         my $imagesDir = $self->getImagesDir;
         if ( ! -e $imagesDir)
         {
-            $! = '';
             mkpath $imagesDir;
-            $error = 1 if $!;
+            $error = 1 if ! -e $imagesDir;
         }
         else
         {
@@ -1543,7 +1542,7 @@ use Gtk2;
 
             if ($^O =~ /win32/i)
             {
-                $command = '"'.$command.'"';
+                $command = '"'.$command.'"' if $command;
                 $file =~ s/([^\\])"/$1\\"/g;
                 $command .= ' "'.$file.'"';
             }

@@ -154,7 +154,7 @@ use GCExport::GCExportBase;
     sub encodeImage
     {
         my ($self, $file) = @_;
-        my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{fileName});
+        my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{original});
         (my $suffix = $image) =~ s/.*?(\.[^.]*)$/$1/;
         $suffix = '.jpeg' if $suffix eq '.jpg';
         my $capsSuffix = uc $suffix;
@@ -437,46 +437,26 @@ use GCExport::GCExportBase;
         my ($self, $item, $number) = @_;
         my $result;
         
-        use integer;
-        my $rating = $item->{rating} / 2;
-        no integer;
-
-        my $imageInfos = $self->encodeImage($item->{picture});
-        $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
-
-        my $year = GCPreProcess::extractYear($item->{released});
+        my $frontInfos = $self->encodeImage($item->{front});
+        $self->{imagesInfos}->{$frontInfos->{id}} = $frontInfos;
+        my $backInfos = $self->encodeImage($item->{back});
+        $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
 
         $result = '  <entry>
    <title>'.$self->transformData($item->{name}).'</title>
-   <platform>'.$self->transformData($item->{platform}).'</platform>
-   <description>'.$self->transformData($item->{description}).'</description>
-   <year>'.$year.'</year>
-   <genres>
+   <type>'.$self->transformData($item->{currency}).'</type>
+   <denomination>'.$self->transformData($item->{value}).'</denomination>
+   <year>'.$self->transformData($item->{year}).'</year>
+   <country>'.$self->transformData($item->{country}).'</country>
+   <set>'.(($item->{type} eq 'coin') ? 'true' : 'false').'</set>
+   <pur_date>'.$self->transformData($item->{added}).'</pur_date>
+   <pur_price>'.$self->transformData($item->{estimate}).'</pur_price>
+   <location>'.$self->transformData($item->{location}).'</location>
+   <comments>'.$self->transformData($item->{comments}).'</comments>
+   <obverse>'.$frontInfos->{id}.'</obverse>
+   <reverse>'.$backInfos->{id}.'</reverse>
+  </entry>
 ';
-        $result .= $self->transformList($item->{genre}, 'genre');
-        $result .= '   </genres>
-   <publishers>
-    <publisher>'.$self->transformData($item->{editor}).'</publisher>
-   </publishers>
-   <rating>'.$rating.'</rating>
-';
-        if (($item->{borrower}) && ($item->{borrower} ne 'none'))
-        {
-            $result .= '   <loaned>true</loaned>
-';
-        }
-        if ($item->{completion} >= 100)
-        {
-            $result .= '   <completed>true</completed>
-';
-        }
-        
-        $result .= '   <cover>'.$imageInfos->{id}.'</cover>
-';
-        
-        $result .= '  </entry>
-';
-
         return $result;
     }
 

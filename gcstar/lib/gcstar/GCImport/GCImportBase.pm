@@ -117,13 +117,14 @@ use GCExportImport;
         my ($self, $options) = @_;
 
         $self->{options} = $options;
-        
+
         $options->{parent}->{items}->updateCurrent;
         my $alreadySaved = 0;
         if ($options->{newList})
         {
             return if !$options->{parent}->checkAndSave;
             $alreadySaved = 1;
+            $options->{parent}->setFile('');
         }
         $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{ImportListTitle}.' ('.$options->{file}.')');
         my @tmpArray = @{$self->getItemsArray($options->{file})};

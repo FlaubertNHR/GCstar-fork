@@ -114,10 +114,9 @@ use GCImport::GCImportBase;
     	#Then we test to be sure
     	eval
     	{
-    	   $self->{zip} = Archive::Zip->new($file);
+            $self->{zip} = Archive::Zip->new($file);
     	};
-    	
-        #First we uncompress file
+    	#First we uncompress file
         if (($self->{type} eq 'T') && ($self->{zip}))
         {
             $xml = $self->{zip}->contents('tellico.xml');
@@ -130,7 +129,7 @@ use GCImport::GCImportBase;
             close XML;
         }
 	
-	#Then we parse XML data
+        #Then we parse XML data
         my $xs = XML::Simple->new;
         my $tellico = $xs->XMLin($xml,
                                  SuppressEmpty => '',
@@ -408,18 +407,28 @@ use GCImport::GCImportBase;
     {
         my ($self, $entry, $collection) = @_;
         
+        my $i = 0;
         my %result;
     
-        $result{name} = $entry->{title}->[0];
-        #type
-        $result{year} = $entry->{years}->{year}->[0];
+        #$result{name} = $entry->{title}->[0];
+        
+        $result{currency} = $entry->{type}->[0];
+        $result{value} = $entry->{denomination}->[0];
+        $result{year} = $entry->{years}->[0]->{year}->[0];
         $result{country} = $entry->{country}->[0];
-        #grade
+        $result{type} = ($entry->{set}->[0] eq 'true') ? 'coin' : 'banknote';
+        # TODO: Import grade
         $result{added} = $entry->{pur_date}->[0];
         $result{estimate} = $entry->{pur_price}->[0];
         $result{location} = $entry->{location}->[0];
 
-        $result{picture} = $self->getPicture($collection, $entry->{cover}->[0], $result{name});
+        $result{comments} = $entry->{comments}->[0];
+
+        $result{name} = $result{currency}.' '.$result{value}.' ('.$result{year}.')';
+
+        $result{picture} = $self->getPicture($collection, $entry->{obverse}->[0], $result{name});
+        $result{front} = $self->getPicture($collection, $entry->{obverse}->[0], $result{name}.'_front');
+        $result{back} = $self->getPicture($collection, $entry->{reverse}->[0], $result{name}.'_back');
         return \%result;
     }
 
