@@ -196,8 +196,14 @@ use XML::LibXML qw(:all);
             foreach my $child($self->{element}->childNodes)
             {
                 next if $child->nodeType != XML::LibXML::XML_ELEMENT_NODE;
-                if (my @lines = $child->getChildrenByTagName('line'))
+                next if $child->nodeName ne $key;
+                
+                # TODO Find the more efficient way to test for this.
+                #  This test always return true because it also works for text nodes
+                #if ($child->hasChildNodes)
+                if (0)
                 {
+                    my @lines = $child->getChildrenByTagName('line');
                     my @multipleList;
                     foreach my $line(@lines)
                     {
@@ -214,8 +220,10 @@ use XML::LibXML qw(:all);
                 {
                     $self->{cached}->{$child->nodeName} = $child->textContent;
                 }
+                last;
             }
         }
+        print "Returning $key\n";
         return $self->{cached}->{$key};
 
 #        my $element = $self->{element}->getChildrenByTagName($key)->pop;

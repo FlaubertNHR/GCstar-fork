@@ -541,9 +541,9 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             #$hasId = ($self->{currentId} eq $self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}});
 
             # TODO use real filtering
-            if ($self->{toBeDisplayed}->{$_->{$self->{model}->{commonFields}->{id}}})
+            #if ($self->{toBeDisplayed}->{$_->{$self->{model}->{commonFields}->{id}}})
             #if ($self->{toBeDisplayed}->{$self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}}})
-            #if (1)
+            if (1)
             {
                 #$self->{parent}->{itemsList}->addItem($self->{itemArray}->[$j]);
                 $self->{parent}->{itemsList}->addItem($_);               
@@ -577,7 +577,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $splash->setProgressForItemsDisplay($j) if $splash;
             $j++;
         }
-
+#exit;
         $self->{selectToIdArray} = \@displayedArray;
 
         if (! scalar(@displayedArray))
@@ -1071,10 +1071,10 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
         eval
         {
-            use GCBackend::GCBackendXmlParser;
-            my $backend = new GCBackend::GCBeXmlParser;
-#            use GCBackend::GCBackendLibXml;
-#            my $backend = new GCBackend::GCBeLibXml;
+#            use GCBackend::GCBackendXmlParser;
+#            my $backend = new GCBackend::GCBeXmlParser;
+            use GCBackend::GCBackendLibXml;
+            my $backend = new GCBackend::GCBeLibXml;
             
             $self->{itemArray} = $backend->load($self->{parent}, $file, $splash, $self);
             
