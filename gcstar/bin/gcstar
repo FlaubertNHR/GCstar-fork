@@ -34,7 +34,7 @@ if ($ENV{GCS_PROFILING} > 0)
 
 my $VERSION = '1.0.0';
 
-my $MULTI_PROCESS = 1;
+my $MULTI_PROCESS = ($ENV{GCS_PROFILING} == 0);
 
 use Getopt::Long;
 use File::Path;
