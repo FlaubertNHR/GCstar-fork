@@ -29,6 +29,9 @@ use utf8;
     package GCBackend::GCBeXmlParser;
     
     my $globalInstance;
+    my $globalSplash;
+    my $globalModelLoader;
+    my @data;
 
     sub new
     {
@@ -39,17 +42,39 @@ use utf8;
         return $self;
     }
 
-    my %inlineModel;
-    my %inlinePreferences;
-
     sub load
     {
-        my ($self, $file, $splash) = @_;
-        my @data;
+        # TODO : Remove $caller once other tasks have been done
+        print "TAG : ",$GCData::collectionTag,"\n";
+        my ($self, $modelLoader, $file, $splash, $caller) = @_;
+        @data = ();
+
+        print "Loading $file\n";
+
+        # TODO : Remove this with $caller
+        # panel
+        $self->{filterSearch} = $caller->{filterSearch};
+        $self->{caller} = $caller;
+        # information
+        # nbItems
+        # maxId
+        # toBeDisplayed
+
+
+        $globalInstance = $self;
+        $globalSplash = $splash;
+        $globalModelLoader = $modelLoader;
         
-        
-        
-        return (\@data, \%inlineModel, \%inlinePreferences);
+        my $parser = XML::Parser->new(Handlers => {
+            Init  => \&StartDocument,
+            Final => \&EndDocument,
+            Start => \&StartTag,
+            End   => \&EndTag,
+            Char  => \&Text,
+        });
+        $parser->parsefile($file);
+
+        return (\@data);
     }
     
     sub save
@@ -83,6 +108,8 @@ use utf8;
     my $modCap;
     my $prefCap;
     my $anyCap;
+    my $inlineModel;
+    my $inlinePreferences;
     
     sub StartDocument
     {
@@ -94,12 +121,15 @@ use utf8;
         $modCap = 0;
         $prefCap = 0;
         $anyCap = 0;
+        $inlineModel = '';
+        $inlinePreferences = '';
     }
     
     sub EndDocument
     {
-        $globalInstance->{parent}->setCurrentModelFromInline($globalInstance)
-            if $globalInstance->{inlineModel};
+        $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
+                                                       inlinePreferences => $inlinePreferences})
+            if $inlineModel;
     }
     
     sub StartTag
@@ -134,11 +164,11 @@ use utf8;
             my ($expat, $tag, %attrs) = @_;
             if ($modCap)
             {
-                $globalInstance->{inlineModel} .= "<$tag".HashToXMLString(%attrs).'>';
+                $inlineModel .= "<$tag".HashToXMLString(%attrs).'>';
             }
             elsif ($prefCap)
             {
-                $globalInstance->{inlinePreferences} .= "<$tag".HashToXMLString(%attrs).'>';
+                $inlinePreferences .= "<$tag".HashToXMLString(%attrs).'>';
             }
             elsif ($tag eq 'item')
             {
@@ -147,29 +177,29 @@ use utf8;
             }
             elsif ($tag eq 'information')
             {
-                $globalInstance->{information} = {};
+                $globalInstance->{caller}->{information} = {};
                 $isInfo = 1;
             }
             elsif ($tag eq $GCData::inlineCollectionTag)
             {
                 $modCap = 1;
                 $anyCap = 1;
-                $globalInstance->{inlineModel} = '<collection'.HashToXMLString(%attrs).">\n";
+                $inlineModel = '<collection'.HashToXMLString(%attrs).">\n";
             }
             elsif ($tag eq $GCData::inlinePreferencesTag)
             {
                 $prefCap = 1;
                 $anyCap = 1;
-                $globalInstance->{inlinePreferences} = '<preferences'.HashToXMLString(%attrs).">\n";
+                $inlinePreferences = '<preferences'.HashToXMLString(%attrs).">\n";
             }
             elsif ($tag eq $GCData::collectionTag)
             {
-                $globalInstance->{nbItems} = $attrs{items};
-                $globalInstance->{splash}->setItemsTotal($globalInstance->{nbItems})
-                    if $globalInstance->{splash};
+                $globalInstance->{caller}->{nbItems} = $attrs{items};
+                $globalSplash->setItemsTotal($globalInstance->{caller}->{nbItems})
+                    if $globalSplash;
                 if ($attrs{type} ne 'inline')
                 {
-                    $globalInstance->{parent}->setCurrentModel($attrs{type});
+                    $globalModelLoader->setCurrentModel($attrs{type});
                 }
             }
         }
@@ -185,17 +215,18 @@ use utf8;
                 {
                     $anyCap = $prefCap;
                     $modCap = 0;
-                    $globalInstance->{inlineModel} .= '</'.$GCData::collectionTag.'>';
-                    if ($globalInstance->{inlinePreferences})
+                    $inlineModel .= '</'.$GCData::collectionTag.'>';
+                    if ($inlinePreferences)
                     {
-                        $globalInstance->{parent}->setCurrentModelFromInline($globalInstance);
-                        $globalInstance->{inlineModel} = '';
+                        $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
+                                                                       inlinePreferences => $inlinePreferences});
+                        $inlineModel = '';
                     }
                         
                 }
                 else
                 {
-                    $globalInstance->{inlineModel} .= '</'.$_[1].">\n";
+                    $inlineModel .= '</'.$_[1].">\n";
                 }
                 return;
             }
@@ -205,16 +236,17 @@ use utf8;
                 {
                     $anyCap = $modCap;
                     $prefCap = 0;
-                    $globalInstance->{inlinePreferences} .= '</'.$GCData::preferencesTag.'>';
-                    if ($globalInstance->{inlineModel})
+                    $inlinePreferences .= '</'.$GCData::preferencesTag.'>';
+                    if ($inlineModel)
                     {
-                        $globalInstance->{parent}->setCurrentModelFromInline($globalInstance);
-                        $globalInstance->{inlineModel} = '';
+                        $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
+                                                                       inlinePreferences => $inlinePreferences});
+                        $inlineModel = '';
                     }
                 }
                 else
                 {
-                    $globalInstance->{inlinePreferences} .= '</'.$_[1].">\n";
+                    $inlinePreferences .= '</'.$_[1].">\n";
                 }
                 return;
             }
@@ -222,50 +254,31 @@ use utf8;
 
         if ($_[1] eq 'item')
         {
-            push @{$globalInstance->{itemArray}}, $newItem;
+            push @data, $newItem;
             $currentCount++;
 
-            $globalInstance->{panel}->{$_}->addHistory($newItem->{$_}, 1)
-                foreach (@{$globalInstance->{model}->{fieldsHistory}});
-            foreach (@{$globalInstance->{model}->{fieldsNotNull}})
+            $globalInstance->{caller}->{panel}->{$_}->addHistory($newItem->{$_}, 1)
+                foreach (@{$globalModelLoader->{model}->{fieldsHistory}});
+            foreach (@{$globalModelLoader->{model}->{fieldsNotNull}})
             {
-                $newItem->{$_} = $globalInstance->{model}->{fieldsInfo}->{$_}->{init} if ! $newItem->{$_};
+                $newItem->{$_} = $globalModelLoader->{model}->{fieldsInfo}->{$_}->{init} if ! $newItem->{$_};
             }
             
-            my $id = $newItem->{$globalInstance->{model}->{commonFields}->{id}};
-            $globalInstance->{maxId} = $id
-                if $id > $globalInstance->{maxId};
-            if ($globalInstance->{filterSearch}->test($newItem))
+            my $id = $newItem->{$globalModelLoader->{model}->{commonFields}->{id}};
+            $globalInstance->{caller}->{maxId} = $id
+                if $id > $globalInstance->{caller}->{maxId};
+            if ($globalInstance->{caller}->{filterSearch}->test($newItem))
             {
-                $globalInstance->{toBeDisplayed}->{$id} = 1;
+                $globalInstance->{caller}->{toBeDisplayed}->{$id} = 1;
             }
             else
             {
-                $globalInstance->{toBeDisplayed}->{$id} = 0;
+                $globalInstance->{caller}->{toBeDisplayed}->{$id} = 0;
             }
     
-            $globalInstance->{splash}->setProgressForItemsLoad($currentCount)
-                if $globalInstance->{splash};
+            $globalSplash->setProgressForItemsLoad($currentCount)
+                if $globalSplash;
 
-            my ($serie, $rank) = ($newItem->{$globalInstance->{serieField}},
-                                  $newItem->{$globalInstance->{rankField}});
-            if ($serie)
-            {
-                if ($globalInstance->isRankNumeric)
-                {            
-                    $globalInstance->{minRanks}->{$serie} = 1001 if ! exists $globalInstance->{minRanks}->{$serie};
-                    $globalInstance->{maxRanks}->{$serie} = -1 if ! exists $globalInstance->{maxRanks}->{$serie};
-                    $globalInstance->{minRanks}->{$serie} = $rank if ($rank < $globalInstance->{minRanks}->{$serie});
-                    $globalInstance->{maxRanks}->{$serie} = $rank if ($rank > $globalInstance->{maxRanks}->{$serie});
-                }
-                else
-                {            
-                    $globalInstance->{minRanks}->{$serie} = 'ZZZZZ' if ! exists $globalInstance->{minRanks}->{$serie};
-                    $globalInstance->{maxRanks}->{$serie} = ' ' if ! exists $globalInstance->{maxRanks}->{$serie};
-                    $globalInstance->{minRanks}->{$serie} = $rank if ($rank lt $globalInstance->{minRanks}->{$serie});
-                    $globalInstance->{maxRanks}->{$serie} = $rank if ($rank gt $globalInstance->{maxRanks}->{$serie});
-                }            
-            }
             $isItem = 0;
         }
         elsif ($_[1] eq 'information')
@@ -318,17 +331,17 @@ use utf8;
         elsif ($isInfo)
         {
             return if $_[1] =~ /^\s*$/oms;
-            $globalInstance->{information}->{$currentTag} .= $_[1];
+            $globalInstance->{caller}->{information}->{$currentTag} .= $_[1];
         }
         else
         {
             if ($modCap)
             {
-                $globalInstance->{inlineModel} .= $_[1];
+                $inlineModel .= $_[1];
             }
             elsif ($prefCap)
             {
-                $globalInstance->{inlinePreferences} .= $_[1];
+                $inlinePreferences .= $_[1];
             }
         }
     }

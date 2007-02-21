@@ -2108,9 +2108,12 @@ use Gtk2;
 
         $self->{lang} = $GCLang::langs{$self->{options}->lang};
 
-        GCPlugins::loadPlugins;
-        GCExport::loadExporters;
-        GCImport::loadImporters;
+        if (! $ENV{GCS_PROFILING})
+        {
+            GCPlugins::loadPlugins;
+            GCExport::loadExporters;
+            GCImport::loadImporters;
+        }
 
         if (! $options->exists('style'))
         {

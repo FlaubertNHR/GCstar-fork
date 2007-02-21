@@ -72,8 +72,8 @@ sub loadPlugins
             my $self  = {command => $command, data => $data};
             $command->autoflush(1);
             $data->autoflush(1);
-            GCPlugins::loadPlugins;
-                        
+            GCPlugins::loadPlugins if ! $ENV{GCS_PROFILING};
+
             bless ($self, $class);
             return $self;
         }
