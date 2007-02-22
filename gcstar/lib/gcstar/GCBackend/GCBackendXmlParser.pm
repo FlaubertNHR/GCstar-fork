@@ -32,6 +32,9 @@ use utf8;
     my $globalSplash;
     my $globalModelLoader;
     my @data;
+    my %information;
+    my %histories;
+    my $maxId;
 
     sub new
     {
@@ -44,22 +47,19 @@ use utf8;
 
     sub load
     {
-        # TODO : Remove $caller once other tasks have been done
-        print "TAG : ",$GCData::collectionTag,"\n";
-        my ($self, $modelLoader, $file, $splash, $caller) = @_;
+        my ($self, $modelLoader, $file, $splash) = @_;
+
+        if (! -r $file)
+        {
+            return {error => 'OpenError'};
+        }
+
         @data = ();
+        %information = ();
+        %histories = ();
+        $maxId = 0;
 
         print "Loading $file\n";
-
-        # TODO : Remove this with $caller
-        # panel
-        $self->{filterSearch} = $caller->{filterSearch};
-        $self->{caller} = $caller;
-        # information
-        # nbItems
-        # maxId
-        # toBeDisplayed
-
 
         $globalInstance = $self;
         $globalSplash = $splash;
@@ -74,7 +74,13 @@ use utf8;
         });
         $parser->parsefile($file);
 
-        return (\@data);
+        return {
+            error => 0,
+            data => \@data,
+            information => \%information,
+            histories => \%histories,
+            maxId => $maxId
+            };
     }
     
     sub save
@@ -177,7 +183,6 @@ use utf8;
             }
             elsif ($tag eq 'information')
             {
-                $globalInstance->{caller}->{information} = {};
                 $isInfo = 1;
             }
             elsif ($tag eq $GCData::inlineCollectionTag)
@@ -194,8 +199,7 @@ use utf8;
             }
             elsif ($tag eq $GCData::collectionTag)
             {
-                $globalInstance->{caller}->{nbItems} = $attrs{items};
-                $globalSplash->setItemsTotal($globalInstance->{caller}->{nbItems})
+                $globalSplash->setItemsTotal($attrs{items})
                     if $globalSplash;
                 if ($attrs{type} ne 'inline')
                 {
@@ -257,25 +261,19 @@ use utf8;
             push @data, $newItem;
             $currentCount++;
 
-            $globalInstance->{caller}->{panel}->{$_}->addHistory($newItem->{$_}, 1)
-                foreach (@{$globalModelLoader->{model}->{fieldsHistory}});
+            foreach (@{$globalModelLoader->{model}->{fieldsHistory}})
+            {
+                push @{$histories{$_}}, $newItem->{$_};
+            }
             foreach (@{$globalModelLoader->{model}->{fieldsNotNull}})
             {
                 $newItem->{$_} = $globalModelLoader->{model}->{fieldsInfo}->{$_}->{init} if ! $newItem->{$_};
             }
             
             my $id = $newItem->{$globalModelLoader->{model}->{commonFields}->{id}};
-            $globalInstance->{caller}->{maxId} = $id
-                if $id > $globalInstance->{caller}->{maxId};
-            if ($globalInstance->{caller}->{filterSearch}->test($newItem))
-            {
-                $globalInstance->{caller}->{toBeDisplayed}->{$id} = 1;
-            }
-            else
-            {
-                $globalInstance->{caller}->{toBeDisplayed}->{$id} = 0;
-            }
-    
+            $maxId = $id
+                if $id > $maxId;
+
             $globalSplash->setProgressForItemsLoad($currentCount)
                 if $globalSplash;
 
@@ -331,7 +329,7 @@ use utf8;
         elsif ($isInfo)
         {
             return if $_[1] =~ /^\s*$/oms;
-            $globalInstance->{caller}->{information}->{$currentTag} .= $_[1];
+            $information{$currentTag} .= $_[1];
         }
         else
         {

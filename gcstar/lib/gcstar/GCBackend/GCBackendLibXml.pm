@@ -25,7 +25,7 @@ package GCBackend::GCBackendLibXml;
 use strict;
 use utf8;
 
-use XML::LibXML qw(:all);
+use XML::LibXML;
 
 
 
@@ -45,8 +45,6 @@ use XML::LibXML qw(:all);
     {
         my ($self, $modelLoader, $file, $splash, $caller) = @_;
         my @data = ();
-
-        print "Loading $file\n";
 
         my $parser = XML::LibXML->new;
         my $doc = $parser->parse_file($file);
@@ -193,15 +191,17 @@ use XML::LibXML qw(:all);
         if (! exists $self->{cached}->{$key})
         {
             # Build cache
-            foreach my $child($self->{element}->childNodes)
+            my $child = $self->{element}->firstChild;
+            while ($child = $child->nextSibling)
+            #foreach my $child($self->{element}->childNodes)
             {
                 next if $child->nodeType != XML::LibXML::XML_ELEMENT_NODE;
                 next if $child->nodeName ne $key;
                 
                 # TODO Find the more efficient way to test for this.
                 #  This test always return true because it also works for text nodes
-                #if ($child->hasChildNodes)
-                if (0)
+                if ($child->firstChild->nextSibling)
+                #if (0)
                 {
                     my @lines = $child->getChildrenByTagName('line');
                     my @multipleList;
@@ -223,29 +223,7 @@ use XML::LibXML qw(:all);
                 last;
             }
         }
-        print "Returning $key\n";
         return $self->{cached}->{$key};
-
-#        my $element = $self->{element}->getChildrenByTagName($key)->pop;
-#        return undef if !defined $element;
-#        if (my @lines = $element->getChildrenByTagName('line'))
-#        {
-#            my @multipleList;
-#            foreach my $line(@lines)
-#            {
-#                my @lineArray;
-#                foreach my $col($line->getChildrenByTagName('col'))
-#                {
-#                    push @lineArray, $col->textContent;
-#                }
-#                push @multipleList, \@lineArray;
-#            }
-#            return \@multipleList;
-#        }
-#        else
-#        {
-#            return $element->textContent;
-#        }
     }
 
     sub STORE

@@ -65,7 +65,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     {
         my ($self, $model) = @_;
         $self->{model} = $model;
-        $self->setSerieFields;
         $self->restoreSort;
         $self->{parent}->notifyModelChange;
     }
@@ -141,60 +140,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             }
             $info->{$field} = $self->{panel}->$field;
             $self->{parent}->{menubar}->checkFilter($field) if $changed;
-        }
-
-        if (!($self->{model}->{preferences}->masterType eq 'generated'))
-        {
-            if ($self->isRankNumeric)
-            {
-                if (($previous->{$self->{serieField}})
-                 && (($previous->{$self->{serieField}} != $info->{$self->{serieField}})
-                  || ($self->{minRanks}->{$previous->{$self->{serieField}}} == $previous->{$self->{rankField}})
-                  || ($self->{maxRanks}->{$previous->{$self->{serieField}}} == $previous->{$self->{rankField}})))
-                {
-                    #Min or max rank has to be changed for previous serie
-                    $self->findMinMaxForSerie($previous->{$self->{serieField}});
-                }
-        
-                if (($info->{$self->{serieField}})
-                 && (($self->{minRanks}->{$info->{$self->{serieField}}} > $info->{$self->{rankField}})
-                  || ($self->{maxRanks}->{$info->{$self->{serieField}}} < $info->{$self->{rankField}})))
-                {
-                    #Min or max rank has to be changed for new serie
-                    $self->findMinMaxForSerie($info->{$self->{serieField}});
-                }
-                $self->{minRanks}->{$info->{$self->{serieField}}} = $info->{$self->{rankField}}
-                    if  $info->{$self->{serieField}}
-                    && ($info->{$self->{rankField}} < $self->{minRanks}->{$info->{$self->{serieField}}});
-                $self->{maxRanks}->{$info->{$self->{serieField}}} = $info->{$self->{rankField}}
-                    if  $info->{$self->{serieField}}
-                    && ($info->{$self->{rankField}} > $self->{maxRanks}->{$info->{$self->{serieField}}});
-            }
-            else
-            {
-                if (($previous->{$self->{serieField}})
-                 && (($previous->{$self->{serieField}} != $info->{$self->{serieField}})
-                  || ($self->{minRanks}->{$previous->{$self->{serieField}}} eq $previous->{$self->{rankField}})
-                  || ($self->{maxRanks}->{$previous->{$self->{serieField}}} eq $previous->{$self->{rankField}})))
-                {
-                    #Min or max rank has to be changed for previous serie
-                    $self->findMinMaxForSerie($previous->{$self->{serieField}});
-                }
-        
-                if (($info->{$self->{serieField}})
-                 && (($self->{minRanks}->{$info->{$self->{serieField}}} gt $info->{$self->{rankField}})
-                  || ($self->{maxRanks}->{$info->{$self->{serieField}}} lt $info->{$self->{rankField}})))
-                {
-                    #Min or max rank has to be changed for new serie
-                    $self->findMinMaxForSerie($info->{$self->{serieField}});
-                }
-                $self->{minRanks}->{$info->{$self->{serieField}}} = $info->{$self->{rankField}}
-                    if  $info->{$self->{serieField}}
-                    && ($info->{$self->{rankField}} lt $self->{minRanks}->{$info->{$self->{serieField}}});
-                $self->{maxRanks}->{$info->{$self->{serieField}}} = $info->{$self->{rankField}}
-                    if  $info->{$self->{serieField}}
-                    && ($info->{$self->{rankField}} gt $self->{maxRanks}->{$info->{$self->{serieField}}});
-            }
         }
 
         $self->{panel}->dataChanged($info);
@@ -427,29 +372,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my ($self, $idx, $field, $value) = @_;
         
         $self->{itemArray}[$idx]->{$field} = $value;
-        if ($field eq $self->{rankField})
-        {
-            if ($self->isRankNumeric)
-            {
-                $self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
-                    if ($self->{itemArray}[$idx]->{$self->{serieField}})
-                    && ($value > ($self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
-                $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
-                    if ($self->{itemArray}[$idx]->{$self->{serieField}})
-                    && (($value < ($self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}))
-                     || (!exists $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
-            }
-            else
-            {
-                $self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
-                    if ($self->{itemArray}[$idx]->{$self->{serieField}})
-                    && ($value gt ($self->{maxRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
-                $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}} = $value
-                    if ($self->{itemArray}[$idx]->{$self->{serieField}})
-                    && (($value lt ($self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}))
-                     || (!exists $self->{minRanks}->{$self->{itemArray}[$idx]->{$self->{serieField}}}));
-            }
-        }
         if ($idx == $self->{currentItem})
         {
             $self->{panel}->$field($value);
@@ -534,16 +456,24 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $currentDisplayed = 0;
         my $waitingForDisplayed = 0;
         my $j = 0;
+        my $idField = $self->{model}->{commonFields}->{id};
+        my $currentId;
         foreach (@{$self->{itemArray}})
         #while ($j < scalar @{$self->{itemArray}})
         {
-            $hasId = ($self->{currentId} eq $_->{$self->{model}->{commonFields}->{id}});
+            $currentId = $_->{$idField};
+            $hasId = ($self->{currentId} eq $currentId);
             #$hasId = ($self->{currentId} eq $self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}});
+            # We filter here if we didn't filtered previously (e.g. when loading a new file)
+            if (!exists $self->{toBeDisplayed}->{$currentId})
+            {
+                $self->{toBeDisplayed}->{$currentId} = $self->{filterSearch}->test($_);
+            }
 
-            # TODO use real filtering
             #if ($self->{toBeDisplayed}->{$_->{$self->{model}->{commonFields}->{id}}})
             #if ($self->{toBeDisplayed}->{$self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}}})
-            if (1)
+            #if (1)
+            if ($self->{toBeDisplayed}->{$currentId})
             {
                 #$self->{parent}->{itemsList}->addItem($self->{itemArray}->[$j]);
                 $self->{parent}->{itemsList}->addItem($_);               
@@ -667,17 +597,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
 
         $self->{nbItems}--;
-
-        if (!($self->{model}->{preferences}->masterType eq 'generated'))
-        {
-            if ($oldInfo->{$self->{serieField}} &&
-               (($self->{minRanks}->{$oldInfo->{$self->{serieField}}} eq $oldInfo->{$self->{rankField}}) ||
-                ($self->{maxRanks}->{$oldInfo->{$self->{serieField}}} eq $oldInfo->{$self->{rankField}})))
-            {
-                #Min or max rank has to be changed
-                $self->findMinMaxForSerie($oldInfo->{$self->{serieField}});
-            }
-        }
 
         $self->{panel}->hide if ! $self->{nbItems};
 
@@ -856,112 +775,11 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $self->reloadList;
     }
     
-    sub isRankNumeric
-    {
-        my $self = shift;
-        my $rankField = $self->{model}->{preferences}->orderBy;
-        return ($self->{model}->{fieldsInfo}->{$rankField}->{type} eq 'number');
-    }
-    
+    # TODO Remove this after checking where it is used
     sub isMaster
     {
         my ($self, $info) = @_;
-        if ($self->{model}->{preferences}->masterType eq 'generated')
-        {
-            #We never have a real master as it will be generated by the items list.
-            # But for generated ones, a special field is added to let us the same methods
-            #return 1 if $info->{isGeneratedMaster};
-            return 0;
-        }
-        my $serieField = $self->{model}->{preferences}->groupBy;
-        my $rankField = $self->{model}->{preferences}->orderBy;
-        if ($self->isRankNumeric)
-        {
-            return 1 if $info->{$rankField} <= $self->{minRanks}->{$info->{$serieField}};
-        }
-        else
-        {
-            return 1 if $info->{$rankField} le $self->{minRanks}->{$info->{$serieField}};
-        }
         return 0;
-    }
-    
-    sub getMinRank
-    {
-        my ($self, $serie) = @_;
-        
-        return $self->{minRanks}->{$serie}
-    }
-    
-    sub getMaxRank
-    {
-        my ($self, $serie) = @_;
-        return $self->{maxRanks}->{$serie}
-    }
-
-    sub findMinMaxForSerie
-    {
-        my ($self, $serie) = @_;
-
-        $self->{minRanks}->{$serie} = 1001;
-        $self->{maxRanks}->{$serie} = -1;
-        my $i;
-        my $isNumeric = $self->isRankNumeric;
-        #We scan all the items to find the new master
-        # (May be optimized)
-        foreach (@{$self->{itemArray}})
-        {
-            next if $_->{$self->{serieField}} ne $serie;
-            my $rank = $_->{$self->{rankField}};
-            if ($isNumeric)
-            {
-                $self->{minRanks}->{$serie} = $rank
-                    if $rank < $self->{minRanks}->{$serie};
-                $self->{maxRanks}->{$serie} = $rank
-                    if $rank > $self->{maxRanks}->{$serie};
-            }
-            else
-            {
-                $self->{minRanks}->{$serie} = $rank
-                    if $rank lt $self->{minRanks}->{$serie};
-                $self->{maxRanks}->{$serie} = $rank
-                    if $rank gt $self->{maxRanks}->{$serie};
-            }            
-        }
-    }
-    
-    sub setSerieFields
-    {
-        my $self = shift;
-        my $serie = $self->{model}->{preferences}->groupBy;
-        my $rank = $self->{model}->{preferences}->orderBy;
-        $self->{serieField} = $serie;
-        $self->{rankField} = $rank;
-        
-        #Now we have to regenerate the min and max info
-        $self->{minRanks} = {};
-        $self->{maxRanks} = {};
-        foreach (@{$self->{itemArray}})
-        {
-            my ($serie, $rank) = ($_->{$serie},
-                                  $_->{$rank});
-            next if ! $serie;
-            
-            if ($self->isRankNumeric)
-            {
-                $self->{minRanks}->{$serie} = 1001 if ! exists $self->{minRanks}->{$serie};
-                $self->{maxRanks}->{$serie} = -1 if ! exists $self->{maxRanks}->{$serie};
-                $self->{minRanks}->{$serie} = $rank if ($rank < $self->{minRanks}->{$serie});
-                $self->{maxRanks}->{$serie} = $rank if ($rank > $self->{maxRanks}->{$serie});
-            }
-            else
-            {
-                $self->{minRanks}->{$serie} = 'ZZZZZ' if ! exists $self->{minRanks}->{$serie};
-                $self->{maxRanks}->{$serie} = ' ' if ! exists $self->{maxRanks}->{$serie};
-                $self->{minRanks}->{$serie} = $rank if ($rank lt $self->{minRanks}->{$serie});
-                $self->{maxRanks}->{$serie} = $rank if ($rank gt $self->{maxRanks}->{$serie});
-            }
-        }
     }
 
     sub findMaxId
@@ -984,8 +802,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $self->{itemArray} = [];
         $self->{information} = {};
         $self->{selectToIdArray} = [];
-        $self->{minRanks} = {};
-        $self->{maxRanks} = {};
         $self->{currentId} = -1;
         $self->{toBeDisplayed} = {};
         $self->{panel}->hide if $self->{panel};
@@ -1020,45 +836,9 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
 
         $self->clean;
-        my $i = 0;
-        my $k = 0;
         if (!$file)
         {
-            #$self->initModel;
             $self->{parent}->setCurrentModel;
-            return 0;
-        }
-        if (! -e $file)
-		{
-            $self->{nbItems} = 0;
-            $self->{panel}->hide if $self->{panel};
-            if (!open DATA, ">$file")
-            {
-                print "Cannot create $file\n";
-                $self->{parent}->setCurrentModel;
-                return 0;
-            }
-            binmode(DATA, ':utf8' );
-            my $model = ($self->{model}) ? $self->{model}->getName : 'GCfilms';
-            print DATA '<?xml version="1.0" encoding="UTF-8"?>
-<collection type="',$model,'" items="0">
-</collection>
-';
-            close DATA;
-        }
-
-
-        if (! -r $file)
-        {
-            my  $dialog = Gtk2::MessageDialog->new($self->{parent},
-                       [qw/modal destroy-with-parent/],
-                       'error',
-                       'ok',
-                       $self->{parent}->{lang}->{OpenError});
-            
-            $dialog->set_position('center-on-parent');
-            $dialog->run();
-            $dialog->destroy ;
             return 0;
         }
 
@@ -1071,30 +851,35 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
         eval
         {
-#            use GCBackend::GCBackendXmlParser;
-#            my $backend = new GCBackend::GCBeXmlParser;
-            use GCBackend::GCBackendLibXml;
-            my $backend = new GCBackend::GCBeLibXml;
+            use GCBackend::GCBackendXmlParser;
+            my $backend = new GCBackend::GCBeXmlParser;
+#            use GCBackend::GCBackendLibXml;
+#            my $backend = new GCBackend::GCBeLibXml;
             
-            $self->{itemArray} = $backend->load($self->{parent}, $file, $splash, $self);
-            
-            print "Done\n";
+            $self->{loaded} = $backend->load($self->{parent}, $file, $splash);
 
-#            $globalInstance = $self;
-#            $self->{inlineModel} = '';
-#            $self->{inlinePreferences} = '';
-#            my $parser = XML::Parser->new(Handlers => {
-#                Init  => \&StartDocument,
-#                Final => \&EndDocument,
-#                Start => \&StartTag,
-#                End   => \&EndTag,
-#                Char  => \&Text,
-#            });
-#            $parser->parsefile($file);
+            # TODO Check where these are used so they could be retrieved from loaded
+            # instead of doing these copies
+            $self->{itemArray} = $self->{loaded}->{data};
+            $self->{information} = $self->{loaded}->{information};
+            $self->{maxId} = $self->{loaded}->{maxId};
         };
         if ($@)
         {
             print "Fatal error while reading $file: $@\n";
+            return 0;
+        }
+        elsif ($self->{loaded}->{error})
+        {
+            my  $dialog = Gtk2::MessageDialog->new($self->{parent},
+                       [qw/modal destroy-with-parent/],
+                       'error',
+                       'ok',
+                       $self->{parent}->{lang}->{$self->{loaded}->{error}});
+            
+            $dialog->set_position('center-on-parent');
+            $dialog->run();
+            $dialog->destroy ;
             return 0;
         }
         elsif ($ENV{GCS_PROFILING} > 0)
@@ -1103,21 +888,30 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             eval '$elapsed = Time::HiRes::tv_interval($initTime)';
             print "Load time : $elapsed\n";
         }
+
+        # TODO : Optimize this with a addHistory method that could handle all the values in one call.
+        foreach my $hfield (keys %{$self->{loaded}->{histories}})
+        {
+            foreach (@{$self->{loaded}->{histories}->{$hfield}})
+            {
+                $self->{panel}->{$hfield}->addHistory($_, 1);
+            }
+        }
+
         for (@{$self->{model}->{fieldsHistory}})
         {
             $self->{panel}->{$_}->setDropDown;
         }
 
-		# Now we calculate nbItems to be sure we have the correct value
+        # Now we calculate nbItems to be sure we have the correct value
         $self->{nbItems} = scalar @{$self->{itemArray}};
 	
         if (! $self->{nbItems})
         {
             $self->{panel}->hide;
         }
-		
-        $self->{parent}->refreshFilters;
-		
+
+        $self->{parent}->refreshFilters;		
         $self->reloadList($splash, $fullProgress) unless $noReload;
         
         if ($ENV{GCS_PROFILING} > 0)

@@ -1033,18 +1033,11 @@ use strict;
 
         $self->{serieField} = $self->{preferences}->groupBy;
         $self->{groupItems} = ($self->{serieField} ne '');
+        # TODO Remove use for generateMaster as it will be always true
         $self->{generateMaster} = 0;
         return if !$self->{groupItems};
-        if ($self->{parent}->{model}->{preferences}->masterType eq 'generated')
-        {
-            $self->{rankField} = $self->{parent}->{items}->{currentSortField};
-            $self->{generateMaster} = 1;
-        }
-        else
-        {
-            $self->{rankField} = $self->{preferences}->orderBy;
-            $self->{generateMaster} = 0;
-        }
+        $self->{rankField} = $self->{parent}->{items}->{currentSortField};
+        $self->{generateMaster} = 1;
         if ($self->{parent}->{model}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
         {
             $self->{isRankNumeric} = 1;

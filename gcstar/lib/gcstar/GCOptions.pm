@@ -461,8 +461,6 @@ useTitleForPics=1
         $self->{details} = $self->{model}->{preferences}->details;
         
         $self->{groupBy} = $self->{model}->{preferences}->groupBy;
-        $self->{masterType} = $self->{model}->{preferences}->masterType;
-        $self->{orderBy} = $self->{model}->{preferences}->orderBy;
     }
     
     sub saveValues
@@ -517,8 +515,6 @@ useTitleForPics=1
         my $currentBgPicture = $self->{options}->listBgPicture;
         my $currentDetails = $self->{model}->{preferences}->details;
         my $currentGroupBy = $self->{model}->{preferences}->groupBy;
-        my $currentMasterType = $self->{model}->{preferences}->masterType;
-        my $currentOrderBy = $self->{model}->{preferences}->orderBy;
         $self->{options}->columns($self->{columns});
         $self->{options}->listImgSize($self->{listImgSize});
         $self->{options}->listImgSkin($self->{listImgSkin});
@@ -527,16 +523,8 @@ useTitleForPics=1
         $self->{options}->listBgPicture($self->{listBgPicture});
         $self->{model}->{preferences}->details($self->{details});
         $self->{model}->{preferences}->groupBy($self->{groupBy});
-        $self->{model}->{preferences}->masterType($self->{masterType});
-        $self->{model}->{preferences}->orderBy($self->{orderBy});
         
-        if (
-             ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
-             ||
-             ($currentMasterType ne $self->{model}->{preferences}->masterType)
-             ||
-             ($currentOrderBy ne $self->{model}->{preferences}->orderBy)
-           )
+        if ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
         {
             $self->{parent}->{items}->setSerieFields;
         }
@@ -572,10 +560,6 @@ useTitleForPics=1
                   ($currentDetails ne $self->{model}->{preferences}->details)
                   ||
                   ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
-                  ||
-                  ($currentMasterType ne $self->{model}->{preferences}->masterType)
-                  ||
-                  ($currentOrderBy ne $self->{model}->{preferences}->orderBy)
                 )
              )
            )
@@ -1356,15 +1340,6 @@ useTitleForPics=1
         
         $self->{imgSizeOption}->setValue($self->{parent}->{listImgSize});
         $self->{groupByOption}->setValue($self->{parent}->{groupBy});
-        if ($self->{parent}->{masterType} eq 'generated')
-        {
-            $self->{masterAuto}->set_active(1);
-        }
-        else
-        {
-            $self->{masterDetermined}->set_active(1);
-        }
-        $self->{orderByOption}->setValue($self->{parent}->{orderBy});
     }
     
     sub saveValues
@@ -1373,27 +1348,12 @@ useTitleForPics=1
         
         $self->{parent}->{listImgSize} = $self->{imgSizeOption}->getValue;
         $self->{parent}->{groupBy} =  $self->{groupByOption}->getValue;
-
-        if ($self->{masterAuto}->get_active())
-        {
-            $self->{parent}->{masterType} = 'generated';
-        }
-        else
-        {
-            $self->{parent}->{masterType} = 'ordered';
-        }
-        $self->{parent}->{orderBy} = $self->{orderByOption}->getValue;
     }
     
     sub hideExtra
     {
         my $self = shift;
 
-#        if ($self->{parent}->{model}->{masterType} eq 'empty')
-#        {
-#            $self->{orderLabel}->hide;
-#            $self->{orderByOption}->hide;            
-#        }
     }
 
     sub show
@@ -1410,21 +1370,6 @@ useTitleForPics=1
         $self->hide;
     }
     
-    sub checkGroupOptions
-    {
-        my $self = shift;
-
-        #my $sensitive = $self->{groupItems}->get_active;
-        my $sensitive = ($self->{groupByOption}->getValue ne '');
-        #$self->{groupByOption}->set_sensitive($sensitive);
-        #$self->{orderLabel}->set_sensitive($sensitive);
-        $self->{orderByOption}->set_sensitive($sensitive);
-        $self->{masterLabel}->set_sensitive($sensitive);
-        $self->{masterAuto}->set_sensitive($sensitive);
-        $self->{masterDetermined}->set_sensitive($sensitive);
-        
-    }
-    
     sub new
     {
         my ($proto, $parent, $preIdList) = @_;
@@ -1437,7 +1382,7 @@ useTitleForPics=1
 
         bless ($self, $class);
 
-        my $tableLayout = new Gtk2::Table(8,4);
+        my $tableLayout = new Gtk2::Table(6,4);
         $tableLayout->set_border_width($GCUtils::margin);
         $tableLayout->set_col_spacings($GCUtils::margin);
         $tableLayout->set_row_spacings($GCUtils::halfMargin);
@@ -1445,16 +1390,6 @@ useTitleForPics=1
         $self->{groupItems} = new GCLabel($parent->{lang}->{DetailedOptionsGroupItems});
         $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
         $self->{groupByOption}->setModel($parent->{parent}->{model});
-        $self->{groupByOption}->signal_connect('changed' => sub {
-            $self->checkGroupOptions;
-        });
-        $self->{orderByOption} = new GCFieldSelector;
-        $self->{orderByOption}->setModel($parent->{parent}->{model});
-
-        $self->{masterLabel} = new GCLabel($parent->{lang}->{DetailedOptionsMasterOption});
-        $self->{masterAuto} = new Gtk2::RadioButton(undef, $parent->{lang}->{DetailedOptionsMasterGenerated});
-        $self->{masterRadioGroup} = $self->{masterAuto}->get_group;
-        $self->{masterDetermined} = new Gtk2::RadioButton($self->{masterRadioGroup}, $parent->{lang}->{DetailedOptionsMasterOrdered});
         
         my $imgSizeLabel = new GCLabel($parent->{lang}->{DetailedOptionsImageSize});
         $self->{imgSizeOption} = new GCMenuList;
@@ -1471,13 +1406,9 @@ useTitleForPics=1
 
         $tableLayout->attach($self->{groupItems}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
         $tableLayout->attach($self->{groupByOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{masterLabel}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{masterAuto}, 2, 3, 4, 5, 'fill', 'fill', $GCUtils::margin, 0);
-        $tableLayout->attach($self->{masterDetermined}, 2, 3, 5, 6, 'fill', 'fill', $GCUtils::margin, 0);
-        $tableLayout->attach($self->{orderByOption}, 3, 4, 5, 6, 'fill', 'fill', 0, 0);
 
         my $fieldsLabel = new GCHeaderLabel($parent->{lang}->{DetailedOptionsFields});
-        $tableLayout->attach($fieldsLabel, 0, 6, 7, 8, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($fieldsLabel, 0, 6, 5, 6, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($tableLayout,0,0,0);
         $self->vbox->remove($self->{marginBox});
