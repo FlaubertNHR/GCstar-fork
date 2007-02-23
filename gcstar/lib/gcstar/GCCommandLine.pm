@@ -266,7 +266,7 @@ use strict;
             }
             push @data, $info;
         }
-        $self->{data}->{itemArray} = \@data;
+        $self->{data}->setItemsList(\@data);
     }
     
     sub save
@@ -301,7 +301,7 @@ use strict;
         $self->{importOptions}->{fields} = $self->{fields};
         $self->parsePrefs($prefs, $self->{importOptions});
         $self->{importer}->{options} = $self->{importOptions};
-        $self->{data}->{itemArray} = $self->{importer}->getItemsArray($file);
+        $self->{data}->setItemsList($self->{importer}->getItemsArray($file));
         $self->setModel($self->{importer}->getModelName);
         $self->{data}->{model} = $self->{model}
             if $self->{data};
@@ -318,7 +318,7 @@ use strict;
         $self->{exportOptions}->{file} = $self->{file};
         $self->{exportOptions}->{collection} = $self->{file};
         $self->{exportOptions}->{fieldsInfo} = $self->{model}->{fieldsInfo};
-        $self->{exportOptions}->{items} = $self->{data}->{itemArray};
+        $self->{exportOptions}->{items} = $self->{data}->getItemsList;
         $self->{exportOptions}->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/no.png';
         $self->parsePrefs($prefs, $self->{exportOptions});
         $self->{data}->{model} = $self->{model}

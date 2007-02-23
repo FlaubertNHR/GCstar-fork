@@ -198,10 +198,7 @@ use XML::LibXML;
                 next if $child->nodeType != XML::LibXML::XML_ELEMENT_NODE;
                 next if $child->nodeName ne $key;
                 
-                # TODO Find the more efficient way to test for this.
-                #  This test always return true because it also works for text nodes
                 if ($child->firstChild->nextSibling)
-                #if (0)
                 {
                     my @lines = $child->getChildrenByTagName('line');
                     my @multipleList;

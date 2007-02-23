@@ -380,7 +380,6 @@ use strict;
     sub refreshFilters
     {
         my $self = shift;
-        
         foreach (keys %{$self->{dynamicFilters}})
         {
             $self->checkFilter($_);
@@ -390,7 +389,6 @@ use strict;
     sub checkFilter
     {
         my ($self, $field) = @_;
-
         return if ! exists $self->{dynamicFilters}->{$field};
         $self->{deactivated} = 1;
         my $values = $self->{parent}->{panel}->getValues($field);

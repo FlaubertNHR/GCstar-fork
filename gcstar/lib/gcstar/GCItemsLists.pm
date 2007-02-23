@@ -910,17 +910,14 @@ use strict;
 
 #        $self->{list}->get_model->set_sort_column_id(0, 'ascending');
 
-        if ($self->{generateMaster})
+        # If title is not displayed, we will use the 1st column to display
+        # the generated masters
+        $self->{generatedField} = $self->{titleField};
+        if (!exists $self->{columns}->{$self->{titleField}})
         {
-            # If title is not displayed, we will use the 1st column to display
-            # the generated masters
-            $self->{generatedField} = $self->{titleField};
-            if (!exists $self->{columns}->{$self->{titleField}})
-            {
-                $self->{generatedField} = $tmpArray[0];
-            }
-            $self->{list}->set_expander_column($self->{columns}->{$self->{generatedField}});
+            $self->{generatedField} = $tmpArray[0];
         }
+        $self->{list}->set_expander_column($self->{columns}->{$self->{generatedField}});
 
         #$self->{list}->get_selection->set_mode ('multiple');
         
@@ -1033,11 +1030,8 @@ use strict;
 
         $self->{serieField} = $self->{preferences}->groupBy;
         $self->{groupItems} = ($self->{serieField} ne '');
-        # TODO Remove use for generateMaster as it will be always true
-        $self->{generateMaster} = 0;
         return if !$self->{groupItems};
         $self->{rankField} = $self->{parent}->{items}->{currentSortField};
-        $self->{generateMaster} = 1;
         if ($self->{parent}->{model}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
         {
             $self->{isRankNumeric} = 1;
@@ -1086,24 +1080,19 @@ use strict;
                 {
                     #Creating a new collection item
                     my $newIter;
-                    if ($self->{generateMaster})
+
+                    # For auto-generated we do not allow user to drop on a single item
+                    if (! $model->iter_has_child($targetIter))
                     {
-                        # For auto-generated we do not allow user to drop on a single item
-                        if (! $model->iter_has_child($targetIter))
-                        {
-                            $context->finish(1,0,$time);
-                            return;
-                        }
-                        #return if ! $model->iter_has_child($origIter);
-                        my $rank = $self->{parent}->{items}->getValue($origIdx, $self->{rankField});
-                        $rank = $self->transformValue($rank, $self->{rankField});
-                        $newIter = $self->insertAtPosition($targetIter, $rank, 1);
-                        $self->removeParentIfNeeded($origIter);
+                        $context->finish(1,0,$time);
+                        return;
                     }
-                    else
-                    {
-                        $newIter = $model->append($targetIter);
-                    }
+                    #return if ! $model->iter_has_child($origIter);
+                    my $rank = $self->{parent}->{items}->getValue($origIdx, $self->{rankField});
+                    $rank = $self->transformValue($rank, $self->{rankField});
+                    $newIter = $self->insertAtPosition($targetIter, $rank, 1);
+                    $self->removeParentIfNeeded($origIter);
+
                     my $collection = $self->{parent}->{items}->getValue($targetIdx, $self->{serieField});
                     #We use parent title as collection if there is none.
                     if (!$collection)
@@ -1113,7 +1102,6 @@ use strict;
                     }
                     $model->set($newIter,@origData);
                     $self->{parent}->{items}->setValue($origIdx, $self->{serieField}, $collection);
-                    $self->updateRank($newIter, $self->{parent}->{items}->getMaxRank($collection) + 1);
                     $context->finish(1,1,$time);
                 }
             }
@@ -1132,7 +1120,6 @@ use strict;
                         #We get an item out of a collection
                         #We change its values and requires a reload to put it as needed by sort.
                         $self->{parent}->{items}->setValue($origIdx, $self->{serieField}, '');
-                        $self->updateRank($origIter, 0);
                         $self->{parent}->{items}->reloadList;
                     }
                 }
@@ -1155,7 +1142,6 @@ use strict;
                     my $collection = $self->{parent}->{items}->getValue($targetIdx, $self->{serieField});
                     $model->set($newIter,@origData);
                     $self->{parent}->{items}->setValue($origIdx, $self->{serieField}, $collection);
-                    $self->updateRank($newIter, $newRank);
                     $self->checkRanks($newIter);
                     $context->finish(1,1,$time);                    
                 }
@@ -1182,43 +1168,30 @@ use strict;
     {
         my ($self, $iter) = @_;
         my $parentToRemove = undef;
-        if ($self->{generateMaster})
+
+        my $parentIter = $self->{model}->iter_parent($iter);
+        if ($parentIter)
         {
-            my $parentIter = $self->{model}->iter_parent($iter);
-            if ($parentIter)
+            if ($self->{model}->iter_n_children($parentIter) <= 1)
             {
-                if ($self->{model}->iter_n_children($parentIter) <= 1)
+                $parentToRemove = $parentIter;
+            }
+            else
+            {
+                # If we removed the 1st one, we should change the index of the master
+                # to be the new 1st
+                my $removedIdx = $self->convertIterToIdx($iter);
+                my $firstIdx = $self->convertIterToIdx($self->{model}->iter_children($parentIter));
+                if ($firstIdx == $removedIdx)
                 {
-                    $parentToRemove = $parentIter;
-                }
-                else
-                {
-                    # If we removed the 1st one, we should change the index of the master
-                    # to be the new 1st
-                    my $removedIdx = $self->convertIterToIdx($iter);
-                    my $firstIdx = $self->convertIterToIdx($self->{model}->iter_children($parentIter));
-                    if ($firstIdx == $removedIdx)
-                    {
-                        my $newIdx = $self->convertIterToIdx($self->{model}->iter_nth_child($parentIter, 1));
-                        $self->{model}->set($parentIter, $self->{idxColumn}, $newIdx);
-                    }
+                    my $newIdx = $self->convertIterToIdx($self->{model}->iter_nth_child($parentIter, 1));
+                    $self->{model}->set($parentIter, $self->{idxColumn}, $newIdx);
                 }
             }
         }
+
         $self->{model}->remove($iter);
         $self->{model}->remove($parentToRemove) if $parentToRemove;        
-    }
-
-    sub updateRank
-    {
-        my ($self, $iter, $rank) = @_;
-        
-        return if ($self->{generateMaster});
-        
-        my $idx = $self->convertIterToIdx($iter);
-        
-        $self->{model}->set($iter, $self->{rankIndex}, $rank);
-        $self->{parent}->{items}->setValue($idx, $self->{rankField}, $rank);
     }
 
     sub checkRanks
@@ -1232,10 +1205,6 @@ use strict;
             my $currentIdx = $self->convertIterToIdx($iter);
             next if $currentIdx == $updatedIdx;
             my $currentRank = $self->getIterRank($iter);
-            if ($currentRank <= $previousRank)
-            {
-                $self->updateRank($iter, $previousRank + 1);
-            }
             $previousRank = $self->getIterRank($iter);
         }
     }
@@ -1310,24 +1279,11 @@ use strict;
 
         $self->{list}->set_model($self->{model});
         # Add all the items without master
-        if ($self->{generateMaster})
+
+        foreach my $childInfo(@{$self->getWaiting})
         {
-            foreach my $childInfo(@{$self->getWaiting})
-            {
-                my $iter = $self->{model}->append(undef);
-                $self->{model}->set($iter, @{$childInfo->[1]});
-            }
-        }
-        else
-        {
-            foreach my $collection(keys %{$self->{waiting}})
-            {
-                foreach my $childInfo(@{$self->getWaiting($collection)})
-                {
-                    my $iter = $self->{model}->append(undef);
-                    $self->{model}->set($iter, @{$childInfo->[1]});
-                }
-            }
+            my $iter = $self->{model}->append(undef);
+            $self->{model}->set($iter, @{$childInfo->[1]});
         }
         delete $self->{waiting};
     }
@@ -1412,12 +1368,7 @@ use strict;
             my $gotIt = (($model->get($iter))[$self->{idxColumn}] == $idx);
             return 1 if (
                           (($model->get($iter))[$self->{idxColumn}] == $idx)
-                          &&
-                            (
-                              (!$self->{generateMaster})
-                              ||
-                              ($self->{generateMaster} && !$model->iter_n_children($iter))
-                            )
+                          && (!$model->iter_n_children($iter))
                          );
         });
     }
@@ -1441,7 +1392,7 @@ use strict;
     {
         my ($self, $master, $rank, $forceSort) = @_;
         my $childIter;
-        if ($master && ($self->{generateMaster}) && !$forceSort)
+        if ($master && !$forceSort)
         {
             # Already sorted by data container
             $childIter = $self->{model}->append($master);
@@ -1506,7 +1457,7 @@ use strict;
         use locale;
         if ($self->{isRankNumeric})
         {
-            if ($self->{generateMaster} && ! $self->{sortOrder})
+            if (! $self->{sortOrder})
             {
                 return 1 if $rank1 < $rank2;
             }
@@ -1517,7 +1468,7 @@ use strict;
         }
         else
         {
-            if ($self->{generateMaster} && ! $self->{sortOrder})
+            if (! $self->{sortOrder})
             {
                 return 1 if $rank1 lt $rank2;
             }
@@ -1532,40 +1483,14 @@ use strict;
     sub addToWaiting
     {
         my ($self, $data, $collection, $rank) = @_;
-        if ($self->{generateMaster})
-        {
-            push @{$self->{waiting}}, $data;
-        }
-        else
-        {
-            push @{$self->{waiting}->{$collection}->{$rank}}, $data;
-        }
+        push @{$self->{waiting}}, $data;
     }
 
     sub getWaiting
     {
         my ($self, $collection) = @_;
-        if ($self->{generateMaster})
-        {
-            return $self->{waiting} if $self->{waiting};
-            return [];
-        }
-        else
-        {
-            my @waitings;
-            sub compare
-            {
-                use locale;
-                return 1 if ($self->{generateMaster});
-                return ($self->{isRankNumeric} ? ($a <=> $b) : ($a cmp $b));
-            }
-            foreach my $childRank(sort compare keys %{$self->{waiting}->{$collection}})
-            {
-                push @waitings, @{$self->{waiting}->{$collection}->{$childRank}};
-            }
-            return \@waitings;
-        }
-        
+        return $self->{waiting} if $self->{waiting};
+        return [];
     }
 
     sub removeWaiting
@@ -1624,21 +1549,14 @@ use strict;
            )
         {
             #Simple entry
-            if ($self->{generateMaster})
+            #All the simple entry are added on the end
+            if ($immediate)
             {
-                #All the simple entry are added on the end
-                if ($immediate)
-                {
-                    $self->{model}->set($self->{model}->append(undef), @data);
-                }
-                else
-                {
-                    $self->addToWaiting([$self->{nextItemIdx}, \@data]);
-                }
+                $self->{model}->set($self->{model}->append(undef), @data);
             }
             else
             {
-                $self->{model}->set($self->{model}->append(undef), @data);
+                $self->addToWaiting([$self->{nextItemIdx}, \@data]);
             }
             return;
         }
@@ -1655,54 +1573,27 @@ use strict;
             {
                 #Master already exists
                 my $master;
-                if ($self->{generateMaster})
-                {
-                    $master = $self->findMaster($_);
-                }
-                else
-                {
-                    $master = $self->{model}->get_iter_from_string($self->{alreadyInserted}->{$_});
-                }
+                $master = $self->findMaster($_);
                 my $childIter = $self->insertAtPosition($master, $rank);
                 $self->{model}->set($childIter, @data);
             }
-            elsif (!$self->{parent}->{items}->isMaster($info))
-            {
-                #No master and we are a child;
-                if ($self->{generateMaster})
-                {
-                    #Create the master
-                    my $master = $self->insertAtPosition(undef, $_);
-                    $self->{alreadyInserted}->{$_} = 1;
-                    my $masterName = $_;
-                    my %info = (
-                                   $self->{generatedField} => $masterName,
-                                   $self->{serieField} => $_,
-                                   isGeneratedMaster => 1
-                               );
-                    my @masterData = $self->createRowsData(\%info, $_, $rank, $self->{nextItemIdx});
-                    $self->{model}->set($master, @masterData);
-                    #Insert the child
-                    my $childIter = $self->insertAtPosition($master, $rank);
-                    $self->{model}->set($childIter, @data);
-                }
-                else
-                {
-                    #Wait for a real master
-                    $self->addToWaiting([$self->{nextItemIdx}, \@data], $_, $rank);
-                }
-            }
             else
             {
-                #A new master
-                my $iter = $self->{model}->append(undef);
-                $self->{alreadyInserted}->{$_} = $self->{model}->get_path($iter)->to_string;
-                $self->{model}->set($iter, @data);
-                foreach my $childInfo(@{$self->getWaiting($_)})
-                {
-                    $self->{model}->set($self->{model}->append($iter), @{$childInfo->[1]});
-                }
-                $self->removeWaiting($_);
+                #No master and we are a child;
+                #Create the master
+                my $master = $self->insertAtPosition(undef, $_);
+                $self->{alreadyInserted}->{$_} = 1;
+                my $masterName = $_;
+                my %info = (
+                            $self->{generatedField} => $masterName,
+                            $self->{serieField} => $_,
+                            isGeneratedMaster => 1
+                            );
+                my @masterData = $self->createRowsData(\%info, $_, $rank, $self->{nextItemIdx});
+                $self->{model}->set($master, @masterData);
+                #Insert the child
+                my $childIter = $self->insertAtPosition($master, $rank);
+                $self->{model}->set($childIter, @data);
             }
         }
     }
@@ -1719,16 +1610,6 @@ use strict;
 
         my $parentToRemove = undef;
         my $currentIter = $self->getCurrentIter;
-        if (! $self->{generateMaster})
-        {
-            #Do a reload in some situations
-            return 1
-                ## We have a collection 
-                if ($info->{$self->{serieField}})
-                &&
-                # And it is the previous master
-                $self->{parent}->{items}->isMaster($info);
-        }
         
         #Shift backward all following items.
         $self->{model}->foreach(sub {
@@ -1812,8 +1693,7 @@ use strict;
     {
         my ($self, $iter) = @_;
         $iter = $self->getCurrentIter if !$iter;
-        if (($self->{model}->iter_n_children($iter) > 0)
-         && ($self->{generateMaster}))
+        if ($self->{model}->iter_n_children($iter) > 0)
         {
             $self->{parent}->{panel}->lock(1);
         }
@@ -1842,8 +1722,7 @@ use strict;
         return if !$currentIter;
         my $currentDepth = $self->{model}->get_path($currentIter)->get_depth;
         
-        if (($self->{generateMaster})
-         && ($currentDepth == 1)
+        if (($currentDepth == 1)
          && $self->{model}->iter_has_child($currentIter))
         {
             # We do nothing for generated masters
@@ -1890,28 +1769,6 @@ use strict;
                 #We get an item out of a collection. It needs to be sorted
                 $reloadNeeded = 1;
             }
-            elsif (
-                   (! $self->{generateMaster})
-                   &&
-                   $newCollection
-                   &&
-                   (
-                    (
-                     ($currentDepth == 1) &&
-                     (! $self->{parent}->{items}->isMaster($new))
-                    )
-                    ||
-                    (
-                     ($currentDepth == 2) &&
-                     ($self->{parent}->{items}->isMaster($new)) &&
-                     ($newRank != $previousRank)
-                    )
-                   )
-                  )
-            {
-                #Master has been changed
-                $reloadNeeded = 1;
-            }
             elsif (($previousCollection ne $newCollection)
                 || ($previousRank != $newRank))
             {
@@ -1945,30 +1802,28 @@ use strict;
                     {
                         next if $collec eq '';
                         push @parents, $self->findMaster($collec);
-                        if ($self->{generateMaster})
-                        {
-                            if (!$parents[-1])
-                            {
-                                #We have to create a new parent
-                                #Create the master
-                                $parents[-1] = $self->insertAtPosition(undef, $newCollection);
-                                $self->{alreadyInserted}->{$newCollection} = 1;
-                                my %info = (
-                                       $self->{generatedField} => $collec,
-                                       $self->{serieField} => $newCollection,
-                                       isGeneratedMaster => 1
-                                );
-                                my @masterData = $self->createRowsData(\%info, $newCollection, '', $self->convertIterToIdx($currentIter));
-                                $self->{model}->set($parents[-1], @masterData);
-                            }
-                            else
-                            {
-                                # The parent already exists
-                                # Check if the child were already there
 
-                                # If it was, we remove it from parents
-                                pop @parents if GCUtils::inArrayTest($collec, @$previousCollectionArray);
-                            }
+                        if (!$parents[-1])
+                        {
+                            #We have to create a new parent
+                            #Create the master
+                            $parents[-1] = $self->insertAtPosition(undef, $newCollection);
+                            $self->{alreadyInserted}->{$newCollection} = 1;
+                            my %info = (
+                                        $self->{generatedField} => $collec,
+                                        $self->{serieField} => $newCollection,
+                                        isGeneratedMaster => 1
+                                        );
+                            my @masterData = $self->createRowsData(\%info, $newCollection, '', $self->convertIterToIdx($currentIter));
+                            $self->{model}->set($parents[-1], @masterData);
+                        }
+                        else
+                        {
+                            # The parent already exists
+                            # Check if the child were already there
+                            
+                            # If it was, we remove it from parents
+                            pop @parents if GCUtils::inArrayTest($collec, @$previousCollectionArray);
                         }
                     }
                     
@@ -1990,14 +1845,11 @@ use strict;
                 $self->removeFromModel($currentIter);
                 $self->{currentRemoved} = $removedCurrent;
 
-                if ($self->{generateMaster})
+                # Now we remove the previous ones for generated master
+                foreach my $collec(@$previousCollectionArray)
                 {
-                    # Now we remove the previous ones for generated master
-                    foreach my $collec(@$previousCollectionArray)
-                    {
-                        $self->removeInCollection($collec, $idx)
-                            if !GCUtils::inArrayTest($collec, @$newCollectionArray);
-                    }
+                    $self->removeInCollection($collec, $idx)
+                        if !GCUtils::inArrayTest($collec, @$newCollectionArray);
                 }
                 if ($childIter)
                 {

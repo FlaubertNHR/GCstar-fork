@@ -960,7 +960,7 @@ use Gtk2;
     {
         my $self = shift;
         $self->{items}->updateCurrent;
-        $self->getDialog('Borrowed')->setList($self->{items}->{itemArray});
+        $self->getDialog('Borrowed')->setList($self->{items}->getItemsList);
         $self->getDialog('Borrowed')->show;
     }
     
@@ -1713,7 +1713,7 @@ use Gtk2;
                                      $self->{model});
         }
 
-        foreach (@{$self->{items}->{itemArray}})
+        foreach (@{$self->{items}->getItemsList})
         {
             #if (!$_->{seen})
             if ($filterSearch->test($_))
@@ -1743,7 +1743,7 @@ use Gtk2;
                 {
                     next if !exists $filter->{after};
                     my $field = $filter->{field};
-                    $self->{items}->{itemArray}[$realId]->{$field} = $filter->{after};
+                    ($self->{items}->getItemsList)->[$realId]->{$field} = $filter->{after};
                     $self->{panel}->$field($filter->{after})
                         if $self->{items}->{currentItem} == $realId;
                 }
@@ -1767,7 +1767,7 @@ use Gtk2;
         }
         
         #Clean items array.
-        foreach (@{$self->{items}->{itemArray}})
+        foreach (@{$self->{items}->getItemsList})
         {
             delete $_->{realId};
         }

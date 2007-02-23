@@ -112,11 +112,11 @@ sub listToXml
     my $value = shift;
     my $xml = '';
     my $col;
-    foreach (@{$value->{line}})
+    foreach (@{$value})
     {
         $xml .= '   <line>
 ';
-        foreach $col(@{$_->{col}})
+        foreach $col(@{$_})
         {
             (my $newCol = $col) =~ s/&/&amp;/g;
             $newCol =~ s/</&lt;/g;
@@ -131,6 +131,18 @@ sub listToXml
     return $xml;
 }
 
+sub compactHistories
+{
+    my $histories;
+    foreach (keys %$histories)
+    {
+        my %allKeys;
+        @allKeys{@{$histories->{$_}}} = ();
+        my @unique = keys %allKeys;
+        $histories->{$_} = \@unique;
+    }
+}
+
 {
     package GCPreProcess;
 
@@ -139,12 +151,12 @@ sub listToXml
     sub singleList
     {
         my $value = shift;
-        if (ref($value) eq 'HASH')
+        if (ref($value) eq 'ARRAY')
         {
             my $string = '';
-            foreach (@{$value->{line}})
+            foreach (@{$value})
             {
-                $string .= $_->{col}->[0].', ';
+                $string .= $_->[0].', ';
             }
             $string =~ s/ \(\)//g;
             $string =~ s/, $//;
@@ -161,12 +173,12 @@ sub listToXml
     sub doubleList
     {
         my $value = shift;
-        if (ref($value) eq 'HASH')
+        if (ref($value) eq 'ARRAY')
         {
             my $string = '';
-            foreach (@{$value->{line}})
+            foreach (@{$value})
             {
-                $string .= $_->{col}->[0].' ('.$_->{col}->[1].'), ';
+                $string .= $_->[0].' ('.$_->[1].'), ';
             }
             $string =~ s/ \(\)//g;
             $string =~ s/, $//;
@@ -185,12 +197,12 @@ sub listToXml
     sub otherList
     {
         my $value = shift;
-        if (ref($value) eq 'HASH')
+        if (ref($value) eq 'ARRAY')
         {
             my $string = '';
-            foreach my $line(@{$value->{line}})
+            foreach my $line(@{$value})
             {
-                $string .= $_.'|' foreach (@{$line->{col}});
+                $string .= $_.'|' foreach (@{$line});
                 $string .= ', ';
             }
             $string =~ s/, $//;
@@ -220,11 +232,11 @@ sub listToXml
     {
         my $value = shift;
         my @result;
-        if (ref($value) eq 'HASH')
+        if (ref($value) eq 'ARRAY')
         {
-            foreach (@{$value->{line}})
+            foreach (@{$value})
             {
-                push @result, $_->{col}->[0];
+                push @result, $_->[0];
             }
         }
         else

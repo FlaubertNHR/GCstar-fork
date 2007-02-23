@@ -49,7 +49,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
         $self->{imagesToBeRemoved} = [];
         $self->{imagesToBeAdded} = [];
-        $self->{itemArray} = [];
+        $self->{loaded} = {};
 
         $self->{currentItem} = -1;
         $self->{currentId} = -1;
@@ -89,29 +89,28 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $self = shift;
 
         return if $self->{currentItem} == -1;
-        my $oldSortValue = $self->{itemArray}[$self->{currentItem}]->{$self->{currentSortField}};
+        my $info = ($self->getItemsList)->[$self->{currentItem}];
 
+        my $oldSortValue = $info->{$self->{currentSortField}};
         my $idField = $self->{model}->{commonFields}->{id};
-
         my $panelId = $self->{panel}->$idField;
-        my $previousId = $self->{itemArray}[$self->{currentItem}]->{$idField};
+        my $previousId = $info->{$idField};
         
         my $changed = 0;
         
         if ($panelId &&
            ($panelId != $previousId))
         {
-		  $self->{itemArray}[$self->{currentItem}]->{$idField} = $self->{panel}->$idField;
-		  $self->{maxId} = $panelId if ($panelId > $self->{maxId});
-		  $self->findMaxId if $previousId == $self->{maxId};
+		  $info->{$idField} = $self->{panel}->$idField;
+		  $self->{loaded}->{maxId} = $panelId if ($panelId > $self->{loaded}->{maxId});
+		  $self->findMaxId if $previousId == $self->{loaded}->{maxId};
 		  $self->{currentId} = $panelId;
 		  $self->{toBeDisplayed}->{$panelId} = 1;
 		  $self->{toBeDisplayed}->{$previousId} = 0;
 		  $changed = 1;
         }
-        $self->{panel}->$idField($self->{itemArray}[$self->{currentItem}]->{$idField}) if $self->{panel}->$idField;
+        $self->{panel}->$idField($info->{$idField}) if $self->{panel}->$idField;
 
-        my $info = $self->{itemArray}[$self->{currentItem}];
         my $previous = {$idField => $previousId};
 
         for my $field (@{$self->{model}->{fieldsNames}})
@@ -149,7 +148,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             # TODO Minimize the case where we reload (e.g. Not needed if it doesn't change the
             # item rank)
             if ($self->transformValue($oldSortValue, $self->{currentSortField}) ne
-                $self->transformValue($self->{itemArray}[$self->{currentItem}]->{$self->{currentSortField}},
+                $self->transformValue($info->{$self->{currentSortField}},
                                       $self->{currentSortField}))
             {
                 # Lists could cache some information. So in any case we have to
@@ -174,7 +173,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
         my $realIdx = $idx;
         $realIdx = $self->{currentItem} if $idx == undef;
-        return $self->{itemArray}[$realIdx]->{$self->{model}->{commonFields}->{title}};
+        return ($self->getItemsList)->[$realIdx]->{$self->{model}->{commonFields}->{title}};
     }
     
     sub displayCurrent
@@ -191,7 +190,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
-            $panel->$field($self->{itemArray}[$idx]->{$field});
+            $panel->$field(($self->getItemsList)->[$idx]->{$field});
         }
         
         $panel->dataChanged;
@@ -206,7 +205,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
         $number = 0 if $number == -1;
         $number = $self->selectToId($number);
-        $self->{currentId} = $self->{itemArray}[$number]->{$self->{model}->{commonFields}->{id}};
+        $self->{currentId} = ($self->getItemsList)->[$number]->{$self->{model}->{commonFields}->{id}};
 
         my $hasBeenReloaded = 0;
 
@@ -286,7 +285,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
         my %tmpMap = {};        
         $self->{filterSearch}->setModel($self->{model});
-        foreach (@{$self->{itemArray}})
+        foreach (@{$self->getItemsList})
         {
             my $id = $_->{$self->{model}->{commonFields}->{id}};
             if ($self->{filterSearch}->test($_))
@@ -364,14 +363,14 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     {
         my ($self, $idx, $field) = @_;
         
-        return $self->{itemArray}[$idx]->{$field};
+        return ($self->getItemsList)->[$idx]->{$field};
     }
     
     sub setValue
     {
         my ($self, $idx, $field, $value) = @_;
         
-        $self->{itemArray}[$idx]->{$field} = $value;
+        ($self->getItemsList)->[$idx]->{$field} = $value;
         if ($idx == $self->{currentItem})
         {
             $self->{panel}->$field($value);
@@ -395,6 +394,14 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         return \@results;
     }
     
+    # Should only be used by GCCommandExecution
+    sub setItemsList
+    {
+        my ($self, $itemsList) = @_;
+
+        $self->{itemArray} = $itemsList;
+    }
+
     sub sortItems
     {
         my $self = shift;
@@ -444,11 +451,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         $self->{parent}->{itemsList}->reset if $self->{parent}->{itemsList};
         
-		# TODO Removed because Gtk2 sorting expected
-
-        print "Sorting\n";
+        # TODO Removed because Gtk2 sorting expected
         #$self->sortItems;
-        print "Sorted\n";
 
         my @displayedArray = ();
         my $lastDisplayed = -1;
@@ -458,9 +462,22 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $j = 0;
         my $idField = $self->{model}->{commonFields}->{id};
         my $currentId;
+
+        # If we don't get an history from BE, we will have to initialize it now
+        my $historyNeeded = ! $self->{loaded}->{gotHistory};
+        my %histories;
+
         foreach (@{$self->{itemArray}})
         #while ($j < scalar @{$self->{itemArray}})
         {
+            if ($historyNeeded)
+            {
+                foreach my $field (@{$self->{model}->{fieldsHistory}})
+                {
+                    push @{$histories{$field}}, $_->{$field};
+                }
+            }
+
             $currentId = $_->{$idField};
             $hasId = ($self->{currentId} eq $currentId);
             #$hasId = ($self->{currentId} eq $self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}});
@@ -507,6 +524,14 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $splash->setProgressForItemsDisplay($j) if $splash;
             $j++;
         }
+
+        if ($historyNeeded)
+        {
+            GCUtils::compactHistories(\%histories);
+            # Now we are sure we got one
+            $self->{loaded}->{gotHistory} = 1;
+        }
+
 #exit;
         $self->{selectToIdArray} = \@displayedArray;
 
@@ -619,8 +644,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my ($self, $info) = @_;
         $self->{panel}->show if ! $self->{nbItems};
 
-        $self->{maxId}++;        
-        my $currentId = $self->{maxId};
+        $self->{loaded}->{maxId}++;        
+        my $currentId = $self->{loaded}->{maxId};
         $self->{itemArray}[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $currentId;
         
         for my $field (@{$self->{model}->{fieldsNames}})
@@ -633,7 +658,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $self->{itemArray}[$self->{nbItems}]->{$field} = $info->{$field};
         }
 
-        $self->{currentId} = $self->{maxId};
+        $self->{currentId} = $self->{loaded}->{maxId};
         $self->{toBeDisplayed}->{$self->{currentId}} = 1;
 
         $self->{toBeDisplayed}->{$self->{currentId}} = 1;
@@ -660,15 +685,15 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $id;
         if ($generateId)
         {
-            $self->{maxId}++;
-            $id = $self->{maxId};
+            $self->{loaded}->{maxId}++;
+            $id = $self->{loaded}->{maxId};
             $self->{itemArray}[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $id;
         }
         else
         {
             $id = $info->{$self->{model}->{commonFields}->{id}};
-            $self->{maxId} = $id
-                if $self->{maxId} < $id;
+            $self->{loaded}->{maxId} = $id
+                if $self->{loaded}->{maxId} < $id;
         }
         for my $field (@{$self->{model}->{fieldsNames}}) 
         {
@@ -683,7 +708,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         
         $self->{nbItems}++;
 
-        #$self->{currentId} = $self->{maxId};
+        #$self->{currentId} = $self->{loaded}->{maxId};
         $self->{toBeDisplayed}->{$id} = 1;
     }
 
@@ -775,22 +800,15 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         $self->reloadList;
     }
     
-    # TODO Remove this after checking where it is used
-    sub isMaster
-    {
-        my ($self, $info) = @_;
-        return 0;
-    }
-
     sub findMaxId
     {
         my $self = shift;
 
-        $self->{maxId} = -1;
+        $self->{loaded}->{maxId} = -1;
         foreach (@{$self->{itemArray}})
         {
-            $self->{maxId} = $_->{$self->{model}->{commonFields}->{id}}
-                if $_->{$self->{model}->{commonFields}->{id}} > $self->{maxId};
+            $self->{loaded}->{maxId} = $_->{$self->{model}->{commonFields}->{id}}
+                if $_->{$self->{model}->{commonFields}->{id}} > $self->{loaded}->{maxId};
         }
     }
     
@@ -798,9 +816,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     {
         my $self = shift;
         $self->{currentItem} = -1;
-        $self->{maxId} = 0;
+        $self->{loaded} = {};
         $self->{itemArray} = [];
-        $self->{information} = {};
         $self->{selectToIdArray} = [];
         $self->{currentId} = -1;
         $self->{toBeDisplayed} = {};
@@ -813,13 +830,13 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     sub setLock
     {
         my ($self, $value) = @_;
-        $self->{information}->{locked} = $value;
+        $self->{loaded}->{information}->{locked} = $value;
     }
 
     sub getLock
     {
         my $self = shift;
-        return $self->{information}->{locked};
+        return $self->{loaded}->{information}->{locked};
     }
 
     my $globalInstance;
@@ -857,12 +874,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 #            my $backend = new GCBackend::GCBeLibXml;
             
             $self->{loaded} = $backend->load($self->{parent}, $file, $splash);
-
-            # TODO Check where these are used so they could be retrieved from loaded
-            # instead of doing these copies
+            # We keep a direct access to this one
             $self->{itemArray} = $self->{loaded}->{data};
-            $self->{information} = $self->{loaded}->{information};
-            $self->{maxId} = $self->{loaded}->{maxId};
         };
         if ($@)
         {
@@ -882,26 +895,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $dialog->destroy ;
             return 0;
         }
-        elsif ($ENV{GCS_PROFILING} > 0)
-        {
-            my $elapsed;
-            eval '$elapsed = Time::HiRes::tv_interval($initTime)';
-            print "Load time : $elapsed\n";
-        }
-
-        # TODO : Optimize this with a addHistory method that could handle all the values in one call.
-        foreach my $hfield (keys %{$self->{loaded}->{histories}})
-        {
-            foreach (@{$self->{loaded}->{histories}->{$hfield}})
-            {
-                $self->{panel}->{$hfield}->addHistory($_, 1);
-            }
-        }
-
-        for (@{$self->{model}->{fieldsHistory}})
-        {
-            $self->{panel}->{$_}->setDropDown;
-        }
 
         # Now we calculate nbItems to be sure we have the correct value
         $self->{nbItems} = scalar @{$self->{itemArray}};
@@ -911,9 +904,25 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $self->{panel}->hide;
         }
 
-        $self->{parent}->refreshFilters;		
         $self->reloadList($splash, $fullProgress) unless $noReload;
         
+        # We initialize histories here because it could have been done by reloadList if not provided by BE
+        # TODO : Optimize this with a addHistory method that could handle all the values in one call.
+        for my $hfield(@{$self->{model}->{fieldsHistory}})
+        #foreach my $hfield (keys %{$self->{loaded}->{histories}})
+        {
+            if (exists $self->{loaded}->{histories}->{$hfield})
+            {
+                foreach (@{$self->{loaded}->{histories}->{$hfield}})
+                {
+                    $self->{panel}->{$hfield}->addHistory($_, 1);
+                }
+            }
+            $self->{panel}->{$hfield}->setDropDown;
+        }
+
+        $self->{parent}->refreshFilters;
+
         if ($ENV{GCS_PROFILING} > 0)
         {
             my $elapsed;
@@ -930,7 +939,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         
         mkpath $self->{newImagesDirectory};
         my $file;
-        foreach (@{$self->{itemArray}})
+        foreach (@{$self->getItemsList})
         {
             foreach my $pic(@{$self->{model}->{fieldsImage}})
             {
@@ -1018,8 +1027,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         my $information = ' <information>
 ';
-        $information .= "  <$_>".GCUtils::encodeEntities($self->{information}->{$_})."</$_>\n"
-            foreach (sort keys %{$self->{information}});
+        $information .= "  <$_>".GCUtils::encodeEntities($self->{loaded}->{information}->{$_})."</$_>\n"
+            foreach (sort keys %{$self->{loaded}->{information}});
         $information .= ' </information>';
 
 
@@ -1030,7 +1039,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 ',$information,'
 ';
         my $i = 1;
-        foreach (@{$self->{itemArray}})
+        foreach (@{$self->getItemsList})
         {
             #Perform the transformation for each image value
             foreach my $pic(@{$self->{model}->{managedImages}})

@@ -107,17 +107,26 @@ use strict;
 
         my $value = shift;
         my $i;
-        if (ref($value) eq 'HASH')
+        if (ref($value) eq 'ARRAY')
         {
-            foreach (@{$value->{line}})
+            foreach (@$value)
             {
                 $i = 0;
-                foreach my $item(@{$_->{col}})
+                foreach my $item(@$_)
                 {
                     $self->{history}->{$i}->{$item} = 1;
-                    $i++;                   
+                    $i++;
                 }
             }
+#             foreach (@{$value->{line}})
+#             {
+#                 $i = 0;
+#                 foreach my $item(@{$_->{col}})
+#                 {
+#                     $self->{history}->{$i}->{$item} = 1;
+#                     $i++;                   
+#                 }
+#             }
         }
         else
         {
@@ -1297,44 +1306,62 @@ use strict;
     sub getValue
     {
         my $self = shift;
-        my $result = {
-                        line => []
-                     };
-
-        foreach (@{$self->{list}->{data}})
-        {
-            my $cols = {
-                          col => []
-                       };
-            foreach my $value(@{$_})
-            {
-                push @{$cols->{col}}, $value;
-            }
-            push @{$result->{line}}, $cols;
-        }
-        
         my $formated = shift;
+
         if ($formated)
         {
-            $result = GCPreProcess::multipleList($result, $self->{number});
+            return GCPreProcess::multipleList($self->{list}->{data}, $self->{number});
         }
-        
-        
-        return $result;
+        else
+        {
+            # As data in list is a tied array, we need to copy all the values
+            my @value;
+            foreach (@{$self->{list}->{data}})
+            {
+                push @value, [];
+                foreach my $col(@$_)
+                {
+                    push @{$value[-1]}, $col;
+                }
+            }
+            return \@value;
+        }
+
+#        my $result = {
+#                        line => []
+#                     };
+#         foreach (@{$self->{list}->{data}})
+#         {
+#             my $cols = {
+#                           col => []
+#                        };
+#             foreach my $value(@{$_})
+#             {
+#                 push @{$cols->{col}}, $value;
+#             }
+#             push @{$result->{line}}, $cols;
+#         }  
+#        if ($formated)
+#        {
+#            $result = GCPreProcess::multipleList($result, $self->{number});
+#        }        
+#        return $result;
     }
     
     sub setValue
     {
         my ($self, $value) = @_;
 
-        @{$self->{list}->{data}} = ();
-        if (ref($value) eq 'HASH')
+        #@{$self->{list}->{data}} = ();
+        if (ref($value) eq 'ARRAY')
         {
-            push @{$self->{list}->{data}}, $_->{col}
-                foreach (@{$value->{line}})
+            @{$self->{list}->{data}} = @{$value};
+            #push @{$self->{list}->{data}}, $_->{col}
+            #    foreach (@{$value->{line}})
         }
         else
         {
+            @{$self->{list}->{data}} = ();
             my @values = split m/,/, $value;
             foreach (@values)
             {
@@ -1371,17 +1398,26 @@ use strict;
         return if $self->{readonly};
         my $i;
         my $item;
-        if (ref($value) eq 'HASH')
+        if (ref($value) eq 'ARRAY')
         {
-            foreach (@{$value->{line}})
+            foreach (@$value)
             {
                 $i = 0;
-                foreach $item(@{$_->{col}})
+                foreach $item(@$_)
                 {
                     $self->{entries}->[$i]->addHistory($item, $noUpdate);
-                    $i++;                   
+                    $i++;
                 }
             }
+#             foreach (@{$value->{line}})
+#             {
+#                 $i = 0;
+#                 foreach $item(@{$_->{col}})
+#                 {
+#                     $self->{entries}->[$i]->addHistory($item, $noUpdate);
+#                     $i++;                   
+#                 }
+#             }
         }
         else
         {
@@ -2158,9 +2194,10 @@ use strict;
 
         $self->{labels} = [];
         my @lines;
-        if (ref($value) eq 'HASH')
+        if (ref($value) eq 'ARRAY')
         {
-            @lines = @{$value->{line}};
+            #@lines = @{$value->{line}};
+            @lines = @$value;
         }
         else
         {
@@ -2177,9 +2214,10 @@ use strict;
         foreach (@lines)
         {
             my @cols;
-            if (ref($value) eq 'HASH')
+            if (ref($value) eq 'ARRAY')
             {
-                @cols = @{$_->{col}};
+                #@cols = @{$_->{col}};
+                @cols = @$_;
             }
             else
             {
@@ -2304,7 +2342,6 @@ use strict;
     sub AUTOLOAD
     {
         my $self = shift;
-        GCUtils::printStack;
         my $name = our $AUTOLOAD;
         return if $name =~ /::DESTROY$/;
         $name =~ s/.*?::(.*)/$1/;

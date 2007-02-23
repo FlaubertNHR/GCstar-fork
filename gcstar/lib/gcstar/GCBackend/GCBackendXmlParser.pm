@@ -74,12 +74,18 @@ use utf8;
         });
         $parser->parsefile($file);
 
+        # TODO : Compare performances with and without the compact belowe because the duplicates are checked
+        # also when adding to the graphical components
+        # Compact histories. We didn't filtered previously for performances issues
+        GCUtils::compactHistories(\%histories);
+
         return {
             error => 0,
             data => \@data,
             information => \%information,
             histories => \%histories,
-            maxId => $maxId
+            gotHistory => 1,   # We always have an initalized history with this BE.
+            maxId => $maxId,
             };
     }
     
@@ -152,8 +158,9 @@ use utf8;
             {
                 $inLine = 1;
                 $currentIsList = 1;
-                $newItem->{$currentTag} =  {} if (ref($newItem->{$currentTag})  ne 'HASH');
-                push @{$newItem->{$currentTag}->{line}}, {col => []};
+                $newItem->{$currentTag} = [] if (ref($newItem->{$currentTag}) ne 'ARRAY');
+                #push @{$newItem->{$currentTag}->{line}}, {col => []};
+                push @{$newItem->{$currentTag}}, [];
             }
             else
             {
@@ -286,8 +293,9 @@ use utf8;
         elsif ($inCol)
         {
             # We are closing a col as it could not have tags inside
-            my $linesRef = $newItem->{$currentTag}->{line};
-            push @{$linesRef->[$#{$linesRef}]->{col}}, $currentCol;
+            #my $linesRef = $newItem->{$currentTag}->{line};
+            #push @{$linesRef->[$#{$linesRef}]->{col}}, $currentCol;
+            push @{$newItem->{$currentTag}->[-1]}, $currentCol;
             $currentCol = '';
             $inCol = 0;            
         }
