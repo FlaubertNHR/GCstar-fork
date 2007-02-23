@@ -49,7 +49,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'a') && ($self->{isUrl}) && ($self->{isBook}) && (index($attr->{href},"serie-") >= 0))
             {
-				$self->{itemIdx}++;				$self->{isFound} = 1 ;
+				$self->{itemIdx}++;
+				$self->{isFound} = 1 ;
 				$tableau[$self->{itemIdx}] = substr($attr->{href},index( $attr->{href},"#")+1);
 				#on retravaille l'url pour avoir toutes les pages de la série
 				my $urlRecherche =  substr($attr->{href},0,index($attr->{href},"."))."__10000".substr($attr->{href},index($attr->{href},"."));
@@ -64,11 +65,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'td') && $self->{isTitle} eq 1)
 			{
-				$self->{isPublisher} = 1 ;				$self->{isTitle} = 0;
+				$self->{isPublisher} = 1 ;
+				$self->{isTitle} = 0;
 			}
 			elsif (($tagname eq 'td') && $self->{isPublisher} eq 2)
 			{
-				$self->{isPublication} = 1 ;				$self->{isPublisher} = 0;
+				$self->{isPublication} = 1 ;
+				$self->{isPublisher} = 0;
 			}
         }
         else # parse un item
@@ -84,11 +87,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
 			elsif (($tagname eq 'a') && $self->{isCover} eq 1 && (index($attr->{href},"Couvertures") >= 0))
             {
-                                my $urlimage = $attr->{href};
-                $urlimage =~ s/\'//g;                $urlimage =~ s/\)//g;                $urlimage = substr($urlimage,index($urlimage,"Couvertures/"));
+                
+                my $urlimage = $attr->{href};
+                $urlimage =~ s/\'//g;
+                $urlimage =~ s/\)//g;
+                $urlimage = substr($urlimage,index($urlimage,"Couvertures/"));
                 $self->{curInfo}->{cover} = 'http://www.bedetheque.com/'.$urlimage;
 				$self->{isCover} = 2;
-            }            elsif (($tagname eq 'div') && ($attr->{align} eq 'justify'))
+            }
+            elsif (($tagname eq 'div') && ($attr->{align} eq 'justify'))
 			{
 				$self->{isDescriptionLongue} = 1 ;
 			}
@@ -107,7 +114,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
 			elsif (($tagname eq 'td') && $self->{isPublication} eq 1)
 			{
 				$self->{isPublication} = 2 ;
-			}			elsif (($tagname eq 'td') && $self->{isEdition} eq 1)
+			}
+			elsif (($tagname eq 'td') && $self->{isEdition} eq 1)
 			{
 				$self->{isEdition} = 2 ;
 			}
@@ -193,11 +201,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
 				}
 				$self->{curInfo}->{web} = "http://www.bedetheque.com/".$self->{itemsList}[$self->{wantedIdx}]->{url};
 				$self->{curInfo}->{serie} = $self->{itemsList}[$self->{wantedIdx}]->{serie};
-				$self->{curInfo}->{language} = 'Français';
+				$self->{curInfo}->{language} = 'Fran�ais';
 				$self->{isTitle} = 0 ;
                 
-            }            if ($self->{isDescriptionLongue} eq 1)
-			{				$self->{curInfo}->{description} = $origtext;
+            }
+            if ($self->{isDescriptionLongue} eq 1)
+			{
+				$self->{curInfo}->{description} = $origtext;
 				$self->{isDescriptionLongue} = 0 ;
 			}
 			if ($self->{isAuthor} eq 1 && $self->{nbAuthor} < 3)
@@ -207,7 +217,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
 				if($origtext ne '')
 				{
 					$self->{curInfo}->{authors} .= $origtext;
-					$self->{curInfo}->{authors} .= ",";                }
+					$self->{curInfo}->{authors} .= ",";
+                }
 				$self->{isAuthor} = 0;
 				$self->{nbAuthor} = $self->{nbAuthor} + 1;
             }
@@ -220,7 +231,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
 				if ($origtext eq "DL [AI]" && $self->{isPublication} ne 3)
 				{
 					$self->{isPublication} = 1;
-				}				if ($origtext eq "Collection" && $self->{isEdition} ne 3)
+				}
+				if ($origtext eq "Collection" && $self->{isEdition} ne 3)
 				{
 					$self->{isEdition} = 1;
 				}
@@ -242,14 +254,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
 				}
 			}
 			if ($self->{isPublisher} eq 2)
-			{				$self->{curInfo}->{publisher} = $origtext;
+			{
+				$self->{curInfo}->{publisher} = $origtext;
 				$self->{isPublisher} = 3 ;
 			}
 			if ($self->{isPublication} eq 2)
 			{
 				$self->{curInfo}->{publication} = $origtext;
 				$self->{isPublication} = 3 ;
-			}			if ($self->{isEdition} eq 2)
+			}
+			if ($self->{isEdition} eq 2)
 			{
 				$self->{curInfo}->{edition} = $origtext;
 				$self->{isEdition} = 3 ;
@@ -261,6 +275,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 			}
 			if ($self->{isISBN} eq 2)
 			{
+				$origtext =~ s/978\-//;
 				$self->{curInfo}->{isbn} = $origtext;
 				$self->{isISBN} = 3 ;
 			}
@@ -270,10 +285,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
 				$self->{isPage} = 3 ;
 			}
 			if ($self->{isDescription} eq 2)
-			{				if($origtext ne '')
-				{					if($self->{curInfo}->{description} ne '')
-					{						$self->{curInfo}->{description} .= "\n\n";					}
-					$self->{curInfo}->{description} .= "Info sur cette édition : ".$origtext;				}
+			{
+				if($origtext ne '')
+				{
+					if($self->{curInfo}->{description} ne '')
+					{
+						$self->{curInfo}->{description} .= "\n\n";
+					}
+					$self->{curInfo}->{description} .= "Info sur cette edition : ".$origtext;
+				}
 				$self->{isDescription} = 3 ;
 			}
 		}
@@ -293,7 +313,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             publication => 1,
             format => 0,
             edition => 1,
-        };        $self->{idPage} = 0;
+        };
+        $self->{idPage} = 0;
 		$self->{nbAuthor} = 0;
 		$self->{isBaliseTD} = 0;    
 		$self->{isBaliseB} = 0;        
@@ -356,6 +377,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 			# si contient pas de caractére - alors insertion de ceux ci pour recherche chez bdgest (ISBN sur 10 au lieu de 13)
 			if($word =~ /\-/)
 			{
+				$word =~ s/978\-//;
 				return "http://www.bedetheque.com/index.php?R=1&RechISBN=". $word;
 			}
 			else

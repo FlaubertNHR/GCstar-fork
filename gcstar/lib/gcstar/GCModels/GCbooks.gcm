@@ -21,6 +21,7 @@
 				<field>publication</field>
 				<field>format</field>
 				<field>edition</field>
+				<field>serie</field>
 			</results>
 		</fields>
 		<values id="read">
@@ -40,7 +41,7 @@
 
 	<fields lending="true">
 		<field value="id" group="Main" init="" label="" type="number" imported="false"/>
-		<field value="isbn" group="Main" init="" label="Isbn" format="0-9X" type="checked text" imported="true"/>
+		<field value="isbn" group="Main" init="" label="Isbn" format="0-9X\-" type="checked text" imported="true"/>
 		<field value="title" group="Main" init="NewItem" label="Title" type="short text" imported="true" />
 		<field value="cover" group="Main" init="" label="Cover" type="image" default="view" imported="true" />
 		<field value="authors" group="Main" history="true" init="" label="Authors" type="single list" imported="true" />
