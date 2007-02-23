@@ -108,6 +108,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideSynopsis} = 0 if ($attr->{href} =~ m/plotsummary/);
                 $self->{insideGenre} = 0 if ($attr->{href} =~ m/keywords/);
             }
+            elsif (($tagname eq 'td') && ($attr->{class} eq 'nm')) 
+            {
+               $self->{insideActors} = 1;
+            }
         }
     }
 
@@ -160,7 +164,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
             if ($self->{insideGenre})
             {
-                $self->{curInfo}->{genre} .= $self->capWord($origtext).',' if $origtext !~ m/\//;
+                $self->{curInfo}->{genre} .= $self->capWord($origtext).',';
+                $self->{curInfo}->{genre} =~ s|\s*/\s*|,|g;
             }
             elsif ($self->{insideDirector})
             {
@@ -181,11 +186,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{time} =~ s/.*?://;
                 $self->{insideTime} = 0;
             }
-            elsif (($self->{insideActors}) && ($self->{inside}->{a}))
+            elsif ($self->{insideActors})
             {
                 $self->{curInfo}->{actors} .= $origtext.', '
                     if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
                 $self->{actorsCounter}++;
+                $self->{insideActors} = 0;
             }
             elsif ($self->{insideOtherTitles})
             {
@@ -198,7 +204,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             
             if ($self->{inside}->{h1})
             {
-                $self->{curInfo}->{date} = $origtext if $origtext =~ m/[0-9]+/;
+                $self->{curInfo}->{date} = $1 if $origtext =~ m/([0-9]+)/;
                 $self->{curInfo}->{date} = $1 if $origtext =~ m/\[(TV-Series.*)\]/;
                 if (!$self->{curInfo}->{original})
                 {
@@ -206,7 +212,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{original} =~ s/\s*$//;
                 }
             }
-            elsif ($self->{inside}->{b})
+            elsif ($self->{inside}->{h5})
             {
                 $self->{insideDirector} = 1 if $origtext =~ m/Directed by/;
                 $self->{insideGenre} = 1 if $origtext =~ m/Genre:/;
@@ -214,8 +220,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideOtherTitles} = 1 if ($origtext =~ m/Also Known As:/);
                 $self->{insideTime} = 1 if $origtext =~ m/Runtime:/;
                 $self->{insideNat} = 1 if $origtext =~ m/Country:/;
-                $self->{insideActors} = 1 if $origtext =~ m/Cast overview|credited cast:/i;
-            }
+           }
             
         }
     }
@@ -251,6 +256,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $html =~ s/"&#34;/'"/g;
         $html =~ s/&#34;"/"'/g;
         $html =~ s|</a></b><br>|</a><br>|;
+        
+        if (!$self->{parsingList})
+        {
+            $html =~ s|<a href="/name/.*?">([^<]*)</a>|$1|gi;
+            $html =~ s|<a href="/Sections/.*?">([^<]*)</a>|$1|gi;
+        }
+        
         
         return $html;
     }
