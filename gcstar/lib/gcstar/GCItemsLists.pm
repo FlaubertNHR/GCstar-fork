@@ -1631,8 +1631,16 @@ use strict;
             }
             if (!$nextIter)
             {
-                $nextIter = $self->{model}->iter_nth_child($parentIter,
-                                                           $self->{model}->iter_n_children($parentIter) - 2);
+                my $nbChildren = $self->{model}->iter_n_children($parentIter);
+                if ($nbChildren > 1)
+                {
+                    $nextIter = $self->{model}->iter_nth_child($parentIter,
+                                                               $self->{model}->iter_n_children($parentIter) - 2);
+                }
+                else
+                {
+                    $nextIter = $self->{model}->iter_nth_child(undef, 0);
+                }
             }
         }
         $self->removeFromModel($currentIter);
@@ -1707,8 +1715,8 @@ use strict;
     {
         my $self = shift;
         
-   		my $path = $self->{list}->get_selection->get_selected_rows;
-		$self->{list}->scroll_to_cell($path) if $path;
+        my $path = $self->{list}->get_selection->get_selected_rows;
+        $self->{list}->scroll_to_cell($path) if $path;
     }
     
     sub changeCurrent
@@ -1797,7 +1805,6 @@ use strict;
                         my @array = ($newCollectionArray);
                         $newCollectionArray = \@array;
                     }
-                    
                     foreach my $collec(@$newCollectionArray)
                     {
                         next if $collec eq '';
@@ -1839,13 +1846,12 @@ use strict;
                     $childIter = $cIter if !$childIter;
                 }
                 
-                my $removedCurrent = 0;
                 #First we store if we are removing the one that has been selected
-                $removedCurrent = ($self->{selectedIterString} eq $self->{currentIterString});
-                $self->removeFromModel($currentIter);
-                $self->{currentRemoved} = $removedCurrent;
+                $self->{currentRemoved} = ($self->{selectedIterString} eq $self->{currentIterString});
 
-                # Now we remove the previous ones for generated master
+                # For generated master, we could have copies of our item in many places.
+                # So we need to loop on all the previous collections
+                # If we have a real master, we have juste one occurrence, the current one
                 foreach my $collec(@$previousCollectionArray)
                 {
                     $self->removeInCollection($collec, $idx)
@@ -1855,10 +1861,14 @@ use strict;
                 {
                     my $childPath = $self->{model}->get_path($childIter);
                     my $rowReference = new Gtk2::TreeRowReference($self->{model}, $childPath);
-                    $self->{currentIterString} = $rowReference->get_path->to_string;
                     $self->{list}->expand_to_path($childPath);
-                    $self->{list}->get_selection->select_iter($childIter) if $removedCurrent;
+                    $self->{list}->get_selection->select_iter($childIter)
+                        if $self->{currentRemoved};
                 }
+                my $iter = $self->{list}->get_selection->get_selected;
+                $self->{selectedIterString} = $self->convertIterToString($iter);
+                $self->{currentIterString} = $self->{selectedIterString};
+                $self->showCurrent;
                 return 0;
             }
         }
