@@ -1,6 +1,15 @@
-La documentation a été transféré vers un wiki:
 
-	http://wiki.gcstar.org/fr/
+1.1.1
+
+	* Problèmes corrigés lorsque les éléments sont regroupés et
+	  que le champ de regroupement est modifié.
+
+	* Le module pour FilmWeb ne fonctionnait plus à cause de
+	  changement sur le site web.
+	  
+	* Meilleur disposition pour l'onglet Chemin des préférences.
+
+--------------------------------------------------------------------
 
 1.1.0
 

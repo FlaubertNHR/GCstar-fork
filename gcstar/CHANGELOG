@@ -1,6 +1,15 @@
-Documentation has been migrated to a wiki:
 
-	http://wiki.gcstar.org/en/
+1.1.1
+
+	* Bug fixed when items are grouped and the grouping field is
+	  changed.
+
+	* FilmWeb plugin was not working anymore because of website
+	  changes.
+	  
+	* Better layout for Paths tab in preferences.
+
+--------------------------------------------------------------------
 
 1.1.0
 
