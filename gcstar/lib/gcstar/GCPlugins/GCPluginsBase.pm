@@ -183,7 +183,8 @@ use utf8;
         else
         {
             eval {
-                $result = decode($self->getCharset, $result);
+                $result = decode($self->getCharset, $result)
+                    unless $self->getCharset eq 'UTF-8';
             };
         }
 
