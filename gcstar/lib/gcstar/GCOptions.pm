@@ -938,7 +938,6 @@ useTitleForPics=1
         $tablePath->attach($self->{systemPrograms}, 2, 4, 1, 2, 'fill', 'fill', 0, 0);
         $self->{programTypeGroup} = $self->{systemPrograms}->get_group;
         $self->{userPrograms} = new Gtk2::RadioButton($self->{programTypeGroup}, $parent->{lang}->{OptionsProgramsUser});
-        $tablePath->attach($self->{userPrograms}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
         $self->{defineProgramsButton} = new GCButton($parent->{lang}->{OptionsProgramsSet});
         $self->{defineProgramsButton}->signal_connect('clicked' => sub {
             $self->{programsDialog} = new GCProgramsOptionsDialog($self)
@@ -946,8 +945,9 @@ useTitleForPics=1
             $self->{programsDialog}->show;
         });
         my $hboxDefinePrograms = new Gtk2::HBox(0,0);
-        $hboxDefinePrograms->pack_start($self->{defineProgramsButton}, 0, 0, 0);
-        $tablePath->attach($hboxDefinePrograms, 3, 4, 2, 3, 'fill', [], 2*$GCUtils::margin, 0);
+        $hboxDefinePrograms->pack_start($self->{userPrograms}, 0, 0, 0);
+        $hboxDefinePrograms->pack_start($self->{defineProgramsButton}, 0, 0, 2*$GCUtils::margin);
+        $tablePath->attach($hboxDefinePrograms, 2, 4, 2, 3, 'fill', [], 0, 0);
         $self->{userPrograms}->signal_connect('toggled' => sub {
             $self->{defineProgramsButton}->lock(! $self->{userPrograms}->get_active);
         });
