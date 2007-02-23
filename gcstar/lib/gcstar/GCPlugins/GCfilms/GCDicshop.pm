@@ -286,7 +286,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     
     sub getLang
     {
-        return 'SE';
+        return 'SV';
     }
     
 }
