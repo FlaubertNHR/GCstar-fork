@@ -24,11 +24,6 @@ package GCData;
 
 use strict;
 
-our $collectionTag = 'collection';
-our $inlineCollectionTag = 'collectionInlineDescription';
-our $preferencesTag = 'preferences';
-our $inlinePreferencesTag = 'collectionInlinePreferences';
-
 
 {
     package GCItems;
@@ -869,11 +864,11 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         eval
         {
             use GCBackend::GCBackendXmlParser;
-            my $backend = new GCBackend::GCBeXmlParser;
+            $self->{backend} = new GCBackend::GCBeXmlParser($file, $self->{parent});
 #            use GCBackend::GCBackendLibXml;
-#            my $backend = new GCBackend::GCBeLibXml;
+#            $self->{backend} = new GCBackend::GCBeLibXml;
             
-            $self->{loaded} = $backend->load($self->{parent}, $file, $splash);
+            $self->{loaded} = $self->{backend}->load($splash);
             # We keep a direct access to this one
             $self->{itemArray} = $self->{loaded}->{data};
         };
@@ -996,87 +991,22 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         $self->addMarkedPictures;
         $self->removeMarkedPictures;
-        if (!open DATA, ">".$self->{options}->file)
+
+        my $result = $self->{backend}->save($splash);
+
+        if ($result->{error})
         {
             my  $dialog = Gtk2::MessageDialog->new($self->{parent},
                 [qw/modal destroy-with-parent/],
                 'error',
                 'ok',
-                $self->{parent}->{lang}->{SaveError});
+                $self->{parent}->{lang}->{$result->{error}});
 
             $dialog->set_position('center-on-parent');
             $dialog->run();
             $dialog->destroy ;
             return 0;
         }
-        
-        binmode(DATA, ':utf8');
-
-        my $xmlModel = '';
-        my $xmlPreferences = '';
-        my $collectionType;
-        if ($self->{model}->{isInline})
-        {
-            $xmlModel = $self->{model}->toString($GCData::inlineCollectionTag, 1);
-            $xmlPreferences = $self->{model}->{preferences}->toXmlString;
-            $collectionType = 'inline';
-        }
-        else
-        {
-            $collectionType = $self->{model}->getName;
-        }
-        my $information = ' <information>
-';
-        $information .= "  <$_>".GCUtils::encodeEntities($self->{loaded}->{information}->{$_})."</$_>\n"
-            foreach (sort keys %{$self->{loaded}->{information}});
-        $information .= ' </information>';
-
-
-        print DATA '<?xml version="1.0" encoding="UTF-8"?>
-<collection type="',$collectionType,'" items="',$self->{nbItems},'">
-',$xmlModel,'
-',$xmlPreferences,'
-',$information,'
-';
-        my $i = 1;
-        foreach (@{$self->getItemsList})
-        {
-            #Perform the transformation for each image value
-            foreach my $pic(@{$self->{model}->{managedImages}})
-            {
-                $_->{$pic} 
-                    = $self->{parent}->transformPicturePath($_->{$pic});
-            }
-
-            print DATA ' <item>
-';
-            foreach my $field(@{$self->{model}->{fieldsNames}})
-            {
-                if (ref($_->{$field}) eq 'HASH')
-                {
-                    print DATA '  <', $field, '>
-', GCUtils::listToXml($_->{$field}), '  </', $field, '>
-';
-                }
-                else
-                {
-                    (my $data = $_->{$field}) =~ s/&/&amp;/g;
-                    $data =~ s/</&lt;/g;
-                    $data =~ s/>/&gt;/g;
-                    $data =~ s/"/&quot;/g;
-                    #"
-                    print DATA '  <', $field, '>', $data, '</', $field, '>
-';
-                }
-            }
-            print DATA ' </item>
-';
-            $splash->setProgressForItemsDisplay($i) if $splash;
-            $i++;
-        }
-        print DATA '</collection>
-';
-        close DATA;
         $self->{parent}->endProgress;
         $self->{parent}->removeUpdatedMark;
 

@@ -68,12 +68,12 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
     {
         my $self = shift;
 
-        my $result = "<".$GCData::inlinePreferencesTag.">\n";
+        my $result = "<".$GCBackend::GCBackendXmlCommon::inlinePreferencesTag.">\n";
         while (my ($key,$value) = each(%{$self->{options}}))
         {
             $result .= "  <$key>".GCUtils::encodeEntities($value)."</$key>\n";
         }
-        $result .= "</$GCData::inlinePreferencesTag>";
+        $result .= "</$GCBackend::GCBackendXmlCommon::inlinePreferencesTag>";
         return $result;
     }
 

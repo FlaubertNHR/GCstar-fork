@@ -1,0 +1,161 @@
+package GCBackend::GCBackendXmlCommon;
+
+###################################################
+#
+#  Copyright 2005-2007 Tian
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+
+use strict;
+use utf8;
+
+our $collectionTag = 'collection';
+our $inlineCollectionTag = 'collectionInlineDescription';
+our $preferencesTag = 'preferences';
+our $inlinePreferencesTag = 'collectionInlinePreferences';
+
+{
+    package GCBackend::GCBeXmlBase;
+    
+    sub new
+    {
+        my ($proto, $file, $modelLoader) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = {file => $file, modelLoader => $modelLoader};
+        bless $self, $class;
+        return $self;
+    }
+
+    sub hashToXMLString
+    {
+        my %hash = @_;
+        my $result = '';
+        foreach (keys %hash)
+        {
+            $result .= " $_=\"".$hash{$_}.'"';
+        }
+        return $result;
+    }
+    
+    sub listToXml
+    {
+        my $value = shift;
+        my $xml = '';
+        my $col;
+        foreach (@{$value})
+        {
+            $xml .= '   <line>
+    ';
+            foreach $col(@{$_})
+            {
+                (my $newCol = $col) =~ s/&/&amp;/g;
+                $newCol =~ s/</&lt;/g;
+                $newCol =~ s/>/&gt;/g;
+                $newCol =~ s/"/&quot;/g;
+                #"
+                $xml .= "    <col>$newCol</col>\n";
+            }
+            $xml .= '   </line>
+    ';
+        }
+        return $xml;
+    }
+    
+    sub save
+    {
+        my ($self, $splash) = @_;
+
+        if (!open DATA, ">".$self->{file})
+        {
+            return {error => 'SaveError'};
+        }
+        
+        binmode(DATA, ':utf8');
+
+        my $xmlModel = '';
+        my $xmlPreferences = '';
+        my $collectionType;
+        if ($self->{modelLoader}->{model}->{isInline})
+        {
+            $xmlModel = $self->{modelLoader}->{model}->toString($inlineCollectionTag, 1);
+            $xmlPreferences = $self->{modelLoader}->{model}->{preferences}->toXmlString;
+            $collectionType = 'inline';
+        }
+        else
+        {
+            $collectionType = $self->{modelLoader}->{model}->getName;
+        }
+        my $information = ' <information>
+';
+        $information .= "  <$_>".GCUtils::encodeEntities($self->{loaded}->{information}->{$_})."</$_>\n"
+            foreach (sort keys %{$self->{loaded}->{information}});
+        $information .= ' </information>';
+
+
+        print DATA '<?xml version="1.0" encoding="UTF-8"?>
+<collection type="',$collectionType,'" items="',scalar @{$self->{loaded}->{data}},'">
+',$xmlModel,'
+',$xmlPreferences,'
+',$information,'
+';
+        my $i = 1;
+        foreach (@{$self->{loaded}->{data}})
+        {
+            #Perform the transformation for each image value
+            foreach my $pic(@{$self->{modelLoader}->{model}->{managedImages}})
+            {
+                $_->{$pic} 
+                    = $self->{modelLoader}->transformPicturePath($_->{$pic});
+            }
+
+            print DATA ' <item>
+';
+            foreach my $field(@{$self->{modelLoader}->{model}->{fieldsNames}})
+            {
+                if (ref($_->{$field}) eq 'ARRAY')
+                {
+                    print DATA '  <', $field, '>
+', listToXml($_->{$field}), '  </', $field, '>
+';
+                }
+                else
+                {
+                    (my $data = $_->{$field}) =~ s/&/&amp;/g;
+                    $data =~ s/</&lt;/g;
+                    $data =~ s/>/&gt;/g;
+                    $data =~ s/"/&quot;/g;
+                    #"
+                    print DATA '  <', $field, '>', $data, '</', $field, '>
+';
+                }
+            }
+            print DATA ' </item>
+';
+            $splash->setProgressForItemsDisplay($i) if $splash;
+            $i++;
+        }
+        print DATA '</collection>
+';
+        close DATA;
+
+        return {error => 0};
+    }
+}
+
+1;

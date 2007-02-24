@@ -1876,6 +1876,7 @@ use Gtk2;
 
     sub setItemsList
     {
+        print "Setting\n";
         my ($self, $init) = @_;
         my $view = $self->{options}->view;
         my $columns = $self->{options}->columns;

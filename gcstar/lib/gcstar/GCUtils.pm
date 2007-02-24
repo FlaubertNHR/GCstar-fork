@@ -107,30 +107,6 @@ sub encodeEntities
     return $value;
 }
 
-sub listToXml
-{
-    my $value = shift;
-    my $xml = '';
-    my $col;
-    foreach (@{$value})
-    {
-        $xml .= '   <line>
-';
-        foreach $col(@{$_})
-        {
-            (my $newCol = $col) =~ s/&/&amp;/g;
-            $newCol =~ s/</&lt;/g;
-            $newCol =~ s/>/&gt;/g;
-            $newCol =~ s/"/&quot;/g;
-            #"
-            $xml .= "    <col>$newCol</col>\n";
-        }
-        $xml .= '   </line>
-';
-    }
-    return $xml;
-}
-
 sub compactHistories
 {
     my $histories;

@@ -25,8 +25,12 @@ package GCBackend::GCBackendXmlParser;
 use strict;
 use utf8;
 
+use GCBackend::GCBackendXmlCommon;
+
 {
     package GCBackend::GCBeXmlParser;
+    
+    use base 'GCBackend::GCBeXmlBase';
     
     my $globalInstance;
     my $globalSplash;
@@ -36,20 +40,11 @@ use utf8;
     my %histories;
     my $maxId;
 
-    sub new
-    {
-        my ($proto) = @_;
-        my $class = ref($proto) || $proto;
-        my $self  = {};
-        bless $self, $class;
-        return $self;
-    }
-
     sub load
     {
-        my ($self, $modelLoader, $file, $splash) = @_;
+        my ($self, $splash) = @_;
 
-        if (! -r $file)
+        if (! -r $self->{file})
         {
             return {error => 'OpenError'};
         }
@@ -59,11 +54,11 @@ use utf8;
         %histories = ();
         $maxId = 0;
 
-        print "Loading $file\n";
+        print "Loading ",$self->{file},"\n";
 
         $globalInstance = $self;
         $globalSplash = $splash;
-        $globalModelLoader = $modelLoader;
+        $globalModelLoader = $self->{modelLoader};
         
         my $parser = XML::Parser->new(Handlers => {
             Init  => \&StartDocument,
@@ -72,40 +67,25 @@ use utf8;
             End   => \&EndTag,
             Char  => \&Text,
         });
-        $parser->parsefile($file);
+        $parser->parsefile($self->{file});
 
         # TODO : Compare performances with and without the compact belowe because the duplicates are checked
         # also when adding to the graphical components
         # Compact histories. We didn't filtered previously for performances issues
         GCUtils::compactHistories(\%histories);
 
-        return {
+        $self->{loaded} = {
             error => 0,
             data => \@data,
             information => \%information,
             histories => \%histories,
             gotHistory => 1,   # We always have an initalized history with this BE.
             maxId => $maxId,
-            };
+        };
+        return $self->{loaded};
     }
-    
-    sub save
-    {
-        my ($self, $splash) = @_;
-    }
-    
-        # Parser routines
-    
-    sub HashToXMLString
-    {
-        my %hash = @_;
-        my $result = '';
-        foreach (keys %hash)
-        {
-            $result .= " $_=\"".$hash{$_}.'"';
-        }
-        return $result;
-    }
+
+    # Parser routines
     
     # Some globals to speed up things
     my $inCol;
@@ -177,11 +157,11 @@ use utf8;
             my ($expat, $tag, %attrs) = @_;
             if ($modCap)
             {
-                $inlineModel .= "<$tag".HashToXMLString(%attrs).'>';
+                $inlineModel .= "<$tag".hashToXMLString(%attrs).'>';
             }
             elsif ($prefCap)
             {
-                $inlinePreferences .= "<$tag".HashToXMLString(%attrs).'>';
+                $inlinePreferences .= "<$tag".hashToXMLString(%attrs).'>';
             }
             elsif ($tag eq 'item')
             {
@@ -192,19 +172,19 @@ use utf8;
             {
                 $isInfo = 1;
             }
-            elsif ($tag eq $GCData::inlineCollectionTag)
+            elsif ($tag eq $GCBackend::GCBackendXmlCommon::inlineCollectionTag)
             {
                 $modCap = 1;
                 $anyCap = 1;
-                $inlineModel = '<collection'.HashToXMLString(%attrs).">\n";
+                $inlineModel = '<collection'.hashToXMLString(%attrs).">\n";
             }
-            elsif ($tag eq $GCData::inlinePreferencesTag)
+            elsif ($tag eq $GCBackend::GCBackendXmlCommon::inlinePreferencesTag)
             {
                 $prefCap = 1;
                 $anyCap = 1;
-                $inlinePreferences = '<preferences'.HashToXMLString(%attrs).">\n";
+                $inlinePreferences = '<preferences'.hashToXMLString(%attrs).">\n";
             }
-            elsif ($tag eq $GCData::collectionTag)
+            elsif ($tag eq $GCBackend::GCBackendXmlCommon::collectionTag)
             {
                 $globalSplash->setItemsTotal($attrs{items})
                     if $globalSplash;
@@ -222,11 +202,11 @@ use utf8;
         {
             if ($modCap)
             {
-                if ($_[1] eq $GCData::inlineCollectionTag)
+                if ($_[1] eq $GCBackend::GCBackendXmlCommon::inlineCollectionTag)
                 {
                     $anyCap = $prefCap;
                     $modCap = 0;
-                    $inlineModel .= '</'.$GCData::collectionTag.'>';
+                    $inlineModel .= '</'.$GCBackend::GCBackendXmlCommon::collectionTag.'>';
                     if ($inlinePreferences)
                     {
                         $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
@@ -243,11 +223,11 @@ use utf8;
             }
             else
             {
-                if ($_[1] eq $GCData::inlinePreferencesTag)
+                if ($_[1] eq $GCBackend::GCBackendXmlCommon::inlinePreferencesTag)
                 {
                     $anyCap = $modCap;
                     $prefCap = 0;
-                    $inlinePreferences .= '</'.$GCData::preferencesTag.'>';
+                    $inlinePreferences .= '</'.$GCBackend::GCBackendXmlCommon::preferencesTag.'>';
                     if ($inlineModel)
                     {
                         $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
