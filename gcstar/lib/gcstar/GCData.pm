@@ -112,28 +112,30 @@ use strict;
         {
             next if $field eq $idField;
             $previous->{$field} = $info->{$field};
+            next if !$self->{panel}->{$field}->hasChanged;
             $self->{panel}->{$field}->addHistory if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory});
+            $changed = 1;
             #$changed = $changed || $self->{panel}->{$field}->hasChanged;
-            if (!$changed)
-            {
-                my $type = $self->{model}->{fieldsInfo}->{$field}->{type};
-                if ($type =~ /list$/o)
-                {
-                    my $columns = GCUtils::listNameToNumber($self->{model}->{fieldsInfo}->{$field}->{type});
-                    $changed = 1 if GCPreProcess::multipleList($info->{$field}, $columns)
-                                 ne GCPreProcess::multipleList($self->{panel}->$field, $columns);
-                }
-                elsif ($type eq 'number')
-                {
-                    $changed = 1 if ($info->{$field} != $self->{panel}->$field);
-                }
-                else
-                {
-                    $changed = 1 if ($info->{$field} ne $self->{panel}->$field);
-                }
-            }
+#            if (!$changed)
+#            {
+#                my $type = $self->{model}->{fieldsInfo}->{$field}->{type};
+#                if ($type =~ /list$/o)
+#                {
+#                    my $columns = GCUtils::listNameToNumber($self->{model}->{fieldsInfo}->{$field}->{type});
+#                    $changed = 1 if GCPreProcess::multipleList($info->{$field}, $columns)
+#                                 ne GCPreProcess::multipleList($self->{panel}->$field, $columns);
+#                }
+#                elsif ($type eq 'number')
+#                {
+#                    $changed = 1 if ($info->{$field} != $self->{panel}->$field);
+#                }
+#                else
+#                {
+#                    $changed = 1 if ($info->{$field} ne $self->{panel}->$field);
+#                }
+#            }
             $info->{$field} = $self->{panel}->$field;
-            $self->{parent}->{menubar}->checkFilter($field) if $changed;
+            $self->{parent}->{menubar}->checkFilter($field);
         }
 
         $self->{panel}->dataChanged($info);
@@ -186,6 +188,7 @@ use strict;
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
             $panel->$field(($self->getItemsList)->[$idx]->{$field});
+            $panel->{$field}->resetChanged;
         }
         
         $panel->dataChanged;

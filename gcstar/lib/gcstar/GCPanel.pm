@@ -893,6 +893,7 @@ use strict;
                 {
                     $self->{$name}->setValue($text);
                 }
+                #$self->{$name}->resetChanged;
             }
         };
         goto &{$AUTOLOAD};
@@ -1271,7 +1272,8 @@ use strict;
             return 0 if !$self->{$name};
             return $self->{$name}->getValue
                 if !(scalar @_);
-            ($self->{$name}->setValue(shift), return);
+            $self->{$name}->setValue(shift);
+            #$self->{$name}->resetChanged;
         };
         goto &{$AUTOLOAD};
     }

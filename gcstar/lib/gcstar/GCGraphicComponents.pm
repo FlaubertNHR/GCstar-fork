@@ -69,7 +69,6 @@ use strict;
             push @result, ($key, $value);
         }
         return @result;
-        
     }
     
     sub valueToDisplayed
@@ -78,6 +77,19 @@ use strict;
         shift;
         # Here we don't change the value;
         return shift;
+    }
+    
+    sub hasChanged
+    {
+        my $self = shift;
+
+        return $self->{hasChanged};
+    }
+    
+    sub resetChanged
+    {
+        my $self = shift;
+        $self->{hasChanged} = 0;        
     }
 }
 
@@ -118,15 +130,6 @@ use strict;
                     $i++;
                 }
             }
-#             foreach (@{$value->{line}})
-#             {
-#                 $i = 0;
-#                 foreach my $item(@{$_->{col}})
-#                 {
-#                     $self->{history}->{$i}->{$item} = 1;
-#                     $i++;                   
-#                 }
-#             }
         }
         else
         {
@@ -200,6 +203,9 @@ use strict;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
+        $self->signal_connect('changed' => sub {;
+            $self->{hasChanged} = 1;
+        });
 
         bless ($self, $class);
         return $self;
@@ -281,6 +287,10 @@ use strict;
         #$self->set_size_request(-1,80);
         $self->add($self->{text});
 
+        $self->{text}->get_buffer->signal_connect('changed' => sub {;
+            $self->{hasChanged} = 1;
+        });
+
         bless ($self, $class);
         return $self;
     }
@@ -341,6 +351,10 @@ use strict;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
+
+        $self->entry->signal_connect('changed' => sub {;
+            $self->{hasChanged} = 1;
+        });
 
         $self->{history} = {'' => 1};
         
@@ -484,6 +498,10 @@ use strict;
         $self->{pageStep} = $pageStep;
         $self->{accel} = $accel;
         $self->set_numeric(1);
+
+        $self->signal_connect('changed' => sub {;
+            $self->{hasChanged} = 1;
+        });
 
         bless ($self, $class);
         return $self;
