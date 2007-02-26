@@ -1251,7 +1251,7 @@ use strict;
         
          $self->{tooltips}->set_tip($widget, $self->{model}->getDisplayedText($info->{tip}), '')
             if $info->{tip};
-        
+        $widget->activateStateTracking;
         return $widget;
     }
     

@@ -91,6 +91,13 @@ use strict;
         my $self = shift;
         $self->{hasChanged} = 0;        
     }
+
+    sub activateStateTracking
+    {
+        # We do nothing by default
+        # Other widget should connect a signal handler or something similar
+        # when the content has been changed
+    }
 }
 
 {
@@ -203,12 +210,17 @@ use strict;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
-        $self->signal_connect('changed' => sub {;
-            $self->{hasChanged} = 1;
-        });
 
         bless ($self, $class);
         return $self;
+    }
+
+    sub activateStateTracking
+    {
+        my $self = shift;
+        $self->signal_connect('changed' => sub {;
+            $self->{hasChanged} = 1;
+        });
     }
     
     sub isEmpty
@@ -287,12 +299,16 @@ use strict;
         #$self->set_size_request(-1,80);
         $self->add($self->{text});
 
+        bless ($self, $class);
+        return $self;
+    }
+
+    sub activateStateTracking
+    {
+        my $self = shift;
         $self->{text}->get_buffer->signal_connect('changed' => sub {;
             $self->{hasChanged} = 1;
         });
-
-        bless ($self, $class);
-        return $self;
     }
     
     sub isEmpty
@@ -351,17 +367,19 @@ use strict;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
-
-        $self->entry->signal_connect('changed' => sub {;
-            $self->{hasChanged} = 1;
-        });
-
         $self->{history} = {'' => 1};
-        
         bless ($self, $class);
         return $self;
     }
-    
+
+    sub activateStateTracking
+    {
+        my $self = shift;
+        $self->entry->signal_connect('changed' => sub {;
+            $self->{hasChanged} = 1;
+        });
+    }
+
     sub isEmpty
     {
         my $self = shift;
@@ -499,12 +517,16 @@ use strict;
         $self->{accel} = $accel;
         $self->set_numeric(1);
 
+        bless ($self, $class);
+        return $self;
+    }
+
+    sub activateStateTracking
+    {
+        my $self = shift;
         $self->signal_connect('changed' => sub {;
             $self->{hasChanged} = 1;
         });
-
-        bless ($self, $class);
-        return $self;
     }
 
     sub isEmpty
@@ -613,7 +635,14 @@ use strict;
         
         return $self;
     }
-    
+
+    sub activateStateTracking
+    {
+        my $self = shift;
+        $self->{from}->activateStateTracking;
+        $self->{to}->activateStateTracking;
+    }
+
     sub isEmpty
     {
         my $self = shift;
@@ -707,7 +736,15 @@ use strict;
 
         return $self;
     }
-    
+
+    sub activateStateTracking
+    {
+        my $self = shift;
+        $self->{entry}->signal_connect('changed' => sub {;
+            $self->{hasChanged} = 1;
+        });
+    }
+
     sub isEmpty
     {
         my $self = shift;
@@ -859,7 +896,15 @@ use strict;
 
         return $self;
     }
-    
+
+    sub activateStateTracking
+    {
+        my $self = shift;
+        $self->{entry}->signal_connect('changed' => sub {;
+            $self->{hasChanged} = 1;
+        });
+    }
+
     sub isEmpty
     {
         my $self = shift;
@@ -1056,7 +1101,16 @@ use strict;
         bless ($self, $class);
         return $self;
     }
-    
+
+    sub activateStateTracking
+    {
+        my $self = shift;
+
+        $self->signal_connect('toggled' => sub {
+            $self->{hasChanged} = 1;
+        });
+    }
+
     sub isEmpty
     {
         my $self = shift;
@@ -1123,6 +1177,18 @@ use strict;
         return $self;
     }
     
+    sub activateStateTracking
+    {
+        my $self = shift;
+
+        foreach (@{$self->{check}})
+        {
+            $_->signal_connect('toggled' => sub {
+                $self->{hasChanged} = 1;
+            });
+        }
+    }
+
     sub isEmpty
     {
         my $self = shift;
@@ -1178,6 +1244,7 @@ use strict;
         $self->{number} = $number;
         $self->{readonly} = $readonly;
         $self->{withHistory} = $withHistory;
+        $self->{trackState} = 0;
 
 		my $hboxActions = new Gtk2::HBox(0,0);
 
@@ -1273,12 +1340,19 @@ use strict;
             $selected-- if ($selected >= scalar(@{$self->{list}->{data}}));
             $selected = 0 if $selected < 0 ;
             $self->{list}->select($selected);
+            $self->{hasChanged} = 1 if $self->{trackState};
         });
 
         $self->pack_start($self->{box},1,$self->{readonly},0);
 
         bless ($self, $class);
         return $self;
+    }
+
+    sub activateStateTracking
+    {
+        my $self = shift;
+        $self->{trackState} = 1;
     }
 
     sub expand
@@ -1310,8 +1384,11 @@ use strict;
                 last;
             }
         }
-        push @{$self->{list}->{data}}, \@values
-            if !$isEmpty;
+        if (!$isEmpty)
+        {
+            push @{$self->{list}->{data}}, \@values;
+            $self->{hasChanged} = 1 if $self->{trackState};
+        }
     }
 
     sub isEmpty
@@ -1344,26 +1421,6 @@ use strict;
             }
             return \@value;
         }
-
-#        my $result = {
-#                        line => []
-#                     };
-#         foreach (@{$self->{list}->{data}})
-#         {
-#             my $cols = {
-#                           col => []
-#                        };
-#             foreach my $value(@{$_})
-#             {
-#                 push @{$cols->{col}}, $value;
-#             }
-#             push @{$result->{line}}, $cols;
-#         }  
-#        if ($formated)
-#        {
-#            $result = GCPreProcess::multipleList($result, $self->{number});
-#        }        
-#        return $result;
     }
     
     sub setValue
@@ -1427,15 +1484,6 @@ use strict;
                     $i++;
                 }
             }
-#             foreach (@{$value->{line}})
-#             {
-#                 $i = 0;
-#                 foreach $item(@{$_->{col}})
-#                 {
-#                     $self->{entries}->[$i]->addHistory($item, $noUpdate);
-#                     $i++;                   
-#                 }
-#             }
         }
         else
         {

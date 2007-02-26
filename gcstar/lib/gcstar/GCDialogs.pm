@@ -1312,7 +1312,7 @@ $hasAboutDialog = 0 if $@;
         $file = Cwd::realpath($file)
             if -e $file;
         eval {
-           $self->{dialog}->set_filename($file) if (!$empty && !(-d $file));
+            $self->{dialog}->set_filename($file) if (!$empty && !(-d $file));
             $self->{dialog}->set_current_folder($file.'/')
                 if (($self->{type} eq 'new') && 
                 (($empty) || (-d $file)));
