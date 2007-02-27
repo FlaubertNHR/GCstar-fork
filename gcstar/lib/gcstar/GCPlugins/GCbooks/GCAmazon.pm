@@ -200,7 +200,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             elsif ($self->{inside}->{b})
             {
                 $self->{insideDesc} = 1 if $origtext eq 'Book Description' 
-                                        || $origtext =~ /^Amazon.com(?! Sales)/;
+                                        || $origtext =~ /^Amazon.com(?! (Sales|Delivers))/;
                 $self->{insidePublisher} = 1 if $origtext =~ /Publisher:/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Language:/;
                 $self->{insideIsbn10} = 1 if $origtext =~ /ISBN(-10)?:/;
@@ -212,7 +212,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                     $self->{insidePages} = 1;
                     $self->{insideDetails} = 0;
                 }
-				$self->{insideDetails} = 1 if $origtext eq 'Product Details';
+                $self->{insideDetails} = 1 if $origtext eq 'Product Details';
             }        
         }
     } 
