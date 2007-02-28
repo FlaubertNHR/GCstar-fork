@@ -1025,7 +1025,7 @@ use strict;
     sub setValue
     {
         my ($self, $value) = @_;
-        
+        $self->{hasChanged} = 1;
         return $value;
     }
 
@@ -1080,6 +1080,7 @@ use strict;
     {
         my ($self, $value) = @_;
         
+        $self->{hasChanged} = 1;
         $self->{url} = $value;
         $self->lock(!$self->{url});
     }
@@ -1427,12 +1428,10 @@ use strict;
     {
         my ($self, $value) = @_;
 
-        #@{$self->{list}->{data}} = ();
+        $self->{hasChanged} = 1 if $self->{trackState};
         if (ref($value) eq 'ARRAY')
         {
             @{$self->{list}->{data}} = @{$value};
-            #push @{$self->{list}->{data}}, $_->{col}
-            #    foreach (@{$value->{line}})
         }
         else
         {
@@ -1570,6 +1569,12 @@ use strict;
         return $self;
     }
     
+    sub activateStateTracking
+    {
+        my $self = shift;
+        $self->{trackState} = 1;
+    }
+
     sub isEmpty
     {
         my $self = shift;
@@ -1581,7 +1586,7 @@ use strict;
     {
         my ($self, $displayedImage) = @_;
         $self->{displayedImage} = $displayedImage;
-        
+        $self->{hasChanged} = 1 if $self->{trackState};
         $displayedImage = GCUtils::getDisplayedImage($displayedImage,
                                                      $self->{defaultImage},
                                                      $self->{options}->file);
@@ -1638,6 +1643,7 @@ use strict;
     {
         my $self = shift;
 
+        $self->{hasChanged} = 1 if $self->{trackState};
         my $imagePrefix = $self->{mainParent}->{imagePrefix};
         if ($self->{imageFile} =~ /(\/|\\)$imagePrefix[0-9]*\./)
         {
@@ -1666,6 +1672,7 @@ use strict;
             if ($response eq 'ok')
             {
                 $fileName = $self->{imageDialog}->get_filename;
+                $self->{hasChanged} = 1 if $self->{trackState};
             }
             else
             {
@@ -1680,6 +1687,7 @@ use strict;
             {
                 $self->{mainParent}->{items}->markToBeRemoved($self->{imageFile});
             }
+            $self->{hasChanged} = 1 if $self->{trackState};
         }
         my $image = $self->{mainParent}->transformPicturePath($fileName);
         $self->setValueWithParent($image);
@@ -1695,6 +1703,7 @@ use strict;
     sub setValue
     {
         my ($self, $value) = @_;
+        $self->{hasChanged} = 1 if $self->{trackState};
         $self->{imageFile} = $value;
         $self->{img}->setValue($value);
     }
@@ -1818,6 +1827,12 @@ use strict;
         return $self;
     }
     
+    sub activateStateTracking
+    {
+        my $self = shift;
+        $self->{trackState} = 1;
+    }
+
     sub lock
     {
         my ($self, $locked) = @_;
