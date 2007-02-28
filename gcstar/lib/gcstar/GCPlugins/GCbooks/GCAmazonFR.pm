@@ -67,7 +67,8 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             return if ! $self->{beginParsing};
             if ($tagname eq 'a')
             {
-                if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
+                if (($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
+                 || ($attr->{href} =~ m|/dp/[A-Z0-9]*/ref=sr_([0-9_]*)/[0-9]*|))
                 {
                     return if $self->{alreadyRetrieved}->{$1};
                     $self->{alreadyRetrieved}->{$1} = 1;
