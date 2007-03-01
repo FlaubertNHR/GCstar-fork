@@ -1245,7 +1245,6 @@ use strict;
         $self->{number} = $number;
         $self->{readonly} = $readonly;
         $self->{withHistory} = $withHistory;
-        $self->{trackState} = 0;
 
 		my $hboxActions = new Gtk2::HBox(0,0);
 
@@ -1341,7 +1340,6 @@ use strict;
             $selected-- if ($selected >= scalar(@{$self->{list}->{data}}));
             $selected = 0 if $selected < 0 ;
             $self->{list}->select($selected);
-            $self->{hasChanged} = 1 if $self->{trackState};
         });
 
         $self->pack_start($self->{box},1,$self->{readonly},0);
@@ -1353,7 +1351,15 @@ use strict;
     sub activateStateTracking
     {
         my $self = shift;
-        $self->{trackState} = 1;
+        $self->{list}->get_model->signal_connect('row-inserted' => sub {
+            $self->{hasChanged} = 1;
+        });
+        $self->{list}->get_model->signal_connect('row-deleted' => sub {
+            $self->{hasChanged} = 1;
+        });
+        $self->{list}->get_model->signal_connect('row-changed' => sub {
+            $self->{hasChanged} = 1;
+        });
     }
 
     sub expand
@@ -1388,7 +1394,6 @@ use strict;
         if (!$isEmpty)
         {
             push @{$self->{list}->{data}}, \@values;
-            $self->{hasChanged} = 1 if $self->{trackState};
         }
     }
 
@@ -1428,7 +1433,6 @@ use strict;
     {
         my ($self, $value) = @_;
 
-        $self->{hasChanged} = 1 if $self->{trackState};
         if (ref($value) eq 'ARRAY')
         {
             @{$self->{list}->{data}} = @{$value};
@@ -2010,6 +2014,14 @@ use strict;
         $self->{default} = 0;
         $self->set_focus_on_click(1);
         return $self;
+    }
+
+    sub activateStateTracking
+    {
+        my $self = shift;
+        $self->signal_connect('changed' => sub {
+            $self->{hasChanged} = 1;
+        });
     }
 }
 
