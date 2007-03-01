@@ -492,7 +492,8 @@ use Gtk2;
         my $self = shift;
 
         #my $imagesDir = shift; 
-        my $imagesDir ||= $self->{items}->{information}->{images};
+        my $imagesDir ||= $self->{items}->getInformation->{images}
+            if $self->{items};
         #We use the global one if none exists in the collection
         $imagesDir ||= $self->{options}->images;
         # TODO : We should have an error somewhere if WORKING_DIR is not on the beginning
@@ -690,7 +691,7 @@ use Gtk2;
         my $self = shift;
         
         my $dialog = $self->getDialog('BookmarkAdder');
-        $dialog->setBookmark($self->{options}->file, $self->{items}->{information}->{name});
+        $dialog->setBookmark($self->{options}->file, $self->{items}->getInformation->{name});
         $dialog->setBookmarksFolders($self->{bookmarksLoader}->{bookmarks});
         if ($dialog->show)
         {
@@ -737,7 +738,8 @@ use Gtk2;
             $self->addFileHistory($filename);
             $self->{options}->save;
             $self->selectFirst;
-            $self->setTitle(basename($filename), $self->{items}->{information}->{name});
+            #$self->setTitle(basename($filename), $self->{items}->getInformation->{name});
+            $self->refreshTitle;
             $self->{menubar}->setLock($self->{items}->getLock);
         }
         else
@@ -808,7 +810,8 @@ use Gtk2;
         $self->{items}->clearList;
         $self->setFile('');
         $self->{menubar}->setAddBookmarkActive(0);
-        $self->setTitle('');
+        #$self->setTitle('');
+        $self->refreshTitle;
     }
 
     sub saveAs
@@ -838,8 +841,8 @@ use Gtk2;
                 if ($self->{items}->save($self))
                 {
                     $self->{options}->save;
-                    $self->setTitle(basename($filename), $self->{items}->{information}->{name});
-
+                    #$self->setTitle(basename($filename), $self->{items}->getInformation->{name});
+                    $self->refreshTitle;
                     last;
                 }
                 else
@@ -1091,16 +1094,24 @@ use Gtk2;
         $self->{menubar}->setAddBookmarkActive($filename ne '');
     }
     
-    sub setFileName
-    {
-        my ($self, $file) = @_;
-        $self->setTitle(basename($file));
-    }
+#    sub setFileName
+#    {
+#        my ($self, $file) = @_;
+#        $self->setTitle(basename($file));
+#    }
 
-    sub setTitle
+    sub refreshTitle
     {
-        my ($self, $filename, $name) = @_;
-        $name ||= $filename;
+        #my ($self, $filename, $name) = @_;
+        #$name ||= $filename;
+        my $self = shift;
+        my $name = '';
+        if ($self->{options}->file)
+        {
+            $name = $self->{items}->getInformation->{name}
+                if $self->{items};
+            $name ||= basename($self->{options}->file);
+        }
         $self->{windowTitle} = 'GCstar - ['.$name.']';
         $self->set_title($self->{windowTitle});
     }
@@ -1109,18 +1120,17 @@ use Gtk2;
     {
         my $self = shift;
         
-#        my $prevImages = $self->{items}->{information}->{images}
-#                      || $self->{options}->images;
         my $prevImages = $self->getImagesDir;
 
         my $dialog = $self->getDialog('Properties');
-        $dialog->setProperties($self->{items}->{information},
+        $dialog->setProperties($self->{items}->getInformation,
                                $self->{options}->file,
                                $self->{items}->{nbItems});
         if ($dialog->show)
         {
-            $self->{items}->{information} = $dialog->getProperties;
-            $self->setTitle(basename($self->{options}->file), $self->{items}->{information}->{name});
+            $self->{items}->setInformation($dialog->getProperties);
+            #$self->setTitle(basename($self->{options}->file), $self->{items}->getInformation->{name});
+            $self->refreshTitle;
             # We check if it has changed
             my $newImages = $self->getImagesDir;
             if ($prevImages ne $newImages)
@@ -1128,7 +1138,7 @@ use Gtk2;
                 # Here we want to move pictures
                 $self->{items}->setNewImagesDirectory($newImages, $prevImages, 0);
             }
-            #$self->moveImages($prevImages, $self->{items}->{information}->{images});
+            #$self->moveImages($prevImages, $self->{items}->getInformation->{images});
             $self->markAsUpdated;
         }
     }
@@ -2237,8 +2247,9 @@ use Gtk2;
             $self->{searchJob}->{data}->autoflush(1);
         }
         
-        my $tmpTitle = $self->{options}->file ? basename($self->{options}->file) : '';
-        $self->setTitle($tmpTitle, $self->{items}->{information}->{name});
+        #my $tmpTitle = $self->{options}->file ? basename($self->{options}->file) : '';
+        #$self->setTitle($tmpTitle, $self->{items}->getInformation->{name});
+        $self->refreshTitle;
         my $iconPrefix = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_';
         my $pixbuf16 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'16x16.png');
         my $pixbuf32 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'32x32.png');
@@ -2632,12 +2643,14 @@ use Gtk2;
 
         if (! $self->{items}->setOptions($self->{options}, $splash))
         {
-            $self->setTitle('');
+            #$self->setTitle('');
+            $self->{options}->file('');
         }
-        else
-        {
-            $self->setTitle(basename($self->{options}->file), $self->{items}->{information}->{name});
-        }
+#        else
+#        {
+#            $self->setTitle(basename($self->{options}->file), $self->{items}->getInformation->{name});
+#        }
+        $self->refreshTitle;
         $self->{menubar}->setLock($self->{items}->getLock);
 
         $self->checkPanel;
