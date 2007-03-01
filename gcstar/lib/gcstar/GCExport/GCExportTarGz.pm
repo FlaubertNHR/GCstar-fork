@@ -99,7 +99,7 @@ use GCExport::GCExportBase;
         }
         my $information = ' <information>
 ';
-        $information .= "  <$_>".$options->{originalList}->{information}->{$_}."</$_>\n"
+        $information .= "  <$_>".$options->{originalList}->getInformation->{$_}."</$_>\n"
             foreach (keys %{$options->{originalList}->{information}});
         $information .= ' </information>';
 

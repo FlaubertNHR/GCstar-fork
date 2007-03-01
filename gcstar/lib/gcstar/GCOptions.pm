@@ -346,7 +346,8 @@ useTitleForPics=1
         $self->{parent}->importWithDetect($options->file, 1);
         $self->{options}->{file} = $ENV{GCS_DATA_HOME}.'/films.gcs';
         $self->{parent}->{items}->save($self->{parent});
-        $self->{parent}->setFileName($self->{options}->{file});
+        #$self->{parent}->setFileName($self->{options}->{file});
+        $self->{parent}->refreshTitle;
     }
 }
 

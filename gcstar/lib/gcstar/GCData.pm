@@ -381,6 +381,18 @@ use strict;
         $self->{itemArray} = $itemsList;
     }
 
+    sub getInformation
+    {
+        my $self = shift;
+        return $self->{loaded}->{information};
+    }
+
+   sub setInformation
+    {
+        my ($self, $info) = @_;
+        $self->{loaded}->{information} = $info;
+    }
+
     sub sortItems
     {
         my $self = shift;
