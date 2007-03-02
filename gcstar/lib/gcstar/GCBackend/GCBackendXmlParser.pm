@@ -29,7 +29,7 @@ use GCBackend::GCBackendXmlCommon;
 
 {
     package GCBackend::GCBeXmlParser;
-    
+
     use base 'GCBackend::GCBeXmlBase';
     
     my $globalInstance;
@@ -69,7 +69,7 @@ use GCBackend::GCBackendXmlCommon;
         });
         $parser->parsefile($self->{file});
 
-        # TODO : Compare performances with and without the compact belowe because the duplicates are checked
+        # TODO : Compare performances with and without the compact below because the duplicates are checked
         # also when adding to the graphical components
         # Compact histories. We didn't filtered previously for performances issues
         GCUtils::compactHistories(\%histories);
@@ -102,6 +102,14 @@ use GCBackend::GCBackendXmlCommon;
     my $anyCap;
     my $inlineModel;
     my $inlinePreferences;
+
+    my $inHistories;
+    my $historyField;
+    # history type : 
+    #  1 : Single list
+    #  2 : Multiple list
+    my $historyType;
+    my $historyCap;
     
     sub StartDocument
     {
@@ -115,6 +123,10 @@ use GCBackend::GCBackendXmlCommon;
         $anyCap = 0;
         $inlineModel = '';
         $inlinePreferences = '';
+
+        $inHistories = 0;
+        $historyField = '';
+        $historyCap = 0;
     }
     
     sub EndDocument
@@ -191,6 +203,36 @@ use GCBackend::GCBackendXmlCommon;
                 if ($attrs{type} ne 'inline')
                 {
                     $globalModelLoader->setCurrentModel($attrs{type});
+                }
+            }
+            elsif ($tag eq 'histories')
+            {
+                $inHistories = 1;
+            }
+            elsif ($inHistories)
+            {
+                if ($tag eq 'history')
+                {
+                    $historyField = $attrs{name};
+                    # Default is single
+                    $historyType = 1;
+                }
+                elsif ($tag eq 'values')
+                {
+                    push @{$histories{$historyField}}, [];
+                    $historyType = 2;
+                }
+                elsif ($tag eq 'value')
+                {
+                    if ($historyType == 1)
+                    {
+                        push @{$histories{$historyField}}, ''; 
+                    }
+                    else
+                    {
+                        push @{$histories{$historyField}->[-1]}, '';
+                    }
+                    $historyCap = 1;
                 }
             }
         }
@@ -279,6 +321,13 @@ use GCBackend::GCBackendXmlCommon;
             $currentCol = '';
             $inCol = 0;            
         }
+        elsif ($inHistories)
+        {
+            $inHistories = 0 if $_[1] eq 'histories';
+            $historyField = '' if $_[1] eq 'history';
+            $historyCap = 0 if $_[1] eq 'value';
+
+        }
         else
         {
             # The only tag that could prevent us from closing a line is col, but it has
@@ -328,6 +377,17 @@ use GCBackend::GCBackendXmlCommon;
             elsif ($prefCap)
             {
                 $inlinePreferences .= $_[1];
+            }
+            elsif ($historyCap)
+            {
+                if ($historyType == 1)
+                {
+                    $histories{$historyField}->[-1] .= $_[1];
+                }
+                else
+                {
+                    $histories{$historyField}->[-1]->[-1] .= $_[1];
+                }
             }
         }
     }

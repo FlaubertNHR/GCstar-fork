@@ -988,6 +988,14 @@ use strict;
         $self->addMarkedPictures;
         $self->removeMarkedPictures;
 
+        # We re-generate histories to give it to backend
+        my %histories;
+        for my $hfield(@{$self->{model}->{fieldsHistory}})
+        {
+            $histories{$hfield} = $self->{panel}->{$hfield}->getValues;
+        }
+        $self->{backend}->setHistories(\%histories);
+
         my $result = $self->{backend}->save($splash);
 
         if ($result->{error})

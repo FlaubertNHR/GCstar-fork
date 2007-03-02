@@ -686,9 +686,9 @@ use strict;
     }
     
     sub deactivate
-	{
+    {
         my $self = shift;
-	}
+    }
 
     sub getValues
     {

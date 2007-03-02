@@ -61,7 +61,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         foreach (@{$value})
         {
             $xml .= '   <line>
-    ';
+';
             foreach $col(@{$_})
             {
                 (my $newCol = $col) =~ s/&/&amp;/g;
@@ -72,11 +72,18 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 $xml .= "    <col>$newCol</col>\n";
             }
             $xml .= '   </line>
-    ';
+';
         }
         return $xml;
     }
-    
+
+    sub setHistories
+    {
+        my ($self, $histories) = @_;
+
+        $self->{histories} = $histories;
+    }
+
     sub save
     {
         my ($self, $splash) = @_;
@@ -107,12 +114,45 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             foreach (sort keys %{$self->{loaded}->{information}});
         $information .= ' </information>';
 
+        my $histories = ' <histories>
+';
+        foreach (keys %{$self->{histories}})
+        {
+            $histories .= "  <history name=\"$_\">\n";
+            #if ()
+            foreach my $value(@{$self->{histories}->{$_}})
+            {
+                if (ref($value) eq 'ARRAY')
+                {
+                    $histories .= '   <values>
+';
+                    foreach my $entry(@$value)
+                    {
+                        next if $entry eq '';
+                        $histories .= "    <value>$entry</value>\n";
+                    }
+                    $histories .= '   </values>
+';
+                }
+                else
+                {
+                    next if $value eq '';
+                    $histories .= "   <value>$value</value>\n";
+                }
+            }
+            $histories .= '  </history>
+';
+        }
+        $histories .= ' </histories>';
+
+        print "Histories : $histories\n";
 
         print DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="',$collectionType,'" items="',scalar @{$self->{loaded}->{data}},'">
 ',$xmlModel,'
 ',$xmlPreferences,'
 ',$information,'
+',$histories,'
 ';
         my $i = 1;
         foreach (@{$self->{loaded}->{data}})
