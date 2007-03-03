@@ -465,7 +465,8 @@ use strict;
             {
                 foreach my $field (@{$self->{model}->{fieldsHistory}})
                 {
-                    push @{$histories{$field}}, $_->{$field};
+                    #push @{$histories{$field}}, $_->{$field};
+                    $self->{panel}->addHistory($_->{$field}, 1);
                 }
             }
 
@@ -518,12 +519,14 @@ use strict;
 
         if ($historyNeeded)
         {
-            GCUtils::compactHistories(\%histories);
+#            GCUtils::compactHistories(\%histories);
+            for my $hfield(@{$self->{model}->{fieldsHistory}})
+            {
+                $self->{panel}->{$hfield}->setDropDown;
+            }
             # Now we are sure we got one
-            $self->{loaded}->{gotHistory} = 1;
+            $self->{loaded}->{gotHistory} = 2;
         }
-
-#exit;
         $self->{selectToIdArray} = \@displayedArray;
 
         if (! scalar(@displayedArray))
@@ -860,11 +863,14 @@ use strict;
         eval
         {
             use GCBackend::GCBackendXmlParser;
-            $self->{backend} = new GCBackend::GCBeXmlParser($file, $self->{parent});
+            $self->{backend} = new GCBackend::GCBeXmlParser($self->{parent});
 #            use GCBackend::GCBackendLibXml;
 #            $self->{backend} = new GCBackend::GCBeLibXml;
             
+            $self->{backend}->setParameters($file);
+            
             $self->{loaded} = $self->{backend}->load($splash);
+            use Data::Dumper;
             # We keep a direct access to this one
             $self->{itemArray} = $self->{loaded}->{data};
         };
@@ -895,23 +901,33 @@ use strict;
             $self->{panel}->hide;
         }
 
-        $self->reloadList($splash, $fullProgress) unless $noReload;
-        
-        # We initialize histories here because it could have been done by reloadList if not provided by BE
-        # TODO : Optimize this with a addHistory method that could handle all the values in one call.
-        for my $hfield(@{$self->{model}->{fieldsHistory}})
-        #foreach my $hfield (keys %{$self->{loaded}->{histories}})
+        # gotHistory = 1 means we got one but it has not been set in components
+        if ($self->{loaded}->{gotHistory} == 1)
         {
-            if (exists $self->{loaded}->{histories}->{$hfield})
+            for my $hfield(@{$self->{model}->{fieldsHistory}})
             {
-                foreach (@{$self->{loaded}->{histories}->{$hfield}})
+                if (exists $self->{loaded}->{histories}->{$hfield})
                 {
-                    $self->{panel}->{$hfield}->addHistory($_, 1);
+#                    foreach (@{$self->{loaded}->{histories}->{$hfield}})
+#                    {
+#                        #$self->{panel}->{$hfield}->addHistory($_, 1);
+#                    }
+                    $self->{panel}->{$hfield}->setValues($self->{loaded}->{histories}->{$hfield}, 1);
                 }
+                $self->{panel}->{$hfield}->setDropDown;
             }
-            $self->{panel}->{$hfield}->setDropDown;
+            $self->{loaded}->{gotHistory} = 2;
+        }
+        elsif ($self->{loaded}->{gotHistory} == 2)
+        {
+            for my $hfield(@{$self->{model}->{fieldsHistory}})
+            {
+                $self->{panel}->{$hfield}->setDropDown;
+            }
         }
 
+        $self->reloadList($splash, $fullProgress) unless $noReload;
+        
         $self->{parent}->refreshFilters;
 
         if ($ENV{GCS_PROFILING} > 0)
@@ -995,6 +1011,7 @@ use strict;
             $histories{$hfield} = $self->{panel}->{$hfield}->getValues;
         }
         $self->{backend}->setHistories(\%histories);
+        $self->{backend}->setParameters($self->{options}->file);
 
         my $result = $self->{backend}->save($splash);
 

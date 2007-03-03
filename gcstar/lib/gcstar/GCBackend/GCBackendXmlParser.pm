@@ -39,6 +39,7 @@ use GCBackend::GCBackendXmlCommon;
     my %information;
     my %histories;
     my $maxId;
+    my $historyInline;
 
     sub load
     {
@@ -72,14 +73,19 @@ use GCBackend::GCBackendXmlCommon;
         # TODO : Compare performances with and without the compact below because the duplicates are checked
         # also when adding to the graphical components
         # Compact histories. We didn't filtered previously for performances issues
-        GCUtils::compactHistories(\%histories);
+        #GCUtils::compactHistories(\%histories);
+
+        # gotHistory:
+        #  0: Nothing done
+        #  1: Returning history
+        #  2: Already initialized
 
         $self->{loaded} = {
             error => 0,
             data => \@data,
             information => \%information,
             histories => \%histories,
-            gotHistory => 1,   # We always have an initalized history with this BE.
+            gotHistory => (1 + ($historyInline ? 0 : 1)),   # We always have an initalized history with this BE.
             maxId => $maxId,
         };
         return $self->{loaded};
@@ -127,6 +133,7 @@ use GCBackend::GCBackendXmlCommon;
         $inHistories = 0;
         $historyField = '';
         $historyCap = 0;
+        $historyInline = 0;
     }
     
     sub EndDocument
@@ -208,6 +215,7 @@ use GCBackend::GCBackendXmlCommon;
             elsif ($tag eq 'histories')
             {
                 $inHistories = 1;
+                $historyInline = 1;
             }
             elsif ($inHistories)
             {
@@ -289,10 +297,16 @@ use GCBackend::GCBackendXmlCommon;
         {
             push @data, $newItem;
             $currentCount++;
-
-            foreach (@{$globalModelLoader->{model}->{fieldsHistory}})
+            if (!$historyInline)
             {
-                push @{$histories{$_}}, $newItem->{$_};
+                #foreach (@{$globalModelLoader->{model}->{fieldsHistory}})
+                #{
+                #    push @{$histories{$_}}, $newItem->{$_};
+                #}
+                foreach (@{$globalModelLoader->{model}->{fieldsHistory}})
+                {
+                    $globalModelLoader->{panel}->{$_}->addHistory($newItem->{$_}, 1);
+                }
             }
             foreach (@{$globalModelLoader->{model}->{fieldsNotNull}})
             {

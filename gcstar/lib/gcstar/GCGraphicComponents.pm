@@ -463,7 +463,6 @@ use strict;
     sub setValues
     {
         my ($self, $values) = @_;
-
         $self->{history} = {};
         $self->setDropDown(@$values);
 #        my $previousValue = $self->getValue;

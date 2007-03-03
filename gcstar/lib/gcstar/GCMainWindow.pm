@@ -1293,7 +1293,7 @@ use Gtk2;
     sub setCurrentModel
     {
         my ($self, $model) = @_;
-
+print "Setting : $model\n";
         $model = 'GCfilms' if ! $model;
         $self->{itemsList}->savePreferences($self->{model}->{preferences})
             if $self->{itemsList};

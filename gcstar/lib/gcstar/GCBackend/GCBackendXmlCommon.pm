@@ -35,11 +35,17 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
     
     sub new
     {
-        my ($proto, $file, $modelLoader) = @_;
+        my ($proto, $modelLoader) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = {file => $file, modelLoader => $modelLoader};
+        my $self  = {modelLoader => $modelLoader};
         bless $self, $class;
         return $self;
+    }
+
+    sub setParameters
+    {
+        my ($self, $file) = @_;
+        $self->{file} = $file;
     }
 
     sub hashToXMLString
@@ -82,6 +88,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my ($self, $histories) = @_;
 
         $self->{histories} = $histories;
+        use Data::Dumper;
+        print "Saved ",Dumper($self->{histories}),"\n";
     }
 
     sub save
