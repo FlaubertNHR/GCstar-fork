@@ -393,43 +393,6 @@ use strict;
         $self->{loaded}->{information} = $info;
     }
 
-    sub sortItems
-    {
-        my $self = shift;
-
-        my $initTime;
-
-        $self->{sortCache} = {};
-        sub compare
-        {
-            use locale;
-            my $field = $self->{currentSortField};
-            my $type = $self->{model}->{fieldsInfo}->{$field}->{type};
-            return ($a->{$field} <=> $b->{$field})
-                if ($type eq 'number');
-#            return (
-#                    ($self->{sortCache}->{$a->{$field}} ||= $self->transformValue($a->{$field}, $field, $type))
-#                    cmp
-#                    ($self->{sortCache}->{$b->{$field}} ||= $self->transformValue($b->{$field}, $field, $type))
-#                   )
-#                if ($type eq 'date');;
-            return (
-                    ($self->{sortCache}->{$a->{$field}} ||= $self->transformValue($a->{$field}, $field, $type))
-                    cmp
-                    ($self->{sortCache}->{$b->{$field}} ||= $self->transformValue($b->{$field}, $field, $type))
-                   );
-        }
-
-        if ($self->{currentSortOrder})
-        {
-            @{$self->{itemArray}} = sort compare @{$self->{itemArray}};
-        }
-        else
-        {
-            @{$self->{itemArray}} = reverse sort compare @{$self->{itemArray}};
-        }
-    }
-
     sub reloadList
     {
         my ($self, $splash, $fullProgress, $filtering) = @_;
@@ -442,9 +405,6 @@ use strict;
         }
         $self->{parent}->{itemsList}->reset if $self->{parent}->{itemsList};
         
-        # TODO Removed because Gtk2 sorting expected
-        #$self->sortItems;
-
         my @displayedArray = ();
         my $lastDisplayed = -1;
         my $hasId = 0;

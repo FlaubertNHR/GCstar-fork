@@ -1189,13 +1189,6 @@ use Gtk2;
         $self->{items}->setFilter($filter, $parameter);
     }
 
-    sub onSortClick
-    {
-        my ($widget, $self) = @_;
-        $self->{itemsList}->getSortButton()->signal_connect('clicked', \&onSortClick, $self)
-            if ($self->{itemsList}->setSortOrder($self->{items}->changeOrder));
-    }
-
     sub getDialog
     {
         my ($self, $name) = @_;
@@ -1908,8 +1901,10 @@ print "Setting : $model\n";
             $self->{items}->restoreSort if $view == 2;
             $self->reloadList if ! $self->{initializing};
             Glib::Timeout->add(100 ,\&showCurrent, $self);
-            $self->{itemsList}->setSortOrder;
+#            $self->{itemsList}->setSortOrder;
         }
+        $self->{itemsList}->setSortOrder
+            if !$init;
 
         #Change corresponding item in context menu        
         $self->{ignoreContextActivation} = 1;
