@@ -88,8 +88,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my ($self, $histories) = @_;
 
         $self->{histories} = $histories;
-        use Data::Dumper;
-        print "Saved ",Dumper($self->{histories}),"\n";
     }
 
     sub save
@@ -152,8 +150,6 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 ';
         }
         $histories .= ' </histories>';
-
-        print "Histories : $histories\n";
 
         print DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="',$collectionType,'" items="',scalar @{$self->{loaded}->{data}},'">

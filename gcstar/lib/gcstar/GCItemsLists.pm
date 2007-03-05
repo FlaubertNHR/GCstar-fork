@@ -865,8 +865,12 @@ use strict;
             $col++;
             $self->{collectionIndex} = $col;
         }
+        push @columnsType, 'Glib::Boolean';
+        $self->{visibleCol} = ++$col;
         $self->{model} = new Gtk2::TreeStore(@columnsType);
-        $self->{list} = Gtk2::TreeView->new_with_model($self->{model});
+        $self->{filter} = new Gtk2::TreeModelFilter($self->{model});
+        $self->{filter}->set_visible_column($self->{visibleCol});
+        $self->{list} = Gtk2::TreeView->new_with_model($self->{filter});
         $self->{list}->append_column($_) foreach (@{$self->{columnsArray}});
         
         $self->{list}->set_name('GCItemsDetailsList');
@@ -904,6 +908,7 @@ use strict;
         $self->{list}->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
             my $iter = $sl->get_selection->get_selected;
+            $iter = $self->{filter}->convert_iter_to_child_iter($iter);
             $self->{selectedIterString} = $self->convertIterToString($iter);
             $self->{currentRemoved} = 0;
             $parent->display($self->convertIterToIdx($iter));
@@ -977,7 +982,6 @@ use strict;
     {
         my ($self, $preferences) = @_;
         # We store it as a pipe separated list of pixel sizes
-       
         my $value = '';
         $value .= $_->get_width.'|' foreach (@{$self->{columnsArray}});
         $preferences->columnsWidths($value);
@@ -1230,7 +1234,7 @@ use strict;
     {
         my $self = shift;
 
-        $self->{list}->set_model($self->{model});
+        $self->{list}->set_model($self->{filter});
         # Add all the items without master
 
         foreach my $childInfo(@{$self->getWaiting})
@@ -1239,6 +1243,7 @@ use strict;
             $self->{model}->set($iter, @{$childInfo->[1]});
         }
         delete $self->{waiting};
+#        $self->{filter}->refilter;
     }
 
     sub transformValue
@@ -1302,7 +1307,6 @@ use strict;
     {
         my ($self, $iter) = @_;
         return 0 if ! $iter;
-        
         return ($self->{model}->get($iter))[$self->{idxColumn}];
     }
     
@@ -1366,35 +1370,6 @@ use strict;
         }
     }
 
-#    sub isRankAfter
-#    {
-#        my ($self, $rank1, $rank2) = @_;
-#        use locale;
-#        if ($self->{isRankNumeric})
-#        {
-#            if (! $self->{sortOrder})
-#            {
-#                return 1 if $rank1 < $rank2;
-#            }
-#            else
-#            {
-#                return 1 if $rank1 > $rank2;
-#            }
-#        }
-#        else
-#        {
-#            if (! $self->{sortOrder})
-#            {
-#                return 1 if $rank1 lt $rank2;
-#            }
-#            else
-#            {
-#                return 1 if $rank1 gt $rank2;
-#            }
-#        }
-#        return 0;
-#    }
-
     sub addToWaiting
     {
         my ($self, $data, $collection) = @_;
@@ -1426,9 +1401,9 @@ use strict;
             push @data, $col, $value;
             $col++;
         }
-        push @data, $col, $idx;
-        $col++;
-        push @data, $col, $collection if $self->{addCollection};
+        push @data, $col++, $idx;
+        push @data, $col++, $collection if $self->{addCollection};
+        push @data, $col++, 1;
         return @data;
     }
 
@@ -1591,7 +1566,7 @@ use strict;
                     $self->{currentIterString} = $self->convertIterToString($parent);
                     $idx = $self->getCurrentId;
                 }
-            }    
+            }
         }
         else
         {
@@ -1602,7 +1577,9 @@ use strict;
         #Lock panel if we are on a master
         $self->checkLock($currentIter);
         
-        $self->{list}->get_selection->select_iter($currentIter) if ($currentIter);
+        $self->{list}->get_selection->select_iter(
+            $self->{filter}->convert_child_iter_to_iter($currentIter)
+        ) if ($currentIter);
         
         return $idx;
     }
