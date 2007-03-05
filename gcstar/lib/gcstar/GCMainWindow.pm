@@ -935,6 +935,12 @@ use Gtk2;
         $self->setFilter('', '');
     }
     
+    sub setFiltered
+    {
+        my ($self, $filtered) = @_;
+        $self->{itemsList}->setFiltered($filtered);
+    }
+
     sub search
     {
         my ($self, $self2, $value) = @_;

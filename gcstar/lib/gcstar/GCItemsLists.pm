@@ -1185,6 +1185,19 @@ use strict;
                                            $order ? 'ascending' : 'descending');
     }
 
+    sub setFiltered
+    {
+        my ($self, $filtered) = @_;
+        $self->{model}->foreach(sub {
+            my ($model, $path, $iter) = @_;
+            print "PATH : $path\n";
+            print "ITER : $iter\n";
+            my $idx = $self->convertIterToIdx($iter);
+            $self->{model}->set($iter, $self->{visibleCol}, $filtered->[$idx]);
+            return 0;
+        });
+    }
+
     sub getPixbufFromCache
     {
         my ($self, $path) = @_;

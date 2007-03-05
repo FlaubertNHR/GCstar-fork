@@ -215,9 +215,9 @@ use strict;
                                          $self->{model});
 
         $self->filter;
-        $self->reloadList($self->{parent}, 1, $filtered);
+        #$self->reloadList($self->{parent}, 1, $filtered);
         
-        $self->displayCurrent;
+        #$self->displayCurrent;
     }
 
     sub setSearch
@@ -262,21 +262,25 @@ use strict;
     {
         my $self = shift;
 
-        my %tmpMap = {};        
+#        my %tmpMap = {};        
+        my @displayedArray;
         $self->{filterSearch}->setModel($self->{model});
         foreach (@{$self->getItemsList})
         {
-            my $id = $_->{$self->{model}->{commonFields}->{id}};
+#            my $id = $_->{$self->{model}->{commonFields}->{id}};
             if ($self->{filterSearch}->test($_))
             {
-                $tmpMap{$id} = 1;
+#                $tmpMap{$id} = 1;
+                push @displayedArray, 1;
             }
             else
             {
-                $tmpMap{$id} = 0;
+ #               $tmpMap{$id} = 0;
+                push @displayedArray, 0;
             }
         }
-       $self->{toBeDisplayed} = \%tmpMap;
+#       $self->{toBeDisplayed} = \%tmpMap;
+        $self->{parent}->setFiltered(\@displayedArray);
     }
 
     sub changeOrder
@@ -434,16 +438,16 @@ use strict;
             $hasId = ($self->{currentId} eq $currentId);
             #$hasId = ($self->{currentId} eq $self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}});
             # We filter here if we didn't filtered previously (e.g. when loading a new file)
-            if (!exists $self->{toBeDisplayed}->{$currentId})
-            {
-                $self->{toBeDisplayed}->{$currentId} = $self->{filterSearch}->test($_);
-            }
+#            if (!exists $self->{toBeDisplayed}->{$currentId})
+#            {
+#                $self->{toBeDisplayed}->{$currentId} = $self->{filterSearch}->test($_);
+#            }
 
             #if ($self->{toBeDisplayed}->{$_->{$self->{model}->{commonFields}->{id}}})
             #if ($self->{toBeDisplayed}->{$self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}}})
             #if (1)
-            if ($self->{toBeDisplayed}->{$currentId})
-            {
+#            if ($self->{toBeDisplayed}->{$currentId})
+#            {
                 #$self->{parent}->{itemsList}->addItem($self->{itemArray}->[$j]);
                 $self->{parent}->{itemsList}->addItem($_);               
                 if (($hasId) || $waitingForDisplayed)
@@ -460,18 +464,18 @@ use strict;
                 
                 push @displayedArray, $j;
                 $lastDisplayed = $j;
-            }
-            else
-            {
-                if ($hasId)
-                {
-                    $currentDisplayed = $#displayedArray;
-                    $self->{currentItem} = $lastDisplayed;
-                    $self->{currentId} = $self->{itemArray}[$lastDisplayed]->{$self->{model}->{commonFields}->{id}}
-                        unless $lastDisplayed < 0;
-                    $waitingForDisplayed = 1 if $lastDisplayed < 0;
-                }
-            }
+#            }
+#            else
+#            {
+#                if ($hasId)
+#                {
+#                    $currentDisplayed = $#displayedArray;
+#                    $self->{currentItem} = $lastDisplayed;
+#                    $self->{currentId} = $self->{itemArray}[$lastDisplayed]->{$self->{model}->{commonFields}->{id}}
+#                        unless $lastDisplayed < 0;
+#                    $waitingForDisplayed = 1 if $lastDisplayed < 0;
+#                }
+#            }
 
             $splash->setProgressForItemsDisplay($j) if $splash;
             $j++;
@@ -613,9 +617,8 @@ use strict;
         }
 
         $self->{currentId} = $self->{loaded}->{maxId};
-        $self->{toBeDisplayed}->{$self->{currentId}} = 1;
+#        $self->{toBeDisplayed}->{$self->{currentId}} = 1;
 
-        $self->{toBeDisplayed}->{$self->{currentId}} = 1;
         $self->{parent}->{itemsList}->addItem($self->{itemArray}[$self->{nbItems}], 1);
 
         $self->{currentItem} = $self->{nbItems};
@@ -663,7 +666,7 @@ use strict;
         $self->{nbItems}++;
 
         #$self->{currentId} = $self->{loaded}->{maxId};
-        $self->{toBeDisplayed}->{$id} = 1;
+#        $self->{toBeDisplayed}->{$id} = 1;
     }
 
     sub selectToId
