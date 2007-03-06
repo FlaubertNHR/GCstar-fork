@@ -1720,7 +1720,7 @@ use strict;
             my $previous = $self->{parent}->getAsHash;
             $self->{img}->setValue($value);
             my $new = $self->{parent}->getAsHash;
-            $self->{mainParent}->{itemsList}->changeCurrent($previous, $new);
+            $self->{mainParent}->{itemsView}->changeCurrent($previous, $new);
         }
         else
         {

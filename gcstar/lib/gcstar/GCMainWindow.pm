@@ -86,7 +86,7 @@ use Gtk2;
         $self->{options}->split($self->{pane}->get_position) if ($self->{pane});
         
         $self->{options}->save;
-        $self->{itemsList}->savePreferences($self->{model}->{preferences});
+        $self->{itemsView}->savePreferences($self->{model}->{preferences});
         $self->{model}->save;
 
         $self->{items}->clean;
@@ -337,61 +337,61 @@ use Gtk2;
             }
         }
             
-		my $itemNumber = $plugin->getItemsNumber();
+        my $itemNumber = $plugin->getItemsNumber();
 	
-		if ($itemNumber == 0)
-		{
-		    my $force = 0;
-		    my $idx = 0;
-		    if (!$forceask && ($self->{model}->{preferences}->plugin eq 'multi')
-		     && (($currentPlugin + 1) < $self->getDialog('MultiSite')->getPluginsNumber))
-		    {
-		      $idx = $currentPlugin + 1;
-		    }
-		    else
-		    {
-		      my  $dialog = Gtk2::MessageDialog->new($self,
-							   [qw/modal destroy-with-parent/],
-							   'error',
-							   'yes-no',
-							   $self->{lang}->{NoItemFound});
+        if ($itemNumber == 0)
+        {
+            my $force = 0;
+            my $idx = 0;
+            if (!$forceask && ($self->{model}->{preferences}->plugin eq 'multi')
+                && (($currentPlugin + 1) < $self->getDialog('MultiSite')->getPluginsNumber))
+            {
+                $idx = $currentPlugin + 1;
+            }
+            else
+            {
+                my  $dialog = Gtk2::MessageDialog->new($self,
+                                                       [qw/modal destroy-with-parent/],
+                                                       'error',
+                                                       'yes-no',
+                                                       $self->{lang}->{NoItemFound});
+                
+                $dialog->set_position('center-on-parent');
+                my $response = $dialog->run;
+                $dialog->destroy;
+                return if $response ne 'yes';
+                $force = 1;
+            }
 
-              $dialog->set_position('center-on-parent');
-		      my $response = $dialog->run;
-		      $dialog->destroy;
-		      return if $response ne 'yes';
-		      $force = 1;
-		    }
-		    
             $self->searchItem($query, $force, $idx, $searchField);
-		}
-		elsif ($itemNumber == 1)
-		{
-		    $self->getItemInfo($plugin, 0);
-		}
-		else
-		{
-		    my $withNext = 0;
+        }
+        elsif ($itemNumber == 1)
+        {
+            $self->getItemInfo($plugin, 0);
+        }
+        else
+        {
+            my $withNext = 0;
             $withNext = 1 if ($self->{model}->{preferences}->plugin eq 'multi')
-		        && (($currentPlugin + 1) < $self->getDialog('MultiSite')->getPluginsNumber);
+                         && (($currentPlugin + 1) < $self->getDialog('MultiSite')->getPluginsNumber);
 		    
-		    my @items = $plugin->getItems();
-		    my $resultsDialog = $self->getDialog('Results');
-		    $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
+            my @items = $plugin->getItems();
+            my $resultsDialog = $self->getDialog('Results');
+            $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
             $resultsDialog->setWithNext($withNext);
             $resultsDialog->setSearchPlugin($plugin);
-		    $resultsDialog->setList('', @items);
-		    my $next = $resultsDialog->show;
-		    if ($resultsDialog->{validated})
-		    {
-				my $idx = $resultsDialog->{itemIndex};
-				$self->getItemInfo($plugin, $idx);
-		    }
-		    elsif ($next)
-		    {
-		      $self->searchItem($query, 0, $currentPlugin + 1, $searchField);
-		    }
-		}
+            $resultsDialog->setList('', @items);
+            my $next = $resultsDialog->show;
+            if ($resultsDialog->{validated})
+            {
+                my $idx = $resultsDialog->{itemIndex};
+                $self->getItemInfo($plugin, $idx);
+            }
+            elsif ($next)
+            {
+                $self->searchItem($query, 0, $currentPlugin + 1, $searchField);
+            }
+        }
     }
 
     sub getItemInfo
@@ -638,8 +638,8 @@ use Gtk2;
             }
                         
             $self->{items}->updateCurrent;
-            #$self->{itemsList}->changeCurrent($previous, $info) if ($self->{panel}->{autoUpdate});
-            $self->{itemsList}->showCurrent;
+            #$self->{itemsView}->changeCurrent($previous, $info) if ($self->{panel}->{autoUpdate});
+            $self->{itemsView}->showCurrent;
         }
         $self->{panel}->dataChanged;
     }
@@ -901,7 +901,7 @@ use Gtk2;
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
         my $response = 'yes';
-        $self->{itemsList}->{filter}->refilter;
+        $self->{itemsView}->{filter}->refilter;
         if ($self->{options}->file)
         {
             return $self->{items}->save($self);
@@ -935,12 +935,6 @@ use Gtk2;
         $self->setFilter('', '');
     }
     
-    sub setFiltered
-    {
-        my ($self, $filtered) = @_;
-        $self->{itemsList}->setFiltered($filtered);
-    }
-
     sub search
     {
         my ($self, $self2, $value) = @_;
@@ -954,7 +948,7 @@ use Gtk2;
         return if ! $info;
         
         $self->{menubar}->selectAll if $type eq 'all';
-        $self->{items}->setSearch($info);
+        $self->setSearch($info);
     }
     
     sub advancedSearch
@@ -963,7 +957,7 @@ use Gtk2;
         $self->getDialog('AdvancedSearch')->show;
         my $info = $self->getDialog('AdvancedSearch')->search;
         return if ! $info;
-        $self->{items}->setSearchWithTypes($info, $self->getDialog('AdvancedSearch')->getMode);
+        $self->setSearchWithTypes($info, $self->getDialog('AdvancedSearch')->getMode);
     }
     
     sub showBorrowed
@@ -1193,8 +1187,60 @@ use Gtk2;
     {
         my ($self, $filter, $parameter) = @_;
         $self->{items}->updateCurrent;
-        $self->{items}->setFilter($filter, $parameter);
+        $self->{filterSearch}->setFilter($filter, $parameter,
+                                         $self->{model}->getFilterType($filter),
+                                         $self->{model});
+        $self->filter;
+        #$self->displayCurrent;
     }
+
+    sub setSearch
+    {
+        my ($self, $info) = @_;        
+        $self->{filterSearch}->clear;
+        $self->{filterSearch}->setFilter($_, $info->{$_},
+                                         $self->{model}->getFilterType($_),
+                                         $self->{model})
+            foreach (keys %$info);
+
+        $self->filter;
+        #$self->displayCurrent;
+    }
+
+    sub setSearchWithTypes
+    {
+        my ($self, $info, $mode) = @_;
+        
+        $self->{filterSearch}->clear;
+        foreach (@$info)
+        {
+            $self->{filterSearch}->setFilter($_->{field},
+                                             $_->{value},
+                                             $_->{filter},
+                                             $self->{model},
+                                             1);
+        }
+        $self->{filterSearch}->setMode($mode);
+        $self->filter;
+        $self->{filterSearch}->removeTemporaryFilters;
+        #$self->displayCurrent;
+        $self->{filterSearch}->setMode;
+    }
+
+    sub filter
+    {
+        my $self = shift;
+        $self->{filterSearch}->setModel($self->{model});
+        $self->{itemsView}->setFilter($self->{filterSearch}, $self->{items}->getItemsList);
+        $self->{items}->displayCurrent;
+    }
+
+#     sub setFilter
+#     {
+#         my ($self, $filter, $parameter) = @_;
+#         $self->{items}->updateCurrent;
+#         $self->{items}->setFilter($filter, $parameter);
+#     }
 
     sub getDialog
     {
@@ -1295,8 +1341,8 @@ use Gtk2;
         my ($self, $model) = @_;
 print "Setting : $model\n";
         $model = 'GCfilms' if ! $model;
-        $self->{itemsList}->savePreferences($self->{model}->{preferences})
-            if $self->{itemsList};
+        $self->{itemsView}->savePreferences($self->{model}->{preferences})
+            if $self->{itemsView};
         $self->{model}->save if $self->{model};
         if ((ref $model) =~ /GCModelLoader/)
         {
@@ -1890,27 +1936,27 @@ print "Setting : $model\n";
         my $view = $self->{options}->view;
         my $columns = $self->{options}->columns;
         
-        $self->{pane}->remove($self->{itemsList}) if $self->{pane} && $self->{itemsList};
-        $self->{itemsList}->destroy if $self->{itemsList};
+        $self->{pane}->remove($self->{itemsView}) if $self->{pane} && $self->{itemsView};
+        $self->{itemsView}->destroy if $self->{itemsView};
 
-        $self->{itemsList} = new GCTextList($self, $self->{model}->getDisplayedText('Items'))
+        $self->{itemsView} = new GCTextList($self, $self->{model}->getDisplayedText('Items'))
             if $view == 0;
-        $self->{itemsList} = new GCImageList($self, $columns) if $view == 1;
-        $self->{itemsList} = new GCDetailedList($self) if $view == 2;
+        $self->{itemsView} = new GCImageList($self, $columns) if $view == 1;
+        $self->{itemsView} = new GCDetailedList($self) if $view == 2;
 
-        $self->setExpandCollapseInContext($self->{itemsList}->couldExpandAll);
+        $self->setExpandCollapseInContext($self->{itemsView}->couldExpandAll);
 
-        $self->{pane}->pack1($self->{itemsList},1,0) if $self->{pane};
-        $self->{itemsList}->show_all;
+        $self->{pane}->pack1($self->{itemsView},1,0) if $self->{pane};
+        $self->{itemsView}->show_all;
         if ($self->{items})
         {
             $self->{items}->resetSortField if $view <= 1;
             $self->{items}->restoreSort if $view == 2;
             $self->reloadList if ! $self->{initializing};
             Glib::Timeout->add(100 ,\&showCurrent, $self);
-#            $self->{itemsList}->setSortOrder;
+#            $self->{itemsView}->setSortOrder;
         }
-        $self->{itemsList}->setSortOrder
+        $self->{itemsView}->setSortOrder
             if !$init;
 
         #Change corresponding item in context menu        
@@ -1919,7 +1965,7 @@ print "Setting : $model\n";
         $self->{context}->{menuDisplayType}->get_active->set_active(1);
         $self->{ignoreContextActivation} = 0;
         #Assign context menu to items list that will be in charge of displaying it.
-        $self->{itemsList}->{context} = $self->{context};
+        $self->{itemsView}->{context} = $self->{context};
         
         if (!$init)
         {
@@ -1953,13 +1999,13 @@ print "Setting : $model\n";
         
         $self->{contextExpand}->{expand} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{ContextExpandAll});
         $self->{contextExpand}->{expand}->signal_connect('activate', sub {
-            $self->{itemsList}->expandAll;
+            $self->{itemsView}->expandAll;
         });
         $self->{context}->append($self->{contextExpand}->{expand});
 
         $self->{contextExpand}->{collapse} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{ContextCollapseAll});
         $self->{contextExpand}->{collapse}->signal_connect('activate', sub {
-            $self->{itemsList}->collapseAll;
+            $self->{itemsView}->collapseAll;
         });
         $self->{context}->append($self->{contextExpand}->{collapse});
         
@@ -2069,7 +2115,7 @@ print "Setting : $model\n";
     sub showCurrent
     {
         my $self = shift;
-        $self->{itemsList}->showCurrent;
+        $self->{itemsView}->showCurrent;
     }
     
     sub allItems
@@ -2393,6 +2439,8 @@ print "Setting : $model\n";
         $self->checkView;
         $self->checkTransform;
         
+        $self->{filterSearch} = new GCFilterSearch;
+
         $splash->setProgress(0.09) if $splash;
         
         $self->{options}->searchStop(0) if ($^O =~ /win32/i);
@@ -2658,7 +2706,7 @@ print "Setting : $model\n";
         $self->checkPanel;
         $self->checkBorrowers;
 
-        $self->{itemsList}->setSortOrder;
+        $self->{itemsView}->setSortOrder;
 
 #        my $splashStep = 0.08 / (scalar @{$self->{model}->{fieldsHistory}});
         $splash->setProgress(0.99) if $splash;
@@ -2682,7 +2730,7 @@ print "Setting : $model\n";
             $self->newList;
         }
         
-        $self->{itemsList}->done;
+        $self->{itemsView}->done;
         $self->{items}->display($self->{items}->select(-1,undef,1));
         
         if ($ENV{GCS_PROFILING} > 2)

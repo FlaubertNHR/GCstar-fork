@@ -1185,15 +1185,16 @@ use strict;
                                            $order ? 'ascending' : 'descending');
     }
 
-    sub setFiltered
+    sub setFilter
     {
-        my ($self, $filtered) = @_;
+        my ($self, $filter, $items) = @_;
         $self->{model}->foreach(sub {
             my ($model, $path, $iter) = @_;
-            print "PATH : $path\n";
-            print "ITER : $iter\n";
             my $idx = $self->convertIterToIdx($iter);
-            $self->{model}->set($iter, $self->{visibleCol}, $filtered->[$idx]);
+            $self->{model}->set($iter,
+                                $self->{visibleCol},
+                                $filter->test($items->[$idx])
+                               );
             return 0;
         });
     }

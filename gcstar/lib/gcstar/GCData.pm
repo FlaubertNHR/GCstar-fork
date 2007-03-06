@@ -50,7 +50,7 @@ use strict;
         $self->{currentId} = -1;
         $self->{hasBeenDeleted} = 0;
         $self->{block} = 0;
-        $self->{filterSearch} = new GCFilterSearch;
+        #$self->{filterSearch} = new GCFilterSearch;
 
         bless ($self, $class);
         return $self;
@@ -131,11 +131,11 @@ use strict;
             {
                 # Lists could cache some information. So in any case we have to
                 # update current one.
-                $self->{parent}->{itemsList}->changeCurrent($previous, $info);
+                $self->{parent}->{itemsView}->changeCurrent($previous, $info);
                 $self->reloadList;
                 $reloaded = 1;
             }
-            elsif ($self->{parent}->{itemsList}->changeCurrent($previous, $info))
+            elsif ($self->{parent}->{itemsView}->changeCurrent($previous, $info))
             {
                 $self->reloadList;
                 $reloaded = 1;
@@ -204,84 +204,35 @@ use strict;
         return $self->{currentItem};
     }
 
-    sub setFilter
-    {
-        my ($self, $filter, $parameter) = @_;
 
-        my $filtered = 1;
+#     sub filter
+#     {
+#         my $self = shift;
 
-        $self->{filterSearch}->setFilter($filter, $parameter,
-                                         $self->{model}->getFilterType($filter),
-                                         $self->{model});
+# #        my %tmpMap = {};        
+#         my @displayedArray;
+#         $self->{filterSearch}->setModel($self->{model});
 
-        $self->filter;
-        #$self->reloadList($self->{parent}, 1, $filtered);
+# $self->{parent}->setFiltered(\@displayedArray);
         
-        #$self->displayCurrent;
-    }
 
-    sub setSearch
-    {
-        my ($self, $info) = @_;
-        
-        $self->{filterSearch}->clear;
-        $self->{filterSearch}->setFilter($_, $info->{$_},
-                                         $self->{model}->getFilterType($_),
-                                         $self->{model})
-            foreach (keys %$info);
-
-        $self->filter;
-        $self->reloadList($self->{parent}, 1, 1);
-        
-        $self->displayCurrent;
-    }
-
-    sub setSearchWithTypes
-    {
-        my ($self, $info, $mode) = @_;
-        
-        $self->{filterSearch}->clear;
-        foreach (@$info)
-        {
-            $self->{filterSearch}->setFilter($_->{field},
-                                             $_->{value},
-                                             $_->{filter},
-                                             $self->{model},
-                                             1);
-        }
-        $self->{filterSearch}->setMode($mode);
-
-        $self->filter;
-        $self->reloadList($self->{parent}, 1, 1);
-        $self->{filterSearch}->removeTemporaryFilters;
-        $self->displayCurrent;
-        $self->{filterSearch}->setMode;
-    }
-
-    sub filter
-    {
-        my $self = shift;
-
-#        my %tmpMap = {};        
-        my @displayedArray;
-        $self->{filterSearch}->setModel($self->{model});
-        foreach (@{$self->getItemsList})
-        {
-#            my $id = $_->{$self->{model}->{commonFields}->{id}};
-            if ($self->{filterSearch}->test($_))
-            {
-#                $tmpMap{$id} = 1;
-                push @displayedArray, 1;
-            }
-            else
-            {
- #               $tmpMap{$id} = 0;
-                push @displayedArray, 0;
-            }
-        }
-#       $self->{toBeDisplayed} = \%tmpMap;
-        $self->{parent}->setFiltered(\@displayedArray);
-    }
+#         foreach (@{$self->getItemsList})
+#         {
+# #            my $id = $_->{$self->{model}->{commonFields}->{id}};
+#             if ($self->{filterSearch}->test($_))
+#             {
+# #                $tmpMap{$id} = 1;
+#                 push @displayedArray, 1;
+#             }
+#             else
+#             {
+#  #               $tmpMap{$id} = 0;
+#                 push @displayedArray, 0;
+#             }
+#         }
+# #       $self->{toBeDisplayed} = \%tmpMap;
+#         $self->{parent}->setFiltered(\@displayedArray);
+#     }
 
     sub changeOrder
     {
@@ -407,7 +358,7 @@ use strict;
             $splash->initProgress if $fullProgress;
             $splash->setItemsTotal($self->{nbItems});
         }
-        $self->{parent}->{itemsList}->reset if $self->{parent}->{itemsList};
+        $self->{parent}->{itemsView}->reset if $self->{parent}->{itemsView};
         
         my @displayedArray = ();
         my $lastDisplayed = -1;
@@ -448,8 +399,8 @@ use strict;
             #if (1)
 #            if ($self->{toBeDisplayed}->{$currentId})
 #            {
-                #$self->{parent}->{itemsList}->addItem($self->{itemArray}->[$j]);
-                $self->{parent}->{itemsList}->addItem($_);               
+                #$self->{parent}->{itemsView}->addItem($self->{itemArray}->[$j]);
+                $self->{parent}->{itemsView}->addItem($_);               
                 if (($hasId) || $waitingForDisplayed)
                 {
 				    $self->{currentItem} = $j;
@@ -515,8 +466,8 @@ use strict;
 
         if (! $self->{parent}->{initializing})
         {
-            $self->{parent}->{itemsList}->done;
-            $self->{parent}->{itemsList}->setSortOrder;
+            $self->{parent}->{itemsView}->done;
+            $self->{parent}->{itemsView}->setSortOrder;
             $self->select($currentDisplayed, $self->{currentId}, 0);
         }
 
@@ -538,7 +489,7 @@ use strict;
     sub select
     {
         my ($self, $value, $id, $init) = @_;
-        $self->{parent}->{itemsList}->select($value, $id, $init) unless  $value < -1;
+        $self->{parent}->{itemsView}->select($value, $id, $init) unless  $value < -1;
     }
 
     sub removeCurrentItem
@@ -583,12 +534,12 @@ use strict;
 
         $self->{panel}->hide if ! $self->{nbItems};
 
-        my ($needReload, $newIdx) = $self->{parent}->{itemsList}->removeItem($listItem, $prevId, $oldInfo);
+        my ($needReload, $newIdx) = $self->{parent}->{itemsView}->removeItem($listItem, $prevId, $oldInfo);
         $self->{currentId} = $self->{itemArray}[$newIdx]->{$self->{model}->{commonFields}->{id}};
         if ($needReload)
         {
             $self->reloadList;
-            $self->{parent}->{itemsList}->grab_focus;
+            $self->{parent}->{itemsView}->grab_focus;
         }
         $self->{currentItem} = $self->selectToId($newIdx);
         $self->{hasBeenDeleted} = 1;
@@ -619,7 +570,7 @@ use strict;
         $self->{currentId} = $self->{loaded}->{maxId};
 #        $self->{toBeDisplayed}->{$self->{currentId}} = 1;
 
-        $self->{parent}->{itemsList}->addItem($self->{itemArray}[$self->{nbItems}], 1);
+        $self->{parent}->{itemsView}->addItem($self->{itemArray}[$self->{nbItems}], 1);
 
         $self->{currentItem} = $self->{nbItems};
         push @{$self->{selectToIdArray}}, $self->{nbItems};
@@ -629,7 +580,7 @@ use strict;
         
         $self->{nbItems}++;        
 
-        $self->{parent}->{itemsList}->showCurrent;
+        $self->{parent}->{itemsView}->showCurrent;
         
         return $currentId;
     }
@@ -780,7 +731,7 @@ use strict;
         $self->{toBeDisplayed} = {};
         $self->{panel}->hide if $self->{panel};
         $self->{nbItems} = 0;
-        $self->{parent}->{itemsList}->clearCache if $self->{parent}->{itemsList};
+        $self->{parent}->{itemsView}->clearCache if $self->{parent}->{itemsView};
         $self->reloadList if ! $self->{parent}->{initializing};
     }
 
