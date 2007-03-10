@@ -751,9 +751,11 @@ use strict;
         my $self  = $class->SUPER::new;
         bless ($self, $class);
 
-        $self->{parent} = $parent;
-        
+        $self->{parent} = $parent;        
+        $self->{preferences} = $parent->{model}->{preferences};
         $self->{multi} = 1;
+        $self->{defaultImage} = $parent->{defaultImage};
+        $self->{titleField} = $parent->{model}->{commonFields}->{title};
         
         #$parent->{options}->groupItems(1) if ! $parent->{options}->exists('groupItems');
         #$self->{groupItems} = $parent->{options}->groupItems;
@@ -761,42 +763,29 @@ use strict;
         $self->{imgWidth} = 60;
         $self->{imgHeight} = 80;
         
+        # Setting default options if they don't exist
         $parent->{options}->listImgSize(2) if ! $parent->{options}->exists('listImgSize');
-        my $size = $parent->{options}->listImgSize;
-        $self->{factor} = 1;
+        $self->{preferences}->details($self->{titleField})
+            if ! $self->{preferences}->details;
+        $self->{preferences}->groupedFirst(1)
+            if ! $self->{preferences}->exists('groupedFirst');
 
-        if ($size == 0)
-        {
-            $self->{factor} = 0.5;
-        }
-        elsif ($size == 1)
-        {
-             $self->{factor} = 0.8;
-        }
-        elsif ($size == 3)  
-        {
-            $self->{factor} = 1.5;
-        }
-        elsif($size == 4)
-        {
-            $self->{factor} = 2;
-        }
-        
+        # Image size
+        my $size = $parent->{options}->listImgSize;
+        $self->{factor} = ($size == 0) ? 0.5
+                        : ($size == 1) ? 0.8
+                        : ($size == 3) ? 1.5
+                        : ($size == 4) ? 2
+                        :               1;
         $self->{imgWidth} *= $self->{factor};
         $self->{imgHeight} *= $self->{factor};
         
-        $self->{defaultImage} = $parent->{defaultImage};
-        $self->{titleField} = $parent->{model}->{commonFields}->{title};
         $self->clearCache;
         
         $self->set_policy ('automatic', 'automatic');
         $self->set_shadow_type('none');
 
-        $self->{preferences} = $parent->{model}->{preferences};
-        $self->{preferences}->details($self->{titleField})
-            if ! $self->{preferences}->details;
         my @tmpArray = split m/\|/, $self->{preferences}->details;
-        
         $self->{fieldsArray} = \@tmpArray;
         
         $self->{imageIndex} = -1;
@@ -831,19 +820,23 @@ use strict;
                 $renderer = Gtk2::CellRendererToggle->new;
                 $attribute = 'active';
             }
+            elsif ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
+            {
+                push @columnsType, 'Glib::Int';
+                $renderer = Gtk2::CellRendererText->new;
+                $attribute = 'text';
+            }
             else
             {
                 push @columnsType, 'Glib::String';
                 $renderer = Gtk2::CellRendererText->new;
                 $attribute = 'text';
-                $self->{collectionIndex} = $col if ($field eq $self->{serieField});
             }
+            $self->{collectionIndex} = $col if ($field eq $self->{serieField});
             $self->{columns}->{$field} = Gtk2::TreeViewColumn->new_with_attributes($title, $renderer, 
                                                                                    ($attribute) ? ($attribute => $col) : ());
             $self->{columns}->{$field}->set_resizable(1);
-
             $self->{columns}->{$field}->set_reorderable(1);
-
             if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
             {
                 $self->{columns}->{$field}->set_clickable(0);
@@ -870,7 +863,9 @@ use strict;
         $self->{model} = new Gtk2::TreeStore(@columnsType);
         $self->{filter} = new Gtk2::TreeModelFilter($self->{model});
         $self->{filter}->set_visible_column($self->{visibleCol});
-        $self->{list} = Gtk2::TreeView->new_with_model($self->{filter});
+        $self->{sorter} = new Gtk2::TreeModelSort($self->{filter});
+        $self->{completeModel} = $self->{sorter};
+        $self->{list} = Gtk2::TreeView->new_with_model($self->{sorter});
         $self->{list}->append_column($_) foreach (@{$self->{columnsArray}});
         
         $self->{list}->set_name('GCItemsDetailsList');
@@ -892,8 +887,6 @@ use strict;
             }
         }
 
-#        $self->{list}->get_model->set_sort_column_id(0, 'ascending');
-
         # If title is not displayed, we will use the 1st column to display
         # the generated masters
         $self->{generatedField} = $self->{titleField};
@@ -901,44 +894,74 @@ use strict;
         {
             $self->{generatedField} = $tmpArray[0];
         }
+        $self->{list}->set_search_column($self->{columns}->{$self->{generatedField}});
         $self->{list}->set_expander_column($self->{columns}->{$self->{generatedField}});
+
+        if ($self->{preferences}->groupedFirst)
+        {
+            my $col = 0;
+            foreach my $field(@tmpArray)
+            {
+                my $data = [$self, $col];
+                $self->{sorter}->set_sort_func($col,
+                                               \&sortWithParentFirst,
+                                               $data);
+                $col++;
+            }
+        }
 
         #$self->{list}->get_selection->set_mode ('multiple');
         
-        $self->{list}->signal_connect (cursor_changed => sub {
+        $self->{list}->signal_connect ('cursor_changed' => sub {
             my ($sl, $path, $column) = @_;
+#            print "From cusor_changed\n";
             my $iter = $sl->get_selection->get_selected;
-            $iter = $self->{filter}->convert_iter_to_child_iter($iter);
+            #$iter = $self->convertIterToChildIter($iter);
             $self->{selectedIterString} = $self->convertIterToString($iter);
             $self->{currentRemoved} = 0;
-            $parent->display($self->convertIterToIdx($iter));
+            if ($self->{completeModel}->iter_has_child($iter))
+            {
+                $parent->display(
+                    $self->convertIterToIdx(
+                        $self->{completeModel}->iter_children($iter)
+                    )
+                );
+            }
+            else
+            {
+                $parent->display($self->convertIterToIdx($iter));
+            }
+#            print "SETTING 0 to ",$self->{selectedIterString},"\n";
             $self->{currentIterString} = $self->{selectedIterString}
                 if !$self->{currentRemoved};
             $self->checkLock;
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
+#           print "From row-activated\n";
            $parent->displayInWindow;
         });
 
         $self->add($self->{list});
         
         $self->{list}->signal_connect('button_press_event' => sub {
-                my ($widget, $event) = @_;
-                return 0 if $event->button ne 3;
-                $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
-                return 0;
+#           print "From button_press_event\n";
+           my ($widget, $event) = @_;
+           return 0 if $event->button ne 3;
+            $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            return 0;
         });
 
         $self->{list}->signal_connect('key-press-event' => sub {
-                my ($widget, $event) = @_;
-                my $key = Gtk2::Gdk->keyval_name($event->keyval);
-                if ($key eq 'Delete')
-                {
-                    $self->{parent}->deleteCurrentItem;
-                    return 1;
-                }
-                return 0;
+#           print "From key-press-event\n";
+            my ($widget, $event) = @_;
+            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+            if ($key eq 'Delete')
+            {
+                $self->{parent}->deleteCurrentItem;
+                return 1;
+            }
+            return 0;
         });
 
         if ($self->{groupItems})
@@ -953,6 +976,7 @@ use strict;
             $self->{list}->enable_model_drag_dest('move', $targetEntryMove);
     
             $self->{list}->signal_connect('drag_data_get' => sub {
+#                print "From drag_data_get\n";
                 return 1;
             });
     
@@ -985,7 +1009,7 @@ use strict;
         my $value = '';
         $value .= $_->get_width.'|' foreach (@{$self->{columnsArray}});
         $preferences->columnsWidths($value);
-        my ($fieldId, $order) = $self->{model}->get_sort_column_id;
+        my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
         $preferences->sortField($self->{fieldsArray}->[$fieldId]);
         $preferences->sortOrder(($order eq 'ascending') ? 1 : 0);
     }
@@ -1018,16 +1042,24 @@ use strict;
         $self->{serieField} = $self->{preferences}->groupBy;
         $self->{groupItems} = ($self->{serieField} ne '');
         return if !$self->{groupItems};
-#        $self->{rankField} = $self->{parent}->{items}->{currentSortField};
-#        if ($self->{parent}->{model}->{fieldsInfo}->{$self->{rankField}}->{type} eq 'number')
-#        {
-#            $self->{isRankNumeric} = 1;
-#        }
-#        else
-#        {
-#            $self->{isRankNumeric} = 0;
-#        }
-#        $self->{sortOrder} = $self->{parent}->{items}->{currentSortOrder};
+    }
+
+    sub sortWithParentFirst
+    {
+        my ($childModel, $iter1, $iter2, $data) = @_;
+        my ($self, $colId) = @$data;
+        $iter1 = $childModel->convert_iter_to_child_iter($iter1);
+        $iter2 = $childModel->convert_iter_to_child_iter($iter2);
+        my $hasChildren1 = $self->{model}->iter_has_child($iter1);
+        my $hasChildren2 = $self->{model}->iter_has_child($iter2);
+        if ($hasChildren1 == $hasChildren2)
+        {
+            return $self->{model}->get($iter1, $colId) cmp $self->{model}->get($iter2, $colId);
+        }
+        else
+        {
+            return ($hasChildren1 ? -1 : 1);
+        }
     }
 
     sub dropHandler
@@ -1179,10 +1211,10 @@ use strict;
     sub setSortOrder
     {
         my $self = shift;
-
         my ($order, $field) = $self->{parent}->{items}->getSortOrder;
-        $self->{model}->set_sort_column_id($self->{fieldToId}->{$field},
+        $self->{sorter}->set_sort_column_id($self->{fieldToId}->{$field},
                                            $order ? 'ascending' : 'descending');
+        $self->{sorter}->set_default_sort_func(undef, undef);
     }
 
     sub setFilter
@@ -1190,13 +1222,14 @@ use strict;
         my ($self, $filter, $items) = @_;
         $self->{model}->foreach(sub {
             my ($model, $path, $iter) = @_;
-            my $idx = $self->convertIterToIdx($iter);
+            my $idx = $self->convertChildIterToIdx($iter);
             $self->{model}->set($iter,
                                 $self->{visibleCol},
                                 $filter->test($items->[$idx])
                                );
             return 0;
         });
+        $self->{filter}->refilter;
     }
 
     sub getPixbufFromCache
@@ -1237,7 +1270,7 @@ use strict;
         $self->{list}->set_model(undef);
         $self->{model}->clear;
         $self->{alreadyInserted} = {};
-        $self->{waiting} = undef;
+#        $self->{waiting} = undef;
         $self->{currentIdx} = 0;
         $self->{nextItemIdx} = -1;
 
@@ -1248,15 +1281,15 @@ use strict;
     {
         my $self = shift;
 
-        $self->{list}->set_model($self->{filter});
+        $self->{list}->set_model($self->{sorter});
         # Add all the items without master
-
-        foreach my $childInfo(@{$self->getWaiting})
-        {
-            my $iter = $self->{model}->append(undef);
-            $self->{model}->set($iter, @{$childInfo->[1]});
-        }
-        delete $self->{waiting};
+#
+#        foreach my $childInfo(@{$self->getWaiting})
+#        {
+#            my $iter = $self->{model}->append(undef);
+#            $self->{model}->set($iter, @{$childInfo->[1]});
+#        }
+#        delete $self->{waiting};
 #        $self->{filter}->refilter;
     }
 
@@ -1303,6 +1336,36 @@ use strict;
         return $value;
     }
 
+    sub convertIterToChildIter
+    {
+        my ($self, $iter) = @_;
+        my $result = $iter;
+        $result = $self->{sorter}->convert_iter_to_child_iter($iter);
+        $result = $self->{filter}->convert_iter_to_child_iter($result);
+        return $result;
+    }
+
+    sub convertChildIterToIter
+    {
+        my ($self, $iter) = @_;
+        my $result = $iter;
+#        $result = $self->{filter}->convert_child_iter_to_iter($iter);
+#        $result = $self->{sorter}->convert_child_iter_to_iter($result);
+        $result = $self->{filter}->convert_child_iter_to_iter($result);
+        $result = $self->{sorter}->convert_child_iter_to_iter($result);
+#        $result = $self->{sorter}->convert_child_iter_to_iter($result);
+        return $result;
+    }
+
+    sub convertChildPathToPath
+    {
+        my ($self, $path) = @_;
+        my $result = $path;
+        $result = $self->{filter}->convert_child_path_to_path($result);
+        $result = $self->{sorter}->convert_child_path_to_path($result);
+        return $result;
+    }
+
     sub getIterCollection
     {
         my ($self, $iter) = @_;
@@ -1314,25 +1377,43 @@ use strict;
         my ($self, $iter) = @_;
         return '' if ! $iter;
 
-        return $self->{model}->get_string_from_iter($iter);
+        return $self->{completeModel}->get_string_from_iter($iter);
     }
     
+    # This one should be called with a sorted/filtered iterator
     sub convertIterToIdx
     {
         my ($self, $iter) = @_;
+#        GCUtils::printStack;
         return 0 if ! $iter;
+        my $newIter = $self->convertIterToChildIter($iter);
+#        print "CONVERTING TO : ",($self->{model}->get($newIter))[$self->{idxColumn}],"\n";
+        return ($self->{model}->get($newIter))[$self->{idxColumn}];
+#        return ($self->{completeModel}->get($newIter, $self->{idxColumn}));
+    }
+
+    # This one should be called with an iterator from real model
+    sub convertChildIterToIdx
+    {
+        my ($self, $iter) = @_;
+#        GCUtils::printStack;
+        return 0 if ! $iter;
+#        print "CONVERTING TO : ",($self->{model}->get($iter))[$self->{idxColumn}],"\n";
         return ($self->{model}->get($iter))[$self->{idxColumn}];
     }
-    
+
     sub convertIdxToIter
     {
         my ($self, $idx) = @_;
-        $self->{model}->foreach(sub {
+        $self->{completeModel}->foreach(sub {
             my ($model, $path, $iter) = @_;
+#            print "SETTING 1 to ",$model->get_path($iter)->to_string,"\n";
             $self->{currentIterString} = $model->get_path($iter)->to_string;
-            my $gotIt = (($model->get($iter))[$self->{idxColumn}] == $idx);
+            #my $gotIt = (($model->get($iter))[$self->{idxColumn}] == $idx);
+            #print "Comparing ",($model->get($iter))[$self->{idxColumn}]," with ",$idx,"\n";
             return 1 if (
-                          (($model->get($iter))[$self->{idxColumn}] == $idx)
+                          #(($model->get($iter))[$self->{idxColumn}] == $idx)
+                          ($self->convertIterToIdx($iter) == $idx)
                           && (!$model->iter_n_children($iter))
                          );
         });
@@ -1349,8 +1430,10 @@ use strict;
     {
         my $self = shift;
 
-        return $self->{model}->get_iter_first if ! $self->{currentIterString};
-        return $self->{model}->get_iter_from_string($self->{currentIterString});
+#        print "CurrentIterString : ",$self->{currentIterString},"\n";
+
+        return $self->{completeModel}->get_iter_first if ! $self->{currentIterString};
+        return $self->{completeModel}->get_iter_from_string($self->{currentIterString});
     }
 
     sub findMaster
@@ -1373,7 +1456,7 @@ use strict;
         my $iter = $self->{model}->iter_nth_child($master, 0) || $master;
         while ($iter)
         {
-            last if $idx == $self->convertIterToIdx($iter);
+            last if $idx == $self->convertChildIterToIdx($iter);
             $iter = $self->{model}->iter_next($iter);
         }
         if ($iter)
@@ -1384,25 +1467,25 @@ use strict;
         }
     }
 
-    sub addToWaiting
-    {
-        my ($self, $data, $collection) = @_;
-        push @{$self->{waiting}}, $data;
-    }
-
-    sub getWaiting
-    {
-        my ($self, $collection) = @_;
-        return $self->{waiting} if $self->{waiting};
-        return [];
-    }
-
-    sub removeWaiting
-    {
-        my ($self, $collection) = @_;
-        delete $self->{waiting}->{$collection};
-    }
-
+#    sub addToWaiting
+#    {
+#        my ($self, $data, $collection) = @_;
+#        push @{$self->{waiting}}, $data;
+#    }
+#
+#    sub getWaiting
+#    {
+#        my ($self, $collection) = @_;
+#        return $self->{waiting} if $self->{waiting};
+#        return [];
+#    }
+#
+#    sub removeWaiting
+#    {
+#        my ($self, $collection) = @_;
+#        delete $self->{waiting}->{$collection};
+#    }
+#
     sub createRowsData
     {
         my ($self, $info, $collection, $idx) = @_;
@@ -1423,7 +1506,7 @@ use strict;
 
     sub addItem
     {
-        my ($self, $info, $immediate) = @_;
+        my ($self, $info) = @_;
 
         $self->{nextItemIdx}++;
 
@@ -1448,15 +1531,16 @@ use strict;
            )
         {
             #Simple entry
-            #All the simple entry are added on the end
-            if ($immediate)
-            {
-                $self->{model}->set($self->{model}->append(undef), @data);
-            }
-            else
-            {
-                $self->addToWaiting([$self->{nextItemIdx}, \@data]);
-            }
+            $self->{model}->set($self->{model}->append(undef), @data);
+#            #All the simple entry are added on the end
+#            if ($immediate)
+#            {
+#                $self->{model}->set($self->{model}->append(undef), @data);
+#            }
+#            else
+#            {
+#                $self->addToWaiting([$self->{nextItemIdx}, \@data]);
+#            }
             return;
         }
         
@@ -1558,7 +1642,7 @@ use strict;
         if ($idx == -1)
         {
             $self->{currentIterString} = '0';
-            $currentIter = $self->{model}->get_iter_first;
+            $currentIter = $self->{completeModel}->get_iter_first;
             $idx = $self->convertIterToIdx($currentIter);
         }
         else
@@ -1567,19 +1651,24 @@ use strict;
             $self->{currentIterString} = '0' if ! $self->{currentIterString};
             $currentIter = $self->getCurrentIter;
         }
-        #$self->{currentIter} = $self->{model}->get_iter_from_string($self->{currentIterString});
         return if !$currentIter;
         if ($init)
         {
-            my $parent = $self->{model}->iter_parent($currentIter);
+            my $parent = $self->{completeModel}->iter_parent($currentIter);
             if ($parent)
             {
-                my $treePath = $self->{model}->get_path($parent);
+                my $treePath = $self->{completeModel}->get_path($parent);
                 if (!$self->{list}->row_expanded($treePath))
                 {
                     $self->{currentIterString} = $self->convertIterToString($parent);
                     $idx = $self->getCurrentId;
                 }
+            }
+            if ($self->{completeModel}->iter_has_child($currentIter))
+            {
+                $idx = $self->convertIterToIdx(
+                    $self->{completeModel}->iter_children($currentIter)
+                );
             }
         }
         else
@@ -1587,14 +1676,10 @@ use strict;
             $self->{list}->expand_to_path(Gtk2::TreePath->new($self->{currentIterString}))
                 if $self->{currentIterString} =~ /:/;
         }
-        #$self->showCurrent;
         #Lock panel if we are on a master
         $self->checkLock($currentIter);
-        
-        $self->{list}->get_selection->select_iter(
-            $self->{filter}->convert_child_iter_to_iter($currentIter)
-        ) if ($currentIter);
-        
+        $self->{list}->get_selection->select_iter($currentIter)
+            if ($currentIter);
         return $idx;
     }
     
@@ -1602,7 +1687,7 @@ use strict;
     {
         my ($self, $iter) = @_;
         $iter = $self->getCurrentIter if !$iter;
-        if ($self->{model}->iter_n_children($iter) > 0)
+        if ($self->{completeModel}->iter_n_children($iter) > 0)
         {
             $self->{parent}->{panel}->lock(1);
         }
@@ -1623,53 +1708,26 @@ use strict;
     sub changeCurrent
     {
         my ($self, $previous, $new) = @_;
-        my $hasChanged = 0;
+        #my $hasChanged = 0;
         my $reloadNeeded = 0;
         my @data = ();
         my $col = 0;
+        my $refilterNeeded = 0;
         my $currentIter = $self->getCurrentIter;
         return if !$currentIter;
-        my $currentDepth = $self->{model}->get_path($currentIter)->get_depth;
+        my $currentDepth = $self->{completeModel}->get_path($currentIter)->get_depth;
         
         if (($currentDepth == 1)
-         && $self->{model}->iter_has_child($currentIter))
+         && $self->{completeModel}->iter_has_child($currentIter))
         {
             # We do nothing for generated masters
             return 0;
         }
         
-        foreach my $field(@{$self->{fieldsArray}})
-        {
-            my $newValue = $self->transformValue($new->{$field}, $field);
-            my $oldValue = $self->transformValue($previous->{$field}, $field);
-            if ($newValue ne $oldValue)
-            {
-                $hasChanged = 1;
-                $reloadNeeded = 1 if ($field eq $self->{sortField});
-            }
-            push @data, $col, $newValue;
-            $col++;
-        }
         my $idx = $self->getCurrentId;
-        push @data, $col, $idx;
-        $col++;
-#        my $previousRank = $self->transformValue($previous->{$self->{rankField}}, $self->{rankField});
-#        my $newRank = $self->transformValue($new->{$self->{rankField}}, $self->{rankField});
-#        if ($self->{addRank})
-#        {
-#            push @data, $col, $newRank;
-#            $col++;
-#            $hasChanged = 1 if ($newRank != $previousRank);
-#        }
         my $previousCollection = $self->transformValue($previous->{$self->{serieField}}, $self->{serieField});
         my $newCollection = $self->transformValue($new->{$self->{serieField}}, $self->{serieField});
-        if ($self->{addCollection})
-        {
-            push @data, $col, $newCollection;
-            $col++;
-            $hasChanged = 1 if ($newCollection !~ /^$previousCollection$/i);
-        }
-        return 0 if !$hasChanged;
+        @data = $self->createRowsData($new, $newCollection, $idx);
 
         if ($self->{groupItems})
         {
@@ -1679,72 +1737,66 @@ use strict;
                 $reloadNeeded = 1;
             }
             elsif ($previousCollection ne $newCollection)
-#                || ($previousRank != $newRank))
             {
                 my $previousCollectionArray;
                 my $newCollectionArray;
                 #An item is integrated or moved into a collection
                 #First we find its master
                 my @parents;
-                if ($previousCollection eq $newCollection)
-                {
-                    #Just moving
-                    $parents[0] = $self->{model}->iter_parent($currentIter);
-                }
-                else
-                {
-                    #Changing collection
-                    $previousCollectionArray = $self->transformValue($previous->{$self->{serieField}}, $self->{serieField}, 0, $self->{groupItems});
-                    $newCollectionArray = $self->transformValue($new->{$self->{serieField}}, $self->{serieField}, 0, $self->{groupItems});
-                    if (ref($previousCollectionArray) ne 'ARRAY')
-                    {
-                        my @array = ($previousCollectionArray);
-                        $previousCollectionArray = \@array;
-                    }
-                    if (ref($newCollectionArray) ne 'ARRAY')
-                    {
-                        my @array = ($newCollectionArray);
-                        $newCollectionArray = \@array;
-                    }
-                    foreach my $collec(@$newCollectionArray)
-                    {
-                        next if $collec eq '';
-                        push @parents, $self->findMaster($collec);
 
-                        if (!$parents[-1])
-                        {
-                            #We have to create a new parent
-                            #Create the master
-                            $parents[-1] = $self->{model}->append(undef);
-                            $self->{alreadyInserted}->{$newCollection} = 1;
-                            my %info = (
-                                        $self->{generatedField} => $collec,
-                                        $self->{serieField} => $newCollection,
-                                        isGeneratedMaster => 1
-                                        );
-                            my @masterData = $self->createRowsData(\%info, $newCollection, '', $self->convertIterToIdx($currentIter));
-                            $self->{model}->set($parents[-1], @masterData);
-                        }
-                        else
-                        {
-                            # The parent already exists
-                            # Check if the child were already there
-                            
-                            # If it was, we remove it from parents
-                            pop @parents if GCUtils::inArrayTest($collec, @$previousCollectionArray);
-                        }
+                #Changing collection
+                $previousCollectionArray = $self->transformValue($previous->{$self->{serieField}}, $self->{serieField}, 0, $self->{groupItems});
+                $newCollectionArray = $self->transformValue($new->{$self->{serieField}}, $self->{serieField}, 0, $self->{groupItems});
+                if (ref($previousCollectionArray) ne 'ARRAY')
+                {
+                    my @array = ($previousCollectionArray);
+                    $previousCollectionArray = \@array;
+                }
+                if (ref($newCollectionArray) ne 'ARRAY')
+                {
+                    my @array = ($newCollectionArray);
+                    $newCollectionArray = \@array;
+                }
+                use Data::Dumper;
+                foreach my $collec(@$newCollectionArray)
+                {
+                    next if $collec eq '';
+                    push @parents, $self->findMaster($collec);
+
+                    if (!$parents[-1])
+                    {
+                        $refilterNeeded = 1;
+                        #We have to create a new parent
+                        #Create the master
+                        $parents[-1] = $self->{model}->append(undef);
+                        $self->{alreadyInserted}->{$newCollection} = 1;
+                        my %info = (
+                                    $self->{generatedField} => $collec,
+                                    $self->{serieField} => $newCollection,
+                                    isGeneratedMaster => 1
+                                    );
+                        my @masterData = $self->createRowsData(\%info, $newCollection, $self->convertIterToIdx($currentIter));
+                        $self->{model}->set($parents[-1], @masterData);
                     }
-                    
+                    else
+                    {
+                        # The parent already exists
+                        # Check if the child were already there
+                        
+                        # If it was, we remove it from parents
+                        pop @parents if GCUtils::inArrayTest($collec, @$previousCollectionArray);
+                    }
                 }
 
                 my $childIter = 0;
                 foreach my $parent(@parents)
                 {
                     #First we insert it at correct position
-                    my $cIter = $self->{model}->append($parent, 1);
+                    my $cIter = $self->{model}->append($parent);
                     $self->{model}->set($cIter, @data);
                     # We point to the 1st one
                     $childIter = $cIter if !$childIter;
+                    #$childIter = $self->convertChildIterToIter($cIter) if !$childIter;
                 }
                 
                 #First we store if we are removing the one that has been selected
@@ -1753,27 +1805,36 @@ use strict;
                 # For generated master, we could have copies of our item in many places.
                 # So we need to loop on all the previous collections
                 # If we have a real master, we have juste one occurrence, the current one
-                foreach my $collec(@$previousCollectionArray)
+                if (!scalar @$previousCollectionArray)
                 {
-                    $self->removeInCollection($collec, $idx)
-                        if !GCUtils::inArrayTest($collec, @$newCollectionArray);
+                        $self->removeInCollection(undef, $idx);
+                }
+                else
+                {
+                    foreach my $collec(@$previousCollectionArray)
+                    {
+                        $self->removeInCollection($collec, $idx)
+                            if !GCUtils::inArrayTest($collec, @$newCollectionArray);
+                    }
                 }
                 if ($childIter)
                 {
                     my $childPath = $self->{model}->get_path($childIter);
-                    my $rowReference = new Gtk2::TreeRowReference($self->{model}, $childPath);
+                    $childPath = $self->convertChildPathToPath($childPath);
                     $self->{list}->expand_to_path($childPath);
-                    $self->{list}->get_selection->select_iter($childIter)
-                        if $self->{currentRemoved};
+#                    $self->{list}->get_selection->select_iter($childIter
+#                        #$self->convertChildIterToIter($childIter)
+#                    ) if $self->{currentRemoved};
                 }
                 my $iter = $self->{list}->get_selection->get_selected;
                 $self->{selectedIterString} = $self->convertIterToString($iter);
                 $self->{currentIterString} = $self->{selectedIterString};
                 $self->showCurrent;
+                $self->{filter}->refilter if $refilterNeeded;
                 return 0;
             }
         }
-        $self->{model}->set($currentIter, @data) if ! $reloadNeeded;
+        $self->{model}->set($self->convertIterToChildIter($currentIter), @data) if ! $reloadNeeded;
         
         return $reloadNeeded;
     }

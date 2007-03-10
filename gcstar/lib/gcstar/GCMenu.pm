@@ -881,32 +881,6 @@ use strict;
         return $self;
     }
     
-#    sub setShowFieldsSelection
-#    {
-#        my ($self, $value) = @_;
-#        if ($value != $self->{showFieldsSelection})
-#        {
-#            if ($value)
-#            {
-#                print "HEre\n";
-#                $self->append_widget($self->{groupLabel}, undef, undef);
-#                $self->append_widget($self->{groupBox}, undef, undef);
-#                $self->{groupOption}->setValues($self->{groupOption}->getValues);
-#                $self->{groupOption}->hide_all;
-#                $self->{groupOption}->show_all;
-#                $self->{groupBox}->show_all;
-#                $self->{groupOption}->popup;
-#                $self->hide_all;
-#            }
-#            else
-#            {
-#                $self->remove($self->{groupLabel});
-#                $self->remove($self->{groupBox});
-#            }
-#        }
-#        $self->{showFieldsSelection} = $value;
-#    }
-    
     sub setShowFieldsSelection
     {
         my ($self, $value) = @_;

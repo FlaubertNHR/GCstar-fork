@@ -163,16 +163,12 @@ use Gtk2;
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 
-        my $needReload = 0;
         my $info = $self->{panel}->getAsHash;
-
         if ($info->{$self->{items}->{serieField}})
         {
             $info->{$self->{items}->{rankField}} = $self->{items}->getMaxRank($info->{$self->{items}->{serieField}}) + 1;
-            $needReload = 1;
         }
         $self->addItem($info, 1);
-        $self->{items}->reloadList if $needReload;
     }
 
     sub loadUrl
@@ -491,7 +487,8 @@ use Gtk2;
     {
         my $self = shift;
 
-        #my $imagesDir = shift; 
+        #my $imagesDir = shift;
+        print "using  : ",$self->{options}->file,"\n";
         my $imagesDir ||= $self->{items}->getInformation->{images}
             if $self->{items};
         #We use the global one if none exists in the collection
@@ -1160,6 +1157,14 @@ use Gtk2;
         $self->set_title($self->{windowTitle});
         $self->{menubar}->setSaveActive(0);
         $self->{toolbar}->setSaveActive(0);
+
+        # Make sure the panel status is resetted
+        for my $field (@{$self->{model}->{fieldsNotFormatted}})
+        {
+            $self->{panel}->{$field}->resetChanged;
+        }
+
+        
     }
 
     sub refreshFilters
@@ -2124,7 +2129,7 @@ print "Setting : $model\n";
         $self = $self2 if $self2;
 
         $self->{menubar}->selectAll;
-        $self->reloadList;
+#        $self->reloadList;
     }
     
     sub transformTitle

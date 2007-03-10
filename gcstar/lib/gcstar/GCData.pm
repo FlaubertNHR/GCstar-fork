@@ -125,17 +125,7 @@ use strict;
         {
             # TODO Minimize the case where we reload (e.g. Not needed if it doesn't change the
             # item rank)
-            if ($self->transformValue($oldSortValue, $self->{currentSortField}) ne
-                $self->transformValue($info->{$self->{currentSortField}},
-                                      $self->{currentSortField}))
-            {
-                # Lists could cache some information. So in any case we have to
-                # update current one.
-                $self->{parent}->{itemsView}->changeCurrent($previous, $info);
-                $self->reloadList;
-                $reloaded = 1;
-            }
-            elsif ($self->{parent}->{itemsView}->changeCurrent($previous, $info))
+            if ($self->{parent}->{itemsView}->changeCurrent($previous, $info))
             {
                 $self->reloadList;
                 $reloaded = 1;
@@ -467,6 +457,7 @@ use strict;
         if (! $self->{parent}->{initializing})
         {
             $self->{parent}->{itemsView}->done;
+            print "Setting sort order\n";
             $self->{parent}->{itemsView}->setSortOrder;
             $self->select($currentDisplayed, $self->{currentId}, 0);
         }
@@ -497,11 +488,11 @@ use strict;
         my $self = shift;
 
         my $number = $self->{currentItem};
-        my $prevId = $self->{itemArray}[$number]->{$self->{model}->{commonFields}->{id}};
+        my $prevId = $self->{itemArray}->[$number]->{$self->{model}->{commonFields}->{id}};
 
         foreach (@{$self->{model}->{managedImages}})
         {
-            my $image = $self->{itemArray}[$number]->{$_};
+            my $image = $self->{itemArray}->[$number]->{$_};
             my $imagePrefix = $self->{parent}->{imagePrefix};
             if ($image =~ /(\/|\\)$imagePrefix[0-9]*\./)
             {
@@ -535,7 +526,7 @@ use strict;
         $self->{panel}->hide if ! $self->{nbItems};
 
         my ($needReload, $newIdx) = $self->{parent}->{itemsView}->removeItem($listItem, $prevId, $oldInfo);
-        $self->{currentId} = $self->{itemArray}[$newIdx]->{$self->{model}->{commonFields}->{id}};
+        $self->{currentId} = $self->{itemArray}->[$newIdx]->{$self->{model}->{commonFields}->{id}};
         if ($needReload)
         {
             $self->reloadList;
@@ -555,7 +546,7 @@ use strict;
 
         $self->{loaded}->{maxId}++;        
         my $currentId = $self->{loaded}->{maxId};
-        $self->{itemArray}[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $currentId;
+        $self->{itemArray}->[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $currentId;
         
         for my $field (@{$self->{model}->{fieldsNames}})
         {
@@ -564,13 +555,13 @@ use strict;
             {
                 $self->{panel}->{$field}->addHistory($info->{$field});
             }
-            $self->{itemArray}[$self->{nbItems}]->{$field} = $info->{$field};
+            $self->{itemArray}->[$self->{nbItems}]->{$field} = $info->{$field};
         }
 
         $self->{currentId} = $self->{loaded}->{maxId};
 #        $self->{toBeDisplayed}->{$self->{currentId}} = 1;
 
-        $self->{parent}->{itemsView}->addItem($self->{itemArray}[$self->{nbItems}], 1);
+        $self->{parent}->{itemsView}->addItem($self->{itemArray}->[$self->{nbItems}]);
 
         $self->{currentItem} = $self->{nbItems};
         push @{$self->{selectToIdArray}}, $self->{nbItems};
@@ -595,7 +586,7 @@ use strict;
         {
             $self->{loaded}->{maxId}++;
             $id = $self->{loaded}->{maxId};
-            $self->{itemArray}[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $id;
+            $self->{itemArray}->[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $id;
         }
         else
         {
@@ -606,7 +597,7 @@ use strict;
         for my $field (@{$self->{model}->{fieldsNames}}) 
         {
             next if $field eq $self->{model}->{commonFields}->{id} && $generateId;
-            $self->{itemArray}[$self->{nbItems}]->{$field} = $info->{$field};
+            $self->{itemArray}->[$self->{nbItems}]->{$field} = $info->{$field};
             if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory})
             {
                 $self->{panel}->{$field}->addHistory($info->{$field});
