@@ -24,12 +24,12 @@ package GCPlugins::GCfilms::GCAmazon;
 
 use strict;
 
-use GCPlugins::GCfilms::GCfilmsCommon;
+use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
 {
     package GCPlugins::GCfilms::GCPluginAmazon;
 
-    use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
+    use base qw(GCPlugins::GCfilms::GCfilmsAmazonPluginsBase);
 
     sub start
     {
@@ -57,10 +57,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             return if ! $self->{beginParsing};
             if ($tagname eq "a")
             {
-                if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
+                my $urlId;
+                if ($urlId = $self->isItemUrl($attr->{href}))
+#                if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
                 {
-                    return if $self->{alreadyRetrieved}->{$1};
-                    $self->{alreadyRetrieved}->{$1} = 1;
+                    return if $self->{alreadyRetrieved}->{$urlId};
+                    $self->{alreadyRetrieved}->{$urlId} = 1;
                     my $url = $attr->{href}; 
                     $self->{isMovie} = 1;
                     $self->{itemIdx}++;
@@ -144,7 +146,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($origtext =~ m/(.*) \(([0-9]{4})\)/)
                 {
-		            $self->{curInfo}->{title} = $1;
+                    $self->{curInfo}->{title} = $1;
                     $self->{curInfo}->{date} = $2;
                 }
                 $self->{insideNameAndDate} = 0;
@@ -178,11 +180,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{inside}->{b})
             {
                 $self->{insideActors} = 1 if $origtext =~ /(Starring|Actors):/;
-				$self->{insideDirector} = 1 if $origtext =~ /Directors?:/;
-				$self->{insideTime} = 1 if $origtext =~ /Run Time:/;
-    			$self->{insideAge} = 1 if $origtext =~ /Rating/;
-    			$self->{insideSynopsis} = 1 if $origtext =~ /Plot Synopsis/;
-			}        
+                $self->{insideDirector} = 1 if $origtext =~ /Directors?:/;
+                $self->{insideTime} = 1 if $origtext =~ /Run Time:/;
+                $self->{insideAge} = 1 if $origtext =~ /Rating/;
+                $self->{insideSynopsis} = 1 if $origtext =~ /Plot Synopsis/;
+            }        
         }
     } 
 
@@ -199,6 +201,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             director => 0,
             actors => 1,
         };
+
+        $self->{suffix} = 'com';
 
         $self->{isMovie} = 0;
         $self->{curName} = undef;
@@ -234,35 +238,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         return $html;
     }
-    
-    sub getSearchUrl
-    {
-		my ($self, $word) = @_;
-	
-        return "http://www.amazon.com/gp/search/?redirect=true&search-alias=dvd&keywords=$word";
-    }
-    
-    sub getItemUrl
-    {
-		my ($self, $url) = @_;
-		
-        return 'http://www.amazon.com' if !$url;
-        return $url;
-    }
 
     sub getName
     {
         return "Amazon (US)";
-    }
-    
-    sub getImageFile
-    {
-        return "amazon.png";
-    }
-
-    sub getAuthor
-    {
-        return 'Tian';
     }
     
     sub getLang

@@ -68,16 +68,19 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             return if ! $self->{beginParsing};
             if ($tagname eq 'a')
             {
-                if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
-                {
-                    return if $self->{alreadyRetrieved}->{$1};
-                    $self->{alreadyRetrieved}->{$1} = 1;
-                    $self->{currentRetrieved} = $1;
-                    my $url = $attr->{href}; 
-                    $self->{isBook} = 1;
-                    $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
-                }
+                my $urlId;
+                if ($urlId = $self->isItemUrl($attr->{href}))
+#                if (($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
+#                 || ($attr->{href} =~ m|/dp/[A-Z0-9]*/ref=sr_([0-9_]*)/[0-9]*|))
+                 {
+                     return if $self->{alreadyRetrieved}->{$urlId};
+                     $self->{alreadyRetrieved}->{$urlId} = 1;
+                     $self->{currentRetrieved} = $urlId;
+                     my $url = $attr->{href}; 
+                     $self->{isBook} = 1;
+                     $self->{itemIdx}++;
+                     $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+                 }
             }
         }
         else
@@ -188,16 +191,16 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                                         || $origtext =~ /^Amazon.de/
                                         || $origtext eq 'Aus der Amazon.de-Redaktion';
                 $self->{insidePublisher} = 1 if $origtext =~ /Verlag:/;
-				$self->{insideLanguage} = 1 if $origtext =~ /Sprache:/;
-				$self->{insideIsbn} = 1 if $origtext =~ /ISBN-13:/;
-				if ($self->{insideDetails})
+                $self->{insideLanguage} = 1 if $origtext =~ /Sprache:/;
+                $self->{insideIsbn} = 1 if $origtext =~ /ISBN-13:/;
+                if ($self->{insideDetails})
                 {
                     $origtext =~ s/:$//;
                     $self->{curInfo}->{format} = $origtext;
                     $self->{insidePages} = 1;
                     $self->{insideDetails} = 0;
                 }
-				$self->{insideDetails} = 1 if $origtext eq 'Produktinformation';
+                $self->{insideDetails} = 1 if $origtext eq 'Produktinformation';
             }        
         }
     } 
@@ -210,28 +213,28 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
         bless ($self, $class);
 
         $self->{monthNumber} = {
-			'Jan' => '01',
-            Januar => '01',
-			'Feb' => '02', 
-            Februar => '02',
-			'Mär' => '03',
+            'Jan' => '01',
+            'Januar' => '01',
+            'Feb' => '02', 
+            'Februar' => '02',
+            'Mär' => '03',
             'März' => '03',
-			'Apr' => '04',
+            'Apr' => '04',
             'April' => '04',
             'Mai' => '05',
-			'Jun' => '06',
+            'Jun' => '06',
             'Juni' => '06',
-			'Jul' => '07',
+            'Jul' => '07',
             'Juli' => '07',
-			'Aug' => '08',
+            'Aug' => '08',
             'August' => '08',
-			'Sep' => '09',
+            'Sep' => '09',
             'September' => '09',
-			'Okt' => '10',
+            'Okt' => '10',
             'Oktober' => '10',
-			'Nov' => '11',
+            'Nov' => '11',
             'November' => '11',
-			'Dez' => '12',
+            'Dez' => '12',
             'Dezember' => '12'
 
         };

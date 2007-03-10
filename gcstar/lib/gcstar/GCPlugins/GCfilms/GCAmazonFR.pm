@@ -24,12 +24,12 @@ package GCPlugins::GCfilms::GCAmazonFR;
 
 use strict;
 
-use GCPlugins::GCfilms::GCfilmsCommon;
+use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
 {
     package GCPlugins::GCfilms::GCPluginAmazonFR;
 
-    use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
+    use base qw(GCPlugins::GCfilms::GCfilmsAmazonPluginsBase);
 
     sub start
     {
@@ -53,10 +53,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             
             if ($tagname eq "a")
             {
-                if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
+                my $urlId;
+                if ($urlId = $self->isItemUrl($attr->{href}))
+#                if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
                 {
-                    return if $self->{alreadyRetrieved}->{$1};
-                    $self->{alreadyRetrieved}->{$1} = 1;
+                    return if $self->{alreadyRetrieved}->{$urlId};
+                    $self->{alreadyRetrieved}->{$urlId} = 1;
                     my $url = $attr->{href}; 
                     $self->{isMovie} = 1;
                     $self->{itemIdx}++;
@@ -185,6 +187,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             actors => 1,
         };
 
+        $self->{suffix} = 'fr';
+
         $self->{isInfo} = 0;
         $self->{isMovie} = 0;
         $self->{alreadyRetrieved} = {};
@@ -218,32 +222,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return $html;
     }
     
-    sub getSearchUrl
-    {
-        my ($self, $word) = @_;
-        return "http://www.amazon.fr/gp/search/?redirect=true&search-alias=dvd&keywords=$word";
-    }
-    
-    sub getItemUrl
-    {
-        my ($self, $url) = @_;
-        return 'http://www.amazon.fr' if !$url;
-        return $url;
-    }
-
     sub getName
     {
         return "Amazon (FR)";
-    }
-    
-    sub getImageFile
-    {
-        return "amazon.fr.png";
-    }
-
-    sub getAuthor
-    {
-        return 'Tian';
     }
 
     sub getLang

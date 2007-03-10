@@ -174,13 +174,13 @@
 				min="0"
 				max="10"
 				group="details"
-				imported="false"/>
+				imported="true"/>
 		<field value="comment"
 				type="long text"
 				label="Comment"
 				init=""
 				group="details"
-				imported="false"/>
+				imported="true"/>
 		<field value="audio"
 				type="double list"
 				label="Audio"

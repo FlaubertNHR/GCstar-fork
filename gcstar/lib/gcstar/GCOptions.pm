@@ -373,10 +373,6 @@ useTitleForPics=1
         
         $self->{expert}->set_active($self->{options}->expert);
 
-#        $self->{browser}->setValue($self->{options}->browser);
-#        $self->{player}->setValue($self->{options}->player);
-#        $self->{audio}->setValue($self->{options}->audio);
-
         if ($self->{options}->programs eq 'system')
         {
             $self->{systemPrograms}->set_active(1);
@@ -429,7 +425,6 @@ useTitleForPics=1
 
         $self->{askImport}->set_active($self->{options}->askImport);
         $self->{searchStop}->set_active($self->{options}->searchStop);
-        #$self->{alwaysOriginal}->set_active($self->{options}->alwaysOriginal);
         
         $self->{langOption}->setValue($self->{options}->lang);
         $self->{styleOption}->setValue($self->{options}->style);
@@ -462,6 +457,7 @@ useTitleForPics=1
         $self->{details} = $self->{model}->{preferences}->details;
         
         $self->{groupBy} = $self->{model}->{preferences}->groupBy;
+        $self->{groupedFirst} = $self->{model}->{preferences}->groupedFirst;
     }
     
     sub saveValues
@@ -516,6 +512,7 @@ useTitleForPics=1
         my $currentBgPicture = $self->{options}->listBgPicture;
         my $currentDetails = $self->{model}->{preferences}->details;
         my $currentGroupBy = $self->{model}->{preferences}->groupBy;
+        my $currentGroupedFirst = $self->{model}->{preferences}->groupedFirst;
         $self->{options}->columns($self->{columns});
         $self->{options}->listImgSize($self->{listImgSize});
         $self->{options}->listImgSkin($self->{listImgSkin});
@@ -524,6 +521,7 @@ useTitleForPics=1
         $self->{options}->listBgPicture($self->{listBgPicture});
         $self->{model}->{preferences}->details($self->{details});
         $self->{model}->{preferences}->groupBy($self->{groupBy});
+        $self->{model}->{preferences}->groupedFirst($self->{groupedFirst});
         
         if ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
         {
@@ -561,6 +559,8 @@ useTitleForPics=1
                   ($currentDetails ne $self->{model}->{preferences}->details)
                   ||
                   ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
+                  ||
+                  ($currentGroupedFirst ne $self->{model}->{preferences}->groupedFirst)
                 )
              )
            )
@@ -1340,7 +1340,7 @@ useTitleForPics=1
         my $self = shift;
         
         $self->{imgSizeOption}->setValue($self->{parent}->{listImgSize});
-        $self->{groupByOption}->setValue($self->{parent}->{groupBy});
+        $self->{groupedFirst}->setValue($self->{parent}->{groupedFirst});
     }
     
     sub saveValues
@@ -1348,7 +1348,7 @@ useTitleForPics=1
         my $self = shift;
         
         $self->{parent}->{listImgSize} = $self->{imgSizeOption}->getValue;
-        $self->{parent}->{groupBy} =  $self->{groupByOption}->getValue;
+        $self->{parent}->{groupedFirst} =  $self->{groupedFirst}->getValue;
     }
     
     sub hideExtra
@@ -1383,7 +1383,7 @@ useTitleForPics=1
 
         bless ($self, $class);
 
-        my $tableLayout = new Gtk2::Table(6,4);
+        my $tableLayout = new Gtk2::Table(7,4);
         $tableLayout->set_border_width($GCUtils::margin);
         $tableLayout->set_col_spacings($GCUtils::margin);
         $tableLayout->set_row_spacings($GCUtils::halfMargin);
@@ -1391,6 +1391,8 @@ useTitleForPics=1
         $self->{groupItems} = new GCLabel($parent->{lang}->{DetailedOptionsGroupItems});
         $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
         $self->{groupByOption}->setModel($parent->{parent}->{model});
+
+        $self->{groupedFirst} = new GCCheckBox($parent->{lang}->{DetailedOptionsGroupedFirst});
         
         my $imgSizeLabel = new GCLabel($parent->{lang}->{DetailedOptionsImageSize});
         $self->{imgSizeOption} = new GCMenuList;
@@ -1408,8 +1410,10 @@ useTitleForPics=1
         $tableLayout->attach($self->{groupItems}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
         $tableLayout->attach($self->{groupByOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
 
+        $tableLayout->attach($self->{groupedFirst}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
+
         my $fieldsLabel = new GCHeaderLabel($parent->{lang}->{DetailedOptionsFields});
-        $tableLayout->attach($fieldsLabel, 0, 6, 5, 6, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($fieldsLabel, 0, 6, 6, 7, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($tableLayout,0,0,0);
         $self->vbox->remove($self->{marginBox});

@@ -50,6 +50,15 @@ use GCPlugins::GCPluginsBase;
         return 0;
     }
 
+    sub isItemUrl
+    {
+        my ($self, $url) = @_;
+        return $1
+            if (($url =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
+             || ($url =~ m|/dp/[A-Z0-9]*/ref=(?:sr\|pd)_([a-z0-9_]*)/[0-9]*|));
+        return undef;
+    }
+
     sub getSearchUrl
     {
         my ($self, $word) = @_;
@@ -65,7 +74,7 @@ use GCPlugins::GCPluginsBase;
     
     sub getItemUrl
     {
-		my ($self, $url) = @_;
+        my ($self, $url) = @_;
         return 'http://www.amazon.'.$self->{suffix} if !$url;
         return $url;
     }
