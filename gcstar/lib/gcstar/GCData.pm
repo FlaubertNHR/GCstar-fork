@@ -60,7 +60,6 @@ use strict;
     {
         my ($self, $model) = @_;
         $self->{model} = $model;
-        $self->restoreSort;
         $self->{parent}->notifyModelChange;
     }
 
@@ -123,8 +122,6 @@ use strict;
         my $reloaded = 0;                
         if ($changed)
         {
-            # TODO Minimize the case where we reload (e.g. Not needed if it doesn't change the
-            # item rank)
             if ($self->{parent}->{itemsView}->changeCurrent($previous, $info))
             {
                 $self->reloadList;
@@ -192,77 +189,6 @@ use strict;
         $self->{currentItem} = $number if ! $hasBeenReloaded;
         $self->displayCurrent;
         return $self->{currentItem};
-    }
-
-
-#     sub filter
-#     {
-#         my $self = shift;
-
-# #        my %tmpMap = {};        
-#         my @displayedArray;
-#         $self->{filterSearch}->setModel($self->{model});
-
-# $self->{parent}->setFiltered(\@displayedArray);
-        
-
-#         foreach (@{$self->getItemsList})
-#         {
-# #            my $id = $_->{$self->{model}->{commonFields}->{id}};
-#             if ($self->{filterSearch}->test($_))
-#             {
-# #                $tmpMap{$id} = 1;
-#                 push @displayedArray, 1;
-#             }
-#             else
-#             {
-#  #               $tmpMap{$id} = 0;
-#                 push @displayedArray, 0;
-#             }
-#         }
-# #       $self->{toBeDisplayed} = \%tmpMap;
-#         $self->{parent}->setFiltered(\@displayedArray);
-#     }
-
-    sub changeOrder
-    {
-        my ($self, $field) = @_;
-        
-        $field = $self->{model}->{commonFields}->{title} if !$field;
-
-        $self->{currentSortOrder} = 0 if ($field ne $self->{currentSortField});
-        $self->{currentSortField} = $field;
-        $self->{currentSortOrder} = 1 - $self->{currentSortOrder};
-        
-        $self->{model}->{preferences}->sortOrder($self->{currentSortOrder});
-        $self->{model}->{preferences}->sortField($self->{currentSortField});
-        
-        $self->reloadList($self->{parent}, 1);
-    }
-    
-    sub resetSortField
-    {
-        my $self = shift;
-        $self->{currentSortField} = $self->{model}->{commonFields}->{title};
-    }
-    
-    sub restoreSort
-    {
-        my $self = shift;
-
-        my $preferences = $self->{model}->{preferences};
-
-        $preferences->sortOrder(1) if ! $preferences->exists('sortOrder');
-        $preferences->sortField($self->{model}->{commonFields}->{title}) if ! $preferences->exists('sortField');
-        $self->{currentSortOrder} = $preferences->sortOrder;
-        $self->{currentSortField} = $preferences->sortField;
-    }
-    
-    sub getSortOrder
-    {
-        my $self = shift;
-        
-        return ($self->{currentSortOrder}, $self->{currentSortField});        
     }
 
     sub valueToDisplayed
@@ -342,6 +268,8 @@ use strict;
     {
         my ($self, $splash, $fullProgress, $filtering) = @_;
 
+GCUtils::printStack;
+
         return if $self->{block};
         if ($splash)
         {
@@ -364,7 +292,6 @@ use strict;
         my %histories;
 
         foreach (@{$self->{itemArray}})
-        #while ($j < scalar @{$self->{itemArray}})
         {
             if ($historyNeeded)
             {
@@ -377,46 +304,22 @@ use strict;
 
             $currentId = $_->{$idField};
             $hasId = ($self->{currentId} eq $currentId);
-            #$hasId = ($self->{currentId} eq $self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}});
-            # We filter here if we didn't filtered previously (e.g. when loading a new file)
-#            if (!exists $self->{toBeDisplayed}->{$currentId})
-#            {
-#                $self->{toBeDisplayed}->{$currentId} = $self->{filterSearch}->test($_);
-#            }
 
-            #if ($self->{toBeDisplayed}->{$_->{$self->{model}->{commonFields}->{id}}})
-            #if ($self->{toBeDisplayed}->{$self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}}})
-            #if (1)
-#            if ($self->{toBeDisplayed}->{$currentId})
-#            {
-                #$self->{parent}->{itemsView}->addItem($self->{itemArray}->[$j]);
-                $self->{parent}->{itemsView}->addItem($_);               
-                if (($hasId) || $waitingForDisplayed)
+            $self->{parent}->{itemsView}->addItem($_);               
+            if (($hasId) || $waitingForDisplayed)
+            {
+			    $self->{currentItem} = $j;
+			    $currentDisplayed = $#displayedArray + 1;
+                if ($waitingForDisplayed)
                 {
-				    $self->{currentItem} = $j;
-				    $currentDisplayed = $#displayedArray + 1;
-                    if ($waitingForDisplayed)
-                    {
-                        $self->{currentId} =$_->{$self->{model}->{commonFields}->{id}};
-                        #$self->{currentId} = $self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}};
-                        $waitingForDisplayed = 0;   
-                    }
+                    $self->{currentId} =$_->{$self->{model}->{commonFields}->{id}};
+                    #$self->{currentId} = $self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}};
+                    $waitingForDisplayed = 0;   
                 }
-                
-                push @displayedArray, $j;
-                $lastDisplayed = $j;
-#            }
-#            else
-#            {
-#                if ($hasId)
-#                {
-#                    $currentDisplayed = $#displayedArray;
-#                    $self->{currentItem} = $lastDisplayed;
-#                    $self->{currentId} = $self->{itemArray}[$lastDisplayed]->{$self->{model}->{commonFields}->{id}}
-#                        unless $lastDisplayed < 0;
-#                    $waitingForDisplayed = 1 if $lastDisplayed < 0;
-#                }
-#            }
+            }
+            
+            push @displayedArray, $j;
+            $lastDisplayed = $j;
 
             $splash->setProgressForItemsDisplay($j) if $splash;
             $j++;
@@ -424,7 +327,6 @@ use strict;
 
         if ($historyNeeded)
         {
-#            GCUtils::compactHistories(\%histories);
             for my $hfield(@{$self->{model}->{fieldsHistory}})
             {
                 $self->{panel}->{$hfield}->setDropDown;
@@ -450,15 +352,12 @@ use strict;
 
         if ($self->{currentId} == -1)
         {
-            #$currentDisplayed = 0;
             $self->{currentId}  = $self->selectToId(0);
         }
 
         if (! $self->{parent}->{initializing})
         {
-            $self->{parent}->{itemsView}->done;
-            print "Setting sort order\n";
-            $self->{parent}->{itemsView}->setSortOrder;
+            $self->{parent}->reloadDone;
             $self->select($currentDisplayed, $self->{currentId}, 0);
         }
 
@@ -606,9 +505,6 @@ use strict;
         }
         
         $self->{nbItems}++;
-
-        #$self->{currentId} = $self->{loaded}->{maxId};
-#        $self->{toBeDisplayed}->{$id} = 1;
     }
 
     sub selectToId
@@ -813,10 +709,6 @@ use strict;
             {
                 if (exists $self->{loaded}->{histories}->{$hfield})
                 {
-#                    foreach (@{$self->{loaded}->{histories}->{$hfield}})
-#                    {
-#                        #$self->{panel}->{$hfield}->addHistory($_, 1);
-#                    }
                     $self->{panel}->{$hfield}->setValues($self->{loaded}->{histories}->{$hfield}, 1);
                 }
                 $self->{panel}->{$hfield}->setDropDown;

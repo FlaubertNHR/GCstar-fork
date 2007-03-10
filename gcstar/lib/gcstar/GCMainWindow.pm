@@ -488,12 +488,10 @@ use Gtk2;
         my $self = shift;
 
         #my $imagesDir = shift;
-        print "using  : ",$self->{options}->file,"\n";
         my $imagesDir ||= $self->{items}->getInformation->{images}
             if $self->{items};
         #We use the global one if none exists in the collection
         $imagesDir ||= $self->{options}->images;
-        # TODO : We should have an error somewhere if WORKING_DIR is not on the beginning
         if ($self->{options}->file)
         {
             $imagesDir =~ s/^(%WORKING_DIR%|\.)/dirname($self->{options}->file)/e;
@@ -735,7 +733,6 @@ use Gtk2;
             $self->addFileHistory($filename);
             $self->{options}->save;
             $self->selectFirst;
-            #$self->setTitle(basename($filename), $self->{items}->getInformation->{name});
             $self->refreshTitle;
             $self->{menubar}->setLock($self->{items}->getLock);
         }
@@ -807,7 +804,6 @@ use Gtk2;
         $self->{items}->clearList;
         $self->setFile('');
         $self->{menubar}->setAddBookmarkActive(0);
-        #$self->setTitle('');
         $self->refreshTitle;
     }
 
@@ -838,7 +834,6 @@ use Gtk2;
                 if ($self->{items}->save($self))
                 {
                     $self->{options}->save;
-                    #$self->setTitle(basename($filename), $self->{items}->getInformation->{name});
                     $self->refreshTitle;
                     last;
                 }
@@ -1092,16 +1087,8 @@ use Gtk2;
         $self->{menubar}->setAddBookmarkActive($filename ne '');
     }
     
-#    sub setFileName
-#    {
-#        my ($self, $file) = @_;
-#        $self->setTitle(basename($file));
-#    }
-
     sub refreshTitle
     {
-        #my ($self, $filename, $name) = @_;
-        #$name ||= $filename;
         my $self = shift;
         my $name = '';
         if ($self->{options}->file)
@@ -1127,7 +1114,6 @@ use Gtk2;
         if ($dialog->show)
         {
             $self->{items}->setInformation($dialog->getProperties);
-            #$self->setTitle(basename($self->{options}->file), $self->{items}->getInformation->{name});
             $self->refreshTitle;
             # We check if it has changed
             my $newImages = $self->getImagesDir;
@@ -1246,6 +1232,15 @@ use Gtk2;
 #         $self->{items}->updateCurrent;
 #         $self->{items}->setFilter($filter, $parameter);
 #     }
+
+    sub reloadDone
+    {
+        GCUtils::printStack;
+        my $self = shift;
+        $self->{itemsView}->done;
+        $self->{itemsView}->setSortOrder;
+        $self->filter;
+    }
 
     sub getDialog
     {
@@ -1955,11 +1950,8 @@ print "Setting : $model\n";
         $self->{itemsView}->show_all;
         if ($self->{items})
         {
-            $self->{items}->resetSortField if $view <= 1;
-            $self->{items}->restoreSort if $view == 2;
             $self->reloadList if ! $self->{initializing};
             Glib::Timeout->add(100 ,\&showCurrent, $self);
-#            $self->{itemsView}->setSortOrder;
         }
         $self->{itemsView}->setSortOrder
             if !$init;
@@ -2129,7 +2121,6 @@ print "Setting : $model\n";
         $self = $self2 if $self2;
 
         $self->{menubar}->selectAll;
-#        $self->reloadList;
     }
     
     sub transformTitle
@@ -2300,8 +2291,6 @@ print "Setting : $model\n";
             $self->{searchJob}->{data}->autoflush(1);
         }
         
-        #my $tmpTitle = $self->{options}->file ? basename($self->{options}->file) : '';
-        #$self->setTitle($tmpTitle, $self->{items}->getInformation->{name});
         $self->refreshTitle;
         my $iconPrefix = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_';
         my $pixbuf16 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'16x16.png');
@@ -2698,13 +2687,8 @@ print "Setting : $model\n";
 
         if (! $self->{items}->setOptions($self->{options}, $splash))
         {
-            #$self->setTitle('');
             $self->{options}->file('');
         }
-#        else
-#        {
-#            $self->setTitle(basename($self->{options}->file), $self->{items}->getInformation->{name});
-#        }
         $self->refreshTitle;
         $self->{menubar}->setLock($self->{items}->getLock);
 
@@ -2713,7 +2697,6 @@ print "Setting : $model\n";
 
         $self->{itemsView}->setSortOrder;
 
-#        my $splashStep = 0.08 / (scalar @{$self->{model}->{fieldsHistory}});
         $splash->setProgress(0.99) if $splash;
 
         # Windows program starts iconify to hide console window.
