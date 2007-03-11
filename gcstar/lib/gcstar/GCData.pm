@@ -152,7 +152,6 @@ use strict;
         my ($self, $panel, $idx) = @_;
         $idx = $self->{currentItem} if $idx == undef;
         return if $self->{currentItem} < 0;
-        
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
             $panel->$field(($self->getItemsList)->[$idx]->{$field});
@@ -165,7 +164,7 @@ use strict;
     sub display
     {
         my $self = shift;
-        return if ! $self->{nbItems};
+        return if ! scalar @{$self->{itemArray}};
 
         my $number = shift;
 
@@ -274,7 +273,7 @@ GCUtils::printStack;
         if ($splash)
         {
             $splash->initProgress if $fullProgress;
-            $splash->setItemsTotal($self->{nbItems});
+            $splash->setItemsTotal(scalar @{$self->{itemArray}});
         }
         $self->{parent}->{itemsView}->reset if $self->{parent}->{itemsView};
         
@@ -360,20 +359,6 @@ GCUtils::printStack;
             $self->{parent}->reloadDone;
             $self->select($currentDisplayed, $self->{currentId}, 0);
         }
-
-        $self->setStatus;
-    }
-
-    sub setStatus
-    {
-        my $self = shift;
-        
-        my $number = 0;
-        $number = scalar @{$self->{selectToIdArray}} if $self->{selectToIdArray};
-        my $status = ' ';
-        $status .= $number;
-        $status .= ' '.$self->{model}->getDisplayedText('Items');
-        $self->{parent}->setStatus($status);
     }
 
     sub select
@@ -420,9 +405,9 @@ GCUtils::printStack;
             $i--;
         }
 
-        $self->{nbItems}--;
+        my $nbItems = scalar @{$self->{itemArray}};
 
-        $self->{panel}->hide if ! $self->{nbItems};
+        $self->{panel}->hide if ! $nbItems;
 
         my ($needReload, $newIdx) = $self->{parent}->{itemsView}->removeItem($listItem, $prevId, $oldInfo);
         $self->{currentId} = $self->{itemArray}->[$newIdx]->{$self->{model}->{commonFields}->{id}};
@@ -433,19 +418,18 @@ GCUtils::printStack;
         }
         $self->{currentItem} = $self->selectToId($newIdx);
         $self->{hasBeenDeleted} = 1;
-
-        $self->displayCurrent if $self->{nbItems};
-        $self->setStatus;
+        $self->displayCurrent if $nbItems;
     }
 
     sub addItem
     {
         my ($self, $info) = @_;
-        $self->{panel}->show if ! $self->{nbItems};
+        my $nbItems = scalar @{$self->{itemArray}};
+        $self->{panel}->show if ! $nbItems;
 
         $self->{loaded}->{maxId}++;        
         my $currentId = $self->{loaded}->{maxId};
-        $self->{itemArray}->[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $currentId;
+        $self->{itemArray}->[$nbItems]->{$self->{model}->{commonFields}->{id}} = $currentId;
         
         for my $field (@{$self->{model}->{fieldsNames}})
         {
@@ -454,22 +438,19 @@ GCUtils::printStack;
             {
                 $self->{panel}->{$field}->addHistory($info->{$field});
             }
-            $self->{itemArray}->[$self->{nbItems}]->{$field} = $info->{$field};
+            $self->{itemArray}->[$nbItems]->{$field} = $info->{$field};
         }
 
         $self->{currentId} = $self->{loaded}->{maxId};
 #        $self->{toBeDisplayed}->{$self->{currentId}} = 1;
 
-        $self->{parent}->{itemsView}->addItem($self->{itemArray}->[$self->{nbItems}]);
+        $self->{parent}->{itemsView}->addItem($self->{itemArray}->[$nbItems]);
 
-        $self->{currentItem} = $self->{nbItems};
-        push @{$self->{selectToIdArray}}, $self->{nbItems};
+        $self->{currentItem} = $nbItems;
+        push @{$self->{selectToIdArray}}, $nbItems;
 
-        $self->select($self->{nbItems}, $self->{currentId}, 0);
-        $self->setStatus;
+        $self->select($nbItems, $self->{currentId}, 0);
         
-        $self->{nbItems}++;        
-
         $self->{parent}->{itemsView}->showCurrent;
         
         return $currentId;
@@ -479,13 +460,14 @@ GCUtils::printStack;
     {
         my ($self, $info, $generateId) = @_;
 
+        my $nbItems = scalar @{$self->{itemArray}};
         # The importer already set the id and we should not generate a new one 
         my $id;
         if ($generateId)
         {
             $self->{loaded}->{maxId}++;
             $id = $self->{loaded}->{maxId};
-            $self->{itemArray}->[$self->{nbItems}]->{$self->{model}->{commonFields}->{id}} = $id;
+            $self->{itemArray}->[$nbItems]->{$self->{model}->{commonFields}->{id}} = $id;
         }
         else
         {
@@ -496,15 +478,13 @@ GCUtils::printStack;
         for my $field (@{$self->{model}->{fieldsNames}}) 
         {
             next if $field eq $self->{model}->{commonFields}->{id} && $generateId;
-            $self->{itemArray}->[$self->{nbItems}]->{$field} = $info->{$field};
+            $self->{itemArray}->[$nbItems]->{$field} = $info->{$field};
             if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory})
             {
                 $self->{panel}->{$field}->addHistory($info->{$field});
             }
 
         }
-        
-        $self->{nbItems}++;
     }
 
     sub selectToId
@@ -617,9 +597,14 @@ GCUtils::printStack;
         $self->{currentId} = -1;
         $self->{toBeDisplayed} = {};
         $self->{panel}->hide if $self->{panel};
-        $self->{nbItems} = 0;
         $self->{parent}->{itemsView}->clearCache if $self->{parent}->{itemsView};
         $self->reloadList if ! $self->{parent}->{initializing};
+    }
+
+    sub getNbItems
+    {
+        my $self = shift;
+        return scalar @{$self->{itemArray}};
     }
 
     sub setLock
@@ -694,10 +679,8 @@ GCUtils::printStack;
             return 0;
         }
 
-        # Now we calculate nbItems to be sure we have the correct value
-        $self->{nbItems} = scalar @{$self->{itemArray}};
-	
-        if (! $self->{nbItems})
+        # Hide the panel if no item
+        if (! scalar @{$self->{itemArray}})
         {
             $self->{panel}->hide;
         }
@@ -796,7 +779,7 @@ GCUtils::printStack;
         if ($splash)
         {
             $splash->initProgress($self->{parent}->{lang}->{StatusSave});
-            $splash->setItemsTotal($self->{nbItems});
+            $splash->setItemsTotal(scalar @{$self->{itemArray}});
         }
         $self->addMarkedPictures;
         $self->removeMarkedPictures;

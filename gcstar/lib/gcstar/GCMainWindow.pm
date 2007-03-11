@@ -135,6 +135,7 @@ use Gtk2;
         {
             $self->markAsUpdated;
             $self->{items}->removeCurrentItem;
+            $self->setNbItems;
             $self->{options}->confirm($confirm);
         }
     }
@@ -591,6 +592,7 @@ use Gtk2;
             }
             $self->{panel}->selectTitle;
             my $id = $self->{items}->addItem($info);
+            $self->setNbItems;
             my $idField = $self->{model}->{commonFields}->{id};
             $self->{panel}->$idField($id);
         }
@@ -853,7 +855,7 @@ use Gtk2;
         # Return value 1 means everything is OK.
         # 0 means the user clicked cancel for save confirmation and then
         # the process should be stopped.
-        return 1 if !$self->{items}->{nbItems};
+        return 1 if !$self->{items}->getNbItems;
         if ($self->{options}->autosave)
         {
             $self->saveList;
@@ -1110,7 +1112,7 @@ use Gtk2;
         my $dialog = $self->getDialog('Properties');
         $dialog->setProperties($self->{items}->getInformation,
                                $self->{options}->file,
-                               $self->{items}->{nbItems});
+                               $self->{items}->getNbItems);
         if ($dialog->show)
         {
             $self->{items}->setInformation($dialog->getProperties);
@@ -1220,18 +1222,13 @@ use Gtk2;
 
     sub filter
     {
+GCUtils::printStack;
         my $self = shift;
         $self->{filterSearch}->setModel($self->{model});
         $self->{itemsView}->setFilter($self->{filterSearch}, $self->{items}->getItemsList);
         $self->{items}->displayCurrent;
+        $self->setNbItems;
     }
-
-#     sub setFilter
-#     {
-#         my ($self, $filter, $parameter) = @_;
-#         $self->{items}->updateCurrent;
-#         $self->{items}->setFilter($filter, $parameter);
-#     }
 
     sub reloadDone
     {
@@ -1239,7 +1236,9 @@ use Gtk2;
         my $self = shift;
         $self->{itemsView}->done;
         $self->{itemsView}->setSortOrder;
-        $self->filter;
+        print "Init : ",$self->{initializing},"\n";
+        $self->filter if ! $self->{initializing};
+        $self->setNbItems;
     }
 
     sub getDialog
@@ -1653,6 +1652,16 @@ print "Setting : $model\n";
     {
         my $self = shift;
         $self->{status}->pop(1);
+    }
+
+    sub setNbItems
+    {
+        my $self = shift;
+        
+        my $number = $self->{itemsView}->getNbItems;
+        $number = scalar @{$self->{selectToIdArray}} if $self->{selectToIdArray};
+        my $status = " $number ".$self->{model}->getDisplayedText('Items');
+        $self->setStatus($status);
     }
 
     sub display
@@ -2412,7 +2421,8 @@ print "Setting : $model\n";
                             last;
                         }
                     }
-                    $self->{items}->setStatus;
+                    #$self->{items}->setStatus;
+                    $self->setNbItems;
                 }
             }
             elsif ((my $url = $data->data) =~ m/^http:\/\//)
@@ -2695,7 +2705,7 @@ print "Setting : $model\n";
         $self->checkPanel;
         $self->checkBorrowers;
 
-        $self->{itemsView}->setSortOrder;
+        #$self->{itemsView}->setSortOrder;
 
         $splash->setProgress(0.99) if $splash;
 
@@ -2718,7 +2728,8 @@ print "Setting : $model\n";
             $self->newList;
         }
         
-        $self->{itemsView}->done;
+        $self->reloadDone;
+        #$self->{itemsView}->done;
         $self->{items}->display($self->{items}->select(-1,undef,1));
         
         if ($ENV{GCS_PROFILING} > 2)

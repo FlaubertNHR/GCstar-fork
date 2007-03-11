@@ -120,7 +120,6 @@ use Gtk2;
         {
             $self->{parent}->loadPrevious($self);
             $self->setProgress(1.0);
-            $self->{parent}->{initializing} = 0;
             $self->{parent}->setSensitive(1);
             $self->{phase} = 3;
             $self->setLabel($self->{parent}->{lang}->{SplashDone});
@@ -129,6 +128,7 @@ use Gtk2;
         {
             $self->hide;
             $self->{parent}->initEnd;
+            $self->{parent}->{initializing} = 0;
             Glib::Timeout->add(700 ,\&destroyMe, $self);
             return 0;
         }
