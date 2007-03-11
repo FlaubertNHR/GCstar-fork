@@ -6,7 +6,6 @@
 		<defaults>
 			<image>no.png</image>
 			<groupby>platform</groupby>
-			<mastertype>generated</mastertype>
 			<orderby>name</orderby>
 		</defaults>
 

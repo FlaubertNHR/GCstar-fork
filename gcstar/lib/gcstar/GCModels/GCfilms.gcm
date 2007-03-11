@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<collection name="GCfilms">
+<collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision1.xsd"
+name="GCfilms">
 	<lang>GCfilms</lang>
 
 	<options>
@@ -8,7 +10,6 @@
 			<image>no.png</image>
 			<groupby>serie</groupby>
 			<orderby>rank</orderby>
-			<mastertype>ordered</mastertype>
 		</defaults>
 
 		<fields>
