@@ -168,15 +168,14 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                     = $self->{modelLoader}->transformPicturePath($_->{$pic});
             }
 
-            print DATA ' <item>
+            print DATA ' <item
 ';
+            my @complexFields;
             foreach my $field(@{$self->{modelLoader}->{model}->{fieldsNames}})
             {
                 if (ref($_->{$field}) eq 'ARRAY')
                 {
-                    print DATA '  <', $field, '>
-', listToXml($_->{$field}), '  </', $field, '>
-';
+                    push @complexFields, $field;
                 }
                 else
                 {
@@ -185,10 +184,19 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                     $data =~ s/>/&gt;/g;
                     $data =~ s/"/&quot;/g;
                     #"
-                    print DATA '  <', $field, '>', $data, '</', $field, '>
+                    print DATA '  ', $field, '="', $data, '"
 ';
                 }
             }
+            print DATA ' >
+';
+            foreach my $field(@complexFields)
+            {
+                print DATA '  <', $field, '>
+', listToXml($_->{$field}), '  </', $field, '>
+';
+            }
+
             print DATA ' </item>
 ';
             $splash->setProgressForItemsDisplay($i) if $splash;

@@ -184,7 +184,7 @@ use GCBackend::GCBackendXmlCommon;
             }
             elsif ($tag eq 'item')
             {
-                $newItem = {};
+                $newItem = \%attrs;
                 $isItem = 1;
             }
             elsif ($tag eq 'information')

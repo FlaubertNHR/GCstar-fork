@@ -1092,31 +1092,27 @@ use strict;
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
         my ($self, $colId) = @$data;
-        $iter1 = $childModel->convert_iter_to_child_iter($iter1);
-        $iter2 = $childModel->convert_iter_to_child_iter($iter2);
-        return uc($self->{model}->get($iter1, $colId)) cmp uc($self->{model}->get($iter2, $colId));
+        return uc($childModel->get_value($iter1, $colId)) cmp uc($childModel->get_value($iter2, $colId));
     }
 
     sub sortNumbers
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
         my ($self, $colId) = @$data;
-        $iter1 = $childModel->convert_iter_to_child_iter($iter1);
-        $iter2 = $childModel->convert_iter_to_child_iter($iter2);
-        return $self->{model}->get($iter1, $colId) <=> $self->{model}->get($iter2, $colId);
+        return $childModel->get_value($iter1, $colId) <=> $childModel->get_value($iter2, $colId);
     }
 
     sub sortWithParentFirst
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
         my ($self, $colId) = @$data;
-        $iter1 = $childModel->convert_iter_to_child_iter($iter1);
-        $iter2 = $childModel->convert_iter_to_child_iter($iter2);
-        my $hasChildren1 = $self->{model}->iter_has_child($iter1);
-        my $hasChildren2 = $self->{model}->iter_has_child($iter2);
+        print $childModel->get_value($iter1, 0), " : ",$iter1,"\n";
+        my $hasChildren1 = $childModel->iter_has_child($iter1);
+        my $hasChildren2 = $childModel->iter_has_child($iter2);
         if ($hasChildren1 == $hasChildren2)
         {
-            return uc($self->{model}->get($iter1, $colId)) cmp uc($self->{model}->get($iter2, $colId));
+            return uc($childModel->get_value($iter1, $colId)) cmp
+                   uc($childModel->get_value($iter2, $colId));
         }
         else
         {
@@ -1130,11 +1126,11 @@ use strict;
         my ($self, $colId) = @$data;
         $iter1 = $childModel->convert_iter_to_child_iter($iter1);
         $iter2 = $childModel->convert_iter_to_child_iter($iter2);
-        my $hasChildren1 = $self->{model}->iter_has_child($iter1);
-        my $hasChildren2 = $self->{model}->iter_has_child($iter2);
+        my $hasChildren1 = $childModel->iter_has_child($iter1);
+        my $hasChildren2 = $childModel->iter_has_child($iter2);
         if ($hasChildren1 == $hasChildren2)
         {
-            return $self->{model}->get($iter1, $colId) <=> $self->{model}->get($iter2, $colId);
+            return $childModel->get_value($iter1, $colId) <=> $childModel->get($iter2, $colId);
         }
         else
         {
@@ -1531,8 +1527,6 @@ use strict;
         {
             $iter = $self->{completeModel}->iter_children($iter);
         }
-#        my $newIter = $self->convertIterToChildIter($iter);
-#        return ($self->{model}->get($newIter))[$self->{idxColumn}];
         return $self->{completeModel}->get_value($iter, $self->{idxColumn});
     }
 
