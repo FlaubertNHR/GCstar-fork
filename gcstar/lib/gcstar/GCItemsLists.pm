@@ -1106,13 +1106,22 @@ use strict;
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
         my ($self, $colId) = @$data;
-        print $childModel->get_value($iter1, 0), " : ",$iter1,"\n";
         my $hasChildren1 = $childModel->iter_has_child($iter1);
         my $hasChildren2 = $childModel->iter_has_child($iter2);
+
+
         if ($hasChildren1 == $hasChildren2)
         {
-            return uc($childModel->get_value($iter1, $colId)) cmp
-                   uc($childModel->get_value($iter2, $colId));
+
+            my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
+            my $idx2 = $childModel->get_value($iter1, $self->{idxColumn});
+            $self->{sortCache}->{$idx1} ||= uc($childModel->get_value($iter1, $colId));
+            $self->{sortCache}->{$idx2} ||= uc($childModel->get_value($iter2, $colId));
+            return $self->{sortCache}->{$idx1} cmp $self->{sortCache}->{$idx2};
+
+
+#            return uc($childModel->get_value($iter1, $colId)) cmp
+#                   uc($childModel->get_value($iter2, $colId));
         }
         else
         {
@@ -1308,6 +1317,7 @@ use strict;
         $self->{sorter}->set_sort_column_id($self->{fieldToId}->{$field},
                                            $order ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
+        $self->{sortCache} = {};
     }
 
     sub testIter
