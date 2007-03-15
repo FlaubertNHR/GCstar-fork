@@ -1112,12 +1112,25 @@ use strict;
 
         if ($hasChildren1 == $hasChildren2)
         {
-
             my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
-            my $idx2 = $childModel->get_value($iter1, $self->{idxColumn});
-            $self->{sortCache}->{$idx1} ||= uc($childModel->get_value($iter1, $colId));
-            $self->{sortCache}->{$idx2} ||= uc($childModel->get_value($iter2, $colId));
-            return $self->{sortCache}->{$idx1} cmp $self->{sortCache}->{$idx2};
+            my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
+            # We only test one of them because we are sure they will be be equal
+            # to -1 or be different from -1 as they have the same nunmber of children
+            if ($idx1 == -1)
+            {
+                # TODO Find a way to use a cache here also
+                return uc($childModel->get_value($iter1, $colId))
+                       cmp
+                       uc($childModel->get_value($iter2, $colId));
+            }
+            else
+            {
+                $self->{sortCache}->{$idx1} ||= uc($childModel->get_value($iter1, $colId));
+                $self->{sortCache}->{$idx2} ||= uc($childModel->get_value($iter2, $colId));
+                return $self->{sortCache}->{$idx1}
+                       cmp
+                       $self->{sortCache}->{$idx2};
+            }
 
 
 #            return uc($childModel->get_value($iter1, $colId)) cmp
