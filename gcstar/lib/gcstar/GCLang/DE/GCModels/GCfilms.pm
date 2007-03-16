@@ -65,8 +65,8 @@
         SeenNo => 'Film noch nicht gesehen',
 
         AgeUnrated => 'Unbewertet',
-        AgeAll => 'Jedes Alter',
-        AgeParent => 'Aufsicht der Eltern',
+        AgeAll => 'Ohne Altersbeschränkung',
+        AgeParent => '6',
 
         Main => 'Wichtigste Felder',
         General => 'Allgemein',
