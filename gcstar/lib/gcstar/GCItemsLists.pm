@@ -23,6 +23,7 @@ package GCItemsLists;
 ###################################################
 
 use strict;
+use locale;
 
 {
     package GCTextList;
@@ -191,9 +192,10 @@ use strict;
         
         $self->{withImage} = $parent->{options}->listBgPicture;
         
+        $self->{preferences} = $parent->{model}->{preferences};
         $self->{coverField} = $parent->{model}->{commonFields}->{cover};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
-        $self->{idField} = $parent->{model}->{commonFields}->{id};
+        #$self->{idField} = $parent->{model}->{commonFields}->{id};
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
         
         $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
@@ -316,8 +318,7 @@ use strict;
         $self->{list}->can_focus(1);
         
         $self->{sortButton}->signal_connect('clicked' => sub {
-            $parent->{items}->changeOrder;
-            $self->setSortOrder;
+            $self->setSortOrder(-1);
         });
         
         
@@ -326,6 +327,10 @@ use strict;
 
     sub savePreferences
     {
+        my ($self, $preferences) = @_;
+        # TODO
+        $preferences->sortField($self->{titleField});
+        $preferences->sortOrder($self->{currentOrder});
     }
 
     sub couldExpandAll
@@ -345,21 +350,81 @@ use strict;
 
     sub setSortOrder
     {
-        my $self = shift;
-        my ($order, $field) = $self->{parent}->{items}->getSortOrder;
+        my ($self, $order) = @_;
+        $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
+                                                : $self->{preferences}->sortOrder;
+        #my ($order, $field) = $self->{parent}->{items}->getSortOrder;
         
         $self->remove($self->{sortButton});
         $self->{sortButton}->destroy;
-        $self->{sortButton} = Gtk2::Button->new_from_stock($order ? 'gtk-sort-descending' : 'gtk-sort-ascending');
+        $self->{sortButton} = Gtk2::Button->new_from_stock($self->{currentOrder} ? 'gtk-sort-descending' : 'gtk-sort-ascending');
         $self->pack_start($self->{sortButton},0,0,0);
         $self->reorder_child($self->{sortButton},0);
         $self->{sortButton}->show_all;
         
         $self->{sortButton}->signal_connect('clicked' => sub {
-            $self->{parent}->{items}->changeOrder;
-            $self->setSortOrder;
+            $self->setSortOrder(-1);
         });
-        
+
+        if ($order == -1)
+        {
+            @{$self->{itemsArray}} = reverse @{$self->{itemsArray}};
+        }
+        else
+        {
+            sub compare
+            {
+                return $a->{title} cmp $b->{title};
+            }
+            if ($self->{currentOrder} == 1)
+            {
+                @{$self->{itemsArray}} = sort compare @{$self->{itemsArray}};
+            }
+            else
+            {
+                @{$self->{itemsArray}} = reverse sort compare @{$self->{itemsArray}};
+            }
+        }
+        $self->refresh;
+
+    }
+
+    sub setFilter
+    {
+        # TODO
+        my ($self, $filter, $items) = @_;
+GCUtils::printStack;
+
+        foreach (@{$self->{itemsArray}})
+        {
+            $_->{displayed} = $filter->test($items->[$_->{idx}]);
+        }
+
+        $self->refresh;
+    }
+
+    sub refresh
+    {
+        my $self = shift;
+        $self->clearView;
+        $self->{number} = 0;
+        foreach (@{$self->{itemsArray}})
+        {
+            next if ! $_->{displayed};
+            $self->addDisplayedItem($_);
+        }
+    }
+
+    sub getNbItems
+    {
+        my $self = shift;
+        return $self->{count};
+    }
+
+    sub setNbItems
+    {
+        my ($self, $count) = @_;
+        $self->{count} = $count;
     }
 
     sub clearCache
@@ -380,7 +445,7 @@ use strict;
     sub reset
     {
         my $self = shift;
-        
+
         #Restore current picture if modified
         $self->{boxes}->[$self->{current}]->child->set_from_pixbuf($self->{previousPixbuf})
             if ($self->{previousPixbuf} && $self->{boxes}->[$self->{current}]->child);
@@ -388,12 +453,19 @@ use strict;
         $self->{boxes}->[$self->{current}]->modify_bg('normal', $self->{inactiveBg})
             if (! $self->{withImage}) && $self->{boxes}->[$self->{current}];
         
+        $self->{itemsArray} = [];
         my @array = ();
         $self->{boxes} = \@array;
         $self->{number} = 0;
         $self->{current} = 0;
         $self->{previous} = 0;
         $self->{previousPixbuf} = undef;
+        $self->clearView;
+    }
+
+    sub clearView
+    {
+        my $self = shift;
         $self->{list}->hide;
         my @children = $self->{list}->get_children;
         foreach (@children)
@@ -512,13 +584,13 @@ use strict;
                 
         my $image = new Gtk2::Image;
 
-        my $displayedImage = GCUtils::getDisplayedImage($info->{$self->{coverField}},
+        my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
                                                         $self->{defaultImage},
                                                         $self->{parent}->{options}->file);
 
-        my $pixbuf = $self->createPixbuf($displayedImage, $info->{$self->{borrowerField}});
+        my $pixbuf = $self->createPixbuf($displayedImage, $info->{borrower});
 
-        $self->{tooltips}->set_tip($eventBox, $self->{parent}->transformTitle($info->{$self->{titleField}}), '');
+        $self->{tooltips}->set_tip($eventBox, $self->{parent}->transformTitle($info->{title}), '');
 
         if (! $self->{withImage})
         {
@@ -532,7 +604,7 @@ use strict;
 
         if ($self->{initializing})
         {
-            push @{$self->{enhanceInformation}}, [$self, $eventBox, $displayedImage, $info->{$self->{borrowerField}}];
+            push @{$self->{enhanceInformation}}, [$self, $eventBox, $displayedImage, $info->{borrower}];
         }
         else
         {
@@ -545,26 +617,40 @@ use strict;
     sub getFromCache
     {
         my ($self, $info) = @_;
-        if (($info->{$self->{idField}} == '') || 
-            (! $self->{cache}->{$info->{$self->{idField}}}))
+        if (! $self->{cache}->{$info->{idx}})
         {
             my $item = {};
             $item->{eventBox} = $self->createEventBox($info);
             $item->{keyHandler} = 0;
             $item->{mouseHandler} = 0;
         
-            $self->{cache}->{$info->{$self->{idField}}} = $item;
+            $self->{cache}->{$info->{idx}} = $item;
         }
-        return $self->{cache}->{$info->{$self->{idField}}};
+        return $self->{cache}->{$info->{idx}};
     }
     
     sub addItem
     {
         my ($self, $info) = @_;
-        
+
+        push @{$self->{itemsArray}},
+             {
+                 idx => $self->{count},
+                 title => $info->{$self->{titleField}},
+                 picture => $info->{$self->{coverField}},
+                 borrower => $info->{$self->{borrowerField}},
+                 displayed => 1,
+             };
+
+        $self->{count}++;
+    }
+
+    sub addDisplayedItem
+    {
+        my ($self, $info) = @_;
         my $item = $self->getFromCache($info);
         my $eventBox = $item->{eventBox};
-        my $i = $self->{number};
+        my $i = $info->{idx};
         
         $eventBox->signal_handler_disconnect($item->{mouseHandler})
             if $item->{mouseHandler};
@@ -622,8 +708,9 @@ use strict;
         $self->{currentRow}->pack_start($eventBox,0,0,0);
 
         push @{$self->{boxes}}, $eventBox;
-        
+        $self->{dataToView}->{$i} = $self->{number};
         $self->{number}++;
+        
     }
     
     sub grab_focus
@@ -637,6 +724,7 @@ use strict;
     {
         my ($self, $number, $id) = @_;
 
+        $self->{count}--;
         $self->{cache}->{$id}->{eventBox}->destroy;
         delete $self->{cache}->{$id};
         #$self->select($number);
@@ -649,6 +737,9 @@ use strict;
     {
         my ($self, $idx, $id, $init) = @_;
         $idx = 0 if $idx == -1;
+        print "Before : $idx\n";
+        $idx = $self->{dataToView}->{$idx};
+        print "After : $idx\n";
         my @boxes = @{$self->{boxes}};
 
         return $idx if ! scalar(@boxes);
@@ -915,7 +1006,7 @@ use strict;
         foreach my $field(@tmpArray)
         {
             my $data = [$self, $colIdx];
-            if ($self->{preferences}->groupedFirst)
+            if ($self->{groupItems} && ($self->{preferences}->groupedFirst))
             {
                 if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
                 {
@@ -958,18 +1049,6 @@ use strict;
             $self->{selectedIterString} = $self->convertIterToString($iter);
             $self->{currentRemoved} = 0;
             $parent->display($self->convertIterToIdx($iter));
-#            if ($self->{completeModel}->iter_has_child($iter))
-#            {
-#                $parent->display(
-#                    $self->convertIterToIdx(
-#                        $self->{completeModel}->iter_children($iter)
-#                    )
-#                );
-#            }
-#            else
-#            {
-#                $parent->display($self->convertIterToIdx($iter));
-#            }
             $self->{currentIterString} = $self->{selectedIterString}
                 if !$self->{currentRemoved};
             $self->checkLock;
@@ -1092,7 +1171,14 @@ use strict;
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
         my ($self, $colId) = @$data;
-        return uc($childModel->get_value($iter1, $colId)) cmp uc($childModel->get_value($iter2, $colId));
+        my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
+        my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
+        $self->{sortCache}->{$idx1} ||= uc($childModel->get_value($iter1, $colId));
+        $self->{sortCache}->{$idx2} ||= uc($childModel->get_value($iter2, $colId));
+        return $self->{sortCache}->{$idx1}
+               cmp
+               $self->{sortCache}->{$idx2};
+        #return uc($childModel->get_value($iter1, $colId)) cmp uc($childModel->get_value($iter2, $colId));
     }
 
     sub sortNumbers
@@ -1115,7 +1201,7 @@ use strict;
             my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
             my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
             # We only test one of them because we are sure they will be be equal
-            # to -1 or be different from -1 as they have the same nunmber of children
+            # to -1 or be different from -1 as they have the same number of children
             if ($idx1 == -1)
             {
                 # TODO Find a way to use a cache here also
@@ -1392,7 +1478,6 @@ use strict;
     sub getNbItems
     {
         my $self = shift;
-        GCUtils::printStack;
         return $self->{count};
     }
 

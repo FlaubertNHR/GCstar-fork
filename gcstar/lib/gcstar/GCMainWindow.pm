@@ -1234,8 +1234,9 @@ GCUtils::printStack;
     {
         GCUtils::printStack;
         my $self = shift;
-        $self->{itemsView}->done;
+        print "Calling on ",$self->{itemsView},"\n";
         $self->{itemsView}->setSortOrder;
+        $self->{itemsView}->done;
         print "Init : ",$self->{initializing},"\n";
         $self->filter if ! $self->{initializing};
         $self->setNbItems;
