@@ -53,7 +53,7 @@ my $INDEX_FILE = 'list.php';
         my ($self, $proxy) = @_;
 
         $self->{browser} = LWP::UserAgent->new;            
-        $self->{browser}->proxy(['http'], $self->{proxy}) if $proxy;
+        $self->{browser}->proxy(['http'], $proxy) if $proxy;
     }
     
     sub checkFile
