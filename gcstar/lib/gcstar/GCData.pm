@@ -164,7 +164,7 @@ use strict;
     sub display
     {
         my $self = shift;
-        return if ! scalar @{$self->{itemArray}};
+        return if (! $self->{itemArray}) || (! scalar @{$self->{itemArray}});
 
         my $number = shift;
 
@@ -604,6 +604,7 @@ GCUtils::printStack;
     sub getNbItems
     {
         my $self = shift;
+        return 0 if ! $self->{itemArray};
         return scalar @{$self->{itemArray}};
     }
 

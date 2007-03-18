@@ -925,6 +925,10 @@ GCUtils::printStack;
                                                                                    ($attribute) ? ($attribute => $col) : ());
             $self->{columns}->{$field}->set_resizable(1);
             $self->{columns}->{$field}->set_reorderable(1);
+            $self->{columns}->{$field}->signal_connect('clicked' => sub {
+                $self->{sortCache} = {} if $self->{currentSort} ne $field;
+                $self->{currentSort} = $field;
+            });
             if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
             {
                 $self->{columns}->{$field}->set_clickable(0);
@@ -1417,6 +1421,7 @@ GCUtils::printStack;
                                            $order ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
         $self->{sortCache} = {};
+        $self->{currentSort} = $field;
     }
 
     sub testIter
@@ -1956,6 +1961,11 @@ GCUtils::printStack;
         }
         
         my $idx = $self->getCurrentId;
+        
+        # Change sort cache
+        my $newSorter = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
+        $self->{sortCache}->{$idx} = $self->transformValue($new->{$self->{currentSort}}, $self->{currentSort});;
+        
         my $previousCollection = $self->transformValue($previous->{$self->{collectionField}}, $self->{collectionField});
         my $newCollection = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
         @data = $self->createRowsData($new, $newCollection, $idx);
