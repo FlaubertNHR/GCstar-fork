@@ -35,11 +35,19 @@ our $quarterMargin = $margin / 4;
 
 sub printStack
 {
+    my $number = shift;
+    $number ||= 1;
     my ($package, $filename, $line, $subroutine) = caller(1);
-    my $current = "$package::$subroutine";
-    ($package, $filename, $line, $subroutine) = caller(2);
-    my $caller = "$package::$subroutine";
-    print "$current from $caller\n";
+    my $output = "$package::$subroutine";
+    my $frame = 2;
+    while (($number + 1) >= $frame)
+    {
+        ($package, $filename, $line, $subroutine) = caller($frame);
+        $output .= " from $package::$subroutine";
+        $frame++;
+    }
+    print "$output\n";
+    #print "$current from $caller\n";
 }
 
 sub glob

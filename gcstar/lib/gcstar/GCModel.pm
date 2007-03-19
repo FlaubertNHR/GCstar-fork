@@ -237,15 +237,11 @@ our $initDefault = 'DefaultNewItem';
         $self->{fieldsInfo}->{$self->{commonFields}->{title}}->{init} = $GCModel::initDefault
             if ! $self->{fieldsInfo}->{$self->{commonFields}->{title}}->{init};
         
-        $self->{model}->{options}->{defaults}->{mastertype} = 'generated'
-            if ! exists $self->{model}->{options}->{defaults}->{mastertype};
         $self->{model}->{options}->{defaults}->{orderby} = $self->{commonFields}->{title}
             if ! exists $self->{model}->{options}->{defaults}->{orderby};
 
         $self->{preferences}->groupBy($self->{options}->{defaults}->{groupby})
             if ! $self->{preferences}->exists('groupBy');
-        $self->{preferences}->masterType($self->{options}->{defaults}->{mastertype})
-            if ! $self->{preferences}->exists('masterType');
         $self->{preferences}->orderBy($self->{options}->{defaults}->{orderby})
             if ! $self->{preferences}->exists('orderBy');
     }

@@ -1080,6 +1080,7 @@ GCUtils::printStack;
             if ($key eq 'Delete')
             {
                 return 1 if !$self->{count};
+                return 1 if !$self->getCurrentIter;
                 return 1 if $self->{completeModel}->iter_has_child(
                     $self->getCurrentIter
                 );
@@ -1478,6 +1479,13 @@ GCUtils::printStack;
         }
 
         $self->{filter}->refilter;
+        
+        # Test if the current one is now filtered
+        if (! $self->getCurrentIter)
+        {
+            $self->select(-1);
+            $self->{parent}->display($self->convertIterToIdx($self->getCurrentIter));
+        }
     }
 
     sub getNbItems
@@ -1675,8 +1683,10 @@ GCUtils::printStack;
     sub getCurrentIter
     {
         my $self = shift;
-        return $self->{completeModel}->get_iter_first if ! $self->{currentIterString};
-        return $self->{completeModel}->get_iter_from_string($self->{currentIterString});
+        my $iter = $self->{list}->get_selection->get_selected;
+        return $iter;
+#        return $self->{completeModel}->get_iter_first if ! $self->{currentIterString};
+#        return $self->{completeModel}->get_iter_from_string($self->{currentIterString});
     }
 
     sub findMaster
@@ -1800,6 +1810,7 @@ GCUtils::printStack;
     {
         my ($self, $number, $prevId, $info) = @_;
         $self->{count}--;
+        print "Removing : $number, $prevId, $info\n";
         if ($self->{cache}->{$prevId})
         {
             $self->{cache}->{$prevId}->destroy;
@@ -1820,6 +1831,10 @@ GCUtils::printStack;
                 # We store them for future removal
                 push @toBeRemoved, new Gtk2::TreeRowReference($model, $path)
                     if $currentIdx == $number;
+                # We update the sort cache
+                $self->{sortCache}->{$currentIdx} = ($model->get($iter))[
+                    $self->{fieldToId}->{$self->{currentSort}}
+                ];
             }
             return 0;
         });
@@ -1869,6 +1884,7 @@ GCUtils::printStack;
             $self->removeFromModel($self->{model}->get_iter($_->get_path));
         }
         #Reload not needed
+        print "Returning $newIdx\n";
         return (0, $newIdx);
     }
 
@@ -1944,6 +1960,7 @@ GCUtils::printStack;
     
     sub changeCurrent
     {
+GCUtils::printStack;
         my ($self, $previous, $new) = @_;
         #my $hasChanged = 0;
         my @data = ();
@@ -1961,6 +1978,7 @@ GCUtils::printStack;
         }
         
         my $idx = $self->getCurrentId;
+        print "Changing $idx\n";
         
         # Change sort cache
         my $newSorter = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});

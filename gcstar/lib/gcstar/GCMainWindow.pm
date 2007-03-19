@@ -137,6 +137,7 @@ use Gtk2;
             $self->{items}->removeCurrentItem;
             $self->setNbItems;
             $self->{options}->confirm($confirm);
+            $self->{panel}->hide if ! $self->{itemsView}->getNbItems;
         }
     }
 
@@ -573,32 +574,27 @@ use Gtk2;
     {
         my ($self, $info, $newItem) = @_;
 
+        #$self->changeInfo($info);
+
         if ($newItem)
         {
             $self->{items}->updateCurrent;
             $self->markAsUpdated;
-        }
-        
-        #$self->changeInfo($info);
-
-        my $ignore = $self->{ignoreString};
-        my $previous;
-        
-        if ($newItem)
-        {
             for my $field (@{$self->{model}->{fieldsNames}})
             {
                 $self->{panel}->$field($info->{$field});
             }
             $self->{panel}->selectTitle;
             my $id = $self->{items}->addItem($info);
+            $self->{panel}->show if $self->{itemsView}->getNbItems;
             $self->setNbItems;
             my $idField = $self->{model}->{commonFields}->{id};
             $self->{panel}->$idField($id);
         }
         else
         {
-            $previous = $self->{panel}->getAsHash;
+            my $ignore = $self->{ignoreString};
+            my $previous = $self->{panel}->getAsHash;
             my @picFields = ();
             foreach my $field(@{$self->{model}->{fieldsNames}})
             {
@@ -1227,6 +1223,17 @@ GCUtils::printStack;
         $self->{filterSearch}->setModel($self->{model});
         $self->{itemsView}->setFilter($self->{filterSearch}, $self->{items}->getItemsList);
         $self->{items}->displayCurrent;
+        
+        if ($self->{itemsView}->getNbItems)
+        {
+            $self->{panel}->show;
+        }
+        else
+        {
+            $self->{panel}->hide(1);
+        }
+        
+        
         $self->setNbItems;
     }
 
@@ -1368,7 +1375,6 @@ print "Setting : $model\n";
         my ($self, $field) = @_;
         $self->{options}->view(2);
         $self->{model}->{preferences}->groupBy($field);
-        $self->{model}->{preferences}->masterType('generated');
         $self->setItemsList(0);
     }
 
@@ -2686,7 +2692,7 @@ print "Setting : $model\n";
         my $self = shift;
 
         my $hasToShow = 1;
-        $hasToShow = 0 if ($self->{items}->{selectToIdArray} && (! scalar @{$self->{items}->{selectToIdArray}}));
+        $hasToShow = 0 if (! $self->{itemsView}->getNbItems);
                        
         $self->{panel}->setShowOption($self->getDialog('DisplayOptions')->{show}, $hasToShow);
     }

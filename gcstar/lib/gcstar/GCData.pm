@@ -169,7 +169,7 @@ use strict;
         my $number = shift;
 
         $number = 0 if $number == -1;
-        $number = $self->selectToId($number);
+        #$number = $self->selectToId($number);
         $self->{currentId} = ($self->getItemsList)->[$number]->{$self->{model}->{commonFields}->{id}};
 
         my $hasBeenReloaded = 0;
@@ -277,11 +277,10 @@ GCUtils::printStack;
         }
         $self->{parent}->{itemsView}->reset if $self->{parent}->{itemsView};
         
-        my @displayedArray = ();
+#        my @displayedArray = ();
         my $lastDisplayed = -1;
         my $hasId = 0;
         my $currentDisplayed = 0;
-        my $waitingForDisplayed = 0;
         my $j = 0;
         my $idField = $self->{model}->{commonFields}->{id};
         my $currentId;
@@ -305,19 +304,13 @@ GCUtils::printStack;
             $hasId = ($self->{currentId} eq $currentId);
 
             $self->{parent}->{itemsView}->addItem($_);               
-            if (($hasId) || $waitingForDisplayed)
+            if ($hasId)
             {
 			    $self->{currentItem} = $j;
-			    $currentDisplayed = $#displayedArray + 1;
-                if ($waitingForDisplayed)
-                {
-                    $self->{currentId} =$_->{$self->{model}->{commonFields}->{id}};
-                    #$self->{currentId} = $self->{itemArray}->[$j]->{$self->{model}->{commonFields}->{id}};
-                    $waitingForDisplayed = 0;   
-                }
+			    $currentDisplayed = $j + 1;
             }
             
-            push @displayedArray, $j;
+#            push @displayedArray, $j;
             $lastDisplayed = $j;
 
             $splash->setProgressForItemsDisplay($j) if $splash;
@@ -333,16 +326,8 @@ GCUtils::printStack;
             # Now we are sure we got one
             $self->{loaded}->{gotHistory} = 2;
         }
-        $self->{selectToIdArray} = \@displayedArray;
 
-        if (! scalar(@displayedArray))
-		{
-		    $self->{panel}->hide($filtering);
-		}
-        else
-        {
-            $self->{panel}->show;
-        }
+        $self->{panel}->show if $j;
 
         if ($splash && $fullProgress)
         {
@@ -351,7 +336,7 @@ GCUtils::printStack;
 
         if ($self->{currentId} == -1)
         {
-            $self->{currentId}  = $self->selectToId(0);
+            $self->{currentId}  = 0;
         }
 
         if (! $self->{parent}->{initializing})
@@ -387,45 +372,41 @@ GCUtils::printStack;
         my $oldInfo = splice @{$self->{itemArray}}, $number, 1;
 
         # Synchronizing list of displayed
-        my $i = scalar @{$self->{selectToIdArray}} - 1;
-        my $after = 1;
-        my $listItem;
-        while ($i >= 0)
-        {
-            if ($self->{selectToIdArray}->[$i] == $number)
-            {
-                splice @{$self->{selectToIdArray}}, $i, 1;
-                $listItem = $i;
-                $after = 0;
-            }
-            elsif ($after)
-            {
-                $self->{selectToIdArray}->[$i]--;
-            }
-            $i--;
-        }
+#        my $i = scalar @{$self->{selectToIdArray}} - 1;
+#        my $after = 1;
+#        my $listItem;
+#        while ($i >= 0)
+#        {
+#            if ($self->{selectToIdArray}->[$i] == $number)
+#            {
+#                splice @{$self->{selectToIdArray}}, $i, 1;
+#                $listItem = $i;
+#                $after = 0;
+#            }
+#            elsif ($after)
+#            {
+#                $self->{selectToIdArray}->[$i]--;
+#            }
+#            $i--;
+#        }
 
-        my $nbItems = scalar @{$self->{itemArray}};
-
-        $self->{panel}->hide if ! $nbItems;
-
-        my ($needReload, $newIdx) = $self->{parent}->{itemsView}->removeItem($listItem, $prevId, $oldInfo);
+        my ($needReload, $newIdx) = $self->{parent}->{itemsView}->removeItem($number, $prevId, $oldInfo);
         $self->{currentId} = $self->{itemArray}->[$newIdx]->{$self->{model}->{commonFields}->{id}};
         if ($needReload)
         {
             $self->reloadList;
             $self->{parent}->{itemsView}->grab_focus;
         }
-        $self->{currentItem} = $self->selectToId($newIdx);
+        $self->{currentItem} = $newIdx;
         $self->{hasBeenDeleted} = 1;
-        $self->displayCurrent if $nbItems;
+        $self->displayCurrent;
     }
 
     sub addItem
     {
         my ($self, $info) = @_;
         my $nbItems = scalar @{$self->{itemArray}};
-        $self->{panel}->show if ! $nbItems;
+#        $self->{panel}->show if ! $nbItems;
 
         $self->{loaded}->{maxId}++;        
         my $currentId = $self->{loaded}->{maxId};
@@ -447,7 +428,7 @@ GCUtils::printStack;
         $self->{parent}->{itemsView}->addItem($self->{itemArray}->[$nbItems]);
 
         $self->{currentItem} = $nbItems;
-        push @{$self->{selectToIdArray}}, $nbItems;
+        #push @{$self->{selectToIdArray}}, $nbItems;
 
         $self->select($nbItems, $self->{currentId}, 0);
         
@@ -485,12 +466,6 @@ GCUtils::printStack;
             }
 
         }
-    }
-
-    sub selectToId
-    {
-        my ($self, $i) = @_;
-        return $self->{selectToIdArray}[$i];
     }
 
     sub setOptions
@@ -593,7 +568,7 @@ GCUtils::printStack;
         $self->{currentItem} = -1;
         $self->{loaded} = {};
         $self->{itemArray} = [];
-        $self->{selectToIdArray} = [];
+        #$self->{selectToIdArray} = [];
         $self->{currentId} = -1;
         $self->{toBeDisplayed} = {};
         $self->{panel}->hide if $self->{panel};

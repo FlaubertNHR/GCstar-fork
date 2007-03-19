@@ -199,7 +199,7 @@ use strict;
     sub hide
     {
         my ($self, $filtering) = @_;
-        
+GCUtils::printStack(3);        
         $self->{infoBox}->show_all;
         if ($filtering)
         {
