@@ -1047,7 +1047,9 @@ GCUtils::printStack;
         #$self->{list}->get_selection->set_mode ('multiple');
         
         $self->{list}->signal_connect ('cursor_changed' => sub {
-            my ($sl, $path, $column) = @_;
+            use Data::Dumper;
+            print "Data : ",Dumper(@_),"\n";
+            my ($sl) = @_;
 #            print "From cusor_changed\n";
             my $iter = $sl->get_selection->get_selected;
             $self->{selectedIterString} = $self->convertIterToString($iter);
@@ -1966,7 +1968,12 @@ GCUtils::printStack;
         my @data = ();
         my $col = 0;
         my $refilterNeeded = 0;
-        my $currentIter = $self->getCurrentIter;
+#        my $currentIter = $self->getCurrentIter;
+#        my $currentIter = $self->{currentIter};
+print "String : ",$self->{currentIterString},"\n";
+        my $currentIter = ($self->{currentIterString})
+                        ? $self->{completeModel}->get_iter_from_string($self->{currentIterString})
+                        : $self->{completeModel}->get_iter_first;
         return if !$currentIter;
         my $currentDepth = $self->{completeModel}->get_path($currentIter)->get_depth;
         
@@ -1977,7 +1984,7 @@ GCUtils::printStack;
             return 0;
         }
         
-        my $idx = $self->getCurrentId;
+        my $idx = $self->convertIterToIdx($currentIter);
         print "Changing $idx\n";
         
         # Change sort cache
