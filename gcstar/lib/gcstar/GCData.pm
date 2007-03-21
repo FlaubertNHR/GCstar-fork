@@ -267,8 +267,6 @@ use strict;
     {
         my ($self, $splash, $fullProgress, $filtering) = @_;
 
-GCUtils::printStack;
-
         return if $self->{block};
         if ($splash)
         {
@@ -342,14 +340,14 @@ GCUtils::printStack;
         if (! $self->{parent}->{initializing})
         {
             $self->{parent}->reloadDone;
-            $self->select($currentDisplayed, $self->{currentId}, 0);
+            $self->select($currentDisplayed, 0);
         }
     }
 
     sub select
     {
-        my ($self, $value, $id, $init) = @_;
-        $self->{parent}->{itemsView}->select($value, $id, $init) unless  $value < -1;
+        my ($self, $value, $init) = @_;
+        $self->{parent}->{itemsView}->select($value, $init) unless  $value < -1;
     }
 
     sub removeCurrentItem
@@ -430,7 +428,7 @@ GCUtils::printStack;
         $self->{currentItem} = $nbItems;
         #push @{$self->{selectToIdArray}}, $nbItems;
 
-        $self->select($nbItems, $self->{currentId}, 0);
+        $self->select($nbItems, 0);
         
         $self->{parent}->{itemsView}->showCurrent;
         

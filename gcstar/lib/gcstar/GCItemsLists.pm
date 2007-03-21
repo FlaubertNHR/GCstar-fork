@@ -146,7 +146,7 @@ use locale;
     
     sub select
     {
-        my ($self, $idx, $id, $init) = @_;
+        my ($self, $idx, $init) = @_;
 
         $idx = 0 if $idx == -1;
         $self->{list}->select($idx);
@@ -393,7 +393,6 @@ use locale;
     {
         # TODO
         my ($self, $filter, $items) = @_;
-GCUtils::printStack;
 
         foreach (@{$self->{itemsArray}})
         {
@@ -559,6 +558,7 @@ GCUtils::printStack;
     
     sub enhancePicture
     {
+        GCUtils::printStack;
         my $data = shift;
         my $eventBox = $data->[1];
         return if ! $eventBox->child;
@@ -735,11 +735,9 @@ GCUtils::printStack;
         
     sub select
     {
-        my ($self, $idx, $id, $init) = @_;
+        my ($self, $idx, $init) = @_;
         $idx = 0 if $idx == -1;
-        print "Before : $idx\n";
         $idx = $self->{dataToView}->{$idx};
-        print "After : $idx\n";
         my @boxes = @{$self->{boxes}};
 
         return $idx if ! scalar(@boxes);
@@ -1048,9 +1046,7 @@ GCUtils::printStack;
         
         $self->{list}->signal_connect ('cursor_changed' => sub {
             use Data::Dumper;
-            print "Data : ",Dumper(@_),"\n";
             my ($sl) = @_;
-#            print "From cusor_changed\n";
             my $iter = $sl->get_selection->get_selected;
             $self->{selectedIterString} = $self->convertIterToString($iter);
             $self->{currentRemoved} = 0;
@@ -1061,14 +1057,12 @@ GCUtils::printStack;
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
-#           print "From row-activated\n";
            $parent->displayInWindow;
         });
 
         $self->add($self->{list});
         
         $self->{list}->signal_connect('button_press_event' => sub {
-#           print "From button_press_event\n";
            my ($widget, $event) = @_;
            return 0 if $event->button ne 3;
             $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
@@ -1076,7 +1070,6 @@ GCUtils::printStack;
         });
 
         $self->{list}->signal_connect('key-press-event' => sub {
-#           print "From key-press-event\n";
             my ($treeview, $event) = @_;
             my $key = Gtk2::Gdk->keyval_name($event->keyval);
             if ($key eq 'Delete')
@@ -1086,9 +1079,7 @@ GCUtils::printStack;
                 return 1 if $self->{completeModel}->iter_has_child(
                     $self->getCurrentIter
                 );
-                print "before\n";
                 $self->{parent}->deleteCurrentItem;
-                print "after\n";
                 return 1;
             }
             return 0;
@@ -1106,7 +1097,6 @@ GCUtils::printStack;
             $self->{list}->enable_model_drag_dest('move', $targetEntryMove);
 
             $self->{list}->signal_connect('drag_data_get' => sub {
-#                print "From drag_data_get\n";
                 return 1;
             });
     
@@ -1270,7 +1260,6 @@ GCUtils::printStack;
             $origCollection = $model->get_value($origParentIter,
                                                 $self->{fieldToId}->{$self->{generatedField}})
                 if $origParentIter;
-            print "OrigCollection : $origCollection\n";
             #We cannot drop an item on itself
             if ($targetIter == $origIter)
             {
@@ -1350,8 +1339,6 @@ GCUtils::printStack;
     {
         my ($self, $collection, $idx, $fullCollection) = @_;
 
-        print "Called with $collection and $idx\n";
-
         if ($collection)
         {
             my $collectionArray = 
@@ -1361,8 +1348,6 @@ GCUtils::printStack;
                     0,
                     $self->{groupItems}
                 );
-            use Data::Dumper;
-            print "Dumper : ",Dumper($collectionArray),"\n";
             if (ref($collectionArray) eq 'ARRAY')
             {
                 foreach ($collectionArray)
@@ -1599,7 +1584,6 @@ GCUtils::printStack;
 
     sub convertIterToChildIter
     {
-        GCUtils::printStack;
         my ($self, $iter) = @_;
         my $result = $iter;
         $result = $self->{sorter}->convert_iter_to_child_iter($iter);
@@ -1631,6 +1615,14 @@ GCUtils::printStack;
         return ($self->{model}->get($iter))[$self->{collectionIndex}];
     }
     
+    sub getCurrentIterFromString
+    {
+        my $self = shift;
+        return ($self->{currentIterString})
+              ? $self->{completeModel}->get_iter_from_string($self->{currentIterString})
+              : $self->{completeModel}->get_iter_first;
+    }
+
     sub convertIterToString
     {
         my ($self, $iter) = @_;
@@ -1643,7 +1635,6 @@ GCUtils::printStack;
     sub convertIterToIdx
     {
         my ($self, $iter) = @_;
-#        GCUtils::printStack;
         return 0 if ! $iter;
         # If we have a master, we return idx from its 1st displayed child
         if ($self->{completeModel}->iter_has_child($iter))
@@ -1657,7 +1648,6 @@ GCUtils::printStack;
     sub convertChildIterToIdx
     {
         my ($self, $iter) = @_;
-#        GCUtils::printStack;
         return 0 if ! $iter;
         return ($self->{model}->get($iter))[$self->{idxColumn}];
     }
@@ -1812,7 +1802,6 @@ GCUtils::printStack;
     {
         my ($self, $number, $prevId, $info) = @_;
         $self->{count}--;
-        print "Removing : $number, $prevId, $info\n";
         if ($self->{cache}->{$prevId})
         {
             $self->{cache}->{$prevId}->destroy;
@@ -1886,13 +1875,12 @@ GCUtils::printStack;
             $self->removeFromModel($self->{model}->get_iter($_->get_path));
         }
         #Reload not needed
-        print "Returning $newIdx\n";
         return (0, $newIdx);
     }
 
     sub select
     {
-        my ($self, $idx, $id, $init) = @_;
+        my ($self, $idx, $init) = @_;
         my $currentIter;
         if ($idx == -1)
         {
@@ -1904,7 +1892,7 @@ GCUtils::printStack;
         {
             $self->convertIdxToIter($idx);
             $self->{currentIterString} = '0' if ! $self->{currentIterString};
-            $currentIter = $self->getCurrentIter;
+            $currentIter = $self->getCurrentIterFromString;
         }
         return if !$currentIter;
         if ($init)
@@ -1962,18 +1950,12 @@ GCUtils::printStack;
     
     sub changeCurrent
     {
-GCUtils::printStack;
         my ($self, $previous, $new) = @_;
         #my $hasChanged = 0;
         my @data = ();
         my $col = 0;
         my $refilterNeeded = 0;
-#        my $currentIter = $self->getCurrentIter;
-#        my $currentIter = $self->{currentIter};
-print "String : ",$self->{currentIterString},"\n";
-        my $currentIter = ($self->{currentIterString})
-                        ? $self->{completeModel}->get_iter_from_string($self->{currentIterString})
-                        : $self->{completeModel}->get_iter_first;
+        my $currentIter = $self->getCurrentIterFromString;
         return if !$currentIter;
         my $currentDepth = $self->{completeModel}->get_path($currentIter)->get_depth;
         
@@ -1985,7 +1967,6 @@ print "String : ",$self->{currentIterString},"\n";
         }
         
         my $idx = $self->convertIterToIdx($currentIter);
-        print "Changing $idx\n";
         
         # Change sort cache
         my $newSorter = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
