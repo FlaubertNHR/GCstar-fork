@@ -170,6 +170,8 @@ sub doInstall
     #Copying share
     verbosePrint $lang{InstallCopyDirectory}, $baseDir.'/share/gcstar';
     recursiveCopy('share/gcstar', $baseDir.'/share/gcstar');
+
+    chmod 0755, $baseDir.'/share/gcstar/helpers/xdg-open';
 }
 
 if ($type eq 'text')
@@ -220,8 +222,13 @@ if ($type eq 'text')
 
     $dir =~ s/^~/$ENV{HOME}/;
 
-    eval 'mkpath $dir' if (! -e $dir);
-    if (-w $dir && !$@)
+    my $dirError = 0;
+    if (! -e $dir)
+    {
+        eval { mkpath $dir };
+        $dirError = 1 if $@;
+    }
+    if (-w $dir && !$dirError)
     {
         clean $dir unless ($withoutClean);
         installMenu unless ($withoutMenu);
@@ -248,7 +255,7 @@ sub checkDependencies
     my $optionalsModules = {};
 
     my @files = glob 'lib/gcstar/*';
-    for my $component('GCPlugins', 'GCExport', 'GCImport', 'GCExtract')
+    for my $component('GCPlugins', 'GCExport', 'GCImport', 'GCExtract', 'GCBackend')
     {
         foreach (glob "lib/gcstar/$component/*")
         {
@@ -325,8 +332,13 @@ sub graphicInstall
     my $widget = shift;
     
     my $dir = $installDialog->{path}->get_text;
-    eval 'mkpath $dir' if (! -e $dir);
-    if (-w $dir && !$@)
+    my $dirError = 0;
+    if (! -e $dir)
+    {
+        eval { mkpath $dir };
+        $dirError = 1 if $@;
+    }
+    if (-w $dir && !$dirError)
     {
         clean($installDialog->{path}->get_text)
             if $installDialog->{clean}->get_active;
