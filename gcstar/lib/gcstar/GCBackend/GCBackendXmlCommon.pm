@@ -135,6 +135,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                     foreach my $entry(@$value)
                     {
                         next if $entry eq '';
+                        $entry =~ GCUtils::encodeEntities($entry);
                         $histories .= "    <value>$entry</value>\n";
                     }
                     $histories .= '   </values>
