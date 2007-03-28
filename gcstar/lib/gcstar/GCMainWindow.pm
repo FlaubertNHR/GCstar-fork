@@ -1674,6 +1674,7 @@ print "Setting : $model\n";
     sub display
     {
         my ($self, $idx) = @_;
+        GCUtils::printStack;
         return $self->{items}->display($idx);
     }
     

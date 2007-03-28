@@ -1468,11 +1468,11 @@ use locale;
         $self->{filter}->refilter;
         
         # Test if the current one is now filtered
-        if (! $self->getCurrentIter)
-        {
-            $self->select(-1);
-            $self->{parent}->display($self->convertIterToIdx($self->getCurrentIter));
-        }
+        #if (! $self->getCurrentIter)
+        #{
+        #    $self->select(-1);
+        #    $self->{parent}->display($self->convertIterToIdx($self->getCurrentIter));
+        #}
     }
 
     sub getNbItems
@@ -1881,12 +1881,14 @@ use locale;
     sub select
     {
         my ($self, $idx, $init) = @_;
+GCUtils::printStack;
+        print "Select $idx, $init\n";
         my $currentIter;
         if ($idx == -1)
         {
             $self->{currentIterString} = '0';
             $currentIter = $self->{completeModel}->get_iter_first;
-            $idx = $self->convertIterToIdx($currentIter);
+            #$idx = $self->convertIterToIdx($currentIter);
         }
         else
         {
@@ -1894,6 +1896,7 @@ use locale;
             $self->{currentIterString} = '0' if ! $self->{currentIterString};
             $currentIter = $self->getCurrentIterFromString;
         }
+        #$idx = $self->convertIterToIdx($currentIter);
         return if !$currentIter;
         if ($init)
         {
@@ -1923,6 +1926,7 @@ use locale;
         $self->checkLock($currentIter);
         $self->{list}->get_selection->select_iter($currentIter)
             if ($currentIter);
+        print "Returning $idx\n";
         return $idx;
     }
 

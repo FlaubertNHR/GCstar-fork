@@ -47,6 +47,7 @@ use strict;
         $self->{loaded} = {};
 
         $self->{currentItem} = -1;
+print "HERE1 : ",$self->{currentItem},"\n";
         $self->{currentId} = -1;
         $self->{hasBeenDeleted} = 0;
         $self->{block} = 0;
@@ -83,6 +84,7 @@ use strict;
         my $self = shift;
 
         return if $self->{currentItem} == -1;
+print "HERE2 : ",$self->{currentItem},"\n";
         my $info = ($self->getItemsList)->[$self->{currentItem}];
 
         my $oldSortValue = $info->{$self->{currentSortField}};
@@ -138,6 +140,7 @@ use strict;
 
         my $realIdx = $idx;
         $realIdx = $self->{currentItem} if $idx == undef;
+print "HERE3 : ",$self->{currentItem},"\n";
         return ($self->getItemsList)->[$realIdx]->{$self->{model}->{commonFields}->{title}};
     }
     
@@ -150,7 +153,10 @@ use strict;
     sub displayInPanel
     {
         my ($self, $panel, $idx) = @_;
+        print "IDX before $idx\n";
         $idx = $self->{currentItem} if $idx == undef;
+print "HERE4 : ",$self->{currentItem},"\n";
+        print "IDX after $idx\n";
         return if $self->{currentItem} < 0;
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
@@ -165,8 +171,9 @@ use strict;
     {
         my $self = shift;
         return if (! $self->{itemArray}) || (! scalar @{$self->{itemArray}});
-
+GCUtils::printStack;
         my $number = shift;
+        print "Called with $number\n";
 
         $number = 0 if $number == -1;
         #$number = $self->selectToId($number);
@@ -185,8 +192,11 @@ use strict;
 
         $self->{hasBeenDeleted} = 0;
 
+print "HERE5 : ",$self->{currentItem},"\n";
         $self->{currentItem} = $number if ! $hasBeenReloaded;
+print "HERE6 : ",$self->{currentItem},"\n";
         $self->displayCurrent;
+        print "DISPLAYED : ",$self->{currentItem},"\n";
         return $self->{currentItem};
     }
 
@@ -225,6 +235,7 @@ use strict;
             $self->{panel}->$field($value);
             $self->{panel}->dataChanged;
         }
+print "HERE8 : ",$self->{currentItem},"\n";
     }
     
     sub getItemsList
@@ -278,7 +289,7 @@ use strict;
 #        my @displayedArray = ();
         my $lastDisplayed = -1;
         my $hasId = 0;
-        my $currentDisplayed = 0;
+#        my $currentDisplayed = 0;
         my $j = 0;
         my $idField = $self->{model}->{commonFields}->{id};
         my $currentId;
@@ -299,16 +310,14 @@ use strict;
             }
 
             $currentId = $_->{$idField};
-            $hasId = ($self->{currentId} eq $currentId);
+#            $hasId = ($self->{currentId} eq $currentId);
 
             $self->{parent}->{itemsView}->addItem($_);               
-            if ($hasId)
-            {
-			    $self->{currentItem} = $j;
-			    $currentDisplayed = $j + 1;
-            }
-            
-#            push @displayedArray, $j;
+#            if ($hasId)
+#            {
+#			    $self->{currentItem} = $j;
+#			    $currentDisplayed = $j + 1;
+#            }
             $lastDisplayed = $j;
 
             $splash->setProgressForItemsDisplay($j) if $splash;
@@ -340,13 +349,14 @@ use strict;
         if (! $self->{parent}->{initializing})
         {
             $self->{parent}->reloadDone;
-            $self->select($currentDisplayed, 0);
+            $self->select($self->{currentItem}, 0);
         }
     }
 
     sub select
     {
         my ($self, $value, $init) = @_;
+GCUtils::printStack;
         $self->{parent}->{itemsView}->select($value, $init) unless  $value < -1;
     }
 
@@ -355,6 +365,8 @@ use strict;
         my $self = shift;
 
         my $number = $self->{currentItem};
+
+print "HERE9 : ",$self->{currentItem},"\n";
         my $prevId = $self->{itemArray}->[$number]->{$self->{model}->{commonFields}->{id}};
 
         foreach (@{$self->{model}->{managedImages}})
@@ -395,7 +407,10 @@ use strict;
             $self->reloadList;
             $self->{parent}->{itemsView}->grab_focus;
         }
+print "HERE10 : ",$self->{currentItem},"\n";
+
         $self->{currentItem} = $newIdx;
+print "HERE11 : ",$self->{currentItem},"\n";
         $self->{hasBeenDeleted} = 1;
         $self->displayCurrent;
     }
@@ -425,7 +440,10 @@ use strict;
 
         $self->{parent}->{itemsView}->addItem($self->{itemArray}->[$nbItems]);
 
+print "HERE12 : ",$self->{currentItem},"\n";
         $self->{currentItem} = $nbItems;
+
+print "HERE13 : ",$self->{currentItem},"\n";
         #push @{$self->{selectToIdArray}}, $nbItems;
 
         $self->select($nbItems, 0);
@@ -564,6 +582,7 @@ use strict;
     {
         my $self = shift;
         $self->{currentItem} = -1;
+print "HERE13 : ",$self->{currentItem},"\n";
         $self->{loaded} = {};
         $self->{itemArray} = [];
         #$self->{selectToIdArray} = [];
