@@ -49,6 +49,13 @@ use strict;
         return 0;
     }
 
+    sub cleanMarkup
+    {
+        my ($self, $text) = @_;
+        $text =~ s|<br ?/?>|\n|g;
+        return GCUtils::encodeEntities($text);
+    }
+
     sub selectAll
     {
     }
@@ -2102,7 +2109,6 @@ use strict;
     {
         my ($self, $text) = @_;
         
-        $text =~ s/&/&amp;/g;
         $self->{label}->set_markup($text);
     }
 
@@ -2202,7 +2208,7 @@ use strict;
     {
         my ($self, $text) = @_;
         
-        $text =~ s/&/&amp;/g;
+        #$text =~ s/&/&amp;/g;
         if ($self->{resize})
         {
             $self->resize;
@@ -2397,7 +2403,6 @@ use strict;
     {
         my ($self, $text) = @_;
         
-        $text =~ s/&/&amp;/g;
         if ($self->{resize})
         {
             $self->resize;

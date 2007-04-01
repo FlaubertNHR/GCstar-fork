@@ -199,7 +199,6 @@ use strict;
     sub hide
     {
         my ($self, $filtering) = @_;
-GCUtils::printStack(3);        
         $self->{infoBox}->show_all;
         if ($filtering)
         {
@@ -887,7 +886,7 @@ GCUtils::printStack(3);
                 {
                     $self->{$name}->setMarkup("<span ".
                                               $self->{styles}->{$self->{style}->{$name}}->{style}.
-                                              ">".$text.'</span>');
+                                              ">".$self->{$name}->cleanMarkup($text).'</span>');
                 }
                 else
                 {
