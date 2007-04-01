@@ -25,7 +25,6 @@ package GCUpdater;
 use utf8;
 use strict;
 
-use File::Path;
 use LWP;
 
 my $BASE_URL = 'http://www.gcstar.org/update/';
@@ -33,6 +32,9 @@ my $INDEX_FILE = 'list.php';
 
 {
     package GCRealUpdater;
+
+    use File::Basename;
+    use File::Path;
     
     sub abort
     {
@@ -74,8 +76,13 @@ my $INDEX_FILE = 'list.php';
         
         my $file = $self->{filesList}->[$self->{next}];
         print "Saving in ",$self->{baseInstallation}.$file,"\n";
+        mkpath(dirname($self->{baseInstallation}.$file));
         my $response = $self->{browser}->get($self->{baseUrl}.$file, ':content_file' => $self->{baseInstallation}.$file);
-        print $self->{lang}->{UpdateFileNotFound},"\n" if !$response->is_success;
+        if (!$response->is_success)
+        {
+            print $response->message, "\n";
+            #print $self->{lang}->{UpdateFileNotFound},"\n";
+        }
         $self->{next}++;
     }
     

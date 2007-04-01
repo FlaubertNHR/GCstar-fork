@@ -47,7 +47,6 @@ use strict;
         $self->{loaded} = {};
 
         $self->{currentItem} = -1;
-print "HERE1 : ",$self->{currentItem},"\n";
         $self->{currentId} = -1;
         $self->{hasBeenDeleted} = 0;
         $self->{block} = 0;
@@ -84,7 +83,6 @@ print "HERE1 : ",$self->{currentItem},"\n";
         my $self = shift;
 
         return if $self->{currentItem} == -1;
-print "HERE2 : ",$self->{currentItem},"\n";
         my $info = ($self->getItemsList)->[$self->{currentItem}];
 
         my $oldSortValue = $info->{$self->{currentSortField}};
@@ -140,7 +138,6 @@ print "HERE2 : ",$self->{currentItem},"\n";
 
         my $realIdx = $idx;
         $realIdx = $self->{currentItem} if $idx == undef;
-print "HERE3 : ",$self->{currentItem},"\n";
         return ($self->getItemsList)->[$realIdx]->{$self->{model}->{commonFields}->{title}};
     }
     
@@ -153,10 +150,7 @@ print "HERE3 : ",$self->{currentItem},"\n";
     sub displayInPanel
     {
         my ($self, $panel, $idx) = @_;
-        print "IDX before $idx\n";
         $idx = $self->{currentItem} if $idx == undef;
-print "HERE4 : ",$self->{currentItem},"\n";
-        print "IDX after $idx\n";
         return if $self->{currentItem} < 0;
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
@@ -171,9 +165,7 @@ print "HERE4 : ",$self->{currentItem},"\n";
     {
         my $self = shift;
         return if (! $self->{itemArray}) || (! scalar @{$self->{itemArray}});
-GCUtils::printStack;
         my $number = shift;
-        print "Called with $number\n";
 
         $number = 0 if $number == -1;
         #$number = $self->selectToId($number);
@@ -192,11 +184,8 @@ GCUtils::printStack;
 
         $self->{hasBeenDeleted} = 0;
 
-print "HERE5 : ",$self->{currentItem},"\n";
         $self->{currentItem} = $number if ! $hasBeenReloaded;
-print "HERE6 : ",$self->{currentItem},"\n";
         $self->displayCurrent;
-        print "DISPLAYED : ",$self->{currentItem},"\n";
         return $self->{currentItem};
     }
 
@@ -235,7 +224,6 @@ print "HERE6 : ",$self->{currentItem},"\n";
             $self->{panel}->$field($value);
             $self->{panel}->dataChanged;
         }
-print "HERE8 : ",$self->{currentItem},"\n";
     }
     
     sub getItemsList
@@ -356,8 +344,7 @@ print "HERE8 : ",$self->{currentItem},"\n";
     sub select
     {
         my ($self, $value, $init) = @_;
-GCUtils::printStack;
-        $self->{parent}->{itemsView}->select($value, $init) unless  $value < -1;
+        return $self->{parent}->{itemsView}->select($value, $init) unless  $value < -1;
     }
 
     sub removeCurrentItem
@@ -366,7 +353,6 @@ GCUtils::printStack;
 
         my $number = $self->{currentItem};
 
-print "HERE9 : ",$self->{currentItem},"\n";
         my $prevId = $self->{itemArray}->[$number]->{$self->{model}->{commonFields}->{id}};
 
         foreach (@{$self->{model}->{managedImages}})
@@ -407,10 +393,8 @@ print "HERE9 : ",$self->{currentItem},"\n";
             $self->reloadList;
             $self->{parent}->{itemsView}->grab_focus;
         }
-print "HERE10 : ",$self->{currentItem},"\n";
 
         $self->{currentItem} = $newIdx;
-print "HERE11 : ",$self->{currentItem},"\n";
         $self->{hasBeenDeleted} = 1;
         $self->displayCurrent;
     }
@@ -440,10 +424,8 @@ print "HERE11 : ",$self->{currentItem},"\n";
 
         $self->{parent}->{itemsView}->addItem($self->{itemArray}->[$nbItems]);
 
-print "HERE12 : ",$self->{currentItem},"\n";
         $self->{currentItem} = $nbItems;
 
-print "HERE13 : ",$self->{currentItem},"\n";
         #push @{$self->{selectToIdArray}}, $nbItems;
 
         $self->select($nbItems, 0);
@@ -582,7 +564,6 @@ print "HERE13 : ",$self->{currentItem},"\n";
     {
         my $self = shift;
         $self->{currentItem} = -1;
-print "HERE13 : ",$self->{currentItem},"\n";
         $self->{loaded} = {};
         $self->{itemArray} = [];
         #$self->{selectToIdArray} = [];
@@ -649,7 +630,6 @@ print "HERE13 : ",$self->{currentItem},"\n";
             $self->{backend}->setParameters($file);
             
             $self->{loaded} = $self->{backend}->load($splash);
-            use Data::Dumper;
             # We keep a direct access to this one
             $self->{itemArray} = $self->{loaded}->{data};
         };
@@ -786,7 +766,9 @@ print "HERE13 : ",$self->{currentItem},"\n";
         $self->{backend}->setHistories(\%histories);
         $self->{backend}->setParameters($self->{options}->file);
 
-        my $result = $self->{backend}->save($splash);
+        my $result = $self->{backend}->save($self->{itemArray},
+                                            $self->{loaded}->{information},
+                                            $splash);
 
         if ($result->{error})
         {

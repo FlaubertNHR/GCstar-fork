@@ -875,7 +875,6 @@ sub loadPlugins
         if ($path)
         {
             my $model = $self->{results}->get_model;
-            use Data::Dumper;
             my $i = $column->{column_number};
             my $row = $path->to_string();
             

@@ -92,7 +92,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 
     sub save
     {
-        my ($self, $splash) = @_;
+        my ($self, $data, $info, $splash) = @_;
 
         if (!open DATA, ">".$self->{file})
         {
@@ -116,8 +116,8 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         }
         my $information = ' <information>
 ';
-        $information .= "  <$_>".GCUtils::encodeEntities($self->{loaded}->{information}->{$_})."</$_>\n"
-            foreach (sort keys %{$self->{loaded}->{information}});
+        $information .= "  <$_>".GCUtils::encodeEntities($info->{$_})."</$_>\n"
+            foreach (sort keys %{$info});
         $information .= ' </information>';
 
         my $histories = ' <histories>
@@ -160,7 +160,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
 ',$histories,'
 ';
         my $i = 1;
-        foreach (@{$self->{loaded}->{data}})
+        foreach (@$data)
         {
             #Perform the transformation for each image value
             foreach my $pic(@{$self->{modelLoader}->{model}->{managedImages}})

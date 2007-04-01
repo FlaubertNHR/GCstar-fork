@@ -1218,7 +1218,6 @@ use Gtk2;
 
     sub filter
     {
-GCUtils::printStack;
         my $self = shift;
         $self->{filterSearch}->setModel($self->{model});
         $self->{itemsView}->setFilter($self->{filterSearch}, $self->{items}->getItemsList);
@@ -1239,12 +1238,9 @@ GCUtils::printStack;
 
     sub reloadDone
     {
-        GCUtils::printStack;
         my $self = shift;
-        print "Calling on ",$self->{itemsView},"\n";
         $self->{itemsView}->setSortOrder;
         $self->{itemsView}->done;
-        print "Init : ",$self->{initializing},"\n";
         $self->filter if ! $self->{initializing};
         $self->setNbItems;
     }
@@ -1346,7 +1342,6 @@ GCUtils::printStack;
     sub setCurrentModel
     {
         my ($self, $model) = @_;
-print "Setting : $model\n";
         $model = 'GCfilms' if ! $model;
         $self->{itemsView}->savePreferences($self->{model}->{preferences})
             if $self->{itemsView};
@@ -1674,7 +1669,6 @@ print "Setting : $model\n";
     sub display
     {
         my ($self, $idx) = @_;
-        GCUtils::printStack;
         return $self->{items}->display($idx);
     }
     

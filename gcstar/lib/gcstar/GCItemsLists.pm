@@ -558,7 +558,6 @@ use locale;
     
     sub enhancePicture
     {
-        GCUtils::printStack;
         my $data = shift;
         my $eventBox = $data->[1];
         return if ! $eventBox->child;
@@ -1045,7 +1044,6 @@ use locale;
         #$self->{list}->get_selection->set_mode ('multiple');
         
         $self->{list}->signal_connect ('cursor_changed' => sub {
-            use Data::Dumper;
             my ($sl) = @_;
             my $iter = $sl->get_selection->get_selected;
             $self->{selectedIterString} = $self->convertIterToString($iter);
@@ -1836,6 +1834,7 @@ use locale;
 
         # We try to find the next one. But now we switch to the viewed model
         my $nextIter = $self->{completeModel}->iter_next($viewedCurrentIter);
+
         if (!$nextIter)
         {
             my $parentIter = $self->{completeModel}->iter_parent($viewedCurrentIter);
@@ -1881,8 +1880,6 @@ use locale;
     sub select
     {
         my ($self, $idx, $init) = @_;
-GCUtils::printStack;
-        print "Select $idx, $init\n";
         my $currentIter;
         if ($idx == -1)
         {
@@ -1896,7 +1893,7 @@ GCUtils::printStack;
             $self->{currentIterString} = '0' if ! $self->{currentIterString};
             $currentIter = $self->getCurrentIterFromString;
         }
-        #$idx = $self->convertIterToIdx($currentIter);
+        $idx = $self->convertIterToIdx($currentIter);
         return if !$currentIter;
         if ($init)
         {
@@ -1926,7 +1923,6 @@ GCUtils::printStack;
         $self->checkLock($currentIter);
         $self->{list}->get_selection->select_iter($currentIter)
             if ($currentIter);
-        print "Returning $idx\n";
         return $idx;
     }
 
@@ -1955,6 +1951,8 @@ GCUtils::printStack;
     sub changeCurrent
     {
         my ($self, $previous, $new) = @_;
+
+
         #my $hasChanged = 0;
         my @data = ();
         my $col = 0;
@@ -1971,6 +1969,9 @@ GCUtils::printStack;
         }
         
         my $idx = $self->convertIterToIdx($currentIter);
+
+print "Changing $idx for : ",$self->{currentIterString},"\n";
+
         
         # Change sort cache
         my $newSorter = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
@@ -2075,23 +2076,27 @@ GCUtils::printStack;
                     my $childPath = $self->{model}->get_path($childIter);
                     $childPath = $self->convertChildPathToPath($childPath);
                     $self->{list}->expand_to_path($childPath);
-#                    $self->{list}->get_selection->select_iter($childIter
-#                        #$self->convertChildIterToIter($childIter)
-#                    ) if $self->{currentRemoved};
+                    $self->{list}->get_selection->select_iter(#$childIter
+                        #$self->convertIterToChildIter($childIter)
+                        $self->{completeModel}->get_iter($childPath)
+                    ) if $self->{currentRemoved};
                 }
+            }
+        }
+        else
+        {
+            $self->{model}->set(
+                $self->convertIterToChildIter($currentIter),
+                @data
+            );
+        }
+        
                 my $iter = $self->{list}->get_selection->get_selected;
                 $self->{selectedIterString} = $self->convertIterToString($iter);
                 $self->{currentIterString} = $self->{selectedIterString};
                 $self->showCurrent;
                 $self->{filter}->refilter if $refilterNeeded;
-                return 0;
-            }
-        }
-        $self->{model}->set(
-            $self->convertIterToChildIter($currentIter),
-            @data
-        );
-        
+
         # Never do a reload as we managed everything
         return 0;
     }
