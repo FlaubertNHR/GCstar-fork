@@ -83,14 +83,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                    }
                }
            }
-		   elsif ($tagname eq "br")
-		   {
-		       if ($self->{insideSynopsis})
-		       {
-			   $self->{curInfo}->{synopsis} .= '<br>';
-		       }
-		   }
-
+           elsif ($tagname eq "br")
+           {
+               if ($self->{insideSynopsis})
+               {
+                   $self->{curInfo}->{synopsis} .= "\n";
+               }
+           }
         }
     }
 
@@ -258,16 +257,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
+        my ($self, $word) = @_;
 	
-		return "http://www.allocine.fr/recherche/?motcle=$word&f=3&rub=1";
+        return "http://www.allocine.fr/recherche/?motcle=$word&f=3&rub=1";
     }
     
     sub getItemUrl
     {
-		my ($self, $url) = @_;
+        my ($self, $url) = @_;
 		
-		return "http://www.allocine.fr".$url;
+        return "http://www.allocine.fr".$url;
     }
 
     sub getName
