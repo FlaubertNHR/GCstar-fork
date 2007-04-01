@@ -155,8 +155,8 @@ use GCExport::GCExportBase;
     {
         my ($self, $file) = @_;
         my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{original});
-        (my $suffix = $image) =~ s/.*?(\.[^.]*)$/$1/;
-        $suffix = '.jpeg' if $suffix eq '.jpg';
+        (my $suffix = $image) =~ s/.*?\.([^.]*)$/$1/;
+        $suffix = 'jpeg' if $suffix eq 'jpg';
         my $capsSuffix = uc $suffix;
         open PIC, "<$image" or return (undef,undef,undef);
         my $data = do {local $/; <PIC>};
