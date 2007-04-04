@@ -40,6 +40,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingEnded})
         {
+            return;
             if ($tagname eq "a")
             {
                 if ($attr->{href} =~ m/mymovies\/list\?pending\&add=([0-9]*)/)
@@ -141,6 +142,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if (($self->{inside}->{h1}) && ($origtext !~ m/IMDb\s*Title\s*Search/i))
             {
                 $self->{parsingEnded} = 1;
+                $self->{itemIdx} = 0;
+                $self->{itemsList}[0]->{url} = $self->{loadedUrl};
             }
             if ($self->{isMovie})
             {
@@ -202,19 +205,26 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
             }
             
-            if ($self->{inside}->{h1})
+            if (($self->{inside}->{title}) || ($self->{inside}->{h1}))
             {
                 $self->{curInfo}->{date} = $1 if $origtext =~ m/([0-9]+)/;
                 $self->{curInfo}->{date} = $1 if $origtext =~ m/\[(TV-Series.*)\]/;
-                if (!$self->{curInfo}->{original})
+                if (!$self->{curInfo}->{title})
                 {
-                    $self->{curInfo}->{original} = $origtext;
-                    $self->{curInfo}->{original} =~ s/\s*$//;
+                    if ($origtext =~ m/^(.*)\s*\([0-9]+\)$/)
+                    {
+                        $self->{curInfo}->{title} = $1;
+                    }
+                    else
+                    {
+                        $self->{curInfo}->{title} = $origtext;
+                    }
+                    $self->{curInfo}->{title} =~ s/\s*$//;
                 }
             }
             elsif ($self->{inside}->{h5})
             {
-                $self->{insideDirector} = 1 if $origtext =~ m/Directed by/;
+                $self->{insideDirector} = 1 if $origtext =~ m/(Directed by|Director)/;
                 $self->{insideGenre} = 1 if $origtext =~ m/Genre:/;
                 $self->{insideSynopsis} = 1 if ($origtext =~ m/Synopsis:|Plot Summary:|Plot Outline:/);
                 $self->{insideOtherTitles} = 1 if ($origtext =~ m/Also Known As:/);
@@ -278,6 +288,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
 		my ($self, $url) = @_;
 		
+		return $url if $url =~ /^http:/;
 		return "http://www.imdb.com".$url;
     }
 
