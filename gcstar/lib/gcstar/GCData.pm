@@ -134,7 +134,7 @@ use strict;
     
     sub getTitle
     {
-        my ($self, $idx) = shift;
+        my ($self, $idx) = @_;
 
         my $realIdx = $idx;
         $realIdx = $self->{currentItem} if $idx == undef;

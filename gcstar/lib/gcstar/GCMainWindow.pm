@@ -1727,39 +1727,6 @@ use Gtk2;
 
     }
 
-#    sub previewInfo
-#    {
-#        my ($self, $info) = @_;
-#        my $title = $info->{$self->{model}->{commonFields}->{title}};
-#        my $window;
-#        $window = new GCItemWindow($self, $title);			
-#
-#        if ($self->{previousWindowPosition})
-#        {
-#            $window->move($self->{previousWindowPosition}->{x},
-#                          $self->{previousWindowPosition}->{y});
-#        }
-#        for (@{$self->{model}->{fieldsNames}})
-#        {
-#            $window->{panel}->$_($info->{$_});
-#        }
-#        $window->{panel}->lock;
-#        
-#        #$window->{panel}->setBorrowers;
-#        #$window->{panel}->disableBorrowerChange;
-#        #$self->{items}->displayInPanel($window->{panel}, $idx);
-#        $self->{itemWindow} = $window;
-#        my $code = $window->show;
-#        $self->{itemWindow} = 0;
-#        my ($width, $height) = $window->get_size;
-#        $self->{options}->itemWindowWidth($width);
-#        $self->{options}->itemWindowHeight($height);
-#        ($self->{previousWindowPosition}->{x}, $self->{previousWindowPosition}->{y})
-#            = $window->get_position;
-#        $window->destroy;
-#        return $code;
-#    }
-   
     sub randomItem
     {
         my ($self) = @_;
