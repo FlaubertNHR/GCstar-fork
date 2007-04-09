@@ -456,6 +456,7 @@ use locale;
         my @array = ();
         $self->{boxes} = \@array;
         $self->{number} = 0;
+        $self->{count} = 0;
         $self->{current} = 0;
         $self->{previous} = 0;
         $self->{previousPixbuf} = undef;
@@ -650,6 +651,9 @@ use locale;
         my $item = $self->getFromCache($info);
         my $eventBox = $item->{eventBox};
         my $i = $info->{idx};
+        my $current = $self->{number};
+        $self->{displayedToIdx}->{$current} = $i;
+        $self->{idxToDisplayed}->{$i} = $current;
         
         $eventBox->signal_handler_disconnect($item->{mouseHandler})
             if $item->{mouseHandler};
@@ -668,7 +672,7 @@ use locale;
 
         $item->{keyHandler} = $eventBox->signal_connect('key-press-event' => sub {
                 my ($widget, $event) = @_;
-                my $idx = $i;
+                my $idx = $current;
                 my $key = Gtk2::Gdk->keyval_name($event->keyval);
                 if ($key eq 'Delete')
                 {
@@ -686,8 +690,9 @@ use locale;
                 $idx -= $self->{columns} if $key eq 'Up';
                 return 1 if ($idx < 0) || ($idx >= scalar @{$self->{boxes}});
                 my $column = $idx % $self->{columns};
-                $self->select($idx);
-                $self->{parent}->display($idx);
+                my $valueIdx = $self->{displayedToIdx}->{$idx};
+                $self->select($valueIdx);
+                $self->{parent}->display($valueIdx);
                 $self->{boxes}->[$idx]->grab_focus;
                 $self->showCurrent if $key eq 'Down'
                                    || $key eq 'Up'
@@ -707,7 +712,7 @@ use locale;
         $self->{currentRow}->pack_start($eventBox,0,0,0);
 
         push @{$self->{boxes}}, $eventBox;
-        $self->{dataToView}->{$i} = $self->{number};
+        $self->{idxToDisplayed}->{$i} = $self->{number};
         $self->{number}++;
         
     }
@@ -736,7 +741,7 @@ use locale;
     {
         my ($self, $idx, $init) = @_;
         $idx = 0 if $idx == -1;
-        $idx = $self->{dataToView}->{$idx};
+        $idx = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
 
         return $idx if ! scalar(@boxes);
