@@ -112,6 +112,7 @@ use strict;
             next if $field eq $idField;
             $previous->{$field} = $info->{$field};
             next if !$self->{panel}->{$field}->hasChanged;
+            print "Changed for $field\n";
             $self->{panel}->{$field}->addHistory if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory});
             $changed = 1;
             $info->{$field} = $self->{panel}->$field;
@@ -265,7 +266,6 @@ use strict;
     sub reloadList
     {
         my ($self, $splash, $fullProgress, $filtering) = @_;
-
         return if $self->{block};
         if ($splash)
         {
@@ -571,7 +571,9 @@ use strict;
         $self->{toBeDisplayed} = {};
         $self->{panel}->hide if $self->{panel};
         $self->{parent}->{itemsView}->clearCache if $self->{parent}->{itemsView};
-        $self->reloadList if ! $self->{parent}->{initializing};
+        $self->{parent}->{itemsView}->reset if $self->{parent}->{itemsView};
+        $self->{parent}->reloadDone(1) if ! $self->{parent}->{initializing};
+        #$self->reloadList if ! $self->{parent}->{initializing};
     }
 
     sub getNbItems

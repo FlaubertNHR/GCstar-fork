@@ -1238,10 +1238,10 @@ use Gtk2;
 
     sub reloadDone
     {
-        my $self = shift;
+        my ($self, $noFilter) = @_;
         $self->{itemsView}->setSortOrder;
         $self->{itemsView}->done;
-        $self->filter if ! $self->{initializing};
+        $self->filter if ! ($self->{initializing} || $noFilter);
         $self->setNbItems;
     }
 

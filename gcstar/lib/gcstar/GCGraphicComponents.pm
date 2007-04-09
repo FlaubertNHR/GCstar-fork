@@ -1889,6 +1889,7 @@ use strict;
     {
         my $self = shift;
         
+        return 1 if ! defined $self->get_active_iter;
         return ($self->{model}->get($self->get_active_iter))[1] eq '';
         my $idx = $self->get_history;
         $idx-- if $idx >= $self->{separatorPosition};

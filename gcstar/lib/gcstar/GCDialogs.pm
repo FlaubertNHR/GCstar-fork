@@ -1500,7 +1500,7 @@ $hasAboutDialog = 0 if $@;
     {
         my ($proto, $parent, $title) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent, 'GCstar - '.$title,
+        my $self  = $class->SUPER::new($parent, $title,
                                        'gtk-go-forward' => 'no');
         bless ($self, $class);
         
