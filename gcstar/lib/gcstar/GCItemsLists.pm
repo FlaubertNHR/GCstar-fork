@@ -248,7 +248,7 @@ use locale;
         $self->{tooltips} = Gtk2::Tooltips->new();
         
         $self->{columns} = $columns;
-        $self->reset;
+        #$self->reset;
         $self->clearCache;
 
         $self->{lendPicture} = $parent->{style}->{dir}.'/lend.png';
@@ -385,7 +385,7 @@ use locale;
                 @{$self->{itemsArray}} = reverse sort compare @{$self->{itemsArray}};
             }
         }
-        $self->refresh;
+        $self->refresh if ! $self->{initializing};
 
     }
 
@@ -399,13 +399,14 @@ use locale;
             $_->{displayed} = $filter->test($items->[$_->{idx}]);
         }
 
-        $self->refresh;
+        $self->refresh if ! $self->{initializing};
     }
 
     sub refresh
     {
         my $self = shift;
-        $self->clearView;
+        GCUtils::printStack;
+        $self->clearView if ! $self->{initializing};
         $self->{number} = 0;
         foreach (@{$self->{itemsArray}})
         {
@@ -444,7 +445,7 @@ use locale;
     sub reset
     {
         my $self = shift;
-
+GCUtils::printStack;
         #Restore current picture if modified
         $self->{boxes}->[$self->{current}]->child->set_from_pixbuf($self->{previousPixbuf})
             if ($self->{previousPixbuf} && $self->{boxes}->[$self->{current}]->child);
@@ -467,6 +468,7 @@ use locale;
     {
         my $self = shift;
         $self->{list}->hide;
+        GCUtils::printStack;
         my @children = $self->{list}->get_children;
         foreach (@children)
         {
@@ -482,7 +484,6 @@ use locale;
         Glib::Timeout->add(200, sub {
             $self->{list}->show_all;
         });
-        
         $self->{initializing} = 1;
     }
     
@@ -491,8 +492,9 @@ use locale;
         my $self = shift;
         
         my $i = 1;
-        
+        $self->refresh;
         $self->{list}->show_all;
+        GCUtils::printStack;
         $self->{initializing} = 0;
         foreach (@{$self->{enhanceInformation}})
         {
@@ -506,7 +508,7 @@ use locale;
     
     sub createPixbuf
     {
-        my ($self, $displayedImage, $borrower) = @_;
+        my ($self, $displayedImage, $borrower, $forceEnhancement) = @_;
 
         my $pixbuf;
         eval {
@@ -520,7 +522,7 @@ use locale;
                                           $self->{imgWidth},
                                           $self->{imgHeight},
                                           0,
-                                          $self->{initializing});
+                                          $self->{initializing} && !$forceEnhancement);
         $width = $pixbuf->get_width;
         $height = $pixbuf->get_height;
 
@@ -563,7 +565,7 @@ use locale;
         my $eventBox = $data->[1];
         return if ! $eventBox->child;
         my $self = $data->[0];
-        my $pixbuf = $self->createPixbuf($data->[2], $data->[3]);
+        my $pixbuf = $self->createPixbuf($data->[2], $data->[3], 1);
         $eventBox->child->set_from_pixbuf($pixbuf);
 
         if ($self->{boxes}->[$self->{current}] == $eventBox)
@@ -734,7 +736,7 @@ use locale;
         #$self->select($number);
 
         #Reload needed
-        return (1, ($number < (scalar(@{$self->{boxes}}) - 1) ? $number : ($number - 1)));
+        return (0, ($number < (scalar(@{$self->{boxes}}) - 1) ? $number : ($number - 1)));
     }
         
     sub select
