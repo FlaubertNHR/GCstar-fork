@@ -351,6 +351,7 @@ use locale;
     sub setSortOrder
     {
         my ($self, $order) = @_;
+#        $self->restorePrevious;
         $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
                                                 : $self->{preferences}->sortOrder;
         #my ($order, $field) = $self->{parent}->{items}->getSortOrder;
@@ -364,6 +365,7 @@ use locale;
         
         $self->{sortButton}->signal_connect('clicked' => sub {
             $self->setSortOrder(-1);
+            $self->{initializing} = 0;
         });
 
         if ($order == -1)
@@ -405,7 +407,12 @@ use locale;
     sub refresh
     {
         my $self = shift;
-        GCUtils::printStack;
+        # Store current item index
+        my $currentIdx = $self->{displayedToIdx}-> {$self->{current}};
+        $self->{boxes} = [];
+        $self->{displayedToIdx} = {};
+        $self->{idxToDisplayed} = {};
+
         $self->clearView if ! $self->{initializing};
         $self->{number} = 0;
         foreach (@{$self->{itemsArray}})
@@ -413,6 +420,8 @@ use locale;
             next if ! $_->{displayed};
             $self->addDisplayedItem($_);
         }
+        # Determine new current displayed
+        $self->{current} = $self->{idxToDisplayed}-> {$currentIdx};
     }
 
     sub getNbItems
@@ -445,7 +454,6 @@ use locale;
     sub reset
     {
         my $self = shift;
-GCUtils::printStack;
         #Restore current picture if modified
         $self->{boxes}->[$self->{current}]->child->set_from_pixbuf($self->{previousPixbuf})
             if ($self->{previousPixbuf} && $self->{boxes}->[$self->{current}]->child);
@@ -468,7 +476,6 @@ GCUtils::printStack;
     {
         my $self = shift;
         $self->{list}->hide;
-        GCUtils::printStack;
         my @children = $self->{list}->get_children;
         foreach (@children)
         {
@@ -494,7 +501,6 @@ GCUtils::printStack;
         my $i = 1;
         $self->refresh;
         $self->{list}->show_all;
-        GCUtils::printStack;
         $self->{initializing} = 0;
         foreach (@{$self->{enhanceInformation}})
         {
@@ -567,7 +573,7 @@ GCUtils::printStack;
         my $self = $data->[0];
         my $pixbuf = $self->createPixbuf($data->[2], $data->[3], 1);
         $eventBox->child->set_from_pixbuf($pixbuf);
-
+print "Current is : ",$self->{current},"\n";
         if ($self->{boxes}->[$self->{current}] == $eventBox)
         {
             $self->{previousPixbuf} = $pixbuf;
@@ -583,6 +589,8 @@ GCUtils::printStack;
 
         my $eventBox = new Gtk2::EventBox;
         $eventBox->can_focus(1);
+        # We store the index of the displayed data
+        $eventBox->{idx} = $info->{idx};
                 
         my $image = new Gtk2::Image;
 
@@ -653,16 +661,16 @@ GCUtils::printStack;
         my $item = $self->getFromCache($info);
         my $eventBox = $item->{eventBox};
         my $i = $info->{idx};
-        my $current = $self->{number};
-        $self->{displayedToIdx}->{$current} = $i;
-        $self->{idxToDisplayed}->{$i} = $current;
+        $self->{displayedToIdx}->{$self->{number}} = $i;
+        $self->{idxToDisplayed}->{$i} = $self->{number};
         
         $eventBox->signal_handler_disconnect($item->{mouseHandler})
             if $item->{mouseHandler};
         $item->{mouseHandler} = $eventBox->signal_connect('button_press_event' => sub {
                 my ($widget, $event) = @_;
-                $self->{parent}->display($i) unless $event->type eq '2button-press';
-                $self->select($i);
+                $self->{parent}->display($widget->{idx}) unless $event->type eq '2button-press';
+                print "Selecting ",$widget->{idx},"\n";
+                $self->select($widget->{idx});
                 $self->{parent}->displayInWindow if $event->type eq '2button-press';
                 $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
                     if $event->button eq 3;
@@ -674,7 +682,7 @@ GCUtils::printStack;
 
         $item->{keyHandler} = $eventBox->signal_connect('key-press-event' => sub {
                 my ($widget, $event) = @_;
-                my $idx = $current;
+                my $displayed = $self->{idxToDisplayed}->{$widget->{idx}};
                 my $key = Gtk2::Gdk->keyval_name($event->keyval);
                 if ($key eq 'Delete')
                 {
@@ -686,16 +694,16 @@ GCUtils::printStack;
                     $self->{parent}->displayInWindow;
                     return 1;
                 }
-                $idx++ if $key eq 'Right';
-                $idx-- if $key eq 'Left';
-                $idx += $self->{columns} if $key eq 'Down';
-                $idx -= $self->{columns} if $key eq 'Up';
-                return 1 if ($idx < 0) || ($idx >= scalar @{$self->{boxes}});
-                my $column = $idx % $self->{columns};
-                my $valueIdx = $self->{displayedToIdx}->{$idx};
+                $displayed++ if $key eq 'Right';
+                $displayed-- if $key eq 'Left';
+                $displayed += $self->{columns} if $key eq 'Down';
+                $displayed -= $self->{columns} if $key eq 'Up';
+                return 1 if ($displayed < 0) || ($displayed >= scalar @{$self->{boxes}});
+                my $column = $displayed % $self->{columns};
+                my $valueIdx = $self->{displayedToIdx}->{$displayed};
                 $self->select($valueIdx);
                 $self->{parent}->display($valueIdx);
-                $self->{boxes}->[$idx]->grab_focus;
+                $self->{boxes}->[$displayed]->grab_focus;
                 $self->showCurrent if $key eq 'Down'
                                    || $key eq 'Up'
                                    || (($key eq 'Left') && ($column == ($self->{columns} - 1)))
@@ -728,37 +736,77 @@ GCUtils::printStack;
     
     sub removeItem
     {
-        my ($self, $number, $id) = @_;
+        my ($self, $idx) = @_;
 
         $self->{count}--;
-        $self->{cache}->{$id}->{eventBox}->destroy;
-        delete $self->{cache}->{$id};
+
+        my $displayed = $self->{idxToDisplayed}->{$idx};
+
+        $self->{cache}->{$displayed}->{eventBox}->destroy;
+        delete $self->{cache}->{$displayed};
         #$self->select($number);
 
-        #Reload needed
-        return (0, ($number < (scalar(@{$self->{boxes}}) - 1) ? $number : ($number - 1)));
+        splice @{$self->{boxes}}, $displayed, 1;
+        splice @{$self->{itemsArray}}, $displayed, 1;
+        my $newDisplayed = 0;
+        foreach (@{$self->{boxes}})
+        {
+            $_->{idx}-- if $_->{idx} >= $idx;
+            # We reinitialize conversion tables
+            $self->{displayedToIdx}->{$newDisplayed} = $_->{idx};
+            $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed;
+            $newDisplayed++;
+        }
+
+        my $next = $self->{displayedToIdx}->{$displayed};
+        if ($displayed >= (scalar(@{$self->{boxes}})))
+        {
+            $next = $self->{displayedToIdx}->{$displayed--}
+        }
+
+        $self->refresh;
+
+        #Reload not needed
+        return (0, $next);
     }
+
+    sub restorePrevious
+    {
+        my $self = shift;
         
+        my $previous = $self->{current};
+        $self->{boxes}->[$previous]->modify_bg('normal', $self->{inactiveBg})
+            if (! $self->{withImage});
+        $self->{boxes}->[$previous]->child->set_from_pixbuf($self->{previousPixbuf})
+            if $self->{previousPixbuf} && $self->{boxes}->[$previous]->child;
+    }
+
     sub select
     {
         my ($self, $idx, $init) = @_;
-        $idx = 0 if $idx == -1;
-        $idx = $self->{idxToDisplayed}->{$idx};
+        GCUtils::printStack;
+        print "Called with : $idx : $init\n";
+        $idx = $self->{displayedToIdx}->{0} if $idx == -1;
+        print "Now : $idx\n";
+        my $displayed = $self->{idxToDisplayed}->{$idx};
+        print "Displayed : $displayed\n";
         my @boxes = @{$self->{boxes}};
 
-        return $idx if ! scalar(@boxes);
+        return $displayed if ! scalar(@boxes);
         
+        $self->restorePrevious;
+
         my $previous = $self->{current};
-        $self->{current} = $idx;
-        
+        $self->{current} = $displayed;        
+
         if (! $self->{withImage})
         {
-            $boxes[$previous]->modify_bg('normal', $self->{inactiveBg});  
+            #$boxes[$previous]->modify_bg('normal', $self->{inactiveBg});  
             $boxes[$self->{current}]->modify_bg('normal', $self->{activeBg});
         
         }
-        $boxes[$previous]->child->set_from_pixbuf($self->{previousPixbuf})
-            if $self->{previousPixbuf} && $boxes[$previous]->child;
+#        $boxes[$previous]->child->set_from_pixbuf($self->{previousPixbuf})
+#            if $self->{previousPixbuf} && $boxes[$previous]->child;
         my $pixbuf = $boxes[$self->{current}]->child->get_pixbuf;
         $self->{previousPixbuf} = $pixbuf->copy;
         
@@ -1977,9 +2025,6 @@ GCUtils::printStack;
         
         my $idx = $self->convertIterToIdx($currentIter);
 
-print "Changing $idx for : ",$self->{currentIterString},"\n";
-
-        
         # Change sort cache
         my $newSorter = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
         $self->{sortCache}->{$idx} = $self->transformValue($new->{$self->{currentSort}}, $self->{currentSort});;
