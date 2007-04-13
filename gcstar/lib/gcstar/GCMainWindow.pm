@@ -786,15 +786,23 @@ use Gtk2;
             else
             {
                 return if ! $self->getDialog('Models')->show;
-                my $model = $self->getDialog('Models')->getModel;
-                if ($model->isEmpty)
+                if ($self->getDialog('Models')->isImporting)
                 {
-                    $self->{model} = $model;
-                    $self->editModel;
+                    $self->import($self->getDialog('Models')->getImporter);
+                    return;
                 }
                 else
                 {
-                    $self->setCurrentModel($model);
+                    my $model = $self->getDialog('Models')->getModel;
+                    if ($model->isEmpty)
+                    {
+                        $self->{model} = $model;
+                        $self->editModel;
+                    }
+                    else
+                    {
+                        $self->setCurrentModel($model);
+                    }
                 }
             }
         }
@@ -1268,7 +1276,8 @@ use Gtk2;
         elsif ($name eq 'Models')
         {
             $self->{ModelsDialog} = new GCModelsDialog($self,
-                                                       $self->{modelsFactory})
+                                                       $self->{modelsFactory},
+                                                       1)
                 if ! $self->{ModelsDialog};
         }
         else

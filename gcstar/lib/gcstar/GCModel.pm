@@ -1170,6 +1170,7 @@ use Gtk2;
 {
     package GCModelsDialog;
 
+    use GCImport;
     use base "GCModalDialog";
 
     sub show
@@ -1216,9 +1217,20 @@ use Gtk2;
                         $self->{modelsList}->grab_focus;
                         next;
                     }
-                    my $name = ((($indices[0] == 1) && (scalar @{$self->{persoList}})) ? 
-                        $self->{persoList}->[$indices[1]]->{name} : $self->{defaultList}->[$indices[1]]->{name});
-                    $self->{model} = $self->{factory}->getModel($name);
+                    my $hasPerso = scalar @{$self->{persoList}};
+                    if ((($indices[0] == 2) && !$hasPerso)
+                      || ($indices[0] == 3))
+                    {
+                        # Here we are importing
+                        $self->{model} = 0;
+                        $self->{importer} = $GCImport::importersArray[$indices[1]];
+                    }
+                    else
+                    {
+                        my $name = ((($indices[0] == 1) && ($hasPerso)) ? 
+                           $self->{persoList}->[$indices[1]]->{name} : $self->{defaultList}->[$indices[1]]->{name});
+                        $self->{model} = $self->{factory}->getModel($name);
+                    }
                 }
             }
             last;
@@ -1229,7 +1241,7 @@ use Gtk2;
 
     sub new
     {
-        my ($proto, $parent, $factory) = @_;
+        my ($proto, $parent, $factory, $init) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent, $parent->{lang}->{ModelsSelect});
         
@@ -1256,16 +1268,28 @@ use Gtk2;
         $self->vbox->pack_start($scrollPanelList, 1, 1, 10);
         
         $self->{factory} = $factory;
+        $self->{initVersion} = $init;
         $self->set_default_size(300,350);
         
         return $self;
     }
 
+    sub isImporting
+    {
+        my $self = shift;
+        return $self->{model} == 0;
+    }
+
     sub getModel
     {
         my $self = shift;
-
         return $self->{model};
+    }
+
+    sub getImporter
+    {
+        my $self = shift;
+        return $self->{importer};
     }
 
     sub setModelsList
@@ -1297,7 +1321,24 @@ use Gtk2;
         }
         $self->{modelsList}->expand_row($self->{modelsModel}->get_path($defaultIter), 0);
         $self->{modelsList}->get_selection->select_iter($self->{modelsModel}->get_iter_first);
+
+        $self->addImport if $self->{initVersion};
+
         $self->{modelsList}->grab_focus;
+    }
+
+    sub addImport
+    {
+        my $self = shift;
+        my $importIter = $self->{modelsModel}->append(undef);
+        (my $label = $self->{parent}->{lang}->{MenuImport}) =~ s/_//g;
+        $self->{modelsModel}->set($importIter, (0 => $label));
+        my $iter;
+        foreach my $importer(@GCImport::importersArray)
+        {
+            $iter = $self->{modelsModel}->append($importIter);
+            $self->{modelsModel}->set($iter, (0 => $importer->getName));
+        }        
     }
 }
 
