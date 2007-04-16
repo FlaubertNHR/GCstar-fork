@@ -2151,7 +2151,7 @@ use Gtk2;
 
         if (! $ENV{GCS_PROFILING})
         {
-            GCPlugins::loadPlugins;
+            #GCPlugins::loadPlugins;
             GCExport::loadExporters;
             GCImport::loadImporters;
         }

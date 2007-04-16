@@ -36,24 +36,33 @@ our %pluginsNameArrays;
 
 sub loadPlugins
 {
+    my $model = shift;
+    return if $pluginsNameArrays{$model};
+    my $dir = $ENV{GCS_LIB_DIR}.'/GCPlugins/'.$model;
+    foreach (glob "$dir/*.pm")
+    {
+        my $plugin = basename($_, '.pm')."\n";
+        next if $plugin =~ /Common/;
+        eval "use GCPlugins::".$model."::$plugin";
+        (my $class = $plugin) =~ s/^GC/GCPlugin/;
+        my $obj;
+        eval "\$obj = new GCPlugins::".$model."::$class";
+        die "Fatal error with plugin $plugin : $@" if $@;
+        $pluginsMap{$model}->{$obj->getName} = $obj;
+    }
+    my @names = sort keys %{$pluginsMap{$model}};
+    $pluginsNameArrays{$model} = \@names;
+    
+}
+
+sub loadAllPlugins
+{
     foreach my $dir(glob $ENV{GCS_LIB_DIR}.'/GCPlugins/*')
     {
         next if $dir =~ /PluginsBase/;
         my $model = basename($dir);
         next if ($model !~ /^GC/) || ($model eq 'GCstar');
-        foreach (glob "$dir/*.pm")
-        {
-            my $plugin = basename($_, '.pm')."\n";
-            next if $plugin =~ /Common/;
-            eval "use GCPlugins::".$model."::$plugin";
-            (my $class = $plugin) =~ s/^GC/GCPlugin/;
-            my $obj;
-            eval "\$obj = new GCPlugins::".$model."::$class";
-            die "Fatal error with plugin $plugin : $@" if $@;
-            $pluginsMap{$model}->{$obj->getName} = $obj;
-        }
-        my @names = sort keys %{$pluginsMap{$model}};
-        $pluginsNameArrays{$model} = \@names;
+        loadPlugins($model);
     }
 }
     
@@ -72,7 +81,7 @@ sub loadPlugins
             my $self  = {command => $command, data => $data};
             $command->autoflush(1);
             $data->autoflush(1);
-            GCPlugins::loadPlugins if ! $ENV{GCS_PROFILING};
+            #GCPlugins::loadPlugins if ! $ENV{GCS_PROFILING};
 
             bless ($self, $class);
             return $self;
@@ -109,6 +118,7 @@ sub loadPlugins
                 #$info could be a simple hash or the plugin itself depending on the phase
                 if ($info->{type} eq 'load')
                 {
+                    GCPlugins::loadPlugins($info->{model});
                     # Here we create the plugin
                     my $plugin = $pluginsMap{$info->{model}}->{$info->{name}};
                     $plugin->setProxy($info->{proxy});        

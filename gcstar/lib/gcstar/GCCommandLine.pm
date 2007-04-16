@@ -147,7 +147,7 @@ use strict;
         my $self  = {};
         bless ($self, $class);
 
-        GCPlugins::loadPlugins;
+        GCPlugins::loadAllPlugins;
         $self->{lang} = $GCLang::langs{$options->lang};
         $self->{parent} = new GCPseudoFrame($self, $options, $self->{lang});
 

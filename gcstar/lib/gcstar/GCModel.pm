@@ -998,12 +998,13 @@ our $initDefault = 'DefaultNewItem';
 
     sub new
     {
-        my ($proto, $parent, $file) = @_;
+        my ($proto, $parent, $file, $isPersonal) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = {parent => $parent};
+        my $self  = {parent => $parent, isPersonal => $isPersonal};
         bless $self, $class;
         $self->{isInline} = 0;
         $self->load($file);
+        GCPlugins::loadPlugins($self->getName) if !$isPersonal;
         return $self;
     }
 
@@ -1081,8 +1082,10 @@ our $initDefault = 'DefaultNewItem';
                 $file .= $self->{modelsSuffix}
                     if $file !~ /$self->{modelsSuffix}$/;
                 next if ! -e $file;
-                $self->{cache}->{$cacheId} = GCModelLoader->new($self->{parent}, $file);
-                $self->{cache}->{$cacheId}->{isPersonal} = 1 if $dir eq $self->{persoDirectory};
+                $self->{cache}->{$cacheId} = GCModelLoader->new($self->{parent},
+                                                                $file,
+                                                                ($dir eq $self->{persoDirectory}));
+                #$self->{cache}->{$cacheId}->{isPersonal} = 1 if $dir eq $self->{persoDirectory};
             }
         }
         return $self->{cache}->{$cacheId};
