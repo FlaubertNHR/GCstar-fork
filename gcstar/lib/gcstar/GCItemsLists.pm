@@ -442,13 +442,13 @@ use locale;
         
         if ($self->{cache})
         {
-            foreach (values %{$self->{cache}})
+            foreach (@{$self->{cache}})
             {
                 $_->{eventBox}->destroy;
             }
         }
         
-        $self->{cache} = {};
+        $self->{cache} = [];
     }
 
     sub reset
@@ -462,8 +462,7 @@ use locale;
             if (! $self->{withImage}) && $self->{boxes}->[$self->{current}];
         
         $self->{itemsArray} = [];
-        my @array = ();
-        $self->{boxes} = \@array;
+        $self->{boxes} = [];
         $self->{number} = 0;
         $self->{count} = 0;
         $self->{current} = 0;
@@ -564,7 +563,7 @@ use locale;
         }
         return $pixbuf;
     }
-    
+
     sub enhancePicture
     {
         my $data = shift;
@@ -573,11 +572,10 @@ use locale;
         my $self = $data->[0];
         my $pixbuf = $self->createPixbuf($data->[2], $data->[3], 1);
         $eventBox->child->set_from_pixbuf($pixbuf);
-print "Current is : ",$self->{current},"\n";
-        if ($self->{boxes}->[$self->{current}] == $eventBox)
+        if ($self->{current} == $self->{idxToDisplayed}->{$eventBox->{idx}})
         {
             $self->{previousPixbuf} = $pixbuf;
-            $self->select($self->{current});
+            $self->select($eventBox->{idx});
         }
         
         return 0;
@@ -590,7 +588,7 @@ print "Current is : ",$self->{current},"\n";
         my $eventBox = new Gtk2::EventBox;
         $eventBox->can_focus(1);
         # We store the index of the displayed data
-        $eventBox->{idx} = $info->{idx};
+#        $eventBox->{idx} = $info->{idx};
                 
         my $image = new Gtk2::Image;
 
@@ -627,16 +625,16 @@ print "Current is : ",$self->{current},"\n";
     sub getFromCache
     {
         my ($self, $info) = @_;
-        if (! $self->{cache}->{$info->{idx}})
+        if (! $self->{cache}->[$info->{idx}])
         {
             my $item = {};
             $item->{eventBox} = $self->createEventBox($info);
             $item->{keyHandler} = 0;
             $item->{mouseHandler} = 0;
         
-            $self->{cache}->{$info->{idx}} = $item;
+            $self->{cache}->[$info->{idx}] = $item;
         }
-        return $self->{cache}->{$info->{idx}};
+        return $self->{cache}->[$info->{idx}];
     }
     
     sub addItem
@@ -663,13 +661,14 @@ print "Current is : ",$self->{current},"\n";
         my $i = $info->{idx};
         $self->{displayedToIdx}->{$self->{number}} = $i;
         $self->{idxToDisplayed}->{$i} = $self->{number};
+        # We store it here to be sure we have the correct one
+        $eventBox->{idx} = $i;
         
         $eventBox->signal_handler_disconnect($item->{mouseHandler})
             if $item->{mouseHandler};
         $item->{mouseHandler} = $eventBox->signal_connect('button_press_event' => sub {
                 my ($widget, $event) = @_;
                 $self->{parent}->display($widget->{idx}) unless $event->type eq '2button-press';
-                print "Selecting ",$widget->{idx},"\n";
                 $self->select($widget->{idx});
                 $self->{parent}->displayInWindow if $event->type eq '2button-press';
                 $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
@@ -737,35 +736,42 @@ print "Current is : ",$self->{current},"\n";
     sub removeItem
     {
         my ($self, $idx) = @_;
-
+print "Removing : $idx\n";
+        $self->restorePrevious;
         $self->{count}--;
-
         my $displayed = $self->{idxToDisplayed}->{$idx};
-
-        $self->{cache}->{$displayed}->{eventBox}->destroy;
-        delete $self->{cache}->{$displayed};
+print "Displayed : $displayed\n";
+        $self->{cache}->[$idx]->{eventBox}->destroy;
+        #delete $self->{cache}->{$idx};
         #$self->select($number);
 
-        splice @{$self->{boxes}}, $displayed, 1;
+        #splice @{$self->{boxes}}, $displayed, 1;
+        splice @{$self->{cache}}, $idx, 1;
         splice @{$self->{itemsArray}}, $displayed, 1;
         my $newDisplayed = 0;
-        foreach (@{$self->{boxes}})
+        foreach (@{$self->{itemsArray}})
         {
-            $_->{idx}-- if $_->{idx} >= $idx;
+            if ($_->{idx} >= $idx)
+            {
+                $_->{idx}--;
+            }
             # We reinitialize conversion tables
+            print "Idx : ",$_->{idx}," displayed : ",$newDisplayed,"\n";
             $self->{displayedToIdx}->{$newDisplayed} = $_->{idx};
             $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed;
             $newDisplayed++;
         }
-
+use Data::Dumper;
+print "Dump : ",Dumper($self->{itemsArray}),"\n";
         my $next = $self->{displayedToIdx}->{$displayed};
         if ($displayed >= (scalar(@{$self->{boxes}})))
         {
             $next = $self->{displayedToIdx}->{$displayed--}
         }
 
+        $self->{current} = $displayed;
         $self->refresh;
-
+        $self->select($next);
         #Reload not needed
         return (0, $next);
     }
@@ -784,12 +790,8 @@ print "Current is : ",$self->{current},"\n";
     sub select
     {
         my ($self, $idx, $init) = @_;
-        GCUtils::printStack;
-        print "Called with : $idx : $init\n";
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
-        print "Now : $idx\n";
         my $displayed = $self->{idxToDisplayed}->{$idx};
-        print "Displayed : $displayed\n";
         my @boxes = @{$self->{boxes}};
 
         return $displayed if ! scalar(@boxes);
