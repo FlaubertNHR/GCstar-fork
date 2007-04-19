@@ -406,14 +406,14 @@ use locale;
 
     sub refresh
     {
-        my $self = shift;
+        my ($self, $forceClear) = @_;
         # Store current item index
         my $currentIdx = $self->{displayedToIdx}-> {$self->{current}};
         $self->{boxes} = [];
         $self->{displayedToIdx} = {};
         $self->{idxToDisplayed} = {};
 
-        $self->clearView if ! $self->{initializing};
+        $self->clearView if (! $self->{initializing}) || $forceClear;
         $self->{number} = 0;
         foreach (@{$self->{itemsArray}})
         {
@@ -455,11 +455,7 @@ use locale;
     {
         my $self = shift;
         #Restore current picture if modified
-        $self->{boxes}->[$self->{current}]->child->set_from_pixbuf($self->{previousPixbuf})
-            if ($self->{previousPixbuf} && $self->{boxes}->[$self->{current}]->child);
-        
-        $self->{boxes}->[$self->{current}]->modify_bg('normal', $self->{inactiveBg})
-            if (! $self->{withImage}) && $self->{boxes}->[$self->{current}];
+        $self->restorePrevious;
         
         $self->{itemsArray} = [];
         $self->{boxes} = [];
@@ -467,7 +463,7 @@ use locale;
         $self->{count} = 0;
         $self->{current} = 0;
         $self->{previous} = 0;
-        $self->{previousPixbuf} = undef;
+        $self->clearPrevious;
         $self->clearView;
     }
 
@@ -574,6 +570,7 @@ use locale;
         $eventBox->child->set_from_pixbuf($pixbuf);
         if ($self->{current} == $self->{idxToDisplayed}->{$eventBox->{idx}})
         {
+            $self->clearPrevious;
             $self->{previousPixbuf} = $pixbuf;
             $self->select($eventBox->{idx});
         }
@@ -584,7 +581,6 @@ use locale;
     sub createEventBox
     {
         my ($self, $info) = @_;
-
         my $eventBox = new Gtk2::EventBox;
         $eventBox->can_focus(1);
         # We store the index of the displayed data
@@ -606,7 +602,8 @@ use locale;
         }
 
         $image->set_from_pixbuf($pixbuf);
-        
+        # ONLY FOR DEBUG
+        $eventBox->{picture} = $displayedImage;
         $eventBox->add($image);
         $eventBox->set_size_request($self->{vboxWidth},$self->{vboxHeight});
 
@@ -736,16 +733,11 @@ use locale;
     sub removeItem
     {
         my ($self, $idx) = @_;
-print "Removing : $idx\n";
         $self->restorePrevious;
         $self->{count}--;
         my $displayed = $self->{idxToDisplayed}->{$idx};
-print "Displayed : $displayed\n";
         $self->{cache}->[$idx]->{eventBox}->destroy;
-        #delete $self->{cache}->{$idx};
-        #$self->select($number);
-
-        #splice @{$self->{boxes}}, $displayed, 1;
+        $self->{cache}->[$idx]->{eventBox} = 0;
         splice @{$self->{cache}}, $idx, 1;
         splice @{$self->{itemsArray}}, $displayed, 1;
         my $newDisplayed = 0;
@@ -756,13 +748,10 @@ print "Displayed : $displayed\n";
                 $_->{idx}--;
             }
             # We reinitialize conversion tables
-            print "Idx : ",$_->{idx}," displayed : ",$newDisplayed,"\n";
             $self->{displayedToIdx}->{$newDisplayed} = $_->{idx};
             $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed;
             $newDisplayed++;
         }
-use Data::Dumper;
-print "Dump : ",Dumper($self->{itemsArray}),"\n";
         my $next = $self->{displayedToIdx}->{$displayed};
         if ($displayed >= (scalar(@{$self->{boxes}})))
         {
@@ -770,7 +759,7 @@ print "Dump : ",Dumper($self->{itemsArray}),"\n";
         }
 
         $self->{current} = $displayed;
-        $self->refresh;
+        $self->refresh(1);
         $self->select($next);
         #Reload not needed
         return (0, $next);
@@ -779,12 +768,20 @@ print "Dump : ",Dumper($self->{itemsArray}),"\n";
     sub restorePrevious
     {
         my $self = shift;
-        
         my $previous = $self->{current};
         $self->{boxes}->[$previous]->modify_bg('normal', $self->{inactiveBg})
-            if (! $self->{withImage});
+            if (! $self->{withImage}) && $self->{boxes}->[$previous];
         $self->{boxes}->[$previous]->child->set_from_pixbuf($self->{previousPixbuf})
             if $self->{previousPixbuf} && $self->{boxes}->[$previous]->child;
+        $self->clearPrevious;
+    }
+
+    sub clearPrevious
+    {
+        my $self = shift;
+        return if ! $self->{previousPixbuf};
+        #$self->{previousPixbuf}->destroy;
+        $self->{previousPixbuf} = undef;
     }
 
     sub select
@@ -810,6 +807,7 @@ print "Dump : ",Dumper($self->{itemsArray}),"\n";
 #        $boxes[$previous]->child->set_from_pixbuf($self->{previousPixbuf})
 #            if $self->{previousPixbuf} && $boxes[$previous]->child;
         my $pixbuf = $boxes[$self->{current}]->child->get_pixbuf;
+        $self->clearPrevious;
         $self->{previousPixbuf} = $pixbuf->copy;
         
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
@@ -866,7 +864,7 @@ print "Dump : ",Dumper($self->{itemsArray}),"\n";
                                                         $self->{parent}->{options}->file);
         
         my $pixbuf = $self->createPixbuf($displayedImage, $borrower);
-
+        $self->clearPrevious;
         $self->{previousPixbuf} = $pixbuf->copy;
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
 #        $self->{selectedPixbuf}->composite($pixbuf,

@@ -899,7 +899,7 @@ use Gtk2;
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
         my $response = 'yes';
-        $self->{itemsView}->{filter}->refilter;
+        #$self->{itemsView}->{filter}->refilter;
         if ($self->{options}->file)
         {
             return $self->{items}->save($self);
