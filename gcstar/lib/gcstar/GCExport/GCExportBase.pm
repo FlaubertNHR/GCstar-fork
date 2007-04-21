@@ -114,6 +114,11 @@ use GCExportImport;
         return 1;
     }    
 
+    sub wantsSort
+    {
+        return 0;
+    }
+
     #End of methods to be overriden
     
     sub getUniqueImageFileName
@@ -218,7 +223,14 @@ use GCExportImport;
         $self->preProcess;
 
         my @tmpArray = @{$options->{items}};
-
+        if ($self->wantsSort)
+        {
+            sub compare
+            {
+                return $a->{$self->{sorter}} cmp $b->{$self->{sorter}};
+                @tmpArray = sort compare @tmpArray;
+            }
+        }
         my $header = $self->getHeader($#tmpArray + 1);
         my $body = '';
 

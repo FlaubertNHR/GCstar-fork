@@ -102,6 +102,11 @@ use GCDialogs;
         $self->show_all;
         
         $self->{optionsFrame}->hide if ! $self->{nbOptions};
+        if (($self->{type} eq 'export') && (! $self->{module}->wantsSort))
+        {
+            $self->{sorter}->hide;
+            $self->{sortLabel}->hide;
+        }
         # TODO : Hide File selection when not wanted
         #$self->{fileVbox}->hide if ! $self->{module}->wantsFileSelection;
         
@@ -191,6 +196,8 @@ use GCDialogs;
             if ($self->{type} eq 'import');
 
         $module->setModel($self->{parent}->{model});
+        # sorter will only be created for export modules
+        $self->{sorter}->setModel($self->{parent}->{model}) if $self->{sorter};
         foreach ($self->{optionsTable}->get_children)
         {
             $self->{optionsTable}->remove($_);
@@ -224,8 +231,7 @@ use GCDialogs;
                       ($type eq 'options') ||
                       ($type eq 'file'))
             {
-                my $labelWidget = Gtk2::Label->new($label);
-                $labelWidget->set_alignment(0,0.5);
+                my $labelWidget = GCLabel->new($label);
                 $self->{optionsTable}->attach($labelWidget, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
 
                 if ($type eq 'short text')
