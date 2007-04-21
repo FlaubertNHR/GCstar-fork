@@ -91,10 +91,13 @@ use Gtk2;
 
         $self->{items}->clean;
 
-        if ($^O !~ /win32/i)
+        if (($^O !~ /win32/i) && ($self->{searchJob}->{pid}))
         {
-            close $self->{searchJob}->{reader};
-            close $self->{searchJob}->{writer};
+            store_fd {type => 'exit'}, $self->{searchJob}->{command};
+            my $command = $self->{searchJob}->{command};
+            print $command "EXIT\n";
+            close $self->{searchJob}->{command};
+            close $self->{searchJob}->{data};
             kill 9, $self->{searchJob}->{pid};
             wait;
         }
@@ -929,7 +932,6 @@ use Gtk2;
     sub removeSearch
     {
         my $self = shift;
-        
         $self->setFilter('', '');
     }
     
@@ -1228,8 +1230,13 @@ use Gtk2;
     {
         my $self = shift;
         $self->{filterSearch}->setModel($self->{model});
-        $self->{itemsView}->setFilter($self->{filterSearch}, $self->{items}->getItemsList);
-        $self->{items}->displayCurrent;
+        my $current = $self->{itemsView}->setFilter($self->{filterSearch},
+                                                    $self->{items}->getItemsList,
+                                                    1);
+        #$self->{items}->displayCurrent;
+        print "Current is $current\n";
+        $self->{items}->displayInPanel($self->{panel}, $current);
+        $self->{itemsView}->select($current);
         
         if ($self->{itemsView}->getNbItems)
         {
@@ -1949,6 +1956,7 @@ use Gtk2;
         $self->{context}->{menuDisplayType}->get_active->set_active(1);
         $self->{ignoreContextActivation} = 0;
         #Assign context menu to items list that will be in charge of displaying it.
+        print "Setting context\n";
         $self->{itemsView}->{context} = $self->{context};
         
         if (!$init)
@@ -2709,7 +2717,7 @@ use Gtk2;
         $self->reloadDone;
         #$self->{itemsView}->done;
         $self->{items}->display($self->{items}->select(-1,undef,1));
-        
+
         if ($ENV{GCS_PROFILING} > 2)
         {
             $self->leave;

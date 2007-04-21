@@ -90,7 +90,6 @@ sub loadAllPlugins
         sub run
         {
             my $self = shift;
-            
             my $command = $self->{command};
             while (1)
             {
@@ -99,17 +98,29 @@ sub loadAllPlugins
             }
         }
         
+        sub quit
+        {
+            my $self = shift;
+            print "Quitting\n";
+            close $self->{command};
+            close $self->{data};
+            wait;
+            exit;
+        }
+        
         sub beginSearch
         {
             my ($self, $info) = @_;
             
             my $pid;
+
             if ($pid = fork)
             {
                 my $command = $self->{command};
                 $command->autoflush(1);
                 my $cmd = readline($command);
                 chomp $cmd;
+                $self->quit if $cmd eq 'EXIT';
                 kill 9,$pid if ($cmd eq 'STOP');
                 wait;
             }
@@ -132,7 +143,7 @@ sub loadAllPlugins
                     $plugin->load;
                     store_fd $plugin, $self->{data};
                 }
-                else
+                elsif ($info->{type} ne 'exit')
                 {
                     # Here we re-use it
                     my $plugin = $info;
