@@ -394,14 +394,30 @@ use locale;
     sub setFilter
     {
         # TODO
-        my ($self, $filter, $items) = @_;
-
+        my ($self, $filter, $items, $refresh) = @_;
+        my $currentIdx = $self->{displayedToIdx}-> {$self->{current}};
+        my @itemsStates;
         foreach (@{$self->{itemsArray}})
         {
             $_->{displayed} = $filter->test($items->[$_->{idx}]);
+            $itemsStates[$_->{idx}] =  $_->{displayed};
         }
-
-        $self->refresh if ! $self->{initializing};
+        #$self->refresh if ! $self->{initializing};
+        $self->refresh(1) if $refresh;
+        # Now we search the 1st displayed after the current one
+        return $currentIdx if $itemsStates[$currentIdx];
+        foreach ($currentIdx+1..$#itemsStates)
+        {
+            return $_ if $itemsStates[$_];
+        }
+        # Found none before, look before
+        my $newIdx = $currentIdx;
+        while ($newIdx > 0)
+        {
+            return $newIdx if $itemsStates[$newIdx];
+            $newIdx--;
+        }
+        return -1;
     }
 
     sub refresh
@@ -421,7 +437,8 @@ use locale;
             $self->addDisplayedItem($_);
         }
         # Determine new current displayed
-        $self->{current} = $self->{idxToDisplayed}-> {$currentIdx};
+        print "Setting  here for $currentIdx to  ",$self->{idxToDisplayed}->{$currentIdx},"\n";
+        $self->{current} = $self->{idxToDisplayed}->{$currentIdx};
     }
 
     sub getNbItems
@@ -471,6 +488,7 @@ use locale;
     {
         my $self = shift;
         $self->{list}->hide;
+        #$self->clearPrevious;
         my @children = $self->{list}->get_children;
         foreach (@children)
         {
@@ -572,7 +590,7 @@ use locale;
         {
             $self->clearPrevious;
             $self->{previousPixbuf} = $pixbuf;
-            $self->select($eventBox->{idx});
+            $self->select($eventBox->{idx}, 1);
         }
         
         return 0;
@@ -767,6 +785,7 @@ use locale;
 
     sub restorePrevious
     {
+        GCUtils::printStack;
         my $self = shift;
         my $previous = $self->{current};
         $self->{boxes}->[$previous]->modify_bg('normal', $self->{inactiveBg})
@@ -779,6 +798,7 @@ use locale;
     sub clearPrevious
     {
         my $self = shift;
+        GCUtils::printStack;
         return if ! $self->{previousPixbuf};
         #$self->{previousPixbuf}->destroy;
         $self->{previousPixbuf} = undef;
@@ -787,12 +807,14 @@ use locale;
     sub select
     {
         my ($self, $idx, $init) = @_;
+        GCUtils::printStack;
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
 
         return $displayed if ! scalar(@boxes);
-        
+        print "Comparing $displayed with ",$self->{current}," and init : ",$init,"\n";
+        return $displayed if ($displayed eq $self->{current}) && (!$init);
         $self->restorePrevious;
 
         my $previous = $self->{current};
@@ -1467,8 +1489,7 @@ use locale;
 
     sub testIter
     {
-        my ($self, $filter, $items, $iter) = @_;
-        
+        my ($self, $filter, $items, $refresh, $iter) = @_;
         my $idx = $self->convertChildIterToIdx($iter);
         my $displayed;
         if (exists $self->{testCache}->{$idx})

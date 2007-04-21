@@ -553,6 +553,7 @@ use Gtk2;
                         $self->{layoutTable}->attach($labelComparison, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
                     }
                     $self->{layoutTable}->attach($self->{$field}, 2, 3, $row, $row + 1, ['fill', 'expand'], 'expand', 0, 0);
+                    $self->{$field}->grab_focus if $row == 2;
                 }
                 else
                 {
