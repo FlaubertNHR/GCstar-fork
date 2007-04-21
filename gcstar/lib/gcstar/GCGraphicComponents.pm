@@ -225,6 +225,7 @@ use strict;
     sub activateStateTracking
     {
         my $self = shift;
+        return if $self->{readOnly};
         $self->signal_connect('changed' => sub {;
             $self->{hasChanged} = 1;
         });
@@ -272,6 +273,7 @@ use strict;
     {
         my $self = shift;
         $self->set_editable(0);
+        $self->{readOnly} = 1;
         # We change the lock sub so it will never change that
         *lock = sub { return };
     }
