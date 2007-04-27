@@ -39,55 +39,116 @@ use locale;
         bless ($self, $class);
 
         $self->{parent} = $parent;
+        $self->{preferences} = $parent->{model}->{preferences};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
+        $self->{orderSet} = 0;
         
         $self->set_policy ('automatic', 'automatic');
         $self->set_shadow_type('none');
         
-        $self->{list} = new Gtk2::SimpleList($title => 'text');
-        $self->{list}->set_name('GCItemsTextList');
+        my $columnType = ($parent->{model}->{fieldsInfo}->{$self->{titleField}}->{type} eq 'number') ? 
+                         'Glib::Int' :
+                        'Glib::String';
+        my $column = Gtk2::TreeViewColumn->new_with_attributes($title,  Gtk2::CellRendererText->new, 
+                                                               'text' => 0);
+        $column->set_resizable(1);
+        $column->set_reorderable(1);
+        $column->set_sort_column_id(0);
+        # Columns are: Title, Index, isVisible
+        $self->{model} = new Gtk2::TreeStore($columnType, 'Glib::Int', 'Glib::Boolean');
+        $self->{filter} = new Gtk2::TreeModelFilter($self->{model});
+        $self->{filter}->set_visible_column(2);
+        {
+            package GCSimpleTreeModelSort;
+            use Glib::Object::Subclass
+                Gtk2::TreeModelSort::,
+                interfaces => [ 'Gtk2::TreeDragDest' ],
+                ;
+            
+            sub new
+            {
+                my ($proto, $childModel) = @_;
+                my $class = ref($proto) || $proto;
+                return Glib::Object::new ($class, model => $childModel);
+            }
+        }
+        $self->{sorter} = new GCSimpleTreeModelSort($self->{filter});
+        $self->{completeModel} = $self->{sorter};
+        $self->{list} = Gtk2::TreeView->new_with_model($self->{sorter});
+        $self->{list}->append_column($column);
         $self->{list}->set_headers_clickable(1);
         $self->{list}->set_rules_hint(1);
+        $self->{list}->set_name('GCItemsTextList');
+        if ($parent->{model}->{fieldsInfo}->{$self->{titleField}}->{type} ne 'number')
+        {
+            $self->{sorter}->set_sort_func(0,
+                                           \&sortCaseInsensitive,
+                                           $self);
+        }
 
-        $self->{list}->get_column(0)->set_sort_indicator(1);
-        $self->{list}->get_column(0)->signal_connect('clicked' => sub {
-            $parent->{items}->changeOrder;
-            $self->setSortOrder;
-        });
-#        $self->{list}->get_column(0)->set_sort_column_id(0);
-#        $self->{list}->get_model->set_sort_column_id(0, 'ascending');
-        
-        $self->{list}->signal_connect (cursor_changed => sub {
-            my ($sl, $path, $column) = @_;
-            my @idx = $sl->get_selected_indices;
-            $parent->display($idx[0]);
-            $self->{currentIdx} = $idx[0];
+        $self->{list}->signal_connect ('cursor_changed' => sub {
+            my ($sl) = @_;
+            my $iter = $sl->get_selection->get_selected;
+            $self->{currentIterString} = $self->{completeModel}->get_string_from_iter($iter);
+            $parent->display($self->{completeModel}->get_value($iter, 1));
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
            $parent->displayInWindow;
         });
+        $self->{list}->signal_connect('button_press_event' => sub {
+           my ($widget, $event) = @_;
+           return 0 if $event->button ne 3;
+            $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            return 0;
+        });
 
         $self->add($self->{list});
+#        $self->{list} = new Gtk2::SimpleList($title => 'text');
+#        $self->{list}->set_name('GCItemsTextList');
+#         $self->{list}->set_headers_clickable(1);
+#         $self->{list}->set_rules_hint(1);
+
+#         $self->{list}->get_column(0)->set_sort_indicator(1);
+#         $self->{list}->get_column(0)->signal_connect('clicked' => sub {
+#             $parent->{items}->changeOrder;
+#             $self->setSortOrder;
+#         });
+# #        $self->{list}->get_column(0)->set_sort_column_id(0);
+# #        $self->{list}->get_model->set_sort_column_id(0, 'ascending');
         
-        $self->{list}->signal_connect('button_press_event' => sub {
-                my ($widget, $event) = @_;
-                return 0 if $event->button ne 3;
-                $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
-                return 0;
-        });
+#         $self->{list}->signal_connect (cursor_changed => sub {
+#             my ($sl, $path, $column) = @_;
+#             my @idx = $sl->get_selected_indices;
+#             $parent->display($idx[0]);
+#             $self->{currentIdx} = $idx[0];
+#         });
+
+#         $self->{list}->signal_connect ('row-activated' => sub {
+#            $parent->displayInWindow;
+#         });
+
+#         $self->add($self->{list});
         
-        $self->{list}->signal_connect('key-press-event' => sub {
-                my ($widget, $event) = @_;
-                my $key = Gtk2::Gdk->keyval_name($event->keyval);
-                if ($key eq 'Delete')
-                {
-                    $self->{parent}->deleteCurrentItem;
-                    return 1;
-                }
-                return 0;
-        });
+#         $self->{list}->signal_connect('button_press_event' => sub {
+#                 my ($widget, $event) = @_;
+#                 return 0 if $event->button ne 3;
+#                 $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
+#                 return 0;
+#         });
         
+#         $self->{list}->signal_connect('key-press-event' => sub {
+#                 my ($widget, $event) = @_;
+#                 my $key = Gtk2::Gdk->keyval_name($event->keyval);
+#                 if ($key eq 'Delete')
+#                 {
+#                     $self->{parent}->deleteCurrentItem;
+#                     return 1;
+#                 }
+#                 return 0;
+#         });
+        
+        $self->show_all;
         $self->{currentIdx} = 0;
 
         return $self;
@@ -95,6 +156,12 @@ use locale;
 
     sub savePreferences
     {
+        my ($self, $preferences) = @_;
+        return if !$self->{orderSet};
+        my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
+        $preferences->sortField($self->{titleField});
+        print "Saving with $order\n";
+        $preferences->sortOrder(($order eq 'ascending') ? 1 : 0);
     }
 
     sub couldExpandAll
@@ -107,8 +174,71 @@ use locale;
     sub setSortOrder
     {
         my $self = shift;
-        my ($order, $field) = $self->{parent}->{items}->getSortOrder;
-        $self->{list}->get_column(0)->set_sort_order($order ? 'ascending' : 'descending');
+        $self->{orderSet} = 1;
+        print "Loading :",$self->{preferences}->sortOrder,"\n";
+        $self->{sorter}->set_sort_column_id(0,
+                                           $self->{preferences}->sortOrder ? 'ascending' : 'descending');
+        $self->{sorter}->set_default_sort_func(undef, undef);
+        $self->{sortCache} = {};
+    }
+
+    sub sortCaseInsensitive
+    {
+        my ($childModel, $iter1, $iter2, $self) = @_;
+        my $idx1 = $childModel->get_value($iter1, 1);
+        my $idx2 = $childModel->get_value($iter2, 1);
+        $self->{sortCache}->{$idx1} ||= uc($childModel->get_value($iter1, 0));
+        $self->{sortCache}->{$idx2} ||= uc($childModel->get_value($iter2, 0));
+        return $self->{sortCache}->{$idx1}
+               cmp
+               $self->{sortCache}->{$idx2};
+    }
+
+    sub testIter
+    {
+        my ($self, $filter, $items, $iter) = @_;
+        print "SELF : $self\nModel : ",$self->{model},"\n";
+        my $idx = ($self->{model}->get($iter))[1];
+        my $displayed;
+        if (defined $self->{testCache}->[$idx])
+        {
+            $displayed = $self->{testCache}->[$idx];
+        }
+        else
+        {
+            $displayed = $self->{testCache}->[$idx] = $filter->test($items->[$idx]);
+            # We increment only here to count only unique items
+            $self->{count}++ if $displayed;
+        }
+        $self->{model}->set($iter,
+                            2,
+                            $displayed
+                           );
+        return $displayed;
+    }
+
+    sub setFilter
+    {
+        my ($self, $filter, $items) = @_;
+        $self->{count} = 0;
+        $self->{testCache} = [];
+        $self->{tester} = $filter;
+        my $iter = $self->{model}->get_iter_first;
+        $self->{model}->foreach(sub {
+            my ($model, $path, $iter) = @_;
+            GCTextList::testIter($self, $filter, $items, $iter);
+            return 0;
+        });
+        $self->{filter}->refilter;
+        
+        my $currentIter = $self->{list}->get_selection->get_selected;
+        return $self->{completeModel}->get_value($currentIter, 1)
+            if $currentIter;
+        my $idx = $self->{completeModel}->get_value($self->{completeModel}->get_iter_first, 1);
+        $self->select($idx);
+        print "Returning $idx\n";
+        return $idx;
+        
     }
 
     sub clearCache
@@ -119,54 +249,132 @@ use locale;
     sub reset
     {
         my $self = shift;
-        @{$self->{list}->{data}} = ();
+        $self->{list}->set_model(undef);
+        $self->{model}->clear;
+        $self->{currentIdx} = 0;
+        $self->{nextItemIdx} = -1;
     }
     
     sub done
     {
         my $self = shift;
+        print "DONE \n";
+        $self->{list}->set_model($self->{sorter});
     }
     
+    sub getNbItems
+    {
+        my $self = shift;
+        return $self->{count};
+    }
+
     sub addItem
     {
         my ($self, $info) = @_;
-        push @{$self->{list}->{data}}, $self->{parent}->transformTitle($info->{$self->{titleField}});
+        #push @{$self->{list}->{data}}, $self->{parent}->transformTitle($info->{$self->{titleField}});
+        $self->{nextItemIdx}++;
+        $self->{count}++;
+        my @data = (
+                    0 => $self->{parent}->transformTitle($info->{$self->{titleField}}),
+                    1 => $self->{nextItemIdx},
+                    2 => 1
+                    );
+        $self->{model}->set($self->{model}->append(undef), @data);
     }
     
     sub removeItem
     {
         my ($self, $number) = @_;
-        splice @{$self->{list}->{data}}, $number, 1;
-        $number-- if $number >= scalar @{$self->{list}->{data}};
-        $self->select($number);
+        #Shift backward all following items.
+        $self->{model}->foreach(sub {
+            my ($model, $path, $iter) = @_;
+            my $currentIdx = $model->get_value($iter,1);
+            if ($currentIdx >= $number)
+            {
+                $model->set($iter, 1, $currentIdx - 1)
+                    if $currentIdx != $number;
+            }
+            return 0;
+        });
+
+        $self->{count}--;
+        $self->{nextItemIdx}--;
+        my $viewedCurrentIter = $self->{list}->get_selection->get_selected;
+        my $currentIter = $self->{filter}->convert_iter_to_child_iter(
+            $self->{sorter}->convert_iter_to_child_iter($viewedCurrentIter)
+        );
+        my $nextIter = $self->{completeModel}->iter_next($viewedCurrentIter);
+        # If we removed the last one, we are using the previous one.
+        $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 1)
+            if !$nextIter;
+        my $newIdx = $self->{completeModel}->get_value($nextIter, 1);
+        $self->{list}->get_selection->select_iter($nextIter);
+        $self->removeFromModel($currentIter);
+
+#        splice @{$self->{list}->{data}}, $number, 1;
+#        $number-- if $number >= scalar @{$self->{list}->{data}};
+#        $self->select($number);
         
         #Reload not needed
-        return (0, $number);
+        return (0, $newIdx);
     }
-    
+
     sub select
     {
         my ($self, $idx, $init) = @_;
-
-        $idx = 0 if $idx == -1;
-        $self->{list}->select($idx);
-        $self->{currentIdx} = $idx;
+print "SELECTING $idx\n";
+        my $currentIter;
+        if ($idx == -1)
+        {
+            $self->{currentIterString} = '0';
+            $currentIter = $self->{completeModel}->get_iter_first;
+            $idx = $self->{completeModel}->get_value($currentIter, 1);
+        }
+        else
+        {
+            $self->{currentIterString} = '0' if ! $self->{currentIterString};
+            $self->{completeModel}->foreach(sub {
+                my ($model, $path, $iter) = @_;
+                if ($self->{completeModel}->get_value($iter, 1) == $idx)
+                {
+                    $currentIter = $iter;
+                    return 1;
+                }
+                return 0;
+            });
+        }
+        return if !$currentIter;
+        $self->{list}->get_selection->select_iter($currentIter);
         return $idx;
+
+#        $idx = 0 if $idx == -1;
+#        $self->{list}->select($idx);
+#        $self->{currentIdx} = $idx;
+#        return $idx;
     }
     
     sub showCurrent
     {
         my $self = shift;
         
-   		my $path = $self->{list}->get_selection->get_selected_rows;
-		$self->{list}->scroll_to_cell($path) if $path;
+        my $path = $self->{list}->get_selection->get_selected_rows;
+        $self->{list}->scroll_to_cell($path) if $path;
     }
 
     sub changeCurrent
     {
         my ($self, $previous, $new) = @_;
 
-        $self->{list}->{data}->[$self->{currentIdx}] = $self->{parent}->transformTitle($new->{$self->{titleField}});
+        my $currentIter = $self->{filter}->convert_iter_to_child_iter(
+            $self->{sorter}->convert_iter_to_child_iter(
+                $self->{list}->get_selection->get_selected
+            )
+        );
+        $self->{model}->set($currentIter, 0, $new->{$self->{titleField}});
+        # Update the isVisible field
+        $self->{model}->set($currentIter, 2, $self->{tester}->test($new));
+
+#        $self->{list}->{data}->[$self->{currentIdx}] = $self->{parent}->transformTitle($new->{$self->{titleField}});
 
         #No reload needed
         return 0;
@@ -197,6 +405,7 @@ use locale;
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
         #$self->{idField} = $parent->{model}->{commonFields}->{id};
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
+        $self->{orderSet} = 0;
         
         $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
         $self->{skin} = $parent->{options}->listImgSkin;
@@ -328,6 +537,7 @@ use locale;
     sub savePreferences
     {
         my ($self, $preferences) = @_;
+        return if !$self->{orderSet};
         # TODO
         $preferences->sortField($self->{titleField});
         $preferences->sortOrder($self->{currentOrder});
@@ -352,6 +562,7 @@ use locale;
     {
         my ($self, $order) = @_;
 #        $self->restorePrevious;
+        $self->{orderSet} = 1;
         $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
                                                 : $self->{preferences}->sortOrder;
         #my ($order, $field) = $self->{parent}->{items}->getSortOrder;
@@ -919,6 +1130,7 @@ use locale;
         $self->{parent} = $parent;        
         $self->{preferences} = $parent->{model}->{preferences};
         $self->{multi} = 1;
+        $self->{orderSet} = 0;
         $self->{defaultImage} = $parent->{defaultImage};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
         
@@ -1000,7 +1212,7 @@ use locale;
             $self->{columns}->{$field}->set_resizable(1);
             $self->{columns}->{$field}->set_reorderable(1);
             $self->{columns}->{$field}->signal_connect('clicked' => sub {
-                $self->{sortCache} = {} if $self->{currentSort} ne $field;
+                $self->{sortCache} = [] if $self->{currentSort} ne $field;
                 $self->{currentSort} = $field;
             });
             if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
@@ -1204,8 +1416,11 @@ use locale;
         my $value = '';
         $value .= $_->get_width.'|' foreach (@{$self->{columnsArray}});
         $preferences->columnsWidths($value);
+        # We return here if the order has not been set previously
+        return if !$self->{orderSet};
         my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
         $preferences->sortField($self->{fieldsArray}->[$fieldId]);
+        print "Order : $order\n";
         $preferences->sortOrder(($order eq 'ascending') ? 1 : 0);
     }
 
@@ -1245,11 +1460,11 @@ use locale;
         my ($self, $colId) = @$data;
         my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
         my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
-        $self->{sortCache}->{$idx1} ||= uc($childModel->get_value($iter1, $colId));
-        $self->{sortCache}->{$idx2} ||= uc($childModel->get_value($iter2, $colId));
-        return $self->{sortCache}->{$idx1}
+        $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, $colId));
+        $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, $colId));
+        return $self->{sortCache}->[$idx1]
                cmp
-               $self->{sortCache}->{$idx2};
+               $self->{sortCache}->[$idx2];
         #return uc($childModel->get_value($iter1, $colId)) cmp uc($childModel->get_value($iter2, $colId));
     }
 
@@ -1283,11 +1498,11 @@ use locale;
             }
             else
             {
-                $self->{sortCache}->{$idx1} ||= uc($childModel->get_value($iter1, $colId));
-                $self->{sortCache}->{$idx2} ||= uc($childModel->get_value($iter2, $colId));
-                return $self->{sortCache}->{$idx1}
+                $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, $colId));
+                $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, $colId));
+                return $self->{sortCache}->[$idx1]
                        cmp
-                       $self->{sortCache}->{$idx2};
+                       $self->{sortCache}->[$idx2];
             }
 
 
@@ -1479,11 +1694,13 @@ use locale;
     sub setSortOrder
     {
         my $self = shift;
+        $self->{orderSet} = 1;
         my ($order, $field) = ($self->{preferences}->sortOrder, $self->{preferences}->sortField);
+        print "Setting $order\n";
         $self->{sorter}->set_sort_column_id($self->{fieldToId}->{$field},
                                            $order ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
-        $self->{sortCache} = {};
+        $self->{sortCache} = [];
         $self->{currentSort} = $field;
     }
 
@@ -1492,13 +1709,13 @@ use locale;
         my ($self, $filter, $items, $refresh, $iter) = @_;
         my $idx = $self->convertChildIterToIdx($iter);
         my $displayed;
-        if (exists $self->{testCache}->{$idx})
+        if (exists $self->{testCache}->[$idx])
         {
-            $displayed = $self->{testCache}->{$idx};
+            $displayed = $self->{testCache}->[$idx];
         }
         else
         {
-            $displayed = $self->{testCache}->{$idx} = $filter->test($items->[$idx]);
+            $displayed = $self->{testCache}->[$idx] = $filter->test($items->[$idx]);
             # We increment only here to count only unique items
             $self->{count}++ if $displayed;
         }
@@ -1513,7 +1730,9 @@ use locale;
     {
         my ($self, $filter, $items) = @_;
         $self->{count} = 0;
-        $self->{testCache} = {};
+        $self->{testCache} = [];
+        print "Storing tester : $filter\n";
+        $self->{tester} = $filter;
         my $iter = $self->{model}->get_iter_first;
         while ($iter)
         {
@@ -1540,6 +1759,15 @@ use locale;
         }
 
         $self->{filter}->refilter;
+
+        my $currentIter = $self->getCurrentIter;
+        return $self->convertIterToIdx($currentIter)
+            if $currentIter;
+        my $idx = $self->convertIterToIdx($self->{completeModel}->get_iter_first);
+#        $self->select($idx);
+        print "Returning $idx\n";
+        return $idx;
+        
         
         # Test if the current one is now filtered
         #if (! $self->getCurrentIter)
@@ -1788,10 +2016,16 @@ use locale;
 
     sub createRowsData
     {
-        my ($self, $info, $collection, $idx) = @_;
+        my ($self, $info, $collection, $idx, $withTest) = @_;
         my @data;
         my $col = 0;
-        
+        my $displayed = 1;
+        if ($withTest)
+        {
+            $displayed = $self->{tester}->test($info)
+                if $self->{tester};
+            $self->{testCache}->[$idx] = $displayed;
+        }
         foreach my $field(@{$self->{fieldsArray}})
         {
             my $value = $self->transformValue($info->{$field}, $field, $info->{isGeneratedMaster});
@@ -1800,7 +2034,7 @@ use locale;
         }
         push @data, $col++, $idx;
         push @data, $col++, $collection if $self->{addCollection};
-        push @data, $col++, 1;
+        push @data, $col++, $displayed;
         return @data;
     }
 
@@ -1872,48 +2106,15 @@ use locale;
         }
     }
     
-    sub removeItem
+    sub getNextIter
     {
-        my ($self, $number, $prevId, $info) = @_;
-        $self->{count}--;
-        if ($self->{cache}->{$prevId})
-        {
-            $self->{cache}->{$prevId}->destroy;
-            delete $self->{cache}->{$prevId};
-        }
-
-        my $parentToRemove = undef;
-        my @toBeRemoved;
-        #Shift backward all following items.
-        $self->{model}->foreach(sub {
-            my ($model, $path, $iter) = @_;
-            return 0 if $model->iter_has_child($iter);
-            my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
-            if ($currentIdx >= $number)
-            {
-                $model->set($iter, $self->{idxColumn}, $currentIdx - 1)
-                    if $currentIdx != $number;
-                # We store them for future removal
-                push @toBeRemoved, new Gtk2::TreeRowReference($model, $path)
-                    if $currentIdx == $number;
-                # We update the sort cache
-                $self->{sortCache}->{$currentIdx} = ($model->get($iter))[
-                    $self->{fieldToId}->{$self->{currentSort}}
-                ];
-            }
-            return 0;
-        });
-
-        # We will use both iter to viewed and real model
-        my $viewedCurrentIter = $self->getCurrentIter;
-        my $currentIter = $self->convertIterToChildIter($viewedCurrentIter);
-
-        # We try to find the next one. But now we switch to the viewed model
-        my $nextIter = $self->{completeModel}->iter_next($viewedCurrentIter);
+        my ($self, $iter) = @_;
+        # Return index of iter following current one in view
+        my $nextIter = $self->{completeModel}->iter_next($iter);
 
         if (!$nextIter)
         {
-            my $parentIter = $self->{completeModel}->iter_parent($viewedCurrentIter);
+            my $parentIter = $self->{completeModel}->iter_parent($iter);
             if ($parentIter)
             {
                 $nextIter = $self->{completeModel}->iter_next($parentIter);
@@ -1934,7 +2135,45 @@ use locale;
                 }
             }
         }
-        my $newIdx = $self->convertIterToIdx($nextIter);
+        return ($nextIter, $self->convertIterToIdx($nextIter));
+    }
+
+    sub removeItem
+    {
+        my ($self, $number, $prevId, $info) = @_;
+        $self->{count}--;
+        $self->{nextItemIdx}--;
+        splice @{$self->{testCache}}, $number, 1;
+        splice @{$self->{sortCache}}, $number, 1;
+
+        my $parentToRemove = undef;
+        my @toBeRemoved;
+        #Shift backward all following items.
+        $self->{model}->foreach(sub {
+            my ($model, $path, $iter) = @_;
+            return 0 if $model->iter_has_child($iter);
+            my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
+            if ($currentIdx >= $number)
+            {
+                $model->set($iter, $self->{idxColumn}, $currentIdx - 1)
+                    if $currentIdx != $number;
+                # We store them for future removal
+                push @toBeRemoved, new Gtk2::TreeRowReference($model, $path)
+                    if $currentIdx == $number;
+                # We update the sort cache
+#                $self->{sortCache}->[$currentIdx] = ($model->get($iter))[
+#                    $self->{fieldToId}->{$self->{currentSort}}
+#                ];
+            }
+            return 0;
+        });
+
+        # We will use both iter to viewed and real model
+        my $viewedCurrentIter = $self->getCurrentIter;
+        my $currentIter = $self->convertIterToChildIter($viewedCurrentIter);
+
+        # We try to find the next one. But now we switch to the viewed model
+        my ($nextIter, $newIdx) = $self->getNextIter($viewedCurrentIter);
 #        $self->removeFromModel($currentIter);
 
 #        $self->select($newIdx);
@@ -1997,8 +2236,7 @@ use locale;
         }
         #Lock panel if we are on a master
         $self->checkLock($currentIter);
-        $self->{list}->get_selection->select_iter($currentIter)
-            if ($currentIter);
+        $self->{list}->get_selection->select_iter($currentIter);
         return $idx;
     }
 
@@ -2028,6 +2266,9 @@ use locale;
     {
         my ($self, $previous, $new) = @_;
 
+use Data::Dumper;
+        print "Replacing ",Dumper($previous),"\n";
+        print "With ",Dumper($new),"\n";
 
         #my $hasChanged = 0;
         my @data = ();
@@ -2048,11 +2289,11 @@ use locale;
 
         # Change sort cache
         my $newSorter = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
-        $self->{sortCache}->{$idx} = $self->transformValue($new->{$self->{currentSort}}, $self->{currentSort});;
+        $self->{sortCache}->[$idx] = $self->transformValue($new->{$self->{currentSort}}, $self->{currentSort});;
         
         my $previousCollection = $self->transformValue($previous->{$self->{collectionField}}, $self->{collectionField});
         my $newCollection = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
-        @data = $self->createRowsData($new, $newCollection, $idx);
+        @data = $self->createRowsData($new, $newCollection, $idx, 1);
 
         if ($self->{groupItems})
         {

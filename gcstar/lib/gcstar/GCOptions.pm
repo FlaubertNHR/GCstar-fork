@@ -193,7 +193,6 @@ useTitleForPics=1
     sub save
     {
         my $self = shift;
-
         open OPTIONS, '>'.$self->{file} or $self->error('save');
    
         my %options = %{$self->{options}};
@@ -205,6 +204,7 @@ useTitleForPics=1
         {
             next if !$key;
             $line = $key.'='.$value;
+            #print "Line : $line\n";
             print OPTIONS "$line\n";            
         }
         

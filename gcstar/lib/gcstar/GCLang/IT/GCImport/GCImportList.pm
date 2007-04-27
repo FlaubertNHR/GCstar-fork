@@ -30,12 +30,12 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => 'Titles list',
-        'Plugin' => 'Site to be used',
-        'UseFirst' => 'Select first one if many results',
-        'CommentAuto' => 'Item automatically imported.',
-        'CommentSite' => 'Website: ',
-        'CommentTitle' => 'Title: ',
+        'Name' => 'Elenco dei titoli',
+        'Plugin' => 'Lato da utilizzare',
+        'UseFirst' => 'In caso di piu\' risultati utilizza il primo',
+        'CommentAuto' => 'Articolo importato automaticamente.',
+        'CommentSite' => 'Sito web: ',
+        'CommentTitle' => 'Titolo: ',
      );
 }
 

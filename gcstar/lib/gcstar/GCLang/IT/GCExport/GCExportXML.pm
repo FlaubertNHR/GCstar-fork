@@ -30,9 +30,9 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'ModelFile' => 'Template file',
-        'ModelText' => 'Template testo',
-        'Models' => 'Template da usare',
+        'ModelFile' => 'Modello file',
+        'ModelText' => 'Modello testo',
+        'Models' => 'Modello da usare',
         'UseFile' => 'Usa file',
         'UseModel' => 'Usa area di testo',
      );

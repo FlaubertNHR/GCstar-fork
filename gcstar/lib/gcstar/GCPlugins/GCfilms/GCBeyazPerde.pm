@@ -1,0 +1,285 @@
+package GCPlugins::GCfilms::GCBeyazPerde;
+
+###################################################
+#
+#  Copyright 2005-2007 Tian
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+
+use strict;
+use utf8;
+
+use GCPlugins::GCfilms::GCfilmsCommon;
+
+{
+    package GCPlugins::GCfilms::GCPluginBeyazPerde;
+
+    use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
+
+    sub start
+    {
+        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
+
+        $self->{inside}->{$tagname}++;
+
+        if ($self->{parsingList})
+        {
+            if ($tagname eq "a")
+            {
+                if ($attr->{href} =~ /^\/film\// && $attr->{class} =~ /metin2/ )
+                {
+                    my $url = $attr->{href};
+                    $self->{isMovie} = 1;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+                }
+            }
+        }
+        else
+        {
+            if ($tagname eq "img")
+            {
+                if ($attr->{src} =~ /^\/images\/film\//)
+                {
+                    $self->{curInfo}->{image} = "http://beyazperde.mynet.com".$attr->{src} if ! $self->{curInfo}->{image};
+                }
+            }
+            elsif ($tagname eq "td")
+            {
+                if ($attr->{width} eq "472" )
+                {
+                    $self->{insideSynopsis} = 1;
+                }
+            }
+            elsif ($tagname eq "meta")
+            {
+                if ($attr->{name} eq "keywords" )
+                {
+                    my @keywords = split(/, /,$attr->{content});
+                    $self->{curInfo}->{title} = $keywords[0];
+                    $self->{curInfo}->{original} = $keywords[1];
+                }
+            }
+        }
+    }
+
+    sub end
+    {
+		my ($self, $tagname) = @_;
+
+		$self->{inside}->{$tagname}--;
+
+        if (!$self->{parsingList})
+        {
+            if ($tagname eq "table")
+            {
+                $self->{insideActors} = 0;
+                $self->{insideTime} = 0;
+            }
+            elsif ($self->{insideSynopsis} && $tagname eq "script")
+            {
+                $self->{insideSynopsis} = 0;
+            }
+        }
+    }
+
+    sub text
+    {
+        my ($self, $origtext) = @_;
+
+        return if length($origtext) < 2;
+
+        $origtext =~ s/&#34;/"/g;
+        $origtext =~ s/&#179;/3/g;
+        $origtext =~ s/&#[0-9]*;//g;
+        $origtext =~ s/\n//g;
+
+        if ($self->{parsingList})
+        {
+            if ($self->{isMovie} == 0)
+            {
+                return;
+            }
+            elsif ($self->{isMovie} == 1)
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+            }
+            elsif ($self->{isMovie} == 2)
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $1 if $origtext =~ m/\(([0-9]*)\)/;
+            }
+            elsif ($self->{isMovie} == 5)
+            {
+                if($origtext eq "Y:"){
+                    $self->{isMovie}++;
+                }
+            }
+            elsif ($self->{isMovie} == 7)
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{director} = $origtext;
+            }
+            elsif ($self->{isMovie} == 9)
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{actors} = $origtext;
+                $self->{isMovie} = -1;
+            }
+
+            $self->{isMovie}++;
+            return;
+        }
+        else
+        {
+            if ($self->{insideGenre} && ($self->{inside}->{a}))
+            {
+                $self->{curInfo}->{genre} = $self->capWord($origtext);
+                $self->{insideGenre} = 0;
+            }
+            elsif ($self->{insideDirector} && ($self->{inside}->{a}))
+            {
+                $self->{curInfo}->{director} = $origtext;
+                $self->{insideDirector} = 0;
+            }
+            elsif ($self->{insideSynopsis})
+            {
+                ($self->{curInfo}->{synopsis} .= $origtext) =~ s/^\s*//;
+            }
+            elsif ($self->{insideTime})
+            {
+                if ($self->{insideTime} == 1){
+                    if($self->{inside}->{a}){
+                        $self->{curInfo}->{date} = $origtext;
+                        $self->{insideTime}++;
+                    }
+                } elsif ($self->{insideTime} == 2){
+                    if($self->{inside}->{a}){
+                        $self->{curInfo}->{country} = $origtext;
+                        $self->{insideTime}++;
+                    }
+                } elsif ( $origtext =~ / dk\./) {
+                    $origtext =~ s/.*, (.*) dk\./$1 dk\./;
+                    $self->{curInfo}->{time} = $origtext;
+                    $self->{insideTime} = 0;
+                }
+            }
+            elsif (($self->{insideActors}) && ($self->{inside}->{a}))
+            {
+                $self->{curInfo}->{actors} .= $origtext.', '
+                    if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                $self->{actorsCounter}++;
+            }
+            elsif ($self->{insideOtherTitles})
+            {
+                if ($origtext =~ m/(.*?) \(International.*/)
+                {
+                    $self->{curInfo}->{title} = $1;
+                    $self->{insideOtherTitles} = 0;
+                }
+            }
+
+            if ($self->{inside}->{span})
+            {
+                $self->{insideDirector} = 1 if $origtext =~ m/Y\xf6netmen$/;
+                $self->{insideGenre} = 1 if $origtext eq "T\xfcr";
+                $self->{insideOtherTitles} = 1 if ($origtext =~ m/Also Known As:/);
+                $self->{insideTime} = 1 if $origtext =~ m/Yapım/;
+                $self->{insideActors} = 1 if $origtext =~ m/Oyuncular/ || $origtext =~ m/Seslendirenler/;
+            }
+
+        }
+    }
+
+    sub new
+    {
+        my $proto = shift;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new();
+        bless ($self, $class);
+
+        $self->{hasField} = {
+            title => 1,
+            date => 1,
+            director => 1,
+            actors => 1,
+        };
+
+        $self->{isMovie} = 0;
+        $self->{curName} = undef;
+        $self->{curUrl} = undef;
+
+        return $self;
+    }
+
+    sub preProcess
+    {
+        my ($self, $html) = @_;
+
+        #Fix for character-encoding:
+        $html =~ s//'/g;
+        $html =~ s//\.\.\./g;
+
+        $html =~ s/"&#34;/'"/g;
+        $html =~ s/&#34;"/"'/g;
+        $html =~ s|</a></b><br>|</a><br>|;
+
+        return $html;
+    }
+
+    sub getSearchUrl
+    {
+		my ($self, $word) = @_;
+                return "http://beyazperde.mynet.com/hizliarama.asp?keyword=$word&Submit=ARA";
+    }
+
+    sub getItemUrl
+    {
+		my ($self, $url) = @_;
+
+		return "http://beyazperde.mynet.com".$url;
+    }
+
+    sub getName
+    {
+        return "Beyaz Perde";
+    }
+
+    sub getImageFile
+    {
+        return "beyazperde.png";
+    }
+
+    sub getAuthor
+    {
+        return 'Zuencap';
+    }
+
+    sub getLang
+    {
+        return 'TR';
+    }
+
+    sub getCharset
+    {
+        my $self = shift;
+
+        return "Windows-1254";
+    }
+
+}
+
+1;

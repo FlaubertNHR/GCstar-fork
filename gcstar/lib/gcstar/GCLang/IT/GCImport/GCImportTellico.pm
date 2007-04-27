@@ -30,7 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'NotSupported' => 'File is not a Tellico video collection',
+        'NotSupported' => 'Il file non contiene una collezione valida Tellico',
      );
 }
 

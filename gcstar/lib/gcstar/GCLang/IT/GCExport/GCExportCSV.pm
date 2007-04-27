@@ -30,7 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Header' => 'Aggiungi colonna',
+        'Header' => 'Aggiungere colonna',
         'Separator' => 'Delimitatore',
         'Replacement' => 'Ripeti delimitazione con',
      );

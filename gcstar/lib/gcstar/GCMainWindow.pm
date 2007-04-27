@@ -84,7 +84,7 @@ use Gtk2;
         $self->{options}->width($width);
         $self->{options}->height($height);
         $self->{options}->split($self->{pane}->get_position) if ($self->{pane});
-        
+
         $self->{options}->save;
         $self->{itemsView}->savePreferences($self->{model}->{preferences});
         $self->{model}->save;
@@ -1234,8 +1234,7 @@ use Gtk2;
                                                     $self->{items}->getItemsList,
                                                     1);
         #$self->{items}->displayCurrent;
-        print "Current is $current\n";
-        $self->{items}->displayInPanel($self->{panel}, $current);
+        $self->{items}->display($current);
         $self->{itemsView}->select($current);
         
         if ($self->{itemsView}->getNbItems)
@@ -1956,7 +1955,6 @@ use Gtk2;
         $self->{context}->{menuDisplayType}->get_active->set_active(1);
         $self->{ignoreContextActivation} = 0;
         #Assign context menu to items list that will be in charge of displaying it.
-        print "Setting context\n";
         $self->{itemsView}->{context} = $self->{context};
         
         if (!$init)

@@ -31,33 +31,33 @@
 
     our %lang = (
     
-        CollectionDescription => 'Music collection',
-        Items => 'Albums',
-        NewItem => 'New album',
+        CollectionDescription => 'Collezione di musica',
+        Items => 'Album',
+        NewItem => 'Nuovo album',
     
         Unique => 'ISRC/EAN',
-        Title => 'Title',
-        Cover => 'Cover',
-        Artist => 'Artist',
-        Format => 'Format',
-        Running => 'Running time',
-        Release => 'Release date',
-        Genre => 'Genre',
+        Title => 'Titolo',
+        Cover => 'Copertina',
+        Artist => 'Artista',
+        Format => 'Formato',
+        Running => 'Durata',
+        Release => 'Data pubblicazione',
+        Genre => 'Genere',
 
 #For tracks list
-        Tracks => 'Tracks list',
-        Number => 'Number',
-        Track => 'Title',
-        Time => 'Time',
+        Tracks => 'Lista tracce',
+        Number => 'Numero',
+        Track => 'Titolo',
+        Time => 'Tempo',
 
-        Composer => 'Composer',
-        Producer => 'Producer',
+        Composer => 'Compositore',
+        Producer => 'Produttore',
         Playlist => 'Playlist',
-        Comments => 'Comments',
-        Label => 'Label',
-        Url => 'Web page',
+        Comments => 'Commenti',
+        Label => 'Etichetta',
+        Url => 'WPagina web',
 
-        General => 'General',
+        General => 'Generale',
         Details => 'Dettagli',
      );
 }
