@@ -2,7 +2,7 @@
     package GCLang::IT;
     
     use utf8;
-###################################################
+######################################################
 #
 #  Copyright 2005-2007 Tian
 #
@@ -22,7 +22,13 @@
 #  along with GCstar; if not, write to the Free Software
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
-###################################################
+#######################################################
+#
+#  v1.0.2 - Italian localization by Andreas Troschka
+#
+#  for GCstar v1.1.1
+#
+#######################################################
 
     use strict;
     use base 'Exporter';
@@ -37,13 +43,13 @@
         
         'Warning' => '<b>Attenzione</b>:
         
-Le informazioni scaricate dai siti Internet (grazie ai plugin di ricerca) sono previste
-esclusivamente per <b>l\'uso personale</b>.
+Le informazioni scaricate dai siti Internet (con i plugin di ricerca) sono previste
+<b>esclusivamente per l\'uso personale</b>.
 
 La loro redistributione senza l\'esplicita autorizzazione scritta dei siti web e\'
 <b>severamente vietata!</b> e viene penalmente perseguita!
 
-Per determinare il sito web proprietario delle informazioni utilizzare il tasto <b>[dettagli]</b>.',
+Per determinare il sito web proprietario delle informazioni consultare l\'etichetta <b>[dettagli]</b>.',
         
         'AllItemsFiltered' => 'Nessun articolo soddisfa ai criteri di filtro selezionati',
 
@@ -55,7 +61,7 @@ Per determinare il sito web proprietario delle informazioni utilizzare il tasto 
         'InstallPrompt' => 'Directory radice d\'installazione [es. /usr/local]: ',
         'InstallEnd' => 'Installazione terminata',
         'InstallNoError' => 'Nessun errore',
-        'InstallLaunch' => 'Per usare questa applicazione si puo\' lanciare ',
+        'InstallLaunch' => 'Per utilizzare questa applicazione si puo\' lanciare ',
         'InstallDirectory' => 'Directory radice',
         'InstallTitle' => 'Installazione di GCstar',
         'InstallDependencies' => 'Dipendenze',
@@ -176,7 +182,7 @@ Adolfo Gonza\'lez : Programmatore',
         'AboutLicense' => 'Distribuito nei i termini della GNU GPL
 Logo Copyright le Spektre
 http://le-spektre.org',
-        'AboutTranslation' => 'Traduzione italiana v1.0.1 - 2006-04-16 di: 
+        'AboutTranslation' => 'Traduzione italiana v1.0.2 - 2006-05-04 di: 
 Andreas Troschka - <swsolutions@om.it.eu.org>',
         'AboutDesign' => 'Logo e webdesign di le Spektre',
 
@@ -184,7 +190,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
 
         'ModelsSelect' => 'Selezionare un modello/collezione',
         'ModelsPersonal' => 'Personali',
-        'ModelsDefault' => 'Default',
+        'ModelsDefault' => 'Predefiniti',
         'ModelsList' => 'Definizione collezione',
         'ModelSettings' => 'Impostazioni della collezione',
         'ModelNewType' => 'Nuovo modello di collezione',
@@ -198,13 +204,13 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'ModelFieldType' => 'Tipo:',
         'ModelFieldGroup' => 'Gruppo:',
         'ModelFieldValues' => 'Valori',
-        'ModelFieldInit' => 'Default:',
+        'ModelFieldInit' => 'Predefiniti:',
         'ModelFieldMin' => 'Minimo:',
-        'ModelFieldMax' => 'Maximo:',
+        'ModelFieldMax' => 'Massimo:',
         'ModelFieldList' => 'Lista valori:',
         'ModelFieldListLegend' => '<i>separati da virgole</i>',
         'ModelFieldTypeShortText' => 'Testo corto',
-        'ModelFieldTypeLongText' => 'Teso lungo',
+        'ModelFieldTypeLongText' => 'Testo lungo',
         'ModelFieldTypeYesNo' => 'Si/No',
         'ModelFieldTypeNumber' => 'Numero',
         'ModelFieldTypeDate' => 'Data',
@@ -214,7 +220,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'ModelFieldTypeFile' => 'File',
         'ModelFieldTypeFormatted' => 'Dipendente da altri campi',
         'ModelFieldParameters' => 'Parametri',
-        'ModelFieldHasHistory' => 'Utilizza una storia',
+        'ModelFieldHasHistory' => 'Utilizza la cronologia',
         'ModelFieldFlat' => 'Visualizza su una riga',
         'ModelFieldStep' => 'Passi di incremento:',
         'ModelFieldFileFormat' => 'Formato file:',
@@ -239,9 +245,9 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'ModelFilterRange' => 'Campo',
         'ModelFilterNumeric' => 'Comparazione numerica',
         'ModelFilterQuick' => 'Creazione filtro veloce',
-        'ModelTooltipName' => 'Specifica un nome per riutilizzare questo modello in altre collezioni. Se vuoto le impostazioni verranno registrate dentro il file della collezione stessa, ma non saranno disponibili per altre.',
+        'ModelTooltipName' => 'Specifica un nome per riutilizzare questo modello in altre collezioni. In caso di nome nullo le impostazioni verranno registrate dentro il file della collezione stessa, ma non saranno piu\' disponibili per altre collezioni.',
         'ModelTooltipLabel' => 'Il nome del campo cosi\' come deve essere visualizzato',
-        'ModelTooltipGroup' => 'Utilizzato per raggruppare campi. Articoli senza valore verranno inseriti in un gruppo di default',
+        'ModelTooltipGroup' => 'Utilizzato per raggruppare campi. Articoli con valore nullo verranno inseriti in un gruppo predefinito',
         'ModelTooltipHistory' => 'I valori precedentemente inseriti devono essere salvati in una lista associata al campo?',
         'ModelTooltipFormat' => 'Questo formato viene utilizzato per determinare l\'azione necessaria per aprire il file mediante il tasto Play',
         'ModelTooltipLending' => 'Aggiunge alcuni campi per la gestione dei prestiti',
@@ -283,7 +289,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'OptionsToolbar' => 'Toolbar',
         'OptionsToolbars' => {0 => 'Nessuno', 1 => 'Piccolo', 2 => 'Grande'},
         'OptionsToolbarPosition' => 'Posizione',
-        'OptionsToolbarPositions' => {0 => 'Alto', 1 => 'Basso', 2 => 'Sinistra', 3 => 'Destra'},
+        'OptionsToolbarPositions' => {0 => 'In alto', 1 => 'In basso', 2 => 'A sinistra', 3 => 'A destra'},
         'OptionsView' => 'Visualizzazione articoli',
         'OptionsViews' => {0 => 'Testo', 1 => 'Immagine', 2 => 'Dettagli'},
         'OptionsColumns' => 'Colonne',
@@ -361,7 +367,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'ImportExportFieldsUsed' => 'Campi selezionati',
         'ImportExportFieldsFill' => 'Tutti i campi',
         'ImportExportFieldsClear' => 'Nessun campo',
-        'ImportExportFieldsEmpty' => 'Occorre scegliere almeno un campo',
+        'ImportExportFieldsEmpty' => 'Occorre selezionare almeno un campo',
         'ImportExportFileEmpty' => 'Specificare un nome per il file',
         'ImportFieldsTitle' => 'Campi da importare',
         'ImportFieldsTip' => 'Scegliere i campi da importare',
@@ -370,7 +376,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'ImportDropError' => 'Si e\' verificato un errore durante l\'apertura di almeno un file. Viene ricaricata la precedente collezione!',
         'ImportGenerateId' => 'Generare identificatore per ogni articolo',
 
-        'FileOverwrite' => 'Questa collezione esiste gia\'. Sovrascriverla?',
+        'FileOverwrite' => 'Questa collezione esiste gia\', sovrascriverla?',
 
         'PanelCompact' => 'Compattare',
         'PanelReadOnly' => 'Sola lettura',
@@ -380,17 +386,17 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'PanelSearchTip' => 'Cerca informazioni secondo il titolo dell\'articolo inserito',
         'PanelImageTipOpen' => 'Clicca sull\'immagine per sceglierne un\'altra.',
         'PanelImageTipView' => 'Clicca sull\'immagine per visualizzare in grandezza naturale.',
-        'PanelImageTipMenu' => 'Clicca taso destro per piu\' opzioni.',
+        'PanelImageTipMenu' => 'Clicca tasto destro per piu\' opzioni.',
         'PanelImageTitle' => 'Scegliere un\'immagine',
         'PanelImageNoImage' => 'Nessuna immagine',
         'PanelSelectFileTitle' => 'Seleziona un file',
-        'PanelRestoreDefault' => 'Ripristina default',
+        'PanelRestoreDefault' => 'Ripristina predefiniti',
 
         'PanelFrom' =>'From',
         'PanelTo' =>'To',
 
         'PanelWeb' => 'Leggi informazioni dell\'articolo',
-        'PanelWebTip' => 'Leggi informazioni su questo articolo disponibili sul web',
+        'PanelWebTip' => 'Leggi informazioni su questo articolo e disponibili sul web',
         'PanelRemoveTip' => 'Rimuovi l\'articolo corrente',
 
         'PanelDateSelect' => 'Scegli una data',
@@ -467,9 +473,9 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'ImportSelectAll' => 'Aggiungi tutti',
         'ImportSelectNone' => 'Rimuovi tutti',
 
-        'MultiSiteTitle' => 'Sito da usare per le ricerche',
+        'MultiSiteTitle' => 'Siti da interrogare per le ricerche',
         'MultiSiteUnused' => 'Plugin inutilizzati',
-        'MultiSiteUsed' => 'Plugin da usare',
+        'MultiSiteUsed' => 'Plugin da utilizzare',
         'MultiSiteLang' => 'Riempi la lista con il plugin inglese',
         'MultiSiteEmptyError' => 'Hai una lista di siti vuota',
         'MultiSiteClear' => 'Pulisci la lista',
@@ -499,7 +505,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'MailProgramsTitle' => 'Programmi per spedizione e-mail',
         'MailProgramsName' => 'Nome',
         'MailProgramsCommand' => 'Linea di comando',
-        'MailProgramsRestore' => 'Riproponi i default',
+        'MailProgramsRestore' => 'Riproponi predefiniti',
         'MailProgramsAdd' => 'Aggiungi programma',
         'MailProgramsInstructions' => 'Nella command-line:
  %f inserisce l\'indirizzo di e-mail del mittente.
