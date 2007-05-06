@@ -176,7 +176,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                     $self->{curInfo}->{publisher} = $array[0];
                     $self->{curInfo}->{edition} = $array[1];
                     $self->{insidePublisher} = 0;
-                    $self->{curInfo}->{publication} =~ s|([0-9]*) ([A-Za-z]*) ([0-9]*)|$1.'/'.$self->{monthNumber}->{lc $2}.'/'.$3|e;
+                    $self->{curInfo}->{publication} =~ s|([0-9]*) (\w*) ([0-9]*)|$1.'/'.$self->{monthNumber}->{$self->normalizeMonth($2)}.'/'.$3|e;
                 }
                 else
                 {
@@ -191,7 +191,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                     $self->{curInfo}->{publication} = $2;
                     $self->{curInfo}->{edition} = $1;
                     $self->{insidePublication} = 0;
-                    $self->{curInfo}->{publication} =~ s|([0-9]*) ([A-Za-z]*) ([0-9]*)|$1.'/'.$self->{monthNumber}->{lc $2}.'/'.$3|e;
+                    $self->{curInfo}->{publication} =~ s|([0-9]*) (\w*) ([0-9]*)|$1.'/'.$self->{monthNumber}->{$self->normalizeMonth($2)}.'/'.$3|e;
                 }
                 $self->{insidePublication} = 0;
             }
@@ -223,20 +223,29 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                                         || $origtext eq 'SDM';
                 $self->{insidePublisher} = 1 if $origtext =~ /^(.|&[^;]*;)diteur.*?:/;
                 $self->{insidePublication} = 1 if $origtext =~ /.*dition/;
-				$self->{insideLanguage} = 1 if $origtext =~ /Langue/;
-				$self->{insideIsbn} = 1 if $origtext =~ /ISBN/;
-				$self->{insideSerie} = 1 if $origtext =~ /Collection/;
-				if ($self->{insideDetails})
+                $self->{insideLanguage} = 1 if $origtext =~ /Langue/;
+                $self->{insideIsbn} = 1 if $origtext =~ /ISBN/;
+                $self->{insideSerie} = 1 if $origtext =~ /Collection/;
+                if ($self->{insideDetails})
                 {
                     $origtext =~ s/:$//;
                     $self->{curInfo}->{format} = $origtext;
                     $self->{insidePages} = 1;
                     $self->{insideDetails} = 0;
                 }
-				$self->{insideDetails} = 1 if $origtext =~ /D.tails sur le produit/;
+                $self->{insideDetails} = 1 if $origtext =~ /D.tails sur le produit/;
             }        
         }
     } 
+
+    sub normalizeMonth
+    {
+        my ($self, $value) = @_;
+        # Lower case and remove special characters
+        $value = lc $value;
+        $value =~ s/[^a-z]/e/gi;
+        return $value;
+    }
 
     sub new
     {
@@ -248,8 +257,8 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
         $self->{monthNumber} = {
             'jan' => '01',
             'janvier' => '01',
-            'fév' => '02',
-            'février' => '02',
+            'fev' => '02',
+            'fevrier' => '02',
             'mar' => '03',
             'mars' => '03',
             'avr' => '04',
@@ -259,16 +268,16 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             'juin' => '06',
             'juil' => '07',
             'juillet' => '07',
-            'aoû' => '08',
-            'août' => '08',
+            'aoe' => '08',         # Not a typo. All special characters
+            'aoet' => '08',        # are replaced with an e.
             'sep' => '09',
             'septembre' => '09',
             'oct' => '10',
             'octobre' => '10',
             'nov' => '11',
             'novembre' => '11',
-            'déc' => '12',
-            'décembre' => '12'
+            'dec' => '12',
+            'decembre' => '12'
         };
 
         $self->{hasField} = {

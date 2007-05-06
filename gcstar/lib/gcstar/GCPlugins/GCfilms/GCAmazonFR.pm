@@ -70,10 +70,9 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         {
             if ($tagname eq "img")
             {
-                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/([A-Z0-9]*)(\.[0-9]+\.)?[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
-                 && (!$self->{curInfo}->{image}))
+                if (!$self->{curInfo}->{image})
                 {
-                    $self->{curInfo}->{image} = 'http://images.amazon.com/images/P/'.$1.$2.'MZZZZZZZ.jpg';
+                    $self->{curInfo}->{image} = $self->extractImage($attr->{src});
                 }
             }
             elsif ($tagname eq "b")

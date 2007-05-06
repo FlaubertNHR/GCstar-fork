@@ -82,10 +82,9 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                     $self->{curInfo}->{age} = 2 if $attr->{alt} eq 'G';
                     $self->{insideAge} = 0;
                 }
-                if (($attr->{src} =~ m%^http://.*?images[.-]amazon\.com/images/P/([A-Z0-9]*)(\.[0-9]+\.)?[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%)
-                 && (!$self->{curInfo}->{image}))
+                if (!$self->{curInfo}->{image})
                 {
-                    $self->{curInfo}->{image} = 'http://images.amazon.com/images/P/'.$1.$2.'MZZZZZZZ.jpg';
+                    $self->{curInfo}->{image} = $self->extractImage($attr->{src});
                 }
             }
             elsif ($tagname eq "b")

@@ -32,8 +32,10 @@ use GCPlugins::GCPluginsBase;
     sub extractImage
     {
         my ($self, $url) = @_;
-        return 'http://images.amazon.com/images/P/'.$1.$2.'MZZZZZZZ.jpg'
-            if ($url =~ m%^http://.*?images[.-]amazon\.com/images/P/([A-Z0-9]*)(\.[0-9]+\.)?[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%);
+        return 'http://images.amazon.com/images/'.$1.'/'.$2.$3.'MZZZZZZZ.'.$5
+            if ($url =~ m%^http://.*?images[.-]amazon\.com/images/(P)/([A-Z0-9]*)(\.[0-9]+\.)?[-A-Za-z0-9_.,]*?ZZZZZZZ(.*?)\.(jpg|gif)%);
+        return 'http://images.amazon.com/images/'.$1.'/'.$2.'.'.$3
+            if ($url =~ m%^http://.*?images[.-]amazon\.com/images/(I)/([A-Z0-9a-z]*)\._AA240_\.(jpg|gif)%);
         return '';
     }
 
