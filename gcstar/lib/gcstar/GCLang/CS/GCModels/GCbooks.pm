@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Sbírka Knih',
+        CollectionDescription => 'Sbírka knih',
         Items => 'Knihy',
         NewItem => 'Nová kniha',
     
@@ -52,8 +52,8 @@
         Format => 'Rozměr',
         Comments => 'Poznámky',
         Url => 'Web',
-        Translator => 'Translator',
-        Artist => 'Artist',
+        Translator => 'Překladatel',
+        Artist => 'Ilustrace',
 
         General => 'Hlavní',
         Details => 'Detaily',

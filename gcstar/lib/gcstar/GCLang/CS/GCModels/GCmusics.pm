@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'hudební sbírka',
+        CollectionDescription => 'Hudební sbírka',
         Items => 'Alba',
         NewItem => 'Nové album',
     
@@ -45,7 +45,7 @@
         Genre => 'Žánr',
 
 #For tracks list
-        Tracks => 'Tracks list',
+        Tracks => 'Seznam skladeb',
         Number => 'Číslo',
         Track => 'Název',
         Time => 'Čas',

@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Sbírka Her',
+        CollectionDescription => 'Sbírka her',
         Items => 'Hry',
         NewItem => 'Nová hra',
     
@@ -42,11 +42,11 @@
         Players => 'Počet hráčů',
         Released => 'Datum vydání',
         Editor => 'Vydavatel',
-        Developer => 'Developer',
+        Developer => 'Vývojář',
         Genre => 'Žánr',
         Box => 'Obrázek obalu',
-        Case => 'Case',
-        Manual => 'Instructions manual',
+        Case => 'Obal',
+        Manual => 'Manuál',
         Rating => 'Hodnocení',
         Completion => 'Dokončeno (%)',
         Description => 'Popis',

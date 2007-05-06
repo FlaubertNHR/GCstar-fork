@@ -40,7 +40,7 @@
         Cover => 'Coberta',
         Authors => 'Autors',
         Publisher => 'Editorial',
-        Publication => 'Data publicació',
+        Publication => 'Data de publicació',
         Language => 'Idioma',
         Genre => 'Gènere',
         Bookdescription => 'Descripció',

@@ -46,7 +46,7 @@
 
 #For tracks list
         Tracks => 'Llista de cançons',
-        Number => 'Número',
+        Number => 'Nombre',
         Track => 'Títol',
         Time => 'Durada',
 
@@ -54,7 +54,7 @@
         Producer => 'Productor',
         Playlist => 'Llista de reproducció',
         Comments => 'Comentaris',
-        Label => 'Discogràfica',
+        Label => 'Etiqueta',
         Url => 'Pàgina Web',
 
         General => 'General',
