@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<collection name="GCmusics">
+<collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision3.xsd"
+name="GCmusics">
 	<lang>GCmusics</lang>
 
 	<options>
-		<defaults image="no.png" />
-		<fields cover="cover" id="gcsautoid" play="playlist" title="title" url="web">
-			<borrower date="lendDate" history="borrowings" name="borrower" />
+		<defaults>
+			<image>no.png"</image>
+		</defaults>
+		<fields>
+			<cover>cover</cover>
+			<id>gcsautoid</id>
+			<play>playlist</play>
+			<title>title</title>
+			<url>web</url>
 			<search>
 				<field>unique</field>
 				<field>title</field>

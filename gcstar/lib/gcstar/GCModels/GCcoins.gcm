@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<collection name="GCcoins">
+<collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision3.xsd"
+name="GCcoins">
 
 	<lang>GCcoins</lang>
 
 	<options>
-		<defaults image="no.png" />
-		<fields cover="picture" id="gcsautoid" play="" title="name">
-			<results></results>
+		<defaults>
+			<image>no.png"</image>
+		</defaults>
+		<fields>
+			<cover>picture</cover>
+			<id>gcsautoid</id>
+			<play/>
+			<title>name</title>
 		</fields>
 		<values id="types">
 			<value displayed="Coin">coin</value>
@@ -70,7 +77,7 @@
 		<field value="name" group="Main" init="%currency% %value% (%year%)" label="Name" type="formatted" />
 		<field value="picture" default="view" group="Main" init="" label="Picture" type="image" />
 		<field value="currency" flat="true" group="Main" history="true" init="" label="Currency" type="history text" />
-		<field value="country" group="Main" label="Country" type="history text" />
+		<field value="country" group="Main" label="Country" type="history text" init="" />
 		<field value="value" group="Main" init="" label="Value" type="number" />
 		<field value="year" group="Main" init="" label="Year" type="number" />
 		<field value="added" group="Main" init="current" label="PanelAdded" type="date" />

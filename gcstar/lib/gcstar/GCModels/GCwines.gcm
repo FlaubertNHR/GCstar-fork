@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright 2007 Yves Martin -->
-<collection name="GCwines">
+<collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision3.xsd"
+name="GCwines">
   <lang>GCwines</lang>
 
   <fields lending="false">
@@ -182,7 +184,9 @@
   </groups>
 
   <options>
-    <defaults image="no.png" />
+  	<defaults>
+		<image>no.png"</image>
+	</defaults>
     <fields id="id" title="name" cover="bottlelabel" web="website">
          <results></results>
     </fields>
