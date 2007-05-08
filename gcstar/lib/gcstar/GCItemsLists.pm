@@ -329,22 +329,23 @@ print "SELECTING $idx\n";
             $self->{currentIterString} = '0';
             $currentIter = $self->{completeModel}->get_iter_first;
             $idx = $self->{completeModel}->get_value($currentIter, 1);
+            $self->{list}->get_selection->select_iter($currentIter);
         }
         else
         {
             $self->{currentIterString} = '0' if ! $self->{currentIterString};
             $self->{completeModel}->foreach(sub {
                 my ($model, $path, $iter) = @_;
-                if ($self->{completeModel}->get_value($iter, 1) == $idx)
+                if ($model->get_value($iter, 1) == $idx)
                 {
+                    print "GOT\n";
                     $currentIter = $iter;
+                    $self->{list}->get_selection->select_iter($currentIter);
                     return 1;
                 }
                 return 0;
             });
         }
-        return if !$currentIter;
-        $self->{list}->get_selection->select_iter($currentIter);
         return $idx;
 
 #        $idx = 0 if $idx == -1;
@@ -365,14 +366,18 @@ print "SELECTING $idx\n";
     {
         my ($self, $previous, $new) = @_;
 
+        my $selected = $self->{list}->get_selection->get_selected;
+        return if ! $selected;
         my $currentIter = $self->{filter}->convert_iter_to_child_iter(
             $self->{sorter}->convert_iter_to_child_iter(
-                $self->{list}->get_selection->get_selected
+                $selected
             )
         );
         $self->{model}->set($currentIter, 0, $new->{$self->{titleField}});
         # Update the isVisible field
-        $self->{model}->set($currentIter, 2, $self->{tester}->test($new));
+        $self->{model}->set($currentIter, 2,
+                            $self->{tester} ? $self->{tester}->test($new)
+                                            : 1);
 
 #        $self->{list}->{data}->[$self->{currentIdx}] = $self->{parent}->transformTitle($new->{$self->{titleField}});
 
@@ -2265,10 +2270,6 @@ print "SELECTING $idx\n";
     sub changeCurrent
     {
         my ($self, $previous, $new) = @_;
-
-use Data::Dumper;
-        print "Replacing ",Dumper($previous),"\n";
-        print "With ",Dumper($new),"\n";
 
         #my $hasChanged = 0;
         my @data = ();

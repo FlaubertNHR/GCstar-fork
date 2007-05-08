@@ -55,8 +55,6 @@ use GCBackend::GCBackendXmlCommon;
         %histories = ();
         $maxId = 0;
 
-        print "Loading ",$self->{file},"\n";
-
         $globalInstance = $self;
         $globalSplash = $splash;
         $globalModelLoader = $self->{modelLoader};
