@@ -249,7 +249,7 @@ our $initDefault = 'DefaultNewItem';
     sub isEmpty
     {
         my $self = shift;
-        
+
         return (!$self->{fields} || ((scalar @{$self->{fields}}) == 0));
     }
 
@@ -1047,7 +1047,7 @@ our $initDefault = 'DefaultNewItem';
 
     use File::Basename;
     use GCUtils 'glob';
-    
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -1056,17 +1056,18 @@ our $initDefault = 'DefaultNewItem';
         my $self  = {
             parent => $parent,
             cache => {},
+            lang => $parent->{lang},
             persoDirectory => $ENV{GCS_DATA_HOME}.'/GCModels/',
             defaultDirectory => $ENV{GCS_LIB_DIR}.'/GCModels/',
             modelsSuffix => $GCModel::modelsSuffix
         };
-        
+
         $self->{modelsDirectories} = [$self->{persoDirectory}, $self->{defaultDirectory}],
-        
+
         bless $self, $class;
         return $self;
     }
-    
+
     sub getModel
     {
         my ($self, $name) = @_;
@@ -1159,12 +1160,51 @@ our $initDefault = 'DefaultNewItem';
 
         foreach (glob $self->{defaultDirectory}.'*'.$self->{modelsSuffix})
         {
-            my $model = $self->getModel(basename($_));
-            push @results, {name => $model->getName,
-                            description => $model->getDescription};
+            #my $model = $self->getModel(basename($_));
+            #push @results, {name => $model->getName,
+            #                description => $model->getDescription};
+            push @results, $self->extractInfos($_);
+#            
+#            {name => basename($_, '.gcm'),
+#                            description => 'Collection de '.$_};
         }
         @results = sort {$a->{description} cmp $b->{description}} @results;
         return \@results;
+    }
+    
+    sub extractInfos
+    {
+        my ($self, $file) = @_;
+        my $result;
+        
+        open FILE, $file;
+        my $lang;
+        while (<FILE>)
+        {
+            $result->{name} = $1
+                if /name="(.*?)"/;
+            if (m|<lang>(.*?)</lang>|)
+            {
+                $lang = $1;
+                last;
+            }
+        }
+        close FILE;
+
+        open LANG, $ENV{GCS_LIB_DIR}.'/GCLang/'.$self->{parent}->{options}->lang."/GCModels/$lang.pm";
+        binmode(LANG, ':utf8');
+        while (<LANG>)
+        {
+            if (/CollectionDescription\s*=>\s*'(.*?)'/)
+            {
+                $result->{description} = $1;
+                last;
+            }
+            
+        }
+        close LANG;
+
+        return $result;
     }
 }
 
