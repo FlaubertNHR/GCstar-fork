@@ -7,7 +7,7 @@
 
 #######################################################
 #
-#  v2.0.1 - Italian localization by Andreas Troschka
+#  v2.0.12 - Italian localization by Andreas Troschka
 #
 #  for GCstar v1.1.1
 #
