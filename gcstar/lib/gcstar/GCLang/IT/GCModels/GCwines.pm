@@ -4,6 +4,14 @@
     use utf8;
 
 #  Copyright 2007 Yves Martin
+
+#######################################################
+#
+#  v0.0.1 - Italian localization by Andreas Troschka
+#
+#  for GCstar v1.1.1
+#
+#######################################################
     
     use strict;
     use base 'Exporter';
@@ -12,51 +20,51 @@
 
     our %lang = (
     
-        CollectionDescription => 'Wines collection',
-        Items => 'Wines',
-        NewItem => 'New wine',
+        CollectionDescription => 'Enoteca',
+        Items => 'Vini',
+        NewItem => 'Nuovo vino',
     
-        Name => 'Name',
-        Designation => 'Designation',
-        Vintage => 'Vintage',
-        Vineyard => 'Vineyard',
-        Type => 'Type',
-        Grapes => 'Grapes',
-        Soil => 'Soil',
-        Producer => 'Producer',
-        Country => 'Country',
-        Volume => 'Volume (ml)',
-        Alcohol => 'Alcohol (%)',
-        Medal => 'Medal/Honour',
+        Name => 'Nome',
+        Designation => 'Designazione',
+        Vintage => 'Annata',
+        Vineyard => 'Vigna',
+        Type => 'Tipo',
+        Grapes => 'Uve',
+        Soil => 'Suolo',
+        Producer => 'Produttore',
+        Country => 'Nazione',
+        Volume => 'Capacita\' (ml)',
+        Alcohol => 'Gradazione alc. (%)',
+        Medal => 'Premi',
 
-        Storage => 'Storage',
-        Location => 'Location',
-        ShelfIndex => 'Index',
-        Quantity => 'Quantity',
-        Acquisition => 'Acquisition',
-        PurchaseDate => 'Purchase date',
-        PurchasePrice => 'Purchase price',
-        Gift => 'Gift',
-        BottleLabel => 'Bottle label',
-        Website => 'Reference on the web',
+        Storage => 'Conservazione',
+        Location => 'Localizzazione',
+        ShelfIndex => 'Indice',
+        Quantity => 'Quantita\'',
+        Acquisition => 'Acquisizione',
+        PurchaseDate => 'Data acquisto',
+        PurchasePrice => 'Prezzo',
+        Gift => 'Omaggio',
+        BottleLabel => 'Etichetta',
+        Website => 'Riferimento sul web',
 
-        Tasted => 'Tasted',
-        Rating => 'Rating',
-        Comments => 'Comments',
-        Serving => 'Serving',
-        TastingField => 'Testing notes',
+        Tasted => 'Assaggiato',
+        Rating => 'Valutazione',
+        Comments => 'Commenti',
+        Serving => 'Da servire',
+        TastingField => 'Note',
 
-        General => 'General',
-        Details => 'Details',
-        Tasting => 'Tasting',
+        General => 'Generali',
+        Details => 'Detttagli',
+        Tasting => 'Assaggio',
 
-        TastedNo => 'Non tasted',
-        TastedYes => 'Tasted',
+        TastedNo => 'Non assaggiato',
+        TastedYes => 'Assaggiato',
 
-        FilterRange => 'Range',
-        FilterTastedNo => '_Not yet tasted',
-        FilterTastedYes => 'Already _tasted',
-        FilterRatingSelect => 'Rating at _least...'
+        FilterRange => 'Campo',
+        FilterTastedNo => '_Non ancora assaggiato',
+        FilterTastedYes => 'Gia\' assaggia_to',
+        FilterRatingSelect => 'Valutato a_lmeno...'
 
      );
 }
