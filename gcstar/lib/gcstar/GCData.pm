@@ -120,17 +120,17 @@ use strict;
         }
 
         $self->{panel}->dataChanged($info);
-        my $reloaded = 0;                
         if ($changed)
         {
-            if ($self->{parent}->{itemsView}->changeCurrent($previous, $info))
+            my $current = $self->{parent}->{itemsView}->changeCurrent($previous, $info, $self->{currentItem});
+            if ($current != $self->{currentItem})
             {
-                $self->reloadList;
-                $reloaded = 1;
+                $self->{currentItem} = $current;
+                $self->select($current, 0);
             }
             $self->{parent}->markAsUpdated;
         }
-        return $reloaded;
+        return 0;
     }
     
     sub getTitle

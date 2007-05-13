@@ -26,10 +26,43 @@ use strict;
 use locale;
 
 {
+    package GCBaseTextList;
+    use base "Gtk2::ScrolledWindow";
+
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new;
+        bless ($self, $class);
+        $self->{parent} = $parent;
+        $self->{preferences} = $parent->{model}->{preferences};
+        return $self;
+    }
+
+    sub convertIterToChildIter
+    {
+        my ($self, $iter) = @_;
+        my $result = $self->{sorter}->convert_iter_to_child_iter($iter);
+        $result = $self->{filter}->convert_iter_to_child_iter($result);
+        return $result;
+    }
+
+    sub convertChildIterToIter
+    {
+        my ($self, $iter) = @_;
+        my $result = $iter;
+        $result = $self->{filter}->convert_child_iter_to_iter($result);
+        $result = $self->{sorter}->convert_child_iter_to_iter($result);
+        return $result;
+    }
+}
+
+{
     package GCTextList;
     
     use Gtk2::SimpleList;
-    use base "Gtk2::ScrolledWindow";
+    use base 'GCBaseTextList';
 
     sub new
     {
@@ -38,8 +71,6 @@ use locale;
         my $self  = $class->SUPER::new;
         bless ($self, $class);
 
-        $self->{parent} = $parent;
-        $self->{preferences} = $parent->{model}->{preferences};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
         $self->{orderSet} = 0;
         
@@ -268,6 +299,18 @@ use locale;
         return $self->{count};
     }
 
+    sub selectNextIter
+    {
+        my ($self, $viewedIter);
+        my $nextIter = $self->{completeModel}->iter_next($viewedIter);
+        # If we removed the last one, we are using the previous one.
+        $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 1)
+            if !$nextIter;
+        my $newIdx = $self->{completeModel}->get_value($nextIter, 1);
+        $self->{list}->get_selection->select_iter($nextIter);
+        return $newIdx;
+    }
+
     sub addItem
     {
         my ($self, $info) = @_;
@@ -300,15 +343,8 @@ use locale;
         $self->{count}--;
         $self->{nextItemIdx}--;
         my $viewedCurrentIter = $self->{list}->get_selection->get_selected;
-        my $currentIter = $self->{filter}->convert_iter_to_child_iter(
-            $self->{sorter}->convert_iter_to_child_iter($viewedCurrentIter)
-        );
-        my $nextIter = $self->{completeModel}->iter_next($viewedCurrentIter);
-        # If we removed the last one, we are using the previous one.
-        $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 1)
-            if !$nextIter;
-        my $newIdx = $self->{completeModel}->get_value($nextIter, 1);
-        $self->{list}->get_selection->select_iter($nextIter);
+        my $currentIter = $self->{filter}->convertIterToChildIter($viewedCurrentIter);
+        my $newIdx = $self->selectNextIter($viewedCurrentIter);
         $self->removeFromModel($currentIter);
 
 #        splice @{$self->{list}->{data}}, $number, 1;
@@ -364,25 +400,22 @@ print "SELECTING $idx\n";
 
     sub changeCurrent
     {
-        my ($self, $previous, $new) = @_;
+        my ($self, $previous, $new, $idx) = @_;
 
         my $selected = $self->{list}->get_selection->get_selected;
         return if ! $selected;
-        my $currentIter = $self->{filter}->convert_iter_to_child_iter(
-            $self->{sorter}->convert_iter_to_child_iter(
-                $selected
-            )
-        );
-        $self->{model}->set($currentIter, 0, $new->{$self->{titleField}});
+        my $currentIter = $self->{filter}->convertIterToChildIter($selected);
+        $self->{model}->set($currentIter, 0, 
+                            $self->{parent}->transformTitle($new->{$self->{titleField}}));
+        my $newIdx = $idx;
+        my $visible = $self->{tester} ? $self->{tester}->test($new) : 1;
+        $newIdx = $self->selectNextIter($currentIter)
+            if !$visible;
         # Update the isVisible field
-        $self->{model}->set($currentIter, 2,
-                            $self->{tester} ? $self->{tester}->test($new)
-                                            : 1);
+        $self->{model}->set($currentIter, 2, $visible);
 
 #        $self->{list}->{data}->[$self->{currentIdx}] = $self->{parent}->transformTitle($new->{$self->{titleField}});
-
-        #No reload needed
-        return 0;
+        return $newIdx;
     }
     
 }
@@ -1084,15 +1117,18 @@ print "SELECTING $idx\n";
 
     sub changeCurrent
     {
-        my ($self, $previous, $new) = @_;
+        my ($self, $previous, $new, $idx) = @_;
+
+        # TODO : TEST IF MODIFICATIONS CHANGE VISIBILITY. RETURNED IDX SHOULD CHANGE
+        # IF HIDDEN
+
         #To ease comparison, do some modifications.
         #empty borrower is equivalent to 'none'.
-
         $previous->{$self->{borrowerField}} = 'none' if $previous->{$self->{borrowerField}} eq '';
         $new->{$self->{borrowerField}} = 'none' if $new->{$self->{borrowerField}} eq '';
         $self->{tooltips}->set_tip($self->{boxes}->[$self->{current}], $self->{parent}->transformTitle($new->{$self->{titleField}}), '')
             if ($new->{$self->{titleField}} ne $previous->{$self->{titleField}});
-        return 0 if ($previous->{$self->{coverField}} eq $new->{$self->{coverField}}) && ($previous->{$self->{borrowerField}} eq $new->{$self->{borrowerField}});
+        return $idx if ($previous->{$self->{coverField}} eq $new->{$self->{coverField}}) && ($previous->{$self->{borrowerField}} eq $new->{$self->{borrowerField}});
         my ($image, $borrower) = ($new->{$self->{coverField}}, $new->{$self->{borrowerField}});
 
         my @boxes = @{$self->{boxes}};
@@ -1114,8 +1150,7 @@ print "SELECTING $idx\n";
 #            if $self->{withImage};
         $boxes[$self->{current}]->child->set_from_pixbuf($pixbuf);
 
-        #No reload needed
-        return 0;
+        return $idx;
     }    
 }
 
@@ -1123,7 +1158,7 @@ print "SELECTING $idx\n";
     package GCDetailedList;
     
     use File::Basename;
-    use base "Gtk2::ScrolledWindow";
+    use base 'GCBaseTextList';
 
     sub new
     {
@@ -1132,8 +1167,6 @@ print "SELECTING $idx\n";
         my $self  = $class->SUPER::new;
         bless ($self, $class);
 
-        $self->{parent} = $parent;        
-        $self->{preferences} = $parent->{model}->{preferences};
         $self->{multi} = 1;
         $self->{orderSet} = 0;
         $self->{defaultImage} = $parent->{defaultImage};
@@ -1889,24 +1922,6 @@ print "SELECTING $idx\n";
         return $value;
     }
 
-    sub convertIterToChildIter
-    {
-        my ($self, $iter) = @_;
-        my $result = $iter;
-        $result = $self->{sorter}->convert_iter_to_child_iter($iter);
-        $result = $self->{filter}->convert_iter_to_child_iter($result);
-        return $result;
-    }
-
-    sub convertChildIterToIter
-    {
-        my ($self, $iter) = @_;
-        my $result = $iter;
-        $result = $self->{filter}->convert_child_iter_to_iter($result);
-        $result = $self->{sorter}->convert_child_iter_to_iter($result);
-        return $result;
-    }
-
     sub convertChildPathToPath
     {
         my ($self, $path) = @_;
@@ -2269,7 +2284,7 @@ print "SELECTING $idx\n";
     
     sub changeCurrent
     {
-        my ($self, $previous, $new) = @_;
+        my ($self, $previous, $new, $idx) = @_;
 
         #my $hasChanged = 0;
         my @data = ();
@@ -2278,12 +2293,12 @@ print "SELECTING $idx\n";
         my $currentIter = $self->getCurrentIterFromString;
         return if !$currentIter;
         my $currentDepth = $self->{completeModel}->get_path($currentIter)->get_depth;
-        
+        my $newIdx = $idx;
         if (($currentDepth == 1)
          && $self->{completeModel}->iter_has_child($currentIter))
         {
             # We do nothing for generated masters
-            return 0;
+            return $newIdx;
         }
         
         my $idx = $self->convertIterToIdx($currentIter);
@@ -2295,6 +2310,15 @@ print "SELECTING $idx\n";
         my $previousCollection = $self->transformValue($previous->{$self->{collectionField}}, $self->{collectionField});
         my $newCollection = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
         @data = $self->createRowsData($new, $newCollection, $idx, 1);
+
+        # If we hide it, we select next one
+        my $visible = $data[$self->{visibleCol}];
+        if (! $visible)
+        {
+            my $nextIter;
+            ($nextIter, $newIdx) = $self->getNextIter($currentIter);
+            $self->{list}->get_selection->select_iter($nextIter) if ($nextIter);
+        }
 
         if ($self->{groupItems})
         {
@@ -2394,7 +2418,7 @@ print "SELECTING $idx\n";
                     $self->{list}->get_selection->select_iter(#$childIter
                         #$self->convertIterToChildIter($childIter)
                         $self->{completeModel}->get_iter($childPath)
-                    ) if $self->{currentRemoved};
+                    ) if $self->{currentRemoved} && $visible;
                 }
             }
         }
@@ -2406,14 +2430,14 @@ print "SELECTING $idx\n";
             );
         }
         
-                my $iter = $self->{list}->get_selection->get_selected;
-                $self->{selectedIterString} = $self->convertIterToString($iter);
-                $self->{currentIterString} = $self->{selectedIterString};
-                $self->showCurrent;
-                $self->{filter}->refilter if $refilterNeeded;
+        my $iter = $self->{list}->get_selection->get_selected;
+        $self->{selectedIterString} = $self->convertIterToString($iter);
+        $self->{currentIterString} = $self->{selectedIterString};
+        $self->showCurrent;
+        $self->{filter}->refilter if $refilterNeeded;
 
         # Never do a reload as we managed everything
-        return 0;
+        return $newIdx;
     }
     
 }
