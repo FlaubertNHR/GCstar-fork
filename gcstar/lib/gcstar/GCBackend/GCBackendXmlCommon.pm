@@ -42,6 +42,23 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         return $self;
     }
 
+    sub prepareModel
+    {
+        my ($self, $file) = @_;
+        open COLLECTION, $file;
+        my $model;
+        while (<COLLECTION>)
+        {
+            if (/type="(.*?)"/)
+            {
+                $model = $1;
+                last;
+            }
+        }
+        close COLLECTION;
+        $self->{modelLoader}->preloadModel($model);
+    }
+
     sub setParameters
     {
         my ($self, $file) = @_;
@@ -144,7 +161,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
                 else
                 {
                     next if $value eq '';
-                    $histories .= "   <value>$value</value>\n";
+                    $histories .= '   <value>'.GCUtils::encodeEntities($value)."</value>\n";
                 }
             }
             $histories .= '  </history>

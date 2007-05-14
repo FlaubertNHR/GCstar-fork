@@ -66,6 +66,9 @@ use GCBackend::GCBackendXmlCommon;
             End   => \&EndTag,
             Char  => \&Text,
         });
+        # We have to preload the model into cache because XML::Parser is not
+        # re-entrant. Then when we begin parsing, we cannot parse the model
+        $self->prepareModel($self->{file});
         $parser->parsefile($self->{file});
 
         # TODO : Compare performances with and without the compact below because the duplicates are checked

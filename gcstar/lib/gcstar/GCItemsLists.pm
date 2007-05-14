@@ -68,7 +68,7 @@ use locale;
     {
         my ($proto, $parent, $title) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new;
+        my $self  = $class->SUPER::new($parent);
         bless ($self, $class);
 
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
@@ -343,7 +343,7 @@ use locale;
         $self->{count}--;
         $self->{nextItemIdx}--;
         my $viewedCurrentIter = $self->{list}->get_selection->get_selected;
-        my $currentIter = $self->{filter}->convertIterToChildIter($viewedCurrentIter);
+        my $currentIter = $self->convertIterToChildIter($viewedCurrentIter);
         my $newIdx = $self->selectNextIter($viewedCurrentIter);
         $self->removeFromModel($currentIter);
 
@@ -364,6 +364,11 @@ print "SELECTING $idx\n";
         {
             $self->{currentIterString} = '0';
             $currentIter = $self->{completeModel}->get_iter_first;
+            if (!$currentIter)
+            {
+                $idx = 0;
+                return;
+            }
             $idx = $self->{completeModel}->get_value($currentIter, 1);
             $self->{list}->get_selection->select_iter($currentIter);
         }
@@ -396,6 +401,7 @@ print "SELECTING $idx\n";
         
         my $path = $self->{list}->get_selection->get_selected_rows;
         $self->{list}->scroll_to_cell($path) if $path;
+        print "Shown\n";
     }
 
     sub changeCurrent
@@ -404,7 +410,7 @@ print "SELECTING $idx\n";
 
         my $selected = $self->{list}->get_selection->get_selected;
         return if ! $selected;
-        my $currentIter = $self->{filter}->convertIterToChildIter($selected);
+        my $currentIter = $self->convertIterToChildIter($selected);
         $self->{model}->set($currentIter, 0, 
                             $self->{parent}->transformTitle($new->{$self->{titleField}}));
         my $newIdx = $idx;
@@ -1164,7 +1170,7 @@ print "SELECTING $idx\n";
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new;
+        my $self  = $class->SUPER::new($parent);
         bless ($self, $class);
 
         $self->{multi} = 1;

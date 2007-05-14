@@ -112,7 +112,7 @@ use strict;
             next if $field eq $idField;
             $previous->{$field} = $info->{$field};
             next if !$self->{panel}->{$field}->hasChanged;
-            print "Changed for $field\n";
+#            print "Changed for $field\n";
             $self->{panel}->{$field}->addHistory if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory});
             $changed = 1;
             $info->{$field} = $self->{panel}->$field;

@@ -38,6 +38,7 @@ our $initDefault = 'DefaultNewItem';
 
     use XML::Simple;
     $XML::Simple::PREFERRED_PARSER='XML::Parser';
+    #$XML::Simple::PREFERRED_PARSER='XML::SAX::Expat';
 
     sub load
     {
@@ -1164,9 +1165,6 @@ our $initDefault = 'DefaultNewItem';
             #push @results, {name => $model->getName,
             #                description => $model->getDescription};
             push @results, $self->extractInfos($_);
-#            
-#            {name => basename($_, '.gcm'),
-#                            description => 'Collection de '.$_};
         }
         @results = sort {$a->{description} cmp $b->{description}} @results;
         return \@results;

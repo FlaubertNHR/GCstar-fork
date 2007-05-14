@@ -1358,6 +1358,7 @@ use Gtk2;
     {
         my ($self, $model) = @_;
         $model = 'GCfilms' if ! $model;
+        print "Setting model $model\n";
         $self->{itemsView}->savePreferences($self->{model}->{preferences})
             if $self->{itemsView};
         $self->{model}->save if $self->{model};
@@ -1370,9 +1371,17 @@ use Gtk2;
             $self->{model} = $self->{modelsFactory}->getModel($model)
         }
         $self->{items}->initModel($self->{model});
+        print "Returning ",$self->{model},"\n";
         return $self->{model};
     }
-    
+
+    sub preloadModel
+    {
+        my ($self, $model) = @_;
+        # Preload the model into the factory cache
+        $self->{modelsFactory}->getModel($model);
+    }
+
     sub setCurrentModelFromInline
     {
         my ($self, $container) = @_;
@@ -1943,8 +1952,8 @@ use Gtk2;
         $self->{itemsView}->show_all;
         if ($self->{items})
         {
-            $self->reloadList if ! $self->{initializing};
-            Glib::Timeout->add(100 ,\&showCurrent, $self);
+            #$self->reloadList if ! $self->{initializing};
+            #Glib::Timeout->add(100 ,\&showCurrent, $self);
         }
         $self->{itemsView}->setSortOrder
             if !$init;
