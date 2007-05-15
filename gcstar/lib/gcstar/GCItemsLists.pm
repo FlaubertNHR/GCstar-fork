@@ -56,6 +56,24 @@ use locale;
         $result = $self->{sorter}->convert_child_iter_to_iter($result);
         return $result;
     }
+
+    sub convertIterToString
+    {
+        my ($self, $iter) = @_;
+        return '' if ! $iter;
+
+        return $self->{completeModel}->get_string_from_iter($iter);
+    }
+    
+
+    sub getCurrentIterFromString
+    {
+        my $self = shift;
+        return ($self->{currentIterString})
+              ? $self->{completeModel}->get_iter_from_string($self->{currentIterString})
+              : $self->{completeModel}->get_iter_first;
+    }
+    
 }
 
 {
@@ -120,8 +138,9 @@ use locale;
         $self->{list}->signal_connect ('cursor_changed' => sub {
             my ($sl) = @_;
             my $iter = $sl->get_selection->get_selected;
-            $self->{currentIterString} = $self->{completeModel}->get_string_from_iter($iter);
+            my $tmpString = $self->convertIterToString($iter);
             $parent->display($self->{completeModel}->get_value($iter, 1));
+            $self->{currentIterString} = $tmpString;
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
@@ -135,50 +154,6 @@ use locale;
         });
 
         $self->add($self->{list});
-#        $self->{list} = new Gtk2::SimpleList($title => 'text');
-#        $self->{list}->set_name('GCItemsTextList');
-#         $self->{list}->set_headers_clickable(1);
-#         $self->{list}->set_rules_hint(1);
-
-#         $self->{list}->get_column(0)->set_sort_indicator(1);
-#         $self->{list}->get_column(0)->signal_connect('clicked' => sub {
-#             $parent->{items}->changeOrder;
-#             $self->setSortOrder;
-#         });
-# #        $self->{list}->get_column(0)->set_sort_column_id(0);
-# #        $self->{list}->get_model->set_sort_column_id(0, 'ascending');
-        
-#         $self->{list}->signal_connect (cursor_changed => sub {
-#             my ($sl, $path, $column) = @_;
-#             my @idx = $sl->get_selected_indices;
-#             $parent->display($idx[0]);
-#             $self->{currentIdx} = $idx[0];
-#         });
-
-#         $self->{list}->signal_connect ('row-activated' => sub {
-#            $parent->displayInWindow;
-#         });
-
-#         $self->add($self->{list});
-        
-#         $self->{list}->signal_connect('button_press_event' => sub {
-#                 my ($widget, $event) = @_;
-#                 return 0 if $event->button ne 3;
-#                 $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
-#                 return 0;
-#         });
-        
-#         $self->{list}->signal_connect('key-press-event' => sub {
-#                 my ($widget, $event) = @_;
-#                 my $key = Gtk2::Gdk->keyval_name($event->keyval);
-#                 if ($key eq 'Delete')
-#                 {
-#                     $self->{parent}->deleteCurrentItem;
-#                     return 1;
-#                 }
-#                 return 0;
-#         });
-        
         $self->show_all;
         $self->{currentIdx} = 0;
 
@@ -191,7 +166,6 @@ use locale;
         return if !$self->{orderSet};
         my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
         $preferences->sortField($self->{titleField});
-        print "Saving with $order\n";
         $preferences->sortOrder(($order eq 'ascending') ? 1 : 0);
     }
 
@@ -206,11 +180,10 @@ use locale;
     {
         my $self = shift;
         $self->{orderSet} = 1;
-        print "Loading :",$self->{preferences}->sortOrder,"\n";
         $self->{sorter}->set_sort_column_id(0,
                                            $self->{preferences}->sortOrder ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
-        $self->{sortCache} = {};
+        $self->{sortCache} = [];
     }
 
     sub sortCaseInsensitive
@@ -218,17 +191,16 @@ use locale;
         my ($childModel, $iter1, $iter2, $self) = @_;
         my $idx1 = $childModel->get_value($iter1, 1);
         my $idx2 = $childModel->get_value($iter2, 1);
-        $self->{sortCache}->{$idx1} ||= uc($childModel->get_value($iter1, 0));
-        $self->{sortCache}->{$idx2} ||= uc($childModel->get_value($iter2, 0));
-        return $self->{sortCache}->{$idx1}
+        $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, 0));
+        $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, 0));
+        return $self->{sortCache}->[$idx1]
                cmp
-               $self->{sortCache}->{$idx2};
+               $self->{sortCache}->[$idx2];
     }
 
     sub testIter
     {
         my ($self, $filter, $items, $iter) = @_;
-        print "SELF : $self\nModel : ",$self->{model},"\n";
         my $idx = ($self->{model}->get($iter))[1];
         my $displayed;
         if (defined $self->{testCache}->[$idx])
@@ -267,7 +239,6 @@ use locale;
             if $currentIter;
         my $idx = $self->{completeModel}->get_value($self->{completeModel}->get_iter_first, 1);
         $self->select($idx);
-        print "Returning $idx\n";
         return $idx;
         
     }
@@ -289,7 +260,6 @@ use locale;
     sub done
     {
         my $self = shift;
-        print "DONE \n";
         $self->{list}->set_model($self->{sorter});
     }
     
@@ -314,7 +284,6 @@ use locale;
     sub addItem
     {
         my ($self, $info) = @_;
-        #push @{$self->{list}->{data}}, $self->{parent}->transformTitle($info->{$self->{titleField}});
         $self->{nextItemIdx}++;
         $self->{count}++;
         my @data = (
@@ -328,6 +297,8 @@ use locale;
     sub removeItem
     {
         my ($self, $number) = @_;
+        splice @{$self->{testCache}}, $number, 1;
+        splice @{$self->{sortCache}}, $number, 1;
         #Shift backward all following items.
         $self->{model}->foreach(sub {
             my ($model, $path, $iter) = @_;
@@ -347,10 +318,6 @@ use locale;
         my $newIdx = $self->selectNextIter($viewedCurrentIter);
         $self->removeFromModel($currentIter);
 
-#        splice @{$self->{list}->{data}}, $number, 1;
-#        $number-- if $number >= scalar @{$self->{list}->{data}};
-#        $self->select($number);
-        
         #Reload not needed
         return (0, $newIdx);
     }
@@ -358,12 +325,10 @@ use locale;
     sub select
     {
         my ($self, $idx, $init) = @_;
-print "SELECTING $idx\n";
-        my $currentIter;
         if ($idx == -1)
         {
             $self->{currentIterString} = '0';
-            $currentIter = $self->{completeModel}->get_iter_first;
+            my $currentIter = $self->{completeModel}->get_iter_first;
             if (!$currentIter)
             {
                 $idx = 0;
@@ -379,20 +344,14 @@ print "SELECTING $idx\n";
                 my ($model, $path, $iter) = @_;
                 if ($model->get_value($iter, 1) == $idx)
                 {
-                    print "GOT\n";
-                    $currentIter = $iter;
-                    $self->{list}->get_selection->select_iter($currentIter);
+                    $self->{currentIterString} = $model->get_path($iter)->to_string;
+                    $self->{list}->get_selection->select_iter($iter);
                     return 1;
                 }
                 return 0;
             });
         }
         return $idx;
-
-#        $idx = 0 if $idx == -1;
-#        $self->{list}->select($idx);
-#        $self->{currentIdx} = $idx;
-#        return $idx;
     }
     
     sub showCurrent
@@ -401,18 +360,18 @@ print "SELECTING $idx\n";
         
         my $path = $self->{list}->get_selection->get_selected_rows;
         $self->{list}->scroll_to_cell($path) if $path;
-        print "Shown\n";
     }
 
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx) = @_;
-
-        my $selected = $self->{list}->get_selection->get_selected;
+        my $selected = $self->getCurrentIterFromString;;
         return if ! $selected;
         my $currentIter = $self->convertIterToChildIter($selected);
-        $self->{model}->set($currentIter, 0, 
-                            $self->{parent}->transformTitle($new->{$self->{titleField}}));
+        my $newValue = $self->{parent}->transformTitle($new->{$self->{titleField}});
+        # Change sort cache
+        $self->{sortCache}->[$idx] = $newValue;
+        $self->{model}->set($currentIter, 0, $newValue);
         my $newIdx = $idx;
         my $visible = $self->{tester} ? $self->{tester}->test($new) : 1;
         $newIdx = $self->selectNextIter($currentIter)
@@ -420,7 +379,9 @@ print "SELECTING $idx\n";
         # Update the isVisible field
         $self->{model}->set($currentIter, 2, $visible);
 
-#        $self->{list}->{data}->[$self->{currentIdx}] = $self->{parent}->transformTitle($new->{$self->{titleField}});
+        my $iter = $self->{list}->get_selection->get_selected;
+        $self->{currentIterString} = $self->convertIterToString($iter);
+
         return $newIdx;
     }
     
@@ -447,7 +408,6 @@ print "SELECTING $idx\n";
         $self->{preferences} = $parent->{model}->{preferences};
         $self->{coverField} = $parent->{model}->{commonFields}->{cover};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
-        #$self->{idField} = $parent->{model}->{commonFields}->{id};
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
         $self->{orderSet} = 0;
         
@@ -496,12 +456,10 @@ print "SELECTING $idx\n";
         
         $self->{sortButton} = Gtk2::Button->new_from_stock('gtk-sort-descending');
         
-        #$self->{list} = new Gtk2::Table(0,$columns,1);
         $self->{list} = new Gtk2::VBox(0,0);
         $self->{tooltips} = Gtk2::Tooltips->new();
         
         $self->{columns} = $columns;
-        #$self->reset;
         $self->clearCache;
 
         $self->{lendPicture} = $parent->{style}->{dir}.'/lend.png';
@@ -513,8 +471,6 @@ print "SELECTING $idx\n";
         
         $self->{defaultImage} = $parent->{defaultImage};
         
-        #$self->{list}->set_row_spacings(0);
-        #$self->{list}->set_col_spacings(0);
         $self->{list}->set_border_width(0);
         $self->{list}->set_border_width(5) if ! $self->{withImage};
         
@@ -524,8 +480,6 @@ print "SELECTING $idx\n";
         {
             my $bgdir = $ENV{GCS_SHARE_DIR}.'/list_bg/'.$self->{skin};
 
-#            $self->{selectedPixmap} = $bgdir.'/list_bg_selected.png';
-#            $self->{unselectedPixmap} = $bgdir.'/list_bg.png';
             $self->{bgPixmap} = $bgdir.'/list_bg.png';
 
             my $tmpPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{bgPixmap});
@@ -543,11 +497,6 @@ print "SELECTING $idx\n";
                                                                 $self->{vboxWidth},
                                                                 $self->{vboxHeight},
                                                                 1);
-#            $self->{selectedPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{selectedPixmap});
-#            $self->{selectedPixbuf} = GCUtils::scaleMaxPixbuf($self->{selectedPixbuf},
-#                                                              $self->{vboxWidth},
-#                                                              $self->{vboxHeight},
-#                                                              1);
         }
         else
         {
@@ -605,12 +554,9 @@ print "SELECTING $idx\n";
     sub setSortOrder
     {
         my ($self, $order) = @_;
-#        $self->restorePrevious;
         $self->{orderSet} = 1;
         $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
                                                 : $self->{preferences}->sortOrder;
-        #my ($order, $field) = $self->{parent}->{items}->getSortOrder;
-        
         $self->remove($self->{sortButton});
         $self->{sortButton}->destroy;
         $self->{sortButton} = Gtk2::Button->new_from_stock($self->{currentOrder} ? 'gtk-sort-descending' : 'gtk-sort-ascending');
@@ -657,7 +603,6 @@ print "SELECTING $idx\n";
             $_->{displayed} = $filter->test($items->[$_->{idx}]);
             $itemsStates[$_->{idx}] =  $_->{displayed};
         }
-        #$self->refresh if ! $self->{initializing};
         $self->refresh(1) if $refresh;
         # Now we search the 1st displayed after the current one
         return $currentIdx if $itemsStates[$currentIdx];
@@ -692,7 +637,6 @@ print "SELECTING $idx\n";
             $self->addDisplayedItem($_);
         }
         # Determine new current displayed
-        print "Setting  here for $currentIdx to  ",$self->{idxToDisplayed}->{$currentIdx},"\n";
         $self->{current} = $self->{idxToDisplayed}->{$currentIdx};
     }
 
@@ -743,7 +687,6 @@ print "SELECTING $idx\n";
     {
         my $self = shift;
         $self->{list}->hide;
-        #$self->clearPrevious;
         my @children = $self->{list}->get_children;
         foreach (@children)
         {
@@ -821,13 +764,6 @@ print "SELECTING $idx\n";
                                   $offsetX, $offsetY,
                                   1, 1, 
                                   'nearest', 255);
-#            $bgPixbuf->composite($pixbuf,
-#                                  0, 0, 
-#                                  $width, $height,
-#                                  $offsetX, $offsetY,
-#                                  1, 1, 
-#                                  'nearest', 255);
-
             $pixbuf = $bgPixbuf;
         }
         return $pixbuf;
@@ -857,8 +793,6 @@ print "SELECTING $idx\n";
         my $eventBox = new Gtk2::EventBox;
         $eventBox->can_focus(1);
         # We store the index of the displayed data
-#        $eventBox->{idx} = $info->{idx};
-                
         my $image = new Gtk2::Image;
 
         my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
@@ -1040,7 +974,6 @@ print "SELECTING $idx\n";
 
     sub restorePrevious
     {
-        GCUtils::printStack;
         my $self = shift;
         my $previous = $self->{current};
         $self->{boxes}->[$previous]->modify_bg('normal', $self->{inactiveBg})
@@ -1053,7 +986,6 @@ print "SELECTING $idx\n";
     sub clearPrevious
     {
         my $self = shift;
-        GCUtils::printStack;
         return if ! $self->{previousPixbuf};
         #$self->{previousPixbuf}->destroy;
         $self->{previousPixbuf} = undef;
@@ -1062,13 +994,11 @@ print "SELECTING $idx\n";
     sub select
     {
         my ($self, $idx, $init) = @_;
-        GCUtils::printStack;
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
 
         return $displayed if ! scalar(@boxes);
-        print "Comparing $displayed with ",$self->{current}," and init : ",$init,"\n";
         return $displayed if ($displayed eq $self->{current}) && (!$init);
         $self->restorePrevious;
 
@@ -1077,26 +1007,15 @@ print "SELECTING $idx\n";
 
         if (! $self->{withImage})
         {
-            #$boxes[$previous]->modify_bg('normal', $self->{inactiveBg});  
             $boxes[$self->{current}]->modify_bg('normal', $self->{activeBg});
         
         }
-#        $boxes[$previous]->child->set_from_pixbuf($self->{previousPixbuf})
-#            if $self->{previousPixbuf} && $boxes[$previous]->child;
         my $pixbuf = $boxes[$self->{current}]->child->get_pixbuf;
         $self->clearPrevious;
         $self->{previousPixbuf} = $pixbuf->copy;
         
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
 
-#        $self->{selectedPixbuf}->composite($pixbuf,
-#                           0, 0, 
-#                           $self->{vboxWidth}, $self->{vboxHeight},
-#                           0, 0,
-#                           1, 1, 
-#                           'nearest', 255)
-#            if $self->{withImage};
-            
         $boxes[$self->{current}]->child->set_from_pixbuf($pixbuf);
         
         $self->{previous} = $previous;
@@ -1147,13 +1066,6 @@ print "SELECTING $idx\n";
         $self->clearPrevious;
         $self->{previousPixbuf} = $pixbuf->copy;
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
-#        $self->{selectedPixbuf}->composite($pixbuf,
-#                                           0, 0, 
-#                                           $self->{vboxWidth}, $self->{vboxHeight},
-#                                           0, 0,
-#                                           1, 1, 
-#                                           'nearest', 255)
-#            if $self->{withImage};
         $boxes[$self->{current}]->child->set_from_pixbuf($pixbuf);
 
         return $idx;
@@ -1464,7 +1376,6 @@ print "SELECTING $idx\n";
         return if !$self->{orderSet};
         my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
         $preferences->sortField($self->{fieldsArray}->[$fieldId]);
-        print "Order : $order\n";
         $preferences->sortOrder(($order eq 'ascending') ? 1 : 0);
     }
 
@@ -1509,7 +1420,6 @@ print "SELECTING $idx\n";
         return $self->{sortCache}->[$idx1]
                cmp
                $self->{sortCache}->[$idx2];
-        #return uc($childModel->get_value($iter1, $colId)) cmp uc($childModel->get_value($iter2, $colId));
     }
 
     sub sortNumbers
@@ -1549,9 +1459,6 @@ print "SELECTING $idx\n";
                        $self->{sortCache}->[$idx2];
             }
 
-
-#            return uc($childModel->get_value($iter1, $colId)) cmp
-#                   uc($childModel->get_value($iter2, $colId));
         }
         else
         {
@@ -1740,7 +1647,6 @@ print "SELECTING $idx\n";
         my $self = shift;
         $self->{orderSet} = 1;
         my ($order, $field) = ($self->{preferences}->sortOrder, $self->{preferences}->sortField);
-        print "Setting $order\n";
         $self->{sorter}->set_sort_column_id($self->{fieldToId}->{$field},
                                            $order ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
@@ -1775,7 +1681,6 @@ print "SELECTING $idx\n";
         my ($self, $filter, $items) = @_;
         $self->{count} = 0;
         $self->{testCache} = [];
-        print "Storing tester : $filter\n";
         $self->{tester} = $filter;
         my $iter = $self->{model}->get_iter_first;
         while ($iter)
@@ -1808,17 +1713,7 @@ print "SELECTING $idx\n";
         return $self->convertIterToIdx($currentIter)
             if $currentIter;
         my $idx = $self->convertIterToIdx($self->{completeModel}->get_iter_first);
-#        $self->select($idx);
-        print "Returning $idx\n";
         return $idx;
-        
-        
-        # Test if the current one is now filtered
-        #if (! $self->getCurrentIter)
-        #{
-        #    $self->select(-1);
-        #    $self->{parent}->display($self->convertIterToIdx($self->getCurrentIter));
-        #}
     }
 
     sub getNbItems
@@ -1871,7 +1766,6 @@ print "SELECTING $idx\n";
         $self->{list}->set_model(undef);
         $self->{model}->clear;
         $self->{alreadyInserted} = {};
-#        $self->{waiting} = undef;
         $self->{currentIdx} = 0;
         $self->{nextItemIdx} = -1;
 
@@ -1942,23 +1836,7 @@ print "SELECTING $idx\n";
         my ($self, $iter) = @_;
         return ($self->{model}->get($iter))[$self->{collectionIndex}];
     }
-    
-    sub getCurrentIterFromString
-    {
-        my $self = shift;
-        return ($self->{currentIterString})
-              ? $self->{completeModel}->get_iter_from_string($self->{currentIterString})
-              : $self->{completeModel}->get_iter_first;
-    }
 
-    sub convertIterToString
-    {
-        my ($self, $iter) = @_;
-        return '' if ! $iter;
-
-        return $self->{completeModel}->get_string_from_iter($iter);
-    }
-    
     # This one should be called with a sorted/filtered iterator
     sub convertIterToIdx
     {
@@ -1985,11 +1863,12 @@ print "SELECTING $idx\n";
         my ($self, $idx) = @_;
         $self->{completeModel}->foreach(sub {
             my ($model, $path, $iter) = @_;
-            $self->{currentIterString} = $model->get_path($iter)->to_string;
-            return 1 if (
-                          ($self->convertIterToIdx($iter) == $idx)
-                          && (!$model->iter_n_children($iter))
-                         );
+            if (($self->convertIterToIdx($iter) == $idx)
+             && (!$model->iter_n_children($iter)))
+            {
+                $self->{currentIterString} = $model->get_path($iter)->to_string;
+                return 1;
+            }
             return 0;
         });
     }
@@ -2005,8 +1884,6 @@ print "SELECTING $idx\n";
         my $self = shift;
         my $iter = $self->{list}->get_selection->get_selected;
         return $iter;
-#        return $self->{completeModel}->get_iter_first if ! $self->{currentIterString};
-#        return $self->{completeModel}->get_iter_from_string($self->{currentIterString});
     }
 
     sub findMaster
@@ -2186,10 +2063,6 @@ print "SELECTING $idx\n";
                 # We store them for future removal
                 push @toBeRemoved, new Gtk2::TreeRowReference($model, $path)
                     if $currentIdx == $number;
-                # We update the sort cache
-#                $self->{sortCache}->[$currentIdx] = ($model->get($iter))[
-#                    $self->{fieldToId}->{$self->{currentSort}}
-#                ];
             }
             return 0;
         });
@@ -2200,10 +2073,6 @@ print "SELECTING $idx\n";
 
         # We try to find the next one. But now we switch to the viewed model
         my ($nextIter, $newIdx) = $self->getNextIter($viewedCurrentIter);
-#        $self->removeFromModel($currentIter);
-
-#        $self->select($newIdx);
-
         $self->{list}->expand_to_path($self->{completeModel}->get_path($nextIter))
             if $self->{currentIterString} =~ /:/;
         $self->{list}->get_selection->select_iter($nextIter)
@@ -2226,7 +2095,6 @@ print "SELECTING $idx\n";
         {
             $self->{currentIterString} = '0';
             $currentIter = $self->{completeModel}->get_iter_first;
-            #$idx = $self->convertIterToIdx($currentIter);
         }
         else
         {
@@ -2292,7 +2160,6 @@ print "SELECTING $idx\n";
     {
         my ($self, $previous, $new, $idx) = @_;
 
-        #my $hasChanged = 0;
         my @data = ();
         my $col = 0;
         my $refilterNeeded = 0;
@@ -2310,7 +2177,6 @@ print "SELECTING $idx\n";
         my $idx = $self->convertIterToIdx($currentIter);
 
         # Change sort cache
-        my $newSorter = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
         $self->{sortCache}->[$idx] = $self->transformValue($new->{$self->{currentSort}}, $self->{currentSort});;
         
         my $previousCollection = $self->transformValue($previous->{$self->{collectionField}}, $self->{collectionField});
@@ -2394,7 +2260,6 @@ print "SELECTING $idx\n";
                         $self->{model}->set($cIter, @data);
                         # We point to the 1st one
                         $childIter = $cIter if !$childIter;
-                        #$childIter = $self->convertChildIterToIter($cIter) if !$childIter;
                     }
                 }
                 
@@ -2421,8 +2286,7 @@ print "SELECTING $idx\n";
                     my $childPath = $self->{model}->get_path($childIter);
                     $childPath = $self->convertChildPathToPath($childPath);
                     $self->{list}->expand_to_path($childPath);
-                    $self->{list}->get_selection->select_iter(#$childIter
-                        #$self->convertIterToChildIter($childIter)
+                    $self->{list}->get_selection->select_iter(
                         $self->{completeModel}->get_iter($childPath)
                     ) if $self->{currentRemoved} && $visible;
                 }
@@ -2442,7 +2306,6 @@ print "SELECTING $idx\n";
         $self->showCurrent;
         $self->{filter}->refilter if $refilterNeeded;
 
-        # Never do a reload as we managed everything
         return $newIdx;
     }
     

@@ -1952,8 +1952,8 @@ use Gtk2;
         $self->{itemsView}->show_all;
         if ($self->{items})
         {
-            #$self->reloadList if ! $self->{initializing};
-            #Glib::Timeout->add(100 ,\&showCurrent, $self);
+            $self->reloadList if ! $self->{initializing};
+            Glib::Timeout->add(100 ,\&showCurrent, $self);
         }
         $self->{itemsView}->setSortOrder
             if !$init;
@@ -2115,6 +2115,7 @@ use Gtk2;
     {
         my $self = shift;
         $self->{itemsView}->showCurrent;
+        return 0;
     }
     
     sub allItems
