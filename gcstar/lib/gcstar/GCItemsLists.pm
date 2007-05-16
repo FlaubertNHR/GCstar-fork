@@ -271,7 +271,7 @@ use locale;
 
     sub selectNextIter
     {
-        my ($self, $viewedIter);
+        my ($self, $viewedIter) = @_;
         my $nextIter = $self->{completeModel}->iter_next($viewedIter);
         # If we removed the last one, we are using the previous one.
         $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 1)
@@ -371,17 +371,16 @@ use locale;
         my $newValue = $self->{parent}->transformTitle($new->{$self->{titleField}});
         # Change sort cache
         $self->{sortCache}->[$idx] = $newValue;
-        $self->{model}->set($currentIter, 0, $newValue);
         my $newIdx = $idx;
         my $visible = $self->{tester} ? $self->{tester}->test($new) : 1;
-        $newIdx = $self->selectNextIter($currentIter)
+        $newIdx = $self->selectNextIter($selected)
             if !$visible;
+        $self->{model}->set($currentIter, 0, $newValue);
         # Update the isVisible field
         $self->{model}->set($currentIter, 2, $visible);
 
         my $iter = $self->{list}->get_selection->get_selected;
         $self->{currentIterString} = $self->convertIterToString($iter);
-
         return $newIdx;
     }
     

@@ -126,7 +126,8 @@ use strict;
             if ($current != $self->{currentItem})
             {
                 $self->{currentItem} = $current;
-                $self->select($current, 0);
+                #$self->select($current, 0);
+                $self->displayCurrent;
             }
             $self->{parent}->markAsUpdated;
         }
