@@ -191,6 +191,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideOtherTitles} = 0;
                 }
             }
+            elsif ($self->{insideRating})
+            {
+                $origtext =~ s/,/./g;
+                $self->{curInfo}->{rating} = int($origtext + .5);
+                $self->{insideRating} = 0;
+            }
 
             if ($self->{inside}->{span})
             {
@@ -199,6 +205,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideOtherTitles} = 1 if ($origtext =~ m/Also Known As:/);
                 $self->{insideTime} = 1 if $origtext =~ m/Yapım/;
                 $self->{insideActors} = 1 if $origtext =~ m/Oyuncular/ || $origtext =~ m/Seslendirenler/;
+                $self->{insideRating} = 1 if $origtext =~ m/SinePuan/;
             }
 
         }
@@ -230,8 +237,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $html) = @_;
 
         #Fix for character-encoding:
-        $html =~ s//'/g;
-        $html =~ s//\.\.\./g;
+        $html =~ s/\x85/\.\.\./g;
+        $html =~ s/\x92/'/g;
+        $html =~ s/\x93/“/g;
+        $html =~ s/\x94/”/g;
 
         $html =~ s/"&#34;/'"/g;
         $html =~ s/&#34;"/"'/g;
@@ -243,7 +252,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
-                return "http://beyazperde.mynet.com/hizliarama.asp?keyword=$word&Submit=ARA";
+		return "http://beyazperde.mynet.com/arama.asp?kat=film&keyword=$word";
     }
 
     sub getItemUrl
