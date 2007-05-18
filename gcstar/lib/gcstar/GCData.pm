@@ -672,7 +672,7 @@ use strict;
                 }
                 $self->{panel}->{$hfield}->setDropDown;
             }
-            $self->{loaded}->{gotHistory} = 2;
+#            $self->{loaded}->{gotHistory} = 2;
         }
         elsif ($self->{loaded}->{gotHistory} == 2)
         {
@@ -683,7 +683,7 @@ use strict;
         }
 
         $self->reloadList($splash, $fullProgress) unless $noReload;
-        
+                
         $self->{parent}->refreshFilters;
 
         if ($ENV{GCS_PROFILING} > 0)

@@ -137,37 +137,43 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             foreach (sort keys %{$info});
         $information .= ' </information>';
 
-        my $histories = ' <histories>
-';
-        foreach (keys %{$self->{histories}})
+        # Change this to 1 to save history. Not fully functional yet
+        # Because we don't remove item that are no more present in data.
+        my $withHistory = 0;
+        my $histories;
+        if ($withHistory)
         {
-            $histories .= "  <history name=\"$_\">\n";
-            #if ()
-            foreach my $value(@{$self->{histories}->{$_}})
+            $histories = ' <histories>
+';
+            foreach (keys %{$self->{histories}})
             {
-                if (ref($value) eq 'ARRAY')
+                $histories .= "  <history name=\"$_\">\n";
+                foreach my $value(@{$self->{histories}->{$_}})
                 {
-                    $histories .= '   <values>
-';
-                    foreach my $entry(@$value)
+                    if (ref($value) eq 'ARRAY')
                     {
-                        next if $entry eq '';
-                        $entry =~ GCUtils::encodeEntities($entry);
-                        $histories .= "    <value>$entry</value>\n";
+                        $histories .= '   <values>
+';
+                        foreach my $entry(@$value)
+                        {
+                            next if $entry eq '';
+                            $entry =~ GCUtils::encodeEntities($entry);
+                            $histories .= "    <value>$entry</value>\n";
+                        }
+                        $histories .= '   </values>
+';
                     }
-                    $histories .= '   </values>
+                    else
+                    {
+                        next if $value eq '';
+                        $histories .= '   <value>'.GCUtils::encodeEntities($value)."</value>\n";
+                    }
+                }
+                $histories .= '  </history>
 ';
-                }
-                else
-                {
-                    next if $value eq '';
-                    $histories .= '   <value>'.GCUtils::encodeEntities($value)."</value>\n";
-                }
             }
-            $histories .= '  </history>
-';
+            $histories .= ' </histories>';
         }
-        $histories .= ' </histories>';
 
         print DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="',$collectionType,'" items="',scalar @{$self->{loaded}->{data}},'">

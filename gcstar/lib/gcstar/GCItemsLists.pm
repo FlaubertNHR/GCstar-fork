@@ -237,9 +237,16 @@ use locale;
         my $currentIter = $self->{list}->get_selection->get_selected;
         return $self->{completeModel}->get_value($currentIter, 1)
             if $currentIter;
-        my $idx = $self->{completeModel}->get_value($self->{completeModel}->get_iter_first, 1);
-        $self->select($idx);
-        return $idx;
+        if ($self->{completeModel}->get_iter_first)
+        {
+            my $idx = $self->{completeModel}->get_value($self->{completeModel}->get_iter_first, 1);
+            $self->select($idx);
+            return $idx;
+        }
+        else
+        {
+            return 0;
+        }
         
     }
 
@@ -381,6 +388,7 @@ use locale;
 
         my $iter = $self->{list}->get_selection->get_selected;
         $self->{currentIterString} = $self->convertIterToString($iter);
+print "Got $idx, returning $newIdx\n";
         return $newIdx;
     }
     
@@ -1927,6 +1935,7 @@ use locale;
             $displayed = $self->{tester}->test($info)
                 if $self->{tester};
             $self->{testCache}->[$idx] = $displayed;
+            print "DISPLAYED : $displayed\n";
         }
         foreach my $field(@{$self->{fieldsArray}})
         {
@@ -1937,6 +1946,7 @@ use locale;
         push @data, $col++, $idx;
         push @data, $col++, $collection if $self->{addCollection};
         push @data, $col++, $displayed;
+        print "PUTTING DISPLAYED IN ",$#data,"\n";
         return @data;
     }
 
@@ -2163,7 +2173,7 @@ use locale;
         my $col = 0;
         my $refilterNeeded = 0;
         my $currentIter = $self->getCurrentIterFromString;
-        return if !$currentIter;
+        return $idx if !$currentIter;
         my $currentDepth = $self->{completeModel}->get_path($currentIter)->get_depth;
         my $newIdx = $idx;
         if (($currentDepth == 1)
@@ -2183,11 +2193,17 @@ use locale;
         @data = $self->createRowsData($new, $newCollection, $idx, 1);
 
         # If we hide it, we select next one
-        my $visible = $data[$self->{visibleCol}];
+        # We double the index because @data contains both values and indexes
+        use Data::Dumper;
+        print "DUMPER : ",Dumper(@data),"\n";
+        my $visible = $data[2 * $self->{visibleCol} + 1];
+        print "GOT VISIBLE : $visible FROM : ",$self->{visibleCol},"\n";
         if (! $visible)
         {
+            print "GETTING NEXT\n";
             my $nextIter;
             ($nextIter, $newIdx) = $self->getNextIter($currentIter);
+            print "NOW : $newIdx\n";
             $self->{list}->get_selection->select_iter($nextIter) if ($nextIter);
         }
 
@@ -2304,7 +2320,7 @@ use locale;
         $self->{currentIterString} = $self->{selectedIterString};
         $self->showCurrent;
         $self->{filter}->refilter if $refilterNeeded;
-
+print "Got $idx, returning $newIdx\n";
         return $newIdx;
     }
     

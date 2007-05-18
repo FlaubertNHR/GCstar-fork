@@ -131,10 +131,11 @@ use GCBackend::GCBackendXmlCommon;
         $inlineModel = '';
         $inlinePreferences = '';
 
-        $inHistories = 0;
-        $historyField = '';
-        $historyCap = 0;
-        $historyInline = 0;
+# SAVED HISTORIES DEACTIVATED
+#        $inHistories = 0;
+#        $historyField = '';
+#        $historyCap = 0;
+#        $historyInline = 0;
     }
     
     sub EndDocument
@@ -213,37 +214,38 @@ use GCBackend::GCBackendXmlCommon;
                     $globalModelLoader->setCurrentModel($attrs{type});
                 }
             }
-            elsif ($tag eq 'histories')
-            {
-                $inHistories = 1;
-                $historyInline = 1;
-            }
-            elsif ($inHistories)
-            {
-                if ($tag eq 'history')
-                {
-                    $historyField = $attrs{name};
-                    # Default is single
-                    $historyType = 1;
-                }
-                elsif ($tag eq 'values')
-                {
-                    push @{$histories{$historyField}}, [];
-                    $historyType = 2;
-                }
-                elsif ($tag eq 'value')
-                {
-                    if ($historyType == 1)
-                    {
-                        push @{$histories{$historyField}}, ''; 
-                    }
-                    else
-                    {
-                        push @{$histories{$historyField}->[-1]}, '';
-                    }
-                    $historyCap = 1;
-                }
-            }
+# SAVED HISTORIES DEACTIVATED
+#            elsif ($tag eq 'histories')
+#            {
+#                $inHistories = 1;
+#                $historyInline = 1;
+#            }
+#            elsif ($inHistories)
+#            {
+#                if ($tag eq 'history')
+#                {
+#                    $historyField = $attrs{name};
+#                    # Default is single
+#                    $historyType = 1;
+#                }
+#                elsif ($tag eq 'values')
+#                {
+#                    push @{$histories{$historyField}}, [];
+#                    $historyType = 2;
+#                }
+#                elsif ($tag eq 'value')
+#                {
+#                    if ($historyType == 1)
+#                    {
+#                        push @{$histories{$historyField}}, ''; 
+#                    }
+#                    else
+#                    {
+#                        push @{$histories{$historyField}->[-1]}, '';
+#                    }
+#                    $historyCap = 1;
+#                }
+#            }
         }
     }
 
@@ -336,13 +338,14 @@ use GCBackend::GCBackendXmlCommon;
             $currentCol = '';
             $inCol = 0;            
         }
-        elsif ($inHistories)
-        {
-            $inHistories = 0 if $_[1] eq 'histories';
-            $historyField = '' if $_[1] eq 'history';
-            $historyCap = 0 if $_[1] eq 'value';
-
-        }
+# SAVED HISTORIES DEACTIVATED
+#        elsif ($inHistories)
+#        {
+#            $inHistories = 0 if $_[1] eq 'histories';
+#            $historyField = '' if $_[1] eq 'history';
+#            $historyCap = 0 if $_[1] eq 'value';
+#
+#        }
         else
         {
             # The only tag that could prevent us from closing a line is col, but it has
@@ -393,17 +396,17 @@ use GCBackend::GCBackendXmlCommon;
             {
                 $inlinePreferences .= $_[1];
             }
-            elsif ($historyCap)
-            {
-                if ($historyType == 1)
-                {
-                    $histories{$historyField}->[-1] .= $_[1];
-                }
-                else
-                {
-                    $histories{$historyField}->[-1]->[-1] .= $_[1];
-                }
-            }
+#            elsif ($historyCap)
+#            {
+#                if ($historyType == 1)
+#                {
+#                    $histories{$historyField}->[-1] .= $_[1];
+#                }
+#                else
+#                {
+#                    $histories{$historyField}->[-1]->[-1] .= $_[1];
+#                }
+#            }
         }
     }
 
