@@ -388,7 +388,6 @@ use locale;
 
         my $iter = $self->{list}->get_selection->get_selected;
         $self->{currentIterString} = $self->convertIterToString($iter);
-print "Got $idx, returning $newIdx\n";
         return $newIdx;
     }
     
@@ -1935,7 +1934,6 @@ print "Got $idx, returning $newIdx\n";
             $displayed = $self->{tester}->test($info)
                 if $self->{tester};
             $self->{testCache}->[$idx] = $displayed;
-            print "DISPLAYED : $displayed\n";
         }
         foreach my $field(@{$self->{fieldsArray}})
         {
@@ -1946,7 +1944,6 @@ print "Got $idx, returning $newIdx\n";
         push @data, $col++, $idx;
         push @data, $col++, $collection if $self->{addCollection};
         push @data, $col++, $displayed;
-        print "PUTTING DISPLAYED IN ",$#data,"\n";
         return @data;
     }
 
@@ -2194,16 +2191,11 @@ print "Got $idx, returning $newIdx\n";
 
         # If we hide it, we select next one
         # We double the index because @data contains both values and indexes
-        use Data::Dumper;
-        print "DUMPER : ",Dumper(@data),"\n";
         my $visible = $data[2 * $self->{visibleCol} + 1];
-        print "GOT VISIBLE : $visible FROM : ",$self->{visibleCol},"\n";
         if (! $visible)
         {
-            print "GETTING NEXT\n";
             my $nextIter;
             ($nextIter, $newIdx) = $self->getNextIter($currentIter);
-            print "NOW : $newIdx\n";
             $self->{list}->get_selection->select_iter($nextIter) if ($nextIter);
         }
 
@@ -2320,7 +2312,6 @@ print "Got $idx, returning $newIdx\n";
         $self->{currentIterString} = $self->{selectedIterString};
         $self->showCurrent;
         $self->{filter}->refilter if $refilterNeeded;
-print "Got $idx, returning $newIdx\n";
         return $newIdx;
     }
     

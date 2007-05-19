@@ -1051,8 +1051,8 @@ use Gtk2;
         my $imagesDir = $self->getImagesDir;
         if ( ! -e $imagesDir)
         {
-            mkpath $imagesDir;
-            $error = 1 if ! -e $imagesDir;
+            eval {mkpath $imagesDir};
+            $error = 1 if (! -e $imagesDir) && (-e $self->{options}->file);
         }
         else
         {
@@ -2689,15 +2689,19 @@ use Gtk2;
         my $self = shift;
         my $splash = shift;
 
-        if (! $self->{items}->setOptions($self->{options}, $splash))
+        if ($self->{items}->setOptions($self->{options}, $splash))
+        {
+            $self->refreshTitle;
+            $self->{menubar}->setLock($self->{items}->getLock);
+    
+            $self->checkPanel;
+            $self->checkBorrowers;
+        }
+        else
         {
             $self->{options}->file('');
-        }
-        $self->refreshTitle;
-        $self->{menubar}->setLock($self->{items}->getLock);
 
-        $self->checkPanel;
-        $self->checkBorrowers;
+        }
 
         #$self->{itemsView}->setSortOrder;
 

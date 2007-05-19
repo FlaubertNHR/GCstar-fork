@@ -473,12 +473,7 @@ use strict;
 
         $self->{options} = $options;
 
-        if (! $self->load($options->file, $splash, 0))
-        {
-            $options->file('');
-            return 0;
-        }
-        return 1;
+        return $self->load($options->file, $splash, 0);
     }
 
     sub markToBeRemoved
