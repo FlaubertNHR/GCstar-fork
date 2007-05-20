@@ -628,7 +628,6 @@ use Gtk2;
                     
                     ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic}, $title);                
                     $self->{panel}->$pic($info->{$pic});
-                    $self->restoreCursor;
                 }
                 $info->{$pic} = $previous->{$pic} if $info->{$pic} eq $ignore;
             }
