@@ -139,7 +139,7 @@ name="GCcoins">
 					<item cols="4" expand="true" rows="5" type="table">
 						<item row="0" col="0" for="diameter" type="label" />
 						<item row="0" col="1" expand="default" for="diameter" type="value" />
-						<item row="1" col="0" collapsed="%metal%" colspan="3" title="Métal" type="expander">
+						<item row="1" col="0" collapsed="%metal%" colspan="3" title="Metal" type="expander">
 							<item for="metal" type="value" />
 						</item>
 						<item row="2" col="0" for="edge" type="label" />
