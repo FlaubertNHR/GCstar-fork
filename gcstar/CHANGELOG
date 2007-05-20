@@ -1,9 +1,64 @@
-DEV
+1.2.0
+	
+	* Swedish translation added thanks to Ramon Radnoci.
 
+	* Wine collections added thanks to Yves Martin.
+	
 	* New plugin to fetch information from websites:
-		Movies: DVDSpot (EN) provided by Marc Deslauriers
-		Books: BDGest (FR) provided by Rataflo
+		Movies:
+			DVDSpot (EN)
+			  provided by Marc Deslauriers
+			CSFD.cz (CS)
+			  provided by Pajdus
+			Beyaz Perde (TR)
+			  provided by Zuencap
+			Port.hu (HU)
+			  provided by an anonymous contributor
+		Books:
+			BDGest (FR)
+			  provided by Rataflo
 
+	* An option has been added for grouping of orphaned
+	  items or not. Items whitout a master when grouping is
+	  activated are together on the end of the list by
+	  default. But they could be mixed with masters for
+	  ordering.
+	
+	* It's possible to select a field for sorting when
+	  exporting (if applicable).
+	
+	* When creating a new collection, user can import an
+	  existing collection.
+
+	* When opening window to perform searches, the first
+	  field has focus.
+
+	* Removed dot from picture format when exporting to
+	  Tellico (Patch from Robby Stephenson).
+
+	* Use proxy for updates (Patch from Javier Donaire).
+
+	* Bug fixed in some plugins because of websites changes:
+		All Amazon plugins
+		IMDb (Movies - EN)
+
+	* Bug fixed when performing an update (gcstar -u) if
+	  a new directory should be created.
+	
+	* Bug fixed with plugin to import a collection
+	  generated from Ant Movie Catalog that contains
+	  some semicolons.
+
+	* Bug fixed in read only mode when data contains some
+	  HTML tags.
+	
+	* Bug fixed with the title of the window when using
+	  "Tonight" feature.
+
+	* Updated bug report URL in man page.
+	
+	* Reduced time for startup and to load a collection
+	
 --------------------------------------------------------------------
 
 1.1.1

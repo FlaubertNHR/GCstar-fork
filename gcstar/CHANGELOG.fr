@@ -1,3 +1,70 @@
+1.2.0
+	
+	* Traduction suédoise ajoutée grâce à Ramon Radnoci.
+
+	* Collections de vin ajoutée grâce à Yves Martin.
+	
+	* Nouveaux modules pour récupérer les informations depuis
+          des sites Internet :
+		Films :
+			DVDSpot (EN)
+			  Fourni par Marc Deslauriers
+			CSFD.cz (CS)
+			  Fourni par Pajdus
+			Beyaz Perde (TR)
+			  Fourni par Zuencap
+			Port.hu (HU)
+			  Fourni par un contributeur anonyme
+		Livres :
+			BDGest (FR)
+			  Fourni par Rataflo
+
+	* Une option a été ajoutée pour regrouper ou non les
+          éléments orphelins. Les éléments sans maître lorsque
+          le regroupement est activé seront tous ensemble à la
+          fin par défaut. Mais il est aussi possible de les
+          mélanger avec les groupes lors du tri.
+	
+	* Il est possible de choisir le champ à utiliser pour
+          trier lors d'une exportation (si cela a un sens).
+	
+	* Lors de la création d'une nouvelle collection,
+          l'utilisateur peut importer une collection existante.
+
+        * Lors de l'ouverture de la fenêtre pour effectuer des
+          recherches, le premier champ est actif.
+
+	* Le point dans le format d'image est enlevé lors d'un
+          export Tellico (Patch de Robby Stephenson).
+
+	* Utilisation du proxy lors des mises à jour.
+          (Patch de Javier Donaire).
+
+	* Problème corrigé avec certains modules de recherche
+          Internet dûs à des changements de sites.
+		Tous les modules Amazon
+		IMDb (Films - EN)
+
+	* Problème corrigé lors d'une mise à jour (gcstar -u)
+          si un nouveau répertoire doit être créé.
+	
+	* Problème corrigé avec le module pour importer les
+          collections Ant Movie Catalog contenant des points-
+          virgules.
+
+	* Problème corrigé en mode lecture seule lorsque les
+          données contiennent des balises HTML.
+	
+	* Problème corrigé avec le titre de la fenêtre lors de
+          l'utilisation de la fonctionnalité "Ce soir".
+
+	* Mise à jour de l'adresse pour signaler une anomalie
+          dans la page de manuel.
+	
+	* Amélioration des temps nécessaires pour le démarrage
+          et pour ouvrir une collection.
+	
+--------------------------------------------------------------------
 
 1.1.1
 
