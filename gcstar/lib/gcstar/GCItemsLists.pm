@@ -620,6 +620,7 @@ use locale;
         my $newIdx = $currentIdx;
         while ($newIdx > 0)
         {
+            print "Returning $newIdx\n" if $itemsStates[$newIdx];
             return $newIdx if $itemsStates[$newIdx];
             $newIdx--;
         }
@@ -703,6 +704,7 @@ use locale;
             }
             $self->{list}->remove($_);
         }
+        $self->{rowContainers} = [];
         $self->{enhanceInformation} = [];
         
         Glib::Timeout->add(200, sub {
@@ -925,6 +927,7 @@ use locale;
         {
             #New row begin
             $self->{currentRow} = new Gtk2::HBox(0,0);
+            push @{$self->{rowContainers}}, $self->{currentRow};
             $self->{list}->pack_start($self->{currentRow},0,0,0);
             $self->{currentRow}->show_all if ! $self->{initializing};
         }
@@ -949,20 +952,60 @@ use locale;
         $self->restorePrevious;
         $self->{count}--;
         my $displayed = $self->{idxToDisplayed}->{$idx};
+        use integer;
+        my $itemLine = $idx / $self->{columns};
+        my $itemCol = $idx % $self->{columns};
+        no integer;
+        $self->{rowContainers}->[$itemLine]->remove(
+            $self->{cache}->[$idx]->{eventBox}
+        );
+
+        # Remove event box from cache
         $self->{cache}->[$idx]->{eventBox}->destroy;
         $self->{cache}->[$idx]->{eventBox} = 0;
         splice @{$self->{cache}}, $idx, 1;
+
+        splice @{$self->{boxes}}, $self->{idxToDisplayed}->{$idx}, 1;
         splice @{$self->{itemsArray}}, $displayed, 1;
+
         my $newDisplayed = 0;
+        my $currentLine = 0;
+        my $currentCol;
+        my $shifting = 0;
         foreach (@{$self->{itemsArray}})
         {
+            $currentCol = $newDisplayed % $self->{columns};
+            $shifting = 1 if (!$shifting)
+                          && (
+                                  ($currentLine  > $itemLine)
+                              || (($currentLine == $itemLine)
+                               && ($currentCol >= $itemCol))
+                             );
+            print "Comparing $idx with ",$_->{idx},"\n";
             if ($_->{idx} >= $idx)
             {
                 $_->{idx}--;
             }
+            if ($shifting)
+            {
+                # Is this the 1st one in the line?
+                if (($currentCol) == 0)
+                {
+                    print "Line : $currentLine\nIdx : $newDisplayed\n";
+                    $self->{rowContainers}->[$currentLine]->remove(
+                        $self->{cache}->[$newDisplayed]->{eventBox}
+                    );
+                    $self->{rowContainers}->[$currentLine - 1]->pack_start(
+                        $self->{cache}->[$newDisplayed]->{eventBox},
+                        0,0,0
+                    );
+                }
+            }
             # We reinitialize conversion tables
+            print "Associating displayed : $newDisplayed to idx : ",$_->{idx},"\n";
             $self->{displayedToIdx}->{$newDisplayed} = $_->{idx};
             $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed;
+            $currentLine++ if ($newDisplayed % $self->{columns}) == 0;
             $newDisplayed++;
         }
         my $next = $self->{displayedToIdx}->{$displayed};
@@ -972,7 +1015,13 @@ use locale;
         }
 
         $self->{current} = $displayed;
-        $self->refresh(1);
+
+        #$self->refresh(1);
+
+
+
+
+
         $self->select($next);
         #Reload not needed
         return (0, $next);
@@ -1009,7 +1058,9 @@ use locale;
         $self->restorePrevious;
 
         my $previous = $self->{current};
-        $self->{current} = $displayed;        
+        $self->{current} = $displayed;
+        
+        print "IDX : $idx\n DISPLAYED : $displayed\n";
 
         if (! $self->{withImage})
         {
@@ -1044,6 +1095,7 @@ use locale;
         my $row = (int $self->{current} / $self->{columns}) - 1;
 
         $adj->set_value((($adj->upper - $adj->lower) / $totalRows) * $row) if $totalRows > 0;
+        return 0;
     }
 
     sub changeCurrent
