@@ -87,7 +87,7 @@ use Gtk2;
                 -1);
 
         my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{splashImage});
-		my ($pm, $m) = $pixbuf->render_pixmap_and_mask(255);
+        my ($pm, $m) = $pixbuf->render_pixmap_and_mask(255);
     	$img->set_from_pixmap($pm, $m);
     	$self->shape_combine_mask ($m, 0, 0) if $m;
         $self->set_position('center-always');

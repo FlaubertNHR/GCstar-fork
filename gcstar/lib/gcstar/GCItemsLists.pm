@@ -495,7 +495,15 @@ use locale;
                                                  1);
             (my $fh, $self->{tmpBgPixmap}) = tempfile;
             close $fh;
-            $tmpPixbuf->save($self->{tmpBgPixmap}, 'png');
+            if ($^O =~ /win32/i)
+            {
+                # It looks like Win32 version only supports JPEG pictures for background
+                $tmpPixbuf->save($self->{tmpBgPixmap}, 'jpeg', quality => '100');
+            }
+            else
+            {
+                $tmpPixbuf->save($self->{tmpBgPixmap}, 'png');
+            }
             GCUtils::setWidgetPixmap($self->{list}->parent, $self->{tmpBgPixmap});
             
             $self->{backgroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{bgPixmap});
@@ -537,7 +545,6 @@ use locale;
     {
         my ($self, $preferences) = @_;
         return if !$self->{orderSet};
-        # TODO
         $preferences->sortField($self->{titleField});
         $preferences->sortOrder($self->{currentOrder});
     }
@@ -581,9 +588,14 @@ use locale;
         }
         else
         {
+            my %sortCache;
             sub compare
             {
-                return $a->{title} cmp $b->{title};
+                return (
+                        ($sortCache{$a->{idx}} ||= $self->{parent}->transformTitle($a->{title}))
+                        cmp
+                        ($sortCache{$b->{idx}} ||= $self->{parent}->transformTitle($b->{title}))
+                       );
             }
             if ($self->{currentOrder} == 1)
             {
@@ -600,10 +612,10 @@ use locale;
 
     sub setFilter
     {
-        # TODO
         my ($self, $filter, $items, $refresh) = @_;
         my $currentIdx = $self->{displayedToIdx}-> {$self->{current}};
         my @itemsStates;
+        $self->restorePrevious;
         foreach (@{$self->{itemsArray}})
         {
             $_->{displayed} = $filter->test($items->[$_->{idx}]);
@@ -616,11 +628,10 @@ use locale;
         {
             return $_ if $itemsStates[$_];
         }
-        # Found none before, look before
+        # Found none after, look before
         my $newIdx = $currentIdx;
         while ($newIdx > 0)
         {
-            print "Returning $newIdx\n" if $itemsStates[$newIdx];
             return $newIdx if $itemsStates[$newIdx];
             $newIdx--;
         }
@@ -910,7 +921,7 @@ use locale;
                 $displayed += $self->{columns} if $key eq 'Down';
                 $displayed -= $self->{columns} if $key eq 'Up';
                 return 1 if ($displayed < 0) || ($displayed >= scalar @{$self->{boxes}});
-                my $column = $displayed % $self->{columns};
+                my $column = $displayed % $self->{columns};                
                 my $valueIdx = $self->{displayedToIdx}->{$displayed};
                 $self->select($valueIdx);
                 $self->{parent}->display($valueIdx);
@@ -953,8 +964,8 @@ use locale;
         $self->{count}--;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         use integer;
-        my $itemLine = $idx / $self->{columns};
-        my $itemCol = $idx % $self->{columns};
+        my $itemLine = $displayed / $self->{columns};
+        my $itemCol = $displayed % $self->{columns};
         no integer;
         $self->{rowContainers}->[$itemLine]->remove(
             $self->{cache}->[$idx]->{eventBox}
@@ -966,7 +977,7 @@ use locale;
         splice @{$self->{cache}}, $idx, 1;
 
         splice @{$self->{boxes}}, $self->{idxToDisplayed}->{$idx}, 1;
-        splice @{$self->{itemsArray}}, $displayed, 1;
+        #splice @{$self->{itemsArray}}, $displayed, 1;
 
         my $newDisplayed = 0;
         my $currentLine = 0;
@@ -974,55 +985,51 @@ use locale;
         my $shifting = 0;
         foreach (@{$self->{itemsArray}})
         {
+            use integer;
+            $currentLine = $newDisplayed / $self->{columns};
             $currentCol = $newDisplayed % $self->{columns};
+            no integer;
             $shifting = 1 if (!$shifting)
                           && (
                                   ($currentLine  > $itemLine)
                               || (($currentLine == $itemLine)
                                && ($currentCol >= $itemCol))
                              );
-            print "Comparing $idx with ",$_->{idx},"\n";
             if ($_->{idx} >= $idx)
             {
                 $_->{idx}--;
+                $self->{cache}->[$_->{idx}]->{eventBox}->{idx} = $_->{idx};
             }
             if ($shifting)
             {
                 # Is this the 1st one in the line?
                 if (($currentCol) == 0)
                 {
-                    print "Line : $currentLine\nIdx : $newDisplayed\n";
                     $self->{rowContainers}->[$currentLine]->remove(
-                        $self->{cache}->[$newDisplayed]->{eventBox}
+                        $self->{cache}->[$_->{idx}]->{eventBox}
                     );
                     $self->{rowContainers}->[$currentLine - 1]->pack_start(
-                        $self->{cache}->[$newDisplayed]->{eventBox},
+                        $self->{cache}->[$_->{idx}]->{eventBox},
                         0,0,0
                     );
                 }
             }
             # We reinitialize conversion tables
-            print "Associating displayed : $newDisplayed to idx : ",$_->{idx},"\n";
-            $self->{displayedToIdx}->{$newDisplayed} = $_->{idx};
-            $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed;
-            $currentLine++ if ($newDisplayed % $self->{columns}) == 0;
+            if ($newDisplayed != $displayed)
+            {
+                $self->{displayedToIdx}->{$newDisplayed - $shifting} = $_->{idx};
+                $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed - $shifting;
+            }
             $newDisplayed++;
         }
+        splice @{$self->{itemsArray}}, $displayed, 1;
         my $next = $self->{displayedToIdx}->{$displayed};
         if ($displayed >= (scalar(@{$self->{boxes}})))
         {
             $next = $self->{displayedToIdx}->{$displayed--}
         }
-
         $self->{current} = $displayed;
-
-        #$self->refresh(1);
-
-
-
-
-
-        $self->select($next);
+        $self->select($next, 1);
         #Reload not needed
         return (0, $next);
     }
@@ -1060,8 +1067,6 @@ use locale;
         my $previous = $self->{current};
         $self->{current} = $displayed;
         
-        print "IDX : $idx\n DISPLAYED : $displayed\n";
-
         if (! $self->{withImage})
         {
             $boxes[$self->{current}]->modify_bg('normal', $self->{activeBg});

@@ -1234,7 +1234,7 @@ use Gtk2;
                                                     1);
         #$self->{items}->displayCurrent;
         $self->{items}->display($current);
-        $self->{itemsView}->select($current);
+        $self->{itemsView}->select($current, 1);
         
         if ($self->{itemsView}->getNbItems)
         {
@@ -1357,7 +1357,6 @@ use Gtk2;
     {
         my ($self, $model) = @_;
         $model = 'GCfilms' if ! $model;
-        print "Setting model $model\n";
         $self->{itemsView}->savePreferences($self->{model}->{preferences})
             if $self->{itemsView};
         $self->{model}->save if $self->{model};
@@ -1370,7 +1369,6 @@ use Gtk2;
             $self->{model} = $self->{modelsFactory}->getModel($model)
         }
         $self->{items}->initModel($self->{model});
-        print "Returning ",$self->{model},"\n";
         return $self->{model};
     }
 
@@ -2173,7 +2171,7 @@ use Gtk2;
 
         if (! $options->exists('style'))
         {
-            $options->style('Gtk')     if ($^O !~ /win32/i);
+            $options->style('Gtk')    if ($^O !~ /win32/i);
             $options->style('GCstar') if ($^O =~ /win32/i);
         }
         GCStyle::initStyles;

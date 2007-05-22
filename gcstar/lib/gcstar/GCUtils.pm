@@ -383,6 +383,13 @@ sub setWidgetPixmap
     $rc_style->bg_pixmap_name('normal', $image);
     $rc_style->bg_pixmap_name('insensitive', $image);
     $widget->modify_style($rc_style);
+
+    #my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($image);
+    #my ($pixmap,$mask) = $pixbuf->render_pixmap_and_mask(255);
+    #my $style = $widget->get_style;
+    #$style = $style->copy;
+    #$style->bg_pixmap('normal', $pixmap);
+    #$widget->set_style($style);
 }
 
 use File::Basename;
