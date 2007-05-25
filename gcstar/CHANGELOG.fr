@@ -18,6 +18,8 @@
 		Livres :
 			BDGest (FR)
 			  Fourni par Rataflo
+			National Library, Merlin et NUKat (PL)
+			  Fournis WG
 
 	* Une option a été ajoutée pour regrouper ou non les
           éléments orphelins. Les éléments sans maître lorsque
