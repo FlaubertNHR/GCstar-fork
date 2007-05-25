@@ -7,7 +7,7 @@ name="GCcoins">
 
 	<options>
 		<defaults>
-			<image>no.png"</image>
+			<image>no.png</image>
 		</defaults>
 		<fields>
 			<cover>picture</cover>
