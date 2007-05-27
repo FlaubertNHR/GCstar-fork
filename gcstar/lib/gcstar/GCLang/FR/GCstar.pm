@@ -31,9 +31,7 @@
 
     our %lang = (
 
-        
-        'Test' => 'Test',
-	'LangName' => 'Français',
+        'LangName' => 'Français',
         
         'Separator' => ' : ',
         
