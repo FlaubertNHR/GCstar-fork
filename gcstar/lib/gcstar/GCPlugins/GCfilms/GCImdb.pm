@@ -106,8 +106,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{age} = 17 if $1 eq 'R';
                     $self->{curInfo}->{age} = 18  if ($1 eq 'NC-17') || ($1 eq 'X');
                 }
-                $self->{insideSynopsis} = 0 if ($attr->{href} =~ m/plotsummary/);
-                $self->{insideGenre} = 0 if ($attr->{href} =~ m/keywords/);
+                else
+                {
+                    $self->{insideSynopsis} = 0 if ($attr->{href} =~ m/plotsummary/);
+                    $self->{insideGenre} = 1 if ($attr->{href} =~ m|/Sections/Genres/|);
+                }
             }
             elsif (($tagname eq 'td') && ($attr->{class} eq 'nm')) 
             {
@@ -154,7 +157,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             if ($self->{isInfo})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{date} = $1 if $origtext =~ m/\(([0-9]*)\)/;
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $1 if $origtext =~ m|\(([0-9]*)(/I+)?\)|;
                 $self->{isInfo} = 0;
             }
         }
@@ -162,13 +165,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $self->{insideNat} = 0 if $origtext =~ m/Language:|Color:/;
             $self->{insideOtherTitles} = 0 if $origtext =~ m/Runtime:|MPAA:/;
-            $self->{insideSynopsis} = 0 if $origtext =~ m/(User Comments:)|(User Rating:)/;
-            $self->{insideGenre} = 0 if $origtext =~ m/(User Rating:)|(Plot Outline:)|(Plot Summary:)|(Tagline:)|(User Comments:)/;
+            $self->{insideSynopsis} = 0 if $origtext =~ m/(User Comments:)|(User Rating:)|(Plot Keywords:)/;
 
             if ($self->{insideGenre})
             {
                 $self->{curInfo}->{genre} .= $self->capWord($origtext).',';
                 $self->{curInfo}->{genre} =~ s|\s*/\s*|,|g;
+                $self->{insideGenre} = 0;
             }
             elsif ($self->{insideDirector})
             {
@@ -211,7 +214,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{date} = $1 if $origtext =~ m/\[(TV-Series.*)\]/;
                 if (!$self->{curInfo}->{title})
                 {
-                    if ($origtext =~ m/^(.*)\s*\([0-9]+\)$/)
+                    if ($origtext =~ m|^(.*)\s*\([0-9]+(/I+)?\)\s*(\(TV\))?$|)
                     {
                         $self->{curInfo}->{title} = $1;
                     }
@@ -225,13 +228,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{inside}->{h5})
             {
                 $self->{insideDirector} = 1 if $origtext =~ m/(Directed by|Director)/;
-                $self->{insideGenre} = 1 if $origtext =~ m/Genre:/;
                 $self->{insideSynopsis} = 1 if ($origtext =~ m/Synopsis:|Plot Summary:|Plot Outline:/);
                 $self->{insideOtherTitles} = 1 if ($origtext =~ m/Also Known As:/);
                 $self->{insideTime} = 1 if $origtext =~ m/Runtime:/;
-                $self->{insideNat} = 1 if $origtext =~ m/Country:/;
-           }
-            
+                $self->{insideNat} = 1 if $origtext =~ m/Country:/;            
         }
     }
 
@@ -270,7 +270,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         if (!$self->{parsingList})
         {
             $html =~ s|<a href="/name/.*?">([^<]*)</a>|$1|gi;
-            $html =~ s|<a href="/Sections/.*?">([^<]*)</a>|$1|gi;
+            #$html =~ s|<a href="/Sections/.*?">([^<]*)</a>|$1|gi;
         }
         
         
