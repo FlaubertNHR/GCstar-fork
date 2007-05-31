@@ -70,15 +70,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "img")
             {
+                print "Comparing ",$attr->{title}," with ",$self->{curInfo}->{title},"\n";
                 if ((
                      ($self->{inside}->{a}) && 
                      (($self->{currentHref} =~ m/photogallery/) || ($self->{currentHref} =~ m/posters/)) &&
-                     ($attr->{src} !~ /f\d{2}\.gif/)
+                     ($attr->{src} !~ /f\d{2}\.gif/) && ($attr->{src} !~ /icon_photos_faded\.gif/)
                    ) ||
                    (
                       (
                         ($self->{curInfo}->{title}) &&
-                        ($attr->{alt} eq $self->{curInfo}->{title})
+                        (($attr->{alt} eq $self->{curInfo}->{title}) || ($attr->{title} eq $self->{curInfo}->{title}))
                       ) ||
                       (
                         ($self->{curInfo}->{original}) &&
@@ -214,7 +215,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{date} = $1 if $origtext =~ m/\[(TV-Series.*)\]/;
                 if (!$self->{curInfo}->{title})
                 {
-                    if ($origtext =~ m|^(.*)\s*\([0-9]+(/I+)?\)\s*(\(TV\))?$|)
+                    if ($origtext =~ m%^(.*)\s*\([0-9]+(/I+)?\)\s*(\((T?V|mini)\))?$%)
                     {
                         $self->{curInfo}->{title} = $1;
                     }
