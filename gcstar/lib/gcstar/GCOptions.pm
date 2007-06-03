@@ -24,7 +24,7 @@ package GCOptions;
 
 use strict;
 use Gtk2;
-
+    
 our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
 {
@@ -34,6 +34,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
     #my $DEFAULT_IMG_DIR=$ENV{GCS_DATA_HOME}.'/images/';
 
     use XML::Simple;
+    use IO::File;
+    use POSIX (':errno_h');
     use GCLang;
 
     sub new
@@ -79,14 +81,14 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
     sub error
     {
-        my ($self, $type) = @_;
+        my ($self, $type, $errmsg) = @_;
         if ($self->{parent})
         {
-            $self->{parent}->optionsError($type, $self->{file});
+            $self->{parent}->optionsError($type, $errmsg);
         }
         else
         {
-            print "Error performing $type for ".$self->{file}."\n";
+            print "Error performing $type for ".$self->{file}.": $errmsg\n";
         }
     }
 
@@ -96,82 +98,112 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{parent} = $parent;
     }
 
+
     sub load
     {
-        my ($self, $file, $main) = @_;
-
-        $self->{file} = $file;
-
-        $self->{options} = undef;
-
-        if (! -e $file)
+        my ( $self, $file, $main ) = @_;
+        
+        my %defaults;
+        if ( $main )
         {
-            open OPTIONS, ">$file" or $self->error('create');
-            binmode(OPTIONS, ':utf8');
-            if ($main)
+            my $lang = $ENV{LANG};
+            if ($lang)
             {
-                $self->{created} = 1;
-            
-                my $tmpLang = $ENV{LANG};
-                $tmpLang =~ s/(..)_?.*/\U$1\E/ if $tmpLang;
-                $tmpLang = $DEFAULT_LANG if ! $tmpLang;
-            
-                print OPTIONS 'images='.$GCOptions::DEFAULT_IMG_DIR.'
-autosave=1
-noautoload=0
-programs=system
-browser=firefox
-player=mplayer
-audio=xmms
-file=
-split=300
-width=920
-height=640
-confirm=1
-lang='.$tmpLang.'
-status=1
-splash=1
-toolbar=2
-toolbarPosition=0
-status=1
-transform=1
-articles=le,la,les,l,un,une,des,a,the,der,die,das,ein,eine,el,los,una
-askImport=0
-searchStop=1
-alwaysOriginal=0
-proxy=
-borrowers=
-emails=
-view=0
-columns=3
-listBgPicture=1
-mailer=Sendmail
-from=
-subject=GCstar email
-smtp=
-template=Hello %1,<br/><br/>You borrowed me %2 since %3. I\'d like to get it back shortly.
-history=none|none|none|none|none
-useRelativePaths=0
-useTitleForPics=1
-';
+                $lang =~ s/(..)_?.*/\U$1\E/;
             }
             else
             {
-                print OPTIONS "\n";
-            }
-            close OPTIONS;
-        }
+                $lang = $DEFAULT_LANG;
+            }; # if
+            
+            %defaults = (
+                images           => $GCOptions::DEFAULT_IMG_DIR,
+                autosave         => 1,
+                noautoload       => 0,
+                programs         => "system",
+                browser          => "firefox",
+                player           => "mplayer",
+                audio            => "xmms",
+                file             => "",
+                split            => 300,
+                width            => 920,
+                height           => 640,
+                confirm          => 1,
+                lang             => $lang,
+                status           => 1,
+                splash           => 1, 
+                toolbar          => 2,
+                toolbarPosition  => 0,
+                status           => 1,
+                transform        => 1,
+                articles         => "le,la,les,l,un,une,des,a,the,der,die,das,ein,eine,el,los,una",
+                askImport        => 0,
+                searchStop       => 1,
+                alwaysOriginal   => 0,
+                proxy            => "",
+                borrowers        => "",
+                emails           => "",
+                view             => 0,
+                columns          => 3,
+                listBgPicture    => 1,
+                mailer           => "Sendmail",
+                from             => "",
+                subject          => "GCstar email",
+                smtp             => "",
+                template         => "Hello %1,<br/><br/>You borrowed me %2 since %3. I\'d like to get it back shortly.",
+                history          => "none|none|none|none|none",
+                useRelativePaths => 0,
+                useTitleForPics  => 1,
+            ); 
+        }; # if
 
-        open OPTIONS, $file or $self->error('open');
-        
-        while (<OPTIONS>)
+        $self->{file} = $file;
+        $self->{options} = \%defaults;    # Use default values for now.
+        my $handle = IO::File->new($file, "<:utf8");
+        if (defined( $handle))
         {
-            chomp;
-            my @assign =  split m/=/;
-            $self->{options}->{$assign[0]} = $assign[1];
+            # File opened succesfully, read it.
+            my $options = \%defaults;
+            while (my $line = $handle->getline())
+            {
+                if ($line =~ m{^(.*?)=(.*)$})
+                {
+                    $options->{$1} = $2;
+                }
+                else
+                {
+                    # TODO: Report an error in config file.
+                } # if    
+            } # while
+            # Close file, check errors.
+            my $rc = $handle->close();
+            if ($rc)
+            {
+                # File was read successfully, update options.
+                $self->{options} = $options;
+            }
+            else
+            {
+                # File was not read, do not change default values and report error.
+                $self->error( 'read', $! );
+            } #if
         }
-                
-        close OPTIONS;
+        else
+        {
+            # File is not opened. Check the reason.
+            if ($! == ENOENT)
+            {
+                # File does not exist -- not a problem, just continue with defaults.
+            }
+            else
+            {
+                # It is a real error, report it.
+                # ???: Why report goes to stdout?
+                # TODO: Open a error window.
+                $self->error('read', $!);
+            } # if
+        } # if
+    
         if (!GCLang::loadLangs($self->lang) && $main)
         {
             $self->lang($DEFAULT_LANG);
@@ -194,23 +226,22 @@ useTitleForPics=1
     sub save
     {
         my $self = shift;
-        open OPTIONS, '>'.$self->{file} or $self->error('save');
-        binmode(OPTIONS, ':utf8');
-   
-        my %options = %{$self->{options}};
-     
-        my $line = '';
-        my $key;
-        my $value;
-        while (($key,$value) = each(%options))
+        my $handle = IO::File->new($self->{ file }, ">:utf8");
+        if (defined($handle))
         {
-            next if !$key;
-            $line = $key.'='.$value;
-            #print "Line : $line\n";
-            print OPTIONS "$line\n";            
+            while ( my ( $key, $value ) = each( %{ $self->{ options } } ) )
+            {
+                if ($key)
+                {
+                    $handle->print( "$key=$value\n" );
+                } # if
+            } # while
+            $handle->close() or $self->error('save', $!); 
         }
-        
-        close OPTIONS;
+        else
+        {
+            $self->error( 'save', $! );
+        }; # if    
     }
 
     sub exists

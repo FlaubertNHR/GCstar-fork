@@ -1014,7 +1014,7 @@ use Gtk2;
 
     sub optionsError
     {
-        my ($self, $type) = shift;
+        my ($self, $type, $errmsg) = @_;
 
         my $msg;
         if ($type eq 'open')
@@ -1034,7 +1034,7 @@ use Gtk2;
                                               [qw/modal destroy-with-parent/],
                                               'error',
                                               'ok',
-                                              $msg.$self->{options}->{file});
+                                              $msg.$self->{options}->{file}."\n$errmsg");
 
         $dialog->set_position('center-on-parent');
         $dialog->run();
