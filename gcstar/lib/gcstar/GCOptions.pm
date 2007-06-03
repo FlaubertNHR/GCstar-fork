@@ -107,6 +107,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         if (! -e $file)
         {
             open OPTIONS, ">$file" or $self->error('create');
+            binmode(OPTIONS, ':utf8');
             if ($main)
             {
                 $self->{created} = 1;
@@ -194,6 +195,7 @@ useTitleForPics=1
     {
         my $self = shift;
         open OPTIONS, '>'.$self->{file} or $self->error('save');
+        binmode(OPTIONS, ':utf8');
    
         my %options = %{$self->{options}};
      
