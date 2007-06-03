@@ -862,13 +862,13 @@ use Gtk2;
         # 0 means the user clicked cancel for save confirmation and then
         # the process should be stopped.
         return 1 if !$self->{items}->getNbItems;
+        return 1 if !$self->{saveIsNeeded};
         if ($self->{options}->autosave)
         {
             $self->saveList;
             return 1;
         }
         $self->{items}->updateCurrent;
-        return 1 if !$self->{saveIsNeeded};
  	    my $dialog = Gtk2::MessageDialog->new($self,
                                               [qw/modal destroy-with-parent/],
                                               'warning',
