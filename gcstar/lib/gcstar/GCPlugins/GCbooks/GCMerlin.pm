@@ -283,21 +283,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
 
-        $self->{monthNumber} = {
-            Styczeń => '01',
-            Luty => '02',
-            Marzec => '03',
-            Kwiecień => '04',
-            Maj => '05',
-            Czerwiec => '06',
-            Lipiec => '07',
-            Sierpień => '08',
-            Wrzesień => '09',
-            Październik => '10',
-            Listopad => '11',
-            Grudzień => '12'
-        };
-
         $self->{hasField} = {
             title => 1,
             authors => 1,
@@ -343,17 +328,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-             $html =~ s|<strong>||gms;
-             $html =~ s|</strong>||gms;
-             $html =~ s|<BR>||gms;
-             $html =~ s|</BR>||gms;
-             $html =~ s|<I>||gms;
-             $html =~ s|</I>||gms;
-             $html =~ s|<i>||gms;
-             $html =~ s|</i>||gms;
-             $html =~ s|<br>||gms;
-             $html =~ s|</br>||gms;
-
+             $html =~ s|</?strong>||gi;
+             $html =~ s|</?i>||gi;
+             $html =~ s|</?br>||gi;
 
              $html =~ s|<dt>ISBN:</dt><dd>(.*)</dd>|<div id="wrgISBN">$1</div>|;
              $html =~ s|<dt>Liczba stron:</dt><dd>(.*)</dd>|<div id="wrgPAGES">$1</div>|;

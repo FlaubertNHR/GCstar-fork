@@ -197,7 +197,7 @@ my $searchISBN = "";
                   {
                     $pom1 = $self->{searchISBN};
                     $pom2 = $origtext;
-                    $pom2 =~ s|[^\d-]||g;
+                    $pom2 =~ s|[^\d-X]||g;
                     $pom1 =~ s|-||g;
                     $pom2 =~ s|-||g;
                     if ($pom1 eq $pom2)
@@ -212,7 +212,7 @@ my $searchISBN = "";
                   }
                 else
                   {
-                    $origtext =~ s|[^\d-]||g;
+                    $origtext =~ s|[^\d-X]||g;
                     $self->{curInfo}->{isbn} = $origtext;
                     $self->{isISBN} = 0;
                   }
@@ -321,21 +321,6 @@ my $searchISBN = "";
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
-
-        $self->{monthNumber} = {
-            Styczeń => '01',
-            Luty => '02',
-            Marzec => '03',
-            Kwiecień => '04',
-            Maj => '05',
-            Czerwiec => '06',
-            Lipiec => '07',
-            Sierpień => '08',
-            Wrzesień => '09',
-            Październik => '10',
-            Listopad => '11',
-            Grudzień => '12'
-        };
 
         $self->{hasField} = {
             title => 1,

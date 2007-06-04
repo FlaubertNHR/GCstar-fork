@@ -27,6 +27,8 @@ use utf8;
 
 use GCPlugins::GCbooks::GCbooksCommon;
 
+my $searchISBN = "";
+
 {
     package GCPlugins::GCbooks::GCPluginBibliotekaNarodowa;
 
@@ -130,12 +132,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $origtext) = @_;
 
+        $origtext =~ s|^\s*||m;
+        $origtext =~ s|\s*$||m;
+
         if ($self->{parsingList})
         {
             if ($self->{isBook} == 1)
             {
-              $origtext =~ s/^\s*//m;
-              $origtext =~ s/\s*$//m;
               if ($self->{isTitle} == 1)
                 {
                   $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
@@ -157,34 +160,32 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            $origtext =~ s/^\s*//m;
-            $origtext =~ s/\s*$//m;
-
             if (($self->{isTitle} == 1) && ($self->{isAuthor} == 1) && ($self->{isTranslator} == 1))
               {
                 my ($ti, $au, $tr, $bubu);
-                $origtext =~ m|.*(.){1}$|;
+                $origtext =~ m|.*(\.){1}$|;
                 $bubu = $1;
                 if ($bubu eq '.')
                   {
                     $origtext =~ s|(.*)\.$|$1|;
                   }
-                $origtext =~ m|([^/]*)\s*([^;]*;?)\s*(przeł\..*)?$|;
+                $origtext =~ m/([^\/]+)(\/\s+[^;]*)?(;\s*.*(tł|przeł)\..*)?$/;
+#                $origtext =~ m|([^/]+)(/\s[^;]+)?(;.*)?$|;
                 $ti = $1;
                 $au = $2;
                 $tr = $3;
                 $ti =~ s|([^:]*):?.*$|$1|;
-                $ti =~ s/\s*$//;
+                $ti =~ s|\s*$||;
                 $self->{curInfo}->{title} = $ti;
                 $self->{isTitle} = 0;
                 $au =~ s|^(/ )?([^;]*)(\s*;\s*)?$|$2|;
                 $au =~ s| i |,|g;
-                $au =~ s|\, |\,|g;
-                $au =~ s/\s*$//;
-                $au =~ s/\s*$//;
+                $au =~ s|, |,|g;
+                $au =~ s|^\s*||;
+                $au =~ s|\s*$||;
                 $self->{curInfo}->{authors} = $au;
                 $self->{isAuthor} = 0;
-                $tr =~ s|przeł\. (\[.*\] )?(.*)\.?$|$2|;
+                $tr =~ s/;\s*.*(tł|przeł)\. (\[.*\] )?(.*)\.?$/$3/;
                 $tr =~ s|(z \w+\. )?(.*)|$2|;
                 $self->{curInfo}->{translator} = $tr;
                 $self->{isTranslator} = 0;
@@ -203,7 +204,27 @@ use GCPlugins::GCbooks::GCbooksCommon;
               }
               if ($self->{isISBN} eq '1')
                 {
-                  $self->{curInfo}->{isbn} = $origtext;
+                  my ($pom1, $pom2);
+                  if ($self->{searchField} eq 'isbn')
+                    {
+                      $pom1 = $self->{searchISBN};
+                      $pom2 = $origtext;
+                      $pom2 =~ s|[^\d-X]||g;
+                      $pom1 =~ s|-||g;
+                      $pom2 =~ s|-||g;
+                      if ($pom1 eq $pom2)
+                        {
+                          $self->{curInfo}->{isbn} = $self->{searchISBN};
+                        }
+                      else
+                        {
+                          $self->{curInfo}->{isbn} = $origtext;
+                        }
+                    }
+                  else
+                    {
+                      $self->{curInfo}->{isbn} = $origtext;
+                    }
                   $self->{isISBN} = 0;
                 }
               if ($self->{isPage} eq '1')
@@ -230,21 +251,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
-
-        $self->{monthNumber} = {
-            Styczeń => '01',
-            Luty => '02',
-            Marzec => '03',
-            Kwiecień => '04',
-            Maj => '05',
-            Czerwiec => '06',
-            Lipiec => '07',
-            Sierpień => '08',
-            Wrzesień => '09',
-            Październik => '10',
-            Listopad => '11',
-            Grudzień => '12'
-        };
 
         $self->{hasField} = {
             title => 1,
@@ -290,9 +296,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-             $html =~ s|</?strong>||gims;
-             $html =~ s|</?br>||gims;
-             $html =~ s|</?i>||gims;
+             $html =~ s|</?strong>||gi;
+             $html =~ s|</?br>||gi;
+             $html =~ s|</?i>||gi;
 
              $html =~ s|<td.*>ISBN</td>$*\s*<.*>$*\s*(\w*)</td>|<div id="wrgISBN">$1</div>|;
              $html =~ s|<td.*>Seria</td>$*\s*<.*>$*\s*(.*)$*\s*</td>|<div id="wrgSERIA">$1</div>|;
@@ -316,10 +322,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
         if ($self->{searchField} eq 'isbn')
           {
             $bubu = "i";
+            $self->{searchISBN} = $word;
           }
         else
           {
             $bubu = "t";
+            $self->{searchISBN} = "";
           }
         return "http://alpha.bn.org.pl/search*pol/".$bubu."?SEARCH=".$word;
     }
