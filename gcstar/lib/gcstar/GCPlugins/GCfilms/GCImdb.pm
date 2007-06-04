@@ -25,7 +25,6 @@ package GCPlugins::GCfilms::GCImdb;
 use strict;
 
 use GCPlugins::GCfilms::GCfilmsCommon;
-use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
     package GCPlugins::GCfilms::GCPluginImdb;
@@ -170,6 +169,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
             if ($self->{insideGenre})
             {
+                $origtext = s/\s*$//;
                 $self->{curInfo}->{genre} .= $self->capWord($origtext).',';
                 $self->{curInfo}->{genre} =~ s|\s*/\s*|,|g;
                 $self->{insideGenre} = 0;
