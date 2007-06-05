@@ -255,6 +255,7 @@ use strict;
     sub getInformation
     {
         my $self = shift;
+        $self->{loaded}->{information} ||= {};
         return $self->{loaded}->{information};
     }
 

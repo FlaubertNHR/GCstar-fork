@@ -175,8 +175,12 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
             $histories .= ' </histories>';
         }
 
+        my $number = 0;
+        $number = scalar @{$self->{loaded}->{data}}
+            if $self->{loaded}->{data};
+
         print DATA '<?xml version="1.0" encoding="UTF-8"?>
-<collection type="',$collectionType,'" items="',scalar @{$self->{loaded}->{data}},'">
+<collection type="',$collectionType,'" items="',$number,'">
 ',$xmlModel,'
 ',$xmlPreferences,'
 ',$information,'

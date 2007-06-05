@@ -181,9 +181,7 @@ use GCDialogs;
     sub setModule
     {
         my ($self, $module) = @_;
-
         $self->set_title($self->{title}." [".$module->getName."]");
-        
         if ($module->wantsDirectorySelection)
         {
             $self->{file}->setType('select-folder', 0);
