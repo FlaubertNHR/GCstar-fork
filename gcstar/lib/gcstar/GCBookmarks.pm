@@ -67,6 +67,7 @@ use strict;
     {
         my ($self, $bookmarks) = @_;
         
+        return if !$bookmarks->{file};
         $self->{bookmarks} = $bookmarks;
         my $xs = XML::Simple->new;
         my $xmlString = $xs->XMLout($bookmarks,
