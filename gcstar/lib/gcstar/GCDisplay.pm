@@ -308,7 +308,7 @@ use Gtk2;
     {
         my $self = shift;
         
-        my $info = $self->{parent}->{items}->{filterSearch}->{info};
+        my $info = $self->{parent}->{filterSearch}->{info};
         
         foreach (@{$self->{fields}})
         {
