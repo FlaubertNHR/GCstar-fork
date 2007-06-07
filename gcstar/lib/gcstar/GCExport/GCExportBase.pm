@@ -225,11 +225,16 @@ use GCExportImport;
         my @tmpArray = @{$options->{items}};
         if ($self->wantsSort)
         {
+            my $sorter = $self->{options}->{sorter};
             sub compare
             {
-                return $a->{$self->{sorter}} cmp $b->{$self->{sorter}};
-                @tmpArray = sort compare @tmpArray;
+                return 
+                    $self->{options}->{originalList}->transformValue($a->{$sorter}, $sorter)
+                    cmp
+                    $self->{options}->{originalList}->transformValue($b->{$sorter}, $sorter);
+                return $a->{$sorter} cmp $b->{$sorter};
             }
+            @tmpArray = sort compare @tmpArray;
         }
         my $header = $self->getHeader($#tmpArray + 1);
         my $body = '';

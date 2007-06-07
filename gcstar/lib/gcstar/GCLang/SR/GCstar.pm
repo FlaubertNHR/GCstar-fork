@@ -347,6 +347,7 @@ http://le-spektre.org',
         'ExportFieldsTitle' => 'Polja za izvoženje',
         'ExportFieldsTip' => 'Odaberi polja koja želiš da izvezeš',
         'ExportWithPictures' => 'Kopiraj slike u pod-direktorijum',
+        'ExportSortBy' => 'Sort by',
 
         'ImportListTitle' => 'Uvezi drugu listu filmova',
         'ImportExportData' => 'Data',

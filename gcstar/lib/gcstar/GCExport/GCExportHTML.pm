@@ -205,6 +205,11 @@ use GCExport::GCExportBase;
         return 0;
     }    
 
+    sub wantsSort
+    {
+        return 1;
+    }
+
     sub transformData
     {
         my ($self, $item, $field, $asATable) = @_;

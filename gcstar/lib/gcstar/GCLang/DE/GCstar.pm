@@ -349,6 +349,7 @@ http://le-spektre.org',
         'ExportFieldsTitle' => 'Zu exportierende Felder',
         'ExportFieldsTip' => 'Wählen Sie die zu exportierenden Felder',
         'ExportWithPictures' => 'Bilder in ein Unterverzeichnis kopieren',
+        'ExportSortBy' => 'Sort by',
 
         'ImportListTitle' => 'Eine weitere Sammlung importieren',
         'ImportExportData' => 'Data',
