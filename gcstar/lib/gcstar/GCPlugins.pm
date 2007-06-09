@@ -101,7 +101,6 @@ sub loadAllPlugins
         sub quit
         {
             my $self = shift;
-            print "Quitting\n";
             close $self->{command};
             close $self->{data};
             wait;
@@ -114,6 +113,7 @@ sub loadAllPlugins
             
             my $pid;
 
+            GCPlugins::loadPlugins($info->{model}) if $info->{model};
             if ($pid = fork)
             {
                 my $command = $self->{command};
@@ -129,7 +129,6 @@ sub loadAllPlugins
                 #$info could be a simple hash or the plugin itself depending on the phase
                 if ($info->{type} eq 'load')
                 {
-                    GCPlugins::loadPlugins($info->{model});
                     # Here we create the plugin
                     my $plugin = $pluginsMap{$info->{model}}->{$info->{name}};
                     $plugin->setProxy($info->{proxy});        
@@ -141,6 +140,7 @@ sub loadAllPlugins
                     $plugin->{title} = $info->{query};
                     $plugin->{searchField} = $info->{field};
                     $plugin->load;
+                    $plugin->getItemInfo;
                     store_fd $plugin, $self->{data};
                 }
                 elsif ($info->{type} ne 'exit')
