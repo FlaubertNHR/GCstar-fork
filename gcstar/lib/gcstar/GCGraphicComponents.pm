@@ -1349,6 +1349,19 @@ use strict;
             $selected = 0 if $selected < 0 ;
             $self->{list}->select($selected);
         });
+        
+        $self->{list}->signal_connect('key-press-event' => sub {
+            my ($widget, $event) = @_;
+            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+            if ($key eq 'Delete')
+            {
+                $self->{removeButton}->activate;
+                return 1;
+            }
+            # Let key be managed by Gtk2
+            return 0;
+        });
+        
 
         $self->pack_start($self->{box},1,$self->{readonly},0);
 
