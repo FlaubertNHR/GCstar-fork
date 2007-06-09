@@ -470,11 +470,11 @@ use strict;
 
     sub setOptions
     {
-        my ($self, $options, $splash) = @_;
+        my ($self, $options) = @_;
 
         $self->{options} = $options;
 
-        return $self->load($options->file, $splash, 0);
+        #return $self->load($options->file, $splash, 0);
     }
 
     sub markToBeRemoved
@@ -680,7 +680,7 @@ use strict;
 
         $self->reloadList($splash, $fullProgress) unless $noReload;
                 
-        $self->{parent}->refreshFilters;
+#        $self->{parent}->refreshFilters;
 
         if ($ENV{GCS_PROFILING} > 0)
         {

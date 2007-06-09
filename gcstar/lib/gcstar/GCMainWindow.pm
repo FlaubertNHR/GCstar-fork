@@ -728,8 +728,12 @@ use Gtk2;
         $self->{openingFile} = 1;
         my $previousFile = $self->{options}->file;
         $self->setFile($filename);
+        my $previousModel = $self->{model}->getName;
         if ($self->{items}->load($filename, $self, 1))
         {
+            $self->{filterSearch}->clear if $previousModel ne $self->{model}->getName;
+            $self->refreshFilters;
+            $self->allItems;
             $self->addFileHistory($filename);
             $self->{options}->save;
             $self->selectFirst;
@@ -1934,7 +1938,7 @@ use Gtk2;
         my ($self, $init) = @_;
         my $view = $self->{options}->view;
         my $columns = $self->{options}->columns;
-        
+
         $self->{pane}->remove($self->{itemsView}) if $self->{pane} && $self->{itemsView};
         $self->{itemsView}->destroy if $self->{itemsView};
 
@@ -2686,8 +2690,11 @@ use Gtk2;
         my $self = shift;
         my $splash = shift;
 
-        if ($self->{items}->setOptions($self->{options}, $splash))
+        $self->{items}->setOptions($self->{options});
+        #if ($self->{items}->setOptions($self->{options}, $splash))
+        if ($self->{items}->load($self->{options}->file, $splash, 0))
         {
+            $self->refreshFilters;
             $self->refreshTitle;
             $self->{menubar}->setLock($self->{items}->getLock);
     
