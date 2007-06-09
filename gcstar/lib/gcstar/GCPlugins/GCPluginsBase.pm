@@ -40,6 +40,7 @@ use utf8;
         my $self  = $class->SUPER::new();
 
         $ua->agent('Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0');
+        $self->{ua} = $ua;
         
         $self->{itemIdx} = -1;
         $self->{itemsList} = ();
@@ -84,11 +85,6 @@ use utf8;
             if $self->decodeEntitiesWanted;
         $self->{inside} = undef;
         $self->parse($html);
-        
-#        for my $i(0..$self->{itemIdx})
-#        {
-#            $self->{itemsList}->[$i]->{title} = $self->convertCharset($self->{itemsList}->[$i]->{title});
-#        }
     }
     
     sub loadPage
@@ -99,10 +95,12 @@ use utf8;
         if ($post)
         {
             $response = $ua->post($url, $post);
+            #$response = $self->{ua}->post($url, $post);
         }
         else
         {
             $response = $ua->get($url);
+            #$response = $self->{ua}->get($url);
         }
         my $result;
         eval {
@@ -187,14 +185,6 @@ use utf8;
                     unless $self->getCharset eq 'UTF-8';
             };
         }
-
-        # FIXME: Without this, there are some problems on Mandrake
-        #use Encode 'decode_utf8';
-        #if (decode_utf8($result))
-        #{
-        #    $result = decode_utf8($result);
-        #}
-        
         return $result;
     }
     
@@ -261,13 +251,13 @@ use utf8;
 		my ($self, $proxy) = @_;
 		
 		$self->{proxy} = $proxy;
-		#$ua->proxy(['http'], $proxy);
     }
     
     sub checkProxy
     {
         my $self = shift;
         $ua->proxy(['http'], $self->{proxy});
+        #$self->{ua}->proxy(['http'], $self->{proxy});
     }
     
 }
