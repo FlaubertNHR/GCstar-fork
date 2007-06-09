@@ -54,7 +54,7 @@ name="GCbooks">
 		<field value="edition" group="Details" init="" label="Edition" type="short text" imported="true" />
 		<field value="format" group="Details" init="" label="Format" type="history text" imported="true" />
 		<field value="genre" group="Main" history="true" init="" label="Genre" type="single list" imported="true" />
-		<field value="description" group="Main" init="" label="Booksdescription" type="long text" imported="true" />
+		<field value="description" group="Main" init="" label="Bookdescription" type="long text" imported="true" />
 		<field value="pages" group="Main" init="" label="Pages" type="number" imported="true" />
 		<field value="web" group="Main" init="" label="Url" type="button" format="url" imported="true" />
 		<field value="read" group="Details" init="" label="Read" type="yesno" />
