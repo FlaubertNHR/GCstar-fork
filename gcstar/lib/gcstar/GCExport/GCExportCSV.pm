@@ -87,7 +87,12 @@ use GCExport::GCExportBase;
     {
         return 1;
     }
-    
+
+    sub wantsSort
+    {
+        return 1;
+    }
+
     sub preProcess
     {
         my $self =  shift;
