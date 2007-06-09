@@ -69,7 +69,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "img")
             {
-                print "Comparing ",$attr->{title}," with ",$self->{curInfo}->{title},"\n";
                 if ((
                      ($self->{inside}->{a}) && 
                      (($self->{currentHref} =~ m/photogallery/) || ($self->{currentHref} =~ m/posters/)) &&

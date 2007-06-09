@@ -234,8 +234,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             $html =~ s|<a CLASS="blackNUL"[^>]*>([^<]*)</a>|$1|gi;
             $html =~ s|<FONT COLOR="white">i</FONT>||gi;
             $html =~ s/<IMG SRC="img\/design\/pix.gif" WIDTH=2 HEIGHT=5>//g;
-            
-            print "Parsing $html\n";
         }
 
         return $html;

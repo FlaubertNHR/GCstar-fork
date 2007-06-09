@@ -174,7 +174,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif ($self->{isOrig})
                 {
                     $self->{curInfo}->{original} = $origtext;
-                    print "Saving $origtext\n";
                     $self->{isOrig} = 0;
                 }
                 elsif ($self->{isYear})
