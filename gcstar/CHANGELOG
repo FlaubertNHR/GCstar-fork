@@ -32,6 +32,8 @@
 	* When creating a new collection, user can import an
 	  existing collection.
 
+	* Delete key removes current item in multiple lists.
+
 	* When opening window to perform searches, the first
 	  field has focus.
 
@@ -53,11 +55,16 @@
 
 	* Bug fixed in read only mode when data contains some
 	  HTML tags.
-	
+
 	* Bug fixed with the title of the window when using
 	  "Tonight" feature.
 
-	* Updated bug report URL in man page.
+	* When opening a collection of a type different than the
+	  current one, if a filter was present, nothing was
+	  displayed.
+
+	* Updated bug report URL in man page and when using
+	  -h or --help on command line.
 	
 	* Reduced time for startup and to load a collection
 	
