@@ -29,6 +29,11 @@
 	* It's possible to select a field for sorting when
 	  exporting (if applicable).
 	
+	* Added a field to collections of video games: Executable.
+	  This field could contain the path to a program that
+	  could be launched directly from a Play button in
+	  GCstar's toolbar.
+	
 	* When creating a new collection, user can import an
 	  existing collection.
 
