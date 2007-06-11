@@ -306,9 +306,12 @@ use GCBackend::GCBackendXmlCommon;
                 #{
                 #    push @{$histories{$_}}, $newItem->{$_};
                 #}
-                foreach (@{$globalModelLoader->{model}->{fieldsHistory}})
+                if ($globalModelLoader->{panel})
                 {
-                    $globalModelLoader->{panel}->{$_}->addHistory($newItem->{$_}, 1);
+                    foreach (@{$globalModelLoader->{model}->{fieldsHistory}})
+                    {
+                        $globalModelLoader->{panel}->{$_}->addHistory($newItem->{$_}, 1);
+                    }
                 }
             }
             foreach (@{$globalModelLoader->{model}->{fieldsNotNull}})

@@ -757,12 +757,15 @@ use strict;
         $self->removeMarkedPictures;
 
         # We re-generate histories to give it to backend
-        my %histories;
-        for my $hfield(@{$self->{model}->{fieldsHistory}})
+        if ($self->{panel})
         {
-            $histories{$hfield} = $self->{panel}->{$hfield}->getValues;
+            my %histories;
+            for my $hfield(@{$self->{model}->{fieldsHistory}})
+            {
+                $histories{$hfield} = $self->{panel}->{$hfield}->getValues;
+            }
+            $self->{backend}->setHistories(\%histories);
         }
-        $self->{backend}->setHistories(\%histories);
         $self->{backend}->setParameters($self->{options}->file);
 
         my $result = $self->{backend}->save($self->{itemArray},

@@ -52,10 +52,6 @@ use strict;
         $self->{parent}->setModel($model);
     }
 
-    sub refreshFilters
-    {
-    }
-    
     sub transformTitle
     {
         my ($self, $title) = @_;
@@ -118,12 +114,17 @@ use strict;
         return GCUtils::pathToUnix(File::Spec->abs2rel($path,$dir));
     }
     
-    sub endProgress
+    sub preloadModel
     {
+        my ($self, $model) = @_;
+        # Preload the model into the factory cache
+        $self->{model} = $self->{modelsFactory}->getModel($model);
     }
-    
-    sub removeUpdatedMark
+
+    sub AUTOLOAD
     {
+        our $AUTOLOAD;
+        (my $name = $AUTOLOAD) =~ s/.*?::(.*)/$1/;
     }
 }
 
@@ -151,8 +152,10 @@ use strict;
         $self->{lang} = $GCLang::langs{$options->lang};
         $self->{parent} = new GCPseudoFrame($self, $options, $self->{lang});
 
-        $self->{modelFactory} = new GCModelsCache($self->{parent});
-        $self->{model} = $self->{modelFactory}->getModel($model);
+        $self->{modelsFactory} = new GCModelsCache($self->{parent});
+        $self->{model} = $self->{modelsFactory}->getModel($model);
+        $self->{parent}->{model} = $self->{model};
+        $self->{parent}->{modelsFactory} = $self->{modelsFactory};
 
         $self->{plugin} = $pluginsMap{$model}->{$plugin};
 
@@ -222,7 +225,7 @@ use strict;
     sub setModel
     {
         my ($self, $model) = @_;
-        $self->{model} = $self->{modelFactory}->getModel($model);
+        $self->{model} = $self->{modelsFactory}->getModel($model);
         $self->{exporter}->setModel($self->{model})
             if $self->{exporter};
         $self->{importer}->setModel($self->{model})
@@ -275,6 +278,8 @@ use strict;
         my $previousFile = $self->{data}->{options}->file;
         $self->{data}->{options}->file($self->{file});
         $self->{data}->{model} = $self->{model};
+        $self->{data}->{backend} = new GCBackend::GCBeXmlParser($self->{parent})
+            if ! $self->{data}->{backend};
         $self->{data}->save;
         $self->{data}->{options}->file($previousFile);
         open IN, $self->{file};
