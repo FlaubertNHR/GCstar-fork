@@ -1,5 +1,5 @@
 {
-    package GCLang::EN::GCModels::GCwines;
+    package GCLang::IT::GCModels::GCwines;
 
     use utf8;
 
