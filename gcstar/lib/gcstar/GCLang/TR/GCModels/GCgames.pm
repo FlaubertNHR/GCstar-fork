@@ -49,6 +49,7 @@
         Manual => 'Instructions manual',
         Rating => 'Puan',
         Completion => 'Tamamlanma (%)',
+        Executable => 'Executable',
         Description => 'Bilgi',
         Codes => 'Kodlar',
         Code => 'Kod',

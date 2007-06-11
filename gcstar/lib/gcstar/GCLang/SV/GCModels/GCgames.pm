@@ -49,6 +49,7 @@
         Manual => 'Instruktionsmanual',
         Rating => 'Betyg',
         Completion => 'Fullständighet (%)',
+        Executable => 'Executable',
         Description => 'Beskrivning',
         Codes => 'Koder',
         Code => 'Kod',

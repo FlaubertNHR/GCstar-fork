@@ -49,6 +49,7 @@
         Manual => 'Bedienungsanleitung',
         Rating => 'Bewertung',
         Completion => 'Durchgespielt (%)',
+        Executable => 'Executable',
         Description => 'Beschreibung',
         Codes => 'Cheats',
         Code => 'Cheatcode',

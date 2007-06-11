@@ -49,6 +49,7 @@
         Manual => 'Instructions manual',
         Rating => 'Рейтинг',
         Completion => 'Пройдено (%)',
+        Executable => 'Executable',
         Description => 'Описание',
         Codes => 'Коды',
         Code => 'Код',

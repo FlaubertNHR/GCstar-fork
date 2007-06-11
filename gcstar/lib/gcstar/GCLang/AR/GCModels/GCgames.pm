@@ -61,6 +61,7 @@
         Manual => 'دليل الإستخدام',
         Rating => 'التقييم',
         Completion => 'الإكمال (%)',
+        Executable => 'Executable',
         Description => 'الوصف',
         Codes => 'شيفرات',
         Code => 'شيفرة',

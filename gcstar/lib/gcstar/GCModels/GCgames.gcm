@@ -17,6 +17,7 @@ name="GCgames">
 			<title>name</title>
 			<cover>boxpic</cover>
 			<url>web</url>
+			<play>executable</play>
 			<search>
 				<field>ean</field>
 				<field>name</field>
@@ -164,6 +165,13 @@ name="GCgames">
 				init=""
 				group="details"
 				imported="false"/>
+		<field value="executable"
+				type="file"
+				format="program"
+				label="Executable"
+				init=""
+				group="details"
+				imported="false"/>
 		<field value="screenshot1"
 				type="image"
 				label="Screenshot1"
@@ -260,17 +268,19 @@ name="GCgames">
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="5" cols="4">
+					<item type="table" rows="6" cols="4">
 						<item type="value" for="case" row="0" col="0" colspan="2"/>
 						<item type="value" for="manual" row="0" col="2" colspan="2"/>
-						<item type="label" for="added" row="1" col="0"/>
-						<item type="value" for="added" row="1" col="1"/>
-						<item type="label" for="rating" row="2" col="0"/>
-						<item type="value" for="rating" row="2" col="1"/>
-						<item type="label" for="completion" row="3" col="0"/>
-						<item type="value" for="completion" row="3" col="1"/>
-						<item type="label" for="location" row="4" col="0"/>
-						<item type="value" for="location" row="4" col="1"/>
+						<item type="label" for="executable" row="1" col="0"/>
+						<item type="value" for="executable" row="1" col="1" colspan="3"/>
+						<item type="label" for="added" row="2" col="0"/>
+						<item type="value" for="added" row="2" col="1"/>
+						<item type="label" for="rating" row="3" col="0"/>
+						<item type="value" for="rating" row="3" col="1"/>
+						<item type="label" for="completion" row="4" col="0"/>
+						<item type="value" for="completion" row="4" col="1"/>
+						<item type="label" for="location" row="5" col="0"/>
+						<item type="value" for="location" row="5" col="1"/>
 					</item>
 					<item type="table" rows="4" cols="2" expand="true">
 						<item type="label" label="Screenshots" row="0" col="0" colspan="2"/>

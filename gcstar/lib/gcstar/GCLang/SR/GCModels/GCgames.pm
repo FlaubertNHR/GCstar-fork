@@ -49,6 +49,7 @@
         Manual => 'Instructions manual',
         Rating => 'Rating',
         Completion => 'Completion (%)',
+        Executable => 'Executable',
         Description => 'Description',
         Codes => 'Codes',
         Code => 'Code',

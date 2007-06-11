@@ -56,6 +56,7 @@
         Manual => 'Manuale d\'istruzioni',
         Rating => 'Valutazione',
         Completion => 'Completato (%)',
+        Executable => 'Executable',
         Description => 'Descrizione',
         Codes => 'Codici',
         Code => 'Codice',

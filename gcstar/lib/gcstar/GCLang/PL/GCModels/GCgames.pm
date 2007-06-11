@@ -49,6 +49,7 @@
         Manual => 'Podręcznik',
         Rating => 'Ocena',
         Completion => 'Zaawansowanie (%)',
+        Executable => 'Executable',
         Description => 'Opis',
         Codes => 'Kody',
         Code => 'Kod',

@@ -49,6 +49,7 @@
         Manual => 'Manuál',
         Rating => 'Hodnocení',
         Completion => 'Dokončeno (%)',
+        Executable => 'Executable',
         Description => 'Popis',
         Codes => 'Cheaty',
         Code => 'Cheat',

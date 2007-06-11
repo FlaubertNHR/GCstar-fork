@@ -49,6 +49,7 @@
         Manual => 'Notice',
         Rating => 'Note',
         Completion => 'Avancement (%)',
+        Executable => 'Executable',
         Description => 'Description',
         Codes => 'Codes',
         Code => 'Code',
