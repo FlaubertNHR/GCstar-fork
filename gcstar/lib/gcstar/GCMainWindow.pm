@@ -1498,6 +1498,9 @@ use Gtk2;
 
         $self->getDialog('Borrowers')->show;
         $self->checkBorrowers;
+        # Some models could use the borrower as a filter
+        # TODO only refresh filters when needed (see previous line)
+        $self->refreshFilters;
     }
 
 #    sub genresConversion
