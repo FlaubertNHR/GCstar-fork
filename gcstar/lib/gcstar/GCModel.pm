@@ -55,7 +55,6 @@ our $initDefault = 'DefaultNewItem';
         my $self = shift;
         my $xs = XML::Simple->new;
         return if ! $self->{xmlString};
-        
         $self->{collection} = $xs->XMLin($self->{xmlString},
                                          ForceArray => ['item', 'values', 'filter', 'panel', 'group', 'field'],
                                          KeyAttr => {'group' => '',
@@ -77,6 +76,7 @@ our $initDefault = 'DefaultNewItem';
         $self->{resultsFields} = $self->{collection}->{options}->{fields}->{results}->{field};
         $self->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/'.$self->{options}->{defaults}->{image};
         $self->{random} = $self->{collection}->{random}->{filter};
+
         if (exists $self->{collection}->{lang})
         {
             my $lang = $self->{collection}->{lang};
@@ -85,6 +85,7 @@ our $initDefault = 'DefaultNewItem';
             eval "%tmpLang = %GCLang::".$self->{parent}->{options}->lang."::GCModels::".$lang."::lang";
             $self->{lang} = \%tmpLang;
         }
+        
         $self->loadPreferences;
         #$self->checkMaster;
         $self->addDefaultFields;
@@ -1005,7 +1006,7 @@ our $initDefault = 'DefaultNewItem';
         bless $self, $class;
         $self->{isInline} = 0;
         $self->load($file);
-        GCPlugins::loadPlugins($self->getName) if !$isPersonal;
+        GCPlugins::loadPlugins($self->getName) if !$isPersonal && !$ENV{GCS_PROFILING};
         return $self;
     }
 
