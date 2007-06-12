@@ -89,7 +89,7 @@ use GCExport::GCExportBase;
         my $collectionType;
         if ($self->{model}->isPersonal)
         {
-            $xmlModel = $self->{model}->toString($GCData::inlineCollectionTag);
+            $xmlModel = $self->{model}->toString('collectionInlineDescription');
             $xmlPreferences = $self->{model}->{preferences}->toXmlString;
             $collectionType = 'inline';
         }

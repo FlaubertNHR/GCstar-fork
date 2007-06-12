@@ -96,8 +96,9 @@ use strict;
            ($panelId != $previousId))
         {
 		  $info->{$idField} = $self->{panel}->$idField;
-		  $self->{loaded}->{maxId} = $panelId if ($panelId > $self->{loaded}->{maxId});
-		  $self->findMaxId if $previousId == $self->{loaded}->{maxId};
+		  $self->{loaded}->{information}->{maxId} = $panelId
+		      if ($panelId > $self->{loaded}->{information}->{maxId});
+		  $self->findMaxId if $previousId == $self->{loaded}->{information}->{maxId};
 		  $self->{currentId} = $panelId;
 		  $self->{toBeDisplayed}->{$panelId} = 1;
 		  $self->{toBeDisplayed}->{$previousId} = 0;
@@ -407,8 +408,8 @@ use strict;
         my $nbItems = scalar @{$self->{itemArray}};
 #        $self->{panel}->show if ! $nbItems;
 
-        $self->{loaded}->{maxId}++;        
-        my $currentId = $self->{loaded}->{maxId};
+        $self->{loaded}->{information}->{maxId}++;        
+        my $currentId = $self->{loaded}->{information}->{maxId};
         $self->{itemArray}->[$nbItems]->{$self->{model}->{commonFields}->{id}} = $currentId;
         
         for my $field (@{$self->{model}->{fieldsNames}})
@@ -421,7 +422,7 @@ use strict;
             $self->{itemArray}->[$nbItems]->{$field} = $info->{$field};
         }
 
-        $self->{currentId} = $self->{loaded}->{maxId};
+        $self->{currentId} = $self->{loaded}->{information}->{maxId};
 #        $self->{toBeDisplayed}->{$self->{currentId}} = 1;
 
         $self->{parent}->{itemsView}->addItem($self->{itemArray}->[$nbItems]);
@@ -446,15 +447,15 @@ use strict;
         my $id;
         if ($generateId)
         {
-            $self->{loaded}->{maxId}++;
-            $id = $self->{loaded}->{maxId};
+            $self->{loaded}->{information}->{maxId}++;
+            $id = $self->{loaded}->{information}->{maxId};
             $self->{itemArray}->[$nbItems]->{$self->{model}->{commonFields}->{id}} = $id;
         }
         else
         {
             $id = $info->{$self->{model}->{commonFields}->{id}};
-            $self->{loaded}->{maxId} = $id
-                if $self->{loaded}->{maxId} < $id;
+            $self->{loaded}->{information}->{maxId} = $id
+                if $self->{loaded}->{information}->{maxId} < $id;
         }
         for my $field (@{$self->{model}->{fieldsNames}}) 
         {
@@ -549,11 +550,11 @@ use strict;
     {
         my $self = shift;
 
-        $self->{loaded}->{maxId} = -1;
+        $self->{loaded}->{information}->{maxId} = -1;
         foreach (@{$self->{itemArray}})
         {
-            $self->{loaded}->{maxId} = $_->{$self->{model}->{commonFields}->{id}}
-                if $_->{$self->{model}->{commonFields}->{id}} > $self->{loaded}->{maxId};
+            $self->{loaded}->{information}->{maxId} = $_->{$self->{model}->{commonFields}->{id}}
+                if $_->{$self->{model}->{commonFields}->{id}} > $self->{loaded}->{information}->{maxId};
         }
     }
     

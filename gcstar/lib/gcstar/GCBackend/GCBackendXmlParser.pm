@@ -39,6 +39,7 @@ use GCBackend::GCBackendXmlCommon;
     my %information;
     my %histories;
     my $maxId;
+    my $savedMaxId;
     my $historyInline;
 
     sub load
@@ -54,6 +55,7 @@ use GCBackend::GCBackendXmlCommon;
         %information = ();
         %histories = ();
         $maxId = 0;
+        $savedMaxId = 0;
 
         $globalInstance = $self;
         $globalSplash = $splash;
@@ -76,6 +78,9 @@ use GCBackend::GCBackendXmlCommon;
         # Compact histories. We didn't filtered previously for performances issues
         #GCUtils::compactHistories(\%histories);
 
+        $information{maxId} = $maxId
+            if ! exists $information{maxId};
+
         # gotHistory:
         #  0: Nothing done
         #  1: Returning history
@@ -87,7 +92,6 @@ use GCBackend::GCBackendXmlCommon;
             information => \%information,
             histories => \%histories,
             gotHistory => (1 + ($historyInline ? 0 : 1)),   # We always have an initalized history with this BE.
-            maxId => $maxId,
         };
         return $self->{loaded};
     }
@@ -135,7 +139,7 @@ use GCBackend::GCBackendXmlCommon;
 #        $inHistories = 0;
 #        $historyField = '';
 #        $historyCap = 0;
-#        $historyInline = 0;
+        $historyInline = 0;
     }
     
     sub EndDocument
@@ -172,6 +176,7 @@ use GCBackend::GCBackendXmlCommon;
         elsif ($isInfo)
         {
             $currentTag = $_[1];
+            $savedMaxId = 1 if $currentTag eq 'maxId';
         }
         else
         {
@@ -193,19 +198,19 @@ use GCBackend::GCBackendXmlCommon;
             {
                 $isInfo = 1;
             }
-            elsif ($tag eq $GCBackend::GCBackendXmlCommon::inlineCollectionTag)
+            elsif ($tag eq 'collectionInlineDescription')
             {
                 $modCap = 1;
                 $anyCap = 1;
                 $inlineModel = '<collection'.hashToXMLString(%attrs).">\n";
             }
-            elsif ($tag eq $GCBackend::GCBackendXmlCommon::inlinePreferencesTag)
+            elsif ($tag eq 'collectionInlinePreferences')
             {
                 $prefCap = 1;
                 $anyCap = 1;
                 $inlinePreferences = '<preferences'.hashToXMLString(%attrs).">\n";
             }
-            elsif ($tag eq $GCBackend::GCBackendXmlCommon::collectionTag)
+            elsif ($tag eq 'collection')
             {
                 $globalSplash->setItemsTotal($attrs{items})
                     if $globalSplash;
@@ -255,11 +260,11 @@ use GCBackend::GCBackendXmlCommon;
         {
             if ($modCap)
             {
-                if ($_[1] eq $GCBackend::GCBackendXmlCommon::inlineCollectionTag)
+                if ($_[1] eq 'collectionInlineDescription')
                 {
                     $anyCap = $prefCap;
                     $modCap = 0;
-                    $inlineModel .= '</'.$GCBackend::GCBackendXmlCommon::collectionTag.'>';
+                    $inlineModel .= '</collection>';
                     if ($inlinePreferences)
                     {
                         $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
@@ -276,11 +281,11 @@ use GCBackend::GCBackendXmlCommon;
             }
             else
             {
-                if ($_[1] eq $GCBackend::GCBackendXmlCommon::inlinePreferencesTag)
+                if ($_[1] eq 'collectionInlinePreferences')
                 {
                     $anyCap = $modCap;
                     $prefCap = 0;
-                    $inlinePreferences .= '</'.$GCBackend::GCBackendXmlCommon::preferencesTag.'>';
+                    $inlinePreferences .= '</preferences>';
                     if ($inlineModel)
                     {
                         $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
@@ -300,8 +305,9 @@ use GCBackend::GCBackendXmlCommon;
         {
             push @data, $newItem;
             $currentCount++;
-            if (!$historyInline)
-            {
+#           SAVED HISTORIES DEACTIVATED
+#            if (!$historyInline)
+#            {
                 #foreach (@{$globalModelLoader->{model}->{fieldsHistory}})
                 #{
                 #    push @{$histories{$_}}, $newItem->{$_};
@@ -313,15 +319,18 @@ use GCBackend::GCBackendXmlCommon;
                         $globalModelLoader->{panel}->{$_}->addHistory($newItem->{$_}, 1);
                     }
                 }
-            }
+#            }
             foreach (@{$globalModelLoader->{model}->{fieldsNotNull}})
             {
                 $newItem->{$_} = $globalModelLoader->{model}->{fieldsInfo}->{$_}->{init} if ! $newItem->{$_};
             }
             
-            my $id = $newItem->{$globalModelLoader->{model}->{commonFields}->{id}};
-            $maxId = $id
-                if $id > $maxId;
+            if (!$savedMaxId)
+            {
+                my $id = $newItem->{$globalModelLoader->{model}->{commonFields}->{id}};
+                $maxId = $id
+                    if $id > $maxId;
+            }
 
             $globalSplash->setProgressForItemsLoad($currentCount)
                 if $globalSplash;

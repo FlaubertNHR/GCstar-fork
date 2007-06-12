@@ -25,11 +25,6 @@ package GCBackend::GCBackendXmlCommon;
 use strict;
 use utf8;
 
-our $collectionTag = 'collection';
-our $inlineCollectionTag = 'collectionInlineDescription';
-our $preferencesTag = 'preferences';
-our $inlinePreferencesTag = 'collectionInlinePreferences';
-
 {
     package GCBackend::GCBeXmlBase;
     
@@ -123,7 +118,7 @@ our $inlinePreferencesTag = 'collectionInlinePreferences';
         my $collectionType;
         if ($self->{modelLoader}->{model}->{isInline})
         {
-            $xmlModel = $self->{modelLoader}->{model}->toString($inlineCollectionTag, 1);
+            $xmlModel = $self->{modelLoader}->{model}->toString('collectionInlineDescription', 1);
             $xmlPreferences = $self->{modelLoader}->{model}->{preferences}->toXmlString;
             $collectionType = 'inline';
         }
