@@ -1,4 +1,4 @@
-coripackage GCPlugins::GCfilms::GCMoviecovers;
+package GCPlugins::GCfilms::GCMoviecovers;
 
 ###################################################
 #
