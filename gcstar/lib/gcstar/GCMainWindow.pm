@@ -1286,7 +1286,7 @@ use Gtk2;
         {
             $self->{ModelsDialog} = new GCModelsDialog($self,
                                                        $self->{modelsFactory},
-                                                       1)
+                                                       0)
                 if ! $self->{ModelsDialog};
         }
         else
