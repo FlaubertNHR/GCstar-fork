@@ -169,7 +169,7 @@ my $searchISBN = "";
                   {
                     $origtext =~ s|(.*)\.$|$1|;
                   }
-                $origtext =~ m/([^\/]+)(\/\s+[^;]*)?(;\s*.*(tł|przeł)\..*)?$/;
+                $origtext =~ m/([^\/]+)(\/\s+[^;]*)?(;\s*.*(tł|przeł|przekł)\..*)?$/;
 #                $origtext =~ m|([^/]+)(/\s[^;]+)?(;.*)?$|;
                 $ti = $1;
                 $au = $2;
@@ -178,14 +178,16 @@ my $searchISBN = "";
                 $ti =~ s|\s*$||;
                 $self->{curInfo}->{title} = $ti;
                 $self->{isTitle} = 0;
-                $au =~ s|^(/ )?([^;]*)(\s*;\s*)?$|$2|;
+                $au =~ s|^(.*)il\..*$|$1|;
+                $au =~ s/(\/|tekst)//g;
                 $au =~ s| i |,|g;
                 $au =~ s|, |,|g;
                 $au =~ s|^\s*||;
                 $au =~ s|\s*$||;
                 $self->{curInfo}->{authors} = $au;
                 $self->{isAuthor} = 0;
-                $tr =~ s/;\s*.*(tł|przeł)\. (\[.*\] )?(.*)\.?$/$3/;
+                $tr =~ s|[\[\]]||g;
+                $tr =~ s/;\s*.*(tł|przeł|przekł)\. (\[.*\] )?(.*)\.?$/$3/;
                 $tr =~ s|(z \w+\. )?(.*)|$2|;
                 $self->{curInfo}->{translator} = $tr;
                 $self->{isTranslator} = 0;
@@ -193,12 +195,14 @@ my $searchISBN = "";
             if (($self->{isPublisher} == 1) && ($self->{isPublication} == 1))
               {
                 my ($pu, $pd);
-                $origtext =~ m|(.*)\s:\s(.*),\s([^\.]*)|;
+                $origtext =~ m|(.*)\s:\s(.*),\s(.*)|;
                 $pu = $2;
                 $pd = $3;
                 $pu =~ s|([^"]*")?([^"]*)"?|$2|;
+                $pu =~ s|[\[\]]||g;
                 $self->{curInfo}->{publisher} = $pu;
                 $self->{isPublisher} = 0;
+                $pd =~ s|[^\d]||g;
                 $self->{curInfo}->{publication} = $pd;
                 $self->{isPublication} = 0;
               }
@@ -234,6 +238,8 @@ my $searchISBN = "";
                 }
               if ($self->{isEdition} eq '1')
                 {
+                  $origtext =~ s|[\[\]]||g;
+                  $origtext =~ s|(.*)\.{1}$|$1|;
                   $self->{curInfo}->{edition} = $origtext;
                   $self->{isEdition} = 0;
                 }
