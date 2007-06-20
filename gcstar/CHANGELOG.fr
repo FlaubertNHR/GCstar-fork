@@ -35,9 +35,6 @@
 	  programme qui peut être lancé directement depuis la
 	  barre d'outils de GCstar.
 
-	* Lors de la création d'une nouvelle collection,
-	  l'utilisateur peut importer une collection existante.
-
 	* La touche Supprimer enlève l'élément courant des
 	  listes multiples.
 
