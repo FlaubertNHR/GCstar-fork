@@ -237,7 +237,8 @@ use strict;
         my @results = ();
         foreach (@{$self->{itemArray}})
         {
-            if ($self->{toBeDisplayed}->{$_->{$self->{model}->{commonFields}->{id}}})
+            #if ($self->{toBeDisplayed}->{$_->{$self->{model}->{commonFields}->{id}}})
+            if ($self->{parent}->{filterSearch}->test($_))
             {
                 push @results, $_;
             }
