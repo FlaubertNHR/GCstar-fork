@@ -228,10 +228,11 @@ use GCExportImport;
             my $sorter = $self->{options}->{sorter};
             sub compare
             {
+                use locale;
                 return 
-                    $self->{options}->{originalList}->transformValue($a->{$sorter}, $sorter)
+                    uc $self->{options}->{originalList}->transformValue($a->{$sorter}, $sorter)
                     cmp
-                    $self->{options}->{originalList}->transformValue($b->{$sorter}, $sorter);
+                    uc $self->{options}->{originalList}->transformValue($b->{$sorter}, $sorter);
                 return $a->{$sorter} cmp $b->{$sorter};
             }
             @tmpArray = sort compare @tmpArray;
