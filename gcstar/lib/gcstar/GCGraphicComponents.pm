@@ -765,7 +765,9 @@ use strict;
         my $self = shift;
         
         my ($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = localtime(time);
-        return $mday.'/'.($mon+1).'/'.(1900+$year);
+        return (($mday < 10) ? '0' : '') .$mday
+          .'/'.(($mon < 10) ? '0' : '') .($mon+1)
+          .'/'.(1900+$year);
     }
     
     sub getValue
@@ -780,7 +782,11 @@ use strict;
     {
         my ($self, $text) = @_;
         $text = GCPreProcess::restoreDate($text) if $self->{reverseDate};
-        $text = $self->getCurrentDate if $text eq 'current';
+        if ($text eq 'current')
+        {
+            $text = $self->getCurrentDate;
+            $self->{hasChanged} = 1;
+        }
         $self->{entry}->set_text($text);
     }
     
