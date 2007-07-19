@@ -521,7 +521,7 @@ use GCUtils;
         my $hbox = new Gtk2::HBox(0,0);
         
         $self->{items} = new Gtk2::SimpleList(
-                $parent->{model}->getDisplayedText('Items') => "text",
+                $parent->{model}->getDisplayedItems => "text",
                 $parent->{lang}->{PanelBorrower} => "text",
                 $parent->{lang}->{BorrowedDate} => "text");
 

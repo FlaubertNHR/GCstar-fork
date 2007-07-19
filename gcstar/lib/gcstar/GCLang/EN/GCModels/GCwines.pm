@@ -13,7 +13,9 @@
     our %lang = (
     
         CollectionDescription => 'Wines collection',
-        Items => 'Wines',
+        Items => {0 => 'Wine',
+                  1 => 'Wine',
+                  X => 'Wines'},
         NewItem => 'New wine',
     
         Name => 'Name',

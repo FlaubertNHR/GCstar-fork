@@ -362,7 +362,7 @@ use GCExport::GCExportBase;
         $self->{total} = $total;
         $result =~ s/\$\$PAGETITLE\$\$/$self->{options}->{title}/g;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
-        $result =~ s/\$\$ITEMS\$\$/$self->{model}->getDisplayedText('Items')/eg;
+        $result =~ s/\$\$ITEMS\$\$/$self->{model}->getDisplayedItems/eg;
 
         #Search form
         $result =~ s/\$\$FORM_INPUT\$\$/$self->getLang->{InputTitle}/eg;

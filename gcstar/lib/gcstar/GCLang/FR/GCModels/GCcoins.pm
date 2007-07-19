@@ -32,7 +32,9 @@
     our %lang = (
     
         CollectionDescription => 'Collection numismatique',
-        Items => 'Pièces',
+        Items => {0 => 'Pièce',
+                  1 => 'Pièce',
+                  X => 'Pièces'},
         NewItem => 'Nouvelle pièce',
 
         Name => 'Nom de la pièce',

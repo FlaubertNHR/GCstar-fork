@@ -1690,24 +1690,7 @@ use Gtk2;
         
         my $number = $self->{itemsView}->getNbItems;
         $number = scalar @{$self->{selectToIdArray}} if $self->{selectToIdArray};
-#        $number ||= 0;
-        my $items = $self->{model}->getDisplayedText('Items');
-        my $status = " $number ";
-        if (ref($items) eq 'HASH')
-        {
-            if (exists $items->{$number})
-            {
-                $status .= $items->{$number};
-            }
-            else
-            {
-                $status .= $items->{X};
-            }
-        }
-        else
-        {
-            $status .= $items;
-        }
+        my $status = " $number ".$self->{model}->getDisplayedItems($number);
         $self->setStatus($status);
     }
 
@@ -1962,7 +1945,7 @@ use Gtk2;
         $self->{pane}->remove($self->{itemsView}) if $self->{pane} && $self->{itemsView};
         $self->{itemsView}->destroy if $self->{itemsView};
 
-        $self->{itemsView} = new GCTextList($self, $self->{model}->getDisplayedText('Items'))
+        $self->{itemsView} = new GCTextList($self, $self->{model}->getDisplayedItems)
             if $view == 0;
         $self->{itemsView} = new GCImageList($self, $columns) if $view == 1;
         $self->{itemsView} = new GCDetailedList($self) if $view == 2;

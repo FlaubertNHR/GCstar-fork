@@ -845,6 +845,23 @@ our $initDefault = 'DefaultNewItem';
         }
     }
 
+    sub getDisplayedItems
+    {
+        my ($self, $number) = @_;
+        $number = 'X' if !defined $number;
+        return 'Items' if !exists $self->{lang}->{Items};
+        my $items = $self->{lang}->{Items};
+        if (ref($items) eq 'HASH')
+        {
+            return $items->{$number} if exists $items->{$number};
+            return $items->{X};
+        }
+        else
+        {
+            return $items;
+        }
+    }
+
     sub getValues
     {
         my ($self, $id) = @_;
