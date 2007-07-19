@@ -32,7 +32,10 @@
     our %lang = (
     
         CollectionDescription => 'Collection de jeux vidéo',
-        Items => 'Jeux',
+        #Items => 'Jeux',
+        Items => {0 => 'Jeu',
+                  1 => 'Jeu',
+                  X => 'Jeux'},
         NewItem => 'Nouveau jeu',
     
         Id => 'Identifiant',

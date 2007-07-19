@@ -1690,7 +1690,24 @@ use Gtk2;
         
         my $number = $self->{itemsView}->getNbItems;
         $number = scalar @{$self->{selectToIdArray}} if $self->{selectToIdArray};
-        my $status = " $number ".$self->{model}->getDisplayedText('Items');
+#        $number ||= 0;
+        my $items = $self->{model}->getDisplayedText('Items');
+        my $status = " $number ";
+        if (ref($items) eq 'HASH')
+        {
+            if (exists $items->{$number})
+            {
+                $status .= $items->{$number};
+            }
+            else
+            {
+                $status .= $items->{X};
+            }
+        }
+        else
+        {
+            $status .= $items;
+        }
         $self->setStatus($status);
     }
 

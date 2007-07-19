@@ -37,6 +37,7 @@ use locale;
         bless ($self, $class);
         $self->{parent} = $parent;
         $self->{preferences} = $parent->{model}->{preferences};
+        $self->{count} = 0;
         return $self;
     }
 
@@ -1323,6 +1324,12 @@ use locale;
                                                    \&sortWithParentFirstNumbers,
                                                    $data);
                 }
+                elsif ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'date')
+                {
+                    $self->{sorter}->set_sort_func($colIdx,
+                                                   \&sortWithParentFirstDate,
+                                                   $data);
+                }
                 else
                 {
                     $self->{sorter}->set_sort_func($colIdx,
@@ -1338,6 +1345,12 @@ use locale;
                     # faster this way
                     $self->{sorter}->set_sort_func($colIdx,
                                                    \&sortNumbers,
+                                                   $data);
+                }
+                elsif ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'date')
+                {
+                    $self->{sorter}->set_sort_func($colIdx,
+                                                   \&sortDate,
                                                    $data);
                 }
                 else
@@ -1485,6 +1498,19 @@ use locale;
                $self->{sortCache}->[$idx2];
     }
 
+    sub sortDate
+    {
+        my ($childModel, $iter1, $iter2, $data) = @_;
+        my ($self, $colId) = @$data;
+        my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
+        my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
+        $self->{sortCache}->[$idx1] ||= GCPreProcess::reverseDate($childModel->get_value($iter1, $colId));
+        $self->{sortCache}->[$idx2] ||= GCPreProcess::reverseDate($childModel->get_value($iter2, $colId));
+        return $self->{sortCache}->[$idx1]
+               cmp
+               $self->{sortCache}->[$idx2];
+    }
+
     sub sortNumbers
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
@@ -1498,7 +1524,6 @@ use locale;
         my ($self, $colId) = @$data;
         my $hasChildren1 = $childModel->iter_has_child($iter1);
         my $hasChildren2 = $childModel->iter_has_child($iter2);
-
 
         if ($hasChildren1 == $hasChildren2)
         {
@@ -1517,6 +1542,42 @@ use locale;
             {
                 $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, $colId));
                 $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, $colId));
+                return $self->{sortCache}->[$idx1]
+                       cmp
+                       $self->{sortCache}->[$idx2];
+            }
+
+        }
+        else
+        {
+            return ($hasChildren1 ? -1 : 1);
+        }
+    }
+
+    sub sortWithParentFirstDate
+    {
+        my ($childModel, $iter1, $iter2, $data) = @_;
+        my ($self, $colId) = @$data;
+        my $hasChildren1 = $childModel->iter_has_child($iter1);
+        my $hasChildren2 = $childModel->iter_has_child($iter2);
+
+        if ($hasChildren1 == $hasChildren2)
+        {
+            my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
+            my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
+            # We only test one of them because we are sure they will be be equal
+            # to -1 or be different from -1 as they have the same number of children
+            if ($idx1 == -1)
+            {
+                # TODO Find a way to use a cache here also
+                return GCPreProcess::reverseDate($childModel->get_value($iter1, $colId))
+                       cmp
+                       GCPreProcess::reverseDate($childModel->get_value($iter2, $colId));
+            }
+            else
+            {
+                $self->{sortCache}->[$idx1] ||= GCPreProcess::reverseDate($childModel->get_value($iter1, $colId));
+                $self->{sortCache}->[$idx2] ||= GCPreProcess::reverseDate($childModel->get_value($iter2, $colId));
                 return $self->{sortCache}->[$idx1]
                        cmp
                        $self->{sortCache}->[$idx2];
@@ -1713,8 +1774,8 @@ use locale;
         $self->{sorter}->set_sort_column_id($self->{fieldToId}->{$field},
                                            $order ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
-        $self->{sortCache} = [];
         $self->{currentSort} = $field;
+#        $self->{sortCache} = [];
     }
 
     sub testIter
@@ -1844,7 +1905,7 @@ use locale;
 
     sub transformValue
     {
-        my ($self, $value, $field, $isGeneratedMaster, $multiAllowed) = @_;
+        my ($self, $value, $field, $isGeneratedMaster, $multiAllowed, $isForSort) = @_;
         
         my $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
 
@@ -1880,6 +1941,17 @@ use locale;
                 {
                    $value = $self->{parent}->transformTitle($value);
                 }
+            }
+        }
+        if ($isForSort)
+        {
+            if ($type eq 'date')
+            {
+                $value = GCPreProcess::reverseDate($value);
+            }
+            else
+            {
+                $value = uc $value;
             }
         }
         return $value;
@@ -2236,11 +2308,10 @@ use locale;
             # We do nothing for generated masters
             return $newIdx;
         }
-        
         my $idx = $self->convertIterToIdx($currentIter);
 
         # Change sort cache
-        $self->{sortCache}->[$idx] = $self->transformValue($new->{$self->{currentSort}}, $self->{currentSort});;
+        $self->{sortCache}->[$idx] = $self->transformValue($new->{$self->{currentSort}}, $self->{currentSort}, 0, 0, 1);
         
         my $previousCollection = $self->transformValue($previous->{$self->{collectionField}}, $self->{collectionField});
         my $newCollection = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
