@@ -1189,9 +1189,11 @@ use locale;
         my $col = 0;
 
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
-        
+
+        $self->{addCount} = 1;
+
         $self->{collectionIndex} = -1;
-        $self->{addCollection} = 0;        
+        $self->{addCollection} = 0;
 
         $self->setGroupingInformation;
 
@@ -2026,10 +2028,24 @@ use locale;
         my ($self, $collection) = @_;
         my $master = $self->{model}->get_iter_first;
         
-        while ($master)
+        # Optimization to avoid testing this on each iteration
+        # TODO Another optimization would be to change the findMaster method itself when creating
+        # the object according to this value
+        if ($self->{addCount} && !$self->{addCollection})
         {
-            return $master if $self->getIterCollection($master) eq $collection;
-            $master = $self->{model}->iter_next($master);
+            while ($master)
+            {
+                return $master if $self->getIterCollection($master) =~ /^\Q$collection\E \(\d+\)$/;
+                $master = $self->{model}->iter_next($master);
+            }
+        }
+        else
+        {
+            while ($master)
+            {
+                return $master if $self->getIterCollection($master) eq $collection;
+                $master = $self->{model}->iter_next($master);
+            }
         }
         return undef;
     }
@@ -2067,6 +2083,9 @@ use locale;
         foreach my $field(@{$self->{fieldsArray}})
         {
             my $value = $self->transformValue($info->{$field}, $field, $info->{isGeneratedMaster});
+            $value .= ' (1)' if $self->{addCount}
+                             && $info->{isGeneratedMaster}
+                             && ($field eq $self->{generatedField});
             push @data, $col, $value;
             $col++;
         }
@@ -2122,6 +2141,13 @@ use locale;
                 $master = $self->findMaster($_);
                 my $childIter = $self->{model}->append($master);
                 $self->{model}->set($childIter, @data);
+                # Update count if needed
+                if ($self->{addCount})
+                {
+                    my $generated = $self->getIterCollection($master);
+                    $self->{model}->set($master, $self->{fieldToId}->{$self->{generatedField}},
+                                        $generated.' ('.$self->{model}->iter_n_children($master).')');
+                }
             }
             else
             {
