@@ -194,8 +194,13 @@ use GCDialogs;
             if ($self->{type} eq 'import');
 
         $module->setModel($self->{parent}->{model});
-        # sorter will only be created for export modules
-        $self->{sorter}->setModel($self->{parent}->{model}) if $self->{sorter};
+        # sorter will only be created for export modules.
+        # It's initialized with the title field
+        if ($self->{sorter})
+        {
+            $self->{sorter}->setModel($self->{parent}->{model});
+            $self->{sorter}->setValue($self->{parent}->{model}->{commonFields}->{title});
+        }
         foreach ($self->{optionsTable}->get_children)
         {
             $self->{optionsTable}->remove($_);
