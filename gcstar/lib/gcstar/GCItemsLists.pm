@@ -1163,6 +1163,8 @@ use locale;
             if ! $self->{preferences}->details;
         $self->{preferences}->groupedFirst(1)
             if ! $self->{preferences}->exists('groupedFirst');
+        $self->{preferences}->addCount(0)
+            if ! $self->{preferences}->exists('addCount');
 
         # Image size
         my $size = $parent->{options}->listImgSize;
@@ -1190,12 +1192,13 @@ use locale;
 
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
 
-        $self->{addCount} = 1;
-
         $self->{collectionIndex} = -1;
         $self->{addCollection} = 0;
 
         $self->setGroupingInformation;
+        # We don't need count if not grouped
+        $self->{addCount} = $self->{groupItems} && $self->{preferences}->addCount;
+        print "ADD : ",$self->{addCount},"\n";
 
         foreach my $field(@tmpArray)
         {
@@ -1834,6 +1837,7 @@ use locale;
         }
 
         $self->{filter}->refilter;
+        $self->refreshCounts if ($self->{addCount});
 
         my $currentIter = $self->getCurrentIter;
         return $self->convertIterToIdx($currentIter)
@@ -1903,6 +1907,24 @@ use locale;
         my $self = shift;
 
         $self->{list}->set_model($self->{sorter});
+        $self->refreshCounts if ($self->{addCount});
+    }
+
+    sub refreshCounts
+    {
+        my $self = shift;
+        $self->{model}->foreach(sub {
+            my ($model, $path, $iter) = @_;
+            if ($model->iter_has_child($iter))
+            {
+                my $nbChildren = $self->{filter}->iter_n_children($self->{filter}->convert_child_iter_to_iter($iter));
+                my $generated = $self->getIterCollection($iter);
+                $model->set($iter,
+                            $self->{fieldToId}->{$self->{generatedField}},
+                            "$generated ($nbChildren)");
+            }
+            return 0;
+        });
     }
 
     sub transformValue
@@ -2083,9 +2105,9 @@ use locale;
         foreach my $field(@{$self->{fieldsArray}})
         {
             my $value = $self->transformValue($info->{$field}, $field, $info->{isGeneratedMaster});
-            $value .= ' (1)' if $self->{addCount}
-                             && $info->{isGeneratedMaster}
-                             && ($field eq $self->{generatedField});
+#            $value .= ' (1)' if $self->{addCount}
+#                             && $info->{isGeneratedMaster}
+#                             && ($field eq $self->{generatedField});
             push @data, $col, $value;
             $col++;
         }
@@ -2142,12 +2164,12 @@ use locale;
                 my $childIter = $self->{model}->append($master);
                 $self->{model}->set($childIter, @data);
                 # Update count if needed
-                if ($self->{addCount})
-                {
-                    my $generated = $self->getIterCollection($master);
-                    $self->{model}->set($master, $self->{fieldToId}->{$self->{generatedField}},
-                                        $generated.' ('.$self->{model}->iter_n_children($master).')');
-                }
+#                if ($self->{addCount})
+#                {
+#                    my $generated = $self->getIterCollection($master);
+#                    $self->{model}->set($master, $self->{fieldToId}->{$self->{generatedField}},
+#                                        $generated.' ('.$self->{model}->iter_n_children($master).')');
+#                }
             }
             else
             {
