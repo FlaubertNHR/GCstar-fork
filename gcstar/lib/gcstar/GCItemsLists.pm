@@ -291,7 +291,7 @@ use locale;
 
     sub addItem
     {
-        my ($self, $info) = @_;
+        my ($self, $info, $immediate) = @_;
         $self->{nextItemIdx}++;
         $self->{count}++;
         my @data = (
@@ -405,6 +405,7 @@ use locale;
     
     sub new
     {
+        print "NEW\n";
         my ($proto, $parent, $columns) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new;
@@ -567,7 +568,9 @@ use locale;
 
     sub setSortOrder
     {
+        GCUtils::printStack(3);
         my ($self, $order) = @_;
+        print "Calling on $self\n";
         $self->{orderSet} = 1;
         $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
                                                 : $self->{preferences}->sortOrder;
@@ -589,7 +592,9 @@ use locale;
         }
         else
         {
-            my %sortCache;
+            # This needs to be shared to avoid closure keeping the same
+            # hash between calls
+            our %sortCache = ();
             sub compare
             {
                 return (
@@ -863,17 +868,53 @@ use locale;
     
     sub addItem
     {
-        my ($self, $info) = @_;
+        my ($self, $info, $immediate) = @_;
 
-        push @{$self->{itemsArray}},
-             {
-                 idx => $self->{count},
-                 title => $info->{$self->{titleField}},
-                 picture => $info->{$self->{coverField}},
-                 borrower => $info->{$self->{borrowerField}},
-                 displayed => 1,
-             };
+        my $item = {
+                     idx => $self->{count},
+                     title => $info->{$self->{titleField}},
+                     picture => $info->{$self->{coverField}},
+                     borrower => $info->{$self->{borrowerField}},
+                     displayed => 1,
+                   };
 
+        if ($immediate)
+        {
+            # TODO Here we need to insert it
+            
+            # First search where it should be inserted
+            my $i = 0;
+            if ($self->{currentOrder} == 1)
+            {
+                foreach my $followingItem(@{$self->{itemsArray}})
+                {
+                    last if ($self->{parent}->transformTitle($followingItem->{title})
+                             gt
+                             $self->{parent}->transformTitle($item->{title}));
+                    $i++;
+                }
+            }
+            else
+            {
+                foreach my $followingItem(@{$self->{itemsArray}})
+                {
+                    last if ($self->{parent}->transformTitle($followingItem->{title})
+                             lt
+                             $self->{parent}->transformTitle($item->{title}));
+                    $i++;
+                }
+            }
+            splice @{$self->{itemsArray}}, $i, 0, $item;
+
+            # This will do the job but it forces a full refresh
+            $self->done;
+        }
+        else
+        {
+            # Here we know it will be sorted after
+            push @{$self->{itemsArray}}, $item;
+        }
+        
         $self->{count}++;
     }
 
@@ -1198,7 +1239,6 @@ use locale;
         $self->setGroupingInformation;
         # We don't need count if not grouped
         $self->{addCount} = $self->{groupItems} && $self->{preferences}->addCount;
-        print "ADD : ",$self->{addCount},"\n";
 
         foreach my $field(@tmpArray)
         {
@@ -2049,25 +2089,11 @@ use locale;
     {
         my ($self, $collection) = @_;
         my $master = $self->{model}->get_iter_first;
-        
-        # Optimization to avoid testing this on each iteration
-        # TODO Another optimization would be to change the findMaster method itself when creating
-        # the object according to this value
-        if ($self->{addCount} && !$self->{addCollection})
+
+        while ($master)
         {
-            while ($master)
-            {
-                return $master if $self->getIterCollection($master) =~ /^\Q$collection\E \(\d+\)$/;
-                $master = $self->{model}->iter_next($master);
-            }
-        }
-        else
-        {
-            while ($master)
-            {
-                return $master if $self->getIterCollection($master) eq $collection;
-                $master = $self->{model}->iter_next($master);
-            }
+            return $master if $self->getIterCollection($master) eq $collection;
+            $master = $self->{model}->iter_next($master);
         }
         return undef;
     }
@@ -2119,7 +2145,7 @@ use locale;
 
     sub addItem
     {
-        my ($self, $info) = @_;
+        my ($self, $info, $immediate) = @_;
 
         $self->{nextItemIdx}++;
         $self->{count}++;

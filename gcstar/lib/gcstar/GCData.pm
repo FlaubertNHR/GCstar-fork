@@ -304,7 +304,7 @@ use strict;
             $currentId = $_->{$idField};
 #            $hasId = ($self->{currentId} eq $currentId);
 
-            $self->{parent}->{itemsView}->addItem($_);               
+            $self->{parent}->{itemsView}->addItem($_, 0);               
 #            if ($hasId)
 #            {
 #			    $self->{currentItem} = $j;
@@ -426,7 +426,7 @@ use strict;
         $self->{currentId} = $self->{loaded}->{information}->{maxId};
 #        $self->{toBeDisplayed}->{$self->{currentId}} = 1;
 
-        $self->{parent}->{itemsView}->addItem($self->{itemArray}->[$nbItems]);
+        $self->{parent}->{itemsView}->addItem($self->{itemArray}->[$nbItems], 1);
 
         $self->{currentItem} = $nbItems;
 
