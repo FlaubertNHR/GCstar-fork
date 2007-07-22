@@ -557,12 +557,6 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{model}->{preferences}->groupBy($self->{groupBy});
         $self->{model}->{preferences}->groupedFirst($self->{groupedFirst});
         
-        if ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
-        {
-            $self->{parent}->{items}->setSerieFields;
-        }
-        
-        
         if (
              ($currentView != $self->{options}->view)
              ||
@@ -1374,6 +1368,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $self = shift;
         
         $self->{imgSizeOption}->setValue($self->{parent}->{listImgSize});
+        $self->{groupByOption}->setValue($self->{parent}->{groupBy});
         $self->{groupedFirst}->setValue($self->{parent}->{groupedFirst});
     }
     
@@ -1382,6 +1377,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $self = shift;
         
         $self->{parent}->{listImgSize} = $self->{imgSizeOption}->getValue;
+        $self->{parent}->{groupBy} =  $self->{groupByOption}->getValue;
         $self->{parent}->{groupedFirst} =  $self->{groupedFirst}->getValue;
     }
     
