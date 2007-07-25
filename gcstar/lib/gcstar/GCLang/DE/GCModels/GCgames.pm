@@ -32,7 +32,9 @@
     our %lang = (
     
         CollectionDescription => 'Computerspiele Sammlung',
-        Items => 'Spiele',
+        Items => {0 => 'Spiel',
+                  1 => 'Spiel',
+                  X => 'Spiele'},
         NewItem => 'Neues Spiel',
     
         Id => 'Id',
@@ -49,7 +51,7 @@
         Manual => 'Bedienungsanleitung',
         Rating => 'Bewertung',
         Completion => 'Durchgespielt (%)',
-        Executable => 'Executable',
+        Executable => 'Startdatei',
         Description => 'Beschreibung',
         Codes => 'Cheats',
         Code => 'Cheatcode',
