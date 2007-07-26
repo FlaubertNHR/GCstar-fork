@@ -856,6 +856,17 @@ our $initDefault = 'DefaultNewItem';
             return $items->{$number} if exists $items->{$number};
             return $items->{X};
         }
+        elsif (ref($items) eq 'CODE')
+        {
+            # Example of Items definition:
+            #Items => sub {
+            #    my $number = shift;
+            #    return 'Movie' if $number < 2;
+            #    return 'Movies';
+            #},
+
+            return $items->($number);
+        }
         else
         {
             return $items;
