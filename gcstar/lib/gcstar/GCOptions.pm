@@ -492,6 +492,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         
         $self->{groupBy} = $self->{model}->{preferences}->groupBy;
         $self->{groupedFirst} = $self->{model}->{preferences}->groupedFirst;
+        $self->{addCount} = $self->{model}->{preferences}->addCount;
     }
     
     sub saveValues
@@ -535,7 +536,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->toolbar($self->{toolbarOption}->getValue);
         $self->{options}->toolbarPosition($self->{toolbarPositionOption}->getValue);
 
-            my $currentView = $self->{options}->view;
+        my $currentView = $self->{options}->view;
         $self->{options}->view($self->{viewOption}->getValue);
         
         my $currentColumns = $self->{options}->columns;
@@ -547,6 +548,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $currentDetails = $self->{model}->{preferences}->details;
         my $currentGroupBy = $self->{model}->{preferences}->groupBy;
         my $currentGroupedFirst = $self->{model}->{preferences}->groupedFirst;
+        my $currentAddCount = $self->{model}->{preferences}->addCount;
         $self->{options}->columns($self->{columns});
         $self->{options}->listImgSize($self->{listImgSize});
         $self->{options}->listImgSkin($self->{listImgSkin});
@@ -556,6 +558,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{model}->{preferences}->details($self->{details});
         $self->{model}->{preferences}->groupBy($self->{groupBy});
         $self->{model}->{preferences}->groupedFirst($self->{groupedFirst});
+        $self->{model}->{preferences}->addCount($self->{addCount});
         
         if (
              ($currentView != $self->{options}->view)
@@ -589,6 +592,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                   ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
                   ||
                   ($currentGroupedFirst ne $self->{model}->{preferences}->groupedFirst)
+                  ||
+                  ($currentAddCount ne $self->{model}->{preferences}->addCount)
                 )
              )
            )
@@ -1370,6 +1375,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{imgSizeOption}->setValue($self->{parent}->{listImgSize});
         $self->{groupByOption}->setValue($self->{parent}->{groupBy});
         $self->{groupedFirst}->setValue($self->{parent}->{groupedFirst});
+        $self->{addCount}->setValue($self->{parent}->{addCount});
     }
     
     sub saveValues
@@ -1379,6 +1385,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{parent}->{listImgSize} = $self->{imgSizeOption}->getValue;
         $self->{parent}->{groupBy} =  $self->{groupByOption}->getValue;
         $self->{parent}->{groupedFirst} =  $self->{groupedFirst}->getValue;
+        $self->{parent}->{addCount} =  $self->{addCount}->getValue;
     }
     
     sub hideExtra
@@ -1413,7 +1420,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         bless ($self, $class);
 
-        my $tableLayout = new Gtk2::Table(7,4);
+        my $tableLayout = new Gtk2::Table(8,7);
         $tableLayout->set_border_width($GCUtils::margin);
         $tableLayout->set_col_spacings($GCUtils::margin);
         $tableLayout->set_row_spacings($GCUtils::halfMargin);
@@ -1423,6 +1430,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{groupByOption}->setModel($parent->{parent}->{model});
 
         $self->{groupedFirst} = new GCCheckBox($parent->{lang}->{DetailedOptionsGroupedFirst});
+        $self->{addCount} = new GCCheckBox($parent->{lang}->{DetailedOptionsAddCount});
         
         my $imgSizeLabel = new GCLabel($parent->{lang}->{DetailedOptionsImageSize});
         $self->{imgSizeOption} = new GCMenuList;
@@ -1441,9 +1449,10 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tableLayout->attach($self->{groupByOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
 
         $tableLayout->attach($self->{groupedFirst}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{addCount}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
 
         my $fieldsLabel = new GCHeaderLabel($parent->{lang}->{DetailedOptionsFields});
-        $tableLayout->attach($fieldsLabel, 0, 6, 6, 7, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($fieldsLabel, 0, 6, 7, 8, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($tableLayout,0,0,0);
         $self->vbox->remove($self->{marginBox});

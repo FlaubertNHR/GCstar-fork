@@ -335,6 +335,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Řadit podle',
 		'DetailedOptionsFields' => 'Výběr zobrazených polí',
         'DetailedOptionsGroupedFirst' => 'Osiřelé položky nechat pohromadě',
+        'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'Informace',
         'ExtractTitle' => 'Informace o video souboru',

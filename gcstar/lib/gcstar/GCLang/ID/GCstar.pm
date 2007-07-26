@@ -336,6 +336,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Group items by',
 		'DetailedOptionsFields' => 'Select fields to display',
         'DetailedOptionsGroupedFirst' => 'Keep together orphaned items',
+        'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'Informasi',
         'ExtractTitle' => 'Informasi file',

@@ -355,6 +355,7 @@ hali83@cec.sy',
         'DetailedOptionsGroupItems' => 'تجميع العناصر عن طريق',
 		'DetailedOptionsFields' => 'حدد التي الحقول التي سيتم عرضها',
         'DetailedOptionsGroupedFirst' => 'Keep together orphaned items',
+        'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'معلومات',
         'ExtractTitle' => 'معلومات الملف',

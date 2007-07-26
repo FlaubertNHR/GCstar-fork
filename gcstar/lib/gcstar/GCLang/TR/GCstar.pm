@@ -340,6 +340,7 @@ http://le-spektre.org\'a aittir.',
         'DetailedOptionsGroupItems' => 'Filmleri Koleksiyon türüne göre sınıflandır',
 		'DetailedOptionsFields' => 'Gösterilecek alanları seçiniz',
         'DetailedOptionsGroupedFirst' => 'Keep together orphaned items',
+        'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'Bilgi',
         'ExtractTitle' => 'Video Bilgisi',

@@ -338,6 +338,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Grouper les éléments par',
 		'DetailedOptionsFields' => 'Choisir les champs à afficher',
         'DetailedOptionsGroupedFirst' => 'Garder ensemble les éléments orphelins',
+        'DetailedOptionsAddCount' => 'Ajouter le nombre d\'éléments sur les catégories',
 
         'ExtractButton' => 'Informations',
         'ExtractTitle' => 'Informations du fichier vidéo',

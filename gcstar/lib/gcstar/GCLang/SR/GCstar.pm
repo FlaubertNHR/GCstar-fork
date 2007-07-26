@@ -333,6 +333,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Grupiši filmove prema kolekciji',
 		'DetailedOptionsFields' => 'Odaberi polja za prikaz',
         'DetailedOptionsGroupedFirst' => 'Keep together orphaned items',
+        'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'Informacije',
         'ExtractTitle' => 'Informacije o video fajlu',

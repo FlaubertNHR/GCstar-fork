@@ -342,6 +342,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'DetailedOptionsGroupItems' => 'Raggruppa gli articoli per',
 		'DetailedOptionsFields' => 'Scegli i campi da visualizzare',
         'DetailedOptionsGroupedFirst' => 'Keep together orphaned items',
+        'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'Informazioni',
         'ExtractTitle' => 'Informazioni file',

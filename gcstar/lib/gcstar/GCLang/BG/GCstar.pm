@@ -336,6 +336,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Group items by',
 		'DetailedOptionsFields' => 'ИЗбор на приятели за показване',
         'DetailedOptionsGroupedFirst' => 'Keep together orphaned items',
+        'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'Информация',
         'ExtractTitle' => 'Информация за видео файл',

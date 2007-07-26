@@ -335,6 +335,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Gruppiere Elemente nach',
 		'DetailedOptionsFields' => 'Anzuzeigende Felder wählen',
         'DetailedOptionsGroupedFirst' => 'leere Elemente zusammenhalten',
+        'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'Information',
         'ExtractTitle' => 'Dateiinformationen',

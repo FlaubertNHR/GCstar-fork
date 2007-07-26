@@ -336,6 +336,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Agrupar elements per',
         'DetailedOptionsFields' => 'Trieu els camps a mostrar',
         'DetailedOptionsGroupedFirst' => 'Keep together orphaned items',
+        'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'Informació',
         'ExtractTitle' => 'Informació del fitxer',

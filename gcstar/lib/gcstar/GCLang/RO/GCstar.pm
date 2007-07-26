@@ -336,6 +336,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Grupează filmele după',
 		'DetailedOptionsFields' => 'Selectează câmpurile afişate',
         'DetailedOptionsGroupedFirst' => 'Keep together orphaned items',
+        'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'Informaţii',
         'ExtractTitle' => 'Informaţii fişier video',
