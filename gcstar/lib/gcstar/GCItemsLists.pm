@@ -405,7 +405,6 @@ use locale;
     
     sub new
     {
-        print "NEW\n";
         my ($proto, $parent, $columns) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new;
@@ -568,9 +567,7 @@ use locale;
 
     sub setSortOrder
     {
-        GCUtils::printStack(3);
         my ($self, $order) = @_;
-        print "Calling on $self\n";
         $self->{orderSet} = 1;
         $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
                                                 : $self->{preferences}->sortOrder;
@@ -1035,12 +1032,13 @@ use locale;
                           && (
                                   ($currentLine  > $itemLine)
                               || (($currentLine == $itemLine)
-                               && ($currentCol >= $itemCol))
+                               && ($currentCol > $itemCol))
                              );
             if ($_->{idx} >= $idx)
             {
                 $_->{idx}--;
-                $self->{cache}->[$_->{idx}]->{eventBox}->{idx} = $_->{idx};
+                $self->{cache}->[$_->{idx}]->{eventBox}->{idx} = $_->{idx}
+                    if $_->{idx} > 0;
             }
             if ($shifting)
             {
@@ -1061,6 +1059,8 @@ use locale;
             {
                 $self->{displayedToIdx}->{$newDisplayed - $shifting} = $_->{idx};
                 $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed - $shifting;
+                # Update the information in the graphical component itself
+                $self->{boxes}->[$newDisplayed - $shifting]->{idx} = $_->{idx};
             }
             $newDisplayed++;
         }
@@ -1068,7 +1068,7 @@ use locale;
         my $next = $self->{displayedToIdx}->{$displayed};
         if ($displayed >= (scalar(@{$self->{boxes}})))
         {
-            $next = $self->{displayedToIdx}->{$displayed--}
+            $next = $self->{displayedToIdx}->{--$displayed}
         }
         $self->{current} = $displayed;
         $self->select($next, 1);
@@ -1121,6 +1121,7 @@ use locale;
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
 
         $boxes[$self->{current}]->child->set_from_pixbuf($pixbuf);
+        $self->grab_focus;
         
         $self->{previous} = $previous;
 
