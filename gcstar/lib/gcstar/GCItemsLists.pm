@@ -1700,7 +1700,7 @@ use locale;
             my $origCollection = '';
             my $origParentIter = $model->iter_parent($origIter);
             $origCollection = $model->get_value($origParentIter,
-                                                $self->{fieldToId}->{$self->{generatedField}})
+                                                $self->{collectionIndex})
                 if $origParentIter;
             #We cannot drop an item on itself
             if ($targetIter == $origIter)
@@ -1716,8 +1716,9 @@ use locale;
                 $i++;
             }
             my $collection = $model->get_value($targetIter, 
-                                               $self->{fieldToId}->{$self->{generatedField}});
+                                               $self->{collectionIndex});
             my $newIter;
+            my $refreshCountNeeded = 0;
             if ($targetPos =~ /^into/)
             {
                 if (
@@ -1733,6 +1734,7 @@ use locale;
                 {
                     #Creating a new collection item
                     $newIter = $self->{model}->append($self->convertIterToChildIter($targetIter));
+                    $refreshCountNeeded = 1;
                 }
             }
             else
@@ -1759,12 +1761,22 @@ use locale;
                     $newIter = $self->{model}->append(
                         $self->convertIterToChildIter($model->iter_parent($targetIter))
                     );
+                    $refreshCountNeeded = 1;
                 }
             }
             
+            $self->{model}->set($newIter, @origData);
+            if ($self->{addCount})
+            {
+                # Refreshing target
+                $self->refreshCount($self->{model}->iter_parent($newIter))
+                    if ($refreshCountNeeded);
+
+                # Refreshing origin
+                # $self->refreshCount($self->{model}->get_iter($origParentPath), -1);
+            }
             $origIter = $treeview->get_selection->get_selected;
             $self->removeParentIfNeeded($origIter);
-            $self->{model}->set($newIter, @origData);
             
             # Removing previous instances in other collections
             $self->removeOtherInstances($origCollection, $origIdx);
@@ -1780,7 +1792,7 @@ use locale;
     sub removeOtherInstances
     {
         my ($self, $collection, $idx, $fullCollection) = @_;
-
+print "REMOVE with $collection : $idx : $fullCollection\n";
         if ($collection)
         {
             my $collectionArray = 
@@ -1790,11 +1802,14 @@ use locale;
                     0,
                     $self->{groupItems}
                 );
+                use Data::Dumper;
+                print "::: ",Dumper($collectionArray)," :::\n";
             if (ref($collectionArray) eq 'ARRAY')
             {
-                foreach ($collectionArray)
+                foreach (@$collectionArray)
                 {
                     next if $_ eq $collection;
+                    print "Remove in collection $_ ::: $idx\n";
                     $self->removeInCollection($_, $idx);
                 }
             }
@@ -1819,6 +1834,7 @@ use locale;
         my $parentToRemove = undef;
 
         my $parentIter = $self->{model}->iter_parent($iter);
+        my $refreshCountNeeded = 0;
         if ($parentIter)
         {
             if ($self->{model}->iter_n_children($parentIter) <= 1)
@@ -1842,16 +1858,13 @@ use locale;
              && ($self->{model}->get($iter, $self->{visibleCol}))
              && ($self->{model}->get($parentIter, $self->{visibleCol})))
             {
-                my $nbChildren = $self->getNbChildren($parentIter) - 1;
-                my $generated = $self->getIterCollection($parentIter);
-                $self->{model}->set($parentIter,
-                                    $self->{fieldToId}->{$self->{generatedField}},
-                                    "$generated ($nbChildren)");
+                $refreshCountNeeded = 1;
             }
 
         }
 
         $self->{model}->remove($iter);
+        $self->refreshCount($parentIter) if $refreshCountNeeded;
         $self->{model}->remove($parentToRemove) if $parentToRemove;        
     }
 
@@ -1920,9 +1933,6 @@ use locale;
             $iter = $self->{model}->iter_next($iter);
         }
 
-        #Glib::Timeout->add(1000, sub {
-        #    $self->{filter}->refilter;
-        #});
         $self->{filter}->refilter;
         $self->refreshCounts if ($self->{addCount});
 
@@ -1996,6 +2006,29 @@ use locale;
         $self->refreshCounts if ($self->{addCount});
     }
 
+    sub refreshCount
+    {
+        my ($self, $iter, $offset) = @_;
+
+        my $nbChildren = $self->{filter}->iter_n_children($self->{filter}->convert_child_iter_to_iter($iter));
+print "NB : $nbChildren\n";
+        $nbChildren += $offset if defined $offset;
+        # Version below still works if the orders of filter and sorter are inverted
+        #my $nbChildren = 0;
+        #my $childIter = $self->{model}->iter_children($iter);
+        #while ($childIter)
+        #{
+        #    $nbChildren++ if $self->{model}->get($childIter, $self->{visibleCol});
+        #    $childIter = $self->{model}->iter_next($childIter);
+        #}
+
+        my $generated = $self->getIterCollection($iter);
+        $self->{model}->set($iter,
+                            $self->{fieldToId}->{$self->{generatedField}},
+                            "$generated ($nbChildren)");
+        
+    }
+
     sub refreshCounts
     {
         my $self = shift;
@@ -2003,11 +2036,7 @@ use locale;
             my ($model, $path, $iter) = @_;
             if ($model->iter_has_child($iter))
             {
-                my $nbChildren = $self->getNbChildren($iter);
-                my $generated = $self->getIterCollection($iter);
-                $model->set($iter,
-                            $self->{fieldToId}->{$self->{generatedField}},
-                            "$generated ($nbChildren)");
+                $self->refreshCount($iter);
             }
             return 0;
         });
@@ -2247,13 +2276,6 @@ use locale;
                 $master = $self->findMaster($_);
                 my $childIter = $self->{model}->append($master);
                 $self->{model}->set($childIter, @data);
-                # Update count if needed
-#                if ($self->{addCount})
-#                {
-#                    my $generated = $self->getIterCollection($master);
-#                    $self->{model}->set($master, $self->{fieldToId}->{$self->{generatedField}},
-#                                        $generated.' ('.$self->{model}->iter_n_children($master).')');
-#                }
             }
             else
             {
@@ -2524,6 +2546,8 @@ use locale;
                         $self->{model}->set($cIter, @data);
                         # We point to the 1st one
                         $childIter = $cIter if !$childIter;
+                        # Update count if needed
+                        $self->refreshCount($parent) if ($self->{addCount});
                     }
                 }
                 
