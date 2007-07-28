@@ -814,6 +814,7 @@ use Gtk2;
         }
 
         $self->{items}->clearList;
+        $self->reloadDone(1);
         $self->setFile('');
         $self->{menubar}->setAddBookmarkActive(0);
         $self->refreshTitle;
@@ -2735,7 +2736,7 @@ use Gtk2;
         
         $self->reloadDone;
         #$self->{itemsView}->done;
-        $self->{items}->display($self->{items}->select(-1,undef,1));
+        $self->{items}->display($self->{items}->select(-1,1));
 
         if ($ENV{GCS_PROFILING} > 2)
         {

@@ -571,7 +571,7 @@ use strict;
         $self->{panel}->hide if $self->{panel};
         $self->{parent}->{itemsView}->clearCache if $self->{parent}->{itemsView};
         $self->{parent}->{itemsView}->reset if $self->{parent}->{itemsView};
-        $self->{parent}->reloadDone(1) if ! $self->{parent}->{initializing};
+        #$self->{parent}->reloadDone(1) if ! $self->{parent}->{initializing};
         #$self->reloadList if ! $self->{parent}->{initializing};
     }
 

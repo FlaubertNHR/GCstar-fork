@@ -44,8 +44,8 @@ use locale;
     sub convertIterToChildIter
     {
         my ($self, $iter) = @_;
-        my $result = $self->{sorter}->convert_iter_to_child_iter($iter);
-        $result = $self->{filter}->convert_iter_to_child_iter($result);
+        my $result = $self->{completeModel}->convert_iter_to_child_iter($iter);
+        $result = $self->{subModel}->convert_iter_to_child_iter($result);
         return $result;
     }
 
@@ -53,8 +53,8 @@ use locale;
     {
         my ($self, $iter) = @_;
         my $result = $iter;
-        $result = $self->{filter}->convert_child_iter_to_iter($result);
-        $result = $self->{sorter}->convert_child_iter_to_iter($result);
+        $result = $self->{subModel}->convert_child_iter_to_iter($result);
+        $result = $self->{completeModel}->convert_child_iter_to_iter($result);
         return $result;
     }
 
@@ -123,6 +123,7 @@ use locale;
             }
         }
         $self->{sorter} = new GCSimpleTreeModelSort($self->{filter});
+        $self->{subModel} = $self->{filter};
         $self->{completeModel} = $self->{sorter};
         $self->{list} = Gtk2::TreeView->new_with_model($self->{sorter});
         $self->{list}->append_column($column);
@@ -152,6 +153,17 @@ use locale;
            return 0 if $event->button ne 3;
             $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
             return 0;
+        });
+
+        $self->{list}->signal_connect('key-press-event' => sub {
+                my ($widget, $event) = @_;
+                my $key = Gtk2::Gdk->keyval_name($event->keyval);
+                if ($key eq 'Delete')
+                {
+                    $self->{parent}->deleteCurrentItem;
+                    return 1;
+                }
+                return 0;
         });
 
         $self->add($self->{list});
@@ -283,9 +295,13 @@ use locale;
         my $nextIter = $self->{completeModel}->iter_next($viewedIter);
         # If we removed the last one, we are using the previous one.
         $nextIter = $self->{completeModel}->iter_nth_child(undef, $self->{count} - 1)
-            if !$nextIter;
-        my $newIdx = $self->{completeModel}->get_value($nextIter, 1);
-        $self->{list}->get_selection->select_iter($nextIter);
+            if !$nextIter && ($self->{count} > 0);
+        my $newIdx = 0;
+        if ($nextIter)
+        {
+            $newIdx = $self->{completeModel}->get_value($nextIter, 1);
+            $self->{list}->get_selection->select_iter($nextIter);
+        }
         return $newIdx;
     }
 
@@ -324,8 +340,7 @@ use locale;
         my $viewedCurrentIter = $self->{list}->get_selection->get_selected;
         my $currentIter = $self->convertIterToChildIter($viewedCurrentIter);
         my $newIdx = $self->selectNextIter($viewedCurrentIter);
-        $self->removeFromModel($currentIter);
-
+        $self->{model}->remove($currentIter);
         #Reload not needed
         return (0, $newIdx);
     }
@@ -1304,15 +1319,12 @@ use locale;
         }
         push @columnsType, 'Glib::Boolean';
         $self->{visibleCol} = ++$col;
-        $self->{model} = new Gtk2::TreeStore(@columnsType);
-        $self->{filter} = new Gtk2::TreeModelFilter($self->{model});
-        $self->{filter}->set_visible_column($self->{visibleCol});
-        
+        $self->{model} = new Gtk2::TreeStore(@columnsType);        
         {
             package GCTreeModelSort;
             use Glib::Object::Subclass
                 Gtk2::TreeModelSort::,
-                interfaces => [ 'Gtk2::TreeDragDest' ],
+                interfaces => [ Gtk2::TreeDragDest:: ],
                 ;
             
             sub new
@@ -1322,10 +1334,16 @@ use locale;
                 return Glib::Object::new ($class, model => $childModel);
             }
         }
-        
+
+        $self->{filter} = new Gtk2::TreeModelFilter($self->{model});
         $self->{sorter} = new GCTreeModelSort($self->{filter});
+
+        $self->{filter}->set_visible_column($self->{visibleCol});
+
+        $self->{subModel} = $self->{filter};
         $self->{completeModel} = $self->{sorter};
-        $self->{list} = Gtk2::TreeView->new_with_model($self->{sorter});
+
+        $self->{list} = Gtk2::TreeView->new_with_model($self->{completeModel});
         $self->{list}->append_column($_) foreach (@{$self->{columnsArray}});
         
         $self->{list}->set_name('GCItemsDetailsList');
@@ -1537,11 +1555,17 @@ use locale;
         my ($self, $colId) = @$data;
         my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
         my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
-        $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, $colId));
-        $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, $colId));
-        return $self->{sortCache}->[$idx1]
+        $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, $colId))
+            if $idx1 >= 0;
+        $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, $colId))
+            if $idx2 >= 0;
+        return (($idx1 >= 0)
+                 ? $self->{sortCache}->[$idx1]
+                 : uc($childModel->get_value($iter1, $colId)))
                cmp
-               $self->{sortCache}->[$idx2];
+               (($idx2 >= 0)
+                 ? $self->{sortCache}->[$idx2]
+                 : uc($childModel->get_value($iter2, $colId)));
     }
 
     sub sortDate
@@ -1550,11 +1574,17 @@ use locale;
         my ($self, $colId) = @$data;
         my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
         my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
-        $self->{sortCache}->[$idx1] ||= GCPreProcess::reverseDate($childModel->get_value($iter1, $colId));
-        $self->{sortCache}->[$idx2] ||= GCPreProcess::reverseDate($childModel->get_value($iter2, $colId));
-        return $self->{sortCache}->[$idx1]
+        $self->{sortCache}->[$idx1] ||= GCPreProcess::reverseDate($childModel->get_value($iter1, $colId))
+            if $idx1 >= 0;
+        $self->{sortCache}->[$idx2] ||= GCPreProcess::reverseDate($childModel->get_value($iter2, $colId))
+            if $idx2 >= 0;
+        return (($idx1 >= 0)
+                 ? $self->{sortCache}->[$idx1]
+                 : uc($childModel->get_value($iter1, $colId)))
                cmp
-               $self->{sortCache}->[$idx2];
+               (($idx2 >= 0)
+                 ? $self->{sortCache}->[$idx2]
+                 : uc($childModel->get_value($iter2, $colId)));
     }
 
     sub sortNumbers
@@ -1568,6 +1598,7 @@ use locale;
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
         my ($self, $colId) = @$data;
+        
         my $hasChildren1 = $childModel->iter_has_child($iter1);
         my $hasChildren2 = $childModel->iter_has_child($iter2);
 
@@ -1806,6 +1837,18 @@ use locale;
                     $self->{model}->set($parentIter, $self->{idxColumn}, $newIdx);
                 }
             }
+            # Update count if needed
+            if (($self->{addCount})
+             && ($self->{model}->get($iter, $self->{visibleCol}))
+             && ($self->{model}->get($parentIter, $self->{visibleCol})))
+            {
+                my $nbChildren = $self->getNbChildren($parentIter) - 1;
+                my $generated = $self->getIterCollection($parentIter);
+                $self->{model}->set($parentIter,
+                                    $self->{fieldToId}->{$self->{generatedField}},
+                                    "$generated ($nbChildren)");
+            }
+
         }
 
         $self->{model}->remove($iter);
@@ -1877,6 +1920,9 @@ use locale;
             $iter = $self->{model}->iter_next($iter);
         }
 
+        #Glib::Timeout->add(1000, sub {
+        #    $self->{filter}->refilter;
+        #});
         $self->{filter}->refilter;
         $self->refreshCounts if ($self->{addCount});
 
@@ -1946,8 +1992,7 @@ use locale;
     sub done
     {
         my $self = shift;
-
-        $self->{list}->set_model($self->{sorter});
+        $self->{list}->set_model($self->{completeModel});
         $self->refreshCounts if ($self->{addCount});
     }
 
@@ -1958,7 +2003,7 @@ use locale;
             my ($model, $path, $iter) = @_;
             if ($model->iter_has_child($iter))
             {
-                my $nbChildren = $self->{filter}->iter_n_children($self->{filter}->convert_child_iter_to_iter($iter));
+                my $nbChildren = $self->getNbChildren($iter);
                 my $generated = $self->getIterCollection($iter);
                 $model->set($iter,
                             $self->{fieldToId}->{$self->{generatedField}},
@@ -2026,9 +2071,24 @@ use locale;
     {
         my ($self, $path) = @_;
         my $result = $path;
-        $result = $self->{filter}->convert_child_path_to_path($result);
-        $result = $self->{sorter}->convert_child_path_to_path($result);
+        $result = $self->{subModel}->convert_child_path_to_path($result);
+        $result = $self->{completeModel}->convert_child_path_to_path($result);
         return $result;
+    }
+
+    sub getNbChildren
+    {
+        my ($self, $iter) = @_;
+        # FIXME No way found to directly use iter_n_children on the filtered model
+        #my $nbChildren = $self->{filter}->iter_n_children($self->{filter}->convert_child_iter_to_iter($iter));
+        my $nbChildren = 0;
+        my $childIter = $self->{model}->iter_children($iter);
+        while ($childIter)
+        {
+            $nbChildren++ if $self->{model}->get($childIter, $self->{visibleCol});
+            $childIter = $self->{model}->iter_next($childIter);
+        }
+        return $nbChildren;        
     }
 
     sub getIterCollection
@@ -2132,9 +2192,6 @@ use locale;
         foreach my $field(@{$self->{fieldsArray}})
         {
             my $value = $self->transformValue($info->{$field}, $field, $info->{isGeneratedMaster});
-#            $value .= ' (1)' if $self->{addCount}
-#                             && $info->{isGeneratedMaster}
-#                             && ($field eq $self->{generatedField});
             push @data, $col, $value;
             $col++;
         }
@@ -2328,16 +2385,13 @@ use locale;
             }
             if ($self->{completeModel}->iter_has_child($currentIter))
             {
-                $idx = $self->convertIterToIdx(
-                    $self->{completeModel}->iter_children($currentIter)
-                );
+                $currentIter =  $self->{completeModel}->iter_children($currentIter);
+                $idx = $self->convertIterToIdx($currentIter);
+                $self->{currentIterString} = $self->convertIterToString($currentIter);
             }
         }
-        else
-        {
-            $self->{list}->expand_to_path(Gtk2::TreePath->new($self->{currentIterString}))
-                if $self->{currentIterString} =~ /:/;
-        }
+        $self->{list}->expand_to_path(Gtk2::TreePath->new($self->{currentIterString}))
+            if $self->{currentIterString} =~ /:/;
         #Lock panel if we are on a master
         $self->checkLock($currentIter);
         $self->{list}->get_selection->select_iter($currentIter);
