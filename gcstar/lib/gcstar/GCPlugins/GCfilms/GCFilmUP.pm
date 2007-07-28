@@ -127,7 +127,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
             }
             if ($self->{inside}->{small} 
-             && ($self->{inside}->{table} == 2)
+             && ($self->{inside}->{table} == 4)
              && $self->{insideInfos})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{date} = $1
@@ -164,8 +164,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 elsif ($self->{insideGenre})
                 {
-                    $origtext =~ s|/|,|;
-                    $self->{curInfo}->{genre} = $origtext;
+                    if (!$self->{curInfo}->{genre})
+                    {
+                        $origtext =~ s|/|,|;
+                        $self->{curInfo}->{genre} = $origtext;
+                    }
                     $self->{insideGenre} = 0;
                 }
                 elsif ($self->{insideTime})
