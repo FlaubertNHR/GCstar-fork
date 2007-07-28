@@ -331,6 +331,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
              $html =~ s|</?strong>||gi;
              $html =~ s|</?i>||gi;
              $html =~ s|</?br>||gi;
+             $html =~ s|<dfn>(.*)</dfn>||gs;
 
              $html =~ s|<dt>ISBN:</dt><dd>(.*)</dd>|<div id="wrgISBN">$1</div>|;
              $html =~ s|<dt>Liczba stron:</dt><dd>(.*)</dd>|<div id="wrgPAGES">$1</div>|;

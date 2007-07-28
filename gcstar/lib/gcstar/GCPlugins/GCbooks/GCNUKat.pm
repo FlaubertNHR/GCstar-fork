@@ -235,6 +235,7 @@ my $searchISBN = "";
                 $au =~ s|tekst||g;
                 $au =~ s|^\s*||;
                 $au =~ s|\s*$||;
+                $au =~ s|(.*)(\.{1})|$1|;
                 $self->{curInfo}->{authors} = $au;
                 $self->{isAuthor} = 0;
                 $pom1 =~ s|[\[\]]||g;
