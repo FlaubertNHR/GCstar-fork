@@ -2,6 +2,10 @@
 	
 	* Swedish translation added thanks to Ramon Radnoci.
 
+	* Indonesian translation added thanks to Nugrahadi.
+
+	* Brazilian Protuguese translation added thanks to Daniel Valença.
+
 	* Wine collections added thanks to Yves Martin.
 	
 	* New plugin to fetch information from websites:
@@ -12,12 +16,14 @@
 			  provided by Pajdus
 			Beyaz Perde (TR)
 			  provided by Zuencap
+			MovieMeter (NL)
+			  provided by MaTiZ
 			Port.hu (HU)
 			  provided by an anonymous contributor
 		Books:
 			BDGest (FR)
 			  provided by Rataflo
-			National Library, Merlin and NUKat (PL)
+			National Library, Merlin, NUKat and Mareno (PL)
 			  provided by WG
 
 	* An option has been added for grouping of orphaned
@@ -47,6 +53,8 @@
 	* Bug fixed in some plugins because of websites changes:
 		All Amazon plugins
 		IMDb (Movies - EN)
+		Allocine (Movies - FR)
+		FilmUP
 
 	* Bug fixed when performing an update (gcstar -u) if
 	  a new directory should be created.

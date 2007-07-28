@@ -2,6 +2,10 @@
 	
 	* Traduction suédoise ajoutée grâce à Ramon Radnoci.
 
+	* Traduction indonésienne ajoutée grâce à Nugrahadi.
+
+	* Traduction portugais brésilien ajoutée grâce à Daniel Valença.
+
 	* Collections de vin ajoutée grâce à Yves Martin.
 	
 	* Nouveaux modules pour récupérer les informations depuis
@@ -13,12 +17,14 @@
 			  Fourni par Pajdus
 			Beyaz Perde (TR)
 			  Fourni par Zuencap
+			MovieMeter (NL)
+			  Fourni par MaTiZ
 			Port.hu (HU)
 			  Fourni par un contributeur anonyme
 		Livres :
 			BDGest (FR)
 			  Fourni par Rataflo
-			National Library, Merlin et NUKat (PL)
+			National Library, Merlin, NUKat et Mareno (PL)
 			  Fournis WG
 
 	* Une option a été ajoutée pour regrouper ou non les
