@@ -878,6 +878,34 @@ use locale;
         return $self->{cache}->[$info->{idx}];
     }
     
+    sub findPlace
+    {
+        my ($self, $item) = @_;
+        # First search where it should be inserted
+        my $place = 0;
+        if ($self->{currentOrder} == 1)
+        {
+            foreach my $followingItem(@{$self->{itemsArray}})
+            {
+                last if ($self->{parent}->transformTitle($followingItem->{title})
+                         gt
+                         $self->{parent}->transformTitle($item->{title}));
+                $place++;
+            }
+        }
+        else
+        {
+            foreach my $followingItem(@{$self->{itemsArray}})
+            {
+                last if ($self->{parent}->transformTitle($followingItem->{title})
+                         lt
+                         $self->{parent}->transformTitle($item->{title}));
+                $place++;
+            }
+        }
+        return $place;
+    }
+
     sub addItem
     {
         my ($self, $info, $immediate) = @_;
@@ -892,34 +920,33 @@ use locale;
 
         if ($immediate)
         {
-            # TODO Here we need to insert it
-            
             # First search where it should be inserted
-            my $i = 0;
-            if ($self->{currentOrder} == 1)
+            $self->restorePrevious;
+            # To force the selection
+            $self->{current} = -1;
+            my $place = $self->findPlace($item);
+
+            my $withRefresh = 0;
+            if ($withRefresh)
             {
-                foreach my $followingItem(@{$self->{itemsArray}})
-                {
-                    last if ($self->{parent}->transformTitle($followingItem->{title})
-                             gt
-                             $self->{parent}->transformTitle($item->{title}));
-                    $i++;
-                }
+                # This will do the job but it forces a full refresh
+                splice @{$self->{itemsArray}}, $place, 0, $item;
+                $self->done;
             }
             else
             {
-                foreach my $followingItem(@{$self->{itemsArray}})
-                {
-                    last if ($self->{parent}->transformTitle($followingItem->{title})
-                             lt
-                             $self->{parent}->transformTitle($item->{title}));
-                    $i++;
-                }
+                use Data::Dumper;
+                print "BEFORE 1 : ",Dumper($self->{displayedToIdx});
+                print "BEFORE 2 : ",Dumper($self->{idxToDisplayed});
+                # Prepare the conversions displayed <-> index
+                $self->{displayedToIdx}->{$place} = $self->{count};
+                $self->{idxToDisplayed}->{$self->{count}} = $place;                
+                # Then we insert it at correct position
+                $self->addDisplayedItem($item, $place);
+                print "AFTER 1 : ",Dumper($self->{displayedToIdx});
+                print "AFTER 2 : ",Dumper($self->{idxToDisplayed});
+                splice @{$self->{itemsArray}}, $place, 0, $item;
             }
-            splice @{$self->{itemsArray}}, $i, 0, $item;
-
-            # This will do the job but it forces a full refresh
-            $self->done;
         }
         else
         {
@@ -930,14 +957,21 @@ use locale;
         $self->{count}++;
     }
 
+    # Params:
+    #         $info:  Information already formated for this class
+    #         $place: Optional value to indicate where it should be inserted
     sub addDisplayedItem
     {
-        my ($self, $info) = @_;
+        # info is an iternal info generated 
+        my ($self, $info, $place) = @_;
         my $item = $self->getFromCache($info);
         my $eventBox = $item->{eventBox};
         my $i = $info->{idx};
-        $self->{displayedToIdx}->{$self->{number}} = $i;
-        $self->{idxToDisplayed}->{$i} = $self->{number};
+        if (!defined $place)
+        {
+            $self->{displayedToIdx}->{$self->{number}} = $i;
+            $self->{idxToDisplayed}->{$i} = $self->{number};
+        }
         # We store it here to be sure we have the correct one
         $eventBox->{idx} = $i;
         
@@ -996,12 +1030,30 @@ use locale;
             $self->{list}->pack_start($self->{currentRow},0,0,0);
             $self->{currentRow}->show_all if ! $self->{initializing};
         }
-        $self->{currentRow}->pack_start($eventBox,0,0,0);
-
-        push @{$self->{boxes}}, $eventBox;
-        $self->{idxToDisplayed}->{$i} = $self->{number};
-        $self->{number}++;
         
+        if (defined($place))
+        {
+            #my $idx = $self->{displayedToIdx}->{$place};
+            # Get the row and col where it should be inserted
+            use integer;
+            my $itemLine = $place / $self->{columns};
+            my $itemCol = $place % $self->{columns};
+            no integer;
+            # Insert it at correct place
+            $self->{rowContainers}->[$itemLine]->pack_start($eventBox,0,0,0);
+            $self->{rowContainers}->[$itemLine]->reorder_child($eventBox, $itemCol);
+            $self->shiftItems($place, 1);
+            splice @{$self->{boxes}}, $place, 0, $eventBox;
+            
+        }
+        else
+        {
+            $self->{currentRow}->pack_start($eventBox,0,0,0);
+            $self->{idxToDisplayed}->{$i} = $self->{number};
+            push @{$self->{boxes}}, $eventBox;
+        }
+
+        $self->{number}++;
     }
     
     sub grab_focus
@@ -1011,15 +1063,96 @@ use locale;
         $self->{boxes}->[$self->{current}]->grab_focus;
     }
     
+    sub shiftItems
+    {
+        my ($self, $place, $direction, $maxPlace) = @_;
+        my $idx = $self->{displayedToIdx}->{$place};
+        use integer;
+        my $itemLine = $place / $self->{columns};
+        my $itemCol = $place % $self->{columns};
+        # Useful to always have the same comparison a few lines below
+        # Should be >= for $direction == 1
+        # This difference is because we didn't added it yet while it has
+        # already been removed in the other direction
+        $itemCol-- if $direction > 0;
+        # Same here
+        $idx-- if $direction < 0;
+        no integer;
+
+        my $newDisplayed = 0;
+        my $currentLine = 0;
+        my $currentCol;
+        my $shifting = 0;
+        # Limit indicates which value for column should make use take action
+        # For backward, it's the 1st one. For forward, the last one
+        my $limit = 0;
+        $limit = ($self->{columns} - 1) if $direction > 0;
+        foreach (@{$self->{itemsArray}})
+        {
+            use integer;
+            $currentLine = $newDisplayed / $self->{columns};
+            $currentCol = $newDisplayed % $self->{columns};
+            no integer;
+            $shifting = $direction if (!$shifting)
+                                   && (
+                                       ($currentLine >  $itemLine)
+                                    || (($currentLine == $itemLine)
+                                     && ($currentCol  >  $itemCol))
+                                   );
+            $shifting = 0 if (defined $maxPlace) && ($newDisplayed > $maxPlace);
+            if ($_->{idx} > $idx)
+            {
+                $_->{idx} += $direction;
+                $self->{cache}->[$_->{idx}]->{eventBox}->{idx} = $_->{idx}
+                    if $_->{idx} > 0;
+            }
+            if ($shifting)
+            {
+                # Is this the first/last one in the line?
+                if (($currentCol) == $limit)
+                {
+                    $self->{rowContainers}->[$currentLine]->remove(
+                        $self->{cache}->[$_->{idx}]->{eventBox}
+                    );
+                    $self->{rowContainers}->[$currentLine + $direction]->pack_start(
+                        $self->{cache}->[$_->{idx}]->{eventBox},
+                        0,0,0
+                    );
+                    # We can't directly insert on the beginning.
+                    # So we need a little adjustement here
+                    if ($direction > 0)
+                    {
+                        $self->{rowContainers}->[$currentLine + $direction]->reorder_child(
+                            $self->{cache}->[$_->{idx}]->{eventBox},
+                            0
+                        );
+                    }
+                }
+            }
+            # We reinitialize conversion tables
+            # For forward, item not inserted yet
+            if (($direction > 0) || ($newDisplayed != $place))
+            {
+                $self->{displayedToIdx}->{$newDisplayed + $shifting} = $_->{idx};
+                $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed + $shifting;
+                # Update the information in the graphical component itself
+                $self->{boxes}->[$newDisplayed + (($direction > 0) ? 0 : $shifting)]->{idx} = $_->{idx};
+            }
+            $newDisplayed++;
+        }
+    }
+    
     sub removeItem
     {
         my ($self, $idx) = @_;
+        use Data::Dumper;
+        print "BEFORE : ",Dumper($self->{idxToDisplayed});
         $self->restorePrevious;
         $self->{count}--;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         use integer;
         my $itemLine = $displayed / $self->{columns};
-        my $itemCol = $displayed % $self->{columns};
+        #my $itemCol = $displayed % $self->{columns};
         no integer;
         $self->{rowContainers}->[$itemLine]->remove(
             $self->{cache}->[$idx]->{eventBox}
@@ -1033,52 +1166,8 @@ use locale;
         splice @{$self->{boxes}}, $self->{idxToDisplayed}->{$idx}, 1;
         #splice @{$self->{itemsArray}}, $displayed, 1;
 
-        my $newDisplayed = 0;
-        my $currentLine = 0;
-        my $currentCol;
-        my $shifting = 0;
-        foreach (@{$self->{itemsArray}})
-        {
-            use integer;
-            $currentLine = $newDisplayed / $self->{columns};
-            $currentCol = $newDisplayed % $self->{columns};
-            no integer;
-            $shifting = 1 if (!$shifting)
-                          && (
-                                  ($currentLine  > $itemLine)
-                              || (($currentLine == $itemLine)
-                               && ($currentCol > $itemCol))
-                             );
-            if ($_->{idx} >= $idx)
-            {
-                $_->{idx}--;
-                $self->{cache}->[$_->{idx}]->{eventBox}->{idx} = $_->{idx}
-                    if $_->{idx} > 0;
-            }
-            if ($shifting)
-            {
-                # Is this the 1st one in the line?
-                if (($currentCol) == 0)
-                {
-                    $self->{rowContainers}->[$currentLine]->remove(
-                        $self->{cache}->[$_->{idx}]->{eventBox}
-                    );
-                    $self->{rowContainers}->[$currentLine - 1]->pack_start(
-                        $self->{cache}->[$_->{idx}]->{eventBox},
-                        0,0,0
-                    );
-                }
-            }
-            # We reinitialize conversion tables
-            if ($newDisplayed != $displayed)
-            {
-                $self->{displayedToIdx}->{$newDisplayed - $shifting} = $_->{idx};
-                $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed - $shifting;
-                # Update the information in the graphical component itself
-                $self->{boxes}->[$newDisplayed - $shifting]->{idx} = $_->{idx};
-            }
-            $newDisplayed++;
-        }
+        $self->shiftItems($displayed, -1);
+
         splice @{$self->{itemsArray}}, $displayed, 1;
         my $next = $self->{displayedToIdx}->{$displayed};
         if ($displayed >= (scalar(@{$self->{boxes}})))
@@ -1088,6 +1177,13 @@ use locale;
         $self->{current} = $displayed;
         $self->select($next, 1);
         #Reload not needed
+        
+        my $last = scalar @{$self->{itemsArray}};
+        delete $self->{idxToDisplayed}->{$last};
+        delete $self->{displayedToIdx}->{$last};
+
+        print "AFTER : ",Dumper($self->{idxToDisplayed});
+
         return (0, $next);
     }
 
@@ -1113,6 +1209,7 @@ use locale;
     sub select
     {
         my ($self, $idx, $init) = @_;
+        print "Selecting $idx\n";
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
@@ -1172,8 +1269,38 @@ use locale;
         #empty borrower is equivalent to 'none'.
         $previous->{$self->{borrowerField}} = 'none' if $previous->{$self->{borrowerField}} eq '';
         $new->{$self->{borrowerField}} = 'none' if $new->{$self->{borrowerField}} eq '';
-        $self->{tooltips}->set_tip($self->{boxes}->[$self->{current}], $self->{parent}->transformTitle($new->{$self->{titleField}}), '')
-            if ($new->{$self->{titleField}} ne $previous->{$self->{titleField}});
+        if ($new->{$self->{titleField}} ne $previous->{$self->{titleField}})
+        {
+            $self->{tooltips}->set_tip($self->{boxes}->[$self->{current}], $self->{parent}->transformTitle($new->{$self->{titleField}}), '');
+            my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
+            my $newDisplayed = $self->findPlace($new);
+            if ($previousDisplayed != $newDisplayed)
+            {
+                my ($direction, $origin, $limit);
+                if ($previousDisplayed > $newDisplayed)
+                {
+                    $direction = 1;
+                    $origin = $newDisplayed;
+                    $limit = $previousDisplayed
+                }
+                else
+                {
+                    $direction = -1;
+                    $origin = $previousDisplayed;
+                    $limit = $newDisplayed;
+                }
+                my $box = $self->{cache}->[$idx]->{eventBox};
+                use integer;
+                my $itemPreviousLine = $previousDisplayed / $self->{columns};
+                my $itemNewLine = $newDisplayed / $self->{columns};
+                my $itemNewCol = $newDisplayed % $self->{columns};
+                no integer;
+                $self->{rowContainers}->[$itemPreviousLine]->remove($box);
+                $self->shiftItems($origin, $direction, $limit);
+                $self->{rowContainers}->[$itemNewLine]->pack_start($box,0,0,0);
+                $self->{rowContainers}->[$itemNewLine]->reorder_child($box, $itemNewCol);
+            }
+        }
         return $idx if ($previous->{$self->{coverField}} eq $new->{$self->{coverField}}) && ($previous->{$self->{borrowerField}} eq $new->{$self->{borrowerField}});
         my ($image, $borrower) = ($new->{$self->{coverField}}, $new->{$self->{borrowerField}});
 
@@ -1699,6 +1826,12 @@ use locale;
             my $origIdx = $self->convertIterToIdx($origIter);
             my $origCollection = '';
             my $origParentIter = $model->iter_parent($origIter);
+            my $origParentPath;
+            if ($self->{addCount})
+            {
+                my $origParentChildIter = $self->convertIterToChildIter($origParentIter);
+                $origParentPath = $self->{model}->get_path($origParentChildIter);
+            }
             $origCollection = $model->get_value($origParentIter,
                                                 $self->{collectionIndex})
                 if $origParentIter;
@@ -1773,7 +1906,9 @@ use locale;
                     if ($refreshCountNeeded);
 
                 # Refreshing origin
-                # $self->refreshCount($self->{model}->get_iter($origParentPath), -1);
+                # We remove 1 to the count because the original has not been removed yet
+                # It will be removed when returning from this method
+                $self->refreshCount($self->{model}->get_iter($origParentPath), -1);
             }
             $origIter = $treeview->get_selection->get_selected;
             $self->removeParentIfNeeded($origIter);
@@ -1792,7 +1927,6 @@ use locale;
     sub removeOtherInstances
     {
         my ($self, $collection, $idx, $fullCollection) = @_;
-print "REMOVE with $collection : $idx : $fullCollection\n";
         if ($collection)
         {
             my $collectionArray = 
@@ -1802,14 +1936,11 @@ print "REMOVE with $collection : $idx : $fullCollection\n";
                     0,
                     $self->{groupItems}
                 );
-                use Data::Dumper;
-                print "::: ",Dumper($collectionArray)," :::\n";
             if (ref($collectionArray) eq 'ARRAY')
             {
                 foreach (@$collectionArray)
                 {
                     next if $_ eq $collection;
-                    print "Remove in collection $_ ::: $idx\n";
                     $self->removeInCollection($_, $idx);
                 }
             }
@@ -2011,7 +2142,6 @@ print "REMOVE with $collection : $idx : $fullCollection\n";
         my ($self, $iter, $offset) = @_;
 
         my $nbChildren = $self->{filter}->iter_n_children($self->{filter}->convert_child_iter_to_iter($iter));
-print "NB : $nbChildren\n";
         $nbChildren += $offset if defined $offset;
         # Version below still works if the orders of filter and sorter are inverted
         #my $nbChildren = 0;
