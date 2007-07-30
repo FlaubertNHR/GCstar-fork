@@ -85,6 +85,18 @@ use utf8;
             if $self->decodeEntitiesWanted;
         $self->{inside} = undef;
         $self->parse($html);
+        
+        my @noConversion = @{$self->getNotConverted};
+        foreach my $item (@{$self->{itemsList}})
+        {
+            foreach (keys %{$item})
+            {
+                next if $_ eq 'url';
+                $item->{$_} = $self->convertCharset($item->{$_})
+                    if ! GCUtils::inArrayTest($_, @noConversion);
+            }
+        }
+        
     }
     
     sub loadPage
@@ -174,15 +186,13 @@ use utf8;
             foreach my $line(@{$value->{line}})
             {
                 my $i = 0;
-                map {$_ = decode($self->getCharset, $_)} @{$line->{col}}
-                    unless $self->getCharset eq 'UTF-8';
+                map {$_ = decode($self->getCharset, $_)} @{$line->{col}};
             }
         }
         else
         {
             eval {
-                $result = decode($self->getCharset, $result)
-                    unless $self->getCharset eq 'UTF-8';
+                $result = decode($self->getCharset, $result);
             };
         }
         return $result;
@@ -213,7 +223,6 @@ use utf8;
     {
         my ($self, $url) = @_;
         $self->checkProxy;
-        
         my $realUrl = $self->changeUrl($url);
         
         my $html = $self->loadPage($realUrl);
