@@ -140,7 +140,6 @@ sub loadAllPlugins
                     $plugin->{title} = $info->{query};
                     $plugin->{searchField} = $info->{field};
                     $plugin->load;
-                    $plugin->getItemInfo;
                     store_fd $plugin, $self->{data};
                 }
                 elsif ($info->{type} ne 'exit')
