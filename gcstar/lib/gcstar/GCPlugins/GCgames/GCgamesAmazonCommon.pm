@@ -26,47 +26,12 @@ use strict;
 use utf8;
 
 use GCPlugins::GCgames::GCgamesCommon;
+use GCPlugins::GCstar::GCAmazonCommon;
 
 {
     package GCPlugins::GCgames::GCgamesAmazonPluginsBase;
 
-    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
-
-    # Le but est de transformer les images de la forme
-    # http://ec1.images-amazon.com/images/P/B000093OP4.08.PT01._AA280_SCLZZZZZZZ_V1109851757_.jpg
-    # en 
-    # http://images.amazon.com/images/P/B000093OP4.08.PT01._SCLZZZZZZZ_V1109851757_.jpg
-    # sinon l image est petite et entouree de blanc
-    sub extractImage
-    {
-        my ($self, $url) = @_;
-
-        $url =~ s/AA280_//;
-        $url =~ s/AA240_//;
-        $url =~ s/.././;
-        $url =~ s/._L./.L./;
-
-        my $found = index($url,".com");
-
-        if ($url =~ m|/P/|i)
-        {
-           if ( $found >= 0 )
-           {
-              $url = substr($url, $found +length('.com'),length($url)- $found -length('.com'));
-              $url = 'http://images.amazon.com' . $url;
-           }
-        }
-        elsif ($url =~ m|/G/|i)
-        {
-           if ( $found >= 0 )
-           {
-              $url = substr($url, $found +length('.com'),length($url)- $found -length('.com'));
-              $url = 'http://g-ec2.images-amazon.com' . $url;
-           }
-        }
-
-        return $url;
-    }
+    use base ('GCPlugins::GCgames::GCgamesPluginsBase', 'GCPlugins::GCstar::GCPluginAmazonCommon');
 
     sub start
     {
