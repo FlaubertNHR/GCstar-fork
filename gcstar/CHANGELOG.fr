@@ -25,7 +25,9 @@
 			BDGest (FR)
 			  Fourni par Rataflo
 			National Library, Merlin, NUKat et Mareno (PL)
-			  Fournis WG
+			  Fournis par WG
+			Bokkilden (NO)
+			  Fourni par Tian
 
 	* Une option a été ajoutée pour regrouper ou non les
 	  éléments orphelins. Les éléments sans maître lorsque
