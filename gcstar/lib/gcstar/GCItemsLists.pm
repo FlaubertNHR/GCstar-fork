@@ -935,16 +935,11 @@ use locale;
             }
             else
             {
-                use Data::Dumper;
-                print "BEFORE 1 : ",Dumper($self->{displayedToIdx});
-                print "BEFORE 2 : ",Dumper($self->{idxToDisplayed});
                 # Prepare the conversions displayed <-> index
                 $self->{displayedToIdx}->{$place} = $self->{count};
                 $self->{idxToDisplayed}->{$self->{count}} = $place;                
                 # Then we insert it at correct position
                 $self->addDisplayedItem($item, $place);
-                print "AFTER 1 : ",Dumper($self->{displayedToIdx});
-                print "AFTER 2 : ",Dumper($self->{idxToDisplayed});
                 splice @{$self->{itemsArray}}, $place, 0, $item;
             }
         }
@@ -1145,8 +1140,6 @@ use locale;
     sub removeItem
     {
         my ($self, $idx) = @_;
-        use Data::Dumper;
-        print "BEFORE : ",Dumper($self->{idxToDisplayed});
         $self->restorePrevious;
         $self->{count}--;
         my $displayed = $self->{idxToDisplayed}->{$idx};
@@ -1182,8 +1175,6 @@ use locale;
         delete $self->{idxToDisplayed}->{$last};
         delete $self->{displayedToIdx}->{$last};
 
-        print "AFTER : ",Dumper($self->{idxToDisplayed});
-
         return (0, $next);
     }
 
@@ -1209,7 +1200,6 @@ use locale;
     sub select
     {
         my ($self, $idx, $init) = @_;
-        print "Selecting $idx\n";
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
@@ -1678,47 +1668,57 @@ use locale;
 
     sub sortCaseInsensitive
     {
-        my ($childModel, $iter1, $iter2, $data) = @_;
+        my ($childModel, @iter, $data);
+        ($childModel, $iter[0], $iter[1], $data) = @_;
         my ($self, $colId) = @$data;
-        my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
-        my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
-        $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, $colId))
-            if $idx1 >= 0;
-        $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, $colId))
-            if $idx2 >= 0;
-        return (($idx1 >= 0)
-                 ? $self->{sortCache}->[$idx1]
-                 : uc($childModel->get_value($iter1, $colId)))
-               cmp
-               (($idx2 >= 0)
-                 ? $self->{sortCache}->[$idx2]
-                 : uc($childModel->get_value($iter2, $colId)));
+
+        my @val;
+        foreach my $i(0..1)
+        {
+            my $index = $childModel->get_value($iter[$i], $self->{idxColumn});
+            if ($index >= 0)
+            {
+                $self->{sortCache}->[$index] ||= uc($childModel->get_value($iter[$i], $colId));
+                push @val, $self->{sortCache}->[$index];
+            }
+            else
+            {
+                push @val, uc($childModel->get_value($iter[$i], $colId));
+            }
+        }
+        return $val[0] cmp $val[1];
     }
 
     sub sortDate
     {
-        my ($childModel, $iter1, $iter2, $data) = @_;
+        my ($childModel, @iter, $data);
+        ($childModel, $iter[0], $iter[1], $data) = @_;
         my ($self, $colId) = @$data;
-        my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
-        my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
-        $self->{sortCache}->[$idx1] ||= GCPreProcess::reverseDate($childModel->get_value($iter1, $colId))
-            if $idx1 >= 0;
-        $self->{sortCache}->[$idx2] ||= GCPreProcess::reverseDate($childModel->get_value($iter2, $colId))
-            if $idx2 >= 0;
-        return (($idx1 >= 0)
-                 ? $self->{sortCache}->[$idx1]
-                 : uc($childModel->get_value($iter1, $colId)))
-               cmp
-               (($idx2 >= 0)
-                 ? $self->{sortCache}->[$idx2]
-                 : uc($childModel->get_value($iter2, $colId)));
+
+        my @val;
+        foreach my $i(0..1)
+        {
+            my $index = $childModel->get_value($iter[$i], $self->{idxColumn});
+            if ($index >= 0)
+            {
+                $self->{sortCache}->[$index] ||= GCPreProcess::reverseDate($childModel->get_value($iter[$i], $colId));
+                push @val, $self->{sortCache}->[$index];
+            }
+            else
+            {
+                push @val, GCPreProcess::reverseDate($childModel->get_value($iter[$i], $colId));
+            }
+        }
+        return $val[0] cmp $val[1];
     }
 
     sub sortNumbers
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
         my ($self, $colId) = @$data;
-        return $childModel->get_value($iter1, $colId) <=> $childModel->get_value($iter2, $colId);
+        my $val1 = $childModel->get_value($iter1, $colId);
+        my $val2 = $childModel->get_value($iter2, $colId);
+        return $val1 <=> $val2;
     }
 
     sub sortWithParentFirst
@@ -1738,9 +1738,11 @@ use locale;
             if ($idx1 == -1)
             {
                 # TODO Find a way to use a cache here also
-                return uc($childModel->get_value($iter1, $colId))
-                       cmp
-                       uc($childModel->get_value($iter2, $colId));
+                # FIXME If we don't copy the value first, it will crash on win32 systems
+                # with an iterator not matching model
+                my $val1 = uc($childModel->get_value($iter1, $colId));
+                my $val2 = uc($childModel->get_value($iter2, $colId));
+                return $val1 cmp $val2;
             }
             else
             {
@@ -1774,9 +1776,11 @@ use locale;
             if ($idx1 == -1)
             {
                 # TODO Find a way to use a cache here also
-                return GCPreProcess::reverseDate($childModel->get_value($iter1, $colId))
-                       cmp
-                       GCPreProcess::reverseDate($childModel->get_value($iter2, $colId));
+                # FIXME If we don't copy the value first, it will crash on win32 systems
+                # with an iterator not matching model
+                my $val1 = GCPreProcess::reverseDate($childModel->get_value($iter1, $colId));
+                my $val2 = GCPreProcess::reverseDate($childModel->get_value($iter2, $colId));
+                return $val1 cmp $val2;
             }
             else
             {
@@ -1804,7 +1808,11 @@ use locale;
         my $hasChildren2 = $childModel->iter_has_child($iter2);
         if ($hasChildren1 == $hasChildren2)
         {
-            return $childModel->get_value($iter1, $colId) <=> $childModel->get($iter2, $colId);
+            # FIXME If we don't copy the value first, it will crash on win32 systems
+            # with an iterator not matching model
+            my $val1 = $childModel->get_value($iter1, $colId);
+            my $val2 = $childModel->get_value($iter2, $colId);
+            return $val1 <=> $val2;
         }
         else
         {
