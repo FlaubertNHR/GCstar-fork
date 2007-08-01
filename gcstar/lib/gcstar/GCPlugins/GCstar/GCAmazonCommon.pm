@@ -81,11 +81,6 @@ use GCPlugins::GCPluginsBase;
         return $url;
     }
 
-    sub getImageFile
-    {
-        return "amazon.png";
-    }
-
     sub getAuthor
     {
         return 'Tian';

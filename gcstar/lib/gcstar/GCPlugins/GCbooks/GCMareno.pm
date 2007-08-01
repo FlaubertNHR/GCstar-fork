@@ -337,11 +337,6 @@ my $searchURL = "";
         return "Mareno";
     }
     
-    sub getImageFile
-    {
-        return "mareno.png";
-    }
-
     sub getCharset
     {
         my $self = shift;

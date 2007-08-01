@@ -255,7 +255,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             if ($self->{isTitle} eq '2')
             {
                 $self->{curInfo}->{title} = $origtext;
-                $self->{curInfo}->{language} = 'Français';
+                $self->{curInfo}->{language} = 'Franï¿½ais';
                 $self->{isTitle} = 0 ;
             }
             elsif ($self->{isAuthor} eq 1)
@@ -363,10 +363,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
         else
         {
             # Le descriptif pouvant contenir des balises html je le repere maintenant
-            my $found = index($html,"<strong>Mot de l'éditeur</strong>");
+            my $found = index($html,"<strong>Mot de l'ï¿½diteur</strong>");
             if ( $found >= 0 )
             {
-               my $html2 = substr($html, $found +length('<strong>Mot de l\'éditeur</strong>'),length($html)- $found -length('<strong>Mot de l\'éditeur</strong>'));
+               my $html2 = substr($html, $found +length('<strong>Mot de l\'ï¿½diteur</strong>'),length($html)- $found -length('<strong>Mot de l\'ï¿½diteur</strong>'));
                my $found2 = index($html2,"<h4 ");
                my $html3 = $html2;
                if ( $found2 >= 0 )
@@ -416,11 +416,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "Fnac";
     }
     
-    sub getImageFile
-    {
-        return "Fnac.png";
-    }
-
     sub getAuthor
     {
         return 'TPF';

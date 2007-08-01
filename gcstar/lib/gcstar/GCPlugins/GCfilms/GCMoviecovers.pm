@@ -224,11 +224,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "MovieCovers.com";
     }
     
-    sub getImageFile
-    {
-        return "";
-    }
-
     sub getAuthor
     {
         return 'Patrick Fratczak';

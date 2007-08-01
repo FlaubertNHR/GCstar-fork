@@ -289,11 +289,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "FilmWeb";
     }
     
-    sub getImageFile
-    {
-        return "filmaffinity.png";
-    }
-
     sub getCharset
     {
         my $self = shift;

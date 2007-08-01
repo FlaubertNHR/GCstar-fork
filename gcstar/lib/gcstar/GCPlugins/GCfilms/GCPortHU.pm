@@ -141,7 +141,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		if ($origtext =~ m/([0-9]+)$/) {
 		    $self->{curInfo}->{date} = $1;
 		}
-		if ($origtext =~ m/^([0-9]+)\s+év/) {
+		if ($origtext =~ m/^([0-9]+)\s+ï¿½v/) {
                     $self->{curInfo}->{age} = $1;
 		}
 		#print "o:$origtext\n";
@@ -170,7 +170,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		return;
             }
 
-	    if ($origtext =~ m/^(Linkek|Bemutat|Ajánlók)/
+	    if ($origtext =~ m/^(Linkek|Bemutat|Ajï¿½nlï¿½k)/
 		&& $self->{insideBoldText}) {
 		$self->{parsingEnded} = 1;
 		$self->{insideSynopsis} = 0;
@@ -250,10 +250,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "port.hu";
     }
     
-    sub getImageFile {
-        return "port_hu.png";
-    }
-
     sub getAuthor {
         return 'Anonymous';
     }

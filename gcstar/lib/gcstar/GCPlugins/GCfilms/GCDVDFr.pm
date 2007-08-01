@@ -329,11 +329,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "DVDFr.com";
     }
     
-    sub getImageFile
-    {
-        return "dvdfr.png";
-    }
-
     sub getAuthor
     {
         return 'MeV';

@@ -201,7 +201,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 				}
 				$self->{curInfo}->{web} = "http://www.bedetheque.com/".$self->{itemsList}[$self->{wantedIdx}]->{url};
 				$self->{curInfo}->{serie} = $self->{itemsList}[$self->{wantedIdx}]->{serie};
-				$self->{curInfo}->{language} = 'Français';
+				$self->{curInfo}->{language} = 'Franï¿½ais';
 				$self->{isTitle} = 0 ;
                 
             }
@@ -424,11 +424,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "BDGest";
     }
     
-    sub getImageFile
-    {
-        return "BDGest.png";
-    }
-
     sub getAuthor
     {
         return 'Rataflo';

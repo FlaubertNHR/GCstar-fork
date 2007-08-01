@@ -267,11 +267,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "Beyaz Perde";
     }
 
-    sub getImageFile
-    {
-        return "beyazperde.png";
-    }
-
     sub getAuthor
     {
         return 'Zuencap';

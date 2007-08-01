@@ -291,11 +291,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "DVDSpot";
     }
     
-    sub getImageFile
-    {
-        return "filmaffinity.png";
-    }
-
     sub getAuthor
     {
         return 'mdeslaur';

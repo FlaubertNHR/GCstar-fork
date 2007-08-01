@@ -297,11 +297,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "IMDb";
     }
     
-    sub getImageFile
-    {
-        return "imdb.png";
-    }
-
     sub getAuthor
     {
         return 'Tian';

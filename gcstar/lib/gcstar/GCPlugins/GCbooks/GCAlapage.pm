@@ -340,11 +340,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "Alapage";
     }
     
-    sub getImageFile
-    {
-        return "alapage.png";
-    }
-
     sub getAuthor
     {
         return 'TPF';

@@ -443,11 +443,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "InternetBokHandeln";
     }
     
-    sub getImageFile
-    {
-        return "InternetBokHandeln.png";
-    }
-
     sub getAuthor
     {
         return 'TPF';

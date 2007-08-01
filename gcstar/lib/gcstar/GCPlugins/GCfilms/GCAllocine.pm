@@ -274,11 +274,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "Allocine.fr";
     }
     
-    sub getImageFile
-    {
-        return "allocine.png";
-    }
-
     sub getAuthor
     {
         return 'Tian';

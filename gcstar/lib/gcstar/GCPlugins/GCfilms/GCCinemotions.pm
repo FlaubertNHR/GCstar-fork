@@ -233,11 +233,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "Cinemotions.com";
     }
     
-    sub getImageFile
-    {
-        return "cinemotions.png";
-    }
-
     sub getAuthor
     {
         return 'MeV';

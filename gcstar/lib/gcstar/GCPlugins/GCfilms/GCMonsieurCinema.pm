@@ -247,11 +247,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "MonsieurCinema.com";
     }
     
-    sub getImageFile
-    {
-        return "mcinema.png";
-    }
-
     sub getAuthor
     {
         return 'MeV';

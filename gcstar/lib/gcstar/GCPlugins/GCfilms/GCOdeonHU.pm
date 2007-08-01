@@ -238,10 +238,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "odeon.hu";
     }
     
-    sub getImageFile {
-        return "odeon_hu.png";
-    }
-
     sub getAuthor {
         return 'Anonymous';
     }

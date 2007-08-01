@@ -349,11 +349,6 @@ my $searchISBN = "";
         return "Biblioteka Narodowa";
     }
 
-    sub getImageFile
-    {
-        return "bn.png";
-    }
-
     sub getCharset
     {
         my $self = shift;

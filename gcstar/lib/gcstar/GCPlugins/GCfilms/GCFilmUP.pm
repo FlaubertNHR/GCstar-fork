@@ -55,11 +55,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "FilmUP";
     }
     
-    sub getImageFile
-    {
-        return "filmup.png";
-    }
-
     sub getAuthor
     {
         return 'Tian';

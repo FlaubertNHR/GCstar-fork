@@ -265,11 +265,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "Dicshop.se";
     }
     
-    sub getImageFile
-    {
-        return "dicshop.se.png";
-    }
-
     sub getCharset
     {
         my $self = shift;

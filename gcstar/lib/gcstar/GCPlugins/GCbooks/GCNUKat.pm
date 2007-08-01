@@ -422,11 +422,6 @@ my $searchISBN = "";
         return "NUKat";
     }
     
-    sub getImageFile
-    {
-        return "nukat.png";
-    }
-
     sub getCharset
     {
         my $self = shift;

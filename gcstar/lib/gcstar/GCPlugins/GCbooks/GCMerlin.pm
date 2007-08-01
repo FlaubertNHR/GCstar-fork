@@ -361,11 +361,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "Merlin";
     }
     
-    sub getImageFile
-    {
-        return "merlin.png";
-    }
-
     sub getCharset
     {
         my $self = shift;

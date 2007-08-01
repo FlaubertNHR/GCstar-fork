@@ -222,11 +222,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return 'Mediadis';
     }
     
-    sub getImageFile
-    {
-        return "dvdzone2.png";
-    }
-
     sub getAuthor
     {
         return 'Tian';

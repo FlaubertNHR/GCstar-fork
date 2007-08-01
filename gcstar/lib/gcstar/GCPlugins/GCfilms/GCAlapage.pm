@@ -233,11 +233,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return "Alapage.com";
     }
     
-    sub getImageFile
-    {
-        return "alapage.png";
-    }
-    
     sub getAuthor
     {
         return 'MeV';
