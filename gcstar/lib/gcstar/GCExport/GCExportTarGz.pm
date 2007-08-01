@@ -121,7 +121,7 @@ use GCExport::GCExportBase;
             #my $pic;
             foreach my $pic(@{$self->{model}->{fieldsImage}})
             {
-                $item->{$pic} = $self->duplicatePicture($item, $pic, $currentDir.'/'.$imageDir,
+                $item->{$pic} = $self->duplicatePicture($item->{$pic}, $pic, $currentDir.'/'.$imageDir,
                                                         $item->{$self->{model}->{commonFields}->{title}});
             }
 

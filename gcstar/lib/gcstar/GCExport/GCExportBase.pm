@@ -130,9 +130,8 @@ use GCExportImport;
     
     sub duplicatePicture
     {
-        my ($self, $item, $field, $dir, $title) = @_;
+        my ($self, $orig, $field, $dir, $title) = @_;
         
-        my $orig = $item->{$field};
         $self->{saved}->{$field} = $orig;
         my $newPic = $orig;
         if ($orig && $self->{options}->{withPictures})
@@ -177,11 +176,22 @@ use GCExportImport;
             $info->{$_} = $self->{saved}->{$_};
         }
     }
-    
+
     sub transformValue
     {
         my ($self, $value, $field) = @_;
-
+        if ($self->{options}->{fieldsInfo}->{$field}->{type} eq 'image')
+        {
+            if ($self->{copyPictures})
+            {
+                $value = $self->duplicatePicture($value, $field,
+                                                 $self->{dirName},
+                                                 $self->{currentItem}->{
+                                                     $self->{model}->{commonFields}->{title}
+                                                 });
+            }
+            return $value;
+        }
         return $self->{options}->{originalList}->transformValue($value, $field);
     }
     
@@ -191,6 +201,7 @@ use GCExportImport;
         my ($self, $options) = @_;
 
         $self->{saved} = {};
+        $self->{currentItem} = undef;
 
         $self->{options} = $options;
 
@@ -242,23 +253,38 @@ use GCExportImport;
 
         my $item;
         my $idx = 0;
+        my $copyPictures = 0;
+        my @copiedPicturesFields;
+        if ($self->{options}->{withPictures})
+        {
+            # If we don't specify fields, the pictures will be copied with transform value
+            # This one is used now
+            $copyPictures = 1
+                if $self->wantsFieldsSelection;
+            # This one will be used by transform value
+            $self->{copyPictures} = !$copyPictures;
+            foreach my $field(@{$self->{options}->{fields}})
+            {
+                push @copiedPicturesFields, $field
+                    if $self->{options}->{fieldsInfo}->{$field}->{type} eq 'image';
+            }
+        }
         foreach $item(@tmpArray)
         {
-            if ($self->{options}->{withPictures})
+            $self->{currentItem} = $item;
+            if ($copyPictures)
             {
-                foreach my $pic(@{$self->{model}->{managedImages}})
+                foreach my $pic(@copiedPicturesFields)
                 {
-                    $item->{$pic} = $self->duplicatePicture($item, $pic, $self->{dirName},
+                    $item->{$pic} = $self->duplicatePicture($item->{$pic}, $pic, $self->{dirName},
                                                             $item->{$self->{model}->{commonFields}->{title}});
                 }
             }
-
             $body .= $self->getItem($item, $idx);
-
             $self->restoreInfo($item);
-
-	        $idx++;
+            $idx++;
         }
+        $self->{currentItem} = undef;
         my $footer = $self->getFooter($#tmpArray + 1);
 
         $self->postProcess(\$header, \$body);
