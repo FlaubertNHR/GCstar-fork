@@ -176,7 +176,7 @@ sub loadAllPlugins
             {
                 my $pluginName = '';
                 my $idx = ($self->{pluginsList}->get_selected_indices)[0];
-                $pluginName = $self->{pluginsList}->{data}->[$idx]->[0 + $self->{withPics}];
+                $pluginName = $self->{pluginsList}->{data}->[$idx]->[0];
 
                 $self->{plugin} = $self->{model}->getPlugin($pluginName);
 
@@ -201,7 +201,6 @@ sub loadAllPlugins
                 bless ($self, $class);
     
             $self->{parent} = $parent;
-            $self->{withPics} = $parent->{hasPluginsPictures};
 
             $self->{titleGroup} = new GCGroup($parent->{lang}->{PluginsQuery});
             my $queryHbox = new Gtk2::HBox(0,0);
@@ -220,21 +219,10 @@ sub loadAllPlugins
             my $pluginGroup = undef;
             my $pluginsFrame = new GCGroup($parent->{lang}->{PluginsFrame});
              
-            if ($self->{withPics})
-            {
-                $self->{pluginsList} = new Gtk2::SimpleList($parent->{lang}->{PluginsLogo} => "pixbuf",
-                                                            $parent->{lang}->{PluginsName} => "text",
-                                                            $parent->{lang}->{PluginsLang} => "text",
-                                                            $parent->{lang}->{PluginsSearchFields} => "text",
-                                                            $parent->{lang}->{PluginsAuthor} => "text",);
-            }
-            else
-            {
-                $self->{pluginsList} = new Gtk2::SimpleList($parent->{lang}->{PluginsName} => "text",
-                                                            $parent->{lang}->{PluginsLang} => "text",
-                                                            $parent->{lang}->{PluginsSearchFields} => "text",
-                                                            $parent->{lang}->{PluginsAuthor} => "text",);
-            }
+            $self->{pluginsList} = new Gtk2::SimpleList($parent->{lang}->{PluginsName} => "text",
+                                                        $parent->{lang}->{PluginsLang} => "text",
+                                                        $parent->{lang}->{PluginsSearchFields} => "text",
+                                                        $parent->{lang}->{PluginsAuthor} => "text",);
             $self->{pluginsList}->set_border_width(5);
             $self->{pluginsList}->set_rules_hint(1);
             $self->{pluginsList}->get_column(0)->set_min_width(150);
@@ -337,19 +325,8 @@ sub loadAllPlugins
                     my $plugin = $model->getPlugin($_);
                     if ((!$list) || ($plugin->getName eq $plugins_array[$i]))
                     {
-                        if ($self->{withPics})
-                        {
-                            my $picFile = $self->{parent}->{pluginsPicturesDir}.$plugin->getImageFile;
-                            $picFile = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_32x32.png' if ! -f $picFile;
-                               my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($picFile);
-                               push @newData, [$pixbuf, $plugin->getName, "\n".$plugin->getLang."\n", $plugin->getAuthor];
-                        }
-                        else
-                        {
-                               push @newData, [$plugin->getName, "\n".$plugin->getLang."\n",
-                                               $plugin->getSearchFields($model), $plugin->getAuthor];
-                        }
-                           
+                        push @newData, [$plugin->getName, "\n".$plugin->getLang."\n",
+                                        $plugin->getSearchFields($model), $plugin->getAuthor];
                         $i++;
                     }
                 }
@@ -492,18 +469,7 @@ sub loadAllPlugins
                     my $plugin = $model->getPlugin($_);
                     if ((!$list) || ($plugin->getName eq $plugins_array[$i]))
                     {
-                        if ($self->{withPics})
-                        {
-                            my $picFile = $self->{parent}->{pluginsPicturesDir}.$plugin->getImageFile;
-                            $picFile = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_32x32.png' if ! -f $picFile;
-                               my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($picFile);
-                               push @newData, [$pixbuf, $plugin->getName, "\n".$plugin->getLang."\n", $plugin->getAuthor];
-                        }
-                        else
-                        {
-                               push @newData, [$plugin->getName, "\n".$plugin->getLang."\n", $plugin->getAuthor];
-                        }
-                           
+                        push @newData, [$plugin->getName, "\n".$plugin->getLang."\n", $plugin->getAuthor];
                         $i++;
                     }
                 }

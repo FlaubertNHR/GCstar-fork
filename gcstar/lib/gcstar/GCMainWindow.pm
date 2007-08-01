@@ -2159,13 +2159,6 @@ use Gtk2;
         
         $self->{logosDir} = $ENV{GCS_SHARE_DIR}.'/logos/';
         $self->{hasPictures} = (-f $self->{logosDir}.'splash.png');
-        $self->{pluginsPicturesDir} = $ENV{GCS_SHARE_DIR}.'/plugins/';
-        $self->{hasPluginsPictures} = 0;
-        if (-d $self->{pluginsPicturesDir})
-        {
-            my @pics = glob($self->{pluginsPicturesDir}.'/*.png');
-            $self->{hasPluginsPictures} = 1 if $#pics > 0;
-        }
         $self->{tmpImageDir} = tempdir(CLEANUP => 1);
 
         $self->{lang} = $GCLang::langs{$self->{options}->lang};
