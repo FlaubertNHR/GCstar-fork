@@ -107,7 +107,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{is} = 'editor';
                     $self->{isEditor} = 0;
             }
-            elsif ( ($tagname eq 'a') && ($self->{isDeveloper}) )
+            elsif ($self->{isDeveloper})
             {
                     $self->{is} = 'developer';
                     $self->{isDeveloper} = 0;
@@ -339,7 +339,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         if ($self->{parsingTips})
         {
             $html =~ s|<br />|<p>|g;
-            $html =~ s|</?kbd>||g;
+            $html =~ s|</kbd>||g;
             $html =~ s|</b>||g;
             $html =~ s|<img src="../pics/psx/cercle.gif" />|cercle|g;
             $html =~ s|<img src="../pics/psx/croix.gif" />|croix|g;

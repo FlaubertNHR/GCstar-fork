@@ -1,4 +1,4 @@
-package GCPlugins::GCbooks::GCAlapage;
+﻿package GCPlugins::GCgames::GCAlapage;
 
 ###################################################
 #
@@ -23,14 +23,14 @@ package GCPlugins::GCbooks::GCAlapage;
 ###################################################
 
 use strict;
+use utf8;
 
-use GCPlugins::GCbooks::GCbooksCommon;
+use GCPlugins::GCgames::GCgamesCommon;
 
 {
-    package GCPlugins::GCbooks::GCPluginAlapage;
+    package GCPlugins::GCgames::GCPluginAlapage;
 
-    use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
-    use URI::Escape;
+    use base 'GCPlugins::GCgames::GCgamesPluginsBase';
 
     sub start
     {
@@ -40,126 +40,75 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-
-            if ($tagname eq 'div')
+            if (($tagname eq 'div') && ($attr->{class} eq 'pdt_detail_XL marginrightX2'))
             {
-                $self->{isBook} = 0 ;
-            }
-            elsif (($tagname eq 'td') && ($attr->{class} eq 'tx12gris'))
-            {
-                $self->{isBook} = 1 ;
+                $self->{isGame} = 1 ;
                 $self->{isUrl} = 1 ;
             }
-            elsif (($tagname eq 'a') && ($self->{isUrl}) && ($self->{isBook}))
+            elsif ($tagname eq 'div')
+            {
+                $self->{isGame} = 0 ;
+            }
+            elsif (($tagname eq 'a') && ($self->{isUrl}) && ($self->{isGame}))
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $attr->{title};
                 $self->{isUrl} = 0 ;
             }
-            elsif (($tagname eq 'u') && ($self->{isBook}))
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_consoles") >= 0) && ($attr->{class} eq 'blacktxtbold') && ($self->{isGame}))
             {
-                $self->{isTitle} = 1 ;
+                $self->{isPlatform} = 1 ;
             }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_auteurs") >= 0) && ($attr->{class} eq 'roll') && ($self->{isBook}))
-            {
-                $self->{isAuthor} = 1 ;
-            }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_editeur") >= 0) && ($attr->{class} eq 'roll') && ($self->{isBook}))
-            {
-                $self->{isPublisher} = 1 ;
-            }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'tx12gris6') && ($self->{isPublisher}) && ($self->{isBook}))
-            {
-                $self->{isPublisher} = 2 ;
-            }
+        }
+        elsif ($self->{parsingTips})
+        {
         }
         else
         {
-            if (($tagname eq 'span') && ($attr->{style} eq 'color:#414B55;'))
+
+            if (($tagname eq 'h2') && ($attr->{class} eq 'big_black_title'))
             {
-                $self->{isTitle} = 1 ;
+                $self->{isName} = 1 ;
             }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_auteurs") >= 0) && ($attr->{class} eq 'roll'))
+            elsif ($self->{isDate} eq 1)
             {
-                $self->{isAuthor} = 1 ;
+                $self->{isDate} = 2 ;
             }
-            elsif ($tagname eq 'tpfcouverture')
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_consoles") >= 0) && ($attr->{class} eq 'greytxt') )
             {
-                $self->{isCover} = 1 ;
+                $self->{isPlatform} = 1 ;
             }
-            elsif ($tagname eq 'tpfisbn')
+            elsif (($tagname eq 'a') && ($attr->{class} eq 'greytxt thickbox') && ($self->{curInfo}->{boxpic} eq ''))
             {
-                $self->{isISBN} = 1 ;
+                my @reference = split(/ref=/,$attr->{href});
+                my @reference2 = split(/&/,$reference[1]);
+
+                $self->{curInfo}->{boxpic} = 'http://imgdata.echo.fr/disque_r?' .$reference2[0] .'r.jpg';
             }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'tx12noir') && ($self->{isISBN}))
-            {
-                $self->{isISBN} = 2 ;
-            }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_genre") >= 0) && ($attr->{class} eq 'roll'))
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_genre") >= 0) && ($attr->{class} eq 'greytxt'))
             {
                 $self->{isGenre} = 1 ;
             }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'tx12noir') && ($self->{isGenre}))
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_editeur") >= 0) && ($attr->{class} eq 'greytxt'))
             {
-                $self->{isGenre} = 2 ;
-            }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_editeur") >= 0) && ($attr->{class} eq 'roll'))
-            {
-                $self->{isPublisher} = 1 ;
-            }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'tx12noir') && ($self->{isPublisher}))
-            {
-                $self->{isPublisher} = 2 ;
+                $self->{isEditor} = 1 ;
             }
             elsif ($tagname eq 'tpfdateparution')
             {
-                $self->{isParution} = 1 ;
+                $self->{isDate} = 1 ;
             }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'tx12noir') && ($self->{isParution}))
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'blocWithMargin'))
             {
-                $self->{isParution} = 2 ;
-            }
-            elsif ($tagname eq 'tpfpage')
-            {
-                $self->{isPage} = 1 ;
-            }
-            elsif ($tagname eq 'tpfpresentation')
-            {
-                $self->{isPresentation} = 1 ;
-                $self->{isPage} = 1 ;
-            }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'tx12noir') && ($self->{isPresentation}))
-            {
-                $self->{isPresentation} = 2 ;
-            }
-            elsif (($tagname eq 'a') && ($attr->{name} eq 'commentaires'))
-            {
-                $self->{isPage} = 0 ;
                 $self->{isDescription} = 1 ;
             }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_coll_serie") >= 0) && ($attr->{class} eq 'roll'))
-            {
-                $self->{curInfo}->{serie} = uri_unescape($attr->{href});
-                my $found = index($self->{curInfo}->{serie},"mot_coll_serie=");
-                if ( $found >= 0 )
-                {
-                   $self->{curInfo}->{serie} = substr($self->{curInfo}->{serie}, $found +length('mot_coll_serie='),length($self->{curInfo}->{serie})- $found -length('mot_coll_serie='));
-                   $self->{curInfo}->{serie} = substr($self->{curInfo}->{serie}, 0, index($self->{curInfo}->{serie},"/"));
-                }
-
-            }
-            elsif (($tagname eq 'div') && ($attr->{align} eq 'justify') && ($self->{isDescription}))
-            {
-                $self->{isDescription} = 2 ;
-            }
-
         }
     }
 
     sub end
     {
-		my ($self, $tagname) = @_;
-
+	my ($self, $tagname) = @_;
+		
         $self->{inside}->{$tagname}--;
     }
 
@@ -169,59 +118,51 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            if ($self->{isTitle})
+            if ($self->{isPlatform})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isTitle} = 0 ;
-            }
-            elsif ($self->{isAuthor})
-            {
-                if ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '')
+                # Enleve les blancs en debut de chaine
+                $origtext =~ s/^\s+//;
+                # Enleve les blancs en fin de chaine
+                $origtext =~ s/\s+$//;
+
+                $origtext =~ s/SONY //;
+                $origtext =~ s/PC COMPATIBLES/PC/;
+
+                if (($self->{itemsList}[$self->{itemIdx}]->{platform} eq '') && ($origtext ne ''))
                 {
-                   $self->{itemsList}[$self->{itemIdx}]->{authors} = $origtext;
+                   $self->{itemsList}[$self->{itemIdx}]->{platform} = $origtext;
                 }
-                else
+                elsif ($origtext ne '')
                 {
-                   $self->{itemsList}[$self->{itemIdx}]->{authors} .= ', ';
-                   $self->{itemsList}[$self->{itemIdx}]->{authors} .= $origtext;
+                   $self->{itemsList}[$self->{itemIdx}]->{platform} .= ', ';
+                   $self->{itemsList}[$self->{itemIdx}]->{platform} .= $origtext;
                 }
-                $self->{isAuthor} = 0 ;
-            }
-            elsif ($self->{isPublisher} eq 2)
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{edition} = $origtext;
-                $self->{isPublisher} = 0 ;
+                $self->{isPlatform} = 0;
+
             }
         }
-       	else
+        elsif ($self->{parsingTips})
+        {
+        }
+        else
         {
             # Enleve les blancs en debut de chaine
             $origtext =~ s/^\s+//;
-            if ($self->{isTitle})
+            if ($self->{isName})
             {
-                $self->{curInfo}->{title} = $origtext;
-                $self->{curInfo}->{language} = 'Fran�ais';
-                $self->{isTitle} = 0 ;
-            }
-            elsif ($self->{isAuthor})
-            {
-                $self->{curInfo}->{authors} .= $origtext;
-                $self->{curInfo}->{authors} .= "\n";
-                $self->{isAuthor} = 0 ;
-            }
-            elsif ($self->{isISBN} eq 2)
-            {
-                $self->{curInfo}->{isbn} = $origtext;
-                if ($self->{isCover})
+                $self->{curInfo}->{name} = $origtext;
+                $self->{isName} = 0 ;
+
+                if ($self->{ean} ne '')
                 {
-                   $self->{curInfo}->{cover} = 'http://imgdata.echo.fr/livre_l?l_isbn=' .$self->{curInfo}->{isbn} .'r';
-                   $self->{isCover} = 0 ;
+                   $self->{curInfo}->{ean} = $self->{ean};
                 }
-                $self->{isISBN} = 0 ;
+
             }
-            elsif ($self->{isGenre} eq 2)
+            elsif ($self->{isGenre})
             {
-                my @array = split(/,/,$origtext);
+                # On enleve le premier element qui est le nom de la console
+                my ($dummy, @array) = split(/\//,$origtext);
                 my $element;
                 foreach $element (@array)
                 {
@@ -229,36 +170,50 @@ use GCPlugins::GCbooks::GCbooksCommon;
                    $self->{curInfo}->{genre} .= $element;
                    $self->{curInfo}->{genre} .= "\n";
                 }
-                $self->{isGenre} = 0 ;
+                $self->{isGenre} = 0;
             }
-            elsif ($self->{isPublisher} eq 2)
+            elsif ($self->{isEditor})
             {
-                $self->{curInfo}->{publisher} = $origtext;
-                $self->{isPublisher} = 0 ;
+                $self->{curInfo}->{editor} = $origtext;
+                $self->{isEditor} = 0 ;
             }
-            elsif ($self->{isParution} eq 2)
+            elsif ($self->{isPlatform})
             {
-                $self->{curInfo}->{publication} = $origtext;
-                $self->{isParution} = 0 ;
+                $origtext =~ s/SONY //;
+                $origtext =~ s/PC COMPATIBLES/PC/;
+
+                if (($self->{curInfo}->{platform} eq '') && ($origtext ne ''))
+                {
+                   $self->{curInfo}->{platform} = $origtext;
+                }
+                elsif ($origtext ne '')
+                {
+                   $self->{curInfo}->{platform} .= ', ';
+                   $self->{curInfo}->{platform} .= $origtext;
+                }
+                $self->{isPlatform} = 0;
             }
-            elsif ($self->{isPresentation} eq 2)
+            elsif ($self->{isDate} eq 2)
             {
-                $self->{curInfo}->{format} = ucfirst($origtext);
-                $self->{isPresentation} = 0 ;
+                $self->{curInfo}->{released} = $origtext;
+                $self->{isDate} = 0 ;
             }
-            elsif (($self->{isPage}) && ($origtext =~ m/pages/i) )
+            elsif ($self->{isDescription})
             {
-                $self->{curInfo}->{pages} = $origtext;
-                $self->{isPage} = 0 ;
-            }
-            elsif ($self->{isDescription} eq 2)
-            {
-                $self->{curInfo}->{description} = $origtext;
+                $self->{curInfo}->{description} .= $origtext;
                 $self->{isDescription} = 0 ;
             }
 
         }
     } 
+
+    sub getTipsUrl
+    {
+        my $self = shift;
+        
+        return ;
+
+    }
 
     sub new
     {
@@ -268,25 +223,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
         bless ($self, $class);
 
         $self->{hasField} = {
-            title => 1,
-            authors => 1,
-            publication => 0,
-            format => 0,
-            edition => 1,
+            name => 1,
+            platform => 1,
+            genre => 0
         };
 
-        $self->{isBook} = 0;
+        $self->{isName} = 0;
+        $self->{isGame} = 0;
         $self->{isUrl} = 0;
-        $self->{isTitle} = 0;
-        $self->{isAuthor} = 0;
-        $self->{isPublisher} = 0;
-        $self->{isISBN} = 0;
+        $self->{isPlatform} = 0;
+        $self->{isEditor} = 0;
+        $self->{isDate} = 0;
         $self->{isGenre} = 0;
-        $self->{isParution} = 0;
-        $self->{isPresentation} = 0;
-        $self->{isPage} = 0;
-        $self->{isCover} = 0;
         $self->{isDescription} = 0;
+        $self->{ean} = '';
 
         return $self;
     }
@@ -305,41 +255,69 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                $html = substr($html, $found +length('<!--DEBUT ARTICLE-->'),length($html)- $found -length('<!--DEBUT ARTICLE-->'));
             }
-            $found = index($html,"<TD width=\"100%\" class=\"tx14grisbold\">&nbsp;D�posez votre avis</TD>");
+            {
+                no utf8;
+               $found = index($html,"<TD width=\"100%\" class=\"tx14grisbold\">&nbsp;D�posez votre avis</TD>");
+            }
             if ( $found >= 0 )
             {
                $html = substr($html, 0, $found);
             }
-            $html =~ s/> ISBN : </><tpfisbn><\/tpfisbn></g;
-            $html =~ s/>Date de Parution : </><tpfdateparution><\/tpfdateparution></g;
-            $html =~ s/alt=""><BR>Pr&eacute;sentation :   - </alt=""><BR>Pas de presentation<tpfpage><\/tpfpage></g;
-            $html =~ s/alt=""><BR>Pr&eacute;sentation : /alt=""><BR><tpfpresentation><\/tpfpresentation>/g;
-            $html =~ s/<\/SPAN>&nbsp;pages/&nbsp;pages<\/SPAN>/g;
-            $html =~ s/<A href="javascript:{agrandir\(/<tpfcouverture><\/tpfcouverture><A href="javascript:{agrandir\(/;
+            $html =~ s/> ISBN : </><tpfisbn><\/tpfisbn></gi;
+            $html =~ s/>Date de Parution : </><tpfdateparution><\/tpfdateparution></gi;
+            $html =~ s|<li>|\n* |gi;
+            $html =~ s|<br>|\n|gi;
+            $html =~ s|<br />|\n|gi;
+            # Erreur sur la page d Alapage sur "HITS COLLECTION 2006"
+            $html =~ s|<br<|\n|gi;
+            $html =~ s|<b>||gi;
+            $html =~ s|</b>||gi;
+            $html =~ s|<i>||gi;
+            $html =~ s|</i>||gi;
+            $html =~ s|<p>|\n|gi;
+            $html =~ s|</p>||gi;
+            $html =~ s|\x{92}|'|gi;
+            $html =~ s|&#146;|'|gi;
+            $html =~ s|&#149;|*|gi;
         }
-        
         return $html;
     }
     
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-	
-        return "http://www.alapage.com/-/Liste/Livres/fulltext=" . $word;
+        my ($self, $word) = @_;
+
+        if ($self->{searchField} eq 'ean')
+        {
+            $self->{ean} = $word;
+        }
+        else
+        {
+            $self->{ean} = '';
+        }
+
+        return 'http://www.alapage.com/mx/?tp=L&type=52&requete='.$word;
     }
     
     sub getItemUrl
     {
-		my ($self, $url) = @_;
-		
+	my ($self, $url) = @_;
+
         return "http://www.alapage.com" . $url;
     }
 
     sub getName
     {
-        return "Alapage";
+        return 'Alapage';
     }
     
+    sub getCharset
+    {
+        my $self = shift;
+        #return "UTF-8";
+        return "ISO-8859-15";
+    }
+
     sub getAuthor
     {
         return 'TPF';
@@ -350,6 +328,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return 'FR';
     }
 
+    sub getSearchFieldsArray
+    {
+        return ['ean', 'name'];
+    }
 }
 
 1;
+
