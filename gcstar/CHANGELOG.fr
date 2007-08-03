@@ -28,6 +28,8 @@
 			  Fournis par WG
 			Bokkilden (NO)
 			  Fourni par Tian
+			Fnac et Mediabooks (PT)
+			  Fournis par TPF
 
 	* Une option a été ajoutée pour regrouper ou non les
 	  éléments orphelins. Les éléments sans maître lorsque
@@ -37,6 +39,9 @@
 
 	* Il est possible de choisir le champ à utiliser pour
 	  trier lors d'une exportation (si cela a un sens).
+
+	* Durant l'exportation, seuls les images requises sont
+	  copiées.
 
 	* Ajout d'un champ dans les collections de jeux vidéos :
 	  Exécutable. Ce champ peut contenir le chemin vers un
@@ -59,6 +64,10 @@
 	  Internet dûs à des changements de sites.
 		Tous les modules Amazon
 		IMDb (Films - EN)
+		Allocine (Films - FR)
+		FilmUP (Films - IT)
+		Alapage, JeuxVideo.com (Jeux - FR)
+		Gamespot (Jeux - EN)
 
 	* Problème corrigé lors d'une mise à jour (gcstar -u)
 	  si un nouveau répertoire doit être créé.

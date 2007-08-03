@@ -27,6 +27,8 @@
 			  provided by WG
 			Bokkilden (NO)
 			  provided by Tian
+			Fnac and Mediabooks (PT)
+			  provided by TPF
 
 	* An option has been added for grouping of orphaned
 	  items or not. Items whitout a master when grouping is
@@ -36,6 +38,8 @@
 	
 	* It's possible to select a field for sorting when
 	  exporting (if applicable).
+	
+	* Only the required pictures are copied during export.
 	
 	* Added a field to collections of video games: Executable.
 	  This field could contain the path to a program that
@@ -56,7 +60,9 @@
 		All Amazon plugins
 		IMDb (Movies - EN)
 		Allocine (Movies - FR)
-		FilmUP
+		FilmUP (Movies - IT)
+		Alapage, JeuxVideo.com (Games - FR)
+		Gamespot (Games - EN)
 
 	* Bug fixed when performing an update (gcstar -u) if
 	  a new directory should be created.
