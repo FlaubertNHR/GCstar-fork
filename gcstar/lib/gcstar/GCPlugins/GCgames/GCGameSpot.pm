@@ -163,7 +163,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{section} = 'Codes' if $origtext =~ /Cheat Codes$/;    
                 $self->{section} = 'Secrets' if $origtext =~ /Secrets$/;    
                 $self->{section} = 'Unlockables' if $origtext =~ /Unlockables$/;    
-                $self->{curInfo}->{code} = {line => []} if $self->{section} eq 'Codes';
+                $self->{curInfo}->{code} = [] if $self->{section} eq 'Codes';
                 $self->{curInfo}->{unlockable} = [] if $self->{section} eq 'Unlockables';
                 $self->{isSection} = 0;
             }
@@ -185,7 +185,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                     push @{$self->{tmpCheatLine}}, $origtext;
                     if ($self->{section} eq 'Codes')
                     {
-                        push @{$self->{curInfo}->{code}->{line}}, $self->{tmpCheatLine};
+                        push @{$self->{curInfo}->{code}}, $self->{tmpCheatLine};
                     }
                     else
                     {
