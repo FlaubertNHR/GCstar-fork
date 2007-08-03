@@ -32,7 +32,12 @@
     our %lang = (
     
         CollectionDescription => 'Filmoteka',
-        Items => 'Filmy',
+        Items => sub {
+          my $number = shift;
+          return 'Film' if $number eq '1';
+          return 'Filmy' if $number =~ /(?<!1)[2-4]$/;
+          return 'Filmów';
+        },
         NewItem => 'Nowy film',
     
     

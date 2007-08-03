@@ -32,7 +32,12 @@
     our %lang = (
     
         CollectionDescription => 'Kolekcja numizmatyczna',
-        Items => 'Numizmaty',
+        Items => sub {
+          my $number = shift;
+          return 'Numizmat' if $number eq '1';
+          return 'Numizmaty' if $number =~ /(?<!1)[2-4]$/;
+          return 'Numizmatów';
+        },
         NewItem => 'Nowy numizmat',
 
         Name => 'Nazwa',

@@ -32,7 +32,12 @@
     our %lang = (
     
         CollectionDescription => 'Księgozbiór',
-        Items => 'Książki',
+        Items => sub {
+          my $number = shift;
+          return 'Książka' if $number eq '1';
+          return 'Książki' if $number =~ /(?<!1)[2-4]$/;
+          return 'Książek';
+        },
         NewItem => 'Nowa książka',
     
         Isbn => 'ISBN',

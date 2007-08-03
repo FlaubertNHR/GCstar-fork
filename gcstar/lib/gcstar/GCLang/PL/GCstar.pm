@@ -335,7 +335,7 @@ http://le-spektre.org',
         'DetailedOptionsImageSize' => 'Rozmiar obrazków',
         'DetailedOptionsGroupItems' => 'Grupuj pozycje według',
         'DetailedOptionsFields' => 'Wybierz wyświetlane pola',
-        'DetailedOptionsGroupedFirst' => 'Zgrupuj osamotnione pozycje',
+        'DetailedOptionsGroupedFirst' => 'Grupuj pozostałe pozycje',
         'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'Informacje',

@@ -32,7 +32,13 @@
     our %lang = (
     
         CollectionDescription => 'Fonoteka',
-        Items => 'Albumy',
+        Items => sub {
+          my $number = shift;
+          return 'Album' if $number eq '1';
+          return 'Albumy' if $number =~ /(?<!1)[2-4]$/;
+          return 'Albumów';
+        },
+
         NewItem => 'Nowy album',
     
         Unique => 'ISRC/EAN',

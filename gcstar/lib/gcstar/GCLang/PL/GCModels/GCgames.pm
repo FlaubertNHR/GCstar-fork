@@ -32,7 +32,12 @@
     our %lang = (
     
         CollectionDescription => 'Kolekcja gier',
-        Items => 'Gry',
+        Items => sub {
+          my $number = shift;
+          return 'Gra' if $number eq '1';
+          return 'Gry' if $number =~ /(?<!1)[2-4]$/;
+          return 'Gier';
+        },
         NewItem => 'Nowa gra',
     
         Id => 'Id',
