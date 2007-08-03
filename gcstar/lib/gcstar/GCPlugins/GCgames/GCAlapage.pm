@@ -1,4 +1,4 @@
-package GCPlugins::GCgames::GCAlapage;
+﻿package GCPlugins::GCgames::GCAlapage;
 
 ###################################################
 #
@@ -40,30 +40,23 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq 'div')
-            {
-                $self->{isGame} = 0 ;
-            }
-            elsif (($tagname eq 'td') && ($attr->{class} eq 'tx12gris'))
+            if (($tagname eq 'div') && ($attr->{class} eq 'pdt_detail_XL marginrightX2'))
             {
                 $self->{isGame} = 1 ;
                 $self->{isUrl} = 1 ;
+            }
+            elsif ($tagname eq 'div')
+            {
+                $self->{isGame} = 0 ;
             }
             elsif (($tagname eq 'a') && ($self->{isUrl}) && ($self->{isGame}))
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $attr->{title};
                 $self->{isUrl} = 0 ;
             }
-            elsif (($tagname eq 'u') && ($self->{isGame}))
-            {
-                $self->{isName} = 1 ;
-            }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_genre") >= 0) && ($attr->{class} eq 'roll') && ($self->{isGame}))
-            {
-                $self->{isGenre} = 1 ;
-            }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_consoles") >= 0) && ($attr->{class} eq 'roll') && ($self->{isGame}))
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_consoles") >= 0) && ($attr->{class} eq 'blacktxtbold') && ($self->{isGame}))
             {
                 $self->{isPlatform} = 1 ;
             }
@@ -74,29 +67,30 @@ use GCPlugins::GCgames::GCgamesCommon;
         else
         {
 
-            if (($tagname eq 'span') && ($attr->{style} eq 'color:#414B55;'))
+            if (($tagname eq 'h2') && ($attr->{class} eq 'big_black_title'))
             {
                 $self->{isName} = 1 ;
             }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_consoles") >= 0) && ($attr->{class} eq 'roll') && ($self->{curInfo}->{platform} eq '') )
+            elsif ($self->{isDate} eq 1)
+            {
+                $self->{isDate} = 2 ;
+            }
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_consoles") >= 0) && ($attr->{class} eq 'greytxt') )
             {
                 $self->{isPlatform} = 1 ;
             }
-            elsif ($tagname eq 'tpfcouverture')
+            elsif (($tagname eq 'a') && ($attr->{class} eq 'greytxt thickbox') && ($self->{curInfo}->{boxpic} eq ''))
             {
-                $self->{isBox} = 1 ;
+                my @reference = split(/ref=/,$attr->{href});
+                my @reference2 = split(/&/,$reference[1]);
+
+                $self->{curInfo}->{boxpic} = 'http://imgdata.echo.fr/disque_r?' .$reference2[0] .'r.jpg';
             }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"javascript:{agrandir") >= 0) && ( $self->{isBox} eq 1) )
-            {
-                my @reference = split(/'/,$attr->{href});
-                $self->{curInfo}->{boxpic} = 'http://imgdata.echo.fr/disque_r?' .$reference[1] .'r.jpg';
-                $self->{isBox} = 0 ;
-            }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_genre") >= 0) && ($attr->{class} eq 'roll'))
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_genre") >= 0) && ($attr->{class} eq 'greytxt'))
             {
                 $self->{isGenre} = 1 ;
             }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_editeur") >= 0) && ($attr->{class} eq 'roll'))
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_editeur") >= 0) && ($attr->{class} eq 'greytxt'))
             {
                 $self->{isEditor} = 1 ;
             }
@@ -104,17 +98,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isDate} = 1 ;
             }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'tx12noir') && ($self->{isDate} eq 1))
-            {
-                $self->{isDate} = 2 ;
-            }
-            elsif (($tagname eq 'a') && ($attr->{name} eq 'commentaires'))
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'blocWithMargin'))
             {
                 $self->{isDescription} = 1 ;
-            }
-            elsif (($tagname eq 'div') && ($attr->{align} eq 'justify') && ($self->{isDescription} eq 1))
-            {
-                $self->{isDescription} = 2 ;
             }
         }
     }
@@ -132,25 +118,27 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         if ($self->{parsingList})
         {
-            if ($self->{isName})
+            if ($self->{isPlatform})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
-                $self->{isName} = 0;
-            }
-            elsif ($self->{isGenre})
-            {
-                my ($dummy, $style) = split(/\//,$origtext);
                 # Enleve les blancs en debut de chaine
-                $style =~ s/^\s+//;
-                $self->{itemsList}[$self->{itemIdx}]->{genre} = $style;
-                $self->{isGenre} = 0;
-            }
-            elsif ($self->{isPlatform})
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{platform} = $origtext;
-                $self->{itemsList}[$self->{itemIdx}]->{platform} =~ s/SONY //;
-                $self->{itemsList}[$self->{itemIdx}]->{platform} =~ s/PC COMPATIBLES/PC/;
+                $origtext =~ s/^\s+//;
+                # Enleve les blancs en fin de chaine
+                $origtext =~ s/\s+$//;
+
+                $origtext =~ s/SONY //;
+                $origtext =~ s/PC COMPATIBLES/PC/;
+
+                if (($self->{itemsList}[$self->{itemIdx}]->{platform} eq '') && ($origtext ne ''))
+                {
+                   $self->{itemsList}[$self->{itemIdx}]->{platform} = $origtext;
+                }
+                elsif ($origtext ne '')
+                {
+                   $self->{itemsList}[$self->{itemIdx}]->{platform} .= ', ';
+                   $self->{itemsList}[$self->{itemIdx}]->{platform} .= $origtext;
+                }
                 $self->{isPlatform} = 0;
+
             }
         }
         elsif ($self->{parsingTips})
@@ -191,19 +179,28 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($self->{isPlatform})
             {
-                $self->{curInfo}->{platform} = $origtext;
-                $self->{curInfo}->{platform} =~ s/SONY //;
-                $self->{curInfo}->{platform} =~ s/PC COMPATIBLES/PC/;
-                $self->{isPlatform} = 0 ;
+                $origtext =~ s/SONY //;
+                $origtext =~ s/PC COMPATIBLES/PC/;
+
+                if (($self->{curInfo}->{platform} eq '') && ($origtext ne ''))
+                {
+                   $self->{curInfo}->{platform} = $origtext;
+                }
+                elsif ($origtext ne '')
+                {
+                   $self->{curInfo}->{platform} .= ', ';
+                   $self->{curInfo}->{platform} .= $origtext;
+                }
+                $self->{isPlatform} = 0;
             }
             elsif ($self->{isDate} eq 2)
             {
                 $self->{curInfo}->{released} = $origtext;
                 $self->{isDate} = 0 ;
             }
-            elsif ($self->{isDescription} eq 2)
+            elsif ($self->{isDescription})
             {
-                $self->{curInfo}->{description} = $origtext;
+                $self->{curInfo}->{description} .= $origtext;
                 $self->{isDescription} = 0 ;
             }
 
@@ -228,7 +225,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{hasField} = {
             name => 1,
             platform => 1,
-            genre => 1
+            genre => 0
         };
 
         $self->{isName} = 0;
@@ -239,7 +236,6 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{isDate} = 0;
         $self->{isGenre} = 0;
         $self->{isDescription} = 0;
-        $self->{isBox} = 0;
         $self->{ean} = '';
 
         return $self;
@@ -267,19 +263,22 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                $html = substr($html, 0, $found);
             }
-            $html =~ s/> ISBN : </><tpfisbn><\/tpfisbn></g;
-            $html =~ s/>Date de Parution :&nbsp;&nbsp;</><tpfdateparution><\/tpfdateparution></ig;
-            $html =~ s/<A href="javascript:{agrandir\(/<tpfcouverture><\/tpfcouverture><A href="javascript:{agrandir\(/;
-            $html =~ s|<li>|\n* |g;
-            $html =~ s|<br>|\n|g;
-            $html =~ s|<br />|\n|g;
+            $html =~ s/> ISBN : </><tpfisbn><\/tpfisbn></gi;
+            $html =~ s/>Date de Parution : </><tpfdateparution><\/tpfdateparution></gi;
+            $html =~ s|<li>|\n* |gi;
+            $html =~ s|<br>|\n|gi;
+            $html =~ s|<br />|\n|gi;
             # Erreur sur la page d Alapage sur "HITS COLLECTION 2006"
-            $html =~ s|<br<|\n|g;
-            $html =~ s|<b>||g;
-            $html =~ s|</b>||g;
-            $html =~ s|<i>||g;
-            $html =~ s|</i>||g;
-            $html =~ s|\x{92}|'|g;
+            $html =~ s|<br<|\n|gi;
+            $html =~ s|<b>||gi;
+            $html =~ s|</b>||gi;
+            $html =~ s|<i>||gi;
+            $html =~ s|</i>||gi;
+            $html =~ s|<p>|\n|gi;
+            $html =~ s|</p>||gi;
+            $html =~ s|\x{92}|'|gi;
+            $html =~ s|&#146;|'|gi;
+            $html =~ s|&#149;|*|gi;
         }
         return $html;
     }
@@ -312,6 +311,13 @@ use GCPlugins::GCgames::GCgamesCommon;
         return 'Alapage';
     }
     
+    sub getCharset
+    {
+        my $self = shift;
+        #return "UTF-8";
+        return "ISO-8859-15";
+    }
+
     sub getAuthor
     {
         return 'TPF';
