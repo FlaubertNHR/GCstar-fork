@@ -53,8 +53,7 @@ use GCImport::GCImportBase;
     sub getModelName
     {
         my $self = shift;
-        
-        return $self->{extractedModel};
+        return $self->{model}->getName;
     }
 
     sub getOptions
@@ -79,35 +78,85 @@ use GCImport::GCImportBase;
         return "";
     }
     
+    sub preloadModel
+    {
+        my ($self, $model) = @_;
+        # Preload the model into the factory cache
+        $self->{modelsFactory}->getModel($model);
+    }
+
+    sub setCurrentModel
+    {
+        my ($self, $model) = @_;
+        $self->{model} = $self->{modelsFactory}->getModel($model)
+    }
+
+    sub setCurrentModelFromInline
+    {
+        my ($self, $container) = @_;
+        $self->{model} = GCModelLoader->newFromInline($self, $container);
+    }
+
     sub getItemsArray
     {
         my ($self, $file) = @_;
+                
+#        my $loader = new GCItems($self->{options}->{parent});
         
-        my $loader = new GCItems($self->{options}->{parent});
-        
-        $loader->load($file, undef, undef, 1);
-        $loader->{model} = $self->{options}->{parent}->{model};
-        $self->{modelAlreadySet} = 1;
-        $self->{extractedModel} = $loader->{model}->getName;
+#        $loader->load($file, undef, undef, 1);
+#        $loader->{model} = $self->{options}->{parent}->{model};
+#        $self->{modelAlreadySet} = 1;
+#        $self->{extractedModel} = $loader->{model}->getName;
+
+#        if ($self->{options}->{copyPics})
+#        {
+#            #Copying pictures
+#            foreach (@{$loader->{itemArray}})
+#            {
+#                my $title = $_->{$loader->{model}->{commonFields}->{title}};
+#                foreach my $field(@{$loader->{model}->{fieldsImage}})
+#                {
+#                    (my $suffix = $_->{$field}) =~ s/.*?(\.[^.]*)$/$1/;
+#                    my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix, $title);
+#                    copy($_->{$field}, $imageFile)
+#                        if $_->{$field};
+#                    $_->{$field} = $imageFile;
+#                }
+#            }
+#        }
+
+#        return $loader->{itemArray};
+
+        my $parent = $self->{options}->{parent};
+
+        $self->{modelsFactory} = $parent->{modelsFactory};
+        $self->{panel} = $parent->{panel};
+
+        use GCBackend::GCBackendXmlParser;
+        my $backend = new GCBackend::GCBeXmlParser($self);            
+        $backend->setParameters($file);
+        my $loaded = $backend->load(0);
+        my $itemArray = $loaded->{data};
 
         if ($self->{options}->{copyPics})
         {
             #Copying pictures
-            foreach (@{$loader->{itemArray}})
+            foreach (@$itemArray)
             {
-                my $title = $_->{$loader->{model}->{commonFields}->{title}};
-                foreach my $field(@{$loader->{model}->{fieldsImage}})
+                my $title = $_->{$self->{model}->{commonFields}->{title}};
+                foreach my $field(@{$self->{model}->{fieldsImage}})
                 {
                     (my $suffix = $_->{$field}) =~ s/.*?(\.[^.]*)$/$1/;
-                    my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix, $title);
-                    copy($_->{$field}, $imageFile)
+                    my $imageFile = $parent->getUniqueImageFileName($suffix, $title);
+                    copy(GCUtils::getDisplayedImage($_->{$field}, '', $file),
+                         $imageFile)
                         if $_->{$field};
                     $_->{$field} = $imageFile;
                 }
             }
         }
-        
-        return $loader->{itemArray};
+        return $itemArray;
+
     }
 }
 

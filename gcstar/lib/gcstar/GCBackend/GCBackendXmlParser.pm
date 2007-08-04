@@ -35,9 +35,9 @@ use GCBackend::GCBackendXmlCommon;
     my $globalInstance;
     my $globalSplash;
     my $globalModelLoader;
-    my @data;
-    my %information;
-    my %histories;
+    #my @data;
+    #my %information;
+    #my %histories;
     my $maxId;
     my $savedMaxId;
     my $historyInline;
@@ -51,9 +51,9 @@ use GCBackend::GCBackendXmlCommon;
             return {error => 'OpenError'};
         }
 
-        @data = ();
-        %information = ();
-        %histories = ();
+        $self->{data} = [];
+        $self->{information} = {};
+        $self->{histories} = ();
         $maxId = 0;
         $savedMaxId = 0;
 
@@ -78,22 +78,22 @@ use GCBackend::GCBackendXmlCommon;
         # Compact histories. We didn't filtered previously for performances issues
         #GCUtils::compactHistories(\%histories);
 
-        $information{maxId} = $maxId
-            if ! exists $information{maxId};
+        $self->{information}->{maxId} = $maxId
+            if ! exists $self->{information}->{maxId};
 
         # gotHistory:
         #  0: Nothing done
         #  1: Returning history
         #  2: Already initialized
 
-        $self->{loaded} = {
+        return {
             error => 0,
-            data => \@data,
-            information => \%information,
-            histories => \%histories,
+            data => $self->{data},
+            information => $self->{information},
+            histories => \$self->{histories},
             gotHistory => (1 + ($historyInline ? 0 : 1)),   # We always have an initalized history with this BE.
         };
-        return $self->{loaded};
+        #return $self->{loaded};
     }
 
     # Parser routines
@@ -235,18 +235,18 @@ use GCBackend::GCBackendXmlCommon;
 #                }
 #                elsif ($tag eq 'values')
 #                {
-#                    push @{$histories{$historyField}}, [];
+#                    push @{$globalInstance->{histories}->{$historyField}}, [];
 #                    $historyType = 2;
 #                }
 #                elsif ($tag eq 'value')
 #                {
 #                    if ($historyType == 1)
 #                    {
-#                        push @{$histories{$historyField}}, ''; 
+#                        push @{$globalInstance->{histories}->{$historyField}}, ''; 
 #                    }
 #                    else
 #                    {
-#                        push @{$histories{$historyField}->[-1]}, '';
+#                        push @{$globalInstance->{histories}->{$historyField}->[-1]}, '';
 #                    }
 #                    $historyCap = 1;
 #                }
@@ -303,14 +303,14 @@ use GCBackend::GCBackendXmlCommon;
 
         if ($_[1] eq 'item')
         {
-            push @data, $newItem;
+            push @{$globalInstance->{data}}, $newItem;
             $currentCount++;
 #           SAVED HISTORIES DEACTIVATED
 #            if (!$historyInline)
 #            {
                 #foreach (@{$globalModelLoader->{model}->{fieldsHistory}})
                 #{
-                #    push @{$histories{$_}}, $newItem->{$_};
+                #    push @{$globalInstance->{histories}->{$_}}, $newItem->{$_};
                 #}
                 if ($globalModelLoader->{panel})
                 {
@@ -394,7 +394,7 @@ use GCBackend::GCBackendXmlCommon;
         elsif ($isInfo)
         {
             return if $_[1] =~ /^\s*$/oms;
-            $information{$currentTag} .= $_[1];
+            $globalInstance->{information}->{$currentTag} .= $_[1];
         }
         else
         {
@@ -410,11 +410,11 @@ use GCBackend::GCBackendXmlCommon;
 #            {
 #                if ($historyType == 1)
 #                {
-#                    $histories{$historyField}->[-1] .= $_[1];
+#                    $globalInstance->{histories}->{$historyField}->[-1] .= $_[1];
 #                }
 #                else
 #                {
-#                    $histories{$historyField}->[-1]->[-1] .= $_[1];
+#                    $globalInstance->{histories}->{$historyField}->[-1]->[-1] .= $_[1];
 #                }
 #            }
         }

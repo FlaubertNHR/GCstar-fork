@@ -2129,6 +2129,7 @@ use locale;
     sub reset
     {
         my $self = shift;
+GCUtils::printStack(5);
         $self->{list}->set_model(undef);
         $self->{model}->clear;
         $self->{alreadyInserted} = {};
@@ -2554,7 +2555,8 @@ use locale;
             if $self->{currentIterString} =~ /:/;
         #Lock panel if we are on a master
         $self->checkLock($currentIter);
-        $self->{list}->get_selection->select_iter($currentIter);
+        $self->{list}->get_selection->select_iter($currentIter)
+            if $self->{list}->get_model;
         return $idx;
     }
 
