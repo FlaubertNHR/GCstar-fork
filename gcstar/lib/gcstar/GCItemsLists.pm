@@ -2129,7 +2129,6 @@ use locale;
     sub reset
     {
         my $self = shift;
-GCUtils::printStack(5);
         $self->{list}->set_model(undef);
         $self->{model}->clear;
         $self->{alreadyInserted} = {};
