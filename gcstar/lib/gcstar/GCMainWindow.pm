@@ -671,7 +671,6 @@ use Gtk2;
     sub transformPicturePath
     {
         my ($self, $path, $file) = @_;
-print "Called with $path and $file\n";
         return '' if !$path;
         $file ||= $self->{options}->file;
         $path = GCUtils::getDisplayedImage($path, '', $file);
