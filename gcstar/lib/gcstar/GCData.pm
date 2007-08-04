@@ -455,37 +455,6 @@ use strict;
         return $currentId;
     }
     
-    sub insertItem
-    {
-        my ($self, $info, $generateId) = @_;
-
-        my $nbItems = scalar @{$self->{itemArray}};
-        # The importer already set the id and we should not generate a new one 
-        my $id;
-        if ($generateId)
-        {
-            $self->{loaded}->{information}->{maxId}++;
-            $id = $self->{loaded}->{information}->{maxId};
-            $self->{itemArray}->[$nbItems]->{$self->{model}->{commonFields}->{id}} = $id;
-        }
-        else
-        {
-            $id = $info->{$self->{model}->{commonFields}->{id}};
-            $self->{loaded}->{information}->{maxId} = $id
-                if $self->{loaded}->{information}->{maxId} < $id;
-        }
-        for my $field (@{$self->{model}->{fieldsNames}}) 
-        {
-            next if $field eq $self->{model}->{commonFields}->{id} && $generateId;
-            $self->{itemArray}->[$nbItems]->{$field} = $info->{$field};
-            if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory})
-            {
-                $self->{panel}->{$field}->addHistory($info->{$field});
-            }
-
-        }
-    }
-
     sub setOptions
     {
         my ($self, $options) = @_;
