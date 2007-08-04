@@ -30,8 +30,9 @@ use GCImport::GCImportBase;
 
     use base qw(GCImport::GCImportBaseClass);
  
-    use File::Spec;
+    use GCBackend::GCBackendXmlParser;
 
+    use File::Spec;
     use File::Temp qw/ tempfile tempdir /;
     use Cwd;
     use File::Copy;
@@ -67,7 +68,7 @@ use GCImport::GCImportBase;
     {
         my $self = shift;
         
-        return $self->{extractedModel};
+        return $self->{model}->getName;
     }
 
     sub getOptions
@@ -104,32 +105,25 @@ use GCImport::GCImportBase;
         my $tar = Archive::Tar->new($tarFilename);
         $tar->extract;
         my $listFile = './collection.gcs';
-        
-        my $loader = new GCItems($self->{options}->{parent});
 
-        $loader->load($listFile, undef, undef, 1);
-        $loader->{model} = $self->{options}->{parent}->{model};
-        $self->{modelAlreadySet} = 1;
-        $self->{extractedModel} = $loader->{model}->getName;
+        my $parent = $self->{options}->{parent};
+        $self->{modelsFactory} = $parent->{modelsFactory};
+        $self->{modelAlreadySet} = 0;
+
+        my $backend = new GCBackend::GCBeXmlParser($self);            
+        $backend->setParameters($listFile);
+        my $loaded = $backend->load(0);
+        my $itemsArray = $loaded->{data};
 
         #Copying pictures
-        foreach (@{$loader->{itemArray}})
-        {
-            my $title = $_->{$loader->{model}->{commonFields}->{title}};
-            foreach my $field(@{$loader->{model}->{fieldsImage}})
-            {
-                (my $suffix = $_->{$field}) =~ s/.*?(\.[^.]*)$/$1/;
-                my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix, $title);
-                copy($_->{$field}, $imageFile)
-                        if $_->{$field};
-                $_->{$field} = $imageFile;
-            }
-        }
+        $self->copyPictures($itemsArray, $file);
+
+        #Cleaning
         chdir $oldCwd;
         File::Path::rmtree($tmpDir);
         unlink $tarFilename;
         
-        return $loader->{itemArray};
+        return $itemsArray;
     }
 }
 

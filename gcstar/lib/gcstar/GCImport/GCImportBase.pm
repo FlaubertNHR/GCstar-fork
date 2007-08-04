@@ -30,6 +30,7 @@ use GCExportImport;
 
     use base 'GCExportImportBase';
     use File::Basename;
+    use File::Copy;
     
     #Methods to be overriden in specific classes
     
@@ -155,6 +156,47 @@ use GCExportImport;
         $options->{parent}->selectFirst;
         $options->{parent}->markAsUpdated;
         return $self->getEndInfo;
+    }
+
+    # This method could only be use if $self->{model} has been initialized
+    sub copyPictures
+    {
+        my ($self, $itemsArray, $file) = @_;
+        foreach my $item(@$itemsArray)
+        {
+            my $title = $item->{$self->{model}->{commonFields}->{title}};
+            foreach my $field(@{$self->{model}->{fieldsImage}})
+            {
+                (my $suffix = $item->{$field}) =~ s/.*?(\.[^.]*)$/$1/;
+                my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix, $title);
+                copy(GCUtils::getDisplayedImage($item->{$field}, '', $file),
+                     $imageFile)
+                    if $item->{$field};
+                $item->{$field} = $imageFile;
+            }
+        }
+    }
+
+    # 3 methods below are created to implement interface
+    # from GCFrame plugins could need to simulate if using
+    # some backends
+    sub preloadModel
+    {
+        my ($self, $model) = @_;
+        # Preload the model into the factory cache
+        $self->{modelsFactory}->getModel($model);
+    }
+
+    sub setCurrentModel
+    {
+        my ($self, $model) = @_;
+        $self->{model} = $self->{modelsFactory}->getModel($model);
+    }
+
+    sub setCurrentModelFromInline
+    {
+        my ($self, $container) = @_;
+        $self->{model} = GCModelLoader->newFromInline($self, $container);
     }
 }
 
