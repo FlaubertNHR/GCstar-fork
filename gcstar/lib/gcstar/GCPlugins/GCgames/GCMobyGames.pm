@@ -143,9 +143,9 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                    $Text::Wrap::columns = 80;
                    $tips[1] = Text::Wrap::wrap('', '', $tips[1]);
-                   $self->{tmpCheatLine} = {col => []};
-                   push @{$self->{tmpCheatLine}->{col}}, @tips;
-                   push @{$self->{curInfo}->{unlockable}->{line}}, $self->{tmpCheatLine};
+                   #$self->{tmpCheatLine} = [];
+                   #push @{$self->{tmpCheatLine}}, @tips;
+                   push @{$self->{curInfo}->{unlockable}}, \@tips;
                 }
                 else
                 {
@@ -166,9 +166,9 @@ use GCPlugins::GCgames::GCgamesCommon;
                 @tips = reverse(@tips);
                 $Text::Wrap::columns = 80;
                 $tips[1] = Text::Wrap::wrap('', '', $tips[1]);
-                $self->{tmpCheatLine} = {col => []};
-                push @{$self->{tmpCheatLine}->{col}}, @tips;
-                push @{$self->{curInfo}->{code}->{line}}, $self->{tmpCheatLine};
+                #$self->{tmpCheatLine} = [];
+                #push @{$self->{tmpCheatLine}}, @tips;
+                push @{$self->{curInfo}->{code}}, \@tips;
 
                 $self->{isCode} = 2;
 

@@ -173,7 +173,7 @@ use GCImport::GCImportBase;
             elsif (/^\s*- (.*)$/)
             {
                 $book{$current} ||= {line => []};
-                push @{$book{$current}->{line}}, {'col' => [$self->transformValue($1)]};
+                push @{$book{$current}}, [$self->transformValue($1)];
             }
         }
         close BOOK;

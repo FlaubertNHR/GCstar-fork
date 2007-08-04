@@ -181,12 +181,12 @@ use utf8;
         my ($self, $value) = @_;
 
         my $result = $value;
-        if (ref($value) eq 'HASH')
+        if (ref($value) eq 'ARRAY')
         {
-            foreach my $line(@{$value->{line}})
+            foreach my $line(@{$value})
             {
                 my $i = 0;
-                map {$_ = decode($self->getCharset, $_)} @{$line->{col}};
+                map {$_ = decode($self->getCharset, $_)} @{$line};
             }
         }
         else
@@ -244,7 +244,7 @@ use utf8;
             next if $_ eq $self->{urlField};
             $self->{curInfo}->{$_} = $self->convertCharset($self->{curInfo}->{$_})
                 if ! GCUtils::inArrayTest($_, @noConversion);
-            if (ref($self->{curInfo}->{$_}) ne 'HASH')
+            if (ref($self->{curInfo}->{$_}) ne 'ARRAY')
             {
                 $self->{curInfo}->{$_} =~ s/\|/,/gm;
                 $self->{curInfo}->{$_} =~ s/\r//gm;

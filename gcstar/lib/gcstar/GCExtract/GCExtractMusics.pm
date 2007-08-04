@@ -61,7 +61,7 @@ use GCExtract;
         $self->{currentTrack}++;
         $self->{totalTime} += $time;
         $number = $self->{currentTrack} if !defined $number;
-        push @{$self->{tracks}->{line}},
+        push @{$self->{tracks}},
             {
                 col => [$number, $title, $self->secondsToString($time)]
             };
@@ -206,7 +206,7 @@ use GCExtract;
         close FILE;
         
         my $result;
-        my $firstTrackName = $info->{tracks}->{line}->[0]->{col}->[1];
+        my $firstTrackName = $info->{tracks}->[0]->[1];
         $result->{tracks} = {displayed => $firstTrackName, value => $info->{tracks}};
         foreach (@{$self->{fields}})
         {

@@ -115,7 +115,6 @@ use GCExportImport;
     sub process
     {
         my ($self, $options) = @_;
-
         $self->{options} = $options;
 
         $options->{parent}->{items}->updateCurrent;
@@ -147,19 +146,13 @@ use GCExportImport;
         my $generateId = $self->generateId;
         foreach (@tmpArray)
         {
-            $options->{parent}->{items}->insertItem($_, $generateId);
+            $options->{parent}->{items}->addItem($_, !$generateId, 1);
         }
+        $options->{parent}->{items}->unselect;
         $self->{options}->{parent}->restoreCursor;
         
-        $options->{parent}->{items}->reloadList;
-#        if ((scalar @tmpArray) && ($options->{parent}->{items}->{currentItem} == -1))
-#        {
-#            $options->{parent}->{items}->{currentItem} = 0;
-#            $options->{parent}->{items}->{currentId} = 0;
-#        }
+        $options->{parent}->checkPanel;
         $options->{parent}->selectFirst;
-        #$options->{parent}->{items}->displayCurrent;
-        #$options->{parent}->{itemsList}->showCurrent;
         $options->{parent}->markAsUpdated;
         return $self->getEndInfo;
     }

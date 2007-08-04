@@ -220,11 +220,11 @@ use GCExport::GCExportBase;
             return '' if !$data;
             my $result = '';
             my $i = 1;
-            foreach (@{$data->{line}})
+            foreach (@{$data})
             {
                 my $class = ($i % 2) ? 'even' : 'odd';
                 $result .= " <tr class=\"$class\">\n";
-                foreach my $item(@{$_->{col}})
+                foreach my $item(@{$_})
                 {
                     $result .= "  <td>$item</td>\n";
                 }
