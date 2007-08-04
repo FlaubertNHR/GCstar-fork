@@ -69,6 +69,13 @@ use strict;
         $self->{panel} = $panel;
     }
 
+    sub unselect
+    {
+        my ($self) = @_;
+        
+        $self->{currentItem} = -1;
+    }
+
     sub updateCurrentFromPanel
     {
         my ($self, $panel) = @_;
@@ -405,13 +412,21 @@ use strict;
 
     sub addItem
     {
-        my ($self, $info) = @_;
+        my ($self, $info, $keepId, $noSelect) = @_;
         my $nbItems = scalar @{$self->{itemArray}};
 #        $self->{panel}->show if ! $nbItems;
 
-        $self->{loaded}->{information}->{maxId}++;        
-        my $currentId = $self->{loaded}->{information}->{maxId};
-        $self->{itemArray}->[$nbItems]->{$self->{model}->{commonFields}->{id}} = $currentId;
+        my $currentId;
+        if ($keepId)
+        {
+            $currentId = $self->{itemArray}->[$nbItems]->{$self->{model}->{commonFields}->{id}};
+        }
+        else
+        {
+            $self->{loaded}->{information}->{maxId}++;        
+            $currentId = $self->{loaded}->{information}->{maxId};
+            $self->{itemArray}->[$nbItems]->{$self->{model}->{commonFields}->{id}} = $currentId;
+        }
         
         for my $field (@{$self->{model}->{fieldsNames}})
         {
@@ -432,7 +447,8 @@ use strict;
 
         #push @{$self->{selectToIdArray}}, $nbItems;
 
-        $self->select($nbItems, 0);
+        $self->select($nbItems, 0)
+            if !$noSelect;
         
         $self->{parent}->{itemsView}->showCurrent;
         
@@ -759,15 +775,16 @@ use strict;
         $self->removeMarkedPictures;
 
         # We re-generate histories to give it to backend
-        if ($self->{panel})
-        {
-            my %histories;
-            for my $hfield(@{$self->{model}->{fieldsHistory}})
-            {
-                $histories{$hfield} = $self->{panel}->{$hfield}->getValues;
-            }
-            $self->{backend}->setHistories(\%histories);
-        }
+        # Deactivated for the moment
+#        if ($self->{panel})
+#        {
+#            my %histories;
+#            for my $hfield(@{$self->{model}->{fieldsHistory}})
+#            {
+#                $histories{$hfield} = $self->{panel}->{$hfield}->getValues;
+#            }
+#            $self->{backend}->setHistories(\%histories);
+#        }
         $self->{backend}->setParameters($self->{options}->file);
 
         my $result = $self->{backend}->save($self->{itemArray},

@@ -575,7 +575,7 @@ use Gtk2;
     
     sub addItem
     {
-        my ($self, $info, $newItem) = @_;
+        my ($self, $info, $newItem, $keepId) = @_;
 
         #$self->changeInfo($info);
 
@@ -588,7 +588,8 @@ use Gtk2;
                 $self->{panel}->$field($info->{$field});
             }
             $self->{panel}->selectTitle;
-            my $id = $self->{items}->addItem($info);
+            my $id = $self->{items}->addItem($info, $keepId);
+            print "TESTING ",$self->{itemsView}->getNbItems,"\n";
             $self->{panel}->show if $self->{itemsView}->getNbItems;
             $self->setNbItems;
             my $idField = $self->{model}->{commonFields}->{id};
@@ -1230,6 +1231,19 @@ use Gtk2;
         $self->{filterSearch}->setMode;
     }
 
+    sub checkPanel
+    {
+        my $self = shift;
+        if ($self->{itemsView}->getNbItems)
+        {
+            $self->{panel}->show;
+        }
+        else
+        {
+            $self->{panel}->hide(1);
+        }
+    }
+
     sub filter
     {
         my $self = shift;
@@ -1240,16 +1254,8 @@ use Gtk2;
         #$self->{items}->displayCurrent;
         $self->{items}->display($current);
         $self->{itemsView}->select($current, 1);
-        
-        if ($self->{itemsView}->getNbItems)
-        {
-            $self->{panel}->show;
-        }
-        else
-        {
-            $self->{panel}->hide(1);
-        }
-        
+    
+        $self->checkPanel;    
         
         $self->setNbItems;
     }

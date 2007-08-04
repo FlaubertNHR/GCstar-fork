@@ -2583,7 +2583,6 @@ use locale;
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx) = @_;
-
         my @data = ();
         my $col = 0;
         my $refilterNeeded = 0;
