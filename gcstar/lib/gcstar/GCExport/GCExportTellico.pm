@@ -132,11 +132,11 @@ use GCExport::GCExportBase;
         my ($self, $list, $tag) = @_;
 
         my $result = '';
-        if (ref($list) eq 'HASH')
+        if (ref($list) eq 'ARRAY')
         {
-            foreach (@{$list->{line}})
+            foreach (@{$list})
             {
-                $result .= "    <$tag>".$self->transformData($_->{col}->[0])
+                $result .= "    <$tag>".$self->transformData($_->[0])
                         ."</$tag>\n";
             }
         }
@@ -157,14 +157,13 @@ use GCExport::GCExportBase;
         my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{original});
         (my $suffix = $image) =~ s/.*?\.([^.]*)$/$1/;
         $suffix = 'jpeg' if $suffix eq 'jpg';
-        my $capsSuffix = uc $suffix;
         open PIC, "<$image" or return (undef,undef,undef);
         my $data = do {local $/; <PIC>};
         close PIC;
-        my $pictureId = Digest::MD5::md5_hex($data).$suffix;
+        my $pictureId = Digest::MD5::md5_hex($data).'.'.$suffix;
         my %infos;
         $infos{id} = $pictureId;
-        $infos{format} = $capsSuffix;
+        $infos{format} = uc $suffix;
         $infos{width} = 120;
         $infos{height} = 160;
         $infos{data} = MIME::Base64::encode_base64($data);
@@ -286,6 +285,7 @@ use GCExport::GCExportBase;
    <platform>'.$self->transformData($item->{platform}).'</platform>
    <description>'.$self->transformData($item->{description}).'</description>
    <year>'.$year.'</year>
+   <pur_date>'.$self->transformData($item->{added}).'</pur_date>
    <genres>
 ';
         $result .= $self->transformList($item->{genre}, 'genre');
@@ -404,13 +404,13 @@ use GCExport::GCExportBase;
         $result .= '   </genres>
    <rating>'.$rating.'</rating>
    <tracks>';
-        foreach (@{$item->{tracks}->{line}})
+        foreach (@{$item->{tracks}})
         {
             $result .= '
       <track>
-         <column>'.$self->transformData($_->{col}->[1]).'</column>
+         <column>'.$self->transformData($_->[1]).'</column>
          <column>'.$self->transformData($item->{artist}).'</column>
-         <column>'.$self->transformData($_->{col}->[2]).'</column>
+         <column>'.$self->transformData($_->[2]).'</column>
       </track>'
         }
         $result .= '
