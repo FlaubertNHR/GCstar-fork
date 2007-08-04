@@ -2316,7 +2316,6 @@ use strict;
         my @lines;
         if (ref($value) eq 'ARRAY')
         {
-            #@lines = @{$value->{line}};
             @lines = @$value;
         }
         else
@@ -2336,7 +2335,6 @@ use strict;
             my @cols;
             if (ref($value) eq 'ARRAY')
             {
-                #@cols = @{$_->{col}};
                 @cols = @$_;
             }
             else

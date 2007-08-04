@@ -344,8 +344,6 @@ use GCBackend::GCBackendXmlCommon;
         elsif ($inCol)
         {
             # We are closing a col as it could not have tags inside
-            #my $linesRef = $newItem->{$currentTag}->{line};
-            #push @{$linesRef->[$#{$linesRef}]->{col}}, $currentCol;
             push @{$newItem->{$currentTag}->[-1]}, $currentCol;
             $currentCol = '';
             $inCol = 0;            
