@@ -497,7 +497,13 @@ use locale;
         $self->{list}->set_border_width(5) if ! $self->{withImage};
         
         $self->{scroll}->add_with_viewport($self->{list});
-    
+
+        $self->{list}->parent->signal_connect('button_press_event' => sub {
+                my ($widget, $event) = @_;
+                $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
+                    if $event->button eq 3;
+        });
+
         if ($self->{withImage})
         {
             my $bgdir = $ENV{GCS_SHARE_DIR}.'/list_bg/'.$self->{skin};
@@ -606,15 +612,12 @@ use locale;
             }
             else
             {
-                # This needs to be shared to avoid closure keeping the same
-                # hash between calls
-                our %sortCache = ();
                 sub compare
                 {
                     return (
-                            ($sortCache{$a->{idx}} ||= $self->{parent}->transformTitle($a->{title}))
+                            $a->{title}
                             cmp
-                            ($sortCache{$b->{idx}} ||= $self->{parent}->transformTitle($b->{title}))
+                            $b->{title}
                            );
                 }
                 if ($self->{currentOrder} == 1)
@@ -841,7 +844,7 @@ use locale;
 
         my $pixbuf = $self->createPixbuf($displayedImage, $info->{borrower});
 
-        $self->{tooltips}->set_tip($eventBox, $self->{parent}->transformTitle($info->{title}), '');
+        $self->{tooltips}->set_tip($eventBox, $info->{title}, '');
 
         if (! $self->{withImage})
         {
@@ -884,16 +887,13 @@ use locale;
     {
         my ($self, $item, $title) = @_;
         my $refTitle = $title || $item->{title};
-        $refTitle = $self->{parent}->transformTitle($refTitle);
         # First search where it should be inserted
-        print "FINDING PLACE FOR ",$refTitle,"\n";
         my $place = 0;
         if ($self->{currentOrder} == 1)
         {
             foreach my $followingItem(@{$self->{itemsArray}})
             {
-                print "For $place comparing ",$refTitle," with ",$self->{parent}->transformTitle($followingItem->{title}),"\n";
-                last if ($self->{parent}->transformTitle($followingItem->{title})
+                last if ($followingItem->{title}
                          gt
                          $refTitle);
                 $place++;
@@ -903,7 +903,7 @@ use locale;
         {
             foreach my $followingItem(@{$self->{itemsArray}})
             {
-                last if ($self->{parent}->transformTitle($followingItem->{title})
+                last if ($followingItem->{title}
                          lt
                          $refTitle);
                 $place++;
@@ -918,7 +918,7 @@ use locale;
 
         my $item = {
                      idx => $self->{count},
-                     title => $info->{$self->{titleField}},
+                     title => $self->{parent}->transformTitle($info->{$self->{titleField}}),
                      picture => $info->{$self->{coverField}},
                      borrower => $info->{$self->{borrowerField}},
                      displayed => 1,
@@ -1068,7 +1068,6 @@ use locale;
     sub shiftItems
     {
         my ($self, $place, $direction, $maxPlace) = @_;
-        print "SHIFT from $place to $maxPlace in $direction\n";
         my $idx = $self->{displayedToIdx}->{$place};
         use integer;
         my $itemLine = $place / $self->{columns};
@@ -1077,11 +1076,10 @@ use locale;
         # Should be >= for $direction == 1
         # This difference is because we didn't added it yet while it has
         # already been removed in the other direction
-        $itemCol-- if $direction > 0;
+        $itemCol-- if ($direction > 0); # && (! defined $maxPlace);
         # Same here
         $idx-- if $direction < 0;
         no integer;
-
         my $newDisplayed = 0;
         my $currentLine = 0;
         my $currentCol;
@@ -1103,15 +1101,13 @@ use locale;
                                      && ($currentCol  >  $itemCol))
                                    );
             $shifting = 0 if (defined $maxPlace) && ($newDisplayed > $maxPlace);
-            print "For $newDisplayed : ",$shifting,"\n";
-            print "Comparing ",$_->{idx}," with ",$idx,"\n";
-            if ($_->{idx} > $idx)
+            # When using maxPlace, we are only moving in view
+            if ((!defined $maxPlace) && ($_->{idx} > $idx))
             {
                 $_->{idx} += $direction;
                 $self->{cache}->[$_->{idx}]->{eventBox}->{idx} = $_->{idx}
                     if $_->{idx} > 0;
             }
-            print "NOW : ",$_->{idx},"\n";
             if ($shifting)
             {
                 # Is this the first/last one in the line?
@@ -1139,12 +1135,11 @@ use locale;
             # For forward, item not inserted yet
             if (($direction > 0) || ($newDisplayed != $place))
             {
-                print "BEFORE : ",$_->{idx}," => ", $self->{idxToDisplayed}->{$_->{idx}}, "\n";
                 $self->{displayedToIdx}->{$newDisplayed + $shifting} = $_->{idx};
                 $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed + $shifting;
                 # Update the information in the graphical component itself
-                $self->{boxes}->[$newDisplayed + (($direction > 0) ? 0 : $shifting)]->{idx} = $_->{idx};
-                print "AFTER : ",$_->{idx}," => ", $self->{idxToDisplayed}->{$_->{idx}}, "\n";
+                $self->{boxes}->[$newDisplayed + (($direction > 0) ? 0 : $shifting)]->{idx} = $_->{idx}
+                    if !defined $maxPlace;
             }
             $newDisplayed++;
         }
@@ -1274,62 +1269,53 @@ use locale;
         $new->{$self->{borrowerField}} = 'none' if $new->{$self->{borrowerField}} eq '';
         if ($new->{$self->{titleField}} ne $previous->{$self->{titleField}})
         {
-            my $newTitle = $self->{parent}->transformTitle($new->{$self->{titleField}});
-            $self->{tooltips}->set_tip($self->{boxes}->[$self->{current}], $newTitle, '');
             my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
+
+            # Adjust title
+            my $newTitle = $self->{parent}->transformTitle($new->{$self->{titleField}});
+            $self->{itemsArray}->[$previousDisplayed]->{title} = $newTitle;
+            $self->{tooltips}->set_tip($self->{boxes}->[$self->{current}], $newTitle, '');
             my $newDisplayed = $self->findPlace(undef, $newTitle);
+            
             # We adjust the index as we'll remove an item
             $newDisplayed-- if $newDisplayed > $previousDisplayed;
             if ($previousDisplayed != $newDisplayed)
             {
                 $self->restorePrevious;
                 $self->clearPrevious;
+                use integer;
+                my $itemPreviousLine = $previousDisplayed / $self->{columns};
+                my $itemNewLine = $newDisplayed / $self->{columns};
+                my $itemNewCol = $newDisplayed % $self->{columns};
+                no integer;
                 my ($direction, $origin, $limit);
                 if ($previousDisplayed > $newDisplayed)
                 {
                     $direction = 1;
                     $origin = $newDisplayed;
-                    $limit = $previousDisplayed
+                    $limit = $previousDisplayed - 1;
                 }
                 else
                 {
                     $direction = -1;
                     $origin = $previousDisplayed;
                     $limit = $newDisplayed;
+                    $itemNewCol++ if ($itemNewLine > $itemPreviousLine) && ($itemNewCol != 0)
                 }
                 my $box = $self->{cache}->[$idx]->{eventBox};
-                print "Removing $box\n";
-                use integer;
-                my $itemPreviousLine = $previousDisplayed / $self->{columns};
-                my $itemNewLine = $newDisplayed / $self->{columns};
-                my $itemNewCol = $newDisplayed % $self->{columns};
-                no integer;
-                print "In parent ",($self->{rowContainers}->[$itemPreviousLine]->get_children)[1],"\n";
-                print "New coord : $itemNewLine, $itemNewCol\n";
                 $self->{rowContainers}->[$itemPreviousLine]->remove($box);
                 splice @{$self->{boxes}}, $previousDisplayed, 1;
+                
                 $self->{rowContainers}->[$itemNewLine]->pack_start($box,0,0,0);
                 $self->{rowContainers}->[$itemNewLine]->reorder_child($box, $itemNewCol);
                 
-                use Data::Dumper;
-                print "BEFORE FULL : ",Dumper($self->{idxToDisplayed}),"\n";
-                print "ASSOCIATING $idx => $newDisplayed\n";
+                $self->shiftItems($origin, $direction, $limit);
+
                 $self->{idxToDisplayed}->{$idx} = $newDisplayed;
                 $self->{displayedToIdx}->{$newDisplayed} = $idx;
 
-                print "ADJUSTED FULL : ",Dumper($self->{idxToDisplayed}),"\n";
-
-                $self->shiftItems($origin + 1, $direction, $limit);
-
-
-                
                 my $item = splice @{$self->{itemsArray}}, $previousDisplayed, 1;
                 splice @{$self->{itemsArray}}, $newDisplayed, 0, $item;
-                print "I MOVED ",$item->{idx},"\n";
-
-
-                print "AFTER FULL : ",Dumper($self->{idxToDisplayed}),"\n";
-
                 splice @{$self->{boxes}}, $newDisplayed, 0, $box;
             }
         }
