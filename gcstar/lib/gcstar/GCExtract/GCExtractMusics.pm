@@ -154,7 +154,6 @@ use GCExtract;
         {
             if ($self->{hasMP3Info})
             {
-                print "using MP3::Info\n";
                 MP3::Info::use_mp3_utf8(1);
                 my $song = MP3::Info::get_mp3tag($self->{firstTrack});
                 $info->{title} = $song->{ALBUM};
@@ -164,7 +163,6 @@ use GCExtract;
             }
             elsif ($self->{hasMP3Tag})
             {
-                print "using MP3::Tag\n";
                 my $song = MP3::Tag->new($self->{firstTrack});
                 (undef, undef, $info->{artist}, $info->{title}) = $song->autoinfo;
             }
@@ -173,7 +171,6 @@ use GCExtract;
         {
             if ($self->{hasOggVorbisHeader})
             {
-                print "using Ogg::Vorbis::Header::PurePerl\n";
                 my $song = Ogg::Vorbis::Header::PurePerl->new($self->{firstTrack});
                 $info->{title} = ($song->comment('album'))[0];
                 $info->{artist} .= $_.', ' foreach $song->comment('artist');

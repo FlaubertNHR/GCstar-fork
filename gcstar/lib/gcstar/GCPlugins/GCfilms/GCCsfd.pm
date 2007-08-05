@@ -321,9 +321,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			} 
 			elsif ($tagname eq "span") {
 				if ($self->{insideSynopsis}) {
-					#print ("\n\"". $self->{curInfo}->{synopsis} . "\"\n");
 					$self->{curInfo}->{synopsis} =~ s/[ \n\t]*(.*)/$1/g;
-					#print ("\n\"". $self->{curInfo}->{synopsis} . "\"\n");
 					$self->{insideSynopsis} = 0;
 				}
 			}
@@ -476,7 +474,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		# convert graphic stars to text stars
 		$html =~ s/(<img src="http:\/\/img.csfd.cz\/images\/new\/film\/star_red_white\.gif" alt="\*">)/\*/g;
 		$html =~ s/>&nbsp;<b>([^<]+)<\/b>&nbsp;&nbsp;([\*]*)/><div class="commenter">$1 $2<\/div>/g;
-		#print $html;
         return $html;
     }
     

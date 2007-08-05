@@ -385,9 +385,6 @@ my $searchISBN = "";
              $html =~ s|<th[^>]*>Opis fizyczny</th>\s*<td>|<td class="wrgPAGES">|gs;
              $html =~ s|<th[^>]*>Oznaczenie wydania</th>\s*<td>|<td class="wrgEDITI">|gs;
              $html =~ s|<th[^>]*>ISBN</th>\s*<td>|<td class="wrgISBN">|gs;
-#             open(OUTFILE, ">/home/giemza/outputPO.txt");
-#             print OUTFILE $html;
-#             close OUTFILE;
         }
 
         return $html;

@@ -589,7 +589,6 @@ use Gtk2;
             }
             $self->{panel}->selectTitle;
             my $id = $self->{items}->addItem($info, $keepId);
-            print "TESTING ",$self->{itemsView}->getNbItems,"\n";
             $self->{panel}->show if $self->{itemsView}->getNbItems;
             $self->setNbItems;
             my $idField = $self->{model}->{commonFields}->{id};

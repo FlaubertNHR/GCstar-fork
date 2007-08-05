@@ -47,7 +47,6 @@ sub printStack
         $frame++;
     }
     print "$output\n";
-    #print "$current from $caller\n";
 }
 
 sub glob

@@ -313,9 +313,6 @@ my $searchISBN = "";
              $html =~ s|<td.*>TytuŁ</td>$*\s*<.*>$*\s*(.*)$*\s*</td>|<div id="wrgTIAUTR">$1</div>|;
              $html =~ s|<td.*>Adres wyd</td>$*\s*<.*>$*\s*(.*)$*\s*</td>|<div id="wrgPUBPD">$1</div>|;
              $html =~ s|<td.*>Wydanie</td>$*\s*<.*>$*\s*(.*)$*\s*</td>|<div id="wrgEDITI">$1</div>|;
-#             open(OUTFILE, ">/home/giemza/outputPO.txt");
-#             print OUTFILE $html;
-#             close OUTFILE;
         }
 
         return $html;

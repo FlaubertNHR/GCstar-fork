@@ -52,7 +52,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if ($attr->{src} =~ m:img/album/.*\.jpg$:) {
                     my $img = 'http://odeon.hu/';
                     $img .= $attr->{src};
-                    #print "i:$img\n";
                     $self->{curInfo}->{image} = $img;
                 }
             } 
@@ -131,7 +130,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $txt =~ s/\s*perc$// if $name eq "time";
                 return 
                     if $txt =~ m/^\s*$/;
-                #print "g:$name:$txt:\n";
 
         		if ($self->{curInfo}->{$name} !~ m/^\s*$/) {
                     $self->{curInfo}->{$name} .= ",".$txt;

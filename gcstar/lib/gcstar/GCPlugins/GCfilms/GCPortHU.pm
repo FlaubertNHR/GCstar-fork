@@ -51,7 +51,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		    if ($attr->{src} =~ m:/picture/.*\.jpg$:) {
 			my $img = 'http://port.hu';
 			$img .= $attr->{src};
-			#print "i:$img\n";
 			$self->{curInfo}->{image} = $img;
 		    }
 		    $self->{insideOtherTitles} = 0;
@@ -144,7 +143,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		if ($origtext =~ m/^([0-9]+)\s+�v/) {
                     $self->{curInfo}->{age} = $1;
 		}
-		#print "o:$origtext\n";
 	    }
 
 	    if ($origtext =~ m/^rendez/) {

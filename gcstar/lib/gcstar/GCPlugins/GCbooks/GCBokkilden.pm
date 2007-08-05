@@ -244,7 +244,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $html =~ s|<a href="sok\.do\?enkeltsok=[^"]*">([^<]*)</a>|<author>$1</author>|gim;
             #"
             $html =~ s|<a href="sok\.do\?.*?rolle1=Oversetter">(.*?)</a>|<translator>$1</translator>|gim;
-            #print "Parsing $html\n";
         }
         
         return $html;
