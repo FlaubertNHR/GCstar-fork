@@ -47,19 +47,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
             }
-            elsif (($tagname eq 'a') && ($attr->{id} =~ m/_linkTitle/i) && ($self->{isFound} eq '0'))
+            elsif (($tagname eq 'a') && ($attr->{id} =~ m/_hlkTitle/i) && ($self->{isFound} eq '0'))
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.adlibris.com/" . $self->{isLang} . "/" . $attr->{href};
                 $self->{isTitle} = 1 ;
             }
-            elsif (($tagname eq 'span') && ($attr->{id} =~ m/_lblAuthor/i) && ($self->{isFound} eq '0'))
+            elsif (($tagname eq 'span') && ($attr->{id} =~ m/ctl00_main_frame_ctrlsearchhit_rptSearchHit_ctl/i) && ($attr->{id} =~ m/_Label2/i) && ($self->{isFound} eq '0'))
             {
                 $self->{isAuthor} = 1 ;
             }
-            elsif (($tagname eq 'span') && ($attr->{id} =~ m/_lblPublished/i) && ($self->{isFound} eq '0'))
+            elsif (($tagname eq 'span') && ($attr->{id} =~ m/ctl00_main_frame_ctrlsearchhit_rptSearchHit_ctl/i) && ($attr->{id} =~ m/_Label4/i) && ($self->{isFound} eq '0'))
             {
-                $self->{isPublisher} = 1 ;
+                $self->{isFormat} = 1 ;
             }
         }
         else
@@ -68,7 +68,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isTitle} = 1 ;
             }
-            elsif (($tagname eq 'span') && ($attr->{id} eq 'ctl00_main_frame_ctrlproduct_lblIsbn'))
+            elsif (($tagname eq 'span') && ($attr->{id} eq 'ctl00_main_frame_ctrlproduct_lblIsbn13'))
             {
                 $self->{isISBN} = 1 ;
             }
@@ -144,10 +144,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
                 $self->{isAuthor} = 0 ;
             }
-            elsif ($self->{isPublisher})
+            elsif ($self->{isFormat})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
-                $self->{isPublisher} = 0 ;
+                $self->{itemsList}[$self->{itemIdx}]->{format} = $origtext;
+                $self->{isFormat} = 0 ;
             }
         }
        	else
@@ -167,7 +167,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{isISBN})
             {
                 $self->{curInfo}->{isbn} = $origtext;
-                $self->{curInfo}->{isbn} =~ s/ISBN//i;
+                $self->{curInfo}->{isbn} =~ s/ISBN13//i;
                 $self->{curInfo}->{isbn} =~ s/\s//g;
                 $self->{curInfo}->{isbn} =~ s/://g;
                 $self->{isISBN} = 0 ;
@@ -223,8 +223,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{hasField} = {
             title => 1,
             authors => 1,
-            publication => 1,
-            format => 0,
+            publication => 0,
+            format => 1,
             edition => 0,
         };
 
@@ -232,6 +232,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isFound} = 0;
         $self->{isTitle} = 0;
         $self->{isAuthor} = 0;
+        $self->{isFormat} = 0;
         $self->{isPublisher} = 0;
         $self->{isISBN} = 0;
         $self->{isPublicationAndPages} = 0;
@@ -269,11 +270,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	
         if ($self->{searchField} eq 'isbn')
         {
-            return "http://www.adlibris.com/" . $self->{isLang} . "/search.aspx?isbn=" . $word. "&amp;fromProduct=true";
+            return "http://www.adlibris.com/" . $self->{isLang} . "/searchresult.aspx?isbn=" . $word. "&amp;fromProduct=true";
         }
         else
         {
-            return "http://www.adlibris.com/" . $self->{isLang} . "/search.aspx?title=" . $word. "&amp;fromProduct=true";
+            return "http://www.adlibris.com/" . $self->{isLang} . "/searchresult.aspx?title=" . $word. "&amp;fromProduct=true";
         }
 
     }
@@ -290,6 +291,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "Adlibris";
     }
     
+    sub getImageFile
+    {
+        return "adlibris.png";
+    }
+
     sub getAuthor
     {
         return 'TPF';
