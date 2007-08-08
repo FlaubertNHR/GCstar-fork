@@ -170,6 +170,16 @@ use GCPlugins::GCgames::GCgamesCommon;
                    $self->{curInfo}->{genre} .= $element;
                    $self->{curInfo}->{genre} .= "\n";
                 }
+
+                # Pour certains jeux le champs plteforme n est pas renseigne donc je le recupere d ici
+                if (($self->{curInfo}->{platform} eq '') && ($dummy ne ''))
+                {
+                   $self->{curInfo}->{platform} = $dummy;
+                   $self->{curInfo}->{platform} =~ s/JEUX //;
+                   $self->{curInfo}->{platform} =~ s/SONY //;
+                   $self->{curInfo}->{platform} =~ s/PC COMPATIBLES/PC/;
+                }
+
                 $self->{isGenre} = 0;
             }
             elsif ($self->{isEditor})
