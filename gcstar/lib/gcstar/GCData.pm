@@ -234,7 +234,7 @@ use strict;
             $self->{panel}->dataChanged;
         }
     }
-    
+
     sub getItemsList
     {
         my ($self, $filter) = @_;

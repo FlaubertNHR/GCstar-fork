@@ -1406,7 +1406,6 @@ use Gtk2;
     sub setLock
     {
         my ($self, $value) = @_;
-    
         $self->{items}->setLock($value);
         $self->{panel}->changeState($self->{panel}, $value);
         $self->markAsUpdated;
