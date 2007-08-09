@@ -274,14 +274,12 @@ use strict;
         my $self = shift;
         $self->set_editable(0);
         $self->{readOnly} = 1;
-        # We change the lock sub so it will never change that
-        *lock = sub { return };
     }
 
     sub lock
     {
         my ($self, $locked) = @_;
-    
+        return if $self->{readOnly};
         #$self->can_focus(!$locked);
         $self->set_editable(!$locked);
     }
@@ -1359,7 +1357,7 @@ use strict;
         $self->{list}->signal_connect('key-press-event' => sub {
             my ($widget, $event) = @_;
             my $key = Gtk2::Gdk->keyval_name($event->keyval);
-            if ($key eq 'Delete')
+            if ((!$self->{readonly}) && ($key eq 'Delete'))
             {
                 $self->{removeButton}->activate;
                 return 1;
