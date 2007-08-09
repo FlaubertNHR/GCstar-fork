@@ -1033,18 +1033,17 @@ use strict;
     }
     
     sub deactivate
-	{
+    {
         my $self = shift;
-		$self->changeState($self,1);
-	}
+        $self->changeState($self,1);
+    }
 
-	sub changeState
+    sub changeState
     {
         my ($caller, $self, $locked)  = @_;
         $locked = 1 if $self->{parent}->{items}->getLock;
         return if $self->{locked} == $locked;
         $self->{locked} = $locked;
-
         foreach (@{$self->{parent}->{model}->{fieldsNames}})
         {
             $self->{$_}->lock($locked) if ($self->{$_});
@@ -1195,6 +1194,8 @@ use strict;
             else
             {
                 $widget = new GCCheckedText('0-9.');
+                $widget->setReadOnly
+                    if ($info->{value} eq $self->{model}->{commonFields}->{id});
             }
             $widget->signal_connect('activate', sub {
                 $self->searchItem;
