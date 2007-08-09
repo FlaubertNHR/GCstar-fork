@@ -41,7 +41,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         if ($self->{parsingList})
         {
 
-            if (($tagname eq 'div') && ($attr->{class} eq 'ficha'))
+            if (($tagname eq 'p') && ($attr->{class} eq 'tit'))
             {
                 $self->{isBook} = 1 ;
                 $self->{isUrl} = 1 ;
@@ -51,62 +51,76 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.casadelibro.com" . $attr->{href};
                 $self->{isUrl} = 0 ;
-            }
-            elsif (($tagname eq 'strong') && ($self->{isBook}))
-            {
                 $self->{isTitle} = 1 ;
             }
-            elsif (($tagname eq 'br') && ($attr->{class} eq 'limpiar'))
+            elsif (($tagname eq 'p') && ($attr->{class} eq 'liz'))
             {
                 $self->{isBook} = 0 ;
             }
-            elsif (($tagname eq 'a') && ($attr->{onmouseover} ne '') && ($self->{isBook}))
+            elsif (($tagname eq 'span') && ($attr->{class} eq 'autor') && ($self->{isBook}))
             {
                 $self->{isAuthor} = 1 ;
             }
-            elsif (($tagname eq 'p') && ($attr->{class} eq 'editorialLibro') && ($self->{isBook}))
+            elsif (($tagname eq 'a') && ($attr->{class} =~ m/autor/i) && ($self->{isBook}))
+            {
+                $self->{isAuthor} = 1 ;
+            }
+            elsif (($tagname eq 'p') && ($attr->{class} eq 'puestoEditorial') && ($self->{isBook}))
             {
                 $self->{isEditionPublication} = 1 ;
-            }
-            elsif ($tagname eq 'p')
-            {
-                $self->{isSansAuthor} = 1 ;
             }
         }
         else
         {
-            if (($tagname eq 'div') && ($attr->{id} eq 'TPFENDCOMMENTTPF'))
+            if ($self->{isLanguage} eq 1)
             {
-                $self->{isDescription} = 0 ;
+                $self->{isLanguage} = 2 ;
             }
-            elsif ($self->{isDescription})
+            elsif ($self->{isEdition} eq 1)
             {
+                $self->{isEdition} = 2 ;
             }
-            elsif (($tagname eq 'h1') && ($attr->{id} eq 'titul'))
+            elsif ($self->{isFormat} eq 1)
+            {
+                $self->{isFormat} = 2 ;
+            }
+            elsif ($self->{isSerie} eq 1)
+            {
+                $self->{isSerie} = 2 ;
+            }
+            elsif ($self->{isPublication} eq 1)
+            {
+                $self->{isPublication} = 2 ;
+            }
+            elsif ($self->{isISBN} eq 1)
+            {
+                $self->{isISBN} = 2 ;
+            }
+            elsif (($tagname eq 'span') && ($attr->{class} eq 'tit_ficha'))
             {
                 $self->{isTitle} = 1 ;
             }
-            elsif (($tagname eq 'p') && ($attr->{id} eq 'autor'))
-            {
-                $self->{isSansAuthor} = 1 ;
-            }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|/fichas/fichaautores|i))
+            elsif ($tagname eq 'tpfnoauthortpf')
             {
                 $self->{isAuthor} = 1 ;
             }
-            elsif (($tagname eq 'p') && ($attr->{id} eq 'isbn'))
+            elsif (($tagname eq 'a') && ($attr->{class} eq 'autor2'))
             {
-                $self->{isISBN} = 1 ;
+                $self->{isAuthor} = 1 ;
             }
-            elsif (($tagname eq 'p') && ($self->{curInfo}->{title} ne ''))
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'edicion_ficha'))
+            {
+                $self->{isPublisher} = 1 ;
+            }
+            elsif ($tagname eq 'tpfstarttagtpf')
             {
                 $self->{isAnalyse} = 1 ;
             }
-            elsif (($tagname eq 'div') && ($attr->{id} eq 'TPFSTARTCOMMENTTPF'))
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'txt_resumen'))
             {
                 $self->{isDescription} = 1 ;
             }
-            elsif (($tagname eq 'img') && ($attr->{class} eq 'fotob') && ($attr->{src} ne '/img/libros/grande.gif') && ($attr->{src} ne '/img/libros/grande/grande.gif'))
+            elsif (($tagname eq 'img') && ($attr->{id} eq 'imgFicha') && ($attr->{src} ne '/l/grande.gif'))
             {
                 $self->{curInfo}->{cover} = "http://www.casadelibro.com" . $attr->{src} ;
             }
@@ -129,96 +143,38 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($self->{isTitle})
             {
-                $_= $origtext;
-                # Format : "nombre. Titre"
-                if (/^(\d*). *(.*)/)
-                {
-                   $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
-                }
-                else
-                {
-                   $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                }
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isTitle} = 0 ;
-            }
-            elsif ($self->{isSansAuthor})
-            {
-                $_= $origtext;
-                # Format : "de nomdelauteur"
-                if (/^(de).\s*(.*)/)
-                {
-                   my @array = split(/;/,$2);
-                   my $element;
-                   foreach $element (@array)
-                   {
-                      my @nom_prenom = split(/,/,$element);
-                      # Enleve les blancs en debut de chaine
-                      $nom_prenom[0] =~ s/^\s//;
-                      $nom_prenom[1] =~ s/^\s//;
-                      # Enleve les blancs en fin de chaine
-                      $nom_prenom[0] =~ s/\s$//;
-                      $nom_prenom[1] =~ s/\s$//;
-                      if ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '')
-                      {
-                         if ($nom_prenom[1] ne '')
-                         {
-                            $self->{itemsList}[$self->{itemIdx}]->{authors} = $nom_prenom[1] ." " . $nom_prenom[0];
-                         }
-                         else
-                         {
-                            $self->{itemsList}[$self->{itemIdx}]->{authors} = $nom_prenom[0];
-                         }
-                       }
-                      else
-                      {
-                         if ($nom_prenom[1] ne '')
-                         {
-                            $self->{itemsList}[$self->{itemIdx}]->{authors} .= ", " . $nom_prenom[1] ." " . $nom_prenom[0];
-                         }
-                         else
-                         {
-                            $self->{itemsList}[$self->{itemIdx}]->{authors} .= ", " . $nom_prenom[0];
-                         }
-                      }
-                   }
-                }
-
-                $self->{isSansAuthor} = 0 ;
             }
             elsif ($self->{isAuthor})
             {
-                my @array = split(/;/,$origtext);
-                my $element;
-                foreach $element (@array)
+                my @nom_prenom = split(/,/,$origtext);
+                # Enleve les blancs en debut de chaine
+                $nom_prenom[0] =~ s/^\s//;
+                $nom_prenom[1] =~ s/^\s//;
+                # Enleve les blancs en fin de chaine
+                $nom_prenom[0] =~ s/\s+$//;
+                $nom_prenom[1] =~ s/\s+$//;
+                if ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '')
                 {
-                   my @nom_prenom = split(/,/,$element);
-                   # Enleve les blancs en debut de chaine
-                   $nom_prenom[0] =~ s/^\s//;
-                   $nom_prenom[1] =~ s/^\s//;
-                   # Enleve les blancs en fin de chaine
-                   $nom_prenom[0] =~ s/\s$//;
-                   $nom_prenom[1] =~ s/\s$//;
-                   if ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '')
+                   if ($nom_prenom[1] ne '')
                    {
-                      if ($nom_prenom[1] ne '')
-                      {
-                         $self->{itemsList}[$self->{itemIdx}]->{authors} = $nom_prenom[1] ." " . $nom_prenom[0];
-                      }
-                      else
-                      {
-                         $self->{itemsList}[$self->{itemIdx}]->{authors} = $nom_prenom[0];
-                      }
-                    }
+                      $self->{itemsList}[$self->{itemIdx}]->{authors} = $nom_prenom[1] ." " . $nom_prenom[0];
+                   }
                    else
                    {
-                      if ($nom_prenom[1] ne '')
-                      {
-                         $self->{itemsList}[$self->{itemIdx}]->{authors} .= ", " . $nom_prenom[1] ." " . $nom_prenom[0];
-                      }
-                      else
-                      {
-                         $self->{itemsList}[$self->{itemIdx}]->{authors} .= ", " . $nom_prenom[0];
-                      }
+                      $self->{itemsList}[$self->{itemIdx}]->{authors} = $nom_prenom[0];
+                   }
+                 }
+                else
+                {
+                   if ($nom_prenom[1] ne '')
+                   {
+                      $self->{itemsList}[$self->{itemIdx}]->{authors} .= ", " . $nom_prenom[1] ." " . $nom_prenom[0];
+                   }
+                   else
+                   {
+                      $self->{itemsList}[$self->{itemIdx}]->{authors} .= ", " . $nom_prenom[0];
                    }
                 }
 
@@ -227,7 +183,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{isEditionPublication})
             {
                 $_= $origtext;
-                if (/(.*)\s([0-9][0-9][0-9][0-9]$)/)
+                if (/(.*),\s([0-9][0-9][0-9][0-9]$)/)
                 {
                    $self->{itemsList}[$self->{itemIdx}]->{edition} = $1;
                 }
@@ -252,120 +208,96 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{title} = $origtext;
                 $self->{isTitle} = 0 ;
             }
+            elsif ($self->{isPublisher})
+            {
+                $self->{curInfo}->{publisher} = $origtext;
+                $self->{isPublisher} = 0 ;
+            }
+            elsif ($self->{isLanguage} eq 2)
+            {
+                my @array = split(/:/,$origtext);
+                $self->{curInfo}->{language} = $array[1];
+                $self->{curInfo}->{language} =~ s/^\s//;
+                $self->{curInfo}->{language} =~ s/\s+$//;
+                $self->{isLanguage} = 0 ;
+            }
+            elsif ($self->{isEdition} eq 2)
+            {
+                my @array = split(/:/,$origtext);
+                $self->{curInfo}->{edition} = $array[1];
+                $self->{curInfo}->{edition} =~ s/^\s//;
+                $self->{curInfo}->{edition} =~ s/\s+$//;
+                $self->{isEdition} = 0 ;
+            }
+            elsif ($self->{isFormat} eq 2)
+            {
+                my @array = split(/:/,$origtext);
+                $self->{curInfo}->{format} = $array[1];
+                $self->{curInfo}->{format} =~ s/^\s//;
+                $self->{curInfo}->{format} =~ s/\s+$//;
+                $self->{isFormat} = 0 ;
+            }
+            elsif ($self->{isSerie} eq 2)
+            {
+                my @array = split(/:/,$origtext);
+                $self->{curInfo}->{serie} = $array[1];
+                $self->{curInfo}->{serie} =~ s/^\s//;
+                $self->{curInfo}->{serie} =~ s/\s+$//;
+                $self->{isSerie} = 0 ;
+            }
+            elsif ($self->{isPublication} eq 2)
+            {
+                $self->{curInfo}->{publication} = $origtext;
+                $self->{curInfo}->{publication} =~ s/^\s//;
+                $self->{curInfo}->{publication} =~ s/\s+$//;
+                $self->{isPublication} = 0 ;
+            }
             elsif ($self->{isAnalyse})
             {
-                $_= $origtext;
-                # Format : "nombre pgs"
-                if (/^(\d+).*pgs*/)
-                {
-                   $self->{curInfo}->{pages} = $1;
-                }
-                elsif ($origtext =~ m/Lengua/i)
-                {
-                   my @array = split(/:/,$origtext);
-                   $self->{curInfo}->{language} = $array[1];
-                   $self->{curInfo}->{language} =~ s/^\s//;
-                }
-                elsif ($origtext =~ m/Encuadernaci.*n/i)
-                {
-                   my @array = split(/:/,$origtext);
-                   $self->{curInfo}->{format} = $array[1];
-                   $self->{curInfo}->{format} =~ s/^\s//;
-                }
-                elsif ($self->{curInfo}->{publisher} eq '')
-                {
-                   $self->{curInfo}->{publisher} = $origtext;
-                }
+                $self->{isISBN} = 1 if ($origtext =~ m/ISBN/i);
+                $self->{isLanguage} = 1 if ($origtext =~ m/Lengua/i);
+                $self->{isEdition} = 1 if ($origtext =~ m/^n(.*)\sEdici/i);
+                $self->{isFormat} = 1 if ($origtext =~ m/Encuadernaci/i);
+                $self->{isSerie} = 1 if ($origtext =~ m/Colecci/i);
+                $self->{isPublication} = 1 if ($origtext =~ m/^A(.*)o de Edici/i);
 
                 $self->{isAnalyse} = 0 ;
             }
-            elsif ($self->{isSansAuthor})
-            {
-                $_= $origtext;
-                # Format : "de nomdelauteur"
-                if (/^(de).\s*(.*)/)
-                {
-                   my @array = split(/;/,$2);
-                   my $element;
-                   foreach $element (@array)
-                   {
-                      my @nom_prenom = split(/,/,$element);
-                      # Enleve les blancs en debut de chaine
-                      $nom_prenom[0] =~ s/^\s//;
-                      $nom_prenom[1] =~ s/^\s//;
-                      # Enleve les blancs en fin de chaine
-                      $nom_prenom[0] =~ s/\s$//;
-                      $nom_prenom[1] =~ s/\s$//;
-                      if ($self->{curInfo}->{authors} eq '')
-                      {
-                         if ($nom_prenom[1] ne '')
-                         {
-                            $self->{curInfo}->{authors} = $nom_prenom[1] ." " . $nom_prenom[0];
-                         }
-                         else
-                         {
-                            $self->{curInfo}->{authors} = $nom_prenom[0];
-                         }
-                       }
-                      else
-                      {
-                         if ($nom_prenom[1] ne '')
-                         {
-                            $self->{curInfo}->{authors} .= ", " . $nom_prenom[1] ." " . $nom_prenom[0];
-                         }
-                         else
-                         {
-                            $self->{curInfo}->{authors} .= ", " . $nom_prenom[0];
-                         }
-                      }
-                   }
-                }
-
-                $self->{isSansAuthor} = 0 ;
-            }
             elsif ($self->{isAuthor})
             {
-                my @array = split(/;/,$origtext);
-                my $element;
-                foreach $element (@array)
+                my @nom_prenom = split(/,/,$origtext);
+                # Enleve les blancs en debut de chaine
+                $nom_prenom[0] =~ s/^\s//;
+                $nom_prenom[1] =~ s/^\s//;
+                # Enleve les blancs en fin de chaine
+                $nom_prenom[0] =~ s/\s+$//;
+                $nom_prenom[1] =~ s/\s+$//;
+                if ($nom_prenom[1] ne '')
                 {
-                   my @nom_prenom = split(/,/,$element);
-                   # Enleve les blancs en debut de chaine
-                   $nom_prenom[0] =~ s/^\s//;
-                   $nom_prenom[1] =~ s/^\s//;
-                   # Enleve les blancs en fin de chaine
-                   $nom_prenom[0] =~ s/\s$//;
-                   $nom_prenom[1] =~ s/\s$//;
-                   if ($nom_prenom[1] ne '')
-                   {
-                      $self->{curInfo}->{authors} .= $nom_prenom[1] ." " . $nom_prenom[0];
-                   }
-                   else
-                   {
-                      $self->{curInfo}->{authors} .= $nom_prenom[0];
-                   }
-                   $self->{curInfo}->{authors} .= ",";
-                }
-
-                $self->{isAuthor} = 0 ;
-            }
-            elsif ($self->{isISBN})
-            {
-                $_= $origtext;
-                #Format : "ISBN: numisbn"
-                if (/^(\D+):\s*(.*)/)
-                {
-                   $self->{curInfo}->{isbn} = $2;
+                   $self->{curInfo}->{authors} .= $nom_prenom[1] ." " . $nom_prenom[0];
                 }
                 else
                 {
-                   $self->{curInfo}->{isbn} = $origtext;
+                   $self->{curInfo}->{authors} .= $nom_prenom[0];
                 }
+                $self->{curInfo}->{authors} .= ",";
+
+                $self->{isAuthor} = 0 ;
+            }
+            elsif ($self->{isISBN} eq 2)
+            {
+                my @array = split(/:/,$origtext);
+                $self->{curInfo}->{isbn} = $array[1];
+                $self->{curInfo}->{isbn} =~ s/^\s//;
                 $self->{isISBN} = 0 ;
             }
             elsif ($self->{isDescription})
             {
-                $self->{curInfo}->{description} .= $origtext;
+                $self->{curInfo}->{description} = $origtext;
+                $self->{curInfo}->{description} =~ s/\t//g;
+                $self->{curInfo}->{description} =~ s/^\s//;
+                $self->{curInfo}->{description} =~ s/\s+$//;
+                $self->{isDescription} = 0 ;
             }
 
         }
@@ -391,8 +323,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isEditionPublication} = 0 ;
         $self->{isAnalyse} = 0;
         $self->{isTitle} = 0;
-        $self->{isSansAuthor} = 0;
         $self->{isAuthor} = 0;
+        $self->{isPublisher} = 0;
+        $self->{isLanguage} = 0;
+        $self->{isEdition} = 0;
+        $self->{isFormat} = 0;
+        $self->{isSerie} = 0;
+        $self->{isPublication} = 0;
         $self->{isISBN} = 0;
         $self->{isDescription} = 0;
 
@@ -409,34 +346,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            my $found = index($html,"<!-- fin modulolibro -->");
+            my $found = index($html,"<div class=\"azul3\">");
             if ( $found >= 0 )
             {
                $html = substr($html, 0, $found);
             }
-            $found = index($html,"<div id=\"ottitFic\">");
-            if ( $found >= 0 )
-            {
-               $html = substr($html, 0, $found);
-            }
-            # Le descriptif pouvant contenir des balises html je le repere maintenant
-            $found = index($html,"<div id=\"resumFic\">");
-            if ( $found >= 0 )
-            {
-               my $html2 = substr($html, $found +length('<div id="resumFic">'),length($html)- $found -length('<div id="resumFic">'));
-               my $found2 = index($html2,"</div>");
-               if ( $found >= 0 )
-               {
-                  $html2 = substr($html2, 0, $found2);
-               }
 
-               $html2 =~ s|<p>|\n|gi;
-               $html2 =~ s|</p>||gi;
-               $html2 =~ s|<br>|\n|gi;
-               $html2 =~ s|<br />|\n|gi;
-
-               $html = substr($html, 0, $found) . "<div id=\"TPFSTARTCOMMENTTPF\">" . $html2 ."</div><div id=\"TPFENDCOMMENTTPF\"></div>";
-            }
             $html =~ s|<li>|\n* |gi;
             $html =~ s|<br>|\n|gi;
             $html =~ s|<br />|\n|gi;
@@ -444,6 +359,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $html =~ s|</b>||gi;
             $html =~ s|<i>||gi;
             $html =~ s|</i>||gi;
+            $html =~ s|"tit_ficha"><strong>|"tit_ficha">|gi;
+            $html =~ s|de </span>|<TPFNOAUTHORTPF>|gi;
+            $html =~ s|<strong>|<TPFSTARTTAGTPF>|gi;
+            $html =~ s|</strong>|<TPFSTOPTAGTPF>|gi;
         }
         
         return $html;
@@ -455,11 +374,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	
         if ($self->{searchField} eq 'isbn')
         {
-            return "http://www.casadellibro.com/busquedas/quickResults/0,,1-i-" . $word. ",00.html?tBusq=t&tValueForSearch=" .$word. "&cFo=true&rOd=&NotQueryAgain=false";
+
+            return "http://www.casadellibro.com/busquedas/resultados2?titbus=&autorbus=&isbnbus=" . $word. "&editbus=&idibus=0&encbus=0&sl1=-1";
+#            return "http://www.casadellibro.com/busquedas/quickResults/0,,1-i-" . $word. ",00.html?tBusq=t&tValueForSearch=" .$word. "&cFo=true&rOd=&NotQueryAgain=false";
         }
         else
         {
-            return "http://www.casadellibro.com/busquedas/quickResults/0,,1-t-" . $word. ",00.html?tBusq=t&tValueForSearch=" .$word. "&cFo=true&rOd=&NotQueryAgain=false";
+            my $word2 = $word;
+            $word2 =~ s|\+|%20|gi;
+            return "http://www.casadellibro.com/busquedas/quickResults2/0,," . $word2. ",00.html?Buscar=" .$word;
         }
 
     }
@@ -476,6 +399,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "Casadelibro";
     }
     
+    sub getImageFile
+    {
+        return "Casadelibro.png";
+    }
+
     sub getAuthor
     {
         return 'TPF';
