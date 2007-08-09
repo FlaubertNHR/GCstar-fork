@@ -54,6 +54,15 @@ use GCExport::GCExportBase;
         return 0;
     }    
 
+    sub transformPicturePath
+    {
+        my ($self, $path, $file, $item, $field) = @_;
+        return $self->duplicatePicture($path,
+                                       $field,
+                                       $self->{currentDir}.'/'.$self->{imageDir},
+                                       $item->{$self->{model}->{commonFields}->{title}});
+    }
+
     sub process
     {
         my ($self, $options) = @_;
@@ -72,71 +81,20 @@ use GCExport::GCExportBase;
         my $listFile = 'collection.gcs';
         my $baseDir = 'tmp_items_tar_gz';
         my $imagesSubDir = 'images';
-        my $imageDir = $baseDir.'/'.$imagesSubDir;
+        $self->{imageDir} = $baseDir.'/'.$imagesSubDir;
 
         mkdir $baseDir;
-        mkdir $imageDir;
-        my $currentDir = getcwd;
+        mkdir $self->{imageDir};
+        $self->{currentDir} = getcwd;
 
-        my @tmpArray = @{$options->{items}};
-        my $item;
-        my $line;
-        open LIST, '>'.$baseDir.'/'.$listFile;
-        binmode(LIST, ':utf8' );
-        
-        my $xmlModel = '';
-        my $xmlPreferences = '';
-        my $collectionType;
-        if ($self->{model}->isPersonal)
-        {
-            $xmlModel = $self->{model}->toString('collectionInlineDescription');
-            $xmlPreferences = $self->{model}->{preferences}->toXmlString;
-            $collectionType = 'inline';
-        }
-        else
-        {
-            $collectionType = $self->{model}->getName;
-        }
-        my $information = ' <information>
-';
-        $information .= "  <$_>".$options->{originalList}->getInformation->{$_}."</$_>\n"
-            foreach (keys %{$options->{originalList}->{information}});
-        $information .= ' </information>';
+        my $backend = new GCBackend::GCBeXmlParser($self);
+        $backend->setParameters($baseDir.'/'.$listFile, 1);
 
-        print LIST '<?xml version="1.0" encoding="UTF-8"?>
-<collection type="',$collectionType,'" items="',scalar @tmpArray,'">
-',$xmlModel,'
-',$xmlPreferences,'
-',$information,'
-';
+        my $result = $backend->save($options->{items},
+                                    $options->{originalList}->getInformation,
+                                    undef);
 
-        
-        foreach $item(@tmpArray)
-        {
-            chdir $self->{origDir};
-            my $imageName;
-
-            #$line = " <item>\n";
-            #Perform the transformation for each image value
-            #my $pic;
-            foreach my $pic(@{$self->{model}->{fieldsImage}})
-            {
-                $item->{$pic} = $self->duplicatePicture($item->{$pic}, $pic, $currentDir.'/'.$imageDir,
-                                                        $item->{$self->{model}->{commonFields}->{title}});
-            }
-
-            my $xs = XML::Simple->new;
-            $line = $xs->XMLout($item,
-                                NoAttr => 1,
-                                RootName => 'item');
-            print LIST "$line\n";        
-
-            $self->restoreInfo($item);
-        }
-        print LIST "</collection>\n";
-        close LIST;
-
-        chdir $currentDir;
+        chdir $self->{currentDir};
 
         my $tar = Archive::Tar->new();
         chdir $baseDir;

@@ -56,8 +56,9 @@ use utf8;
 
     sub setParameters
     {
-        my ($self, $file) = @_;
+        my ($self, $file, $wantRestore) = @_;
         $self->{file} = $file;
+        $self->{wantRestore} = $wantRestore;
     }
 
     sub hashToXMLString
@@ -188,7 +189,7 @@ use utf8;
             foreach my $pic(@{$self->{modelLoader}->{model}->{managedImages}})
             {
                 $_->{$pic} 
-                    = $self->{modelLoader}->transformPicturePath($_->{$pic});
+                    = $self->{modelLoader}->transformPicturePath($_->{$pic}, undef, $_, $pic);
             }
 
             print DATA ' <item
@@ -223,6 +224,10 @@ use utf8;
             print DATA ' </item>
 ';
             $splash->setProgressForItemsDisplay($i) if $splash;
+
+            $self->{modelLoader}->restoreInfo($_)
+                if $self->{wantRestore};
+
             $i++;
         }
         print DATA '</collection>
