@@ -81,10 +81,15 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif (($tagname eq 'a') && ($attr->{class} eq 'greytxt thickbox') && ($self->{curInfo}->{boxpic} eq ''))
             {
-                my @reference = split(/ref=/,$attr->{href});
-                my @reference2 = split(/&/,$reference[1]);
+                   my $html = $self->loadPage( "http://www.alapage.com" . $attr->{href} );
+                   my $found = index($html,"\"laplusgrande\"");
+                   if ( $found >= 0 )
+                   {
+                      $html = substr($html, $found +length('"laplusgrande"'),length($html)- $found -length('"laplusgrande"'));
 
-                $self->{curInfo}->{boxpic} = 'http://imgdata.echo.fr/disque_r?' .$reference2[0] .'r.jpg';
+                         my @array = split(/"/,$html);
+                         $self->{curInfo}->{boxpic} = "http://www.alapage.com" . $array[1];
+                   }
             }
             elsif (($tagname eq 'a') && ( index($attr->{href},"mot_genre") >= 0) && ($attr->{class} eq 'greytxt'))
             {

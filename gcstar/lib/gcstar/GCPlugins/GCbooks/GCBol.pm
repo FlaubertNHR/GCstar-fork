@@ -310,6 +310,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
+           $word =~ s/\+/ /g;
            return ('http://www.bol.it/libri/ricerca', ["crc" => "100", "tpric" => "20", "titolo" => "$word", "tpr" => "20"] );
         }
 
