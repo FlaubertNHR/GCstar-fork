@@ -637,7 +637,8 @@ use locale;
     sub setFilter
     {
         my ($self, $filter, $items, $refresh) = @_;
-        my $currentIdx = $self->{displayedToIdx}-> {$self->{current}};
+        $self->{filter} = $filter;
+        #my $currentIdx = $self->{displayedToIdx}->{$self->{current}};
         my @itemsStates;
         $self->restorePrevious;
         foreach (@{$self->{itemsArray}})
@@ -647,17 +648,42 @@ use locale;
         }
         $self->refresh(1) if $refresh;
         # Now we search the 1st displayed after the current one
-        return $currentIdx if $itemsStates[$currentIdx];
-        foreach ($currentIdx+1..$#itemsStates)
+#         return $currentIdx if $itemsStates[$currentIdx];
+#         foreach ($currentIdx+1..$#itemsStates)
+#         {
+#             return $_ if $itemsStates[$_];
+#         }
+#         # Found none after, look before
+#         my $newIdx = $currentIdx;
+#         while ($newIdx > 0)
+#         {
+#             return $newIdx if $itemsStates[$newIdx];
+#             $newIdx--;
+#         }
+#         return -1;
+        return $self->getFirstVisibleIdx($self->{current});
+    }
+
+    sub getFirstVisibleIdx
+    {
+        my ($self, $displayed) = @_;
+        my $currentIdx = $self->{displayedToIdx}->{$displayed};
+        return $currentIdx if $self->{itemsArray}->[$displayed]->{displayed};
+        my $newIdx;
+        my $newDisplayed = $displayed. + 1;
+        while ($newDisplayed < $self->{count} - 1)
         {
-            return $_ if $itemsStates[$_];
+            $newIdx = $self->{displayedToIdx}->{$newDisplayed};
+            return $newIdx if $self->{itemsArray}->[$newDisplayed]->{displayed};
+            $newDisplayed++;
         }
         # Found none after, look before
-        my $newIdx = $currentIdx;
-        while ($newIdx > 0)
+        $newDisplayed = $displayed - 1;
+        while ($newDisplayed > 0)
         {
-            return $newIdx if $itemsStates[$newIdx];
-            $newIdx--;
+            $newIdx = $self->{displayedToIdx}->{$newDisplayed};
+            return $newIdx if $self->{itemsArray}->[$newDisplayed]->{displayed};
+            $newDisplayed--;
         }
         return -1;
     }
@@ -893,6 +919,7 @@ use locale;
         {
             foreach my $followingItem(@{$self->{itemsArray}})
             {
+                next if !$followingItem->{displayed};
                 last if ($followingItem->{title}
                          gt
                          $refTitle);
@@ -965,6 +992,8 @@ use locale;
     {
         # info is an iternal info generated 
         my ($self, $info, $place) = @_;
+        #use Data::Dumper;
+        #print "INFO : ",Dumper($info),"\n";
         my $item = $self->getFromCache($info);
         my $eventBox = $item->{eventBox};
         my $i = $info->{idx};
@@ -1090,6 +1119,7 @@ use locale;
         $limit = ($self->{columns} - 1) if $direction > 0;
         foreach (@{$self->{itemsArray}})
         {
+            next if !$_->{displayed};
             use integer;
             $currentLine = $newDisplayed / $self->{columns};
             $currentCol = $newDisplayed % $self->{columns};
@@ -1319,23 +1349,40 @@ use locale;
                 splice @{$self->{boxes}}, $newDisplayed, 0, $box;
             }
         }
-        return $idx if ($previous->{$self->{coverField}} eq $new->{$self->{coverField}}) && ($previous->{$self->{borrowerField}} eq $new->{$self->{borrowerField}});
-        my ($image, $borrower) = ($new->{$self->{coverField}}, $new->{$self->{borrowerField}});
 
-        my @boxes = @{$self->{boxes}};
+        if (($previous->{$self->{coverField}} ne $new->{$self->{coverField}})
+         || ($previous->{$self->{borrowerField}} ne $new->{$self->{borrowerField}}))
+        {
+            my ($image, $borrower) = ($new->{$self->{coverField}}, $new->{$self->{borrowerField}});
+            my @boxes = @{$self->{boxes}};
+            my $displayedImage = GCUtils::getDisplayedImage($image,
+                                                            $self->{defaultImage},
+                                                            $self->{parent}->{options}->file);
         
-        my $displayedImage = GCUtils::getDisplayedImage($image,
-                                                        $self->{defaultImage},
-                                                        $self->{parent}->{options}->file);
-        
-        my $pixbuf = $self->createPixbuf($displayedImage, $borrower);
-        $self->clearPrevious;
-        $self->{previousPixbuf} = $pixbuf->copy;
-        $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
-        $boxes[$self->{current}]->child->set_from_pixbuf($pixbuf);
+            my $pixbuf = $self->createPixbuf($displayedImage, $borrower);
+            $self->clearPrevious;
+            $self->{previousPixbuf} = $pixbuf->copy;
+            $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
+            $boxes[$self->{current}]->child->set_from_pixbuf($pixbuf);
+        }
 
-        return $idx;
-    }    
+        return $idx if ! $self->{filter};
+        # Test visibility
+        my $visible = $self->{filter}->test($new);
+        return $idx if ($visible);
+        my $displayed = $self->{idxToDisplayed}->{$idx};
+        $self->{itemsArray}->[$displayed]->{displayed} = $visible;
+        use integer;
+        my $itemLine = $displayed / $self->{columns};
+        no integer;
+        $self->{rowContainers}->[$itemLine]->remove(
+            $self->{cache}->[$idx]->{eventBox}
+        );
+
+        $self->shiftItems($displayed, -1);
+
+        return $self->getFirstVisibleIdx($displayed)
+    }
 }
 
 {
@@ -1765,7 +1812,6 @@ use locale;
             # to -1 or be different from -1 as they have the same number of children
             if ($idx1 == -1)
             {
-                # TODO Find a way to use a cache here also
                 # FIXME If we don't copy the value first, it will crash on win32 systems
                 # with an iterator not matching model
                 my $val1 = uc($childModel->get_value($iter1, $colId));
@@ -1803,7 +1849,6 @@ use locale;
             # to -1 or be different from -1 as they have the same number of children
             if ($idx1 == -1)
             {
-                # TODO Find a way to use a cache here also
                 # FIXME If we don't copy the value first, it will crash on win32 systems
                 # with an iterator not matching model
                 my $val1 = GCPreProcess::reverseDate($childModel->get_value($iter1, $colId));
