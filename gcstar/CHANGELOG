@@ -27,7 +27,10 @@
 			  provided by WG
 			Bokkilden (NO)
 			  provided by Tian
-			Fnac and Mediabooks (PT)
+			Fnac and Mediabooks (PT), Bol and InternetBookShop (IT),
+			  provided by TPF
+		Video Games:
+			DicoDuNet (FR)
 			  provided by TPF
 
 	* An option has been added for grouping of orphaned
@@ -63,6 +66,8 @@
 		FilmUP (Movies - IT)
 		Alapage, JeuxVideo.com (Games - FR)
 		Gamespot (Games - EN)
+		Adlibris (Books - FI, SV)
+		Casadelibro (Books - ES)
 
 	* Bug fixed when performing an update (gcstar -u) if
 	  a new directory should be created.

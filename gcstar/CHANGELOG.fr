@@ -30,6 +30,11 @@
 			  Fourni par Tian
 			Fnac et Mediabooks (PT)
 			  Fournis par TPF
+			Fnac and Mediabooks (PT), Bol and InternetBookShop (IT)
+			  provided by TPF
+		Jeux vidéos :
+			DicoDuNet (FR)
+			  provided by TPF
 
 	* Une option a été ajoutée pour regrouper ou non les
 	  éléments orphelins. Les éléments sans maître lorsque
@@ -68,6 +73,8 @@
 		FilmUP (Films - IT)
 		Alapage, JeuxVideo.com (Jeux - FR)
 		Gamespot (Jeux - EN)
+		Adlibris (Livres - FI, SV)
+		Casadelibro (Livres - ES)
 
 	* Problème corrigé lors d'une mise à jour (gcstar -u)
 	  si un nouveau répertoire doit être créé.
