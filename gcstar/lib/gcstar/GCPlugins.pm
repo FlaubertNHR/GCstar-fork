@@ -266,6 +266,15 @@ sub loadAllPlugins
             {
                $self->{query}->setValue(shift);
                $self->{fieldsList}->setValue(shift);
+               $self->{queries} = shift;
+               $self->{fieldsList}->signal_connect('changed' => sub {
+                   $self->{query}->setValue(
+                       $self->{queries}->{
+                           $self->{fieldsList}->getValue
+                       }
+                   );
+               });
+               #$self->{fieldsList}->setDefaultValues(shift);
                #$self->{searchField} = shift;
             }
             return ($self->{query}->getValue, $self->{fieldsList}->getValue);

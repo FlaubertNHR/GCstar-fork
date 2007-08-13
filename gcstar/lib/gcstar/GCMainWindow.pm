@@ -209,18 +209,23 @@ use Gtk2;
         }
         my $query;
         my $field;
+        my %queries;
         foreach (@{$self->{model}->getSearchFields})
         {
-            $query = $self->{panel}->getValue($_);
-            ($field = $_, last) if ($query);
+            $queries{$_} = $self->{panel}->getValue($_);
+            if (!$query)
+            {
+                $query = $queries{$_};
+                $field = $_;
+            }
         }
-        $self->searchItem($query, $forceSelection, 0, $field);
+        $self->searchItem($query, $forceSelection, 0, $field, \%queries);
         $self->{panel} = $self->{previousPanel} if ($panel);
     }
     
     sub searchItem
     {
-        my ($self, $query, $forceask, $currentPlugin, $searchField) = @_;
+        my ($self, $query, $forceask, $currentPlugin, $searchField, $queries) = @_;
 
         my $plugin;
 
@@ -248,7 +253,7 @@ use Gtk2;
         {
             $self->getDialog('PluginsAsk')->setModel($self->{model},
                                                      $self->{model}->{preferences}->multisite);
-            $self->getDialog('PluginsAsk')->query($query, $searchField);
+            $self->getDialog('PluginsAsk')->query($query, $searchField, $queries);
             $self->getDialog('PluginsAsk')->show;
             $plugin = $self->getDialog('PluginsAsk')->plugin;
             return if !$plugin;
@@ -257,7 +262,7 @@ use Gtk2;
         }
         elsif ($forceask || ! $self->{plugin})
         {
-            $self->getDialog('Plugins')->query($query, $searchField);
+            $self->getDialog('Plugins')->query($query, $searchField, $queries);
             $self->getDialog('Plugins')->show;
             $plugin = $self->getDialog('Plugins')->plugin;
             return if !$plugin;
@@ -364,7 +369,7 @@ use Gtk2;
                 $force = 1;
             }
 
-            $self->searchItem($query, $force, $idx, $searchField);
+            $self->searchItem($query, $force, $idx, $searchField, $queries);
         }
         elsif ($itemNumber == 1)
         {
@@ -390,7 +395,7 @@ use Gtk2;
             }
             elsif ($next)
             {
-                $self->searchItem($query, 0, $currentPlugin + 1, $searchField);
+                $self->searchItem($query, 0, $currentPlugin + 1, $searchField, $queries);
             }
         }
     }
