@@ -638,7 +638,7 @@ use locale;
     {
         my ($self, $filter, $items, $refresh) = @_;
         $self->{filter} = $filter;
-        #my $currentIdx = $self->{displayedToIdx}->{$self->{current}};
+        my $current = $self->{current};
         my @itemsStates;
         $self->restorePrevious;
         foreach (@{$self->{itemsArray}})
@@ -646,22 +646,9 @@ use locale;
             $_->{displayed} = $filter->test($items->[$_->{idx}]);
             $itemsStates[$_->{idx}] =  $_->{displayed};
         }
+        my $newIdx = $self->getFirstVisibleIdx($current);
         $self->refresh(1) if $refresh;
-        # Now we search the 1st displayed after the current one
-#         return $currentIdx if $itemsStates[$currentIdx];
-#         foreach ($currentIdx+1..$#itemsStates)
-#         {
-#             return $_ if $itemsStates[$_];
-#         }
-#         # Found none after, look before
-#         my $newIdx = $currentIdx;
-#         while ($newIdx > 0)
-#         {
-#             return $newIdx if $itemsStates[$newIdx];
-#             $newIdx--;
-#         }
-#         return -1;
-        return $self->getFirstVisibleIdx($self->{current});
+        return $newIdx;
     }
 
     sub getFirstVisibleIdx
@@ -670,7 +657,7 @@ use locale;
         my $currentIdx = $self->{displayedToIdx}->{$displayed};
         return $currentIdx if $self->{itemsArray}->[$displayed]->{displayed};
         my $newIdx;
-        my $newDisplayed = $displayed. + 1;
+        my $newDisplayed = $displayed + 1;
         while ($newDisplayed < $self->{count} - 1)
         {
             $newIdx = $self->{displayedToIdx}->{$newDisplayed};
@@ -692,7 +679,7 @@ use locale;
     {
         my ($self, $forceClear) = @_;
         # Store current item index
-        my $currentIdx = $self->{displayedToIdx}-> {$self->{current}};
+        my $currentIdx = $self->{displayedToIdx}->{$self->{current}};
         $self->{boxes} = [];
         $self->{displayedToIdx} = {};
         $self->{idxToDisplayed} = {};
