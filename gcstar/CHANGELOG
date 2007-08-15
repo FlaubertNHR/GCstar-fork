@@ -48,7 +48,10 @@
 	  This field could contain the path to a program that
 	  could be launched directly from a Play button in
 	  GCstar's toolbar.
-	
+
+	* When changing field to use for fetching, the value from
+	  panel is used.
+
 	* Delete key removes current item in multiple lists.
 
 	* When opening window to perform searches, the first

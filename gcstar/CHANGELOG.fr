@@ -53,6 +53,10 @@
 	  programme qui peut être lancé directement depuis la
 	  barre d'outils de GCstar.
 
+	* Lorsque le champ de recherche est changé pour la
+	  récupération d'informations, la valeur de la fiche
+	  est utilisée.
+
 	* La touche Supprimer enlève l'élément courant des
 	  listes multiples.
 
