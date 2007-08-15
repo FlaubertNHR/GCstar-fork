@@ -221,7 +221,6 @@ my $firstYear = 1895;
     sub removeTemporaryFilters
     {
         my $self = shift;
-        
         foreach (keys %{$self->{info}})
         {
             foreach my $i(0 .. scalar @{$self->{info}->{$_}} - 1)
@@ -245,18 +244,18 @@ my $firstYear = 1895;
         foreach my $field(keys %{$self->{info}})
         {
             my $value = $info->{$field};
-            foreach my $info(@{$self->{info}->{$field}})
+            foreach my $filter(@{$self->{info}->{$field}})
             {
-                if ($info->{preprocess})
+                if ($filter->{preprocess})
                 {
-                    my $preProcess = 'GCPreProcess::'.$info->{preprocess};
+                    my $preProcess = 'GCPreProcess::'.$filter->{preprocess};
                     eval {
                         no strict qw/refs/;
                         $value = $preProcess->($value);
                     };
                 }
-                return 0 if $info
-                         && ! $info->{comp}->($value, $info->{value});
+                return 0 if $filter
+                       && ! $filter->{comp}->($value, $filter->{value});
             }
         }
         return 1;
@@ -269,18 +268,18 @@ my $firstYear = 1895;
         foreach my $field(keys %{$self->{info}})
         {
             my $value = $info->{$field};
-            foreach my $info(@{$self->{info}->{$field}})
+            foreach my $filter(@{$self->{info}->{$field}})
             {
-                if ($info->{preprocess})
+                if ($filter->{preprocess})
                 {
-                    my $preProcess = 'GCPreProcess::'.$info->{preprocess};
+                    my $preProcess = 'GCPreProcess::'.$filter->{preprocess};
                     eval {
                         no strict qw/refs/;
                         $value = $preProcess->($value);
                     };
                 }
-                return 1 if $info
-                         && $info->{comp}->($value, $info->{value});
+                return 1 if $filter
+                         && $filter->{comp}->($value, $filter->{value});
             }
         }
         return 0;
@@ -382,7 +381,6 @@ use Gtk2;
     sub clear
     {
         my $self = shift;
-
         foreach (@{$self->{fields}})
         {
             $self->{$_}->clear;
