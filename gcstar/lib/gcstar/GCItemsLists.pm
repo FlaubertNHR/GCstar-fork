@@ -341,8 +341,7 @@ use locale;
         my $currentIter = $self->convertIterToChildIter($viewedCurrentIter);
         my $newIdx = $self->selectNextIter($viewedCurrentIter);
         $self->{model}->remove($currentIter);
-        #Reload not needed
-        return (0, $newIdx);
+        return $newIdx;
     }
 
     sub select
@@ -947,22 +946,12 @@ use locale;
             $self->{current} = -1;
             my $place = $self->findPlace($item);
 
-            my $withRefresh = 0;
-            if ($withRefresh)
-            {
-                # This will do the job but it forces a full refresh
-                splice @{$self->{itemsArray}}, $place, 0, $item;
-                $self->done;
-            }
-            else
-            {
-                # Prepare the conversions displayed <-> index
-                $self->{displayedToIdx}->{$place} = $self->{count};
-                $self->{idxToDisplayed}->{$self->{count}} = $place;                
-                # Then we insert it at correct position
-                $self->addDisplayedItem($item, $place);
-                splice @{$self->{itemsArray}}, $place, 0, $item;
-            }
+            # Prepare the conversions displayed <-> index
+            $self->{displayedToIdx}->{$place} = $self->{count};
+            $self->{idxToDisplayed}->{$self->{count}} = $place;                
+            # Then we insert it at correct position
+            $self->addDisplayedItem($item, $place);
+            splice @{$self->{itemsArray}}, $place, 0, $item;
         }
         else
         {
@@ -1204,7 +1193,7 @@ use locale;
         delete $self->{displayedToIdx}->{$last};
 
         #Reload not needed
-        return (0, $next);
+        return $next;
     }
 
     sub restorePrevious
@@ -2507,7 +2496,7 @@ use locale;
         my ($self, $iter) = @_;
         # Return index of iter following current one in view
         my $nextIter = $self->{completeModel}->iter_next($iter);
-
+        my $otherNext = $self->{sorter}->iter_next($iter);
         if (!$nextIter)
         {
             my $parentIter = $self->{completeModel}->iter_parent($iter);
@@ -2566,6 +2555,7 @@ use locale;
 
         # We try to find the next one. But now we switch to the viewed model
         my ($nextIter, $newIdx) = $self->getNextIter($viewedCurrentIter);
+        print "GOT $newIdx\n";
         $self->{list}->expand_to_path($self->{completeModel}->get_path($nextIter))
             if $self->{currentIterString} =~ /:/;
         $self->{list}->get_selection->select_iter($nextIter)
@@ -2576,8 +2566,7 @@ use locale;
         {
             $self->removeFromModel($self->{model}->get_iter($_->get_path));
         }
-        #Reload not needed
-        return (0, $newIdx);
+        return $newIdx;
     }
 
     sub select

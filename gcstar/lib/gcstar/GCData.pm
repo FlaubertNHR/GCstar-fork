@@ -396,13 +396,8 @@ use strict;
 #            $i--;
 #        }
 
-        my ($needReload, $newIdx) = $self->{parent}->{itemsView}->removeItem($number, $prevId, $oldInfo);
+        my $newIdx = $self->{parent}->{itemsView}->removeItem($number, $prevId, $oldInfo);
         $self->{currentId} = $self->{itemArray}->[$newIdx]->{$self->{model}->{commonFields}->{id}};
-        if ($needReload)
-        {
-            $self->reloadList;
-            $self->{parent}->{itemsView}->grab_focus;
-        }
 
         $self->{currentItem} = $newIdx;
         $self->{hasBeenDeleted} = 1;
