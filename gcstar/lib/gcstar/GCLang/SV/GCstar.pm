@@ -332,7 +332,7 @@ http://le-spektre.org',
         'DetailedOptionsImageSize' => 'Bildstorlek',
         'DetailedOptionsGroupItems' => 'Gruppera artiklar efter',
 		'DetailedOptionsFields' => 'Välj fält att visa',
-        'DetailedOptionsGroupedFirst' => 'Keep together orphaned items',
+        'DetailedOptionsGroupedFirst' => 'Gruppera alla artiklar som har barn',
         'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
         'ExtractButton' => 'Information',

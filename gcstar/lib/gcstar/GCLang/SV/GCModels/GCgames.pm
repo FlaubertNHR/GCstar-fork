@@ -49,7 +49,7 @@
         Manual => 'Instruktionsmanual',
         Rating => 'Betyg',
         Completion => 'Fullständighet (%)',
-        Executable => 'Executable',
+        Executable => 'Startfil',
         Description => 'Beskrivning',
         Codes => 'Koder',
         Code => 'Kod',
