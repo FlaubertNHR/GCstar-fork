@@ -1229,8 +1229,7 @@ use Gtk2;
         }
         $self->{filterSearch}->setMode($mode);
         $self->filter;
-        $self->{filterSearch}->removeTemporaryFilters;
-        #$self->displayCurrent;
+        #$self->{filterSearch}->removeTemporaryFilters;
         $self->{filterSearch}->setMode;
     }
 
