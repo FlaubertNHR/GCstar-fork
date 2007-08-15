@@ -131,6 +131,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                     if (( $attr->{src} ne "http://image.jeuxvideo.com/pics/pasdimage2.gif" ) && ($attr->{src} ne "http://image.jeuxvideo.com/pics/pasdimage.gif"))
                     {
                         $self->{curInfo}->{boxpic} = $attr->{src};
+                        $self->{curInfo}->{boxpic} =~ s/20ft.jpg/20f.jpg/;
                     }
                     $self->{isBox} = 0;
             }

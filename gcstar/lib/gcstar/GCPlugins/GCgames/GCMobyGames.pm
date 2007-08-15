@@ -39,10 +39,10 @@ use GCPlugins::GCgames::GCgamesCommon;
         my $answer = "";
         my @tmpAnswer = ();
         my $html = $self->loadPage($html_ini);
-        $html =~ s|<pre>||g;
-        $html =~ s|</pre>||g;
-        $html =~ s|<b>||g;
-        $html =~ s|</b>||g;
+        $html =~ s|<pre>||gi;
+        $html =~ s|</pre>||gi;
+        $html =~ s|<b>||gi;
+        $html =~ s|</b>||gi;
         my $found = index($html,"class=\"sbL sbB sbT\">");
         if ( $found >= 0 )
         {
@@ -56,7 +56,9 @@ use GCPlugins::GCgames::GCgamesCommon;
            {
               my $html2 = substr($html, $found + length("class=\"sbR sbL sbB\"><p>"),length($html)- $found -length("class=\"sbR sbL sbB\"><p>") );
               $html2 = substr($html2, 0, index($html2,"</p>"));
-              $html2 =~ s/<br>/\n/g;
+              $html2 =~ s/<br>/\n/gi;
+              $html2 =~ s|<p>|\n|gi;
+              $html2 =~ s|</p>||gi;
 
               $tmpAnswer[1] = decode_entities($html2);
            }
