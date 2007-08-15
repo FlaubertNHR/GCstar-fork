@@ -678,6 +678,7 @@ use locale;
     sub refresh
     {
         my ($self, $forceClear) = @_;
+        
         # Store current item index
         my $currentIdx = $self->{displayedToIdx}->{$self->{current}};
         $self->{boxes} = [];
@@ -979,8 +980,6 @@ use locale;
     {
         # info is an iternal info generated 
         my ($self, $info, $place) = @_;
-        #use Data::Dumper;
-        #print "INFO : ",Dumper($info),"\n";
         my $item = $self->getFromCache($info);
         my $eventBox = $item->{eventBox};
         my $i = $info->{idx};
@@ -1088,6 +1087,7 @@ use locale;
         use integer;
         my $itemLine = $place / $self->{columns};
         my $itemCol = $place % $self->{columns};
+        no integer;
         # Useful to always have the same comparison a few lines below
         # Should be >= for $direction == 1
         # This difference is because we didn't added it yet while it has
@@ -1095,7 +1095,6 @@ use locale;
         $itemCol-- if ($direction > 0); # && (! defined $maxPlace);
         # Same here
         $idx-- if $direction < 0;
-        no integer;
         my $newDisplayed = 0;
         my $currentLine = 0;
         my $currentCol;
@@ -1106,7 +1105,11 @@ use locale;
         $limit = ($self->{columns} - 1) if $direction > 0;
         foreach (@{$self->{itemsArray}})
         {
-            next if !$_->{displayed};
+            if (!$_->{displayed})
+            {
+                $_->{idx} += $direction if ((!defined $maxPlace) && ($_->{idx} > $idx));
+                next;
+            }
             use integer;
             $currentLine = $newDisplayed / $self->{columns};
             $currentCol = $newDisplayed % $self->{columns};
@@ -1179,6 +1182,7 @@ use locale;
         # Remove event box from cache
         $self->{cache}->[$idx]->{eventBox}->destroy;
         $self->{cache}->[$idx]->{eventBox} = 0;
+
         splice @{$self->{cache}}, $idx, 1;
 
         splice @{$self->{boxes}}, $self->{idxToDisplayed}->{$idx}, 1;
@@ -1194,12 +1198,12 @@ use locale;
         }
         $self->{current} = $displayed;
         $self->select($next, 1);
-        #Reload not needed
         
         my $last = scalar @{$self->{itemsArray}};
         delete $self->{idxToDisplayed}->{$last};
         delete $self->{displayedToIdx}->{$last};
 
+        #Reload not needed
         return (0, $next);
     }
 
@@ -1322,7 +1326,6 @@ use locale;
                 my $box = $self->{cache}->[$idx]->{eventBox};
                 $self->{rowContainers}->[$itemPreviousLine]->remove($box);
                 splice @{$self->{boxes}}, $previousDisplayed, 1;
-                
                 $self->{rowContainers}->[$itemNewLine]->pack_start($box,0,0,0);
                 $self->{rowContainers}->[$itemNewLine]->reorder_child($box, $itemNewCol);
                 
@@ -1357,18 +1360,21 @@ use locale;
         # Test visibility
         my $visible = $self->{filter}->test($new);
         return $idx if ($visible);
+        $self->restorePrevious;
         my $displayed = $self->{idxToDisplayed}->{$idx};
-        $self->{itemsArray}->[$displayed]->{displayed} = $visible;
         use integer;
         my $itemLine = $displayed / $self->{columns};
         no integer;
         $self->{rowContainers}->[$itemLine]->remove(
             $self->{cache}->[$idx]->{eventBox}
         );
+        #$self->clearPrevious;
+        splice @{$self->{boxes}}, $displayed, 1;
+        
+        $self->shiftItems($displayed, -1, scalar @{$self->{boxes}});
+        $self->{itemsArray}->[$displayed]->{displayed} = $visible;
 
-        $self->shiftItems($displayed, -1);
-
-        return $self->getFirstVisibleIdx($displayed)
+        return $self->getFirstVisibleIdx($displayed);
     }
 }
 
