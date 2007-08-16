@@ -1270,9 +1270,6 @@ use locale;
     {
         my ($self, $previous, $new, $idx) = @_;
 
-        # TODO : TEST IF MODIFICATIONS CHANGE VISIBILITY. RETURNED IDX SHOULD CHANGE
-        # IF HIDDEN
-
         #To ease comparison, do some modifications.
         #empty borrower is equivalent to 'none'.
         $previous->{$self->{borrowerField}} = 'none' if $previous->{$self->{borrowerField}} eq '';
