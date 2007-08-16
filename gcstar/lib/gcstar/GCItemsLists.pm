@@ -2215,7 +2215,7 @@ use locale;
     {
         my ($self, $iter, $offset) = @_;
 
-        my $nbChildren = $self->{filter}->iter_n_children($self->{filter}->convert_child_iter_to_iter($iter));
+        my $nbChildren = $self->{subModel}->iter_n_children($self->{subModel}->convert_child_iter_to_iter($iter));
         $nbChildren += $offset if defined $offset;
         # Version below still works if the orders of filter and sorter are inverted
         #my $nbChildren = 0;
@@ -2307,21 +2307,6 @@ use locale;
         $result = $self->{subModel}->convert_child_path_to_path($result);
         $result = $self->{completeModel}->convert_child_path_to_path($result);
         return $result;
-    }
-
-    sub getNbChildren
-    {
-        my ($self, $iter) = @_;
-        # FIXME No way found to directly use iter_n_children on the filtered model
-        #my $nbChildren = $self->{filter}->iter_n_children($self->{filter}->convert_child_iter_to_iter($iter));
-        my $nbChildren = 0;
-        my $childIter = $self->{model}->iter_children($iter);
-        while ($childIter)
-        {
-            $nbChildren++ if $self->{model}->get($childIter, $self->{visibleCol});
-            $childIter = $self->{model}->iter_next($childIter);
-        }
-        return $nbChildren;        
     }
 
     sub getIterCollection
