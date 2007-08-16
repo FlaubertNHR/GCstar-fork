@@ -1464,6 +1464,8 @@ use locale;
             $self->{collectionIndex} = $col if ($field eq $self->{collectionField});
             $self->{columns}->{$field} = Gtk2::TreeViewColumn->new_with_attributes($title, $renderer, 
                                                                                    ($attribute) ? ($attribute => $col) : ());
+            # We store the field name in it to ease the save of the column order in preferences
+            $self->{columns}->{$field}->{field} = $field;
             $self->{columns}->{$field}->set_resizable(1);
             $self->{columns}->{$field}->set_reorderable(1);
             $self->{columns}->{$field}->signal_connect('clicked' => sub {
@@ -1682,15 +1684,24 @@ use locale;
     sub savePreferences
     {
         my ($self, $preferences) = @_;
-        # We store it as a pipe separated list of pixel sizes
-        my $value = '';
-        $value .= $_->get_width.'|' foreach (@{$self->{columnsArray}});
-        $preferences->columnsWidths($value);
+
+        # Save the columns order and their sizes as pipe separated lists
+        my $details = '';
+        my $widths = '';
+        foreach my $col($self->{list}->get_columns)
+        {
+            $details .= $col->{field}.'|';
+            $widths .= $col->get_width.'|';
+        }
+        $preferences->details($details);
+        $preferences->columnsWidths($widths);
+
         # We return here if the order has not been set previously
         return if !$self->{orderSet};
         my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
         $preferences->sortField($self->{fieldsArray}->[$fieldId]);
         $preferences->sortOrder(($order eq 'ascending') ? 1 : 0);
+
     }
 
     sub couldExpandAll
@@ -2490,7 +2501,7 @@ use locale;
             }
         }
     }
-    
+
     sub getNextIter
     {
         my ($self, $iter) = @_;
@@ -2530,7 +2541,14 @@ use locale;
         $self->{nextItemIdx}--;
         splice @{$self->{testCache}}, $number, 1;
         splice @{$self->{sortCache}}, $number, 1;
-
+        my ($nextIter, $newIdx) = $self->getNextIter($self->getCurrentIter);
+        
+        $self->{list}->expand_to_path($self->{completeModel}->get_path($nextIter))
+            if $self->{currentIterString} =~ /:/;
+        $self->{list}->get_selection->select_iter($nextIter)
+            if ($nextIter);
+        
+        
         my $parentToRemove = undef;
         my @toBeRemoved;
         #Shift backward all following items.
@@ -2548,18 +2566,6 @@ use locale;
             }
             return 0;
         });
-
-        # We will use both iter to viewed and real model
-        my $viewedCurrentIter = $self->getCurrentIter;
-        my $currentIter = $self->convertIterToChildIter($viewedCurrentIter);
-
-        # We try to find the next one. But now we switch to the viewed model
-        my ($nextIter, $newIdx) = $self->getNextIter($viewedCurrentIter);
-        print "GOT $newIdx\n";
-        $self->{list}->expand_to_path($self->{completeModel}->get_path($nextIter))
-            if $self->{currentIterString} =~ /:/;
-        $self->{list}->get_selection->select_iter($nextIter)
-            if ($currentIter);
 
         # Removing all the instances
         foreach(@toBeRemoved)

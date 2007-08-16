@@ -1335,6 +1335,9 @@ use Gtk2;
         my $toolbar = $self->{options}->toolbar;
         my $toolbarPosition = $self->{options}->toolbarPosition;
 
+        $self->{itemsView}->savePreferences($self->{model}->{preferences})
+            if $self->{itemsView};
+
         $self->getDialog('Options')->show;
 
         $self->checkTransform
@@ -1950,8 +1953,12 @@ use Gtk2;
         my $view = $self->{options}->view;
         my $columns = $self->{options}->columns;
 
-        $self->{pane}->remove($self->{itemsView}) if $self->{pane} && $self->{itemsView};
-        $self->{itemsView}->destroy if $self->{itemsView};
+        if ($self->{itemsView})
+        {
+            $self->{pane}->remove($self->{itemsView}) if $self->{pane};
+            $self->{itemsView}->savePreferences($self->{model}->{preferences});
+            $self->{itemsView}->destroy;
+        }
 
         $self->{itemsView} = new GCTextList($self, $self->{model}->getDisplayedItems)
             if $view == 0;
