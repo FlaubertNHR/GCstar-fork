@@ -42,6 +42,9 @@
 	  fin par défaut. Mais il est aussi possible de les
 	  mélanger avec les groupes lors du tri.
 
+	* En vue détaillée, il est possible de ré-ordonner les
+	  colonnes par des cliquer-glisser sur leurs en-têtes.
+
 	* Il est possible de choisir le champ à utiliser pour
 	  trier lors d'une exportation (si cela a un sens).
 

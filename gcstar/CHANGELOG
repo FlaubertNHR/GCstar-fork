@@ -38,12 +38,15 @@
 	  activated are together on the end of the list by
 	  default. But they could be mixed with masters for
 	  ordering.
-	
+
+	* In detailed view, the order of the columns could be
+	  changed using drag and drop on their headers.
+
 	* It's possible to select a field for sorting when
 	  exporting (if applicable).
-	
+
 	* Only the required pictures are copied during export.
-	
+
 	* Added a field to collections of video games: Executable.
 	  This field could contain the path to a program that
 	  could be launched directly from a Play button in
