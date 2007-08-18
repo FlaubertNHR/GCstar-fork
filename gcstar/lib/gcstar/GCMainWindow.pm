@@ -2033,7 +2033,7 @@ use Gtk2;
         my $current = -1;
         if ($self->{itemsView})
         {
-            $current = $self->{itemsView}->getCurrentIdx;
+            $current = $self->{itemsView}->getCurrentIdx if !$init;
             $self->{pane}->remove($self->{itemsView}) if $self->{pane};
             $self->{itemsView}->savePreferences($self->{model}->{preferences})
                 if ! $doNotSavePreferences;

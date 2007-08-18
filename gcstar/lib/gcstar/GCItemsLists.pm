@@ -201,6 +201,7 @@ use locale;
     {
         my $self = shift;
         my $iter = $self->{list}->get_selection->get_selected;
+        print "RETURNING $iter\n";
         return $iter;
     }
 
