@@ -1292,7 +1292,7 @@ use Gtk2;
                     {
                         # Here we are importing
                         $self->{model} = 0;
-                        $self->{importer} = $GCImport::importersArray[$indices[1]];
+                        $self->{importer} = $self->{importers}->[$indices[1]];
                     }
                     else
                     {
@@ -1402,9 +1402,12 @@ use Gtk2;
         my $importIter = $self->{modelsModel}->append(undef);
         (my $label = $self->{parent}->{lang}->{MenuImport}) =~ s/_//g;
         $self->{modelsModel}->set($importIter, (0 => $label));
+        $self->{importers} = [];
         my $iter;
         foreach my $importer(@GCImport::importersArray)
         {
+            next if scalar @{$importer->getModels} == 0;
+            push @{$self->{importers}}, $importer;
             $iter = $self->{modelsModel}->append($importIter);
             $self->{modelsModel}->set($iter, (0 => $importer->getName));
         }        

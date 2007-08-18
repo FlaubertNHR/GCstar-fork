@@ -36,6 +36,13 @@
 			DicoDuNet (FR)
 			  provided by TPF
 
+	* Nouveau module pour exporter en format Latex créé par
+	  Zserghei.
+
+	* Lors de la création d'une nouvelle collection, ou au premier
+	  démarrage, l'utilisateur peut importer une collection
+	  existante en utilisant certains des mopdules disponibles.
+					  
 	* Une option a été ajoutée pour regrouper ou non les
 	  éléments orphelins. Les éléments sans maître lorsque
 	  le regroupement est activé seront tous ensemble à la

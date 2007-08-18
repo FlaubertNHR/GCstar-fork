@@ -68,12 +68,15 @@ use GCExportImport;
         $self->SUPER::setModule($module);
         $self->{currentList}->set_sensitive(scalar @{$module->getModels} == 0);
         $self->{newList}->set_active(1);
-        foreach (@{$module->getModels})
+        if ($self->{parent}->{model})
         {
-            if ($self->{parent}->{model}->getName eq $_)
+            foreach (@{$module->getModels})
             {
-                $self->{currentList}->set_sensitive(1);
-                last;
+                if ($self->{parent}->{model}->getName eq $_)
+                {
+                    $self->{currentList}->set_sensitive(1);
+                    last;
+                }
             }
         }
     }

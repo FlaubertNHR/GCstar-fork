@@ -33,6 +33,12 @@
 			DicoDuNet (FR)
 			  provided by TPF
 
+	* New plugin to export to Latex format created by Zserghei.
+
+	* When creating a new collection or at first startup, user can
+	  import an existing collection with some of the available
+	  plugins.
+
 	* An option has been added for grouping of orphaned
 	  items or not. Items whitout a master when grouping is
 	  activated are together on the end of the list by

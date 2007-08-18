@@ -218,8 +218,19 @@ use GCDialogs;
         foreach $option (@optionsList)
         {
             my $label = $module->getLang->{$option->{label}};
-            $label = $self->{parent}->{model}->getDisplayedText($option->{label})
-                if !$label;
+            print "LANG : ",$module->getLang,"\n";
+            print "GETTNG FPOR ",$option->{label},"\n";
+            if (!$label)
+            {
+                if ($self->{parent}->{model})
+                {
+                    $label = $self->{parent}->{model}->getDisplayedText($option->{label});
+                }
+                else
+                {
+                    $label = $self->{parent}->{lang}->{$option->{label}};
+                }
+            }
             my $widget;
             my @vExpand = ('fill');
             my $type = $option->{type};

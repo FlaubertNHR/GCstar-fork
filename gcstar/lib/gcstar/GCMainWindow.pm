@@ -1358,7 +1358,7 @@ use Gtk2;
         {
             $self->{ModelsDialog} = new GCModelsDialog($self,
                                                        $self->{modelsFactory},
-                                                       0)
+                                                       1)
                 if ! $self->{ModelsDialog};
         }
         else
@@ -1452,7 +1452,7 @@ use Gtk2;
         $model = 'GCfilms' if ! $model;
         $self->{itemsView}->savePreferences($self->{model}->{preferences})
             if $self->{itemsView} && $self->{model};
-        $self->{model}->save if $self->{model};
+        $self->{model}->save if $self->{model} && (ref($self->{model}) ne 'HASH');
         if ((ref $model) =~ /GCModelLoader/)
         {
             $self->{model} = $model;
