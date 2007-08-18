@@ -194,11 +194,11 @@ use GCBackend::GCBackendXmlCommon;
             my ($expat, $tag, %attrs) = @_;
             if ($modCap)
             {
-                $inlineModel .= "<$tag".hashToXMLString(%attrs).'>';
+                $inlineModel .= "<$tag".GCBackend::GCBeXmlBase::hashToXMLString(%attrs).'>';
             }
             elsif ($prefCap)
             {
-                $inlinePreferences .= "<$tag".hashToXMLString(%attrs).'>';
+                $inlinePreferences .= "<$tag".GCBackend::GCBeXmlBase::hashToXMLString(%attrs).'>';
             }
             elsif ($tag eq 'item')
             {
@@ -213,13 +213,13 @@ use GCBackend::GCBackendXmlCommon;
             {
                 $modCap = 1;
                 $anyCap = 1;
-                $inlineModel = '<collection'.hashToXMLString(%attrs).">\n";
+                $inlineModel = '<collection'.GCBackend::GCBeXmlBase::hashToXMLString(%attrs).">\n";
             }
             elsif ($tag eq 'collectionInlinePreferences')
             {
                 $prefCap = 1;
                 $anyCap = 1;
-                $inlinePreferences = '<preferences'.hashToXMLString(%attrs).">\n";
+                $inlinePreferences = '<preferences'.GCBackend::GCBeXmlBase::hashToXMLString(%attrs).">\n";
             }
             elsif ($tag eq 'collection')
             {
