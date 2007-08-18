@@ -28,11 +28,13 @@ use strict;
 {
     package GCItems;
     
-    use GCModel;
     use XML::Parser;
     use File::Copy;
     use File::Path;
     use File::Basename;
+
+    use GCModel;
+    use GCBackend::GCBackendXmlParser;
 
     sub new
     {
@@ -603,10 +605,7 @@ use strict;
 
         eval
         {
-            use GCBackend::GCBackendXmlParser;
             $self->{backend} = new GCBackend::GCBeXmlParser($self->{parent});
-#            use GCBackend::GCBackendLibXml;
-#            $self->{backend} = new GCBackend::GCBeLibXml;
             
             $self->{backend}->setParameters($file);
             
@@ -747,6 +746,10 @@ use strict;
 #            }
 #            $self->{backend}->setHistories(\%histories);
 #        }
+
+        $self->{backend} = new GCBackend::GCBeXmlParser($self->{parent})
+            if !$self->{backend};
+        
         $self->{backend}->setParameters($self->{options}->file);
 
         my $result = $self->{backend}->save($self->{itemArray},
@@ -756,15 +759,6 @@ use strict;
         $self->{parent}->endProgress;
         if ($result->{error})
         {
-#            my  $dialog = Gtk2::MessageDialog->new($self->{parent},
-#                [qw/modal destroy-with-parent/],
-#                'error',
-#                'ok',
-#                $self->{parent}->{lang}->{$result->{error}});
-#
-#            $dialog->set_position('center-on-parent');
-#            $dialog->run();
-#            $dialog->destroy ;
             return (0, $result->{error});
         }
         $self->{parent}->removeUpdatedMark;
