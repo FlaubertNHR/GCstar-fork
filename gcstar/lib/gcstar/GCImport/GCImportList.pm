@@ -105,6 +105,7 @@ use GCImport::GCImportBase;
 
         my $titleField = $self->{options}->{model}->{commonFields}->{title};
         open ITEMS, $file;
+        binmode(ITEMS, ':utf8');
 
         my $i = 0;
 
