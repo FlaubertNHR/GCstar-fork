@@ -60,6 +60,7 @@
         Number => 'Numero',
         Rating => 'Valutazione',
         Format => 'Tipo',
+        Identifier => 'Identifier',
         Url => 'URL',
         Audio => 'Audio',
         Video => 'Video',

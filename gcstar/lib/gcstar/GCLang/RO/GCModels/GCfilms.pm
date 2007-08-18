@@ -53,6 +53,7 @@
         Number => 'Numărul',
         Rating => 'Evaluare',
         Format => 'Mediu',
+        Identifier => 'Identifier',
         Url => 'Web',
         Audio => 'Audio',
         Video => 'Format video',

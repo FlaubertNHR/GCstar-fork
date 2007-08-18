@@ -53,6 +53,7 @@
         Number => 'Sayısı',
         Rating => 'Puan',
         Format => 'Medya',
+        Identifier => 'Identifier',
         Url => 'Web',
         Audio => 'Ses',
         Video => 'Video formatı',

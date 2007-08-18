@@ -53,6 +53,7 @@
         Number => '# av Media',
         Rating => 'Betyg',
         Format => 'Media',
+        Identifier => 'Identifier',
         Url => 'Hemsida',
         Audio => 'Ljud',
         Video => 'Videoformat',

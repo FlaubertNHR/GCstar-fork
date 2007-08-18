@@ -53,6 +53,7 @@
         Number => '# на медии',
         Rating => 'Рейтинг',
         Format => 'Тип медия',
+        Identifier => 'Identifier',
         Url => 'Уеб',
         Audio => 'Аудио',
         Video => 'Видео формат',

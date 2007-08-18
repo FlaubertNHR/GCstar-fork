@@ -53,6 +53,7 @@
         Number => '# medija',
         Rating => 'Ocena',
         Format => 'Medij',
+        Identifier => 'Identifier',
         Url => 'Internet',
         Audio => 'Zvuk',
         Video => 'Video format',

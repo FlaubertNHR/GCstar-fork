@@ -53,6 +53,7 @@
         Number => 'Počet médií',
         Rating => 'Hodnocení',
         Format => 'Medium',
+        Identifier => 'Identifier',
         Url => 'Web',
         Audio => 'Zvuk',
         Video => 'Video formát',

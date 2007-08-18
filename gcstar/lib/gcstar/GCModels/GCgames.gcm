@@ -9,7 +9,6 @@ name="GCgames">
 		<defaults>
 			<image>no.png</image>
 			<groupby>platform</groupby>
-			<orderby>name</orderby>
 		</defaults>
 
 		<fields>

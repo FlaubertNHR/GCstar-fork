@@ -53,6 +53,7 @@
         Number => 'Número',
         Rating => 'Nota',
         Format => 'Soporte',
+        Identifier => 'Identifier',
         Url => 'URL',
         Audio => 'Audio',
         Video => 'Formato de video',

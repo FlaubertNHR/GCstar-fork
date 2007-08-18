@@ -53,6 +53,7 @@
         Number => '# der Medien',
         Rating => 'Bewertung',
         Format => 'Format',
+        Identifier => 'Identifier',
         Url => 'Internetseite',
         Audio => 'Audio',
         Video => 'Videoformat',

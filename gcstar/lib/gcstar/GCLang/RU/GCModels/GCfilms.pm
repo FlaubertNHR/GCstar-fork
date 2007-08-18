@@ -53,6 +53,7 @@
         Number => '# носителей',
         Rating => 'Рейтинг',
         Format => 'Носитель',
+        Identifier => 'Identifier',
         Url => 'ВЭБ',
         Audio => 'Аудио',
         Video => 'Видео формат',

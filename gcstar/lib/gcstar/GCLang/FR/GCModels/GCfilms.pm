@@ -55,6 +55,7 @@
         Number => 'Nombre',
         Rating => 'Note',
         Format => 'Format',
+        Identifier => 'Identifiant',
         Url => 'Page web',
         Audio => 'Audio',
         Video => 'Format vidéo',

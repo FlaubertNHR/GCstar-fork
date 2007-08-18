@@ -9,7 +9,6 @@ name="GCfilms">
 		<defaults>
 			<image>no.png</image>
 			<groupby>serie</groupby>
-			<orderby>rank</orderby>
 		</defaults>
 
 		<fields>
@@ -162,6 +161,14 @@ name="GCfilms">
 				max="9999"
 				group="details"
 				imported="false"/>
+		<field value="identifier"
+				type="number"
+				label="Identifier"
+				init="0"
+				min="0"
+				max="999999"
+				group="details"
+				imported="false"/>
 		<field value="place"
 				type="history text"
 				label="PanelLocation"
@@ -312,6 +319,8 @@ name="GCfilms">
 						<item type="value" for="place" row="1" col="5" width="13" expand="true"/>
 						<item type="label" for="video" row="2" col="0"/>
 						<item type="value" for="video" row="2" col="1" width="13"/>
+						<item type="label" for="identifier" row="2" col="2"/>
+						<item type="value" for="identifier" row="2" col="3" expand="true"/>
 						<item type="label" for="serie" row="3" col="0"/>
 						<item type="value" for="serie" row="3" col="1" width="13"/>
 						<item type="label" for="rank" row="3" col="2"/>
@@ -481,14 +490,16 @@ name="GCfilms">
 						<item type="formatted" name="fullformat" value="%format% (%number%)" row="0" col="1" expand="true"/>
 						<item type="label" for="place" row="1" col="0"/>
 						<item type="value" for="place" row="1" col="1" expand="true"/>
-						<item type="label" for="serie" row="2" col="0"/>
-						<item type="value" for="serie" row="2" col="1" expand="true"/>
-						<item type="label" for="audio" row="3" col="0"/>
-						<item type="value" for="audio" flat="true" row="3" col="1" expand="true"/>
-						<item type="label" for="subt" row="4" col="0"/>
-						<item type="value" for="subt" flat="true" row="4" col="1" expand="true"/>
-						<item type="label" for="video" row="5" col="0"/>
-						<item type="value" for="video" row="5" col="1" expand="true"/>
+						<item type="label" for="identifier" row="2" col="0"/>
+						<item type="value" for="identifier" row="2" col="1" expand="true"/>
+						<item type="label" for="serie" row="3" col="0"/>
+						<item type="value" for="serie" row="3" col="1" expand="true"/>
+						<item type="label" for="audio" row="4" col="0"/>
+						<item type="value" for="audio" flat="true" row="4" col="1" expand="true"/>
+						<item type="label" for="subt" row="5" col="0"/>
+						<item type="value" for="subt" flat="true" row="5" col="1" expand="true"/>
+						<item type="label" for="video" row="6" col="0"/>
+						<item type="value" for="video" row="6" col="1" expand="true"/>
 					</item>
 				</item>
 				<item type="expander" title="PanelLending">
