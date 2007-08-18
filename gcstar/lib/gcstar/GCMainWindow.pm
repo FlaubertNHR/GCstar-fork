@@ -595,8 +595,8 @@ use Gtk2;
             {
                 $self->{panel}->$field($info->{$field});
             }
-            $self->{panel}->selectTitle;
             my $id = $self->{items}->addItem($info, $keepId);
+            $self->{panel}->selectTitle;
             $self->{panel}->show if $self->{itemsView}->getNbItems;
             $self->setNbItems;
             my $idField = $self->{model}->{commonFields}->{id};
@@ -994,7 +994,7 @@ use Gtk2;
     {
         my $self = shift;
 
-        $self->{items}->display($self->{items}->select(-1));        
+        $self->{items}->display($self->{items}->select(-1));
     }
 
     sub removeSearch
@@ -2030,8 +2030,10 @@ use Gtk2;
         my $view = $self->{options}->view;
         my $columns = $self->{options}->columns;
 
+        my $current = -1;
         if ($self->{itemsView})
         {
+            $current = $self->{itemsView}->getCurrentIdx;
             $self->{pane}->remove($self->{itemsView}) if $self->{pane};
             $self->{itemsView}->savePreferences($self->{model}->{preferences})
                 if ! $doNotSavePreferences;
@@ -2066,6 +2068,8 @@ use Gtk2;
         if (!$init)
         {
             $self->checkToolbarOptions;
+            $self->{items}->display($current);
+            $self->{itemsView}->select($current);
         }
     }
     

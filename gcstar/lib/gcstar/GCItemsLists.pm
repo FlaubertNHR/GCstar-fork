@@ -189,6 +189,21 @@ use locale;
         return 0;
     }
 
+    sub getCurrentIdx
+    {
+        my $self = shift;
+        return $self->{completeModel}->get_value(
+            $self->getCurrentIter, 1
+         );
+    }
+    
+    sub getCurrentIter
+    {
+        my $self = shift;
+        my $iter = $self->{list}->get_selection->get_selected;
+        return $iter;
+    }
+
     sub setSortOrder
     {
         my $self = shift;
@@ -577,6 +592,12 @@ use locale;
         return 0;
     }
 
+    sub getCurrentIdx
+    {
+        my $self = shift;
+        return $self->{displayedToIdx}->{$self->{current}};
+    }
+
     sub DESTROY
     {
         my $self = shift;
@@ -647,6 +668,7 @@ use locale;
         }
         my $newIdx = $self->getFirstVisibleIdx($current);
         $self->refresh(1) if $refresh;
+        $self->{initializing} = 0;
         return $newIdx;
     }
 
@@ -764,7 +786,6 @@ use locale;
     sub done
     {
         my $self = shift;
-        
         my $i = 1;
         $self->refresh;
         $self->{list}->show_all;
@@ -782,7 +803,6 @@ use locale;
     sub createPixbuf
     {
         my ($self, $displayedImage, $borrower, $forceEnhancement) = @_;
-
         my $pixbuf;
         eval {
             $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
@@ -2138,7 +2158,6 @@ use locale;
 
         $self->{filter}->refilter;
         $self->refreshCounts if ($self->{addCount});
-
         my $currentIter = $self->getCurrentIter;
         return $self->convertIterToIdx($currentIter)
             if $currentIter;
@@ -2349,9 +2368,9 @@ use locale;
         });
     }
     
-    sub getCurrentId
+    sub getCurrentIdx
     {
-        my $self = shift;        
+        my $self = shift;
         return $self->convertIterToIdx($self->getCurrentIter);
     }
     
@@ -2584,7 +2603,7 @@ use locale;
                 if (!$self->{list}->row_expanded($treePath))
                 {
                     $self->{currentIterString} = $self->convertIterToString($parent);
-                    $idx = $self->getCurrentId;
+                    $idx = $self->getCurrentIdx;
                 }
             }
             if ($self->{completeModel}->iter_has_child($currentIter))

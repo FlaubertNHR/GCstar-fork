@@ -151,7 +151,13 @@ use strict;
         $realIdx = $self->{currentItem} if $idx == undef;
         return ($self->getItemsList)->[$realIdx]->{$self->{model}->{commonFields}->{title}};
     }
-    
+
+    sub getCurrent
+    {
+        my ($self) = @_;
+        return $self->{currentItem};
+    }
+
     sub displayCurrent
     {
         my ($self) = @_;
