@@ -195,11 +195,17 @@ use utf8;
             print DATA ' <item
 ';
             my @complexFields;
+            my @longFields;
             foreach my $field(@{$self->{modelLoader}->{model}->{fieldsNames}})
             {
                 if (ref($_->{$field}) eq 'ARRAY')
                 {
                     push @complexFields, $field;
+                }
+                elsif ($self->{modelLoader}->{model}->{fieldsInfo}->{$field}->{type}
+                       eq 'long text')
+                {
+                    push @longFields, $field;
                 }
                 else
                 {
@@ -214,6 +220,12 @@ use utf8;
             }
             print DATA ' >
 ';
+            foreach my $field(@longFields)
+            {
+                print DATA '  <', $field, '>
+', $_->{$field}, '  </', $field, '>
+';
+            }
             foreach my $field(@complexFields)
             {
                 print DATA '  <', $field, '>
