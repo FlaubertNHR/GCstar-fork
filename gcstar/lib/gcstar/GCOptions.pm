@@ -559,7 +559,6 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{model}->{preferences}->groupBy($self->{groupBy});
         $self->{model}->{preferences}->groupedFirst($self->{groupedFirst});
         $self->{model}->{preferences}->addCount($self->{addCount});
-        
         if (
              ($currentView != $self->{options}->view)
              ||
@@ -598,7 +597,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
              )
            )
         {
-            $self->{parent}->setItemsList(0);
+            $self->{parent}->setItemsList(0, 1);
         }
 
             $self->{model}->{preferences}->plugin($self->{pluginOption}->getValue);
@@ -1412,7 +1411,6 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
     {
         my ($proto, $parent, $preIdList) = @_;
         my $class = ref($proto) || $proto;
-        
         my $self  = $class->SUPER::new($parent,
                                        $parent->{lang}->{DetailedOptionsTitle},
                                        $preIdList,

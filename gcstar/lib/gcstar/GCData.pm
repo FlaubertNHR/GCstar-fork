@@ -354,6 +354,7 @@ use strict;
     sub select
     {
         my ($self, $value, $init) = @_;
+        return if !$self->{parent}->{itemsView};
         return $self->{parent}->{itemsView}->select($value, $init) unless  $value < -1;
     }
 
@@ -620,6 +621,7 @@ use strict;
         }
         elsif ($self->{loaded}->{error})
         {
+            $splash->hide if $splash;
             my  $dialog = Gtk2::MessageDialog->new($self->{parent},
                        [qw/modal destroy-with-parent/],
                        'error',
