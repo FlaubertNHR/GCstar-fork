@@ -1595,9 +1595,15 @@ use strict;
             $self->{width} = 120;
             $self->{height} = 160;
         }
+        $self->{immediate} = 0;
         return $self;
     }
-    
+
+    sub setImmediate
+    {
+        my ($self) = @_;
+        $self->{immediate} = 1;
+    }
     sub activateStateTracking
     {
         my $self = shift;
@@ -1616,9 +1622,27 @@ use strict;
         my ($self, $displayedImage) = @_;
         $self->{displayedImage} = $displayedImage;
         $self->{hasChanged} = 1 if $self->{trackState};
-        $displayedImage = GCUtils::getDisplayedImage($displayedImage,
-                                                     $self->{defaultImage},
-                                                     $self->{options}->file);
+        if ($self->{immediate})
+        {
+            $self->setPicture;
+        }
+        else
+        {
+            Glib::Source->remove($self->{timer})
+                if $self->{timer};
+            $self->{timer} = Glib::Timeout->add(100, sub {
+                $self->setPicture;
+            });
+        }
+    }
+    
+    sub setPicture
+    {
+        my $self = shift;
+        $self->{timer} = 0;
+        my $displayedImage = GCUtils::getDisplayedImage($self->{displayedImage},
+                                                        $self->{defaultImage},
+                                                        $self->{options}->file);
         my $pixbuf;
         eval
         {

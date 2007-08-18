@@ -1207,6 +1207,7 @@ use strict;
                                       $self->{model}->{defaultImage});
             my $isCover = 0;
             $isCover = 1 if $info->{value} eq $self->{model}->{commonFields}->{cover};
+            #$img->setImmediate if $isCover;
             $widget = new GCImageButton($self, $img, $isCover, $info->{default});
         }
         elsif ($info->{type} eq 'button')

@@ -1394,6 +1394,7 @@ $hasAboutDialog = 0 if $@;
         if ($value)
         {
             $self->{preview} = new GCItemImage($self->{parent}->{options}, $self->{parent}->{defaultImage},1);
+            $self->{preview}->setImmediate;
             if ($self->{type} eq 'new')
             {
                 $self->{dialog}->signal_connect('update-preview' => \&updatePreview, $self);
