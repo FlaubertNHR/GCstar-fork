@@ -218,8 +218,6 @@ use GCDialogs;
         foreach $option (@optionsList)
         {
             my $label = $module->getLang->{$option->{label}};
-            print "LANG : ",$module->getLang,"\n";
-            print "GETTNG FPOR ",$option->{label},"\n";
             if (!$label)
             {
                 if ($self->{parent}->{model})
