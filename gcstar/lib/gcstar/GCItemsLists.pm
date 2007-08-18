@@ -1969,6 +1969,7 @@ use locale;
                 }
             }
             
+            $origData[2*$self->{collectionIndex}+1] = $collection;
             $self->{model}->set($newIter, @origData);
             if ($self->{addCount})
             {
