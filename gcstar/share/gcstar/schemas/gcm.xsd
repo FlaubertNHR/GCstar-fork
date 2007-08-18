@@ -80,8 +80,6 @@
                                     <xs:all>
                                         <xs:element name="image" type="xs:string" minOccurs="0" />
                                         <xs:element name="groupby" type="xs:string" minOccurs="0" />
-                                        <xs:element name="orderby" type="xs:string" minOccurs="0" />
-                                        <xs:element name="mastertype" type="xs:string" minOccurs="0" />
                                     </xs:all>                                    
                                 </xs:complexType>
                             </xs:element>
