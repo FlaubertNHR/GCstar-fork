@@ -162,6 +162,7 @@ use GCExportImport;
     sub copyPictures
     {
         my ($self, $itemsArray, $file) = @_;
+        return if !$self->{model};
         foreach my $item(@$itemsArray)
         {
             my $title = $item->{$self->{model}->{commonFields}->{title}};

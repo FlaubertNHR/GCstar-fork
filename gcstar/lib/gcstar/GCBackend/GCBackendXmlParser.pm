@@ -48,7 +48,8 @@ use GCBackend::GCBackendXmlCommon;
 
         if (! -r $self->{file})
         {
-            return {error => 'OpenError'};
+            my @error = ('OpenError', '');
+            return {error => \@error};
         }
 
         $self->{data} = [];
@@ -71,7 +72,17 @@ use GCBackend::GCBackendXmlCommon;
         # We have to preload the model into cache because XML::Parser is not
         # re-entrant. Then when we begin parsing, we cannot parse the model
         $self->prepareModel($self->{file});
-        $parser->parsefile($self->{file});
+        my $error = undef;
+        eval {
+            $parser->parsefile($self->{file});
+        };
+        if ($@)
+        {
+            my $errorDesc = $@;
+            $errorDesc =~ s/^\n*//;
+            my @errorArray = ('OpenFormatError', $errorDesc);
+            $error = \@errorArray;
+        }
 
         # TODO : Compare performances with and without the compact below because the duplicates are checked
         # also when adding to the graphical components
@@ -87,7 +98,7 @@ use GCBackend::GCBackendXmlCommon;
         #  2: Already initialized
 
         return {
-            error => 0,
+            error => $error,
             data => $self->{data},
             information => $self->{information},
             histories => \$self->{histories},

@@ -144,12 +144,13 @@ use GCDialogs;
                     $options{originalList} = $self->{parent}->{items};
                     $options{parent} = $self->{parent};
                     
-                    my $info = $self->{module}->process(\%options);
+                    my ($info, $type) = $self->{module}->process(\%options);
+                    $type ||= 'info';
                     if ($info)
                     {
                         my $dialog = Gtk2::MessageDialog->new($self,
                                                               [qw/modal destroy-with-parent/],
-                                                              'info',
+                                                              $type,
                                                               'ok',
                                                               $info);
 

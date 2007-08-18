@@ -67,64 +67,82 @@ use GCExport::GCExportBase;
     sub process
     {
         my ($self, $options) = @_;
-
+        $self->{parsingError} = '';
         $self->{options} = $options;
         $self->{options}->{withPictures} = 1;
         $self->{fileName} = $options->{file};
         $self->{fileName} .= '.tar.gz' if ($self->{fileName} !~ m/\.tar\.gz$/);
         
-        chdir dirname($self->{fileName});
-
-        $self->{original} = $options->{collection};
-        #$self->{original} =~ s/\\/\//g if ($^O =~ /win32/i);
-        $self->{origDir} = dirname($self->{original});
-        
         my $listFile = 'collection.gcs';
         my $baseDir = 'tmp_items_tar_gz';
         my $imagesSubDir = 'images';
         $self->{imageDir} = $baseDir.'/'.$imagesSubDir;
-
-        mkdir $baseDir;
-        mkdir $self->{imageDir};
-        $self->{currentDir} = getcwd;
-
-        my $backend = new GCBackend::GCBeXmlParser($self);
-        $backend->setParameters($baseDir.'/'.$listFile, 1);
-
-        my $result = $backend->save($options->{items},
-                                    $options->{originalList}->getInformation,
-                                    undef);
-
-        chdir $self->{currentDir};
-
-        my $tar = Archive::Tar->new();
-        chdir $baseDir;
-
-        $tar->add_files($listFile, $imagesSubDir);
-        my @images = glob $imagesSubDir.'/*';
-        $tar->add_files($_) foreach (@images);
+        $self->{original} = $options->{collection};
+        #$self->{original} =~ s/\\/\//g if ($^O =~ /win32/i);
+        $self->{origDir} = dirname($self->{original});
         (my $tarfile = $self->{fileName}) =~ s/\.gz$//;
-        $tar->write($tarfile);
 
-        my $gz = Compress::Zlib::gzopen($self->{fileName}, "wb");
-        open(TAR, $tarfile) or die "Cannot open $tarfile ";
-        binmode(TAR);
-        my $buff;
-        while (read(TAR, $buff, 8 * 2**10))
+        eval {
+            chdir dirname($self->{fileName});
+            die 'Directory not writable' if !-w '.';
+            mkdir $baseDir;
+            mkdir $self->{imageDir};
+
+            $self->{currentDir} = getcwd;
+
+            my $backend = new GCBackend::GCBeXmlParser($self);
+            $backend->setParameters($baseDir.'/'.$listFile, 1);
+    
+            my $result = $backend->save($options->{items},
+                                        $options->{originalList}->getInformation,
+                                        undef);
+
+            if ($result->{error})
+            {
+                die $result->{error}->[1];
+            }
+
+            chdir $self->{currentDir};
+
+            my $tar = Archive::Tar->new();
+            chdir $baseDir;
+    
+            $tar->add_files($listFile, $imagesSubDir);
+            my @images = glob $imagesSubDir.'/*';
+            $tar->add_files($_) foreach (@images);
+            $tar->write($tarfile);
+
+            my $gz = Compress::Zlib::gzopen($self->{fileName}, "wb");
+            $gz or die 'Cannot write';
+            open(TAR, $tarfile) or die "Cannot open $tarfile";
+            binmode(TAR);
+            my $buff;
+            while (read(TAR, $buff, 8 * 2**10))
+            {
+                $gz->gzwrite($buff);
+            }
+            $gz->gzclose;
+            close TAR;
+            unlink foreach (@images);
+        };
+        
+        if ($@)
         {
-            $gz->gzwrite($buff);
+            $self->{parsingError} = GCUtils::formatOpenSaveError(
+                $self->{options}->{parent}->{lang},
+                $self->{fileName},
+                ['SaveError', $@]
+            );
         }
-        $gz->gzclose;
-        close TAR;
-        unlink foreach (@images);
-
-        unlink $listFile;
-        rmdir $imagesSubDir;
-        chdir '..';
-        rmdir $baseDir;
-        $tarfile =~ s/\\/\//g if ($^O =~ /win32/i);
-        unlink $tarfile;
-
+        
+        eval {
+            unlink $listFile;
+            rmdir $imagesSubDir;
+            chdir '..';
+            rmdir $baseDir;
+            $tarfile =~ s/\\/\//g if ($^O =~ /win32/i);
+            unlink $tarfile;
+        };
         return $self->getEndInfo;
     }
 
@@ -142,18 +160,12 @@ use GCExport::GCExportBase;
         return ".tar.gz";
     }
     
-    sub hasErrors
-    {
-        my $self = shift;
-
-        return '' if !$self->{errors};
-        return "Following modules should be present to use this export :\n\n".$self->{errors};
-    }
-
     sub getEndInfo
     {
         my $self = shift;
-        my $message = $self->getLang->{Info}.$self->{fileName};
-        return $message;
+        return ($self->{parsingError}, 'error')
+            if $self->{parsingError};
+        
+        return ($self->getLang->{Info}.$self->{fileName}, 'info');
     }
 }

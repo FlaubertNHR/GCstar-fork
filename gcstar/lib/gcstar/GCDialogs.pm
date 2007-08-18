@@ -1176,17 +1176,20 @@ $hasAboutDialog = 0 if $@;
         $self->{fieldNameToId} = {};
 
         my $model = $self->{parent}->{parent}->{model};
-        my $groups = $model->getGroups;
-        while (my ($key, $value) = each %{$model->{fieldsInfo}})
+        if ($model)
         {
-            next if !$value->{displayed};
-            my $displayed = $groups->{$value->{group}}->{displayed}
-                          . $model->getDisplayedText('Separator')
-                          . $value->{displayed};
-            $self->{fieldNameToId}->{$displayed} = $key;
-            $self->{fieldIdToName}->{$key} = $displayed;
+            my $groups = $model->getGroups;
+            while (my ($key, $value) = each %{$model->{fieldsInfo}})
+            {
+                next if !$value->{displayed};
+                my $displayed = $groups->{$value->{group}}->{displayed}
+                              . $model->getDisplayedText('Separator')
+                              . $value->{displayed};
+                $self->{fieldNameToId}->{$displayed} = $key;
+                $self->{fieldIdToName}->{$key} = $displayed;
+            }
+            $self->{model} = $model;
         }
-        $self->{model} = $model;
         $self->{scrollPanelUnused}->set_size_request(200,-1);
         $self->{scrollPanelUsed}->set_size_request(200,-1);        
         $self->fillList if ! $preList;

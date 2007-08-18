@@ -106,10 +106,10 @@ use utf8;
     sub save
     {
         my ($self, $data, $info, $splash) = @_;
-
         if (!open DATA, ">".$self->{file})
         {
-            return {error => 'SaveError'};
+            my @error = ('SaveError', '');
+            return {error => \@error};
         }
         
         binmode(DATA, ':utf8');
@@ -234,7 +234,7 @@ use utf8;
 ';
         close DATA;
 
-        return {error => 0};
+        return {error => undef};
     }
 }
 

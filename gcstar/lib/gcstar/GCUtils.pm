@@ -49,6 +49,16 @@ sub printStack
     print "$output\n";
 }
 
+sub formatOpenSaveError
+{
+    my ($lang, $filename, $error) = @_;
+    
+    my $errorText = (exists $lang->{$error->[0]})
+                     ? $lang->{$error->[0]}
+                     : $error->[0];
+    return "$filename\n\n$errorText".($error->[1] ? "\n\n".$error->[1] : '');
+}
+
 sub glob
 {
     my ($pattern) = @_;

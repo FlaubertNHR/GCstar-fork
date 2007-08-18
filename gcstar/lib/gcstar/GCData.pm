@@ -616,22 +616,12 @@ use strict;
         };
         if ($@)
         {
-            print "Fatal error while reading $file: $@\n";
-            return 0;
+            my @error = ('Fatal error while reading file', $@);
+            return (0, \@error);
         }
         elsif ($self->{loaded}->{error})
         {
-            $splash->hide if $splash;
-            my  $dialog = Gtk2::MessageDialog->new($self->{parent},
-                       [qw/modal destroy-with-parent/],
-                       'error',
-                       'ok',
-                       $self->{parent}->{lang}->{$self->{loaded}->{error}});
-            
-            $dialog->set_position('center-on-parent');
-            $dialog->run();
-            $dialog->destroy ;
-            return 0;
+            return (0, $self->{loaded}->{error});
         }
 
         # Hide the panel if no item
@@ -679,39 +669,43 @@ use strict;
     {
         my ($self) = @_;
         
-        mkpath $self->{newImagesDirectory};
-        my $file;
-        foreach (@{$self->getItemsList})
-        {
-            foreach my $pic(@{$self->{model}->{fieldsImage}})
+        eval {
+            mkpath $self->{newImagesDirectory};
+            my $file;
+            foreach (@{$self->getItemsList})
             {
-                $file = GCUtils::getDisplayedImage($_->{$pic},
-                                                   '',
-                                                   $self->{options}->file);
-                # Not moving picture if it is not in the previous directory
-                next if !$file;
-                next if ! exists $self->{oldImagesDirectory}->{Cwd::realpath(dirname($file))};
-                (my $suffix = $file) =~ s/.*?(\.[^.]*)$/$1/;
-                my $new = 
-                    $self->{parent}->getUniqueImageFileName(
-                        $suffix, 
-                        $_->{$self->{model}->{commonFields}->{title}});
-                
-                if ($self->{copyImagesWhenChangingDir})
+                foreach my $pic(@{$self->{model}->{fieldsImage}})
                 {
-                    copy $file, $new;
+                    $file = GCUtils::getDisplayedImage($_->{$pic},
+                                                       '',
+                                                       $self->{options}->file);
+                    # Not moving picture if it is not in the previous directory
+                    next if !$file;
+                    next if ! exists $self->{oldImagesDirectory}->{Cwd::realpath(dirname($file))};
+                    (my $suffix = $file) =~ s/.*?(\.[^.]*)$/$1/;
+                    my $new = 
+                        $self->{parent}->getUniqueImageFileName(
+                            $suffix, 
+                            $_->{$self->{model}->{commonFields}->{title}});
+                    
+                    if ($self->{copyImagesWhenChangingDir})
+                    {
+                        copy $file, $new;
+                    }
+                    else
+                    {
+                        move $file, $new;
+                    }
+                    $_->{$pic} = $new;
                 }
-                else
-                {
-                    move $file, $new;
-                }
-                $_->{$pic} = $new;
             }
-        }
+        };
+        return $@ if $@;
         $self->displayCurrent;
         $self->{newImagesDirectory} = undef;
         $self->{copyImagesWhenChangingDir} = 0;
         $self->{oldImagesDirectory} = {};
+        return 0;
     }
 
     sub save
@@ -728,8 +722,11 @@ use strict;
         $self->updateCurrent if ($self->{currentItem} > -1);
 
         # TODO : Use progress bar for this operation also
-        $self->movePictures
+        my $moveError = $self->movePictures
             if $self->{newImagesDirectory};
+        return (0, ['SaveError', $moveError])
+            if $moveError;
+        
 
         if ($splash)
         {
@@ -756,20 +753,20 @@ use strict;
                                             $self->{loaded}->{information},
                                             $splash);
 
+        $self->{parent}->endProgress;
         if ($result->{error})
         {
-            my  $dialog = Gtk2::MessageDialog->new($self->{parent},
-                [qw/modal destroy-with-parent/],
-                'error',
-                'ok',
-                $self->{parent}->{lang}->{$result->{error}});
-
-            $dialog->set_position('center-on-parent');
-            $dialog->run();
-            $dialog->destroy ;
-            return 0;
+#            my  $dialog = Gtk2::MessageDialog->new($self->{parent},
+#                [qw/modal destroy-with-parent/],
+#                'error',
+#                'ok',
+#                $self->{parent}->{lang}->{$result->{error}});
+#
+#            $dialog->set_position('center-on-parent');
+#            $dialog->run();
+#            $dialog->destroy ;
+            return (0, $result->{error});
         }
-        $self->{parent}->endProgress;
         $self->{parent}->removeUpdatedMark;
 
         if ($ENV{GCS_PROFILING} > 0)

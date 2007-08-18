@@ -499,9 +499,10 @@ use Gtk2;
     {
         my $self = shift;
 
-        #my $imagesDir = shift;
-        my $imagesDir ||= $self->{items}->getInformation->{images}
+        my $imagesDir = '';
+        $imagesDir = $self->{items}->getInformation->{images}
             if $self->{items};
+        my $i = 0;
         #We use the global one if none exists in the collection
         $imagesDir ||= $self->{options}->images;
         if ($self->{options}->file)
@@ -760,7 +761,8 @@ use Gtk2;
         my $previousModel;
         $previousModel = $self->{model}->getName
             if $self->{model};
-        if ($self->{items}->load($filename, $self, 1))
+        my ($success, $error) = $self->{items}->load($filename, $self, 1);
+        if ($success)
         {
             $self->{filterSearch}->clear if $previousModel ne $self->{model}->getName;
             $self->refreshFilters;
@@ -777,11 +779,15 @@ use Gtk2;
                                           [qw/modal destroy-with-parent/],
                                           'error',
                                           'ok',
-                                          $self->{lang}->{OpenFormatError});
+                                          GCUtils::formatOpenSaveError(
+                                            $self->{lang},
+                                            $filename,
+                                            $error
+                                          ));
             $dialog->set_position('center-on-parent');
             $dialog->run();
             $dialog->destroy ;
-            $self->setFile($previousFile);
+            $self->openFile($previousFile);
         }
         $self->{openingFile} = 0;
     }
@@ -822,24 +828,30 @@ use Gtk2;
             }
             else
             {
-                return if ! $self->getDialog('Models')->show;
-                if ($self->getDialog('Models')->isImporting)
+                if ($self->getDialog('Models')->show)
                 {
-                    $self->import($self->getDialog('Models')->getImporter);
-                    return;
-                }
-                else
-                {
-                    my $model = $self->getDialog('Models')->getModel;
-                    if ($model->isEmpty)
+                    if ($self->getDialog('Models')->isImporting)
                     {
-                        $self->{model} = $model;
-                        $self->editModel;
+                        $self->import($self->getDialog('Models')->getImporter);
+                        return;
                     }
                     else
                     {
-                        $self->setCurrentModel($model);
+                        my $model = $self->getDialog('Models')->getModel;
+                        if ($model->isEmpty)
+                        {
+                            $self->{model} = $model;
+                            $self->editModel;
+                        }
+                        else
+                        {
+                            $self->setCurrentModel($model);
+                        }
                     }
+                }
+                else
+                {
+                    $self->setCurrentModel('GCfilms') if $self->{initializing};
                 }
             }
         }
@@ -864,7 +876,6 @@ use Gtk2;
             if ($response eq 'ok')
             {
                 my $filename = $fileDialog->get_filename;
-                $self->addFileHistory($filename);
                 my $previousFile = $self->{options}->file;
                 my $prevImages = $self->getImagesDir;
                 $self->setFile($filename);
@@ -875,8 +886,9 @@ use Gtk2;
                     # The last 1 means we want copy, not move
                     $self->{items}->setNewImagesDirectory($newImages, $prevImages, 1);
                 }
-                if ($self->{items}->save($self))
+                if ($self->saveList)
                 {
+                    $self->addFileHistory($filename);
                     $self->{options}->save;
                     $self->refreshTitle;
                     last;
@@ -927,7 +939,7 @@ use Gtk2;
 
         $self->saveList if $response eq 'yes';
         return 0 if $response eq 'cancel';
-#        $self->removeUpdatedMark;
+        $self->removeUpdatedMark;
 
         return 1;
     }
@@ -940,7 +952,28 @@ use Gtk2;
         #$self->{itemsView}->{filter}->refilter;
         if ($self->{options}->file)
         {
-            return $self->{items}->save($self);
+            my ($success, $error) = $self->{items}->save($self);
+            if ($success)
+            {
+                return 1;
+            }
+            else
+            {
+                my $dialog = Gtk2::MessageDialog->new($self,
+                                              [qw/modal destroy-with-parent/],
+                                              'error',
+                                              'ok',
+                                              GCUtils::formatOpenSaveError(
+                                                $self->{lang},
+                                                $self->{options}->file,
+                                                $error
+                                              ));
+                $dialog->set_position('center-on-parent');
+                $dialog->run();
+                $dialog->destroy ;
+                return 0;
+            }
+#            $self->{items}->save($self);
         }
         else
         {
@@ -1125,7 +1158,7 @@ use Gtk2;
     sub setFile
     {
         my ($self, $filename) = @_;
-        
+
         $self->{options}->file($filename);
         $self->{menubar}->setAddBookmarkActive($filename ne '');
     }
@@ -1364,11 +1397,20 @@ use Gtk2;
         my $status = $self->{options}->status;
         my $toolbar = $self->{options}->toolbar;
         my $toolbarPosition = $self->{options}->toolbarPosition;
+        my $prevImages = $self->getImagesDir;
 
         $self->{itemsView}->savePreferences($self->{model}->{preferences})
             if $self->{itemsView};
 
         $self->getDialog('Options')->show;
+
+        my $newImages = $self->getImagesDir;
+        if ($prevImages ne $newImages)
+        {
+            # Here we want to move pictures
+            $self->{items}->setNewImagesDirectory($newImages, $prevImages, 0);
+            $self->markAsUpdated;
+        }
 
         $self->checkTransform
             if ($self->{options}->articles ne $articles) || ($self->{options}->transform != $transform);
@@ -1404,7 +1446,7 @@ use Gtk2;
         my ($self, $model) = @_;
         $model = 'GCfilms' if ! $model;
         $self->{itemsView}->savePreferences($self->{model}->{preferences})
-            if $self->{itemsView};
+            if $self->{itemsView} && $self->{model};
         $self->{model}->save if $self->{model};
         if ((ref $model) =~ /GCModelLoader/)
         {
@@ -1451,7 +1493,6 @@ use Gtk2;
     sub notifyModelChange
     {
         my $self = shift;
-
         #We deactivate some updates
         my $previousInitializing = $self->{initializing};
         $self->{initializing} = 1;
@@ -2727,15 +2768,17 @@ use Gtk2;
                        
         $self->{panel}->setShowOption($self->getDialog('DisplayOptions')->{show}, $hasToShow);
     }
-    
+
     sub loadPrevious
     {
         my $self = shift;
         my $splash = shift;
-
         $self->{items}->setOptions($self->{options});
+        return if !$self->{options}->file;
+        
         #if ($self->{items}->setOptions($self->{options}, $splash))
-        if ($self->{items}->load($self->{options}->file, $splash, 0))
+        my ($success, $error) = $self->{items}->load($self->{options}->file, $splash, 0);
+        if ($success)
         {
             $self->refreshFilters;
             $self->refreshTitle;
@@ -2746,6 +2789,19 @@ use Gtk2;
         }
         else
         {
+            $splash->hide if $splash;
+            my $dialog = Gtk2::MessageDialog->new($self,
+                                          [qw/modal destroy-with-parent/],
+                                          'error',
+                                          'ok',
+                                          GCUtils::formatOpenSaveError(
+                                            $self->{lang},
+                                            $self->{options}->file,
+                                            $error
+                                          ));
+            $dialog->set_position('center-on-parent');
+            $dialog->run();
+            $dialog->destroy ;
             $self->{options}->file('');
 
         }
@@ -2753,10 +2809,6 @@ use Gtk2;
         #$self->{itemsView}->setSortOrder;
 
         $splash->setProgress(0.99) if $splash;
-
-        # Windows program starts iconify to hide console window.
-        # Here we make only main window become visible.
-        $self->deiconify if ($^O =~ /win32/i);
     }
     
     sub initEnd

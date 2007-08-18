@@ -85,7 +85,8 @@ use GCImport::GCImportBase;
     }
     sub getEndInfo
     {
-        return "";
+        my $self = shift;
+        return ($self->{parsingError}, 'error');
     }
     
     sub getItemsArray
@@ -113,10 +114,22 @@ use GCImport::GCImportBase;
         my $backend = new GCBackend::GCBeXmlParser($self);            
         $backend->setParameters($listFile);
         my $loaded = $backend->load(0);
-        my $itemsArray = $loaded->{data};
+        my $itemsArray = [];
+        if ($loaded->{error})
+        {
+            $self->{parsingError} = GCUtils::formatOpenSaveError(
+                $parent->{lang},
+                $file,
+                $loaded->{error}
+            );
+        }
+        else
+        {
+            $itemsArray = $loaded->{data};
 
-        #Copying pictures
-        $self->copyPictures($itemsArray, $file);
+            #Copying pictures
+            $self->copyPictures($itemsArray, $file);
+        }
 
         #Cleaning
         chdir $oldCwd;
