@@ -1437,8 +1437,13 @@ use Gtk2;
         my $dialog = $self->getDialog('DisplayOptions');
         my $hidden = $self->{model}->{preferences}->hidden;
         $dialog->show;
-        $self->checkPanel
-            if ($self->{model}->{preferences}->hidden ne $hidden);
+        if ($self->{model}->{preferences}->hidden ne $hidden)
+        {
+            $self->checkPanel;
+            $self->markAsUpdated
+                if $self->{model}->isInline;
+        }
+            
     }
 
     sub setCurrentModel

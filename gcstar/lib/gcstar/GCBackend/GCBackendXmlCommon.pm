@@ -117,7 +117,7 @@ use utf8;
         my $xmlModel = '';
         my $xmlPreferences = '';
         my $collectionType;
-        if ($self->{modelLoader}->{model}->{isInline})
+        if ($self->{modelLoader}->{model}->isInline)
         {
             $xmlModel = $self->{modelLoader}->{model}->toString('collectionInlineDescription', 1);
             $xmlPreferences = $self->{modelLoader}->{model}->{preferences}->toXmlString;

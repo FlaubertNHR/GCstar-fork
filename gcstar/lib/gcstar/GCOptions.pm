@@ -227,10 +227,11 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
     sub save
     {
         my $self = shift;
-        my $handle = IO::File->new($self->{ file }, ">:utf8");
+        return if !$self->{file};
+        my $handle = IO::File->new($self->{file}, ">:utf8");
         if (defined($handle))
         {
-            while ( my ( $key, $value ) = each( %{ $self->{ options } } ) )
+            while ( my ( $key, $value ) = each( %{ $self->{options} } ) )
             {
                 if ($key)
                 {

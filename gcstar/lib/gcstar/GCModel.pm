@@ -246,15 +246,19 @@ our $initDefault = 'DefaultNewItem';
     sub isEmpty
     {
         my $self = shift;
-
         return (!$self->{fields} || ((scalar @{$self->{fields}}) == 0));
     }
 
     sub isPersonal
     {
         my $self = shift;
-        
         return ($self->{isInline} || $self->{isPersonal});
+    }
+
+    sub isInline
+    {
+        my $self = shift;
+        return $self->{isInline};
     }
 
     sub initFields
