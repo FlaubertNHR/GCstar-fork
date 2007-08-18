@@ -34,32 +34,20 @@ use strict;
 
     sub addHistoryMenu
     {
-        my $self = shift;
+        my ($self, $historyArray) = @_;
         my $parent = $self->{parent};
 
-        $parent->{options}->historysize (5) if $parent->{options}->historysize eq "";
-        $parent->{options}->history ("none|" x ($parent->{options}->historysize - 1) . "none") if $parent->{options}->history eq "";
-
-        my @tmpHistory = split(/\|/, $parent->{options}->history);
-        my $current_size = scalar @tmpHistory;
-        if ($current_size < $parent->{options}->historysize)
+        my @tmpHistory;
+        if (! $historyArray)
         {
-            $parent->{options}->history ($parent->{options}->history . "|none" x ($parent->{options}->historysize - $current_size));
+            my @tmpHistory = split(/\|/, $parent->{options}->history);
+            $historyArray = \@tmpHistory;
         }
-        elsif ($current_size > $parent->{options}->historysize)
+        foreach my $filename(@$historyArray)
         {
-            my $size = $parent->{options}->historysize - 1;
-            (my $history = $parent->{options}->history) =~ s/^((?:[^\|]*\|){$size})?([^\|]*)\|.*$/$1$2/;
-            $parent->{options}->history ($history);
-        }
-
-        my @history_array = split /\|/, $parent->{options}->history;
-        foreach my $filename(@history_array)
-        {
-            next if $filename eq "none";
-            next if $filename eq "";
+            next if !$filename || ($filename eq 'none');
             my $item = Gtk2::MenuItem->new_with_label($filename);
-            $item->signal_connect ("activate" => sub {
+            $item->signal_connect ('activate' => sub {
                         $parent->openFile($filename);
                     });
             $self->{menuHistory}->append($item);

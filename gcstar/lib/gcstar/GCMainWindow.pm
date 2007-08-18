@@ -86,8 +86,10 @@ use Gtk2;
         $self->{options}->split($self->{pane}->get_position) if ($self->{pane});
 
         $self->{options}->save;
-        $self->{itemsView}->savePreferences($self->{model}->{preferences});
-        $self->{model}->save;
+        $self->{itemsView}->savePreferences($self->{model}->{preferences})
+            if $self->{itemsView};
+        $self->{model}->save
+            if $self->{model};
 
         $self->{items}->clean;
 
@@ -715,12 +717,33 @@ use Gtk2;
     sub addFileHistory
     {
         my ($self, $filename) = @_;
-        (my $history = $self->{options}->history) =~ s/\|?\Q$filename\E\|?/|/;
-        $history =~ s/(.*?)\|[^\|]*?$/$filename\|$1/ if $history !~ /^\Q$filename\E/;
-        $self->{options}->history($history);
-        $self->{menubar}->{menuHistoryItem}->remove_submenu();
-        $self->{menubar}->{menuHistory} = Gtk2::Menu->new();
-        $self->{menubar}->addHistoryMenu();
+
+        $filename =~ s|/|\\|g if $^O =~ /win32/i;
+        $self->{options}->historysize(5) if !$self->{options}->exists('historysize');
+        my $maxSize = $self->{options}->historysize;
+        my @historyArray = split(/\|/, $self->{options}->history);
+        my $idx = 0;
+        # Remove previous occurence in history if any
+        foreach my $file(@historyArray)
+        {
+            if ($filename eq $file)
+            {
+                splice @historyArray, $idx, 1;
+                last;
+            }
+            $idx++;
+        }
+        # Prepend filename
+        splice @historyArray, 0, 0, $filename;
+        # Shrink array if too big
+        if (scalar @historyArray > $maxSize)
+        {
+            $#historyArray = $maxSize - 1;
+        }
+        $self->{options}->history(join '|', @historyArray);
+        $self->{menubar}->{menuHistoryItem}->remove_submenu;
+        $self->{menubar}->{menuHistory} = new Gtk2::Menu;
+        $self->{menubar}->addHistoryMenu(\@historyArray);
     }
     
     sub openFile
@@ -732,7 +755,11 @@ use Gtk2;
         $self->{openingFile} = 1;
         my $previousFile = $self->{options}->file;
         $self->setFile($filename);
-        my $previousModel = $self->{model}->getName;
+        $self->{itemsView}->savePreferences($self->{model}->{preferences})
+            if $self->{itemsView};
+        my $previousModel;
+        $previousModel = $self->{model}->getName
+            if $self->{model};
         if ($self->{items}->load($filename, $self, 1))
         {
             $self->{filterSearch}->clear if $previousModel ne $self->{model}->getName;
@@ -1265,8 +1292,11 @@ use Gtk2;
     sub reloadDone
     {
         my ($self, $noFilter) = @_;
-        $self->{itemsView}->setSortOrder;
-        $self->{itemsView}->done;
+        if ($self->{itemsView})
+        {
+            $self->{itemsView}->setSortOrder;
+            $self->{itemsView}->done;
+        }
         $self->filter if ! ($self->{initializing} || $noFilter);
         $self->setNbItems;
     }
@@ -1425,7 +1455,7 @@ use Gtk2;
         #We deactivate some updates
         my $previousInitializing = $self->{initializing};
         $self->{initializing} = 1;
-        $self->setItemsList(1);
+        $self->setItemsList(1, 1);
         $self->getDialog('DisplayOptions')->createContent($self->{model});
         $self->changePanel(1);
         if (%{$self->{panel}})
@@ -1698,7 +1728,8 @@ use Gtk2;
     sub setNbItems
     {
         my $self = shift;
-        
+
+        return if !$self->{itemsView};
         my $number = $self->{itemsView}->getNbItems;
         $number = scalar @{$self->{selectToIdArray}} if $self->{selectToIdArray};
         my $status = " $number ".$self->{model}->getDisplayedItems($number);
@@ -1949,14 +1980,15 @@ use Gtk2;
 
     sub setItemsList
     {
-        my ($self, $init) = @_;
+        my ($self, $init, $doNotSavePreferences) = @_;
         my $view = $self->{options}->view;
         my $columns = $self->{options}->columns;
 
         if ($self->{itemsView})
         {
             $self->{pane}->remove($self->{itemsView}) if $self->{pane};
-            $self->{itemsView}->savePreferences($self->{model}->{preferences});
+            $self->{itemsView}->savePreferences($self->{model}->{preferences})
+                if ! $doNotSavePreferences;
             $self->{itemsView}->destroy;
         }
 
@@ -2067,7 +2099,7 @@ use Gtk2;
                     my $i = 0;
                     $i++ while ($views{$i} ne $widget->child->get_label);
                     $self->{options}->view($i);
-	                $self->setItemsList(0)
+                    $self->setItemsList(0)
                         if ! $self->{initializing};
                     $self->checkView;
                     
@@ -2708,7 +2740,7 @@ use Gtk2;
             $self->refreshFilters;
             $self->refreshTitle;
             $self->{menubar}->setLock($self->{items}->getLock);
-    
+            $self->addFileHistory($self->{options}->file);  
             $self->checkPanel;
             $self->checkBorrowers;
         }
