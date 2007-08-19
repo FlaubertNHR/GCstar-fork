@@ -60,7 +60,7 @@
         Audio => 'Audio',
         Video => 'Video format',
         Trailer => 'Video file',
-        Serie => 'Serie',
+        Serie => 'Series',
         Rank => 'Rank',
         Subtitles => 'Subtitles',
 
