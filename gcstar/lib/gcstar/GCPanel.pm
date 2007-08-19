@@ -159,7 +159,13 @@ use strict;
             {
                 if ($show->{$_})
                 {
-                    $parentsToHide{$widget->{realParent}} = 0;
+                    #$parentsToHide{$widget->{realParent}} = 0;
+                    my $parent = $widget->{realParent};
+                    while ($parent)
+                    {
+                        $parentsToHide{$parent} = 0;
+                        $parent = $parent->{realParent};
+                    }
                     foreach my $dependency(@{$self->{dependencies}->{$_}})
                     {
                         $parentsToHide{$dependency->{realParent}} = 0;
