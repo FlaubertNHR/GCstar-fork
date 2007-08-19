@@ -39,9 +39,12 @@
 	  import an existing collection with some of the available
 	  plugins.
 
+	* When grouping items, a new option is available to add the
+	  number of items in a category.
+
 	* An option has been added for grouping of orphaned
-	  items or not. Items whitout a master when grouping is
-	  activated are together on the end of the list by
+	  items or not. Items whitout a master, when grouping is
+	  activated, are together on the end of the list by
 	  default. But they could be mixed with masters for
 	  ordering.
 

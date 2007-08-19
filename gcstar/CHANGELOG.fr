@@ -43,6 +43,9 @@
 	  démarrage, l'utilisateur peut importer une collection
 	  existante en utilisant certains des mopdules disponibles.
 					  
+	* Lorsque les éléments sont groupés, une nouvelle option permet
+	  d'afficher le nombre d'éléments dans les catégories.
+
 	* Une option a été ajoutée pour regrouper ou non les
 	  éléments orphelins. Les éléments sans maître lorsque
 	  le regroupement est activé seront tous ensemble à la

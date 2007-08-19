@@ -435,7 +435,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     }
     sub getSearchFieldsArray
     {
-        return ['title','isbn'];
+        return ['isbn','title'];
     }
 
 
