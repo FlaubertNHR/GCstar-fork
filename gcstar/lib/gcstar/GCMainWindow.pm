@@ -1293,7 +1293,7 @@ use Gtk2;
         $self->{filterSearch}->setMode;
     }
 
-    sub checkPanel
+    sub checkPanelVisibility
     {
         my $self = shift;
         if ($self->{itemsView}->getNbItems)
@@ -1317,7 +1317,7 @@ use Gtk2;
         $self->{items}->display($current);
         $self->{itemsView}->select($current, 1);
     
-        $self->checkPanel;    
+        $self->checkPanelVisibility;    
         
         $self->setNbItems;
     }
@@ -1439,7 +1439,7 @@ use Gtk2;
         $dialog->show;
         if ($self->{model}->{preferences}->hidden ne $hidden)
         {
-            $self->checkPanel;
+            $self->checkPanelContent;
             $self->markAsUpdated
                 if $self->{model}->isInline;
         }
@@ -2597,7 +2597,7 @@ use Gtk2;
         $self->{scrollPanelItem}->show_all;
         $self->{items}->setPanel($self->{panel});
         $self->checkBorrowers;
-        $self->checkPanel;
+        $self->checkPanelContent;
 
         if (%savedHistories)
         {
@@ -2768,7 +2768,7 @@ use Gtk2;
         $self->reloadList if ! $self->{initializing};
     }
     
-    sub checkPanel
+    sub checkPanelContent
     {
         my $self = shift;
 
@@ -2793,7 +2793,7 @@ use Gtk2;
             $self->refreshTitle;
             $self->{menubar}->setLock($self->{items}->getLock);
             $self->addFileHistory($self->{options}->file);  
-            $self->checkPanel;
+            $self->checkPanelContent;
             $self->checkBorrowers;
         }
         else

@@ -152,7 +152,7 @@ use GCExportImport;
         $options->{parent}->{items}->unselect;
         $self->{options}->{parent}->restoreCursor;
         
-        $options->{parent}->checkPanel;
+        $options->{parent}->checkPanelVisibility;
         $options->{parent}->selectFirst;
         $options->{parent}->markAsUpdated;
         return $self->getEndInfo;
