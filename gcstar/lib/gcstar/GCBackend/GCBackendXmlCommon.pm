@@ -222,8 +222,13 @@ use utf8;
 ';
             foreach my $field(@longFields)
             {
+                (my $data = $_->{$field}) =~ s/&/&amp;/g;
+                $data =~ s/</&lt;/g;
+                $data =~ s/>/&gt;/g;
+                $data =~ s/"/&quot;/g;
+                #"
                 print DATA '  <', $field, '>
-', $_->{$field}, '  </', $field, '>
+', $data, '  </', $field, '>
 ';
             }
             foreach my $field(@complexFields)
