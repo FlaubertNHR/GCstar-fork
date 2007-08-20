@@ -680,7 +680,7 @@ use Gtk2;
         my ($self, $path, $file) = @_;
         return '' if !$path;
         $file ||= $self->{options}->file;
-        $path = GCUtils::getDisplayedImage($path, '', $file);
+        $path = GCUtils::getDisplayedImage($path, $path, $file);
         my $dir = undef;
         $dir = dirname($file) if $file;
         return GCUtils::pathToUnix(File::Spec->rel2abs($path,$dir))
@@ -787,7 +787,14 @@ use Gtk2;
             $dialog->set_position('center-on-parent');
             $dialog->run();
             $dialog->destroy ;
-            $self->openFile($previousFile);
+            if ($previousFile)
+            {
+                $self->openFile($previousFile);
+            }
+            else
+            {
+                $self->endProgress;
+            }
         }
         $self->{openingFile} = 0;
     }
