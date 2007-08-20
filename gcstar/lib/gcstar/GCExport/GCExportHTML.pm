@@ -108,19 +108,21 @@ use GCExport::GCExportBase;
 
         $self->setModelsDir;
 
+        my $defaultModel = '';
         foreach (glob $self->{modelsDir}.'/*')
         {
             next if ($_ =~ /\/CVS$/) || ($_ =~ /\.png$/);
             (my $mod = basename($_)) =~ s/_/ /g;
             $self->{modelsFiles} .= $mod.',';
+            $defaultModel = $mod if !$defaultModel;
         }
-
         return [
         {
             name => 'template',
             type => 'options',
             label => 'FileTemplate',
             valuesList => $self->{modelsFiles},
+            default => $defaultModel,
             #changeCallback => sub {$self->checkAutoModel}
             buttonLabel => 'Preview',
             buttonCallback => sub {shift; $self->preview(@_)}
