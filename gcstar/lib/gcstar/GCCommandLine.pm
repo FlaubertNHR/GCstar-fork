@@ -226,10 +226,22 @@ use strict;
     {
         my ($self, $model) = @_;
         $self->{model} = $self->{modelsFactory}->getModel($model);
-        $self->{exporter}->setModel($self->{model})
-            if $self->{exporter};
-        $self->{importer}->setModel($self->{model})
-            if $self->{importer};
+        if ($self->{exporter})
+        {
+            $self->{exporter}->setModel($self->{model});
+            foreach (@{$self->{exporter}->getOptions})
+            {
+                $self->{exportOptions}->{$_->{name}} = $_->{default};
+            }
+        }
+        if ($self->{importer})
+        {
+            $self->{importer}->setModel($self->{model});
+            foreach (@{$self->{importer}->getOptions})
+            {
+                $self->{importOptions}->{$_->{name}} = $_->{default};
+            }
+        }
     }
     
     sub setFields
