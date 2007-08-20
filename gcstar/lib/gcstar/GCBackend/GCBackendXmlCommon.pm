@@ -28,6 +28,13 @@ use utf8;
 {
     package GCBackend::GCBeXmlBase;
     
+    my %xmlConv = (
+                   '&' => '&amp;',
+                   '"' => '&quot;',
+                   '<' => '&lt;',
+                   '>' => '&gt;',
+                  );
+
     sub new
     {
         my ($proto, $modelLoader) = @_;
@@ -83,10 +90,12 @@ use utf8;
 ';
             foreach $col(@{$_})
             {
-                (my $newCol = $col) =~ s/&/&amp;/g;
-                $newCol =~ s/</&lt;/g;
-                $newCol =~ s/>/&gt;/g;
-                $newCol =~ s/"/&quot;/g;
+                #(my $newCol = $col) =~ s/&/&amp;/g;
+                #$newCol =~ s/</&lt;/g;
+                #$newCol =~ s/>/&gt;/g;
+                #$newCol =~ s/"/&quot;/g;
+                ##"
+                (my $newCol = $col) =~ s/([&<>"])/$xmlConv{$1}/go;
                 #"
                 $xml .= "    <col>$newCol</col>\n";
             }
@@ -172,8 +181,7 @@ use utf8;
         }
 
         my $number = 0;
-        $number = scalar @{$self->{loaded}->{data}}
-            if $self->{loaded}->{data};
+        $number = scalar @$data;
 
         print DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="',$collectionType,'" items="',$number,'">
@@ -209,10 +217,11 @@ use utf8;
                 }
                 else
                 {
-                    (my $data = $_->{$field}) =~ s/&/&amp;/g;
-                    $data =~ s/</&lt;/g;
-                    $data =~ s/>/&gt;/g;
-                    $data =~ s/"/&quot;/g;
+                    #(my $data = $_->{$field}) =~ s/&/&amp;/g;
+                    #$data =~ s/</&lt;/g;
+                    #$data =~ s/>/&gt;/g;
+                    #$data =~ s/"/&quot;/g;
+                    (my $data = $_->{$field}) =~ s/([&<>"])/$xmlConv{$1}/go;
                     #"
                     print DATA '  ', $field, '="', $data, '"
 ';
@@ -222,10 +231,11 @@ use utf8;
 ';
             foreach my $field(@longFields)
             {
-                (my $data = $_->{$field}) =~ s/&/&amp;/g;
-                $data =~ s/</&lt;/g;
-                $data =~ s/>/&gt;/g;
-                $data =~ s/"/&quot;/g;
+                #(my $data = $_->{$field}) =~ s/&/&amp;/g;
+                #$data =~ s/</&lt;/g;
+                #$data =~ s/>/&gt;/g;
+                #$data =~ s/"/&quot;/g;
+                (my $data = $_->{$field}) =~ s/([&<>"])/$xmlConv{$1}/go;
                 #"
                 print DATA '  <', $field, '>
 ', $data, '  </', $field, '>
