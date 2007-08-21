@@ -1,4 +1,30 @@
-1.2.0
+1.2.0.beta2
+
+	* Lorsque l'image était masquée dans un des types de
+          collections par défaut, tous les éléments placés à
+          côté l'était également.
+
+	* Lors de l'utilisation de recherches ou de filtres, si
+          rien n'était trouvé, le panneau affichait le message
+          d'avertissement au lieu du bouton "Voir Tous".
+
+	* Echappement des entités XML dans les fichiers de
+          collections.
+
+	* Correction d'un problème lorsqu'il n'y avait pas de
+          collection active et qu'une autre ne pouvait pas
+          être ouverte.
+
+	* Correction d'un problème potentiel lors de l'utilisation
+          des fonctionnalités en ligne de commande et qu'aucun
+          modèle n'a été explicitement spécifié.
+
+	* L'exportation HTML en ligne de commande a un modèle
+          par défaut.
+
+--------------------------------------------------------------------
+
+1.2.0.beta1
 	
 	* Traduction suédoise ajoutée grâce à Ramon Radnoci.
 
@@ -58,8 +84,13 @@
 	* Il est possible de choisir le champ à utiliser pour
 	  trier lors d'une exportation (si cela a un sens).
 
-	* Durant l'exportation, seuls les images requises sont
+	* Durant l'exportation, seules les images requises sont
 	  copiées.
+
+        * Nouveau champ dans les collections de films pouvant
+          contenir un identifiant numérique. L'identifiant
+          interne affiché à côté du titre est à présent en
+          lecture seule.
 
 	* Ajout d'un champ dans les collections de jeux vidéos :
 	  Exécutable. Ce champ peut contenir le chemin vers un

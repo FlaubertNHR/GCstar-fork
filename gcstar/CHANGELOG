@@ -1,4 +1,27 @@
-1.2.0
+1.2.0.beta2
+
+	* When the picture was hidden in one of the default
+	  collections, all the fields next to it were also
+	  hidden.
+
+	* When using some searches of filters, if nothing was
+	  displayed, the panel displayed the warning message
+	  instead of the "View All" button.
+
+	* Escape XML entities in long text fields for saved
+	  collections.
+
+	* Fixed a bug when there is no active collection and
+	  another one could not be opened.
+
+	* Fixed a potential problem when using command line actions
+	  if no explicit model has been specified.
+
+	* HTML export on command line has a default template
+
+--------------------------------------------------------------------
+
+1.2.0.beta1
 	
 	* Swedish translation added thanks to Ramon Radnoci.
 
@@ -55,6 +78,10 @@
 	  exporting (if applicable).
 
 	* Only the required pictures are copied during export.
+
+	* New field in movies collections to store a numeric
+	  identifier. The unique identifier displayed next to
+	  the title is now read-only.
 
 	* Added a field to collections of video games: Executable.
 	  This field could contain the path to a program that
