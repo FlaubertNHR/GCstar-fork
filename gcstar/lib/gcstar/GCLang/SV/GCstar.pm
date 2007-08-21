@@ -333,7 +333,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Gruppera artiklar efter',
 		'DetailedOptionsFields' => 'Välj fält att visa',
         'DetailedOptionsGroupedFirst' => 'Gruppera alla artiklar som har barn',
-        'DetailedOptionsAddCount' => 'Add number of elements on categories',
+        'DetailedOptionsAddCount' => 'Ange antalet element för kategorier',
 
         'ExtractButton' => 'Information',
         'ExtractTitle' => 'Filinformation',
