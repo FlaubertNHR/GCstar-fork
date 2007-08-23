@@ -232,7 +232,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
            # $html =~ s/<A.*?ds_kategori.*?>(.*?)<\/A>/$1/g;
            # $html =~ s/<A.*?ds_person.*?>(.*?)<\/A>/$1/g;
             $html =~ s|<a CLASS="blackNUL"[^>]*>([^<]*)</a>|$1|gi;
-            $html =~ s|<FONT COLOR="white">i</FONT>||gi;
+            $html =~ s|<FONT COLOR="white">i</FONT>| |gi;
             $html =~ s/<IMG SRC="img\/design\/pix.gif" WIDTH=2 HEIGHT=5>//g;
         }
 
