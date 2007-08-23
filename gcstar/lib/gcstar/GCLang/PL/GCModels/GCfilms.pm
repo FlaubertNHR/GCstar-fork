@@ -58,7 +58,7 @@
         Number => 'Płyt',
         Rating => 'Ocena',
         Format => 'Media',
-        Identifier => 'Identifier',
+        Identifier => 'Identyfikator',
         Url => 'Strona internetowa',
         Audio => 'Dźwięk',
         Video => 'Format obrazu',

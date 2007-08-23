@@ -336,7 +336,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Grupuj pozycje według',
         'DetailedOptionsFields' => 'Wybierz wyświetlane pola',
         'DetailedOptionsGroupedFirst' => 'Grupuj pozostałe pozycje',
-        'DetailedOptionsAddCount' => 'Add number of elements on categories',
+        'DetailedOptionsAddCount' => 'Pokaż liczbę pozycji w grupie',
 
         'ExtractButton' => 'Informacje',
         'ExtractTitle' => 'Informacja o pliku wideo',
