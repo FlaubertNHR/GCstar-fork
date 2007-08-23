@@ -292,7 +292,8 @@ use GCExport::GCExportBase;
         my $file = $self->{modelsDir}.'/'.$self->{options}->{template};
         $file =~ s/"//g;
         #"
-        open FILE, $file;
+        # The problem should only happen when using command line, so a die is enough.
+        open FILE, $file or die "\nModel ".$self->{options}->{template}." doesn't exist for this kind of collection";
         binmode(FILE, ':utf8' );
         $model = do { local $/; <FILE> };
         close FILE;
