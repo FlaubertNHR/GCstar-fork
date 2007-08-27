@@ -264,9 +264,10 @@ sub loadAllPlugins
             my $self = shift;
             if (@_)
             {
-               $self->{query}->setValue(shift);
-               $self->{fieldsList}->setValue(shift);
-               $self->{queries} = shift;
+               my ($query, $field, $queries) = @_;
+               $self->{fieldsList}->setValue($field);
+               $self->{query}->setValue($query);
+               $self->{queries} = $queries;
                $self->{fieldsList}->signal_connect('changed' => sub {
                    $self->{query}->setValue(
                        $self->{queries}->{
