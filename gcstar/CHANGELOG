@@ -1,3 +1,22 @@
+1.2.0
+
+	* An error is displayed when trying to export from
+	  command line to HTML with a non existing model.
+
+	* The query field in the window where the user may
+	  select the plugin to use was sometimes not initialized.
+
+	* Bug fixed in some plugins because of websites changes:
+		Alapage (Books - FR)
+		Cinemotions (Movies - FR)
+		Dicshop (Movies - SV)
+		Merlin (Books - PL)
+		
+	* Some missing translations have been added to
+	  FR, SV and PL versions.
+
+--------------------------------------------------------------------
+
 1.2.0.beta2
 
 	* When the picture was hidden in one of the default

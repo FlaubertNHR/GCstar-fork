@@ -1,26 +1,46 @@
+1.2.0
+
+	* Une erreur est affichée lorsque l'on essaye d'exporter en
+	  HTML avec un modèle qui n'existe pas.
+
+	* Le champ de recherche dans la fenêtre permettant de
+	  choisir un module n'était parfois pas initialisé.
+
+	* Problème corrigé avec certains modules de recherche
+	  Internet dûs à des changements de sites.
+		Alapage (Livres - FR)
+		Cinemotions (Films - FR)
+		Dicshop (Films - SV)
+		Merlin (Livres - PL)
+		
+	* Quelques traductions manquantes ont été ajoutées aux langues
+	  suivantes : FR, SV et PL.
+
+--------------------------------------------------------------------
+
 1.2.0.beta2
 
 	* Lorsque l'image était masquée dans un des types de
-          collections par défaut, tous les éléments placés à
-          côté l'était également.
+      collections par défaut, tous les éléments placés à
+      côté l'était également.
 
 	* Lors de l'utilisation de recherches ou de filtres, si
-          rien n'était trouvé, le panneau affichait le message
-          d'avertissement au lieu du bouton "Voir Tous".
+	  rien n'était trouvé, le panneau affichait le message
+	  d'avertissement au lieu du bouton "Voir Tous".
 
 	* Echappement des entités XML dans les fichiers de
-          collections.
+	  collections.
 
 	* Correction d'un problème lorsqu'il n'y avait pas de
-          collection active et qu'une autre ne pouvait pas
-          être ouverte.
+	  collection active et qu'une autre ne pouvait pas
+	  être ouverte.
 
 	* Correction d'un problème potentiel lors de l'utilisation
-          des fonctionnalités en ligne de commande et qu'aucun
-          modèle n'a été explicitement spécifié.
+	  des fonctionnalités en ligne de commande et qu'aucun
+	  modèle n'a été explicitement spécifié.
 
 	* L'exportation HTML en ligne de commande a un modèle
-          par défaut.
+	  par défaut.
 
 --------------------------------------------------------------------
 
