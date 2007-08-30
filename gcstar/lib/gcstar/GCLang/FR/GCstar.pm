@@ -87,6 +87,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'SplashInit' => 'Initialisation',
         'SplashLoad' => 'Chargement de la collection',
         'SplashDisplay' => 'Affichage de la collection',
+        'SplashSort' => 'Tri de la collection',
         'SplashDone' => 'Prêt',
 
 #Import from GCfilms

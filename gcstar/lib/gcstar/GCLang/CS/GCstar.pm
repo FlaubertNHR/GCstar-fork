@@ -85,6 +85,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'SplashInit' => 'Inicializace',
         'SplashLoad' => 'Nahrávám sbírku',
         'SplashDisplay' => 'Zobrazuji sbírku',
+        'SplashSort' => 'Sorting Collection',
         'SplashDone' => 'Hotovo',
 
 #Import from GCfilms

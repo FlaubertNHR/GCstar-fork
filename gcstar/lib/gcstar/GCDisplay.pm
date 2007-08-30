@@ -292,6 +292,12 @@ my $firstYear = 1895;
         *test = \&testAnd if $mode eq 'and';
         *test = \&testOr if $mode eq 'or';
     }
+    
+    sub isEmpty
+    {
+        my $self = shift;
+        return $self->{cleared};
+    }
 }
 
 use Gtk2;

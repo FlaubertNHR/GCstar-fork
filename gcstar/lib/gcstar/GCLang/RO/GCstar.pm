@@ -86,6 +86,7 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'SplashInit' => 'Iniţializare',
         'SplashLoad' => 'Încărcare colecţie',
         'SplashDisplay' => 'Displaying Collection',
+        'SplashSort' => 'Sorting Collection',
         'SplashDone' => 'Gata',
 
 #Import from GCfilms

@@ -83,6 +83,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
     	'SplashInit' => 'Startovanje',
     	'SplashLoad' => 'Učitavam kolekciju',
         'SplashDisplay' => 'Displaying Collection',
+        'SplashSort' => 'Sorting Collection',
     	'SplashDone' => 'Spremno',
 
 #Import from GCfilms

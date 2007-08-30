@@ -85,6 +85,7 @@ Webseite, von der die Informationen stammen.',
 	'SplashInit' => 'Initialisiere',
 	'SplashLoad' => 'Lade Sammlung',
     'SplashDisplay' => 'Sammlung anzeigen',
+    'SplashSort' => 'Sorting Collection',
 	'SplashDone' => 'Fertig',
 
 #Import from GCfilms

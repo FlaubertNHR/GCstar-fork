@@ -121,15 +121,22 @@ use Gtk2;
         elsif ($self->{phase} == 2)
         {
             $self->{parent}->loadPrevious($self);
+            $self->setProgress(0.7);
+#            $self->{parent}->setSensitive(1);
+            $self->{phase} = 3;
+            $self->setLabel($self->{parent}->{lang}->{SplashSort});
+        }
+        elsif ($self->{phase} == 3)
+        {
+            $self->{parent}->initEnd;
             $self->setProgress(1.0);
             $self->{parent}->setSensitive(1);
-            $self->{phase} = 3;
+            $self->{phase} = 4;
             $self->setLabel($self->{parent}->{lang}->{SplashDone});
         }
         else
         {
             $self->hide;
-            $self->{parent}->initEnd;
             $self->{parent}->{initializing} = 0;
             Glib::Timeout->add(700 ,\&destroyMe, $self);
             return 0;
@@ -181,7 +188,23 @@ use Gtk2;
         {
             return if ($current % $self->{step});
             $self->setLabel($self->{parent}->{lang}->{SplashDisplay}." <span color='#cdad00'>($current/".$self->{total}.')</span>');
-            $self->{progress}->set_fraction(0.4 + (($current / $self->{total}) * 0.5));
+            $self->{progress}->set_fraction(0.4 + (($current / $self->{total}) * 0.3));
+        }
+        Gtk2->main_iteration while (Gtk2->events_pending);
+    }
+
+    sub setProgressForItemsSort
+    {
+        my ($self, $current) = @_;
+        if (! $self->{total})
+        {
+            $self->{progress}->set_fraction(0.8);
+        }
+        else
+        {
+            return if ($current % $self->{step});
+            $self->setLabel($self->{parent}->{lang}->{SplashSort}." <span color='#cdad00'>($current/".$self->{total}.')</span>');
+            $self->{progress}->set_fraction(0.7 + (($current / $self->{total}) * 0.2));
         }
         Gtk2->main_iteration while (Gtk2->events_pending);
     }

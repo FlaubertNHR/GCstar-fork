@@ -86,6 +86,7 @@
         'SplashInit' => 'Инициализация',
         'SplashLoad' => 'Загружается',
         'SplashDisplay' => 'Отображать коллекцию',
+        'SplashSort' => 'Sorting Collection',
         'SplashDone' => 'Всё готово',
 
 #Import from GCfilms

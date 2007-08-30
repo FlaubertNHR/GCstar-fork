@@ -86,6 +86,7 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'SplashInit' => 'Inicialització',
         'SplashLoad' => 'Carregant pel·lícules',
         'SplashDisplay' => 'Mostrant Col·lecció',
+        'SplashSort' => 'Sorting Collection',
         'SplashDone' => 'Fet',
 
 #Import from GCfilms

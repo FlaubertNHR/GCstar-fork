@@ -91,6 +91,7 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'SplashInit' => 'Inizializzazione',
         'SplashLoad' => 'Caricamento Collezione',
         'SplashDisplay' => 'Visualizzazione Collezione',
+        'SplashSort' => 'Sorting Collection',
         'SplashDone' => 'Finito!',
 
 #Import from GCfilms

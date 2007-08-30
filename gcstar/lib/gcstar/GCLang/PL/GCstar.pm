@@ -86,6 +86,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'SplashInit' => 'Uruchamianie',
         'SplashLoad' => 'Ładowanie Zbioru',
         'SplashDisplay' => 'Wyświetlanie Zbioru',
+        'SplashSort' => 'Sorting Collection',
         'SplashDone' => 'Gotowe',
 
 #Import from GCfilms

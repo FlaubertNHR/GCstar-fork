@@ -1264,7 +1264,7 @@ use Gtk2;
         $self->{filterSearch}->setFilter($filter, $parameter,
                                          $self->{model}->getFilterType($filter),
                                          $self->{model});
-        $self->filter;
+        $self->filter(1);
         #$self->displayCurrent;
     }
 
@@ -1277,7 +1277,7 @@ use Gtk2;
                                          $self->{model})
             foreach (keys %$info);
 
-        $self->filter;
+        $self->filter(1);
         #$self->displayCurrent;
     }
 
@@ -1295,7 +1295,7 @@ use Gtk2;
                                              1);
         }
         $self->{filterSearch}->setMode($mode);
-        $self->filter;
+        $self->filter(1);
         #$self->{filterSearch}->removeTemporaryFilters;
         $self->{filterSearch}->setMode;
     }
@@ -1315,11 +1315,12 @@ use Gtk2;
 
     sub filter
     {
-        my $self = shift;
+        my ($self, $refresh, $splash) = @_;
         $self->{filterSearch}->setModel($self->{model});
         my $current = $self->{itemsView}->setFilter($self->{filterSearch},
                                                     $self->{items}->getItemsList,
-                                                    1);
+                                                    $refresh,
+                                                    $splash);
         #$self->{items}->displayCurrent;
         $self->{items}->display($current);
         $self->{itemsView}->select($current, 1);
@@ -1331,13 +1332,14 @@ use Gtk2;
 
     sub reloadDone
     {
-        my ($self, $noFilter) = @_;
+        my ($self, $noFilter, $splash) = @_;
+        my $reloadOnDone = $self->{initializing};
         if ($self->{itemsView})
         {
             $self->{itemsView}->setSortOrder;
-            $self->{itemsView}->done;
+            $self->{itemsView}->done($splash, $reloadOnDone);
         }
-        $self->filter if ! ($self->{initializing} || $noFilter);
+        $self->filter(1, $splash) if ! ($reloadOnDone || $noFilter);
         $self->setNbItems;
     }
 
@@ -1950,7 +1952,7 @@ use Gtk2;
         $self->setProgress(0.0);
         $self->setSensitive(0);
     }
-    
+
     sub endProgress
     {
         my $self = shift;
@@ -2006,8 +2008,26 @@ use Gtk2;
         return if ($current % $self->{step});
         if ($self->{total})
         {
-            my $value = ($current / $self->{total});
+            my $value = ($current / (2*$self->{total}));
             $value = ($value / 2) + 0.5 if $self->{openingFile};
+            $value = 0.75 if $value > 0.75;
+            $self->{progress}->set_fraction($value);
+        }
+        else
+        {
+            $self->{progress}->set_fraction(0.5);
+        }
+        Gtk2->main_iteration while (Gtk2->events_pending);
+    }
+
+    sub setProgressForItemsSort
+    {
+        my ($self, $current) = @_;
+        return if ($current % $self->{step});
+        if ($self->{total})
+        {
+            my $value = ($current / (2*$self->{total})) + 0.5;
+            $value = (($value - 0.5) / 2) + 0.75 if $self->{openingFile};
             $value = 1.0 if $value > 1;
             $self->{progress}->set_fraction($value);
         }
@@ -2029,6 +2049,7 @@ use Gtk2;
     {
         my $self = shift;
         $self->{items}->reloadList($self, 1);
+        $self->endProgress;
     }
 
     sub setItemsList
@@ -2051,7 +2072,7 @@ use Gtk2;
             if $view == 0;
         $self->{itemsView} = new GCImageList($self, $columns) if $view == 1;
         $self->{itemsView} = new GCDetailedList($self) if $view == 2;
-
+$self->{itemsView}->{initializing} = 1;
         $self->setExpandCollapseInContext($self->{itemsView}->couldExpandAll);
 
         $self->{pane}->pack1($self->{itemsView},1,0) if $self->{pane};
@@ -2061,8 +2082,11 @@ use Gtk2;
             $self->reloadList if ! $self->{initializing};
             Glib::Timeout->add(100 ,\&showCurrent, $self);
         }
-        $self->{itemsView}->setSortOrder
-            if !$init;
+
+#$self->{itemsView}->{initializing} = 1;
+#        $self->{itemsView}->setSortOrder
+#            if !$init;
+#$self->{itemsView}->{initializing} = 0;
 
         #Change corresponding item in context menu        
         $self->{ignoreContextActivation} = 1;
@@ -2824,7 +2848,7 @@ use Gtk2;
 
         #$self->{itemsView}->setSortOrder;
 
-        $splash->setProgress(0.99) if $splash;
+        #$splash->setProgress(0.99) if $splash;
     }
     
     sub initEnd
@@ -2841,7 +2865,7 @@ use Gtk2;
             $self->newList;
         }
         
-        $self->reloadDone;
+        $self->reloadDone(0,$self->{splash});
         #$self->{itemsView}->done;
         $self->{items}->display($self->{items}->select(-1,1));
 

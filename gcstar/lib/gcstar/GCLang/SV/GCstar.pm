@@ -83,6 +83,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'SplashInit' => 'Initiering',
         'SplashLoad' => 'Laddar Samling',
         'SplashDisplay' => 'Visar Samling',
+        'SplashSort' => 'Sorting Collection',
         'SplashDone' => 'Färdig',
 
 #Import from GCfilms

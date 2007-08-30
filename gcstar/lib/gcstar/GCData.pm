@@ -292,10 +292,8 @@ use strict;
         }
         $self->{parent}->{itemsView}->reset if $self->{parent}->{itemsView};
         
-#        my @displayedArray = ();
         my $lastDisplayed = -1;
         my $hasId = 0;
-#        my $currentDisplayed = 0;
         my $j = 0;
         my $idField = $self->{model}->{commonFields}->{id};
         my $currentId;
@@ -316,16 +314,9 @@ use strict;
             }
 
             $currentId = $_->{$idField};
-#            $hasId = ($self->{currentId} eq $currentId);
 
             $self->{parent}->{itemsView}->addItem($_, 0);               
-#            if ($hasId)
-#            {
-#			    $self->{currentItem} = $j;
-#			    $currentDisplayed = $j + 1;
-#            }
             $lastDisplayed = $j;
-
             $splash->setProgressForItemsDisplay($j) if $splash;
             $j++;
         }
@@ -342,10 +333,10 @@ use strict;
 
         $self->{panel}->show if $j;
 
-        if ($splash && $fullProgress)
-        {
-            $splash->endProgress;
-        }
+        #if ($splash && $fullProgress)
+        #{
+        #    $splash->endProgress;
+        #}
 
         if ($self->{currentId} == -1)
         {
@@ -354,7 +345,7 @@ use strict;
 
         if (! $self->{parent}->{initializing})
         {
-            $self->{parent}->reloadDone;
+            $self->{parent}->reloadDone(0, $splash);
             $self->select($self->{currentItem}, 0);
         }
     }

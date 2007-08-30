@@ -96,6 +96,7 @@
         'SplashInit' => 'تهيئة',
         'SplashLoad' => 'تحميل المجموعات',
         'SplashDisplay' => 'عرض المجموعات',
+        'SplashSort' => 'Sorting Collection',
         'SplashDone' => 'جاهز',
 
 #Import from GCfilms
