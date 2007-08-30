@@ -201,7 +201,6 @@ use locale;
     {
         my $self = shift;
         my $iter = $self->{list}->get_selection->get_selected;
-        print "RETURNING $iter\n";
         return $iter;
     }
 
@@ -611,8 +610,10 @@ use locale;
     {
         my ($self, $order) = @_;
         $self->{orderSet} = 1;
-        $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
-                                                : $self->{preferences}->sortOrder;
+        my $newOrder = ($order == -1) ? (1 - $self->{currentOrder})
+                                       : $self->{preferences}->sortOrder;
+        #return if $self->{currentOrder} == $newOrder;
+        $self->{currentOrder} = $newOrder;
         $self->remove($self->{sortButton});
         $self->{sortButton}->destroy;
         $self->{sortButton} = Gtk2::Button->new_from_stock($self->{currentOrder} ? 'gtk-sort-descending' : 'gtk-sort-ascending');
@@ -657,18 +658,38 @@ use locale;
 
     sub setFilter
     {
-        my ($self, $filter, $items, $refresh) = @_;
+        my ($self, $filter, $items, $refresh, $splash) = @_;
+        $self->{displayedNumber} = 0;
         $self->{filter} = $filter;
         my $current = $self->{current};
-        my @itemsStates;
+        #my @itemsStates;
         $self->restorePrevious;
         foreach (@{$self->{itemsArray}})
         {
             $_->{displayed} = $filter->test($items->[$_->{idx}]);
-            $itemsStates[$_->{idx}] =  $_->{displayed};
+            #$itemsStates[$_->{idx}] =  $_->{displayed};
+            $self->{displayedNumber}++ if $_->{displayed};
         }
         my $newIdx = $self->getFirstVisibleIdx($current);
-        $self->refresh(1) if $refresh;
+        
+        if ($refresh)
+        {
+            $self->refresh(1, $splash);
+            $self->{list}->show_all;
+            my $i = 1;
+            foreach (@{$self->{enhanceInformation}})
+            {
+                Glib::Timeout->add($i * 30,
+                                  \&enhancePicture,
+                                  $_);
+                                  
+                $i++;
+            }
+            $self->{enhanced} = 1;
+        }
+        
+        
+        #$self->refresh(1) if $refresh;
         $self->{initializing} = 0;
         return $newIdx;
     }
@@ -699,8 +720,7 @@ use locale;
 
     sub refresh
     {
-        my ($self, $forceClear) = @_;
-        
+        my ($self, $forceClear, $splash) = @_;
         # Store current item index
         my $currentIdx = $self->{displayedToIdx}->{$self->{current}};
         $self->{boxes} = [];
@@ -709,8 +729,10 @@ use locale;
 
         $self->clearView if (! $self->{initializing}) || $forceClear;
         $self->{number} = 0;
+        my $idx = 0;
         foreach (@{$self->{itemsArray}})
         {
+            $splash->setProgressForItemsSort($idx++) if $splash;
             next if ! $_->{displayed};
             $self->addDisplayedItem($_);
         }
@@ -721,13 +743,7 @@ use locale;
     sub getNbItems
     {
         my $self = shift;
-        return $self->{count};
-    }
-
-    sub setNbItems
-    {
-        my ($self, $count) = @_;
-        $self->{count} = $count;
+        return $self->{displayedNumber};
     }
 
     sub clearCache
@@ -755,6 +771,7 @@ use locale;
         $self->{boxes} = [];
         $self->{number} = 0;
         $self->{count} = 0;
+        $self->{displayedNumber} = 0;
         $self->{current} = 0;
         $self->{previous} = 0;
         $self->clearPrevious;
@@ -783,22 +800,26 @@ use locale;
         });
         $self->{initializing} = 1;
     }
-    
+
     sub done
     {
-        my $self = shift;
-        my $i = 1;
-        $self->refresh;
-        $self->{list}->show_all;
-        $self->{initializing} = 0;
-        foreach (@{$self->{enhanceInformation}})
+        my ($self, $splash, $refresh) = @_;
+        if ($refresh)
         {
-            Glib::Timeout->add($i * 30,
-                              \&enhancePicture,
-                              $_);
-                              
-            $i++;
+            $self->refresh(0, $splash);
+            $self->{list}->show_all;
+            my $i = 1;
+            foreach (@{$self->{enhanceInformation}})
+            {
+                Glib::Timeout->add($i * 30,
+                                  \&enhancePicture,
+                                  $_);
+                                  
+                $i++;
+            }
+            $self->{enhanced} = 1;
         }
+        $self->{initializing} = 0;
     }
     
     sub createPixbuf
@@ -981,6 +1002,7 @@ use locale;
         }
         
         $self->{count}++;
+        $self->{displayedNumber}++;
     }
 
     # Params:
@@ -1180,6 +1202,7 @@ use locale;
         my ($self, $idx) = @_;
         $self->restorePrevious;
         $self->{count}--;
+        $self->{displayedNumber}--;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         use integer;
         my $itemLine = $displayed / $self->{columns};
@@ -2106,7 +2129,7 @@ use locale;
 
     sub testIter
     {
-        my ($self, $filter, $items, $refresh, $iter) = @_;
+        my ($self, $filter, $items, $iter) = @_;
         my $idx = $self->convertChildIterToIdx($iter);
         my $displayed;
         if (exists $self->{testCache}->[$idx])
@@ -2128,20 +2151,22 @@ use locale;
 
     sub setFilter
     {
-        my ($self, $filter, $items) = @_;
+        my ($self, $filter, $items, $refresh, $splash) = @_;
         $self->{count} = 0;
         $self->{testCache} = [];
         $self->{tester} = $filter;
+        my $idx = 0;
         my $iter = $self->{model}->get_iter_first;
         while ($iter)
         {
+            $splash->setProgressForItemsSort($idx++) if $splash;
             if ($self->{model}->iter_has_child($iter))
             {
                 my $showParent = 0;
                 my $childIter = $self->{model}->iter_children($iter);
                 while ($childIter)
                 {
-                    my $displayed = GCDetailedList::testIter(@_, $childIter);
+                    my $displayed = GCDetailedList::testIter($self, $filter, $items, $childIter);
                     $showParent ||= $displayed;
                     $childIter = $self->{model}->iter_next($childIter);
                 }
@@ -2152,7 +2177,7 @@ use locale;
             }
             else
             {
-                GCDetailedList::testIter(@_, $iter);
+                GCDetailedList::testIter($self, $filter, $items, $iter);
             }
             $iter = $self->{model}->iter_next($iter);
         }
@@ -2170,12 +2195,6 @@ use locale;
     {
         my $self = shift;
         return $self->{count};
-    }
-
-    sub setNbItems
-    {
-        my ($self, $count) = @_;
-        $self->{count} = $count;
     }
 
     sub getPixbufFromCache
