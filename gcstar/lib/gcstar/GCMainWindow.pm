@@ -772,6 +772,7 @@ use Gtk2;
             $self->selectFirst;
             $self->refreshTitle;
             $self->{menubar}->setLock($self->{items}->getLock);
+            $self->endProgress;
         }
         else
         {
@@ -1334,12 +1335,13 @@ use Gtk2;
     {
         my ($self, $noFilter, $splash) = @_;
         my $reloadOnDone = $self->{initializing};
+        my $needFilter = ! ($reloadOnDone || $noFilter);
         if ($self->{itemsView})
         {
-            $self->{itemsView}->setSortOrder;
+            $self->{itemsView}->setSortOrder(undef, $splash, $needFilter);
             $self->{itemsView}->done($splash, $reloadOnDone);
         }
-        $self->filter(1, $splash) if ! ($reloadOnDone || $noFilter);
+        $self->filter(1, $splash) if $needFilter;
         $self->setNbItems;
     }
 
@@ -1993,13 +1995,15 @@ use Gtk2;
         {
             my $value = ($current / $self->{total}) / 2;
             $value = 0.5 if $value > 0.5;
-            $self->{progress}->set_fraction($value);
+            #$self->{progress}->set_fraction($value);
+            $self->setProgress($value);
         }
         else
         {
-            $self->{progress}->set_fraction(0.3);
+            #$self->{progress}->set_fraction(0.3);
+            $self->setProgress(0.3);
         }
-        Gtk2->main_iteration while (Gtk2->events_pending);
+        #Gtk2->main_iteration while (Gtk2->events_pending);
     }
 
     sub setProgressForItemsDisplay
@@ -2011,13 +2015,15 @@ use Gtk2;
             my $value = ($current / (2*$self->{total}));
             $value = ($value / 2) + 0.5 if $self->{openingFile};
             $value = 0.75 if $value > 0.75;
-            $self->{progress}->set_fraction($value);
+            $self->setProgress($value);
+            #$self->{progress}->set_fraction($value);
         }
         else
         {
-            $self->{progress}->set_fraction(0.5);
+            $self->setProgress(0.5);
+            #$self->{progress}->set_fraction(0.5);
         }
-        Gtk2->main_iteration while (Gtk2->events_pending);
+        #Gtk2->main_iteration while (Gtk2->events_pending);
     }
 
     sub setProgressForItemsSort
@@ -2029,13 +2035,15 @@ use Gtk2;
             my $value = ($current / (2*$self->{total})) + 0.5;
             $value = (($value - 0.5) / 2) + 0.75 if $self->{openingFile};
             $value = 1.0 if $value > 1;
+            $self->setProgress($value);
             $self->{progress}->set_fraction($value);
         }
         else
         {
+            $self->setProgress(0.7);
             $self->{progress}->set_fraction(0.7);
         }
-        Gtk2->main_iteration while (Gtk2->events_pending);
+        #Gtk2->main_iteration while (Gtk2->events_pending);
     }
 
     sub blockListUpdates
@@ -2573,7 +2581,6 @@ $self->{itemsView}->{initializing} = 1;
     sub setPanel
     {
         my $self = shift;
-
         my $panelInfo;
         if (! $self->{model}->{preferences}->exists('layout') || (! $self->{model}->{preferences}->layout))
         {
@@ -2592,6 +2599,7 @@ $self->{itemsView}->{initializing} = 1;
         {
             $self->{panel} = new GCReadOnlyPanel($self, $self->{options}, $panelInfo);
         }
+        $self->{panel}->show_all;
     }
 
     sub changePanel

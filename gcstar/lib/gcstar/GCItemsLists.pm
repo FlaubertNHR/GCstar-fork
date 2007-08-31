@@ -206,11 +206,19 @@ use locale;
 
     sub setSortOrder
     {
-        my $self = shift;
+        my ($self, $order, $splash, $willFilter) = @_;
         $self->{orderSet} = 1;
+        my $progressNeeded = ($splash && !$willFilter);
+        my $step;
+        if ($progressNeeded)
+        {
+            $step = GCUtils::round($self->{count} / 7);
+            $splash->setProgressForItemsSort(2*$step);
+        }
         $self->{sorter}->set_sort_column_id(0,
                                            $self->{preferences}->sortOrder ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
+        $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
         $self->{sortCache} = [];
     }
 
@@ -250,12 +258,14 @@ use locale;
 
     sub setFilter
     {
-        my ($self, $filter, $items) = @_;
+        my ($self, $filter, $items, $refresh, $splash) = @_;
         $self->{count} = 0;
         $self->{testCache} = [];
         $self->{tester} = $filter;
         my $iter = $self->{model}->get_iter_first;
+        my $idx = 0;
         $self->{model}->foreach(sub {
+            $splash->setProgressForItemsSort($idx++) if $splash;
             my ($model, $path, $iter) = @_;
             GCTextList::testIter($self, $filter, $items, $iter);
             return 0;
@@ -491,6 +501,17 @@ use locale;
         $self->{parent} = $parent;
         
         $self->{sortButton} = Gtk2::Button->new_from_stock('gtk-sort-descending');
+        $self->{searchEntry} = new Gtk2::Entry;
+        $self->{searchEntry}->signal_connect('changed' => sub {
+            Glib::Source->remove($self->{searchTimeOut})
+                if $self->{searchTimeOut};
+            return if ! $self->{searchEntry}->get_text;
+            $self->internalSearch;
+            $self->{searchTimeOut} = Glib::Timeout->add(2000, sub {
+                $self->hideSearch;
+                $self->{searchTimeOut} = 0;
+            });
+        });
         
         $self->{list} = new Gtk2::VBox(0,0);
         $self->{tooltips} = Gtk2::Tooltips->new();
@@ -566,6 +587,7 @@ use locale;
 
         $self->pack_start($self->{sortButton},0,0,0);
         $self->pack_start($self->{scroll},1,1,0);
+        $self->pack_start($self->{searchEntry},0,0,0);
         
         $self->{list}->can_focus(1);
         
@@ -575,6 +597,13 @@ use locale;
         
         
         return $self;
+    }
+
+    sub show_all
+    {
+        my $self = shift;
+        $self->SUPER::show_all;
+        $self->{searchEntry}->hide;
     }
 
     sub savePreferences
@@ -610,10 +639,8 @@ use locale;
     {
         my ($self, $order) = @_;
         $self->{orderSet} = 1;
-        my $newOrder = ($order == -1) ? (1 - $self->{currentOrder})
-                                       : $self->{preferences}->sortOrder;
-        #return if $self->{currentOrder} == $newOrder;
-        $self->{currentOrder} = $newOrder;
+        $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
+                                               : $self->{preferences}->sortOrder;
         $self->remove($self->{sortButton});
         $self->{sortButton}->destroy;
         $self->{sortButton} = Gtk2::Button->new_from_stock($self->{currentOrder} ? 'gtk-sort-descending' : 'gtk-sort-ascending');
@@ -675,17 +702,7 @@ use locale;
         if ($refresh)
         {
             $self->refresh(1, $splash);
-            $self->{list}->show_all;
-            my $i = 1;
-            foreach (@{$self->{enhanceInformation}})
-            {
-                Glib::Timeout->add($i * 30,
-                                  \&enhancePicture,
-                                  $_);
-                                  
-                $i++;
-            }
-            $self->{enhanced} = 1;
+            $self->enhanceAllPictures;
         }
         
         
@@ -744,6 +761,7 @@ use locale;
     {
         my $self = shift;
         return $self->{displayedNumber};
+        return $self->{number};
     }
 
     sub clearCache
@@ -807,17 +825,7 @@ use locale;
         if ($refresh)
         {
             $self->refresh(0, $splash);
-            $self->{list}->show_all;
-            my $i = 1;
-            foreach (@{$self->{enhanceInformation}})
-            {
-                Glib::Timeout->add($i * 30,
-                                  \&enhancePicture,
-                                  $_);
-                                  
-                $i++;
-            }
-            $self->{enhanced} = 1;
+            $self->enhanceAllPictures;
         }
         $self->{initializing} = 0;
     }
@@ -865,6 +873,22 @@ use locale;
             $pixbuf = $bgPixbuf;
         }
         return $pixbuf;
+    }
+
+    sub enhanceAllPictures
+    {
+        my $self = shift;
+        $self->{list}->show_all;
+        my $i = 1;
+        foreach (@{$self->{enhanceInformation}})
+        {
+            Glib::Timeout->add($i * 30,
+                               \&enhancePicture,
+                               $_);
+              
+              $i++;
+          }
+        $self->{enhanced} = 1;
     }
 
     sub enhancePicture
@@ -1039,19 +1063,26 @@ use locale;
             if $item->{keyHandler};
 
         $item->{keyHandler} = $eventBox->signal_connect('key-press-event' => sub {
-                my ($widget, $event) = @_;
-                my $displayed = $self->{idxToDisplayed}->{$widget->{idx}};
-                my $key = Gtk2::Gdk->keyval_name($event->keyval);
-                if ($key eq 'Delete')
-                {
-                    $self->{parent}->deleteCurrentItem;
-                    return 1;
-                }
-                if (($key eq 'Return') || ($key eq 'space'))
-                {
-                    $self->{parent}->displayInWindow;
-                    return 1;
-                }
+            print "HERE\n";
+            my ($widget, $event) = @_;
+            my $displayed = $self->{idxToDisplayed}->{$widget->{idx}};
+            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+            if ($key eq 'Delete')
+            {
+                $self->{parent}->deleteCurrentItem;
+                return 1;
+            }
+            if (($key eq 'Return') || ($key eq 'space'))
+            {
+                $self->{parent}->displayInWindow;
+                return 1;
+            }
+            if (Gtk2::Gdk->keyval_to_unicode($event->keyval))
+            {
+                $self->showSearch($key);
+            }
+            else
+            {
                 $displayed++ if $key eq 'Right';
                 $displayed-- if $key eq 'Left';
                 $displayed += $self->{columns} if $key eq 'Down';
@@ -1066,9 +1097,10 @@ use locale;
                                    || $key eq 'Up'
                                    || (($key eq 'Left') && ($column == ($self->{columns} - 1)))
                                    || (($key eq 'Right') && ($column == 0));
-                return 1;
-                
-            });
+            }
+            return 1;
+            
+        });
 
         if (($self->{number} % $self->{columns}) == 0)
         {
@@ -1235,6 +1267,8 @@ use locale;
         my $last = scalar @{$self->{itemsArray}};
         delete $self->{idxToDisplayed}->{$last};
         delete $self->{displayedToIdx}->{$last};
+
+        $self->{number}--;
 
         #Reload not needed
         return $next;
@@ -1406,6 +1440,63 @@ use locale;
 
         return $self->getFirstVisibleIdx($displayed);
     }
+
+    sub showSearch
+    {
+        my ($self, $char) = @_;
+        $self->{searchEntry}->set_text($char);
+        $self->{searchEntry}->show_all;
+        $self->{searchEntry}->grab_focus;
+        $self->{searchEntry}->select_region(length($self->{searchEntry}->get_text), -1);
+    }
+
+    sub hideSearch
+    {
+        my $self = shift;        
+        $self->{searchEntry}->set_text('');
+        $self->{searchEntry}->hide;
+        $self->grab_focus;
+    }
+
+    sub internalSearch
+    {
+        my $self = shift;
+        my $query = $self->{searchEntry}->get_text;
+        return if !$query;
+        my $newDisplayed = -1;
+
+        my $current = 0;
+        if (length($query) > 1)
+        {
+            $current = $self->{idxToDisplayed}->{$self->{itemsArray}->[$self->{current}]->{idx}};
+            
+        }
+        foreach(@{$self->{itemsArray}}[$current..$self->{count}])
+        {
+            next if !$_->{displayed};
+            if (
+                (($self->{currentOrder}) && ($_->{title} gt $query))
+                ||
+                ((!$self->{currentOrder}) && ($_->{title} lt $query))
+               )
+            {
+                $newDisplayed = $self->{idxToDisplayed}->{$_->{idx}};
+                last;
+            }
+            #$newDisplayed++;
+        }
+
+        if ($newDisplayed != -1)
+        {
+            my $valueIdx = $self->{displayedToIdx}->{$newDisplayed};
+            $self->select($valueIdx);
+            $self->{parent}->display($valueIdx);
+            $self->{boxes}->[$newDisplayed]->grab_focus;
+            $self->showCurrent;
+            $self->{searchEntry}->grab_focus;
+        }
+    }
+
 }
 
 {
@@ -2116,14 +2207,22 @@ use locale;
     }
 
     sub setSortOrder
-    {
-        my $self = shift;
+    { 
+        my ($self, $order, $splash, $willFilter) = @_;
         $self->{orderSet} = 1;
+        my $progressNeeded = ($splash && !$willFilter);
         my ($order, $field) = ($self->{preferences}->sortOrder, $self->{preferences}->sortField);
+        my $step;
+        if ($progressNeeded)
+        {
+            $step = GCUtils::round($self->{count} / 7);
+            $splash->setProgressForItemsSort(2*$step);
+        }
         $self->{sorter}->set_sort_column_id($self->{fieldToId}->{$field},
                                            $order ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
         $self->{currentSort} = $field;
+        $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
 #        $self->{sortCache} = [];
     }
 
@@ -2181,7 +2280,6 @@ use locale;
             }
             $iter = $self->{model}->iter_next($iter);
         }
-
         $self->{filter}->refilter;
         $self->refreshCounts if ($self->{addCount});
         my $currentIter = $self->getCurrentIter;

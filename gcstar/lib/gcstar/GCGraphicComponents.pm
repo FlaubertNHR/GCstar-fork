@@ -397,7 +397,7 @@ use strict;
     sub selectAll
     {
         my $self = shift;
-        $self->entry->select_region(0, length($self->getValue));
+        $self->entry->select_region(0, -1);
         $self->entry->grab_focus;
     }
 
