@@ -53,7 +53,7 @@
         Number => 'Número de suport',
         Rating => 'Valoració',
         Format => 'Suport',
-        Identifier => 'Identifier',
+        Identifier => 'Identificador',
         Url => 'Pàgina web',
         Audio => 'Audio',
         Video => 'Format de vídeo',
