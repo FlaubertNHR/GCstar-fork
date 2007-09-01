@@ -2080,7 +2080,7 @@ use Gtk2;
             if $view == 0;
         $self->{itemsView} = new GCImageList($self, $columns) if $view == 1;
         $self->{itemsView} = new GCDetailedList($self) if $view == 2;
-$self->{itemsView}->{initializing} = 1;
+        $self->{itemsView}->{initializing} = 1;
         $self->setExpandCollapseInContext($self->{itemsView}->couldExpandAll);
 
         $self->{pane}->pack1($self->{itemsView},1,0) if $self->{pane};
@@ -2090,11 +2090,6 @@ $self->{itemsView}->{initializing} = 1;
             $self->reloadList if ! $self->{initializing};
             Glib::Timeout->add(100 ,\&showCurrent, $self);
         }
-
-#$self->{itemsView}->{initializing} = 1;
-#        $self->{itemsView}->setSortOrder
-#            if !$init;
-#$self->{itemsView}->{initializing} = 0;
 
         #Change corresponding item in context menu        
         $self->{ignoreContextActivation} = 1;
