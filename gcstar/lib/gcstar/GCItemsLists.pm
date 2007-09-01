@@ -503,14 +503,27 @@ use locale;
         $self->{sortButton} = Gtk2::Button->new_from_stock('gtk-sort-descending');
         $self->{searchEntry} = new Gtk2::Entry;
         $self->{searchEntry}->signal_connect('changed' => sub {
+            return if ! $self->{searchEntry}->get_text;
+            $self->internalSearch;
+        });
+        $self->{searchEntry}->signal_connect('key-press-event' => sub {
+            my ($widget, $event) = @_;
             Glib::Source->remove($self->{searchTimeOut})
                 if $self->{searchTimeOut};
             return if ! $self->{searchEntry}->get_text;
-            $self->internalSearch;
-            $self->{searchTimeOut} = Glib::Timeout->add(2000, sub {
+            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+            if ($key eq 'Escape')
+            {
+                $self->hideSearch;
+                return 1;
+            }
+            $self->{searchTimeOut} = Glib::Timeout->add(4000, sub {
                 $self->hideSearch;
                 $self->{searchTimeOut} = 0;
+                return 0;
             });
+
+            return 0;
         });
         
         $self->{list} = new Gtk2::VBox(0,0);
@@ -815,6 +828,7 @@ use locale;
         
         Glib::Timeout->add(200, sub {
             $self->{list}->show_all;
+            return 0;
         });
         $self->{initializing} = 1;
     }
@@ -886,8 +900,8 @@ use locale;
                                \&enhancePicture,
                                $_);
               
-              $i++;
-          }
+            $i++;
+        }
         $self->{enhanced} = 1;
     }
 
@@ -899,7 +913,8 @@ use locale;
         my $self = $data->[0];
         my $pixbuf = $self->createPixbuf($data->[2], $data->[3], 1);
         $eventBox->child->set_from_pixbuf($pixbuf);
-        if ($self->{current} == $self->{idxToDisplayed}->{$eventBox->{idx}})
+        if (($self->{current} == $self->{idxToDisplayed}->{$eventBox->{idx}})
+         && ($self->{itemsArray}->[$data->[4]]->{displayed}))
         {
             $self->clearPrevious;
             $self->{previousPixbuf} = $pixbuf;
@@ -937,7 +952,7 @@ use locale;
         $eventBox->set_size_request($self->{vboxWidth},$self->{vboxHeight});
         if ($self->{initializing})
         {
-            push @{$self->{enhanceInformation}}, [$self, $eventBox, $displayedImage, $info->{borrower}];
+            push @{$self->{enhanceInformation}}, [$self, $eventBox, $displayedImage, $info->{borrower}, $info->{idx}];
         }
         else
         {
@@ -1063,7 +1078,6 @@ use locale;
             if $item->{keyHandler};
 
         $item->{keyHandler} = $eventBox->signal_connect('key-press-event' => sub {
-            print "HERE\n";
             my ($widget, $event) = @_;
             my $displayed = $self->{idxToDisplayed}->{$widget->{idx}};
             my $key = Gtk2::Gdk->keyval_name($event->keyval);
@@ -1446,6 +1460,12 @@ use locale;
         my ($self, $char) = @_;
         $self->{searchEntry}->set_text($char);
         $self->{searchEntry}->show_all;
+        $self->activateSearch;
+    }
+
+    sub activateSearch
+    {
+        my ($self) = @_;
         $self->{searchEntry}->grab_focus;
         $self->{searchEntry}->select_region(length($self->{searchEntry}->get_text), -1);
     }
@@ -1493,7 +1513,7 @@ use locale;
             $self->{parent}->display($valueIdx);
             $self->{boxes}->[$newDisplayed]->grab_focus;
             $self->showCurrent;
-            $self->{searchEntry}->grab_focus;
+             $self->activateSearch;
         }
     }
 
