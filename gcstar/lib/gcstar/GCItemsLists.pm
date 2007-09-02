@@ -469,30 +469,17 @@ use locale;
         $self->{vboxHeight} = $self->{imgHeight} + 10;
         $self->{vboxHeight} += 20 if $self->{withImage};
 
-        $self->{factor} = 1;
-
-        if ($self->{size} == 0)
-        {
-            $self->{factor} = 0.5;
-        }
-        elsif ($self->{size} == 1)
-        {
-             $self->{factor} = 0.8;
-        }
-        elsif ($self->{size} == 3)  
-        {
-            $self->{factor} = 1.5;
-        }
-        elsif($self->{size} == 4)
-        {
-            $self->{factor} = 2;
-        }
-        
+        $self->{factor} = ($self->{size} == 0) ? 0.5
+                        : ($self->{size} == 1) ? 0.8
+                        : ($self->{size} == 3) ? 1.5
+                        : ($self->{size} == 4) ? 2
+                        :                        1;                        
         $self->{imgWidth} *= $self->{factor};
         $self->{imgHeight} *= $self->{factor};
         $self->{vboxWidth} = $self->{imgWidth} + (10 * $self->{factor});
         $self->{vboxHeight} = $self->{imgHeight} + (10 * $self->{factor});
         $self->{vboxHeight} += (20 * $self->{factor}) if $self->{withImage};
+        $self->{pageCount} = int 5 / $self->{factor};
         
         $self->{scroll} = new Gtk2::ScrolledWindow;
         $self->{scroll}->set_policy ('automatic', 'automatic');
@@ -751,6 +738,7 @@ use locale;
     sub refresh
     {
         my ($self, $forceClear, $splash) = @_;
+
         # Store current item index
         my $currentIdx = $self->{displayedToIdx}->{$self->{current}};
         $self->{boxes} = [];
@@ -1091,26 +1079,36 @@ use locale;
                 $self->{parent}->displayInWindow;
                 return 1;
             }
-            if (Gtk2::Gdk->keyval_to_unicode($event->keyval))
+            my $unicode = Gtk2::Gdk->keyval_to_unicode($event->keyval);
+            if ($unicode)
             {
-                $self->showSearch($key);
+                $self->showSearch(pack('U',$unicode));
+                $self->{searchTimeOut} = Glib::Timeout->add(4000, sub {
+                    $self->hideSearch;
+                    $self->{searchTimeOut} = 0;
+                    return 0;
+                });
             }
             else
             {
-                $displayed++ if $key eq 'Right';
-                $displayed-- if $key eq 'Left';
-                $displayed += $self->{columns} if $key eq 'Down';
-                $displayed -= $self->{columns} if $key eq 'Up';
+                ($key eq 'Right')      ? $displayed++ :
+                ($key eq 'Left')       ? $displayed-- :
+                ($key eq 'Down')       ? $displayed += $self->{columns} : 
+                ($key eq 'Up')         ? $displayed -= $self->{columns} :
+                ($key eq 'Page_Down')  ? $displayed += ($self->{pageCount} * $self->{columns}):
+                ($key eq 'Page_Up')    ? $displayed -= ($self->{pageCount} * $self->{columns}):
+                ($key eq 'Home')       ? $displayed = 0 :
+                ($key eq 'End')        ? $displayed = $self->{displayedNumber} - 1 :
+                                         return 1;
+
                 return 1 if ($displayed < 0) || ($displayed >= scalar @{$self->{boxes}});
                 my $column = $displayed % $self->{columns};                
                 my $valueIdx = $self->{displayedToIdx}->{$displayed};
                 $self->select($valueIdx);
                 $self->{parent}->display($valueIdx);
                 $self->{boxes}->[$displayed]->grab_focus;
-                $self->showCurrent if $key eq 'Down'
-                                   || $key eq 'Up'
-                                   || (($key eq 'Left') && ($column == ($self->{columns} - 1)))
-                                   || (($key eq 'Right') && ($column == 0));
+                $self->showCurrent unless (($key eq 'Left')  && ($column != ($self->{columns} - 1)))
+                                       || (($key eq 'Right') && ($column != 0));
             }
             return 1;
             
@@ -1129,10 +1127,8 @@ use locale;
         {
             #my $idx = $self->{displayedToIdx}->{$place};
             # Get the row and col where it should be inserted
-            use integer;
-            my $itemLine = $place / $self->{columns};
+            my $itemLine = int $place / $self->{columns};
             my $itemCol = $place % $self->{columns};
-            no integer;
             # Insert it at correct place
             $self->{rowContainers}->[$itemLine]->pack_start($eventBox,0,0,0);
             $self->{rowContainers}->[$itemLine]->reorder_child($eventBox, $itemCol);
@@ -1162,10 +1158,8 @@ use locale;
     {
         my ($self, $place, $direction, $maxPlace) = @_;
         my $idx = $self->{displayedToIdx}->{$place};
-        use integer;
-        my $itemLine = $place / $self->{columns};
+        my $itemLine = int $place / $self->{columns};
         my $itemCol = $place % $self->{columns};
-        no integer;
         # Useful to always have the same comparison a few lines below
         # Should be >= for $direction == 1
         # This difference is because we didn't added it yet while it has
@@ -1188,10 +1182,8 @@ use locale;
                 $_->{idx} += $direction if ((!defined $maxPlace) && ($_->{idx} > $idx));
                 next;
             }
-            use integer;
-            $currentLine = $newDisplayed / $self->{columns};
+            $currentLine = int $newDisplayed / $self->{columns};
             $currentCol = $newDisplayed % $self->{columns};
-            no integer;
             $shifting = $direction if (!$shifting)
                                    && (
                                        ($currentLine >  $itemLine)
@@ -1250,10 +1242,8 @@ use locale;
         $self->{count}--;
         $self->{displayedNumber}--;
         my $displayed = $self->{idxToDisplayed}->{$idx};
-        use integer;
-        my $itemLine = $displayed / $self->{columns};
+        my $itemLine = int $displayed / $self->{columns};
         #my $itemCol = $displayed % $self->{columns};
-        no integer;
         $self->{rowContainers}->[$itemLine]->remove(
             $self->{cache}->[$idx]->{eventBox}
         );
@@ -1382,11 +1372,9 @@ use locale;
             {
                 $self->restorePrevious;
                 $self->clearPrevious;
-                use integer;
-                my $itemPreviousLine = $previousDisplayed / $self->{columns};
-                my $itemNewLine = $newDisplayed / $self->{columns};
+                my $itemPreviousLine = int $previousDisplayed / $self->{columns};
+                my $itemNewLine = int $newDisplayed / $self->{columns};
                 my $itemNewCol = $newDisplayed % $self->{columns};
-                no integer;
                 my ($direction, $origin, $limit);
                 if ($previousDisplayed > $newDisplayed)
                 {
@@ -1440,9 +1428,7 @@ use locale;
         return $idx if ($visible);
         $self->restorePrevious;
         my $displayed = $self->{idxToDisplayed}->{$idx};
-        use integer;
-        my $itemLine = $displayed / $self->{columns};
-        no integer;
+        my $itemLine = int $displayed / $self->{columns};
         $self->{rowContainers}->[$itemLine]->remove(
             $self->{cache}->[$idx]->{eventBox}
         );
@@ -1476,34 +1462,51 @@ use locale;
         $self->{searchEntry}->set_text('');
         $self->{searchEntry}->hide;
         $self->grab_focus;
+        $self->{previousSearch} = '';
     }
 
     sub internalSearch
     {
         my $self = shift;
+        
         my $query = $self->{searchEntry}->get_text;
         return if !$query;
         my $newDisplayed = -1;
 
         my $current = 0;
-        if (length($query) > 1)
+        my $length = length($query);
+        if ($self->{currentOrder})
         {
-            $current = $self->{idxToDisplayed}->{$self->{itemsArray}->[$self->{current}]->{idx}};
-            
-        }
-        foreach(@{$self->{itemsArray}}[$current..$self->{count}])
-        {
-            next if !$_->{displayed};
-            if (
-                (($self->{currentOrder}) && ($_->{title} gt $query))
-                ||
-                ((!$self->{currentOrder}) && ($_->{title} lt $query))
-               )
+            if (($length > 1) && ($length > length($self->{previousSearch})))
             {
-                $newDisplayed = $self->{idxToDisplayed}->{$_->{idx}};
-                last;
+                $current = $self->{idxToDisplayed}->{$self->{itemsArray}->[$self->{current}]->{idx}};            
+            }
+            foreach(@{$self->{itemsArray}}[$current..$self->{count}])
+            {
+                next if !$_->{displayed};
+                if ($_->{title} gt $query)
+                {
+                    $newDisplayed = $self->{idxToDisplayed}->{$_->{idx}};
+                    last;
+                }
             }
             #$newDisplayed++;
+        }
+        else
+        {
+#            if (length($query) > 1)
+#            {
+#                $current = $self->{idxToDisplayed}->{$self->{itemsArray}->[$self->{current}]->{idx}};            
+#            }
+            foreach(@{$self->{itemsArray}}[$current..$self->{count}])
+            {
+                next if !$_->{displayed};
+                if (($_->{title} =~ m/^\Q$query\E/i) || ($_->{title} lt $query))
+                {
+                    $newDisplayed = $self->{idxToDisplayed}->{$_->{idx}};
+                    last;
+                }
+            }
         }
 
         if ($newDisplayed != -1)
@@ -1515,6 +1518,7 @@ use locale;
             $self->showCurrent;
              $self->activateSearch;
         }
+        $self->{previousSearch} = $query;
     }
 
 }
@@ -1555,7 +1559,7 @@ use locale;
                         : ($size == 1) ? 0.8
                         : ($size == 3) ? 1.5
                         : ($size == 4) ? 2
-                        :               1;
+                        :                1;                        
         $self->{imgWidth} *= $self->{factor};
         $self->{imgHeight} *= $self->{factor};
         
