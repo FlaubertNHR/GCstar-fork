@@ -168,7 +168,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
             if ($self->{insideGenre})
             {
-                $origtext = s/\s*$//;
+                $origtext =~ s/\s*$//;
                 $self->{curInfo}->{genre} .= $self->capWord($origtext).',';
                 $self->{curInfo}->{genre} =~ s|\s*/\s*|,|g;
                 $self->{insideGenre} = 0;
