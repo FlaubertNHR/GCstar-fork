@@ -113,39 +113,30 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{isMovie})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
                 return;
             }
-
-            if ($self->{inside}->{h4})
+            if ($self->{isInfo})
             {
-                my $element = undef;
-                if ( $origtext =~ /^ de/ )
+                if ($self->{inside}->{h4})
                 {
-                    $origtext =~ s/^ de //;
-                    $element = "director";
+                    if ( $origtext =~ /([0-9]{4})/ )
+                    {
+                        $self->{itemsList}[$self->{itemIdx}]->{date} = $1;
+                    }
                 }
-                elsif (( $origtext =~ m/^ avec/ ) && (!$self->{itemsList}[$self->{itemIdx}]->{actors}))
+                elsif ($self->{inside}->{h5})
                 {
-                    $origtext =~ s/ avec //;
-                    $element = "actors";
-                }
-                elsif ( $origtext =~ /^ \([0-9]{4}\)/ )
-                {
-                    $origtext =~ s/ \(([0-9]{4})\)/$1/;
-                    $element = "date";
-                    $self->{isInfo} = 0;
-                }
-                $self->{itemsList}[$self->{itemIdx}]->{$element} = $origtext if $element;
-            }
-            if ($self->{inside}->{h5})
-            {
-                if ( ( $origtext =~ /^ \(.*?\)/ ) && ($self->{isInfo}) )
-                {
-                    $origtext =~ s/^ \((.*?)\)/$1/;
-                    $self->{itemsList}[$self->{itemIdx}]->{"orig"} = $origtext;
+                    if ( $origtext =~ /^de (.*)/ )
+                    {
+                        $self->{itemsList}[$self->{itemIdx}]->{director} = $1;
+                    }
+                    elsif (( $origtext =~ m/^avec (.*)/ ) && (!$self->{itemsList}[$self->{itemIdx}]->{actors}))
+                    {
+                        $self->{itemsList}[$self->{itemIdx}]->{actors} = $1;
+                    }
                 }
             }
         }
