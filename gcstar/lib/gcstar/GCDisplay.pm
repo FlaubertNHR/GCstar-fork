@@ -356,7 +356,6 @@ use Gtk2;
         my $self = shift;
 
         $self->initValues;
-        
         $self->SUPER::show();
         $self->show_all;
         $self->{search} = undef;
@@ -411,7 +410,7 @@ use Gtk2;
                                        'gtk-clear' => 'reject',
                                       );
         bless ($self, $class);
-
+        $self->set_position('center-on-parent');
         $self->{parent} = $parent;
         $self->{comparisonConvertor} = new GCComparisonSelector($parent);
         $self->{layoutTable} = new Gtk2::Table(1,3,0);
@@ -432,7 +431,6 @@ use Gtk2;
             $self->{layoutTable}->remove($_);
             $_->destroy;
         }
-        #$self->{layoutTable}->set_size_request(-1,-1);
 
         my $fieldsInfo = $model->{fieldsInfo};
         $self->{fieldsInfo} = $fieldsInfo;
@@ -566,7 +564,7 @@ use Gtk2;
                 $row++;
             }
         }
-        #$self->resize(1,1);
+        $self->{layoutTable}->show_all;
     }
 }
 
@@ -727,7 +725,8 @@ use Gtk2;
             $_->destroy;
         }
         $self->addItem;
-        $self->{remove}->set_sensitive(0)
+        $self->{remove}->set_sensitive(0);
+        $self->{layoutTable}->show_all;
     }
 }
 
