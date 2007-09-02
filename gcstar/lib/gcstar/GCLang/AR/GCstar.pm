@@ -540,6 +540,11 @@ hali83@cec.sy',
         'AdvancedSearchTypeOr' => 'مطايقة معيار واحد على الأقل',
         'AdvancedSearchCriteria' => 'المعيار',
  
+        'BugReportSubject' => 'Bug report generated from GCstar',
+        'BugReportVersion' => 'Version',
+        'BugReportPlatform' => 'Operating system',
+        'BugReportMessage' => 'Error message',
+        'BugReportInformation' => 'Additional information',
     );
 }
 1;

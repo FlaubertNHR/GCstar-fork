@@ -776,18 +776,16 @@ use Gtk2;
         }
         else
         {
-            my $dialog = Gtk2::MessageDialog->new($self,
-                                          [qw/modal destroy-with-parent/],
-                                          'error',
-                                          'ok',
-                                          GCUtils::formatOpenSaveError(
-                                            $self->{lang},
-                                            $filename,
-                                            $error
-                                          ));
-            $dialog->set_position('center-on-parent');
-            $dialog->run();
-            $dialog->destroy ;
+            my $dialog = new GCCriticalErrorDialog(
+                $self,
+                GCUtils::formatOpenSaveError(
+                    $self->{lang},
+                    $filename,
+                    $error
+                )
+            );
+            $dialog->show;
+
             if ($previousFile)
             {
                 $self->openFile($previousFile);
@@ -1651,7 +1649,7 @@ use Gtk2;
 
     sub reportBug
     {
-        my ($self, $self2) = @_;
+        my ($self, $self2, $subject, $message) = @_;
         $self = $self2 if $self2;
 
         my %topicIds = (
@@ -1661,7 +1659,18 @@ use Gtk2;
         
         my $id = $topicIds{$self->{options}->lang} || $topicIds{EN};
         #$self->launch('https://gna.org/bugs/?func=additem&group=gcstar', 'url');
-        $self->launch('http://forums.gcstar.org/viewforum.php?id='.$id, 'url');
+        my $url;
+        if ($message)
+        {
+            $url = 'http://forums.gcstar.org/postbug.php?req_subject='.uri_escape($subject).'&req_message='.uri_escape($message).'&fid='.$id;
+            $url =~ s/\(/%28/g;
+            $url =~ s/\)/%29/g;
+        }
+        else
+        {
+            $url = 'http://forums.gcstar.org/viewforum.php?id='.$id;
+        }
+        $self->launch($url, 'url');
     }
 
     sub playItem
@@ -2833,18 +2842,15 @@ use Gtk2;
         else
         {
             $splash->hide if $splash;
-            my $dialog = Gtk2::MessageDialog->new($self,
-                                          [qw/modal destroy-with-parent/],
-                                          'error',
-                                          'ok',
-                                          GCUtils::formatOpenSaveError(
-                                            $self->{lang},
-                                            $self->{options}->file,
-                                            $error
-                                          ));
-            $dialog->set_position('center-on-parent');
-            $dialog->run();
-            $dialog->destroy ;
+            my $dialog = new GCCriticalErrorDialog(
+                $self,
+                GCUtils::formatOpenSaveError(
+                    $self->{lang},
+                    $self->{options}->file,
+                    $error
+                )
+            );
+            $dialog->show;
             $self->{options}->file('');
 
         }

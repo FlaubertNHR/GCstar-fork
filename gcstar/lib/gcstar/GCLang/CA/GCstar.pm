@@ -337,7 +337,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Agrupar elements per',
         'DetailedOptionsFields' => 'Trieu els camps a mostrar',
         'DetailedOptionsGroupedFirst' => 'Manté junts els elements orfes',
-        'DetailedOptionsAddCount' => 'Afegeix el nombre d'elements a les categories',
+        'DetailedOptionsAddCount' => 'Afegeix el nombre d\'elements a les categories',
 
         'ExtractButton' => 'Informació',
         'ExtractTitle' => 'Informació del fitxer',
@@ -519,6 +519,12 @@ http://le-spektre.org',
         'AdvancedSearchTypeAnd' => 'Elements que compleixen amb tots els criteris',
         'AdvancedSearchTypeOr' => 'Elements que compleixen al menys amb un criteri',
         'AdvancedSearchCriteria' => 'Criteri',
+
+        'BugReportSubject' => 'Bug report generated from GCstar',
+        'BugReportVersion' => 'Version',
+        'BugReportPlatform' => 'Operating system',
+        'BugReportMessage' => 'Error message',
+        'BugReportInformation' => 'Additional information',
     );
 }
 1;

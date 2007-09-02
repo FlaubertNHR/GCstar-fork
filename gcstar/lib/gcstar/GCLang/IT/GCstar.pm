@@ -524,6 +524,12 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'AdvancedSearchTypeAnd' => 'Articoli soddisfacenti tutti i criteri (AND)',
         'AdvancedSearchTypeOr' => 'Articoli soddisfacenti almeno un criterio (OR)',
         'AdvancedSearchCriteria' => 'Criteri',
+
+        'BugReportSubject' => 'Bug report generated from GCstar',
+        'BugReportVersion' => 'Version',
+        'BugReportPlatform' => 'Operating system',
+        'BugReportMessage' => 'Error message',
+        'BugReportInformation' => 'Additional information',
     );
 }
 1;

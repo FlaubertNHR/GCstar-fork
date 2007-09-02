@@ -517,6 +517,12 @@ http://le-spektre.org',
         'AdvancedSearchTypeAnd' => 'Elemente, die alle Kriterien erfüllen',
         'AdvancedSearchTypeOr' => 'Elemente, die mindestens ein Kriterium erfüllen',
         'AdvancedSearchCriteria' => 'Suchkriterium',
+
+        'BugReportSubject' => 'Bug report generated from GCstar',
+        'BugReportVersion' => 'Version',
+        'BugReportPlatform' => 'Operating system',
+        'BugReportMessage' => 'Error message',
+        'BugReportInformation' => 'Additional information',
     );
 }
 1;

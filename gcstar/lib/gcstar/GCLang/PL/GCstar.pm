@@ -518,6 +518,12 @@ http://le-spektre.org',
         'AdvancedSearchTypeAnd' => 'Pozycje spełniające wszystkie warunki',
         'AdvancedSearchTypeOr' => 'Pozycje spełniające co najmniej jeden z warunków',
         'AdvancedSearchCriteria' => 'Warunki',
+
+        'BugReportSubject' => 'Bug report generated from GCstar',
+        'BugReportVersion' => 'Version',
+        'BugReportPlatform' => 'Operating system',
+        'BugReportMessage' => 'Error message',
+        'BugReportInformation' => 'Additional information',
     );
 }
 

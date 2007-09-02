@@ -517,6 +517,12 @@ http://le-spektre.org',
         'AdvancedSearchTypeAnd' => 'Položky odpovídají všem podmínkám',
         'AdvancedSearchTypeOr' => 'Položky odpovídají alespoň jedné podmínce',
         'AdvancedSearchCriteria' => 'Podmínky',
+
+        'BugReportSubject' => 'Bug report generated from GCstar',
+        'BugReportVersion' => 'Version',
+        'BugReportPlatform' => 'Operating system',
+        'BugReportMessage' => 'Error message',
+        'BugReportInformation' => 'Additional information',
     );
 }
 1;

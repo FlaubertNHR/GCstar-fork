@@ -1520,4 +1520,57 @@ $hasAboutDialog = 0 if $@;
     }
 }
 
+{
+    package GCCriticalErrorDialog;
+    use base 'Gtk2::MessageDialog';
+    
+    sub new
+    {
+        my ($proto, $parent, $message) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($parent,
+                                       [qw/modal destroy-with-parent/],
+                                       'error',
+                                       'ok',
+                                        $message);
+        bless ($self, $class);
+        $self->set_position('center-on-parent');
+        $self->{parent} = $parent;
+        $self->{message} = $message;
+        
+        my $label = $parent->{lang}->{MenuBugReport};
+        $label =~ s/_//g;
+        my $bugReport = new Gtk2::Button($label);
+        $self->action_area->pack_start($bugReport,0,0,0);
+        $self->action_area->reorder_child($bugReport,0);
+        $bugReport->show_all;
+        $bugReport->signal_connect('clicked' => sub {
+            $self->reportBug;
+        });
+        
+        return $self;
+    }
+    
+    sub show
+    {
+        my $self = shift;
+        $self->run;
+        $self->destroy;
+    }
+    
+    sub reportBug
+    {
+        my $self = shift;
+        my $subject = $self->{parent}->{lang}->{BugReportSubject};
+        my $message = '
+'.$self->{parent}->{lang}->{BugReportVersion}.$self->{parent}->{lang}->{Separator}.$self->{parent}->{version}.'
+'.$self->{parent}->{lang}->{BugReportPlatform}.$self->{parent}->{lang}->{Separator}.$^O.'
+
+'.$self->{parent}->{lang}->{BugReportMessage}.$self->{parent}->{lang}->{Separator}.$self->{message}.'
+
+'.$self->{parent}->{lang}->{BugReportInformation}.$self->{parent}->{lang}->{Separator};
+        $self->{parent}->reportBug(undef, $subject, $message);
+    }
+}
+
 1;

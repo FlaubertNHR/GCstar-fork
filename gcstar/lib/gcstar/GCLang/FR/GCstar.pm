@@ -520,6 +520,12 @@ http://le-spektre.org',
         'AdvancedSearchTypeAnd' => 'Eléments correspondants à tous les critères',
         'AdvancedSearchTypeOr' => 'Eléments correspondants à au moins un critère',
         'AdvancedSearchCriteria' => 'Criteria',
+
+        'BugReportSubject' => 'Rapport d\'erreur généré depuis GCstar',
+        'BugReportVersion' => 'Version',
+        'BugReportPlatform' => 'Système d\'exploitation',
+        'BugReportMessage' => 'Message d\'erreur',
+        'BugReportInformation' => 'Informations complémentaires',
     );
 }
 1;

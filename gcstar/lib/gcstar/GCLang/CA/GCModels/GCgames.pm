@@ -33,8 +33,9 @@
     
         CollectionDescription => 'Col·lecció de Vídeo jocs',
         Items => {0 => 'Joc',
-         1 => 'Joc',
-         X => 'Jocs'}
+            1 => 'Joc',
+            X => 'Jocs'
+        },
         NewItem => 'Joc nou',
     
         Id => 'Id',
