@@ -2247,6 +2247,7 @@ use Gtk2;
 
         $self->vbox->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
         $self->vbox->pack_start($notebook, 1, 1, 0);
+        $self->vbox->show_all;
 
         $self->setSensitive(0);
 
