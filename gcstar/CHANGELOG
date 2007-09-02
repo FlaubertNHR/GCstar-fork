@@ -1,10 +1,29 @@
-1.2.0
+1.2.0.beta3
 
+	* Correct number of displayed items is used in status
+	  bar when filtering in image mode.
+	
 	* An error is displayed when trying to export from
 	  command line to HTML with a non existing model.
 
 	* The query field in the window where the user may
 	  select the plugin to use was sometimes not initialized.
+
+	* It's now possible to perform a quick search also in image
+	  mode. Quick search begins when the user enters some characters
+	  while the list is active.
+
+	* These keys are managed in picture mode: Page Up, Page Down,
+	  Home and End.
+
+	* When a critical error occurs, user may report a bug
+	  semi-automatically.
+
+	* The progress bars in splash screen and in status area
+	  of main window are more accurate.
+
+	* Search dialog was not centered on first opening. The same
+	  applied to the window used to create a new collection type.
 
 	* Bug fixed in some plugins because of websites changes:
 		Alapage (Books - FR)
@@ -13,7 +32,7 @@
 		Merlin (Books - PL)
 		
 	* Some missing translations have been added to
-	  FR, SV and PL versions.
+	  FR, SV, PL and CA versions.
 
 --------------------------------------------------------------------
 

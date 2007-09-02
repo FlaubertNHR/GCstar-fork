@@ -1,12 +1,35 @@
-1.2.0
+1.2.0.beta3
 
+	* Le bon nombre d'éléments est affiché dans la barre de
+	  statut lorsque l'utilisateur utilise des filtres en mode
+	  image.
+	
 	* Une erreur est affichée lorsque l'on essaye d'exporter en
 	  HTML avec un modèle qui n'existe pas.
 
 	* Le champ de recherche dans la fenêtre permettant de
 	  choisir un module n'était parfois pas initialisé.
 
-	* Problème corrigé avec certains modules de recherche
+	* Quand une erreur critique survient, l'utilisateur peut
+	  soumettre un rapport d'anomalie de manière
+	  semi-automatique.
+
+	* Les barres de progression de l'écran de démarrage et
+	  dans la barre d'état de la fenêtre principale sont plus
+	  précises.
+
+	* La fenêtre de recherche n'était pas centrée à la première
+	  ouverture. Il en était de même pour la fenêtre permettant
+	  de créer un type de collection personnalisé.
+
+	* La recherche rapide est à présent aussi disponible en mode
+	  image. Cette recherche commence dès que l'utilisateur tape
+	  des caractères alors que la liste est active.
+
+	* Ces touches du clavier sont gérées en mode image :
+	  Avancer d'une page, Reculer d'une page, Début, Fin.
+
+	* Problèmes corrigés avec certains modules de recherche
 	  Internet dûs à des changements de sites.
 		Alapage (Livres - FR)
 		Cinemotions (Films - FR)
@@ -14,7 +37,7 @@
 		Merlin (Livres - PL)
 		
 	* Quelques traductions manquantes ont été ajoutées aux langues
-	  suivantes : FR, SV et PL.
+	  suivantes : FR, SV, PL et CA.
 
 --------------------------------------------------------------------
 
