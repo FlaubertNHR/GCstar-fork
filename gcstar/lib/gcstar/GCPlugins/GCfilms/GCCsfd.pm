@@ -228,14 +228,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             # Your code for processing movie information here
 			if ($tagname eq "span")
 			{
+				if ($attr->{class} eq "komentar_font")
+				{
+					$self->{insideSynopsis} = 1;
+				}
+        	} 
+			elsif ($tagname eq "h1")
+			{
 #				if ($attr->{style} eq "font-size: 18px; font-weight: bold; color: rgb(0, 0, 0); font-family: Tahoma;")
 				if ($attr->{style} =~ m/Tahoma/)
 				{
 					$self->{insideName} = 1;
-				}
-				elsif ($attr->{class} eq "komentar_font")
-				{
-					$self->{insideSynopsis} = 1;
 				}
         	} 
 			elsif ($tagname eq "table")
