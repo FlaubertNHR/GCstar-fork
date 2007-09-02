@@ -1,5 +1,5 @@
 Name:           gcstar
-Version:        1.2.0.beta2
+Version:        1.2.0.beta3
 Release:        4%{?dist}
 Summary:        Personal collections manager
 
