@@ -1,3 +1,15 @@
+1.2.0
+
+	* Bug fixed when fetching information for an item while in
+	  image mode.
+
+	* Bug fixed in some plugins because of websites changes:
+		Allocine (Movies - FR)
+		CSFD.cz (Movies - CS)
+		IMDb (Movies - EN)
+ 
+--------------------------------------------------------------------
+
 1.2.0.beta3
 
 	* Correct number of displayed items is used in status

@@ -1,3 +1,16 @@
+1.2.0
+
+	* Problème corrigé lors du téléchargement des informations
+          associée à un élement et que le mode image est utilisé.
+
+	* Problèmes corrigés avec certains modules de recherche
+	  Internet dûs à des changements de sites.
+		Allocine (Films - FR)
+		CSFD.cz (Films - CS)
+		IMDb (Films - EN)
+ 
+--------------------------------------------------------------------
+
 1.2.0.beta3
 
 	* Le bon nombre d'éléments est affiché dans la barre de
