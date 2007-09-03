@@ -108,7 +108,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 else
                 {
                     $self->{insideSynopsis} = 0 if ($attr->{href} =~ m/plotsummary/);
-                    $self->{insideGenre} = 1 if ($attr->{href} =~ m|/Sections/Genres/|);
+                    $self->{insideGenre} = 1 if ($attr->{href} =~ m|/Sections/Genres/|)
+                        && !($self->{curInfo}->{synopsis} || $self->{curInfo}->{country}
+                          || $self->{curInfo}->{time});
                 }
             }
             elsif (($tagname eq 'td') && ($attr->{class} eq 'nm')) 
