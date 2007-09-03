@@ -1403,6 +1403,7 @@ use locale;
                 my $item = splice @{$self->{itemsArray}}, $previousDisplayed, 1;
                 splice @{$self->{itemsArray}}, $newDisplayed, 0, $item;
                 splice @{$self->{boxes}}, $newDisplayed, 0, $box;
+                $self->{current} = $newDisplayed;
             }
         }
 
