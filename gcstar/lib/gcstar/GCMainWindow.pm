@@ -316,8 +316,16 @@ use Gtk2;
                 return 0 if $getInfo;
                 $progress->pulse;
                 return 1;
-            });    
-                
+            });
+
+            # If there is already something in the pipe...
+            my $rin;
+            vec($rin,fileno($self->{searchJob}->{data}),1) = 1;
+            if (select($rin,undef,undef,0.01))
+            {
+                # ... We just get it to empty the pipe
+                my $trash = fd_retrieve($self->{searchJob}->{data});
+            }
             my $watch = Glib::IO->add_watch(fileno($self->{searchJob}->{data}),
                                 'in',
                                 sub {

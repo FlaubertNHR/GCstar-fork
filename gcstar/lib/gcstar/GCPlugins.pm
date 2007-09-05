@@ -110,9 +110,7 @@ sub loadAllPlugins
         sub beginSearch
         {
             my ($self, $info) = @_;
-            
             my $pid;
-
             GCPlugins::loadPlugins($info->{model}) if $info->{model};
             if ($pid = fork)
             {
@@ -120,8 +118,8 @@ sub loadAllPlugins
                 $command->autoflush(1);
                 my $cmd = readline($command);
                 chomp $cmd;
-                $self->quit if $cmd eq 'EXIT';
                 kill 9,$pid if ($cmd eq 'STOP');
+                $self->quit if $cmd eq 'EXIT';
                 wait;
             }
             else
