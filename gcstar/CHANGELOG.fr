@@ -1,7 +1,10 @@
 1.2.0
 
 	* Problème corrigé lors du téléchargement des informations
-          associée à un élement et que le mode image est utilisé.
+	  associée à un élement et que le mode image est utilisé.
+
+	* Si une recherche était interrompue et une nouvelle lancée,
+	  les résultats de la précédentes était réutilisé.
 
 	* Problèmes corrigés avec certains modules de recherche
 	  Internet dûs à des changements de sites.
