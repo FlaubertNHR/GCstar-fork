@@ -1767,10 +1767,13 @@ use strict;
         $self->{imageFile} = $value;
         if ($self->{isCover})
         {
-            my $previous = $self->{parent}->getAsHash;
             $self->{img}->setValue($value);
-            my $new = $self->{parent}->getAsHash;
-            $self->{mainParent}->{itemsView}->changeCurrent($previous, $new);
+            $self->{mainParent}->{items}->updateCurrent;
+            $self->{hasChanged} = 0;
+            #my $previous = $self->{parent}->getAsHash;
+            #$self->{img}->setValue($value);
+            #my $new = $self->{parent}->getAsHash;
+            #$self->{mainParent}->{itemsView}->changeCurrent($previous, $new);
         }
         else
         {
@@ -1781,7 +1784,6 @@ use strict;
     sub getValue
     {
         my $self = shift;
-        use GCUtils;
         return $self->{img}->getValue;
     }
     
