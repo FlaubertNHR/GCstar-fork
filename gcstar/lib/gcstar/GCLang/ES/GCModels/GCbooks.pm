@@ -52,8 +52,8 @@
         Format => 'Formato',
         Comments => 'Comentarios',
         Url => 'Página web',
-        Translator => 'Translator',
-        Artist => 'Artist',
+        Translator => 'Traductor',
+        Artist => 'Artista',
 
         General => 'General',
         Details => 'Detalles',

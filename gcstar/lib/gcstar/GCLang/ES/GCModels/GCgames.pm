@@ -49,7 +49,7 @@
         Manual => 'Instructions manual',
         Rating => 'Puntuación',
         Completion => 'Completado (%)',
-        Executable => 'Executable',
+        Executable => 'Ejecutable',
         Description => 'Descripción',
         Codes => 'Códigos',
         Code => 'Código',
