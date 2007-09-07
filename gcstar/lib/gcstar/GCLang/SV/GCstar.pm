@@ -83,7 +83,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'SplashInit' => 'Initiering',
         'SplashLoad' => 'Laddar Samling',
         'SplashDisplay' => 'Visar Samling',
-        'SplashSort' => 'Sorting Collection',
+        'SplashSort' => 'Sorterar samling',
         'SplashDone' => 'Färdig',
 
 #Import from GCfilms
@@ -517,11 +517,11 @@ http://le-spektre.org',
         'AdvancedSearchTypeOr' => 'Artiklarna matchade åtminstone ett kriterium',
         'AdvancedSearchCriteria' => 'Kriterium',
  
-        'BugReportSubject' => 'Bug report generated from GCstar',
+        'BugReportSubject' => 'Felrapport genererad från GCstar',
         'BugReportVersion' => 'Version',
-        'BugReportPlatform' => 'Operating system',
-        'BugReportMessage' => 'Error message',
-        'BugReportInformation' => 'Additional information',
+        'BugReportPlatform' => 'Operativsystem',
+        'BugReportMessage' => 'Felmeddelande',
+        'BugReportInformation' => 'Ytterligare information',
     );
 }
 1;
