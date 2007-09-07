@@ -6,11 +6,17 @@
 	* Si une recherche était interrompue et une nouvelle lancée,
 	  les résultats de la précédentes était réutilisé.
 
+	* Lors du changement de l'image principale d'un élément, elle
+	  était chargée deux fois.
+
 	* Problèmes corrigés avec certains modules de recherche
 	  Internet dûs à des changements de sites.
 		Allocine (Films - FR)
 		CSFD.cz (Films - CS)
 		IMDb (Films - EN)
+
+	* Quelques traductions manquantes ont été ajoutées aux langues
+	  suivantes : DE, ES et SV.
  
 --------------------------------------------------------------------
 
