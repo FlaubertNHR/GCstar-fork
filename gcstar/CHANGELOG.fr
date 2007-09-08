@@ -4,7 +4,7 @@
 	  associée à un élement et que le mode image est utilisé.
 
 	* Si une recherche était interrompue et une nouvelle lancée,
-	  les résultats de la précédentes était réutilisé.
+	  les résultats de la précédentes était réutilisés.
 
 	* Lors du changement de l'image principale d'un élément, elle
 	  était chargée deux fois.
@@ -66,8 +66,8 @@
 1.2.0.beta2
 
 	* Lorsque l'image était masquée dans un des types de
-      collections par défaut, tous les éléments placés à
-      côté l'était également.
+	  collections par défaut, tous les éléments placés à
+	  côté l'était également.
 
 	* Lors de l'utilisation de recherches ou de filtres, si
 	  rien n'était trouvé, le panneau affichait le message
