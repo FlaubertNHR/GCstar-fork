@@ -6,7 +6,7 @@
 	* If a fetch was canceled and a different one was launched,
 	  the previous results were used again.
 
-	* When changing thee main picture of an item, it was loaded
+	* When changing the main picture of an item, it was loaded
 	  two times.
 
 	* Bug fixed in some plugins because of websites changes:
