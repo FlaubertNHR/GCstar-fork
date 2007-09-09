@@ -904,11 +904,11 @@ use strict;
         $self->setGroupField($model->{preferences}->groupBy, 1);
         
         # Hide tonight button if needed
-        $self->{tonight}->show_all;
+        $self->{tonight}->show;
         $self->{tonight}->hide if !$model->hasRandom;
         
         # Hide play button if needed
-        $self->{play}->show_all;
+        $self->{play}->show;
         $self->{play}->hide if !$model->hasPlay;
 
         $self->{blocked} = 0;
@@ -921,6 +921,20 @@ use strict;
         return if ($self->{currentGroupField} eq $field) && !$force;
         $self->{currentGroupField} = $field;
         $self->{groupOption}->setValue($field);
+    }
+    
+    sub setSize
+    {
+        my ($self, $size) = @_;
+        
+        if ($size == 3)
+        {
+            $self->unset_icon_size;
+        }
+        else
+        {
+            $self->set_icon_size($size == 1 ? 'small-toolbar' : 'large-toolbar');
+        }
     }
 }
 
