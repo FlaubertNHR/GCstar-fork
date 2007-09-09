@@ -2747,8 +2747,7 @@ use Gtk2;
         if ($self->{options}->toolbar)
         {
             $self->{handleToolbar}->show;
-            $self->{toolbar}->set_icon_size('small-toolbar') if $self->{options}->toolbar == 1;
-            $self->{toolbar}->set_icon_size('large-toolbar') if $self->{options}->toolbar == 2;
+            $self->{toolbar}->setSize($self->{options}->toolbar);
             
             if ($self->{logoOriginalPixbuf})
             {

@@ -133,7 +133,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 lang             => $lang,
                 status           => 1,
                 splash           => 1, 
-                toolbar          => 2,
+                toolbar          => 3,
                 toolbarPosition  => 0,
                 status           => 1,
                 transform        => 1,
@@ -445,7 +445,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->columns(3) if ! $self->{options}->exists('columns');
         $self->{columns} = $self->{options}->columns;
 
-        $self->{options}->toolbar(1) if ! $self->{options}->exists('toolbar');
+        $self->{options}->toolbar(3) if ! $self->{options}->exists('toolbar');
         $self->{toolbarOption}->setValue($self->{options}->toolbar);
 
         $self->{options}->toolbarPosition(0) if ! $self->{options}->exists('toolbarPosition');
