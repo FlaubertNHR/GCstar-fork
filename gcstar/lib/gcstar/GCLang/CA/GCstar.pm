@@ -520,11 +520,11 @@ http://le-spektre.org',
         'AdvancedSearchTypeOr' => 'Elements que compleixen al menys amb un criteri',
         'AdvancedSearchCriteria' => 'Criteri',
 
-        'BugReportSubject' => 'Bug report generated from GCstar',
-        'BugReportVersion' => 'Version',
-        'BugReportPlatform' => 'Operating system',
-        'BugReportMessage' => 'Error message',
-        'BugReportInformation' => 'Additional information',
+        'BugReportSubject' => 'Informe d\'error generat per GCstar',
+        'BugReportVersion' => 'Versió',
+        'BugReportPlatform' => 'Sistema Operatiu',
+        'BugReportMessage' => 'Missatge d\'error',
+        'BugReportInformation' => 'Informació adicional',
     );
 }
 1;
