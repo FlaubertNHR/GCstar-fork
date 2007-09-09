@@ -1,3 +1,22 @@
+1.2.1
+
+	* La taille de la liste des champs dans les réglages pour les
+	  collections définies par l'utilisateur peut être changée.
+
+	* Dans les préférences, la taille de la barre d'outils peut être
+	  laissée à la valeur par défaut du système plutôt que d'utiliser
+	  une valeur spécifique.
+
+	* Les labels pour les boutons "Ce soir" et "Lecture" étaient
+	  toujours affichés, même si l'utilisateur avait choisir de ne
+	  montrer que les icones (paramètre du système et non un de 
+	  GCstar).
+
+	* Un problème empêchait un utilisateur de créer un nouveau type de
+	  collection au démarrage.
+
+--------------------------------------------------------------------
+
 1.2.0
 
 	* Problème corrigé lors du téléchargement des informations

@@ -1,3 +1,20 @@
+1.2.1
+
+	* Size of the fields list in the settings for user-defined
+	  collections could be changed.
+
+	* In preferences, toolbar size could be set to system setting
+	  instead of a specific value.
+
+	* Labels for Tonight and Play buttons were always shown, even
+	  if the user choose to display only icons in toolbars (this is
+	  a system setting, not a GCstar's one).
+
+	* A bug prevented a user from creating a new kind of collection
+	  on startup.
+
+--------------------------------------------------------------------
+
 1.2.0
 
 	* Bug fixed when fetching information for an item while in
