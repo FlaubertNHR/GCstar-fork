@@ -2143,11 +2143,15 @@ use Gtk2;
         
         my $hboxFields = new Gtk2::HBox(0,0);
         $hboxFields->set_border_width($GCUtils::margin);
-        $hboxFields->pack_start($vboxFieldsList, 0, 0, 0);
+        $self->{fieldsPane} = new Gtk2::HPaned;
+        $self->{fieldsPane}->signal_connect('size-allocate' => sub {
+            $self->{scrollPanelFilters}->set_size_request($self->{scrollPanelFields}->allocation->width, -1);
+        });
+        $hboxFields->pack_start($vboxFieldsList, 1, 1, 0);
         $hboxFields->pack_start($vboxMove, 0, 0, $GCUtils::halfMargin);
-        $hboxFields->pack_start($self->{fieldsOptionsTable}, 1, 1, $GCUtils::halfMargin);
-        $vboxFields->pack_start($hboxFields, 1, 1, 0);
-
+        $self->{fieldsPane}->pack1($hboxFields,1,0);
+        $self->{fieldsPane}->pack2($self->{fieldsOptionsTable},1,0);
+        $vboxFields->pack_start($self->{fieldsPane}, 1, 1, 0);
 
         my $optionsTable = new Gtk2::Table(8, 4);
         $optionsTable->set_row_spacings($GCUtils::halfMargin);
@@ -2205,10 +2209,6 @@ use Gtk2;
         $self->{scrollPanelFilters}->set_shadow_type('etched-in');
         $self->{scrollPanelFilters}->add($self->{filtersList});
 
-        $self->signal_connect('size-allocate' => sub {
-            $self->{scrollPanelFilters}->set_size_request($self->{scrollPanelFields}->allocation->width, -1);
-        });
-
         $self->{filter}->{activated} = GCCheckBox->new($parent->{lang}->{ModelFilterActivated});
         $self->{filter}->{activated}->signal_connect('toggled' => sub {
             $self->checkFilterActivated;
@@ -2238,8 +2238,6 @@ use Gtk2;
         $hboxFilters->pack_start($self->{scrollPanelFilters}, 0, 0, 0);
         $hboxFilters->pack_start($self->{filtersOptionsTable}, 1, 1, $GCUtils::halfMargin);
         $vboxFilters->pack_start($hboxFilters,1,1,0);
-        
-
 
         $notebook->append_page($vboxFields, $parent->{lang}->{ModelFields});
         $notebook->append_page($vboxOptions, $parent->{lang}->{ModelOptions});
