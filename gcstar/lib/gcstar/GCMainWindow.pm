@@ -829,7 +829,6 @@ use Gtk2;
     sub newList
     {
         my ($self, $modelName, $modelAlreadySet, $saveAlreadyDone) = @_;
-
         return if !$saveAlreadyDone && !$self->checkAndSave;
 
         if (!$modelAlreadySet)
@@ -2878,6 +2877,9 @@ use Gtk2;
         
         if (! $self->{options}->file)
         {
+            $self->{splash}->destroy
+                if $self->{splash};
+            $self->{splash} = 0;
             $self->newList;
         }
         

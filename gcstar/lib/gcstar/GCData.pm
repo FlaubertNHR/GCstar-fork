@@ -288,7 +288,8 @@ use strict;
         if ($splash)
         {
             $splash->initProgress if $fullProgress;
-            $splash->setItemsTotal(scalar @{$self->{itemArray}});
+            $splash->setItemsTotal(scalar @{$self->{itemArray}})
+                if $self->{itemArray};
         }
         $self->{parent}->{itemsView}->reset if $self->{parent}->{itemsView};
         
