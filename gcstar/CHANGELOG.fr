@@ -171,10 +171,10 @@
 	* Durant l'exportation, seules les images requises sont
 	  copiées.
 
-        * Nouveau champ dans les collections de films pouvant
-          contenir un identifiant numérique. L'identifiant
-          interne affiché à côté du titre est à présent en
-          lecture seule.
+	* Nouveau champ dans les collections de films pouvant
+	  contenir un identifiant numérique. L'identifiant
+	  interne affiché à côté du titre est à présent en
+	  lecture seule.
 
 	* Ajout d'un champ dans les collections de jeux vidéos :
 	  Exécutable. Ce champ peut contenir le chemin vers un
