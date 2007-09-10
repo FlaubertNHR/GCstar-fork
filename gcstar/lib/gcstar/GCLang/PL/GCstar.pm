@@ -86,7 +86,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'SplashInit' => 'Uruchamianie',
         'SplashLoad' => 'Ładowanie Zbioru',
         'SplashDisplay' => 'Wyświetlanie Zbioru',
-        'SplashSort' => 'Sorting Collection',
+        'SplashSort' => 'Sortowanie Zbioru',
         'SplashDone' => 'Gotowe',
 
 #Import from GCfilms
@@ -519,11 +519,11 @@ http://le-spektre.org',
         'AdvancedSearchTypeOr' => 'Pozycje spełniające co najmniej jeden z warunków',
         'AdvancedSearchCriteria' => 'Warunki',
 
-        'BugReportSubject' => 'Bug report generated from GCstar',
-        'BugReportVersion' => 'Version',
-        'BugReportPlatform' => 'Operating system',
-        'BugReportMessage' => 'Error message',
-        'BugReportInformation' => 'Additional information',
+        'BugReportSubject' => 'Zgłoszenie błędu wygenerowane z programu GCstar',
+        'BugReportVersion' => 'Wersja',
+        'BugReportPlatform' => 'System operacyjny',
+        'BugReportMessage' => 'Treść zgłoszenia',
+        'BugReportInformation' => 'Informacje dodatkowe',
     );
 }
 
