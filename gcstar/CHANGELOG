@@ -1,5 +1,10 @@
 1.2.1
 
+	* New plugin to fetch information from websites:
+		Movies:
+			Allmovie (EN)
+			  provided by Zombiepig
+
 	* Size of the fields list in the settings for user-defined
 	  collections could be changed.
 

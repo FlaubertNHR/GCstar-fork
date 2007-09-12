@@ -1,5 +1,11 @@
 1.2.1
 
+	* Nouveaux modules pour récupérer les informations depuis
+	  des sites Internet :
+		Films :
+			Allmovie (EN)
+			  Fourni par Zombiepig
+
 	* La taille de la liste des champs dans les réglages pour les
 	  collections définies par l'utilisateur peut être changée.
 
