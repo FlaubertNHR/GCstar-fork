@@ -86,7 +86,7 @@ may use the <b>button below item details</b>.',
         'SplashInit' => 'Initialization',
         'SplashLoad' => 'Loading Collection',
         'SplashDisplay' => 'Memperlihatkan Koleksi',
-        'SplashSort' => 'Sorting Collection',
+        'SplashSort' => 'Mengurutkan Koleksi',
         'SplashDone' => 'Siap',
 
 #Import from GCfilms
@@ -520,11 +520,11 @@ http://le-spektre.org',
         'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
         'AdvancedSearchCriteria' => 'Criteria',
  
-        'BugReportSubject' => 'Bug report generated from GCstar',
-        'BugReportVersion' => 'Version',
-        'BugReportPlatform' => 'Operating system',
-        'BugReportMessage' => 'Error message',
-        'BugReportInformation' => 'Additional information',
+        'BugReportSubject' => 'Laporan kerusakan dibuat dari GCstar',
+        'BugReportVersion' => 'Versi',
+        'BugReportPlatform' => 'Sistem operasi',
+        'BugReportMessage' => 'Pesan error',
+        'BugReportInformation' => 'Informasi tambahan',
     );
 }
 1;
