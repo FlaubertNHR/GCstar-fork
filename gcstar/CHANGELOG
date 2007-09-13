@@ -5,6 +5,9 @@
 			Allmovie (EN)
 			  provided by Zombiepig
 
+	* 2 extra spaces were added on the end of long text fields
+	  when saving.
+
 	* Size of the fields list in the settings for user-defined
 	  collections could be changed.
 

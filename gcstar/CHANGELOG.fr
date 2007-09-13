@@ -6,6 +6,9 @@
 			Allmovie (EN)
 			  Fourni par Zombiepig
 
+	* 2 espaces supplémentaires étaient ajoutés à la fin des champs
+	  contenant un texte long lors de la sauvegarde.
+
 	* La taille de la liste des champs dans les réglages pour les
 	  collections définies par l'utilisateur peut être changée.
 
