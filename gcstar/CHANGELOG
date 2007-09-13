@@ -1,9 +1,7 @@
 1.2.1
 
-	* New plugin to fetch information from websites:
-		Movies:
-			Allmovie (EN)
-			  provided by Zombiepig
+	* New plugin to fetch information from Allmovie (EN) provided
+	  by Zombiepig.
 
 	* 2 extra spaces were added on the end of long text fields
 	  when saving.

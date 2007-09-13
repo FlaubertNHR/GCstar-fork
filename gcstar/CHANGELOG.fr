@@ -1,10 +1,7 @@
 1.2.1
 
 	* Nouveaux modules pour récupérer les informations depuis
-	  des sites Internet :
-		Films :
-			Allmovie (EN)
-			  Fourni par Zombiepig
+	  le sites Internet Allmovie (EN). Fourni par Zombiepig
 
 	* 2 espaces supplémentaires étaient ajoutés à la fin des champs
 	  contenant un texte long lors de la sauvegarde.
