@@ -237,8 +237,7 @@ use utf8;
                 #$data =~ s/"/&quot;/g;
                 (my $data = $_->{$field}) =~ s/([&<>"])/$xmlConv{$1}/go;
                 #"
-                print DATA '  <', $field, '>
-', $data, '  </', $field, '>
+                print DATA '  <', $field, '>', $data, '</', $field, '>
 ';
             }
             foreach my $field(@complexFields)
