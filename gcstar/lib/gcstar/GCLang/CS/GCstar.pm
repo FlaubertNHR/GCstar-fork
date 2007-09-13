@@ -85,7 +85,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'SplashInit' => 'Inicializace',
         'SplashLoad' => 'Nahrávám sbírku',
         'SplashDisplay' => 'Zobrazuji sbírku',
-        'SplashSort' => 'Sorting Collection',
+        'SplashSort' => 'Řadím sbírku',
         'SplashDone' => 'Hotovo',
 
 #Import from GCfilms
@@ -119,7 +119,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
         
         'MenuBookmarks' => 'Mé _Sbíky',
             'MenuBookmarksAdd' => '_Přidat aktuální sbírku',
-            'MenuBookmarksEdit' => '_Editovat bookmarked sbírky',	# Edit bookmarked collections
+            'MenuBookmarksEdit' => '_Editovat založené sbírky',	# Edit bookmarked collections
 
         'MenuHelp' => '_Nápověda',
             'MenuHelpContent' => '_Nápověda',
@@ -336,7 +336,7 @@ http://le-spektre.org',
         'DetailedOptionsGroupItems' => 'Řadit podle',
 		'DetailedOptionsFields' => 'Výběr zobrazených polí',
         'DetailedOptionsGroupedFirst' => 'Osiřelé položky nechat pohromadě',
-        'DetailedOptionsAddCount' => 'Add number of elements on categories',
+        'DetailedOptionsAddCount' => 'Zobrazit počet prvků v kategoriích',
 
         'ExtractButton' => 'Informace',
         'ExtractTitle' => 'Informace o video souboru',
@@ -351,7 +351,7 @@ http://le-spektre.org',
         'ExportFieldsTitle' => 'Pole k exportu',
         'ExportFieldsTip' => 'Vyber pole k exportu',
         'ExportWithPictures' => 'Zkopírovat obrázky do podadresáře',
-        'ExportSortBy' => 'Sort by',
+        'ExportSortBy' => 'Řadit podle',
 
         'ImportListTitle' => 'Import dalšího seznamu',
         'ImportExportData' => 'Data',
@@ -394,8 +394,8 @@ http://le-spektre.org',
         'PanelRemoveTip' => 'Odstraní stávající položku',
 
         'PanelDateSelect' => 'Vyberte datum',
-        'PanelNobody' => 'Nikomu',
-        'PanelUnknown' => 'Neznámo',
+        'PanelNobody' => 'Žádný',
+        'PanelUnknown' => 'Neznámý',
         'PanelAdded' => 'Přidáno',
         'PanelLocation' => 'Umístění',
 
@@ -518,11 +518,11 @@ http://le-spektre.org',
         'AdvancedSearchTypeOr' => 'Položky odpovídají alespoň jedné podmínce',
         'AdvancedSearchCriteria' => 'Podmínky',
 
-        'BugReportSubject' => 'Bug report generated from GCstar',
-        'BugReportVersion' => 'Version',
-        'BugReportPlatform' => 'Operating system',
-        'BugReportMessage' => 'Error message',
-        'BugReportInformation' => 'Additional information',
+        'BugReportSubject' => 'Zpráva o chybě generovaná z GCstar',
+        'BugReportVersion' => 'Verze',
+        'BugReportPlatform' => 'Operační systém',
+        'BugReportMessage' => 'Chybová zpráva',
+        'BugReportInformation' => 'Další informace',
     );
 }
 1;

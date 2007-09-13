@@ -32,7 +32,12 @@
     our %lang = (
     
         CollectionDescription => 'Sbírka her',
-        Items => 'Hry',
+        Items => sub {
+          my $number = shift;
+          return 'Hra' if $number eq '1';
+          return 'Hry' if $number =~ /(?<!1)[2-4]$/;
+          return 'Her';
+        },
         NewItem => 'Nová hra',
     
         Id => 'Id',
@@ -49,7 +54,7 @@
         Manual => 'Manuál',
         Rating => 'Hodnocení',
         Completion => 'Dokončeno (%)',
-        Executable => 'Executable',
+        Executable => 'Spustitelný soubor',
         Description => 'Popis',
         Codes => 'Cheaty',
         Code => 'Cheat',

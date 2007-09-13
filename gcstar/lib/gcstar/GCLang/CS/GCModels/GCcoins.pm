@@ -32,7 +32,12 @@
     our %lang = (
     
         CollectionDescription => 'Sbírka mincí',
-        Items => 'Mince',
+        Items => sub {
+          my $number = shift;
+          return 'Mince' if $number eq '1';
+          return 'Mince' if $number =~ /(?<!1)[2-4]$/;
+          return 'Mincí';
+        },
         NewItem => 'Nová mince',
 
         Name => 'Název',

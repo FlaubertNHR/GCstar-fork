@@ -13,7 +13,12 @@
     our %lang = (
     
         CollectionDescription => 'Sbírka vín',
-        Items => 'Vína',
+        Items => sub {
+          my $number = shift;
+          return 'Víno' if $number eq '1';
+          return 'Vína' if $number =~ /(?<!1)[2-4]$/;
+          return 'Vín';
+        },
         NewItem => 'Nové víno',
     
         Name => 'Název',
@@ -33,7 +38,7 @@
         Location => 'Umístění',
         ShelfIndex => 'Index',
         Quantity => 'Množství',
-        Acquisition => 'Acquisition',
+        Acquisition => 'Přírůstek',		#Acquisition
         PurchaseDate => 'Datum nákupu',
         PurchasePrice => 'Nákupní cena',
         Gift => 'Dar',
@@ -43,8 +48,8 @@
         Tasted => 'Ochutnáno',
         Rating => 'Hodnocení',
         Comments => 'Poznámky',
-        Serving => 'Serving',
-        TastingField => 'Testing notes',
+        Serving => 'Servírování',		#Serving
+        TastingField => 'Poznámky k jakkosti',	#Testing notes
 
         General => 'Hlavní',
         Details => 'Detaily',

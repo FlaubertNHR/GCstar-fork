@@ -32,7 +32,12 @@
     our %lang = (
     
         CollectionDescription => 'Sbírka filmů',
-        Items => 'Filmy',
+        Items => sub {
+          my $number = shift;
+          return 'Film' if $number eq '1';
+          return 'Filmy' if $number =~ /(?<!1)[2-4]$/;
+          return 'Filmů';
+        },
         NewItem => 'Nový film',
     
     
@@ -53,7 +58,7 @@
         Number => 'Počet médií',
         Rating => 'Hodnocení',
         Format => 'Medium',
-        Identifier => 'Identifier',
+        Identifier => 'Identifikátor',
         Url => 'Web',
         Audio => 'Zvuk',
         Video => 'Video formát',

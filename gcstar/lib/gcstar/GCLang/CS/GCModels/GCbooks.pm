@@ -32,7 +32,12 @@
     our %lang = (
     
         CollectionDescription => 'Sbírka knih',
-        Items => 'Knihy',
+        Items => sub {
+          my $number = shift;
+          return 'Kniha' if $number eq '1';
+          return 'Knihy' if $number =~ /(?<!1)[2-4]$/;
+          return 'Knih';
+        },
         NewItem => 'Nová kniha',
     
         Isbn => 'ISBN',
