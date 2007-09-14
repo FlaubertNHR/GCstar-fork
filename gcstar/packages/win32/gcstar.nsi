@@ -3,7 +3,7 @@
 
 ; Helper defines
 !define PRODUCT_NAME "GCstar"
-!define PRODUCT_VERSION "1.2.0.beta3"
+!define PRODUCT_VERSION "1.2.1"
 !define PRODUCT_PUBLISHER "Tian"
 !define PRODUCT_WEB_SITE "http://www.gcstar.org/"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\${PRODUCT_NAME}"
