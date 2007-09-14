@@ -178,7 +178,7 @@ Adolfo González : Programmer',
         'AboutLicense' => 'Distributed under the terms of the GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',
-        'AboutTranslation' => 'Terjemahan bahasa Ingrris oleh Tian dan Jason Day',
+        'AboutTranslation' => 'Terjemahan bahasa Ingrris oleh Yuda Nugrahadi',
         'AboutDesign' => 'Logo dan desain web oleh le Spektre',
 
         'ToolbarRandom' => 'Malam ini',
