@@ -827,7 +827,11 @@ use locale;
         if ($refresh)
         {
             $self->refresh(0, $splash);
-            $self->enhanceAllPictures;
+            Glib::Timeout->add(1000,
+                               \&enhanceAllPictures,
+                               $self);
+            
+            #$self->enhanceAllPictures;
         }
         $self->{initializing} = 0;
     }
@@ -884,13 +888,14 @@ use locale;
         my $i = 1;
         foreach (@{$self->{enhanceInformation}})
         {
-            Glib::Timeout->add($i * 30,
+            Glib::Timeout->add(0 + ($i * 50),
                                \&enhancePicture,
                                $_);
               
             $i++;
         }
         $self->{enhanced} = 1;
+        return 0;
     }
 
     sub enhancePicture
@@ -901,6 +906,10 @@ use locale;
         my $self = $data->[0];
         my $pixbuf = $self->createPixbuf($data->[2], $data->[3], 1);
         $eventBox->child->set_from_pixbuf($pixbuf);
+
+        # TODO
+        # 2eme partie du test est censé vérifier que c'est bien affiché...
+
         if (($self->{current} == $self->{idxToDisplayed}->{$eventBox->{idx}})
          && ($self->{itemsArray}->[$data->[4]]->{displayed}))
         {
