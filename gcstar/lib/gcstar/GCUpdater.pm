@@ -63,7 +63,7 @@ my $INDEX_FILE = 'list.php';
         my ($self, $file) = @_;
         
         return 1 if $self->{toBeUpdated}->{all};
-        foreach ('plugins', 'import', 'export', 'lang', 'models')
+        foreach ('plugins', 'import', 'export', 'lang', 'models', 'extract')
         {
             return 1 if ($self->{toBeUpdated}->{$_}) && ($file =~ /$_/i);
         }
