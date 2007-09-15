@@ -579,6 +579,7 @@ use strict;
                 $widget->signal_connect('activate' => sub {
                     $self->setExpanderLabel($widget, 0);
                 });
+                $widget->set_expanded(1) if $_->{expanded} eq 'true';
                 push @{$self->{expanders}}, $widget;
                 $box = new Gtk2::VBox(0,0);
                 $box->set_border_width($self->{halfMargin});
