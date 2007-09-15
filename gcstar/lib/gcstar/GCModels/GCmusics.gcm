@@ -6,7 +6,7 @@ name="GCmusics">
 
 	<options>
 		<defaults>
-			<image>no.png"</image>
+			<image>no.png</image>
 		</defaults>
 		<fields>
 			<cover>cover</cover>
