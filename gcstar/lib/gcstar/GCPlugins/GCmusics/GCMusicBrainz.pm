@@ -166,6 +166,12 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         return "UTF-8";
     }
 
+    sub convertCharset
+    {
+        my ($self, $value) = @_;
+        return $value;
+    }
+
     sub getNotConverted
     {
         my $self = shift;
