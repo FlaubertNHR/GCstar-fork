@@ -257,20 +257,32 @@ name="GCboardgames">
 						</item>
 					</item>
 					<item type="box" expand="true">
-						<item type="expander" title="Category" collapsed="%category%" expanded="true" width="400">
-							<item type="value" for="category"/>
-						</item>
-						<item type="expander" title="Mechanics" collapsed="%mechanics%" width="400">
-							<item type="value" for="mechanics"/>
-						</item>
-						<item type="expander" title="ExpandedBy" collapsed="%expandedby%" width="400">
-							<item type="value" for="expandedby"/>
-						</item>
 						<item type="label" for="description"/>
 						<item type="value" for="description" expand="true"/>
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
+					<item type="box" expand="true">
+						<item type="expander" title="Category" collapsed="%category%">
+							<item type="value" for="category"/>
+						</item>
+						<item type="expander" title="Mechanics" collapsed="%mechanics%">
+							<item type="value" for="mechanics"/>
+						</item>
+						<item type="expander" title="ExpandedBy" collapsed="%expandedby%" expanded="true">
+							<item type="value" for="expandedby" />
+						</item>
+					        <item type="table" rows="3" cols="2" expand="true">
+					 		<item type="label" label="Photos" row="0" col="0" colspan="2"/>
+							<item type="value" for="photo1" row="1" col="0" expand="true"  height="150"/>
+							<item type="value" for="photo2" row="1" col="1" expand="true"  height="150"/>
+							<item type="value" for="photo3" row="2" col="0" expand="true"  height="150"/>
+							<item type="value" for="photo4" row="2" col="1" expand="true"  height="150"/>
+						</item>
+					</item>
+
+                                </item>
+				<item type="tab" value="personal" title="Personal">
 					<item type="table" rows="4" cols="4">
 						<item type="label" for="rating" row="0" col="0"/>
 						<item type="value" for="rating" row="0" col="1"/>
@@ -282,14 +294,9 @@ name="GCboardgames">
 						<item type="value" for="condition" row="3" col="1"/>
 						<item type="value" for="completecontents" row="3" col="2" colspan="2"/>
 					</item>
-					<item type="table" rows="5" cols="2" expand="true">
-						<item type="label" label="Photos" row="0" col="0" colspan="2"/>
-						<item type="value" for="photo1" row="1" col="0" width="200" height="150"/>
-						<item type="value" for="photo2" row="1" col="1" width="200" height="150"/>
-						<item type="value" for="photo3" row="2" col="0" width="200" height="150"/>
-						<item type="value" for="photo4" row="2" col="1" width="200" height="150"/>
-						<item type="label" for="comments" row="3" col="0" colspan="2"/>
-						<item type="value" for="comments" row="4" col="0" colspan="2" expand="true"/>
+					<item type="table" rows="2" cols="2" expand="true">
+						<item type="label" for="comments" row="0" col="0" colspan="2"/>
+						<item type="value" for="comments" row="1" col="0" colspan="2" expand="true"/>
 					</item>
 				</item>
 				<item type="tab" value="lending" title="PanelLending">
