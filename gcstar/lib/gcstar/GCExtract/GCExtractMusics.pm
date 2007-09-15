@@ -49,7 +49,7 @@ use GCExtract;
     sub resetTracks
     {
         my $self = shift;
-        $self->{tracks} = {};
+        $self->{tracks} = [];
         $self->{totalTime} = 0;
         $self->{currentTrack} = 0;
         $self->{firstTrack} = '';
@@ -62,9 +62,7 @@ use GCExtract;
         $self->{totalTime} += $time;
         $number = $self->{currentTrack} if !defined $number;
         push @{$self->{tracks}},
-            {
-                col => [$number, $title, $self->secondsToString($time)]
-            };
+            [$number, $title, $self->secondsToString($time)];
     }
 
     sub getTracks
