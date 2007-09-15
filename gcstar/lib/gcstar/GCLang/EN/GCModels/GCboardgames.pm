@@ -70,6 +70,7 @@
 
         General => 'General',
         Details => 'Details',
+        Personal => 'Personal',
         Information => 'Information',
 
         FilterRatingSelect => 'Rating At _Least...',
