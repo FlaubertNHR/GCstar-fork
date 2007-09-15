@@ -233,7 +233,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideSynopsis} = 1 if ($origtext =~ m/Synopsis:|Plot Summary:|Plot Outline:/);
                 $self->{insideOtherTitles} = 1 if ($origtext =~ m/Also Known As:/);
                 $self->{insideTime} = 1 if $origtext =~ m/Runtime:/;
-                $self->{insideNat} = 1 if $origtext =~ m/Country:/;            
+                $self->{insideNat} = 1 if $origtext =~ m/Country:/;
+            }
         }
     }
 
@@ -271,6 +272,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         
         if (!$self->{parsingList})
         {
+            $html =~ s|<a href="synopsis">[^<]*</a>||gi;
             $html =~ s|<a href="/name/.*?">([^<]*)</a>|$1|gi;
             #$html =~ s|<a href="/Sections/.*?">([^<]*)</a>|$1|gi;
         }

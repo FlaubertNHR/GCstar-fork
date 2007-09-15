@@ -907,17 +907,13 @@ use locale;
         my $pixbuf = $self->createPixbuf($data->[2], $data->[3], 1);
         $eventBox->child->set_from_pixbuf($pixbuf);
 
-        # TODO
-        # 2eme partie du test est censé vérifier que c'est bien affiché...
-
-        if (($self->{current} == $self->{idxToDisplayed}->{$eventBox->{idx}})
-         && ($self->{itemsArray}->[$data->[4]]->{displayed}))
+        #if ($self->{current} == $data->[4])
+        if ($eventBox->{selected})
         {
             $self->clearPrevious;
             $self->{previousPixbuf} = $pixbuf;
-            $self->select($eventBox->{idx}, 1);
+            $self->select($self->{displayedToIdx}->{$self->{current}}, 1);
         }
-        
         return 0;
     }
     
@@ -1295,6 +1291,7 @@ use locale;
             if (! $self->{withImage}) && $self->{boxes}->[$previous];
         $self->{boxes}->[$previous]->child->set_from_pixbuf($self->{previousPixbuf})
             if $self->{previousPixbuf} && $self->{boxes}->[$previous]->child;
+        $self->{boxes}->[$previous]->{selected} = 0;
         $self->clearPrevious;
     }
 
@@ -1314,7 +1311,8 @@ use locale;
         my @boxes = @{$self->{boxes}};
 
         return $displayed if ! scalar(@boxes);
-        return $displayed if ($displayed eq $self->{current}) && (!$init);
+        #return $displayed if ($displayed eq $self->{current}) && (!$init);
+        return $displayed if ($boxes[$displayed]->{selected}) && (!$init);
         $self->restorePrevious;
 
         my $previous = $self->{current};
@@ -1322,16 +1320,18 @@ use locale;
         
         if (! $self->{withImage})
         {
-            $boxes[$self->{current}]->modify_bg('normal', $self->{activeBg});
+            $boxes[$displayed]->modify_bg('normal', $self->{activeBg});
         
         }
-        my $pixbuf = $boxes[$self->{current}]->child->get_pixbuf;
+        my $pixbuf = $boxes[$displayed]->child->get_pixbuf;
         $self->clearPrevious;
         $self->{previousPixbuf} = $pixbuf->copy;
         
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
 
-        $boxes[$self->{current}]->child->set_from_pixbuf($pixbuf);
+        $boxes[$displayed]->child->set_from_pixbuf($pixbuf);
+        $boxes[$previous]->{selected} = 0;
+        $boxes[$displayed]->{selected} = 1;
         $self->grab_focus;
         
         $self->{previous} = $previous;

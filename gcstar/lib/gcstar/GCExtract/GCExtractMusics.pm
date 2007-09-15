@@ -85,7 +85,7 @@ use GCExtract;
 
     sub getM3UInfo
     {
-        my ($self, $file) = shift;
+        my ($self) = @_;
         my $file = $self->{file};
         my $info = {};
         while (<$file>)
@@ -111,7 +111,7 @@ use GCExtract;
 
     sub getPLSInfo
     {
-        my ($self, $file) = shift;
+        my ($self) = @_;
         my $file = $self->{file};
         my $info = {};
         my @tracks;

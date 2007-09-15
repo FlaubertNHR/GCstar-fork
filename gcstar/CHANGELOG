@@ -7,17 +7,26 @@
 			Board Game Geek (EN)
 			  provided by Zombiepig
 
+--------------------------------------------------------------------
+
+1.2.2
+
 	* Bug fixed in some plugins:
+		IMDb (Movies - EN)
 		MusicBrainz (Music - EN)
 
 	* Bugs fixed with extraction of information from playlist for
 	  music collections.
+
+	* Bug fixed when filtering soon after startup a collection
+	  displayed in picture mode.
 	  
+	* In picture mode, if modification on an item changed its
+	  place in the list, it was not selected after clicking on
+	  it.
+
 	* When updating GCstar, the extract plugins are also updated
 	  if required.
-
-	* expanded="true" could be added to expanders in .gcm files so
-	  they will be expanded by default.
 
 --------------------------------------------------------------------
 

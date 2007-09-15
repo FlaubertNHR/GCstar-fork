@@ -1,3 +1,38 @@
+1.3.0
+
+	* Collections de jeux de plateaux ajoutée grâce à
+	  Zombiepig.
+
+	* Nouveaux modules pour récupérer des informations depuis des
+	  sites web :
+		Jeux de plateaux :
+			Board Game Geek (EN)
+			  fourni Zombiepig
+
+--------------------------------------------------------------------
+
+1.2.2
+
+	* Problème corrigé dans certains modules de recherche:
+		IMDb (Films - EN)
+		MusicBrainz (Musique - EN)
+
+	* Problème corrigé avec l'extraction des informations depuis
+	  une liste de lecture pour les collections de musique.
+
+	* Problème corrigé lorsqu'un filtrage était utilisé peu de
+	  temps après le démarrage sur une collection affichée en
+	  mode image.
+
+	* En mode image, si les modifications d'un élément changeait
+	  sa place dans la liste, il n'était pas sélectionné après que
+	  l'on ait cliqué dessus.
+
+	* Lors de mises à jour de GCstar, les modules d'extraction
+	  sont aussi mis à jour.
+
+--------------------------------------------------------------------
+
 1.2.1
 
 	* Nouveaux modules pour récupérer les informations depuis
