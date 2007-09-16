@@ -2632,24 +2632,51 @@ use strict;
         $self->{label} = new Gtk2::Label;
         $self->{label}->set_alignment(0,0.5);
         $self->{description} = new Gtk2::Label;
-        $self->{description}->set_ellipsize('end');
         $self->{description}->set_alignment(0,0);
-        $self->{description}->set_justify('left');
-        $self->{description}->set_line_wrap(1);
         $self->{description}->set_line_wrap_mode('word');
         $self->{hbox}->pack_start($self->{label}, 0, 0, 0);
         $self->{hbox}->pack_start($self->{description}, 1, 1, 0);
         $self->set_label_widget($self->{hbox});
-        $self->signal_connect('size-allocate' => sub {
-            $self->{description}->set_size_request($self->allocation->width 
-                                                 - $self->{label}->allocation->width
-                                                 - ( 4 * $GCUtils::margin)
-                                                 , -1);
-            return 0;
-        });
+        $self->{signalHandler} = undef;
         return $self;
     }
-    
+
+    sub setMode
+    {
+        my ($self, $mode) = @_;
+        if ($mode eq 'asis')
+        {
+            $self->{description}->set_ellipsize('none');
+            $self->{description}->set_line_wrap(0);
+            if ($self->{signalHandler})
+            {
+                $self->signal_handler_disconnect($self->{signalHandler});
+                $self->{signalHandler} = undef;
+                $self->{description}->set_size_request(-1, -1);
+            }
+        }
+        else
+        {
+            $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
+                $self->{description}->set_size_request($self->allocation->width 
+                                                     - $self->{label}->allocation->width
+                                                     - ( 4 * $GCUtils::margin)
+                                                     , -1);
+                return 0;
+            });
+            if ($mode eq 'wrap')
+            {
+                $self->{description}->set_ellipsize('none');
+                $self->{description}->set_line_wrap(1);
+            }
+            else
+            {
+                $self->{description}->set_ellipsize('end');
+                $self->{description}->set_line_wrap(0);
+            }
+        }
+    }
+
     sub setValue
     {
         my ($self, $label, $description) = @_;

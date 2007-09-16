@@ -155,6 +155,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 history          => "none|none|none|none|none",
                 useRelativePaths => 0,
                 useTitleForPics  => 1,
+                expandersMode    => 'cut',
             ); 
         }; # if
 
@@ -451,6 +452,9 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->toolbarPosition(0) if ! $self->{options}->exists('toolbarPosition');
         $self->{toolbarPositionOption}->setValue($self->{options}->toolbarPosition);
 
+        $self->{options}->expandersMode('cut') if ! $self->{options}->exists('expandersMode');
+        $self->{expandersMode}->setValue($self->{options}->expandersMode);
+
         $self->{options}->view(0) if ! $self->{options}->exists('view');
         $self->{viewOption}->setValue($self->{options}->view);
        
@@ -530,12 +534,13 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             $self->{options}->proxy('');
         }
 
-            $self->{options}->lang($self->{langOption}->getValue);
+        $self->{options}->lang($self->{langOption}->getValue);
         $self->{options}->style($self->{styleOption}->getValue);
         $self->{model}->{preferences}->layout($self->{layoutOption}->getValue);
         $self->{options}->panelStyle($self->{panelStyleOption}->getValue);
         $self->{options}->toolbar($self->{toolbarOption}->getValue);
         $self->{options}->toolbarPosition($self->{toolbarPositionOption}->getValue);
+        $self->{options}->expandersMode($self->{expandersMode}->getValue);
 
         my $currentView = $self->{options}->view;
         $self->{options}->view($self->{viewOption}->getValue);
@@ -658,6 +663,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             $self->{toolbarOption}->hide_all;
             $self->{labelToolbarPosition}->hide_all;
             $self->{toolbarPositionOption}->hide_all;
+            $self->{labelExpandersMode}->hide_all;
+            $self->{expandersMode}->hide_all;
             $self->{status}->hide_all;
             # Pictures
 #            $self->{labelImagesGroup}->hide_all;
@@ -840,7 +847,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         ##################
         # Display options
         ##################
-        my $tableDisplay = new Gtk2::Table(9, 7, 0);
+        my $tableDisplay = new Gtk2::Table(10, 7, 0);
         $tableDisplay->set_row_spacings($GCUtils::halfMargin);
         $tableDisplay->set_col_spacings($GCUtils::margin);
         $tableDisplay->set_border_width($GCUtils::margin);
@@ -934,21 +941,32 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tableDisplay->attach($self->{labelToolbarPosition}, 4, 5, 3, 4, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{toolbarPositionOption}, 5, 6, 3, 4, ['fill'], 'fill', 30, 0);
 
+        $self->{labelExpandersMode} = new GCLabel($parent->{lang}->{OptionsExpandersMode});
+        $self->{expandersMode} = new GCMenuList;
+        my %expandersModes = %{$parent->{lang}->{OptionsExpandersModes}};
+        my @ExpandersModeValues = map {{value => $_, displayed => $expandersModes{$_}}}
+                                (sort keys %expandersModes);
+        $self->{expandersMode}->setValues(\@ExpandersModeValues);
+
+        $tableDisplay->attach($self->{labelExpandersMode}, 2, 3, 4, 5, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($self->{expandersMode}, 3, 4, 4, 5, 'fill', 'fill', 0, 0);
+
+
         $self->{status} = new Gtk2::CheckButton($parent->{lang}->{OptionsStatus});
         $self->{status}->set_active($options->status);
-        $tableDisplay->attach($self->{status}, 2, 6, 4, 5, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($self->{status}, 2, 6, 5, 6, 'fill', 'fill', 0, 0);
 
 
         my $labelDisplayArticlesGroup = new GCHeaderLabel($parent->{lang}->{OptionsDisplayArticlesGroup});
-        $tableDisplay->attach($labelDisplayArticlesGroup, 0, 6, 6, 7, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($labelDisplayArticlesGroup, 0, 6, 7, 8, 'fill', 'fill', 0, 0);
 
         $self->{transform} = new Gtk2::CheckButton($parent->{lang}->{OptionsTransform});
-        $tableDisplay->attach($self->{transform}, 2, 6, 7, 8, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($self->{transform}, 2, 6, 8, 9, 'fill', 'fill', 0, 0);
         my $labelArticles = new GCLabel($parent->{lang}->{OptionsArticles});
-        $tableDisplay->attach($labelArticles, 2, 4, 8, 9, 'fill', 'fill', 0, 0); 
+        $tableDisplay->attach($labelArticles, 2, 4, 9, 10, 'fill', 'fill', 0, 0); 
 		$self->{articles} = new Gtk2::Entry;
 		$self->{articles}->set_width_chars(10);
-        $tableDisplay->attach($self->{articles}, 5, 7, 8, 9, ['expand', 'fill'], 'fill', 5, 0);
+        $tableDisplay->attach($self->{articles}, 5, 7, 9, 10, ['expand', 'fill'], 'fill', 5, 0);
         $options->articles('le,la,les,l,un,une,des,a,the') if (! $options->exists('articles'));
 
         my $vboxDisplay = new Gtk2::VBox(0,0);

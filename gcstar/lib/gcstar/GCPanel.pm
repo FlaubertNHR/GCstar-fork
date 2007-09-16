@@ -82,7 +82,15 @@ use strict;
     {
         my ($self, $style) = @_;
     }    
-    
+
+
+    sub setExpandersMode
+    {
+        my ($self, $mode) = @_;
+        $_->setMode($mode)
+            foreach (@{$self->{expanders}});
+    }
+
     sub createContent
     {
         my ($self, $model) = @_;
@@ -575,6 +583,7 @@ use strict;
             elsif ($_->{type} eq 'expander')
             {
                 $widget = new GCExpander($self->{model}->getDisplayedText($_->{title}));
+                $widget->setMode($self->{parent}->{options}->expandersMode);
                 $widget->{originalLabel} = $self->{model}->getDisplayedText($_->{title});
                 $widget->{collapsedTemplate} = $_->{collapsed};
                 $self->setExpanderLabel($widget, 1);

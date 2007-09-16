@@ -1414,6 +1414,7 @@ use Gtk2;
         my $toolbar = $self->{options}->toolbar;
         my $toolbarPosition = $self->{options}->toolbarPosition;
         my $prevImages = $self->getImagesDir;
+        my $expandersMode = $self->{options}->expandersMode;
 
         $self->{itemsView}->savePreferences($self->{model}->{preferences})
             if $self->{itemsView};
@@ -1430,11 +1431,14 @@ use Gtk2;
 
         $self->checkTransform
             if ($self->{options}->articles ne $articles) || ($self->{options}->transform != $transform);
-            
+
         $self->changePanel
             if ($self->{model}->{preferences}->layout ne $layout)
             || ($self->{options}->panelStyle ne $panelStyle);
-            
+
+        $self->{panel}->setExpandersMode($self->{options}->expandersMode)
+            if $expandersMode ne $self->{options}->expandersMode;
+    
         $self->checkDisplayed
             if ($self->{options}->status ne $status) || ($self->{options}->toolbar ne $toolbar);
 
@@ -2610,6 +2614,7 @@ use Gtk2;
         {
             $self->{panel} = new GCReadOnlyPanel($self, $self->{options}, $panelInfo);
         }
+        $self->{panel}->setExpandersMode($self->{options}->expandersMode);
         $self->{panel}->show_all;
     }
 
