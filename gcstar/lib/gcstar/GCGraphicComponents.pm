@@ -2616,6 +2616,59 @@ use strict;
 }
 
 {
+    package GCExpander;
+    
+    @GCExpander::ISA = ('Gtk2::Expander', 'GCGraphicComponent');
+    
+    sub new
+    {
+        my ($proto, $label) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = $class->SUPER::new($label);
+
+        bless ($self, $class);
+        $self->{hbox} = new Gtk2::HBox(0,0);
+        $self->{label} = new Gtk2::Label;
+        $self->{label}->set_alignment(0,0.5);
+        $self->{description} = new Gtk2::Label;
+        $self->{description}->set_ellipsize('end');
+        $self->{description}->set_alignment(0,0);
+        $self->{description}->set_justify('left');
+        $self->{description}->set_line_wrap(1);
+        $self->{description}->set_line_wrap_mode('word');
+        $self->{hbox}->pack_start($self->{label}, 0, 0, 0);
+        $self->{hbox}->pack_start($self->{description}, 1, 1, 0);
+        $self->set_label_widget($self->{hbox});
+        $self->signal_connect('size-allocate' => sub {
+            $self->{description}->set_size_request($self->allocation->width 
+                                                 - $self->{label}->allocation->width
+                                                 - ( 4 * $GCUtils::margin)
+                                                 , -1);
+            return 0;
+        });
+        return $self;
+    }
+    
+    sub setValue
+    {
+        my ($self, $label, $description) = @_;
+
+        $self->{label}->set_label($label);
+        if ($description)
+        {
+            $self->{description}->set_label($description);
+            $self->{description}->show;
+        }
+        else
+        {
+            $self->{description}->set_label('');
+            $self->{description}->hide;
+        }
+    }
+}
+
+{
     package GCFieldSelector;
     @GCFieldSelector::ISA = ('GCMenuList');
 

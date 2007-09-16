@@ -190,7 +190,7 @@ use strict;
                 $parentsToHide{$_}->hide;
                 $parentsToHide{$_}->{realParent}->hide
                     if ($parentsToHide{$_}->{realParent})
-                    && ($parentsToHide{$_}->{realParent}->isa('Gtk2::Expander'));
+                    && ($parentsToHide{$_}->{realParent}->isa('GCExpander'));
             }
         }
         
@@ -303,12 +303,14 @@ use strict;
         if ($expander->{collapsedTemplate}
         && ($expander->get_expanded xor $init))
         {
-            $expander->set_label($expander->{originalLabel}.$self->{parent}->{lang}->{Separator}.
-                                 $self->formatLabel($expander->{collapsedTemplate}));
+            #$expander->setValue($expander->{originalLabel}.$self->{parent}->{lang}->{Separator}.
+            #                    $self->formatLabel($expander->{collapsedTemplate}));
+            $expander->setValue($expander->{originalLabel}.$self->{parent}->{lang}->{Separator},
+                                $self->formatLabel($expander->{collapsedTemplate}));
         }
         else
         {
-            $expander->set_label($expander->{originalLabel});
+            $expander->setValue($expander->{originalLabel});
         }
     }
     
@@ -572,7 +574,7 @@ use strict;
             }
             elsif ($_->{type} eq 'expander')
             {
-                $widget = new Gtk2::Expander($self->{model}->getDisplayedText($_->{title}));
+                $widget = new GCExpander($self->{model}->getDisplayedText($_->{title}));
                 $widget->{originalLabel} = $self->{model}->getDisplayedText($_->{title});
                 $widget->{collapsedTemplate} = $_->{collapsed};
                 $self->setExpanderLabel($widget, 1);
