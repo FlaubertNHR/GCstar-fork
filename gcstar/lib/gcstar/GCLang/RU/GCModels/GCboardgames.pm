@@ -57,6 +57,7 @@
         LastPlayed => 'Last played',
         CompleteContents => 'Complete contents',
         Condition => 'Condition',
+        Photos => 'Photos',
         Photo1 => 'First picture',
         Photo2 => 'Second picture',
         Photo3 => 'Third picture',
