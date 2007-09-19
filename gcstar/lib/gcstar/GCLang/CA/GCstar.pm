@@ -522,6 +522,7 @@ http://le-spektre.org',
         'AdvancedSearchTypeAnd' => 'Elements que compleixen amb tots els criteris',
         'AdvancedSearchTypeOr' => 'Elements que compleixen al menys amb un criteri',
         'AdvancedSearchCriteria' => 'Criteri',
+        'AdvancedSearchAnyField' => 'Any field',
 
         'BugReportSubject' => 'Informe d\'error generat per GCstar',
         'BugReportVersion' => 'Versió',

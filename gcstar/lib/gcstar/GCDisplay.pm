@@ -25,8 +25,6 @@ package GCDisplay;
 use strict;
 use GCUtils;
 
-my $firstYear = 1895;
-
 {
     package GCFilterSearch;
 
@@ -237,39 +235,85 @@ my $firstYear = 1895;
         $self->{model} = $model;
     }
 
-    sub testAnd
-    {
-        my ($self, $info) = @_;
-        return 1 if $self->{cleared};
-        foreach my $field(keys %{$self->{info}})
-        {
-            my $value = $info->{$field};
-            foreach my $filter(@{$self->{info}->{$field}})
-            {
-                if ($filter->{preprocess})
-                {
-                    my $preProcess = 'GCPreProcess::'.$filter->{preprocess};
-                    eval {
-                        no strict qw/refs/;
-                        $value = $preProcess->($value);
-                    };
-                }
-                return 0 if $filter
-                       && ! $filter->{comp}->($value, $filter->{value});
-            }
-        }
-        return 1;
-    }
+#    sub testAnd
+#    {
+#        my ($self, $info) = @_;
+#        return 1 if $self->{cleared};
+#        foreach my $field(keys %{$self->{info}})
+#        {
+#            my $value = $info->{$field};
+#            foreach my $filter(@{$self->{info}->{$field}})
+#            {
+#                if ($filter->{preprocess})
+#                {
+#                    my $preProcess = 'GCPreProcess::'.$filter->{preprocess};
+#                    eval {
+#                        no strict qw/refs/;
+#                        $value = $preProcess->($value);
+#                    };
+#                }
+#                return 0 if $filter
+#                       && ! $filter->{comp}->($value, $filter->{value});
+#            }
+#        }
+#        return 1;
+#    }
 
-    sub testOr
+#     sub testOr
+#     {
+#         my ($self, $info) = @_;
+#         return 1 if $self->{cleared};
+#         foreach my $field(keys %{$self->{info}})
+#         {
+#             my $value = $info->{$field};
+#             foreach my $filter(@{$self->{info}->{$field}})
+#             {
+#                 if ($filter->{preprocess})
+#                 {
+#                     my $preProcess = 'GCPreProcess::'.$filter->{preprocess};
+#                     eval {
+#                         no strict qw/refs/;
+#                         $value = $preProcess->($value);
+#                     };
+#                 }
+#                 return 1 if $filter
+#                          && $filter->{comp}->($value, $filter->{value});
+#             }
+#         }
+#         return 0;
+#     }
+
+    sub test
     {
         my ($self, $info) = @_;
         return 1 if $self->{cleared};
+        my $testAnd = $self->{mode} eq 'and';
         foreach my $field(keys %{$self->{info}})
         {
-            my $value = $info->{$field};
+            my $value = '';
+            if ($field eq $GCFieldSelector::anyFieldValue)
+            {
+                # We concatenate all of the values here to perform the
+                # the test on all of the fields in one shot
+                foreach my $key(keys %$info)
+                {
+                    if (ref($info->{$key}) eq 'ARRAY')
+                    {
+                        $value .= GCPreProcess::otherList($info->{$key});
+                    }
+                    else
+                    {
+                        $value .= $info->{$key};
+                    }
+                }
+            }
+            else
+            {
+                $value = $info->{$field};
+            }
             foreach my $filter(@{$self->{info}->{$field}})
             {
+                next if !$filter;
                 if ($filter->{preprocess})
                 {
                     my $preProcess = 'GCPreProcess::'.$filter->{preprocess};
@@ -278,19 +322,26 @@ my $firstYear = 1895;
                         $value = $preProcess->($value);
                     };
                 }
-                return 1 if $filter
-                         && $filter->{comp}->($value, $filter->{value});
+                if ($testAnd)
+                {
+                    return 0 if ! $filter->{comp}->($value, $filter->{value});
+                }
+                else
+                {
+                    return 1 if $filter->{comp}->($value, $filter->{value});
+                }
             }
         }
-        return 0;
+        return $testAnd;
     }
 
     sub setMode
     {
         my ($self, $mode) = @_;
         $mode ||= 'and';
-        *test = \&testAnd if $mode eq 'and';
-        *test = \&testOr if $mode eq 'or';
+        #*test = \&testAnd if $mode eq 'and';
+        #*test = \&testOr if $mode eq 'or';
+        $self->{mode} = $mode;
     }
     
     sub isEmpty
@@ -579,7 +630,7 @@ use Gtk2;
     {
         my $self = shift;
         $self->{layoutTable}->resize($self->{nbFields} + 1, 3);
-        my $field = new GCFieldSelector(0, $self->{model});
+        my $field = new GCFieldSelector(0, $self->{model}, 0, 1);
         push @{$self->{fields}}, $field;
         $self->{layoutTable}->attach($field, 0, 1, $self->{nbFields}, $self->{nbFields}+1,
                                      ['expand', 'fill'], 'fill', 0, 0);

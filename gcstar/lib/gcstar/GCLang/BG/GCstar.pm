@@ -521,6 +521,7 @@ http://le-spektre.org',
         'AdvancedSearchTypeAnd' => 'Items matching all criteria',
         'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
         'AdvancedSearchCriteria' => 'Criteria',
+        'AdvancedSearchAnyField' => 'Any field',
 
         'BugReportSubject' => 'Bug report generated from GCstar',
         'BugReportVersion' => 'Version',

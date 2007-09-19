@@ -519,6 +519,7 @@ http://le-spektre.org',
         'AdvancedSearchTypeAnd' => 'Artiklarna matchade alla kriterier',
         'AdvancedSearchTypeOr' => 'Artiklarna matchade åtminstone ett kriterium',
         'AdvancedSearchCriteria' => 'Kriterium',
+        'AdvancedSearchAnyField' => 'Any field',
  
         'BugReportSubject' => 'Felrapport genererad från GCstar',
         'BugReportVersion' => 'Version',

@@ -520,6 +520,7 @@ http://le-spektre.org',
         'AdvancedSearchTypeAnd' => 'Elemente, die alle Kriterien erfüllen',
         'AdvancedSearchTypeOr' => 'Elemente, die mindestens ein Kriterium erfüllen',
         'AdvancedSearchCriteria' => 'Suchkriterium',
+        'AdvancedSearchAnyField' => 'Any field',
 
         'BugReportSubject' => 'Bug report generated from GCstar',
         'BugReportVersion' => 'Version',

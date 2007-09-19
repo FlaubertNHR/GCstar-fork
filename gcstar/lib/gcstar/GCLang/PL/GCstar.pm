@@ -521,6 +521,7 @@ http://le-spektre.org',
         'AdvancedSearchTypeAnd' => 'Pozycje spełniające wszystkie warunki',
         'AdvancedSearchTypeOr' => 'Pozycje spełniające co najmniej jeden z warunków',
         'AdvancedSearchCriteria' => 'Warunki',
+        'AdvancedSearchAnyField' => 'Any field',
 
         'BugReportSubject' => 'Zgłoszenie błędu wygenerowane z programu GCstar',
         'BugReportVersion' => 'Wersja',

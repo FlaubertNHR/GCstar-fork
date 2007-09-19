@@ -542,6 +542,7 @@ hali83@cec.sy',
         'AdvancedSearchTypeAnd' => 'مطابقة كل المعايير',
         'AdvancedSearchTypeOr' => 'مطايقة معيار واحد على الأقل',
         'AdvancedSearchCriteria' => 'المعيار',
+        'AdvancedSearchAnyField' => 'Any field',
  
         'BugReportSubject' => 'Bug report generated from GCstar',
         'BugReportVersion' => 'Version',

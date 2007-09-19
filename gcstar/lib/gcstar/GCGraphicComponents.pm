@@ -2699,15 +2699,18 @@ use strict;
     package GCFieldSelector;
     @GCFieldSelector::ISA = ('GCMenuList');
 
+    our $anyFieldValue = 'GCAnyField';
+
     sub new
     {
         # $advancedFilter: Should we remove some fields that could not be used for grouping
-        my ($proto, $withImages, $model, $advancedFilter) = @_;
+        my ($proto, $withImages, $model, $advancedFilter, $withAnyField) = @_;
         my $class = ref($proto) || $proto;
         my $self = $class->SUPER::new;
         bless($self, $class);
         $self->{withImages} = $withImages;
         $self->{advancedFilter} = $advancedFilter;
+        $self->{withAnyField} = $withAnyField;
         $self->setModel($model) if $model;
         return $self;
      }
@@ -2717,6 +2720,8 @@ use strict;
         my ($self, $model) = @_;
         
         my @values = ({value => '', displayed => ''});
+        push @values, ({value => $anyFieldValue, displayed => $model->getDisplayedText('AdvancedSearchAnyField')})
+            if ($self->{withAnyField});
         foreach (@{$model->{fieldsNames}})
         {
             next if ($model->{fieldsInfo}->{$_}->{type} eq 'image') && (!$self->{withImages});

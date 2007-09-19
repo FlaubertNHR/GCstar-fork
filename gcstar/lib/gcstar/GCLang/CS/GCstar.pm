@@ -520,6 +520,7 @@ http://le-spektre.org',
         'AdvancedSearchTypeAnd' => 'Položky odpovídají všem podmínkám',
         'AdvancedSearchTypeOr' => 'Položky odpovídají alespoň jedné podmínce',
         'AdvancedSearchCriteria' => 'Podmínky',
+        'AdvancedSearchAnyField' => 'Any field',
 
         'BugReportSubject' => 'Zpráva o chybě generovaná z GCstar',
         'BugReportVersion' => 'Verze',

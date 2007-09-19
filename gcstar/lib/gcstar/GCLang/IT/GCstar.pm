@@ -527,6 +527,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'AdvancedSearchTypeAnd' => 'Articoli soddisfacenti tutti i criteri (AND)',
         'AdvancedSearchTypeOr' => 'Articoli soddisfacenti almeno un criterio (OR)',
         'AdvancedSearchCriteria' => 'Criteri',
+        'AdvancedSearchAnyField' => 'Any field',
 
         'BugReportSubject' => 'Bug report generated from GCstar',
         'BugReportVersion' => 'Version',
