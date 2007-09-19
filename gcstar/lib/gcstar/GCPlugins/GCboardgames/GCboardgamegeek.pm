@@ -124,7 +124,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             {
 		$self->{insideImages} = 1;
             }      
-            elsif (($tagname eq "div") && ($attr->{id} eq "editdesc")) 
+            elsif (($tagname eq "div") && ($attr->{id} eq "module_2")) 
             {
 		$self->{insideDescription} = 1;
             }             
@@ -199,6 +199,19 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                     $self->{insidePublisher} = 1;
                 }
             }
+            if ($self->{insideDescription})
+            {
+                if ($tagname eq "br")
+                {
+                    # neatens up the description a little by starting new line on br tags
+                    $self->{curInfo}->{description} .= "\n";
+                }
+                elsif ($tagname eq "li")
+                {
+                    # basic formatting of lists
+                    $self->{curInfo}->{description} .= " - ";
+                }
+            }
         }
     }
 
@@ -263,11 +276,27 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         if ($tagname eq "div")
         {
             $self->{insideDescription} = 0;
+            # remove spaces from start and end of description
+            $self->{curInfo}->{description} =~ s/^\s+//;
+            $self->{curInfo}->{description} =~ s/\s+$//;
         }
-        if (($tagname eq "p") && ($self->{insideDescription}))
+        if ($self->{insideDescription})
         {
-            # neatens up the description a little by placing blank lines between paragraphs
-            $self->{curInfo}->{description} .= "\n\n";
+            if (($tagname eq "p") || ($tagname eq "h1") || ($tagname eq "h2") || ($tagname eq "h3") || ($tagname eq "h4")) 
+            {
+                # neatens up the description a little by placing blank lines between paragraphs
+                $self->{curInfo}->{description} .= "\n\n";
+            }
+            elsif ($tagname eq "li")
+            {
+                # put new line at end of li elements
+                $self->{curInfo}->{description} .= "\n";      
+            }
+            elsif (($tagname eq "ul") || ($tagname eq "ol"))
+            {
+                # put blank line after ul, ol elements
+                $self->{curInfo}->{description} .= "\n";      
+            }
         }
     }
 
@@ -275,12 +304,15 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     {
         my ($self, $origtext) = @_;
 
-        return if length($origtext) < 2;
+        return if ((length($origtext) < 2) && ($origtext ne " ") && (! $self->{insideDescription}));
         
         $origtext =~ s/&#34;/"/g;
         $origtext =~ s/&#179;/3/g;
         $origtext =~ s/&#[0-9]*;//g;
         $origtext =~ s/\n//g;
+        $origtext =~ s/^\s{2,//;
+
+
 
         return if ($self->{parsingEnded});
         
@@ -376,7 +408,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                 $self->{curInfo}->{expandedby} .= $self->capWord($origtext).',';
                 $self->{insideExpansion} = 0;
             }
-            elsif ($self->{insideDescription})
+            if ($self->{insideDescription})
             {
                 $self->{curInfo}->{description} .= $origtext;
             }

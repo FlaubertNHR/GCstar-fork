@@ -30,12 +30,17 @@ name="GCboardgames">
 			<value displayed="Average">2</value>
 			<value displayed="Poor">1</value>
 		</values>
+		<values id="completecontents">
+			<value displayed="CompleteNo">0</value>
+			<value displayed="CompleteYes">1</value>
+		</values>
 	</options>
 
 	
 	<groups>
 		<group id="info" label="General"/>
 		<group id="details" label="Details"/>
+		<group id="personal" label="Personal"/>
 	</groups>
 
 	<random>
@@ -53,6 +58,12 @@ name="GCboardgames">
 				type="short text"
 				label="Name"
 				init="NewItem"
+				group="info"
+				imported="true"/>
+		<field value="original"
+				type="short text"
+				label="Original"
+				init=""
 				group="info"
 				imported="true"/>
 		<field value="boxpic"
@@ -113,19 +124,19 @@ name="GCboardgames">
 				type="single list"
 				label="Category"
 				init=""
-				group="info"
+				group="details"
 				imported="true"/>
 		<field value="mechanics"
 				type="single list"
 				label="Mechanics"
 				init=""
-				group="info"
+				group="details"
 				imported="true"/>
 		<field value="expandedby"
 				type="single list"
 				label="ExpandedBy"
 				init=""
-				group="info"
+				group="details"
 				imported="true"/>
 		<field value="expansionfor"
 				type="short text"
@@ -147,32 +158,33 @@ name="GCboardgames">
 				min="0"
 				max="10"
 				step="0.1"
-				group="details"
+				group="personal"
 				imported="false"/>
 		<field value="added"
 				type="date"
 				label="PanelAdded"
 				init="current"
-				group="details"
+				group="personal"
 				imported="false"/>
 		<field value="lastplayed"
 				type="date"
 				label="LastPlayed"
 				init=""
-				group="details"
+				group="personal"
 				imported="false"/>
 		<field value="completecontents"
 				type="yesno"
 				label="CompleteContents"
 				init="1"
-				group="details"
+				notnull="true"
+				group="personal"
 				imported="false"/>
 		<field value="condition"
 				type="options"
 				label="Condition"
 				values="condition"
 				init="3"
-				group="details"
+				group="personal"
 				imported="false"/>
 		<field value="photo1"
 				type="image"
@@ -206,7 +218,7 @@ name="GCboardgames">
 				type="long text"
 				label="Comments"
 				init=""
-				group="details"
+				group="personal"
 				imported="false"/>
 	</fields>
 
@@ -232,6 +244,10 @@ name="GCboardgames">
 			</item>
 			<item type="notebook" expand="true">
 				<item type="tab" value="info" title="General">
+					<item type="line">
+						<item type="label" for="original"/>
+						<item type="value" for="original" expand="true"/>
+					</item>
 					<item type="line">
 						<item type="box">
 							<item type="value" for="boxpic" width="200" height="200"/>
@@ -321,7 +337,91 @@ name="GCboardgames">
 				<item type="special" for="deleteButton" expand="true"/>
 			</item>
 		</panel>
-		<panel name="readonly" label="PanelReadOnly" editable="false" />
+		<panel name="readonly" label="PanelReadOnly" editable="false">
+			<item type="table" rows="2" cols="2">
+				<item type="value" for="name" style="header" row="0" col="0" colspan="2" expand="true"/>
+				<item type="value" for="original" style="subheader" row="1" col="0" colspan="2" expand="true"/>
+			</item>
+			<item type="line">
+				<item type="box">
+					<item type="value" for="boxpic" width="200" height="200"/>
+				</item>
+				<item type="box" width="6"/>
+				<item type="table" title="Information" rows="8" cols="5" expand="true">
+					<item type="label" for="released" row="0" col="0"/>
+					<item type="value" for="released" row="0" col="1" expand="true"/>
+					<item type="label" for="designedby" row="1" col="0"/>
+					<item type="value" for="designedby" row="1" col="1" expand="true"/>
+					<item type="label" for="publishedby" row="2" col="0"/>
+					<item type="value" for="publishedby" row="2" col="1" expand="true"/>
+					<item type="label" for="players" row="3" col="0"/>
+					<item type="value" for="players" row="3" col="1" expand="true"/>
+					<item type="label" for="playingtime" row="4" col="0"/>
+					<item type="value" for="playingtime" row="4" col="1" expand="true"/>
+					<item type="label" for="suggestedage" row="5" col="0"/>
+					<item type="value" for="suggestedage" row="5" col="1" expand="true"/>
+					<item type="label" for="othernames" row="6" col="0"/>
+					<item type="value" for="othernames" row="6" col="1" expand="true"/>
+					<item type="label" for="expansionfor" row="7" col="0"/>
+					<item type="value" for="expansionfor" row="7" col="1" expand="true"/>
+				</item>
+			</item>
+			<item type="box" expand="true">
+				<item type="label" for="description"/>
+				<item type="value" for="description" expand="true"/>
+			</item>
+			<item type="expander" title="Details">
+			        <item type="table" rows="3" cols="2" expand="true">
+					<item type="label" for="category" row="0" col="0" />
+					<item type="value" for="category" row="0" col="1" flat="true" expand="true" />
+					<item type="label" for="mechanics" row="1" col="0" />
+					<item type="value" for="mechanics" row="1" col="1" flat="true" expand="true" />
+					<item type="value" for="expandedby" row="2" col="0" colspan="2"/>
+				</item>
+			</item>
+			<item type="expander" title="Personal">
+				<item type="table" rows="4" cols="3" expand="true">
+					<item type="label" for="rating" row="0" col="0"/>
+					<item type="value" for="rating" row="0" col="1" expand="true" colspan="2"/>
+					<item type="label" for="lastplayed" row="1" col="0"/>
+					<item type="value" for="lastplayed" row="1" col="1" expand="true" colspan="2"/>
+					<item type="label" for="added" row="2" col="0"/>
+					<item type="value" for="added" row="2" col="1" expand="true" colspan="2"/>
+					<item type="label" for="condition" row="3" col="0"/>
+					<item type="value" for="condition" row="3" col="1" expand="true"/>
+					<item type="value" for="completecontents" row="3" col="2" expand="true" nomargin="true" values="completecontents"/>
+				</item>
+				<item type="table" rows="2" cols="2" expand="true">
+					<item type="label" for="comments" row="0" col="0" colspan="2"/>
+					<item type="value" for="comments" row="1" col="0" colspan="2" expand="true"/>
+				</item>
+			</item>
+			<item type="expander" title="PanelLending">
+				<item type="table" rows="4" cols="2" expand="true">
+					<item type="label" for="borrower" row="0" col="0"/>
+					<item type="value" for="borrower" row="0" col="1" expand="true"/>
+					<item type="label" for="lendDate" row="1" col="0"/>
+					<item type="value" for="lendDate" row="1" col="1" expand="true"/>
+					<item type="line" row="2" col="0" colspan="2" height="12" expand="true"/>
+					<item type="line"  row="3" col="0" colspan="2" expand="true">
+						<item type="box" width="50" style="page"/>
+						<item type="value" for="borrowings" expand="true"/>
+						<item type="box" width="50" style="page"/>
+					</item>
+				</item>
+			</item>
+			<item type="expander" title="Photos">
+			        <item type="table" rows="3" cols="2" expand="true">
+			 		<item type="label" label="Photos" row="0" col="0" colspan="2"/>
+					<item type="value" for="photo1" row="1" col="0" expand="true"  height="150"/>
+					<item type="value" for="photo2" row="1" col="1" expand="true"  height="150"/>
+					<item type="value" for="photo3" row="2" col="0" expand="true"  height="150"/>
+					<item type="value" for="photo4" row="2" col="1" expand="true"  height="150"/>
+				</item>
+			</item>
+
+
+		</panel>
 	</panels>
 
 </collection>

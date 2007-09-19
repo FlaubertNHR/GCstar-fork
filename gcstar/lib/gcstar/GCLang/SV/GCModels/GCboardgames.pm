@@ -39,6 +39,7 @@
     
         Id => 'Id',
         Name => 'Name',
+        Original => 'Original name',
         Box => 'Box picture',
         DesignedBy => 'Designed by',
         PublishedBy => 'Published by',
@@ -68,6 +69,9 @@
         Good => 'Good',
         Average => 'Average',
         Poor => 'Poor',
+
+        CompleteYes => 'Complete contents',
+        CompleteNo => 'Missing pieces',
 
         General => 'General',
         Details => 'Details',

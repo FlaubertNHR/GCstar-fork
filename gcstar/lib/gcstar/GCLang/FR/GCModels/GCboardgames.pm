@@ -39,6 +39,7 @@
     
         Id => 'Id',
         Name => 'Nom',
+        Original => 'Nom original',
         Box => 'Image de la boîte',
         DesignedBy => 'Créé par',
         PublishedBy => 'Distribué par',
@@ -68,6 +69,9 @@
         Good => 'Bon',
         Average => 'Moyen',
         Poor => 'Mauvais',
+
+        CompleteYes => 'Contenu complet',
+        CompleteNo => 'Pièces manquantes',
 
         General => 'Général',
         Details => 'Détails',
