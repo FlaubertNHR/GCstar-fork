@@ -142,6 +142,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 searchStop       => 1,
                 alwaysOriginal   => 0,
                 proxy            => "",
+                cookieJar        => "",
                 borrowers        => "",
                 emails           => "",
                 view             => 0,
@@ -431,6 +432,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{status}->set_active($self->{options}->status);
         $self->{proxycb}->set_active($self->{options}->proxy);
         $self->{proxyurl}->set_text($self->{options}->proxy);
+        $self->{cookieJarcb}->set_active($self->{options}->cookieJar);
+        $self->{cookieJarPath}->setValue($self->{options}->cookieJar);
         $self->{transform}->set_active($self->{options}->transform);
         $self->{articles}->set_text($self->{options}->articles);
 
@@ -488,6 +491,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 
         $self->{proxyurl}->set_editable(0) if ! $self->{proxycb}->get_active;
         $self->{proxyurl}->set_editable(1) if $self->{proxycb}->get_active;
+        $self->{cookieJarPath}->lock(1) if ! $self->{cookieJarcb}->get_active;
+        $self->{cookieJarPath}->lock(0) if $self->{cookieJarcb}->get_active;
 
         $self->{historysize}->set_value($self->{options}->historysize);
 
@@ -525,13 +530,22 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->transform(($self->{transform}->get_active) ? 1 : 0);
         $self->{options}->articles($self->{articles}->get_text);
 
-            if ($self->{proxycb}->get_active)
+        if ($self->{proxycb}->get_active)
         {
             $self->{options}->proxy($self->{proxyurl}->get_text);
         }
         else
         {
             $self->{options}->proxy('');
+        }
+
+        if ($self->{cookieJarcb}->get_active)
+        {
+            $self->{options}->cookieJar($self->{cookieJarPath}->getValue);
+        }
+        else
+        {
+            $self->{options}->cookieJar('');
         }
 
         $self->{options}->lang($self->{langOption}->getValue);
@@ -679,6 +693,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             # Internet access
             $self->{proxycb}->hide_all;
             $self->{proxyurl}->hide_all;
+            $self->{cookieJarcb}->hide_all;
+            $self->{cookieJarPath}->hide_all;
             $self->{mailerLabel}->hide_all;
             $self->{mailerOption}->hide_all;
             $self->{hboxSMTP}->hide_all;
@@ -1039,7 +1055,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         ###################
         # Internet options
         ###################
-        my $tableInternet = new Gtk2::Table(10, 5, 0);
+        my $tableInternet = new Gtk2::Table(11, 5, 0);
         $tableInternet->set_row_spacings($GCUtils::halfMargin);
         $tableInternet->set_col_spacings($GCUtils::margin);
         $tableInternet->set_border_width($GCUtils::margin);
@@ -1092,16 +1108,35 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tableInternet->attach($self->{proxycb}, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{proxyurl}, 3, 4, 6, 7, 'fill', 'shrink', 0, 0);
         
+        $self->{cookieJarcb} = new Gtk2::CheckButton($parent->{lang}->{OptionsCookieJar});
+        $self->{cookieJarcb}->set_active($options->cookieJar);
+        $self->{cookieJarcb}->signal_connect('clicked' => sub {
+            if ($self->{cookieJarcb}->get_active)
+            {
+                $self->{cookieJarPath}->lock(0);
+            }
+            else
+            {
+                $self->{cookieJarPath}->lock(1);
+            }
+        });
+        $tableInternet->attach($self->{cookieJarcb}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
+        $self->{cookieJarPath} = new GCFile($self,
+                                     $self->{parent}->{lang}->{OptionsCookieJar},
+                                     'open',
+                                     0 );
+        $tableInternet->attach($self->{cookieJarPath}, 3, 4, 7, 8, 'fill', 'fill', 0, 0);
+
         my $labelFrom = new GCLabel($self->{parent}->{lang}->{OptionsFrom});
         $self->{from} = new Gtk2::Entry;
-        $tableInternet->attach($labelFrom, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
-        $tableInternet->attach($self->{from}, 3, 4, 7, 8, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($labelFrom, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{from}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
 
         $self->{mailerLabel} = new GCLabel($parent->{lang}->{OptionsMailer});
         $self->{mailerOption} = new GCMenuList;
         $self->initMailerOption;
-        $tableInternet->attach($self->{mailerLabel}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
-        $tableInternet->attach($self->{mailerOption}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{mailerLabel}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{mailerOption}, 3, 4, 9, 10, 'fill', 'fill', 0, 0);
         
         $self->{hboxSMTP} = new Gtk2::HBox(0,0);
         my $SMTPLabel = new GCLabel($parent->{lang}->{OptionsSMTP});
@@ -1110,7 +1145,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{smtp}->set_width_chars(20);
         $self->{hboxSMTP}->pack_start($SMTPLabel,0,0,0);
         $self->{hboxSMTP}->pack_start($self->{smtp},0,0,5);
-        $tableInternet->attach($self->{hboxSMTP}, 4, 5, 8, 9, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{hboxSMTP}, 4, 5, 9, 10, 'fill', 'fill', 0, 0);
 
         $self->{mailerOption}->signal_connect('changed' => sub {
             if ('SMTP' eq $self->{mailerOption}->getValue)
@@ -1126,7 +1161,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $mailersButton = new GCButton($parent->{lang}->{OptionsConfigureMailers});
         $self->{hboxMua} = new Gtk2::HBox(0,0);
         $self->{hboxMua}->pack_start($mailersButton,0,0,0);
-        $tableInternet->attach($self->{hboxMua}, 2, 4, 9, 10, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{hboxMua}, 2, 4, 10, 11, 'fill', 'fill', 0, 0);
         $mailersButton->signal_connect('clicked' => sub {
             my $dialog = $self->{parent}->getDialog('MailPrograms');
             $self->initMailerOption if $dialog->show;

@@ -29,6 +29,7 @@ use utf8;
     package GCPluginParser;
     use base qw(HTML::Parser);
     use LWP::Simple qw($ua);
+    use HTTP::Cookies::Netscape;
     use URI::Escape;
     use HTML::Entities;
     use Encode;
@@ -67,6 +68,7 @@ use utf8;
         my $self = shift;
         
         $self->checkProxy;
+        $self->checkCookieJar;
          
         $self->{itemIdx} = -1;
         $self->{isInfo} = 0;
@@ -269,6 +271,18 @@ use utf8;
         #$self->{ua}->proxy(['http'], $self->{proxy});
     }
     
+    sub setCookieJar
+    {
+        my ($self, $cookieJar) = @_;
+        $self->{cookieJar} = $cookieJar;  
+    }
+
+    sub checkCookieJar
+    {
+        my $self = shift;
+        $ua->cookie_jar(HTTP::Cookies::Netscape->new(
+          'file' => "$self->{cookieJar}"));
+    }
 }
 
 1;

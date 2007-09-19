@@ -129,7 +129,8 @@ sub loadAllPlugins
                 {
                     # Here we create the plugin
                     my $plugin = $pluginsMap{$info->{model}}->{$info->{name}};
-                    $plugin->setProxy($info->{proxy});        
+                    $plugin->setProxy($info->{proxy});
+                    $plugin->setCookieJar($info->{cookieJar});
                     $plugin->{type} = $info->{type};
                     $plugin->{urlField} = $info->{urlField};
 
@@ -1005,6 +1006,8 @@ sub loadAllPlugins
             (my $tmpFile = tmpnam) .= $suffix;
             my $browser = LWP::UserAgent->new;
             $browser->proxy(['http'], $self->{parent}->{options}->proxy);
+            $browser->cookie_jar(HTTP::Cookies::Netscape->new(
+                'file' => "$self->{parent}->{options}->cookieJar"));
             $browser->agent($self->{parent}->{agent});
             $browser->get($location, ':content_file' => $tmpFile);
             $self->window->set_cursor(Gtk2::Gdk::Cursor->new('left_ptr'));

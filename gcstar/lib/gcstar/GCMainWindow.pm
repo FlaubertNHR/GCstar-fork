@@ -279,6 +279,7 @@ use Gtk2;
         if (! $self->{options}->searchStop)
         {
             $plugin->setProxy($self->{options}->proxy);
+            $plugin->setCookieJar($self->{options}->cookieJar);
     
             $plugin->{title} = $query;
             $plugin->{type} = 'load';
@@ -295,6 +296,7 @@ use Gtk2;
                             name => $plugin->getName,
                             model => $self->{model}->getName,
                             proxy => $self->{options}->proxy,
+                            cookieJar => $self->{options}->cookieJar,
                             query => $query,
                             field => $searchField,
                             type  => 'load',
@@ -669,6 +671,8 @@ use Gtk2;
             $self->setWaitCursor($self->{lang}->{StatusGetImage});
             my $browser = LWP::UserAgent->new;
             $browser->proxy(['http'], $self->{options}->proxy);
+            $browser->cookie_jar( HTTP::Cookies::Netscape->new(
+                'file' => $self->{options}->cookieJar ));
             $browser->agent($self->{agent});
     
             $browser->get($pictureUrl, ':content_file' => $picture);
@@ -2775,6 +2779,12 @@ use Gtk2;
 		$self->{plugin}->setProxy($self->{options}->proxy) if ($self->{plugin});
     }
     
+    sub checkCookieJar
+    {
+        my $self= shift;
+        $self->{plugin}->setCookieJar($self->{options}->cookieJar) if ($self->{plugin});
+     }
+
     sub checkPlugin
     {
         my $self = shift;
@@ -2782,6 +2792,7 @@ use Gtk2;
         $self->{plugin} = $self->{model}->getPlugin($self->{model}->{preferences}->plugin);
 
         $self->checkProxy;
+        $self->checkCookieJar;
     }
     
     sub checkBorrowers
