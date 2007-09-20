@@ -1,12 +1,9 @@
 [Desktop Entry]
 Encoding=UTF-8
 Name=GCstar
-Comment=Movie Collection Catalog
-Comment[en]=Movie Catalog
-Comment[es]=Catálogo de Películas
-Comment[fr]=Catalogue de Films
-Comment[it]=Catalogo di Film
-Comment[de]=Filmdatenbank
+Comment=Personal Collections Manager
+Comment[en]=Personal Collections Manager
+Comment[fr]=Gestionnaire de Collections Personnelles
 Exec=gcstar
 Icon=/usr/share/pixmaps/gcstar.png
 Terminal=false
