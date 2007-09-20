@@ -235,54 +235,6 @@ use GCUtils;
         $self->{model} = $model;
     }
 
-#    sub testAnd
-#    {
-#        my ($self, $info) = @_;
-#        return 1 if $self->{cleared};
-#        foreach my $field(keys %{$self->{info}})
-#        {
-#            my $value = $info->{$field};
-#            foreach my $filter(@{$self->{info}->{$field}})
-#            {
-#                if ($filter->{preprocess})
-#                {
-#                    my $preProcess = 'GCPreProcess::'.$filter->{preprocess};
-#                    eval {
-#                        no strict qw/refs/;
-#                        $value = $preProcess->($value);
-#                    };
-#                }
-#                return 0 if $filter
-#                       && ! $filter->{comp}->($value, $filter->{value});
-#            }
-#        }
-#        return 1;
-#    }
-
-#     sub testOr
-#     {
-#         my ($self, $info) = @_;
-#         return 1 if $self->{cleared};
-#         foreach my $field(keys %{$self->{info}})
-#         {
-#             my $value = $info->{$field};
-#             foreach my $filter(@{$self->{info}->{$field}})
-#             {
-#                 if ($filter->{preprocess})
-#                 {
-#                     my $preProcess = 'GCPreProcess::'.$filter->{preprocess};
-#                     eval {
-#                         no strict qw/refs/;
-#                         $value = $preProcess->($value);
-#                     };
-#                 }
-#                 return 1 if $filter
-#                          && $filter->{comp}->($value, $filter->{value});
-#             }
-#         }
-#         return 0;
-#     }
-
     sub test
     {
         my ($self, $info) = @_;
