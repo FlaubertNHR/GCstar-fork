@@ -1255,6 +1255,8 @@ use strict;
         elsif ($info->{type} eq 'date')
         {
             $widget = new GCDate($self, $self->{lang});
+            $widget->setFormat($self->{parent}->{options}->dateFormat)
+                if $self->{parent}->{options}->dateFormat;
         }
         elsif ($info->{type} eq 'formatted')
         {

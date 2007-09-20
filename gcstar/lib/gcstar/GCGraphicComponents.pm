@@ -713,10 +713,10 @@ use strict;
         my $self = shift;
         $self->{dialog} = new GCDateSelectionDialog($self->{mainParent})
             if ! $self->{dialog};
-        $self->{dialog}->date($self->{entry}->get_text);
+        $self->{dialog}->date($self->getValue);
         if ($self->{dialog}->show)
         {
-            $self->{entry}->set_text($self->{dialog}->date);
+            $self->setValue($self->{dialog}->date);
         }
         $self->{parent}->showMe;
     }
@@ -731,7 +731,7 @@ use strict;
         $self->{parent} = $parent;
         $self->getMainParent;
         $self->{reverseDate} = $reverseDate;
-        $self->{entry} = Gtk2::Entry->new_with_max_length(10);
+        $self->{entry} = Gtk2::Entry->new; #_with_max_length(10);
         $self->{entry}->set_width_chars(12);
         $self->{button} = new Gtk2::Button($lang->{PanelDateSelect});
         $self->{button}->signal_connect('clicked' => sub {
@@ -739,8 +739,17 @@ use strict;
         });
         $self->pack_start($self->{entry}, 1, 1, 0);
         $self->pack_start($self->{button}, 0, 0, 0);
-
+        
+        $self->{format} = '%d/%m/%Y';
         return $self;
+    }
+
+    sub setFormat
+    {
+        my ($self, $format) = @_;
+        my $current = $self->getValue;
+        $self->{format} = $format;
+        $self->setValue($current);
     }
 
     sub activateStateTracking
@@ -771,7 +780,7 @@ use strict;
     sub getValue
     {
         my $self = shift;
-        my $value = $self->{entry}->get_text;
+        my $value = GCUtils::strToTime($self->{entry}->get_text, $self->{format});
         return GCPreProcess::reverseDate($value) if $self->{reverseDate};
         return $value;
     }
@@ -785,6 +794,7 @@ use strict;
             $text = $self->getCurrentDate;
             $self->{hasChanged} = 1;
         }
+        $text = GCUtils::timeToStr($text, $self->{format});
         $self->{entry}->set_text($text);
     }
     

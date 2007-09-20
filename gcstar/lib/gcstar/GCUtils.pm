@@ -428,4 +428,65 @@ sub getDisplayedImage
     return GCUtils::pathToUnix($displayedImage);
 }
 
+use POSIX qw/strftime/;
+sub timeToStr
+{
+    my ($date, $format) = @_;
+    my @array=split("/", $date);
+    return $date if $#array != 2;
+    return strftime($format, 0, 0, 0, $array[0], $array[1]-1, $array[2]-1900);
+}
+
+sub TimePieceStrToTime
+{
+    my ($date, $format) = @_;
+    my $str;
+    eval {
+        my $t = Time::Piece->strptime($date, $format);
+        $str = sprintf('%02d/%02d/%4d', $t->mday, $t->mon, $t->year);
+    };
+    if ($@)
+    {
+        return $date;
+    }
+    return $str;
+}
+
+sub DateTimeFormatStrToTime
+{
+    my ($date, $format) = @_;
+    my $str;
+    eval {
+        my $dt = strptime($format, $date);
+        $str = sprintf('%02d/%02d/%4d', $dt->day, $dt->month, $dt->year);
+    };
+    if ($@)
+    {
+        return $date;
+    }
+    return $str;
+}
+
+BEGIN {
+    eval 'use Time::Piece';
+    if (!$@)
+    {
+        *strToTime = \&TimePieceStrToTime;
+    }
+    else
+    {
+        eval 'use DateTime::Format::Strptime qw/strptime/';
+        if (!$@)
+        {
+            *strToTime = \&DateTimeFormatStrToTime;
+        }
+        else
+        {
+            *strToTime = sub {return $_[0]};
+        }
+    }
+}
+
+
+
 1;
