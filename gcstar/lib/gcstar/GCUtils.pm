@@ -457,8 +457,12 @@ sub DateTimeFormatStrToTime
     my ($date, $format) = @_;
     my $str;
     eval {
-        my $dt = strptime($format, $date);
-        $str = sprintf('%02d/%02d/%4d', $dt->day, $dt->month, $dt->year);
+        my $dt = new DateTime::Format::Strptime(
+                                pattern     => $format,
+                                locale      => $ENV{LANG});
+        my $dt2 = $dt->parse_datetime($date);
+        $dt->pattern('%d/%m/%Y');
+        $str = $dt->format_datetime($dt2);
     };
     if ($@)
     {
@@ -468,19 +472,19 @@ sub DateTimeFormatStrToTime
 }
 
 BEGIN {
-    eval 'use Time::Piece';
+    eval 'use DateTime::Format::Strptime qw/strptime/';
     if (!$@)
     {
-        *strToTime = \&TimePieceStrToTime;
+        *strToTime = \&DateTimeFormatStrToTime;
     }
     else
     {
-        eval 'use DateTime::Format::Strptime qw/strptime/';
+        eval 'use Time::Piece';
         if (!$@)
         {
-            *strToTime = \&DateTimeFormatStrToTime;
+            *strToTime = \&TimePieceStrToTime;
         }
-        else
+        else        
         {
             *strToTime = sub {return $_[0]};
         }
