@@ -9,6 +9,16 @@
 			Board Game Geek (EN)
 			  fourni Zombiepig
 
+	* Une nouvelle option permet de choisir ce qui doit être fait
+	  quand un texte replié est trop long.
+
+	* Lors d'une recherche avancée, il est possible de choisir de
+	  faire une recherche sur tous les champs.
+
+	* Il est possible d'indiquer un fichier contenant des cookies
+	  qui seront utilisés par les modules de téléchargement
+	  d'informations qui en ont besoin.
+
 --------------------------------------------------------------------
 
 1.2.2

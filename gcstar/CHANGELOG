@@ -7,6 +7,15 @@
 			Board Game Geek (EN)
 			  provided by Zombiepig
 
+	* A new option let users select what should be done when text
+	  in expanders is too long.
+
+	* When using advanced searches, users could select to search in
+	  all of the fields for given text.
+
+	* It's possible to define a cookie jar that will be used by the
+	  fetch plugins who need it.
+
 --------------------------------------------------------------------
 
 1.2.2
