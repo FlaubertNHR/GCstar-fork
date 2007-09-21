@@ -112,10 +112,6 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             {
 		$self->{insideMechanics} = 1;
             }
-            elsif (($tagname eq "span") && ($attr->{id} eq "editaltname")) 
-            {
-		$self->{insideAltName} = 1;
-            }
             elsif (($tagname eq "div") && ($attr->{id} eq "module_1")) 
             {
 		$self->{insideInfo} = 1;
@@ -127,11 +123,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             elsif (($tagname eq "div") && ($attr->{id} eq "module_2")) 
             {
 		$self->{insideDescription} = 1;
-            }             
-            elsif (($tagname eq "div") && ($self->{insideAltName}) )
-            {
-		$self->{insideAlt} = 1;
-            }   
+            }              
             elsif ($tagname eq "img")
             {
                 if ($self->{insideImages})
@@ -254,13 +246,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         {
             $self->{insideCategories} = 0;
             $self->{insideMechanics} = 0;
-            if ($self->{insideAltName})
-            {
-                $self->{insideAltName} = 0;
-                $self->{curInfo}->{othernames} =~ s/^(, )//;
-                $self->{curInfo}->{othernames} =~ s/(, )$//;
-            }
-            elsif ($self->{insideDesigners})
+            if ($self->{insideDesigners})
             {
                 $self->{insideDesigners} = 0;
                 $self->{curInfo}->{designedby} =~ s/^(, )//;
@@ -392,11 +378,6 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             {
                 $self->{curInfo}->{mechanics} .= $self->capWord($origtext).',';
                 $self->{insideMechanic} = 0;
-            }
-            elsif ($self->{insideAlt})
-            {
-                $self->{curInfo}->{othernames} .= $self->capWord($origtext).', ';
-                $self->{insideAlt} = 0;
             }
             elsif ($self->{insideExpands})
             {

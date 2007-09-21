@@ -46,7 +46,6 @@
         Players => 'Number of players',
         PlayingTime => 'Playing time',
         SuggestedAge => 'Suggested age',
-        OtherNames => 'Other names',
         Released => 'Released',
         Description => 'Description',
         Category => 'Category',

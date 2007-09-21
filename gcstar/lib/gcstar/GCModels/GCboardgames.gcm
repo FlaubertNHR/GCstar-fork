@@ -102,12 +102,6 @@ name="GCboardgames">
 				init=""
 				group="info"
 				imported="true"/>
-		<field value="othernames"
-				type="short text"
-				label="OtherNames"
-				init=""
-				group="info"
-				imported="true"/>
 		<field value="released"
 				type="short text"
 				label="Released"
@@ -253,23 +247,21 @@ name="GCboardgames">
 							<item type="value" for="boxpic" width="200" height="200"/>
 						</item>
 						<item type="box" width="6"/>
-						<item type="table" title="Information" rows="8" cols="5">
-							<item type="label" for="released" row="0" col="0"/>
-							<item type="value" for="released" row="0" col="1"/>
-							<item type="label" for="designedby" row="1" col="0"/>
-							<item type="value" for="designedby" row="1" col="1"/>
-							<item type="label" for="publishedby" row="2" col="0"/>
-							<item type="value" for="publishedby" row="2" col="1"/>
-							<item type="label" for="players" row="3" col="0"/>
-							<item type="value" for="players" row="3" col="1"/>
-							<item type="label" for="playingtime" row="4" col="0"/>
-							<item type="value" for="playingtime" row="4" col="1"/>
-							<item type="label" for="suggestedage" row="5" col="0"/>
-							<item type="value" for="suggestedage" row="5" col="1"/>
-							<item type="label" for="othernames" row="6" col="0"/>
-							<item type="value" for="othernames" row="6" col="1"/>
-							<item type="label" for="expansionfor" row="7" col="0"/>
-							<item type="value" for="expansionfor" row="7" col="1"/>
+						<item type="table" title="Information" rows="7" cols="5">
+							<item type="label" for="players" row="0" col="0"/>
+							<item type="value" for="players" row="0" col="1"/>
+							<item type="label" for="playingtime" row="1" col="0"/>
+							<item type="value" for="playingtime" row="1" col="1"/>
+							<item type="label" for="suggestedage" row="2" col="0"/>
+							<item type="value" for="suggestedage" row="2" col="1"/>
+							<item type="label" for="expansionfor" row="3" col="0"/>
+							<item type="value" for="expansionfor" row="3" col="1"/>
+							<item type="label" for="designedby" row="4" col="0"/>
+							<item type="value" for="designedby" row="4" col="1"/>
+							<item type="label" for="publishedby" row="5" col="0"/>
+							<item type="value" for="publishedby" row="5" col="1"/>
+							<item type="label" for="released" row="6" col="0"/>
+							<item type="value" for="released" row="6" col="1"/>
 						</item>
 					</item>
 					<item type="box" expand="true">
@@ -347,23 +339,22 @@ name="GCboardgames">
 					<item type="value" for="boxpic" width="200" height="200"/>
 				</item>
 				<item type="box" width="6"/>
-				<item type="table" title="Information" rows="8" cols="5" expand="true">
-					<item type="label" for="released" row="0" col="0"/>
-					<item type="value" for="released" row="0" col="1" expand="true"/>
-					<item type="label" for="designedby" row="1" col="0"/>
-					<item type="value" for="designedby" row="1" col="1" expand="true"/>
-					<item type="label" for="publishedby" row="2" col="0"/>
-					<item type="value" for="publishedby" row="2" col="1" expand="true"/>
-					<item type="label" for="players" row="3" col="0"/>
-					<item type="value" for="players" row="3" col="1" expand="true"/>
-					<item type="label" for="playingtime" row="4" col="0"/>
-					<item type="value" for="playingtime" row="4" col="1" expand="true"/>
-					<item type="label" for="suggestedage" row="5" col="0"/>
-					<item type="value" for="suggestedage" row="5" col="1" expand="true"/>
-					<item type="label" for="othernames" row="6" col="0"/>
-					<item type="value" for="othernames" row="6" col="1" expand="true"/>
-					<item type="label" for="expansionfor" row="7" col="0"/>
-					<item type="value" for="expansionfor" row="7" col="1" expand="true"/>
+				<item type="table" title="Information" rows="7" cols="5" expand="true">
+
+					<item type="label" for="players" row="0" col="0"/>
+					<item type="value" for="players" row="0" col="1" expand="true"/>
+					<item type="label" for="playingtime" row="1" col="0"/>
+					<item type="value" for="playingtime" row="1" col="1" expand="true"/>
+					<item type="label" for="suggestedage" row="2" col="0"/>
+					<item type="value" for="suggestedage" row="2" col="1" expand="true"/>
+					<item type="label" for="expansionfor" row="3" col="0"/>
+					<item type="value" for="expansionfor" row="3" col="1" expand="true"/>
+					<item type="label" for="designedby" row="4" col="0"/>
+					<item type="value" for="designedby" row="4" col="1" expand="true"/>
+					<item type="label" for="publishedby" row="5" col="0"/>
+					<item type="value" for="publishedby" row="5" col="1" expand="true"/>
+					<item type="label" for="released" row="6" col="0"/>
+					<item type="value" for="released" row="6" col="1" expand="true"/>
 				</item>
 			</item>
 			<item type="box" expand="true">
