@@ -157,6 +157,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 useRelativePaths => 0,
                 useTitleForPics  => 1,
                 expandersMode    => 'cut',
+                dateFormat       => '%d/%m/%Y',
             ); 
         }; # if
 
@@ -458,6 +459,9 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->expandersMode('cut') if ! $self->{options}->exists('expandersMode');
         $self->{expandersMode}->setValue($self->{options}->expandersMode);
 
+        $self->{dateFormat}->setValue($self->{options}->dateFormat)
+            if $self->{dateFormat};
+
         $self->{options}->view(0) if ! $self->{options}->exists('view');
         $self->{viewOption}->setValue($self->{options}->view);
        
@@ -555,7 +559,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->toolbar($self->{toolbarOption}->getValue);
         $self->{options}->toolbarPosition($self->{toolbarPositionOption}->getValue);
         $self->{options}->expandersMode($self->{expandersMode}->getValue);
-
+        $self->{options}->dateFormat($self->{dateFormat}->getValue)
+            if $self->{dateFormat};
         my $currentView = $self->{options}->view;
         $self->{options}->view($self->{viewOption}->getValue);
         
@@ -679,6 +684,11 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             $self->{toolbarPositionOption}->hide_all;
             $self->{labelExpandersMode}->hide_all;
             $self->{expandersMode}->hide_all;
+            if ($self->{dateFormat})
+            {
+                $self->{labelDateFormat}->hide_all;
+                $self->{dateFormat}->hide_all;
+            }
             $self->{status}->hide_all;
             # Pictures
 #            $self->{labelImagesGroup}->hide_all;
@@ -967,6 +977,15 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tableDisplay->attach($self->{labelExpandersMode}, 2, 3, 4, 5, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{expandersMode}, 3, 4, 4, 5, 'fill', 'fill', 0, 0);
 
+        if ($GCUtils::hasTimeConversion)
+        {
+            $self->{labelDateFormat} = new GCLabel($parent->{lang}->{OptionsDateFormat});
+            $self->{dateFormat} = new GCShortText;
+            $self->{tooltips}->set_tip($self->{dateFormat},
+                                       $parent->{lang}->{OptionsDateFormatTooltip});
+            $tableDisplay->attach($self->{labelDateFormat}, 4, 5, 4, 5, 'fill', 'fill', 0, 0);
+            $tableDisplay->attach($self->{dateFormat}, 5, 6, 4, 5, 'fill', 'fill', 0, 0);
+        }
 
         $self->{status} = new Gtk2::CheckButton($parent->{lang}->{OptionsStatus});
         $self->{status}->set_active($options->status);

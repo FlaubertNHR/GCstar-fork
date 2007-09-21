@@ -741,6 +741,7 @@ use strict;
         $self->pack_start($self->{button}, 0, 0, 0);
         
         $self->{format} = '%d/%m/%Y';
+        #$self->{format} = '%d %B %Y';
         return $self;
     }
 
@@ -780,7 +781,8 @@ use strict;
     sub getValue
     {
         my $self = shift;
-        my $value = GCUtils::strToTime($self->{entry}->get_text, $self->{format});
+        my $value = $self->{entry}->get_text;
+        $value = GCUtils::strToTime($value, $self->{format}) if $self->{format};
         return GCPreProcess::reverseDate($value) if $self->{reverseDate};
         return $value;
     }
@@ -794,7 +796,7 @@ use strict;
             $text = $self->getCurrentDate;
             $self->{hasChanged} = 1;
         }
-        $text = GCUtils::timeToStr($text, $self->{format});
+        $text = GCUtils::timeToStr($text, $self->{format}) if $self->{format};
         $self->{entry}->set_text($text);
     }
     

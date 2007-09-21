@@ -471,6 +471,7 @@ sub DateTimeFormatStrToTime
     return $str;
 }
 
+our $hasTimeConversion = 1;
 BEGIN {
     eval 'use DateTime::Format::Strptime qw/strptime/';
     if (!$@)
@@ -486,7 +487,9 @@ BEGIN {
         }
         else        
         {
+            $hasTimeConversion = 0;
             *strToTime = sub {return $_[0]};
+            *timeToStr = sub {return $_[0]};
         }
     }
 }

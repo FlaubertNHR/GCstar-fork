@@ -1419,6 +1419,7 @@ use Gtk2;
         my $toolbarPosition = $self->{options}->toolbarPosition;
         my $prevImages = $self->getImagesDir;
         my $expandersMode = $self->{options}->expandersMode;
+        my $dateFormat = $self->{options}->dateFormat;
 
         $self->{itemsView}->savePreferences($self->{model}->{preferences})
             if $self->{itemsView};
@@ -1442,6 +1443,9 @@ use Gtk2;
 
         $self->{panel}->setExpandersMode($self->{options}->expandersMode)
             if $expandersMode ne $self->{options}->expandersMode;
+    
+        $self->{panel}->setDateFormat($self->{options}->dateFormat)
+            if $dateFormat ne $self->{options}->dateFormat;
     
         $self->checkDisplayed
             if ($self->{options}->status ne $status) || ($self->{options}->toolbar ne $toolbar);

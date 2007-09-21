@@ -45,6 +45,7 @@ use strict;
         $self->{previouslyHidden} = 0;
 
         $self->{expanders} = [];
+        $self->{dateFields} = [];
         $self->{formatted} = [];
         #Stores for each fields the widgets which depends on it
         # (used for formatted and launcher)
@@ -89,6 +90,13 @@ use strict;
         my ($self, $mode) = @_;
         $_->setMode($mode)
             foreach (@{$self->{expanders}});
+    }
+
+    sub setDateFormat
+    {
+        my ($self, $format) = @_;
+        $_->setFormat($format)
+            foreach (@{$self->{dateFields}});
     }
 
     sub createContent
@@ -1257,6 +1265,7 @@ use strict;
             $widget = new GCDate($self, $self->{lang});
             $widget->setFormat($self->{parent}->{options}->dateFormat)
                 if $self->{parent}->{options}->dateFormat;
+            push @{$self->{dateFields}}, $widget;
         }
         elsif ($info->{type} eq 'formatted')
         {
