@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Movies collection',
+        CollectionDescription => 'Colecţie filme',
         Items => 'Filme',
         NewItem => 'Film nou',
     
@@ -53,7 +53,7 @@
         Number => 'Numărul',
         Rating => 'Evaluare',
         Format => 'Mediu',
-        Identifier => 'Identifier',
+        Identifier => 'Identificator',
         Url => 'Web',
         Audio => 'Audio',
         Video => 'Format video',
@@ -79,7 +79,7 @@
 
         FilterAudienceAge => 'Vârstă public',
         FilterSeenNo => '_Nevizionat',
-        FilterSeenYes => '_Already Viewed',
+        FilterSeenYes => '_Deja vizionat',
         FilterRatingSelect => 'Evaluat la cel _puţin...',
 
         ExtractSize => 'Mărime',
