@@ -1722,49 +1722,35 @@ use locale;
         foreach my $field(@tmpArray)
         {
             my $data = [$self, $colIdx];
-            if ($self->{groupItems} && ($self->{preferences}->groupedFirst))
+            if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
             {
-                if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
-                {
-                    $self->{sorter}->set_sort_func($colIdx,
-                                                   \&sortWithParentFirstNumbers,
-                                                   $data);
-                }
-                elsif ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'date')
-                {
-                    $self->{sorter}->set_sort_func($colIdx,
-                                                   \&sortWithParentFirstDate,
-                                                   $data);
-                }
-                else
-                {
-                    $self->{sorter}->set_sort_func($colIdx,
-                                                   \&sortWithParentFirst,
-                                                   $data);
-                }
+                # Small trick to convert number as follows with a letter
+                # in front of them so cmp will work as expected
+                # e.g.: 3 -> b3; 42 -> c42; 56 -> c56; 5897446 -> h5897446
+                # This could not work if your system uses a character encoding
+                # which is not contiguous as EBCDIC
+                push @$data, sub {return chr(length($_[0])+ord('a')).$_[0]};
+            }
+            elsif ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'date')
+            {
+                push @$data, \&GCPreProcess::reverseDate;
             }
             else
             {
-                if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
-                {
-                    # For this one, we could use the default one, but it seems to be
-                    # faster this way
-                    $self->{sorter}->set_sort_func($colIdx,
-                                                   \&sortNumbers,
-                                                   $data);
-                }
-                elsif ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'date')
-                {
-                    $self->{sorter}->set_sort_func($colIdx,
-                                                   \&sortDate,
-                                                   $data);
-                }
-                else
-                {
-                    $self->{sorter}->set_sort_func($colIdx,
-                                                   \&sortCaseInsensitive,
-                                                   $data);
-                }
+                #push @$data, \&uc;
+                push @$data, sub {return uc $_[0]};
+            }
+            if ($self->{groupItems} && ($self->{preferences}->groupedFirst))
+            {
+                $self->{sorter}->set_sort_func($colIdx,
+                                               \&sortWithParentFirst,
+                                               $data);
+            }
+            else
+            {
+                $self->{sorter}->set_sort_func($colIdx,
+                                               \&sortAll,
+                                               $data);
             }
             $colIdx++;
         }
@@ -1900,11 +1886,11 @@ use locale;
         return if !$self->{groupItems};
     }
 
-    sub sortCaseInsensitive
+    sub sortAll
     {
         my ($childModel, @iter, $data);
         ($childModel, $iter[0], $iter[1], $data) = @_;
-        my ($self, $colId) = @$data;
+        my ($self, $colId, $converter) = @$data;
 
         my @val;
         foreach my $i(0..1)
@@ -1912,53 +1898,21 @@ use locale;
             my $index = $childModel->get_value($iter[$i], $self->{idxColumn});
             if ($index >= 0)
             {
-                $self->{sortCache}->[$index] ||= uc($childModel->get_value($iter[$i], $colId));
+                $self->{sortCache}->[$index] ||= $converter->($childModel->get_value($iter[$i], $colId));
                 push @val, $self->{sortCache}->[$index];
             }
             else
             {
-                push @val, uc($childModel->get_value($iter[$i], $colId));
+                push @val, $converter->($childModel->get_value($iter[$i], $colId));
             }
         }
         return $val[0] cmp $val[1];
-    }
-
-    sub sortDate
-    {
-        my ($childModel, @iter, $data);
-        ($childModel, $iter[0], $iter[1], $data) = @_;
-        my ($self, $colId) = @$data;
-
-        my @val;
-        foreach my $i(0..1)
-        {
-            my $index = $childModel->get_value($iter[$i], $self->{idxColumn});
-            if ($index >= 0)
-            {
-                $self->{sortCache}->[$index] ||= GCPreProcess::reverseDate($childModel->get_value($iter[$i], $colId));
-                push @val, $self->{sortCache}->[$index];
-            }
-            else
-            {
-                push @val, GCPreProcess::reverseDate($childModel->get_value($iter[$i], $colId));
-            }
-        }
-        return $val[0] cmp $val[1];
-    }
-
-    sub sortNumbers
-    {
-        my ($childModel, $iter1, $iter2, $data) = @_;
-        my ($self, $colId) = @$data;
-        my $val1 = $childModel->get_value($iter1, $colId);
-        my $val2 = $childModel->get_value($iter2, $colId);
-        return $val1 <=> $val2;
     }
 
     sub sortWithParentFirst
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
-        my ($self, $colId) = @$data;
+        my ($self, $colId, $converter) = @$data;
         
         my $hasChildren1 = $childModel->iter_has_child($iter1);
         my $hasChildren2 = $childModel->iter_has_child($iter2);
@@ -1973,78 +1927,19 @@ use locale;
             {
                 # FIXME If we don't copy the value first, it will crash on win32 systems
                 # with an iterator not matching model
-                my $val1 = uc($childModel->get_value($iter1, $colId));
-                my $val2 = uc($childModel->get_value($iter2, $colId));
+                my $val1 = $converter->($childModel->get_value($iter1, $colId));
+                my $val2 = $converter->($childModel->get_value($iter2, $colId));
                 return $val1 cmp $val2;
             }
             else
             {
-                $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, $colId));
-                $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, $colId));
+                $self->{sortCache}->[$idx1] ||= $converter->($childModel->get_value($iter1, $colId));
+                $self->{sortCache}->[$idx2] ||= $converter->($childModel->get_value($iter2, $colId));
                 return $self->{sortCache}->[$idx1]
                        cmp
                        $self->{sortCache}->[$idx2];
             }
 
-        }
-        else
-        {
-            return ($hasChildren1 ? -1 : 1);
-        }
-    }
-
-    sub sortWithParentFirstDate
-    {
-        my ($childModel, $iter1, $iter2, $data) = @_;
-        my ($self, $colId) = @$data;
-        my $hasChildren1 = $childModel->iter_has_child($iter1);
-        my $hasChildren2 = $childModel->iter_has_child($iter2);
-
-        if ($hasChildren1 == $hasChildren2)
-        {
-            my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
-            my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
-            # We only test one of them because we are sure they will be be equal
-            # to -1 or be different from -1 as they have the same number of children
-            if ($idx1 == -1)
-            {
-                # FIXME If we don't copy the value first, it will crash on win32 systems
-                # with an iterator not matching model
-                my $val1 = GCPreProcess::reverseDate($childModel->get_value($iter1, $colId));
-                my $val2 = GCPreProcess::reverseDate($childModel->get_value($iter2, $colId));
-                return $val1 cmp $val2;
-            }
-            else
-            {
-                $self->{sortCache}->[$idx1] ||= GCPreProcess::reverseDate($childModel->get_value($iter1, $colId));
-                $self->{sortCache}->[$idx2] ||= GCPreProcess::reverseDate($childModel->get_value($iter2, $colId));
-                return $self->{sortCache}->[$idx1]
-                       cmp
-                       $self->{sortCache}->[$idx2];
-            }
-
-        }
-        else
-        {
-            return ($hasChildren1 ? -1 : 1);
-        }
-    }
-
-    sub sortWithParentFirstNumbers
-    {
-        my ($childModel, $iter1, $iter2, $data) = @_;
-        my ($self, $colId) = @$data;
-        $iter1 = $childModel->convert_iter_to_child_iter($iter1);
-        $iter2 = $childModel->convert_iter_to_child_iter($iter2);
-        my $hasChildren1 = $childModel->iter_has_child($iter1);
-        my $hasChildren2 = $childModel->iter_has_child($iter2);
-        if ($hasChildren1 == $hasChildren2)
-        {
-            # FIXME If we don't copy the value first, it will crash on win32 systems
-            # with an iterator not matching model
-            my $val1 = $childModel->get_value($iter1, $colId);
-            my $val2 = $childModel->get_value($iter2, $colId);
-            return $val1 <=> $val2;
         }
         else
         {
