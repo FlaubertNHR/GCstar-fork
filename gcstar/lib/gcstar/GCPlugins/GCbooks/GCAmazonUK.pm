@@ -186,10 +186,10 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             elsif ($self->{inside}->{b})
             {
                 $self->{insideDesc} = 1 if $origtext eq 'Book Description' 
-                                        || $origtext =~ /^Amazon.co.uk/;
+                                        || $origtext =~ /^Amazon\.co\.uk [^S]/;
                 $self->{insidePublisher} = 1 if $origtext =~ /Publisher:/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Language:/;
-				$self->{insideIsbn} = 1 if $origtext =~ /ISBN:/;
+				$self->{insideIsbn} = 1 if $origtext =~ /ISBN(-[0-9]*)?:/;
 				if ($self->{insideDetails})
                 {
                     $origtext =~ s/:$//;

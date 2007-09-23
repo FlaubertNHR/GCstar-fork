@@ -88,6 +88,10 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             {
                 $self->{curInfo}->{cover} = $self->extractImage($attr->{src});
             }
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'content'))
+            {
+                $self->{insideContent} = 1;
+            }
         }
     }
 
@@ -95,6 +99,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
     {
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
+        $self->{insideContent} = 0 if $tagname eq 'div';
     }
 
     sub text
@@ -201,8 +206,9 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             }
             elsif ($self->{inside}->{b})
             {
-                $self->{insideDesc} = 1 if $origtext eq 'Book Description' 
-                                        || $origtext =~ /^Amazon.com(?! (Sales|Delivers))/;
+                $self->{insideDesc} = 1 if ($origtext eq 'Book Description' 
+                                        || $origtext =~ /^Amazon.com(?! (Sales|Delivers|Home))/)
+                                        && ($self->{insideContent});
                 $self->{insidePublisher} = 1 if $origtext =~ /Publisher:/;
 				$self->{insideLanguage} = 1 if $origtext =~ /Language:/;
                 $self->{insideIsbn10} = 1 if $origtext =~ /ISBN(-10)?:/;
