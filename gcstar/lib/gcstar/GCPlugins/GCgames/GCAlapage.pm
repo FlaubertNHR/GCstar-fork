@@ -40,7 +40,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         if ($self->{parsingList})
         {
-            if (($tagname eq 'div') && ($attr->{class} eq 'pdt_detail_XL marginrightX2'))
+            if (($tagname eq 'div') && ($attr->{class} eq 'pdt_detail_XL_Bigger'))
             {
                 $self->{isGame} = 1 ;
                 $self->{isUrl} = 1 ;
@@ -91,7 +91,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                          $self->{curInfo}->{boxpic} = "http://www.alapage.com" . $array[1];
                    }
             }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_genre") >= 0) && ($attr->{class} eq 'greytxt'))
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_hierarchie") >= 0) && ($attr->{class} eq 'greytxt'))
             {
                 $self->{isGenre} = 1 ;
             }
@@ -173,7 +173,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                    $element =~ s/^\s+//;
                    $self->{curInfo}->{genre} .= $element;
-                   $self->{curInfo}->{genre} .= "\n";
+                   $self->{curInfo}->{genre} .= ",";
                 }
 
                 # Pour certains jeux le champs plteforme n est pas renseigne donc je le recupere d ici
