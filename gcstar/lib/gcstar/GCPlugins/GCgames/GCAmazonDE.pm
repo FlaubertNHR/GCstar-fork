@@ -53,7 +53,7 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
         }
         else
         {
-            $html =~ s/>Produktbeschreibungen</><tpfdescription><\/tpfdescription></g;
+            $html =~ s/>Produktbeschreibungen</><tpfdescription><\/tpfdescription></;
             # Le descriptif pouvant contenir des balises html je le repere maintenant
             my $found = index($html,"<tpfdescription>");
             if ( $found >= 0 )
