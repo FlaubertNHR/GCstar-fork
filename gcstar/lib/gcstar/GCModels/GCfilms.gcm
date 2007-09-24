@@ -25,6 +25,10 @@ name="GCfilms">
 			</results>
 		</fields>
 
+		<overlay>
+                        <image>dvd.png</image>
+		</overlay>
+
 		<values id="ages">
 			<value displayed="">0</value>
 			<value displayed="AgeUnrated">1</value>
@@ -222,7 +226,7 @@ name="GCfilms">
 				label="Serie"
 				init=""
 				group="details"
-				imported="false"/>
+				imported="true"/>
 		<field value="rank"
 				type="number"
 				label="Rank"

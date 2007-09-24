@@ -148,6 +148,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 view             => 0,
                 columns          => 3,
                 listBgPicture    => 1,
+                useOverlays      => 1,
                 mailer           => "Sendmail",
                 from             => "",
                 subject          => "GCstar email",
@@ -491,6 +492,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->listFgColor('0,0,0') if ! $self->{options}->exists('listFgColor');
         $self->{mlbg} = $self->{options}->listBgColor;
         $self->{mlfg} = $self->{options}->listFgColor;
+        $self->{useOverlays} = $self->{options}->useOverlays;
         $self->{listBgPicture} = $self->{options}->listBgPicture;
                 
         $self->{proxyurl}->set_editable(0) if ! $self->{proxycb}->get_active;
@@ -570,6 +572,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $currentBg = $self->{options}->listBgColor;
         my $currentFg = $self->{options}->listFgColor;
         my $currentBgPicture = $self->{options}->listBgPicture;
+        my $currentUseOverlays = $self->{options}->useOverlays;
         my $currentDetails = $self->{model}->{preferences}->details;
         my $currentGroupBy = $self->{model}->{preferences}->groupBy;
         my $currentGroupedFirst = $self->{model}->{preferences}->groupedFirst;
@@ -579,6 +582,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->listImgSkin($self->{listImgSkin});
         $self->{options}->listBgColor($self->{mlbg});
         $self->{options}->listFgColor($self->{mlfg});
+        $self->{options}->useOverlays($self->{useOverlays});
         $self->{options}->listBgPicture($self->{listBgPicture});
         $self->{model}->{preferences}->details($self->{details});
         $self->{model}->{preferences}->groupBy($self->{groupBy});
@@ -602,6 +606,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                   ($currentFg ne $self->{options}->listFgColor)
                   ||
                   ($currentBgPicture != $self->{options}->listBgPicture)
+                  ||
+                  ($currentUseOverlays != $self->{options}->useOverlays)
                 )
              )
              ||
@@ -1292,7 +1298,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{columns}->set_value($self->{parent}->{columns});
         $self->{imgSizeOption}->setValue($self->{parent}->{listImgSize});
         $self->{optionStyle}->setValue($self->{parent}->{listImgSkin});
-        
+        $self->{useOverlays}->set_active($self->{parent}->{useOverlays});             
         $self->{listBgPicture}->set_active($self->{parent}->{listBgPicture});
         $self->activateColors(! $self->{parent}->{listBgPicture});
         $self->{mlbg} = $self->{parent}->{mlbg};
@@ -1309,6 +1315,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{parent}->{mlbg} = $self->{mlbg};
         $self->{parent}->{mlfg} = $self->{mlfg};
         $self->{parent}->{listBgPicture} = (($self->{listBgPicture}->get_active) ? 1 : 0);
+        $self->{parent}->{useOverlays} = (($self->{useOverlays}->get_active) ? 1 : 0);
     }
     
     sub show
@@ -1365,7 +1372,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                                        $parent->{lang}->{ImagesOptionsTitle},
                                       );
 
-        my $tableLayout = new Gtk2::Table(9,4);
+        my $tableLayout = new Gtk2::Table(10,4);
         $tableLayout->set_row_spacings($GCUtils::halfMargin);
         $tableLayout->set_col_spacings($GCUtils::margin);
         $tableLayout->set_border_width($GCUtils::margin);
@@ -1380,6 +1387,9 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my @imgValues = map {{value => $_, displayed => $imgSizes{$_}}}
                                  (sort keys %imgSizes);
         $self->{imgSizeOption}->setValues(\@imgValues);
+
+        $self->{useOverlays} = new Gtk2::CheckButton($parent->{lang}->{ImagesOptionsUseOverlays});
+        $self->{useOverlays}->set_active($self->{useOverlays});
 
         $self->{listBgPicture} = new Gtk2::CheckButton($parent->{lang}->{ImagesOptionsBgPicture});
         $self->{listBgPicture}->signal_connect('clicked' => sub {
@@ -1417,13 +1427,14 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         my $imagesStyleGroupLabel = new GCHeaderLabel($parent->{lang}->{OptionsImagesStyleGroup});
         $tableLayout->attach($imagesStyleGroupLabel, 0, 4, 4, 5, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{listBgPicture}, 2, 4, 5, 6, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{labelStyle}, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{optionStyle}, 3, 4, 6, 7, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{labelBg}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{buttonBg}, 3, 4, 7, 8, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{labelFg}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{buttonFg}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{useOverlays}, 2, 4, 5, 6, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{listBgPicture}, 2, 4, 6, 7, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{labelStyle}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{optionStyle}, 3, 4, 7, 8, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{labelBg}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{buttonBg}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{labelFg}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{buttonFg}, 3, 4, 9, 10, 'fill', 'fill', 0, 0);
 
         $tableLayout->show_all;
 

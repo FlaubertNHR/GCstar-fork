@@ -450,7 +450,7 @@ use locale;
         bless ($self, $class);
         
         $self->{withImage} = $parent->{options}->listBgPicture;
-        
+        $self->{useOverlays} = ($parent->{options}->useOverlays) && ($parent->{model}->{collection}->{options}->{overlay}->{image});        
         $self->{preferences} = $parent->{model}->{preferences};
         $self->{coverField} = $parent->{model}->{commonFields}->{cover};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
@@ -525,6 +525,12 @@ use locale;
                                                       $self->{imgWidth},
                                                       $self->{imgHeight},
                                                       1);
+
+        if ($self->{useOverlays})
+        {
+            $self->{overlayImage} = $ENV{GCS_SHARE_DIR}.'/overlays/'.$parent->{model}->{collection}->{options}->{overlay}->{image};
+            $self->{overlayPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{overlayImage});
+        }
         
         $self->{defaultImage} = $parent->{defaultImage};
         
@@ -865,19 +871,58 @@ use locale;
                                           'nearest', 255);
         }
         
-        if ($self->{withImage})
+        if ($self->{useOverlays})
         {
-            my $offsetX = 5 * $self->{factor} + (($self->{imgWidth} - $width) / 2);
-            my $offsetY = 15 * $self->{factor} + ($self->{imgHeight} - $height);
-            my $bgPixbuf = $self->{backgroundPixbuf}->copy;
-            $pixbuf->composite($bgPixbuf,
-                                  $offsetX, $offsetY, 
-                                  $width, $height,
-                                  $offsetX, $offsetY,
-                                  1, 1, 
-                                  'nearest', 255);
-            $pixbuf = $bgPixbuf;
+
+            if ($self->{withImage})
+            {
+                my $offsetX = 5 * $self->{factor} + (($self->{imgWidth} - $width) / 2);
+                my $offsetY = 15 * $self->{factor} + ($self->{imgHeight} - $height);
+                my $bgPixbuf = $self->{backgroundPixbuf}->copy;
+                $pixbuf->composite($bgPixbuf,
+                                      $offsetX, $offsetY, 
+                                      $width, $height,
+                                      $offsetX, $offsetY,
+                                      1, 1, 
+                                      'nearest', 255);
+                $pixbuf = $bgPixbuf;
+
+        	# attempt to overlay picture
+                $self->{overlayPixbuf}->composite($pixbuf,
+                                          $offsetX, $offsetY,
+                                          $width, $height,
+                                          $offsetX, $offsetY,
+                                          $width/$self->{overlayPixbuf}->get_width, $height/$self->{overlayPixbuf}->get_height, 
+                                          'nearest', 255);
+
+            }
+            else
+            {
+                $self->{overlayPixbuf}->composite($pixbuf,
+                                              0,0,
+                                              $width, $height,
+                                              0,0,
+                                              $width/$self->{overlayPixbuf}->get_width, $height/$self->{overlayPixbuf}->get_height, 
+                                              'nearest', 255);
+            }
         }
+        else
+        {
+            if ($self->{withImage})
+            {
+                my $offsetX = 5 * $self->{factor} + (($self->{imgWidth} - $width) / 2);
+                my $offsetY = 15 * $self->{factor} + ($self->{imgHeight} - $height);
+                my $bgPixbuf = $self->{backgroundPixbuf}->copy;
+                $pixbuf->composite($bgPixbuf,
+                                      $offsetX, $offsetY, 
+                                      $width, $height,
+                                      $offsetX, $offsetY,
+                                      1, 1, 
+                                      'nearest', 255);
+                $pixbuf = $bgPixbuf;
+            }
+        }
+
         return $pixbuf;
     }
 
