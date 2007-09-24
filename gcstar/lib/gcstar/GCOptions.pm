@@ -879,7 +879,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         ##################
         # Display options
         ##################
-        my $tableDisplay = new Gtk2::Table(10, 7, 0);
+        my $tableDisplay = new Gtk2::Table(10, 6, 0);
         $tableDisplay->set_row_spacings($GCUtils::halfMargin);
         $tableDisplay->set_col_spacings($GCUtils::margin);
         $tableDisplay->set_border_width($GCUtils::margin);
@@ -951,7 +951,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{panelStyleOption}->setValues(\@panelStyles);
 
         $tableDisplay->attach($self->{labelPanelStyle}, 4, 5, 2, 3, 'fill', 'fill', 0, 0);
-        $tableDisplay->attach($self->{panelStyleOption}, 5, 6, 2, 3, ['fill'], 'fill', 30, 0);
+        $tableDisplay->attach($self->{panelStyleOption}, 5, 6, 2, 3, ['fill', 'expand'], 'fill', 0, 0);
 
         $self->{labelToolbar} = new GCLabel($parent->{lang}->{OptionsToolbar});
         $self->{toolbarOption} = new GCMenuList;
@@ -971,7 +971,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{toolbarPositionOption}->setValues(\@positionValues);
 
         $tableDisplay->attach($self->{labelToolbarPosition}, 4, 5, 3, 4, 'fill', 'fill', 0, 0);
-        $tableDisplay->attach($self->{toolbarPositionOption}, 5, 6, 3, 4, ['fill'], 'fill', 30, 0);
+        $tableDisplay->attach($self->{toolbarPositionOption}, 5, 6, 3, 4, ['fill', 'expand'], 'fill', 0, 0);
 
         $self->{labelExpandersMode} = new GCLabel($parent->{lang}->{OptionsExpandersMode});
         $self->{expandersMode} = new GCMenuList;
@@ -987,6 +987,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         {
             $self->{labelDateFormat} = new GCLabel($parent->{lang}->{OptionsDateFormat});
             $self->{dateFormat} = new GCShortText;
+            $self->{dateFormat}->set_width_chars(10);
             $self->{tooltips}->set_tip($self->{dateFormat},
                                        $parent->{lang}->{OptionsDateFormatTooltip});
             $tableDisplay->attach($self->{labelDateFormat}, 4, 5, 4, 5, 'fill', 'fill', 0, 0);
@@ -1007,7 +1008,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tableDisplay->attach($labelArticles, 2, 4, 9, 10, 'fill', 'fill', 0, 0); 
 		$self->{articles} = new Gtk2::Entry;
 		$self->{articles}->set_width_chars(10);
-        $tableDisplay->attach($self->{articles}, 5, 7, 9, 10, ['expand', 'fill'], 'fill', 5, 0);
+        $tableDisplay->attach($self->{articles}, 4, 6, 9, 10, ['expand', 'fill'], 'fill', 0, 0);
         $options->articles('le,la,les,l,un,une,des,a,the') if (! $options->exists('articles'));
 
         my $vboxDisplay = new Gtk2::VBox(0,0);
