@@ -1332,6 +1332,7 @@ use locale;
     {
         my $self = shift;
         my $previous = $self->{current};
+        return if $previous == -1;
         $self->{boxes}->[$previous]->modify_bg('normal', $self->{inactiveBg})
             if (! $self->{withImage}) && $self->{boxes}->[$previous];
         $self->{boxes}->[$previous]->child->set_from_pixbuf($self->{previousPixbuf})
