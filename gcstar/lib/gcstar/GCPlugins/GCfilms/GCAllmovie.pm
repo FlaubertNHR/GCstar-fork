@@ -97,6 +97,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideCountry} = 1;
                 $self->{insideCountriesRating} = 0;
             }
+            elsif (($tagname eq "a") && ($self->{nextIsSeries}))
+            {
+                $self->{insideSeries} = 1;
+                $self->{nextIsSeries} = 0;
+            }
             elsif ($tagname eq "img")
             {
                 if ($attr->{src} =~ /http\:\/\/image\.allmusic\.com/)
@@ -231,6 +236,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideLeftSidebarTitle} = 0;
                 }    
             }
+            elsif ($origtext =~ /is part of the series:$/)
+            {
+                $self->{nextIsSeries} = 1;
+            }
             if ($self->{insideActors})
             {
                 $self->{curInfo}->{actors} .= $origtext.', '
@@ -290,7 +299,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{insideOtherTitles})
             {
                $self->{curInfo}->{original} .= $self->capWord($origtext).',';
-               $self->{insideOtherTitles} = 0
+               $self->{insideOtherTitles} = 0;
+            }
+            elsif ($self->{insideSeries})
+            {
+               $self->{curInfo}->{serie} = $origtext;
+               $self->{curInfo}->{serie} =~ s/( \[.*\])//;
+               $self->{insideSeries} = 0;
             }
         }
     }
@@ -338,14 +353,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         # Allmovie doesn't return correct results if searching with a prefix like 'the'
         $wordFiltered =~ s/^(the|a)?[+\s]+[^ a-zA-Z0-9]*\s*//i;
-        return "http://wc05.allmovie.com/cg/avg.dll?p=avg&opt1=12&sql=$wordFiltered";
+        return "http://wm06.allmovie.com/cg/avg.dll?p=avg&opt1=12&sql=$wordFiltered";
     }
     
     sub getItemUrl
     {
         my ($self, $url) = @_;
         return $url if $url =~ /^http:/;
-        return "http://wc05.allmovie.com".$url;
+        return "http://wm06.allmovie.com".$url;
     }
 
     sub getName
