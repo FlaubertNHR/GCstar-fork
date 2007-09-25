@@ -160,12 +160,6 @@ name="GCboardgames">
 				init="current"
 				group="personal"
 				imported="false"/>
-		<field value="lastplayed"
-				type="date"
-				label="LastPlayed"
-				init=""
-				group="personal"
-				imported="false"/>
 		<field value="completecontents"
 				type="yesno"
 				label="CompleteContents"
@@ -291,16 +285,14 @@ name="GCboardgames">
 
                                 </item>
 				<item type="tab" value="personal" title="Personal">
-					<item type="table" rows="4" cols="4">
+					<item type="table" rows="3" cols="4">
 						<item type="label" for="rating" row="0" col="0"/>
 						<item type="value" for="rating" row="0" col="1"/>
-						<item type="label" for="lastplayed" row="1" col="0"/>
-						<item type="value" for="lastplayed" row="1" col="1"/>
-						<item type="label" for="added" row="2" col="0"/>
-						<item type="value" for="added" row="2" col="1"/>
-						<item type="label" for="condition" row="3" col="0"/>
-						<item type="value" for="condition" row="3" col="1"/>
-						<item type="value" for="completecontents" row="3" col="2" colspan="2"/>
+						<item type="label" for="added" row="1" col="0"/>
+						<item type="value" for="added" row="1" col="1"/>
+						<item type="label" for="condition" row="2" col="0"/>
+						<item type="value" for="condition" row="2" col="1"/>
+						<item type="value" for="completecontents" row="2" col="2" colspan="2"/>
 					</item>
 					<item type="table" rows="2" cols="2" expand="true">
 						<item type="label" for="comments" row="0" col="0" colspan="2"/>
@@ -371,16 +363,14 @@ name="GCboardgames">
 				</item>
 			</item>
 			<item type="expander" title="Personal">
-				<item type="table" rows="4" cols="3" expand="true">
+				<item type="table" rows="3" cols="3" expand="true">
 					<item type="label" for="rating" row="0" col="0"/>
 					<item type="value" for="rating" row="0" col="1" expand="true" colspan="2"/>
-					<item type="label" for="lastplayed" row="1" col="0"/>
-					<item type="value" for="lastplayed" row="1" col="1" expand="true" colspan="2"/>
-					<item type="label" for="added" row="2" col="0"/>
-					<item type="value" for="added" row="2" col="1" expand="true" colspan="2"/>
-					<item type="label" for="condition" row="3" col="0"/>
-					<item type="value" for="condition" row="3" col="1" expand="true"/>
-					<item type="value" for="completecontents" row="3" col="2" expand="true" nomargin="true" values="completecontents"/>
+					<item type="label" for="added" row="1" col="0"/>
+					<item type="value" for="added" row="1" col="1" expand="true" colspan="2"/>
+					<item type="label" for="condition" row="2" col="0"/>
+					<item type="value" for="condition" row="2" col="1" expand="true"/>
+					<item type="value" for="completecontents" row="2" col="2" expand="true" nomargin="true" values="completecontents"/>
 				</item>
 				<item type="table" rows="2" cols="2" expand="true">
 					<item type="label" for="comments" row="0" col="0" colspan="2"/>
