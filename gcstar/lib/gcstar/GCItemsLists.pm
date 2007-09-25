@@ -1801,17 +1801,21 @@ use locale;
             }
             $colIdx++;
         }
-        #$self->{list}->get_selection->set_mode ('multiple');
+        $self->{list}->get_selection->set_mode ('multiple');
         
         $self->{list}->signal_connect ('cursor_changed' => sub {
             my ($sl) = @_;
-            my $iter = $sl->get_selection->get_selected;
+            #my $iter = $sl->get_selection->get_selected;
+            my $iter = $self->getCurrentIter;
             $self->{selectedIterString} = $self->convertIterToString($iter);
             $self->{currentRemoved} = 0;
             $parent->display($self->convertIterToIdx($iter));
             $self->{currentIterString} = $self->{selectedIterString}
                 if !$self->{currentRemoved};
             $self->checkLock;
+        });
+        $self->{list}->signal_connect ('select-cursor-parent' => sub {
+            print "GOT select-cursor-row\n";
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
@@ -2471,7 +2475,9 @@ use locale;
     sub getCurrentIter
     {
         my $self = shift;
-        my $iter = $self->{list}->get_selection->get_selected;
+        #my $iter = $self->{list}->get_selection->get_selected;
+        my @rows = $self->{list}->get_selection->get_selected_rows;
+        my $iter = $self->{list}->get_model->get_iter($rows[0]);
         return $iter;
     }
 
