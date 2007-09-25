@@ -151,6 +151,7 @@ use GCImport::GCImportBase;
                 foreach my $field(@{$self->{options}->{model}->{managedImages}})
                 {
                     $info->{$field} = '' if $info->{image} eq 'empty';
+                    next if !$info->{$field};
                     ($info->{$field}) = $self->{options}->{parent}->downloadPicture($info->{$field}, $title);
                 }
                 $info->{comment} = $self->getLang->{CommentAuto}
