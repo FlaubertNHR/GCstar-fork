@@ -49,7 +49,6 @@ use strict;
         $self->{loaded} = {};
 
         $self->{currentItem} = -1;
-        $self->{currentId} = -1;
         $self->{hasBeenDeleted} = 0;
         $self->{block} = 0;
         #$self->{filterSearch} = new GCFilterSearch;
@@ -92,7 +91,15 @@ use strict;
         my $self = shift;
 
         return if $self->{currentItem} == -1;
-        my $info = ($self->getItemsList)->[$self->{currentItem}];
+        my $info;
+        if ($self->{multipleMode})
+        {
+            $info = {};
+        }
+        else
+        {
+            $info = ($self->getItemsList)->[$self->{currentItem}];
+        }
 
         my $oldSortValue = $info->{$self->{currentSortField}};
         my $idField = $self->{model}->{commonFields}->{id};
@@ -108,9 +115,6 @@ use strict;
 		  $self->{loaded}->{information}->{maxId} = $panelId
 		      if ($panelId > $self->{loaded}->{information}->{maxId});
 		  $self->findMaxId if $previousId == $self->{loaded}->{information}->{maxId};
-		  $self->{currentId} = $panelId;
-		  $self->{toBeDisplayed}->{$panelId} = 1;
-		  $self->{toBeDisplayed}->{$previousId} = 0;
 		  $changed = 1;
         }
         $self->{panel}->$idField($info->{$idField}) if $self->{panel}->$idField;
@@ -131,12 +135,27 @@ use strict;
         $self->{panel}->dataChanged($info);
         if ($changed)
         {
-            my $current = $self->{parent}->{itemsView}->changeCurrent($previous, $info, $self->{currentItem});
-            if ($current != $self->{currentItem})
+            if ($self->{multipleMode})
             {
-                $self->{currentItem} = $current;
-                #$self->select($current, 0);
-                $self->displayCurrent;
+                # Propagate the changes to all the items
+                foreach (@{$self->{multipleCurrentItems}})
+                {
+                    my $item = ($self->getItemsList)->[$_];
+                    for my $field (keys %$info)
+                    {
+                        $item->{$field} = $info->{$field};
+                    }
+                }
+            }
+            else
+            {
+                my $current = $self->{parent}->{itemsView}->changeCurrent($previous, $info, $self->{currentItem});
+                if ($current != $self->{currentItem})
+                {
+                    $self->{currentItem} = $current;
+                    #$self->select($current, 0);
+                    $self->displayCurrent;
+                }
             }
             $self->{parent}->markAsUpdated;
         }
@@ -167,11 +186,44 @@ use strict;
     sub displayInPanel
     {
         my ($self, $panel, $idx) = @_;
-        $idx = $self->{currentItem} if $idx == undef;
-        return if $self->{currentItem} < 0;
+        my $info;
+        if ($self->{multipleMode})
+        {
+            # We merge all the items here
+            my %fields = map {$_ => 1} @{$self->{model}->{fieldsNotFormatted}};
+            foreach (@{$self->{multipleCurrentItems}})
+            {
+                my $item = ($self->getItemsList)->[$_];
+                for my $field (keys %fields)
+                {
+                    if (exists $info->{$field})
+                    {
+                        if ($info->{$field} ne $item->{$field})
+                        {
+                            $info->{$field} = '';
+                            delete $fields{$field};
+                            # TODO store the information also elsewhere to mark
+                            # the fields in panel. Or mark it immediately with something
+                            # such as
+                            # panel->markAsDirty($field);
+                        }
+                    }
+                    else
+                    {
+                        $info->{$field} = $item->{$field};
+                    }
+                }
+            }
+        }
+        else
+        {
+            $idx = $self->{currentItem} if $idx == undef;
+            return if $self->{currentItem} < 0;
+            $info = ($self->getItemsList)->[$idx];
+        }
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
-            $panel->$field(($self->getItemsList)->[$idx]->{$field});
+            $panel->$field($info->{$field});
             $panel->{$field}->resetChanged;
         }
         
@@ -182,12 +234,20 @@ use strict;
     {
         my $self = shift;
         return if (! $self->{itemArray}) || (! scalar @{$self->{itemArray}});
-        my $number = shift;
-
-        $number = 0 if $number == -1;
-        #$number = $self->selectToId($number);
-        $self->{currentId} = ($self->getItemsList)->[$number]->{$self->{model}->{commonFields}->{id}};
-
+        my @numbers = @_;
+        my $number;
+        my $multipleMode;
+        if ($#numbers > 0)
+        {
+            $multipleMode = 1;
+            $self->{multipleCurrentItems} = \@numbers;
+        }
+        else
+        {
+            $multipleMode = 0;
+            $number = $numbers[0];
+            $number = 0 if $number == -1;
+        }
         my $hasBeenReloaded = 0;
 
         if (($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
@@ -196,12 +256,13 @@ use strict;
         }
         else
         {
-            $self->{currentItem} = $number;
+            $self->{currentItem} = $number
+                if !$multipleMode;
         }
-
+        $self->{multipleMode} = $multipleMode;
         $self->{hasBeenDeleted} = 0;
 
-        $self->{currentItem} = $number if ! $hasBeenReloaded;
+        $self->{currentItem} = $number if !$hasBeenReloaded && !$multipleMode;
         $self->displayCurrent;
         return $self->{currentItem};
     }
@@ -251,7 +312,6 @@ use strict;
         my @results = ();
         foreach (@{$self->{itemArray}})
         {
-            #if ($self->{toBeDisplayed}->{$_->{$self->{model}->{commonFields}->{id}}})
             if ($self->{parent}->{filterSearch}->test($_))
             {
                 push @results, $_;
@@ -339,11 +399,6 @@ use strict;
         #    $splash->endProgress;
         #}
 
-        if ($self->{currentId} == -1)
-        {
-            $self->{currentId}  = 0;
-        }
-
         if (! $self->{parent}->{initializing})
         {
             $self->{parent}->reloadDone(0, $splash);
@@ -398,7 +453,6 @@ use strict;
 #        }
 
         my $newIdx = $self->{parent}->{itemsView}->removeItem($number, $prevId, $oldInfo);
-        $self->{currentId} = $self->{itemArray}->[$newIdx]->{$self->{model}->{commonFields}->{id}};
 
         $self->{currentItem} = $newIdx;
         $self->{hasBeenDeleted} = 1;
@@ -432,9 +486,6 @@ use strict;
             }
             $self->{itemArray}->[$nbItems]->{$field} = $info->{$field};
         }
-
-        $self->{currentId} = $self->{loaded}->{information}->{maxId};
-#        $self->{toBeDisplayed}->{$self->{currentId}} = 1;
 
         $self->{parent}->{itemsView}->addItem($self->{itemArray}->[$nbItems], 1);
 
@@ -546,8 +597,6 @@ use strict;
         $self->{loaded} = {};
         $self->{itemArray} = [];
         #$self->{selectToIdArray} = [];
-        $self->{currentId} = -1;
-        $self->{toBeDisplayed} = {};
         $self->{panel}->hide if $self->{panel};
         $self->{parent}->{itemsView}->clearCache if $self->{parent}->{itemsView};
         $self->{parent}->{itemsView}->reset if $self->{parent}->{itemsView};

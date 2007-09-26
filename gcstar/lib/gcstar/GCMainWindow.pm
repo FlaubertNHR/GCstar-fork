@@ -1823,8 +1823,8 @@ use Gtk2;
 
     sub display
     {
-        my ($self, $idx) = @_;
-        return $self->{items}->display($idx);
+        my ($self, @idx) = @_;
+        return $self->{items}->display(@idx);
     }
     
     sub displayInWindow

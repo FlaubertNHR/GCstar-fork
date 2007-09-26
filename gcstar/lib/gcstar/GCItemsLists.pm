@@ -66,6 +66,23 @@ use locale;
         return $self->{completeModel}->get_string_from_iter($iter);
     }
     
+    sub selectIter
+    {
+        my ($self, $iter) = @_;
+        $self->{list}->get_selection->unselect_all;
+        $self->{list}->get_selection->select_iter($iter);
+    }
+    
+    sub getCurrentIter
+    {
+        my $self = shift;
+        my $iter = undef;
+        #my $iter = $self->{list}->get_selection->get_selected;
+        my @rows = $self->{list}->get_selection->get_selected_rows;
+        $iter = $self->{list}->get_model->get_iter($rows[0]) if $rows[0];
+        return $iter;
+    }
+
 
     sub getCurrentIterFromString
     {
@@ -130,6 +147,7 @@ use locale;
         $self->{list}->set_headers_clickable(1);
         $self->{list}->set_rules_hint(1);
         $self->{list}->set_name('GCItemsTextList');
+        $self->{list}->get_selection->set_mode ('multiple');
         if ($parent->{model}->{fieldsInfo}->{$self->{titleField}}->{type} ne 'number')
         {
             $self->{sorter}->set_sort_func(0,
@@ -137,11 +155,26 @@ use locale;
                                            $self);
         }
 
-        $self->{list}->signal_connect ('cursor_changed' => sub {
-            my ($sl) = @_;
-            my $iter = $sl->get_selection->get_selected;
-            my $tmpString = $self->convertIterToString($iter);
-            $parent->display($self->{completeModel}->get_value($iter, 1));
+#        $self->{list}->signal_connect ('cursor_changed' => sub {
+#            my ($sl) = @_;
+#            my $iter = $sl->get_selection->get_selected;
+#            my $tmpString = $self->convertIterToString($iter);
+#            $parent->display($self->{completeModel}->get_value($iter, 1));
+#            $self->{currentIterString} = $tmpString;
+#        });
+        $self->{list}->get_selection->signal_connect ('changed' => sub {
+            my @indexes;
+            $self->{list}->get_selection->selected_foreach(sub {
+                my ($model, $path, $iter, $self) = @_;
+                push @indexes, $self->{completeModel}->get_value($iter, 1);
+            }, $self);
+            return if scalar @indexes == 0;
+            #if ($#indexes == 0)
+            #{
+                my $iter = $self->getCurrentIter;
+                my $tmpString = $self->convertIterToString($iter);
+            #}
+            $parent->display(@indexes);
             $self->{currentIterString} = $tmpString;
         });
 
@@ -195,13 +228,6 @@ use locale;
         return $self->{completeModel}->get_value(
             $self->getCurrentIter, 1
          );
-    }
-    
-    sub getCurrentIter
-    {
-        my $self = shift;
-        my $iter = $self->{list}->get_selection->get_selected;
-        return $iter;
     }
 
     sub setSortOrder
@@ -272,7 +298,7 @@ use locale;
         });
         $self->{filter}->refilter;
         
-        my $currentIter = $self->{list}->get_selection->get_selected;
+        my $currentIter = $self->getCurrentIter;
         return $self->{completeModel}->get_value($currentIter, 1)
             if $currentIter;
         if ($self->{completeModel}->get_iter_first)
@@ -325,7 +351,7 @@ use locale;
         if ($nextIter)
         {
             $newIdx = $self->{completeModel}->get_value($nextIter, 1);
-            $self->{list}->get_selection->select_iter($nextIter);
+            $self->selectIter($nextIter);
         }
         return $newIdx;
     }
@@ -362,7 +388,7 @@ use locale;
 
         $self->{count}--;
         $self->{nextItemIdx}--;
-        my $viewedCurrentIter = $self->{list}->get_selection->get_selected;
+        my $viewedCurrentIter = $self->getCurrentIter;
         my $currentIter = $self->convertIterToChildIter($viewedCurrentIter);
         my $newIdx = $self->selectNextIter($viewedCurrentIter);
         $self->{model}->remove($currentIter);
@@ -382,7 +408,7 @@ use locale;
                 return;
             }
             $idx = $self->{completeModel}->get_value($currentIter, 1);
-            $self->{list}->get_selection->select_iter($currentIter);
+            $self->selectIter($currentIter);
         }
         else
         {
@@ -392,7 +418,7 @@ use locale;
                 if ($model->get_value($iter, 1) == $idx)
                 {
                     $self->{currentIterString} = $model->get_path($iter)->to_string;
-                    $self->{list}->get_selection->select_iter($iter);
+                    $self->selectIter($iter);
                     return 1;
                 }
                 return 0;
@@ -426,7 +452,7 @@ use locale;
         # Update the isVisible field
         $self->{model}->set($currentIter, 2, $visible);
 
-        my $iter = $self->{list}->get_selection->get_selected;
+        my $iter = $self->getCurrentIter;
         $self->{currentIterString} = $self->convertIterToString($iter);
         return $newIdx;
     }
@@ -1803,19 +1829,39 @@ use locale;
         }
         $self->{list}->get_selection->set_mode ('multiple');
         
-        $self->{list}->signal_connect ('cursor_changed' => sub {
-            my ($sl) = @_;
-            #my $iter = $sl->get_selection->get_selected;
-            my $iter = $self->getCurrentIter;
-            $self->{selectedIterString} = $self->convertIterToString($iter);
+#        $self->{list}->signal_connect ('cursor_changed' => sub {
+#            print "Changed\n";
+#            my ($sl) = @_;
+#            #my $iter = $sl->get_selection->get_selected;
+#            my $iter = $self->getCurrentIter;
+#            $self->{selectedIterString} = $self->convertIterToString($iter);
+#            $self->{currentRemoved} = 0;
+#            $parent->display($self->convertIterToIdx($iter));
+#            $self->{currentIterString} = $self->{selectedIterString}
+#                if !$self->{currentRemoved};
+#            $self->checkLock;
+#        });
+        $self->{list}->get_selection->signal_connect ('changed' => sub {
+            my @indexes;
+            $self->{list}->get_selection->selected_foreach(sub {
+                my ($model, $path, $iter, $self) = @_;
+                push @indexes, $self->convertIterToIdx($iter);
+            }, $self);
+            return if scalar @indexes == 0;
+            #if ($#indexes == 0)
+            #{
+                my $iter = $self->getCurrentIter;
+                $self->{selectedIterString} = $self->convertIterToString($iter);
+            #}
             $self->{currentRemoved} = 0;
-            $parent->display($self->convertIterToIdx($iter));
+            $parent->display(@indexes);
             $self->{currentIterString} = $self->{selectedIterString}
                 if !$self->{currentRemoved};
             $self->checkLock;
         });
-        $self->{list}->signal_connect ('select-cursor-parent' => sub {
-            print "GOT select-cursor-row\n";
+        $self->{list}->get_selection->set_select_function(sub {
+            my ($selection, $model, $path) = @_;
+            return !$model->iter_has_child($model->get_iter($path));
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
@@ -2008,7 +2054,8 @@ use locale;
         if ($targetPath)
         {
             my $targetIter = $model->get_iter($targetPath);
-            my $origIter = $treeview->get_selection->get_selected;
+            #my $origIter = $treeview->get_selection->get_selected;
+            my $origIter = $self->getCurrentIter;
             my $origIdx = $self->convertIterToIdx($origIter);
             my $origCollection = '';
             my $origParentIter = $model->iter_parent($origIter);
@@ -2097,7 +2144,8 @@ use locale;
                 # It will be removed when returning from this method
                 $self->refreshCount($self->{model}->get_iter($origParentPath), -1);
             }
-            $origIter = $treeview->get_selection->get_selected;
+            #$origIter = $treeview->get_selection->get_selected;
+            $origIter = $self->getCurrentIter;
             $self->removeParentIfNeeded($origIter);
             
             # Removing previous instances in other collections
@@ -2472,15 +2520,6 @@ use locale;
         return $self->convertIterToIdx($self->getCurrentIter);
     }
     
-    sub getCurrentIter
-    {
-        my $self = shift;
-        #my $iter = $self->{list}->get_selection->get_selected;
-        my @rows = $self->{list}->get_selection->get_selected_rows;
-        my $iter = $self->{list}->get_model->get_iter($rows[0]);
-        return $iter;
-    }
-
     sub findMaster
     {
         my ($self, $collection) = @_;
@@ -2647,7 +2686,7 @@ use locale;
         
         $self->{list}->expand_to_path($self->{completeModel}->get_path($nextIter))
             if $self->{currentIterString} =~ /:/;
-        $self->{list}->get_selection->select_iter($nextIter)
+        $self->selectIter($nextIter)
             if ($nextIter);
         
         
@@ -2717,8 +2756,10 @@ use locale;
             if $self->{currentIterString} =~ /:/;
         #Lock panel if we are on a master
         $self->checkLock($currentIter);
-        $self->{list}->get_selection->select_iter($currentIter)
-            if $self->{list}->get_model;
+        if ($self->{list}->get_model)
+        {
+            $self->selectIter($currentIter);
+        }
         return $idx;
     }
 
@@ -2760,7 +2801,7 @@ use locale;
             # We do nothing for generated masters
             return $newIdx;
         }
-        my $idx = $self->convertIterToIdx($currentIter);
+        $idx = $self->convertIterToIdx($currentIter);
 
         # Change sort cache
         $self->{sortCache}->[$idx] = $self->transformValue($new->{$self->{currentSort}}, $self->{currentSort}, 0, 0, 1);
@@ -2776,7 +2817,7 @@ use locale;
         {
             my $nextIter;
             ($nextIter, $newIdx) = $self->getNextIter($currentIter);
-            $self->{list}->get_selection->select_iter($nextIter) if ($nextIter);
+            $self->selectIter($nextIter) if ($nextIter);
         }
 
         if ($self->{groupItems})
@@ -2875,7 +2916,7 @@ use locale;
                     my $childPath = $self->{model}->get_path($childIter);
                     $childPath = $self->convertChildPathToPath($childPath);
                     $self->{list}->expand_to_path($childPath);
-                    $self->{list}->get_selection->select_iter(
+                    $self->selectIter(
                         $self->{completeModel}->get_iter($childPath)
                     ) if $self->{currentRemoved} && $visible;
                 }
@@ -2889,7 +2930,8 @@ use locale;
             );
         }
         
-        my $iter = $self->{list}->get_selection->get_selected;
+        #my $iter = $self->{list}->get_selection->get_selected;
+        my $iter = $self->getCurrentIter;
         $self->{selectedIterString} = $self->convertIterToString($iter);
         $self->{currentIterString} = $self->{selectedIterString};
         $self->showCurrent;
