@@ -54,7 +54,6 @@
         ExpansionFor => 'Expansion for',
         Url => 'Web page',
         Rating => 'Rating',
-        LastPlayed => 'Last played',
         CompleteContents => 'Complete contents',
         Condition => 'Condition',
         Photos => 'Photos',

@@ -54,7 +54,6 @@
         ExpansionFor => 'Extension de',
         Url => 'Page web',
         Rating => 'Note',
-        LastPlayed => 'Dernière partie',
         CompleteContents => 'Contenu complet',
         Condition => 'État',
         Photos => 'Images',

@@ -54,7 +54,6 @@
         ExpansionFor => 'Extindere la',
         Url => 'Pagină web',
         Rating => 'Evaluare',
-        LastPlayed => 'Jucat ultima oară',
         CompleteContents => 'Conţinut complet',
         Condition => 'Condiţie',
         Photos => 'Imagini',
