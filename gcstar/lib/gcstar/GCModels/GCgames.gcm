@@ -29,6 +29,14 @@ name="GCgames">
 			</results>
 		</fields>
 
+		<overlay>
+                        <image>dvd.png</image>
+			<paddingLeft>12</paddingLeft>
+			<paddingRight>16</paddingRight>
+			<paddingTop>16</paddingTop>
+			<paddingBottom>2</paddingBottom>
+		</overlay>
+
 		<values id="">
 			<value displayed=""></value>
 		</values>

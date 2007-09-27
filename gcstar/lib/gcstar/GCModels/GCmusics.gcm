@@ -25,12 +25,23 @@ name="GCmusics">
 				<field>release</field>
 			</results>
 		</fields>
+
+		<overlay>
+                        <image>cd.png</image>
+			<paddingLeft>44</paddingLeft>
+			<paddingRight>13</paddingRight>
+			<paddingTop>15</paddingTop>
+			<paddingBottom>4</paddingBottom>
+		</overlay>
+
 	</options>
 
 	<groups>
 		<group id="main" label="General" />
 		<group id="details" label="Details" />
 	</groups>
+
+	
 
 	<random></random>
 

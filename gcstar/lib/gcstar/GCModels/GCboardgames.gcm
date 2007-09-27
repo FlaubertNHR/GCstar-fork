@@ -24,6 +24,14 @@ name="GCboardgames">
 			</results>
 		</fields>
 
+		<overlay>
+                        <image>subtle.png</image>
+			<paddingLeft>13</paddingLeft>
+			<paddingRight>13</paddingRight>
+			<paddingTop>13</paddingTop>
+			<paddingBottom>0</paddingBottom>
+		</overlay>
+
 		<values id="condition">
 			<value displayed="Perfect">4</value>
 			<value displayed="Good">3</value>
