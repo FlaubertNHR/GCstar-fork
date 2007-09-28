@@ -83,6 +83,19 @@ use locale;
         return $iter;
     }
 
+    sub getCurrentIndexes
+    {
+        my $self = shift;
+        my @indexes;
+        my @rows = $self->{list}->get_selection->get_selected_rows;
+        foreach (@rows)
+        {
+            my $iter = $self->{list}->get_model->get_iter($_);
+            push @indexes, $self->convertIterToIdx($iter);
+        }
+        return @indexes;
+    }
+
 
     sub getCurrentIterFromString
     {
@@ -220,6 +233,13 @@ use locale;
         my $self = shift;
         
         return 0;
+    }
+
+    sub convertIterToIdx
+    {
+        my ($self, $iter) = @_;
+        return 0 if ! $iter;
+        return $self->{completeModel}->get_value($iter, 1)
     }
 
     sub getCurrentIdx
@@ -2735,7 +2755,7 @@ use locale;
 
     sub getNextIter
     {
-        my ($self, $iter) = @_;
+        my ($self, $iter, @indexes) = @_;
         # Return index of iter following current one in view
         my $nextIter = $self->{completeModel}->iter_next($iter);
         my $otherNext = $self->{sorter}->iter_next($iter);
@@ -2765,38 +2785,88 @@ use locale;
         return ($nextIter, $self->convertIterToIdx($nextIter));
     }
 
-    sub removeItem
+#    sub removeItem
+#    {
+#        my ($self, $number) = @_;
+#        $self->{count}--;
+#        $self->{nextItemIdx}--;
+#        splice @{$self->{testCache}}, $number, 1;
+#        splice @{$self->{sortCache}}, $number, 1;
+#        my ($nextIter, $newIdx) = $self->getNextIter($self->getCurrentIter);
+#        
+#        $self->{list}->expand_to_path($self->{completeModel}->get_path($nextIter))
+#            if $self->{currentIterString} =~ /:/;
+#        $self->selectIter($nextIter)
+#            if ($nextIter);
+#        
+#        
+#        my $parentToRemove = undef;
+#        my @toBeRemoved;
+#        #Shift backward all following items.
+#        $self->{model}->foreach(sub {
+#            my ($model, $path, $iter) = @_;
+#            return 0 if $model->iter_has_child($iter);
+#            my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
+#            if ($currentIdx >= $number)
+#            {
+#                $model->set($iter, $self->{idxColumn}, $currentIdx - 1)
+#                    if $currentIdx != $number;
+#                # We store them for future removal
+#                push @toBeRemoved, new Gtk2::TreeRowReference($model, $path)
+#                    if $currentIdx == $number;
+#            }
+#            return 0;
+#        });
+#
+#        # Removing all the instances
+#        foreach(@toBeRemoved)
+#        {
+#            $self->removeFromModel($self->{model}->get_iter($_->get_path));
+#        }
+#        return $newIdx;
+#    }
+
+    sub removeCurrentItem
     {
-        my ($self, $number, $prevId, $info) = @_;
-        $self->{count}--;
-        $self->{nextItemIdx}--;
-        splice @{$self->{testCache}}, $number, 1;
-        splice @{$self->{sortCache}}, $number, 1;
-        my ($nextIter, $newIdx) = $self->getNextIter($self->getCurrentIter);
+        my ($self) = @_;
+        my @indexes = $self->getCurrentIndexes;
+        
+        # while in @indexes :
+        my ($nextIter, $newIdx) = $self->getNextIter($self->getCurrentIter, @indexes);
+
+        my $count = scalar @indexes;
+
+        $self->{count} -= $count;
+        $self->{nextItemIdx} -= $count;
         
         $self->{list}->expand_to_path($self->{completeModel}->get_path($nextIter))
             if $self->{currentIterString} =~ /:/;
         $self->selectIter($nextIter)
             if ($nextIter);
-        
-        
-        my $parentToRemove = undef;
+
         my @toBeRemoved;
-        #Shift backward all following items.
-        $self->{model}->foreach(sub {
-            my ($model, $path, $iter) = @_;
-            return 0 if $model->iter_has_child($iter);
-            my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
-            if ($currentIdx >= $number)
-            {
-                $model->set($iter, $self->{idxColumn}, $currentIdx - 1)
-                    if $currentIdx != $number;
-                # We store them for future removal
-                push @toBeRemoved, new Gtk2::TreeRowReference($model, $path)
-                    if $currentIdx == $number;
-            }
-            return 0;
-        });
+        foreach my $number(@indexes)
+        {
+            print "Removing $number\n";
+            splice @{$self->{testCache}}, $number, 1;
+            splice @{$self->{sortCache}}, $number, 1;
+            
+            #Shift backward all following items.
+            $self->{model}->foreach(sub {
+                my ($model, $path, $iter) = @_;
+                return 0 if $model->iter_has_child($iter);
+                my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
+                if ($currentIdx >= $number)
+                {
+                    $model->set($iter, $self->{idxColumn}, $currentIdx - 1)
+                        if $currentIdx != $number;
+                    # We store them for future removal
+                    push @toBeRemoved, new Gtk2::TreeRowReference($model, $path)
+                        if $currentIdx == $number;
+                }
+                return 0;
+            });
+        }
 
         # Removing all the instances
         foreach(@toBeRemoved)

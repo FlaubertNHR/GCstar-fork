@@ -452,7 +452,7 @@ use strict;
 #            $i--;
 #        }
 
-        my $newIdx = $self->{parent}->{itemsView}->removeItem($number, $prevId, $oldInfo);
+        my $newIdx = $self->{parent}->{itemsView}->removeCurrentItem; #($number);
 
         $self->{currentItem} = $newIdx;
         $self->{hasBeenDeleted} = 1;
