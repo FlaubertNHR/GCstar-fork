@@ -42,7 +42,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "a")
             {
-                if ($attr->{href} =~ /^\/film\// && $attr->{class} =~ /metin2/ )
+                if ($attr->{href} =~ /film.asp/ && $attr->{class} eq "turuncucizgisiz_11_px" )
                 {
                     my $url = $attr->{href};
                     $self->{isMovie} = 1;
@@ -62,18 +62,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($tagname eq "td")
             {
-                if ($attr->{width} eq "472" )
+                if ( $self->{insideSynopsis} == 1 )
                 {
-                    $self->{insideSynopsis} = 1;
+                    $self->{insideSynopsis} = 2;
                 }
             }
-            elsif ($tagname eq "meta")
+            elsif ($tagname eq "span")
             {
-                if ($attr->{name} eq "keywords" )
+                if ($attr->{class} eq "baslik_filmadi31" )
                 {
-                    my @keywords = split(/, /,$attr->{content});
-                    $self->{curInfo}->{title} = $keywords[0];
-                    $self->{curInfo}->{original} = $keywords[1];
+                    $self->{insideTitle} = 1;
+                }
+                elsif ($attr->{class} eq "baslik_filmadi32" )
+                {
+                    $self->{insideTitle} = 2;
                 }
             }
         }
@@ -89,12 +91,19 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "table")
             {
-                $self->{insideActors} = 0;
+                if( $self->{insideActors} )
+                {
+                    $self->{insideActors} = 0;
+                    $self->{insideSynopsis} = 1;
+                }
                 $self->{insideTime} = 0;
             }
-            elsif ($self->{insideSynopsis} && $tagname eq "script")
+            elsif ($tagname eq "td")
             {
-                $self->{insideSynopsis} = 0;
+                if ( $self->{insideSynopsis} == 2 )
+                {
+                    $self->{insideSynopsis} = 0;
+                }
             }
         }
     }
@@ -155,7 +164,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{director} = $origtext;
                 $self->{insideDirector} = 0;
             }
-            elsif ($self->{insideSynopsis})
+            elsif ($self->{insideSynopsis} == 2)
             {
                 ($self->{curInfo}->{synopsis} .= $origtext) =~ s/^\s*//;
             }
@@ -166,7 +175,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         $self->{curInfo}->{date} = $origtext;
                         $self->{insideTime}++;
                     }
-                } elsif ($self->{insideTime} == 2){
+                } elsif ($self->{insideTime} == 2) {
                     if($self->{inside}->{a}){
                         $self->{curInfo}->{country} = $origtext;
                         $self->{insideTime}++;
@@ -197,12 +206,21 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{rating} = int($origtext + .5);
                 $self->{insideRating} = 0;
             }
+            elsif ($self->{insideTitle} == 1)
+            {
+                $self->{curInfo}->{title} = $origtext;
+                $self->{insideTitle} = 0;
+            }
+            elsif ($self->{insideTitle} == 2)
+            {
+                $self->{curInfo}->{original} = $origtext;
+                $self->{insideTitle} = 0;
+            }
 
             if ($self->{inside}->{span})
             {
-                $self->{insideDirector} = 1 if $origtext =~ m/Y\xf6netmen$/;
-                $self->{insideGenre} = 1 if $origtext eq "T\xfcr";
-                $self->{insideOtherTitles} = 1 if ($origtext =~ m/Also Known As:/);
+                $self->{insideDirector} = 1 if $origtext =~ m/Y\xf6netmen : /;
+                $self->{insideGenre} = 1 if $origtext eq "T\xfcr : ";
                 $self->{insideTime} = 1 if $origtext =~ m/Yapım/;
                 $self->{insideActors} = 1 if $origtext =~ m/Oyuncular/ || $origtext =~ m/Seslendirenler/;
                 $self->{insideRating} = 1 if $origtext =~ m/SinePuan/;
@@ -259,7 +277,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
 		my ($self, $url) = @_;
 
-		return "http://beyazperde.mynet.com".$url;
+		return $url;
     }
 
     sub getName
