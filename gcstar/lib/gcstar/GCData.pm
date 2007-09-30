@@ -29,6 +29,7 @@ use strict;
     package GCItems;
     
     use XML::Parser;
+    use Storable;
     use File::Copy;
     use File::Path;
     use File::Basename;
@@ -111,11 +112,11 @@ use strict;
         if ($panelId &&
            ($panelId != $previousId))
         {
-		  $info->{$idField} = $self->{panel}->$idField;
-		  $self->{loaded}->{information}->{maxId} = $panelId
-		      if ($panelId > $self->{loaded}->{information}->{maxId});
-		  $self->findMaxId if $previousId == $self->{loaded}->{information}->{maxId};
-		  $changed = 1;
+            $info->{$idField} = $self->{panel}->$idField;
+            $self->{loaded}->{information}->{maxId} = $panelId
+                if ($panelId > $self->{loaded}->{information}->{maxId});
+            $self->findMaxId if $previousId == $self->{loaded}->{information}->{maxId};
+            $changed = 1;
         }
         $self->{panel}->$idField($info->{$idField}) if $self->{panel}->$idField;
 
@@ -140,11 +141,13 @@ use strict;
                 # Propagate the changes to all the items
                 foreach (@{$self->{multipleCurrentItems}})
                 {
+                    my $previous = Storable::dclone(($self->getItemsList)->[$_]);
                     my $item = ($self->getItemsList)->[$_];
                     for my $field (keys %$info)
                     {
                         $item->{$field} = $info->{$field};
                     }
+                    $self->{parent}->{itemsView}->changeItem($_, $previous, $item);
                 }
             }
             else
@@ -413,46 +416,31 @@ use strict;
         return $self->{parent}->{itemsView}->select($value, $init) unless  $value < -1;
     }
 
-    sub removeCurrentItem
+    sub removeCurrentItems
     {
         my $self = shift;
 
-        my $number = $self->{currentItem};
+        my $numbers = $self->{parent}->{itemsView}->getCurrentItems;
 
-        my $prevId = $self->{itemArray}->[$number]->{$self->{model}->{commonFields}->{id}};
-
-        foreach (@{$self->{model}->{managedImages}})
+        my $nbRemoved = 0;
+        foreach my $number(@$numbers)
         {
-            my $image = $self->{itemArray}->[$number]->{$_};
-            my $imagePrefix = $self->{parent}->{imagePrefix};
-            if ($image =~ /(\/|\\)$imagePrefix[0-9]*\./)
+            # We need to adjust it because we already removed other ones.
+            my $actualNumber = $number - $nbRemoved;
+            foreach (@{$self->{model}->{managedImages}})
             {
-                $self->markToBeRemoved($image);
+                my $image = $self->{itemArray}->[$actualNumber]->{$_};
+                my $imagePrefix = $self->{parent}->{imagePrefix};
+                if ($image =~ /(\/|\\)$imagePrefix[0-9]*\./)
+                {
+                    $self->markToBeRemoved($image);
+                }
             }
+
+            splice @{$self->{itemArray}}, $actualNumber, 1;
+            $nbRemoved++;
         }
-
-        my $oldInfo = splice @{$self->{itemArray}}, $number, 1;
-
-        # Synchronizing list of displayed
-#        my $i = scalar @{$self->{selectToIdArray}} - 1;
-#        my $after = 1;
-#        my $listItem;
-#        while ($i >= 0)
-#        {
-#            if ($self->{selectToIdArray}->[$i] == $number)
-#            {
-#                splice @{$self->{selectToIdArray}}, $i, 1;
-#                $listItem = $i;
-#                $after = 0;
-#            }
-#            elsif ($after)
-#            {
-#                $self->{selectToIdArray}->[$i]--;
-#            }
-#            $i--;
-#        }
-
-        my $newIdx = $self->{parent}->{itemsView}->removeCurrentItem; #($number);
+        my $newIdx = $self->{parent}->{itemsView}->removeCurrentItems; #($number);
 
         $self->{currentItem} = $newIdx;
         $self->{hasBeenDeleted} = 1;

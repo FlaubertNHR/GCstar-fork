@@ -139,7 +139,7 @@ use Gtk2;
         if ($response eq 'yes')
         {
             $self->markAsUpdated;
-            $self->{items}->removeCurrentItem;
+            $self->{items}->removeCurrentItems;
             $self->setNbItems;
             $self->{options}->confirm($confirm);
             $self->{panel}->hide if ! $self->{itemsView}->getNbItems;

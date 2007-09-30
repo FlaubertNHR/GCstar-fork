@@ -49,6 +49,17 @@ sub printStack
     print "$output\n";
 }
 
+sub dumpList
+{
+    my ($list, $field) = @_;
+    my $i = 0;
+    foreach (@$list)
+    {
+        print $i, ': ', $_->{$field}, "\n";
+        $i++;
+    }
+}
+
 sub formatOpenSaveError
 {
     my ($lang, $filename, $error) = @_;
@@ -388,17 +399,9 @@ my $rc_style = Gtk2::RcStyle->new;
 sub setWidgetPixmap
 {
     my ($widget, $image) = @_;
-    #my $rc_style = Gtk2::RcStyle->new;
     $rc_style->bg_pixmap_name('normal', $image);
     $rc_style->bg_pixmap_name('insensitive', $image);
     $widget->modify_style($rc_style);
-
-    #my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($image);
-    #my ($pixmap,$mask) = $pixbuf->render_pixmap_and_mask(255);
-    #my $style = $widget->get_style;
-    #$style = $style->copy;
-    #$style->bg_pixmap('normal', $pixmap);
-    #$widget->set_style($style);
 }
 
 use File::Basename;
