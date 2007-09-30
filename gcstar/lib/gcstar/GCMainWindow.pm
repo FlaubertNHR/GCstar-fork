@@ -669,13 +669,7 @@ use Gtk2;
         if ($pictureUrl =~ m|^http://|)
         {
             $self->setWaitCursor($self->{lang}->{StatusGetImage});
-            my $browser = LWP::UserAgent->new;
-            $browser->proxy(['http'], $self->{options}->proxy);
-            $browser->cookie_jar( HTTP::Cookies::Netscape->new(
-                'file' => $self->{options}->cookieJar ));
-            $browser->agent($self->{agent});
-    
-            $browser->get($pictureUrl, ':content_file' => $picture);
+            GCUtils::downloadFile($pictureUrl, $picture, $self);
             $self->restoreCursor;
         }
         else
@@ -2411,7 +2405,8 @@ use Gtk2;
         Gtk2::Stock->add($baseStock);
         
         my $addStock = Gtk2::Stock->lookup('gtk-add');
-        $addStock->{keyval} = 65;
+        # Ctrl-T
+        $addStock->{keyval} = 84;
         $addStock->{modifier} = [ 'control-mask' ];
         Gtk2::Stock->add($addStock);
     }
