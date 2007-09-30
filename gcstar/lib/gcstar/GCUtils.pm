@@ -428,6 +428,19 @@ sub getDisplayedImage
     return GCUtils::pathToUnix($displayedImage);
 }
 
+use LWP::UserAgent;
+sub downloadFile
+{
+    my ($url, $dest, $settings) = @_;
+    my $browser = LWP::UserAgent->new;
+    $browser->proxy(['http'], $settings->{options}->proxy);
+    $browser->cookie_jar(HTTP::Cookies::Netscape->new(
+        'file' => $settings->{options}->cookieJar));
+    $browser->agent($settings->{agent});
+    $browser->default_headers->referer($url);
+    $browser->get($url, ':content_file' => $dest);
+}
+
 use POSIX qw/strftime/;
 sub timeToStr
 {

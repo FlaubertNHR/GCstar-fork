@@ -39,6 +39,7 @@ use strict;
                         imagePrefix => 'gcstar_',
                         lang => $lang,
                         parent => $parent,
+                        agent => 'Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0',
                     };
         bless ($self, $class);
         
@@ -361,10 +362,7 @@ use strict;
         (undef, my $picture) = tmpnam;
         $picture .= $suffix;
 
-        my $browser = LWP::UserAgent->new;
-        $browser->proxy(['http'], $self->{parent}->{options}->proxy);
-        $browser->agent($self->{agent});
-        $browser->get($pictureUrl, ':content_file' => $picture);
+        GCUtils::downloadFile($pictureUrl, $picture, $self->{parent});
         push @{$self->{toBeRemoved}}, $picture;
         return $picture;
     }
