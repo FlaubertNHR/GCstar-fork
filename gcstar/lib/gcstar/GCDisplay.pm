@@ -425,10 +425,104 @@ use Gtk2;
         return $self;
     }
     
+    sub createWidget
+    {
+        my ($self, $info, $comparison) = @_;
+        my $widget;
+        my $withComparisonLabel = 1;
+
+        if ($info->{type} eq 'short text')
+        {
+            if ($comparison eq 'range')
+            {
+                $widget = new GCRange('text', $self->{parent}->{lang});
+                $widget->setWidth(16);
+                $withComparisonLabel = 0;
+            }
+            else
+            {
+                $widget = new GCShortText;
+            }
+            $widget->signal_connect('activate' => sub {$self->response('ok')} );
+        }
+        elsif ($info->{type} eq 'number')
+        {
+            #If we want to have values that are less to the specified one,
+            #we use max as default to be sure everything will be returned
+            #in that case.
+            my $default = $info->{min};
+            $default = $info->{max}
+                if $comparison =~ /^l/;
+            if (exists $info->{min})
+            {
+                if ($comparison eq 'range')
+                {
+                    $widget = new GCRange('number',
+                                          $self->{parent}->{lang},
+                                          $info->{min},
+                                          $info->{max},
+                                          $info->{step});
+                    $widget->setWidth(16);
+                    $withComparisonLabel = 0;
+                }
+                else
+                {
+                    $widget = new GCNumeric($default,
+                                            $info->{min},
+                                            $info->{max},
+                                            $info->{step});
+                }
+            }
+            else
+            {
+                if ($comparison eq 'range')
+                {
+                    $widget = new GCRange('numeric text', $self->{parent}->{lang});
+                    $widget->setWidth(16);
+                    $withComparisonLabel = 0;
+                }
+                else
+                {
+                    $widget = new GCCheckedText('0-9.');
+                }
+            }
+        }
+        elsif ($info->{type} eq 'checked text')
+        {
+            $widget = new GCCheckedText($info->{format});
+        }
+        elsif (($info->{type} eq 'history text')
+            || (($info->{type} =~ /list/)
+             && ($info->{history} ne 'false')))
+        {
+            $widget = new GCHistoryText;
+        }
+        elsif ($info->{type} eq 'options')
+        {
+            $widget = new GCMenuList;
+            $widget->setValues($self->{model}->getValues($info->{values}), $info->{separator});
+        }
+        elsif ($info->{type} eq 'yesno')
+        {
+            $widget = new GCCheckBoxWithIgnore($self->{parent});
+            $withComparisonLabel = 0;
+        }
+        elsif ($info->{type} eq 'date')
+        {
+            $widget = new GCDate($self, $self->{parent}->{lang}, 1);
+        }
+        else
+        {
+            $widget = new GCShortText;
+        }
+        
+        return ($widget, $withComparisonLabel);
+    }
+    
     sub setModel
     {
         my ($self, $model) = @_;
-
+        $self->{model} = $model;
         foreach ($self->{layoutTable}->get_children)
         {
             $self->{layoutTable}->remove($_);
@@ -455,7 +549,6 @@ use Gtk2;
             my $withComparisonLabel;
             foreach my $filter(@filters)
             {
-                $withComparisonLabel = 1;
                 my $field = $filter->{field};
                 if ($field ne 'separator')
                 {
@@ -464,90 +557,10 @@ use Gtk2;
                     $labelText = $model->getDisplayedText($filter->{label}) if $filter->{label};            
                     my $label = new GCLabel($labelText);
                     $self->{layoutTable}->attach($label, 0, 1, $row, $row + 1, 'fill', 'fill', 2 * $GCUtils::margin, 0);
-                    if ($fieldsInfo->{$field}->{type} eq 'short text')
-                    {
-                        if ($filter->{comparison} eq 'range')
-                        {
-                            $self->{$field} = new GCRange('text', $self->{parent}->{lang});
-                            $self->{$field}->setWidth(16);
-                            $withComparisonLabel = 0;
-                        }
-                        else
-                        {
-                            $self->{$field} = new GCShortText;
-                        }
-                        $self->{$field}->signal_connect('activate' => sub {$self->response('ok')} );
-                    }
-                    elsif ($fieldsInfo->{$field}->{type} eq 'number')
-                    {
-                        #If we want to have values that are less to the specified one,
-                        #we use max as default to be sure everything will be returned
-                        #in that case.
-                        my $default = $fieldsInfo->{$field}->{min};
-                        $default = $fieldsInfo->{$field}->{max}
-                            if $filter->{comparison} =~ /^l/;
-                        if (exists $fieldsInfo->{$field}->{min})
-                        {
-                            if ($filter->{comparison} eq 'range')
-                            {
-                                $self->{$field} = new GCRange('number',
-                                                              $self->{parent}->{lang},
-                                                              $fieldsInfo->{$field}->{min},
-                                                              $fieldsInfo->{$field}->{max},
-                                                              $fieldsInfo->{$field}->{step});
-                                $self->{$field}->setWidth(16);
-                                $withComparisonLabel = 0;
-                            }
-                            else
-                            {
-                                $self->{$field} = new GCNumeric($default,
-                                                                $fieldsInfo->{$field}->{min},
-                                                                $fieldsInfo->{$field}->{max},
-                                                                $fieldsInfo->{$field}->{step});
-                            }
-                        }
-                        else
-                        {
-                            if ($filter->{comparison} eq 'range')
-                            {
-                                $self->{$field} = new GCRange('numeric text', $self->{parent}->{lang});
-                                $self->{$field}->setWidth(16);
-                                $withComparisonLabel = 0;
-                            }
-                            else
-                            {
-                                $self->{$field} = new GCCheckedText('0-9.');
-                            }
-                        }
-                    }
-                    elsif ($fieldsInfo->{$field}->{type} eq 'checked text')
-                    {
-                        $self->{$field} = new GCCheckedText($fieldsInfo->{$field}->{format});
-                    }
-                    elsif (($fieldsInfo->{$field}->{type} eq 'history text')
-                        || (($fieldsInfo->{$field}->{type} =~ /list/)
-                         && ($fieldsInfo->{$field}->{history} ne 'false')))
-                    {
-                        $self->{$field} = new GCHistoryText;
-                    }
-                    elsif ($fieldsInfo->{$field}->{type} eq 'options')
-                    {
-                        $self->{$field} = new GCMenuList;
-                        $self->{$field}->setValues($model->getValues($fieldsInfo->{$field}->{'values'}), $fieldsInfo->{$field}->{separator});
-                    }
-                    elsif ($fieldsInfo->{$field}->{type} eq 'yesno')
-                    {
-                        $self->{$field} = new GCCheckBoxWithIgnore($self->{parent});
-                        $withComparisonLabel = 0;
-                    }
-                    elsif ($fieldsInfo->{$field}->{type} eq 'date')
-                    {
-                        $self->{$field} = new GCDate($self, $self->{parent}->{lang}, 1);
-                    }
-                    else
-                    {
-                        $self->{$field} = new GCShortText;
-                    }
+
+                    ($self->{$field}, $withComparisonLabel) = 
+                        $self->createWidget($fieldsInfo->{$field},
+                                            $filter->{comparison});
                     if ($withComparisonLabel
                     && ($filter->{comparison} ne 'eq'))
                     {
@@ -583,6 +596,11 @@ use Gtk2;
         my $self = shift;
         $self->{layoutTable}->resize($self->{nbFields} + 1, 3);
         my $field = new GCFieldSelector(0, $self->{model}, 0, 1);
+        $field->{number} = $self->{nbFields};
+        $field->signal_connect('changed' => sub {
+            my $fs = shift;
+            $self->updateField($fs->{number}, $fs->getValue);
+        });
         push @{$self->{fields}}, $field;
         $self->{layoutTable}->attach($field, 0, 1, $self->{nbFields}, $self->{nbFields}+1,
                                      ['expand', 'fill'], 'fill', 0, 0);
@@ -662,6 +680,7 @@ use Gtk2;
         my $self  = $class->SUPER::new($parent);
         bless ($self, $class);
 
+        $self->{parent} = $parent;
         $self->vbox->remove($self->{layoutTable});
 
         my $allTable = new Gtk2::Table(7,3,0);
@@ -730,6 +749,57 @@ use Gtk2;
         $self->addItem;
         $self->{remove}->set_sensitive(0);
         $self->{layoutTable}->show_all;
+    }
+
+    sub updateField
+    {
+        my ($self, $idx, $field) = @_;
+        my $widget = $self->{values}->[$idx];
+        $self->{layoutTable}->remove($widget);
+        $widget->destroy;
+
+        my $newWidget;
+        my $info = $self->{model}->{fieldsInfo}->{$field};
+        ($newWidget, undef) = $self->createWidget($info);
+#        my $type = $self->{model}->{fieldsInfo}->{$field}->{type};
+#        if ($type eq 'history text')
+#        {
+#            $newWidget = new GCHistoryText;
+#            $newWidget->setValues($self->{parent}->{panel}->getValues($field));
+#        }
+#        elsif  ($type eq 'single list')
+#        {
+#            $newWidget = new GCHistoryText;
+#            $newWidget->setValues($self->{parent}->{panel}->getValues($field)->[0]);            
+#        }
+#        elsif ($type eq 'number')
+#        {
+#            $newWidget = new GCCheckedText('0-9.');
+#        }
+#        elsif ($type eq 'date')
+#        {
+#            $newWidget = new GCDate($self, $self->{parent}->{lang}, 1);
+#            $newWidget->setFormat($self->{parent}->{options}->dateFormat)
+#                if $self->{parent}->{options}->dateFormat;
+#        }
+#        else
+#        {
+#            $newWidget = new GCShortText;
+#        }
+
+        if ($info->{type} eq 'history text')
+        {
+            $newWidget->setValues($self->{parent}->{panel}->getValues($field));
+        }
+        elsif ($info->{type} eq 'single list')
+        {
+            $newWidget->setValues($self->{parent}->{panel}->getValues($field)->[0]);            
+        }
+
+        $self->{values}->[$idx] = $newWidget;
+        $self->{layoutTable}->attach($newWidget, 2, 3, $idx, $idx+1,
+                                     ['expand', 'fill'], 'fill', 0, 0);
+        $newWidget->show_all;
     }
 }
 
