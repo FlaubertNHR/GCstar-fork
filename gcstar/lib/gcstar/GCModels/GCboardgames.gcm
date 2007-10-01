@@ -86,6 +86,12 @@ name="GCboardgames">
 				init=""
 				group="info"
 				imported="true"/>
+		<field value="illustratedby"
+				type="history text"
+				label="IllustratedBy"
+				init=""
+				group="info"
+				imported="true"/>
 		<field value="publishedby"
 				type="history text"
 				label="PublishedBy"
@@ -162,10 +168,28 @@ name="GCboardgames">
 				step="0.1"
 				group="personal"
 				imported="false"/>
+		<field value="timesplayed"
+				type="number"
+				label="TimesPlayed"
+				init=""
+				min="0"
+				max="99999"
+				step="1"
+				group="personal"
+				imported="false"/>
 		<field value="added"
 				type="date"
 				label="PanelAdded"
 				init="current"
+				group="personal"
+				imported="false"/>
+		<field value="copies"
+				type="number"
+				label="Copies"
+				init="1"
+				min="0"
+				max="99999"
+				step="1"
 				group="personal"
 				imported="false"/>
 		<field value="completecontents"
@@ -273,6 +297,10 @@ name="GCboardgames">
 				</item>
 				<item type="tab" value="details" title="Details">
 					<item type="box" expand="true">
+						<item type="table" rows="1" cols="2">
+							<item type="label" for="illustratedby" row="0" col="0"/>
+							<item type="value" for="illustratedby" row="0" col="1" expand="default"/>
+						</item>
 						<item type="expander" title="Category" collapsed="%category%">
 							<item type="value" for="category"/>
 						</item>
@@ -293,11 +321,15 @@ name="GCboardgames">
 
                                 </item>
 				<item type="tab" value="personal" title="Personal">
-					<item type="table" rows="3" cols="4">
+					<item type="table" rows="4" cols="4">
 						<item type="label" for="rating" row="0" col="0"/>
 						<item type="value" for="rating" row="0" col="1"/>
+						<item type="label" for="timesplayed" row="0" col="2"/>
+						<item type="value" for="timesplayed" row="0" col="3"/>
 						<item type="label" for="added" row="1" col="0"/>
 						<item type="value" for="added" row="1" col="1"/>
+						<item type="label" for="copies" row="1" col="2"/>
+						<item type="value" for="copies" row="1" col="3"/>
 						<item type="label" for="condition" row="2" col="0"/>
 						<item type="value" for="condition" row="2" col="1"/>
 						<item type="value" for="completecontents" row="2" col="2" colspan="2"/>
@@ -362,23 +394,29 @@ name="GCboardgames">
 				<item type="value" for="description" expand="true"/>
 			</item>
 			<item type="expander" title="Details">
-			        <item type="table" rows="3" cols="2" expand="true">
-					<item type="label" for="category" row="0" col="0" />
-					<item type="value" for="category" row="0" col="1" flat="true" expand="true" />
-					<item type="label" for="mechanics" row="1" col="0" />
-					<item type="value" for="mechanics" row="1" col="1" flat="true" expand="true" />
-					<item type="value" for="expandedby" row="2" col="0" colspan="2"/>
+			        <item type="table" rows="4" cols="2" expand="true">
+					<item type="label" for="illustratedby" row="0" col="0"/>
+					<item type="value" for="illustratedby" row="0" col="1" expand="default"/>
+					<item type="label" for="category" row="1" col="0" />
+					<item type="value" for="category" row="1" col="1" flat="true" expand="true" />
+					<item type="label" for="mechanics" row="2" col="0" />
+					<item type="value" for="mechanics" row="2" col="1" flat="true" expand="true" />
+					<item type="value" for="expandedby" row="3" col="0" colspan="2"/>
 				</item>
 			</item>
 			<item type="expander" title="Personal">
-				<item type="table" rows="3" cols="3" expand="true">
+				<item type="table" rows="3" cols="4" expand="true">
 					<item type="label" for="rating" row="0" col="0"/>
-					<item type="value" for="rating" row="0" col="1" expand="true" colspan="2"/>
+					<item type="value" for="rating" row="0" col="1" expand="true"/>
+					<item type="label" for="timesplayed" row="0" col="2"/>
+					<item type="value" for="timesplayed" row="0" col="3" expand="true"/>
 					<item type="label" for="added" row="1" col="0"/>
-					<item type="value" for="added" row="1" col="1" expand="true" colspan="2"/>
+					<item type="value" for="added" row="1" col="1" expand="true"/>
+					<item type="label" for="copies" row="1" col="2"/>
+					<item type="value" for="copies" row="1" col="3" expand="true"/>
 					<item type="label" for="condition" row="2" col="0"/>
 					<item type="value" for="condition" row="2" col="1" expand="true"/>
-					<item type="value" for="completecontents" row="2" col="2" expand="true" nomargin="true" values="completecontents"/>
+					<item type="value" for="completecontents" row="2" col="2" colspan="2" expand="true" nomargin="true" values="completecontents"/>
 				</item>
 				<item type="table" rows="2" cols="2" expand="true">
 					<item type="label" for="comments" row="0" col="0" colspan="2"/>
