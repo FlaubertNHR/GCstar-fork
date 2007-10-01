@@ -222,7 +222,19 @@ use strict;
         
         unlink $_ foreach (@{$self->{toBeRemoved}});
     }
-    
+
+    sub listPlugins
+    {
+        my $self = shift;
+
+        foreach (sort keys %{$pluginsMap{$self->{model}->getName}})
+        {
+            print "$_\n";
+            print "\t", $pluginsMap{$self->{model}->getName}->{$_}->getAuthor,"\n";
+            print "\n";
+        }
+    }
+
     sub setModel
     {
         my ($self, $model) = @_;
