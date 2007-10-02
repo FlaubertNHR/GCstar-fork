@@ -773,9 +773,7 @@ use strict;
         my $self = shift;
         
         my ($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = localtime(time);
-        return (($mday < 10) ? '0' : '') .$mday
-          .'/'.(($mon < 10) ? '0' : '') .($mon+1)
-          .'/'.(1900+$year);
+        return sprintf('%02d/%02d/%4d', $mday, $mon+1, 1900+$year);
     }
     
     sub getValue
