@@ -9,6 +9,12 @@
 			Board Game Geek (EN)
 			  fourni Zombiepig
 
+	* Dans la recherche avancée, les champs pour saisir les données
+	  sont changés en fonction de ce qui est attendu.
+
+	* Les utilisateurs peuvent choisir le format pour afficher la
+	  date. Ce format est le même que celui utilisé par strftime(3).
+
 	* Une nouvelle option permet de choisir ce qui doit être fait
 	  quand un texte replié est trop long.
 
@@ -18,6 +24,10 @@
 	* Il est possible d'indiquer un fichier contenant des cookies
 	  qui seront utilisés par les modules de téléchargement
 	  d'informations qui en ont besoin.
+
+	* Le raccourci pour ajouter un nouvel élément a été changé de
+	  Ctrl-A en Ctrl-T. A présent Ctrl-A est à nouveau disponible
+	  pour sélectionner tout le texte.
 
 --------------------------------------------------------------------
 

@@ -7,6 +7,12 @@
 			Board Game Geek (EN)
 			  provided by Zombiepig
 
+	* In advanced search, the fields for entering values are changed
+	  according to the expected data.
+
+	* Users may choose the format to display dates. This format
+	  follows the same rules as the one for strftime(3).
+
 	* A new option let users select what should be done when text
 	  in expanders is too long.
 
@@ -15,6 +21,9 @@
 
 	* It's possible to define a cookie jar that will be used by the
 	  fetch plugins who need it.
+
+	* Shortcut to add a new item has been changed from Ctrl-A to
+	  Ctrl-T. Then Ctrl-A is available again for selecting all text.
 
 --------------------------------------------------------------------
 
