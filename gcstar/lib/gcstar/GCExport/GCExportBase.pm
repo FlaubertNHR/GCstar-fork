@@ -237,16 +237,13 @@ use GCExportImport;
         if ($self->wantsSort)
         {
             my $sorter = $self->{options}->{sorter};
-            sub compare
-            {
-                use locale;
-                return 
-                    uc $self->{options}->{originalList}->transformValue($a->{$sorter}, $sorter)
-                    cmp
-                    uc $self->{options}->{originalList}->transformValue($b->{$sorter}, $sorter);
-                return $a->{$sorter} cmp $b->{$sorter};
-            }
-            @tmpArray = sort compare @tmpArray;
+            use locale;
+            @tmpArray = sort {
+                uc $self->{options}->{originalList}->transformValue($a->{$sorter}, $sorter)
+                cmp
+                uc $self->{options}->{originalList}->transformValue($b->{$sorter}, $sorter);
+            } @tmpArray;
+            
         }
         my $header = $self->getHeader($#tmpArray + 1);
         my $body = '';
