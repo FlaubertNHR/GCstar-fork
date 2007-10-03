@@ -174,7 +174,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{isOrig})
             {
                 $self->{curInfo}->{original} = $origtext if (($origtext !~ /\(/) && ($origtext !~ /rednia ocena:/) );
-                $self->{curInfo}->{original} =~ s/(.*), (.*)/\2 \1/;
+                $self->{curInfo}->{original} =~ s/(.*), (.*)/$2 $1/;
                 $self->{isOrig} = 0;   
             }
             elsif ($self->{isCountry})
@@ -305,6 +305,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getLang
     {
         return 'PL';
+    }
+
+    sub getDefaultPictureSuffix
+    {
+        return '.jpg';
     }
 }
 

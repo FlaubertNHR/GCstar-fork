@@ -356,6 +356,7 @@ use Gtk2;
         }
             
         my $itemNumber = $plugin->getItemsNumber();
+        $self->{defaultPictureSuffix} = $plugin->getDefaultPictureSuffix;
 	
         if ($itemNumber == 0)
         {
@@ -664,6 +665,7 @@ use Gtk2;
         $title ||= $self->{panel}->getValue($self->{model}->{commonFields}->{title});
 
         my ($name,$path,$suffix) = fileparse($pictureUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
+        $suffix ||= $self->{defaultPictureSuffix};
         my $picture = $self->getUniqueImageFileName($suffix, $title);
 
         if ($pictureUrl =~ m|^http://|)

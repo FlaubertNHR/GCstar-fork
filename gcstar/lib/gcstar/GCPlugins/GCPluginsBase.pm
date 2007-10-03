@@ -178,6 +178,11 @@ use utf8;
         return 1;
     }
 
+    sub getDefaultPictureSuffix
+    {
+        return '';
+    }
+
     sub convertCharset
     {
         my ($self, $value) = @_;

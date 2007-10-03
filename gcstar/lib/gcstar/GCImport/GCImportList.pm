@@ -148,6 +148,7 @@ use GCImport::GCImportBase;
                 }
                 $info = $plugin->getItemInfo;
                 my $title = $info->{$titleField};
+                $self->{options}->{parent}->{defaultPictureSuffix} = $plugin->getDefaultPictureSuffix;
                 foreach my $field(@{$self->{options}->{model}->{managedImages}})
                 {
                     $info->{$field} = '' if $info->{image} eq 'empty';
