@@ -95,8 +95,11 @@ use strict;
     sub setDateFormat
     {
         my ($self, $format) = @_;
-        $_->setFormat($format)
-            foreach (@{$self->{dateFields}});
+        foreach (@{$self->{dateFields}})
+        {
+            $_->setFormat($format);
+            $_->resetChanged;
+        }
     }
 
     sub createContent
