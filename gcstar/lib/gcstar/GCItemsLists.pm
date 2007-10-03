@@ -2617,7 +2617,11 @@ use locale;
             }
             else
             {
-                if ($type =~ /list$/o)
+                if ($type eq 'date')
+                {
+                    $value = GCUtils::timeToStr($value, $self->{parent}->{options}->dateFormat);
+                }
+                elsif ($type =~ /list$/o)
                 {
                     if ($multiAllowed && $self->{multi})
                     {
