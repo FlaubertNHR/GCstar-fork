@@ -637,7 +637,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->searchStop(($self->{searchStop}->get_active) ? 1 : 0);
         #$self->{options}->alwaysOriginal(($self->{alwaysOriginal}->get_active) ? 1 : 0);
 
-            $self->{options}->mailer($self->{mailerOption}->getValue);
+        $self->{options}->mailer($self->{mailerOption}->getValue);
         $self->{options}->smtp($self->{smtp}->get_text);
         $self->{options}->from($self->{from}->get_text);
 
@@ -681,6 +681,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{hboxDetails}->hide;
         $self->{hboxImages}->show_all if ($self->{options}->view == 1);
         $self->{hboxDetails}->show_all if ($self->{options}->view == 2);
+        $self->{hboxSMTP}->hide if $self->{mailerOption}->getValue ne 'SMTP';
         if (!$self->{expert}->get_active)
         {
             # Toolbar and status bar
