@@ -269,6 +269,7 @@ use locale;
                                            $self->{preferences}->sortOrder ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
+        print "Clearing\n";
         $self->{sortCache} = [];
     }
 
@@ -279,6 +280,9 @@ use locale;
         my $idx2 = $childModel->get_value($iter2, 1);
         $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, 0));
         $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, 0));
+        print "Comparing $self ",$self->{sortCache}->[$idx1]
+               cmp
+               $self->{sortCache}->[$idx2],' : ',$self->{sortCache}->[$idx1]," with  ",$self->{sortCache}->[$idx2],"\n";
         return $self->{sortCache}->[$idx1]
                cmp
                $self->{sortCache}->[$idx2];
@@ -424,37 +428,61 @@ use locale;
         my ($self, $number) = @_;
         my ($indexes, $iterators) = $self->getCurrentItems;
         my $count = scalar @$indexes;
+#$self->{model}->remove($self->{model}->get_iter(Gtk2::TreePath->new_from_string('2')));
+#return;
+
+        my @toBeRemoved;
 
         my ($nextIter, $newIdx) = $self->getNextIter($iterators->[-1], $indexes);
         my $nextPath = $self->{completeModel}->get_path($nextIter)->to_string;
-        my @toBeRemoved;
+
+        my %pathToChange;
+        my $offset = 0;
         foreach my $number(@$indexes)
         {
-            splice @{$self->{testCache}}, $number, 1;
-            splice @{$self->{sortCache}}, $number, 1;
+            splice @{$self->{testCache}}, $number - $offset, 1;
+            splice @{$self->{sortCache}}, $number - $offset, 1;
+            
             #Shift backward all following items.
             $self->{model}->foreach(sub {
                 my ($model, $path, $iter) = @_;
                 my $currentIdx = $model->get_value($iter,1);
-                if ($currentIdx >= $number)
+                if ($currentIdx > $number)
                 {
-                    $model->set($iter, 1, $currentIdx - 1)
-                        if $currentIdx != $number;
+                    $pathToChange{$path->to_string}++;
+                }
+                elsif ($currentIdx == $number)
+                {
                     # We store them for future removal
-                    push @toBeRemoved, new Gtk2::TreeRowReference($model, $path)
-                        if $currentIdx == $number;
+                    print "Pushing ",$path->to_string,"\n" if $currentIdx == $number;
+                    push @toBeRemoved, new Gtk2::TreeRowReference($model, $path);
                 }
                 return 0;
             });
+            $offset++;
+        }
+
+        # Perform the actual shift
+        foreach my $path(keys %pathToChange)
+        {
+            my $iter = $self->{model}->get_iter(Gtk2::TreePath->new($path));
+            my $currentIdx = $self->{model}->get_value($iter,1);
+            print "Current : $currentIdx : New : ",$currentIdx - $pathToChange{$path},"\n";
+            $self->{model}->set($iter, 1, $currentIdx - $pathToChange{$path});
+            if ($nextPath eq $path)
+            {
+                $newIdx = $currentIdx - $pathToChange{$path};
+            }
         }
 
         $self->{count} -= $count;
         $self->{nextItemIdx} -= $count;
-        #my $viewedCurrentIter = $self->getCurrentIter;
-        #my $currentIter = $self->convertIterToChildIter($viewedCurrentIter);
-        #my $newIdx = $self->selectNextIter($iterators->[-1]);
+
+        #push @toBeRemoved, new Gtk2::TreeRowReference($self->{model}, Gtk2::TreePath->new_from_string('2'));
+
         foreach(@toBeRemoved)
         {
+            print "Remove ",$_->get_path->to_string,"\n";
             $self->{model}->remove($self->{model}->get_iter($_->get_path));
         }
         return $newIdx;
@@ -2896,7 +2924,6 @@ use locale;
             if ($nextIter);
 
         my @toBeRemoved;
-        my $nbRemoved = 0;
         my %pathToChange;
         foreach my $number(@$indexes)
         {
@@ -2908,14 +2935,15 @@ use locale;
                 my ($model, $path, $iter) = @_;
                 return 0 if $model->iter_has_child($iter);
                 my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
-                if ($currentIdx >= $number)
+                if ($currentIdx > $number)
                 {
-                    #$model->set($iter, $self->{idxColumn}, $currentIdx - 1)
-                    $pathToChange{$path->to_string}++
-                        if $currentIdx != $number;
+                    $pathToChange{$path->to_string}++;
+                }
+                elsif ($currentIdx == $number)
+                {
                     # We store them for future removal
-                    push @toBeRemoved, new Gtk2::TreeRowReference($model, $path)
-                        if $currentIdx == $number;
+                    print "Pushing ",$path->to_string,"\n" if $currentIdx == $number;
+                    push @toBeRemoved, new Gtk2::TreeRowReference($model, $path);
                 }
                 return 0;
             });
@@ -2926,7 +2954,7 @@ use locale;
         {
             my $iter = $self->{model}->get_iter(Gtk2::TreePath->new($path));
             my $currentIdx = ($self->{model}->get($iter))[$self->{idxColumn}];
-            $self->{model}->set($iter, $self->{idxColumn}, $currentIdx - $pathToChange{$path});
+            $self->{model}->set($iter, $self->{idxColumn}, ($currentIdx - $pathToChange{$path}));
             if ($nextPath eq $path)
             {
                 $newIdx = $currentIdx - $pathToChange{$path};
@@ -2936,6 +2964,7 @@ use locale;
         # Removing all the instances
         foreach(@toBeRemoved)
         {
+            print "Remove ",$_->get_path->to_string,"\n";
             $self->removeFromModel($self->{model}->get_iter($_->get_path));
         }
         return $newIdx;
