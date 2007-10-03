@@ -158,6 +158,7 @@ use GCDialogs;
                         $dialog->run();
                         $dialog->destroy ;
                     }
+                    $self->{parent}->setNbItems;
                 }
                 else
                 {
