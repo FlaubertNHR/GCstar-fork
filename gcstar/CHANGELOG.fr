@@ -29,6 +29,9 @@
 	  Ctrl-A en Ctrl-T. A présent Ctrl-A est à nouveau disponible
 	  pour sélectionner tout le texte.
 
+	* Problème corrigé avec le tri lors de l'exportation. Toujours
+	  le même champ était utilisé.
+
 --------------------------------------------------------------------
 
 1.2.2

@@ -25,6 +25,9 @@
 	* Shortcut to add a new item has been changed from Ctrl-A to
 	  Ctrl-T. Then Ctrl-A is available again for selecting all text.
 
+	* Bug fixed with sort when exporting. Always the same field was
+	  used.
+
 --------------------------------------------------------------------
 
 1.2.2
