@@ -1924,8 +1924,12 @@ use locale;
         # We don't need count if not grouped
         $self->{addCount} = $self->{groupItems} && $self->{preferences}->addCount;
 
+        my $secondaryField = $self->{preferences}->secondarySort;
+        my $secondarySort = -1;
+
         foreach my $field(@tmpArray)
         {
+            $secondarySort = $col if $field eq $secondaryField;
             my $title = $parent->{model}->{fieldsInfo}->{$field}->{displayed};
         
             my $renderer;
@@ -2047,9 +2051,10 @@ use locale;
 
         # Initializing sort methods
         my $colIdx = 0;
+        #my $secondarySort = 1;
         foreach my $field(@tmpArray)
         {
-            my $data = [$self, $colIdx];
+            my $data = [$self, $colIdx, (($secondarySort==-1) ? $colIdx : $secondarySort)];
             if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
             {
                 # Small trick to convert number as follows with a letter
@@ -2242,12 +2247,14 @@ use locale;
     {
         my ($childModel, @iter, $data);
         ($childModel, $iter[0], $iter[1], $data) = @_;
-        my ($self, $colId, $converter) = @$data;
+        my ($self, $colId1, $colId2, $converter) = @$data;
 
         my @val;
+        my $colId;
         foreach my $i(0..1)
         {
             my $index = $childModel->get_value($iter[$i], $self->{idxColumn});
+            $colId = ($childModel->iter_parent($iter[$i])) ? $colId2 : $colId1;
             if (($index < 0) || $self->{deactivateSortCache})
             {
                 push @val, $converter->($childModel->get_value($iter[$i], $colId));
@@ -2264,13 +2271,15 @@ use locale;
     sub sortWithParentFirst
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
-        my ($self, $colId, $converter) = @$data;
+        my ($self, $colId1, $colId2, $converter) = @$data;
         
         my $hasChildren1 = $childModel->iter_has_child($iter1);
         my $hasChildren2 = $childModel->iter_has_child($iter2);
-
+        my $colId;
         if ($hasChildren1 == $hasChildren2)
         {
+            $colId = ($childModel->iter_parent($iter1)) ? $colId2 : $colId1;
+
             my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
             my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
             # We only test one of them because we are sure they will be be equal
