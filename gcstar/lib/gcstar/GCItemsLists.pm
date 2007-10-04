@@ -100,7 +100,6 @@ use locale;
         return \@indexes;
     }
 
-
     sub getCurrentIterFromString
     {
         my $self = shift;
@@ -108,12 +107,89 @@ use locale;
               ? $self->{completeModel}->get_iter_from_string($self->{currentIterString})
               : $self->{completeModel}->get_iter_first;
     }
-    
+
+    sub removeCurrentItems
+    {
+        my ($self) = @_;
+        my ($indexes, $iterators) = $self->getCurrentItems;
+
+        $self->{deactivateSortCache} = 1;
+        
+        my ($nextIter, $newIdx) = $self->getNextIter($iterators->[-1], $indexes);
+        my $realIter = $self->convertIterToChildIter($nextIter);
+        my $nextPath = $self->{model}->get_path($realIter)->to_string;
+
+        my $count = scalar @$indexes;
+
+        $self->{count} -= $count;
+        $self->{nextItemIdx} -= $count;
+        
+        $self->{list}->expand_to_path($self->{completeModel}->get_path($nextIter))
+            if $self->{currentIterString} =~ /:/;
+        $self->selectIter($nextIter)
+            if ($nextIter);
+
+        my @toBeRemoved;
+        my %pathToChange;
+        foreach my $number(@$indexes)
+        {
+            #Shift backward all following items.
+            $self->{model}->foreach(sub {
+                my ($model, $path, $iter) = @_;
+                return 0 if $model->iter_has_child($iter);
+                my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
+                if ($currentIdx > $number)
+                {
+                    $pathToChange{$path->to_string}++;
+                }
+                elsif ($currentIdx == $number)
+                {
+                    # We store them for future removal
+                    push @toBeRemoved, new Gtk2::TreeRowReference($model, $path);
+                }
+                return 0;
+            });
+        }
+
+        # Perform the actual shift
+        my $offset = 0;
+        foreach my $path(keys %pathToChange)
+        {
+            my $iter = $self->{model}->get_iter(Gtk2::TreePath->new($path));
+            my $currentIdx = ($self->{model}->get($iter))[$self->{idxColumn}];
+            $self->{model}->set($iter, $self->{idxColumn}, ($currentIdx - $pathToChange{$path}));
+            if ($nextPath eq $path)
+            {
+                print "GOT $path\n";
+                print "BEFORE : $newIdx\n";
+                print "Removing for ",$path," : ",$pathToChange{$path},"\n";
+                $newIdx = $currentIdx - $pathToChange{$path};
+                print "AFTER : $newIdx\n";
+            }
+            $offset++;
+        }
+        
+        # Update caches
+        $self->{sortCache} = [];
+        $self->{sorter}->clear_cache;
+        $self->{testCache} = [];
+
+        # Removing all the instances
+        foreach(@toBeRemoved)
+        {
+            $self->removeFromModel($self->{model}->get_iter($_->get_path));
+        }
+
+        $self->{deactivateSortCache} = 0;
+
+        print "Returning $newIdx\n";
+        return $newIdx;
+    }
 }
 
 {
     package GCTextList;
-    
+
     use Gtk2::SimpleList;
     use base 'GCBaseTextList';
 
@@ -125,6 +201,7 @@ use locale;
         bless ($self, $class);
 
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
+        $self->{idxColumn} = 1;
         $self->{orderSet} = 0;
         
         $self->set_policy ('automatic', 'automatic');
@@ -269,23 +346,28 @@ use locale;
                                            $self->{preferences}->sortOrder ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
-        print "Clearing\n";
         $self->{sortCache} = [];
     }
 
     sub sortCaseInsensitive
     {
         my ($childModel, $iter1, $iter2, $self) = @_;
-        my $idx1 = $childModel->get_value($iter1, 1);
-        my $idx2 = $childModel->get_value($iter2, 1);
-        $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, 0));
-        $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, 0));
-        print "Comparing $self ",$self->{sortCache}->[$idx1]
-               cmp
-               $self->{sortCache}->[$idx2],' : ',$self->{sortCache}->[$idx1]," with  ",$self->{sortCache}->[$idx2],"\n";
-        return $self->{sortCache}->[$idx1]
-               cmp
-               $self->{sortCache}->[$idx2];
+        if ($self->{deactivateSortCache})
+        {
+            my $val1 = uc($childModel->get_value($iter1, 0));
+            my $val2 = uc($childModel->get_value($iter2, 0));
+            return $val1 cmp $val2;
+        }
+        else
+        {
+            my $idx1 = $childModel->get_value($iter1, 1);
+            my $idx2 = $childModel->get_value($iter2, 1);
+            $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, 0));
+            $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, 0));
+            return $self->{sortCache}->[$idx1]
+                   cmp
+                   $self->{sortCache}->[$idx2];
+        }
     }
 
     sub testIter
@@ -397,6 +479,12 @@ use locale;
         $self->{model}->set($self->{model}->append(undef), @data);
     }
     
+    sub removeFromModel
+    {
+        my ($self, $iter) = @_;
+        $self->{model}->remove($iter);
+    }
+
     sub removeItem
     {
         my ($self, $number) = @_;
@@ -420,71 +508,6 @@ use locale;
         my $currentIter = $self->convertIterToChildIter($viewedCurrentIter);
         my $newIdx = $self->selectNextIter($viewedCurrentIter);
         $self->{model}->remove($currentIter);
-        return $newIdx;
-    }
-
-    sub removeCurrentItems
-    {
-        my ($self, $number) = @_;
-        my ($indexes, $iterators) = $self->getCurrentItems;
-        my $count = scalar @$indexes;
-#$self->{model}->remove($self->{model}->get_iter(Gtk2::TreePath->new_from_string('2')));
-#return;
-
-        my @toBeRemoved;
-
-        my ($nextIter, $newIdx) = $self->getNextIter($iterators->[-1], $indexes);
-        my $nextPath = $self->{completeModel}->get_path($nextIter)->to_string;
-
-        my %pathToChange;
-        my $offset = 0;
-        foreach my $number(@$indexes)
-        {
-            splice @{$self->{testCache}}, $number - $offset, 1;
-            splice @{$self->{sortCache}}, $number - $offset, 1;
-            
-            #Shift backward all following items.
-            $self->{model}->foreach(sub {
-                my ($model, $path, $iter) = @_;
-                my $currentIdx = $model->get_value($iter,1);
-                if ($currentIdx > $number)
-                {
-                    $pathToChange{$path->to_string}++;
-                }
-                elsif ($currentIdx == $number)
-                {
-                    # We store them for future removal
-                    print "Pushing ",$path->to_string,"\n" if $currentIdx == $number;
-                    push @toBeRemoved, new Gtk2::TreeRowReference($model, $path);
-                }
-                return 0;
-            });
-            $offset++;
-        }
-
-        # Perform the actual shift
-        foreach my $path(keys %pathToChange)
-        {
-            my $iter = $self->{model}->get_iter(Gtk2::TreePath->new($path));
-            my $currentIdx = $self->{model}->get_value($iter,1);
-            print "Current : $currentIdx : New : ",$currentIdx - $pathToChange{$path},"\n";
-            $self->{model}->set($iter, 1, $currentIdx - $pathToChange{$path});
-            if ($nextPath eq $path)
-            {
-                $newIdx = $currentIdx - $pathToChange{$path};
-            }
-        }
-
-        $self->{count} -= $count;
-        $self->{nextItemIdx} -= $count;
-
-        #push @toBeRemoved, new Gtk2::TreeRowReference($self->{model}, Gtk2::TreePath->new_from_string('2'));
-
-        foreach(@toBeRemoved)
-        {
-            print "Remove ",$_->get_path->to_string,"\n";
-            $self->{model}->remove($self->{model}->get_iter($_->get_path));
-        }
         return $newIdx;
     }
 
@@ -2225,14 +2248,14 @@ use locale;
         foreach my $i(0..1)
         {
             my $index = $childModel->get_value($iter[$i], $self->{idxColumn});
-            if ($index >= 0)
+            if (($index < 0) || $self->{deactivateSortCache})
             {
-                $self->{sortCache}->[$index] ||= $converter->($childModel->get_value($iter[$i], $colId));
-                push @val, $self->{sortCache}->[$index];
+                push @val, $converter->($childModel->get_value($iter[$i], $colId));
             }
             else
             {
-                push @val, $converter->($childModel->get_value($iter[$i], $colId));
+                $self->{sortCache}->[$index] ||= $converter->($childModel->get_value($iter[$i], $colId));
+                push @val, $self->{sortCache}->[$index];
             }
         }
         return $val[0] cmp $val[1];
@@ -2252,7 +2275,7 @@ use locale;
             my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
             # We only test one of them because we are sure they will be be equal
             # to -1 or be different from -1 as they have the same number of children
-            if ($idx1 == -1)
+            if (($idx1 == -1) || $self->{deactivateSortCache})
             {
                 # FIXME If we don't copy the value first, it will crash on win32 systems
                 # with an iterator not matching model
@@ -2918,71 +2941,6 @@ use locale;
         }
         
         return ($nextIter, $idx);
-    }
-
-    sub removeCurrentItems
-    {
-        my ($self) = @_;
-        my ($indexes, $iterators) = $self->getCurrentItems;
-        
-        my ($nextIter, $newIdx) = $self->getNextIter($iterators->[-1], $indexes);
-        my $nextPath = $self->{completeModel}->get_path($nextIter)->to_string;
-
-        my $count = scalar @$indexes;
-
-        $self->{count} -= $count;
-        $self->{nextItemIdx} -= $count;
-        
-        $self->{list}->expand_to_path($self->{completeModel}->get_path($nextIter))
-            if $self->{currentIterString} =~ /:/;
-        $self->selectIter($nextIter)
-            if ($nextIter);
-
-        my @toBeRemoved;
-        my %pathToChange;
-        foreach my $number(@$indexes)
-        {
-            splice @{$self->{testCache}}, $number, 1;
-            splice @{$self->{sortCache}}, $number, 1;
-            
-            #Shift backward all following items.
-            $self->{model}->foreach(sub {
-                my ($model, $path, $iter) = @_;
-                return 0 if $model->iter_has_child($iter);
-                my $currentIdx = ($model->get($iter))[$self->{idxColumn}];
-                if ($currentIdx > $number)
-                {
-                    $pathToChange{$path->to_string}++;
-                }
-                elsif ($currentIdx == $number)
-                {
-                    # We store them for future removal
-                    print "Pushing ",$path->to_string,"\n" if $currentIdx == $number;
-                    push @toBeRemoved, new Gtk2::TreeRowReference($model, $path);
-                }
-                return 0;
-            });
-        }
-
-        # Perform the actual shift
-        foreach my $path(keys %pathToChange)
-        {
-            my $iter = $self->{model}->get_iter(Gtk2::TreePath->new($path));
-            my $currentIdx = ($self->{model}->get($iter))[$self->{idxColumn}];
-            $self->{model}->set($iter, $self->{idxColumn}, ($currentIdx - $pathToChange{$path}));
-            if ($nextPath eq $path)
-            {
-                $newIdx = $currentIdx - $pathToChange{$path};
-            }
-        }
-
-        # Removing all the instances
-        foreach(@toBeRemoved)
-        {
-            print "Remove ",$_->get_path->to_string,"\n";
-            $self->removeFromModel($self->{model}->get_iter($_->get_path));
-        }
-        return $newIdx;
     }
 
     sub select
