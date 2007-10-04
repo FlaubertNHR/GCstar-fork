@@ -582,8 +582,15 @@ use locale;
         $parent->{options}->listImgSize(2) if ! $parent->{options}->exists('listImgSize');
         $self->{size} = $parent->{options}->listImgSize;
 
-        #Default value (also for size = 2)
-        ($self->{imgWidth}, $self->{imgHeight}) = (120, 160);
+        # Sets image width/height (for size = 2), getting value from the collection model or setting to
+        # default values of 120, 160 if not specified in model file
+        $self->{imgWidth} = ($parent->{model}->{collection}->{options}->{defaults}->{listImageWidth} > 0)
+                              ? $parent->{model}->{collection}->{options}->{defaults}->{listImageWidth}
+                          : 120;
+        $self->{imgHeight} = ($parent->{model}->{collection}->{options}->{defaults}->{listImageHeight} > 0)
+                              ? $parent->{model}->{collection}->{options}->{defaults}->{listImageHeight}
+                          : 160;
+
         $self->{vboxWidth} = $self->{imgWidth} + 10;
         $self->{vboxHeight} = $self->{imgHeight} + 10;
         $self->{vboxHeight} += 20 if $self->{withImage};
