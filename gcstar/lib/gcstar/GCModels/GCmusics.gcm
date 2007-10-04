@@ -6,7 +6,9 @@ name="GCmusics">
 
 	<options>
 		<defaults>
-			<image>no.png</image>
+			<image>cd_no.png</image>
+			<listImageWidth>125</listImageWidth>
+			<listImageHeight>120</listImageHeight>
 		</defaults>
 		<fields>
 			<cover>cover</cover>
