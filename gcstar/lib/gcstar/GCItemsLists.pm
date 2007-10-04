@@ -653,9 +653,17 @@ use locale;
             $self->{overlayPaddingTop} = $parent->{model}->{collection}->{options}->{overlay}->{paddingTop};
             $self->{overlayPaddingBottom} = $parent->{model}->{collection}->{options}->{overlay}->{paddingBottom}; 
         }
-        
-        $self->{defaultImage} = $parent->{defaultImage};
-        
+
+        # Check if default list image has been overidden in model file
+        if (-f $parent->{logosDir}.$parent->{model}->{collection}->{options}->{defaults}->{image})
+        {
+            $self->{defaultImage} = $parent->{logosDir}.$parent->{model}->{collection}->{options}->{defaults}->{image};
+        }
+        else
+        {
+            $self->{defaultImage} = $parent->{defaultImage};
+        }
+
         $self->{list}->set_border_width(0);
         $self->{list}->set_border_width(5) if ! $self->{withImage};
 
