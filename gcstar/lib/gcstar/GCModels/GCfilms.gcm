@@ -7,7 +7,7 @@ name="GCfilms">
 	<options>
 
 		<defaults>
-			<image>no.png</image>
+			<image>dvd_no.png</image>
 			<groupby>serie</groupby>
 		</defaults>
 
