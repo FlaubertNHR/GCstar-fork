@@ -641,7 +641,7 @@ use locale;
         my $size = ($self->{size} < 2) ? 'small-toolbar'
                  : ($self->{size} < 3) ? 'large-toolbar'
                  :                       'dialog';  
-        $self->{lendPixbuf} = $self->render_icon('gtk-dialog-warning', $size);
+        $self->{lendPixbuf} = $self->render_icon('gtk-stop', $size);
 
         if ($self->{useOverlays})
         {
