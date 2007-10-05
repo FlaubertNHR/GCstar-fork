@@ -7,7 +7,7 @@ name="GCgames">
 	<options>
 
 		<defaults>
-			<image>dvd_no.png</image>
+			<image>no.png</image>
 			<groupby>platform</groupby>
 		</defaults>
 
