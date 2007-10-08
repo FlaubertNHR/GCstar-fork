@@ -152,6 +152,12 @@ name="GCboardgames">
 				init=""
 				group="info"
 				imported="true"/>
+		<field value="gamefamily"
+				type="short text"
+				label="GameFamily"
+				init=""
+				group="info"
+				imported="true"/>
 		<field value="web"
 				type="button"
 				format="url"
@@ -273,7 +279,7 @@ name="GCboardgames">
 							<item type="value" for="boxpic" width="200" height="200"/>
 						</item>
 						<item type="box" width="6"/>
-						<item type="table" title="Information" rows="7" cols="5">
+						<item type="table" title="Information" rows="6" cols="5">
 							<item type="label" for="players" row="0" col="0"/>
 							<item type="value" for="players" row="0" col="1"/>
 							<item type="label" for="playingtime" row="1" col="0"/>
@@ -282,12 +288,10 @@ name="GCboardgames">
 							<item type="value" for="suggestedage" row="2" col="1"/>
 							<item type="label" for="expansionfor" row="3" col="0"/>
 							<item type="value" for="expansionfor" row="3" col="1"/>
-							<item type="label" for="designedby" row="4" col="0"/>
-							<item type="value" for="designedby" row="4" col="1"/>
-							<item type="label" for="publishedby" row="5" col="0"/>
-							<item type="value" for="publishedby" row="5" col="1"/>
-							<item type="label" for="released" row="6" col="0"/>
-							<item type="value" for="released" row="6" col="1"/>
+							<item type="label" for="gamefamily" row="4" col="0"/>
+							<item type="value" for="gamefamily" row="4" col="1"/>
+							<item type="label" for="released" row="5" col="0"/>
+							<item type="value" for="released" row="5" col="1"/>
 						</item>
 					</item>
 					<item type="box" expand="true">
@@ -297,9 +301,13 @@ name="GCboardgames">
 				</item>
 				<item type="tab" value="details" title="Details">
 					<item type="box" expand="true">
-						<item type="table" rows="1" cols="2">
-							<item type="label" for="illustratedby" row="0" col="0"/>
-							<item type="value" for="illustratedby" row="0" col="1" expand="default"/>
+						<item type="table" rows="3" cols="4">
+							<item type="label" for="designedby" row="0" col="0"/>
+							<item type="value" for="designedby" row="0" col="1" expand="default"/>
+							<item type="label" for="publishedby" row="0" col="2"/>
+							<item type="value" for="publishedby" row="0" col="3" expand="default"/>
+							<item type="label" for="illustratedby" row="2" col="0"/>
+							<item type="value" for="illustratedby" row="2" col="1" expand="default"/>
 						</item>
 						<item type="expander" title="Category" collapsed="%category%">
 							<item type="value" for="category"/>
@@ -371,8 +379,7 @@ name="GCboardgames">
 					<item type="value" for="boxpic" width="200" height="200"/>
 				</item>
 				<item type="box" width="6"/>
-				<item type="table" title="Information" rows="7" cols="5" expand="true">
-
+				<item type="table" title="Information" rows="6" cols="5" expand="true">\
 					<item type="label" for="players" row="0" col="0"/>
 					<item type="value" for="players" row="0" col="1" expand="true"/>
 					<item type="label" for="playingtime" row="1" col="0"/>
@@ -381,12 +388,10 @@ name="GCboardgames">
 					<item type="value" for="suggestedage" row="2" col="1" expand="true"/>
 					<item type="label" for="expansionfor" row="3" col="0"/>
 					<item type="value" for="expansionfor" row="3" col="1" expand="true"/>
-					<item type="label" for="designedby" row="4" col="0"/>
-					<item type="value" for="designedby" row="4" col="1" expand="true"/>
-					<item type="label" for="publishedby" row="5" col="0"/>
-					<item type="value" for="publishedby" row="5" col="1" expand="true"/>
-					<item type="label" for="released" row="6" col="0"/>
-					<item type="value" for="released" row="6" col="1" expand="true"/>
+					<item type="label" for="gamefamily" row="4" col="0"/>
+					<item type="value" for="gamefamily" row="4" col="1" expand="true"/>
+					<item type="label" for="released" row="5" col="0"/>
+					<item type="value" for="released" row="5" col="1" expand="true"/>
 				</item>
 			</item>
 			<item type="box" expand="true">
@@ -394,14 +399,18 @@ name="GCboardgames">
 				<item type="value" for="description" expand="true"/>
 			</item>
 			<item type="expander" title="Details">
-			        <item type="table" rows="4" cols="2" expand="true">
-					<item type="label" for="illustratedby" row="0" col="0"/>
-					<item type="value" for="illustratedby" row="0" col="1" expand="default"/>
-					<item type="label" for="category" row="1" col="0" />
-					<item type="value" for="category" row="1" col="1" flat="true" expand="true" />
-					<item type="label" for="mechanics" row="2" col="0" />
-					<item type="value" for="mechanics" row="2" col="1" flat="true" expand="true" />
-					<item type="value" for="expandedby" row="3" col="0" colspan="2"/>
+			        <item type="table" rows="5" cols="4" expand="true">
+					<item type="label" for="designedby" row="0" col="0"/>
+					<item type="value" for="designedby" row="0" col="1" expand="true"/>
+					<item type="label" for="publishedby" row="0" col="2"/>
+					<item type="value" for="publishedby" row="0" col="3" expand="true"/>
+					<item type="label" for="illustratedby" row="1" col="0"/>
+					<item type="value" for="illustratedby" row="1" col="1" colspan="3"/>
+					<item type="label" for="category" row="2" col="0" />
+					<item type="value" for="category" row="2" col="1" flat="true" expand="true" colspan="3" />
+					<item type="label" for="mechanics" row="3" col="0" />
+					<item type="value" for="mechanics" row="3" col="1" flat="true" expand="true" colspan="3" />
+					<item type="value" for="expandedby" row="4" col="0" colspan="4"/>
 				</item>
 			</item>
 			<item type="expander" title="Personal">
