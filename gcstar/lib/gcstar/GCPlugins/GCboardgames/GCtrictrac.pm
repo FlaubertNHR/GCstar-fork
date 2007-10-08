@@ -130,10 +130,13 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                     $self->{insideYear} = 1;
                     $self->{nextIsYear} = 0;
                 }
-
                 if ($self->{insideDesignerRow})
                 {
                     $self->{insideDesigner} = 1;
+                }
+                if ($self->{insideIllustratorRow})
+                {
+                    $self->{insideIllustrator} = 1;
                 }
                 if ($self->{nextIsPublishers})
                 {
@@ -188,6 +191,12 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                 # Use regex to strip final , off end of line
                 $self->{curInfo}->{designedby} =~ s/(, )$//;
                 $self->{insideDesignerRow} = 0;
+            }
+            if ($self->{insideIllustratorRow})
+            {
+                # Use regex to strip final , off end of line
+                $self->{curInfo}->{illustratedby} =~ s/(, )$//;
+                $self->{insideIllustratorRow} = 0;
             }
             if ($self->{insideMechanicRow})
             {
@@ -267,6 +276,12 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                 $self->{curInfo}->{designedby} .= $origtext.", ";
                 $self->{insideDesigner} = 0;
             }
+            elsif ($self->{insideIllustrator})
+            {
+                # Append text (and trailing ,) to existing designer field
+                $self->{curInfo}->{illustratedby} .= $origtext.", ";
+                $self->{insideIllustrator} = 0;
+            }
             elsif ($self->{insidePublishers})
             {
                 $self->{curInfo}->{publishedby} = $origtext;
@@ -322,6 +337,10 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             if ($origtext =~ /^Auteur/)
             {
                 $self->{insideDesignerRow} = 1;
+            }
+            if ($origtext =~ /^Illustrateur/)
+            {
+                $self->{insideIllustratorRow} = 1;
             }
             if ($origtext =~ /^Editeur/)
             {
@@ -421,7 +440,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     
     sub getAuthor
     {
-        return 'Florent,Zombiepig';
+        return 'Florent';
     }
     
     sub getLang
