@@ -188,14 +188,6 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         {
             $self->{insideTechnicalDetails} = 0;
         }
-        elsif (($tagname eq "span") && ($self->{insideDescription}))
-        {
-            $self->{insideDescription} = 0;
-            # remove spaces from start and end of description
-            $self->{curInfo}->{description} =~ s/^\s+//;
-            $self->{curInfo}->{description} =~ s/\s+$//;
-        }
-              
     }
 
     sub text
@@ -324,6 +316,29 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             if ($self->{insideDescription})
             {
                 $self->{curInfo}->{description} .= $origtext;
+            }
+        }
+    }
+    
+    sub comment
+    {
+        my ($self, $comment) = @_;
+        
+        if ($self->{parsingList})
+        {
+            
+        }
+        else
+        {
+            if ($comment =~ /\/div/)
+            {
+                if($self->{insideDescription})
+                {
+                    $self->{insideDescription} = 0;
+                    # remove spaces from start and end of description
+                    $self->{curInfo}->{description} =~ s/^\s+//;
+                    $self->{curInfo}->{description} =~ s/\s+$//;
+                }
             }
         }
     }
