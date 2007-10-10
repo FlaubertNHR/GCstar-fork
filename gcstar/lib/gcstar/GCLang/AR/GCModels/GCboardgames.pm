@@ -52,6 +52,7 @@
         Mechanics => 'Mechanics',
         ExpandedBy => 'Expanded by',
         ExpansionFor => 'Expansion for',
+        GameFamily => 'Game family',
         IllustratedBy => 'Illustrated by',
         Url => 'Web page',
         Rating => 'Rating',

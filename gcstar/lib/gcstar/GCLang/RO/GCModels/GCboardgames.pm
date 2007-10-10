@@ -52,6 +52,7 @@
         Mechanics => 'Mecanică',
         ExpandedBy => 'Extins de',
         ExpansionFor => 'Extindere la',
+        GameFamily => 'Game family',
         IllustratedBy => 'Illustrated by',
         Url => 'Pagină web',
         Rating => 'Evaluare',
