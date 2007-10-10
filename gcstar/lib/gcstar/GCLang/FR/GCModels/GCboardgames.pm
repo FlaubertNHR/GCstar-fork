@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Collection de jeux de plateau',
+        CollectionDescription => 'Collection de jeux de société',
         Items => {0 => 'Jeu',
                   1 => 'Jeu',
                   X => 'Jeux'},
@@ -52,13 +52,14 @@
         Mechanics => 'Mécanisme(s)',
         ExpandedBy => 'Extension(s) existante(s)',
         ExpansionFor => 'Extension de',
-	IllustratedBy => 'Illustrateur(s)',
+        GameFamily => 'Famille du jeu',
+		IllustratedBy => 'Illustrateur(s)',
         Url => 'Page web',
         Rating => 'Note',
         TimesPlayed => 'Nombre de parties jouées',
         CompleteContents => 'Contenu complet',
-	Copies => 'Nombre d\'exemplaire(s)',        
-	Condition => 'État',
+        Copies => 'Nombre d\'exemplaire(s)',        
+        Condition => 'État',
         Photos => 'Images',
         Photo1 => 'Première image',
         Photo2 => 'Deuxième image',
