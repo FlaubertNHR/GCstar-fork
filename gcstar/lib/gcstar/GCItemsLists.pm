@@ -160,11 +160,7 @@ use locale;
             $self->{model}->set($iter, $self->{idxColumn}, ($currentIdx - $pathToChange{$path}));
             if ($nextPath eq $path)
             {
-                print "GOT $path\n";
-                print "BEFORE : $newIdx\n";
-                print "Removing for ",$path," : ",$pathToChange{$path},"\n";
                 $newIdx = $currentIdx - $pathToChange{$path};
-                print "AFTER : $newIdx\n";
             }
             $offset++;
         }
@@ -182,7 +178,6 @@ use locale;
 
         $self->{deactivateSortCache} = 0;
 
-        print "Returning $newIdx\n";
         return $newIdx;
     }
 }
@@ -598,6 +593,8 @@ use locale;
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
         $self->{orderSet} = 0;
+        $self->{selectedIndexes} = {};
+        $self->{previousSelectedDisplayed} = 0;
         
         $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
         $self->{skin} = $parent->{options}->listImgSkin;
@@ -1237,8 +1234,8 @@ use locale;
         if ($eventBox->{selected})
         {
             $self->clearPrevious;
-            $self->{previousPixbuf} = $pixbuf;
-            $self->select($self->{displayedToIdx}->{$self->{current}}, 1);
+            $self->{previousPixbufs}->{$eventBox->{idx}} = $pixbuf;
+            $self->select($self->{displayedToIdx}->{$self->{current}}, 1, 1);
         }
         return 0;
     }
@@ -1384,14 +1381,49 @@ use locale;
         $eventBox->signal_handler_disconnect($item->{mouseHandler})
             if $item->{mouseHandler};
         $item->{mouseHandler} = $eventBox->signal_connect('button_press_event' => sub {
-                my ($widget, $event) = @_;
-                $self->{parent}->display($widget->{idx}) unless $event->type eq '2button-press';
-                $self->select($widget->{idx});
-                $self->{parent}->displayInWindow if $event->type eq '2button-press';
-                $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
-                    if $event->button eq 3;
-                $widget->grab_focus;
-            });
+            my ($widget, $event) = @_;
+            if ($event->type ne '2button-press')
+            {
+                my $state = $event->get_state;
+                my $keepPrevious = 0;
+                if ($state =~ /control-mask/)
+                {
+                    $self->select($widget->{idx}, 0, 1);
+                }
+                elsif ($state =~ /shift-mask/)
+                {
+                    $self->restorePrevious;
+                    my ($min, $max);
+                    if ($self->{previousSelectedDisplayed} > $self->{idxToDisplayed}->{$widget->{idx}})
+                    {
+                        $min = $self->{idxToDisplayed}->{$widget->{idx}};
+                        $max = $self->{previousSelectedDisplayed};
+                    }
+                    else
+                    {
+                        $min = $self->{previousSelectedDisplayed};
+                        $max = $self->{idxToDisplayed}->{$widget->{idx}};
+                    }
+                    foreach my $displayed($min..$max)
+                    {
+                        $self->select($self->{displayedToIdx}->{$displayed}, 0, 1);
+                    }
+                }
+                else
+                {
+                    $self->select($widget->{idx});
+                }
+                $self->{previousSelectedDisplayed} = $self->{idxToDisplayed}->{$widget->{idx}};
+        
+                #$self->{parent}->display($widget->{idx}) unless $event->type eq '2button-press';
+                $self->{parent}->display(keys %{$self->{selectedIndexes}});
+            }
+            
+            $self->{parent}->displayInWindow if $event->type eq '2button-press';
+            $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
+                if $event->button eq 3;
+            $widget->grab_focus;
+        });
 
         $eventBox->signal_handler_disconnect($item->{keyHandler})
             if $item->{keyHandler};
@@ -1609,59 +1641,85 @@ use locale;
         return $next;
     }
 
-    sub restorePrevious
+    sub restoreItem
     {
-        my $self = shift;
-        my $previous = $self->{current};
+        my ($self, $idx) = @_;
+        my $previous = $self->{idxToDisplayed}->{$idx};
         return if $previous == -1;
         $self->{boxes}->[$previous]->modify_bg('normal', $self->{inactiveBg})
             if (! $self->{withImage}) && $self->{boxes}->[$previous];
-        $self->{boxes}->[$previous]->child->set_from_pixbuf($self->{previousPixbuf})
-            if $self->{previousPixbuf} && $self->{boxes}->[$previous]->child;
+        $self->{boxes}->[$previous]->child->set_from_pixbuf($self->{previousPixbufs}->{$idx})
+            if $self->{previousPixbufs}->{$idx} && $self->{boxes}->[$previous]->child;
         $self->{boxes}->[$previous]->{selected} = 0;
+        delete $self->{selectedIndexes}->{$idx};
+        
+    }
+
+    sub restorePrevious
+    {
+        my $self = shift;
+        foreach my $idx(keys %{$self->{selectedIndexes}})
+        {
+            $self->restoreItem($idx);
+        }
         $self->clearPrevious;
     }
 
     sub clearPrevious
     {
         my $self = shift;
-        return if ! $self->{previousPixbuf};
+        return if ! $self->{previousPixbufs};
         #$self->{previousPixbuf}->destroy;
-        $self->{previousPixbuf} = undef;
+        $self->{previousPixbufs} = {};
     }
 
     sub select
     {
-        my ($self, $idx, $init) = @_;
+        my ($self, $idx, $init, $keepPrevious) = @_;
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
+        my $alreadySelected = $boxes[$displayed]->{selected};
+        my $nbSelected = scalar keys %{$self->{selectedIndexes}};
 
         return $displayed if ! scalar(@boxes);
-        #return $displayed if ($displayed eq $self->{current}) && (!$init);
-        return $displayed if ($boxes[$displayed]->{selected}) && (!$init);
-        $self->restorePrevious;
+        return $displayed if $alreadySelected && ($nbSelected < 2) && (!$init);
 
-        my $previous = $self->{current};
+        #my $previous = $self->{current};
+        #$self->{current} = $displayed;
+        if ($keepPrevious)
+        {
+            if (($alreadySelected) && ($nbSelected > 1))
+            {
+                $self->restoreItem($idx);
+                #delete $self->{selectedIndexes}->{$idx};
+                return;
+            }
+            $self->{selectedIndexes}->{$idx} = 1;
+        }
+        else
+        {
+            $self->restorePrevious;
+            $self->{selectedIndexes} = {$idx => 1};
+        }
         $self->{current} = $displayed;
-        
         if (! $self->{withImage})
         {
             $boxes[$displayed]->modify_bg('normal', $self->{activeBg});
         
         }
         my $pixbuf = $boxes[$displayed]->child->get_pixbuf;
-        $self->clearPrevious;
-        $self->{previousPixbuf} = $pixbuf->copy;
+        $self->clearPrevious unless $keepPrevious;
+        $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
         
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
 
         $boxes[$displayed]->child->set_from_pixbuf($pixbuf);
-        $boxes[$previous]->{selected} = 0;
+        #$boxes[$previous]->{selected} = 0;
         $boxes[$displayed]->{selected} = 1;
         $self->grab_focus;
         
-        $self->{previous} = $previous;
+        #$self->{previous} = $previous;
 
         return $idx;        
     }
@@ -1755,7 +1813,7 @@ use locale;
         
             my $pixbuf = $self->createPixbuf($displayedImage, $borrower);
             $self->clearPrevious;
-            $self->{previousPixbuf} = $pixbuf->copy;
+            $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
             $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
             $boxes[$self->{current}]->child->set_from_pixbuf($pixbuf);
         }
