@@ -254,9 +254,9 @@ use GCPlugins::GCgames::GCgamesCommon;
     
     sub getItemUrl
     {
-	my ($self, $url) = @_;
-
-        return $url;
+        my ($self, $url) = @_;
+        return $url if $url;
+        return 'http://www.dicodunet.com/';
     }
 
     sub getName

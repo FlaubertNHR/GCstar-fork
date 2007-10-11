@@ -352,8 +352,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
     
     sub getItemUrl
     {
-	my ($self, $url) = @_;
-        return $url
+        my ($self, $url) = @_;
+        return $url if $url;
+        return 'http://www.merlin.com.pl/';
     }
 
     sub getName

@@ -277,7 +277,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
 		my ($self, $url) = @_;
 
-		return $url;
+        return $url if $url;
+        return 'http://beyazperde.mynet.com/';
     }
 
     sub getName

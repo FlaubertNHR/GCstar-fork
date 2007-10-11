@@ -54,6 +54,7 @@ use GCExtract::GCExtractMusics;
         
         $self->resetTracks;
         $self->SUPER::loadUrl($url);
+        return $self->{curInfo};
     }
 
 }

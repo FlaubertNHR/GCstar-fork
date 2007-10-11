@@ -338,7 +338,8 @@ my $searchISBN = "";
     sub getItemUrl
     {
         my ($self, $url) = @_;
-        return $url
+        return $url if $url;
+        return 'http://alpha.bn.org.pl'
     }
 
     sub getName

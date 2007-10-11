@@ -47,15 +47,6 @@ use GCPlugins::GCPluginsBase;
     {
         return ['title'];
     }
-
-    sub loadUrl
-    {
-        my ($self, $url) = @_;
-        
-        $self->SUPER::loadUrl($url);
-
-    }
-    
 }
 
 1;

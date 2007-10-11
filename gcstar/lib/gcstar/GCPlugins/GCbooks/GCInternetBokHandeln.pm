@@ -435,7 +435,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
 		my ($self, $url) = @_;
 		
-        return $url;
+        return $url if $url;
+        return 'http://www.internetbokhandeln.se/';
     }
 
     sub getName

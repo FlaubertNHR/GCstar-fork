@@ -304,7 +304,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
 		my ($self, $url) = @_;
 		
-        return $url;
+        return $url if $url;
+        return 'http://www.mediabooks.pt/';
     }
 
     sub getName

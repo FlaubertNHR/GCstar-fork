@@ -504,7 +504,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $url) = @_;
 		
-        return $url unless $url eq '';
+        return $url if $url;
         return 'http://www.mobygames.com/';
     }
 

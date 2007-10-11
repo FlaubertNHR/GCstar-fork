@@ -132,7 +132,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub getItemUrl
     {
 		my ($self, $url) = @_;
-        return $url unless $url eq '';
+        return $url if $url;
         return "http://musicbrainz.org/";
     }
 

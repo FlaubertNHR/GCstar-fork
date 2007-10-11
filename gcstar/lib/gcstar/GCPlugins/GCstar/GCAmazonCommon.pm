@@ -77,8 +77,8 @@ use GCPlugins::GCPluginsBase;
     sub getItemUrl
     {
         my ($self, $url) = @_;
-        return 'http://www.amazon.'.$self->{suffix} if !$url;
-        return $url;
+        return $url if $url;
+        return 'http://www.amazon.'.$self->{suffix};
     }
 
     sub getAuthor

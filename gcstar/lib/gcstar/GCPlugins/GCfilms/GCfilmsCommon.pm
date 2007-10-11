@@ -60,7 +60,8 @@ use GCPlugins::GCPluginsBase;
         {
             $self->{curInfo}->{title} = $self->{curInfo}->{original};
             $self->{curInfo}->{original} = '';
-        }        
+        }
+        return $self->{curInfo};
     }
     
 }

@@ -63,11 +63,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getItemUrl
     {
 		my ($self, $url) = @_;
-		my $absUrl = "http://www.moviemeter.nl" . $url;
-        
-        # Your code here
-
-        return $url;
+        return $url if $url;
+        return 'http://www.moviemeter.nl';
     }
     
     # getCharset
