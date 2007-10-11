@@ -68,7 +68,7 @@ name="GCfilms">
 		<filter field="seen" comparison="eq" numeric="true" value="0" after="1"/>
 	</random>
 	
-	<fields lending="true">
+	<fields lending="true" tags="true">
 		<field value="id"
 				type="number"
 				label="Id"
@@ -364,6 +364,9 @@ name="GCfilms">
 						<item type="value" for="borrowings" expand="true"/>
 						<item type="box" width="64"/>
 					</item>
+				</item>
+				<item type="tab" value="tagpanel" title="PanelTags">
+					<item expand="true" for="tags" type="value" />
 				</item>
 			</item>
 			<item type="line">

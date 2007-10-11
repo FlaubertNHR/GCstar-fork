@@ -91,6 +91,7 @@ our $initDefault = 'DefaultNewItem';
         $self->addDefaultFields;
         $self->{searchFields} = 0;
         $self->checkLending;
+        $self->checkTags;
         $self->initFields;
         $self->setDefaults;
         $self->initPanels;
@@ -420,6 +421,41 @@ our $initDefault = 'DefaultNewItem';
                                                 history => 'borrowings'
                                             };
     }
+
+    sub checkTags
+    {
+        my $self = shift;
+        $self->{hasTags} = 0;
+        return if ! ($self->{collection}->{fields}->{tags} eq 'true');
+        $self->{hasTags} = 1;        
+
+        # Add group
+        push @{$self->{groups}}, {
+                                id => 'tagpanel',
+                                label => 'PanelTags'
+                              };
+        # Add tag fields
+        push @{$self->{fields}}, (
+            {
+                value => 'tags',
+                type => 'single list',
+                label => 'TagsAssigned',
+                init => '',
+                group => 'tagpanel',
+                imported => 'false'
+            },
+        );
+
+        # Add filter
+        push @{$self->{filters}}, {
+                field => 'tags',
+                comparison => 'contain',
+                quick => 'true',
+                numeric => 'false'
+            };
+
+    }
+
 
     sub initPanels
     {

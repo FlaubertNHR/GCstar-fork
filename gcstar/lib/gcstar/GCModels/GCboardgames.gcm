@@ -55,7 +55,7 @@ name="GCboardgames">
 		<filter />
 	</random>
 	
-	<fields lending="true">
+	<fields lending="true" tags="true">
 		<field value="id"
 				type="number"
 				label="Id"
@@ -260,8 +260,6 @@ name="GCboardgames">
 			<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
 		</group>
 	</filters>
-
-
 	<panels>
 		<panel name="form" label="PanelForm" editable="true">
 			<item type="line">
@@ -362,6 +360,9 @@ name="GCboardgames">
 						<item type="value" for="borrowings" expand="true"/>
 						<item type="box" width="64"/>
 					</item>
+				</item>
+				<item type="tab" value="tagpanel" title="PanelTags">
+					<item expand="true" for="tags" type="value" />
 				</item>
 			</item>
 			<item type="line">

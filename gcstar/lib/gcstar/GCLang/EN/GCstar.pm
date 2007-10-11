@@ -416,6 +416,9 @@ http://le-spektre.org',
         'PanelLendedYes' => 'Lended',
         'PanelLendedNo' => 'Available',
 
+        'PanelTags' => 'Tags',
+        'TagsAssigned' => 'Assigned Tags', 
+
         'CheckUndef' => 'Either',
         'CheckYes' => 'Yes',
         'CheckNo' => 'No',
