@@ -791,6 +791,13 @@ use locale;
         return $self->{displayedToIdx}->{$self->{current}};
     }
 
+    sub getCurrentItems
+    {
+        my $self = shift;
+        my @indexes = keys %{$self->{selectedIndexes}};
+        return \@indexes;
+    }
+
     sub DESTROY
     {
         my $self = shift;
@@ -1601,7 +1608,6 @@ use locale;
     sub removeItem
     {
         my ($self, $idx) = @_;
-        $self->restorePrevious;
         $self->{count}--;
         $self->{displayedNumber}--;
         my $displayed = $self->{idxToDisplayed}->{$idx};
@@ -1629,7 +1635,7 @@ use locale;
             $next = $self->{displayedToIdx}->{--$displayed}
         }
         $self->{current} = $displayed;
-        $self->select($next, 1);
+        #$self->select($next, 1);
         
         my $last = scalar @{$self->{itemsArray}};
         delete $self->{idxToDisplayed}->{$last};
@@ -1637,7 +1643,24 @@ use locale;
 
         $self->{number}--;
 
-        #Reload not needed
+        return $next;
+    }
+
+    sub removeCurrentItems
+    {
+        my ($self) = @_;
+        my @indexes = sort keys %{$self->{selectedIndexes}};
+        my $nbRemoved = 0;
+        $self->restorePrevious;
+        my $next;
+        foreach my $idx(@indexes)
+        {
+            $next = $self->removeItem($idx - $nbRemoved);
+            $nbRemoved++;
+        }
+        $self->{selectedIndexes} = {};
+        $self->select($next, 1);
+
         return $next;
     }
 
@@ -1684,15 +1707,11 @@ use locale;
 
         return $displayed if ! scalar(@boxes);
         return $displayed if $alreadySelected && ($nbSelected < 2) && (!$init);
-
-        #my $previous = $self->{current};
-        #$self->{current} = $displayed;
         if ($keepPrevious)
         {
             if (($alreadySelected) && ($nbSelected > 1))
             {
                 $self->restoreItem($idx);
-                #delete $self->{selectedIndexes}->{$idx};
                 return;
             }
             $self->{selectedIndexes}->{$idx} = 1;
@@ -1715,12 +1734,9 @@ use locale;
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
 
         $boxes[$displayed]->child->set_from_pixbuf($pixbuf);
-        #$boxes[$previous]->{selected} = 0;
         $boxes[$displayed]->{selected} = 1;
         $self->grab_focus;
         
-        #$self->{previous} = $previous;
-
         return $idx;        
     }
     
@@ -2148,7 +2164,6 @@ use locale;
         $self->{list}->get_selection->set_mode ('multiple');
         
 #        $self->{list}->signal_connect ('cursor_changed' => sub {
-#            print "Changed\n";
 #            my ($sl) = @_;
 #            #my $iter = $sl->get_selection->get_selected;
 #            my $iter = $self->getCurrentIter;

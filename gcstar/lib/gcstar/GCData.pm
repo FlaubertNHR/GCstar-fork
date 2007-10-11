@@ -423,7 +423,7 @@ use strict;
         my $numbers = $self->{parent}->{itemsView}->getCurrentItems;
 
         my $nbRemoved = 0;
-        foreach my $number(@$numbers)
+        foreach my $number(sort @$numbers)
         {
             # We need to adjust it because we already removed other ones.
             my $actualNumber = $number - $nbRemoved;
@@ -443,6 +443,7 @@ use strict;
         my $newIdx = $self->{parent}->{itemsView}->removeCurrentItems; #($number);
 
         $self->{currentItem} = $newIdx;
+        $self->{multipleMode} = 0;
         $self->{hasBeenDeleted} = 1;
         $self->displayCurrent;
     }
