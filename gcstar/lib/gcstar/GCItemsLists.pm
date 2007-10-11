@@ -3125,7 +3125,6 @@ use locale;
         my $previousCollection = $self->transformValue($previous->{$self->{collectionField}}, $self->{collectionField});
         my $newCollection = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
         @data = $self->createRowsData($new, $newCollection, $idx, 1);
-
         # If we hide it, we select next one
         # We double the index because @data contains both values and indexes
         my $visible = $data[2 * $self->{visibleCol} + 1];
@@ -3237,13 +3236,22 @@ use locale;
                     ) if $self->{currentRemoved} && $visible;
                 }
             }
+            else
+            {
+                $self->{model}->foreach(sub {
+                    my ($model, $path, $iter) = @_;
+                    return 0 if $idx != $self->convertChildIterToIdx($iter);
+                    $model->set($iter, @data);
+                    return 0;
+                });
+            }
         }
         else
         {
             $self->{model}->set(
                 $self->convertIterToChildIter($currentIter),
                 @data
-            );
+            );               
         }
         
         #my $iter = $self->{list}->get_selection->get_selected;
