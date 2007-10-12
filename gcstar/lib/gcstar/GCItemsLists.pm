@@ -1998,12 +1998,12 @@ use locale;
         # We don't need count if not grouped
         $self->{addCount} = $self->{groupItems} && $self->{preferences}->addCount;
 
-        my $secondaryField = $self->{preferences}->secondarySort;
-        my $secondarySort = -1;
+        $self->{secondaryField} = $self->{preferences}->secondarySort;
+        $self->{secondaryIndex} = -1;
+        $self->{addSecondary} = 0;
 
         foreach my $field(@tmpArray)
         {
-            $secondarySort = $col if $field eq $secondaryField;
             my $title = $parent->{model}->{fieldsInfo}->{$field}->{displayed};
         
             my $renderer;
@@ -2034,6 +2034,7 @@ use locale;
                 $attribute = 'text';
             }
             $self->{collectionIndex} = $col if ($field eq $self->{collectionField});
+            $self->{secondaryIndex} = $col if $field eq $self->{secondaryField};
             $self->{columns}->{$field} = Gtk2::TreeViewColumn->new_with_attributes($title, $renderer, 
                                                                                    ($attribute) ? ($attribute => $col) : ());
             # We store the field name in it to ease the save of the column order in preferences
@@ -2062,11 +2063,19 @@ use locale;
         {
             push @columnsType, 'Glib::String';
             $self->{addCollection} = 1;
-            $col++;
-            $self->{collectionIndex} = $col;
+            $self->{collectionIndex} = ++$col;
         }
         push @columnsType, 'Glib::Boolean';
         $self->{visibleCol} = ++$col;
+        
+        # There is a secondary field for sort, but we didn't add it yet
+        if ($self->{secondaryField} && ($self->{secondaryIndex} == -1))
+        {
+            push @columnsType, 'Glib::String';
+            $self->{addSecondary} = 1;
+            $self->{secondaryIndex} = ++$col;
+        }
+
         $self->{model} = new Gtk2::TreeStore(@columnsType);        
         {
             package GCTreeModelSort;
@@ -2128,24 +2137,31 @@ use locale;
         #my $secondarySort = 1;
         foreach my $field(@tmpArray)
         {
-            my $data = [$self, $colIdx, (($secondarySort==-1) ? $colIdx : $secondarySort)];
-            if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
+            my ($secondaryIndex, $secondaryField) = ($self->{secondaryIndex}==-1)
+                                                  ? ($colIdx, $field)
+                                                  : ($self->{secondaryIndex}, $self->{secondaryField});
+            my $data = [$self, $colIdx, $secondaryIndex];
+            foreach my $sorter($field, $secondaryField)
             {
-                # Small trick to convert number as follows with a letter
-                # in front of them so cmp will work as expected
-                # e.g.: 3 -> b3; 42 -> c42; 56 -> c56; 5897446 -> h5897446
-                # This could not work if your system uses a character encoding
-                # which is not contiguous as EBCDIC
-                push @$data, sub {return chr(length($_[0])+ord('a')).$_[0]};
-            }
-            elsif ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'date')
-            {
-                push @$data, \&GCPreProcess::reverseDate;
-            }
-            else
-            {
-                #push @$data, \&uc;
-                push @$data, sub {return uc $_[0]};
+                next if !$sorter;
+                if ($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'number')
+                {
+                    # Small trick to convert number as follows with a letter
+                    # in front of them so cmp will work as expected
+                    # e.g.: 3 -> b3; 42 -> c42; 56 -> c56; 5897446 -> h5897446
+                    # This could not work if your system uses a character encoding
+                    # which is not contiguous as EBCDIC
+                    push @$data, sub {return chr(length($_[0])+ord('a')).$_[0]};
+                }
+                elsif ($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'date')
+                {
+                    push @$data, \&GCPreProcess::reverseDate;
+                }
+                else
+                {
+                    #push @$data, \&uc;
+                    push @$data, sub {return uc $_[0]};
+                }
             }
             if ($self->{groupItems} && ($self->{preferences}->groupedFirst))
             {
@@ -2320,14 +2336,17 @@ use locale;
     {
         my ($childModel, @iter, $data);
         ($childModel, $iter[0], $iter[1], $data) = @_;
-        my ($self, $colId1, $colId2, $converter) = @$data;
+        my ($self, $colId1, $colId2, $converter1, $converter2) = @$data;
 
         my @val;
         my $colId;
+        my $converter;
         foreach my $i(0..1)
         {
             my $index = $childModel->get_value($iter[$i], $self->{idxColumn});
-            $colId = ($childModel->iter_parent($iter[$i])) ? $colId2 : $colId1;
+            ($colId, $converter) = ($childModel->iter_parent($iter[$i]))
+                                 ? ($colId2, $converter2)
+                                 : ($colId1, $converter1);
             if (($index < 0) || $self->{deactivateSortCache})
             {
                 push @val, $converter->($childModel->get_value($iter[$i], $colId));
@@ -2344,14 +2363,17 @@ use locale;
     sub sortWithParentFirst
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
-        my ($self, $colId1, $colId2, $converter) = @$data;
+        my ($self, $colId1, $colId2, $converter1, $converter2) = @$data;
         
         my $hasChildren1 = $childModel->iter_has_child($iter1);
         my $hasChildren2 = $childModel->iter_has_child($iter2);
         my $colId;
+        my $converter;
         if ($hasChildren1 == $hasChildren2)
         {
-            $colId = ($childModel->iter_parent($iter1)) ? $colId2 : $colId1;
+            ($colId, $converter) = ($childModel->iter_parent($iter1))
+                                 ? ($colId2, $converter2)
+                                 : ($colId1, $converter1);
 
             my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
             my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
@@ -2913,6 +2935,8 @@ use locale;
         push @data, $col++, $idx;
         push @data, $col++, $collection if $self->{addCollection};
         push @data, $col++, $displayed;
+        push @data, $col++, $self->transformValue($info->{$self->{secondaryField}})
+             if $self->{addSecondary};
         return @data;
     }
 

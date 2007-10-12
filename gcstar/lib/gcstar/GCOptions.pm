@@ -507,6 +507,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{details} = $self->{model}->{preferences}->details;
         
         $self->{groupBy} = $self->{model}->{preferences}->groupBy;
+        $self->{secondarySort} = $self->{model}->{preferences}->secondarySort;
         $self->{groupedFirst} = $self->{model}->{preferences}->groupedFirst;
         $self->{addCount} = $self->{model}->{preferences}->addCount;
     }
@@ -575,6 +576,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $currentUseOverlays = $self->{options}->useOverlays;
         my $currentDetails = $self->{model}->{preferences}->details;
         my $currentGroupBy = $self->{model}->{preferences}->groupBy;
+        my $currentSecondarySort = $self->{model}->{preferences}->secondarySort;
         my $currentGroupedFirst = $self->{model}->{preferences}->groupedFirst;
         my $currentAddCount = $self->{model}->{preferences}->addCount;
         $self->{options}->columns($self->{columns});
@@ -586,6 +588,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->listBgPicture($self->{listBgPicture});
         $self->{model}->{preferences}->details($self->{details});
         $self->{model}->{preferences}->groupBy($self->{groupBy});
+        $self->{model}->{preferences}->secondarySort($self->{secondarySort});
         $self->{model}->{preferences}->groupedFirst($self->{groupedFirst});
         $self->{model}->{preferences}->addCount($self->{addCount});
         if (
@@ -620,6 +623,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                   ($currentDetails ne $self->{model}->{preferences}->details)
                   ||
                   ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
+                  ||
+                  ($currentSecondarySort ne $self->{model}->{preferences}->secondarySort)
                   ||
                   ($currentGroupedFirst ne $self->{model}->{preferences}->groupedFirst)
                   ||
@@ -1459,6 +1464,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         
         $self->{imgSizeOption}->setValue($self->{parent}->{listImgSize});
         $self->{groupByOption}->setValue($self->{parent}->{groupBy});
+        $self->{secondarySortOption}->setValue($self->{parent}->{secondarySort});
         $self->{groupedFirst}->setValue($self->{parent}->{groupedFirst});
         $self->{addCount}->setValue($self->{parent}->{addCount});
     }
@@ -1469,6 +1475,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         
         $self->{parent}->{listImgSize} = $self->{imgSizeOption}->getValue;
         $self->{parent}->{groupBy} =  $self->{groupByOption}->getValue;
+        $self->{parent}->{secondarySort} =  $self->{secondarySortOption}->getValue;
         $self->{parent}->{groupedFirst} =  $self->{groupedFirst}->getValue;
         $self->{parent}->{addCount} =  $self->{addCount}->getValue;
     }
@@ -1504,7 +1511,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         bless ($self, $class);
 
-        my $tableLayout = new Gtk2::Table(8,7);
+        my $tableLayout = new Gtk2::Table(9,7);
         $tableLayout->set_border_width($GCUtils::margin);
         $tableLayout->set_col_spacings($GCUtils::margin);
         $tableLayout->set_row_spacings($GCUtils::halfMargin);
@@ -1512,6 +1519,10 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{groupItems} = new GCLabel($parent->{lang}->{DetailedOptionsGroupItems});
         $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
         $self->{groupByOption}->setModel($parent->{parent}->{model});
+
+        $self->{secondarySort} = new GCLabel($parent->{lang}->{DetailedOptionsSecondarySort});
+        $self->{secondarySortOption} = new GCFieldSelector(0, undef, 1);
+        $self->{secondarySortOption}->setModel($parent->{parent}->{model});
 
         $self->{groupedFirst} = new GCCheckBox($parent->{lang}->{DetailedOptionsGroupedFirst});
         $self->{addCount} = new GCCheckBox($parent->{lang}->{DetailedOptionsAddCount});
@@ -1531,12 +1542,14 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         $tableLayout->attach($self->{groupItems}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
         $tableLayout->attach($self->{groupByOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{secondarySort}, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{secondarySortOption}, 3, 4, 3, 4, 'fill', 'fill', 0, 0);
 
-        $tableLayout->attach($self->{groupedFirst}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{addCount}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{groupedFirst}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{addCount}, 2, 4, 5, 6, 'fill', 'fill', 0, 0);
 
         my $fieldsLabel = new GCHeaderLabel($parent->{lang}->{DetailedOptionsFields});
-        $tableLayout->attach($fieldsLabel, 0, 6, 7, 8, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($fieldsLabel, 0, 6, 8, 9, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($tableLayout,0,0,0);
         $self->vbox->remove($self->{marginBox});
