@@ -90,8 +90,8 @@ use strict;
     sub updateCurrent
     {
         my $self = shift;
-
-        return if $self->{currentItem} == -1;
+        my $selectedChanged = 0;
+        return $selectedChanged if $self->{currentItem} == -1;
         my $info;
         if ($self->{multipleMode})
         {
@@ -108,7 +108,6 @@ use strict;
         my $previousId = $info->{$idField};
         
         my $changed = 0;
-        
         if ($panelId &&
            ($panelId != $previousId))
         {
@@ -158,11 +157,12 @@ use strict;
                     $self->{currentItem} = $current;
                     #$self->select($current, 0);
                     $self->displayCurrent;
+                    $selectedChanged = 1;
                 }
             }
             $self->{parent}->markAsUpdated;
         }
-        return 0;
+        return $selectedChanged;
     }
     
     sub getTitle
@@ -251,11 +251,11 @@ use strict;
             $number = $numbers[0];
             $number = 0 if $number == -1;
         }
-        my $hasBeenReloaded = 0;
+        my $selectedHasChanged = 0;
 
         if (($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
-            $hasBeenReloaded = $self->updateCurrent;
+            $selectedHasChanged = $self->updateCurrent;
         }
         else
         {
@@ -265,8 +265,8 @@ use strict;
         $self->{multipleMode} = $multipleMode;
         $self->{hasBeenDeleted} = 0;
 
-        $self->{currentItem} = $number if !$hasBeenReloaded && !$multipleMode;
-        $self->displayCurrent;
+        $self->{currentItem} = $number if !$selectedHasChanged && !$multipleMode;
+        $self->displayCurrent if !$selectedHasChanged;
         return $self->{currentItem};
     }
 

@@ -68,9 +68,11 @@ use locale;
     
     sub selectIter
     {
-        my ($self, $iter) = @_;
+        my ($self, $iter, $deactivateUpdate) = @_;
+        $self->{deactivateUpdate} = $deactivateUpdate;
         $self->{list}->get_selection->unselect_all;
         $self->{list}->get_selection->select_iter($iter);
+        $self->{deactivateUpdate} = 0;
     }
     
     sub getCurrentIter
@@ -244,14 +246,8 @@ use locale;
                                            $self);
         }
 
-#        $self->{list}->signal_connect ('cursor_changed' => sub {
-#            my ($sl) = @_;
-#            my $iter = $sl->get_selection->get_selected;
-#            my $tmpString = $self->convertIterToString($iter);
-#            $parent->display($self->{completeModel}->get_value($iter, 1));
-#            $self->{currentIterString} = $tmpString;
-#        });
         $self->{list}->get_selection->signal_connect ('changed' => sub {
+            return if $self->{deactivateUpdate};
             my @indexes;
             $self->{list}->get_selection->selected_foreach(sub {
                 my ($model, $path, $iter, $self) = @_;
@@ -2179,35 +2175,9 @@ use locale;
         }
         $self->{list}->get_selection->set_mode ('multiple');
         
-#        $self->{list}->signal_connect ('cursor_changed' => sub {
-#            my ($sl) = @_;
-#            #my $iter = $sl->get_selection->get_selected;
-#            my $iter = $self->getCurrentIter;
-#            $self->{selectedIterString} = $self->convertIterToString($iter);
-#            $self->{currentRemoved} = 0;
-#            $parent->display($self->convertIterToIdx($iter));
-#            $self->{currentIterString} = $self->{selectedIterString}
-#                if !$self->{currentRemoved};
-#            $self->checkLock;
-#        });
-        $self->{list}->get_selection->signal_connect ('changed' => sub {
-            my @indexes;
-            $self->{list}->get_selection->selected_foreach(sub {
-                my ($model, $path, $iter, $self) = @_;
-                push @indexes, $self->convertIterToIdx($iter);
-            }, $self);
-            return if scalar @indexes == 0;
-            #if ($#indexes == 0)
-            #{
-                my $iter = $self->getCurrentIter;
-                $self->{selectedIterString} = $self->convertIterToString($iter);
-            #}
-            $self->{currentRemoved} = 0;
-            $parent->display(@indexes);
-            $self->{currentIterString} = $self->{selectedIterString}
-                if !$self->{currentRemoved};
-            $self->checkLock;
-        });
+        $self->{list}->get_selection->signal_connect('changed' => \&onSelectionChanged,
+                                                     $self);
+
 #        $self->{list}->get_selection->set_select_function(sub {
 #            my ($selection, $model, $path) = @_;
 #            return !$model->iter_has_child($model->get_iter($path));
@@ -2277,6 +2247,28 @@ use locale;
         # Unlock panel if we locked it when displaying a category
         $self->{parent}->{panel}->lock(0);
         $self->SUPER::destroy;
+    }
+
+    sub onSelectionChanged
+    {
+        my ($selection, $self) = @_;
+        return if $self->{deactivateUpdate};
+        my @indexes;
+        $self->{list}->get_selection->selected_foreach(sub {
+            my ($model, $path, $iter, $self) = @_;
+            push @indexes, $self->convertIterToIdx($iter);
+        }, $self);
+        return if scalar @indexes == 0;
+        #if ($#indexes == 0)
+        #{
+            my $iter = $self->getCurrentIter;
+            $self->{selectedIterString} = $self->convertIterToString($iter);
+        #}
+        $self->{currentRemoved} = 0;
+        $self->{parent}->display(@indexes);
+        $self->{currentIterString} = $self->{selectedIterString}
+            if !$self->{currentRemoved};
+        $self->checkLock;
     }
 
     sub savePreferences
@@ -3156,7 +3148,7 @@ use locale;
         {
             my $nextIter;
             ($nextIter, $newIdx) = $self->getNextIter($currentIter);
-            $self->selectIter($nextIter) if ($nextIter);
+            $self->selectIter($nextIter, 1) if ($nextIter);
         }
 
         if ($self->{groupItems})
