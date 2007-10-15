@@ -79,12 +79,24 @@ use GCExportImport;
                 }
             }
         }
+        if ($self->{fieldsDialog})
+        {
+            if ($module->wantsIgnoreField)
+            {
+                $self->{fieldsDialog}->addIgnoreField($self->{parent}->{ignoreString});
+            }
+            else
+            {
+                $self->{fieldsDialog}->removeIgnoreField;
+            }
+        }
     }
     
     sub setModel
     {
         my $self = shift;
-        $self->{fieldsDialog} = new GCFieldsSelectionDialog($self, $self->{parent}->{lang}->{ImportFieldsTitle});
+        $self->{fieldsDialog} = new GCFieldsSelectionDialog($self,
+                                                            $self->{parent}->{lang}->{ImportFieldsTitle});
     }
 
     sub new

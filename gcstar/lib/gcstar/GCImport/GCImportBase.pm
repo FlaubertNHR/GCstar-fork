@@ -81,6 +81,11 @@ use GCExportImport;
         return 0;
     }
 
+    sub wantsIgnoreField
+    {
+        return 0;
+    }
+
     sub wantsImagesSelection
     {
         return 0;

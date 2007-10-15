@@ -830,9 +830,12 @@ $hasAboutDialog = 0 if $@;
         $toId++ if $toId < $toTotal;
         $toId = 0 if ($toId < 0);
 
-        splice(@{$self->{$from}->{data}}, $fromId, 1);
+        if (!$self->{permanent}->{$fromString})
+        {
+            splice(@{$self->{$from}->{data}}, $fromId, 1);
+            splice(@{$self->{$from.'Array'}}, $fromId, 1);
+        }
         splice(@{$self->{$to}->{data}}, $toId, 0, $fromString);
-        splice(@{$self->{$from.'Array'}}, $fromId, 1);
         splice(@{$self->{$to.'Array'}}, $toId, 0, $fromString);
         
         if ($to eq 'unused')
@@ -880,7 +883,10 @@ $hasAboutDialog = 0 if $@;
         my %tmpMap;
         $tmpMap{$_} = 1 foreach (@$initial);
         $self->{usedArray} = $new;
-        delete $tmpMap{$_} foreach (@$new);
+        foreach (@$new)
+        {
+            delete $tmpMap{$_} if !$self->{permanent}->{$_};
+        }
         my @tmpArray = sort keys %tmpMap;
         $self->{unusedArray} = \@tmpArray;
         
@@ -910,10 +916,22 @@ $hasAboutDialog = 0 if $@;
     sub fillList
     {
         my $self = shift;
-        my @array = sort @{$self->getInitData};
+        my @array = grep !$self->{permanent}->{$_}, sort @{$self->getInitData};
         $self->setListData(\@array);
     }
-                            
+
+    sub addToPermanent
+    {
+        my ($self, $id) = @_;
+        $self->{permanent}->{$id} = 1;
+    }
+            
+    sub removeFromPermanent
+    {
+        my ($self, $id) = @_;
+        delete $self->{permanent}->{$id};
+    }
+            
     sub new
     {
         my ($proto, $parent, $title) = @_;
@@ -1023,7 +1041,6 @@ $hasAboutDialog = 0 if $@;
     {
         my $self = shift;
         my @array;
-        
         @array = keys %{$self->{fieldNameToId}};
         return \@array;
     }
@@ -1127,13 +1144,14 @@ $hasAboutDialog = 0 if $@;
 
     sub new
     {
-        my ($proto, $parent, $title, $preList, $isIdList) = @_;
+        my ($proto, $parent, $title, $preList, $isIdList, $ignoreField) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new(
                                 $parent,
                                 $title
                             );
 
+        $self->{ignoreField} = $ignoreField;
         bless ($self, $class);
         $self->{lang} = $parent->{lang};
         $self->{tooltips} = Gtk2::Tooltips->new();
@@ -1201,6 +1219,21 @@ $hasAboutDialog = 0 if $@;
         }
         $self->saveList(\@{$self->{usedArray}});
         return $self;
+    }
+
+    sub addIgnoreField
+    {
+        my ($self, $ignoreField) = @_;
+        $self->{ignoreString} = $self->{parent}->{lang}->{FieldsListIgnore};
+        $self->{fieldNameToId}->{$self->{ignoreString}} = $ignoreField;
+        $self->{fieldIdToName}->{$ignoreField} = $self->{ignoreString};
+        $self->addToPermanent($self->{ignoreString});
+    }
+
+    sub removeIgnoreField
+    {
+        my ($self) = @_;
+        $self->removeFromPermanent($self->{ignoreString});
     }
 }
 

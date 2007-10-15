@@ -46,6 +46,11 @@ use GCImport::GCImportBase;
         return 1;
     }
 
+    sub wantsIgnoreField
+    {
+        return 1;
+    }
+
     sub wantsFileSelection
     {
         return 1;
