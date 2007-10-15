@@ -1431,7 +1431,8 @@ use Gtk2;
         }
 
         $self->checkTransform
-            if ($self->{options}->articles ne $articles) || ($self->{options}->transform != $transform);
+            if ($self->{options}->articles ne $articles)
+            || ($self->{options}->transform != $transform);
 
         $self->changePanel
             if ($self->{model}->{preferences}->layout ne $layout)
@@ -1440,8 +1441,20 @@ use Gtk2;
         $self->{panel}->setExpandersMode($self->{options}->expandersMode)
             if $expandersMode ne $self->{options}->expandersMode;
     
-        $self->{panel}->setDateFormat($self->{options}->dateFormat)
-            if $dateFormat ne $self->{options}->dateFormat;
+        if ($dateFormat ne $self->{options}->dateFormat)
+        {
+            $self->{panel}->setDateFormat($self->{options}->dateFormat);
+            
+            # TODO We could optimize this with a method setDateFormat on
+            # items view that would only change what needed
+           if  ($self->{itemsView}                              # We have a view
+            && ($self->{itemsView}->isUsingDate)                # It uses the date format
+            && (!$self->getDialog('Options')->{viewChanged}))   # And we didn't already change it
+           {
+                $self->setItemsList(0, 1);                      # Then we re-create it
+           }
+        }
+
     
         $self->checkDisplayed
             if ($self->{options}->status ne $status) || ($self->{options}->toolbar ne $toolbar);

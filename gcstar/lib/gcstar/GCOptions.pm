@@ -410,6 +410,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
     {
         my $self = shift;
         
+        $self->{viewChanged} = 0;
         $self->{expert}->set_active($self->{options}->expert);
 
         if ($self->{options}->programs eq 'system')
@@ -515,12 +516,9 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
     sub saveValues
     {
         my $self = shift;
-        
+
         $self->{options}->expert(($self->{expert}->get_active) ? 1 : 0);
 
-#        $self->{options}->browser($self->{browser}->getValue);
-#        $self->{options}->player($self->{player}->getValue);
-#        $self->{options}->audio($self->{audio}->getValue);
         $self->{options}->programs(($self->{systemPrograms}->get_active) ? 'system' : 'user');
         $self->{options}->browser($self->{browser});
         $self->{options}->player($self->{player});
@@ -634,9 +632,10 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
            )
         {
             $self->{parent}->setItemsList(0, 1);
+            $self->{viewChanged} = 1;
         }
 
-            $self->{model}->{preferences}->plugin($self->{pluginOption}->getValue);
+        $self->{model}->{preferences}->plugin($self->{pluginOption}->getValue);
    
         $self->{options}->askImport(($self->{askImport}->get_active) ? 1 : 0);
         $self->{options}->searchStop(($self->{searchStop}->get_active) ? 1 : 0);
