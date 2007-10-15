@@ -249,6 +249,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     
         return "ISO-8859-1";
     }
+
+    sub getDefaultPictureSuffix
+    {
+        return '.jpg';
+    }
 }
 
 1;

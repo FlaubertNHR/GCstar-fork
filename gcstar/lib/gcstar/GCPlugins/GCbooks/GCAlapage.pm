@@ -365,6 +365,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "ISO-8859-15";
     }
 
+    sub getDefaultPictureSuffix
+    {
+        return '.jpg';
+    }
 }
 
 1;

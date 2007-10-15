@@ -347,6 +347,11 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         return ['ean', 'name'];
     }
+
+    sub getDefaultPictureSuffix
+    {
+        return '.jpg';
+    }
 }
 
 1;
