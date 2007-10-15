@@ -66,6 +66,21 @@ use locale;
         return $self->{completeModel}->get_string_from_iter($iter);
     }
     
+    sub convertIdxToIter
+    {
+        my ($self, $idx) = @_;
+        $self->{completeModel}->foreach(sub {
+            my ($model, $path, $iter) = @_;
+            if (($self->convertIterToIdx($iter) == $idx)
+             && (!$model->iter_n_children($iter)))
+            {
+                $self->{currentIterString} = $model->get_path($iter)->to_string;
+                return 1;
+            }
+            return 0;
+        });
+    }
+    
     sub selectIter
     {
         my ($self, $iter, $deactivateUpdate) = @_;
@@ -182,6 +197,14 @@ use locale;
 
         return $newIdx;
     }
+
+    sub changeItem
+    {
+        my ($self, $idx, $previous, $new) = @_;
+        $self->convertIdxToIter($idx);
+        return $self->changeCurrent($previous, $new, $idx);
+    }
+
 }
 
 {
@@ -317,9 +340,18 @@ use locale;
     sub getCurrentIdx
     {
         my $self = shift;
+        my $currentIter = $self->getCurrentIter;
         return $self->{completeModel}->get_value(
             $self->getCurrentIter, 1
-         );
+        )
+            if $currentIter;
+        return 0;
+    }
+
+    sub isUsingDate
+    {
+        my ($self) = @_;
+        return 0;
     }
 
     sub setSortOrder
@@ -553,8 +585,13 @@ use locale;
         $self->{sortCache}->[$idx] = $newValue;
         my $newIdx = $idx;
         my $visible = $self->{tester} ? $self->{tester}->test($new) : 1;
-        $newIdx = $self->selectNextIter($selected)
-            if !$visible;
+        
+        if (!$visible)
+        {
+            my $nextIter;
+            ($nextIter, $newIdx) = $self->getNextIter($selected);
+            $self->selectIter($nextIter, 1) if ($nextIter);
+        }
         $self->{model}->set($currentIter, 0, $newValue);
         # Update the isVisible field
         $self->{model}->set($currentIter, 2, $visible);
@@ -802,6 +839,12 @@ use locale;
         $self->SUPER::DESTROY;
     }
 
+    sub isUsingDate
+    {
+        my ($self) = @_;
+        return 0;
+    }
+
     sub setSortOrder
     {
         my ($self, $order) = @_;
@@ -881,16 +924,21 @@ use locale;
     sub getFirstVisibleIdx
     {
         my ($self, $displayed) = @_;
+        print "Displayed : $displayed\n";
         my $currentIdx = $self->{displayedToIdx}->{$displayed};
+        print "CurrentIdx : $currentIdx\n";
         return $currentIdx if $self->{itemsArray}->[$displayed]->{displayed};
         my $newIdx;
         my $newDisplayed = $displayed + 1;
         while ($newDisplayed < $self->{count} - 1)
         {
+            print "NewDisplayed : $newDisplayed\n";
             $newIdx = $self->{displayedToIdx}->{$newDisplayed};
+            print "Trying $newIdx\n";
             return $newIdx if $self->{itemsArray}->[$newDisplayed]->{displayed};
             $newDisplayed++;
         }
+        print "Look Before\n";
         # Found none after, look before
         $newDisplayed = $displayed - 1;
         while ($newDisplayed > 0)
@@ -960,7 +1008,6 @@ use locale;
         $self->{displayedNumber} = 0;
         $self->{current} = 0;
         $self->{previous} = 0;
-        $self->clearPrevious;
         $self->clearView;
     }
 
@@ -1523,6 +1570,7 @@ use locale;
     sub shiftItems
     {
         my ($self, $place, $direction, $maxPlace) = @_;
+        print "Shifting : $place : $direction : $maxPlace\n";
         my $idx = $self->{displayedToIdx}->{$place};
         my $itemLine = int $place / $self->{columns};
         my $itemCol = $place % $self->{columns};
@@ -1541,10 +1589,13 @@ use locale;
         # For backward, it's the 1st one. For forward, the last one
         my $limit = 0;
         $limit = ($self->{columns} - 1) if $direction > 0;
+        GCUtils::dumpList($self->{itemsArray}, 'idx');
         foreach (@{$self->{itemsArray}})
         {
+            print "Loop $newDisplayed\n";
             if (!$_->{displayed})
             {
+                print "Not displayed ",$_->{idx},"\n";
                 $_->{idx} += $direction if ((!defined $maxPlace) && ($_->{idx} > $idx));
                 next;
             }
@@ -1569,6 +1620,8 @@ use locale;
                 # Is this the first/last one in the line?
                 if (($currentCol) == $limit)
                 {
+                    print "Removing for ",$_->{idx},"\n";
+                    print "We have : ",$self->{cache}->[$_->{idx}]->{eventBox},"\n";
                     $self->{rowContainers}->[$currentLine]->remove(
                         $self->{cache}->[$_->{idx}]->{eventBox}
                     );
@@ -1698,10 +1751,10 @@ use locale;
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
+        return $displayed if ! scalar(@boxes);
         my $alreadySelected = $boxes[$displayed]->{selected};
         my $nbSelected = scalar keys %{$self->{selectedIndexes}};
 
-        return $displayed if ! scalar(@boxes);
         return $displayed if $alreadySelected && ($nbSelected < 2) && (!$init);
         if ($keepPrevious)
         {
@@ -1726,7 +1779,6 @@ use locale;
         my $pixbuf = $boxes[$displayed]->child->get_pixbuf;
         $self->clearPrevious unless $keepPrevious;
         $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
-        
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
 
         $boxes[$displayed]->child->set_from_pixbuf($pixbuf);
@@ -1754,6 +1806,15 @@ use locale;
         return 0;
     }
 
+    sub changeItem
+    {
+        my ($self, $idx, $previous, $new) = @_;
+        #$self->{current} = $idx;
+        my $ret = $self->changeCurrent($previous, $new, $idx);
+        return $ret;
+        return $self->changeCurrent($previous, $new, $idx);
+    }
+
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx) = @_;
@@ -1762,6 +1823,7 @@ use locale;
         #empty borrower is equivalent to 'none'.
         $previous->{$self->{borrowerField}} = 'none' if $previous->{$self->{borrowerField}} eq '';
         $new->{$self->{borrowerField}} = 'none' if $new->{$self->{borrowerField}} eq '';
+        my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
         if ($new->{$self->{titleField}} ne $previous->{$self->{titleField}})
         {
             my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
@@ -1769,15 +1831,14 @@ use locale;
             # Adjust title
             my $newTitle = $self->{parent}->transformTitle($new->{$self->{titleField}});
             $self->{itemsArray}->[$previousDisplayed]->{title} = $newTitle;
-            $self->{tooltips}->set_tip($self->{boxes}->[$self->{current}], $newTitle, '');
+            $self->{tooltips}->set_tip($self->{boxes}->[$previousDisplayed], $newTitle, '');
             my $newDisplayed = $self->findPlace(undef, $newTitle);
             
             # We adjust the index as we'll remove an item
             $newDisplayed-- if $newDisplayed > $previousDisplayed;
             if ($previousDisplayed != $newDisplayed)
             {
-                $self->restorePrevious;
-                $self->clearPrevious;
+                #$self->restorePrevious;
                 my $itemPreviousLine = int $previousDisplayed / $self->{columns};
                 my $itemNewLine = int $newDisplayed / $self->{columns};
                 my $itemNewCol = $newDisplayed % $self->{columns};
@@ -1810,7 +1871,7 @@ use locale;
                 splice @{$self->{itemsArray}}, $newDisplayed, 0, $item;
                 splice @{$self->{boxes}}, $newDisplayed, 0, $box;
                 #$self->{current} = $newDisplayed;
-                $self->select($self->{displayedToIdx}->{$newDisplayed});
+                #$self->select($self->{displayedToIdx}->{$newDisplayed});
             }
         }
 
@@ -1822,18 +1883,19 @@ use locale;
             my $displayedImage = GCUtils::getDisplayedImage($image,
                                                             $self->{defaultImage},
                                                             $self->{parent}->{options}->file);
-        
+
             my $pixbuf = $self->createPixbuf($displayedImage, $borrower);
-            $self->clearPrevious;
+            #$self->clearPrevious;
             $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
-            $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
-            $boxes[$self->{current}]->child->set_from_pixbuf($pixbuf);
+            #$pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
+            $boxes[$previousDisplayed]->child->set_from_pixbuf($pixbuf);
         }
 
         return $idx if ! $self->{filter};
         # Test visibility
         my $visible = $self->{filter}->test($new);
         return $idx if ($visible);
+        
         $self->restorePrevious;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my $itemLine = int $displayed / $self->{columns};
@@ -1842,11 +1904,13 @@ use locale;
         );
         #$self->clearPrevious;
         splice @{$self->{boxes}}, $displayed, 1;
-        
-        $self->shiftItems($displayed, -1, scalar @{$self->{boxes}});
+        print "Setting $displayed to $visible\n";
         $self->{itemsArray}->[$displayed]->{displayed} = $visible;
-
-        return $self->getFirstVisibleIdx($displayed);
+        $self->shiftItems($displayed, -1, scalar @{$self->{boxes}});
+        my $newIdx = $self->getFirstVisibleIdx($displayed);
+        print "Looking in $idx after $displayed : $newIdx\n";
+        $self->select($newIdx);
+        return $newIdx;
     }
 
     sub showSearch
@@ -1924,7 +1988,7 @@ use locale;
             $self->{parent}->display($valueIdx);
             $self->{boxes}->[$newDisplayed]->grab_focus;
             $self->showCurrent;
-             $self->activateSearch;
+            $self->activateSearch;
         }
         $self->{previousSearch} = $query;
     }
@@ -1946,6 +2010,7 @@ use locale;
 
         $self->{multi} = 1;
         $self->{orderSet} = 0;
+        $self->{isUsingDate} = 0;
         $self->{defaultImage} = $parent->{defaultImage};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
         
@@ -1987,9 +2052,6 @@ use locale;
 
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
 
-        $self->{collectionIndex} = -1;
-        $self->{addCollection} = 0;
-
         $self->setGroupingInformation;
         # We don't need count if not grouped
         $self->{addCount} = $self->{groupItems} && $self->{preferences}->addCount;
@@ -2025,11 +2087,12 @@ use locale;
             }
             else
             {
+                $self->{isUsingDate} = 1
+                    if $parent->{model}->{fieldsInfo}->{$field}->{type} eq 'date';
                 push @columnsType, 'Glib::String';
                 $renderer = Gtk2::CellRendererText->new;
                 $attribute = 'text';
             }
-            $self->{collectionIndex} = $col if ($field eq $self->{collectionField});
             $self->{secondaryIndex} = $col if $field eq $self->{secondaryField};
             $self->{columns}->{$field} = Gtk2::TreeViewColumn->new_with_attributes($title, $renderer, 
                                                                                    ($attribute) ? ($attribute => $col) : ());
@@ -2037,10 +2100,6 @@ use locale;
             $self->{columns}->{$field}->{field} = $field;
             $self->{columns}->{$field}->set_resizable(1);
             $self->{columns}->{$field}->set_reorderable(1);
-            $self->{columns}->{$field}->signal_connect('clicked' => sub {
-                $self->{sortCache} = [] if $self->{currentSort} ne $field;
-                $self->{currentSort} = $field;
-            });
             if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
             {
                 $self->{columns}->{$field}->set_clickable(0);
@@ -2055,12 +2114,6 @@ use locale;
         }
         push @columnsType, 'Glib::Int';
         $self->{idxColumn} = $col;
-        if ($self->{collectionIndex} == -1)
-        {
-            push @columnsType, 'Glib::String';
-            $self->{addCollection} = 1;
-            $self->{collectionIndex} = ++$col;
-        }
         push @columnsType, 'Glib::Boolean';
         $self->{visibleCol} = ++$col;
         
@@ -2125,6 +2178,7 @@ use locale;
         {
             $self->{generatedField} = $tmpArray[0];
         }
+        $self->{generatedIndex} = $self->{fieldToId}->{$self->{generatedField}};
         $self->{list}->set_search_column($self->{columns}->{$self->{generatedField}});
         $self->{list}->set_expander_column($self->{columns}->{$self->{generatedField}});
 
@@ -2335,19 +2389,10 @@ use locale;
         my $converter;
         foreach my $i(0..1)
         {
-            my $index = $childModel->get_value($iter[$i], $self->{idxColumn});
             ($colId, $converter) = ($childModel->iter_parent($iter[$i]))
                                  ? ($colId2, $converter2)
                                  : ($colId1, $converter1);
-            if (($index < 0) || $self->{deactivateSortCache})
-            {
-                push @val, $converter->($childModel->get_value($iter[$i], $colId));
-            }
-            else
-            {
-                $self->{sortCache}->[$index] ||= $converter->($childModel->get_value($iter[$i], $colId));
-                push @val, $self->{sortCache}->[$index];
-            }
+            push @val, $converter->($childModel->get_value($iter[$i], $colId));
         }
         return $val[0] cmp $val[1];
     }
@@ -2356,9 +2401,10 @@ use locale;
     {
         my ($childModel, $iter1, $iter2, $data) = @_;
         my ($self, $colId1, $colId2, $converter1, $converter2) = @$data;
-        
+
         my $hasChildren1 = $childModel->iter_has_child($iter1);
         my $hasChildren2 = $childModel->iter_has_child($iter2);
+
         my $colId;
         my $converter;
         if ($hasChildren1 == $hasChildren2)
@@ -2367,27 +2413,11 @@ use locale;
                                  ? ($colId2, $converter2)
                                  : ($colId1, $converter1);
 
-            my $idx1 = $childModel->get_value($iter1, $self->{idxColumn});
-            my $idx2 = $childModel->get_value($iter2, $self->{idxColumn});
-            # We only test one of them because we are sure they will be be equal
-            # to -1 or be different from -1 as they have the same number of children
-            if (($idx1 == -1) || $self->{deactivateSortCache})
-            {
-                # FIXME If we don't copy the value first, it will crash on win32 systems
-                # with an iterator not matching model
-                my $val1 = $converter->($childModel->get_value($iter1, $colId));
-                my $val2 = $converter->($childModel->get_value($iter2, $colId));
-                return $val1 cmp $val2;
-            }
-            else
-            {
-                $self->{sortCache}->[$idx1] ||= $converter->($childModel->get_value($iter1, $colId));
-                $self->{sortCache}->[$idx2] ||= $converter->($childModel->get_value($iter2, $colId));
-                return $self->{sortCache}->[$idx1]
-                       cmp
-                       $self->{sortCache}->[$idx2];
-            }
-
+            # FIXME If we don't copy the value first, it will crash on win32 systems
+            # with an iterator not matching model
+            my $val1 = $converter->($childModel->get_value($iter1, $colId));
+            my $val2 = $converter->($childModel->get_value($iter2, $colId));
+            return $val1 cmp $val2;
         }
         else
         {
@@ -2407,18 +2437,25 @@ use locale;
             my $targetIter = $model->get_iter($targetPath);
             #my $origIter = $treeview->get_selection->get_selected;
             my $origIter = $self->getCurrentIter;
+            
+            if ($model->iter_has_child($origIter))     # We can't move a master
+            {
+                $context->finish(1,0,$time);
+                return;
+            }            
+            
             my $origIdx = $self->convertIterToIdx($origIter);
             my $origCollection = '';
             my $origParentIter = $model->iter_parent($origIter);
-            my $origParentPath;
-            if ($self->{addCount})
+            my ($origParentPath, $origParentChildIter);
+            if ($origParentIter)
             {
-                my $origParentChildIter = $self->convertIterToChildIter($origParentIter);
-                $origParentPath = $self->{model}->get_path($origParentChildIter);
+                $origParentChildIter = $self->convertIterToChildIter($origParentIter);
+                $origParentPath = $self->{model}->get_path($origParentChildIter)
+                    if ($self->{addCount});
             }
-            $origCollection = $model->get_value($origParentIter,
-                                                $self->{collectionIndex})
-                if $origParentIter;
+            $origCollection = $self->getIterCollection($origParentChildIter)
+                if $origParentChildIter;
             #We cannot drop an item on itself
             if ($targetIter == $origIter)
             {
@@ -2432,8 +2469,12 @@ use locale;
                 push @origData, $i, $_;
                 $i++;
             }
-            my $collection = $model->get_value($targetIter, 
-                                               $self->{collectionIndex});
+            my $collectionIter = $model->iter_parent($targetIter);
+            #if ($collectionIter)
+            my $collection = $collectionIter
+                           ? $self->getIterCollection($self->convertIterToChildIter($collectionIter))
+                           : $self->getIterCollection($self->convertIterToChildIter($targetIter));
+
             my $newIter;
             my $refreshCountNeeded = 0;
             if ($targetPos =~ /^into/)
@@ -2482,7 +2523,6 @@ use locale;
                 }
             }
             
-            $origData[2*$self->{collectionIndex}+1] = $collection;
             $self->{model}->set($newIter, @origData);
             if ($self->{addCount})
             {
@@ -2493,7 +2533,8 @@ use locale;
                 # Refreshing origin
                 # We remove 1 to the count because the original has not been removed yet
                 # It will be removed when returning from this method
-                $self->refreshCount($self->{model}->get_iter($origParentPath), -1);
+                $self->refreshCount($self->{model}->get_iter($origParentPath), 0, -1)
+                    if $origParentPath;
             }
             #$origIter = $treeview->get_selection->get_selected;
             $origIter = $self->getCurrentIter;
@@ -2504,7 +2545,6 @@ use locale;
             
             $self->{parent}->{items}->setValue($origIdx, $self->{collectionField}, $collection);
             $context->finish(1,1,$time);
-            
             $self->select($origIdx);
             $self->{parent}->markAsUpdated;
         }
@@ -2585,6 +2625,12 @@ use locale;
         $self->{model}->remove($parentToRemove) if $parentToRemove;        
     }
 
+    sub isUsingDate
+    {
+        my ($self) = @_;
+        return $self->{isUsingDate};
+    }
+
     sub setSortOrder
     { 
         my ($self, $order, $splash, $willFilter) = @_;
@@ -2600,9 +2646,7 @@ use locale;
         $self->{sorter}->set_sort_column_id($self->{fieldToId}->{$field},
                                            $order ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
-        $self->{currentSort} = $field;
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
-#        $self->{sortCache} = [];
     }
 
     sub testIter
@@ -2727,9 +2771,12 @@ use locale;
 
     sub refreshCount
     {
-        my ($self, $iter, $offset) = @_;
+        my ($self, $iter, $added, $offset) = @_;
 
-        my $nbChildren = $self->{subModel}->iter_n_children($self->{subModel}->convert_child_iter_to_iter($iter));
+        my $subIter = $self->{subModel}->convert_child_iter_to_iter($iter);
+        my $nbChildren = $subIter
+                       ? $self->{subModel}->iter_n_children($subIter)
+                       : ($added ? 1 : 0);
         $nbChildren += $offset if defined $offset;
         # Version below still works if the orders of filter and sorter are inverted
         #my $nbChildren = 0;
@@ -2744,7 +2791,7 @@ use locale;
         $self->{model}->set($iter,
                             $self->{fieldToId}->{$self->{generatedField}},
                             "$generated ($nbChildren)");
-        
+        $self->{model}->set($iter, $self->{visibleCol}, $nbChildren);
     }
 
     sub refreshCounts
@@ -2821,16 +2868,22 @@ use locale;
     sub convertChildPathToPath
     {
         my ($self, $path) = @_;
+
         my $result = $path;
         $result = $self->{subModel}->convert_child_path_to_path($result);
-        $result = $self->{completeModel}->convert_child_path_to_path($result);
+        $result = $self->{completeModel}->convert_child_path_to_path($result)
+            if $result;
         return $result;
     }
 
     sub getIterCollection
     {
-        my ($self, $iter) = @_;
-        return ($self->{model}->get($iter))[$self->{collectionIndex}];
+        my ($self, $iter, $model) = @_;
+        $model ||= $self->{model};
+        my $val = ($model->get($iter))[$self->{generatedIndex}];
+        $val =~ s/ \(\d+\)$//
+            if $self->{addCount};
+        return $val;
     }
 
     # This one should be called with a sorted/filtered iterator
@@ -2854,21 +2907,6 @@ use locale;
         return ($self->{model}->get($iter))[$self->{idxColumn}];
     }
 
-    sub convertIdxToIter
-    {
-        my ($self, $idx) = @_;
-        $self->{completeModel}->foreach(sub {
-            my ($model, $path, $iter) = @_;
-            if (($self->convertIterToIdx($iter) == $idx)
-             && (!$model->iter_n_children($iter)))
-            {
-                $self->{currentIterString} = $model->get_path($iter)->to_string;
-                return 1;
-            }
-            return 0;
-        });
-    }
-    
     sub getCurrentIdx
     {
         my $self = shift;
@@ -2908,7 +2946,7 @@ use locale;
 
     sub createRowsData
     {
-        my ($self, $info, $collection, $idx, $withTest) = @_;
+        my ($self, $info, $idx, $withTest) = @_;
         my @data;
         my $col = 0;
         my $displayed = 1;
@@ -2925,7 +2963,6 @@ use locale;
             $col++;
         }
         push @data, $col++, $idx;
-        push @data, $col++, $collection if $self->{addCollection};
         push @data, $col++, $displayed;
         push @data, $col++, $self->transformValue($info->{$self->{secondaryField}})
              if $self->{addSecondary};
@@ -2943,7 +2980,7 @@ use locale;
                                                0, $self->{groupItems});
 
         #Creating data;
-        my @data = $self->createRowsData($info, $collection, $self->{nextItemIdx});
+        my @data = $self->createRowsData($info, $self->{nextItemIdx});
 
         if (
               ($collection eq '')
@@ -2988,10 +3025,10 @@ use locale;
                 my $masterName = $_;
                 my %info = (
                             $self->{generatedField} => $masterName,
-                            $self->{collectionField} => $_,
+                            #$self->{collectionField} => $_,
                             isGeneratedMaster => 1
                             );
-                my @masterData = $self->createRowsData(\%info, $_, -1);
+                my @masterData = $self->createRowsData(\%info, -1);
                 $self->{model}->set($master, @masterData);
                 #Insert the child
                 my $childIter = $self->{model}->append($master);
@@ -3110,13 +3147,6 @@ use locale;
         $self->{list}->scroll_to_cell($path) if $path;
     }
 
-    sub changeItem
-    {
-        my ($self, $idx, $previous, $new) = @_;
-        $self->convertIdxToIter($idx);
-        $self->changeCurrent($previous, $new, $idx);
-    }
-
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx) = @_;
@@ -3135,12 +3165,9 @@ use locale;
         }
         $idx = $self->convertIterToIdx($currentIter);
 
-        # Change sort cache
-        $self->{sortCache}->[$idx] = $self->transformValue($new->{$self->{currentSort}}, $self->{currentSort}, 0, 0, 1);
-        
         my $previousCollection = $self->transformValue($previous->{$self->{collectionField}}, $self->{collectionField});
         my $newCollection = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField});
-        @data = $self->createRowsData($new, $newCollection, $idx, 1);
+        @data = $self->createRowsData($new, $idx, 1);
         # If we hide it, we select next one
         # We double the index because @data contains both values and indexes
         my $visible = $data[2 * $self->{visibleCol} + 1];
@@ -3149,6 +3176,7 @@ use locale;
             my $nextIter;
             ($nextIter, $newIdx) = $self->getNextIter($currentIter);
             $self->selectIter($nextIter, 1) if ($nextIter);
+            $self->{count}--;
         }
 
         if ($self->{groupItems})
@@ -3191,7 +3219,7 @@ use locale;
                                     $self->{collectionField} => $newCollection,
                                     isGeneratedMaster => 1
                                     );
-                        my @masterData = $self->createRowsData(\%info, $newCollection, -1);
+                        my @masterData = $self->createRowsData(\%info, -1);
                         $self->{model}->set($parents[-1], @masterData);
                     }
                     else
@@ -3220,7 +3248,7 @@ use locale;
                         # We point to the 1st one
                         $childIter = $cIter if !$childIter;
                         # Update count if needed
-                        $self->refreshCount($parent) if ($self->{addCount});
+                        $self->refreshCount($parent, 1) if ($self->{addCount});
                     }
                 }
                 
@@ -3246,10 +3274,13 @@ use locale;
                 {
                     my $childPath = $self->{model}->get_path($childIter);
                     $childPath = $self->convertChildPathToPath($childPath);
-                    $self->{list}->expand_to_path($childPath);
-                    $self->selectIter(
-                        $self->{completeModel}->get_iter($childPath)
-                    ) if $self->{currentRemoved} && $visible;
+                    if ($childPath)
+                    {
+                        $self->{list}->expand_to_path($childPath);
+                        $self->selectIter(
+                            $self->{completeModel}->get_iter($childPath)
+                        ) if $self->{currentRemoved} && $visible;
+                    }
                 }
             }
             else
@@ -3268,6 +3299,24 @@ use locale;
                 $self->convertIterToChildIter($currentIter),
                 @data
             );               
+        }
+
+        # Update count for each parents only if we are not changing collection
+        # Because we already did it otherwise
+        if ((! $visible)
+         && ($self->{groupItems})
+         && ($previousCollection eq $newCollection))
+        {
+            my $collectionArray = $self->transformValue($new->{$self->{collectionField}},
+                                                        $self->{collectionField},
+                                                        0,
+                                                        1);
+            foreach my $collec(@$collectionArray)
+            {
+                next if $collec eq '';
+                $self->refreshCount($self->findMaster($collec))
+                    if ($self->{addCount});
+            }
         }
         
         #my $iter = $self->{list}->get_selection->get_selected;

@@ -137,6 +137,7 @@ use strict;
         {
             if ($self->{multipleMode})
             {
+                my $newIdx;
                 # Propagate the changes to all the items
                 foreach (@{$self->{multipleCurrentItems}})
                 {
@@ -146,7 +147,17 @@ use strict;
                     {
                         $item->{$field} = $info->{$field};
                     }
-                    $self->{parent}->{itemsView}->changeItem($_, $previous, $item);
+                    $newIdx = $self->{parent}->{itemsView}->changeItem($_, $previous, $item);
+                    if ($newIdx != $_)
+                    {
+                        $selectedChanged = 1;
+                    }
+                }
+                if ($selectedChanged)
+                {
+                    $self->{currentItem} = $self->{parent}->{itemsView}->getCurrentIdx;
+                    $self->{multipleMode} = 0;
+                    $self->displayCurrent;
                 }
             }
             else
@@ -155,11 +166,11 @@ use strict;
                 if ($current != $self->{currentItem})
                 {
                     $self->{currentItem} = $current;
-                    #$self->select($current, 0);
                     $self->displayCurrent;
                     $selectedChanged = 1;
-                }
+                }            
             }
+
             $self->{parent}->markAsUpdated;
         }
         return $selectedChanged;
@@ -201,7 +212,9 @@ use strict;
                 {
                     if (exists $info->{$field})
                     {
-                        if ($info->{$field} ne $item->{$field})
+                        if ($self->transformValue($info->{$field}, $field)
+                            ne
+                            $self->transformValue($item->{$field}, $field))
                         {
                             $info->{$field} = '';
                             delete $fields{$field};
@@ -785,7 +798,7 @@ use strict;
 
         $self->{backend} = new GCBackend::GCBeXmlParser($self->{parent})
             if !$self->{backend};
-        
+
         $self->{backend}->setParameters($self->{options}->file);
 
         my $result = $self->{backend}->save($self->{itemArray},
