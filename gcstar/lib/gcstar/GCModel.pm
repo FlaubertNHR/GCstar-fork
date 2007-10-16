@@ -444,15 +444,31 @@ our $initDefault = 'DefaultNewItem';
                 group => 'tagpanel',
                 imported => 'false'
             },
+            {
+                value => 'favourite',
+                type => 'yesno',
+                label => 'Favourite',
+                init => '0',
+                group => 'tagpanel',
+                imported => 'false'
+            },
         );
 
         # Add filter
-        push @{$self->{filters}}, {
+        push @{$self->{filters}}, (
+            {
                 field => 'tags',
                 comparison => 'contain',
                 quick => 'true',
                 numeric => 'false'
-            };
+            },
+            {
+                field => 'favourite',
+                comparison => 'contain',
+                quick => 'true',
+                numeric => 'false'
+            },
+        );
 
     }
 
