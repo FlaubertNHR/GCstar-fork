@@ -72,7 +72,7 @@ name="GCcoins">
 
 	<random></random>
 
-	<fields lending="false">
+	<fields lending="false" tags="true">
 		<field value="gcsautoid" displayed="" group="" imported="false" init="" label="" type="number" />
 		<field value="name" group="Main" init="%currency% %value% (%year%)" label="Name" type="formatted" />
 		<field value="picture" default="view" group="Main" init="" label="Picture" type="image" />
@@ -178,6 +178,12 @@ name="GCcoins">
 							<item row="4" col="1" expand="true" for="edge4" type="value" height="150" />
 						</item>
 					</item>
+				</item>
+				<item type="tab" value="tagpanel" title="PanelTags">
+					<item type="line">
+						<item type="value" for="favourite" />
+					</item>
+					<item expand="true" for="tags" type="value" />
 				</item>
 			</item>
 			<item type="line">
