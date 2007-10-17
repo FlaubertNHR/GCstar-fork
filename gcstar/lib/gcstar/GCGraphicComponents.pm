@@ -304,6 +304,11 @@ use strict;
         $self->set_shadow_type('in');
         $self->set_policy('automatic', 'automatic');
         #$self->set_size_request(-1,80);
+        
+#        use Gtk2::Spell;
+#        my $spell = Gtk2::Spell->new_attach($self->{text});
+#        $spell->set_language($ENV{LANG});
+        
         $self->add($self->{text});
 
         bless ($self, $class);
