@@ -353,6 +353,7 @@ http://le-spektre.org',
         'FieldsListOpen' => 'Leer los campos de la lista desde un fichero',
         'FieldsListSave' => 'Guardar los campos de la lista a un fichero',
         'FieldsListError' => 'Estos campor no se pueden usar con este tipo de colección',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'Exportar el listado de películas',	
         'ExportFilter' => 'Exportar sólo las películas mostradas',

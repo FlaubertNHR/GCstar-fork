@@ -359,6 +359,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'FieldsListOpen' => 'Caricare un elenco di campi da un file',
         'FieldsListSave' => 'Salvare un elenco di campi in un file',
         'FieldsListError' => 'L\'elenco di campi non puo\' essere utilizzato con questo modello di collezione',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'Gestione elenco campi da esportare',
         'ExportFilter' => 'Esportare solo i campi visualizzati',

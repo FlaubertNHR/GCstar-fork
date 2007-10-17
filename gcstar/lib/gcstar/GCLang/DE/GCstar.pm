@@ -352,6 +352,7 @@ http://le-spektre.org',
         'FieldsListOpen' => 'Lade Liste von Feldern aus Datei',
         'FieldsListSave' => 'Speichere Liste von Feldern in Datei',
         'FieldsListError' => 'Diese Liste von Feldern kann nicht für diese Sammlung benutzt werden',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'Sammlung exportieren',
         'ExportFilter' => 'Nur angezeigte Elemente exportieren',

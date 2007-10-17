@@ -353,6 +353,7 @@ http://le-spektre.org',
         'FieldsListOpen' => 'Wczytaj listę pól z pliku',
         'FieldsListSave' => 'Zapisz listę pól do pliku',
         'FieldsListError' => 'Ta lista pól nie może być wykorzystana dla Zbioru tego rodzaju',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'Eksportuj listę pozycji',
         'ExportFilter' => 'Eksportuj tylko wyświetlone pozycje',

@@ -353,6 +353,7 @@ http://le-spektre.org',
         'FieldsListOpen' => 'Ler os campos da lista de um arquivo',
         'FieldsListSave' => 'Salvar os campos da lista em outro arquivo',
         'FieldsListError' => 'Estes campos não podem ser usados com este tipo de coleção',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'Exportar itens',	
         'ExportFilter' => 'Exportar apenas itens exibidos',

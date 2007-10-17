@@ -350,6 +350,7 @@ http://le-spektre.org',
         'FieldsListOpen' => 'Ladda en fältlista från en fil',
         'FieldsListSave' => 'Spara fältlista till en fil',
         'FieldsListError' => 'Dessa fältlistor kan inte användas med denna typ av samling',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'Exportera artikellista',
         'ExportFilter' => 'Exportera enbart visade artiklar',

@@ -357,6 +357,7 @@ http://le-spektre.org\'a aittir.',
         'FieldsListOpen' => 'Load a fields list from a file',
         'FieldsListSave' => 'Save fields list to a file',
         'FieldsListError' => 'This fields list cannot be used with this kind of collection',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'Film listesini ver',
         'ExportFilter' => 'Sadece seçili filmleri ver',

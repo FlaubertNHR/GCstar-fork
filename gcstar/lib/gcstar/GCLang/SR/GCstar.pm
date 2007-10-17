@@ -350,6 +350,7 @@ http://le-spektre.org',
         'FieldsListOpen' => 'Load a fields list from a file',
         'FieldsListSave' => 'Save fields list to a file',
         'FieldsListError' => 'This fields list cannot be used with this kind of collection',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'Izvezi listu filmova',
         'ExportFilter' => 'Izvezi samo prikazane filmove',

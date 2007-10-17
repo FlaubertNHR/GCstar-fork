@@ -353,6 +353,7 @@ http://le-spektre.org',
         'FieldsListOpen' => 'Încarcă o listă de câmpuri dintr-un fişier',
         'FieldsListSave' => 'Salvează lista de câmpuri într-un fişier',
         'FieldsListError' => 'Această listă de fişiere nu poate fi folosită cu acest tip de colecţie',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'Exportă lista de elemente',
         'ExportFilter' => 'Exportă doar elementele afişate',

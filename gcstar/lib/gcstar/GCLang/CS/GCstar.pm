@@ -352,6 +352,7 @@ http://le-spektre.org',
         'FieldsListOpen' => 'Nahrát seznam polí ze souboru',
         'FieldsListSave' => 'Uložit seznam polí do souboru',
         'FieldsListError' => 'Tento seznam polí nemůže být použit s tímto typem sbírky',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'Export seznamu',
         'ExportFilter' => 'Export pouze zobrazených položek',

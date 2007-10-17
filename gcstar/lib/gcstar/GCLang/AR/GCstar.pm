@@ -372,6 +372,7 @@ hali83@cec.sy',
         'FieldsListOpen' => 'فتح قائمة الحقول من ملف',
         'FieldsListSave' => 'حفظ قائمة الحقول لملف',
         'FieldsListError' => 'لا يمكن إستعمال قائمة الحقول مع هذا النوع من المجموعات',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'تصدير قائمة العناصر',
         'ExportFilter' => 'تصدير العناصر المعروضة فقط',

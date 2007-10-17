@@ -353,6 +353,7 @@ http://le-spektre.org',
         'FieldsListOpen' => 'Carrega una llista de camps des d\'un fitxer',
         'FieldsListSave' => 'Desa una llista de camps a un fitxer',
         'FieldsListError' => 'Aquesta llista de camps no es pot utilitzar amb aquesta classe de Col·lecció',
+        'FieldsListIgnore' => '--- Ignore',
 
         'ExportTitle' => 'Exporta el llistat d\'elements',	
         'ExportFilter' => 'Exporta només els elements mostrats',

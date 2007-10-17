@@ -355,6 +355,7 @@ http://le-spektre.org',
         'FieldsListOpen' => 'Charger une liste de champs depuis un fichier',
         'FieldsListSave' => 'Sauvegarder la liste des champs dans un fichier',
         'FieldsListError' => 'Cette liste de champs ne peut pas être utilisée avec ce type de collection',
+        'FieldsListIgnore' => '--- Ignorer',
 
         'ExportTitle' => 'Exporter la collection',
         'ExportFilter' => 'Exporter seulement les éléments affichés',
@@ -418,8 +419,8 @@ http://le-spektre.org',
         'PanelLendedYes' => 'Prêté',
         'PanelLendedNo' => 'Disponible',
 
-        'PanelTags' => 'Tags',
-        'TagsAssigned' => 'Assigned Tags', 
+        'PanelTags' => 'Mots-clés',
+        'TagsAssigned' => 'Mots-clés associés',
 
         'CheckUndef' => 'Sans importance',
         'CheckYes' => 'Oui',
