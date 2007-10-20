@@ -1,25 +1,50 @@
 1.3.0
 
+	* Plusieurs éléments peuvent être sélectionnés en même temps
+          dans la liste en utilisant les touches Control et Shift.
+          Ils peuvent alors être modifiés ou supprimés ensemble.
+
 	* Collections de jeux de plateau ajoutées grâce à
 	  Zombiepig.
+
+	* Il est possible d'ajouter un effet en surimpression en
+	  mode image pour obtenir un meilleur aspect.
 
 	* Nouveaux modules pour récupérer des informations depuis des
 	  sites web :
 		Jeux de plateaux :
 			Board Game Geek (EN)
-			  fourni Zombiepig
+			  fourni par Zombiepig
+			Reservoir Jeux et Tric Trac (FR)
+			  fournis par Florent
+		Movies:
+			NasheKino et Animator (RU)
+			  fournis par zserghei
+
+	* Des mots-clés peuvent être assignés aux éléments. Il est
+	  aussi possible d'en marquer certains comme favoris.
 
 	* Dans la recherche avancée, les champs pour saisir les données
-	  sont changés en fonction de ce qui est attendu.
+	  sont changés en fonction de ce qui est attendu. Par exemple
+	  pour les champs qui ont un historique, ceux-ci seront
+	  affichés.
 
 	* Les utilisateurs peuvent choisir le format pour afficher la
 	  date. Ce format est le même que celui utilisé par strftime(3).
+
+	* Meilleur aspect pour les éléments empruntés en mode image.
 
 	* Une nouvelle option permet de choisir ce qui doit être fait
 	  quand un texte replié est trop long.
 
 	* Lors d'une recherche avancée, il est possible de choisir de
 	  faire une recherche sur tous les champs.
+
+	* Des champs peuvent être ignorés lors d'une importation depuis
+	  un fichier CSV.
+
+	* En mode détaillé, un autre champ peut être utilisé pour trier
+	  les éléments groupés sous un parent.
 
 	* Il est possible d'indiquer un fichier contenant des cookies
 	  qui seront utilisés par les modules de téléchargement
@@ -29,8 +54,33 @@
 	  Ctrl-A en Ctrl-T. A présent Ctrl-A est à nouveau disponible
 	  pour sélectionner tout le texte.
 
+	* Une nouvelle option en ligne de commande, --list-plugins a
+	  été ajoutée pour lister tous les modules de récupération
+	  d'informations associés à un type de collection donné.
+
+	* Certains modules pour sites web ne mettaient pas de suffixe
+	  pour les images téléchargées.
+
+	* Légère ré-organisation de la boîte de dialogue pour les
+	  préférences et quelques corrections de problèmes.
+
 	* Problème corrigé avec le tri lors de l'exportation. Toujours
 	  le même champ était utilisé.
+
+	* Après une importation, le nombre d'éléments dans la barre de
+	  status n'etait pas mis à jour.
+
+	* Problème corrigé lorsqu'un module ne retournait pas d'image
+	  quand l'utilisateur se servait de l'importation depuis une
+	  liste d'éléments.
+
+	* Problème corrigé dans certains modules de recherche:
+		Tous les modules Amazon
+		Biblioteka Narodowa (Livres - PL)
+		Allmovie (Films - EN)
+		Beyaz Perde (Films - TR)
+		Alapage (Jeux Vidéos - FR)
+		Gamespot (Jeux Vidéos - EN)
 
 --------------------------------------------------------------------
 
