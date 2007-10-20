@@ -86,7 +86,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{boxpic} = ' '
                     if $attr->{src} =~ /no_preview/;
                 $self->{curInfo}->{boxpic} = $attr->{src}
-                    if (! $self->{curInfo}->{boxpic}) && ($attr->{src} =~ /[^xo]box[^c]/);
+                    if (! $self->{curInfo}->{boxpic}) && ($attr->{src} =~ /[^xo]boxs[^c]/);
                 if ($attr->{src} =~ /thumb/)
                 {
                     my $pic = $attr->{src};
