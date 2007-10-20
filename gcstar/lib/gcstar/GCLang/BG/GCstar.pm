@@ -173,8 +173,9 @@
         'AboutDesc' => 'Gtk2 каталог на филми',
         'AboutVersion' => 'Версия',
         'AboutTeam' => 'Екип',
-        'AboutWho' => 'Tian: Мениджър на проекта, Програмист
-Adolfo González : Програмист',
+        'AboutWho' => 'Christian Jodar (Tian): Мениджър на проекта, Програмист
+Adolfo González: Програмист
+Nyall Dawson (Zombiepig): Програмист',
         'AboutLicense' => 'Разпространява се под условията на GNU GPL
 Автор на логото le Spektre
 http://le-spektre.org',

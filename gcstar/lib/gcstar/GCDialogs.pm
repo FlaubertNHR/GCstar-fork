@@ -165,7 +165,7 @@ $hasAboutDialog = 0 if $@;
             $self->{about}->set_comments($parent->{lang}->{AboutDesc});
             $self->{about}->set_version($version);
             $self->{about}->set_authors('', @authors);
-            $self->{about}->set_documenters(("",'Tian','http://www.gcstar.org/doc'));
+            $self->{about}->set_documenters(("",'Christian Jodar (Tian)','http://wiki.gcstar.org/'));
             $self->{about}->set_artists("",$parent->{lang}->{AboutDesign}, 'http://le-spektre.org/');
             $self->{about}->set_copyright($parent->{lang}->{AboutLicense});
             $self->{about}->set_license($license);

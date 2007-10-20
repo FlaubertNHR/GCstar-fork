@@ -173,8 +173,9 @@
         'AboutDesc' => 'Gtk2 Каталог Фиьмов',
         'AboutVersion' => 'Версия',
         'AboutTeam' => 'Команда',
-        'AboutWho' => 'Tian: Руководитель проекта, Программист
-Adolfo González : Программист',
+        'AboutWho' => 'Christian Jodar (Tian): Руководитель проекта, Программист
+Adolfo González: Программист
+Nyall Dawson (Zombiepig): Программист',
         'AboutLicense' => 'Распространяется под лицензией GNU GPL
 Логотипы Copyright le Spektre
 http://le-spektre.org',

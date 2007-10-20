@@ -173,8 +173,9 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'AboutDesc' => 'Gestión de Colecciones',
         'AboutVersion' => 'Versión',
         'AboutTeam' => 'Equipo',
-        'AboutWho' => 'Tian : Gestión del proyecto, Programación
-Adolfo González Blázquez : Programación',
+        'AboutWho' => 'Christian Jodar (Tian) : Gestión del proyecto, Programación
+Adolfo González Blázquez : Programación
+Nyall Dawson (Zombiepig) : Programación',
         'AboutLicense' => 'Distribuido según los términos de la GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

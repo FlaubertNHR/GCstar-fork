@@ -172,8 +172,9 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'AboutDesc' => 'Katalog sbírek',
         'AboutVersion' => 'Verze',
         'AboutTeam' => 'Tým',
-        'AboutWho' => 'Tian: Project manager, Programmer
-Adolfo González : Programmer',
+        'AboutWho' => 'Christian Jodar (Tian): Project manager, Programmer
+Adolfo González: Programmer
+Nyall Dawson (Zombiepig): Programmer',
         'AboutLicense' => 'Distribuováno za podmínek GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

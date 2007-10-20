@@ -183,8 +183,9 @@
         'AboutDesc' => 'لإدارة المجموعات',
         'AboutVersion' => 'إصدار',
         'AboutTeam' => 'فريق',
-        'AboutWho' => 'مدير المشروع، مبرمج: Tian
-مبرمج: Adolfo González',
+        'AboutWho' => 'مدير المشروع، مبرمج: Christian Jodar (Tian)
+مبرمج: Adolfo González
+مبرمج: Nyall Dawson (Zombiepig)',
         'AboutLicense' => 'المشروع تم تطويره و توزيعه وفق رخصة البرامج مفتوحة المصدر GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

@@ -170,15 +170,16 @@ may use the <b>button below item details</b>.',
         'RandomOkTip'=> 'Accept this item',
         
         'AboutTitle' => 'About GCstar',
-        'AboutDesc' => 'Collection manager',
+        'AboutDesc' => 'Personal collections manager',
         'AboutVersion' => 'Version',
         'AboutTeam' => 'Team',
-        'AboutWho' => 'Tian: Project manager, Programmer
-Adolfo González : Programmer',
+        'AboutWho' => 'Christian Jodar (Tian): Project manager, Programmer
+Adolfo González: Programmer
+Nyall Dawson (Zombiepig): Programmer',
         'AboutLicense' => 'Distributed under the terms of the GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',
-        'AboutTranslation' => 'English translation by Tian and Jason Day',
+        'AboutTranslation' => 'English translation by Christian Jodar and Jason Day',
         'AboutDesign' => 'Logo and webdesign by le Spektre',
 
         'ToolbarRandom' => 'Tonight',

@@ -178,8 +178,9 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'AboutDesc' => 'Manager di collezioni',
         'AboutVersion' => 'Versione',
         'AboutTeam' => 'Team',
-        'AboutWho' => 'Tian : Project Manager, Programmatore
-Adolfo Gonza\'lez : Programmatore',
+        'AboutWho' => 'Christian Jodar (Tian) : Project Manager, Programmatore
+Adolfo González : Programmatore
+Nyall Dawson (Zombiepig) : Programmatore',
         'AboutLicense' => 'Distribuito nei i termini della GNU GPL
 Logo Copyright le Spektre
 http://le-spektre.org',

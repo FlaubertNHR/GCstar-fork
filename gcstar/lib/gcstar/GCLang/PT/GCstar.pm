@@ -173,8 +173,9 @@ pode usar o <b>botão abaixo dos detalhes do item</b>.',
         'AboutDesc' => 'Gerenciador de coleções',
         'AboutVersion' => 'Versão',
         'AboutTeam' => 'Equipe',
-        'AboutWho' => 'Tian : Gerente de projeto, Programador
-Adolfo González : Programador',
+        'AboutWho' => 'Christian Jodar (Tian) : Gerente de projeto, Programador
+Adolfo González : Programador
+Nyall Dawson (Zombiepig) : Programador',
         'AboutLicense' => 'Distribuído segundo os termos da GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

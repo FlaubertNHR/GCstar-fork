@@ -173,8 +173,9 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'AboutDesc' => 'Manager de colecţii',
         'AboutVersion' => 'Versiune',
         'AboutTeam' => 'Echipa',
-        'AboutWho' => 'Tian: Manager de proiect, programator
-Adolfo González : Programator',
+        'AboutWho' => 'Christian Jodar (Tian): Manager de proiect, programator
+Adolfo González : Programator
+Nyall Dawson (Zombiepig) : Programator',
         'AboutLicense' => 'Distribuit în termenii licenţei GNU GPL
 Copyright logo le Spektre
 http://le-spektre.org',

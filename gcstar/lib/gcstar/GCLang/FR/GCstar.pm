@@ -172,15 +172,16 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'RandomOkTip'=> 'Accepter cet élément',
         
         'AboutTitle' => 'A propos de GCstar',
-        'AboutDesc' => 'Gestionnaire de collections',
+        'AboutDesc' => 'Gestionnaire de collections personnelles',
         'AboutVersion' => 'Version',
         'AboutTeam' => 'Equipe',
-        'AboutWho' => 'Tian : Gestionnaire du projet, Programmeur
-Adolfo González : Programmeur',
+        'AboutWho' => 'Christian Jodar (Tian) : Gestionnaire du projet, Programmeur
+Adolfo González : Programmeur
+Nyall Dawson (Zombiepig) : Programmeur',
         'AboutLicense' => 'Distribué selon les termes de la GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',
-        'AboutTranslation' => 'Traduction française par Tian',
+        'AboutTranslation' => 'Traduction française par Christian Jodar',
         'AboutDesign' => 'Logo et webdesign par le Spektre',
 
         'ToolbarRandom' => 'Ce soir',

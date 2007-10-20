@@ -177,8 +177,9 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'AboutDesc' => 'Veritabanı Yöneticisi',
         'AboutVersion' => 'Sürüm',
         'AboutTeam' => 'Takım',
-        'AboutWho' => 'Tian: Proje Yöneticisi, Programcı
-Adolfo González : Programcı',
+        'AboutWho' => 'Christian Jodar (Tian): Proje Yöneticisi, Programcı
+Adolfo González: Programcı
+Nyall Dawson (Zombiepig): Programcı',
         'AboutLicense' => 'GNU GPL lisansı altında dağıtılmaktadır
 Logoların telif hakları le Spektre
 http://le-spektre.org\'a aittir.',

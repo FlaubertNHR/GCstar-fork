@@ -172,8 +172,9 @@ Webseite, von der die Informationen stammen.',
         'AboutDesc' => 'Gtk2 Sammlungs Manager',
         'AboutVersion' => 'Version',
         'AboutTeam' => 'Team',
-        'AboutWho' => 'Tian : Projektmanager, Programmierer
-Adolfo González : Programmierer',
+        'AboutWho' => 'Christian Jodar (Tian) : Projektmanager, Programmierer
+Adolfo González : Programmierer
+Nyall Dawson (Zombiepig) : Programmierer',
         'AboutLicense' => 'Veröffentlicht unter den Bedingungen der GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

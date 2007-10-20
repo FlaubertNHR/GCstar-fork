@@ -173,8 +173,9 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'AboutDesc' => 'Menedżer Zbiorów Gtk2',
         'AboutVersion' => 'Wersja',
         'AboutTeam' => 'Organizacja',
-        'AboutWho' => 'Tian: Project manager, Programmer
-Adolfo González : Programmer',
+        'AboutWho' => 'Christian Jodar (Tian): Project manager, Programmer
+Adolfo González: Programmer
+Nyall Dawson (Zombiepig): Programmer',
         'AboutLicense' => 'Rozpowszechniany na warunkach licencji GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

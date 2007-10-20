@@ -173,8 +173,9 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'AboutDesc' => 'Gtk2 Catàleg de pel·lícules',
         'AboutVersion' => 'Versió',
         'AboutTeam' => 'Equip',
-        'AboutWho' => 'Tian: Gestió del projecte, Programació
-Adolfo González: Programació',
+        'AboutWho' => 'Christian Jodar (Tian): Gestió del projecte, Programació
+Adolfo González: Programació
+Nyall Dawson (Zombiepig): Programació',
         'AboutLicense' => 'Distribuït segons els termes de la GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

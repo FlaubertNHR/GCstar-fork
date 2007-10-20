@@ -170,8 +170,9 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'AboutDesc' => 'Gtk2 Katalog Filmova',
         'AboutVersion' => 'Verzija',
         'AboutTeam' => 'Tim',
-        'AboutWho' => 'Tian: Vođa projekta, Programer
-Adolfo GonzĂˇlez : Programer',
+        'AboutWho' => 'Christian Jodar (Tian): Vođa projekta, Programer
+Adolfo González: Programer
+Nyall Dawson (Zombiepig): Programer',
         'AboutLicense' => 'Distribuirano pod GNU GPL uslovima
 Logo Copyright le Spektre
 http://le-spektre.org',

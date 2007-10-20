@@ -173,8 +173,9 @@ may use the <b>button below item details</b>.',
         'AboutDesc' => 'Collection manager',
         'AboutVersion' => 'Versi',
         'AboutTeam' => 'Tim',
-        'AboutWho' => 'Tian: Manajer Proyek, Programmer
-Adolfo González : Programmer',
+        'AboutWho' => 'Christian Jodar (Tian): Manajer Proyek, Programmer
+Adolfo González: Programmer
+Nyall Dawson (Zombiepig): Programmer',
         'AboutLicense' => 'Distributed under the terms of the GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',
