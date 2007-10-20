@@ -288,7 +288,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                        }
                     }
 
-                    my $html = $self->loadPage($self->{curInfo}->{$self->{urlField}}.'/screenshots');
+                    $html = $self->loadPage($self->{curInfo}->{$self->{urlField}}.'/screenshots');
                     my $found = index($html,"\"><img alt=\"[");
                     if ( $found >= 0 )
                     {

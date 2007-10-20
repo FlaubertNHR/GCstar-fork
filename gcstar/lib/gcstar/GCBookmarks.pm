@@ -701,13 +701,6 @@ use GCDialogs;
         return $self->{folders}->getBookmarks;
     }
 
-    sub addFolder
-    {
-        my $self = shift;
-        my $dialog = new GCBookmarkNewFolderDialog($self);
-        $self->{folders}->addFolder($dialog->{entry}->getValue) if $dialog->show;
-    }
-
     sub saveBookmarks
     {
         my $self = shift;

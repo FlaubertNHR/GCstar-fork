@@ -356,7 +356,7 @@ use strict;
 
         $self->{exporter}->process($self->{exportOptions});
 
-        open IN, $self->{exportOptions}->{file};
+        CORE::open IN, $self->{exportOptions}->{file};
         if ($self->{useStdOut})
         {
             print $_ while (<IN>);
