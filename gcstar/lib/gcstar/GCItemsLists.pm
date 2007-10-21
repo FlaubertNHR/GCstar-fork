@@ -1393,18 +1393,25 @@ use locale;
             $self->restorePrevious;
             # To force the selection
             $self->{current} = -1;
-            my $place = $self->findPlace($item);
+            my ($place, $itemsArrayIdx) = $self->findPlace($item);
 
             # Prepare the conversions displayed <-> index
             $self->{displayedToIdx}->{$place} = $self->{count};
             $self->{idxToDisplayed}->{$self->{count}} = $place;                
             # Then we insert it at correct position
+#print "\n\nBefore with $itemsArrayIdx\n";
+#GCUtils::dumpList($self->{itemsArray}, 'title');
             $self->addDisplayedItem($item, $place);
-            splice @{$self->{itemsArray}}, $place, 0, $item;
+#print "\n\nAfter 1 \n";
+#GCUtils::dumpList($self->{itemsArray}, 'title');            
+            splice @{$self->{itemsArray}}, $itemsArrayIdx, 0, $item;
+#print "\n\nAfter 2 \n";
+#GCUtils::dumpList($self->{itemsArray}, 'title');
         }
         else
         {
             # Here we know it will be sorted after
+#print "CHANGE addItem\n";
             push @{$self->{itemsArray}}, $item;
         }
         
@@ -1419,6 +1426,7 @@ use locale;
     {
         # info is an iternal info generated 
         my ($self, $info, $place) = @_;
+#print "ADding in $place\n";
         my $item = $self->getFromCache($info);
         my $eventBox = $item->{eventBox};
         my $i = $info->{idx};
@@ -1686,7 +1694,6 @@ use locale;
         splice @{$self->{cache}}, $idx, 1;
 
         splice @{$self->{boxes}}, $self->{idxToDisplayed}->{$idx}, 1;
-        #splice @{$self->{itemsArray}}, $displayed, 1;
 
         $self->shiftItems($displayed, -1);
 
@@ -1839,10 +1846,8 @@ use locale;
         my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
         if ($new->{$self->{titleField}} ne $previous->{$self->{titleField}})
         {
-            #my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
             # Adjust title
             my $newTitle = $self->{parent}->transformTitle($new->{$self->{titleField}});
-            #$self->{itemsArray}->[$previousDisplayed]->{title} = $newTitle;
             $self->{boxes}->[$previousDisplayed]->{info}->{title} = $newTitle;
             $self->{tooltips}->set_tip($self->{boxes}->[$previousDisplayed], $newTitle, '');
             my ($newDisplayed, $newItemsArrayIdx) = $self->findPlace(undef, $newTitle);
@@ -1876,17 +1881,13 @@ use locale;
                 $self->{rowContainers}->[$itemNewLine]->pack_start($box,0,0,0);
                 $self->{rowContainers}->[$itemNewLine]->reorder_child($box, $itemNewCol);
                 
-
-                #my $itemsArrayIdx = $self->displayedToItemsArrayIdx($previousDisplayed);
                 $self->shiftItems($origin, $direction, $limit);
                 $self->{idxToDisplayed}->{$idx} = $newDisplayed;
                 $self->{displayedToIdx}->{$newDisplayed} = $idx;
-
+#print "CHANGE changeCurrent\n";
                 my $item = splice @{$self->{itemsArray}}, $previousItemsArrayIdx, 1;
                 splice @{$self->{itemsArray}}, $newItemsArrayIdx, 0, $item;
                 splice @{$self->{boxes}}, $newDisplayed, 0, $box;
-                #$self->{current} = $newDisplayed;
-                #$self->select($self->{displayedToIdx}->{$newDisplayed});
             }
         }
 
@@ -1900,9 +1901,7 @@ use locale;
                                                             $self->{parent}->{options}->file);
 
             my $pixbuf = $self->createPixbuf($displayedImage, $borrower);
-            #$self->clearPrevious;
             $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
-            #$pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
             $boxes[$previousDisplayed]->child->set_from_pixbuf($pixbuf);
         }
 
@@ -1917,9 +1916,7 @@ use locale;
         $self->{rowContainers}->[$itemLine]->remove(
             $self->{cache}->[$idx]->{eventBox}
         );
-        #$self->clearPrevious;
         splice @{$self->{boxes}}, $displayed, 1;
-        #$self->{itemsArray}->[$displayed]->{displayed} = $visible;
         $self->shiftItems($displayed, -1, scalar @{$self->{boxes}});
         $self->{boxes}->[$displayed]->{info}->{displayed} = $visible;
         my $newIdx = $self->getFirstVisibleIdx($displayed);

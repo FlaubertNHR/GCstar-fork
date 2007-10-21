@@ -170,12 +170,19 @@ use Gtk2;
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 
-        my $info = $self->{panel}->getAsHash;
-        if ($info->{$self->{items}->{serieField}})
+        my @added;
+        my $indexes = $self->{itemsView}->getCurrentItems;
+        foreach my $idx(@$indexes)
         {
-            $info->{$self->{items}->{rankField}} = $self->{items}->getMaxRank($info->{$self->{items}->{serieField}}) + 1;
+#print "Duplicating ",($self->{items}->getItemsList)->[$idx]->{title},"\n";
+            push @added, Storable::dclone(($self->{items}->getItemsList)->[$idx]);
         }
-        $self->addItem($info, 1);
+
+        foreach my $info(@added)
+        {
+            print "Adding ",$info->{title},"\n";
+            $self->addItem($info, 1);
+        }
     }
 
     sub loadUrl
@@ -602,11 +609,11 @@ use Gtk2;
         {
             $self->{items}->updateCurrent;
             $self->markAsUpdated;
+            my $id = $self->{items}->addItem($info, $keepId);
             for my $field (@{$self->{model}->{fieldsNames}})
             {
                 $self->{panel}->$field($info->{$field});
             }
-            my $id = $self->{items}->addItem($info, $keepId);
             $self->{panel}->selectTitle;
             $self->{panel}->show if $self->{itemsView}->getNbItems;
             $self->setNbItems;
