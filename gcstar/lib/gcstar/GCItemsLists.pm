@@ -924,21 +924,16 @@ use locale;
     sub getFirstVisibleIdx
     {
         my ($self, $displayed) = @_;
-        print "Displayed : $displayed\n";
         my $currentIdx = $self->{displayedToIdx}->{$displayed};
-        print "CurrentIdx : $currentIdx\n";
         return $currentIdx if $self->{itemsArray}->[$displayed]->{displayed};
         my $newIdx;
         my $newDisplayed = $displayed + 1;
         while ($newDisplayed < $self->{count} - 1)
         {
-            print "NewDisplayed : $newDisplayed\n";
             $newIdx = $self->{displayedToIdx}->{$newDisplayed};
-            print "Trying $newIdx\n";
             return $newIdx if $self->{itemsArray}->[$newDisplayed]->{displayed};
             $newDisplayed++;
         }
-        print "Look Before\n";
         # Found none after, look before
         $newDisplayed = $displayed - 1;
         while ($newDisplayed > 0)
@@ -1347,16 +1342,20 @@ use locale;
     {
         my ($self, $item, $title) = @_;
         my $refTitle = $title || $item->{title};
+        $refTitle = uc($refTitle);
         # First search where it should be inserted
         my $place = 0;
+        my $itemsIdx = 0;
         if ($self->{currentOrder} == 1)
         {
             foreach my $followingItem(@{$self->{itemsArray}})
             {
+                my $cmp = (uc($followingItem->{title})
+                           gt
+                           $refTitle);
+                $itemsIdx++ if ! $cmp;
                 next if !$followingItem->{displayed};
-                last if ($followingItem->{title}
-                         gt
-                         $refTitle);
+                last if $cmp;
                 $place++;
             }
         }
@@ -1364,12 +1363,16 @@ use locale;
         {
             foreach my $followingItem(@{$self->{itemsArray}})
             {
-                last if ($followingItem->{title}
-                         lt
-                         $refTitle);
+                my $cmp = (uc($followingItem->{title})
+                           lt
+                           $refTitle);
+                $itemsIdx++ if ! $cmp;
+                next if !$followingItem->{displayed};
+                last if $cmp;
                 $place++;
             }
         }
+        return ($place, $itemsIdx) if wantarray;
         return $place;
     }
 
@@ -1427,6 +1430,7 @@ use locale;
         }
         # We store it here to be sure we have the correct one
         $eventBox->{idx} = $i;
+        $eventBox->{info} = $info;
         
         $eventBox->signal_handler_disconnect($item->{mouseHandler})
             if $item->{mouseHandler};
@@ -1566,11 +1570,23 @@ use locale;
         $self->SUPER::grab_focus;
         $self->{boxes}->[$self->{current}]->grab_focus;
     }
-    
+
+    sub displayedToItemsArrayIdx
+    {
+        my ($self, $displayed) = @_;
+        my $info = $self->{boxes}->[$displayed]->{info};
+        my $idx = 0;
+        foreach my $item(@{$self->{itemsArray}})
+        {
+            last if $item == $info;
+            $idx++;
+        }
+        return $idx;
+    }
+
     sub shiftItems
     {
         my ($self, $place, $direction, $maxPlace) = @_;
-        print "Shifting : $place : $direction : $maxPlace\n";
         my $idx = $self->{displayedToIdx}->{$place};
         my $itemLine = int $place / $self->{columns};
         my $itemCol = $place % $self->{columns};
@@ -1589,13 +1605,10 @@ use locale;
         # For backward, it's the 1st one. For forward, the last one
         my $limit = 0;
         $limit = ($self->{columns} - 1) if $direction > 0;
-        GCUtils::dumpList($self->{itemsArray}, 'idx');
         foreach (@{$self->{itemsArray}})
         {
-            print "Loop $newDisplayed\n";
             if (!$_->{displayed})
             {
-                print "Not displayed ",$_->{idx},"\n";
                 $_->{idx} += $direction if ((!defined $maxPlace) && ($_->{idx} > $idx));
                 next;
             }
@@ -1620,8 +1633,6 @@ use locale;
                 # Is this the first/last one in the line?
                 if (($currentCol) == $limit)
                 {
-                    print "Removing for ",$_->{idx},"\n";
-                    print "We have : ",$self->{cache}->[$_->{idx}]->{eventBox},"\n";
                     $self->{rowContainers}->[$currentLine]->remove(
                         $self->{cache}->[$_->{idx}]->{eventBox}
                     );
@@ -1667,6 +1678,9 @@ use locale;
         );
 
         # Remove event box from cache
+
+        my $itemsArrayIdx = $self->displayedToItemsArrayIdx($displayed);
+
         $self->{cache}->[$idx]->{eventBox}->destroy;
         $self->{cache}->[$idx]->{eventBox} = 0;
 
@@ -1677,7 +1691,7 @@ use locale;
 
         $self->shiftItems($displayed, -1);
 
-        splice @{$self->{itemsArray}}, $displayed, 1;
+        splice @{$self->{itemsArray}}, $itemsArrayIdx, 1;
         my $next = $self->{displayedToIdx}->{$displayed};
         if ($displayed >= (scalar(@{$self->{boxes}})))
         {
@@ -1826,14 +1840,13 @@ use locale;
         my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
         if ($new->{$self->{titleField}} ne $previous->{$self->{titleField}})
         {
-            my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
-
+            #my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
             # Adjust title
             my $newTitle = $self->{parent}->transformTitle($new->{$self->{titleField}});
-            $self->{itemsArray}->[$previousDisplayed]->{title} = $newTitle;
+            #$self->{itemsArray}->[$previousDisplayed]->{title} = $newTitle;
+            $self->{boxes}->[$previousDisplayed]->{info}->{title} = $newTitle;
             $self->{tooltips}->set_tip($self->{boxes}->[$previousDisplayed], $newTitle, '');
-            my $newDisplayed = $self->findPlace(undef, $newTitle);
-            
+            my ($newDisplayed, $newItemsArrayIdx) = $self->findPlace(undef, $newTitle);
             # We adjust the index as we'll remove an item
             $newDisplayed-- if $newDisplayed > $previousDisplayed;
             if ($previousDisplayed != $newDisplayed)
@@ -1857,18 +1870,21 @@ use locale;
                     $itemNewCol++ if ($itemNewLine > $itemPreviousLine) && ($itemNewCol != 0)
                 }
                 my $box = $self->{cache}->[$idx]->{eventBox};
+                my $previousItemsArrayIdx = $self->displayedToItemsArrayIdx($previousDisplayed);
+                #my $newItemsArrayIdx = $self->displayedToItemsArrayIdx($newDisplayed);
                 $self->{rowContainers}->[$itemPreviousLine]->remove($box);
                 splice @{$self->{boxes}}, $previousDisplayed, 1;
                 $self->{rowContainers}->[$itemNewLine]->pack_start($box,0,0,0);
                 $self->{rowContainers}->[$itemNewLine]->reorder_child($box, $itemNewCol);
                 
-                $self->shiftItems($origin, $direction, $limit);
 
+                #my $itemsArrayIdx = $self->displayedToItemsArrayIdx($previousDisplayed);
+                $self->shiftItems($origin, $direction, $limit);
                 $self->{idxToDisplayed}->{$idx} = $newDisplayed;
                 $self->{displayedToIdx}->{$newDisplayed} = $idx;
 
-                my $item = splice @{$self->{itemsArray}}, $previousDisplayed, 1;
-                splice @{$self->{itemsArray}}, $newDisplayed, 0, $item;
+                my $item = splice @{$self->{itemsArray}}, $previousItemsArrayIdx, 1;
+                splice @{$self->{itemsArray}}, $newItemsArrayIdx, 0, $item;
                 splice @{$self->{boxes}}, $newDisplayed, 0, $box;
                 #$self->{current} = $newDisplayed;
                 #$self->select($self->{displayedToIdx}->{$newDisplayed});
@@ -1904,11 +1920,10 @@ use locale;
         );
         #$self->clearPrevious;
         splice @{$self->{boxes}}, $displayed, 1;
-        print "Setting $displayed to $visible\n";
-        $self->{itemsArray}->[$displayed]->{displayed} = $visible;
+        #$self->{itemsArray}->[$displayed]->{displayed} = $visible;
         $self->shiftItems($displayed, -1, scalar @{$self->{boxes}});
+        $self->{boxes}->[$displayed]->{info}->{displayed} = $visible;
         my $newIdx = $self->getFirstVisibleIdx($displayed);
-        print "Looking in $idx after $displayed : $newIdx\n";
         $self->select($newIdx);
         return $newIdx;
     }
