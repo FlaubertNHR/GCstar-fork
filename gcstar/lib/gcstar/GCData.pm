@@ -280,7 +280,7 @@ use strict;
 
         $self->{currentItem} = $number if !$selectedHasChanged && !$multipleMode;
         $self->displayCurrent if !$selectedHasChanged;
-        return $self->{currentItem};
+        return $selectedHasChanged;
     }
 
     sub valueToDisplayed

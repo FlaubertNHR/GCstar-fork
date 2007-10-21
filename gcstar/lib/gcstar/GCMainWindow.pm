@@ -1833,7 +1833,10 @@ use Gtk2;
     sub display
     {
         my ($self, @idx) = @_;
-        return $self->{items}->display(@idx);
+        if ($self->{items}->display(@idx))
+        {
+            $self->setNbItems;
+        }
     }
     
     sub displayInWindow

@@ -972,7 +972,6 @@ use locale;
     {
         my $self = shift;
         return $self->{displayedNumber};
-        return $self->{number};
     }
 
     sub clearCache
@@ -1911,7 +1910,7 @@ use locale;
         # Test visibility
         my $visible = $self->{filter}->test($new);
         return $idx if ($visible);
-        
+        $self->{displayedNumber}--;
         $self->restorePrevious;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my $itemLine = int $displayed / $self->{columns};
@@ -2723,7 +2722,7 @@ use locale;
         my $currentIter = $self->getCurrentIter;
         return $self->convertIterToIdx($currentIter)
             if $currentIter;
-        my $idx = $self->convertIterToIdx($self->{completeModel}->get_iter_first);
+        $idx = $self->convertIterToIdx($self->{completeModel}->get_iter_first);
         return $idx;
     }
 
