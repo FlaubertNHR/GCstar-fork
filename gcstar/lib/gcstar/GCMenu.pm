@@ -465,11 +465,14 @@ use strict;
         ############################
 
         $self->{menuFile} = Gtk2::Menu->new();
+        $self->{menuFile}->set_accel_path('<main>/File');
+        $self->{menuFile}->set_accel_group($self->{accel});
 
         my $fto = Gtk2::TearoffMenuItem->new();
         $self->{menuFile}->append($fto);
 
         my $newdb = Gtk2::ImageMenuItem->new_from_stock('gtk-new', $self->{accel});
+        $newdb->set_accel_path('<main>/File/New');
         $newdb->signal_connect ('activate' => sub {
             $self->{parent}->newList;
         });
@@ -712,8 +715,13 @@ use strict;
         ############################
         $self->{menuBookmarks} = Gtk2::Menu->new();
         my $bto = Gtk2::TearoffMenuItem->new();
+        $self->{menuBookmarks}->set_accel_path('<main>/bookmarks');
+        $self->{menuBookmarks}->set_accel_group($self->{accel});
         $self->{menuBookmarks}->append($bto);
         $self->{addBookmark} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksAdd});
+        $self->{addBookmark}->add_accelerator('activate', $self->{accel}, ord('d'), 'control-mask', 'visible');
+        #$self->{addBookmark}->set_accel_group($self->{accel});
+        #$self->{addBookmark}->set_accel_path('<main>/bookmarks/add');
         $self->{addBookmark}->signal_connect('activate' , sub {
             $self->{parent}->addBookmark;
         });

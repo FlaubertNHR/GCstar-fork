@@ -2421,7 +2421,7 @@ use Gtk2;
         
         my $addStock = Gtk2::Stock->lookup('gtk-add');
         # Ctrl-T
-        $addStock->{keyval} = 84;
+        $addStock->{keyval} = ord('T');
         $addStock->{modifier} = [ 'control-mask' ];
         Gtk2::Stock->add($addStock);
     }
