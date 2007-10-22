@@ -442,6 +442,7 @@ hali83@cec.sy',
         'PanelLendedNo' => 'متاح',
 
         'PanelTags' => 'Tags',
+        'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
         'CheckUndef' => 'اما',

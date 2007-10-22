@@ -420,6 +420,7 @@ http://le-spektre.org',
         'PanelLendedNo' => 'Verfügbar',
 
         'PanelTags' => 'Tags',
+        'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
         'CheckUndef' => 'Egal',

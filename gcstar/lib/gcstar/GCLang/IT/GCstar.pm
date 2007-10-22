@@ -427,6 +427,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'PanelLendedNo' => 'Disponibile',
 
         'PanelTags' => 'Tags',
+        'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
         'CheckUndef' => 'Nessun problema',

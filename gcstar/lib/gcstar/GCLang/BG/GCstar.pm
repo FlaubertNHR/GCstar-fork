@@ -421,6 +421,7 @@ http://le-spektre.org',
         'PanelLendedNo' => 'Наличен',
 
         'PanelTags' => 'Tags',
+        'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
         'CheckUndef' => 'Без значение',

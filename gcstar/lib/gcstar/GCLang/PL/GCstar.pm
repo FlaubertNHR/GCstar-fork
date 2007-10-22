@@ -421,6 +421,7 @@ http://le-spektre.org',
         'PanelLendedNo' => 'Dostępne',
 
         'PanelTags' => 'Tags',
+        'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
         'CheckUndef' => 'Oba',

@@ -426,6 +426,7 @@ http://le-spektre.org\'a aittir.',
         'PanelLendedNo' => 'Arşivde',
 
         'PanelTags' => 'Tags',
+        'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
         'CheckUndef' => 'Farketmez',

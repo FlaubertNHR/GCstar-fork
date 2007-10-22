@@ -418,6 +418,7 @@ http://le-spektre.org',
         'PanelLendedNo' => 'Ovde',
 
         'PanelTags' => 'Tags',
+        'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
         'CheckUndef' => 'Ili',

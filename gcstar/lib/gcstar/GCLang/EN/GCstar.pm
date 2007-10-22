@@ -422,6 +422,7 @@ http://le-spektre.org',
         'PanelLendedNo' => 'Available',
 
         'PanelTags' => 'Tags',
+        'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
         'CheckUndef' => 'Either',

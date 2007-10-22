@@ -419,6 +419,7 @@ http://le-spektre.org',
         'PanelLendedNo' => 'Tillgänglig',
 
         'PanelTags' => 'Etikett',
+        'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Tilldelad etikett', 
 
         'CheckUndef' => 'Både',

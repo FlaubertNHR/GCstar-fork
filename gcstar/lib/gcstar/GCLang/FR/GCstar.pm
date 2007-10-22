@@ -422,7 +422,8 @@ http://le-spektre.org',
         'PanelLendedYes' => 'Prêté',
         'PanelLendedNo' => 'Disponible',
 
-        'PanelTags' => 'Mots-clés',
+        'PanelTags' => 'Etiquettes',
+        'PanelFavourite' => 'Favori',
         'TagsAssigned' => 'Mots-clés associés',
 
         'CheckUndef' => 'Sans importance',
