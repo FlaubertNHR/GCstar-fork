@@ -450,6 +450,9 @@ name="GCboardgames">
 					</item>
 				</item>
 			</item>
+			<item type="expander" title="PanelTags">
+				<item expand="true" for="tags" type="value" />
+			</item>
 			<item type="expander" title="Photos">
 			        <item type="table" rows="3" cols="2" expand="true">
 			 		<item type="label" label="Photos" row="0" col="0" colspan="2"/>
@@ -459,8 +462,6 @@ name="GCboardgames">
 					<item type="value" for="photo4" row="2" col="1" expand="true"  height="150"/>
 				</item>
 			</item>
-
-
 		</panel>
 	</panels>
 

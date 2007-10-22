@@ -185,7 +185,7 @@ name="GCwines">
 
   <options>
   	<defaults>
-		<image>no.png"</image>
+		<image>no.png</image>
 	</defaults>
     <fields id="id" title="name" cover="bottlelabel" web="website">
          <results></results>
@@ -289,15 +289,13 @@ name="GCwines">
       <item type="line">
         <item expand="true" for="name" type="value" />
       </item>
-      <item expand="true" type="notebook">
-        <item expand="true" title="General" type="tab" value="main">
-          <item cols="4" expand="true" rows="9" type="table">
+          <item type="table" cols="4" expand="true" rows="9" >
             <item col="0" row="0" for="designation" type="label" />
             <item col="1" row="0" colspan="3" for="designation" type="value" />
             <item col="0" for="vineyard" row="1" type="label" />
             <item col="1" for="vineyard" row="1" type="value" colspan="3" />
             <item col="0" row="2" for="vintage" type="label"/>
-            <item col="1" row="2" for="vintage" type="value" width="4"/>
+            <item col="1" row="2" for="vintage" type="value"/>
             <item col="2" for="type" row="2" type="label" />
             <item col="3" for="type" row="2" type="value" />
             <item col="0" for="volume" row="3" type="label" />
@@ -316,8 +314,7 @@ name="GCwines">
             <item col="0" for="medal" row="8" type="label" />
             <item col="1" for="medal" row="8" type="value" colspan="3" />
           </item>
-        </item>
-        <item expand="true" title="Details" type="tab" value="quantity">
+  <item expand="true" title="Details" type="expander" value="quantity">
  	  <item type="box">
             <item type="expander" title="Storage" expand="true" collapsed="%location% - %shelfindex% (%quantity%)">
               <item cols="4" expand="true" rows="2" type="table">
@@ -351,7 +348,7 @@ name="GCwines">
             </item>
           </item>
         </item>
-        <item expand="true" title="Tasting" type="tab" value="tasting">
+        <item expand="true" title="Tasting" type="expander" value="tasting">
           <item cols="3" expand="true" rows="4" type="table">
             <item col="0" for="tasted" row="0" type="value" />
             <item col="1" for="rating" row="0" type="label" />
@@ -364,10 +361,9 @@ name="GCwines">
             <item col="1" colspan="2" expand="true" for="tasting" row="3" type="value" />
           </item>
         </item>
-      </item>
-      <item type="line">
-        <item expand="true" for="deleteButton" type="special" />
-      </item>
+	<item type="expander" title="PanelTags">
+		<item expand="true" for="tags" type="value" />
+	</item>
     </panel>
 
   </panels>

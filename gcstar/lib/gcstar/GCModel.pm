@@ -847,6 +847,17 @@ our $initDefault = 'DefaultNewItem';
             };
             push @items, $lendingExpander;
         }
+        if ($self->{hasTags})
+        {
+            my $tagsExpander = {
+                       type => 'expander',
+                       title => 'PanelTags',
+                       item => [
+                         {type => 'value', for => 'tags', expand => 'true'}
+                       ]
+            };
+            push @items, $tagsExpander;
+        }
         
         $panel->{item} = \@items;
         $self->{collection}->{panels}->{panel}->[1] = $panel;        

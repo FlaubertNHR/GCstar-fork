@@ -262,6 +262,9 @@ name="GCcoins">
 					</item>
 				</item>
 			</item>
+			<item type="expander" title="PanelTags">
+				<item expand="true" for="tags" type="value" />
+			</item>
 		</panel>
 	</panels>
 </collection>
