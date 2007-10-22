@@ -282,7 +282,7 @@ use GCDialogs;
                         push @valuesList, $item;
                     }
                     $widget->setValues(\@valuesList);
-                    $widget->signal_connect('changed' => $option->{changedCallback})
+                    $widget->signal_connect('changed' => $option->{changedCallback}, [$self,$widget])
                         if $option->{changedCallback};
                 }
                 if ($option->{buttonLabel})
@@ -320,7 +320,7 @@ use GCDialogs;
 #                });
 #                $widget->pack_start($button, 0,0,0);
 #            }
-            
+            $widget->set_sensitive(0) if $option->{insensitive};
             $widget->setValue($value);
             $options{$option->{name}} = $widget;
             $row++;

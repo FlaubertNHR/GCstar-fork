@@ -116,6 +116,7 @@ use GCExport::GCExportBase;
             $self->{modelsFiles} .= $mod.',';
             $defaultModel = $mod if !$defaultModel;
         }
+        $self->{modelsFiles} .= 'UseFile,';
         return [
         {
             name => 'template',
@@ -123,11 +124,19 @@ use GCExport::GCExportBase;
             label => 'FileTemplate',
             valuesList => $self->{modelsFiles},
             default => $defaultModel,
-            #changeCallback => sub {$self->checkAutoModel}
+            changedCallback => sub {shift; $self->checkFileField(@_)},
             buttonLabel => 'Preview',
             buttonCallback => sub {shift; $self->preview(@_)}
         },
                       
+        {
+            name => 'modelFile',
+            type => 'file',
+            label => 'TemplateExternalFile',
+            default => '',
+            insensitive => 1,
+        },
+	    
         {
             name => 'title',
             type => 'short text',
@@ -161,6 +170,13 @@ use GCExport::GCExportBase;
         ]
     }
     
+    sub checkFileField
+    {
+        my ($self, $data) = @_;
+        my ($parent, $list) = @{$data};
+        $parent->{options}->{modelFile}->set_sensitive($list->getValue eq 'UseFile');
+    }
+
     sub preview
     {
         my ($self, $data) = @_;
@@ -286,14 +302,22 @@ use GCExport::GCExportBase;
         my $self =  shift;
 	
         $self->setModelsDir;
-        $self->{options}->{template} =~ s/ /_/;
-	
+        my $template = $self->{options}->{template};
+        my $file;
         my $model;
-        my $file = $self->{modelsDir}.'/'.$self->{options}->{template};
-        $file =~ s/"//g;
-        #"
+        if ($template eq 'UseFile')
+        {
+            $file = $self->{options}->{modelFile};
+        }
+        else
+        {
+            $template =~ s/ /_/;
+            $file = $self->{modelsDir}.'/'.$self->{options}->{template};
+            $file =~ s/"//g;
+            #"
+        }
         # The problem should only happen when using command line, so a die is enough.
-        open FILE, $file or die "\nModel ".$self->{options}->{template}." doesn't exist for this kind of collection";
+        open FILE, $file or die "\nModel $template doesn't exist for this kind of collection";
         binmode(FILE, ':utf8' );
         $model = do { local $/; <FILE> };
         close FILE;
