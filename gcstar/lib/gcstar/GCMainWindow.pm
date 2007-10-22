@@ -871,7 +871,8 @@ use Gtk2;
                 }
                 else
                 {
-                    $self->setCurrentModel('GCfilms') if $self->{initializing};
+                    return if !$self->{initializing};
+                    $self->setCurrentModel('GCfilms');
                 }
             }
         }
