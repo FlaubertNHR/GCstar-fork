@@ -158,11 +158,12 @@ our $initDefault = 'DefaultNewItem';
     
     sub setFields
     {
-        my ($self, $fields, $hasLending) = @_;
+        my ($self, $fields, $hasLending, $hasTags) = @_;
         #Force panel generation
         delete $self->{collection}->{panels}->{panel};
         $self->{collection}->{fields}->{field} = $fields;
         $self->{collection}->{fields}->{lending} = ($hasLending ? 'true' : 'false');
+        $self->{collection}->{fields}->{tags} = ($hasTags ? 'true' : 'false');
         $self->doInitialization;
     }
     
@@ -204,6 +205,16 @@ our $initDefault = 'DefaultNewItem';
             {
                 delete $collection->{fields}->{field}->[$i]
                     if $fields[$i]->{group} eq 'lending';
+            }
+            delete $collection->{groups}->{group}->[(scalar @{$collection->{groups}->{group}}) - 1];
+        }
+        if ($self->{hasTags})
+        {
+            my @fields = @{$collection->{fields}->{field}};
+            for (my $i = 0; $i <= $#fields; $i++)
+            {
+                delete $collection->{fields}->{field}->[$i]
+                    if $fields[$i]->{group} eq 'tagpanel';
             }
             delete $collection->{groups}->{group}->[(scalar @{$collection->{groups}->{group}}) - 1];
         }
@@ -524,7 +535,7 @@ our $initDefault = 'DefaultNewItem';
         my $infoFrame;
         foreach (@{$fields})
         {
-            next if $_->{id} eq 'lending';
+            next if (($_->{id} eq 'lending') || ($_->{id} eq 'tagpanel'));
             my $tab;
             if ($hasTabs)
             {
@@ -668,6 +679,22 @@ our $initDefault = 'DefaultNewItem';
                       };
             push @{$notebook->{item}}, $tab
         }
+
+        if ($self->{hasTags})
+        {
+            my $tab = {type => 'tab', value => 'tagpanel',
+                       title => 'PanelTags',
+                       item => [
+                         {type => 'line', 
+                          item => [
+                            {type => 'value', for => 'favourite'}
+                          ]
+                         },
+                         {type => 'value', for => 'tags', expand => 'true'}
+                       ]
+                      };
+            push @{$notebook->{item}}, $tab
+        }
         
         push @items, $notebook;
         
@@ -721,7 +748,7 @@ our $initDefault = 'DefaultNewItem';
         foreach (@{$fields})
         {
             $infoTable = 0;
-            next if $_->{id} eq 'lending';
+            next if (($_->{id} eq 'lending') || ($_->{id} eq 'tagpanel'));
             my $container;
             my $inExpander = 0;
             if ($i == 0)
@@ -1109,7 +1136,7 @@ our $initDefault = 'DefaultNewItem';
         my $self  = {parent => $parent};
         bless $self, $class;
         $self->{isInline} = 1;
-        $self->{xmlString} = '<collection><options/><groups/><fields lending="false"/></collection>';
+        $self->{xmlString} = '<collection><options/><groups/><fields lending="false" tags="false"/></collection>';
         $self->{preferences} = GCOptionLoader->newFromXmlString('');
         $self->loadFromString;
         return $self;
@@ -1492,8 +1519,8 @@ use Gtk2;
 
     sub initFields
     {
-        my ($self, $fields, $groups, $commonFields, $withLending) = @_;
-        
+        my ($self, $fields, $groups, $commonFields, $withLending, $withTags) = @_;
+
         # A clone was already made by caller
         #$self->{fields} = Storable::dclone($fields) if $fields;
         $self->{fields} = $fields;
@@ -1539,6 +1566,7 @@ use Gtk2;
         }
         $self->initCommonFields($commonFields);
         $self->{hasLending}->setValue($withLending);
+        $self->{hasTags}->setValue($withTags);
     }
 
     sub convertFormat
@@ -1941,8 +1969,15 @@ use Gtk2;
     sub hasLending
     {
         my $self = shift;
-        
+
         return $self->{hasLending}->getValue;
+    }
+
+    sub hasTags
+    {
+        my $self = shift;
+
+        return $self->{hasTags}->getValue;
     }
 
     sub checkFieldType
@@ -2205,7 +2240,7 @@ use Gtk2;
         $self->{fieldsPane}->pack2($self->{fieldsOptionsTable},1,0);
         $vboxFields->pack_start($self->{fieldsPane}, 1, 1, 0);
 
-        my $optionsTable = new Gtk2::Table(8, 4);
+        my $optionsTable = new Gtk2::Table(9, 4);
         $optionsTable->set_row_spacings($GCUtils::halfMargin);
         $optionsTable->set_col_spacings($GCUtils::margin);
         $optionsTable->set_border_width($GCUtils::margin);
@@ -2221,6 +2256,9 @@ use Gtk2;
         $self->{hasLending} = new GCCheckBox($parent->{lang}->{ModelCollectionSettingsLending});
         $self->{tooltips}->set_tip($self->{hasLending},
                                    $parent->{lang}->{ModelTooltipLending});
+        $self->{hasTags} = new GCCheckBox($parent->{lang}->{ModelCollectionSettingsTagging});
+        $self->{tooltips}->set_tip($self->{hasTags},
+                                   $parent->{lang}->{ModelTooltipTagging});
 
         my $commonFieldsLabel = new GCHeaderLabel($parent->{lang}->{ModelOptionsFields});
         $optionsTable->attach($commonFieldsLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
@@ -2235,6 +2273,7 @@ use Gtk2;
         my $collectionSettingsLabel = new GCHeaderLabel($parent->{lang}->{ModelCollectionSettings});
         $optionsTable->attach($collectionSettingsLabel, 0, 4, 6, 7, 'fill', 'fill', 0, 0);
         $optionsTable->attach($self->{hasLending}, 2, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);
+        $optionsTable->attach($self->{hasTags}, 2, 4, 8, 9, ['expand', 'fill'], 'fill', 0, 0);
 
         $vboxOptions->pack_start($optionsTable, 1, 1, 0);
 

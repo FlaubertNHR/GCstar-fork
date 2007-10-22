@@ -1589,7 +1589,8 @@ use Gtk2;
         $dialog->initFields($self->{model}->getOriginalCollection->{fields}->{field},
                             $self->{model}->getGroups,
                             $self->{model}->getCommonFields,
-                            $self->{model}->{hasLending});
+                            $self->{model}->{hasLending},
+                            $self->{model}->{hasTags});
         $dialog->initFilters($self->{model}->{filters});
         if ($dialog->show)
         {
@@ -1608,7 +1609,7 @@ use Gtk2;
 
             #$self->{model}->setDefaultImage('no.png');
             $self->{model}->setGroups($dialog->getGroups);
-            $self->{model}->setFields($dialog->{fields}, $dialog->hasLending);
+            $self->{model}->setFields($dialog->{fields}, $dialog->hasLending, $dialog->hasTags);
             $self->{model}->setFilters($dialog->getFilters($self->{model}->{fieldsInfo}));
             if ($self->{model}->{collection}->{name})
             {
