@@ -34,9 +34,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
  
     sub start
     {
-		my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
-		$self->{inside}->{$tagname}++;
+        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;        
+        $self->{inside}->{$tagname}++;
 
         if ($self->{parsingList})
         {
@@ -77,7 +76,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                    {
                        $self->{curInfo}->{image} = $src;
                    }
-                   elsif ($src =~ /AffichetteAllocine\.gif/)
+                   elsif ($src =~ /AffichetteAllocine\.gif/i)
                    {
                        $self->{curInfo}->{image} = "empty";
                    }
@@ -95,9 +94,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub end
     {
-		my ($self, $tagname) = @_;
-		
-		$self->{inside}->{$tagname}--;
+        my ($self, $tagname) = @_;
+        $self->{inside}->{$tagname}--;
 
         if ($tagname eq "h4")
         {
@@ -242,6 +240,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         #Remove links for genre
         $html =~ s|<a href="/film/alaffiche_genre_gen_genre.*?>(.*?)</a>|$1|gi;
         #"
+
+        if (!$self->{parsingList})
+        {
+            # Remove link "Plus" in list of actors
+            $html =~ s|<a href="/film/casting_gen_cfilm=.*?>.*?</a>||gi;
+        }
         
         return $html;
     }
