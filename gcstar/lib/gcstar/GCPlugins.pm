@@ -926,7 +926,8 @@ sub loadAllPlugins
         my @children = $self->{table}->get_children;
         foreach (@children)
         {
-            $_->set_sensitive(!$value) if $_->get_name eq 'GtkCheckButton';
+            $_->set_sensitive(!$value) if ($_->get_name eq 'GtkCheckButton')
+                                       && (!$_->{mandatory});
         }
         $self->set_title($value ? $self->{parent}->{lang}->{ResultsPreview}
                                 : $self->{parent}->{lang}->{ImportWindowTitle});
@@ -953,7 +954,6 @@ sub loadAllPlugins
             my $fieldsInfo = $self->{parent}->{model}->{fieldsInfo};        
             foreach (keys %{$info})
             {
-                next if $_ eq $self->{parent}->{model}->{commonFields}->{url};
                 my $tmp = $info->{$_};
                 if ($fieldsInfo->{$_}->{type} =~ /list/)
                 {
@@ -964,8 +964,11 @@ sub loadAllPlugins
                     $tmp = $self->{parent}->{model}->getDisplayedValue($fieldsInfo->{$_}->{values},
                                                                        $tmp);
                 }
-                $tmp =~ s/\n/ /g;
-                $tmp =~ s/(.{50}).*/$1.../m;
+                if ($_ ne $self->{urlField})
+                {
+                    $tmp =~ s/\n/ /g;
+                    $tmp =~ s/(.{50}).*/$1.../m;
+                }
                 $self->{$_}->set_text($tmp)
                     if $self->{$_};
             }
@@ -1040,9 +1043,15 @@ sub loadAllPlugins
 
     sub createItem
     {
-        my ($self, $field, $row) = @_;
+        my ($self, $field, $row, $mandatory) = @_;
         my $fieldsInfo = $self->{parent}->{model}->{fieldsInfo};
         $self->{$field.'Cb'} = new Gtk2::CheckButton($self->{parent}->{model}->getDisplayedText($fieldsInfo->{$field}->{label}));
+        if ($mandatory)
+        {
+            $self->{$field.'Cb'}->set_sensitive(0);
+            $self->{$field.'Cb'}->set_active(1);
+            $self->{$field.'Cb'}->{mandatory} = 1;
+        }
         $self->{$field} = new Gtk2::Entry;
         $self->{$field}->set_editable(0);
         $self->{table}->attach($self->{$field.'Cb'}, 0, 1, $row, $row + 1, 'fill', ['fill', 'expand'], 0, 0);
@@ -1090,6 +1099,7 @@ sub loadAllPlugins
         
         $self->{model} = $model;
         my $fieldsInfo = $model->{fieldsInfo};
+        $self->{urlField} = $self->{parent}->{model}->{commonFields}->{url};
 
         foreach ($self->{table}->get_children)
         {
@@ -1104,7 +1114,7 @@ sub loadAllPlugins
         foreach $field(@{$model->{fieldsNames}})
         {
             next if $fieldsInfo->{$field}->{imported} ne 'true';
-            next if ($fieldsInfo->{$field}->{type} eq 'url');
+            next if ($field eq $self->{urlField});
             if ($fieldsInfo->{$field}->{type} eq 'image')
             {
                 push @picFields, $field;
@@ -1122,6 +1132,12 @@ sub loadAllPlugins
                 $self->showImage($field);
             });
             $self->{table}->attach($self->{imagesButton}->{$field}, 1, 2, $row, $row + 1, 'fill', 'fill', 0, 0);
+            $row++;
+        }
+
+        if ($self->{urlField})
+        {
+            $self->createItem($self->{urlField}, $row, 1);
             $row++;
         }
 

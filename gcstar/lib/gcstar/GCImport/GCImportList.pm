@@ -117,6 +117,7 @@ use GCImport::GCImportBase;
             # $_ contains the title to search
             $plugin->{title} = $_;
             $plugin->{type} = 'load';
+            $plugin->{urlField} = $self->{options}->{model}->{commonFields}->{url};
 
             #Initialize what will be pushed in the array
             my $info = {$titleField => $_};
@@ -124,10 +125,10 @@ use GCImport::GCImportBase;
             $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$_.')');
             $plugin->load;
 
-    		my $itemNumber = $plugin->getItemsNumber;
+            my $itemNumber = $plugin->getItemsNumber;
 
-		    if ($itemNumber != 0)
-		    {
+            if ($itemNumber != 0)
+            {
                 $plugin->{type} = 'info';
                 if (($itemNumber == 1) || ($self->{options}->{first}))
                 {
@@ -163,7 +164,7 @@ use GCImport::GCImportBase;
                                   . $self->getLang->{CommentTitle}
                                  . $_
                                  . "\n";
-		    }
+            }
             
             push @result, $info;
             $self->{options}->{parent}->restoreCursor;            
