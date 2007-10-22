@@ -58,6 +58,9 @@
 	  été ajoutée pour lister tous les modules de récupération
 	  d'informations associés à un type de collection donné.
 
+	* Lors de l'annulation de la création d'une nouvelle collection,
+	  la précédente était fermée.
+
 	* Certains modules pour sites web ne mettaient pas de suffixe
 	  pour les images téléchargées.
 

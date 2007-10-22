@@ -50,6 +50,9 @@
 	* A new command line option --list-plugins is available to list
 	  all the plugins of a given collection type.
 
+	* When canceling creation of a new collection, current one was
+	  closed.
+
 	* Some plugins for website did not set a suffix for fetched
 	  pictures.
 
