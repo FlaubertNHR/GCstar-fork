@@ -30,6 +30,8 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
+        'UseFile' => 'Use file specified below',
+        'TemplateExternalFile' => 'Template file',
         'WithJS' => 'Използване Javascript',
        	'FileTemplate' => 'Шаблон :',
         'Preview' => 'Предварителен изглед',
