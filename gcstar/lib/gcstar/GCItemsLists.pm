@@ -202,7 +202,7 @@ use locale;
     {
         my ($self, $idx, $previous, $new) = @_;
         $self->convertIdxToIter($idx);
-        return $self->changeCurrent($previous, $new, $idx);
+        return $self->changeCurrent($previous, $new, $idx, 0);
     }
 
 }
@@ -576,7 +576,7 @@ use locale;
 
     sub changeCurrent
     {
-        my ($self, $previous, $new, $idx) = @_;
+        my ($self, $previous, $new, $idx, $wantSelect) = @_;
         my $selected = $self->getCurrentIterFromString;;
         return if ! $selected;
         my $currentIter = $self->convertIterToChildIter($selected);
@@ -590,7 +590,7 @@ use locale;
         {
             my $nextIter;
             ($nextIter, $newIdx) = $self->getNextIter($selected);
-            $self->selectIter($nextIter, 1) if ($nextIter);
+            $self->selectIter($nextIter, 1) if $nextIter && $wantSelect;
         }
         $self->{model}->set($currentIter, 0, $newValue);
         # Update the isVisible field
@@ -1768,6 +1768,7 @@ use locale;
     sub select
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
+        
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
@@ -1829,15 +1830,12 @@ use locale;
     sub changeItem
     {
         my ($self, $idx, $previous, $new) = @_;
-        #$self->{current} = $idx;
-        my $ret = $self->changeCurrent($previous, $new, $idx);
-        return $ret;
-        return $self->changeCurrent($previous, $new, $idx);
+        return $self->changeCurrent($previous, $new, $idx, 0);
     }
 
     sub changeCurrent
     {
-        my ($self, $previous, $new, $idx) = @_;
+        my ($self, $previous, $new, $idx, $wantSelect) = @_;
 
         #To ease comparison, do some modifications.
         #empty borrower is equivalent to 'none'.
@@ -1910,7 +1908,7 @@ use locale;
         my $visible = $self->{filter}->test($new);
         return $idx if ($visible);
         $self->{displayedNumber}--;
-        $self->restorePrevious;
+        $self->restorePrevious if $wantSelect;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my $itemLine = int $displayed / $self->{columns};
         $self->{rowContainers}->[$itemLine]->remove(
@@ -1920,7 +1918,7 @@ use locale;
         $self->shiftItems($displayed, -1, scalar @{$self->{boxes}});
         $self->{boxes}->[$displayed]->{info}->{displayed} = $visible;
         my $newIdx = $self->getFirstVisibleIdx($displayed);
-        $self->select($newIdx);
+        $self->select($newIdx) if $wantSelect;
         return $newIdx;
     }
 
@@ -3160,7 +3158,7 @@ use locale;
 
     sub changeCurrent
     {
-        my ($self, $previous, $new, $idx) = @_;
+        my ($self, $previous, $new, $idx, $wantSelect) = @_;
         my @data = ();
         my $col = 0;
         my $refilterNeeded = 0;
@@ -3186,7 +3184,7 @@ use locale;
         {
             my $nextIter;
             ($nextIter, $newIdx) = $self->getNextIter($currentIter);
-            $self->selectIter($nextIter, 1) if ($nextIter);
+            $self->selectIter($nextIter, 1) if $nextIter && $wantSelect;
             $self->{count}--;
         }
 

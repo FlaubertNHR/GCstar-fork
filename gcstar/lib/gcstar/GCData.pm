@@ -89,7 +89,7 @@ use strict;
 
     sub updateCurrent
     {
-        my $self = shift;
+        my ($self, $withSelect) = @_;
         my $selectedChanged = 0;
         return $selectedChanged if $self->{currentItem} == -1;
         my $info;
@@ -162,13 +162,18 @@ use strict;
             }
             else
             {
-                my $current = $self->{parent}->{itemsView}->changeCurrent($previous, $info, $self->{currentItem});
+                my $current = $self->{parent}->{itemsView}->changeCurrent($previous,
+                                                                          $info,
+                                                                          $self->{currentItem},
+                                                                          $withSelect);
+                # If we didn't selected the same, the selection didn't change
                 if ($current != $self->{currentItem})
                 {
                     $self->{currentItem} = $current;
-                    $self->displayCurrent;
+                    $self->displayCurrent if $withSelect;
                     $selectedChanged = 1;
                 }            
+                $selectedChanged = 0 if !$withSelect;
             }
 
             $self->{parent}->markAsUpdated;
@@ -253,6 +258,7 @@ use strict;
         my @numbers = @_;
         my $number;
         my $multipleMode;
+        my $withSelect = 0;
         if ($#numbers > 0)
         {
             $multipleMode = 1;
@@ -263,12 +269,14 @@ use strict;
             $multipleMode = 0;
             $number = $numbers[0];
             $number = 0 if $number == -1;
+            # We want a selection if user clicked on the same one
+            $withSelect = ($number == $self->{currentItem});
         }
         my $selectedHasChanged = 0;
 
         if (($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
-            $selectedHasChanged = $self->updateCurrent;
+            $selectedHasChanged = $self->updateCurrent($withSelect);
         }
         else
         {
