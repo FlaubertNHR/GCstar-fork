@@ -80,6 +80,19 @@
                                     <xs:all>
                                         <xs:element name="image" type="xs:string" minOccurs="0" />
                                         <xs:element name="groupby" type="xs:string" minOccurs="0" />
+                                        <xs:element name="listImageWidth" type="xs:integer" minOccurs="0" />
+                                        <xs:element name="listImageHeight" type="xs:integer" minOccurs="0" />
+                                    </xs:all>                                    
+                                </xs:complexType>
+                            </xs:element>
+                            <xs:element name="overlay">
+                                <xs:complexType>
+                                    <xs:all>
+                                        <xs:element name="image" type="xs:string" minOccurs="0" />
+                                        <xs:element name="paddingLeft" type="xs:integer" minOccurs="0" />
+                                        <xs:element name="paddingRight" type="xs:integer" minOccurs="0" />
+                                        <xs:element name="paddingTop" type="xs:integer" minOccurs="0" />
+                                        <xs:element name="paddingBottom" type="xs:integer" minOccurs="0" />
                                     </xs:all>                                    
                                 </xs:complexType>
                             </xs:element>
@@ -217,6 +230,7 @@
                             </xs:element>
                         </xs:sequence>
                         <xs:attribute name="lending" use="required" type="xs:boolean" />
+                        <xs:attribute name="tags" type="xs:boolean" />
                     </xs:complexType>
                 </xs:element>
                 <xs:element name="filters">
