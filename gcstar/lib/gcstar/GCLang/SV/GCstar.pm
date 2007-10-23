@@ -175,7 +175,7 @@ Adolfo González: Programmerare
 Nyall Dawson (Zombiepig): Programmerare',
         'AboutLicense' => 'Distribuerad under GNU GPL Licensen, Logotyper Copyright le Spektre
 http://le-spektre.org',
-        'AboutTranslation' => 'Svensk översättning av Ramon Radnoci',
+        'AboutTranslation' => 'Svensk översättning av anonym medarbetare',
         'AboutDesign' => 'Logotyper och webbdesign skapad av le Spektre',
 
         'ToolbarRandom' => 'Ikväll',
