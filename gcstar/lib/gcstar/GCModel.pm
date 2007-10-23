@@ -444,7 +444,7 @@ our $initDefault = 'DefaultNewItem';
         push @{$self->{groups}}, {
                                 id => 'tagpanel',
                                 label => 'PanelTags'
-                              };
+                              };
         # Add tag fields
         push @{$self->{fields}}, (
             {
@@ -458,7 +458,7 @@ our $initDefault = 'DefaultNewItem';
             {
                 value => 'favourite',
                 type => 'yesno',
-                label => 'Favourite',
+                label => 'PanelFavourite',
                 init => '0',
                 group => 'tagpanel',
                 imported => 'false'
