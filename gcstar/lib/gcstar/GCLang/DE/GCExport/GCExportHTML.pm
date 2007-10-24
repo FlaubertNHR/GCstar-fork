@@ -30,8 +30,8 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'UseFile' => 'Use file specified below',
-        'TemplateExternalFile' => 'Template file',
+        'UseFile' => 'Nutze angegebene Datei',
+        'TemplateExternalFile' => 'Templatedatei',
         'WithJS' => 'Javascript verwenden',
        	'FileTemplate' => 'Template:',
         'Preview' => 'Vorschau',
@@ -55,7 +55,7 @@
         'CollapseTitle' => 'Nur Titel anzeigen',
         'Borrowed' => 'Ausgeliehen von: ',
         'NotBorrowed' => 'Verfügbar',
-        'Top' => 'Top',
+        'Top' => 'Oben',
      );
 }
 
