@@ -703,6 +703,14 @@ use locale;
                  :                       'dialog';  
         $self->{lendPixbuf} = $self->render_icon('gtk-stop', $size);
 
+        # Pixbuf for favourite icon
+        my $favImageFile = $ENV{GCS_SHARE_DIR}.'/overlays/favourite_';
+        $favImageFile .= ($self->{size} < 2) ? 'small'
+                       : ($self->{size} < 3) ? 'med'
+                       : ($self->{size} < 4) ? 'large'
+                       :                       'xlarge';  
+        $self->{favPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($favImageFile.'.png');
+
         if ($self->{useOverlays})
         {
             $self->{overlayImage} = $ENV{GCS_SHARE_DIR}.'/overlays/'.$parent->{model}->{collection}->{options}->{overlay}->{image};
@@ -1046,7 +1054,7 @@ use locale;
     
     sub createPixbuf
     {
-        my ($self, $displayedImage, $borrower, $forceEnhancement) = @_;
+        my ($self, $displayedImage, $borrower, $favourite, $forceEnhancement) = @_;
         my $pixbuf;
         eval {
             $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
@@ -1162,6 +1170,19 @@ use locale;
                                                   'nearest', 255);
                 }
 
+                # Overlay favourite image if required
+                if ($favourite)
+                {
+                   $self->{favPixbuf}->composite($pixbuf,
+                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width - $offsetX - $overlayPaddingRight - $self->{factor},
+                                                  $offsetY + $overlayPaddingTop  + $self->{factor},
+                                                  $self->{favPixbuf}->get_width, $self->{favPixbuf}->get_height,
+                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width - $offsetX - $overlayPaddingRight - $self->{factor},
+                                                  $offsetY + $overlayPaddingTop + $self->{factor},
+                                                  1, 1, 
+                                                  'nearest', 255);
+                }
+
         	# Composite overlay picture
                 $self->{overlayPixbuf}->composite($pixbuf,
                                                   $offsetX, $offsetY,
@@ -1202,6 +1223,19 @@ use locale;
                                                   'nearest', 255);
                 }
 
+                # Overlay favourite image if required
+                if ($favourite)
+                {
+                   $self->{favPixbuf}->composite($pixbuf,
+                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width - $overlayPaddingRight - $self->{factor},
+                                                  $overlayPaddingTop  + $self->{factor},
+                                                  $self->{favPixbuf}->get_width, $self->{favPixbuf}->get_height,
+                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width- $overlayPaddingRight - $self->{factor},
+                                                  $overlayPaddingTop + $self->{factor},
+                                                  1, 1, 
+                                                  'nearest', 255);
+                }
+
                 # And finally, place overlay on top of pixbuf
                 $self->{overlayPixbuf}->composite($pixbuf,
                                                   0, 0,
@@ -1226,6 +1260,19 @@ use locale;
                                               $self->{lendPixbuf}->get_width, $self->{lendPixbuf}->get_height,
                                               $width - $self->{lendPixbuf}->get_width - $self->{factor} * 5,
                                               $height - $self->{lendPixbuf}->get_height - $self->{factor} * 5,
+                                              1, 1, 
+                                              'nearest', 255);
+            }
+
+            # Overlay favourite image if required
+            if ($favourite)
+            {
+               $self->{favPixbuf}->composite($pixbuf,
+                                              $width - $self->{favPixbuf}->get_width - $self->{factor},
+                                              $self->{factor},
+                                              $self->{favPixbuf}->get_width, $self->{favPixbuf}->get_height,
+                                              $width - $self->{favPixbuf}->get_width - $self->{factor},
+                                              $self->{factor},
                                               1, 1, 
                                               'nearest', 255);
             }
@@ -1271,7 +1318,7 @@ use locale;
         my $eventBox = $data->[1];
         return if ! $eventBox->child;
         my $self = $data->[0];
-        my $pixbuf = $self->createPixbuf($data->[2], $data->[3], 1);
+        my $pixbuf = $self->createPixbuf($data->[2], $data->[3], $data->[4], 1);
         $eventBox->child->set_from_pixbuf($pixbuf);
 
         #if ($self->{current} == $data->[4])
@@ -1296,7 +1343,7 @@ use locale;
                                                         $self->{defaultImage},
                                                         $self->{parent}->{options}->file);
 
-        my $pixbuf = $self->createPixbuf($displayedImage, $info->{borrower});
+        my $pixbuf = $self->createPixbuf($displayedImage, $info->{borrower}, $info->{favourite});
 
         $self->{tooltips}->set_tip($eventBox, $info->{title}, '');
 
@@ -1312,7 +1359,7 @@ use locale;
         $eventBox->set_size_request($self->{vboxWidth},$self->{vboxHeight});
         if ($self->{initializing})
         {
-            push @{$self->{enhanceInformation}}, [$self, $eventBox, $displayedImage, $info->{borrower}, $info->{idx}];
+            push @{$self->{enhanceInformation}}, [$self, $eventBox, $displayedImage, $info->{borrower}, $info->{favourite}, $info->{idx}];
         }
         else
         {
@@ -1384,6 +1431,7 @@ use locale;
                      title => $self->{parent}->transformTitle($info->{$self->{titleField}}),
                      picture => $info->{$self->{coverField}},
                      borrower => $info->{$self->{borrowerField}},
+                     favourite => $info->{favourite},
                      displayed => 1,
                    };
 
@@ -1890,15 +1938,16 @@ use locale;
         }
 
         if (($previous->{$self->{coverField}} ne $new->{$self->{coverField}})
-         || ($previous->{$self->{borrowerField}} ne $new->{$self->{borrowerField}}))
+         || ($previous->{$self->{borrowerField}} ne $new->{$self->{borrowerField}})
+         || ($previous->{favourite} ne $new->{favourite}))
         {
-            my ($image, $borrower) = ($new->{$self->{coverField}}, $new->{$self->{borrowerField}});
+            my ($image, $borrower, $favourite) = ($new->{$self->{coverField}}, $new->{$self->{borrowerField}}, $new->{favourite});
             my @boxes = @{$self->{boxes}};
             my $displayedImage = GCUtils::getDisplayedImage($image,
                                                             $self->{defaultImage},
                                                             $self->{parent}->{options}->file);
 
-            my $pixbuf = $self->createPixbuf($displayedImage, $borrower);
+            my $pixbuf = $self->createPixbuf($displayedImage, $borrower, $favourite);
             $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
             $boxes[$previousDisplayed]->child->set_from_pixbuf($pixbuf);
         }
