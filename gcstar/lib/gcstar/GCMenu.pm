@@ -464,21 +464,22 @@ use strict;
         # File Menu
         ############################
 
-        $self->{menuFile} = Gtk2::Menu->new();
+        $self->{menuFile} = Gtk2::Menu->new;
         $self->{menuFile}->set_accel_path('<main>/File');
         $self->{menuFile}->set_accel_group($self->{accel});
 
         my $fto = Gtk2::TearoffMenuItem->new();
         $self->{menuFile}->append($fto);
 
-        my $newdb = Gtk2::ImageMenuItem->new_from_stock('gtk-new', $self->{accel});
-        $newdb->set_accel_path('<main>/File/New');
+        my $newdb = Gtk2::ImageMenuItem->new_from_stock('gtk-new');
+        $newdb->set_accel_path('<main>/File/gtk-new');
         $newdb->signal_connect ('activate' => sub {
             $self->{parent}->newList;
         });
         $self->{menuFile}->append($newdb);
 
-        my $opendb = Gtk2::ImageMenuItem->new_from_stock('gtk-open', $self->{accel});
+        my $opendb = Gtk2::ImageMenuItem->new_from_stock('gtk-open');
+        $opendb->set_accel_path('<main>/File/gtk-open');
         $opendb->signal_connect ('activate' => sub {
             $self->{parent}->openList;
         });
@@ -487,13 +488,15 @@ use strict;
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-        $self->{savedb} = Gtk2::ImageMenuItem->new_from_stock('gtk-save', $self->{accel});
+        $self->{savedb} = Gtk2::ImageMenuItem->new_from_stock('gtk-save');
+        $self->{savedb}->set_accel_path('<main>/File/gtk-save');
         $self->{savedb}->signal_connect ('activate' => sub {
             $self->{parent}->saveList;
         });
         $self->{menuFile}->append($self->{savedb});
 
-        my $saveasdb = Gtk2::ImageMenuItem->new_from_stock('gtk-save-as', $self->{accel});
+        my $saveasdb = Gtk2::ImageMenuItem->new_from_stock('gtk-save-as');
+        $saveasdb->set_accel_path('<main>/File/gtk-save-as');
         $saveasdb->signal_connect ('activate' => sub {
             $self->{parent}->saveAs;
         });
@@ -503,19 +506,22 @@ use strict;
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-        my $newitem = Gtk2::ImageMenuItem->new_from_stock('gtk-add', $self->{accel});
+        my $newitem = Gtk2::ImageMenuItem->new_from_stock('gtk-add');
+        $newitem->set_accel_path('<main>/File/gtk-add');
         $newitem->signal_connect ('activate' => sub {
             $self->{parent}->newItem;
         });
         $self->{menuFile}->append($newitem);
 
-        my $properties = Gtk2::ImageMenuItem->new_from_stock('gtk-properties', $self->{accel});
+        my $properties = Gtk2::ImageMenuItem->new_from_stock('gtk-properties');
+        $properties->set_accel_path('<main>/File/gtk-properties');
         $properties->signal_connect ('activate' => sub {
             $self->{parent}->properties;
         });
         $self->{menuFile}->append($properties);
 
         my $lend = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuLend});
+        $lend->set_accel_path('<main>/File/Borrowers');
         $lend->signal_connect ('activate' => sub {
             $self->{parent}->showBorrowed;
         });
@@ -524,15 +530,17 @@ use strict;
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-           $self->{menuHistoryItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuHistory});
+        $self->{menuHistoryItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuHistory});
+        $self->{menuHistoryItem}->set_accel_path('<main>/File/History');
         $self->{menuHistory} = Gtk2::Menu->new();
-            addHistoryMenu($self);
+        addHistoryMenu($self);
         $self->{menuFile}->append($self->{menuHistoryItem});
 
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
         ############################
                 
-        my $importItem = Gtk2::ImageMenuItem->new_from_stock('gtk-convert', $self->{accel});
+        my $importItem = Gtk2::ImageMenuItem->new_from_stock('gtk-convert');
+        $importItem->set_accel_path('<main>/File/gtk-convert');
         $self->{menuImport} = Gtk2::Menu->new();
        
         foreach my $importer(@GCImport::importersArray)
@@ -547,7 +555,7 @@ use strict;
         $importItem->set_submenu($self->{menuImport});
         $self->{menuFile}->append($importItem);        
 
-        my $exportItem = Gtk2::ImageMenuItem->new_from_stock('gtk-revert-to-saved', $self->{accel});
+        my $exportItem = Gtk2::ImageMenuItem->new_from_stock('gtk-revert-to-saved');
         $self->{menuExport} = Gtk2::Menu->new();
         $self->{exporters} = {};
         foreach my $exporter(@GCExport::exportersArray)
@@ -566,7 +574,8 @@ use strict;
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-        my $leave = Gtk2::ImageMenuItem->new_from_stock('gtk-quit', $self->{accel});
+        my $leave = Gtk2::ImageMenuItem->new_from_stock('gtk-quit');
+        $leave->set_accel_path('<main>/File/gtk-quit');
         $self->{menuFile}->append($leave);
         $leave->signal_connect('activate' ,sub {
             $self->{parent}->leave;
@@ -580,17 +589,21 @@ use strict;
         ############################
         # Edit Menu
         ############################
-        $self->{menuEdit} = Gtk2::Menu->new();
+        $self->{menuEdit} = Gtk2::Menu->new;
+        $self->{menuEdit}->set_accel_path('<main>/Edit');
+        $self->{menuEdit}->set_accel_group($self->{accel});
         my $eto = Gtk2::TearoffMenuItem->new();
         $self->{menuEdit}->append($eto);
 
-        my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd', $self->{accel});
+        my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd');
+        $duplicateItem->set_accel_path('<main>/Edit/gtk-dnd');
         $duplicateItem->signal_connect('activate' , sub {
             $self->{parent}->duplicateItem;
         });
         $self->{menuEdit}->append($duplicateItem);
 
-        my $deleteCurrentItem = Gtk2::ImageMenuItem->new_from_stock('gtk-delete', $self->{accel});
+        my $deleteCurrentItem = Gtk2::ImageMenuItem->new_from_stock('gtk-delete');
+        $deleteCurrentItem->set_accel_path('<main>/Edit/gtk-delete');
         $deleteCurrentItem->signal_connect('activate' , sub {
             $self->{parent}->deleteCurrentItem;
         });
@@ -600,6 +613,7 @@ use strict;
         ############################
 
         $self->{editFieldsItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEditFields});
+        $self->{editFieldsItem}->set_accel_path('<main>/Edit/Collection');
         $self->{editFieldsItem}->signal_connect('activate' , sub {
             $self->{parent}->editModel;
         });
@@ -608,7 +622,8 @@ use strict;
         $self->{menuEdit}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-        my $queryReplaceItem = Gtk2::ImageMenuItem->new_from_stock('gtk-find-and-replace', $self->{accel});
+        my $queryReplaceItem = Gtk2::ImageMenuItem->new_from_stock('gtk-find-and-replace');
+        $queryReplaceItem->set_accel_path('<main>/Edit/gtk-find-and-replace');
         $queryReplaceItem->signal_connect('activate' , sub {
             $self->{parent}->queryReplace;
         });
@@ -618,6 +633,7 @@ use strict;
         ############################
 
         my $lockItemsItem = Gtk2::CheckMenuItem->new_with_mnemonic($parent->{lang}->{MenuEditLockItems});
+        $lockItemsItem->set_accel_path('<main>/Edit/Lock');
         $self->{menuEdit}->append($lockItemsItem);
          #$lockItemsItem->set_active($parent->{items}->getLock);
         $lockItemsItem->signal_connect('activate' , sub {
@@ -630,28 +646,31 @@ use strict;
         $self->{menuEditLockItemsItem}=$lockItemsItem;
         $lockItemsItem->{parent}=$self->{menuEdit};
 
-        my $edititem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEdit});
-        $edititem->set_submenu($self->{menuEdit});
-        $self->append($edititem);
+        my $editItem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuEdit});
+        $editItem->set_submenu($self->{menuEdit});
+        $self->append($editItem);
 
         ############################
         # Display Menu
         ############################
-        $self->{menuDisplay} = Gtk2::Menu->new();
-
-        my $dto = Gtk2::TearoffMenuItem->new();
+        $self->{menuDisplay} = Gtk2::Menu->new;
+        $self->{menuDisplay}->set_accel_path('<main>/Display');
+        $self->{menuDisplay}->set_accel_group($self->{accel});
+        my $dto = Gtk2::TearoffMenuItem->new;
         $self->{menuDisplay}->append($dto);
 
         $self->{menuDisplay}->append(new Gtk2::SeparatorMenuItem);
         ############################
 
-        my $search = Gtk2::ImageMenuItem->new_from_stock('gtk-find', $self->{accel});
+        my $search = Gtk2::ImageMenuItem->new_from_stock('gtk-find');
+        $search->set_accel_path('<main>/Display/gtk-find');
         $search->signal_connect('activate' , sub {
                 $self->{parent}->search('all');
         }); 
         $self->{menuDisplay}->append($search);
 
         my $advancedSearch = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuAdvancedSearch});
+        $advancedSearch->set_accel_path('<main>/Display/Advanced');
         my $advancedImage = Gtk2::Image->new_from_stock('gtk-find', 'menu');
         $advancedSearch->set_image($advancedImage);
         $advancedSearch->signal_connect('activate' , sub {
@@ -659,7 +678,8 @@ use strict;
         }); 
         $self->{menuDisplay}->append($advancedSearch);
 
-        my $random = Gtk2::ImageMenuItem->new_from_stock('gtk-execute', $self->{accel});
+        my $random = Gtk2::ImageMenuItem->new_from_stock('gtk-execute');
+        $random->set_accel_path('<main>/Display/gtk-execute');
         $random->signal_connect('activate' , sub {
                 $self->{parent}->randomItem;
         }); 
@@ -669,6 +689,7 @@ use strict;
         ############################
 
         my $allItems = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuViewAllItems});
+        $allItems->set_accel_path('<main>/Display/All');
         my $refreshImage = Gtk2::Image->new_from_stock('gtk-refresh', 'menu');
         $allItems->set_image($refreshImage);
         $allItems->signal_connect('activate' , sub {
@@ -684,10 +705,13 @@ use strict;
         ############################
         # Configuration Menu
         ############################
-        $self->{menuConfig} = Gtk2::Menu->new();
-        my $cto = Gtk2::TearoffMenuItem->new();
+        $self->{menuConfig} = Gtk2::Menu->new;
+        $self->{menuConfig}->set_accel_path('<main>/Config');
+        $self->{menuConfig}->set_accel_group($self->{accel});
+        my $cto = Gtk2::TearoffMenuItem->new;
         $self->{menuConfig}->append($cto);
-        my $options = Gtk2::ImageMenuItem->new_from_stock('gtk-preferences',$self->{accel});
+        my $options = Gtk2::ImageMenuItem->new_from_stock('gtk-preferences');
+        $options->set_accel_path('<main>/Config/gtk-preferences');
         $options->signal_connect('activate' , sub {
             my ($widget, $window) = @_;
             $window->options;
@@ -695,12 +719,14 @@ use strict;
         $self->{menuConfig}->append($options);
 
         my $displayOptions = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDisplayOptions});
+        $displayOptions->set_accel_path('<main>/Config/Display');
         $displayOptions->signal_connect ('activate' => sub {
             $self->{parent}->displayOptions;
         });
         $self->{menuConfig}->append($displayOptions);
 
         my $borrowers = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBorrowers});
+        $borrowers->set_accel_path('<main>/Config/Borrowers');
         $borrowers->signal_connect ('activate' => sub {
             $self->{parent}->borrowers;
         });
@@ -713,21 +739,21 @@ use strict;
         ############################
         # Bookmarks Menu
         ############################
-        $self->{menuBookmarks} = Gtk2::Menu->new();
-        my $bto = Gtk2::TearoffMenuItem->new();
-        $self->{menuBookmarks}->set_accel_path('<main>/bookmarks');
+        $self->{menuBookmarks} = Gtk2::Menu->new;
+        $self->{menuBookmarks}->set_accel_path('<main>/Bookmarks');
         $self->{menuBookmarks}->set_accel_group($self->{accel});
+        my $bto = Gtk2::TearoffMenuItem->new;
         $self->{menuBookmarks}->append($bto);
         $self->{addBookmark} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksAdd});
+        $self->{addBookmark}->set_accel_path('<main>/Bookmarks/Add');
         $self->{addBookmark}->add_accelerator('activate', $self->{accel}, ord('d'), 'control-mask', 'visible');
-        #$self->{addBookmark}->set_accel_group($self->{accel});
-        #$self->{addBookmark}->set_accel_path('<main>/bookmarks/add');
         $self->{addBookmark}->signal_connect('activate' , sub {
             $self->{parent}->addBookmark;
         });
         $self->{menuBookmarks}->append($self->{addBookmark});
 
         my $editBookmark = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksEdit});
+        $editBookmark->set_accel_path('<main>/Bookmarks/Edit');
         $editBookmark->signal_connect('activate' , sub {
             $self->{parent}->editBookmark;
         });
@@ -742,32 +768,39 @@ use strict;
         ############################
         # Help Menu
         ############################
-        $self->{menuHelp} = Gtk2::Menu->new();
-        my $hto = Gtk2::TearoffMenuItem->new();
+        $self->{menuHelp} = Gtk2::Menu->new;
+        $self->{menuHelp}->set_accel_path('<main>/Help');
+        $self->{menuHelp}->set_accel_group($self->{accel});
+        my $hto = Gtk2::TearoffMenuItem->new;
         $self->{menuHelp}->append($hto);
-        my $help = Gtk2::ImageMenuItem->new_from_stock('gtk-help',$self->{accel});
+        my $help = Gtk2::ImageMenuItem->new_from_stock('gtk-help');
+        $help->set_accel_path('<main>/Help/Content');
         $help->signal_connect('activate' , sub {
             my ($widget, $window) = @_;
             $window->help;
         }, $self->{parent});
         $self->{menuHelp}->append($help);
         my $plugins = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuAllPlugins});
+        $plugins->set_accel_path('<main>/Help/Plugins');
         $plugins->signal_connect ('activate' => sub {
             $self->{parent}->showAllPlugins;
         });
         $self->{menuHelp}->append($plugins);
         my $depend = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{InstallDependencies});
+        $depend->set_accel_path('<main>/Help/Dependencies');
         $depend->signal_connect ('activate' => sub {
             $self->{parent}->showDependencies;
         });
         $self->{menuHelp}->append($depend);
         my $bug = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuBugReport});
+        $bug->set_accel_path('<main>/Help/Bug');
         $bug->signal_connect('activate' , sub {
             my ($widget, $window) = @_;
             $window->reportBug;
         }, $self->{parent});
         $self->{menuHelp}->append($bug);
-        my $about = Gtk2::ImageMenuItem->new_from_stock('gtk-about',$self->{accel});
+        my $about = Gtk2::ImageMenuItem->new_from_stock('gtk-about');
+        $about->set_accel_path('<main>/Help/gtk-about');
         $about->signal_connect('activate' , sub {
             my ($widget, $window) = @_;
             $window->about;
@@ -784,6 +817,20 @@ use strict;
         $self->{contextUpdating} = 0;
 
         $self->setSaveActive(0);
+        
+        Gtk2::AccelMap->foreach(undef, sub {
+            my ($path, $key, $modifier, $changed) = @_;
+            print "Got $path : $key : $modifier : $changed\n";
+            if ($path =~ m|(gtk-.*?)$|)
+            {
+                my $stockItem = Gtk2::Stock->lookup($1);
+                Gtk2::AccelMap->change_entry($path,
+                                             $stockItem->{keyval},
+                                             $stockItem->{modifier},
+                                             1);
+            }
+        });
+        
         return $self;
     }
 

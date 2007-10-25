@@ -103,7 +103,7 @@ use Gtk2;
             kill 9, $self->{searchJob}->{pid};
             wait;
         }
-        
+        Gtk2::AccelMap->save($self->{AccelMapFile});
         $self->destroy;
     }
 
@@ -2446,13 +2446,13 @@ use Gtk2;
         $self->{options}->save if $self->checkImagesDirectory(1);
         
         $self->createStockItems;
-
         $splash->setProgress(0.01) if $splash;
 
         $self->{modelsFactory} = new GCModelsCache($self);
 
         Gtk2::Rc->parse($self->{style}->{rcFile});
-        
+
+        $self->{AccelMapFile} = $ENV{GCS_CONFIG_HOME}.'/AccelMap';
         $self->{agent} = 'Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0';
         $self->{ignoreString} = 'gcf_000_ignore';
         $self->{imagePrefix} = 'gcstar_';
@@ -2619,6 +2619,7 @@ use Gtk2;
 
         $splash->setProgress(0.09) if $splash;
         
+        Gtk2::AccelMap->load($self->{AccelMapFile});
         $self->{options}->searchStop(0) if ($^O =~ /win32/i);
 
     }
