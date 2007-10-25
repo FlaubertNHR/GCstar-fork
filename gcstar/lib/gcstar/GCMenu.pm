@@ -820,7 +820,6 @@ use strict;
         
         Gtk2::AccelMap->foreach(undef, sub {
             my ($path, $key, $modifier, $changed) = @_;
-            print "Got $path : $key : $modifier : $changed\n";
             if ($path =~ m|(gtk-.*?)$|)
             {
                 my $stockItem = Gtk2::Stock->lookup($1);
