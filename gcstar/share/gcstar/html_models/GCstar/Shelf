@@ -84,7 +84,7 @@ img
 table
 {
  margin:0 2%;
- width:96%;
+ width:95%;
 }
 th
 {
@@ -138,6 +138,19 @@ td
  cursor:pointer;
 }
 [/JAVASCRIPT]
+.info
+{
+ position:fixed;
+ top:0;
+ right:1%;
+ width:48%;
+ display:none;
+}
+.details
+{
+ overflow: auto;
+ height: 500px;
+}
 </style>
 [JAVASCRIPT]
 <script type="text/javascript">
@@ -146,8 +159,33 @@ function getBoxes()
 {
   return document.getElementById("left").getElementsByTagName("div")
 }
+function getHeight()
+{
+  //From http://www.howtocreate.co.uk/tutorials/javascript/browserwindow
+  myHeight = 0;
+  if( typeof( window.innerWidth ) == 'number' ) {
+    //Non-IE
+    myHeight = window.innerHeight;
+  } else if( document.documentElement && ( document.documentElement.clientWidth || document.documentElement.clientHeight ) ) {
+    //IE 6+ in 'standards compliant mode'
+    myHeight = document.documentElement.clientHeight;
+  } else if( document.body && ( document.body.clientWidth || document.body.clientHeight ) ) {
+    //IE 4 compatible
+    myHeight = document.body.clientHeight;
+  }
+  return myHeight - 150;
+}
 function init()
 {
+  // CSS changes from http://www.quirksmode.org/dom/changess.html
+  if (!document.styleSheets) return;
+  var theRules = new Array();
+  if (document.styleSheets[0].cssRules)
+    theRules = document.styleSheets[0].cssRules
+  else if (document.styleSheets[0].rules)
+    theRules = document.styleSheets[0].rules
+  theRules[theRules.length-1].style.height = getHeight()+'px';
+
   boxes = getBoxes()
   for(i=0; i < boxes.length; i++)
   {
@@ -220,14 +258,16 @@ function hidePrevious()
  </div>
  <div class="info">
    <h2>$$TITLE_FIELD$$</h2>
-   [LOOP0 values=GCSgroups idx=GROUP]
-   <h3>$$GROUP_LABEL$$</h3>
-   <table>
-    [LOOP1 values=GROUP idx=VALUE]
-    <tr><th>$$VALUE_LABEL$$</th><td>$$VALUE$$</td></tr>
-    [/LOOP1]
-   </table>
-   [/LOOP0]
+   <div class="details">
+     [LOOP0 values=GCSgroups idx=GROUP]
+     <h3>$$GROUP_LABEL$$</h3>
+     <table>
+      [LOOP1 values=GROUP idx=VALUE]
+      <tr><th>$$VALUE_LABEL$$</th><td>$$VALUE$$</td></tr>
+      [/LOOP1]
+     </table>
+     [/LOOP0]
+   </div>
  </div>
 </div>
 [/ITEM]
