@@ -51,11 +51,13 @@ sub printStack
 
 sub dumpList
 {
-    my ($list, $field) = @_;
+    my ($list, @fields) = @_;
     my $i = 0;
-    foreach (@$list)
+    foreach my $item(@$list)
     {
-        print $i, ': ', $_->{$field}, "\n";
+        print $i, ': ';
+        print $item->{$_}, ", " foreach (@fields);
+        print "\n";
         $i++;
     }
 }
