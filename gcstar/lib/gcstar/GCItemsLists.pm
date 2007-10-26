@@ -1811,6 +1811,7 @@ use locale;
         
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
+
         my @boxes = @{$self->{boxes}};
         return $displayed if ! scalar(@boxes);
         my $alreadySelected = $boxes[$displayed]->{selected};
@@ -1917,7 +1918,7 @@ use locale;
                 splice @{$self->{boxes}}, $previousDisplayed, 1;
                 $self->{rowContainers}->[$itemNewLine]->pack_start($box,0,0,0);
                 $self->{rowContainers}->[$itemNewLine]->reorder_child($box, $itemNewCol);
-                
+
                 $self->shiftItems($origin, $direction, $limit);
                 $self->{idxToDisplayed}->{$idx} = $newDisplayed;
                 $self->{displayedToIdx}->{$newDisplayed} = $idx;
@@ -1953,11 +1954,13 @@ use locale;
         $self->{rowContainers}->[$itemLine]->remove(
             $self->{cache}->[$idx]->{eventBox}
         );
+        my $info = $self->{boxes}->[$displayed]->{info};
         splice @{$self->{boxes}}, $displayed, 1;
         $self->shiftItems($displayed, -1, scalar @{$self->{boxes}});
-        $self->{boxes}->[$displayed]->{info}->{displayed} = $visible;
+        $info->{displayed} = $visible;
         my $newIdx = $self->getFirstVisibleIdx($displayed);
         $self->select($newIdx) if $wantSelect;
+        
         return $newIdx;
     }
 
