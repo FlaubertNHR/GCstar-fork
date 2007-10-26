@@ -240,7 +240,9 @@ use strict;
             next if $filter->{quick} ne 'true';
             my $field = $filter->{field};
             $self->{filtersInfo}->{$field} = $filter;
-            $self->{'menuFilter'.$field} = Gtk2::Menu->new();
+            $self->{'menuFilter'.$field} = Gtk2::Menu->new;
+            $self->{'menuFilter'.$field}->set_accel_path("<main>/Filter/$field");
+            $self->{'menuFilter'.$field}->set_accel_group($self->{accel});
             
             my $all = Gtk2::RadioMenuItem->new_with_mnemonic(undef,$self->{parent}->{lang}->{MenuNoFilter});
             $self->{'group'.$field} = $all->get_group();
@@ -354,6 +356,7 @@ use strict;
             my $label = $fieldsInfo->{$field}->{displayed};
             $label = $model->getDisplayedText($filter->{label}) if $filter->{label};            
             $self->{'item'.$field} = Gtk2::MenuItem->new_with_mnemonic($label);
+            $self->{'item'.$field}->set_accel_path("<main>/Display/$field");
             $self->{'item'.$field}->set_submenu($self->{'menuFilter'.$field});
             $self->{menuDisplay}->insert($self->{'item'.$field}, $position);
             $self->{'item'.$field}->show_all;
@@ -829,7 +832,7 @@ use strict;
                                              1);
             }
         });
-        
+
         return $self;
     }
 

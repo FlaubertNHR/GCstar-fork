@@ -2618,8 +2618,12 @@ use Gtk2;
         $self->{filterSearch} = new GCFilterSearch;
 
         $splash->setProgress(0.09) if $splash;
-        
+
         Gtk2::AccelMap->load($self->{AccelMapFile});
+
+#        my $settings = Gtk2::Settings->new;
+#        $settings->set_property('gtk-can-change-accels', 1);
+
         $self->{options}->searchStop(0) if ($^O =~ /win32/i);
 
     }
