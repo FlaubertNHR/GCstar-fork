@@ -180,7 +180,6 @@ use Gtk2;
         foreach my $info(@added)
         {
             $self->addItem($info, 1);
-            $withUpdate = 0;
         }
     }
 
