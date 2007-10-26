@@ -499,9 +499,8 @@ use strict;
 
         $self->{parent}->{itemsView}->addItem($self->{itemArray}->[$nbItems], 1);
 
+        $self->{multipleMode} = 0;
         $self->{currentItem} = $nbItems;
-
-        #push @{$self->{selectToIdArray}}, $nbItems;
 
         $self->select($nbItems, 0)
             if !$noSelect;
