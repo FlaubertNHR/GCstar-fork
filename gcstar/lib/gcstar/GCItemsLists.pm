@@ -1447,19 +1447,12 @@ use locale;
             $self->{displayedToIdx}->{$place} = $self->{count};
             $self->{idxToDisplayed}->{$self->{count}} = $place;                
             # Then we insert it at correct position
-#print "\n\nBefore with $itemsArrayIdx\n";
-#GCUtils::dumpList($self->{itemsArray}, 'title');
             $self->addDisplayedItem($item, $place);
-#print "\n\nAfter 1 \n";
-#GCUtils::dumpList($self->{itemsArray}, 'title');            
             splice @{$self->{itemsArray}}, $itemsArrayIdx, 0, $item;
-#print "\n\nAfter 2 \n";
-#GCUtils::dumpList($self->{itemsArray}, 'title');
         }
         else
         {
             # Here we know it will be sorted after
-#print "CHANGE addItem\n";
             push @{$self->{itemsArray}}, $item;
         }
         
@@ -1474,7 +1467,6 @@ use locale;
     {
         # info is an iternal info generated 
         my ($self, $info, $place) = @_;
-#print "ADding in $place\n";
         my $item = $self->getFromCache($info);
         my $eventBox = $item->{eventBox};
         my $i = $info->{idx};
@@ -1884,7 +1876,6 @@ use locale;
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
-
         #To ease comparison, do some modifications.
         #empty borrower is equivalent to 'none'.
         $previous->{$self->{borrowerField}} = 'none' if $previous->{$self->{borrowerField}} eq '';
@@ -1930,7 +1921,6 @@ use locale;
                 $self->shiftItems($origin, $direction, $limit);
                 $self->{idxToDisplayed}->{$idx} = $newDisplayed;
                 $self->{displayedToIdx}->{$newDisplayed} = $idx;
-#print "CHANGE changeCurrent\n";
                 my $item = splice @{$self->{itemsArray}}, $previousItemsArrayIdx, 1;
                 splice @{$self->{itemsArray}}, $newItemsArrayIdx, 0, $item;
                 splice @{$self->{boxes}}, $newDisplayed, 0, $box;

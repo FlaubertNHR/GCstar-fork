@@ -174,14 +174,13 @@ use Gtk2;
         my $indexes = $self->{itemsView}->getCurrentItems;
         foreach my $idx(@$indexes)
         {
-#print "Duplicating ",($self->{items}->getItemsList)->[$idx]->{title},"\n";
             push @added, Storable::dclone(($self->{items}->getItemsList)->[$idx]);
         }
 
         foreach my $info(@added)
         {
-            print "Adding ",$info->{title},"\n";
             $self->addItem($info, 1);
+            $withUpdate = 0;
         }
     }
 
