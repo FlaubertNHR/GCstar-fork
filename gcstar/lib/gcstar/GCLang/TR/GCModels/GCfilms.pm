@@ -47,6 +47,8 @@
         Image => 'Kapak',
         Original => 'Özgün Adı',
         Actors => 'Oyuncular',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Yorumlar, Ödüller ve Diğer Bilgiler',
         Synopsis => 'Konu',
         Seen => 'İzlendi',

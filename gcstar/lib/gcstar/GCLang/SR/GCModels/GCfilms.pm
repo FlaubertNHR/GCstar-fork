@@ -47,6 +47,8 @@
         Image => 'Slika',
         Original => 'Naslov originala',
         Actors => 'Uloge',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Komentari',
         Synopsis => 'Radnja',
         Seen => 'Pogledan',

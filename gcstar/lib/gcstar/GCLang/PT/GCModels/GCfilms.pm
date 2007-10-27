@@ -47,6 +47,8 @@
         Image => 'Imagem',
         Original => 'Título original',
         Actors => 'Elenco',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Comentários',
         Synopsis => 'Sinopse',
         Seen => 'Visto',

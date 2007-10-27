@@ -47,6 +47,8 @@
         Image => 'Gambar',
         Original => 'Judul asli',
         Actors => 'Pemeran',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Komentar',
         Synopsis => 'Sinopsis',
         Seen => 'Sudah dilihat',

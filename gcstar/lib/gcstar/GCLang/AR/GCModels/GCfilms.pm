@@ -59,6 +59,8 @@
         Image => 'صورة',
         Original => 'العنوان الأصلي',
         Actors => 'الممثلون',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'تعليقات',
         Synopsis => 'الخلاصة',
         Seen => 'متى عُرض',

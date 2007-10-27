@@ -54,6 +54,8 @@
         Image => 'Immagine',
         Original => 'Titolo originale',
         Actors => 'Cast',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Commento',
         Synopsis => 'Trama',
         Seen => 'Gia\' visto',

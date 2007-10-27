@@ -52,6 +52,8 @@
         Image => 'Obraz',
         Original => 'Oryginalny tytuł',
         Actors => 'Obsada',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Komentarz',
         Synopsis => 'Opis',
         Seen => 'Oglądany',

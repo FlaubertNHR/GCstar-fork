@@ -49,6 +49,8 @@
         Image => 'Image',
         Original => 'Titre original',
         Actors => 'Acteurs',
+        Actor => 'Acteur',
+        Role => 'Rôle',
         Comment => 'Commentaires',
         Synopsis => 'Synopsis',
         Seen => 'Film déjà vu',

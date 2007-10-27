@@ -47,6 +47,8 @@
         Image => 'Изображение',
         Original => 'Оригинално заглавие',
         Actors => 'Участват',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Коментари',
         Synopsis => 'Резюме',
         Seen => 'Гледан',

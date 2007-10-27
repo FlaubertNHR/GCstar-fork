@@ -47,6 +47,8 @@
         Image => 'Bild',
         Original => 'Original titel',
         Actors => 'Roller',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Kommentarer',
         Synopsis => 'Synopsis',
         Seen => 'Visad',

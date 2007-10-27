@@ -47,6 +47,8 @@
         Image => 'Imagine',
         Original => 'Titlu original',
         Actors => 'Distribuţie',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Comentarii',
         Synopsis => 'Rezumat',
         Seen => 'Vizionat',

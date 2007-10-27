@@ -52,6 +52,8 @@
         Image => 'Obrázek',
         Original => 'Původní název',
         Actors => 'Obsazení',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Komentář',
         Synopsis => 'Anotace',
         Seen => 'Shlédnuto',

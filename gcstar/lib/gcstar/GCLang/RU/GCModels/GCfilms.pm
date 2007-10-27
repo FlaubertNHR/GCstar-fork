@@ -47,6 +47,8 @@
         Image => 'Картинка',
         Original => 'Оригинальный заголовок',
         Actors => 'Актеры',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Комментарии',
         Synopsis => 'Описание',
         Seen => 'Просмотрен',
