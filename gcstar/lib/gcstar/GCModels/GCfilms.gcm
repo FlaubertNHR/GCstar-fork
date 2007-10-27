@@ -26,7 +26,7 @@ name="GCfilms">
 		</fields>
 
 		<overlay>
-                        <image>dvd.png</image>
+			<image>dvd.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>16</paddingRight>
 			<paddingTop>16</paddingTop>
@@ -124,6 +124,7 @@ name="GCfilms">
 				label2="Role"				
 				init=""
 				group="info"
+				history="false"
 				imported="true"/>
 		<field value="original"
 				type="short text"
@@ -311,8 +312,7 @@ name="GCfilms">
 						<item type="value" for="actors"/>
 					</item>
 					<item type="table" rows="1" cols="2" expand="true">
-						<item type="label" for="synopsis" row="0" col="0"/>
-						<item type="value" for="synopsis" row="0" col="1" expand="true"/>
+						<item type="value" for="synopsis" row="0" col="0" expand="true"/>
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
