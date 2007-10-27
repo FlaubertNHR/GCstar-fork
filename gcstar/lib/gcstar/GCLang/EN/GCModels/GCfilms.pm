@@ -49,6 +49,8 @@
         Image => 'Picture',
         Original => 'Original title',
         Actors => 'Cast',
+        Actor => 'Actor',
+        Role => 'Role',
         Comment => 'Comments',
         Synopsis => 'Synopsis',
         Seen => 'Viewed',
