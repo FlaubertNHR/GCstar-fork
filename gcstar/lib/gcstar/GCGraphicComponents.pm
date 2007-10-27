@@ -1481,9 +1481,10 @@ use strict;
         {
             @{$self->{list}->{data}} = ();
             my @values = split m/,/, $value;
-            foreach (@values)
+            foreach my $entry (@values)
             {
-                my @items = split m/;/;
+                my @items = split m/;/, $entry;
+                s/^\s*// foreach(@items);
                 push @{$self->{list}->{data}}, \@items;
             }
         }
@@ -2421,16 +2422,17 @@ use strict;
 {
     package GCColorText;
 
-    @GCColorText::ISA = ('Gtk2::ScrolledWindow', 'GCGraphicComponent');
+    @GCColorText::ISA = ('Gtk2::ScrolledWindow', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
     sub new
     {
-        my ($proto, $color, $height) = @_;
+        my ($proto, $color, $height, $listType) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
         bless ($self, $class);
 
+        $listType = 0 if !$listType;
         $self->{text} = new Gtk2::TextView;
         $self->{text}->set_editable(0);
         $self->{text}->set_wrap_mode('word');
@@ -2442,6 +2444,7 @@ use strict;
         $self->set_shadow_type('none');
         $self->set_policy('automatic', 'automatic');
         $self->add($self->{text});
+        $self->initHistory($listType);
 
         my $layout = $self->create_pango_layout('G');
         my (undef, $rect) = $layout->get_pixel_extents;

@@ -847,7 +847,7 @@ use strict;
         my ($self, $field, $info) = @_;
 
         my $widget = $self->{$field};
-        if ($widget->isa('GCColorLabel') && $info->{height})
+        if ($info->{height} && $widget->isa('GCColorLabel'))
         {
             my $style = $info->{style};
             $style = 'field' if !$style;
@@ -856,17 +856,24 @@ use strict;
             $widget->{name} = $self->{$field}->{name};
             $self->{$field} = $widget;
         }
-        if ($widget->isa('GCColorTable') && ($info->{flat} eq 'true'))
+        elsif ($widget->isa('GCColorTable') && ($info->{flat} eq 'true'))
         {
             my $columns = $widget->{number};
             $widget->destroy;
             $self->{prepare}->{$field}->{func} = 'prepareMultipleList';
             $self->{prepare}->{$field}->{extra} = $columns;
-            $widget = new GCColorLabel($self->{styles}->{field}->{bgColor}, $columns);
+            if ($info->{height})
+            {
+                $widget = new GCColorText($self->{styles}->{field}->{bgColor}, 0, $columns);
+            }
+            else
+            {
+                $widget = new GCColorLabel($self->{styles}->{field}->{bgColor}, $columns);
+                $widget->set_selectable(0);
+                $widget->set_padding(5,5);
+                $widget->set_justify('fill');
+            }
             $self->{style}->{$field} = 'field';
-            $widget->set_selectable(0);
-            $widget->set_padding(5,5);
-            $widget->set_justify('fill');
             $self->{$field} = $widget;
         }
 
