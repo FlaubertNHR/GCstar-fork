@@ -2478,7 +2478,7 @@ use locale;
 
     sub dropHandler
     {
-        my ($treeview, $context, $widget_x, $widget_y, $data, $info,$time, $self) = @_;
+        my ($treeview, $context, $widget_x, $widget_y, $data, $info, $time, $self) = @_;
         my $source = $context->get_source_widget;
         return if ($source ne $treeview);
         my $model = $treeview->get_model;
@@ -2487,8 +2487,16 @@ use locale;
         {
             my $targetIter = $model->get_iter($targetPath);
             #my $origIter = $treeview->get_selection->get_selected;
-            my $origIter = $self->getCurrentIter;
             
+            # Deactivate DnD for multiple selection
+            my @rows = $self->{list}->get_selection->get_selected_rows;
+            if (scalar(@rows) > 1)
+            {
+                $context->finish(1,0,$time);
+                return;
+            }
+
+            my $origIter = $self->getCurrentIter;            
             if ($model->iter_has_child($origIter))     # We can't move a master
             {
                 $context->finish(1,0,$time);
