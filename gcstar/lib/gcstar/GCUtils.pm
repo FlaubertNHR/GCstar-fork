@@ -192,6 +192,7 @@ sub compactHistories
         }
         else
         {
+            $value =~ s/;/,/g if $value !~ /,/;
             $value =~ s/;(.*?)(,|$)/ ($1)$2/g;
             $value =~ s/,([^ ])/, $1/g;
             $value =~ s/ \(\)//g;

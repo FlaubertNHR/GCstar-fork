@@ -125,6 +125,7 @@ use strict;
         {
             $self->{history}->{$i} = {'' => 1};
         }
+        $self->{listType} = $listType;
     }
 
     sub addHistory
@@ -147,6 +148,8 @@ use strict;
         }
         else
         {
+            # The separator used was ; instead of ,
+            $value =~ s/;/,/g if $value !~ /,/;
             my @values = split m/,/, $value;
             foreach (@values)
             {
@@ -154,8 +157,8 @@ use strict;
                 $i = 0;
                 foreach my $item(@items)
                 {
-                    $self->{history}->{$i}->{$item} = 1;
-                    $i++;
+                   $self->{history}->{$i}->{$item} = 1;
+                   $i++;
                 }
             }
         }
@@ -446,6 +449,7 @@ use strict;
         my $value = (scalar @_) ? shift : $self->getValue;
         my $noUpdate = shift;
         #$value = ucfirst $value;
+        $value =~ s/^\s*//;
         if (!exists $self->{history}->{$value})
         {
             $self->{history}->{$value} = 1;
@@ -1479,6 +1483,8 @@ use strict;
         }
         else
         {
+            # The separator used was ; instead of ,
+            $value =~ s/;/,/g if $value !~ /,/;
             @{$self->{list}->{data}} = ();
             my @values = split m/,/, $value;
             foreach my $entry (@values)
@@ -1531,6 +1537,8 @@ use strict;
         }
         else
         {
+            # The separator used was ; instead of ,
+            $value =~ s/;/,/g if $value !~ /,/;
             my @values = split m/,/, $value;
             foreach (@values)
             {
