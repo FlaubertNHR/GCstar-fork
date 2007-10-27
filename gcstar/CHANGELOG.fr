@@ -10,6 +10,10 @@
 	* Il est possible d'ajouter un effet en surimpression en
 	  mode image pour obtenir un meilleur aspect.
 
+	* Pour les collections de films, la liste d'acteurs est à
+	  présent une vraie liste. Un rôle peut aussi être associé
+	  à chaque acteur.
+
 	* Nouveaux modules pour récupérer des informations depuis des
 	  sites web :
 		Jeux de plateaux :

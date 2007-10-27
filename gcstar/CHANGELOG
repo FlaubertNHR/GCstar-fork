@@ -8,6 +8,9 @@
 	* It is possible to add an overlay picture in image mode
 	  to make them look better.
 
+	* For movies collections, the list of actors is now a real
+	  list. A role can be attached to each actor.
+
 	* New plugin to fetch information from websites:
 		Board games:
 			Board Game Geek (EN)
