@@ -26,6 +26,7 @@ use strict;
 use utf8;
 
 my $initTime;
+$ENV{GCS_PROFILING} = 0 if ! exists $ENV{GCS_PROFILING};
 if ($ENV{GCS_PROFILING} > 0)
 {
     eval 'use Time::HiRes';
@@ -263,7 +264,7 @@ if ($MULTI_PROCESS)
 use Gtk2;
 use GCMainWindow;
 
-my %searchJob = {};
+my %searchJob = ();
 
 if ($MULTI_PROCESS)
 {

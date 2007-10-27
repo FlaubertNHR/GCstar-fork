@@ -326,7 +326,7 @@ use Gtk2;
             });
 
             # If there is already something in the pipe...
-            my $rin;
+            my $rin = '';
             vec($rin,fileno($self->{searchJob}->{data}),1) = 1;
             if (select($rin,undef,undef,0.01))
             {
@@ -2537,7 +2537,7 @@ use Gtk2;
 
         $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
 
-        $self->signal_connect(drag_data_received => \&drop_handler);
+        $self->signal_connect(drag_data_received => \&drop_handler, $self);
 
         my $target_list = Gtk2::TargetList->new();
         my $atom1 = Gtk2::Gdk::Atom->new('text/uri-list');
@@ -2553,7 +2553,7 @@ use Gtk2;
         $self->drag_dest_set_target_list($target_list);
 
         sub drop_handler {
-            my ($widget, $context, $widget_x, $widget_y, $data, $info,$time) = @_;
+            my ($widget, $context, $widget_x, $widget_y, $data, $info, $time, $self) = @_;
             my $type = $data->type->name;
             if (($type eq 'text/uri-list')
              || ($type eq 'DROPFILES_DND'))

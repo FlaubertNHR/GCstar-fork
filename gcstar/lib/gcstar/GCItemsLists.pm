@@ -2061,6 +2061,7 @@ use locale;
 
         $self->{multi} = 1;
         $self->{orderSet} = 0;
+        $self->{groupItems} = 0;
         $self->{isUsingDate} = 0;
         $self->{defaultImage} = $parent->{defaultImage};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
@@ -2695,7 +2696,7 @@ use locale;
         my ($self, $order, $splash, $willFilter) = @_;
         $self->{orderSet} = 1;
         my $progressNeeded = ($splash && !$willFilter);
-        my ($order, $field) = ($self->{preferences}->sortOrder, $self->{preferences}->sortField);
+        my ($realOrder, $field) = ($self->{preferences}->sortOrder, $self->{preferences}->sortField);
         my $step;
         if ($progressNeeded)
         {
@@ -2703,7 +2704,7 @@ use locale;
             $splash->setProgressForItemsSort(2*$step);
         }
         $self->{sorter}->set_sort_column_id($self->{fieldToId}->{$field},
-                                           $order ? 'ascending' : 'descending');
+                                           $realOrder ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
     }
@@ -2870,9 +2871,10 @@ use locale;
     {
         my ($self, $value, $field, $isGeneratedMaster, $multiAllowed, $isForSort) = @_;
         
-        my $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
+        my $type = '';
+        $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type}
+            if defined $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
 
-        
         if ($type eq 'image')
         {
             $value = ($isGeneratedMaster ? undef : $self->getPixbufFromCache($value));
@@ -3042,14 +3044,14 @@ use locale;
         my @data = $self->createRowsData($info, $self->{nextItemIdx});
 
         if (
-              ($collection eq '')
-           || (! defined $collection) 
+              (! defined $collection)
+           || ($collection eq '')
            || (!$self->{groupItems})
            || (
                 (ref($collection) eq 'ARRAY')
              && (
                   (! scalar @$collection)
-               || ((scalar @$collection == 1) && ($collection->[0] eq ''))
+               || ((scalar @$collection == 1) && ((! defined $collection->[0]) || $collection->[0] eq ''))
                 )
               )
            )

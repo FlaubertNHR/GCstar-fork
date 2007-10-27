@@ -55,7 +55,7 @@ use strict;
             my $xs = XML::Simple->new;
             $bookmarks = $xs->XMLin($xmlString,
                                     ForceArray => ['file', 'dir'],
-                                    KeyAttr => {'file' => '',
+                                    KeyAttr => {
                                                 'dir' => 'id'
                                                });
             $self->{menu}->setBookmarks($bookmarks);

@@ -184,7 +184,10 @@ sub compactHistories
             my $string = '';
             foreach (@{$value})
             {
-                $string .= $_->[0].' ('.$_->[1].'), ';
+                my $val0 = (exists $_->[0]) ? $_->[0] : '';
+                my $val1 = '';
+                $val1 = '('.$_->[1].')' if defined ($_->[1]);
+                $string .= "$val0 $val1, ";
             }
             $string =~ s/ \(\)//g;
             $string =~ s/, $//;

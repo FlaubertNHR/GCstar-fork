@@ -57,7 +57,7 @@ our $initDefault = 'DefaultNewItem';
         return if ! $self->{xmlString};
         $self->{collection} = $xs->XMLin($self->{xmlString},
                                          ForceArray => ['item', 'values', 'filter', 'panel', 'group', 'field'],
-                                         KeyAttr => {'group' => '',
+                                         KeyAttr => {
                                                      'values' => 'id'
                                                     }
                                         );
@@ -292,7 +292,10 @@ our $initDefault = 'DefaultNewItem';
             $fieldsInfo{$name} = $_;
             $fieldsInfo{$name}->{displayed} = $self->getDisplayedText($fieldsInfo{$name}->{label});
             if (($_->{type} =~ /history/)
-            || (($_->{type} =~ /list/) && ($_->{history} ne 'false')))
+            || (
+                 ($_->{type} =~ /list/)
+              && ((!exists $_->{history}) || ($_->{history} ne 'false'))
+               ))
             {
                 push @fieldsHistory, $name;
                 $fieldsInfo{$name}->{hasHistory} = 1;
@@ -300,12 +303,12 @@ our $initDefault = 'DefaultNewItem';
             elsif ($_->{type} eq 'image')
             {
                 push @fieldsImage, $name;
-                push @managedImages, $name if $_->{imported} eq 'true';
+                push @managedImages, $name if (exists $_->{imported}) && ($_->{imported} eq 'true');
             }
             push @fieldsNotNull, $name
-                if $_->{notnull} eq 'true';
+                if (exists $_->{notnull}) && ($_->{notnull} eq 'true');
             push @fieldsNotFormatted, $name
-                if $_->{type} ne 'formatted';
+                if (!exists $_->{type}) || ($_->{type} ne 'formatted');
         }
         $self->{fieldsNames} = \@fieldsNames;
         $self->{fieldsInfo} = \%fieldsInfo;

@@ -347,6 +347,7 @@ use strict;
     {
         my ($self, $text) = @_;
         #$text =~s/<br\/>/\n/g;
+        $text = '' if !defined $text;
         $self->{text}->get_buffer->set_text($text);
     }
     
@@ -523,7 +524,7 @@ use strict;
         $accel = 0.2 if $values > 100;
         $accel = 0.5 if $values > 500;
         $accel = 1.0 if $values > 2000;
-
+        $default = 0 if $default eq '';
         my $adj = Gtk2::Adjustment->new($default, $min, $max, $step, $pageStep, 0) ;
         my $self = $class->SUPER::new($adj, $accel, $decimals);
         $self->{default} = $default;
@@ -568,6 +569,7 @@ use strict;
     sub setValue
     {
         my ($self, $text) = @_;
+        $text = $self->{default} if $text eq '';
         $self->set_value($text);
     }
     
@@ -876,7 +878,7 @@ use strict;
     {
         my ($self, $type, $withFilter) = @_;
         
-        if (($type != $self->{type}) || ($withFilter != $self->{withFilter}))
+        if (($type ne $self->{type}) || ($withFilter != $self->{withFilter}))
         {
             $self->{dialog}->destroy
                 if $self->{dialog};
@@ -2083,7 +2085,10 @@ use strict;
         $self->add_attribute($renderer, text => 1);
         $self->set_row_separator_func(sub {
             my ($model, $iter) = @_;
-            return ($model->get($iter, 0))[0] eq $separatorValue;
+            my @values = $model->get($iter, 0);
+            my $val = '';
+            $val = $values[0] if defined $values[0];
+            return $val eq $GCMenuList::separatorValue;
         });
 
         $self->setValues($values, $separatorPosition) if $values;

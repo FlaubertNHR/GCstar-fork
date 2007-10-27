@@ -359,6 +359,7 @@ use strict;
     sub addToContainer
     {
         my ($self, $container, $widget, $info) = @_;
+        $info->{expand} = 'default' if !exists $info->{expand};
         if ($container->isa('Gtk2::Notebook'))
         {
             $container->append_page($widget,
@@ -371,7 +372,7 @@ use strict;
             my $top = $info->{row};
             my $bottom = $top + ($info->{rowspan} ? $info->{rowspan} : 1);
             my $fill = [];
-            push @$fill, 'fill' if ! ($info->{expand} eq 'false');
+            push @$fill, 'fill' if $info->{expand} ne 'false';
             push @$fill, 'expand' if $info->{expand} eq 'true';
             if ($info->{expand} eq 'shrink')
             {
@@ -401,8 +402,8 @@ use strict;
             if ($container->isa('Gtk2::VBox'))
             {
                 my $margin = $self->{halfMargin};
-                $margin = 0 if $info->{nomargin} eq 'true';
-                if ($info->{place} eq 'end')
+                $margin = 0 if (exists $info->{nomargin}) && ($info->{nomargin} eq 'true');
+                if ((exists $info->{place}) && ($info->{place} eq 'end'))
                 {
                     $container->pack_end($widget, $expand, $expand, $margin);
                 }
@@ -444,6 +445,9 @@ use strict;
             my $box;
             my $isContainer = 0;
 
+            # TODO We should return an error here
+            $_->{type} = 'default' if ! exists $_->{type};
+
             if ($_->{type} eq 'formatted')
             {
                 my $info = {};
@@ -459,7 +463,7 @@ use strict;
                 $widget = $self->getWidget($_->{for}, $_);
                 $widget->setWidth($_->{width}) if $_->{width};
                 $widget->setHeight($_->{height}) if $_->{height};
-                $widget->expand if $_->{expand} eq 'true';
+                $widget->expand if (exists $_->{expand}) && ($_->{expand} eq 'true');
                 if ($_->{values} || $self->{model}->{fieldsInfo}->{$_->{for}}->{values})
                 {
                     $self->{displayedValues}->{$_->{for}} = 
@@ -477,7 +481,7 @@ use strict;
                 {
                     $widget = $self->createLabel($_, $self->{withSeparator});
                 }
-                if ($_->{align} eq 'center')
+                if ((exists $_->{align}) && ($_->{align} eq 'center'))
                 {
                     $widget->set_alignment(0.5, 0.5);
                     if ($self->{withSeparator})
@@ -488,7 +492,7 @@ use strict;
                         $widget->set_label($label);
                     }
                 }
-                $widget->set_alignment(0, 0) if $_->{align} eq 'top';
+                $widget->set_alignment(0, 0) if (exists $_->{align}) && ($_->{align} eq 'top');
             }
             elsif ($_->{type} eq 'special')
             {
@@ -601,7 +605,7 @@ use strict;
                 $widget->signal_connect('activate' => sub {
                     $self->setExpanderLabel($widget, 0);
                 });
-                $widget->set_expanded(1) if $_->{expanded} eq 'true';
+                $widget->set_expanded(1) if (defined $_->{expanded}) && ($_->{expanded} eq 'true');
                 push @{$self->{expanders}}, $widget;
                 $box = new Gtk2::VBox(0,0);
                 $box->set_border_width($self->{halfMargin});
@@ -983,6 +987,7 @@ use strict;
         bless ($self, $class);
 
         $self->{withSeparator} = 1;
+        $self->{locked} = 0;
         $self->{colSpacing} = $self->{margin};
         $self->{rowSpacing} = $self->{halfMargin};
 
@@ -1194,7 +1199,7 @@ use strict;
             my $withHistory = 1;
             my @labels;
             $withHistory = 0
-                if $info->{history} eq 'false';
+                if (exists $info->{history}) && ($info->{history} eq 'false');
             $readonly = 1
                 if $info->{value} eq $self->{model}->{commonFields}->{borrower}->{history};
             $number = GCUtils::listNameToNumber($info->{type});

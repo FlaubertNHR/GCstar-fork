@@ -844,11 +844,13 @@ sub loadAllPlugins
             $col = 0;
             foreach my $field(@{$self->{fields}})
             {
-                (my $shortField = $item->{$field}) =~ s/(.{40}).*/$1.../;
+                my $value = '';
+                $value = $item->{$field} if exists $item->{$field};
+                (my $shortField = $value) =~ s/(.{40}).*/$1.../;
                 push @$infos, $shortField."\n";
                 # We store a tooltip is the text has been truncated
-                $self->{tooltipsStrings}->{$idx}->{$col} = $item->{$field}
-                    if $item->{$field} ne $shortField;
+                $self->{tooltipsStrings}->{$idx}->{$col} = $value
+                    if $value ne $shortField;
                 $col++;
             }
             $item->{'#'} = $idx if ! exists $item->{'#'};

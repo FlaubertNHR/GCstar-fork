@@ -237,7 +237,7 @@ use strict;
         my $position = 1;
         foreach my $filter(@{$model->{filters}})
         {
-            next if $filter->{quick} ne 'true';
+            next if (!defined $filter->{quick}) || ($filter->{quick} ne 'true');
             my $field = $filter->{field};
             $self->{filtersInfo}->{$field} = $filter;
             $self->{'menuFilter'.$field} = Gtk2::Menu->new;
@@ -975,7 +975,7 @@ use strict;
     {
         my ($self, $field, $force) = @_;
         my $i = 0;
-        return if ($self->{currentGroupField} eq $field) && !$force;
+        return if (defined $self->{currentGroupField}) && ($self->{currentGroupField} eq $field) && !$force;
         $self->{currentGroupField} = $field;
         $self->{groupOption}->setValue($field);
     }

@@ -63,7 +63,7 @@ $hasAboutDialog = 0 if $@;
         my ($proto, $parent, $title, $okLabel, $extraAfter, @extraButtons) = @_;
         my $class = ref($proto) || $proto;
         my @buttons;
-        if ($okLabel =~ /^gtk-/)
+        if ((defined $okLabel) && ($okLabel =~ /^gtk-/))
         {
             @buttons = ('gtk-cancel'=>'cancel', $okLabel=>'ok');
             $okLabel = '';

@@ -102,7 +102,6 @@ use strict;
             $info = ($self->getItemsList)->[$self->{currentItem}];
         }
 
-        my $oldSortValue = $info->{$self->{currentSortField}};
         my $idField = $self->{model}->{commonFields}->{id};
         my $panelId = $self->{panel}->$idField;
         my $previousId = $info->{$idField};
@@ -186,7 +185,7 @@ use strict;
         my ($self, $idx) = @_;
 
         my $realIdx = $idx;
-        $realIdx = $self->{currentItem} if $idx == undef;
+        $realIdx = $self->{currentItem} if ! defined $idx;
         return ($self->getItemsList)->[$realIdx]->{$self->{model}->{commonFields}->{title}};
     }
 
@@ -238,7 +237,7 @@ use strict;
         }
         else
         {
-            $idx = $self->{currentItem} if $idx == undef;
+            $idx = $self->{currentItem} if ! defined $idx;
             return if $self->{currentItem} < 0;
             $info = ($self->getItemsList)->[$idx];
         }
