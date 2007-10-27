@@ -94,6 +94,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if ($attr->{href} =~ m/fullcredits/)
                 {
                     $self->{insideActors} = 0;
+                    $self->{insideRoles} = 0;
                     $self->{curInfo}->{actors} =~ s/, $//;
                 }
                 elsif ($attr->{href} =~ m/certificates=USA:(.+?)&/)
@@ -113,10 +114,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                           || $self->{curInfo}->{time});
                 }
             }
-            elsif (($tagname eq 'td') && ($attr->{class} eq 'nm')) 
+            elsif ($tagname eq 'td')
             {
-               $self->{insideActors} = 1;
-            }
+                if ($attr->{class} eq 'nm')
+                {
+                    $self->{insideActors} = 1;
+                }
+                elsif ($attr->{class} eq 'char')
+                {
+                    $self->{insideRoles} = 1;
+                }
         }
     }
 
@@ -196,10 +203,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideActors})
             {
-                $self->{curInfo}->{actors} .= $origtext.', '
+                $self->{curInfo}->{actors} .= $origtext.'; '
                     if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
                 $self->{actorsCounter}++;
                 $self->{insideActors} = 0;
+            }
+            elsif ($self->{insideRoles})
+            {
+                # As we incremented it above, we have one more chance here to add a role
+                # Without <= we would skip the role for last actor
+                $self->{curInfo}->{actors} .= $origtext.', '
+                    if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                $self->{insideRoles} = 0;
             }
             elsif ($self->{insideOtherTitles})
             {
@@ -274,6 +289,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $html =~ s|<a href="synopsis">[^<]*</a>||gi;
             $html =~ s|<a href="/name/.*?">([^<]*)</a>|$1|gi;
+            $html =~ s|<a href="/character/ch[0-9]*/">([^<]*)</a>|$1|gi;
             #$html =~ s|<a href="/Sections/.*?">([^<]*)</a>|$1|gi;
         }
         
