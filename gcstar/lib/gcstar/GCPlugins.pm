@@ -718,10 +718,37 @@ sub loadAllPlugins
         $self->{tooltipLabel}->set_padding($GCUtils::margin, $GCUtils::margin);
         $self->{tooltip} = Gtk2::Window->new('popup');
         $self->{tooltip}->set_decorated(0);
+        $self->{tooltip}->set_sensitive(1);
         $self->{tooltip}->modify_fg('normal', Gtk2::Gdk::Color->parse('#000000'));
         $self->{tooltip}->modify_bg('normal', Gtk2::Gdk::Color->parse('#ffffbf'));
         $self->{tooltip}->set_position('mouse');
         $self->{tooltip}->add($self->{tooltipLabel});
+        $self->{tooltip}->signal_connect('button_press_event' => sub {
+            $self->hideTooltip;
+            if ($self->{results})
+            {
+                shift;
+                $self->{results}->signal_emit('button_press_event', @_);
+            }
+        });
+        $self->{tooltip}->signal_connect('motion-notify-event' => sub {
+            my ($widget, $event) = @_;
+            my ($x, $y) = ($event->x_root, $event->y_root);
+            my ($xoffset, $yoffset) = $widget->window->get_root_origin;
+            my $allocation = $widget->allocation();
+            my $x1 = $xoffset + 2 * $allocation->x;
+            my $y1 = $yoffset + 2 * $allocation->y;
+            my $x2 = $x1 + $allocation->width;
+            my $y2 = $y1 + $allocation->height;
+            my $isInWidget = ($x > $x1 && $x < $x2 && $y > $y1 && $y < $y2);
+            
+            return if $isInWidget;
+            if ($self->{results})
+            {
+                shift;
+                $self->{results}->signal_emit('motion-notify-event', @_);
+            }            
+        });
         $self->{tooltipDisplayed} = 0;        
  
         return $self;
@@ -872,28 +899,39 @@ sub loadAllPlugins
         if ($path)
         {
             my $model = $self->{results}->get_model;
-            my $i = $column->{column_number};
+            my $col = $column->{column_number};
             my $row = $path->to_string();
             
             # If a new cell is selected, then hide the tooltip
             # It'll be re-shown as required by the code down under
-            if ($self->{selectedRow} ne $row or $self->{selectedCol} != $i)
+            if ($self->{selectedRow} ne $row or $self->{selectedCol} != $col)
             {
                 $self->hideTooltip;
                 $self->{selectedRow} = $row;
-                $self->{selectedCol} = $i;
+                $self->{selectedCol} = $col;
+            }
+            else
+            {
+                return;
             }
             if ($row ne '')
             {
                 # Pick that popup string from our hash
                 #my $str = $popup_hash->{$row}->{$i};
-                my $str = $self->{tooltipsStrings}->{$row}->{$i};
+                my $str = $self->{tooltipsStrings}->{$row}->{$col};
                 if ($str)
                 {
                     $self->{tooltipLabel}->set_label($str);
                     if (!$self->{tooltipDisplayed})
                     {
                         $self->{tooltip}->show_all;
+                        Gtk2->grab_add($self->{tooltip});
+                        Gtk2::Gdk->pointer_grab(
+                            $self->{tooltip}->window, 1,
+                            [qw/button-press-mask button-release-mask pointer-motion-mask/],
+                            undef, undef, 0);
+                        Gtk2::Gdk->keyboard_grab ($self->{tooltip}->window, 0, 0);
+                        $self->{tooltip}->grab_focus;
                         my ($thisx, $thisy) = $self->{tooltip}->window->get_origin;
                         # The window to be a bit away from the mouse pointer.
                         $self->{tooltip}->move($thisx, $thisy-20);
@@ -910,6 +948,7 @@ sub loadAllPlugins
         my $self = shift;
         if ($self->{tooltipDisplayed})
         {
+            Gtk2->grab_remove($self->{tooltip});
             $self->{tooltip}->hide;
             $self->{tooltipDisplayed} = 0;
         }
