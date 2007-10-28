@@ -159,6 +159,7 @@ use strict;
         $self->{parent}->{modelsFactory} = $self->{modelsFactory};
 
         $self->{plugin} = $pluginsMap{$model}->{$plugin};
+        $self->leave("Fetch plugin $plugin doesn't exist") if $plugin && (!$self->{plugin});
 
         if ($import)
         {
@@ -171,6 +172,7 @@ use strict;
                     last;
                 }
             }
+            $self->leave("Import plugin $import doesn't exist") if $import && (!$self->{importer});
             $self->{importer}->setModel($self->{model});
             $self->{importOptions} = {};
             foreach (@{$self->{importer}->getOptions})
@@ -189,6 +191,7 @@ use strict;
                     last;
                 }
             }
+            $self->leave("Export plugin $export doesn't exist") if $export && (!$self->{exporter});
             $self->{exporter}->setModel($self->{model});
             $self->{exporter}->setLangName($options->lang);
             $self->{exportOptions} = {
@@ -221,6 +224,14 @@ use strict;
         my $self = shift;
         
         unlink $_ foreach (@{$self->{toBeRemoved}});
+    }
+
+    sub leave
+    {
+        my ($self, $message) = @_;
+        print "$message\n";
+        $self->DESTROY;
+        exit 1;
     }
 
     sub listPlugins
@@ -276,6 +287,7 @@ use strict;
     {
         my ($self, $title) = @_;
         my @data;
+        $self->leave("No fetch plugin specified") if !$self->{plugin};
         $self->{plugin}->{title} = $title;
         $self->{plugin}->{type} = 'load';
         $self->{plugin}->{urlField} = $self->{model}->{commonFields}->{url};
