@@ -56,6 +56,9 @@
 	* A new command line option --list-plugins is available to list
 	  all the plugins of a given collection type.
 
+	* When using a wrong name for a plugin in command line, an
+	  explicit error is displayed.
+
 	* When canceling creation of a new collection, current one was
 	  closed.
 

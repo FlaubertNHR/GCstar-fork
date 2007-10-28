@@ -65,6 +65,9 @@
 	  été ajoutée pour lister tous les modules de récupération
 	  d'informations associés à un type de collection donné.
 
+	* Si un mauvais nom de module est passé à la ligne de commande,
+	  une erreur explicite est affichée.
+
 	* Lors de l'annulation de la création d'une nouvelle collection,
 	  la précédente était fermée.
 
