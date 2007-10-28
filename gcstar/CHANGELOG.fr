@@ -50,6 +50,9 @@
 	* En mode détaillé, un autre champ peut être utilisé pour trier
 	  les éléments groupés sous un parent.
 
+	* La bulle d'information affichée dans les résultats d'une
+	  recherche Internet est masquée lorsque l'on clique dessus.
+
 	* Il est possible d'indiquer un fichier contenant des cookies
 	  qui seront utilisés par les modules de téléchargement
 	  d'informations qui en ont besoin.

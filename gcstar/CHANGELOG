@@ -44,6 +44,9 @@
 	* In detailed mode, another field could be used to sort items
 	  grouped in a parent item.
 	
+	* The tooltip in results for web searches is hidden when clicking
+	  on it.
+
 	* It's possible to define a cookie jar that will be used by the
 	  fetch plugins who need it.
 
