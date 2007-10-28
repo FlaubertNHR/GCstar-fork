@@ -498,8 +498,6 @@ use strict;
         my $self = shift;
         ($self->get_children)[1]->grab_focus;
         ($self->get_children)[1]->signal_emit('activate');
-#        ($self->get_children)[1]->pressed;
-#        ($self->get_children)[1]->released;
     }
 }
 
@@ -1303,17 +1301,21 @@ use strict;
                     $self->{entries}->[$i] = GCHistoryText->new;
                     $self->{entries}->[$i]->entry->signal_connect('activate' => sub {
                         my $widget = $self->{entries}->[$i];
-                        $self->addValues if $widget->getValue;
-                        #$widget->popup unless $widget->getValue;
+                        if ($widget->getValue)
+                        {
+                            $self->addValues;
+                            # FIXME. It seems this doesn't nothing:
+                            $self->{entries}->[0]->grab_focus;
+                        }
                         $widget->entry->signal_stop_emission_by_name('activate');
                     });
-                    #$self->{entries}->[$i]->disable_activate;
                 }
                 else
                 {
                     $self->{entries}->[$i] = GCShortText->new;
                     $self->{entries}->[$i]->signal_connect('activate' => sub {
                         $self->addValues;
+                        $self->{entries}->[0]->grab_focus;
                     });
                 }
             }
@@ -1440,6 +1442,9 @@ use strict;
         if (!$isEmpty)
         {
             push @{$self->{list}->{data}}, \@values;
+            $self->{list}->select($#{$self->{list}->{data}});
+            my $path = $self->{list}->get_selection->get_selected_rows;
+            $self->{list}->scroll_to_cell($path) if $path;
         }
     }
 
