@@ -288,6 +288,11 @@ use strict;
     }
 }
 
+our $hasSpellChecker = 1;
+BEGIN {
+    eval 'use Gtk2::Spell';
+    $hasSpellChecker = 0 if $@;
+}
 {
     package GCLongText;
     
@@ -308,11 +313,8 @@ use strict;
         $self->set_policy('automatic', 'automatic');
         #$self->set_size_request(-1,80);
         
-#        use Gtk2::Spell;
-#        my $spell = Gtk2::Spell->new_attach($self->{text});
-#        $spell->set_language($ENV{LANG});
-        
         $self->add($self->{text});
+        $self->{spellChecker} = 0;
 
         bless ($self, $class);
         return $self;
@@ -324,6 +326,23 @@ use strict;
         $self->{text}->get_buffer->signal_connect('changed' => sub {;
             $self->{hasChanged} = 1;
         });
+    }
+    
+    sub setSpellChecking
+    {
+        my ($self, $activate) = @_;
+        return if ! $GCGraphicComponents::hasSpellChecker;
+        if ($activate)
+        {
+            return if $self->{spellChecker};
+            $self->{spellChecker} = Gtk2::Spell->new_attach($self->{text});
+            $self->{spellChecker}->set_language($ENV{LANG});
+        }
+        else
+        {
+            $self->{spellChecker}->detach if $self->{spellChecker};
+            $self->{spellChecker} = 0;
+        }
     }
     
     sub isEmpty
@@ -1304,7 +1323,7 @@ use strict;
                         if ($widget->getValue)
                         {
                             $self->addValues;
-                            # FIXME. It seems this doesn't nothing:
+                            # FIXME. It seems this does nothing:
                             $self->{entries}->[0]->grab_focus;
                         }
                         $widget->entry->signal_stop_emission_by_name('activate');

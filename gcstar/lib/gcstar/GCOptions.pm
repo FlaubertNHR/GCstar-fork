@@ -159,6 +159,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 useTitleForPics  => 1,
                 expandersMode    => 'cut',
                 dateFormat       => '%d/%m/%Y',
+                spellCheck       => 1,
             ); 
         }; # if
 
@@ -431,6 +432,9 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{autosave}->set_active($self->{options}->autosave);
         $self->{autoload}->set_active(! $self->{options}->noautoload);
         $self->{splash}->set_active($self->{options}->splash);
+        $self->{options}->spellCheck(1) if ! $self->{options}->exists('spellCheck');
+        $self->{spellCheck}->set_active($self->{options}->spellCheck)
+            if $self->{spellCheck};
         $self->{useRelativePaths}->set_active($self->{options}->useRelativePaths);
         $self->{status}->set_active($self->{options}->status);
         $self->{proxycb}->set_active($self->{options}->proxy);
@@ -528,8 +532,10 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
         $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
         $self->{options}->noautoload(($self->{autoload}->get_active) ? 0 : 1);
-        $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
         $self->{options}->splash(($self->{splash}->get_active) ? 1 : 0);
+        $self->{options}->spellCheck(($self->{spellCheck}->get_active) ? 1 : 0)
+            if $self->{spellCheck};
+        $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
         $self->{options}->useRelativePaths(($self->{useRelativePaths}->get_active) ? 1 : 0);
         $self->{options}->useTitleForPics(($self->{picturesNameTitle}->get_active) ? 1 : 0);
         $self->{options}->transform(($self->{transform}->get_active) ? 1 : 0);
@@ -1206,7 +1212,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         # Features options
         ###################
         my $vboxConvenience = new Gtk2::VBox(0,0);
-        my $tableFeature = new Gtk2::Table(10, 4, 0);
+        my $tableFeature = new Gtk2::Table(11, 4, 0);
         $tableFeature->set_row_spacings($GCUtils::halfMargin);
         $tableFeature->set_col_spacings($GCUtils::margin);
         $tableFeature->set_border_width($GCUtils::margin);
@@ -1220,6 +1226,12 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{splash} = new Gtk2::CheckButton($parent->{lang}->{OptionsSplash});
         $self->{splash}->set_active($options->splash);
         $self->{splash}->set_active(1) if (! $options->exists('splash'));
+        $self->{spellCheck} = 0;
+        if ($GCGraphicComponents::hasSpellChecker)
+        {
+            $self->{spellCheck} = new Gtk2::CheckButton($parent->{lang}->{OptionsSpellCheck});
+            $self->{spellCheck}->set_active($options->spellCheck);
+        }
 
         my $conveniencesLabel = new GCHeaderLabel($parent->{lang}->{OptionsFeaturesConveniencesGroup});
         $tableFeature->attach($conveniencesLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
@@ -1227,11 +1239,13 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tableFeature->attach($self->{confirm}, 2, 4, 2, 3, 'fill', 'fill', 0, 0);
         $tableFeature->attach($self->{autosave}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
         $tableFeature->attach($self->{autoload}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{spellCheck}, 2, 4, 5, 6, 'fill', 'fill', 0, 0)
+            if $self->{spellCheck};
 
         my $fileHistoryLabelText = $parent->{lang}->{MenuHistory};
         $fileHistoryLabelText =~ s/_//g;
         $self->{fileHistoryLabel} = new GCHeaderLabel($fileHistoryLabelText);
-        $tableFeature->attach($self->{fileHistoryLabel}, 0, 4, 7, 8, 'fill', 'fill', 0, 0);        
+        $tableFeature->attach($self->{fileHistoryLabel}, 0, 4, 8, 9, 'fill', 'fill', 0, 0);        
 
         $self->{labelHistorysize} = new GCLabel($parent->{lang}->{OptionsHistory});
         my $adjHistory = Gtk2::Adjustment->new(0, 1, 20, 1, 1, 0) ;
@@ -1240,9 +1254,9 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{buttonClearHistory}->signal_connect('clicked' => sub {
             $self->{options}->history('');
         });
-        $tableFeature->attach($self->{labelHistorysize}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{historysize}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{buttonClearHistory}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{labelHistorysize}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{historysize}, 3, 4, 9, 10, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{buttonClearHistory}, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
 
         $vboxConvenience->pack_start($tableFeature,0,0,0);
 

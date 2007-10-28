@@ -704,7 +704,7 @@ use locale;
         $self->{lendPixbuf} = $self->render_icon('gtk-stop', $size);
 
         # Pixbuf for favourite icon
-        my $favImageFile = $ENV{GCS_SHARE_DIR}.'/overlays/favourite_';
+        my $favImageFile = $ENV{GCS_SHARE_DIR}.'/overlays/star/favourite_';
         $favImageFile .= ($self->{size} < 2) ? 'small'
                        : ($self->{size} < 3) ? 'med'
                        : ($self->{size} < 4) ? 'large'

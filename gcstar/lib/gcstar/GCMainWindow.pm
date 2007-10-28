@@ -1422,6 +1422,7 @@ use Gtk2;
         my $prevImages = $self->getImagesDir;
         my $expandersMode = $self->{options}->expandersMode;
         my $dateFormat = $self->{options}->dateFormat;
+        my $spellCheck = $self->{options}->spellCheck;
 
         $self->{itemsView}->savePreferences($self->{model}->{preferences})
             if $self->{itemsView};
@@ -1459,6 +1460,11 @@ use Gtk2;
            {
                 $self->setItemsList(0, 1);                      # Then we re-create it
            }
+        }
+
+        if ($spellCheck ne $self->{options}->spellCheck)
+        {
+            $self->{panel}->setSpellChecking($self->{options}->spellCheck);
         }
 
     

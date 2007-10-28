@@ -28,6 +28,10 @@
 	* Des mots-clés peuvent être assignés aux éléments. Il est
 	  aussi possible d'en marquer certains comme favoris.
 
+	* Un vérificateur orthographique est disponible pour les champs
+	  texte longs. Il peut être activé ou désactivé dans l'onglet
+	  Options des préférences.
+
 	* Dans la recherche avancée, les champs pour saisir les données
 	  sont changés en fonction de ce qui est attendu. Par exemple
 	  pour les champs qui ont un historique, ceux-ci seront

@@ -46,6 +46,7 @@ use strict;
 
         $self->{expanders} = [];
         $self->{dateFields} = [];
+        $self->{longTextFields} = [];
         $self->{formatted} = [];
         #Stores for each fields the widgets which depends on it
         # (used for formatted and launcher)
@@ -99,6 +100,17 @@ use strict;
         {
             $_->setFormat($format);
             $_->resetChanged;
+        }
+    }
+
+    sub setSpellChecking
+    {
+        my ($self, $activate) = @_;
+        print "Called\n";
+        foreach (@{$self->{longTextFields}})
+        {
+            print "Setting $activate\n";
+            $_->setSpellChecking($activate);
         }
     }
 
@@ -1168,6 +1180,8 @@ use strict;
         elsif ($info->{type} eq 'long text')
         {
             $widget = new GCLongText;
+            $widget->setSpellChecking($self->{parent}->{options}->spellCheck);
+            push @{$self->{longTextFields}}, $widget;
         }
         elsif ($info->{type} eq 'history text')
         {

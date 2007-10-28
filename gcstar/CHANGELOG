@@ -23,6 +23,9 @@
 
 	* Some tags could be assigned to items. It is also possible
 	  to mark some of them as favorites.
+
+	* A spelling checker is available for long text fields. It could
+	  be activated or deactivated in the Features tab of preferences.
 	
 	* In advanced search, the fields for entering values are changed
 	  according to the expected data. As an example, fields will
