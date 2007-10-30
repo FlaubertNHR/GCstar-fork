@@ -1887,13 +1887,15 @@ use locale;
         $previous->{$self->{borrowerField}} = 'none' if $previous->{$self->{borrowerField}} eq '';
         $new->{$self->{borrowerField}} = 'none' if $new->{$self->{borrowerField}} eq '';
         my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
+        my $newDisplayed = $previousDisplayed;
         if ($new->{$self->{titleField}} ne $previous->{$self->{titleField}})
         {
             # Adjust title
             my $newTitle = $self->{parent}->transformTitle($new->{$self->{titleField}});
             $self->{boxes}->[$previousDisplayed]->{info}->{title} = $newTitle;
             $self->{tooltips}->set_tip($self->{boxes}->[$previousDisplayed], $newTitle, '');
-            my ($newDisplayed, $newItemsArrayIdx) = $self->findPlace(undef, $newTitle);
+            my $newItemsArrayIdx;
+            ($newDisplayed, $newItemsArrayIdx) = $self->findPlace(undef, $newTitle);
             # We adjust the index as we'll remove an item
             $newDisplayed-- if $newDisplayed > $previousDisplayed;
             if ($previousDisplayed != $newDisplayed)
@@ -1937,6 +1939,7 @@ use locale;
          || ($previous->{$self->{borrowerField}} ne $new->{$self->{borrowerField}})
          || ($previous->{favourite} ne $new->{favourite}))
         {
+            #$self->restorePrevious;
             my ($image, $borrower, $favourite) = ($new->{$self->{coverField}}, $new->{$self->{borrowerField}}, $new->{favourite});
             my @boxes = @{$self->{boxes}};
             my $displayedImage = GCUtils::getDisplayedImage($image,
@@ -1945,7 +1948,7 @@ use locale;
 
             my $pixbuf = $self->createPixbuf($displayedImage, $borrower, $favourite);
             $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
-            $boxes[$previousDisplayed]->child->set_from_pixbuf($pixbuf);
+            $boxes[$newDisplayed]->child->set_from_pixbuf($pixbuf);
         }
 
         return $idx if ! $self->{filter};
