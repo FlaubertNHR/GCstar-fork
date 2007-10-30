@@ -402,6 +402,7 @@ use Gtk2;
             my @items = $plugin->getItems();
             my $resultsDialog = $self->getDialog('Results');
             $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
+            $resultsDialog->setMultipleSelection(1);
             $resultsDialog->setWithNext($withNext);
             $resultsDialog->setSearchPlugin($plugin);
             $resultsDialog->setList('', @items);

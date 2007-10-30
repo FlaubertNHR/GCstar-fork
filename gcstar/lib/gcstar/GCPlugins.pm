@@ -655,6 +655,13 @@ sub loadAllPlugins
         return $self->{itemsIndexes};
     }
 
+    sub setMultipleSelection
+    {
+        my ($self, $activate) = @_;
+        return if !$self->{results};
+        $self->{results}->get_selection->set_mode ($activate ? 'multiple' : 'single');
+    }
+
     sub setWithNext
     {
         my ($self, $value) = @_;
@@ -698,6 +705,7 @@ sub loadAllPlugins
                                       );
         bless ($self, $class);
 
+        $self->{results} = 0;
         $self->{withExtra} = 0;
         $self->{withNext} = 0;
         $self->{nextButton} = Gtk2::Button->new_from_stock('gtk-go-forward');
@@ -785,7 +793,6 @@ sub loadAllPlugins
         $self->{nbCols} = scalar @{$self->{fields}};
         
         $self->{results} = Gtk2::SimpleList->new(@cols);
-        $self->{results}->get_selection->set_mode ('multiple');
         
         $self->{results}->set_rules_hint(1);
         $self->{results}->set_headers_clickable(1);
