@@ -106,10 +106,8 @@ use strict;
     sub setSpellChecking
     {
         my ($self, $activate) = @_;
-        print "Called\n";
         foreach (@{$self->{longTextFields}})
         {
-            print "Setting $activate\n";
             $_->setSpellChecking($activate);
         }
     }
