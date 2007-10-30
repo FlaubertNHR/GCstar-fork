@@ -144,7 +144,7 @@ use GCImport::GCImportBase;
                     $self->{options}->{parent}->getDialog('Results')->show;
                     if ($self->{options}->{parent}->getDialog('Results')->{validated})
                     {
-                        $plugin->{wantedIdx} = $self->{options}->{parent}->getDialog('Results')->{itemIndex};
+                        $plugin->{wantedIdx} = $self->{options}->{parent}->getDialog('Results')->getItemsIndexes->[0];
                     }
                 }
                 $info = $plugin->getItemInfo;

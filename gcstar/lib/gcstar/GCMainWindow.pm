@@ -149,7 +149,7 @@ use Gtk2;
     sub newItem
     {
 			
-        my ($self, $self2) = @_;
+        my ($self, $self2, $noDisplay) = @_;
         $self = $self2 if $self2;
 
         #$self->{options}->lockPanel(0);
@@ -161,7 +161,7 @@ use Gtk2;
         $self->addItem($info, 1);
         
         $self->displayInWindow(undef, 0, 1)
-            if $self->{panel}->isReadOnly;
+            if $self->{panel}->isReadOnly && !$noDisplay;
     }
 
     sub duplicateItem
@@ -408,8 +408,17 @@ use Gtk2;
             my $next = $resultsDialog->show;
             if ($resultsDialog->{validated})
             {
-                my $idx = $resultsDialog->{itemIndex};
-                $self->getItemInfo($plugin, $idx);
+                my $indexes = $resultsDialog->getItemsIndexes;
+                $self->getItemInfo($plugin, $indexes->[0]);
+                if (scalar(@$indexes) > 1)
+                {
+                    shift @$indexes;
+                    foreach my $idx(@$indexes)
+                    {
+                        $self->newItem(undef, 1);
+                        $self->getItemInfo($plugin, $idx);
+                    }
+                }
             }
             elsif ($next)
             {

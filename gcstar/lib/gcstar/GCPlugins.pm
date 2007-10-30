@@ -629,8 +629,12 @@ sub loadAllPlugins
             if ($code eq 'ok')
             {
                 $self->{validated} = 1;
-                my @idx = $self->{results}->get_selected_indices;
-                $self->{itemIndex} = $self->{items}->[$idx[0]]->{'#'};
+                $self->{itemsIndexes} = [];
+                my @idxs = $self->{results}->get_selected_indices;
+                foreach my $idx(@idxs)
+                {
+                    push @{$self->{itemsIndexes}}, $self->{items}->[$idx]->{'#'};
+                }
             }
             elsif ($code eq 'yes')
             {
@@ -645,10 +649,10 @@ sub loadAllPlugins
         return ($code eq 'no');
     }
 
-    sub getItemIndex
+    sub getItemsIndexes
     {
         my $self = shift;
-        return $self->{itemIndex};
+        return $self->{itemsIndexes};
     }
 
     sub setWithNext
@@ -781,7 +785,7 @@ sub loadAllPlugins
         $self->{nbCols} = scalar @{$self->{fields}};
         
         $self->{results} = Gtk2::SimpleList->new(@cols);
-        
+        $self->{results}->get_selection->set_mode ('multiple');
         
         $self->{results}->set_rules_hint(1);
         $self->{results}->set_headers_clickable(1);
