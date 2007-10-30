@@ -109,11 +109,14 @@ use GCImport::GCImportBase;
 
         my $i = 0;
 
-        $self->{options}->{parent}->getDialog('Results')->setModel($self->{options}->{model}, $self->{model}->{fieldsInfo});
+        my $resultsDialog = $self->{options}->{parent}->getDialog('Results');
+        $resultsDialog->setModel($self->{options}->{model}, $self->{model}->{fieldsInfo});
+        $resultsDialog->setMultipleSelection(0);
         while (<ITEMS>)
         {
             chomp;
-            
+            next if ! $_;
+
             # $_ contains the title to search
             $plugin->{title} = $_;
             $plugin->{type} = 'load';
@@ -138,13 +141,13 @@ use GCImport::GCImportBase;
                 {
                     my $withNext = 0;
                     my @items = $plugin->getItems;
-                    $self->{options}->{parent}->getDialog('Results')->setWithNext(0);
-                    $self->{options}->{parent}->getDialog('Results')->setSearchPlugin($plugin);
-                    $self->{options}->{parent}->getDialog('Results')->setList($_, @items);
-                    $self->{options}->{parent}->getDialog('Results')->show;
-                    if ($self->{options}->{parent}->getDialog('Results')->{validated})
+                    $resultsDialog->setWithNext(0);
+                    $resultsDialog->setSearchPlugin($plugin);
+                    $resultsDialog->setList($_, @items);
+                    $resultsDialog->show;
+                    if ($resultsDialog->{validated})
                     {
-                        $plugin->{wantedIdx} = $self->{options}->{parent}->getDialog('Results')->getItemsIndexes->[0];
+                        $plugin->{wantedIdx} = $resultsDialog->getItemsIndexes->[0];
                     }
                 }
                 $info = $plugin->getItemInfo;
@@ -164,6 +167,14 @@ use GCImport::GCImportBase;
                                   . $self->getLang->{CommentTitle}
                                  . $_
                                  . "\n";
+
+                # Add the default value
+                my $defaultInfo = $self->{options}->{model}->getInitInfo;
+                foreach my $field(keys %$defaultInfo)
+                {
+                    next if exists $info->{$field};
+                    $info->{$field} = $defaultInfo->{$field};
+                }
             }
             
             push @result, $info;
