@@ -698,14 +698,19 @@ use locale;
         $self->{columns} = $columns;
         $self->clearCache;
 
-        my $size = ($self->{size} < 2) ? 'small-toolbar'
-                 : ($self->{size} < 3) ? 'large-toolbar'
-                 :                       'dialog';  
-        $self->{lendPixbuf} = $self->render_icon('gtk-stop', $size);
+        # Pixbuf for lending icon
+        my $lendImageFile = $ENV{GCS_SHARE_DIR}.'/overlays/lend_';
+        $lendImageFile .= ($self->{size} < 1) ? 'verysmall'
+                       : ($self->{size} < 2) ? 'small'
+                       : ($self->{size} < 3) ? 'med'
+                       : ($self->{size} < 4) ? 'large'
+                       :                       'xlarge';  
+        $self->{lendPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($lendImageFile.'.png');
 
         # Pixbuf for favourite icon
         my $favImageFile = $ENV{GCS_SHARE_DIR}.'/overlays/favourite_';
-        $favImageFile .= ($self->{size} < 2) ? 'small'
+        $favImageFile .= ($self->{size} < 1) ? 'verysmall'
+                       : ($self->{size} < 2) ? 'small'
                        : ($self->{size} < 3) ? 'med'
                        : ($self->{size} < 4) ? 'large'
                        :                       'xlarge';  
