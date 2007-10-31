@@ -493,8 +493,9 @@ sub DateTimeFormatStrToTime
     return $str;
 }
 
-our $hasTimeConversion = 1;
+our $hasTimeConversion;
 BEGIN {
+    $hasTimeConversion = 1;
     eval 'use DateTime::Format::Strptime qw/strptime/';
     if (!$@)
     {

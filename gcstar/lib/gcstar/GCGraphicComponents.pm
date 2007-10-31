@@ -288,10 +288,17 @@ use strict;
     }
 }
 
-our $hasSpellChecker = 1;
+our $hasSpellChecker;
 BEGIN {
     eval 'use Gtk2::Spell';
-    $hasSpellChecker = 0 if $@;
+    if ($@)
+    {
+        $hasSpellChecker = 0;
+    }
+    else
+    {
+        $hasSpellChecker = 1;
+    }
 }
 {
     package GCLongText;
