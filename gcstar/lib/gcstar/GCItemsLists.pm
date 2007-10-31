@@ -1162,32 +1162,6 @@ use locale;
                                       'nearest', 255 * $alpha);
                 $pixbuf = $bgPixbuf;
  
-                # Overlay borrower image if required
-                if ($borrower && ($borrower ne 'none'))
-                {
-                   $self->{lendPixbuf}->composite($pixbuf,
-                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width - $offsetX - $overlayPaddingRight - $self->{factor} * 5,
-                                                  $offsetY + $height + $overlayPaddingTop - $self->{lendPixbuf}->get_height - $self->{factor} * 5,
-                                                  $self->{lendPixbuf}->get_width, $self->{lendPixbuf}->get_height,
-                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width - $offsetX - $overlayPaddingRight - $self->{factor} * 5,
-                                                  $offsetY + $height + $overlayPaddingTop - $self->{lendPixbuf}->get_height - $self->{factor} * 5,
-                                                  1, 1, 
-                                                  'nearest', 255);
-                }
-
-                # Overlay favourite image if required
-                if ($favourite)
-                {
-                   $self->{favPixbuf}->composite($pixbuf,
-                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width - $offsetX - $overlayPaddingRight - $self->{factor},
-                                                  $offsetY + $overlayPaddingTop  + $self->{factor},
-                                                  $self->{favPixbuf}->get_width, $self->{favPixbuf}->get_height,
-                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width - $offsetX - $overlayPaddingRight - $self->{factor},
-                                                  $offsetY + $overlayPaddingTop + $self->{factor},
-                                                  1, 1, 
-                                                  'nearest', 255);
-                }
-
         	# Composite overlay picture
                 $self->{overlayPixbuf}->composite($pixbuf,
                                                   $offsetX, $offsetY,
@@ -1197,6 +1171,32 @@ use locale;
                                                   ($width + $overlayPaddingLeft + $overlayPaddingRight) / $self->{overlayPixbuf}->get_width,
                                                   ($height + $overlayPaddingTop + $overlayPaddingBottom) / $self->{overlayPixbuf}->get_height, 
                                                   'nearest', 255 * $alpha);
+
+                # Overlay borrower image if required
+                if ($borrower && ($borrower ne 'none'))
+                {
+                   $self->{lendPixbuf}->composite($pixbuf,
+                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width - $offsetX,
+                                                  $offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom - $self->{lendPixbuf}->get_height,
+                                                  $self->{lendPixbuf}->get_width, $self->{lendPixbuf}->get_height,
+                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width - $offsetX,
+                                                  $offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom - $self->{lendPixbuf}->get_height,
+                                                  1, 1, 
+                                                  'nearest', 255);
+                }
+
+                # Overlay favourite image if required
+                if ($favourite)
+                {
+                   $self->{favPixbuf}->composite($pixbuf,
+                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width - $offsetX,
+                                                  $offsetY,
+                                                  $self->{favPixbuf}->get_width, $self->{favPixbuf}->get_height,
+                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width - $offsetX,
+                                                  $offsetY,
+                                                  1, 1, 
+                                                  'nearest', 255);
+                }
             }
             else
             {
@@ -1215,33 +1215,7 @@ use locale;
                                       'nearest', 255 * $alpha);
                 $pixbuf = $tempPixbuf;
 
-                # Overlay borrower image if required
-                if ($borrower && ($borrower ne 'none'))
-                {
-                   $self->{lendPixbuf}->composite($pixbuf,
-                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width - $overlayPaddingRight - $self->{factor} * 5,
-                                                  $pixbuf->get_height - $self->{lendPixbuf}->get_height - $overlayPaddingBottom - $self->{factor} * 5,
-                                                  $self->{lendPixbuf}->get_width, $self->{lendPixbuf}->get_height,
-                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width - $overlayPaddingRight - $self->{factor} * 5,
-                                                  $pixbuf->get_height - $self->{lendPixbuf}->get_height - $overlayPaddingBottom - $self->{factor} * 5,
-                                                  1, 1, 
-                                                  'nearest', 255);
-                }
-
-                # Overlay favourite image if required
-                if ($favourite)
-                {
-                   $self->{favPixbuf}->composite($pixbuf,
-                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width - $overlayPaddingRight - $self->{factor},
-                                                  $overlayPaddingTop  + $self->{factor},
-                                                  $self->{favPixbuf}->get_width, $self->{favPixbuf}->get_height,
-                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width- $overlayPaddingRight - $self->{factor},
-                                                  $overlayPaddingTop + $self->{factor},
-                                                  1, 1, 
-                                                  'nearest', 255);
-                }
-
-                # And finally, place overlay on top of pixbuf
+                # Place overlay on top of pixbuf
                 $self->{overlayPixbuf}->composite($pixbuf,
                                                   0, 0,
                                                   $width + $overlayPaddingLeft + $overlayPaddingRight,
@@ -1250,6 +1224,33 @@ use locale;
                                                   ($width + $overlayPaddingLeft + $overlayPaddingRight) / $self->{overlayPixbuf}->get_width,
                                                   ($height + $overlayPaddingTop + $overlayPaddingBottom) / $self->{overlayPixbuf}->get_height, 
                                                   'nearest', 255 * $alpha);
+
+                # Overlay borrower image if required
+                if ($borrower && ($borrower ne 'none'))
+                {
+                   $self->{lendPixbuf}->composite($pixbuf,
+                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width,
+                                                  $pixbuf->get_height - $self->{lendPixbuf}->get_height,
+                                                  $self->{lendPixbuf}->get_width, $self->{lendPixbuf}->get_height,
+                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width,
+                                                  $pixbuf->get_height - $self->{lendPixbuf}->get_height,
+                                                  1, 1, 
+                                                  'nearest', 255);
+                }
+
+                # Overlay favourite image if required
+                if ($favourite)
+                {
+                   $self->{favPixbuf}->composite($pixbuf,
+                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width,
+                                                  0,
+                                                  $self->{favPixbuf}->get_width, $self->{favPixbuf}->get_height,
+                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width,
+                                                  0,
+                                                  1, 1, 
+                                                  'nearest', 255);
+                }
+
             }
         }
         else
@@ -1260,11 +1261,11 @@ use locale;
             if ($borrower && ($borrower ne 'none'))
             {
                $self->{lendPixbuf}->composite($pixbuf,
-                                              $width - $self->{lendPixbuf}->get_width - $self->{factor} * 5,
-                                              $height - $self->{lendPixbuf}->get_height - $self->{factor} * 5,
+                                              $width - $self->{lendPixbuf}->get_width - $self->{factor},
+                                              $height - $self->{lendPixbuf}->get_height - $self->{factor},
                                               $self->{lendPixbuf}->get_width, $self->{lendPixbuf}->get_height,
-                                              $width - $self->{lendPixbuf}->get_width - $self->{factor} * 5,
-                                              $height - $self->{lendPixbuf}->get_height - $self->{factor} * 5,
+                                              $width - $self->{lendPixbuf}->get_width - $self->{factor},
+                                              $height - $self->{lendPixbuf}->get_height - $self->{factor},
                                               1, 1, 
                                               'nearest', 255);
             }
