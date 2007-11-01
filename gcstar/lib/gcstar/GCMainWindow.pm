@@ -1420,7 +1420,7 @@ use Gtk2;
     {
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
-
+$self->{menubar}->restoreDefaultAccels;
         my $transform = $self->{options}->transform;
         my $articles = $self->{options}->articles;
         my $formats = $self->{options}->formats;
@@ -2625,7 +2625,6 @@ use Gtk2;
         $self->{toolbar}->setShowFieldsSelection($self->{options}->toolbarPosition <= 1);
 
         $self->checkDisplayed;
-
         $self->checkView;
         $self->checkTransform;
         
@@ -2633,13 +2632,10 @@ use Gtk2;
 
         $splash->setProgress(0.09) if $splash;
 
+        $self->{menubar}->get_settings->set(gtk_can_change_accels => 1);
         Gtk2::AccelMap->load($self->{AccelMapFile});
 
-#        my $settings = Gtk2::Settings->new;
-#        $settings->set_property('gtk-can-change-accels', 1);
-
         $self->{options}->searchStop(0) if ($^O =~ /win32/i);
-
     }
 
     sub setPanel

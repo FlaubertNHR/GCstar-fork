@@ -749,7 +749,6 @@ use strict;
         $self->{menuBookmarks}->append($bto);
         $self->{addBookmark} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksAdd});
         $self->{addBookmark}->set_accel_path('<main>/Bookmarks/Add');
-        $self->{addBookmark}->add_accelerator('activate', $self->{accel}, ord('d'), 'control-mask', 'visible');
         $self->{addBookmark}->signal_connect('activate' , sub {
             $self->{parent}->addBookmark;
         });
@@ -820,7 +819,17 @@ use strict;
         $self->{contextUpdating} = 0;
 
         $self->setSaveActive(0);
+
+        $self->restoreDefaultAccels;
+
+        return $self;
         
+    }
+    
+    sub restoreDefaultAccels
+    {
+        my $self = shift;
+
         Gtk2::AccelMap->foreach(undef, sub {
             my ($path, $key, $modifier, $changed) = @_;
             if ($path =~ m|(gtk-.*?)$|)
@@ -831,7 +840,20 @@ use strict;
                                              $stockItem->{modifier},
                                              1);
             }
+            else
+            {
+                Gtk2::AccelMap->change_entry($path,
+                                             undef,
+                                             [],
+                                             1);
+            }
         });
+
+        Gtk2::AccelMap->change_entry('<main>/Bookmarks/Add',
+                                     ord('d'),
+                                     'control-mask',
+                                     1);
+        
 
         return $self;
     }
