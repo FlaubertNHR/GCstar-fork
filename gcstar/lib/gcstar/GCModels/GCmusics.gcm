@@ -28,6 +28,7 @@ name="GCmusics">
 			</results>
 		</fields>
 
+
 		<overlay>
                         <image>cd.png</image>
 			<paddingLeft>44</paddingLeft>
@@ -35,7 +36,10 @@ name="GCmusics">
 			<paddingTop>15</paddingTop>
 			<paddingBottom>4</paddingBottom>
 		</overlay>
-
+		<values id="favouriteYesno">
+			<value displayed="">0</value>
+			<value displayed="PanelFavourite">1</value>
+		</values>
 	</options>
 
 	<groups>
@@ -218,6 +222,7 @@ name="GCmusics">
 			</item>
 			<item type="expander" title="PanelTags">
 				<item expand="true" for="tags" type="value" />
+				<item type="value" for="favourite" values="favouriteYesno" />
 			</item>
 		</panel>
 	</panels>

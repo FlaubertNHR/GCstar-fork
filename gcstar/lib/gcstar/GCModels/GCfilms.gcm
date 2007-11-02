@@ -33,6 +33,10 @@ name="GCfilms">
 			<paddingBottom>2</paddingBottom>
 		</overlay>
 
+		<values id="favouriteYesno">
+			<value displayed="">0</value>
+			<value displayed="PanelFavourite">1</value>
+		</values>
 		<values id="ages">
 			<value displayed="">0</value>
 			<value displayed="AgeUnrated">1</value>
@@ -536,6 +540,7 @@ name="GCfilms">
 				</item>
 				<item type="expander" title="PanelTags">
 					<item expand="true" for="tags" type="value" />
+					<item type="value" for="favourite" values="favouriteYesno" />
 				</item>
 			</item>
 		</panel>
