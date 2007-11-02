@@ -37,6 +37,8 @@ use locale;
         bless ($self, $class);
         $self->{parent} = $parent;
         $self->{preferences} = $parent->{model}->{preferences};
+        $self->{preferences}->sortOrder(1)
+            if ! $self->{preferences}->exists('sortOrder');
         $self->{count} = 0;
         return $self;
     }
@@ -631,7 +633,10 @@ use locale;
         
         $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
         $self->{skin} = $parent->{options}->listImgSkin;
+        $self->{withReflect} = ($self->{withImage} && ($self->{skin} eq 'Glass' )) ? 1 : 0;
 
+        $self->{preferences}->sortOrder(1)
+            if ! $self->{preferences}->exists('sortOrder');
         $parent->{options}->listImgSize(2) if ! $parent->{options}->exists('listImgSize');
         $self->{size} = $parent->{options}->listImgSize;
 
@@ -658,6 +663,7 @@ use locale;
         $self->{vboxWidth} = $self->{imgWidth} + (10 * $self->{factor});
         $self->{vboxHeight} = $self->{imgHeight} + (10 * $self->{factor});
         $self->{vboxHeight} += (20 * $self->{factor}) if $self->{withImage};
+        $self->{vboxHeight} += (30 * $self->{factor}) if $self->{withReflect};
         $self->{pageCount} = int 5 / $self->{factor};
         
         $self->{scroll} = new Gtk2::ScrolledWindow;
@@ -928,7 +934,6 @@ use locale;
             $self->enhanceAllPictures;
         }
         
-        
         #$self->refresh(1) if $refresh;
         $self->{initializing} = 0;
         return $newIdx;
@@ -938,7 +943,8 @@ use locale;
     {
         my ($self, $displayed) = @_;
         my $currentIdx = $self->{displayedToIdx}->{$displayed};
-        return $currentIdx if $self->{itemsArray}->[$displayed]->{displayed};
+        return $currentIdx if (! exists $self->{itemsArray}->[$displayed])
+                           || ($self->{itemsArray}->[$displayed]->{displayed});
         my $newIdx;
         my $newDisplayed = $displayed + 1;
         while ($newDisplayed < $self->{count} - 1)
@@ -977,6 +983,7 @@ use locale;
             next if ! $_->{displayed};
             $self->addDisplayedItem($_);
         }
+
         # Determine new current displayed
         $self->{current} = $self->{idxToDisplayed}->{$currentIdx};
     }
@@ -1162,7 +1169,7 @@ use locale;
                                       'nearest', 255 * $alpha);
                 $pixbuf = $bgPixbuf;
  
-        	# Composite overlay picture
+                # Composite overlay picture
                 $self->{overlayPixbuf}->composite($pixbuf,
                                                   $offsetX, $offsetY,
                                                   $width + $overlayPaddingLeft + $overlayPaddingRight,
@@ -1283,20 +1290,37 @@ use locale;
                                               'nearest', 255);
             }
 
+            my $reflect;
+            $reflect = $pixbuf->flip(0)
+                if $self->{withReflect};
+
+            my $offsetX = 5 * $self->{factor} + (($boxWidth - $width) / 2);
+            my $offsetY = 15 * $self->{factor} + ($boxHeight - $height);
             if ($self->{withImage})
             {
-                my $offsetX = 5 * $self->{factor} + (($boxWidth - $width) / 2);
-                my $offsetY = 15 * $self->{factor} + ($boxHeight - $height);
                 my $bgPixbuf = $self->{backgroundPixbuf}->copy;
                 $pixbuf->composite($bgPixbuf,
-                                      $offsetX, $offsetY, 
-                                      $width, $height,
-                                      $offsetX, $offsetY,
-                                      1, 1, 
-                                      'nearest', 255);
+                                   $offsetX, $offsetY, 
+                                   $width, $height,
+                                   $offsetX, $offsetY,
+                                   1, 1, 
+                                   'nearest', 255);
                 $pixbuf = $bgPixbuf;
             }
-        }
+
+            if ($self->{withReflect})
+            {
+                $reflect->composite(
+                    $pixbuf,
+                    $offsetX, $height + $offsetY,
+                    $width, $pixbuf->get_height - $height - $offsetY - (10 * $self->{factor}),
+                    $offsetX, $height + $offsetY,
+                    1, 1,
+                    'nearest', 100
+                );
+           }
+      }
+
 
         return $pixbuf;
     }
@@ -1406,6 +1430,7 @@ use locale;
                            gt
                            $refTitle);
                 $itemsIdx++ if ! $cmp;
+                
                 next if !$followingItem->{displayed};
                 last if $cmp;
                 $place++;
@@ -1883,6 +1908,7 @@ use locale;
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
+        my $forceSelect = 0;
         #To ease comparison, do some modifications.
         #empty borrower is equivalent to 'none'.
         $previous->{$self->{borrowerField}} = 'none' if $previous->{$self->{borrowerField}} eq '';
@@ -1950,27 +1976,35 @@ use locale;
             my $pixbuf = $self->createPixbuf($displayedImage, $borrower, $favourite);
             $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
             $boxes[$newDisplayed]->child->set_from_pixbuf($pixbuf);
+            $forceSelect = 1;
         }
 
-        return $idx if ! $self->{filter};
-        # Test visibility
-        my $visible = $self->{filter}->test($new);
-        return $idx if ($visible);
-        $self->{displayedNumber}--;
-        $self->restorePrevious if $wantSelect;
-        my $displayed = $self->{idxToDisplayed}->{$idx};
-        my $itemLine = int $displayed / $self->{columns};
-        $self->{rowContainers}->[$itemLine]->remove(
-            $self->{cache}->[$idx]->{eventBox}
-        );
-        my $info = $self->{boxes}->[$displayed]->{info};
-        splice @{$self->{boxes}}, $displayed, 1;
-        $self->shiftItems($displayed, -1, scalar @{$self->{boxes}});
-        $info->{displayed} = $visible;
-        my $newIdx = $self->getFirstVisibleIdx($displayed);
-        $self->select($newIdx) if $wantSelect;
+        if ($self->{filter})
+        {
+            #return $idx if ! $self->{filter};
+            # Test visibility
+            my $visible = $self->{filter}->test($new);
+            if (! $visible)
+            {
+                #$self->select($idx) if $wantSelect;
+                #return $idx;
+                $self->{displayedNumber}--;
+                $self->restorePrevious if $wantSelect;
+                my $displayed = $self->{idxToDisplayed}->{$idx};
+                my $itemLine = int $displayed / $self->{columns};
+                $self->{rowContainers}->[$itemLine]->remove(
+                                                            $self->{cache}->[$idx]->{eventBox}
+                                                            );
+                my $info = $self->{boxes}->[$displayed]->{info};
+                splice @{$self->{boxes}}, $displayed, 1;
+                $self->shiftItems($displayed, -1, scalar @{$self->{boxes}});
+                $info->{displayed} = $visible;
+                $idx = $self->getFirstVisibleIdx($displayed);
+            }
+        }
+        $self->select($idx, $forceSelect) if $wantSelect;
         
-        return $newIdx;
+        return $idx;
     }
 
     sub showSearch
