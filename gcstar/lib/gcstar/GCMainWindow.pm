@@ -666,7 +666,7 @@ use Gtk2;
                 $info->{$pic} = $previous->{$pic} if $info->{$pic} eq $ignore;
             }
                         
-            $self->{items}->updateCurrent;
+            $self->{items}->updateCurrent(1);
             #$self->{itemsView}->changeCurrent($previous, $info) if ($self->{panel}->{autoUpdate});
             $self->{itemsView}->showCurrent;
         }
