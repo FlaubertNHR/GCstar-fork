@@ -321,6 +321,7 @@ hali83@cec.sy',
         'OptionsSearchStop' => 'السماح بإحباط عملية البحث',
 
         'OptionsAlwaysOriginal' => 'استعمل العنوان الرئيسي كعنوان أصلي إن لم يتم تخصيصه',
+        'OptionsRestoreAccelerators' => 'Restore accelerators',
         'OptionsHistory' => 'حجم المحفوظات',
         'OptionsClearHistory' => 'مسح المحفوظات',
 		'OptionsStyle' => 'مظهرية العرض',

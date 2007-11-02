@@ -651,7 +651,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->smtp($self->{smtp}->get_text);
         $self->{options}->from($self->{from}->get_text);
 
-            $self->{parent}->checkImagesDirectory(1);
+        $self->{parent}->checkImagesDirectory(1);
         $self->{options}->historysize($self->{historysize}->get_value);
         $self->{parent}->{menubar}->{menuHistoryItem}->remove_submenu();
         $self->{parent}->{menubar}->{menuHistory} = Gtk2::Menu->new();
@@ -728,6 +728,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             $self->{hboxMua}->hide_all;
             # Features
             $self->{autoload}->hide_all;
+            $self->{OptionsRestoreAccelerators}->hide_all;
             # History
             $self->{fileHistoryLabel}->hide_all;
             $self->{labelHistorysize}->hide_all;
@@ -1212,7 +1213,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         # Features options
         ###################
         my $vboxConvenience = new Gtk2::VBox(0,0);
-        my $tableFeature = new Gtk2::Table(11, 4, 0);
+        my $tableFeature = new Gtk2::Table(11, 5, 0);
         $tableFeature->set_row_spacings($GCUtils::halfMargin);
         $tableFeature->set_col_spacings($GCUtils::margin);
         $tableFeature->set_border_width($GCUtils::margin);
@@ -1227,11 +1228,18 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{splash}->set_active($options->splash);
         $self->{splash}->set_active(1) if (! $options->exists('splash'));
         $self->{spellCheck} = 0;
+        my $restoreAccelOffset = 0;
         if ($GCGraphicComponents::hasSpellChecker)
         {
             $self->{spellCheck} = new Gtk2::CheckButton($parent->{lang}->{OptionsSpellCheck});
             $self->{spellCheck}->set_active($options->spellCheck);
+            $restoreAccelOffset = 1;
         }
+        $self->{OptionsRestoreAccelerators} = new Gtk2::Button($parent->{lang}->{OptionsRestoreAccelerators});
+        $self->{OptionsRestoreAccelerators}->signal_connect('clicked' => sub {
+            $self->{parent}->{menubar}->restoreDefaultAccels;
+        });
+
 
         my $conveniencesLabel = new GCHeaderLabel($parent->{lang}->{OptionsFeaturesConveniencesGroup});
         $tableFeature->attach($conveniencesLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
@@ -1241,11 +1249,14 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tableFeature->attach($self->{autoload}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
         $tableFeature->attach($self->{spellCheck}, 2, 4, 5, 6, 'fill', 'fill', 0, 0)
             if $self->{spellCheck};
+        $tableFeature->attach($self->{OptionsRestoreAccelerators}, 2, 3,
+                              5 + $restoreAccelOffset, 6 + $restoreAccelOffset,
+                             'fill', 'fill', 0, 0);
 
         my $fileHistoryLabelText = $parent->{lang}->{MenuHistory};
         $fileHistoryLabelText =~ s/_//g;
         $self->{fileHistoryLabel} = new GCHeaderLabel($fileHistoryLabelText);
-        $tableFeature->attach($self->{fileHistoryLabel}, 0, 4, 8, 9, 'fill', 'fill', 0, 0);        
+        $tableFeature->attach($self->{fileHistoryLabel}, 0, 4, 9, 10, 'fill', 'fill', 0, 0);        
 
         $self->{labelHistorysize} = new GCLabel($parent->{lang}->{OptionsHistory});
         my $adjHistory = Gtk2::Adjustment->new(0, 1, 20, 1, 1, 0) ;
@@ -1254,9 +1265,9 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{buttonClearHistory}->signal_connect('clicked' => sub {
             $self->{options}->history('');
         });
-        $tableFeature->attach($self->{labelHistorysize}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{historysize}, 3, 4, 9, 10, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{buttonClearHistory}, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{labelHistorysize}, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{historysize}, 3, 4, 10, 11, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{buttonClearHistory}, 2, 3, 11, 12, 'fill', 'fill', 0, 0);
 
         $vboxConvenience->pack_start($tableFeature,0,0,0);
 
