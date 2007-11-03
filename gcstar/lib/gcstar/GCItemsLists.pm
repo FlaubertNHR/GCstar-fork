@@ -1614,7 +1614,6 @@ use locale;
         
         if (defined($place))
         {
-            #my $idx = $self->{displayedToIdx}->{$place};
             # Get the row and col where it should be inserted
             my $itemLine = int $place / $self->{columns};
             my $itemCol = $place % $self->{columns};
@@ -1624,7 +1623,7 @@ use locale;
             $eventBox->show_all;
             $self->shiftItems($place, 1);
             splice @{$self->{boxes}}, $place, 0, $eventBox;
-            
+            $self->initConversionTables;            
         }
         else
         {
@@ -1725,17 +1724,20 @@ use locale;
                     }
                 }
             }
-            # We reinitialize conversion tables
-            # For forward, item not inserted yet
-            if ($alreadyChanged || ($newDisplayed != $place))
-            {
-                $self->{displayedToIdx}->{$newDisplayed + $shifting} = $_->{idx};
-                $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed + $shifting;
-                # Update the information in the graphical component itself
-                $self->{boxes}->[$newDisplayed + (($direction > 0) ? 0 : $shifting)]->{idx} = $_->{idx}
-                    if !defined $maxPlace;
-            }
             $newDisplayed++;
+        }
+    }
+    
+    sub initConversionTables
+    {
+        my $self = shift;
+        my $displayed = 0;
+        foreach (@{$self->{boxes}})
+        {
+            $self->{displayedToIdx}->{$displayed} = $_->{info}->{idx};
+            $self->{idxToDisplayed}->{$_->{info}->{idx}} = $displayed;
+            $_->{idx} = $_->{info}->{idx};
+            $displayed++;
         }
     }
     
@@ -1763,6 +1765,7 @@ use locale;
         splice @{$self->{boxes}}, $self->{idxToDisplayed}->{$idx}, 1;
 
         $self->shiftItems($displayed, -1);
+        $self->initConversionTables;
 
         splice @{$self->{itemsArray}}, $itemsArrayIdx, 1;
         my $next = $self->{displayedToIdx}->{$displayed};
@@ -1948,11 +1951,11 @@ use locale;
                 $self->{rowContainers}->[$itemNewLine]->reorder_child($box, $itemNewCol);
 
                 $self->shiftItems($origin, $direction, $limit);
-                $self->{idxToDisplayed}->{$idx} = $newDisplayed;
-                $self->{displayedToIdx}->{$newDisplayed} = $idx;
                 my $item = splice @{$self->{itemsArray}}, $previousItemsArrayIdx, 1;
+                $newItemsArrayIdx-- if $previousItemsArrayIdx < $newItemsArrayIdx;
                 splice @{$self->{itemsArray}}, $newItemsArrayIdx, 0, $item;
                 splice @{$self->{boxes}}, $newDisplayed, 0, $box;
+                $self->initConversionTables;
             }
         }
 
@@ -1960,7 +1963,6 @@ use locale;
          || ($previous->{$self->{borrowerField}} ne $new->{$self->{borrowerField}})
          || ($previous->{favourite} ne $new->{favourite}))
         {
-            #$self->restorePrevious;
             my ($image, $borrower, $favourite) = ($new->{$self->{coverField}}, $new->{$self->{borrowerField}}, $new->{favourite});
             my @boxes = @{$self->{boxes}};
             my $displayedImage = GCUtils::getDisplayedImage($image,
@@ -1988,6 +1990,7 @@ use locale;
                 my $info = $self->{boxes}->[$newDisplayed]->{info};
                 splice @{$self->{boxes}}, $newDisplayed, 1;
                 $self->shiftItems($newDisplayed, -1, scalar @{$self->{boxes}});
+                $self->initConversionTables;
                 $info->{displayed} = $visible;
                 $idx = $self->getFirstVisibleIdx($newDisplayed);
             }
@@ -2045,7 +2048,6 @@ use locale;
                     last;
                 }
             }
-            #$newDisplayed++;
         }
         else
         {
