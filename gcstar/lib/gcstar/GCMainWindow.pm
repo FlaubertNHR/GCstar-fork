@@ -164,6 +164,13 @@ use Gtk2;
             if $self->{panel}->isReadOnly && !$noDisplay;
     }
 
+    sub selectAll
+    {
+        my $self = shift;
+        
+        $self->{itemsView}->selectAll;
+    }
+
     sub duplicateItem
     {
 			
@@ -2218,6 +2225,12 @@ $self->{menubar}->restoreDefaultAccels;
             $self->duplicateItem;
         });
         $self->{context}->append($itemDuplicate);
+
+        my $selectAllItem = Gtk2::ImageMenuItem->new_from_stock('gtk-select-all',undef);
+        $selectAllItem->signal_connect("activate" , sub {
+            $self->selectAll;
+        });
+        $self->{context}->append($selectAllItem);
 
         my $itemDelete = Gtk2::ImageMenuItem->new_from_stock('gtk-delete',undef);
         $itemDelete->signal_connect("activate" , sub {

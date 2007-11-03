@@ -605,6 +605,13 @@ use strict;
         });
         $self->{menuEdit}->append($duplicateItem);
 
+        my $selectAllItem = Gtk2::ImageMenuItem->new_from_stock('gtk-select-all');
+        $selectAllItem->set_accel_path('<main>/Edit/gtk-select-all');
+        $selectAllItem->signal_connect('activate' , sub {
+            $self->{parent}->selectAll;
+        });
+        $self->{menuEdit}->append($selectAllItem);
+
         my $deleteCurrentItem = Gtk2::ImageMenuItem->new_from_stock('gtk-delete');
         $deleteCurrentItem->set_accel_path('<main>/Edit/gtk-delete');
         $deleteCurrentItem->signal_connect('activate' , sub {

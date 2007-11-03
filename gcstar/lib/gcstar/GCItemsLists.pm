@@ -82,7 +82,14 @@ use locale;
             return 0;
         });
     }
-    
+
+    sub selectAll
+    {
+        my $self = shift;
+
+        $self->{list}->get_selection->select_all;
+    }
+
     sub selectIter
     {
         my ($self, $iter, $deactivateUpdate) = @_;
@@ -1836,12 +1843,24 @@ use locale;
         $self->{previousPixbufs} = {};
     }
 
+    sub selectAll
+    {
+        my $self = shift;
+
+        $self->restorePrevious;
+        $self->select($self->{displayedToIdx}->{0}, 1, 0);
+        foreach my $displayed(1..scalar(@{$self->{boxes}}) - 1)
+        {
+            $self->select($self->{displayedToIdx}->{$displayed}, 0, 1);
+        }
+        $self->{parent}->display(keys %{$self->{selectedIndexes}});
+    }
+
     sub select
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
-
         my @boxes = @{$self->{boxes}};
         return $displayed if ! scalar(@boxes);
         my $alreadySelected = $boxes[$displayed]->{selected};
