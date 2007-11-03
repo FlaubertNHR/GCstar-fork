@@ -640,7 +640,7 @@ use locale;
         
         $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
         $self->{skin} = $parent->{options}->listImgSkin;
-        $self->{withReflect} = ($self->{withImage} && ($self->{skin} eq 'Glass' )) ? 1 : 0;
+        $self->{withReflect} = ($self->{withImage} && ($self->{skin} =~ /Glass/ )) ? 1 : 0;
 
         $self->{preferences}->sortOrder(1)
             if ! $self->{preferences}->exists('sortOrder');
@@ -1162,14 +1162,20 @@ use locale;
                 my $offsetY = 15 * $self->{factor} + ($boxHeight - ($height + $overlayPaddingTop + $overlayPaddingBottom));
                 my $bgPixbuf = $self->{backgroundPixbuf}->copy;
 
-                # Composite background
-                $pixbuf->composite($bgPixbuf,
+                # Make an empty pixbuf to work within
+                my $tempPixbuf =Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
+                                                $self->{backgroundPixbuf}->get_width,
+                                                $self->{backgroundPixbuf}->get_height);
+                $tempPixbuf->fill(0x00000000);
+
+                # Place cover in pixbuf
+                $pixbuf->composite($tempPixbuf,
                                       $offsetX + $overlayPaddingLeft, $offsetY + $overlayPaddingTop, 
                                       $width , $height,
                                       $offsetX + $overlayPaddingLeft, $offsetY + $overlayPaddingTop, 
                                       1, 1, 
                                       'nearest', 255 * $alpha);
-                $pixbuf = $bgPixbuf;
+                $pixbuf = $tempPixbuf;
  
                 # Composite overlay picture
                 $self->{overlayPixbuf}->composite($pixbuf,
@@ -1206,6 +1212,33 @@ use locale;
                                                   1, 1, 
                                                   'nearest', 255);
                 }
+
+                # Create and apply reflection if required
+                if ($self->{withReflect})
+                {
+                    my $reflect;
+                    $reflect = $pixbuf->flip(0);
+                    $reflect->composite(
+                        $pixbuf,
+                        0, 2 * ($offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom) - $pixbuf->get_height,
+                        $pixbuf->get_width,
+                        2 * ($pixbuf->get_height - $height - $offsetY - $overlayPaddingTop - $overlayPaddingBottom) - (10 * $self->{factor}),
+                        0, 2 * ($offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom) - $pixbuf->get_height,
+                        1, 1,
+                        'nearest', 100
+                    );
+                }
+
+                # Heft created pixbuf onto background
+                my $bgPixbuf = $self->{backgroundPixbuf}->copy;
+                $pixbuf->composite($bgPixbuf,
+                                      0,0,
+                                      $pixbuf->get_width , $pixbuf->get_height,
+                                      0,0,
+                                      1, 1, 
+                                      'nearest', 255);
+                $pixbuf = $bgPixbuf;
+
             }
             else
             {
