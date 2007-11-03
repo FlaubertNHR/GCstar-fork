@@ -942,26 +942,20 @@ use locale;
     sub getFirstVisibleIdx
     {
         my ($self, $displayed) = @_;
-        my $currentIdx = $self->{displayedToIdx}->{$displayed};
-        return $currentIdx if (! exists $self->{itemsArray}->[$displayed])
-                           || ($self->{itemsArray}->[$displayed]->{displayed});
-        my $newIdx;
+        my $currentIdx = $self->{boxes}->[$displayed]->{info}->{idx};
+        my $info =  $self->{boxes}->[$displayed]->{info};
+
+        return $currentIdx if (! exists $self->{boxes}->[$displayed])
+                           || ($self->{boxes}->[$displayed]->{info}->{displayed});
+
         my $newDisplayed = $displayed + 1;
-        while ($newDisplayed < $self->{count} - 1)
+        if ($newDisplayed >= (scalar (@{$self->{boxes}})))
         {
-            $newIdx = $self->{displayedToIdx}->{$newDisplayed};
-            return $newIdx if $self->{itemsArray}->[$newDisplayed]->{displayed};
-            $newDisplayed++;
+            # Found none after, look before
+            $newDisplayed = $displayed - 1;
+            return -1 if $newDisplayed < 0;
         }
-        # Found none after, look before
-        $newDisplayed = $displayed - 1;
-        while ($newDisplayed > 0)
-        {
-            $newIdx = $self->{displayedToIdx}->{$newDisplayed};
-            return $newIdx if $self->{itemsArray}->[$newDisplayed]->{displayed};
-            $newDisplayed--;
-        }
-        return -1;
+        return $self->{boxes}->[$newDisplayed]->{info}->{idx};
     }
 
     sub refresh
@@ -1668,13 +1662,15 @@ use locale;
         my $idx = $self->{displayedToIdx}->{$place};
         my $itemLine = int $place / $self->{columns};
         my $itemCol = $place % $self->{columns};
+        # Did we already remove or add the item ?
+        my $alreadyChanged = ($direction < 0) || (defined $maxPlace);
         # Useful to always have the same comparison a few lines below
         # Should be >= for $direction == 1
         # This difference is because we didn't added it yet while it has
         # already been removed in the other direction
-        $itemCol-- if ($direction > 0); # && (! defined $maxPlace);
+        $itemCol-- if ! $alreadyChanged;
         # Same here
-        $idx-- if $direction < 0;
+        $idx-- if $alreadyChanged;
         my $newDisplayed = 0;
         my $currentLine = 0;
         my $currentCol;
@@ -1731,7 +1727,7 @@ use locale;
             }
             # We reinitialize conversion tables
             # For forward, item not inserted yet
-            if (($direction > 0) || ($newDisplayed != $place))
+            if ($alreadyChanged || ($newDisplayed != $place))
             {
                 $self->{displayedToIdx}->{$newDisplayed + $shifting} = $_->{idx};
                 $self->{idxToDisplayed}->{$_->{idx}} = $newDisplayed + $shifting;
@@ -1839,7 +1835,6 @@ use locale;
     sub select
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
-        
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
 
@@ -1873,7 +1868,6 @@ use locale;
         $self->clearPrevious unless $keepPrevious;
         $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
-
         $boxes[$displayed]->child->set_from_pixbuf($pixbuf);
         $boxes[$displayed]->{selected} = 1;
         $self->grab_focus;
@@ -1981,29 +1975,24 @@ use locale;
 
         if ($self->{filter})
         {
-            #return $idx if ! $self->{filter};
             # Test visibility
             my $visible = $self->{filter}->test($new);
             if (! $visible)
             {
-                #$self->select($idx) if $wantSelect;
-                #return $idx;
                 $self->{displayedNumber}--;
                 $self->restorePrevious if $wantSelect;
-                my $displayed = $self->{idxToDisplayed}->{$idx};
-                my $itemLine = int $displayed / $self->{columns};
+                my $itemLine = int $newDisplayed / $self->{columns};
                 $self->{rowContainers}->[$itemLine]->remove(
                                                             $self->{cache}->[$idx]->{eventBox}
                                                             );
-                my $info = $self->{boxes}->[$displayed]->{info};
-                splice @{$self->{boxes}}, $displayed, 1;
-                $self->shiftItems($displayed, -1, scalar @{$self->{boxes}});
+                my $info = $self->{boxes}->[$newDisplayed]->{info};
+                splice @{$self->{boxes}}, $newDisplayed, 1;
+                $self->shiftItems($newDisplayed, -1, scalar @{$self->{boxes}});
                 $info->{displayed} = $visible;
-                $idx = $self->getFirstVisibleIdx($displayed);
+                $idx = $self->getFirstVisibleIdx($newDisplayed);
             }
         }
         $self->select($idx, $forceSelect) if $wantSelect;
-        
         return $idx;
     }
 
