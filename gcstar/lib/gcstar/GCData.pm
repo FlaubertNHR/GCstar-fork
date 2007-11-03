@@ -52,6 +52,7 @@ use strict;
         $self->{currentItem} = -1;
         $self->{hasBeenDeleted} = 0;
         $self->{block} = 0;
+        $self->{previousFile} = 0;
         #$self->{filterSearch} = new GCFilterSearch;
 
         bless ($self, $class);
@@ -575,6 +576,13 @@ use strict;
         $self->{oldImagesDirectory}->{$prev} = 1;
     }
 
+    sub setPreviousFile
+    {
+        my ($self, $prev) = @_;
+        
+        $self->{previousFile} = $prev;
+    }
+
     sub queryReplace
     {
         my ($self, $field, $old, $new) = @_;
@@ -722,17 +730,17 @@ use strict;
     sub movePictures
     {
         my ($self) = @_;
-        
         eval {
             mkpath $self->{newImagesDirectory};
             my $file;
+            my $dataFile = $self->{previousFile} ? $self->{previousFile}  : $self->{options}->file;
             foreach (@{$self->getItemsList})
             {
                 foreach my $pic(@{$self->{model}->{fieldsImage}})
                 {
                     $file = GCUtils::getDisplayedImage($_->{$pic},
                                                        '',
-                                                       $self->{options}->file);
+                                                       $dataFile);
                     # Not moving picture if it is not in the previous directory
                     next if !$file;
                     next if ! exists $self->{oldImagesDirectory}->{Cwd::realpath(dirname($file))};
@@ -754,6 +762,7 @@ use strict;
                 }
             }
         };
+        $self->{previousFile} = 0;
         return $@ if $@;
         $self->displayCurrent;
         $self->{newImagesDirectory} = undef;

@@ -898,7 +898,7 @@ use Gtk2;
         my $fileDialog = new GCFileChooserDialog($self->{lang}->{SaveList}, $self, 'save', 1, 1);
         $fileDialog->set_pattern_filter(['GCstar (.gcs)', '*.gcs']);
         $fileDialog->set_filename($self->{options}->file);
-            
+
         while (1)
         {
             my $response = $fileDialog->run;
@@ -910,10 +910,13 @@ use Gtk2;
                 $self->setFile($filename);
                 # We re-generate it because it could have changed with new file name
                 my $newImages = $self->getImagesDir;
-                if ($prevImages ne $newImages)
+                if (($prevImages ne $newImages) || ($previousFile && ($previousFile ne $filename)))
                 {
-                    # The last 1 means we want copy, not move
-                    $self->{items}->setNewImagesDirectory($newImages, $prevImages, 1);
+                    # The last parameter is for copy. When saving a new file, we move.
+                    $self->{items}->setNewImagesDirectory($newImages, $prevImages,
+                                                          $previousFile ? 1 : 0);
+                    $self->{items}->setPreviousFile($previousFile)
+                        if ($previousFile ne $filename);
                 }
                 if ($self->saveList)
                 {

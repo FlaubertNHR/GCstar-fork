@@ -996,7 +996,8 @@ use locale;
         {
             foreach (@{$self->{cache}})
             {
-                $_->{eventBox}->destroy;
+                $_->{eventBox}->destroy
+                    if $_->{eventBox};
             }
         }
         
