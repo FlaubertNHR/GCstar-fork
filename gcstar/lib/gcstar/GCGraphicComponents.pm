@@ -2564,7 +2564,6 @@ BEGIN {
         my $self  = $class->SUPER::new($label);
 
         bless ($self, $class);
-print "BG : $bgColor\n";
         $self->{label} = new GCColorLabel($bgColor);
         $self->set_label_widget($self->{label});
         $self->{fgStyle} = $fgStyle;
