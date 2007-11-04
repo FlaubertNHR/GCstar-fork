@@ -216,6 +216,7 @@ use GCDialogs;
         my %options;
         my $option;
         my $row = 0;
+        my @widgetSignals;
         foreach $option (@optionsList)
         {
             my $label = $module->getLang->{$option->{label}};
@@ -282,8 +283,11 @@ use GCDialogs;
                         push @valuesList, $item;
                     }
                     $widget->setValues(\@valuesList);
-                    $widget->signal_connect('changed' => $option->{changedCallback}, [$self,$widget])
-                        if $option->{changedCallback};
+                    if ($option->{changedCallback})
+                    {
+                        $widget->signal_connect('changed' => $option->{changedCallback}, [$self,$widget]);
+                        push @widgetSignals, [$widget, 'changed'];
+                    }
                 }
                 if ($option->{buttonLabel})
                 {
@@ -357,6 +361,11 @@ use GCDialogs;
         $self->{nbOptions} = $row;
         $self->{options} = \%options;
         $self->{optionsFrame}->show_all;
+        foreach my $pair(@widgetSignals)
+        {
+            $pair->[0]->signal_emit($pair->[1])
+        }
+        
     }
     
     sub getOptions
