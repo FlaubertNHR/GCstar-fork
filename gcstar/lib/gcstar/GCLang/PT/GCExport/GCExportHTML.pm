@@ -30,6 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
+        'ModelNotFound' => 'Invalid template file',
         'UseFile' => 'Use file specified below',
         'TemplateExternalFile' => 'Template file',
         'WithJS' => 'Usar Javascript',
