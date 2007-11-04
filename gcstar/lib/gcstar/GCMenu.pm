@@ -544,8 +544,9 @@ use strict;
                 
         my $importItem = Gtk2::ImageMenuItem->new_from_stock('gtk-convert');
         $importItem->set_accel_path('<main>/File/gtk-convert');
-        $self->{menuImport} = Gtk2::Menu->new();
-       
+        $self->{menuImport} = Gtk2::Menu->new;
+        $self->{menuImport}->set_accel_path('<main>/Import');
+        $self->{menuImport}->set_accel_group($self->{accel});       
         foreach my $importer(@GCImport::importersArray)
         {
             $importer->setLangName($parent->{options}->lang);
@@ -559,7 +560,9 @@ use strict;
         $self->{menuFile}->append($importItem);        
 
         my $exportItem = Gtk2::ImageMenuItem->new_from_stock('gtk-revert-to-saved');
-        $self->{menuExport} = Gtk2::Menu->new();
+        $self->{menuExport} = Gtk2::Menu->new;
+        $self->{menuExport}->set_accel_path('<main>/Export');
+        $self->{menuExport}->set_accel_group($self->{accel});
         $self->{exporters} = {};
         foreach my $exporter(@GCExport::exportersArray)
         {
