@@ -23,6 +23,7 @@ package GCPlugins::GCboardgames::GCboardgamegeek;
 ###################################################
 
 use strict;
+use utf8;
 
 use GCPlugins::GCboardgames::GCboardgamesCommon;
 
@@ -423,6 +424,8 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         
         $html =~ s/"&#34;/'"/g;
         $html =~ s/&#34;"/"'/g;
+        $html =~ s//'/g;
+        $html =~ s//.../g;
         $html =~ s|</a></b><br>|</a><br>|;
              
         return $html;
