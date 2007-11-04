@@ -8,8 +8,17 @@
 	* It is possible to add an overlay picture in image mode
 	  to make them look better.
 
+	* New skin has been added to image mode when using a
+	  background picture: Glass and DarkGlass. They add
+	  some reflection under the pictures.
+
 	* For movies collections, the list of actors is now a real
 	  list. A role can be attached to each actor.
+
+	* It is possible to select many items after searching on
+	  websites. All of them will be added to current collection.
+	  Information for the first one will be fetched in current
+	  item.
 
 	* New plugin to fetch information from websites:
 		Board games:
@@ -26,7 +35,11 @@
 
 	* A spelling checker is available for long text fields. It could
 	  be activated or deactivated in the Features tab of preferences.
-	
+
+	* User may change the accelerators associated to items in menus.
+	  The menu should be highlighted, and then the keys to use should
+	  be pressed.
+
 	* In advanced search, the fields for entering values are changed
 	  according to the expected data. As an example, fields will
 	  have their histories when one exists.
@@ -41,6 +54,8 @@
 
 	* When using advanced searches, users could select to search in
 	  all of the fields for given text.
+
+	* A new skin has been added to read-only panels: Dark.
 
 	* Some fields could be ignored when importing from a CSV file.
 

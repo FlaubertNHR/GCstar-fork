@@ -10,9 +10,18 @@
 	* Il est possible d'ajouter un effet en surimpression en
 	  mode image pour obtenir un meilleur aspect.
 
+	* Nouveaux thèmes pour le mode image lors de l'utilisation
+	  d'une image de fond: Glass et DarkGlass. Ils ajoutent
+	  un reflet sous l'image.
+
 	* Pour les collections de films, la liste d'acteurs est à
 	  présent une vraie liste. Un rôle peut aussi être associé
 	  à chaque acteur.
+
+	* Il est possible de choisir plusieurs éléments dans les
+	  résultats d'une recherche Internet. Tous seront ajoutés
+	  à la collection courante. Les informations du premier
+	  seront ajoutées à l'élément courant.
 
 	* Nouveaux modules pour récupérer des informations depuis des
 	  sites web :
@@ -32,6 +41,10 @@
 	  texte longs. Il peut être activé ou désactivé dans l'onglet
 	  Options des préférences.
 
+	* Les utilisateurs peuvent changer les raccourcis associés aux
+	  éléments dans les menus. Le menu doit être mis en surbrillance.
+	  Il faut ensuite presser la combinaison de touches à utiliser.
+
 	* Dans la recherche avancée, les champs pour saisir les données
 	  sont changés en fonction de ce qui est attendu. Par exemple
 	  pour les champs qui ont un historique, ceux-ci seront
@@ -47,6 +60,9 @@
 
 	* Lors d'une recherche avancée, il est possible de choisir de
 	  faire une recherche sur tous les champs.
+
+	* Un nouveau thème a été ajouté aux panneaux en lecture seule :
+	  Dark.
 
 	* Des champs peuvent être ignorés lors d'une importation depuis
 	  un fichier CSV.
