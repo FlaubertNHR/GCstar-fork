@@ -2093,7 +2093,7 @@ use locale;
             {
                 $current = $self->{idxToDisplayed}->{$self->{itemsArray}->[$self->{current}]->{idx}};            
             }
-            foreach(@{$self->{itemsArray}}[$current..$self->{count}])
+            foreach(@{$self->{itemsArray}}[$current..$self->{count} - 1])
             {
                 next if !$_->{displayed};
                 if ($_->{title} gt $query)
@@ -2109,7 +2109,7 @@ use locale;
 #            {
 #                $current = $self->{idxToDisplayed}->{$self->{itemsArray}->[$self->{current}]->{idx}};            
 #            }
-            foreach(@{$self->{itemsArray}}[$current..$self->{count}])
+            foreach(@{$self->{itemsArray}}[$current..$self->{count} - 1])
             {
                 next if !$_->{displayed};
                 if (($_->{title} =~ m/^\Q$query\E/i) || ($_->{title} lt $query))
