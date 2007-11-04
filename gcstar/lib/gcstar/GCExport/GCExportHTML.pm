@@ -174,6 +174,7 @@ use GCExport::GCExportBase;
     {
         my ($self, $data) = @_;
         my ($parent, $list) = @{$data};
+        return if ! $parent->{options}->{modelFile};
         $parent->{options}->{modelFile}->set_sensitive($list->getValue eq 'UseFile');
     }
 
@@ -300,7 +301,8 @@ use GCExport::GCExportBase;
     sub preProcess
     {
         my $self =  shift;
-	
+
+        $self->{errors} = 0;
         $self->setModelsDir;
         my $template = $self->{options}->{template};
         my $file;
@@ -308,6 +310,11 @@ use GCExport::GCExportBase;
         if ($template eq 'UseFile')
         {
             $file = $self->{options}->{modelFile};
+            if ( ! -e $file)
+            {
+                $self->{errors} = $self->getLang->{ModelNotFound};
+                return 0;
+            }
         }
         else
         {
@@ -378,6 +385,7 @@ use GCExport::GCExportBase;
         $self->{item} = $2;
         $self->{footer} = $3;
         $self->{post} = $4;
+        return 1;
 	}
 
     sub getHeader
@@ -498,6 +506,11 @@ use GCExport::GCExportBase;
     sub getEndInfo
     {
         my $self = shift;
+        
+        if ($self->{errors})
+        {
+            return ($self->{errors}, 'error');
+        }
         
         my $message = '';
         
