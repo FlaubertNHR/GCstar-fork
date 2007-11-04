@@ -170,6 +170,7 @@ use GCExport::GCExportBase;
         $self->{header} = $1;
         $self->{item} = $2;
         $self->{footer} = $3;
+        return 1;
     }
 
     sub getHeader

@@ -231,7 +231,10 @@ use GCExportImport;
                                     .basename($self->{options}->{defaultImage});
        }
 
-        $self->preProcess;
+        if (! $self->preProcess)
+        {
+            return $self->getEndInfo;
+        }
 
         my @tmpArray = @{$options->{items}};
         if ($self->wantsSort)

@@ -94,6 +94,7 @@ use GCExport::GCExportBase;
         my $self =  shift;
         
         $self->{imagesInfos} = {};
+        return 1;
     }
 
     sub getHeader

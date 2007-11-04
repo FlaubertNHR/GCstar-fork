@@ -94,6 +94,7 @@ use GCExport::GCExportBase;
     sub preProcess
     {
         my $self =  shift;
+        return 1;
     }
 
     sub getHeader
