@@ -1924,6 +1924,7 @@ use locale;
         $self->clearPrevious unless $keepPrevious;
         $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
+        $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, 0xffffff, 0xffffff);
         $boxes[$displayed]->child->set_from_pixbuf($pixbuf);
         $boxes[$displayed]->{selected} = 1;
         $self->grab_focus;
