@@ -22,3 +22,8 @@ labelStyle = "weight='bold'"
 fieldBg = "#778899"
 fieldColor = "#ffffff"
 fieldStyle = ""
+
+expanderBg = "#ffffff"
+expanderColor = "#000000"
+expanderArrow = "#1c86ee"
+expanderPrelight = "#eeeeee"

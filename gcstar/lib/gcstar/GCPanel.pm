@@ -315,6 +315,13 @@ use strict;
         $widget->set_alignment(0, 0.5);
         return $widget;
     }
+
+    sub createExpander
+    {
+        my ($self, $label) = @_;
+
+        return new GCExpander($label);
+    }
     
     sub formatLabel
     {
@@ -607,7 +614,8 @@ use strict;
             }
             elsif ($_->{type} eq 'expander')
             {
-                $widget = new GCExpander($self->{model}->getDisplayedText($_->{title}));
+                #$widget = new GCExpander($self->{model}->getDisplayedText($_->{title}));
+                $widget = $self->createExpander($self->{model}->getDisplayedText($_->{title}));
                 $widget->setMode($self->{parent}->{options}->expandersMode);
                 $widget->{originalLabel} = $self->{model}->getDisplayedText($_->{title});
                 $widget->{collapsedTemplate} = $_->{collapsed};
@@ -621,6 +629,7 @@ use strict;
                 $box->set_border_width($self->{halfMargin});
                 $widget->add($box);
                 $isContainer = 1;
+                $_->{style} = 'expander' if !exists $_->{style};
             }
             
             if (exists $_->{border})
@@ -712,7 +721,7 @@ use strict;
             m/^(.*?)\s*=\s*(.*)$/;
             my $item = $1;
             (my $value = $2) =~ s/^"(.*?)"$/$1/;
-            $item =~ /(.*?)(Bg|Color|Style|Justify)/;
+            $item =~ /(.*?)(Bg|Color|Style|Justify|Arrow|Prelight)/;
             my $comp = $1;
             my $style = lc $2;
             $self->{styles}->{$comp}->{$style} = $value;
@@ -782,6 +791,15 @@ use strict;
         return $widget;
     }
     
+    sub createExpander
+    {
+        my ($self, $label) = @_;
+
+        return new GCColorExpander($label,
+                                   $self->{styles}->{expander}->{bgColor},
+                                   $self->{styles}->{expander}->{style});
+    }
+
     sub setWidgetStyle
     {
         my ($self, $widget, $name, $style) = @_;
@@ -795,6 +813,25 @@ use strict;
         {
             my $justify = $self->{styles}->{$style}->{justify};
             $widget->set_justify($justify) if $justify;
+        }
+        
+        if ($widget->isa('GCColorExpander'))
+        {
+            my $arrowColor = Gtk2::Gdk::Color->parse($self->{styles}->{expander}->{arrow});
+            my $prelightColor;
+            if (exists $self->{styles}->{expander}->{prelight})
+            {
+                $prelightColor = Gtk2::Gdk::Color->parse($self->{styles}->{expander}->{prelight});
+            }
+            else
+            {
+                $prelightColor = $self->{styles}->{expander}->{bgColor};
+            }
+            
+            $widget->modify_bg('prelight', $prelightColor);
+            $widget->get_label_widget->modify_bg('prelight', $prelightColor);
+            $widget->modify_fg('normal', $arrowColor);
+            $widget->modify_fg('prelight', $arrowColor);
         }
     }
     

@@ -2553,6 +2553,48 @@ BEGIN {
 }
 
 {
+    package GCColorExpander;
+    
+    @GCColorExpander::ISA = ('GCExpander');
+
+    sub new
+    {
+        my ($proto, $label, $bgColor, $fgStyle) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($label);
+
+        bless ($self, $class);
+print "BG : $bgColor\n";
+        $self->{label} = new GCColorLabel($bgColor);
+        $self->set_label_widget($self->{label});
+        $self->{fgStyle} = $fgStyle;
+
+        return $self;
+    }
+    
+    sub setValue
+    {
+        my ($self, $label, $description) = @_;
+
+        $label = '<span '.$self->{fgStyle}.">$label</span>";
+
+        $self->{label}->set_markup($label);
+        if ($description)
+        {
+            $self->{description}->set_label($description);
+            $self->{description}->show;
+        }
+        else
+        {
+            $self->{description}->set_label('');
+            $self->{description}->hide;
+        }
+
+
+    }
+}
+
+{
     package GCDialogHeader;
     
     use base 'Gtk2::HBox';
