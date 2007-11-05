@@ -1100,7 +1100,6 @@ use locale;
 
             # Find out target size of overlay, keeping the same ratio as the size calculated above (ie, list image + relative padding)
             my $ratio = $pixbufTempHeight / $pixbufTempWidth;
-
             if (($pixbufTempWidth > $boxWidth) || ($pixbufTempHeight > $boxHeight))
             {
                 if (($pixbufTempWidth * $boxHeight/$pixbufTempHeight) < $boxWidth )
@@ -1145,11 +1144,6 @@ use locale;
         }
         $width = $pixbuf->get_width;
         $height = $pixbuf->get_height;
-
-        if ($borrower && ($borrower ne 'none'))
-        {
-            $alpha = 0.5;
-        }
         
         # Do the composition
 
@@ -1174,7 +1168,7 @@ use locale;
                                       $width , $height,
                                       $offsetX + $overlayPaddingLeft, $offsetY + $overlayPaddingTop, 
                                       1, 1, 
-                                      'nearest', 255 * $alpha);
+                                      'nearest', 255);
                 $pixbuf = $tempPixbuf;
  
                 # Composite overlay picture
@@ -1185,11 +1179,13 @@ use locale;
                                                   $offsetX, $offsetY,
                                                   ($width + $overlayPaddingLeft + $overlayPaddingRight) / $self->{overlayPixbuf}->get_width,
                                                   ($height + $overlayPaddingTop + $overlayPaddingBottom) / $self->{overlayPixbuf}->get_height, 
-                                                  'nearest', 255 * $alpha);
+                                                  'nearest', 255);
 
                 # Overlay borrower image if required
                 if ($borrower && ($borrower ne 'none'))
                 {
+                   # De-saturate borrowed items
+                   $pixbuf->saturate_and_pixelate($pixbuf, .1, 0);
                    $self->{lendPixbuf}->composite($pixbuf,
                                                   $pixbuf->get_width - $self->{lendPixbuf}->get_width - $offsetX,
                                                   $offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom - $self->{lendPixbuf}->get_height,
@@ -1270,6 +1266,9 @@ use locale;
                 # Overlay borrower image if required
                 if ($borrower && ($borrower ne 'none'))
                 {
+                   # De-saturate borrowed items
+                   $pixbuf->saturate_and_pixelate($pixbuf, .1, 0);
+
                    $self->{lendPixbuf}->composite($pixbuf,
                                                   $pixbuf->get_width - $self->{lendPixbuf}->get_width,
                                                   $pixbuf->get_height - $self->{lendPixbuf}->get_height,
@@ -1302,6 +1301,8 @@ use locale;
             # Overlay borrower image if required
             if ($borrower && ($borrower ne 'none'))
             {
+               # De-saturate borrowed items
+               $pixbuf->saturate_and_pixelate($pixbuf, .1, 0);
                $self->{lendPixbuf}->composite($pixbuf,
                                               $width - $self->{lendPixbuf}->get_width - $self->{factor},
                                               $height - $self->{lendPixbuf}->get_height - $self->{factor},
