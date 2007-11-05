@@ -1429,8 +1429,12 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         
         $self->{labelStyle} = new GCLabel($parent->{lang}->{OptionsStyle});
         $self->{optionStyle} = new GCMenuList;
-        my @styleValues = map {{value => $_, displayed => $_}}
-                               @GCStyle::lists;
+        my @styleValues;
+        foreach (@GCStyle::lists)
+        {
+            (my $displayed = $_) =~ s/_/ /g;
+            push @styleValues, {value => $_, displayed => $displayed};
+        }
         $self->{optionStyle}->setValues(\@styleValues);
        
         $self->{labelBg} = new GCLabel($parent->{lang}->{ImagesOptionsBg});
