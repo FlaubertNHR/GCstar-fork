@@ -791,6 +791,12 @@ use locale;
                                                                 $self->{vboxWidth},
                                                                 $self->{vboxHeight},
                                                                 1);
+            my @colors = split m/,/, $parent->{options}->listFgColor;
+            ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
+            my $red   = int($colors[0] / 257);
+            my $green = int($colors[1] / 257);
+            my $blue   = int($colors[2] / 257);
+            $self->{activeBgValue} = ($red << 16) + ($green << 8) + $blue;
         }
         else
         {
@@ -1925,7 +1931,7 @@ use locale;
         $self->clearPrevious unless $keepPrevious;
         $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
-        $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, 0xffffff, 0xffffff);
+        $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{activeBgValue}, $self->{activeBgValue});
         $boxes[$displayed]->child->set_from_pixbuf($pixbuf);
         $boxes[$displayed]->{selected} = 1;
         $self->grab_focus;

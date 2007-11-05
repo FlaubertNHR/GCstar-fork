@@ -1390,8 +1390,6 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{optionStyle}->set_sensitive(!$value);
         $self->{labelBg}->set_sensitive($value);
         $self->{buttonBg}->set_sensitive($value);
-        $self->{labelFg}->set_sensitive($value);
-        $self->{buttonFg}->set_sensitive($value);
     }
     
     sub new
