@@ -30,6 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
+        'Charset' => 'Charset',
         'Header' => 'Abaikan baris pertama',
         'Separator' => 'Pemisah',
      );

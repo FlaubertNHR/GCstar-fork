@@ -23,6 +23,7 @@ package GCImport::GCImportCSV;
 ###################################################
 
 use strict;
+use utf8;
 
 use GCImport::GCImportBase;
 
@@ -30,6 +31,7 @@ use GCImport::GCImportBase;
     package GCImport::GCImporterCSV;
 
     use base qw(GCImport::GCImportBaseClass);
+    use Encode;
 
     sub new
     {
@@ -71,7 +73,14 @@ use GCImport::GCImportBase;
     sub getOptions
     {
         my $self = shift;
-        
+
+        my $charsets = '';
+        my @charsetList = Encode->encodings(':all');
+        foreach (@charsetList)
+        {
+            $charsets .= $_.',';
+        }
+
         return [
             {
                 name => 'sep',
@@ -81,11 +90,20 @@ use GCImport::GCImportBase;
             },
 
             {
+                name => 'charset',
+                type => 'options',
+                label => 'Charset',
+                valuesList => $charsets,
+                default => 'utf8',
+            },
+
+            {
                 name => 'withHeader',
                 type => 'yesno',
                 label => 'Header',
                 default => '1'
             },
+
         ];
     }
       
@@ -101,7 +119,8 @@ use GCImport::GCImportBase;
         my @result;
 
         open ITEMS, $file;
-        binmode(ITEMS, ':utf8');
+        binmode(ITEMS, ':utf8')
+            if $self->{options}->{charset} eq 'utf8';;
 
         my $i = 0;
         my $sep = $self->{options}->{sep};
@@ -123,6 +142,8 @@ use GCImport::GCImportBase;
             my $j = 0;
             foreach (@{$self->{options}->{fields}})
             {
+                $values[$j] = decode($self->{options}->{charset}, $values[$j])
+                    if $self->{options}->{charset} ne 'utf8';
                 $result[$i]->{$_} = $values[$j];
                 $j++;
             }
