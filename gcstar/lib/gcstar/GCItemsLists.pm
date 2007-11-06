@@ -961,14 +961,21 @@ use locale;
         return $currentIdx if (! exists $self->{boxes}->[$displayed])
                            || ($self->{boxes}->[$displayed]->{info}->{displayed});
 
-        my $newDisplayed = $displayed + 1;
-        if ($newDisplayed >= (scalar (@{$self->{boxes}})))
+        my $previous = -1;
+        my $after = 0;
+        foreach my $item(@{$self->{itemsArray}})
         {
-            # Found none after, look before
-            $newDisplayed = $displayed - 1;
-            return -1 if $newDisplayed < 0;
+            $after = 1 if $item->{idx} == $currentIdx;
+            if ($after)
+            {
+                return $item->{idx} if $item->{displayed};
+            }
+            else
+            {
+                $previous = $item->{idx} if $item->{displayed};
+            }
         }
-        return $self->{boxes}->[$newDisplayed]->{info}->{idx};
+        return $previous;
     }
 
     sub refresh
