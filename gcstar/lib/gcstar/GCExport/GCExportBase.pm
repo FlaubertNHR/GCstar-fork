@@ -242,11 +242,10 @@ use GCExportImport;
             my $sorter = $self->{options}->{sorter};
             use locale;
             @tmpArray = sort {
-                uc $self->{options}->{originalList}->transformValue($a->{$sorter}, $sorter)
-                cmp
-                uc $self->{options}->{originalList}->transformValue($b->{$sorter}, $sorter);
+                my $val1 = uc $self->{options}->{originalList}->transformValue($a->{$sorter}, $sorter);
+                my $val2 = uc $self->{options}->{originalList}->transformValue($b->{$sorter}, $sorter);
+                return $val1 cmp $val2;
             } @tmpArray;
-            
         }
         my $header = $self->getHeader($#tmpArray + 1);
         my $body = '';
