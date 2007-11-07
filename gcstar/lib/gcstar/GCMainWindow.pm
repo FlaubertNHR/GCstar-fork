@@ -1292,12 +1292,11 @@ use Gtk2;
     sub setFilter
     {
         my ($self, $filter, $parameter) = @_;
-        $self->{items}->updateCurrent;
+        $self->{items}->updateCurrent(1);
         $self->{filterSearch}->setFilter($filter, $parameter,
                                          $self->{model}->getFilterType($filter),
                                          $self->{model});
         $self->filter(1);
-        #$self->displayCurrent;
     }
 
     sub setSearch
@@ -1310,7 +1309,6 @@ use Gtk2;
             foreach (keys %$info);
 
         $self->filter(1);
-        #$self->displayCurrent;
     }
 
     sub setSearchWithTypes
@@ -1353,7 +1351,6 @@ use Gtk2;
                                                     $self->{items}->getItemsList,
                                                     $refresh,
                                                     $splash);
-        #$self->{items}->displayCurrent;
         $self->{items}->display($current);
         $self->{itemsView}->select($current, 1);
     
