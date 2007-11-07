@@ -797,6 +797,16 @@ use locale;
             my $green = int($colors[1] / 257);
             my $blue   = int($colors[2] / 257);
             $self->{activeBgValue} = ($red << 16) + ($green << 8) + $blue;
+
+
+            if ($self->{withReflect}) 
+            {
+                $self->{foregroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($bgdir.'/list_fg.png');
+                $self->{foregroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{foregroundPixbuf},
+                                                                    $self->{vboxWidth},
+                                                                    $self->{vboxHeight},
+                                                                    1);
+            }
         }
         else
         {
@@ -1236,6 +1246,16 @@ use locale;
                         1, 1,
                         'nearest', 100
                     );
+
+                    # Apply foreground fading
+                    $self->{foregroundPixbuf}->composite(
+                        $pixbuf,
+                        0, 0,
+                        $pixbuf->get_width, $pixbuf->get_height,
+                        0, 0,
+                        1, 1,
+                        'nearest', 255
+                    );
                 }
 
                 # Heft created pixbuf onto background
@@ -1366,6 +1386,16 @@ use locale;
                     $offsetX, $height + $offsetY,
                     1, 1,
                     'nearest', 100
+                );
+
+                # Apply foreground fading
+                $self->{foregroundPixbuf}->composite(
+                    $pixbuf,
+                    0, 0,
+                    $pixbuf->get_width, $pixbuf->get_height,
+                    0, 0,
+                    1, 1,
+                    'nearest', 255
                 );
            }
       }
