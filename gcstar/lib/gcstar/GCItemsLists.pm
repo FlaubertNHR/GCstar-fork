@@ -2085,7 +2085,6 @@ use locale;
                                                             );
                 my $info = $self->{boxes}->[$newDisplayed]->{info};
                 splice @{$self->{boxes}}, $newDisplayed, 1;
-                $self->{current} = $newDisplayed;
                 $self->shiftItems($newDisplayed, -1, scalar @{$self->{boxes}});
                 $self->initConversionTables;
                 $info->{displayed} = $visible;
