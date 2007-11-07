@@ -940,13 +940,13 @@ use locale;
         my ($self, $filter, $items, $refresh, $splash) = @_;
         $self->{displayedNumber} = 0;
         $self->{filter} = $filter;
+        
+        
         my $current = $self->{current};
-        #my @itemsStates;
         $self->restorePrevious;
         foreach (@{$self->{itemsArray}})
         {
             $_->{displayed} = $filter->test($items->[$_->{idx}]);
-            #$itemsStates[$_->{idx}] =  $_->{displayed};
             $self->{displayedNumber}++ if $_->{displayed};
         }
         my $newIdx = $self->getFirstVisibleIdx($current);
@@ -957,7 +957,6 @@ use locale;
             $self->enhanceAllPictures;
         }
         
-        #$self->refresh(1) if $refresh;
         $self->{initializing} = 0;
         return $newIdx;
     }
@@ -1505,9 +1504,8 @@ use locale;
         {
             foreach my $followingItem(@{$self->{itemsArray}})
             {
-                my $cmp = (uc($followingItem->{title})
-                           gt
-                           $refTitle);
+                my $testTitle = uc($followingItem->{title});
+                my $cmp = ($testTitle gt $refTitle);
                 $itemsIdx++ if ! $cmp;
                 
                 next if !$followingItem->{displayed};
@@ -2087,6 +2085,7 @@ use locale;
                                                             );
                 my $info = $self->{boxes}->[$newDisplayed]->{info};
                 splice @{$self->{boxes}}, $newDisplayed, 1;
+                $self->{current} = $newDisplayed;
                 $self->shiftItems($newDisplayed, -1, scalar @{$self->{boxes}});
                 $self->initConversionTables;
                 $info->{displayed} = $visible;
