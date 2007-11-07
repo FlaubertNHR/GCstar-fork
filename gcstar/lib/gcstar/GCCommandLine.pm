@@ -166,7 +166,7 @@ use strict;
             GCImport::loadImporters;
             foreach (@importersArray)
             {
-                if ($_->getName =~ /$import/)
+                if ($_->getName =~ /\Q$import/)
                 {
                     $self->{importer} = $_;
                     last;
