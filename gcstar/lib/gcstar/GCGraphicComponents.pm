@@ -1748,7 +1748,9 @@ BEGIN {
     package GCImageButton;
 
     @GCImageButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
-    
+
+    use File::Basename;    
+
     sub clearImage
     {
         my $self = shift;
@@ -1774,14 +1776,23 @@ BEGIN {
                 $self->{imageDialog} = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelImageTitle}, $self->{mainParent}, 'open');
                 $self->{imageDialog}->setWithImagePreview(1);    
             }
-        
-            $self->{imageDialog}->set_filename($self->getValue);
+
+            my $currentFile = $self->getValue;
+            if ($currentFile)
+            {
+                $self->{imageDialog}->set_filename($currentFile);
+            }
+            else
+            {
+                $self->{imageDialog}->set_filename($self->{previousDirectory});
+            }
             my $response = $self->{imageDialog}->run;
             $self->{imageDialog}->hide;
             $self->{parent}->showMe;
             if ($response eq 'ok')
             {
                 $fileName = $self->{imageDialog}->get_filename;
+                $self->{previousDirectory} = dirname($fileName);
                 $self->{hasChanged} = 1 if $self->{trackState};
             }
             else
@@ -1932,9 +1943,12 @@ BEGIN {
                 $fileName =~ s|^file://?(.*)\W*$|$1|;
                 $fileName =~ s|^/*|| if ($^O =~ /win32/i);
                 $fileName =~ s/.$//ms;
+                $fileName =~ s/%20/ /g;
             }
             $self->changeImage($fileName);
         });
+
+        $self->{previousDirectory} = '';
 
         return $self;
     }
