@@ -43,6 +43,12 @@ use locale;
         return $self;
     }
 
+    sub getNbItems
+    {
+        my $self = shift;
+        return $self->{count};
+    }
+
     sub convertIterToChildIter
     {
         my ($self, $iter) = @_;
@@ -476,12 +482,6 @@ use locale;
         $self->{list}->set_model($self->{sorter});
     }
     
-    sub getNbItems
-    {
-        my $self = shift;
-        return $self->{count};
-    }
-
     sub getNextIter
     {
         my ($self, $viewedIter) = @_;
@@ -600,6 +600,7 @@ use locale;
             my $nextIter;
             ($nextIter, $newIdx) = $self->getNextIter($selected);
             $self->selectIter($nextIter, 1) if $nextIter && $wantSelect;
+            $self->{count}--;
         }
         $self->{model}->set($currentIter, 0, $newValue);
         # Update the isVisible field
@@ -964,6 +965,7 @@ use locale;
     sub getFirstVisibleIdx
     {
         my ($self, $displayed) = @_;
+        return $displayed if ! exists $self->{boxes}->[$displayed];
         my $currentIdx = $self->{boxes}->[$displayed]->{info}->{idx};
         my $info =  $self->{boxes}->[$displayed]->{info};
 
@@ -2070,7 +2072,6 @@ use locale;
             $boxes[$newDisplayed]->child->set_from_pixbuf($pixbuf);
             $forceSelect = 1;
         }
-
         if ($self->{filter})
         {
             # Test visibility
@@ -2089,6 +2090,7 @@ use locale;
                 $self->initConversionTables;
                 $info->{displayed} = $visible;
                 $idx = $self->getFirstVisibleIdx($newDisplayed);
+                $wantSelect = 0 if ! scalar @{$self->{boxes}}
             }
         }
         $self->select($idx, $forceSelect) if $wantSelect;
@@ -2900,12 +2902,6 @@ use locale;
             if $currentIter;
         $idx = $self->convertIterToIdx($self->{completeModel}->get_iter_first);
         return $idx;
-    }
-
-    sub getNbItems
-    {
-        my $self = shift;
-        return $self->{count};
     }
 
     sub getPixbufFromCache
