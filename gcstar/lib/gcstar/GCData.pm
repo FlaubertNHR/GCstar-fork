@@ -175,7 +175,7 @@ use strict;
                 }            
                 $selectedChanged = 0 if !$withSelect;
             }
-
+            $self->{parent}->checkPanelVisibility;
             $self->{parent}->markAsUpdated;
         }
         return $selectedChanged;
