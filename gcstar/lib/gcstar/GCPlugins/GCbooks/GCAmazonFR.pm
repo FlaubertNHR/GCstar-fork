@@ -23,6 +23,7 @@ package GCPlugins::GCbooks::GCAmazonFR;
 ###################################################
 
 use strict;
+use utf8;
 
 use GCPlugins::GCbooks::GCbooksAmazonCommon;
 
@@ -303,6 +304,8 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
 
         $html =~ s/&nbsp;/ /gi;
         $html =~ s/&#146;/'/gm;
+        $html =~ s/&#133;/.../gm;
+        $html =~ s/&#156;/œ/gm;
         $self->{parsingEnded} = 0;
         if ($self->{parsingList})
         {
