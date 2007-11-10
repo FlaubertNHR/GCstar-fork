@@ -1678,7 +1678,40 @@ use locale;
                 return 1 if ($displayed < 0) || ($displayed >= scalar @{$self->{boxes}});
                 my $column = $displayed % $self->{columns};                
                 my $valueIdx = $self->{displayedToIdx}->{$displayed};
-                $self->select($valueIdx);
+#                my $keepPrevious = 0;
+                my $state = $event->get_state;
+                if ($state =~ /control-mask/)
+                {
+                    $self->select($valueIdx, 0, 1);
+                    delete $self->{previousSelectedDisplayed};
+                }
+                elsif ($state =~ /shift-mask/)
+                {
+                    $self->{previousSelectedDisplayed} = $self->{idxToDisplayed}->{$widget->{idx}}
+                        if !exists $self->{previousSelectedDisplayed};
+                    $self->restorePrevious;
+                    my ($min, $max);
+                    if ($self->{previousSelectedDisplayed} > $displayed)
+                    {
+                        $min = $displayed;
+                        $max = $self->{previousSelectedDisplayed};
+                    }
+                    else
+                    {
+                        $min = $self->{previousSelectedDisplayed};
+                        $max = $displayed;
+                    }
+                    foreach my $disp($min..$max)
+                    {
+                        $self->select($self->{displayedToIdx}->{$disp}, 0, 1);
+                    }
+                }
+                else
+                {
+                    $self->select($valueIdx);
+                    delete $self->{previousSelectedDisplayed};
+                }
+                
                 $self->{parent}->display($valueIdx);
                 $self->{boxes}->[$displayed]->grab_focus;
                 $self->showCurrent unless (($key eq 'Left')  && ($column != ($self->{columns} - 1)))
