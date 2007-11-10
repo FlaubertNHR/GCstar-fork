@@ -1171,6 +1171,19 @@ use Gtk2;
         {
             $error = 1 if !( -d _ && -r _ && -w _ && -x _ )
         }
+        if ($error)
+        {
+            my $itemsImagesDir = '';
+            $itemsImagesDir = $self->{items}->getInformation->{images}
+                if $self->{items};
+            if ($itemsImagesDir)
+            {
+                # Problem was because of a specific image dir, we clear it
+                $self->{items}->getInformation->{images} = '';
+                # And we check again
+                $error = $self->checkImagesDirectory(0);
+            }
+        }
         return $error if !$withDialog;
         if ($error)
         {
