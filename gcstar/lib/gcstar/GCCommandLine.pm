@@ -28,11 +28,12 @@ use strict;
     package GCPseudoFrame;
     
     use File::Basename;
+    use File::Temp qw(tempdir);
     use GCUtils;
     
     sub new
     {
-        my ($proto, $parent, $options, $lang) = @_;
+        my ($proto, $parent, $options, $lang, $keepPictures) = @_;
         my $class = ref($proto) || $proto;
         my $self  = {
                         options => $options,
@@ -42,14 +43,14 @@ use strict;
                         agent => 'Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0',
                     };
         bless ($self, $class);
-        
+        $self->{tmpImageDir} = tempdir(CLEANUP => ($keepPictures ? 0 : 1));
         return $self;
     }
 
     sub setCurrentModel
     {
         my ($self, $model) = @_;
-        
+
         $self->{parent}->setModel($model);
     }
 
@@ -59,60 +60,22 @@ use strict;
         return $title;
     }
     
+    sub getImagesDir
+    {
+        my ($self, $suffix, $itemTitle, $imagesDir) = @_;
+        return GCFrame::getImagesDir(@_);
+    }
+
     sub getUniqueImageFileName
     {
         my ($self, $suffix, $itemTitle, $imagesDir) = @_;
-    
-        $imagesDir ||= $self->{options}->images;
-        $imagesDir =~ s+([^/])$+$1/+;
-        my $imagePrefix;
-        if ($self->{options}->useTitleForPics)
-        {
-            $imagePrefix = GCUtils::getSafeFileName($itemTitle);
-            $imagePrefix .= '_';
-        }
-        else
-        {
-            $imagePrefix = $self->{imagePrefix};
-        }
-
-        if ( ! -e $imagesDir)
-        {
-            mkdir($imagesDir);
-        }
-
-        my $filePrefix = $imagesDir.$imagePrefix;
-        my @tmp_filenames;
-        @tmp_filenames = glob $filePrefix.'*.*';
-        my $sysPrefix = $filePrefix;
-        $sysPrefix =~ s/\\/\\\\/g if ($^O =~ /win32/i);
-        my @numbers = sort {$b <=> $a} map {
-            /$sysPrefix([0-9]*)\./ && $1;
-        } @tmp_filenames;
-        my $mostRecent = $numbers[0] || 0;
-
-        my $picture = $filePrefix.$mostRecent.$suffix;
-
-        while (-e $picture)
-        {
-            $mostRecent++;
-            $picture = $filePrefix.$mostRecent.$suffix;
-        }
-        return $picture;
+        return GCFrame::getUniqueImageFileName(@_);
     }
 
     sub transformPicturePath
     {
         my ($self, $path, $file) = @_;
-
-        return '' if !$path;
-        $file ||= $self->{parent}->{file};
-        $path = GCUtils::getDisplayedImage($path, '', $file);
-        my $dir = undef;
-        $dir = dirname($file) if $file;
-        return GCUtils::pathToUnix(File::Spec->rel2abs($path,$dir))
-            if !$self->{options}->useRelativePaths;
-        return GCUtils::pathToUnix(File::Spec->abs2rel($path,$dir));
+        return GCFrame::transformPicturePath(@_);
     }
     
     sub preloadModel
@@ -149,9 +112,17 @@ use strict;
         my $self  = {};
         bless ($self, $class);
 
+        $self->{file} = $output;
+        $self->{useStdOut} = 0;
+        if (!$output)
+        {
+            (undef, $self->{file}) = tmpnam;
+            $self->{useStdOut} = 1;
+        }
+
         GCPlugins::loadAllPlugins;
         $self->{lang} = $GCLang::langs{$options->lang};
-        $self->{parent} = new GCPseudoFrame($self, $options, $self->{lang});
+        $self->{parent} = new GCPseudoFrame($self, $options, $self->{lang}, $self->{useStdOut});
 
         $self->{modelsFactory} = new GCModelsCache($self->{parent});
         $self->{model} = $self->{modelsFactory}->getModel($model);
@@ -203,14 +174,6 @@ use strict;
             }
         }
         
-        $self->{file} = $output;
-        $self->{useStdOut} = 0;
-        if (!$output)
-        {
-            (undef, $self->{file}) = tmpnam;
-            $self->{useStdOut} = 1;
-        }
-
         $self->{toBeRemoved} = [];
 
         $self->{data} = new GCItems($self->{parent});
@@ -313,11 +276,28 @@ use strict;
     {
         my $self = shift;
         my $previousFile = $self->{data}->{options}->file;
-        $self->{data}->{options}->file($self->{file});
+        my $previousRelativePaths = $self->{data}->{options}->useRelativePaths;
+        my $prevImages = $self->{parent}->getImagesDir;
+
+        
+        my $newFile = GCUtils::pathToUnix(File::Spec->rel2abs($self->{file}));
+        $self->{data}->{options}->file($newFile);
+        $self->{parent}->{file} = $newFile;
+
+        # We re-generate it because it could have changed with new file name
+        my $newImages = $self->{parent}->getImagesDir;
+        if ($prevImages ne $newImages)
+        {
+            # The last parameter is for copy. When saving a new file, we move.
+            $self->{data}->setNewImagesDirectory($newImages, $prevImages, 1);
+        }
+
         $self->{data}->{model} = $self->{model};
         $self->{data}->{backend} = new GCBackend::GCBeXmlParser($self->{parent})
             if ! $self->{data}->{backend};
+        $self->{data}->{options}->useRelativePaths(0) if $self->{useStdOut};
         $self->{data}->save;
+        $self->{data}->{options}->useRelativePaths($previousRelativePaths);
         $self->{data}->{options}->file($previousFile);
         open IN, $self->{file};
         if ($self->{useStdOut})
@@ -337,7 +317,6 @@ use strict;
     sub import
     {
         my ($self, $file, $prefs) = @_;
-
         $self->{importOptions}->{parent} = $self->{parent};
         $self->{importOptions}->{file} = $file;
         $self->{importOptions}->{fields} = $self->{fields};
