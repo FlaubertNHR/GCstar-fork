@@ -62,6 +62,7 @@
 		  all the plugins of a given collection type.
 		- When using a wrong name for a plugin in command line, an
 		  explicit error is displayed.
+		- Better management of pictures.
 
 	* Bugs fixed
 		- Default shortcut to add a new item has been changed from Ctrl-A to

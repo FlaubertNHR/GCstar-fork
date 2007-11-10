@@ -69,6 +69,7 @@
 		  associés à un type de collection donné.
 		- Si un mauvais nom de module est passé à la ligne de commande, une
 		  erreur explicite est affichée.
+		- Meilleure gestion des images.
 
 	* Correction de problèmes
 		- Le raccourci pour ajouter un nouvel élément a été changé de Ctrl-A
