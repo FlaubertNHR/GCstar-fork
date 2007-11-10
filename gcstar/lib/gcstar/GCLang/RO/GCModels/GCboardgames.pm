@@ -55,7 +55,6 @@
         GameFamily => 'Game family',
         IllustratedBy => 'Illustrated by',
         Url => 'Pagină web',
-        Rating => 'Evaluare',
         TimesPlayed => 'Times played',
         CompleteContents => 'Conţinut complet',
         Copies => 'No. of copies',

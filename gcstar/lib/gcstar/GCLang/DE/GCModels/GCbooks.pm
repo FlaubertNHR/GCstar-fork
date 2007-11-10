@@ -46,7 +46,6 @@
         Bookdescription => 'Beschreibung',
         Pages => 'Seiten',
         Read => 'Gelesen',
-        Rating => 'Bewertung',
         Acquisition => 'Anschaffungsdatum',
         Edition => 'Edition',
         Format => 'Format',

@@ -53,7 +53,6 @@
         Synopsis => 'Beschreibung',
         Seen => 'Gesehen',
         Number => '# der Medien',
-        Rating => 'Bewertung',
         Format => 'Format',
         Identifier => 'Identifier',
         Url => 'Internetseite',

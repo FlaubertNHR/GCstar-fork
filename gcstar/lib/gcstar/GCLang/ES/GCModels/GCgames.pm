@@ -47,7 +47,6 @@
         Box => 'Portada de la caja',
         Case => 'Case',
         Manual => 'Instructions manual',
-        Rating => 'Puntuación',
         Completion => 'Completado (%)',
         Executable => 'Ejecutable',
         Description => 'Descripción',

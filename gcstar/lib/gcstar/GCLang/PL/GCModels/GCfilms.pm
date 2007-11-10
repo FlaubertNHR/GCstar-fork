@@ -58,7 +58,6 @@
         Synopsis => 'Opis',
         Seen => 'Oglądany',
         Number => 'Płyt',
-        Rating => 'Ocena',
         Format => 'Media',
         Identifier => 'Identyfikator',
         Url => 'Strona internetowa',

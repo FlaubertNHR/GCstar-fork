@@ -47,7 +47,6 @@
         Box => 'Изображения коробки',
         Case => 'Case',
         Manual => 'Instructions manual',
-        Rating => 'Рейтинг',
         Completion => 'Пройдено (%)',
         Executable => 'Executable',
         Description => 'Описание',

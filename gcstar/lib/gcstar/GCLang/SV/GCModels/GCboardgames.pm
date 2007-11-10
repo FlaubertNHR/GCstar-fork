@@ -55,7 +55,6 @@
         GameFamily => 'Spelfamilj',
         IllustratedBy => 'Illustrerad av',
         Url => 'Hemsida',
-        Rating => 'Betyg',
         TimesPlayed => 'Antal spelade sessioner',
         CompleteContents => 'Komplett innehåll',
         Copies => 'Antal exemplar',

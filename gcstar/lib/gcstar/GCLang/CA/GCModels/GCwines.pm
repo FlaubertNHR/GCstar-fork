@@ -41,7 +41,6 @@
         Website => 'Referències al web',
 
         Tasted => 'Tastat',
-        Rating => 'Valoració',
         Comments => 'Comentaris',
         Serving => 'Porció',
         TastingField => 'Notes de degustació',

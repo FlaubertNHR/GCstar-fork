@@ -409,6 +409,7 @@ http://le-spektre.org',
         'PanelNobody' => 'Ingen',
         'PanelUnknown' => 'Okänd',
         'PanelAdded' => 'Lägg till datum',
+        'PanelRating' => 'Betyg',
         'PanelLocation' => 'Lokalisering',
 
         'PanelLending' => 'Utlåning',

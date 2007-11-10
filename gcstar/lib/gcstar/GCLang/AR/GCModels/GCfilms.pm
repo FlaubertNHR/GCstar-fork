@@ -65,7 +65,6 @@
         Synopsis => 'الخلاصة',
         Seen => 'متى عُرض',
         Number => '# مرة',
-        Rating => 'التقييم',
         Format => 'الصيغة',
         Identifier => 'Identifier',
         Url => 'صفحة الإنترنت',

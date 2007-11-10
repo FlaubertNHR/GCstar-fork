@@ -47,7 +47,6 @@
         Box => 'Imagem da capa',
         Case => 'Capa',
         Manual => 'Manual de instruções',
-        Rating => 'Nota',
         Completion => 'Completado (%)',
         Executable => 'Executable',
         Description => 'Descrição',

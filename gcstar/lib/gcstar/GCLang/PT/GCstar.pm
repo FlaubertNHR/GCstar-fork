@@ -412,6 +412,7 @@ http://le-spektre.org',
         'PanelNobody' => 'Ninguém',	
         'PanelUnknown' => 'Desconhecido',	
         'PanelAdded' => 'Adicionar data',
+        'PanelRating' => 'Nota',
         'PanelLocation' => 'Localidade',
 
         'PanelLending' => 'Emprestar',

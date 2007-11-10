@@ -46,7 +46,6 @@
         Bookdescription => 'Descripció',
         Pages => 'Pàgines',
         Read => 'Llegit',
-        Rating => 'Valoració',
         Acquisition => 'Data d\'adquisició',
         Edition => 'Edició',
         Format => 'Format',

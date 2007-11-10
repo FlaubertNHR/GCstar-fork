@@ -53,7 +53,6 @@
         Synopsis => 'Описание',
         Seen => 'Просмотрен',
         Number => '# носителей',
-        Rating => 'Рейтинг',
         Format => 'Носитель',
         Identifier => 'Identifier',
         Url => 'ВЭБ',

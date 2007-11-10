@@ -43,7 +43,6 @@
         Website => 'Référence sur internet',
 
         Tasted => 'Testé',
-        Rating => 'Note',
         Comments => 'Appréciation',
         Serving => 'Service',
         TastingField => 'Caractère',

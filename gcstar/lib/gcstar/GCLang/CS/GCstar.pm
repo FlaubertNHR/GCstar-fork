@@ -410,6 +410,7 @@ http://le-spektre.org',
         'PanelNobody' => 'Žádný',
         'PanelUnknown' => 'Neznámý',
         'PanelAdded' => 'Přidáno',
+        'PanelRating' => 'Hodnocení',
         'PanelLocation' => 'Umístění',
 
         'PanelLending' => 'Zápůjčky',

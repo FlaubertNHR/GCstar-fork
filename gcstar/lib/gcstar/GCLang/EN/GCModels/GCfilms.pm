@@ -55,7 +55,6 @@
         Synopsis => 'Synopsis',
         Seen => 'Viewed',
         Number => '# of Media',
-        Rating => 'Rating',
         Format => 'Media',
         Identifier => 'Identifier',
         Url => 'Web page',

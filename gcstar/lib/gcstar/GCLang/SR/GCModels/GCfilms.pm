@@ -53,7 +53,6 @@
         Synopsis => 'Radnja',
         Seen => 'Pogledan',
         Number => '# medija',
-        Rating => 'Ocena',
         Format => 'Medij',
         Identifier => 'Identifier',
         Url => 'Internet',

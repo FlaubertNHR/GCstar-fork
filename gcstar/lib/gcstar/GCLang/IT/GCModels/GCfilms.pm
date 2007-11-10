@@ -60,7 +60,6 @@
         Synopsis => 'Trama',
         Seen => 'Gia\' visto',
         Number => 'Numero',
-        Rating => 'Valutazione',
         Format => 'Tipo',
         Identifier => 'Identifier',
         Url => 'URL',

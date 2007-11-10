@@ -50,7 +50,6 @@
         Box => 'Caràtula',
         Case => 'Capça',
         Manual => 'Manual d\'instruccions',
-        Rating => 'Valoració',
         Completion => 'Completat (%)',
         Executable => 'Executable',
         Description => 'Descripció',

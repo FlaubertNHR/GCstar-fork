@@ -411,6 +411,7 @@ http://le-spektre.org',
         'PanelNobody' => 'Никто',
         'PanelUnknown' => 'Неизвестно',
         'PanelAdded' => 'Добавить дату',
+        'PanelRating' => 'Рейтинг',
         'PanelLocation' => 'Размещение',
 
         'PanelLending' => 'На руках',

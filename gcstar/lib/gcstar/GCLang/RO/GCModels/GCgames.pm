@@ -47,7 +47,6 @@
         Box => 'Imagine cutie',
         Case => 'Carcasă',
         Manual => 'Manual de instrucţiuni',
-        Rating => 'Evaluare',
         Completion => 'Completat (%)',
         Executable => 'Executabil',
         Description => 'Descriere',

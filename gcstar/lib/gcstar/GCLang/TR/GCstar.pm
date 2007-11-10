@@ -416,6 +416,7 @@ http://le-spektre.org\'a aittir.',
         'PanelNobody' => 'Kimse',
         'PanelUnknown' => 'Bilinmiyor',
         'PanelAdded' => 'Add date',
+        'PanelRating' => 'Puan',
         'PanelLocation' => 'Yer',
 
         'PanelLending' => 'Ödünç',

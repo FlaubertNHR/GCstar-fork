@@ -49,7 +49,6 @@
         Website => 'Riferimento sul web',
 
         Tasted => 'Assaggiato',
-        Rating => 'Valutazione',
         Comments => 'Commenti',
         Serving => 'Da servire',
         TastingField => 'Note',

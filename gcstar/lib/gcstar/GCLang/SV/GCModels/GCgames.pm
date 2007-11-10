@@ -47,7 +47,6 @@
         Box => 'Omslagsbild',
         Case => 'Fodral',
         Manual => 'Instruktionsmanual',
-        Rating => 'Betyg',
         Completion => 'Fullständighet (%)',
         Executable => 'Startfil',
         Description => 'Beskrivning',

@@ -41,7 +41,6 @@
         Website => 'Referencias en la Web',
 
         Tasted => 'Catado',
-        Rating => 'Puntuación',
         Comments => 'Comentarios',
         Serving => 'Servir',
         TastingField => 'Notas para cata',

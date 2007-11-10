@@ -51,7 +51,6 @@
         Bookdescription => 'Popis',
         Pages => 'Počet stran',
         Read => 'Přečteno',
-        Rating => 'Hodnocení',
         Acquisition => 'Datum pořízení',
         Edition => 'Náklad',
         Format => 'Rozměr',

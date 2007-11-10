@@ -41,7 +41,6 @@
         Website => 'Referinţe pe web',
 
         Tasted => 'Degustat',
-        Rating => 'Evaluare',
         Comments => 'Comentarii',
         Serving => 'Porţie',
         TastingField => 'Note testare',

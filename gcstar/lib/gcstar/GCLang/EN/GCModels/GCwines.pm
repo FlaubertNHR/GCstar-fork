@@ -43,7 +43,6 @@
         Website => 'Reference on the web',
 
         Tasted => 'Tasted',
-        Rating => 'Rating',
         Comments => 'Comments',
         Serving => 'Serving',
         TastingField => 'Testing notes',

@@ -55,7 +55,6 @@
         GameFamily => 'Game family',
         IllustratedBy => 'Illustriert von',
         Url => 'Webseite',
-        Rating => 'Bewertung',
         TimesPlayed => 'Wie oft gespielt',
         CompleteContents => 'Inhalt vollständig',
         Copies => 'Anzahl der Spiele',

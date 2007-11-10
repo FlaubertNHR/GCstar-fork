@@ -39,7 +39,6 @@
         Website => 'Website',
 
         Tasted => 'Verkostet',
-        Rating => 'Bewertung',
         Comments => 'Kommentar',
         Serving => 'Portion',
         TastingField => 'Bemerkungen',

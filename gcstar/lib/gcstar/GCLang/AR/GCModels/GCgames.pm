@@ -59,7 +59,6 @@
         Box => 'صورة العلبة',
 		Case => 'الحالة',
         Manual => 'دليل الإستخدام',
-        Rating => 'التقييم',
         Completion => 'الإكمال (%)',
         Executable => 'Executable',
         Description => 'الوصف',

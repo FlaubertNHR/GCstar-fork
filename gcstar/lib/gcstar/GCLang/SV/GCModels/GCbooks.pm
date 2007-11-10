@@ -46,7 +46,6 @@
         Bookdescription => 'Beskrivning',
         Pages => 'Antal sidor',
         Read => 'Läs',
-        Rating => 'Betyg',
         Acquisition => 'Förvärvningsdatum',
         Edition => 'Utgåva',
         Format => 'Format',

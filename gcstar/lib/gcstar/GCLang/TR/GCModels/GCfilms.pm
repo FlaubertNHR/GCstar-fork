@@ -53,7 +53,6 @@
         Synopsis => 'Konu',
         Seen => 'İzlendi',
         Number => 'Sayısı',
-        Rating => 'Puan',
         Format => 'Medya',
         Identifier => 'Identifier',
         Url => 'Web',

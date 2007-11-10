@@ -52,7 +52,6 @@
         Box => 'Zdjęcie pudełka',
         Case => 'Opakowanie',
         Manual => 'Podręcznik',
-        Rating => 'Ocena',
         Completion => 'Zaawansowanie (%)',
         Executable => 'Executable',
         Description => 'Opis',

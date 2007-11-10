@@ -53,7 +53,6 @@
         Synopsis => 'Sinopsis',
         Seen => 'Ya vista',
         Number => 'Número',
-        Rating => 'Nota',
         Format => 'Soporte',
         Identifier => 'Identifier',
         Url => 'URL',

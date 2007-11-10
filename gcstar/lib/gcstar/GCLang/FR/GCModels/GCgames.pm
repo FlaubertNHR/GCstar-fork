@@ -50,7 +50,6 @@
         Box => 'Boîtier',
         Case => 'Boîte',
         Manual => 'Notice',
-        Rating => 'Note',
         Completion => 'Avancement (%)',
         Executable => 'Executable',
         Description => 'Description',

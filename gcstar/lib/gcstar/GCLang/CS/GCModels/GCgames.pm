@@ -52,7 +52,6 @@
         Box => 'Obrázek obalu',
         Case => 'Obal',
         Manual => 'Manuál',
-        Rating => 'Hodnocení',
         Completion => 'Dokončeno (%)',
         Executable => 'Spustitelný soubor',
         Description => 'Popis',

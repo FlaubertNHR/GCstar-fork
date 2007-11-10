@@ -53,7 +53,6 @@
         Synopsis => 'Sinopsi',
         Seen => 'Vista',
         Number => 'Número de suport',
-        Rating => 'Valoració',
         Format => 'Suport',
         Identifier => 'Identificador',
         Url => 'Pàgina web',

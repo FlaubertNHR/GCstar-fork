@@ -48,7 +48,6 @@
         Bookdescription => 'Description',
         Pages => 'Pages',
         Read => 'Lu',
-        Rating => 'Note',
         Acquisition => 'Date d\'acquisition',
         Edition => 'Edition',
         Format => 'Format',

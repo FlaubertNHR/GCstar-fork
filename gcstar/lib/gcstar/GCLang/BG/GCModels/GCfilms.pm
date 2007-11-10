@@ -53,7 +53,6 @@
         Synopsis => 'Резюме',
         Seen => 'Гледан',
         Number => '# на медии',
-        Rating => 'Рейтинг',
         Format => 'Тип медия',
         Identifier => 'Identifier',
         Url => 'Уеб',

@@ -53,7 +53,6 @@
         Synopsis => 'Rezumat',
         Seen => 'Vizionat',
         Number => 'Numărul',
-        Rating => 'Evaluare',
         Format => 'Mediu',
         Identifier => 'Identificator',
         Url => 'Web',

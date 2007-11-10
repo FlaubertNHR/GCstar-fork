@@ -46,7 +46,6 @@
         Bookdescription => 'الوصف',
         Pages => 'صفحات',
         Read => 'قُرء',
-        Rating => 'تقييم',
         Acquisition => 'تاريخ الحصول على الكتاب',
         Edition => 'الطبعة',
         Format => 'الصيغة',

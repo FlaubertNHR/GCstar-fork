@@ -46,7 +46,6 @@
         Bookdescription => 'Descrição',
         Pages => 'Páginas',
         Read => 'Lido',
-        Rating => 'Nota',
         Acquisition => 'Data de aquisição',
         Edition => 'Edição',
         Format => 'Formato',

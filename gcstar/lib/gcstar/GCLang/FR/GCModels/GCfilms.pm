@@ -55,7 +55,6 @@
         Synopsis => 'Synopsis',
         Seen => 'Film déjà vu',
         Number => 'Nombre',
-        Rating => 'Note',
         Format => 'Format',
         Identifier => 'Identifiant',
         Url => 'Page web',

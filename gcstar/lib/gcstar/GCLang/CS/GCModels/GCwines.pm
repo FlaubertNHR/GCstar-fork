@@ -46,7 +46,6 @@
         Website => 'Zmínka na webu',
 
         Tasted => 'Ochutnáno',
-        Rating => 'Hodnocení',
         Comments => 'Poznámky',
         Serving => 'Servírování',		#Serving
         TastingField => 'Poznámky k jakkosti',	#Testing notes

@@ -58,7 +58,6 @@
         Synopsis => 'Anotace',
         Seen => 'Shlédnuto',
         Number => 'Počet médií',
-        Rating => 'Hodnocení',
         Format => 'Medium',
         Identifier => 'Identifikátor',
         Url => 'Web',

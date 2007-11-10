@@ -46,7 +46,6 @@
         Bookdescription => 'Deskripsi',
         Pages => 'Halaman',
         Read => 'Baca',
-        Rating => 'Rating',
         Acquisition => 'Acquisition date',
         Location => 'Lokasi',
         Edition => 'Edisi',

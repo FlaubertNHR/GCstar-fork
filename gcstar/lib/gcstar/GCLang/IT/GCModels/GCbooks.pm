@@ -53,7 +53,6 @@
         Bookdescription => 'Descrizione',
         Pages => 'Pagine',
         Read => 'Letto',
-        Rating => 'Valutazione',
         Acquisition => 'Acquisito il',
         Edition => 'Edizione',
         Format => 'Formato',

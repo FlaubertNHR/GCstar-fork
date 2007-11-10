@@ -49,7 +49,6 @@
         Box => 'Bild der Verpackung',
         Case => 'Originalverpackung',
         Manual => 'Bedienungsanleitung',
-        Rating => 'Bewertung',
         Completion => 'Durchgespielt (%)',
         Executable => 'Startdatei',
         Description => 'Beschreibung',

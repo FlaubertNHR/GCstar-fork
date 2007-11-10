@@ -51,7 +51,6 @@
         Bookdescription => 'Opis',
         Pages => 'Stron',
         Read => 'Przeczytana',
-        Rating => 'Ocena',
         Acquisition => 'Data pozyskania',
         Edition => 'Wydanie',
         Format => 'Oprawa',

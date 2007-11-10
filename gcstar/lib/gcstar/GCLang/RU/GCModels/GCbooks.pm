@@ -46,7 +46,6 @@
         Bookdescription => 'Описание',
         Pages => 'Страниц',
         Read => 'Прочтено?',
-        Rating => 'Рейтинг',
         Acquisition => 'Дата получения',
         Edition => 'Редакция',
         Format => 'Формат',

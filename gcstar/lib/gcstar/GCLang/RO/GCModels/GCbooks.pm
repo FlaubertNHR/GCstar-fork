@@ -46,7 +46,6 @@
         Bookdescription => 'Descriere',
         Pages => 'Pagini',
         Read => 'Citită',
-        Rating => 'Evaluare',
         Acquisition => 'Dată cumpărare',
         Edition => 'Ediţie',
         Format => 'Format',

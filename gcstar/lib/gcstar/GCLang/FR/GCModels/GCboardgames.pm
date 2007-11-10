@@ -55,7 +55,6 @@
         GameFamily => 'Famille du jeu',
 		IllustratedBy => 'Illustrateur(s)',
         Url => 'Page web',
-        Rating => 'Note',
         TimesPlayed => 'Nombre de parties jouées',
         CompleteContents => 'Contenu complet',
         Copies => 'Nombre d\'exemplaire(s)',        

@@ -53,7 +53,6 @@
         Synopsis => 'Synopsis',
         Seen => 'Visad',
         Number => '# av Media',
-        Rating => 'Betyg',
         Format => 'Media',
         Identifier => 'Identifierare',
         Url => 'Hemsida',

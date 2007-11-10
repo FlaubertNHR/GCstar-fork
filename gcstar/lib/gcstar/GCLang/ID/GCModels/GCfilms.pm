@@ -53,7 +53,6 @@
         Synopsis => 'Sinopsis',
         Seen => 'Sudah dilihat',
         Number => '# of Media',
-        Rating => 'Rating',
         Format => 'Media',
         Identifier => 'Identifier',
         Url => 'Halaman web',

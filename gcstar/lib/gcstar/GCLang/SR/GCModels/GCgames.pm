@@ -47,7 +47,6 @@
         Box => 'Box picture',
         Case => 'Case',
         Manual => 'Instructions manual',
-        Rating => 'Rating',
         Completion => 'Completion (%)',
         Executable => 'Executable',
         Description => 'Description',
