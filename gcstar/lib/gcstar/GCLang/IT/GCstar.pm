@@ -261,6 +261,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'ResultsTitle' => 'Seleziona un articolo',
         'ResultsNextTip' => 'Cerca nel prossimo sito',
         'ResultsPreview' => 'Anteprima',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
         
         'OptionsTitle' => 'Preferenze',
         'OptionsBrowser' => 'Web browser',

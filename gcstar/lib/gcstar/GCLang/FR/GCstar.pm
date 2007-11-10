@@ -257,6 +257,7 @@ http://le-spektre.org',
         'ResultsTitle' => 'Choisissez un résultat',
         'ResultsNextTip' => 'Rechercher sur le site suivant',
         'ResultsPreview' => 'Aperçu',
+        'ResultsInfo' => 'Vous pouvez ajouter plusieurs éléments à la collection en maintenant la touche Shift ou Ctrl et en les sélectionnant',
 
         'OptionsTitle' => 'Préférences',
         'OptionsBrowser' => 'Navigateur web',

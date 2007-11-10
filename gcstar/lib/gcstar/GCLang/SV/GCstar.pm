@@ -251,6 +251,7 @@ http://le-spektre.org',
         'ResultsTitle' => 'Välj en artikel',
         'ResultsNextTip' => 'Sök på nästa hemsida',
         'ResultsPreview' => 'Förhandsgranska',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
         
         'OptionsTitle' => 'Inställningar',
         'OptionsBrowser' => 'Webbläsare',

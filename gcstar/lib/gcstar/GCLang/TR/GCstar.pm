@@ -259,6 +259,7 @@ http://le-spektre.org\'a aittir.',
         'ResultsTitle' => 'Bir başlık seçiniz',
         'ResultsNextTip' => 'Bir sonraki sitede ara',
         'ResultsPreview' => 'Preview',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
         
         'OptionsTitle' => 'Ayarlar',
         'OptionsBrowser' => 'Web tarayıcı',

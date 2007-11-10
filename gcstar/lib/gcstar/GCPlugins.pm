@@ -722,8 +722,17 @@ sub loadAllPlugins
         $self->{scrollPanelList}->set_policy ('never', 'automatic');
         $self->{scrollPanelList}->set_shadow_type('etched-in');
                                             
-        $self->vbox->add($self->{scrollPanelList});
-        
+        $self->vbox->pack_start($self->{scrollPanelList}, 1, 1, 0);
+        $self->vbox->pack_start(Gtk2::HSeparator->new, 0, 0, 0);
+        my $fillBox = new Gtk2::HBox(0,0);
+        my $label = GCLabel->new('<i>'.$parent->{lang}->{ResultsInfo}.'</i>');
+        $label->set_line_wrap(1);
+        $label->set_justify('center');
+        $fillBox->pack_start(Gtk2::HBox->new(0,0),1,1,0);
+        $fillBox->pack_start($label, 0, 0, 2*$GCUtils::margin);
+        $fillBox->pack_start(Gtk2::HBox->new(0,0),1,1,0);
+        $self->vbox->pack_start($fillBox, 0 , 0, $GCUtils::margin);
+         
         # To create a tooltip as it is not implemented directly in Gtk2
         $self->{tooltipLabel} = Gtk2::Label->new;
         $self->{tooltipLabel}->set_line_wrap(1);

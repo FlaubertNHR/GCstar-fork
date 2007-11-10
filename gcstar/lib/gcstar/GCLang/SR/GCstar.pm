@@ -252,6 +252,7 @@ http://le-spektre.org',
         'ResultsTitle' => 'Odaberite film',
         'ResultsNextTip' => 'Pretraži sledeći sajt',
         'ResultsPreview' => 'Preview',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
         
         'OptionsTitle' => 'Podešavanja',
         'OptionsBrowser' => 'Web brauzer',

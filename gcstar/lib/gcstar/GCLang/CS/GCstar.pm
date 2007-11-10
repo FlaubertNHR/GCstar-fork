@@ -254,6 +254,7 @@ http://le-spektre.org',
         'ResultsTitle' => 'Vyberte si ze seznamu',
         'ResultsNextTip' => 'Hledat na dalším serveru',
         'ResultsPreview' => 'Náhled',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
         
         'OptionsTitle' => 'Možnosti',
         'OptionsBrowser' => 'Webový prohlížeč',

@@ -255,6 +255,7 @@ http://le-spektre.org',
         'ResultsTitle' => 'Select an item',
         'ResultsNextTip' => 'Cari di situs berikutnya',
         'ResultsPreview' => 'Pratayang',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
         
         'OptionsTitle' => 'Preferences',
         'OptionsBrowser' => 'Penjelajah web',

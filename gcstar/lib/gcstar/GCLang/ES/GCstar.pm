@@ -255,6 +255,7 @@ http://le-spektre.org',
         'ResultsTitle' => 'Elija una película',
         'ResultsNextTip' => 'Buscar en el siguiente sitio',
         'ResultsPreview' => 'Previsualizar',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
 
         'OptionsTitle' => 'Preferencias',
         'OptionsBrowser' => 'Navegador de Internet',

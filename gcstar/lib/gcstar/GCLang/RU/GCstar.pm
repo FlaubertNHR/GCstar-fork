@@ -255,6 +255,7 @@ http://le-spektre.org',
         'ResultsTitle' => 'Выберите фильм',
         'ResultsNextTip' => 'искать на следующем сайте',
         'ResultsPreview' => 'Предпросмотр',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
         
         'OptionsTitle' => 'Предпочтения',
         'OptionsBrowser' => 'Вэб браузер',

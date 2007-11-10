@@ -255,6 +255,7 @@ http://le-spektre.org',
         'ResultsTitle' => 'Selectaţi un element',
         'ResultsNextTip' => 'Caută pe următorul sit',
         'ResultsPreview' => 'Previzualizare',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
         
         'OptionsTitle' => 'Preferinţe',
         'OptionsBrowser' => 'Navigator web',
