@@ -1752,7 +1752,8 @@ use locale;
         # Should be >= for $direction == 1
         # This difference is because we didn't added it yet while it has
         # already been removed in the other direction
-        $itemCol-- if ! $alreadyChanged;
+        #$itemCol-- if ! (defined $maxPlace);
+        $itemCol++ if ($direction < 0);
         # Same here
         $idx-- if $alreadyChanged;
         my $newDisplayed = 0;
@@ -1776,7 +1777,7 @@ use locale;
                                    && (
                                        ($currentLine >  $itemLine)
                                     || (($currentLine == $itemLine)
-                                     && ($currentCol  >  $itemCol))
+                                     && ($currentCol  >=  $itemCol))
                                    );
             $shifting = 0 if (defined $maxPlace) && ($newDisplayed > $maxPlace);
             # When using maxPlace, we are only moving in view
