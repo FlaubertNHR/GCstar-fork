@@ -1,107 +1,93 @@
 1.3.0
 
-	* Many items may be selected in the list using Control
-	  and Shift keys. They can be modified or deleted together.
+	* Multiple selections
+		- Many items may be selected in the list using Control and Shift keys.
+		  They can be modified or deleted together.
+		- It is possible to select many items after searching on websites. All
+		  of them will be added to current collection. Information for the
+		  first one will be fetched in current item.
 
 	* Collections of board games added thanks to Zombiepig.
 
-	* It is possible to add an overlay picture in image mode
-	  to make them look better.
+	* Improvements for image mode
+		- It is possible to add an overlay picture in image mode to make them
+		  look better.
+		- New skin has been added to image mode when using a background
+		  picture: Glass and DarkGlass. They add some reflection under the
+		  pictures.
+		- Improved look for borrowed items.
 
-	* New skin has been added to image mode when using a
-	  background picture: Glass and DarkGlass. They add
-	  some reflection under the pictures.
+	* New or changed fields
+		- For movies collections, the list of actors is now a real
+		  list. A role can be attached to each actor.
+		- Some tags could be assigned to items. It is also possible
+		  to mark some of them as favorites.
 
-	* For movies collections, the list of actors is now a real
-	  list. A role can be attached to each actor.
-
-	* It is possible to select many items after searching on
-	  websites. All of them will be added to current collection.
-	  Information for the first one will be fetched in current
-	  item.
+	* Options/preferences changes
+		- A spelling checker is available for long text fields. It could
+		  be activated or deactivated in the Features tab of preferences.
+		- User may change the accelerators associated to items in menus.
+		  The menu should be highlighted, and then the keys to use should
+		  be pressed.
+		- Users may choose the format to display dates. This format
+		  follows the same rules as the one for strftime(3).
+		- A new option let users select what should be done when text
+		  in expanders is too long.
+		- It's possible to define a cookie jar that will be used by the
+		  fetch plugins who need it.
+		- A new skin has been added to read-only panels: Dark.
+		- In detailed mode, another field could be used to sort items
+		  grouped in a parent item.
+		- Small reorganization in preferences window
+		  
+	* Advanced search improvements
+		- The fields for entering values are changed
+		  according to the expected data. As an example, fields will
+		  have their histories when one exists.
+		- Users could select to search in all of the fields for given text.
 
 	* New plugin to fetch information from websites:
-		Board games:
-			Board Game Geek (EN)
-			  provided by Zombiepig
-			Reservoir Jeux and Tric Trac (FR)
-			  provided by Florent
-		Movies:
-			NasheKino and Animator (RU)
-			  provided by zserghei
+		- Board games:
+			Board Game Geek (EN) provided by Zombiepig
+			Reservoir Jeux and Tric Trac (FR) provided by Florent
+		- Movies:
+			NasheKino and Animator (RU) provided by zserghei
 
-	* Some tags could be assigned to items. It is also possible
-	  to mark some of them as favorites.
+	* CSV import
+		- Some fields could be ignored.
+		- A charset could be specified.
 
-	* A spelling checker is available for long text fields. It could
-	  be activated or deactivated in the Features tab of preferences.
+	* Command line
+		- A new command line option --list-plugins is available to list
+		  all the plugins of a given collection type.
+		- When using a wrong name for a plugin in command line, an
+		  explicit error is displayed.
 
-	* User may change the accelerators associated to items in menus.
-	  The menu should be highlighted, and then the keys to use should
-	  be pressed.
-
-	* In advanced search, the fields for entering values are changed
-	  according to the expected data. As an example, fields will
-	  have their histories when one exists.
-
-	* Users may choose the format to display dates. This format
-	  follows the same rules as the one for strftime(3).
-
-	* Improved look for borrowed items in picture mode.
-
-	* A new option let users select what should be done when text
-	  in expanders is too long.
-
-	* When using advanced searches, users could select to search in
-	  all of the fields for given text.
-
-	* A new skin has been added to read-only panels: Dark.
-
-	* Some fields could be ignored when importing from a CSV file.
-
-	* In detailed mode, another field could be used to sort items
-	  grouped in a parent item.
-	
-	* The tooltip in results for web searches is hidden when clicking
-	  on it.
-
-	* It's possible to define a cookie jar that will be used by the
-	  fetch plugins who need it.
-
-	* Shortcut to add a new item has been changed from Ctrl-A to
-	  Ctrl-T. Then Ctrl-A is available again for selecting all text.
-
-	* A new command line option --list-plugins is available to list
-	  all the plugins of a given collection type.
-
-	* When using a wrong name for a plugin in command line, an
-	  explicit error is displayed.
-
-	* When canceling creation of a new collection, current one was
-	  closed.
-
-	* Some plugins for website did not set a suffix for fetched
-	  pictures.
-
-	* Small reorganization and bug fixes in the dialog window
-	  for preferences.
-
-	* Bug fixed with sort when exporting. Always the same field was
-	  used.
-
-	* After import, the number of items in status bar was not
-	  changed when needed.
-
-	* Bug fixed when importing from a list of items if a plugin
-	  returned no picture.
-
-	* Bug fixed in some website plugins:
-		All Amazon plugins
-		Biblioteka Narodowa (Books - PL)
-		Allmovie (Movies - EN)
-		Beyaz Perde (Movies - TR)
-		Alapage (Video Games - FR)
-		Gamespot (Video Games - EN)
+	* Bugs fixed
+		- Default shortcut to add a new item has been changed from Ctrl-A to
+		  Ctrl-T. Then Ctrl-A is available again for selecting all text.
+		- The tooltip in results for web searches is hidden when clicking
+		  on it.
+		- When canceling creation of a new collection, current one was
+		  closed.
+		- Drag and drop of a picture works also when the path contains some
+		  spaces.
+		- Picture selection is done by opening the previously used directory
+		  if there is no picture.
+		- Some plugins for website did not set a suffix for fetched
+		  pictures.
+		- Bugs fixed with sort when exporting.
+		- After import, the number of items in status bar was not
+		  changed when needed.
+		- Bug fixed when importing from a list of items if a plugin
+		  returned no picture.
+		- Bug fixed in some website plugins:
+			All Amazon plugins
+			Biblioteka Narodowa (Books - PL)
+			Allmovie (Movies - EN)
+			Beyaz Perde (Movies - TR)
+			Alapage (Video Games - FR)
+			Gamespot (Video Games - EN)
 
 --------------------------------------------------------------------
 

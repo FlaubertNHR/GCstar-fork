@@ -1,119 +1,102 @@
 1.3.0
 
-	* Plusieurs éléments peuvent être sélectionnés en même temps
-          dans la liste en utilisant les touches Control et Shift.
-          Ils peuvent alors être modifiés ou supprimés ensemble.
+	* Sélections multiples
+		- Plusieurs éléments peuvent être sélectionnés en même temps dans la
+		  liste en utilisant les touches Control et Shift. Ils peuvent alors
+		  être modifiés ou supprimés ensemble.
+		- Il est possible de choisir plusieurs éléments dans les résultats
+		  d'une recherche Internet. Tous seront ajoutés à la collection
+		  courante. Les informations du premier seront ajoutées à l'élément
+		  courant.
 
-	* Collections de jeux de plateau ajoutées grâce à
-	  Zombiepig.
+	* Collections de jeux de plateau ajoutées grâce à Zombiepig.
 
-	* Il est possible d'ajouter un effet en surimpression en
-	  mode image pour obtenir un meilleur aspect.
+	* Améliorations du mode image
+		- Il est possible d'ajouter un effet en surimpression pour obtenir un
+		  meilleur aspect.
+		- Nouveaux thèmes pour le mode image lors de l'utilisation d'une image
+		  de fond: Glass et DarkGlass. Ils ajoutent un reflet sous l'image.
+		- Meilleur aspect pour les éléments empruntés.
 
-	* Nouveaux thèmes pour le mode image lors de l'utilisation
-	  d'une image de fond: Glass et DarkGlass. Ils ajoutent
-	  un reflet sous l'image.
+	* Champs ajoutés ou modifiés
+		- Pour les collections de films, la liste d'acteurs est à présent une
+		  vraie liste. Un rôle peut aussi être associé à chaque acteur.
+		- Des mots-clés peuvent être assignés aux éléments. Il est aussi
+		  possible d'en marquer certains comme favoris.
 
-	* Pour les collections de films, la liste d'acteurs est à
-	  présent une vraie liste. Un rôle peut aussi être associé
-	  à chaque acteur.
+	* Options et préférences modifiées ou ajoutées
+		- Un vérificateur orthographique est disponible pour les champs texte
+		  longs. Il peut être activé ou désactivé dans l'onglet Options des
+		  préférences.
+		- Les utilisateurs peuvent changer les raccourcis associés aux
+		  éléments dans les menus. Le menu doit être mis en surbrillance. Il
+		  faut ensuite presser la combinaison de touches à utiliser.
+		- Les utilisateurs peuvent choisir le format pour afficher la date. Ce
+		  format est le même que celui utilisé par strftime(3).
+		- Une nouvelle option permet de choisir ce qui doit être fait quand un
+		  texte replié est trop long.
+		- Il est possible d'indiquer un fichier contenant des cookies qui
+		  seront utilisés par les modules de téléchargement d'informations qui
+		  en ont besoin.
+		- Un nouveau thème a été ajouté aux panneaux en lecture seule : Dark.
+		- En mode détaillé, un autre champ peut être utilisé pour trier les
+		  éléments groupés sous un parent.
+		- Légère ré-organisation de la boîte de dialogue pour les préférences
 
-	* Il est possible de choisir plusieurs éléments dans les
-	  résultats d'une recherche Internet. Tous seront ajoutés
-	  à la collection courante. Les informations du premier
-	  seront ajoutées à l'élément courant.
-
+	* Améliorations de la recherche avancée
+		- Les champs pour saisir les données sont changés en fonction de ce
+		  qui est attendu. Par exemple pour les champs qui ont un historique,
+		  ceux-ci seront affichés.
+		- Il est possible de choisir de faire une recherche sur tous les
+		  champs.
+		 
+		 
 	* Nouveaux modules pour récupérer des informations depuis des
 	  sites web :
-		Jeux de plateaux :
-			Board Game Geek (EN)
-			  fourni par Zombiepig
-			Reservoir Jeux et Tric Trac (FR)
-			  fournis par Florent
-		Movies:
-			NasheKino et Animator (RU)
-			  fournis par zserghei
+		- Jeux de plateaux :
+			Board Game Geek (EN) fourni par Zombiepig
+			Reservoir Jeux et Tric Trac (FR) fournis par Florent
+		- Films :
+			NasheKino et Animator (RU) fournis par zserghei
 
-	* Des mots-clés peuvent être assignés aux éléments. Il est
-	  aussi possible d'en marquer certains comme favoris.
+	* Importation CSV
+		- Des champs peuvent être ignorés.
+		- Un jeu de caractères peut être indiqué.
 
-	* Un vérificateur orthographique est disponible pour les champs
-	  texte longs. Il peut être activé ou désactivé dans l'onglet
-	  Options des préférences.
+	* Ligne de commande
+		- Une nouvelle option en ligne de commande, --list-plugins a été
+		  ajoutée pour lister tous les modules de récupération d'informations
+		  associés à un type de collection donné.
+		- Si un mauvais nom de module est passé à la ligne de commande, une
+		  erreur explicite est affichée.
 
-	* Les utilisateurs peuvent changer les raccourcis associés aux
-	  éléments dans les menus. Le menu doit être mis en surbrillance.
-	  Il faut ensuite presser la combinaison de touches à utiliser.
-
-	* Dans la recherche avancée, les champs pour saisir les données
-	  sont changés en fonction de ce qui est attendu. Par exemple
-	  pour les champs qui ont un historique, ceux-ci seront
-	  affichés.
-
-	* Les utilisateurs peuvent choisir le format pour afficher la
-	  date. Ce format est le même que celui utilisé par strftime(3).
-
-	* Meilleur aspect pour les éléments empruntés en mode image.
-
-	* Une nouvelle option permet de choisir ce qui doit être fait
-	  quand un texte replié est trop long.
-
-	* Lors d'une recherche avancée, il est possible de choisir de
-	  faire une recherche sur tous les champs.
-
-	* Un nouveau thème a été ajouté aux panneaux en lecture seule :
-	  Dark.
-
-	* Des champs peuvent être ignorés lors d'une importation depuis
-	  un fichier CSV.
-
-	* En mode détaillé, un autre champ peut être utilisé pour trier
-	  les éléments groupés sous un parent.
-
-	* La bulle d'information affichée dans les résultats d'une
-	  recherche Internet est masquée lorsque l'on clique dessus.
-
-	* Il est possible d'indiquer un fichier contenant des cookies
-	  qui seront utilisés par les modules de téléchargement
-	  d'informations qui en ont besoin.
-
-	* Le raccourci pour ajouter un nouvel élément a été changé de
-	  Ctrl-A en Ctrl-T. A présent Ctrl-A est à nouveau disponible
-	  pour sélectionner tout le texte.
-
-	* Une nouvelle option en ligne de commande, --list-plugins a
-	  été ajoutée pour lister tous les modules de récupération
-	  d'informations associés à un type de collection donné.
-
-	* Si un mauvais nom de module est passé à la ligne de commande,
-	  une erreur explicite est affichée.
-
-	* Lors de l'annulation de la création d'une nouvelle collection,
-	  la précédente était fermée.
-
-	* Certains modules pour sites web ne mettaient pas de suffixe
-	  pour les images téléchargées.
-
-	* Légère ré-organisation de la boîte de dialogue pour les
-	  préférences et quelques corrections de problèmes.
-
-	* Problème corrigé avec le tri lors de l'exportation. Toujours
-	  le même champ était utilisé.
-
-	* Après une importation, le nombre d'éléments dans la barre de
-	  status n'etait pas mis à jour.
-
-	* Problème corrigé lorsqu'un module ne retournait pas d'image
-	  quand l'utilisateur se servait de l'importation depuis une
-	  liste d'éléments.
-
-	* Problème corrigé dans certains modules de recherche:
-		Tous les modules Amazon
-		Biblioteka Narodowa (Livres - PL)
-		Allmovie (Films - EN)
-		Beyaz Perde (Films - TR)
-		Alapage (Jeux Vidéos - FR)
-		Gamespot (Jeux Vidéos - EN)
+	* Correction de problèmes
+		- Le raccourci pour ajouter un nouvel élément a été changé de Ctrl-A
+		  en Ctrl-T. A présent Ctrl-A est à nouveau disponible pour
+		  sélectionner tout le texte.
+		- La bulle d'information affichée dans les résultats d'une recherche
+		  Internet est masquée lorsque l'on clique dessus.
+		- Lors de l'annulation de la création d'une nouvelle collection, la
+		  précédente était fermée.
+		- Le cliquer-glisser des images fonctionne aussi quand le chemin
+		  contient un espace.
+		- La sélection d'une image se fait à partir du dernier répertoire
+		  utilisé s'il n'y a pas d'image en cours.
+		- Certains modules pour sites web ne mettaient pas de suffixe pour les
+		  images téléchargées.
+		- Problèmes corrigés avec le tri lors de l'exportation.
+		- Après une importation, le nombre d'éléments dans la barre de status
+		  n'etait pas mis à jour.
+		- Problème corrigé lorsqu'un module ne retournait pas d'image quand
+		  l'utilisateur se servait de l'importation depuis une liste
+		  d'éléments.
+		- Problème corrigé dans certains modules de recherche:
+			Tous les modules Amazon
+			Biblioteka Narodowa (Livres - PL)
+			Allmovie (Films - EN)
+			Beyaz Perde (Films - TR)
+			Alapage (Jeux Vidéos - FR)
+			Gamespot (Jeux Vidéos - EN)
 
 --------------------------------------------------------------------
 
