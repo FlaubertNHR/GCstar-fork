@@ -1433,7 +1433,6 @@ use Gtk2;
     {
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
-$self->{menubar}->restoreDefaultAccels;
         my $transform = $self->{options}->transform;
         my $articles = $self->{options}->articles;
         my $formats = $self->{options}->formats;
