@@ -235,6 +235,7 @@ use Gtk2;
         }
         $self->searchItem($query, $forceSelection, 0, $field, \%queries);
         $self->{panel} = $self->{previousPanel} if ($panel);
+        delete $self->{previousPanel};
     }
     
     sub searchItem
@@ -423,7 +424,12 @@ use Gtk2;
                     shift @$indexes;
                     foreach my $idx(@$indexes)
                     {
-                        $self->newItem(undef, 1);
+                        if ((exists $self->{previousPanel})
+                         && ($self->{previousPanel}->isReadOnly))
+                        {
+                            $self->updateCurrentFromPanel($self->{panel}, $idx);
+                        }
+                        $self->newItem(undef, 0);
                         $self->getItemInfo($plugin, $idx);
                     }
                 }
@@ -1860,6 +1866,19 @@ $self->{menubar}->restoreDefaultAccels;
         $self->setStatus($status);
     }
 
+    sub updateCurrentFromPanel
+    {
+        my ($self, $panel, $idx) = @_;
+        
+        $self->{items}->updateCurrentFromPanel($panel);
+        $self->{items}->displayInPanel($self->{panel}, $idx);
+        #Init combo boxes
+        foreach(@{$self->{model}->{fieldsHistory}})
+        {
+            $self->{panel}->{$_}->setValues($panel->getValues($_));
+        }
+    }
+
     sub display
     {
         my ($self, @idx) = @_;
@@ -1902,13 +1921,7 @@ $self->{menubar}->restoreDefaultAccels;
 
         if (!$random && ($code eq 'ok'))
         {
-            $self->{items}->updateCurrentFromPanel($window->{panel});
-            $self->{items}->displayInPanel($self->{panel}, $idx);
-            #Init combo boxes
-            foreach(@{$self->{model}->{fieldsHistory}})
-            {
-                $self->{panel}->{$_}->setValues($window->{panel}->getValues($_));
-            }
+            $self->updateCurrentFromPanel($window->{panel}, $idx);
         }
 
         my ($width, $height) = $window->get_size;

@@ -84,7 +84,7 @@ use strict;
         my ($self, $panel) = @_;
         my $previousPanel = $self->{panel};
         $self->{panel} = $panel;
-        $self->updateCurrent;
+        $self->updateCurrent(1);
         $self->{panel} = $previousPanel;
     }
 
