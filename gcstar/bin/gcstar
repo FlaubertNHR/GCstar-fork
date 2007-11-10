@@ -205,7 +205,7 @@ elsif ($execute)
         }
         else
         {
-            print "A kind collection should be specified (with -c) when using --list-plugins\n";
+            print "A kind of collection should be specified (with -c) when using --list-plugins\n";
             exit 1;
         }
     }
