@@ -907,8 +907,7 @@ sub loadAllPlugins
         }
         $self->{results}->select(0);
         $self->{results}->columns_autosize;
-        #$self->resize(1,1);
-        $self->set_default_size(200,400);
+        $self->set_default_size(-1,400);
     }
  
  
