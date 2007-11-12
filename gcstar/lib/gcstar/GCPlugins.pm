@@ -728,8 +728,9 @@ sub loadAllPlugins
         my $label = GCLabel->new('<i>'.$parent->{lang}->{ResultsInfo}.'</i>');
         $label->set_line_wrap(1);
         $label->set_justify('center');
+        $label->set_padding($GCUtils::margin, 0);
         $fillBox->pack_start(Gtk2::HBox->new(0,0),1,1,0);
-        $fillBox->pack_start($label, 0, 0, 2*$GCUtils::margin);
+        $fillBox->pack_start($label, 0, 0, $GCUtils::margin);
         $fillBox->pack_start(Gtk2::HBox->new(0,0),1,1,0);
         $self->vbox->pack_start($fillBox, 0 , 0, $GCUtils::margin);
          
