@@ -30,9 +30,9 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'ModelNotFound' => 'Invalid template file',
-        'UseFile' => 'Use file specified below',
-        'TemplateExternalFile' => 'Template file',
+        'ModelNotFound' => 'Fitxer de plantilla invàlid',
+        'UseFile' => 'Utilitza el fitxer especificat abaix',
+        'TemplateExternalFile' => 'Fitxer de plantilla',
         'WithJS' => 'Utilitza Javascript',
        	'FileTemplate' => 'Plantilla:',
         'Preview' => 'Vista prèvia',

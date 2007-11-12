@@ -30,7 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Charset' => 'Charset',
+        'Charset' => 'Joc de caràcters',
         'Header' => 'Ignora la primera línia',
         'Separator' => 'Delimitador',
      );

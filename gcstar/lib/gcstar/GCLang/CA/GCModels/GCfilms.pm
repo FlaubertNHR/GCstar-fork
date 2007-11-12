@@ -48,7 +48,7 @@
         Original => 'Títol original',
         Actors => 'Actors',
         Actor => 'Actor',
-        Role => 'Role',
+        Role => 'Paper',
         Comment => 'Comentaris',
         Synopsis => 'Sinopsi',
         Seen => 'Vista',
