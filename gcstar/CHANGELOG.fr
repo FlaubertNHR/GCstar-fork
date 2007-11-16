@@ -17,6 +17,8 @@
 		- Nouveaux thèmes pour le mode image lors de l'utilisation d'une image
 		  de fond: Glass et DarkGlass. Ils ajoutent un reflet sous l'image.
 		- Meilleur aspect pour les éléments empruntés.
+		- Une couleur peut être choisie pour la sélection, y compris avec une
+		  image de fond.
 
 	* Champs ajoutés ou modifiés
 		- Pour les collections de films, la liste d'acteurs est à présent une

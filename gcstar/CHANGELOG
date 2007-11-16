@@ -16,34 +16,35 @@
 		  picture: Glass and DarkGlass. They add some reflection under the
 		  pictures.
 		- Improved look for borrowed items.
+		- A color could be used for selection, even with a background picture.
 
 	* New or changed fields
-		- For movies collections, the list of actors is now a real
-		  list. A role can be attached to each actor.
-		- Some tags could be assigned to items. It is also possible
-		  to mark some of them as favorites.
+		- For movies collections, the list of actors is now a real list. A
+		  role can be attached to each actor.
+		- Some tags could be assigned to items. It is also possible to mark
+		  some of them as favorites.
 
 	* Options/preferences changes
-		- A spelling checker is available for long text fields. It could
-		  be activated or deactivated in the Features tab of preferences.
-		- User may change the accelerators associated to items in menus.
-		  The menu should be highlighted, and then the keys to use should
-		  be pressed.
-		- Users may choose the format to display dates. This format
-		  follows the same rules as the one for strftime(3).
-		- A new option let users select what should be done when text
-		  in expanders is too long.
+		- A spelling checker is available for long text fields. It could be
+		  activated or deactivated in the Features tab of preferences.
+		- User may change the accelerators associated to items in menus. The
+		  menu should be highlighted, and then the keys to use should be
+		  pressed.
+		- Users may choose the format to display dates. This format follows
+		  the same rules as the one for strftime(3).
+		- A new option let users select what should be done when text in
+		  expanders is too long.
 		- It's possible to define a cookie jar that will be used by the
 		  fetch plugins who need it.
 		- A new skin has been added to read-only panels: Dark.
-		- In detailed mode, another field could be used to sort items
-		  grouped in a parent item.
+		- In detailed mode, another field could be used to sort items grouped
+		  in a parent item.
 		- Small reorganization in preferences window
 		  
 	* Advanced search improvements
-		- The fields for entering values are changed
-		  according to the expected data. As an example, fields will
-		  have their histories when one exists.
+		- The fields for entering values are changed according to the expected
+		  data. As an example, fields will have their histories when one
+		  exists.
 		- Users could select to search in all of the fields for given text.
 
 	* New plugin to fetch information from websites:
@@ -58,30 +59,28 @@
 		- A charset could be specified.
 
 	* Command line
-		- A new command line option --list-plugins is available to list
-		  all the plugins of a given collection type.
-		- When using a wrong name for a plugin in command line, an
-		  explicit error is displayed.
+		- A new command line option --list-plugins is available to list all
+		  the plugins of a given collection type.
+		- When using a wrong name for a plugin in command line, an explicit
+		  error is displayed.
 		- Better management of pictures.
 
 	* Bugs fixed
 		- Default shortcut to add a new item has been changed from Ctrl-A to
 		  Ctrl-T. Then Ctrl-A is available again for selecting all text.
-		- The tooltip in results for web searches is hidden when clicking
-		  on it.
-		- When canceling creation of a new collection, current one was
-		  closed.
+		- The tooltip in results for web searches is hidden when clicking on
+		  it.
+		- When canceling creation of a new collection, current one was closed.
 		- Drag and drop of a picture works also when the path contains some
 		  spaces.
 		- Picture selection is done by opening the previously used directory
 		  if there is no picture.
-		- Some plugins for website did not set a suffix for fetched
-		  pictures.
+		- Some plugins for website did not set a suffix for fetched pictures.
 		- Bugs fixed with sort when exporting.
-		- After import, the number of items in status bar was not
-		  changed when needed.
-		- Bug fixed when importing from a list of items if a plugin
-		  returned no picture.
+		- After import, the number of items in status bar was not changed when
+		  needed.
+		- Bug fixed when importing from a list of items if a plugin returned
+		  no picture.
 		- Bug fixed in some website plugins:
 			All Amazon plugins
 			Biblioteka Narodowa (Books - PL)
