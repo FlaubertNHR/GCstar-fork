@@ -1,5 +1,5 @@
 [Desktop Entry]
-Encoding=UTF-8
+Version=1.0
 Name=GCstar
 GenericName=Personal Collections Manager
 Comment=Manage your collections of movies, video games, books, music,...
@@ -10,4 +10,4 @@ Icon=/usr/share/pixmaps/gcstar.png
 Terminal=false
 StartupNotify=true
 Type=Application
-Categories=Office;AudioVideo
+Categories=Office;AudioVideo;
