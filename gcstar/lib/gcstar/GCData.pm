@@ -501,7 +501,7 @@ use strict;
 
         $self->{multipleMode} = 0;
         $self->{currentItem} = $nbItems;
-
+        $self->displayCurrent;
         $self->select($nbItems, 0)
             if !$noSelect;
         

@@ -103,7 +103,7 @@ use Gtk2;
             kill 9, $self->{searchJob}->{pid};
             wait;
         }
-        Gtk2::AccelMap->save($self->{AccelMapFile});
+        $self->{menubar}->save();
         $self->destroy;
     }
 
@@ -1693,6 +1693,7 @@ use Gtk2;
             $self->{items}->queryReplace($self->getDialog('QueryReplace')->{field},
                                          $self->getDialog('QueryReplace')->{oldValue},
                                          $self->getDialog('QueryReplace')->{newValue});
+            $self->markAsUpdated;
         }
     }
 
@@ -2488,6 +2489,16 @@ use Gtk2;
         $addStock->{keyval} = ord('T');
         $addStock->{modifier} = [ 'control-mask' ];
         Gtk2::Stock->add($addStock);
+        
+        my $selectAllStock = Gtk2::Stock->lookup('gtk-select-all');
+        if (!$selectAllStock)
+        {
+            $baseStock->{stock_id} = 'gtk-select-all';
+            $baseStock->{label} = $self->{lang}->{DisplayOptionsAll};
+            $baseStock->{modifier} = [];
+            Gtk2::Stock->add($baseStock);
+        }
+        
     }
 
     sub init
@@ -2542,7 +2553,7 @@ use Gtk2;
         $self->{items} = new GCItems($self);
         $self->{panel} = 0;
 
-        $self->{menubar} = new GCMenuBar($self);
+        $self->{menubar} = new GCMenuBar($self, $self->{AccelMapFile});
         $self->{menubar}->set_name('GCMenubar');
         $self->{bookmarksLoader} = new GCBookmarksLoader($self, $self->{menubar});
 
@@ -2669,9 +2680,6 @@ use Gtk2;
         $self->{filterSearch} = new GCFilterSearch;
 
         $splash->setProgress(0.09) if $splash;
-
-        $self->{menubar}->get_settings->set(gtk_can_change_accels => 1);
-        Gtk2::AccelMap->load($self->{AccelMapFile});
 
         $self->{options}->searchStop(0) if ($^O =~ /win32/i);
     }

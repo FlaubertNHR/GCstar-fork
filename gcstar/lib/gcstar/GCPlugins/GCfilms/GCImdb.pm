@@ -119,11 +119,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if ($attr->{class} eq 'nm')
                 {
                     $self->{insideActors} = 1;
+                    $self->{insideSynopsis} = 0;
                 }
                 elsif ($attr->{class} eq 'char')
                 {
                     $self->{insideRoles} = 1;
                 }
+            }
         }
     }
 
@@ -326,8 +328,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return 'EN';
     }
-    
-    
+
 }
 
 1;

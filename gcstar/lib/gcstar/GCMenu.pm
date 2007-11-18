@@ -455,7 +455,7 @@ use strict;
     
     sub new
     {
-        my ($proto, $parent) = @_;
+        my ($proto, $parent, $accelMapFile) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
@@ -830,12 +830,27 @@ use strict;
 
         $self->setSaveActive(0);
 
-        $self->restoreDefaultAccels;
+        $self->{AccelMapFile} = $accelMapFile;
+        if (-f $accelMapFile)
+        {
+            Gtk2::AccelMap->load($accelMapFile);
+        }
+        else
+        {
+            $self->restoreDefaultAccels;
+        }
+        $self->get_settings->set(gtk_can_change_accels => 1);
 
         return $self;
         
     }
-    
+
+    sub save
+    {
+        my $self = shift;
+        Gtk2::AccelMap->save($self->{AccelMapFile});
+    }
+
     sub restoreDefaultAccels
     {
         my $self = shift;

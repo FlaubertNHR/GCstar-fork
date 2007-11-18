@@ -2750,7 +2750,7 @@ BEGIN {
         $self->{label}->set_alignment(0,0.5);
         $self->{description} = new Gtk2::Label;
         $self->{description}->set_alignment(0,0);
-        $self->{description}->set_line_wrap_mode('word');
+        eval {$self->{description}->set_line_wrap_mode('word');};
         $self->{hbox}->pack_start($self->{label}, 0, 0, 0);
         $self->{hbox}->pack_start($self->{description}, 1, 1, 0);
         $self->set_label_widget($self->{hbox});

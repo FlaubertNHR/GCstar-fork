@@ -198,7 +198,6 @@ use locale;
         }
         
         # Update caches
-        $self->{sortCache} = [];
         $self->{sorter}->clear_cache;
         $self->{testCache} = [];
 
@@ -292,13 +291,9 @@ use locale;
                 push @indexes, $self->{completeModel}->get_value($iter, 1);
             }, $self);
             return if scalar @indexes == 0;
-            #if ($#indexes == 0)
-            #{
-                my $iter = $self->getCurrentIter;
-                my $tmpString = $self->convertIterToString($iter);
-            #}
             $parent->display(@indexes);
-            $self->{currentIterString} = $tmpString;
+            my $iter = $self->getCurrentIter;
+            $self->{currentIterString} = $self->convertIterToString($iter);
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
@@ -384,7 +379,6 @@ use locale;
                                            $self->{preferences}->sortOrder ? 'ascending' : 'descending');
         $self->{sorter}->set_default_sort_func(undef, undef);
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
-        $self->{sortCache} = [];
     }
 
     sub sortCaseInsensitive
@@ -400,11 +394,9 @@ use locale;
         {
             my $idx1 = $childModel->get_value($iter1, 1);
             my $idx2 = $childModel->get_value($iter2, 1);
-            $self->{sortCache}->[$idx1] ||= uc($childModel->get_value($iter1, 0));
-            $self->{sortCache}->[$idx2] ||= uc($childModel->get_value($iter2, 0));
-            return $self->{sortCache}->[$idx1]
-                   cmp
-                   $self->{sortCache}->[$idx2];
+            my $val1 = uc($childModel->get_value($iter1, 0));
+            my $val2 = uc($childModel->get_value($iter2, 0));
+            return $val1 cmp $val2;
         }
     }
 
@@ -521,7 +513,6 @@ use locale;
     {
         my ($self, $number) = @_;
         splice @{$self->{testCache}}, $number, 1;
-        splice @{$self->{sortCache}}, $number, 1;
         #Shift backward all following items.
         $self->{model}->foreach(sub {
             my ($model, $path, $iter) = @_;
@@ -590,8 +581,6 @@ use locale;
         return if ! $selected;
         my $currentIter = $self->convertIterToChildIter($selected);
         my $newValue = $self->{parent}->transformTitle($new->{$self->{titleField}});
-        # Change sort cache
-        $self->{sortCache}->[$idx] = $newValue;
         my $newIdx = $idx;
         my $visible = $self->{tester} ? $self->{tester}->test($new) : 1;
         
@@ -650,12 +639,12 @@ use locale;
 
         # Sets image width/height (for size = 2), getting value from the collection model or setting to
         # default values of 120, 160 if not specified in model file
-        $self->{imgWidth} = ($parent->{model}->{collection}->{options}->{defaults}->{listImageWidth} > 0)
-                              ? $parent->{model}->{collection}->{options}->{defaults}->{listImageWidth}
+        $self->{imgWidth} = (exists $parent->{model}->{collection}->{options}->{defaults}->{listImageWidth})
+                          ? $parent->{model}->{collection}->{options}->{defaults}->{listImageWidth}
                           : 120;
-        $self->{imgHeight} = ($parent->{model}->{collection}->{options}->{defaults}->{listImageHeight} > 0)
-                              ? $parent->{model}->{collection}->{options}->{defaults}->{listImageHeight}
-                          : 160;
+        $self->{imgHeight} = (exists $parent->{model}->{collection}->{options}->{defaults}->{listImageHeight})
+                           ? $parent->{model}->{collection}->{options}->{defaults}->{listImageHeight}
+                           : 160;
 
         $self->{vboxWidth} = $self->{imgWidth} + 10;
         $self->{vboxHeight} = $self->{imgHeight} + 10;
@@ -891,6 +880,7 @@ use locale;
     sub setSortOrder
     {
         my ($self, $order) = @_;
+        $order = 0 if !defined $order;
         $self->{orderSet} = 1;
         $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
                                                : $self->{preferences}->sortOrder;
@@ -1178,7 +1168,6 @@ use locale;
                 # Using background, so center accordingly
                 my $offsetX = 5 * $self->{factor} + (($boxWidth - ($width + $overlayPaddingLeft + $overlayPaddingRight)) / 2);
                 my $offsetY = 15 * $self->{factor} + ($boxHeight - ($height + $overlayPaddingTop + $overlayPaddingBottom));
-                my $bgPixbuf = $self->{backgroundPixbuf}->copy;
 
                 # Make an empty pixbuf to work within
                 my $tempPixbuf =Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
@@ -2531,11 +2520,8 @@ use locale;
             push @indexes, $self->convertIterToIdx($iter);
         }, $self);
         return if scalar @indexes == 0;
-        #if ($#indexes == 0)
-        #{
-            my $iter = $self->getCurrentIter;
-            $self->{selectedIterString} = $self->convertIterToString($iter);
-        #}
+        my $iter = $self->getCurrentIter;
+        $self->{selectedIterString} = $self->convertIterToString($iter);
         $self->{currentRemoved} = 0;
         $self->{parent}->display(@indexes);
         $self->{currentIterString} = $self->{selectedIterString}
