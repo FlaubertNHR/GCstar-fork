@@ -77,7 +77,6 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                      $self->{alreadyRetrieved}->{$urlId} = 1;
                      $self->{currentRetrieved} = $urlId;
                      my $url = $attr->{href}; 
-                     $self->{isBook} = 1;
                      $self->{itemIdx}++;
                      $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                  }
@@ -123,11 +122,10 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             }
             
             return if ! $self->{beginParsing};
-            if ($self->{isBook})
+            if ($self->{inside}->{srtitle})
             {
                 return if length($origtext) < 2;
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isBook} = 0;
                 return;
             }
             elsif ($self->{inside}->{author})
@@ -247,7 +245,6 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             edition => 0,
         };
 
-        $self->{isBook} = 0;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
 
@@ -260,6 +257,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
     {
         my ($self, $html) = @_;
 
+        $html = $self->SUPER::preProcess($html);
         $html =~ s/&nbsp;/ /gi;
         $html =~ s/&#146;/'/gm;
 		$html =~ s/&#150;/-/gm;

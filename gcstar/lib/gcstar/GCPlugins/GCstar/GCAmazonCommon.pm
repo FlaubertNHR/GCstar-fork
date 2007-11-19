@@ -85,6 +85,17 @@ use GCPlugins::GCPluginsBase;
     {
         return 'Tian';
     }
+
+    sub preProcess
+    {
+        my ($self, $html) = @_;
+        if ($self->{parsingList})
+        {
+            $html =~ s|<span\s+class="srTitle">([^<]*)</span>|<srTitle>$1</srTitle>|gim;
+            $html =~ s|<td class="otherEditions">.*?</td>||gim;
+        }
+        return $html;
+    }
 }
 
 1;

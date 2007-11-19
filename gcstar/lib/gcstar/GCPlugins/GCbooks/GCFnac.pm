@@ -40,49 +40,40 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-
+            return if $self->{isFound};
             if (($tagname eq 'h3') && ($attr->{class} eq 'hStyle1'))
             {
                 $self->{isFound} = 1 ;
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
+                return;
             }
-            elsif (($tagname eq 'td') && ($self->{isFound} eq '0'))
+            elsif ($tagname eq 'td')
             {
-                $self->{isBook} = 0 ;
+                if (($attr->{width} eq '254') && (!exists $attr->{bgcolor}))
+                {
+                    $self->{isBook} = 1 ;
+                    $self->{isUrl} = 1 ;
+                }
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|/advanced/book.do\?category=book|i) && ($self->{isFound} eq '0'))
+            elsif ($tagname eq 'a')
             {
-                $self->{isBook} = 0 ;
-                $self->{isUrl} = 0 ;
-            }
-            elsif (($tagname eq 'font') && ($attr->{class} eq 'M2') && ($self->{isFound} eq '0'))
-            {
-                $self->{isBook} = 1 ;
-                $self->{isUrl} = 1 ;
-            }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|Shelf/article.aspx|i) && ($self->{isUrl}) && ($self->{isBook}) && ($self->{isFound} eq '0'))
-            {
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                $self->{isTitle} = 1 ;
-                $self->{isUrl} = 0 ;
-            }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"author.do") >= 0) && ($self->{isBook}) && ($self->{isFound} eq '0'))
-            {
-                $self->{isAuthor} = 1 ;
-            }
-            elsif (($tagname eq 'tpfinfobook') && ($self->{isBook}) && ($self->{isFound} eq '0'))
-            {
-                $self->{isFormatPublication} = 1 ;
-            }
-            elsif (($tagname eq 'br') && ($self->{isBook}) && ( $self->{itemsList}[$self->{itemIdx}]->{title} ne '') && ( $self->{itemsList}[$self->{itemIdx}]->{authors} eq '') && ($self->{isFound} eq '0'))
-            {
-                $self->{isAuthor} = 1 ;
-            }
-            elsif (($tagname eq 'br') && ($self->{isBook}) && ( $self->{itemsList}[$self->{itemIdx}]->{authors} ne '') && ( $self->{itemsList}[$self->{itemIdx}]->{edition} eq '') && ($self->{isFound} eq '0'))
-            {
-                $self->{isPublisher} = 1 ;
+                if ($attr->{href} =~ m|/advanced/book.do\?category=book|i)
+                {
+                    $self->{isBook} = 0 ;
+                    $self->{isUrl} = 0 ;
+                }
+                elsif (($attr->{href} =~ m|Shelf/article.aspx|i) && ($self->{isUrl}))
+                {
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                    $self->{isTitle} = 1 ;
+                    $self->{isUrl} = 0 ;
+                }
+                elsif (($attr->{href} =~ m|/item/author\.do|) && ($self->{isBook}))
+                {
+                    $self->{isAuthor} = 1 ;
+                }
             }
         }
         else
@@ -150,10 +141,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'img') && ($self->{isCover}))
             {
-                if ($origtext =~ m/noscan_/i)
-                {
-                }
-                else
+                if ($origtext !~ m/noscan_/i)
                 {
                    $self->{curInfo}->{cover} = $attr->{src};
                 }
@@ -168,7 +156,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub end
     {
-		my ($self, $tagname) = @_;
+        my ($self, $tagname) = @_;
 
         $self->{isFound} = 0 ;
         $self->{inside}->{$tagname}--;
@@ -201,49 +189,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 $self->{isAuthor} = 0 ;
             }
-            elsif ($self->{isPublisher})
+            elsif ($self->{inside}->{publication})
             {
-                # Enleve les retours chariots
-                $origtext =~ s/\n//g;
-                $origtext =~ s/\r//g;
-                my @array = split(/;/,$origtext);
-                $self->{itemsList}[$self->{itemIdx}]->{edition} = $array[0];
-                $self->{isPublisher} = 0 ;
-            }
-            elsif ($self->{isFormatPublication})
-            {
-                # Enleve les retours chariots
-                $origtext =~ s/\n//g;
-                $origtext =~ s/\r//g;
-                my @array = split(/;/,$origtext);
-                my $element;
-                foreach $element (@array)
-                {
-                   # Enleve les blancs en debut de chaine
-                   $element =~ s/^\s//;
-                   # Enleve les blancs en fin de chaine
-                   $element =~ s/\s$//;
-                   # Format : MM/YYYY
-                   $_= $element;
-                   if (/([0-9][0-9]\/[0-9][0-9][0-9][0-9]$)/)
-                   {
-                      $self->{itemsList}[$self->{itemIdx}]->{publication} .= $element;
-                   }
-                   else
-                   {
-                      if ($self->{itemsList}[$self->{itemIdx}]->{format} eq '')
-                      {
-                         $self->{itemsList}[$self->{itemIdx}]->{format} = $element;
-                      }
-                      else
-                      {
-                         $self->{itemsList}[$self->{itemIdx}]->{format} .= " - ";
-                         $self->{itemsList}[$self->{itemIdx}]->{format} .= $element;
-                      }
-                   }
-                }
-
-                $self->{isFormatPublication} = 0 ;
+                $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
             }
         }
        	else
@@ -327,8 +275,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             title => 1,
             authors => 1,
             publication => 1,
-            format => 1,
-            edition => 1,
         };
 
         $self->{isFound} = 0;
@@ -336,7 +282,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isUrl} = 0;
         $self->{isTitle} = 0;
         $self->{isAuthor} = 0;
-        $self->{isFormatPublication} = 0;
         $self->{isPublisher} = 0;
         $self->{isISBN} = 0;
         $self->{isPublication} = 0;
@@ -355,7 +300,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            $html =~ s/<FONT COLOR="#009865">/<tpfinfobook>/gi;
+            $html =~ s|<FONT\s+CLASS="subTitre"\s*>[^<]*<BR>([^<]*)</FONT>|<publication>$1</publication>|gmi;
             $html =~ s/<B>//gi;
             $html =~ s/<\/B>//gi;
             $html =~ s/<\/FONT>//gi;
@@ -366,7 +311,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             my $found = index($html,"<strong>Mot de l'�diteur</strong>");
             if ( $found >= 0 )
             {
-               my $html2 = substr($html, $found +length('<strong>Mot de l\'�diteur</strong>'),length($html)- $found -length('<strong>Mot de l\'�diteur</strong>'));
+               my $html2 = substr($html, $found +length('<strong>Mot de l\'.diteur</strong>'),length($html)- $found -length('<strong>Mot de l\'.diteur</strong>'));
                my $found2 = index($html2,"<h4 ");
                my $html3 = $html2;
                if ( $found2 >= 0 )
@@ -399,14 +344,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
     
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
+        my ($self, $word) = @_;
 	
         return "http://www3.fnac.com/search/quick.do?filter=-3&text=". $word ."&category=book";
     }
     
     sub getItemUrl
     {
-		my ($self, $url) = @_;
+        my ($self, $url) = @_;
 		
         return $url if $url;
         return 'http://www.fnac.com/';

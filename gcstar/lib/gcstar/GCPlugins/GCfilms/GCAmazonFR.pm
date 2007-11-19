@@ -60,7 +60,6 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                     return if $self->{alreadyRetrieved}->{$urlId};
                     $self->{alreadyRetrieved}->{$urlId} = 1;
                     my $url = $attr->{href}; 
-                    $self->{isMovie} = 1;
                     $self->{itemIdx}++;
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                 }
@@ -112,15 +111,20 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                 return;
             }
             return if ! $self->{beginParsing};
-            if ($self->{isMovie})
+            if ($self->{inside}->{srtitle})
             {
-                $origtext =~ s/\n//g;
-                $origtext =~ s/^\s*//;
-                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
-                $self->{isMovie} = 0;
-                $self->{isInfo} = 1;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 return;
             }
+#            if ($self->{isMovie})
+#            {
+#                $origtext =~ s/\n//g;
+#                $origtext =~ s/^\s*//;
+#                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
+#                $self->{isMovie} = 0;
+#                $self->{isInfo} = 1;
+#                return;
+#            }
             elsif ($self->{inside}->{actors})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{actors} = $origtext
@@ -188,8 +192,6 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
         $self->{suffix} = 'fr';
 
-        $self->{isInfo} = 0;
-        $self->{isMovie} = 0;
         $self->{alreadyRetrieved} = {};
         $self->{beginParsing} = 0;
 
@@ -200,6 +202,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
     {
         my ($self, $html) = @_;
 
+        $html = $self->SUPER::preProcess($html);
         if ($self->{parsingList})
         {
             $html =~ s|^\s+par\s+([^,]*),?\s*(.*)$|<director>$1</director><actors>$2</actors>|gm;
