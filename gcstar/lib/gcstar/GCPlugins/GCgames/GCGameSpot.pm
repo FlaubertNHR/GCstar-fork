@@ -80,7 +80,6 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         else
         {
-            return if $self->{infoEnded};
             if ($tagname eq 'img')
             {
                 $self->{curInfo}->{boxpic} = ' '
@@ -205,12 +204,6 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         else
         {
-            if ($self->{inside}->{h2})
-            {
-                $self->{infoEnded} = 1
-                    if $origtext eq 'Similar Games';
-            }
-            return if $self->{infoEnded};
             if ($self->{isName})
             {
                 $origtext =~ s/\n//g;
@@ -300,8 +293,6 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{section} = '';
         $self->{isSection} = 0;
 
-        $self->{infoEnded} = 0;
-
         return $self;
     }
 
@@ -312,6 +303,17 @@ use GCPlugins::GCgames::GCgamesCommon;
         if ($self->{parsingTips})
         {
             $html =~ s|<b>(.*?)</b>|$1|g;
+        }
+        elsif ($self->{parsingList})
+        {
+        }
+        else
+        {
+            my $found = index($html,"Similar Games");
+            if ( $found >= 0 )
+            {
+               $html = substr($html, 0, $found);
+            }
         }
 
         return $html;

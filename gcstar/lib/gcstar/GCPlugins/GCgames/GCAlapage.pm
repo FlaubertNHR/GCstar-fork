@@ -294,6 +294,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             $html =~ s|\x{92}|'|gi;
             $html =~ s|&#146;|'|gi;
             $html =~ s|&#149;|*|gi;
+            $html =~ s|&#133;|...|gi;
+            $html =~ s|\x{8C}|OE|gi;
+            $html =~ s|\x{9C}|oe|gi;
         }
         return $html;
     }

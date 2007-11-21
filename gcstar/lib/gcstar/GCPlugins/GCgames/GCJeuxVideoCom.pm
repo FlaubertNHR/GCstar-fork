@@ -169,6 +169,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                     {
                        my $html_Desc = substr($html, $found +length('<p id="chapo">'),length($html)- $found -length('<p id="chapo">'));
                        $html_Desc = substr($html_Desc,index($html_Desc,"<strong>") + length("<strong>"),index($html_Desc,"</strong>")-index($html_Desc,"<strong>")-length("<strong>") );
+                       $html_Desc =~ s|\x{92}|'|gi;
                        $self->{curInfo}->{description} = $html_Desc;
                     }
                     $found = index($html,"<dt>Multijoueurs :</dt>");
@@ -339,14 +340,14 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         if ($self->{parsingTips})
         {
-            $html =~ s|<br />|<p>|g;
-            $html =~ s|</kbd>||g;
-            $html =~ s|</b>||g;
-            $html =~ s|<img src="../pics/psx/cercle.gif" />|cercle|g;
-            $html =~ s|<img src="../pics/psx/croix.gif" />|croix|g;
-            $html =~ s|<img src="../pics/psx/carre.gif" />|carre|g;
-            $html =~ s|<img src="../pics/psx/triangle.gif" />|triangle|g;
-            $html =~ s|\x{92}|'|g;
+            $html =~ s|<br />|<p>|gi;
+            $html =~ s|</kbd>||gi;
+            $html =~ s|</b>||gi;
+            $html =~ s|<img src="../pics/psx/cercle.gif" />|cercle|gi;
+            $html =~ s|<img src="../pics/psx/croix.gif" />|croix|gi;
+            $html =~ s|<img src="../pics/psx/carre.gif" />|carre|gi;
+            $html =~ s|<img src="../pics/psx/triangle.gif" />|triangle|gi;
+            $html =~ s|\x{92}|'|gi;
         }
         return $html;
     }

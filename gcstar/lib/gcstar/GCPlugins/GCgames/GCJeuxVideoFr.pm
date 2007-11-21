@@ -274,8 +274,11 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
-            $html =~ s|<b>(.*?)</b>|$1|g;
+            $html =~ s|<b>(.*?)</b>|$1|gi;
             $html =~ s|<img src='http://www\.jeuxvideo\.fr/style/img/man/bt_([a-z_]*)\.gif' align='absmiddle'>|$self->toKey($1)|ge;
+            $html =~ s|\x{92}|'|gi;
+            $html =~ s|\x{8C}|OE|gi;
+            $html =~ s|\x{9C}|oe|gi;
         }
 
         return $html;
