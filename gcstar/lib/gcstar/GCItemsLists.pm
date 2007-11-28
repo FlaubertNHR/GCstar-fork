@@ -1896,7 +1896,7 @@ use locale;
     sub removeCurrentItems
     {
         my ($self) = @_;
-        my @indexes = sort keys %{$self->{selectedIndexes}};
+        my @indexes = sort {$a <=> $b} keys %{$self->{selectedIndexes}};
         my $nbRemoved = 0;
         $self->restorePrevious;
         my $next;
