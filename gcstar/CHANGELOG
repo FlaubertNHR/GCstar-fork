@@ -1,3 +1,22 @@
+1.3.1
+
+	* New plugin to fetch information from websites:
+		- Video games:
+			Ludus (IT) provided by TPF
+		- Books:
+			ISBNdb (EN), Buscape (PT) and LiberOnWeb (IT) provided by TPF.
+			
+	* Bugs fixed
+		- Removing many items in picture mode sometimes failed.
+		- Bug fixed in some website plugins:
+			All Amazon plugins
+			Alapage (Video games - FR)
+			Gamespot (Video Games - EN)
+			JeuxVideo.com (Video games - FR)
+			JeuxVideo.fr (Video games - FR)
+
+--------------------------------------------------------------------
+
 1.3.0
 
 	* Multiple selections
