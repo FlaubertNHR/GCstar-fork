@@ -4,7 +4,7 @@
     use utf8;
 ###################################################
 #
-#  Copyright 2005-2007 Tian
+#  Copyright 2005-2007 Tian, WG
 #
 #  This file is part of GCstar.
 #
@@ -23,63 +23,66 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
-    
+
     use strict;
     use base 'Exporter';
 
     our @EXPORT = qw(%lang);
 
     our %lang = (
-    
-        CollectionDescription => 'Board games collection',
-        Items => {0 => 'Game',
-                  1 => 'Game',
-                  X => 'Games'},
-        NewItem => 'New game',
-    
+
+        CollectionDescription => 'Kolekcja gier planszowych',
+        Items => sub {
+          my $number = shift;
+          return 'Gra' if $number eq '1';
+          return 'Gry' if $number =~ /(?<!1)[2-4]$/;
+          return 'Gier';
+        },
+        NewItem => 'Nowa gra',
+
         Id => 'Id',
-        Name => 'Name',
-        Original => 'Original name',
-        Box => 'Box picture',
-        DesignedBy => 'Designed by',
-        PublishedBy => 'Published by',
-        Players => 'Number of players',
-        PlayingTime => 'Playing time',
-        SuggestedAge => 'Suggested age',
-        Released => 'Released',
-        Description => 'Description',
-        Category => 'Category',
-        Mechanics => 'Mechanics',
-        ExpandedBy => 'Expanded by',
-        ExpansionFor => 'Expansion for',
-        GameFamily => 'Game family',
-        IllustratedBy => 'Illustrated by',
-        Url => 'Web page',
-        TimesPlayed => 'Times played',
-        CompleteContents => 'Complete contents',
-        Copies => 'No. of copies',
-        Condition => 'Condition',
-        Photos => 'Photos',
-        Photo1 => 'First picture',
-        Photo2 => 'Second picture',
-        Photo3 => 'Third picture',
-        Photo4 => 'Fourth picture',
-        Comments => 'Comments',
+        Name => 'Nazwa',
+        Original => 'Nazwa oryginału',
+        Box => 'Zdjęcie pudełka',
+        DesignedBy => 'Autor',
+        PublishedBy => 'Wydawca',
+        Players => 'Ilość graczy',
+        PlayingTime => 'Czas gry',
+        SuggestedAge => 'Zalecany wiek graczy',
+        Released => 'Data wydania',
+        Description => 'Opis',
+        Category => 'Kategoria',
+        Mechanics => 'Mechanika gry',
+        ExpandedBy => 'Dodatki',
+        ExpansionFor => 'Dodatek do',
+        GameFamily => 'Rodzina gier',
+        IllustratedBy => 'Opracowanie graficzne',
+        Url => 'Strona internetowa',
+        TimesPlayed => 'Czas spędzony na grze',
+        CompleteContents => 'Kompletna',
+        Copies => 'Ilość egzemplarzy',
+        Condition => 'Stan',
+        Photos => 'Zdjęcia',
+        Photo1 => 'Zdjęcie pierwsze',
+        Photo2 => 'Zdjęcie drugie',
+        Photo3 => 'Zdjęcie trzecie',
+        Photo4 => 'Zdjęcie czwarte',
+        Comments => 'Opinie',
 
-        Perfect => 'Perfect',
-        Good => 'Good',
-        Average => 'Average',
-        Poor => 'Poor',
+        Perfect => 'Doskonały',
+        Good => 'Dobry',
+        Average => 'Znośny',
+        Poor => 'Zły',
 
-        CompleteYes => 'Complete contents',
-        CompleteNo => 'Missing pieces',
+        CompleteYes => 'Zawartość kompletna',
+        CompleteNo => 'Brakuje elementów',
 
-        General => 'General',
-        Details => 'Details',
-        Personal => 'Personal',
-        Information => 'Information',
+        General => 'Ogólne',
+        Details => 'Szczegóły',
+        Personal => 'Osobiste',
+        Information => 'Informacje',
 
-        FilterRatingSelect => 'Rating At _Least...',
+        FilterRatingSelect => 'Ocena co najmniej...',
      );
 }
 

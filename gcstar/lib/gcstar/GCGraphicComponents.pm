@@ -343,7 +343,10 @@ BEGIN {
         {
             return if $self->{spellChecker};
             $self->{spellChecker} = Gtk2::Spell->new_attach($self->{text});
-            $self->{spellChecker}->set_language($ENV{LANG});
+            eval {
+                $self->{spellChecker}->set_language($ENV{LANG});
+            };
+            $self->setSpellChecking(0) if $@;
         }
         else
         {
@@ -1768,7 +1771,6 @@ BEGIN {
     {
         my ($self, $fileName) = @_;
         return 0 if $self->{locked};
-
         if (!$fileName)
         {
             if (! $self->{imageDialog})
@@ -1837,7 +1839,7 @@ BEGIN {
         {
             $self->{img}->setValue($value);
             $self->{mainParent}->{items}->updateCurrent;
-            $self->{hasChanged} = 0;
+            $self->{hasChanged} = 0 if $self->{parent} eq $self->{mainParent}->{panel};
             #my $previous = $self->{parent}->getAsHash;
             #$self->{img}->setValue($value);
             #my $new = $self->{parent}->getAsHash;

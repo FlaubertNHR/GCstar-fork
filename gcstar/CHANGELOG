@@ -7,7 +7,14 @@
 			ISBNdb (EN), Buscape (PT) and LiberOnWeb (IT) provided by TPF.
 			
 	* Bugs fixed
+		- When modifying the cover picture from a window, it was not updated
+		  in the main panel.
+		- For new books, Read field is initialized to 'not read'.
 		- Removing many items in picture mode sometimes failed.
+		- XML export plugin didn't list the default models and had problems
+		  opening a specified one.
+		- Spelling checked is deactivated if required dictionary is not
+		  installed instead of generating an error.
 		- Bug fixed in some website plugins:
 			All Amazon plugins
 			Alapage (Video games - FR)

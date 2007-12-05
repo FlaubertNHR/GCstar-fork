@@ -7,8 +7,15 @@
 			ISBNdb (EN), Buscape (PT) et LiberOnWeb (IT) fournis par TPF.
 			
 	* Correction de problèmes
+		- Une image de couverture modifiée depuis une fenêtre ne l'était pas
+		  dans le panneau principal.
+		- Pour les nouveaux livres, le champ Lu est initialisé à "Non lu".
 		- Supprimer plusieurs éléments en mode image pouvait parfois causer
 		  une erreur.
+		- Le module d'exportation XML ne listait pas les modèles par défaut et
+		  n'arrivait pas à ouvrir ceux spécifiés dans un fichier.
+		- La vérification orthographique est désactivée si le dictionnaire
+		  nécessaire n'est pas trouvé au lieu de générer une erreur.
 		- Problème corrigé dans certains modules de recherche :
 			Tous les modules Amazon
 			Alapage (Jeux Vidéos - FR)
