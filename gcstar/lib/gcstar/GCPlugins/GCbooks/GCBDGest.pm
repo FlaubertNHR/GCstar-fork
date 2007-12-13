@@ -1,4 +1,4 @@
-package GCPlugins::GCbooks::GCBDGest;
+﻿package GCPlugins::GCbooks::GCBDGest;
 
 ###################################################
 #
@@ -23,6 +23,7 @@ package GCPlugins::GCbooks::GCBDGest;
 ###################################################
 
 use strict;
+use utf8;
 
 use GCPlugins::GCbooks::GCbooksCommon;
 
@@ -76,65 +77,60 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else # parse un item
         {
-			if (($tagname eq 'a') && ($attr->{name} eq $tableau[$self->{wantedIdx}]))
+            if (($tagname eq 'a') && ($attr->{name} eq $tableau[$self->{wantedIdx}]))
             {
                 $self->{isTitle} = 1 ;
+                $self->{isCover} = 1;
+                $self->{isBook} = 1 ;
             }
-            elsif (($tagname eq 'h2') && $self->{isTitle} eq 1)
+            elsif (($tagname eq 'a') && ($attr->{name} ne $tableau[$self->{wantedIdx}]) && ($attr->{name} ne ''))
+            {
+                $self->{isBook} = 0 ;
+            }
+            elsif (($tagname eq 'font') && ($attr->{color} eq '#294A6B') && ($attr->{style} eq 'font-family:Trebuchet MS; FONT-SIZE: 11pt;') && ($self->{isTitle} eq 1))
             {
                 $self->{isTitle} = 2 ;
-				$self->{isCover} = 1;
             }
-			elsif (($tagname eq 'a') && $self->{isCover} eq 1 && (index($attr->{href},"Couvertures") >= 0))
+            elsif (($tagname eq 'a') && ($self->{isCover} eq 0) && (index($attr->{href},"Couvertures") >= 0))
             {
-                
                 my $urlimage = $attr->{href};
                 $urlimage =~ s/\'//g;
                 $urlimage =~ s/\)//g;
                 $urlimage = substr($urlimage,index($urlimage,"Couvertures/"));
                 $self->{curInfo}->{cover} = 'http://www.bedetheque.com/'.$urlimage;
-				$self->{isCover} = 2;
             }
-            elsif (($tagname eq 'div') && ($attr->{align} eq 'justify'))
-			{
-				$self->{isDescriptionLongue} = 1 ;
-			}
-			elsif (($tagname eq 'b') && $self->{isCover} eq 2)
-			{
-				$self->{isBaliseB} = 1 ;
-			}
-			elsif (($tagname eq 'a') && $self->{isBaliseB} eq 1 && (index($attr->{href},"auteur") >= 0))
-			{
-				$self->{isAuthor} = 1 ;
-			}
-			elsif (($tagname eq 'td') && $self->{isPublisher} eq 1)
-			{
-				$self->{isPublisher} = 2 ;
-			}
-			elsif (($tagname eq 'td') && $self->{isPublication} eq 1)
-			{
-				$self->{isPublication} = 2 ;
-			}
-			elsif (($tagname eq 'td') && $self->{isEdition} eq 1)
-			{
-				$self->{isEdition} = 2 ;
-			}
-			elsif (($tagname eq 'td') && $self->{isFormatPublication} eq 1)
-			{
-				$self->{isFormatPublication} = 2 ;
-			}
-			elsif (($tagname eq 'td') && $self->{isISBN} eq 1)
-			{
-				$self->{isISBN} = 2 ;
-			}
-			elsif (($tagname eq 'td') && $self->{isPage} eq 1)
-			{
-				$self->{isPage} = 2 ;
-			}
-			elsif (($tagname eq 'td') && $self->{isDescription} eq 1)
-			{
-				$self->{isDescription} = 2 ;
-			}
+            elsif (($tagname eq 'a') && ($self->{isBook}) && (index($attr->{href},"auteur") >= 0))
+            {
+               $self->{isAuthor} = 1 ;
+            }
+            elsif (($tagname eq 'td') && ($self->{isPublisher} eq 1))
+            {
+               $self->{isPublisher} = 2 ;
+            }
+            elsif (($tagname eq 'td') && $self->{isPublication} eq 1)
+            {
+               $self->{isPublication} = 2 ;
+            }
+            elsif (($tagname eq 'td') && $self->{isEdition} eq 1)
+            {
+               $self->{isEdition} = 2 ;
+            }
+            elsif (($tagname eq 'td') && $self->{isFormatPublication} eq 1)
+            {
+               $self->{isFormatPublication} = 2 ;
+            }
+            elsif (($tagname eq 'td') && $self->{isISBN} eq 1)
+            {
+               $self->{isISBN} = 2 ;
+            }
+            elsif (($tagname eq 'td') && $self->{isPage} eq 1)
+            {
+               $self->{isPage} = 2 ;
+            }
+            elsif (($tagname eq 'i') && $self->{isDescription} eq 1)
+            {
+               $self->{isDescription} = 2 ;
+            }
         }
     }
 
@@ -171,132 +167,126 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
        	else
         {
-			# Enleve les blancs en debut de chaine
-			$origtext =~ s/^\s+//;
+            # Enleve les blancs en debut de chaine
+            $origtext =~ s/^\s+//;
             if ($self->{isTitle} eq 2)
             {
                 # si le titre contient INT (cas intégrale et donc sans titre de la série) on concaténe la série au titre.
-				if($origtext =~ /INT/i)
-				{
-					# on enléve le préfixe INT ou int et le point
-					$origtext =~ s/INT//i;
-					$origtext =~ s/.//;
-					$self->{curInfo}->{title} = $self->{itemsList}[$self->{wantedIdx}]->{serie}." ".$origtext;
-				}
-				else
-				{
-					# si numéro avant titre on le transforme en tome et on concaténe avec le nom de la série.
-					if($origtext =~ /[0-9]./)
-					{
-						my $tome = substr($origtext,0,index($origtext,"."));
-						$tome =~ s/^\s+//;
-						my $titre = substr($origtext,index($origtext,".")+1);
-						$titre  =~ s/^\s+//;
-						$self->{curInfo}->{title} = $self->{itemsList}[$self->{wantedIdx}]->{serie}." Tome ".$tome ." : ".$titre;	
-					}
-					else
-					{
-						$self->{curInfo}->{title} = $origtext;
-					}
-				}
-				$self->{curInfo}->{web} = "http://www.bedetheque.com/".$self->{itemsList}[$self->{wantedIdx}]->{url};
-				$self->{curInfo}->{serie} = $self->{itemsList}[$self->{wantedIdx}]->{serie};
-				$self->{curInfo}->{language} = 'Fran�ais';
-				$self->{isTitle} = 0 ;
-                
-            }
-            if ($self->{isDescriptionLongue} eq 1)
-			{
-				$self->{curInfo}->{description} = $origtext;
-				$self->{isDescriptionLongue} = 0 ;
-			}
-			if ($self->{isAuthor} eq 1 && $self->{nbAuthor} < 3)
-            {
-				# Enleve la virgule entre le nom et le prenom
-				$origtext =~ s/,//g;
-				if($origtext ne '')
-				{
-					$self->{curInfo}->{authors} .= $origtext;
-					$self->{curInfo}->{authors} .= ",";
+                if($origtext =~ /INT/i)
+                {
+                   # on enléve le préfixe INT ou int et le point
+                   $origtext =~ s/INT//i;
+                   $origtext =~ s/.//;
+                   $self->{curInfo}->{title} = $self->{itemsList}[$self->{wantedIdx}]->{serie}." ".$origtext;
                 }
-				$self->{isAuthor} = 0;
-				$self->{nbAuthor} = $self->{nbAuthor} + 1;
+                else
+                {
+                   # si numéro avant titre on le transforme en tome et on concaténe avec le nom de la série.
+                   if($origtext =~ /[0-9]./)
+                   {
+                      my $tome = substr($origtext,0,index($origtext,"."));
+                      $tome =~ s/^\s+//;
+                      my $titre = substr($origtext,index($origtext,".")+1);
+                      $titre  =~ s/^\s+//;
+                      $self->{curInfo}->{title} = $self->{itemsList}[$self->{wantedIdx}]->{serie}." Tome ".$tome ." : ".$titre;	
+                   }
+                   else
+                   {
+                      $self->{curInfo}->{title} = $origtext;
+                   }
+                }
+                $self->{curInfo}->{web} = "http://www.bedetheque.com/".$self->{itemsList}[$self->{wantedIdx}]->{url};
+                $self->{curInfo}->{serie} = $self->{itemsList}[$self->{wantedIdx}]->{serie};
+                $self->{curInfo}->{language} = 'Français';
+                $self->{isTitle} = 0 ;
             }
-			if ($self->{isBaliseB} eq 1)
-			{
-				if ($origtext eq "Editeur" && $self->{isPublisher} ne 3)
-				{
-					$self->{isPublisher} = 1;
-				}
-				if ($origtext eq "DL [AI]" && $self->{isPublication} ne 3)
-				{
-					$self->{isPublication} = 1;
-				}
-				if ($origtext eq "Collection" && $self->{isEdition} ne 3)
-				{
-					$self->{isEdition} = 1;
-				}
-				if ($origtext eq "Taille" && $self->{isFormatPublication} ne 3)
-				{
-					$self->{isFormatPublication} = 1;
-				}
-				if ($origtext eq "ISBN" && $self->{isISBN} ne 3)
-				{
-					$self->{isISBN} = 1;
-				}
-				if ($origtext eq "Planches" && $self->{isPage} ne 3)
-				{
-					$self->{isPage} = 1;
-				}
-				if ($origtext eq "Info" && $self->{isDescription} ne 3)
-				{
-					$self->{isDescription} = 1;
-				}
-			}
-			if ($self->{isPublisher} eq 2)
-			{
-				$self->{curInfo}->{publisher} = $origtext;
-				$self->{isPublisher} = 3 ;
-			}
-			if ($self->{isPublication} eq 2)
-			{
-				$self->{curInfo}->{publication} = $origtext;
-				$self->{isPublication} = 3 ;
-			}
-			if ($self->{isEdition} eq 2)
-			{
-				$self->{curInfo}->{edition} = $origtext;
-				$self->{isEdition} = 3 ;
-			}
-			if ($self->{isFormatPublication} eq 2 )
-			{
-				$self->{curInfo}->{format} = $origtext;
-				$self->{isFormatPublication} = 3 ;
-			}
-			if ($self->{isISBN} eq 2)
-			{
-				$origtext =~ s/978\-//;
-				$self->{curInfo}->{isbn} = $origtext;
-				$self->{isISBN} = 3 ;
-			}
-			if ($self->{isPage} eq 2)
-			{
-				$self->{curInfo}->{pages} = $origtext;
-				$self->{isPage} = 3 ;
-			}
-			if ($self->{isDescription} eq 2)
-			{
-				if($origtext ne '')
-				{
-					if($self->{curInfo}->{description} ne '')
-					{
-						$self->{curInfo}->{description} .= "\n\n";
-					}
-					$self->{curInfo}->{description} .= "Info sur cette edition : ".$origtext;
-				}
-				$self->{isDescription} = 3 ;
-			}
-		}
+            elsif (($self->{isAuthor}) && ($self->{nbAuthor} < 3))
+            {
+               # Enleve la virgule entre le nom et le prenom
+               $origtext =~ s/,//g;
+               if($origtext ne '')
+               {
+                  $self->{curInfo}->{authors} .= $origtext;
+                  $self->{curInfo}->{authors} .= ",";
+               }
+               $self->{isAuthor} = 0;
+               $self->{nbAuthor} = $self->{nbAuthor} + 1;
+            }
+            elsif ($self->{isPublisher} eq 2)
+            {
+               $self->{curInfo}->{publisher} = $origtext;
+               $self->{isPublisher} = 3 ;
+            }
+            elsif ($self->{isPublication} eq 2)
+            {
+               $self->{curInfo}->{publication} = $origtext;
+               $self->{isPublication} = 3 ;
+            }
+            elsif ($self->{isEdition} eq 2)
+            {
+               $self->{curInfo}->{edition} = $origtext;
+               $self->{isEdition} = 3 ;
+            }
+            elsif ($self->{isFormatPublication} eq 2 )
+            {
+               $self->{curInfo}->{format} = $origtext;
+               $self->{isFormatPublication} = 3 ;
+            }
+            elsif ($self->{isISBN} eq 2)
+            {
+               $origtext =~ s/978\-//;
+               $self->{curInfo}->{isbn} = $origtext;
+               $self->{isISBN} = 3 ;
+            }
+            elsif ($self->{isPage} eq 2)
+            {
+               $self->{curInfo}->{pages} = $origtext;
+               $self->{isPage} = 3 ;
+            }
+            elsif ($self->{isDescription} eq 2)
+            {
+               if($origtext ne '')
+               {
+                  if($self->{curInfo}->{description} ne '')
+                  {
+                     $self->{curInfo}->{description} .= "\n\n";
+                  }
+                  $self->{curInfo}->{description} .= "Info sur cette edition : ".$origtext;
+               }
+               $self->{isDescription} = 3 ;
+            }
+            elsif ($self->{isBook} eq 1)
+            {
+               if (($origtext eq "Editeur :") && ($self->{isPublisher} ne 3))
+               {
+                  $self->{isPublisher} = 1;
+               }
+               elsif (($origtext eq "Dépot légal :") && ($self->{isPublication} ne 3))
+               {
+                  $self->{isPublication} = 1;
+               }
+               elsif (($origtext eq "Collection :") && ($self->{isEdition} ne 3))
+               {
+                  $self->{isEdition} = 1;
+               }
+               elsif (($origtext eq "Taille :") && ($self->{isFormatPublication} ne 3))
+               {
+                  $self->{isFormatPublication} = 1;
+               }
+               elsif (($origtext eq "ISBN :") && ($self->{isISBN} ne 3))
+               {
+                  $self->{isISBN} = 1;
+               }
+               elsif (($origtext eq "Planches :") && ($self->{isPage} ne 3))
+               {
+                  $self->{isPage} = 1;
+               }
+               elsif (($origtext eq "Info édition : ") && ($self->{isDescription} ne 3))
+               {
+                  $self->{isDescription} = 1;
+               }
+            }
+        }
     } 
 
     sub new
@@ -315,10 +305,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             edition => 1,
         };
         $self->{idPage} = 0;
-		$self->{nbAuthor} = 0;
-		$self->{isBaliseTD} = 0;    
-		$self->{isBaliseB} = 0;        
-		$self->{isFound} = 0;
+        $self->{nbAuthor} = 0;
+        $self->{isFound} = 0;
         $self->{isSerie} = 0;
         $self->{isBook} = 0;
         $self->{isUrl} = 0;
@@ -332,7 +320,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isSerie} = 0;
         $self->{isPage} = 0;
         $self->{isDescription} = 0;
-		$self->{isDescriptionLongue} = 0;
         $self->{isCover} = 0;
 	
         return $self;
@@ -345,8 +332,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         #RAZ des variables (entre 2 recherches la classe reste en mémoire)
         $self->{idPage} = 0;
 	$self->{nbAuthor} = 0;
-	$self->{isBaliseTD} = 0;    
-	$self->{isBaliseB} = 0;        
 	$self->{isFound} = 0;
         $self->{isSerie} = 0;
         $self->{isEdition} = 0;
@@ -362,9 +347,34 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isSerie} = 0;
         $self->{isPage} = 0;
         $self->{isDescription} = 0;
-        $self->{isDescriptionLongue} = 0;
         $self->{isCover} = 0;
         
+        if ($self->{parsingList})
+        {
+        }
+        else
+        {
+            $html =~ s|<u>||gi;
+            $html =~ s|<li>|\n* |gi;
+            $html =~ s|<br>|\n|gi;
+            $html =~ s|<br />|\n|gi;
+            $html =~ s|<b>||gi;
+            $html =~ s|</b>||gi;
+#            $html =~ s|<i>||gi;
+#            $html =~ s|</i>||gi;
+            $html =~ s|<p>|\n|gi;
+            $html =~ s|</p>||gi;
+            $html =~ s|\x{92}|'|g;
+            $html =~ s|&#146;|'|gi;
+            $html =~ s|&#149;|*|gi;
+            $html =~ s|&#133;|...|gi;
+            $html =~ s|\x{8C}|OE|gi;
+            $html =~ s|\x{9C}|oe|gi;
+
+            $html =~ s|<font color="#D19159">||gi;
+            $html =~ s|</font>||gi;
+        }
+
         return $html;
     }
     
@@ -424,6 +434,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "BDGest";
     }
     
+    sub getCharset
+    {
+        my $self = shift;
+        return "ISO-8859-1";
+    }
+
     sub getAuthor
     {
         return 'Rataflo';
@@ -433,6 +449,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         return 'FR';
     }
+
     sub getSearchFieldsArray
     {
         return ['isbn','title'];

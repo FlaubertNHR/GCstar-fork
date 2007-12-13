@@ -19,9 +19,11 @@
 		- Problème corrigé dans certains modules de recherche :
 			Tous les modules Amazon
 			Alapage (Jeux Vidéos - FR)
+			BDGest (Livres - FR)
 			Gamespot (Jeux Vidéos - EN)
 			JeuxVideo.com (Jeux Vidéos - FR)
 			JeuxVideo.fr (Jeux Vidéos - FR)
+			TricTrac (Jeux de société - FR)
 
 --------------------------------------------------------------------
 

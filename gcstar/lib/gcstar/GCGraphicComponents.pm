@@ -342,8 +342,8 @@ BEGIN {
         if ($activate)
         {
             return if $self->{spellChecker};
-            $self->{spellChecker} = Gtk2::Spell->new_attach($self->{text});
             eval {
+                $self->{spellChecker} = Gtk2::Spell->new_attach($self->{text});
                 $self->{spellChecker}->set_language($ENV{LANG});
             };
             $self->setSpellChecking(0) if $@;

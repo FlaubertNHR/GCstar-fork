@@ -1,4 +1,4 @@
-package GCPlugins::GCboardgames::GCtrictrac;
+﻿package GCPlugins::GCboardgames::GCtrictrac;
 
 ###################################################
 #
@@ -406,7 +406,15 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         $html =~ s/"&#34;/'"/g;
         $html =~ s/&#34;"/"'/g;
         $html =~ s|</a></b><br>|</a><br>|;
-             
+
+        $html =~ s|\x{92}|'|gi;
+        $html =~ s|&#146;|'|gi;
+        $html =~ s|&#149;|*|gi;
+        $html =~ s|&#133;|...|gi;
+        $html =~ s|\x{85}|...|gi;
+        $html =~ s|\x{8C}|OE|gi;
+        $html =~ s|\x{9C}|oe|gi;
+
         return $html;
     }
 
