@@ -33,7 +33,9 @@ use utf8;
                    '"' => '&quot;',
                    '<' => '&lt;',
                    '>' => '&gt;',
+                   '' => '',
                   );
+    my $toBeReplaced = join '', keys %xmlConv;
 
     sub new
     {
@@ -90,12 +92,7 @@ use utf8;
 ';
             foreach $col(@{$_})
             {
-                #(my $newCol = $col) =~ s/&/&amp;/g;
-                #$newCol =~ s/</&lt;/g;
-                #$newCol =~ s/>/&gt;/g;
-                #$newCol =~ s/"/&quot;/g;
-                ##"
-                (my $newCol = $col) =~ s/([&<>"])/$xmlConv{$1}/go;
+                (my $newCol = $col) =~ s/([$toBeReplaced])/$xmlConv{$1}/go;
                 #"
                 $xml .= "    <col>$newCol</col>\n";
             }
@@ -221,7 +218,7 @@ use utf8;
                     #$data =~ s/</&lt;/g;
                     #$data =~ s/>/&gt;/g;
                     #$data =~ s/"/&quot;/g;
-                    (my $data = $_->{$field}) =~ s/([&<>"])/$xmlConv{$1}/go;
+                    (my $data = $_->{$field}) =~ s/([$toBeReplaced])/$xmlConv{$1}/go;
                     #"
                     print DATA '  ', $field, '="', $data, '"
 ';
@@ -235,7 +232,7 @@ use utf8;
                 #$data =~ s/</&lt;/g;
                 #$data =~ s/>/&gt;/g;
                 #$data =~ s/"/&quot;/g;
-                (my $data = $_->{$field}) =~ s/([&<>"])/$xmlConv{$1}/go;
+                (my $data = $_->{$field}) =~ s/([$toBeReplaced])/$xmlConv{$1}/go;
                 #"
                 print DATA '  <', $field, '>', $data, '</', $field, '>
 ';
