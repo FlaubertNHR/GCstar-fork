@@ -1834,6 +1834,11 @@ use Gtk2;
         {
             system "$command &";
         }
+        if ($ENV{GCS_SET_FAVOURITE_AFTER_PLAY})
+        {
+            $self->{panel}->favourite(1);
+            $self->{items}->updateCurrent(1);
+        }
     }
 
     sub sendBorrowerEmail
