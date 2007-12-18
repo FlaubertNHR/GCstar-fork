@@ -225,7 +225,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $html =~ s/<font face="arial, helvetica" size="2">Trama:(.*?)<\/font>/<synopsis>$1<\/synopsis>/;
         $html =~ s/Trama:<br>//;
         $html =~ s/<span .*?>|<\/span>//g;
-        $html =~ s/<a href="\/?personaggi.*?>(.+?)<\/a>/$1/g;
+        $html =~ s/<a .*?href="\/?personaggi.*?>(.+?)<\/a>/$1/g;
         #"
         $html =~ s/<font .*?>|<\/font>//g;
         $html =~ s/<b>|<\/b>//g;

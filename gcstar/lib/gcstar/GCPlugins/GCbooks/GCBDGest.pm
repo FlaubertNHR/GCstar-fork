@@ -169,6 +169,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             # Enleve les blancs en debut de chaine
             $origtext =~ s/^\s+//;
+            # Je reinitialise le champs s il est cense etre vide
+            $origtext =~ s/#TPFCHAMPSVIDE#//;
             if ($self->{isTitle} eq 2)
             {
                 # si le titre contient INT (cas intégrale et donc sans titre de la série) on concaténe la série au titre.
@@ -204,7 +206,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                # Enleve la virgule entre le nom et le prenom
                $origtext =~ s/,//g;
-               if($origtext ne '')
+               if (($origtext ne '') && ($origtext ne '#TPF NOIR ET BLANC TPF#'))
                {
                   $self->{curInfo}->{authors} .= $origtext;
                   $self->{curInfo}->{authors} .= ",";
@@ -371,8 +373,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $html =~ s|\x{8C}|OE|gi;
             $html =~ s|\x{9C}|oe|gi;
 
+            # Quand un champs n est pas renseigne il peut y avoir un souci
+            $html =~ s|<td><font color="#5C7994"></font></td>|<td><font color="#5C7994"></font>#TPFCHAMPSVIDE#</td>|gi;
+
             $html =~ s|<font color="#D19159">||gi;
             $html =~ s|</font>||gi;
+            # Ce n est pas un coloriste donc il ne faut pas le rajouter a la liste des auteurs
+            $html =~ s|&lt;N&amp;B&gt;|#TPF NOIR ET BLANC TPF#|gi;
+
         }
 
         return $html;
