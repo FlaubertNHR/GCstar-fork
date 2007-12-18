@@ -1836,7 +1836,8 @@ use Gtk2;
         }
         if ($ENV{GCS_SET_FAVOURITE_AFTER_PLAY})
         {
-            $self->{panel}->favourite(1);
+            my $current = $self->{panel}->favourite;
+            $self->{panel}->favourite($current ? 0 : 1);
             $self->{items}->updateCurrent(1);
         }
     }
