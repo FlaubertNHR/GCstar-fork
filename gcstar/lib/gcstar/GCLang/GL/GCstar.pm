@@ -1,0 +1,550 @@
+{
+    package GCLang::GL;
+
+    use utf8;
+###################################################
+#
+#  Copyright 2005-2007 Tian
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+    
+    use strict;
+    use base 'Exporter';
+
+    our @EXPORT = qw(%lang);
+
+    our %lang = (
+
+        'LangName' => 'Galego',
+        
+        'Separator' => ': ',
+        
+        'Warning' => '<b>Aviso</b>:
+
+A información descargada de sitios web (a través dos
+complementos de procura) é só para <b>uso persoal</b>.       
+
+Calquera redistribución está prohibida sen a
+<b>autorización explícita</b> do sitio.
+
+Para determinar a que web pertence a información, debe
+utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
+        
+        'AllItemsFiltered' => 'Non hai elementos cumpran os criterios de filtrado',
+        
+#Installation
+        'InstallDirInfo' => 'Instalar en ',
+        'InstallMandatory' => 'Compoñentes obrigatorios',
+        'InstallOptional' => 'Compoñentes opcionais',
+        'InstallErrorMissing' => 'Erro : ten que instalar os seguintes compoñentes Perl: ',
+        'InstallPrompt' => 'Directorio base para a instalación [/usr/local]: ',
+        'InstallEnd' => 'Fin da instalación',
+        'InstallNoError' => 'Ningún erro',
+        'InstallLaunch' => 'Para usar a aplicación, execútea ',
+        'InstallDirectory' => 'Directorio Base',
+        'InstallTitle' => 'Instalación de GCstar',
+        'InstallDependencies' => 'Dependencias',
+        'InstallPath' => 'Ruta',
+        'InstallOptions' => 'Opcións',
+        'InstallSelectDirectory' => 'Seleccionar o directorio base para a instalación',
+        'InstallWithClean' => 'Eliminar ficheiros que se atopen no directorio de instalación',
+        'InstallWithMenu' => 'Engadir GCstar ao menú de Aplicacións',
+        'InstallNoPermission' => 'Erro: Non ten permiso para escribir no directorio seleccionado',
+        'InstallMissingMandatory' => 'Non se cumpren algunhas dependencias obrigatorias-. Non pode instalar GCstar até que se cumpran as dependencias.',
+        'InstallMissingOptional' => 'Algunhas dependencias opcionais non se cumpren. Pode ver unha listaxe máis abaixo. GCstar pode instalarse pero algunhas características non estarán dispoñibles.',
+        'InstallMissingNone' => 'Cúmprense todas as dependencias. Pode continuar a instalación de GCstar.',
+        'InstallOK' => 'OK',
+        'InstallMissing' => 'Non dispoñible',
+        'InstallMissingFor' => 'Non dispoñible por',
+        'InstallCleanDirectory' => 'Eliminando ficheiros de GCstar no directorio: ',
+        'InstallCopyDirectory' => 'A copiar ficheiros no directorio: ',
+        'InstallCopyDesktop' => 'A copiar o ficheiro de escritorio en: ',
+
+#Update
+        'UpdateUseProxy' => 'Usar Proxy (premer enter se non se usa ningún): ',
+        'UpdateNoPermission' => 'Denegouse o permiso de escritura neste directorio: ',
+        'UpdateNone' => 'Non se atoparon actualizacións',
+        'UpdateFileNotFound' => 'Non se atopou o ficheiro',
+
+#Splash
+        'SplashInit' => 'Inicialización',
+        'SplashLoad' => 'A cargar a colección',
+        'SplashDisplay' => 'A mostrar a colección',
+        'SplashSort' => 'A ordear a colección',
+        'SplashDone' => 'Listo',
+
+#Import from GCfilms
+        'GCfilmsImportQuestion' => 'Semella que estivo a utilizar GCfilms con anterioridade. Que quere importar desde GCfilms para GCstar (isto non afectará aos ficheiros de GCfilms se quere seguilos usando)?',
+        'GCfilmsImportOptions' => 'Preferencias',
+        'GCfilmsImportData' => 'Listaxe de Filmes',
+
+#Menus
+        'MenuFile' => '_Ficheiro',
+            'MenuNewList' => '_Nova Colección',
+            'MenuHistory' => 'Coleccións _Recentes',
+            'MenuLend' => 'Amosar Elementos _Prestados',
+            'MenuImport' => '_Importar',	
+            'MenuExport' => '_Exportar',
+    
+        'MenuEdit'  => '_Editar',
+            'MenuDuplicate' => 'Du_plicar elemento',
+            'MenuEditDeleteCurrent' => 'Elimina_r Elemento',
+            'MenuEditFields' => '_Cambiar campos da colección',
+            'MenuEditLockItems' => '_Bloquear Colección',
+    
+        'MenuDisplay' => 'F_iltros',
+            'MenuAdvancedSearch' => 'Procura A_vanzada ',
+            'MenuViewAllItems' => '_Amosar todos os elementos',
+            'MenuNoFilter' => '_Calquera',
+    
+        'MenuConfiguration' => '_Configuración',
+            'MenuDisplayOptions' => '_Información amosada',
+            'MenuBorrowers' => '_Prestatarios',
+            'MenuGenresConversion' => '_Conversión de Xéneros',
+        
+        'MenuBookmarks' => 'As miñas _Coleccións',
+            'MenuBookmarksAdd' => 'Engadir colección _actual',
+            'MenuBookmarksEdit' => '_Editar coleccións favoritas',
+
+        'MenuHelp' => '_Axuda',
+            'MenuHelpContent' => '_Contido',
+            'MenuAllPlugins' => 'Ver com_plementos',
+            'MenuBugReport' => 'Comunicar un problema',
+            'MenuAbout' => '_Acerca de GCstar',
+    
+        'MenuNewWindow' => 'Amosar elemento nunha _Nova Xanela',
+        
+        'ContextExpandAll' => 'Expandir todo',
+        'ContextCollapseAll' => 'Contraer todo',
+        
+        'DialogEnterNumber' => 'Introduza un valor',
+
+        'RemoveConfirm' => 'Está seguro de que quere eliminar este elemento?',
+        'DefaultNewItem' => 'Novo elemento',
+        'NewItemTooltip' => 'Engadir un novo elemento',
+        'NoItemFound' => 'Non se atopou nada. Gustaríalle buscar en outra páxina web?',
+        'OpenList' => 'Seleccine unha colección',
+        'SaveList' => 'Escolla onde gardar a colección',
+        'SaveListTooltip' => 'Gardar a colección actual',
+        'SaveCurrentList' => 'Especifique primeiro onde gardar a colección actual',
+        'SaveUnsavedChanges' => 'Hai cambios na colección que non se gardaron todavía. Quere gardalos?',
+        'SaveDontSave' => 'Non gardar',
+        'PreferencesTooltip' => 'Aplicar as súas configuracións',
+        'ViewTooltip' => 'Cambiar o tipo de visualización',
+        'PlayTooltip' => 'Reproducir un video asociado ao elemento',
+
+        'StatusSave' => 'Gardando...',
+        'StatusLoad' => 'Cargando...',
+        'StatusSearch' => 'Procurando...',
+        'StatusGetInfo' => 'Obtendo información...',
+        'StatusGetImage' => 'Obtendo a imaxe...',
+                
+        'SaveError' => 'Non se pode gardar a listaxe. Comprobe os permisos de acceso e se hai suficiente espazo libre en disco..',
+        'OpenError' => 'Non se pode abrir a listaxe. Comprobe os permisos de acceso.',
+		'OpenFormatError' => 'Non se pode abrir a listaxe. Pode que o formato sexa incorrecto.',
+        'ImageError' => 'O directorio seleccionado para gardar as imaxes non é correcto. Seleccione outro..',
+        'OptionsCreationError'=> 'Non se pode crear o ficheiro de opcións: ',
+        'OptionsOpenError'=> 'Non se pode abrir o ficheiro de opcións: ',
+        'OptionsSaveError'=> 'Non se pode gardar o ficheiro de opcións: ',
+        
+        'RandomTooltip' => 'Que pode ver esta noite ?',
+        'RandomError'=> 'Non pode seleccionar ningún elemento',
+        'RandomEnd'=> 'Non hai máis elementos',
+        'RandomNextTip'=> 'Seguinte suxerencia',
+        'RandomOkTip'=> 'Aceptar este elemento',
+        
+        'AboutTitle' => 'Acerca de GCstar',
+        'AboutDesc' => 'Xestor Persoal de coleccións',
+        'AboutVersion' => 'Versión',
+        'AboutTeam' => 'Equipo',
+        'AboutWho' => 'Christian Jodar (Tian): Gestión do proxecto, Programador
+Adolfo González: Programador
+Nyall Dawson (Zombiepig): Programador',
+        'AboutLicense' => 'Distribuido baixo os termos de GNU GPL
+Logos Copyright le Spektre
+http://le-spektre.org',
+        'AboutTranslation' => 'Traducción ao Galego por Daniel Espiñeira',
+        'AboutDesign' => 'Logo e deseño web por le Spektre',
+
+        'ToolbarRandom' => 'Esta noite',
+
+        'ModelsSelect' => 'Seleccionar un tipo de colección',
+        'ModelsPersonal' => 'Modelos persoais',
+        'ModelsDefault' => 'Modelos predeterminados',
+        'ModelsList' => 'Definición da colección',
+        'ModelSettings' => 'Preferencias da colección',
+        'ModelNewType' => 'Novo tipo de colección',
+        'ModelName' => 'Nome do tipo de colección:',
+		'ModelFields' => 'Campos',
+		'ModelOptions'	=> 'Opcións',
+		'ModelFilters'	=> 'Filtros',
+        'ModelNewField' => 'Novo campo',
+        'ModelFieldInformation' => 'Información',
+        'ModelFieldName' => 'Etiqueta:',
+        'ModelFieldType' => 'Tipo:',
+        'ModelFieldGroup' => 'Grupo:',
+        'ModelFieldValues' => 'Valores',
+        'ModelFieldInit' => 'Predeterminado:',
+        'ModelFieldMin' => 'Mínimo:',
+        'ModelFieldMax' => 'Máximo:',
+        'ModelFieldList' => 'Listaxe de valores:',
+        'ModelFieldListLegend' => '<i>Separado por comas</i>',
+        'ModelFieldTypeShortText' => 'Texto curto',
+        'ModelFieldTypeLongText' => 'Texto longo',
+        'ModelFieldTypeYesNo' => 'Si/Non',
+        'ModelFieldTypeNumber' => 'Número',
+        'ModelFieldTypeDate' => 'Data',
+        'ModelFieldTypeOptions' => 'Listaxe de valores predefinidos',
+        'ModelFieldTypeImage' => 'Imaxe',
+        'ModelFieldTypeSingleList' => 'Listaxe simple',
+        'ModelFieldTypeFile' => 'Campo',
+        'ModelFieldTypeFormatted' => 'Dependente doutros campos',
+        'ModelFieldParameters' => 'Parámetros',
+        'ModelFieldHasHistory' => 'Usar un historial',
+        'ModelFieldFlat' => 'Amosar nunha sóa liña',
+        'ModelFieldStep' => 'Paso incremental:',
+        'ModelFieldFileFormat' => 'Formato do ficheiro:',
+        'ModelFieldFileFile' => 'Ficheiro simple',
+        'ModelFieldFileImage' => 'Imaxe',
+        'ModelFieldFileVideo' => 'Video',
+        'ModelFieldFileAudio' => 'Audio',
+        'ModelFieldFileProgram' => 'Programa',
+        'ModelFieldFileUrl' => 'URL',
+        'ModelOptionsFields' => 'Usar campos',
+        'ModelOptionsFieldsAuto' => 'Automático',
+        'ModelOptionsFieldsNone' => 'Ningún',
+        'ModelOptionsFieldsTitle' => 'Como título',
+        'ModelOptionsFieldsId' => 'Como identificador',
+        'ModelOptionsFieldsCover' => 'Como cuberta',
+        'ModelOptionsFieldsPlay' => 'Para botón Play',
+        'ModelCollectionSettings' => 'Preferencias da colección',
+        'ModelCollectionSettingsLending' => 'Os elementos pódense prestar',
+        'ModelCollectionSettingsTagging' => 'Os elementos pódense etiquetar',
+        'ModelFilterActivated' => 'Debería ser nunha caixa de procura',
+        'ModelFilterComparison' => 'Comparación',
+        'ModelFilterContain' => 'Contén',
+        'ModelFilterRange' => 'Rango',
+        'ModelFilterNumeric' => 'Comparación numérica',
+        'ModelFilterQuick' => 'Crear un filtro rápido',
+        'ModelTooltipName' => 'Utilice un nome para reutilizar este modelo para outras coleccións. Se o deixa baleiro, as preferencias gardaranse directamente na propia colección.',
+        'ModelTooltipLabel' => 'O nome do campo tal e como será amosado',
+        'ModelTooltipGroup' => 'Usado para agrupar campos. Os elementos sen valor aquí estarán en un grupo predeterminado',
+        'ModelTooltipHistory' => 'Deben gardarse os valores introducidos nunha lista asociada ao campo?',
+        'ModelTooltipFormat' => 'Este formato úsase para determinar a acción que ten o botón Play ao abrir o ficheiro',
+        'ModelTooltipLending' => 'Isto engadirá algúns campos para manexar os préstamos',
+        'ModelTooltipTagging' => 'Isto engadirá algúns campos para manexar as etiquetas',
+        'ModelTooltipNumeric' => 'Deben considerarse os valores como número na comparación?',
+        'ModelTooltipQuick' => 'Isto engadirá un submenú no menú de Filtros',
+        
+        'ResultsTitle' => 'Seleccionar un elemento',
+        'ResultsNextTip' => 'Procurarr na seguinte Web',
+        'ResultsPreview' => 'Previsualizar',
+        'ResultsInfo' => 'Pode engadir varios elementos á colección seleccionandoos mentres preme Ctrl ou Shift',
+        
+        'OptionsTitle' => 'Preferencias',
+        'OptionsBrowser' => 'Navegador Web',
+        'OptionsPlayer' => 'Reprodutor de Video',
+        'OptionsAudio' => 'Reprodutor de Audio',
+        'OptionsImages' => 'Directorio de Imaxes',
+        'OptionsUseRelativePaths' => 'Utilizar rutas relativas para as imaxes',
+        'OptionsLayout' => 'Disposición',
+        'OptionsStatus' => 'Amosar barra de estado',
+        'OptionsWarning' => 'Atención: Os cambios nesta pestana non terán efecto até que reinicie a aplicación.',
+        'OptionsRemoveConfirm' => 'Pedir confirmación antes de eliminar un elemento',
+        'OptionsAutoSave' => 'Gardar automáticamente a colección',
+        'OptionsAutoLoad' => 'Cargar a colección anterior ao inicio',
+        'OptionsSplash' => 'Amosar pantalla de inicio',
+        'OptionsSpellCheck' => 'Utilizar corrector ortográfico para os campos de texto longos',
+        'OptionsImagesTitle' => 'Seleccione un directorio',
+        'OptionsProgramTitle' => 'Seleccione que programa se utilizará',
+		'OptionsPlugins' => 'Sitio web do que recuperar os datos',
+		'OptionsAskPlugins' => 'Preguntar (Todos os sitios web)',
+		'OptionsPluginsMulti' => 'Algúns sitios',
+		'OptionsPluginsMultiAsk' => 'Preguntar (Algúns sitios web)',
+		'OptionsPluginsList' => 'Definir a listaxe',
+        'OptionsAskImport' => 'Seleccione os campos para importar',
+		'OptionsProxy' => 'Usar un proxy',
+		'OptionsCookieJar' => 'Utilizar este ficheiro cookie jar',
+        'OptionsLang' => 'Linguaxe',
+        'OptionsMain' => 'Principal',
+        'OptionsPaths' => 'Rutas',
+        'OptionsInternet' => 'Internet',
+        'OptionsConveniences' => 'Características',
+        'OptionsDisplay' => 'Visualización',
+        'OptionsToolbar' => 'Barra de ferramentas',
+        'OptionsToolbars' => {0 => 'Ningún', 1 => 'Pequeno', 2 => 'Grande', 3 => 'Predeterminado do Sistema'},
+        'OptionsToolbarPosition' => 'Posición',
+        'OptionsToolbarPositions' => {0 => 'Arriba', 1 => 'Abaixo', 2 => 'Esquerda', 3 => 'Derecha'},
+        'OptionsExpandersMode' => 'Extensores demasiado longos',
+        'OptionsExpandersModes' => {'asis' => 'Non facer nada', 'cut' => 'Cortar', 'wrap' => 'Axuste de liña'},
+        'OptionsDateFormat' => 'Formato da data',
+        'OptionsDateFormatTooltip' => 'O formato é o utilizado por strftime(3). Por defecto é %d/%m/%Y',
+        'OptionsView' => 'Listaxe de elementos',
+        'OptionsViews' => {0 => 'Texto', 1 => 'Imaxe', 2 => 'Detallado'},
+        'OptionsColumns' => 'Columnas',
+        'OptionsMailer' => 'Método de envío',
+        'OptionsSMTP' => 'Servidor',
+        'OptionsFrom' => 'O seu enderezo de correo electrónico',
+        'OptionsTransform' => 'Poñer os artigos ao final dos títulos',
+        'OptionsArticles' => 'Artigos (Separados por comas)',
+        'OptionsSearchStop' => 'Permitir cancelar a procura',
+        'OptionsAlwaysOriginal' => 'Utilizar título principal se non está o título orixinal',
+        'OptionsRestoreAccelerators' => 'Restaurar aceleradores',
+        'OptionsHistory' => 'Tamaño do historial',
+        'OptionsClearHistory' => 'Limpar historial',
+		'OptionsStyle' => 'Pel',
+        'OptionsDontAsk' => 'Non preguntar de novo',
+        'OptionsPathProgramsGroup' => 'Aplicacións',
+        'OptionsProgramsSystem' => 'Utilizar programas definidos polo sistema',
+        'OptionsProgramsUser' => 'Utilizar programas especificados',
+        'OptionsProgramsSet' => 'Definir programas',
+        'OptionsPathImagesGroup' => 'Imaxes',
+        'OptionsInternetDataGroup' => 'Importar datos',
+        'OptionsInternetSettingsGroup' => 'Preferencias',
+        'OptionsDisplayInformationGroup' => 'Amosar información',
+        'OptionsDisplayArticlesGroup' => 'Artigos',
+        'OptionsImagesDisplayGroup' => 'Visualización',
+        'OptionsImagesStyleGroup' => 'Estilo',
+        'OptionsDetailedPreferencesGroup' => 'Preferencias',
+        'OptionsFeaturesConveniencesGroup' => 'Conveniencias',
+        'OptionsPicturesFormat' => 'Prefixo para utilizar coas imaxes:',
+        'OptionsPicturesFormatInternal' => 'gcstar__',
+        'OptionsPicturesFormatTitle' => 'Título ou nome do elemento asociado',
+        'OptionsPicturesWorkingDir' => '%WORKING_DIR% ou . reemprazarase có directorio da colección (utilizar só ao comezo da ruta)',
+        'OptionsPicturesFileBase' => '%FILE_BASE% reemprazarase polo nome do ficheiro da colección sen o sufixo (.gcs)',
+        'OptionsPicturesWorkingDirError' => '%WORKING_DIR% debería ser utilizado só ao inicio da ruta para as imaxes',
+        'OptionsConfigureMailers' => 'Configurar programas de correo',
+
+        'ImagesOptionsButton' => 'Preferencias',
+        'ImagesOptionsTitle' => 'Preferencias para a listaxe de imaxes',
+        'ImagesOptionsSelectColor' => 'Seleccionar unha cor',
+        'ImagesOptionsUseOverlays' => 'Usar superposición de imaxes',
+        'ImagesOptionsBg' => 'Fondo',
+        'ImagesOptionsBgPicture' => 'Utilizar unha imaxe de fondo',
+        'ImagesOptionsFg'=> 'Selección',
+        'ImagesOptionsBgTooltip' => 'Cambiar a cor de fondo',
+        'ImagesOptionsFgTooltip'=> 'Cambiar a selección de cor',
+        'ImagesOptionsSizeLabel' => 'Tamaño',
+        'ImagesOptionsSizeList' => {0 => 'Moi pequeno', 1 => 'Pequeno', 2 => 'Medio', 3 => 'Grande', 4 => 'Moi grande'},
+        'ImagesOptionsSizeTooltip' => 'Seleccionar o tamaño da imaxe',
+		        
+        'DetailedOptionsTitle' => 'Preferencias para a listaxe detallada',
+        'DetailedOptionsImageSize' => 'Tamaño das imaxes',
+        'DetailedOptionsGroupItems' => 'Agrupar elementos por',
+        'DetailedOptionsSecondarySort' => 'Ordenar campos segundo descendencia',
+		'DetailedOptionsFields' => 'Seleccionar campos a amosar',
+        'DetailedOptionsGroupedFirst' => 'Manter xuntos elementos orfos',
+        'DetailedOptionsAddCount' => 'Engadir número de elementos ás categorías',
+
+        'ExtractButton' => 'Información',
+        'ExtractTitle' => 'Información do ficheiro',
+        'ExtractImport' => 'Utilizar valores',
+
+        'FieldsListOpen' => 'Cargar unha listaxe de ficheiros desde un ficheiro',
+        'FieldsListSave' => 'Gardar listaxe de cmapos a un ficheiro',
+        'FieldsListError' => 'Esta listaxe de ficheiros non pode utilizase con este tipo de colección',
+        'FieldsListIgnore' => '--- Ignorar',
+
+        'ExportTitle' => 'Exportar listaxe de elementos',
+        'ExportFilter' => 'Exportar só os elementos amosados',
+        'ExportFieldsTitle' => 'Ficheiros a exportar',
+        'ExportFieldsTip' => 'Seleccione os ficheiros que quere exportar',
+        'ExportWithPictures' => 'Copiar imaxes nun sub-directorio',
+        'ExportSortBy' => 'Ordear por',
+
+        'ImportListTitle' => 'Importar outra listaxe de elementos',
+        'ImportExportData' => 'Datos',
+        'ImportExportFile' => 'Ficheiro',
+        'ImportExportSave' => 'Selecione o ficheiro',
+        'ImportExportFieldsUnused' => 'Campos sen utilizar',
+        'ImportExportFieldsUsed' => 'Campos utilizados',
+        'ImportExportFieldsFill' => 'Engadir todo',
+        'ImportExportFieldsClear' => 'Eliminar todos',
+        'ImportExportFieldsEmpty' => 'Ten que escolles polo menos un campo',
+        'ImportExportFileEmpty' => 'Ten que especificar un nome de campo',
+        'ImportFieldsTitle' => 'Campos a importar',
+        'ImportFieldsTip' => 'Seleccione os campos que quere importar',
+        'ImportNewList' => 'Crear unha nova colección',
+        'ImportCurrentList' => 'Engadir á colección actual',
+        'ImportDropError' => 'Houbo un erro abrindo algúns dos ficheiros. Cargarase a listaxe anterior.',
+        'ImportGenerateId' => 'Xerar identificador para cada elemento',
+
+        'FileOverwrite' => 'Este ficheiro xa existe. Quere sobreescribilo?',
+
+        #Some default panels
+        'PanelCompact' => 'Compacto',
+        'PanelReadOnly' => 'Só Lectura',
+        'PanelForm' => 'Pestanas',
+
+        'PanelSearchButton' => 'Buscar información',
+        'PanelSearchTip' => 'Buscar na web información sobre este nome',
+        'PanelImageTipOpen' => 'Preme na imaxe para seleccionar unha diferente.',
+        'PanelImageTipView' => 'Preme na imaxe para vela no seu tamaño real.',
+        'PanelImageTipMenu' => ' Botón dereito para máis opcións.',
+        'PanelImageTitle' => 'Seleccione una imaxe',
+        'PanelImageNoImage' => 'Sen imaxe',
+        'PanelSelectFileTitle' => 'Seleccione un ficheiro',
+        'PanelRestoreDefault' => 'Restaurar predeterminado',
+
+        'PanelFrom' =>'Desde',
+        'PanelTo' =>'A',
+
+        'PanelWeb' => 'Ver información',
+        'PanelWebTip' => 'Ver información na web acerca deste elemento',
+        'PanelRemoveTip' => 'Eliminar elemento actual',
+
+        'PanelDateSelect' => 'Seleccionar',
+        'PanelNobody' => 'Ninguén',
+        'PanelUnknown' => 'Descoñecido',
+        'PanelAdded' => 'Engadir data',
+        'PanelRating' => 'Puntuación',
+        'PanelLocation' => 'Localidade',
+
+        'PanelLending' => 'Prestamo',
+        'PanelBorrower' => 'Prestatario',
+        'PanelLendDate' => 'Fora desde',
+        'PanelHistory' => 'Historial de préstamo',
+        'PanelReturned' => 'Elemento devolto',
+        'PanelReturnDate' => 'Data de devolución',
+        'PanelLendedYes' => 'Prestado',
+        'PanelLendedNo' => 'Dispoñible',
+
+        'PanelTags' => 'Etiquetas',
+        'PanelFavourite' => 'Favorito',
+        'TagsAssigned' => 'Etiquetas asignadas', 
+
+        'CheckUndef' => 'Calquera',
+        'CheckYes' => 'Si',
+        'CheckNo' => 'Non',
+
+        'ToolbarAll' => 'Ver todo',
+        'ToolbarAllTooltip' => 'Ver todos os elementos',
+        'ToolbarGroupBy' => 'Agrupar por',
+        'ToolbarGroupByTooltip' => 'Seleccionar o campo para agrupar os elementos da lista',
+        
+        'PluginsTitle' => 'Procurar un elemento',
+        'PluginsQuery' => 'Procura',
+        'PluginsFrame' => 'Sitio Web de búsqueda',
+        'PluginsLogo' => 'Logo',
+        'PluginsName' => 'Nome',
+        'PluginsSearchFields' => 'Campos de búsqueda',
+        'PluginsAuthor' => 'Autor',
+        'PluginsLang' => 'Linguaxe',
+        'PluginsUseSite' => 'Utilizar sitio web seleccionado para outras procuras no futuro',
+
+        'BorrowersTitle' => 'Configuración do prestatario',
+        'BorrowersList' => 'Prestatarios',
+        'BorrowersName' => 'Nome',
+        'BorrowersEmail' => 'e-mail',
+        'BorrowersAdd' => 'Engadir',
+        'BorrowersRemove' => 'Eliminar',
+        'BorrowersEdit' => 'Editar',
+        'BorrowersTemplate' => 'Plantilla de correo',
+        'BorrowersSubject' => 'Asunto do correo',
+        'BorrowersNotice1' => '%1 reemprazarase có nome do prestatario/a',
+        'BorrowersNotice2' => '%2 reemprazarase có título do elemento',
+        'BorrowersNotice3' => '%3 reemprazarase coa data do préstamo',
+
+        'BorrowersImportTitle' => 'Importar información dos prestatarios',
+        'BorrowersImportType' => 'Formato do ficheiro:',
+        'BorrowersImportFile' => 'Ficheiro:',
+
+        'BorrowedTitle' => 'Elementos prestados',
+        'BorrowedDate' => 'Desde',
+
+        'MailTitle' => 'Enviar un correo electrónico',
+        'MailFrom' => 'Desde: ',
+        'MailTo' => 'A: ',
+        'MailSubject' => 'Asunto: ',
+        'MailSmtpError' => 'Houbo un problema conectando có servidor SMTP',
+        'MailSendmailError' => 'Houbo un problema ao lanzar sendmail',
+
+        'SearchTooltip' => 'Procurar todos os elementos',
+        'SearchTitle' => 'Procura de elementos',
+
+        'QueryReplaceField' => 'Campo a reemprazar',
+        'QueryReplaceOld' => 'Valor actual',
+        'QueryReplaceNew' => 'Novo valor',
+        'QueryReplaceLaunch' => 'Reemprazar',
+        
+        'ImportWindowTitle' => 'Seleccione os campos para importar',
+        'ImportViewPicture' => 'Ver imaxe',
+        'ImportSelectAll' => 'Seleccionar todo',
+        'ImportSelectNone' => 'Non seleccionar ningún',
+
+        'MultiSiteTitle' => 'Sitios web para as procuras',
+        'MultiSiteUnused' => 'Complementos sen usar',
+        'MultiSiteUsed' => 'Complementos para usar',
+        'MultiSiteLang' => 'Encher a listaxe con plugins en galego',
+        'MultiSiteEmptyError' => 'Ten una listaxe de sitios baleira',
+        'MultiSiteClear' => 'Limpar listaxe',
+        
+        'DisplayOptionsTitle' => 'Elementos para amosar',
+        'DisplayOptionsAll' => 'Seleccionar todos',
+        'DisplayOptionsSearch' => 'Botón de procura',
+
+        'GenresTitle' => 'Conversión de xénero',
+        'GenresCategoryName' => 'Xénero a utilizar',
+        'GenresCategoryMembers' => 'Xérnero para reemprazar',
+        'GenresLoad' => 'Cargar unha listaxe',
+        'GenresExport' => 'Gardar listaxe a un ficheiro',
+        'GenresModify' => 'Editar conversión',
+
+        'PropertiesName' => 'Nome da colección',
+        'PropertiesOwner' => 'Propietario/a',
+        'PropertiesEmail' => 'Correo electrónico',
+        'PropertiesDescription' => 'Descripción',
+        'PropertiesFile' => 'Información de ficheiro',
+        'PropertiesFilePath' => 'Ruta completa',
+        'PropertiesItemsNumber' => 'Número de elementos',
+        'PropertiesFileSize' => 'Tamaño',
+        'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
+        'PropertiesCollection' => 'Propiedades da colección',
+
+        'MailProgramsTitle' => 'Programas de envío de correo',
+        'MailProgramsName' => 'Nome',
+        'MailProgramsCommand' => 'Liña de comandos',
+        'MailProgramsRestore' => 'Restaurar valores predeterminados',
+        'MailProgramsAdd' => 'Engadir un programa',
+        'MailProgramsInstructions' => 'Na liña de comandos, fanse algunhas substitucións:
+ %f reemprázase có enderezo de correo electrónico do/a usuario/a.
+ %t reemprázase có enderezo do destinatario/a.
+ %s reemprázase có asunto da mensaxe.
+ %b reemprázase có corpo da mensaxe.',
+
+        'BookmarksBookmarks' => 'Favoritos',
+        'BookmarksFolder' => 'Cartafois',
+        'BookmarksLabel' => 'Etiqueta',
+        'BookmarksPath' => 'Ruta',
+        'BookmarksNewFolder' => 'Novo cartafol',
+
+        'AdvancedSearchType' => 'Tipo de procura',
+        'AdvancedSearchTypeAnd' => 'Elementos que cumpren todos os criterios de procura',
+        'AdvancedSearchTypeOr' => 'Elementos que cumpren polo menos un criterio',
+        'AdvancedSearchCriteria' => 'Criterios',
+        'AdvancedSearchAnyField' => 'Calquer campo',
+ 
+        'BugReportSubject' => 'Reporte de erro xerado por GCstar',
+        'BugReportVersion' => 'Versión',
+        'BugReportPlatform' => 'Sistema Operativo',
+        'BugReportMessage' => 'Mensaxe de erro',
+        'BugReportInformation' => 'Información adicional',
+    );
+}
+1;
