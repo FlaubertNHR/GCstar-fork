@@ -2750,7 +2750,7 @@ use locale;
             }
             #$origIter = $treeview->get_selection->get_selected;
             $origIter = $self->getCurrentIter;
-            $self->removeParentIfNeeded($origIter);
+            #$self->removeParentIfNeeded($origIter);
             
             # Removing previous instances in other collections
             $self->removeOtherInstances($origCollection, $origIdx);
