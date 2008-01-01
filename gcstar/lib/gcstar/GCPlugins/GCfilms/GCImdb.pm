@@ -226,6 +226,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideOtherTitles} = 0;
                 }
             }
+            else {
+                if ( $origtext =~ m{User\s+Rating:\s+(\d+\.\d+)/10\s+} ) {
+                    $self->{ curInfo }->{ rating } = int( $1 + 0.5 );
+                }; # if
+            }; # if
             
             if (($self->{inside}->{title}) || ($self->{inside}->{h1}))
             {
@@ -286,6 +291,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $html =~ s/"&#34;/'"/g;
         $html =~ s/&#34;"/"'/g;
         $html =~ s|</a></b><br>|</a><br>|;
+        $html =~ s{</?(?:b|small)>}{}gi;
         
         if (!$self->{parsingList})
         {
