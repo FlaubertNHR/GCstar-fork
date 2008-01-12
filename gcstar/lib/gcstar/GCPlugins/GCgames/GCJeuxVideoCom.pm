@@ -258,6 +258,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             elsif ($self->{isStrong})
             {
                 $self->{isDate} = 1 if $origtext =~ /Sortie :/;
+                $self->{isDate} = 1 if $origtext =~ /Sortie France :/;
                 $self->{isGenre} = 1 if $origtext =~ /Type :/;
                 $self->{isEditor} = 1 if $origtext =~ /Editeur :/;
                 $self->{isDeveloper} = 1 if $origtext =~ /D.veloppeur :/;
