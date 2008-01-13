@@ -84,7 +84,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
         {
             if (($tagname eq "img") && (!$self->{curInfo}->{cover}))
             {
-                $self->{curInfo}->{cover} = $self->extractImage($attr->{src});
+                $self->{curInfo}->{cover} = $self->extractImage($attr);
             }
             elsif (($tagname eq 'div') && ($attr->{class} eq 'content'))
             {

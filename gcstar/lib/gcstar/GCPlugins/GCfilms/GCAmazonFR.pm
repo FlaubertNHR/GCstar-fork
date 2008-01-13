@@ -71,7 +71,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             {
                 if (!$self->{curInfo}->{image})
                 {
-                    $self->{curInfo}->{image} = $self->extractImage($attr->{src});
+                    $self->{curInfo}->{image} = $self->extractImage($attr);
                 }
             }
             elsif ($tagname eq "b")

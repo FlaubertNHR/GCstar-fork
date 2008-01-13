@@ -130,15 +130,15 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($tagname eq 'tpfcouverture')
             {
-                $self->{curInfo}->{boxpic} = $self->extractImage($attr->{src});
+                $self->{curInfo}->{boxpic} = $self->extractImage($attr);
             }
             elsif ($tagname eq 'tpfscreenshot1')
             {
-                $self->{curInfo}->{screenshot1} = $self->extractImage($attr->{src});
+                $self->{curInfo}->{screenshot1} = $self->extractImage($attr);
             }
             elsif ($tagname eq 'tpfscreenshot2')
             {
-                $self->{curInfo}->{screenshot2} = $self->extractImage($attr->{src});
+                $self->{curInfo}->{screenshot2} = $self->extractImage($attr);
             }
             elsif (($tagname eq 'tpfdescription') )
             {
