@@ -3123,11 +3123,12 @@ use locale;
     sub findMaster
     {
         my ($self, $collection) = @_;
+        my $realCollection = $self->{parent}->transformTitle($collection);
         my $master = $self->{model}->get_iter_first;
 
         while ($master)
         {
-            return $master if $self->getIterCollection($master) eq $collection;
+            return $master if $self->getIterCollection($master) eq $realCollection;
             $master = $self->{model}->iter_next($master);
         }
         return undef;
