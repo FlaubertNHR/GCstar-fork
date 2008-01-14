@@ -1880,7 +1880,6 @@ use Gtk2;
 
         return if !$self->{itemsView};
         my $number = $self->{itemsView}->getNbItems;
-        $number = scalar @{$self->{selectToIdArray}} if $self->{selectToIdArray};
         my $status = " $number ".$self->{model}->getDisplayedItems($number);
         $self->setStatus($status);
     }
@@ -1888,7 +1887,6 @@ use Gtk2;
     sub updateCurrentFromPanel
     {
         my ($self, $panel, $idx) = @_;
-        
         $self->{items}->updateCurrentFromPanel($panel);
         $self->{items}->displayInPanel($self->{panel}, $idx);
         #Init combo boxes

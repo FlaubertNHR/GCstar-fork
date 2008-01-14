@@ -92,6 +92,7 @@ use strict;
     {
         my ($self, $withSelect) = @_;
         my $selectedChanged = 0;
+        my $filtered = 0;
         return $selectedChanged if $self->{currentItem} == -1;
         my $info;
         if ($self->{multipleMode})
@@ -172,13 +173,17 @@ use strict;
                     $self->{currentItem} = $current;
                     $self->displayCurrent if $withSelect;
                     $selectedChanged = 1;
-                }            
-                $selectedChanged = 0 if !$withSelect;
+                }
+                if ($selectedChanged)
+                {
+                    $filtered = 1;
+                    $selectedChanged = 0 if !$withSelect;
+                }
             }
             $self->{parent}->checkPanelVisibility;
             $self->{parent}->markAsUpdated;
         }
-        return $selectedChanged;
+        return ($selectedChanged, $filtered);
     }
     
     sub getTitle
@@ -272,11 +277,11 @@ use strict;
             # We want a selection if user clicked on the same one
             $withSelect = ($number == $self->{currentItem});
         }
-        my $selectedHasChanged = 0;
+        my ($selectedHasChanged, $filtered) = (0, 0);
 
         if (($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
-            $selectedHasChanged = $self->updateCurrent($withSelect);
+            ($selectedHasChanged, $filtered) = $self->updateCurrent($withSelect);
         }
         else
         {
@@ -288,7 +293,7 @@ use strict;
 
         $self->{currentItem} = $number if !$selectedHasChanged && !$multipleMode;
         $self->displayCurrent if !$selectedHasChanged;
-        return $selectedHasChanged;
+        return ($selectedHasChanged || $filtered);
     }
 
     sub valueToDisplayed
@@ -612,7 +617,6 @@ use strict;
         $self->{currentItem} = -1;
         $self->{loaded} = {};
         $self->{itemArray} = [];
-        #$self->{selectToIdArray} = [];
         $self->{panel}->hide if $self->{panel};
         $self->{parent}->{itemsView}->clearCache if $self->{parent}->{itemsView};
         $self->{parent}->{itemsView}->reset if $self->{parent}->{itemsView};
