@@ -451,18 +451,18 @@ our $initDefault = 'DefaultNewItem';
         # Add tag fields
         push @{$self->{fields}}, (
             {
-                value => 'tags',
-                type => 'single list',
-                label => 'TagsAssigned',
-                init => '',
-                group => 'tagpanel',
-                imported => 'false'
-            },
-            {
                 value => 'favourite',
                 type => 'yesno',
                 label => 'PanelFavourite',
                 init => '0',
+                group => 'tagpanel',
+                imported => 'false'
+            },
+            {
+                value => 'tags',
+                type => 'single list',
+                label => 'TagsAssigned',
+                init => '',
                 group => 'tagpanel',
                 imported => 'false'
             },
