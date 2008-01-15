@@ -655,7 +655,8 @@ use Gtk2;
                 }
                 #next if ($field eq $cover);
                 if (($self->{model}->{fieldsInfo}->{$field}->{imported} ne 'true')
-                 || ($info->{$field} eq $ignore))
+                 || ($info->{$field} eq $ignore)
+                 || ($info->{$field} eq ''))
                 {
                     $info->{$field} = $previous->{$field};
                 }
