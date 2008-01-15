@@ -308,7 +308,9 @@ use strict;
         
         $type ||= $self->{model}->{fieldsInfo}->{$field}->{type};
         $value = $self->{parent}->transformTitle($value) if $field eq $self->{model}->{commonFields}->{title};
-        $value = GCPreProcess::reverseDate($value) if $type eq 'date';
+        #$value = GCPreProcess::reverseDate($value) if $type eq 'date';
+        $value = GCUtils::timeToStr($value, $self->{parent}->{options}->dateFormat)
+            if $type eq 'date';
         $value = $self->valueToDisplayed($value, $field) if $type eq 'options';
         $value = GCPreProcess::multipleList($value, $type) if $type =~ /list$/o;
         return $value;
