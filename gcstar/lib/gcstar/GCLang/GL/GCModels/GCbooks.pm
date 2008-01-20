@@ -45,6 +45,7 @@
         Publication => 'Data de publicación',
         Language => 'Lingua',
         Genre => 'Xénero',
+        Serie => 'Serie',
         Bookdescription => 'Descripción',
         Pages => 'Páxinas',
         Read => 'Lido',

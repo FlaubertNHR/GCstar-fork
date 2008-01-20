@@ -43,6 +43,7 @@
         Publication => 'Utgivningsdatum',
         Language => 'Språk',
         Genre => 'Genre',
+        Serie => 'Serie',
         Bookdescription => 'Beskrivning',
         Pages => 'Antal sidor',
         Read => 'Läs',

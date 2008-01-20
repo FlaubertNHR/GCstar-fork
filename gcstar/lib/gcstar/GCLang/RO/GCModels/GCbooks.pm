@@ -43,6 +43,7 @@
         Publication => 'Dată editare',
         Language => 'Limbă',
         Genre => 'Gen',
+        Serie => 'Colecţie',
         Bookdescription => 'Descriere',
         Pages => 'Pagini',
         Read => 'Citită',

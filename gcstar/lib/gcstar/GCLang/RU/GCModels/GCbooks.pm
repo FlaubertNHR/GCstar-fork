@@ -43,6 +43,7 @@
         Publication => 'Дата издания',
         Language => 'Язык',
         Genre => 'Жанр',
+        Serie => 'Коллеция',
         Bookdescription => 'Описание',
         Pages => 'Страниц',
         Read => 'Прочтено?',

@@ -43,6 +43,7 @@
         Publication => 'تاريخ النشر',
         Language => 'اللغة',
         Genre => 'النوع',
+        Serie => 'سلسلة',
         Bookdescription => 'الوصف',
         Pages => 'صفحات',
         Read => 'قُرء',

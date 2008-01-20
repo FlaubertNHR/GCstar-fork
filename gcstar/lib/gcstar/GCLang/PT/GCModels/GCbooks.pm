@@ -43,6 +43,7 @@
         Publication => 'Data de publicação',
         Language => 'Língua',
         Genre => 'Gênero',
+        Serie => 'Série',
         Bookdescription => 'Descrição',
         Pages => 'Páginas',
         Read => 'Lido',

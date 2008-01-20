@@ -50,6 +50,7 @@
         Publication => 'Data di pubblicazione',
         Language => 'Lingua',
         Genre => 'Genere',
+        Serie => 'Serie',
         Bookdescription => 'Descrizione',
         Pages => 'Pagine',
         Read => 'Letto',

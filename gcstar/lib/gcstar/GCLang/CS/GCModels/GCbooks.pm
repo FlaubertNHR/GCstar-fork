@@ -48,6 +48,7 @@
         Publication => 'Datum vydání',
         Language => 'Jazyk',
         Genre => 'Žánr',
+        Serie => 'Sbírka',
         Bookdescription => 'Popis',
         Pages => 'Počet stran',
         Read => 'Přečteno',

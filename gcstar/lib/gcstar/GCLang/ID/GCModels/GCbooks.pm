@@ -43,6 +43,7 @@
         Publication => 'Tanggal diterbitkan',
         Language => 'Bahasa',
         Genre => 'Genre',
+        Serie => 'Seri',
         Bookdescription => 'Deskripsi',
         Pages => 'Halaman',
         Read => 'Baca',

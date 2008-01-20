@@ -43,6 +43,7 @@
         Publication => 'Erscheinungsdatum',
         Language => 'Sprache',
         Genre => 'Genre',
+        Serie => 'Sammlung',
         Bookdescription => 'Beschreibung',
         Pages => 'Seiten',
         Read => 'Gelesen',

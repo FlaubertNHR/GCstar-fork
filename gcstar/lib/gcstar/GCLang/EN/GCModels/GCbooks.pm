@@ -45,6 +45,7 @@
         Publication => 'Publication date',
         Language => 'Language',
         Genre => 'Genre',
+        Serie => 'Series',
         Bookdescription => 'Description',
         Pages => 'Pages',
         Read => 'Read',

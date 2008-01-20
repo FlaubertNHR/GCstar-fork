@@ -43,6 +43,7 @@
         Publication => 'Publication date',
         Language => 'Language',
         Genre => 'Genre',
+        Serie => 'Колекция',
         Bookdescription => 'Description',
         Pages => 'Pages',
         Read => 'Read',
