@@ -2288,7 +2288,7 @@ use locale;
             }
             elsif ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
             {
-                push @columnsType, 'Glib::Int';
+                push @columnsType, 'Glib::Double';
                 $renderer = Gtk2::CellRendererText->new;
                 $attribute = 'text';
             }
@@ -2303,6 +2303,17 @@ use locale;
             $self->{secondaryIndex} = $col if $field eq $self->{secondaryField};
             $self->{columns}->{$field} = Gtk2::TreeViewColumn->new_with_attributes($title, $renderer, 
                                                                                    ($attribute) ? ($attribute => $col) : ());
+            if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
+            {
+                $self->{columns}->{$field}->set_cell_data_func($renderer, sub {
+                    my ($column, $cell, $model, $iter, $colNum) = @_;
+                    my $value = $model->get_value($iter, $colNum);
+                    # Remove trailing 0
+                    $value =~ s/\.[0-9]*?0+$//;
+                    $cell->set_property('text', $value);
+                }, $col);
+            }
+
             # We store the field name in it to ease the save of the column order in preferences
             $self->{columns}->{$field}->{field} = $field;
             $self->{columns}->{$field}->set_resizable(1);
@@ -2408,7 +2419,7 @@ use locale;
                     # e.g.: 3 -> b3; 42 -> c42; 56 -> c56; 5897446 -> h5897446
                     # This could not work if your system uses a character encoding
                     # which is not contiguous as EBCDIC
-                    push @$data, sub {return chr(length($_[0])+ord('a')).$_[0]};
+                    push @$data, sub {return chr(length($_[0]*1000)+ord('a')).($_[0]*1000)};
                 }
                 elsif ($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'date')
                 {
