@@ -1108,7 +1108,7 @@ use strict;
             $self->{$borrowerField}->setValue('none');
             $self->{$lendDateField}->clear;
             my $new = $self->getAsHash;
-            $self->{parent}->{itemsList}->changeCurrent($previous, $new)
+            $self->{parent}->{itemsView}->changeCurrent($previous, $new, $self->{parent}->{items}->getCurrent, 1)
                 if $self->$coverField;
         }
         $self->showMe;
