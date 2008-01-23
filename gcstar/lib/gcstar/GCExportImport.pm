@@ -202,6 +202,8 @@ use GCDialogs;
         {
             $self->{sorter}->setModel($self->{parent}->{model});
             $self->{sorter}->setValue($self->{parent}->{model}->{commonFields}->{title});
+            $self->{sorter}->setValue($module->{options}->{sorter})
+                if exists $module->{options};
         }
         foreach ($self->{optionsTable}->get_children)
         {

@@ -2060,7 +2060,8 @@ BEGIN {
         }
         $i++ if $i >= $self->{separatorPosition};
         $i-- if ($self->{default} == -1) && ($i >= $self->{count});
-        $self->set_active($i);
+        $self->set_active($i)
+            if ($i < scalar(@{$self->{values}}));
     }
 
     sub clear

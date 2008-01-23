@@ -20,6 +20,8 @@
 		- Le format pour les dates n'était pas utilisé lors de l'exportation.
 		- Le nombre d'éléménts dans la barre d'état n'était parfois pas mis à jour.
 		- Les nombres à virgule était tronqués dans les listes détaillées.
+		- Le champ à utiliser pour trier lors d'une exportation n'était pas restoré lors
+		  d'une nouvelle exportation.
 		- Le mot 'Serie' n'était pas traduit dans les collections de livres.
 		- Les éléments 'Favori' et 'Mots-clés associés' sont remis dans l'ordre lors du
 		  choix des éléments à afficher.

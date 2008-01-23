@@ -19,6 +19,7 @@
 		- The date format was not used when exporting.
 		- Number of items in status bar was sometimes not updated.
 		- Decimal numbers were truncated in detailed list.
+		- Fields used to sort when exporting was not restored when exporting again.
 		- 'Serie' was left untranslated in books collections.
 		- Correct order for Favourite and Keywords in Tags panel when
 		  choosing items to display.
