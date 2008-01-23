@@ -57,6 +57,7 @@
         'Borrowed' => 'Ödünç alan: ',
         'NotBorrowed' => 'Arşivde',
         'Top' => 'Başa dön',
+        'Bottom' => 'Bottom',
      );
 }
 

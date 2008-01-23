@@ -57,6 +57,7 @@
         'Borrowed' => 'Împrumutat de către: ',
         'NotBorrowed' => 'Disponibil',
         'Top' => 'Sus',
+        'Bottom' => 'Bottom',
      );
 }
 

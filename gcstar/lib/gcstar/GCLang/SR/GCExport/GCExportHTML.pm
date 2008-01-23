@@ -57,6 +57,7 @@
         'Borrowed' => 'Pozajmljen: ',
         'NotBorrowed' => 'Ovde',
         'Top' => 'Na vrh',
+        'Bottom' => 'Bottom',
      );
 }
 

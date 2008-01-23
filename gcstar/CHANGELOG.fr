@@ -28,6 +28,7 @@
 			BDGest (Livres - FR)
 			FilmUP (Films - IT)
 			JeuxVideo.com (Jeux Vidéos - FR)
+			JeuxVideo.fr (Jeux Vidéos - FR)
 
 -------------------------------------------------------------------
 

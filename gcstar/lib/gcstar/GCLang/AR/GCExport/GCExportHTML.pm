@@ -69,6 +69,7 @@
         'Borrowed' => 'تمت إستعارته من قبل: ',
         'NotBorrowed' => 'متاح',
         'Top' => 'للأعلى',
+        'Bottom' => 'Bottom',
      );
 }
 

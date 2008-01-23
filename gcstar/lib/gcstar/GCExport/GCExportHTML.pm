@@ -476,7 +476,11 @@ use GCExport::GCExportBase;
 
         $result =~ s/\$\$IDX\$\$/$idx/g;
         $result =~ s/\$\$TOP\$\$/$self->getLang->{Top}/eg;
+        $result =~ s/\$\$BOTTOM\$\$/$self->getLang->{Bottom}/eg;
         $result =~ s/\$\$TOTALNUMBER\$\$/$total/g;
+
+        # Stock labels
+        $result =~ s/\$\$(gtk-[^\$]*)\$\$/$self->getStockLabel($1)/eg;
 
         #Multiple list displayed as a table
         $result =~ s/\$\$([a-zA-Z0-9_]*)_TABLE\$\$/$self->transformData($item, $1, 1)/eg;

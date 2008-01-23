@@ -57,6 +57,7 @@
         'Borrowed' => 'Взет от: ',
         'NotBorrowed' => 'Наличен',
         'Top' => 'Горна част',
+        'Bottom' => 'Bottom',
      );
 }
 

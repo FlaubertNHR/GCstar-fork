@@ -57,6 +57,7 @@
         'Borrowed' => 'Ausgeliehen von: ',
         'NotBorrowed' => 'Verfügbar',
         'Top' => 'Oben',
+        'Bottom' => 'Unten',
      );
 }
 

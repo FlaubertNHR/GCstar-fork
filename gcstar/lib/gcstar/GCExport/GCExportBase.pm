@@ -194,7 +194,17 @@ use GCExportImport;
         }
         return $self->{options}->{originalList}->transformValue($value, $field);
     }
-    
+
+    sub getStockLabel
+    {
+        my ($self, $stock) = @_;
+        my $item = Gtk2::Stock->lookup($stock);
+        my $label = '';
+        ($label = $item->{label}) =~ s/_//
+            if $item;
+        return $label;
+    }
+
     # If you need really specific processing, you can instead override the process method
     sub process
     {

@@ -64,6 +64,7 @@
         'Borrowed' => 'Preso in prestito da: ',
         'NotBorrowed' => 'Disponibile',
         'Top' => 'In alto',
+        'Bottom' => 'Bottom',
      );
 }
 

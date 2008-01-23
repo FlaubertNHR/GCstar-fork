@@ -98,9 +98,9 @@ a:hover {
 	<b>
 	<table width="100%">
 	<tr>
-	<td align="left"><a href="#top">nach oben</a></td>
-	<td align="center"><a href="$$trailer$$">abspielen</a></td>
-	<td align="right"><a href="#bottom">nach unten</a></td>
+	<td align="left"><a href="#top">$$TOP$$</a></td>
+	<td align="center"><a href="$$trailer$$">$$gtk-media-play$$</a></td>
+	<td align="right"><a href="#bottom">$$BOTTOM$$</a></td>
 	</tr>
 	</table>
 	</div> 

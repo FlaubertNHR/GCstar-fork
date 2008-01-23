@@ -57,6 +57,7 @@
         'Borrowed' => 'Má půjčeno: ',
         'NotBorrowed' => 'Nepůjčen',
         'Top' => 'Nahoře',
+        'Bottom' => 'Bottom',
      );
 }
 
