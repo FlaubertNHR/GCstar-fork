@@ -1,7 +1,27 @@
 1.3.2
 
+	
+	* Galician translation added thanks to Daniel Espineira.
+
+	* New plugin to fetch information from websites:
+		- Music: Discogs (EN) provided by TPF
+
+	* New template for HTML export: Float (Movies)
+
+	* Changes for fetching
+		- Rating is fetched from IMDb website (Movies - EN).
+		- Empty fields are not fetched.
+
 	* Bugs fixed
-		- There was a problemd when grouping and with articles on the end.
+		- There was a problem when grouping and with articles on the end.
+		- Bug occured when removing the last item of a group.
+		- Some invalid characters were added to collections.
+		- The date format was not used when exporting.
+		- Number of items in status bar was sometimes not updated.
+		- Decimal numbers were truncated in detailed list.
+		- 'Serie' was left untranslated in books collections.
+		- Correct order for Favourite and Keywords in Tags panel when
+		  choosing items to display.
 		- Bug fixed in some website plugins:
 			All Amazon plugins
 			BDGest (Books - FR)

@@ -1,3 +1,36 @@
+1.3.2
+
+	
+	* Traduction Galicienne ajoutée grâce à Daniel Espiñeira.
+
+	* Nouveaux modules pour récupérer des informations depuis des sites web :
+		- Musique : Discogs (EN) fourni par TPF
+
+	* Nouveau modèle pour l'exportation HTML: Float (Films)
+
+	* Changements pour la récupération d'informations
+		- La note est récupérée depuis le site IMDb (Films - EN).
+		- Les champs vides ne sont pas utilisés.
+
+	* Correction de problèmes
+		- Il y avait un problème lorsque les élements était groupés avec les
+		  articles à la fin.
+		- La suppression du dernier élément d'un groupe provoquait des erreurs.
+		- Des caractères invalides était insérés dans les collections.
+		- Le format pour les dates n'était pas utilisé lors de l'exportation.
+		- Le nombre d'éléménts dans la barre d'état n'était parfois pas mis à jour.
+		- Les nombres à virgule était tronqués dans les listes détaillées.
+		- Le mot 'Serie' n'était pas traduit dans les collections de livres.
+		- Les éléments 'Favori' et 'Mots-clés associés' sont remis dans l'ordre lors du
+		  choix des éléments à afficher.
+		- Problème corrigé dans certains modules de recherche :
+			Tous les modules Amazon
+			BDGest (Livres - FR)
+			FilmUP (Films - IT)
+			JeuxVideo.com (Jeux Vidéos - FR)
+
+-------------------------------------------------------------------
+
 1.3.1
 
 	* Nouveaux modules pour récupérer des informations depuis des sites web :
