@@ -223,6 +223,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			elsif ($self->{insideSynopsis})
 			{
 				$self->{curInfo}->{synopsis} = $origtext;
+				$self->{curInfo}->{synopsis} =~ s/\n/ /g;
 				$self->{insideSynopsis} = 0;
 			}
 			elsif ($self->{insideTime})
