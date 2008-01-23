@@ -1217,6 +1217,8 @@ sub loadAllPlugins
         $self->{selectNone} = new Gtk2::Button($parent->{lang}->{ImportSelectNone});
         $self->{selectNone}->signal_connect('clicked' => sub {
                 my @children = $self->{table}->get_children;
+                # Remove 2 items corresponding to website to keep it checked
+                splice @children, 2, 2;
                 foreach (@children)
                 {
                     $_->set_active(0) if $_->get_name eq 'GtkCheckButton';
