@@ -56,14 +56,12 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
                 elsif ($tagname eq 'a')
                 {
-                    if ($attr->{href} =~ m|/fiche|)
-                    {
-                        $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                        $self->{isName} = 1;
-                    }
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href}
+                        if $self->{isName};
                 }
                 elsif ($tagname eq 'td')
                 {
+                    $self->{isName} = 1 if $attr->{class} eq 'titre';
                     $self->{isDate} = 1 if $attr->{class} eq 'datesortie';
                     $self->{isGenre} = 1 if $attr->{class} eq 'genre';
                 }
