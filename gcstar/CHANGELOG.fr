@@ -28,9 +28,11 @@
 		- Problème corrigé dans certains modules de recherche :
 			Tous les modules Amazon
 			BDGest (Livres - FR)
+			DVDFr (Films - FR)
 			FilmUP (Films - IT)
 			JeuxVideo.com (Jeux Vidéos - FR)
 			JeuxVideo.fr (Jeux Vidéos - FR)
+			MusicBrainz (Musique - EN)
 
 -------------------------------------------------------------------
 
