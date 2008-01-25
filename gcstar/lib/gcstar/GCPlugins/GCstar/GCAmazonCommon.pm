@@ -100,6 +100,10 @@ use GCPlugins::GCPluginsBase;
             $html =~ s|<span\s+class="srTitle">([^<]*)</span>|<srTitle>$1</srTitle>|gim;
             $html =~ s|<td class="otherEditions">.*?</td>||gim;
         }
+        else
+        {
+            $html =~ s|<a\s*href="/exec/obidos/ASIN/[0-9/\${}]*">([^<]*)</a>|$1|gim;
+        }
         return $html;
     }
 }
