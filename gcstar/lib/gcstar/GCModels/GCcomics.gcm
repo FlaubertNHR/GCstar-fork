@@ -19,16 +19,20 @@ name="GCcomics">
 		</fields>
 
 		<overlay>
-                        <image>subtle.png</image>
+            <image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>12</paddingRight>
 			<paddingTop>12</paddingTop>
 			<paddingBottom>0</paddingBottom>
 		</overlay>
 
+		<values id="signing">
+			<value displayed="SigningNo">0</value>
+			<value displayed="SigningYes">1</value>
+		</values>
 		<values id="favouriteYesno">
-			<value displayed="">0</value>
 			<value displayed="PanelFavourite">1</value>
+			<value displayed="">0</value>
 		</values>
 	</options>
 
@@ -42,7 +46,7 @@ name="GCcomics">
 	<random>
 		<filter />
 	</random>
-
+	 quick="true"
 	<fields lending="true" tags="true">
 		<field value="id"
 				type="number"
@@ -151,6 +155,12 @@ name="GCcomics">
 		<field value="type"
 				type="history text"
 				label="Type"
+				init="1st Edition"
+				group="details"
+				imported="false"/>
+		<field value="category"
+				type="history text"
+				label="Category"
 				init="Comic"
 				group="details"
 				imported="false"/>
@@ -166,6 +176,12 @@ name="GCcomics">
 				init="1"
 				min="0"
 				max="9999"
+				group="details"
+				imported="false"/>
+		<field value="signing"
+				type="yesno"
+				label="Signing"
+				init="0"
 				group="details"
 				imported="false"/>
 		<field value="cost"
@@ -246,24 +262,27 @@ name="GCcomics">
 					<item type="table" rows="7" cols="4">
 						<item type="label" for="collection" row="0" col="0"/>
 						<item type="value" for="collection" row="0" col="1" colspan="3"/>
-						<item type="label" for="publishdate" row="1" col="0"/>
-						<item type="value" for="publishdate" row="1" col="1"/>
-						<item type="label" for="printdate" row="1" col="2"/>
-						<item type="value" for="printdate" row="1" col="3"/>
-						<item type="label" for="rating" row="2" col="0"/>
-						<item type="value" for="rating" row="2" col="1"/>
-						<item type="label" for="added" row="3" col="0"/>
-						<item type="value" for="added" row="3" col="1"/>
-						<item type="label" for="cost" row="3" col="2"/>
-						<item type="value" for="cost" row="3" col="3"/>
-						<item type="label" for="isbn" row="4" col="0"/>
-						<item type="value" for="isbn" row="4" col="1"/>
-						<item type="label" for="type" row="5" col="0"/>
-						<item type="value" for="type" row="5" col="1"/>
+						<item type="label" for="type" row="1" col="0"/>
+						<item type="value" for="type" row="1" col="1"/>
+						<item type="label" for="category" row="1" col="2"/>
+						<item type="value" for="category" row="1" col="3"/>
+						<item type="label" for="publishdate" row="2" col="0"/>
+						<item type="value" for="publishdate" row="2" col="1"/>
+						<item type="label" for="printdate" row="2" col="2"/>
+						<item type="value" for="printdate" row="2" col="3"/>
+						<item type="label" for="rating" row="3" col="0"/>
+						<item type="value" for="rating" row="3" col="1"/>
+						<item type="label" for="added" row="4" col="0"/>
+						<item type="value" for="added" row="4" col="1"/>
+						<item type="label" for="cost" row="4" col="2"/>
+						<item type="value" for="cost" row="4" col="3"/>
+						<item type="label" for="isbn" row="5" col="0"/>
+						<item type="value" for="isbn" row="5" col="1"/>
 						<item type="label" for="format" row="5" col="2"/>
 						<item type="value" for="format" row="5" col="3"/>
 						<item type="label" for="numberboards" row="6" col="0"/>
 						<item type="value" for="numberboards" row="6" col="1"/>
+						<item type="value" for="signing" row="6" col="2" colspan="2"/>
 					</item>
 					<item type="line" expand="true">
 						<item type="label" for="comment"/>
