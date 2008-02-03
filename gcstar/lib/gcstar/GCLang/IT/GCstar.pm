@@ -515,6 +515,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'GenresModify' => 'Modifica conversione',
 
         'PropertiesName' => 'Nome collezione',
+        'PropertiesLang' => 'Language code',
         'PropertiesOwner' => 'Proprietario',
         'PropertiesEmail' => 'e-mail',
         'PropertiesDescription' => 'Descrizione',

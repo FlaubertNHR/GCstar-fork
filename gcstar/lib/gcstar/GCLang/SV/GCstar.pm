@@ -507,6 +507,7 @@ http://le-spektre.org',
         'GenresModify' => 'Redigera konvertering',
 
         'PropertiesName' => 'Namn på samling',
+        'PropertiesLang' => 'Language code',
         'PropertiesOwner' => 'Ägare',
         'PropertiesEmail' => 'E-post',
         'PropertiesDescription' => 'Beskrivning',

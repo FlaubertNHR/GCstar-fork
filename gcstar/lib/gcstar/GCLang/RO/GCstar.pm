@@ -509,6 +509,7 @@ http://le-spektre.org',
         'GenresModify' => 'Editează conversia',
 
         'PropertiesName' => 'Nume colecţie',
+        'PropertiesLang' => 'Language code',
         'PropertiesOwner' => 'Proprietar',
         'PropertiesEmail' => 'Email',
         'PropertiesDescription' => 'Descriere',

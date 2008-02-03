@@ -337,16 +337,26 @@ BEGIN {
     
     sub setSpellChecking
     {
-        my ($self, $activate) = @_;
+        my ($self, $activate, $lang) = @_;
         return if ! $GCGraphicComponents::hasSpellChecker;
         if ($activate)
         {
-            return if $self->{spellChecker};
+            $lang ||= $ENV{LANG};
+            if ($self->{spellChecker})
+            {
+                return if $lang eq $self->{lang};
+                $self->setSpellChecking(0)
+            }
             eval {
                 $self->{spellChecker} = Gtk2::Spell->new_attach($self->{text});
-                $self->{spellChecker}->set_language($ENV{LANG});
+                $self->{spellChecker}->set_language($lang);
+                $self->{lang} = $lang;
             };
-            $self->setSpellChecking(0) if $@;
+            if ($@)
+            {
+                print "$@\n";
+                $self->setSpellChecking(0);
+            }
         }
         else
         {

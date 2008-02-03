@@ -508,6 +508,7 @@ http://le-spektre.org',
         'GenresModify' => 'Upravit konverzi',
 
         'PropertiesName' => 'Název sbírky',
+        'PropertiesLang' => 'Language code',
         'PropertiesOwner' => 'Vlastník',
         'PropertiesEmail' => 'E-mail',
         'PropertiesDescription' => 'Popis',

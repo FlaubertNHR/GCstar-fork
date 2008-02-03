@@ -530,6 +530,7 @@ hali83@cec.sy',
         'GenresModify' => 'تحرير التحويل',
 
         'PropertiesName' => 'إسم المجموعة',
+        'PropertiesLang' => 'Language code',
         'PropertiesOwner' => 'المالك',
         'PropertiesEmail' => 'بريد إلكتروني',
         'PropertiesDescription' => 'الوصف',

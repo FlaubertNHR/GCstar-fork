@@ -506,6 +506,7 @@ http://le-spektre.org',
         'GenresModify' => 'Izmeni menjanje žanrova',
 
         'PropertiesName' => 'Collection name',
+        'PropertiesLang' => 'Language code',
         'PropertiesOwner' => 'Owner',
         'PropertiesEmail' => 'Email',
         'PropertiesDescription' => 'Description',

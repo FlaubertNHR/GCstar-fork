@@ -1257,6 +1257,7 @@ use Gtk2;
                 # Here we want to move pictures
                 $self->{items}->setNewImagesDirectory($newImages, $prevImages, 0);
             }
+            $self->checkSpellChecking;
             #$self->moveImages($prevImages, $self->{items}->getInformation->{images});
             $self->markAsUpdated;
         }
@@ -1500,7 +1501,9 @@ use Gtk2;
 
         if ($spellCheck ne $self->{options}->spellCheck)
         {
-            $self->{panel}->setSpellChecking($self->{options}->spellCheck);
+            $self->checkSpellChecking;
+#            $self->{panel}->setSpellChecking($self->{options}->spellCheck,
+#                                             $self->{items}->getInformation->{lang});
         }
 
     
@@ -2087,6 +2090,7 @@ use Gtk2;
             $self->setProgress(0.0);
             return 0;
         });
+        $self->checkSpellChecking;
         $self->setSensitive(1);
     }
     
@@ -2959,6 +2963,19 @@ use Gtk2;
         $self->{panel}->setShowOption($self->getDialog('DisplayOptions')->{show}, $hasToShow);
     }
 
+    sub checkSpellChecking
+    {
+        my $self = shift;
+        my $lang;
+        if ($self->{items})
+        {
+            $lang = $self->{items}->getInformation->{lang};
+            $lang =~ s/^(\w*).*$/$1/;
+        }
+        $self->{panel}->setSpellChecking($self->{options}->spellCheck,
+                                         $lang);
+    }
+
     sub loadPrevious
     {
         my $self = shift;
@@ -2976,6 +2993,7 @@ use Gtk2;
             $self->addFileHistory($self->{options}->file);  
             $self->checkPanelContent;
             $self->checkBorrowers;
+#            $self->checkSpellChecking;
         }
         else
         {

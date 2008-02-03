@@ -514,6 +514,7 @@ http://le-spektre.org\'a aittir.',
         'GenresModify' => 'Tür Düzenle',
 
         'PropertiesName' => 'Collection name',
+        'PropertiesLang' => 'Language code',
         'PropertiesOwner' => 'Owner',
         'PropertiesEmail' => 'Email',
         'PropertiesDescription' => 'Description',

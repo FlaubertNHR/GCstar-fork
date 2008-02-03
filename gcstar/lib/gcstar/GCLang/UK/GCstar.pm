@@ -510,6 +510,7 @@ http://le-spektre.org',
         'GenresModify' => 'Редагувати заміну',
 
         'PropertiesName' => 'Назва колекції',
+        'PropertiesLang' => 'Language code',
         'PropertiesOwner' => 'Власник',
         'PropertiesEmail' => 'Email',
         'PropertiesDescription' => 'Опис',

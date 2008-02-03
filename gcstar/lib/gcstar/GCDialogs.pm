@@ -632,61 +632,82 @@ $hasAboutDialog = 0 if $@;
 
         $self->{parent} = $parent;
                               
-        my $table = new Gtk2::Table(12,4,0);
+        my $table = new Gtk2::Table(13,4,0);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::halfMargin);
         $table->set_border_width($GCUtils::margin);
 
+        my $line = 0;
 
         my $fileGroupLabel = new GCHeaderLabel($parent->{lang}->{PropertiesFile});
-        $table->attach($fileGroupLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
+        $table->attach($fileGroupLabel, 0, 4, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $line++;
 
         my $fileLabel = new GCLabel($parent->{lang}->{PropertiesFilePath});
         $self->{info}->{file} = new GCShortText;
         $self->{info}->{file}->lock(1);
-        $table->attach($fileLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{info}->{file}, 3, 4, 1, 2, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($fileLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{info}->{file}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $line++;
         
         my $itemsLabel = new GCLabel($parent->{lang}->{PropertiesItemsNumber});
         $self->{info}->{items} = new GCShortText;
         $self->{info}->{items}->lock(1);
-        $table->attach($itemsLabel, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
-        $table->attach($self->{info}->{items}, 3, 4, 2, 3, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($itemsLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{info}->{items}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $line++;
         
         my $sizeLabel = new GCLabel($parent->{lang}->{PropertiesFileSize});
         $self->{info}->{size} = new GCShortText;
         $self->{info}->{size}->lock(1);
-        $table->attach($sizeLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
+        $table->attach($sizeLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
         $table->attach($self->{info}->{size}, 3, 4, 3, 4, ['expand', 'fill'], 'fill', 0, 0);
                 
+        $line += 3;
 
         my $collectionGroupLabel = new GCHeaderLabel($parent->{lang}->{PropertiesCollection});
-        $table->attach($collectionGroupLabel, 0, 4, 6, 7, 'fill', 'fill', 0, 0);
+        $table->attach($collectionGroupLabel, 0, 4, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $line++;
 
         my $nameLabel = new GCLabel($parent->{lang}->{PropertiesName});
         $self->{properties}->{name} = new GCShortText;
-        $table->attach($nameLabel, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{name}, 3, 4, 7, 8, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($nameLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{name}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $line++;
+
+        my $langLabel = new GCLabel($parent->{lang}->{PropertiesLang});
+        $self->{properties}->{lang} = new GCHistoryText;
+        my @langValues;
+        push @langValues, "$_ (".$GCLang::langs{$_}->{LangName}.')'
+            foreach (keys %GCLang::langs);
+        @langValues = sort @langValues;
+        $self->{properties}->{lang}->setValues(\@langValues);
+        $table->attach($langLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{lang}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $line++;
 
         my $ownerLabel = new GCLabel($parent->{lang}->{PropertiesOwner});
         $self->{properties}->{owner} = new GCShortText;
-        $table->attach($ownerLabel, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{owner}, 3, 4, 8, 9, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($ownerLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{owner}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $line++;
 
         my $emailLabel = new GCLabel($parent->{lang}->{PropertiesEmail});
         $self->{properties}->{email} = new GCShortText;
-        $table->attach($emailLabel, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{email}, 3, 4, 9, 10, ['expand', 'fill'], 'fill', 0, 0);
+        $table->attach($emailLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{email}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+        $line++;
 
         my $descriptionLabel = new GCLabel($parent->{lang}->{PropertiesDescription});
         $self->{properties}->{description} = new GCLongText;
-        $table->attach($descriptionLabel, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{description}, 3, 4, 10, 11, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
+        $table->attach($descriptionLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{description}, 3, 4, $line, $line + 1, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
+        $line++;
 
         my $picturesDirLabel = new GCLabel($parent->{lang}->{OptionsImages});
         $self->{properties}->{images} = new GCFile($self, $parent->{lang}->{OptionsImagesTitle}, 'select-folder');
-        $table->attach($picturesDirLabel, 2, 3, 11, 12, 'fill', 'fill', 0, 0);
-        $table->attach($self->{properties}->{images}, 3, 4, 11, 12, ['expand', 'fill'], ['fill'], 0, 0);
+        $table->attach($picturesDirLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{images}, 3, 4, $line, $line + 1, ['expand', 'fill'], ['fill'], 0, 0);
 #
 #        $self->{labelPicturesWorkingDir} = new GCLabel($parent->{lang}->{OptionsPicturesWorkingDir});
 #        $table->attach($self->{labelPicturesWorkingDir}, 2, 4, 12, 13, 'fill', 'fill', 2*$GCUtils::margin, 0);

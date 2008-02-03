@@ -508,6 +508,7 @@ http://le-spektre.org',
         'GenresModify' => 'Genre bearbeiten',
 
         'PropertiesName' => 'Name der Sammlung',
+        'PropertiesLang' => 'Language code',
         'PropertiesOwner' => 'Besitzer',
         'PropertiesEmail' => 'Email',
         'PropertiesDescription' => 'Beschreibung',
