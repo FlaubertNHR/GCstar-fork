@@ -6,6 +6,9 @@
 		- L'utilisateur peut choisir quels boutons sont affichés et dans quel
 		  ordre.
 
+	* Améliorations de la recherche avancée
+		- Nouveau type de comparaison: 'Ne contient pas'.
+
 -------------------------------------------------------------------
 
 1.3.2
