@@ -126,6 +126,7 @@
         'MenuConfiguration' => '_إعدادات',
             'MenuDisplayOptions' => '_المعلومات المعروضة',
             'MenuBorrowers' => '_إستعارة',
+            'MenuToolbarConfiguration' => '_Toolbar controls',
             'MenuGenresConversion' => 'نم_ط التحويل',
         
         'MenuBookmarks' => '_مجموعاتي',
@@ -457,6 +458,7 @@ hali83@cec.sy',
         'ToolbarAllTooltip' => 'عرض كل العناصر',
         'ToolbarGroupBy' => 'تجميع حسب',
         'ToolbarGroupByTooltip' => 'حدد الحقل الذي سيستعمل من أجل تجميع عناصر القائمة',
+        'ToolbarSeparator' => ' Separator',
 
         'PluginsTitle' => 'البحث عن عنصر',
         'PluginsQuery' => 'إستعلام',

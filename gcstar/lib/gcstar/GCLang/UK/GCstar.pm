@@ -116,6 +116,7 @@
         'MenuConfiguration' => '_Параметри',
             'MenuDisplayOptions' => '_Відображувана інформація',
             'MenuBorrowers' => '_Боржники',
+            'MenuToolbarConfiguration' => '_Toolbar controls',
             'MenuGenresConversion' => 'Зміна _Жанру',
         
         'MenuBookmarks' => '_Мої колекції',
@@ -437,6 +438,7 @@ http://le-spektre.org',
         'ToolbarAllTooltip' => 'Показати всі записи',
         'ToolbarGroupBy' => 'Групувати за',
         'ToolbarGroupByTooltip' => 'Оберіть поле для групування за ним записів у списку',
+        'ToolbarSeparator' => ' Separator',
         
         'PluginsTitle' => 'Пошук запису',
         'PluginsQuery' => 'Запит',

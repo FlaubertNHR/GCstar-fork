@@ -113,6 +113,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
     	'MenuConfiguration' => '_Podešavanja',
     		'MenuDisplayOptions' => '_Prikazane Informacije',
     		'MenuBorrowers' => '_Pozajmljivači',
+            'MenuToolbarConfiguration' => '_Toolbar controls',
             'MenuGenresConversion' => 'Prebacivanje _Žanra',
     
         'MenuBookmarks' => 'My _Collections',
@@ -433,6 +434,7 @@ http://le-spektre.org',
         'ToolbarAllTooltip' => 'Vidi sve filmove',
         'ToolbarGroupBy' => 'Group by',
         'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
+        'ToolbarSeparator' => ' Separator',
         
         'PluginsTitle' => 'Traži po filmovima',
         'PluginsQuery' => 'Query',

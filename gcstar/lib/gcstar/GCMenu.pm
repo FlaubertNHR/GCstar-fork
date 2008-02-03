@@ -745,6 +745,13 @@ use strict;
         });
         $self->{menuConfig}->append($borrowers);
 
+        my $toolbarConfig = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuToolbarConfiguration});
+        $toolbarConfig->set_accel_path('<main>/Config/Toolbar');
+        $toolbarConfig->signal_connect ('activate' => sub {
+            $self->{parent}->toolbarOptions;
+        });
+        $self->{menuConfig}->append($toolbarConfig);
+
         my $configitem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuConfiguration});
         $configitem->set_submenu($self->{menuConfig});
         $self->append($configitem);
@@ -927,6 +934,15 @@ use strict;
     package GCToolBar;
     use base 'Gtk2::Toolbar';
 
+    our $CONFIGURATION_FILE = 'Toolbar';
+    our @DEFAULT_CONTROLS = (
+            'gtk-add', 'gtk-save', 'gtk-preferences',
+            'ToolbarSeparator',
+            'gtk-find', 'gtk-refresh', 'gtk-execute', 'gtk-media-play',
+            'ToolbarSeparator',
+            'ToolbarGroupBy'        
+    );
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -940,50 +956,119 @@ use strict;
         
         $self->set_name('GCToolbar');
 
-        $self->{add} = $self->insert_stock("gtk-add" ,$self->{lang}->{NewItemTooltip}, undef, sub {$parent->newItem}, undef, -1);
-        $self->{save} = $self->insert_stock("gtk-save" ,$self->{lang}->{SaveListTooltip}, undef, sub {$parent->saveList}, undef, -1);
-        $self->insert_stock("gtk-preferences" ,$self->{lang}->{PreferencesTooltip}, undef, sub {$parent->options}, undef, -1);
-        $self->append_space;
-        $self->insert_stock("gtk-find" ,$self->{lang}->{SearchTooltip}, undef, sub {$parent->search('all')}, undef, -1);
-        $self->insert_stock("gtk-refresh" ,$self->{lang}->{ToolbarAllTooltip}, undef, sub {$parent->allItems}, undef, -1);
-        $self->{tonight} = $self->insert_stock("gtk-execute" ,$self->{lang}->{RandomTooltip}, undef, sub {$parent->randomItem}, undef, -1);
-        $self->{play} = $self->insert_stock("gtk-media-play" ,$self->{lang}->{PlayTooltip}, undef, sub {$parent->playItem}, undef, -1);
-        $self->append_space;
-
-        $self->{groupLabel} = new Gtk2::Label($self->{lang}->{ToolbarGroupBy});
-        $self->append_widget($self->{groupLabel}, undef, undef);
-        $self->{groupOption} = new GCFieldSelector(0, undef, 1);
-        $self->{groupOption}->set_focus_on_click(0);
-        $self->{groupOption}->signal_connect('changed' => sub {
-            return if $self->{blocked};
-            my $field = $self->{groupOption}->getValue;
-            return if $self->{currentGroupField} eq $field;
-            $self->{parent}->setGrouping($field);
-        });
-        $self->{groupBox} = new Gtk2::VBox(0,0);
-        $self->{groupBox}->set_border_width($GCUtils::halfMargin);
-        $self->{groupBox}->pack_start($self->{groupOption}, 1, 0, 0);
-        $parent->{tooltips}->set_tip($self->{groupOption}, $self->{lang}->{ToolbarGroupByTooltip}, '');
+        $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$GCToolBar::CONFIGURATION_FILE;
         
-        $self->append_widget($self->{groupBox}, undef, undef);
+        $self->{stockIdToWidget} = {
+            'gtk-add' => {
+                           tooltip => $self->{lang}->{NewItemTooltip},
+                           callback => sub {$parent->newItem}
+            },
+            'gtk-save' => {
+                           tooltip => $self->{lang}->{SaveListTooltip},
+                           callback => sub {$parent->saveList}
+            },
+            'gtk-preferences' => {
+                           tooltip => $self->{lang}->{PreferencesTooltip},
+                           callback => sub {$parent->options}
+            },
+            'gtk-find' => {
+                           tooltip => $self->{lang}->{SearchTooltip},
+                           callback => sub {$parent->search('all')}
+            },
+            'gtk-refresh' => {
+                           tooltip => $self->{lang}->{ToolbarAllTooltip},
+                           callback => sub {$parent->allItems}
+            },
+            'gtk-execute' => {
+                           tooltip => $self->{lang}->{RandomTooltip},
+                           callback => sub {$parent->randomItem}
+            },
+            'gtk-media-play' => {
+                           tooltip => $self->{lang}->{PlayTooltip},
+                           callback => sub {$parent->playItem}
+            },
+        };
+        
+        $self->loadControls;
+
         $self->{blocked} = 1;
         $self->setSaveActive(0);
         $self->{showFieldsSelection} = 1;
 
         return $self;
     }
-    
+
+    sub loadControls
+    {
+        my $self = shift;
+        my @controls;
+        if (! -f $self->{configFile})
+        {
+            @controls = $GCToolBar::DEFAULT_CONTROLS;
+        }
+        else
+        {
+            open CONFIG, $self->{configFile};
+            my @array;
+            foreach (<CONFIG>)
+            {
+                s/\s+$//;
+                push @controls, $_;
+            }
+            close CONFIG;
+        }
+        foreach (@controls)
+        {
+            if (/^gtk-/)
+            {
+                $self->{controls}->{$_} = $self->insert_stock(
+                                                     $_ ,
+                                                     $self->{stockIdToWidget}->{$_}->{tooltip},
+                                                     undef,
+                                                     $self->{stockIdToWidget}->{$_}->{callback},
+                                                     undef, -1);
+            }
+            elsif ($_ eq 'ToolbarSeparator')
+            {
+                $self->append_space;
+            }
+            else
+            {
+                if ($_ eq 'ToolbarGroupBy')
+                {
+                    $self->{controls}->{groupLabel} = new Gtk2::Label($self->{lang}->{ToolbarGroupBy});
+                    $self->append_widget($self->{controls}->{groupLabel}, undef, undef);
+                    $self->{controls}->{groupOption} = new GCFieldSelector(0, undef, 1);
+                    $self->{controls}->{groupOption}->set_focus_on_click(0);
+                    $self->{controls}->{groupOption}->signal_connect('changed' => sub {
+                        return if $self->{blocked};
+                        my $field = $self->{controls}->{groupOption}->getValue;
+                        return if $self->{currentGroupField} eq $field;
+                        $self->{parent}->setGrouping($field);
+                    });
+                    $self->{groupBox} = new Gtk2::VBox(0,0);
+                    $self->{groupBox}->set_border_width($GCUtils::halfMargin);
+                    $self->{groupBox}->pack_start($self->{controls}->{groupOption}, 1, 0, 0);
+                    $self->{parent}->{tooltips}->set_tip($self->{controls}->{groupOption}, $self->{lang}->{ToolbarGroupByTooltip}, '');
+                    
+                    $self->append_widget($self->{groupBox}, undef, undef);
+                }
+            }
+        }
+    }
+
     sub setShowFieldsSelection
     {
         my ($self, $value) = @_;
+        return if ! $self->{controls}->{groupOption};
         if ($value)
         {
-            $self->{groupLabel}->show;
+            $self->{controls}->{groupLabel}->show;
             $self->{groupBox}->show;
         }
         else
         {
-            $self->{groupLabel}->hide;
+            $self->{controls}->{groupLabel}->hide;
             $self->{groupBox}->hide;
         }
     }
@@ -991,29 +1076,38 @@ use strict;
     sub setSaveActive
     {
         my ($self, $value) = @_;
-        $self->{save}->set_sensitive($value);
+        $self->{controls}->{'gtk-save'}->set_sensitive($value)
+            if $self->{controls}->{'gtk-save'};
     }
     
     sub setAddActive
     {
         my ($self, $value) = @_;
-        $self->{add}->set_sensitive($value);
+        $self->{controls}->{'gtk-add'}->set_sensitive($value)
+            if $self->{controls}->{'gtk-add'};
     }
     
     sub setModel
     {
         my ($self, $model) = @_;
         $self->{blocked} = 1;
-        $self->{groupOption}->setModel($model);
+        $self->{controls}->{groupOption}->setModel($model)
+            if $self->{controls}->{groupOption};
         $self->setGroupField($model->{preferences}->groupBy, 1);
         
         # Hide tonight button if needed
-        $self->{tonight}->show;
-        $self->{tonight}->hide if !$model->hasRandom;
+        if ($self->{controls}->{'gtk-execute'})
+        {
+            $self->{controls}->{'gtk-execute'}->show;
+            $self->{controls}->{'gtk-execute'}->hide if !$model->hasRandom;
+        }
         
         # Hide play button if needed
-        $self->{play}->show;
-        $self->{play}->hide if !$model->hasPlay;
+        if ($self->{controls}->{'gtk-media-play'})
+        {
+            $self->{controls}->{'gtk-media-play'}->show;
+            $self->{controls}->{'gtk-media-play'}->hide if !$model->hasPlay;
+        }
 
         $self->{blocked} = 0;
     }
@@ -1024,7 +1118,8 @@ use strict;
         my $i = 0;
         return if (defined $self->{currentGroupField}) && ($self->{currentGroupField} eq $field) && !$force;
         $self->{currentGroupField} = $field;
-        $self->{groupOption}->setValue($field);
+        $self->{controls}->{groupOption}->setValue($field)
+            if $self->{controls}->{groupOption};
     }
     
     sub setSize
@@ -1039,6 +1134,150 @@ use strict;
         {
             $self->set_icon_size($size == 1 ? 'small-toolbar' : 'large-toolbar');
         }
+    }
+}
+
+
+{
+    package GCToolbarOptionsDialog;
+    use base 'GCDoubleListDialog';
+
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($parent, 'Toolbar configuration', 1);
+
+        bless($self, $class);
+
+        $self->{separatorString} = $self->{parent}->{lang}->{ToolbarSeparator};
+        $self->addToPermanent($self->{separatorString});
+
+        my $defaultButton = new GCButton->newFromStock('gtk-undo', 0, $parent->{lang}->{PanelRestoreDefault});
+        $defaultButton->set_border_width($GCUtils::margin);
+        $defaultButton->signal_connect('clicked' => sub {
+            $self->preFill;
+        });
+        my $clearButton = new GCButton->newFromStock('gtk-clear');
+        $clearButton->set_border_width($GCUtils::margin);
+        $clearButton->signal_connect('clicked' => sub {
+            $self->clearList;
+        });            
+        
+        $self->{vboxUnused}->pack_start($defaultButton, 0, 0, 0);
+        $self->{vboxUsed}->pack_start($clearButton, 0, 0, 0);
+
+        $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$GCToolBar::CONFIGURATION_FILE;
+        $self->{conversionMap} = {};
+
+        my @separatorXpm = (
+            '16 16 3 1',
+            ' 	c None', '-	c grey', '+	c black',
+            '       +-       ', '       +-       ', '       +-       ', '       +-       ',
+            '       +-       ', '       +-       ', '       +-       ', '       +-       ',
+            '       +-       ', '       +-       ', '       +-       ', '       +-       ',
+            '       +-       ', '       +-       ', '       +-       ', '       +-       ');
+        $self->{separatorPixbuf} = Gtk2::Gdk::Pixbuf->new_from_xpm_data(@separatorXpm);
+
+        return $self;
+    }
+
+    sub getInitData
+    {
+        my $self = shift;
+        
+        return $self->getDataFromList([
+            'ToolbarSeparator',
+            'gtk-add', 'gtk-save', 'gtk-preferences',
+            'gtk-find', 'gtk-refresh', 'gtk-execute', 'gtk-media-play',
+            'ToolbarGroupBy'
+        ], 1);
+    }
+    
+    sub getData
+    {
+        my $self = shift;
+        if (! -f $self->{configFile})
+        {
+            return $self->getDefaultData;
+        }
+        open CONFIG, $self->{configFile};
+        my @array;
+        foreach (<CONFIG>)
+        {
+            s/\s+$//;
+            push @array, $_;
+        }
+        close CONFIG;
+        return $self->getDataFromList(\@array);
+    }
+    
+    sub getDefaultData
+    {
+        my $self = shift;
+        return $self->getDataFromList(\@GCToolBar::DEFAULT_CONTROLS);
+    }
+
+    sub saveList
+    {
+        my ($self, $list) = @_;
+
+        open CONFIG, '>',$self->{configFile};
+        foreach (@$list)
+        {
+            print CONFIG $self->{conversionMap}->{$_->[1]}, "\n";
+        }
+        close CONFIG;
+    }
+        
+    sub getUnusedLabel
+    {
+        my $self = shift;
+        
+        return $self->{parent}->{lang}->{ImportExportFieldsUnused};
+    }
+    sub getUsedLabel
+    {
+        my $self = shift;
+        
+        return $self->{parent}->{lang}->{ImportExportFieldsUsed};
+    }
+
+    sub preFill
+    {
+        my $self = shift;
+        
+        my @data;
+        $self->setListData($self->getDefaultData);
+    }
+    
+    sub getDataFromList
+    {
+        my ($self, $list, $init) = @_;
+        my @data;
+        foreach my $id (@$list)
+        {
+            if ($id =~ /^gtk-/)
+            {
+                my $stockItem = Gtk2::Stock->lookup($id);
+                (my $label = $stockItem->{label}) =~ s/_//g;
+                my $pixbuf = $self->{parent}->render_icon($id, 'menu');                            
+                push @data, [$pixbuf, $label];
+                $self->{conversionMap}->{$label} = $id if $init;
+            }
+            else
+            {
+                my $pixbuf = undef;
+                if ($id eq 'ToolbarSeparator')
+                {
+                    $pixbuf = $self->{separatorPixbuf};
+                }
+                my $label = $self->{parent}->{lang}->{$id};
+                push @data, [$pixbuf, $label];
+                $self->{conversionMap}->{$label} = $id if $init;
+            }
+        }
+        return \@data;
     }
 }
 

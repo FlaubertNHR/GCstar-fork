@@ -1531,6 +1531,24 @@ use Gtk2;
             
     }
 
+    sub toolbarOptions
+    {
+        my ($self, $self2) = @_;
+        $self = $self2 if $self2;
+
+        my $dialog = $self->getDialog('ToolbarOptions');
+        if ($dialog->show)
+        {
+            $self->removeToolbar;
+            $self->{toolbar}->destroy;
+            $self->{toolbar} = GCToolBar->new($self);
+            $self->{toolbar}->setModel($self->{model})
+                if $self->{model};
+            $self->checkToolbarOptions;
+            $self->checkToolbarPosition(1);
+        }
+    }
+
     sub setCurrentModel
     {
         my ($self, $model) = @_;
@@ -2561,7 +2579,6 @@ use Gtk2;
         $self->{menubar} = new GCMenuBar($self, $self->{AccelMapFile});
         $self->{menubar}->set_name('GCMenubar');
         $self->{bookmarksLoader} = new GCBookmarksLoader($self, $self->{menubar});
-
         $self->{toolbar} = GCToolBar->new($self);
         $self->{handleToolbar} = new Gtk2::HandleBox;
         
@@ -2762,7 +2779,7 @@ use Gtk2;
         $self->{items}->displayCurrent;
     }
 
-    sub checkToolbarPosition
+    sub removeToolbar
     {
         my $self = shift;
 
@@ -2778,6 +2795,13 @@ use Gtk2;
                 if ($self->{mainVbox}->child_get($self->{handleToolbar}));
             $self->{handleToolbar}->destroy;
         };
+    }
+
+    sub checkToolbarPosition
+    {
+        my ($self, $deactivateRemoval) = @_;
+
+        $self->removeToolbar if !$deactivateRemoval;
 
         my $position = $self->{options}->toolbarPosition;
         

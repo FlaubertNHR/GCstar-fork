@@ -115,6 +115,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'MenuConfiguration' => '_Nastavení',
             'MenuDisplayOptions' => '_Zobrazené informace',
             'MenuBorrowers' => '_Dlužníci',
+            'MenuToolbarConfiguration' => '_Toolbar controls',
             'MenuGenresConversion' => '_Konverze žánru',
         
         'MenuBookmarks' => 'Mé _Sbíky',
@@ -435,6 +436,7 @@ http://le-spektre.org',
         'ToolbarAllTooltip' => 'Zobrazí celý seznam',
         'ToolbarGroupBy' => 'Řadit podle',
         'ToolbarGroupByTooltip' => 'Vyberte pole, podle kterého se mají řadit položky seznamu',
+        'ToolbarSeparator' => ' Separator',
         
         'PluginsTitle' => 'Hledat',
         'PluginsQuery' => 'Dotaz',

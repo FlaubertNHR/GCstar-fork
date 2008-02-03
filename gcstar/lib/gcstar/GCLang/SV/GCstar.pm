@@ -113,6 +113,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'MenuConfiguration' => '_Inställningar',
             'MenuDisplayOptions' => '_Visad Information',
             'MenuBorrowers' => '_Låntagare',
+            'MenuToolbarConfiguration' => '_Toolbar controls',
             'MenuGenresConversion' => 'Genre _Konvertering',
         
         'MenuBookmarks' => 'Mina _Samlingar',
@@ -434,6 +435,7 @@ http://le-spektre.org',
         'ToolbarAllTooltip' => 'Visa alla artiklar',
         'ToolbarGroupBy' => 'Gruppera på',
         'ToolbarGroupByTooltip' => 'Välj det fält att använda för att gruppera artiklar i listan',
+        'ToolbarSeparator' => ' Separator',
         
         'PluginsTitle' => 'Sök en artikel',
         'PluginsQuery' => 'Förfrågan',

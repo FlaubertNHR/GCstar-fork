@@ -116,6 +116,7 @@ may use the <b>button below item details</b>.',
         'MenuConfiguration' => '_Settings',
             'MenuDisplayOptions' => '_Displayed Information',
             'MenuBorrowers' => '_Borrowers',
+            'MenuToolbarConfiguration' => '_Toolbar controls',
             'MenuGenresConversion' => 'Genre _Conversion',
         
         'MenuBookmarks' => 'My _Collections',
@@ -181,8 +182,6 @@ Logos Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'English translation by Christian Jodar and Jason Day',
         'AboutDesign' => 'Logo and webdesign by le Spektre',
-
-        'ToolbarRandom' => 'Tonight',
 
         'ModelsSelect' => 'Select a collection type',
         'ModelsPersonal' => 'Personal models',
@@ -433,10 +432,12 @@ http://le-spektre.org',
         'CheckYes' => 'Yes',
         'CheckNo' => 'No',
 
+        'ToolbarRandom' => 'Tonight',
         'ToolbarAll' => 'View All',
         'ToolbarAllTooltip' => 'View all items',
         'ToolbarGroupBy' => 'Group by',
         'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
+        'ToolbarSeparator' => ' Separator',
         
         'PluginsTitle' => 'Search an item',
         'PluginsQuery' => 'Query',

@@ -803,7 +803,7 @@ $hasAboutDialog = 0 if $@;
 
         $self->setListData($self->getData);
 
-	    $self->SUPER::show();
+        $self->SUPER::show();
         $self->show_all;
         $self->hideExtra;
         
@@ -817,12 +817,33 @@ $hasAboutDialog = 0 if $@;
         return $response;
     }
     
-    
+    sub compareItems
+    {
+        my ($self, $item1, $item2) = @_;
+        if ($self->{withPixbuf})
+        {
+            return $item1->[1] cmp $item2->[1];
+        }
+        else
+        {
+            return $item1 cmp $item2;
+        }
+    }
+
     sub moveFromTo
     {
         my ($self, $from, $to) = @_;
         my $fromId = ($self->{$from}->get_selected_indices)[0];
-        my $fromString = $self->{$from.'Array'}->[$fromId];
+        my $fromItem = $self->{$from.'Array'}->[$fromId];
+        my $fromString;
+        if ($self->{withPixbuf})
+        {
+            $fromString = $fromItem->[1];
+        }
+        else
+        {
+            $fromString = $fromItem;
+        }
         return if !$fromString;
         my $toId = ($self->{$to}->get_selected_indices)[0];
         my $toTotal = scalar @{$self->{$to.'Array'}};
@@ -830,17 +851,22 @@ $hasAboutDialog = 0 if $@;
         $toId++ if $toId < $toTotal;
         $toId = 0 if ($toId < 0);
 
-        if (!$self->{permanent}->{$fromString})
+        if (($to eq 'unused') || (!$self->{permanent}->{$fromString}))
         {
             splice(@{$self->{$from}->{data}}, $fromId, 1);
             splice(@{$self->{$from.'Array'}}, $fromId, 1);
         }
-        splice(@{$self->{$to}->{data}}, $toId, 0, $fromString);
-        splice(@{$self->{$to.'Array'}}, $toId, 0, $fromString);
+        if (($to eq 'used') || (!$self->{permanent}->{$fromString}))
+        {
+            splice(@{$self->{$to}->{data}}, $toId, 0, $fromItem);
+            splice(@{$self->{$to.'Array'}}, $toId, 0, $fromItem);
+        }
         
         if ($to eq 'unused')
         {
-            my @tmpSortedArray = sort @{$self->{unusedArray}};
+            my @tmpSortedArray = sort 
+                {$self->compareItems($a, $b)}
+                @{$self->{unusedArray}};
             $self->{unusedArray} = \@tmpSortedArray;
             @{$self->{unused}->{data}} = ();
             my $i = 0;
@@ -848,7 +874,7 @@ $hasAboutDialog = 0 if $@;
             foreach (@tmpSortedArray)
             {
                 $toId = $i if $_ eq $fromString;
-                my @item = [$_];
+                my @item = ($self->{withPixbuf} ? $_ : [$_]);
                 push @{$self->{unused}->{data}}, @item;
                 $i++;
             }
@@ -869,8 +895,14 @@ $hasAboutDialog = 0 if $@;
         @{$self->{used}->{data}} = ();
         foreach (@{$self->{usedArray}})
         {
-            my @item = [$_];
-            push @{$self->{used}->{data}}, @item;
+            if ($self->{withPixbuf})
+            {
+                push @{$self->{used}->{data}}, $_;               
+            }
+            else
+            {
+                push @{$self->{used}->{data}}, [$_];               
+            }
         }
         $self->{used}->select($newId);
     }
@@ -881,16 +913,33 @@ $hasAboutDialog = 0 if $@;
         my $initial = $self->getInitData;
         $self->{initialized} = 1;
         my %tmpMap;
-        $tmpMap{$_} = 1 foreach (@$initial);
+        if ($self->{withPixbuf})
+        {
+            $tmpMap{$_->[1]} = $_ foreach (@$initial);
+        }
+        else
+        {
+            $tmpMap{$_} = 1 foreach (@$initial);
+        }
         $self->{usedArray} = $new;
+        my $label;
         foreach (@$new)
         {
-            delete $tmpMap{$_} if !$self->{permanent}->{$_};
+            my $label = ($self->{withPixbuf} ? $_->[1] : $_);
+            delete $tmpMap{$label} if !$self->{permanent}->{$label};
         }
         my @tmpArray = sort keys %tmpMap;
-        $self->{unusedArray} = \@tmpArray;
-        
+        if ($self->{withPixbuf})
+        {
+            my @unusedArray = map {$tmpMap{$_}} @tmpArray;
+            $self->{unusedArray} = \@unusedArray;
+        }
+        else
+        {
+            $self->{unusedArray} = \@tmpArray;
+        }
         @{$self->{unused}->{data}} = ();
+        
         push @{$self->{unused}->{data}}, $_ foreach (@{$self->{unusedArray}});
         @{$self->{used}->{data}} = ();
         push @{$self->{used}->{data}}, $_ foreach (@{$self->{usedArray}});
@@ -934,7 +983,7 @@ $hasAboutDialog = 0 if $@;
             
     sub new
     {
-        my ($proto, $parent, $title) = @_;
+        my ($proto, $parent, $title, $withPixbuf) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent, $title);
 
@@ -943,13 +992,30 @@ $hasAboutDialog = 0 if $@;
         $self->{options} = $parent->{options};
 
         $self->{initialized} = 0;
+        $self->{withPixbuf} = $withPixbuf;
 
         my $hboxMain = new Gtk2::HBox(0,0);
 
-        #list containing unused items
-        $self->{unused} = new Gtk2::SimpleList(
-            $self->getUnusedLabel => "text"
-        );
+        if ($withPixbuf)
+        {
+            $self->{unused} = new Gtk2::SimpleList(
+                '' => 'pixbuf',
+                $self->getUnusedLabel => 'text'
+            );
+            $self->{used} = new Gtk2::SimpleList(
+                '' => 'pixbuf',
+                $self->getUsedLabel => 'text'
+            );
+        }
+        else
+        {
+            $self->{unused} = new Gtk2::SimpleList(
+                $self->getUnusedLabel => "text"
+            );
+            $self->{used} = new Gtk2::SimpleList(
+                $self->getUsedLabel => "text"
+            );
+        }
         $self->{scrollPanelUnused} = new Gtk2::ScrolledWindow;
         $self->{scrollPanelUnused}->set_policy ('never', 'automatic');
         $self->{scrollPanelUnused}->set_shadow_type('etched-in');
@@ -975,10 +1041,6 @@ $hasAboutDialog = 0 if $@;
         $tmpVbox->pack_start($toLeft,0,0,$GCUtils::margin);
         $vboxChange->pack_start($tmpVbox,1,0,0);
         
-        #list containing used items
-        $self->{used} = new Gtk2::SimpleList(
-            $self->getUsedLabel => "text"
-        );
         $self->{scrollPanelUsed} = new Gtk2::ScrolledWindow;
         $self->{scrollPanelUsed}->set_policy ('never', 'automatic');
         $self->{scrollPanelUsed}->set_shadow_type('etched-in');

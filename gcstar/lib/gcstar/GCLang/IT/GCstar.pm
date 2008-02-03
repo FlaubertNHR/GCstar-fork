@@ -121,6 +121,7 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'MenuConfiguration' => 'Configurazione',
             'MenuDisplayOptions' => 'Visualizzazione articoli',
             'MenuBorrowers' => 'Gestione prestiti',
+            'MenuToolbarConfiguration' => '_Toolbar controls',
             'MenuGenresConversion' => '_Conversione di Genere',
 
         'MenuBookmarks' => '_Collezioni',
@@ -442,6 +443,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'ToolbarAllTooltip' => 'Visualizza tutti gli articoli',
         'ToolbarGroupBy' => 'Raggruppa per',
         'ToolbarGroupByTooltip' => 'Selezionare il campo da utilizzare per raggruppare gli articoli della collezione',
+        'ToolbarSeparator' => ' Separator',
                
         'PluginsTitle' => 'Cerca un articolo',
         'PluginsQuery' => 'Query',

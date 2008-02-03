@@ -1,5 +1,13 @@
-1.3.2
+1.4.0
 
+	* Ukrainian translation added thanks to Ailandar.
+
+	* Toolbar improvements
+		- User can choose what controls are shown and their order.
+
+-------------------------------------------------------------------
+
+1.3.2
 	
 	* Galician translation added thanks to Daniel Espineira.
 
@@ -19,7 +27,8 @@
 		- The date format was not used when exporting.
 		- Number of items in status bar was sometimes not updated.
 		- Decimal numbers were truncated in detailed list.
-		- Fields used to sort when exporting was not restored when exporting again.
+		- Fields used to sort when exporting was not restored when exporting
+		  again.
 		- 'Serie' was left untranslated in books collections.
 		- Correct order for Favourite and Keywords in Tags panel when
 		  choosing items to display.

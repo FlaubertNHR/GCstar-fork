@@ -116,6 +116,7 @@
         'MenuConfiguration' => '_Настройки',
             'MenuDisplayOptions' => '_Отображаемая информация',
             'MenuBorrowers' => '_Должники',
+            'MenuToolbarConfiguration' => '_Toolbar controls',
             'MenuGenresConversion' => '_Преобразование жанров',
         
         'MenuBookmarks' => 'Моя _Коллекция',
@@ -436,6 +437,7 @@ http://le-spektre.org',
         'ToolbarAllTooltip' => 'Показать все фильмы',
         'ToolbarGroupBy' => 'Группировать по',
         'ToolbarGroupByTooltip' => 'Выберите поля для группировки элементов в списке',
+        'ToolbarSeparator' => ' Separator',
         
         'PluginsTitle' => 'Искать фильм',
         'PluginsQuery' => 'Запрос',

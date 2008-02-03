@@ -117,6 +117,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'MenuConfiguration' => '_Configuration',
             'MenuDisplayOptions' => '_Informations à afficher',
             'MenuBorrowers' => '_Emprunteurs',
+            'MenuToolbarConfiguration' => '_Boutons de la barre d\'outils',
             'MenuGenresConversion' => 'Conversions de _genres',
     
         'MenuBookmarks' => 'Mes _collections',
@@ -183,8 +184,6 @@ Logos Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Traduction française par Christian Jodar',
         'AboutDesign' => 'Logo et webdesign par le Spektre',
-
-        'ToolbarRandom' => 'Ce soir',
 
         'ModelsSelect' => 'Choisissez un type de collection',
         'ModelsPersonal' => 'Types personnels',
@@ -434,10 +433,12 @@ http://le-spektre.org',
         'CheckYes' => 'Oui',
         'CheckNo' => 'Non',
 
+        'ToolbarRandom' => 'Ce soir',
         'ToolbarAll' => 'Voir tous',
         'ToolbarAllTooltip' => 'Afficher toute la collection',
         'ToolbarGroupBy' => 'Grouper par',
         'ToolbarGroupByTooltip' => 'Choisir le champ à utiliser pour regrouper les éléments dans la liste',
+        'ToolbarSeparator' => ' Séparateur',
 
         'PluginsTitle' => 'Chercher un élément',
         'PluginsQuery' => 'Recherche',

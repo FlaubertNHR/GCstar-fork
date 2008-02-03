@@ -120,6 +120,7 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'MenuConfiguration' => '_Ayarlar',
             'MenuDisplayOptions' => '_Bilgi Alanları',
             'MenuBorrowers' => '_Ödünç Alanlar',
+            'MenuToolbarConfiguration' => '_Toolbar controls',
             'MenuGenresConversion' => '_Tür Çevrimi',
         
         'MenuBookmarks' => 'My _Collections',
@@ -441,6 +442,7 @@ http://le-spektre.org\'a aittir.',
         'ToolbarAllTooltip' => 'Tüm filmleri görmek için tıklayınız',
         'ToolbarGroupBy' => 'Grupla',
         'ToolbarGroupByTooltip' => 'Select the field to use to group items in list',
+        'ToolbarSeparator' => ' Separator',
         
         'PluginsTitle' => 'Film arayınız',
         'PluginsQuery' => 'Query',
