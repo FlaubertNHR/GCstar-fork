@@ -40,6 +40,12 @@ use GCUtils;
         return $field =~ m/$value/i;
     }
 
+    sub compareNotContain
+    {
+        my ($field, $value) = @_;
+        return $field !~ m/$value/i;
+    }
+
     sub compareLessStrings
     {
         my ($field, $value) = @_;
@@ -144,6 +150,10 @@ use GCUtils;
         elsif ($comparison eq 'contain')
         {
             return \&compareContain;
+        }
+        elsif ($comparison eq 'notcontain')
+        {
+            return \&compareNotContain;
         }
         elsif ($comparison eq 'lt')
         {

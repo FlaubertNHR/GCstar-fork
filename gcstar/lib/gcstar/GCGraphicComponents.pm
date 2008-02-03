@@ -2872,6 +2872,7 @@ BEGIN {
         bless($self, $class);
         $self->setValues([
                           {value => 'contain', displayed => $parent->{lang}->{ModelFilterContain}},
+                          {value => 'notcontain', displayed => $parent->{lang}->{ModelFilterDoesNotContain}},
                           {value => 'range', displayed => $parent->{lang}->{ModelFilterRange}},
                           {value => 'eq', displayed => '='},
                           {value => 'lt', displayed => '<'},
