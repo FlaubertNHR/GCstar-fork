@@ -3026,7 +3026,7 @@ use locale;
 
     sub transformValue
     {
-        my ($self, $value, $field, $isGeneratedMaster, $multiAllowed, $isForSort) = @_;
+        my ($self, $value, $field, $isGeneratedMaster, $multiAllowed, $isForSort, $forceArray) = @_;
         
         my $type = '';
         $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type}
@@ -3078,6 +3078,14 @@ use locale;
             else
             {
                 $value = uc $value;
+            }
+        }
+        if ($forceArray)
+        {
+            if (ref($value) ne 'ARRAY')
+            {
+                my @array = ($value);
+                $value = \@array;
             }
         }
         return $value;
@@ -3409,18 +3417,8 @@ use locale;
                 my @parents;
 
                 #Changing collection
-                $previousCollectionArray = $self->transformValue($previous->{$self->{collectionField}}, $self->{collectionField}, 0, $self->{groupItems});
-                $newCollectionArray = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField}, 0, $self->{groupItems});
-                if (ref($previousCollectionArray) ne 'ARRAY')
-                {
-                    my @array = ($previousCollectionArray);
-                    $previousCollectionArray = \@array;
-                }
-                if (ref($newCollectionArray) ne 'ARRAY')
-                {
-                    my @array = ($newCollectionArray);
-                    $newCollectionArray = \@array;
-                }
+                $previousCollectionArray = $self->transformValue($previous->{$self->{collectionField}}, $self->{collectionField}, 0, $self->{groupItems}, 0, 1);
+                $newCollectionArray = $self->transformValue($new->{$self->{collectionField}}, $self->{collectionField}, 0, $self->{groupItems}, 0, 1);
                 foreach my $collec(@$newCollectionArray)
                 {
                     next if $collec eq '';
@@ -3528,6 +3526,8 @@ use locale;
         {
             my $collectionArray = $self->transformValue($new->{$self->{collectionField}},
                                                         $self->{collectionField},
+                                                        0,
+                                                        1,
                                                         0,
                                                         1);
             foreach my $collec(@$collectionArray)
