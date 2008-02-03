@@ -607,16 +607,20 @@ use Gtk2;
         $self->{layoutTable}->resize($self->{nbFields} + 1, 3);
         my $field = new GCFieldSelector(0, $self->{model}, 0, 1);
         $field->{number} = $self->{nbFields};
-        $field->signal_connect('changed' => sub {
-            my $fs = shift;
-            $self->updateField($fs->{number}, $fs->getValue);
-        });
         push @{$self->{fields}}, $field;
         $self->{layoutTable}->attach($field, 0, 1, $self->{nbFields}, $self->{nbFields}+1,
                                      ['expand', 'fill'], 'fill', 0, 0);
         $field->show_all;
 
         my $comp = new GCComparisonSelector($self->{parent});
+        $field->signal_connect('changed' => sub {
+            my ($fs, $cs) = @_;
+            $self->updateField($fs->{number}, $fs->getValue, $cs->getValue);
+        }, $comp);
+        $comp->signal_connect('changed' => sub {
+            my ($cs, $fs) = @_;
+            $self->updateField($fs->{number}, $fs->getValue, $cs->getValue);
+        }, $field);
         push @{$self->{comps}}, $comp;
         $self->{layoutTable}->attach($comp, 1, 2, $self->{nbFields}, $self->{nbFields}+1,
                                      ['expand', 'fill'], 'fill', 0, 0);
@@ -763,39 +767,14 @@ use Gtk2;
 
     sub updateField
     {
-        my ($self, $idx, $field) = @_;
+        my ($self, $idx, $field, $comparison) = @_;
         my $widget = $self->{values}->[$idx];
         $self->{layoutTable}->remove($widget);
         $widget->destroy;
 
         my $newWidget;
         my $info = $self->{model}->{fieldsInfo}->{$field};
-        ($newWidget, undef) = $self->createWidget($info);
-#        my $type = $self->{model}->{fieldsInfo}->{$field}->{type};
-#        if ($type eq 'history text')
-#        {
-#            $newWidget = new GCHistoryText;
-#            $newWidget->setValues($self->{parent}->{panel}->getValues($field));
-#        }
-#        elsif  ($type eq 'single list')
-#        {
-#            $newWidget = new GCHistoryText;
-#            $newWidget->setValues($self->{parent}->{panel}->getValues($field)->[0]);            
-#        }
-#        elsif ($type eq 'number')
-#        {
-#            $newWidget = new GCCheckedText('0-9.');
-#        }
-#        elsif ($type eq 'date')
-#        {
-#            $newWidget = new GCDate($self, $self->{parent}->{lang}, 1);
-#            $newWidget->setFormat($self->{parent}->{options}->dateFormat)
-#                if $self->{parent}->{options}->dateFormat;
-#        }
-#        else
-#        {
-#            $newWidget = new GCShortText;
-#        }
+        ($newWidget, undef) = $self->createWidget($info, $comparison);
 
         if ($info->{type} eq 'history text')
         {

@@ -8,6 +8,8 @@
 
 	* Améliorations de la recherche avancée
 		- Nouveau type de comparaison: 'Ne contient pas'.
+		- Quand la comparaison est 'Intervalle', il y a 2 champs pour entrer
+		  les valeurs.
 
 -------------------------------------------------------------------
 
