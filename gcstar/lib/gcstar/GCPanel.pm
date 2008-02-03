@@ -436,7 +436,8 @@ use strict;
                     my $marginBox = new Gtk2::HBox(0,0);
                     $container->pack_start($marginBox, 0, 0, $self->{halfMargin});
                 }
-                $container->pack_start($widget, $expand, $expand, 0);
+                $container->pack_start($widget, $expand, $expand, 0)
+                    if ref($widget) ne 'HASH';
             }
         }
     }
@@ -478,14 +479,17 @@ use strict;
             elsif ($_->{type} eq 'value')
             {
                 $widget = $self->getWidget($_->{for}, $_);
-                $widget->setWidth($_->{width}) if $_->{width};
-                $widget->setHeight($_->{height}) if $_->{height};
-                $widget->expand if (exists $_->{expand}) && ($_->{expand} eq 'true');
-                if ($_->{values} || $self->{model}->{fieldsInfo}->{$_->{for}}->{values})
+                if ($widget)
                 {
-                    $self->{displayedValues}->{$_->{for}} = 
-                            $_->{values}
-                         || $self->{model}->{fieldsInfo}->{$_->{for}}->{values};
+                    $widget->setWidth($_->{width}) if $_->{width};
+                    $widget->setHeight($_->{height}) if $_->{height};
+                    $widget->expand if (exists $_->{expand}) && ($_->{expand} eq 'true');
+                    if ($_->{values} || $self->{model}->{fieldsInfo}->{$_->{for}}->{values})
+                    {
+                        $self->{displayedValues}->{$_->{for}} = 
+                                $_->{values}
+                             || $self->{model}->{fieldsInfo}->{$_->{for}}->{values};
+                    }
                 }
             }
             elsif ($_->{type} eq 'label')
