@@ -1004,7 +1004,7 @@ use strict;
         my @controls;
         if (! -f $self->{configFile})
         {
-            @controls = $GCToolBar::DEFAULT_CONTROLS;
+            @controls = @GCToolBar::DEFAULT_CONTROLS;
         }
         else
         {
