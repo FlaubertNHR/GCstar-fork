@@ -1337,7 +1337,8 @@ $hasAboutDialog = 0 if $@;
         $self->{parent} = $parent;
         $self->{ignoreFilter} = 1;
         $self->{autoAppend} = 0;
-        eval { my $dialog = new Gtk2::FileChooserDialog($title, $parent, $action) };
+        my $dialog;
+        eval { $dialog = new Gtk2::FileChooserDialog($title, $parent, $action, @GCDialogs::okCancelButtons) };
         if ($@)
         {
             $self->{dialog}  = new Gtk2::FileSelection($title);
@@ -1360,7 +1361,13 @@ $hasAboutDialog = 0 if $@;
         }
         else
         {
-            $self->{dialog} = new Gtk2::FileChooserDialog($title, $parent, $action, @GCDialogs::okCancelButtons);
+            $self->{dialog} = $dialog;
+            if ($action eq 'save')
+            {
+                $self->{requireOverwriteConfirmation} = 0;
+                eval { $dialog->set_do_overwrite_confirmation(1) };
+                $self->{requireOverwriteConfirmation} = 1 if $@;
+            }
             $self->{type} = 'new';
             if ($withFilter)
             {
@@ -1470,7 +1477,9 @@ $hasAboutDialog = 0 if $@;
     sub run
     {
         my $self = shift;
-        return $self->{dialog}->run if ($self->{action} ne 'save');
+        return $self->{dialog}->run if ($self->{action} ne 'save')
+                                    || (($self->{action} eq 'save')
+                                     && (!$self->{requireOverwriteConfirmation}));
         my $response;
         while (1)
         {
