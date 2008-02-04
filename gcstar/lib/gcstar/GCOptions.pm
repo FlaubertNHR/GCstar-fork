@@ -489,6 +489,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         $self->{from}->set_text($self->{options}->from);
         
+        # Picture size for image mode
         $self->{options}->listImgSize(2) if ! $self->{options}->exists('listImgSize');
         $self->{listImgSize} = $self->{options}->listImgSize;
         $self->{options}->listImgSkin($GCStyle::defaultList) if ! $self->{options}->exists('listImgSkin');
@@ -507,10 +508,15 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         $self->{historysize}->set_value($self->{options}->historysize);
 
-        $self->{model}->{preferences}->details($self->{model}->{commonFields}->{title})
+         # Picture size for detailed mode
+        $self->{options}->detailImgSize($self->{options}->listImgSize)
+            if ! $self->{options}->exists('detailImgSize');
+
+       $self->{model}->{preferences}->details($self->{model}->{commonFields}->{title})
             if ! $self->{model}->{preferences}->exists('details');
         $self->{details} = $self->{model}->{preferences}->details;
         
+        $self->{detailImgSize} = $self->{options}->detailImgSize;
         $self->{groupBy} = $self->{model}->{preferences}->groupBy;
         $self->{secondarySort} = $self->{model}->{preferences}->secondarySort;
         $self->{groupedFirst} = $self->{model}->{preferences}->groupedFirst;
@@ -572,12 +578,13 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->view($self->{viewOption}->getValue);
         
         my $currentColumns = $self->{options}->columns;
-        my $currentImgSize = $self->{options}->listImgSize;
+        my $currentListImgSize = $self->{options}->listImgSize;
         my $currentImgSkin = $self->{options}->listImgSkin;
         my $currentBg = $self->{options}->listBgColor;
         my $currentFg = $self->{options}->listFgColor;
         my $currentBgPicture = $self->{options}->listBgPicture;
         my $currentUseOverlays = $self->{options}->useOverlays;
+        my $currentDetailImgSize = $self->{options}->detailImgSize;
         my $currentDetails = $self->{model}->{preferences}->details;
         my $currentGroupBy = $self->{model}->{preferences}->groupBy;
         my $currentSecondarySort = $self->{model}->{preferences}->secondarySort;
@@ -590,6 +597,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->listFgColor($self->{mlfg});
         $self->{options}->useOverlays($self->{useOverlays});
         $self->{options}->listBgPicture($self->{listBgPicture});
+        $self->{options}->detailImgSize($self->{detailImgSize});
         $self->{model}->{preferences}->details($self->{details});
         $self->{model}->{preferences}->groupBy($self->{groupBy});
         $self->{model}->{preferences}->secondarySort($self->{secondarySort});
@@ -604,7 +612,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 (
                   ($currentColumns != $self->{options}->columns)
                   ||
-                  ($currentImgSize ne $self->{options}->listImgSize)
+                  ($currentListImgSize ne $self->{options}->listImgSize)
                   ||
                   ($currentImgSkin ne $self->{options}->listImgSkin)
                   ||
@@ -622,7 +630,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 ($self->{options}->view == 2)
                 &&
                 (
-                  ($currentImgSize ne $self->{options}->listImgSize)
+                  ($currentDetailImgSize ne $self->{options}->detailImgSize)
                   ||
                   ($currentDetails ne $self->{model}->{preferences}->details)
                   ||
@@ -1488,7 +1496,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
     {
         my $self = shift;
         
-        $self->{imgSizeOption}->setValue($self->{parent}->{listImgSize});
+        $self->{imgSizeOption}->setValue($self->{parent}->{detailImgSize});
         $self->{groupByOption}->setValue($self->{parent}->{groupBy});
         $self->{secondarySortOption}->setValue($self->{parent}->{secondarySort});
         $self->{groupedFirst}->setValue($self->{parent}->{groupedFirst});
@@ -1499,7 +1507,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
     {
         my $self = shift;
         
-        $self->{parent}->{listImgSize} = $self->{imgSizeOption}->getValue;
+        $self->{parent}->{detailImgSize} = $self->{imgSizeOption}->getValue;
         $self->{parent}->{groupBy} =  $self->{groupByOption}->getValue;
         $self->{parent}->{secondarySort} =  $self->{secondarySortOption}->getValue;
         $self->{parent}->{groupedFirst} =  $self->{groupedFirst}->getValue;
