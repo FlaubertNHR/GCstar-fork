@@ -6,10 +6,18 @@
 		- L'utilisateur peut choisir quels boutons sont affichés et dans quel
 		  ordre.
 
+	* Options et préférences modifiées ou ajoutées
+		- 2 tailles d'image différentes peuvent être utilisées pour les modes
+		  d'affichage image et détaillé.
+
 	* Améliorations de la recherche avancée
 		- Nouveau type de comparaison: 'Ne contient pas'.
 		- Quand la comparaison est 'Intervalle', il y a 2 champs pour entrer
 		  les valeurs.
+
+	* Changement dans l'interface utilisateur
+		- La confirmation standard est utilisée lors d'une tentative
+		  d'écrasement d'un fichier existant.
 
 -------------------------------------------------------------------
 

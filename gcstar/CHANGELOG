@@ -5,10 +5,17 @@
 	* Toolbar improvements
 		- User can choose what controls are shown and their order.
 
+	* Options/preferences changes
+		- Different sizes may be specified for pictures in image and detailed
+		  modes.
+	
 	* Advanced search improvements
 		- New kind of comparison: 'Does not contain'.
 		- When comparison is 'Range', there are 2 fields to enter values.
 
+	* User interface changes
+		- Standard confirmation is used when trying to overwrite a file.
+	
 -------------------------------------------------------------------
 
 1.3.2
