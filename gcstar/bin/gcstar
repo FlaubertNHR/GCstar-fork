@@ -46,6 +46,11 @@ use POSIX qw(locale_h);
 $ENV{GCS_BIN_DIR} = $RealBin;
 ($ENV{GCS_LIB_DIR} = $ENV{GCS_BIN_DIR}) =~ s/bin\/?$/lib\/gcstar/;
 ($ENV{GCS_SHARE_DIR} = $ENV{GCS_BIN_DIR}) =~ s/bin\/?$/share\/gcstar/;
+if (exists $ENV{PAR_TEMP})
+{
+    $ENV{GCS_LIB_DIR} = $ENV{PAR_TEMP}.'/inc/lib';
+    $ENV{GCS_SHARE_DIR} = $ENV{PAR_TEMP}.'/inc/share';
+}
 use lib File::Spec->canonpath("$RealBin/../lib/gcstar");
 
 #XDG stuff
@@ -291,14 +296,17 @@ Gtk2->main;
 if ($^O =~ /win32/i)
 {
     # We store the language in .bat file if possible
+
     my $batch = 'gcstar.bat';
     if (-w $batch)
     {
         local $/ = undef;
         open BATCH, "<$batch";
-        (my $bat = <BATCH>) =~ s/set LANG=.*$/set LANG=$options->lang/x;
+        my $lang = $options->lang;
+        my $bat = <BATCH>;
+        $bat =~ s/LANG=.*$/LANG=$lang/m;
         close BATCH;
-        open BATCH, ">$batch";
+        open BATCH, ">$batch" or die "Cannot open .bat to save language\n";
         print BATCH $bat;
         close BATCH;
     }
