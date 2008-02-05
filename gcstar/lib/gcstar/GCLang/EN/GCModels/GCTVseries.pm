@@ -65,6 +65,7 @@
         Subtitles => 'Subtitles',
         Trailer => 'Video file',
 	Format => 'Format',
+	Location => 'Location',
         Comment => 'Comments',
         Url => 'Web page',
 
