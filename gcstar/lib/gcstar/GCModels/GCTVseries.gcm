@@ -15,7 +15,7 @@ name="GCTVseries">
 
 		<fields>
 			<id>id</id>
-			<title>series</title>
+			<title>name</title>
 			<cover>image</cover>
 			<url>webPage</url>
 			<results>
@@ -234,6 +234,12 @@ name="GCTVseries">
 				init="DVD"
 				group="details"
 				imported="false"/>
+		<field value="location"
+				type="history text"
+				label="Location"
+				init=""
+				group="details"
+				imported="false"/>
 		<field value="added"
 				type="date"
 				label="PanelAdded"
@@ -323,7 +329,7 @@ name="GCTVseries">
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="3" cols="4">
+					<item type="table" rows="4" cols="4">
 						<item type="value" for="seen" row="0" col="0" colspan="2"/>
 						<item type="label" for="rating" row="0" col="2"/>
 						<item type="value" for="rating" row="0" col="3"/>
@@ -331,8 +337,10 @@ name="GCTVseries">
 						<item type="value" for="format" row="1" col="1"/>
 						<item type="label" for="added" row="1" col="2"/>
 						<item type="value" for="added" row="1" col="3"/>
-						<item type="label" for="trailer" row="2" col="0"/>
-						<item type="line" expand="horizontal" row="2" col="1" colspan="3">
+						<item type="label" for="location" row="2" col="0"/>
+						<item type="value" for="location" row="2" col="1"/>
+						<item type="label" for="trailer" row="3" col="0"/>
+						<item type="line" expand="horizontal" row="3" col="1" colspan="3">
 							<item type="value" for="trailer" expand="true"/>
 							<item type="launcher" for="trailer"/>
 							<item type="extractor" for="trailer"/>
