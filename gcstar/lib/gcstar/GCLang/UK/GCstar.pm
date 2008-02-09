@@ -159,6 +159,8 @@
         'SaveError' => 'Неможливо зберегти список записів. Будь ласка, перевірте права доступу та наявність вільного місця на диску.',
         'OpenError' => 'Неможливо зберегти список записів. Будь ласка, перевірте права доступу.',
 		'OpenFormatError' => 'Неможливо відкрити список записів. Формат може бути неправильним.',
+        'OpenVersionWarning' => 'Collection was created with a more recent version of GCstar. If you save it, you may loose some data.',
+        'OpenVersionQuestion' => 'Do you still want to continue?',
         'ImageError' => 'Обрана тека для збереження зображень некоректна. Будь ласка, виберіть іншу.',
         'OptionsCreationError'=> 'Неможливо створити файл опцій: ',
         'OptionsOpenError'=> 'Неможливо відкрити файл опцій: ',

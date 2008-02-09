@@ -46,6 +46,24 @@ use utf8;
         return $self;
     }
 
+    sub getVersion
+    {
+        my $self = shift;
+        my $version = undef;
+        return $version if (! -r $self->{file});
+        open DATA, $self->{file};
+        binmode(DATA, ':utf8');
+        while (<DATA>)
+        {
+            next if ! /^\s*<collection.*/;
+            $version = $1
+                if /version="([^"]*)"/;
+            last;
+        }
+        close DATA;
+        return $version;
+    }
+
     sub prepareModel
     {
         my ($self, $file) = @_;
@@ -65,9 +83,10 @@ use utf8;
 
     sub setParameters
     {
-        my ($self, $file, $wantRestore) = @_;
-        $self->{file} = $file;
-        $self->{wantRestore} = $wantRestore;
+        my ($self, %options) = @_;
+        $self->{file} = $options{file};
+        $self->{version} = $options{version};
+        $self->{wantRestore} = $options{wantRestore};
     }
 
     sub hashToXMLString
@@ -112,7 +131,7 @@ use utf8;
     sub save
     {
         my ($self, $data, $info, $splash) = @_;
-        if (!open DATA, ">".$self->{file})
+        if (!open DATA, '>'.$self->{file})
         {
             my @error = ('SaveError', '');
             return {error => \@error};
@@ -123,6 +142,13 @@ use utf8;
         my $xmlModel = '';
         my $xmlPreferences = '';
         my $collectionType;
+        my $versionString = '';
+        
+        if (exists $self->{version})
+        {
+            $versionString = ' version="'.$self->{version}.'"';
+        }
+        
         if ($self->{modelLoader}->{model}->isInline)
         {
             $xmlModel = $self->{modelLoader}->{model}->toString('collectionInlineDescription', 1);
@@ -181,7 +207,7 @@ use utf8;
         $number = scalar @$data;
 
         print DATA '<?xml version="1.0" encoding="UTF-8"?>
-<collection type="',$collectionType,'" items="',$number,'">
+<collection type="',$collectionType,'" items="',$number,'"', $versionString,'>
 ',$xmlModel,'
 ',$xmlPreferences,'
 ',$information,'

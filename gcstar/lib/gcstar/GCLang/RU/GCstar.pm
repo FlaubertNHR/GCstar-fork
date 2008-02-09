@@ -159,6 +159,8 @@
         'SaveError' => 'Не могу сохранить список фильмов. Пожалуйста проверьте права доступа и свободное мето на диске.',
         'OpenError' => 'Не могу открыть список фильмо. Пожалуйста проверьте права доступа.',
         'OpenFormatError' => 'Не могу открыть список фильмо.',
+        'OpenVersionWarning' => 'Collection was created with a more recent version of GCstar. If you save it, you may loose some data.',
+        'OpenVersionQuestion' => 'Do you still want to continue?',
         'ImageError' => 'Выбранная для сохранения изображение директория не верна. Пожалуйста выберите другую.',
         'OptionsCreationError'=> 'Не могу создать файл опций: ',
         'OptionsOpenError'=> 'Не могу открыть файл опций: ',

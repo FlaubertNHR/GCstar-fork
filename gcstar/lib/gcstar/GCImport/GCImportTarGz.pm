@@ -112,7 +112,7 @@ use GCImport::GCImportBase;
         $self->{modelAlreadySet} = 0;
 
         my $backend = new GCBackend::GCBeXmlParser($self);            
-        $backend->setParameters($listFile);
+        $backend->setParameters(file => $listFile);
         my $loaded = $backend->load(0);
         my $itemsArray = [];
         if ($loaded->{error})

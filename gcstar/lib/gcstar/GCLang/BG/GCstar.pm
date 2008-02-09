@@ -159,6 +159,8 @@
         'SaveError' => 'Списъкът с филми не може да бъде съхранен . Моля проверете правата за достъп и наличното дисково пространство.',
         'OpenError' => 'Списъкът с филми не може да бъде отворен. Моля проверенте правата за достъп.',
 		'OpenFormatError' => 'Списъкът с филми не може да бъде отворен.',
+        'OpenVersionWarning' => 'Collection was created with a more recent version of GCstar. If you save it, you may loose some data.',
+        'OpenVersionQuestion' => 'Do you still want to continue?',
         'ImageError' => 'Избраната директория за съхраняване на изображения не е коректна. Моля изберете друга.',
         'OptionsCreationError'=> 'Файлът с настройки не може да бъде създаден: ',
         'OptionsOpenError'=> 'Файлът с настройки не може да бъде отворен: ',

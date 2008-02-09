@@ -156,6 +156,8 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'SaveError' => 'Ne mogu da sačuvam listu filmova. Proverite prava pristupa i slobodan prostor na disku.',
         'OpenError' => 'Ne mogu da otvorim listu filmova. Proverite prava pristupa.',
 		'OpenFormatError' => 'Cannot open items list. Format may be incorrect.',
+        'OpenVersionWarning' => 'Collection was created with a more recent version of GCstar. If you save it, you may loose some data.',
+        'OpenVersionQuestion' => 'Do you still want to continue?',
         'ImageError' => 'Odabrani direktorijum za čuvanje slika nije ispravan. Odaberite drugi.',
         'OptionsCreationError'=> 'Ne mogu da napravim fajl sa opcijama: ',
         'OptionsOpenError'=> 'Ne mogu da otvorim fajl sa opcijama: ',

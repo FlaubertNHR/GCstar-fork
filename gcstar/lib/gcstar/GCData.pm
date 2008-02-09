@@ -645,7 +645,22 @@ use strict;
         return $self->{loaded}->{information}->{locked};
     }
 
-    my $globalInstance;
+    sub getBackend
+    {
+        my ($self, $file) = @_;
+        $self->{backend} = new GCBackend::GCBeXmlParser($self->{parent})
+           if !$self->{backend};
+        $self->{backend}->setParameters(file => $file,
+                                        version => $self->{parent}->{version});
+        return $self->{backend};
+    }
+
+    sub getVersion
+    {
+        my ($self, $file) = @_;
+        
+        return $self->getBackend($file)->getVersion;
+    }
 
     sub load
     {
@@ -671,14 +686,12 @@ use strict;
         $self->clearList;
         $self->{block} = 0;
         $self->{splash} = $splash;
-
+        my $backend;
         eval
         {
-            $self->{backend} = new GCBackend::GCBeXmlParser($self->{parent});
+            $backend = $self->getBackend($file);
             
-            $self->{backend}->setParameters($file);
-            
-            $self->{loaded} = $self->{backend}->load($splash);
+            $self->{loaded} = $backend->load($splash);
             # We keep a direct access to this one
             $self->{itemArray} = $self->{loaded}->{data};
         };
@@ -805,6 +818,8 @@ use strict;
         $self->addMarkedPictures;
         $self->removeMarkedPictures;
 
+        my $backend = $self->getBackend($self->{options}->file);
+
         # We re-generate histories to give it to backend
         # Deactivated for the moment
 #        if ($self->{panel})
@@ -814,17 +829,12 @@ use strict;
 #            {
 #                $histories{$hfield} = $self->{panel}->{$hfield}->getValues;
 #            }
-#            $self->{backend}->setHistories(\%histories);
+#            $backend->setHistories(\%histories);
 #        }
 
-        $self->{backend} = new GCBackend::GCBeXmlParser($self->{parent})
-            if !$self->{backend};
-
-        $self->{backend}->setParameters($self->{options}->file);
-
-        my $result = $self->{backend}->save($self->{itemArray},
-                                            $self->{loaded}->{information},
-                                            $splash);
+        my $result = $backend->save($self->{itemArray},
+                                    $self->{loaded}->{information},
+                                    $splash);
 
         $self->{parent}->endProgress;
         if ($result->{error})

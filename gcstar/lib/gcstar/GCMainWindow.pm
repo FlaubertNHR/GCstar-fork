@@ -788,7 +788,7 @@ use Gtk2;
     {
         my ($self, $filename) = @_;
         return if !$self->checkAndSave;
-
+        my ($success, $error) = (1, undef);
         $self->initProgress($self->{lang}->{StatusLoad});
         $self->{openingFile} = 1;
         my $previousFile = $self->{options}->file;
@@ -798,31 +798,62 @@ use Gtk2;
         my $previousModel;
         $previousModel = $self->{model}->getName
             if $self->{model};
-        my ($success, $error) = $self->{items}->load($filename, $self, 1);
+        my @collectionVersion = split(/\./, $self->{items}->getVersion($filename));
+        if (@collectionVersion)
+        {
+            my @softVersion = split (/\./, $self->{version});
+    
+            # We only use 2 major numbers. Last one should not impact data
+            if (($collectionVersion[0] > $softVersion[0])
+             || (($collectionVersion[0] == $softVersion[0])
+              && ($collectionVersion[1] > $softVersion[1])))
+            {
+         	    my $dialog = Gtk2::MessageDialog->new($self,
+                                                      [qw/modal destroy-with-parent/],
+                                                      'warning',
+                                                      'yes-no',
+                                                      $self->{lang}->{OpenVersionWarning}
+                                                     ."\n\n"
+                                                     .$self->{lang}->{OpenVersionQuestion});
+                $dialog->set_default_response('cancel');
+                $dialog->set_position('center-on-parent');
+                my $response = $dialog->run;
+                $success = 0 if $response eq 'no';
+                $dialog->destroy;
+            }
+        }
+
         if ($success)
         {
-            $self->{filterSearch}->clear if $previousModel ne $self->{model}->getName;
-            $self->refreshFilters;
-            $self->allItems;
-            $self->addFileHistory($filename);
-            $self->{options}->save;
-            $self->selectFirst;
-            $self->refreshTitle;
-            $self->{menubar}->setLock($self->{items}->getLock);
-            $self->endProgress;
+            ($success, $error) = $self->{items}->load($filename, $self, 1);
+            if ($success)
+            {
+                $self->{filterSearch}->clear if $previousModel ne $self->{model}->getName;
+                $self->refreshFilters;
+                $self->allItems;
+                $self->addFileHistory($filename);
+                $self->{options}->save;
+                $self->selectFirst;
+                $self->refreshTitle;
+                $self->{menubar}->setLock($self->{items}->getLock);
+                $self->endProgress;
+            }
+            else
+            {
+                my $dialog = new GCCriticalErrorDialog(
+                    $self,
+                    GCUtils::formatOpenSaveError(
+                        $self->{lang},
+                        $filename,
+                        $error
+                    )
+                );
+                $dialog->show;
+            }
         }
-        else
+        
+        if (!$success)
         {
-            my $dialog = new GCCriticalErrorDialog(
-                $self,
-                GCUtils::formatOpenSaveError(
-                    $self->{lang},
-                    $filename,
-                    $error
-                )
-            );
-            $dialog->show;
-
             if ($previousFile)
             {
                 $self->openFile($previousFile);

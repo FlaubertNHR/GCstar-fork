@@ -158,6 +158,8 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'SaveError' => 'Nemohu uložit seznam. Prosím zkontrolujte přístupová práva a volné místo na disku.',
         'OpenError' => 'Nemohu otevřít seznam. Prosím zkontrolujte přístupová práva.',
         'OpenFormatError' => 'Nemohu otevřít seznam.',
+        'OpenVersionWarning' => 'Collection was created with a more recent version of GCstar. If you save it, you may loose some data.',
+        'OpenVersionQuestion' => 'Do you still want to continue?',
         'ImageError' => 'Adresář vybraný k ukládání obrázků není správný. Prosím vyberte jiný.',
         'OptionsCreationError'=> 'Nemohu vytvořit soubor s nastavením: ',
         'OptionsOpenError'=> 'Nemohu otevřít soubor s nastavením: ',

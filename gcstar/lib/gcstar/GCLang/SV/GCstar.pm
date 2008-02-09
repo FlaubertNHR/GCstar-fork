@@ -156,6 +156,8 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'SaveError' => 'Artikellistan kunde inte sparas. Var god kontrollera rättigheter och ledigt diskutrymme.',
         'OpenError' => 'Artikellistan kunde inte öppnas. Var god kontrollera rättigheter.',
 		'OpenFormatError' => 'Artikellistan kunde inte öppnas. Formatet kan vara felaktigt.',
+        'OpenVersionWarning' => 'Collection was created with a more recent version of GCstar. If you save it, you may loose some data.',
+        'OpenVersionQuestion' => 'Do you still want to continue?',
         'ImageError' => 'Vald katalog att spara bilder till är felaktig. Var god välj en annan.',
         'OptionsCreationError'=> 'Kan inte skapa inställningsfil: ',
         'OptionsOpenError'=> 'Kan inte öppna inställningsfil: ',

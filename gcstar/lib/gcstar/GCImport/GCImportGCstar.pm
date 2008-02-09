@@ -87,7 +87,7 @@ use GCImport::GCImportBase;
         $self->{modelAlreadySet} = 0;
 
         my $backend = new GCBackend::GCBeXmlParser($self);            
-        $backend->setParameters($file);
+        $backend->setParameters(file => $file);
         my $loaded = $backend->load(0);
         my $itemsArray = $loaded->{data};
         if ($self->{options}->{copyPics})

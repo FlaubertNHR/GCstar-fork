@@ -163,6 +163,8 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'SaveError' => 'GCStar Koleksiyonu kaydedilemiyor. Erişim engelleri ve boş alan kontrolü yapınız.',
         'OpenError' => 'GCStar Koleksiyonu açamıyor. Dosyanın erişim izinlerini kontrol ediniz.',
 		'OpenFormatError' => 'Koleksiyonu açamıyor.',
+        'OpenVersionWarning' => 'Collection was created with a more recent version of GCstar. If you save it, you may loose some data.',
+        'OpenVersionQuestion' => 'Do you still want to continue?',
         'ImageError' => 'Kapak dosyaları için seçtiğiniz klasör yanlış. Lütfen başka bir klasör seçiniz.',
         'OptionsCreationError'=> 'Ayar dosyası oluşturulamıyor: ',
         'OptionsOpenError'=> 'Ayar dosyası açılamıyor: ',

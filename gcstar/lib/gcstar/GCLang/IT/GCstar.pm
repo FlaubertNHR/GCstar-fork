@@ -164,6 +164,8 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'SaveError' => 'Impossibile salvare la collezione! Controllare i diritti di accesso e lo spazio libero sul disco.',
         'OpenError' => 'Impossibile caricare la collezione! Controllare i diritti di accesso.',
         'OpenFormatError' => 'Impossibile interpretare la collezione! Formato probabilmente scorretto.',
+        'OpenVersionWarning' => 'Collection was created with a more recent version of GCstar. If you save it, you may loose some data.',
+        'OpenVersionQuestion' => 'Do you still want to continue?',
         'ImageError' => 'Directory non corretta! Selezionarne un\'altra.',
         'OptionsCreationError'=> 'Generazione file opzioni impossibile: ',
         'OptionsOpenError'=> 'Caricamento file opzioni impossibile: ',
