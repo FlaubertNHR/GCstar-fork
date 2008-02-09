@@ -987,6 +987,38 @@ use strict;
                            tooltip => $self->{lang}->{PlayTooltip},
                            callback => sub {$parent->playItem}
             },
+            'gtk-new' => {
+                           tooltip => undef,
+                           callback => sub {$parent->newList}
+            },
+            'gtk-open' => {
+                           tooltip => undef,
+                           callback => sub {$parent->openList}
+            },
+            'gtk-properties' => {
+                           tooltip => undef,
+                           callback => sub {$parent->properties}
+            },
+            'gtk-quit' => {
+                           tooltip => undef,
+                           callback => sub {$parent->leave}
+            },
+            'gtk-dnd' => {
+                           tooltip => undef,
+                           callback => sub {$parent->duplicateItem}
+            },
+            'gtk-delete' => {
+                           tooltip => undef,
+                           callback => sub {$parent->deleteCurrentItem}
+            },
+            'gtk-find-and-replace' => {
+                           tooltip => undef,
+                           callback => sub {$parent->queryReplace}
+            },
+            'gtk-help' => {
+                           tooltip => undef,
+                           callback => sub {$parent->help}
+            },
         };
         
         $self->loadControls;
@@ -1190,7 +1222,10 @@ use strict;
             'ToolbarSeparator',
             'gtk-add', 'gtk-save', 'gtk-preferences',
             'gtk-find', 'gtk-refresh', 'gtk-execute', 'gtk-media-play',
-            'ToolbarGroupBy'
+            'gtk-new', 'gtk-open', 'gtk-properties', 'gtk-quit',
+            'gtk-dnd', 'gtk-delete', 'gtk-find-and-replace',
+            'gtk-help',
+            'ToolbarGroupBy',
         ], 1);
     }
     
