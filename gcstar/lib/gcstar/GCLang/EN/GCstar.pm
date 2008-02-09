@@ -183,6 +183,7 @@ http://le-spektre.org',
         'AboutTranslation' => 'English translation by Christian Jodar and Jason Day',
         'AboutDesign' => 'Logo and webdesign by le Spektre',
 
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'Select a collection type',
         'ModelsPersonal' => 'Personal models',
         'ModelsDefault' => 'Default models',
