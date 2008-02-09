@@ -6,6 +6,8 @@
 		- User can choose what controls are shown and their order.
 
 	* Options/preferences changes
+		- A language could be specified in properties for a collection. It will
+		  be used for spell checking.
 		- Different sizes may be specified for pictures in image and detailed
 		  modes.
 	
@@ -15,6 +17,7 @@
 
 	* User interface changes
 		- Standard confirmation is used when trying to overwrite a file.
+		- Window title conforms to GNOME HIG with collection name first.
 	
 -------------------------------------------------------------------
 

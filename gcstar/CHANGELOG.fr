@@ -7,6 +7,8 @@
 		  ordre.
 
 	* Options et préférences modifiées ou ajoutées
+		- Une langue peut être indiquée dans les propriétés d'une collection.
+		  Elle sera utilisée pour les vérifications orthographiques.
 		- 2 tailles d'image différentes peuvent être utilisées pour les modes
 		  d'affichage image et détaillé.
 
@@ -18,6 +20,8 @@
 	* Changement dans l'interface utilisateur
 		- La confirmation standard est utilisée lors d'une tentative
 		  d'écrasement d'un fichier existant.
+		- Le titre de la fenêtre suit les recommandations GNOME HIG en
+		  affichant d'abord le nom de la collection.
 
 -------------------------------------------------------------------
 
