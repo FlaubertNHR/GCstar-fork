@@ -1620,6 +1620,14 @@ use Gtk2;
         $self->setCurrentModel($model);
     }
 
+    sub addFieldsToDefaultModel
+    {
+        my ($self, $inlineModel) = @_;
+        my $model = GCModelLoader->newFromInline($self, {inlineModel => $inlineModel});
+        $self->{model}->addFields($model);
+        $self->notifyModelChange;
+    }
+
     sub setGrouping
     {
         my ($self, $field) = @_;

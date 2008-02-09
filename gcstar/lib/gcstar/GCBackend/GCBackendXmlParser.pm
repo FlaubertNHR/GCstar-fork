@@ -122,6 +122,7 @@ use GCBackend::GCBackendXmlCommon;
     my $modCap;
     my $prefCap;
     my $anyCap;
+    my $isInline;
     my $inlineModel;
     my $inlinePreferences;
 
@@ -155,9 +156,18 @@ use GCBackend::GCBackendXmlCommon;
     
     sub EndDocument
     {
-        $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
-                                                       inlinePreferences => $inlinePreferences})
-            if $inlineModel;
+        if ($inlineModel)
+        {
+            if ($isInline)
+            {
+                $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
+                                                               inlinePreferences => $inlinePreferences});
+            }
+            else
+            {
+                $globalModelLoader->addFieldsToDefaultModel($inlineModel);
+            }
+        }
     }
     
     sub StartTag
@@ -225,7 +235,11 @@ use GCBackend::GCBackendXmlCommon;
             {
                 $globalSplash->setItemsTotal($attrs{items})
                     if $globalSplash;
-                if ($attrs{type} ne 'inline')
+                if ($attrs{type} eq 'inline')
+                {
+                    $isInline = 0;
+                }
+                else
                 {
                     $globalModelLoader->setCurrentModel($attrs{type});
                 }

@@ -384,6 +384,53 @@ our $initDefault = 'DefaultNewItem';
         }
     }
 
+    sub addFields
+    {
+        my ($self, $model) = @_;
+        # Fields are stored in another model
+
+        # Groups part
+        push @{$self->{groups}}, @{$model->{groups}};
+
+        # initFields part
+        foreach(@{$model->{fieldsNames}})
+        {
+            push @{$self->{fieldsNames}}, $_;
+            $self->{fieldsInfo}->{$_} = $model->{fieldsInfo}->{$_};
+        }
+        push @{$self->{fieldsHistory}}, @{$model->{fieldsHistory}};
+        push @{$self->{fieldsNotNull}}, @{$model->{fieldsNotNull}};
+        push @{$self->{fieldsNotFormatted}}, @{$model->{fieldsNotFormatted}};
+        push @{$self->{managedImages}}, @{$model->{managedImages}};
+        push @{$self->{fieldsImage}}, @{$model->{fieldsImage}};
+        
+        # initPanels part
+        foreach (keys %{$model->{panels}})
+        {
+            if ($_ eq 'form')
+            {
+                # Search the main notebook
+                sub getNotebook
+                {
+                    my $item = shift;
+                    return $item if $item->{type} eq 'notebook';
+                    foreach my $child(@{$item->{item}})
+                    {
+                        my $notebook = getNotebook($child);
+                        return $notebook if $notebook;
+                    }
+                    return undef;
+                }
+                my $notebook = getNotebook($self->{panels}->{$_});
+                push @{$notebook->{item}}, @{$model->{panels}->{$_}->{item}};
+            }
+            else
+            {
+                push @{$self->{panels}->{$_}->{item}}, @{$model->{panels}->{$_}->{item}};
+            }
+        }
+    }
+
     sub checkLending
     {
         my $self = shift;
