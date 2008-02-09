@@ -4,6 +4,7 @@
 
 	* Toolbar improvements
 		- User can choose what controls are shown and their order.
+		- The useful items from menus could also be used as buttons in toolbar.
 
 	* Options/preferences changes
 		- A language could be specified in properties for a collection. It will
@@ -18,7 +19,12 @@
 	* User interface changes
 		- Standard confirmation is used when trying to overwrite a file.
 		- Window title conforms to GNOME HIG with collection name first.
-	
+
+	* Other improvements
+		- When opening a collection that was created with a more recent
+		  version, a warning is displayed to let the user know some data could
+		  be lost if it is saved.
+
 -------------------------------------------------------------------
 
 1.3.2

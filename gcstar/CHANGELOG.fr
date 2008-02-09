@@ -5,6 +5,8 @@
 	* Améliorations de la barre d'outils
 		- L'utilisateur peut choisir quels boutons sont affichés et dans quel
 		  ordre.
+		- Les éléments utiles des menus peuvent aussi être utilisés comme
+		  boutons dans la barre d'outils.
 
 	* Options et préférences modifiées ou ajoutées
 		- Une langue peut être indiquée dans les propriétés d'une collection.
@@ -22,6 +24,11 @@
 		  d'écrasement d'un fichier existant.
 		- Le titre de la fenêtre suit les recommandations GNOME HIG en
 		  affichant d'abord le nom de la collection.
+
+	* Autres améliorations
+		- Lors de l'ouverture d'une collection créée avec une version plus
+		  récente, un avertissement est affiché pour informer l'utilisateur
+		  que des données pourrait être perdue si elle est sauvegardée.
 
 -------------------------------------------------------------------
 
