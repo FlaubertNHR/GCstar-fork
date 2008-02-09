@@ -185,6 +185,7 @@ http://le-spektre.org',
         
         'ToolbarRandom' => 'Aquesta nit',
 
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'Seleccioneu un tipus de Col·lecció',
         'ModelsPersonal' => 'Models personals',
         'ModelsDefault' => 'Models predeterminats',

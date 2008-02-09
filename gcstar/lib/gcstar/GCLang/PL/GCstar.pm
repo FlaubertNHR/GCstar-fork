@@ -185,6 +185,7 @@ http://le-spektre.org',
 
         'ToolbarRandom' => 'Dziś wieczorem',
 
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'Wybierz typ zbioru',
         'ModelsPersonal' => 'Szablony osobiste',
         'ModelsDefault' => 'Szablony domyślne',

@@ -184,6 +184,7 @@ http://le-spektre.org',
 
         'ToolbarRandom' => 'Цього вечора',
 
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'Виберіть тип колекції',
         'ModelsPersonal' => 'Особисті моделі',
         'ModelsDefault' => 'Типові моделі',

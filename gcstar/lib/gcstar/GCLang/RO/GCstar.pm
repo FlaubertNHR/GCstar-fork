@@ -185,6 +185,7 @@ http://le-spektre.org',
 
         'ToolbarRandom' => 'În seara asta',
         
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'Selectaţi un tip de colecţie',
         'ModelsPersonal' => 'Modele personale',
         'ModelsDefault' => 'Modele implicite',

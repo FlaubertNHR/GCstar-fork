@@ -184,6 +184,7 @@ http://le-spektre.org',
 
         'ToolbarRandom' => 'Dnes večer',
         
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'Vyber typ sbírky',
         'ModelsPersonal' => 'Vlastní šablony',
         'ModelsDefault' => 'Standardní šablony',

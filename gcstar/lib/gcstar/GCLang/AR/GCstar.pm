@@ -199,6 +199,7 @@ hali83@cec.sy',
 
         'ToolbarRandom' => 'هذه اللّيلة',
 
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'حدّد نوع المجموعة',
         'ModelsPersonal' => 'نماذج شخصية',
         'ModelsDefault' => 'نماذج إفتراضية',

@@ -191,6 +191,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
 
         'ToolbarRandom' => 'Non visti',
 
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'Selezionare un modello/collezione',
         'ModelsPersonal' => 'Personali',
         'ModelsDefault' => 'Predefiniti',

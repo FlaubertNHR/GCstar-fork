@@ -189,6 +189,7 @@ http://le-spektre.org\'a aittir.',
 
         'ToolbarRandom' => 'Gece',
 
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'Bir koleksiyon türü seçiniz',
         'ModelsPersonal' => 'Personal models',
         'ModelsDefault' => 'Default models',

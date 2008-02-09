@@ -185,6 +185,7 @@ http://le-spektre.org',
 
         'ToolbarRandom' => 'Malam ini',
 
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'Pilih tipe koleksi',
         'ModelsPersonal' => 'Personal models',
         'ModelsDefault' => 'Default models',

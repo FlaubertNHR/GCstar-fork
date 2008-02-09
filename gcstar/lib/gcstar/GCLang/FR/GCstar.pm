@@ -185,6 +185,7 @@ http://le-spektre.org',
         'AboutTranslation' => 'Traduction française par Christian Jodar',
         'AboutDesign' => 'Logo et webdesign par le Spektre',
 
+        'UnsavedCollection' => 'Collection non sauvegardée',
         'ModelsSelect' => 'Choisissez un type de collection',
         'ModelsPersonal' => 'Types personnels',
         'ModelsDefault' => 'Types par défaut',

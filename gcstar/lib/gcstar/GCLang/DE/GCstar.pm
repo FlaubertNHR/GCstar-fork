@@ -184,6 +184,7 @@ http://le-spektre.org',
         
         'ToolbarRandom' => 'Heute Abend',
         
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'Wählen Sie den Typ der Sammlung',
         'ModelsPersonal' => 'Eigene Modelle',
         'ModelsDefault' => 'Vorgegebene Modelle',

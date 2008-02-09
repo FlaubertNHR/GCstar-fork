@@ -181,6 +181,7 @@ http://le-spektre.org',
 
         'ToolbarRandom' => 'Ikväll',
 
+        'UnsavedCollection' => 'Unsaved Collection',
         'ModelsSelect' => 'Välj en samlingstyp',
         'ModelsPersonal' => 'Personliga samlingar',
         'ModelsDefault' => 'Förvalda samlingar',
