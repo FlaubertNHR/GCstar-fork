@@ -1232,7 +1232,11 @@ use Gtk2;
                 if $self->{items};
             $name ||= basename($self->{options}->file);
         }
-        $self->{windowTitle} = 'GCstar - ['.$name.']';
+        else
+        {
+            $name = $self->{lang}->{UnsavedCollection};
+        }
+        $self->{windowTitle} = $name.' - GCstar';
         $self->set_title($self->{windowTitle});
     }
 
@@ -1267,7 +1271,7 @@ use Gtk2;
     {
         my $self = shift;
         $self->{saveIsNeeded} = 1;
-        $self->set_title($self->{windowTitle}.' *');
+        $self->set_title('*'.$self->{windowTitle});
         $self->{menubar}->setSaveActive(1);
         $self->{toolbar}->setSaveActive(1);
     }
