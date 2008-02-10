@@ -148,6 +148,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 emails           => "",
                 view             => 0,
                 columns          => 3,
+                resizeImgList    => 0,
                 listBgPicture    => 1,
                 useOverlays      => 1,
                 mailer           => "Sendmail",
@@ -459,6 +460,9 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->columns(3) if ! $self->{options}->exists('columns');
         $self->{columns} = $self->{options}->columns;
 
+        $self->{options}->resizeImgList(0) if ! $self->{options}->exists('resizeImgList');
+        $self->{resizeImgList} = $self->{options}->resizeImgList;
+
         $self->{options}->toolbar(3) if ! $self->{options}->exists('toolbar');
         $self->{toolbarOption}->setValue($self->{options}->toolbar);
 
@@ -581,6 +585,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $currentView = $self->{options}->view;
         $self->{options}->view($self->{viewOption}->getValue);
         
+        my $currentResizeImgList = $self->{options}->resizeImgList;
         my $currentColumns = $self->{options}->columns;
         my $currentListImgSize = $self->{options}->listImgSize;
         my $currentImgSkin = $self->{options}->listImgSkin;
@@ -594,6 +599,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $currentSecondarySort = $self->{model}->{preferences}->secondarySort;
         my $currentGroupedFirst = $self->{model}->{preferences}->groupedFirst;
         my $currentAddCount = $self->{model}->{preferences}->addCount;
+        $self->{options}->resizeImgList($self->{resizeImgList});
         $self->{options}->columns($self->{columns});
         $self->{options}->listImgSize($self->{listImgSize});
         $self->{options}->listImgSkin($self->{listImgSkin});
@@ -614,6 +620,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 ($self->{options}->view == 1)
                 &&
                 (
+                  ($currentResizeImgList != $self->{options}->resizeImgList)
+                  ||
                   ($currentColumns != $self->{options}->columns)
                   ||
                   ($currentListImgSize ne $self->{options}->listImgSize)
@@ -1344,6 +1352,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
     {
         my $self = shift;
         
+        $self->{resizeImgList}->set_active($self->{parent}->{resizeImgList});
         $self->{columns}->set_value($self->{parent}->{columns});
         $self->{imgSizeOption}->setValue($self->{parent}->{listImgSize});
         $self->{optionStyle}->setValue($self->{parent}->{listImgSkin});
@@ -1358,6 +1367,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
     {
         my $self = shift;
         
+        $self->{parent}->{resizeImgList} = (($self->{resizeImgList}->get_active) ? 1 : 0);
         $self->{parent}->{columns} = $self->{columns}->get_value;
         $self->{parent}->{listImgSize} = $self->{imgSizeOption}->getValue;
         $self->{parent}->{listImgSkin} = $self->{optionStyle}->getValue;
@@ -1419,7 +1429,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                                        $parent->{lang}->{ImagesOptionsTitle},
                                       );
 
-        my $tableLayout = new Gtk2::Table(10,4);
+        my $tableLayout = new Gtk2::Table(11,4);
         $tableLayout->set_row_spacings($GCUtils::halfMargin);
         $tableLayout->set_col_spacings($GCUtils::margin);
         $tableLayout->set_border_width($GCUtils::margin);
@@ -1427,6 +1437,12 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $labelColumns = new GCLabel($parent->{lang}->{OptionsColumns});
         my  $adj = Gtk2::Adjustment->new(0, 1, 10, 1, 1, 0) ;
         $self->{columns} = Gtk2::SpinButton->new($adj, 0, 0);
+
+        $self->{resizeImgList} = new Gtk2::CheckButton($parent->{lang}->{ImagesOptionsResizeImgList});
+        $self->{resizeImgList}->signal_connect('clicked' => sub {
+            $self->{columns}->set_sensitive(! $self->{resizeImgList}->get_active);
+        });
+        $self->{resizeImgList}->set_active($self->{resizeImgList});
 
         my $imgSizeLabel = new GCLabel($parent->{lang}->{ImagesOptionsSizeLabel});
         $self->{imgSizeOption} = new GCMenuList;
@@ -1471,21 +1487,22 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         my $imagesDisplayGroupLabel = new GCHeaderLabel($parent->{lang}->{OptionsImagesDisplayGroup});
         $tableLayout->attach($imagesDisplayGroupLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($labelColumns, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{columns}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($imgSizeLabel, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{imgSizeOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{resizeImgList}, 2, 4, 1, 2, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($labelColumns, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{columns}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($imgSizeLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{imgSizeOption}, 3, 4, 3, 4, 'fill', 'fill', 0, 0);
 
         my $imagesStyleGroupLabel = new GCHeaderLabel($parent->{lang}->{OptionsImagesStyleGroup});
-        $tableLayout->attach($imagesStyleGroupLabel, 0, 4, 4, 5, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{useOverlays}, 2, 4, 5, 6, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{listBgPicture}, 2, 4, 6, 7, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{labelStyle}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{optionStyle}, 3, 4, 7, 8, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{labelBg}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{buttonBg}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{labelFg}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{buttonFg}, 3, 4, 9, 10, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($imagesStyleGroupLabel, 0, 4, 5, 6, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{useOverlays}, 2, 4, 6, 7, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{listBgPicture}, 2, 4, 7, 8, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{labelStyle}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{optionStyle}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{labelBg}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{buttonBg}, 3, 4, 9, 10, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{labelFg}, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
+        $tableLayout->attach($self->{buttonFg}, 3, 4, 10, 11, 'fill', 'fill', 0, 0);
 
         $tableLayout->show_all;
 

@@ -2247,6 +2247,7 @@ use Gtk2;
         my ($self, $init, $doNotSavePreferences) = @_;
         my $view = $self->{options}->view;
         my $columns = $self->{options}->columns;
+        $columns = 0 if $self->{options}->resizeImgList;
 
         my $current = -1;
         if ($self->{itemsView})

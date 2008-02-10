@@ -219,6 +219,10 @@ use locale;
         return $self->changeCurrent($previous, $new, $idx, 0);
     }
 
+    sub resizeNeeded
+    {
+        return 0;
+    }
 }
 
 {
@@ -824,8 +828,13 @@ use locale;
             $self->setSortOrder(-1);
         });
         
-        
         return $self;
+    }
+
+    sub resizeNeeded
+    {
+        my $self = shift;
+        return $self->{scroll}->get_hscrollbar->visible;
     }
 
     sub show_all
@@ -983,6 +992,8 @@ use locale;
     {
         my ($self, $forceClear, $splash) = @_;
 
+        return if $self->{columns} == 0;
+
         # Store current item index
         my $currentIdx = $self->{displayedToIdx}->{$self->{current}};
         $self->{boxes} = [];
@@ -1078,6 +1089,30 @@ use locale;
             #$self->enhanceAllPictures;
         }
         $self->{initializing} = 0;
+        if ($self->{columns} == 0)
+        {
+            $self->signal_connect('size-allocate' => sub {
+                #return if !$self->{initializing};
+                my $changed = 0;
+                my $width = $self->{list}->allocation->width - 5;
+                if (($self->{scroll}->get_hscrollbar->visible)
+                 || ($width > (($self->{columns} + 1) * $self->{vboxWidth})))
+                {
+                    $self->{columns} = int ($width / $self->{vboxWidth});
+                    if ($self->{columns})
+                    {
+                        #my $init = $self->{initializing};
+                        $self->{initializing} = 0;
+                        $self->refresh;
+                        #$self->{initializing} = $init;
+                    }
+                    else
+                    {
+                        $self->{columns} = 1;
+                    }
+                }
+            });
+        }        
     }
     
     sub createPixbuf
@@ -2002,7 +2037,7 @@ use locale;
     sub showCurrent
     {
         my $self = shift;
- 
+        return if ! $self->{columns};
         if ($self->{initializing})
         {
             Glib::Timeout->add(100 ,\&showCurrent, $self);
