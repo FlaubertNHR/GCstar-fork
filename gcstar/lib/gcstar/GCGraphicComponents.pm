@@ -1901,7 +1901,12 @@ BEGIN {
         $tip .= $parent->{lang}->{PanelImageTipMenu};
         $self->{tooltips}->set_tip($self, $tip);
         $self->{imgContext} = new Gtk2::Menu;
-        $self->{imgContext}->append(Gtk2::TearoffMenuItem->new());
+
+        if ($parent->{options}->tearoffMenus)
+        {
+            $self->{imgContext}->append(Gtk2::TearoffMenuItem->new());
+        }
+
         $self->{itemOpen} = Gtk2::ImageMenuItem->new_from_stock('gtk-open',undef);
         $self->{itemOpen}->signal_connect("activate" , sub {
             $self->changeImage;

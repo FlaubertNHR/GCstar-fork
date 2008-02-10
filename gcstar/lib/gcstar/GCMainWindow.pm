@@ -2295,8 +2295,11 @@ use Gtk2;
         # Context menu creation. It is displayed when right clicking on a list item.
         $self->{context} = new Gtk2::Menu;
         
-        $self->{context}->append(Gtk2::TearoffMenuItem->new());
-        
+        if ($self->{options}->tearoffMenus)
+        {
+            $self->{context}->append(Gtk2::TearoffMenuItem->new());
+        }
+   
         $self->{contextExpand}->{expand} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{ContextExpandAll});
         $self->{contextExpand}->{expand}->signal_connect('activate', sub {
             $self->{itemsView}->expandAll;

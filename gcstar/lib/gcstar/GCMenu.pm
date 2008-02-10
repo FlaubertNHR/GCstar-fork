@@ -471,8 +471,11 @@ use strict;
         $self->{menuFile}->set_accel_path('<main>/File');
         $self->{menuFile}->set_accel_group($self->{accel});
 
-        my $fto = Gtk2::TearoffMenuItem->new();
-        $self->{menuFile}->append($fto);
+        if ($parent->{options}->tearoffMenus)
+        {
+            my $fto = Gtk2::TearoffMenuItem->new();
+            $self->{menuFile}->append($fto);
+        }
 
         my $newdb = Gtk2::ImageMenuItem->new_from_stock('gtk-new');
         $newdb->set_accel_path('<main>/File/gtk-new');
@@ -598,8 +601,12 @@ use strict;
         $self->{menuEdit} = Gtk2::Menu->new;
         $self->{menuEdit}->set_accel_path('<main>/Edit');
         $self->{menuEdit}->set_accel_group($self->{accel});
-        my $eto = Gtk2::TearoffMenuItem->new();
-        $self->{menuEdit}->append($eto);
+
+        if ($parent->{options}->tearoffMenus)
+        {
+            my $eto = Gtk2::TearoffMenuItem->new();
+            $self->{menuEdit}->append($eto);
+        }
 
         my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd');
         $duplicateItem->set_accel_path('<main>/Edit/gtk-dnd');
@@ -671,10 +678,12 @@ use strict;
         $self->{menuDisplay} = Gtk2::Menu->new;
         $self->{menuDisplay}->set_accel_path('<main>/Display');
         $self->{menuDisplay}->set_accel_group($self->{accel});
-        my $dto = Gtk2::TearoffMenuItem->new;
-        $self->{menuDisplay}->append($dto);
 
-        $self->{menuDisplay}->append(new Gtk2::SeparatorMenuItem);
+        if ($parent->{options}->tearoffMenus)
+        {
+            my $dto = Gtk2::TearoffMenuItem->new;
+            $self->{menuDisplay}->append($dto);
+        }
         ############################
 
         my $search = Gtk2::ImageMenuItem->new_from_stock('gtk-find');
@@ -723,8 +732,13 @@ use strict;
         $self->{menuConfig} = Gtk2::Menu->new;
         $self->{menuConfig}->set_accel_path('<main>/Config');
         $self->{menuConfig}->set_accel_group($self->{accel});
-        my $cto = Gtk2::TearoffMenuItem->new;
-        $self->{menuConfig}->append($cto);
+
+        if ($parent->{options}->tearoffMenus)
+        {
+            my $cto = Gtk2::TearoffMenuItem->new;
+            $self->{menuConfig}->append($cto);
+        }
+
         my $options = Gtk2::ImageMenuItem->new_from_stock('gtk-preferences');
         $options->set_accel_path('<main>/Config/gtk-preferences');
         $options->signal_connect('activate' , sub {
@@ -764,8 +778,12 @@ use strict;
         $self->{menuBookmarks} = Gtk2::Menu->new;
         $self->{menuBookmarks}->set_accel_path('<main>/Bookmarks');
         $self->{menuBookmarks}->set_accel_group($self->{accel});
-        my $bto = Gtk2::TearoffMenuItem->new;
-        $self->{menuBookmarks}->append($bto);
+
+        if ($parent->{options}->tearoffMenus)
+        {
+            my $bto = Gtk2::TearoffMenuItem->new;
+            $self->{menuBookmarks}->append($bto);
+        }
 
         $self->{addBookmark} = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksAdd});
         my $addBookmarkImage = Gtk2::Image->new_from_stock('gtk-add', 'menu');
@@ -795,8 +813,13 @@ use strict;
         $self->{menuHelp} = Gtk2::Menu->new;
         $self->{menuHelp}->set_accel_path('<main>/Help');
         $self->{menuHelp}->set_accel_group($self->{accel});
-        my $hto = Gtk2::TearoffMenuItem->new;
-        $self->{menuHelp}->append($hto);
+
+        if ($parent->{options}->tearoffMenus)
+        {
+            my $hto = Gtk2::TearoffMenuItem->new;
+            $self->{menuHelp}->append($hto);
+        }
+
         my $help = Gtk2::ImageMenuItem->new_from_stock('gtk-help');
         $help->set_accel_path('<main>/Help/Content');
         $help->signal_connect('activate' , sub {

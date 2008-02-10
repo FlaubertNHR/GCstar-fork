@@ -132,7 +132,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 confirm          => 1,
                 lang             => $lang,
                 status           => 1,
-                splash           => 1, 
+                splash           => 1,
+                tearoffMenus     => 1, 
                 toolbar          => 3,
                 toolbarPosition  => 0,
                 status           => 1,
@@ -346,7 +347,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                                 'height',
                                 'listBgPicture',
                                 'emails',
-                                'splash'
+                                'splash',
+                                'tearoffMenus',
                             );
                             
         my @specificOptions = (
@@ -432,6 +434,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{autosave}->set_active($self->{options}->autosave);
         $self->{autoload}->set_active(! $self->{options}->noautoload);
         $self->{splash}->set_active($self->{options}->splash);
+        $self->{tearoffMenus}->set_active($self->{options}->tearoffMenus);
         $self->{options}->spellCheck(1) if ! $self->{options}->exists('spellCheck');
         $self->{spellCheck}->set_active($self->{options}->spellCheck)
             if $self->{spellCheck};
@@ -539,6 +542,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
         $self->{options}->noautoload(($self->{autoload}->get_active) ? 0 : 1);
         $self->{options}->splash(($self->{splash}->get_active) ? 1 : 0);
+        $self->{options}->tearoffMenus(($self->{tearoffMenus}->get_active) ? 1 : 0);
         $self->{options}->spellCheck(($self->{spellCheck}->get_active) ? 1 : 0)
             if $self->{spellCheck};
         $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
@@ -735,6 +739,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             $self->{hboxSMTP}->hide_all;
             $self->{hboxMua}->hide_all;
             # Features
+            $self->{tearoffMenus}->hide_all;
             $self->{autoload}->hide_all;
             $self->{OptionsRestoreAccelerators}->hide_all;
             # History
@@ -860,7 +865,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         ################
         # Main options
         ################
-        my $tableMain = new Gtk2::Table(2,2,0);
+        my $tableMain = new Gtk2::Table(3,2,0);
         $tableMain->set_row_spacings(10);
         $tableMain->set_col_spacings(20);
         $tableMain->set_border_width(0);
@@ -884,6 +889,11 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tableMain->attach($labelStyle, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
         $tableMain->attach($self->{styleOption}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
 	
+        $self->{tearoffMenus} = new Gtk2::CheckButton($parent->{lang}->{OptionsTearoffMenus});
+        $self->{tearoffMenus}->set_active($options->tearoffMenus);
+        $self->{tearoffMenus}->set_active(1) if (! $options->exists('tearoffMenus'));
+        $tableMain->attach($self->{tearoffMenus}, 0, 2, 3, 4, 'fill', 'fill', 0, 0);
+
         my $labelWarning = new Gtk2::Label;
         $labelWarning->set_markup('<b>'.$parent->{lang}->{OptionsWarning}.'</b>');
         $labelWarning->set_use_underline(1);
