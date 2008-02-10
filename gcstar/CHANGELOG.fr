@@ -1,5 +1,12 @@
 1.4.0
 
+	* Les modèles par défaut peuvent être modifiés depuis l'interface graphique
+	  pour y ajouter des champs définis par l'utilisateur. Ces champs seront
+	  dans des onglets séparés (un pour chaque groupe) ou dans des éléments
+	  repliables selon le type de disposition utilisé. Les champs
+	  supplémentaires sont stockés dans la collection elle-même pour permettre
+	  de la partager entre plusieurs machines ou systèmes.
+
 	* Traduction ukrainienne ajoutée grâce à Ailandar.
 
 	* Améliorations de la barre d'outils
@@ -11,6 +18,7 @@
 	* Options et préférences modifiées ou ajoutées
 		- Une langue peut être indiquée dans les propriétés d'une collection.
 		  Elle sera utilisée pour les vérifications orthographiques.
+		- Les menus détachables peuvent être désactivés.
 		- 2 tailles d'image différentes peuvent être utilisées pour les modes
 		  d'affichage image et détaillé.
 

@@ -455,6 +455,8 @@ hali83@cec.sy',
         'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
+        'PanelUser' => 'User fields',
+
         'CheckUndef' => 'اما',
         'CheckYes' => 'نعم',
         'CheckNo' => 'لا',

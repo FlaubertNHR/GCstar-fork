@@ -433,6 +433,8 @@ http://le-spektre.org',
         'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
+        'PanelUser' => 'User fields',
+
         'CheckUndef' => 'Nezáleží',
         'CheckYes' => 'Ano',
         'CheckNo' => 'Ne',

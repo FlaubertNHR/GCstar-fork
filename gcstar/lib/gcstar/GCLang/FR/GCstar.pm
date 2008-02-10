@@ -434,6 +434,8 @@ http://le-spektre.org',
         'PanelFavourite' => 'Favori',
         'TagsAssigned' => 'Mots-clés associés',
 
+        'PanelUser' => 'Champs utilisateur',
+
         'CheckUndef' => 'Sans importance',
         'CheckYes' => 'Oui',
         'CheckNo' => 'Non',

@@ -435,6 +435,8 @@ http://le-spektre.org',
         'PanelFavourite' => 'Улюблене',
         'TagsAssigned' => 'Призначені бирки', 
 
+        'PanelUser' => 'User fields',
+
         'CheckUndef' => 'Будь-які',
         'CheckYes' => 'Так',
         'CheckNo' => 'Ні',

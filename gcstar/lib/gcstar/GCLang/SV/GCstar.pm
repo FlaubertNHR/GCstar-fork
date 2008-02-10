@@ -432,6 +432,8 @@ http://le-spektre.org',
         'PanelFavourite' => 'Favorit',
         'TagsAssigned' => 'Tilldelad etikett', 
 
+        'PanelUser' => 'User fields',
+
         'CheckUndef' => 'Både',
         'CheckYes' => 'Ja',
         'CheckNo' => 'Nej',

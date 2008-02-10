@@ -218,9 +218,30 @@ our $initDefault = 'DefaultNewItem';
             }
             delete $collection->{groups}->{group}->[(scalar @{$collection->{groups}->{group}}) - 1];
         }
+        if ($self->{defaultModifier})
+        {
+            delete $collection->{fields}->{lending};
+            delete $collection->{fields}->{tags};
+            delete $collection->{options};
+            delete $collection->{random};
+        }
         return $collection;
     }
+
+    sub getAddedFields
+    {
+        my $self = shift;
+        return [] if ! $self->{addedModel};
+        return $self->{addedModel}->{collection}->{fields}->{field};
+    }
     
+    sub getAddedGroups
+    {
+        my $self = shift;
+        return {} if ! $self->{addedModel};
+        return $self->{addedModel}->getGroups;
+    }
+
     sub toString
     {
         my ($self, $root, $withPanel) = @_;
@@ -231,9 +252,26 @@ our $initDefault = 'DefaultNewItem';
                                   KeyAttr => {'group' => '',
                                               'values' => 'id'
                                              });
+        if ($self->{defaultModifier})
+        {
+            $xmlData =~ s|(</?)item|$1userItem|g;
+        }
         return $xmlData;
     }
-    
+
+    sub toStringAddedFields
+    {
+        my ($self, $root) = @_;
+        if ($self->{addedModel})
+        {
+            return $self->{addedModel}->toString($root, 1);
+        }
+        else
+        {
+            return '';
+        }
+    }
+
     sub loadPreferences
     {
         my $self = shift;
@@ -368,7 +406,7 @@ our $initDefault = 'DefaultNewItem';
     sub addDefaultFields
     {
         my $self = shift;
-        return if $self->isEmpty;
+        return if $self->isEmpty || $self->{defaultModifier};
         if (! $self->{commonFields}->{id})
         {
             $self->{commonFields}->{id} = $GCModel::autoId;
@@ -384,10 +422,62 @@ our $initDefault = 'DefaultNewItem';
         }
     }
 
+    sub removeAddedFields
+    {
+        my $self = shift;
+        return if ! $self->{addedModel};
+        delete $self->{addedModel}->{collection}->{panels}->{panel};
+        foreach my $container('fieldsNames', 'fieldsHistory', 'fieldsNotNull',
+                              'fieldsNotFormatted', 'managedImages', 'fieldsImage')
+        {
+            my @filtered = grep(!/gcsfield/, @{$self->{$container}});
+            $self->{$container} = \@filtered;
+        }
+        foreach (keys %{$self->{panels}})
+        {
+            if ($_ eq 'form')
+            {
+                if ($self->{formNotebook})
+                {
+                    my @filtered = grep(!$_->{userDefined}, @{$self->{formNotebook}->{item}});
+                    $self->{formNotebook}->{item} = \@filtered;
+                }
+            }
+            else
+            {
+                my @filtered = grep(!$_->{userDefined}, @{$self->{panels}->{$_}->{item}});
+                $self->{panels}->{$_}->{item} = \@filtered;
+            }
+        }
+        my $addedModel = $self->{addedModel};
+        delete $self->{addedModel};
+        return $addedModel;
+    }
+
+    sub updateAddedFields
+    {
+        my ($self, $fields, $groups) = @_;
+        
+        # First clean what we previously added
+        my $addedModel = $self->removeAddedFields;
+
+        if (!$addedModel)
+        {
+            # We didn't have one previously. We need to create it.
+            $addedModel = GCModelLoader->newEmpty($self->{parent}, {defaultModifier => 1});
+        }
+        $addedModel->setGroups($groups);
+        $addedModel->setFields($fields);
+
+        $self->addFields($addedModel);
+    }
+
     sub addFields
     {
         my ($self, $model) = @_;
         # Fields are stored in another model
+
+        $self->{addedModel} = $model;
 
         # Groups part
         push @{$self->{groups}}, @{$model->{groups}};
@@ -407,6 +497,12 @@ our $initDefault = 'DefaultNewItem';
         # initPanels part
         foreach (keys %{$model->{panels}})
         {
+            # We mark them to be able to remove them later
+            foreach my $container(@{$model->{panels}->{$_}->{item}})
+            {
+                $container->{userDefined} = 1;
+            }
+            
             if ($_ eq 'form')
             {
                 # Search the main notebook
@@ -421,8 +517,8 @@ our $initDefault = 'DefaultNewItem';
                     }
                     return undef;
                 }
-                my $notebook = getNotebook($self->{panels}->{$_});
-                push @{$notebook->{item}}, @{$model->{panels}->{$_}->{item}};
+                $self->{formNotebook} = getNotebook($self->{panels}->{$_});
+                push @{$self->{formNotebook}->{item}}, @{$model->{panels}->{$_}->{item}};
             }
             else
             {
@@ -533,7 +629,6 @@ our $initDefault = 'DefaultNewItem';
 
     }
 
-
     sub initPanels
     {
         my $self = shift;
@@ -552,33 +647,45 @@ our $initDefault = 'DefaultNewItem';
     sub createDefaultPanel
     {
         my $self = shift;
-        return if ! $self->{commonFields}->{title};
+        return if (! $self->{commonFields}->{title}) && (!$self->{defaultModifier});
         my $panel;
         $panel->{name} = 'form';
         $panel->{label} = 'PanelForm';
         $panel->{editable} = 'true';
         my @items;
         
-        my $header = {type => 'line'};
-        push @{$header->{item}}, {
-                                    type => 'value',
-                                    for => $self->{commonFields}->{id},
-                                    width => '5'
-                                 }
-            if $self->{commonFields}->{id} && ($self->{commonFields}->{id} ne $GCModel::autoId);
-        push @{$header->{item}}, {
-                                    type => 'value',
-                                    for => $self->{commonFields}->{title},
-                                    expand => 'true'
-                                 };
-        push @items, $header;
+        if (!$self->{defaultModifier})
+        {
+            my $header = {type => 'line'};
+            push @{$header->{item}}, {
+                                        type => 'value',
+                                        for => $self->{commonFields}->{id},
+                                        width => '5'
+                                     }
+                if $self->{commonFields}->{id} && ($self->{commonFields}->{id} ne $GCModel::autoId);
+            push @{$header->{item}}, {
+                                        type => 'value',
+                                        for => $self->{commonFields}->{title},
+                                        expand => 'true'
+                                     };
+            push @items, $header;
+        }
         
         my $fields = $self->getDisplayedInfo;
         my $notebook;
-        my $hasTabs = (scalar @$fields > 1);
-        if ($hasTabs)
+        my $hasTabs;
+        if ($self->{defaultModifier})
         {
-            $notebook = {type => 'notebook', expand => 'true'};
+            $hasTabs = 1;
+            $notebook = undef;
+        }
+        else
+        {
+            $hasTabs = (scalar @$fields > 1);
+            if ($hasTabs)
+            {
+                $notebook = {type => 'notebook', expand => 'true'};
+            }
         }
         
         my $i = 0;
@@ -698,8 +805,17 @@ our $initDefault = 'DefaultNewItem';
                 }
             }
             $tab->{item}->[$tabRank]->{rows} = $row;
-            push @{$notebook->{item}}, $tab
-                if $hasTabs;
+            if ($hasTabs)
+            {
+                if ($self->{defaultModifier})
+                {
+                     push @items, $tab;
+                }
+                else
+                {
+                    push @{$notebook->{item}}, $tab;
+                }
+            }
             $i++;
         }
         if ($self->{hasLending})
@@ -746,26 +862,28 @@ our $initDefault = 'DefaultNewItem';
             push @{$notebook->{item}}, $tab
         }
         
-        push @items, $notebook;
-        
-        my $footer = {type => 'line',
-                      item => [
-                                {
-                                    type => 'special',
-                                    for => 'deleteButton',
-                                    expand => 'true'
-                                }
-                            ]
-                   };
-                   
-        unshift @{$footer->{item}}, {
-                                    type => 'value',
-                                    for => $self->{commonFields}->{url},
-                                    expand => 'true'
-        } if $self->{commonFields}->{url};
-                   
-                   
-        push @items, $footer;
+        if (!$self->{defaultModifier})   
+        {
+            push @items, $notebook;
+            my $footer = {type => 'line',
+                          item => [
+                                    {
+                                        type => 'special',
+                                        for => 'deleteButton',
+                                        expand => 'true'
+                                    }
+                                  ]
+                          };
+                       
+            unshift @{$footer->{item}}, {
+                                        type => 'value',
+                                        for => $self->{commonFields}->{url},
+                                        expand => 'true'
+            } if $self->{commonFields}->{url};
+                       
+                       
+            push @items, $footer;
+        }
 
         $panel->{item} = \@items;
         $self->{collection}->{panels}->{panel}->[0] = $panel;
@@ -775,21 +893,24 @@ our $initDefault = 'DefaultNewItem';
     sub createDefaultReadOnlyPanel
     {
         my $self = shift;
-        return if ! $self->{commonFields}->{title};
+        return if (! $self->{commonFields}->{title}) && (!$self->{defaultModifier});
         my $panel;
         $panel->{name} = 'readonly';
         $panel->{label} = 'PanelReadOnly';
         $panel->{editable} = 'false';
         my @items;
         
-        my $header = {
-                        type => 'line', item => [
-                            {type => 'value', for => $self->{commonFields}->{title},
-                            style => 'header', row => 0, col => 0, colspan => 3,
-                            expand => 'true'}
-                        ]
-                     };
-        push @items, $header;
+        if (!$self->{defaultModifier})
+        {
+            my $header = {
+                            type => 'line', item => [
+                                {type => 'value', for => $self->{commonFields}->{title},
+                                style => 'header', row => 0, col => 0, colspan => 3,
+                                expand => 'true'}
+                            ]
+                         };
+            push @items, $header;
+        }
         
         my $fields = $self->getDisplayedInfo;
         my $i = 0;
@@ -801,7 +922,7 @@ our $initDefault = 'DefaultNewItem';
             next if (($_->{id} eq 'lending') || ($_->{id} eq 'tagpanel'));
             my $container;
             my $inExpander = 0;
-            if ($i == 0)
+            if (($i == 0) && (!$self->{defaultModifier}))
             {
                 if ($self->{commonFields}->{cover})
                 {
@@ -1185,6 +1306,7 @@ our $initDefault = 'DefaultNewItem';
         bless $self, $class;
         $self->{isInline} = 1;
         $self->{xmlString} = $container->{inlineModel};
+        $self->{defaultModifier} = $container->{defaultModifier};
         $self->{preferences} = GCOptionLoader->newFromXmlString($container->{inlinePreferences});
         $self->loadFromString;
         return $self;
@@ -1199,6 +1321,10 @@ our $initDefault = 'DefaultNewItem';
         $self->{isInline} = 1;
         $self->{xmlString} = '<collection><options/><groups/><fields lending="false" tags="false"/></collection>';
         $self->{preferences} = GCOptionLoader->newFromXmlString('');
+        if ($container)
+        {
+            $self->{defaultModifier} = $container->{defaultModifier};
+        }
         $self->loadFromString;
         return $self;
     }
@@ -1255,9 +1381,11 @@ our $initDefault = 'DefaultNewItem';
                 $self->{cache}->{$cacheId} = GCModelLoader->new($self->{parent},
                                                                 $file,
                                                                 ($dir eq $self->{persoDirectory}));
-                #$self->{cache}->{$cacheId}->{isPersonal} = 1 if $dir eq $self->{persoDirectory};
             }
         }
+        # Clean it if user added some fields
+        $self->{cache}->{$cacheId}->removeAddedFields
+            if $self->{cache}->{$cacheId};
         return $self->{cache}->{$cacheId};
     }
 
@@ -1562,6 +1690,23 @@ use Gtk2;
 
     use GCGraphicComponents;
 
+    sub setPersonalMode
+    {
+        my ($self, $personal) = @_;
+        $self->{personal} = $personal;
+        if ($personal)
+        {
+            $self->set_title($self->{parent}->{lang}->{ModelSettings});
+        }
+        else
+        {
+            $self->set_title($self->{parent}->{lang}->{PanelUser});
+            $self->{notebook}->set_current_page(0);
+        }
+        $self->{notebook}->set_show_tabs($personal);
+        $self->{collectionName}->set_sensitive($personal);
+    }
+
     sub setDescription
     {
         my ($self, $desc) = @_;
@@ -1717,8 +1862,16 @@ use Gtk2;
         }
         if (! scalar(@$groups))
         {
-            push @$groups, {id => 'Main', label => 'OptionsMain',
-                            displayed => $self->{parent}->{lang}->{OptionsMain}};
+            if ($self->{personal})
+            {
+                push @$groups, {id => 'Main', label => 'OptionsMain',
+                                displayed => $self->{parent}->{lang}->{OptionsMain}};
+            }
+            else
+            {
+                push @$groups, {id => 'User', label => 'PanelUser',
+                                displayed => $self->{parent}->{lang}->{PanelUser}};
+            }
         }
         my $defaultGroup = $groups->[0]->{id};
         foreach (@{$self->{fields}})
@@ -2137,13 +2290,13 @@ use Gtk2;
         my $collectionNameLabel = new GCLabel($parent->{lang}->{ModelName});
         $self->{collectionName} = new GCShortText;
         $self->{tooltips}->set_tip($self->{collectionName},
-                                   $parent->{lang}->{ModelTooltipName});
+                                   $self->{parent}->{lang}->{ModelTooltipName});
         $hboxCollectionName->pack_start($collectionNameLabel, 0, 0, $GCUtils::margin);
         $hboxCollectionName->pack_start($self->{collectionName}, 1, 1, 0);
         
-        my $notebook = new Gtk2::Notebook;
-        $notebook->set_tab_pos('left');
-        $notebook->set_show_border(0);
+        $self->{notebook} = new Gtk2::Notebook;
+        $self->{notebook}->set_tab_pos('left');
+        $self->{notebook}->set_show_border(0);
         
         my $vboxFields = new Gtk2::VBox(0,0);
         my $vboxOptions = new Gtk2::VBox(0,0);
@@ -2338,7 +2491,7 @@ use Gtk2;
 
         $vboxOptions->pack_start($optionsTable, 1, 1, 0);
 
-        $notebook->signal_connect('switch-page' => sub {
+        $self->{notebook}->signal_connect('switch-page' => sub {
             my ($widget, $pointer, $number) = @_;
             $self->saveCurrent;
             $self->saveCurrentFilter;
@@ -2391,12 +2544,12 @@ use Gtk2;
         $hboxFilters->pack_start($self->{filtersOptionsTable}, 1, 1, $GCUtils::halfMargin);
         $vboxFilters->pack_start($hboxFilters,1,1,0);
 
-        $notebook->append_page($vboxFields, $parent->{lang}->{ModelFields});
-        $notebook->append_page($vboxOptions, $parent->{lang}->{ModelOptions});
-        $notebook->append_page($vboxFilters, $parent->{lang}->{ModelFilters});
+        $self->{notebook}->append_page($vboxFields, $parent->{lang}->{ModelFields});
+        $self->{notebook}->append_page($vboxOptions, $parent->{lang}->{ModelOptions});
+        $self->{notebook}->append_page($vboxFilters, $parent->{lang}->{ModelFilters});
 
         $self->vbox->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
-        $self->vbox->pack_start($notebook, 1, 1, 0);
+        $self->vbox->pack_start($self->{notebook}, 1, 1, 0);
         $self->vbox->show_all;
 
         $self->setSensitive(0);

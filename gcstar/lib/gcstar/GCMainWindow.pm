@@ -1623,7 +1623,7 @@ use Gtk2;
     sub addFieldsToDefaultModel
     {
         my ($self, $inlineModel) = @_;
-        my $model = GCModelLoader->newFromInline($self, {inlineModel => $inlineModel});
+        my $model = GCModelLoader->newFromInline($self, {inlineModel => $inlineModel, defaultModifier => 1});
         $self->{model}->addFields($model);
         $self->notifyModelChange;
     }
@@ -1690,37 +1690,53 @@ use Gtk2;
         my $self = shift;
 
         my $dialog = $self->getDialog('ModelsSettings');
+        my $isPersonal = $self->{model}->isPersonal;
+        $dialog->setPersonalMode($isPersonal);
         $dialog->setDescription($self->{model}->getDescription);
-        $dialog->initFields($self->{model}->getOriginalCollection->{fields}->{field},
-                            $self->{model}->getGroups,
-                            $self->{model}->getCommonFields,
-                            $self->{model}->{hasLending},
-                            $self->{model}->{hasTags});
-        $dialog->initFilters($self->{model}->{filters});
+        if ($isPersonal)
+        {
+            $dialog->initFields($self->{model}->getOriginalCollection->{fields}->{field},
+                                $self->{model}->getGroups,
+                                $self->{model}->getCommonFields,
+                                $self->{model}->{hasLending},
+                                $self->{model}->{hasTags});
+            $dialog->initFilters($self->{model}->{filters});
+        }
+        else
+        {
+            $dialog->initFields($self->{model}->getAddedFields,
+                                $self->{model}->getAddedGroups);            
+        }
         if ($dialog->show)
         {
             $self->markAsUpdated;
-            my $file;
-            ($self->{model}->{collection}->{description}, $self->{model}->{collection}->{name}, $file)
-             = $dialog->getName;
-
-            my %fields = (
-                id => $dialog->getIdField,
-                title => $dialog->getTitleField,
-                cover => $dialog->getCoverField,
-                play => $dialog->getPlayField,
-            );
-            $self->{model}->setOptions(\%fields, 'no.png');
-
-            #$self->{model}->setDefaultImage('no.png');
-            $self->{model}->setGroups($dialog->getGroups);
-            $self->{model}->setFields($dialog->{fields}, $dialog->hasLending, $dialog->hasTags);
-            $self->{model}->setFilters($dialog->getFilters($self->{model}->{fieldsInfo}));
-            if ($self->{model}->{collection}->{name})
+            if ($isPersonal)
             {
-                $self->{model}->saveToFile($file);
-                # This is done twice, because the 1st time the model thought it is online
-                $self->{model}->loadPreferences;
+                my $file;
+                ($self->{model}->{collection}->{description}, $self->{model}->{collection}->{name}, $file)
+                 = $dialog->getName;
+    
+                my %fields = (
+                    id => $dialog->getIdField,
+                    title => $dialog->getTitleField,
+                    cover => $dialog->getCoverField,
+                    play => $dialog->getPlayField,
+                );
+                $self->{model}->setOptions(\%fields, 'no.png');
+
+                $self->{model}->setGroups($dialog->getGroups);
+                $self->{model}->setFields($dialog->{fields}, $dialog->hasLending, $dialog->hasTags);
+                $self->{model}->setFilters($dialog->getFilters($self->{model}->{fieldsInfo}));
+                if ($self->{model}->{collection}->{name})
+                {
+                    $self->{model}->saveToFile($file);
+                    # This is done twice, because the 1st time the model thought it is online
+                    $self->{model}->loadPreferences;
+                }
+            }
+            else
+            {
+                $self->{model}->updateAddedFields($dialog->{fields}, $dialog->getGroups);
             }
             #$self->notifyModelChange;
             $self->{items}->initModel($self->{model});

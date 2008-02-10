@@ -439,6 +439,8 @@ http://le-spektre.org\'a aittir.',
         'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
+        'PanelUser' => 'User fields',
+
         'CheckUndef' => 'Farketmez',
         'CheckYes' => 'Evet',
         'CheckNo' => 'Hayır',

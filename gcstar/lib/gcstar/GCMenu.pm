@@ -123,7 +123,6 @@ use strict;
         $self->createFilters($model,
                              $model->{fieldsInfo});
         $self->initExportList($model);
-        $self->{editFieldsItem}->set_sensitive($model->isPersonal);
     }
 
     sub initFilters

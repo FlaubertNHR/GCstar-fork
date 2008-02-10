@@ -1,5 +1,11 @@
 1.4.0
 
+	* Default models could be modified through the graphical user interface
+	  to add some user-defined fields. These fields will be in separate tabs
+	  (one for each group) or in expanders depending on the kind of panel used.
+	  These additional fields are stored in the collection itself to let users
+	  share it between different machines/systems.
+
 	* Ukrainian translation added thanks to Ailandar.
 
 	* Toolbar improvements
@@ -9,6 +15,7 @@
 	* Options/preferences changes
 		- A language could be specified in properties for a collection. It will
 		  be used for spell checking.
+		- Tear-off menus could be disabled.
 		- Different sizes may be specified for pictures in image and detailed
 		  modes.
 	

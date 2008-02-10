@@ -440,6 +440,8 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
+        'PanelUser' => 'User fields',
+
         'CheckUndef' => 'Nessun problema',
         'CheckYes' => 'Sì',
         'CheckNo' => 'No',

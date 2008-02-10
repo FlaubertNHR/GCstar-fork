@@ -158,6 +158,7 @@ use utf8;
         else
         {
             $collectionType = $self->{modelLoader}->{model}->getName;
+            $xmlModel = $self->{modelLoader}->{model}->toStringAddedFields('userCollection');
         }
         my $information = ' <information>
 ';
@@ -208,9 +209,9 @@ use utf8;
 
         print DATA '<?xml version="1.0" encoding="UTF-8"?>
 <collection type="',$collectionType,'" items="',$number,'"', $versionString,'>
+',$information,'
 ',$xmlModel,'
 ',$xmlPreferences,'
-',$information,'
 ',$histories,'
 ';
         my $i = 1;

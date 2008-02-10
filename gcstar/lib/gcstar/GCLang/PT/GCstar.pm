@@ -435,6 +435,8 @@ http://le-spektre.org',
         'PanelFavourite' => 'Favourite',
         'TagsAssigned' => 'Assigned Tags', 
 
+        'PanelUser' => 'User fields',
+
         'CheckUndef' => 'Qualquer',
         'CheckYes' => 'Sim',
         'CheckNo' => 'Não',
