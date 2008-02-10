@@ -46,6 +46,8 @@ use Gtk2;
         $self->set_transient_for($self->{parent});
         $self->set_destroy_with_parent(1);
         $self->set_modal(1);
+        $self->set_skip_taskbar_hint(1);
+
         #$self->set_position('center-always');
         
         $self->{title} = new Gtk2::Label;
