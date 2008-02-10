@@ -2318,8 +2318,6 @@ use Gtk2;
 
         my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd');
         $duplicateItem->set_accel_path('<main>/Edit/gtk-dnd');
-        my $duplicateImage = Gtk2::Image->new_from_stock('gtk-copy', 'menu');
-        $duplicateItem->set_image($duplicateImage);
         $duplicateItem->signal_connect('activate' , sub {
             $self->duplicateItem;
         });
@@ -2541,6 +2539,9 @@ use Gtk2;
         $baseStock->{stock_id} = 'gtk-dnd';
         $baseStock->{label} = $self->{lang}->{MenuDuplicate};
         Gtk2::Stock->add($baseStock);
+        my $iconFactory = Gtk2::IconFactory->new;
+        $iconFactory->add('gtk-dnd', (Gtk2::IconFactory->lookup_default ('gtk-copy')));
+        $iconFactory->add_default;      
 
         $baseStock->{stock_id} = 'gtk-jump-to';
         $baseStock->{label} = $self->{lang}->{PanelSearchButton};

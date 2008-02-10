@@ -610,8 +610,6 @@ use strict;
 
         my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd');
         $duplicateItem->set_accel_path('<main>/Edit/gtk-dnd');
-        my $duplicateImage = Gtk2::Image->new_from_stock('gtk-copy', 'menu');
-        $duplicateItem->set_image($duplicateImage);
         $duplicateItem->signal_connect('activate' , sub {
             $self->{parent}->duplicateItem;
         });
