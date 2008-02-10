@@ -204,6 +204,7 @@ use GCBackend::GCBackendXmlCommon;
             my ($expat, $tag, %attrs) = @_;
             if ($modCap)
             {
+                $tag =~ s/^user(.)/\L$1\E/;;
                 $inlineModel .= "<$tag".GCBackend::GCBeXmlBase::hashToXMLString(%attrs).'>';
             }
             elsif ($prefCap)
@@ -219,7 +220,7 @@ use GCBackend::GCBackendXmlCommon;
             {
                 $isInfo = 1;
             }
-            elsif ($tag eq 'collectionInlineDescription')
+            elsif (($tag eq 'collectionInlineDescription') || ($tag eq 'userCollection'))
             {
                 $modCap = 1;
                 $anyCap = 1;
@@ -285,7 +286,7 @@ use GCBackend::GCBackendXmlCommon;
         {
             if ($modCap)
             {
-                if ($_[1] eq 'collectionInlineDescription')
+                if (($_[1] eq 'collectionInlineDescription') || ($_[1] eq 'userCollection'))
                 {
                     $anyCap = $prefCap;
                     $modCap = 0;
@@ -300,7 +301,8 @@ use GCBackend::GCBackendXmlCommon;
                 }
                 else
                 {
-                    $inlineModel .= '</'.$_[1].">\n";
+                    (my $tag = $_[1]) =~ s/^user(.)/\L$1\E/;
+                    $inlineModel .= "</$tag>\n";
                 }
                 return;
             }
