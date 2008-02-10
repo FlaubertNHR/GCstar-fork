@@ -348,8 +348,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                                 'height',
                                 'listBgPicture',
                                 'emails',
-                                'splash',
-                                'tearoffMenus',
+                                'splash'
                             );
                             
         my @specificOptions = (
