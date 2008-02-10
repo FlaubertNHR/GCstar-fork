@@ -2313,11 +2313,14 @@ use Gtk2;
         #$self->{contextExpand}->{separator} = new Gtk2::SeparatorMenuItem;
         $self->{context}->append(Gtk2::SeparatorMenuItem->new);
 
-        my $itemDuplicate = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd',undef);
-        $itemDuplicate->signal_connect("activate" , sub {
+        my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd');
+        $duplicateItem->set_accel_path('<main>/Edit/gtk-dnd');
+        my $duplicateImage = Gtk2::Image->new_from_stock('gtk-copy', 'menu');
+        $duplicateItem->set_image($duplicateImage);
+        $duplicateItem->signal_connect('activate' , sub {
             $self->duplicateItem;
         });
-        $self->{context}->append($itemDuplicate);
+        $self->{context}->append($duplicateItem);
 
         my $selectAllItem = Gtk2::ImageMenuItem->new_from_stock('gtk-select-all',undef);
         $selectAllItem->signal_connect("activate" , sub {
