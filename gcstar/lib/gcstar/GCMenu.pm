@@ -603,6 +603,8 @@ use strict;
 
         my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd');
         $duplicateItem->set_accel_path('<main>/Edit/gtk-dnd');
+        my $duplicateImage = Gtk2::Image->new_from_stock('gtk-copy', 'menu');
+        $duplicateItem->set_image($duplicateImage);
         $duplicateItem->signal_connect('activate' , sub {
             $self->{parent}->duplicateItem;
         });
@@ -764,7 +766,10 @@ use strict;
         $self->{menuBookmarks}->set_accel_group($self->{accel});
         my $bto = Gtk2::TearoffMenuItem->new;
         $self->{menuBookmarks}->append($bto);
-        $self->{addBookmark} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksAdd});
+
+        $self->{addBookmark} = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuBookmarksAdd});
+        my $addBookmarkImage = Gtk2::Image->new_from_stock('gtk-add', 'menu');
+        $self->{addBookmark}->set_image($addBookmarkImage);
         $self->{addBookmark}->set_accel_path('<main>/Bookmarks/Add');
         $self->{addBookmark}->signal_connect('activate' , sub {
             $self->{parent}->addBookmark;
