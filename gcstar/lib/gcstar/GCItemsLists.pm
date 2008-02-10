@@ -219,10 +219,6 @@ use locale;
         return $self->changeCurrent($previous, $new, $idx, 0);
     }
 
-    sub resizeNeeded
-    {
-        return 0;
-    }
 }
 
 {
@@ -831,12 +827,6 @@ use locale;
         return $self;
     }
 
-    sub resizeNeeded
-    {
-        my $self = shift;
-        return $self->{scroll}->get_hscrollbar->visible;
-    }
-
     sub show_all
     {
         my $self = shift;
@@ -1104,6 +1094,8 @@ use locale;
                         #my $init = $self->{initializing};
                         $self->{initializing} = 0;
                         $self->refresh;
+                        $self->{parent}->display($self->select(-1, 1))
+                            if !$self->{current};
                         #$self->{initializing} = $init;
                     }
                     else
@@ -1994,6 +1986,7 @@ use locale;
     sub select
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
+        
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
