@@ -14,8 +14,11 @@
 		  ordre.
 		- Les éléments utiles des menus peuvent aussi être utilisés comme
 		  boutons dans la barre d'outils.
+		- Une recherche rapide peut être ajoutée à la barre d'outils.
 
 	* Options et préférences modifiées ou ajoutées
+		- Le nombre de colonnes en mode image peut être calculé dynamiquement
+		  par GCstar.
 		- Une langue peut être indiquée dans les propriétés d'une collection.
 		  Elle sera utilisée pour les vérifications orthographiques.
 		- Les menus détachables peuvent être désactivés.
@@ -32,6 +35,12 @@
 		  d'écrasement d'un fichier existant.
 		- Le titre de la fenêtre suit les recommandations GNOME HIG en
 		  affichant d'abord le nom de la collection.
+
+	* Changement pour l'exportation et l'importation
+		- Nouveau modèle pour l'exportation HTML pour les collections de jeux
+		  de société créée par Piwi.
+		- Les modèles par défaut pour l'export HTML sont disponibles même si
+		  des spécifiques sont définis.
 
 	* Autres améliorations
 		- Lors de l'ouverture d'une collection créée avec une version plus
