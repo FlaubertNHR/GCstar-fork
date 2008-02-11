@@ -1078,6 +1078,8 @@ use Gtk2;
     {
         my $self = shift;
         $self->setFilter('', '');
+        $self->{toolbar}->removeSearch
+            if $self->{toolbar};
     }
     
     sub search
@@ -1351,6 +1353,17 @@ use Gtk2;
         $self->{items}->updateCurrent(1);
         $self->{filterSearch}->setFilter($filter, $parameter,
                                          $self->{model}->getFilterType($filter),
+                                         $self->{model});
+        $self->filter(1);
+    }
+
+    sub setQuickSearch
+    {
+        my ($self, $field, $value) = @_;
+        $self->{items}->updateCurrent(1);
+        my $isNumeric = ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'number');
+        $self->{filterSearch}->setFilter($field, $value,
+                                         ['contain', $isNumeric, undef],
                                          $self->{model});
         $self->filter(1);
     }

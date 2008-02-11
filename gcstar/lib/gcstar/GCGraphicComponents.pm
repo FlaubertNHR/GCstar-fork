@@ -2839,13 +2839,14 @@ BEGIN {
     sub new
     {
         # $advancedFilter: Should we remove some fields that could not be used for grouping
-        my ($proto, $withImages, $model, $advancedFilter, $withAnyField) = @_;
+        my ($proto, $withImages, $model, $advancedFilter, $withAnyField, $withoutEmpty) = @_;
         my $class = ref($proto) || $proto;
         my $self = $class->SUPER::new;
         bless($self, $class);
         $self->{withImages} = $withImages;
         $self->{advancedFilter} = $advancedFilter;
         $self->{withAnyField} = $withAnyField;
+        $self->{withoutEmpty} = $withoutEmpty;
         $self->setModel($model) if $model;
         return $self;
      }
@@ -2854,7 +2855,9 @@ BEGIN {
      {
         my ($self, $model) = @_;
         
-        my @values = ({value => '', displayed => ''});
+        my @values;
+        @values = ({value => '', displayed => ''})
+            if ! $self->{withoutEmpty};
         push @values, ({value => $anyFieldValue, displayed => $model->getDisplayedText('AdvancedSearchAnyField')})
             if ($self->{withAnyField});
         foreach (@{$model->{fieldsNames}})

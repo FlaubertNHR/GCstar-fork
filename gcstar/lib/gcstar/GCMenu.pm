@@ -1110,6 +1110,57 @@ use strict;
                     
                     $self->append_widget($self->{groupBox}, undef, undef);
                 }
+                elsif ($_ eq 'ToolbarQuickSearch')
+                {
+                    $self->{quickBox} = new Gtk2::HBox(0,0);
+                    $self->{controls}->{quickLabel} = new Gtk2::Label($self->{lang}->{ToolbarQuickSearchLabel});
+                    $self->{quickBox}->pack_start($self->{controls}->{quickLabel}, 0, 0, 0);
+
+                    $self->{controls}->{quickEntry} = new GCShortText;
+                    $self->{controls}->{quickEntry}->signal_connect('activate' => sub {
+                        $self->{parent}->setQuickSearch($self->{controls}->{quickFields}->getValue,
+                                                        $self->{controls}->{quickEntry}->getValue);
+                        $self->{controls}->{quickEntry}->grab_focus;
+                    });
+
+                    $self->{controls}->{quickFields} = new GCFieldSelector(0, undef, 0, 0, 1);
+                    $self->{controls}->{quickFields}->set_focus_on_click(0);
+
+                    # Without 2 handlers below, the focus goes out of the toolbar when
+                    # pressing Tab or Shift-Tab
+                    $self->{controls}->{quickEntry}->signal_connect('key-press-event' => sub {
+                        my ($widget, $event) = @_;
+                        my $key = Gtk2::Gdk->keyval_name($event->keyval);
+                        if ($key eq 'Tab')
+                        {
+                            $self->{controls}->{quickFields}->grab_focus;
+                            return 1;
+                        }
+                        # Let key be managed by Gtk2
+                        return 0;
+                    });
+                    $self->{controls}->{quickFields}->signal_connect('key-press-event' => sub {
+                        my ($widget, $event) = @_;
+                        my $key = Gtk2::Gdk->keyval_name($event->keyval);
+                        my $state = $event->get_state;
+                        if (($key =~ /Tab$/) && ($state =~ /shift-mask/))
+                        {
+                            $self->{controls}->{quickEntry}->grab_focus;
+                            return 1;
+                        }
+                        # Let key be managed by Gtk2
+                        return 0;
+                    });
+                    $self->{quickBox}->pack_start($self->{controls}->{quickEntry}, 0, 0, $GCUtils::halfMargin);
+                    $self->{quickFieldsBox} = new Gtk2::VBox(0,0);
+                    $self->{quickFieldsBox}->set_border_width(0);
+                    $self->{quickFieldsBox}->pack_start($self->{controls}->{quickFields}, 1, 0, 0);
+                    $self->{quickBox}->pack_start($self->{quickFieldsBox}, 0, 0, 0);
+                    $self->{parent}->{tooltips}->set_tip($self->{controls}->{quickEntry}, $self->{lang}->{ToolbarQuickSearchTooltip}, '');
+                    $self->{parent}->{tooltips}->set_tip($self->{controls}->{quickFields}, $self->{lang}->{ToolbarQuickSearchTooltip}, '');
+                    $self->append_widget($self->{quickBox}, undef, undef);
+                }
+
             }
         }
     }
@@ -1148,10 +1199,26 @@ use strict;
     {
         my ($self, $model) = @_;
         $self->{blocked} = 1;
+        $self->{model} = $model;
         $self->{controls}->{groupOption}->setModel($model)
             if $self->{controls}->{groupOption};
         $self->setGroupField($model->{preferences}->groupBy, 1);
         
+        if ($self->{controls}->{quickFields})
+        {
+            $self->{controls}->{quickFields}->signal_handler_disconnect(
+                $self->{quickFieldsHandler}
+            ) if $self->{quickFieldsHandler};
+            $self->{controls}->{quickFields}->setModel($model);
+            $self->{controls}->{quickFields}->setValue($model->{preferences}->quickSearchField);
+            $self->{quickFieldsHandler} = $self->{controls}->{quickFields}->signal_connect(
+            'changed' => sub {
+               my $value = $self->{controls}->{quickFields}->getValue;
+               $self->{model}->{preferences}->quickSearchField($value)
+                    if $value;
+            });
+        }
+
         # Hide tonight button if needed
         if ($self->{controls}->{'gtk-execute'})
         {
@@ -1192,6 +1259,14 @@ use strict;
             $self->set_icon_size($size == 1 ? 'small-toolbar' : 'large-toolbar');
         }
     }
+
+    sub removeSearch
+    {
+        my $self = shift;
+        $self->{controls}->{quickEntry}->setValue('')
+            if $self->{controls}->{quickEntry};
+    }
+
 }
 
 
@@ -1250,7 +1325,7 @@ use strict;
             'gtk-new', 'gtk-open', 'gtk-properties', 'gtk-quit',
             'gtk-dnd', 'gtk-delete', 'gtk-find-and-replace',
             'gtk-help',
-            'ToolbarGroupBy',
+            'ToolbarGroupBy', 'ToolbarQuickSearch',
         ], 1);
     }
     

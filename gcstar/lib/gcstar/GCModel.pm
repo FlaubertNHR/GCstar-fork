@@ -291,6 +291,9 @@ our $initDefault = 'DefaultNewItem';
         
         $self->{preferences}->groupBy($self->{options}->{defaults}->{groupby})
             if ! $self->{preferences}->exists('groupBy');
+
+        $self->{preferences}->quickSearchField($self->{commonFields}->{title})
+            if ! $self->{preferences}->exists('quickSearchField');
     }
 
     sub isEmpty
