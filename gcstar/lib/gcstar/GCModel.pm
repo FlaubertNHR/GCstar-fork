@@ -262,7 +262,9 @@ our $initDefault = 'DefaultNewItem';
     sub toStringAddedFields
     {
         my ($self, $root) = @_;
-        if ($self->{addedModel})
+        if (($self->{addedModel})
+         && exists $self->{addedModel}->{fieldsNames}
+         && scalar @{$self->{addedModel}->{fieldsNames}})
         {
             return $self->{addedModel}->toString($root, 1);
         }
@@ -481,6 +483,8 @@ our $initDefault = 'DefaultNewItem';
         # Fields are stored in another model
 
         $self->{addedModel} = $model;
+
+        return if ! scalar @{$model->{fieldsNames}};
 
         # Groups part
         push @{$self->{groups}}, @{$model->{groups}};
@@ -1723,7 +1727,8 @@ use Gtk2;
         $self->{removeButton}->set_sensitive($value);
         $self->{toUp}->set_sensitive($value);
         $self->{toDown}->set_sensitive($value);
-        $self->activateOkButton($value);
+        $self->activateOkButton($value)
+            if $self->{personal};
     }
 
     sub initFields
