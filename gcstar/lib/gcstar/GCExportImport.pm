@@ -350,11 +350,12 @@ use GCDialogs;
         if ($module->wantsFieldsSelection)
         {
             $self->{optionsTable}->resize($row, 3);
-            my $button = new Gtk2::Button($self->{fieldsButtonLabel});
-            $self->{parent}->{tooltips}->set_tip($button,
-                                     $self->{fieldsTip});
-            $self->{optionsTable}->attach($button, 0, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
-            $button->signal_connect('clicked' => sub {
+            $self->{fieldsSelection} = new Gtk2::Button($self->{fieldsButtonLabel});
+            $self->{parent}->{tooltips}->set_tip($self->{fieldsSelection},
+                                                 $self->{fieldsTip});
+            $self->{optionsTable}->attach($self->{fieldsSelection},
+                                          0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
+            $self->{fieldsSelection}->signal_connect('clicked' => sub {
                 $self->{fieldsDialog}->show;
             });
             $row++;
