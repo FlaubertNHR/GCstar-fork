@@ -1091,12 +1091,12 @@ use locale;
                     $self->{columns} = int ($width / $self->{vboxWidth});
                     if ($self->{columns})
                     {
-                        #my $init = $self->{initializing};
-                        $self->{initializing} = 0;
-                        $self->refresh;
+                        my $init = $self->{initializing};
+                        $self->{initializing} = 1;
+                        $self->refresh(1);
                         $self->{parent}->display($self->select(-1, 1))
                             if !$self->{current};
-                        #$self->{initializing} = $init;
+                        $self->{initializing} = $init;
                     }
                     else
                     {
