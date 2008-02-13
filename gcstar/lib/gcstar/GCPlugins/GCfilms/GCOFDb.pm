@@ -43,12 +43,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "a")
             {
-                if ($attr->{href} =~ m/view\.php\?page=film&fid=[0-9]*/)
+                if (($attr->{href} =~ m/view\.php\?page=film&fid=[0-9]*/)
+                 || ($attr->{href} =~ m|^film/[0-9]*|))
                 {
                     $self->{isMovie} = 1;
-              		$self->{isInfo} = 1;
-              		$self->{itemIdx}++;
-              		$self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                    $self->{isInfo} = 1;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 }
             }
             elsif ($tagname eq "div")
@@ -217,10 +218,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $html) = @_;
        
+        if ($self->{parsingList})
+        {
+            $html =~ s|<font\s*size="\d+">([^<]*)</font>|$1|gms;
+            $html =~ s|onmouseover="[^"]*"||gms;
+            #"
+        }
         $html =~ s/[0-9]*\. (<a href='view\.php\?page=film&fid=[0-9]*'>[^<]*)<font size='1'> \/ [^<]*<\/font> \(([0-9]{4})\)<\/a><br>/$1<\/a><div class="year">$2<\/div>/g;
         $html =~ s/<a href="view\.php\?page=liste&Name=[^"]*">([^<]*)<\/a>/$1/g;
         $html =~ s/<a href="view\.php\?page=genre&Genre=[^"]*">([^<]*)<\/a>/$1/g;
         $html =~ s/<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz"><p class="Blocksatz"><b>Inhalt:<\/b>\s?([^<]*)<a href="(view\.php\?page=inhalt&fid=[0-9]*&sid=[0-9]*)">\s?<b>\[mehr\]<\/b><\/a><\/p><\/font>/<div class="synopsis">$1\nhttp:\/\/www.ofdb.de\/$2<\/div>/;
+        $html =~ s|<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz"><p\s*class="Blocksatz"><b>Inhalt:</b>\s?([^<]*)<a href="(plot/[0-9]*[^"]*)">\s?<b>\[mehr\]</b></a></p></font>|<div class="synopsis">$1\nhttp://www.ofdb.de/$2</div>|gm;
+        #"
         $html =~ s/%DF/ss/;
 
         return $html;
