@@ -1076,8 +1076,8 @@ use Gtk2;
 
     sub removeSearch
     {
-        my $self = shift;
-        $self->setFilter('', '');
+        my ($self, $noRefresh) = @_;
+        $self->setFilter('', '', $noRefresh);
         $self->{toolbar}->removeSearch
             if $self->{toolbar};
     }
@@ -1349,12 +1349,12 @@ use Gtk2;
 
     sub setFilter
     {
-        my ($self, $filter, $parameter) = @_;
+        my ($self, $filter, $parameter, $noRefresh) = @_;
         $self->{items}->updateCurrent(1);
         $self->{filterSearch}->setFilter($filter, $parameter,
                                          $self->{model}->getFilterType($filter),
                                          $self->{model});
-        $self->filter(1);
+        $self->filter(1) unless $noRefresh;
     }
 
     sub setQuickSearch

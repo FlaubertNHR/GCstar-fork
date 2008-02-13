@@ -129,7 +129,7 @@ use strict;
     {
         my ($self, $info) = @_;
 
-        $self->selectAll;
+        $self->selectAll(1);
         $self->block;
         my $fieldsInfo = $self->{fieldsInfo};
         foreach (keys %$info)
@@ -925,10 +925,10 @@ use strict;
 
     sub selectAll
     {
-        my $self = shift;
+        my ($self, $noRefresh) = @_;
         
         $self->block;
-        $self->{parent}->removeSearch;
+        $self->{parent}->removeSearch($noRefresh);
         
         foreach (@{$self->{existingFiltersMenu}})
         {

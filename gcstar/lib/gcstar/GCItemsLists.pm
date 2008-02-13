@@ -743,7 +743,6 @@ use locale;
         $self->{list}->set_border_width(0);
         $self->{list}->set_border_width(5) if ! $self->{withImage};
 
-        
         $self->{scroll}->add_with_viewport($self->{list});
 
         $self->{list}->parent->signal_connect('button_press_event' => sub {
@@ -922,7 +921,6 @@ use locale;
             }
         }
         $self->refresh if ! $self->{initializing};
-
     }
 
     sub setFilter
@@ -993,15 +991,17 @@ use locale;
         $self->clearView if (! $self->{initializing}) || $forceClear;
         $self->{number} = 0;
         my $idx = 0;
+        $self->{collectionDir} = dirname($self->{parent}->{options}->file);
         foreach (@{$self->{itemsArray}})
         {
             $splash->setProgressForItemsSort($idx++) if $splash;
             next if ! $_->{displayed};
             $self->addDisplayedItem($_);
         }
-
+        delete $self->{collectionDir};
         # Determine new current displayed
         $self->{current} = $self->{idxToDisplayed}->{$currentIdx};
+        $self->{list}->show_all;
     }
 
     sub getNbItems
@@ -1045,7 +1045,7 @@ use locale;
     sub clearView
     {
         my $self = shift;
-        $self->{list}->hide;
+        $self->{scroll}->child->remove($self->{list});
         my @children = $self->{list}->get_children;
         foreach (@children)
         {
@@ -1059,10 +1059,7 @@ use locale;
         $self->{rowContainers} = [];
         $self->{enhanceInformation} = [];
         
-        Glib::Timeout->add(200, sub {
-            $self->{list}->show_all;
-            return 0;
-        });
+        $self->{scroll}->add_with_viewport($self->{list});
         $self->{initializing} = 1;
     }
 
@@ -1084,13 +1081,16 @@ use locale;
             $self->signal_connect('size-allocate' => sub {
                 #return if !$self->{initializing};
                 my $changed = 0;
-                my $width = $self->{list}->allocation->width - 5;
+                my $width = $self->{scroll}->child->allocation->width - 15;
+                return if $width < 0;
                 if (($self->{scroll}->get_hscrollbar->visible)
                  || ($width > (($self->{columns} + 1) * $self->{vboxWidth})))
                 {
-                    $self->{columns} = int ($width / $self->{vboxWidth});
-                    if ($self->{columns})
+                    my $columns = int ($width / $self->{vboxWidth});
+                    if ($columns)
                     {
+                        return if $columns == $self->{columns};
+                        $self->{columns} = $columns;
                         my $init = $self->{initializing};
                         $self->{initializing} = 1;
                         $self->refresh(1);
@@ -1102,6 +1102,7 @@ use locale;
                     {
                         $self->{columns} = 1;
                     }
+                    #$self->{list}->show_all;
                 }
             });
         }        
@@ -1446,6 +1447,7 @@ use locale;
         my $self = $data->[0];
         my $pixbuf = $self->createPixbuf($data->[2], $data->[3], $data->[4], 1);
         $eventBox->child->set_from_pixbuf($pixbuf);
+        $self->{tooltips}->set_tip($eventBox, $data->[5], '');
 
         #if ($self->{current} == $data->[4])
         if ($eventBox->{selected})
@@ -1467,11 +1469,12 @@ use locale;
 
         my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
                                                         $self->{defaultImage},
-                                                        $self->{parent}->{options}->file);
+                                                        $self->{parent}->{options}->file,
+                                                        $self->{collectionDir});
 
         my $pixbuf = $self->createPixbuf($displayedImage, $info->{borrower}, $info->{favourite});
 
-        $self->{tooltips}->set_tip($eventBox, $info->{title}, '');
+        #$self->{tooltips}->set_tip($eventBox, $info->{title}, '');
 
         if (! $self->{withImage})
         {
@@ -1485,7 +1488,7 @@ use locale;
         $eventBox->set_size_request($self->{vboxWidth},$self->{vboxHeight});
         if ($self->{initializing})
         {
-            push @{$self->{enhanceInformation}}, [$self, $eventBox, $displayedImage, $info->{borrower}, $info->{favourite}, $info->{idx}];
+            push @{$self->{enhanceInformation}}, [$self, $eventBox, $displayedImage, $info->{borrower}, $info->{favourite}, $info->{title}];
         }
         else
         {
