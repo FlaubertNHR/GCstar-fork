@@ -1434,7 +1434,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tableLayout->set_border_width($GCUtils::margin);
 
         my $labelColumns = new GCLabel($parent->{lang}->{OptionsColumns});
-        my  $adj = Gtk2::Adjustment->new(0, 1, 10, 1, 1, 0) ;
+        my  $adj = Gtk2::Adjustment->new(0, 1, 20, 1, 1, 0) ;
         $self->{columns} = Gtk2::SpinButton->new($adj, 0, 0);
 
         $self->{resizeImgList} = new Gtk2::CheckButton($parent->{lang}->{ImagesOptionsResizeImgList});
