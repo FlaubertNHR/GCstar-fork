@@ -7,7 +7,9 @@
 	  supplémentaires sont stockés dans la collection elle-même pour permettre
 	  de la partager entre plusieurs machines ou systèmes.
 
-	* Traduction ukrainienne ajoutée grâce à Ailandar.
+	* Nouvelles traductions
+		- Traduction ukrainienne ajoutée grâce à Ailandar.
+		- Traduction hongroise ajoutée grâce à Takács László Krisztián.
 
 	* Améliorations de la barre d'outils
 		- L'utilisateur peut choisir quels boutons sont affichés et dans quel

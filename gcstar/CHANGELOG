@@ -6,7 +6,9 @@
 	  These additional fields are stored in the collection itself to let users
 	  share it between different machines/systems.
 
-	* Ukrainian translation added thanks to Ailandar.
+	* New translations
+		- Ukrainian translation added thanks to Ailandar.
+		- Hungarian translation added thanks to Takács László Krisztián.
 
 	* Toolbar improvements
 		- User can choose what controls are shown and their order.
