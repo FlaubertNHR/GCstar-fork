@@ -33,7 +33,7 @@ if ($ENV{GCS_PROFILING} > 0)
     eval '$initTime = [Time::HiRes::gettimeofday()]';
 }
 
-my $VERSION = '1.3.1';
+my $VERSION = '1.4.0';
 
 my $MULTI_PROCESS = ((!exists $ENV{GCS_PROFILING}) || ($ENV{GCS_PROFILING} == 0));
 
@@ -46,12 +46,11 @@ use POSIX qw(locale_h);
 $ENV{GCS_BIN_DIR} = $RealBin;
 ($ENV{GCS_LIB_DIR} = $ENV{GCS_BIN_DIR}) =~ s/bin\/?$/lib\/gcstar/;
 ($ENV{GCS_SHARE_DIR} = $ENV{GCS_BIN_DIR}) =~ s/bin\/?$/share\/gcstar/;
+use lib File::Spec->canonpath("$RealBin/../lib/gcstar");
 if (exists $ENV{PAR_TEMP})
 {
-    $ENV{GCS_LIB_DIR} = $ENV{PAR_TEMP}.'/inc/lib';
-    $ENV{GCS_SHARE_DIR} = $ENV{PAR_TEMP}.'/inc/share';
+    unshift @INC, "$RealBin/../lib/gcstar";
 }
-use lib File::Spec->canonpath("$RealBin/../lib/gcstar");
 
 #XDG stuff
 my $home = $ENV{'HOME'};
