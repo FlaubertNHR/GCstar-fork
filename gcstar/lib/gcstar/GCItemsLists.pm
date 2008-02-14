@@ -1094,6 +1094,7 @@ use locale;
                         my $init = $self->{initializing};
                         $self->{initializing} = 1;
                         $self->refresh(1);
+                        $self->enhanceAllPictures;
                         $self->{parent}->display($self->select(-1, 1))
                             if !$self->{current};
                         $self->{initializing} = $init;
