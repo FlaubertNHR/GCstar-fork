@@ -106,6 +106,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
             'MenuEditLockItems' => '_Lås Samling',
     
         'MenuDisplay' => 'F_ilter',
+            'MenuSavedSearches' => 'Saved searches',
             'MenuAdvancedSearch' => 'A_vancerad Sök',
             'MenuViewAllItems' => 'Visa _Alla artiklar',
             'MenuNoFilter' => '_Någon',
@@ -550,6 +551,8 @@ http://le-spektre.org',
         'AdvancedSearchTypeOr' => 'Artiklarna matchade åtminstone ett kriterium',
         'AdvancedSearchCriteria' => 'Kriterium',
         'AdvancedSearchAnyField' => 'Any field',
+        'AdvancedSearchSaveTitle' => 'Save search',
+        'AdvancedSearchSaveName' => 'Name',
  
         'BugReportSubject' => 'Felrapport genererad från GCstar',
         'BugReportVersion' => 'Version',

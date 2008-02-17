@@ -75,6 +75,7 @@ our $initDefault = 'DefaultNewItem';
         $self->{commonFields} = $self->{collection}->{options}->{fields};
         $self->{resultsFields} = $self->{collection}->{options}->{fields}->{results}->{field};
         $self->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/'.$self->{options}->{defaults}->{image};
+        $self->{userFiltersDir} = $ENV{GCS_DATA_HOME}.'/Filters/'.$self->getName;
         $self->{random} = $self->{collection}->{random}->{filter};
 
         if (exists $self->{collection}->{lang})
@@ -406,6 +407,32 @@ our $initDefault = 'DefaultNewItem';
             }
         }
         $self->{filtersGroup} = $self->{collection}->{filters}->{group};
+    }
+
+    sub getUserFilters
+    {
+        my $self = shift;
+        my @filters;
+        mkdir $self->{userFiltersDir};
+        foreach my $filterFile(sort glob($self->{userFiltersDir}.'/*'))
+        {
+            my $xs = XML::Simple->new;
+            my $filter = $xs->XMLin($filterFile,
+                                    ForceArray => ['info', 'filter']);
+            push @filters, $filter;
+            
+        }
+        return \@filters;
+    }
+    
+    sub addUserFilter
+    {
+        my ($self, $filter) = @_;
+        my $xs = XML::Simple->new;
+        my $fileName = GCUtils::getSafeFileName($filter->{name});
+        $xs->XMLout($filter,
+                    RootName => 'search',
+                    OutputFile => $self->{userFiltersDir}."/$fileName");
     }
 
     sub addDefaultFields
@@ -1355,6 +1382,7 @@ our $initDefault = 'DefaultNewItem';
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
         mkdir $ENV{GCS_DATA_HOME}.'/GCModels/';
+        mkdir $ENV{GCS_DATA_HOME}.'/Filters/';
         my $self  = {
             parent => $parent,
             cache => {},

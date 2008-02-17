@@ -1106,7 +1106,13 @@ use Gtk2;
         return if ! $info;
         $self->setSearchWithTypes($info, $self->getDialog('AdvancedSearch')->getMode);
     }
-    
+
+    sub addUserFilter
+    {
+        my ($self, $filter) = @_;
+        $self->{model}->addUserFilter($filter);
+    }
+
     sub showBorrowed
     {
         my $self = shift;

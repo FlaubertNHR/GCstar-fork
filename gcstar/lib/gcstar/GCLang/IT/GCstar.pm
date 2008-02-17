@@ -114,6 +114,7 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
     		'MenuEditLockItems' => 'B_locca la collezione',
 
         'MenuDisplay' => 'F_iltri',
+            'MenuSavedSearches' => 'Saved searches',
             'MenuAdvancedSearch' => 'Ricerca Avanzata',
             'MenuViewAllItems' => 'Mostr_a tutti gli articoli',
             'MenuNoFilter' => 'Tutti',
@@ -558,6 +559,8 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'AdvancedSearchTypeOr' => 'Articoli soddisfacenti almeno un criterio (OR)',
         'AdvancedSearchCriteria' => 'Criteri',
         'AdvancedSearchAnyField' => 'Any field',
+        'AdvancedSearchSaveTitle' => 'Save search',
+        'AdvancedSearchSaveName' => 'Name',
 
         'BugReportSubject' => 'Bug report generated from GCstar',
         'BugReportVersion' => 'Version',

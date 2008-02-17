@@ -113,6 +113,7 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
             'MenuEditLockItems' => '_Veritabanını kilitle',
     
         'MenuDisplay' => '_Filtrele',
+            'MenuSavedSearches' => 'Saved searches',
             'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Tümünü Göste',
             'MenuNoFilter' => '_Hepsi',
@@ -557,6 +558,8 @@ http://le-spektre.org\'a aittir.',
         'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
         'AdvancedSearchCriteria' => 'Criteria',
         'AdvancedSearchAnyField' => 'Any field',
+        'AdvancedSearchSaveTitle' => 'Save search',
+        'AdvancedSearchSaveName' => 'Name',
 
         'BugReportSubject' => 'Bug report generated from GCstar',
         'BugReportVersion' => 'Version',

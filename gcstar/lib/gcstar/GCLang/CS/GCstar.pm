@@ -108,6 +108,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
             'MenuEditLockItems' => '_Uzamkni sbírku',
     
         'MenuDisplay' => '_Filtr',
+            'MenuSavedSearches' => 'Saved searches',
             'MenuAdvancedSearch' => '_Pokročilé vyhledávání',
             'MenuViewAllItems' => 'Zobrazit _všechny položky',
             'MenuNoFilter' => '_Vše',
@@ -551,6 +552,8 @@ http://le-spektre.org',
         'AdvancedSearchTypeOr' => 'Položky odpovídají alespoň jedné podmínce',
         'AdvancedSearchCriteria' => 'Podmínky',
         'AdvancedSearchAnyField' => 'Any field',
+        'AdvancedSearchSaveTitle' => 'Save search',
+        'AdvancedSearchSaveName' => 'Name',
 
         'BugReportSubject' => 'Zpráva o chybě generovaná z GCstar',
         'BugReportVersion' => 'Verze',

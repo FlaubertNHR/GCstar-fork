@@ -119,6 +119,7 @@
             'MenuEditLockItems' => '_إقفال المجموعة',
     
         'MenuDisplay' => 'ت_صفية',
+            'MenuSavedSearches' => 'Saved searches',
             'MenuAdvancedSearch' => 'ب_حث متقدّم',
             'MenuViewAllItems' => 'عرض _كل العناصر',
             'MenuNoFilter' => '_أي شيء',
@@ -573,6 +574,8 @@ hali83@cec.sy',
         'AdvancedSearchTypeOr' => 'مطايقة معيار واحد على الأقل',
         'AdvancedSearchCriteria' => 'المعيار',
         'AdvancedSearchAnyField' => 'Any field',
+        'AdvancedSearchSaveTitle' => 'Save search',
+        'AdvancedSearchSaveName' => 'Name',
  
         'BugReportSubject' => 'Bug report generated from GCstar',
         'BugReportVersion' => 'Version',

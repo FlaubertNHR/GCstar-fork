@@ -137,7 +137,7 @@ use GCUtils;
 
         $self->{info} = {};
     }
-    
+
     sub getComparisonFunction
     {
         my ($self, $type) = @_;
@@ -645,6 +645,27 @@ use Gtk2;
         $self->{remove}->set_sensitive(0) if $self->{nbFields} < 2;
     }
 
+    sub generateSearch
+    {
+        my $self = shift;
+        my @info;
+        my $i = 0;
+        foreach (@{$self->{fields}})
+        {
+            my $field = $_->getValue;
+            push @info, {
+                field => $field,
+                value => $self->{values}->[$i]->getValue,
+                filter => [$self->{comps}->[$i]->getValue,
+                           $self->{model}->{fieldsInfo}->{$field}->{type} eq 'number',
+                           undef]
+            }
+                if ! $self->{values}->[$i]->isEmpty;
+            $i++;
+        }
+        $self->{search} = \@info;        
+    }
+
     sub show
     {
         my $self = shift;
@@ -657,22 +678,11 @@ use Gtk2;
             my $response = $self->run;
             if ($response eq 'ok')
             {
-                my @info;
-                my $i = 0;
-                foreach (@{$self->{fields}})
-                {
-                    my $field = $_->getValue;
-                    push @info, {
-                        field => $field,
-                        value => $self->{values}->[$i]->getValue,
-                        filter => [$self->{comps}->[$i]->getValue,
-                                   $self->{model}->{fieldsInfo}->{$field}->{type} eq 'number',
-                                   undef]
-                    }
-                        if ! $self->{values}->[$i]->isEmpty;
-                    $i++;
-                }
-                $self->{search} = \@info;
+                $self->generateSearch;
+            }
+            else
+            {
+                $self->{search} = undef;
             }
             $ended = 1 if ($response eq 'ok') || ($response eq 'cancel') || ($response eq 'delete-event');
             $self->clear if ($response eq 'reject');
@@ -685,6 +695,40 @@ use Gtk2;
         my $self = shift;
         
         return ($self->{testAnd}->get_active ? 'and' : 'or');
+    }
+
+    sub saveSearch
+    {
+        my $self = shift;
+        
+        my $dialog = new Gtk2::Dialog($self->{parent}->{lang}->{AdvancedSearchSaveTitle},
+                                      $self,
+                                      [qw/modal destroy-with-parent/],
+                                      @GCDialogs::okCancelButtons
+                                      );
+
+        my $hbox = Gtk2::HBox->new(0, $GCUtils::halfMargin);
+        my $label = Gtk2::Label->new($self->{parent}->{lang}->{AdvancedSearchSaveName});
+        $hbox->pack_start($label, 0, 0, 0);
+        my $entry = Gtk2::Entry->new;
+        $hbox->pack_start($entry, 1, 1, 0);
+        $hbox->show_all;
+        $dialog->vbox->pack_start($hbox, 1, 1, $GCUtils::margin);
+        $dialog->set_default_response('ok');
+        $entry->set_activates_default(1);
+        my $response = $dialog->run;
+        $dialog->destroy;
+
+        if ($response eq 'ok')
+        {
+            $self->generateSearch;
+            my $info = {
+                'name' => $entry->get_text,
+                'mode' => $self->getMode,
+                'info' => $self->{search}
+            };
+            $self->{parent}->addUserFilter($info);
+        }
     }
 
     sub new
@@ -731,6 +775,11 @@ use Gtk2;
             $self->removeItem;
         });
         $hboxAction->pack_start($self->{remove}, 0, 0, $GCUtils::margin);
+        $self->{save} = Gtk2::Button->new_from_stock('gtk-save');
+        $self->{save}->signal_connect('clicked' => sub {
+            $self->saveSearch;
+        });
+        $hboxAction->pack_end($self->{save}, 0, 0, $GCUtils::margin);
         $allTable->attach($hboxAction, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($allTable,1,1,0);

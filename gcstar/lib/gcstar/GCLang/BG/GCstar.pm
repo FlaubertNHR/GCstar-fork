@@ -109,6 +109,7 @@
             'MenuEditLockItems' => '_Заключване на колекция',
 
         'MenuDisplay' => 'Ф_илтър',
+            'MenuSavedSearches' => 'Saved searches',
             'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Показване на _всички филми',
             'MenuNoFilter' => '_Всякакъв',
@@ -552,6 +553,8 @@ http://le-spektre.org',
         'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
         'AdvancedSearchCriteria' => 'Criteria',
         'AdvancedSearchAnyField' => 'Any field',
+        'AdvancedSearchSaveTitle' => 'Save search',
+        'AdvancedSearchSaveName' => 'Name',
 
         'BugReportSubject' => 'Bug report generated from GCstar',
         'BugReportVersion' => 'Version',

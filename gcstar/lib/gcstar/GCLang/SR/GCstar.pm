@@ -106,6 +106,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
     		'MenuEditLockItems' => '_Zaključaj Kolekciju',
     
     	'MenuDisplay' => 'F_ilter',
+            'MenuSavedSearches' => 'Saved searches',
             'MenuAdvancedSearch' => 'A_dvanced Search',
     		'MenuViewAllItems' => 'Prikaži _Sve Filmove',
             'MenuNoFilter' => '_Bilo Koji',
@@ -549,6 +550,8 @@ http://le-spektre.org',
         'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
         'AdvancedSearchCriteria' => 'Criteria',
         'AdvancedSearchAnyField' => 'Any field',
+        'AdvancedSearchSaveTitle' => 'Save search',
+        'AdvancedSearchSaveName' => 'Name',
 
         'BugReportSubject' => 'Bug report generated from GCstar',
         'BugReportVersion' => 'Version',

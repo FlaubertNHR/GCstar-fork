@@ -109,6 +109,7 @@
             'MenuEditLockItems' => 'За_блокувати колекцію',
     
         'MenuDisplay' => 'Ф_ільтр',
+            'MenuSavedSearches' => 'Saved searches',
             'MenuAdvancedSearch' => '_Розширений пошук',
             'MenuViewAllItems' => 'Показати _всі записи',
             'MenuNoFilter' => '_Усі',
@@ -553,6 +554,8 @@ http://le-spektre.org',
         'AdvancedSearchTypeOr' => 'Записи, що відповідають хоча б одному критерію',
         'AdvancedSearchCriteria' => 'Критерій',
         'AdvancedSearchAnyField' => 'Будь-яке поле',
+        'AdvancedSearchSaveTitle' => 'Save search',
+        'AdvancedSearchSaveName' => 'Name',
  
         'BugReportSubject' => 'Звіт про помилку, згенерований GCstar',
         'BugReportVersion' => 'Версія',
