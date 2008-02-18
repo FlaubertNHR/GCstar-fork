@@ -166,6 +166,8 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
         'OptionsCreationError'=> 'Non se pode crear o ficheiro de opcións: ',
         'OptionsOpenError'=> 'Non se pode abrir o ficheiro de opcións: ',
         'OptionsSaveError'=> 'Non se pode gardar o ficheiro de opcións: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Que pode ver esta noite ?',
         'RandomError'=> 'Non pode seleccionar ningún elemento',

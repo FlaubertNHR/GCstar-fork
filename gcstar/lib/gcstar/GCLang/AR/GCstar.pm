@@ -176,6 +176,8 @@
         'OptionsCreationError'=> 'غير قادر على إنشاء ملف الخيارات: ',
         'OptionsOpenError'=> 'غير قادر على فتح ملف الخيارات: ',
         'OptionsSaveError'=> 'غير قادر على حفظ ملف الخيارات: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'ما الذي ترغب برؤيته هذا المساء؟',
         'RandomError'=> 'لم يتم تحديد أي عنصر',

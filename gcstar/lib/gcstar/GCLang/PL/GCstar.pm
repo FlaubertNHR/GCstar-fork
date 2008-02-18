@@ -166,6 +166,8 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'OptionsCreationError'=> 'Nie mogę stworzyć pliku konfiguracji: ',
         'OptionsOpenError'=> 'Nie mogę otworzyć pliku konfiguracji: ',
         'OptionsSaveError'=> 'Nie mogę zapisać pliku konfiguracji: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
 
         'RandomTooltip' => 'Co by tu dziś ...?',
         'RandomError'=> 'Wszystko już było',

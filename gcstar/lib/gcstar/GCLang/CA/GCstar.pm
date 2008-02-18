@@ -166,6 +166,8 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'OptionsCreationError'=> 'Impossible crear el fitxer d\'opcions: ',
         'OptionsOpenError'=> 'Impossible obrir el fitxer d\'opcions: ',
         'OptionsSaveError'=> 'Impossible desar el fitxer d\'opcions: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
 
         'RandomTooltip' => 'Qué voleu veure aquesta nit?',
         'RandomError'=> 'No queden elements per a seleccionar',

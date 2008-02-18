@@ -171,6 +171,8 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'OptionsCreationError'=> 'Generazione file opzioni impossibile: ',
         'OptionsOpenError'=> 'Caricamento file opzioni impossibile: ',
         'OptionsSaveError'=> 'Salvataggio file opzioni impossibile: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
 
         'RandomTooltip' => 'Articoli non visti',
         'RandomError'=> 'Non ci sono articoli non visti',

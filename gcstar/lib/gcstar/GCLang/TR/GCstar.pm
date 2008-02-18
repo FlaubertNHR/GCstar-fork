@@ -170,6 +170,8 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'OptionsCreationError'=> 'Ayar dosyası oluşturulamıyor: ',
         'OptionsOpenError'=> 'Ayar dosyası açılamıyor: ',
         'OptionsSaveError'=> 'Ayar dosyası kaydedilemiyor: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Bana öneride bulun. Rastgele dosya seçer.',
         'RandomError'=> 'Tüm başlıkları izlemişsiniz ya da veritanında başlık yok.',

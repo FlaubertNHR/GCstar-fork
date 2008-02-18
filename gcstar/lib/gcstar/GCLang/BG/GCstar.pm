@@ -166,6 +166,8 @@
         'OptionsCreationError'=> 'Файлът с настройки не може да бъде създаден: ',
         'OptionsOpenError'=> 'Файлът с настройки не може да бъде отворен: ',
         'OptionsSaveError'=> 'Файлът с настройки не може да бъде съхранен:',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Какво да се гледа тази вечер?',
         'RandomError'=> 'Няме филми, които да не сте гледали',

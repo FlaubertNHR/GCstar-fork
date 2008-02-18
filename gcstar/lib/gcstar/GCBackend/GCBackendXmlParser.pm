@@ -242,7 +242,12 @@ use GCBackend::GCBackendXmlCommon;
                 }
                 else
                 {
-                    $globalModelLoader->setCurrentModel($attrs{type});
+                    if (! $globalModelLoader->setCurrentModel($attrs{type}))
+                    {
+                        die $globalModelLoader->{lang}->{ErrorModelNotFound}.$attrs{type}
+                           ."\n\n"
+                           .$globalModelLoader->getUserModelsDirError."\n";
+                    }
                 }
             }
 # SAVED HISTORIES DEACTIVATED

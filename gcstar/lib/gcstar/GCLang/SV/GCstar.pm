@@ -163,6 +163,8 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'OptionsCreationError'=> 'Kan inte skapa inställningsfil: ',
         'OptionsOpenError'=> 'Kan inte öppna inställningsfil: ',
         'OptionsSaveError'=> 'Kan inte spara inställningsfil: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Vad ska vi se ikväll ?',
         'RandomError'=> 'Du har inga artiklar som kan bli valda',

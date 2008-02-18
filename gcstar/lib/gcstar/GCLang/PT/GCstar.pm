@@ -166,6 +166,8 @@ pode usar o <b>botão abaixo dos detalhes do item</b>.',
         'OptionsCreationError'=> 'Impossível criar um arquivo de opções: ',
         'OptionsOpenError'=> 'Impossível abrir um arquivo de opções: ',
         'OptionsSaveError'=> 'Impossível salvar um arquivo de opções: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
 
         'RandomTooltip' => 'O que quer ver esta noite?',
         'RandomError'=> 'Você não possui itens selecionáveis',

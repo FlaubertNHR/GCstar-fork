@@ -1605,6 +1605,13 @@ use Gtk2;
             $self->checkToolbarPosition(1);
         }
     }
+    
+    sub getUserModelsDirError
+    {
+        my $self = shift;
+        return $self->{lang}->{ErrorModelUserDir}
+              .$self->{modelsFactory}->{persoDirectory};
+    }
 
     sub setCurrentModel
     {
@@ -1621,8 +1628,12 @@ use Gtk2;
         {
             $self->{model} = $self->{modelsFactory}->getModel($model)
         }
+        if (!$self->{model})
+        {
+            return 0;
+        }
         $self->{items}->initModel($self->{model});
-        return $self->{model};
+        return 1;
     }
 
     sub preloadModel

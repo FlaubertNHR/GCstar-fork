@@ -166,6 +166,8 @@
         'OptionsCreationError'=> 'Не могу создать файл опций: ',
         'OptionsOpenError'=> 'Не могу открыть файл опций: ',
         'OptionsSaveError'=> 'Не могу сохранить файл опций: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Чего бы посмотреть сегодня вечером ?',
         'RandomError'=> 'У вас нет непросмотренных фильмов',

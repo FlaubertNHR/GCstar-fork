@@ -166,6 +166,8 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'OptionsCreationError'=> 'Imposible crear el fichero de opciones : ',
         'OptionsOpenError'=> 'Imposible abrir el fichero de opciones : ',
         'OptionsSaveError'=> 'Imposible guardar el fichero de opciones',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
 
         'RandomTooltip' => '¿Qué quieres ver esta noche?',
         'RandomError'=> 'No quedan películas sin ver',

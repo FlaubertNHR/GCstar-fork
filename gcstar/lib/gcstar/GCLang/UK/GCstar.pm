@@ -166,6 +166,8 @@
         'OptionsCreationError'=> 'Неможливо створити файл опцій: ',
         'OptionsOpenError'=> 'Неможливо відкрити файл опцій: ',
         'OptionsSaveError'=> 'Неможливо зберегти файл опцій: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Що подивитись сьогодні ввечері ?',
         'RandomError'=> 'У вас немає вибраних записів',

@@ -166,6 +166,8 @@ may use the <b>button below item details</b>.',
         'OptionsCreationError'=> 'Cannot create options file: ',
         'OptionsOpenError'=> 'Cannot open options file: ',
         'OptionsSaveError'=> 'Cannot save options file: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'What to see this evening ?',
         'RandomError'=> 'You have no item that could be selected',

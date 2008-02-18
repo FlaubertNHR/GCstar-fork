@@ -166,6 +166,8 @@ hogy melyik oldalról valók az információk.',
         'OptionsCreationError'=> 'Nem lehet létrehozni a beállítás-fájlt: ',
         'OptionsOpenError'=> 'Nem lehet megnyitni a beállítás-fájlt: ',
         'OptionsSaveError'=> 'Nem lehet menteni a beállítás-fájlt: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Mit nézünk ma este ?',
         'RandomError'=> 'Nincs kijelölhető elem',

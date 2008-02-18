@@ -165,6 +165,8 @@ Webseite, von der die Informationen stammen.',
         'OptionsCreationError'=> 'Kann die Einstellungsdatei nicht erstellen: ',
         'OptionsOpenError'=> 'Kann die Einstellungen nicht laden: ',
         'OptionsSaveError'=> 'Kann die Einstellungen nicht speichern: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Film für heute Abend vorschlagen',
         'RandomError'=> 'Sie haben keine ungesehenen Filme',

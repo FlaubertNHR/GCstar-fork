@@ -168,6 +168,8 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'OptionsCreationError'=> 'Impossible de créer le fichier d\'options : ',
         'OptionsOpenError'=> 'Impossible d\'ouvrir le fichier d\'options : ',
         'OptionsSaveError'=> 'Impossible d\'enregistrer le fichier d\'options : ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
 
         'RandomTooltip' => 'Que vais-je regarder ce soir ?',
         'RandomError'=> 'Vous n\'avez pas d\'élément pouvant être selectionné',

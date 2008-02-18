@@ -166,6 +166,8 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'OptionsCreationError'=> 'Nu pot crea fişierul de opţiuni: ',
         'OptionsOpenError'=> 'Nu pot deschide fişierul de opţiuni: ',
         'OptionsSaveError'=> 'Nu pot salva fişierul de opţiuni: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Ce să vedem în acestă seară?',
         'RandomError'=> 'Nu aveţi nici un element care să poate fi selectat',

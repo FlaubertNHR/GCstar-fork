@@ -163,6 +163,8 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'OptionsCreationError'=> 'Ne mogu da napravim fajl sa opcijama: ',
         'OptionsOpenError'=> 'Ne mogu da otvorim fajl sa opcijama: ',
         'OptionsSaveError'=> 'Ne mogu da sačuvam fajl sa opcijama:  ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Šta gledati večeras ?',
         'RandomError'=> 'Nemate neodgledanih filmova',

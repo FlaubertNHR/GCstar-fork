@@ -165,6 +165,8 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'OptionsCreationError'=> 'Nemohu vytvořit soubor s nastavením: ',
         'OptionsOpenError'=> 'Nemohu otevřít soubor s nastavením: ',
         'OptionsSaveError'=> 'Nemohu uložit soubor s nastavením: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Co budu dělat dnes večer?',
         'RandomError'=> 'Nic nemáte',
