@@ -235,9 +235,10 @@ use strict;
                 $self->{userFiltersMenu}->remove($_);
                 $_->destroy;
             }
-            $self->{menuDisplay}->remove($self->{userFilterItem});
+            $self->{menuDisplay}->remove($self->{userFiltersItem});
             $self->{userFiltersMenu}->destroy;
-            $self->{userFilterItem}->destroy;
+            $self->{userFiltersItem}->destroy;
+            $self->{userFiltersMenu} = 0;
         }
         $self->{existingFilters} = [];
         $self->{existingFiltersMenu} = [];
@@ -976,8 +977,11 @@ use strict;
         }
         unless ($skipUserFilters)
         {
-            $self->{userFiltersMenu}->set_active(0);
-            $self->{userFiltersMenu}->get_active->set_active(1);
+            if ($self->{userFiltersMenu})
+            {
+                $self->{userFiltersMenu}->set_active(0);
+                $self->{userFiltersMenu}->get_active->set_active(1);
+            }
         }
         $self->unblock;
     }
