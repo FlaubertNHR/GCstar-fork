@@ -104,7 +104,6 @@ use GCBackend::GCBackendXmlCommon;
             histories => \$self->{histories},
             gotHistory => (1 + ($historyInline ? 0 : 1)),   # We always have an initalized history with this BE.
         };
-        #return $self->{loaded};
     }
 
     # Parser routines
@@ -156,17 +155,10 @@ use GCBackend::GCBackendXmlCommon;
     
     sub EndDocument
     {
-        if ($inlineModel)
+        if (($inlineModel) &&  ($isInline))
         {
-            if ($isInline)
-            {
-                $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
-                                                               inlinePreferences => $inlinePreferences});
-            }
-            else
-            {
-                $globalModelLoader->addFieldsToDefaultModel($inlineModel);
-            }
+            $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
+                                                           inlinePreferences => $inlinePreferences});
         }
     }
     
@@ -185,7 +177,6 @@ use GCBackend::GCBackendXmlCommon;
                 $inLine = 1;
                 $currentIsList = 1;
                 $newItem->{$currentTag} = [] if (ref($newItem->{$currentTag}) ne 'ARRAY');
-                #push @{$newItem->{$currentTag}->{line}}, {col => []};
                 push @{$newItem->{$currentTag}}, [];
             }
             else
@@ -300,7 +291,12 @@ use GCBackend::GCBackendXmlCommon;
                     {
                         $globalModelLoader->setCurrentModelFromInline({inlineModel => $inlineModel,
                                                                        inlinePreferences => $inlinePreferences});
-                        $inlineModel = '';
+                        $inlineModel = undef;
+                    }
+                    elsif($_[1] eq 'userCollection')
+                    {
+                        $globalModelLoader->addFieldsToDefaultModel($inlineModel);
+                        $inlineModel = undef;
                     }
                         
                 }
