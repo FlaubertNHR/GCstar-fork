@@ -72,6 +72,13 @@ use Gtk2;
 		return 1;
     }
 
+    sub savePreferences
+    {
+        my $self = shift;
+        $self->{itemsView}->savePreferences($self->{model}->{preferences})
+            if $self->{itemsView} && $self->{model} && $self->{model}->{preferences};
+    }
+
     sub leave
     {
         my $self = shift;
@@ -86,8 +93,7 @@ use Gtk2;
         $self->{options}->split($self->{pane}->get_position) if ($self->{pane});
 
         $self->{options}->save;
-        $self->{itemsView}->savePreferences($self->{model}->{preferences})
-            if $self->{itemsView};
+        $self->savePreferences;
         $self->{model}->save
             if $self->{model};
 
@@ -793,8 +799,7 @@ use Gtk2;
         $self->{openingFile} = 1;
         my $previousFile = $self->{options}->file;
         $self->setFile($filename);
-        $self->{itemsView}->savePreferences($self->{model}->{preferences})
-            if $self->{itemsView};
+        $self->savePreferences;
         my $previousModel;
         $previousModel = $self->{model}->getName
             if $self->{model};
@@ -1516,8 +1521,7 @@ use Gtk2;
         my $dateFormat = $self->{options}->dateFormat;
         my $spellCheck = $self->{options}->spellCheck;
 
-        $self->{itemsView}->savePreferences($self->{model}->{preferences})
-            if $self->{itemsView};
+        $self->savePreferences;
 
         $self->getDialog('Options')->show;
 
@@ -1618,8 +1622,7 @@ use Gtk2;
     {
         my ($self, $model) = @_;
         $model = 'GCfilms' if ! $model;
-        $self->{itemsView}->savePreferences($self->{model}->{preferences})
-            if $self->{itemsView} && $self->{model};
+        $self->savePreferences;
         $self->{model}->save if $self->{model} && (ref($self->{model}) ne 'HASH');
         if ((ref $model) =~ /GCModelLoader/)
         {
@@ -2285,8 +2288,7 @@ use Gtk2;
         {
             $current = $self->{itemsView}->getCurrentIdx if !$init;
             $self->{pane}->remove($self->{itemsView}) if $self->{pane};
-            $self->{itemsView}->savePreferences($self->{model}->{preferences})
-                if ! $doNotSavePreferences;
+            $self->savePreferences if ! $doNotSavePreferences;
             $self->{itemsView}->destroy;
         }
 
