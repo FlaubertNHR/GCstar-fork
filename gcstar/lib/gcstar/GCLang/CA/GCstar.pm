@@ -110,6 +110,7 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         
         'MenuDisplay' => '_Visualitza',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => '_Cerca avançada',
             'MenuViewAllItems' => '_Mostra tots les elements',
             'MenuNoFilter' => '_Tot',

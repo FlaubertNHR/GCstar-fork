@@ -109,6 +109,7 @@ Webseite, von der die Informationen stammen.',
 
 	'MenuDisplay' => '_Filter',
         'MenuSavedSearches' => 'Saved searches',
+            'MenuSavedSearchesEdit' => 'Modify saved searches',
         'MenuAdvancedSearch' => 'Erweiterte Suche',
 		'MenuViewAllItems' => '_Alle Elemente anzeigen',
 		'MenuNoFilter' => '_Alle',

@@ -228,50 +228,14 @@ use strict;
             $self->{menuDisplay}->remove($_);
             $_->destroy;
         }
-        if ($self->{userFiltersMenu})
-        {
-            foreach ($self->{userFiltersMenu}->get_children)
-            {
-                $self->{userFiltersMenu}->remove($_);
-                $_->destroy;
-            }
-            $self->{menuDisplay}->remove($self->{userFiltersItem});
-            $self->{userFiltersMenu}->destroy;
-            $self->{userFiltersItem}->destroy;
-            $self->{userFiltersMenu} = 0;
-        }
+
         $self->{existingFilters} = [];
         $self->{existingFiltersMenu} = [];
         $self->{dynamicFilters} = {};
         $self->{fieldsInfo} = $fieldsInfo;
         $self->{filtersInfo} = {};
         my $position = ($self->{parent}->{options}->tearoffMenus ? 1 : 0);
-        my @userFilters = @{$model->getUserFilters};
-        if (@userFilters)
-        {
-            $self->{userFiltersMenu} = new Gtk2::Menu;
-            #push @{$self->{existingFiltersMenu}}, $self->{userFiltersMenu};
-            $self->{userFiltersItem} = Gtk2::MenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuSavedSearches});
-            $self->{userFiltersItem}->set_accel_path('<main>/Display/SavedSearches');
-            $self->{userFiltersItem}->set_submenu($self->{userFiltersMenu});
-            $self->{menuDisplay}->insert($self->{userFiltersItem}, $position+1);
-            my $noUserFilter = Gtk2::RadioMenuItem->new(undef, $self->{parent}->{lang}->{ModelOptionsFieldsNone});
-            $self->{userFiltersMenu}->append($noUserFilter);
-            my $userGroup = $noUserFilter->get_group;
-            foreach my $userFilter(@userFilters)
-            {
-                #$self->{userFilters}->{$_->{name}}
-                my $filter = Gtk2::RadioMenuItem->new($userGroup, $userFilter->{name});
-                $filter->signal_connect('activate' => sub {
-                    my ($widget, $filter) = @_;
-                    return if ! $widget->get_active;
-                    $self->selectAll(1, 1);
-                    $self->{parent}->setSearchWithTypes($filter->{info}, $filter->{mode});
-                }, $userFilter);
-                $self->{userFiltersMenu}->append($filter);
-            }
-            $self->{userFiltersItem}->show_all;
-        }
+        $self->createUserFilters($model, $position + 1);
         foreach my $filter(@{$model->{filters}})
         {
             next if (!defined $filter->{quick}) || ($filter->{quick} ne 'true');
@@ -404,7 +368,72 @@ use strict;
             $position++;
         }
     }
-    
+
+    sub createUserFilters
+    {
+        my ($self, $model, $position) = @_;
+        if (!defined $position)
+        {
+            # Here we need to find the correct position
+            $position = 0;
+            foreach ($self->{menuDisplay}->get_children)
+            {
+                $position++;
+                last if $_->isa('Gtk2::SeparatorMenuItem');
+            }
+        }
+        if ($self->{userFiltersMenu})
+        {
+            foreach ($self->{userFiltersMenu}->get_children)
+            {
+                $self->{userFiltersMenu}->remove($_);
+                $_->destroy;
+            }
+            $self->{menuDisplay}->remove($self->{userFiltersItem});
+            $self->{userFiltersMenu}->destroy;
+            $self->{userFiltersItem}->destroy;
+            $self->{userFiltersMenu} = 0;
+        }
+
+        my @userFilters = @{$model->getUserFilters};
+        if (@userFilters)
+        {
+            $self->{userFiltersMenu} = new Gtk2::Menu;
+            $self->{userFiltersItem} = Gtk2::MenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuSavedSearches});
+            $self->{userFiltersItem}->set_accel_path('<main>/Display/SavedSearches');
+            $self->{userFiltersItem}->set_submenu($self->{userFiltersMenu});
+            $self->{menuDisplay}->insert($self->{userFiltersItem}, $position);
+#            my $noUserFilter = Gtk2::RadioMenuItem->new(undef, $self->{parent}->{lang}->{MenuSavedSearchesNone});
+#            $noUserFilter->signal_connect('activate' => sub {
+#            });
+#            $self->{userFiltersMenu}->append($noUserFilter);
+#            my $userGroup = $noUserFilter->get_group;
+            my $userGroup = undef;
+            foreach my $userFilter(@userFilters)
+            {
+                #$self->{userFilters}->{$_->{name}}
+                my $filter = Gtk2::RadioMenuItem->new($userGroup, $userFilter->{name});
+                $userGroup = $filter->get_group if ! $userGroup;
+                $filter->signal_connect('activate' => sub {
+                    my ($widget, $filter) = @_;
+                    return if ! $widget->get_active;
+                    $self->selectAll(1, 1);
+                    $self->{parent}->setSearchWithTypes($filter->{info}, $filter->{mode});
+                }, $userFilter);
+                $self->{userFiltersMenu}->append($filter);
+            }
+            $self->{userFiltersMenu}->append(Gtk2::SeparatorMenuItem->new);
+            my $editUserFilter = Gtk2::MenuItem->new($self->{parent}->{lang}->{MenuSavedSearchesEdit});
+            $editUserFilter->signal_connect('activate' => sub {
+                $self->{parent}->editSavedSearches;
+            });
+            $self->{userFiltersMenu}->append($editUserFilter);
+
+            $self->{userFiltersItem}->show_all;
+            $self->{menuDisplay}->show_all;
+        }
+    }
+
     sub refreshFilters
     {
         my $self = shift;

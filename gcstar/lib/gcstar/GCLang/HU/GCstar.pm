@@ -110,6 +110,7 @@ hogy melyik oldalról valók az információk.',
     
         'MenuDisplay' => 'S_zűrő',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'Haladó keresés',
             'MenuViewAllItems' => '_Elemek mutatása',
             'MenuNoFilter' => '_Minden',

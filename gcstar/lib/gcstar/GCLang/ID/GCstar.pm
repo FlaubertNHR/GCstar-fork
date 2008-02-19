@@ -110,6 +110,7 @@ may use the <b>button below item details</b>.',
     
         'MenuDisplay' => 'F_ilter',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Show _All items',
             'MenuNoFilter' => '_Any',

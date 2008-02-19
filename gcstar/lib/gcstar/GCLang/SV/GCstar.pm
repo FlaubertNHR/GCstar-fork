@@ -107,6 +107,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
     
         'MenuDisplay' => 'F_ilter',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'A_vancerad Sök',
             'MenuViewAllItems' => 'Visa _Alla artiklar',
             'MenuNoFilter' => '_Någon',

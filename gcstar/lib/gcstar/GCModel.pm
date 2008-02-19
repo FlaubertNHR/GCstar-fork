@@ -412,27 +412,44 @@ our $initDefault = 'DefaultNewItem';
     sub getUserFilters
     {
         my $self = shift;
-        my @filters;
-        mkdir $self->{userFiltersDir};
-        foreach my $filterFile(sort glob($self->{userFiltersDir}.'/*'))
+        if (!$self->{userFilters})
         {
-            my $xs = XML::Simple->new;
-            my $filter = $xs->XMLin($filterFile,
-                                    ForceArray => ['info', 'filter']);
-            push @filters, $filter;
-            
+            my @filters;
+            mkdir $self->{userFiltersDir};
+            foreach my $filterFile(sort {uc($a) cmp uc($b)} glob($self->{userFiltersDir}.'/*'))
+            {
+                my $xs = XML::Simple->new;
+                my $filter = $xs->XMLin($filterFile,
+                                        ForceArray => ['info', 'filter']);
+                push @filters, $filter;
+                $self->{isUserFilterSaved}->{$filter->{name}} = 1;
+            }
+            $self->{userFilters} = \@filters;
         }
-        return \@filters;
+        return $self->{userFilters};
+    }
+
+    sub saveUserFilters
+    {
+        my $self = shift;
+        my $xs = XML::Simple->new;
+        foreach my $filter(@{$self->{userFilters}})
+        {
+            next if $self->{isUserFilterSaved}->{$filter->{name}};
+            my $fileName = GCUtils::getSafeFileName($filter->{name});
+            $xs->XMLout($filter,
+                        RootName => 'search',
+                        OutputFile => $self->{userFiltersDir}."/$fileName");
+            $self->{isUserFilterSaved}->{$filter->{name}} = 1;
+        }
     }
     
     sub addUserFilter
     {
         my ($self, $filter) = @_;
-        my $xs = XML::Simple->new;
-        my $fileName = GCUtils::getSafeFileName($filter->{name});
-        $xs->XMLout($filter,
-                    RootName => 'search',
-                    OutputFile => $self->{userFiltersDir}."/$fileName");
+        push (@{$self->{userFilters}}, $filter);
+        my @sorted = sort {uc($a->{name}) cmp uc($b->{name})} @{$self->{userFilters}};
+        $self->{userFilters} = \@sorted;
     }
 
     sub addDefaultFields
@@ -1368,6 +1385,7 @@ our $initDefault = 'DefaultNewItem';
         my $self = shift;
         $self->{preferences}->save
             if ! $self->{isInline};
+        $self->saveUserFilters;
     }
 }
 

@@ -110,6 +110,7 @@
 
         'MenuDisplay' => 'Ф_илтър',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Показване на _всички филми',
             'MenuNoFilter' => '_Всякакъв',

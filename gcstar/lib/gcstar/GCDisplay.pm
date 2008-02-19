@@ -779,7 +779,7 @@ use Gtk2;
         $self->{save}->signal_connect('clicked' => sub {
             $self->saveSearch;
         });
-        $hboxAction->pack_end($self->{save}, 0, 0, $GCUtils::margin);
+        $hboxAction->pack_end($self->{save}, 0, 0, 0);
         $allTable->attach($hboxAction, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($allTable,1,1,0);

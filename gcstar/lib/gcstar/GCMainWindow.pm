@@ -1111,6 +1111,7 @@ use Gtk2;
     {
         my ($self, $filter) = @_;
         $self->{model}->addUserFilter($filter);
+        $self->{menubar}->createUserFilters($self->{model});
     }
 
     sub showBorrowed
