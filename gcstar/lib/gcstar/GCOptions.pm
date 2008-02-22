@@ -1320,6 +1320,12 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tabs->append_page_menu($vboxInternet, $internetButton, Gtk2::Label->new($parent->{lang}->{OptionsInternet}));
         $tabs->append_page_menu($vboxConvenience, $conveniencesButton, Gtk2::Label->new($parent->{lang}->{OptionsConveniences}));
 
+#        $tabs->append_page($vboxMain, $parent->{lang}->{OptionsMain});
+#        $tabs->append_page($vboxDisplay, $parent->{lang}->{OptionsDisplay});
+#        $tabs->append_page($vboxPath, $parent->{lang}->{OptionsPaths});
+#        $tabs->append_page($vboxInternet, $parent->{lang}->{OptionsInternet});
+#        $tabs->append_page($vboxConvenience, $parent->{lang}->{OptionsConveniences});
+
         $tabs->set_tab_label_packing ($vboxMain, 1, 0, 'start');
         $tabs->set_tab_label_packing ($vboxDisplay, 1, 0, 'start');
         $tabs->set_tab_label_packing ($vboxPath, 1, 0, 'start');
