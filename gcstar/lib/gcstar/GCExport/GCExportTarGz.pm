@@ -93,7 +93,8 @@ use GCExport::GCExportBase;
             my $backend = new GCBackend::GCBeXmlParser($self);
             $backend->setParameters(file => $baseDir.'/'.$listFile,
                                     version => $self->{options}->{parent}->{version},
-                                    wantRestore => 1);
+                                    wantRestore => 1,
+                                    standAlone => 1);
     
             my $result = $backend->save($options->{items},
                                         $options->{originalList}->getInformation,

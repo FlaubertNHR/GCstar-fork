@@ -84,9 +84,7 @@ use utf8;
     sub setParameters
     {
         my ($self, %options) = @_;
-        $self->{file} = $options{file};
-        $self->{version} = $options{version};
-        $self->{wantRestore} = $options{wantRestore};
+        $self->{$_} = $options{$_} foreach keys %options;
     }
 
     sub hashToXMLString
@@ -149,7 +147,8 @@ use utf8;
             $versionString = ' version="'.$self->{version}.'"';
         }
         
-        if ($self->{modelLoader}->{model}->isInline)
+        if (($self->{modelLoader}->{model}->isInline)
+         || ($self->{modelLoader}->{model}->isPersonal && $self->{standAlone}))
         {
             $xmlModel = $self->{modelLoader}->{model}->toString('collectionInlineDescription', 1);
             $xmlPreferences = $self->{modelLoader}->{model}->{preferences}->toXmlString;
