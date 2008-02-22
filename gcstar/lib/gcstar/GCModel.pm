@@ -412,6 +412,8 @@ our $initDefault = 'DefaultNewItem';
     sub getUserFilters
     {
         my $self = shift;
+        # Deactive user filters for personal collections without a name
+        return [] if ! $self->getName;
         if (!$self->{userFilters})
         {
             my @filters;
@@ -1367,9 +1369,8 @@ our $initDefault = 'DefaultNewItem';
     {
         my ($proto, $parent, $container) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = {parent => $parent};
+        my $self  = {parent => $parent, isInline => 1, isPersonal => 1};
         bless $self, $class;
-        $self->{isInline} = 1;
         $self->{xmlString} = '<collection><options/><groups/><fields lending="false" tags="false"/></collection>';
         $self->{preferences} = GCOptionLoader->newFromXmlString('');
         if ($container)
