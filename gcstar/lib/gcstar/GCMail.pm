@@ -216,7 +216,7 @@ sub getMailers
 {
     package GCMailer;
 
-    use URI::Escape;
+    use URI::Escape qw(uri_escape_utf8);
 
     sub new
     {
@@ -273,14 +273,13 @@ sub getMailers
         }
         else
         {
-            $mail->{body} = uri_escape($mail->{body});
-            
-            my $command = $muas->{$self->{parent}->{options}->mailer};
+            $mail->{body} = uri_escape_utf8($mail->{body});
+            my $clients = GCMail::getMailers();
+            my $command = $clients->{$self->{parent}->{options}->mailer};
             $command =~ s/%f/$mail->{from}/gx;
             $command =~ s/%t/$mail->{to}/gx;
             $command =~ s/%s/$mail->{subject}/gx;
             $command =~ s/%b/$mail->{body}/gx;
-            
             #system $command;
             $self->{parent}->launch($command, 'program', 1);
         }
