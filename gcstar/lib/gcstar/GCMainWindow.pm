@@ -1119,6 +1119,14 @@ use Gtk2;
         $self->{menubar}->createUserFilters($self->{model});
     }
 
+    sub editSavedSearches
+    {
+        my $self = shift;
+        my $dialog = $self->getDialog('UserFilters');
+        $dialog->setModel($self->{model});
+        $dialog->show
+    }
+
     sub showBorrowed
     {
         my $self = shift;
@@ -1681,6 +1689,7 @@ use Gtk2;
     sub notifyModelChange
     {
         my $self = shift;
+
         #We deactivate some updates
         my $previousInitializing = $self->{initializing};
         $self->{initializing} = 1;
@@ -1713,7 +1722,6 @@ use Gtk2;
         $self->getDialog('Import')->setModel
             if $self->{ImportDialog};
 
-
         $self->checkPlugin;
         
         $self->{initializing} = $previousInitializing;
@@ -1722,7 +1730,6 @@ use Gtk2;
     sub editModel
     {
         my $self = shift;
-
         my $dialog = $self->getDialog('ModelsSettings');
         my $isPersonal = $self->{model}->isPersonal;
         $dialog->setPersonalMode($isPersonal);
@@ -1757,7 +1764,6 @@ use Gtk2;
                     play => $dialog->getPlayField,
                 );
                 $self->{model}->setOptions(\%fields, 'no.png');
-
                 $self->{model}->setGroups($dialog->getGroups);
                 $self->{model}->setFields($dialog->{fields}, $dialog->hasLending, $dialog->hasTags);
                 $self->{model}->setFilters($dialog->getFilters($self->{model}->{fieldsInfo}));
