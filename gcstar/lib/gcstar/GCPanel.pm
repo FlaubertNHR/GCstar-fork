@@ -748,7 +748,16 @@ use strict;
     sub getValues
     {
         my ($self, $field) = @_;
-        return $self->{$field}->getValues;                
+        if ($field eq $self->{model}->{commonFields}->{borrower}->{name})
+        {
+            my $borrowers = $self->{model}->getValues($self->{model}->{commonFields}->{borrower}->{name});
+            shift @{$borrowers} if !$borrowers->[0]->{displayed};
+            return $borrowers;
+        }
+        else
+        {        
+            return $self->{$field}->getValues;                
+        }
     }
     
 
@@ -772,7 +781,7 @@ use strict;
 
     sub setBorrowers
     {
-        my ($self, $values) = @_;
+        my ($self) = @_;
     }
 
     sub createSpecial
@@ -879,11 +888,15 @@ use strict;
         else
         {
             # See GCColorLabel constructor for the meaning of listType;
+            $widget = new GCColorLabel($self->{styles}->{field}->{bgColor});
             if ($info->{value} eq $self->{model}->{commonFields}->{borrower}->{name})
             {
                 $self->{prepare}->{$info->{value}}->{func} = 'prepareBorrower';
             }
-            $widget = new GCColorLabel($self->{styles}->{field}->{bgColor});
+            elsif ($info->{type} eq 'date')
+            {
+                $self->{prepare}->{$info->{value}}->{func} = 'prepareDate';
+            }
             $self->{style}->{$info->{value}} = 'field';
             $widget->set_selectable(0);
             $widget->set_padding(5,5);
@@ -946,6 +959,13 @@ use strict;
         $value = $self->{lang}->{PanelNobody} if $value eq 'none';
         $value = $self->{lang}->{PanelUnknown} if $value eq 'unknown';
         return $value;
+    }
+
+    sub prepareDate
+    {
+        my ($self, $value) = @_;
+
+        return GCUtils::timeToStr($value, $self->{parent}->{options}->dateFormat)
     }
 
     sub AUTOLOAD
@@ -1155,6 +1175,19 @@ use strict;
         }
    }
 
+    sub setBorrowers
+    {
+        my $self = shift;
+
+        return if ! $self->{borrowerControl};
+  
+        my $borrowers = $self->{model}->getValues($self->{model}->{commonFields}->{borrower}->{name});
+        shift @{$borrowers} if !$borrowers->[0]->{displayed};
+        $self->{borrowerControl}->setValues($borrowers);
+
+        return;
+    }
+
     sub sendBorrowerEmail
     {
         use GCDialogs;
@@ -1187,20 +1220,6 @@ use strict;
        $self->{parent}->deleteCurrentItem;
     }
 
-    sub setBorrowers
-    {
-        my $self = shift;
-
-        return if ! $self->{borrowerControl};
-  
-        my $borrowers = $self->{model}->getValues($self->{model}->{commonFields}->{borrower}->{name});
-        shift @{$borrowers} if !$borrowers->[0]->{displayed};
-        $self->{borrowerControl}->setValues($borrowers);
-
-        return;
-
-    }
-    
     sub createItem
     {
         my ($self, $info) = @_;
@@ -1328,9 +1347,8 @@ use strict;
         }
         elsif ($info->{type} eq 'date')
         {
-            $widget = new GCDate($self, $self->{lang});
-            $widget->setFormat($self->{parent}->{options}->dateFormat)
-                if $self->{parent}->{options}->dateFormat;
+            $widget = new GCDate($self, $self->{lang}, 0,
+                                 $self->{parent}->{options}->dateFormat);
             push @{$self->{dateFields}}, $widget;
         }
         elsif ($info->{type} eq 'formatted')
