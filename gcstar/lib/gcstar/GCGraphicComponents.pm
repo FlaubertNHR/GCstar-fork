@@ -192,7 +192,6 @@ use strict;
     sub setValues
     {
         my ($self, $values) = @_;
-
         if ($self->{listType} == 0)
         {
             $self->{history} = {};
@@ -771,11 +770,13 @@ BEGIN {
 
     sub new
     {
-        my ($proto, $parent, $lang, $reverseDate) = @_;
+        my ($proto, $parent, $lang, $reverseDate, $format) = @_;
+        $format ||= '%d/%m/%Y';
         my $class = ref($proto) || $proto;
-    
+
         my $self = $class->SUPER::new;
         bless ($self, $class);
+
         $self->{parent} = $parent;
         $self->getMainParent;
         $self->{reverseDate} = $reverseDate;
@@ -788,7 +789,7 @@ BEGIN {
         $self->pack_start($self->{entry}, 1, 1, 0);
         $self->pack_start($self->{button}, 0, 0, 0);
         
-        $self->{format} = '%d/%m/%Y';
+        $self->{format} = $format;
         #$self->{format} = '%d %B %Y';
         return $self;
     }
@@ -2793,10 +2794,10 @@ BEGIN {
         else
         {
             $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
-                $self->{description}->set_size_request($self->allocation->width 
-                                                     - $self->{label}->allocation->width
-                                                     - ( 4 * $GCUtils::margin)
-                                                     , -1);
+                my $width = $self->allocation->width 
+                          - $self->{label}->allocation->width
+                          - ( 4 * $GCUtils::margin);
+                $self->{description}->set_size_request(($width >= -1) ? $width : -1 , -1);
                 return 0;
             });
             if ($mode eq 'wrap')
