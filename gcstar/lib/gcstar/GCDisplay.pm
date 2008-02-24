@@ -519,7 +519,8 @@ use Gtk2;
         }
         elsif ($info->{type} eq 'date')
         {
-            $widget = new GCDate($self, $self->{parent}->{lang}, 1);
+            $widget = new GCDate($self, $self->{parent}->{lang}, 1,
+                                 $self->{parent}->{options}->dateFormat);
         }
         else
         {
@@ -838,6 +839,51 @@ use Gtk2;
         $self->{layoutTable}->attach($newWidget, 2, 3, $idx, $idx+1,
                                      ['expand', 'fill'], 'fill', 0, 0);
         $newWidget->show_all;
+    }
+}
+
+{
+    package GCUserFiltersDialog;
+    
+    use GCGraphicComponents;
+    use base 'GCModalDialog';
+
+    sub setModel
+    {
+        my ($self, $model) = @_;
+        $self->{model} = $model;
+    }
+
+    sub show
+    {
+        my $self = shift;
+
+        $self->SUPER::show();
+        $self->show_all;
+        my $response = $self->run;
+        if ($response eq 'ok')
+        {
+        }
+        $self->hide;
+    }
+    
+    sub new
+    {
+        my ($proto, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($parent,
+                                       $parent->{lang}->{MenuSavedSearchesEdit});
+        bless ($self, $class);
+        $self->set_position('center-on-parent');
+        $self->{parent} = $parent;
+        my $hBox = new Gtk2::HBox(0,0);
+        $hBox->set_border_width($GCUtils::margin);
+        my $buttonBox = new Gtk2::VBox(0,0);
+
+        $self->{filtersList} = new Gtk2::SimpleList($parent->{lang}->{MenuSavedSearches} => 'text');
+
+        $self->vbox->pack_start($self->{layoutTable}, 1, 1, 0);
+        return $self;
     }
 }
 
