@@ -453,22 +453,24 @@ use GCUtils;
 
     sub setList
     {
-        my ($self, $movies) = @_;
+        my ($self, $items) = @_;
 
-        $self->{moviesList} = [];
+        $self->{itemsList} = [];
         @{$self->{items}->{data}} = ();
         
-        foreach (@{$movies})
+        foreach (@{$items})
         {
             next if (!$_->{$self->{borrowerField}}) || ($_->{$self->{borrowerField}} eq 'none');
             my $borrower = $_->{$self->{borrowerField}};
             $borrower = $self->{parent}->{model}->getDisplayedText('PanelUnknown')
                 if $borrower eq 'unknown';
+            my $lendDate = GCUtils::timeToStr($_->{$self->{lendDateField}},
+                                              $self->{parent}->{options}->dateFormat);
             my @infos = [ $_->{$self->{titleField}},
                           $borrower,
-                          $_->{$self->{lendDateField}} ];
+                          $lendDate ];
             push @{$self->{items}->{data}}, @infos;
-            push @{$self->{moviesList}}, {
+            push @{$self->{itemsList}}, {
                 $self->{titleField} => $_->{$self->{titleField}},
                 $self->{borrowerField} => $borrower,
                 $self->{lendDateField} => $_->{$self->{lendDateField}}
@@ -558,8 +560,6 @@ use GCUtils;
     {
         my ($self, $col) = @_;
 
-        #my @movies = @{$self->{moviesList}};
-
         for my $i (0..2)
         {
             $self->{items}->get_column($i)->set_sort_indicator(0);
@@ -602,13 +602,13 @@ use GCUtils;
             };
         }
 
-        @{$self->{moviesList}} = sort $compare @{$self->{moviesList}};
+        @{$self->{itemsList}} = sort $compare @{$self->{itemsList}};
 
 
         $self->{items}->get_column($col)->set_sort_indicator(1);
-        @{$self->{moviesList}} = reverse @{$self->{moviesList}} if ! $self->{order};
+        @{$self->{itemsList}} = reverse @{$self->{itemsList}} if ! $self->{order};
         $self->{items}->get_column($col)->set_sort_order($self->{order} ? 'ascending' : 'descending');
-        $self->setList($self->{moviesList});
+        $self->setList($self->{itemsList});
         $self->{sort} = $col;
     }
 
