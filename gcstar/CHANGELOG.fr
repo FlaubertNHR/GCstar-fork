@@ -27,10 +27,12 @@
 		- 2 tailles d'image différentes peuvent être utilisées pour les modes
 		  d'affichage image et détaillé.
 
-	* Améliorations de la recherche avancée
-		- Nouveau type de comparaison: 'Ne contient pas'.
+	* Améliorations de la recherche
+		- Nouveau type de comparaison dans la recherche avancée :
+                  'Ne contient pas'.
 		- Quand la comparaison est 'Intervalle', il y a 2 champs pour entrer
-		  les valeurs.
+		  les valeurs dans les critères d'une recherche avancée.
+		- Meilleures performances.
 
 	* Changement dans l'interface utilisateur
 		- La confirmation standard est utilisée lors d'une tentative
@@ -49,6 +51,22 @@
 		  récente, un avertissement est affiché pour informer l'utilisateur
 		  que des données pourrait être perdue si elle est sauvegardée.
 
+	* Corrections de problèmes
+		- Le filtre des emprunteurs était vide avec une disposition en lecture
+		  seule.
+		- Problème corrigé lorsqu'il y avait des caractères spéciaux dans le
+		  modèle e-mail pour les emprunteurs.
+		- Le format de date n'était pas utilisé dans le panneau lecture seule,
+		  dans la recherche avancée and dans l'historique des emprunts.
+		- Il y avait un problème en filtrant une collection avec des éléments
+		  regroupés.
+		- Problème anticipé dans le cas d'une collection d'un type utilisateur
+		  avec un champ supprimé.
+		- L'exportation .tar.gz n'ajoutait pas le modèle lorsqu'il était
+		  personnel avec un nom.
+		- Problème corrigé dans certains modules de recherche :
+			OFDb (Films - DE)
+
 -------------------------------------------------------------------
 
 1.3.2
@@ -65,7 +83,7 @@
 		- La note est récupérée depuis le site IMDb (Films - EN).
 		- Les champs vides ne sont pas utilisés.
 
-	* Correction de problèmes
+	* Corrections de problèmes
 		- Il y avait un problème lorsque les élements était groupés avec les
 		  articles à la fin.
 		- La suppression du dernier élément d'un groupe provoquait des erreurs.
@@ -97,7 +115,7 @@
 		- Livres :
 			ISBNdb (EN), Buscape (PT) et LiberOnWeb (IT) fournis par TPF.
 			
-	* Correction de problèmes
+	* Corrections de problèmes
 		- Une image de couverture modifiée depuis une fenêtre ne l'était pas
 		  dans le panneau principal.
 		- Pour les nouveaux livres, le champ Lu est initialisé à "Non lu".
@@ -192,7 +210,7 @@
 		  erreur explicite est affichée.
 		- Meilleure gestion des images.
 
-	* Correction de problèmes
+	* Corrections de problèmes
 		- Le raccourci pour ajouter un nouvel élément a été changé de Ctrl-A
 		  en Ctrl-T. A présent Ctrl-A est à nouveau disponible pour
 		  sélectionner tout le texte.

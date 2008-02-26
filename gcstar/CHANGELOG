@@ -24,9 +24,11 @@
 		- Different sizes may be specified for pictures in image and detailed
 		  modes.
 
-	* Advanced search improvements
-		- New kind of comparison: 'Does not contain'.
-		- When comparison is 'Range', there are 2 fields to enter values.
+	* Search improvements
+		- New kind of comparison in advanced search: 'Does not contain'.
+		- When comparison is 'Range', there are 2 fields to enter values in
+		  criteria of advanced search.
+		- Performance enhancements.
 
 	* User interface changes
 		- Standard confirmation is used when trying to overwrite a file.
@@ -42,6 +44,22 @@
 		- When opening a collection that was created with a more recent
 		  version, a warning is displayed to let the user know some data could
 		  be lost if it is saved.
+
+	* Some missing translations have been added to FR version.
+
+	* Bugs fixed
+		- Borrowers filter was empty when using read-only layout.
+		- Problem fixed when there was special characters in the mail template
+		  for borrowers.
+		- Date format was not used in the read-only panel, the advanced search
+		  and the history of borrowings.
+		- There was a problem when filtering a collection with grouped items.
+		- Prevented a problem with user-defined collections if a field has been
+		  removed.
+		- .tar.gz export didn't add the model when it was a personal one with a
+		  name.
+		- Bug fixed in some website plugins:
+			OFDb (Movies - DE)
 
 -------------------------------------------------------------------
 
