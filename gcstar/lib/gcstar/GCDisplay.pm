@@ -879,10 +879,36 @@ use Gtk2;
         my $hBox = new Gtk2::HBox(0,0);
         $hBox->set_border_width($GCUtils::margin);
         my $buttonBox = new Gtk2::VBox(0,0);
+        
+        my $editButton = new Gtk2::Button->new_from_stock('gtk-edit');
+        $editButton->signal_connect('clicked' => sub {
+            $self->editFilter;
+        });
+        my $newButton = new Gtk2::Button->new_from_stock('gtk-new');
+        $newButton->signal_connect('clicked' => sub {
+            $self->newFilter;
+        });
+        my $deleteButton = new Gtk2::Button->new_from_stock('gtk-delete');
+        $deleteButton->signal_connect('clicked' => sub {
+            $self->deleteFilter;
+        });
+
+        $buttonBox->pack_start($editButton, 0, 0, $GCUtils::halfMargin);
+        $buttonBox->pack_start($newButton, 0, 0, $GCUtils::halfMargin);
+        $buttonBox->pack_start($deleteButton, 0, 0, $GCUtils::halfMargin);
 
         $self->{filtersList} = new Gtk2::SimpleList($parent->{lang}->{MenuSavedSearches} => 'text');
 
-        $self->vbox->pack_start($self->{layoutTable}, 1, 1, 0);
+        my $scroller = new Gtk2::ScrolledWindow;
+        $scroller->set_policy ('automatic', 'automatic');
+        $scroller->set_shadow_type('etched-in');
+        $scroller->add($self->{filtersList});
+
+        $hBox->pack_start($scroller, 1, 1, $GCUtils::margin);
+        $hBox->pack_start($buttonBox, 0, 0, $GCUtils::margin);
+
+        $self->vbox->pack_start($hBox, 1, 1, 0);
+        $self->set_default_size(400, 400);
         return $self;
     }
 }
