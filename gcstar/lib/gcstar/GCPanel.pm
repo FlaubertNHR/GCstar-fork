@@ -373,6 +373,13 @@ use strict;
         $info->{$name} = $self->$name if defined $info;
     }
 
+    sub prepareDate
+    {
+        my ($self, $value) = @_;
+
+        return GCUtils::timeToStr($value, $self->{parent}->{options}->dateFormat)
+    }
+
     sub addToContainer
     {
         my ($self, $container, $widget, $info) = @_;
@@ -961,13 +968,6 @@ use strict;
         return $value;
     }
 
-    sub prepareDate
-    {
-        my ($self, $value) = @_;
-
-        return GCUtils::timeToStr($value, $self->{parent}->{options}->dateFormat)
-    }
-
     sub AUTOLOAD
     {
         return if our $AUTOLOAD =~ /::DESTROY$/;
@@ -1125,6 +1125,10 @@ use strict;
             my @data = ($self->{$borrowerField}->getDisplayedValue,
                         $self->{$lendDateField}->getValue,
                         $dialog->date);
+            foreach (@data[1..2])
+            {
+                $_ = $self->prepareDate($_);
+            }
             $self->{$borrowingsField}->addValues(@data);
             my $previous = $self->getAsHash;
             $self->{$borrowerField}->setValue('none');
@@ -1197,12 +1201,10 @@ use strict;
         my %info;
         $info{title} = $self->{$self->{model}->{commonFields}->{title}}->getValue;
         $info{borrower} = $self->{$self->{model}->{commonFields}->{borrower}->{name}}->getValue;
-        $info{lendDate} = $self->{$self->{model}->{commonFields}->{borrower}->{date}}->getValue;
+        $info{lendDate} = $self->prepareDate(
+            $self->{$self->{model}->{commonFields}->{borrower}->{date}}->getValue
+        );
         $self->{parent}->sendBorrowerEmail(\%info);
-#        my $dialog = new GCMailDialog($self->{parent}, \%info);
-#
-#        $dialog->show;
-#        $self->showMe;
     }
 
     sub selectTitle

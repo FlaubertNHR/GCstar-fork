@@ -829,7 +829,8 @@ BEGIN {
     {
         my $self = shift;
         my $value = $self->{entry}->get_text;
-        $value = GCUtils::strToTime($value, $self->{format}) if $self->{format};
+        $value = GCUtils::strToTime($value, $self->{format})
+            if $self->{format} && $value;
         return GCPreProcess::reverseDate($value) if $self->{reverseDate};
         return $value;
     }
