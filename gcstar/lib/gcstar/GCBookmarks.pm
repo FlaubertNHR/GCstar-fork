@@ -513,6 +513,7 @@ use GCDialogs;
         $self->{folders} = new GCBookmarksFolders($self);        
         my $scroller1 = new Gtk2::ScrolledWindow;
         $scroller1->set_policy ('automatic', 'automatic');
+        $scroller1->set_shadow_type('etched-in');
         $scroller1->add($self->{folders});
         $self->{bookmarksList} = new Gtk2::SimpleList($parent->{lang}->{BookmarksBookmarks} => 'text',
                                                       'Path' => 'text');
@@ -558,6 +559,7 @@ use GCDialogs;
 
         my $scroller2 = new Gtk2::ScrolledWindow;
         $scroller2->set_policy ('automatic', 'automatic');
+        $scroller2->set_shadow_type('etched-in');
         $scroller2->add($self->{bookmarksList});
         
         my $hboxList = new Gtk2::HBox(0,0);
@@ -596,7 +598,7 @@ use GCDialogs;
         $paned->pack2($hboxList, 1, 0);
 
         $self->vbox->pack_start($paned, 1, 1, $GCUtils::margin);
-        $self->set_default_size(500, 400);
+        $self->set_default_size(600, 400);
         return $self;
     }
     
