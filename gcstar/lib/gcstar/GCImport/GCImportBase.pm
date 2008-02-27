@@ -160,6 +160,7 @@ use GCExportImport;
         $options->{parent}->checkPanelVisibility;
         $options->{parent}->selectFirst;
         $options->{parent}->markAsUpdated;
+        $options->{parent}->allItems;
         return $self->getEndInfo;
     }
 
