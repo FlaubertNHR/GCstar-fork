@@ -60,6 +60,8 @@
 		  dans la recherche avancée and dans l'historique des emprunts.
 		- Il y avait un problème en filtrant une collection avec des éléments
 		  regroupés.
+		- Après importation, le nombre d'élements n'était pas mis à jour en
+		  mode détaillé.
 		- Problème anticipé dans le cas d'une collection d'un type utilisateur
 		  avec un champ supprimé.
 		- L'exportation .tar.gz n'ajoutait pas le modèle lorsqu'il était

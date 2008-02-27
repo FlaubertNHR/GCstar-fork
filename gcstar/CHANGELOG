@@ -54,6 +54,7 @@
 		- Date format was not used in the read-only panel, the advanced search
 		  and the history of borrowings.
 		- There was a problem when filtering a collection with grouped items.
+		- After importing, the item count was not updated in detailed list.
 		- Prevented a problem with user-defined collections if a field has been
 		  removed.
 		- .tar.gz export didn't add the model when it was a personal one with a
