@@ -86,11 +86,15 @@ use GCImport::GCImportBase;
         $self->{modelsFactory} = $parent->{modelsFactory};
         $self->{modelAlreadySet} = 0;
 
+        my $copyPics = 1;
+        $copyPics = $self->{options}->{copyPics}
+            if exists $self->{options}->{copyPics};
+
         my $backend = new GCBackend::GCBeXmlParser($self);            
         $backend->setParameters(file => $file);
         my $loaded = $backend->load(0);
         my $itemsArray = $loaded->{data};
-        if ($self->{options}->{copyPics})
+        if ($copyPics)
         {
             $self->copyPictures($itemsArray, $file);
         }

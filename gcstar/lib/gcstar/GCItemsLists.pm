@@ -1597,6 +1597,7 @@ use locale;
     {
         # info is an iternal info generated 
         my ($self, $info, $place) = @_;
+        return if ! $self->{columns};
         my $item = $self->getFromCache($info);
         my $eventBox = $item->{eventBox};
         my $i = $info->{idx};
