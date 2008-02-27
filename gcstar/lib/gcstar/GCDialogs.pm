@@ -1437,6 +1437,7 @@ $hasAboutDialog = 0 if $@;
         $file =~ s/\//\\/g if ($^O =~ /win32/i);
         $file = Cwd::realpath($file)
             if -e $file;
+        $empty = 1 if $file eq '';
         eval {
             $self->{dialog}->set_filename($file) if (!$empty && !(-d $file));
             $self->{dialog}->set_current_folder($file.'/')
