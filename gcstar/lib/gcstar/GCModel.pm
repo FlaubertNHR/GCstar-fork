@@ -446,12 +446,35 @@ our $initDefault = 'DefaultNewItem';
         }
     }
     
+    sub setUserFilters
+    {
+        my ($self, $filters) = @_;
+        $self->{userFilters} = $filters;
+        # Make sure they will be saved if needed
+        foreach my $filter(@$filters)
+        {
+            $self->{isUserFilterSaved}->{$filter->{name}} = $filter->{saved};
+            # This should not be saved
+            delete $filter->{saved};
+        }
+    }
+
     sub addUserFilter
     {
         my ($self, $filter) = @_;
         push (@{$self->{userFilters}}, $filter);
         my @sorted = sort {uc($a->{name}) cmp uc($b->{name})} @{$self->{userFilters}};
         $self->{userFilters} = \@sorted;
+    }
+
+    sub deleteUserFilters
+    {
+        my ($self, $names) = @_;
+        foreach my $name(@$names)
+        {
+            my $fileName = $self->{userFiltersDir}.'/'.GCUtils::getSafeFileName($name);
+            unlink $fileName;
+        }
     }
 
     sub addDefaultFields

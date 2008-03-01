@@ -414,14 +414,25 @@ use Gtk2;
     
     sub new
     {
-        my ($proto, $parent) = @_;
+        my ($proto, $parent, $specialOK) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent,
+        my $self;
+        if ($specialOK)
+        {
+            $self = $class->SUPER::new($parent,
+                                       $parent->{lang}->{SearchTitle},
+                                       $specialOK,
+                                      );
+        }
+        else
+        {
+            $self = $class->SUPER::new($parent,
                                        $parent->{lang}->{SearchTitle},
                                        'gtk-find',
                                        0,
                                        'gtk-clear' => 'reject',
                                       );
+        }
         bless ($self, $class);
         $self->set_position('center-on-parent');
         $self->{parent} = $parent;
@@ -679,7 +690,14 @@ use Gtk2;
             my $response = $self->run;
             if ($response eq 'ok')
             {
-                $self->generateSearch;
+                if ($self->{userFilter})
+                {
+                    $self->saveSearch;
+                }
+                else
+                {
+                    $self->generateSearch;
+                }
             }
             else
             {
@@ -734,12 +752,21 @@ use Gtk2;
 
     sub new
     {
-        my ($proto, $parent) = @_;
+        my ($proto, $parent, $userFilter) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent);
+        my $self;
+        if ($userFilter)
+        {
+            $self = $class->SUPER::new($parent, 'gtk-ok');
+        }
+        else
+        {
+            $self = $class->SUPER::new($parent);
+        }
         bless ($self, $class);
 
         $self->{parent} = $parent;
+        $self->{userFilter} = $userFilter;
         $self->vbox->remove($self->{layoutTable});
 
         my $allTable = new Gtk2::Table(7,3,0);
@@ -776,11 +803,14 @@ use Gtk2;
             $self->removeItem;
         });
         $hboxAction->pack_start($self->{remove}, 0, 0, $GCUtils::margin);
-        $self->{save} = Gtk2::Button->new_from_stock('gtk-save');
-        $self->{save}->signal_connect('clicked' => sub {
-            $self->saveSearch;
-        });
-        $hboxAction->pack_end($self->{save}, 0, 0, 0);
+        if (!$userFilter)
+        {
+            $self->{save} = Gtk2::Button->new_from_stock('gtk-save');
+            $self->{save}->signal_connect('clicked' => sub {
+                $self->saveSearch;
+            });
+            $hboxAction->pack_end($self->{save}, 0, 0, 0);
+        }
         $allTable->attach($hboxAction, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($allTable,1,1,0);
@@ -846,12 +876,40 @@ use Gtk2;
     package GCUserFiltersDialog;
     
     use GCGraphicComponents;
+    use Storable;
     use base 'GCModalDialog';
 
     sub setModel
     {
         my ($self, $model) = @_;
         $self->{model} = $model;
+        $self->{filters} = Storable::dclone($model->getUserFilters);
+        $self->initList;
+        $self->{deletedFilters} = [];
+    }
+
+    sub initList
+    {
+        my $self = shift;
+        @{$self->{filtersList}->{data}} = ();
+        foreach(@{$self->{filters}})
+        {
+            push @{$self->{filtersList}->{data}}, $_->{name};
+            # All of them should be already saved
+            $_->{saved} = 1;
+        }
+    }
+
+    sub getUserFilters
+    {
+        my $self = shift;
+        return $self->{filters};
+    }
+
+    sub getDeletedFilters
+    {
+        my $self = shift;
+        return $self->{deletedFilters};
     }
 
     sub show
@@ -865,8 +923,47 @@ use Gtk2;
         {
         }
         $self->hide;
+        return ($response eq 'ok');
     }
-    
+
+    # Callbacked by advanced search dialog
+    sub addUserFilter
+    {
+        my ($self, $filter) = @_;
+        $filter->{saved} = 0;
+        push (@{$self->{filters}}, $filter);
+        my @sorted = sort {uc($a->{name}) cmp uc($b->{name})} @{$self->{filters}};
+        $self->{filters} = \@sorted;
+        $self->initList;
+    }
+
+    sub newFilter
+    {
+        my $self = shift;
+        my $dialog = new GCAdvancedSearchDialog($self, 1);
+        $dialog->setModel($self->{model});
+        $self->{mode} = 'new';
+        $dialog->show;
+        # TODO set saved to 0
+    }
+
+    sub editFilter
+    {
+        my $self = shift;
+        $self->{mode} = 'edit';
+        # TODO set saved to 0
+    }
+
+    sub deleteFilter
+    {
+        my $self = shift;
+        my $selected = ($self->{filtersList}->get_selected_indices)[0];
+        push @{$self->{deletedFilters}}, $self->{filters}->[$selected]->{name};
+        splice @{$self->{filters}}, $selected, 1;
+        splice (@{$self->{filtersList}->{data}}, $selected, 1);
+        $self->{filtersList}->select(0);
+    }
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -876,6 +973,7 @@ use Gtk2;
         bless ($self, $class);
         $self->set_position('center-on-parent');
         $self->{parent} = $parent;
+        $self->{lang} = $parent->{lang};
         my $hBox = new Gtk2::HBox(0,0);
         $hBox->set_border_width($GCUtils::margin);
         my $buttonBox = new Gtk2::VBox(0,0);

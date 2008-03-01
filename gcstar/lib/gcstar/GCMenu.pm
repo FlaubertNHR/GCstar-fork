@@ -403,21 +403,12 @@ use strict;
             $self->{userFiltersItem}->set_accel_path('<main>/Display/SavedSearches');
             $self->{userFiltersItem}->set_submenu($self->{userFiltersMenu});
             $self->{menuDisplay}->insert($self->{userFiltersItem}, $position);
-#            my $noUserFilter = Gtk2::RadioMenuItem->new(undef, $self->{parent}->{lang}->{MenuSavedSearchesNone});
-#            $noUserFilter->signal_connect('activate' => sub {
-#            });
-#            $self->{userFiltersMenu}->append($noUserFilter);
-#            my $userGroup = $noUserFilter->get_group;
-            my $userGroup = undef;
             foreach my $userFilter(@userFilters)
             {
-                #$self->{userFilters}->{$_->{name}}
-                my $filter = Gtk2::RadioMenuItem->new($userGroup, $userFilter->{name});
-                $userGroup = $filter->get_group if ! $userGroup;
+                my $filter = Gtk2::MenuItem->new($userFilter->{name});
                 $filter->signal_connect('activate' => sub {
                     my ($widget, $filter) = @_;
-                    return if ! $widget->get_active;
-                    $self->selectAll(1, 1);
+                    $self->selectAll(1);
                     $self->{parent}->setSearchWithTypes($filter->{info}, $filter->{mode});
                 }, $userFilter);
                 $self->{userFiltersMenu}->append($filter);
@@ -994,23 +985,15 @@ use strict;
 
     sub selectAll
     {
-        my ($self, $noRefresh, $skipUserFilters) = @_;
+        my ($self, $noRefresh) = @_;
         
         $self->block;
         $self->{parent}->removeSearch($noRefresh);
-        
+
         foreach (@{$self->{existingFiltersMenu}})
         {
             $_->set_active(0);
             $_->get_active->set_active(1);
-        }
-        unless ($skipUserFilters)
-        {
-            if ($self->{userFiltersMenu})
-            {
-                $self->{userFiltersMenu}->set_active(0);
-                $self->{userFiltersMenu}->get_active->set_active(1);
-            }
         }
         $self->unblock;
     }

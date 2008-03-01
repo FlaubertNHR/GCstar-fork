@@ -1123,8 +1123,14 @@ use Gtk2;
     {
         my $self = shift;
         my $dialog = $self->getDialog('UserFilters');
+        $self->{model}->saveUserFilters;
         $dialog->setModel($self->{model});
-        $dialog->show
+        if ($dialog->show)
+        {
+            $self->{model}->setUserFilters($dialog->getUserFilters);
+            $self->{model}->deleteUserFilters($dialog->getDeletedFilters);
+            $self->{menubar}->createUserFilters($self->{model});
+        }
     }
 
     sub showBorrowed
