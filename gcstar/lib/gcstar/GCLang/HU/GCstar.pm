@@ -559,6 +559,7 @@ http://le-spektre.org',
         'AdvancedSearchAnyField' => 'Bármely mező',
         'AdvancedSearchSaveTitle' => 'Save search',
         'AdvancedSearchSaveName' => 'Name',
+        'AdvancedSearchSaveOverwrite' => 'A saved search already exists with that name. Please use a different one.',
  
         'BugReportSubject' => 'Hibajelentés a GCstar-tól',
         'BugReportVersion' => 'Verzió',

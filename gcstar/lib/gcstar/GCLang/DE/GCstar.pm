@@ -557,6 +557,7 @@ http://le-spektre.org',
         'AdvancedSearchAnyField' => 'In allen Elementen',
         'AdvancedSearchSaveTitle' => 'Save search',
         'AdvancedSearchSaveName' => 'Name',
+        'AdvancedSearchSaveOverwrite' => 'A saved search already exists with that name. Please use a different one.',
 
         'BugReportSubject' => 'Fehlermeldung erstellt von GCstar',
         'BugReportVersion' => 'Version',

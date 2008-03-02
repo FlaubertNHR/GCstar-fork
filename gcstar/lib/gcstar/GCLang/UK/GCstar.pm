@@ -559,6 +559,7 @@ http://le-spektre.org',
         'AdvancedSearchAnyField' => 'Будь-яке поле',
         'AdvancedSearchSaveTitle' => 'Save search',
         'AdvancedSearchSaveName' => 'Name',
+        'AdvancedSearchSaveOverwrite' => 'A saved search already exists with that name. Please use a different one.',
  
         'BugReportSubject' => 'Звіт про помилку, згенерований GCstar',
         'BugReportVersion' => 'Версія',
