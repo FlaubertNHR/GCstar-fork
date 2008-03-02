@@ -1085,6 +1085,7 @@ use Gtk2;
         $self->setFilter('', '', $noRefresh);
         $self->{toolbar}->removeSearch
             if $self->{toolbar};
+        $self->{currentSearch} = {};
     }
     
     sub search
@@ -1106,10 +1107,12 @@ use Gtk2;
     sub advancedSearch
     {
         my $self = shift;
-        $self->getDialog('AdvancedSearch')->show;
-        my $info = $self->getDialog('AdvancedSearch')->search;
+        my $dialog = $self->getDialog('AdvancedSearch');
+        $dialog->initSearch($self->{currentSearch});
+        $dialog->show;
+        my $info = $dialog->search;
         return if ! $info;
-        $self->setSearchWithTypes($info, $self->getDialog('AdvancedSearch')->getMode);
+        $self->setSearchWithTypes($info, $dialog->getMode);
     }
 
     sub addUserFilter
@@ -1348,8 +1351,6 @@ use Gtk2;
         {
             $self->{panel}->{$field}->resetChanged;
         }
-
-        
     }
 
     sub refreshFilters
@@ -1423,6 +1424,7 @@ use Gtk2;
         $self->filter(1);
         #$self->{filterSearch}->removeTemporaryFilters;
         $self->{filterSearch}->setMode;
+        $self->{currentSearch} = {mode => $mode, info => $info};
     }
 
     sub checkPanelVisibility
@@ -2088,7 +2090,7 @@ use Gtk2;
         $self->{items}->updateCurrent;
         
         my $message = '';
-        
+
         #Initialize items array.
         $self->{randomPool} = [];
         my $realId = 0;

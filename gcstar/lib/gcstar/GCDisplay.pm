@@ -665,6 +665,7 @@ use Gtk2;
         foreach (@{$self->{fields}})
         {
             my $field = $_->getValue;
+            next if !$field;
             push @info, {
                 field => $field,
                 value => $self->{values}->[$i]->getValue,
@@ -676,6 +677,22 @@ use Gtk2;
             $i++;
         }
         $self->{search} = \@info;        
+    }
+
+    sub initSearch
+    {
+        my ($self, $filter) = @_;
+        $self->{testAnd}->set_active(($filter->{mode} eq 'and') ? 1 : 0);
+        $self->removeItem while $self->{nbFields} > 1;
+        my $first = 1;
+        foreach my $line(@{$filter->{info}})
+        {
+            $self->addItem if !$first;
+            $first = 0;
+            $self->{fields}->[-1]->setValue($line->{field});
+            $self->{comps}->[-1]->setValue($line->{filter}->[0]);
+            $self->{values}->[-1]->setValue($line->{value});
+        }
     }
 
     sub show
@@ -720,29 +737,60 @@ use Gtk2;
     {
         my $self = shift;
         
-        my $dialog = new Gtk2::Dialog($self->{parent}->{lang}->{AdvancedSearchSaveTitle},
-                                      $self,
-                                      [qw/modal destroy-with-parent/],
-                                      @GCDialogs::okCancelButtons
-                                      );
-
-        my $hbox = Gtk2::HBox->new(0, $GCUtils::halfMargin);
-        my $label = Gtk2::Label->new($self->{parent}->{lang}->{AdvancedSearchSaveName});
-        $hbox->pack_start($label, 0, 0, 0);
-        my $entry = Gtk2::Entry->new;
-        $hbox->pack_start($entry, 1, 1, 0);
-        $hbox->show_all;
-        $dialog->vbox->pack_start($hbox, 1, 1, $GCUtils::margin);
-        $dialog->set_default_response('ok');
-        $entry->set_activates_default(1);
-        my $response = $dialog->run;
-        $dialog->destroy;
+        my $response;
+        my $name;
+        if ($self->{userFilter} eq 'edit')
+        {
+            $response = 'ok';
+            $name = '';
+        }
+        else
+        {
+            my $dialog = new Gtk2::Dialog($self->{parent}->{lang}->{AdvancedSearchSaveTitle},
+                                          $self,
+                                          [qw/modal destroy-with-parent/],
+                                          @GCDialogs::okCancelButtons
+                                          );
+    
+            my $hbox = Gtk2::HBox->new(0, $GCUtils::halfMargin);
+            my $label = Gtk2::Label->new($self->{parent}->{lang}->{AdvancedSearchSaveName});
+            $hbox->pack_start($label, 0, 0, 0);
+            my $entry = Gtk2::Entry->new;
+            $hbox->pack_start($entry, 1, 1, 0);
+            $hbox->show_all;
+            $dialog->vbox->pack_start($hbox, 1, 1, $GCUtils::margin);
+            $dialog->set_default_response('ok');
+            $entry->set_activates_default(1);
+            while (1)
+            {
+                $response = $dialog->run;
+                if ($response eq 'ok')
+                {
+                    $name = $entry->get_text;
+                    if (-e $self->{model}->filterNameToFile($name))
+                    {
+                        my $errorDialog = Gtk2::MessageDialog->new($self,
+                           [qw/modal destroy-with-parent/],
+                           'error',
+                           'ok',
+                           $self->{parent}->{lang}->{AdvancedSearchSaveOverwrite});
+                           $dialog->set_position('center-on-parent');
+                        $errorDialog->run;
+                        $errorDialog->destroy;
+                        next;
+                    }
+                    last;
+                }
+                last;
+            }
+            $dialog->destroy;
+        }
 
         if ($response eq 'ok')
         {
             $self->generateSearch;
             my $info = {
-                'name' => $entry->get_text,
+                'name' => $name,
                 'mode' => $self->getMode,
                 'info' => $self->{search}
             };
@@ -884,20 +932,24 @@ use Gtk2;
         my ($self, $model) = @_;
         $self->{model} = $model;
         $self->{filters} = Storable::dclone($model->getUserFilters);
-        $self->initList;
+        $self->initList(1);
         $self->{deletedFilters} = [];
     }
 
     sub initList
     {
-        my $self = shift;
+        my ($self, $saved) = shift;
         @{$self->{filtersList}->{data}} = ();
+        $self->{initializing} = 1;
+        my @sorted = sort {uc($a->{name}) cmp uc($b->{name})} @{$self->{filters}};
+        $self->{filters} = \@sorted;
         foreach(@{$self->{filters}})
         {
             push @{$self->{filtersList}->{data}}, $_->{name};
             # All of them should be already saved
-            $_->{saved} = 1;
+            $_->{saved} = 1 if $saved;
         }
+        $self->{initializing} = 0;
     }
 
     sub getUserFilters
@@ -919,9 +971,6 @@ use Gtk2;
         $self->SUPER::show();
         $self->show_all;
         my $response = $self->run;
-        if ($response eq 'ok')
-        {
-        }
         $self->hide;
         return ($response eq 'ok');
     }
@@ -931,27 +980,36 @@ use Gtk2;
     {
         my ($self, $filter) = @_;
         $filter->{saved} = 0;
-        push (@{$self->{filters}}, $filter);
-        my @sorted = sort {uc($a->{name}) cmp uc($b->{name})} @{$self->{filters}};
-        $self->{filters} = \@sorted;
-        $self->initList;
+        if ($self->{mode} eq 'new')
+        {
+            push (@{$self->{filters}}, $filter);
+        }
+        else
+        {
+            my $selected = ($self->{filtersList}->get_selected_indices)[0];
+            $filter->{name} = $self->{filters}->[$selected]->{name};
+            $self->{filters}->[$selected] = $filter;
+        }
     }
 
     sub newFilter
     {
         my $self = shift;
-        my $dialog = new GCAdvancedSearchDialog($self, 1);
-        $dialog->setModel($self->{model});
         $self->{mode} = 'new';
+        my $dialog = new GCAdvancedSearchDialog($self, $self->{mode});
+        $dialog->setModel($self->{model});
         $dialog->show;
-        # TODO set saved to 0
     }
 
     sub editFilter
     {
         my $self = shift;
         $self->{mode} = 'edit';
-        # TODO set saved to 0
+        my $selected = ($self->{filtersList}->get_selected_indices)[0];
+        my $dialog = new GCAdvancedSearchDialog($self, $self->{mode});
+        $dialog->setModel($self->{model});
+        $dialog->initSearch($self->{filters}->[$selected]);
+        $dialog->show;
     }
 
     sub deleteFilter
@@ -962,6 +1020,19 @@ use Gtk2;
         splice @{$self->{filters}}, $selected, 1;
         splice (@{$self->{filtersList}->{data}}, $selected, 1);
         $self->{filtersList}->select(0);
+    }
+    
+    sub renameFilter
+    {
+        my $self = shift;
+        my $selected = ($self->{filtersList}->get_selected_indices)[0];
+        my $oldName = $self->{filters}->[$selected]->{name};
+        my $newName = $self->{filtersList}->{data}->[$selected]->[0];
+        return if $newName eq $oldName;
+        $self->{filters}->[$selected]->{name} = $newName;
+        $self->{filters}->[$selected]->{saved} = 0;
+        push @{$self->{deletedFilters}}, $oldName;
+        $self->initList(0);
     }
 
     sub new
@@ -991,11 +1062,18 @@ use Gtk2;
             $self->deleteFilter;
         });
 
-        $buttonBox->pack_start($editButton, 0, 0, $GCUtils::halfMargin);
         $buttonBox->pack_start($newButton, 0, 0, $GCUtils::halfMargin);
         $buttonBox->pack_start($deleteButton, 0, 0, $GCUtils::halfMargin);
+        $buttonBox->pack_start($editButton, 0, 0, $GCUtils::halfMargin);
 
         $self->{filtersList} = new Gtk2::SimpleList($parent->{lang}->{MenuSavedSearches} => 'text');
+        $self->{filtersList}->set_column_editable(0, 1);
+        $self->{filtersList}->get_model->signal_connect("row-changed" => sub {
+            return if $self->{initializing};
+            $self->renameFilter;
+        });
+
+        
 
         my $scroller = new Gtk2::ScrolledWindow;
         $scroller->set_policy ('automatic', 'automatic');

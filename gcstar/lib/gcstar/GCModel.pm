@@ -431,6 +431,13 @@ our $initDefault = 'DefaultNewItem';
         return $self->{userFilters};
     }
 
+    sub filterNameToFile
+    {
+        my ($self, $name) = @_;
+        my $fileName = GCUtils::getSafeFileName($name);
+        return $self->{userFiltersDir}."/$fileName";
+    }
+
     sub saveUserFilters
     {
         my $self = shift;
@@ -438,10 +445,9 @@ our $initDefault = 'DefaultNewItem';
         foreach my $filter(@{$self->{userFilters}})
         {
             next if $self->{isUserFilterSaved}->{$filter->{name}};
-            my $fileName = GCUtils::getSafeFileName($filter->{name});
             $xs->XMLout($filter,
                         RootName => 'search',
-                        OutputFile => $self->{userFiltersDir}."/$fileName");
+                        OutputFile => $self->filterNameToFile($filter->{name}));
             $self->{isUserFilterSaved}->{$filter->{name}} = 1;
         }
     }
@@ -472,8 +478,7 @@ our $initDefault = 'DefaultNewItem';
         my ($self, $names) = @_;
         foreach my $name(@$names)
         {
-            my $fileName = $self->{userFiltersDir}.'/'.GCUtils::getSafeFileName($name);
-            unlink $fileName;
+            unlink $self->filterNameToFile($name);
         }
     }
 
