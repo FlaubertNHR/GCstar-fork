@@ -104,6 +104,7 @@ sub clean
     
     unlink $baseDir.'/bin/'.$binName;
     unlink $baseDir.'/man/man1/'.$binName.'.1.gz';
+
 }
 
 sub recursiveCopy
@@ -141,6 +142,13 @@ sub installMenu
 
 	copy 'share/gcstar/icons/gcstar_48x48.png', '/usr/share/pixmaps/gcstar.png'
 		if (-w '/usr/share/pixmaps');
+
+        copy 'share/applications/gcstar.xml', '/usr/share/mime/packages'
+		if (-w '/usr/share/mime/packages');
+
+        system 'update-desktop-database';
+        system 'update-mime-database /usr/share/mime';
+
 }
 
 sub doInstall
