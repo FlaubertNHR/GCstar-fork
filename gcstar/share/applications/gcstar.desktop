@@ -1,13 +1,16 @@
 [Desktop Entry]
 Version=1.0
-Name=GCstar
+Encoding=UTF-8
+Name=GCstar Collections Manager
 GenericName=Personal Collections Manager
 Comment=Manage your collections of movies, video games, books, music,...
 Comment[en]=Manage your collections of movies, video games, books, music,...
 Comment[fr]=Gérer vos collections de films, jeux vidéos, livres, musique,...
-Exec=gcstar
-Icon=/usr/share/pixmaps/gcstar.png
+Comment[pt]=Organize as suas colecções de filmes, jogos, vídeos, livros e música...
+Exec=gcstar %f
+Icon=gcstar
 Terminal=false
 StartupNotify=true
 Type=Application
-Categories=Office;AudioVideo;
+Categories=Office;
+MimeType=application/x-gcstar
