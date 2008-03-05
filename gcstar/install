@@ -40,17 +40,19 @@ sub usage
     print "	--nomenu		Don't install menu entry\n";
     print "	--noclean		Don't remove previous installation files\n";
     print "	--verbose		Display more information during installation\n";
+    print "	--remove		Remove GCstar from system\n";
     print "	--help			Show this message\n";
 }
 
 use Getopt::Long;
-my ($withHelp, $withText, $withPrefix, $withoutMenu, $withoutClean, $verbose);
+my ($withHelp, $withText, $withPrefix, $withoutMenu, $withoutClean, $verbose, $remove);
 (usage, exit 1) if !GetOptions("help" => \$withHelp,
                                "text" => \$withText,
                                "prefix=s" => \$withPrefix,
                                "nomenu" => \$withoutMenu,
                                "noclean" => \$withoutClean,
-                               "verbose" => \$verbose);
+                               "verbose" => \$verbose,
+                               "remove" => \$remove);
            
 (usage, exit 1) if ($ARGV[0]);
 
@@ -73,7 +75,7 @@ $langCode = 'EN' if !$langCode || !$GCLang::langs{$langCode};
 
 our $type = 'graphic';
 
-$type = 'text' if (($withPrefix) || ($withHelp) || ($withText) || ($withoutMenu) || ($withoutClean));
+$type = 'text' if (($withPrefix) || ($withHelp) || ($withText) || ($withoutMenu) || ($withoutClean) || ($remove));
 
 sub checkDependencies;
 
@@ -82,6 +84,8 @@ our ($mand, $opt, $optModules) = checkDependencies('GC');
 sub clean
 {
     my $baseDir = shift;
+
+    my $home = $ENV{HOME};
 
     verbosePrint $lang{InstallCleanDirectory}, $baseDir;
     foreach (glob $baseDir.'/lib/gcstar/*')
@@ -104,6 +108,26 @@ sub clean
     
     unlink $baseDir.'/bin/'.$binName;
     unlink $baseDir.'/man/man1/'.$binName.'.1.gz';
+
+    # remove menu and mime items
+
+    if (-w '/usr/share/applications')
+    {
+	unlink '/usr/share/applications/gcstar.desktop';
+    }
+    else
+    {
+	unlink $home.'/.local/share/applications/gcstar.desktop'; 
+    }
+
+    unlink '/usr/share/pixmaps/gcstar.png'
+	if (-w '/usr/share/pixmaps');
+
+    unlink '/usr/share/mime/packages/gcstar.xml'
+		if (-w '/usr/share/mime/packages');
+
+    system 'update-desktop-database';
+    system 'update-mime-database /usr/share/mime';
 
 }
 
@@ -189,6 +213,27 @@ if ($type eq 'text')
         usage;
     	exit 0;
     }
+    elsif ($remove)
+    {
+        my $dir;
+        if ($withPrefix)
+        {
+            $dir = $withPrefix;
+        }
+        else
+        {
+            print $lang{InstallPrompt};
+
+            $| = 1;
+            $_ = <stdin>;
+            chomp;
+            $dir = ($_ ? $_ : '/usr/local/');
+        }
+        clean $dir;
+        print "\nRemoved\n";
+	
+        exit 0;
+     }
 
     print "\n".$lang{InstallMandatory}."\n\n";
     my %mand = %$mand;
