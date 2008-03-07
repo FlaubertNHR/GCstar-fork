@@ -6,7 +6,7 @@ name="GCbooks">
 
 	<options>
 		<defaults>
-			<image>no.png</image>
+			<image>book_no.png</image>
 		</defaults>
 		<fields>
 			<id>id</id>
