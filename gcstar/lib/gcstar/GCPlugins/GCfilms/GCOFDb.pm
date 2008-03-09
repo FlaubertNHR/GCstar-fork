@@ -64,52 +64,53 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "font")
             {
-							if ($attr->{face} eq "Arial,Helvetica,sans-serif")
-							{
-									if ($attr->{size} eq "3")
-									{
-	              		$self->{insideName} = 1;
-									}
-									elsif ($attr->{size} eq "2")
-									{
-										$self->{insideInfosNames} = 1 if $attr->{class} eq "Normal";
-										$self->{insideInfos} = 1 if $attr->{class} eq "Daten";
-									}
-							}
-						}
-						elsif (($tagname eq "img") && ($attr->{src} =~ m/^images\/film\/[0-9]+\/[0-9]*.jpg/))
-						{
-							$self->{curInfo}->{image} = 'http://www.ofdb.de/' . $attr->{src};
-						}
-						elsif ($tagname eq "a")
-						{
-                            if ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Land&Text=(.*)/)
-                            {
-                                my $country = GCUtils::urlDecode($1);
-                                $self->{curInfo}->{country} .= ', ' if $self->{curInfo}->{country};
-                                $self->{curInfo}->{country} .= $country; 
-                            }
-							$self->{curInfo}->{date} = $1
-    							if ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Jahr&Text=([0-9]{4})/);
-						}
-						elsif (($tagname eq "div") && ($attr->{class} eq "synopsis"))
-						{
-							$self->{insideSynopsis} = 1;
-						}
+                if ($attr->{face} eq "Arial,Helvetica,sans-serif")
+                {
+                    if ($attr->{size} eq "3")
+                    {
+                        $self->{insideName} = 1;
+                    }
+                    elsif ($attr->{size} eq "2")
+                    {
+                        $self->{insideInfosNames} = 1 if $attr->{class} eq "Normal";
+                        $self->{insideInfos} = 1 if $attr->{class} eq "Daten";
+                    }
+                }
+            }
+            elsif (($tagname eq "img") && ($attr->{src} =~ m|images\.ofdb\.de/film/[0-9]+/[0-9]*.jpg|))
+            {
+                $self->{curInfo}->{image} = $attr->{src}
+                    if ! $self->{curInfo}->{image};
+            }
+            elsif ($tagname eq "a")
+            {
+                if ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Land&Text=(.*)/)
+                {
+                    my $country = GCUtils::urlDecode($1);
+                    $self->{curInfo}->{country} .= ', ' if $self->{curInfo}->{country};
+                    $self->{curInfo}->{country} .= $country; 
+                }
+                $self->{curInfo}->{date} = $1
+                    if ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Jahr&Text=([0-9]{4})/);
+            }
+            elsif (($tagname eq "div") && ($attr->{class} eq "synopsis"))
+            {
+                $self->{insideSynopsis} = 1;
+            }
         }
     }
 
     sub end
     {
-		my ($self, $tagname) = @_;
-
-				if ($tagname eq "tr")
-				{
-					$self->{insideDirector} = 0;
-					$self->{insideActors} = 0;
-					$self->{insideGenre} = 0;
-					$self->{insideInfos} = 0;
-				}
+        my ($self, $tagname) = @_;
+        
+        if ($tagname eq "tr")
+        {
+            $self->{insideDirector} = 0;
+            $self->{insideActors} = 0;
+            $self->{insideGenre} = 0;
+            $self->{insideInfos} = 0;
+        }
 
         $self->{inside}->{$tagname}--;
     }
@@ -129,11 +130,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isInfo} = 1;
                 return;
             }
-						elsif ($self->{isYear})
-						{
-								$self->{itemsList}[$self->{itemIdx}]->{"year"} = $origtext;
-								$self->{isYear} = 0;
-						}
+            elsif ($self->{isYear})
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{"year"} = $origtext;
+                $self->{isYear} = 0;
+            }
         }
         else
         {
@@ -237,14 +238,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
+        my ($self, $word) = @_;
 	
         return "http://www.ofdb.de/view.php?page=suchergebnis&Kat=DTitel&SText=$word";
     }
     
     sub getItemUrl
     {
-		my ($self, $url) = @_;
+        my ($self, $url) = @_;
 		
         return 'http://www.ofdb.de/' . $url;
     }
