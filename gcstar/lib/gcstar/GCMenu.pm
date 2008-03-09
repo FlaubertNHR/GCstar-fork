@@ -396,13 +396,13 @@ use strict;
         }
 
         my @userFilters = @{$model->getUserFilters};
+        $self->{userFiltersMenu} = new Gtk2::Menu;
+        $self->{userFiltersItem} = Gtk2::MenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuSavedSearches});
+        $self->{userFiltersItem}->set_accel_path('<main>/Display/SavedSearches');
+        $self->{userFiltersItem}->set_submenu($self->{userFiltersMenu});
+        $self->{menuDisplay}->insert($self->{userFiltersItem}, $position);
         if (@userFilters)
         {
-            $self->{userFiltersMenu} = new Gtk2::Menu;
-            $self->{userFiltersItem} = Gtk2::MenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuSavedSearches});
-            $self->{userFiltersItem}->set_accel_path('<main>/Display/SavedSearches');
-            $self->{userFiltersItem}->set_submenu($self->{userFiltersMenu});
-            $self->{menuDisplay}->insert($self->{userFiltersItem}, $position);
             foreach my $userFilter(@userFilters)
             {
                 my $filter = Gtk2::MenuItem->new($userFilter->{name});
@@ -413,16 +413,21 @@ use strict;
                 }, $userFilter);
                 $self->{userFiltersMenu}->append($filter);
             }
-            $self->{userFiltersMenu}->append(Gtk2::SeparatorMenuItem->new);
-            my $editUserFilter = Gtk2::MenuItem->new($self->{parent}->{lang}->{MenuSavedSearchesEdit});
-            $editUserFilter->signal_connect('activate' => sub {
-                $self->{parent}->editSavedSearches;
-            });
-            $self->{userFiltersMenu}->append($editUserFilter);
+        }
+        $self->{userFiltersMenu}->append(Gtk2::SeparatorMenuItem->new);
+        my $newUserFilter = Gtk2::MenuItem->new($self->{parent}->{lang}->{MenuSavedSearchesSave});
+        $newUserFilter->signal_connect('activate' => sub {
+            $self->{parent}->saveCurrentSearch;
+        });
+        $self->{userFiltersMenu}->append($newUserFilter);
+        my $editUserFilter = Gtk2::MenuItem->new($self->{parent}->{lang}->{MenuSavedSearchesEdit});
+        $editUserFilter->signal_connect('activate' => sub {
+            $self->{parent}->editSavedSearches;
+        });
+        $self->{userFiltersMenu}->append($editUserFilter);
 
             $self->{userFiltersItem}->show_all;
-            $self->{menuDisplay}->show_all;
-        }
+        $self->{menuDisplay}->show_all;
     }
 
     sub refreshFilters

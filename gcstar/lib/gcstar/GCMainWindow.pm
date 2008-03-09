@@ -1085,7 +1085,6 @@ use Gtk2;
         $self->setFilter('', '', $noRefresh);
         $self->{toolbar}->removeSearch
             if $self->{toolbar};
-        $self->{currentSearch} = {};
     }
     
     sub search
@@ -1108,7 +1107,7 @@ use Gtk2;
     {
         my $self = shift;
         my $dialog = $self->getDialog('AdvancedSearch');
-        $dialog->initSearch($self->{currentSearch});
+        $dialog->initSearch($self->{filterSearch}->getCurrentSearch);
         $dialog->show;
         my $info = $dialog->search;
         return if ! $info;
@@ -1120,6 +1119,14 @@ use Gtk2;
         my ($self, $filter) = @_;
         $self->{model}->addUserFilter($filter);
         $self->{menubar}->createUserFilters($self->{model});
+    }
+
+    sub saveCurrentSearch
+    {
+        my $self = shift;
+        my $dialog = $self->getDialog('AdvancedSearch');
+        $dialog->initSearch($self->{filterSearch}->getCurrentSearch);
+        $dialog->saveSearch;
     }
 
     sub editSavedSearches
@@ -1399,7 +1406,8 @@ use Gtk2;
     {
         my ($self, $info) = @_;        
         $self->{filterSearch}->clear;
-        $self->{filterSearch}->setFilter($_, $info->{$_},
+        $self->{filterSearch}->setFilter($_,
+                                         $info->{$_},
                                          $self->{model}->getFilterType($_),
                                          $self->{model})
             foreach (keys %$info);
@@ -1424,7 +1432,6 @@ use Gtk2;
         $self->filter(1);
         #$self->{filterSearch}->removeTemporaryFilters;
         $self->{filterSearch}->setMode;
-        $self->{currentSearch} = {mode => $mode, info => $info};
     }
 
     sub checkPanelVisibility

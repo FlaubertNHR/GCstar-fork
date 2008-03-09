@@ -110,6 +110,7 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
     
         'MenuDisplay' => 'F_iltrare',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'Căutare a_vansată',
             'MenuViewAllItems' => 'Afişează to_ate elementele',

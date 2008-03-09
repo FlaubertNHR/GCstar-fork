@@ -110,6 +110,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         
         'MenuDisplay' => '_Visualización',        
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'Búsqueda _avanzada',
             'MenuViewAllItems' => '_Ver todas las películas',	

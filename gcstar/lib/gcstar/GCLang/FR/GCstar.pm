@@ -111,6 +111,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
     
         'MenuDisplay' => 'Fil_tres',
             'MenuSavedSearches' => 'Recherches sauvegardées',
+                'MenuSavedSearchesSave' => 'Sauvegarder la recherche courante',
                 'MenuSavedSearchesEdit' => 'Modifier les recherches sauvegardées',
             'MenuAdvancedSearch' => 'Recherche _Avancée',
             'MenuViewAllItems' => 'Voir _tous les éléments',

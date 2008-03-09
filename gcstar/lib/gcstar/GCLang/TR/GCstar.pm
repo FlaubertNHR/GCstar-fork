@@ -114,6 +114,7 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
     
         'MenuDisplay' => '_Filtrele',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'A_dvanced Search',
             'MenuViewAllItems' => 'Tümünü Göste',

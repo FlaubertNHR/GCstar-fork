@@ -110,6 +110,7 @@
     
         'MenuDisplay' => 'Ф_ільтр',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => '_Розширений пошук',
             'MenuViewAllItems' => 'Показати _всі записи',

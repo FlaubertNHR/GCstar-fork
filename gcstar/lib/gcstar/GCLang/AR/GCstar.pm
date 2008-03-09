@@ -120,6 +120,7 @@
     
         'MenuDisplay' => 'ت_صفية',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'ب_حث متقدّم',
             'MenuViewAllItems' => 'عرض _كل العناصر',

@@ -109,6 +109,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
     
         'MenuDisplay' => '_Filtr',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => '_Pokročilé vyhledávání',
             'MenuViewAllItems' => 'Zobrazit _všechny položky',

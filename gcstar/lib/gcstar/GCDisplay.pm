@@ -136,6 +136,7 @@ use GCUtils;
         $self->{cleared} = 1;
 
         $self->{info} = {};
+        $self->{currentSearch} = [];
     }
 
     sub getComparisonFunction
@@ -223,6 +224,11 @@ use GCUtils;
             {
                 $self->{info}->{$filter} = [$info];
             }
+            push @{$self->{currentSearch}}, {
+                field  => $filter,
+                value  => $value,
+                filter => $type
+            };
         }
     }
     
@@ -305,7 +311,13 @@ use GCUtils;
         #*test = \&testOr if $mode eq 'or';
         $self->{mode} = $mode;
     }
-    
+
+    sub getCurrentSearch
+    {
+        my $self = shift;
+        return {mode => $self->{mode}, info => $self->{currentSearch}};
+    }
+
     sub isEmpty
     {
         my $self = shift;
@@ -729,7 +741,6 @@ use Gtk2;
     sub getMode
     {
         my $self = shift;
-        
         return ($self->{testAnd}->get_active ? 'and' : 'or');
     }
 
@@ -897,6 +908,7 @@ use Gtk2;
     {
         my ($self, $idx, $field, $comparison) = @_;
         my $widget = $self->{values}->[$idx];
+        my $value = $widget->getValue;
         $self->{layoutTable}->remove($widget);
         $widget->destroy;
 
@@ -912,7 +924,7 @@ use Gtk2;
         {
             $newWidget->setValues($self->{parent}->{panel}->getValues($field)->[0]);            
         }
-
+        $newWidget->setValue($value);
         $self->{values}->[$idx] = $newWidget;
         $self->{layoutTable}->attach($newWidget, 2, 3, $idx, $idx+1,
                                      ['expand', 'fill'], 'fill', 0, 0);

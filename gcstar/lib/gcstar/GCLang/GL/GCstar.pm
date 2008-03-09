@@ -110,6 +110,7 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
     
         'MenuDisplay' => 'F_iltros',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'Procura A_vanzada ',
             'MenuViewAllItems' => '_Amosar todos os elementos',

@@ -110,6 +110,7 @@
     
         'MenuDisplay' => '_Фильтр',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'Расширенный _Поиск',
             'MenuViewAllItems' => 'Показать _ВСЕ фильмы',

@@ -115,6 +115,7 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
 
         'MenuDisplay' => 'F_iltri',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'Ricerca Avanzata',
             'MenuViewAllItems' => 'Mostr_a tutti gli articoli',

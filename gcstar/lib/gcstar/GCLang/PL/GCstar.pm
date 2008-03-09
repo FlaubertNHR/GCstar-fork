@@ -110,6 +110,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
     
         'MenuDisplay' => 'Filtr',
             'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'Wyszukiwanie zaawansowane',
             'MenuViewAllItems' => 'Pokaż wszystkie pozycje',
