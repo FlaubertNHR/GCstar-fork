@@ -155,7 +155,7 @@ use GCImport::GCImportBase;
                 $self->{options}->{parent}->{defaultPictureSuffix} = $plugin->getDefaultPictureSuffix;
                 foreach my $field(@{$self->{options}->{model}->{managedImages}})
                 {
-                    $info->{$field} = '' if $info->{image} eq 'empty';
+                    $info->{$field} = '' if $info->{$field} eq 'empty';
                     next if !$info->{$field};
                     ($info->{$field}) = $self->{options}->{parent}->downloadPicture($info->{$field}, $title);
                 }
