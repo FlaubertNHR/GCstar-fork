@@ -25,6 +25,19 @@ package GCOptions;
 use strict;
 use Gtk2;
     
+our $hasGnome2VFS;
+BEGIN {
+    eval 'use Gnome2::VFS';
+    if ($@)
+    {
+        $hasGnome2VFS = 0;
+    }
+    else
+    {
+        $hasGnome2VFS = 1;
+    }
+}
+
 our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
 {
@@ -162,6 +175,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 expandersMode    => 'cut',
                 dateFormat       => '%d/%m/%Y',
                 spellCheck       => 1,
+                imageEditor      => "",
             ); 
         }; # if
 
@@ -430,6 +444,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{audio} = $self->{options}->audio;
 
         $self->{images}->setValue($self->{options}->images);
+        $self->{imageEditor}->set_text($self->{options}->imageEditor)
+            if !$hasGnome2VFS;
         $self->{confirm}->set_active($self->{options}->confirm);
         $self->{autosave}->set_active($self->{options}->autosave);
         $self->{autoload}->set_active(! $self->{options}->noautoload);
@@ -541,6 +557,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->audio($self->{audio});
 
         $self->{options}->images($self->{images}->getValue);
+        $self->{options}->imageEditor($self->{imageEditor}->get_text)
+             if !$hasGnome2VFS;
         $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
         $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
         $self->{options}->noautoload(($self->{autoload}->get_active) ? 0 : 1);
@@ -1057,7 +1075,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         #################
         my $vboxPath = new Gtk2::VBox(0,0);
 
-        my $tablePath = new Gtk2::Table(13, 4, 0);
+        my $tablePath = new Gtk2::Table(13 + $hasGnome2VFS, 4, 0);
         $tablePath->set_row_spacings($GCUtils::halfMargin);
         $tablePath->set_col_spacings($GCUtils::margin);
         $tablePath->set_border_width($GCUtils::margin);
@@ -1083,35 +1101,44 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             $self->{defineProgramsButton}->lock(! $self->{userPrograms}->get_active);
         });
 
+
+        if (!$hasGnome2VFS)
+        {
+            my $labelImageEditor = new GCLabel($self->{parent}->{lang}->{OptionsImageEditor});
+            $self->{imageEditor} = new Gtk2::Entry;
+            $tablePath->attach($labelImageEditor, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
+            $tablePath->attach($self->{imageEditor}, 3, 4, 3, 4, 'fill', 'fill', 0, 0);
+        }
+
         $self->{labelImagesGroup} = new GCHeaderLabel($parent->{lang}->{OptionsPathImagesGroup});
-        $tablePath->attach($self->{labelImagesGroup}, 0, 4, 4, 5, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{labelImagesGroup}, 0, 4, 4 + $hasGnome2VFS, 5 + $hasGnome2VFS, 'fill', 'fill', 0, 0);
         $self->{labelImages} = new GCLabel($parent->{lang}->{OptionsImages});
-        $tablePath->attach($self->{labelImages}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{labelImages}, 2, 3, 5 + $hasGnome2VFS, 6 + $hasGnome2VFS, 'fill', 'fill', 0, 0);
         $self->{images} = new GCFile($self,
                                      $self->{parent}->{lang}->{OptionsImagesTitle},
                                      'select-folder',
                                      0,
                                      $GCOptions::DEFAULT_IMG_DIR);
         $self->{images}->setWidth(40);
-        $tablePath->attach($self->{images}, 3, 4, 5, 6, ['expand', 'fill'], 'fill', 0, 0);
+        $tablePath->attach($self->{images}, 3, 4, 5 + $hasGnome2VFS, 6 + $hasGnome2VFS, ['expand', 'fill'], 'fill', 0, 0);
 	
         $self->{labelPicturesWorkingDir} = new GCLabel($parent->{lang}->{OptionsPicturesWorkingDir});
-        $tablePath->attach($self->{labelPicturesWorkingDir}, 2, 4, 6, 7, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $tablePath->attach($self->{labelPicturesWorkingDir}, 2, 4, 6 + $hasGnome2VFS, 7 + $hasGnome2VFS, 'fill', 'fill', 2*$GCUtils::margin, 0);
         $self->{labelPicturesFileBase} = new GCLabel($parent->{lang}->{OptionsPicturesFileBase});
-        $tablePath->attach($self->{labelPicturesFileBase}, 2, 4, 7, 8, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $tablePath->attach($self->{labelPicturesFileBase}, 2, 4, 7 + $hasGnome2VFS, 8 + $hasGnome2VFS, 'fill', 'fill', 2*$GCUtils::margin, 0);
 
         $self->{picturesNameFormat} = new GCLabel($parent->{lang}->{OptionsPicturesFormat});
-        $tablePath->attach($self->{picturesNameFormat}, 2, 4, 9, 10, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{picturesNameFormat}, 2, 4, 9 + $hasGnome2VFS, 10 + $hasGnome2VFS, 'fill', 'fill', 0, 0);
         $self->{picturesNameAuto} = new Gtk2::RadioButton(undef, $parent->{lang}->{OptionsPicturesFormatInternal});
-        $tablePath->attach($self->{picturesNameAuto}, 2, 4, 10, 11, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $tablePath->attach($self->{picturesNameAuto}, 2, 4, 10 + $hasGnome2VFS, 11 + $hasGnome2VFS, 'fill', 'fill', 2*$GCUtils::margin, 0);
         $self->{picturesNameGroup} = $self->{picturesNameAuto}->get_group;
         $self->{picturesNameTitle} = new Gtk2::RadioButton($self->{picturesNameGroup}, $parent->{lang}->{OptionsPicturesFormatTitle});
-        $tablePath->attach($self->{picturesNameTitle}, 2, 4, 11, 12, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $tablePath->attach($self->{picturesNameTitle}, 2, 4, 11 + $hasGnome2VFS, 12 + $hasGnome2VFS, 'fill', 'fill', 2*$GCUtils::margin, 0);
 
         $self->{useRelativePaths} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseRelativePaths});
         $self->{useRelativePaths}->set_active($options->useRelativePaths);
         $self->{useRelativePaths}->set_active(0) if (! $options->exists('useRelativePaths'));
-        $tablePath->attach($self->{useRelativePaths}, 2, 4, 12, 13, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{useRelativePaths}, 2, 4, 12 + $hasGnome2VFS, 13 + $hasGnome2VFS, 'fill', 'fill', 0, 0);
 
         $vboxPath->pack_start($tablePath, 0, 0, 0);
 

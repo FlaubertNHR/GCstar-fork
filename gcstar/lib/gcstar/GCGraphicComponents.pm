@@ -1759,6 +1759,20 @@ BEGIN {
     }
 }
 
+
+our $hasGnome2VFS;
+BEGIN {
+    eval 'use Gnome2::VFS';
+    if ($@)
+    {
+        $hasGnome2VFS = 0;
+    }
+    else
+    {
+        $hasGnome2VFS = 1;
+    }
+}
+
 {
     package GCImageButton;
 
@@ -1891,7 +1905,7 @@ BEGIN {
         $self->{width} = -1;
         $self->{height} = -1;
         $self->{imageFile} = $img->getValue;
-        
+
         # True if this is the cover used in image mode
         $self->{isCover} = $isCover;
 
@@ -1909,7 +1923,9 @@ BEGIN {
             $self->{imgContext}->append(Gtk2::TearoffMenuItem->new());
         }
 
-        $self->{itemOpen} = Gtk2::ImageMenuItem->new_from_stock('gtk-open',undef);
+        $self->{itemOpen} = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{ContextChooseImage});
+        my $itemOpenImage = Gtk2::Image->new_from_stock('gtk-open', 'menu');
+        $self->{itemOpen}->set_image($itemOpenImage);
         $self->{itemOpen}->signal_connect("activate" , sub {
             $self->changeImage;
         });
@@ -1929,6 +1945,48 @@ BEGIN {
             $self->changeImage if $self->{default} eq 'open';
             $self->showImage if $self->{default} eq 'view';
         });
+
+        my $itemOpenWith = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{ContextOpenWith});
+        $self->{menuOpenWith} = Gtk2::Menu->new;
+
+        if ($hasGnome2VFS)
+        { 
+            # Get applications for mime types corresponding with image
+            Gnome2::VFS -> init();
+
+            # Get all editors/viewers for jpeg file format
+            my $mimeTest = Gnome2::VFS::Mime::Type->new ("image/jpeg");
+            my @mimeList = $mimeTest->get_short_list_applications;
+
+            # Add applications to open with list
+            foreach (@mimeList)
+            {
+                my $launchApp = $_;
+                my $item = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{ContextOpenWithApp}."\"".$launchApp->get_name."\"");
+                $item->signal_connect ('activate' => sub {
+                        $self->openWith($launchApp);
+                });
+                $self->{menuOpenWith}->append($item);
+            }
+
+            Gnome2::VFS -> shutdown();
+        }
+        else
+        {
+            # Can't parse applications, so use user defined app  
+            my $item = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{ContextImageEditor});
+            $item->signal_connect ('activate' => sub {
+                     $self->openWithImageEditor($parent->{options}->imageEditor);
+            });
+
+            $self->{menuOpenWith}->append($item);
+        }
+
+        $itemOpenWith->set_submenu($self->{menuOpenWith});
+        $self->{imgContext}->append($itemOpenWith);
+        $self->{imgContext}->show_all;
+
+
         $self->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
             return 0 if $event->button ne 3;
@@ -1995,6 +2053,33 @@ BEGIN {
         $self->{mainParent}->launch($self->getValue, 'image');
     }
     
+
+    sub openWith
+    {
+        my ($self, $app) = @_;
+        my $cmd;
+        my $escFileName;
+
+        # Ultra hacky workaround, because $app->{launch} segfaults. See http://bugzilla.gnome.org/show_bug.cgi?id=315049
+        # Probably should change to gvfs when perl modules are available
+
+        if ($app->{command} =~ m/(\w*)/)
+        {
+            $cmd = $1;
+        }
+
+        $escFileName = $self->{imageFile};
+        $escFileName =~ s/\ /%20/g;
+        system ($cmd." file://".$escFileName." &");
+    }
+
+    sub openWithImageEditor
+    {
+        my ($self, $editor) = @_;
+
+        system ($editor." \"".$self->{imageFile}."\" &");
+    }
+
     sub setWidth
     {
         my ($self, $value) = @_;
