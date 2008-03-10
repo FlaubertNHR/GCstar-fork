@@ -141,6 +141,10 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         
         'ContextExpandAll' => 'Espandi tutti',
         'ContextCollapseAll' => 'Collassa tutti',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',   
 
         'DialogEnterNumber' => 'Immetere valore',
 
@@ -277,6 +281,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'OptionsBrowser' => 'Web browser',
         'OptionsPlayer' => 'Video player',
         'OptionsAudio' => 'Audio player',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Indice di immagini',
         'OptionsUseRelativePaths' => 'Utilizza percorsi relativi per le immagini',
         'OptionsLayout' => 'Maschera',

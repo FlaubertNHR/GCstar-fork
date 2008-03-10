@@ -136,6 +136,10 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         
         'ContextExpandAll' => 'Expandeix tots',
         'ContextCollapseAll' => 'Colapsa tots',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',  
 
         'DialogEnterNumber' => 'Entreu un valor',
 
@@ -271,6 +275,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Navegador d\'Internet',
         'OptionsPlayer' => 'Reproductor de vídeo',
         'OptionsAudio' => 'Reproductor d\'audio',
+        'OptionsImageEditor' => 'Image Editor',
         'OptionsImages' => 'Directori d\'imatges',
         'OptionsUseRelativePaths' => 'Utilitza camins relatius per a les imatges',
         'OptionsLayout' => 'Disposició',

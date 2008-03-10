@@ -133,6 +133,10 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         
         'ContextExpandAll' => 'Expandera alla',
         'ContextCollapseAll' => 'Komprimera alla',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',    
         
         'DialogEnterNumber' => 'Var god ange ett värde',
 
@@ -267,6 +271,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Webbläsare',
         'OptionsPlayer' => 'Videospelare',
         'OptionsAudio' => 'Ljudspelare',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Bildkatalog',
         'OptionsUseRelativePaths' => 'Använd relativa sökvägar för bilder',
         'OptionsLayout' => 'Layout',

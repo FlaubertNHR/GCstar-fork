@@ -140,6 +140,10 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         
         'ContextExpandAll' => 'Hepsini Aç',
         'ContextCollapseAll' => 'Hepsini Kapa',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',  
         
         'DialogEnterNumber' => 'Lütfen bir değer giriniz',
 
@@ -275,6 +279,7 @@ http://le-spektre.org\'a aittir.',
         'OptionsBrowser' => 'Web tarayıcı',
         'OptionsPlayer' => 'Video oynatıcı',
         'OptionsAudio' => 'Audio oynatıcı',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Kapak klasörü',
         'OptionsUseRelativePaths' => 'Kapak resimleri için değişken dizin yapısı kullan',
         'OptionsLayout' => 'Başlık Bilgileri Paneli',

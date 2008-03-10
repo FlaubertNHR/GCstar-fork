@@ -135,6 +135,10 @@ Webseite, von der die Informationen stammen.',
         
         'ContextExpandAll' => 'alle ausklappen',
         'ContextCollapseAll' => 'alle zusammenklappen',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',     
 
         'DialogEnterNumber' => 'Bitte geben Sie einen Wert ein',
 
@@ -270,6 +274,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Web-Browser',
         'OptionsPlayer' => 'Videoabspielprogramm',
         'OptionsAudio' => 'Musikabspielprogramm',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Verzeichnis für Bilder',
         'OptionsUseRelativePaths' => 'Relative Pfade für Bilder verwenden',
         'OptionsLayout' => 'Layout',

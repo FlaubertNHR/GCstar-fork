@@ -136,6 +136,10 @@ may use the <b>button below item details</b>.',
         
         'ContextExpandAll' => 'Expand all',
         'ContextCollapseAll' => 'Collapse all',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',   
         
         'DialogEnterNumber' => 'Please enter value',
 
@@ -271,6 +275,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Penjelajah web',
         'OptionsPlayer' => 'Video player',
         'OptionsAudio' => 'Audio player',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Direktori gambar',
         'OptionsUseRelativePaths' => 'Use relative paths for images',
         'OptionsLayout' => 'Layout',

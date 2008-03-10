@@ -136,6 +136,10 @@ pode usar o <b>botão abaixo dos detalhes do item</b>.',
         
         'ContextExpandAll' => 'Expandir tudo',
         'ContextCollapseAll' => 'Contrair todo',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',   
 
         'DialogEnterNumber' => 'Por favor, introduza um valor',
 
@@ -271,6 +275,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Navegador de Internet',
         'OptionsPlayer' => 'Reprodutor de vídeo',
         'OptionsAudio' => 'Reprodutor de áudio',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Pasta de imagens', 	
         'OptionsUseRelativePaths' => 'Usar rotas relativas para as imagens',
         'OptionsLayout' => 'Disposição',	

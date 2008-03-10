@@ -136,7 +136,11 @@ may use the <b>button below item details</b>.',
         
         'ContextExpandAll' => 'Expand All',
         'ContextCollapseAll' => 'Collapse All',
-        
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',       
+
         'DialogEnterNumber' => 'Please enter value',
 
         'RemoveConfirm' => 'Do you really want to remove this item?',
@@ -269,6 +273,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Web browser',
         'OptionsPlayer' => 'Video player',
         'OptionsAudio' => 'Audio player',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Images directory',
         'OptionsUseRelativePaths' => 'Use relative paths for images',
         'OptionsLayout' => 'Layout',

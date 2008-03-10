@@ -133,6 +133,10 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         
         'ContextExpandAll' => 'Expand all',
         'ContextCollapseAll' => 'Collapse all',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',    
 
         'DialogEnterNumber' => 'Please enter value',
 
@@ -268,6 +272,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Web brauzer',
         'OptionsPlayer' => 'Video plejer',
         'OptionsAudio' => 'Audio player',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Direktorijum sa slikama',
         'OptionsUseRelativePaths' => 'Koristi relativnu putanju do slika',
         'OptionsLayout' => 'Izgled',

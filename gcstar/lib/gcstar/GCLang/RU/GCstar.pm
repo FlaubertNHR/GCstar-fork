@@ -136,6 +136,10 @@
         
         'ContextExpandAll' => 'Развернуть всё',
         'ContextCollapseAll' => 'Свернуть всё',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor', 
     
         'DialogEnterNumber' => 'Пожалуйста введите занчение',
 
@@ -271,6 +275,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Вэб браузер',
         'OptionsPlayer' => 'Видео проигрыватель',
         'OptionsAudio' => 'Аудио проигрыватель',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Директория с изображения',
         'OptionsUseRelativePaths' => 'Использовать относительные пути для изображений',
         'OptionsLayout' => 'Расположение',

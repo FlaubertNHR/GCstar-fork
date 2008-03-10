@@ -136,6 +136,10 @@ można użyć <b>przycisku pod szczegółami</b>.',
         
         'ContextExpandAll' => 'Rozwiń wszystkie',
         'ContextCollapseAll' => 'Zwiń wszystkie',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',   
     
         'DialogEnterNumber' => 'Wprowadź wartość',
 
@@ -271,6 +275,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Przeglądarka',
         'OptionsPlayer' => 'Odtwarzacz multimedialny',
         'OptionsAudio' => 'Odtwarzacz muzyczny',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Katalog obrazów',
         'OptionsUseRelativePaths' => 'Używaj względnych ścieżek dla obrazów',
         'OptionsLayout' => 'Układ',

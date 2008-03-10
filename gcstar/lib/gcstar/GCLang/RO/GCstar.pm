@@ -136,6 +136,10 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         
         'ContextExpandAll' => 'Desfă tot',
         'ContextCollapseAll' => 'Strânge tot',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor', 
 
         'DialogEnterNumber' => 'Vă rugăm introduceţi o valoare',
 
@@ -271,6 +275,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Navigator web',
         'OptionsPlayer' => 'Player video',
         'OptionsAudio' => 'Player audio',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Director de imagini',
         'OptionsUseRelativePaths' => 'Foloseşte căi relative pentru imagini',
         'OptionsLayout' => 'Layout',

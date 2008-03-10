@@ -135,6 +135,10 @@ K rozlišení, který server vlastní dané informace, můžete použít
         
         'ContextExpandAll' => 'Zobraz vše',
         'ContextCollapseAll' => 'Skryj vše',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',     
     
         'DialogEnterNumber' => 'Prosím zadej hodnotu',
 
@@ -270,6 +274,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Webový prohlížeč',
         'OptionsPlayer' => 'Přehrávač videa',
         'OptionsAudio' => 'Přehrávač hudby',
+        'OptionsImageEditor' => 'Image Editor',
         'OptionsImages' => 'Adresář s obrázky',
         'OptionsUseRelativePaths' => 'Pro obrázky používat relativní cesty',
         'OptionsLayout' => 'Rozložení',

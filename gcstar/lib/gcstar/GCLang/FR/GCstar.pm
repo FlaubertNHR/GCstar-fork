@@ -137,6 +137,11 @@ le <b>bouton situé en dessous de sa fiche</b>.',
                 
         'ContextExpandAll' => 'Tout développer',
         'ContextCollapseAll' => 'Tout réduire',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',       
+
 
         'DialogEnterNumber' => 'Veuillez entrer une valeur',
  
@@ -271,6 +276,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Navigateur web',
         'OptionsPlayer' => 'Lecteur de vidéos',
         'OptionsAudio' => 'Lecteur audio',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Répertoire images',
         'OptionsUseRelativePaths' => 'Utiliser des chemins relatifs pour les images',
         'OptionsLayout' => 'Disposition',

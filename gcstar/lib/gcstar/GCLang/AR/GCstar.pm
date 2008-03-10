@@ -146,6 +146,10 @@
         
         'ContextExpandAll' => 'توسيع الكل',
         'ContextCollapseAll' => 'طي الكل',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',       
         
         'DialogEnterNumber' => 'قم بإدخال قيمة',
 
@@ -286,6 +290,7 @@ hali83@cec.sy',
         'OptionsBrowser' => 'متصفّح الإنترنت',
         'OptionsPlayer' => 'قارئ الفيديو',
         'OptionsAudio' => 'قارئ الصوت',
+        'OptionsImageEditor' => 'Image Editor',
         'OptionsImages' => 'مجلد الصوّر',
         'OptionsUseRelativePaths' => 'إستعمل المسارات المحليّة من أجل الصوّر',
         'OptionsLayout' => 'تخطيط العرض',

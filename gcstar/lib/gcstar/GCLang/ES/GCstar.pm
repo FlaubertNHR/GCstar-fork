@@ -136,6 +136,11 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         
         'ContextExpandAll' => 'Expandir todo',
         'ContextCollapseAll' => 'Contraer todo',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',       
+
 
         'DialogEnterNumber' => 'Introduzca un valor por favor',
 
@@ -271,6 +276,7 @@ http://le-spektre.org',
         'OptionsBrowser' => 'Navegador de Internet',
         'OptionsPlayer' => 'Reproductor de video',
         'OptionsAudio' => 'Reproductor de audio',
+        'OptionsImageEditor' => 'Image editor',
         'OptionsImages' => 'Directorio de imágenes', 	
         'OptionsUseRelativePaths' => 'Usar rutas relativas para las imágenes',
         'OptionsLayout' => 'Disposición',	
