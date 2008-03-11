@@ -37,7 +37,7 @@ name="GCbooks">
 		<overlay>
                         <image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
-			<paddingRight>12</paddingRight>
+			<paddingRight>11</paddingRight>
 			<paddingTop>12</paddingTop>
 			<paddingBottom>0</paddingBottom>
 		</overlay>
