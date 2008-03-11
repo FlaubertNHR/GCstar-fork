@@ -1722,8 +1722,10 @@ BEGIN {
         };
         if ($@)
         {
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{defaultImage});
+            $displayedImage = $self->{defaultImage};
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
         }
+        $self->{realImage} = $displayedImage;
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $self->{width}, $self->{height});
         $self->set_from_pixbuf($pixbuf);
         $self->set_size_request($self->{width}, $self->{height}) if $self->{fixedSize};
@@ -1734,7 +1736,13 @@ BEGIN {
         my $self = shift;
         return $self->{displayedImage};
     }
-    
+
+    sub getFile
+    {
+        my $self = shift;
+        return $self->{realImage};
+    }
+
     sub clear
     {
         my $self = shift;
@@ -2060,7 +2068,7 @@ BEGIN {
             $cmd = $1;
         }
 
-        $escFileName = $self->{imageFile};
+        $escFileName = $self->{img}->getFile;
         $escFileName =~ s/\ /%20/g;
         system ($cmd." file://".$escFileName." &");
     }
@@ -2069,7 +2077,7 @@ BEGIN {
     {
         my ($self, $editor) = @_;
 
-        system ($editor." \"".$self->{imageFile}."\" &");
+        system ($editor." \"".$self->{img}->getFile."\" &");
     }
 
     sub setWidth
