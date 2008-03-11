@@ -1785,11 +1785,7 @@ BEGIN {
         my $self = shift;
 
         $self->{hasChanged} = 1 if $self->{trackState};
-        my $imagePrefix = $self->{mainParent}->{imagePrefix};
-        if ($self->{imageFile} =~ /(\/|\\)$imagePrefix[0-9]*\./)
-        {
-            $self->{mainParent}->{items}->markToBeRemoved($self->{imageFile});
-        }
+        $self->{mainParent}->checkPictureToBeRemoved($self->{imageFile});
         $self->setValueWithParent('');
     }
 
@@ -1831,11 +1827,7 @@ BEGIN {
 
     	if ($fileName ne $self->{imageFile})
         {
-            my $imagePrefix = $self->{mainParent}->{imagePrefix};
-            if ($self->{imageFile} =~ /(\/|\\)$imagePrefix[0-9]*\./)
-            {
-                $self->{mainParent}->{items}->markToBeRemoved($self->{imageFile});
-            }
+            $self->{mainParent}->checkPictureToBeRemoved($self->{imageFile});
             $self->{hasChanged} = 1 if $self->{trackState};
         }
         my $image = $self->{mainParent}->transformPicturePath($fileName);

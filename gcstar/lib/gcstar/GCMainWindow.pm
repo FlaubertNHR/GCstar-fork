@@ -609,6 +609,19 @@ use Gtk2;
         }
         return $picture;
     }
+
+    sub checkPictureToBeRemoved
+    {
+        my ($self, $pic) = @_;
+        my $file = GCUtils::getDisplayedImage($pic, '', $self->{options}->file);
+        my $imagePrefix = $self->{imagePrefix};
+        my $imageDir = $self->getImagesDir;
+        if (($file =~ /(\/|\\)$imagePrefix[0-9]*\./)
+         || ($file =~ m|^\Q$imageDir\E|))
+        {
+            $self->{items}->markToBeRemoved($file);
+        }        
+    }
     
 #    sub changeInfo
 #    {
@@ -677,9 +690,7 @@ use Gtk2;
             {
                 if ($info->{$pic} && ($info->{$pic} ne $ignore))
                 {
-                    $self->{items}->markToBeRemoved($self->{panel}->$pic)
-                        if ($self->{panel}->$pic =~ /(\/|\\)$imagePrefix[0-9]*\./);                    
-                    
+                    $self->checkPictureToBeRemoved($self->{panel}->$pic);
                     ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic}, $title);                
                     $self->{panel}->$pic($info->{$pic});
                 }
