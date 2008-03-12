@@ -1974,8 +1974,7 @@ use Gtk2;
         # Finalize the command line
         if ($^O =~ /win32/i)
         {
-            #It looks like it only works with backquotes and not with system on win32 systems
-            `start \"\" $command`;
+            system("start \"\" $command");
         }
         else
         {

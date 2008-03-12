@@ -1704,6 +1704,7 @@ BEGIN {
                 if $self->{timer};
             $self->{timer} = Glib::Timeout->add(100, sub {
                 $self->setPicture;
+                return 0;
             });
         }
     }
@@ -1853,28 +1854,27 @@ BEGIN {
     {
         my ($self, $value) = @_;
         $self->{hasChanged} = 1 if $self->{trackState};
-        $self->{imageFile} = $value;
-        $self->{img}->setValue($value);
+        $self->setActualValue($value);
     }
 
     sub setValueWithParent
     {
-        my ($self, $value) = @_;
-        $self->{imageFile} = $value;
+        my ($self, $value, $keepWatcher) = @_;
+        $self->setActualValue($value, $keepWatcher);
         if ($self->{isCover})
         {
-            $self->{img}->setValue($value);
             $self->{mainParent}->{items}->updateCurrent;
             $self->{hasChanged} = 0 if $self->{parent} eq $self->{mainParent}->{panel};
-            #my $previous = $self->{parent}->getAsHash;
-            #$self->{img}->setValue($value);
-            #my $new = $self->{parent}->getAsHash;
-            #$self->{mainParent}->{itemsView}->changeCurrent($previous, $new);
         }
-        else
-        {
-            $self->{img}->setValue($value);
-        }
+    }
+
+    sub setActualValue
+    {
+        my ($self, $value, $keepWatcher) = @_;
+        Glib::Source->remove($self->{fileWatcher})
+            if $self->{fileWatcher} && !$keepWatcher;
+        $self->{imageFile} = $value;
+        $self->{img}->setValue($value);
     }
 
     sub getValue
@@ -2070,14 +2070,32 @@ BEGIN {
 
         $escFileName = $self->{img}->getFile;
         $escFileName =~ s/\ /%20/g;
-        system ($cmd." file://".$escFileName." &");
+        $self->editPicture("$cmd file://$escFileName");
     }
 
     sub openWithImageEditor
     {
         my ($self, $editor) = @_;
+        my $file = $self->{img}->getFile;
+        $file =~ s|/|\\|g if ($^O =~ /win32/i);
+        $self->editPicture("$editor \"$file\"");
+    }
 
-        system ($editor." \"".$self->{img}->getFile."\" &");
+    sub editPicture
+    {
+        my ($self, $commandLine) = @_;
+        my $file = $self->{img}->getFile;
+        $self->{fileWatchDays} = -M $file;
+        $self->{fileWatcher} = Glib::Timeout->add(1000, sub {
+            my $currentDays = -M $file;
+            if ($currentDays < $self->{fileWatchDays})
+            {
+                $self->setValueWithParent($self->getValue, 1);
+                $self->{fileWatchDays} = $currentDays;
+            }
+            return 1;
+        });
+        $self->{mainParent}->launch($commandLine, 'program', 1);
     }
 
     sub setWidth
