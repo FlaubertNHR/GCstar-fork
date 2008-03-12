@@ -167,12 +167,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
         {
             if ($self->{isPlatform})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{platform} = $origtext;
-                $self->{itemsList}[$self->{itemIdx}]->{platform} =~ s/SONY //i;
-                if ($self->{itemsList}[$self->{itemIdx}]->{platform} =~ m/windows/i)
-                {
-                   $self->{itemsList}[$self->{itemIdx}]->{platform} = 'PC';
-                }
+                $self->{itemsList}[$self->{itemIdx}]->{platform} = $self->transformPlatform($origtext);
                 $self->{isPlatform} = 0;
             }
         }
@@ -193,12 +188,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 if ($origtext ne '' )
                 {
-                   $self->{curInfo}->{platform} = $origtext;
-                   $self->{curInfo}->{platform} =~ s/SONY //i;
-                   if ($self->{curInfo}->{platform} =~ m/windows/i)
-                   {
-                      $self->{curInfo}->{platform} = 'PC';
-                   }
+                   $self->{curInfo}->{platform} = $self->transformPlatform($origtext);
                    $self->{isPlatform} = 0;
                 }
             }
@@ -209,6 +199,19 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
         }
     } 
+
+    sub transformPlatform
+    {
+        my ($self, $platform) = @_;
+        
+        $platform =~ s/^([\w ]*)\W{2}.*$/$1/ms;
+        $platform =~ s/SONY //i;
+        if ($platform =~ m/windows/i)
+        {
+           $platform = 'PC';
+        }
+        return $platform;
+    }
 
     sub getTipsUrl
     {
