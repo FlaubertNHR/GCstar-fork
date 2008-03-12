@@ -55,13 +55,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "a")
             {
-                if ($attr->{href} =~ /^\/title\//)
+                my $url = $attr->{href};
+                if (($url =~ /^\/title\//)
+                 && (!$attr->{onclick})
+                 && (!$self->{alreadyListed}->{$url}))
                 {
-                    my $url = $attr->{href};
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
                     $self->{itemIdx}++;
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+                    $self->{alreadyListed}->{$url} = 1;
                 }
             }
         }
@@ -293,7 +296,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $html =~ s|</a></b><br>|</a><br>|;
         $html =~ s{</?(?:b|small)>}{}gi;
         
-        if (!$self->{parsingList})
+        if ($self->{parsingList})
+        {
+            $self->{alreadyListed} = {};
+        }
+        else
         {
             $html =~ s|<a href="synopsis">[^<]*</a>||gi;
             $html =~ s|<a href="/name/.*?">([^<]*)</a>|$1|gi;
