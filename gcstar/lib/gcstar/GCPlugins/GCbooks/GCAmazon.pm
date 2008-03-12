@@ -65,6 +65,11 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                 $self->{beginParsing} = 1
                     if $attr->{src} =~ /go-button-search/;
             }
+            elsif ($tagname eq 'select')
+            {
+                $self->{parsingEnded} = 1
+                    if $attr->{name} eq 'quantity';
+            }
             return if ! $self->{beginParsing};
             if ($tagname eq 'a')
             {
