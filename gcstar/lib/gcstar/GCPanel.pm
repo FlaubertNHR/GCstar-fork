@@ -1365,7 +1365,8 @@ use strict;
             $widget = 0;
         }
         
-         $self->{tooltips}->set_tip($widget, $self->{model}->getDisplayedText($info->{tip}), '')
+        $widget->{name} = $info->{value} if $widget;
+        $self->{tooltips}->set_tip($widget, $self->{model}->getDisplayedText($info->{tip}), '')
             if $info->{tip};
         $widget->activateStateTracking;
         return $widget;

@@ -90,7 +90,7 @@ use strict;
 
     sub updateCurrent
     {
-        my ($self, $withSelect) = @_;
+        my ($self, $withSelect, $forced) = @_;
         my $selectedChanged = 0;
         my $filtered = 0;
         return $selectedChanged if $self->{currentItem} == -1;
@@ -131,6 +131,11 @@ use strict;
             $changed = 1;
             $info->{$field} = $self->{panel}->$field;
             $self->{parent}->{menubar}->checkFilter($field);
+        }
+
+        if ($forced)
+        {
+            delete $previous->{$_} foreach @$forced;
         }
 
         $self->{panel}->dataChanged($info);
@@ -326,7 +331,7 @@ use strict;
     sub setValue
     {
         my ($self, $idx, $field, $value) = @_;
-        
+
         ($self->getItemsList)->[$idx]->{$field} = $value;
         if ($idx == $self->{currentItem})
         {

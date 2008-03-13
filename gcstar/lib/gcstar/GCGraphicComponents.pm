@@ -1863,8 +1863,8 @@ BEGIN {
         $self->setActualValue($value, $keepWatcher);
         if ($self->{isCover})
         {
-            $self->{mainParent}->{items}->updateCurrent;
-            $self->{hasChanged} = 0 if $self->{parent} eq $self->{mainParent}->{panel};
+            $self->{mainParent}->{items}->updateCurrent(0, [$self->{name}]);
+            $self->{hasChanged} = 0 if $self->{parent} eq $self->{mainParent}->{panel} && !$keepWatcher;
         }
     }
 
@@ -2090,6 +2090,11 @@ BEGIN {
             my $currentDays = -M $file;
             if ($currentDays < $self->{fileWatchDays})
             {
+                $self->{hasChanged} = 1;
+                # We remove it from the pixbuf cache in items view. Useful
+                # for detailed list to be sure it will be re-loaded
+                delete $self->{mainParent}->{itemsView}->{cache}->{$file}
+                    if $self->{mainParent}->{itemsView}->{cache};
                 $self->setValueWithParent($self->getValue, 1);
                 $self->{fileWatchDays} = $currentDays;
             }
