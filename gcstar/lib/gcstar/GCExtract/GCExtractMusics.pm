@@ -39,7 +39,8 @@ use GCExtract;
         $self->{hasMP3Info} = $self->checkModule('MP3::Info');
         $self->{hasMP3Tag} = $self->checkModule('MP3::Tag');
         $self->{hasOggVorbisHeader} = $self->checkModule('Ogg::Vorbis::Header::PurePerl');
-        # Even previous check fails, we want to use it for tracks feature
+        $self->{hasNetFreeDB} = $self->checkModule('Net::FreeDB');
+        # Even if previous check fails, we want to use it for tracks feature
         $self->{errors} = 0;
 
         $self->{fields} = ['title', 'artist', 'release', 'genre', 'running', 'tracks'];
@@ -135,6 +136,41 @@ use GCExtract;
         return $info;
     }
 
+    sub getFreeDB
+    {
+        my @genres = qw(blues classical country data folk jazz newage reggae rock soundtrack misc);
+        my ($self) = @_;
+        my $file = $self->{fileName};
+        my $info = {};
+        return $info if ! $self->{hasNetFreeDB};
+        
+        my $freedb = Net::FreeDB -> new();
+        my $discdata = $freedb->getdiscdata($file);
+        return if !$discdata;
+        
+#        foreach (@genres)
+#        {
+#            my $cddb_file_object = $freedb->read($_, $discdata->{ID});
+#            print "Got : ",$cddb_file_object->title, " for $_\n"
+#                if $cddb_file_object;
+#        }
+        
+        my $cddb_file_object = $freedb->read($genres[10], $discdata->{ID});
+        foreach my $track ($cddb_file_object->tracks)
+        {
+            $self ->addTrack($track->title,$track->length,$track->number);
+        }
+        
+        $info->{tracks} = $self->getTracks;
+        $info->{running} = $self->getTotalTime;
+        $info->{title} = $cddb_file_object->title;
+        $info->{artist} = $cddb_file_object->artist;
+        $info->{release} = $cddb_file_object-> year;
+        $info->{genre} = $cddb_file_object-> genre;
+        
+        	return $info;
+    }
+
     sub addFirstTrackInfo
     {
         my ($self, $info) = @_;
@@ -196,6 +232,8 @@ use GCExtract;
             if ($self->{fileName} =~ /m3u$/) || ($header =~ /^#EXTM3U/);
         $info = $self->getPLSInfo
             if ($self->{fileName} =~ /pls$/) || ($header =~ /^\[playlist\]/);
+        $info = $self->getFreeDB
+            if ($self->{fileName} =~ /\/dev\//);
         $self->addFirstTrackInfo($info);
 
         close FILE;
