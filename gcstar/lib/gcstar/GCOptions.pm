@@ -24,19 +24,6 @@ package GCOptions;
 
 use strict;
 use Gtk2;
-    
-our $hasGnome2VFS;
-BEGIN {
-    eval 'use Gnome2::VFS';
-    if ($@)
-    {
-        $hasGnome2VFS = 0;
-    }
-    else
-    {
-        $hasGnome2VFS = 1;
-    }
-}
 
 our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
@@ -445,7 +432,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         $self->{images}->setValue($self->{options}->images);
         $self->{imageEditor}->set_text($self->{options}->imageEditor)
-            if !$hasGnome2VFS;
+            if !$GCGraphicComponents::hasGnome2VFS;
         $self->{confirm}->set_active($self->{options}->confirm);
         $self->{autosave}->set_active($self->{options}->autosave);
         $self->{autoload}->set_active(! $self->{options}->noautoload);
@@ -558,7 +545,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         $self->{options}->images($self->{images}->getValue);
         $self->{options}->imageEditor($self->{imageEditor}->get_text)
-             if !$hasGnome2VFS;
+             if !$GCGraphicComponents::hasGnome2VFS;
         $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
         $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
         $self->{options}->noautoload(($self->{autoload}->get_active) ? 0 : 1);
@@ -1075,6 +1062,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         #################
         my $vboxPath = new Gtk2::VBox(0,0);
 
+        my $hasGnome2VFS = $GCGraphicComponents::hasGnome2VFS;
         my $tablePath = new Gtk2::Table(13 + $hasGnome2VFS, 4, 0);
         $tablePath->set_row_spacings($GCUtils::halfMargin);
         $tablePath->set_col_spacings($GCUtils::margin);
