@@ -2251,7 +2251,14 @@ use locale;
         $self->{orderSet} = 0;
         $self->{groupItems} = 0;
         $self->{isUsingDate} = 0;
-        $self->{defaultImage} = $parent->{defaultImage};
+        if (-f $parent->{logosDir}.$parent->{model}->{collection}->{options}->{defaults}->{image})
+        {
+            $self->{defaultImage} = $parent->{logosDir}.$parent->{model}->{collection}->{options}->{defaults}->{image};
+        }
+        else
+        {
+            $self->{defaultImage} = $parent->{defaultImage};
+        }
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
         
         $self->{imgWidth} = 60;
