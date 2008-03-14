@@ -3043,11 +3043,12 @@ use locale;
         #    $nbChildren++ if $self->{model}->get($childIter, $self->{visibleCol});
         #    $childIter = $self->{model}->iter_next($childIter);
         #}
-
-        my $generated = $self->getIterCollection($iter);
+        my $original = $self->getIterCollection($iter);
+        my $generated = "$original ($nbChildren)";
         $self->{model}->set($iter,
                             $self->{fieldToId}->{$self->{generatedField}},
-                            "$generated ($nbChildren)");
+                            $generated);
+        $self->{originalValue}->{$generated} = $original;
         $self->{model}->set($iter, $self->{visibleCol}, $nbChildren);
     }
 
@@ -3147,8 +3148,11 @@ use locale;
         my ($self, $iter, $model) = @_;
         $model ||= $self->{model};
         my $val = ($model->get($iter))[$self->{generatedIndex}];
-        $val =~ s/ \(\d+\)$//
-            if $self->{addCount};
+        if ($self->{addCount} && ($val =~ / \(\d+\)$/))
+        {
+            $val = $self->{originalValue}->{$val}
+                if exists $self->{originalValue}->{$val};
+        }
         return $val;
     }
 
