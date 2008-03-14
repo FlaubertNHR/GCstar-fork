@@ -55,6 +55,11 @@ use GCImport::GCImportBase;
         return 1;
     }
     
+    sub wantsDirectorySelection
+    {
+        return 1;
+    }
+    
     sub getFilePatterns
     {
        return ();
@@ -157,7 +162,7 @@ use GCImport::GCImportBase;
         $resultsDialog->setModel($self->{options}->{model}, $self->{model}->{fieldsInfo});
         $resultsDialog->setMultipleSelection(0);
 
-        (my $removed = $self->{options}->{suffixes}) =~ s/,;/\|/g;
+        (my $removed = $self->{options}->{remove}) =~ s/[,; ]/\|/g;
         foreach my $file(@filesList)
         {
             my $extracter = $self->{options}->{model}->getExtracter($self, $file, $self, $self->{options}->{model});
@@ -175,11 +180,11 @@ use GCImport::GCImportBase;
             # Remove info from extracter for movies
             if ($self->{model}->getName eq 'GCfilms')
             {
-                my $info = $extracted->{video}->value.'|'.$extracted->{audio}->{value}->[0]->[1];
-                print "Removing $info";
+                my $info = $extracted->{video}->{value}.'|'.$extracted->{audio}->{value}->[0]->[1];
+                $info =~ s/ (.*?)//g;
                 $name =~ s/$info//g;
             }
-            $name =~ s/$removed//g;
+            $name =~ s/$removed//gi;
 
             # $name contains the title to search
             $plugin->{title} = $name;
