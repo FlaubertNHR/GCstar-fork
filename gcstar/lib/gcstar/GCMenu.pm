@@ -611,15 +611,21 @@ use strict;
         $importItem->set_accel_path('<main>/File/gtk-convert');
         $self->{menuImport} = Gtk2::Menu->new;
         $self->{menuImport}->set_accel_path('<main>/Import');
-        $self->{menuImport}->set_accel_group($self->{accel});       
+        $self->{menuImport}->set_accel_group($self->{accel});
+        my %importItems;
         foreach my $importer(@GCImport::importersArray)
         {
             $importer->setLangName($parent->{options}->lang);
-            my $item = Gtk2::MenuItem->new_with_mnemonic($importer->getName);
+            my $name = $importer->getName;
+            my $item = Gtk2::MenuItem->new_with_mnemonic($name);
             $item->signal_connect ('activate' => sub {
-                    $self->{parent}->import($importer);
-                });
-            $self->{menuImport}->append($item);
+                $self->{parent}->import($importer);
+            });
+            $importItems{$name} = $item;
+        }
+        foreach my $importerName(sort keys %importItems)
+        {
+            $self->{menuImport}->append($importItems{$importerName});
         }        
         $importItem->set_submenu($self->{menuImport});
         $self->{menuFile}->append($importItem);        
@@ -636,9 +642,12 @@ use strict;
             $item->signal_connect ('activate' => sub {
                     $self->{parent}->export($exporter);
                 });
-            $self->{menuExport}->append($item);
             $self->{exporters}->{$exporter->getName} = $item;
-        }        
+        }
+        foreach my $exportName(sort keys %{$self->{exporters}})
+        {
+            $self->{menuExport}->append($self->{exporters}->{$exportName});
+        }
         $exportItem->set_submenu($self->{menuExport});
         $self->{menuFile}->append($exportItem);        
 
