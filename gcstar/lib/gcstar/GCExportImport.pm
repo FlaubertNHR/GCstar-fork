@@ -328,6 +328,9 @@ use GCDialogs;
 #            }
             $widget->set_sensitive(0) if $option->{insensitive};
             $widget->setValue($value);
+            $self->{parent}->{tooltips}->set_tip($widget,
+                                                 $module->getLang->{$option->{tooltip}})
+                if $option->{tooltip};
             $options{$option->{name}} = $widget;
             $row++;
         }
@@ -432,7 +435,7 @@ use GCDialogs;
         $self->{fileType} = ($type eq 'import') ? 'open' : 'save';
         $self->{withFilter} = ($self->{type} eq 'import') ? 1 : 0;
         $self->{file} = new GCFile($self,
-                                   $parent->{lang}->{ImportExportSave},
+                                   $parent->{lang}->{FileChooserOpenFile},
                                    $self->{fileType},
                                    $self->{withFilter});
 
