@@ -31,10 +31,15 @@
 		- Performance enhancements.
 
 	* User interface changes
+		- New default images when none is specified.
 		- Standard confirmation is used when trying to overwrite a file.
 		- Window title conforms to GNOME HIG with collection name first.
 
-	* Export/Import changes
+	* Export/Import/Extract changes
+		- Information could be extracted from audio CDs using FreeDB thanks to
+		  DomiX.
+		- It's possible to add items or to create a new collection of movies or
+		  music from files in a directory (Menu File > Import > Folder).
 		- New template for HTML export for board games collections created by
 		  Piwi.
 		- Default templates for HTML export are available even if specific ones
@@ -59,6 +64,12 @@
 		  removed.
 		- .tar.gz export didn't add the model when it was a personal one with a
 		  name.
+		- Problem fixed when grouping field contains a number between
+		  parentheses.
+		- Bug fixed with import/export plugins that have a translated name when
+		  using them from command line.
+		- Bug fixed with plugin importing from a list of name when using it
+		  from command line.
 		- Bug fixed in some website plugins:
 			OFDb (Movies - DE)
 

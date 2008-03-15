@@ -35,14 +35,21 @@
 		- Meilleures performances.
 
 	* Changement dans l'interface utilisateur
+		- Nouvelles images par défaut quand aucun n'est indiquée.
 		- La confirmation standard est utilisée lors d'une tentative
 		  d'écrasement d'un fichier existant.
 		- Le titre de la fenêtre suit les recommandations GNOME HIG en
 		  affichant d'abord le nom de la collection.
 
-	* Changement pour l'exportation et l'importation
+	* Changement pour l'exportation, l'importation et l'extraction
+		- Les informations peuvent être obtenues depuis un CD audio en
+		  utilisant FreeDB grâce à DomiX.
+		- Il est possible d'ajouter de nouveaux éléments ou de créer une
+		  nouvelle collection de films ou de musique à partir de fichiers dans
+		  un répertoire (Menu Fichier > Importer > Répertoire).
 		- Nouveau modèle pour l'exportation HTML pour les collections de jeux
 		  de société créée par Piwi.
+		  
 		- Les modèles par défaut pour l'export HTML sont disponibles même si
 		  des spécifiques sont définis.
 
@@ -66,6 +73,12 @@
 		  avec un champ supprimé.
 		- L'exportation .tar.gz n'ajoutait pas le modèle lorsqu'il était
 		  personnel avec un nom.
+		- Problème corrigé quand le champ de regroupement contenait un nombre
+		  entre parenthèses.
+		- Problème corrigé avec les modules d'importation/exportation avec un
+		  nom traduit lorsqu'ils étaient utilisés en ligne de commande.
+		- Problème corrigé avec le module pour importer une liste de nom
+		  lorsqu'il était utilisé depuis la ligne de commande.
 		- Problème corrigé dans certains modules de recherche :
 			OFDb (Films - DE)
 
