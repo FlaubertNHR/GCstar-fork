@@ -154,15 +154,27 @@ use GCImport::GCImportBase;
         (my $suffixes = $self->{options}->{suffixes}) =~ s/,;/\|/g;
         $suffixes =~ s/\*\.//g;
         # Create list of files
-        find(sub {
-            return if -d $File::Find::name;
-            return if ! /$suffixes$/;
-            push @filesList, $File::Find::name;
-        }, $directory);
-
+        if ($self->{options}->{recursive})
+        {
+            find(sub {
+                return if -d $File::Find::name;
+                return if ! /$suffixes$/;
+                push @filesList, $File::Find::name;
+            }, $directory);
+        }
+        else
+        {
+            foreach (glob "$directory/*")
+            {
+                next if -d $_;
+                next if ! /$suffixes$/;
+                push @filesList, $_;
+            }
+        }
+        my $resultsDialog;
         if (!$self->{options}->{first})
         {
-            my $resultsDialog = $self->{options}->{parent}->getDialog('Results');
+            $resultsDialog = $self->{options}->{parent}->getDialog('Results');
             $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
             $resultsDialog->setMultipleSelection(0);
         }
