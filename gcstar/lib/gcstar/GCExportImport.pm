@@ -37,16 +37,15 @@ use strict;
     sub getLang
     {
         my ($self) = @_;
-    
-        if (! $self->{lang})
+        if (! $self->{langContainer})
         {
             my $langFile = $self->{moduleName};
             my %tmpLang;
             eval "use GCLang::".$self->{langName}."::$langFile\n";
             eval "%tmpLang = %GCLang::".$self->{langName}."::".$langFile."::lang";
-            $self->{lang} = \%tmpLang;
+            $self->{langContainer} = \%tmpLang;
         }
-        return $self->{lang};
+        return $self->{langContainer};
     }
 
     sub getName
