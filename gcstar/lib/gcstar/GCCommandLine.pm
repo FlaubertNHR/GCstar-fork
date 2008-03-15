@@ -137,6 +137,7 @@ use strict;
             GCImport::loadImporters;
             foreach (@importersArray)
             {
+                $_->setLangName($options->lang);
                 if ($_->getName =~ /\Q$import/)
                 {
                     $self->{importer} = $_;
@@ -156,6 +157,7 @@ use strict;
             GCExport::loadExporters;
             foreach (@exportersArray)
             {
+                $_->setLangName($options->lang);
                 if ($_->getName eq $export)
                 {
                     $self->{exporter} = $_;
@@ -164,7 +166,6 @@ use strict;
             }
             $self->leave("Export plugin $export doesn't exist") if $export && (!$self->{exporter});
             $self->{exporter}->setModel($self->{model});
-            $self->{exporter}->setLangName($options->lang);
             $self->{exportOptions} = {
                                          lang => $self->{lang}
                                      };
