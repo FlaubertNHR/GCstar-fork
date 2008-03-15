@@ -32,7 +32,7 @@
     our %lang = (
         'Name' => 'Répertoire',
         'Recursive' => 'Parcourir les sous-répertoires',
-        'Suffixes' => 'Suffixe ou extension des fichiers',
+        'Suffixes' => 'Suffixes ou extensions des fichiers',
         'SuffixesTooltip' => 'Une liste séparée par des virgules des suffixes ou extensions des fichiers à considérer',
         'Remove' => 'A supprimer des noms',
         'RemoveTooltip' => 'Une liste séparée par des virgules des mots à supprimer des noms de fichiers pour créer le nom à rechercher',
