@@ -1103,7 +1103,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{labelImages} = new GCLabel($parent->{lang}->{OptionsImages});
         $tablePath->attach($self->{labelImages}, 2, 3, 5 + $hasGnome2VFS, 6 + $hasGnome2VFS, 'fill', 'fill', 0, 0);
         $self->{images} = new GCFile($self,
-                                     $self->{parent}->{lang}->{OptionsImagesTitle},
+                                     $self->{parent}->{lang}->{FileChooserOpenDirectory},
                                      'select-folder',
                                      0,
                                      $GCOptions::DEFAULT_IMG_DIR);

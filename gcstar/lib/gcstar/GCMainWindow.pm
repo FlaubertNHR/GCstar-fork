@@ -1269,7 +1269,7 @@ use Gtk2;
         if ($error)
         {
             $self->{splash}->hide if $self->{splash};
-            my $fileDialog = new GCFileChooserDialog($self->{lang}->{OptionsImagesTitle}, $self, 'select-folder');
+            my $fileDialog = new GCFileChooserDialog($self->{lang}->{FileChooserOpenDirectory}, $self, 'select-folder');
             my  $errorDialog = Gtk2::MessageDialog->new($self,
 						   [qw/modal destroy-with-parent/],
 						   'error',

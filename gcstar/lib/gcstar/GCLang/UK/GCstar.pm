@@ -136,6 +136,10 @@
         
         'ContextExpandAll' => 'Розгорнути усі',
         'ContextCollapseAll' => 'Згорнути усі',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextOpenWithApp'=> 'Open with ', 
+        'ContextImageEditor' => 'Open with Image Editor',       
         
         'DialogEnterNumber' => 'Будь ласка, введіть значення',
 
@@ -281,7 +285,6 @@ http://le-spektre.org',
         'OptionsSplash' => 'Показувати екран заставки',
         'OptionsTearoffMenus' => 'Enable tear-off menus',
         'OptionsSpellCheck' => 'Використовувати перевірку правопису для великих текстових полів',
-        'OptionsImagesTitle' => 'Оберіть теку',
         'OptionsProgramTitle' => 'Оберіть програму для використання',
 		'OptionsPlugins' => 'Отримувати дані з сайту',
 		'OptionsAskPlugins' => 'Питати (Всі сайти)',
@@ -383,7 +386,6 @@ http://le-spektre.org',
         'ImportListTitle' => 'Імпортувати інший список записів',
         'ImportExportData' => 'Дані',
         'ImportExportFile' => 'Файл',
-        'ImportExportSave' => 'Будь ласка, оберіть файл для використання',
         'ImportExportFieldsUnused' => 'Невикористовувані поля',
         'ImportExportFieldsUsed' => 'Використовувані поля',
         'ImportExportFieldsFill' => 'Додати всі',
@@ -397,7 +399,9 @@ http://le-spektre.org',
         'ImportDropError' => 'Виникла помилка при відкритті щонайменше одного файлу. Попередній список буде перевантажений.',
         'ImportGenerateId' => 'Створити ідентифікатор для кожного запису',
 
-        'FileOverwrite' => 'Це поле уже існує. Ви хочете його переписати?',
+        'FileChooserOpenFile' => 'Будь ласка, оберіть файл для використання',
+        'FileChooserOpenDirectory' => 'Оберіть теку',
+        'FileChooserOverwrite' => 'Це поле уже існує. Ви хочете його переписати?',
 
         #Some default panels
         'PanelCompact' => 'Компактний',

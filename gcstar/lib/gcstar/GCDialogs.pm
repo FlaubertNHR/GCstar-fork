@@ -705,7 +705,7 @@ $hasAboutDialog = 0 if $@;
         $line++;
 
         my $picturesDirLabel = new GCLabel($parent->{lang}->{OptionsImages});
-        $self->{properties}->{images} = new GCFile($self, $parent->{lang}->{OptionsImagesTitle}, 'select-folder');
+        $self->{properties}->{images} = new GCFile($self, $parent->{lang}->{FileChooserOpenDirectory}, 'select-folder');
         $table->attach($picturesDirLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
         $table->attach($self->{properties}->{images}, 3, 4, $line, $line + 1, ['expand', 'fill'], ['fill'], 0, 0);
 #
@@ -1493,7 +1493,7 @@ $hasAboutDialog = 0 if $@;
                                                        [qw/modal destroy-with-parent/],
                                                        'question',
                                                        'yes-no',
-                                                       $self->{parent}->{lang}->{FileOverwrite});
+                                                       $self->{parent}->{lang}->{FileChooserOverwrite});
 
                 $dialog->set_position('center-on-parent');
                 my $overwrite = $dialog->run;
