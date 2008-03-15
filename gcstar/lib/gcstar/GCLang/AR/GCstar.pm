@@ -420,6 +420,7 @@ hali83@cec.sy',
 		'ImportGenerateId' => 'إنشاء رقم معرّف من أجل كل عنصر',
 
         'FileChooserOpenFile' => 'قم بتحديد ملف ليتم إستعاله',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'حدد مجلد',
         'FileChooserOverwrite' => 'الملف موجود مسبقاً. هل تود إستبداله؟',
 

@@ -402,6 +402,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileChooserOpenFile' => '¿En qué fichero guardar?', 	
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Elija un directorio',
         'FileChooserOverwrite' => 'Este fichero existe. ¿Quiere sustituirlo?',
 

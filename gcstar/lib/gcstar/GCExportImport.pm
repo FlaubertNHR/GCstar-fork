@@ -186,10 +186,14 @@ use GCDialogs;
         $self->set_title($self->{title}." [".$module->getName."]");
         if ($module->wantsDirectorySelection)
         {
+            $self->{labelFile}->set_label($self->{parent}->{lang}->{FileChooserDirectory});
+            $self->{file}->setTitle($self->{parent}->{lang}->{FileChooserOpenDirectory});
             $self->{file}->setType('select-folder', 0);
         }
         else
         {
+            $self->{labelFile}->set_label($self->{parent}->{lang}->{ImportExportFile});
+            $self->{file}->setTitle($self->{parent}->{lang}->{FileChooserOpenFile});
             $self->{file}->setType($self->{fileType}, $self->{withFilter});
         }
         $self->{file}->setPatternFilter($module->getFilePatterns)

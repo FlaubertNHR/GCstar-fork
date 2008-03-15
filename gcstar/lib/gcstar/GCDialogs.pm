@@ -1389,6 +1389,12 @@ $hasAboutDialog = 0 if $@;
         return $self;
     }
 
+    sub setTitle
+    {
+        my ($self, $title) = @_;
+        $self->{dialog}->set_title($title);
+    }
+
     sub transformFilename
     {
         my ($self, $file) = @_;

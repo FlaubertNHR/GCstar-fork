@@ -401,6 +401,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Utwórz identyfikator dla każdej z pozycji',
 
         'FileChooserOpenFile' => 'Wybierz plik, który chcesz użyć',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Wybierz katalog',
         'FileChooserOverwrite' => 'Plik już istnieje. Czy chcesz go zastąpić?',
 

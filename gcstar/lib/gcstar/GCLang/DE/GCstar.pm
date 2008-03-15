@@ -400,6 +400,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'ID für jedes Element erzeugen',
 
         'FileChooserOpenFile' => 'Bitte wählen Sie die zu verwendende Datei',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Wählen Sie ein Verzeichnis',
         'FileChooserOverwrite' => 'Diese Datei existiert bereits. Möchten Sie sie überschreiben?',
 

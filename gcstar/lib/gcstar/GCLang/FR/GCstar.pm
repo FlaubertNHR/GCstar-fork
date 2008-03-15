@@ -402,6 +402,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Générer l\'identifiant de chaque élément',
         
         'FileChooserOpenFile' => 'Choisissez le fichier à utiliser',
+        'FileChooserDirectory' => 'Répertoire',
         'FileChooserOpenDirectory' => 'Choisissez un répertoire',
         'FileChooserOverwrite' => 'Ce fichier existe. Voulez vous le remplacer ?',
 

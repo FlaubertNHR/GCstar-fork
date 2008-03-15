@@ -401,6 +401,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Genera un identificador per a cada element',
 
         'FileChooserOpenFile' => 'Tria el fitxer a utilitzar', 	
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Tria un directori',	
         'FileChooserOverwrite' => 'Aquest fitxer ja existeix. Voleu substituir-lo?',
 

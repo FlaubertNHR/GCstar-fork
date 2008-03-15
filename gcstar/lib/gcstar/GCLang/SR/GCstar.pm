@@ -398,6 +398,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileChooserOpenFile' => 'Odaberi fajl koji ?eš da koristiš',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Odaberite direktorijum',
         'FileChooserOverwrite' => 'Ovaj fajl već postoji. Da li želite da ga zamenite novim fajlom?',
 

@@ -399,6 +399,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileChooserOpenFile' => 'Please select file to use',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Select a directory',
         'FileChooserOverwrite' => 'This file already exists. Do you want to overwrite it?',
 

@@ -407,6 +407,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'ImportGenerateId' => 'Generare identificatore per ogni articolo',
 
         'FileChooserOpenFile' => 'Selezionare l\'elenco',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Seleziona un indice',
         'FileChooserOverwrite' => 'Questa collezione esiste gia\', sovrascriverla?',
 

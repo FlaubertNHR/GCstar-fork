@@ -400,6 +400,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Vytvořit identifikátor pro každou položku',
 
         'FileChooserOpenFile' => 'Prosím vyberte soubor',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Vyberte adresář pro ukládání obrázků',
         'FileChooserOverwrite' => 'Tento soubor již existuje. Chcete jej přepsat?',
 

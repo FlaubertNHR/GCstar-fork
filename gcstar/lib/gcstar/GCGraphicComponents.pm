@@ -926,7 +926,17 @@ BEGIN {
             $self->{withFilter} = $withFilter;
         }
     }
-    
+
+    sub setTitle
+    {
+        my ($self, $title) = @_;
+        $self->{title} = $title;
+        if ($self->{dialog})
+        {
+            $self->{dialog}->setTitle($title);
+        }
+    }
+
     sub new
     {
         my ($proto, $parent, $title, $type, $withFilter, $defaultValue) = @_;

@@ -401,6 +401,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileChooserOpenFile' => 'Моля изберете друг файл',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Избор на директория',
         'FileChooserOverwrite' => 'Този файл вече съществува. Желаете ли презапис?',
 

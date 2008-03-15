@@ -401,6 +401,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Xerar identificador para cada elemento',
 
         'FileChooserOpenFile' => 'Selecione o ficheiro',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Seleccione un directorio',
         'FileChooserOverwrite' => 'Este ficheiro xa existe. Quere sobreescribilo?',
 

@@ -398,6 +398,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Generera identifierare för varje artikel',
 
         'FileChooserOpenFile' => 'Var god välj en fil att använda',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Välj en katalog',
         'FileChooserOverwrite' => 'Den här filen existerar redan. Vill du skriva över den?',
 

@@ -401,6 +401,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Azonosító létrehozása minden elemhez',
 
         'FileChooserOpenFile' => 'Válaszd ki a használandó fájlt!',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Könyvtár kiválasztása',
         'FileChooserOverwrite' => 'A fájl már létezik. Felül akarod írni?',
 

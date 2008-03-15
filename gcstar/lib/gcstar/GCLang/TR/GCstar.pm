@@ -405,6 +405,7 @@ http://le-spektre.org\'a aittir.',
         'ImportGenerateId' => 'Generate identifier for each item',
 
         'FileChooserOpenFile' => 'Lütfen bir dosya seçiniz',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Bir Klasör Seçiniz',
         'FileChooserOverwrite' => 'Bu dosya zaten var. Üzerine yazmak istediğinizden emin misiniz?',
 

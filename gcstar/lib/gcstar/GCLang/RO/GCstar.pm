@@ -401,6 +401,7 @@ http://le-spektre.org',
         'ImportGenerateId' => 'Generează identificator pentru fiecare element',
 
         'FileChooserOpenFile' => 'Vă rugăm selectaţi fişierul pentru folosire',
+        'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Selectaţi un director',
         'FileChooserOverwrite' => 'Acest fişier deja există. Doriţi să îl suprascrieţi?',
 
