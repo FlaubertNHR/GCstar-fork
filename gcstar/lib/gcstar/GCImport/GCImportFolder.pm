@@ -109,6 +109,7 @@ use GCImport::GCImportBase;
                 name => 'suffixes',
                 type => 'short text',
                 label => 'Suffixes',
+                tooltip => 'SuffixesTooltip',
                 default => '',
             },
 
@@ -116,6 +117,7 @@ use GCImport::GCImportBase;
                 name => 'remove',
                 type => 'short text',
                 label => 'Remove',
+                tooltip => 'RemoveTooltip',
                 default => '',
             },
         ];
@@ -142,9 +144,9 @@ use GCImport::GCImportBase;
         my @filesList;
 
         #First we try to get the correct plugin
-        my $plugin = $GCPlugins::pluginsMap{$self->{options}->{model}->getName}->{$self->{options}->{plugin}};
-        my $titleField = $self->{options}->{model}->{commonFields}->{title};
-        my $fileField = $self->{options}->{model}->{commonFields}->{play};
+        my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$self->{options}->{plugin}};
+        my $titleField = $self->{model}->{commonFields}->{title};
+        my $fileField = $self->{model}->{commonFields}->{play};
 
         # Required by extracter
         $self->{lang} = $self->{options}->{lang};
@@ -158,14 +160,17 @@ use GCImport::GCImportBase;
             push @filesList, $File::Find::name;
         }, $directory);
 
-        my $resultsDialog = $self->{options}->{parent}->getDialog('Results');
-        $resultsDialog->setModel($self->{options}->{model}, $self->{model}->{fieldsInfo});
-        $resultsDialog->setMultipleSelection(0);
+        if (!$self->{options}->{first})
+        {
+            my $resultsDialog = $self->{options}->{parent}->getDialog('Results');
+            $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
+            $resultsDialog->setMultipleSelection(0);
+        }
 
         (my $removed = $self->{options}->{remove}) =~ s/[,; ]/\|/g;
         foreach my $file(@filesList)
         {
-            my $extracter = $self->{options}->{model}->getExtracter($self, $file, $self, $self->{options}->{model});
+            my $extracter = $self->{model}->getExtracter($self, $file, $self, $self->{model});
             my $extracted = $extracter->getInfo;
 
             my $name = basename($file);
@@ -189,7 +194,7 @@ use GCImport::GCImportBase;
             # $name contains the title to search
             $plugin->{title} = $name;
             $plugin->{type} = 'load';
-            $plugin->{urlField} = $self->{options}->{model}->{commonFields}->{url};
+            $plugin->{urlField} = $self->{model}->{commonFields}->{url};
 
             #Initialize what will be pushed in the array
             my $info = {$titleField => $name};
@@ -222,7 +227,7 @@ use GCImport::GCImportBase;
                 $info = $plugin->getItemInfo;
                 my $title = $info->{$titleField};
                 $self->{options}->{parent}->{defaultPictureSuffix} = $plugin->getDefaultPictureSuffix;
-                foreach my $field(@{$self->{options}->{model}->{managedImages}})
+                foreach my $field(@{$self->{model}->{managedImages}})
                 {
                     $info->{$field} = '' if $info->{$field} eq 'empty';
                     next if !$info->{$field};
@@ -242,7 +247,7 @@ use GCImport::GCImportBase;
            }
             
             # Add the default value
-            my $defaultInfo = $self->{options}->{model}->getInitInfo;
+            my $defaultInfo = $self->{model}->getInitInfo;
             foreach my $field(keys %$defaultInfo)
             {
                 next if exists $info->{$field};
