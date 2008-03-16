@@ -1923,7 +1923,7 @@ BEGIN {
         my $self  = $class->SUPER::new;
         bless ($self, $class);
 
-        $default = 'open' if !$default;
+        $default = 'view' if !$default;
 
         $self->add($img);
         $self->{img} = $img;
