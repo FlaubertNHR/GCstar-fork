@@ -159,7 +159,7 @@ name="GCmusics">
 					<item expand="true" for="tags" type="value" />
 				</item>
 			</item>
-			<item type="line">
+			<item type="line" homogeneous="true">
 				<item expand="true" for="web" type="value" />
 				<item expand="true" for="deleteButton" type="special" />
 			</item>

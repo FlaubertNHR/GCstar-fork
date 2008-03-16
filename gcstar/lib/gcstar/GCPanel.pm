@@ -438,7 +438,7 @@ use strict;
             }
             else
             {
-                if ($container->get_children)
+                if (($container->get_children) && (!$container->get_homogeneous))
                 {
                     my $marginBox = new Gtk2::HBox(0,0);
                     $container->pack_start($marginBox, 0, 0, $self->{halfMargin});
@@ -548,7 +548,9 @@ use strict;
             }
             elsif ($_->{type} eq 'line')
             {
-                $widget = new Gtk2::HBox(0,0);
+                my $homogeneous = (exists $_->{homogeneous} && ($_->{homogeneous} eq 'true'))
+                                ? 1 : 0;
+                $widget = new Gtk2::HBox($homogeneous, $self->{margin});
                 #$widget->set_border_width($self->{halfMargin});
                 $widget->set_size_request(-1, $_->{height}) if $_->{height};
                 $box = $widget;

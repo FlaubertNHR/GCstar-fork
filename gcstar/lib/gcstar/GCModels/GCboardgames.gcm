@@ -372,7 +372,7 @@ name="GCboardgames">
 					<item expand="true" for="tags" type="value" />
 				</item>
 			</item>
-			<item type="line">
+			<item type="line" homogeneous="true">
 				<item type="value" for="web" expand="true"/>
 				<item type="special" for="deleteButton" expand="true"/>
 			</item>

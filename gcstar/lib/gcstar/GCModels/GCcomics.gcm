@@ -312,7 +312,7 @@ name="GCcomics">
 					<item expand="true" for="tags" type="value" />
 				</item>
 			</item>
-			<item type="line">
+			<item type="line" homogeneous="true">
 				<item type="value" for="webPage" expand="true"/>
 				<item type="special" for="deleteButton" expand="true"/>
 			</item>
