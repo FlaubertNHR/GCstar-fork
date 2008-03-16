@@ -32,6 +32,7 @@ our $autoId = 'gcsautoid';
 our $autoField = 'GCSAuto';
 our $noneField = 'GCSNone';
 our $initDefault = 'DefaultNewItem';
+our $linkNameSeparator = '##';
 
 {
     package GCModelLoader;

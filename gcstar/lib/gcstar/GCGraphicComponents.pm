@@ -1142,7 +1142,7 @@ BEGIN {
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new($label);
-
+        $self->{defaultLabel} = $label;
         $self->signal_connect('clicked' => sub {
             $opener->launch($self->{url}, 'url');
         });
@@ -1161,12 +1161,29 @@ BEGIN {
     sub setValue
     {
         my ($self, $value) = @_;
-        
+        GCUtils::printStack(5);
+        print "Setting $value\n";
         $self->{hasChanged} = 1;
-        $self->{url} = $value;
+        if ($value =~ /^(.*?)##(.*)$/)
+        {
+            print "1 : $2\n";
+            $self->{url} = $1;
+            $self->setLabel($2);
+        }
+        else
+        {
+            print "2\n";
+            $self->{url} = $value;
+            $self->setLabel($self->{defaultLabel});
+        }
         $self->lock(!$self->{url});
     }
 
+    sub setLabel
+    {
+        my ($self, $label) = @_;
+        $self->set_label($label);
+    }
 }
 
 {

@@ -215,7 +215,6 @@ use utf8;
         my $idx = $self->{wantedIdx};
         my $url = $self->getItemUrl($self->{itemsList}[$idx]->{url});
         $self->loadUrl($url);
-
         return $self->{curInfo};
     }
         
@@ -258,7 +257,7 @@ use utf8;
                 $self->{curInfo}->{$_} =~ s/[ \t]*$//gm;
             }
         }
-        
+        $self->{curInfo}->{$self->{urlField}} .= $GCModel::linkNameSeparator.$self->getName;
         return $self->{curInfo};
     }
 

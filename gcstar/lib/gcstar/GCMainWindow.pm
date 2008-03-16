@@ -1367,7 +1367,8 @@ use Gtk2;
         # Make sure the panel status is resetted
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
-            $self->{panel}->{$field}->resetChanged;
+            $self->{panel}->{$field}->resetChanged
+                if $self->{panel}->{$field};
         }
     }
 

@@ -255,7 +255,8 @@ use strict;
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
             $panel->$field($info->{$field});
-            $panel->{$field}->resetChanged;
+            $panel->{$field}->resetChanged
+                if $panel->{$field};
         }
         
         $panel->dataChanged;
