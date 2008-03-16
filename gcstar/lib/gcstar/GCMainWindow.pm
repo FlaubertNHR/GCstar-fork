@@ -1944,17 +1944,20 @@ use Gtk2;
         else
         {
             # For the other ones, we use external programs
-            if ($self->{options}->programs eq 'system')
-            {
-                $command = ($^O =~ /win32/i) ? ''
-                         : ($^O =~ /macos/i) ? '/usr/bin/open'
-                         :                     $ENV{GCS_SHARE_DIR}.'/helpers/xdg-open';
-            }
-            else
+
+            if ($self->{options}->programs eq 'user')
             {
                 $command = $self->{options}->browser if $format eq 'url';
                 $command = $self->{options}->player if $format eq 'video';
                 $command = $self->{options}->audio if $format eq 'audio';
+            }
+            
+            # If using system default programs, or user has not overriden system default
+            if (( $self->{options}->programs eq 'system' ) || ( !$command ))
+            {
+                $command = ($^O =~ /win32/i) ? ''
+                         : ($^O =~ /macos/i) ? '/usr/bin/open'
+                         :                     $ENV{GCS_SHARE_DIR}.'/helpers/xdg-open';
             }
 
             if ($^O =~ /win32/i)

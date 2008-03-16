@@ -1,6 +1,6 @@
 1.4.0
 
-	* Default models could be modified through the graphical user interface
+	* Default models can be modified through the graphical user interface
 	  to add some user-defined fields. These fields will be in separate tabs
 	  (one for each group) or in expanders depending on the kind of panel used.
 	  These additional fields are stored in the collection itself to let users
@@ -12,17 +12,22 @@
 
 	* Toolbar improvements
 		- User can choose what controls are shown and their order.
-		- The useful items from menus could also be used as buttons in toolbar.
-		- A quick search could be added to toolbar.
+		- Useful items from menus can also be used as buttons in toolbar.
+		- A quick search can be added to the toolbar.
 
 	* Options/preferences changes
-		- Number of columns in image mode could be automatically calculated by
+		- Number of columns in image mode can be automatically calculated by
 		  GCstar.
-		- A language could be specified in properties for a collection. It will
+		- A language can be specified in the properties for a collection. It will
 		  be used for spell checking.
-		- Tear-off menus could be disabled.
+		- Tear-off menus can be disabled.
 		- Different sizes may be specified for pictures in image and detailed
 		  modes.
+                - Behaviour of user specified programs has changed, now gcstar will use
+                  the system default applications for any categories with an empty command.
+                  This allows the user to override the application for individual formats,
+                  while leaving the other applications at the default.
+                - Added the option for a user-specified image editor.
 
 	* Search improvements
 		- New kind of comparison in advanced search: 'Does not contain'.
@@ -34,6 +39,9 @@
 		- New default images when none is specified.
 		- Standard confirmation is used when trying to overwrite a file.
 		- Window title conforms to GNOME HIG with collection name first.
+                - Right clicking on an image field gives the option to open with an image
+                  editor. If Gnome2::VFS is present, this list will be populated with
+                  all installed applications associated with images on the system
 
 	* Export/Import/Extract changes
 		- Information could be extracted from audio CDs using FreeDB thanks to
@@ -49,6 +57,8 @@
 		- When opening a collection that was created with a more recent
 		  version, a warning is displayed to let the user know some data could
 		  be lost if it is saved.
+                - Install script registers mime-types and .desktop files, to properly
+                  associate .gcs files with the system
 
 	* Some missing translations have been added to FR version.
 

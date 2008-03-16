@@ -148,8 +148,8 @@
         'ContextCollapseAll' => 'طي الكل',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextOpenWithApp'=> 'Open with ', 
-        'ContextImageEditor' => 'Open with Image Editor',       
+        'ContextImageEditor' => 'Image Editor',
+        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',      
         
         'DialogEnterNumber' => 'قم بإدخال قيمة',
 
@@ -287,6 +287,7 @@ hali83@cec.sy',
         'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
         
         'OptionsTitle' => 'التفضيلات',
+        'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'متصفّح الإنترنت',
         'OptionsPlayer' => 'قارئ الفيديو',
         'OptionsAudio' => 'قارئ الصوت',

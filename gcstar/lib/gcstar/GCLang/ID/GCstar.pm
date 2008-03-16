@@ -138,8 +138,8 @@ may use the <b>button below item details</b>.',
         'ContextCollapseAll' => 'Collapse all',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextOpenWithApp'=> 'Open with ', 
-        'ContextImageEditor' => 'Open with Image Editor',   
+        'ContextImageEditor' => 'Image Editor',
+        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',  
         
         'DialogEnterNumber' => 'Please enter value',
 
@@ -272,6 +272,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Anda dapat menambah barang lebih dari satu ke koleksi dengan menekan+tahan tombol Ctrl atau Shift dan pilih barang yang akan dimasukkan',
         
         'OptionsTitle' => 'Preferences',
+        'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Penjelajah web',
         'OptionsPlayer' => 'Video player',
         'OptionsAudio' => 'Audio player',

@@ -138,8 +138,8 @@ pode usar o <b>botão abaixo dos detalhes do item</b>.',
         'ContextCollapseAll' => 'Contrair todo',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextOpenWithApp'=> 'Open with ', 
-        'ContextImageEditor' => 'Open with Image Editor',   
+        'ContextImageEditor' => 'Image Editor',
+        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',
 
         'DialogEnterNumber' => 'Por favor, introduza um valor',
 
@@ -272,6 +272,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
 
         'OptionsTitle' => 'Preferências',
+        'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Navegador de Internet',
         'OptionsPlayer' => 'Reprodutor de vídeo',
         'OptionsAudio' => 'Reprodutor de áudio',

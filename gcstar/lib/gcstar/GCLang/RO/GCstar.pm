@@ -138,8 +138,8 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'ContextCollapseAll' => 'Strânge tot',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextOpenWithApp'=> 'Open with ', 
-        'ContextImageEditor' => 'Open with Image Editor', 
+        'ContextImageEditor' => 'Image Editor',
+        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',
 
         'DialogEnterNumber' => 'Vă rugăm introduceţi o valoare',
 
@@ -272,6 +272,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
         
         'OptionsTitle' => 'Preferinţe',
+        'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Navigator web',
         'OptionsPlayer' => 'Player video',
         'OptionsAudio' => 'Player audio',

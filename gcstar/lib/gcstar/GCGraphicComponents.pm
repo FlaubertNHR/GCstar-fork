@@ -1798,7 +1798,7 @@ BEGIN {
 
 our $hasGnome2VFS;
 BEGIN {
-    eval 'use Gnome2::VFS';
+    eval 'use Gnome2::VFS2';
     if ($@)
     {
         $hasGnome2VFS = 0;
@@ -1976,7 +1976,7 @@ BEGIN {
         my $itemOpenWith = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{ContextOpenWith});
         $self->{menuOpenWith} = Gtk2::Menu->new;
 
-        if ($hasGnome2VFS)
+        if ($hasGnome2VFS && ($parent->{options}->programs eq 'system' || $parent->{options}->imageEditor eq ''))
         { 
             # Get applications for mime types corresponding with image
             Gnome2::VFS -> init();
@@ -1989,7 +1989,7 @@ BEGIN {
             foreach (@mimeList)
             {
                 my $launchApp = $_;
-                my $item = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{ContextOpenWithApp}."\"".$launchApp->get_name."\"");
+                my $item = Gtk2::MenuItem->new_with_mnemonic($launchApp->get_name);
                 $item->signal_connect ('activate' => sub {
                         $self->openWith($launchApp);
                 });
@@ -1998,9 +1998,31 @@ BEGIN {
 
             Gnome2::VFS -> shutdown();
         }
+        elsif ($parent->{options}->programs eq 'system' || $parent->{options}->imageEditor eq '')
+        {
+            # Can't parse applications, so use system default app  
+            my $item = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{ContextImageEditor});
+
+            my $command;
+            $command = ($^O =~ /win32/i) ? ''
+                     : ($^O =~ /macos/i) ? '/usr/bin/open'
+                     :                     $ENV{GCS_SHARE_DIR}.'/helpers/xdg-open';
+
+            # Not sure if this is correct, haven't tested with Windows:
+            if ($^O =~ /win32/i)
+            {
+                $command = '"'.$command.'"' if $command;
+            }
+
+            $item->signal_connect ('activate' => sub {
+                     $self->openWithImageEditor($command);
+            });
+
+            $self->{menuOpenWith}->append($item);
+        }
         else
         {
-            # Can't parse applications, so use user defined app  
+            # Use user defined app  
             my $item = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{ContextImageEditor});
             $item->signal_connect ('activate' => sub {
                      $self->openWithImageEditor($parent->{options}->imageEditor);
@@ -2012,7 +2034,6 @@ BEGIN {
         $itemOpenWith->set_submenu($self->{menuOpenWith});
         $self->{imgContext}->append($itemOpenWith);
         $self->{imgContext}->show_all;
-
 
         $self->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
@@ -2080,6 +2101,19 @@ BEGIN {
         $self->{mainParent}->launch($self->getValue, 'image');
     }
     
+    sub isDefaultImage
+    {
+        my ($self) = @_;
+
+        if ($self->{img}->getFile eq $self->{parent}->{model}->{defaultImage})
+        {
+            return 1;
+        }
+        else
+        {
+            return 0;
+        }
+    }
 
     sub openWith
     {
@@ -2112,22 +2146,39 @@ BEGIN {
     {
         my ($self, $commandLine) = @_;
         my $file = $self->{img}->getFile;
-        $self->{fileWatchDays} = -M $file;
-        $self->{fileWatcher} = Glib::Timeout->add(1000, sub {
-            my $currentDays = -M $file;
-            if ($currentDays < $self->{fileWatchDays})
-            {
-                $self->{hasChanged} = 1;
-                # We remove it from the pixbuf cache in items view. Useful
-                # for detailed list to be sure it will be re-loaded
-                delete $self->{mainParent}->{itemsView}->{cache}->{$file}
-                    if $self->{mainParent}->{itemsView}->{cache};
-                $self->setValueWithParent($self->getValue, 1);
-                $self->{fileWatchDays} = $currentDays;
-            }
-            return 1;
-        });
-        $self->{mainParent}->launch($commandLine, 'program', 1);
+
+        # Don't allow user to edit default pictures, would probably cause permission problems
+        if ( !$self->isDefaultImage() )
+        {
+            $self->{fileWatchDays} = -M $file;
+            $self->{fileWatcher} = Glib::Timeout->add(1000, sub {
+                my $currentDays = -M $file;
+                if ($currentDays < $self->{fileWatchDays})
+                {
+                    $self->{hasChanged} = 1;
+                    # We remove it from the pixbuf cache in items view. Useful
+                    # for detailed list to be sure it will be re-loaded
+                    delete $self->{mainParent}->{itemsView}->{cache}->{$file}
+                        if $self->{mainParent}->{itemsView}->{cache};
+                    $self->setValueWithParent($self->getValue, 1);
+                    $self->{fileWatchDays} = $currentDays;
+                }
+                return 1;
+             });
+            $self->{mainParent}->launch($commandLine, 'program', 1);
+        }
+        else
+        {
+                my $dialog = Gtk2::MessageDialog->new($self->{mainParent},
+							   [qw/modal destroy-with-parent/],
+							   'info',
+							   'ok',
+							   $self->{parent}->{lang}->{ContextNoPictureDefined});
+
+                $dialog->set_position('center-on-parent');
+                my $response = $dialog->run;
+                $dialog->destroy;
+        }
     }
 
     sub setWidth

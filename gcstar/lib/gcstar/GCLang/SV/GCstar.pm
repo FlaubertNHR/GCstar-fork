@@ -135,8 +135,8 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'ContextCollapseAll' => 'Komprimera alla',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextOpenWithApp'=> 'Open with ', 
-        'ContextImageEditor' => 'Open with Image Editor',    
+        'ContextImageEditor' => 'Image Editor',
+        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',
         
         'DialogEnterNumber' => 'Var god ange ett värde',
 
@@ -268,6 +268,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Du kan lägga till flera produkter till en samling genom att hålla ner Ctrl- eller Skift-tangenten för att markera dem',
         
         'OptionsTitle' => 'Inställningar',
+        'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Webbläsare',
         'OptionsPlayer' => 'Videospelare',
         'OptionsAudio' => 'Ljudspelare',

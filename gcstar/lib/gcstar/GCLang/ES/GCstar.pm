@@ -138,8 +138,8 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'ContextCollapseAll' => 'Contraer todo',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextOpenWithApp'=> 'Open with ', 
-        'ContextImageEditor' => 'Open with Image Editor',       
+        'ContextImageEditor' => 'Image Editor',
+        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',   
 
 
         'DialogEnterNumber' => 'Introduzca un valor por favor',
@@ -273,6 +273,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Puedes añadir varios elementos a la colección presionando Control ó Mayúsculas y seleccionándolos',
 
         'OptionsTitle' => 'Preferencias',
+        'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Navegador de Internet',
         'OptionsPlayer' => 'Reproductor de video',
         'OptionsAudio' => 'Reproductor de audio',

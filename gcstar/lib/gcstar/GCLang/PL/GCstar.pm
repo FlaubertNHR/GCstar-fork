@@ -138,8 +138,8 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'ContextCollapseAll' => 'Zwiń wszystkie',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextOpenWithApp'=> 'Open with ', 
-        'ContextImageEditor' => 'Open with Image Editor',   
+        'ContextImageEditor' => 'Image Editor',
+        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',   
     
         'DialogEnterNumber' => 'Wprowadź wartość',
 
@@ -272,6 +272,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Do Zbioru możesz dodać wiele pozycji jednocześnie, wybierając je trzymaj wciśnięty klawisz Ctrl lub Shift',
         
         'OptionsTitle' => 'Preferencje',
+        'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Przeglądarka',
         'OptionsPlayer' => 'Odtwarzacz multimedialny',
         'OptionsAudio' => 'Odtwarzacz muzyczny',
