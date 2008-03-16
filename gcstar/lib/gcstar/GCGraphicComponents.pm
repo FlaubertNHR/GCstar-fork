@@ -1798,7 +1798,7 @@ BEGIN {
 
 our $hasGnome2VFS;
 BEGIN {
-    eval 'use Gnome2::VFS2';
+    eval 'use Gnome2::VFS';
     if ($@)
     {
         $hasGnome2VFS = 0;
