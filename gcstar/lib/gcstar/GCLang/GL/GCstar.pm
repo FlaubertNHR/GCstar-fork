@@ -136,11 +136,11 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
         
         'ContextExpandAll' => 'Expandir todo',
         'ContextCollapseAll' => 'Contraer todo',
-        'ContextChooseImage' => 'Choose _Image',
+         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextOpenWithApp'=> 'Open with ', 
-        'ContextImageEditor' => 'Open with Image Editor',       
-        
+        'ContextImageEditor' => 'Image Editor',
+        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',
+       
         'DialogEnterNumber' => 'Introduza un valor',
 
         'RemoveConfirm' => 'Está seguro de que quere eliminar este elemento?',
@@ -272,6 +272,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Pode engadir varios elementos á colección seleccionandoos mentres preme Ctrl ou Shift',
         
         'OptionsTitle' => 'Preferencias',
+        'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Navegador Web',
         'OptionsPlayer' => 'Reprodutor de Video',
         'OptionsAudio' => 'Reprodutor de Audio',

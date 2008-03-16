@@ -138,9 +138,9 @@ hogy melyik oldalról valók az információk.',
         'ContextCollapseAll' => 'Szálak összecsukása',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextOpenWithApp'=> 'Open with ', 
-        'ContextImageEditor' => 'Open with Image Editor',       
-        
+        'ContextImageEditor' => 'Image Editor',
+        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',
+       
         'DialogEnterNumber' => 'Addj meg egy értéket',
 
         'RemoveConfirm' => 'Valóban el akarod távolítani az elemet?',
@@ -272,6 +272,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Több elem hozzáadása lehetséges a gyűjteményhez. Nyomd le a Crtl vagy a Shift gombot, és válassz',
         
         'OptionsTitle' => 'Beállítások',
+        'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Böngésző',
         'OptionsPlayer' => 'Videólejátszó',
         'OptionsAudio' => 'Hanglejátszó',
