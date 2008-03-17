@@ -140,7 +140,6 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',
-        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',       
 
 
         'DialogEnterNumber' => 'Veuillez entrer une valeur',

@@ -136,7 +136,6 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',
-        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',
         
         'DialogEnterNumber' => 'Var god ange ett värde',
 

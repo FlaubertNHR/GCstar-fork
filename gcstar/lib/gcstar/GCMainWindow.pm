@@ -1575,14 +1575,9 @@ use Gtk2;
             || ($self->{options}->transform != $transform);
 
         # Need to reload the panel if the layout or style has changed
-        # also need to reload it if the image editor requires changing, so
-        # that the image context menus can be recreated to reflect this
-        # (only required if using gnome2::vfs to generate the menus)
         $self->changePanel
             if ($self->{model}->{preferences}->layout ne $layout)
-            || ($self->{options}->panelStyle ne $panelStyle)
-            || ($GCGraphicComponents::hasGnome2VFS && (($self->{options}->imageEditor ne $imageEditor)
-                                                       || ($self->{options}->programs ne $programs)));
+            || ($self->{options}->panelStyle ne $panelStyle);
 
         $self->{panel}->setExpandersMode($self->{options}->expandersMode)
             if $expandersMode ne $self->{options}->expandersMode;

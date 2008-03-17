@@ -1943,6 +1943,64 @@ BEGIN {
         my $tip = ($default eq 'open') ? $parent->{lang}->{PanelImageTipOpen} : $parent->{lang}->{PanelImageTipView};
         $tip .= $parent->{lang}->{PanelImageTipMenu};
         $self->{tooltips}->set_tip($self, $tip);
+
+        $self->signal_connect('button_press_event' => sub {
+            my ($widget, $event) = @_;
+            return 0 if $event->button ne 3;
+            $self->createContextMenu();
+            $self->{imgContext}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            return 0;
+        });
+
+
+        $self->signal_connect('clicked' => sub {
+            $self->changeImage if $self->{default} eq 'open';
+            $self->showImage if $self->{default} eq 'view';
+        });
+
+        #Drag and drop a picture on a button
+        $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
+        my $target_list = Gtk2::TargetList->new();
+        my $atom1 = Gtk2::Gdk::Atom->new('text/uri-list');
+        my $atom2 = Gtk2::Gdk::Atom->new('text/plain');
+        $target_list->add($atom1, 0, 0);
+        $target_list->add($atom2, 0, 0);
+        if ($^O =~ /win32/i)
+        {
+            my $atom2 = Gtk2::Gdk::Atom->new('DROPFILES_DND');
+            $target_list->add($atom2, 0, 0);
+        }
+        $self->drag_dest_set_target_list($target_list);
+        $self->signal_connect(drag_data_received => sub {
+            my ($widget, $context, $widget_x, $widget_y, $data, $info,$time) = @_;
+            my @files = split /\n/, $data->data;
+            my $fileName = $files[0];
+            if ($fileName =~ /^http/)
+            {
+                $fileName = $self->{mainParent}->downloadPicture($fileName);
+            }
+            else
+            {
+                $fileName =~ s|^file://?(.*)\W*$|$1|;
+                $fileName =~ s|^/*|| if ($^O =~ /win32/i);
+                $fileName =~ s/.$//ms;
+                $fileName =~ s/%20/ /g;
+            }
+            $self->changeImage($fileName);
+        });
+
+        $self->{previousDirectory} = '';
+
+        return $self;
+    }
+    
+    sub createContextMenu
+    {
+        my $self = shift;
+        
+        my $parent;
+        $parent = $self->{parent};
+
         $self->{imgContext} = new Gtk2::Menu;
 
         if ($parent->{options}->tearoffMenus)
@@ -1961,17 +2019,18 @@ BEGIN {
         $self->{itemShow}->signal_connect("activate" , sub {
             $self->showImage;
         });
+        # Disable for default image
+        $self->{itemShow}->set_sensitive(0) if $self->isDefaultImage();
         $self->{imgContext}->append($self->{itemShow});
+
         $self->{itemClear} = Gtk2::ImageMenuItem->new_from_stock('gtk-clear',undef);
         $self->{itemClear}->signal_connect("activate" , sub {
             $self->clearImage;
         });
         $self->{imgContext}->append($self->{itemClear});        
+        # Disable for default image
+        $self->{itemClear}->set_sensitive(0) if $self->isDefaultImage();
         $self->{imgContext}->show_all;
-        $self->signal_connect('clicked' => sub {
-            $self->changeImage if $self->{default} eq 'open';
-            $self->showImage if $self->{default} eq 'view';
-        });
 
         my $itemOpenWith = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{ContextOpenWith});
         $self->{menuOpenWith} = Gtk2::Menu->new;
@@ -2031,53 +2090,17 @@ BEGIN {
             $self->{menuOpenWith}->append($item);
         }
 
+
         $itemOpenWith->set_submenu($self->{menuOpenWith});
+       
+        # Disable for default image
+        $itemOpenWith->set_sensitive(0) if $self->isDefaultImage();
+
         $self->{imgContext}->append($itemOpenWith);
         $self->{imgContext}->show_all;
 
-        $self->signal_connect('button_press_event' => sub {
-            my ($widget, $event) = @_;
-            return 0 if $event->button ne 3;
-            $self->{imgContext}->popup(undef, undef, undef, undef, $event->button, $event->time);
-            return 0;
-        });
-
-        #Drag and drop a picture on a button
-        $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
-        my $target_list = Gtk2::TargetList->new();
-        my $atom1 = Gtk2::Gdk::Atom->new('text/uri-list');
-        my $atom2 = Gtk2::Gdk::Atom->new('text/plain');
-        $target_list->add($atom1, 0, 0);
-        $target_list->add($atom2, 0, 0);
-        if ($^O =~ /win32/i)
-        {
-            my $atom2 = Gtk2::Gdk::Atom->new('DROPFILES_DND');
-            $target_list->add($atom2, 0, 0);
-        }
-        $self->drag_dest_set_target_list($target_list);
-        $self->signal_connect(drag_data_received => sub {
-            my ($widget, $context, $widget_x, $widget_y, $data, $info,$time) = @_;
-            my @files = split /\n/, $data->data;
-            my $fileName = $files[0];
-            if ($fileName =~ /^http/)
-            {
-                $fileName = $self->{mainParent}->downloadPicture($fileName);
-            }
-            else
-            {
-                $fileName =~ s|^file://?(.*)\W*$|$1|;
-                $fileName =~ s|^/*|| if ($^O =~ /win32/i);
-                $fileName =~ s/.$//ms;
-                $fileName =~ s/%20/ /g;
-            }
-            $self->changeImage($fileName);
-        });
-
-        $self->{previousDirectory} = '';
-
-        return $self;
     }
-    
+
     sub activateStateTracking
     {
         my $self = shift;

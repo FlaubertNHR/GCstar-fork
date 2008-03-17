@@ -138,8 +138,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'ContextCollapseAll' => 'Contraer todo',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextImageEditor' => 'Image Editor',
-        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',   
+        'ContextImageEditor' => 'Image Editor',  
 
 
         'DialogEnterNumber' => 'Introduzca un valor por favor',

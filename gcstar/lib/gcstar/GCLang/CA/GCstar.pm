@@ -139,7 +139,6 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',
-        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',
 
         'DialogEnterNumber' => 'Entreu un valor',
 

@@ -139,7 +139,6 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',
-        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',
 
         'DialogEnterNumber' => 'Vă rugăm introduceţi o valoare',
 

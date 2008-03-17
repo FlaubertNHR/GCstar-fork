@@ -135,8 +135,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'ContextCollapseAll' => 'Collapse all',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextImageEditor' => 'Image Editor',
-        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',  
+        'ContextImageEditor' => 'Image Editor', 
 
         'DialogEnterNumber' => 'Please enter value',
 

@@ -143,7 +143,6 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',
-        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',
         
         'DialogEnterNumber' => 'Lütfen bir değer giriniz',
 

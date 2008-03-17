@@ -143,8 +143,7 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'ContextCollapseAll' => 'Collassa tutti',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextImageEditor' => 'Image Editor',
-        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',   
+        'ContextImageEditor' => 'Image Editor', 
 
         'DialogEnterNumber' => 'Immetere valore',
 

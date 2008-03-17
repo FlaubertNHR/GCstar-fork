@@ -138,8 +138,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'ContextCollapseAll' => 'Zwiń wszystkie',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
-        'ContextImageEditor' => 'Image Editor',
-        'ContextNoPictureDefined' => 'No picture has been assigned to this item.',   
+        'ContextImageEditor' => 'Image Editor',  
     
         'DialogEnterNumber' => 'Wprowadź wartość',
 
