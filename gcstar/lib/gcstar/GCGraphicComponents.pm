@@ -2112,10 +2112,13 @@ BEGIN {
         my ($self, $locked) = @_;
     
         $self->{locked} = $locked;
-        for my $menu('Open', 'Clear')
-        {
-            $self->{'item'.$menu}->set_sensitive(!$locked);
-        }		
+
+        # Probably not required anymore, now that menus are generated on the fly:
+
+#        for my $menu('Open', 'Clear')
+#        {
+#            $self->{'item'.$menu}->set_sensitive(!$locked);
+#        }		
     }
     
     sub showImage
