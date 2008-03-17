@@ -2170,38 +2170,22 @@ BEGIN {
         my ($self, $commandLine) = @_;
         my $file = $self->{img}->getFile;
 
-        # Don't allow user to edit default pictures, would probably cause permission problems
-        if ( !$self->isDefaultImage() )
-        {
-            $self->{fileWatchDays} = -M $file;
-            $self->{fileWatcher} = Glib::Timeout->add(1000, sub {
-                my $currentDays = -M $file;
-                if ($currentDays < $self->{fileWatchDays})
-                {
-                    $self->{hasChanged} = 1;
-                    # We remove it from the pixbuf cache in items view. Useful
-                    # for detailed list to be sure it will be re-loaded
-                    delete $self->{mainParent}->{itemsView}->{cache}->{$file}
-                        if $self->{mainParent}->{itemsView}->{cache};
-                    $self->setValueWithParent($self->getValue, 1);
-                    $self->{fileWatchDays} = $currentDays;
-                }
-                return 1;
-             });
-            $self->{mainParent}->launch($commandLine, 'program', 1);
-        }
-        else
-        {
-                my $dialog = Gtk2::MessageDialog->new($self->{mainParent},
-							   [qw/modal destroy-with-parent/],
-							   'info',
-							   'ok',
-							   $self->{parent}->{lang}->{ContextNoPictureDefined});
-
-                $dialog->set_position('center-on-parent');
-                my $response = $dialog->run;
-                $dialog->destroy;
-        }
+        $self->{fileWatchDays} = -M $file; 
+        $self->{fileWatcher} = Glib::Timeout->add(1000, sub {
+            my $currentDays = -M $file;
+            if ($currentDays < $self->{fileWatchDays})
+            {
+                $self->{hasChanged} = 1;
+                # We remove it from the pixbuf cache in items view. Useful
+                # for detailed list to be sure it will be re-loaded
+                delete $self->{mainParent}->{itemsView}->{cache}->{$file}
+                    if $self->{mainParent}->{itemsView}->{cache};
+                $self->setValueWithParent($self->getValue, 1);
+                $self->{fileWatchDays} = $currentDays; 
+            }
+            return 1;
+        });
+        $self->{mainParent}->launch($commandLine, 'program', 1);
     }
 
     sub setWidth
