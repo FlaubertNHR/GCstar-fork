@@ -1,0 +1,365 @@
+package GCWidgets;
+
+###################################################
+#
+#  Copyright 2005-2007 Tian
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+use utf8;
+use strict;
+
+{
+    package GCRatingWidget;
+    use Gtk2;
+    use POSIX;
+    use Gtk2::Gdk::Keysyms;
+
+
+    use Glib::Object::Subclass
+        Gtk2::DrawingArea::,
+        signals => {
+            changed => {
+                        method      => 'do_rating_changed',
+                        flags       => [qw/run-first/],
+                        return_type => undef, # void return
+                        param_types => [], # instance and data are automatic
+            },
+            button_press_event => \&on_click,
+            button_release_event => \&on_release,
+            motion_notify_event => \&on_move,
+            leave_notify_event => \&on_leave,
+            size_request => \&do_size_request,
+            expose_event => \&on_expose,
+            focus_in_event => \&on_focus,
+            key_press_event => \&on_keypress
+        },
+        properties => [
+            Glib::ParamSpec->int (
+                'maxStars', # name
+                'Max Stars', # nickname
+                'Maximum number of stars to show', #blurb
+                0, # min
+                100, # max
+                10, # default
+                [qw/readable writable/] #flags
+            ),
+            Glib::ParamSpec->int (
+                'rating', # name
+                'Rating', # nickname
+                'Current rating', #blurb
+                0, # min
+                100, # max
+                0, # default
+                [qw/readable writable/] #flags
+            ),
+        ];
+
+    use constant {
+        BORDER_WIDTH => 0,
+    };
+
+
+    sub INIT_INSTANCE {
+        my $self = shift;
+        $self->{maxStars} = 10;
+        $self->{rating} = 0;
+
+        # Load into some pixbufs the graphics for the stars
+        $self->{pixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star.png');
+        $self->{pixbufDark} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/stardark.png');
+        $self->{pixbufHover} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star_hover.png');
+        $self->{pixbufDarkHover} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/stardark_hover.png');
+
+        # Grab width and height of pixbuf
+        $self->{pixbufWidth} = $self->{pixbuf}->get_width;
+        $self->{pixbufHeight} = $self->{pixbuf}->get_height; 
+
+        # FIX -- Get the background color for the control - can get pixmap of control?
+        my $rcstyle = $self->get_default_style;
+        my $backcolor = $rcstyle->bg('prelight');
+
+        # Make a pixbuf of the empty control
+        $self->{blankPixbuf} = Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
+                                                      $self->{pixbufWidth} * $self->{maxStars} + (BORDER_WIDTH * 2),
+                                                      $self->{pixbufHeight});
+        $self->{blankPixbuf}->fill(hex(convert_color_to_string($backcolor,255)));
+
+        # Allow focus
+        $self->can_focus (1);
+
+        $self->add_events (['exposure-mask',
+                            'visibility-notify-mask',
+                            'button-press-mask',
+                            'button-motion-mask',
+                            'button-release-mask',
+                            'pointer-motion-mask',
+                            'leave-notify-mask',
+                            'key-press-mask' ]);
+    }
+
+    sub GET_PROPERTY
+    {
+        my ($self, $pspec) = @_;
+
+        if ($pspec->get_name eq 'rating')
+        {
+            return $self->{rating};
+        }
+    }
+
+    sub do_size_request
+    {
+        # Let gtk know how large we want the control to be
+        my ($self, $requisition) = @_;
+
+        $requisition->width(($self->{pixbufWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2));
+        $requisition->height($self->{pixbufHeight});
+
+        # chain up to the parent class.
+        shift->signal_chain_from_overridden (@_);
+    }
+
+    sub convert_color_to_string
+    {
+        # Convert a gdk::color to an rrggbbaa hex 
+        my ($color, $alpha) = @_;
+        my $color_string;
+
+        $color_string = sprintf("%.2X", floor($color->red  /256))
+                      . sprintf("%.2X", floor($color->green/256))
+                      . sprintf("%.2X", floor($color->blue /256))
+                      . sprintf("%.2X", $alpha);
+
+        return $color_string;
+    }
+
+    sub draw_stars
+    {
+        # Draw the stars on the control 
+        my ($self, $coloredStars, $glowingStars) = @_;
+        
+        my $targetPixbuf = $self->{blankPixbuf}->copy;
+
+        my $starPixbuf;
+
+        # For each star, determine which pixbuf to use
+        for(my $count = 0; $count < $self->{maxStars}; $count++)
+        {
+            if ($count < $glowingStars)
+            {
+                if ($count < $coloredStars)
+                {
+                    $starPixbuf = $self->{pixbufHover};
+                }
+                else
+                {
+                    $starPixbuf = $self->{pixbufDarkHover};
+                }
+            }
+            else
+            {
+                if ($count < $coloredStars)
+                {
+                    $starPixbuf = $self->{pixbuf};
+                }
+                else
+                {
+                    $starPixbuf = $self->{pixbufDark};
+                }
+            }
+
+            # Put the star in the proper place
+            $starPixbuf->composite($targetPixbuf,
+                                              (($count * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
+                                              $self->{pixbufWidth} , $self->{pixbufHeight},
+                                              (($count * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
+                                              1, 1, 
+                                              'nearest', 255);
+        }
+
+        # Fill the drawable with our generated pixbuf of the stars
+        $self->realize;
+        my $fpgc = Gtk2::Gdk::GC->new($self->window); 
+        $targetPixbuf->render_to_drawable($self->window,
+                                          $fpgc,
+                                          0, 0, 0, 0,
+                                          ($self->{pixbufWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2),
+                                          $self->{pixbufHeight},
+                                          'normal', 0,0);
+    }
+
+    sub coordToNumberStars
+    {
+        # Translate an x-coordinate to how many stars it represents
+        my ($self, $x) = @_;
+
+        if ($x < ($self->{pixbufWidth} / 3) )
+        {
+            # We reserve the first 1/3 of a star to mean "no stars selected"
+            return 0;
+        }
+        else
+        {
+            return ceil( $x / $self->{pixbufWidth} );
+        }
+    }
+
+    sub on_expose
+    {   
+        # Called when control is first drawn
+        my ($self, $event) = @_; 
+
+        # Set size of widget
+        $self->set_size_request( ($self->{pixbufWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2),
+                                  $self->{pixbufHeight});
+
+        # Draw the initial control
+        $self->draw_stars($self->{rating}, 0);
+
+        return 0;
+        #$self->signal_chain_from_overridden;
+    }
+
+    sub on_leave
+    {
+        # Called when mouse leaves the control, remove all highlighting
+        my ($self, $event) = @_;
+
+        # Only want to react to mouse leaving the control
+        if ($self->has_focus)
+        {
+            $self->draw_stars($self->{rating}, $self->{rating});
+        }
+        elsif ($event->mode() eq "normal")
+        {
+            $self->{starsGlowing} = 0;
+            $self->draw_stars($self->{rating}, 0);
+        }
+    }
+
+    sub on_click
+    {
+        # Called when mouse button pressed down, set rating
+        my ($self, $event) = @_;
+
+        my $starsSelected = $self->coordToNumberStars( $event->x );
+
+        if ( $starsSelected ne $self->{rating} )
+        {
+            $self->{rating} = $starsSelected;
+            $self->{starsGlowing} = $starsSelected;
+            $self->draw_stars($self->{rating}, $self->{starsGlowing});
+            $self->signal_emit ("changed")
+        }
+    }
+
+    sub on_release
+    {
+        # Called when mouse button released, set rating
+        my ($self, $event) = @_;
+
+        my $starsSelected = $self->coordToNumberStars( $event->x );
+
+        if ( $starsSelected ne $self->{rating} )
+        {
+            $self->{rating} = $starsSelected;
+            $self->{starsGlowing} = $starsSelected;
+            $self->draw_stars($self->{rating}, $self->{starsGlowing});
+            $self->signal_emit ("changed")
+        }
+    }
+
+    sub on_move
+    {
+        # Called when mouse moves on control, change star highlighting if needed
+        my ($self, $event) = @_;
+
+        my $starsSelected = $self->coordToNumberStars( $event->x );
+
+        if ( $starsSelected ne $self->{starsGlowing} )
+        {
+            $self->{starsGlowing} = $starsSelected;
+            $self->draw_stars($self->{rating}, $self->{starsGlowing});
+        }
+    }
+
+    sub on_focus
+    {
+        # Called when control focused, change star highlighting
+        my ($self, $event) = @_;
+
+        if ($self->{rating} > 0)             
+        {
+            $self->draw_stars($self->{rating}, $self->{rating});
+        }
+        else
+        {
+            # If no stars are filled in, we'll just highlight the first star to show control is focused 
+            $self->draw_stars($self->{rating}, 1);              
+        }
+
+    }
+
+    sub on_keypress
+    {
+        # Called when key pressed
+        my ($self, $event) = @_;
+
+        if ( $event->keyval eq $Gtk2::Gdk::Keysyms{Right} )
+        {
+            # Increase rating
+            $self->{rating}++ if $self->{rating} < $self->{maxStars}; 
+            $self->draw_stars($self->{rating}, $self->{rating});
+            $self->signal_emit ("changed");
+           
+            # Cancel propagation
+            return 1;
+        }
+        elsif ($event->keyval eq $Gtk2::Gdk::Keysyms{Left})
+        {
+            # Decrease rating
+            $self->{rating}-- if $self->{rating} > 0; 
+            if ($self->{rating} > 0)             
+            {
+                # If no stars are filled in, we'll just highlight the first star to show control is focused
+                $self->draw_stars($self->{rating}, $self->{rating});
+            }
+            else
+            {                 
+                $self->draw_stars($self->{rating}, 1); 
+            }
+            $self->signal_emit ("changed");
+
+            # Cancel propagation
+            return 1;
+       }
+    }
+
+    sub set_rating
+    {
+        # Manual way of setting rating
+        my ($self, $rating) = @_;
+
+        $self->{rating} = $rating;
+        $self->draw_stars($self->{rating}, 0);
+    }
+}
+
+1;
+
