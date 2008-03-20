@@ -17,9 +17,11 @@ $notebook->add ($vbox);
 
 my $pig = GCRatingWidget->new (maxStars=>10,rating=>5);
 $vbox->pack_start ($pig, 1, 1, 0);
-my $pig2 = GCRatingWidget->new (maxStars=>5,rating=>1);
+my $pig2 = GCRatingWidget->new (maxStars=>10,rating=>1,direction=>'RTL');
+
 $vbox->pack_start ($pig2, 1, 1, 0);
 
 $window->show_all;
+$pig2->set_rating(3);
 
 Gtk2->main;
