@@ -116,16 +116,16 @@ use strict;
         $self->{blankPixbuf}->fill(hex(convert_color_to_string($backcolor,255)));
 
         # Allow focus
-        $self->can_focus (1);
+        $self->can_focus(1);
 
-        $self->add_events (['exposure-mask',
-                            'visibility-notify-mask',
-                            'button-press-mask',
-                            'button-motion-mask',
-                            'button-release-mask',
-                            'pointer-motion-mask',
-                            'leave-notify-mask',
-                            'key-press-mask' ]);
+        $self->add_events(['exposure-mask',
+                           'visibility-notify-mask',
+                           'button-press-mask',
+                           'button-motion-mask',
+                           'button-release-mask',
+                           'pointer-motion-mask',
+                           'leave-notify-mask',
+                           'key-press-mask' ]);
     }
 
     sub GET_PROPERTY
@@ -147,7 +147,7 @@ use strict;
         $requisition->height($self->{pixbufHeight});
 
         # chain up to the parent class.
-        shift->signal_chain_from_overridden (@_);
+        shift->signal_chain_from_overridden(@_);
     }
 
     sub convert_color_to_string
@@ -179,29 +179,17 @@ use strict;
         {
             if ($count < $glowingStars)
             {
-                if ($count < $coloredStars)
-                {
-                    $starPixbuf = $self->{pixbufHover};
-                }
-                else
-                {
-                    $starPixbuf = $self->{pixbufDarkHover};
-                }
+                $starPixbuf = ($count < $coloredStars) ? $self->{pixbufHover}
+                            :                            $self->{pixbufDarkHover};
             }
             else
             {
-                if ($count < $coloredStars)
-                {
-                    $starPixbuf = $self->{pixbuf};
-                }
-                else
-                {
-                    $starPixbuf = $self->{pixbufDark};
-                }
+                $starPixbuf = ($count < $coloredStars) ? $self->{pixbuf}
+                            :                            $self->{pixbufDark};
             }
 
             # Put the star in the proper place
-            if ( $self->{direction} eq 'LTR' )
+            if ($self->{direction} eq 'LTR')
             {
                 # Left to Right
                 $starPixbuf->composite($targetPixbuf,
@@ -215,9 +203,9 @@ use strict;
             {
                # Right to Left
                $starPixbuf->composite($targetPixbuf,
-                                              ((($self->{maxStars} - $count - 1 ) * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
+                                              $self->allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
                                               $self->{pixbufWidth} , $self->{pixbufHeight},
-                                              ((($self->{maxStars} - $count - 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
+                                              $self->allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
                                               1, 1, 
                                               'nearest', 255);
             }
@@ -226,11 +214,11 @@ use strict;
 
         # Fill the drawable with our generated pixbuf of the stars
         $self->realize;
-        my $fpgc = Gtk2::Gdk::GC->new($self->window); 
+        my $windowgc = Gtk2::Gdk::GC->new($self->window); 
         $targetPixbuf->render_to_drawable($self->window,
-                                          $fpgc,
+                                          $windowgc,
                                           0, 0, 0, 0,
-                                          ($self->{pixbufWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2),
+                                          $self->allocation->width,
                                           $self->{pixbufHeight},
                                           'normal', 0,0);
     }
@@ -240,20 +228,20 @@ use strict;
         # Translate an x-coordinate to how many stars it represents
         my ($self, $x) = @_;
 
-        if ( $self->{direction} ne 'LTR' )
+        if ($self->{direction} ne 'LTR')
         {
             # Right to Left, easiest just to flip to coordinate over
-            $x = ($self->{pixbufWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2) - $x;
+            $x = $self->allocation->width - $x;
         }
 
-        if ($x < ($self->{pixbufWidth} / 3) )
+        if ($x < ($self->{pixbufWidth} / 3))
         {
             # We reserve the first 1/3 of a star to mean "no stars selected"
             return 0;
         }
         else
         {
-            return ceil( $x / $self->{pixbufWidth} );
+            return ceil($x / $self->{pixbufWidth});
         }
     }
 
@@ -261,10 +249,6 @@ use strict;
     {   
         # Called when control is first drawn
         my ($self, $event) = @_; 
-
-        # Set size of widget
-        $self->set_size_request( ($self->{pixbufWidth} * $self->{maxStars}) + (BORDER_WIDTH * 2),
-                                  $self->{pixbufHeight});
 
         # Draw the initial control
         $self->draw_stars($self->{rating}, 0);
@@ -278,22 +262,17 @@ use strict;
         # Called when mouse leaves the control, remove all highlighting
         my ($self, $event) = @_;
 
-        # Only want to react to mouse leaving the control
         if ($self->has_focus)
         {
+            # If control is still focused, leave highlight on selected stars
             my $starsSelected;
-            if ($self->{rating} eq 0)
-            {
-                $starsSelected = 1;
-            }
-            else
-            {
-                $starsSelected = $self->{rating};
-            }
+            $starsSelected = ($self->{rating} eq 0) ? 1
+                           :                          $self->{rating};
             $self->draw_stars($self->{rating}, $starsSelected );
         }
         elsif ($event->mode() eq "normal")
         {
+            # React to mouse leaving the control when control not focused, clear all highlights
             $self->{starsGlowing} = 0;
             $self->draw_stars($self->{rating}, 0);
         }
@@ -304,9 +283,9 @@ use strict;
         # Called when mouse button pressed down, set rating
         my ($self, $event) = @_;
 
-        my $starsSelected = $self->coordToNumberStars( $event->x );
+        my $starsSelected = $self->coordToNumberStars($event->x);
 
-        if ( $starsSelected ne $self->{rating} )
+        if ($starsSelected ne $self->{rating})
         {
             $self->{rating} = $starsSelected;
             $self->{starsGlowing} = $starsSelected;
@@ -320,9 +299,9 @@ use strict;
         # Called when mouse button released, set rating
         my ($self, $event) = @_;
 
-        my $starsSelected = $self->coordToNumberStars( $event->x );
+        my $starsSelected = $self->coordToNumberStars($event->x);
 
-        if ( $starsSelected ne $self->{rating} )
+        if ($starsSelected ne $self->{rating})
         {
             $self->{rating} = $starsSelected;
             $self->{starsGlowing} = $starsSelected;
@@ -336,9 +315,9 @@ use strict;
         # Called when mouse moves on control, change star highlighting if needed
         my ($self, $event) = @_;
 
-        my $starsSelected = $self->coordToNumberStars( $event->x );
+        my $starsSelected = $self->coordToNumberStars($event->x);
 
-        if ( $starsSelected ne $self->{starsGlowing} )
+        if ($starsSelected ne $self->{starsGlowing})
         {
             $self->{starsGlowing} = $starsSelected;
             $self->draw_stars($self->{rating}, $self->{starsGlowing});
@@ -367,19 +346,19 @@ use strict;
         # Called when key pressed
         my ($self, $event) = @_;
 
-        if ( ( $event->keyval eq $Gtk2::Gdk::Keysyms{Right} ) && ( $self->{direction} eq 'LTR' ) ||
-             ( $event->keyval eq $Gtk2::Gdk::Keysyms{Left} ) && ( $self->{direction} ne 'LTR' ))
+        if ( ($event->keyval eq $Gtk2::Gdk::Keysyms{Right}) && ($self->{direction} eq 'LTR') ||
+             ($event->keyval eq $Gtk2::Gdk::Keysyms{Left}) && ($self->{direction} ne 'LTR') )
         {
             # Increase rating
             $self->{rating}++ if $self->{rating} < $self->{maxStars}; 
             $self->draw_stars($self->{rating}, $self->{rating});
             $self->signal_emit ("changed");
            
-            # Cancel propagation
+            # Cancel key propagation
             return 1;
         }
-        elsif ( ( $event->keyval eq $Gtk2::Gdk::Keysyms{Left} ) && ( $self->{direction} eq 'LTR' ) ||
-                ( $event->keyval eq $Gtk2::Gdk::Keysyms{Right} ) && ( $self->{direction} ne 'LTR' ) )
+        elsif ( ($event->keyval eq $Gtk2::Gdk::Keysyms{Left}) && ($self->{direction} eq 'LTR') ||
+                ($event->keyval eq $Gtk2::Gdk::Keysyms{Right}) && ($self->{direction} ne 'LTR') )
         {
             # Decrease rating
             $self->{rating}-- if $self->{rating} > 0; 

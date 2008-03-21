@@ -15,7 +15,7 @@ $window->add ($notebook);
 my $vbox = Gtk2::VBox->new;
 $notebook->add ($vbox);
 
-my $pig = GCRatingWidget->new (maxStars=>10,rating=>5);
+my $pig = GCRatingWidget->new (maxStars=>8,rating=>5);
 $vbox->pack_start ($pig, 1, 1, 0);
 my $pig2 = GCRatingWidget->new (maxStars=>10,rating=>1,direction=>'RTL');
 
