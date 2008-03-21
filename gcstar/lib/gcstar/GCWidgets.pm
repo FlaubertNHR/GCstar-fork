@@ -25,7 +25,7 @@ package GCWidgets;
 
 
 
-# TODO - fix background color, check operation of expose event, set focus on control when clicked
+# TODO - check operation of expose event
 
 
 use utf8;
@@ -105,16 +105,6 @@ use strict;
         $self->{pixbufWidth} = $self->{pixbuf}->get_width;
         $self->{pixbufHeight} = $self->{pixbuf}->get_height; 
 
-        # FIX -- Get the background color for the control - can get pixmap of control?
-        my $rcstyle = $self->get_default_style;
-        my $backcolor = $rcstyle->bg('prelight');
-
-        # Make a pixbuf of the empty control
-        $self->{blankPixbuf} = Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
-                                                      $self->{pixbufWidth} * $self->{maxStars} + (BORDER_WIDTH * 2),
-                                                      $self->{pixbufHeight});
-        $self->{blankPixbuf}->fill(hex(convert_color_to_string($backcolor,255)));
-
         # Allow focus
         $self->can_focus(1);
 
@@ -168,59 +158,64 @@ use strict;
     {
         # Draw the stars on the control 
         my ($self, $coloredStars, $glowingStars) = @_;
-        
-        my $targetPixbuf = $self->{blankPixbuf}->copy;
 
-        my $starPixbuf;
+        # Make sure we don't try to draw the control before the background has been saved
+        # (not sure why this is necessary - this routine shouldn't be getting called before on_expose)
 
-        # For each star, determine which pixbuf to use
-
-        for(my $count = 0; $count < $self->{maxStars}; $count++)
+        if ( $self->{blankPixbuf} )
         {
-            if ($count < $glowingStars)
+
+            my $targetPixbuf = $self->{blankPixbuf}->copy;
+            my $starPixbuf;
+
+            # For each star, determine which pixbuf to use
+
+            for(my $count = 0; $count < $self->{maxStars}; $count++)
             {
-                $starPixbuf = ($count < $coloredStars) ? $self->{pixbufHover}
-                            :                            $self->{pixbufDarkHover};
-            }
-            else
-            {
-                $starPixbuf = ($count < $coloredStars) ? $self->{pixbuf}
-                            :                            $self->{pixbufDark};
+                if ($count < $glowingStars)
+                {
+                    $starPixbuf = ($count < $coloredStars) ? $self->{pixbufHover}
+                                :                            $self->{pixbufDarkHover};
+                }
+                else
+                {
+                    $starPixbuf = ($count < $coloredStars) ? $self->{pixbuf}
+                                :                            $self->{pixbufDark};
+                }
+
+                # Put the star in the proper place
+                if ($self->{direction} eq 'LTR')
+                {
+                    # Left to Right
+                    $starPixbuf->composite($targetPixbuf,
+                                                  (($count * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
+                                                  $self->{pixbufWidth} , $self->{pixbufHeight},
+                                                  (($count * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
+                                                  1, 1, 
+                                                  'nearest', 255);
+                }
+                else
+                {
+                   # Right to Left
+                   $starPixbuf->composite($targetPixbuf,
+                                                  $self->allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
+                                                  $self->{pixbufWidth} , $self->{pixbufHeight},
+                                                  $self->allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
+                                                  1, 1, 
+                                                  'nearest', 255);
+                }
             }
 
-            # Put the star in the proper place
-            if ($self->{direction} eq 'LTR')
-            {
-                # Left to Right
-                $starPixbuf->composite($targetPixbuf,
-                                              (($count * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
-                                              $self->{pixbufWidth} , $self->{pixbufHeight},
-                                              (($count * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
-                                              1, 1, 
-                                              'nearest', 255);
-            }
-            else
-            {
-               # Right to Left
-               $starPixbuf->composite($targetPixbuf,
-                                              $self->allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
-                                              $self->{pixbufWidth} , $self->{pixbufHeight},
-                                              $self->allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
-                                              1, 1, 
-                                              'nearest', 255);
-            }
-
+            # Fill the drawable with our generated pixbuf of the stars
+            $self->realize;
+            my $windowgc = Gtk2::Gdk::GC->new($self->window); 
+            $targetPixbuf->render_to_drawable($self->window,
+                                              $windowgc,
+                                              0, 0, 0, 0,
+                                              $self->allocation->width,
+                                              $self->allocation->height,
+                                              'normal', 0,0);
         }
-
-        # Fill the drawable with our generated pixbuf of the stars
-        $self->realize;
-        my $windowgc = Gtk2::Gdk::GC->new($self->window); 
-        $targetPixbuf->render_to_drawable($self->window,
-                                          $windowgc,
-                                          0, 0, 0, 0,
-                                          $self->allocation->width,
-                                          $self->{pixbufHeight},
-                                          'normal', 0,0);
     }
 
     sub coordToNumberStars
@@ -250,11 +245,21 @@ use strict;
         # Called when control is first drawn
         my ($self, $event) = @_; 
 
+        # Make a pixbuf of the empty control
+        $self->{blankPixbuf} = Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
+                                                      $self->allocation->width,
+                                                      $self->allocation->height);
+
+        $self->{blankPixbuf}->get_from_drawable($self->window, $self->get_colormap(),
+                                                0, 0, 0, 0,
+                                                $self->allocation->width,
+                                                $self->allocation->height);
+
+
         # Draw the initial control
         $self->draw_stars($self->{rating}, 0);
 
         return 0;
-        #$self->signal_chain_from_overridden;
     }
 
     sub on_leave
@@ -292,6 +297,8 @@ use strict;
             $self->draw_stars($self->{rating}, $self->{starsGlowing});
             $self->signal_emit ("changed");
         }
+
+        $self->grab_focus;
     }
 
     sub on_release

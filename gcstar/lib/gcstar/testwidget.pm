@@ -11,12 +11,17 @@ $window->signal_connect (delete_event => sub { Gtk2->main_quit; 1 });
 
 
 my $notebook = Gtk2::Notebook->new;
-$window->add ($notebook);
+my $vbox2 = Gtk2::VBox->new;
+$window->add ($vbox2);
+my $pig = GCRatingWidget->new (maxStars=>8,rating=>5);
+$vbox2->pack_start ($pig, 1, 1, 0);
+$vbox2->pack_start($notebook,1,1,0);
+
 my $vbox = Gtk2::VBox->new;
+
 $notebook->add ($vbox);
 
-my $pig = GCRatingWidget->new (maxStars=>8,rating=>5);
-$vbox->pack_start ($pig, 1, 1, 0);
+
 my $pig2 = GCRatingWidget->new (maxStars=>10,rating=>1,direction=>'RTL');
 
 $vbox->pack_start ($pig2, 1, 1, 0);
