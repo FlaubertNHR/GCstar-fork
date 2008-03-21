@@ -3100,4 +3100,68 @@ BEGIN {
      }
 }
 
+{
+    package GCGraphicalRating;
+    
+    @GCGraphicalRating::ISA = ('GCRatingWidget', 'GCGraphicComponent');
+    
+    use GCWidgets;
+    use GCLang;
+
+    sub new
+    {
+        my ($proto, $default, $max) = @_;
+        my $class = ref($proto) || $proto;
+
+        $default = 0 if $default eq '';
+        $max = 10 if $max eq '';
+
+        my $self = GCRatingWidget->new (maxStars=>$max, rating=>$default, direction=>GCLang::languageDirection($ENV{LANG}));
+
+        bless ($self, $class);
+        return $self;
+    }
+
+    sub activateStateTracking
+    {
+        my $self = shift;
+        $self->signal_connect('changed' => sub {;
+            $self->{hasChanged} = 1;
+        });
+    }
+
+    sub isEmpty
+    {
+        my $self = shift;
+        return $self->get('rating') eq 0;
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        my $value = $self->get('rating');
+        return $value;
+    }
+
+    sub setValue
+    {
+        my ($self, $text) = @_;
+        $text = $self->{default} if $text eq '';
+        $self->set_rating($text);
+    }
+    
+    sub clear
+    {
+        my $self = shift;
+        $self->set_rating($self->{default});
+    }
+    
+    sub lock
+    {
+        my ($self, $locked) = @_;
+
+        $self->set(sensitive=>!$locked);
+    }
+}
+
 1;

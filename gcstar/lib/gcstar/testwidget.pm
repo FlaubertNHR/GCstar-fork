@@ -25,6 +25,7 @@ $notebook->add ($vbox);
 my $pig2 = GCRatingWidget->new (maxStars=>10,rating=>1,direction=>'RTL');
 
 $vbox->pack_start ($pig2, 1, 1, 0);
+$pig2->set(sensitive=>0);
 
 $window->show_all;
 $pig2->set_rating(3);

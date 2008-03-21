@@ -121,6 +121,22 @@ sub loadPluginsLangs
     
 }
 
+sub languageDirection
+{
+    my $lang = shift;
+
+    $lang =~ m/([a-z]*)/;
+    if ($1 eq 'ar')
+    {
+        # Langauge is RTL
+        return 'RTL';
+    }
+    else
+    {
+        return 'LTR';
+    }
+}
+
 # Used to check languages (which translation are missing)
 # Usage: perl -e "use GCLang; GCLang::checkLangs"
 sub checkLangs

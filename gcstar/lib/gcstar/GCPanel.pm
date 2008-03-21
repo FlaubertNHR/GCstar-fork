@@ -1316,6 +1316,10 @@ use strict;
                 $self->searchItem;
             }) if $self->{model}->isSearchField($info->{value});
         }
+        elsif ($info->{type} eq 'graphical rating')
+        {
+            $widget = new GCGraphicalRating($info->{init}, $info->{max});
+        }
         elsif ($info->{type} eq 'image')
         {
             my $img = new GCItemImage($self->{parent}->{options}, 
