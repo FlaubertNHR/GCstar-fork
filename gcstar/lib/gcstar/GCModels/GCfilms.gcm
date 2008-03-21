@@ -191,7 +191,7 @@ name="GCfilms">
 				group="details"
 				imported="false"/>
 		<field value="rating"
-				type="number"
+				type="graphical rating"
 				label="PanelRating"
 				init="5"
 				min="0"
@@ -320,30 +320,32 @@ name="GCfilms">
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="5" cols="6">
-						<item type="value" for="seen" row="0" col="0" colspan="1"/>
-						<item type="label" for="rating" row="0" col="2" width="3"/>
+					<item type="table" rows="5" cols="3">
+						<item type="value" for="seen" row="0" col="0" colspan="2"/>
+						<item type="label" for="rating" row="0" col="2"/>
 						<item type="value" for="rating" row="0" col="3"/>
-						<item type="label" for="added" row="0" col="4"/>
-						<item type="value" for="added" row="0" col="5"/>
 						<item type="label" for="format" row="1" col="0"/>
-						<item type="value" for="format" row="1" col="1" width="13" expand="true"/>
+						<item type="value" for="format" row="1" col="1" expand="true"/>
 						<item type="label" for="number" row="1" col="2"/>
 						<item type="value" for="number" row="1" col="3" expand="true"/>
-						<item type="label" for="place" row="1" col="4"/>
-						<item type="value" for="place" row="1" col="5" width="13" expand="true"/>
 						<item type="label" for="video" row="2" col="0"/>
-						<item type="value" for="video" row="2" col="1" width="13"/>
+						<item type="value" for="video" row="2" col="1"/>
 						<item type="label" for="identifier" row="2" col="2"/>
-						<item type="value" for="identifier" row="2" col="3" expand="true"/>
+						<item type="value" for="identifier" row="2" col="3"/>
 						<item type="label" for="serie" row="3" col="0"/>
-						<item type="value" for="serie" row="3" col="1" width="13"/>
+						<item type="value" for="serie" row="3" col="1"/>
 						<item type="label" for="rank" row="3" col="2"/>
 						<item type="value" for="rank" row="3" col="3"/>
-						<item type="label" for="trailer" row="4" col="0"/>
-						<item type="value" for="trailer" row="4" col="1" colspan="3" expand="true"/>
-						<item type="launcher" for="trailer" row="4" col="4"/>
-						<item type="extractor" for="trailer" row="4" col="5"/>
+						<item type="label" for="added" row="4" col="0"/>
+						<item type="value" for="added" row="4" col="1"/>
+						<item type="label" for="place" row="4" col="2"/>
+						<item type="value" for="place" row="4" col="3"/>
+                                        </item>
+                                        <item type="line">
+						<item type="label" for="trailer"/>
+						<item type="value" for="trailer" expand="true"/>
+						<item type="launcher" for="trailer"/>
+						<item type="extractor" for="trailer"/>
 					</item>
 					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
 						<item type="line" expand="true">

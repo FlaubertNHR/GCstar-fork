@@ -21,7 +21,7 @@ name="GCcomics">
 		<overlay>
             <image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
-			<paddingRight>12</paddingRight>
+			<paddingRight>11</paddingRight>
 			<paddingTop>12</paddingTop>
 			<paddingBottom>0</paddingBottom>
 		</overlay>
@@ -191,10 +191,9 @@ name="GCcomics">
 				group="details"
 				imported="false"/>
 		<field value="rating"
-				type="number"
+				type="graphical rating"
 				label="Rating"
-				init="5"
-				min="0"
+				init="0"
 				max="10"
 				group="details"
 				imported="true"/>
