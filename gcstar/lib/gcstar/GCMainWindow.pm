@@ -1122,7 +1122,10 @@ use Gtk2;
         $dialog->show;
         my $info = $dialog->search;
         return if ! $info;
-        $self->setSearchWithTypes($info, $dialog->getMode);
+        $self->setSearchWithTypes(info => $info,
+                                  mode => $dialog->getMode,
+#                                  regexp => $dialog->getRegexp,
+                                  case => $dialog->getCase);
     }
 
     sub addUserFilter
@@ -1429,10 +1432,14 @@ use Gtk2;
 
     sub setSearchWithTypes
     {
-        my ($self, $info, $mode) = @_;
+        #my ($self, $info, $mode, $regexp, $case) = @_;
+        my ($self, %searchParameters) = @_;
         
         $self->{filterSearch}->clear;
-        foreach (@$info)
+        $self->{filterSearch}->setMode($searchParameters{mode});
+#        $self->{filterSearch}->setRegexp($searchParameters{regexp});
+        $self->{filterSearch}->setCase($searchParameters{case});
+        foreach (@{$searchParameters{info}})
         {
             $self->{filterSearch}->setFilter($_->{field},
                                              $_->{value},
@@ -1440,7 +1447,6 @@ use Gtk2;
                                              $self->{model},
                                              1);
         }
-        $self->{filterSearch}->setMode($mode);
         $self->filter(1);
         #$self->{filterSearch}->removeTemporaryFilters;
         $self->{filterSearch}->setMode;

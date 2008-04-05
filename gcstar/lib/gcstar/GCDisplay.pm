@@ -37,13 +37,19 @@ use GCUtils;
     sub compareContain
     {
         my ($field, $value) = @_;
-        return $field =~ m/$value/i;
+        return $field =~ m/\Q$value\E/;
     }
 
     sub compareNotContain
     {
         my ($field, $value) = @_;
-        return $field !~ m/$value/i;
+        return $field !~ m/\Q$value\E/;
+    }
+
+    sub compareRegexp
+    {
+        my ($field, $value) = @_;
+        return $field =~ m/$value/;
     }
 
     sub compareLessStrings
@@ -126,6 +132,7 @@ use GCUtils;
         $self->{info} = $info if $info;
         $self->clear if !$info;
         $self->setMode;
+        $self->setCase(0);
         return $self;
     }
 
@@ -180,6 +187,10 @@ use GCUtils;
         {
             return \&compareRangeStrings if ($numeric ne 'true');
             return \&compareRangeNumbers if ($numeric eq 'true');
+        }
+        elsif ($comparison eq 'regexp')
+        {
+            return \&compareRegexp;
         }
     }
     
@@ -290,13 +301,23 @@ use GCUtils;
                         $value = $preProcess->($value);
                     };
                 }
-                if ($testAnd)
+                my $reference;
+                if ($self->{case})
                 {
-                    return 0 if ! $filter->{comp}->($value, $filter->{value});
+                    $reference = $filter->{value};
                 }
                 else
                 {
-                    return 1 if $filter->{comp}->($value, $filter->{value});
+                    $reference = uc $filter->{value};
+                    $value = uc $value;
+                }
+                if ($testAnd)
+                {
+                    return 0 if ! $filter->{comp}->($value, $reference);
+                }
+                else
+                {
+                    return 1 if $filter->{comp}->($value, $reference);
                 }
             }
         }
@@ -312,10 +333,18 @@ use GCUtils;
         $self->{mode} = $mode;
     }
 
+    sub setCase
+    {
+        my ($self, $case) = @_;
+        $self->{case} = $case;
+    }
+
     sub getCurrentSearch
     {
         my $self = shift;
-        return {mode => $self->{mode}, info => $self->{currentSearch}};
+        return {mode => $self->{mode},
+                info => $self->{currentSearch},
+                case => $self->{case}};
     }
 
     sub isEmpty
@@ -695,6 +724,7 @@ use Gtk2;
     {
         my ($self, $filter) = @_;
         $self->{testAnd}->set_active(($filter->{mode} eq 'and') ? 1 : 0);
+        $self->{useCase}->set_active($filter->{case});
         $self->removeItem while $self->{nbFields} > 1;
         my $first = 1;
         foreach my $line(@{$filter->{info}})
@@ -742,6 +772,12 @@ use Gtk2;
     {
         my $self = shift;
         return ($self->{testAnd}->get_active ? 'and' : 'or');
+    }
+
+    sub getCase
+    {
+        my $self = shift;
+        return ($self->{useCase}->get_active ? 1 : 0);
     }
 
     sub saveSearch
@@ -803,6 +839,7 @@ use Gtk2;
             my $info = {
                 'name' => $name,
                 'mode' => $self->getMode,
+                'case' => $self->getCase,
                 'info' => $self->{search}
             };
             $self->{parent}->addUserFilter($info);
@@ -828,7 +865,7 @@ use Gtk2;
         $self->{userFilter} = $userFilter;
         $self->vbox->remove($self->{layoutTable});
 
-        my $allTable = new Gtk2::Table(7,3,0);
+        my $allTable = new Gtk2::Table(10,3,0);
         $allTable->set_row_spacings($GCUtils::halfMargin);
         $allTable->set_col_spacings($GCUtils::margin);
         $allTable->set_border_width($GCUtils::margin);
@@ -837,9 +874,16 @@ use Gtk2;
         $self->{testAnd} = new Gtk2::RadioButton(undef, $parent->{lang}->{AdvancedSearchTypeAnd});
         $self->{testOr} = new Gtk2::RadioButton($self->{testAnd}->get_group, $parent->{lang}->{AdvancedSearchTypeOr});
 
+        my $prefStock = Gtk2::Stock->lookup('gtk-preferences');
+        (my $prefLabel = $prefStock->{label}) =~ s/_//;
+        my $labelPreferences = new GCHeaderLabel($prefLabel);
+        $self->{useCase} = new GCCheckBox($parent->{lang}->{AdvancedSearchUseCase});
+
         $allTable->attach($labelType, 0, 3, 0, 1, 'fill', 'fill', 0, 0);
         $allTable->attach($self->{testAnd}, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
         $allTable->attach($self->{testOr}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
+        $allTable->attach($labelPreferences, 0, 3, 4, 5, 'fill', 'fill', 0, 0);
+        $allTable->attach($self->{useCase}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
 
         my $labelCriteria = new GCHeaderLabel($parent->{lang}->{AdvancedSearchCriteria});
         my $scrolled = new Gtk2::ScrolledWindow;
@@ -848,8 +892,8 @@ use Gtk2;
         $scrolled->set_shadow_type('none');
         $scrolled->add_with_viewport($self->{layoutTable});
 
-        $allTable->attach($labelCriteria, 0, 3, 4, 5, 'fill', 'fill', 0, 0);
-        $allTable->attach($scrolled, 2, 3, 5, 6, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
+        $allTable->attach($labelCriteria, 0, 3, 7, 8, 'fill', 'fill', 0, 0);
+        $allTable->attach($scrolled, 2, 3, 8, 9, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
 
         my $hboxAction = new Gtk2::HBox(0,0);
         $self->{add} = Gtk2::Button->new_from_stock('gtk-add');
@@ -870,7 +914,7 @@ use Gtk2;
             });
             $hboxAction->pack_end($self->{save}, 0, 0, 0);
         }
-        $allTable->attach($hboxAction, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
+        $allTable->attach($hboxAction, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($allTable,1,1,0);
         #$self->vbox->pack_start(Gtk2::HBox->new(0,0), 0, 0, $GCUtils::halfMargin);
@@ -1008,9 +1052,12 @@ use Gtk2;
     {
         my $self = shift;
         $self->{mode} = 'new';
+        $self->{panel} = $self->{parent}->{panel};
         my $dialog = new GCAdvancedSearchDialog($self, $self->{mode});
         $dialog->setModel($self->{model});
         $dialog->show;
+        # To avoid unwanted reference if the panel is changed
+        delete $self->{panel};
     }
 
     sub editFilter
@@ -1018,10 +1065,13 @@ use Gtk2;
         my $self = shift;
         $self->{mode} = 'edit';
         my $selected = ($self->{filtersList}->get_selected_indices)[0];
+        $self->{panel} = $self->{parent}->{panel};
         my $dialog = new GCAdvancedSearchDialog($self, $self->{mode});
         $dialog->setModel($self->{model});
         $dialog->initSearch($self->{filters}->[$selected]);
         $dialog->show;
+        # To avoid unwanted reference if the panel is changed
+        delete $self->{panel};
     }
 
     sub deleteFilter

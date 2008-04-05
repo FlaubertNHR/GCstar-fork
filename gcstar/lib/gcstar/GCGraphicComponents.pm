@@ -1161,18 +1161,15 @@ BEGIN {
     sub setValue
     {
         my ($self, $value) = @_;
-        GCUtils::printStack(5);
-        print "Setting $value\n";
+
         $self->{hasChanged} = 1;
         if ($value =~ /^(.*?)##(.*)$/)
         {
-            print "1 : $2\n";
             $self->{url} = $1;
             $self->setLabel($2);
         }
         else
         {
-            print "2\n";
             $self->{url} = $value;
             $self->setLabel($self->{defaultLabel});
         }
@@ -3089,6 +3086,7 @@ BEGIN {
         $self->setValues([
                           {value => 'contain', displayed => $parent->{lang}->{ModelFilterContain}},
                           {value => 'notcontain', displayed => $parent->{lang}->{ModelFilterDoesNotContain}},
+                          {value => 'regexp', displayed => $parent->{lang}->{ModelFilterRegexp}},
                           {value => 'range', displayed => $parent->{lang}->{ModelFilterRange}},
                           {value => 'eq', displayed => '='},
                           {value => 'lt', displayed => '<'},

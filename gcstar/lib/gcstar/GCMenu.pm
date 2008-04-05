@@ -409,7 +409,10 @@ use strict;
                 $filter->signal_connect('activate' => sub {
                     my ($widget, $filter) = @_;
                     $self->selectAll(1);
-                    $self->{parent}->setSearchWithTypes($filter->{info}, $filter->{mode});
+                    $self->{parent}->setSearchWithTypes(info => $filter->{info},
+                                                        mode => $filter->{mode},
+                                                        regexp => $filter->{regexp},
+                                                        case => $filter->{case});
                 }, $userFilter);
                 $self->{userFiltersMenu}->append($filter);
             }
