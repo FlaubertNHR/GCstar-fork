@@ -384,6 +384,7 @@ http://le-spektre.org',
         'ExportFieldsTip' => 'Избор на полета, които да бъдат експортирани',
         'ExportWithPictures' => 'Копиране на изображенията в под-директория',
         'ExportSortBy' => 'Sort by',
+        'ExportOrder' => 'Order',
 
         'ImportListTitle' => 'Импортиране на друг списък с филми',
         'ImportExportData' => 'Data',

@@ -63,6 +63,7 @@ use GCExportImport;
         $options->{collection} = $self->{parent}->{options}->file;
         $options->{defaultImage} = $self->{parent}->{defaultImage};
         $options->{sorter} = $self->{sorter}->getValue;
+        $options->{order} = $self->{order}->getValue;
     }
 
     sub setModel
@@ -80,15 +81,26 @@ use GCExportImport;
 
         $self->{fieldsButtonLabel} = $parent->{lang}->{ExportFieldsTitle};
         $self->{fieldsTip} = $parent->{lang}->{ExportFieldsTip};
-        $self->{sortLabel} = GCLabel->new($parent->{lang}->{ExportSortBy});
         $self->{filter} = new Gtk2::CheckButton($parent->{lang}->{ExportFilter});
+        $self->{sortLabel} = GCLabel->new($parent->{lang}->{ExportSortBy});
         $self->{sorter} = new GCFieldSelector(0, undef, 0);
-        $self->{dataTable}->resize(3, 2);
+        $self->{orderLabel} = GCLabel->new($parent->{lang}->{ExportOrder});
+        my $ascStock = Gtk2::Stock->lookup('gtk-sort-ascending');
+        (my $ascStockLabel = $ascStock->{label}) =~ s/_//;
+        my $descStock = Gtk2::Stock->lookup('gtk-sort-descending');
+        (my $descStockLabel = $descStock->{label}) =~ s/_//;
+        $self->{order} = new GCMenuList([
+            {value => 'asc', displayed => $ascStockLabel},
+            {value => 'desc', displayed => $descStockLabel},
+        ]);
+        $self->{dataTable}->resize(4, 2);
         $self->{dataTable}->attach($self->{filter}, 0, 2, 0, 1, 'fill', 'fill', 0, 0);
         $self->{dataTable}->attach($self->{sortLabel}, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
         $self->{dataTable}->attach($self->{sorter}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
-        $self->{dataTable}->attach($self->{labelFile}, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
-        $self->{dataTable}->attach($self->{file}, 1, 2, 2, 3, ['fill', 'expand'], 'fill', 0, 0);
+        $self->{dataTable}->attach($self->{orderLabel}, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
+        $self->{dataTable}->attach($self->{order}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
+        $self->{dataTable}->attach($self->{labelFile}, 0, 1, 3, 4, 'fill', 'fill', 0, 0);
+        $self->{dataTable}->attach($self->{file}, 1, 2, 3, 4, ['fill', 'expand'], 'fill', 0, 0);
 
 #        $self->vbox->pack_start(new Gtk2::HSeparator, 0, 0, 5);
 #        $self->vbox->pack_start($self->{filter},0,0,0);

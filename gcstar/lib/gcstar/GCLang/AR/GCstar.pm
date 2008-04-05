@@ -403,6 +403,7 @@ hali83@cec.sy',
         'ExportFieldsTip' => 'حدد الحقول التي تود تصديرها',
         'ExportWithPictures' => 'نسخ الصّور لمجلّد فرعي',
         'ExportSortBy' => 'Sort by',
+        'ExportOrder' => 'Order',
 
         'ImportListTitle' => 'إستيراد قائمة عناصر أخرى',
         'ImportExportData' => 'بيانات',

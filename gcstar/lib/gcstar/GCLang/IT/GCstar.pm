@@ -390,6 +390,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'ExportFieldsTip' => 'Campi prescelti per l\'esportazione',
         'ExportWithPictures' => 'Copiare le immagini in una sottodirectory',
         'ExportSortBy' => 'Sort by',
+        'ExportOrder' => 'Order',
 
         'ImportListTitle' => 'Importazione della collezione:',
         'ImportExportData' => 'Dati',

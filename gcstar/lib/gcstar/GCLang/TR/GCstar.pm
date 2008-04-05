@@ -388,6 +388,7 @@ http://le-spektre.org\'a aittir.',
         'ExportFieldsTip' => 'Aktarılacak alanları seçiniz',
         'ExportWithPictures' => 'Kapak resimlerini bir alt klasöre kopyala',
         'ExportSortBy' => 'Sort by',
+        'ExportOrder' => 'Order',
 
         'ImportListTitle' => 'Diğer bir film listesinden aktar',
         'ImportExportData' => 'Data',

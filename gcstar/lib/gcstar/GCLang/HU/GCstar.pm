@@ -384,6 +384,7 @@ http://le-spektre.org',
         'ExportFieldsTip' => 'Válaszd ki az exportálandó elemeket',
         'ExportWithPictures' => 'Képek másolása az alkönyvtárba',
         'ExportSortBy' => 'Rendezés',
+        'ExportOrder' => 'Order',
 
         'ImportListTitle' => 'Egyéb elemlista importálása',
         'ImportExportData' => 'Adat',

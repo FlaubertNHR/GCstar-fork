@@ -385,6 +385,7 @@ http://le-spektre.org',
         'ExportFieldsTip' => 'Choisir les champs devant être exportés',
         'ExportWithPictures' => 'Copier les images dans un sous-répertoire',
         'ExportSortBy' => 'Trier selon',
+        'ExportOrder' => 'Ordre',
 
         'ImportListTitle' => 'Importer une autre collection',
         'ImportExportData' => 'Données',

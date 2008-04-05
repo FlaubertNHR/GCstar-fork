@@ -105,6 +105,8 @@ use GCDialogs;
         {
             $self->{sorter}->hide;
             $self->{sortLabel}->hide;
+            $self->{order}->hide;
+            $self->{orderLabel}->hide;
         }
         # TODO : Hide File selection when not wanted
         #$self->{fileVbox}->hide if ! $self->{module}->wantsFileSelection;
@@ -206,6 +208,12 @@ use GCDialogs;
             $self->{sorter}->setModel($self->{parent}->{model});
             $self->{sorter}->setValue($self->{parent}->{model}->{commonFields}->{title});
             $self->{sorter}->setValue($module->{options}->{sorter})
+                if exists $module->{options};
+        }
+        if ($self->{order})
+        {
+            $self->{order}->setValue(0);
+            $self->{order}->setValue($module->{options}->{order})
                 if exists $module->{options};
         }
         foreach ($self->{optionsTable}->get_children)

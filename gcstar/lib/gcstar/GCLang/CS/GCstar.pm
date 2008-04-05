@@ -383,6 +383,7 @@ http://le-spektre.org',
         'ExportFieldsTip' => 'Vyber pole k exportu',
         'ExportWithPictures' => 'Zkopírovat obrázky do podadresáře',
         'ExportSortBy' => 'Řadit podle',
+        'ExportOrder' => 'Order',
 
         'ImportListTitle' => 'Import dalšího seznamu',
         'ImportExportData' => 'Data',

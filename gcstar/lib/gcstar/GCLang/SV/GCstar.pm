@@ -381,6 +381,7 @@ http://le-spektre.org',
         'ExportFieldsTip' => 'Välj fält som du vill exportera',
         'ExportWithPictures' => 'Kopiera bilder i en underkatalog',
         'ExportSortBy' => 'Sortera på',
+        'ExportOrder' => 'Order',
 
         'ImportListTitle' => 'Importa en annan artikellista',
         'ImportExportData' => 'Data',

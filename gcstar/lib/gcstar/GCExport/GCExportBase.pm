@@ -251,11 +251,23 @@ use GCExportImport;
         {
             my $sorter = $self->{options}->{sorter};
             use locale;
-            @tmpArray = sort {
-                my $val1 = uc $self->{options}->{originalList}->transformValue($a->{$sorter}, $sorter);
-                my $val2 = uc $self->{options}->{originalList}->transformValue($b->{$sorter}, $sorter);
-                return $val1 cmp $val2;
-            } @tmpArray;
+            if ($self->{model}->{fieldsInfo}->{$sorter}->{type} eq 'number')
+            {
+                @tmpArray = sort {
+                    my $val1 = $a->{$sorter};
+                    my $val2 = $b->{$sorter};
+                    return $val1 <=> $val2;
+                } @tmpArray;
+            }
+            else
+            {
+                @tmpArray = sort {
+                    my $val1 = uc $self->{options}->{originalList}->transformValue($a->{$sorter}, $sorter);
+                    my $val2 = uc $self->{options}->{originalList}->transformValue($b->{$sorter}, $sorter);
+                    return $val1 cmp $val2;
+                } @tmpArray;
+            }
+            @tmpArray = reverse @tmpArray if $self->{options}->{order} eq 'desc';
         }
         my $header = $self->getHeader($#tmpArray + 1);
         my $body = '';
