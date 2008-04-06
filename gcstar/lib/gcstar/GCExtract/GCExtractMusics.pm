@@ -25,6 +25,80 @@ package GCExtract::GCExtractMusics;
 use strict;
 use GCExtract;
 
+use GCDialogs;
+{
+    package GCExtractMusicsResultsDialog;
+    use base 'GCModalDialog';
+
+    sub show
+    {
+        my $self = shift;
+        
+        $self->SUPER::show();
+        $self->show_all;
+        my $response = $self->run;
+        my $idx = ($self->{results}->get_selected_indices)[0];
+        $self->hide;
+        return -1 if $response ne 'ok';
+        return $idx;
+    }
+
+    sub setData
+    {
+        my ($self, @cddbData) = @_;
+        my @listData;
+        foreach(@cddbData)
+        {
+            push @listData, [$_->{genre}, $_->title, $_->artist, $_->year];
+        }
+        @{$self->{results}->{data}} = @listData;
+        $self->{results}->select(0);
+        $self->{results}->columns_autosize;
+    }
+
+    sub new
+    {
+        my ($proto, $parent, $model) = @_;
+        my $class = ref($proto) || $proto;
+
+        my $self  = $class->SUPER::new($parent,
+                                       $model->getDisplayedText('ResultsDialog'));
+        $self->{parent} = $parent;
+
+        my $hbox = new Gtk2::HBox(0,0);
+        
+        $self->{results} = new Gtk2::SimpleList(
+                $model->getDisplayedText('Genre') => 'text',
+                $model->getDisplayedText('Title') => 'text',
+                $model->getDisplayedText('Artist') => 'text',
+                $model->getDisplayedText('Release') => 'text',
+        );
+
+        $self->{results}->set_rules_hint(1);
+        $self->{results}->set_headers_clickable(1);
+        for my $i (0..3)
+        {
+            my $column = $self->{results}->get_column($i);
+            $column->set_resizable(1);
+            $column->set_sort_column_id($i);
+        }
+        $self->{results}->signal_connect(row_activated => sub {
+            $self->response('ok');
+        });
+
+        my $scrollPanelList = new Gtk2::ScrolledWindow;
+        $scrollPanelList->set_policy ('never', 'automatic');
+        $scrollPanelList->set_shadow_type('etched-in');
+        $scrollPanelList->set_border_width($GCUtils::margin);
+        $scrollPanelList->add($self->{results});
+
+        $self->vbox->pack_start($scrollPanelList,1,1,0);
+
+        $self->set_default_size(-1,300);
+        return $self;
+    }
+}
+
 {
     package GCExtract::GCmusicsExtracter;
     use base 'GCItemExtracter';
@@ -144,31 +218,63 @@ use GCExtract;
         my $info = {};
         return $info if ! $self->{hasNetFreeDB};
         
-        my $freedb = Net::FreeDB -> new();
+#        my $freedb = Net::FreeDB->new(HOST => 'freedb.freedb.org', PORT => 888) or die "BUG : $@\n";
+        my $freedb = Net::FreeDB->new;
         my $discdata = $freedb->getdiscdata($file);
         return if !$discdata;
+        my $cddb_file_object;
+        my @results;
+
+#        use Data::Dumper;
+#        print "Sites : ",Dumper($freedb->sites),"\n";
+
+#        print "ID : ",$discdata->{ID},"\n";
+        foreach (@genres)
+        {
+            my $tmpCddb = $freedb->read($_, $discdata->{ID});
+            if ($tmpCddb)
+            {
+#                print "Dump : ", Dumper($tmpCddb), "\n";
+                $tmpCddb->{genre} = $tmpCddb->genre || $_;
+                push @results, $tmpCddb;
+            }
+        }
         
-#        foreach (@genres)
-#        {
-#            my $cddb_file_object = $freedb->read($_, $discdata->{ID});
-#            print "Got : ",$cddb_file_object->title, " for $_\n"
-#                if $cddb_file_object;
-#        }
-        
-        my $cddb_file_object = $freedb->read($genres[10], $discdata->{ID});
+        if ($#results == -1)
+        {
+            return;
+        }
+        elsif ($#results == 0)
+        {
+            $cddb_file_object = $results[0];
+        }
+        else
+        {
+            my $dialog = new GCExtractMusicsResultsDialog(
+                $self->{parent},
+                $self->{model}
+            );
+            $dialog->setData(@results);
+            my $selected = $dialog->show;
+            $dialog->destroy;
+            return if $selected == -1;
+            $cddb_file_object = $results[$selected];
+        }
+
+        #my $cddb_file_object = $freedb->read($genres[10], $discdata->{ID});
         foreach my $track ($cddb_file_object->tracks)
         {
             $self ->addTrack($track->title,$track->length,$track->number);
         }
-        
+
         $info->{tracks} = $self->getTracks;
         $info->{running} = $self->getTotalTime;
         $info->{title} = $cddb_file_object->title;
         $info->{artist} = $cddb_file_object->artist;
-        $info->{release} = $cddb_file_object-> year;
-        $info->{genre} = $cddb_file_object-> genre;
+        $info->{release} = $cddb_file_object->year;
+        $info->{genre} = $cddb_file_object->{genre};
         
-        	return $info;
+        return $info;
     }
 
     sub addFirstTrackInfo
@@ -237,7 +343,8 @@ use GCExtract;
         $self->addFirstTrackInfo($info);
 
         close FILE;
-        
+
+        return if !defined $info;
         my $result;
         my $firstTrackName = $info->{tracks}->[0]->[1];
         $result->{tracks} = {displayed => $firstTrackName, value => $info->{tracks}};
@@ -255,6 +362,5 @@ use GCExtract;
         return $self->{fields};
     }
 }
-
 
 1;
