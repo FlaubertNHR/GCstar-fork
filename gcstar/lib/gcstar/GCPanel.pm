@@ -1299,7 +1299,7 @@ use strict;
 		}
         elsif ($info->{type} eq 'number')
         {
-            if ($info->{format} eq 'graphical')
+            if ($info->{displayas} eq 'graphical')
             {
                 $widget = new GCNumeric($info->{init}, 0, $info->{max}, 0, 'graphical');
             }

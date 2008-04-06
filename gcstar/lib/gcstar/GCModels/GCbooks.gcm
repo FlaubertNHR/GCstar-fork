@@ -70,7 +70,7 @@ name="GCbooks">
 		<field value="web" group="Main" init="" label="Url" type="button" format="url" imported="true" />
 		<field value="read" group="Details" init="0" label="Read" type="yesno" />
 		<field value="added" group="Details" init="current" label="PanelAdded" type="date" />
-		<field value="rating" group="Details" init="0" label="PanelRating" max="10" type="number" format="graphical" />
+		<field value="rating" group="Details" init="0" label="PanelRating" max="10" type="number" displayas="graphical" />
 		<field value="acquisition" group="Details" init="" label="Acquisition" type="date" />
 		<field value="location" group="Details" init="" label="PanelLocation" type="history text" />
 		<field value="comments" group="Details" init="" label="Comments" type="long text" />

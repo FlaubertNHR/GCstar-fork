@@ -2292,6 +2292,8 @@ use Gtk2;
         $self->{params}->{max}->set_sensitive($sensitive);
         $self->{stepLabel}->set_sensitive($sensitive);
         $self->{params}->{step}->set_sensitive($sensitive);
+        $self->{displayasLabel}->set_sensitive($sensitive);
+        $self->{params}->{displayas}->set_sensitive($sensitive);
         $sensitive = 0;
         $sensitive = 1 if $type eq 'options';
         $self->{valuesListLabel}->set_sensitive($sensitive);
@@ -2429,7 +2431,7 @@ use Gtk2;
         $vboxMove->pack_start($self->{toUp}, 0, 0, $GCUtils::margin);
         $vboxMove->pack_start($self->{toDown}, 0, 0, $GCUtils::margin);
         
-        $self->{fieldsOptionsTable} = new Gtk2::Table(17, 4);
+        $self->{fieldsOptionsTable} = new Gtk2::Table(18, 4);
         $self->{fieldsOptionsTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{fieldsOptionsTable}->set_col_spacings($GCUtils::margin);
         $self->{fieldsOptionsTable}->set_border_width($GCUtils::margin);
@@ -2512,6 +2514,12 @@ use Gtk2;
         $self->{valuesListLabel} = GCLabel->new($parent->{lang}->{ModelFieldList});
         $self->{params}->{values} = new GCShortText;
         $self->{valuesListLegend} = GCLabel->new($parent->{lang}->{ModelFieldListLegend});
+        $self->{displayasLabel} = GCLabel->new($parent->{lang}->{ModelFieldDisplayAs});
+        $self->{params}->{displayas} = new GCMenuList;
+        $self->{params}->{displayas}->setValues([
+                                    {value => 'text', displayed => $parent->{lang}->{ModelFieldDisplayAsText}},
+                                    {value => 'graphical', displayed => $parent->{lang}->{ModelFieldDisplayAsGraphical}}
+                                 ]);
         my $valuesLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldValues});
         $self->{fieldsOptionsTable}->attach($valuesLabel, 0, 4, 10, 11, 'fill', 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($initLabel, 2, 3, 11, 12, 'fill', 'fill', 0, 0);  
@@ -2522,10 +2530,13 @@ use Gtk2;
         $self->{fieldsOptionsTable}->attach($self->{params}->{max}, 3, 4, 13, 14, ['expand', 'fill'], 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{stepLabel}, 2, 3, 14, 15, 'fill', 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{params}->{step}, 3, 4, 14, 15, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 3, 15, 16, 'fill', 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 4, 15, 16, ['expand', 'fill'], 'fill', 0, 0);  
-        $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 4, 16, 17, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{displayasLabel}, 2, 3, 15, 16, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{displayas}, 3, 4, 15, 16, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{valuesListLabel}, 2, 3, 16, 17, 'fill', 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 4, 16, 17, ['expand', 'fill'], 'fill', 0, 0);  
+        $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 4, 17, 18, ['expand', 'fill'], 'fill', 0, 0);  
         
+
         my $hboxFields = new Gtk2::HBox(0,0);
         $hboxFields->set_border_width($GCUtils::margin);
         $self->{fieldsPane} = new Gtk2::HPaned;
