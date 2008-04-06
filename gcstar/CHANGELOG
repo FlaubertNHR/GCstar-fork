@@ -42,12 +42,12 @@
 		- New default images when none is specified.
 		- Standard confirmation is used when trying to overwrite a file.
 		- Window title conforms to GNOME HIG with collection name first.
-		- Right clicking on an image field gives the option to open with an image
-		  editor. If Gnome2::VFS is present, this list will be populated with
-		  all installed applications associated with images on the system.
+                - Right clicking on an image field gives the option to open with an image
+                  editor. If Gnome2::VFS is present, this list will be populated with
+                  all installed applications associated with images on the system
+                - Ratings are now shown graphically, with a new star-rating control
 		- The button linking to the web page displays the plugin used to fetch
 		  the information.
-
 	* Export/Import/Extract changes
 		- Information could be extracted from audio CDs using FreeDB thanks to
 		  DomiX.
