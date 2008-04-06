@@ -440,7 +440,7 @@ use GCDialogs;
         $self->{dataTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{dataFrame}->addWidget($self->{dataTable});
         
-        $self->{labelFile} = new Gtk2::Label($parent->{lang}->{ImportExportFile});
+        $self->{labelFile} = new GCLabel($parent->{lang}->{ImportExportFile});
         #$hbox->pack_start($labelFile,0,0,5);
         
         $self->{fileType} = ($type eq 'import') ? 'open' : 'save';
