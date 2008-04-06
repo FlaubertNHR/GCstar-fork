@@ -33,6 +33,7 @@ use Gtk2;
     sub show
     {
         my $self = shift;
+        return if $self->{cancelled};
         $self->show_all;
         my $code = $self->run;
         if ($code eq 'ok')
@@ -52,6 +53,12 @@ use Gtk2;
     {
         my ($self, $infoExtractor, $panel) = @_;
         my $info = $infoExtractor->getInfo;
+        if (!defined $info)
+        {
+            $self->{cancelled} = 1;
+            return;
+        }
+        $self->{cancelled} = 0;
         ($self->{info}, $self->{panel}) = ($info, $panel);
         foreach (@{$self->{extractedArray}})
         {
