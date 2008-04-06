@@ -26,10 +26,17 @@
 		- Les menus détachables peuvent être désactivés.
 		- 2 tailles d'image différentes peuvent être utilisées pour les modes
 		  d'affichage image et détaillé.
+		- Le comportement des programmes indiqués a changé. A présent, GCstar
+		  utilisera ceux du système si une commandee vide est utilisé. Cela
+		  permet de ne modifier le choix que pour quelques formats en gardant
+		  celui par défaut pour les autres.
+		- Ajout de l'option pour un éditeur d'image spécifié par l'utilisateur.
 
 	* Améliorations de la recherche
-		- Nouveau type de comparaison dans la recherche avancée :
-                  'Ne contient pas'.
+		- Nouveaux types de comparaison dans la recherche avancée :
+		  'Ne contient pas' et 'Expression régulière'.
+		- Une option dans la recherche avancée permet d'indiquer si elle doit
+		  distinguer ou non les majuscules des minuscules.
 		- Quand la comparaison est 'Intervalle', il y a 2 champs pour entrer
 		  les valeurs dans les critères d'une recherche avancée.
 		- Meilleures performances.
@@ -40,6 +47,11 @@
 		  d'écrasement d'un fichier existant.
 		- Le titre de la fenêtre suit les recommandations GNOME HIG en
 		  affichant d'abord le nom de la collection.
+		- Un clic droit sur une image donne la possibilité de l'ouvrir avec un
+		  éditeur d'image. Si Gnome2::VFS est présent, la liste est remplie
+		  les applications installées qui sont associées aux images.
+		- Le bouton lié à la page web affiche le nom du module utilisé pour
+		  récupérer les informations.
 
 	* Changement pour l'exportation, l'importation et l'extraction
 		- Les informations peuvent être obtenues depuis un CD audio en
@@ -49,14 +61,16 @@
 		  un répertoire (Menu Fichier > Importer > Répertoire).
 		- Nouveau modèle pour l'exportation HTML pour les collections de jeux
 		  de société créée par Piwi.
-		  
 		- Les modèles par défaut pour l'export HTML sont disponibles même si
 		  des spécifiques sont définis.
+		- Un jeu de caractères peut être indiqué pour l'exportation CSV.
 
 	* Autres améliorations
 		- Lors de l'ouverture d'une collection créée avec une version plus
 		  récente, un avertissement est affiché pour informer l'utilisateur
 		  que des données pourrait être perdue si elle est sauvegardée.
+		- Le programme d'installation enregistre les fichiers de types .gcs
+		  pour qu'ils soient ouverts avec GCstar.
 
 	* Corrections de problèmes
 		- Le filtre des emprunteurs était vide avec une disposition en lecture
@@ -69,6 +83,8 @@
 		  regroupés.
 		- Après importation, le nombre d'élements n'était pas mis à jour en
 		  mode détaillé.
+		- Le bouton Suivant ne fonctionnait pas lors de l'utilisation de
+		  'Plusieurs sites' pour récupérer les informations depuis Internet.
 		- Problème anticipé dans le cas d'une collection d'un type utilisateur
 		  avec un champ supprimé.
 		- L'exportation .tar.gz n'ajoutait pas le modèle lorsqu'il était
@@ -80,6 +96,9 @@
 		- Problème corrigé avec le module pour importer une liste de nom
 		  lorsqu'il était utilisé depuis la ligne de commande.
 		- Problème corrigé dans certains modules de recherche :
+			Tous les modules Amazon
+			CulturaliaNet (Films - ES)
+			IMDb (Films - EN)
 			OFDb (Films - DE)
 
 -------------------------------------------------------------------

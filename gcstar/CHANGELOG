@@ -23,14 +23,17 @@
 		- Tear-off menus can be disabled.
 		- Different sizes may be specified for pictures in image and detailed
 		  modes.
-                - Behaviour of user specified programs has changed, now gcstar will use
-                  the system default applications for any categories with an empty command.
-                  This allows the user to override the application for individual formats,
-                  while leaving the other applications at the default.
-                - Added the option for a user-specified image editor.
+		- Behaviour of user specified programs has changed, now GCstar will use
+		  the system default applications for any categories with an empty command.
+		  This allows the user to override the application for individual formats,
+		  while leaving the other applications at the default.
+		- Added the option for a user-specified image editor.
 
 	* Search improvements
-		- New kind of comparison in advanced search: 'Does not contain'.
+		- New kinds of comparison in advanced search: 'Does not contain' and
+		  'Regular expression'.
+		- An option has been added in advanced search to select if it should be
+		  case-sensitive or not.
 		- When comparison is 'Range', there are 2 fields to enter values in
 		  criteria of advanced search.
 		- Performance enhancements.
@@ -39,9 +42,11 @@
 		- New default images when none is specified.
 		- Standard confirmation is used when trying to overwrite a file.
 		- Window title conforms to GNOME HIG with collection name first.
-                - Right clicking on an image field gives the option to open with an image
-                  editor. If Gnome2::VFS is present, this list will be populated with
-                  all installed applications associated with images on the system
+		- Right clicking on an image field gives the option to open with an image
+		  editor. If Gnome2::VFS is present, this list will be populated with
+		  all installed applications associated with images on the system.
+		- The button linking to the web page displays the plugin used to fetch
+		  the information.
 
 	* Export/Import/Extract changes
 		- Information could be extracted from audio CDs using FreeDB thanks to
@@ -52,13 +57,14 @@
 		  Piwi.
 		- Default templates for HTML export are available even if specific ones
 		  are defined.
+		- A charset can be speficied for CSV export.
 
 	* Other improvements
 		- When opening a collection that was created with a more recent
 		  version, a warning is displayed to let the user know some data could
 		  be lost if it is saved.
-                - Install script registers mime-types and .desktop files, to properly
-                  associate .gcs files with the system
+		- Install script registers mime-types and .desktop files, to properly
+		  associate .gcs files with the system
 
 	* Some missing translations have been added to FR version.
 
@@ -70,6 +76,7 @@
 		  and the history of borrowings.
 		- There was a problem when filtering a collection with grouped items.
 		- After importing, the item count was not updated in detailed list.
+		- Next button when using 'Many sites' for information fetching was broken.
 		- Prevented a problem with user-defined collections if a field has been
 		  removed.
 		- .tar.gz export didn't add the model when it was a personal one with a
@@ -81,6 +88,9 @@
 		- Bug fixed with plugin importing from a list of name when using it
 		  from command line.
 		- Bug fixed in some website plugins:
+			All Amazon plugins
+			CulturaliaNet (Movies - ES)
+			IMDb (Movies - EN)
 			OFDb (Movies - DE)
 
 -------------------------------------------------------------------
