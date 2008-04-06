@@ -67,7 +67,7 @@ name="GCmusics">
 		<field value="producer" group="details" init="" label="Producer" type="short text" imported="true" />
 		<field value="comments" group="details" init="" label="Comments" type="long text" />
 		<field value="web" group="main" init="" label="Url" type="button" format="url" imported="true" />
-		<field value="rating" group="details" init="0" label="PanelRating" max="10" type="graphical rating" />
+		<field value="rating" group="details" init="0" label="PanelRating" max="10" type="number" format="graphical" />
 		<field value="added" group="details" init="current" label="PanelAdded" type="date" />
 		<field value="location" group="details" init="" label="PanelLocation" type="history text" imported="false"/>
 		<field value="playlist" format="audio" group="details" init="" label="Playlist" type="file" />

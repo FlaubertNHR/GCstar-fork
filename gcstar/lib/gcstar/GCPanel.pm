@@ -1299,26 +1299,30 @@ use strict;
 		}
         elsif ($info->{type} eq 'number')
         {
-            if ((exists $info->{min}) && ($info->{min} ne ''))
+            if ($info->{format} eq 'graphical')
             {
-                $widget = new GCNumeric($info->{init}, 
-                                        $info->{min},
-                                        $info->{max},
-                                        $info->{step});
+                $widget = new GCNumeric($info->{init}, 0, $info->{max}, 0, 'graphical');
             }
             else
             {
-                $widget = new GCCheckedText('0-9.');
-                $widget->setReadOnly
-                    if ($info->{value} eq $self->{model}->{commonFields}->{id});
+                if ((exists $info->{min}) && ($info->{min} ne ''))
+                {
+                    $widget = new GCNumeric($info->{init}, 
+                                            $info->{min},
+                                            $info->{max},
+                                            $info->{step},
+                                            'text');
+                }
+                else
+                {
+                    $widget = new GCCheckedText('0-9.');
+                    $widget->setReadOnly
+                        if ($info->{value} eq $self->{model}->{commonFields}->{id});
+                }
+                $widget->signal_connect('activate', sub {
+                    $self->searchItem;
+                }) if $self->{model}->isSearchField($info->{value});
             }
-            $widget->signal_connect('activate', sub {
-                $self->searchItem;
-            }) if $self->{model}->isSearchField($info->{value});
-        }
-        elsif ($info->{type} eq 'graphical rating')
-        {
-            $widget = new GCGraphicalRating($info->{init}, $info->{max});
         }
         elsif ($info->{type} eq 'image')
         {

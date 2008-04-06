@@ -542,33 +542,51 @@ BEGIN {
 {
     package GCNumeric;
     
-    @GCNumeric::ISA = ('Gtk2::SpinButton', 'GCGraphicComponent');
+    @GCNumeric::ISA = ('Gtk2::SpinButton', 'GCRatingWidget', 'GCGraphicComponent');
     
+    use GCWidgets;
+    use GCLang;
+
     sub new
     {
-        my ($proto, $default, $min, $max, $step) = @_;
+        my ($proto, $default, $min, $max, $step, $format) = @_;
         my $class = ref($proto) || $proto;
 
-        $step = 1 if !$step;
-        my $pageStep = 10 * $step;
+        my $self;
 
-        my $decimals = 0;
-        $decimals = length($1) if $step =~ /\.(.*)$/;
+        if (($format eq 'text') || (!$format))
+        {
+            # Standard numeric field
+            $step = 1 if !$step;
+            my $pageStep = 10 * $step;
 
-        my $accel = 0;
-        my $values = ($max - $min) / $step;
-        $accel = 0.2 if $values > 100;
-        $accel = 0.5 if $values > 500;
-        $accel = 1.0 if $values > 2000;
-        $default = 0 if $default eq '';
-        my $adj = Gtk2::Adjustment->new($default, $min, $max, $step, $pageStep, 0) ;
-        my $self = $class->SUPER::new($adj, $accel, $decimals);
-        $self->{default} = $default;
-        $self->{step} = $step;
-        $self->{pageStep} = $pageStep;
-        $self->{accel} = $accel;
-        $self->set_numeric(1);
+            my $decimals = 0;
+            $decimals = length($1) if $step =~ /\.(.*)$/;
 
+            my $accel = 0;
+            my $values = ($max - $min) / $step;
+            $accel = 0.2 if $values > 100;
+            $accel = 0.5 if $values > 500;
+            $accel = 1.0 if $values > 2000;
+            $default = 0 if $default eq '';
+            my $adj = Gtk2::Adjustment->new($default, $min, $max, $step, $pageStep, 0) ;
+            $self = $class->SUPER::new($adj, $accel, $decimals);
+            $self->{default} = $default;
+            $self->{step} = $step;
+            $self->{pageStep} = $pageStep;
+            $self->{accel} = $accel;
+            $self->{format} = 'text';
+            $self->set_numeric(1);
+        }
+        elsif ($format eq 'graphical')
+        {
+            # Graphical rating widget
+            $default = 0 if $default eq '';
+            $max = 10 if $max eq '';
+
+            $self = GCRatingWidget->new (maxStars=>$max, rating=>$default, direction=>GCLang::languageDirection($ENV{LANG}));
+            $self->{format} = 'graphical';
+        }
         bless ($self, $class);
         return $self;
     }
@@ -585,34 +603,71 @@ BEGIN {
     {
         my $self = shift;
         
-        return $self->get_text eq '';
+        if ($self->{format} eq 'text')
+        {
+            return $self->get_text eq '';
+        }
+        elsif ($self->{format} eq 'graphical')
+        {
+            return $self->get('rating') eq 0;
+        }
     }
 
     sub selectAll
     {
         my $self = shift;
-        $self->select_region(0, length($self->getValue));
+        if ($self->{format} eq 'text')
+        {
+            $self->select_region(0, length($self->getValue));
+        }
     }
     
     sub getValue
     {
         my $self = shift;
-        my $value = $self->get_text;
-        $value =~ s/,/./;
+        my $value;
+
+        if ($self->{format} eq 'text')
+        {
+            $value = $self->get_text;
+            $value =~ s/,/./;
+        }
+        elsif ($self->{format} eq 'graphical')
+        {
+            $value = $self->get('rating');
+        }
+
         return $value;
     }
 
     sub setValue
     {
         my ($self, $text) = @_;
-        $text = $self->{default} if $text eq '';
-        $self->set_value($text);
+
+        if ($self->{format} eq 'text')
+        {
+            $text = $self->{default} if $text eq '';
+            $self->set_value($text);
+        }
+        elsif ($self->{format} eq 'graphical')
+        {
+            $text = $self->{default} if $text eq '';
+            $self->set_rating($text);
+        }
     }
     
     sub clear
     {
         my $self = shift;
-        $self->setValue($self->{default});
+
+        if ($self->{format} eq 'text')
+        {
+            $self->set_value($self->{default});
+        }
+        elsif ($self->{format} eq 'graphical')
+        {
+            $self->set_rating($self->{default});
+        }
     }
     
     sub setWidth
@@ -625,9 +680,16 @@ BEGIN {
     {
         my ($self, $locked) = @_;
 
-        $self->can_focus(!$locked);
-        my $step = ($locked ? 0 : $self->{step});
-        $self->set_increments($step, $self->{pageStep});
+        if ($self->{format} eq 'text')
+        {
+            $self->can_focus(!$locked);
+            my $step = ($locked ? 0 : $self->{step});
+            $self->set_increments($step, $self->{pageStep});
+        }
+        elsif ($self->{format} eq 'graphical')
+        {
+            $self->set(sensitive=>!$locked);
+        }
     }
 }
 
@@ -3096,70 +3158,6 @@ BEGIN {
                         ]);
         return $self;
      }
-}
-
-{
-    package GCGraphicalRating;
-    
-    @GCGraphicalRating::ISA = ('GCRatingWidget', 'GCGraphicComponent');
-    
-    use GCWidgets;
-    use GCLang;
-
-    sub new
-    {
-        my ($proto, $default, $max) = @_;
-        my $class = ref($proto) || $proto;
-
-        $default = 0 if $default eq '';
-        $max = 10 if $max eq '';
-
-        my $self = GCRatingWidget->new (maxStars=>$max, rating=>$default, direction=>GCLang::languageDirection($ENV{LANG}));
-
-        bless ($self, $class);
-        return $self;
-    }
-
-    sub activateStateTracking
-    {
-        my $self = shift;
-        $self->signal_connect('changed' => sub {;
-            $self->{hasChanged} = 1;
-        });
-    }
-
-    sub isEmpty
-    {
-        my $self = shift;
-        return $self->get('rating') eq 0;
-    }
-    
-    sub getValue
-    {
-        my $self = shift;
-        my $value = $self->get('rating');
-        return $value;
-    }
-
-    sub setValue
-    {
-        my ($self, $text) = @_;
-        $text = $self->{default} if $text eq '';
-        $self->set_rating($text);
-    }
-    
-    sub clear
-    {
-        my $self = shift;
-        $self->set_rating($self->{default});
-    }
-    
-    sub lock
-    {
-        my ($self, $locked) = @_;
-
-        $self->set(sensitive=>!$locked);
-    }
 }
 
 1;
