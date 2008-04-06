@@ -323,11 +323,13 @@ use GCUtils;
         my $labelName = new Gtk2::Label($self->{parent}->{lang}->{BorrowersName});
         $table->attach($labelName, 0, 1, 0, 1, 'expand', 'fill', 5, 5);
         my $name = new Gtk2::Entry;
+        $name->signal_connect('activate' => sub {$dialog->response('ok')});
         $table->attach($name, 1, 2, 0, 1, 'expand', 'fill', 5, 5);
  
         my $labelEmail = new Gtk2::Label($self->{parent}->{lang}->{BorrowersEmail});
         $table->attach($labelEmail, 0, 1, 1, 2, 'expand', 'fill', 5, 5);
         my $email = new Gtk2::Entry;
+        $email->signal_connect('activate' => sub {$dialog->response('ok')});
         $table->attach($email, 1, 2, 1, 2, 'expand', 'fill', 5, 5);
        
         $dialog->vbox->pack_start($table,1,1,0);
