@@ -148,9 +148,9 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             $origtext =~ s/\s*$//;
             if ($self->{inside}->{title})
             {
-                $origtext =~ m/Amazon.fr\s*:\s*(.*?):\s*Livres( en anglais)?:?\s*(.*)\s*$/;
-	            $self->{curInfo}->{title} = $1;
-	            $self->{curInfo}->{authors} = $3;
+                $origtext =~ m/Amazon.fr\s*:\s*(.*?):\s*([^:]*)(:\s*Livres)?( en anglais)?\s*$/;
+                $self->{curInfo}->{title} = $1;
+                $self->{curInfo}->{authors} = $2;
             }
             elsif ($self->{insideDesc})
             {
