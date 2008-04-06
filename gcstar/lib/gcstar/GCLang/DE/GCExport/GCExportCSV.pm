@@ -33,6 +33,7 @@
         'Header' => 'Feldnamen im Header exportieren',
         'Separator' => 'Feldtrenner',
         'Replacement' => 'Feldtrenner ersetzen durch',
+        'Charset' => 'Zeichenkodierung',
      );
 }
 

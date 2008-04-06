@@ -33,6 +33,7 @@
         'Header' => 'Inclou els noms dels camps a sobre',
         'Separator' => 'Delimitador',
         'Replacement' => 'Substitueix el delimitador amb',
+        'Charset' => 'Joc de caràcters',
      );
 }
 

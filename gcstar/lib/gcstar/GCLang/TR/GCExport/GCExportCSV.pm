@@ -33,6 +33,7 @@
         'Header' => 'En üstteki alan adlarını da dahil et',
         'Separator' => 'Ayırıcı',
         'Replacement' => 'Ayrıcıyı şununla değiştir',
+        'Charset' => 'Charset',
      );
 }
 

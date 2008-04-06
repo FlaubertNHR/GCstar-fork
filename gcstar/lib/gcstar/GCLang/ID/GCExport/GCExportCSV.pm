@@ -33,6 +33,7 @@
         'Header' => 'Masukkan nama field di atas',
         'Separator' => 'Separator',
         'Replacement' => 'Ganti separator dengan',
+        'Charset' => 'Charset',
      );
 }
 

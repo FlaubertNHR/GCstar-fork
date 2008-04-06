@@ -33,6 +33,7 @@
         'Header' => 'Incluir nomes de campo no topo',
         'Separator' => 'Separador',
         'Replacement' => 'Substitua o separador por',
+        'Charset' => 'Charset',
      );
 }
 

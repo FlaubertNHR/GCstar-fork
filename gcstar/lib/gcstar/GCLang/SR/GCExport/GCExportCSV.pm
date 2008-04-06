@@ -33,6 +33,7 @@
         'Header' => 'Uključi imena polja na vrhu',
         'Separator' => 'Graničnik',
         'Replacement' => 'Zameni graničnik sa',
+        'Charset' => 'Charset',
      );
 }
 

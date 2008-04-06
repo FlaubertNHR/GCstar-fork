@@ -45,6 +45,7 @@
         'Header' => 'تضمين أسماء الحقول بالأعلى',
         'Separator' => 'الفاصلة',
         'Replacement' => 'إستبدال الفاصلة بـ',
+        'Charset' => 'Charset',
      );
 }
 

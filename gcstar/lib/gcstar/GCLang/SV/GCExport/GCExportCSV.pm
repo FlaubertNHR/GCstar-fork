@@ -33,6 +33,7 @@
         'Header' => 'Inkludera fältens namn på toppen',
         'Separator' => 'Separator',
         'Replacement' => 'Ersätt separatorn med',
+        'Charset' => 'Teckenkodning',
      );
 }
 

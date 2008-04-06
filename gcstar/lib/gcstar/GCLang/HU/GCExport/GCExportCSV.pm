@@ -33,6 +33,7 @@
         'Header' => 'Mezőnevek beszúrása a fejlécbe',
         'Separator' => 'Elválasztó',
         'Replacement' => 'Az elválasztó cseréje erre',
+        'Charset' => 'Karakterkódolás',
      );
 }
 

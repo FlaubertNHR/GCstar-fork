@@ -33,6 +33,7 @@
         'Header' => 'Včetně názvu polí nahoře',
         'Separator' => 'Oddělovač',
         'Replacement' => 'Nahradit oddělovač tímto',
+        'Charset' => 'Charset',
      );
 }
 

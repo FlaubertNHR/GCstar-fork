@@ -40,6 +40,7 @@
         'Header' => 'Aggiungere colonna',
         'Separator' => 'Delimitatore',
         'Replacement' => 'Ripeti delimitazione con',
+        'Charset' => 'Charset',
      );
 }
 

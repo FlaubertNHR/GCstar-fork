@@ -33,6 +33,7 @@
         'Header' => 'Incluír os campos dos nomes na parte de arriba',
         'Separator' => 'Separador',
         'Replacement' => 'Reemprazar o separador con',
+        'Charset' => 'Conxunto de caracteres',
      );
 }
 

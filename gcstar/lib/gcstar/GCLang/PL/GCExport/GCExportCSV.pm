@@ -33,6 +33,7 @@
         'Header' => 'Dodaj nazwy pól na górze',
         'Separator' => 'Separator',
         'Replacement' => 'Zastąp separator znakiem',
+        'Charset' => 'Kodowanie znaków',
      );
 }
 

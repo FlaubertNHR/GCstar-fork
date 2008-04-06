@@ -30,6 +30,7 @@ use GCExport::GCExportBase;
     package GCExport::GCExporterCSV;
 
     use base qw(GCExport::GCExportBaseClass);
+    use Encode;
 
     sub new
     {
@@ -52,6 +53,13 @@ use GCExport::GCExportBase;
     {
         my $self = shift;
         
+        my $charsets = '';
+        my @charsetList = Encode->encodings(':all');
+        foreach (@charsetList)
+        {
+            $charsets .= $_.',';
+        }
+
         return [
             {
                 name => 'sep',
@@ -65,6 +73,14 @@ use GCExport::GCExportBase;
                 type => 'short text',
                 label => 'Replacement',
                 default => ','
+            },
+
+            {
+                name => 'charset',
+                type => 'options',
+                label => 'Charset',
+                valuesList => $charsets,
+                default => 'utf8',
             },
 
             {
@@ -93,6 +109,12 @@ use GCExport::GCExportBase;
         return 1;
     }
 
+    sub needsUTF8
+    {
+        my $self = shift;
+        return $self->{options}->{charset} eq 'utf8';
+    }
+
     sub preProcess
     {
         my $self =  shift;
@@ -111,6 +133,8 @@ use GCExport::GCExportBase;
         $value =~ s /$self->{options}->{sep}/$self->{options}->{rep}/g;            
         $value =~ s/\n|\r//g;
         $value =~ s/<br\/>/ /g;
+        $value = encode($self->{options}->{charset}, $value)
+            if $self->{options}->{charset} ne 'utf8';
         return $value;
     }
 

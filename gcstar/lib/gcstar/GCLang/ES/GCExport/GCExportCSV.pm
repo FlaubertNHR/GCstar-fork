@@ -33,6 +33,7 @@
         'Header' => 'Añadir títulos de columnas',
         'Separator' => 'Delimitador',
         'Replacement' => 'Reemplazar delimitador con',
+        'Charset' => 'Codificación de caracteres',
      );
 }
 
