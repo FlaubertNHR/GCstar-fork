@@ -642,7 +642,7 @@ sub loadAllPlugins
                 my $itemIndex = $self->{items}->[$idx[0]]->{'#'};
                 $self->{parent}->getItemInfo($self->{plugin}, $itemIndex, 1);
             }
-            $ended = 1 if ($code eq 'ok') || ($code eq 'cancel') || ($code eq 'delete-event');
+            $ended = 1 if ($code eq 'ok') || ($code eq 'cancel') || ($code eq 'delete-event') || ($code eq 'no');
         }
         $self->hideTooltip;
         $self->hide;
