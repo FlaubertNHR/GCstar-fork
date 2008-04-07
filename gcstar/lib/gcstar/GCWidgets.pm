@@ -102,6 +102,8 @@ use strict;
         # Allow focus
         $self->can_focus(1);
 
+        $self->{tooltips} = Gtk2::Tooltips->new();
+
         $self->add_events(['exposure-mask',
                            'visibility-notify-mask',
                            'button-press-mask',
@@ -332,6 +334,22 @@ use strict;
         {
             $self->{starsGlowing} = $starsSelected;
             $self->draw_stars($self->{rating}, $self->{starsGlowing});
+            $self->createTooltip($self->{starsGlowing});
+        }
+    }
+
+    sub createTooltip
+    {
+        my ($self, $tipValue) = @_;
+
+        if ($self->{direction} eq 'LTR')
+        {
+            $self->{tooltips}->set_tip($self, $tipValue."/".$self->{maxStars});
+        }
+        else
+        {
+            # Hmmm - not sure if a / is the right symbol to use for rtl languages, perhaps it should be a \ ?
+            $self->{tooltips}->set_tip($self, $self->{maxStars}."/".$tipValue);
         }
     }
 
