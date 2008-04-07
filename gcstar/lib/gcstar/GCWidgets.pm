@@ -22,12 +22,6 @@ package GCWidgets;
 #
 ###################################################
 
-
-
-
-# TODO - check operation of expose event
-
-
 use utf8;
 use strict;
 
@@ -160,7 +154,6 @@ use strict;
         my ($self, $coloredStars, $glowingStars) = @_;
 
         # Make sure we don't try to draw the control before the background has been saved
-        # (not sure why this is necessary - this routine shouldn't be getting called before on_expose)
 
         if ( $self->{blankPixbuf} )
         {
@@ -257,7 +250,18 @@ use strict;
 
 
         # Draw the initial control
-        $self->draw_stars($self->{rating}, 0);
+        if ($self->has_focus)
+        {
+            # If control is initially focused, make sure we highlight selected stars
+            my $starsSelected;
+            $starsSelected = ($self->{rating} eq 0) ? 1
+                           :                          $self->{rating};
+            $self->draw_stars($self->{rating}, $starsSelected);
+        }
+        else
+        {
+            $self->draw_stars($self->{rating}, 0);
+        }
 
         return 0;
     }
