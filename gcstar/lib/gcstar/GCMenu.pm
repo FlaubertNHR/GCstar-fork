@@ -394,7 +394,7 @@ use strict;
             $self->{userFiltersItem}->destroy;
             $self->{userFiltersMenu} = 0;
         }
-
+        return if !$model->getName;
         my @userFilters = @{$model->getUserFilters};
         $self->{userFiltersMenu} = new Gtk2::Menu;
         $self->{userFiltersItem} = Gtk2::MenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuSavedSearches});
