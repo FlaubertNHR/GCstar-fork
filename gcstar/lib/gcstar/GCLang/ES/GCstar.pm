@@ -417,6 +417,7 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Descargar',
         'PanelSearchTip' => 'Buscar información relativa a la película',
+        'PanelWebButtonTip' => 'Visit website the information were fetched from',
         'PanelImageTipOpen' => 'Pulse en la imagen para elegir otra.',
         'PanelImageTipView' => 'Pulse en la imagen para verla en su tamaño real...',
         'PanelImageTipMenu' => 'Click con el botón derecho para mas opciones.',
