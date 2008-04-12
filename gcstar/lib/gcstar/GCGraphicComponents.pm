@@ -3087,51 +3087,179 @@ BEGIN {
     }
 }
 
+#{
+#    package GCFieldSelector;
+#    @GCFieldSelector::ISA = ('GCMenuList');
+#
+#    our $anyFieldValue = 'GCAnyField';
+#
+#    sub new
+#    {
+#        # $advancedFilter: Should we remove some fields that could not be used for grouping
+#        my ($proto, $withImages, $model, $advancedFilter, $withAnyField, $withoutEmpty) = @_;
+#        my $class = ref($proto) || $proto;
+#        my $self = $class->SUPER::new;
+#        bless($self, $class);
+#        $self->{withImages} = $withImages;
+#        $self->{advancedFilter} = $advancedFilter;
+#        $self->{withAnyField} = $withAnyField;
+#        $self->{withoutEmpty} = $withoutEmpty;
+#        $self->setModel($model) if $model;
+#        return $self;
+#     }
+#     
+#     sub setModel
+#     {
+#        my ($self, $model) = @_;
+#        
+#        my @values;
+#        @values = ({value => '', displayed => ''})
+#            if ! $self->{withoutEmpty};
+#        push @values, ({value => $anyFieldValue, displayed => $model->getDisplayedText('AdvancedSearchAnyField')})
+#            if ($self->{withAnyField});
+#        foreach (@{$model->{fieldsNames}})
+#        {
+#            next if ($model->{fieldsInfo}->{$_}->{type} eq 'image') && (!$self->{withImages});
+#            next if ($self->{advancedFilter}
+#                  && (
+#                         ($_ eq $model->{commonFields}->{id})
+#                      || ($_ eq $model->{commonFields}->{title})
+#                     )
+#                    );
+#            next if ! $model->{fieldsInfo}->{$_}->{displayed};
+#            push @values, {value => $_, 
+#                           displayed => $model->{fieldsInfo}->{$_}->{displayed}};
+#        }
+#        $self->setValues(\@values);
+#        
+#     }
+#}
+
 {
     package GCFieldSelector;
+
     @GCFieldSelector::ISA = ('GCMenuList');
-
     our $anyFieldValue = 'GCAnyField';
+    
+    sub valueToDisplayed
+    {
+        my ($self, $value) = @_;
+        return '';
+    }
+    
+    sub setValue
+    {
+        my ($self, $value) = @_;
 
+        $self->{model}->foreach(sub {
+            my ($model, $path, $iter) = @_;
+            if ($model->get_value($iter, 0) eq $value)
+            {
+                $self->set_active_iter($iter);
+                return 1;
+            }
+            return 0;
+        });
+    }
+    
+    sub getValues
+    {
+        my $self = shift;
+        return [];
+    }
+    
+    sub setValues
+    {
+        my ($self, $values, $separatorPosition, $preserveValue) = @_;
+        return;
+    }
+    
     sub new
     {
-        # $advancedFilter: Should we remove some fields that could not be used for grouping
         my ($proto, $withImages, $model, $advancedFilter, $withAnyField, $withoutEmpty) = @_;
         my $class = ref($proto) || $proto;
-        my $self = $class->SUPER::new;
+        my $self = Gtk2::ComboBox->new;
         bless($self, $class);
         $self->{withImages} = $withImages;
         $self->{advancedFilter} = $advancedFilter;
         $self->{withAnyField} = $withAnyField;
         $self->{withoutEmpty} = $withoutEmpty;
+        
+        $self->{model} = Gtk2::TreeStore->new('Glib::String', 'Glib::String');
+        $self->set_model($self->{model});
+        my $renderer = Gtk2::CellRendererText->new;
+        $self->pack_start($renderer, 1);
+        $self->add_attribute($renderer, text => 1);
+        #$self->add_attribute($renderer, markup => 1);
+        $self->set_row_separator_func(sub {
+            my ($model, $iter) = @_;
+            my @values = $model->get($iter, 0);
+            my $val = '';
+            $val = $values[0] if defined $values[0];
+            return $val eq $GCMenuList::separatorValue;
+        });
+
+        $self->{default} = 0;
+        $self->set_focus_on_click(1);
+        
+        
         $self->setModel($model) if $model;
         return $self;
-     }
-     
-     sub setModel
-     {
+    }
+
+    sub setModel
+    {
         my ($self, $model) = @_;
         
-        my @values;
-        @values = ({value => '', displayed => ''})
-            if ! $self->{withoutEmpty};
-        push @values, ({value => $anyFieldValue, displayed => $model->getDisplayedText('AdvancedSearchAnyField')})
-            if ($self->{withAnyField});
-        foreach (@{$model->{fieldsNames}})
-        {
-            next if ($model->{fieldsInfo}->{$_}->{type} eq 'image') && (!$self->{withImages});
-            next if ($self->{advancedFilter}
-                  && (
-                         ($_ eq $model->{commonFields}->{id})
-                      || ($_ eq $model->{commonFields}->{title})
-                     )
-                    );
-            next if ! $model->{fieldsInfo}->{$_}->{displayed};
-            push @values, {value => $_, 
-                           displayed => $model->{fieldsInfo}->{$_}->{displayed}};
-        }
-        $self->setValues(\@values);
+        $self->{model}->clear;
+        my $field;
+        my @fieldsInfo = @{$model->getDisplayedInfo};
         
+        if (! $self->{withoutEmpty})
+        {
+            $self->{model}->set($self->{model}->append(undef),
+                                0 => '',
+                                1 => '');
+        }
+        if ($self->{withAnyField})
+        {
+            $self->{model}->set($self->{model}->append(undef),
+                                0 => $anyFieldValue,
+                                1 => $model->getDisplayedText('AdvancedSearchAnyField'));
+        }
+        
+        foreach my $group(@fieldsInfo)
+        {
+            my @fields;
+            foreach $field (@{$group->{items}})
+            {
+                my $id = $field->{id};
+                next if ($model->{fieldsInfo}->{$id}->{type} eq 'image') && (!$self->{withImages});
+                next if ($self->{advancedFilter}
+                      && (
+                             ($id eq $model->{commonFields}->{id})
+                          || ($id eq $model->{commonFields}->{title})
+                          || ($id eq $model->{commonFields}->{url})
+                         )
+                        );
+                next if ! $field->{label};
+                push @fields, $field;
+            }
+            if (scalar @fields)
+            {
+                my $groupIter = $self->{model}->append(undef);
+                $self->{model}->set($groupIter,
+                                    0 => undef,
+                                    1 => $group->{title});
+                foreach $field(sort {$a->{label} cmp $b->{label}} @fields)
+                {
+                    my $fieldIter = $self->{model}->append($groupIter);
+                    $self->{model}->set($fieldIter,
+                                        0 => $field->{id},
+                                        1 => $field->{label});
+                }
+            }
+        }
      }
 }
 
