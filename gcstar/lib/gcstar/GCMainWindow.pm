@@ -248,12 +248,18 @@ use Gtk2;
     {
         my ($self, $query, $forceask, $currentPlugin, $searchField, $queries) = @_;
 
-        my $plugin;
+        # Search for information on websites thanks to plugins
 
+        # This will contain the plugin that should be used to fetch the information
+        my $plugin;
+        # When information are previewed, they are stored in this map to avoid getting twice
+        # the same information. The key is the index in the list of results.
         $self->{previewCache} = {};
 
+        # Many sites
         if (($self->{model}->{preferences}->plugin eq 'multi') && !$forceask)
         {
+            # Here we get the next plugin in the list if the user set a list
             my $pluginName = $self->getDialog('MultiSite')->getPlugin($currentPlugin);
             $plugin = $self->{model}->getPlugin($pluginName);
             if (!$plugin)
@@ -270,8 +276,10 @@ use Gtk2;
                 return;
             }
         }
+        # Ask (Many sites)
         elsif ($self->{model}->{preferences}->plugin eq 'multiask')
         {
+            # Display the list of plugins to use
             $self->getDialog('PluginsAsk')->setModel($self->{model},
                                                      $self->{model}->{preferences}->multisite);
             $self->getDialog('PluginsAsk')->query($query, $searchField, $queries);
@@ -281,6 +289,8 @@ use Gtk2;
             ($query, $searchField) = $self->getDialog('PluginsAsk')->query;
 
         }
+        # Ask (All sites)
+        # Also activated if forced by user (e.g. if a search returned no result)
         elsif ($forceask || ! $self->{plugin})
         {
             $self->getDialog('Plugins')->query($query, $searchField, $queries);
@@ -290,27 +300,34 @@ use Gtk2;
             ($query, $searchField) = $self->getDialog('Plugins')->query;
             
         }
+        # Explicit plugin
         else
         {
             $plugin = $self->{plugin};
         }
-        
+        # If the search cannot be stopped
         if (! $self->{options}->searchStop)
         {
+            # Prepare the plugin with required information
             $plugin->setProxy($self->{options}->proxy);
             $plugin->setCookieJar($self->{options}->cookieJar);
-    
+
+            # Title to search
             $plugin->{title} = $query;
+            # Type set to load means a search on the website
             $plugin->{type} = 'load';
             $plugin->{urlField} = $self->{model}->{commonFields}->{url};
             $plugin->{searchField} = $searchField;
             
             $self->setWaitCursor($self->{lang}->{StatusSearch}.' ('.$plugin->getName.')');
+            # Perform the load
             $plugin->load;
             $self->restoreCursor;
         }
         else
         {
+            # Prepare the information for search
+            # Nearly the same as the ones set directly on plugin when search cannot be stopped
             my $info = {
                             name => $plugin->getName,
                             model => $self->{model}->getName,
@@ -321,8 +338,10 @@ use Gtk2;
                             type  => 'load',
                             urlField => $self->{model}->{commonFields}->{url}
                        };
+            # Send the information to the other process that will perform the actual search
             store_fd $info, $self->{searchJob}->{command};
             my $getInfo = 0;
+            # Dialog with progress bar and cancel button
             my $dialog = Gtk2::MessageDialog->new($self,
                 [qw/modal destroy-with-parent/],
                 'info',
@@ -334,6 +353,7 @@ use Gtk2;
             $progress->set_pulse_step(0.05);
             $progress->show_all;
             my $pulseTimeout = Glib::Timeout->add(50 , sub {
+                # $getInfo will be set by the watcher that looks for data from the other process
                 return 0 if $getInfo;
                 $progress->pulse;
                 return 1;
@@ -347,36 +367,48 @@ use Gtk2;
                 # ... We just get it to empty the pipe
                 my $trash = fd_retrieve($self->{searchJob}->{data});
             }
+            # Monitor the pipe from process
             my $watch = Glib::IO->add_watch(fileno($self->{searchJob}->{data}),
                                 'in',
                                 sub {
                                     return if !$dialog;
+                                    # Close the dialog window
                                     $dialog->response('cancel');
+                                    # Set variable to indicate we got some data
                                     $getInfo = 1;
                                     return 0;
                                 });
 
             $dialog->set_position('center-on-parent');
+            # It will run until we get some information, or the user press cancel
             $dialog->run if !$getInfo;
+            # Stop everything
             Glib::Source->remove($watch);
             Glib::Source->remove($pulseTimeout);
             $dialog->destroy;
             my $command = $self->{searchJob}->{command};
+            # Did we get something?
             if ($getInfo)
             {
+                # Then we read the data from pipe
                 $plugin = fd_retrieve($self->{searchJob}->{data});
+                # And we inform the process we got it
                 print $command "OK\n";
             }
             else
             {
+                # Tell the process the information is no more required
                 print $command "STOP\n";
                 return;
             }
         }
-            
+
+        # Get the number of retrieved items
         my $itemNumber = $plugin->getItemsNumber();
         $self->{defaultPictureSuffix} = $plugin->getDefaultPictureSuffix;
-	
+
+        # If there is none, we will use next plugin ('multi' mode) or ask the user
+        # to select another one
         if ($itemNumber == 0)
         {
             my $force = 0;
@@ -400,20 +432,24 @@ use Gtk2;
                 return if $response ne 'yes';
                 $force = 1;
             }
-
+            # Call the same method again with new plugin
             $self->searchItem($query, $force, $idx, $searchField, $queries);
         }
+        # Just one item, directly fetch its information
         elsif ($itemNumber == 1)
         {
             $self->getItemInfo($plugin, 0);
         }
         else
         {
+            # Should we display the Next button to perform the search on the next website?
             my $withNext = 0;
             $withNext = 1 if ($self->{model}->{preferences}->plugin eq 'multi')
                          && (($currentPlugin + 1) < $self->getDialog('MultiSite')->getPluginsNumber);
-		    
+
+            # Get an array with all the results
             my @items = $plugin->getItems();
+            # Dialog that will contain them
             my $resultsDialog = $self->getDialog('Results');
             $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
             $resultsDialog->setMultipleSelection(1);
@@ -421,10 +457,14 @@ use Gtk2;
             $resultsDialog->setSearchPlugin($plugin);
             $resultsDialog->setList('', @items);
             my $next = $resultsDialog->show;
+            # If the user selected one of the results
             if ($resultsDialog->{validated})
             {
                 my $indexes = $resultsDialog->getItemsIndexes;
+                # Fetch the information from the website
                 $self->getItemInfo($plugin, $indexes->[0]);
+                # If more than one were selected, other items are automatically created
+                # and their information fetched
                 if (scalar(@$indexes) > 1)
                 {
                     shift @$indexes;
@@ -440,6 +480,7 @@ use Gtk2;
                     }
                 }
             }
+            # If the user pressed Next button, call the same method again with next plugin
             elsif ($next)
             {
                 $self->searchItem($query, 0, $currentPlugin + 1, $searchField, $queries);
@@ -460,18 +501,22 @@ use Gtk2;
         }
         else
         {
+            # Tell the plugin what we want
             $plugin->{wantedIdx} = $idx;
             $plugin->{type} = 'info';
             
             if (! $self->{options}->searchStop)
             {
                 $self->setWaitCursor($self->{lang}->{StatusGetInfo});
+                # Fetch the information
                 $info = $plugin->getItemInfo;
                 $self->restoreCursor;
             }
             else
             {
+                # Send directly the plugin to the other process
                 store_fd $plugin, $self->{searchJob}->{command};
+                # Indicates if something was returned by plugin
                 my $getInfo = 0;
                 my $dialogGet = Gtk2::MessageDialog->new($self,
                     [qw/modal destroy-with-parent/],
@@ -484,41 +529,49 @@ use Gtk2;
                 $progress->set_pulse_step(0.05);
                 $progress->show_all;
                 my $pulseTimeout = Glib::Timeout->add(50 , sub {
+                    # $getInfo will be set by the watcher that looks for data from the other process
                     return 0 if $getInfo;
                     $progress->pulse;
                     return 1;
                 });
                     
+                # Monitor the pipe from process
                 my $watch = Glib::IO->add_watch(fileno($self->{searchJob}->{data}),
                                     'in',
                                     sub {
                                         return if !$dialogGet;
                                         $dialogGet->response('cancel');
+                                        # Set the flag when we got something
                                         $getInfo = 1;
                                         return 0;
                                     });
     
                 $dialogGet->set_position('center-on-parent');
+                # It will run until we get some information, or the user press cancel
                 $dialogGet->run if !$getInfo;
+                # Stop everything
                 Glib::Source->remove($watch);
                 Glib::Source->remove($pulseTimeout);
                 $dialogGet->destroy;
                 my $command = $self->{searchJob}->{command};
+                # Did we get something?
                 if ($getInfo)
                 {
+                    # Then we read the data from pipe
                     $info = fd_retrieve($self->{searchJob}->{data});
+                    # And we inform the process we got it
                     print $command "OK\n";
                 }
                 else
                 {
+                    # Tell the process the information is no more required
                     print $command "STOP\n";
                     return;
                 }
             }
         }
-        #$info->{original} = $info->{title} if (!$info->{original}) && ($self->{options}->alwaysOriginal);
-        #$info->{image} = '' if $info->{image} eq 'empty';        
-        
+
+        # If we are doing a preview instead of really fetching the data
         if ($withPreview)
         {
             # Stores in cache
@@ -529,6 +582,7 @@ use Gtk2;
         }
         else
         {
+            # If user want to select the fields to fetch
             if ($self->{options}->askImport)
             {
                 $self->getDialog('ImportFields')->info($info);
@@ -536,6 +590,7 @@ use Gtk2;
                 return if ! $self->getDialog('ImportFields')->show;
                 $info = $self->getDialog('ImportFields')->info;
             }
+            # Set the information (2nd parameter set to 0 means no item creation).
             $self->addItem($info, 0);
         }
     }
