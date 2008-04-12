@@ -5,10 +5,6 @@
 Hello,
 
 Version XXX of GCstar has been delivered. You can find below modifications included.
-Task and bugs number refer to items on Gna! project page
-( https://gna.org/projects/gcstar/ )
-
-CHANGELOG.en
 
 Last version can be downloaded from this page:
 
@@ -16,7 +12,11 @@ Last version can be downloaded from this page:
 
 Installation instructions are available here:
 
-	http://www.gcstar.org/install.en.php
+	http://wiki.gcstar.org/en/install
+
+Changes:
+
+CHANGELOG.en
 
 
 GCstar development team.
@@ -27,11 +27,6 @@ Bonjour,
 
 La version XXX de GCstar vient d'être créée. Ci-dessous se trouvent les
 modifications qu'elle contient.
-Les numéros de tâche et d'anomalies correspondent à ceux présents
-sur la page du projet sur Gna!
-( https://gna.org/projects/gcstar/ )
-
-CHANGELOG.fr
 
 Vous pouvez télécharger la dernière version depuis cette page :
 
@@ -39,8 +34,11 @@ Vous pouvez télécharger la dernière version depuis cette page :
 
 Des instructions d'installation se trouvent ici :
 
-	http://www.gcstar.org/install.fr.php
+	http://wiki.gcstar.org/fr/install
+
+Changements :
+
+CHANGELOG.fr
 
 
 L'équipe de développement de GCstar.
-

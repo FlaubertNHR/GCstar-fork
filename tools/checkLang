@@ -2,7 +2,7 @@
 
 use strict;
 
-use constant GCSTAR_LIB_ROOT => './lib/gcstar/';
+use constant GCSTAR_LIB_ROOT => './gcstar/lib/gcstar/';
 
 use lib GCSTAR_LIB_ROOT;
 use GCLang;
