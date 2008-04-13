@@ -10,6 +10,7 @@
 	* Nouvelles traductions
 		- Traduction ukrainienne ajoutée grâce à Ailandar.
 		- Traduction hongroise ajoutée grâce à Takács László Krisztián.
+		- Traduction grecque ajoutée grâce à .
 
 	* Améliorations de la barre d'outils
 		- L'utilisateur peut choisir quels boutons sont affichés et dans quel
@@ -50,6 +51,7 @@
 		- Un clic droit sur une image donne la possibilité de l'ouvrir avec un
 		  éditeur d'image. Si Gnome2::VFS est présent, la liste est remplie
 		  les applications installées qui sont associées aux images.
+		- Les notes sont affichées graphiquement, avec un système d'étoiles.
 		- Le bouton lié à la page web affiche le nom du module utilisé pour
 		  récupérer les informations.
 
@@ -64,6 +66,9 @@
 		- Les modèles par défaut pour l'export HTML sont disponibles même si
 		  des spécifiques sont définis.
 		- Un jeu de caractères peut être indiqué pour l'exportation CSV.
+
+	* Changements dans les collections par défaut
+		- Nouveau champ 'Origine' pour les collections musicales.
 
 	* Autres améliorations
 		- Lors de l'ouverture d'une collection créée avec une version plus
@@ -99,6 +104,7 @@
 			Tous les modules Amazon
 			CulturaliaNet (Films - ES)
 			IMDb (Films - EN)
+			JeuxVideo.fr (Jeux Vidéos - FR)
 			OFDb (Films - DE)
 
 -------------------------------------------------------------------
