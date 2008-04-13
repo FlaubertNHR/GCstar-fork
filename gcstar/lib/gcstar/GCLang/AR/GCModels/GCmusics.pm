@@ -55,6 +55,7 @@
         Running => 'وقت التشغيل',
         Release => 'تاريخ الإصدار',
         Genre => 'النوع',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'قائمة المسارات',

@@ -49,6 +49,7 @@
         Running => 'Łączny czas',
         Release => 'Data wydania',
         Genre => 'Gatunek',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Lista utworów',

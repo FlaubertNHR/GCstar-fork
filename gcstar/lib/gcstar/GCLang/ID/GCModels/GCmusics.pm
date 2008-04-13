@@ -43,6 +43,7 @@
         Running => 'Durasi',
         Release => 'Tanggal rilis',
         Genre => 'Genre',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Daftar track',

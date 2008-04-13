@@ -43,6 +43,7 @@
         Running => 'Время звучания',
         Release => 'Дата выпуска',
         Genre => 'Жанр',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Список композиций',

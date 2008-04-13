@@ -43,6 +43,7 @@
         Running => 'Speltid',
         Release => 'Releasedatum',
         Genre => 'Genre',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Låtlista',

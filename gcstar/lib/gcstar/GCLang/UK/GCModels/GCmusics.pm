@@ -43,6 +43,7 @@
         Running => 'Час виконання',
         Release => 'Дата випуску',
         Genre => 'Жанр',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Список доріжок',

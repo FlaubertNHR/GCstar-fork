@@ -43,6 +43,7 @@
         Running => 'Tempo de execução',
         Release => 'Data de lançamento',
         Genre => 'Gênero',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Faixas',

@@ -48,6 +48,7 @@
         Running => 'Délka',
         Release => 'Datum vydání',
         Genre => 'Žánr',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Seznam skladeb',

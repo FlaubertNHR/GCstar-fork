@@ -43,6 +43,7 @@
         Running => 'Durată',
         Release => 'Dată lansare',
         Genre => 'Gen',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Listă piese',

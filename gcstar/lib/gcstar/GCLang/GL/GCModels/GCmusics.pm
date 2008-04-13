@@ -45,6 +45,7 @@
         Running => 'Duración',
         Release => 'Data de lanzamento',
         Genre => 'Xénero',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Lista de pistas',

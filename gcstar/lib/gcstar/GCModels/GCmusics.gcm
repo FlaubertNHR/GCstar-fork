@@ -58,7 +58,8 @@ name="GCmusics">
 		<field value="cover" default="view" group="main" init="" label="Cover" type="image" imported="true"/>
 		<field value="artist" group="main" init="" label="Artist" type="short text" imported="true" />
 		<field value="format" group="main" init="" label="Format" type="history text" />
-		<field value="running" group="main" init="0" label="Running" type="short text" imported="true" />
+        <field value="origin" group="main" init="" label="Origin" type="history text" />
+        <field value="running" group="main" init="0" label="Running" type="short text" imported="true" />
 		<field value="release" group="main" init="" label="Release" type="date" imported="true" />
 		<field value="label" group="main" init="" label="Label" type="history text" imported="true"/>
 		<field value="genre" group="main" history="true" init="" label="Genre" type="single list" imported="true" />
@@ -96,7 +97,7 @@ name="GCmusics">
 				<item expand="true" title="Main" type="tab" value="bla">
 					<item type="line">
 						<item for="cover" height="150" type="value" width="150" />
-						<item cols="2" rows="5" type="frame">
+						<item cols="2" rows="6" type="frame">
 							<item col="0" row="0" for="artist" type="label" />
 							<item col="1" row="0" expand="true" for="artist" type="value" />
 							<item col="0" row="1" for="running" type="label" />
@@ -107,6 +108,8 @@ name="GCmusics">
 							<item col="1" row="3" expand="true" for="label" type="value" />
 							<item col="0" row="4" for="format" type="label" />
 							<item col="1" row="4" expand="true" for="format" type="value" />
+                            <item col="0" row="5" for="origin" type="label" />
+                            <item col="1" row="5" expand="true" for="origin" type="value" />
 						</item>
 					</item>
 					<item collapsed="%genre%" title="Genre" type="expander">
@@ -180,7 +183,7 @@ name="GCmusics">
 					<item for="cover" type="value" width="200" height="200" />
 				</item>
 				<item expand="true" type="box">
-					<item cols="2" rows="4" expand="true" type="table">
+					<item cols="2" rows="5" expand="true" type="table">
 						<item col="0" row="0" for="running" type="label" />
 						<item col="1" row="0" colspan="1" expand="true" for="running" type="value" />
 						<item col="0" row="1" for="release" type="label" />
@@ -189,6 +192,8 @@ name="GCmusics">
 						<item col="1" row="2" colspan="1" expand="true" for="label" type="value" flat="true"/>
 						<item col="0" row="3" for="location" type="label" />
 						<item col="1" row="3" colspan="1" expand="true" for="location" type="value" flat="true"/>
+						<item col="0" row="4" for="origin" type="label" />
+						<item col="1" row="4" colspan="1" expand="true" for="origin" type="value"/>
 					</item>
 				</item>
 			</item>

@@ -50,6 +50,7 @@
         Running => 'Durata',
         Release => 'Data pubblicazione',
         Genre => 'Genere',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Lista tracce',

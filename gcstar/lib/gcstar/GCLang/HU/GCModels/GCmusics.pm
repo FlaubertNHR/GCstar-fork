@@ -45,6 +45,7 @@
         Running => 'Hossz',
         Release => 'Kiadás dátuma',
         Genre => 'Jellemzők',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Track lista',

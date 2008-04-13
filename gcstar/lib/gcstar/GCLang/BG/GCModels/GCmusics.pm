@@ -43,6 +43,7 @@
         Running => 'Running time',
         Release => 'Release date',
         Genre => 'Genre',
+        Origin => 'Origin',
 
 #For tracks list
         Tracks => 'Tracks list',
