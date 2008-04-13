@@ -51,7 +51,7 @@
         Case => 'Boîte',
         Manual => 'Notice',
         Completion => 'Avancement (%)',
-        Executable => 'Executable',
+        Executable => 'Exécutable',
         Description => 'Description',
         Codes => 'Codes',
         Code => 'Code',

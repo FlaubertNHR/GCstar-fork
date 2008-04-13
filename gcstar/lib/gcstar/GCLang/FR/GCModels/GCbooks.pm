@@ -60,8 +60,8 @@
         General => 'Fiche',
         Details => 'Détails',
 
-        ReadNo => 'Not read',
-        ReadYes => 'Read',
+        ReadNo => 'Non lu',
+        ReadYes => 'Lu',
      );
 }
 
