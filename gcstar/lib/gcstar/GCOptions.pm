@@ -1681,22 +1681,22 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         $self->{programs} = ['browser', 'player', 'audio', 'imageEditor'];
 
-        my $tablePath = new Gtk2::Table(scalar @{$self->{programs}} + 1, 2);
+        my $tablePath = new Gtk2::Table(scalar @{$self->{programs}} + 1, 4);
         $tablePath->set_row_spacings($GCUtils::halfMargin);
         $tablePath->set_col_spacings($GCUtils::margin);
         $tablePath->set_border_width($GCUtils::margin);
 
-        $self->{labelPrograms} = new GCLabel($parent->{lang}->{OptionsPrograms});
-        $tablePath->attach($self->{labelPrograms}, 0, 2, 0, 1, 'fill', 'fill', 0, 0);
+        $self->{labelPrograms} = new GCHeaderLabel($parent->{lang}->{OptionsPrograms});
+        $tablePath->attach($self->{labelPrograms}, 0, 4, 0, 1, 'fill', 'fill', 0, $GCUtils::halfMargin);
 
         my $line = 1;
         foreach my $program(@{$self->{programs}})
         {
             my $label = new GCLabel($parent->{lang}->{'Options'.ucfirst($program)});
-            $tablePath->attach($label, 0, 1, $line, $line + 1, 'fill', 'fill', 0, 0);
+            $tablePath->attach($label, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
             $self->{paths}->{$program} = new GCFile($parent, $parent->{lang}->{OptionsProgramTitle});
             $self->{paths}->{$program}->setWidth(40);
-            $tablePath->attach($self->{paths}->{$program}, 1, 2, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
+            $tablePath->attach($self->{paths}->{$program}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
             $line++;
         }
 
