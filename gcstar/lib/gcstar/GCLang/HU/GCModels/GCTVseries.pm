@@ -47,16 +47,16 @@
         Time => 'Ep. Length',
         Country => 'Country',
         Director => 'Director',
-	Producer => 'Producer',
-	Music => 'Music',
+        Producer => 'Producer',
+        Music => 'Music',
         MinimumAge => 'Minimum age',
-	Music => 'Music',
+        Music => 'Music',
         Image => 'Picture',
         Genre => 'Genre',
 
         Actors => 'Cast',
         Actor => 'Actor',
-	Role => 'Role',
+        Role => 'Role',
         Synopsis => 'Synopsis',
 
         Episodes => 'Episodes',
@@ -64,8 +64,7 @@
         Audio => 'Audio',
         Subtitles => 'Subtitles',
         Trailer => 'Video file',
-	Format => 'Format',
-	Location => 'Location',
+        Format => 'Format',
         Comment => 'Comments',
         Url => 'Web page',
 
