@@ -144,7 +144,7 @@ sub checkLangs
     my @langsToCheck = @_;
 
     my $ref = 'EN';
-    my $otherRef = 'FR';
+    #my $otherRef = 'FR';
     
     loadLangs;
     loadPluginsLangs;
@@ -163,10 +163,10 @@ sub checkLangs
             }
             else
             {
-                next if $langName eq $otherRef;
+                #next if $langName eq $otherRef;
                 push @{$results{$langName}{warning}}, $_
                     if ($langs{$langName}->{$_} eq $langs{$ref}->{$_})
-                    || ($langs{$langName}->{$_} eq $langs{$otherRef}->{$_});
+                #    || ($langs{$langName}->{$_} eq $langs{$otherRef}->{$_});
             }
         }
     }
