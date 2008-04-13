@@ -436,7 +436,6 @@ hali83@cec.sy',
 
         'PanelSearchButton' => 'جلب المعلومات',
         'PanelSearchTip' => 'البحث بالإنترنت عن المعلومات التي تحمل هذا الإسم',
-        'PanelWebButtonTip' => 'Visit website the information were fetched from',
         'PanelImageTipOpen' => 'إنقر على الصورة من أجل تحديد واحدة أخرى ',
         'PanelImageTipView' => ' إنقر على الصورة من أجل مشاهدة القياس الأصلي',
         'PanelImageTipMenu' => ' إنقر على الزر الأيمن للفأرة من أجل مزيد من الخيارات',

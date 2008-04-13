@@ -416,7 +416,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Получить информацию',
         'PanelSearchTip' => 'Искать в Инетрнет информацию по этому заголовку',
-        'PanelWebButtonTip' => 'Visit website the information were fetched from',
         'PanelImageTipOpen' => 'Щёлкните на картинке для выбора другой.',
         'PanelImageTipView' => 'Нажмите на картинке для просмотра её в оригинальном размере.',
         'PanelImageTipMenu' => ' Правый щелчок - еще опции',

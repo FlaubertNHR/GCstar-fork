@@ -422,7 +422,6 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
 
         'PanelSearchButton' => 'Recupera informazioni',
         'PanelSearchTip' => 'Cerca informazioni secondo il titolo dell\'articolo inserito',
-        'PanelWebButtonTip' => 'Visit website the information were fetched from',
         'PanelImageTipOpen' => 'Clicca sull\'immagine per sceglierne un\'altra.',
         'PanelImageTipView' => 'Clicca sull\'immagine per visualizzare in grandezza naturale.',
         'PanelImageTipMenu' => 'Clicca tasto destro per piu\' opzioni.',

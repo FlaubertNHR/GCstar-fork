@@ -421,7 +421,6 @@ http://le-spektre.org\'a aittir.',
 
         'PanelSearchButton' => 'Bilgi Al',
         'PanelSearchTip' => 'Bu film için internetten bilgi al',
-        'PanelWebButtonTip' => 'Visit website the information were fetched from',
         'PanelImageTipOpen' => 'Başka bir kapak resmi seçmek için tıklayınız.',
         'PanelImageTipView' => 'Click on the picture to view it in real size.',
         'PanelImageTipMenu' => ' Daha fazla seçenek için sağ tıklayınız.',

@@ -417,7 +417,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Internetes keresés',
         'PanelSearchTip' => 'Keresés az interneten erre a névre',
-        'PanelWebButtonTip' => 'Visit website the information were fetched from',
         'PanelImageTipOpen' => 'Kattins a képre a változtatáshoz.',
         'PanelImageTipView' => 'Eredeti mérethez kattints a képre.',
         'PanelImageTipMenu' => ' Jobb klikk a további beállításokhoz.',

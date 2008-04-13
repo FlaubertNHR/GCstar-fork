@@ -1339,7 +1339,7 @@ use strict;
             {
                 $widget = new GCUrlButton($self->{model}->getDisplayedText($info->{label}),
                                           $self->{parent});
-                $info->{tip} = $self->{lang}->{PanelWebButtonTip}
+                $info->{tip} = $self->{lang}->{PanelWebTip}
                     if $info->{value} eq $self->{model}->{commonFields}->{url};
             }
             else

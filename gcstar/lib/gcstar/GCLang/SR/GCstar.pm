@@ -413,7 +413,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Prikupi informacije',
         'PanelSearchTip' => 'Pretraži internet za informacije o ovom filmu',
-        'PanelWebButtonTip' => 'Visit website the information were fetched from',
         'PanelImageTipOpen' => 'Klikni na sliku da odabereš neku drugu.',
         'PanelImageTipView' => 'Click on the picture to view it in real size.',
         'PanelImageTipMenu' => ' Desni klik za više opcija.',

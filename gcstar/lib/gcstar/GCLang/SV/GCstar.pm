@@ -414,7 +414,6 @@ http://le-spektre.org',
 
         'PanelSearchButton' => 'Hämta Information',
         'PanelSearchTip' => 'Sök webben för information om detta namn',
-        'PanelWebButtonTip' => 'Visit website the information were fetched from',
         'PanelImageTipOpen' => 'Klicka på bilden för att välja en annan.',
         'PanelImageTipView' => 'Klicka på bilden för att visa den i dess riktiga storlek.',
         'PanelImageTipMenu' => ' Högerklicka för ytterligare alternativ.',
