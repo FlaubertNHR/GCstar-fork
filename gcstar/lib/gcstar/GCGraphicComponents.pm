@@ -2371,7 +2371,7 @@ BEGIN {
         {
             if ($i == $self->{separatorPosition})
             {
-                $model->set($model->append, 0 => 'GCSSeparator', 1 => '');
+                $model->set($model->append, 0 => $GCMenuList::separatorValue, 1 => '');
                 $i++;
             }
             $model->set($model->append,
@@ -3201,7 +3201,15 @@ BEGIN {
 
         $self->{default} = 0;
         $self->set_focus_on_click(1);
-        
+		# Select the 1st one under a parent if it has been selected
+        $self->signal_connect('changed' => sub {
+            my $value = ($self->{model}->get($self->get_active_iter))[0];
+            if (!defined $value)
+            {
+                my $iter = $self->get_active_iter;
+                $self->set_active_iter($self->{model}->iter_nth_child($iter, 0));
+            }
+        });
         
         $self->setModel($model) if $model;
         return $self;
@@ -3261,6 +3269,10 @@ BEGIN {
             }
         }
      }
+    sub activateStateTracking
+    {
+        my $self = shift;
+    }
 }
 
 {
