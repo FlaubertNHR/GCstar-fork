@@ -949,7 +949,7 @@ $hasAboutDialog = 0 if $@;
             my $label = ($self->{withPixbuf} ? $_->[1] : $_);
             delete $tmpMap{$label} if !$self->{permanent}->{$label};
         }
-        my @tmpArray = sort keys %tmpMap;
+        my @tmpArray = sort {$self->compareItems($a, $b)} keys %tmpMap;
         if ($self->{withPixbuf})
         {
             my @unusedArray = map {$tmpMap{$_}} @tmpArray;
@@ -986,7 +986,8 @@ $hasAboutDialog = 0 if $@;
     sub fillList
     {
         my $self = shift;
-        my @array = grep !$self->{permanent}->{$_}, sort @{$self->getInitData};
+        my @array = grep !$self->{permanent}->{$_},
+                         sort {$self->compareItems($a, $b)} @{$self->getInitData};
         $self->setListData(\@array);
     }
 
@@ -1225,6 +1226,22 @@ $hasAboutDialog = 0 if $@;
         $fileDialog->destroy;
     }
 
+    sub compareItems
+    {
+        my ($self, $item1, $item2) = @_;
+        use locale;
+        my @values1 = split $self->{separator}, $item1;
+        my @values2 = split $self->{separator}, $item2;
+        if ($values1[0] eq $values2[0])
+        {
+            return $values1[1] cmp $values2[1];
+        }
+        else
+        {
+            return $self->{groupsOrder}->{$values1[0]} <=> $self->{groupsOrder}->{$values2[0]};
+        }
+    }
+
     sub new
     {
         my ($proto, $parent, $title, $preList, $isIdList, $ignoreField) = @_;
@@ -1275,19 +1292,26 @@ $hasAboutDialog = 0 if $@;
         $self->{vboxRight}->pack_start($saveButton, 0, 0, $GCUtils::halfMargin);
         
         $self->{fieldNameToId} = {};
+        $self->{groupsOrder} = {};
 
         my $model = $self->{parent}->{parent}->{model};
         if ($model)
         {
             my $groups = $model->getGroups;
+            $self->{separator} = $model->getDisplayedText('Separator');
             while (my ($key, $value) = each %{$model->{fieldsInfo}})
             {
                 next if !$value->{displayed};
                 my $displayed = $groups->{$value->{group}}->{displayed}
-                              . $model->getDisplayedText('Separator')
+                              . $self->{separator}
                               . $value->{displayed};
                 $self->{fieldNameToId}->{$displayed} = $key;
                 $self->{fieldIdToName}->{$key} = $displayed;
+            }
+            my $order = 0;
+            foreach (@{$model->{groups}})
+            {
+                $self->{groupsOrder}->{$groups->{$_->{id}}->{displayed}} = $order++;
             }
             $self->{model} = $model;
         }
