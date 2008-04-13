@@ -259,6 +259,14 @@ use GCExportImport;
                     return $val1 <=> $val2;
                 } @tmpArray;
             }
+            elsif ($self->{model}->{fieldsInfo}->{$sorter}->{type} eq 'date')
+            {
+                @tmpArray = sort {
+                    my $val1 = GCPreProcess::reverseDate($a->{$sorter});
+                    my $val2 = GCPreProcess::reverseDate($b->{$sorter});
+                    return $val1 <=> $val2;
+                } @tmpArray;
+            }
             else
             {
                 @tmpArray = sort {
