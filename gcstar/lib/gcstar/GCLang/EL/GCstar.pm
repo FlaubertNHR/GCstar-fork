@@ -1,0 +1,584 @@
+{
+    package GCLang::EL;
+
+    use utf8;
+###################################################
+#
+#  Copyright 2005-2007 Tian
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+    
+    use strict;
+    use base 'Exporter';
+
+    our @EXPORT = qw(%lang);
+
+    our %lang = (
+
+        'LangName' => 'Ελληνικά',
+        
+        'Separator' => ': ',
+        
+        'Warning' => '<b>Προσοχή</b>:
+        
+Οι πληροφορίες που ανακτώνται από τις ιστοσελίδες (μέσω των 
+search plugins) προορίζονται για <b>προσωπική χρήση μόνο</b>.
+	
+Οποιαδήποτε αναδιανομή απαγορεύεται <b>ρητά χωρίς την άδεια</b> 
+των ιστοσελίδων.
+
+Για να προσδιορίσετε από ποιο site προέρχονται οι πληροφορίες, μπορείτε 
+να χρησιμοποιήσετε το κουμπί κάτω από το σημείο <b>λεπτομέρειες</b>.',
+        
+        'AllItemsFiltered' => 'Δεν βρέθηκαν αποτελέσματα σύμφωνα με τα κριτήρια αναζήτησης',
+        
+#Installation
+        'InstallDirInfo' => 'Εγκατάσταση σε ',
+        'InstallMandatory' => 'Υποχρεωτικά στοιχεία',
+        'InstallOptional' => 'Προαιρετικά στοιχεία',
+        'InstallErrorMissing' => 'Σφάλμα : Τα ακόλουθα στοιχεία Perl πρέπει να εγκατασταθούν: ',
+        'InstallPrompt' => 'Βασικός κατάλογος για την εγκατάσταση [/usr/local]: ',
+        'InstallEnd' => 'Η εγκατάσταση ολοκληρώθηκε',
+        'InstallNoError' => 'Κανένα σφάλμα',
+        'InstallLaunch' => 'Για να χρησιμοποιήσετε την εφαρμογή, εκκινήστε ',
+        'InstallDirectory' => 'Βασικός κατάλογος',
+        'InstallTitle' => 'Εγκατάσταση GCstar',
+        'InstallDependencies' => 'Εξαρτήσεις',
+        'InstallPath' => 'Διαδρομή',
+        'InstallOptions' => 'Ιδιότητες',
+        'InstallSelectDirectory' => 'Επιλέξτε τον βασικό κατάλογο που θα γίνει η εγκατάσταση',
+        'InstallWithClean' => 'Διαγραφή των αρχείων που βρίσκονται στον κατάλογο της εγκατάστασης',
+        'InstallWithMenu' => 'Προσθήκη του GCstar στο μενού Εφαρμογές',
+        'InstallNoPermission' => 'Σφάλμα: Δεν έχετε δικαιώματα εγγραφής στον επιλεγμένο κατάλογο',
+        'InstallMissingMandatory' => 'Λείπουν υποχρεωτικές εξαρτήσεις. Θα πρέπει να τις προσθέσετε ώστε να εγκαταστήσετε το GCstar στο σύστημά σας.',
+        'InstallMissingOptional' => 'Λείπουν οι παρακάτω προαιρετικές εξαρτήσεις. Το GCstar θα συνεχίσει την εγκατάσταση αλλά ίσως κάποιες από τις λειτουργίες δεν θα είναι διαθέσιμες',
+        'InstallMissingNone' => 'Δεν λείπει καμία από τις εξαρτήσεις. Μπορείτε να συνεχίσετε κανονικά την εγκατάσταση του GCstar.',
+        'InstallOK' => 'OK',
+        'InstallMissing' => 'Λείπει',
+        'InstallMissingFor' => 'Λείπει για',
+        'InstallCleanDirectory' => 'Αφαίρεση των αρχείων του GCstar από τον κατάλογο: ',
+        'InstallCopyDirectory' => 'Αντιγραφή αρχείων στον κατάλογο: ',
+        'InstallCopyDesktop' => 'Αντιγραφή του εικονιδίου εκκίνησης της εφαρμογής (.desktop) στο: ',
+
+#Update
+        'UpdateUseProxy' => 'Χρήση proxy (πατήστε απλά enter αν δεν έχετε ορίσει κάποιον): ',
+        'UpdateNoPermission' => 'Δεν έχετε δικαιώματα εγγραφής στον κατάλογο: ',
+        'UpdateNone' => 'Δεν βρέθηκαν νέες ενημερώσεις',
+        'UpdateFileNotFound' => 'Το αρχείο δεν βρέθηκε',
+
+#Splash
+        'SplashInit' => 'Αρχικοποίηση',
+        'SplashLoad' => 'Φόρτωση συλλογής',
+        'SplashDisplay' => 'Εμφάνιση συλλογής',
+        'SplashSort' => 'Ταξινόμηση συλλογής',
+        'SplashDone' => 'Έτοιμο',
+
+#Import from GCfilms
+        'GCfilmsImportQuestion' => 'Φαίνεται ότι έχετε χρησιμοποιήσει στο παρελθόν GCfilms. Τι θέλετε να κάνετε εισαγωγή από το GCfilms στο GCstar (αυτό δεν θα έχει καμία επίδραση στο GCfilms εάν συνεχίζετε την χρήση του)?',
+        'GCfilmsImportOptions' => 'Ρυθμίσεις',
+        'GCfilmsImportData' => 'Λίστα ταινιών',
+
+#Menus
+        'MenuFile' => '_Αρχείο',
+            'MenuNewList' => '_Νέα συλλογή',
+            'MenuHistory' => 'Αν_οιγμένα πρόσφατα',
+            'MenuLend' => 'Ε_μφάνιση διανεισμένων στοιχείων',
+            'MenuImport' => 'Ει_σαγωγή',	
+            'MenuExport' => 'Εξα_γωγή',
+    
+        'MenuEdit'  => '_Επεξεργασία',
+            'MenuDuplicate' => '_Δημιουργία διπλότυπου',
+            'MenuEditDeleteCurrent' => '_Αφαίρεση στοιχείου',
+            'MenuEditFields' => 'Α_ντικατάσταση πεδίων',
+            'MenuEditLockItems' => '_Κλείδωμα Συλλογής',
+    
+        'MenuDisplay' => 'Φίλτρα',
+            'MenuSavedSearches' => 'Saved searches',
+                'MenuSavedSearchesSave' => 'Save current search',
+                'MenuSavedSearchesEdit' => 'Modify saved searches',
+            'MenuAdvancedSearch' => 'Ε_ξελιγμένη αναζήτηση',
+            'MenuViewAllItems' => 'Εμφάνιση _Όλων ',
+            'MenuNoFilter' => '_Όλα',
+    
+        'MenuConfiguration' => '_Ρυθμίσεις',
+            'MenuDisplayOptions' => '_Εμφάνιση Πληροφοριών',
+            'MenuBorrowers' => '_Δανειολήπτες',
+            'MenuToolbarConfiguration' => '_Toolbar Controls',
+            'MenuGenresConversion' => '_Μετατροπή είδους',
+        
+        'MenuBookmarks' => 'Οι _Συλλογές μου',
+            'MenuBookmarksAdd' => '_Προσθηκη της συλλογής',
+            'MenuBookmarksEdit' => '_Επεξεργασία αποθηκευμένων συλλογών',
+
+        'MenuHelp' => '_Βοήθεια',
+            'MenuHelpContent' => '_Περιεχόμενα',
+            'MenuAllPlugins' => 'Εμφάνιση _plugins',
+            'MenuBugReport' => 'Αναφορά _bug',
+            'MenuAbout' => '_Σχετικά με το GCstar',
+    
+        'MenuNewWindow' => 'Εμφάνιση στοιχείων σε _Νέο Παράθυρο',
+        
+        'ContextExpandAll' => 'Επέκταση όλων',
+        'ContextCollapseAll' => 'Σύμπτυξη όλων',
+        'ContextChooseImage' => 'Choose _Image',
+        'ContextOpenWith' => 'Open Wit_h',
+        'ContextImageEditor' => 'Image Editor',
+        
+        'DialogEnterNumber' => 'Παρακαλώ εισάγετε τιμή',
+
+        'RemoveConfirm' => 'Θέλετε πραγματικά να διαγραφεί το στοιχείο;',
+        'DefaultNewItem' => 'Νέο στοιχείο',
+        'NewItemTooltip' => 'Προσθήκη νέου στοιχείου',
+        'NoItemFound' => 'Δεν βρέθηκαν αποτελέσματα. Αναζήτηση σε άλλη ιστοσελίδα;',
+        'OpenList' => 'Παρακαλώ επιλέξτε συλλογή',
+        'SaveList' => 'Παρακαλώ επιλέξτε που να γίνει η αποθήκευση της συλλογής',
+        'SaveListTooltip' => 'Αποθήκευση της συλλογής',
+        'SaveCurrentList' => 'Πρώτα επιλέξτε που θα γίνει η αποθήκευση της συλλογής',
+        'SaveUnsavedChanges' => 'Υπάρχουν νέες εγγραφές στην συλλογή σας. Θέλετε να τις αποθηκεύσετε;',
+        'SaveDontSave' => 'Να μην αποθηκευθούν',
+        'PreferencesTooltip' => 'Ρύθμιση προτιμήσεων',
+        'ViewTooltip' => 'Τρόπος εμφάνισης της συλλογής',
+        'PlayTooltip' => 'Σχετικό Video',
+
+        'StatusSave' => 'Αποθήκευση...',
+        'StatusLoad' => 'Φόρτωση...',
+        'StatusSearch' => 'Αναζήτηση σε εξέλιξη...',
+        'StatusGetInfo' => 'Λήψη στοιχείων...',
+        'StatusGetImage' => 'Λήψη εικόνας...',
+                
+        'SaveError' => 'Δεν μπορεί να γίνει η αποθήκευση της συλλογής. Παρακαλώ ελέγξτε τα δικαιώματα εγγραφής και τον ελεύθερο χώρο στον δίσκο.',
+        'OpenError' => 'Αδύνατο το άνοιγμα της συλλογής. Παρακαλώ ελέγξτε τα διακιώματα πρόσβασης.',
+		'OpenFormatError' => 'Αδυνατο το άνοιγμα της συλλογής. Ο τύπος του αρχείου δεν είναι κατάλληλος.',
+        'OpenVersionWarning' => 'Collection was created with a more recent version of GCstar. If you save it, you may loose some data.',
+        'OpenVersionQuestion' => 'Do you still want to continue?',
+        'ImageError' => 'Ο επιλεγμένος κατάλογος για την αποθήκευση των εικόνων δεν ειναι σωστος. Παρακαλώ επιλέξτε εναν άλλον.',
+        'OptionsCreationError'=> 'Αδύνατη η δημιουργία του αρχείου ιδιοτήτων: ',
+        'OptionsOpenError'=> 'Αδύνατο το άνοιγμα του αρχείου ιδιοτήτων: ',
+        'OptionsSaveError'=> 'Αδύνατη η αποθήκευση του αρχείου ιδιοτήτων: ',
+        'ErrorModelNotFound' => 'Model not found: ',
+        'ErrorModelUserDir' => 'User defined models are in: ',
+        
+        'RandomTooltip' => 'Τι θα δω απόψε; ',
+        'RandomError'=> 'Δεν υπάρχει επιλέξιμο στοιχείο',
+        'RandomEnd'=> 'Δεν υπάρχουν άλλα στοιχεία',
+        'RandomNextTip'=> 'Επόμενη πρόταση',
+        'RandomOkTip'=> 'Αποδοχή αυτού του στοιχείου',
+        
+        'AboutTitle' => 'Σχετικά με το GCstar',
+        'AboutDesc' => 'Διαχείριση προσωπικών συλλογών',
+        'AboutVersion' => 'Έκδοση',
+        'AboutTeam' => 'Ομάδα',
+        'AboutWho' => 'Christian Jodar (Tian): Υπεύθυνος του project, Προγραμματιστής
+Adolfo González: Προγραμματιστής
+Nyall Dawson (Zombiepig): Προγραμματιστής',
+        'AboutLicense' => 'Διανέμεται με την άδεια χρήσης GNU GPL
+Logos Copyright le Spektre
+http://le-spektre.org',
+        'AboutTranslation' => 'Γλενταδάκης Δημήτρης dglent@gmail.com',
+        'AboutDesign' => 'Logo and webdesign by le Spektre',
+
+        'ToolbarRandom' => 'Απόψε',
+
+        'UnsavedCollection' => 'Unsaved Collection',
+        'ModelsSelect' => 'Επιλέξτε τον τύπο της συλλογής',
+        'ModelsPersonal' => 'Προσωπικοί τύποι',
+        'ModelsDefault' => 'Προεπιλεγμένοι τύποι',
+        'ModelsList' => 'Ορισμός συλλογής',
+        'ModelSettings' => 'Ρυθμίσεις της συλλογής',
+        'ModelNewType' => 'Νέος τύπος συλλογής',
+        'ModelName' => 'Όνομα του τύπου συλλογής:',
+		'ModelFields' => 'Πεδία',
+		'ModelOptions'	=> 'Ιδιότητες',
+		'ModelFilters'	=> 'Φίλτρα',
+        'ModelNewField' => 'Νέο πεδίο',
+        'ModelFieldInformation' => 'Πληροφορίες',
+        'ModelFieldName' => 'Όνομα:',
+        'ModelFieldType' => 'Τύπος:',
+        'ModelFieldGroup' => 'Ομάδα:',
+        'ModelFieldValues' => 'Τιμές',
+        'ModelFieldInit' => 'Προεπιλογή :',
+        'ModelFieldMin' => 'Ελάχιστο :',
+        'ModelFieldMax' => 'Μέγιστο :',
+        'ModelFieldList' => 'Λίστα τιμών :',
+        'ModelFieldListLegend' => '<i>Διαχωρισμός με κόμμα</i>',
+        'ModelFieldDisplayAs' => 'Display as:',
+        'ModelFieldDisplayAsText' => 'Text',
+        'ModelFieldDisplayAsGraphical' => 'Rating Control',
+        'ModelFieldTypeShortText' => 'Σύντομο κείμενο',
+        'ModelFieldTypeLongText' => 'Μακρύ κείμενο',
+        'ModelFieldTypeYesNo' => 'Ναι/Όχι',
+        'ModelFieldTypeNumber' => 'Αριθμός',
+        'ModelFieldTypeDate' => 'Ημερομηνία',
+        'ModelFieldTypeOptions' => 'Λίστα προεπιλεγμένων τιμών',
+        'ModelFieldTypeImage' => 'Εικόνα',
+        'ModelFieldTypeSingleList' => 'Απλή λίστα',
+        'ModelFieldTypeFile' => 'Αρχείο',
+        'ModelFieldTypeFormatted' => 'Εξαρτάται από άλλα πεδία',
+        'ModelFieldParameters' => 'Παράμετροι',
+        'ModelFieldHasHistory' => 'Κρατείστε ιστορικό',
+        'ModelFieldFlat' => 'Εμφάμιση σε μία σειρά',
+        'ModelFieldStep' => 'Τιμή αξησης:',
+        'ModelFieldFileFormat' => 'Τύπος αρχείου:',
+        'ModelFieldFileFile' => 'Απλό αρχείο',
+        'ModelFieldFileImage' => 'Εικόνα',
+        'ModelFieldFileVideo' => 'Video',
+        'ModelFieldFileAudio' => 'Ήχος',
+        'ModelFieldFileProgram' => 'Πρόγραμμα',
+        'ModelFieldFileUrl' => 'URL',
+        'ModelOptionsFields' => 'Χρήση των πεδίων',
+        'ModelOptionsFieldsAuto' => 'Αυτόματα',
+        'ModelOptionsFieldsNone' => 'Κανένα',
+        'ModelOptionsFieldsTitle' => 'Ως τίτλος',
+        'ModelOptionsFieldsId' => 'Ως αναγνωριστικό',
+        'ModelOptionsFieldsCover' => 'Ως εξώφυλλο',
+        'ModelOptionsFieldsPlay' => 'Για το κουμπί Αναπαραγωγή',
+        'ModelCollectionSettings' => 'Ρυθμίσεις συλλογής',
+        'ModelCollectionSettingsLending' => 'Στοιχεία που μπορούν να δανειστούν',
+        'ModelCollectionSettingsTagging' => 'Χρήση ως λέξεις κλειδιά',
+        'ModelFilterActivated' => 'Εμφάνιση στο παράθυρο αναζήτησης',
+        'ModelFilterComparison' => 'Σύγκριση',
+        'ModelFilterContain' => 'Περιέχει',
+        'ModelFilterDoesNotContain' => 'Does not contain',
+        'ModelFilterRegexp' => 'Regular expression',
+        'ModelFilterRange' => 'Εύρος',
+        'ModelFilterNumeric' => 'Αριθμητική σύγκριση',
+        'ModelFilterQuick' => 'Δημιουργία γρήγορου φίλτρου',
+        'ModelTooltipName' => 'Χρησιμοποίηση ενός ονόματος το οποίο θα είναι και μοντέλο χρήσης και για άλλες συλλογές. Εάν το αφήσετε κενό, οι ρυθμίσεις θα αποθηκεύονται στην ίδια τη συλλογή',
+        'ModelTooltipLabel' => 'Το όνομα του πεδίου όπως θα εμφανίζεται',
+        'ModelTooltipGroup' => 'Χρησιμεύει στην ομαδοποίηση των πεδίων. Τα πεδία χωρίς ομάδα θα ταξινομούνται στην ομάδα από προεπιλογή',
+        'ModelTooltipHistory' => 'Αν Θα αποθηκεύονται οι προηγούμενες τιμές σε μια λίστα σχετική με το πεδίο',
+        'ModelTooltipFormat' => 'Αυτή η μορφή χρησιμεύει ώστε να οριστεί η ενέργεια πατώντας το κουμπί Αναπαραγωγή',
+        'ModelTooltipLending' => 'Αυτό θα προσθέσει μερικά πεδία για την διαχείριση των δανεισμών',
+        'ModelTooltipTagging' => 'Αυτό θα προσθέσει μερικά πεδία για να διαχειρίζεστε τις λέξεις κλειδιά',
+        'ModelTooltipNumeric' => 'Θα πρέπει οι τιμές να θεωρούνται ως αριθμητικές για τις συγκρίσεις',
+        'ModelTooltipQuick' => 'Αυτό θα προσθέσει ένα υπο-μενού στο μενού Φίλτρα',
+        
+        'ResultsTitle' => 'Επιλέξτε ένα στοιχείο',
+        'ResultsNextTip' => 'Αναζήτηση στο επόμενο site',
+        'ResultsPreview' => 'Προεσκόπηση',
+        'ResultsInfo' => 'Μπορείτε να προσθέσετε περισσότερα στοιχεία στην συλλογή, επιλέγοντας τα στοιχεία κρατώντας πατημένο το πλήκτρο Ctrl ή Shift',
+        
+        'OptionsTitle' => 'Προτιμήσεις',
+        'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
+        'OptionsBrowser' => 'Περιηγητής Ιστιοχώρου',
+        'OptionsPlayer' => 'Αναπαραγωγή Video',
+        'OptionsAudio' => 'Αναπαραγωγή ήχου',
+        'OptionsImageEditor' => 'Image editor',
+        'OptionsImages' => 'Κατάλογος εικόνων',
+        'OptionsUseRelativePaths' => 'Χρήση των σχετικών διαδρομών για τις εικόνες',
+        'OptionsLayout' => 'Τρόπος εμφάνισης (κεντρικό παράθυρο)',
+        'OptionsStatus' => 'Εμφάνιση status bar',
+        'OptionsWarning' => 'Προσοχή: Οι αλλαγές θα πραγματοποιηθούν μετά την επανεκκίνηση της εφαρμογής.',
+        'OptionsRemoveConfirm' => 'Επιβεβαίωση πριν από τη διαγραφή',
+        'OptionsAutoSave' => 'Αυτόματη αποθήκευση της συλλογής',
+        'OptionsAutoLoad' => 'Φόρτωση της προηγούμενης συλλογής κατά την εκκίνηση',
+        'OptionsSplash' => 'Εμφάνιση splash screen',
+        'OptionsTearoffMenus' => 'Enable tear-off menus',
+        'OptionsSpellCheck' => 'Χρήση του ορθογραφικού ελέγχου στα μεγάλα πεδία κειμένου',
+        'OptionsProgramTitle' => 'Επιλέξτε το πρόγραμμα που θα χρησιμοποιείται',
+		'OptionsPlugins' => 'Ιστιοχώρος για αναζήτηση δεδωμένων',
+		'OptionsAskPlugins' => 'Αναζήτηση (Όλα τα sites)',
+		'OptionsPluginsMulti' => 'Πολλαπλά sites',
+		'OptionsPluginsMultiAsk' => 'Αναζήτηση (Μερικά sites)',
+		'OptionsPluginsList' => 'Ορισμός λίστας',
+        'OptionsAskImport' => 'Επιλεξτε τα πεδια για εισαγωγή',
+		'OptionsProxy' => 'Χρήση proxy',
+		'OptionsCookieJar' => 'Χρήση αυτου του αρχείου cookie',
+        'OptionsLang' => 'Γλώσσα',
+        'OptionsMain' => 'Κυρίως',
+        'OptionsPaths' => 'Διαδρομές',
+        'OptionsInternet' => 'Internet',
+        'OptionsConveniences' => 'Επιπρόσθετα',
+        'OptionsDisplay' => 'Εμφάνιση',
+        'OptionsToolbar' => 'Γραμμή εργαλειών',
+        'OptionsToolbars' => {0 => 'Καμία', 1 => 'Μικρή', 2 => 'Μεγάλη', 3 => 'Εργαλεία συστήματος'},
+        'OptionsToolbarPosition' => 'Θέση',
+        'OptionsToolbarPositions' => {0 => 'Επάνω', 1 => 'Κάτω', 2 => 'Αριστερά', 3 => 'Δεξιά'},
+        'OptionsExpandersMode' => 'Υπερβολικά μακρύ επεκτεινόμενο κείμενο',
+        'OptionsExpandersModes' => {'asis' => 'Do nothing', 'cut' => 'Cut', 'wrap' => 'Line wrap'},
+        'OptionsDateFormat' => 'Μορφή Ημερομηνίας',
+        'OptionsDateFormatTooltip' => 'Η μορφή είναι αυτή που χρησιμοποιείται από strftime(3). Η προεπιλογή είναι %d/%m/%Y',
+        'OptionsView' => 'Εμφάνιση λίστας (αριστερή στήλη)',
+        'OptionsViews' => {0 => 'Κείμενο', 1 => 'Εικόνα', 2 => 'Λεπτομερώς'},
+        'OptionsColumns' => 'Κολώνες',
+        'OptionsMailer' => 'Τρόπος αποστολής e-mail',
+        'OptionsSMTP' => 'Server',
+        'OptionsFrom' => 'E-mail αποστολέα',
+        'OptionsTransform' => 'Βάλτε τα άρθρα στο τέλος των τίτλων',
+        'OptionsArticles' => 'Άρθρα (Χωριστά με κόμμα)',
+        'OptionsSearchStop' => 'Επιτρέπεται η διακοπή της αναζήτησης',
+        'OptionsAlwaysOriginal' => 'Χρήση του κυρίως τίτλου αν το πεδίο είναι κενό',
+        'OptionsRestoreAccelerators' => 'Επαναφορά των συντομεύσεων',
+        'OptionsHistory' => 'Μέγεθος ιστορικού',
+        'OptionsClearHistory' => 'Καθάρισμα ιστορικού',
+		'OptionsStyle' => 'Θέμα εμφάνισης',
+        'OptionsDontAsk' => 'Να μην ξαναγίνει η ερώτηση',
+        'OptionsPathProgramsGroup' => 'Εφαρμογές',
+        'OptionsProgramsSystem' => 'Χρήση των προεπιλεγμένων εφαρμογών συστήματος',
+        'OptionsProgramsUser' => 'Χρηση συγκεκριμένων εφαρμογών',
+        'OptionsProgramsSet' => 'Ορισμός των εφαρμογών',
+        'OptionsPathImagesGroup' => 'Εικόνες',
+        'OptionsInternetDataGroup' => 'Εισαγωγή δεδομένων',
+        'OptionsInternetSettingsGroup' => 'Ρυθμίσεις',
+        'OptionsDisplayInformationGroup' => 'Εμφάνιση πληροφοριών',
+        'OptionsDisplayArticlesGroup' => 'Άρθρα',
+        'OptionsImagesDisplayGroup' => 'Εμφάνιση',
+        'OptionsImagesStyleGroup' => 'Μορφή',
+        'OptionsDetailedPreferencesGroup' => 'Προτιμήσεις',
+        'OptionsFeaturesConveniencesGroup' => 'Ευκολίες',
+        'OptionsPicturesFormat' => 'Prefix για τις εικόνες:',
+        'OptionsPicturesFormatInternal' => 'gcstar__',
+        'OptionsPicturesFormatTitle' => 'Τίτλος ή όνομα συσχετισμένου στοιχείου',
+        'OptionsPicturesWorkingDir' => '%WORKING_DIR% ή . θα αντικατασταθεί από τον κατάλογο της συλλογής (μόνο στην αρχή της διαδρομής)',
+        'OptionsPicturesFileBase' => '%FILE_BASE% θα αντικατασταθεί από το όνομα της συλλογής χωρίς suffix (.gcs)',
+        'OptionsPicturesWorkingDirError' => '%WORKING_DIR% μπορεί να χρησιμοποιηθεί μόνο στην αρχή της διαδρομής των εικόνων',
+        'OptionsConfigureMailers' => 'Ρυθμίσεις προγραμμάτων ηλ.ταχυδρομείου',
+
+        'ImagesOptionsButton' => 'Ρυθμίσεις',
+        'ImagesOptionsTitle' => 'Ρυθμίσεις για την λίστα εικόνων',
+        'ImagesOptionsSelectColor' => 'Επιλέξτε χρώμα',
+        'ImagesOptionsUseOverlays' => 'Χρήση εφφέ στις εικόνες',
+        'ImagesOptionsBg' => 'Παρασκήνιο',
+        'ImagesOptionsBgPicture' => 'Χρήση εικόνας παρασκηνίου',
+        'ImagesOptionsFg'=> 'Επιλογή',
+        'ImagesOptionsBgTooltip' => 'Αλλαγή χρώματος παρασκηνίου',
+        'ImagesOptionsFgTooltip'=> 'Αλλαγή χρώματος επιλογής',
+        'ImagesOptionsResizeImgList' => 'Automatically change number of columns',
+        'ImagesOptionsSizeLabel' => 'Μέγεθος',
+        'ImagesOptionsSizeList' => {0 => 'Πολύ μικρό', 1 => 'Μικρό', 2 => 'Μεσαίο', 3 => 'Μεγάλο', 4 => 'Πολύ μεγάλο'},
+        'ImagesOptionsSizeTooltip' => 'Επιλέξτε το μέγεθος της εικόνας',
+		        
+        'DetailedOptionsTitle' => 'Ρυθμίσεις της λίστας',
+        'DetailedOptionsImageSize' => 'Μέγεθος εικόνας',
+        'DetailedOptionsGroupItems' => 'Ομαδοποίηση στοιχείων ανά',
+        'DetailedOptionsSecondarySort' => 'Ταξινόμηση πεδίων(στοιχείων της ανωτέρω ομάδας)',
+		'DetailedOptionsFields' => 'Επιλογή πεδίων για εμφάνιση',
+        'DetailedOptionsGroupedFirst' => 'Ομαδοποίηση αταξινόμητων στοιχείων',
+        'DetailedOptionsAddCount' => 'Προσθήκη του αριθμού των στοιχείων στην κατηγορία',
+
+        'ExtractButton' => 'Πληροφορίες',
+        'ExtractTitle' => 'Πληροφορίες του αρχείου video',
+        'ExtractImport' => 'ΟΚ',
+
+        'FieldsListOpen' => 'Φόρτωση λίστας πεδίων από αρχείο',
+        'FieldsListSave' => 'Αποθήκευση της λίστας πεδίων σε αρχείο',
+        'FieldsListError' => 'Αυτή η λίστα πεδίων δεν μπορεί να χρησιμοποιηθεί με αυτόν τον τύπο συλλογής',
+        'FieldsListIgnore' => '--- Να αγνοηθεί',
+
+        'ExportTitle' => 'Εξαγωγή συλλογής',
+        'ExportFilter' => 'Εξαγωγή μόνο των εμφανιζομένων στοιχείων',
+        'ExportFieldsTitle' => 'Εξαγωγή πεδίων',
+        'ExportFieldsTip' => 'Επιλέξτε τα πεδία για εξαγωγή',
+        'ExportWithPictures' => 'Αντιγραφή των εικόνων σε ύπο-κατάλογο',
+        'ExportSortBy' => 'Ταξινόμηση ανά',
+        'ExportOrder' => 'Order',
+
+        'ImportListTitle' => 'Εισαγωγή άλλης συλλογής',
+        'ImportExportData' => 'Δεδομένα',
+        'ImportExportFile' => 'Αρχείο',
+        'ImportExportFieldsUnused' => 'Αχρησιμοποίητα πεδία',
+        'ImportExportFieldsUsed' => 'Χρησιμοποιημένα πεδία',
+        'ImportExportFieldsFill' => 'Όλα τα πεδία',
+        'ImportExportFieldsClear' => 'Κανένα πεδίο',
+        'ImportExportFieldsEmpty' => 'Πρέπει να επιλέξτε τουλάχιστον ένα πεδίο',
+        'ImportExportFileEmpty' => 'Πρέπει να ορίσετε ένα όνομα αρχείου',
+        'ImportFieldsTitle' => 'Εισαγωγή πεδίων',
+        'ImportFieldsTip' => 'Επιλέξτε τα πεδία για εισαγωγή',
+        'ImportNewList' => 'Δημιουργία νέας συλλογής',
+        'ImportCurrentList' => 'Προσθήκη σε αυτή τη συλλογή',
+        'ImportDropError' => 'Σφάλμα κατά το άνοιγμα τουλάχιστον ενός αρχείου. Θα γίνει επαναφόρτωση της προηγούμενης λίστας.',
+        'ImportGenerateId' => 'Δημιουργία αναγνωριστικού για κάθε στοιχείο',
+
+        'FileChooserOpenFile' => 'Επιλέξτε αρχείο προς χρήση',
+        'FileChooserDirectory' => 'Directory',
+        'FileChooserOpenDirectory' => 'Επιλέξτε έναν κατάλογο',
+        'FileChooserOverwrite' => 'Το αρχείο υπάρχει ήδη. Θέλετε να το αντικαταστήσετε;',
+
+        #Some default panels
+        'PanelCompact' => 'Συγκεντρωτικά',
+        'PanelReadOnly' => 'Μόνο ανάγνωση',
+        'PanelForm' => 'Καρτέλες',
+
+        'PanelSearchButton' => 'Λήψη στοιχείων',
+        'PanelSearchTip' => 'Αναζήτηση στο Internet πληροφορίες γι\' αυτό το όνομα',
+        'PanelImageTipOpen' => 'Πατήστε στην εικόνα για να επιλέξτε άλλη.',
+        'PanelImageTipView' => 'Πατήστε στην εικόνα για να τη δείτε σε πραγματικό μέγεθος.',
+        'PanelImageTipMenu' => ' Δεξί κλικ για περισσότερες επιλογές.',
+        'PanelImageTitle' => 'Επιλέξτε μια εικόνα',
+        'PanelImageNoImage' => 'Καμία εικόνα',
+        'PanelSelectFileTitle' => 'Επιλέξτε ένα αρχείο',
+        'PanelRestoreDefault' => 'Επαναφορά προεπιλογής',
+
+        'PanelFrom' =>'Από',
+        'PanelTo' =>'Εως',
+
+        'PanelWeb' => 'Εμφάνιση πληροφοριών από το Internet',
+        'PanelWebTip' => 'Εμφάνιση πληροφοριών αυτού του στοιχείου στο  Internet',
+        'PanelRemoveTip' => 'Διαγραφή ανωτέρω στοιχείου',
+
+        'PanelDateSelect' => 'Αλλαγή',
+        'PanelNobody' => 'Κανένας',
+        'PanelUnknown' => 'Άγνωστος',
+        'PanelAdded' => 'Ημερομηνία προσθήκης',
+        'PanelRating' => 'Βαθμολογία',
+        'PanelLocation' => 'Τοποθεσία',
+
+        'PanelLending' => 'Δανεισμοί',
+        'PanelBorrower' => 'Δανειολήπτες',
+        'PanelLendDate' => 'Ημερομηνία δανεισμού',
+        'PanelHistory' => 'Ιστορικό δανεισμών',
+        'PanelReturned' => 'Εχει επιστραφεί',
+        'PanelReturnDate' => 'Ημερομηνία επιστροφής',
+        'PanelLendedYes' => 'Δανεισμένο',
+        'PanelLendedNo' => 'Διαθέσιμο',
+
+        'PanelTags' => 'Λέξεις κλειδιά',
+        'PanelFavourite' => 'Σελιδοδείκτης',
+        'TagsAssigned' => 'Σχετικές λέξεις κλειδιά', 
+
+        'PanelUser' => 'User fields',
+
+        'CheckUndef' => 'Αδιάφορο',
+        'CheckYes' => 'Ναι',
+        'CheckNo' => 'Όχι',
+
+        'ToolbarAll' => 'Εμφάνιση όλων',
+        'ToolbarAllTooltip' => 'Εμφάνιση όλης της συλλογής',
+        'ToolbarGroupBy' => 'Ομαδοποίηση ανά',
+        'ToolbarGroupByTooltip' => 'Επιλέξτε με ποιο πεδίο θα γίνει η ομαδοποίηση των στοιχείων στη λίστα',
+        'ToolbarQuickSearch' => 'Quick search',
+        'ToolbarQuickSearchLabel' => 'Search',
+        'ToolbarQuickSearchTooltip' => 'Select the field to search in. Enter the search terms and press Enter',
+        'ToolbarSeparator' => ' Separator',
+        
+        'PluginsTitle' => 'Αναζήτηση στοιχείου',
+        'PluginsQuery' => 'Αναζήτηση',
+        'PluginsFrame' => 'Αναζήτηση σε ιστοσελίδα',
+        'PluginsLogo' => 'Λογότυπο',
+        'PluginsName' => 'Όνομα',
+        'PluginsSearchFields' => 'Πεδία αναζήτησης',
+        'PluginsAuthor' => 'Γράφτηκε από',
+        'PluginsLang' => 'Γλώσσα',
+        'PluginsUseSite' => 'Χρήση της επιλεγμένης ιστοσελίδας για τις αναζητήσεις',
+
+        'BorrowersTitle' => 'Διαχείριση των δανειοληπτών',
+        'BorrowersList' => 'Δανειολήπτες',
+        'BorrowersName' => 'Όνομα',
+        'BorrowersEmail' => 'E-mail',
+        'BorrowersAdd' => 'Προσθήκη',
+        'BorrowersRemove' => 'Διαγραφή',
+        'BorrowersEdit' => 'Επεξεργασία',
+        'BorrowersTemplate' => 'Μοντέλο e-mail',
+        'BorrowersSubject' => 'Θέμα μηνύματος',
+        'BorrowersNotice1' => '%1 θα αντικατασταθεί από το όνομα του δανειολήπτη',
+        'BorrowersNotice2' => '%2 Θα αντικατασταθεί από το όνομα του τίτλου',
+        'BorrowersNotice3' => '%3 θα αντικατασταθεί από την ημερομηνία δανεισμού',
+
+        'BorrowersImportTitle' => 'Εισάγετε τις πληροφορίες των δανειοληπτών',
+        'BorrowersImportType' => 'Τύπος αρχείου :',
+        'BorrowersImportFile' => 'Αρχείο:',
+
+        'BorrowedTitle' => 'Δανεισμένα στοιχεία',
+        'BorrowedDate' => 'Από',
+
+        'MailTitle' => 'Στείλτε e-mail',
+        'MailFrom' => 'Αποστολέας : ',
+        'MailTo' => 'Παραλήπτης : ',
+        'MailSubject' => 'Θέμα : ',
+        'MailSmtpError' => 'Πρόβλημα σύνδεσης με τον SMTP server',
+        'MailSendmailError' => 'Πρόβλημα κατά την εκκίνηση του sendmail',
+
+        'SearchTooltip' => 'Αναζήτηση σε όλα τα στοιχεία',
+        'SearchTitle' => 'Αναζήτηση',
+
+        'QueryReplaceField' => 'Πεδία προς επεξεργασία',
+        'QueryReplaceOld' => 'Τρέχουσα τιμή',
+        'QueryReplaceNew' => 'Νέα τιμή',
+        'QueryReplaceLaunch' => 'Αντικατάσταση',
+        
+        'ImportWindowTitle' => 'Επιλέξτε τα πεδία για εισαγωγή',
+        'ImportViewPicture' => 'Εμφάνιση εικόνας',
+        'ImportSelectAll' => 'Επιλογή όλων',
+        'ImportSelectNone' => 'Καμία επιλογή',
+
+        'MultiSiteTitle' => 'Αναζήτηση στις ιστοσελίδες',
+        'MultiSiteUnused' => 'Αχρησιμοποίητα plugins',
+        'MultiSiteUsed' => 'Plugins προς χρήση',
+        'MultiSiteLang' => 'Fill list with English plugins',
+        'MultiSiteEmptyError' => 'Η λίστα με τις ιστοσελίδες είναι άδεια',
+        'MultiSiteClear' => 'Καθαρισμός λίστας',
+        
+        'DisplayOptionsTitle' => 'Εμφάνιση των στοιχείων',
+        'DisplayOptionsAll' => 'Επιλογή όλων',
+        'DisplayOptionsSearch' => 'Κουμπί αναζήτησης',
+
+        'GenresTitle' => 'Μετατροπή κατηγορίας',
+        'GenresCategoryName' => 'Χρηση της κατηγορίας',
+        'GenresCategoryMembers' => 'Κατηγορίες προς αντικατάσταση',
+        'GenresLoad' => 'Φόρτωση λίστας',
+        'GenresExport' => 'Αποθήκευση της λίστας σε αρχείο',
+        'GenresModify' => 'Επεξεργασία μετατροπής',
+
+        'PropertiesName' => 'Όνομα συλλογής',
+        'PropertiesLang' => 'Language code',
+        'PropertiesOwner' => 'Ιδιοκτήτης',
+        'PropertiesEmail' => 'E-mail',
+        'PropertiesDescription' => 'Περιγραφή',
+        'PropertiesFile' => 'Πληροφορίες αρχείου',
+        'PropertiesFilePath' => 'Πλήρη διαδρομή',
+        'PropertiesItemsNumber' => 'Αριθμός στοιχείων',
+        'PropertiesFileSize' => 'Μέγεθος',
+        'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
+        'PropertiesCollection' => 'Ιδιότητες συλλογής',
+
+        'MailProgramsTitle' => 'Προγράμματα αποστολής e-mail',
+        'MailProgramsName' => 'Όνομα',
+        'MailProgramsCommand' => 'Γραμμή εντολών',
+        'MailProgramsRestore' => 'Προεπιλεγμένα προγράμματα',
+        'MailProgramsAdd' => 'Προσθήκη προγράμματος',
+        'MailProgramsInstructions' => 'Στη γραμμή εντολών, γίνονται κάποιες αντικαταστάσεις:
+ %f αντικαθίσταται από την διεύθυνση e-mail του χρήστη.
+ %t αντικαθίσταται από τον παραλήπτη.
+ %s αντικαθίσταται από το θέμα του μηνύματος
+ %b αντικαθίσταται από το κυρίως μήνυμα',
+
+        'BookmarksBookmarks' => 'Σελιδοδείκτες',
+        'BookmarksFolder' => 'Φάκελοι',
+        'BookmarksLabel' => 'Όνομα',
+        'BookmarksPath' => 'Διαδρομή',
+        'BookmarksNewFolder' => 'Νέος κατάλογος',
+
+        'AdvancedSearchType' => 'Τύπος αναζήτησης',
+        'AdvancedSearchTypeAnd' => 'Στοιχεία που ταιριάζουν με όλα τα κριτήρια',
+        'AdvancedSearchTypeOr' => 'Στοιχεία που ταιριάζουν τουλάχιστον με ένα κριτήριο',
+        'AdvancedSearchCriteria' => 'Κριτήρια',
+        'AdvancedSearchAnyField' => 'Όλα τα πεδία',
+        'AdvancedSearchSaveTitle' => 'Save search',
+        'AdvancedSearchSaveName' => 'Name',
+        'AdvancedSearchSaveOverwrite' => 'A saved search already exists with that name. Please use a different one.',
+        'AdvancedSearchUseCase' => 'Case sensitive',
+ 
+        'BugReportSubject' => 'Δημιουργία αναφοράς bug από το GCstar',
+        'BugReportVersion' => 'Έκδοση',
+        'BugReportPlatform' => 'Λειτουργικό σύστημα',
+        'BugReportMessage' => 'Μήνυμα σφάλματος',
+        'BugReportInformation' => 'Πρόσθετες πληροφορίες',
+    );
+}
+1;
