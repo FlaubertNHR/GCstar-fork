@@ -10,16 +10,18 @@ name="GCcomics">
 
 		<fields>
 			<id>id</id>
-			<title>name</title>
+			<title>series</title>
 			<cover>image</cover>
 			<url>webPage</url>
 			<results>
+				<field>series</field>
+				<field>volume</field>
 				<field>title</field>
 			</results>
 		</fields>
 
 		<overlay>
-            <image>subtle.png</image>
+            		<image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>11</paddingRight>
 			<paddingTop>12</paddingTop>
@@ -46,7 +48,7 @@ name="GCcomics">
 	<random>
 		<filter />
 	</random>
-	 quick="true"
+
 	<fields lending="true" tags="true">
 		<field value="id"
 				type="number"
@@ -204,6 +206,13 @@ name="GCcomics">
 				init=""
 				group="details"
 				imported="true"/>
+		<field value="file"
+				type="file"
+				format="simple"
+				label="File"
+				init=""
+				group="details"
+				imported="false"/>
 	</fields>
 
 	
@@ -231,6 +240,7 @@ name="GCcomics">
 			<item type="line">
 				<item type="value" for="id" width="5"/>
 				<item type="value" for="name" expand="true"/>
+				<item type="special" for="searchButton"/>
 			</item>
 			<item type="notebook" expand="true">
 				<item type="tab" value="info" title="General">
@@ -283,7 +293,14 @@ name="GCcomics">
 						<item type="label" for="numberboards" row="6" col="0"/>
 						<item type="value" for="numberboards" row="6" col="1"/>
 						<item type="value" for="signing" row="6" col="2" colspan="2"/>
+
 					</item>
+                                        <item type="line">
+						<item type="label" for="file"/>
+						<item type="value" for="file" expand="true"/>
+						<item type="launcher" for="file"/>
+					</item>
+
 					<item type="line" expand="true">
 						<item type="label" for="comment"/>
 						<item type="value" for="comment" expand="true"/>
