@@ -138,6 +138,9 @@ sub loadAllPlugins
 
                     $plugin->{title} = $info->{query};
                     $plugin->{searchField} = $info->{field};
+                    $plugin->{pass} = $info->{pass};
+                    $plugin->{nextUrl} = $info->{nextUrl};
+
                     $plugin->load;
                     store_fd $plugin, $self->{data};
                 }
@@ -678,6 +681,9 @@ sub loadAllPlugins
  
         for my $i (0..$self->{nbCols} - 2)
         {
+            # If plugin is a multi-pass plugin, then update the column headers for this pass
+            $plugin->getReturnedFields() if $plugin->getNumberPasses > 1;
+
             $self->{results}->get_column($i)->set_visible($plugin->hasField($self->{fields}->[$i]));
         }
  

@@ -112,6 +112,15 @@ use GCPlugins::GCcollection::GCcollectionCommon;
         return 'Extra';
     }
 
+    # getNumberPasses
+    # Used to set the number of search "passes" the plugin requires. This defaults to
+    # a single pass, but for some sites 2 or more searches are required. See the GCTvdb
+    # plugin for an example of such a site
+    sub getNumberPasses
+    {
+        return 1;
+    }
+
     # changeUrl
     # Can be used to change URL if item URL and the one used to
     # extract information are different.
@@ -223,6 +232,25 @@ use GCPlugins::GCcollection::GCcollectionCommon;
         
         bless ($self, $class);
         return $self;
+    }
+
+    # getFields
+    # Called on each pass, by plugins with getNumberPasses > 1
+    # to get the columns return by the plugin during that pass
+    sub getReturnedFields
+    {
+        my $self = shift;
+
+        # This member should be initialized as a reference
+        # to a hash. Each keys is a field that could be
+        # in results with value 1 or 0 if it is returned
+        # or not. For the list of keys, check the model file
+        # (.gcm) and search for tags <field> in
+        # /collection/options/fields/results
+        $self->{hasField} = {
+            key1 => 1,
+            key2 => 0,
+        };
     }
 
     # preProcess

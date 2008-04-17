@@ -80,7 +80,21 @@ use utf8;
         $word =~ s/%20/+/g;
 
         my $post;
-        my $html = $self->loadPage($self->getSearchUrl($word));
+        my $html;
+
+        # For multi-pass plugins, the plugin will have set the url to load for 
+        # the next pass as nextUrl. If this doesn't exist, we're either on the 
+        # first pass, or only using a one-pass plugin, so call getSearchUrl
+        # to find the url to retrieve
+        if ($self->{nextUrl})
+        {
+            $html = $self->loadPage($self->{nextUrl});
+        }
+        else
+        {
+            $html = $self->loadPage($self->getSearchUrl($word));    
+        }
+
         $self->{parsingList} = 1;
         $html = $self->preProcess($html);
         decode_entities($html)
@@ -286,6 +300,13 @@ use utf8;
         my $self = shift;
         $ua->cookie_jar(HTTP::Cookies::Netscape->new(
           'file' => "$self->{cookieJar}"));
+    }
+
+    # Used to set the number of passes the plugin requires
+    sub getNumberPasses
+    {
+        # Most plugins only need to search once, so default to one pass
+        return 1;
     }
 }
 
