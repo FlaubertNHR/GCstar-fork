@@ -77,7 +77,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     }
                 }
             }
-            elsif (($tagname eq "img") && ($attr->{src} =~ m|images\.ofdb\.de/film/[0-9]+/[0-9]*.jpg|))
+            elsif (($tagname eq "img") && ($attr->{src} =~ m|img\.ofdb\.de/film/[0-9]+/[0-9]*.jpg|))
             {
                 $self->{curInfo}->{image} = $attr->{src}
                     if ! $self->{curInfo}->{image};
