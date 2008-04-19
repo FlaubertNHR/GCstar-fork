@@ -68,7 +68,6 @@ name="GCTVepisodes">
 		<group id="main" label="Main"/>
 		<group id="info" label="General"/>
 		<group id="details" label="Details"/>
-		<group id="episodelist" label="Episodes"/>
 	</groups>
 
 	<random>
@@ -89,9 +88,9 @@ name="GCTVepisodes">
 				group="main"
 				imported="true"/>
 		<field value="series"
-				type="short text"
+				type="history text"
 				label="Series"
-				init="NewItem"
+				init="NewSeries"
 				group="main"
 				imported="true"/>
 		<field value="season"
@@ -104,16 +103,10 @@ name="GCTVepisodes">
 				imported="true"/>
 		<field value="episode"
 				type="number"
-				label="episode"
+				label="Episode"
 				init="1"
 				min="0"
 				max="99999"
-				group="main"
-				imported="true"/>
-		<field value="title"
-				type="short text"
-				label="Title"
-				init=""
 				group="main"
 				imported="true"/>
 		<field value="seen"
@@ -202,15 +195,6 @@ name="GCTVepisodes">
 				init=""
 				group="info"
 				imported="true"/>
-		<field value="episodes"
-				type="double list"
-				label="Episodes"
-				label1="Episode"
-				label2="Name"				
-				init=""
-				group="episodelist"
-				history="false"
-				imported="true"/>
 		<field value="audio"
 				type="double list"
 				label="Audio"
@@ -225,10 +209,10 @@ name="GCTVepisodes">
 				init=""
 				group="details"
 				imported="true"/>
-		<field value="trailer"
+		<field value="videofile"
 				type="file"
 				format="video"
-				label="Trailer"
+				label="VideoFile"
 				init=""
 				group="details"
 				imported="false"/>
@@ -291,20 +275,19 @@ name="GCTVepisodes">
 			<item type="line">
 				<item type="value" for="id" width="5"/>
 				<item type="value" for="series" expand="true"/>
-				<item type="label" for="season" width="5"/>
-				<item type="value" for="season"/>
-				<item type="label" for="episode" width="5"/>
-				<item type="value" for="episode"/>
-				<item type="special" for="searchButton"/>
+				<item type="label" for="season"/>
+				<item type="value" for="season" width="5"/>
+				<item type="label" for="episode"/>
+				<item type="value" for="episode" width="5"/>	
 			</item>
 			<item type="line">
 				<item type="value" for="name" expand="true"/>
+				<item type="special" for="searchButton"/>
 			</item>
 			<item type="notebook" expand="true">
 				<item type="tab" value="info" title="General">
 					<item type="line">
-						<item type="value" for="image" width="130" height="170"/>
-						<item type="box" width="6"/>
+						<item type="value" for="image" width="170" height="130"/>
 						<item type="table" rows="6" cols="4">
 							<item type="label" for="firstaired" row="0" col="0"/>
 							<item type="value" for="firstaired" row="0" col="1"/>
@@ -333,7 +316,7 @@ name="GCTVepisodes">
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="4" cols="4">
+					<item type="table" rows="3" cols="4">
 						<item type="value" for="seen" row="0" col="0" colspan="2"/>
 						<item type="label" for="rating" row="0" col="2"/>
 						<item type="value" for="rating" row="0" col="3"/>
@@ -343,12 +326,12 @@ name="GCTVepisodes">
 						<item type="value" for="added" row="1" col="3"/>
 						<item type="label" for="location" row="2" col="0"/>
 						<item type="value" for="location" row="2" col="1"/>
-						<item type="label" for="trailer" row="3" col="0"/>
-						<item type="line" expand="horizontal" row="3" col="1" colspan="3">
-							<item type="value" for="trailer" expand="true"/>
-							<item type="launcher" for="trailer"/>
-							<item type="extractor" for="trailer"/>
-						</item>
+					</item>
+					<item type="line" expand="horizontal">
+						<item type="label" for="videofile" nomargin="true"/>
+						<item type="value" for="videofile" expand="true" nomargin="true"/>
+						<item type="launcher" for="videofile" nomargin="true"/>
+						<item type="extractor" for="videofile" nomargin="true"/>
 					</item>
 					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
 						<item type="line" expand="true">

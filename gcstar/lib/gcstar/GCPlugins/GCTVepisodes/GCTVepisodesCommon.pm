@@ -52,8 +52,6 @@ use GCPlugins::GCPluginsBase;
     {
         my ($self, $url) = @_;
         
-        $self->{actorsCounter} = 0;
-        $self->{directorCounter} = 0;
         $self->SUPER::loadUrl($url);
 
         if (! $self->{curInfo}->{title} && $self->{curInfo}->{original})

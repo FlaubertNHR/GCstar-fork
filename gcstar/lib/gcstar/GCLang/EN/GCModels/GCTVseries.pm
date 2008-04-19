@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'TV Series collection',
+        CollectionDescription => 'TV Shows (series) collection',
         Items => 'Series',
         NewItem => 'New series',
     
