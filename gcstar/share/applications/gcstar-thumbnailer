@@ -15,6 +15,12 @@ use Gtk2;
     my $skin;
     my $skinFile;
 
+
+
+
+open (MYFILE, '>>/home/nyall/test.txt');
+print MYFILE "$ARGV[2]\n";
+
     # Find user selected skin
     # Fix - hardcoded path
     open (CONF, $ENV{'HOME'}.'/.config/gcstar/GCstar.conf');
@@ -92,6 +98,7 @@ use Gtk2;
     my $bgWidth = $backgroundPixBuf->get_width;
     my $bgHeight = $backgroundPixBuf->get_height;
     my $maxHeight;
+print MYFILE "$bgWidth x $bgHeight\n";
 
     # Load covers to pixbufs, scale them to fit in background
     for (my $imgCount = 0; $imgCount < $maxIcons; $imgCount++)
@@ -207,6 +214,7 @@ use Gtk2;
                                       @pixBuf[0]->get_height * int($imgCount / $itemsPerRow),
                                       1, 1, 'nearest', 255);
     }
+print MYFILE $tempPixbuf->get_width()."\n";
 
     # Scale to specified size, or else to max 128 pixels wide/high
     if ($ARGV[2])
@@ -217,6 +225,7 @@ use Gtk2;
     {
         $tempPixbuf = scaleMaxPixbuf($tempPixbuf,128,128);
     }
+print MYFILE $tempPixbuf->get_width()."\n";
 
     # Place little gcstar icon in corner
     $gcstarIconPixBuf->composite($tempPixbuf,
@@ -230,6 +239,7 @@ use Gtk2;
 
     # Save pixbuf
     $tempPixbuf->save($ARGV[1],"png");
+close (MYFILE); 
 
 }
 
