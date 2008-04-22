@@ -54,6 +54,9 @@ use Gtk2;
     use GCBookmarks;
     #use GCGenres;
 
+    # Pragmas
+    #use filetest 'access';
+ 
     # External modules
     use LWP;
     use URI::Escape;
@@ -469,7 +472,7 @@ use Gtk2;
                 # Dialog that will contain them
                 my $resultsDialog = $self->getDialog('Results');
                 $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
-                $resultsDialog->setMultipleSelection(1);
+                $resultsDialog->setMultipleSelection($pass == $plugin->getNumberPasses);
                 $resultsDialog->setWithNext($withNext);
                 $resultsDialog->setSearchPlugin($plugin);
                 $resultsDialog->setList('', @items);

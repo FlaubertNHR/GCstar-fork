@@ -624,6 +624,7 @@ sub loadAllPlugins
         $self->SUPER::show();
         $self->show_all;
         $self->{nextButton}->hide if !$self->{withNext};
+        $self->{multipleSelectionLabel}->hide if ! $self->{multipleSelection};
         my $ended = 0;
         my $code;
         while (!$ended)
@@ -663,6 +664,7 @@ sub loadAllPlugins
         my ($self, $activate) = @_;
         return if !$self->{results};
         $self->{results}->get_selection->set_mode ($activate ? 'multiple' : 'single');
+        $self->{multipleSelection} = $activate;
     }
 
     sub setWithNext
@@ -714,6 +716,7 @@ sub loadAllPlugins
         $self->{results} = 0;
         $self->{withExtra} = 0;
         $self->{withNext} = 0;
+        $self->{multipleSelection} = 0;
         $self->{nextButton} = Gtk2::Button->new_from_stock('gtk-go-forward');
         $parent->{tooltips}->set_tip($self->{nextButton},
                                      $parent->{lang}->{ResultsNextTip});
@@ -731,12 +734,12 @@ sub loadAllPlugins
         $self->vbox->pack_start($self->{scrollPanelList}, 1, 1, 0);
         $self->vbox->pack_start(Gtk2::HSeparator->new, 0, 0, 0);
         my $fillBox = new Gtk2::HBox(0,0);
-        my $label = GCLabel->new('<i>'.$parent->{lang}->{ResultsInfo}.'</i>');
-        $label->set_line_wrap(1);
-        $label->set_justify('center');
-        $label->set_padding($GCUtils::margin, 0);
+        $self->{multipleSelectionLabel} = GCLabel->new('<i>'.$parent->{lang}->{ResultsInfo}.'</i>');
+        $self->{multipleSelectionLabel}->set_line_wrap(1);
+        $self->{multipleSelectionLabel}->set_justify('center');
+        $self->{multipleSelectionLabel}->set_padding($GCUtils::margin, 0);
         $fillBox->pack_start(Gtk2::HBox->new(0,0),1,1,0);
-        $fillBox->pack_start($label, 0, 0, $GCUtils::margin);
+        $fillBox->pack_start($self->{multipleSelectionLabel}, 0, 0, $GCUtils::margin);
         $fillBox->pack_start(Gtk2::HBox->new(0,0),1,1,0);
         $self->vbox->pack_start($fillBox, 0 , 0, $GCUtils::margin);
          
