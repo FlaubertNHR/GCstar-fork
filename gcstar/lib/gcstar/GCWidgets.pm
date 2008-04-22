@@ -111,7 +111,8 @@ use strict;
                            'button-release-mask',
                            'pointer-motion-mask',
                            'leave-notify-mask',
-                           'key-press-mask' ]);
+                           'key-press-mask',
+                           'enter-notify-mask']);
     }
 
     sub GET_PROPERTY
@@ -231,7 +232,8 @@ use strict;
         }
         else
         {
-            return ceil($x / $self->{pixbufWidth});
+            my $value = ceil($x / $self->{pixbufWidth});
+            return ($value <= $self->{maxStars}) ? $value : $self->{maxStars};
         }
     }
 
