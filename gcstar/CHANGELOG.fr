@@ -61,6 +61,7 @@
 		- Il est possible d'ajouter de nouveaux éléments ou de créer une
 		  nouvelle collection de films ou de musique à partir de fichiers dans
 		  un répertoire (Menu Fichier > Importer > Répertoire).
+		- L'ordre de tri peut être indiqué lors d'une exportation.
 		- Nouveau modèle pour l'exportation HTML pour les collections de jeux
 		  de société créée par Piwi.
 		- Les modèles par défaut pour l'export HTML sont disponibles même si
@@ -96,10 +97,14 @@
 		  personnel avec un nom.
 		- Problème corrigé quand le champ de regroupement contenait un nombre
 		  entre parenthèses.
+		- Le tri par un nombre ou une date était incorrect lors de
+		  l'exportation.
 		- Problème corrigé avec les modules d'importation/exportation avec un
 		  nom traduit lorsqu'ils étaient utilisés en ligne de commande.
 		- Problème corrigé avec le module pour importer une liste de nom
 		  lorsqu'il était utilisé depuis la ligne de commande.
+		- Lors de l'extraction des informations depuis un fichier vidéo, rien
+		  ne se passait si des valeurs n'étaient pas sélectionnées.
 		- Problème corrigé dans certains modules de recherche :
 			Tous les modules Amazon
 			CulturaliaNet (Films - ES)

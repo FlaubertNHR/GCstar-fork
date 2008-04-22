@@ -55,6 +55,7 @@
 		  DomiX.
 		- It's possible to add items or to create a new collection of movies or
 		  music from files in a directory (Menu File > Import > Folder).
+		- The order for sorting can be specified when exporting.
 		- New template for HTML export for board games collections created by
 		  Piwi.
 		- Default templates for HTML export are available even if specific ones
@@ -88,10 +89,13 @@
 		  name.
 		- Problem fixed when grouping field contains a number between
 		  parentheses.
+		- Sorting by a number or a date was incorrect when exporting.
 		- Bug fixed with import/export plugins that have a translated name when
 		  using them from command line.
 		- Bug fixed with plugin importing from a list of name when using it
 		  from command line.
+		- When extracting information from a video file, nothing happened if
+		  some values were not selected.
 		- Bug fixed in some website plugins:
 			All Amazon plugins
 			CulturaliaNet (Movies - ES)
