@@ -841,7 +841,7 @@ $hasAboutDialog = 0 if $@;
     sub compareItems
     {
         my ($self, $item1, $item2) = @_;
-        if ($self->{withPixbuf})
+        if ($self->{withPixbuf} && (ref $item1 eq 'ARRAY'))
         {
             return $item1->[1] cmp $item2->[1];
         }
