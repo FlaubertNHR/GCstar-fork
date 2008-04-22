@@ -24,8 +24,6 @@ package GCPlugins::GCcomics::GCcomicbookdb;
 
 use strict;
 use utf8;
-use Date::Format;
-
 
 use GCPlugins::GCcomics::GCcomicsCommon;
 
