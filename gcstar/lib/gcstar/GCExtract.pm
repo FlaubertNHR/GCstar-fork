@@ -43,7 +43,7 @@ use Gtk2;
                 $self->{info}->{$_} = ''
                     if (! $self->{$_.'Cb'}->get_active);
                 $self->{panel}->$_($self->{info}->{$_}->{value})
-                    if $self->{info}->{$_}->{value};
+                    if $self->{info}->{$_} && $self->{info}->{$_}->{value};
             }
         }
         $self->hide;
