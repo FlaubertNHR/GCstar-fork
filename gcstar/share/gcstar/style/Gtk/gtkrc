@@ -39,11 +39,11 @@ style "gcStocks"
   # this file.
   stock["gtk-execute"] = 
   {
-  	{"icons/execute/16x16.png", *, *, "gtk-menu"},
-  	{"icons/execute/16x16.png", *, *, "gtk-small-toolbar"},
-  	{"icons/execute/24x24.png", *, *, "gtk-button"},
-  	{"icons/execute/24x24.png", *, *, "gtk-large-toolbar"},
-  	{"icons/execute/32x32.png"}
+  	{"../GCstar/icons/execute/16x16.png", *, *, "gtk-menu"},
+  	{"../GCstar/icons/execute/16x16.png", *, *, "gtk-small-toolbar"},
+  	{"../GCstar/icons/execute/24x24.png", *, *, "gtk-button"},
+  	{"../GCstar/icons/execute/24x24.png", *, *, "gtk-large-toolbar"},
+  	{"../GCstar/icons/execute/32x32.png"}
   }
 }
 
