@@ -412,7 +412,8 @@ use strict;
                     $self->{parent}->setSearchWithTypes(info => $filter->{info},
                                                         mode => $filter->{mode},
                                                         regexp => $filter->{regexp},
-                                                        case => $filter->{case});
+                                                        case => $filter->{case},
+                                                        ignoreDiacritics => $filter->{ignoreDiacritics});
                 }, $userFilter);
                 $self->{userFiltersMenu}->append($filter);
             }

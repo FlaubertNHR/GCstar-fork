@@ -572,6 +572,7 @@ http://le-spektre.org',
         'AdvancedSearchSaveName' => 'Nom',
         'AdvancedSearchSaveOverwrite' => 'Il y a déjà une recherche sauvegardée avec ce nom. Veuillez en choisir un autre.',
         'AdvancedSearchUseCase' => 'Différencier majuscules et minuscules',
+        'AdvancedSearchIgnoreDiacritics' => 'Ignorer les accents et autres diacritiques',
 
         'BugReportSubject' => 'Rapport d\'erreur généré depuis GCstar',
         'BugReportVersion' => 'Version',

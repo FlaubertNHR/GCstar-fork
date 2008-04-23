@@ -1220,8 +1220,8 @@ use Gtk2;
         return if ! $info;
         $self->setSearchWithTypes(info => $info,
                                   mode => $dialog->getMode,
-#                                  regexp => $dialog->getRegexp,
-                                  case => $dialog->getCase);
+                                  case => $dialog->getCase,
+                                  ignoreDiacritics => $dialog->getIgnoreDiacritics);
     }
 
     sub addUserFilter
@@ -1528,13 +1528,12 @@ use Gtk2;
 
     sub setSearchWithTypes
     {
-        #my ($self, $info, $mode, $regexp, $case) = @_;
         my ($self, %searchParameters) = @_;
         
         $self->{filterSearch}->clear;
         $self->{filterSearch}->setMode($searchParameters{mode});
-#        $self->{filterSearch}->setRegexp($searchParameters{regexp});
         $self->{filterSearch}->setCase($searchParameters{case});
+        $self->{filterSearch}->setIgnoreDiacritics($searchParameters{ignoreDiacritics});
         foreach (@{$searchParameters{info}})
         {
             $self->{filterSearch}->setFilter($_->{field},

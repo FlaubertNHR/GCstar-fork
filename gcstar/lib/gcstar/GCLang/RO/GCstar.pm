@@ -572,6 +572,7 @@ http://le-spektre.org',
         'AdvancedSearchSaveName' => 'Name',
         'AdvancedSearchSaveOverwrite' => 'A saved search already exists with that name. Please use a different one.',
         'AdvancedSearchUseCase' => 'Case sensitive',
+        'AdvancedSearchIgnoreDiacritics' => 'Ignore accents and other diacritics',
 
         'BugReportSubject' => 'Raportare bug generată de GCstar',
         'BugReportVersion' => 'Versiune',

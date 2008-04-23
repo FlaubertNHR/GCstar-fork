@@ -28,6 +28,9 @@ use GCUtils;
 {
     package GCFilterSearch;
 
+    # Used to remove diacritics in test
+    use Unicode::Normalize 'NFKD';
+
     sub compareExact
     {
         my ($field, $value) = @_;
@@ -133,6 +136,7 @@ use GCUtils;
         $self->clear if !$info;
         $self->setMode;
         $self->setCase(0);
+        $self->setIgnoreDiacritics(0);
         return $self;
     }
 
@@ -302,15 +306,26 @@ use GCUtils;
                     };
                 }
                 my $reference;
-                if ($self->{case})
+
+                if ($self->{ignoreDiacritics})
                 {
-                    $reference = $filter->{value};
+                    # Transform diacritics into single characters
+                    # e.g. é -> e; ç -> c
+                    # First it normalizes the string to have 2 characters
+                    # instead of only one. And then it removes the modifiers
+                    ($reference = NFKD($filter->{value})) =~ s/\pm//g;
+                    ($value = NFKD($value)) =~ s/\pm//g;
                 }
                 else
                 {
-                    $reference = uc $filter->{value};
+                    $reference = $filter->{value};
+                }
+                if (!$self->{case})
+                {
+                    $reference = uc $reference;
                     $value = uc $value;
                 }
+
                 if ($testAnd)
                 {
                     return 0 if ! $filter->{comp}->($value, $reference);
@@ -339,12 +354,19 @@ use GCUtils;
         $self->{case} = $case;
     }
 
+    sub setIgnoreDiacritics
+    {
+        my ($self, $id) = @_;
+        $self->{ignoreDiacritics} = $id;
+    }
+
     sub getCurrentSearch
     {
         my $self = shift;
         return {mode => $self->{mode},
                 info => $self->{currentSearch},
-                case => $self->{case}};
+                case => $self->{case},
+                ignoreDiacritics => $self->{ignoreDiacritics}};
     }
 
     sub isEmpty
@@ -725,6 +747,7 @@ use Gtk2;
         my ($self, $filter) = @_;
         $self->{testAnd}->set_active(($filter->{mode} eq 'and') ? 1 : 0);
         $self->{useCase}->set_active($filter->{case});
+        $self->{ignoreDiacritics}->set_active($filter->{ignoreDiacritics});
         $self->removeItem while $self->{nbFields} > 1;
         my $first = 1;
         foreach my $line(@{$filter->{info}})
@@ -778,6 +801,12 @@ use Gtk2;
     {
         my $self = shift;
         return ($self->{useCase}->get_active ? 1 : 0);
+    }
+
+    sub getIgnoreDiacritics
+    {
+        my $self = shift;
+        return ($self->{ignoreDiacritics}->get_active ? 1 : 0);
     }
 
     sub saveSearch
@@ -840,6 +869,7 @@ use Gtk2;
                 'name' => $name,
                 'mode' => $self->getMode,
                 'case' => $self->getCase,
+                'ignoreDiacritics' => $self->getIgnoreDiacritics,
                 'info' => $self->{search}
             };
             $self->{parent}->addUserFilter($info);
@@ -865,7 +895,7 @@ use Gtk2;
         $self->{userFilter} = $userFilter;
         $self->vbox->remove($self->{layoutTable});
 
-        my $allTable = new Gtk2::Table(10,3,0);
+        my $allTable = new Gtk2::Table(11,3,0);
         $allTable->set_row_spacings($GCUtils::halfMargin);
         $allTable->set_col_spacings($GCUtils::margin);
         $allTable->set_border_width($GCUtils::margin);
@@ -878,12 +908,14 @@ use Gtk2;
         (my $prefLabel = $prefStock->{label}) =~ s/_//;
         my $labelPreferences = new GCHeaderLabel($prefLabel);
         $self->{useCase} = new GCCheckBox($parent->{lang}->{AdvancedSearchUseCase});
+        $self->{ignoreDiacritics} = new GCCheckBox($parent->{lang}->{AdvancedSearchIgnoreDiacritics});
 
         $allTable->attach($labelType, 0, 3, 0, 1, 'fill', 'fill', 0, 0);
         $allTable->attach($self->{testAnd}, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
         $allTable->attach($self->{testOr}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
         $allTable->attach($labelPreferences, 0, 3, 4, 5, 'fill', 'fill', 0, 0);
         $allTable->attach($self->{useCase}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
+        $allTable->attach($self->{ignoreDiacritics}, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
 
         my $labelCriteria = new GCHeaderLabel($parent->{lang}->{AdvancedSearchCriteria});
         my $scrolled = new Gtk2::ScrolledWindow;
@@ -892,8 +924,8 @@ use Gtk2;
         $scrolled->set_shadow_type('none');
         $scrolled->add_with_viewport($self->{layoutTable});
 
-        $allTable->attach($labelCriteria, 0, 3, 7, 8, 'fill', 'fill', 0, 0);
-        $allTable->attach($scrolled, 2, 3, 8, 9, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
+        $allTable->attach($labelCriteria, 0, 3, 8, 9, 'fill', 'fill', 0, 0);
+        $allTable->attach($scrolled, 2, 3, 9, 10, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
 
         my $hboxAction = new Gtk2::HBox(0,0);
         $self->{add} = Gtk2::Button->new_from_stock('gtk-add');
@@ -914,12 +946,12 @@ use Gtk2;
             });
             $hboxAction->pack_end($self->{save}, 0, 0, 0);
         }
-        $allTable->attach($hboxAction, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
+        $allTable->attach($hboxAction, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($allTable,1,1,0);
         #$self->vbox->pack_start(Gtk2::HBox->new(0,0), 0, 0, $GCUtils::halfMargin);
         
-        $self->set_size_request(-1, 400);
+        $self->set_size_request(-1, 450);
         return $self;
     }
     
