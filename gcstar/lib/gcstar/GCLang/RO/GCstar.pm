@@ -185,8 +185,10 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'AboutVersion' => 'Versiune',
         'AboutTeam' => 'Echipa',
         'AboutWho' => 'Christian Jodar (Tian): Manager de proiect, programator
+Nyall Dawson (Zombiepig) : Programator
+TPF : Programator
 Adolfo González : Programator
-Nyall Dawson (Zombiepig) : Programator',
+',
         'AboutLicense' => 'Distribuit în termenii licenţei GNU GPL
 Copyright logo le Spektre
 http://le-spektre.org',

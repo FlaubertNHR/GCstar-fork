@@ -185,8 +185,10 @@ may use the <b>button below item details</b>.',
         'AboutVersion' => 'Versi',
         'AboutTeam' => 'Tim',
         'AboutWho' => 'Christian Jodar (Tian): Manajer Proyek, Programmer
+Nyall Dawson (Zombiepig): Programmer
+TPF: Programmer
 Adolfo González: Programmer
-Nyall Dawson (Zombiepig): Programmer',
+',
         'AboutLicense' => 'Distributed under the terms of the GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

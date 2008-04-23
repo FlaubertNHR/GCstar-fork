@@ -185,8 +185,10 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'AboutVersion' => 'Versió',
         'AboutTeam' => 'Equip',
         'AboutWho' => 'Christian Jodar (Tian): Gestió del projecte, Programació
+Nyall Dawson (Zombiepig): Programació
+TPF: Programació
 Adolfo González: Programació
-Nyall Dawson (Zombiepig): Programació',
+',
         'AboutLicense' => 'Distribuït segons els termes de la GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

@@ -184,8 +184,10 @@ Webseite, von der die Informationen stammen.',
         'AboutVersion' => 'Version',
         'AboutTeam' => 'Team',
         'AboutWho' => 'Christian Jodar (Tian) : Projektmanager, Programmierer
+Nyall Dawson (Zombiepig) : Programmierer
+TPF : Programmierer
 Adolfo González : Programmierer
-Nyall Dawson (Zombiepig) : Programmierer',
+',
         'AboutLicense' => 'Veröffentlicht unter den Bedingungen der GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

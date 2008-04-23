@@ -186,8 +186,10 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'AboutVersion' => 'Version',
         'AboutTeam' => 'Equipe',
         'AboutWho' => 'Christian Jodar (Tian) : Gestionnaire du projet, Programmeur
+Nyall Dawson (Zombiepig) : Programmeur
+TPF : Programmeur
 Adolfo González : Programmeur
-Nyall Dawson (Zombiepig) : Programmeur',
+',
         'AboutLicense' => 'Distribué selon les termes de la GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

@@ -185,8 +185,10 @@ hogy melyik oldalról valók az információk.',
         'AboutVersion' => 'Verzió',
         'AboutTeam' => 'Csapat',
         'AboutWho' => 'Christian Jodar (Tian): Project menedzser, Programozó
+Nyall Dawson (Zombiepig): Programozó
+TPF: Programozó
 Adolfo González: Programozó
-Nyall Dawson (Zombiepig): Programozó',
+',
         'AboutLicense' => 'Készült a GNU GPL licensz alapján
 Logók Copyright le Spektre
 http://le-spektre.org',

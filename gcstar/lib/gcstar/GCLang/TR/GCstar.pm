@@ -189,8 +189,10 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'AboutVersion' => 'Sürüm',
         'AboutTeam' => 'Takım',
         'AboutWho' => 'Christian Jodar (Tian): Proje Yöneticisi, Programcı
+Nyall Dawson (Zombiepig): Programcı
+TPF: Programcı
 Adolfo González: Programcı
-Nyall Dawson (Zombiepig): Programcı',
+',
         'AboutLicense' => 'GNU GPL lisansı altında dağıtılmaktadır
 Logoların telif hakları le Spektre
 http://le-spektre.org\'a aittir.',

@@ -185,7 +185,10 @@
         'AboutVersion' => 'Версія',
         'AboutTeam' => 'Команда',
         'AboutWho' => 'Tian: Керівник проекту, програміст
-Adolfo González : програміст',
+Nyall Dawson (Zombiepig): програміст
+TPF: програміст        
+Adolfo González : програміст
+',
         'AboutLicense' => 'Розповсюджується згідно умов GNU GPL
 Права на логотипи належать le Spektre
 http://le-spektre.org',

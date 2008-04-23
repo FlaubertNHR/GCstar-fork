@@ -190,8 +190,10 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'AboutVersion' => 'Versione',
         'AboutTeam' => 'Team',
         'AboutWho' => 'Christian Jodar (Tian) : Project Manager, Programmatore
+Nyall Dawson (Zombiepig) : Programmatore
+TPF : Programmatore
 Adolfo González : Programmatore
-Nyall Dawson (Zombiepig) : Programmatore',
+',
         'AboutLicense' => 'Distribuito nei i termini della GNU GPL
 Logo Copyright le Spektre
 http://le-spektre.org',

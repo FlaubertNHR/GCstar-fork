@@ -182,8 +182,10 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'AboutVersion' => 'Version',
         'AboutTeam' => 'Team',
         'AboutWho' => 'Christian Jodar (Tian): Projektföreståndare, Programmerare
+Nyall Dawson (Zombiepig): Programmerare
+TPF: Programmerare
 Adolfo González: Programmerare
-Nyall Dawson (Zombiepig): Programmerare',
+',
         'AboutLicense' => 'Distribuerad under GNU GPL Licensen, Logotyper Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Svensk översättning av anonym medarbetare',

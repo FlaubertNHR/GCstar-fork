@@ -182,8 +182,10 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'AboutVersion' => 'Verzija',
         'AboutTeam' => 'Tim',
         'AboutWho' => 'Christian Jodar (Tian): Vođa projekta, Programer
+Nyall Dawson (Zombiepig): Programer
+TPF: Programer
 Adolfo González: Programer
-Nyall Dawson (Zombiepig): Programer',
+',
         'AboutLicense' => 'Distribuirano pod GNU GPL uslovima
 Logo Copyright le Spektre
 http://le-spektre.org',

@@ -185,8 +185,10 @@ search plugins) προορίζονται για <b>προσωπική χρήση
         'AboutVersion' => 'Έκδοση',
         'AboutTeam' => 'Ομάδα',
         'AboutWho' => 'Christian Jodar (Tian): Υπεύθυνος του project, Προγραμματιστής
+Nyall Dawson (Zombiepig): Προγραμματιστής
+TPF: Προγραμματιστής
 Adolfo González: Προγραμματιστής
-Nyall Dawson (Zombiepig): Προγραμματιστής',
+',
         'AboutLicense' => 'Διανέμεται με την άδεια χρήσης GNU GPL
 Logos Copyright le Spektre
 http://le-spektre.org',

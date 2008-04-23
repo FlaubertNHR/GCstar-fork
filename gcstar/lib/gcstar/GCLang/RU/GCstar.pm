@@ -185,8 +185,10 @@
         'AboutVersion' => 'Версия',
         'AboutTeam' => 'Команда',
         'AboutWho' => 'Christian Jodar (Tian): Руководитель проекта, Программист
+Nyall Dawson (Zombiepig): Программист
+TPF: Программист
 Adolfo González: Программист
-Nyall Dawson (Zombiepig): Программист',
+',
         'AboutLicense' => 'Распространяется под лицензией GNU GPL
 Логотипы Copyright le Spektre
 http://le-spektre.org',
