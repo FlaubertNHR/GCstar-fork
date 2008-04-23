@@ -39,7 +39,7 @@ use GCPlugins::GCPluginsBase;
             if ($url =~ m%^http://.*?images[.-]amazon\.com/images/(I|G)/([-A-Z0-9a-z+]*)\._.*?_\.(jpg|gif)%);
         if ($attr->{id} eq 'prodImage')
         {
-            $url =~ s/\._AA[0-9]*_//;
+            $url =~ s/_AA[0-9]*_//;
             return $url;
         }
         return '';
