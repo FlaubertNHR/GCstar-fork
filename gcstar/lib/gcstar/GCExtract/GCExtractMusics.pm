@@ -216,25 +216,20 @@ use GCDialogs;
         my ($self) = @_;
         my $file = $self->{fileName};
         my $info = {};
+        return $info if ! -e $file;
         return $info if ! $self->{hasNetFreeDB};
-        
-#        my $freedb = Net::FreeDB->new(HOST => 'freedb.freedb.org', PORT => 888) or die "BUG : $@\n";
+
         my $freedb = Net::FreeDB->new;
         my $discdata = $freedb->getdiscdata($file);
         return if !$discdata;
         my $cddb_file_object;
         my @results;
 
-#        use Data::Dumper;
-#        print "Sites : ",Dumper($freedb->sites),"\n";
-
-#        print "ID : ",$discdata->{ID},"\n";
         foreach (@genres)
         {
             my $tmpCddb = $freedb->read($_, $discdata->{ID});
             if ($tmpCddb)
             {
-#                print "Dump : ", Dumper($tmpCddb), "\n";
                 $tmpCddb->{genre} = $tmpCddb->genre || $_;
                 push @results, $tmpCddb;
             }
@@ -261,7 +256,6 @@ use GCDialogs;
             $cddb_file_object = $results[$selected];
         }
 
-        #my $cddb_file_object = $freedb->read($genres[10], $discdata->{ID});
         foreach my $track ($cddb_file_object->tracks)
         {
             $self ->addTrack($track->title,$track->length,$track->number);
@@ -325,24 +319,34 @@ use GCDialogs;
     sub getInfo
     {
         my $self = shift;
-        open FILE, '<'.$self->{fileName};
-        binmode FILE;
-
         my $info = {};
         $self->resetTracks;
 
-        $self->{file} = \*FILE;
-        my $header = <FILE>;
-        
-        $info = $self->getM3UInfo
-            if ($self->{fileName} =~ /m3u$/) || ($header =~ /^#EXTM3U/);
-        $info = $self->getPLSInfo
-            if ($self->{fileName} =~ /pls$/) || ($header =~ /^\[playlist\]/);
-        $info = $self->getFreeDB
-            if ($self->{fileName} =~ /\/dev\//);
-        $self->addFirstTrackInfo($info);
+        if ((!$self->{fileName}) || ($self->{fileName} =~ /\/dev\//))
+        {
+            if (!$self->{fileName})
+            {
+                $self->{fileName} = $self->{parent}->{options}->cdDevice;
+            }
+            $info = $self->getFreeDB;
+        }
+        else
+        {
 
-        close FILE;
+            open FILE, '<'.$self->{fileName};
+            binmode FILE;
+
+            $self->{file} = \*FILE;
+            my $header = <FILE>;
+        
+            $info = $self->getM3UInfo
+                if ($self->{fileName} =~ /m3u$/) || ($header =~ /^#EXTM3U/);
+            $info = $self->getPLSInfo
+                if ($self->{fileName} =~ /pls$/) || ($header =~ /^\[playlist\]/);
+            close FILE;
+        }
+
+        $self->addFirstTrackInfo($info);
 
         return if !defined $info;
         my $result;

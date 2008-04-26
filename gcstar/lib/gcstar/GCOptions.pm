@@ -163,6 +163,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 expandersMode    => 'cut',
                 dateFormat       => '%d/%m/%Y',
                 spellCheck       => 1,
+                cdDevice         => '/dev/cd',
             ); 
         }; # if
 
@@ -431,6 +432,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{audio} = $self->{options}->audio;
         $self->{imageEditor} = $self->{options}->imageEditor;
 
+        $self->{cdDevice}->setValue($self->{options}->cdDevice);
         $self->{images}->setValue($self->{options}->images);
         $self->{confirm}->set_active($self->{options}->confirm);
         $self->{autosave}->set_active($self->{options}->autosave);
@@ -543,6 +545,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->audio($self->{audio});
         $self->{options}->imageEditor($self->{imageEditor});
 
+        $self->{options}->cdDevice($self->{cdDevice}->getValue);
         $self->{options}->images($self->{images}->getValue);
         $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
         $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
@@ -729,6 +732,9 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 $self->{dateFormat}->hide_all;
             }
             $self->{status}->hide_all;
+            # CD Device
+            $self->{cdDeviceLabel}->hide_all;
+            $self->{cdDevice}->hide_all;
             # Pictures
 #            $self->{labelImagesGroup}->hide_all;
 #            $self->{labelImages}->hide_all;
@@ -1060,16 +1066,19 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         #################
         my $vboxPath = new Gtk2::VBox(0,0);
 
-        my $tablePath = new Gtk2::Table(13, 4, 0);
+        my $tablePath = new Gtk2::Table(14, 4, 0);
+        my $pathRow = -1;
         $tablePath->set_row_spacings($GCUtils::halfMargin);
         $tablePath->set_col_spacings($GCUtils::margin);
         $tablePath->set_border_width($GCUtils::margin);
 
         my $labelProgramsGroup = new GCHeaderLabel($parent->{lang}->{OptionsPathProgramsGroup});
-        $tablePath->attach($labelProgramsGroup, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
+        $pathRow++;
+        $tablePath->attach($labelProgramsGroup, 0, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
         
         $self->{systemPrograms} = new Gtk2::RadioButton(undef, $parent->{lang}->{OptionsProgramsSystem});
-        $tablePath->attach($self->{systemPrograms}, 2, 4, 1, 2, 'fill', 'fill', 0, 0);
+        $pathRow++;
+        $tablePath->attach($self->{systemPrograms}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
         $self->{programTypeGroup} = $self->{systemPrograms}->get_group;
         $self->{userPrograms} = new Gtk2::RadioButton($self->{programTypeGroup}, $parent->{lang}->{OptionsProgramsUser});
         $self->{defineProgramsButton} = new GCButton($parent->{lang}->{OptionsProgramsSet});
@@ -1081,40 +1090,57 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $hboxDefinePrograms = new Gtk2::HBox(0,0);
         $hboxDefinePrograms->pack_start($self->{userPrograms}, 0, 0, 0);
         $hboxDefinePrograms->pack_start($self->{defineProgramsButton}, 0, 0, 2*$GCUtils::margin);
-        $tablePath->attach($hboxDefinePrograms, 2, 4, 2, 3, 'fill', [], 0, 0);
+        $pathRow++;
+        $tablePath->attach($hboxDefinePrograms, 2, 4, $pathRow, $pathRow + 1, 'fill', [], 0, 0);
         $self->{userPrograms}->signal_connect('toggled' => sub {
             $self->{defineProgramsButton}->lock(! $self->{userPrograms}->get_active);
         });
 
+        $self->{cdDeviceLabel} = new GCLabel($parent->{lang}->{OptionsCdDevice});
+        $self->{cdDevice} = new GCFile($self,
+                                       $self->{parent}->{lang}->{FileChooserOpenDirectory},
+                                       'select-folder');
+        $pathRow++;
+        $tablePath->attach($self->{cdDeviceLabel}, 2, 3, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
+        $tablePath->attach($self->{cdDevice}, 3, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
+
         $self->{labelImagesGroup} = new GCHeaderLabel($parent->{lang}->{OptionsPathImagesGroup});
-        $tablePath->attach($self->{labelImagesGroup}, 0, 4, 4, 5, 'fill', 'fill', 0, 0);
+        $pathRow += 2;
+        $tablePath->attach($self->{labelImagesGroup}, 0, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
         $self->{labelImages} = new GCLabel($parent->{lang}->{OptionsImages});
-        $tablePath->attach($self->{labelImages}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
+        $pathRow++;
+        $tablePath->attach($self->{labelImages}, 2, 3, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
         $self->{images} = new GCFile($self,
                                      $self->{parent}->{lang}->{FileChooserOpenDirectory},
                                      'select-folder',
                                      0,
                                      $GCOptions::DEFAULT_IMG_DIR);
         $self->{images}->setWidth(40);
-        $tablePath->attach($self->{images}, 3, 4, 5, 6, ['expand', 'fill'], 'fill', 0, 0);
+        $tablePath->attach($self->{images}, 3, 4, $pathRow, $pathRow + 1, ['expand', 'fill'], 'fill', 0, 0);
 	
         $self->{labelPicturesWorkingDir} = new GCLabel($parent->{lang}->{OptionsPicturesWorkingDir});
-        $tablePath->attach($self->{labelPicturesWorkingDir}, 2, 4, 6, 7, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $pathRow++;
+        $tablePath->attach($self->{labelPicturesWorkingDir}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
         $self->{labelPicturesFileBase} = new GCLabel($parent->{lang}->{OptionsPicturesFileBase});
-        $tablePath->attach($self->{labelPicturesFileBase}, 2, 4, 7, 8, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $pathRow++;
+        $tablePath->attach($self->{labelPicturesFileBase}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
 
         $self->{picturesNameFormat} = new GCLabel($parent->{lang}->{OptionsPicturesFormat});
-        $tablePath->attach($self->{picturesNameFormat}, 2, 4, 9, 10, 'fill', 'fill', 0, 0);
+        $pathRow += 2;
+        $tablePath->attach($self->{picturesNameFormat}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
         $self->{picturesNameAuto} = new Gtk2::RadioButton(undef, $parent->{lang}->{OptionsPicturesFormatInternal});
-        $tablePath->attach($self->{picturesNameAuto}, 2, 4, 10, 11, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $pathRow++;
+        $tablePath->attach($self->{picturesNameAuto}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
         $self->{picturesNameGroup} = $self->{picturesNameAuto}->get_group;
         $self->{picturesNameTitle} = new Gtk2::RadioButton($self->{picturesNameGroup}, $parent->{lang}->{OptionsPicturesFormatTitle});
-        $tablePath->attach($self->{picturesNameTitle}, 2, 4, 11, 12, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $pathRow++;
+        $tablePath->attach($self->{picturesNameTitle}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
 
         $self->{useRelativePaths} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseRelativePaths});
         $self->{useRelativePaths}->set_active($options->useRelativePaths);
         $self->{useRelativePaths}->set_active(0) if (! $options->exists('useRelativePaths'));
-        $tablePath->attach($self->{useRelativePaths}, 2, 4, 12, 13, 'fill', 'fill', 0, 0);
+        $pathRow++;
+        $tablePath->attach($self->{useRelativePaths}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
 
         $vboxPath->pack_start($tablePath, 0, 0, 0);
 
