@@ -9,7 +9,7 @@
 	* New translations
 		- Ukrainian translation added thanks to Ailandar.
 		- Hungarian translation added thanks to Takács László Krisztián.
-		- Greek translation added thanks to .
+		- Greek translation added thanks to Dimitri Glentadakis.
 
 	* Toolbar improvements
 		- User can choose what controls are shown and their order.
@@ -35,6 +35,8 @@
 		  'Regular expression'.
 		- An option has been added in advanced search to select if it should be
 		  case-sensitive or not.
+		- Another option in advanced search is available to ignore accents and
+		  other diacritics.
 		- When comparison is 'Range', there are 2 fields to enter values in
 		  criteria of advanced search.
 		- Performance enhancements.

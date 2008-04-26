@@ -10,7 +10,7 @@
 	* Nouvelles traductions
 		- Traduction ukrainienne ajoutée grâce à Ailandar.
 		- Traduction hongroise ajoutée grâce à Takács László Krisztián.
-		- Traduction grecque ajoutée grâce à .
+		- Traduction grecque ajoutée grâce à Dimitri Glentadakis.
 
 	* Améliorations de la barre d'outils
 		- L'utilisateur peut choisir quels boutons sont affichés et dans quel
@@ -38,6 +38,8 @@
 		  'Ne contient pas' et 'Expression régulière'.
 		- Une option dans la recherche avancée permet d'indiquer si elle doit
 		  distinguer ou non les majuscules des minuscules.
+		- Une autre option de la recherche avancée permet d'ignorer les accents
+		  et autres diacritiques.
 		- Quand la comparaison est 'Intervalle', il y a 2 champs pour entrer
 		  les valeurs dans les critères d'une recherche avancée.
 		- Meilleures performances.
