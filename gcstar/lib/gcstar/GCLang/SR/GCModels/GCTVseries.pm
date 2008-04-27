@@ -25,71 +25,26 @@
 ###################################################
     
     use strict;
+    use GCLang::GCLangUtils;
     use base 'Exporter';
 
     our @EXPORT = qw(%lang);
 
     our %lang = (
     
-        CollectionDescription => 'TV Series collection',
+        CollectionDescription => 'TV Shows (series) collection',
         Items => 'Series',
         NewItem => 'New series',
-    
-    
-        Id => 'Id',
         Name => 'Name',
-        Series => 'Series',
         Season => 'Season',
         Part => 'Part',
-        Title => 'Title',
-        Seen => 'Viewed',
+        Episodes => 'Episodes',
         FirstAired => 'First Aired',
         Time => 'Ep. Length',
-        Country => 'Country',
-        Director => 'Director',
         Producer => 'Producer',
         Music => 'Music',
-        MinimumAge => 'Minimum age',
-        Music => 'Music',
-        Image => 'Picture',
-        Genre => 'Genre',
-
-        Actors => 'Cast',
-        Actor => 'Actor',
-        Role => 'Role',
-        Synopsis => 'Synopsis',
-
-        Episodes => 'Episodes',
-
-        Audio => 'Audio',
-        Subtitles => 'Subtitles',
-        Trailer => 'Video file',
-        Format => 'Format',
-        Comment => 'Comments',
-        Url => 'Web page',
-
-        SeenYes => 'Viewed',
-        SeenNo => 'Not viewed',
-
-        AgeUnrated => 'Unrated',
-        AgeAll => 'All Ages',
-        AgeParent => 'Parental Guidance',
-
-        Main => 'Main items',
-        General => 'General',
-        Details => 'Details',
-
-        Information => 'Information',
-        Languages => 'Languages',
-        Encoding => 'Encoding',
-
-        FilterAudienceAge => 'Audience age',
-        FilterSeenNo => '_Not Yet Viewed',
-        FilterSeenYes => '_Already Viewed',
-        FilterRatingSelect => 'Rating At _Least...',
-
-        ExtractSize => 'Size',
      );
+     importTranslation('Films');
 }
 
 1;

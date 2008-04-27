@@ -1,5 +1,5 @@
 {
-    package GCLang::EN::GCModels::GCTVepisodes;
+    package GCLang::FR::GCModels::GCTVepisodes;
 
     use utf8;
 ###################################################
@@ -25,69 +25,24 @@
 ###################################################
     
     use strict;
+    use GCLang::GCLangUtils;
     use base 'Exporter';
 
     our @EXPORT = qw(%lang);
 
     our %lang = (
     
-        CollectionDescription => 'TV Shows (episodes) collection',
-        Items => 'Episodes',
-        NewItem => 'New episode',
-        NewSeries => 'New series',
-    
-    
-        Id => 'Id',
-        Name => 'Name',
-        Series => 'Series',
-        Season => 'Season',
-        Episode => 'Episode',
-        Seen => 'Viewed',
-        FirstAired => 'First aired',
-        Time => 'Ep. length',
-        Country => 'Country',
-        Director => 'Director',
-        Producer => 'Producer',
-        Music => 'Music',
-        MinimumAge => 'Minimum age',
-        Music => 'Music',
-        Image => 'Picture',
-        Genre => 'Genre',
-
-        Actors => 'Cast',
-        Actor => 'Actor',
-        Role => 'Role',
-        Synopsis => 'Synopsis',
-
-        Audio => 'Audio',
-        Subtitles => 'Subtitles',
-        VideoFile => 'Video file',
-        Format => 'Format',
-        Comment => 'Comments',
-        Url => 'Web page',
-
-        SeenYes => 'Viewed',
-        SeenNo => 'Not viewed',
-
-        AgeUnrated => 'Unrated',
-        AgeAll => 'All Ages',
-        AgeParent => 'Parental Guidance',
-
-        Main => 'Main items',
-        General => 'General',
-        Details => 'Details',
-
-        Information => 'Information',
-        Languages => 'Languages',
-        Encoding => 'Encoding',
-
-        FilterAudienceAge => 'Audience age',
-        FilterSeenNo => '_Not Yet Viewed',
-        FilterSeenYes => '_Already Viewed',
-        FilterRatingSelect => 'Rating At _Least...',
-
-        ExtractSize => 'Size',
-     );
+        CollectionDescription => 'Collection d\'épisodes de séries TV',
+        Items => {0 => 'Épisode',
+                  1 => 'Épisode',
+                  X => 'Épisodes'},
+        NewItem => 'Nouvel épisode',
+        NewSeries => 'Nouvelle série',
+        Episode => 'Épisode',
+    );
+    # Both of them are required as importTranslation doesn't recurse
+    importTranslation('films');
+    importTranslation('TVseries');
 }
 
 1;

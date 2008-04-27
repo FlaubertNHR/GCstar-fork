@@ -34,6 +34,9 @@ sub importTranslation
 {
     my ($replace) = @_;
     my ($pack) = caller(0);
+    my (undef, undef, undef, $subroutine) = caller(2);
+    # Avoid recursion as it could lead to some problems
+    return if $subroutine =~ /importTranslation/;
     #Create the new package name. It supposes the module are in the same subfolders
     (my $newPack = $pack) =~ s/(GC(Import|Export)?)(\w*)$/$1$replace/;
     (my $newModule = $newPack) =~ s|::|/|g;

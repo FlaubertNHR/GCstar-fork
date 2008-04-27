@@ -25,6 +25,7 @@
 ###################################################
     
     use strict;
+    use GCLang::GCLangUtils;
     use base 'Exporter';
 
     our @EXPORT = qw(%lang);
@@ -34,63 +35,18 @@
         CollectionDescription => 'Collection de séries TV',
         Items => {0 => 'Série',
                   1 => 'Série',
-                  X => 'Livres'},
+                  X => 'Séries'},
         NewItem => 'Nouvelle série',
-    
-    
-        Id => 'Id',
         Name => 'Nom',
-        Series => 'Série',
         Season => 'Saison',
         Part => 'Partie',
-        Title => 'Titre',
-        Seen => 'Déjà vu',
+        Episodes => 'Épisodes',
         FirstAired => 'Première diffusion',
         Time => 'Durée épisode',
-        Country => 'Pays',
-        Director => 'Réalisateur',
         Producer => 'Producteur',
         Music => 'Musique',
-        MinimumAge => 'Age minimum',
-        Image => 'Image',
-        Genre => 'Genre',
-
-        Actors => 'Acteurs',
-        Actor => 'Acteur',
-        Role => 'Rôle',
-        Synopsis => 'Synopsis',
-
-        Episodes => 'Episodes',
-
-        Audio => 'Audio',
-        Subtitles => 'Sous-titres',
-        Trailer => 'Fichier vidéo',
-        Format => 'Format',
-        Comment => 'Commentaires',
-        Url => 'Page web',
-
-        SeenYes => 'Vu',
-        SeenNo => 'Non vu',
-
-        AgeUnrated => 'Inconnu',
-        AgeAll => 'Aucune restriction',
-        AgeParent => 'Accord parental',
-
-        Main => 'Principaux éléments',
-        General => 'Général',
-        Details => 'Détails',
-
-        Information => 'Informations',
-        Languages => 'Langues',
-        Encoding => 'Encodage',
-
-        FilterAudienceAge => 'Age du public',
-        FilterSeenNo => 'Films _non vus',
-        FilterSeenYes => 'Films _déjà vus',
-        FilterRatingSelect => 'Notes au moins égales à...',
-
-        ExtractSize => 'Dimensions',
      );
+     importTranslation('Films');
 }
 
 1;
