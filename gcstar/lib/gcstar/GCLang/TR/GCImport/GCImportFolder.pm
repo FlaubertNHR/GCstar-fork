@@ -26,6 +26,7 @@
     
     use strict;
     use base 'Exporter';
+    use GCLang::GCLangUtils;
 
     our @EXPORT = qw(%lang);
 
@@ -39,18 +40,7 @@
      );
 
     # As this plugin shares some values with ImportList, it adds them from it
-    (my $listPackage = __PACKAGE__) =~ s/Folder/List/;
-    (my $listModule = $listPackage) =~ s|::|/|g;
-    require "$listModule.pm";
-    my %tmpLang;
-    eval "%tmpLang = %".$listPackage."::lang";
-    foreach (keys %tmpLang)
-    {
-        # Add it only if it was not defined previously
-        $lang{$_} = $tmpLang{$_} if ! exists $lang{$_};
-    }
-
-
+    importTranslation('List');
 }
 
 1;
