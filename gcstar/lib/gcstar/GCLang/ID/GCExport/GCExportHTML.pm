@@ -57,7 +57,7 @@
         'Borrowed' => 'Dipinjam oleh: ',
         'NotBorrowed' => 'Tersedia',
         'Top' => 'Kembali ke atas',
-        'Bottom' => 'Bottom',
+        'Bottom' => 'Bawah',
      );
 }
 

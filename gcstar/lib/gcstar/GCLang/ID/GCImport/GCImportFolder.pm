@@ -32,10 +32,9 @@
 
     our %lang = (
         'Name' => 'Folder',
-        'Recursive' => 'Browse sub-folders',
-        'Suffixes' => 'Suffixes or extensions of the files',
-        'SuffixesTooltip' => 'A comma-separated list of suffixes or extensions of files to consider',
-        'Remove' => 'To be removed from names',
+        'Recursive' => 'Jelajah sub-folders',
+        'Suffixes' => 'Awalan atau ekstensi berkas',
+        'Remove' => 'Nama yang akan dihilangkan',
         'RemoveTooltip' => 'A comma-seperated list of words that should be removed from file names to create the fetched names',
      );
 

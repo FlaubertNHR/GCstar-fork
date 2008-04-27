@@ -43,7 +43,7 @@
         Running => 'Durasi',
         Release => 'Tanggal rilis',
         Genre => 'Genre',
-        Origin => 'Origin',
+        Origin => 'Asal',
 
 #For tracks list
         Tracks => 'Daftar track',
