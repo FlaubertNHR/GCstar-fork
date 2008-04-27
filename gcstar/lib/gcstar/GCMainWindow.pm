@@ -2453,7 +2453,7 @@ use Gtk2;
         $self->{ignoreContextActivation} = 0;
         #Assign context menu to items list that will be in charge of displaying it.
         $self->{itemsView}->{context} = $self->{context};
-        
+
         if (!$init)
         {
             $self->checkToolbarOptions;
@@ -2474,6 +2474,7 @@ use Gtk2;
         {
             $self->{toolbar}->setGroupField('')
         }
+        $self->{toolbar}->setItemsList($self->{options}->view);
         $self->{toolbar}->{blocked} = 0;        
     }
     

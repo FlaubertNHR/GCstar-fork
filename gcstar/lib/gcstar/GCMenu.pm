@@ -1188,6 +1188,23 @@ use strict;
                     
                     $self->append_widget($self->{groupBox}, undef, undef);
                 }
+                elsif ($_ eq 'OptionsView')
+                {                    
+                    my %views = %{$self->{lang}->{OptionsViews}};
+                    $self->{controls}->{viewOption} = new GCMenuList;
+                    my @viewsOptions = map {{value => $_, displayed => $views{$_}}}
+                                           (sort keys %views);
+                    $self->{controls}->{viewOption}->setValues(\@viewsOptions);
+                    $self->{controls}->{viewOption}->signal_connect('changed' => sub {
+                        return if $self->{blocked};
+                        $self->{parent}->{options}->view($self->{controls}->{viewOption}->getValue);
+                        $self->{parent}->setItemsList(0, 1);
+                    });
+                    $self->{listViewBox} = new Gtk2::VBox(0,0);
+                    $self->{listViewBox}->set_border_width(0);
+                    $self->{listViewBox}->pack_start($self->{controls}->{viewOption}, 1, 0, 0);
+                    $self->append_widget($self->{listViewBox}, undef, undef);
+                }
                 elsif ($_ eq 'ToolbarQuickSearch')
                 {
                     $self->{quickBox} = new Gtk2::HBox(0,0);
@@ -1324,6 +1341,13 @@ use strict;
             if $self->{controls}->{groupOption};
     }
     
+    sub setItemsList
+    {
+        my ($self, $view) = @_;
+        return if ! $self->{controls}->{viewOption};
+        $self->{controls}->{viewOption}->setValue($view);
+    }
+    
     sub setSize
     {
         my ($self, $size) = @_;
@@ -1403,7 +1427,7 @@ use strict;
             'gtk-new', 'gtk-open', 'gtk-properties', 'gtk-quit',
             'gtk-dnd', 'gtk-delete', 'gtk-find-and-replace',
             'gtk-help',
-            'ToolbarGroupBy', 'ToolbarQuickSearch',
+            'ToolbarGroupBy', 'ToolbarQuickSearch', 'OptionsView',
         ], 1);
     }
     
