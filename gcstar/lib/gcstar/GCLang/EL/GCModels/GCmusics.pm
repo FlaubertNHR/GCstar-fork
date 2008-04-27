@@ -45,7 +45,7 @@
         Running => 'Διάρκεια',
         Release => 'Ημερομηνία έκδοσης',
         Genre => 'Είδος',
-        Origin => 'Origin',
+        Origin => 'Προέλευση',
 
 #For tracks list
         Tracks => 'Λίστα τραγουδιών',

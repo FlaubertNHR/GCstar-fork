@@ -31,12 +31,12 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => 'Folder',
-        'Recursive' => 'Browse sub-folders',
-        'Suffixes' => 'Suffixes or extensions of the files',
-        'SuffixesTooltip' => 'A comma-separated list of suffixes or extensions of files to consider',
-        'Remove' => 'To be removed from names',
-        'RemoveTooltip' => 'A comma-seperated list of words that should be removed from file names to create the fetched names',
+          'Name' => 'Φάκελος',
+          'Recursive' => 'Εξερεύνηση υπό-καταλόγων',
+          'Suffixes' => 'Suffixes ή η επέκταση των αρχείων',
+          'SuffixesTooltip' => 'Να ληφθεί υπ\'όψη η λίστα με διαχωρισμό με κόμμα  των suffixes ή με τις επεκτάσεις των αρχείων',
+          'Remove' => 'Να διαγραφεί από τα ονόματα',
+          'RemoveTooltip' => 'Η λίστα των λέξεων διαχωρισμένες με κόμμα που θα πρέπει να διαγραφεί από τα ονόματα αρχείων για την δημιουργία ονόματος αναζήτησης',
      );
 
     # As this plugin shares some values with ImportList, it adds them from it
