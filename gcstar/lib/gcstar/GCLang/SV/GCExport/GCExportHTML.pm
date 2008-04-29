@@ -57,7 +57,7 @@
         'Borrowed' => 'Lånad av: ',
         'NotBorrowed' => 'Tillgänglig',
         'Top' => 'Topp',
-        'Bottom' => 'Bottom',
+        'Bottom' => 'Botten',
      );
 }
 
