@@ -1574,7 +1574,7 @@ our $linkNameSeparator = '##';
         {
             if (/CollectionDescription\s*=>\s*'(.*?)',/)
             {
-                ($result->{description} = $1) =~ s/\\'/'/;
+                ($result->{description} = $1) =~ s/\\'/'/g;
                 last;
             }
             
