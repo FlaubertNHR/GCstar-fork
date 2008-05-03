@@ -3203,7 +3203,9 @@ BEGIN {
         $self->set_focus_on_click(1);
 		# Select the 1st one under a parent if it has been selected
         $self->signal_connect('changed' => sub {
-            my $value = ($self->{model}->get($self->get_active_iter))[0];
+        	my $activeIter = $self->get_active_iter;
+        	return if !$activeIter;
+            my $value = ($self->{model}->get($activeIter))[0];
             if (!defined $value)
             {
                 my $iter = $self->get_active_iter;
