@@ -1572,9 +1572,9 @@ our $linkNameSeparator = '##';
         binmode(LANG, ':utf8');
         while (<LANG>)
         {
-            if (/CollectionDescription\s*=>\s*'(.*?)'/)
+            if (/CollectionDescription\s*=>\s*'(.*?)',/)
             {
-                $result->{description} = $1;
+                ($result->{description} = $1) =~ s/\\'/'/;
                 last;
             }
             
