@@ -43,7 +43,7 @@
         Running => 'Durada',
         Release => 'Data de publicació',
         Genre => 'Gènere',
-        Origin => 'Origin',
+        Origin => 'Origen',
 
 #For tracks list
         Tracks => 'Llista de cançons',
