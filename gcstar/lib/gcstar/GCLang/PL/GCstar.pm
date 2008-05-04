@@ -277,6 +277,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Do Zbioru możesz dodać wiele pozycji jednocześnie, wybierając je trzymaj wciśnięty klawisz Ctrl lub Shift',
         
         'OptionsTitle' => 'Preferencje',
+		'OptionsExpertMode' => 'Expert Mode',
         'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Przeglądarka',
         'OptionsPlayer' => 'Odtwarzacz multimedialny',

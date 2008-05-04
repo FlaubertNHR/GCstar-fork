@@ -277,6 +277,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Anda dapat menambah barang lebih dari satu ke koleksi dengan menekan+tahan tombol Ctrl atau Shift dan pilih barang yang akan dimasukkan',
         
         'OptionsTitle' => 'Preferences',
+		'OptionsExpertMode' => 'Expert Mode',
         'OptionsPrograms' => 'Tetapkan jenis aplikasi untuk digunakan oleh media yang berbeda, tinggalkan kosong untuk menggunakan konfigurasi dasar sistem',
         'OptionsBrowser' => 'Penjelajah web',
         'OptionsPlayer' => 'Video player',

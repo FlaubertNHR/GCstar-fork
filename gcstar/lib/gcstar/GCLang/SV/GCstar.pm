@@ -273,6 +273,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Du kan lägga till flera produkter till en samling genom att hålla ner Ctrl- eller Skift-tangenten för att markera dem',
         
         'OptionsTitle' => 'Inställningar',
+		'OptionsExpertMode' => 'Expert Mode',
         'OptionsPrograms' => 'Specifiera program att använda med övrig media, lämna tomt för att använda systemets inställningar.',
         'OptionsBrowser' => 'Webbläsare',
         'OptionsPlayer' => 'Videospelare',

@@ -276,6 +276,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Vous pouvez ajouter plusieurs éléments à la collection en maintenant la touche Shift ou Ctrl et en les sélectionnant',
 
         'OptionsTitle' => 'Préférences',
+		'OptionsExpertMode' => 'Expert Mode',
         'OptionsPrograms' => 'Indiquez les applications à utiliser, ou laissez vide pour utiliser celles par défaut',
         'OptionsBrowser' => 'Navigateur web',
         'OptionsPlayer' => 'Lecteur de vidéos',

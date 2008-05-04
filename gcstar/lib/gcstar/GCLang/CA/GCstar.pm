@@ -277,6 +277,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Podeu afegir múltiples elements a la col·lecció pitjant la tecla Ctrl o Majús i seleccionant-los',
 
         'OptionsTitle' => 'Preferències',
+		'OptionsExpertMode' => 'Expert Mode',
         'OptionsPrograms' => 'Especifiqueu els programes a utilitzar pels diferents continguts, deixau-ho en blanc per utilitzar els predeterminats del sistema',
         'OptionsBrowser' => 'Navegador d\'Internet',
         'OptionsPlayer' => 'Reproductor de vídeo',

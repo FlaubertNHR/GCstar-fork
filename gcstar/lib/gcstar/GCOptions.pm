@@ -1363,7 +1363,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         $self->vbox->pack_start($tabs, 1, 1, 0);
 
-        $self->{expert} = new Gtk2::CheckButton('Expert Mode');
+        $self->{expert} = new Gtk2::CheckButton($parent->{lang}->{OptionsExpertMode});
         $self->{expert}->signal_connect('toggled' => sub {
             $self->show_all;
         });

@@ -281,6 +281,7 @@ http://le-spektre.org\'a aittir.',
         'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
         
         'OptionsTitle' => 'Ayarlar',
+		'OptionsExpertMode' => 'Expert Mode',
         'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Web tarayıcı',
         'OptionsPlayer' => 'Video oynatıcı',

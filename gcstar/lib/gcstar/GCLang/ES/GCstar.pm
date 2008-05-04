@@ -278,6 +278,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Puedes añadir varios elementos a la colección presionando Control ó Mayúsculas y seleccionándolos',
 
         'OptionsTitle' => 'Preferencias',
+		'OptionsExpertMode' => 'Expert Mode',
         'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Navegador de Internet',
         'OptionsPlayer' => 'Reproductor de video',
