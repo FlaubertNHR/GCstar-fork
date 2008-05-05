@@ -89,7 +89,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         else
         {
 
-            if ( ($tagname eq 'h2') && ($attr->{id} eq 'titre_jeu') )
+            if ($tagname eq 'h2')
             {
                     $self->{is} = 'name';
             }
@@ -102,27 +102,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                    $self->{isStrong} = 1;
             }
-            elsif ( ($tagname eq 'a') && ($self->{isEditor}) )
-            {
-                    $self->{is} = 'editor';
-                    $self->{isEditor} = 0;
-            }
-            elsif ($self->{isDeveloper})
-            {
-                    $self->{is} = 'developer';
-                    $self->{isDeveloper} = 0;
-            }
-            elsif ( ($tagname eq 'td') && ($self->{isGenre}) )
-            {
-                    $self->{is} = 'genre';
-                    $self->{isGenre} = 0;
-            }
-            elsif ( ($tagname eq 'td') && ($self->{isDate}) )
-            {
-                    $self->{is} = 'released';
-                    $self->{isDate} = 0;
-            }
-            elsif ( ($tagname eq 'div') && ($attr->{id} eq 'commander') )
+            elsif ( ($tagname eq 'li') && ($attr->{class} eq 'jaquette') )
             {
                     $self->{isBox} = 1;
             }
@@ -135,56 +115,44 @@ use GCPlugins::GCgames::GCgamesCommon;
                     }
                     $self->{isBox} = 0;
             }
-            elsif ( ($tagname eq 'div') && ($attr->{id} eq 'quelques_images') )
+            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'series_images') )
             {
                     $self->{isScreen} = 1;
             }
             elsif ( ($tagname eq 'img') && ($self->{isScreen}) )
             {
-                    if ($self->{curInfo}->{screenshot1} eq '')
-                    {
-                        $self->{curInfo}->{screenshot1} = $attr->{src};
-                        $self->{curInfo}->{screenshot1} =~ s/.gif/.jpg/;
-                    }
-                    elsif ($self->{curInfo}->{screenshot2} eq '')
-                    {
-                        $self->{curInfo}->{screenshot2} = $attr->{src};
-                        $self->{curInfo}->{screenshot2} =~ s/.gif/.jpg/;
-                        $self->{isScreen} = 0;
-                    }
+                if ($self->{curInfo}->{screenshot1} eq '')
+                {
+                    $self->{curInfo}->{screenshot1} = $attr->{src};
+                    $self->{curInfo}->{screenshot1} =~ s/.gif/.jpg/;
+                }
+                elsif ($self->{curInfo}->{screenshot2} eq '')
+                {
+                    $self->{curInfo}->{screenshot2} = $attr->{src};
+                    $self->{curInfo}->{screenshot2} =~ s/.gif/.jpg/;
+                    $self->{isScreen} = 0;
+                }
             }
-            elsif ( ($tagname eq 'p') && ($attr->{class} eq 'lien_base') )
+            elsif ($tagname eq 'a')
             {
-                    $self->{isTest} = 2;
-            }
-            elsif ( ($tagname eq 'a') && ($self->{urlTips} eq '1') )
-            {
+                if (($attr->{href} =~ m|/etajvhtm/|) && ! ($self->{urlTips}))
+                {
+                    print "SAVING TIPS : ",$attr->{href},"\n";
                     $self->{urlTips} = $attr->{href};
-            }
-            elsif ( ($tagname eq 'a') && ($self->{isTest} eq '1') )
-            {
+                }
+                elsif (!$self->{curInfo}->{description} && ($attr->{href} =~ /[-_]test\.htm$/) && (!$self->{testLoaded}))
+                {
                     my $html = $self->loadPage($attr->{href});
                     my $found = index($html,"<p id=\"chapo\">");
                     if ( $found >= 0 )
                     {
-                       my $html_Desc = substr($html, $found +length('<p id="chapo">'),length($html)- $found -length('<p id="chapo">'));
-                       $html_Desc = substr($html_Desc,index($html_Desc,"<strong>") + length("<strong>"),index($html_Desc,"</strong>")-index($html_Desc,"<strong>")-length("<strong>") );
-                       $html_Desc =~ s|\x{92}|'|gi;
-                       $self->{curInfo}->{description} = $html_Desc;
+                        my $html_Desc = substr($html, $found +length('<p id="chapo">'),length($html)- $found -length('<p id="chapo">'));
+                        $html_Desc = substr($html_Desc,index($html_Desc,"<strong>") + length("<strong>"),index($html_Desc,"</strong>")-index($html_Desc,"<strong>")-length("<strong>") );
+                        $html_Desc =~ s|\x{92}|'|gi;
+                        $self->{curInfo}->{description} = $html_Desc;
                     }
-                    $found = index($html,"<dt>Multijoueurs :</dt>");
-                    if ( $found >= 0 )
-                    {
-                       my $html_Nbr = substr($html, $found + length("<dt>Multijoueurs :</dt>"), length($html)- $found -length("<dt>Multijoueurs :</dt>"));
-                       $html_Nbr = substr($html_Nbr,index($html_Nbr,"<dd>") + length("<dd>") ,index($html_Nbr,"</dd>")-index($html_Nbr,"<dd>")-length("<dd>") );
-                       $html_Nbr =~ s/-/1/;
-                       $html_Nbr =~ s/Non/1/;
-                       $html_Nbr =~ s/non/1/;
-                       $html_Nbr =~ s/Oui/Multijoueurs/;
-                       $html_Nbr =~ s/oui/Multijoueurs/;
-                       $self->{curInfo}->{players} = $html_Nbr;
-                    }
-                    $self->{isTest} = 0;
+                    $self->{testLoaded} = 1;
+                }
             }
 
         }
@@ -247,39 +215,30 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         else
         {
-            if ($self->{is})
+            if ($self->{isStrong})
+            {
+                $self->{is} = 'released' if ($origtext =~ /Sortie :/) || ($origtext =~ /Sortie France :/);
+                $self->{is} = 'genre' if $origtext =~ /Type :/;
+                $self->{is} = 'description' if $origtext =~ /Descriptif :/;
+                $self->{isEditor} = 1 if $origtext =~ /Editeur :/;
+                $self->{is} = 'developer' if $origtext =~ /D.*?veloppeur :/;
+                $self->{is} = 'players' if $origtext =~ /Multijoueurs :/;
+                $self->{isStrong} = 0;
+            }
+            elsif ($self->{is})
             {
                 $origtext =~ s/^\s*//;
                 $origtext =~ s/\n$//;
                 
-                $self->{curInfo}->{$self->{is}} = $origtext;
-                $self->{is} = '';
-            }
-            elsif ($self->{isStrong})
-            {
-                $self->{isDate} = 1 if $origtext =~ /Sortie :/;
-                $self->{isDate} = 1 if $origtext =~ /Sortie France :/;
-                $self->{isGenre} = 1 if $origtext =~ /Type :/;
-                $self->{isEditor} = 1 if $origtext =~ /Editeur :/;
-                $self->{isDeveloper} = 1 if $origtext =~ /D.veloppeur :/;
-                $self->{isStrong} = 0;
-            }
-            elsif ($self->{isTest} eq '2')
-            {
-                if ($origtext eq 'Voir toutes les ')
+                if ($self->{is} eq 'players')
                 {
-                    $self->{urlTips} = 1;
-                    $self->{isTest} = 0;
-                }
-                elsif ($origtext eq 'Lire le ')
-                {
-                    $self->{isTest} = 1;
-                }
-                else
-                {
-                    $self->{isTest} = 0;
+                    $origtext =~ s/-/1/;
+                    $origtext =~ s/non/1/i;
+                    $origtext =~ s/oui/Multijoueurs/i;
                 }
                 
+                $self->{curInfo}->{$self->{is}} = $origtext;
+                $self->{is} = '';
             }
         }
     } 
@@ -289,20 +248,24 @@ use GCPlugins::GCgames::GCgamesCommon;
         my $self = shift;
         
         my $html = $self->loadPage($self->{urlTips});
-        my $found = index($html,"\" onClick=");
-        if ( $found >= 0 )
-        {
-          $html = substr($html, 0, $found );
-          $html = reverse($html);
-          $html = substr($html,0, index($html,"\"=ferh a<"));
-          $html = reverse($html);
-        }
-        else
-        {
-          $html = "";
-        }
+#        my $found = index($html,"\" onClick=");
+#        if ( $found >= 0 )
+#        {
+#          $html = substr($html, 0, $found );
+#          $html = reverse($html);
+#          $html = substr($html,0, index($html,"\"=ferh a<"));
+#          $html = reverse($html);
+#        }
+#        else
+#        {
+#          $html = "";
+#        }
 
-        return $html;
+        print "Parsing $html\n";
+        $html =~ m|<div id="col1">(.*?)<div id="barre_outils">|ms;
+        my $tips = $1;
+
+        return $tips;
     }
 
     sub new
@@ -329,7 +292,6 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{SavePlatform} = "";
         $self->{is} = '';
         $self->{isStrong} = '';
-        $self->{isTest} = 0;
         $self->{urlTips} = "";
 
         return $self;
@@ -350,6 +312,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             $html =~ s|<img src="../pics/psx/triangle.gif" />|triangle|gi;
             $html =~ s|\x{92}|'|gi;
         }
+        $self->{testLoaded} = 0;
         return $html;
     }
     
