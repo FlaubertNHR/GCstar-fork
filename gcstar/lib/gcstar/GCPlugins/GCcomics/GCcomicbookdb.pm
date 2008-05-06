@@ -122,6 +122,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 {
                     $self->{curInfo}->{image} = "http://www.comicbookdb.com/".$attr->{href};
                 }
+                elsif (($tagname eq "img") && ($attr->{src} =~ /^graphics\/comic_graphics\// ) && (!$self->{curInfo}->{image}))
+                {
+                    $self->{curInfo}->{image} = "http://www.comicbookdb.com/".$attr->{src};
+                }
+
             }
         }
     }
@@ -203,6 +208,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             {
                 $self->{curInfo}->{volume} = $1;
             }
+            elsif (($self->{insideHeadline}) && ($origtext =~ /vol\. (\d+)/))
+            {
+                $self->{curInfo}->{volume} = $1;
+            }
             elsif (($self->{insideSubHeadline}) && ($origtext =~ /\"(.*)\"/))
             {
                 $self->{curInfo}->{title} = $1;
@@ -251,7 +260,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             }
             elsif ($self->{nextisSynopsis})
             {
-                if (!$origtext =~ /None entered./)
+                if ($origtext !~ /None entered./)
                 {
                     $self->{curInfo}->{synopsis} = $origtext;
                     $self->{curInfo}->{synopsis} =~ s/^(\s)*//;
