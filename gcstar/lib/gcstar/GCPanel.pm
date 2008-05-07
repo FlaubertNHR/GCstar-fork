@@ -1299,7 +1299,8 @@ use strict;
 		}
         elsif ($info->{type} eq 'number')
         {
-            if ($info->{displayas} eq 'graphical')
+            if (($info->{displayas} eq 'graphical')
+             && ($self->{parent}->{options}->useStars))
             {
                 $widget = new GCNumeric($info->{init}, 0, $info->{max}, 0, 'graphical');
             }
