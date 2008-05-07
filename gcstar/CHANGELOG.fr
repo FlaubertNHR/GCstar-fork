@@ -18,6 +18,8 @@
 		- Les éléments utiles des menus peuvent aussi être utilisés comme
 		  boutons dans la barre d'outils.
 		- Une recherche rapide peut être ajoutée à la barre d'outils.
+		- De nouveaux contrôles sont disponibles pour changer le type de liste
+		  ou la disposition des informations.
 
 	* Options et préférences modifiées ou ajoutées
 		- Le nombre de colonnes en mode image peut être calculé dynamiquement
@@ -89,6 +91,7 @@
 		  dans la recherche avancée and dans l'historique des emprunts.
 		- Il y avait un problème en filtrant une collection avec des éléments
 		  regroupés.
+		- Rechercher et remplacer ne marchait pas pour les champs complexes.
 		- Après importation, le nombre d'élements n'était pas mis à jour en
 		  mode détaillé.
 		- Le bouton Suivant ne fonctionnait pas lors de l'utilisation de
@@ -111,6 +114,7 @@
 			Tous les modules Amazon
 			CulturaliaNet (Films - ES)
 			IMDb (Films - EN)
+			JeuxVideo.com (Jeux Vidéos - FR)
 			JeuxVideo.fr (Jeux Vidéos - FR)
 			OFDb (Films - DE)
 

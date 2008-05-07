@@ -15,6 +15,8 @@
 		- User can choose what controls are shown and their order.
 		- Useful items from menus can also be used as buttons in toolbar.
 		- A quick search can be added to the toolbar.
+		- New controls can be added to change the list view or the information
+		  layout.
 
 	* Options/preferences changes
 		- Number of columns in image mode can be automatically calculated by
@@ -83,6 +85,7 @@
 		- Date format was not used in the read-only panel, the advanced search
 		  and the history of borrowings.
 		- There was a problem when filtering a collection with grouped items.
+		- Find and Replace was broken for complex fields.
 		- After importing, the item count was not updated in detailed list.
 		- Next button when using 'Many sites' for information fetching was broken.
 		- Prevented a problem with user-defined collections if a field has been
@@ -102,6 +105,7 @@
 			All Amazon plugins
 			CulturaliaNet (Movies - ES)
 			IMDb (Movies - EN)
+			JeuxVideo.com (Video games - FR)
 			JeuxVideo.fr (Video games - FR)
 			OFDb (Movies - DE)
 
