@@ -458,8 +458,8 @@ use GCUtils;
         my ($self, $items) = @_;
 
         $self->{itemsList} = [];
-        @{$self->{items}->{data}} = ();
-        
+        $self->{listModel}->clear;
+        my $i = 0;
         foreach (@{$items})
         {
             next if (!$_->{$self->{borrowerField}}) || ($_->{$self->{borrowerField}} eq 'none');
@@ -468,32 +468,26 @@ use GCUtils;
                 if $borrower eq 'unknown';
             my $lendDate = GCUtils::timeToStr($_->{$self->{lendDateField}},
                                               $self->{parent}->{options}->dateFormat);
-            my @infos = [ $_->{$self->{titleField}},
-                          $borrower,
-                          $lendDate ];
-            push @{$self->{items}->{data}}, @infos;
             push @{$self->{itemsList}}, {
                 $self->{titleField} => $_->{$self->{titleField}},
                 $self->{borrowerField} => $borrower,
                 $self->{lendDateField} => $_->{$self->{lendDateField}}
             };
+            $self->{listModel}->set($self->{listModel}->append,
+                                    0 => $_->{$self->{titleField}},
+                                    1 => $borrower,
+                                    2 => $lendDate,
+                                    3 => $i);
+            $i++;
         }
         
-        $self->{items}->select(0);
-        $self->{items}->columns_autosize;
+        $self->{listView}->columns_autosize;
 
     }
     
     sub show
     {
         my $self = shift;
-
-        for my $i (0..2)
-        {
-            $self->{items}->get_column($i)->set_sort_indicator(0);
-        }
-        $self->{order} = 1;
-        $self->{sort} = -1;
 
         $self->SUPER::show();
         $self->show_all;
@@ -520,7 +514,7 @@ use GCUtils;
         $self->{lendDateField} = $parent->{model}->{commonFields}->{borrower}->{date};
  
         $self->set_modal(1);
-		$self->set_position('center');
+        $self->set_position('center');
         $self->set_default_size(400,400);
 
         $self->{parent} = $parent;
@@ -528,92 +522,51 @@ use GCUtils;
 
         my $hbox = new Gtk2::HBox(0,0);
         
-        $self->{items} = new Gtk2::SimpleList(
-                $parent->{model}->getDisplayedItems => "text",
-                $parent->{lang}->{PanelBorrower} => "text",
-                $parent->{lang}->{BorrowedDate} => "text");
+        $self->{listModel} = new Gtk2::ListStore('Glib::String', 'Glib::String',
+                                                 'Glib::String', 'Glib::Int');
+        $self->{listView} = Gtk2::TreeView->new_with_model($self->{listModel});
+        $self->{listView}->set_rules_hint(1);
+        $self->{listView}->set_headers_clickable(1);
 
-        $self->{items}->set_rules_hint(1);
-        $self->{items}->set_headers_clickable(1);
-        
-        $self->{order} = 1;
-        $self->{sort} = -1;
+        my @columns;
+        push @columns, Gtk2::TreeViewColumn->new_with_attributes($parent->{model}->getDisplayedItems,
+                                                                 Gtk2::CellRendererText->new, 
+                                                                 'text' => 0);
+        push @columns, Gtk2::TreeViewColumn->new_with_attributes($parent->{lang}->{PanelBorrower},
+                                                                 Gtk2::CellRendererText->new, 
+                                                                 'text' => 1);
+        push @columns, Gtk2::TreeViewColumn->new_with_attributes($parent->{lang}->{BorrowedDate},
+                                                                 Gtk2::CellRendererText->new, 
+                                                                 'text' => 2);
+
         for my $i (0..2)
         {
-            $self->{items}->get_column($i)->set_sort_indicator(0);
-            #$self->{items}->get_column($i)->set_resizable(1);
-            $self->{items}->get_column($i)->signal_connect('clicked' => sub {
-                    $self->sort($i);
-                });
+            $columns[$i]->set_resizable(1);
+            $columns[$i]->set_sort_column_id($i);
+            $columns[$i]->set_reorderable(1);
+            $self->{listView}->append_column($columns[$i]);
         }
-
+        $self->{listModel}->set_sort_func(2, sub {
+            my ($model, $a, $b) = @_;
+            my ($day, $month, $year) = split m/\//, 
+                $self->{itemsList}->[$model->get($a, 3)]->{$self->{lendDateField}};
+            my $dateA = join "_", $year, $month, $day;
+            my ($day, $month, $year) = split m/\//, 
+                $self->{itemsList}->[$model->get($b, 3)]->{$self->{lendDateField}};
+            my $dateB = join "_", $year, $month, $day;
+            return $dateA cmp $dateB;
+            
+        });
         my $scrollPanelList = new Gtk2::ScrolledWindow;
         $scrollPanelList->set_policy ('never', 'automatic');
         $scrollPanelList->set_shadow_type('etched-in');
         $scrollPanelList->set_border_width($GCUtils::margin);
-        $scrollPanelList->add($self->{items});
+        $scrollPanelList->add($self->{listView});
 
         $self->vbox->pack_start($scrollPanelList,1,1,0);
  
         return $self;
     }
-    
-    sub sort
-    {
-        my ($self, $col) = @_;
-
-        for my $i (0..2)
-        {
-            $self->{items}->get_column($i)->set_sort_indicator(0);
-        }
-        
-        if ($self->{sort} == $col)
-        {
-            $self->{order} = 1 - $self->{order}
-        }
-        else
-        {
-            $self->{order} = 1;
-        }
-        
-        my $compare;
-        if ($col < 2)
-        {
-            use locale;
-            $compare = sub {
-                return $a->{$self->{titleField}}
-                   cmp $b->{$self->{titleField}};
-            };
-        }
-        elsif ($col == 1)
-        {
-            use locale;
-            $compare = sub {
-                return $a->{$self->{borrowerField}}
-                   cmp $b->{$self->{borrowerField}};
-            };
-        }
-        else
-        {
-            $compare = sub {
-                my ($day, $month, $year) = split m/\//, $a->{$self->{lendDateField}};
-                my $dateA = join "_", $year, $month, $day;
-                ($day, $month, $year) = split m/\//, $b->{$self->{lendDateField}};
-                my $dateB = join "_", $year, $month, $day;
-                return $dateA cmp $dateB;
-            };
-        }
-
-        @{$self->{itemsList}} = sort $compare @{$self->{itemsList}};
-
-
-        $self->{items}->get_column($col)->set_sort_indicator(1);
-        @{$self->{itemsList}} = reverse @{$self->{itemsList}} if ! $self->{order};
-        $self->{items}->get_column($col)->set_sort_order($self->{order} ? 'ascending' : 'descending');
-        $self->setList($self->{itemsList});
-        $self->{sort} = $col;
-    }
-
 }
 
 1;
