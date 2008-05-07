@@ -734,8 +734,8 @@ $hasAboutDialog = 0 if $@;
         $self->show_all;
         my $response = $self->run;
         $self->{field} = $self->{fieldsOption}->getValue;
-        $self->{oldValue} = $self->{old}->get_text;
-        $self->{newValue} = $self->{new}->get_text;
+        $self->{oldValue} = $self->{old}->getValue;
+        $self->{newValue} = $self->{new}->getValue;
         $self->hide;
         return ($response eq 'ok');
     }
@@ -745,16 +745,32 @@ $hasAboutDialog = 0 if $@;
         my ($self, $model) = @_;
 
         $self->{model} = $model;
-        my @values;
-        foreach (@{$model->{fields}})
-        {
-            my $label = $model->getDisplayedText($_->{label});
-            next if ! $label;
-            push @values, {value => $_->{value}, displayed => $label};
-        }
-		$self->{fieldsOption}->setValues(\@values);
+        $self->{fieldsOption}->setModel($model);
+#        my @values;
+#        foreach (@{$model->{fields}})
+#        {
+#            my $label = $model->getDisplayedText($_->{label});
+#            next if ! $label;
+#            push @values, {value => $_->{value}, displayed => $label};
+#        }
+#        $self->{fieldsOption}->setValues(\@values);
     }
     
+    sub updateFields
+    {
+        my $self = shift;
+
+        $self->{layoutTable}->remove($self->{old});
+        ($self->{old}, undef) = $self->{fieldsOption}->createEntryWidget($self, 'eq', $self->{old});
+        $self->{layoutTable}->attach($self->{old}, 1, 2, 1, 2, 'fill', 'expand', 0, 0);
+        $self->{old}->show_all;
+
+        $self->{layoutTable}->remove($self->{new});
+        ($self->{new}, undef) = $self->{fieldsOption}->createEntryWidget($self, 'eq', $self->{new});
+        $self->{layoutTable}->attach($self->{new}, 1, 2, 2, 3, 'fill', 'expand', 0, 0);
+        $self->{new}->show_all;
+    }
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -767,31 +783,39 @@ $hasAboutDialog = 0 if $@;
                                       );
 
         $self->{parent} = $parent;
+
+        # These ones are required for createWidget        
+        $self->{lang} = $parent->{lang};
+        $self->{options} = $parent->{options};
                               
-        my $table = new Gtk2::Table(3,2,0);
-        $table->set_row_spacings(10);
-        $table->set_col_spacings(10);
-        $table->set_border_width(20);
+        $self->{layoutTable} = new Gtk2::Table(3,2,0);
+        $self->{layoutTable}->set_row_spacings(10);
+        $self->{layoutTable}->set_col_spacings(10);
+        $self->{layoutTable}->set_border_width(20);
 
         my $fieldLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceField});
         $fieldLabel->set_alignment(0,0.5);
-        $self->{fieldsOption} = new GCMenuList;
-        $table->attach($fieldLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($self->{fieldsOption}, 1, 2, 0, 1, 'fill', 'expand', 0, 0);
+        $self->{fieldsOption} = new GCFieldSelector(0, undef, 0);
+        $self->{fieldsOption}->signal_connect('changed' => sub {
+            $self->updateFields;
+        });
+        $self->{layoutTable}->attach($fieldLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
+        $self->{layoutTable}->attach($self->{fieldsOption}, 1, 2, 0, 1, 'fill', 'expand', 0, 0);
 
         my $oldLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceOld});
         $oldLabel->set_alignment(0,0.5);
-        $self->{old} = new Gtk2::Entry;
-        $table->attach($oldLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
-        $table->attach($self->{old}, 1, 2, 1, 2, 'fill', 'expand', 0, 0);
+
+        $self->{old} = new GCShortText;
+        $self->{layoutTable}->attach($oldLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
+        $self->{layoutTable}->attach($self->{old}, 1, 2, 1, 2, 'fill', 'expand', 0, 0);
                               
         my $newLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceNew});
         $newLabel->set_alignment(0,0.5);
-        $self->{new} = new Gtk2::Entry;
-        $table->attach($newLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
-        $table->attach($self->{new}, 1, 2, 2, 3, 'fill', 'expand', 0, 0);
+        $self->{new} = new GCShortText;
+        $self->{layoutTable}->attach($newLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
+        $self->{layoutTable}->attach($self->{new}, 1, 2, 2, 3, 'fill', 'expand', 0, 0);
         
-        $self->vbox->pack_start($table, 1, 1, 5);
+        $self->vbox->pack_start($self->{layoutTable}, 1, 1, 5);
         $self->vbox->show_all;
 
         bless ($self, $class);

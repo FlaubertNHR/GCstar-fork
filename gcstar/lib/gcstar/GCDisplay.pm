@@ -499,6 +499,12 @@ use Gtk2;
         bless ($self, $class);
         $self->set_position('center-on-parent');
         $self->{parent} = $parent;
+
+        # These ones are required for createWidget
+        $self->{lang} = $parent->{lang};
+        $self->{options} = $parent->{options};
+        $self->{window} = $self;
+
         $self->{comparisonConvertor} = new GCComparisonSelector($parent);
         $self->{layoutTable} = new Gtk2::Table(1,3,0);
         $self->{layoutTable}->set_row_spacings($GCUtils::halfMargin);
@@ -507,101 +513,6 @@ use Gtk2;
         
         $self->vbox->pack_start($self->{layoutTable}, 1, 1, 0);
         return $self;
-    }
-    
-    sub createWidget
-    {
-        my ($self, $info, $comparison) = @_;
-        my $widget;
-        my $withComparisonLabel = 1;
-
-        if ($info->{type} eq 'short text')
-        {
-            if ($comparison eq 'range')
-            {
-                $widget = new GCRange('text', $self->{parent}->{lang});
-                $widget->setWidth(16);
-                $withComparisonLabel = 0;
-            }
-            else
-            {
-                $widget = new GCShortText;
-            }
-            $widget->signal_connect('activate' => sub {$self->response('ok')} );
-        }
-        elsif ($info->{type} eq 'number')
-        {
-            #If we want to have values that are less to the specified one,
-            #we use max as default to be sure everything will be returned
-            #in that case.
-            my $default = $info->{min};
-            $default = $info->{max}
-                if $comparison =~ /^l/;
-            if (exists $info->{min})
-            {
-                if ($comparison eq 'range')
-                {
-                    $widget = new GCRange('number',
-                                          $self->{parent}->{lang},
-                                          $info->{min},
-                                          $info->{max},
-                                          $info->{step});
-                    $widget->setWidth(16);
-                    $withComparisonLabel = 0;
-                }
-                else
-                {
-                    $widget = new GCNumeric($default,
-                                            $info->{min},
-                                            $info->{max},
-                                            $info->{step});
-                }
-            }
-            else
-            {
-                if ($comparison eq 'range')
-                {
-                    $widget = new GCRange('numeric text', $self->{parent}->{lang});
-                    $widget->setWidth(16);
-                    $withComparisonLabel = 0;
-                }
-                else
-                {
-                    $widget = new GCCheckedText('0-9.');
-                }
-            }
-        }
-        elsif ($info->{type} eq 'checked text')
-        {
-            $widget = new GCCheckedText($info->{format});
-        }
-        elsif (($info->{type} eq 'history text')
-            || (($info->{type} =~ /list/)
-             && ($info->{history} ne 'false')))
-        {
-            $widget = new GCHistoryText;
-        }
-        elsif ($info->{type} eq 'options')
-        {
-            $widget = new GCMenuList;
-            $widget->setValues($self->{model}->getValues($info->{values}), $info->{separator});
-        }
-        elsif ($info->{type} eq 'yesno')
-        {
-            $widget = new GCCheckBoxWithIgnore($self->{parent});
-            $withComparisonLabel = 0;
-        }
-        elsif ($info->{type} eq 'date')
-        {
-            $widget = new GCDate($self, $self->{parent}->{lang}, 1,
-                                 $self->{parent}->{options}->dateFormat);
-        }
-        else
-        {
-            $widget = new GCShortText;
-        }
-        
-        return ($widget, $withComparisonLabel);
     }
     
     sub setModel
@@ -644,8 +555,10 @@ use Gtk2;
                     $self->{layoutTable}->attach($label, 0, 1, $row, $row + 1, 'fill', 'fill', 2 * $GCUtils::margin, 0);
 
                     ($self->{$field}, $withComparisonLabel) = 
-                        $self->createWidget($fieldsInfo->{$field},
-                                            $filter->{comparison});
+                        GCGraphicComponents::createWidget($self, $fieldsInfo->{$field},
+                                                          $filter->{comparison});
+                    $self->{$field}->signal_connect('activate' => sub {$self->response('ok')} )
+                        if $self->{$field}->isa('GCShortText');
                     if ($withComparisonLabel
                     && ($filter->{comparison} ne 'eq'))
                     {
@@ -690,11 +603,11 @@ use Gtk2;
         my $comp = new GCComparisonSelector($self->{parent});
         $field->signal_connect('changed' => sub {
             my ($fs, $cs) = @_;
-            $self->updateField($fs->{number}, $fs->getValue, $cs->getValue);
+            $self->updateField($fs, $cs->getValue);
         }, $comp);
         $comp->signal_connect('changed' => sub {
             my ($cs, $fs) = @_;
-            $self->updateField($fs->{number}, $fs->getValue, $cs->getValue);
+            $self->updateField($fs, $cs->getValue);
         }, $field);
         push @{$self->{comps}}, $comp;
         $self->{layoutTable}->attach($comp, 1, 2, $self->{nbFields}, $self->{nbFields}+1,
@@ -982,29 +895,20 @@ use Gtk2;
 
     sub updateField
     {
-        my ($self, $idx, $field, $comparison) = @_;
+        my ($self, $fs, $comparison) = @_;
+        my $idx = $fs->{number};
         my $widget = $self->{values}->[$idx];
-        my $value = $widget->getValue;
         $self->{layoutTable}->remove($widget);
-        $widget->destroy;
 
         my $newWidget;
-        my $info = $self->{model}->{fieldsInfo}->{$field};
-        ($newWidget, undef) = $self->createWidget($info, $comparison);
+        ($newWidget, undef) = $fs->createEntryWidget($self, $comparison, $widget);
+        $newWidget->signal_connect('activate' => sub {$self->response('ok')} )
+            if $newWidget->isa('GCShortText');
 
-        if ($info->{type} eq 'history text')
-        {
-            $newWidget->setValues($self->{parent}->{panel}->getValues($field));
-        }
-        elsif ($info->{type} eq 'single list')
-        {
-            $newWidget->setValues($self->{parent}->{panel}->getValues($field)->[0]);            
-        }
-        $newWidget->setValue($value);
-        $self->{values}->[$idx] = $newWidget;
-        $self->{layoutTable}->attach($newWidget, 2, 3, $idx, $idx+1,
-                                     ['expand', 'fill'], 'fill', 0, 0);
-        $newWidget->show_all;
+         $self->{values}->[$idx] = $newWidget;
+         $self->{layoutTable}->attach($newWidget, 2, 3, $idx, $idx+1,
+                                      ['expand', 'fill'], 'fill', 0, 0);
+         $newWidget->show_all;
     }
 }
 
@@ -1166,8 +1070,6 @@ use Gtk2;
             return if $self->{initializing};
             $self->renameFilter;
         });
-
-        
 
         my $scroller = new Gtk2::ScrolledWindow;
         $scroller->set_policy ('automatic', 'automatic');

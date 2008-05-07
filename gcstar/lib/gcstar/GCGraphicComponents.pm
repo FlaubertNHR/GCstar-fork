@@ -27,6 +27,100 @@ use Gtk2;
 
 use strict;
 
+sub createWidget
+{
+    my ($parent, $info, $comparison) = @_;
+    my $widget;
+    my $withComparisonLabel = 1;
+
+    if ($info->{type} eq 'short text')
+    {
+        if ($comparison eq 'range')
+        {
+            $widget = new GCRange('text', $parent->{lang});
+            $widget->setWidth(16);
+            $withComparisonLabel = 0;
+        }
+        else
+        {
+            $widget = new GCShortText;
+        }
+    }
+    elsif ($info->{type} eq 'number')
+    {
+        #If we want to have values that are less to the specified one,
+        #we use max as default to be sure everything will be returned
+        #in that case.
+        my $default = $info->{min};
+        $default = $info->{max}
+        if $comparison =~ /^l/;
+        if (exists $info->{min})
+        {
+            if ($comparison eq 'range')
+            {
+                $widget = new GCRange('number',
+                                      $parent->{lang},
+                                      $info->{min},
+                                      $info->{max},
+                                      $info->{step});
+                $widget->setWidth(16);
+                $withComparisonLabel = 0;
+            }
+            else
+            {
+                $widget = new GCNumeric($default,
+                                        $info->{min},
+                                        $info->{max},
+                                        $info->{step});
+            }
+        }
+        else
+        {
+            if ($comparison eq 'range')
+            {
+                $widget = new GCRange('numeric text', $parent->{lang});
+                $widget->setWidth(16);
+                $withComparisonLabel = 0;
+            }
+            else
+            {
+                $widget = new GCCheckedText('0-9.');
+            }
+        }
+    }
+    elsif ($info->{type} eq 'checked text')
+    {
+        $widget = new GCCheckedText($info->{format});
+    }
+    elsif (($info->{type} eq 'history text')
+           || (($info->{type} =~ /list/)
+               && ($info->{history} ne 'false')))
+    {
+        $widget = new GCHistoryText;
+    }
+    elsif ($info->{type} eq 'options')
+    {
+        $widget = new GCMenuList;
+        $widget->setValues($parent->{model}->getValues($info->{values}), $info->{separator});
+    }
+    elsif ($info->{type} eq 'yesno')
+    {
+        $widget = new GCCheckBoxWithIgnore($parent);
+        $withComparisonLabel = 0;
+    }
+    elsif ($info->{type} eq 'date')
+    {
+        $widget = new GCDate($parent->{window}, $parent->{lang}, 1,
+                             $parent->{options}->dateFormat);
+    }
+    else
+    {
+        $widget = new GCShortText;
+    }
+    
+    return ($widget, $withComparisonLabel);
+}
+
 {
     package GCGraphicComponent;
     
@@ -2280,7 +2374,7 @@ BEGIN {
         my $self = shift;
         
         return 1 if ! defined $self->get_active_iter;
-        return ($self->{model}->get($self->get_active_iter))[1] eq '';
+        return ($self->{listModel}->get($self->get_active_iter))[1] eq '';
         my $idx = $self->get_history;
         $idx-- if $idx >= $self->{separatorPosition};
         $idx = 0 if $idx < 0;
@@ -2303,7 +2397,7 @@ BEGIN {
         my ($self, $formatted) = @_;
         my $iter = $self->get_active_iter;
         my $value = '';
-        $value = ($self->{model}->get($iter))[0] if $iter;
+        $value = ($self->{listModel}->get($iter))[0] if $iter;
         $value = $self->valueToDisplayed($value) if $formatted;
         return $value;
     }
@@ -2312,7 +2406,7 @@ BEGIN {
     {
         my $self = shift;
         my $iter = $self->get_active_iter;
-        return ($self->{model}->get($iter))[1] if $iter;
+        return ($self->{listModel}->get($iter))[1] if $iter;
         return '';
     }
 
@@ -2360,7 +2454,7 @@ BEGIN {
     sub setValues
     {
         my ($self, $values, $separatorPosition, $preserveValue) = @_;
-        my $model = $self->{model};
+        my $model = $self->{listModel};
         my $previous = $self->getValue if $preserveValue;
         $self->{values} = $values;
         $self->{separatorPosition} = $separatorPosition || 9999;
@@ -2398,8 +2492,8 @@ BEGIN {
         my $self  = $class->SUPER::new;
         bless ($self, $class);
 
-        $self->{model} = Gtk2::ListStore->new('Glib::String', 'Glib::String');
-        $self->set_model($self->{model});
+        $self->{listModel} = Gtk2::ListStore->new('Glib::String', 'Glib::String');
+        $self->set_model($self->{listModel});
         my $renderer = Gtk2::CellRendererText->new;
         $self->pack_start($renderer, 1);
         $self->add_attribute($renderer, text => 1);
@@ -3087,54 +3181,6 @@ BEGIN {
     }
 }
 
-#{
-#    package GCFieldSelector;
-#    @GCFieldSelector::ISA = ('GCMenuList');
-#
-#    our $anyFieldValue = 'GCAnyField';
-#
-#    sub new
-#    {
-#        # $advancedFilter: Should we remove some fields that could not be used for grouping
-#        my ($proto, $withImages, $model, $advancedFilter, $withAnyField, $withoutEmpty) = @_;
-#        my $class = ref($proto) || $proto;
-#        my $self = $class->SUPER::new;
-#        bless($self, $class);
-#        $self->{withImages} = $withImages;
-#        $self->{advancedFilter} = $advancedFilter;
-#        $self->{withAnyField} = $withAnyField;
-#        $self->{withoutEmpty} = $withoutEmpty;
-#        $self->setModel($model) if $model;
-#        return $self;
-#     }
-#     
-#     sub setModel
-#     {
-#        my ($self, $model) = @_;
-#        
-#        my @values;
-#        @values = ({value => '', displayed => ''})
-#            if ! $self->{withoutEmpty};
-#        push @values, ({value => $anyFieldValue, displayed => $model->getDisplayedText('AdvancedSearchAnyField')})
-#            if ($self->{withAnyField});
-#        foreach (@{$model->{fieldsNames}})
-#        {
-#            next if ($model->{fieldsInfo}->{$_}->{type} eq 'image') && (!$self->{withImages});
-#            next if ($self->{advancedFilter}
-#                  && (
-#                         ($_ eq $model->{commonFields}->{id})
-#                      || ($_ eq $model->{commonFields}->{title})
-#                     )
-#                    );
-#            next if ! $model->{fieldsInfo}->{$_}->{displayed};
-#            push @values, {value => $_, 
-#                           displayed => $model->{fieldsInfo}->{$_}->{displayed}};
-#        }
-#        $self->setValues(\@values);
-#        
-#     }
-#}
-
 {
     package GCFieldSelector;
 
@@ -3151,7 +3197,7 @@ BEGIN {
     {
         my ($self, $value) = @_;
 
-        $self->{model}->foreach(sub {
+        $self->{listModel}->foreach(sub {
             my ($model, $path, $iter) = @_;
             if ($model->get_value($iter, 0) eq $value)
             {
@@ -3185,8 +3231,8 @@ BEGIN {
         $self->{withAnyField} = $withAnyField;
         $self->{withoutEmpty} = $withoutEmpty;
         
-        $self->{model} = Gtk2::TreeStore->new('Glib::String', 'Glib::String');
-        $self->set_model($self->{model});
+        $self->{listModel} = Gtk2::TreeStore->new('Glib::String', 'Glib::String');
+        $self->set_model($self->{listModel});
         my $renderer = Gtk2::CellRendererText->new;
         $self->pack_start($renderer, 1);
         $self->add_attribute($renderer, text => 1);
@@ -3201,19 +3247,20 @@ BEGIN {
 
         $self->{default} = 0;
         $self->set_focus_on_click(1);
-		# Select the 1st one under a parent if it has been selected
+        # Select the 1st one under a parent if it has been selected
         $self->signal_connect('changed' => sub {
         	my $activeIter = $self->get_active_iter;
         	return if !$activeIter;
-            my $value = ($self->{model}->get($activeIter))[0];
+            my $value = ($self->{listModel}->get($activeIter))[0];
             if (!defined $value)
             {
                 my $iter = $self->get_active_iter;
-                $self->set_active_iter($self->{model}->iter_nth_child($iter, 0));
+                $self->set_active_iter($self->{listModel}->iter_nth_child($iter, 0));
             }
         });
         
         $self->setModel($model) if $model;
+
         return $self;
     }
 
@@ -3221,19 +3268,19 @@ BEGIN {
     {
         my ($self, $model) = @_;
         
-        $self->{model}->clear;
+        $self->{listModel}->clear;
         my $field;
         my @fieldsInfo = @{$model->getDisplayedInfo};
         
         if (! $self->{withoutEmpty})
         {
-            $self->{model}->set($self->{model}->append(undef),
+            $self->{listModel}->set($self->{listModel}->append(undef),
                                 0 => '',
                                 1 => '');
         }
         if ($self->{withAnyField})
         {
-            $self->{model}->set($self->{model}->append(undef),
+            $self->{listModel}->set($self->{listModel}->append(undef),
                                 0 => $anyFieldValue,
                                 1 => $model->getDisplayedText('AdvancedSearchAnyField'));
         }
@@ -3257,23 +3304,62 @@ BEGIN {
             }
             if (scalar @fields)
             {
-                my $groupIter = $self->{model}->append(undef);
-                $self->{model}->set($groupIter,
+                my $groupIter = $self->{listModel}->append(undef);
+                $self->{listModel}->set($groupIter,
                                     0 => undef,
                                     1 => $group->{title});
                 foreach $field(sort {$a->{label} cmp $b->{label}} @fields)
                 {
-                    my $fieldIter = $self->{model}->append($groupIter);
-                    $self->{model}->set($fieldIter,
+                    my $fieldIter = $self->{listModel}->append($groupIter);
+                    $self->{listModel}->set($fieldIter,
                                         0 => $field->{id},
                                         1 => $field->{label});
                 }
             }
         }
+        $self->{model} = $model;
      }
     sub activateStateTracking
     {
         my $self = shift;
+    }
+
+    # Create a widget suitable to enter a value according to current field type
+    # It will destroy the current widget if it exists
+    sub createEntryWidget
+    {
+        # $parent is the class that contains needed information
+        # $comparison is the kind of comparison. Mainly useful if it is 'range' to create 2 fields
+        # $currentWidget is the one we are replacing
+        my ($self, $parent, $comparison, $currentWidget) = @_;
+        my $value;
+        if ($currentWidget)
+        {
+            $value = $currentWidget->getValue;
+            $currentWidget->destroy;
+        }
+        my $widget;
+        my $field = $self->getValue;
+        my $info = $self->{model}->{fieldsInfo}->{$field};
+
+        # These ones are required for createWidget
+        $self->{lang} = $parent->{lang};
+        $self->{options} = $parent->{options};
+        $self->{window} = $parent;
+
+        ($widget, undef) = GCGraphicComponents::createWidget($self, $info, $comparison);
+
+        if ($info->{type} eq 'history text')
+        {
+            $widget->setValues($parent->{parent}->{panel}->getValues($field));
+        }
+        elsif ($info->{type} eq 'single list')
+        {
+            $widget->setValues($parent->{parent}->{panel}->getValues($field)->[0]);            
+        }
+        $widget->setValue($value);
+
+        return $widget;
     }
 }
 
