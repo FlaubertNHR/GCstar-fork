@@ -1205,6 +1205,19 @@ use strict;
                     $self->{listViewBox}->pack_start($self->{controls}->{viewOption}, 1, 0, 0);
                     $self->append_widget($self->{listViewBox}, undef, undef);
                 }
+                elsif ($_ eq 'OptionsLayout')
+                {                    
+                    $self->{controls}->{layoutOption} = new GCMenuList;
+                    $self->{controls}->{layoutOption}->signal_connect('changed' => sub {
+                        return if $self->{blocked};
+                        $self->{model}->{preferences}->layout($self->{controls}->{layoutOption}->getValue);
+                        $self->{parent}->changePanel;
+                    });
+                    $self->{layoutBox} = new Gtk2::VBox(0,0);
+                    $self->{layoutBox}->set_border_width(0);
+                    $self->{layoutBox}->pack_start($self->{controls}->{layoutOption}, 1, 0, 0);
+                    $self->append_widget($self->{layoutBox}, undef, undef);
+                }
                 elsif ($_ eq 'ToolbarQuickSearch')
                 {
                     $self->{quickBox} = new Gtk2::HBox(0,0);
@@ -1314,6 +1327,14 @@ use strict;
             });
         }
 
+        if ($self->{controls}->{layoutOption})
+        {
+            my @panels = map {{value => $_,
+                               displayed => $model->getDisplayedText($model->{panels}->{$_}->{label})}}
+                             @{$model->{panelsNames}};
+            $self->{controls}->{layoutOption}->setValues(\@panels);
+        }
+
         # Hide tonight button if needed
         if ($self->{controls}->{'gtk-execute'})
         {
@@ -1346,6 +1367,13 @@ use strict;
         my ($self, $view) = @_;
         return if ! $self->{controls}->{viewOption};
         $self->{controls}->{viewOption}->setValue($view);
+    }
+    
+    sub setLayout
+    {
+        my ($self, $layout) = @_;
+        return if ! $self->{controls}->{layoutOption};
+        $self->{controls}->{layoutOption}->setValue($layout);
     }
     
     sub setSize
@@ -1427,7 +1455,7 @@ use strict;
             'gtk-new', 'gtk-open', 'gtk-properties', 'gtk-quit',
             'gtk-dnd', 'gtk-delete', 'gtk-find-and-replace',
             'gtk-help',
-            'ToolbarGroupBy', 'ToolbarQuickSearch', 'OptionsView',
+            'ToolbarGroupBy', 'ToolbarQuickSearch', 'OptionsView', 'OptionsLayout',
         ], 1);
     }
     
