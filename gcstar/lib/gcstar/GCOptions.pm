@@ -164,6 +164,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 dateFormat       => '%d/%m/%Y',
                 spellCheck       => 1,
                 cdDevice         => '/dev/cd',
+                useStars         => 1,
             ); 
         }; # if
 
@@ -444,6 +445,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             if $self->{spellCheck};
         $self->{useRelativePaths}->set_active($self->{options}->useRelativePaths);
         $self->{status}->set_active($self->{options}->status);
+        $self->{useStars}->set_active($self->{options}->useStars);
         $self->{proxycb}->set_active($self->{options}->proxy);
         $self->{proxyurl}->set_text($self->{options}->proxy);
         $self->{cookieJarcb}->set_active($self->{options}->cookieJar);
@@ -555,6 +557,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{options}->spellCheck(($self->{spellCheck}->get_active) ? 1 : 0)
             if $self->{spellCheck};
         $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
+        $self->{options}->useStars(($self->{useStars}->get_active) ? 1 : 0);
         $self->{options}->useRelativePaths(($self->{useRelativePaths}->get_active) ? 1 : 0);
         $self->{options}->useTitleForPics(($self->{picturesNameTitle}->get_active) ? 1 : 0);
         $self->{options}->transform(($self->{transform}->get_active) ? 1 : 0);
@@ -732,6 +735,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 $self->{dateFormat}->hide_all;
             }
             $self->{status}->hide_all;
+            $self->{useStars}->hide_all;
             # CD Device
             $self->{cdDeviceLabel}->hide_all;
             $self->{cdDevice}->hide_all;
@@ -765,6 +769,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             $self->{buttonClearHistory}->hide_all;
         }
         $self->{allShown} = 1;
+        $self->{layoutOption}->signal_emit('changed');
     }
 
     sub show
@@ -773,8 +778,6 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         $self->initValues;
         $self->show_all if !$self->{allShown};
-
-        $self->{layoutOption}->signal_emit('changed');
 
         $self->activateInternetOptions(! $self->{model}->isPersonal);
 
@@ -1042,8 +1045,10 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         $self->{status} = new Gtk2::CheckButton($parent->{lang}->{OptionsStatus});
         $self->{status}->set_active($options->status);
-        $tableDisplay->attach($self->{status}, 2, 6, 5, 6, 'fill', 'fill', 0, 0);
+        $tableDisplay->attach($self->{status}, 2, 4, 5, 6, 'fill', 'fill', 0, 0);
 
+        $self->{useStars} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseStars});
+        $tableDisplay->attach($self->{useStars}, 4, 6, 5, 6, ['expand', 'fill'], 'fill', 0, 0);
 
         my $labelDisplayArticlesGroup = new GCHeaderLabel($parent->{lang}->{OptionsDisplayArticlesGroup});
         $tableDisplay->attach($labelDisplayArticlesGroup, 0, 6, 7, 8, 'fill', 'fill', 0, 0);
