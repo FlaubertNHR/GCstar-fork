@@ -137,7 +137,6 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 if (($attr->{href} =~ m|/etajvhtm/|) && ! ($self->{urlTips}))
                 {
-                    print "SAVING TIPS : ",$attr->{href},"\n";
                     $self->{urlTips} = $attr->{href};
                 }
                 elsif (!$self->{curInfo}->{description} && ($attr->{href} =~ /[-_]test\.htm$/) && (!$self->{testLoaded}))
@@ -149,6 +148,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                         my $html_Desc = substr($html, $found +length('<p id="chapo">'),length($html)- $found -length('<p id="chapo">'));
                         $html_Desc = substr($html_Desc,index($html_Desc,"<strong>") + length("<strong>"),index($html_Desc,"</strong>")-index($html_Desc,"<strong>")-length("<strong>") );
                         $html_Desc =~ s|\x{92}|'|gi;
+                        #'
                         $self->{curInfo}->{description} = $html_Desc;
                     }
                     $self->{testLoaded} = 1;
@@ -246,26 +246,11 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getTipsUrl
     {
         my $self = shift;
-        
-        my $html = $self->loadPage($self->{urlTips});
-#        my $found = index($html,"\" onClick=");
-#        if ( $found >= 0 )
-#        {
-#          $html = substr($html, 0, $found );
-#          $html = reverse($html);
-#          $html = substr($html,0, index($html,"\"=ferh a<"));
-#          $html = reverse($html);
-#        }
-#        else
-#        {
-#          $html = "";
-#        }
-
-        print "Parsing $html\n";
-        $html =~ m|<div id="col1">(.*?)<div id="barre_outils">|ms;
-        my $tips = $1;
-
-        return $tips;
+        return $self->{urlTips};
+        #my $html = $self->loadPage($self->{urlTips});
+        #$html =~ m|<div id="col1">(.*?)<div id="barre_outils">|ms;
+        #$self->{curInfo}->{secrets} = $1;
+        #return '';
     }
 
     sub new
@@ -311,6 +296,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             $html =~ s|<img src="../pics/psx/carre.gif" />|carre|gi;
             $html =~ s|<img src="../pics/psx/triangle.gif" />|triangle|gi;
             $html =~ s|\x{92}|'|gi;
+            #'
         }
         $self->{testLoaded} = 0;
         return $html;
@@ -318,8 +304,8 @@ use GCPlugins::GCgames::GCgamesCommon;
     
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-
+        my ($self, $word) = @_;
+        print "Looking for ".'http://www.jeuxvideo.com/recherche/0-'.$word.'.htm'."\n";
         return 'http://www.jeuxvideo.com/recherche/0-'.$word.'.htm';
     }
     
