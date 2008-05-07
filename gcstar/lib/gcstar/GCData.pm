@@ -601,7 +601,20 @@ use strict;
         my ($self, $field, $old, $new) = @_;
         foreach (@{$self->{itemArray}})
         {
-            $_->{$field} =~ s/$old/$new/gi;
+            if (ref($_->{$field}) eq 'ARRAY')
+            {
+                foreach my $subval(@{$_->{$field}})
+                {
+                    foreach my $val(@$subval)
+                    {
+                        $val =~ s/$old/$new/gi;
+                    }
+                }
+            }
+            else
+            {
+                $_->{$field} =~ s/$old/$new/gi;
+            }
         }
         $self->displayCurrent;
         $self->reloadList;
