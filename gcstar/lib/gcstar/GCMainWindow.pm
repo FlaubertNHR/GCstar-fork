@@ -1658,6 +1658,7 @@ use Gtk2;
         my $spellCheck = $self->{options}->spellCheck;
         my $imageEditor = $self->{options}->imageEditor;
         my $programs = $self->{options}->programs;
+        my $useStars = $self->{options}->useStars;
 
         $self->savePreferences;
 
@@ -1678,7 +1679,8 @@ use Gtk2;
         # Need to reload the panel if the layout or style has changed
         $self->changePanel
             if ($self->{model}->{preferences}->layout ne $layout)
-            || ($self->{options}->panelStyle ne $panelStyle);
+            || ($self->{options}->panelStyle ne $panelStyle)
+            || ($self->{options}->useStars ne $useStars);
 
         $self->{panel}->setExpandersMode($self->{options}->expandersMode)
             if $expandersMode ne $self->{options}->expandersMode;
@@ -1700,19 +1702,17 @@ use Gtk2;
         if ($spellCheck ne $self->{options}->spellCheck)
         {
             $self->checkSpellChecking;
-#            $self->{panel}->setSpellChecking($self->{options}->spellCheck,
-#                                             $self->{items}->getInformation->{lang});
         }
 
-    
-        $self->checkDisplayed
-            if ($self->{options}->status ne $status) || ($self->{options}->toolbar ne $toolbar);
-
         $self->checkToolbarPosition
-            if ($self->{options}->toolbarPosition ne $toolbarPosition);
+            if ($self->{options}->toolbarPosition ne $toolbarPosition) || ($self->{options}->toolbar ne $toolbar);
             
+        $self->checkDisplayed
+            if ($self->{options}->status ne $status) || !$self->{options}->toolbar;
+
         $self->checkPlugin;
         $self->checkView;
+        #$self->checkToolbarOptions
     }
     
     sub displayOptions
@@ -2456,7 +2456,7 @@ use Gtk2;
 
         if (!$init)
         {
-            $self->checkToolbarOptions;
+            $self->checkToolbarOptions; # if !$doNotSavePreferences;
             $self->{items}->display($current);
             $self->{itemsView}->select($current);
         }
@@ -2475,6 +2475,7 @@ use Gtk2;
             $self->{toolbar}->setGroupField('')
         }
         $self->{toolbar}->setItemsList($self->{options}->view);
+        $self->{toolbar}->setLayout($self->{model}->{preferences}->layout);
         $self->{toolbar}->{blocked} = 0;        
     }
     
@@ -3021,6 +3022,7 @@ use Gtk2;
         }
         
         $self->{items}->displayCurrent;
+        $self->checkToolbarOptions;
     }
 
     sub removeToolbar
@@ -3058,7 +3060,7 @@ use Gtk2;
         {
             $self->{boxToolbar} = new Gtk2::VBox(0,0);
             $self->{toolbar}->set_orientation('vertical');
-            $self->{toolbar}->set_style('icons');
+            #$self->{toolbar}->set_style('icons');
             $self->{mainHbox}->pack_start($self->{handleToolbar},0,0,0);
             $self->{handleToolbar}->set_handle_position('top');
             #$self->{toolbar}->setShowFieldsSelection(0);
@@ -3097,6 +3099,7 @@ use Gtk2;
         $self->{handleToolbar}->add($self->{boxToolbar});
         $self->{handleToolbar}->show_all;
         $self->{toolbar}->setShowFieldsSelection($position <= 1);
+        $self->{toolbar}->setSize($self->{options}->toolbar);
     }
 
     sub checkDisplayed
@@ -3115,7 +3118,6 @@ use Gtk2;
         if ($self->{options}->toolbar)
         {
             $self->{handleToolbar}->show;
-            $self->{toolbar}->setSize($self->{options}->toolbar);
             
             if ($self->{logoOriginalPixbuf})
             {
