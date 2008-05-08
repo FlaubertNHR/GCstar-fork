@@ -54,7 +54,7 @@
 		</exec>
 	</target>
 	
-	<target name="prepare_files" depends="">	
+	<target name="prepare_files" depends="clean">	
 		<copy todir="${win32}">
 		    <fileset dir="${src}">
 	    		<include name="LICENSE"/>
@@ -89,11 +89,9 @@
 		<exec executable="${makensis}">
 		    <arg value="${nsis_script}"/>
 		</exec>
-
-		<!--<copy file="${win32}/GCstar_${version}_Setup.exe" todir="${build.dist}"/>-->
 	</target>
 	
 	<target name="generate" depends="prepare_files, version, win32" />
-	<target name="deliver" depends="upload"/>
+	<target name="deliver" depends="generate, upload"/>
 	
 </project>
