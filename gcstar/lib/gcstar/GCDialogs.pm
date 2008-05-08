@@ -1432,6 +1432,7 @@ $hasAboutDialog = 0 if $@;
                     $self->{filters} = [];
                 }
             }
+            $self->{dialog}->set_default_response ('ok');
         }
         bless ($self, $class);
         return $self;
