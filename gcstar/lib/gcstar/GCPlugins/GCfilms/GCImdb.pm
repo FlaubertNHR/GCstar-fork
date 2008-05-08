@@ -255,7 +255,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{inside}->{h5})
             {
                 $self->{insideDirector} = 1 if $origtext =~ m/(Directed by|Director)/;
-                $self->{insideSynopsis} = 1 if ($origtext =~ m/Synopsis:|Plot Summary:|Plot Outline:/);
+                $self->{insideSynopsis} = 1 if ($origtext =~ m/Synopsis:|Plot Summary:|Plot Outline:|Plot:/);
                 $self->{insideOtherTitles} = 1 if ($origtext =~ m/Also Known As:/);
                 $self->{insideTime} = 1 if $origtext =~ m/Runtime:/;
                 $self->{insideNat} = 1 if $origtext =~ m/Country:/;
