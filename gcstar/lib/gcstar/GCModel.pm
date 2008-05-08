@@ -37,6 +37,7 @@ our $linkNameSeparator = '##';
 {
     package GCModelLoader;
 
+    use GCUtils 'glob';
     use XML::Simple;
     $XML::Simple::PREFERRED_PARSER='XML::Parser';
     #$XML::Simple::PREFERRED_PARSER='XML::SAX::Expat';
