@@ -71,7 +71,7 @@ use strict;
         foreach ($self->{menuBookmarks}->get_children)
         {
             $i++;
-            next if $i < 5;
+            next if ($i < 4 + ($self->{parent}->{options}->tearoffMenus ? 1 : 0));
             $self->{menuBookmarks}->remove($_);
             $_->destroy;
         }
