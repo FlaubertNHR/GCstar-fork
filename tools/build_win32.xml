@@ -3,7 +3,7 @@
     	GCstar build file
     </description>
 	
-	<property name="version" value="1.3.2"/>
+	<property name="version" value="1.4.0-pre"/>
 	<property name="gcstar_description" value="GCstar - An application for managing your personal collections"/>
 	
     <property file="C:\.config\gcstar.build"/>
@@ -11,35 +11,50 @@
 	<property name="src" location="${build.root}/gcstar"/>
 	<property name="dist" location="${build.root}/dist"/>
 	<property name="win32" location="${dist}/win32"/>
-    <property name="generator" value="${src}/packages/win32/createExe.bat"/>
-	<property name="makensis" value="/bin/makensis"/>
-	<property name="nsis" value="${win32}/gcstar.nsi"/>
+    <property name="rsync_dir" location="C:/Program Files/cwRsync/bin/"/>
+    <property name="gna" location="${dist}/${build.gna_subdir}"/>
+    <property name="cyggna" value="${build.cygroot}/dist/${build.gna_subdir}"/>
 	
+    <property name="generator" value="${src}/packages/win32/createExe.bat"/>
+	<property name="makensis" value="C:/Program Files/NSIS/makensis.exe"/>
+    <property name="rsync" value="${rsync_dir}/rsync"/>
+	<property name="nsis_script" value="${win32}/gcstar.nsi"/>
+
 	<target name="clean">
+		<delete dir="${win32}/bin"/>
+        <delete dir="${win32}/lib"/>
+        <delete dir="${win32}/share"/>
+        <delete dir="${win32}/data"/>
+        <delete dir="${win32}/config"/>
+        <delete dir="${win32}/img"/>
+        <delete dir="${win32}/langs"/>
 		<delete>
-			<fileset dir="${win32}/bin">
-				<include name="*.exe"/>
-			</fileset>
+            <fileset dir="${win32}">
+                <include name="*.bat"/>
+                <include name="*.nsh"/>
+                <include name="*.nsi"/>
+                <include name="*.exe"/>
+            </fileset>
 		</delete>
 	</target>
 	
-	<target name="prepare_rsync" depends="win32">
-		<copy todir="${build.rsync}" file="${build.dist}/gcstar-${version}.tar.gz"/>
-		<copy todir="${build.rsync}/installers" file="${build.dist}/gcstar-${version}.run"/>
-		<copy todir="${build.rsync}/Rpm" file="${build.dist}/gcstar-${version}-1.noarch.rpm"/>
-		<copy todir="${build.rsync}/win32" file="${build.dist}/GCstar_${version}_Setup.exe"/>
+    <target name="version" depends="prepare_files">
+        <replaceregexp file="${nsis_script}" match="PRODUCT_VERSION (.)[-a-z0-9.]+(.)" replace="PRODUCT_VERSION \1${version}\2"/>
+    </target>
+
+	<target name="prepare_rsync" depends="">
+		<copy todir="${gna}/win32" file="${win32}/GCstar_${version}_Setup.exe"/>
 	</target>
 	
 	<target name="upload" depends="prepare_rsync">
-		<exec executable="rsync">
+		<exec executable="${rsync}" dir="${rsync_dir}">
 			<arg value="-avr"/>
-			<arg value="--rsh=ssh"/>
-			<arg value="${build.rsync}/"/>
-			<arg value="${ssh.user}@download.gna.org:/upload/gcstar"/>			
+			<arg value="${cyggna}/win32/"/>
+			<arg value="${ssh.user}@download.gna.org:/upload/gcstar/win32"/>			
 		</exec>
 	</target>
 	
-	<target name="win32" depends="">
+	<target name="prepare_files" depends="">	
 		<copy todir="${win32}">
 		    <fileset dir="${src}">
 	    		<include name="LICENSE"/>
@@ -48,28 +63,37 @@
 	    		<include name="share/gcstar/**"/>
 	    	</fileset>
   		</copy>
-		<copy file="${src}/packages/win32/gcstar.nsi" todir="${win32}"/>
 		<copy todir="${win32}">
 			<fileset dir="${src}/packages/win32">
-				<include name="*.bat"/>
-				<include name="*.nsh"/>
+                <include name="*.nsi"/>
 				<include name="img/*"/>
+				<include name="*.nsh"/>
 				<include name="langs/*"/>
 			</fileset>
 		</copy>
+        <copy todir="${win32}/bin">
+            <fileset dir="${src}/packages/win32">
+                <include name="*.bat"/>
+            </fileset>
+        </copy>
+	</target>	
 		
-		<exec executable="${generator}" dir="${win32}/bin">
-		</exec>
-<!--
+	<target name="win32" depends="prepare_files">
+		<exec executable="${generator}" dir="${win32}/bin"/>
+        <delete>
+            <fileset dir="${win32}/bin">
+                <include name="par*.exe"/>
+            </fileset>
+        </delete>
+
 		<exec executable="${makensis}">
-		    <arg value="${nsis}"/>
+		    <arg value="${nsis_script}"/>
 		</exec>
 
-		<copy file="${win32}/GCstar_${version}_Setup.exe" todir="${build.dist}"/>
-		-->
+		<!--<copy file="${win32}/GCstar_${version}_Setup.exe" todir="${build.dist}"/>-->
 	</target>
 	
-	<target name="generate" depends="clean, win32" />
-	<target name="deliver" depends="generate, upload"/>
+	<target name="generate" depends="prepare_files, version, win32" />
+	<target name="deliver" depends="upload"/>
 	
 </project>
