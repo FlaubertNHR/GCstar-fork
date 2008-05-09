@@ -135,7 +135,7 @@ use strict;
 
         if ($forced)
         {
-            delete $previous->{$_} foreach @$forced;
+            $previous->{$_} = 'GCS_FORCED' foreach @$forced;
         }
 
         $self->{panel}->dataChanged($info);

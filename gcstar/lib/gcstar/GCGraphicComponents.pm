@@ -2016,13 +2016,29 @@ BEGIN {
 
     @GCImageButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
 
-    use File::Basename;    
+    use File::Basename;
+
+    sub changeState
+    {
+        my $self = shift;
+        if ($self->{trackState})
+        {
+            if ($self->{flipped})
+            {
+                $self->{linkedComponent}->{hasChanged} = 1;
+            }
+            else
+            {
+                $self->{hasChanged} = 1;
+            }
+        }
+    }
 
     sub clearImage
     {
         my $self = shift;
 
-        $self->{hasChanged} = 1 if $self->{trackState};
+        $self->changeState;
         $self->{mainParent}->checkPictureToBeRemoved($self->{imageFile});
         $self->setValueWithParent('');
     }
@@ -2063,26 +2079,15 @@ BEGIN {
             }
         }
 
-        if ($self->{flipped})
+        my $ref = ($self->{flipped} ? $self->{backPic} : $self->{imageFile});
+        if ($fileName ne $ref)
         {
-        	if ($fileName ne $self->{backPic})
-            {
-                $self->{mainParent}->checkPictureToBeRemoved($self->{backPic});
-                $self->{linkedComponent}->{hasChanged} = 1 if $self->{trackState};
-            }
-            my $image = $self->{mainParent}->transformPicturePath($fileName);
-            $self->setActualValue($image, 0, 1);
+            $self->{mainParent}->checkPictureToBeRemoved($ref);
+            $self->changeState;
         }
-        else
-        {
-        	if ($fileName ne $self->{imageFile})
-            {
-                $self->{mainParent}->checkPictureToBeRemoved($self->{imageFile});
-                $self->{hasChanged} = 1 if $self->{trackState};
-            }
-            my $image = $self->{mainParent}->transformPicturePath($fileName);
-            $self->setValueWithParent($image);
-        }
+        my $image = $self->{mainParent}->transformPicturePath($fileName);
+        $self->setValueWithParent($image);
+        return;        
     }
     
     sub isEmpty
@@ -2097,14 +2102,14 @@ BEGIN {
         my ($self, $value) = @_;        
         $self->{hasChanged} = 1 if $self->{trackState};
         $self->setActualValue($value);
-        #$self->{flipped} = 0;
     }
 
     sub setValueWithParent
     {
         my ($self, $value, $keepWatcher) = @_;
-        $self->setActualValue($value, $keepWatcher);
-        if ($self->{isCover})
+        
+        $self->setActualValue($value, $keepWatcher, $self->{flipped});
+        if ($self->{isCover} && !$self->{flipped})
         {
             $self->{mainParent}->{items}->updateCurrent(0, [$self->{name}]);
             $self->{hasChanged} = 0 if $self->{parent} eq $self->{mainParent}->{panel} && !$keepWatcher;
@@ -2155,7 +2160,7 @@ BEGIN {
     sub setLinkedValue
     {
         my ($self, $linkedValue) = @_;
-        $self->{hasChanged} = 1 if $self->{trackState}; # && ($self->{linkedValue} ne $linkedValue);
+        $self->{hasChanged} = 1 if $self->{trackState};
         $self->{backPic} = $linkedValue;
         $self->{img}->setValue($linkedValue) if $self->{flipped};
     }
@@ -2164,6 +2169,12 @@ BEGIN {
     {
         my ($self, $linkedValue) = @_;
         return $self->{backPic};
+    }
+
+    sub setLinkedComponent
+    {
+        my ($self, $linked) = @_;
+        $self->{linkedComponent} = $linked;
     }
 
     sub clear
@@ -2441,17 +2452,18 @@ BEGIN {
         my ($self, $commandLine) = @_;
         my $file = $self->{img}->getFile;
 
+        my $flipped = $self->{flipped};
         $self->{fileWatchDays} = -M $file; 
         $self->{fileWatcher} = Glib::Timeout->add(1000, sub {
             my $currentDays = -M $file;
             if ($currentDays < $self->{fileWatchDays})
             {
-                $self->{hasChanged} = 1;
+                $self->changeState;
                 # We remove it from the pixbuf cache in items view. Useful
                 # for detailed list to be sure it will be re-loaded
                 delete $self->{mainParent}->{itemsView}->{cache}->{$file}
                     if $self->{mainParent}->{itemsView}->{cache};
-                $self->setValueWithParent($self->getValue, 1);
+                $self->setValueWithParent($self->{img}->getValue, 1, $flipped);
                 $self->{fileWatchDays} = $currentDays; 
             }
             return 1;
