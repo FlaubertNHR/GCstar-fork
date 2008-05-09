@@ -133,6 +133,7 @@ sub loadAllPlugins
                     $plugin->setCookieJar($info->{cookieJar});
                     $plugin->{type} = $info->{type};
                     $plugin->{urlField} = $info->{urlField};
+                    $plugin->{bigPics} = $info->{bigPics};
 
                     $self->{currentPlugin} = $plugin;
 

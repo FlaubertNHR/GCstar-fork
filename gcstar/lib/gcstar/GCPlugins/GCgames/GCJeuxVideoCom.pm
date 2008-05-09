@@ -102,7 +102,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                    $self->{isStrong} = 1;
             }
-            elsif ( ($tagname eq 'li') && ($attr->{class} eq 'jaquette') )
+            elsif (!$self->{bigPics} && ($tagname eq 'li') && ($attr->{class} eq 'jaquette') )
             {
                     $self->{isBox} = 1;
             }
@@ -135,7 +135,14 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($tagname eq 'a')
             {
-                if (($attr->{href} =~ m|/etajvhtm/|) && ! ($self->{urlTips}))
+                if ($self->{bigPics} && ($attr->{href} =~ m|/affpic.htm\?(.*)$|))
+                {
+                    if (!$self->{curInfo}->{boxpic})
+                    {
+                        $self->{curInfo}->{boxpic} = 'http://image.jeuxvideo.com/'.$1
+                    }
+                }
+                elsif (($attr->{href} =~ m|/etajvhtm/|) && ! ($self->{urlTips}))
                 {
                     $self->{urlTips} = $attr->{href};
                 }
@@ -305,7 +312,6 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        print "Looking for ".'http://www.jeuxvideo.com/recherche/0-'.$word.'.htm'."\n";
         return 'http://www.jeuxvideo.com/recherche/0-'.$word.'.htm';
     }
     

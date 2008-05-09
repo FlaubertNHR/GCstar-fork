@@ -325,6 +325,7 @@ use Gtk2;
                 # Type set to load means a search on the website
                 $plugin->{type} = 'load';
                 $plugin->{urlField} = $self->{model}->{commonFields}->{url};
+                $plugin->{bigPics} = $self->{options}->bigPics;
                 $plugin->{searchField} = $searchField;
             
                 $self->setWaitCursor($self->{lang}->{StatusSearch}.' ('.$plugin->getName.')');
@@ -345,6 +346,7 @@ use Gtk2;
                                 field => $searchField,
                                 type  => 'load',
                                 urlField => $self->{model}->{commonFields}->{url},
+                                bigPics => $self->{options}->bigPics,
                                 pass => $pass,
                                 nextUrl => $plugin->{nextUrl}
                            };

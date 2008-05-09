@@ -344,6 +344,7 @@ hali83@cec.sy',
         'OptionsTransform' => 'وضع الشرح التوصيفي بنهاية العناوين',
         'OptionsArticles' => 'الشرح التوصيفي (كل توصيف مفصول عن الآخر بفاصلة)',
         'OptionsSearchStop' => 'السماح بإحباط عملية البحث',
+        'OptionsBigPics' => 'Use big pictures when available',
 
         'OptionsAlwaysOriginal' => 'استعمل العنوان الرئيسي كعنوان أصلي إن لم يتم تخصيصه',
         'OptionsRestoreAccelerators' => 'Restore accelerators',

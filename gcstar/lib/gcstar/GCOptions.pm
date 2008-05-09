@@ -165,6 +165,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 spellCheck       => 1,
                 cdDevice         => '/dev/cd',
                 useStars         => 1,
+                bigPics          => 1,
             ); 
         }; # if
 
@@ -489,6 +490,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         $self->{askImport}->set_active($self->{options}->askImport);
         $self->{searchStop}->set_active($self->{options}->searchStop);
+        $self->{bigPics}->set_active($self->{options}->bigPics);
         
         $self->{langOption}->setValue($self->{options}->lang);
         $self->{styleOption}->setValue($self->{options}->style);
@@ -673,6 +675,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
    
         $self->{options}->askImport(($self->{askImport}->get_active) ? 1 : 0);
         $self->{options}->searchStop(($self->{searchStop}->get_active) ? 1 : 0);
+        $self->{options}->bigPics(($self->{bigPics}->get_active) ? 1 : 0);
         #$self->{options}->alwaysOriginal(($self->{alwaysOriginal}->get_active) ? 1 : 0);
 
         $self->{options}->mailer($self->{mailerOption}->getValue);
@@ -709,6 +712,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{pluginList}->set_sensitive($value);
         $self->{askImport}->set_sensitive($value);
         $self->{searchStop}->set_sensitive($value);
+        $self->{bigPics}->set_sensitive($value);
     }
     
     sub show_all
@@ -749,6 +753,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             $self->{useRelativePaths}->hide_all;
             # Internet searches
             $self->{searchStop}->hide_all;
+            $self->{bigPics}->hide_all;
             # Internet access
             $self->{proxycb}->hide_all;
             $self->{proxyurl}->hide_all;
@@ -1152,7 +1157,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         ###################
         # Internet options
         ###################
-        my $tableInternet = new Gtk2::Table(11, 5, 0);
+        my $tableInternet = new Gtk2::Table(12, 5, 0);
         $tableInternet->set_row_spacings($GCUtils::halfMargin);
         $tableInternet->set_col_spacings($GCUtils::margin);
         $tableInternet->set_border_width($GCUtils::margin);
@@ -1184,9 +1189,11 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tableInternet->attach($self->{askImport}, 2, 5, 2, 3, 'fill', 'fill', 0, 0); 
         $self->{searchStop} = new Gtk2::CheckButton($parent->{lang}->{OptionsSearchStop});
         $tableInternet->attach($self->{searchStop}, 2, 5, 3, 4, 'fill', 'fill', 0, 0) if ($^O !~ /win32/i);
+        $self->{bigPics} = new Gtk2::CheckButton($parent->{lang}->{OptionsBigPics});
+        $tableInternet->attach($self->{bigPics}, 2, 5, 4, 5, 'fill', 'fill', 0, 0) if ($^O !~ /win32/i);
 
         my $settingsGroupLabel = new GCHeaderLabel($parent->{lang}->{OptionsInternetSettingsGroup});
-        $tableInternet->attach($settingsGroupLabel, 0, 5, 5, 6, 'fill', 'fill', 0, 0); 
+        $tableInternet->attach($settingsGroupLabel, 0, 5, 6, 7, 'fill', 'fill', 0, 0); 
 	
         $self->{proxycb} = new Gtk2::CheckButton($parent->{lang}->{OptionsProxy});
         $self->{proxycb}->set_active($options->proxy);
@@ -1202,8 +1209,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 $self->{proxyurl}->set_editable(0);
             }
         });
-        $tableInternet->attach($self->{proxycb}, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
-        $tableInternet->attach($self->{proxyurl}, 3, 4, 6, 7, 'fill', 'shrink', 0, 0);
+        $tableInternet->attach($self->{proxycb}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{proxyurl}, 3, 4, 7, 8, 'fill', 'shrink', 0, 0);
         
         $self->{cookieJarcb} = new Gtk2::CheckButton($parent->{lang}->{OptionsCookieJar});
         $self->{cookieJarcb}->set_active($options->cookieJar);
@@ -1217,23 +1224,23 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 $self->{cookieJarPath}->lock(1);
             }
         });
-        $tableInternet->attach($self->{cookieJarcb}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{cookieJarcb}, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
         $self->{cookieJarPath} = new GCFile($self,
                                      $self->{parent}->{lang}->{OptionsCookieJar},
                                      'open',
                                      0 );
-        $tableInternet->attach($self->{cookieJarPath}, 3, 4, 7, 8, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{cookieJarPath}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
 
         my $labelFrom = new GCLabel($self->{parent}->{lang}->{OptionsFrom});
         $self->{from} = new Gtk2::Entry;
-        $tableInternet->attach($labelFrom, 2, 3, 8, 9, 'fill', 'fill', 0, 0);
-        $tableInternet->attach($self->{from}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($labelFrom, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{from}, 3, 4, 9, 10, 'fill', 'fill', 0, 0);
 
         $self->{mailerLabel} = new GCLabel($parent->{lang}->{OptionsMailer});
         $self->{mailerOption} = new GCMenuList;
         $self->initMailerOption;
-        $tableInternet->attach($self->{mailerLabel}, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
-        $tableInternet->attach($self->{mailerOption}, 3, 4, 9, 10, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{mailerLabel}, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{mailerOption}, 3, 4, 10, 11, 'fill', 'fill', 0, 0);
         
         $self->{hboxSMTP} = new Gtk2::HBox(0,0);
         my $SMTPLabel = new GCLabel($parent->{lang}->{OptionsSMTP});
@@ -1242,7 +1249,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{smtp}->set_width_chars(20);
         $self->{hboxSMTP}->pack_start($SMTPLabel,0,0,0);
         $self->{hboxSMTP}->pack_start($self->{smtp},0,0,5);
-        $tableInternet->attach($self->{hboxSMTP}, 4, 5, 9, 10, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{hboxSMTP}, 4, 5, 10, 11, 'fill', 'fill', 0, 0);
 
         $self->{mailerOption}->signal_connect('changed' => sub {
             if ('SMTP' eq $self->{mailerOption}->getValue)
@@ -1258,7 +1265,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $mailersButton = new GCButton($parent->{lang}->{OptionsConfigureMailers});
         $self->{hboxMua} = new Gtk2::HBox(0,0);
         $self->{hboxMua}->pack_start($mailersButton,0,0,0);
-        $tableInternet->attach($self->{hboxMua}, 2, 4, 10, 11, 'fill', 'fill', 0, 0);
+        $tableInternet->attach($self->{hboxMua}, 2, 4, 11, 12, 'fill', 'fill', 0, 0);
         $mailersButton->signal_connect('clicked' => sub {
             my $dialog = $self->{parent}->getDialog('MailPrograms');
             $self->initMailerOption if $dialog->show;
