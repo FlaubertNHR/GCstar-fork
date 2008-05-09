@@ -497,6 +497,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Pozajmljeni filmovi',
         'BorrowedDate' => 'Od',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Pošalji mu e-mail',
         'MailFrom' => 'Od: ',

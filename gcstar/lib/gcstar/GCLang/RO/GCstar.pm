@@ -500,6 +500,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Elemente împrumutate',
         'BorrowedDate' => 'Din data de',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Trimite un email',
         'MailFrom' => 'De la: ',

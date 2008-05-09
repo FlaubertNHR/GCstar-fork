@@ -498,6 +498,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Lånade artiklar',
         'BorrowedDate' => 'Sedan',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Skicka e-post',
         'MailFrom' => 'Från: ',

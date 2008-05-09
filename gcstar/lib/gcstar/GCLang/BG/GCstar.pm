@@ -501,6 +501,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Дадени филми',
         'BorrowedDate' => 'От',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Изпращане на е-поща',
         'MailFrom' => 'От: ',

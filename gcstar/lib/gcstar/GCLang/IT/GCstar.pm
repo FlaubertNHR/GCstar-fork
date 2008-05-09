@@ -506,6 +506,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
 
         'BorrowedTitle' => 'Articoli prestati',
         'BorrowedDate' => 'Il',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Manda una e-mail',
         'MailFrom' => 'Da: ',

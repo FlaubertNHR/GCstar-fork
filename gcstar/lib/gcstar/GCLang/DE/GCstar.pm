@@ -498,6 +498,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Verliehene Elemente',
         'BorrowedDate' => 'Seit',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'E-Mail senden',
         'MailFrom' => 'Von: ',

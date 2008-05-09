@@ -501,6 +501,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Barang yang dipinjam',
         'BorrowedDate' => 'Sejak',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Send an e-mail',
         'MailFrom' => 'Dari: ',

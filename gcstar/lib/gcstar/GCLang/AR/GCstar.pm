@@ -521,6 +521,7 @@ hali83@cec.sy',
 
         'BorrowedTitle' => 'عناصر مُعارة',
         'BorrowedDate' => 'منذ',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'إرسال رسالة إلكترونية',
         'MailFrom' => 'من: ',

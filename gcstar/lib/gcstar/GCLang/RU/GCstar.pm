@@ -500,6 +500,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'На руках',
         'BorrowedDate' => 'С ',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Послать e-mail',
         'MailFrom' => 'От: ',

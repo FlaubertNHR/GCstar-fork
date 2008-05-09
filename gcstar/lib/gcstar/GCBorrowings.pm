@@ -455,14 +455,20 @@ use GCUtils;
 
     sub setList
     {
-        my ($self, $items) = @_;
+        my ($self, $data, $model) = @_;
 
+        $self->setModel($model);
+        my $items = $data->getItemsList;
+        $self->{data} = $data;
+ 
         $self->{itemsList} = [];
         $self->{listModel}->clear;
-        my $i = 0;
+        my ($listId, $dataId) = (-1, -1);
         foreach (@{$items})
         {
+            $dataId++;
             next if (!$_->{$self->{borrowerField}}) || ($_->{$self->{borrowerField}} eq 'none');
+            $listId++;
             my $borrower = $_->{$self->{borrowerField}};
             $borrower = $self->{parent}->{model}->getDisplayedText('PanelUnknown')
                 if $borrower eq 'unknown';
@@ -477,8 +483,8 @@ use GCUtils;
                                     0 => $_->{$self->{titleField}},
                                     1 => $borrower,
                                     2 => $lendDate,
-                                    3 => $i);
-            $i++;
+                                    3 => $listId,
+                                    4 => $dataId);
         }
         
         $self->{listView}->columns_autosize;
@@ -495,6 +501,44 @@ use GCUtils;
         $self->hide;
     }
 
+    sub setModel
+    {
+        my ($self, $model) = @_;
+        $self->{titleField} = $model->{commonFields}->{title};
+        $self->{borrowerField} = $model->{commonFields}->{borrower}->{name};
+        $self->{lendDateField} = $model->{commonFields}->{borrower}->{date};
+        $self->{historyField} = $model->{commonFields}->{borrower}->{history};
+ 
+        $self->{titleColumn}->set_title($model->getDisplayedItems);
+    }
+
+    sub displayItem
+    {
+        my ($self, $idx) = @_;
+        $self->{data}->display($idx);
+        $self->{data}->select($idx);
+    }
+
+    sub returnItem
+    {
+        my $self = shift;
+        my $current = $self->{data}->getCurrent;
+        my $iter = $self->{listView}->get_selection->get_selected;
+        my $idx = $self->{listModel}->get($iter, 4);
+        $self->displayItem($idx);
+        if ($self->{data}->{panel}->itemBack)
+        {
+            $self->{listModel}->remove($iter);
+        }
+        $self->displayItem($current);
+        return;
+    }
+
+    sub showHistory
+    {
+        my $self = shift;
+    }
+
     sub new
     {
         my ($proto, $parent) = @_;
@@ -509,10 +553,6 @@ use GCUtils;
         
         $self->{parent} = $parent;
 
-        $self->{titleField} = $parent->{model}->{commonFields}->{title};
-        $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
-        $self->{lendDateField} = $parent->{model}->{commonFields}->{borrower}->{date};
- 
         $self->set_modal(1);
         $self->set_position('center');
         $self->set_default_size(400,400);
@@ -522,14 +562,14 @@ use GCUtils;
 
         my $hbox = new Gtk2::HBox(0,0);
         
-        $self->{listModel} = new Gtk2::ListStore('Glib::String', 'Glib::String',
-                                                 'Glib::String', 'Glib::Int');
+        $self->{listModel} = new Gtk2::ListStore('Glib::String', 'Glib::String', 'Glib::String',
+                                                 'Glib::Int', 'Glib::Int');
         $self->{listView} = Gtk2::TreeView->new_with_model($self->{listModel});
         $self->{listView}->set_rules_hint(1);
         $self->{listView}->set_headers_clickable(1);
 
         my @columns;
-        push @columns, Gtk2::TreeViewColumn->new_with_attributes($parent->{model}->getDisplayedItems,
+        push @columns, Gtk2::TreeViewColumn->new_with_attributes('',
                                                                  Gtk2::CellRendererText->new, 
                                                                  'text' => 0);
         push @columns, Gtk2::TreeViewColumn->new_with_attributes($parent->{lang}->{PanelBorrower},
@@ -538,7 +578,7 @@ use GCUtils;
         push @columns, Gtk2::TreeViewColumn->new_with_attributes($parent->{lang}->{BorrowedDate},
                                                                  Gtk2::CellRendererText->new, 
                                                                  'text' => 2);
-
+        $self->{titleColumn} = $columns[0];
         for my $i (0..2)
         {
             $columns[$i]->set_resizable(1);
@@ -551,7 +591,7 @@ use GCUtils;
             my ($day, $month, $year) = split m/\//, 
                 $self->{itemsList}->[$model->get($a, 3)]->{$self->{lendDateField}};
             my $dateA = join "_", $year, $month, $day;
-            my ($day, $month, $year) = split m/\//, 
+            ($day, $month, $year) = split m/\//, 
                 $self->{itemsList}->[$model->get($b, 3)]->{$self->{lendDateField}};
             my $dateB = join "_", $year, $month, $day;
             return $dateA cmp $dateB;
@@ -562,6 +602,33 @@ use GCUtils;
         $scrollPanelList->set_shadow_type('etched-in');
         $scrollPanelList->set_border_width($GCUtils::margin);
         $scrollPanelList->add($self->{listView});
+
+        $self->{context} = new Gtk2::Menu;
+        my $returned = Gtk2::MenuItem->new($parent->{lang}->{PanelReturned});
+        $returned->signal_connect('activate', sub {
+            $self->returnItem;
+        });
+        $self->{context}->append($returned);
+        my $display = Gtk2::MenuItem->new($parent->{lang}->{BorrowedDisplayInPanel});
+        $display->signal_connect('activate', sub {
+            my $iter = $self->{listView}->get_selection->get_selected;
+            my $idx = $self->{listModel}->get($iter, 4);
+            $self->displayItem($idx);
+        });
+        $self->{context}->append($display);
+#        my $history = Gtk2::MenuItem->new($parent->{lang}->{PanelHistory});
+#        $history->signal_connect('activate', sub {
+#            $self->showHistory;
+#        });
+#        $self->{context}->append($history);
+        $self->{context}->show_all;
+
+        $self->{listView}->signal_connect('button_press_event' => sub {
+            my ($widget, $event) = @_;
+            return 0 if $event->button ne 3;
+            $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            return 0;
+        });
 
         $self->vbox->pack_start($scrollPanelList,1,1,0);
  

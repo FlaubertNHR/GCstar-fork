@@ -1117,7 +1117,8 @@ use strict;
     {
         my $self = shift;
 
-        my $dialog = new GCDateSelectionDialog($self->{parent});
+        my $isBack = 0;
+        my $dialog = new GCDateSelectionDialog($self->{parent}, $self->{lang}->{PanelReturned});
         if ($dialog->show)
         {
             my $borrowerField = $self->{model}->{commonFields}->{borrower}->{name};
@@ -1138,8 +1139,10 @@ use strict;
             my $new = $self->getAsHash;
             $self->{parent}->{itemsView}->changeCurrent($previous, $new, $self->{parent}->{items}->getCurrent, 1)
                 if $self->$coverField;
+            $isBack = 1;
         }
         $self->showMe;
+        return $isBack;
     }
     
     sub lock

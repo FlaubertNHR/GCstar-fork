@@ -501,6 +501,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Itens emprestados',	
         'BorrowedDate' => 'Desde',	
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Enviar um e-mail',	
         'MailFrom' => 'De: ',	

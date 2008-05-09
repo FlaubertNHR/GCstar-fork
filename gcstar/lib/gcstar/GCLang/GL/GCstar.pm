@@ -500,6 +500,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Elementos prestados',
         'BorrowedDate' => 'Desde',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Enviar un correo electrónico',
         'MailFrom' => 'Desde: ',

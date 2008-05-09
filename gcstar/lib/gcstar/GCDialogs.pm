@@ -61,6 +61,7 @@ $hasAboutDialog = 0 if $@;
     sub new
     {
         my ($proto, $parent, $title, $okLabel, $extraAfter, @extraButtons) = @_;
+        $title =~ s/_//g;
         my $class = ref($proto) || $proto;
         my @buttons;
         if ((defined $okLabel) && ($okLabel =~ /^gtk-/))
@@ -497,7 +498,7 @@ $hasAboutDialog = 0 if $@;
 
 {
     package GCDateSelectionDialog;
-    use base "Gtk2::Dialog";
+    use base "GCModalDialog";
 
     sub show
     {
@@ -534,13 +535,10 @@ $hasAboutDialog = 0 if $@;
     
     sub new
     {
-        my ($proto, $parent) = @_;
+        my ($proto, $parent, $title) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent->{lang}->{PanelDateSelect},
-                              $parent,
-                              [qw/modal destroy-with-parent/],
-                              @GCDialogs::okCancelButtons
-                              );
+        my $self  = $class->SUPER::new($parent,
+                                       $title || $parent->{lang}->{PanelDateSelect});
 
         $self->{calendar} = new Gtk2::Calendar;
         $self->{calendar}->signal_connect('day-selected-double-click' => sub {

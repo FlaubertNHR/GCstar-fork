@@ -457,7 +457,7 @@ use Gtk2;
                 {
                     # Still have more passes to do, find the next url to parse
                     my @items = $plugin->getItems();
-                    $plugin->{nextUrl} = @items[0]->{nextUrl};
+                    $plugin->{nextUrl} = $items[0]->{nextUrl};
                 }
             }
             else
@@ -1257,7 +1257,7 @@ use Gtk2;
     {
         my $self = shift;
         $self->{items}->updateCurrent;
-        $self->getDialog('Borrowed')->setList($self->{items}->getItemsList);
+        $self->getDialog('Borrowed')->setList($self->{items}, $self->{model});
         $self->getDialog('Borrowed')->show;
     }
     

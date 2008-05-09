@@ -505,6 +505,7 @@ http://le-spektre.org\'a aittir.',
 
         'BorrowedTitle' => 'Ödünç verilmiş filmler',
         'BorrowedDate' => 'Alma Tarihi',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'E-posta gönder',
         'MailFrom' => 'Kimden: ',

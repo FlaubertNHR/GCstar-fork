@@ -501,6 +501,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Позичені речі',
         'BorrowedDate' => 'З',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Надіслати e-mail',
         'MailFrom' => 'Від: ',

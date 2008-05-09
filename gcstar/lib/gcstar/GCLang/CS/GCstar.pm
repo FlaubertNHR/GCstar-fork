@@ -499,6 +499,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Půjčené položky',
         'BorrowedDate' => 'Od',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Poslat e-mail',
         'MailFrom' => 'Od: ',

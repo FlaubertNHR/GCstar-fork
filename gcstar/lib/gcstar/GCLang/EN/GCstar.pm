@@ -500,6 +500,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Borrowed items',
         'BorrowedDate' => 'Since',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Send an e-mail',
         'MailFrom' => 'From: ',

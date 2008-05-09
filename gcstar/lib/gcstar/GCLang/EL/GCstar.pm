@@ -500,6 +500,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Δανεισμένα στοιχεία',
         'BorrowedDate' => 'Από',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Στείλτε e-mail',
         'MailFrom' => 'Αποστολέας : ',

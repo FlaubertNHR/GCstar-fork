@@ -500,6 +500,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Kölcsönadott elemek',
         'BorrowedDate' => 'Kölcsönadás ideje',
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'E-mail küldése',
         'MailFrom' => 'Feladó: ',

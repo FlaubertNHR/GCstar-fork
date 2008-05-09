@@ -501,6 +501,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Películas prestadas',	
         'BorrowedDate' => 'Desde el',	
+        'BorrowedDisplayInPanel' => 'Show item in main window',
 
         'MailTitle' => 'Enviar un correo electrónico',	
         'MailFrom' => 'De: ',	
