@@ -90,7 +90,7 @@
         FilterSeenYes => '_Gia\' visto',
         FilterRatingSelect => 'Valutazione maggiore di...',
 
-        ExtractSize => 'Durata',
+        ExtractSize => 'Dimensione',
      );
 }
 
