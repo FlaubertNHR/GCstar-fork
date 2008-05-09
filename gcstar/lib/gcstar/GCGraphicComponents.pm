@@ -190,7 +190,7 @@ sub createWidget
     sub resetChanged
     {
         my $self = shift;
-        $self->{hasChanged} = 0;        
+        $self->{hasChanged} = 0;
     }
 
     sub activateStateTracking
@@ -198,6 +198,19 @@ sub createWidget
         # We do nothing by default
         # Other widget should connect a signal handler or something similar
         # when the content has been changed
+    }
+    
+    sub getLinkedValue
+    {
+    }
+    sub setLinkedValue
+    {
+    }
+
+    sub setLinkedComponent
+    {
+        my ($self, $linked) = @_;
+        $self->{linkedComponent} = $linked;
     }
 }
 
@@ -299,6 +312,42 @@ sub createWidget
                 $self->{history}->{$i}->{$_} = 1 foreach (@{$values->[$i]});
             }
         }
+    }
+}
+
+{
+    package GCLinkedComponent;
+    @GCLinkedComponent::ISA = ('GCGraphicComponent');
+
+    sub new
+    {
+        my ($proto, $linked) = @_;
+        my $class = ref($proto) || $proto;
+    
+        my $self = {linked => $linked};
+        bless ($self, $class);
+        $linked->setLinkedComponent($self);
+        return $self;
+    }
+
+    sub setValue
+    {
+        my $self = shift;
+        $self->{hasChanged} = 1;
+        return $self->{linked}->setLinkedValue(@_);
+    }
+
+    sub getValue
+    {
+        my $self = shift;
+        return $self->{linked}->getLinkedValue(@_);
+    }
+
+    sub resetChanged
+    {
+        my $self = shift;
+        $self->{hasChanged} = 0;
+        return $self->{linked}->resetChanged(@_);
     }
 }
 
@@ -1990,7 +2039,7 @@ BEGIN {
                 $self->{imageDialog}->setWithImagePreview(1);    
             }
 
-            my $currentFile = $self->getValue;
+            my $currentFile = $self->{img}->getValue;
             if ($currentFile)
             {
                 $self->{imageDialog}->set_filename($currentFile);
@@ -2014,13 +2063,26 @@ BEGIN {
             }
         }
 
-    	if ($fileName ne $self->{imageFile})
+        if ($self->{flipped})
         {
-            $self->{mainParent}->checkPictureToBeRemoved($self->{imageFile});
-            $self->{hasChanged} = 1 if $self->{trackState};
+        	if ($fileName ne $self->{backPic})
+            {
+                $self->{mainParent}->checkPictureToBeRemoved($self->{backPic});
+                $self->{linkedComponent}->{hasChanged} = 1 if $self->{trackState};
+            }
+            my $image = $self->{mainParent}->transformPicturePath($fileName);
+            $self->setActualValue($image, 0, 1);
         }
-        my $image = $self->{mainParent}->transformPicturePath($fileName);
-        $self->setValueWithParent($image);
+        else
+        {
+        	if ($fileName ne $self->{imageFile})
+            {
+                $self->{mainParent}->checkPictureToBeRemoved($self->{imageFile});
+                $self->{hasChanged} = 1 if $self->{trackState};
+            }
+            my $image = $self->{mainParent}->transformPicturePath($fileName);
+            $self->setValueWithParent($image);
+        }
     }
     
     sub isEmpty
@@ -2032,9 +2094,10 @@ BEGIN {
     
     sub setValue
     {
-        my ($self, $value) = @_;
+        my ($self, $value) = @_;        
         $self->{hasChanged} = 1 if $self->{trackState};
         $self->setActualValue($value);
+        #$self->{flipped} = 0;
     }
 
     sub setValueWithParent
@@ -2050,19 +2113,59 @@ BEGIN {
 
     sub setActualValue
     {
-        my ($self, $value, $keepWatcher) = @_;
+        my ($self, $value, $keepWatcher, $flipped) = @_;
         Glib::Source->remove($self->{fileWatcher})
             if $self->{fileWatcher} && !$keepWatcher;
-        $self->{imageFile} = $value;
+        if ($flipped)
+        {
+            $self->{backPic} = $value;
+        }
+        else
+        {
+            $self->{imageFile} = $value;
+        }
         $self->{img}->setValue($value);
     }
 
     sub getValue
     {
         my $self = shift;
+        if ($self->{flipped})
+        {
+            return $self->{imageFile};
+        }
         return $self->{img}->getValue;
     }
-    
+
+    sub flipImage
+    {
+        my $self = shift;
+        my $newLabel;
+        if ($self->{flipped})
+        {
+            $self->{img}->setValue($self->{imageFile});
+        }
+        else
+        {
+            $self->{img}->setValue($self->{backPic});
+        }
+        $self->{flipped} = !$self->{flipped};
+    }
+
+    sub setLinkedValue
+    {
+        my ($self, $linkedValue) = @_;
+        $self->{hasChanged} = 1 if $self->{trackState}; # && ($self->{linkedValue} ne $linkedValue);
+        $self->{backPic} = $linkedValue;
+        $self->{img}->setValue($linkedValue) if $self->{flipped};
+    }
+
+    sub getLinkedValue
+    {
+        my ($self, $linkedValue) = @_;
+        return $self->{backPic};
+    }
+
     sub clear
     {
         my $self = shift;
@@ -2143,6 +2246,7 @@ BEGIN {
         });
 
         $self->{previousDirectory} = '';
+        $self->{flipped} = 0;
 
         return $self;
     }
@@ -2175,6 +2279,17 @@ BEGIN {
         # Disable for default image
         $self->{itemShow}->set_sensitive(0) if $self->isDefaultImage();
         $self->{imgContext}->append($self->{itemShow});
+
+        if ($self->{linkedComponent})
+        {
+            $self->{itemFlip} = Gtk2::MenuItem->new($self->{flipped} ?
+                                                        $parent->{lang}->{ContextImgFront} :
+                                                        $parent->{lang}->{ContextImgBack});
+            $self->{itemFlip}->signal_connect("activate" , sub {
+                $self->flipImage;
+            });
+            $self->{imgContext}->append($self->{itemFlip});
+        }
 
         $self->{itemClear} = Gtk2::ImageMenuItem->new_from_stock('gtk-clear',undef);
         $self->{itemClear}->signal_connect("activate" , sub {
@@ -2277,7 +2392,7 @@ BEGIN {
     sub showImage
     {
         my $self = shift;
-        $self->{mainParent}->launch($self->getValue, 'image');
+        $self->{mainParent}->launch($self->{img}->getValue, 'image');
     }
     
     sub isDefaultImage

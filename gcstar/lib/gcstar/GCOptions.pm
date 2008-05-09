@@ -1865,6 +1865,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $box->set_border_width(2);
         foreach (@$values)
         {
+            next if exists $_->{linked} && ($_->{linked} eq 'true');
             $self->{$_->{id}} = new Gtk2::CheckButton($_->{label});
             $box->pack_start($self->{$_->{id}}, 0,0,5);
         }

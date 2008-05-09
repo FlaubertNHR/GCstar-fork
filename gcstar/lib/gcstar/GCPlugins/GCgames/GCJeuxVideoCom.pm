@@ -141,6 +141,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                     {
                         $self->{curInfo}->{boxpic} = 'http://image.jeuxvideo.com/'.$1
                     }
+                    elsif (!$self->{curInfo}->{backpic})
+                    {
+                        $self->{curInfo}->{backpic} = 'http://image.jeuxvideo.com/'.$1
+                    }
                 }
                 elsif (($attr->{href} =~ m|/etajvhtm/|) && ! ($self->{urlTips}))
                 {
@@ -203,6 +207,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
+            $origtext =~ s/^\s*//;
             if ($self->{isTip} eq 2)
             {
                 $self->{curInfo}->{secrets} .= "\n\n" if $self->{curInfo}->{secrets};

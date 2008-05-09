@@ -140,6 +140,8 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'ContextChooseImage' => 'Changer l\'_image',
         'ContextOpenWith' => '_Envoyer à',
         'ContextImageEditor' => 'Editeur d\'images',
+        'ContextImgFront' => 'Recto',
+        'ContextImgBack' => 'Verso',
 
         'DialogEnterNumber' => 'Veuillez entrer une valeur',
  

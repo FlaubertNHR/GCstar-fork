@@ -136,6 +136,8 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'ContextChooseImage' => 'Välj _Bild',
         'ContextImageEditor' => 'Öppna med Bildredigerare',
         'ContextOpenWith' => 'Öppna me_d',
+        'ContextImgFront' => 'Front',
+        'ContextImgBack' => 'Back',
         
         'DialogEnterNumber' => 'Var god ange ett värde',
 

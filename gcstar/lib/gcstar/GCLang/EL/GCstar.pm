@@ -139,6 +139,8 @@ search plugins) προορίζονται για <b>προσωπική χρήση
         'ContextChooseImage' => 'Επιλέξτε _Εικόνα',
         'ContextImageEditor' => 'Άνοιγμα με το πρόγραμμα επεξεργασίας εικόνας',
         'ContextOpenWith' => 'Άνοιγμα _με',
+        'ContextImgFront' => 'Front',
+        'ContextImgBack' => 'Back',
         
         'DialogEnterNumber' => 'Παρακαλώ εισάγετε τιμή',
 

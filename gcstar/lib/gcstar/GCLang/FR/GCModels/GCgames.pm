@@ -48,6 +48,7 @@
         Developer => 'Développeur',
         Genre => 'Genre',
         Box => 'Boîtier',
+        BoxBack => 'Arrière',
         Case => 'Boîte',
         Manual => 'Notice',
         Completion => 'Avancement (%)',

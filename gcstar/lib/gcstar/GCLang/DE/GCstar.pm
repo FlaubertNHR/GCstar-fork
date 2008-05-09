@@ -138,6 +138,8 @@ Webseite, von der die Informationen stammen.',
         'ContextChooseImage' => '_Bild wählen',
         'ContextOpenWith' => 'Öffnen mit',
         'ContextImageEditor' => 'Bildbearbeitungsprogramm',
+        'ContextImgFront' => 'Front',
+        'ContextImgBack' => 'Back',
 
         'DialogEnterNumber' => 'Bitte geben Sie einen Wert ein',
 

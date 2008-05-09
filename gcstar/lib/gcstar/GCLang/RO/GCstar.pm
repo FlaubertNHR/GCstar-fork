@@ -139,6 +139,8 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',
+        'ContextImgFront' => 'Front',
+        'ContextImgBack' => 'Back',
 
         'DialogEnterNumber' => 'Vă rugăm introduceţi o valoare',
 

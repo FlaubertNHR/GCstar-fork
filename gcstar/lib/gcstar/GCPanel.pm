@@ -1233,7 +1233,11 @@ use strict;
         
         my $widget;
         
-        if ($info->{type} eq 'short text')
+        if (exists $info->{linkedto})
+        {
+            $widget = new GCLinkedComponent($self->{$info->{linkedto}});
+        }
+        elsif ($info->{type} eq 'short text')
         {
             $widget = new GCShortText;
             $widget->signal_connect('activate', sub {
@@ -1399,15 +1403,17 @@ use strict;
         return if our $AUTOLOAD =~ /::DESTROY$/;
         (my $name = $AUTOLOAD) =~ s/.*?::(.*)/$1/;
         return if !$name;
+        my $self = $_[0];
         no strict 'refs';
-        *{$AUTOLOAD} = sub {
-            my $self = shift;
-            return 0 if !$self->{$name};
-            return $self->{$name}->getValue
-                if !(scalar @_);
-            $self->{$name}->setValue(shift);
-            #$self->{$name}->resetChanged;
-        };
+        {
+            *{$AUTOLOAD} = sub {
+                my $self = shift;
+                return 0 if !$self->{$name};
+                return $self->{$name}->getValue
+                    if !(scalar @_);
+                $self->{$name}->setValue(shift);
+            };
+        }
         goto &{$AUTOLOAD};
     }
 }

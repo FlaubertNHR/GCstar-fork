@@ -354,7 +354,7 @@ our $linkNameSeparator = '##';
             push @fieldsNotNull, $name
                 if (exists $_->{notnull}) && ($_->{notnull} eq 'true');
             push @fieldsNotFormatted, $name
-                if (!exists $_->{type}) || ($_->{type} ne 'formatted');
+                if ((!exists $_->{type}) || ($_->{type} ne 'formatted'));
         }
         $self->{fieldsNames} = \@fieldsNames;
         $self->{fieldsInfo} = \%fieldsInfo;
@@ -1256,8 +1256,10 @@ our $linkNameSeparator = '##';
         my @result;
         foreach (@{$self->{fieldsNames}})
         {
-            push @result, $_ if $self->{fieldsInfo}->{$_}->{group}
-                             && $self->{fieldsInfo}->{$_}->{label};
+            my $info = $self->{fieldsInfo}->{$_};
+            next if exists $info->{linkedto};
+            push @result, $_ if $info->{group}
+                             && $info->{label};
         }
         return \@result;
     }
@@ -1277,7 +1279,7 @@ our $linkNameSeparator = '##';
         foreach (@{$self->{fieldsNames}})
         {
             my $info = $self->{fieldsInfo}->{$_};
-            next if ! $info->{label};
+            next if (! $info->{label}) || (exists $info->{linkedto});
             my $group = $info->{group};
             push @{$groups{$group}}, {
                 id => $_,

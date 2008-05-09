@@ -138,6 +138,8 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',
+        'ContextImgFront' => 'Front',
+        'ContextImgBack' => 'Back',
 
         'DialogEnterNumber' => 'Prosím zadej hodnotu',
 

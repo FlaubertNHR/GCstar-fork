@@ -139,6 +139,8 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'ContextChooseImage' => 'Tria _Imatge',
         'ContextImageEditor' => 'Obri amb l\'editor d\'imatges',
         'ContextOpenWith' => 'Obri _amb',
+        'ContextImgFront' => 'Front',
+        'ContextImgBack' => 'Back',
 
         'DialogEnterNumber' => 'Entreu un valor',
 

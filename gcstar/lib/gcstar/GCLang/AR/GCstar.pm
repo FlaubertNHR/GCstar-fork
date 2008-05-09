@@ -149,6 +149,8 @@
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',
+        'ContextImgFront' => 'Front',
+        'ContextImgBack' => 'Back',
         
         'DialogEnterNumber' => 'قم بإدخال قيمة',
 

@@ -139,6 +139,8 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
          'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',
+        'ContextImgFront' => 'Front',
+        'ContextImgBack' => 'Back',
        
         'DialogEnterNumber' => 'Introduza un valor',
 

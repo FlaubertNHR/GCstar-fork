@@ -139,6 +139,8 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',  
+        'ContextImgFront' => 'Front',
+        'ContextImgBack' => 'Back',
     
         'DialogEnterNumber' => 'Wprowadź wartość',
 

@@ -139,7 +139,8 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',  
-
+        'ContextImgFront' => 'Front',
+        'ContextImgBack' => 'Back',
 
         'DialogEnterNumber' => 'Introduzca un valor por favor',
 
