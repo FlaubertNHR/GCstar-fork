@@ -1946,7 +1946,8 @@ use Gtk2;
         {
             $self->{items}->queryReplace($self->getDialog('QueryReplace')->{field},
                                          $self->getDialog('QueryReplace')->{oldValue},
-                                         $self->getDialog('QueryReplace')->{newValue});
+                                         $self->getDialog('QueryReplace')->{newValue},
+                                         $self->getDialog('QueryReplace')->{caseSensitive});
             $self->markAsUpdated;
         }
     }

@@ -734,6 +734,7 @@ $hasAboutDialog = 0 if $@;
         $self->{field} = $self->{fieldsOption}->getValue;
         $self->{oldValue} = $self->{old}->getValue;
         $self->{newValue} = $self->{new}->getValue;
+        $self->{caseSensitive} = $self->{useCase}->getValue;
         $self->hide;
         return ($response eq 'ok');
     }
@@ -744,14 +745,6 @@ $hasAboutDialog = 0 if $@;
 
         $self->{model} = $model;
         $self->{fieldsOption}->setModel($model);
-#        my @values;
-#        foreach (@{$model->{fields}})
-#        {
-#            my $label = $model->getDisplayedText($_->{label});
-#            next if ! $label;
-#            push @values, {value => $_->{value}, displayed => $label};
-#        }
-#        $self->{fieldsOption}->setValues(\@values);
     }
     
     sub updateFields
@@ -786,10 +779,10 @@ $hasAboutDialog = 0 if $@;
         $self->{lang} = $parent->{lang};
         $self->{options} = $parent->{options};
                               
-        $self->{layoutTable} = new Gtk2::Table(3,2,0);
-        $self->{layoutTable}->set_row_spacings(10);
-        $self->{layoutTable}->set_col_spacings(10);
-        $self->{layoutTable}->set_border_width(20);
+        $self->{layoutTable} = new Gtk2::Table(4,2,0);
+        $self->{layoutTable}->set_row_spacings($GCUtils::halfMargin);
+        $self->{layoutTable}->set_col_spacings($GCUtils::margin);
+        $self->{layoutTable}->set_border_width($GCUtils::margin);
 
         my $fieldLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceField});
         $fieldLabel->set_alignment(0,0.5);
@@ -812,7 +805,10 @@ $hasAboutDialog = 0 if $@;
         $self->{new} = new GCShortText;
         $self->{layoutTable}->attach($newLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
         $self->{layoutTable}->attach($self->{new}, 1, 2, 2, 3, 'fill', 'expand', 0, 0);
-        
+
+        $self->{useCase} = new GCCheckBox($parent->{lang}->{AdvancedSearchUseCase});
+        $self->{layoutTable}->attach($self->{useCase}, 0, 2, 3, 4, 'fill', 'fill', 0, 0);
+
         $self->vbox->pack_start($self->{layoutTable}, 1, 1, 5);
         $self->vbox->show_all;
 

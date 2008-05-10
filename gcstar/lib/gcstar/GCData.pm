@@ -598,7 +598,7 @@ use strict;
 
     sub queryReplace
     {
-        my ($self, $field, $old, $new) = @_;
+        my ($self, $field, $old, $new, $caseSensitive) = @_;
         foreach (@{$self->{itemArray}})
         {
             if (ref($_->{$field}) eq 'ARRAY')
@@ -607,13 +607,27 @@ use strict;
                 {
                     foreach my $val(@$subval)
                     {
-                        $val =~ s/$old/$new/gi;
+                        if ($caseSensitive)
+                        {
+                            $val =~ s/$old/$new/g;
+                        }
+                        else
+                        {
+                            $val =~ s/$old/$new/gi;
+                        }
                     }
                 }
             }
             else
             {
-                $_->{$field} =~ s/$old/$new/gi;
+                if ($caseSensitive)
+                {
+                   $_->{$field} =~ s/$old/$new/g;
+                }
+                else
+                {
+                   $_->{$field} =~ s/$old/$new/gi;
+                }
             }
         }
         $self->displayCurrent;
