@@ -946,7 +946,7 @@ use locale;
         }
         
         $self->{initializing} = 0;
-        return $newIdx;
+        return $self->displayedToItemsArrayIdx($newIdx);
     }
 
     sub getFirstVisibleIdx
@@ -1784,14 +1784,7 @@ use locale;
     sub displayedToItemsArrayIdx
     {
         my ($self, $displayed) = @_;
-        my $info = $self->{boxes}->[$displayed]->{info};
-        my $idx = 0;
-        foreach my $item(@{$self->{itemsArray}})
-        {
-            last if $item == $info;
-            $idx++;
-        }
-        return $idx;
+        return $self->{boxes}->[$displayed]->{info}->{idx};
     }
 
     sub shiftItems
@@ -2420,6 +2413,7 @@ use locale;
         {
             my $i = 0;
             my @widths = split /\|/, $self->{preferences}->columnsWidths;
+             #/ For syntax highlighting
             foreach (@{$self->{columnsArray}})
             {
                 $_->set_sizing('fixed');

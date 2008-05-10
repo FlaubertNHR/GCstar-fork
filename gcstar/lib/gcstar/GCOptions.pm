@@ -890,9 +890,9 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         # Main options
         ################
         my $tableMain = new Gtk2::Table(3,2,0);
-        $tableMain->set_row_spacings(10);
-        $tableMain->set_col_spacings(20);
-        $tableMain->set_border_width(0);
+        $tableMain->set_row_spacings($GCUtils::halfMargin);
+        $tableMain->set_col_spacings($GCUtils::margin);
+        $tableMain->set_border_width($GCUtils::margin);
         
         my $labelLang = new GCLabel($parent->{lang}->{OptionsLang});
         $self->{langOption} = new GCMenuList;
