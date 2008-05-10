@@ -453,8 +453,14 @@ use Gtk2;
 
                 $self->{search} = \%info;
             }
-            $ended = 1 if ($response eq 'ok') || ($response eq 'cancel') || ($response eq 'delete-event');
-            $self->clear if ($response eq 'reject');
+            if (($response eq 'ok') || ($response eq 'cancel') || ($response eq 'delete-event'))
+            {
+                $ended = 1
+            }
+            elsif ($response eq 'reject')
+            {
+                $self->clear;
+            }
         }
         $self->hide;
     }
@@ -701,6 +707,7 @@ use Gtk2;
             }
             $ended = 1 if ($response eq 'ok') || ($response eq 'cancel') || ($response eq 'delete-event');
             $self->clear if ($response eq 'reject');
+            $self->saveSearch if ($response eq 'accept');
         }
         $self->hide;
     }
@@ -757,7 +764,7 @@ use Gtk2;
                 if ($response eq 'ok')
                 {
                     $name = $entry->get_text;
-                    if (-e $self->{model}->filterNameToFile($name))
+                    if ($self->{model}->existsUserFilter($name))
                     {
                         my $errorDialog = Gtk2::MessageDialog->new($self,
                            [qw/modal destroy-with-parent/],
@@ -937,8 +944,9 @@ use Gtk2;
         my ($self, $saved) = shift;
         @{$self->{filtersList}->{data}} = ();
         $self->{initializing} = 1;
-        my @sorted = sort {uc($a->{name}) cmp uc($b->{name})} @{$self->{filters}};
-        $self->{filters} = \@sorted;
+        $self->{filters} = $self->getUserFilters;
+        #my @sorted = sort {uc($a->{name}) cmp uc($b->{name})} @{$self->{filters}};
+        #$self->{filters} = \@sorted;
         foreach(@{$self->{filters}})
         {
             push @{$self->{filtersList}->{data}}, $_->{name};
@@ -951,6 +959,8 @@ use Gtk2;
     sub getUserFilters
     {
         my $self = shift;
+        my @sorted = sort {uc($a->{name}) cmp uc($b->{name})} @{$self->{filters}};
+        return \@sorted;
         return $self->{filters};
     }
 
@@ -979,6 +989,7 @@ use Gtk2;
         if ($self->{mode} eq 'new')
         {
             push (@{$self->{filters}}, $filter);
+            push @{$self->{filtersList}->{data}}, $filter->{name};
         }
         else
         {

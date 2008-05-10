@@ -473,6 +473,7 @@ our $linkNameSeparator = '##';
         push (@{$self->{userFilters}}, $filter);
         my @sorted = sort {uc($a->{name}) cmp uc($b->{name})} @{$self->{userFilters}};
         $self->{userFilters} = \@sorted;
+        $self->{isUserFilterSaved}->{$filter->{name}} = 0;
     }
 
     sub deleteUserFilters
@@ -482,6 +483,13 @@ our $linkNameSeparator = '##';
         {
             unlink $self->filterNameToFile($name);
         }
+    }
+
+    sub existsUserFilter
+    {
+        my ($self, $name) = @_;
+        return 1 if exists $self->{isUserFilterSaved}->{$name};
+        return 1 if -e $self->filterNameToFile($name);
     }
 
     sub addDefaultFields
