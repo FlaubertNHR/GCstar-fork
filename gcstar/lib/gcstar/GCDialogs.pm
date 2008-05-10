@@ -753,11 +753,15 @@ $hasAboutDialog = 0 if $@;
 
         $self->{layoutTable}->remove($self->{old});
         ($self->{old}, undef) = $self->{fieldsOption}->createEntryWidget($self, 'eq', $self->{old});
+        $self->{old}->signal_connect('activate' => sub {$self->response('ok')} )
+            if $self->{old}->isa('GCShortText');
         $self->{layoutTable}->attach($self->{old}, 1, 2, 1, 2, 'fill', 'expand', 0, 0);
         $self->{old}->show_all;
 
         $self->{layoutTable}->remove($self->{new});
         ($self->{new}, undef) = $self->{fieldsOption}->createEntryWidget($self, 'eq', $self->{new});
+        $self->{new}->signal_connect('activate' => sub {$self->response('ok')} )
+            if $self->{new}->isa('GCShortText');
         $self->{layoutTable}->attach($self->{new}, 1, 2, 2, 3, 'fill', 'expand', 0, 0);
         $self->{new}->show_all;
     }
