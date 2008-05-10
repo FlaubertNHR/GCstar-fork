@@ -128,6 +128,10 @@ sub createWidget
     {
     }
     
+    sub lock
+    {
+    }
+
     sub getMainParent
     {
         my $self = shift;
@@ -1359,8 +1363,8 @@ BEGIN {
     sub getValue
     {
         my $self = shift;
-        
-        return $self->{url};
+
+        return $self->{value};
     }
     
     sub setValue
@@ -1378,6 +1382,7 @@ BEGIN {
             $self->{url} = $value;
             $self->setLabel($self->{defaultLabel});
         }
+        $self->{value} = $value;
         $self->lock(!$self->{url});
     }
 
