@@ -279,6 +279,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Ви можете додавати декілька записів до колекції утримуючи клавішу Ctrl або Shift та вибираючи записи',
         
         'OptionsTitle' => 'Параметри',
+        'OptionsExpertMode' => 'Expert Mode',
         'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Веб оглядач',
         'OptionsPlayer' => 'Відео програвач',

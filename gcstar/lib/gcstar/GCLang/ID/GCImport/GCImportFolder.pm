@@ -34,6 +34,7 @@
         'Name' => 'Folder',
         'Recursive' => 'Jelajah sub-folders',
         'Suffixes' => 'Awalan atau ekstensi berkas',
+        'SuffixesTooltip' => 'A comma-separated list of suffixes or extensions of files to consider',
         'Remove' => 'Nama yang akan dihilangkan',
         'RemoveTooltip' => 'A comma-seperated list of words that should be removed from file names to create the fetched names',
      );

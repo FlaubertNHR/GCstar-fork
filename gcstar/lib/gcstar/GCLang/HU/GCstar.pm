@@ -279,6 +279,7 @@ http://le-spektre.org',
         'ResultsInfo' => 'Több elem hozzáadása lehetséges a gyűjteményhez. Nyomd le a Crtl vagy a Shift gombot, és válassz',
         
         'OptionsTitle' => 'Beállítások',
+        'OptionsExpertMode' => 'Expert Mode',
         'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
         'OptionsBrowser' => 'Böngésző',
         'OptionsPlayer' => 'Videólejátszó',
