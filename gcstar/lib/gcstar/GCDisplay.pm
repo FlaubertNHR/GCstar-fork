@@ -477,7 +477,7 @@ use Gtk2;
     
     sub new
     {
-        my ($proto, $parent, $specialOK) = @_;
+        my ($proto, $parent, $specialOK, @extraButtons) = @_;
         my $class = ref($proto) || $proto;
         my $self;
         if ($specialOK)
@@ -493,6 +493,7 @@ use Gtk2;
                                        $parent->{lang}->{SearchTitle},
                                        'gtk-find',
                                        0,
+                                       @extraButtons,
                                        'gtk-clear' => 'reject',
                                       );
         }
@@ -796,11 +797,11 @@ use Gtk2;
         my $self;
         if ($userFilter)
         {
-            $self = $class->SUPER::new($parent, 'gtk-ok');
+            $self = $class->SUPER::new($parent, 'gtk-save');
         }
         else
         {
-            $self = $class->SUPER::new($parent);
+            $self = $class->SUPER::new($parent, undef, 'gtk-save' => 'accept',);
         }
         bless ($self, $class);
 
@@ -823,12 +824,14 @@ use Gtk2;
         $self->{useCase} = new GCCheckBox($parent->{lang}->{AdvancedSearchUseCase});
         $self->{ignoreDiacritics} = new GCCheckBox($parent->{lang}->{AdvancedSearchIgnoreDiacritics});
 
-        $allTable->attach($labelType, 0, 3, 0, 1, 'fill', 'fill', 0, 0);
-        $allTable->attach($self->{testAnd}, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
-        $allTable->attach($self->{testOr}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
-        $allTable->attach($labelPreferences, 0, 3, 4, 5, 'fill', 'fill', 0, 0);
-        $allTable->attach($self->{useCase}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
-        $allTable->attach($self->{ignoreDiacritics}, 2, 3, 6, 7, 'fill', 'fill', 0, 0);
+        my $offset1 = 0;
+        $offset1 = 4;
+        $allTable->attach($labelType, 0, 3, $offset1 + 0, $offset1 + 1, 'fill', 'fill', 0, 0);
+        $allTable->attach($self->{testAnd}, 2, 3, $offset1 + 1, $offset1 + 2, 'fill', 'fill', 0, 0);
+        $allTable->attach($self->{testOr}, 2, 3, $offset1 + 2, $offset1 + 3, 'fill', 'fill', 0, 0);
+        $allTable->attach($labelPreferences, 0, 3, $offset1 + 4, $offset1 + 5, 'fill', 'fill', 0, 0);
+        $allTable->attach($self->{useCase}, 2, 3, $offset1 + 5, $offset1 + 6, 'fill', 'fill', 0, 0);
+        $allTable->attach($self->{ignoreDiacritics}, 2, 3, $offset1 + 6, $offset1 + 7, 'fill', 'fill', 0, 0);
 
         my $labelCriteria = new GCHeaderLabel($parent->{lang}->{AdvancedSearchCriteria});
         my $scrolled = new Gtk2::ScrolledWindow;
@@ -837,8 +840,10 @@ use Gtk2;
         $scrolled->set_shadow_type('none');
         $scrolled->add_with_viewport($self->{layoutTable});
 
-        $allTable->attach($labelCriteria, 0, 3, 8, 9, 'fill', 'fill', 0, 0);
-        $allTable->attach($scrolled, 2, 3, 9, 10, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
+        my $offset2 = 8;
+        $offset2 = 0;
+        $allTable->attach($labelCriteria, 0, 3, $offset2 + 0, $offset2 + 1, 'fill', 'fill', 0, 0);
+        $allTable->attach($scrolled, 2, 3, $offset2 + 1, $offset2 + 2, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
 
         my $hboxAction = new Gtk2::HBox(0,0);
         $self->{add} = Gtk2::Button->new_from_stock('gtk-add');
@@ -851,18 +856,17 @@ use Gtk2;
             $self->removeItem;
         });
         $hboxAction->pack_start($self->{remove}, 0, 0, $GCUtils::margin);
-        if (!$userFilter)
-        {
-            $self->{save} = Gtk2::Button->new_from_stock('gtk-save');
-            $self->{save}->signal_connect('clicked' => sub {
-                $self->saveSearch;
-            });
-            $hboxAction->pack_end($self->{save}, 0, 0, 0);
-        }
-        $allTable->attach($hboxAction, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
+#        if (!$userFilter)
+#        {
+#            $self->{save} = Gtk2::Button->new_from_stock('gtk-save');
+#            $self->{save}->signal_connect('clicked' => sub {
+#                $self->saveSearch;
+#            });
+#            $hboxAction->pack_end($self->{save}, 0, 0, 0);
+#        }
+        $allTable->attach($hboxAction, 2, 3, $offset2 + 2, $offset2 + 3, 'fill', 'fill', 0, 0);
 
         $self->vbox->pack_start($allTable,1,1,0);
-        #$self->vbox->pack_start(Gtk2::HBox->new(0,0), 0, 0, $GCUtils::halfMargin);
         
         $self->set_size_request(-1, 450);
         return $self;
