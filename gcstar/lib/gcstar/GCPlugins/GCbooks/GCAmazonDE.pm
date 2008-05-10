@@ -149,7 +149,6 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             $origtext =~ s/\s*$//;
             if ($self->{inside}->{title})
             {
-	            print "Testing $origtext\n";
                 $origtext =~ m/Amazon.de\s*:\s*(.*?):\s*([^:]*):\s*(B.+?cher|English Books)\s*$/;
                 $self->{curInfo}->{title} = $1;
                 $self->{curInfo}->{authors} = $2;

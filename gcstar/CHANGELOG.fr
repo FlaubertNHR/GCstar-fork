@@ -44,6 +44,9 @@
 		  et autres diacritiques.
 		- Quand la comparaison est 'Intervalle', il y a 2 champs pour entrer
 		  les valeurs dans les critères d'une recherche avancée.
+		- Une option dans la recherche et remplacement avancée permet
+		  d'indiquer si elle doit distinguer ou non les majuscules des
+		  minuscules.
 		- Meilleures performances.
 
 	* Changement dans l'interface utilisateur

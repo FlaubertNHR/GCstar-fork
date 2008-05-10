@@ -103,17 +103,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif (($tagname eq 'a') && ($self->{isCover} eq 0))
             {
                 my $urlimage = $attr->{href};
-#open(ADRESSES, ">>TraceCover.txt") ;
-#print ADRESSES "______________________\n";
-#print ADRESSES "Initial:" . $urlimage . "\n";
-#close(ADRESSES);
                 $urlimage =~ s/\'//g;
                 $urlimage =~ s/\)//g;
                 $urlimage = substr($urlimage,index($urlimage,"Couvertures/"));
                 $self->{curInfo}->{cover} = 'http://www.bedetheque.com/'.$urlimage;
-#open(ADRESSES, ">>TraceCover.txt") ;
-#print ADRESSES "Final:" . $self->{curInfo}->{cover} . "\n";
-#close(ADRESSES);
             }
             elsif (($tagname eq 'a') && ($self->{isBook}) && (index($attr->{href},"auteur") >= 0))
             {
@@ -396,13 +389,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $html =~ s|</font>||gi;
             # Ce n est pas un coloriste donc il ne faut pas le rajouter a la liste des auteurs
             $html =~ s|&lt;N&amp;B&gt;|#TPF NOIR ET BLANC TPF#|gi;
-
-#open(ADRESSES, ">>TraceHtml.txt") ;
-#print ADRESSES "______________________\n";
-#print ADRESSES "VersionTPF 1.0\n";
-#print ADRESSES "______________________\n";
-#print ADRESSES $html;
-#close(ADRESSES);
         }
 
         return $html;

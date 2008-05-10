@@ -41,6 +41,8 @@
 		  other diacritics.
 		- When comparison is 'Range', there are 2 fields to enter values in
 		  criteria of advanced search.
+		- An option has been added in find and replace to select if it should
+		  be case-sensitive or not.
 		- Performance enhancements.
 
 	* User interface changes
