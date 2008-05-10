@@ -938,6 +938,8 @@ use locale;
             $self->{displayedNumber}++ if $_->{displayed};
         }
         my $newIdx = $self->getFirstVisibleIdx($current);
+        my $conversionNeeded = 0;
+        $conversionNeeded = 1 if ! exists $self->{boxes}->[$current];
         
         if ($refresh)
         {
@@ -946,7 +948,9 @@ use locale;
         }
         
         $self->{initializing} = 0;
-        return $self->displayedToItemsArrayIdx($newIdx);
+        return $self->displayedToItemsArrayIdx($newIdx)
+            if $conversionNeeded;
+        return $newIdx;
     }
 
     sub getFirstVisibleIdx
@@ -958,7 +962,6 @@ use locale;
 
         return $currentIdx if (! exists $self->{boxes}->[$displayed])
                            || ($self->{boxes}->[$displayed]->{info}->{displayed});
-
         my $previous = -1;
         my $after = 0;
         foreach my $item(@{$self->{itemsArray}})
