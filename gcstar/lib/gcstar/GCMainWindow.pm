@@ -2025,7 +2025,7 @@ use Gtk2;
             my $dialog = new GCImageDialog($self, $file);
             $dialog->show;
             $dialog->destroy;
-            $self->{itemWindow}->showMe if $self->{itemWindow};
+            $self->{itemWindow}->showMe if exists $self->{itemWindow};
             return;
         }
         elsif ($format eq 'program')
@@ -2167,13 +2167,31 @@ use Gtk2;
         my $title = $self->{items}->getTitle($idx);
 
         my $window;
+        my $created = 0;
         if ($random)
         {
-	        $window = new GCRandomItemWindow($self, $title);
+            if (! exists $self->{randomWindow})
+            {
+                $self->{randomWindow} = new GCRandomItemWindow($self, $title);
+                $created = 1;
+            }
+	        $window = $self->{randomWindow};
         }
         else
         {
-	        $window = new GCItemWindow($self, $title);			
+            if (! exists $self->{itemWindow})
+            {
+                $self->{itemWindow} = new GCItemWindow($self, $title);
+                $created = 1;
+            }
+	        $window = $self->{itemWindow};
+        }
+        if ($created && $self->{options}->exists('itemWindowWidth'))
+        {
+            $window->set_default_size(
+                $self->{options}->itemWindowWidth,
+                $self->{options}->itemWindowHeight
+            );
         }
 
         if ($self->{previousWindowPosition})
@@ -2181,16 +2199,15 @@ use Gtk2;
             $window->move($self->{previousWindowPosition}->{x},
                           $self->{previousWindowPosition}->{y});
         }
-
         $window->{panel}->setBorrowers;
         $window->{panel}->disableBorrowerChange;
 
         $self->{items}->displayInPanel($window->{panel}, $idx);
         $window->{panel}->selectTitle if $select;
         
-        $self->{itemWindow} = $window;
+#        $self->{itemWindow} = $window;
         my $code = $window->show;
-        $self->{itemWindow} = 0;
+#        $self->{itemWindow} = 0;
 
         if (!$random && ($code eq 'ok'))
         {
@@ -2204,7 +2221,8 @@ use Gtk2;
         ($self->{previousWindowPosition}->{x}, $self->{previousWindowPosition}->{y})
             = $window->get_position;
 
-        $window->destroy;
+#        $window->destroy;
+        $window->hide;
         
         return $code;
 
@@ -2654,7 +2672,6 @@ use Gtk2;
         $self->{options} = $options;
         $self->{version} = $version;
         $self->{searchJob} = $searchJob;
-        $self->{itemWindow} = 0;
         
         $self->{logosDir} = $ENV{GCS_SHARE_DIR}.'/logos/';
         $self->{hasPictures} = (-f $self->{logosDir}.'splash.png');

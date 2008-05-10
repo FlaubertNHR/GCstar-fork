@@ -1644,6 +1644,7 @@ $hasAboutDialog = 0 if $@;
         my $self = $class->SUPER::new($parent, 'GCstar - '.$title, '', 1, @extraButtons);
         bless ($self, $class);
         
+        $self->set_position('none');
         my $options = new GCOptionLoader;
         #$options->lockPanel(0);
         $options->file($parent->{options}->file);
