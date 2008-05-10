@@ -48,6 +48,8 @@
 
 	* Changement dans l'interface utilisateur
 		- Nouvelles images par défaut quand aucun n'est indiquée.
+		- L'image principale de certains collections par défaut peut être
+		  tournée pour voir l'arrière.
 		- La confirmation standard est utilisée lors d'une tentative
 		  d'écrasement d'un fichier existant.
 		- Le titre de la fenêtre suit les recommandations GNOME HIG en
@@ -59,12 +61,17 @@
 		- Le bouton lié à la page web affiche le nom du module utilisé pour
 		  récupérer les informations.
 
-	* Changement pour l'exportation, l'importation et l'extraction
+	* Changement pour l'exportation, l'importation, la récupération Internet et
+	  l'extraction
 		- Les informations peuvent être obtenues depuis un CD audio en
 		  utilisant FreeDB grâce à DomiX.
 		- Il est possible d'ajouter de nouveaux éléments ou de créer une
 		  nouvelle collection de films ou de musique à partir de fichiers dans
 		  un répertoire (Menu Fichier > Importer > Répertoire).
+		- Une nouvelle option permet de récupérer les grandes images depuis les
+		  sites quand elles sont disponibles. Cela n'a d'effet pour l'instant
+		  qu'avec ces modules :
+			JeuxVideo.com (Jeux Vidéos - FR)
 		- L'ordre de tri peut être indiqué lors d'une exportation.
 		- Nouveau modèle pour l'exportation HTML pour les collections de jeux
 		  de société créée par Piwi.
@@ -73,9 +80,13 @@
 		- Un jeu de caractères peut être indiqué pour l'exportation CSV.
 
 	* Changements dans les collections par défaut
+		- Le verso pour les pochettes a été ajouté à ces collections :
+		  Jeux vidéos.
 		- Nouveau champ 'Origine' pour les collections musicales.
 
 	* Autres améliorations
+		- Il est possible de marque un élément comme rendu depuis la fenêtre
+		  affichant la liste des éléments empruntés.
 		- Lors de l'ouverture d'une collection créée avec une version plus
 		  récente, un avertissement est affiché pour informer l'utilisateur
 		  que des données pourrait être perdue si elle est sauvegardée.

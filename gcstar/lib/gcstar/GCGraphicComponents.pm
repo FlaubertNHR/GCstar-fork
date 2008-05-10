@@ -1920,7 +1920,7 @@ BEGIN {
     
     sub setValue
     {
-        my ($self, $displayedImage) = @_;
+        my ($self, $displayedImage, $placer) = @_;
         $self->{displayedImage} = $displayedImage;
         $self->{hasChanged} = 1 if $self->{trackState};
         if ($self->{immediate})
@@ -1933,11 +1933,12 @@ BEGIN {
                 if $self->{timer};
             $self->{timer} = Glib::Timeout->add(100, sub {
                 $self->setPicture;
+                $placer->placeImg;
                 return 0;
             });
         }
     }
-    
+
     sub setPicture
     {
         my $self = shift;
@@ -1995,6 +1996,13 @@ BEGIN {
         my ($self, $value) = @_;
         $self->{height} = $value;
     }
+    
+    sub getSize
+    {
+        my $self = shift;
+        my $pixbuf = $self->get_pixbuf;
+        return ($pixbuf->get_width, $pixbuf->get_height);
+    }
 }
 
 
@@ -2017,6 +2025,22 @@ BEGIN {
     @GCImageButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
 
     use File::Basename;
+
+    sub setImg
+    {
+        my ($self, $value) = @_;
+        $self->{img}->setValue($value, $self);
+    }
+
+    sub placeImg
+    {
+        my ($self) = @_;
+        my ($picWidth, $picHeight) = $self->{img}->getSize;
+        my ($buttonWidth, $buttonHeight) = ($self->allocation->width, $self->allocation->height);
+        my $x = ($buttonWidth - $picWidth - $GCUtils::margin)/ 2;
+        my $y = ($buttonHeight -$picHeight - $GCUtils::margin)/ 2;
+        $self->{layout}->move($self->{img}, $x, $y);
+    }
 
     sub changeState
     {
@@ -2129,7 +2153,7 @@ BEGIN {
         {
             $self->{imageFile} = $value;
         }
-        $self->{img}->setValue($value);
+        $self->setImg($value);
     }
 
     sub getValue
@@ -2148,11 +2172,11 @@ BEGIN {
         my $newLabel;
         if ($self->{flipped})
         {
-            $self->{img}->setValue($self->{imageFile});
+            $self->setImg($self->{imageFile});
         }
         else
         {
-            $self->{img}->setValue($self->{backPic});
+            $self->setImg($self->{backPic});
         }
         $self->{flipped} = !$self->{flipped};
     }
@@ -2162,7 +2186,7 @@ BEGIN {
         my ($self, $linkedValue) = @_;
         $self->{hasChanged} = 1 if $self->{trackState};
         $self->{backPic} = $linkedValue;
-        $self->{img}->setValue($linkedValue) if $self->{flipped};
+        $self->setImg($linkedValue) if $self->{flipped};
     }
 
     sub getLinkedValue
@@ -2175,6 +2199,60 @@ BEGIN {
     {
         my ($self, $linked) = @_;
         $self->{linkedComponent} = $linked;
+
+
+        $self->{flipImage} = Gtk2::Image->new_from_file($ENV{GCS_SHARE_DIR}.'/overlays/flip.png');
+        my $pixbuf = $self->{flipImage}->get_pixbuf;
+        my ($picWidth, $picHeight) = ($pixbuf->get_width, $pixbuf->get_height);
+
+        $self->{addedFlipButton} = 0;
+        $self->signal_connect('enter' => sub {
+            if (!$self->{addedFlipButton})
+            {
+                $self->{flipX} = $self->{width} - $picWidth - $GCUtils::margin;
+                $self->{flipY} = $self->{height} - $picHeight - $GCUtils::margin;
+                $self->{layout}->put($self->{flipImage},
+                                     $self->{flipX},
+                                     $self->{flipY});
+                $self->{addedFlipButton} = 1;
+            }
+                                 
+            $self->{flipImage}->show_all;
+        });
+        $self->signal_connect('leave' => sub {
+            $self->{flipImage}->hide;
+        });
+        $self->signal_connect('button-release-event' => sub {
+            my ($button, $event) = @_;
+            my ($x, $y) = $event->get_coords;
+            if (($x > $self->{flipX}) && ($y > $self->{flipY}))
+            {
+                $self->flipImage;
+                $self->set_sensitive(0);
+                $self->released;
+                $self->set_sensitive(1);
+                return 1;
+            }
+            else
+            {
+                return 0;
+            }
+        });
+        $self->signal_connect('query_tooltip' => sub {
+            my ($window, $x, $y, $keyboard_mode, $tip) = @_;
+            if (($x > $self->{flipX}) && ($y > $self->{flipY}))
+            {
+                $self->{tooltips}->set_tip($self, $self->{flipped} ?
+                                                  $self->{parent}->{lang}->{ContextImgFront} :
+                                                  $self->{parent}->{lang}->{ContextImgBack});
+            }
+            else
+            {
+                $self->{tooltips}->set_tip($self, $self->{tip});
+            }
+            return 0;
+        });
+        
     }
 
     sub clear
@@ -2192,7 +2270,10 @@ BEGIN {
 
         $default = 'view' if !$default;
 
-        $self->add($img);
+        $self->{layout} = new Gtk2::Fixed;
+        $self->{layout}->put($img, 0, 0);
+        $self->add($self->{layout});
+        
         $self->{img} = $img;
         $self->{default} = $default;
         #$self->set_size_request(130,170);
@@ -2207,9 +2288,9 @@ BEGIN {
         $self->getMainParent;
         $self->{tooltips} = $self->{mainParent}->{tooltips};
 
-        my $tip = ($default eq 'open') ? $parent->{lang}->{PanelImageTipOpen} : $parent->{lang}->{PanelImageTipView};
-        $tip .= $parent->{lang}->{PanelImageTipMenu};
-        $self->{tooltips}->set_tip($self, $tip);
+        $self->{tip} = ($default eq 'open') ? $parent->{lang}->{PanelImageTipOpen} : $parent->{lang}->{PanelImageTipView};
+        $self->{tip} .= $parent->{lang}->{PanelImageTipMenu};
+        $self->{tooltips}->set_tip($self, $self->{tip});
 
         $self->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
@@ -2223,6 +2304,7 @@ BEGIN {
         $self->signal_connect('clicked' => sub {
             $self->changeImage if $self->{default} eq 'open';
             $self->showImage if $self->{default} eq 'view';
+            return 1;
         });
 
         #Drag and drop a picture on a button
@@ -2476,7 +2558,7 @@ BEGIN {
         my ($self, $value) = @_;
         $self->{width} = $value;
         $self->set_size_request($value, $self->{height});
-        $self->{img}->{width} = $value - $GCUtils::margin;
+        $self->{img}->setWidth($value - $GCUtils::margin);
     }
 
     sub setHeight
@@ -2484,7 +2566,7 @@ BEGIN {
         my ($self, $value) = @_;
         $self->{height} = $value;
         $self->set_size_request($self->{width}, $value);
-        $self->{img}->{height} = $value - $GCUtils::margin;
+        $self->{img}->setHeight($value - $GCUtils::margin);
     }
     
 }
