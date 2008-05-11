@@ -1787,6 +1787,7 @@ use locale;
     sub displayedToItemsArrayIdx
     {
         my ($self, $displayed) = @_;
+        return 0 if ! exists $self->{boxes}->[$displayed];
         return $self->{boxes}->[$displayed]->{info}->{idx};
     }
 
@@ -1992,7 +1993,9 @@ use locale;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
         return $displayed if ! scalar(@boxes);
-        my $alreadySelected = $boxes[$displayed]->{selected};
+        my $alreadySelected = 0;
+        $alreadySelected = $boxes[$displayed]->{selected}
+            if exists $boxes[$displayed];
         my $nbSelected = scalar keys %{$self->{selectedIndexes}};
 
         return $displayed if $alreadySelected && ($nbSelected < 2) && (!$init);
@@ -2016,7 +2019,8 @@ use locale;
             $boxes[$displayed]->modify_bg('normal', $self->{activeBg});
         
         }
-        my $pixbuf = $boxes[$displayed]->child->get_pixbuf;
+        my $pixbuf = $boxes[$displayed]->child->get_pixbuf
+            if exists $boxes[$displayed];
         $self->clearPrevious unless $keepPrevious;
         $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
@@ -2055,7 +2059,6 @@ use locale;
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
-        
         my $forceSelect = 0;
         #To ease comparison, do some modifications.
         #empty borrower is equivalent to 'none'.
