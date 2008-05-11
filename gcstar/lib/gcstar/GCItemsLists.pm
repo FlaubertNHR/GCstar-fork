@@ -2048,13 +2048,14 @@ use locale;
 
     sub changeItem
     {
-        my ($self, $idx, $previous, $new) = @_;
+        my ($self, $idx, $previous, $new, $withSelect) = @_;
         return $self->changeCurrent($previous, $new, $idx, 0);
     }
 
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
+        
         my $forceSelect = 0;
         #To ease comparison, do some modifications.
         #empty borrower is equivalent to 'none'.
@@ -2123,6 +2124,7 @@ use locale;
             $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
             $boxes[$newDisplayed]->child->set_from_pixbuf($pixbuf);
             $forceSelect = 1;
+            $wantSelect = 1 if $wantSelect ne '';
         }
         if ($self->{filter})
         {
