@@ -157,6 +157,8 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'PreferencesTooltip' => 'Cambiar sus preferencias',
         'ViewTooltip' => 'Cambiar el tipo de lista',
         'PlayTooltip' => 'Reproducir archivo de video asociado a la película',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
         
         'StatusSave' => 'Guardando...',
         'StatusLoad' => 'Cargando...',

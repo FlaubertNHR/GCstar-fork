@@ -157,6 +157,8 @@ pode usar o <b>botão abaixo dos detalhes do item</b>.',
         'PreferencesTooltip' => 'Selecionar preferências',
         'ViewTooltip' => 'Trocar o tipo de coleção',
         'PlayTooltip' => 'Reproduzir arquivo de vídeo associado ao item',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
         
         'StatusSave' => 'Salvando...',
         'StatusLoad' => 'Carregando...',

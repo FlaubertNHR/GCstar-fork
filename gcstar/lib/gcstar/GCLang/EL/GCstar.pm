@@ -157,6 +157,8 @@ search plugins) προορίζονται για <b>προσωπική χρήση
         'PreferencesTooltip' => 'Ρύθμιση προτιμήσεων',
         'ViewTooltip' => 'Τρόπος εμφάνισης της συλλογής',
         'PlayTooltip' => 'Σχετικό Video',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Αποθήκευση...',
         'StatusLoad' => 'Φόρτωση...',

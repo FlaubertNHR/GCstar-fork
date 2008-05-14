@@ -157,6 +157,8 @@ may use the <b>button below item details</b>.',
         'PreferencesTooltip' => 'Set your preferences',
         'ViewTooltip' => 'Change collection display',
         'PlayTooltip' => 'Play video associated to the item',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Menyimpan...',
         'StatusLoad' => 'Membuka...',

@@ -157,6 +157,8 @@
         'PreferencesTooltip' => 'Налаштуйте ваші уподобання',
         'ViewTooltip' => 'Змініть показ колекції',
         'PlayTooltip' => 'Програвати відео, зв\'язане з записом',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Збереження...',
         'StatusLoad' => 'Завантаження...',

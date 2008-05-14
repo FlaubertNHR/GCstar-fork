@@ -156,6 +156,8 @@ Webseite, von der die Informationen stammen.',
         'PreferencesTooltip' => 'Ändern der Programmeinstellungen',
         'ViewTooltip' => 'Anzeige der Liste ändern',
         'PlayTooltip' => 'Mit dem Film verknüpftes Video abspielen',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Speichere...',
         'StatusLoad' => 'Lade...',

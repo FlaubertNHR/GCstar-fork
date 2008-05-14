@@ -157,6 +157,8 @@
         'PreferencesTooltip' => 'Установите свои предпочтения',
         'ViewTooltip' => 'Изменить отоюражение коллекции',
         'PlayTooltip' => 'Воспроизвести видео ассоциируемое с фильмом',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Сохраняется...',
         'StatusLoad' => 'Загружается...',

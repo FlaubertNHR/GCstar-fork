@@ -1107,7 +1107,7 @@ use Gtk2;
             $self->saveList;
             return 1;
         }
- 	    my $dialog = Gtk2::MessageDialog->new($self,
+        my $dialog = Gtk2::MessageDialog->new($self,
                                               [qw/modal destroy-with-parent/],
                                               'warning',
                                               'none',
@@ -2066,6 +2066,35 @@ use Gtk2;
                          :                     $ENV{GCS_SHARE_DIR}.'/helpers/xdg-open';
             }
 
+            if ($file && ($format ne 'url'))
+            {
+                my $dialog;
+                while (! -e $file)
+                {
+                    if (!$dialog)
+                    {
+                        $dialog = Gtk2::MessageDialog->new($self,
+                            [qw/modal destroy-with-parent/],
+                            'warning',
+                            'none',
+                            $self->{lang}->{PlayFileNotFound}."\n\n".$file);
+                        my $cancelButton = Gtk2::Button->new_from_stock('gtk-cancel');
+                        $dialog->add_action_widget($cancelButton, 'cancel');
+                        my $retryButton = Gtk2::Button->new($self->{lang}->{PlayRetry});
+                        $retryButton->can_default(1);
+                        $dialog->add_action_widget($retryButton, 'yes');
+                        $cancelButton->show_all;
+                        $retryButton->show_all;
+                        $dialog->set_default_response('yes');
+                        $dialog->set_position('center-on-parent');
+                    }
+                    my $response = $dialog->run;
+                    last if $response eq 'cancel';
+                }
+                $dialog->destroy if $dialog;
+                return if ! -e $file;
+            }
+
             if ($^O =~ /win32/i)
             {
                 $command = '"'.$command.'"' if $command;
@@ -2080,7 +2109,8 @@ use Gtk2;
             }
 
         }
-        
+
+        return if !$command;
         # Finalize the command line
         if ($^O =~ /win32/i)
         {

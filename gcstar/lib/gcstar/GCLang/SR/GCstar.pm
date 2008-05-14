@@ -154,6 +154,8 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'PreferencesTooltip' => 'Podesite svoje parametre',
         'ViewTooltip' => 'Promenite prikaz kolekcije',
         'PlayTooltip' => 'Pustite film',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Saving...',
         'StatusLoad' => 'Loading...',

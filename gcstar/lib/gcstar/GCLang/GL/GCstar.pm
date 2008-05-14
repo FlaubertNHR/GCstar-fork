@@ -157,6 +157,8 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
         'PreferencesTooltip' => 'Aplicar as súas configuracións',
         'ViewTooltip' => 'Cambiar o tipo de visualización',
         'PlayTooltip' => 'Reproducir un video asociado ao elemento',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Gardando...',
         'StatusLoad' => 'Cargando...',

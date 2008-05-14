@@ -157,6 +157,8 @@ hogy melyik oldalról valók az információk.',
         'PreferencesTooltip' => 'Beállítások',
         'ViewTooltip' => 'A gyűjtemény megjelenítésének változtatása',
         'PlayTooltip' => 'Az elemhez kapcsolódó videó lejátszása',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Mentés...',
         'StatusLoad' => 'Betöltés...',

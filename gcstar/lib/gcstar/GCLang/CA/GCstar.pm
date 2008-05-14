@@ -157,6 +157,8 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'PreferencesTooltip' => 'Canvia les preferències',
         'ViewTooltip' => 'Canvia el tipus de col·lecció',
         'PlayTooltip' => 'Reprodueix el vídeo associat a l\'element',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
         
         'StatusSave' => 'Desant...',
         'StatusLoad' => 'Carregant...',

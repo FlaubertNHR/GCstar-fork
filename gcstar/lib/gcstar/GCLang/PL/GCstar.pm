@@ -157,6 +157,8 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'PreferencesTooltip' => 'Ustaw swoje preferencje',
         'ViewTooltip' => 'Zmień sposób wyświetlania Zbioru',
         'PlayTooltip' => 'Odtwórz wideo połączone z filmem',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Zapisuję...',
         'StatusLoad' => 'Wczytuję...',

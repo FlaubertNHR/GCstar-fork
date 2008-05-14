@@ -161,6 +161,8 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'PreferencesTooltip' => 'Ayarları yapmak için tıklayınız',
         'ViewTooltip' => 'Koleksiyonun görsel ayarlarını değiştirir',
         'PlayTooltip' => 'Dosyayı lişkilendirilmiş oynatıcı ile başlatır',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Saving...',
         'StatusLoad' => 'Loading...',

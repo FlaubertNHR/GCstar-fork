@@ -156,6 +156,8 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'PreferencesTooltip' => 'Umožňuje změnu nastavení',
         'ViewTooltip' => 'Změní zobrazení sbírky',
         'PlayTooltip' => 'Přehraje video asociované filmem',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Ukládám...',
         'StatusLoad' => 'Nahrávám...',

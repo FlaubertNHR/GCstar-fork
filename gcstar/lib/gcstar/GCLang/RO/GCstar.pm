@@ -157,6 +157,8 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'PreferencesTooltip' => 'Setaţi preferinţele dumneavoastră',
         'ViewTooltip' => 'Schimbă afişarea colecţiei',
         'PlayTooltip' => 'Redă fişierul video asociat acestui element',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Salvez...',
         'StatusLoad' => 'Încarc...',

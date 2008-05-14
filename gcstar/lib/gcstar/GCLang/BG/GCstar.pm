@@ -157,6 +157,8 @@
         'PreferencesTooltip' => 'Установете предпочитанията си',
         'ViewTooltip' => 'Промяна на изгледа на колекция',
         'PlayTooltip' => 'Възпроизвеждане на видео, асоцииран с филм',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Saving...',
         'StatusLoad' => 'Loading...',

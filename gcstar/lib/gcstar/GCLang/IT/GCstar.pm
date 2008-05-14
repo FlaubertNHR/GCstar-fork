@@ -162,6 +162,8 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'PreferencesTooltip' => 'Impostazione preferenze',
         'ViewTooltip' => 'Cambia visualizzazione',
         'PlayTooltip' => 'Mostra il video associato all\'articolo',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Salvataggio...',
         'StatusLoad' => 'Caricamento...',

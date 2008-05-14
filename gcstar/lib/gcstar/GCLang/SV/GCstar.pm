@@ -154,6 +154,8 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'PreferencesTooltip' => 'Ställ in dina inställningar',
         'ViewTooltip' => 'Ändra samlingsvisning',
         'PlayTooltip' => 'Spela video associerad med artikel',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Sparar...',
         'StatusLoad' => 'Laddar...',
