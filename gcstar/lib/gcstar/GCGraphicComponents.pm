@@ -3451,28 +3451,15 @@ BEGIN {
         my $renderer = Gtk2::CellRendererText->new;
         $self->pack_start($renderer, 1);
         $self->add_attribute($renderer, text => 1);
-        #$self->add_attribute($renderer, markup => 1);
-        $self->set_row_separator_func(sub {
-            my ($model, $iter) = @_;
-            my @values = $model->get($iter, 0);
-            my $val = '';
-            $val = $values[0] if defined $values[0];
-            return $val eq $GCMenuList::separatorValue;
+
+        $self->set_cell_data_func($renderer, sub {
+            my ($layout, $cell, $model, $iter) = @_;
+            my $sensitive = !$model->iter_has_child($iter);
+            $cell->set('sensitive', $sensitive);
         });
 
         $self->{default} = 0;
         $self->set_focus_on_click(1);
-        # Select the 1st one under a parent if it has been selected
-        $self->signal_connect('changed' => sub {
-        	my $activeIter = $self->get_active_iter;
-        	return if !$activeIter;
-            my $value = ($self->{listModel}->get($activeIter))[0];
-            if (!defined $value)
-            {
-                my $iter = $self->get_active_iter;
-                $self->set_active_iter($self->{listModel}->iter_nth_child($iter, 0));
-            }
-        });
         
         $self->setModel($model) if $model;
 
