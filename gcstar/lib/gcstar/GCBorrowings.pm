@@ -488,7 +488,8 @@ use GCUtils;
         }
         
         $self->{listView}->columns_autosize;
-
+        return if $listId == -1;
+        $self->{listView}->get_selection->select_iter($self->{listModel}->get_iter_first);
     }
     
     sub show
@@ -537,6 +538,12 @@ use GCUtils;
     sub showHistory
     {
         my $self = shift;
+        my $iter = $self->{listView}->get_selection->get_selected;
+        return if !$iter;
+        my $idx = $self->{listModel}->get($iter, 4);
+        $self->{history}->setValue(
+            $self->{data}->getValue($idx, $self->{historyField})
+        );
     }
 
     sub new
@@ -597,6 +604,11 @@ use GCUtils;
             return $dateA cmp $dateB;
             
         });
+
+        $self->{listView}->get_selection->signal_connect ('changed' => sub {
+            $self->showHistory;
+        });
+
         my $scrollPanelList = new Gtk2::ScrolledWindow;
         $scrollPanelList->set_policy ('never', 'automatic');
         $scrollPanelList->set_shadow_type('etched-in');
@@ -616,11 +628,6 @@ use GCUtils;
             $self->displayItem($idx);
         });
         $self->{context}->append($display);
-#        my $history = Gtk2::MenuItem->new($parent->{lang}->{PanelHistory});
-#        $history->signal_connect('activate', sub {
-#            $self->showHistory;
-#        });
-#        $self->{context}->append($history);
         $self->{context}->show_all;
 
         $self->{listView}->signal_connect('button_press_event' => sub {
@@ -630,7 +637,23 @@ use GCUtils;
             return 0;
         });
 
+        my $historyExpander = new GCExpander($parent->{lang}->{PanelHistory});
+        $historyExpander->setValue($parent->{lang}->{PanelHistory});
+
+        my @labels = ($parent->{lang}->{PanelBorrower},
+                      $parent->{lang}->{PanelLendDate},
+                      $parent->{lang}->{PanelReturnDate});
+        $self->{history} = new GCMultipleList($self, 3, \@labels, 0, 2);
+
+        my $historyBox = new Gtk2::VBox(0,0);
+        $historyBox->set_border_width($GCUtils::margin);
+        $historyBox->pack_start($self->{history}, 1, 1, 0);
+
+        $historyExpander->add($historyBox);
+        $historyExpander->show_all;
+
         $self->vbox->pack_start($scrollPanelList,1,1,0);
+        $self->vbox->pack_start($historyExpander,0,0, $GCUtils::halfMargin);
  
         return $self;
     }

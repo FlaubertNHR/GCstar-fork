@@ -1641,7 +1641,8 @@ BEGIN {
             $hboxActions->pack_start($self->{removeButton}, 1, 0, 6);
             $hboxActions->pack_start($self->{clearButton}, 1, 0, 6);
         }
-        $self->{box}->pack_start($hboxActions, 0, 0, 6);
+        $self->{box}->pack_start($hboxActions, 0, 0, 6)
+            if $readonly < 2;
 
         $self->{removeButton}->signal_connect('clicked' => sub {
             my @idx = $self->{list}->get_selected_indices;
