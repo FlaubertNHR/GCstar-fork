@@ -349,11 +349,11 @@ sub scaleMaxPixbuf
                 $newHeight = $newWidth * $ratio;
             }
 
-    		$pixbuf = $pixbuf->scale_simple($newWidth, $newHeight, $algorithm);
+            $pixbuf = $pixbuf->scale_simple($newWidth, $newHeight, $algorithm);
         }
-	}
+    }
 
-	return $pixbuf;
+    return $pixbuf;
 }
 
 sub findPosition
