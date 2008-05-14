@@ -167,6 +167,8 @@
         'PreferencesTooltip' => 'تفضيلات البرنامج',
         'ViewTooltip' => 'تغيير عرض المجموعة',
 		'PlayTooltip' => 'قراءة ملف الفيديو المرتبط بالعنصر',
+        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayRetry' => 'Retry',
 
         'StatusSave' => 'الحفظ جاري...',
         'StatusLoad' => 'التحميل جاري...',
