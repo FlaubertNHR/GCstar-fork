@@ -59,6 +59,7 @@
         Seen => 'Oglądany',
         Number => 'Płyt',
         Format => 'Media',
+        Region => 'Region',
         Identifier => 'Identyfikator',
         Url => 'Strona internetowa',
         Audio => 'Dźwięk',

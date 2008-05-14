@@ -54,6 +54,7 @@
         Seen => 'Pogledan',
         Number => '# medija',
         Format => 'Medij',
+        Region => 'Region',
         Identifier => 'Identifier',
         Url => 'Internet',
         Audio => 'Zvuk',

@@ -56,6 +56,7 @@
         Seen => 'Film déjà vu',
         Number => 'Nombre',
         Format => 'Format',
+        Region => 'Région',
         Identifier => 'Identifiant',
         Url => 'Page web',
         Audio => 'Audio',

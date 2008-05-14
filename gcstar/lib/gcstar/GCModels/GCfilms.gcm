@@ -162,6 +162,12 @@ name="GCfilms">
 				init="current"
 				group="details"
 				imported="false"/>
+		<field value="region"
+				type="history text"
+				label="Region"
+				init=""
+				group="details"
+				imported="false"/>
 		<field value="format"
 				type="history text"
 				label="Format"
@@ -192,7 +198,7 @@ name="GCfilms">
 				imported="false"/>
 		<field value="rating"
 				type="number"
-                                displayas="graphical"
+				displayas="graphical"
 				label="PanelRating"
 				init="0"
 				min="0"
@@ -321,26 +327,28 @@ name="GCfilms">
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="5" cols="3">
+					<item type="table" rows="6" cols="3">
 						<item type="value" for="seen" row="0" col="0" colspan="2"/>
-						<item type="label" for="rating" row="0" col="2"/>
-						<item type="value" for="rating" row="0" col="3"/>
-						<item type="label" for="format" row="1" col="0"/>
-						<item type="value" for="format" row="1" col="1" expand="true"/>
-						<item type="label" for="number" row="1" col="2"/>
-						<item type="value" for="number" row="1" col="3" expand="true"/>
-						<item type="label" for="video" row="2" col="0"/>
-						<item type="value" for="video" row="2" col="1"/>
-						<item type="label" for="identifier" row="2" col="2"/>
-						<item type="value" for="identifier" row="2" col="3"/>
-						<item type="label" for="serie" row="3" col="0"/>
-						<item type="value" for="serie" row="3" col="1"/>
-						<item type="label" for="rank" row="3" col="2"/>
-						<item type="value" for="rank" row="3" col="3"/>
-						<item type="label" for="added" row="4" col="0"/>
-						<item type="value" for="added" row="4" col="1"/>
-						<item type="label" for="place" row="4" col="2"/>
-						<item type="value" for="place" row="4" col="3"/>
+						<item type="label" for="identifier" row="0" col="2"/>
+						<item type="value" for="identifier" row="0" col="3"/>
+						<item type="label" for="rating" row="1" col="0"/>
+						<item type="value" for="rating" row="1" col="1" colspan="1"/>
+						<item type="label" for="format" row="2" col="0"/>
+						<item type="value" for="format" row="2" col="1" expand="true"/>
+						<item type="label" for="number" row="2" col="2"/>
+						<item type="value" for="number" row="2" col="3" expand="true"/>
+						<item type="label" for="video" row="3" col="0"/>
+						<item type="value" for="video" row="3" col="1"/>
+						<item type="label" for="region" row="3" col="2"/>
+						<item type="value" for="region" row="3" col="3"/>
+						<item type="label" for="serie" row="4" col="0"/>
+						<item type="value" for="serie" row="4" col="1"/>
+						<item type="label" for="rank" row="4" col="2"/>
+						<item type="value" for="rank" row="4" col="3"/>
+						<item type="label" for="added" row="5" col="0"/>
+						<item type="value" for="added" row="5" col="1"/>
+						<item type="label" for="place" row="5" col="2"/>
+						<item type="value" for="place" row="5" col="3"/>
                                         </item>
                                         <item type="line">
 						<item type="label" for="trailer"/>

@@ -54,6 +54,7 @@
         Seen => 'Visad',
         Number => '# av Media',
         Format => 'Media',
+        Region => 'Region',
         Identifier => 'Identifierare',
         Url => 'Hemsida',
         Audio => 'Ljud',

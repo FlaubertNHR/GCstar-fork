@@ -54,6 +54,7 @@
         Seen => 'Visto',
         Number => 'N° da mídia',
         Format => 'Formato',
+        Region => 'Region',
         Identifier => 'Identifier',
         Url => 'Página da Web',
         Audio => 'Áudio',

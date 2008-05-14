@@ -56,6 +56,7 @@
         Seen => 'Megnézve',
         Number => '# Média',
         Format => 'Média',
+        Region => 'Region',
         Identifier => 'Azonosító',
         Url => 'Weboldal',
         Audio => 'Hang',

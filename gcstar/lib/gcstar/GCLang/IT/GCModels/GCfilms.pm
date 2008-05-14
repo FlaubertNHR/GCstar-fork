@@ -61,6 +61,7 @@
         Seen => 'Gia\' visto',
         Number => 'Numero',
         Format => 'Tipo',
+        Region => 'Region',
         Identifier => 'Identifier',
         Url => 'URL',
         Audio => 'Audio',

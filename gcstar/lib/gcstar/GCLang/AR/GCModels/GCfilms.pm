@@ -66,6 +66,7 @@
         Seen => 'متى عُرض',
         Number => '# مرة',
         Format => 'الصيغة',
+        Region => 'Region',
         Identifier => 'Identifier',
         Url => 'صفحة الإنترنت',
         Audio => 'الصوت',

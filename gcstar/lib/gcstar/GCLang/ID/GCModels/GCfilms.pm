@@ -54,6 +54,7 @@
         Seen => 'Sudah dilihat',
         Number => '# of Media',
         Format => 'Media',
+        Region => 'Region',
         Identifier => 'Identifier',
         Url => 'Halaman web',
         Place => 'Lokasi',

@@ -55,6 +55,7 @@
         Number => 'Кількість носіїв',
         Rating => 'Оцінка',
         Format => 'Носій',
+        Region => 'Region',
         Identifier => 'Ідентифікатор',
         Url => 'Сторінка тенет',
         Audio => 'Звук',

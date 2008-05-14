@@ -54,6 +54,7 @@
         Seen => 'Гледан',
         Number => '# на медии',
         Format => 'Тип медия',
+        Region => 'Region',
         Identifier => 'Identifier',
         Url => 'Уеб',
         Audio => 'Аудио',

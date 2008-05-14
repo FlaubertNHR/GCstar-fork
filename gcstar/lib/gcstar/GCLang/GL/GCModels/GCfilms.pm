@@ -56,6 +56,7 @@
         Seen => 'Vista',
         Number => '# de media',
         Format => 'Medio',
+        Region => 'Region',
         Identifier => 'Identificador',
         Url => 'Páxina web',
         Audio => 'Audio',

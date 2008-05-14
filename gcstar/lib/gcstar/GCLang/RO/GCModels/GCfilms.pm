@@ -54,6 +54,7 @@
         Seen => 'Vizionat',
         Number => 'Numărul',
         Format => 'Mediu',
+        Region => 'Region',
         Identifier => 'Identificator',
         Url => 'Web',
         Audio => 'Audio',

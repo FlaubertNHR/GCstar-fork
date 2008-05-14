@@ -54,6 +54,7 @@
         Seen => 'İzlendi',
         Number => 'Sayısı',
         Format => 'Medya',
+        Region => 'Region',
         Identifier => 'Identifier',
         Url => 'Web',
         Audio => 'Ses',

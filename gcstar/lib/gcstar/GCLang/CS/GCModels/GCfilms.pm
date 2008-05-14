@@ -59,6 +59,7 @@
         Seen => 'Shlédnuto',
         Number => 'Počet médií',
         Format => 'Medium',
+        Region => 'Region',
         Identifier => 'Identifikátor',
         Url => 'Web',
         Audio => 'Zvuk',

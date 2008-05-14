@@ -54,6 +54,7 @@
         Seen => 'Просмотрен',
         Number => '# носителей',
         Format => 'Носитель',
+        Region => 'Region',
         Identifier => 'Identifier',
         Url => 'ВЭБ',
         Audio => 'Аудио',

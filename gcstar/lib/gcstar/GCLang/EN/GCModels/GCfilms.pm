@@ -56,6 +56,7 @@
         Seen => 'Viewed',
         Number => '# of Media',
         Format => 'Media',
+        Region => 'Region',
         Identifier => 'Identifier',
         Url => 'Web page',
         Audio => 'Audio',
