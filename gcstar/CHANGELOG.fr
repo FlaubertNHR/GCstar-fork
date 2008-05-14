@@ -53,6 +53,8 @@
 		- Nouvelles images par défaut quand aucun n'est indiquée.
 		- L'image principale de certains collections par défaut peut être
 		  tournée pour voir l'arrière.
+		- Les notes sont affichées graphiquement, avec un système d'étoiles.
+		- Les sélections de champs sont faite avec une vue hiérarchique.
 		- La confirmation standard est utilisée lors d'une tentative
 		  d'écrasement d'un fichier existant.
 		- Le titre de la fenêtre suit les recommandations GNOME HIG en
@@ -60,7 +62,6 @@
 		- Un clic droit sur une image donne la possibilité de l'ouvrir avec un
 		  éditeur d'image. Si Gnome2::VFS est présent, la liste est remplie
 		  les applications installées qui sont associées aux images.
-		- Les notes sont affichées graphiquement, avec un système d'étoiles.
 		- Le bouton lié à la page web affiche le nom du module utilisé pour
 		  récupérer les informations.
 

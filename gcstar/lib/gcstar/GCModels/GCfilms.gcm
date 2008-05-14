@@ -408,7 +408,7 @@ name="GCfilms">
 					<item type="value" for="image" width="130" height="170"/>
 				</item>
 				<item type="box" expand="true">
-					<item type="table" for="title" rows="6" cols="8">
+					<item type="table" for="title" rows="7" cols="8">
 						<item type="label" for="original" row="0" col="0"/>
 						<item type="value" for="original" row="0" col="1" colspan="4"/>
 						<item type="label" for="country" row="0" col="6"/>
@@ -435,11 +435,15 @@ name="GCfilms">
 						<item type="value" for="format" row="4" col="1" width="8"/>
 						<item type="label" for="number" row="4" col="3"/>
 						<item type="value" for="number" row="4" col="4"/>
-						<item type="value" for="seen" row="4" col="6" colspan="2"/>
-						<item type="label" for="trailer" row="5" col="0"/>
-						<item type="value" for="trailer" row="5" col="1" colspan="4" expand="true"/>
-						<item type="label" for="added" row="5" col="6"/>
-						<item type="value" for="added" row="5" col="7"/>
+						<item type="label" for="region" row="4" col="6"/>
+						<item type="value" for="region" row="4" col="7" width="8"/>
+						<item type="label" for="identifier" row="5" col="0"/>
+						<item type="value" for="identifier" row="5" col="1"/>
+						<item type="value" for="seen" row="5" col="3" colspan="2"/>
+						<item type="label" for="trailer" row="6" col="0"/>
+						<item type="value" for="trailer" row="6" col="1" colspan="4" expand="true"/>
+						<item type="label" for="added" row="6" col="6"/>
+						<item type="value" for="added" row="6" col="7"/>
 					</item>
 					<item type="expander" title="Genre" collapsed="%genre%">
 						<item type="value" for="genre"/>
@@ -518,21 +522,23 @@ name="GCfilms">
 					<item type="value" for="comment" row="3" col="1" height="100"/>
 				</item>
 				<item type="expander" title="Details">
-					<item type="table" rows="7" cols="2" expand="true">
+					<item type="table" rows="8" cols="2" expand="true">
 						<item type="label" for="format" row="0" col="0"/>
 						<item type="formatted" name="fullformat" value="%format% (%number%)" row="0" col="1" expand="true"/>
-						<item type="label" for="place" row="1" col="0"/>
-						<item type="value" for="place" row="1" col="1" expand="true"/>
-						<item type="label" for="identifier" row="2" col="0"/>
-						<item type="value" for="identifier" row="2" col="1" expand="true"/>
-						<item type="label" for="serie" row="3" col="0"/>
-						<item type="value" for="serie" row="3" col="1" expand="true"/>
-						<item type="label" for="audio" row="4" col="0"/>
-						<item type="value" for="audio" flat="true" row="4" col="1" expand="true"/>
-						<item type="label" for="subt" row="5" col="0"/>
-						<item type="value" for="subt" flat="true" row="5" col="1" expand="true"/>
-						<item type="label" for="video" row="6" col="0"/>
-						<item type="value" for="video" row="6" col="1" expand="true"/>
+						<item type="label" for="region" row="1" col="0"/>
+						<item type="value" for="region" row="1" col="1" expand="true"/>
+						<item type="label" for="place" row="2" col="0"/>
+						<item type="value" for="place" row="2" col="1" expand="true"/>
+						<item type="label" for="identifier" row="3" col="0"/>
+						<item type="value" for="identifier" row="3" col="1" expand="true"/>
+						<item type="label" for="serie" row="4" col="0"/>
+						<item type="value" for="serie" row="4" col="1" expand="true"/>
+						<item type="label" for="audio" row="5" col="0"/>
+						<item type="value" for="audio" flat="true" row="5" col="1" expand="true"/>
+						<item type="label" for="subt" row="6" col="0"/>
+						<item type="value" for="subt" flat="true" row="6" col="1" expand="true"/>
+						<item type="label" for="video" row="7" col="0"/>
+						<item type="value" for="video" row="7" col="1" expand="true"/>
 					</item>
 				</item>
 				<item type="expander" title="PanelLending">
