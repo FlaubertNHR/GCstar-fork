@@ -76,6 +76,8 @@
 		  qu'avec ces modules :
 			JeuxVideo.com (Jeux Vidéos - FR)
 		- L'ordre de tri peut être indiqué lors d'une exportation.
+		- L'exportation HTML redimensionne les images selon la hauteur
+		  indiquée.
 		- Nouveau modèle pour l'exportation HTML pour les collections de jeux
 		  de société créée par Piwi.
 		- Les modèles par défaut pour l'export HTML sont disponibles même si
@@ -85,16 +87,20 @@
 	* Changements dans les collections par défaut
 		- Le verso pour les pochettes a été ajouté à ces collections :
 		  Jeux vidéos.
+		- Nouveau champ 'Région' pour les collections de films.
 		- Nouveau champ 'Origine' pour les collections musicales.
 
 	* Autres améliorations
 		- Il est possible de marque un élément comme rendu depuis la fenêtre
-		  affichant la liste des éléments empruntés.
+		  affichant la liste des éléments empruntés. Elle affiche aussi
+		  l'historique des prêts.
 		- Lors de l'ouverture d'une collection créée avec une version plus
 		  récente, un avertissement est affiché pour informer l'utilisateur
 		  que des données pourrait être perdue si elle est sauvegardée.
 		- Le programme d'installation enregistre les fichiers de types .gcs
 		  pour qu'ils soient ouverts avec GCstar.
+		- Si le fichier associé à un élément n'est pas trouvé lorsque sa
+		  lecture est lancée, un message d'erreur est affiché.
 
 	* Corrections de problèmes
 		- Le filtre des emprunteurs était vide avec une disposition en lecture

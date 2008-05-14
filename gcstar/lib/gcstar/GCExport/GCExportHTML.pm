@@ -180,6 +180,12 @@ use GCExport::GCExportBase;
         ]
     }
     
+    sub getNewPictureHeight
+    {
+        my $self = shift;
+        return $self->{options}->{imgHeight};
+    }
+
     sub checkFileField
     {
         my ($self, $data) = @_;

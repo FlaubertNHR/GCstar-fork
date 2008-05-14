@@ -119,6 +119,11 @@ use GCExportImport;
         return 0;
     }
 
+    sub getNewPictureHeight
+    {
+        return 0;
+    }
+
     #End of methods to be overriden
     
     sub getUniqueImageFileName
@@ -130,8 +135,7 @@ use GCExportImport;
     
     sub duplicatePicture
     {
-        my ($self, $orig, $field, $dir, $title) = @_;
-        
+        my ($self, $orig, $field, $dir, $title, $newHeight) = @_;
         $self->{saved}->{$field} = $orig;
         my $newPic = $orig;
         if ($orig && $self->{options}->{withPictures})
@@ -149,7 +153,29 @@ use GCExportImport;
                 my $dest = $self->getUniqueImageFileName($suffix,
                                                          $dir,
                                                          $title);
-                copy($newPic, $dest);
+                my $picHeight = $self->getNewPictureHeight;
+                if ($picHeight)
+                {
+                    my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($newPic);
+                    my ($width, $height) = ($pixbuf->get_width, $pixbuf->get_height);
+                    my $picWidth = $width * ($picHeight / $height);
+                    $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $picWidth, $picHeight, 1);
+                    my $format;
+                    if ($suffix =~ /png/i)
+                    {
+                        $format = 'png';
+                    }
+                    else
+                    {
+                        $dest =~ s/\.[^.]*$/\.jpg/;
+                        $format = 'jpeg';
+                    }
+                    $pixbuf->save($dest, $format);
+                }
+                else
+                {
+                    copy($newPic, $dest);
+                }
                 $newPic = basename($dir).'/'.basename($dest);
             }
         }

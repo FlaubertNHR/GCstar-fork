@@ -66,6 +66,7 @@
 		  the moment, it only has some effect with:
 			JeuxVideo.com (Video games - FR)
 		- The order for sorting can be specified when exporting.
+		- The HTML export resizes the pictures using specified height.
 		- New template for HTML export for board games collections created by
 		  Piwi.
 		- Default templates for HTML export are available even if specific ones
@@ -74,18 +75,19 @@
 
 	* Default collections changes
 		- A back cover added to these collections: Video Games.
+		- New field 'Region' for movies collections.
 		- New field 'Origin' for music collections.
 
 	* Other improvements
 		- It's possible to set an item as returned from the window displaying
-		  the list of borrowed items.
+		  the list of borrowed items. It also displays the lending history.
 		- When opening a collection that was created with a more recent
 		  version, a warning is displayed to let the user know some data could
 		  be lost if it is saved.
 		- Install script registers mime-types and .desktop files, to properly
 		  associate .gcs files with the system.
-
-	* Some missing translations have been added to FR version.
+		- When trying to play the file associated to an item, an error is
+		  displayed if it can't be found.
 
 	* Bugs fixed
 		- Borrowers filter was empty when using read-only layout.
