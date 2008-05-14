@@ -1939,7 +1939,7 @@ BEGIN {
                 if $self->{timer};
             $self->{timer} = Glib::Timeout->add(100, sub {
                 $self->setPicture;
-                $placer->placeImg;
+                $placer->placeImg if $placer;
                 return 0;
             });
         }
