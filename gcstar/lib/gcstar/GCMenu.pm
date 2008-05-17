@@ -1231,7 +1231,7 @@ use strict;
                         $self->{controls}->{quickEntry}->grab_focus;
                     });
 
-                    $self->{controls}->{quickFields} = new GCFieldSelector(0, undef, 0, 0, 1);
+                    $self->{controls}->{quickFields} = new GCFieldSelector(0, undef, 0, 1, 1);
                     $self->{controls}->{quickFields}->set_focus_on_click(0);
 
                     # Without 2 handlers below, the focus goes out of the toolbar when
