@@ -1769,7 +1769,7 @@ use Gtk2;
         $self = $self2 if $self2;
 
         my $dialog = $self->getDialog('ToolbarOptions');
-        if ($dialog->show)
+        if ($dialog->show eq 'ok')
         {
             $self->removeToolbar;
             $self->{toolbar}->destroy;
@@ -2897,23 +2897,7 @@ use Gtk2;
         $self->{menubar}->set_name('GCMenubar');
         $self->{bookmarksLoader} = new GCBookmarksLoader($self, $self->{menubar});
         $self->{toolbar} = GCToolBar->new($self);
-        $self->{handleToolbar} = new Gtk2::HandleBox;
         
-        if (-e $self->{logosDir}.'/button.png')
-        {
-            $self->{logoButton} = Gtk2::Button->new;
-            $self->{logoButton}->set_relief('half');
-            $self->{logoButton}->set_name('GCLogoButton');
-            $self->{tooltips}->set_tip($self->{logoButton},
-                                       $self->{lang}->{AboutTitle});
-            $self->{logoButton}->signal_connect('clicked' , sub {
-                $self->about;
-            });
-            $self->{logoOriginalPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{logosDir}.'/button.png');
-            $self->{logoImage} = Gtk2::Image->new;
-            $self->{logoButton}->add($self->{logoImage});
-        }
-
         $self->{mainVbox} = new Gtk2::VBox(0, 0);
         $self->{mainHbox} = new Gtk2::HBox(0, 0);
         $self->{pane} = new Gtk2::HPaned;
@@ -3009,9 +2993,6 @@ use Gtk2;
         
         $self->show_all;
 
-        # Workaround for a Gtk2 bug. Field selector is not shown again when hidden.
-        $self->{toolbar}->setShowFieldsSelection($self->{options}->toolbarPosition <= 1);
-
         $self->checkDisplayed;
         $self->checkView;
         $self->checkTransform;
@@ -3102,16 +3083,12 @@ use Gtk2;
         my $self = shift;
 
         #Remove previous if exists
-        if ($self->{boxToolbar})
+        if ($self->{toolbar})
         {
-            $self->{boxToolbar}->remove($self->{toolbar});
-            $self->{boxToolbar}->remove($self->{logoButton});
-            $self->{boxToolbar}->destroy;
-            $self->{mainHbox}->remove($self->{handleToolbar})
-                if ($self->{mainHbox}->child_get($self->{handleToolbar}));
-            $self->{mainVbox}->remove($self->{handleToolbar})
-                if ($self->{mainVbox}->child_get($self->{handleToolbar}));
-            $self->{handleToolbar}->destroy;
+            $self->{mainHbox}->remove($self->{toolbar})
+                if ($self->{toolbar}->parent eq $self->{mainHbox});
+            $self->{mainVbox}->remove($self->{toolbar})
+                if ($self->{toolbar}->parent eq $self->{mainVbox});
         };
     }
 
@@ -3130,48 +3107,32 @@ use Gtk2;
         
         if ($position > 1) # left or right
         {
-            $self->{boxToolbar} = new Gtk2::VBox(0,0);
             $self->{toolbar}->set_orientation('vertical');
-            #$self->{toolbar}->set_style('icons');
-            $self->{mainHbox}->pack_start($self->{handleToolbar},0,0,0);
-            $self->{handleToolbar}->set_handle_position('top');
-            #$self->{toolbar}->setShowFieldsSelection(0);
+            $self->{mainHbox}->pack_start($self->{toolbar},0,0,0);
             if ($position == 2) # left
             {
-                $self->{handleToolbar}->set_snap_edge('left');
-                $self->{mainHbox}->reorder_child($self->{handleToolbar},0);
+                $self->{mainHbox}->reorder_child($self->{toolbar},0);
             }
             else # right
             {
-                $self->{handleToolbar}->set_snap_edge('right');
-                $self->{mainHbox}->reorder_child($self->{handleToolbar},1);
+                $self->{mainHbox}->reorder_child($self->{toolbar},1);
             }
         }
         else # top or bottom
         {
-            $self->{boxToolbar} = new Gtk2::HBox(0,0);
             $self->{toolbar}->set_orientation('horizontal');
-            #$self->{toolbar}->unset_style;
-            $self->{mainVbox}->pack_start($self->{handleToolbar},0,0,0 );
-            $self->{handleToolbar}->set_handle_position('left');
-            #$self->{toolbar}->setShowFieldsSelection(1);
+            $self->{mainVbox}->pack_start($self->{toolbar},0,0,0 );
             if ($position == 1) # bottom
             {
-                $self->{handleToolbar}->set_snap_edge('bottom');
-                $self->{mainVbox}->reorder_child($self->{handleToolbar},2);
+                $self->{mainVbox}->reorder_child($self->{toolbar},2);
             }
             else # top
             {
-                $self->{handleToolbar}->set_snap_edge('top');
-                $self->{mainVbox}->reorder_child($self->{handleToolbar},1);
+                $self->{mainVbox}->reorder_child($self->{toolbar},1);
             }
         }
-        $self->{boxToolbar}->pack_start($self->{toolbar},1,1,0);
-        $self->{boxToolbar}->pack_start($self->{logoButton},0,0,0);
-        $self->{handleToolbar}->add($self->{boxToolbar});
-        $self->{handleToolbar}->show_all;
+        $self->{toolbar}->show_all;
         $self->{toolbar}->setShowFieldsSelection($position <= 1);
-        $self->{toolbar}->setSize($self->{options}->toolbar);
     }
 
     sub checkDisplayed
@@ -3189,19 +3150,11 @@ use Gtk2;
 
         if ($self->{options}->toolbar)
         {
-            $self->{handleToolbar}->show;
-            
-            if ($self->{logoOriginalPixbuf})
-            {
-                my ($width, $height) = Gtk2::IconSize->lookup($self->{toolbar}->get_icon_size);
-                my $logoPixbuf = GCUtils::scaleMaxPixbuf($self->{logoOriginalPixbuf}, $width * 1.7, $height * 1.7);
-                $self->{logoImage}->set_from_pixbuf($logoPixbuf);
-                $self->{logoButton}->show_all;
-            }
+            $self->{toolbar}->show;
         }
         else
         {
-            $self->{handleToolbar}->hide;
+            $self->{toolbar}->hide;
         }
 
     }

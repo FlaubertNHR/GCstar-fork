@@ -1058,6 +1058,7 @@ use strict;
         $self->{lang} = $parent->{lang};
         
         $self->set_name('GCToolbar');
+        $self->set_show_arrow (1);
 
         $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$GCToolBar::CONFIGURATION_FILE;
         
@@ -1156,23 +1157,22 @@ use strict;
         {
             if (/^gtk-/)
             {
-                $self->{controls}->{$_} = $self->insert_stock(
-                                                     $_ ,
-                                                     $self->{stockIdToWidget}->{$_}->{tooltip},
-                                                     undef,
-                                                     $self->{stockIdToWidget}->{$_}->{callback},
-                                                     undef, -1);
+                $self->{controls}->{$_} = Gtk2::ToolButton->new_from_stock($_);
+                $self->{controls}->{$_}->signal_connect('clicked' => $self->{stockIdToWidget}->{$_}->{callback});
+                $self->{parent}->{tooltips}->set_tip($self->{controls}->{$_}, $self->{stockIdToWidget}->{$_}->{tooltip}, '')
+                    if $self->{stockIdToWidget}->{$_}->{tooltip};
+                $self->insert($self->{controls}->{$_}, -1);
+
             }
             elsif ($_ eq 'ToolbarSeparator')
             {
-                $self->append_space;
+                $self->insert(Gtk2::SeparatorToolItem->new, -1);
             }
             else
             {
                 if ($_ eq 'ToolbarGroupBy')
                 {
                     $self->{controls}->{groupLabel} = new Gtk2::Label($self->{lang}->{ToolbarGroupBy});
-                    $self->append_widget($self->{controls}->{groupLabel}, undef, undef);
                     $self->{controls}->{groupOption} = new GCFieldSelector(0, undef, 1);
                     $self->{controls}->{groupOption}->set_focus_on_click(0);
                     $self->{controls}->{groupOption}->signal_connect('changed' => sub {
@@ -1181,12 +1181,16 @@ use strict;
                         return if $self->{currentGroupField} eq $field;
                         $self->{parent}->setGrouping($field);
                     });
-                    $self->{groupBox} = new Gtk2::VBox(0,0);
-                    $self->{groupBox}->set_border_width($GCUtils::halfMargin);
-                    $self->{groupBox}->pack_start($self->{controls}->{groupOption}, 1, 0, 0);
+                    my $groupVBox = new Gtk2::VBox(0,0);
+                    $groupVBox->set_border_width($GCUtils::halfMargin);
+                    $groupVBox->pack_start($self->{controls}->{groupOption}, 1, 0, 0);
                     $self->{parent}->{tooltips}->set_tip($self->{controls}->{groupOption}, $self->{lang}->{ToolbarGroupByTooltip}, '');
-                    
-                    $self->append_widget($self->{groupBox}, undef, undef);
+                    my $groupBox = new Gtk2::HBox(0,0);
+                    $groupBox->pack_start($self->{controls}->{groupLabel}, 0, 0, 0);
+                    $groupBox->pack_start($groupVBox, 1, 1, $GCUtils::halfMargin);
+                    my $groupItem = new Gtk2::ToolItem;
+                    $groupItem->add($groupBox);
+                    $self->insert($groupItem, -1);
                 }
                 elsif ($_ eq 'OptionsView')
                 {                    
@@ -1200,10 +1204,12 @@ use strict;
                         $self->{parent}->{options}->view($self->{controls}->{viewOption}->getValue);
                         $self->{parent}->setItemsList(0, 1);
                     });
-                    $self->{listViewBox} = new Gtk2::VBox(0,0);
-                    $self->{listViewBox}->set_border_width(0);
-                    $self->{listViewBox}->pack_start($self->{controls}->{viewOption}, 1, 0, 0);
-                    $self->append_widget($self->{listViewBox}, undef, undef);
+                    my $listViewBox = new Gtk2::VBox(0,0);
+                    $listViewBox->set_border_width(0);
+                    $listViewBox->pack_start($self->{controls}->{viewOption}, 1, 0, 0);
+                    my $viewItem = new Gtk2::ToolItem;
+                    $viewItem->add($listViewBox);
+                    $self->insert($viewItem, -1);
                 }
                 elsif ($_ eq 'OptionsLayout')
                 {                    
@@ -1213,16 +1219,18 @@ use strict;
                         $self->{model}->{preferences}->layout($self->{controls}->{layoutOption}->getValue);
                         $self->{parent}->changePanel;
                     });
-                    $self->{layoutBox} = new Gtk2::VBox(0,0);
-                    $self->{layoutBox}->set_border_width(0);
-                    $self->{layoutBox}->pack_start($self->{controls}->{layoutOption}, 1, 0, 0);
-                    $self->append_widget($self->{layoutBox}, undef, undef);
+                    my $layoutBox = new Gtk2::VBox(0,0);
+                    $layoutBox->set_border_width(0);
+                    $layoutBox->pack_start($self->{controls}->{layoutOption}, 1, 0, 0);
+                    my $layoutItem = new Gtk2::ToolItem;
+                    $layoutItem->add($layoutBox);
+                    $self->insert($layoutItem, -1);
                 }
                 elsif ($_ eq 'ToolbarQuickSearch')
                 {
-                    $self->{quickBox} = new Gtk2::HBox(0,0);
+                    my $quickBox = new Gtk2::HBox(0,0);
                     $self->{controls}->{quickLabel} = new Gtk2::Label($self->{lang}->{ToolbarQuickSearchLabel});
-                    $self->{quickBox}->pack_start($self->{controls}->{quickLabel}, 0, 0, 0);
+                    $quickBox->pack_start($self->{controls}->{quickLabel}, 0, 0, 0);
 
                     $self->{controls}->{quickEntry} = new GCShortText;
                     $self->{controls}->{quickEntry}->signal_connect('activate' => sub {
@@ -1259,23 +1267,47 @@ use strict;
                         # Let key be managed by Gtk2
                         return 0;
                     });
-                    $self->{quickBox}->pack_start($self->{controls}->{quickEntry}, 0, 0, $GCUtils::halfMargin);
-                    $self->{quickFieldsBox} = new Gtk2::VBox(0,0);
-                    $self->{quickFieldsBox}->set_border_width(0);
-                    $self->{quickFieldsBox}->pack_start($self->{controls}->{quickFields}, 1, 0, 0);
-                    $self->{quickBox}->pack_start($self->{quickFieldsBox}, 0, 0, 0);
+                    $quickBox->pack_start($self->{controls}->{quickEntry}, 0, 0, $GCUtils::halfMargin);
+                    my $quickFieldsBox = new Gtk2::VBox(0,0);
+                    $quickFieldsBox->set_border_width(0);
+                    $quickFieldsBox->pack_start($self->{controls}->{quickFields}, 1, 0, 0);
+                    $quickBox->pack_start($quickFieldsBox, 0, 0, 0);
                     $self->{parent}->{tooltips}->set_tip($self->{controls}->{quickEntry}, $self->{lang}->{ToolbarQuickSearchTooltip}, '');
                     $self->{parent}->{tooltips}->set_tip($self->{controls}->{quickFields}, $self->{lang}->{ToolbarQuickSearchTooltip}, '');
-                    $self->append_widget($self->{quickBox}, undef, undef);
+                    my $quickItem = new Gtk2::ToolItem;
+                    $quickItem->add($quickBox);
+                    $self->insert($quickItem, -1);
                 }
-
             }
         }
+        my $separator = Gtk2::SeparatorToolItem->new;
+        $separator->set_expand(1);
+        $separator->set_draw(0);
+
+        my $logoPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{parent}->{logosDir}.'/button.png');
+        my ($width, $height) = Gtk2::IconSize->lookup($self->get_icon_size);
+        $logoPixbuf = GCUtils::scaleMaxPixbuf($logoPixbuf, $width * 1.7, $height * 1.7);
+        
+        my $logo = Gtk2::Image->new_from_pixbuf($logoPixbuf);
+        my $logoButton = new Gtk2::Button;
+        $logoButton->add($logo);
+        my $logoItem = new Gtk2::ToolItem;
+        $logoItem->add($logoButton);
+        $logoButton->set_relief('none');
+        $self->{parent}->{tooltips}->set_tip($logoButton,
+                                             $self->{lang}->{AboutTitle});
+        $logoButton->signal_connect('clicked' , sub {
+            $self->{parent}->about;
+        });
+
+        $self->insert($separator, -1);
+        $self->insert($logoItem, -1);
     }
 
     sub setShowFieldsSelection
     {
         my ($self, $value) = @_;
+        return;
         return if ! $self->{controls}->{groupOption};
         if ($value)
         {
