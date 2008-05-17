@@ -49,6 +49,8 @@
 		- New default images when none is specified.
 		- User can change default picture in the collection properties.
 		- Main picture for some default collections can be flipped to see back.
+		  Flipping is done by clicking on the button that appears when hovering
+		  picture or by pressing F or BackSpace when it is active.
 		- Ratings are now shown graphically, with a new star-rating control.
 		- Fields selections are done through a hierarchical view.
 		- Standard confirmation is used when trying to overwrite a file.

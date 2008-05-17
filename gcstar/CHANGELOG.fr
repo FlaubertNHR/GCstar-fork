@@ -54,7 +54,9 @@
 		- L'utilisateur peut changer l'image par défaut dans les propriétés de
 		  la collection.
 		- L'image principale de certains collections par défaut peut être
-		  tournée pour voir l'arrière.
+		  tournée pour voir l'arrière. Elle est tournée lorsque le bouton qui
+		  apparaît quand l'image est survolée est utilisé. Ou lorsqu'une des
+		  touche F ou Retour Arrière est pressée alors que l'image est active.
 		- Les notes sont affichées graphiquement, avec un système d'étoiles.
 		- Les sélections de champs sont faite avec une vue hiérarchique.
 		- La confirmation standard est utilisée lors d'une tentative

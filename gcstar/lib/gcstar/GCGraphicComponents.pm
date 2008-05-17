@@ -2331,11 +2331,22 @@ BEGIN {
             return 0;
         });
 
-
         $self->signal_connect('clicked' => sub {
             $self->changeImage if $self->{default} eq 'open';
             $self->showImage if $self->{default} eq 'view';
             return 1;
+        });
+
+        $self->signal_connect('key-press-event' => sub {
+            my ($widget, $event) = @_;
+            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+            
+            if (($key eq 'f') || ($key eq 'BackSpace'))
+            {
+                $self->flipImage;
+                return 1;
+            }
+            return 0;
         });
 
         #Drag and drop a picture on a button
