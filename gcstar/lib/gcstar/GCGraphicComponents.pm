@@ -2022,6 +2022,7 @@ BEGIN {
     else
     {
         $hasGnome2VFS = 1;
+        Gnome2::VFS->init();
     }
 }
 
@@ -2031,6 +2032,26 @@ BEGIN {
     @GCImageButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
 
     use File::Basename;
+
+    sub animateImg
+    {
+        my ($self, $from, $to) = @_;
+        my $pixbuf1 = Gtk2::Gdk::Pixbuf->new_from_file($from);
+        $pixbuf1 = GCUtils::scaleMaxPixbuf($pixbuf1, $self->{img}->{width}, $self->{img}->{height});
+        my $pixbuf2 = Gtk2::Gdk::Pixbuf->new_from_file($to);
+        $pixbuf2 = GCUtils::scaleMaxPixbuf($pixbuf2, $self->{img}->{width}, $self->{img}->{height});
+        my $height = $pixbuf2->get_height;
+        my $width = $pixbuf2->get_width;
+        foreach my $i(0..20)
+        {
+            Glib::Timeout->add(30*$i, sub {
+                my $pixbufA = $pixbuf1->copy;
+                my $pixbufB = $pixbuf2->copy;
+                $pixbufA->composite($pixbufB, 0, 0, int($width - (($i/20)*$width)), $height, 0, 0, 1, 1, 'nearest', 255);
+                $self->{img}->set_from_pixbuf($pixbufB);
+            });
+        }
+    }
 
     sub setImg
     {
@@ -2179,10 +2200,12 @@ BEGIN {
         if ($self->{flipped})
         {
             $self->setImg($self->{imageFile});
+            #$self->animateImg($self->{backPic}, $self->{imageFile});
         }
         else
         {
             $self->setImg($self->{backPic});
+            #$self->animateImg($self->{imageFile}, $self->{backPic});
         }
         $self->{flipped} = !$self->{flipped};
     }
@@ -2405,7 +2428,6 @@ BEGIN {
         if ($hasGnome2VFS && ($parent->{options}->programs eq 'system' || $parent->{options}->imageEditor eq ''))
         { 
             # Get applications for mime types corresponding with image
-            Gnome2::VFS -> init();
 
             # Get all editors/viewers for jpeg file format
             my $mimeTest = Gnome2::VFS::Mime::Type->new ("image/jpeg");
@@ -2422,7 +2444,7 @@ BEGIN {
                 $self->{menuOpenWith}->append($item);
             }
 
-            Gnome2::VFS -> shutdown();
+            #Gnome2::VFS -> shutdown();
         }
         elsif ($parent->{options}->programs eq 'system' || $parent->{options}->imageEditor eq '')
         {
