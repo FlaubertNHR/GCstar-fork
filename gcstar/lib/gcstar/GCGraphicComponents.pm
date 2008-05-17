@@ -1884,11 +1884,13 @@ BEGIN {
     
     sub new
     {
-        my ($proto, $options, $defaultImage, $fixedSize, $width, $height) = @_;
+        my ($proto, $options, $parent, $fixedSize, $width, $height) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = Gtk2::Image->new_from_file($defaultImage);
+#        my $self  = Gtk2::Image->new_from_file($parent->{defaultImage});
+        my $self  = Gtk2::Image->new;
         $self->{options} = $options;
-        $self->{defaultImage} = $defaultImage;
+        #$self->{defaultImage} = $defaultImage;
+        $self->{parent} = $parent;
         $self->{displayedImage} = '';
         $self->{fixedSize} = $fixedSize;
         bless ($self, $class);
@@ -1950,7 +1952,7 @@ BEGIN {
         my $self = shift;
         $self->{timer} = 0;
         my $displayedImage = GCUtils::getDisplayedImage($self->{displayedImage},
-                                                        $self->{defaultImage},
+                                                        $self->{parent}->{defaultImage},
                                                         $self->{options}->file);
         my $pixbuf;
         eval
@@ -1959,7 +1961,7 @@ BEGIN {
         };
         if ($@)
         {
-            $displayedImage = $self->{defaultImage};
+            $displayedImage = $self->{parent}->{defaultImage};
             $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
         }
         $self->{realImage} = $displayedImage;
@@ -2520,7 +2522,7 @@ BEGIN {
     {
         my ($self) = @_;
 
-        if ($self->{img}->getFile eq $self->{parent}->{model}->{defaultImage})
+        if ($self->{img}->getFile eq $self->{parent}->{defaultImage})
         {
             return 1;
         }

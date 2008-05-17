@@ -556,6 +556,7 @@ http://le-spektre.org',
         'PropertiesFileSize' => 'Tamaño',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Propiedades de la colección',
+        'PropertiesDefaultPicture' => 'Default picture',
 
         'MailProgramsTitle' => 'Programas para enviar correos',
         'MailProgramsName' => 'Nombre',

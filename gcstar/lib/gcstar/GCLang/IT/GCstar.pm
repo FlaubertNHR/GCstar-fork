@@ -562,6 +562,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'PropertiesFileSize' => 'Dimensione',
         'PropertiesFileSizeSymbols' => ['Byte', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Proprieta\' collezione',
+        'PropertiesDefaultPicture' => 'Default picture',
 
         'MailProgramsTitle' => 'Programmi per spedizione e-mail',
         'MailProgramsName' => 'Nome',

@@ -47,6 +47,7 @@
 
 	* User interface changes
 		- New default images when none is specified.
+		- User can change default picture in the collection properties.
 		- Main picture for some default collections can be flipped to see back.
 		- Ratings are now shown graphically, with a new star-rating control.
 		- Fields selections are done through a hierarchical view.

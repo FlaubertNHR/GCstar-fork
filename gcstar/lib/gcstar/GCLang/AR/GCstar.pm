@@ -577,6 +577,7 @@ hali83@cec.sy',
         'PropertiesFileSize' => 'حجم',
         'PropertiesFileSizeSymbols' => ['بايت', 'كيلوبايت', 'ميغابايت', 'جيجابايت', 'تيرابايت', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'خصائص المجموعة',
+        'PropertiesDefaultPicture' => 'Default picture',
 
         'MailProgramsTitle' => 'برامج من أجل إرسال البريد الإلكتروني',
         'MailProgramsName' => 'الإسم',

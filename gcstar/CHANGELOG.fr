@@ -51,6 +51,8 @@
 
 	* Changement dans l'interface utilisateur
 		- Nouvelles images par défaut quand aucun n'est indiquée.
+		- L'utilisateur peut changer l'image par défaut dans les propriétés de
+		  la collection.
 		- L'image principale de certains collections par défaut peut être
 		  tournée pour voir l'arrière.
 		- Les notes sont affichées graphiquement, avec un système d'étoiles.

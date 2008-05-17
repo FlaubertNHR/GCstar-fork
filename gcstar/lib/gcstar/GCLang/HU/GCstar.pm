@@ -557,6 +557,7 @@ http://le-spektre.org',
         'PropertiesFileSize' => 'Méret',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Gyűjtemény tulajdonságai',
+        'PropertiesDefaultPicture' => 'Default picture',
 
         'MailProgramsTitle' => 'Levelezőprogramok',
         'MailProgramsName' => 'Név',

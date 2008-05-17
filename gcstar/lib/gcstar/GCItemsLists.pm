@@ -730,16 +730,6 @@ use locale;
             $self->{overlayPaddingBottom} = $parent->{model}->{collection}->{options}->{overlay}->{paddingBottom}; 
         }
 
-        # Check if default list image has been overidden in model file
-        if (-f $parent->{logosDir}.$parent->{model}->{collection}->{options}->{defaults}->{image})
-        {
-            $self->{defaultImage} = $parent->{logosDir}.$parent->{model}->{collection}->{options}->{defaults}->{image};
-        }
-        else
-        {
-            $self->{defaultImage} = $parent->{defaultImage};
-        }
-
         $self->{list}->set_border_width(0);
         $self->{list}->set_border_width(5) if ! $self->{withImage};
 
@@ -1111,16 +1101,21 @@ use locale;
             });
         }        
     }
-    
+
     sub createPixbuf
     {
         my ($self, $displayedImage, $borrower, $favourite, $forceEnhancement) = @_;
-        my $pixbuf;
-        eval {
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
-        };
-        $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{defaultImage})
-            if $@;
+        my $pixbuf = undef;
+        if ($displayedImage)
+        {
+            eval {
+                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
+            };
+        }
+        if ($@ || !$pixbuf)
+        {
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{parent}->{defaultImage});
+        }
 
         my $width;
         my $height;
@@ -1472,7 +1467,7 @@ use locale;
         my $image = new Gtk2::Image;
 
         my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
-                                                        $self->{defaultImage},
+                                                        undef,
                                                         $self->{parent}->{options}->file,
                                                         $self->{collectionDir});
 
@@ -2120,7 +2115,7 @@ use locale;
             my ($image, $borrower, $favourite) = ($new->{$self->{coverField}}, $new->{$self->{borrowerField}}, $new->{favourite});
             my @boxes = @{$self->{boxes}};
             my $displayedImage = GCUtils::getDisplayedImage($image,
-                                                            $self->{defaultImage},
+                                                            undef,
                                                             $self->{parent}->{options}->file);
 
             my $pixbuf = $self->createPixbuf($displayedImage, $borrower, $favourite);
@@ -2252,14 +2247,6 @@ use locale;
         $self->{orderSet} = 0;
         $self->{groupItems} = 0;
         $self->{isUsingDate} = 0;
-        if (-f $parent->{logosDir}.$parent->{model}->{collection}->{options}->{defaults}->{image})
-        {
-            $self->{defaultImage} = $parent->{logosDir}.$parent->{model}->{collection}->{options}->{defaults}->{image};
-        }
-        else
-        {
-            $self->{defaultImage} = $parent->{defaultImage};
-        }
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
         
         $self->{imgWidth} = 60;
@@ -2982,7 +2969,7 @@ use locale;
         my ($self, $path) = @_;
         
         my $realPath = GCUtils::getDisplayedImage($path,
-                                                  $self->{defaultImage},
+                                                  $self->{parent}->{defaultImage},
                                                   $self->{parent}->{options}->file);
         
         if (! $self->{cache}->{$realPath})
@@ -2991,7 +2978,7 @@ use locale;
             eval {
                 $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($realPath);
             };
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{defaultImage})
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{parent}->{defaultImage})
                 if $@;
 
             $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,

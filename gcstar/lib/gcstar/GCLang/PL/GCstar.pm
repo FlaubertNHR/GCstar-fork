@@ -556,6 +556,7 @@ http://le-spektre.org',
         'PropertiesFileSize' => 'Rozmiar',
         'PropertiesFileSizeSymbols' => ['Bajtów', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Właściwości Zbioru',
+        'PropertiesDefaultPicture' => 'Default picture',
 
         'MailProgramsTitle' => 'Programy pocztowe',
         'MailProgramsName' => 'Nazwa',

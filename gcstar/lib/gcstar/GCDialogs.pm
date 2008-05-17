@@ -630,7 +630,7 @@ $hasAboutDialog = 0 if $@;
 
         $self->{parent} = $parent;
                               
-        my $table = new Gtk2::Table(13,4,0);
+        my $table = new Gtk2::Table(14,4,0);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::halfMargin);
         $table->set_border_width($GCUtils::margin);
@@ -706,11 +706,12 @@ $hasAboutDialog = 0 if $@;
         $self->{properties}->{images} = new GCFile($self, $parent->{lang}->{FileChooserOpenDirectory}, 'select-folder');
         $table->attach($picturesDirLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
         $table->attach($self->{properties}->{images}, 3, 4, $line, $line + 1, ['expand', 'fill'], ['fill'], 0, 0);
-#
-#        $self->{labelPicturesWorkingDir} = new GCLabel($parent->{lang}->{OptionsPicturesWorkingDir});
-#        $table->attach($self->{labelPicturesWorkingDir}, 2, 4, 12, 13, 'fill', 'fill', 2*$GCUtils::margin, 0);
-#        $self->{labelPicturesFileBase} = new GCLabel($parent->{lang}->{OptionsPicturesFileBase});
-#        $table->attach($self->{labelPicturesFileBase}, 2, 4, 13, 14, 'fill', 'fill', 2*$GCUtils::margin, 0);
+        $line++;
+
+        my $defaultImageLabel = new GCLabel($parent->{lang}->{PropertiesDefaultPicture});
+        $self->{properties}->{defaultImage} = new GCFile($self, $parent->{lang}->{FileChooserOpenFile}, 'open');
+        $table->attach($defaultImageLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{properties}->{defaultImage}, 3, 4, $line, $line + 1, ['expand', 'fill'], ['fill'], 0, 0);
 
         $self->vbox->pack_start($table, 1, 1, 5);
         $self->vbox->show_all;
@@ -1572,7 +1573,7 @@ $hasAboutDialog = 0 if $@;
 
         if ($value)
         {
-            $self->{preview} = new GCItemImage($self->{parent}->{options}, $self->{parent}->{defaultImage},1);
+            $self->{preview} = new GCItemImage($self->{parent}->{options}, $self->{parent},1);
             $self->{preview}->setImmediate;
             if ($self->{type} eq 'new')
             {

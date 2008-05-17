@@ -638,6 +638,34 @@ use Gtk2;
         }
     }
     
+    sub checkDefaultImage
+    {
+        my $self = shift;
+        my $previous = $self->{defaultImage};
+        my $specific = $self->{items}->getInformation->{defaultImage};
+        if ($specific && (-f $specific))
+        {
+            $self->{defaultImage} = $specific;
+        }
+        elsif (-f $self->{model}->{defaultImage})
+        {
+            $self->{defaultImage} = $self->{model}->{defaultImage};
+        }
+        else
+        {
+            if (-f $self->{logosDir}.'no.png')
+            {
+                $self->{defaultImage} = $self->{logosDir}.'no.png';
+            }
+            else
+            {
+                $self->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/no.jpg';
+            }
+        }
+        $self->setItemsList
+            if !$self->{initializing} && $self->{itemsView} && ($previous ne $self->{defaultImage});
+    }
+
     sub getImagesDir
     {
         my $self = shift;
@@ -941,6 +969,7 @@ use Gtk2;
             ($success, $error) = $self->{items}->load($filename, $self, 1);
             if ($success)
             {
+                $self->checkDefaultImage;
                 $self->{filterSearch}->clear if $previousModel ne $self->{model}->getName;
                 $self->refreshFilters;
                 $self->allItems;
@@ -1433,6 +1462,7 @@ use Gtk2;
         if ($dialog->show)
         {
             $self->{items}->setInformation($dialog->getProperties);
+            $self->checkDefaultImage;
             $self->refreshTitle;
             # We check if it has changed
             my $newImages = $self->getImagesDir;
@@ -1825,6 +1855,7 @@ use Gtk2;
         #We deactivate some updates
         my $previousInitializing = $self->{initializing};
         $self->{initializing} = 1;
+        $self->checkDefaultImage;
         $self->setItemsList(1, 1);
         $self->getDialog('DisplayOptions')->createContent($self->{model});
         $self->changePanel(1);
@@ -2836,14 +2867,6 @@ use Gtk2;
         $self->{agent} = 'Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0';
         $self->{ignoreString} = 'gcf_000_ignore';
         $self->{imagePrefix} = 'gcstar_';
-        if (-f $self->{logosDir}.'no.png')
-        {
-            $self->{defaultImage} = $self->{logosDir}.'no.png';
-        }
-        else
-        {
-            $self->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/no.jpg';
-        }
         
         $self->{tooltips} = Gtk2::Tooltips->new();
         if ($self->{searchJob}->{command})
@@ -3278,6 +3301,7 @@ use Gtk2;
         my ($success, $error) = $self->{items}->load($self->{options}->file, $splash, 0);
         if ($success)
         {
+            $self->checkDefaultImage;
             $self->refreshFilters;
             $self->refreshTitle;
             $self->{menubar}->setLock($self->{items}->getLock);

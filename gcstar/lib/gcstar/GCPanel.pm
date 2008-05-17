@@ -58,7 +58,7 @@ use strict;
         $self->{layout} = $layout;
         $self->set_shadow_type('none');
         
-        $self->{defaultImage} = $parent->{defaultImage};
+        #$self->{defaultImage} = $parent->getDefaultImage;
         $self->{tooltips} = $parent->{tooltips};
         
         $self->{infoBox} = new Gtk2::VBox(1,0);
@@ -869,7 +869,7 @@ use strict;
         elsif ($info->{type} eq 'image')
         {
             $widget = new GCItemImage($self->{parent}->{options}, 
-                                      $self->{model}->{defaultImage});
+                                      $self->{parent});
         }
         elsif ($info->{type} eq 'button')
         {
@@ -1335,7 +1335,7 @@ use strict;
         elsif ($info->{type} eq 'image')
         {
             my $img = new GCItemImage($self->{parent}->{options}, 
-                                      $self->{model}->{defaultImage});
+                                      $self->{parent});
             my $isCover = 0;
             $isCover = 1 if $info->{value} eq $self->{model}->{commonFields}->{cover};
             #$img->setImmediate if $isCover;
