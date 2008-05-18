@@ -1265,7 +1265,7 @@ our $linkNameSeparator = '##';
         foreach (@{$self->{fieldsNames}})
         {
             my $info = $self->{fieldsInfo}->{$_};
-            next if exists $info->{linkedto};
+            #next if exists $info->{linkedto};
             push @result, $_ if $info->{group}
                              && $info->{label};
         }
@@ -1287,7 +1287,7 @@ our $linkNameSeparator = '##';
         foreach (@{$self->{fieldsNames}})
         {
             my $info = $self->{fieldsInfo}->{$_};
-            next if (! $info->{label}) || (exists $info->{linkedto});
+            next if (! $info->{label}); # || (exists $info->{linkedto});
             my $group = $info->{group};
             push @{$groups{$group}}, {
                 id => $_,

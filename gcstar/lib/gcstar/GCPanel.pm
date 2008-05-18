@@ -188,6 +188,8 @@ use strict;
             {
                 if ($show->{$_})
                 {
+                    # Useful for GCLinkedComponent
+                    $widget->show if !$widget->isa('Gtk2::Widget');
                     #$parentsToHide{$widget->{realParent}} = 0;
                     my $parent = $widget->{realParent};
                     while ($parent)

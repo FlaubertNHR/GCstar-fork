@@ -353,6 +353,18 @@ sub createWidget
         $self->{hasChanged} = 0;
         return $self->{linked}->resetChanged(@_);
     }
+    
+    sub hide
+    {
+        my $self = shift;
+        $self->{linked}->setLinkedActivated(0);
+    }
+
+    sub show
+    {
+        my $self = shift;
+        $self->{linked}->setLinkedActivated(1);
+    }
 }
 
 {
@@ -2197,21 +2209,28 @@ BEGIN {
         return $self->{img}->getValue;
     }
 
+    sub setLinkedActivated
+    {
+        my ($self, $value) = @_;
+        $self->flipImage(1) if $self->{flipped};
+        $self->{flipActivated} = $value;
+    }
+
     sub flipImage
     {
-        my $self = shift;
+        my ($self, $noButton) = @_;
         my $newLabel;
         if ($self->{flipped})
         {
             $self->setImg($self->{imageFile});
-            $self->{frontFlipImage}->show_all;
+            $self->{frontFlipImage}->show if !$noButton;
             $self->{backFlipImage}->hide;
             #$self->animateImg($self->{backPic}, $self->{imageFile});
         }
         else
         {
             $self->setImg($self->{backPic});
-            $self->{backFlipImage}->show_all;
+            $self->{backFlipImage}->show if !$noButton;
             $self->{frontFlipImage}->hide;
             #$self->animateImg($self->{imageFile}, $self->{backPic});
         }
@@ -2237,14 +2256,17 @@ BEGIN {
         my ($self, $linked) = @_;
         $self->{linkedComponent} = $linked;
 
-
+        $self->{flipActivated} = 1;
         $self->{frontFlipImage} = Gtk2::Image->new_from_file($ENV{GCS_SHARE_DIR}.'/overlays/flip.png');
+        $self->{frontFlipImage}->set_no_show_all(1);
         $self->{backFlipImage} = Gtk2::Image->new_from_file($ENV{GCS_SHARE_DIR}.'/overlays/flip2.png');
+        $self->{backFlipImage}->set_no_show_all(1);
         my $pixbuf = $self->{frontFlipImage}->get_pixbuf;
         my ($picWidth, $picHeight) = ($pixbuf->get_width, $pixbuf->get_height);
 
         $self->{addedFlipButton} = 0;
         $self->signal_connect('enter' => sub {
+            return if ! $self->{flipActivated};
             if (!$self->{addedFlipButton})
             {
                 $self->{flipX} = $self->{width} - $picWidth - $GCUtils::margin;
@@ -2259,11 +2281,11 @@ BEGIN {
             }
             if ($self->{flipped})
             {
-                $self->{backFlipImage}->show_all;
+                $self->{backFlipImage}->show;
             }
             else
             {
-                $self->{frontFlipImage}->show_all;
+                $self->{frontFlipImage}->show;
             }
         });
         $self->signal_connect('leave' => sub {
@@ -2271,6 +2293,7 @@ BEGIN {
             $self->{backFlipImage}->hide;
         });
         $self->signal_connect('button-release-event' => sub {
+            return 0 if ! $self->{flipActivated};
             my ($button, $event) = @_;
             my ($x, $y) = $event->get_coords;
             if (($x > $self->{flipX}) && ($y > $self->{flipY}))
@@ -2286,9 +2309,23 @@ BEGIN {
                 return 0;
             }
         });
+        
+        $self->signal_connect('key-press-event' => sub {
+            return 0 if ! $self->{flipActivated};
+            my ($widget, $event) = @_;
+            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+            
+            if (($key eq 'f') || ($key eq 'BackSpace'))
+            {
+                $self->flipImage;
+                return 1;
+            }
+            return 0;
+        });
+        
         $self->signal_connect('query_tooltip' => sub {
             my ($window, $x, $y, $keyboard_mode, $tip) = @_;
-            if (($x > $self->{flipX}) && ($y > $self->{flipY}))
+            if ($self->{flipActivated} && ($x > $self->{flipX}) && ($y > $self->{flipY}))
             {
                 $self->{tooltips}->set_tip($self, $self->{flipped} ?
                                                   $self->{parent}->{lang}->{ContextImgFront} :
@@ -2354,18 +2391,6 @@ BEGIN {
             return 1;
         });
 
-        $self->signal_connect('key-press-event' => sub {
-            my ($widget, $event) = @_;
-            my $key = Gtk2::Gdk->keyval_name($event->keyval);
-            
-            if (($key eq 'f') || ($key eq 'BackSpace'))
-            {
-                $self->flipImage;
-                return 1;
-            }
-            return 0;
-        });
-
         #Drag and drop a picture on a button
         $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
         my $target_list = Gtk2::TargetList->new();
@@ -2399,6 +2424,7 @@ BEGIN {
 
         $self->{previousDirectory} = '';
         $self->{flipped} = 0;
+        $self->{flipActivated} = 0;
 
         return $self;
     }
