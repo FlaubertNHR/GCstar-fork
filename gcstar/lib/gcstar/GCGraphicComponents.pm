@@ -1281,7 +1281,9 @@ BEGIN {
     {
         my ($proto, $stock, $nolabel, $label) = @_;
         my $class = ref($proto) || $proto;
-    
+
+        $nolabel = 0 if ($^O =~ /win32/i);
+
         my $self = $class->SUPER::new_from_stock($stock);
         
         if ($nolabel)
