@@ -98,7 +98,7 @@ name="GCmusics">
 				<item expand="true" title="Main" type="tab" value="bla">
 					<item type="line">
 						<item for="cover" height="150" type="value" width="150" />
-						<item cols="2" rows="6" type="frame">
+						<item cols="2" rows="4" type="frame">
 							<item col="0" row="0" for="artist" type="label" />
 							<item col="1" row="0" expand="true" for="artist" type="value" />
 							<item col="0" row="1" for="running" type="label" />
@@ -107,10 +107,6 @@ name="GCmusics">
 							<item col="1" row="2" expand="true" for="release" type="value" />
 							<item col="0" row="3" for="label" type="label" />
 							<item col="1" row="3" expand="true" for="label" type="value" />
-							<item col="0" row="4" for="format" type="label" />
-							<item col="1" row="4" expand="true" for="format" type="value" />
-                            <item col="0" row="5" for="origin" type="label" />
-                            <item col="1" row="5" expand="true" for="origin" type="value" />
 						</item>
 					</item>
 					<item collapsed="%genre%" title="Genre" type="expander">
@@ -128,14 +124,18 @@ name="GCmusics">
 						<item col="3" row="0" type="value" for="added"/>
 						<item col="0" row="1" type="label" for="location"/>
 						<item col="1" row="1" type="value" for="location"/>
-						<item col="0" row="2" for="playlist" type="label" />
-						<item col="1" row="2" expand="default" for="playlist" type="value"/>
-						<item col="2" row="2" for="playlist" type="launcher"/>
-						<item col="3" row="2" for="playlist" type="extractor"/>
-						<item col="0" row="3" type="label" for="composer"/>
-						<item col="1" row="3" type="value" for="composer"/>
-						<item col="0" row="4" type="label" for="producer"/>
-						<item col="1" row="4" type="value" for="producer"/>
+                        <item col="2" row="1" for="origin" type="label" />
+                        <item col="3" row="1" for="origin" type="value" />
+						<item col="0" row="2" type="label" for="composer"/>
+						<item col="1" row="2" type="value" for="composer"/>
+						<item col="2" row="2" type="label" for="producer"/>
+						<item col="3" row="2" type="value" for="producer"/>
+						<item col="0" row="3" for="format" type="label" />
+						<item col="1" row="3" for="format" type="value" />
+						<item col="0" row="4" for="playlist" type="label" />
+						<item col="1" row="4" expand="default" for="playlist" type="value"/>
+						<item col="2" row="4" for="playlist" type="launcher"/>
+						<item col="3" row="4" for="playlist" type="extractor"/>
 						<item col="0" row="5" type="label" for="comments"/>
 						<item col="1" row="5" colspan="3" type="value" for="comments" expand="true"/>
 					</item>
