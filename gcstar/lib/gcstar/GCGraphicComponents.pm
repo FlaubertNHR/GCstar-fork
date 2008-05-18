@@ -2202,11 +2202,15 @@ BEGIN {
         if ($self->{flipped})
         {
             $self->setImg($self->{imageFile});
+            $self->{frontFlipImage}->show_all;
+            $self->{backFlipImage}->hide;
             #$self->animateImg($self->{backPic}, $self->{imageFile});
         }
         else
         {
             $self->setImg($self->{backPic});
+            $self->{backFlipImage}->show_all;
+            $self->{frontFlipImage}->hide;
             #$self->animateImg($self->{imageFile}, $self->{backPic});
         }
         $self->{flipped} = !$self->{flipped};
@@ -2232,8 +2236,9 @@ BEGIN {
         $self->{linkedComponent} = $linked;
 
 
-        $self->{flipImage} = Gtk2::Image->new_from_file($ENV{GCS_SHARE_DIR}.'/overlays/flip.png');
-        my $pixbuf = $self->{flipImage}->get_pixbuf;
+        $self->{frontFlipImage} = Gtk2::Image->new_from_file($ENV{GCS_SHARE_DIR}.'/overlays/flip.png');
+        $self->{backFlipImage} = Gtk2::Image->new_from_file($ENV{GCS_SHARE_DIR}.'/overlays/flip2.png');
+        my $pixbuf = $self->{frontFlipImage}->get_pixbuf;
         my ($picWidth, $picHeight) = ($pixbuf->get_width, $pixbuf->get_height);
 
         $self->{addedFlipButton} = 0;
@@ -2242,16 +2247,26 @@ BEGIN {
             {
                 $self->{flipX} = $self->{width} - $picWidth - $GCUtils::margin;
                 $self->{flipY} = $self->{height} - $picHeight - $GCUtils::margin;
-                $self->{layout}->put($self->{flipImage},
+                $self->{layout}->put($self->{frontFlipImage},
+                                     $self->{flipX},
+                                     $self->{flipY});
+                $self->{layout}->put($self->{backFlipImage},
                                      $self->{flipX},
                                      $self->{flipY});
                 $self->{addedFlipButton} = 1;
             }
-                                 
-            $self->{flipImage}->show_all;
+            if ($self->{flipped})
+            {
+                $self->{backFlipImage}->show_all;
+            }
+            else
+            {
+                $self->{frontFlipImage}->show_all;
+            }
         });
         $self->signal_connect('leave' => sub {
-            $self->{flipImage}->hide;
+            $self->{frontFlipImage}->hide;
+            $self->{backFlipImage}->hide;
         });
         $self->signal_connect('button-release-event' => sub {
             my ($button, $event) = @_;
