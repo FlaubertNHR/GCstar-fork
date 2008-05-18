@@ -57,7 +57,7 @@ name="GCbooks">
 		<field value="isbn" group="Main" init="" label="Isbn" format="0-9X\-" type="checked text" imported="true"/>
 		<field value="title" group="Main" init="NewItem" label="Title" type="short text" imported="true" />
 		<field value="cover" group="Main" init="" label="Cover" type="image" default="view" imported="true" />
-		<field value="backpic" type="image" label="ContextImgBack" init="" group="info" linkedto="cover" imported="true"/>
+		<field value="backpic" type="image" label="ContextImgBack" init="" group="Main" linkedto="cover" imported="true"/>
 		<field value="authors" group="Main" history="true" init="" label="Authors" type="single list" imported="true" />
 		<field value="publisher" group="Main" init="" label="Publisher" type="history text" imported="true" />
 		<field value="publication" group="Main" init="" label="Publication" type="date" imported="true" />
