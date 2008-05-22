@@ -31,6 +31,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     package GCPlugins::GCcomics::GCPlugincomicbookdb;
 
     use LWP::Simple qw($ua);
+    use HTTP::Cookies;
 
     use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
  
@@ -49,6 +50,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             {
                 $self->{isCollection} = 1;
                 $self->{itemIdx}++;
+
                 $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "http://www.comicbookdb.com/".$attr->{href};
             }
         }
@@ -57,19 +59,54 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             # Second pass, or fetching item info
             if ($self->{parsingList})
             {
+
+                if (($tagname eq "tbody") && ($self->{isResultsTable}) && ($self->{isSpecialIssue} == 1))
+                {
+                    $self->{isSpecialIssue} = 2;
+                }
                 # Parsing issue list
                 if (($tagname eq "a") && ($self->{isResultsTable}))
                 {
-                    $self->{resultsTableColumn}++;
-                    if ($self->{resultsTableColumn} == 1)
+                    if ($attr->{href} =~ m/javascript/) 
                     {
-                        $self->{isIssue} = 1;
+                        # Multiple editions of the one issue, needs to be handled differently
+                        $self->{isSpecialIssue} = 1;
+                    }
+                    elsif ($self->{isSpecialIssue} == 1)
+                    {
+                        $self->{resultsTableColumn}++;
+                        if ($self->{resultsTableColumn} == 1)
+                        {
+                            $self->{isSpecialIssueNo} = 1;
+                            $self->{isIssue} = 1;
+                            $self->{itemIdx}++;
+                            $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.comicbookdb.com/".$attr->{href};
+                        }
+                        elsif ($self->{resultsTableColumn} == 2)
+                        {
+                            $self->{isTitle} = 1;
+                            $self->{isSpecialTitle} = 1;
+                        }
+                    }
+                    elsif ($self->{isSpecialIssue} == 2)
+                    {
                         $self->{itemIdx}++;
                         $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.comicbookdb.com/".$attr->{href};
-                    }
-                    elsif ($self->{resultsTableColumn} == 2)
-                    {
                         $self->{isTitle} = 1;
+                    }
+                    else
+                    {
+                        $self->{resultsTableColumn}++;
+                        if ($self->{resultsTableColumn} == 1)
+                        {
+                            $self->{isIssue} = 1;
+                            $self->{itemIdx}++;
+                            $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.comicbookdb.com/".$attr->{href};
+                        }
+                        elsif ($self->{resultsTableColumn} == 2)
+                        {
+                            $self->{isTitle} = 1;
+                        }
                     }
                 }
             }
@@ -148,6 +185,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         {
             $self->{resultsTableColumn} = 0;
         }
+        if ($tagname eq "tbody")
+        {
+            $self->{isSpecialIssue} = 0;
+        }
         if ($tagname eq "span")
         {
             $self->{insideHeadline} = 0;
@@ -190,10 +231,28 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{volume} = $origtext;
                 $self->{isIssue} = 0;
             }
+            if ($self->{isSpecialIssueNo})
+            {
+                $self->{specialIssueNo} = $origtext;
+                $self->{isSpecialIssueNo} = 0;
+            }
             if ($self->{isTitle})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                if ($self->{isSpecialIssue} == 2)
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{volume} = $self->{specialIssueNo};
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{specialTitle}.$origtext;
+                }
+                else
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                }
                 $self->{isTitle} = 0;
+            }
+            if ($self->{isSpecialTitle})
+            {
+                $self->{specialTitle} = $origtext;
+                $self->{isSpecialTitle} = 0;
             }
         }
         else
@@ -270,9 +329,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             }
             elsif ($self->{insideCoverDate})
             {
-                # TODO - convert string like "April 2004" to date format
                 $self->{curInfo}->{printdate} = $origtext;
                 $self->{curInfo}->{printdate} =~ s/^(\s)*//;
+
+                # Translate date string to date 
+                $self->{curInfo}->{printdate} = GCUtils::strToTime($self->{curInfo}->{printdate}, "%B %Y");
                 $self->{curInfo}->{publishdate} = $self->{curInfo}->{printdate};
             }
         }
@@ -283,6 +344,9 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
+
+        $self->{ua}->cookie_jar(HTTP::Cookies->new);
+
         bless ($self, $class);
    
         $self->{isResultsTable} = 0;
