@@ -1317,6 +1317,7 @@ our $linkNameSeparator = '##';
             $info->{$field} = $self->getDisplayedText($self->{fieldsInfo}->{$field}->{init});
             if ($self->{fieldsInfo}->{$field}->{type} eq 'formatted')
             {
+                $info->{$field} =~ s/\[(.*?)\]//g;
                 $info->{$field} =~ s/%(.*?)%//g;
             }
             #foreach (@{$self->{fieldsNames}});
