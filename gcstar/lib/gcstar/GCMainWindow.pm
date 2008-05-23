@@ -312,6 +312,15 @@ use Gtk2;
         # Loop through search/select routine for plugin's desired number of passes
         for (my $pass = 1; $pass <= $plugin->getNumberPasses; $pass++)
         {
+            # Force values of query and search field if they are incompatible with current plugin
+            my $compatible = grep /^$searchField$/, @{$plugin->getSearchFieldsArray};
+            if (!$compatible)
+            {
+                # If it is not, we use the 1st compatible one
+                $searchField = $plugin->getSearchFieldsArray->[0];
+                $query = $queries->{$searchField};
+            }
+
             # If the search cannot be stopped
             if (! $self->{options}->searchStop)
             {
