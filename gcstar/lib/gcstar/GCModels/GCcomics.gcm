@@ -10,9 +10,12 @@ name="GCcomics">
 
 		<fields>
 			<id>id</id>
-			<title>series</title>
+			<title>name</title>
 			<cover>image</cover>
 			<url>webPage</url>
+			<search>
+				<field>series</field>
+			</search>
 			<results>
 				<field>series</field>
 				<field>volume</field>
