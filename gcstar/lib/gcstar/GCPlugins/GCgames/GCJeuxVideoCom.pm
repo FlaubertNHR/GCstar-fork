@@ -67,15 +67,15 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
-            if (($tagname eq 'h2') && ($self->{isTip} ne 3))
+            if (($tagname eq 'h3') && ($self->{isTip} ne 3))
             {
                 $self->{isTip} = 2;
             }
-            elsif ( (($tagname eq 'p') || ($tagname eq 'h4') || ($tagname eq 'h3') ) && ($self->{isTip} ne 3))
+            elsif ( (($tagname eq 'p') || ($tagname eq 'h5') || ($tagname eq 'h4') ) && ($self->{isTip} ne 3))
             {
                 $self->{isTip} = 1;
             }
-            elsif ($tagname eq 'noscript')
+            elsif (($tagname eq 'div') && ($attr->{id} eq 'barre_outils'))
             {
                 $self->{isTip} = 3;
             }
@@ -101,6 +101,16 @@ use GCPlugins::GCgames::GCgamesCommon;
             elsif ($tagname eq 'strong')
             {
                    $self->{isStrong} = 1;
+            }
+            elsif ( ($tagname eq 'a') && ($self->{isEditor}) )
+            {
+                    $self->{is} = 'editor';
+                    $self->{isEditor} = 0;
+            }
+            elsif ($self->{isDeveloper})
+            {
+                    $self->{is} = 'developer';
+                    $self->{isDeveloper} = 0;
             }
             elsif (!$self->{bigPics} && ($tagname eq 'li') && ($attr->{class} eq 'jaquette') )
             {
@@ -233,7 +243,8 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{is} = 'genre' if $origtext =~ /Type :/;
                 $self->{is} = 'description' if $origtext =~ /Descriptif :/;
                 $self->{isEditor} = 1 if $origtext =~ /Editeur :/;
-                $self->{is} = 'developer' if $origtext =~ /D.*?veloppeur :/;
+                #$self->{is} = 'developer' if $origtext =~ /D.*?veloppeur :/;
+                $self->{isDeveloper} = 'developer' if $origtext =~ /D.*?veloppeur :/;
                 $self->{is} = 'players' if $origtext =~ /Multijoueurs :/;
                 $self->{isStrong} = 0;
             }
@@ -302,12 +313,19 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             $html =~ s|<br />|<p>|gi;
             $html =~ s|</kbd>||gi;
+            $html =~ s|<b>||gi;
             $html =~ s|</b>||gi;
-            $html =~ s|<img src="../pics/psx/cercle.gif" />|cercle|gi;
-            $html =~ s|<img src="../pics/psx/croix.gif" />|croix|gi;
-            $html =~ s|<img src="../pics/psx/carre.gif" />|carre|gi;
-            $html =~ s|<img src="../pics/psx/triangle.gif" />|triangle|gi;
+            $html =~ s|<img src="../pics/psx/cercle.gif"\s*(alt="CERCLE")?\s*/>|Cercle|gi;
+            $html =~ s|<img src="../pics/psx/croix.gif"\s*(alt="CROIX")?\s*/>|Croix|gi;
+            $html =~ s|<img src="../pics/psx/carre.gif"\s*(alt="CARRE")?\s*/>|Carré|gi;
+            $html =~ s|<img src="../pics/psx/triangle.gif"\s*(alt="TRIANGLE")?\s*/>|Triangle|gi;
             $html =~ s|\x{92}|'|gi;
+            $html =~ s|&#146;|'|gi;
+            $html =~ s|&#149;|*|gi;
+            $html =~ s|&#133;|...|gi;
+            $html =~ s|\x{85}|...|gi;
+            $html =~ s|\x{8C}|OE|gi;
+            $html =~ s|\x{9C}|oe|gi;
             #'
         }
         $self->{testLoaded} = 0;
@@ -322,7 +340,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     
     sub getItemUrl
     {
-		my ($self, $url) = @_;
+        my ($self, $url) = @_;
 		
         return $url if $url;
         return 'http://www.jeuxvideo.com/';

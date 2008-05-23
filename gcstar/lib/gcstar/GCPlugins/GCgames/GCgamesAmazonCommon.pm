@@ -109,8 +109,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
                    }
                 }
 
-                # Sur Amazon.com je n ai pas reussi a trouver un critere pertinent pour la recherche des genres
-                if ($self->{suffix} eq 'com')
+                # Sur Amazon.com et amazon.co.jp je n ai pas reussi a trouver un critere pertinent pour la recherche des genres
+                if (($self->{suffix} eq 'com') || ($self->{suffix} eq 'co.jp') )
                 {
                    $self->{curInfo}->{genre} = '';
                 }
