@@ -82,6 +82,14 @@
 		- New field 'Region' for movies collections.
 		- New field 'Origin' for music collections.
 
+	* New plugins to fetch information from websites:
+		- Books:
+		 	Le-Livre (FR) provided by TPF
+		- Comics:
+			Bedetheque (FR) provided by Chessnico
+		- Video games:
+			Amazon (JP) provided by TPF
+
 	* Other improvements
 		- It's possible to set an item as returned from the window displaying
 		  the list of borrowed items. It also displays the lending history.

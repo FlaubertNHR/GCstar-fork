@@ -95,6 +95,15 @@
 		- Nouveau champ 'Région' pour les collections de films.
 		- Nouveau champ 'Origine' pour les collections musicales.
 
+	* Nouveaux modules pour récupérer des informations depuis des sites web :
+ 		- Books :
+		 	Le-Livre (FR) écrit par TPF
+		- Bandes dessinées :
+			Bedetheque (FR) écrit par Chessnico
+		- Jeux vidéos :
+			Amazon (JP) écrit par TPF
+		
+
 	* Autres améliorations
 		- Il est possible de marque un élément comme rendu depuis la fenêtre
 		  affichant la liste des éléments empruntés. Elle affiche aussi
