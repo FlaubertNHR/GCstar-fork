@@ -138,8 +138,8 @@ Webseite, von der die Informationen stammen.',
         'ContextChooseImage' => '_Bild wählen',
         'ContextOpenWith' => 'Öffnen mit',
         'ContextImageEditor' => 'Bildbearbeitungsprogramm',
-        'ContextImgFront' => 'Front',
-        'ContextImgBack' => 'Back',
+        'ContextImgFront' => 'Vorderseite',
+        'ContextImgBack' => 'Rückseite',
 
         'DialogEnterNumber' => 'Bitte geben Sie einen Wert ein',
 
@@ -156,7 +156,7 @@ Webseite, von der die Informationen stammen.',
         'PreferencesTooltip' => 'Ändern der Programmeinstellungen',
         'ViewTooltip' => 'Anzeige der Liste ändern',
         'PlayTooltip' => 'Mit dem Film verknüpftes Video abspielen',
-        'PlayFileNotFound' => 'File to launch was not found in this location:',
+        'PlayFileNotFound' => 'Abzuspielende Datei nicht gefunden in:',
         'PlayRetry' => 'Retry',
 
         'StatusSave' => 'Speichere...',
@@ -517,7 +517,7 @@ http://le-spektre.org',
 
         'BorrowedTitle' => 'Verliehene Elemente',
         'BorrowedDate' => 'Seit',
-        'BorrowedDisplayInPanel' => 'Show item in main window',
+        'BorrowedDisplayInPanel' => 'Elemente im Hauptfenster anzeigen',
 
         'MailTitle' => 'E-Mail senden',
         'MailFrom' => 'Von: ',
