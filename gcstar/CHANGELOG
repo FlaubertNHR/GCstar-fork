@@ -69,6 +69,7 @@
 		- A new option is available to fetch big pictures when available. For
 		  the moment, it only has some effect with:
 			JeuxVideo.com (Video games - FR)
+			MobyGames (Video games - EN)
 		- The order for sorting can be specified when exporting.
 		- The HTML export resizes the pictures using specified height.
 		- New template for HTML export for board games collections created by
@@ -127,6 +128,7 @@
 		- Bug fixed in some website plugins:
 			All Amazon plugins
 			CulturaliaNet (Movies - ES)
+			FilmWeb (Movies - PL)
 			IMDb (Movies - EN)
 			JeuxVideo.com (Video games - FR)
 			JeuxVideo.fr (Video games - FR)

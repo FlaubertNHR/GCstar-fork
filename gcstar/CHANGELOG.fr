@@ -80,6 +80,7 @@
 		  sites quand elles sont disponibles. Cela n'a d'effet pour l'instant
 		  qu'avec ces modules :
 			JeuxVideo.com (Jeux Vidéos - FR)
+			MobyGames (Jeux Vidéos - EN)
 		- L'ordre de tri peut être indiqué lors d'une exportation.
 		- L'exportation HTML redimensionne les images selon la hauteur
 		  indiquée.
@@ -147,6 +148,7 @@
 		- Problème corrigé dans certains modules de recherche :
 			Tous les modules Amazon
 			CulturaliaNet (Films - ES)
+			FilmWeb (Films - PL)
 			IMDb (Films - EN)
 			JeuxVideo.com (Jeux Vidéos - FR)
 			JeuxVideo.fr (Jeux Vidéos - FR)
