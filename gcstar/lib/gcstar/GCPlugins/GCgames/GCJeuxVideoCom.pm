@@ -35,8 +35,8 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
         $self->{inside}->{$tagname}++;
+        return if $self->{parsingEnded};
         if ($self->{parsingList})
         {
             if ($tagname eq 'ul')
@@ -51,6 +51,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                     if ( $attr->{alt}  )
                     {
                         $self->{SavePlatform} = $attr->{alt} ;
+                    }
+                    if ($attr->{src} =~ /t_jeux_populaires/)
+                    {
+                        $self->{parsingEnded} = 1;
                     }
             }
             elsif ($self->{isGame})
@@ -181,9 +185,10 @@ use GCPlugins::GCgames::GCgamesCommon;
 
     sub end
     {
-	my ($self, $tagname) = @_;
+        my ($self, $tagname) = @_;
 		
         $self->{inside}->{$tagname}--;
+        return if $self->{parsingEnded};
         if ($self->{parsingList})
         {
             if ($tagname eq 'ul')
@@ -197,6 +202,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $origtext) = @_;
 
+        return if $self->{parsingEnded};
         if ($self->{parsingList})
         {
             if ($self->{isName})
@@ -308,7 +314,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
-
+        $self->{parsingEnded} = 0;
         if ($self->{parsingTips})
         {
             $html =~ s|<br />|<p>|gi;
