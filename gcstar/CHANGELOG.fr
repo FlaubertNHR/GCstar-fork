@@ -101,6 +101,8 @@
 		 	Le-Livre (FR) écrit par TPF
 		- Bandes dessinées :
 			Bedetheque (FR) écrit par Chessnico
+		- Films:
+			Onet et Stopklatka (PL) écrits par Marek Cendrowicz
 		- Jeux vidéos :
 			Amazon (JP) écrit par TPF
 		
