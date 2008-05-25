@@ -56,7 +56,7 @@
         Seen => 'Το \'χω δει',
         Number => 'Αριθμός',
         Format => 'Τύπος μέσου',
-        Region => 'Region',
+        Region => 'Χώρα',
         Identifier => 'Αναγνωριστικό',
         Url => 'Ιστοσελίδα',
         Audio => 'Ήχος',
