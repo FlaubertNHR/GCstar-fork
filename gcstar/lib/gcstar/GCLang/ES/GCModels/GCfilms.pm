@@ -54,7 +54,7 @@
         Seen => 'Ya vista',
         Number => 'Número',
         Format => 'Soporte',
-        Region => 'Region',
+        Region => 'Región',
         Identifier => 'Identificador',
         Url => 'URL',
         Audio => 'Audio',

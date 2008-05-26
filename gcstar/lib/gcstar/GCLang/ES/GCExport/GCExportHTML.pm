@@ -57,7 +57,7 @@
         'Borrowed' => 'Prestatario : ',
         'NotBorrowed' => 'Disponible',
         'Top' => 'Arriba',
-        'Bottom' => 'Bottom',
+        'Bottom' => 'Abajo',
      );
 }
 

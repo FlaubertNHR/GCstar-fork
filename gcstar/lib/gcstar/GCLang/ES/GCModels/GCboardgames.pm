@@ -49,7 +49,7 @@
         Released => 'Fecha de publicación',
         Description => 'Descripción',
         Category => 'Categoría',
-        Mechanics => 'Mecániac',
+        Mechanics => 'Mecánica',
         ExpandedBy => 'Expandido por',
         ExpansionFor => 'Expansión para',
         GameFamily => 'Familia del juego',

@@ -43,7 +43,7 @@
         Running => 'Duración',
         Release => 'Fecha de publicación',
         Genre => 'Género',
-        Origin => 'Origin',
+        Origin => 'Origen',
 
 #For tracks list
         Tracks => 'Lista de canciones',

@@ -32,17 +32,17 @@
 
     our %lang = (
     
-        CollectionDescription => 'TV Shows (series) collection',
+        CollectionDescription => 'Colección de series de television (series)',
         Items => 'Series',
-        NewItem => 'New series',
-        Name => 'Name',
-        Season => 'Season',
-        Part => 'Part',
-        Episodes => 'Episodes',
-        FirstAired => 'First Aired',
-        Time => 'Ep. Length',
-        Producer => 'Producer',
-        Music => 'Music',
+        NewItem => 'Nueva serie',
+        Name => 'Nombre',
+        Season => 'Temporada',
+        Part => 'Parte',
+        Episodes => 'Episodios',
+        FirstAired => 'Inicio de emisión',
+        Time => 'Duración de episidio',
+        Producer => 'Productor',
+        Music => 'Música',
      );
      importTranslation('Films');
 }

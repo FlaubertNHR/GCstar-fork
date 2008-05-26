@@ -32,11 +32,11 @@
 
     our %lang = (
     
-        CollectionDescription => 'TV Shows (episodes) collection',
-        Items => 'Episodes',
-        NewItem => 'New episode',
-        NewSeries => 'New series',
-        Episode => 'Episode',
+        CollectionDescription => 'Colección de series de televisión (episodios)',
+        Items => 'Episodios',
+        NewItem => 'Episodio nuevo',
+        NewSeries => 'Nueva serie',
+        Episode => 'Episodio',
     );
     # Both of them are required as importTranslation doesn't recurse
     importTranslation('films');

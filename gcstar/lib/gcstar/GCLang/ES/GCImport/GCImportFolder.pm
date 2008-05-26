@@ -31,12 +31,12 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => 'Folder',
-        'Recursive' => 'Browse sub-folders',
-        'Suffixes' => 'Suffixes or extensions of the files',
-        'SuffixesTooltip' => 'A comma-separated list of suffixes or extensions of files to consider',
-        'Remove' => 'To be removed from names',
-        'RemoveTooltip' => 'A comma-seperated list of words that should be removed from file names to create the fetched names',
+        'Name' => 'Carpeta',
+        'Recursive' => 'Navegar sub-carpetas',
+        'Suffixes' => 'Sufijos o extensiones de los ficheros',
+        'SuffixesTooltip' => 'Una lista separada por comas de sufijos o extensiones a tener en cuenta',
+        'Remove' => 'Para eliminar de los nombres',
+        'RemoveTooltip' => 'Una lista separada por comas de palabras que se deberían elimnar de los nombres de los ficheros para crear los nombres nuevos',
      );
 
     # As this plugin shares some values with ImportList, it adds them from it
