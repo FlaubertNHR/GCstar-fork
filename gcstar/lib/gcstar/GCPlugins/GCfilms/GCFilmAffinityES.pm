@@ -121,7 +121,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 return;
             }
-            if ($self->{inside}->{title} && ($origtext !~ /^Busqueda de /))
+            if ($self->{inside}->{title} && ($origtext !~ /^Búsqueda /))
             {
                 $self->{parsingEnded} = 1;
                 $self->{hasUrl} = 0;
