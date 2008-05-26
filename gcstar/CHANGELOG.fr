@@ -147,6 +147,8 @@
 		  lorsqu'il était utilisé depuis la ligne de commande.
 		- Lors de l'extraction des informations depuis un fichier vidéo, rien
 		  ne se passait si des valeurs n'étaient pas sélectionnées.
+		- Avec les modèles Tian et Tian-Mario pour l'exportation HTML, les
+		  liens internes étaient faux.
 		- Problème corrigé dans certains modules de recherche :
 			Tous les modules Amazon
 			CulturaliaNet (Films - ES)

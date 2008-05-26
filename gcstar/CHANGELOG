@@ -127,6 +127,8 @@
 		  from command line.
 		- When extracting information from a video file, nothing happened if
 		  some values were not selected.
+		- With Tian and Tian-Mario templates for HTML exports, the internal
+		  links were wrong.
 		- Bug fixed in some website plugins:
 			All Amazon plugins
 			CulturaliaNet (Movies - ES)
