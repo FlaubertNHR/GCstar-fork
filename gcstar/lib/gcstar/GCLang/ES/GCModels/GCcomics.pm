@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Colección de cóomics',
+        CollectionDescription => 'Colección de cómics',
         Items => {0 => 'Cómics',
                   1 => 'Cómic',
                   X => 'Cómics'},
