@@ -534,8 +534,8 @@ use GCExport::GCExportBase;
         #Variables to be used in POST section
         my $header = $$headerRef;
         my $body = $$bodyRef;
-        my @items = @{$self->{options}->{items}};
-        
+        my @items = @{$self->{sortedArray}};
+
         eval $self->{post};
         print "Errors with HTML template in POST:\n  $@\n" if $@;
 

@@ -258,7 +258,8 @@ function searchMovies(text)
 
   foreach (@items)
   {
-    my $firstLetter = uc(substr($_->{title}, 0, 1));
+    my $title = $self->{options}->{originalList}->transformValue($_->{title}, 'title');
+    my $firstLetter = uc(substr($title, 0, 1));
     $firstLetter =~ s/[^A-Z]/_/;
     if (!$letters{$firstLetter})
     {

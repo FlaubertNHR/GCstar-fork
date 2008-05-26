@@ -303,6 +303,9 @@ use GCExportImport;
             }
             @tmpArray = reverse @tmpArray if $self->{options}->{order} eq 'desc';
         }
+
+        $self->{sortedArray} = \@tmpArray;
+
         my $header = $self->getHeader($#tmpArray + 1);
         my $body = '';
 
