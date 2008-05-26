@@ -31,18 +31,17 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-    
-        CollectionDescription => 'TV Shows (series) collection',
-        Items => 'Series',
-        NewItem => 'New series',
-        Name => 'Name',
-        Season => 'Season',
+        CollectionDescription => 'Col·lecció de sèries de TV',
+        Items => 'Sèries',
+        NewItem => 'Nova sèrie',
+        Name => 'Nom',
+        Season => 'Temporada',
         Part => 'Part',
-        Episodes => 'Episodes',
-        FirstAired => 'First Aired',
-        Time => 'Ep. Length',
-        Producer => 'Producer',
-        Music => 'Music',
+        Episodes => 'Episodis',
+        FirstAired => 'Emès per primer cop',
+        Time => 'Durada Ep.',
+        Producer => 'Productor',
+        Music => 'Música',
      );
      importTranslation('Films');
 }

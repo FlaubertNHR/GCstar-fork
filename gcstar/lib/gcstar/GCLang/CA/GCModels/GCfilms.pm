@@ -54,7 +54,7 @@
         Seen => 'Vista',
         Number => 'Número de suport',
         Format => 'Suport',
-        Region => 'Region',
+        Region => 'Regió',
         Identifier => 'Identificador',
         Url => 'Pàgina web',
         Audio => 'Audio',

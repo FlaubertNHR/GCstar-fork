@@ -31,12 +31,11 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-    
-        CollectionDescription => 'TV Shows (episodes) collection',
-        Items => 'Episodes',
-        NewItem => 'New episode',
-        NewSeries => 'New series',
-        Episode => 'Episode',
+        CollectionDescription => 'Col·lecció de sèries (episodis) de TV',
+        Items => 'Episodis',
+        NewItem => 'Nou episodi',
+        NewSeries => 'Nova sèrie',
+        Episode => 'Episodi',
     );
     # Both of them are required as importTranslation doesn't recurse
     importTranslation('films');
