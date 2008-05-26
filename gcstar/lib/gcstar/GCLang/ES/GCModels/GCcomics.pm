@@ -55,7 +55,7 @@
         Type => 'Tipo',
 		Category => 'Categoría',
         Format => 'Formato',
-        NumberBoards => 'Number of Boards',
+        NumberBoards => 'Número de páginas',
 		Signing => 'Dedicado',
         Cost => 'Coste',
         Rating => 'Puntuación',
