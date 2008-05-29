@@ -39,6 +39,8 @@
 		- Ajout de l'option pour un éditeur d'image spécifié par l'utilisateur.
 
 	* Améliorations de la recherche
+		- L'utilisateur peut enregistrer une recherche avancée ou celle en
+		  cours pour en faire un filtre.
 		- Nouveaux types de comparaison dans la recherche avancée :
 		  'Ne contient pas' et 'Expression régulière'.
 		- Une option dans la recherche avancée permet d'indiquer si elle doit

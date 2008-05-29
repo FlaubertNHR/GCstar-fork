@@ -35,6 +35,8 @@
 		- Added the option for a user-specified image editor.
 
 	* Search improvements
+		- Users can save an advanced search or the current one to create a
+		  filter.
 		- New kinds of comparison in advanced search: 'Does not contain' and
 		  'Regular expression'.
 		- An option has been added in advanced search to select if it should be
