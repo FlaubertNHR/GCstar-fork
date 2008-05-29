@@ -323,11 +323,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "InternetBookShop";
     }
     
-    sub getImageFile
-    {
-        return "InternetBookShop.png";
-    }
-
     sub getCharset
     {
         my $self = shift;

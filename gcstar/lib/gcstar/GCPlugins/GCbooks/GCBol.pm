@@ -329,11 +329,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "Bol";
     }
     
-    sub getImageFile
-    {
-        return "Bol.png";
-    }
-
     sub getCharset
     {
         my $self = shift;

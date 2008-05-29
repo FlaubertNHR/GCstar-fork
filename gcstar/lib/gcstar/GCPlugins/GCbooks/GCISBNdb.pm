@@ -344,11 +344,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "ISBNdb";
     }
     
-    sub getImageFile
-    {
-        return "ISBNdb.png";
-    }
-
     sub getCharset
     {
         my $self = shift;

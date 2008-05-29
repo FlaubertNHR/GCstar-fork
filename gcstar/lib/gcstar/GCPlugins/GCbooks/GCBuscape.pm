@@ -454,11 +454,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return "Buscape";
     }
     
-    sub getImageFile
-    {
-        return "Buscape.png";
-    }
-
     sub getCharset
     {
         my $self = shift;
