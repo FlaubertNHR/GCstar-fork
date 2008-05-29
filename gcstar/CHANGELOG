@@ -6,6 +6,8 @@
 	  These additional fields are stored in the collection itself to let users
 	  share it between different machines/systems.
 
+	* New default model to manage episodes of TV shows.
+
 	* New translations
 		- Ukrainian translation added thanks to Ailandar.
 		- Hungarian translation added thanks to Takács László Krisztián.
@@ -85,7 +87,7 @@
 
 	* New plugins to fetch information from websites:
 		- Books:
-		 	Le-Livre (FR) provided by TPF
+		 	Chapitre.com and Le-Livre (FR) provided by TPF
 		- Comics:
 			Bedetheque (FR) provided by Chessnico
 		- Movies:

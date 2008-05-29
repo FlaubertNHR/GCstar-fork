@@ -7,6 +7,9 @@
 	  supplémentaires sont stockés dans la collection elle-même pour permettre
 	  de la partager entre plusieurs machines ou systèmes.
 
+	* Nouveau modèle par défaut pour gérer les collections d'épisodes de séries
+	  TV.
+
 	* Nouvelles traductions
 		- Traduction ukrainienne ajoutée grâce à Ailandar.
 		- Traduction hongroise ajoutée grâce à Takács László Krisztián.
@@ -98,7 +101,7 @@
 
 	* Nouveaux modules pour récupérer des informations depuis des sites web :
  		- Books :
-		 	Le-Livre (FR) écrit par TPF
+		 	Chapitre.com et Le-Livre (FR) écrits par TPF
 		- Bandes dessinées :
 			Bedetheque (FR) écrit par Chessnico
 		- Films:
