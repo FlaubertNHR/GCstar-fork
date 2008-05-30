@@ -6,7 +6,7 @@
 	  These additional fields are stored in the collection itself to let users
 	  share it between different machines/systems.
 
-	* New default model to manage episodes of TV shows.
+	* New default models to manage comic books and episodes of TV shows.
 
 	* New translations
 		- Ukrainian translation added thanks to Ailandar.
