@@ -270,6 +270,7 @@ use strict;
         my $number;
         my $multipleMode;
         my $withSelect = 0;
+        my $noUpdate = 0;
         if ($#numbers > 0)
         {
             $multipleMode = 1;
@@ -279,13 +280,17 @@ use strict;
         {
             $multipleMode = 0;
             $number = $numbers[0];
-            $number = 0 if $number == -1;
+            if ($number == -1)
+            {
+                $number = 0;
+                $noUpdate = 1;
+            }
             # We want a selection if user clicked on the same one
             $withSelect = ($number == $self->{currentItem});
         }
         my ($selectedHasChanged, $filtered) = (0, 0);
 
-        if (($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
+        if ((!$noUpdate) && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
             ($selectedHasChanged, $filtered) = $self->updateCurrent($withSelect);
         }
