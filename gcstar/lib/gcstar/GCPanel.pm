@@ -332,6 +332,11 @@ use strict;
         # Allow formatting using %fields[format]% 
         (my $label = $format) =~ s/%(.*?)(\[(.*?)\])*%/$3 ? sprintf($3,$self->{$1}->getValue(1)) : $self->{$1}->getValue(1)/eg;
 
+        if ($label =~ /^=(.*)$/)
+        {
+            $label = eval $1;
+        }
+
         $label =~ s/@(.*?)@/$self->{model}->getDisplayedText($1)/eg;
         return $label;
     }
