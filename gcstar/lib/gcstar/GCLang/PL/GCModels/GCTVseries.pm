@@ -32,17 +32,22 @@
 
     our %lang = (
     
-        CollectionDescription => 'TV Shows (series) collection',
-        Items => 'Series',
-        NewItem => 'New series',
-        Name => 'Name',
-        Season => 'Season',
-        Part => 'Part',
-        Episodes => 'Episodes',
-        FirstAired => 'First Aired',
-        Time => 'Ep. Length',
-        Producer => 'Producer',
-        Music => 'Music',
+        CollectionDescription => 'Zbiór nagrań TV (seriale)',
+        Items => sub {
+           my $number = shift;
+           return 'Serial' if $number eq '1';
+           return 'Seriale' if $number =~ /(?<!1)[2-4]$/;
+           return 'Seriali';
+        },
+        NewItem => 'Nowy serial',
+        Name => 'Tytuł',
+        Season => 'Sezon',
+        Part => 'Część',
+        Episodes => 'Odcinki',
+        FirstAired => 'Premiera',
+        Time => 'Długość odcinka',
+        Producer => 'Producent',
+        Music => 'Muzyka',
      );
      importTranslation('Films');
 }

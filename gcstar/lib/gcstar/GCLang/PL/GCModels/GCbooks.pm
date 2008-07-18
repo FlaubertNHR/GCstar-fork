@@ -48,7 +48,7 @@
         Publication => 'Data wydania',
         Language => 'Język',
         Genre => 'Gatunek',
-        Serie => 'Kolekcja',
+        Serie => 'Seria',
         Bookdescription => 'Opis',
         Pages => 'Stron',
         Read => 'Przeczytana',

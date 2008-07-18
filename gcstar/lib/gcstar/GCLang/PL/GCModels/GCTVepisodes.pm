@@ -32,11 +32,16 @@
 
     our %lang = (
     
-        CollectionDescription => 'TV Shows (episodes) collection',
-        Items => 'Episodes',
-        NewItem => 'New episode',
-        NewSeries => 'New series',
-        Episode => 'Episode',
+        CollectionDescription => 'Zbiór nagrań TV (odcinki)',
+        Items => sub {
+           my $number = shift;
+           return 'Odcinek' if $number eq '1';
+           return 'Odcinki' if $number =~ /(?<!1)[2-4]$/;
+           return 'Odcinków';
+        },
+        NewItem => 'Nowy odcinek',
+        NewSeries => 'Nowy serial',
+        Episode => 'Odcinek',
     );
     # Both of them are required as importTranslation doesn't recurse
     importTranslation('films');
