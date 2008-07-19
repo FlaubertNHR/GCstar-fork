@@ -399,13 +399,18 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
 {
     package GCOptionsDialog;
+
+    use Glib::Object::Subclass
+                Gtk2::Dialog::
+    ;
+    
+    @GCOptionsDialog::ISA = ('GCModalDialog');
+
     use GCPlugins;
 
-    use Gtk2;
     use GCLang;
     use GCStyle;
     use GCMail;
-    use base 'GCModalDialog';
 
     sub on_destroy
     {
@@ -1188,7 +1193,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tableInternet->attach($self->{pluginList}, 4, 5, 1, 2, 'fill', 'fill', 20, 0);
         $tableInternet->attach($self->{askImport}, 2, 5, 2, 3, 'fill', 'fill', 0, 0); 
         $self->{bigPics} = new Gtk2::CheckButton($parent->{lang}->{OptionsBigPics});
-        $tableInternet->attach($self->{bigPics}, 2, 5, 3, 4, 'fill', 'fill', 0, 0) if ($^O !~ /win32/i);
+        $tableInternet->attach($self->{bigPics}, 2, 5, 3, 4, 'fill', 'fill', 0, 0);
         $self->{searchStop} = new Gtk2::CheckButton($parent->{lang}->{OptionsSearchStop});
         $tableInternet->attach($self->{searchStop}, 2, 5, 4, 5, 'fill', 'fill', 0, 0) if ($^O !~ /win32/i);
 

@@ -29,7 +29,12 @@ use Gtk2;
 
 {
     package GCFrame;
-    use base "Gtk2::Window";
+
+    use Glib::Object::Subclass
+                Gtk2::Window::
+    ;
+    
+    @GCFrame::ISA = ('Gtk2::Window');
 
     # Internal modules
     use GCDialogs;

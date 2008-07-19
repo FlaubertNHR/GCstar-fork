@@ -52,8 +52,12 @@ use GCExportImport;
 
 {
     package GCExportDialog;
-    use base "GCExportImportDialog";
-
+    
+    use Glib::Object::Subclass
+                Gtk2::Dialog::
+    ;
+    
+    @GCExportDialog::ISA = ('GCExportImportDialog');
 
     sub addOptions
     {

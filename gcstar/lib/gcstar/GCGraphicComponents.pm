@@ -123,7 +123,7 @@ sub createWidget
 
 {
     package GCGraphicComponent;
-    
+
     sub expand
     {
     }
@@ -369,6 +369,10 @@ sub createWidget
 
 {
     package GCShortText;
+
+    use Glib::Object::Subclass
+                Gtk2::Entry::
+    ;
     
     @GCShortText::ISA = ('Gtk2::Entry', 'GCGraphicComponent');
     
@@ -460,6 +464,11 @@ BEGIN {
 }
 {
     package GCLongText;
+    
+
+    use Glib::Object::Subclass
+                Gtk2::ScrolledWindow::
+    ;
     
     @GCLongText::ISA = ('Gtk2::ScrolledWindow', 'GCGraphicComponent');
 
@@ -571,6 +580,11 @@ BEGIN {
 
 {
     package GCHistoryText;
+    
+
+    use Glib::Object::Subclass
+                Gtk2::Combo::
+    ;
     
     @GCHistoryText::ISA = ('Gtk2::Combo', 'GCGraphicComponent');
     
@@ -700,6 +714,11 @@ BEGIN {
 
 {
     package GCNumeric;
+    
+
+    use Glib::Object::Subclass
+                Gtk2::SpinButton::
+    ;
     
     @GCNumeric::ISA = ('Gtk2::SpinButton', 'GCRatingWidget', 'GCGraphicComponent');
     
@@ -854,6 +873,11 @@ BEGIN {
 
 {
     package GCCheckedText;
+
+    use Glib::Object::Subclass
+                Gtk2::Entry::
+    ;
+    
     @GCCheckedText::ISA = ('GCShortText');
     
     sub new
@@ -876,6 +900,10 @@ BEGIN {
 
 {
     package GCRange;
+    
+    use Glib::Object::Subclass
+                Gtk2::HBox::
+    ;
     
     @GCRange::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
     
@@ -973,6 +1001,10 @@ BEGIN {
 
 {
     package GCDate;
+    
+    use Glib::Object::Subclass
+                Gtk2::HBox::
+    ;
     
     @GCDate::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
     
@@ -1092,6 +1124,10 @@ BEGIN {
 
 {
     package GCFile;
+    
+    use Glib::Object::Subclass
+                Gtk2::HBox::
+    ;
     
     @GCFile::ISA = ('Gtk2::HBox', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
@@ -1251,6 +1287,10 @@ BEGIN {
 {
     package GCUrl;
     
+    use Glib::Object::Subclass
+                Gtk2::HBox::
+    ;
+    
     @GCUrl::ISA = ('GCFile');
 
     sub selectValue
@@ -1275,6 +1315,10 @@ BEGIN {
 
 {
     package GCButton;
+    
+    use Glib::Object::Subclass
+                Gtk2::Button::
+    ;
     
     @GCButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
     
@@ -1357,6 +1401,10 @@ BEGIN {
 {
     package GCUrlButton;
     
+    use Glib::Object::Subclass
+                Gtk2::Button::
+    ;
+    
     @GCUrlButton::ISA = ('GCButton', 'GCGraphicComponent');
     
     sub new
@@ -1409,6 +1457,10 @@ BEGIN {
 
 {
     package GCCheckBox;
+    
+    use Glib::Object::Subclass
+                Gtk2::CheckButton::
+    ;
     
     @GCCheckBox::ISA = ('Gtk2::CheckButton', 'GCGraphicComponent');
     
@@ -1475,6 +1527,10 @@ BEGIN {
 
 {
     package GCCheckBoxWithIgnore;
+    
+    use Glib::Object::Subclass
+                Gtk2::HBox::
+    ;
     
     @GCCheckBoxWithIgnore::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
     
@@ -1552,6 +1608,10 @@ BEGIN {
 
 {
     package GCMultipleList;
+    
+    use Glib::Object::Subclass
+                Gtk2::HBox::
+    ;
     
     @GCMultipleList::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
     
@@ -1891,6 +1951,10 @@ BEGIN {
 {
     package GCItemImage;
     
+    use Glib::Object::Subclass
+                Gtk2::Image::
+    ;
+    
     @GCItemImage::ISA = ('Gtk2::Image', 'GCGraphicComponent');
 
     use File::Spec;
@@ -2045,6 +2109,10 @@ BEGIN {
 {
     package GCImageButton;
 
+    use Glib::Object::Subclass
+                Gtk2::Button::
+    ;
+    
     @GCImageButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
 
     use File::Basename;
@@ -2658,6 +2726,10 @@ BEGIN {
 {
     package GCMenuList;
 
+    use Glib::Object::Subclass
+                Gtk2::ComboBox::
+    ;
+    
     @GCMenuList::ISA = ('Gtk2::ComboBox', 'GCGraphicComponent');
 
     our $separatorValue = 'GCSSeparator';
@@ -2815,7 +2887,12 @@ BEGIN {
 
 {
     package GCHeaderLabel;
-    use base 'Gtk2::Label';
+
+    use Glib::Object::Subclass
+                Gtk2::Label::
+    ;
+    
+    @GCHeaderLabel::ISA = ('Gtk2::Label', 'GCGraphicComponent');
     
     sub new
     {
@@ -2840,6 +2917,10 @@ BEGIN {
 {
     package GCLabel;
     
+    use Glib::Object::Subclass
+                Gtk2::Label::
+    ;
+    
     @GCLabel::ISA = ('Gtk2::Label', 'GCGraphicComponent');
 
     sub new
@@ -2857,6 +2938,10 @@ BEGIN {
 
 {
     package GCColorLabel;
+    
+    use Glib::Object::Subclass
+                Gtk2::EventBox::
+    ;
     
     @GCColorLabel::ISA = ('Gtk2::EventBox', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
@@ -2929,6 +3014,10 @@ BEGIN {
 {
     package GCColorLink;
     
+    use Glib::Object::Subclass
+                Gtk2::EventBox::
+    ;
+    
     @GCColorLink::ISA = ('GCColorLabel');
 
     sub new
@@ -2955,6 +3044,10 @@ BEGIN {
 {
     package GCColorLongLabel;
 
+    use Glib::Object::Subclass
+                Gtk2::TextView::
+    ;
+    
     @GCColorLongLabel::ISA = ('Gtk2::TextView', 'GCGraphicComponent');
 
     sub new
@@ -3021,6 +3114,10 @@ BEGIN {
 
 {
     package GCColorTable;
+    
+    use Glib::Object::Subclass
+                Gtk2::Table::
+    ;
     
     @GCColorTable::ISA = ('Gtk2::Table', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
@@ -3142,6 +3239,10 @@ BEGIN {
 {
     package GCColorText;
 
+    use Glib::Object::Subclass
+                Gtk2::ScrolledWindow::
+    ;
+    
     @GCColorText::ISA = ('Gtk2::ScrolledWindow', 'GCGraphicComponent', 'GCPseudoHistoryComponent');
 
     sub new
@@ -3231,6 +3332,10 @@ BEGIN {
 {
     package GCColorExpander;
     
+    use Glib::Object::Subclass
+                Gtk2::Expander::
+    ;
+    
     @GCColorExpander::ISA = ('GCExpander');
 
     sub new
@@ -3272,7 +3377,11 @@ BEGIN {
 {
     package GCDialogHeader;
     
-    use base 'Gtk2::HBox';
+    use Glib::Object::Subclass
+                Gtk2::HBox::
+    ;
+    
+    @GCDialogHeader::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
     
     sub new
     {
@@ -3301,7 +3410,11 @@ BEGIN {
 {
     package GCImageBox;
     
-    use base 'Gtk2::VBox';
+    use Glib::Object::Subclass
+                Gtk2::VBox::
+    ;
+    
+    @GCImageBox::ISA = ('Gtk2::VBox', 'GCGraphicComponent');
     
     sub new_from_file
     {
@@ -3346,6 +3459,10 @@ BEGIN {
 {
     package GCGroup;
 
+    use Glib::Object::Subclass
+                Gtk2::Frame::
+    ;
+    
     @GCGroup::ISA = ('Gtk2::Frame', 'GCGraphicComponent');
     
     sub new
@@ -3396,6 +3513,10 @@ BEGIN {
 
 {
     package GCExpander;
+    
+    use Glib::Object::Subclass
+                Gtk2::Expander::
+    ;
     
     @GCExpander::ISA = ('Gtk2::Expander', 'GCGraphicComponent');
     
@@ -3477,6 +3598,10 @@ BEGIN {
 {
     package GCFieldSelector;
 
+    use Glib::Object::Subclass
+                Gtk2::ComboBox::
+    ;
+    
     @GCFieldSelector::ISA = ('GCMenuList');
     our $anyFieldValue = 'GCAnyField';
     
@@ -3645,6 +3770,11 @@ BEGIN {
 
 {
     package GCComparisonSelector;
+
+    use Glib::Object::Subclass
+                Gtk2::ComboBox::
+    ;
+    
     @GCComparisonSelector::ISA = ('GCMenuList');
 
     sub new

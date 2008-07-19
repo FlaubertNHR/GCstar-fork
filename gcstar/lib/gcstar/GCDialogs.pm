@@ -557,7 +557,12 @@ $hasAboutDialog = 0 if $@;
 
 {
     package GCPropertiesDialog;
-    use base "GCModalDialog";
+
+    use Glib::Object::Subclass
+                Gtk2::Dialog::
+    ;
+    
+    @GCPropertiesDialog::ISA = ('GCModalDialog');
     
     sub checkValues
     {

@@ -30,7 +30,7 @@ use strict;
 
 {
     package GCItemPanel;
-    use base "Gtk2::Frame";
+    @GCItemPanel::ISA = ('Gtk2::Frame');
     
     sub new
     {
@@ -673,7 +673,12 @@ use strict;
 
 {
     package GCReadOnlyPanel;
-    use base 'GCItemPanel';
+
+    use Glib::Object::Subclass
+                Gtk2::Frame::
+    ;
+
+    @GCReadOnlyPanel::ISA = ('GCItemPanel');
 
     use File::Basename;
 
@@ -1023,7 +1028,10 @@ use strict;
 {
     package GCFormPanel;
 
-    use base 'GCItemPanel';
+    use Glib::Object::Subclass
+                Gtk2::Frame::
+    ;
+    @GCFormPanel::ISA = ('GCItemPanel');
 
     sub createSpecial
     {
