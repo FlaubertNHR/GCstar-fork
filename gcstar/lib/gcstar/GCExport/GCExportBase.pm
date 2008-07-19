@@ -149,7 +149,8 @@ use GCExportImport;
             }
             else
             {
-                (my $suffix = $newPic) =~ s/.*?(\.[^.]*)$/$1/;
+                $newPic =~ /.*?(\.[^.]*)$/;
+                my $suffix = $1;
                 my $dest = $self->getUniqueImageFileName($suffix,
                                                          $dir,
                                                          $title);
