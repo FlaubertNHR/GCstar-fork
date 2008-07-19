@@ -14,7 +14,7 @@ my $sendmail = '/usr/bin/sendmail';
 my $version = $ARGV[0];
 my $subject = "GCstar $version";
 
-open CHANGELOG, "gcstar/CHANGELOG";
+open CHANGELOG, "../gcstar/CHANGELOG";
 my $changelog_en = '';
 my $in = 0;
 while (<CHANGELOG>)
@@ -25,7 +25,7 @@ while (<CHANGELOG>)
 }
 close CHANGELOG;
 
-open CHANGELOG, "gcstar/CHANGELOG.fr";
+open CHANGELOG, "../gcstar/CHANGELOG.fr";
 binmode( CHANGELOG, ':utf8' );
 my $changelog_fr = '';
 $in = 0;

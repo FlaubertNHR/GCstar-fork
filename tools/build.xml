@@ -3,13 +3,13 @@
     	GCstar build file
     </description>
 	
-	<property name="version" value="1.3.2"/>
+	<property name="version" value="1.4.1"/>
 	<property name="gcstar_description" value="GCstar - An application for managing your personal collections"/>
 	
     <property file="${user.home}/.config/gcstar.build"/>
 
 	<property name="src" location="${build.root}/gcstar"/>
-	<property name="mailer" value="${build.root}/generateMail.pl"/>
+	<property name="mailer" value="${build.root}/tools/generateMail.pl"/>
   	<property name="versionfile" location="${src}/bin/gcstar"/>
 	<property name="header.inc"  location="${build.site}/header.inc.php"/>
   	<property name="rpmtmp"  location="${build.root}/rpm_tmp"/>
@@ -115,11 +115,10 @@
 		</exec>
 	</target>
 	
-	<target name="prepare_rsync" depends="rpm,targz,win32">
+	<target name="prepare_rsync" depends="rpm,targz">
 		<copy todir="${build.rsync}" file="${build.dist}/gcstar-${version}.tar.gz"/>
 		<copy todir="${build.rsync}/installers" file="${build.dist}/gcstar-${version}.run"/>
 		<copy todir="${build.rsync}/Rpm" file="${build.dist}/gcstar-${version}-1.noarch.rpm"/>
-		<copy todir="${build.rsync}/win32" file="${build.dist}/GCstar_${version}_Setup.exe"/>
 	</target>
 	
 	<target name="upload" depends="prepare_rsync">
@@ -165,7 +164,7 @@
 		<copy file="${win32}/GCstar_${version}_Setup.exe" todir="${build.dist}"/>
 	</target>
 	
-	<target name="generate" depends="version, clean, targz, makeself, rpm, win32" />
+	<target name="generate" depends="version, clean, targz, makeself, rpm" />
 	<target name="deliver" depends="version, generate, upload, mail"/> <!--, extras, mail" />-->
 	
 </project>
