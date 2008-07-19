@@ -2426,7 +2426,7 @@ use locale;
             $self->{generatedField} = $tmpArray[0];
         }
         $self->{generatedIndex} = $self->{fieldToId}->{$self->{generatedField}};
-        $self->{list}->set_search_column($self->{columns}->{$self->{generatedField}});
+        $self->{list}->set_search_column($self->{generatedIndex});
         $self->{list}->set_expander_column($self->{columns}->{$self->{generatedField}});
 
         # Initializing sort methods
