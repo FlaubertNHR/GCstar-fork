@@ -1,3 +1,21 @@
+1.4.1
+
+	* Nouveau module pour importer les collections depuis MyMovies écrit par
+	  Rob Maas.
+
+	* Traductions manquantes ajoutées en Grec et Polonais.
+
+	* Corrections de problèmes
+		- Les collections de musique étaient corrompues.
+		- L'option pour récupérer les grandes images était cachée sous Windows.
+		- Problème corrigé en mode image lorsque qu'une mise à jour d'un
+		  élément était faite avec un filtre.
+		- Problème corrigé dans certains modules de recherche :
+			- Amazon (Jeux vidéos - FR)
+			- Fnac (Livres - FR)
+
+-------------------------------------------------------------------
+
 1.4.0
 
 	* Les modèles par défaut peuvent être modifiés depuis l'interface graphique

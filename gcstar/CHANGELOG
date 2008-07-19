@@ -1,3 +1,20 @@
+1.4.1
+
+	* New plugin to import collections from MyMovies done by Rob Maas.
+
+	* Missing translations added for Greek and Polish.
+
+	* Bugs fixed
+		- Music collections were corrupted.
+		- Option to fetch big pictures from websites was hidden on Windows
+		  systems.
+		- Bug fixed in image mode when updating an item and filtering.
+		- Bug fixed in some website plugins:
+			- Amazon (Video games - FR)
+			- Fnac (Books - FR)
+
+-------------------------------------------------------------------
+
 1.4.0
 
 	* Default models can be modified through the graphical user interface
