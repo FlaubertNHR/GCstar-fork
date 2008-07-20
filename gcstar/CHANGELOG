@@ -9,6 +9,7 @@
 		- Export plugins had problems with pictures without suffixes.
 		- Option to fetch big pictures from websites was hidden on Windows
 		  systems.
+		- A few texts were left untranslated.
 		- Bug fixed in image mode when updating an item and filtering.
 		- Bug fixed in some website plugins:
 			- Amazon (Video games - FR)
