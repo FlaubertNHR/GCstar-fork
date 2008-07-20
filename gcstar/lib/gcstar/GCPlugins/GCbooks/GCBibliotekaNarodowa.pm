@@ -213,7 +213,7 @@ my $searchISBN = "";
                     {
                       $pom1 = $self->{searchISBN};
                       $pom2 = $origtext;
-                      $pom2 =~ s|[^\d-X]||g;
+                      $pom2 =~ s|[^\dX]||g;
                       $pom1 =~ s|-||g;
                       $pom2 =~ s|-||g;
                       if ($pom1 eq $pom2)
@@ -298,7 +298,7 @@ my $searchISBN = "";
         if ($self->{parsingList})
         {
             $html =~ s|<b>(.*?)</b>|$1|gms;
-            $html =~ s|<td class="browseEntryData">$*\s*<a(.*)/a>\s*(.*)\s*$*|<td class="browseEntryData">$2<a$1/a>|g;
+            $html =~ s|<td class="browseEntryData">\s*<a(.*)/a>\s*(.*)\s*|<td class="browseEntryData">$2<a$1/a>|gm;
         }
         else
         {
@@ -306,13 +306,13 @@ my $searchISBN = "";
              $html =~ s|</?br>||gi;
              $html =~ s|</?i>||gi;
 
-             $html =~ s|<td.*>ISBN</td>$*\s*<.*>$*\s*(\w*)</td>|<div id="wrgISBN">$1</div>|;
-             $html =~ s|<td.*>Seria</td>$*\s*<.*>$*\s*(.*)$*\s*</td>|<div id="wrgSERIA">$1</div>|;
+             $html =~ s|<td.*>ISBN</td>\s*<.*>\s*(\w*)</td>|<div id="wrgISBN">$1</div>|m;
+             $html =~ s|<td.*>Seria</td>\s*<.*>\s*(.*)\s*</td>|<div id="wrgSERIA">$1</div>|m;
              $html =~ s|<div id="wrgSERIA">(.*)( / [^<]*)</div>|<div id="wrgSERIA">$1</div>|;
-             $html =~ s|<td.*>Opis fiz</td>$*\s*<.*>$*\s*(\d*)\D.*</td>|<div id="wrgPAGES">$1</div>|;
-             $html =~ s|<td.*>TytuŁ</td>$*\s*<.*>$*\s*(.*)$*\s*</td>|<div id="wrgTIAUTR">$1</div>|;
-             $html =~ s|<td.*>Adres wyd</td>$*\s*<.*>$*\s*(.*)$*\s*</td>|<div id="wrgPUBPD">$1</div>|;
-             $html =~ s|<td.*>Wydanie</td>$*\s*<.*>$*\s*(.*)$*\s*</td>|<div id="wrgEDITI">$1</div>|;
+             $html =~ s|<td.*>Opis fiz</td>\s*<.*>\s*(\d*)\D.*</td>|<div id="wrgPAGES">$1</div>|m;
+             $html =~ s|<td.*>TytuŁ</td>\s*<.*>\s*(.*)\s*</td>|<div id="wrgTIAUTR">$1</div>|m;
+             $html =~ s|<td.*>Adres wyd</td>\s*<.*>\s*(.*)\s*</td>|<div id="wrgPUBPD">$1</div>|m;
+             $html =~ s|<td.*>Wydanie</td>\s*<.*>\s*(.*)\s*</td>|<div id="wrgEDITI">$1</div>|m;
         }
 
         return $html;

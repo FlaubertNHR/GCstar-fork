@@ -324,7 +324,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         if ($self->{parsingList})
         {
             $html =~ s|<b>(.*?)</b>|$1|gms;
-            $html =~ s|<li class="tytul">(.*)</li>$*\s*<li>|<li class="tytul">$1</li><li class="wydawca">|g;
+            $html =~ s|<li class="tytul">(.*)</li>\s*<li>|<li class="tytul">$1</li><li class="wydawca">|gm;
         }
         else
         {
@@ -335,10 +335,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
              $html =~ s|<dt>ISBN:</dt><dd>(.*)</dd>|<div id="wrgISBN">$1</div>|;
              $html =~ s|<dt>Liczba stron:</dt><dd>(.*)</dd>|<div id="wrgPAGES">$1</div>|;
-             $html =~ s|<dt>Seria:</dt>$*\s*<dd>(.*)</dd>|<div id="wrgSERIA">$1</div>|;
+             $html =~ s|<dt>Seria:</dt>\s*<dd>(.*)</dd>|<div id="wrgSERIA">$1</div>|m;
              $html =~ s|<dt>Wydanie:</dt><dd>(.*)</dd>|<div id="wrgEDITI">$1</div>|;
-             $html =~ s|<dt>Wydawnictwo:</dt>$*\s*<dd>$*\s*(.*)$*\s*,*\s*(.*)$*\s*</dd>|<div id="wrgPUBLI">$1</div><div id="wrgPDATE">$2</div>|;
-             $html =~ s|<dt>Tłumaczenie:\s*</dt>$*\s*<dd>|<dd id="wrgTRANS">|;
+             $html =~ s|<dt>Wydawnictwo:</dt>\s*<dd>\s*(.*)\s*,*\s*(.*)\s*</dd>|<div id="wrgPUBLI">$1</div><div id="wrgPDATE">$2</div>|m;
+             $html =~ s|<dt>Tłumaczenie:\s*</dt>\s*<dd>|<dd id="wrgTRANS">|m;
         }
 
         return $html;

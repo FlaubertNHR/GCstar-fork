@@ -297,8 +297,8 @@ my $searchURL = "";
             $html =~ s|<br>|#\^#|gi;
             $html =~ s|<TABLE border="0">\s*<tr>\s*<td valign=top>\s*</td>|<table border="0" class="bookData">|gs;
             $html =~ s|<td valign=top align=center><a href="[^"]*" class="left-menulink">\s*<IMG SRC[^>]*></a></td>||gs;
-            $html =~ s|<td valign=top align=left><A HREF([^>]*)>$*\s*|<a href$1>|g;
-            $html =~ s|</a>&nbsp;$*\s*|</a>\n<div class="bookAuthor">|g;
+            $html =~ s|<td valign=top align=left><A HREF([^>]*)>\s*|<a href$1>|gm;
+            $html =~ s|</a>&nbsp;\s*|</a>\n<div class="bookAuthor">|gm;
             $html =~ s|</td></tr>|</div>|g;
           }
         else
@@ -307,7 +307,7 @@ my $searchURL = "";
 
              $html =~ s|<h1>([^<]*)</h1>|<div id="wrgTITLE">$1</div>|s;
              $html =~ s|<h2><A(.*)</A></h2>|<div id="wrgAUTOR"><A$1</A></div>|s;
-             $html =~ s|<span class=textsmall>\s*ISBN:\s*([\d-X]*)\s*</span>|<div id="wrgISBN">$1</div>|s;
+             $html =~ s|<span class=textsmall>\s*ISBN:\s*([\dX]*)\s*</span>|<div id="wrgISBN">$1</div>|s;
              $html =~ s|<span class=textsmall>\s*okładka:\s*([^,]*),?\s*(\d*)[^<]*</span>|<div id="wrgFORMAT">$1</div><div id="wrgPAGES">$2</div>|s;
              $html =~ s|<span class=textsmall>\s*wydawnictwo:\s*([^,]*),\s*(\d*)\s*</span>|<div id="wrgPUBLI">$1</div><div id="wrgPDATE">$2</div>|s;
              $html =~ s|opis produktu:\s*([^<]*)<hr>|<div id="wrgDESCR">$1</div><hr>|;

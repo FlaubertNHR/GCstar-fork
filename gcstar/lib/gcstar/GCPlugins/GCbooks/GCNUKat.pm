@@ -197,7 +197,7 @@ my $searchISBN = "";
                   {
                     $pom1 = $self->{searchISBN};
                     $pom2 = $origtext;
-                    $pom2 =~ s|[^\d-X]||g;
+                    $pom2 =~ s|[^\dX]||g;
                     $pom1 =~ s|-||g;
                     $pom2 =~ s|-||g;
                     if ($pom1 eq $pom2)
@@ -212,7 +212,7 @@ my $searchISBN = "";
                   }
                 else
                   {
-                    $origtext =~ s|[^\d-X]||g;
+                    $origtext =~ s|[^\dX]||g;
                     $self->{curInfo}->{isbn} = $origtext;
                     $self->{isISBN} = 0;
                   }
