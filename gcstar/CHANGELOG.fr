@@ -7,6 +7,7 @@
 
 	* Corrections de problèmes
 		- Les collections de musique étaient corrompues.
+		- Les modules d'exportations géraient mal les images sans suffixe.
 		- L'option pour récupérer les grandes images était cachée sous Windows.
 		- Problème corrigé en mode image lorsque qu'une mise à jour d'un
 		  élément était faite avec un filtre.

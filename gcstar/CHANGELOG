@@ -6,6 +6,7 @@
 
 	* Bugs fixed
 		- Music collections were corrupted.
+		- Export plugins had problems with pictures without suffixes.
 		- Option to fetch big pictures from websites was hidden on Windows
 		  systems.
 		- Bug fixed in image mode when updating an item and filtering.
