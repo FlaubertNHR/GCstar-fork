@@ -416,6 +416,7 @@ use strict;
 
         $self->{rating} = $rating;
         $self->draw_stars($self->{rating}, 0);
+        $self->signal_emit ('changed');
     }
 }
 
