@@ -12,7 +12,7 @@ my $CONFIG_SUBDIR = 'config';
 my $REPOSITORY_BASEURL = 'http://download.gna.org/gcstar/gcstar-';
 my $REPOSITORY_SUFFIX  = '.tar.gz';
 
-my $CVS_SNAPSHOT = 'http://cvs.gna.org/daily/gcstar-snapshot.tar.gz';
+my $SVN_SNAPSHOT = 'http://svn.gna.org/daily/gcstar-snapshot.tar.gz';
 
 my $LOCAL_COPY = 'gcstar.tar.gz';
 
@@ -27,9 +27,9 @@ if ($ARGV[0] eq '-d')
 {
     my $version = $ARGV[1];
     my $url;
-    if ($version eq 'CVS')
+    if (($version eq 'CVS') || ($version eq 'SVN'))
     {
-        $url = $CVS_SNAPSHOT;
+        $url = $SVN_SNAPSHOT;
     }
     else
     {
@@ -47,7 +47,7 @@ if ($ARGV[0] eq '-d')
     print "Extracting\n";
     `tar zxf $LOCAL_COPY`;
     print "Copying\n";
-    if ($version eq 'CVS')
+    if (($version eq 'CVS') || ($version eq 'SVN'))
     {
         `cp -r gcstar/gcstar/* .`;
     }
@@ -60,6 +60,6 @@ if ($ARGV[0] eq '-d')
     unlink 'gcstar.tar.gz';
 }
 
-chdir bin;
+chdir 'bin';
 exec 'perl ./gcstar';
 
