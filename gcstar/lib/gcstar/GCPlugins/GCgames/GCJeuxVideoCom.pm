@@ -1,4 +1,4 @@
-package GCPlugins::GCgames::GCJeuxVideoCom;
+﻿package GCPlugins::GCgames::GCJeuxVideoCom;
 
 ###################################################
 #
@@ -122,7 +122,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ( ($tagname eq 'img') && ($self->{isBox}) )
             {
-                    if (( $attr->{src} ne "http://image.jeuxvideo.com/pics/pasdimage2.gif" ) && ($attr->{src} ne "http://image.jeuxvideo.com/pics/pasdimage.gif"))
+                    if (( $attr->{src} ne "http://image.jeuxvideo.com/pics/pasdimage2.gif" ) && ($attr->{src} ne "http://image.jeuxvideo.com/pics/pasdimage.gif") && ($attr->{src} ne "http://image.jeuxvideo.com/pics/pasjaquette.gif"))
                     {
                         $self->{curInfo}->{boxpic} = $attr->{src};
                         $self->{curInfo}->{boxpic} =~ s/20ft.jpg/20f.jpg/;
@@ -158,6 +158,18 @@ use GCPlugins::GCgames::GCgamesCommon;
                     elsif (!$self->{curInfo}->{backpic})
                     {
                         $self->{curInfo}->{backpic} = 'http://image.jeuxvideo.com/'.$1
+                    }
+                }
+                elsif (!$self->{bigPics} && ($attr->{href} =~ m|/affpic.htm\?(.*)$|))
+                {
+                    if ($self->{NbrImage} eq 0)
+                    {
+                        $self->{NbrImage} = 1;
+                    }
+                    elsif ((!$self->{curInfo}->{backpic}) && ($self->{NbrImage} eq 1))
+                    {
+                        $self->{curInfo}->{backpic} = 'http://image.jeuxvideo.com/'.$1 ;
+                        $self->{NbrImage} = 0;
                     }
                 }
                 elsif (($attr->{href} =~ m|/etajvhtm/|) && ! ($self->{urlTips}))
@@ -307,6 +319,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{is} = '';
         $self->{isStrong} = '';
         $self->{urlTips} = "";
+        $self->{NbrImage} = 0;
 
         return $self;
     }
@@ -328,6 +341,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             $html =~ s|\x{92}|'|gi;
             $html =~ s|&#146;|'|gi;
             $html =~ s|&#149;|*|gi;
+            $html =~ s|&#156;|oe|gi;
             $html =~ s|&#133;|...|gi;
             $html =~ s|\x{85}|...|gi;
             $html =~ s|\x{8C}|OE|gi;
