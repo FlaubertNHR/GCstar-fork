@@ -1647,7 +1647,7 @@ $hasAboutDialog = 0 if $@;
     {
         my ($proto, $parent, $title, @extraButtons) = @_;
         my $class = ref($proto) || $proto;
-        my $self = $class->SUPER::new($parent, 'GCstar - '.$title, '', 1, @extraButtons);
+        my $self = $class->SUPER::new($parent, '', '', 1, @extraButtons);
         bless ($self, $class);
         
         $self->set_position('none');
@@ -1677,9 +1677,16 @@ $hasAboutDialog = 0 if $@;
         $self->{panel}->disableAutoUpdate;
 
         $self->set_default_size($parent->{options}->itemWindowWidth,$parent->{options}->itemWindowHeight);
-        
+        $self->setTitle($title);
         return $self;
     }
+
+    sub setTitle
+    {
+        my ($self, $title) = @_;
+        $self->set_title($title.' - GCstar');
+    }
+
 }
 
 {

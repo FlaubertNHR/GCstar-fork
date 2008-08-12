@@ -2269,6 +2269,8 @@ use Gtk2;
             );
         }
 
+        $window->setTitle($title);
+
         if ($self->{previousWindowPosition})
         {
             $window->move($self->{previousWindowPosition}->{x},
