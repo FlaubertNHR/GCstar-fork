@@ -54,32 +54,40 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-           if ($tagname eq "h4")
-           {
-               $self->{insideActors} = 0;
-               $self->{insideDirector} = 0;
-               if ($attr->{style} =~ /color:#D20000/)
-               {
-                   $self->{insideAge} = 1;
-               }
-               else
-               {
-                   $self->{insideAge} = 0;
-               }
-           }
-           elsif ($tagname eq "img")
-           {
-               my $src = $attr->{src};
-               if (!$self->{curInfo}->{image})
-               {
-                   if ($src =~ /\/nmedia\//)
-                   {
+            if ($tagname eq "h4")
+            {
+                $self->{insideActors} = 0;
+                $self->{insideDirector} = 0;
+                if ($attr->{style} =~ /color:#D20000/)
+                {
+                    $self->{insideAge} = 1;
+                }
+                else
+                {
+                    $self->{insideAge} = 0;
+                }
+            }
+            elsif ($tagname eq "img")
+            {
+                my $src = $attr->{src};
+                if (!$self->{curInfo}->{image})
+                {
+                    if ($src =~ /\/nmedia\//)
+                    {
+                        if ($self->{bigPics})
+                        {
+                            my $pageUrl = $self->{loadedUrl};
+                            $pageUrl =~ s/fichefilm_/galerievignette_/;
+                            my $page = $self->loadPage($pageUrl);
+                            $page =~ m/<img id='imgNormal' class='photo' src='(.*?)'/ms;
+                            $src = $1;
+                        }
                        $self->{curInfo}->{image} = $src;
-                   }
-                   elsif ($src =~ /AffichetteAllocine\.gif/i)
-                   {
-                       $self->{curInfo}->{image} = "empty";
-                   }
+                    }
+                    elsif ($src =~ /AffichetteAllocine\.gif/i)
+                    {
+                        $self->{curInfo}->{image} = "empty";
+                    }
                }
            }
            elsif ($tagname eq "br")
