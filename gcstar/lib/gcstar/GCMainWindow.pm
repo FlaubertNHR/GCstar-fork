@@ -195,7 +195,21 @@ use Gtk2;
         my $indexes = $self->{itemsView}->getCurrentItems;
         foreach my $idx(@$indexes)
         {
-            push @added, Storable::dclone(($self->{items}->getItemsList)->[$idx]);
+            my $newItem = Storable::dclone(($self->{items}->getItemsList)->[$idx]);
+            # Duplicate all the managed pictures
+            foreach (@{$self->{model}->{managedImages}})
+            {
+                (my $origPic = $newItem->{$_}) =~ /^(.*)(\.[^\.]*)$/;
+                next if !$origPic;
+                my ($base, $suffix) = ($1, $2);
+                my $newPic;
+                my $count = 0;
+                $count++ while (-e ($newPic = $base.'_'.$count.$suffix));
+                copy($origPic,$newPic);
+                $self->{items}->markToBeAdded($newPic);
+                $newItem->{$_} = $newPic;
+            }
+            push @added, $newItem;
         }
 
         foreach my $info(@added)
@@ -750,7 +764,7 @@ use Gtk2;
         return $picture;
     }
 
-    sub checkPictureToBeRemoved
+    sub isManagedPicture
     {
         my ($self, $pic) = @_;
         my $file = GCUtils::getDisplayedImage($pic, '', $self->{options}->file);
@@ -758,6 +772,19 @@ use Gtk2;
         my $imageDir = $self->getImagesDir;
         if (($file =~ /(\/|\\)$imagePrefix[0-9]*\./)
          || ($file =~ m|^\Q$imageDir\E|))
+        {
+            return $file;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+
+    sub checkPictureToBeRemoved
+    {
+        my ($self, $pic) = @_;
+        if (my $file = $self->isManagedPicture($pic))
         {
             $self->{items}->markToBeRemoved($file);
         }        

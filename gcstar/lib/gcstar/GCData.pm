@@ -469,11 +469,7 @@ use strict;
             foreach (@{$self->{model}->{managedImages}})
             {
                 my $image = $self->{itemArray}->[$actualNumber]->{$_};
-                my $imagePrefix = $self->{parent}->{imagePrefix};
-                if ($image =~ /(\/|\\)$imagePrefix[0-9]*\./)
-                {
-                    $self->markToBeRemoved($image);
-                }
+                $self->{parent}->checkPictureToBeRemoved($image);
             }
 
             splice @{$self->{itemArray}}, $actualNumber, 1;
@@ -540,7 +536,6 @@ use strict;
     sub markToBeRemoved
     {
         my ($self, $image) = @_;
-
         push @{$self->{imagesToBeRemoved}}, $image;
     }
 
