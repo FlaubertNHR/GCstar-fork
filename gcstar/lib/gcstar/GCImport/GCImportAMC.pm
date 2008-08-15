@@ -150,7 +150,7 @@ use GCImport::GCImportBase;
 
         while (! eof ITEMS)
         {
-            my $id = $self->readInt;  #Id
+            $result[$i]->{identifier} = $self->readInt;  #Id
             $self->readInt;  #Add date
             $result[$i]->{rating} = $self->readInt;
             
