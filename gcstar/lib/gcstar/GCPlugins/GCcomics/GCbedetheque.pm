@@ -49,8 +49,12 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			{
 				$self->{isCollection} = 1;
 				$self->{itemIdx}++;
-				$self->{itemsList}[ $self->{itemIdx} ]->{url} =
-				  "http://www.bedetheque.com/" . $attr->{href};
+				
+				my $searchUrl =  substr($attr->{href},0,index($attr->{href},"."))."__10000".substr($attr->{href},index($attr->{href},"."));
+                		$self->{itemsList}[$self->{itemIdx}]->{url} = $searchUrl;
+
+				#$self->{itemsList}[ $self->{itemIdx} ]->{url} =
+				#  "http://www.bedetheque.com/" . $attr->{href};
 				$self->{itemsList}[ $self->{itemIdx} ]->{series} =
 				  $attr->{title};
 			}
@@ -251,7 +255,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	{
 		my ( $self, $word ) = @_;
 		return
-"http://www.bedetheque.com/index.php?R=1&RechTexte=$word&btRecherche=OK&RechSerie=&RechAuteur=&RechEditeur=&RechCollection=&RechStyle=&RechDL=&RechISBN=";
+"http://www.bedetheque.com/index.php?R=1&RechTexte=$word";
 	}
 
 	sub getItemUrl
@@ -262,7 +266,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 		$self->{site_internal_id} = $array[1];
 
 		return $url if $url =~ /^http:/;
-		return "http://www.bedetheque.com" . $url;
+		return "http://www.bedetheque.com/" . $url;
 	}
 
 	sub getNumberPasses
