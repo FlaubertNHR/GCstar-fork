@@ -15,6 +15,7 @@ name="GCcomics">
 			<url>webPage</url>
 			<search>
 				<field>series</field>
+				<field>writer</field>
 			</search>
 			<results>
 				<field>series</field>

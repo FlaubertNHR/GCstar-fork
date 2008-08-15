@@ -258,6 +258,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 "http://www.bedetheque.com/index.php?R=1&RechTexte=$word";
 	}
 
+    sub getSearchFieldsArray
+    {
+        return ['series', 'writer'];
+    }
+
 	sub getItemUrl
 	{
 		my ( $self, $url ) = @_;
