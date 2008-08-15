@@ -1137,8 +1137,13 @@ BEGIN {
     {
 		my $self = shift;
 
-        my $dialog = $self->getDialog;
+        my $dialog = GCFileChooserDialog->new($self->{title},
+                                              $self->{mainParent},
+                                              $self->{type},
+                                              $self->{withFilter});
 		$dialog->set_filename($self->getValue);
+        $dialog->set_pattern_filter($self->{patterns})
+            if $self->{patterns};
 		my $response = $dialog->run;
 		if ($response eq 'ok')
 		{
@@ -1151,23 +1156,7 @@ BEGIN {
     sub setPatternFilter
     {
         my ($self, $patterns) = @_;
-        
-        $self->getDialog->set_pattern_filter($patterns)
-            if $patterns;
-    }
-    
-    sub getDialog
-    {
-        my $self = shift;
-    
-        if (! $self->{dialog})
-        {
-            $self->{dialog} = GCFileChooserDialog->new($self->{title},
-                                                       $self->{mainParent},
-                                                       $self->{type},
-                                                       $self->{withFilter});
-        }
-        return $self->{dialog};
+        $self->{patterns} = $patterns;
     }
     
     sub setType
@@ -2184,27 +2173,24 @@ BEGIN {
         return 0 if $self->{locked};
         if (!$fileName)
         {
-            if (! $self->{imageDialog})
-            {
-                $self->{imageDialog} = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelImageTitle}, $self->{mainParent}, 'open');
-                $self->{imageDialog}->setWithImagePreview(1);    
-            }
+            my $imageDialog = GCFileChooserDialog->new($self->{parent}->{lang}->{PanelImageTitle}, $self->{mainParent}, 'open');
+            $imageDialog->setWithImagePreview(1);
 
             my $currentFile = $self->{img}->getValue;
             if ($currentFile)
             {
-                $self->{imageDialog}->set_filename($currentFile);
+                $imageDialog->set_filename($currentFile);
             }
             else
             {
-                $self->{imageDialog}->set_filename($self->{previousDirectory});
+                $imageDialog->set_filename($self->{previousDirectory});
             }
-            my $response = $self->{imageDialog}->run;
-            $self->{imageDialog}->hide;
+            my $response = $imageDialog->run;
+            $fileName = $imageDialog->get_filename;
+            $imageDialog->destroy;
             $self->{parent}->showMe;
             if ($response eq 'ok')
             {
-                $fileName = $self->{imageDialog}->get_filename;
                 $self->{previousDirectory} = dirname($fileName);
                 $self->{hasChanged} = 1 if $self->{trackState};
             }
