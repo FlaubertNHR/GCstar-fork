@@ -243,7 +243,7 @@ sub getMailers
             $email = $emails[$i];
             last if $borrowers[$i] eq $info->{borrower};
         }
-        $mail{to} = $info->{borrower}." <$email.>";
+        $mail{to} = $info->{borrower}." <$email>";
 
         $mail{subject} = $options->subject;
         $mail{subject} =~ s/%1/$info->{borrower}/g;
