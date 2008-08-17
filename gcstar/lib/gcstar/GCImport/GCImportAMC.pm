@@ -168,7 +168,7 @@ use GCImport::GCImportBase;
             
             $self->readBool;  #Checked
             
-            $self->readString;  #Media label
+            $result[$i]->{place} = $self->readString;  #Media label
             $result[$i]->{format} = $self->readString;
             $self->readString;  #Source
             $result[$i]->{borrower} = $self->readString;
