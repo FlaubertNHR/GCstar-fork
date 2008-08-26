@@ -32,6 +32,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
 
     use base qw(GCPlugins::GCTVepisodes::GCTVepisodesPluginsBase);
     use LWP::Simple qw($ua); 
+    use Encode;
 
     sub start
     {
@@ -325,8 +326,8 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         my ($self, $html) = @_;
         
         $self->{parsingEnded} = 0;
-        
-        return $html;
+
+        return decode_utf8($html);
     }
 
     sub getSearchUrl
@@ -337,10 +338,10 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
     
     sub getItemUrl
     {
-	my ($self, $url) = @_;
+        my ($self, $url) = @_;
 		
-	return $url if $url =~ /^http:/;
-	return "http://www.thetvdb.com".$url;
+        return $url if $url =~ /^http:/;
+        return "http://www.thetvdb.com".$url;
     }	
 
     sub getNumberPasses
@@ -383,6 +384,19 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         return 'EN';
     }
     
+    sub getCharset
+    {
+        my $self = shift;
+    
+        return "UTF-8";
+    }
+
+    sub convertCharset
+    {
+        my ($self, $value) = @_;
+        return $value;
+    }
+
     sub siteLanguage
     {
         my $self = shift;
