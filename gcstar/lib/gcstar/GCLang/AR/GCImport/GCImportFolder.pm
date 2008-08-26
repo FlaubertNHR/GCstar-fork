@@ -31,11 +31,11 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => 'Folder',
-        'Recursive' => 'Browse sub-folders',
-        'Suffixes' => 'Suffixes or extensions of the files',
-        'SuffixesTooltip' => 'A comma-separated list of suffixes or extensions of files to consider',
-        'Remove' => 'To be removed from names',
+        'Name' => 'ÇáãÌáÏ',
+        'Recursive' => 'ÅÓÊÚÑÇÖ ÇáãÌáÏÇÊ ÇáÝÑÚíÉ',
+        'Suffixes' => 'áæÇÍÞ ÇáãáÝÇÊ',
+        'SuffixesTooltip' => 'ÞÇÆãÉ áæÇÍÞ ÇáãáÝÇÊ',
+        'Remove' => 'ÓíÊã ÅÒÇáÊåã ãä ÇáÃÓãÇÁ',
         'RemoveTooltip' => 'A comma-seperated list of words that should be removed from file names to create the fetched names',
      );
 

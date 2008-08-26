@@ -42,7 +42,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Charset' => 'Charset',
+        'Charset' => 'الترميز',
         'Header' => 'تجاهل السطر الأول',
         'Separator' => 'الفاصلة',
      );
