@@ -64,7 +64,7 @@ use GCImport::GCImportBase;
         
         my $pluginsList = '';
         foreach (@{$self->{model}->getPluginsNames})
-	    {
+        {
             my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$_};
             $pluginsList .= $plugin->getName . ',';
         }
@@ -102,6 +102,7 @@ use GCImport::GCImportBase;
 
         #First we try to get the correct plugin
         my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$self->{options}->{plugin}};
+        $plugin->{bigPics} = $self->{options}->{parent}->{options}->bigPics;
 
         my $titleField = $self->{model}->{commonFields}->{title};
 

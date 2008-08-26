@@ -145,6 +145,7 @@ use GCImport::GCImportBase;
 
         #First we try to get the correct plugin
         my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$self->{options}->{plugin}};
+        $plugin->{bigPics} = $self->{options}->{parent}->{options}->bigPics;
         my $titleField = $self->{model}->{commonFields}->{title};
         my $fileField = $self->{model}->{commonFields}->{play};
 
