@@ -236,7 +236,7 @@ use strict;
     {
         my ($self, $fieldsFile) = @_;
 
-        $self->{fields} = [];        
+        $self->{fields} = [];
         open FIELDS, '<'.$fieldsFile;
         my $model = <FIELDS>;
         chop $model;
@@ -313,6 +313,7 @@ use strict;
     {
         my ($self, $file) = @_;
         $self->{data}->load($file, undef, undef, 1);
+        $self->{original} = $file;
     }
 
     sub import
@@ -333,12 +334,16 @@ use strict;
     {
         my ($self, $prefs) = @_;
 
+        if (!scalar $self->{fields})
+        {
+            $self->{fields} = $self->{model}->{fieldsNames};
+        }
         $self->{exportOptions}->{parent} = $self->{parent};
         $self->{exportOptions}->{fields} = $self->{fields};
         $self->{exportOptions}->{originalList} = $self->{data};
         $self->{exportOptions}->{withPictures} = 1;
         $self->{exportOptions}->{file} = $self->{file};
-        $self->{exportOptions}->{collection} = $self->{file};
+        $self->{exportOptions}->{collection} = $self->{original};
         $self->{exportOptions}->{fieldsInfo} = $self->{model}->{fieldsInfo};
         $self->{exportOptions}->{items} = $self->{data}->getItemsList;
         $self->{exportOptions}->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/no.png';
