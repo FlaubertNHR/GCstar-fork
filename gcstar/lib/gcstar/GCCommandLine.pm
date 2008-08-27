@@ -50,8 +50,7 @@ use strict;
     sub setCurrentModel
     {
         my ($self, $model) = @_;
-
-        $self->{parent}->setModel($model);
+        return $self->{parent}->setModel($model);
     }
 
     sub transformTitle
@@ -230,6 +229,7 @@ use strict;
                 $self->{importOptions}->{$_->{name}} = $_->{default};
             }
         }
+        return 1;
     }
     
     sub setFields
