@@ -1,3 +1,48 @@
+1.4.2
+
+	* Changement pour l'exportation, l'importation, la récupération Internet et
+	  l'extraction
+		- Les informations peuvent être récupérées en utiliser l'auteur pour les
+		  bandes dessinées. Utilisé par le module Bedetheque.
+		- Plus de modules peuvent utiliser une grande image si l'option est
+		  activée (Grâce à adiGuba).
+			Allocine (Films - FR)
+			Cinemotions (Films - FR)
+		- L'indentifiant et l'étiquette sont importés depuis les collections
+		  créées avec Ant Movie Catalog.
+
+	* Nouveaux modules pour récupérer des informations depuis des sites web :
+		- nooSFere (Livres - FR) écrit par TPF
+		- TheLegacy (Jeux vidéos - DE) écrit par TPF
+
+	* Corrections de problèmes
+		- Le titre n'etait pas mis à jour lors de l'ouverture d'un élément dans
+		  une fenêtre.
+		- La note n'était pas conservée lorsqu'affichée en mode image et
+		  récupérée depuis un site web.
+		- Le titre dans la liste était incorrect pour certaines collections
+		  quand plusieurs éléments étaient modifiés ensemble.
+		- Lors d'un changement manuel d'image, la précédente n'était pas
+		  toujours sélectionnée dans la fenêtre de sélection de fichier.
+		- Dupliquer un élément duplique aussi les images qui sont gérées par
+		  GCstar.
+		- Un point en trop était ajouté à la fin des adresses mails des
+		  emprunteurs lors de l'envoi d'un message.
+		- L'option pour utiliser des grandes images étaient ignoré pour les
+		  importations depuis une liste de noms ou un répertoire.
+		- L'importation .tar.gz échouait pour les collections par défaut avec
+		  des champs ajoutés.
+		- L'exportation depuis la ligne de commande ne copiait pas les images.
+		- Problèmes corrigés dans certains modules de recherche :
+			Tous les modules Tvdb (Episodes séries TV)
+			Allocine (Films - FR)
+			Bedetheque (Bandes dessinées - FR). Grâce à Ogddit
+			Cinemotions (Films - FR)
+			Fnac (Livres - FR)
+			JeuxVideo.com (Jeux vidéos - FR)
+
+-------------------------------------------------------------------
+
 1.4.1
 
 	* Nouveau module pour importer les collections depuis MyMovies écrit par

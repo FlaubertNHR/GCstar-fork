@@ -1,3 +1,43 @@
+1.4.2
+
+	* Export/Import/Fetch/Extract changes
+		- Fetch can be done using writer for comics collections. Supported by
+		  Bedetheque plugin.
+		- More plugins use big pictures if option is checked (Thanks to adiGuba).
+			Allocine (Movies - FR)
+			Cinemotions (Movies - FR)
+		- Import identifier and media labels from movies collections created with
+		  Ant Movie Catalog.
+
+	* New plugins to fetch information from websites:
+		- nooSFere (Books - FR) provided by TPF
+		- TheLegacy (Video games - DE) provided by TPF
+
+	* Bugs fixed
+		- Title when opening items in windows was not updated.
+		- Rating was lost when displayed with stars and fetched from a website.
+		- Title in the list was incorrect for some collections when modifying
+		  many items together.
+		- When changing a picture, the previous one was not always selected in
+		  the file manager window.
+		- Duplicating an item also duplicates the pictures that are managed by
+		  GCstar.
+		- An extra dot was added on the end of borrowers email when sending a
+		  message.
+		- The option to use big pictures from websites were ignored when
+		  importing from a list of name or from a directory.
+		- .tar.gz import was failing for default collections with added fields.
+		- Exporting from command line didn't copy the pictures.
+		- Bug fixed in some website plugins:
+			All Tvdb plugins (TV shows episodes)
+			Allocine (Movies - FR)
+			Bedetheque (Comics - FR). Thanks to Ogddit
+			Cinemotions (Movies - FR)
+			Fnac (Books - FR)
+			JeuxVideo.com (Video games - FR)
+
+-------------------------------------------------------------------
+
 1.4.1
 
 	* New plugin to import collections from MyMovies done by Rob Maas.
