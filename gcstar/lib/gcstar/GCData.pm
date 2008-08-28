@@ -137,8 +137,6 @@ use strict;
         {
             $previous->{$_} = 'GCS_FORCED' foreach @$forced;
         }
-
-        $self->{panel}->dataChanged($info);
         if ($changed)
         {
             if ($self->{multipleMode})
@@ -153,6 +151,7 @@ use strict;
                     {
                         $item->{$field} = $info->{$field};
                     }
+                    $self->{panel}->dataChanged($item, 1);
                     $newIdx = $self->{parent}->{itemsView}->changeItem($_, $previous, $item);
                     if ($newIdx != $_)
                     {
@@ -168,6 +167,7 @@ use strict;
             }
             else
             {
+                $self->{panel}->dataChanged($info);
                 my $current = $self->{parent}->{itemsView}->changeCurrent($previous,
                                                                           $info,
                                                                           $self->{currentItem},

@@ -295,15 +295,18 @@ use strict;
 
     sub dataChanged
     {
-        my ($self, $info) = @_;
+        my ($self, $info, $withoutPanel) = @_;
 
-        foreach (@{$self->{expanders}})
+        if (!$withoutPanel)
         {
-            $self->setExpanderLabel($_, 1);
+            foreach (@{$self->{expanders}})
+            {
+                $self->setExpanderLabel($_, 1);
+            }
         }
         foreach (@{$self->{formatted}})
         {
-            $self->setFormattedLabel($_, 1, $info);
+            $self->setFormattedLabel($_, 1, $info, $withoutPanel);
         }
     }
 
@@ -327,11 +330,18 @@ use strict;
     
     sub formatLabel
     {
-        my ($self, $format) = @_;
+        my ($self, $format, $info) = @_;
 
-        # Allow formatting using %fields[format]% 
-        (my $label = $format) =~ s/%(.*?)(\[(.*?)\])*%/$3 ? sprintf($3,$self->{$1}->getValue(1)) : $self->{$1}->getValue(1)/eg;
-
+        my $label;
+        # Allow formatting using %fields[format]%
+        if ($info)
+        {
+            ($label = $format) =~ s/%(.*?)(\[(.*?)\])*%/$3 ? sprintf($3,$info->{$1}) : $info->{$1}/eg;
+        }
+        else
+        {
+            ($label = $format) =~ s/%(.*?)(\[(.*?)\])*%/$3 ? sprintf($3,$self->{$1}->getValue(1)) : $self->{$1}->getValue(1)/eg;
+        }
         if ($label =~ /^=(.*)$/)
         {
             $label = eval $1;
@@ -373,13 +383,20 @@ use strict;
 
     sub setFormattedLabel
     {
-        my ($self, $label, $init, $info) = @_;
+        my ($self, $label, $init, $info, $withoutPanel) = @_;
 
         my $name = $label->{name};
-        $self->$name($self->formatLabel($label->{format}));
-        # We store here the value so it could be used by caller if needed
-        # The user is GCData::updateCurrent
-        $info->{$name} = $self->$name if defined $info;
+        if ($withoutPanel)
+        {
+            $info->{$name} = $self->formatLabel($label->{format}, $info);
+        }
+        else
+        {
+            $self->$name($self->formatLabel($label->{format}));
+            # We store here the value so it could be used by caller if needed
+            # The user is GCData::updateCurrent
+            $info->{$name} = $self->$name if defined $info;
+        }
     }
 
     sub prepareDate
