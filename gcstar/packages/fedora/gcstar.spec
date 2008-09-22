@@ -1,5 +1,5 @@
 Name:           gcstar
-Version:        1.4.1
+Version:        1.4.2
 Release:        4%{?dist}
 Summary:        Personal collections manager
 
