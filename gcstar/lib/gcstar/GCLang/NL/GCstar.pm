@@ -193,7 +193,7 @@ Adolfo González: Programmeur
         'AboutLicense' => 'verspreid onder GNU GPL termen
 Logo Copyright le Spektre
 http://le-spektre.org',
-        'AboutTranslation' => 'Engelse vertaling door Christian Jodar en Jason Day',
+        'AboutTranslation' => 'Engelse vertaling door kim',
         'AboutDesign' => 'Logo en webdesign door le Spektre',
 
         'UnsavedCollection' => 'Niet opgeslagen Collectie',
