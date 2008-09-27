@@ -41,6 +41,7 @@ use utf8;
         my $self  = $class->SUPER::new();
 
         $ua->agent('Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0');
+        $ua->default_header('Accept-Encoding' => 'x-gzip');
         $self->{ua} = $ua;
         
         $self->{itemIdx} = -1;
