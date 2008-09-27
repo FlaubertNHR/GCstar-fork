@@ -20,6 +20,7 @@ name="GCmusics">
 				<field>unique</field>
 				<field>title</field>
 				<field>artist</field>
+				<field>label</field>
 			</search>
 			<results>
 				<field>title</field>
@@ -58,8 +59,8 @@ name="GCmusics">
 		<field value="cover" default="view" group="main" init="" label="Cover" type="image" imported="true"/>
 		<field value="backpic" type="image" label="ContextImgBack" init="" group="main" linkedto="cover" imported="true"/>
 		<field value="artist" group="main" init="" label="Artist" type="short text" imported="true" />
-		<field value="format" group="main" init="" label="Format" type="history text" />
-        <field value="origin" group="main" init="" label="Origin" type="history text" />
+		<field value="format" group="main" init="" label="Format" type="history text" imported="true" />
+        <field value="origin" group="main" init="" label="Origin" type="history text" imported="true" />
         <field value="running" group="main" init="0" label="Running" type="short text" imported="true" />
 		<field value="release" group="main" init="" label="Release" type="date" imported="true" />
 		<field value="label" group="main" init="" label="Label" type="history text" imported="true"/>

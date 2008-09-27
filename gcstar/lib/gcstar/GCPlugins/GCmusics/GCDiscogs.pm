@@ -36,35 +36,78 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub parse
     {
         my ($self, $page) = @_;
+        return if $page =~ /^<!DOCTYPE html/;
         my $xml;
         my $xs = XML::Simple->new;
+        my $key = $self->{searchField};
         if ($self->{parsingList})
         {
-            $xml = $xs->XMLin($page,
-                              ForceArray => ['result', 'event'],
-                              KeyAttr => {'release' => ''});
-            my $release;
-            foreach $release ( @{ $xml->{'searchresults'}->{result} } )
+            if ( $key eq 'artist' )
             {
-                if ($release->{type} eq 'release')
+                $xml = $xs->XMLin($page);
+                my $artist = $xml -> {'artist'} -> {'name'};
+                my $release;
+                foreach $release ( keys( %{ $xml -> {'artist'} -> {'releases'} -> {'release'} } ) )
                 {
-                   $self->{itemIdx}++;
-                   $self->{itemsList}[$self->{itemIdx}]->{url} = $release->{uri};
-                   my $found = index($release->{title},"-");
-                   if ( $found >= 0 )
-                   {
-                      $self->{itemsList}[$self->{itemIdx}]->{title} = substr($release->{title}, $found +length('-'),length($release->{title})- $found -length('-'));
-                      # Enleve les blancs en debut de chaine
-                      $self->{itemsList}[$self->{itemIdx}]->{title} =~ s/^\s+//;
+                         $self->{itemIdx}++;
+                         my $title = $xml -> {'artist'} -> {'releases'} -> {'release'} -> {$release} -> {'title'};
+                         $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.discogs.com/release/".$release."?f=xml&api_key=e8f5ae8ba2";
+                         $self->{itemsList}[$self->{itemIdx}]->{title} = $title;
+                        # Enleve les blancs en debut de chaine
+                         $self->{itemsList}[$self->{itemIdx}]->{title} =~ s/^\s+//;
 
-                      $self->{itemsList}[$self->{itemIdx}]->{artist} = substr($release->{title}, 0, $found);
-                      # Enleve les blancs en fin de chaine
-                      $self->{itemsList}[$self->{itemIdx}]->{artist} =~ s/\s+$//;
-                   }
-                   else
-                   {
-                      $self->{itemsList}[$self->{itemIdx}]->{title} = $release->{title};
-                   }
+                     $self->{itemsList}[$self->{itemIdx}]->{artist} = $artist;
+                         # Enleve les blancs en fin de chaine
+                         $self->{itemsList}[$self->{itemIdx}]->{artist} =~ s/\s+$//;
+                }
+            }
+            elsif ( $key eq 'label' )
+            {
+                $xml = $xs->XMLin($page);
+                my $release;
+                foreach $release ( keys( %{ $xml -> {'label'} -> {'releases'} -> {'release'} } ) )
+                {
+                         $self->{itemIdx}++;
+                         my $title = $xml -> {'label'} -> {'releases'} -> {'release'} -> {$release} -> {'title'};
+                         my $artist = $xml -> {'label'} -> {'releases'} -> {'release'} -> {$release} -> {'artist'};
+                         $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.discogs.com/release/".$release."?f=xml&api_key=e8f5ae8ba2";
+                         $self->{itemsList}[$self->{itemIdx}]->{title} = $title;
+                         # Enleve les blancs en debut de chaine
+                         $self->{itemsList}[$self->{itemIdx}]->{title} =~ s/^\s+//;
+
+                         $self->{itemsList}[$self->{itemIdx}]->{artist} = $artist;
+                         # Enleve les blancs en fin de chaine
+                         $self->{itemsList}[$self->{itemIdx}]->{artist} =~ s/\s+$//;
+                 }
+            }
+            else
+            {
+                $xml = $xs->XMLin($page,
+                                  ForceArray => ['result', 'event'],
+                                  KeyAttr => {'release' => ''});
+                my $release;
+                foreach $release ( @{ $xml->{'searchresults'}->{result} } )
+                {
+                    if ($release->{type} eq 'release')
+                    {
+                       $self->{itemIdx}++;
+                       $self->{itemsList}[$self->{itemIdx}]->{url} = $release->{uri};
+                       my $found = index($release->{title},"-");
+                       if ( $found >= 0 )
+                       {
+                          $self->{itemsList}[$self->{itemIdx}]->{title} = substr($release->{title}, $found +length('-'),length($release->{title})- $found -length('-'));
+                          # Enleve les blancs en debut de chaine
+                          $self->{itemsList}[$self->{itemIdx}]->{title} =~ s/^\s+//;
+    
+                          $self->{itemsList}[$self->{itemIdx}]->{artist} = substr($release->{title}, 0, $found);
+                          # Enleve les blancs en fin de chaine
+                          $self->{itemsList}[$self->{itemIdx}]->{artist} =~ s/\s+$//;
+                       }
+                       else
+                       {
+                          $self->{itemsList}[$self->{itemIdx}]->{title} = $release->{title};
+                       }
+                    }
                 }
             }
         }
@@ -117,6 +160,11 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 $self->{curInfo}->{genre} .= $genre.',';
             }
             $self->{curInfo}->{genre} =~ s/,$//;
+
+            $self->{curInfo}->{origin} = $xml->{release}->{country}; 
+            $self->{curInfo}->{origin} =~ s/,$//;
+            $self->{curInfo}->{format} = $xml->{release}->{formats}->{format}->{name};
+            $self->{curInfo}->{format} =~ s/,$//;
         }
     }
 
@@ -152,7 +200,22 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
 		my ($self, $word) = @_;
 	
-        return "http://www.discogs.com/search?type=all&q=". $word ."&f=xml&api_key=e8f5ae8ba2";
+        my $key = $self->{searchField};
+        my $url;
+        if ( $key eq 'title' )
+        {
+            $url = "http://www.discogs.com/search?type=all&q=". $word ."&f=xml&api_key=e8f5ae8ba2";
+        }
+        elsif ( $key eq 'artist' )
+        {
+            $url = "http://www.discogs.com/". $key ."/". $word ."?f=xml&api_key=e8f5ae8ba2"; 
+        }
+        elsif ( $key eq 'label' )
+        {
+            $url = "http://www.discogs.com/". $key ."/". $word ."?f=xml&api_key=e8f5ae8ba2"; 
+        }
+        return $url;
+#        return "http://www.discogs.com/search?type=all&q=". $word ."&f=xml&api_key=e8f5ae8ba2";
     }
     
     sub getItemUrl
@@ -211,7 +274,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
     sub getSearchFieldsArray
     {
-        return ['title'];
+        return ['title', 'artist', 'label'];
     }
 }
 
