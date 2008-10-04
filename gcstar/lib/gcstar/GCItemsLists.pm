@@ -627,6 +627,7 @@ use locale;
         $self->{orderSet} = 0;
         $self->{selectedIndexes} = {};
         $self->{previousSelectedDisplayed} = 0;
+        $self->{displayedToItemsArray} = {};
         
         $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
         $self->{skin} = $parent->{options}->listImgSkin;
@@ -918,14 +919,19 @@ use locale;
         my ($self, $filter, $items, $refresh, $splash) = @_;
         $self->{displayedNumber} = 0;
         $self->{filter} = $filter;
-        
-        
+        $self->{displayedToItemsArray} = {};
         my $current = $self->{current};
         $self->restorePrevious;
+        my $i = 0;
         foreach (@{$self->{itemsArray}})
         {
             $_->{displayed} = $filter->test($items->[$_->{idx}]);
-            $self->{displayedNumber}++ if $_->{displayed};
+            if ($_->{displayed})
+            {
+                $self->{displayedToItemsArray}->{$self->{displayedNumber}} = $i;
+                $self->{displayedNumber}++;
+            }
+            $i++;
         }
         my $newIdx = $self->getFirstVisibleIdx($current);
         my $conversionNeeded = 0;
@@ -1783,7 +1789,9 @@ use locale;
     {
         my ($self, $displayed) = @_;
         return 0 if ! exists $self->{boxes}->[$displayed];
-        return $self->{boxes}->[$displayed]->{info}->{idx};
+        # If we have nothing, that means we have no filter. So displayed and idx are the same
+        return $displayed if ! exists $self->{displayedToItemsArray}->{$displayed};
+        return $self->{displayedToItemsArray}->{$displayed};
     }
 
     sub shiftItems
