@@ -350,14 +350,15 @@ use GCExtract;
     sub getOgmInfo
     {
         my $info = {};
-    
         my $self = shift;
+
         my $buff;
         my ($gotAudio, $gotVideo) = (0,0);
         seek $self->{file}, 0, 0;
         my $serial = 0;
         my $videoSerial = -1;
         my $fps;
+        my $iteration = 0;
         while ($serial != -1)
         {
             $serial = $self->findOgmPage;
@@ -388,9 +389,13 @@ use GCExtract;
                 $info->{audioEncoding} .= " ($hz Hz)" if $hz;
                 $gotAudio = 1;
             }
+            else
+            {
+                last if $iteration > 5;
+            }
             last if $gotAudio && $gotVideo;
+            $iteration++;
         }
-        
         if ($gotVideo)
         {
             my $biggestGranulePos = $self->findLastOgmPage;
@@ -438,7 +443,6 @@ use GCExtract;
         }
         
         close FILE;
-        
         my $result;
         
         $result->{time} = {displayed => $info->{length}, value => $info->{length}};
