@@ -1,16 +1,21 @@
 <project name="GCstar" default="generate" basedir=".">
+	<taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
     <description>
     	GCstar build file
     </description>
 	
-	<property name="version" value="1.4.0-pre"/>
+	<property name="version" value="1.4.2"/>
 	<property name="gcstar_description" value="GCstar - An application for managing your personal collections"/>
 	
     <property file="C:\.config\gcstar.build"/>
 
-	<property name="src" location="${build.root}/gcstar"/>
+    <property name="langs" value="ar,bg,ca,cs,de,el,en_GB,es,fr,gl,hu,id,it,nl,pl,pt,pt_BR,ro,ru,sr,sr@latin,sv,tr,uk"/>
+
+    <property name="src" location="${build.root}/gcstar"/>
 	<property name="dist" location="${build.root}/dist"/>
 	<property name="win32" location="${dist}/win32"/>
+    <property name="gtk_dest" location="${win32}/usr"/>
+    <property name="gtk_src" location="C:/Program Files/GTK2-Runtime"/>
     <property name="rsync_dir" location="C:/Program Files/cwRsync/bin/"/>
     <property name="gna" location="${dist}/${build.gna_subdir}"/>
     <property name="cyggna" value="${build.cygroot}/dist/${build.gna_subdir}"/>
@@ -40,6 +45,8 @@
 	
     <target name="version" depends="prepare_files">
         <replaceregexp file="${nsis_script}" match="PRODUCT_VERSION (.)[-a-z0-9.]+(.)" replace="PRODUCT_VERSION \1${version}\2"/>
+        <replaceregexp file="${generator}" match="ProductVersion=[-a-z0-9.]+" replace="ProductVersion=${version}"/>
+        <replaceregexp file="${generator}" match="FileVersion=[-a-z0-9.]+" replace="FileVersion=${version}"/>
     </target>
 
 	<target name="prepare_rsync" depends="">
@@ -76,8 +83,23 @@
                 <include name="*.bat"/>
             </fileset>
         </copy>
-	</target>	
-		
+        <copy todir="${gtk_dest}">
+            <fileset dir="${gtk_src}">
+                <include name="lib/**"/>
+                <include name="etc/**"/>
+                <include name="bin/**"/>
+                <include name="share/themes/**"/>
+            </fileset>
+        </copy>
+		<foreach list="${langs}" delimiter="," param="lang" target="copylang"/>
+	</target>
+
+	<target name="copylang">
+        <copy todir="${gtk_dest}/share/locale/${lang}">
+            <fileset dir="${gtk_src}/share/locale/${lang}"/>
+        </copy>
+	</target>
+
 	<target name="win32" depends="prepare_files">
 		<exec executable="${generator}" dir="${win32}/bin"/>
         <delete>
@@ -85,7 +107,6 @@
                 <include name="par*.exe"/>
             </fileset>
         </delete>
-
 		<exec executable="${makensis}">
 		    <arg value="${nsis_script}"/>
 		</exec>
