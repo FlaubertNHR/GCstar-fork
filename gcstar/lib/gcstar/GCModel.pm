@@ -79,13 +79,14 @@ our $linkNameSeparator = '##';
         $self->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/'.$self->{options}->{defaults}->{image};
         $self->{userFiltersDir} = $ENV{GCS_DATA_HOME}.'/Filters/'.$self->getName;
         $self->{random} = $self->{collection}->{random}->{filter};
-
+        my $langName = $self->{parent}->{options}->lang;
         if (exists $self->{collection}->{lang})
         {
             my $lang = $self->{collection}->{lang};
             my %tmpLang;
-            eval "use GCLang::".$self->{parent}->{options}->lang."::GCModels::$lang\n";
-            eval "%tmpLang = %GCLang::".$self->{parent}->{options}->lang."::GCModels::".$lang."::lang";
+            # The string should be splitted to avoid considering some scopped variables
+            eval "use GCLang::$langName"."::GCModels::$lang\n";
+            eval "%tmpLang = %GCLang::$langName"."::GCModels::".$lang."::lang";
             $self->{lang} = \%tmpLang;
         }
         
@@ -1549,7 +1550,7 @@ our $linkNameSeparator = '##';
         # name could be used with getModel
         
         my @results;
-
+        $self->{langName} = $self->{parent}->{options}->lang;
         foreach (glob $self->{defaultDirectory}.'*'.$self->{modelsSuffix})
         {
             #my $model = $self->getModel(basename($_));
@@ -1580,7 +1581,7 @@ our $linkNameSeparator = '##';
         }
         close FILE;
 
-        open LANG, $ENV{GCS_LIB_DIR}.'/GCLang/'.$self->{parent}->{options}->lang."/GCModels/$lang.pm";
+        open LANG, $ENV{GCS_LIB_DIR}.'/GCLang/'.$self->{langName}."/GCModels/$lang.pm";
         binmode(LANG, ':utf8');
         while (<LANG>)
         {

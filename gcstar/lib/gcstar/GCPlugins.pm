@@ -541,9 +541,10 @@ sub loadAllPlugins
             my $self = shift;
             
             my @data;
+            my $langName = $self->{options}->lang;
             foreach (@{$self->{model}->getPluginsNames})
             {
-                push @data, $_ if $self->{model}->getPlugin($_)->getLang eq $self->{options}->lang;
+                push @data, $_ if $self->{model}->getPlugin($_)->getLang eq $langName;
             }
             $self->setListData(\@data);
         }

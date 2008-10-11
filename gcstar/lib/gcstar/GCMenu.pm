@@ -620,9 +620,10 @@ use strict;
         $self->{menuImport}->set_accel_path('<main>/Import');
         $self->{menuImport}->set_accel_group($self->{accel});
         my %importItems;
+        my $langName = $parent->{options}->lang;
         foreach my $importer(@GCImport::importersArray)
         {
-            $importer->setLangName($parent->{options}->lang);
+            $importer->setLangName($langName);
             my $name = $importer->getName;
             my $item = Gtk2::MenuItem->new_with_mnemonic($name);
             $item->signal_connect ('activate' => sub {
@@ -644,7 +645,7 @@ use strict;
         $self->{exporters} = {};
         foreach my $exporter(@GCExport::exportersArray)
         {
-            $exporter->setLangName($parent->{options}->lang);
+            $exporter->setLangName($langName);
             my $item = Gtk2::MenuItem->new_with_mnemonic($exporter->getName);
             $item->signal_connect ('activate' => sub {
                     $self->{parent}->export($exporter);
