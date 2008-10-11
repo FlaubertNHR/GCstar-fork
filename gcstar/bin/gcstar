@@ -52,6 +52,18 @@ if (exists $ENV{PAR_TEMP})
     unshift @INC, "$RealBin/../lib/gcstar";
 }
 
+# For win32, redirect all the output to files
+if ($^O =~ /win32/i)
+{
+    (my $logdir = $ENV{GCS_BIN_DIR}) =~s/bin/log/;
+    mkpath $logdir;
+    close(STDOUT);
+    close(STDERR);
+    open(STDOUT, ">$logdir/out.log");
+    open STDERR, ">&STDOUT";
+    select STDERR; $| = 1;
+}
+
 #XDG stuff
 my $home = $ENV{'HOME'};
 $home =~ s/\\/\//g if ($^O =~ /win32/i);
@@ -75,7 +87,7 @@ mkdir $ENV{GCS_DATA_HOME};
 
 use GCOptions;
 my $options = new GCOptionLoader($ENV{GCS_CONFIG_FILE}, 1);
-               
+
 my $lang = $options->getFullLang;
 $ENV{LANG} = $lang;
 $ENV{LANGUAGE} = $lang;
@@ -309,6 +321,8 @@ if ($^O =~ /win32/i)
         print BATCH $bat;
         close BATCH;
     }
+    close(STDOUT);
+    close(STDERR);
 }
 
 if ($ENV{GCS_PROFILING} > 0)
