@@ -1,7 +1,7 @@
 # Initial spec file created by autospec ver. 0.8 with rpm 3 compatibility
 Summary: GCstar, Collection manager
 Name: gcstar
-Version: 1.4.2
+Version: 1.4.3
 Release: 1
 Group: Applications/Databases
 License: GPL
