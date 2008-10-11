@@ -24,6 +24,7 @@ package GCBackend::GCBackendXmlParser;
 
 use strict;
 use utf8;
+use filetest 'access';
 
 use GCBackend::GCBackendXmlCommon;
 
