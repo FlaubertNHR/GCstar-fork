@@ -2200,7 +2200,7 @@ use locale;
             foreach(@{$self->{itemsArray}}[$current..$self->{count} - 1])
             {
                 next if !$_->{displayed};
-                if ($_->{title} gt $query)
+                if ($_->{title} ge $query)
                 {
                     $newDisplayed = $self->{idxToDisplayed}->{$_->{idx}};
                     last;
