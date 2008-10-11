@@ -91,10 +91,12 @@ sub loadAllPlugins
         {
             my $self = shift;
             my $command = $self->{command};
+            my $info;
             while (1)
             {
-                my $info = fd_retrieve($command);
-                $self->beginSearch($info);
+                local $Storable::forgive_me = 1;
+                $info = fd_retrieve($command);
+                eval {$self->beginSearch($info)};
             }
         }
         
@@ -143,6 +145,7 @@ sub loadAllPlugins
                     $plugin->{nextUrl} = $info->{nextUrl};
 
                     $plugin->load;
+                    local $Storable::forgive_me = 1;
                     store_fd $plugin, $self->{data};
                 }
                 elsif ($info->{type} ne 'exit')
