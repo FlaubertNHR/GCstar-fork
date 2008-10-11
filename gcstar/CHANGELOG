@@ -1,3 +1,28 @@
+1.4.3
+
+	* New translations
+		- Dutch translation added thanks to kim.
+
+	* Export/Import/Fetch/Extract changes
+		- Improved performances for plugins fetching data from websites.
+		- Discogs plugin (Music - EN) supports searches using artist or label.
+
+	* Bugs fixed
+		- Fixed display problem in image mode when removing or renaming items.
+		- Shortcuts can also be defined on saved searches.
+		- Use system ACL when ckecking file permissions.
+		- The default options were not used on first startup.
+		- Problems fixed with find-as-you-type in image mode.
+		- Web searches were broken with new versions of Storable.
+		- Bug fixed in some website plugins:
+			Amazon (Books - FR)
+			Amazon (Movies - FR)
+			Discogs (Music - EN)
+			FilmAffinity (Movies - EN and ES)
+			GameSpot (Video Games - EN) 
+
+-------------------------------------------------------------------
+
 1.4.2
 
 	* Export/Import/Fetch/Extract changes

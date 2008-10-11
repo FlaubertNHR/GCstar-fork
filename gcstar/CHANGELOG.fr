@@ -1,3 +1,34 @@
+1.4.3
+
+	* Nouvelles traductions
+		- Traduction Néerlandaise ajoutée grâce à kim.
+
+	* Changement pour l'exportation, l'importation, la récupération Internet et
+	  l'extraction
+	  	- Recherche depuis des sites Internet plus rapide.
+		- Le module Discogs (Musique - EN) gère les recherches par artiste ou
+		  label.
+
+	* Corrections de problèmes
+		- Problème d'affichage en mode image résolu lors du renommage ou de la
+		  suppression d'éléments.
+		- Les raccourcis clavier peuvent aussi être définis pour les recherches
+		  sauvegardées.
+		- Les ACL du système sont utilisés lors de la vérification des
+		  permissions.
+		- Les options par défaut n'étaient pas utilisées lors du 1er démarrage.
+		- Problème corrigé avec la recherche interactive en mode image.
+		- Les recherches Internet ne fonctionnaient plus avec les nouvelles
+		  versions de Storable.
+		- Problèmes corrigés dans certains modules de recherche :
+			Amazon (Films - FR)
+			Amazon (Livres - FR)
+			Discogs (Musique - EN)
+			FilmAffinity (Films - EN and ES)
+			GameSpot (Jeux vidéos - EN) 
+
+-------------------------------------------------------------------
+
 1.4.2
 
 	* Changement pour l'exportation, l'importation, la récupération Internet et
