@@ -397,6 +397,8 @@ use strict;
         return if !$model->getName;
         my @userFilters = @{$model->getUserFilters};
         $self->{userFiltersMenu} = new Gtk2::Menu;
+        # Setting the accel group to be able to use also shortcuts on user filters
+        $self->{userFiltersMenu}->set_accel_group($self->{accel});
         $self->{userFiltersItem} = Gtk2::MenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuSavedSearches});
         $self->{userFiltersItem}->set_accel_path('<main>/Display/SavedSearches');
         $self->{userFiltersItem}->set_submenu($self->{userFiltersMenu});
@@ -406,6 +408,7 @@ use strict;
             foreach my $userFilter(@userFilters)
             {
                 my $filter = Gtk2::MenuItem->new($userFilter->{name});
+                $filter->set_accel_path('<main>/Display/SavedSearches/'.$userFilter->{name});
                 $filter->signal_connect('activate' => sub {
                     my ($widget, $filter) = @_;
                     $self->selectAll(1);
