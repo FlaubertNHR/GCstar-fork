@@ -1128,14 +1128,12 @@ $hasAboutDialog = 0 if $@;
         $hboxMain->pack_start($self->{vboxRight},0,0,$GCUtils::halfMargin);
         $hboxMain->pack_start(new Gtk2::HBox,0,0,$GCUtils::quarterMargin);
         
-#        $self->{hboxAction} = new Gtk2::HBox(1,0);
-        
         $self->{marginBox} = new Gtk2::VBox;
         $self->vbox->pack_start($self->{marginBox}, 0, 0, $GCUtils::halfMargin);
         $self->vbox->pack_start($hboxMain, 1, 1, 0);
-#        $self->vbox->pack_start($self->{hboxAction}, 0, 0, $GCUtils::halfMargin);
         
-        $self->set_default_size(-1,400);
+        # Without some default size, everything will be shrinked as there are some scrollers
+        $self->set_default_size(200,400);
         $self->{scrollPanelUnused}->set_size_request(150,-1);
         $self->{scrollPanelUsed}->set_size_request(150,-1);
         
