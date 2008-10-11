@@ -206,6 +206,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             if ($! == ENOENT)
             {
                 # File does not exist -- not a problem, just continue with defaults.
+                $self->{options} = \%defaults;
             }
             else
             {
@@ -269,7 +270,8 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         my $self = shift;
         my $name = our $AUTOLOAD;
         return if $name =~ /::DESTROY$/;
-        $name =~ s/.*?::(.*)/$1/;
+        my @comp = split('::', $name);
+        $name = $comp[-1];
         if (@_)
         {
             $self->{options}->{$name} = shift;
