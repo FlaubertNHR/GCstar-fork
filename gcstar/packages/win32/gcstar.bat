@@ -1,3 +1,3 @@
 @echo off
 cd %0\..
-set PATH=..\usr\bin;%PATH%
+set PATH=..\usr\bin;..\usr\lib;%PATH%
