@@ -34,7 +34,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
 
         if ($self->{parsingEnded})
@@ -179,6 +179,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             $self->{insideOtherTitles} = 0 if $origtext =~ m/Runtime:|MPAA:/;
             $self->{insideSynopsis} = 0 if $origtext =~ m/(User Comments:)|(User Rating:)|(Plot Keywords:)/;
 
+            if ($self->{inside}->{rating})
+            {
+                $self->{ curInfo }->{rating} = int( $origtext + 0.5 );
+            }
+
             if ($self->{insideGenre})
             {
                 $origtext =~ s/\s*$//;
@@ -288,12 +293,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
-        
+
         $self->{parsingEnded} = 0;
         
         $html =~ s/"&#34;/'"/g;
         $html =~ s/&#34;"/"'/g;
         $html =~ s|</a></b><br>|</a><br>|;
+        $html =~ s{<b>([.0-9]+)/10</b>}{<rating>$1</rating>}gi;
         $html =~ s{</?(?:b|small)>}{}gi;
         
         if ($self->{parsingList})
