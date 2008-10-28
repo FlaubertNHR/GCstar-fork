@@ -168,10 +168,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideArtists})
             {
-                print "Testing $origtext\n";
                 if ($origtext =~ /R.alisation\s*:\s*(.*)/)
                 {
-                    print "Saving director $1\n";
                     $self->{curInfo}->{director} = $1 if !$self->{curInfo}->{director};
                 }
                 elsif ($origtext =~ /avec\s*:?\s*(.*)/i)
@@ -233,7 +231,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
 		my ($self, $word) = @_;
 	
-		return "http://www.cinemotions.com/cinema-tv-dvd/film-serie-acteur-actrice-realisateur/$word.html"
+		return "http://www.cinemotions.com/recherche/$word.html"
     }
     
     sub getItemUrl
