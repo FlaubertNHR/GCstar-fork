@@ -875,7 +875,7 @@ use Gtk2;
 
         $self->vbox->pack_start($allTable,1,1,0);
         
-        $self->set_size_request(-1, 450);
+        $self->set_size_request(-1, 400);
         return $self;
     }
     
