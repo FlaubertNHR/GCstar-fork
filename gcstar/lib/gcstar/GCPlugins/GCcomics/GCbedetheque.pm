@@ -254,8 +254,19 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	sub getSearchUrl
 	{
 		my ( $self, $word ) = @_;
-		return
-"http://www.bedetheque.com/index.php?R=1&RechTexte=$word";
+		if ($self->{searchField} eq 'series')
+		{
+		    return "http://www.bedetheque.com/index.php?R=1&RechSerie=$word";
+		}
+		elsif ($self->{searchField} eq 'writer')
+		{
+		    return "http://www.bedetheque.com/index.php?R=1&RechAuteur=$word";
+		}
+		else
+		{
+		    return '';
+		}
+		#return "http://www.bedetheque.com/index.php?R=1&RechTexte=$word";
 	}
 
     sub getSearchFieldsArray
