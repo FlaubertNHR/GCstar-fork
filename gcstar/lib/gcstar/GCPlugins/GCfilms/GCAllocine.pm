@@ -58,6 +58,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideActors} = 0;
                 $self->{insideDirector} = 0;
+                $self->{insideCast}=0;
+                $self->{insideCastLine}=0;
+                $self->{insideRole}=0;
+                $self->{insideActor}=0;
                 if ($attr->{style} =~ /color:#D20000/)
                 {
                     $self->{insideAge} = 1;
@@ -90,6 +94,23 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     }
                }
            }
+           elsif (($tagname eq "table") && ($attr->{cast} eq "1"))
+           {
+               $self->{insideCast}=1;
+           }
+           elsif (($tagname eq "tr") && ($self->{insideCast}))
+           {
+               $self->{insideCastLine}=1;
+           }
+           elsif (($tagname eq "h5") && ($self->{insideCastLine}))
+           {
+               $self->{insideRole}=1;
+           }
+           elsif (($tagname eq "a") && ($self->{insideCastLine}))
+           {
+               $self->{insideRole}=0;
+               $self->{insideActor}=1;
+           }
            elsif ($tagname eq "br")
            {
                if ($self->{insideSynopsis})
@@ -109,6 +130,24 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $self->{insideSynopsis} = 0;
         }
+       elsif (($tagname eq "td") && ($self->{isInfo}))
+       {
+           #work around bad date for last search result
+           $self->{isInfo}=0;
+       }
+       elsif (($tagname eq "td") && ($self->{insideCastLine}))
+       {
+           $self->{insideRole}=0;
+           $self->{insideActor}=0;
+       }
+       elsif (($tagname eq "tr") && ($self->{insideCastLine}))
+       {
+           $self->{insideCastLine}=0;
+       }
+       elsif (($tagname eq "table") && ($self->{insideCast}))
+       {
+           $self->{insideCast}=0;
+       }
     }
 
     sub text
@@ -165,8 +204,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 elsif ($self->{insideActors})
                 {
+                    #Actors from fichefilm page
                     $self->{curInfo}->{actors} .= $origtext;
                     $self->{curInfo}->{actors} =~ s/^\s*//;
+                }
+                elsif ($self->{insideRole})
+                {
+                    #Roles from casting page
+                    push @{$self->{curInfo}->{actors}}, [$origtext,$origtext] 
+                    if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                }
+                elsif ($self->{insideActor})
+                {
+                    #Actors from casting page
+                    $self->{curInfo}->{actors}->[$self->{actorsCounter}]->[0]=$origtext
+                    if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                    $self->{actorsCounter}++;
                 }
                 elsif ($self->{insideDirector})
                 {
@@ -208,6 +261,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 elsif (($origtext =~ /^Avec/ ) && (! $self->{curInfo}->{actors}))
                 {
+                    #Detecting actors from fichefilm page
                     $self->{insideActors} = 1;
                 }
                 elsif ( $origtext =~ /^Réalisé par/ )
@@ -235,6 +289,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{isMovie} = 0;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
+        $self->{actorsCounter}=0;
 
         bless ($self, $class);
         return $self;
@@ -252,8 +307,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if (!$self->{parsingList})
         {
-            # Remove link "Plus" in list of actors
-            $html =~ s|<a href="/film/casting_gen_cfilm=.*?>.*?</a>||gi;
+            #Remplacing actor list with cast page list
+            my $pageUrl = $self->{loadedUrl};
+            $pageUrl =~ s/fichefilm_/casting_/;
+            my $page = $self->loadPage($pageUrl);
+            if($page =~ m|<h4[^>]*><b>Acteurs</b></h4><hr /></td></tr>(.*?)</table>|ms)
+            {
+                my $src = $1;
+                $html =~ s|Avec.*Plus\.\.\.</a>|<table cast=1>$src</table>|i;
+                $self->{curInfo}->{actors} = [];
+            }
         }
         
         return $html;
