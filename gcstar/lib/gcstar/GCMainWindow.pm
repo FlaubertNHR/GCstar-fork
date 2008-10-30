@@ -2099,7 +2099,7 @@ use Gtk2;
             my $dialog = new GCImageDialog($self, $file);
             $dialog->show;
             $dialog->destroy;
-            $self->{itemWindow}->showMe if exists $self->{itemWindow};
+            $self->{itemWindow}->showMe if exists $self->{itemWindow} && $self->{itemWindow}->visible;
             return;
         }
         elsif ($format eq 'program')
