@@ -158,6 +158,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 smtp             => "",
                 template         => "Hello %1,<br/><br/>You borrowed me %2 since %3. I\'d like to get it back shortly.",
                 history          => "none|none|none|none|none",
+                historysize      => "5",
                 useRelativePaths => 0,
                 useTitleForPics  => 1,
                 expandersMode    => 'cut',
