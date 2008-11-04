@@ -87,16 +87,30 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     && ($attr->{size} eq '2');
                 $self->{insideArtists} = 1 if ($attr->{face} eq 'verdana,geneva,arial')
                     && ($attr->{size} eq '2');
-                $self->{insideSynopsis} = 1 if $attr->{class} eq 'link6';
+                $self->{insideSynopsis} = 1 if ($attr->{class} eq 'link6')
+                                            && ($self->{inside}->{fieldset})
+                                            && (!$self->{curInfo}->{synopsis});
+            }
+            elsif ($tagname eq 'h2')
+            {
+                $self->{insideOrig} = 1 if $attr->{style}  eq 'color: #333333; font-size:13px';
+            }
+            elsif ($tagname eq 'br')
+            {
+                if ($self->{insideSynopsis})
+                {
+                    $self->{curInfo}->{synopsis} .= "\n";
+                }
             }
         }
     }
 
     sub end
     {
-		my ($self, $tagname) = @_;
+        my ($self, $tagname) = @_;
 		
         $self->{inside}->{$tagname}--;
+        $self->{insideSynopsis} = 0 if $tagname eq 'font';
 
     }
 
@@ -134,7 +148,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif ($origtext =~ /^\s*avec (.*)/)
                 {
                     $self->{itemsList}[$self->{itemIdx}]->{actors} = $1;
-                    $self->{isInfo} = 0;
+                    $self->{isInfo} = 0;        #$html =~ s|<br\s*/>|\n|g;
+
                 }
             }
         }
@@ -145,7 +160,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{curInfo}->{title} = $origtext;
             }
-            elsif ($self->{inside}->{h2} || $self->{insideOrig})
+            elsif ($self->{insideOrig})
             {
                 $self->{curInfo}->{original} = $origtext
                     if !$self->{curInfo}->{original};
@@ -153,11 +168,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             if ($self->{insideInfos})
             {
-                if ($origtext =~ /([0-9]{4})- (\S*)- (\S*)- ([^<]*)/)
+                if ($origtext =~ /([0-9]{4})- (.*?)- ([^-]*)(?:- (.*))?/)
                 {
                     my $date = $1, my $nat = $2, my $type = $3, my $time = $4;
-                    $nat =~ s/\//, /g;
-                    $type =~ s/\//,/g;
+                    $nat =~ s|/|, |g;
+                    $type =~ s|/|,|g;
                     
                     $self->{curInfo}->{date} = $date;
                     $self->{curInfo}->{country} = $nat;
@@ -184,8 +199,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideSynopsis})
             {
-                $self->{curInfo}->{synopsis} = $origtext if !$self->{curInfo}->{synopsis};
-                $self->{insideSynopsis} = 0;
+                $self->{curInfo}->{synopsis} .= $origtext;
             }
         }
     } 
@@ -223,6 +237,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $html =~ s/<font class=link_news_2>([^<]*)<\/font>/$1/gi;
         $html =~ s/<font class=link4dtext>([^<]*)<br>([^<]*)<\/TD>/<font class=link4dtext>$1 $2<\/font><\/TD>/gi;
         $html =~ s|<h1>Oops\!</h1>||gi;
+
+        $html =~ s|\x{92}|'|gi;
+        $html =~ s|&#146;|'|gi;
+        $html =~ s|&#149;|*|gi;
+        $html =~ s|&#156;|oe|gi;
+        $html =~ s|&#133;|...|gi;
+        $html =~ s|\x{85}|...|gi;
+        $html =~ s|\x{8C}|OE|gi;
+        $html =~ s|\x{9C}|oe|gi;
 
         return $html;
     }
