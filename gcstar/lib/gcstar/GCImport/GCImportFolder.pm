@@ -152,7 +152,7 @@ use GCImport::GCImportBase;
         # Required by extracter
         $self->{lang} = $self->{options}->{lang};
 
-        (my $suffixes = $self->{options}->{suffixes}) =~ s/,;/\|/g;
+        (my $suffixes = $self->{options}->{suffixes}) =~ s/[,; ]/\|/g;
         $suffixes =~ s/\*\.//g;
         # Create list of files
         if ($self->{options}->{recursive})
