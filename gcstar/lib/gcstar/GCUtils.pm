@@ -251,7 +251,7 @@ sub compactHistories
         }
         else
         {
-            @result = split /,/, $value;
+            @result = split /,\s*/, $value;
         }
         return \@result;
     }
