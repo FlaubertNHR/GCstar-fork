@@ -165,6 +165,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             $self->{curInfo}->{origin} =~ s/,$//;
             $self->{curInfo}->{format} = $xml->{release}->{formats}->{format}->{name};
             $self->{curInfo}->{format} =~ s/,$//;
+            $self->{curInfo}->{web} = 'http://www.discogs.com/release/' . $xml->{release}->{id};
         }
     }
 
@@ -188,7 +189,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
         my ($self, $html) = @_;
 
-     return $html;
+        return $html;
     }
     
     sub decodeEntitiesWanted
@@ -198,7 +199,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
+        my ($self, $word) = @_;
 	
         my $key = $self->{searchField};
         my $url;
@@ -220,7 +221,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     
     sub getItemUrl
     {
-		my ($self, $url) = @_;
+        my ($self, $url) = @_;
 
         my $found = index(reverse($url),"/");
         if ( $found >= 0 )
