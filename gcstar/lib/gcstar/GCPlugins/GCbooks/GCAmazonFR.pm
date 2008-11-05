@@ -60,6 +60,8 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
 
         if ($self->{parsingList})
         {
+            $self->{otherEditions} = 1 if ($tagname eq 'div') && ($attr->{class} eq 'otherEditions');
+            return if $self->{otherEditions};
             if ($tagname eq 'input')
             {
                 $self->{beginParsing} = 1
@@ -82,9 +84,6 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             {
                 my $urlId;
                 if ($urlId = $self->isItemUrl($attr->{href}))
-#                if ($self->isItemUrl($attr->{href}))
-#                if (($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
-#                 || ($attr->{href} =~ m|/dp/[A-Z0-9]*/ref=sr_([0-9_]*)/[0-9]*|))
                 {
                     $self->{isTitle} = 2 if $self->{isTitle} eq '1';
                     return if $self->{alreadyRetrieved}->{$urlId};
@@ -114,12 +113,14 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
     {
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
+        $self->{insideContent} = $self->{otherEditions} = 0 if $tagname eq 'div';
     }
 
     sub text
     {
         my ($self, $origtext) = @_;
 
+        return if GCPlugins::GCstar::GCPluginAmazonCommon::text(@_);
         return if ($self->{parsingEnded});
 
         if ($self->{parsingList})
@@ -130,14 +131,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             {
                 $self->{parsingEnded} = 1;
             }
-            if (
-                (($self->{inside}->{b})
-                || ($self->{inside}->{span}))            
-             && ($origtext =~ /Trier par/))
-            {
-                $self->{beginParsing} = 1;
-                return;
-            }
+
             return if ! $self->{beginParsing};
             if ($self->{isTitle} eq 2)
             {
@@ -329,6 +323,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
         $self->{parsingEnded} = 0;
         if ($self->{parsingList})
         {
+            $self->{otherEditions} = 0;
             $html =~ s|<span class="binding">(.*?)</span> - (.*?[0-9]{4})\)</span>|<format>$1</format><publication>$2</publication>|gsm;
             $self->{parsingEnded} = 1
                 if $html !~ /<title>/;

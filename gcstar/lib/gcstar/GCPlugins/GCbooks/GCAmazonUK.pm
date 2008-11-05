@@ -60,22 +60,37 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if (($tagname eq 'meta') && ($attr->{name} eq 'keywords'))
-            {
-                $self->{parsingEnded} = 1;
-            }
-            elsif ($tagname eq 'input')
+            $self->{otherEditions} = 1 if ($tagname eq 'div') && ($attr->{class} eq 'otherEditions');
+            return if $self->{otherEditions};
+            if ($tagname eq 'input')
             {
                 $self->{beginParsing} = 1
                     if $attr->{src} =~ /go-button-search/;
             }
+            elsif ($tagname eq 'select')
+            {
+                $self->{parsingEnded} = 1
+                    if $attr->{name} eq 'quantity';
+            }
             return if ! $self->{beginParsing};
+            if (($tagname eq 'div') && ($attr->{class} eq 'productTitle'))
+            {
+                $self->{isTitle} = 1 ;
+            }
+            elsif (($tagname eq 'span') && ($attr->{class} eq 'ptBrand'))
+            {
+                $self->{isAuthor} = 1 ;
+            }
+            elsif (($tagname eq 'span') && ($attr->{class} eq 'format'))
+            {
+                $self->{isFormat} = 1 ;
+            }
             if ($tagname eq 'a')
             {
                 my $urlId;
                 if ($urlId = $self->isItemUrl($attr->{href}))
-#                if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
                 {
+                    $self->{isTitle} = 2 if $self->{isTitle} eq '1';
                     return if $self->{alreadyRetrieved}->{$urlId};
                     $self->{alreadyRetrieved}->{$urlId} = 1;
                     $self->{currentRetrieved} = $urlId;
@@ -91,6 +106,10 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             {
                 $self->{curInfo}->{cover} = $self->extractImage($attr);
             }
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'content'))
+            {
+                $self->{insideContent} = 1;
+            }
         }
     }
 
@@ -98,12 +117,14 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
     {
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
+        $self->{insideContent} = $self->{otherEditions} = 0 if $tagname eq 'div';
     }
 
     sub text
     {
         my ($self, $origtext) = @_;
 
+        return if GCPlugins::GCstar::GCPluginAmazonCommon::text(@_);
         return if ($self->{parsingEnded});
 
         if ($self->{parsingList})
@@ -114,35 +135,29 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             {
                 $self->{parsingEnded} = 1;
             }
-            if (
-                (($self->{inside}->{b})
-                || ($self->{inside}->{span}))            
-             && ($origtext =~ /Sort by/))
-            {
-                $self->{beginParsing} = 1;
-                return;
-            }
             
             return if ! $self->{beginParsing};
-            if ($self->{inside}->{srtitle})
+            if ($self->{isTitle} eq 2)
             {
-                return if length($origtext) < 2;
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                $self->{isTitle} = 0;
                 return;
             }
-            elsif ($self->{inside}->{author})
+            elsif ($self->{isAuthor})
             {
                 $origtext =~ s/by //;
                 $self->{itemsList}[$self->{itemIdx}]->{authors} = $origtext
                     if ! $self->{itemsList}[$self->{itemIdx}]->{authors};
+                $self->{isAuthor} = 0;
             }
             elsif ($self->{inside}->{publication})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
             }
-            elsif ($self->{inside}->{format})
+            elsif ($self->{isFormat})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{format} = $origtext;
+                $self->{isFormat} = 0;
             }
         }
        	else
@@ -264,8 +279,8 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
         $self->{parsingEnded} = 0;
         if ($self->{parsingList})
         {
-            $html =~ s|^\s+by(.*)$|<author>$1</author>|gm;
-            $html =~ s|<span class="bindingBlock">\(<span class="binding">(.*?)</span> - (.*?[0-9]{4})\)</span>|<format>$1</format><publication>$2</publication>|gsm;
+            $self->{otherEditions} = 0;
+            $html =~ s|<span class="binding">(.*?)</span> - (.*?[0-9]{4})\)</span>|<format>$1</format><publication>$2</publication>|gsm;
             $self->{parsingEnded} = 1
                 if $html !~ /<title>/;
         }

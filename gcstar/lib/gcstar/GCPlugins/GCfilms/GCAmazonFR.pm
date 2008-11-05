@@ -49,25 +49,30 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
         if ($self->{parsingList})
         {
-            return if ! $self->{beginParsing};
-            
-            if ($tagname eq "a")
+            if ($tagname eq 'input')
             {
-                my $urlId;
-                if ($urlId = $self->isItemUrl($attr->{href}))
-#                if ($attr->{href} =~ m|/dp/[A-Z0-9]*/sr=([0-3]-[0-9]*)/qid=[0-9]*|)
+                $self->{beginParsing} = 1
+                    if $attr->{src} =~ /go-button-search/;
+            }
+            return if ! $self->{beginParsing};
+            if ($tagname eq 'a')
+            {
+                if (($self->{isItem} eq 1) && ($self->{isUrl}))
                 {
-                    return if $self->{alreadyRetrieved}->{$urlId};
-                    $self->{alreadyRetrieved}->{$urlId} = 1;
-                    my $url = $attr->{href}; 
                     $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                    $self->{isUrl} = 0 ;
                 }
             }
-            elsif ($tagname eq 'div')
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'productTitle'))
             {
-#                $self->{inside}->{actors} = 2 if $attr->{class} eq 'binding';
-                $self->{inside}->{srtitle} = 2 if $attr->{class} eq 'productTitle';
+                $self->{isItem} = 1 ;
+                $self->{isUrl} = 1 ;
+                $self->{isName} = 1 ;
+            }
+            elsif (($tagname eq 'span') && ($attr->{class} eq 'binding'))
+            {
+                $self->{inside}->{actors} = 1;
             }
         }
         else
@@ -120,30 +125,18 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                 return;
             }
             return if ! $self->{beginParsing};
-            if ($self->{inside}->{srtitle})
+            if ($self->{isName} && $self->{inside}->{a})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{inside}->{srtitle} = 0 if $self->{inside}->{srtitle} == 2;
-                return;
+                $self->{isName} = 0;
             }
-#            if ($self->{isMovie})
-#            {
-#                $origtext =~ s/\n//g;
-#                $origtext =~ s/^\s*//;
-#                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
-#                $self->{isMovie} = 0;
-#                $self->{isInfo} = 1;
-#                return;
-#            }
             elsif ($self->{inside}->{actors})
             {
+                $origtext =~ s/^\W*//;
                 $self->{itemsList}[$self->{itemIdx}]->{actors} = $origtext
                     if ! $self->{itemsList}[$self->{itemIdx}]->{actors};
-            }
-            elsif ($self->{inside}->{director})
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{director} = $origtext
-                    if ! $self->{itemsList}[$self->{itemIdx}]->{director};
+                $self->{inside}->{actors} = 0;
+                return;
             }
         }
         else
@@ -221,7 +214,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         $self->{hasField} = {
             title => 1,
             date => 0,
-            director => 1,
+            director => 0,
             actors => 1,
         };
 
@@ -238,8 +231,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         $html = $self->SUPER::preProcess($html);
         if ($self->{parsingList})
         {
-            $html =~ s|~|par|gim;
-            $html =~ s|> par (.*)$|><actors>$1</actors>|gm;
+            $self->{isItem} = 0;
         }
         else
         {

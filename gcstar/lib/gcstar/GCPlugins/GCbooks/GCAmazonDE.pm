@@ -60,6 +60,8 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
 
         if ($self->{parsingList})
         {
+            $self->{otherEditions} = 1 if ($tagname eq 'div') && ($attr->{class} eq 'otherEditions');
+            return if $self->{otherEditions};
             if ($tagname eq 'input')
             {
                 $self->{beginParsing} = 1
@@ -94,14 +96,15 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
     sub end
     {
 		my ($self, $tagname) = @_;
-
         $self->{inside}->{$tagname}--;
+        $self->{insideContent} = $self->{otherEditions} = 0 if $tagname eq 'div';
     }
 
     sub text
     {
         my ($self, $origtext) = @_;
 
+        return if GCPlugins::GCstar::GCPluginAmazonCommon::text(@_);
         return if ($self->{parsingEnded});
 
         if ($self->{parsingList})
@@ -111,14 +114,6 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             && ($origtext !~ /Amazon.de:?\s+.*?B.+?cher$/))
             {
                 $self->{parsingEnded} = 1;
-            }
-            if (
-                (($self->{inside}->{b})
-                || ($self->{inside}->{span}))            
-             && ($origtext =~ /Sortieren nach/))
-            {
-                $self->{beginParsing} = 1;
-                return;
             }
             
             return if ! $self->{beginParsing};
@@ -267,6 +262,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
         $self->{parsingEnded} = 0;
         if ($self->{parsingList})
         {
+            $self->{otherEditions} = 0;
             $html =~ s|^\s+von(.*)$|<author>$1</author>|gm;
             $html =~ s|<span class="bindingBlock">\(<span class="binding">(.*?)</span> - (.*?[0-9]{4})\)</span>|<format>$1</format><publication>$2</publication>|gsm;
             $self->{parsingEnded} = 1

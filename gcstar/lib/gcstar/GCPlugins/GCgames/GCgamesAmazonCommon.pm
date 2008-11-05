@@ -47,6 +47,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
                 $self->{isGame} = 2 ;
             }
+            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'productTitle') && ($self->{isGame} ne 2) )
+            {
+                $self->{isGame} = 1 ;
+                $self->{isUrl} = 1 ;
+                $self->{isName} = 1 ;
+            }
             elsif ( ($tagname eq 'td') && ($attr->{class} eq 'imageColumn') && ($self->{isGame} ne 2) )
             {
                 $self->{isGame} = 1 ;
@@ -59,12 +65,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 $self->{isUrl} = 0 ;
             }
-            elsif ( ($tagname eq 'img') && ($self->{isGame} eq 1) && ($self->{isName}) )
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{name} = $attr->{alt};
-                $self->{isName} = 0 ;
-            }
-            elsif ( ($tagname eq 'span') && ($attr->{class} eq 'binding') && ($self->{isGame} eq 1) )
+            elsif ( ($tagname eq 'span') && ($attr->{class} eq 'format') && ($self->{isGame} eq 1) )
             {
                 $self->{isPlatform} = 1 ;
             }
@@ -169,6 +170,18 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{itemsList}[$self->{itemIdx}]->{platform} = $self->transformPlatform($origtext);
                 $self->{isPlatform} = 0;
+            }
+            elsif ($self->{isName} && $self->{inside}->{a})
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
+                $self->{isName} = 0;
+            }
+            elsif ($self->{isGame})
+            {
+                if (!$self->{itemsList}[$self->{itemIdx}]->{platform} && ($origtext =~ /^ - (.*)$/))
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{platform} = $self->transformPlatform($1);
+                }
             }
         }
         elsif ($self->{parsingTips})
