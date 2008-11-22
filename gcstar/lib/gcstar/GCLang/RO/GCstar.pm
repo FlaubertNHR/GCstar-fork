@@ -516,6 +516,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Caută toate elementele',
         'SearchTitle' => 'Căutare element',
+        'SearchNoField' => 'No field have been selected for the search box.
+Add some of them in the Filters tab of the collection settings.',
 
         'QueryReplaceField' => 'Câmp pentru înlocuire',
         'QueryReplaceOld' => 'Numele actual',

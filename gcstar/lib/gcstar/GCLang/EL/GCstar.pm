@@ -517,6 +517,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Αναζήτηση σε όλα τα στοιχεία',
         'SearchTitle' => 'Αναζήτηση',
+        'SearchNoField' => 'No field have been selected for the search box.
+Add some of them in the Filters tab of the collection settings.',
 
         'QueryReplaceField' => 'Πεδία προς επεξεργασία',
         'QueryReplaceOld' => 'Τρέχουσα τιμή',

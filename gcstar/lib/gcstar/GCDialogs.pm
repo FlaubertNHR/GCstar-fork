@@ -46,7 +46,13 @@ $hasAboutDialog = 0 if $@;
     sub activateOkButton
     {
         my ($self, $value) = @_;
-        ($self->action_area->get_children)[0]->set_sensitive($value);
+        ($self->action_area->get_children)[$self->{okPosition}]->set_sensitive($value);
+    }
+
+    sub activateExtraButton
+    {
+        my ($self, $value) = @_;
+        ($self->action_area->get_children)[$self->{extraPosition}]->set_sensitive($value);
     }
 
     sub setOkLabel
@@ -73,10 +79,21 @@ $hasAboutDialog = 0 if $@;
         {
             @buttons = @GCDialogs::okCancelButtons;
         }
+        my ($okPosition, $extraPosition) = (0, -1);
         if (@extraButtons)
         {
-            push @buttons, @extraButtons if $extraAfter;
-            unshift @buttons, @extraButtons if !$extraAfter;
+            if ($extraAfter)
+            {
+                $okPosition = 1;
+                $extraPosition = 0;
+                push @buttons, @extraButtons;
+            }
+            else
+            {
+                $okPosition = 0;
+                $extraPosition = 2;
+                unshift @buttons, @extraButtons;
+            }
         }
         my $self  = $class->SUPER::new($title,
                               $parent,
@@ -84,7 +101,9 @@ $hasAboutDialog = 0 if $@;
                               @buttons
                               );
         bless ($self, $class);
-        
+
+        ($self->{okPosition}, $self->{extraPosition}) = ($okPosition, $extraPosition);
+
         $self->setOkLabel($okLabel) if $okLabel;
         $self->set_default_response('ok');
         

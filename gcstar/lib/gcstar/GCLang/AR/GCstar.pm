@@ -535,6 +535,8 @@ mbnoimi@gmail.com',
 
         'SearchTooltip' => 'البحث بعن عنصر',
         'SearchTitle' => 'البحث عن عنصر',
+        'SearchNoField' => 'No field have been selected for the search box.
+Add some of them in the Filters tab of the collection settings.',
 
         'QueryReplaceField' => 'حقل سيتم إستبداله',
         'QueryReplaceOld' => 'القيمة الحالية',

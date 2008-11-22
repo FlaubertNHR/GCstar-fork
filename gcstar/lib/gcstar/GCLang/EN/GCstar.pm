@@ -200,6 +200,8 @@ http://le-spektre.org',
         'AboutDesign' => 'Logo and webdesign by le Spektre',
 
         'UnsavedCollection' => 'Unsaved Collection',
+
+#Collection models
         'ModelsSelect' => 'Select a collection type',
         'ModelsPersonal' => 'Personal models',
         'ModelsDefault' => 'Default models',
@@ -272,12 +274,36 @@ http://le-spektre.org',
         'ModelTooltipTagging' => 'This will add some fields to manage tags',
         'ModelTooltipNumeric' => 'Should the values be considered as numbers for comparison',
         'ModelTooltipQuick' => 'This will add a submenu in the Filters one',
-        
+
+#Web searches
+        'PluginsTitle' => 'Search an item',
+        'PluginsQuery' => 'Query',
+        'PluginsFrame' => 'Search site',
+        'PluginsLogo' => 'Logo',
+        'PluginsName' => 'Name',
+        'PluginsSearchFields' => 'Search fields',
+        'PluginsAuthor' => 'Author',
+        'PluginsLang' => 'Language',
+        'PluginsUseSite' => 'Use selected site for future searches',
+
         'ResultsTitle' => 'Select an item',
         'ResultsNextTip' => 'Search in next site',
         'ResultsPreview' => 'Preview',
         'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
-        
+
+        'ImportWindowTitle' => 'Select Fields to be Imported',
+        'ImportViewPicture' => 'View picture',
+        'ImportSelectAll' => 'Select all',
+        'ImportSelectNone' => 'Select none',
+
+        'MultiSiteTitle' => 'Sites to use for searches',
+        'MultiSiteUnused' => 'Unused plugins',
+        'MultiSiteUsed' => 'Plugins to be used',
+        'MultiSiteLang' => 'Fill list with English plugins',
+        'MultiSiteEmptyError' => 'You have an empty site list',
+        'MultiSiteClear' => 'Clear list',
+
+#Settings
         'OptionsTitle' => 'Preferences',
 		'OptionsExpertMode' => 'Expert Mode',
         'OptionsPrograms' => 'Specify applications to use for different media, leave blank to use system defaults',
@@ -358,6 +384,7 @@ http://le-spektre.org',
         'OptionsPicturesWorkingDirError' => '%WORKING_DIR% could only be used on the beginning of the path for pictures',
         'OptionsConfigureMailers' => 'Configure mailing programs',
 
+#Image list settings
         'ImagesOptionsButton' => 'Settings',
         'ImagesOptionsTitle' => 'Settings for images list',
         'ImagesOptionsSelectColor' => 'Select a color',
@@ -371,7 +398,8 @@ http://le-spektre.org',
         'ImagesOptionsSizeLabel' => 'Size',
         'ImagesOptionsSizeList' => {0 => 'Very Small', 1 => 'Small', 2 => 'Medium', 3 => 'Large', 4 => 'Extra Large'},
         'ImagesOptionsSizeTooltip' => 'Select image size',
-		        
+
+#Detailed list settings
         'DetailedOptionsTitle' => 'Settings for detailed list',
         'DetailedOptionsImageSize' => 'Images size',
         'DetailedOptionsGroupItems' => 'Group items by',
@@ -380,15 +408,23 @@ http://le-spektre.org',
         'DetailedOptionsGroupedFirst' => 'Keep together orphaned items',
         'DetailedOptionsAddCount' => 'Add number of elements on categories',
 
+#Fields to display
+        'DisplayOptionsTitle' => 'Items to display',
+        'DisplayOptionsAll' => 'Select all',
+        'DisplayOptionsSearch' => 'Search button',
+
+#Extract plugins
         'ExtractButton' => 'Information',
         'ExtractTitle' => 'File information',
         'ExtractImport' => 'Use values',
 
+#Fields list
         'FieldsListOpen' => 'Load a fields list from a file',
         'FieldsListSave' => 'Save fields list to a file',
         'FieldsListError' => 'This fields list cannot be used with this kind of collection',
         'FieldsListIgnore' => '--- Ignore',
 
+#Export plugins
         'ExportTitle' => 'Export item list',
         'ExportFilter' => 'Export only displayed items',
         'ExportFieldsTitle' => 'Fields to be exported',
@@ -397,6 +433,7 @@ http://le-spektre.org',
         'ExportSortBy' => 'Sort by',
         'ExportOrder' => 'Order',
 
+#Import plugins
         'ImportListTitle' => 'Import another items list',
         'ImportExportData' => 'Data',
         'ImportExportFile' => 'File',
@@ -413,16 +450,18 @@ http://le-spektre.org',
         'ImportDropError' => 'There was an error opening at least one file. Previous list will be reloaded.',
         'ImportGenerateId' => 'Generate identifier for each item',
 
+#File chooser
         'FileChooserOpenFile' => 'Please select file to use',
         'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Select a directory',
         'FileChooserOverwrite' => 'This file already exists. Do you want to overwrite it?',
 
-        #Some default panels
+#Some default panels
         'PanelCompact' => 'Compact',
         'PanelReadOnly' => 'Read Only',
         'PanelForm' => 'Tabs',
 
+#Default labels used in panels
         'PanelSearchButton' => 'Fetch Information',
         'PanelSearchTip' => 'Search web for information on this name',
         'PanelImageTipOpen' => 'Click on the picture to select different one.',
@@ -466,6 +505,7 @@ http://le-spektre.org',
         'CheckYes' => 'Yes',
         'CheckNo' => 'No',
 
+#Toolbar
         'ToolbarRandom' => 'Tonight',
         'ToolbarAll' => 'View All',
         'ToolbarAllTooltip' => 'View all items',
@@ -475,17 +515,8 @@ http://le-spektre.org',
         'ToolbarQuickSearchLabel' => 'Search',
         'ToolbarQuickSearchTooltip' => 'Select the field to search in. Enter the search terms and press Enter',
         'ToolbarSeparator' => ' Separator',
-        
-        'PluginsTitle' => 'Search an item',
-        'PluginsQuery' => 'Query',
-        'PluginsFrame' => 'Search site',
-        'PluginsLogo' => 'Logo',
-        'PluginsName' => 'Name',
-        'PluginsSearchFields' => 'Search fields',
-        'PluginsAuthor' => 'Author',
-        'PluginsLang' => 'Language',
-        'PluginsUseSite' => 'Use selected site for future searches',
 
+#Borrowers
         'BorrowersTitle' => 'Borrower Configuration',
         'BorrowersList' => 'Borrowers',
         'BorrowersName' => 'Name',
@@ -507,6 +538,7 @@ http://le-spektre.org',
         'BorrowedDate' => 'Since',
         'BorrowedDisplayInPanel' => 'Show item in main window',
 
+#Mail
         'MailTitle' => 'Send an e-mail',
         'MailFrom' => 'From: ',
         'MailTo' => 'To: ',
@@ -514,37 +546,30 @@ http://le-spektre.org',
         'MailSmtpError' => 'Problem when connecting to SMTP server',
         'MailSendmailError' => 'Problem when launching sendmail',
 
+#Search dialog
         'SearchTooltip' => 'Search all items',
         'SearchTitle' => 'Item Search',
+        'SearchNoField' => 'No field have been selected for the search box.
+Add some of them in the Filters tab of the collection settings.',
 
+        'AdvancedSearchType' => 'Type of search',
+        'AdvancedSearchTypeAnd' => 'Items matching all criteria',
+        'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
+        'AdvancedSearchCriteria' => 'Criteria',
+        'AdvancedSearchAnyField' => 'Any field',
+        'AdvancedSearchSaveTitle' => 'Save search',
+        'AdvancedSearchSaveName' => 'Name',
+        'AdvancedSearchSaveOverwrite' => 'A saved search already exists with that name. Please use a different one.',
+        'AdvancedSearchUseCase' => 'Case sensitive',
+        'AdvancedSearchIgnoreDiacritics' => 'Ignore accents and other diacritics',
+
+#Query replace
         'QueryReplaceField' => 'Field to replace',
         'QueryReplaceOld' => 'Current value',
         'QueryReplaceNew' => 'New value',
         'QueryReplaceLaunch' => 'Replace',
-        
-        'ImportWindowTitle' => 'Select Fields to be Imported',
-        'ImportViewPicture' => 'View picture',
-        'ImportSelectAll' => 'Select all',
-        'ImportSelectNone' => 'Select none',
 
-        'MultiSiteTitle' => 'Sites to use for searches',
-        'MultiSiteUnused' => 'Unused plugins',
-        'MultiSiteUsed' => 'Plugins to be used',
-        'MultiSiteLang' => 'Fill list with English plugins',
-        'MultiSiteEmptyError' => 'You have an empty site list',
-        'MultiSiteClear' => 'Clear list',
-        
-        'DisplayOptionsTitle' => 'Items to display',
-        'DisplayOptionsAll' => 'Select all',
-        'DisplayOptionsSearch' => 'Search button',
-
-        'GenresTitle' => 'Genre Conversion',
-        'GenresCategoryName' => 'Genre to use',
-        'GenresCategoryMembers' => 'Genre to replace',
-        'GenresLoad' => 'Load a list',
-        'GenresExport' => 'Save list to a file',
-        'GenresModify' => 'Edit conversion',
-
+#Collection properties
         'PropertiesName' => 'Collection name',
         'PropertiesLang' => 'Language code',
         'PropertiesOwner' => 'Owner',
@@ -558,6 +583,7 @@ http://le-spektre.org',
         'PropertiesCollection' => 'Collection properties',
         'PropertiesDefaultPicture' => 'Default picture',
 
+#Mail sending
         'MailProgramsTitle' => 'Programs for mail sending',
         'MailProgramsName' => 'Name',
         'MailProgramsCommand' => 'Command line',
@@ -569,28 +595,27 @@ http://le-spektre.org',
  %s is replaced with the subject of the message.
  %b is replaced with the body of the message.',
 
+#Bookmarks
         'BookmarksBookmarks' => 'Bookmarks',
         'BookmarksFolder' => 'Folders',
         'BookmarksLabel' => 'Label',
         'BookmarksPath' => 'Path',
         'BookmarksNewFolder' => 'New folder',
 
-        'AdvancedSearchType' => 'Type of search',
-        'AdvancedSearchTypeAnd' => 'Items matching all criteria',
-        'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
-        'AdvancedSearchCriteria' => 'Criteria',
-        'AdvancedSearchAnyField' => 'Any field',
-        'AdvancedSearchSaveTitle' => 'Save search',
-        'AdvancedSearchSaveName' => 'Name',
-        'AdvancedSearchSaveOverwrite' => 'A saved search already exists with that name. Please use a different one.',
-        'AdvancedSearchUseCase' => 'Case sensitive',
-        'AdvancedSearchIgnoreDiacritics' => 'Ignore accents and other diacritics',
-
+#Bug report
         'BugReportSubject' => 'Bug report generated from GCstar',
         'BugReportVersion' => 'Version',
         'BugReportPlatform' => 'Operating system',
         'BugReportMessage' => 'Error message',
         'BugReportInformation' => 'Additional information',
+
+#Not used yet
+        'GenresTitle' => 'Genre Conversion',
+        'GenresCategoryName' => 'Genre to use',
+        'GenresCategoryMembers' => 'Genre to replace',
+        'GenresLoad' => 'Load a list',
+        'GenresExport' => 'Save list to a file',
+        'GenresModify' => 'Edit conversion',
     );
 }
 1;

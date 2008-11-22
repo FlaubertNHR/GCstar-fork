@@ -516,6 +516,8 @@ http://le-spektre.org',
                 
         'SearchTooltip' => 'Rechercher dans tous les éléments',
         'SearchTitle' => 'Recherche d\'éléments',
+        'SearchNoField' => 'Aucun champ n\'a été sélectionné pour la fenêtre de recherche.
+Ils peuvent être ajoutés dans l\'onglet Filtres des réglages de la collection.',
         
         'QueryReplaceField' => 'Champs à modifier',
         'QueryReplaceOld' => 'Valeur actuelle',

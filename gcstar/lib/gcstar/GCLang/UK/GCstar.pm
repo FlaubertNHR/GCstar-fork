@@ -518,6 +518,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Шукати всі записи',
         'SearchTitle' => 'Пошук запису',
+        'SearchNoField' => 'No field have been selected for the search box.
+Add some of them in the Filters tab of the collection settings.',
 
         'QueryReplaceField' => 'Поля для заміни',
         'QueryReplaceOld' => 'Поточне значення',

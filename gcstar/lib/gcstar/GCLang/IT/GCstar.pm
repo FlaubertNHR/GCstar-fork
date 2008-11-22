@@ -522,6 +522,8 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
 
         'SearchTooltip' => 'Cerca nella collezione',
         'SearchTitle' => 'Cerca',
+        'SearchNoField' => 'No field have been selected for the search box.
+Add some of them in the Filters tab of the collection settings.',
         
         'QueryReplaceField' => 'Campo da sostituire',
         'QueryReplaceOld' => 'Nome corrente',

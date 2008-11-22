@@ -517,6 +517,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Search all items',
         'SearchTitle' => 'Item Search',
+        'SearchNoField' => 'No field have been selected for the search box.
+Add some of them in the Filters tab of the collection settings.',
 
         'QueryReplaceField' => 'Field to replace',
         'QueryReplaceOld' => 'Current value',

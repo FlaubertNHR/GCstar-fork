@@ -521,6 +521,8 @@ http://le-spektre.org\'a aittir.',
 
         'SearchTooltip' => 'Detaylı arama için tıklayınız',
         'SearchTitle' => 'Film Arama',
+        'SearchNoField' => 'No field have been selected for the search box.
+Add some of them in the Filters tab of the collection settings.',
 
         'QueryReplaceField' => 'Değiştirilecek alan',
         'QueryReplaceOld' => 'Şimdiki değer',

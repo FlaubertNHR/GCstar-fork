@@ -434,6 +434,8 @@ use Gtk2;
         $self->initValues;
         $self->SUPER::show();
         $self->show_all;
+        $self->activateOkButton($self->{notEmpty});
+        $self->activateExtraButton($self->{notEmpty});
         $self->{search} = undef;
         my $ended = 0;
         while (!$ended)
@@ -538,8 +540,17 @@ use Gtk2;
         my @filtersTotal = @{$model->{filters}};
 
         my $row = 0;
-        return if ($#filtersTotal + (2 * $#filtersGroup)) <= 0;
-        $self->{layoutTable}->resize($#filtersTotal + (2 * $#filtersGroup), 3);
+        my $nbLines = @filtersTotal + (2 * @filtersGroup);
+        if ($nbLines <= 0)
+        {
+            $self->{notEmpty} = 0;
+            $self->{layoutTable}->resize(1, 1);
+            my $label = new GCLabel($self->{parent}->{lang}->{SearchNoField});
+            $self->{layoutTable}->attach($label, 0, 1, 0, 1, 'expand', 'expand', $GCUtils::margin, $GCUtils::margin);
+            return;
+        }
+        $self->{notEmpty} = 1;
+        $self->{layoutTable}->resize($nbLines, 3);
 
         $self->{fields} = [];
         foreach my $group(@filtersGroup)

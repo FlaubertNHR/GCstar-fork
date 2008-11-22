@@ -514,6 +514,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Sök alla artiklar',
         'SearchTitle' => 'Artikelsökning',
+        'SearchNoField' => 'No field have been selected for the search box.
+Add some of them in the Filters tab of the collection settings.',
 
         'QueryReplaceField' => 'Fält att ersätta',
         'QueryReplaceOld' => 'Aktuellt värde',

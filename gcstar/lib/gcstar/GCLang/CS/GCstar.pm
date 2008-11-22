@@ -515,6 +515,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Prohledává celý seznam',
         'SearchTitle' => 'Hledání',
+        'SearchNoField' => 'No field have been selected for the search box.
+Add some of them in the Filters tab of the collection settings.',
 
         'QueryReplaceField' => 'Nahradit v poli',
         'QueryReplaceOld' => 'Současné jméno',

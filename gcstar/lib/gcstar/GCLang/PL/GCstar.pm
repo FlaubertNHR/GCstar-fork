@@ -516,6 +516,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Szukaj we wszystkich pozycjach',
         'SearchTitle' => 'Wyszukiwanie',
+        'SearchNoField' => 'No field have been selected for the search box.
+Add some of them in the Filters tab of the collection settings.',
 
         'QueryReplaceField' => 'Zamień w polu:',
         'QueryReplaceOld' => 'Znajdź',
