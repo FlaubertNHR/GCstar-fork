@@ -61,9 +61,11 @@ use strict;
 
     sub initModel
     {
-        my ($self, $model) = @_;
+        #if $modelChanged is set, that means we updated the currently used model
+        # and not that we changed the model 
+        my ($self, $model, $modelUpdated) = @_;
         $self->{model} = $model;
-        $self->{parent}->notifyModelChange;
+        $self->{parent}->notifyModelChange($modelUpdated);
     }
 
     sub setPanel

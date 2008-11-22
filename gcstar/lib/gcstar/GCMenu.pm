@@ -1221,7 +1221,7 @@ use strict;
                     $self->{controls}->{layoutOption}->signal_connect('changed' => sub {
                         return if $self->{blocked};
                         $self->{model}->{preferences}->layout($self->{controls}->{layoutOption}->getValue);
-                        $self->{parent}->changePanel;
+                        $self->{parent}->changePanel(0, 0);
                     });
                     my $layoutBox = new Gtk2::VBox(0,0);
                     $layoutBox->set_border_width(0);

@@ -1429,7 +1429,9 @@ use strict;
     sub getValues
     {
         my ($self, $field) = @_;
-        return $self->{$field}->getValues;
+        return $self->{$field}->getValues
+            if exists $self->{$field};
+        return [];
     }
     
     sub AUTOLOAD

@@ -1751,7 +1751,7 @@ use Gtk2;
             || ($self->{options}->transform != $transform);
 
         # Need to reload the panel if the layout or style has changed
-        $self->changePanel
+        $self->changePanel(0,0)
             if ($self->{model}->{preferences}->layout ne $layout)
             || ($self->{options}->panelStyle ne $panelStyle)
             || ($self->{options}->useStars ne $useStars);
@@ -1893,15 +1893,14 @@ use Gtk2;
 
     sub notifyModelChange
     {
-        my $self = shift;
-
+        my ($self, $modelUpdated) = @_;
         #We deactivate some updates
         my $previousInitializing = $self->{initializing};
         $self->{initializing} = 1;
         $self->checkDefaultImage;
         $self->setItemsList(1, 1);
         $self->getDialog('DisplayOptions')->createContent($self->{model});
-        $self->changePanel(1);
+        $self->changePanel(1, $modelUpdated);
         if (%{$self->{panel}})
         {
             $self->{panel}->createContent($self->{model});
@@ -1985,7 +1984,7 @@ use Gtk2;
                 $self->{model}->updateAddedFields($dialog->{fields}, $dialog->getGroups);
             }
             #$self->notifyModelChange;
-            $self->{items}->initModel($self->{model});
+            $self->{items}->initModel($self->{model}, 1);
             $self->reloadList;
         }
     }
@@ -3076,20 +3075,23 @@ use Gtk2;
 
     sub changePanel
     {
-        my ($self, $modelChanged) = @_;
+        # $modelChanged means there was any change in the model and not that we are just
+        # changing the panel because the layout was changed in preferences
+        # $modelUpdated means the model is the same, but some fields were added/removed
+        my ($self, $modelChanged, $modelUpdated) = @_;
 
         #Save previous histories
         my %savedHistories;
         if ($self->{panel})
         {
-            if (!$modelChanged)
+            # If there was no change or just an update, we save the history
+            if ((!$modelChanged) || $modelUpdated)
             {
                 foreach(@{$self->{model}->{fieldsHistory}})
                 {
                     $savedHistories{$_} = $self->{panel}->getValues($_);
                 }
-            
-                $self->{items}->updateCurrent;
+                $self->{items}->updateCurrent if !$modelUpdated;
             }
             $self->{scrollPanelItem}->remove($self->{scrollPanelItem}->get_child);
             $self->{panel}->destroy;
