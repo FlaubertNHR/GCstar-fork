@@ -46,6 +46,7 @@
         Language => 'Γλώσσα',
         Genre => 'Κατηγορία',
         Serie => 'Σειρά',
+        Rank => 'Rank',
         Bookdescription => 'Περιγραφή',
         Pages => 'Σελίδες',
         Read => 'Διαβασμένο',

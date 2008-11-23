@@ -44,6 +44,7 @@
         Language => 'Язык',
         Genre => 'Жанр',
         Serie => 'Коллеция',
+        Rank => 'Ранг',
         Bookdescription => 'Описание',
         Pages => 'Страниц',
         Read => 'Прочтено?',

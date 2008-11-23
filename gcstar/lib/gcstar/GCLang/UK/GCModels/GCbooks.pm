@@ -44,6 +44,7 @@
         Language => 'Мова',
         Genre => 'Жанр',
         Serie => 'Серія',
+        Rank => 'Розряд',
         Bookdescription => 'Опис',
         Pages => 'Сторінок',
         Read => 'Прочитана',

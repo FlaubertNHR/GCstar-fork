@@ -44,6 +44,7 @@
         Language => 'Sprache',
         Genre => 'Genre',
         Serie => 'Sammlung',
+        Rank => 'Teil/Folge',
         Bookdescription => 'Beschreibung',
         Pages => 'Seiten',
         Read => 'Gelesen',

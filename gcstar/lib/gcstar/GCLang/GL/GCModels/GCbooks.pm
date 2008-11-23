@@ -46,6 +46,7 @@
         Language => 'Lingua',
         Genre => 'Xénero',
         Serie => 'Serie',
+        Rank => 'Puntuación',
         Bookdescription => 'Descripción',
         Pages => 'Páxinas',
         Read => 'Lido',

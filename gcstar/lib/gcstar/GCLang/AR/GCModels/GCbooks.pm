@@ -44,6 +44,7 @@
         Language => 'اللغة',
         Genre => 'النوع',
         Serie => 'سلسلة',
+        Rank => 'الرتبة',
         Bookdescription => 'الوصف',
         Pages => 'صفحات',
         Read => 'قُرء',

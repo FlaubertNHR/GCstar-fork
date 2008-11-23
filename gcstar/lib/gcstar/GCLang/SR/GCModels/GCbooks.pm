@@ -44,6 +44,7 @@
         Language => 'Language',
         Genre => 'Genre',
         Serie => 'Kolekcija',
+        Rank => 'Ocena',
         Bookdescription => 'Description',
         Pages => 'Pages',
         Read => 'Read',

@@ -44,6 +44,7 @@
         Language => 'Bahasa',
         Genre => 'Genre',
         Serie => 'Seri',
+        Rank => 'Ranking',
         Bookdescription => 'Deskripsi',
         Pages => 'Halaman',
         Read => 'Baca',

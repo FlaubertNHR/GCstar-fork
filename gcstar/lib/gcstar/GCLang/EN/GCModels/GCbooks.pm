@@ -46,6 +46,7 @@
         Language => 'Language',
         Genre => 'Genre',
         Serie => 'Series',
+        Rank => 'Rank',
         Bookdescription => 'Description',
         Pages => 'Pages',
         Read => 'Read',

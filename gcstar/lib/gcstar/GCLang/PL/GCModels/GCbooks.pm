@@ -49,6 +49,7 @@
         Language => 'Język',
         Genre => 'Gatunek',
         Serie => 'Seria',
+        Rank => 'Ranga',
         Bookdescription => 'Opis',
         Pages => 'Stron',
         Read => 'Przeczytana',

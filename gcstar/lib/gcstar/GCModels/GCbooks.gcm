@@ -63,6 +63,7 @@ name="GCbooks">
 		<field value="publication" group="Main" init="" label="Publication" type="date" imported="true" />
 		<field value="language" group="Main" init="" label="Language" type="history text" imported="true" />
 		<field value="serie" group="Main" init="" label="Serie" type="history text" imported="true" />
+		<field value="rank" group="Main" init="1" label="Rank" type="number" min="0" max="999" imported="true" />
 		<field value="edition" group="Details" init="" label="Edition" type="short text" imported="true" />
 		<field value="format" group="Details" init="" label="Format" type="history text" imported="true" />
 		<field value="genre" group="Main" history="true" init="" label="Genre" type="single list" imported="true" />
@@ -106,18 +107,21 @@ name="GCbooks">
 				<item expand="true" title="General" type="tab" value="main">
 					<item type="line">
 						<item for="cover" height="170" width="130" type="value"/>
-						<item cols="2" rows="5" type="table">
+						<item cols="4" rows="5" type="table" expand="true">
 							<item col="0" for="publication" row="0" type="label" />
-							<item col="1" colspan="1" expand="true" for="publication" row="0" type="value" />
+							<item col="1" colspan="3" expand="true" for="publication" row="0" type="value" />
 							<item col="0" for="publisher" row="1" type="label" />
-							<item col="1" colspan="1" expand="true" for="publisher" row="1" type="value" />
+							<item col="1" colspan="3" expand="true" for="publisher" row="1" type="value" />
 							<item col="0" for="serie" row="2" type="label" />
-							<item col="1" colspan="1" expand="true" for="serie" row="2" type="value" />
+							<item col="1" colspan="1" expand="true" for="serie" row="2" type="value" width="5" />
+							<item col="2" for="rank" row="2" type="label" />
+							<item col="3" colspan="1" expand="true" for="rank" row="2" type="value" />
 							<item col="0" for="language" row="3" type="label" />
-							<item col="1" colspan="1" expand="true" for="language" row="3" type="value" />
+							<item col="1" colspan="3" expand="true" for="language" row="3" type="value" />
 							<item col="0" for="pages" row="4" type="label" />
-							<item col="1" colspan="1" expand="true" for="pages" row="4" type="value" />
+							<item col="1" colspan="3" expand="true" for="pages" row="4" type="value" />
 						 </item>
+						<item type="line" width="0"/>
 					</item>
 					<item type="expander" title="Authors" collapsed="%authors%" row="0" col="0" colspan="4">
 						<item type="value" for="authors"/>
