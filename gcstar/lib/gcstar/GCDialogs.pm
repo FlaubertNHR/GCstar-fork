@@ -283,6 +283,18 @@ $hasAboutDialog = 0 if $@;
         $self->SUPER::show();
         $self->show_all;
         $self->set_position('center-always');
+        $self->{scrollArea}->signal_connect('size-allocate' => sub {
+            return if !$self->{scrollArea};
+            my ($width, $height) = $self->get_size;
+            return if ($width == $self->{width}) && ($height == $self->{height});
+            my $allocation = $self->{scrollArea}->allocation;
+            return if $allocation->height < 10;
+            $self->{image}->parent->set_size_request(-1, -1);
+            $self->set_position('center');
+            my $pixbuf = GCUtils::scaleMaxPixbuf($self->{originalPixbuf}, $allocation->width, $allocation->height);
+            $self->{image}->set_from_pixbuf($pixbuf);
+            ($self->{width}, $self->{height}) = ($width, $height);
+        });
         my $code = $self->run;
         $self->hide;
     }
@@ -302,8 +314,20 @@ $hasAboutDialog = 0 if $@;
 
         if (-f $file)
         {
-            my $image = Gtk2::Image->new_from_file($file);
-            $self->vbox->pack_start($image,0,0,0);
+            $self->{image} = Gtk2::Image->new;
+            $self->{originalPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($file);            
+            $self->{image}->set_from_pixbuf($self->{originalPixbuf});
+            $self->{image}->set_size_request(0,0);
+            $self->{scrollArea} = new Gtk2::ScrolledWindow;
+            $self->{scrollArea}->set_policy ('automatic', 'automatic');
+            $self->{scrollArea}->set_shadow_type('none');
+            $self->{scrollArea}->add_with_viewport($self->{image});
+            $self->vbox->pack_start($self->{scrollArea},1,1,0);
+            my ($screenWidth, $screenHeight) = ($self->get_screen->get_width, $self->get_screen->get_height);
+            my ($pixWidth, $pixHeight) = ($self->{originalPixbuf}->get_width, $self->{originalPixbuf}->get_height);
+            $pixWidth = $screenWidth - 30 if $pixWidth > ($screenWidth - 30);
+            $pixHeight = $screenHeight - 100 if $pixHeight > ($screenHeight - 100);
+            $self->{image}->parent->set_size_request($pixWidth, $pixHeight);
         }
         else
         {
