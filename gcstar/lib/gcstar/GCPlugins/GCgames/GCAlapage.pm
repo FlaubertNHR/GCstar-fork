@@ -40,7 +40,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         if ($self->{parsingList})
         {
-            if (($tagname eq 'div') && ($attr->{class} eq 'pdt_detail_XL_Bigger'))
+            if (($tagname eq 'div') && ($attr->{class} eq 'infos_produit'))
             {
                 $self->{isGame} = 1 ;
                 $self->{isUrl} = 1 ;
@@ -56,7 +56,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $attr->{title};
                 $self->{isUrl} = 0 ;
             }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_consoles") >= 0) && ($attr->{class} eq 'blacktxtbold') && ($self->{isGame}))
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_consoles") >= 0) && ($self->{isGame}))
             {
                 $self->{isPlatform} = 1 ;
             }
@@ -67,31 +67,41 @@ use GCPlugins::GCgames::GCgamesCommon;
         else
         {
 
-            if (($tagname eq 'h2') && ($attr->{class} eq 'big_black_title'))
+            if ($tagname eq 'h2')
             {
                 $self->{isName} = 1 ;
+            }
+            elsif (($tagname eq 'tpfcommentaire') && ($self->{isDescription} eq 1))
+            {
+                $self->{isDescription} = 2 ;
             }
             elsif ($self->{isDate} eq 1)
             {
                 $self->{isDate} = 2 ;
             }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_consoles") >= 0) && ($attr->{class} eq 'greytxt') )
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_consoles") >= 0))
             {
                 $self->{isPlatform} = 1 ;
             }
-            elsif (($tagname eq 'a') && ($attr->{class} eq 'greytxt thickbox') && ($self->{curInfo}->{boxpic} eq ''))
+            elsif (($tagname eq 'a') && ($attr->{class} eq 'thickbox tooltip') && ($self->{curInfo}->{boxpic} eq ''))
             {
                    my $html = $self->loadPage( "http://www.alapage.com" . $attr->{href} );
                    my $found = index($html,"\"laplusgrande\"");
                    if ( $found >= 0 )
                    {
+                      my $found2 = index($html,"&m=v");
                       $html = substr($html, $found +length('"laplusgrande"'),length($html)- $found -length('"laplusgrande"'));
 
                          my @array = split(/"/,$html);
                          $self->{curInfo}->{boxpic} = "http://www.alapage.com" . $array[1];
+                         if ( $found2 >= 0 )
+                         {
+                            $self->{curInfo}->{backpic} = $self->{curInfo}->{boxpic};
+                            $self->{curInfo}->{backpic} =~ s|&m=r|&m=v|gi;
+                         }
                    }
             }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_hierarchie") >= 0) && ($attr->{class} eq 'greytxt'))
+            elsif (($tagname eq 'a') && ( index($attr->{href},"mot_hierarchie") >= 0))
             {
                 $self->{isGenre} = 1 ;
             }
@@ -103,7 +113,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isDate} = 1 ;
             }
-            elsif (($tagname eq 'div') && ($attr->{class} eq 'blocWithMargin'))
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'edito FP_commentaire'))
             {
                 $self->{isDescription} = 1 ;
             }
@@ -213,7 +223,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{released} = $origtext;
                 $self->{isDate} = 0 ;
             }
-            elsif ($self->{isDescription})
+            elsif ($self->{isDescription} eq 2)
             {
                 $self->{curInfo}->{description} .= $origtext;
                 $self->{isDescription} = 0 ;
@@ -279,7 +289,9 @@ use GCPlugins::GCgames::GCgamesCommon;
                $html = substr($html, 0, $found);
             }
             $html =~ s/> ISBN : </><tpfisbn><\/tpfisbn></gi;
-            $html =~ s/>Date de Parution : </><tpfdateparution><\/tpfdateparution></gi;
+            $html =~ s/>Date de Parution : <\//><tpfdateparution><\/tpfdateparution></gi;
+            $html =~ s/>Date de parution :<\//><tpfdateparution><\/tpfdateparution></gi;
+            $html =~ s|</h3>|</h3><tpfcommentaire>|gi;
             $html =~ s|<li>|\n* |gi;
             $html =~ s|<br>|\n|gi;
             $html =~ s|<br />|\n|gi;
@@ -294,7 +306,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             $html =~ s|\x{92}|'|gi;
             $html =~ s|&#146;|'|gi;
             $html =~ s|&#149;|*|gi;
+            $html =~ s|&#156;|oe|gi;
             $html =~ s|&#133;|...|gi;
+            $html =~ s|\x{85}|...|gi;
             $html =~ s|\x{8C}|OE|gi;
             $html =~ s|\x{9C}|oe|gi;
         }
