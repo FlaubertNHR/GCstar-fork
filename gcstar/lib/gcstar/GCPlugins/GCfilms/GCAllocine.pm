@@ -268,6 +268,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideDirector} = 1;
                 }
+                elsif ( $origtext =~ /^Saga /)
+                {
+                    $origtext =~ s/Saga //;
+                    $self->{curInfo}->{serie}=$origtext;
+                }
            }
         }
     }
