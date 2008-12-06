@@ -73,6 +73,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isGame} = 0 ;
             }
+            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'usedPrice') )
+            {
+                $self->{isGame} = 0 ;
+            }
             elsif ( ($tagname eq 'input') && ($attr->{name} eq 'sdp-sai-asin') )
             {
                 $self->{isCodeEAN} = 1 ;
@@ -103,7 +107,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 foreach $element (@genre)
                 {
                    $element =~ s/^\s+//;
-                   if ( !($element =~ m/console/i) && !($element =~ m/cartouche/i))
+                   if ( !($element =~ m/console/i) && !($element =~ m/cartouche/i) && !($element =~ m/video games/i) && !($element =~ /([0-9])/))
                    {
                       $self->{curInfo}->{genre} .= $element;
                       $self->{curInfo}->{genre} .= ",";
