@@ -2141,31 +2141,34 @@ use Gtk2;
 
             if ($file && ($format ne 'url'))
             {
-                my $dialog;
-                while (! -e $file)
+                if ($file !~ /^(http|ftp)/)
                 {
-                    if (!$dialog)
+                    my $dialog;
+                    while (! -e $file)
                     {
-                        $dialog = Gtk2::MessageDialog->new($self,
-                            [qw/modal destroy-with-parent/],
-                            'warning',
-                            'none',
-                            $self->{lang}->{PlayFileNotFound}."\n\n".$file);
-                        my $cancelButton = Gtk2::Button->new_from_stock('gtk-cancel');
-                        $dialog->add_action_widget($cancelButton, 'cancel');
-                        my $retryButton = Gtk2::Button->new($self->{lang}->{PlayRetry});
-                        $retryButton->can_default(1);
-                        $dialog->add_action_widget($retryButton, 'yes');
-                        $cancelButton->show_all;
-                        $retryButton->show_all;
-                        $dialog->set_default_response('yes');
-                        $dialog->set_position('center-on-parent');
+                        if (!$dialog)
+                        {
+                            $dialog = Gtk2::MessageDialog->new($self,
+                                [qw/modal destroy-with-parent/],
+                                'warning',
+                                'none',
+                                $self->{lang}->{PlayFileNotFound}."\n\n".$file);
+                            my $cancelButton = Gtk2::Button->new_from_stock('gtk-cancel');
+                            $dialog->add_action_widget($cancelButton, 'cancel');
+                            my $retryButton = Gtk2::Button->new($self->{lang}->{PlayRetry});
+                            $retryButton->can_default(1);
+                            $dialog->add_action_widget($retryButton, 'yes');
+                            $cancelButton->show_all;
+                            $retryButton->show_all;
+                            $dialog->set_default_response('yes');
+                            $dialog->set_position('center-on-parent');
+                        }
+                        my $response = $dialog->run;
+                        last if $response eq 'cancel';
                     }
-                    my $response = $dialog->run;
-                    last if $response eq 'cancel';
+                    $dialog->destroy if $dialog;
+                    return if ! -e $file;
                 }
-                $dialog->destroy if $dialog;
-                return if ! -e $file;
             }
 
             if ($^O =~ /win32/i)
@@ -2191,6 +2194,7 @@ use Gtk2;
         }
         else
         {
+            print "Launching $command\n";
             system "$command &";
         }
         if ($ENV{GCS_SET_FAVOURITE_AFTER_PLAY})
