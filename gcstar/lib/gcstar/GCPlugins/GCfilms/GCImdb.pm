@@ -57,9 +57,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 my $url = $attr->{href};
                 if (($url =~ /^\/title\//)
-                 && (!$attr->{onclick})
+                 #&& (!$attr->{onclick})
                  && (!$self->{alreadyListed}->{$url}))
                 {
+                    print "Match $url\n";
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
                     $self->{itemIdx}++;
@@ -88,7 +89,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                       )
                    ))
                 {
-                    $self->{curInfo}->{image} = $attr->{src} if ! $self->{curInfo}->{image};
+                    if (! $self->{curInfo}->{image})
+                    {
+                        $self->{curInfo}->{image} = $attr->{src};
+                        $self->{curInfo}->{image} =~ s/SX[0-9]*_SY[0-9]*/SX1000_SY1000/
+                            if ($self->{bigPics});
+                    }
                 }
             }
             elsif ($tagname eq "a")
@@ -136,7 +142,19 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		my ($self, $tagname) = @_;
 		
 		$self->{inside}->{$tagname}--;
-
+        if ($self->{parsingList})
+        {
+            if ($self->{isMovie} && ($tagname eq 'a'))
+            {
+                $self->{isMovie} = 0;
+                my $url = $self->{itemsList}[$self->{itemIdx}]->{url};
+                if (!$self->{itemsList}[$self->{itemIdx}]->{title})
+                {
+                    $self->{alreadyListed}->{$url} = 0;
+                    $self->{itemIdx}--;
+                }
+            }
+        }
     }
 
     sub text
@@ -162,6 +180,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             if ($self->{isMovie})
             {
+                print "Storing $origtext\n";
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
