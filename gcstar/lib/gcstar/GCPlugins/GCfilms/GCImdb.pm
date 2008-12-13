@@ -60,7 +60,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                  #&& (!$attr->{onclick})
                  && (!$self->{alreadyListed}->{$url}))
                 {
-                    print "Match $url\n";
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
                     $self->{itemIdx}++;
@@ -180,7 +179,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             if ($self->{isMovie})
             {
-                print "Storing $origtext\n";
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isMovie} = 0;
                 $self->{isInfo} = 1;
