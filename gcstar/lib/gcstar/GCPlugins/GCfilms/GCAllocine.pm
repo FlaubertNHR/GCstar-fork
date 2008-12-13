@@ -74,7 +74,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq "img")
             {
                 my $src = $attr->{src};
-                if (!$self->{curInfo}->{image})
+                if($self->{insidePressRating} == 1 && $attr->{class}=~/etoile_(\d)/){
+                    $self->{curInfo}->{ratingpress}=2+2*$1;
+                    $self->{insidePressRating} = 0;
+                }
+                elsif (!$self->{curInfo}->{image})
                 {
                     if ($src =~ /\/nmedia\//)
                     {
@@ -267,6 +271,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif ( $origtext =~ /^Réalisé par/ )
                 {
                     $self->{insideDirector} = 1;
+                }
+                elsif ( $origtext =~ /^Presse$/ )
+                {
+                   $self->{insidePressRating} = 1;
                 }
                 elsif ( $origtext =~ /^Saga /)
                 {

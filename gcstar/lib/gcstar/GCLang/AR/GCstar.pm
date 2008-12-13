@@ -464,6 +464,7 @@ mbnoimi@gmail.com',
         'PanelUnknown' => 'غير معروف',
         'PanelAdded' => 'إضافة التاريخ',
         'PanelRating' => 'تقييم',
+        'PanelPressRating' => 'Press Rating',
         'PanelLocation' => 'المكان',
 
         'PanelLending' => 'إعارة',

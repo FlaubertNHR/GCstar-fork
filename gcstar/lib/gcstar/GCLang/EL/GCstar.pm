@@ -447,6 +447,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Άγνωστος',
         'PanelAdded' => 'Ημερομηνία προσθήκης',
         'PanelRating' => 'Βαθμολογία',
+        'PanelPressRating' => 'Press Rating',
         'PanelLocation' => 'Τοποθεσία',
 
         'PanelLending' => 'Δανεισμοί',

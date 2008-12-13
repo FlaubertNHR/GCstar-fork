@@ -446,6 +446,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Nieznany',
         'PanelAdded' => 'Dodano',
         'PanelRating' => 'Ocena',
+        'PanelPressRating' => 'Press Rating',
         'PanelLocation' => 'Lokalizacja',
 
         'PanelLending' => 'Pożyczanie',

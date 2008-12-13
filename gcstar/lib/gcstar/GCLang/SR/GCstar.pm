@@ -443,6 +443,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Nepoznat',
         'PanelAdded' => 'Add date',
         'PanelRating' => 'Ocena',
+        'PanelPressRating' => 'Press Rating',
         'PanelLocation' => 'Lokacija',
 
         'PanelLending' => 'Pozajmljivanje',

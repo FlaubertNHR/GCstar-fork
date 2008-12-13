@@ -448,6 +448,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Невідомий',
         'PanelAdded' => 'Дата додавання',
         'PanelRating' => 'Оцінка',
+        'PanelPressRating' => 'Press Rating',
         'PanelLocation' => 'Місце',
 
         'PanelLending' => 'Позичка',

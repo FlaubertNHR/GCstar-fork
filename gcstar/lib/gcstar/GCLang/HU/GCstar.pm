@@ -447,6 +447,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Ismeretlen',
         'PanelAdded' => 'Dátum hozzáadása',
         'PanelRating' => 'Értékelés',
+        'PanelPressRating' => 'Press Rating',
         'PanelLocation' => 'Hely',
 
         'PanelLending' => 'Kölcsönzés',

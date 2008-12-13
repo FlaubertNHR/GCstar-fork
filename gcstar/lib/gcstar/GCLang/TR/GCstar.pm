@@ -451,6 +451,7 @@ http://le-spektre.org\'a aittir.',
         'PanelUnknown' => 'Bilinmiyor',
         'PanelAdded' => 'Add date',
         'PanelRating' => 'Puan',
+        'PanelPressRating' => 'Press Rating',
         'PanelLocation' => 'Yer',
 
         'PanelLending' => 'Ödünç',

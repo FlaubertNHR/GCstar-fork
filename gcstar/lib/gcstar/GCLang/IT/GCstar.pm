@@ -452,6 +452,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'PanelUnknown' => 'Sconosciuta',
         'PanelAdded' => 'Aggiungi data',
         'PanelRating' => 'Valutazione',
+        'PanelPressRating' => 'Press Rating',
         'PanelLocation' => 'Luogo',
         
         'PanelLending' => 'Prestiti',

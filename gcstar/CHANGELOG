@@ -1,3 +1,22 @@
+1.5.0
+
+	* User interface changes
+		- Pictures are resized if needed when displayed in a window.
+
+	* Default collections changes
+		- Rank in series added to books collections
+		- Press rating added to movies collections
+
+	* Bugs fixed
+		- Histories were lost when edition the collection model.
+		- Issues fixed with grouping when there are some spaces in lists.
+		- Default size for history of opened files is 5 instead of 1.
+		- Item window was shown after closing a picture window.
+		- Fixed issues with suffixes in plugin to import from a folder. Patch
+		  from bubblegum.
+
+-------------------------------------------------------------------
+
 1.4.3
 
 	* New translations

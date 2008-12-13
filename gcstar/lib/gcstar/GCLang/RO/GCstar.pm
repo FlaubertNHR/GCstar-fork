@@ -446,6 +446,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Necunoscut',
         'PanelAdded' => 'Adaugă dată',
         'PanelRating' => 'Evaluare',
+        'PanelPressRating' => 'Press Rating',
         'PanelLocation' => 'Locaţie',
 
         'PanelLending' => 'Împrumuturi',

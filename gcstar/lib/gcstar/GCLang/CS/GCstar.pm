@@ -445,6 +445,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Neznámý',
         'PanelAdded' => 'Přidáno',
         'PanelRating' => 'Hodnocení',
+        'PanelPressRating' => 'Press Rating',
         'PanelLocation' => 'Umístění',
 
         'PanelLending' => 'Zápůjčky',

@@ -442,6 +442,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Onbekend',
         'PanelAdded' => 'Toegevoegd op',
         'PanelRating' => 'Waardering',
+        'PanelPressRating' => 'Press Rating',
         'PanelLocation' => 'Locatie',
 
         'PanelLending' => 'Uitgeleend',
