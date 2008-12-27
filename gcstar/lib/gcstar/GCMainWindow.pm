@@ -2194,7 +2194,6 @@ use Gtk2;
         }
         else
         {
-            print "Launching $command\n";
             system "$command &";
         }
         if ($ENV{GCS_SET_FAVOURITE_AFTER_PLAY})
