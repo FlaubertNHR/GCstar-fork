@@ -1269,6 +1269,8 @@ use Gtk2;
     {
         my ($self, $self2, $value) = @_;
         $self = $self2 if ($self2 ne 'all') && ($self2 ne 'displayed');
+        $self->{items}->updateCurrent;
+        $self->{items}->displayCurrent;
         my $type = 'all';
         $type = $value if ($self != $self2);
 
