@@ -2,7 +2,7 @@ package GCPlugins::GCfilms::GCNasheKino;
 
 ###################################################
 #
-#  Copyright 2005-2007 zserghei
+#  Copyright 2005-2009 zserghei
 #
 #  This file is part of GCstar.
 #

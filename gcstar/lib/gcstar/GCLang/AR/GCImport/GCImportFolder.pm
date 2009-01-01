@@ -4,7 +4,7 @@
     use utf8;
 ###################################################
 #
-#  Copyright 2005-2007 Tian
+#  Copyright 2005-2009 Tian
 #
 #  This file is part of GCstar.
 #
@@ -31,11 +31,11 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => 'ÇáãÌáÏ',
-        'Recursive' => 'ÅÓÊÚÑÇÖ ÇáãÌáÏÇÊ ÇáÝÑÚíÉ',
-        'Suffixes' => 'áæÇÍÞ ÇáãáÝÇÊ',
-        'SuffixesTooltip' => 'ÞÇÆãÉ áæÇÍÞ ÇáãáÝÇÊ',
-        'Remove' => 'ÓíÊã ÅÒÇáÊåã ãä ÇáÃÓãÇÁ',
+        'Name' => 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½',
+        'Recursive' => 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½',
+        'Suffixes' => 'ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½',
+        'SuffixesTooltip' => 'ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½',
+        'Remove' => 'ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½',
         'RemoveTooltip' => 'A comma-seperated list of words that should be removed from file names to create the fetched names',
      );
 

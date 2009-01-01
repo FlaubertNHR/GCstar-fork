@@ -2,7 +2,7 @@ package GCMainWindow;
 
 ###################################################
 #
-#  Copyright 2005-2007 Tian
+#  Copyright 2005-2009 Tian
 #
 #  This file is part of GCstar.
 #
@@ -38,7 +38,6 @@ use Gtk2;
 
     # Internal modules
     use GCDialogs;
-    use GCItemsLists;
     use GCPlugins;
     use GCModel;
     use GCGraphicComponents;
@@ -57,6 +56,10 @@ use Gtk2;
     use GCData;
     use GCMail;
     use GCBookmarks;
+
+    use GCItemsLists::GCTextLists;
+    use GCItemsLists::GCImageLists;
+
     #use GCGenres;
 
     # Pragmas

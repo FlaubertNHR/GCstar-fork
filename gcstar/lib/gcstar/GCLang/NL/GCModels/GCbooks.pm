@@ -4,7 +4,7 @@
     use utf8;
 ###################################################
 #
-#  Auteursrecht 2005-2007 Tian
+#  Auteursrecht 2005-2009 Tian
 #
 #  Dit bestand is onderdeel van GCstar.
 #

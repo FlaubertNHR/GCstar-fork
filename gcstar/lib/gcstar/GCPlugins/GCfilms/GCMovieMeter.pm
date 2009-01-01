@@ -2,7 +2,7 @@ package GCPlugins::GCfilms::GCMovieMeter;
 
 ###################################################
 #
-#  Copyright 2005-2007 Tian
+#  Copyright 2005-2009 Tian
 #  Copyright 2007 Petr Gajdusek (Pajdus) <gajdusek.petr@centrum.cz>
 #  Copyright 2007 Mattias de Hollander (MaTiZ) <mdehollander@gmail.com>
 #

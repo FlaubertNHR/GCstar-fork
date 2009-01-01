@@ -3,7 +3,7 @@ package GCPlugins::GCfilms::GCDVDSpot;
 ###################################################
 #
 #  Copyright 2007 Marc Deslauriers <marcdeslauriers@videotron.ca>
-#  Copyright 2005-2007 Tian
+#  Copyright 2005-2009 Tian
 #
 #  This file is part of GCstar.
 #
