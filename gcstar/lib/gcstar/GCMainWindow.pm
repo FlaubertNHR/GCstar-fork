@@ -2585,7 +2585,6 @@ use Gtk2;
         $self->{context}->{menuDisplayType}->get_active->set_active(1);
         $self->{ignoreContextActivation} = 0;
         #Assign context menu to items list that will be in charge of displaying it.
-        $self->{itemsView}->{context} = $self->{context};
 
         if (!$init)
         {

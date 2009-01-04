@@ -302,7 +302,7 @@ use locale;
         $self->{list}->signal_connect('button_press_event' => sub {
            my ($widget, $event) = @_;
            return 0 if $event->button ne 3;
-            $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
             return 0;
         });
 
@@ -865,7 +865,7 @@ use locale;
         $self->{list}->signal_connect('button_press_event' => sub {
            my ($widget, $event) = @_;
            return 0 if $event->button ne 3;
-            $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
             return 0;
         });
 

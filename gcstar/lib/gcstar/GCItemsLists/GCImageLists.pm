@@ -26,7 +26,7 @@ use strict;
 use locale;
 
 {
-    package GCImageList;
+    package GCBaseImageList;
     
     use File::Basename;
     use GCUtils;
@@ -36,10 +36,12 @@ use locale;
     
     sub new
     {
-        my ($proto, $parent, $columns) = @_;
+        my ($proto, $container, $columns) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new;
+        my $self  = $class->SUPER::new(0,0);
         bless ($self, $class);
+        
+        my $parent = $container->{parent};
         
         $self->{withImage} = $parent->{options}->listBgPicture;
         $self->{useOverlays} = ($parent->{options}->useOverlays) && ($parent->{model}->{collection}->{options}->{overlay}->{image});        
@@ -51,6 +53,8 @@ use locale;
         $self->{selectedIndexes} = {};
         $self->{previousSelectedDisplayed} = 0;
         $self->{displayedToItemsArray} = {};
+        $self->{scroll} = $container->{scroll};
+        $self->{searchEntry} = $container->{searchEntry};
         
         $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
         $self->{skin} = $parent->{options}->listImgSkin;
@@ -87,39 +91,39 @@ use locale;
         $self->{vboxHeight} += (30 * $self->{factor}) if $self->{withReflect};
         $self->{pageCount} = int 5 / $self->{factor};
         
-        $self->{scroll} = new Gtk2::ScrolledWindow;
-        $self->{scroll}->set_policy ('automatic', 'automatic');
-        $self->{scroll}->set_shadow_type('none');
+#        $self->{scroll} = new Gtk2::ScrolledWindow;
+#        $self->{scroll}->set_policy ('automatic', 'automatic');
+#        $self->{scroll}->set_shadow_type('none');
         
-        $self->{parent} = $parent;
+        $self->{parent} = $container->{parent};
         
         $self->{sortButton} = Gtk2::Button->new_from_stock('gtk-sort-descending');
-        $self->{searchEntry} = new Gtk2::Entry;
-        $self->{searchEntry}->signal_connect('changed' => sub {
-            return if ! $self->{searchEntry}->get_text;
-            $self->internalSearch;
-        });
-        $self->{searchEntry}->signal_connect('key-press-event' => sub {
-            my ($widget, $event) = @_;
-            Glib::Source->remove($self->{searchTimeOut})
-                if $self->{searchTimeOut};
-            return if ! $self->{searchEntry}->get_text;
-            my $key = Gtk2::Gdk->keyval_name($event->keyval);
-            if ($key eq 'Escape')
-            {
-                $self->hideSearch;
-                return 1;
-            }
-            $self->{searchTimeOut} = Glib::Timeout->add(4000, sub {
-                $self->hideSearch;
-                $self->{searchTimeOut} = 0;
-                return 0;
-            });
-
-            return 0;
-        });
+#        $self->{searchEntry} = new Gtk2::Entry;
+#        $self->{searchEntry}->signal_connect('changed' => sub {
+#            return if ! $self->{searchEntry}->get_text;
+#            $self->internalSearch;
+#        });
+#        $self->{searchEntry}->signal_connect('key-press-event' => sub {
+#            my ($widget, $event) = @_;
+#            Glib::Source->remove($self->{searchTimeOut})
+#                if $self->{searchTimeOut};
+#            return if ! $self->{searchEntry}->get_text;
+#            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+#            if ($key eq 'Escape')
+#            {
+#                $self->hideSearch;
+#                return 1;
+#            }
+#            $self->{searchTimeOut} = Glib::Timeout->add(4000, sub {
+#                $self->hideSearch;
+#                $self->{searchTimeOut} = 0;
+#                return 0;
+#            });
+#
+#            return 0;
+#        });
         
-        $self->{list} = new Gtk2::VBox(0,0);
+        #$self->{list} = new Gtk2::VBox(0,0);
         $self->{tooltips} = Gtk2::Tooltips->new();
         
         $self->{columns} = $columns;
@@ -128,10 +132,10 @@ use locale;
         # Pixbuf for lending icon
         my $lendImageFile = $ENV{GCS_SHARE_DIR}.'/overlays/lend_';
         $lendImageFile .= ($self->{size} < 1) ? 'verysmall'
-                       : ($self->{size} < 2) ? 'small'
-                       : ($self->{size} < 3) ? 'med'
-                       : ($self->{size} < 4) ? 'large'
-                       :                       'xlarge';  
+                        : ($self->{size} < 2) ? 'small'
+                        : ($self->{size} < 3) ? 'med'
+                        : ($self->{size} < 4) ? 'large'
+                        :                       'xlarge';  
         $self->{lendPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($lendImageFile.'.png');
 
         # Pixbuf for favourite icon
@@ -154,17 +158,33 @@ use locale;
             $self->{overlayPaddingBottom} = $parent->{model}->{collection}->{options}->{overlay}->{paddingBottom}; 
         }
 
-        $self->{list}->set_border_width(0);
-        $self->{list}->set_border_width(5) if ! $self->{withImage};
+        $self->set_border_width(0);
+        $self->set_border_width(5) if ! $self->{withImage};
 
-        $self->{scroll}->add_with_viewport($self->{list});
+        #$self->{scroll}->add_with_viewport($self->{list});
 
-        $self->{list}->parent->signal_connect('button_press_event' => sub {
+        $self->signal_connect('button_press_event' => sub {
                 my ($widget, $event) = @_;
-                $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
+                $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
                     if $event->button eq 3;
         });
 
+        #$self->pack_start($self->{sortButton},0,0,0);
+        #$self->pack_start($self->{scroll},1,1,0);
+        #$self->pack_start($self->{searchEntry},0,0,0);
+        
+        $self->can_focus(1);
+        
+#        $self->{sortButton}->signal_connect('clicked' => sub {
+#            $self->setSortOrder(-1);
+#        });
+        
+        return $self;
+    }
+
+    sub initPixmaps
+    {
+        my $self = shift;
         if ($self->{withImage})
         {
             my $bgdir = $ENV{GCS_SHARE_DIR}.'/list_bg/'.$self->{skin};
@@ -187,14 +207,14 @@ use locale;
             {
                 $tmpPixbuf->save($self->{tmpBgPixmap}, 'png');
             }
-            GCUtils::setWidgetPixmap($self->{list}->parent, $self->{tmpBgPixmap});
+            GCUtils::setWidgetPixmap($self->parent, $self->{tmpBgPixmap});
             
             $self->{backgroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{bgPixmap});
             $self->{backgroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{backgroundPixbuf},
                                                                 $self->{vboxWidth},
                                                                 $self->{vboxHeight},
                                                                 1);
-            my @colors = split m/,/, $parent->{options}->listFgColor;
+            my @colors = split m/,/, $self->{parent}->{options}->listFgColor;
             ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
             my $red   = int($colors[0] / 257);
             my $green = int($colors[1] / 257);
@@ -213,38 +233,25 @@ use locale;
         }
         else
         {
-            my @colors = split m/,/, $parent->{options}->listBgColor;
+            my @colors = split m/,/, $self->{parent}->{options}->listBgColor;
             ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
             $self->{inactiveBg} = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
-            @colors = split m/,/, $parent->{options}->listFgColor;
+            @colors = split m/,/, $self->{parent}->{options}->listFgColor;
             ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors;
             $self->{activeBg} = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
 
-            $self->{list}->parent->modify_bg('normal', $self->{inactiveBg});
-            $self->{list}->parent->modify_bg('active', $self->{inactiveBg});
-            $self->{list}->parent->modify_bg('prelight', $self->{inactiveBg});
-            $self->{list}->parent->modify_bg('selected', $self->{inactiveBg});
-            $self->{list}->parent->modify_bg('insensitive', $self->{inactiveBg});
+            $self->parent->modify_bg('normal', $self->{inactiveBg});
+            $self->parent->modify_bg('active', $self->{inactiveBg});
+            $self->parent->modify_bg('prelight', $self->{inactiveBg});
+            $self->parent->modify_bg('selected', $self->{inactiveBg});
+            $self->parent->modify_bg('insensitive', $self->{inactiveBg});
         }
-
-        $self->pack_start($self->{sortButton},0,0,0);
-        $self->pack_start($self->{scroll},1,1,0);
-        $self->pack_start($self->{searchEntry},0,0,0);
-        
-        $self->{list}->can_focus(1);
-        
-        $self->{sortButton}->signal_connect('clicked' => sub {
-            $self->setSortOrder(-1);
-        });
-        
-        return $self;
     }
 
     sub show_all
     {
         my $self = shift;
         $self->SUPER::show_all;
-        $self->{searchEntry}->hide;
     }
 
     sub savePreferences
@@ -296,17 +303,17 @@ use locale;
         $self->{orderSet} = 1;
         $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
                                                : $self->{preferences}->sortOrder;
-        $self->remove($self->{sortButton});
-        $self->{sortButton}->destroy;
-        $self->{sortButton} = Gtk2::Button->new_from_stock($self->{currentOrder} ? 'gtk-sort-descending' : 'gtk-sort-ascending');
-        $self->pack_start($self->{sortButton},0,0,0);
-        $self->reorder_child($self->{sortButton},0);
-        $self->{sortButton}->show_all;
+        #$self->remove($self->{sortButton});
+        #$self->{sortButton}->destroy;
+        #$self->{sortButton} = Gtk2::Button->new_from_stock($self->{currentOrder} ? 'gtk-sort-descending' : 'gtk-sort-ascending');
+        #$self->pack_start($self->{sortButton},0,0,0);
+        #$self->reorder_child($self->{sortButton},0);
+        #$self->{sortButton}->show_all;
         
-        $self->{sortButton}->signal_connect('clicked' => sub {
-            $self->setSortOrder(-1);
-            $self->{initializing} = 0;
-        });
+        #$self->{sortButton}->signal_connect('clicked' => sub {
+        #    $self->setSortOrder(-1);
+        #    $self->{initializing} = 0;
+        #});
 
         if ($self->{itemsArray})
         {
@@ -335,6 +342,7 @@ use locale;
             }
         }
         $self->refresh if ! $self->{initializing};
+        $self->{initializing} = 0;
     }
 
     sub setFilter
@@ -401,7 +409,6 @@ use locale;
     sub refresh
     {
         my ($self, $forceClear, $splash) = @_;
-
         return if $self->{columns} == 0;
 
         # Store current item index
@@ -423,7 +430,7 @@ use locale;
         delete $self->{collectionDir};
         # Determine new current displayed
         $self->{current} = $self->{idxToDisplayed}->{$currentIdx};
-        $self->{list}->show_all;
+        $self->show_all;
     }
 
     sub getNbItems
@@ -467,8 +474,13 @@ use locale;
     sub clearView
     {
         my $self = shift;
-        $self->{scroll}->child->remove($self->{list});
-        my @children = $self->{list}->get_children;
+
+        # TODO : This will be different with many lists
+        my $parent = $self->parent;
+        $self->parent->remove($self)
+            if $parent;
+
+        my @children = $self->get_children;
         foreach (@children)
         {
             my @children2 = $_->get_children;
@@ -476,12 +488,16 @@ use locale;
             {
                 $_->remove($child);
             }
-            $self->{list}->remove($_);
+            $self->remove($_);
+            $_->destroy;
         }
         $self->{rowContainers} = [];
         $self->{enhanceInformation} = [];
         
-        $self->{scroll}->add_with_viewport($self->{list});
+        # TODO : This will be different with many lists
+        $self->{scroll}->add_with_viewport($self)
+            if $parent;
+
         $self->{initializing} = 1;
     }
 
@@ -494,41 +510,24 @@ use locale;
             Glib::Timeout->add(1000,
                                \&enhanceAllPictures,
                                $self);
-            
-            #$self->enhanceAllPictures;
         }
         $self->{initializing} = 0;
-        if ($self->{columns} == 0)
-        {
-            $self->signal_connect('size-allocate' => sub {
-                #return if !$self->{initializing};
-                my $changed = 0;
-                my $width = $self->{scroll}->child->allocation->width - 15;
-                return if $width < 0;
-                if (($self->{scroll}->get_hscrollbar->visible)
-                 || ($width > (($self->{columns} + 1) * $self->{vboxWidth})))
-                {
-                    my $columns = int ($width / $self->{vboxWidth});
-                    if ($columns)
-                    {
-                        return if $columns == $self->{columns};
-                        $self->{columns} = $columns;
-                        my $init = $self->{initializing};
-                        $self->{initializing} = 1;
-                        $self->refresh(1);
-                        $self->enhanceAllPictures;
-                        $self->{parent}->display($self->select(-1, 1))
-                            if !$self->{current};
-                        $self->{initializing} = $init;
-                    }
-                    else
-                    {
-                        $self->{columns} = 1;
-                    }
-                    #$self->{list}->show_all;
-                }
-            });
-        }        
+    }
+    
+    sub setColumnsNumber
+    {
+        my ($self, $columns) = @_;
+        $self->{columns} = $columns;
+        my $init = $self->{initializing};
+        $self->{initializing} = 1;
+        $self->refresh(1);
+        $self->enhanceAllPictures;
+
+        # TODO : This should be done by upper class
+        $self->{parent}->display($self->select(-1, 1))
+            if !$self->{current};
+
+        $self->{initializing} = $init;
     }
 
     sub createPixbuf
@@ -853,7 +852,7 @@ use locale;
     sub enhanceAllPictures
     {
         my $self = shift;
-        $self->{list}->show_all;
+        $self->show_all;
         my $i = 1;
         foreach (@{$self->{enhanceInformation}})
         {
@@ -877,7 +876,6 @@ use locale;
         $eventBox->child->set_from_pixbuf($pixbuf);
         $self->{tooltips}->set_tip($eventBox, $data->[5], '');
 
-        #if ($self->{current} == $data->[4])
         if ($eventBox->{selected})
         {
             $self->clearPrevious;
@@ -1079,7 +1077,7 @@ use locale;
             }
             
             $self->{parent}->displayInWindow if $event->type eq '2button-press';
-            $self->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
+            $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
                 if $event->button eq 3;
             $widget->grab_focus;
         });
@@ -1174,7 +1172,7 @@ use locale;
             #New row begin
             $self->{currentRow} = new Gtk2::HBox(0,0);
             push @{$self->{rowContainers}}, $self->{currentRow};
-            $self->{list}->pack_start($self->{currentRow},0,0,0);
+            $self->pack_start($self->{currentRow},0,0,0);
             $self->{currentRow}->show_all if ! $self->{initializing};
         }
         
@@ -1659,6 +1657,152 @@ use locale;
         $self->{previousSearch} = $query;
     }
 
+}
+
+{
+    package GCImageList;
+    
+    use base "Gtk2::VBox";
+    use File::Temp qw/ tempfile /;
+
+    sub new
+    {
+        my ($proto, $parent, $columns) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new(0,0);
+        bless ($self, $class);
+
+        $self->{preferences} = $parent->{model}->{preferences};
+        $self->{parent} = $parent;
+        $self->{columns} = $columns;
+
+        $self->{scroll} = new Gtk2::ScrolledWindow;
+        $self->{scroll}->set_policy ('automatic', 'automatic');
+        $self->{scroll}->set_shadow_type('none');
+
+        $self->{searchEntry} = new Gtk2::Entry;
+        $self->{list} = new GCBaseImageList($self, $columns);        
+        
+        $self->{sortButton} = Gtk2::Button->new;
+        $self->setSortButton($self->{preferences}->sortOrder);
+        $self->{searchEntry}->signal_connect('changed' => sub {
+            return if ! $self->{searchEntry}->get_text;
+            $self->internalSearch;
+        });
+        $self->{searchEntry}->signal_connect('key-press-event' => sub {
+            my ($widget, $event) = @_;
+            Glib::Source->remove($self->{searchTimeOut})
+                if $self->{searchTimeOut};
+            return if ! $self->{searchEntry}->get_text;
+            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+            if ($key eq 'Escape')
+            {
+                $self->hideSearch;
+                return 1;
+            }
+            $self->{searchTimeOut} = Glib::Timeout->add(4000, sub {
+                $self->hideSearch;
+                $self->{searchTimeOut} = 0;
+                return 0;
+            });
+
+            return 0;
+        });
+
+        $self->{scroll}->add_with_viewport($self->{list});
+        $self->{list}->initPixmaps;
+
+        $self->pack_start($self->{sortButton},0,0,0);
+        $self->pack_start($self->{scroll},1,1,0);
+        $self->pack_start($self->{searchEntry},0,0,0);
+
+        $self->{sortButton}->signal_connect('clicked' => sub {
+            $self->{list}->setSortOrder(-1);
+            $self->setSortButton;
+        });
+        
+        return $self;
+    }
+    
+    sub setSortButton
+    {
+        my ($self, $order) = @_;
+        $order = $self->{list}->{currentOrder}
+            if !defined $order;
+            
+        my $image = Gtk2::Image->new_from_stock($order
+                                                  ? 'gtk-sort-descending'
+                                                  : 'gtk-sort-ascending',
+                                                'button');
+        my $stockItem = Gtk2::Stock->lookup($order
+                                                  ? 'gtk-sort-ascending'
+                                                  : 'gtk-sort-descending');
+        $self->{sortButton}->set_label($stockItem->{label});
+        $self->{sortButton}->set_image($image);
+        
+    }
+    
+    sub show_all
+    {
+        my $self = shift;
+        $self->SUPER::show_all;
+        $self->{list}->show_all;
+        $self->{searchEntry}->hide;
+    }
+
+    sub done
+    {
+        my $self = shift;
+        $self->{list}->done;
+        
+        if ($self->{columns} == 0)
+        {
+            $self->signal_connect('size-allocate' => sub {
+                $self->computeAllocation;
+            });
+        }
+        $self->computeAllocation;
+    }
+
+    sub computeAllocation
+    {
+        my $self = shift;
+        my $width = $self->{scroll}->child->allocation->width - 15;
+        return if $width < 0;
+        if (($self->{scroll}->get_hscrollbar->visible)
+         || ($width > (($self->{columns} + 1) * $self->{list}->{vboxWidth})))
+        {
+            my $columns = int ($width / $self->{list}->{vboxWidth});
+            if ($columns)
+            {
+                return if $columns == $self->{columns};
+                $self->{columns} = $columns;
+                
+                $self->{list}->setColumnsNumber($columns);
+            }
+            else
+            {
+                $self->{columns} = 1;
+            }
+        }
+        
+    }
+
+#    sub addItem
+#    {
+#        my ($self, $info, $immediate) = @_;
+#        $self->{list}->addItem($info, 1);
+#        $self->{list}->show_all;
+#    }
+
+    sub AUTOLOAD
+    {
+        return if our $AUTOLOAD =~ /::DESTROY$/;
+        (my $name = $AUTOLOAD) =~ s/.*?::(.*)/$1/;
+        my $self = shift;
+        print "CALLING $name\n";
+        return $self->{list}->$name(@_);
+    }
 }
 
 1;
