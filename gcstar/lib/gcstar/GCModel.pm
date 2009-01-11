@@ -1195,6 +1195,7 @@ our $linkNameSeparator = '##';
         {
             return $self->getDisplayedText($_->{displayed}) if $_->{content} eq $value;
         }
+        return "";
     }
 
     sub getDisplayedItems

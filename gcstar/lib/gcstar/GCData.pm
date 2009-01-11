@@ -312,7 +312,10 @@ use strict;
     sub valueToDisplayed
     {
         my ($self, $value, $field) = @_;
-        return $self->{model}->getDisplayedValue($self->{model}->{fieldsInfo}->{$field}->{values}, $value);
+        my $displayed = $self->{model}->getDisplayedValue($self->{model}->{fieldsInfo}->{$field}->{values}, $value);
+        return $displayed if $displayed;
+        # For personal models, it won't return a value. Then we keep the original one.
+        return $value;
     }
                 
     sub transformValue
