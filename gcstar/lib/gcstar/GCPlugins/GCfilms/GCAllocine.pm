@@ -272,16 +272,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideDirector} = 1;
                 }
-                elsif ( $origtext =~ /^Presse$/ )
-                {
-                   $self->{insidePressRating} = 1;
-                }
                 elsif ( $origtext =~ /^Saga /)
                 {
                     $origtext =~ s/Saga //;
                     $self->{curInfo}->{serie}=$origtext;
                 }
-           }
+            }
+            elsif ( $origtext =~ /^Presse$/ )
+            {
+               $self->{insidePressRating} = 1;
+            }
         }
     }
 
