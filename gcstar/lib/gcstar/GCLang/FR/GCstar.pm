@@ -445,7 +445,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Inconnu',
         'PanelAdded' => 'Date d\'ajout',
         'PanelRating' => 'Note',
-        'PanelPressRating' => 'Press Rating',
+        'PanelPressRating' => 'Note Presse',
         'PanelLocation' => 'Emplacement',
 
         'PanelLending' => 'Emprunts',
