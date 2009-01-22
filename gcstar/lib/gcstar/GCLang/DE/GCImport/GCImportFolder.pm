@@ -37,6 +37,12 @@
         'SuffixesTooltip' => 'Eine kommaseparierte Liste von in Frage kommenden Suffixen oder Dateiendungen',
         'Remove' => 'Von den Namen zu entfernen',
         'RemoveTooltip' => 'Eine kommaseparierte Liste on Wörtern, die aus den Dateinamen entfernt werden sollen um die Namen zu bestimmen',
+        'IgnoreMultipleResult'=> 'Ignore when more than 1 result',
+        'IgnoreMultipleResultTooltip'=> 'File will be added without fetching infos if more than 1 result',
+        'RemoveWholeWord' => 'Remove only whole words',
+        'RemoveTooltipWholeWord' => 'Words will be removed only if they appear as an entire word',
+        'RemoveRegularExpr' => 'Regular expression',
+        'RemoveTooltipRegularExpr' => 'Consider that \'To be removed from names\' is an perl regular expression',
      );
 
     # As this plugin shares some values with ImportList, it adds them from it

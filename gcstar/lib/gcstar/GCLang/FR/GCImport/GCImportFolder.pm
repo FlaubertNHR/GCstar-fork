@@ -37,6 +37,12 @@
         'SuffixesTooltip' => 'Une liste séparée par des virgules des suffixes ou extensions des fichiers à considérer',
         'Remove' => 'A supprimer des noms',
         'RemoveTooltip' => 'Une liste séparée par des virgules des mots à supprimer des noms de fichiers pour créer le nom à rechercher',
+        'IgnoreMultipleResult'=> 'Ignorer si plusieurs résultats',
+        'IgnoreMultipleResultTooltip'=> 'Le film sera ajouté sans récupération d\'information si plus d\'un résultat',
+        'RemoveWholeWord' => 'Retirer seulement les mots entiers',
+        'RemoveTooltipWholeWord' => 'Ne retire que des mots entiers du nom de fichier',
+        'RemoveRegularExpr' => 'Expression regulière',
+        'RemoveTooltipRegularExpr' => 'Considere \'A supprimer des noms\' comme une expression regulière perl',
      );
 
     # As this plugin shares some values with ImportList, it adds them from it

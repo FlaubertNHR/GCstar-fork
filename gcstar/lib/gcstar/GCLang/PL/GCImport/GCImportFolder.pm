@@ -37,6 +37,12 @@
         'SuffixesTooltip' => 'Lista sufiksów lub rozszerzeń nzaw plików rozdzielonych przecinkami',
         'Remove' => 'Do usunięcia z nazw',
         'RemoveTooltip' => 'Lista słów rozdzielonych przecinkami, które mają być usunięte z nazw plików w trakcie pobierania',
+        'IgnoreMultipleResult'=> 'Ignore when more than 1 result',
+        'IgnoreMultipleResultTooltip'=> 'File will be added without fetching infos if more than 1 result',
+        'RemoveWholeWord' => 'Remove only whole words',
+        'RemoveTooltipWholeWord' => 'Words will be removed only if they appear as an entire word',
+        'RemoveRegularExpr' => 'Regular expression',
+        'RemoveTooltipRegularExpr' => 'Consider that \'To be removed from names\' is an perl regular expression',
      );
 
     # As this plugin shares some values with ImportList, it adds them from it

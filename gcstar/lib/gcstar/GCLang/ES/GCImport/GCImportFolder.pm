@@ -37,6 +37,12 @@
         'SuffixesTooltip' => 'Una lista separada por comas de sufijos o extensiones a tener en cuenta',
         'Remove' => 'Para eliminar de los nombres',
         'RemoveTooltip' => 'Una lista separada por comas de palabras que se deberían elimnar de los nombres de los ficheros para crear los nombres nuevos',
+        'IgnoreMultipleResult'=> 'Ignore when more than 1 result',
+        'IgnoreMultipleResultTooltip'=> 'File will be added without fetching infos if more than 1 result',
+        'RemoveWholeWord' => 'Remove only whole words',
+        'RemoveTooltipWholeWord' => 'Words will be removed only if they appear as an entire word',
+        'RemoveRegularExpr' => 'Regular expression',
+        'RemoveTooltipRegularExpr' => 'Consider that \'To be removed from names\' is an perl regular expression',
      );
 
     # As this plugin shares some values with ImportList, it adds them from it

@@ -37,6 +37,12 @@
           'SuffixesTooltip' => 'En komma-separerad lista av suffix eller filändelser att betrakta',
           'Remove' => 'Att ta bort från namn',
           'RemoveTooltip' => 'En komma-separerad lista av ord som bör tas bort från filnamn för att skapa de hämtade filnamnen från',
+        'IgnoreMultipleResult'=> 'Ignore when more than 1 result',
+        'IgnoreMultipleResultTooltip'=> 'File will be added without fetching infos if more than 1 result',
+        'RemoveWholeWord' => 'Remove only whole words',
+        'RemoveTooltipWholeWord' => 'Words will be removed only if they appear as an entire word',
+        'RemoveRegularExpr' => 'Regular expression',
+        'RemoveTooltipRegularExpr' => 'Consider that \'To be removed from names\' is an perl regular expression',
      );
 
     # As this plugin shares some values with ImportList, it adds them from it

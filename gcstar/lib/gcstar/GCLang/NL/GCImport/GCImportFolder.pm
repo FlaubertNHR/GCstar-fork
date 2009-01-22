@@ -37,6 +37,12 @@
         'SuffixesTooltip' => 'Een door komma\'s gescheiden lijst van achtervoegsels of extensies van de te overwegen bestanden',
         'Remove' => 'Om te worden verwijderd uit de namen',
         'RemoveTooltip' => 'Een door komma\'s gescheiden lijst van woorden dat uit de bestandsnamen verwijderd moeten worden om de opgehaalde namen aan te maken',
+        'IgnoreMultipleResult'=> 'Ignore when more than 1 result',
+        'IgnoreMultipleResultTooltip'=> 'File will be added without fetching infos if more than 1 result',
+        'RemoveWholeWord' => 'Remove only whole words',
+        'RemoveTooltipWholeWord' => 'Words will be removed only if they appear as an entire word',
+        'RemoveRegularExpr' => 'Regular expression',
+        'RemoveTooltipRegularExpr' => 'Consider that \'To be removed from names\' is an perl regular expression',
      );
 
     # Deze plug-in deelt enkele waarden met ImportList, het voegt hen van het toe

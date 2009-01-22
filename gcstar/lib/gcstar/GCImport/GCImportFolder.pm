@@ -97,6 +97,13 @@ use GCImport::GCImportBase;
                 label => 'UseFirst',
                 default => '1'
             },
+            {
+                name => 'ignoreMultipleResult',
+                type => 'yesno',
+                label => 'IgnoreMultipleResult',
+                tooltip => 'IgnoreMultipleResultTooltip',
+                default => '0',
+            },
 
             {
                 name => 'recursive',
@@ -119,6 +126,20 @@ use GCImport::GCImportBase;
                 label => 'Remove',
                 tooltip => 'RemoveTooltip',
                 default => '',
+            },
+            {
+                name => 'removeWholeWord',
+                type => 'yesno',
+                label => 'RemoveWholeWord',
+                tooltip => 'RemoveTooltipWholeWord',
+                default => '1',
+            },
+            {
+                name => 'removeRegularExpr',
+                type => 'yesno',
+                label => 'RemoveRegularExpr',
+                tooltip => 'RemoveTooltipRegularExpr',
+                default => '0',
             },
         ];
         
@@ -173,14 +194,23 @@ use GCImport::GCImportBase;
             }
         }
         my $resultsDialog;
-        if (!$self->{options}->{first})
+        if (!$self->{options}->{first} && !$self->{options}->{ignoreMultipleResult})
         {
             $resultsDialog = $self->{options}->{parent}->getDialog('Results');
             $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
             $resultsDialog->setMultipleSelection(0);
         }
-
-        (my $removed = $self->{options}->{remove}) =~ s/[,; ]/\|/g;
+        
+        my $removed ='';
+        if(!$self->{options}->{removeRegularExpr})
+        {
+            ($removed = $self->{options}->{remove}) =~ s/[,; ]/\|/g;
+            if($self->{options}->{removeWholeWord})
+            {
+                $removed=~s/\|/\\b\|\\b/g ;
+                $removed='\b'.$removed.'\b';
+            }
+        }
         foreach my $file(@filesList)
         {
             my $extracter = $self->{model}->getExtracter($self, $file, $self, $self->{model});
@@ -224,6 +254,10 @@ use GCImport::GCImportBase;
                 {
                     $plugin->{wantedIdx} = 0;
                 }
+                elsif($self->{options}->{ignoreMultipleResult})
+                {
+                    goto endPluginGetItemInfo;
+                }
                 else
                 {
                     my $withNext = 0;
@@ -258,7 +292,7 @@ use GCImport::GCImportBase;
 
                 
            }
-            
+            endPluginGetItemInfo:
             # Add the default value
             my $defaultInfo = $self->{model}->getInitInfo;
             foreach my $field(keys %$defaultInfo)
