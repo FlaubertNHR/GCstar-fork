@@ -59,21 +59,21 @@ name="GCmusics">
 		<field value="cover" default="view" group="main" init="" label="Cover" type="image" imported="true"/>
 		<field value="backpic" type="image" label="ContextImgBack" init="" group="main" linkedto="cover" imported="true"/>
 		<field value="artist" group="main" init="" label="Artist" type="short text" imported="true" />
-		<field value="format" group="main" init="" label="Format" type="history text" imported="true" />
-        <field value="origin" group="main" init="" label="Origin" type="history text" imported="true" />
         <field value="running" group="main" init="0" label="Running" type="short text" imported="true" />
 		<field value="release" group="main" init="" label="Release" type="date" imported="true" />
 		<field value="label" group="main" init="" label="Label" type="history text" imported="true"/>
 		<field value="genre" group="main" history="true" init="" label="Genre" type="single list" imported="true" />
 		<field value="tracks" group="main" history="false" init="" label="Tracks" type="triple list" imported="true" label1="Number" label2="Track" label3="Time"/>
-		<field value="composer" group="details" init="" label="Composer" type="short text" imported="true" />
-		<field value="producer" group="details" init="" label="Producer" type="short text" imported="true" />
-		<field value="comments" group="details" init="" label="Comments" type="long text" />
-		<field value="web" group="main" init="" label="Url" type="button" format="url" imported="true" />
 		<field value="rating" group="details" init="0" label="PanelRating" max="10" type="number" displayas="graphical" />
 		<field value="added" group="details" init="current" label="PanelAdded" type="date" />
 		<field value="location" group="details" init="" label="PanelLocation" type="history text" imported="false"/>
+        <field value="origin" group="details" init="" label="Origin" type="history text" imported="true" />
+		<field value="composer" group="details" init="" label="Composer" type="short text" imported="true" />
+		<field value="producer" group="details" init="" label="Producer" type="short text" imported="true" />
+		<field value="format" group="details" init="" label="Format" type="history text" imported="true" />
 		<field value="playlist" format="audio" group="details" init="" label="Playlist" type="file" />
+		<field value="comments" group="details" init="" label="Comments" type="long text" />
+		<field value="web" group="main" init="" label="Url" type="button" format="url" imported="true" />
 	</fields>
 
 	<filters>
