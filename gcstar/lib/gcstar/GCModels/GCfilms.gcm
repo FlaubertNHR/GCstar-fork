@@ -492,6 +492,7 @@ name="GCfilms">
 					<item type="special" for="mailButton" row="0" col="2"/>
 					<item type="label" for="lendDate" row="1" col="0"/>
 					<item type="value" for="lendDate" row="1" col="1"/>
+					<item type="special" for="itemBackButton" row="1" col="2"/>
 					<item type="label" for="borrowings" row="2" col="0" colspan="1" align="top"/>
 					<item type="value" for="borrowings" row="2" col="1" colspan="2"/>
 				</item>
