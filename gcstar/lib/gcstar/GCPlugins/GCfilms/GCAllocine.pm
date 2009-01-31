@@ -54,7 +54,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            if ($tagname eq "h4")
+            if ($tagname eq "h3")
             {
                 $self->{insideActors} = 0;
                 $self->{insideDirector} = 0;
@@ -200,7 +200,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideSynopsis} = 1 if $origtext =~ /Synopsis/
             }
-            if ($self->{inside}->{h4})
+            if ($self->{inside}->{h3})
             {
                 if ($self->{insideSynopsis})
                 {
