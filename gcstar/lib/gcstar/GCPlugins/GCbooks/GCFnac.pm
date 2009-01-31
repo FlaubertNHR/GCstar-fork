@@ -97,11 +97,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            if (($tagname eq 'mytpf') && ($attr->{id} eq 'TPFENDCOMMENTTPF'))
-            {
-                $self->{isDescription} = 0 ;
-            }
-            elsif ($tagname eq 'tr')
+            if ($tagname eq 'tr')
             {
                 $self->{isAuthor} = 0 ;
                 $self->{isISBN} = 0 ;
@@ -148,17 +144,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isTitle} = 1 ;
             }
-            elsif (($tagname eq 'strong') && ($self->{isTitle}))
+            elsif (($tagname eq 'strong') && (($self->{isTitle}) || $attr->{class} eq 'titre dispeblock'))
             {
                 $self->{isTitle} = 2 ;
             }
             elsif (($tagname eq 'th') && ($attr->{scope} eq 'row'))
             {
                 $self->{isAnalyse} = 1 ;
-            }
-            elsif (($tagname eq 'mytpf') && ($attr->{id} eq 'TPFSTARTCOMMENTTPF'))
-            {
-                $self->{isDescription} = 1 ;
             }
             elsif (($tagname eq 'a') && ($attr->{class} eq 'expandimg') && ($self->{bigPics}))
             {
@@ -173,6 +165,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{cover} = $attr->{src} ;
                 $self->{isCover} = 0 ;
             }
+            elsif (($tagname eq 'div') && ($attr->{class} =~ /^lireLaSuite/))
+            {
+                $self->{isDescription} = 1 ;
+            }
         }
     }
 
@@ -182,6 +178,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         $self->{isFound} = 0 ;
         $self->{inside}->{$tagname}--;
+        $self->{isDescription} = 0 if $tagname eq 'div';
     }
 
     sub text
@@ -412,7 +409,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                $html2 =~ s|\x{8C}|OE|gi;
                $html2 =~ s|\x{9C}|oe|gi;
 
-               $html = substr($html, 0, $found) . "<mytpf id=\"TPFSTARTCOMMENTTPF\">" . $html2 ."</mytpf><mytpf id=\"TPFENDCOMMENTTPF\"></mytpf></h4>" .$html3;
             }
 
         }
