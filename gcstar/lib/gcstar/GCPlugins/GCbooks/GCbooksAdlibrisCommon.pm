@@ -40,8 +40,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-
-            if (($tagname eq 'a') && ($attr->{id} eq 'ctl00_main_frame_ctrlproduct_linkProductTitle'))
+            if (     (($tagname eq 'span') && ($attr->{id} eq 'ctl00_main_frame_ctrlproduct_lblProductTitle'))
+                  || (($tagname eq 'a') && ($attr->{id} eq 'ctl00_main_frame_ctrlproduct_linkProductTitle'))
+               )
             {
                 $self->{isFound} = 1 ;
                 $self->{itemIdx}++;
