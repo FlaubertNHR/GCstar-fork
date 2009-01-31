@@ -178,7 +178,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
                 elsif (!$self->{curInfo}->{description} && ($attr->{href} =~ /[-_]test\.htm$/) && (!$self->{testLoaded}))
                 {
-                    my $html = $self->loadPage($attr->{href});
+                    my $html = $self->loadPage($attr->{href}, 0, 1);
                     my $found = index($html,"<p id=\"chapo\">");
                     if ( $found >= 0 )
                     {
@@ -288,7 +288,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my $self = shift;
         return $self->{urlTips};
-        #my $html = $self->loadPage($self->{urlTips});
+        #my $html = $self->loadPage($self->{urlTips}, 0, 1);
         #$html =~ m|<div id="col1">(.*?)<div id="barre_outils">|ms;
         #$self->{curInfo}->{secrets} = $1;
         #return '';

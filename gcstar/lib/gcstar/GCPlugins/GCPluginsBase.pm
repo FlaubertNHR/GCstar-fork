@@ -118,8 +118,8 @@ use utf8;
     
     sub loadPage
     {
-        my ($self, $url, $post) = @_;
-        $self->{loadedUrl} = $url;
+        my ($self, $url, $post, $noSave) = @_;
+        $self->{loadedUrl} = $url if ! $noSave;
         my $response;
         if ($post)
         {

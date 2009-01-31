@@ -66,7 +66,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?numitem=/i) && ($attr->{href} =~ m/numediteur=/i))
             {
 
-                my $html = $self->loadPage( "http://www.noosfere.org/icarus/livres/" . $attr->{href} );
+                my $html = $self->loadPage( "http://www.noosfere.org/icarus/livres/" . $attr->{href}, 0, 1 );
                 my $found = index($html,"Fiche livre&nbsp;: les &eacute;ditions");
                 if ( $found >= 0 )
                 {

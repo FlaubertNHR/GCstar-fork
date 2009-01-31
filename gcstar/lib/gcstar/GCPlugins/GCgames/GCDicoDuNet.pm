@@ -91,7 +91,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif (($tagname eq 'a') && (index($attr->{href},"www.dicodunet.com/jeux-video/img/") >= 0) && ($self->{curInfo}->{boxpic} eq ''))
             {
-                my $html = $self->loadPage($attr->{href});
+                my $html = $self->loadPage($attr->{href}, 0, 1);
                 my $found = index($html,"<h3 class=\"produits\">");
                 if ( $found >= 0 )
                 {

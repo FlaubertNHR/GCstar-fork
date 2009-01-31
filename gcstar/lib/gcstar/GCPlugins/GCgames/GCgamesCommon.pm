@@ -63,7 +63,7 @@ use GCPlugins::GCPluginsBase;
         if ($url)
         {
             $self->{parsingTips} = 1;
-            my $html = $self->loadPage($url);
+            my $html = $self->loadPage($url, 0, 1);
             $html = $self->preProcess($html);
             decode_entities($html);
             $self->{inside} = undef;

@@ -107,7 +107,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif (($tagname eq 'a') && ($self->{isBox} eq 1))
             {
-                my $html = $self->loadPage($attr->{href});
+                my $html = $self->loadPage($attr->{href}, 0, 1);
                 my $found = index($html,"id=\"main_image\" src=\"");
                 if ( $found >= 0 )
                 {

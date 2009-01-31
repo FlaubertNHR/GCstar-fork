@@ -168,7 +168,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif (($tagname eq 'a') && ($attr->{class} eq 'blu') && ($self->{isDescription} eq 3))
             {
-                my $html = $self->loadPage( $attr->{href} );
+                my $html = $self->loadPage( $attr->{href}, 0, 1 );
                 $html =~ s|&amp;|&|gi;
                 my $found = index($html,"<div class=\"testo edit_inline_box\" id=\"id_text\">");
                 if ( $found >= 0 )

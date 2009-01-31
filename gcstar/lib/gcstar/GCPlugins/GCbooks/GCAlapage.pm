@@ -99,7 +99,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'a') && ($attr->{class} eq 'thickbox tooltip') && ($self->{curInfo}->{cover} eq ''))
             {
-                   my $html = $self->loadPage( "http://www.alapage.com" . $attr->{href} );
+                   my $html = $self->loadPage( "http://www.alapage.com" . $attr->{href}, 0, 1);
                    my $found = index($html,"\"laplusgrande\"");
                    if ( $found >= 0 )
                    {

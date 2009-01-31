@@ -86,9 +86,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         {
                             my $pageUrl = $self->{loadedUrl};
                             $pageUrl =~ s/fichefilm_/galerievignette_/;
-                            my $page = $self->loadPage($pageUrl);
+                            my $page = $self->loadPage($pageUrl, 0, 1);
                             $page =~ m/<img id='imgNormal' class='photo' src='(.*?)'/ms;
-                            $src = $1;
+                            $src = $1 if $1;
                         }
                        $self->{curInfo}->{image} = $src;
                     }
@@ -196,17 +196,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext =~ s/[\r\n]//g;
                 $self->{curInfo}->{title} = $origtext if length($origtext) > 2;
             }
-            if ($self->{inside}->{h3})
+            if ($self->{inside}->{h2})
             {
-                $self->{insideSynopsis} = 1 if $origtext =~ /Synopsis/
+                $self->{insideSynopsis} = 1 if $origtext =~ /Synopsis/;
             }
-            if ($self->{inside}->{h3})
+            elsif ($self->{inside}->{h3})
             {
-                if ($self->{insideSynopsis})
-                {
-                    $self->{curInfo}->{synopsis} .= $origtext;
-                }
-                elsif ($self->{insideActors})
+                if ($self->{insideActors})
                 {
                     #Actors from fichefilm page
                     $self->{curInfo}->{actors} .= $origtext;
@@ -278,6 +274,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{serie}=$origtext;
                 }
             }
+            elsif ($self->{inside}->{h4})
+            {
+                if ($self->{insideSynopsis})
+                {
+                    $self->{curInfo}->{synopsis} .= $origtext;
+                }
+            }
             elsif ( $origtext =~ /^Presse$/ )
             {
                $self->{insidePressRating} = 1;
@@ -323,7 +326,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             #Remplacing actor list with cast page list
             my $pageUrl = $self->{loadedUrl};
             $pageUrl =~ s/fichefilm_/casting_/;
-            my $page = $self->loadPage($pageUrl);
+            my $page = $self->loadPage($pageUrl, 0, 1);
             if($page =~ m|<h4[^>]*><b>Acteurs</b></h4><hr /></td></tr>(.*?)</table>|ms)
             {
                 my $src = $1;

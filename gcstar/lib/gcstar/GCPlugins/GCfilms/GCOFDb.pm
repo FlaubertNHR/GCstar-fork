@@ -182,7 +182,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{insideSynopsis})
             {
                 $origtext =~ m/(http.*?)(\s|$)/;
-                my $page = $self->loadPage($1);
+                my $page = $self->loadPage($1, 0, 1);
                 $page =~ m|<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz">.*?</a><br>[^<]*</b>(?:</b>)?<br><br>(.*?)</font>|ms;
                 $self->{curInfo}->{synopsis} = $1;
                 $self->{curInfo}->{synopsis} =~ s/<br \/>/<br>/gi;

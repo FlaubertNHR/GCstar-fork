@@ -82,7 +82,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     if ($attr->{href} =~ m|/film\?genreIds=|);
                 if ($attr->{href} =~ m|,FilmDescriptions,|)
                 {
-                    my $page = $self->loadPage($attr->{href});
+                    my $page = $self->loadPage($attr->{href}, 0, 1);
                     $page =~ m|<li><div align="justify">(.*?)</div></li>|ms;
                     $self->{curInfo}->{synopsis} = $1;
                     $self->{curInfo}->{synopsis} =~ s/<br\/>/<br>/gi;
