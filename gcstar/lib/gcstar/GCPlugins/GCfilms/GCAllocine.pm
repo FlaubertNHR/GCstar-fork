@@ -62,7 +62,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideCastLine}=0;
                 $self->{insideRole}=0;
                 $self->{insideActor}=0;
-                if ($attr->{style} =~ /color:#D20000/)
+                $self->{insideDate}=0;
+                if ($attr->{style} =~ /color:\s*#D20000/)
                 {
                     $self->{insideAge} = 1;
                 }
@@ -200,7 +201,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideSynopsis} = 1 if $origtext =~ /Synopsis/;
             }
-            elsif ($self->{inside}->{h3})
+            if ($self->{inside}->{h4}){
+                if ($self->{insideActors})
+                {
+                    $self->{curInfo}->{synopsis} .= $origtext;
+                }
+            }
+            if ($self->{inside}->{h3})
             {
                 if ($self->{insideActors})
                 {
@@ -230,6 +237,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $origtext =~ s/.*?([0-9]+).*/$1/;
                     $self->{curInfo}->{age} = $origtext;
                 }
+                elsif ($self->{insideDate})
+                {
+                    $origtext =~ s/^[\s\n]*//;
+                    $origtext =~ s/\s*$//;
+                    $self->{curInfo}->{date} = $origtext;
+                    $self->{insideDate}=0;
+                }
+                elsif (( $origtext =~ /^Date de sortie/ )
+                    && ( !$self->{curInfo}->{date} ) )
+                {
+                    $self->{insideDate}=1;
+                }
                 elsif ( $origtext =~ /^Genre/ )
                 {
                     $origtext =~ s/^Genre : //;
@@ -245,14 +264,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $origtext =~ s/^Durée : (.*)?/$1/;
                     $self->{curInfo}->{time} = $origtext;
-                }
-                elsif (( $origtext =~ /Date de sortie/ )
-                    && ( !$self->{curInfo}->{date} ) )
-                {
-                    $origtext =~ s/Date de sortie : (.*)/$1/;
-                    $origtext =~ s/^[\s\n]*//;
-                    $origtext =~ s/\s*$//;
-                    $self->{curInfo}->{date} = $origtext;
                 }
                 elsif ( $origtext =~ /^Titre original/ )
                 {
