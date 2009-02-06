@@ -206,8 +206,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{curInfo}->{synopsis} .= $origtext;
                 }
+                elsif ($self->{insideSynopsis})
+                {
+                    $self->{curInfo}->{synopsis} .= $origtext;
+                }
+                elsif ( $origtext =~ /^Saga /)
+                {
+                    $origtext =~ s/Saga //;
+                    $self->{curInfo}->{serie}=$origtext;
+                }
             }
-            if ($self->{inside}->{h3})
+            elsif ($self->{inside}->{h3})
             {
                 if ($self->{insideActors})
                 {
@@ -279,18 +288,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideDirector} = 1;
                 }
-                elsif ( $origtext =~ /^Saga /)
-                {
-                    $origtext =~ s/Saga //;
-                    $self->{curInfo}->{serie}=$origtext;
-                }
-            }
-            elsif ($self->{inside}->{h4})
-            {
-                if ($self->{insideSynopsis})
-                {
-                    $self->{curInfo}->{synopsis} .= $origtext;
-                }
             }
             elsif ( $origtext =~ /^Presse$/ )
             {
@@ -338,7 +335,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             my $pageUrl = $self->{loadedUrl};
             $pageUrl =~ s/fichefilm_/casting_/;
             my $page = $self->loadPage($pageUrl, 0, 1);
-            if($page =~ m|<h4[^>]*><b>Acteurs</b></h4><hr /></td></tr>(.*?)</table>|ms)
+            if($page =~ m|<h2[^>]*>Acteurs</h2><hr /></td></tr>(.*?)</table>|ms)
             {
                 my $src = $1;
                 $html =~ s|Avec.*Plus\.\.\.</a>|<table cast=1>$src</table>|i;
