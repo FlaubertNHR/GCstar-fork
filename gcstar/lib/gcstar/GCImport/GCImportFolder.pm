@@ -201,10 +201,10 @@ use GCImport::GCImportBase;
             $resultsDialog->setMultipleSelection(0);
         }
         
-        my $removed ='';
+        my $removed =$self->{options}->{remove};
         if(!$self->{options}->{removeRegularExpr})
         {
-            ($removed = $self->{options}->{remove}) =~ s/[,; ]/\|/g;
+            $removed =~ s/[,; ]/\|/g;
             if($self->{options}->{removeWholeWord})
             {
                 $removed=~s/\|/\\b\|\\b/g ;
@@ -221,7 +221,7 @@ use GCImport::GCImportBase;
             # Remove suffix
             $name =~ s/\.[^.]*$//;
             # Remove everything between () {} []
-            $name =~ s/[\(\[\{].*?[\)\]\}]//g;
+            $name =~ s/[\(\[\{].*?[\)\]\}]/ /g;
             # Remove special characters
             $name =~ s/[-\._,#@"']/ /g;
             #'"
