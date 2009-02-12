@@ -43,6 +43,10 @@
         'RemoveTooltipWholeWord' => 'Ne retire que des mots entiers du nom de fichier',
         'RemoveRegularExpr' => 'Expression regulière',
         'RemoveTooltipRegularExpr' => 'Considere \'A supprimer des noms\' comme une expression regulière perl',
+        'SkipFileAlreadyInCollection' => 'Ajouter seulement les nouveaux (par chemin complet)',
+        'SkipFileAlreadyInCollectionTooltip' => 'N\'ajoute pas les fichiers dont le chemin complet est déjà dans la collection',
+        'SkipFileAlreadyInCollectionOnlyFileName' => 'Ajouter seulement les nouveaux (par nom de fichier)',
+        'SkipFileAlreadyInCollectionOnlyFileNameTooltip' => 'N\'ajoute pas les fichiers dont le nom de fichier est déjà dans la collection, met à jour les films dont le fichier à été deplacés',
      );
 
     # As this plugin shares some values with ImportList, it adds them from it

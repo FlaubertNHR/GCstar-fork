@@ -141,6 +141,20 @@ use GCImport::GCImportBase;
                 tooltip => 'RemoveTooltipRegularExpr',
                 default => '0',
             },
+            {
+                name => 'skipFileAlreadyInCollection',
+                type => 'yesno',
+                label => 'SkipFileAlreadyInCollection',
+                tooltip => 'SkipFileAlreadyInCollectionTooltip',
+                default => '0',
+            },
+            {
+                name => 'skipFileAlreadyInCollectionOnlyFileName',
+                type => 'yesno',
+                label => 'SkipFileAlreadyInCollectionOnlyFileName',
+                tooltip => 'SkipFileAlreadyInCollectionOnlyFileNameTooltip',
+                default => '0',
+            },
         ];
         
         
@@ -211,8 +225,43 @@ use GCImport::GCImportBase;
                 $removed='\b'.$removed.'\b';
             }
         }
-        foreach my $file(@filesList)
+        my %fileNameKnown;
+        if($self->{options}->{skipFileAlreadyInCollection} || $self->{options}->{skipFileAlreadyInCollectionOnlyFileName}){
+            foreach my $originalFilm(@{$self->{options}->{originalList}->{itemArray}})
+            {
+                my $f=$originalFilm->{$fileField};
+                $f=basename($f) if $self->{options}->{skipFileAlreadyInCollectionOnlyFileName};
+                $fileNameKnown{$f}=$originalFilm;
+            }
+        }
+        file: foreach my $file(@filesList)
         {
+            # Skip file already in the collection
+            if($self->{options}->{skipFileAlreadyInCollection} || $self->{options}->{skipFileAlreadyInCollectionOnlyFileName})
+            {
+                my $filename=$file;
+                $filename=basename($filename) if $self->{options}->{skipFileAlreadyInCollectionOnlyFileName};
+                #check if already in collection
+                if(exists $fileNameKnown{$filename})
+                {
+                    #if it's exactly the same file
+                    if($self->{options}->{skipFileAlreadyInCollection} || ($fileNameKnown{$filename}->{$fileField} eq $file))
+                    {
+                        #print "Already present :",$filename,"\n";
+                        next file ;
+                    }
+                    #if not same full path as previous one AND previous path exists no more
+                    elsif(!(-e $fileNameKnown{$filename}->{$fileField}))
+                    {
+                        print "Path updated : ",$fileNameKnown{$filename}->{$fileField},"\n";
+                        print "           --> ",$file,"\n";
+                        $fileNameKnown{$filename}->{$fileField}=$file;
+                    }
+                    next file;
+                 }
+            }
+            
+            
             my $extracter = $self->{model}->getExtracter($self, $file, $self, $self->{model});
             my $extracted = $extracter->getInfo;
 
