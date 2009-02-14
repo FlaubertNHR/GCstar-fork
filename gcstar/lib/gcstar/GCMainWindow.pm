@@ -1883,7 +1883,9 @@ use Gtk2;
     sub setGrouping
     {
         my ($self, $field) = @_;
-        $self->{options}->view(2);
+        # Automatically switch to detailed list if the current one is text list
+        $self->{options}->view(2)
+            if $self->{options}->view == 0;
         $self->{model}->{preferences}->groupBy($field);
         $self->setItemsList(0);
     }
@@ -2598,13 +2600,14 @@ use Gtk2;
     {
         my $self = shift;
         $self->{toolbar}->{blocked} = 1;
-        if ($self->{options}->view == 2)
+        # Text list doesn't support grouping
+        if ($self->{options}->view == 0)
         {
-            $self->{toolbar}->setGroupField($self->{model}->{preferences}->groupBy);
+            $self->{toolbar}->setGroupField('')
         }
         else
         {
-            $self->{toolbar}->setGroupField('')
+            $self->{toolbar}->setGroupField($self->{model}->{preferences}->groupBy);
         }
         $self->{toolbar}->setItemsList($self->{options}->view);
         $self->{toolbar}->setLayout($self->{model}->{preferences}->layout);
