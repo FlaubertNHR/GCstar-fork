@@ -25,6 +25,9 @@ package GCImageLists;
 use strict;
 use locale;
 
+# Number of ms to wait before enhancing the next picture
+my $timeOutBetweenEnhancements = 50;
+
 {
     package GCBaseImageList;
     
@@ -53,6 +56,7 @@ use locale;
         $self->{selectedIndexes} = {};
         $self->{previousSelectedDisplayed} = 0;
         $self->{displayedToItemsArray} = {};
+        $self->{container} = $container;
         $self->{scroll} = $container->{scroll};
         $self->{searchEntry} = $container->{searchEntry};
         
@@ -239,19 +243,12 @@ use locale;
             @colors = split m/,/, $self->{parent}->{options}->listFgColor;
             ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors;
             $self->{activeBg} = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
-
             $self->parent->modify_bg('normal', $self->{inactiveBg});
             $self->parent->modify_bg('active', $self->{inactiveBg});
             $self->parent->modify_bg('prelight', $self->{inactiveBg});
             $self->parent->modify_bg('selected', $self->{inactiveBg});
             $self->parent->modify_bg('insensitive', $self->{inactiveBg});
         }
-    }
-
-    sub show_all
-    {
-        my $self = shift;
-        $self->SUPER::show_all;
     }
 
     sub savePreferences
@@ -362,6 +359,7 @@ use locale;
                 $self->{displayedToItemsArray}->{$self->{displayedNumber}} = $i;
                 $self->{displayedNumber}++;
             }
+            $self->{container}->setDisplayed($_->{idx}, $_->{displayed});
             $i++;
         }
         my $newIdx = $self->getFirstVisibleIdx($current);
@@ -430,7 +428,7 @@ use locale;
         delete $self->{collectionDir};
         # Determine new current displayed
         $self->{current} = $self->{idxToDisplayed}->{$currentIdx};
-        $self->show_all;
+        #$self->show_all;
     }
 
     sub getNbItems
@@ -476,9 +474,9 @@ use locale;
         my $self = shift;
 
         # TODO : This will be different with many lists
-        my $parent = $self->parent;
-        $self->parent->remove($self)
-            if $parent;
+        #my $parent = $self->parent;
+        #$self->parent->remove($self)
+        #    if $parent;
 
         my @children = $self->get_children;
         foreach (@children)
@@ -495,8 +493,8 @@ use locale;
         $self->{enhanceInformation} = [];
         
         # TODO : This will be different with many lists
-        $self->{scroll}->add_with_viewport($self)
-            if $parent;
+        #$self->{scroll}->add_with_viewport($self)
+        #    if $parent;
 
         $self->{initializing} = 1;
     }
@@ -516,16 +514,12 @@ use locale;
     
     sub setColumnsNumber
     {
-        my ($self, $columns) = @_;
+        my ($self, $columns, $refresh) = @_;
         $self->{columns} = $columns;
         my $init = $self->{initializing};
         $self->{initializing} = 1;
-        $self->refresh(1);
+        $self->refresh($refresh);
         $self->enhanceAllPictures;
-
-        # TODO : This should be done by upper class
-        $self->{parent}->display($self->select(-1, 1))
-            if !$self->{current};
 
         $self->{initializing} = $init;
     }
@@ -856,7 +850,7 @@ use locale;
         my $i = 1;
         foreach (@{$self->{enhanceInformation}})
         {
-            Glib::Timeout->add(0 + ($i * 50),
+            Glib::Timeout->add($self->{offset} + ($i * $timeOutBetweenEnhancements),
                                \&enhancePicture,
                                $_);
               
@@ -979,10 +973,10 @@ use locale;
 
     sub addItem
     {
-        my ($self, $info, $immediate) = @_;
+        my ($self, $info, $immediate, $idx, $keepConversionTables) = @_;
 
         my $item = {
-                     idx => $self->{count},
+                     idx => $idx,
                      title => $self->{parent}->transformTitle($info->{$self->{titleField}}),
                      picture => $info->{$self->{coverField}},
                      borrower => $info->{$self->{borrowerField}},
@@ -999,8 +993,11 @@ use locale;
             my ($place, $itemsArrayIdx) = $self->findPlace($item);
 
             # Prepare the conversions displayed <-> index
-            $self->{displayedToIdx}->{$place} = $self->{count};
-            $self->{idxToDisplayed}->{$self->{count}} = $place;                
+            if (!$keepConversionTables)
+            {
+                $self->{displayedToIdx}->{$place} = $idx;
+                $self->{idxToDisplayed}->{$idx} = $place;
+            }
             # Then we insert it at correct position
             $self->addDisplayedItem($item, $place);
             splice @{$self->{itemsArray}}, $itemsArrayIdx, 0, $item;
@@ -1080,6 +1077,7 @@ use locale;
             $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
                 if $event->button eq 3;
             $widget->grab_focus;
+            $self->{container}->setCurrentList($self);
         });
 
         $eventBox->signal_handler_disconnect($item->{keyHandler})
@@ -1159,6 +1157,7 @@ use locale;
                 }
                 
                 $self->{parent}->display($valueIdx);
+                $self->{container}->setCurrentList($self);
                 $self->{boxes}->[$displayed]->grab_focus;
                 $self->showCurrent unless (($key eq 'Left')  && ($column != ($self->{columns} - 1)))
                                        || (($key eq 'Right') && ($column != 0));
@@ -1380,12 +1379,13 @@ use locale;
 
     sub restorePrevious
     {
-        my $self = shift;
+        my ($self, $fromContainer) = @_;
         foreach my $idx(keys %{$self->{selectedIndexes}})
         {
             $self->restoreItem($idx);
         }
         $self->clearPrevious;
+        $self->{container}->clearSelected($self) if !$fromContainer;
     }
 
     sub clearPrevious
@@ -1665,6 +1665,8 @@ use locale;
     use base "Gtk2::VBox";
     use File::Temp qw/ tempfile /;
 
+    my $defaultGroup = 'GCMAINDEFAULTGROUP';
+
     sub new
     {
         my ($proto, $parent, $columns) = @_;
@@ -1676,12 +1678,14 @@ use locale;
         $self->{parent} = $parent;
         $self->{columns} = $columns;
 
+        $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
+
         $self->{scroll} = new Gtk2::ScrolledWindow;
         $self->{scroll}->set_policy ('automatic', 'automatic');
         $self->{scroll}->set_shadow_type('none');
 
         $self->{searchEntry} = new Gtk2::Entry;
-        $self->{list} = new GCBaseImageList($self, $columns);        
+        #$self->{list} = new GCBaseImageList($self, $columns);
         
         $self->{sortButton} = Gtk2::Button->new;
         $self->setSortButton($self->{preferences}->sortOrder);
@@ -1709,8 +1713,10 @@ use locale;
             return 0;
         });
 
-        $self->{scroll}->add_with_viewport($self->{list});
-        $self->{list}->initPixmaps;
+        #$self->{scroll}->add_with_viewport($self->{list});
+        $self->{mainList} = new Gtk2::VBox(0,0);
+        $self->{scroll}->add_with_viewport($self->{mainList});
+        #$self->{list}->initPixmaps;
 
         $self->pack_start($self->{sortButton},0,0,0);
         $self->pack_start($self->{scroll},1,1,0);
@@ -1721,6 +1727,10 @@ use locale;
             $self->setSortButton;
         });
         
+        $self->setGroupingInformation;
+        $self->{empty} = 1;
+        $self->{orderedLists} = [];
+        $self->{displayed} = {};
         return $self;
     }
     
@@ -1746,22 +1756,40 @@ use locale;
     {
         my $self = shift;
         $self->SUPER::show_all;
-        $self->{list}->show_all;
+        $self->{mainList}->show_all;
         $self->{searchEntry}->hide;
     }
 
     sub done
     {
         my $self = shift;
-        $self->{list}->done;
-        
+        foreach (values %{$self->{lists}})
+        {
+            $_->done;
+            $self->{vboxWidth} = $_->{vboxWidth}
+                if !exists $self->{vboxWidth};
+        }
+        # We set a number of ms to wait before enhancing the pictures
+        my $offset = 0;
+        foreach (@{$self->{orderedLists}})
+        {
+            $self->{lists}->{$_}->{offset} = $offset;
+            $offset += $timeOutBetweenEnhancements * ($self->{lists}->{$_}->{displayedNumber} + 1);
+        }
         if ($self->{columns} == 0)
         {
             $self->signal_connect('size-allocate' => sub {
                 $self->computeAllocation;
             });
+            $self->computeAllocation;
         }
-        $self->computeAllocation;
+        else
+        {
+            foreach (values %{$self->{lists}})
+            {
+                $_->setColumnsNumber($self->{columns}, 0);
+            }
+        }
     }
 
     sub computeAllocation
@@ -1770,15 +1798,20 @@ use locale;
         my $width = $self->{scroll}->child->allocation->width - 15;
         return if $width < 0;
         if (($self->{scroll}->get_hscrollbar->visible)
-         || ($width > (($self->{columns} + 1) * $self->{list}->{vboxWidth})))
+         || ($width > (($self->{columns} + 1) * $self->{vboxWidth})))
         {
-            my $columns = int ($width / $self->{list}->{vboxWidth});
+            my $columns = int ($width / $self->{vboxWidth});
             if ($columns)
             {
                 return if $columns == $self->{columns};
                 $self->{columns} = $columns;
-                
-                $self->{list}->setColumnsNumber($columns);
+                foreach (values %{$self->{lists}})
+                {
+                    $_->setColumnsNumber($columns, 1);
+                }
+                # TODO : We should maybe select an item here
+                #$self->{parent}->display($self->select(-1, 1))
+                #    if !$self->{current};
             }
             else
             {
@@ -1788,12 +1821,370 @@ use locale;
         
     }
 
-#    sub addItem
-#    {
-#        my ($self, $info, $immediate) = @_;
-#        $self->{list}->addItem($info, 1);
-#        $self->{list}->show_all;
-#    }
+    sub initPixmaps
+    {
+        my ($self, $base) = @_;
+        return;
+        if ($base->{withImage})
+        {
+            GCUtils::setWidgetPixmap($self->{mainList}->parent, $base->{tmpBgPixmap});
+        }
+        else
+        {
+            $self->{mainList}->parent->modify_bg('normal', $self->{inactiveBg});
+            $self->{mainList}->parent->modify_bg('active', $self->{inactiveBg});
+            $self->{mainList}->parent->modify_bg('prelight', $self->{inactiveBg});
+            $self->{mainList}->parent->modify_bg('selected', $self->{inactiveBg});
+            $self->{mainList}->parent->modify_bg('insensitive', $self->{inactiveBg});
+        }
+        
+    }
+
+    sub setCurrentList
+    {
+        my ($self, $list) = @_;
+        $self->{currentList} = $list;
+    }
+
+    sub setGroupingInformation
+    {
+        my $self = shift;
+
+        $self->{collectionField} = $self->{preferences}->groupBy;
+        $self->{groupItems} = ($self->{collectionField} ne '');
+    }
+
+    sub getGroups
+    {
+        my ($self, $info) = @_;
+
+        my $field = $self->{collectionField};
+        my $value = $info->{$field};
+        my $type = '';
+        $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type}
+            if defined $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
+        
+        if ($field eq $self->{borrowerField})
+        {
+            $value = $self->{parent}->{lang}->{PanelNobody} if (! $value) || ($value eq 'none');
+        }
+        else
+        {
+            if ($type eq 'date')
+            {
+                $value = GCUtils::timeToStr($value, $self->{parent}->{options}->dateFormat);
+            }
+            elsif ($type =~ /list$/o)
+            {
+                $value = GCPreProcess::multipleListToArray($value);
+            }
+            elsif ($type eq 'options')
+            {
+                $value = $self->{parent}->{items}->valueToDisplayed($value, $field) || $value;
+            }
+            if ($field eq $self->{titleField})
+            {
+               $value = $self->{parent}->transformTitle($value);
+            }
+        }
+
+        if (ref($value) eq 'ARRAY')
+        {
+            if (!scalar (@$value))
+            {
+                $value = [$defaultGroup];
+            }
+        }
+        else
+        {
+            my @array = ($value);
+            $value = \@array;
+        }
+        
+        
+        return $value;
+    }
+
+    sub findAndAdd
+    {
+        my ($self, $group) = @_;
+
+        # We insert it in the list
+        my @tmpList = @{$self->{orderedLists}};
+        push @tmpList, $group;
+        
+        # We sort it
+        if ($self->{currentOrder} == 1)
+        {
+            @tmpList = reverse sort @tmpList;
+        }
+        else
+        {
+            @tmpList = sort @tmpList;
+        }
+        
+        # And now we find back its position
+        $self->{orderedLists} = \@tmpList;
+        return GCUtils::inArray($group, @tmpList);
+    }
+
+    sub getNbItems
+    {
+        my $self = shift;
+        
+        # We count the number of items in displayed hash where value is 1
+        return scalar grep {$_ == 1} values %{$self->{displayed}};
+    }
+
+    sub createHeader
+    {
+        my ($self, $title) = @_;
+        #my $label = new GCColorLabel(Gtk2::Gdk::Color->parse('#000000'));
+        my $label = new Gtk2::Label;
+        $label->set_markup("<span weight='bold'>$title</span>");
+        $label->set_padding($GCUtils::halfMargin,$GCUtils::halfMargin);
+        return $label;
+        return new Gtk2::Label($title);
+    }
+
+    sub addItem
+    {
+        my ($self, $info, $immediate) = @_;
+        
+        my $groups = [];
+        my $groupItems = $self->{groupItems};
+        if ($groupItems)
+        {
+            $groups = $self->getGroups($info);
+        }
+        else
+        {
+            $groups = [$defaultGroup];
+        }
+        
+        foreach my $group(@$groups)
+        {
+            my $refGroup = uc($group);
+            if (! exists $self->{lists}->{$refGroup})
+            {
+                my $listBox = new Gtk2::VBox(0,0);
+                my $list = new GCBaseImageList($self, $self->{columns});
+                if ($groupItems)
+                {
+                    my $label;
+                    if ($refGroup eq $defaultGroup)
+                    {
+                        $label = $self->createHeader('');
+                    }
+                    else
+                    {
+                        $label = $self->createHeader($group);
+                    }
+                    $listBox->pack_start($label, 0, 0, 0);
+                    $label->show_all;
+                }
+                my $eventBox = new Gtk2::EventBox;
+                $eventBox->add($list);
+                $listBox->pack_start($eventBox, 1, 1, 0);
+                $self->{mainList}->pack_start($listBox, 1, 1, 0);
+
+                # Reorder according to the current sort
+                # If it is in the default group, we let it on the end
+                if ($refGroup ne $defaultGroup)
+                {
+                    my $idx = $self->findAndAdd($refGroup);
+                    $self->{mainList}->reorder_child($listBox, $idx);
+                }
+                $listBox->show_all;
+                $list->initPixmaps;
+                if ($self->{empty})
+                {
+                    $self->initPixmaps($list);
+                    $self->{empty} = 0;
+                }
+                $self->{lists}->{$refGroup} = $list;
+                $self->{listBoxes}->{$refGroup} = $listBox;
+                $self->{currentList} = $list if ! $self->{currentList};
+            }
+            $self->{lists}->{$refGroup}->addItem($info, $immediate, $self->{count}, 0);
+            # Storing conversion from index to the actual list
+            $self->{idxToList}->{$self->{count}} = $self->{lists}->{$refGroup};
+        }
+        # Default is to display it. It will maybe be filtered later
+        $self->{displayed}->{$self->{count}} = 1;
+        $self->{count}++;
+    }
+
+    sub couldExpandAll
+    {
+        my $self = shift;
+        
+        return $self->{groupItems};
+    }
+
+    sub showCurrent
+    {
+        my $self = shift;
+        # TODO:
+        $self->{currentList}->showCurrent
+            if $self->{currentList};
+    }
+
+    sub clearSelected
+    {
+        my ($self, $current) = @_;
+        foreach (values %{$self->{lists}})
+        {
+            next if $_ == $current;
+            $_->restorePrevious(1);
+        }
+        
+    }
+
+    sub reset
+    {
+        my $self = shift;
+        foreach (values %{$self->{lists}})
+        {
+            $_->reset;
+        }
+        $self->{count} = 0;
+        $self->{idxToList} = {};
+    }
+
+    sub clearCache
+    {
+        my ($self) = @_;
+        foreach (values %{$self->{lists}})
+        {
+            $_->clearCache;
+        }
+        #$self->{vboxWidth} = 1;
+    }
+
+    sub setSortOrder
+    {
+        my ($self, $order) = @_;
+        foreach (values %{$self->{lists}})
+        {
+            $_->setSortOrder($order);
+        }
+    }
+
+    sub setFilter
+    {
+        my ($self, $filter, $items, $refresh, $splash) = @_;
+        shift;
+        my $current;
+        my $result = -1;
+        my $list;
+        $self->{displayed} = {};
+        foreach (keys %{$self->{lists}})
+        {
+            $list = $self->{lists}->{$_};
+            $current = $list->setFilter(@_);
+            $result = $current if $list == $self->{currentList};
+            if ($list->{displayedNumber})
+            {
+                $self->{listBoxes}->{$_}->show_all;
+            }
+            else
+            {
+                $self->{listBoxes}->{$_}->hide;
+            }
+        }
+        $result = -1 if !defined $result;
+        return $result;
+    }        
+
+    sub setDisplayed
+    {
+        my ($self, $idx, $displayed) = @_;
+        $self->{displayed}->{$idx} = $displayed;
+    }
+
+    sub select
+    {
+        my ($self, $idx, $init, $keepPrevious) = @_;
+        my $list;
+        if (($idx == -1) || (!defined $idx))
+        {
+            # TODO : Use the 1st list when sorted
+            $list = $self->{currentList};
+        }
+        else
+        {
+            $list = $self->{idxToList}->{$idx};
+        }
+        $list->select($idx, $init, $keepPrevious)
+            if $list;
+    }
+
+    sub savePreferences
+    {
+        # TODO :
+    }
+
+    sub getCurrentIdx
+    {
+        my $self = shift;
+        return $self->{currentList}->getCurrentIdx;
+    }
+
+    sub changeCurrent
+    {
+        my ($self, $previous, $new, $idx, $wantSelect) = @_;
+
+        if ($self->{groupItems})
+        {
+            # Get the list where it was
+            my @prevGroups = sort @{$self->getGroups($previous)};
+            
+            # And the one where it should be
+            my @newGroups = sort @{$self->getGroups($new)};
+
+            my ($found, $place);
+            # First look for previous ones
+            foreach my $pg(@prevGroups)
+            {
+                ($found, $place) = (0, 0);
+                # Try to find it in the new groups
+                foreach my $ng (@newGroups)
+                {
+                    $found = 1 if $ng eq $pg;
+                    # As it is sorted, we can stop when we find a greater one
+                    last if $ng ge $pg;
+                    $place++;
+                }
+                # If found, we just change it
+                if ($found)
+                {
+                    $self->{lists}->{$pg}->changeCurrent($previous, $new, $idx, $wantSelect);
+                    # And we remove it from the list
+                    splice @newGroups, $place, 1;
+                }
+                # Otherwise, it means it was removed from this group
+                else
+                {
+                    $self->{lists}->{$pg}->removeItem($idx);
+                }
+            }
+            # Now we should have a list where just the new groups
+            foreach my $ng(@newGroups)
+            {
+                # 2nd parameter means it should be added immediately
+                # 4th one is that we should not change the conversion tables because it's not
+                # a new item
+                $self->{lists}->{$ng}->addItem($new, 1, $idx, 1);
+            }
+            # TODO It should return something else if filtered
+            return $idx;
+        }
+        else
+        {
+            return $self->{currentList}->changeCurrent($previous, $new, $idx, $wantSelect);
+        }
+    }
 
     sub AUTOLOAD
     {
