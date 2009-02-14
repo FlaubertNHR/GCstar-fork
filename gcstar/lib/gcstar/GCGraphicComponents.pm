@@ -3124,7 +3124,7 @@ BEGIN {
         {
             $self->{firstRow}++;
             my $top = new GCColorLabel($headerStyle->{bgColor});
-            $top->set_padding(6,6);
+            $top->set_padding($GCUtils::halfMargin,$GCUtils::halfMargin);
             $top->setMarkup('<span '.$headerStyle->{style}.'>'.$topHeader.'</span>');
             $self->attach($top, 0, $columns, 0, 1, ['expand', 'fill'], 'fill', 0, 0);            
         }
@@ -3134,7 +3134,7 @@ BEGIN {
             for $i(0..($columns - 1))
             {
                 my $header = new GCColorLabel($headerStyle->{bgColor});
-                $header->set_padding(6,6);
+                $header->set_padding($GCUtils::halfMargin,$GCUtils::halfMargin);
                 $header->setMarkup('<span '.$headerStyle->{style}.'>'.$labels->[$i].'</span>');
                 $self->attach($header, $i, $i + 1, $self->{firstRow}, $self->{firstRow} + 1, ['expand', 'fill'], 'fill', 0, 0);
             }
@@ -3190,7 +3190,7 @@ BEGIN {
                 # TODO Optimize GCColorLongLabel. It offers a better display (no scrollbar)
                 # but it slows down the display.
                 my $label = new GCColorLabel($self->{style}->{bgColor});
-                $label->set_padding(6,6);
+                $label->set_padding($GCUtils::halfMargin,$GCUtils::halfMargin);
                 #my $label = new GCColorLongLabel($self->{style}->{bgColor}, '2em');
                 $label->setMarkup('<span '.$self->{style}->{style}.'>'.$col.'</span>');
                 $self->attach($label, $j, $j + 1, $i, $i + 1, ['expand', 'fill'], 'fill', 0, 0);
