@@ -991,7 +991,6 @@ use locale;
 
         $self->{collectionField} = $self->{preferences}->groupBy;
         $self->{groupItems} = ($self->{collectionField} ne '');
-        return if !$self->{groupItems};
     }
 
     sub sortAll
