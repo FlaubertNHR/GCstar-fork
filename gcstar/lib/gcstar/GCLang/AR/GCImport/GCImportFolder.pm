@@ -31,11 +31,11 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => '������',
-        'Recursive' => '������� �������� �������',
-        'Suffixes' => '����� �������',
-        'SuffixesTooltip' => '����� ����� �������',
-        'Remove' => '���� ������� �� �������',
+        'Name' => 'Folder',
+        'Recursive' => 'Browse sub-folders',
+        'Suffixes' => 'Suffixes or extensions of the files',
+        'SuffixesTooltip' => 'A comma-separated list of suffixes or extensions of files to consider',
+        'Remove' => 'To be removed from names',
         'RemoveTooltip' => 'A comma-seperated list of words that should be removed from file names to create the fetched names',
         'IgnoreMultipleResult'=> 'Ignore when more than 1 result',
         'IgnoreMultipleResultTooltip'=> 'File will be added without fetching infos if more than 1 result',
@@ -43,6 +43,10 @@
         'RemoveTooltipWholeWord' => 'Words will be removed only if they appear as an entire word',
         'RemoveRegularExpr' => 'Regular expression',
         'RemoveTooltipRegularExpr' => 'Consider that \'To be removed from names\' is an perl regular expression',
+        'SkipFileAlreadyInCollection' => 'Add only new files (based on full path)',
+        'SkipFileAlreadyInCollectionTooltip' => 'Add only files not already in the collection (based on their full path)',
+        'SkipFileAlreadyInCollectionOnlyFileName' => 'Add only new files (based on file name)',
+        'SkipFileAlreadyInCollectionOnlyFileNameTooltip' => 'Add only files not already in the collection (based on their file name), update path for moved files, update path for moved files',
      );
 
     # As this plugin shares some values with ImportList, it adds them from it
