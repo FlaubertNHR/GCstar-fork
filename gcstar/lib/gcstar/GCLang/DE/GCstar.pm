@@ -529,8 +529,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Alle Elemente durchsuchen',
         'SearchTitle' => 'Titelsuche',
-        'SearchNoField' => 'No field have been selected for the search box.
-Add some of them in the Filters tab of the collection settings.',
+        'SearchNoField' => 'Es wurden keine Felder für die Suchanfrage ausgewählt.
+Füge einige davon in der Filtersektion unter Einstellungen hinzu.',
 
         'QueryReplaceField' => 'Felder zu ersetzen',
         'QueryReplaceOld' => 'Bisheriger Name',
@@ -571,7 +571,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesFileSize' => 'Dateigröße',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Eigenschaften der Sammlung',
-        'PropertiesDefaultPicture' => 'Default picture',
+        'PropertiesDefaultPicture' => 'Standardbild',
 
         'MailProgramsTitle' => 'Programm zum senden von Emails',
         'MailProgramsName' => 'Name',
