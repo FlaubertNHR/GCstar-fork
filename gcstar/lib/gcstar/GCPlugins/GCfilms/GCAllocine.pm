@@ -339,7 +339,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 my $src = $1;
                 $html =~ s|Avec.*Plus\.\.\.</a>|<table cast=1>$src</table>|i;
-                $self->{curInfo}->{actors} = [];
             }
         }
         
