@@ -195,7 +195,8 @@ use GCImport::GCImportBase;
             find(sub {
                 return if -d $File::Find::name;
                 return if ! /$suffixes$/;
-                push @filesList, $File::Find::name;
+                my $name=Encode::decode_utf8($File::Find::name);
+                push @filesList, $name;
             }, $directory);
         }
         else
