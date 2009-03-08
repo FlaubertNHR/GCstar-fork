@@ -1184,7 +1184,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->{rowContainers}->[$itemLine]->pack_start($eventBox,0,0,0);
             $self->{rowContainers}->[$itemLine]->reorder_child($eventBox, $itemCol);
             $eventBox->show_all;
-            $self->shiftItems($place, 1);
+            $self->shiftItems($place, 1, scalar @{$self->{boxes}});
             splice @{$self->{boxes}}, $place, 0, $eventBox;
             $self->initConversionTables;            
         }
@@ -1371,7 +1371,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->{boxes}->[$previous]->modify_bg('normal', $self->{inactiveBg})
             if (! $self->{withImage}) && $self->{boxes}->[$previous];
         $self->{boxes}->[$previous]->child->set_from_pixbuf($self->{previousPixbufs}->{$idx})
-            if $self->{previousPixbufs}->{$idx} && $self->{boxes}->[$previous]->child;
+            if $self->{previousPixbufs}->{$idx} && $self->{boxes}->[$previous] && $self->{boxes}->[$previous]->child;
         $self->{boxes}->[$previous]->{selected} = 0;
         delete $self->{selectedIndexes}->{$idx};
         
@@ -1455,7 +1455,13 @@ my $timeOutBetweenEnhancements = 50;
         
         return $idx;        
     }
-    
+
+    sub setHeader
+    {
+        my ($self, $header) = @_;
+        $self->{header} = $header;
+    }
+
     sub showCurrent
     {
         my $self = shift;
@@ -1470,7 +1476,16 @@ my $timeOutBetweenEnhancements = 50;
         my $totalRows = int $self->{number} / $self->{columns};
         my $row = (int $self->{current} / $self->{columns}) - 1;
 
-        $adj->set_value((($adj->upper - $adj->lower) / $totalRows) * $row) if $totalRows > 0;
+        my ($hx, $hy, $hw,$hh) = $self->{header}->window->get_geometry
+            if $self->{header};
+
+        # We first use the bottom of the header as starting point
+        my $ypos = $hy + $hh;
+        # And add the items before
+        $ypos += ($row * $self->{vboxHeight}) if $row > 0;
+        
+        #$ypos += ((($adj->upper - $adj->lower) / $totalRows) * $row) if $totalRows > 0;
+        $adj->set_value($ypos);
         return 0;
     }
 
@@ -1981,6 +1996,7 @@ my $timeOutBetweenEnhancements = 50;
                         $label = $self->createHeader($group);
                     }
                     $listBox->pack_start($label, 0, 0, 0);
+                    $list->setHeader($label);
                     $label->show_all;
                 }
                 my $eventBox = new Gtk2::EventBox;
@@ -2147,10 +2163,12 @@ my $timeOutBetweenEnhancements = 50;
             # First look for previous ones
             foreach my $pg(@prevGroups)
             {
+                my $pg = uc $pg;
                 ($found, $place) = (0, 0);
                 # Try to find it in the new groups
                 foreach my $ng (@newGroups)
                 {
+                    $ng = uc($ng);
                     $found = 1 if $ng eq $pg;
                     # As it is sorted, we can stop when we find a greater one
                     last if $ng ge $pg;
@@ -2175,7 +2193,7 @@ my $timeOutBetweenEnhancements = 50;
                 # 2nd parameter means it should be added immediately
                 # 4th one is that we should not change the conversion tables because it's not
                 # a new item
-                $self->{lists}->{$ng}->addItem($new, 1, $idx, 1);
+                $self->{lists}->{uc $ng}->addItem($new, 1, $idx, 1);
             }
             # TODO It should return something else if filtered
             return $idx;
