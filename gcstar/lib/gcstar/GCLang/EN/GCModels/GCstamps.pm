@@ -49,6 +49,7 @@
         Catalog => 'Catalog',
         Number => 'Number',
         Topic => 'Topic',
+        Serie => 'Serie',
         Designer => 'Designer',
         Engraver => 'Engraver',
         Type => 'Type',

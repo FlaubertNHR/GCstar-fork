@@ -75,7 +75,7 @@ xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd" 
 		<value displayed="Ribbed">11</value>
 		<value displayed="Rice">12</value>
 		<value displayed="Silk">13</value>
-		<value displayed="smoothed">14</value>
+		<value displayed="Smoothed">14</value>
 		<value displayed="Thick">15</value>
 		<value displayed="Thin">16</value>
 		<value displayed="Wove">17</value>
@@ -188,6 +188,12 @@ xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd" 
     		label="Topic" 
     		type="short text" 
     		value="gcsfield15" />
+    <field displayed="Serie" 
+    		group="General" 
+    		init="" 
+    		label="Serie" 
+    		type="short text" 
+    		value="gcsfield17" />
     <field displayed="Designer" 
     		group="General" init="" 
     		label="Designer" 
@@ -487,6 +493,8 @@ xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd" 
           <item cols="2" rows="6" type="table">
             <item col="0" for="gcsfield15" row="0" type="label" />
             <item col="1" colspan="1" expand="default" for="gcsfield15" row="0" type="value" />
+            <item col="2" for="gcsfield17" row="0" type="label" />
+            <item col="3" colspan="1" expand="default" for="gcsfield17" row="0" type="value" />
             <item col="0" for="gcsfield20" row="1" type="label" />
             <item col="1" colspan="1" expand="default" for="gcsfield20" row="1" type="value" />
             <item col="0" for="gcsfield21" row="2" type="label" />

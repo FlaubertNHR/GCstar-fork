@@ -31,7 +31,7 @@
 
     our %lang = (
 
-        CollectionDescription => 'Collection de Timbres',
+        CollectionDescription => 'Collection de timbres',
         Items => {0 => 'Timbres',
                   1 => 'Timbre',
                   X => 'Timbres'},
@@ -50,6 +50,7 @@
         Catalog => 'Catalogue',
         Number => 'Numéro',
         Topic => 'Thématique',
+        Serie => 'Série',
         Designer => 'Dessinateur',
         Engraver => 'Graveur',
         Type => 'Genre',
@@ -63,7 +64,7 @@
         CancellationType => 'Type d\'oblitération',
         Comments => 'Commentaires',
         PrintingVariety => 'Type d\'impression',
-        IssueDate => 'Date d\émission',
+        IssueDate => 'Date d\'émission',
         EndOfIssue => 'Fin d\'émission',
         Issue => 'Quantité émise',
         Grade => 'Qualité',
@@ -139,7 +140,7 @@
         
         CoarsedPerforation => 'Dentelure grossière',
         CombPerforation => 'Dentelure en peigne',
-        CompundPerforation => 'Dentelure mixte',
+        CompoundPerforation => 'Dentelure mixte',
         DamagedPerforation => 'Dentelure endommagée',
         DoublePerforation => 'Dentelure double',
         HarrowPerforation => 'Dentelure à la herse',
@@ -172,7 +173,7 @@
         HeavyCancellation => 'Forte oblitération',
         ModerateCancellation => 'Oblitération modérée',
 
-        MintNeverHinged => 'Neuve sans charnière',
+        MintNeverHinged => 'Intacte',
         MintLightHinged => 'Légère trace de charnière',
         HingedRemnant => 'Marque de charnière',
         HeavilyHinged => 'Grande trace de charnière',
@@ -183,7 +184,7 @@
         Perfect => 'Parfaite',
         VeryNice => 'Très belle',
         Nice => 'Belle',
-        Average => 'Correcte',
+        Average => 'Correct',
         Incomplete => 'Incomplète',
      );
 }
