@@ -269,9 +269,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $origtext =~ s/^Film //;
                     $self->{curInfo}->{country} = ucfirst $origtext;
                 }
-                elsif ( $origtext =~ /^Durée/ )
+                elsif ( $origtext =~ /^Dur.e/ )
                 {
-                    $origtext =~ s/^Durée : (.*)?/$1/;
+                    $origtext =~ s/^Dur.e : (.*)?/$1/;
                     $self->{curInfo}->{time} = $origtext;
                 }
                 elsif ( $origtext =~ /^Titre original/ )
@@ -284,7 +284,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     #Detecting actors from fichefilm page
                     $self->{insideActors} = 1;
                 }
-                elsif ( $origtext =~ /^Réalisé par/ )
+                elsif ( $origtext =~ /^R.alis. par/ )
                 {
                     $self->{insideDirector} = 1;
                 }
