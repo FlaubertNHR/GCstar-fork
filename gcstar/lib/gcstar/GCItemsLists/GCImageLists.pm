@@ -449,7 +449,6 @@ my $timeOutBetweenEnhancements = 50;
                     if $_->{eventBox};
             }
         }
-        
         $self->{cache} = [];
     }
 
@@ -927,7 +926,6 @@ my $timeOutBetweenEnhancements = 50;
             $item->{eventBox} = $self->createEventBox($info);
             $item->{keyHandler} = 0;
             $item->{mouseHandler} = 0;
-        
             $self->{cache}->[$info->{idx}] = $item;
         }
         return $self->{cache}->[$info->{idx}];
@@ -1010,6 +1008,7 @@ my $timeOutBetweenEnhancements = 50;
         
         $self->{count}++;
         $self->{displayedNumber}++;
+        $self->{header}->show_all if $self->{header} && $self->{displayedNumber} > 0;
     }
 
     # Params:
@@ -1259,7 +1258,7 @@ my $timeOutBetweenEnhancements = 50;
             {
                 $_->{idx} += $direction;
                 $self->{cache}->[$_->{idx}]->{eventBox}->{idx} = $_->{idx}
-                    if $_->{idx} > 0;
+                    if ($_->{idx} > 0) && $self->{cache}->[$_->{idx}];
             }
             if ($shifting)
             {
@@ -1287,7 +1286,28 @@ my $timeOutBetweenEnhancements = 50;
             $newDisplayed++;
         }
     }
-    
+
+    sub shiftIndexes
+    {
+        my ($self, $indexes) = @_;
+        my $nbIndexes = scalar @$indexes;
+        my $nbLower;
+        my $currentIdx;
+        foreach my $box(@{$self->{boxes}})
+        {
+            # Find how many are lowers in our indexes
+            # We suppose they are sorted
+            $nbLower = 0;
+            $currentIdx = $box->{info}->{idx};
+            foreach (@$indexes)
+            {
+                last if $_ > $currentIdx;
+                $nbLower++;
+            }
+            $box->{info}->{idx} -= $nbLower;
+        }
+    }
+
     sub initConversionTables
     {
         my $self = shift;
@@ -1300,15 +1320,67 @@ my $timeOutBetweenEnhancements = 50;
             $displayed++;
         }
     }
+
+    sub dumpBoxes
+    {
+        my ($self, $i) = @_;
+        return;
+        print "\n========= Boxes $i =============\n";
+        foreach (@{$self->{boxes}})
+        {
+            print $_->{info}->{idx}, "\n";
+        }
+        print "===============================\n\n";
+    }
+    
+    sub dumpCache
+    {
+        my ($self, $i) = @_;
+        return;
+        #return if $i <10;
+        return if $self->{header}->get_label !~ /Action/;
+        my $k = 0;
+        print "\n========= Cache $i for ",$self->{header}->get_label,"=============\n";
+        foreach (@{$self->{cache}})
+        {
+            print "$k : $_\n";
+            $k++;
+        }
+        print "===============================\n\n";
+    }
+    
+    sub dumpDisplayed
+    {
+        my ($self, $i) = @_;
+        return;
+        use Data::Dumper;
+        print "\n======= Displayed $i for ",$self->{header}->get_label," ===========\n";
+        print Dumper($self->{displayedToIdx}), "\n";
+        print "===============================\n\n";
+    }
+    
+    sub dumpIdx
+    {
+        my ($self, $i) = @_;
+        return;
+        use Data::Dumper;
+        print "\n======= Idx $i for ",$self->{header}->get_label," ===========\n";
+        print Dumper($self->{idxToDisplayed}), "\n";
+        print "===============================\n\n";
+    }
     
     sub removeItem
     {
         my ($self, $idx) = @_;
+        $self->dumpDisplayed(0);
+        $self->dumpIdx(0);
         $self->{count}--;
         $self->{displayedNumber}--;
+        $self->{header}->hide if $self->{displayedNumber} <= 0;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my $itemLine = int $displayed / $self->{columns};
         #my $itemCol = $displayed % $self->{columns};
+        $self->dumpCache(11);
         $self->{rowContainers}->[$itemLine]->remove(
             $self->{cache}->[$idx]->{eventBox}
         );
@@ -1320,12 +1392,17 @@ my $timeOutBetweenEnhancements = 50;
         $self->{cache}->[$idx]->{eventBox}->destroy;
         $self->{cache}->[$idx]->{eventBox} = 0;
 
+        $self->dumpCache(0);
+        
         splice @{$self->{cache}}, $idx, 1;
+        $self->dumpCache(1);
 
         splice @{$self->{boxes}}, $self->{idxToDisplayed}->{$idx}, 1;
 
         $self->shiftItems($displayed, -1);
+        $self->dumpDisplayed(1);
         $self->initConversionTables;
+        $self->dumpDisplayed(2);
 
         splice @{$self->{itemsArray}}, $itemsArrayIdx, 1;
         my $next = $self->{displayedToIdx}->{$displayed};
@@ -1337,11 +1414,15 @@ my $timeOutBetweenEnhancements = 50;
         #$self->select($next, 1);
         
         my $last = scalar @{$self->{itemsArray}};
-        delete $self->{idxToDisplayed}->{$last};
+        #delete $self->{idxToDisplayed}->{$self->{displayedToIdx}->{$last}};
         delete $self->{displayedToIdx}->{$last};
+        # To be sure we still have consistent data, we re-initialize the other hash by swapping keys and values.
+        my ($k,$v);
+        $self->{idxToDisplayed}->{$v} = $k while (($k,$v) = each %{$self->{displayedToIdx}});
 
         $self->{number}--;
-
+        $self->dumpDisplayed(5);
+$self->dumpIdx(5);
         return $next;
     }
 
@@ -2147,6 +2228,64 @@ my $timeOutBetweenEnhancements = 50;
         return $self->{currentList}->getCurrentIdx;
     }
 
+    sub removeCurrentItems
+    {
+        my $self = shift;
+        # TODO : This doesn't work if there are items selected in many lists
+
+        my @indexes = sort @{$self->getCurrentItems};
+        my $selected;
+        my @listWhereAlreadyRemoved;
+        # Find other lists where they were
+        foreach my $list(values %{$self->{lists}})
+        {
+            next if $list == $self->{currentList};
+            foreach my $idx(@indexes)
+            {
+                my $nbRemoved = 0;
+                if ($list->{cache}->[$idx])
+                {
+                    $list->removeItem($idx - $nbRemoved);
+                    push @listWhereAlreadyRemoved,  0 + $list;
+                }
+                $list->dumpCache(12);
+                splice @{$list->{cache}}, $idx - $nbRemoved, 1;
+                $nbRemoved++;
+                $list->dumpCache(13);
+            }
+        }
+
+        $selected = $self->{currentList}->removeCurrentItems;
+        push @listWhereAlreadyRemoved, $self->{currentList};
+
+        # Now we have to adjust all of the indexes in other lists
+        foreach my $list(values %{$self->{lists}})
+        {
+            # We don't perform the switch if we already removed the item
+            my $found = 0;
+            foreach my $listRm(@listWhereAlreadyRemoved)
+            {
+                if ($listRm == $list)
+                {
+                    # Found a list where we removed it
+                    $found = 1;
+                    last;
+                }
+            }
+            next if $found;
+            $list->shiftIndexes(\@indexes);
+            $list->initConversionTables;
+        }
+        return $selected;
+    }
+
+    sub getCurrentItems
+    {
+        my $self = shift;
+        # TODO : This doesn't work if there are items selected in many lists
+        return $self->{currentList}->getCurrentItems;
+    }
+
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
@@ -2187,7 +2326,7 @@ my $timeOutBetweenEnhancements = 50;
                     $self->{lists}->{$pg}->removeItem($idx);
                 }
             }
-            # Now we should have a list where just the new groups
+            # Now we should have a list whith just the new groups
             foreach my $ng(@newGroups)
             {
                 # 2nd parameter means it should be added immediately
@@ -2209,6 +2348,7 @@ my $timeOutBetweenEnhancements = 50;
         return if our $AUTOLOAD =~ /::DESTROY$/;
         (my $name = $AUTOLOAD) =~ s/.*?::(.*)/$1/;
         my $self = shift;
+        GCUtils::printStack(6);
         print "CALLING $name\n";
         return $self->{list}->$name(@_);
     }
