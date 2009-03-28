@@ -2,7 +2,7 @@ package GCPlugins::GCTVepisodes::GCTvdb;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
+#  Copyright 2005-2007 Tian
 #
 #  This file is part of GCstar.
 #
@@ -293,6 +293,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                     }
                     if ($self->{isImage})
                     {
+                        $origtext =~ s/-/\//g;
                         $self->{itemsList}[$self->{itemIdx}]->{image} = "http://thetvdb.com/banners/".$origtext;
                         $self->{isImage} = 0;
                         return;
