@@ -1230,6 +1230,24 @@ use strict;
                     $layoutItem->add($layoutBox);
                     $self->insert($layoutItem, -1);
                 }
+                elsif ($_ eq 'MenuSavedSearches')
+                {                    
+                    $self->{controls}->{userFiltersOption} = new GCMenuList;
+                    $self->{controls}->{userFiltersOption}->setTitle('MenuSavedSearches');
+                    $self->{controls}->{userFiltersOption}->signal_connect('changed' => sub {
+                        return if $self->{blocked};
+                        $self->{parent}->selectAll;
+                        my $idx = $self->{controls}->{userFiltersOption}->getValue;
+                        $self->{parent}->setSearchWithTypes(%{$self->{userFilters}->[$idx]});
+                    });
+                    
+                    my $filterBox = new Gtk2::VBox(0,0);
+                    $filterBox->set_border_width(0);
+                    $filterBox->pack_start($self->{controls}->{userFiltersOption}, 1, 0, 0);
+                    my $filterItem = new Gtk2::ToolItem;
+                    $filterItem->add($filterBox);
+                    $self->insert($filterItem, -1);
+                }
                 elsif ($_ eq 'ToolbarQuickSearch')
                 {
                     my $quickBox = new Gtk2::HBox(0,0);
@@ -1371,6 +1389,16 @@ use strict;
             $self->{controls}->{layoutOption}->setValues(\@panels);
         }
 
+        if ($self->{controls}->{userFiltersOption})
+        {
+            $self->{userFilters} = $model->getUserFilters;
+            my $i = 0;
+            my @filters = map {{value => $i++,
+                               displayed => $model->getDisplayedText($_->{name})}}
+                             @{$self->{userFilters}};
+            $self->{controls}->{userFiltersOption}->setValues(\@filters);
+        }
+
         # Hide tonight button if needed
         if ($self->{controls}->{'gtk-execute'})
         {
@@ -1492,6 +1520,7 @@ use strict;
             'gtk-dnd', 'gtk-delete', 'gtk-find-and-replace',
             'gtk-help',
             'ToolbarGroupBy', 'ToolbarQuickSearch', 'OptionsView', 'OptionsLayout',
+            'MenuSavedSearches'
         ], 1);
     }
     

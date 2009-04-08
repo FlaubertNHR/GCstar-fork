@@ -2803,6 +2803,11 @@ BEGIN {
     sub setValues
     {
         my ($self, $values, $separatorPosition, $preserveValue) = @_;
+        if ($self->{title})
+        {
+            $separatorPosition = 1;
+            unshift @$values, {value => -1, displayed => $self->{title}};
+        }
         my $model = $self->{listModel};
         my $previous = $self->getValue if $preserveValue;
         $self->{values} = $values;
@@ -2833,7 +2838,13 @@ BEGIN {
         my $self = shift;
         $self->{default} = -1;
     }
-    
+
+    sub setTitle
+    {
+        my ($self, $title) = @_;
+        $self->{title} = $title;
+    }
+
     sub new
     {
         my ($proto, $values, $separatorPosition) = @_;
