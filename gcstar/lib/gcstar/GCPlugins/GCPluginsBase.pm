@@ -42,6 +42,7 @@ use utf8;
 
         $ua->agent('Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0');
         $ua->default_header('Accept-Encoding' => 'x-gzip');
+        $ua->default_header('Accept' => 'text/html');
         $self->{ua} = $ua;
         
         $self->{itemIdx} = -1;
