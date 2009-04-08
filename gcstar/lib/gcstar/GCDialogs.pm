@@ -294,7 +294,7 @@ $hasAboutDialog = 0 if $@;
             my $pixbuf = GCUtils::scaleMaxPixbuf($self->{originalPixbuf}, $allocation->width, $allocation->height);
             $self->{image}->set_from_pixbuf($pixbuf);
             ($self->{width}, $self->{height}) = ($width, $height);
-        });
+        }) if $self->{scrollArea};
         my $code = $self->run;
         $self->hide;
     }
