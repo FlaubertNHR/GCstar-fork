@@ -2188,6 +2188,7 @@ BEGIN {
             my $response = $imageDialog->run;
             $fileName = $imageDialog->get_filename;
             $imageDialog->destroy;
+
             $self->{parent}->showMe;
             if ($response eq 'ok')
             {
@@ -2500,6 +2501,8 @@ BEGIN {
         $self->{itemOpen} = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{ContextChooseImage});
         my $itemOpenImage = Gtk2::Image->new_from_stock('gtk-open', 'menu');
         $self->{itemOpen}->set_image($itemOpenImage);
+        # This item will be deactivated if the component is locked
+        $self->{itemOpen}->set_sensitive(!$self->{locked});
         $self->{itemOpen}->signal_connect("activate" , sub {
             $self->changeImage;
         });
@@ -2524,6 +2527,8 @@ BEGIN {
         }
 
         $self->{itemClear} = Gtk2::ImageMenuItem->new_from_stock('gtk-clear',undef);
+        # This item will be deactivated if the component is locked
+        $self->{itemClear}->set_sensitive(!$self->{locked});
         $self->{itemClear}->signal_connect("activate" , sub {
             $self->clearImage;
         });
@@ -2611,13 +2616,6 @@ BEGIN {
         my ($self, $locked) = @_;
     
         $self->{locked} = $locked;
-
-        # Probably not required anymore, now that menus are generated on the fly:
-
-#        for my $menu('Open', 'Clear')
-#        {
-#            $self->{'item'.$menu}->set_sensitive(!$locked);
-#        }		
     }
     
     sub showImage
