@@ -8,6 +8,8 @@
 		- Press rating added to movies collections
 
 	* Bugs fixed
+		- Collections with invalid characters will be auto-repaired instead of
+		  generating error message and being unusable.
 		- Histories were lost when edition the collection model.
 		- Issues fixed with grouping when there are some spaces in lists.
 		- Default size for history of opened files is 5 instead of 1.
