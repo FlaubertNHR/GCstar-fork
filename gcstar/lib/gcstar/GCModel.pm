@@ -426,8 +426,13 @@ our $linkNameSeparator = '##';
                 my $xs = XML::Simple->new;
                 my $filter = $xs->XMLin($filterFile,
                                         ForceArray => ['info', 'filter']);
-                push @filters, $filter;
                 $self->{isUserFilterSaved}->{$filter->{name}} = 1;
+                foreach my $info (@{$filter->{info}})
+                {
+                    $info->{filter}->[1] = 0 if ref $info->{filter}->[1] eq 'HASH';
+                    $info->{filter}->[2] = undef if ref $info->{filter}->[2] eq 'HASH';
+                }
+                push @filters, $filter;
             }
             $self->{userFilters} = \@filters;
         }
