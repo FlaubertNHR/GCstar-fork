@@ -1233,12 +1233,19 @@ use strict;
                 elsif ($_ eq 'MenuSavedSearches')
                 {                    
                     $self->{controls}->{userFiltersOption} = new GCMenuList;
-                    $self->{controls}->{userFiltersOption}->setTitle('MenuSavedSearches');
+                    $self->{controls}->{userFiltersOption}->setTitle($self->{parent}->{lang}->{MenuSavedSearches});
                     $self->{controls}->{userFiltersOption}->signal_connect('changed' => sub {
                         return if $self->{blocked};
-                        $self->{parent}->selectAll;
                         my $idx = $self->{controls}->{userFiltersOption}->getValue;
-                        $self->{parent}->setSearchWithTypes(%{$self->{userFilters}->[$idx]});
+                        if ($idx == -1)
+                        {
+                            $self->{parent}->removeSearch(0);
+                        }
+                        else
+                        {
+                            $self->{parent}->removeSearch(1);
+                            $self->{parent}->setSearchWithTypes(%{$self->{userFilters}->[$idx]});
+                        }
                     });
                     
                     my $filterBox = new Gtk2::VBox(0,0);
@@ -1326,6 +1333,22 @@ use strict;
         $self->insert($logoItem, -1);
     }
 
+    sub createUserFilters
+    {
+        my ($self, $model) = @_;
+        $self->{blocked} = 1;
+        if ($self->{controls}->{userFiltersOption})
+        {
+            $self->{userFilters} = $model->getUserFilters;
+            my $i = 0;
+            my @filters = map {{value => $i++,
+                               displayed => $model->getDisplayedText($_->{name})}}
+                             @{$self->{userFilters}};
+            $self->{controls}->{userFiltersOption}->setValues(\@filters);
+        }
+        $self->{blocked} = 0;
+    }
+
     sub setShowFieldsSelection
     {
         my ($self, $value) = @_;
@@ -1389,15 +1412,7 @@ use strict;
             $self->{controls}->{layoutOption}->setValues(\@panels);
         }
 
-        if ($self->{controls}->{userFiltersOption})
-        {
-            $self->{userFilters} = $model->getUserFilters;
-            my $i = 0;
-            my @filters = map {{value => $i++,
-                               displayed => $model->getDisplayedText($_->{name})}}
-                             @{$self->{userFilters}};
-            $self->{controls}->{userFiltersOption}->setValues(\@filters);
-        }
+        $self->createUserFilters($model);
 
         # Hide tonight button if needed
         if ($self->{controls}->{'gtk-execute'})

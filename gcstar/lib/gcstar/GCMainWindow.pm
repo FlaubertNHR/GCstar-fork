@@ -1305,6 +1305,7 @@ use Gtk2;
         my ($self, $filter) = @_;
         $self->{model}->addUserFilter($filter);
         $self->{menubar}->createUserFilters($self->{model});
+        $self->{toolbar}->createUserFilters($self->{model});
     }
 
     sub saveCurrentSearch
@@ -1326,6 +1327,7 @@ use Gtk2;
             $self->{model}->setUserFilters($dialog->getUserFilters);
             $self->{model}->deleteUserFilters($dialog->getDeletedFilters);
             $self->{menubar}->createUserFilters($self->{model});
+            $self->{toolbar}->createUserFilters($self->{model});
         }
     }
 
