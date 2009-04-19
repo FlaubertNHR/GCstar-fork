@@ -21,6 +21,8 @@ name="GCcomics">
 				<field>series</field>
 				<field>volume</field>
 				<field>title</field>
+				<field>type</field>
+				<field>format</field>
 			</results>
 		</fields>
 
@@ -168,15 +170,15 @@ name="GCcomics">
 		<field value="type"
 				type="history text"
 				label="Type"
-				init="1st Edition"
+				init=""
 				group="details"
-				imported="false"/>
+				imported="true"/>
 		<field value="category"
 				type="history text"
 				label="Category"
-				init="Comic"
+				init=""
 				group="details"
-				imported="false"/>
+				imported="true"/>
 		<field value="format"
 				type="history text"
 				label="Format"
@@ -202,7 +204,7 @@ name="GCcomics">
 				label="Cost"
 				init=""
 				group="details"
-				imported="false"/>
+				imported="true"/>
 		<field value="rating"
 				type="number"
                                 displayas="graphical"
