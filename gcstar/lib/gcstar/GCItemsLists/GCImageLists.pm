@@ -52,7 +52,6 @@ my $timeOutBetweenEnhancements = 50;
         $self->{coverField} = $parent->{model}->{commonFields}->{cover};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
-        $self->{orderSet} = 0;
         $self->{selectedIndexes} = {};
         $self->{previousSelectedDisplayed} = 0;
         $self->{displayedToItemsArray} = {};
@@ -251,14 +250,6 @@ my $timeOutBetweenEnhancements = 50;
         }
     }
 
-    sub savePreferences
-    {
-        my ($self, $preferences) = @_;
-        return if !$self->{orderSet};
-        $preferences->sortField($self->{titleField});
-        $preferences->sortOrder($self->{currentOrder});
-    }
-
     sub couldExpandAll
     {
         my $self = shift;
@@ -297,7 +288,6 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $order) = @_;
         $order = 0 if !defined $order;
-        $self->{orderSet} = 1;
         $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
                                                : $self->{preferences}->sortOrder;
         #$self->remove($self->{sortButton});
@@ -1783,6 +1773,7 @@ $self->dumpIdx(5);
         $self->{searchEntry} = new Gtk2::Entry;
         #$self->{list} = new GCBaseImageList($self, $columns);
         
+        $self->{orderSet} = 0;
         $self->{sortButton} = Gtk2::Button->new;
         $self->setSortButton($self->{preferences}->sortOrder);
         $self->{searchEntry}->signal_connect('changed' => sub {
@@ -1819,7 +1810,7 @@ $self->dumpIdx(5);
         $self->pack_start($self->{searchEntry},0,0,0);
 
         $self->{sortButton}->signal_connect('clicked' => sub {
-            $self->{list}->setSortOrder(-1);
+            $self->setSortOrder(-1);
             $self->setSortButton;
         });
         
@@ -1833,9 +1824,8 @@ $self->dumpIdx(5);
     sub setSortButton
     {
         my ($self, $order) = @_;
-        $order = $self->{list}->{currentOrder}
+        $order = $self->{currentOrder}
             if !defined $order;
-            
         my $image = Gtk2::Image->new_from_stock($order
                                                   ? 'gtk-sort-descending'
                                                   : 'gtk-sort-ascending',
@@ -2008,9 +1998,8 @@ $self->dumpIdx(5);
         # We insert it in the list
         my @tmpList = @{$self->{orderedLists}};
         push @tmpList, $group;
-        
         # We sort it
-        if ($self->{currentOrder} == 1)
+        if ($self->{currentOrder} == 0)
         {
             @tmpList = reverse sort @tmpList;
         }
@@ -2162,10 +2151,45 @@ $self->dumpIdx(5);
     sub setSortOrder
     {
         my ($self, $order) = @_;
+        $self->{orderSet} = 1;
+        my $first = 1;
+
         foreach (values %{$self->{lists}})
         {
             $_->setSortOrder($order);
+            # We get it computed by the first internal list
+            $self->{currentOrder} = $_->{currentOrder}
+                if $first;
+            $first = 0;
         }
+        # Now the internal lists are ordered, we need to order them
+        my @tmpList = @{$self->{orderedLists}};
+        # We sort the list
+        if ($self->{currentOrder} == 0)
+        {
+            @tmpList = reverse sort @{$self->{orderedLists}};
+        }
+        else
+        {
+            @tmpList = sort @{$self->{orderedLists}};
+        }
+        
+        # Clear the current view
+        my @children = $self->{mainList}->get_children;
+        foreach my $child(@children)
+        {
+            $self->{mainList}->remove($child);
+        }
+        
+        # And fill it again with the current order
+        foreach my $refGroup(@tmpList)
+        {
+            $self->{mainList}->pack_start($self->{listBoxes}->{$refGroup}, 1, 1, 0);
+            $self->{listBoxes}->{$refGroup}->show_all;
+        }
+
+        # Save the new order
+        $self->{orderedLists} = \@tmpList;
     }
 
     sub setFilter
@@ -2219,7 +2243,10 @@ $self->dumpIdx(5);
 
     sub savePreferences
     {
-        # TODO :
+        my ($self, $preferences) = @_;
+        return if !$self->{orderSet};
+        $preferences->sortField($self->{titleField});
+        $preferences->sortOrder($self->{currentOrder});
     }
 
     sub getCurrentIdx
