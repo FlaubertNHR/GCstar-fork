@@ -801,6 +801,11 @@ use locale;
         $self->{list}->set_search_column($self->{generatedIndex});
         $self->{list}->set_expander_column($self->{columns}->{$self->{generatedField}});
 
+        $self->{sorter}->signal_connect('rows-reordered' => sub {
+            my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
+            $self->{list}->set_search_column($fieldId);
+        });
+
         # Initializing sort methods
         my $colIdx = 0;
         #my $secondarySort = 1;
@@ -1268,6 +1273,7 @@ use locale;
         }
         $self->{sorter}->set_sort_column_id($self->{fieldToId}->{$field},
                                            $realOrder ? 'ascending' : 'descending');
+        $self->{list}->set_search_column($self->{fieldToId}->{$field});
         $self->{sorter}->set_default_sort_func(undef, undef);
         $splash->setProgressForItemsSort(4*$step) if $progressNeeded;
     }
