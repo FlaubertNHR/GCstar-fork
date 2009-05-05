@@ -1545,17 +1545,20 @@ $self->dumpIdx(5);
  
         my $adj = $self->{scroll}->get_vadjustment;
         my $totalRows = int $self->{number} / $self->{columns};
-        my $row = (int $self->{current} / $self->{columns}) - 1;
+        my $row = (int $self->{current} / $self->{columns});
 
-        my ($hx, $hy, $hw,$hh) = $self->{header}->window->get_geometry
-            if $self->{header};
-
-        # We first use the bottom of the header as starting point
-        my $ypos = $hy + $hh;
-        # And add the items before
-        $ypos += ($row * $self->{vboxHeight}) if $row > 0;
+        my $ypos = 0;
+        if ($self->{header})
+        {
+            $ypos = $self->{header}->allocation->y;
+            # We scroll also the size of the header.
+            # But we don't do that for the 1st row to have it displayed then.
+            $ypos += $self->{header}->allocation->height
+                if $row;
+        }
+        # Add the items before
+        $ypos += (($row - 1) * $self->{vboxHeight});
         
-        #$ypos += ((($adj->upper - $adj->lower) / $totalRows) * $row) if $totalRows > 0;
         $adj->set_value($ypos);
         return 0;
     }
@@ -2152,44 +2155,53 @@ $self->dumpIdx(5);
     {
         my ($self, $order) = @_;
         $self->{orderSet} = 1;
-        my $first = 1;
 
-        foreach (values %{$self->{lists}})
+        if ($self->{groupItems})
         {
-            $_->setSortOrder($order);
-            # We get it computed by the first internal list
-            $self->{currentOrder} = $_->{currentOrder}
-                if $first;
-            $first = 0;
-        }
-        # Now the internal lists are ordered, we need to order them
-        my @tmpList = @{$self->{orderedLists}};
-        # We sort the list
-        if ($self->{currentOrder} == 0)
-        {
-            @tmpList = reverse sort @{$self->{orderedLists}};
+            my $first = 1;
+            foreach (values %{$self->{lists}})
+            {
+                $_->setSortOrder($order);
+                # We get it computed by the first internal list
+                $self->{currentOrder} = $_->{currentOrder}
+                    if $first;
+                $first = 0;
+            }
+            # Now the internal lists are ordered, we need to order them
+            my @tmpList = @{$self->{orderedLists}};
+            # We sort the list
+            if ($self->{currentOrder} == 0)
+            {
+                @tmpList = reverse sort @{$self->{orderedLists}};
+            }
+            else
+            {
+                @tmpList = sort @{$self->{orderedLists}};
+            }
+            
+            # Clear the current view
+            my @children = $self->{mainList}->get_children;
+            foreach my $child(@children)
+            {
+                $self->{mainList}->remove($child);
+            }
+            # And fill it again with the current order
+            foreach my $refGroup(@tmpList)
+            {
+                $self->{mainList}->pack_start($self->{listBoxes}->{$refGroup}, 1, 1, 0);
+                $self->{listBoxes}->{$refGroup}->show_all;
+            }
+    
+            # Save the new order
+            $self->{orderedLists} = \@tmpList;
         }
         else
         {
-            @tmpList = sort @{$self->{orderedLists}};
+            $self->{currentList}->setSortOrder($order);
+            $self->{currentList}->show_all;
+            # We get it computed by the first internal list
+            $self->{currentOrder} = $self->{currentList}->{currentOrder};
         }
-        
-        # Clear the current view
-        my @children = $self->{mainList}->get_children;
-        foreach my $child(@children)
-        {
-            $self->{mainList}->remove($child);
-        }
-        
-        # And fill it again with the current order
-        foreach my $refGroup(@tmpList)
-        {
-            $self->{mainList}->pack_start($self->{listBoxes}->{$refGroup}, 1, 1, 0);
-            $self->{listBoxes}->{$refGroup}->show_all;
-        }
-
-        # Save the new order
-        $self->{orderedLists} = \@tmpList;
     }
 
     sub setFilter
