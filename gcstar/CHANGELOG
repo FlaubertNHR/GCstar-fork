@@ -1,21 +1,71 @@
 1.5.0
 
 	* User interface changes
+		- Items can be grouped in picture mode.
 		- Pictures are resized if needed when displayed in a window.
+		- User filters can be added to toolbar.
+		- Columns used for quick searches is the one used for ordering in
+		  detailed mode.
+		- File associated to an item can be a URL (http or ftp) instead of a
+		  local file.
+		- Search box displays a message when no field have been selected in
+		  personal model.
 
 	* Default collections changes
+		- New default collections:
+			Stamps (by Bigoud)
+			
 		- Rank in series added to books collections
 		- Press rating added to movies collections
+
+	* New plugins to fetch information from websites:
+		- Video games:
+			Amazon (CA - EN) and NextGame (IT) provided by TPF.
+		- Movies:
+			Internet Bookshop (IT) provided by t-storm.
+			Alpacine and CartelesMetropoliGlobal (ES) provided by DoVerMan.
+			Kinopoisk (RU) provided by Nazarov Pavel.
+		- Books:
+			Saraiva (PT) provided by nirev.
+		- Comics:
+			Manga-Sanctuary (FR) provided by Biggriffon.
 
 	* Bugs fixed
 		- Collections with invalid characters will be auto-repaired instead of
 		  generating error message and being unusable.
-		- Histories were lost when edition the collection model.
+		- Prevent data corruption if a crash occurs while saving collection.
+		- Histories were lost when editing the collection model.
 		- Issues fixed with grouping when there are some spaces in lists.
 		- Default size for history of opened files is 5 instead of 1.
 		- Item window was shown after closing a picture window.
-		- Fixed issues with suffixes in plugin to import from a folder. Patch
-		  from bubblegum.
+		- Fixed problems when saving searches with numeric comparisons.
+		- Fixed issues with suffixes in plugin to import from a folder.
+		- Disable items in popup menu for pictures when collection is locked.
+		- Correctly export value in options fields when using personal models.
+		- Bug fixed when performing a search while the current item has been
+		  modified.
+		- Bug fixed in some website plugins:
+			All Amazon plugins
+			All Tvdb plugins (TV shows episodes)
+			Adlibris (Books - FI, SV)
+			Alapage (Books - FR)
+			Alapage (Video Games - FR)
+			Allocine (Movies - FR)
+			Bedetheque (Comics - FR)
+			Bol (Books - IT)
+			Buscape (Books - PT)
+			Cinemotions (Movies - FR)
+			DicoDuNet (FR)
+			Discogs (Music - EN)
+			FilmWeb (Movies - PL)
+			Fnac (Books - FR)
+			GameSpot (Video Games - EN)
+			IMDb (Movies - EN)
+			ISBNdb (Books - EN)
+			JeuxVideo.com (Video games - FR)
+			MobyGames (Video games - EN)
+			nooSFere (Books - FR)
+			OFDb (Movies - DE)
 
 -------------------------------------------------------------------
 
