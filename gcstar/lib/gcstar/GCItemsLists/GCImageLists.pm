@@ -46,8 +46,6 @@ my $timeOutBetweenEnhancements = 50;
         
         my $parent = $container->{parent};
         
-        $self->{withImage} = $parent->{options}->listBgPicture;
-        $self->{useOverlays} = ($parent->{options}->useOverlays) && ($parent->{model}->{collection}->{options}->{overlay}->{image});        
         $self->{preferences} = $parent->{model}->{preferences};
         $self->{coverField} = $parent->{model}->{commonFields}->{cover};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
@@ -59,112 +57,19 @@ my $timeOutBetweenEnhancements = 50;
         $self->{scroll} = $container->{scroll};
         $self->{searchEntry} = $container->{searchEntry};
         
-        $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
-        $self->{skin} = $parent->{options}->listImgSkin;
-        $self->{withReflect} = ($self->{withImage} && ($self->{skin} =~ /Glass/ )) ? 1 : 0;
 
         $self->{preferences}->sortOrder(1)
             if ! $self->{preferences}->exists('sortOrder');
-        $parent->{options}->listImgSize(2) if ! $parent->{options}->exists('listImgSize');
-        $self->{size} = $parent->{options}->listImgSize;
-
-        # Sets image width/height (for size = 2), getting value from the collection model or setting to
-        # default values of 120, 160 if not specified in model file
-        $self->{imgWidth} = (exists $parent->{model}->{collection}->{options}->{defaults}->{listImageWidth})
-                          ? $parent->{model}->{collection}->{options}->{defaults}->{listImageWidth}
-                          : 120;
-        $self->{imgHeight} = (exists $parent->{model}->{collection}->{options}->{defaults}->{listImageHeight})
-                           ? $parent->{model}->{collection}->{options}->{defaults}->{listImageHeight}
-                           : 160;
-
-        $self->{vboxWidth} = $self->{imgWidth} + 10;
-        $self->{vboxHeight} = $self->{imgHeight} + 10;
-        $self->{vboxHeight} += 20 if $self->{withImage};
-
-        $self->{factor} = ($self->{size} == 0) ? 0.5
-                        : ($self->{size} == 1) ? 0.8
-                        : ($self->{size} == 3) ? 1.5
-                        : ($self->{size} == 4) ? 2
-                        :                        1;                        
-        $self->{imgWidth} *= $self->{factor};
-        $self->{imgHeight} *= $self->{factor};
-        $self->{vboxWidth} = $self->{imgWidth} + (10 * $self->{factor});
-        $self->{vboxHeight} = $self->{imgHeight} + (10 * $self->{factor});
-        $self->{vboxHeight} += (20 * $self->{factor}) if $self->{withImage};
-        $self->{vboxHeight} += (30 * $self->{factor}) if $self->{withReflect};
-        $self->{pageCount} = int 5 / $self->{factor};
-        
-#        $self->{scroll} = new Gtk2::ScrolledWindow;
-#        $self->{scroll}->set_policy ('automatic', 'automatic');
-#        $self->{scroll}->set_shadow_type('none');
         
         $self->{parent} = $container->{parent};
         
-        $self->{sortButton} = Gtk2::Button->new_from_stock('gtk-sort-descending');
-#        $self->{searchEntry} = new Gtk2::Entry;
-#        $self->{searchEntry}->signal_connect('changed' => sub {
-#            return if ! $self->{searchEntry}->get_text;
-#            $self->internalSearch;
-#        });
-#        $self->{searchEntry}->signal_connect('key-press-event' => sub {
-#            my ($widget, $event) = @_;
-#            Glib::Source->remove($self->{searchTimeOut})
-#                if $self->{searchTimeOut};
-#            return if ! $self->{searchEntry}->get_text;
-#            my $key = Gtk2::Gdk->keyval_name($event->keyval);
-#            if ($key eq 'Escape')
-#            {
-#                $self->hideSearch;
-#                return 1;
-#            }
-#            $self->{searchTimeOut} = Glib::Timeout->add(4000, sub {
-#                $self->hideSearch;
-#                $self->{searchTimeOut} = 0;
-#                return 0;
-#            });
-#
-#            return 0;
-#        });
-        
-        #$self->{list} = new Gtk2::VBox(0,0);
         $self->{tooltips} = Gtk2::Tooltips->new();
         
         $self->{columns} = $columns;
         $self->clearCache;
 
-        # Pixbuf for lending icon
-        my $lendImageFile = $ENV{GCS_SHARE_DIR}.'/overlays/lend_';
-        $lendImageFile .= ($self->{size} < 1) ? 'verysmall'
-                        : ($self->{size} < 2) ? 'small'
-                        : ($self->{size} < 3) ? 'med'
-                        : ($self->{size} < 4) ? 'large'
-                        :                       'xlarge';  
-        $self->{lendPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($lendImageFile.'.png');
-
-        # Pixbuf for favourite icon
-        my $favImageFile = $ENV{GCS_SHARE_DIR}.'/overlays/favourite_';
-        $favImageFile .= ($self->{size} < 1) ? 'verysmall'
-                       : ($self->{size} < 2) ? 'small'
-                       : ($self->{size} < 3) ? 'med'
-                       : ($self->{size} < 4) ? 'large'
-                       :                       'xlarge';  
-        $self->{favPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($favImageFile.'.png');
-
-        if ($self->{useOverlays})
-        {
-            $self->{overlayImage} = $ENV{GCS_SHARE_DIR}.'/overlays/'.$parent->{model}->{collection}->{options}->{overlay}->{image};
-            $self->{overlayPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{overlayImage});
-
-            $self->{overlayPaddingLeft} = $parent->{model}->{collection}->{options}->{overlay}->{paddingLeft};
-            $self->{overlayPaddingRight} = $parent->{model}->{collection}->{options}->{overlay}->{paddingRight};
-            $self->{overlayPaddingTop} = $parent->{model}->{collection}->{options}->{overlay}->{paddingTop};
-            $self->{overlayPaddingBottom} = $parent->{model}->{collection}->{options}->{overlay}->{paddingBottom}; 
-        }
 
         $self->set_border_width(0);
-        $self->set_border_width(5) if ! $self->{withImage};
-
-        #$self->{scroll}->add_with_viewport($self->{list});
 
         $self->signal_connect('button_press_event' => sub {
                 my ($widget, $event) = @_;
@@ -172,82 +77,9 @@ my $timeOutBetweenEnhancements = 50;
                     if $event->button eq 3;
         });
 
-        #$self->pack_start($self->{sortButton},0,0,0);
-        #$self->pack_start($self->{scroll},1,1,0);
-        #$self->pack_start($self->{searchEntry},0,0,0);
-        
         $self->can_focus(1);
         
-#        $self->{sortButton}->signal_connect('clicked' => sub {
-#            $self->setSortOrder(-1);
-#        });
-        
         return $self;
-    }
-
-    sub initPixmaps
-    {
-        my $self = shift;
-        if ($self->{withImage})
-        {
-            my $bgdir = $ENV{GCS_SHARE_DIR}.'/list_bg/'.$self->{skin};
-
-            $self->{bgPixmap} = $bgdir.'/list_bg.png';
-
-            my $tmpPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{bgPixmap});
-            $tmpPixbuf = GCUtils::scaleMaxPixbuf($tmpPixbuf,
-                                                 $self->{vboxWidth},
-                                                 $self->{vboxHeight},
-                                                 1);
-            (my $fh, $self->{tmpBgPixmap}) = tempfile;
-            close $fh;
-            if ($^O =~ /win32/i)
-            {
-                # It looks like Win32 version only supports JPEG pictures for background
-                $tmpPixbuf->save($self->{tmpBgPixmap}, 'jpeg', quality => '100');
-            }
-            else
-            {
-                $tmpPixbuf->save($self->{tmpBgPixmap}, 'png');
-            }
-            GCUtils::setWidgetPixmap($self->parent, $self->{tmpBgPixmap});
-            
-            $self->{backgroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{bgPixmap});
-            $self->{backgroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{backgroundPixbuf},
-                                                                $self->{vboxWidth},
-                                                                $self->{vboxHeight},
-                                                                1);
-            my @colors = split m/,/, $self->{parent}->{options}->listFgColor;
-            ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
-            my $red   = int($colors[0] / 257);
-            my $green = int($colors[1] / 257);
-            my $blue   = int($colors[2] / 257);
-            $self->{activeBgValue} = ($red << 16) + ($green << 8) + $blue;
-
-
-            if ($self->{withReflect}) 
-            {
-                $self->{foregroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($bgdir.'/list_fg.png');
-                $self->{foregroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{foregroundPixbuf},
-                                                                    $self->{vboxWidth},
-                                                                    $self->{vboxHeight},
-                                                                    1);
-            }
-        }
-        else
-        {
-            my @colors = split m/,/, $self->{parent}->{options}->listBgColor;
-            ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
-            $self->{inactiveBg} = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
-            @colors = split m/,/, $self->{parent}->{options}->listFgColor;
-            ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors;
-            $self->{activeBg} = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
-            $self->parent->modify_bg('normal', $self->{inactiveBg});
-            $self->parent->modify_bg('active', $self->{inactiveBg});
-            $self->parent->modify_bg('prelight', $self->{inactiveBg});
-            $self->parent->modify_bg('selected', $self->{inactiveBg});
-            $self->parent->modify_bg('insensitive', $self->{inactiveBg});
-        }
     }
 
     sub couldExpandAll
@@ -274,7 +106,7 @@ my $timeOutBetweenEnhancements = 50;
     {
         my $self = shift;
         
-        unlink $self->{tmpBgPixmap};
+        #unlink $self->{style}->{tmpBgPixmap};
         $self->SUPER::DESTROY;
     }
 
@@ -290,17 +122,6 @@ my $timeOutBetweenEnhancements = 50;
         $order = 0 if !defined $order;
         $self->{currentOrder} = ($order == -1) ? (1 - $self->{currentOrder})
                                                : $self->{preferences}->sortOrder;
-        #$self->remove($self->{sortButton});
-        #$self->{sortButton}->destroy;
-        #$self->{sortButton} = Gtk2::Button->new_from_stock($self->{currentOrder} ? 'gtk-sort-descending' : 'gtk-sort-ascending');
-        #$self->pack_start($self->{sortButton},0,0,0);
-        #$self->reorder_child($self->{sortButton},0);
-        #$self->{sortButton}->show_all;
-        
-        #$self->{sortButton}->signal_connect('clicked' => sub {
-        #    $self->setSortOrder(-1);
-        #    $self->{initializing} = 0;
-        #});
 
         if ($self->{itemsArray})
         {
@@ -530,8 +351,8 @@ my $timeOutBetweenEnhancements = 50;
 
         my $width;
         my $height;
-        my $boxWidth = $self->{imgWidth};
-        my $boxHeight = $self->{imgHeight};
+        my $boxWidth = $self->{style}->{imgWidth};
+        my $boxHeight = $self->{style}->{imgHeight};
 
         my $overlayPaddingLeft; 
         my $overlayPaddingRight;
@@ -543,12 +364,12 @@ my $timeOutBetweenEnhancements = 50;
         my $pixbufTempWidth;
         my $alpha = 1;
 
-        if ($self->{useOverlays})
+        if ($self->{style}->{useOverlays})
         {
 
             # Calculate size of list image with proportional size of overlay padding added
-            $pixbufTempHeight = (($self->{overlayPaddingTop} + $self->{overlayPaddingBottom})/$self->{overlayPixbuf}->get_height + 1) * $pixbuf->get_height;
-            $pixbufTempWidth = (($self->{overlayPaddingLeft} + $self->{overlayPaddingRight})/$self->{overlayPixbuf}->get_width + 1) * $pixbuf->get_width;
+            $pixbufTempHeight = (($self->{style}->{overlayPaddingTop} + $self->{style}->{overlayPaddingBottom})/$self->{style}->{overlayPixbuf}->get_height + 1) * $pixbuf->get_height;
+            $pixbufTempWidth = (($self->{style}->{overlayPaddingLeft} + $self->{style}->{overlayPaddingRight})/$self->{style}->{overlayPixbuf}->get_width + 1) * $pixbuf->get_width;
 
             # Find out target size of overlay, keeping the same ratio as the size calculated above (ie, list image + relative padding)
             my $ratio = $pixbufTempHeight / $pixbufTempWidth;
@@ -573,10 +394,10 @@ my $timeOutBetweenEnhancements = 50;
             }
 
             # Calculate final offset amounts for target size of overlay
-            $overlayPaddingLeft = int($self->{overlayPaddingLeft} * $targetOverlayWidth / $self->{overlayPixbuf}->get_width);
-            $overlayPaddingRight = int($self->{overlayPaddingRight} * $targetOverlayWidth / $self->{overlayPixbuf}->get_width);
-            $overlayPaddingTop = int($self->{overlayPaddingTop} * $targetOverlayHeight / $self->{overlayPixbuf}->get_height);
-            $overlayPaddingBottom = int($self->{overlayPaddingBottom} * $targetOverlayHeight / $self->{overlayPixbuf}->get_height);
+            $overlayPaddingLeft = int($self->{style}->{overlayPaddingLeft} * $targetOverlayWidth / $self->{style}->{overlayPixbuf}->get_width);
+            $overlayPaddingRight = int($self->{style}->{overlayPaddingRight} * $targetOverlayWidth / $self->{style}->{overlayPixbuf}->get_width);
+            $overlayPaddingTop = int($self->{style}->{overlayPaddingTop} * $targetOverlayHeight / $self->{style}->{overlayPixbuf}->get_height);
+            $overlayPaddingBottom = int($self->{style}->{overlayPaddingBottom} * $targetOverlayHeight / $self->{style}->{overlayPixbuf}->get_height);
 
             # Resize the list image to fit into the correct space
             $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,
@@ -599,18 +420,18 @@ my $timeOutBetweenEnhancements = 50;
         
         # Do the composition
 
-        if ($self->{useOverlays})
+        if ($self->{style}->{useOverlays})
         {
-            if ($self->{withImage})
+            if ($self->{style}->{withImage})
             {
                 # Using background, so center accordingly
-                my $offsetX = 5 * $self->{factor} + (($boxWidth - ($width + $overlayPaddingLeft + $overlayPaddingRight)) / 2);
-                my $offsetY = 15 * $self->{factor} + ($boxHeight - ($height + $overlayPaddingTop + $overlayPaddingBottom));
+                my $offsetX = 5 * $self->{style}->{factor} + (($boxWidth - ($width + $overlayPaddingLeft + $overlayPaddingRight)) / 2);
+                my $offsetY = 15 * $self->{style}->{factor} + ($boxHeight - ($height + $overlayPaddingTop + $overlayPaddingBottom));
 
                 # Make an empty pixbuf to work within
                 my $tempPixbuf =Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
-                                                $self->{backgroundPixbuf}->get_width,
-                                                $self->{backgroundPixbuf}->get_height);
+                                                $self->{style}->{backgroundPixbuf}->get_width,
+                                                $self->{style}->{backgroundPixbuf}->get_height);
                 $tempPixbuf->fill(0x00000000);
 
                 # Place cover in pixbuf
@@ -623,13 +444,13 @@ my $timeOutBetweenEnhancements = 50;
                 $pixbuf = $tempPixbuf;
  
                 # Composite overlay picture
-                $self->{overlayPixbuf}->composite($pixbuf,
+                $self->{style}->{overlayPixbuf}->composite($pixbuf,
                                                   $offsetX, $offsetY,
                                                   $width + $overlayPaddingLeft + $overlayPaddingRight,
                                                   $height + $overlayPaddingTop + $overlayPaddingBottom,
                                                   $offsetX, $offsetY,
-                                                  ($width + $overlayPaddingLeft + $overlayPaddingRight) / $self->{overlayPixbuf}->get_width,
-                                                  ($height + $overlayPaddingTop + $overlayPaddingBottom) / $self->{overlayPixbuf}->get_height, 
+                                                  ($width + $overlayPaddingLeft + $overlayPaddingRight) / $self->{style}->{overlayPixbuf}->get_width,
+                                                  ($height + $overlayPaddingTop + $overlayPaddingBottom) / $self->{style}->{overlayPixbuf}->get_height, 
                                                   'nearest', 255);
 
                 # Overlay borrower image if required
@@ -637,12 +458,12 @@ my $timeOutBetweenEnhancements = 50;
                 {
                    # De-saturate borrowed items
                    $pixbuf->saturate_and_pixelate($pixbuf, .1, 0);
-                   $self->{lendPixbuf}->composite($pixbuf,
-                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width - $offsetX,
-                                                  $offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom - $self->{lendPixbuf}->get_height,
-                                                  $self->{lendPixbuf}->get_width, $self->{lendPixbuf}->get_height,
-                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width - $offsetX,
-                                                  $offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom - $self->{lendPixbuf}->get_height,
+                   $self->{style}->{lendPixbuf}->composite($pixbuf,
+                                                  $pixbuf->get_width - $self->{style}->{lendPixbuf}->get_width - $offsetX,
+                                                  $offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom - $self->{style}->{lendPixbuf}->get_height,
+                                                  $self->{style}->{lendPixbuf}->get_width, $self->{style}->{lendPixbuf}->get_height,
+                                                  $pixbuf->get_width - $self->{style}->{lendPixbuf}->get_width - $offsetX,
+                                                  $offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom - $self->{style}->{lendPixbuf}->get_height,
                                                   1, 1, 
                                                   'nearest', 255);
                 }
@@ -650,18 +471,18 @@ my $timeOutBetweenEnhancements = 50;
                 # Overlay favourite image if required
                 if ($favourite)
                 {
-                   $self->{favPixbuf}->composite($pixbuf,
-                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width - $offsetX,
+                   $self->{style}->{favPixbuf}->composite($pixbuf,
+                                                  $pixbuf->get_width - $self->{style}->{favPixbuf}->get_width - $offsetX,
                                                   $offsetY,
-                                                  $self->{favPixbuf}->get_width, $self->{favPixbuf}->get_height,
-                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width - $offsetX,
+                                                  $self->{style}->{favPixbuf}->get_width, $self->{style}->{favPixbuf}->get_height,
+                                                  $pixbuf->get_width - $self->{style}->{favPixbuf}->get_width - $offsetX,
                                                   $offsetY,
                                                   1, 1, 
                                                   'nearest', 255);
                 }
 
                 # Create and apply reflection if required
-                if ($self->{withReflect})
+                if ($self->{style}->{withReflect})
                 {
                     my $reflect;
                     $reflect = $pixbuf->flip(0);
@@ -669,14 +490,14 @@ my $timeOutBetweenEnhancements = 50;
                         $pixbuf,
                         0, 2 * ($offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom) - $pixbuf->get_height,
                         $pixbuf->get_width,
-                        2 * ($pixbuf->get_height - $height - $offsetY - $overlayPaddingTop - $overlayPaddingBottom) - (10 * $self->{factor}),
+                        2 * ($pixbuf->get_height - $height - $offsetY - $overlayPaddingTop - $overlayPaddingBottom) - (10 * $self->{style}->{factor}),
                         0, 2 * ($offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom) - $pixbuf->get_height,
                         1, 1,
                         'nearest', 100
                     );
 
                     # Apply foreground fading
-                    $self->{foregroundPixbuf}->composite(
+                    $self->{style}->{foregroundPixbuf}->composite(
                         $pixbuf,
                         0, 0,
                         $pixbuf->get_width, $pixbuf->get_height,
@@ -687,7 +508,7 @@ my $timeOutBetweenEnhancements = 50;
                 }
 
                 # Heft created pixbuf onto background
-                my $bgPixbuf = $self->{backgroundPixbuf}->copy;
+                my $bgPixbuf = $self->{style}->{backgroundPixbuf}->copy;
                 $pixbuf->composite($bgPixbuf,
                                       0,0,
                                       $pixbuf->get_width , $pixbuf->get_height,
@@ -715,13 +536,13 @@ my $timeOutBetweenEnhancements = 50;
                 $pixbuf = $tempPixbuf;
 
                 # Place overlay on top of pixbuf
-                $self->{overlayPixbuf}->composite($pixbuf,
+                $self->{style}->{overlayPixbuf}->composite($pixbuf,
                                                   0, 0,
                                                   $width + $overlayPaddingLeft + $overlayPaddingRight,
                                                   $height + $overlayPaddingTop + $overlayPaddingBottom,
                                                   0, 0,
-                                                  ($width + $overlayPaddingLeft + $overlayPaddingRight) / $self->{overlayPixbuf}->get_width,
-                                                  ($height + $overlayPaddingTop + $overlayPaddingBottom) / $self->{overlayPixbuf}->get_height, 
+                                                  ($width + $overlayPaddingLeft + $overlayPaddingRight) / $self->{style}->{overlayPixbuf}->get_width,
+                                                  ($height + $overlayPaddingTop + $overlayPaddingBottom) / $self->{style}->{overlayPixbuf}->get_height, 
                                                   'nearest', 255 * $alpha);
 
                 # Overlay borrower image if required
@@ -730,12 +551,12 @@ my $timeOutBetweenEnhancements = 50;
                    # De-saturate borrowed items
                    $pixbuf->saturate_and_pixelate($pixbuf, .1, 0);
 
-                   $self->{lendPixbuf}->composite($pixbuf,
-                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width,
-                                                  $pixbuf->get_height - $self->{lendPixbuf}->get_height,
-                                                  $self->{lendPixbuf}->get_width, $self->{lendPixbuf}->get_height,
-                                                  $pixbuf->get_width - $self->{lendPixbuf}->get_width,
-                                                  $pixbuf->get_height - $self->{lendPixbuf}->get_height,
+                   $self->{style}->{lendPixbuf}->composite($pixbuf,
+                                                  $pixbuf->get_width - $self->{style}->{lendPixbuf}->get_width,
+                                                  $pixbuf->get_height - $self->{style}->{lendPixbuf}->get_height,
+                                                  $self->{style}->{lendPixbuf}->get_width, $self->{style}->{lendPixbuf}->get_height,
+                                                  $pixbuf->get_width - $self->{style}->{lendPixbuf}->get_width,
+                                                  $pixbuf->get_height - $self->{style}->{lendPixbuf}->get_height,
                                                   1, 1, 
                                                   'nearest', 255);
                 }
@@ -743,11 +564,11 @@ my $timeOutBetweenEnhancements = 50;
                 # Overlay favourite image if required
                 if ($favourite)
                 {
-                   $self->{favPixbuf}->composite($pixbuf,
-                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width,
+                   $self->{style}->{favPixbuf}->composite($pixbuf,
+                                                  $pixbuf->get_width - $self->{style}->{favPixbuf}->get_width,
                                                   0,
-                                                  $self->{favPixbuf}->get_width, $self->{favPixbuf}->get_height,
-                                                  $pixbuf->get_width - $self->{favPixbuf}->get_width,
+                                                  $self->{style}->{favPixbuf}->get_width, $self->{style}->{favPixbuf}->get_height,
+                                                  $pixbuf->get_width - $self->{style}->{favPixbuf}->get_width,
                                                   0,
                                                   1, 1, 
                                                   'nearest', 255);
@@ -764,12 +585,12 @@ my $timeOutBetweenEnhancements = 50;
             {
                # De-saturate borrowed items
                $pixbuf->saturate_and_pixelate($pixbuf, .1, 0);
-               $self->{lendPixbuf}->composite($pixbuf,
-                                              $width - $self->{lendPixbuf}->get_width - $self->{factor},
-                                              $height - $self->{lendPixbuf}->get_height - $self->{factor},
-                                              $self->{lendPixbuf}->get_width, $self->{lendPixbuf}->get_height,
-                                              $width - $self->{lendPixbuf}->get_width - $self->{factor},
-                                              $height - $self->{lendPixbuf}->get_height - $self->{factor},
+               $self->{style}->{lendPixbuf}->composite($pixbuf,
+                                              $width - $self->{style}->{lendPixbuf}->get_width - $self->{style}->{factor},
+                                              $height - $self->{style}->{lendPixbuf}->get_height - $self->{style}->{factor},
+                                              $self->{style}->{lendPixbuf}->get_width, $self->{style}->{lendPixbuf}->get_height,
+                                              $width - $self->{style}->{lendPixbuf}->get_width - $self->{style}->{factor},
+                                              $height - $self->{style}->{lendPixbuf}->get_height - $self->{style}->{factor},
                                               1, 1, 
                                               'nearest', 255);
             }
@@ -777,25 +598,25 @@ my $timeOutBetweenEnhancements = 50;
             # Overlay favourite image if required
             if ($favourite)
             {
-               $self->{favPixbuf}->composite($pixbuf,
-                                              $width - $self->{favPixbuf}->get_width - $self->{factor},
-                                              $self->{factor},
-                                              $self->{favPixbuf}->get_width, $self->{favPixbuf}->get_height,
-                                              $width - $self->{favPixbuf}->get_width - $self->{factor},
-                                              $self->{factor},
+               $self->{style}->{favPixbuf}->composite($pixbuf,
+                                              $width - $self->{style}->{favPixbuf}->get_width - $self->{style}->{factor},
+                                              $self->{style}->{factor},
+                                              $self->{style}->{favPixbuf}->get_width, $self->{style}->{favPixbuf}->get_height,
+                                              $width - $self->{style}->{favPixbuf}->get_width - $self->{style}->{factor},
+                                              $self->{style}->{factor},
                                               1, 1, 
                                               'nearest', 255);
             }
 
             my $reflect;
             $reflect = $pixbuf->flip(0)
-                if $self->{withReflect};
+                if $self->{style}->{withReflect};
 
-            my $offsetX = 5 * $self->{factor} + (($boxWidth - $width) / 2);
-            my $offsetY = 15 * $self->{factor} + ($boxHeight - $height);
-            if ($self->{withImage})
+            my $offsetX = 5 * $self->{style}->{factor} + (($boxWidth - $width) / 2);
+            my $offsetY = 15 * $self->{style}->{factor} + ($boxHeight - $height);
+            if ($self->{style}->{withImage})
             {
-                my $bgPixbuf = $self->{backgroundPixbuf}->copy;
+                my $bgPixbuf = $self->{style}->{backgroundPixbuf}->copy;
                 $pixbuf->composite($bgPixbuf,
                                    $offsetX, $offsetY, 
                                    $width, $height,
@@ -805,19 +626,19 @@ my $timeOutBetweenEnhancements = 50;
                 $pixbuf = $bgPixbuf;
             }
 
-            if ($self->{withReflect})
+            if ($self->{style}->{withReflect})
             {
                 $reflect->composite(
                     $pixbuf,
                     $offsetX, $height + $offsetY,
-                    $width, $pixbuf->get_height - $height - $offsetY - (10 * $self->{factor}),
+                    $width, $pixbuf->get_height - $height - $offsetY - (10 * $self->{style}->{factor}),
                     $offsetX, $height + $offsetY,
                     1, 1,
                     'nearest', 100
                 );
 
                 # Apply foreground fading
-                $self->{foregroundPixbuf}->composite(
+                $self->{style}->{foregroundPixbuf}->composite(
                     $pixbuf,
                     0, 0,
                     $pixbuf->get_width, $pixbuf->get_height,
@@ -885,16 +706,16 @@ my $timeOutBetweenEnhancements = 50;
 
         #$self->{tooltips}->set_tip($eventBox, $info->{title}, '');
 
-        if (! $self->{withImage})
+        if (! $self->{style}->{withImage})
         {
-            $eventBox->modify_bg('normal', $self->{inactiveBg});
+            $eventBox->modify_bg('normal', $self->{style}->{inactiveBg});
         }
 
         $image->set_from_pixbuf($pixbuf);
         # ONLY FOR DEBUG
         $eventBox->{picture} = $displayedImage;
         $eventBox->add($image);
-        $eventBox->set_size_request($self->{vboxWidth},$self->{vboxHeight});
+        $eventBox->set_size_request($self->{style}->{vboxWidth}, $self->{style}->{vboxHeight});
         if ($self->{initializing})
         {
             push @{$self->{enhanceInformation}}, [$self, $eventBox, $displayedImage, $info->{borrower}, $info->{favourite}, $info->{title}];
@@ -1107,8 +928,8 @@ my $timeOutBetweenEnhancements = 50;
                 ($key eq 'Left')       ? $displayed-- :
                 ($key eq 'Down')       ? $displayed += $self->{columns} : 
                 ($key eq 'Up')         ? $displayed -= $self->{columns} :
-                ($key eq 'Page_Down')  ? $displayed += ($self->{pageCount} * $self->{columns}):
-                ($key eq 'Page_Up')    ? $displayed -= ($self->{pageCount} * $self->{columns}):
+                ($key eq 'Page_Down')  ? $displayed += ($self->{style}->{pageCount} * $self->{columns}):
+                ($key eq 'Page_Up')    ? $displayed -= ($self->{style}->{pageCount} * $self->{columns}):
                 ($key eq 'Home')       ? $displayed = 0 :
                 ($key eq 'End')        ? $displayed = $self->{displayedNumber} - 1 :
                                          return 1;
@@ -1456,8 +1277,8 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $idx) = @_;
         my $previous = $self->{idxToDisplayed}->{$idx};
         return if $previous == -1;
-        $self->{boxes}->[$previous]->modify_bg('normal', $self->{inactiveBg})
-            if (! $self->{withImage}) && $self->{boxes}->[$previous];
+        $self->{boxes}->[$previous]->modify_bg('normal', $self->{style}->{inactiveBg})
+            if (! $self->{style}->{withImage}) && $self->{boxes}->[$previous];
         $self->{boxes}->[$previous]->child->set_from_pixbuf($self->{previousPixbufs}->{$idx})
             if $self->{previousPixbufs}->{$idx} && $self->{boxes}->[$previous] && $self->{boxes}->[$previous]->child;
         $self->{boxes}->[$previous]->{selected} = 0;
@@ -1525,9 +1346,9 @@ my $timeOutBetweenEnhancements = 50;
             $self->{selectedIndexes} = {$idx => 1};
         }
         $self->{current} = $displayed;
-        if (! $self->{withImage})
+        if (! $self->{style}->{withImage})
         {
-            $boxes[$displayed]->modify_bg('normal', $self->{activeBg});
+            $boxes[$displayed]->modify_bg('normal', $self->{style}->{activeBg});
         
         }
         my $pixbuf = $boxes[$displayed]->child->get_pixbuf
@@ -1535,7 +1356,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->clearPrevious unless $keepPrevious;
         $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
-        $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{activeBgValue}, $self->{activeBgValue});
+        $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{style}->{activeBgValue}, $self->{style}->{activeBgValue});
         $boxes[$displayed]->child->set_from_pixbuf($pixbuf);
         $boxes[$displayed]->{selected} = 1;
         $self->grab_focus;
@@ -1573,7 +1394,7 @@ my $timeOutBetweenEnhancements = 50;
                 if $row;
         }
         # Add the items before
-        $ypos += (($row - 1) * $self->{vboxHeight});
+        $ypos += (($row - 1) * $self->{style}->{vboxHeight});
         
         $adj->set_value($ypos);
         return 0;
@@ -1834,6 +1655,7 @@ my $timeOutBetweenEnhancements = 50;
         });
         
         $self->setGroupingInformation;
+        $self->initStyle;
         $self->{empty} = 1;
         $self->{orderedLists} = [];
         $self->{displayed} = {};
@@ -1871,8 +1693,8 @@ my $timeOutBetweenEnhancements = 50;
         foreach (values %{$self->{lists}})
         {
             $_->done;
-            $self->{vboxWidth} = $_->{vboxWidth}
-                if !exists $self->{vboxWidth};
+#            $self->{style}->{vboxWidth} = $_->{style}->{vboxWidth}
+#                if !exists $self->{style}->{vboxWidth};
         }
         # We set a number of ms to wait before enhancing the pictures
         my $offset = 0;
@@ -1900,12 +1722,13 @@ my $timeOutBetweenEnhancements = 50;
     sub computeAllocation
     {
         my $self = shift;
+        return if !$self->{style}->{vboxWidth};
         my $width = $self->{scroll}->child->allocation->width - 15;
         return if $width < 0;
         if (($self->{scroll}->get_hscrollbar->visible)
-         || ($width > (($self->{columns} + 1) * $self->{vboxWidth})))
+         || ($width > (($self->{columns} + 1) * $self->{style}->{vboxWidth})))
         {
-            my $columns = int ($width / $self->{vboxWidth});
+            my $columns = int ($width / $self->{style}->{vboxWidth});
             if ($columns)
             {
                 return if $columns == $self->{columns};
@@ -1926,23 +1749,169 @@ my $timeOutBetweenEnhancements = 50;
         
     }
 
-    sub initPixmaps
+    sub initStyle
     {
-        my ($self, $base) = @_;
-        return;
-        if ($base->{withImage})
+        my $self = shift;
+        my $parent = $self->{parent};
+
+        my $size = $parent->{options}->listImgSize;
+        $self->{style}->{withImage} = $parent->{options}->listBgPicture;
+        $self->{style}->{useOverlays} = ($parent->{options}->useOverlays) && ($parent->{model}->{collection}->{options}->{overlay}->{image});        
+        $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
+        $self->{style}->{skin} = $parent->{options}->listImgSkin;
+        $self->{style}->{withReflect} = ($self->{style}->{withImage} && ($self->{style}->{skin} =~ /Glass/ )) ? 1 : 0;
+        $parent->{options}->listImgSize(2) if ! $parent->{options}->exists('listImgSize');
+        # Sets image width/height (for size = 2), getting value from the collection model or setting to
+        # default values of 120, 160 if not specified in model file
+        $self->{style}->{imgWidth} = (exists $parent->{model}->{collection}->{options}->{defaults}->{listImageWidth})
+                          ? $parent->{model}->{collection}->{options}->{defaults}->{listImageWidth}
+                          : 120;
+        $self->{style}->{imgHeight} = (exists $parent->{model}->{collection}->{options}->{defaults}->{listImageHeight})
+                           ? $parent->{model}->{collection}->{options}->{defaults}->{listImageHeight}
+                           : 160;
+
+        $self->{style}->{vboxWidth} = $self->{style}->{imgWidth} + 10;
+        $self->{style}->{vboxHeight} = $self->{style}->{imgHeight} + 10;
+        $self->{style}->{vboxHeight} += 20 if $self->{style}->{withImage};
+
+        $self->{style}->{factor} = ($size == 0) ? 0.5
+                        : ($size == 1) ? 0.8
+                        : ($size == 3) ? 1.5
+                        : ($size == 4) ? 2
+                        :                        1;                        
+        $self->{style}->{imgWidth} *= $self->{style}->{factor};
+        $self->{style}->{imgHeight} *= $self->{style}->{factor};
+        $self->{style}->{vboxWidth} = $self->{style}->{imgWidth} + (10 * $self->{style}->{factor});
+        $self->{style}->{vboxHeight} = $self->{style}->{imgHeight} + (10 * $self->{style}->{factor});
+        $self->{style}->{vboxHeight} += (20 * $self->{style}->{factor}) if $self->{style}->{withImage};
+        $self->{style}->{vboxHeight} += (30 * $self->{style}->{factor}) if $self->{style}->{withReflect};
+        $self->{style}->{pageCount} = int 5 / $self->{style}->{factor};
+
+        # Pixbuf for lending icon
+        my $lendImageFile = $ENV{GCS_SHARE_DIR}.'/overlays/lend_';
+        $lendImageFile .= ($size < 1) ? 'verysmall'
+                        : ($size < 2) ? 'small'
+                        : ($size < 3) ? 'med'
+                        : ($size < 4) ? 'large'
+                        :                       'xlarge';  
+        $self->{style}->{lendPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($lendImageFile.'.png');
+
+        # Pixbuf for favourite icon
+        my $favImageFile = $ENV{GCS_SHARE_DIR}.'/overlays/favourite_';
+        $favImageFile .= ($size < 1) ? 'verysmall'
+                       : ($size < 2) ? 'small'
+                       : ($size < 3) ? 'med'
+                       : ($size < 4) ? 'large'
+                       :                       'xlarge';  
+        $self->{style}->{favPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($favImageFile.'.png');
+
+        if ($self->{style}->{useOverlays})
         {
-            GCUtils::setWidgetPixmap($self->{mainList}->parent, $base->{tmpBgPixmap});
+            $self->{style}->{overlayImage} = $ENV{GCS_SHARE_DIR}.'/overlays/'.$parent->{model}->{collection}->{options}->{overlay}->{image};
+            $self->{style}->{overlayPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{style}->{overlayImage});
+
+            $self->{style}->{overlayPaddingLeft} = $parent->{model}->{collection}->{options}->{overlay}->{paddingLeft};
+            $self->{style}->{overlayPaddingRight} = $parent->{model}->{collection}->{options}->{overlay}->{paddingRight};
+            $self->{style}->{overlayPaddingTop} = $parent->{model}->{collection}->{options}->{overlay}->{paddingTop};
+            $self->{style}->{overlayPaddingBottom} = $parent->{model}->{collection}->{options}->{overlay}->{paddingBottom}; 
+        }
+
+        # Default value for align
+        $self->{style}->{groupAlign} = 'center';
+
+        if ($self->{style}->{withImage})
+        {
+            my $bgdir = $ENV{GCS_SHARE_DIR}.'/list_bg/'.$self->{style}->{skin};
+
+            $self->{style}->{bgPixmap} = $bgdir.'/list_bg.png';
+
+            my $tmpPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
+            $tmpPixbuf = GCUtils::scaleMaxPixbuf($tmpPixbuf,
+                                                 $self->{style}->{vboxWidth},
+                                                 $self->{style}->{vboxHeight},
+                                                 1);
+            (my $fh, $self->{style}->{tmpBgPixmap}) = tempfile(UNLINK => 1);
+            close $fh;
+            if ($^O =~ /win32/i)
+            {
+                # It looks like Win32 version only supports JPEG pictures for background
+                $tmpPixbuf->save($self->{style}->{tmpBgPixmap}, 'jpeg', quality => '100');
+            }
+            else
+            {
+                $tmpPixbuf->save($self->{style}->{tmpBgPixmap}, 'png');
+            }
+            GCUtils::setWidgetPixmap($self->{mainList}->parent, $self->{style}->{tmpBgPixmap});
+            
+            $self->{style}->{backgroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
+            $self->{style}->{backgroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{style}->{backgroundPixbuf},
+                                                                $self->{style}->{vboxWidth},
+                                                                $self->{style}->{vboxHeight},
+                                                                1);
+            my @colors = split m/,/, $self->{parent}->{options}->listFgColor;
+            ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
+            my $red   = int($colors[0] / 257);
+            my $green = int($colors[1] / 257);
+            my $blue   = int($colors[2] / 257);
+            $self->{style}->{activeBgValue} = ($red << 16) + ($green << 8) + $blue;
+
+
+            if ($self->{style}->{withReflect}) 
+            {
+                $self->{style}->{foregroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($bgdir.'/list_fg.png');
+                $self->{style}->{foregroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{style}->{foregroundPixbuf},
+                                                                    $self->{style}->{vboxWidth},
+                                                                    $self->{style}->{vboxHeight},
+                                                                    1);
+            }
+            if (open STYLE, $bgdir.'/style')
+            {
+                while (<STYLE>)
+                {
+                    chomp;
+                    next if !$_;
+                    m/^(.*?)\s*=\s*(.*)$/;
+                    my $item = $1;
+                    (my $value = $2) =~ s/^"(.*?)"$/$1/;
+                    $self->{style}->{$item} = $value;
+                }                
+                close STYLE;
+            }
+            $self->{groupBgFile} = $bgdir.'/group.png';
         }
         else
         {
-            $self->{mainList}->parent->modify_bg('normal', $self->{inactiveBg});
-            $self->{mainList}->parent->modify_bg('active', $self->{inactiveBg});
-            $self->{mainList}->parent->modify_bg('prelight', $self->{inactiveBg});
-            $self->{mainList}->parent->modify_bg('selected', $self->{inactiveBg});
-            $self->{mainList}->parent->modify_bg('insensitive', $self->{inactiveBg});
+            my @colors = split m/,/, $self->{parent}->{options}->listBgColor;
+            ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
+            $self->{style}->{inactiveBg} = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
+            @colors = split m/,/, $self->{parent}->{options}->listFgColor;
+            ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors;
+            $self->{style}->{activeBg} = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
+            $self->{mainList}->parent->modify_bg('normal', $self->{style}->{inactiveBg});
+            $self->{mainList}->parent->modify_bg('active', $self->{style}->{inactiveBg});
+            $self->{mainList}->parent->modify_bg('prelight', $self->{style}->{inactiveBg});
+            $self->{mainList}->parent->modify_bg('selected', $self->{style}->{inactiveBg});
+            $self->{mainList}->parent->modify_bg('insensitive', $self->{style}->{inactiveBg});
         }
-        
+    }
+
+    sub initListStyle
+    {
+        my ($self, $list) = @_;
+        $list->{style} = $self->{style};
+        if ($self->{style}->{withImage})
+        {
+            GCUtils::setWidgetPixmap($list->parent, $self->{style}->{tmpBgPixmap});
+        }
+        else
+        {
+            $self->set_border_width(5);
+            $list->parent->modify_bg('normal', $self->{style}->{inactiveBg});
+            $list->parent->modify_bg('active', $self->{style}->{inactiveBg});
+            $list->parent->modify_bg('prelight', $self->{style}->{inactiveBg});
+            $list->parent->modify_bg('selected', $self->{style}->{inactiveBg});
+            $list->parent->modify_bg('insensitive', $self->{style}->{inactiveBg});
+        }
     }
 
     sub setCurrentList
@@ -2043,10 +2012,20 @@ my $timeOutBetweenEnhancements = 50;
     sub createHeader
     {
         my ($self, $title) = @_;
-        #my $label = new GCColorLabel(Gtk2::Gdk::Color->parse('#000000'));
-        my $label = new Gtk2::Label;
-        $label->set_markup("<span weight='bold'>$title</span>");
-        $label->set_padding($GCUtils::halfMargin,$GCUtils::halfMargin);
+        my $label;
+        if ($self->{style}->{withImage})
+        {
+            $label = new GCColorLabel(Gtk2::Gdk::Color->parse('#000000'));
+            $label->set_markup('<span '.$self->{style}->{groupStyle}.">$title</span>");
+            GCUtils::setWidgetPixmap($label, $self->{groupBgFile});
+        }
+        else
+        {
+            $label = new GCColorLabel($self->{style}->{activeBg});
+            $label->set_markup('<span weight="bold" color="'.$self->{style}->{inactiveBg}->to_string."\">$title</span>");
+        }
+        $label->set_justify($self->{style}->{groupAlign});
+        $label->set_padding($GCUtils::halfMargin, $GCUtils::halfMargin);
         return $label;
         return new Gtk2::Label($title);
     }
@@ -2093,20 +2072,8 @@ my $timeOutBetweenEnhancements = 50;
 
                 push @{$self->{orderedLists}}, $refGroup
                     if ($refGroup ne $defaultGroup);
-                # Reorder according to the current sort
-                # If it is in the default group, we let it on the end
-#                if ($refGroup ne $defaultGroup)
-#                {
-#                    my $idx = $self->findAndAdd($refGroup);
-#                    $self->{mainList}->reorder_child($listBox, $idx);
-#                }
                 $listBox->show_all;
-                $list->initPixmaps;
-                if ($self->{empty})
-                {
-                    $self->initPixmaps($list);
-                    $self->{empty} = 0;
-                }
+                $self->initListStyle($list);
                 $self->{lists}->{$refGroup} = $list;
                 $self->{listBoxes}->{$refGroup} = $listBox;
                 $self->{currentList} = $list if ! $self->{currentList};
