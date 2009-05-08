@@ -1,26 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<collection description="Periodicals" name="Periodicals">
+<collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd"
+name="GCperiodicals">
+
+	<lang>GCperiodicals</lang>
+  
+	<options>
+		<defaults>
+			<image>no.png</image>
+		</defaults>
+		<fields>
+			<cover>gcsfield6</cover>
+			<id>gcsautoid</id>
+			<play></play>
+			<title>gcsfield1</title>
+			<url></url>
+			<search>
+				<field>gcsfield1</field>
+			</search>
+			<results>
+				<field>gcsfield1</field>
+			</results>
+		</fields>
+
+		<overlay>
+            <image>cd.png</image>
+			<paddingLeft>44</paddingLeft>
+			<paddingRight>13</paddingRight>
+			<paddingTop>15</paddingTop>
+			<paddingBottom>4</paddingBottom>
+		</overlay>
+	</options>
+
   <fields lending="false" tags="false">
-    <field displayed="Title" group="Principal" init="DefaultNewItem" label="Titre" type="short text" value="gcsfield1" />
-    <field displayed="Periodical" group="Principal" init="" label="Périodique" type="history text" value="gcsfield2" />
-    <field displayed="Number" group="Principal" init="" label="Numéro" type="short text" value="gcsfield3" />
-    <field displayed="Date" group="Principal" init="" label="Date" type="short text" value="gcsfield4" />
-    <field displayed="Subject" flat="true" group="Principal" history="true" init="" label="Sujet" type="single list" value="gcsfield5" />
-    <field default="view" displayed="Cover" group="Principal" init="" label="Cover" type="image" value="gcsfield6" />
-    <field displayed="Articles" history="false" group="Principal" init="" label="Articles" label1="Article" label2="Page" label3="Résumé" type="triple list" value="gcsfield7" />
-    <field displayed="" group="" imported="false" init="" label="" type="number" value="gcsautoid" />
+    <field label="Title" group="main" init="NewItem"  type="short text" value="gcsfield1" />
+    <field label="Periodical" group="main" init="" type="history text" value="gcsfield2" />
+    <field label="Number" group="main" init="" type="short text" value="gcsfield3" />
+    <field label="Date" group="main" init="" type="date" value="gcsfield4" />
+    <field label="Subject" flat="true" group="main" history="true" init="" type="single list" value="gcsfield5" />
+    <field default="view" label="Cover" group="main" init="" type="image" value="gcsfield6" />
+    <field label="Articles" history="false" group="main" init="" label1="Article" label2="Page" label3="Résumé" type="triple list" value="gcsfield7" />
+    <field label="" group="" imported="false" init="" type="number" value="gcsautoid" />
   </fields>
   <filters>
   </filters>
   <groups>
-    <group id="Principal" label="Principal" />
+    <group id="main" label="General" />
   </groups>
-  <options>
-    <defaults image="no.png" />
-    <fields cover="gcsfield6" id="gcsautoid" play="" title="gcsfield1">
-      <results></results>
-    </fields>
-  </options>
   <panels>
     <panel editable="true" label="PanelForm" name="form">
       <item type="line">
