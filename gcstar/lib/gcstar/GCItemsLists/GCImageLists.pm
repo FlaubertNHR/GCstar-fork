@@ -962,7 +962,6 @@ my $timeOutBetweenEnhancements = 50;
     sub addItem
     {
         my ($self, $info, $immediate, $idx, $keepConversionTables) = @_;
-
         my $item = {
                      idx => $idx,
                      title => $self->{parent}->transformTitle($info->{$self->{titleField}}),
@@ -981,14 +980,20 @@ my $timeOutBetweenEnhancements = 50;
             my ($place, $itemsArrayIdx) = $self->findPlace($item);
 
             # Prepare the conversions displayed <-> index
+            $self->dumpDisplayed("BEFORE");
+            $self->dumpIdx("BEFORE");
             if (!$keepConversionTables)
             {
                 $self->{displayedToIdx}->{$place} = $idx;
                 $self->{idxToDisplayed}->{$idx} = $place;
             }
+            $self->dumpDisplayed("AFTER 1");
+            $self->dumpIdx("AFTER 1");
             # Then we insert it at correct position
             $self->addDisplayedItem($item, $place);
             splice @{$self->{itemsArray}}, $itemsArrayIdx, 0, $item;
+            $self->dumpDisplayed("AFTER 2");
+            $self->dumpIdx("AFTER 2");
         }
         else
         {
@@ -1349,6 +1354,16 @@ my $timeOutBetweenEnhancements = 50;
         print "===============================\n\n";
     }
     
+     sub dumpFilter
+    {
+        my ($self, $i) = @_;
+        return;
+        use Data::Dumper;
+        print "\n======= Filter $i for ",$self->{header}->get_label," ===========\n";
+        print Dumper($self->{displayed}), "\n";
+        print "===============================\n\n";
+    }
+    
     sub dumpIdx
     {
         my ($self, $i) = @_;
@@ -1407,12 +1422,14 @@ my $timeOutBetweenEnhancements = 50;
         #delete $self->{idxToDisplayed}->{$self->{displayedToIdx}->{$last}};
         delete $self->{displayedToIdx}->{$last};
         # To be sure we still have consistent data, we re-initialize the other hash by swapping keys and values.
+        $self->{idxToDisplayed} = {};
         my ($k,$v);
         $self->{idxToDisplayed}->{$v} = $k while (($k,$v) = each %{$self->{displayedToIdx}});
 
         $self->{number}--;
         $self->dumpDisplayed(5);
-$self->dumpIdx(5);
+        $self->dumpIdx(5);
+        $self->dumpFilter(5);
         return $next;
     }
 
@@ -1483,7 +1500,6 @@ $self->dumpIdx(5);
     sub select
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
-        
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
@@ -2038,7 +2054,6 @@ $self->dumpIdx(5);
     sub addItem
     {
         my ($self, $info, $immediate) = @_;
-        
         my $groups = [];
         my $groupItems = $self->{groupItems};
         if ($groupItems)
@@ -2049,7 +2064,6 @@ $self->dumpIdx(5);
         {
             $groups = [$defaultGroup];
         }
-        
         foreach my $group(@$groups)
         {
             my $refGroup = uc($group);
@@ -2077,13 +2091,15 @@ $self->dumpIdx(5);
                 $listBox->pack_start($eventBox, 1, 1, 0);
                 $self->{mainList}->pack_start($listBox, 1, 1, 0);
 
+                push @{$self->{orderedLists}}, $refGroup
+                    if ($refGroup ne $defaultGroup);
                 # Reorder according to the current sort
                 # If it is in the default group, we let it on the end
-                if ($refGroup ne $defaultGroup)
-                {
-                    my $idx = $self->findAndAdd($refGroup);
-                    $self->{mainList}->reorder_child($listBox, $idx);
-                }
+#                if ($refGroup ne $defaultGroup)
+#                {
+#                    my $idx = $self->findAndAdd($refGroup);
+#                    $self->{mainList}->reorder_child($listBox, $idx);
+#                }
                 $listBox->show_all;
                 $list->initPixmaps;
                 if ($self->{empty})
@@ -2186,8 +2202,9 @@ $self->dumpIdx(5);
                 $self->{mainList}->remove($child);
             }
             # And fill it again with the current order
-            foreach my $refGroup(@tmpList)
+            foreach my $refGroup(@tmpList, $defaultGroup)
             {
+                next if !$self->{listBoxes}->{$refGroup};
                 $self->{mainList}->pack_start($self->{listBoxes}->{$refGroup}, 1, 1, 0);
                 $self->{listBoxes}->{$refGroup}->show_all;
             }
@@ -2289,10 +2306,13 @@ $self->dumpIdx(5);
                 }
                 $list->dumpCache(12);
                 splice @{$list->{cache}}, $idx - $nbRemoved, 1;
+                delete $self->{displayed}->{$idx};
                 $nbRemoved++;
                 $list->dumpCache(13);
             }
         }
+        # Adjust the total number of items according to what we removed
+        $self->{count} -= scalar @indexes;
 
         $selected = $self->{currentList}->removeCurrentItems;
         push @listWhereAlreadyRemoved, $self->{currentList};
