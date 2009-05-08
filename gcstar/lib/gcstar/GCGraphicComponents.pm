@@ -2380,6 +2380,8 @@ BEGIN {
         
         $self->signal_connect('query_tooltip' => sub {
             my ($window, $x, $y, $keyboard_mode, $tip) = @_;
+            return if $self->{settingTip};
+            $self->{settingTip} = 1;
             if ($self->{flipActivated} && ($x > $self->{flipX}) && ($y > $self->{flipY}))
             {
                 $self->{tooltips}->set_tip($self, $self->{flipped} ?
@@ -2390,6 +2392,7 @@ BEGIN {
             {
                 $self->{tooltips}->set_tip($self, $self->{tip});
             }
+            $self->{settingTip} = 0;
             return 0;
         });
         
