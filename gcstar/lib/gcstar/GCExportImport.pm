@@ -284,9 +284,10 @@ use GCDialogs;
                 {
                     $widget = new GCMenuList;
                     my @valuesList;
-                    my @values = split m/,/, $option->{valuesList};
+                    my @values = split m/(?<!\\),/, $option->{valuesList};
                     foreach (@values)
                     {
+                        $_ =~ s/\\,/,/;
                         my $item = {
                                        value => $_,
                                        displayed => $_
