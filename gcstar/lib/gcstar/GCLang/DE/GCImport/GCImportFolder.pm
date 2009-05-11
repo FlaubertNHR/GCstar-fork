@@ -43,11 +43,13 @@
         'RemoveTooltipWholeWord' => 'Wörter entfernen wenn sie als gesamtes Wort erscheinen',
         'RemoveRegularExpr' => 'Reguläre Ausdrücke',
         'RemoveTooltipRegularExpr' => 'Zähle \'To be removed from names\' als Regulären Perl Ausdruck',
-        'SkipFileAlreadyInCollection' => 'Nur unbekannte Dateien hinzufügen (basierend auf kompletten Pfad)',
-        'SkipFileAlreadyInCollectionTooltip' => 'Nur Dateien hinzufügen, die nicht Teil der Sammlung sind (basierend auf kompletten Pfad)',
-        'SkipFileAlreadyInCollectionOnlyFileName' => 'Nur neue Dateien hinzufügen (basierend auf komplettem Pfad)',
-        'SkipFileAlreadyInCollectionOnlyFileNameTooltip' => 'Nur Dateien hinzufügen, die nicht Teil der Sammlung sind (basierend auf komplettem Pfad), neuen Pfad für bewegte Dateien eintragen',
-     );
+        'SkipFileAlreadyInCollection' => 'Nur unbekannte Dateien hinzufügen',
+        'SkipFileAlreadyInCollectionTooltip' => 'Nur Dateien hinzufügen, die nicht Teil der Sammlung sind',
+        'SkipFileNo' => 'Nein',
+        'SkipFileFullPath' => 'basierend auf kompletten Pfad',
+        'SkipFileFileName' => 'basierend auf komplettem Pfad',
+        'SkipFileFileNameAndUpdate' => 'basierend auf komplettem Pfad (neuen Pfad für bewegte Dateien eintragen)',       
+    );
 
     # As this plugin shares some values with ImportList, it adds them from it
     importTranslation('List');

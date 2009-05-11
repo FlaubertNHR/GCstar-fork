@@ -143,17 +143,11 @@ use GCImport::GCImportBase;
             },
             {
                 name => 'skipFileAlreadyInCollection',
-                type => 'yesno',
+                type => 'options',
                 label => 'SkipFileAlreadyInCollection',
                 tooltip => 'SkipFileAlreadyInCollectionTooltip',
-                default => '0',
-            },
-            {
-                name => 'skipFileAlreadyInCollectionOnlyFileName',
-                type => 'yesno',
-                label => 'SkipFileAlreadyInCollectionOnlyFileName',
-                tooltip => 'SkipFileAlreadyInCollectionOnlyFileNameTooltip',
-                default => '0',
+                valuesList => 'SkipFileNo,SkipFileFullPath,SkipFileFileName,SkipFileFileNameAndUpdate',
+                default => 'SkipFileNo',
             },
         ];
         
@@ -209,6 +203,7 @@ use GCImport::GCImportBase;
             }
         }
         my $resultsDialog;
+        # initialize choose good result dialog if needed
         if (!$self->{options}->{first} && !$self->{options}->{ignoreMultipleResult})
         {
             $resultsDialog = $self->{options}->{parent}->getDialog('Results');
@@ -226,41 +221,44 @@ use GCImport::GCImportBase;
                 $removed='\b'.$removed.'\b';
             }
         }
+        # if we want to ignore files already in the list
+        # we initialize a hash with filenames to be fast !
         my %fileNameKnown;
-        if($self->{options}->{skipFileAlreadyInCollection} || $self->{options}->{skipFileAlreadyInCollectionOnlyFileName}){
-            foreach my $originalFilm(@{$self->{options}->{originalList}->{itemArray}})
+        if($self->{options}->{skipFileAlreadyInCollection} ne 'SkipFileNo')
+        {
+            if($self->{options}->{skipFileAlreadyInCollection} eq 'SkipFileFullPath')
             {
-                my $f=$originalFilm->{$fileField};
-                $f=basename($f) if $self->{options}->{skipFileAlreadyInCollectionOnlyFileName};
-                $fileNameKnown{$f}=$originalFilm;
+                foreach my $originalFilm(@{$self->{options}->{originalList}->{itemArray}})
+                {
+                    my $known=$originalFilm->{$fileField};
+                    $fileNameKnown{$known}=$originalFilm;
+                }
+            }
+            else
+            {
+                foreach my $originalFilm(@{$self->{options}->{originalList}->{itemArray}})
+                {
+                    my $known=basename($originalFilm->{$fileField});
+                    $fileNameKnown{$known}=$originalFilm;
+                }
             }
         }
         file: foreach my $file(@filesList)
         {
             # Skip file already in the collection
-            if($self->{options}->{skipFileAlreadyInCollection} || $self->{options}->{skipFileAlreadyInCollectionOnlyFileName})
-            {
-                my $filename=$file;
-                $filename=basename($filename) if $self->{options}->{skipFileAlreadyInCollectionOnlyFileName};
-                #check if already in collection
-                if(exists $fileNameKnown{$filename})
+                next file if(($self->{options}->{skipFileAlreadyInCollection} eq 'SkipFileFullPath') && (exists $fileNameKnown{$file}));
+                next file if(($self->{options}->{skipFileAlreadyInCollection} eq 'SkipFileFileName') && (exists $fileNameKnown{basename($file)}));
+                if(($self->{options}->{skipFileAlreadyInCollection} eq 'SkipFileFileNameAndUpdate') && (exists $fileNameKnown{basename($file)}))
                 {
-                    #if it's exactly the same file
-                    if($self->{options}->{skipFileAlreadyInCollection} || ($fileNameKnown{$filename}->{$fileField} eq $file))
+                    # if filename already in collection, and collection full path invalid : correct it
+                    if (!(-e $fileNameKnown{basename($file)}->{$fileField}))
                     {
-                        #print "Already present :",$filename,"\n";
-                        next file ;
-                    }
-                    #if not same full path as previous one AND previous path exists no more
-                    elsif(!(-e $fileNameKnown{$filename}->{$fileField}))
-                    {
-                        print "Path updated : ",$fileNameKnown{$filename}->{$fileField},"\n";
+                        print "Path updated : ",$fileNameKnown{basename($file)}->{$fileField},"\n";
                         print "           --> ",$file,"\n";
-                        $fileNameKnown{$filename}->{$fileField}=$file;
+                        $fileNameKnown{basename($file)}->{$fileField}=$file;
                     }
                     next file;
-                 }
-            }
+                }
             
             
             my $extracter = $self->{model}->getExtracter($self, $file, $self, $self->{model});

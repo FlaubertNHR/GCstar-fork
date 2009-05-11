@@ -43,10 +43,12 @@
         'RemoveTooltipWholeWord' => 'Words will be removed only if they appear as an entire word',
         'RemoveRegularExpr' => 'Regular expression',
         'RemoveTooltipRegularExpr' => 'Consider that \'To be removed from names\' is a perl regular expression',
-        'SkipFileAlreadyInCollection' => 'Add only new files (based on full path)',
-        'SkipFileAlreadyInCollectionTooltip' => 'Add only files not already in the collection (based on their full path)',
-        'SkipFileAlreadyInCollectionOnlyFileName' => 'Add only new files (based on file name)',
-        'SkipFileAlreadyInCollectionOnlyFileNameTooltip' => 'Add only files not already in the collection (based on their file name), update path for moved files',
+        'SkipFileAlreadyInCollection' => 'Skip files',
+        'SkipFileAlreadyInCollectionTooltip' => 'Skip files already in the collection on certain condition',
+        'SkipFileNo' => 'None',
+        'SkipFileFullPath' => 'Known full path',
+        'SkipFileFileName' => 'Known file name',
+        'SkipFileFileNameAndUpdate' => 'Known file name (but update path)',
      );
 
     # As this plugin shares some values with ImportList, it adds them from it
