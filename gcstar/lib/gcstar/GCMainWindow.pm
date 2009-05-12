@@ -198,7 +198,7 @@ use Gtk2;
         my $indexes = $self->{itemsView}->getCurrentItems;
         foreach my $idx(@$indexes)
         {
-            my $newItem = Storable::dclone(($self->{items}->getItemsList)->[$idx]);
+            my $newItem = Storable::dclone(($self->{items}->getItemsListFiltered)->[$idx]);
             # Duplicate all the managed pictures
             foreach (@{$self->{model}->{managedImages}})
             {
@@ -1646,7 +1646,7 @@ use Gtk2;
         my ($self, $refresh, $splash) = @_;
         $self->{filterSearch}->setModel($self->{model});
         my $current = $self->{itemsView}->setFilter($self->{filterSearch},
-                                                    $self->{items}->getItemsList,
+                                                    $self->{items}->getItemsListFiltered,
                                                     $refresh,
                                                     $splash);
         $self->{items}->display($current);
@@ -2365,7 +2365,7 @@ use Gtk2;
                                      $self->{model});
         }
 
-        foreach (@{$self->{items}->getItemsList})
+        foreach (@{$self->{items}->getItemsListFiltered})
         {
             #if (!$_->{seen})
             if ($filterSearch->test($_))
@@ -2395,7 +2395,7 @@ use Gtk2;
                 {
                     next if !exists $filter->{after};
                     my $field = $filter->{field};
-                    ($self->{items}->getItemsList)->[$realId]->{$field} = $filter->{after};
+                    ($self->{items}->getItemsListFiltered)->[$realId]->{$field} = $filter->{after};
                     $self->{panel}->$field($filter->{after})
                         if $self->{items}->{currentItem} == $realId;
                 }
@@ -2419,7 +2419,7 @@ use Gtk2;
         }
         
         #Clean items array.
-        foreach (@{$self->{items}->getItemsList})
+        foreach (@{$self->{items}->getItemsListFiltered})
         {
             delete $_->{realId};
         }
