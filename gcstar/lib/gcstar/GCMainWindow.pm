@@ -530,7 +530,7 @@ use Gtk2;
                                 if ((exists $self->{previousPanel})
                                  && ($self->{previousPanel}->isReadOnly))
                                 {
-                                    $self->updateCurrentFromPanel($self->{panel}, $idx);
+                                    $self->updateCurrentFromGivenPanel($self->{panel}, $idx);
                                 }
                                 if ($pass == $plugin->getNumberPasses)
                                 {
@@ -2255,7 +2255,7 @@ use Gtk2;
         $self->setStatus($status);
     }
 
-    sub updateCurrentFromPanel
+    sub updateCurrentFromGivenPanel
     {
         my ($self, $panel, $idx) = @_;
         $self->{items}->updateCurrentFromGivenPanel($panel);
@@ -2328,7 +2328,7 @@ use Gtk2;
 
         if (!$random && ($code eq 'ok'))
         {
-            $self->updateCurrentFromPanel($window->{panel}, $idx);
+            $self->updateCurrentFromGivenPanel($window->{panel}, $idx);
         }
 
         my ($width, $height) = $window->get_size;
