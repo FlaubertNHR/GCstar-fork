@@ -1016,7 +1016,7 @@ use Gtk2;
                 $self->checkDefaultImage;
                 $self->{filterSearch}->clear if $previousModel ne $self->{model}->getName;
                 $self->refreshFilters;
-                $self->viewAllItems;
+                $self->displayAllItems;
                 $self->addFileHistory($filename);
                 $self->{options}->save;
                 $self->selectFirst;
@@ -1282,7 +1282,7 @@ use Gtk2;
         my $info = $self->getDialog('Search')->search;
         return if ! $info;
         
-        $self->{menubar}->viewAllItems if $type eq 'all';
+        $self->{menubar}->displayAllItems if $type eq 'all';
         $self->setSearch($info);
     }
     
@@ -2708,11 +2708,11 @@ use Gtk2;
         my $menuDisplay = Gtk2::Menu->new();
         my $displayItem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuDisplay});
         
-        my $viewAllItems = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
-        $viewAllItems->signal_connect("activate" , sub {
-                $self->viewAllItems;
+        my $displayAllItems = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
+        $displayAllItems->signal_connect("activate" , sub {
+                $self->displayAllItems;
         });
-        $menuDisplay->append($viewAllItems);
+        $menuDisplay->append($displayAllItems);
         
         my $searchSelectedItems = Gtk2::ImageMenuItem->new_from_stock('gtk-find',undef);
         $searchSelectedItems->signal_connect("activate" , sub {
@@ -2757,13 +2757,13 @@ use Gtk2;
         return 0;
     }
     
-    sub viewAllItems
+    sub displayAllItems
     {
         # Switch filter to view all items
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 
-        $self->{menubar}->viewAllItems;
+        $self->{menubar}->displayAllItems;
     }
     
     sub transformTitle

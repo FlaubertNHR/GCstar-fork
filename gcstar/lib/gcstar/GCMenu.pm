@@ -129,7 +129,7 @@ use strict;
     {
         my ($self, $info) = @_;
 
-        $self->selectAll(1);
+        $self->displayAllItems(1);
         $self->block;
         my $fieldsInfo = $self->{fieldsInfo};
         foreach (keys %$info)
@@ -411,7 +411,7 @@ use strict;
                 $filter->set_accel_path('<main>/Display/SavedSearches/'.$userFilter->{name});
                 $filter->signal_connect('activate' => sub {
                     my ($widget, $filter) = @_;
-                    $self->selectAll(1);
+                    $self->displayAllItems(1);
                     $self->{parent}->setSearchWithTypes(info => $filter->{info},
                                                         mode => $filter->{mode},
                                                         regexp => $filter->{regexp},
@@ -791,14 +791,14 @@ use strict;
         $self->{menuDisplay}->append(new Gtk2::SeparatorMenuItem);
         ############################
 
-        my $viewAllItems = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuViewAllItems});
-        $viewAllItems->set_accel_path('<main>/Display/All');
+        my $displayAllItems = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuViewAllItems});
+        $displayAllItems->set_accel_path('<main>/Display/All');
         my $refreshImage = Gtk2::Image->new_from_stock('gtk-refresh', 'menu');
-        $viewAllItems->set_image($refreshImage);
-        $viewAllItems->signal_connect('activate' , sub {
-                $self->selectAll
+        $displayAllItems->set_image($refreshImage);
+        $displayAllItems->signal_connect('activate' , sub {
+                $self->displayAllItems
         });
-        $self->{menuDisplay}->append($viewAllItems);
+        $self->{menuDisplay}->append($displayAllItems);
 
         $self->{displayItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDisplay});
         $self->{displayItem}->set_submenu($self->{menuDisplay});
@@ -1005,7 +1005,7 @@ use strict;
         $self->unblock;
     }
 
-    sub selectAll
+    sub displayAllItems
     {
         my ($self, $noRefresh) = @_;
         
@@ -1085,7 +1085,7 @@ use strict;
             },
             'gtk-refresh' => {
                            tooltip => $self->{lang}->{ToolbarAllTooltip},
-                           callback => sub {$parent->viewAllItems}
+                           callback => sub {$parent->displayAllItems}
             },
             'gtk-execute' => {
                            tooltip => $self->{lang}->{RandomTooltip},
