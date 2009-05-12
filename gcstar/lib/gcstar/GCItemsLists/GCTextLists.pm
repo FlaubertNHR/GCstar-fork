@@ -22,6 +22,10 @@ package GCTextLists;
 #
 ###################################################
 
+#
+# This file handle the left list part, in text Mode and Detailed Mode
+#
+
 use strict;
 use locale;
 

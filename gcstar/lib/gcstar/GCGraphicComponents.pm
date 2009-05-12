@@ -2233,7 +2233,7 @@ BEGIN {
         $self->setActualValue($value, $keepWatcher, $self->{flipped});
         if ($self->{isCover} && !$self->{flipped})
         {
-            $self->{mainParent}->{items}->updateCurrent(0, [$self->{name}]);
+            $self->{mainParent}->{items}->updateCurrentInfoFromPanel(0, [$self->{name}]);
             $self->{hasChanged} = 0 if $self->{parent} eq $self->{mainParent}->{panel} && !$keepWatcher;
         }
     }

@@ -394,7 +394,7 @@ use strict;
         {
             $self->$name($self->formatLabel($label->{format}));
             # We store here the value so it could be used by caller if needed
-            # The user is GCData::updateCurrent
+            # The user is GCData::updateCurrentInfoFromPanel
             $info->{$name} = $self->$name if defined $info;
         }
     }

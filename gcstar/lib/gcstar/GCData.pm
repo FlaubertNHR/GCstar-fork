@@ -81,16 +81,16 @@ use strict;
         $self->{currentItem} = -1;
     }
 
-    sub updateCurrentFromPanel
+    sub updateCurrentFromGivenPanel
     {
         my ($self, $panel) = @_;
         my $previousPanel = $self->{panel};
         $self->{panel} = $panel;
-        $self->updateCurrent(1);
+        $self->updateCurrentInfoFromPanel(1);
         $self->{panel} = $previousPanel;
     }
 
-    sub updateCurrent
+    sub updateCurrentInfoFromPanel
     {
         my ($self, $withSelect, $forced) = @_;
         my $selectedChanged = 0;
@@ -294,7 +294,7 @@ use strict;
 
         if ((!$noUpdate) && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
-            ($selectedHasChanged, $filtered) = $self->updateCurrent($withSelect);
+            ($selectedHasChanged, $filtered) = $self->updateCurrentInfoFromPanel($withSelect);
         }
         else
         {
@@ -839,7 +839,7 @@ use strict;
             eval '$initTime = [Time::HiRes::gettimeofday()]';
         }
 
-        $self->updateCurrent if ($self->{currentItem} > -1);
+        $self->updateCurrentInfoFromPanel if ($self->{currentItem} > -1);
 
         # TODO : Use progress bar for this operation also
         my $moveError = $self->movePictures

@@ -123,7 +123,7 @@ use GCExportImport;
         my ($self, $options) = @_;
         $self->{options} = $options;
 
-        $options->{parent}->{items}->updateCurrent;
+        $options->{parent}->{items}->updateCurrentInfoFromPanel;
         my $alreadySaved = 0;
         if ($options->{newList})
         {

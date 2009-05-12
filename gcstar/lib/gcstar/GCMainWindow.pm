@@ -817,7 +817,7 @@ use Gtk2;
 
         if ($newItem)
         {
-            $self->{items}->updateCurrent;
+            $self->{items}->updateCurrentInfoFromPanel;
             $self->markAsUpdated;
             my $id = $self->{items}->addItem($info, $keepId);
             for my $field (@{$self->{model}->{fieldsNames}})
@@ -867,7 +867,7 @@ use Gtk2;
                 $info->{$pic} = $previous->{$pic} if $info->{$pic} eq $ignore;
             }
                         
-            $self->{items}->updateCurrent(1);
+            $self->{items}->updateCurrentInfoFromPanel(1);
             $self->{itemsView}->showCurrent;
         }
         $self->{panel}->dataChanged;
@@ -1173,7 +1173,7 @@ use Gtk2;
         # 0 means the user clicked cancel for save confirmation and then
         # the process should be stopped.
         return 1 if !$self->{items}->getNbItems;
-        $self->{items}->updateCurrent;
+        $self->{items}->updateCurrentInfoFromPanel;
         return 1 if !$self->{saveIsNeeded};
         if ($self->{options}->autosave)
         {
@@ -1272,7 +1272,7 @@ use Gtk2;
     {
         my ($self, $self2, $value) = @_;
         $self = $self2 if ($self2 ne 'all') && ($self2 ne 'displayed');
-        $self->{items}->updateCurrent;
+        $self->{items}->updateCurrentInfoFromPanel;
         $self->{items}->displayCurrent;
         my $type = 'all';
         $type = $value if ($self != $self2);
@@ -1334,7 +1334,7 @@ use Gtk2;
     sub showBorrowed
     {
         my $self = shift;
-        $self->{items}->updateCurrent;
+        $self->{items}->updateCurrentInfoFromPanel;
         $self->getDialog('Borrowed')->setList($self->{items}, $self->{model});
         $self->getDialog('Borrowed')->show;
     }
@@ -1576,7 +1576,7 @@ use Gtk2;
     sub setFilter
     {
         my ($self, $filter, $parameter, $noRefresh) = @_;
-        $self->{items}->updateCurrent(1);
+        $self->{items}->updateCurrentInfoFromPanel(1);
         $self->{filterSearch}->setFilter($filter, $parameter,
                                          $self->{model}->getFilterType($filter),
                                          $self->{model});
@@ -1586,7 +1586,7 @@ use Gtk2;
     sub setQuickSearch
     {
         my ($self, $field, $value) = @_;
-        $self->{items}->updateCurrent(1);
+        $self->{items}->updateCurrentInfoFromPanel(1);
         my $isNumeric = ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'number');
         $self->{filterSearch}->setFilter($field, $value,
                                          ['contain', $isNumeric, undef],
@@ -2209,7 +2209,7 @@ use Gtk2;
         {
             my $current = $self->{panel}->favourite;
             $self->{panel}->favourite($current ? 0 : 1);
-            $self->{items}->updateCurrent(1);
+            $self->{items}->updateCurrentInfoFromPanel(1);
         }
     }
 
@@ -2258,7 +2258,7 @@ use Gtk2;
     sub updateCurrentFromPanel
     {
         my ($self, $panel, $idx) = @_;
-        $self->{items}->updateCurrentFromPanel($panel);
+        $self->{items}->updateCurrentFromGivenPanel($panel);
         $self->{items}->displayInPanel($self->{panel}, $idx);
         #Init combo boxes
         foreach(@{$self->{model}->{fieldsHistory}})
@@ -2349,7 +2349,7 @@ use Gtk2;
     {
         my ($self) = @_;
         my @tmpArray = undef;
-        $self->{items}->updateCurrent;
+        $self->{items}->updateCurrentInfoFromPanel;
         
         my $message = '';
 
@@ -3104,7 +3104,7 @@ use Gtk2;
                 {
                     $savedHistories{$_} = $self->{panel}->getValues($_);
                 }
-                $self->{items}->updateCurrent if !$modelUpdated;
+                $self->{items}->updateCurrentInfoFromPanel if !$modelUpdated;
             }
             $self->{scrollPanelItem}->remove($self->{scrollPanelItem}->get_child);
             $self->{panel}->destroy;
