@@ -70,7 +70,7 @@ use strict;
         $self->{viewAllVBox}->pack_start($self->{viewAll},0,0,0);
         $self->{viewAllBox}->add($self->{viewAllVBox});
         $self->{viewAllButton}->signal_connect('clicked' => sub {
-            $self->{parent}->allItems;
+            $self->{parent}->viewAllItems;
         });
 
         $self->{margin} = $GCUtils::margin;

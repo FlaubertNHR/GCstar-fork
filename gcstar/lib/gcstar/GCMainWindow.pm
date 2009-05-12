@@ -1016,7 +1016,7 @@ use Gtk2;
                 $self->checkDefaultImage;
                 $self->{filterSearch}->clear if $previousModel ne $self->{model}->getName;
                 $self->refreshFilters;
-                $self->allItems;
+                $self->viewAllItems;
                 $self->addFileHistory($filename);
                 $self->{options}->save;
                 $self->selectFirst;
@@ -1282,7 +1282,7 @@ use Gtk2;
         my $info = $self->getDialog('Search')->search;
         return if ! $info;
         
-        $self->{menubar}->selectAll if $type eq 'all';
+        $self->{menubar}->viewAllItems if $type eq 'all';
         $self->setSearch($info);
     }
     
@@ -2708,11 +2708,11 @@ use Gtk2;
         my $menuDisplay = Gtk2::Menu->new();
         my $displayItem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuDisplay});
         
-        my $allItems = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
-        $allItems->signal_connect("activate" , sub {
-                $self->allItems;
+        my $viewAllItems = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
+        $viewAllItems->signal_connect("activate" , sub {
+                $self->viewAllItems;
         });
-        $menuDisplay->append($allItems);
+        $menuDisplay->append($viewAllItems);
         
         my $searchSelectedItems = Gtk2::ImageMenuItem->new_from_stock('gtk-find',undef);
         $searchSelectedItems->signal_connect("activate" , sub {
@@ -2757,12 +2757,13 @@ use Gtk2;
         return 0;
     }
     
-    sub allItems
+    sub viewAllItems
     {
+        # Switch filter to view all items
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 
-        $self->{menubar}->selectAll;
+        $self->{menubar}->viewAllItems;
     }
     
     sub transformTitle
@@ -2894,8 +2895,8 @@ use Gtk2;
         $addStock->{modifier} = [ 'control-mask' ];
         Gtk2::Stock->add($addStock);
         
-        my $selectAllStock = Gtk2::Stock->lookup('gtk-select-all');
-        if (!$selectAllStock)
+        my $viewAllStock = Gtk2::Stock->lookup('gtk-select-all');
+        if (!$viewAllStock)
         {
             $baseStock->{stock_id} = 'gtk-select-all';
             $baseStock->{label} = $self->{lang}->{DisplayOptionsAll};
