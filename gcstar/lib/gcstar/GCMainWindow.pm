@@ -264,12 +264,40 @@ use Gtk2;
                 $field = $_;
             }
         }
-        $self->searchItem($query, $forceSelection, 0, $field, \%queries);
+        my $infos=$self->searchItemInfos($query, $forceSelection, 0, $field, \%queries);
+        my $first=1;
+        foreach my $info(@$infos){
+            # If user want to select the fields to fetch
+            if ($self->{options}->askImport)
+            {
+                $self->getDialog('ImportFields')->info($info);
+                $self->getDialog('ImportFields')->setReadOnly(0);
+                return if ! $self->getDialog('ImportFields')->show;
+                $info = $self->getDialog('ImportFields')->info;
+            }
+            # Set the information (2nd parameter set to 0 means no item creation).
+            if($first)
+            {
+                $self->addItem($info, 0);
+                $first=0;
+            }
+            else
+            {
+                # If more than one were selected, other items are automatically created
+                if ((exists $self->{previousPanel})
+                 && ($self->{previousPanel}->isReadOnly))
+                {
+                    $self->updateCurrentFromPanel($self->{panel});
+                }
+                $self->addItem($info, 1);
+            }
+        }
+        
         $self->{panel} = $self->{previousPanel} if ($panel);
         delete $self->{previousPanel};
     }
     
-    sub searchItem
+    sub searchItemInfos
     {
         my ($self, $query, $forceask, $currentPlugin, $searchField, $queries) = @_;
         # Search for information on websites thanks to plugins
@@ -476,7 +504,7 @@ use Gtk2;
                     $force = 1;
                 }
                 # Call the same method again with new plugin
-                $self->searchItem($query, $force, $idx, $searchField, $queries);
+                return $self->searchItemInfos($query, $force, $idx, $searchField, $queries);
             }
             # Just one item, directly fetch its information
             elsif ($itemNumber == 1)
@@ -484,7 +512,8 @@ use Gtk2;
                 if ($pass == $plugin->getNumberPasses)
                 {
                     # Final pass, so grab item info
-                    $self->getItemInfo($plugin, 0);
+                    my @info=($self->fetchItemInfo($plugin, 0));
+                    return \@info;
                 }
                 else
                 {
@@ -519,7 +548,8 @@ use Gtk2;
 
                         my $indexes = $resultsDialog->getItemsIndexes;
                         # Fetch the information from the website
-                        $self->getItemInfo($plugin, $indexes->[0]);
+                        my @info;
+                        push @info, $self->fetchItemInfo($plugin, $indexes->[0]);
                         # If more than one were selected, other items are automatically created
                         # and their information fetched
                         if (scalar(@$indexes) > 1)
@@ -527,18 +557,10 @@ use Gtk2;
                             shift @$indexes;
                             foreach my $idx(@$indexes)
                             {
-                                if ((exists $self->{previousPanel})
-                                 && ($self->{previousPanel}->isReadOnly))
-                                {
-                                    $self->updateCurrentFromGivenPanel($self->{panel}, $idx);
-                                }
-                                if ($pass == $plugin->getNumberPasses)
-                                {
-                                    $self->newItem(undef, 0);
-                                }
-                                $self->getItemInfo($plugin, $idx);
+                                push @info, $self->fetchItemInfo($plugin, $idx);
                             }
                         }
+                        return \@info;
                     }
                     else
                     {
@@ -556,15 +578,15 @@ use Gtk2;
                 # If the user pressed Next button, call the same method again with next plugin
                 elsif ($next)
                 {
-                    $self->searchItem($query, 0, $currentPlugin + 1, $searchField, $queries);
+                    return $self->searchItemInfos($query, 0, $currentPlugin + 1, $searchField, $queries);
                 }
             }
         }
     }
-
-    sub getItemInfo
+    
+    sub fetchItemInfo
     {
-        my ($self, $plugin, $idx, $withPreview) = @_;
+        my ($self, $plugin, $idx) = @_;
 
         my $info;
         
@@ -644,29 +666,22 @@ use Gtk2;
                 }
             }
         }
+        return $info;
+    }
+    
+    sub previewItemInfo
+    {
+        my ($self, $plugin, $idx) = @_;
 
-        # If we are doing a preview instead of really fetching the data
-        if ($withPreview)
-        {
-            # Stores in cache
-            $self->{previewCache}->{$idx} = $info;
-            $self->getDialog('ImportFields')->info($info);
-            $self->getDialog('ImportFields')->setReadOnly(1);
-            $self->getDialog('ImportFields')->show;
-        }
-        else
-        {
-            # If user want to select the fields to fetch
-            if ($self->{options}->askImport)
-            {
-                $self->getDialog('ImportFields')->info($info);
-                $self->getDialog('ImportFields')->setReadOnly(0);
-                return if ! $self->getDialog('ImportFields')->show;
-                $info = $self->getDialog('ImportFields')->info;
-            }
-            # Set the information (2nd parameter set to 0 means no item creation).
-            $self->addItem($info, 0);
-        }
+        my $info=$self->fetchItemInfo($plugin, $idx);
+        
+        # We are doing a preview instead of really fetching the data
+        
+        # Stores in cache
+        $self->{previewCache}->{$idx} = $info;
+        $self->getDialog('ImportFields')->info($info);
+        $self->getDialog('ImportFields')->setReadOnly(1);
+        $self->getDialog('ImportFields')->show;
     }
     
     sub checkDefaultImage

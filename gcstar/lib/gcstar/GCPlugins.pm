@@ -649,7 +649,7 @@ sub loadAllPlugins
             {
                 my @idx = $self->{results}->get_selected_indices;
                 my $itemIndex = $self->{items}->[$idx[0]]->{'#'};
-                $self->{parent}->getItemInfo($self->{plugin}, $itemIndex, 1);
+                $self->{parent}->previewItemInfo($self->{plugin}, $itemIndex);
             }
             $ended = 1 if ($code eq 'ok') || ($code eq 'cancel') || ($code eq 'delete-event') || ($code eq 'no');
         }
