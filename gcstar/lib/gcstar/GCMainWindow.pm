@@ -272,9 +272,9 @@ use Gtk2;
     sub searchItem
     {
         my ($self, $query, $forceask, $currentPlugin, $searchField, $queries) = @_;
-
         # Search for information on websites thanks to plugins
-
+        # and return array with as many elements as selected by the user
+        
         # This will contain the plugin that should be used to fetch the information
         my $plugin;
         # When information are previewed, they are stored in this map to avoid getting twice
