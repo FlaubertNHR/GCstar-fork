@@ -107,9 +107,12 @@ use strict;
         {
             $item = ($self->getItemsListFiltered)->[$self->{currentItem}];
         }
-        my ($previous,$changed,@changedFields)=updateItemDataWithInfo($item,$self->{panel});
-        
         my $idField = $self->{model}->{commonFields}->{id};
+        my $info;
+        $info->{$_}=$self->{panel}->$_ foreach (@{$self->{model}->{fieldsNames}});
+        
+        my ($previous,$changed,@changedFields)=$self->updateItemDataWithInfo($item,$info);
+        
         $self->{panel}->$idField($item->{$idField}) if $self->{panel}->$idField;
         for my $field(@changedFields)
         {
@@ -199,7 +202,7 @@ use strict;
             next if $previous->{$field} eq $info->{$field};
             $self->{panel}->{$field}->addHistory($info->{$field}) if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory});
             $hasChanged = 1;
-            $item->{$field} = $info->$field;
+            $item->{$field} = $info->{$field};
             push @changedFields,$field;
         }
         return ($previous,$hasChanged,@changedFields)
