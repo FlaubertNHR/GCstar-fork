@@ -75,11 +75,11 @@ use GCImport::GCImportBase;
     {
         my $self = shift;
         
-        my $pluginsList = '';
+        my $pluginsList;
         foreach (@{$self->{model}->getPluginsNames})
         {
             my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$_};
-            $pluginsList .= $plugin->getName . ',';
+            push @$pluginsList,$plugin->getName;
         }
         
         
@@ -95,7 +95,11 @@ use GCImport::GCImportBase;
                 name => 'first',
                 type => 'yesno',
                 label => 'UseFirst',
-                default => '1'
+                default => '1',
+                changedCallback => sub { 
+                        my ($self,$widget) =@_;
+                            $widget->[0]->{options}->{ignoreMultipleResult}->setValue(0) if $self->getValue;
+                        },
             },
             {
                 name => 'ignoreMultipleResult',
@@ -103,6 +107,10 @@ use GCImport::GCImportBase;
                 label => 'IgnoreMultipleResult',
                 tooltip => 'IgnoreMultipleResultTooltip',
                 default => '0',
+                changedCallback => sub { 
+                        my ($self,$widget) =@_;
+                            $widget->[0]->{options}->{first}->setValue(0) if $self->getValue;
+                        },
             },
 
             {
@@ -139,6 +147,10 @@ use GCImport::GCImportBase;
                 type => 'yesno',
                 label => 'RemoveRegularExpr',
                 tooltip => 'RemoveTooltipRegularExpr',
+                changedCallback => sub { 
+                        my ($self,$widget) =@_;
+                            $widget->[0]->{options}->{removeWholeWord}->lock($self->getValue);
+                        },
                 default => '0',
             },
             {
