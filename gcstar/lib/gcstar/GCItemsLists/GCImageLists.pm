@@ -2037,12 +2037,48 @@ my $timeOutBetweenEnhancements = 50;
         return new Gtk2::Label($title);
     }
 
+    sub addGroup
+    {
+        my ($self, $group, $refGroup) = @_;
+        
+        my $listBox = new Gtk2::VBox(0,0);
+        my $list = new GCBaseImageList($self, $self->{columns});
+        if ($self->{groupItems})
+        {
+            my $label;
+            if ($refGroup eq $defaultGroup)
+            {
+                $label = $self->createHeader('');
+            }
+            else
+            {
+                $label = $self->createHeader($group);
+            }
+            $listBox->pack_start($label, 0, 0, 0);
+            $list->setHeader($label);
+            $list->{refGroup} = $refGroup;
+            $label->show_all;
+        }
+        my $eventBox = new Gtk2::EventBox;
+        $eventBox->add($list);
+        $listBox->pack_start($eventBox, 0, 0, 0);
+        $self->{mainList}->pack_start($listBox, 0, 0, 0);
+
+        push @{$self->{orderedLists}}, $refGroup
+            if ($refGroup ne $defaultGroup);
+        $listBox->show_all;
+        $self->initListStyle($list);
+        $self->{lists}->{$refGroup} = $list;
+        $self->{listBoxes}->{$refGroup} = $listBox;
+        $self->{currentList} = $list if ! $self->{currentList};
+        return $list;
+    }
+
     sub addItem
     {
         my ($self, $info, $immediate) = @_;
         my $groups = [];
-        my $groupItems = $self->{groupItems};
-        if ($groupItems)
+        if ($self->{groupItems})
         {
             $groups = $self->getGroups($info);
         }
@@ -2055,36 +2091,7 @@ my $timeOutBetweenEnhancements = 50;
             my $refGroup = uc($group);
             if (! exists $self->{lists}->{$refGroup})
             {
-                my $listBox = new Gtk2::VBox(0,0);
-                my $list = new GCBaseImageList($self, $self->{columns});
-                if ($groupItems)
-                {
-                    my $label;
-                    if ($refGroup eq $defaultGroup)
-                    {
-                        $label = $self->createHeader('');
-                    }
-                    else
-                    {
-                        $label = $self->createHeader($group);
-                    }
-                    $listBox->pack_start($label, 0, 0, 0);
-                    $list->setHeader($label);
-                    $list->{refGroup} = $refGroup;
-                    $label->show_all;
-                }
-                my $eventBox = new Gtk2::EventBox;
-                $eventBox->add($list);
-                $listBox->pack_start($eventBox, 0, 0, 0);
-                $self->{mainList}->pack_start($listBox, 0, 0, 0);
-
-                push @{$self->{orderedLists}}, $refGroup
-                    if ($refGroup ne $defaultGroup);
-                $listBox->show_all;
-                $self->initListStyle($list);
-                $self->{lists}->{$refGroup} = $list;
-                $self->{listBoxes}->{$refGroup} = $listBox;
-                $self->{currentList} = $list if ! $self->{currentList};
+                my $list = $self->addGroup($group, $refGroup);
                 $list->done(undef, 1) if $immediate;
             }
             $self->{lists}->{$refGroup}->addItem($info, $immediate, $self->{count}, 0);
@@ -2395,6 +2402,9 @@ my $timeOutBetweenEnhancements = 50;
             # Now we should have a list whith just the new groups
             foreach my $ng(@newGroups)
             {
+                # We should create the list if it doesn't exist
+                
+                
                 # 2nd parameter means it should be added immediately
                 # 4th one is that we should not change the conversion tables because it's not
                 # a new item
