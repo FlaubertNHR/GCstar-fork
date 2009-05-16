@@ -49,6 +49,7 @@
         Catalog => 'Catalog',
         Number => 'Number',
         Topic => 'Topic',
+        Serie => 'Serie',
         Designer => 'Designer',
         Engraver => 'Engraver',
         Type => 'Type',
@@ -138,7 +139,7 @@
 
         CoarsedPerforation => 'Coarsed perforation',
         CombPerforation => 'Comb perforation',
-        CompundPerforation => 'Compund perforation',
+        CompoundPerforation => 'Compound perforation',
         DamagedPerforation => 'Damaged perforation',
         DoublePerforation => 'Double perforation',
         HarrowPerforation => 'Harrow perforation',

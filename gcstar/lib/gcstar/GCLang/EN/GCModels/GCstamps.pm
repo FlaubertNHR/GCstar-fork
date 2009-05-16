@@ -139,7 +139,7 @@
 
         CoarsedPerforation => 'Coarsed perforation',
         CombPerforation => 'Comb perforation',
-        CompundPerforation => 'Compund perforation',
+        CompoundPerforation => 'Compound perforation',
         DamagedPerforation => 'Damaged perforation',
         DoublePerforation => 'Double perforation',
         HarrowPerforation => 'Harrow perforation',
