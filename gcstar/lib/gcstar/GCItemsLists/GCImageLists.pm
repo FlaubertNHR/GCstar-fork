@@ -2077,6 +2077,7 @@ my $timeOutBetweenEnhancements = 50;
                 $self->{lists}->{$refGroup} = $list;
                 $self->{listBoxes}->{$refGroup} = $listBox;
                 $self->{currentList} = $list if ! $self->{currentList};
+                $list->done(undef, 1) if $immediate;
             }
             $self->{lists}->{$refGroup}->addItem($info, $immediate, $self->{count}, 0);
             # Storing conversion from index to the actual list
