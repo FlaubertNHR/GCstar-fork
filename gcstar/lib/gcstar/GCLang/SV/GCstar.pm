@@ -444,7 +444,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Okänd',
         'PanelAdded' => 'Lägg till datum',
         'PanelRating' => 'Betyg',
-        'PanelPressRating' => 'Press Rating',
+        'PanelPressRating' => 'Klicka i betyg',
         'PanelLocation' => 'Lokalisering',
 
         'PanelLending' => 'Utlåning',
@@ -515,8 +515,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Sök alla artiklar',
         'SearchTitle' => 'Artikelsökning',
-        'SearchNoField' => 'No field have been selected for the search box.
-Add some of them in the Filters tab of the collection settings.',
+        'SearchNoField' => 'Inget fält har markerats för sökrutan. Lägg till några av dem i fliken  
+Filter under samlingens inställningar.',
 
         'QueryReplaceField' => 'Fält att ersätta',
         'QueryReplaceOld' => 'Aktuellt värde',
