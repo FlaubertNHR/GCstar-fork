@@ -1321,6 +1321,7 @@ my $timeOutBetweenEnhancements = 50;
     sub select
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
+        
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
@@ -2227,8 +2228,7 @@ my $timeOutBetweenEnhancements = 50;
         my $list;
         if (($idx == -1) || (!defined $idx))
         {
-            # TODO : Use the 1st list when sorted
-            $list = $self->{currentList};
+            $list = $self->{lists}->{$self->{orderedLists}->[0]};
         }
         else
         {
