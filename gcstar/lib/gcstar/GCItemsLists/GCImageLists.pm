@@ -1321,7 +1321,6 @@ my $timeOutBetweenEnhancements = 50;
     sub select
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
-        
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
@@ -2343,7 +2342,7 @@ my $timeOutBetweenEnhancements = 50;
                 # If found, we just change it
                 if ($found)
                 {
-                    $self->{lists}->{$pg}->changeCurrent($previous, $new, $idx, $wantSelect);
+                    $self->{lists}->{$pg}->changeCurrent($previous, $new, $idx, 0);
                     # And we remove it from the list
                     splice @newGroups, $place, 1;
                 }
