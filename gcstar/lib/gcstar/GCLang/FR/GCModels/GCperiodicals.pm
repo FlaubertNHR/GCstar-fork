@@ -31,15 +31,15 @@
 
     our %lang = (
     
-        CollectionDescription => 'Collection de magazines',
-        Items => {0 => 'Magazine',
-                  1 => 'Magazine',
-                  X => 'Magazines'},
-        NewItem => 'Nouveau magazine',
+        CollectionDescription => 'Collection de périodiques / magazines',
+        Items => {0 => 'Périodique',
+                  1 => 'Périodique',
+                  X => 'Périodique'},
+        NewItem => 'Nouveau périodique',
     
         Title => 'Titre',
         Cover => 'Couverture',
-        Periodical => 'Magazine',
+        Periodical => 'Périodique',
         Number => 'Numéro',
         Date => 'Date',
         Subject => 'Sujet',
