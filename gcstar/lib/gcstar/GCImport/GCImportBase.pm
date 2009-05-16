@@ -123,7 +123,7 @@ use GCExportImport;
         my ($self, $options) = @_;
         $self->{options} = $options;
 
-        $options->{parent}->{items}->updateCurrentInfoFromPanel;
+        $options->{parent}->{items}->updateCurrent;
         my $alreadySaved = 0;
         if ($options->{newList})
         {
@@ -160,7 +160,7 @@ use GCExportImport;
         $options->{parent}->checkPanelVisibility;
         $options->{parent}->selectFirst;
         $options->{parent}->markAsUpdated;
-        $options->{parent}->displayAllItems;
+        $options->{parent}->allItems;
         return $self->getEndInfo;
     }
 

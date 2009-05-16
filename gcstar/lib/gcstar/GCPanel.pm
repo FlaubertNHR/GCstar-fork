@@ -70,7 +70,7 @@ use strict;
         $self->{viewAllVBox}->pack_start($self->{viewAll},0,0,0);
         $self->{viewAllBox}->add($self->{viewAllVBox});
         $self->{viewAllButton}->signal_connect('clicked' => sub {
-            $self->{parent}->displayAllItems;
+            $self->{parent}->allItems;
         });
 
         $self->{margin} = $GCUtils::margin;
@@ -394,7 +394,7 @@ use strict;
         {
             $self->$name($self->formatLabel($label->{format}));
             # We store here the value so it could be used by caller if needed
-            # The user is GCData::updateCurrentInfoFromPanel
+            # The user is GCData::updateCurrent
             $info->{$name} = $self->$name if defined $info;
         }
     }

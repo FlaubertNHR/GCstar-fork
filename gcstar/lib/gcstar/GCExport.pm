@@ -63,7 +63,7 @@ use GCExportImport;
     {
         my ($self, $options) = @_;
         my $filter = ($self->{filter}->get_active) ? 1 : 0;
-        $options->{items} = $self->{parent}->{items}->getItemsListFiltered($filter);
+        $options->{items} = $self->{parent}->{items}->getItemsList($filter);
         $options->{collection} = $self->{parent}->{options}->file;
         $options->{defaultImage} = $self->{parent}->{defaultImage};
         $options->{sorter} = $self->{sorter}->getValue;

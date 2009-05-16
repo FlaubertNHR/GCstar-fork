@@ -27,9 +27,7 @@ use strict;
 
 {
     package GCItems;
-    #
-    # This is seen as $main->{items}
-    #    
+    
     use XML::Parser;
     use Storable;
     use File::Copy;
@@ -83,41 +81,60 @@ use strict;
         $self->{currentItem} = -1;
     }
 
-    sub updateCurrentFromGivenPanel
+    sub updateCurrentFromPanel
     {
         my ($self, $panel) = @_;
         my $previousPanel = $self->{panel};
         $self->{panel} = $panel;
-        $self->updateCurrentInfoFromPanel(1);
+        $self->updateCurrent(1);
         $self->{panel} = $previousPanel;
     }
 
-    sub updateCurrentInfoFromPanel
+    sub updateCurrent
     {
         my ($self, $withSelect, $forced) = @_;
         my $selectedChanged = 0;
         my $filtered = 0;
         return $selectedChanged if $self->{currentItem} == -1;
-        my $item;
+        my $info;
         if ($self->{multipleMode})
         {
-            $item = {};
+            $info = {};
         }
         else
         {
-            $item = ($self->getItemsListFiltered)->[$self->{currentItem}];
+            $info = ($self->getItemsList)->[$self->{currentItem}];
         }
+
         my $idField = $self->{model}->{commonFields}->{id};
-        my $info;
-        $info->{$_}=$self->{panel}->$_ foreach (@{$self->{model}->{fieldsNames}});
+        my $panelId = $self->{panel}->$idField;
+        my $previousId = $info->{$idField};
         
-        my ($previous,$changed,@changedFields)=$self->updateItemDataWithInfo($item,$info);
-        
-        $self->{panel}->$idField($item->{$idField}) if $self->{panel}->$idField;
-        for my $field(@changedFields)
+        my $changed = 0;
+        if ($panelId &&
+           ($panelId != $previousId))
         {
+            $info->{$idField} = $self->{panel}->$idField;
+            $self->{loaded}->{information}->{maxId} = $panelId
+                if ($panelId > $self->{loaded}->{information}->{maxId});
+            $self->findMaxId if $previousId == $self->{loaded}->{information}->{maxId};
+            $changed = 1;
+        }
+        $self->{panel}->$idField($info->{$idField}) if $self->{panel}->$idField;
+
+        my $previous = {$idField => $previousId};
+
+        for my $field (@{$self->{model}->{fieldsNames}})
+        {
+            next if $field eq $idField;
+            $previous->{$field} = $info->{$field};
+            next if !$self->{panel}->{$field}->hasChanged;
+            $self->{panel}->{$field}->addHistory if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory});
+            $changed = 1;
+            $info->{$field} = $self->{panel}->$field;
             $self->{parent}->{menubar}->checkFilter($field);
         }
+
         if ($forced)
         {
             $previous->{$_} = 'GCS_FORCED' foreach @$forced;
@@ -130,14 +147,14 @@ use strict;
                 # Propagate the changes to all the items
                 foreach (@{$self->{multipleCurrentItems}})
                 {
-                    my $previous = Storable::dclone(($self->getItemsListFiltered)->[$_]);
-                    my $item2 = ($self->getItemsListFiltered)->[$_];
-                    for my $field (keys %$item)
+                    my $previous = Storable::dclone(($self->getItemsList)->[$_]);
+                    my $item = ($self->getItemsList)->[$_];
+                    for my $field (keys %$info)
                     {
-                        $item2->{$field} = $item->{$field};
+                        $item->{$field} = $info->{$field};
                     }
-                    $self->{panel}->dataChanged($item2, 1);
-                    $newIdx = $self->{parent}->{itemsView}->changeItem($_, $previous, $item2);
+                    $self->{panel}->dataChanged($item, 1);
+                    $newIdx = $self->{parent}->{itemsView}->changeItem($_, $previous, $item);
                     if ($newIdx != $_)
                     {
                         $selectedChanged = 1;
@@ -152,9 +169,9 @@ use strict;
             }
             else
             {
-                $self->{panel}->dataChanged($item);
+                $self->{panel}->dataChanged($info);
                 my $current = $self->{parent}->{itemsView}->changeCurrent($previous,
-                                                                          $item,
+                                                                          $info,
                                                                           $self->{currentItem},
                                                                           $withSelect);
                 # If we didn't selected the same, the selection didn't change
@@ -175,107 +192,6 @@ use strict;
         }
         return ($selectedChanged, $filtered);
     }
-    sub updateItemDataWithInfo
-    {
-        my ($self,  $item ,$info) = @_;
-        my $hasChanged = 0;
-           
-        my $idField = $self->{model}->{commonFields}->{id};
-        my $previousId = $item->{$idField};
-        my $newId=$info->{$idField};
-        if ($newId && ($newId != $previousId))
-        {
-            $item->{$idField} = $newId;
-            if ($newId > $self->{loaded}->{information}->{maxId})
-            {
-                $self->{loaded}->{information}->{maxId} = $newId;
-            }
-            $self->findMaxId if $previousId == $self->{loaded}->{information}->{maxId};
-            $hasChanged = 1;
-        }
-        my @changedFields;
-        my $previous = {$idField => $previousId};
-        for my $field (@{$self->{model}->{fieldsNames}})
-        {
-            next if $field eq $idField;
-            $previous->{$field} = $item->{$field};
-            next if $previous->{$field} eq $info->{$field};
-            $self->{panel}->{$field}->addHistory($info->{$field}) if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory});
-            $hasChanged = 1;
-            $item->{$field} = $info->{$field};
-            push @changedFields,$field;
-        }
-        return ($previous,$hasChanged,@changedFields)
-    }
-    sub updateItemInfo
-    {
-        # update item seen as idx (i.e.($self->{items}->getItemsListFiltered)->[$idx]) with $info
-        my ($self, $info, $idx ,$withSelect, $forcedSeenChangedField) = @_;
-        my $selectedChanged = 0;
-        my $filtered = 0;
-        
-        my $item=($self->{items}->getItemsListFiltered)->[$idx];
-        my ($previous,$hasChanged,@changedFields)=updateItemDataWithInfo($item,$info);
-        #$self->{panel}->$idField($info->{$idField}) if $self->{panel}->$idField;
-        for my $field(@changedFields)
-        {
-            $self->{parent}->{menubar}->checkFilter($field);
-        }
-        if ($forcedSeenChangedField)
-        {
-            $previous->{$_} = 'GCS_FORCED' foreach @$forcedSeenChangedField;
-        }
-        if ($hasChanged)
-        {
-            
-            my $newIdx = $self->{parent}->{itemsView}->changeItem($idx,$previous,$info);
-            if ($withSelect)
-            {
-                $newIdx = $self->{parent}->{itemsView}->select($newIdx,$previous,$info);
-            }
-
-            # TODO : Check if panel is up to date in multiple mode And simple mode
-            if ($self->{multipleMode})
-            {
-                my $newIdx;
-                # Check if we have changed something
-                foreach (@{$self->{multipleCurrentItems}})
-                {
-                    if ($idx == $_)
-                    {
-                        $selectedChanged = 1;
-                    }
-                }
-                if ($selectedChanged)
-                {
-                    $self->{currentItem} = $self->{parent}->{itemsView}->getCurrentIdx;
-                    $self->{multipleMode} = 0;
-                    $self->displayCurrent;
-                }
-            }
-            else
-            {
-                if($idx==$self->{currentItem})
-                {
-                    $self->{panel}->dataChanged($info);
-                    # If we didn't selected the same, the selection didn't change
-                    if ($newIdx != $self->{currentItem})
-                    {
-                        $self->{currentItem} = $newIdx;
-                        $self->displayCurrent if $withSelect;
-                        $selectedChanged = 1;
-                    }
-                    if ($selectedChanged)
-                    {
-                        $filtered = 1;
-                        $selectedChanged = 0 if !$withSelect;
-                    }
-                }
-            }
-            $self->{parent}->checkPanelVisibility;
-        }
-        return ($selectedChanged, $filtered);
-    }
     
     sub getTitle
     {
@@ -283,7 +199,7 @@ use strict;
 
         my $realIdx = $idx;
         $realIdx = $self->{currentItem} if ! defined $idx;
-        return ($self->getItemsListFiltered)->[$realIdx]->{$self->{model}->{commonFields}->{title}};
+        return ($self->getItemsList)->[$realIdx]->{$self->{model}->{commonFields}->{title}};
     }
 
     sub getCurrent
@@ -308,7 +224,7 @@ use strict;
             my %fields = map {$_ => 1} @{$self->{model}->{fieldsNotFormatted}};
             foreach (@{$self->{multipleCurrentItems}})
             {
-                my $item = ($self->getItemsListFiltered)->[$_];
+                my $item = ($self->getItemsList)->[$_];
                 for my $field (keys %fields)
                 {
                     if (exists $info->{$field})
@@ -336,7 +252,7 @@ use strict;
         {
             $idx = $self->{currentItem} if ! defined $idx;
             return if $self->{currentItem} < 0;
-            $info = ($self->getItemsListFiltered)->[$idx];
+            $info = ($self->getItemsList)->[$idx];
         }
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
@@ -378,7 +294,7 @@ use strict;
 
         if ((!$noUpdate) && ($self->{currentItem} > -1) && !($self->{hasBeenDeleted}))
         {
-            ($selectedHasChanged, $filtered) = $self->updateCurrentInfoFromPanel($withSelect);
+            ($selectedHasChanged, $filtered) = $self->updateCurrent($withSelect);
         }
         else
         {
@@ -420,14 +336,14 @@ use strict;
     {
         my ($self, $idx, $field) = @_;
         
-        return ($self->getItemsListFiltered)->[$idx]->{$field};
+        return ($self->getItemsList)->[$idx]->{$field};
     }
     
     sub setValue
     {
         my ($self, $idx, $field, $value) = @_;
 
-        ($self->getItemsListFiltered)->[$idx]->{$field} = $value;
+        ($self->getItemsList)->[$idx]->{$field} = $value;
         if ($idx == $self->{currentItem})
         {
             $self->{panel}->$field($value);
@@ -435,7 +351,7 @@ use strict;
         }
     }
 
-    sub getItemsListFiltered
+    sub getItemsList
     {
         my ($self, $filter) = @_;
         
@@ -875,7 +791,7 @@ use strict;
             mkpath $self->{newImagesDirectory};
             my $file;
             my $dataFile = $self->{previousFile} ? $self->{previousFile}  : $self->{options}->file;
-            foreach (@{$self->getItemsListFiltered})
+            foreach (@{$self->getItemsList})
             {
                 foreach my $pic(@{$self->{model}->{fieldsImage}})
                 {
@@ -923,7 +839,7 @@ use strict;
             eval '$initTime = [Time::HiRes::gettimeofday()]';
         }
 
-        $self->updateCurrentInfoFromPanel if ($self->{currentItem} > -1);
+        $self->updateCurrent if ($self->{currentItem} > -1);
 
         # TODO : Use progress bar for this operation also
         my $moveError = $self->movePictures
