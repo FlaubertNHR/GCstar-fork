@@ -1053,11 +1053,11 @@ my $timeOutBetweenEnhancements = 50;
         # For backward, it's the 1st one. For forward, the last one
         my $limit = 0;
         $limit = ($self->{columns} - 1) if $direction > 0;
-        foreach (@{$self->{itemsArray}})
+        foreach my $item(@{$self->{itemsArray}})
         {
-            if (!$_->{displayed})
+            if (!$item->{displayed})
             {
-                $_->{idx} += $direction if ((!defined $maxPlace) && ($_->{idx} > $idx));
+                $item->{idx} += $direction if ((!defined $maxPlace) && ($item->{idx} > $idx));
                 next;
             }
             $currentLine = int $newDisplayed / $self->{columns};
@@ -1070,11 +1070,11 @@ my $timeOutBetweenEnhancements = 50;
                                    );
             $shifting = 0 if (defined $maxPlace) && ($newDisplayed > $maxPlace);
             # When using maxPlace, we are only moving in view
-            if ((!defined $maxPlace) && ($_->{idx} > $idx))
+            if ((!defined $maxPlace) && ($item->{idx} > $idx))
             {
-                $_->{idx} += $direction;
-                $self->{cache}->[$_->{idx}]->{eventBox}->{idx} = $_->{idx}
-                    if ($_->{idx} > 0) && $self->{cache}->[$_->{idx}];
+                $item->{idx} += $direction;
+                $self->{cache}->[$item->{idx}]->{eventBox}->{idx} = $item->{idx}
+                    if ($item->{idx} > 0) && $self->{cache}->[$item->{idx}];
             }
             if ($shifting)
             {
@@ -1082,10 +1082,10 @@ my $timeOutBetweenEnhancements = 50;
                 if (($currentCol) == $limit)
                 {
                     $self->{rowContainers}->[$currentLine]->remove(
-                        $self->{cache}->[$_->{idx}]->{eventBox}
+                        $self->{cache}->[$item->{idx}]->{eventBox}
                     );
                     $self->{rowContainers}->[$currentLine + $direction]->pack_start(
-                        $self->{cache}->[$_->{idx}]->{eventBox},
+                        $self->{cache}->[$item->{idx}]->{eventBox},
                         0,0,0
                     );
                     # We can't directly insert on the beginning.
@@ -1093,7 +1093,7 @@ my $timeOutBetweenEnhancements = 50;
                     if ($direction > 0)
                     {
                         $self->{rowContainers}->[$currentLine + $direction]->reorder_child(
-                            $self->{cache}->[$_->{idx}]->{eventBox},
+                            $self->{cache}->[$item->{idx}]->{eventBox},
                             0
                         );
                     }
@@ -1109,6 +1109,8 @@ my $timeOutBetweenEnhancements = 50;
         my $nbIndexes = scalar @$indexes;
         my $nbLower;
         my $currentIdx;
+        my @cache;
+        $self->dumpCache(200);
         foreach my $box(@{$self->{boxes}})
         {
             # Find how many are lowers in our indexes
@@ -1121,13 +1123,18 @@ my $timeOutBetweenEnhancements = 50;
                 $nbLower++;
             }
             $box->{info}->{idx} -= $nbLower;
+            $cache[$box->{info}->{idx}] = $self->{cache}->[$box->{info}->{idx} + $nbLower];
         }
+        $self->{cache} = \@cache;
+        $self->dumpCache(300);
     }
 
     sub initConversionTables
     {
         my $self = shift;
         my $displayed = 0;
+        $self->{displayedToIdx} = {};
+        $self->{idxToDisplayed} = {};
         foreach (@{$self->{boxes}})
         {
             $self->{displayedToIdx}->{$displayed} = $_->{info}->{idx};
@@ -1153,8 +1160,8 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $i) = @_;
         return;
-        #return if $i <10;
-        return if $self->{header}->get_label !~ /Action/;
+        #return if $i <100;
+        return if $self->{header}->get_label !~ /Kung/;
         my $k = 0;
         print "\n========= Cache $i for ",$self->{header}->get_label,"=============\n";
         foreach (@{$self->{cache}})
@@ -1189,6 +1196,7 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $i) = @_;
         return;
+        #return if $i < 999;
         use Data::Dumper;
         print "\n======= Idx $i for ",$self->{header}->get_label," ===========\n";
         print Dumper($self->{idxToDisplayed}), "\n";
@@ -1206,22 +1214,21 @@ my $timeOutBetweenEnhancements = 50;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my $itemLine = int $displayed / $self->{columns};
         #my $itemCol = $displayed % $self->{columns};
-        $self->dumpCache(11);
+        $self->dumpCache(110);
         $self->{rowContainers}->[$itemLine]->remove(
             $self->{cache}->[$idx]->{eventBox}
         );
 
         # Remove event box from cache
-
         my $itemsArrayIdx = $self->displayedToItemsArrayIdx($displayed);
 
         $self->{cache}->[$idx]->{eventBox}->destroy;
         $self->{cache}->[$idx]->{eventBox} = 0;
 
-        $self->dumpCache(0);
+        $self->dumpCache(100);
         
         splice @{$self->{cache}}, $idx, 1;
-        $self->dumpCache(1);
+        $self->dumpCache(101);
 
         splice @{$self->{boxes}}, $self->{idxToDisplayed}->{$idx}, 1;
 
@@ -2063,12 +2070,13 @@ my $timeOutBetweenEnhancements = 50;
                     }
                     $listBox->pack_start($label, 0, 0, 0);
                     $list->setHeader($label);
+                    $list->{refGroup} = $refGroup;
                     $label->show_all;
                 }
                 my $eventBox = new Gtk2::EventBox;
                 $eventBox->add($list);
-                $listBox->pack_start($eventBox, 1, 1, 0);
-                $self->{mainList}->pack_start($listBox, 1, 1, 0);
+                $listBox->pack_start($eventBox, 0, 0, 0);
+                $self->{mainList}->pack_start($listBox, 0, 0, 0);
 
                 push @{$self->{orderedLists}}, $refGroup
                     if ($refGroup ne $defaultGroup);
@@ -2173,7 +2181,7 @@ my $timeOutBetweenEnhancements = 50;
             foreach my $refGroup(@tmpList, $defaultGroup)
             {
                 next if !$self->{listBoxes}->{$refGroup};
-                $self->{mainList}->pack_start($self->{listBoxes}->{$refGroup}, 1, 1, 0);
+                $self->{mainList}->pack_start($self->{listBoxes}->{$refGroup}, 0, 0, 0);
                 $self->{listBoxes}->{$refGroup}->show_all;
             }
     
@@ -2266,16 +2274,17 @@ my $timeOutBetweenEnhancements = 50;
             foreach my $idx(@indexes)
             {
                 my $nbRemoved = 0;
-                if ($list->{cache}->[$idx])
+                $list->dumpIdx(100);
+                if (exists $list->{idxToDisplayed}->{$idx - $nbRemoved})
                 {
                     $list->removeItem($idx - $nbRemoved);
                     push @listWhereAlreadyRemoved,  0 + $list;
+                    $nbRemoved++;
                 }
-                $list->dumpCache(12);
-                splice @{$list->{cache}}, $idx - $nbRemoved, 1;
+                $list->dumpCache(120);
+                #splice @{$list->{cache}}, $idx - $nbRemoved, 1;
                 delete $self->{displayed}->{$idx};
-                $nbRemoved++;
-                $list->dumpCache(13);
+                $list->dumpCache(130);
             }
         }
         # Adjust the total number of items according to what we removed
@@ -2301,6 +2310,37 @@ my $timeOutBetweenEnhancements = 50;
             next if $found;
             $list->shiftIndexes(\@indexes);
             $list->initConversionTables;
+        }
+        
+        # If we removed all the items in the current group, we are looking for the 1st one
+        # of the next group (fallback on previous if last one)
+        if (!defined $selected)
+        {
+            my $nextList;
+            foreach my $i(0 .. $#{$self->{orderedLists}})
+            {
+                if ($self->{orderedLists}->[$i] eq $self->{currentList}->{refGroup})
+                {
+                    if ($i < $#{$self->{orderedLists}})
+                    {
+                        $nextList = $self->{orderedLists}->[$i+1];
+                        last;
+                    }
+                    else
+                    {
+                        $nextList = $self->{orderedLists}->[$i-1]
+                            if $i > 0;
+                        last;
+                    }
+                }
+            }
+            if ($nextList)
+            {
+                my $currentList = $self->{lists}->{$nextList};
+                $selected = $currentList->{displayedToIdx}->{0};
+                $currentList->select($selected);
+                $self->{currentList} = $currentList;
+            }
         }
         return $selected;
     }
