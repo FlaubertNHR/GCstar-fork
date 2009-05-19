@@ -220,7 +220,9 @@ sub createWidget
 
 {
     package GCPseudoHistoryComponent;
-    
+    #
+    # This is an abstract package handling a little history
+    #
     sub initHistory
     {
         my ($self, $listType) = @_;

@@ -27,7 +27,9 @@ use strict;
 
 {
     package GCItems;
-    
+    #
+    # This is seen as $main->{items}
+    #    
     use XML::Parser;
     use Storable;
     use File::Copy;

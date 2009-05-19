@@ -226,31 +226,25 @@ use GCImport::GCImportBase;
             $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
             $resultsDialog->setMultipleSelection(0);
         }
-        #Initialize regexp to retrieve info from name
+        #Initialize stuff to retrieve info from name with regexp
         my $infoFromName;
         if ($self->{options}->{infoFromFileNameRegExp} ne '')
         {
             my %knownParam=($titleField=>'T',alphabTitle=>'A',year=>'Y',season=>'S',episode=>'E',alphabSeries=>'N',number=>'x',totNumber=>'y');
             my $orderStr= $self->{options}->{infoFromFileNameRegExp};
             $orderStr=~ s/(?<!\$).//g;
+            # Search the order of $A $T ... in the user regexp
             my %places;
             foreach my $key (keys %knownParam) {
                 my $i=1+index $orderStr,$knownParam{$key};
                 $places{$i} = $key;
             }
             my $myRegExp=$self->{options}->{infoFromFileNameRegExp};
-            # avoid capturing something else than $T,$A ...
+            # avoid capturing something else than $T,$A ... make already present () not capturing
             $myRegExp =~ s/(?<!\\)\(/(?:/g;
             my $articles='(?:'.join('|',@{$self->{model}->{parent}->{articles}}).')\'?\b';
             my $myRegExpArt=qr/^(.*?)(?:, ?($articles))?$/i;
-            sub deAlpha{
-                my $s;
-                $_[0]=~$myRegExpArt;
-                $s=$1;
-                my $a=$2.' ' if $2 && (substr($2,-1) ne '\'');
-                $s=$a.$s if $a;
-                return $s;
-            }
+            
             $myRegExp =~ s/\$A/(.*?(?:, ?$articles)?)/g;
             $myRegExp =~ s/\$N/(.*?(?:, ?$articles)?)/g;
             $myRegExp =~ s/\$T/(.*?)/;
@@ -259,6 +253,14 @@ use GCImport::GCImportBase;
             $myRegExp =~ s/\$y/(\\d{1,2})/;
             $myRegExp =~ s/\$E/(\\d{1,4}?)/;
             $myRegExp =~ s/\$S/(\\d{1,2}?)/;
+            sub deAlpha{
+                my $s;
+                $_[0]=~$myRegExpArt;
+                $s=$1;
+                my $a=$2.' ' if $2 && (substr($2,-1) ne '\'');
+                $s=$a.$s if $a;
+                return $s;
+            }
             # Check if regexp is good
             my $pattern = shift;
             my $test = eval { $myRegExp=qr/$myRegExp/i };
@@ -317,6 +319,7 @@ use GCImport::GCImportBase;
             }
         }
         my $hasFileWaiting=0;my $inWaitingQueue=0;
+        # Main loop on files entries
         file: foreach my $file(@filesList)
         {
             if($file eq 'WaitingList')
@@ -339,7 +342,7 @@ use GCImport::GCImportBase;
                     next file;
                 }
             
-            
+            # Get info from the file (avi, mp3, ...)
             my $extracter = $self->{model}->getExtracter($self, $file, $self, $self->{model});
             my $extracted = $extracter->getInfo;
 
@@ -403,6 +406,7 @@ use GCImport::GCImportBase;
                 }
                 elsif($self->{options}->{multipleResult} eq 'AskEnd' && !$inWaitingQueue)
                 {
+                    # re push the filename at the end of the list, to be proceded
                     push @filesList,'WaitingList' if !$hasFileWaiting;
                     push @filesList,$file;
                     $hasFileWaiting=1;
@@ -410,6 +414,7 @@ use GCImport::GCImportBase;
                 }
                 else
                 {
+                    # Ask the user to choose
                     my $withNext = 0;
                     my @items = $plugin->getItems;
                     $resultsDialog->setWithNext(0);
