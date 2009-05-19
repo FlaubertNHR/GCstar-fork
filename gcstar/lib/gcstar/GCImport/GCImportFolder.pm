@@ -305,16 +305,14 @@ use GCImport::GCImportBase;
             {
                 foreach my $originalFilm(@{$self->{options}->{originalList}->{itemArray}})
                 {
-                    my $known=$originalFilm->{$fileField};
-                    $fileNameKnown{$known}=$originalFilm;
+                    $fileNameKnown{$originalFilm->{$fileField}}=$originalFilm;
                 }
             }
             else
             {
                 foreach my $originalFilm(@{$self->{options}->{originalList}->{itemArray}})
                 {
-                    my $known=basename($originalFilm->{$fileField});
-                    $fileNameKnown{$known}=$originalFilm;
+                    $fileNameKnown{basename($originalFilm->{$fileField})}=$originalFilm;
                 }
             }
         }
@@ -355,7 +353,8 @@ use GCImport::GCImportBase;
             if ($self->{options}->{infoFromFileNameRegExp} ne '')
             {
                 $infoFromFileName=&$infoFromName($name);
-                $name = $infoFromFileName->{$titleField};
+                $name = $infoFromFileName->{$titleField} if ($infoFromFileName->{$titleField} ne '');
+                #TODO: Use this known info to search with plugin
             }
             # Remove everything between () {} []
             $name =~ s/[\(\[\{].*?[\)\]\}]/ /g;
