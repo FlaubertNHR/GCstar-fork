@@ -90,29 +90,22 @@ use GCImport::GCImportBase;
                 label => 'Plugin',
                 valuesList => $pluginsList
             },
-
             {
-                name => 'first',
-                type => 'yesno',
-                label => 'UseFirst',
-                default => '1',
-                changedCallback => sub { 
-                        my ($self,$widget) =@_;
-                            $widget->[0]->{options}->{ignoreMultipleResult}->setValue(0) if $self->getValue;
-                        },
+                name => 'multipleResult',
+                type => 'options',
+                label => 'MultipleResult',
+                tooltip => 'MultipleResultTooltip',
+                valuesList => 'Ask,AskEnd,AddWithoutInfo,DontAdd',
+                default => 'Ask',
             },
             {
-                name => 'ignoreMultipleResult',
-                type => 'yesno',
-                label => 'IgnoreMultipleResult',
-                tooltip => 'IgnoreMultipleResultTooltip',
-                default => '0',
-                changedCallback => sub { 
-                        my ($self,$widget) =@_;
-                            $widget->[0]->{options}->{first}->setValue(0) if $self->getValue;
-                        },
+                name => 'noResult',
+                type => 'options',
+                label => 'NoResult',
+                tooltip => 'NoResultTooltip',
+                valuesList => 'AddWithoutInfo,DontAdd', # TODO AskNewName AskNewPlugin at End
+                default => 'AddEmpty',
             },
-
             {
                 name => 'recursive',
                 type => 'yesno',
@@ -227,7 +220,7 @@ use GCImport::GCImportBase;
         }
         my $resultsDialog;
         # initialize choose good result dialog if needed
-        if (!$self->{options}->{first} && !$self->{options}->{ignoreMultipleResult})
+        if (($self->{options}->{multipleResult} ne 'Ask') || ($self->{options}->{multipleResult} ne 'AskEnd'))
         {
             $resultsDialog = $self->{options}->{parent}->getDialog('Results');
             $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
@@ -323,8 +316,14 @@ use GCImport::GCImportBase;
                 }
             }
         }
+        my $hasFileWaiting=0;my $inWaitingQueue=0;
         file: foreach my $file(@filesList)
         {
+            if($file eq 'WaitingList')
+            {
+                $inWaitingQueue=1;
+                next file;
+            }
             # Skip file already in the collection
                 next file if(($self->{options}->{skipFileAlreadyInCollection} eq 'SkipFileFullPath') && (exists $fileNameKnown{$file}));
                 next file if(($self->{options}->{skipFileAlreadyInCollection} eq 'SkipFileFileName') && (exists $fileNameKnown{basename($file)}));
@@ -382,16 +381,32 @@ use GCImport::GCImportBase;
 
             my $itemNumber = $plugin->getItemsNumber;
 
-            if ($itemNumber != 0)
+            if ($itemNumber == 0)
+            {
+                goto endPluginGetItemInfo if (($self->{options}->{noResult} eq 'AddEmpty'));
+                next file if (($self->{options}->{noResult} eq 'DontAdd'));
+            }
+            else
             {
                 $plugin->{type} = 'info';
-                if (($itemNumber == 1) || ($self->{options}->{first}))
+                if (($itemNumber == 1) || ($self->{options}->{multipleResult} eq 'TakeFirst'))
                 {
                     $plugin->{wantedIdx} = 0;
                 }
-                elsif($self->{options}->{ignoreMultipleResult})
+                elsif($self->{options}->{multipleResult} eq 'AddWithoutInfo' )
                 {
                     goto endPluginGetItemInfo;
+                }
+                elsif($self->{options}->{multipleResult} eq 'DontAdd' )
+                {
+                    next file;
+                }
+                elsif($self->{options}->{multipleResult} eq 'AskEnd' && !$inWaitingQueue)
+                {
+                    push @filesList,'WaitingList' if !$hasFileWaiting;
+                    push @filesList,$file;
+                    $hasFileWaiting=1;
+                    next file;
                 }
                 else
                 {

@@ -10,7 +10,14 @@
 		  local file.
 		- Search box displays a message when no field have been selected in
 		  personal model.
-
+		  
+	* FolderImport changes (by BubbleGum)
+		- Can add only recent items from a folder
+		- Can update path from moved files
+		- Parse filename to retrieve infos
+		- Remove custom regular expression from filename
+		- more options when no or many results
+		
 	* Default collections changes
 		- New default collections:
 			Stamps (by Bigoud)
