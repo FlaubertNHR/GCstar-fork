@@ -161,6 +161,17 @@ use GCImport::GCImportBase;
                 valuesList => 'SkipFileNo,SkipFileFullPath,SkipFileFileName,SkipFileFileNameAndUpdate',
                 default => 'SkipFileNo',
             },
+            {
+                name => 'infoFromFileNameRegExp',
+                type => 'history text',
+                label => 'InfoFromFileNameRegExp',
+                tooltip => 'InfoFromFileNameRegExpTooltip',
+                initValues => ['',
+                                '^$A\s*([[\(]part $x( of $y)?[)\]])?\s*([[\(]$Y[)\]])?\s*$',
+                                '^$N\s+[^\w ]\s+S$SE$E\s+[^\w ]\s+$T\s+([[(]part $x( of $y)?[)\]])?\s*$',
+                                ],
+                default => '',
+             },
         ];
         
         
@@ -222,7 +233,64 @@ use GCImport::GCImportBase;
             $resultsDialog->setModel($self->{model}, $self->{model}->{fieldsInfo});
             $resultsDialog->setMultipleSelection(0);
         }
-        
+        #Initialize regexp to retrieve info from name
+        my $infoFromName;
+        if ($self->{options}->{infoFromFileNameRegExp} ne '')
+        {
+            my %knownParam=($titleField=>'T',alphabTitle=>'A',year=>'Y',season=>'S',episode=>'E',alphabSeries=>'N',number=>'x',totNumber=>'y');
+            my $orderStr= $self->{options}->{infoFromFileNameRegExp};
+            $orderStr=~ s/(?<!\$).//g;
+            my %places;
+            foreach my $key (keys %knownParam) {
+                my $i=1+index $orderStr,$knownParam{$key};
+                $places{$i} = $key;
+            }
+            my $myRegExp=$self->{options}->{infoFromFileNameRegExp};
+            # avoid capturing something else than $T,$A ...
+            $myRegExp =~ s/(?<!\\)\(/(?:/g;
+            my $articles='(?:'.join('|',@{$self->{model}->{parent}->{articles}}).')\'?\b';
+            my $myRegExpArt=qr/^(.*?)(?:, ?($articles))?$/i;
+            sub deAlpha{
+                my $s;
+                $_[0]=~$myRegExpArt;
+                $s=$1;
+                my $a=$2.' ' if $2 && (substr($2,-1) ne '\'');
+                $s=$a.$s if $a;
+                return $s;
+            }
+            $myRegExp =~ s/\$A/(.*?(?:, ?$articles)?)/g;
+            $myRegExp =~ s/\$N/(.*?(?:, ?$articles)?)/g;
+            $myRegExp =~ s/\$T/(.*?)/;
+            $myRegExp =~ s/\$Y/(\\d{2}|\\d{4}?)/;
+            $myRegExp =~ s/\$x/(\\d{1,2})/;
+            $myRegExp =~ s/\$y/(\\d{1,2})/;
+            $myRegExp =~ s/\$E/(\\d{1,4}?)/;
+            $myRegExp =~ s/\$S/(\\d{1,2}?)/;
+            # Check if regexp is good
+            my $pattern = shift;
+            my $test = eval { $myRegExp=qr/$myRegExp/i };
+            #print $myRegExp;
+            #
+            if ($@)
+            {
+                $myRegExp= qr/./ ;print $@;
+            }
+            my $i=2;
+            $infoFromName=sub {
+                my $n=$_[0] ;
+                $n=~ $myRegExp;
+                my %info; # TODO Can be more readable in Perl 5.10 by using named capturing
+                $info{$places{1}}=$1 if $1;$info{$places{2}}=$2 if $2;$info{$places{3}}=$3 if $3;$info{$places{4}}=$4 if $4;$info{$places{5}}=$5 if $5;
+                $info{$places{6}}=$6 if $6;$info{$places{7}}=$7 if $7;$info{$places{8}}=$8 if $8;$info{$places{9}}=$9 if $9;$info{$places{10}}=$10 if $10;
+                $info{$places{11}}=$11 if $11;$info{$places{12}}=$12 if $12;$info{$places{13}}=$13 if $13;$info{$places{14}}=$14 if $14;$info{$places{15}}=$15 if $15;
+                $info{$places{16}}=$16 if $16;$info{$places{17}}=$17 if $17;$info{$places{18}}=$18 if $18;$info{$places{19}}=$19 if $19;$info{$places{20}}=$20 if $20;
+
+                $info{$titleField}=deAlpha($info{alphabTitle}) if($info{alphabTitle});
+                $info{series}=deAlpha($info{alphabSeries}) if($info{alphabSeries});
+                return \%info;
+            }
+        }
+        # initialize regexp word to remove
         my $removed =$self->{options}->{remove};
         if(!$self->{options}->{removeRegularExpr})
         {
@@ -280,6 +348,13 @@ use GCImport::GCImportBase;
             # Filter the name
             # Remove suffix
             $name =~ s/\.[^.]*$//;
+            # Try to apply regexp on filename
+            my $infoFromFileName;
+            if ($self->{options}->{infoFromFileNameRegExp} ne '')
+            {
+                $infoFromFileName=&$infoFromName($name);
+                $name = $infoFromFileName->{$titleField};
+            }
             # Remove everything between () {} []
             $name =~ s/[\(\[\{].*?[\)\]\}]/ /g;
             # Remove special characters
@@ -300,7 +375,7 @@ use GCImport::GCImportBase;
             $plugin->{urlField} = $self->{model}->{commonFields}->{url};
 
             #Initialize what will be pushed in the array
-            my $info = {$titleField => $name};
+            my $infoPlugin = {$titleField => $name};
         
             $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$name.')');
             $plugin->load;
@@ -331,16 +406,17 @@ use GCImport::GCImportBase;
                         $plugin->{wantedIdx} = $resultsDialog->getItemsIndexes->[0];
                     }
                 }
-                $info = $plugin->getItemInfo;
-                my $title = $info->{$titleField};
+                $infoPlugin = $plugin->getItemInfo;
+                my $title = $infoPlugin->{$titleField};
                 $self->{options}->{parent}->{defaultPictureSuffix} = $plugin->getDefaultPictureSuffix;
                 foreach my $field(@{$self->{model}->{managedImages}})
                 {
-                    $info->{$field} = '' if $info->{$field} eq 'empty';
-                    next if !$info->{$field};
-                    ($info->{$field}) = $self->{options}->{parent}->downloadPicture($info->{$field}, $title);
+                    $infoPlugin->{$field} = '' if $infoPlugin->{$field} eq 'empty';
+                    next if !$infoPlugin->{$field};
+                    ($infoPlugin->{$field}) = $self->{options}->{parent}->downloadPicture($infoPlugin->{$field}, $title);
                 }
-                $info->{comment} = $self->getLang->{CommentAuto}
+                $infoPlugin->{plugin} =$plugin->getName();
+                $infoPlugin->{comment} = $self->getLang->{CommentAuto}
                                  . "\n"
                                  . $self->getLang->{CommentSite}
                                  . $plugin->getName()
@@ -349,26 +425,29 @@ use GCImport::GCImportBase;
                                  . $name
                                  . "\n"
                                  . $extracted->{comment}->{displayed};
-
-                
            }
             endPluginGetItemInfo:
+           
             # Add the default value
             my $defaultInfo = $self->{model}->getInitInfo;
-            foreach my $field(keys %$defaultInfo)
-            {
-                next if exists $info->{$field};
-                $info->{$field} = $defaultInfo->{$field};
-            }
-
-                # Addd info from file
-            $info->{$fileField} = $file;
+            
+            # Add info from file
+            my $infoFromFile={$fileField => $file};
             foreach my $field(keys %$extracted)
             {
-                next if $field eq 'comment';
-                $info->{$field} = $extracted->{$field}->{value};
+                $infoFromFile->{$field} = $extracted->{$field}->{value};
             }
-
+            
+            my $info;
+            # TODO : ask the user for order, or even for order on each fields
+            my @order=($defaultInfo,$infoFromFile,$infoFromFileName,$infoPlugin);
+            for my $infoSource(@order)
+            {
+                foreach my $field(keys %$infoSource)
+                {
+                    $info->{$field} =$infoSource->{$field};
+                }
+            }
             push @result, $info;
             $self->{options}->{parent}->restoreCursor;            
         }

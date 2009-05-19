@@ -49,6 +49,9 @@
         'SkipFileFullPath' => 'd\'après le chemin complet',
         'SkipFileFileName' => 'd\'après le nom de fichier',
         'SkipFileFileNameAndUpdate' => 'd\'après le nom de fichier (et mettre à jour le chemin des présents)',
+        'InfoFromFileNameRegExp' => 'Parser nom du fichier avec cette expression régulière',
+        'InfoFromFileNameRegExpTooltip' => 'Recupère des informations du nom de fichier (appliqué après avoir enlevé l\'extention).\nLaisser vide si inutile.\nChamps reconnus : \n$T:Titre, $A:Titre Alphabetisé, $Y:Année de sortie, $S:Saison, $E:Episode, $N:Nom de série alphabetisé, $x:numero de partie, $y:nombre total de parties',
+
      );
 
     # As this plugin shares some values with ImportList, it adds them from it
