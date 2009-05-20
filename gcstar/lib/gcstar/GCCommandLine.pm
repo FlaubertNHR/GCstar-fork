@@ -345,7 +345,7 @@ use strict;
         $self->{exportOptions}->{file} = $self->{file};
         $self->{exportOptions}->{collection} = $self->{original};
         $self->{exportOptions}->{fieldsInfo} = $self->{model}->{fieldsInfo};
-        $self->{exportOptions}->{items} = $self->{data}->getItemsList;
+        $self->{exportOptions}->{items} = $self->{data}->getItemsListFiltered;
         $self->{exportOptions}->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/no.png';
         $self->parsePrefs($prefs, $self->{exportOptions});
         $self->{data}->{model} = $self->{model}

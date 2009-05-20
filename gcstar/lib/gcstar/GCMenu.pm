@@ -791,14 +791,14 @@ use strict;
         $self->{menuDisplay}->append(new Gtk2::SeparatorMenuItem);
         ############################
 
-        my $allItems = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuViewAllItems});
-        $allItems->set_accel_path('<main>/Display/All');
+        my $viewAllItems = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuViewAllItems});
+        $viewAllItems->set_accel_path('<main>/Display/All');
         my $refreshImage = Gtk2::Image->new_from_stock('gtk-refresh', 'menu');
-        $allItems->set_image($refreshImage);
-        $allItems->signal_connect('activate' , sub {
+        $viewAllItems->set_image($refreshImage);
+        $viewAllItems->signal_connect('activate' , sub {
                 $self->selectAll
         });
-        $self->{menuDisplay}->append($allItems);
+        $self->{menuDisplay}->append($viewAllItems);
 
         $self->{displayItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDisplay});
         $self->{displayItem}->set_submenu($self->{menuDisplay});
@@ -1085,7 +1085,7 @@ use strict;
             },
             'gtk-refresh' => {
                            tooltip => $self->{lang}->{ToolbarAllTooltip},
-                           callback => sub {$parent->allItems}
+                           callback => sub {$parent->viewAllItems}
             },
             'gtk-execute' => {
                            tooltip => $self->{lang}->{RandomTooltip},

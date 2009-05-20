@@ -198,7 +198,7 @@ use Gtk2;
         my $indexes = $self->{itemsView}->getCurrentItems;
         foreach my $idx(@$indexes)
         {
-            my $newItem = Storable::dclone(($self->{items}->getItemsList)->[$idx]);
+            my $newItem = Storable::dclone(($self->{items}->getItemsListFiltered)->[$idx]);
             # Duplicate all the managed pictures
             foreach (@{$self->{model}->{managedImages}})
             {
@@ -484,7 +484,7 @@ use Gtk2;
                 if ($pass == $plugin->getNumberPasses)
                 {
                     # Final pass, so grab item info
-                    $self->getItemInfo($plugin, 0);
+                    $self->downloadItemInfoFromPlugin($plugin, 0);
                 }
                 else
                 {
@@ -519,7 +519,7 @@ use Gtk2;
 
                         my $indexes = $resultsDialog->getItemsIndexes;
                         # Fetch the information from the website
-                        $self->getItemInfo($plugin, $indexes->[0]);
+                        $self->downloadItemInfoFromPlugin($plugin, $indexes->[0]);
                         # If more than one were selected, other items are automatically created
                         # and their information fetched
                         if (scalar(@$indexes) > 1)
@@ -530,13 +530,13 @@ use Gtk2;
                                 if ((exists $self->{previousPanel})
                                  && ($self->{previousPanel}->isReadOnly))
                                 {
-                                    $self->updateCurrentFromPanel($self->{panel}, $idx);
+                                    $self->updateSelectedItemInfoFromGivenPanelAndSelect($self->{panel}, $idx);
                                 }
                                 if ($pass == $plugin->getNumberPasses)
                                 {
                                     $self->newItem(undef, 0);
                                 }
-                                $self->getItemInfo($plugin, $idx);
+                                $self->downloadItemInfoFromPlugin($plugin, $idx);
                             }
                         }
                     }
@@ -562,7 +562,7 @@ use Gtk2;
         }
     }
 
-    sub getItemInfo
+    sub downloadItemInfoFromPlugin
     {
         my ($self, $plugin, $idx, $withPreview) = @_;
 
@@ -817,7 +817,7 @@ use Gtk2;
 
         if ($newItem)
         {
-            $self->{items}->updateCurrent;
+            $self->{items}->updateSelectedItemInfoFromPanel;
             $self->markAsUpdated;
             my $id = $self->{items}->addItem($info, $keepId);
             for my $field (@{$self->{model}->{fieldsNames}})
@@ -867,7 +867,7 @@ use Gtk2;
                 $info->{$pic} = $previous->{$pic} if $info->{$pic} eq $ignore;
             }
                         
-            $self->{items}->updateCurrent(1);
+            $self->{items}->updateSelectedItemInfoFromPanel(1);
             $self->{itemsView}->showCurrent;
         }
         $self->{panel}->dataChanged;
@@ -1016,7 +1016,7 @@ use Gtk2;
                 $self->checkDefaultImage;
                 $self->{filterSearch}->clear if $previousModel ne $self->{model}->getName;
                 $self->refreshFilters;
-                $self->allItems;
+                $self->viewAllItems;
                 $self->addFileHistory($filename);
                 $self->{options}->save;
                 $self->selectFirst;
@@ -1173,7 +1173,7 @@ use Gtk2;
         # 0 means the user clicked cancel for save confirmation and then
         # the process should be stopped.
         return 1 if !$self->{items}->getNbItems;
-        $self->{items}->updateCurrent;
+        $self->{items}->updateSelectedItemInfoFromPanel;
         return 1 if !$self->{saveIsNeeded};
         if ($self->{options}->autosave)
         {
@@ -1272,7 +1272,7 @@ use Gtk2;
     {
         my ($self, $self2, $value) = @_;
         $self = $self2 if ($self2 ne 'all') && ($self2 ne 'displayed');
-        $self->{items}->updateCurrent;
+        $self->{items}->updateSelectedItemInfoFromPanel;
         $self->{items}->displayCurrent;
         my $type = 'all';
         $type = $value if ($self != $self2);
@@ -1334,7 +1334,7 @@ use Gtk2;
     sub showBorrowed
     {
         my $self = shift;
-        $self->{items}->updateCurrent;
+        $self->{items}->updateSelectedItemInfoFromPanel;
         $self->getDialog('Borrowed')->setList($self->{items}, $self->{model});
         $self->getDialog('Borrowed')->show;
     }
@@ -1576,7 +1576,7 @@ use Gtk2;
     sub setFilter
     {
         my ($self, $filter, $parameter, $noRefresh) = @_;
-        $self->{items}->updateCurrent(1);
+        $self->{items}->updateSelectedItemInfoFromPanel(1);
         $self->{filterSearch}->setFilter($filter, $parameter,
                                          $self->{model}->getFilterType($filter),
                                          $self->{model});
@@ -1586,7 +1586,7 @@ use Gtk2;
     sub setQuickSearch
     {
         my ($self, $field, $value) = @_;
-        $self->{items}->updateCurrent(1);
+        $self->{items}->updateSelectedItemInfoFromPanel(1);
         my $isNumeric = ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'number');
         $self->{filterSearch}->setFilter($field, $value,
                                          ['contain', $isNumeric, undef],
@@ -1646,7 +1646,7 @@ use Gtk2;
         my ($self, $refresh, $splash) = @_;
         $self->{filterSearch}->setModel($self->{model});
         my $current = $self->{itemsView}->setFilter($self->{filterSearch},
-                                                    $self->{items}->getItemsList,
+                                                    $self->{items}->getItemsListFiltered,
                                                     $refresh,
                                                     $splash);
         $self->{items}->display($current);
@@ -2209,7 +2209,7 @@ use Gtk2;
         {
             my $current = $self->{panel}->favourite;
             $self->{panel}->favourite($current ? 0 : 1);
-            $self->{items}->updateCurrent(1);
+            $self->{items}->updateSelectedItemInfoFromPanel(1);
         }
     }
 
@@ -2255,10 +2255,10 @@ use Gtk2;
         $self->setStatus($status);
     }
 
-    sub updateCurrentFromPanel
+    sub updateSelectedItemInfoFromGivenPanelAndSelect
     {
         my ($self, $panel, $idx) = @_;
-        $self->{items}->updateCurrentFromPanel($panel);
+        $self->{items}->updateSelectedItemInfoFromGivenPanel($panel);
         $self->{items}->displayInPanel($self->{panel}, $idx);
         #Init combo boxes
         foreach(@{$self->{model}->{fieldsHistory}})
@@ -2328,7 +2328,7 @@ use Gtk2;
 
         if (!$random && ($code eq 'ok'))
         {
-            $self->updateCurrentFromPanel($window->{panel}, $idx);
+            $self->updateSelectedItemInfoFromGivenPanelAndSelect($window->{panel}, $idx);
         }
 
         my ($width, $height) = $window->get_size;
@@ -2349,7 +2349,7 @@ use Gtk2;
     {
         my ($self) = @_;
         my @tmpArray = undef;
-        $self->{items}->updateCurrent;
+        $self->{items}->updateSelectedItemInfoFromPanel;
         
         my $message = '';
 
@@ -2365,7 +2365,7 @@ use Gtk2;
                                      $self->{model});
         }
 
-        foreach (@{$self->{items}->getItemsList})
+        foreach (@{$self->{items}->getItemsListFiltered})
         {
             #if (!$_->{seen})
             if ($filterSearch->test($_))
@@ -2395,7 +2395,7 @@ use Gtk2;
                 {
                     next if !exists $filter->{after};
                     my $field = $filter->{field};
-                    ($self->{items}->getItemsList)->[$realId]->{$field} = $filter->{after};
+                    ($self->{items}->getItemsListFiltered)->[$realId]->{$field} = $filter->{after};
                     $self->{panel}->$field($filter->{after})
                         if $self->{items}->{currentItem} == $realId;
                 }
@@ -2419,7 +2419,7 @@ use Gtk2;
         }
         
         #Clean items array.
-        foreach (@{$self->{items}->getItemsList})
+        foreach (@{$self->{items}->getItemsListFiltered})
         {
             delete $_->{realId};
         }
@@ -2708,11 +2708,11 @@ use Gtk2;
         my $menuDisplay = Gtk2::Menu->new();
         my $displayItem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuDisplay});
         
-        my $allItems = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
-        $allItems->signal_connect("activate" , sub {
-                $self->allItems;
+        my $viewAllItems = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
+        $viewAllItems->signal_connect("activate" , sub {
+                $self->viewAllItems;
         });
-        $menuDisplay->append($allItems);
+        $menuDisplay->append($viewAllItems);
         
         my $searchSelectedItems = Gtk2::ImageMenuItem->new_from_stock('gtk-find',undef);
         $searchSelectedItems->signal_connect("activate" , sub {
@@ -2757,7 +2757,7 @@ use Gtk2;
         return 0;
     }
     
-    sub allItems
+    sub viewAllItems
     {
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
@@ -3103,7 +3103,7 @@ use Gtk2;
                 {
                     $savedHistories{$_} = $self->{panel}->getValues($_);
                 }
-                $self->{items}->updateCurrent if !$modelUpdated;
+                $self->{items}->updateSelectedItemInfoFromPanel if !$modelUpdated;
             }
             $self->{scrollPanelItem}->remove($self->{scrollPanelItem}->get_child);
             $self->{panel}->destroy;

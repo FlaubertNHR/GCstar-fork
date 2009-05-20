@@ -458,7 +458,7 @@ use GCUtils;
         my ($self, $data, $model) = @_;
 
         $self->setModel($model);
-        my $items = $data->getItemsList;
+        my $items = $data->getItemsListFiltered;
         $self->{data} = $data;
  
         $self->{itemsList} = [];
