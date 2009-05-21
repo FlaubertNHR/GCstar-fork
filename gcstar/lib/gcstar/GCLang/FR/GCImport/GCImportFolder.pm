@@ -43,6 +43,7 @@
         'AskEnd'=> 'Demander à la fin',
         'AddWithoutInfo'=> 'Ajouter sans informations',
         'DontAdd'=> 'Ne pas ajouter',
+        'TakeFirst' => 'Choisir le premier',
         'NoResult'=> 'Pas de résultat',
         'NoResultTooltip'=> 'Que faire si la recherche ne retourne aucun résultat',
         'RemoveWholeWord' => 'Retirer seulement les mots entiers',

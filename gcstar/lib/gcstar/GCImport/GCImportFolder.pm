@@ -95,7 +95,7 @@ use GCImport::GCImportBase;
                 type => 'options',
                 label => 'MultipleResult',
                 tooltip => 'MultipleResultTooltip',
-                valuesList => 'Ask,AskEnd,AddWithoutInfo,DontAdd',
+                valuesList => 'Ask,AskEnd,AddWithoutInfo,DontAdd,TakeFirst',
                 default => 'Ask',
             },
             {
@@ -343,13 +343,38 @@ use GCImport::GCImportBase;
             # Get info from the file (avi, mp3, ...)
             my $extracter = $self->{model}->getExtracter($self, $file, $self, $self->{model});
             my $extracted = $extracter->getInfo;
-
+             # Add info from file
+            my $infoFromFile={$fileField => $file};
+            foreach my $field(keys %$extracted)
+            {
+                $infoFromFile->{$field} = $extracted->{$field}->{value};
+            }
+            
+            # Test if subtitle is present
+            if ($self->{model}->getName eq 'GCfilms')
+            {
+                my @subtitlesExt=qw(sub srt);
+                my @subtitlesFiles;
+                my $startFileName=$file;
+                $startFileName=~s/\.[^.]*$//;
+                for my $ext(@subtitlesExt)
+                {
+                    my $fileSubsName=$startFileName.'.'.$ext;
+                    if(-e $fileSubsName)
+                    {
+                        #TODO Try to guess the language see cpan 
+                        my $lang=["Yes"];
+                        push @subtitlesFiles,$lang;
+                    }
+                }
+                $infoFromFile->{subt}=\@subtitlesFiles if (@subtitlesFiles);
+            }
+            my $infoFromFileName;
             my $name = basename($file);
             # Filter the name
             # Remove suffix
             $name =~ s/\.[^.]*$//;
             # Try to apply regexp on filename
-            my $infoFromFileName;
             if ($self->{options}->{infoFromFileNameRegExp} ne '')
             {
                 $infoFromFileName=&$infoFromName($name);
@@ -450,13 +475,6 @@ use GCImport::GCImportBase;
             # Add the default value
             my $defaultInfo = $self->{model}->getInitInfo;
             
-            # Add info from file
-            my $infoFromFile={$fileField => $file};
-            foreach my $field(keys %$extracted)
-            {
-                $infoFromFile->{$field} = $extracted->{$field}->{value};
-            }
-            
             my $info;
             # TODO : ask the user for order, or even for order on each fields
             my @order=($defaultInfo,$infoFromFile,$infoFromFileName,$infoPlugin);
@@ -464,7 +482,7 @@ use GCImport::GCImportBase;
             {
                 foreach my $field(keys %$infoSource)
                 {
-                    $info->{$field} =$infoSource->{$field};
+                    $info->{$field} =$infoSource->{$field} if $infoSource->{$field};
                 }
             }
             push @result, $info;

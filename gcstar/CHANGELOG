@@ -11,10 +11,10 @@
 		- Search box displays a message when no field have been selected in
 		  personal model.
 		  
-	* FolderImport changes (by BubbleGum)
+	* FolderImport changes (by BubbleGum) see wiki for user doc
 		- Can add only recent items from a folder
 		- Can update path from moved files
-		- Parse filename to retrieve infos
+		- Parse filename to retrieve infos and test for subtitle file
 		- Remove custom regular expression from filename
 		- more options when no or many results
 		

@@ -41,6 +41,7 @@
         'AskEnd'=> 'Ask all at end',
         'AddWithoutInfo'=> 'Add without infos',
         'DontAdd'=> 'Do not add',
+        'TakeFirst' => 'Select first',
         'MultipleResult'=> 'Multiple results',
         'MultipleResultTooltip'=> 'What do we do when more than 1 result is return by the plugin',
         'RemoveWholeWord' => 'Ta enbart bort hela ord',
