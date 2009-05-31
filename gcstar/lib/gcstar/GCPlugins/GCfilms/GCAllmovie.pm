@@ -44,17 +44,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         
         if ($self->{parsingList})
         {
-            if ($tagname eq "a")
+            if (($tagname eq "a") && ($self->{isFilm}))
             {
-                if (($attr->{href} =~ m/sql=1:/) && ($self->{isFound} eq 1))
-                {
-                    my $url = $attr->{href};
-                    $self->{isMovie} = 1;
-                    $self->{isInfo} = 1;
-                    $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
-                    $self->{isFound} = 0;
-                }
+                my $url = $attr->{href};
+                $self->{isMovie} = 1;
+                $self->{isInfo} = 1;
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+                $self->{isFilm} = 0;    
+            }
+            if (($tagname eq "td") && ($attr->{style} =~ m/284px/))
+            {
+                   $self->{isFilm} = 1;
             }
             elsif (($tagname eq "td") && ($attr->{style} =~ m/70px/))
             {
@@ -115,11 +116,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideGenre} = 1;
                 }
-                elsif ($self->{insideAKA})
+            }
+            elsif (($tagname eq "td") && ($self->{insideAKA}) && ($attr->{class} =~ m/formed-sub/))
                 {
                     $self->{insideOtherTitles} = 1;
                 }
-            }
             elsif (($tagname eq "td") && ($self->{nextIsRating}))
             {
                 $self->{insideRating} = 1;
@@ -157,10 +158,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $self->{insideLeftSidebarTitle} = 0;
         }
-        if ($tagname eq "ul")
+        if ($tagname eq "table")
         {
             $self->{insideGenreList} = 0;
             $self->{insideAKA} = 0;
+            $self->{curInfo}->{original} =~ s/(, )$//;
         }
     }
 
@@ -180,7 +182,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if (($self->{insideHTMLtitle}))
             {
-                if ($origtext ne "allmovie")
+                if ($origtext !~ m/Results/)
                 {
                     $self->{parsingEnded} = 1;
                     $self->{itemIdx} = 0;
@@ -210,7 +212,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($self->{insideLeftSidebarTitle})
             {
-                if ($origtext eq "Genre / Type")
+                if ($origtext eq "Genres")
                 {
                     $self->{insideGenreList} = 1;
                     $self->{insideLeftSidebarTitle} = 0;
@@ -236,7 +238,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideLeftSidebarTitle} = 0;
                 }    
             }
-            elsif ($origtext =~ /is part of the series:$/)
+            elsif ($origtext =~ /Is part of the series:$/)
             {
                 $self->{nextIsSeries} = 1;
             }
@@ -298,7 +300,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideOtherTitles})
             {
-               $self->{curInfo}->{original} .= $self->capWord($origtext).',';
+               $self->{tempOriginal} = $origtext;
+               $self->{tempOriginal} =~ s/\s*$//;
+               $self->{tempOriginal} =~ s/^\s*//;
+
+               $self->{curInfo}->{original} .= $self->{tempOriginal}.', ';
                $self->{insideOtherTitles} = 0;
             }
             elsif ($self->{insideSeries})
@@ -353,14 +359,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         # Allmovie doesn't return correct results if searching with a prefix like 'the'
         $wordFiltered =~ s/^(the|a)?[+\s]+[^ a-zA-Z0-9]*\s*//i;
-        return "http://wm06.allmovie.com/cg/avg.dll?p=avg&opt1=12&sql=$wordFiltered";
-    }
+    #    return ('http://allmovie.com/search/all', ['q' => $wordFiltered,'submit' => 'SEARCH']);
+return ('http://allmovie.com/search/all/'.$wordFiltered);
+        
+}
     
     sub getItemUrl
     {
         my ($self, $url) = @_;
         return $url if $url =~ /^http:/;
-        return "http://wm06.allmovie.com".$url;
+        return "http://allmovie.com".$url;
     }
 
     sub getName
