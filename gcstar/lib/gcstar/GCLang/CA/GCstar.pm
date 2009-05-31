@@ -447,7 +447,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Desconegut',	
         'PanelAdded' => 'Afegeix una data',
         'PanelRating' => 'Valoració',
-        'PanelPressRating' => 'Press Rating',
+        'PanelPressRating' => 'Valoració de la premsa',
         'PanelLocation' => 'Lloc',
 
         'PanelLending' => 'Préstec',
@@ -518,8 +518,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Cerca a tots els elements',
         'SearchTitle' => 'Cerca elements',	
-        'SearchNoField' => 'No field have been selected for the search box.
-Add some of them in the Filters tab of the collection settings.',
+        'SearchNoField' => 'No heu seleccionat cap camp a la finestra de cerca.
+Afegiu-ne alguns a la pestanya de filtres de la configuració de col·lecció.',
                 
         'QueryReplaceField' => 'Camp per canviar',
         'QueryReplaceOld' => 'Nom actual',	

@@ -447,7 +447,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Άγνωστος',
         'PanelAdded' => 'Ημερομηνία προσθήκης',
         'PanelRating' => 'Βαθμολογία',
-        'PanelPressRating' => 'Press Rating',
+        'PanelPressRating' => 'Βαθμολόγηση ανά κλικ',
         'PanelLocation' => 'Τοποθεσία',
 
         'PanelLending' => 'Δανεισμοί',
@@ -518,8 +518,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Αναζήτηση σε όλα τα στοιχεία',
         'SearchTitle' => 'Αναζήτηση',
-        'SearchNoField' => 'No field have been selected for the search box.
-Add some of them in the Filters tab of the collection settings.',
+        'SearchNoField' => 'Δεν έχετε επιλέξει κάποιο πεδίο για το κουτί αναζήτησης.
+Προσθέστε μερικά στην καρτέλα με τα φίλτρα στις ρυθμίσεις της συλλογής.',
 
         'QueryReplaceField' => 'Πεδία προς επεξεργασία',
         'QueryReplaceOld' => 'Τρέχουσα τιμή',

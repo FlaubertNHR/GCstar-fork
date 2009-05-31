@@ -31,21 +31,21 @@
 
     our %lang = (
     
-        CollectionDescription => 'Periodicals collection',
-        Items => {0 => 'Periodical',
-                  1 => 'Periodical',
-                  X => 'Periodicals'},
-        NewItem => 'New periodical',
+        CollectionDescription => 'Συλλογή Περιοδικών',
+        Items => {0 => 'Περιοδικό',
+                  1 => 'Περιοδικό',
+                  X => 'Περιοδικά'},
+        NewItem => 'Νέο περιοδικό',
     
-        Title => 'Title',
-        Cover => 'Cover',
-        Periodical => 'Periodical',
-        Number => 'Number',
-        Date => 'Date',
-        Subject => 'Subject',
-        Articles => 'Articles',
+        Title => 'Τίτλος',
+        Cover => 'Εξώφυλλο',
+        Periodical => 'Περιοδικό',
+        Number => 'Τεύχος',
+        Date => 'Ημερομηνία',
+        Subject => 'Θέμα',
+        Articles => 'Άρθρα',
 
-        General => 'General',
+        General => 'Γενικά',
      );
 }
 
