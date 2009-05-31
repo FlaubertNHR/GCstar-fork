@@ -32,7 +32,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'TV-serie (afleveringen) collectie',
+        CollectionDescription => 'Collectie TV-serie (afleveringen)',
         Items => 'Afleveringen',
         NewItem => 'Nieuwe aflevering',
         NewSeries => 'Nieuwe serie',

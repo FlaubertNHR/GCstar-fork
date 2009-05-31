@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Muziek collectie',
+        CollectionDescription => 'Muziekcollectie',
         Items => {0 => 'Album',
                   1 => 'Album',
                   X => 'Albums'},
@@ -48,14 +48,14 @@
         Origin => 'Oorsprong',
 
 #voor tracks lijst
-        Tracks => 'Tracks lijst',
+        Tracks => 'Trackslijst',
         Number => 'Nummer',
         Track => 'Titel',
         Time => 'Duur',
 
         Composer => 'Componist',
         Producer => 'Producent',
-        Playlist => 'Afspeellist',
+        Playlist => 'Afspeellijst',
         Comments => 'Opmerkingen',
         Label => 'Label',
         Url => 'Webpagina',

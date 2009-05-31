@@ -30,7 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => 'Namen lijst',
+        'Name' => 'Namenlijst',
         'Plugin' => 'Webpagina te gebruiken',
         'UseFirst' => 'Selecteer de eerste bij een groot aantal resultaten',
         'CommentAuto' => 'Item automatisch geïmporteerd.',

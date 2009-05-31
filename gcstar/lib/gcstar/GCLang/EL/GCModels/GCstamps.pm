@@ -139,7 +139,7 @@
 
         CoarsedPerforation => 'Χονδροειδή οδόντωση',
         CombPerforation => 'Οδόντωση χτένα',
-        CompundPerforation => 'Ανάμικτη οδόντωση',
+        CompoundPerforation => 'Ανάμικτη οδόντωση',
         DamagedPerforation => 'Αλλοιωμένη οδόντωση',
         DoublePerforation => 'Διπλή διάτρηση',
         HarrowPerforation => 'Σκισμένη οδόντωση',

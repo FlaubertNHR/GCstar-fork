@@ -30,7 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Info' => 'Archief is in bestand: ',
+        'Info' => 'Archief staat in bestand: ',
      );
 }
 

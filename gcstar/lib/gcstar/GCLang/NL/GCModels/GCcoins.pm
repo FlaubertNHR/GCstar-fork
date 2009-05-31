@@ -42,7 +42,7 @@
         Year => 'Jaar',
         Currency => 'Valuta',
         Value => 'Waarde',
-        Picture => 'Hoofd afbeelding',
+        Picture => 'Hoofdafbeelding',
         Diameter => 'Diameter',
         Metal => 'Metaal',
         Edge => 'Rand',

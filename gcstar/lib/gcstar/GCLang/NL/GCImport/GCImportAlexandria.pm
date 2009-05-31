@@ -30,8 +30,8 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Where' => 'Waar moet het zoeken',
-        'Default' => 'Standaard Alexandria\'s Map',
+        'Where' => 'Waar moet ik zoeken',
+        'Default' => 'Standaard Alexandria\'s map',
         'Specified' => 'Map hieronder aangegeven',
      );
 }

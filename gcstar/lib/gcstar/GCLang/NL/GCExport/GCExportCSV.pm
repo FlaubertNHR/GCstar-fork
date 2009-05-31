@@ -31,8 +31,8 @@
 
     our %lang = (
         'Header' => 'Inclusief veldnamen aan de bovenkant',
-        'Separator' => 'Separator',
-        'Replacement' => 'Vervang de separator met',
+        'Separator' => 'Scheidingsteken',
+        'Replacement' => 'Vervang het scheidingsteken door',
         'Charset' => 'Tekenset',
      );
 }  

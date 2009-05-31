@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Strips collectie',
+        CollectionDescription => 'Collectie strips',
         Items => {0 => 'Strips',
                   1 => 'Strip',
                   X => 'Strips'},
@@ -49,8 +49,8 @@
         Publisher => 'Uitgever',
         Synopsis => 'Synopsis',
         Collection => 'Collectie',
-        PublishDate => 'Publicatie datum',
-        PrintingDate => 'Afdruk Datum',
+        PublishDate => 'Publicatiedatum',
+        PrintingDate => 'Afdrukdatum',
         ISBN => 'ISBN',
         Type => 'Type',
 		Category => 'Categorie',

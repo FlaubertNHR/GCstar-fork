@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Gezelschapsspellen collectie',
+        CollectionDescription => 'Collectie gezelschapsspellen',
         Items => {0 => 'Spel',
                   1 => 'Spel',
                   X => 'Spellen'},
@@ -52,8 +52,8 @@
         Mechanics => 'Mechanisme(s)',
         ExpandedBy => 'Uitgebreid door',
         ExpansionFor => 'Uitbreiding voor',
-        GameFamily => 'Spel genre',
-        IllustratedBy => 'Geíllustreerd door',
+        GameFamily => 'Spelgenre',
+        IllustratedBy => 'Geïllustreerd door',
         Url => 'Webpagina',
         TimesPlayed => 'Aantal keer gespeeld',
         CompleteContents => 'Volledige inhoud',

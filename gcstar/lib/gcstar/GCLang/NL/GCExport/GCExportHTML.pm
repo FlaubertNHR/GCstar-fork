@@ -30,16 +30,16 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'ModelNotFound' => 'Ongeldig sjabloon bestand',
+        'ModelNotFound' => 'Ongeldig sjabloonbestand',
         'UseFile' => 'Gebruik het hieronder gespecificeerde bestand',
         'WithJS' => 'Gebruik Javascript',
        	'FileTemplate' => 'Sjabloon',
         'Preview' => 'Voorbeeld',
         'NoPreview' => 'Geen voorbeeld beschikbaar',
-        'TemplateExternalFile' => 'Sjabloon bestand',
-        'Title' => 'Pagina titel',
-        'InfoFile' => 'Films lijst is in het bestand: ',
-        'InfoDir' => 'Afbeeldingen zijn in: ',
+        'TemplateExternalFile' => 'Sjabloonbestand',
+        'Title' => 'Paginatitel',
+        'InfoFile' => 'Filmlijst staat in het bestand: ',
+        'InfoDir' => 'Afbeeldingen staan in: ',
         'HeightImg' => 'Hoogte (in pixels) van het uit te voeren beeld',
         'OpenFileInBrowser' => 'Open gegenereerd bestand in de webbrowser',
         'Note' => 'Lijst gegenereerd door <a href="http://www.gcstar.org/">GCstar</a>',

@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Computerspellen collectie',
+        CollectionDescription => 'Collectie computerspellen',
         Items => {0 => 'Spel',
                   1 => 'Spel',
                   X => 'Spellen'},
@@ -48,7 +48,7 @@
         Genre => 'Genre',
         Box => 'Afbeelding van de doos',
         Case => 'Zaak',
-        Manual => 'Instructies handleiding',
+        Manual => 'Handleiding',
         Completion => 'Voltooid (%)',
         Executable => 'Uitvoerbaar bestand',
         Description => 'Beschrijving',

@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Film collectie',
+        CollectionDescription => 'Collectie films',
         Items => {0 => 'Film',
                   1 => 'Film',
                   X => 'Films'},
@@ -42,7 +42,7 @@
         Title => 'Titel',
         Date => 'Datum',
         Time => 'Speelduur',
-        Director => 'Directeur',
+        Director => 'Director',
         Country => 'Land',
         MinimumAge => 'Minimum leeftijd',
         Genre => 'Genre',
@@ -60,9 +60,9 @@
         Identifier => 'Identificatie',
         Url => 'Webpagina',
         Audio => 'Geluid',
-        Video => 'Video formaat',
-        Trailer => 'Video bestand',
-        Serie => 'Series',
+        Video => 'Videoformaat',
+        Trailer => 'Videobestand',
+        Serie => 'Serie',
         Rank => 'Rank',
         Subtitles => 'Ondertitels',
 
@@ -73,7 +73,7 @@
         AgeAll => 'Alle leeftijden',
         AgeParent => 'Begeleiding ouders',
 
-        Main => 'Hoofd items',
+        Main => 'Hoofditems',
         General => 'Algemeen',
         Details => 'Details',
 

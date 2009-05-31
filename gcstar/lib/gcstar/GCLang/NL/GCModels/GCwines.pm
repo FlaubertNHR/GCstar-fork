@@ -12,7 +12,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Wijn collectie',
+        CollectionDescription => 'Collectie wijn',
         Items => {0 => 'Wijn',
                   1 => 'Wijn',
                   X => 'Wijn'},
@@ -36,8 +36,8 @@
         ShelfIndex => 'Index',
         Quantity => 'Hoeveelheid',
         Acquisition => 'Verwerving',
-        PurchaseDate => 'Aankoop datum',
-        PurchasePrice => 'Aankoop prijs',
+        PurchaseDate => 'Aankoopdatum',
+        PurchasePrice => 'Aankoopprijs',
         Gift => 'Geschenk',
         BottleLabel => 'Label van de fles',
         Website => 'Referentie op het web',

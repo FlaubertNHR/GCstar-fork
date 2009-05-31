@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Boeken collectie',
+        CollectionDescription => 'Collectie boeken',
         Items => {0 => 'Boek',
                   1 => 'Boek',
                   X => 'Boeken'},
@@ -42,10 +42,10 @@
         Cover => 'Cover',
         Authors => 'Auteurs',
         Publisher => 'Uitgever',
-        Publication => 'Publicatie datum',
+        Publication => 'Publicatiedatum',
         Language => 'Taal',
         Genre => 'Genre',
-        Serie => 'Series',
+        Serie => 'Serie',
         Rank => 'Rank',
         Bookdescription => 'Beschrijving',
         Pages => 'Pagina\'s',
@@ -56,7 +56,7 @@
         Comments => 'Opmerkingen',
         Url => 'Webpagina',
         Translator => 'Vertaler',
-        Artist => 'Artiest',
+        Artist => 'Illustrator',
 
         General => 'Algemeen',
         Details => 'Details',
