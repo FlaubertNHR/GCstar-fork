@@ -1,5 +1,5 @@
 {
-    package GCLang::SV::GCModels::GCperiodicals;
+    package GCLang::EN::GCModels::GCperiodicals;
 
     use utf8;
 ###################################################
@@ -31,21 +31,21 @@
 
     our %lang = (
     
-        CollectionDescription => 'Periodicals collection',
-        Items => {0 => 'Periodical',
-                  1 => 'Periodical',
-                  X => 'Periodicals'},
-        NewItem => 'New periodical',
+        CollectionDescription => 'Tidsskriftssamling',
+        Items => {0 => 'Tidsskrift',
+                  1 => 'Tidsskrift',
+                  X => 'Tidsskrifter'},
+        NewItem => 'Ny Tidsskrift',
     
-        Title => 'Title',
-        Cover => 'Cover',
-        Periodical => 'Periodical',
-        Number => 'Number',
-        Date => 'Date',
-        Subject => 'Subject',
-        Articles => 'Articles',
+        Title => 'Titel',
+        Cover => 'Omslag',
+        Periodical => 'Tidsskrift',
+        Number => 'Nummer',
+        Date => 'Datum',
+        Subject => 'Ämne',
+        Articles => 'Artiklar',
 
-        General => 'General',
+        General => 'Allmänt',
      );
 }
 
