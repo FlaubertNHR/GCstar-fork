@@ -218,6 +218,8 @@ use locale;
 
     sub changeItem
     {
+        # Apply the changes from $previous to $new to the listView entry $idx
+        # Return the $idx of the new current item ($previous can now be hidden)
         my ($self, $idx, $previous, $new) = @_;
         $self->convertIdxToIter($idx);
         return $self->changeCurrent($previous, $new, $idx, 0);
