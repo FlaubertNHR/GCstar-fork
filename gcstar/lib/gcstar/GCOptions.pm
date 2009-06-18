@@ -799,6 +799,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{hboxSMTP}->hide if $self->{options}->mailer ne 'SMTP';
         $self->{pluginList}->hide
             if (($self->{model}->{preferences}->plugin ne 'multi')
+             && ($self->{model}->{preferences}->plugin ne 'multiperfield')
              && ($self->{model}->{preferences}->plugin ne 'multiask'));
 
         while (1)
@@ -853,6 +854,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                             {value => 'ask', displayed => $self->{parent}->{lang}->{OptionsAskPlugins}},
                             {value => 'multiask', displayed => $self->{parent}->{lang}->{OptionsPluginsMultiAsk}},
                             {value => 'multi', displayed => $self->{parent}->{lang}->{OptionsPluginsMulti}},
+                            {value => 'multiperfield', displayed => $self->{parent}->{lang}->{OptionsPluginsMultiPerField}},
                           );
         $self->{pluginOption}->setValues(\@plugins);
 
@@ -1179,11 +1181,14 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{pluginOption} = new GCMenuList;
         $self->{pluginList} = new Gtk2::Button($parent->{lang}->{OptionsPluginsList});
         $self->{pluginList}->signal_connect('clicked' => sub {
-            $parent->selectMultiPluginsList;
+            $parent->getDialog('MultiSite')->show if (($self->{pluginOption}->getValue eq 'multi') 
+             || ($self->{pluginOption}->getValue eq 'multiask'));
+            $parent->getDialog('MultiSitePerField')->show if (($self->{pluginOption}->getValue eq 'multiperfield'));
         });
         $self->{pluginOption}->signal_connect('changed' => sub {
             if (($self->{pluginOption}->getValue eq 'multi') 
-             || ($self->{pluginOption}->getValue eq 'multiask'))
+             || ($self->{pluginOption}->getValue eq 'multiask') 
+             || ($self->{pluginOption}->getValue eq 'multiperfield'))
             {
                 $self->{pluginList}->show;
             }
