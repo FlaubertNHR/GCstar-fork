@@ -11,6 +11,10 @@
 		- Search box displays a message when no field have been selected in
 		  personal model.
 		  
+	* Plugin gesture
+		- You can now choose for each field from which site to retrieve 
+		  information and in which order (if missing from 1st, choose 2nd, etc...)
+		 
 	* FolderImport changes (by BubbleGum) see wiki for user doc
 		- Can add only recent items from a folder
 		- Can update path from moved files
