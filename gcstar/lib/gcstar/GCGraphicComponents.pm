@@ -1112,7 +1112,7 @@ BEGIN {
     sub setWidth
     {
         my ($self, $value) = @_;
-        $self->set_width_chars($value);
+        $self->{entry}->set_width_chars($value);
     }
     
     sub lock
