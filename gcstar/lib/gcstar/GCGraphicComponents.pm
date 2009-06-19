@@ -1608,7 +1608,7 @@ BEGIN {
     
     sub new
     {
-        my ($proto, $parent, $number, $labels, $withHistory, $readonly, $useFiles) = @_;
+        my ($proto, $parent, $number, $labels, $withHistory, $readonly, $useFiles,$types) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new(0,0);
@@ -1636,7 +1636,16 @@ BEGIN {
             }
             else
             {
-                if ($withHistory)
+                if($types && $types->[$i] eq 'date')
+                {
+                    $self->{entries}->[$i] = GCDate->new($parent, $parent->{lang}, 1,$parent->{options}->dateFormat);
+                    $self->{entries}->[$i]->signal_connect('activate' => sub {
+                        $self->addValues;
+                        $self->{entries}->[0]->grab_focus;
+                    });
+                    $self->{withHistoryField}->[$i]=0;
+                }
+                elsif ($withHistory && (!$types || $types->[$i] eq 'history'))
                 {
                     $self->{entries}->[$i] = GCHistoryText->new;
                     $self->{entries}->[$i]->entry->signal_connect('activate' => sub {
@@ -1649,6 +1658,7 @@ BEGIN {
                         }
                         $widget->entry->signal_stop_emission_by_name('activate');
                     });
+                    $self->{withHistoryField}->[$i]=1;
                 }
                 else
                 {
@@ -1657,6 +1667,7 @@ BEGIN {
                         $self->addValues;
                         $self->{entries}->[0]->grab_focus;
                     });
+                    $self->{withHistoryField}->[$i]=0 if $withHistory;
                 }
             }
             $self->{entries}->[$i]->setWidth(12);
@@ -1766,7 +1777,7 @@ BEGIN {
             {
                 $values[$i] = $self->{entries}->[$i]->getValue if !$values[$i];
                 $self->{entries}->[$i]->addHistory($values[$i])
-                    if $self->{withHistory};
+                    if $self->{withHistory} && $self->{withHistoryField}->[$i];
                 $self->{entries}->[$i]->clear;
             }
         }
@@ -1878,7 +1889,7 @@ BEGIN {
                 $i = 0;
                 foreach $item(@$_)
                 {
-                    $self->{entries}->[$i]->addHistory($item, $noUpdate);
+                    $self->{entries}->[$i]->addHistory($item, $noUpdate) if $self->{withHistoryField}->[$i];
                     $i++;
                 }
             }
@@ -1894,7 +1905,7 @@ BEGIN {
                 $i = 0;
                 foreach my $item(@items)
                 {
-                    $self->{entries}->[$i]->addHistory($item, $noUpdate);
+                    $self->{entries}->[$i]->addHistory($item, $noUpdate) if $self->{withHistoryField}->[$i];
                     $i++;
                 }
                 #push @{$self->{list}->{data}}, \@items;
@@ -1906,9 +1917,11 @@ BEGIN {
     {
         my $self = shift;
         
+        my $i = 0;
         foreach (@{$self->{entries}})
         {
-            $_->setDropDown;
+            $_->setDropDown if $self->{withHistoryField}->[$i];
+            $i++;
         }
     }
 
@@ -1917,9 +1930,12 @@ BEGIN {
         my $self = shift;
         return [] if $self->{readonly};
         my @array;
+        my $i=0;
         foreach (@{$self->{entries}})
         {
-            push @array, $_->getValues;
+            my $val=[];
+            $val=$_->getValues if ($self->{withHistoryField}->[$i++]);
+            push @array, $val;
         }
         # = sort keys %{$self->{history}};
         return \@array;
@@ -1932,7 +1948,7 @@ BEGIN {
         my $i = 0;
         foreach (@$values)
         {
-            $self->{entries}->[$i]->setValues($_);
+            $self->{entries}->[$i]->setValues($_) if ($self->{withHistoryField}->[$i]);
             $i++;
         }
     }
