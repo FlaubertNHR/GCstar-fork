@@ -790,10 +790,11 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
     sub show
     {
         my $self = shift;
+        my $tabToShow= shift;
 
         $self->initValues;
         $self->show_all if !$self->{allShown};
-
+        $self->{optionstabs}->set_current_page ($tabToShow) if $tabToShow;
         $self->activateInternetOptions(! $self->{model}->isPersonal);
 
         $self->{hboxSMTP}->hide if $self->{options}->mailer ne 'SMTP';
@@ -1352,6 +1353,10 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
 
         $vboxConvenience->pack_start($tableFeature,0,0,0);
 
+        ###################
+        # Tab Gesture Stuff
+        ###################
+
         my $tabs = Gtk2::Notebook->new();
         $tabs->set_name('GCOptionsTabs');
         $tabs->set_tab_pos('left');
@@ -1389,13 +1394,13 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $tabs->set_tab_label_packing ($vboxConvenience, 1, 0, 'start');
 
         $self->vbox->pack_start($tabs, 1, 1, 0);
-
+        $self->{optionstabs}=$tabs;
         $self->{expert} = new Gtk2::CheckButton($parent->{lang}->{OptionsExpertMode});
         $self->{expert}->signal_connect('toggled' => sub {
             $self->show_all;
         });
         $self->{expert}->set_border_width($GCUtils::margin);
-        $self->vbox->pack_start($self->{expert}, 1, 1, 0);
+        $self->vbox->pack_start($self->{expert}, 0, 1, 0);
 
         $self->{lang} = $parent->{lang};
 

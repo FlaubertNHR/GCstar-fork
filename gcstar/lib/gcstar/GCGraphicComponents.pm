@@ -1387,6 +1387,39 @@ BEGIN {
         my ($self, $value) = @_;
         $self->set_size_request($value, -1);
     }
+    sub setContextMenu
+    {
+        my ($self, $menu) = @_;
+        $self->{popupContextMenu}=new Gtk2::Menu;
+        foreach my $menuEntry(keys %$menu)
+        {
+            $self->{popupContextMenu}->{$menuEntry}=$menu->{$menuEntry}->{entry};
+            $self->{popupContextMenu}->{$menuEntry}->signal_connect("activate" , $menu->{$menuEntry}->{action});
+            $self->{popupContextMenu}->append($self->{popupContextMenu}->{$menuEntry});
+        }
+        $self->{popupContextMenu}->show_all;
+    }
+    sub enableContextMenu
+    {
+        my ($self) = @_;
+        #TODO enabled context for one button mouses
+        my $button=3;
+        $self->{contextMenuSignalHandler}=$self->signal_connect('button_press_event' => sub {
+            my ($widget, $event) = @_;
+            return 0 if $event->button ne $button;
+            $self->{popupContextMenu}->popup(undef, undef, undef, undef, $event->button, $event->time);
+            return 0;
+        });
+    }
+    sub disableContextMenu
+    {
+        my $self = shift;
+        if($self->{contextMenuSignalHandler})
+        {
+            $self->signal_handler_disconnect($self->{contextMenuSignalHandler});
+            delete $self->{contextMenuSignalHandler};
+        }
+    }
 }
 
 {
@@ -1639,7 +1672,7 @@ BEGIN {
                 if($types && $types->[$i] eq 'date')
                 {
                     $self->{entries}->[$i] = GCDate->new($parent, $parent->{lang}, 1,$parent->{options}->dateFormat);
-                    $self->{entries}->[$i]->signal_connect('activate' => sub {
+                    $self->{entries}->[$i]->{entry}->signal_connect('activate' => sub {
                         $self->addValues;
                         $self->{entries}->[0]->grab_focus;
                     });

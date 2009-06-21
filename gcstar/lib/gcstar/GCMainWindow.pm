@@ -2044,7 +2044,7 @@ use Gtk2;
 
     sub options
     {
-        my ($self, $self2) = @_;
+        my ($self, $self2,$tabToShow) = @_;
         $self = $self2 if $self2;
         my $transform = $self->{options}->transform;
         my $articles = $self->{options}->articles;
@@ -2064,7 +2064,7 @@ use Gtk2;
 
         $self->savePreferences;
 
-        $self->getDialog('Options')->show;
+        $self->getDialog('Options')->show($tabToShow);
 
         my $newImages = $self->getImagesDir;
         if ($prevImages ne $newImages)
