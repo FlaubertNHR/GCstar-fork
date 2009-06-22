@@ -1390,27 +1390,31 @@ BEGIN {
     sub setContextMenu
     {
         my ($self, $menu) = @_;
-        $self->{popupContextMenu}=new Gtk2::Menu;
-        
+        $self->{popupContextMenu}=new Gtk2::Menu if !$self->{popupContextMenu};
+        for my $i(0..$#{$self->{popupContextMenu}->{items}})
+        {
+            $self->{popupContextMenu}->remove($self->{popupContextMenu}->{items}->[$i]);
+            $self->{popupContextMenu}->{items}->[$i]->destroy;
+        }
+        delete $self->{popupContextMenu}->{items};
         for my $i(0..$#$menu)
         {
-            $self->{popupContextMenu}->{items}->[$i]=$menu->[$i]->{entry};
-            $self->{popupContextMenu}->{items}->[$i]->signal_connect("activate" , $menu->[$i]->{action});
+            $self->{popupContextMenu}->{items}->[$i]=$menu->[$i];
             $self->{popupContextMenu}->append($self->{popupContextMenu}->{items}->[$i]);
         }
         $self->{popupContextMenu}->show_all;
     }
     sub enableContextMenu
     {
-        my ($self) = @_;
+        my ($self,$button) = @_;
         #TODO enabled context for one button mouses
-        my $button=3;
+        $button=3 if !$button;
         $self->{contextMenuSignalHandler}=$self->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
             return 0 if $event->button ne $button;
             $self->{popupContextMenu}->popup(undef, undef, undef, undef, $event->button, $event->time);
             return 0;
-        });
+        }) if !$self->{contextMenuSignalHandler};
     }
     sub disableContextMenu
     {
@@ -1438,10 +1442,12 @@ BEGIN {
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new($label);
+        $self->{opener}=$opener;
         $self->{defaultLabel} = $label;
-        $self->signal_connect('clicked' => sub {
-            $opener->launch($self->{url}, 'url');
+        $self->{clicSignalHandler}=$self->signal_connect('clicked' => sub {
+            $self->{opener}->launch($self->{url}, 'url');
         });
+        
 
         bless ($self, $class);
         return $self;
@@ -1459,18 +1465,44 @@ BEGIN {
         my ($self, $value) = @_;
 
         $self->{hasChanged} = 1;
-        if ($value =~ /^(.*?)##(.*)$/)
+        my @urls=split ';',$value;
+        if(scalar(@urls)>1)
         {
-            $self->{url} = $1;
-            $self->setLabel($2);
+            my (@menu,$i,$url);
+            foreach my $urlName(@urls)
+            {
+                $urlName =~ /^(.*?)##(.*)$/;
+                my $name=$2;
+                my $menuItem=Gtk2::MenuItem->new_with_label($name);
+                $menuItem->signal_connect("activate" ,sub {
+                    $self->{opener}->launch($_[1], 'url')
+                },$1);
+                push @menu,$menuItem;
+            }
+            $self->{url} ='';
+            $self->setContextMenu(\@menu);
+            $self->enableContextMenu(1);
+            $self->lock(0);
+            #$self->signal_handler_block($self->{clicSignalHandler});
+            $self->setLabel($self->{defaultLabel});
         }
         else
         {
-            $self->{url} = $value;
-            $self->setLabel($self->{defaultLabel});
+            if ($value =~ /^(.*?)##(.*)$/)
+            {
+                $self->{url} = $1;
+                $self->setLabel($2);
+            }
+            else
+            {
+                $self->{url} = $value;
+                $self->setLabel($self->{defaultLabel});
+            }
+            $self->lock(!$self->{url});
+            $self->disableContextMenu;
+            #$self->signal_handler_unblock($self->{clicHandler});
         }
         $self->{value} = $value;
-        $self->lock(!$self->{url});
     }
 
     sub setLabel

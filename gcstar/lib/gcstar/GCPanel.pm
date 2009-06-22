@@ -1071,19 +1071,18 @@ use strict;
             $self->searchItem;
         });
         my @subMenuSearch;
-        $subMenuSearch[0]={'entry'=> Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextChooseOne}),
-            action=>sub {$self->searchItem('ask');}
-        };
-        $subMenuSearch[1]={'entry'=> Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextMultiSite}),
-            action=>sub {$self->searchItem('multi');}
-        };
-        $subMenuSearch[2]={'entry'=> Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextMultiSitePerField}),
-            action=>sub {$self->searchItem('multiperfield');}
-        };
-        $subMenuSearch[3]={'entry'=> Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextOptions}),
-            action=>sub {
-                $self->{parent}->options(0,3);}
-        };
+        $subMenuSearch[0]=Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextChooseOne});
+        $subMenuSearch[0]->signal_connect("activate" , sub {$self->searchItem('ask')});
+        
+        $subMenuSearch[1]=Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextMultiSite});
+        $subMenuSearch[1]->signal_connect("activate" ,sub {$self->searchItem('multi')});
+        
+        $subMenuSearch[2]=Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextMultiSitePerField});
+        $subMenuSearch[2]->signal_connect("activate" ,sub {$self->searchItem('multiperfield')});
+        
+        $subMenuSearch[3]=Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextOptions});
+        $subMenuSearch[3]->signal_connect("activate" ,sub {$self->{parent}->options(0,3)});
+        
         $self->{searchButton}->setContextMenu(\@subMenuSearch);
         $self->{searchButton}->enableContextMenu;
         $self->{tooltips}->set_tip($self->{searchButton}, $self->{parent}->{lang}->{PanelSearchTip}, '');

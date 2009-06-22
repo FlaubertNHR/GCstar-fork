@@ -1071,11 +1071,18 @@ sub loadAllPlugins
             my ($self,$infoPerPlugin) = @_;
             my $info={};
             my $fetchedSources=Storable::dclone($pluginListOrderPerField);
+            my %urls;
+            my $urlField=$self->{parent}->{model}->{commonFields}->{url};
             foreach my $field(keys %$pluginListOrderPerField)
             {
                 shift @{$fetchedSources->{$field}} while (scalar(@{$fetchedSources->{$field}}) && !$self->isFieldNonEmpty($infoPerPlugin->{$fetchedSources->{$field}->[0]}->{$field}));
-                $info->{$field}=$infoPerPlugin->{$fetchedSources->{$field}->[0]}->{$field} if scalar(@{$fetchedSources->{$field}}) ;
+                if (scalar(@{$fetchedSources->{$field}})>0)
+                {
+                    $info->{$field}=$infoPerPlugin->{$fetchedSources->{$field}->[0]}->{$field} ;
+                    $urls{$fetchedSources->{$field}->[0]}=$infoPerPlugin->{$fetchedSources->{$field}->[0]}->{$urlField};
+                }
             }
+            $info->{$urlField}=join ';',values %urls;
             return $info;
         }
     }
