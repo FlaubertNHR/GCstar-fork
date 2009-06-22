@@ -1391,11 +1391,12 @@ BEGIN {
     {
         my ($self, $menu) = @_;
         $self->{popupContextMenu}=new Gtk2::Menu;
-        foreach my $menuEntry(keys %$menu)
+        
+        for my $i(0..$#$menu)
         {
-            $self->{popupContextMenu}->{$menuEntry}=$menu->{$menuEntry}->{entry};
-            $self->{popupContextMenu}->{$menuEntry}->signal_connect("activate" , $menu->{$menuEntry}->{action});
-            $self->{popupContextMenu}->append($self->{popupContextMenu}->{$menuEntry});
+            $self->{popupContextMenu}->{items}->[$i]=$menu->[$i]->{entry};
+            $self->{popupContextMenu}->{items}->[$i]->signal_connect("activate" , $menu->[$i]->{action});
+            $self->{popupContextMenu}->append($self->{popupContextMenu}->{items}->[$i]);
         }
         $self->{popupContextMenu}->show_all;
     }

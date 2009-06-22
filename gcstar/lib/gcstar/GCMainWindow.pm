@@ -245,7 +245,7 @@ use Gtk2;
     
     sub searchItemForPanel
     {
-        my ($self, $panel, $forceSelection) = @_;
+        my ($self, $panel, $pluginType) = @_;
     
         if ($panel)
         {
@@ -264,14 +264,14 @@ use Gtk2;
                 $field = $_;
             }
         }
-        $self->searchItem($query, $forceSelection, 0, $field, \%queries);
+        $self->searchItem($query, $pluginType, 0, $field, \%queries);
         $self->{panel} = $self->{previousPanel} if ($panel);
         delete $self->{previousPanel};
     }
     
     sub searchItem
     {
-        my ($self, $query, $forceask, $currentPlugin, $searchField, $queries) = @_;
+        my ($self, $query, $pluginType, $currentPlugin, $searchField, $queries) = @_;
 
         # Search for information on websites thanks to plugins
 
@@ -281,8 +281,11 @@ use Gtk2;
         # the same information. The key is the index in the list of results.
         $self->{previewCache} = {};
 
+        # Fetch mode, if not forced take it from prefs
+        $pluginType=$self->{model}->{preferences}->plugin if !$pluginType;
+        
         # Many sites per field
-        if (($self->{model}->{preferences}->plugin eq 'multiperfield') && !$forceask)
+        if ($pluginType eq 'multiperfield')
         {
             my $whenMultiple='Ask';
             my $info=$self->searchItemInfoWithPluginList($query, $whenMultiple, $currentPlugin, $searchField, $queries);
@@ -290,7 +293,7 @@ use Gtk2;
             return;
         }
         # Many sites
-        elsif (($self->{model}->{preferences}->plugin eq 'multi') && !$forceask)
+        elsif ($pluginType eq 'multi')
         {
             # Here we get the next plugin in the list if the user set a list
             my $pluginName = $self->getDialog('MultiSite')->getPlugin($currentPlugin);
@@ -310,7 +313,7 @@ use Gtk2;
             }
         }
         # Ask (within in a specific list)
-        elsif ($self->{model}->{preferences}->plugin eq 'multiask')
+        elsif ($pluginType eq 'multiask')
         {
             # Display the list of plugins to use
             $self->getDialog('PluginsAsk')->setModel($self->{model},
@@ -320,18 +323,16 @@ use Gtk2;
             $plugin = $self->getDialog('PluginsAsk')->plugin;
             return if !$plugin;
             ($query, $searchField) = $self->getDialog('PluginsAsk')->query;
-
         }
         # Ask (All sites)
         # Also activated if forced by user (e.g. if a search returned no result)
-        elsif ($forceask || ! $self->{plugin})
+        elsif ($pluginType eq 'ask' || ! $self->{plugin})
         {
             $self->getDialog('Plugins')->query($query, $searchField, $queries);
             $self->getDialog('Plugins')->show;
             $plugin = $self->getDialog('Plugins')->plugin;
             return if !$plugin;
             ($query, $searchField) = $self->getDialog('Plugins')->query;
-            
         }
         # Explicit plugin
         else
@@ -464,8 +465,7 @@ use Gtk2;
             {
                 my $force = 0;
                 my $idx = 0;
-                if (!$forceask && ($self->{model}->{preferences}->plugin eq 'multi')
-                    && (($currentPlugin + 1) < $self->getDialog('MultiSite')->getPluginsNumber))
+                if (($pluginType eq 'multi') && (($currentPlugin + 1) < $self->getDialog('MultiSite')->getPluginsNumber))
                 {
                     $idx = $currentPlugin + 1;
                 }
@@ -481,10 +481,10 @@ use Gtk2;
                     my $response = $dialog->run;
                     $dialog->destroy;
                     return if $response ne 'yes';
-                    $force = 1;
+                    $pluginType = 'ask';
                 }
                 # Call the same method again with new plugin
-                $self->searchItem($query, $force, $idx, $searchField, $queries);
+                $self->searchItem($query, $pluginType, $idx, $searchField, $queries);
             }
             # Just one item, directly fetch its information
             elsif ($itemNumber == 1)
@@ -505,8 +505,7 @@ use Gtk2;
             {
                 # Should we display the Next button to perform the search on the next website?
                 my $withNext = 0;
-                $withNext = 1 if ($self->{model}->{preferences}->plugin eq 'multi')
-                             && (($currentPlugin + 1) < $self->getDialog('MultiSite')->getPluginsNumber);
+                $withNext = 1 if ($pluginType eq 'multi') && (($currentPlugin + 1) < $self->getDialog('MultiSite')->getPluginsNumber);
 
                 # Get an array with all the results
                 my @items = $plugin->getItems();
@@ -564,7 +563,7 @@ use Gtk2;
                 # If the user pressed Next button, call the same method again with next plugin
                 elsif ($next)
                 {
-                    $self->searchItem($query, 0, $currentPlugin + 1, $searchField, $queries);
+                    $self->searchItem($query, $pluginType, $currentPlugin + 1, $searchField, $queries);
                 }
             }
         }

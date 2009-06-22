@@ -1067,13 +1067,25 @@ use strict;
         push @{$self->{toDestroy}}, $self->{mailButton};
 
         $self->{searchButton} = GCButton->newFromStock('gtk-jump-to');
-        $self->{searchButton}->signal_connect('activate' => sub {
+        $self->{searchButton}->signal_connect('clicked' => sub {
             $self->searchItem;
         });
-        $self->{searchButton}->signal_connect('button_release_event' => sub {
-            my ($widget, $event) = @_;
-            $self->searchItem($event->button == 3);
-        });
+        my @subMenuSearch;
+        $subMenuSearch[0]={'entry'=> Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextChooseOne}),
+            action=>sub {$self->searchItem('ask');}
+        };
+        $subMenuSearch[1]={'entry'=> Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextMultiSite}),
+            action=>sub {$self->searchItem('multi');}
+        };
+        $subMenuSearch[2]={'entry'=> Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextMultiSitePerField}),
+            action=>sub {$self->searchItem('multiperfield');}
+        };
+        $subMenuSearch[3]={'entry'=> Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextOptions}),
+            action=>sub {
+                $self->{parent}->options(0,3);}
+        };
+        $self->{searchButton}->setContextMenu(\@subMenuSearch);
+        $self->{searchButton}->enableContextMenu;
         $self->{tooltips}->set_tip($self->{searchButton}, $self->{parent}->{lang}->{PanelSearchTip}, '');
         push @{$self->{toDestroy}}, $self->{searchButton};
         
@@ -1125,10 +1137,10 @@ use strict;
 
     sub searchItem
     {
-        my ($self, $forceSelection) = @_;
+        my ($self, $pluginType) = @_;
 
         #$self->{parent}->searchItemForPanel($self->{$self->{model}->{commonFields}->{title}}->getValue, $self);
-        $self->{parent}->searchItemForPanel($self, $forceSelection);
+        $self->{parent}->searchItemForPanel($self, $pluginType);
 
         $self->showMe;
     }
