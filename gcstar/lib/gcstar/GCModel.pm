@@ -1437,6 +1437,79 @@ our $linkNameSeparator = '##';
         $self->saveUserFilters;
     }
 }
+{
+    package GCModelsChanges;
+
+    use File::Basename;
+    use GCUtils 'glob';
+    my %versionwithchanges;
+
+    sub new
+    {
+        my ($proto, $parent,$model) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = {
+            parent => $parent,
+            cache => {},
+            lang => $parent->{lang},
+            persoDirectory => $ENV{GCS_DATA_HOME}.'/GCModels/',
+            defaultDirectory => $ENV{GCS_LIB_DIR}.'/GCModels/',
+            modelsSuffix => $GCModel::modelsSuffix,
+            model => $model
+        };
+
+        $self->{modelsDirectories} = [$self->{persoDirectory}, $self->{defaultDirectory}],
+
+        bless $self, $class;
+        $self->loadChangedVersionNumber;
+        return $self;
+    }
+
+    sub applyChanges
+    {
+        my($self,$data,$fileversion,$gcstarversion)=@_;
+        my @fileVersionSplited=split /\./,$fileversion;
+        my @gcstarVersionSplited=split /\./,$gcstarversion;
+        my $modelChanges=$versionwithchanges{$self->{model}};
+        sub compare
+        {
+            my ($arr1,$arr2,$i)=@_;
+            return 0 if ($i>$#$arr1 && $i>$#$arr2);
+            return -(0>$arr2->[$i])if ($i>$#$arr1);
+            return (0>$arr1->[$i]) if ($i>$#$arr2);
+            
+            return -1 if $arr1->[$i]<$arr2->[$i];
+            return 1 if $arr1->[$i]>$arr2->[$i];
+            return compare($arr1,$arr2,$i+1);
+        }
+        # Warning : we assume that versions are sorted ascend
+        for my $vers(keys %$modelChanges)
+        {
+            my @versSplited=split /\./,$vers;
+            my $isConcerned=(compare \@fileVersionSplited,\@versSplited)<0;
+            $isConcerned&=(compare \@versSplited,\@gcstarVersionSplited)<=0;
+            foreach my $item(@$data)
+            {
+                $modelChanges->{$vers}($item);
+            }
+            
+        }
+    }
+
+    sub loadChangedVersionNumber
+    {
+        my($self)=@_;
+        # TODO load from files
+        
+        # Here is, for each model, a hash "versionNumber"=>sub
+        # example : "1.4.4"=>sub {
+        #                        $_[0]->{title}=lc $_[0]->{title};
+        #                    };
+        $versionwithchanges{GCfilms}={
+            };
+        # TODO sort version changes asc
+    }
+}
 
 {
     package GCModelsCache;

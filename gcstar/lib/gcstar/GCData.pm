@@ -745,6 +745,13 @@ use strict;
             return (0, $self->{loaded}->{error});
         }
 
+        # Perform Models Change if needed
+        if(!$self->{model}->{isInline} && ($backend->getVersion() ne $backend->{version}))
+        {
+            my $modelFormatUpdater=GCModelsChanges->new($self,$self->{model}->{collection}->{name});
+            $modelFormatUpdater->applyChanges($self->{itemArray}, $backend->getVersion(), $backend->{version});
+        }
+
         # Hide the panel if no item
         if (! scalar @{$self->{itemArray}})
         {
