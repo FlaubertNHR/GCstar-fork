@@ -31,21 +31,24 @@
 
     our %lang = (
     
-        CollectionDescription => 'Periodicals collection',
-        Items => {0 => 'Periodical',
-                  1 => 'Periodical',
-                  X => 'Periodicals'},
-        NewItem => 'New periodical',
-    
-        Title => 'Title',
-        Cover => 'Cover',
-        Periodical => 'Periodical',
-        Number => 'Number',
-        Date => 'Date',
-        Subject => 'Subject',
-        Articles => 'Articles',
+        CollectionDescription => 'Zbiór czasopism',
+        Items => sub {
+          my $number = shift;
+          return 'Czasopismo' if $number eq '1';
+          return 'Czasopisma' if $number =~ /(?<!1)[2-4]$/;
+          return 'Czasopism';
+        },
+        NewItem => 'Nowe czasopismo',
 
-        General => 'General',
+        Title => 'Tytuł',
+        Cover => 'Okładka',
+        Periodical => 'Periodyczność',
+        Number => 'Numer',
+        Date => 'Data',
+        Subject => 'Temat',
+        Articles => 'Artykuły',
+
+        General => 'Ogólne',
      );
 }
 

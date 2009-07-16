@@ -457,7 +457,7 @@ http://le-spektre.org',
         'PanelUnknown' => 'Nieznany',
         'PanelAdded' => 'Dodano',
         'PanelRating' => 'Ocena',
-        'PanelPressRating' => 'Press Rating',
+        'PanelPressRating' => 'Ocena prasy',
         'PanelLocation' => 'Lokalizacja',
 
         'PanelLending' => 'Pożyczanie',
@@ -528,8 +528,8 @@ http://le-spektre.org',
 
         'SearchTooltip' => 'Szukaj we wszystkich pozycjach',
         'SearchTitle' => 'Wyszukiwanie',
-        'SearchNoField' => 'No field have been selected for the search box.
-Add some of them in the Filters tab of the collection settings.',
+        'SearchNoField' => 'Nie wybrano żadnego pola dla wyszukiwania.
+Dodaj kilka w zakładce Filtry okienka ustawień Zbioru.',
 
         'QueryReplaceField' => 'Zamień w polu:',
         'QueryReplaceOld' => 'Znajdź',
