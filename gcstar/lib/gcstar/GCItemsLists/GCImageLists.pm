@@ -102,6 +102,16 @@ my $timeOutBetweenEnhancements = 50;
         return \@indexes;
     }
 
+    sub isSelected
+    {
+        my ($self, $idx) = @_;
+        foreach (keys %{$self->{selectedIndexes}})
+        {
+            return 1 if $_ == $idx;
+        }
+        return 0;
+    }
+
     sub DESTROY
     {
         my $self = shift;
@@ -794,12 +804,17 @@ my $timeOutBetweenEnhancements = 50;
 
         if ($immediate)
         {
+            # When the flag is set, that means we modified an item and that it had
+            # to be added to that group. In this case, we don't want to de-select
+            # the current one.
+            if (!$keepConversionTables)
+            {
+                $self->restorePrevious;
+                # To force the selection
+                $self->{current} = -1;
+            }
             # First search where it should be inserted
-            $self->restorePrevious;
-            # To force the selection
-            $self->{current} = -1;
             my ($place, $itemsArrayIdx) = $self->findPlace($item);
-
             # Prepare the conversions displayed <-> index
             $self->dumpDisplayed("BEFORE");
             $self->dumpIdx("BEFORE");
@@ -1367,7 +1382,8 @@ my $timeOutBetweenEnhancements = 50;
         $boxes[$displayed]->child->set_from_pixbuf($pixbuf);
         $boxes[$displayed]->{selected} = 1;
         $self->grab_focus;
-        
+        $self->{container}->setCurrentList($self)
+            if $self->{container};
         return $idx;        
     }
 
@@ -1978,6 +1994,8 @@ my $timeOutBetweenEnhancements = 50;
         }
         else
         {
+            $value = $defaultGroup
+                if ($type =~ /text$/) && ($value eq '');
             my @array = ($value);
             $value = \@array;
         }
@@ -1986,13 +2004,13 @@ my $timeOutBetweenEnhancements = 50;
         return $value;
     }
 
-    sub findAndAdd
+    sub sortAndFind
     {
         my ($self, $group) = @_;
 
         # We insert it in the list
         my @tmpList = @{$self->{orderedLists}};
-        push @tmpList, $group;
+        #push @tmpList, $group;
         # We sort it
         if ($self->{currentOrder} == 0)
         {
@@ -2039,7 +2057,7 @@ my $timeOutBetweenEnhancements = 50;
 
     sub addGroup
     {
-        my ($self, $group, $refGroup) = @_;
+        my ($self, $group, $refGroup, $immediate) = @_;
         
         my $listBox = new Gtk2::VBox(0,0);
         my $list = new GCBaseImageList($self, $self->{columns});
@@ -2066,6 +2084,13 @@ my $timeOutBetweenEnhancements = 50;
 
         push @{$self->{orderedLists}}, $refGroup
             if ($refGroup ne $defaultGroup);
+            
+        if ($immediate)
+        {
+            my $place = $self->sortAndFind($refGroup);
+            $self->{mainList}->reorder_child($listBox, $place);
+        }
+            
         $listBox->show_all;
         $self->initListStyle($list);
         $self->{lists}->{$refGroup} = $list;
@@ -2091,9 +2116,10 @@ my $timeOutBetweenEnhancements = 50;
             my $refGroup = uc($group);
             if (! exists $self->{lists}->{$refGroup})
             {
-                my $list = $self->addGroup($group, $refGroup);
+                my $list = $self->addGroup($group, $refGroup, $immediate);
                 $list->done(undef, 1) if $immediate;
             }
+            $self->{currentList} = $self->{lists}->{$refGroup} if $immediate;
             $self->{lists}->{$refGroup}->addItem($info, $immediate, $self->{count}, 0);
             # Storing conversion from index to the actual list
             $self->{idxToList}->{$self->{count}} = $self->{lists}->{$refGroup};
@@ -2365,6 +2391,8 @@ my $timeOutBetweenEnhancements = 50;
 
         if ($self->{groupItems})
         {
+            # Will be set to a true value if the 1st added item should be selected
+            my $shouldBeSelected = 0;
             # Get the list where it was
             my @prevGroups = sort @{$self->getGroups($previous)};
             
@@ -2380,10 +2408,10 @@ my $timeOutBetweenEnhancements = 50;
                 # Try to find it in the new groups
                 foreach my $ng (@newGroups)
                 {
-                    $ng = uc($ng);
-                    $found = 1 if $ng eq $pg;
+                    my $refGroup = uc($ng);
+                    $found = 1 if $refGroup eq $pg;
                     # As it is sorted, we can stop when we find a greater one
-                    last if $ng ge $pg;
+                    last if $refGroup ge $pg;
                     $place++;
                 }
                 # If found, we just change it
@@ -2396,19 +2424,31 @@ my $timeOutBetweenEnhancements = 50;
                 # Otherwise, it means it was removed from this group
                 else
                 {
+                    $shouldBeSelected = 1
+                        if $self->{lists}->{$pg}->isSelected($idx);
                     $self->{lists}->{$pg}->removeItem($idx);
                 }
             }
             # Now we should have a list whith just the new groups
             foreach my $ng(@newGroups)
             {
+                my $refGroup = uc $ng;
                 # We should create the list if it doesn't exist
-                
+                if (! exists $self->{lists}->{$refGroup})
+                {
+                    my $list = $self->addGroup($ng, $refGroup, 1);
+                    $list->done(undef, 1)
+                }
                 
                 # 2nd parameter means it should be added immediately
                 # 4th one is that we should not change the conversion tables because it's not
                 # a new item
-                $self->{lists}->{uc $ng}->addItem($new, 1, $idx, 1);
+                $self->{lists}->{$refGroup}->addItem($new, 1, $idx, 1);
+                if ($shouldBeSelected)
+                {
+                    $self->{lists}->{$refGroup}->select($idx, 0, 1);
+                    $shouldBeSelected = 0;
+                }
             }
             # TODO It should return something else if filtered
             return $idx;
