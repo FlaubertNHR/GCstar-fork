@@ -4,16 +4,18 @@
 		- Items can be grouped in picture mode.
 		- Pictures are resized if needed when displayed in a window.
 		- User filters can be added to toolbar.
+		- A right-click on the "Fetch information" button displays a menu
+		  where the mode to use can be selected.
 		- Columns used for quick searches is the one used for ordering in
 		  detailed mode.
 		- File associated to an item can be a URL (http or ftp) instead of a
 		  local file.
 		- Search box displays a message when no field have been selected in
 		  personal model.
-		  
-	* Plugin gesture
-		- You can now choose for each field from which site to retrieve 
-		  information and in which order (if missing from 1st, choose 2nd, etc...)
+
+	* Export/Import/Fetch/Extract changes
+		- User can choose for each field from which site information should be
+		  fetched in which order (if missing from 1st, choose 2nd, etc...).
 		 
 	* FolderImport changes (by BubbleGum) see wiki for user doc
 		- Can add only recent items from a folder
