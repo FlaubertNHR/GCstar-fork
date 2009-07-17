@@ -1331,7 +1331,8 @@ use strict;
                 if $info->{value} eq $self->{model}->{commonFields}->{borrower}->{history};
             $number = GCUtils::listNameToNumber($info->{type});
             @types=split / / ,$info->{subtypes} if $info->{subtypes};
-            undef @types if scalar(@types)!=$number;
+            my $typesRef = \@types;
+            undef $typesRef if scalar(@types)!=$number;
             if ($number == 1)
             {
                 @labels = ($self->{model}->getDisplayedText($info->{label}));
@@ -1343,7 +1344,7 @@ use strict;
                     push @labels, $self->{model}->getDisplayedText($info->{'label'.$i});
                 }
             }
-            $widget = new GCMultipleList($self, $number, \@labels, $withHistory, $readonly,0,\@types);
+            $widget = new GCMultipleList($self, $number, \@labels, $withHistory, $readonly,0,$typesRef);
         }
 		elsif ($info->{type} eq 'checked text')
 		{
