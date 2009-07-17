@@ -1014,7 +1014,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->{rowContainers}->[$itemLine]->pack_start($eventBox,0,0,0);
             $self->{rowContainers}->[$itemLine]->reorder_child($eventBox, $itemCol);
             $eventBox->show_all;
-            $self->shiftItems($place, 1, scalar @{$self->{boxes}});
+            $self->shiftItems($place, 1, 0, scalar @{$self->{boxes}});
             splice @{$self->{boxes}}, $place, 0, $eventBox;
             $self->initConversionTables;            
         }
@@ -1046,7 +1046,8 @@ my $timeOutBetweenEnhancements = 50;
 
     sub shiftItems
     {
-        my ($self, $place, $direction, $maxPlace) = @_;
+        my ($self, $place, $direction, $justFromView, $maxPlace) = @_;
+        $self->dumpCache(1000);
         my $idx = $self->{displayedToIdx}->{$place};
         my $itemLine = int $place / $self->{columns};
         my $itemCol = $place % $self->{columns};
@@ -1094,7 +1095,7 @@ my $timeOutBetweenEnhancements = 50;
             if ($shifting)
             {
                 # Is this the first/last one in the line?
-                if (($currentCol) == $limit)
+                if ($currentCol == $limit)
                 {
                     $self->{rowContainers}->[$currentLine]->remove(
                         $self->{cache}->[$item->{idx}]->{eventBox}
@@ -1175,10 +1176,10 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $i) = @_;
         return;
-        #return if $i <100;
-        return if $self->{header}->get_label !~ /Kung/;
+        return if $i <1000;
+        #return if $self->{header}->get_label !~ /Kung/;
         my $k = 0;
-        print "\n========= Cache $i for ",$self->{header}->get_label,"=============\n";
+        print "\n========= Cache $i for ",$self->{refGroup},"=============\n";
         foreach (@{$self->{cache}})
         {
             print "$k : $_\n";
@@ -1191,13 +1192,14 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $i) = @_;
         return;
+        return if $i < 1000;
         use Data::Dumper;
-        print "\n======= Displayed $i for ",$self->{header}->get_label," ===========\n";
+        print "\n======= Displayed $i for ",$self->{regGroup}," ===========\n";
         print Dumper($self->{displayedToIdx}), "\n";
         print "===============================\n\n";
     }
     
-     sub dumpFilter
+    sub dumpFilter
     {
         my ($self, $i) = @_;
         return;
@@ -1220,7 +1222,7 @@ my $timeOutBetweenEnhancements = 50;
     
     sub removeItem
     {
-        my ($self, $idx) = @_;
+        my ($self, $idx, $justFromView) = @_;
         $self->dumpDisplayed(0);
         $self->dumpIdx(0);
         $self->{count}--;
@@ -1240,15 +1242,22 @@ my $timeOutBetweenEnhancements = 50;
         $self->{cache}->[$idx]->{eventBox}->destroy;
         $self->{cache}->[$idx]->{eventBox} = 0;
 
-        $self->dumpCache(100);
+        $self->dumpCache(2000);
         
-        splice @{$self->{cache}}, $idx, 1;
+        splice @{$self->{cache}}, $idx, 1 if !$justFromView;
         $self->dumpCache(101);
 
         splice @{$self->{boxes}}, $self->{idxToDisplayed}->{$idx}, 1;
 
-        $self->shiftItems($displayed, -1);
-        $self->dumpDisplayed(1);
+        if ($justFromView)
+        {
+            $self->shiftItems($displayed, -1, 0, scalar @{$self->{boxes}});
+        }
+        else
+        {
+            $self->shiftItems($displayed, -1);
+        }
+        $self->dumpDisplayed(1000);
         $self->initConversionTables;
         $self->dumpDisplayed(2);
 
@@ -1270,7 +1279,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->{idxToDisplayed}->{$v} = $k while (($k,$v) = each %{$self->{displayedToIdx}});
 
         $self->{number}--;
-        $self->dumpDisplayed(5);
+        $self->dumpDisplayed(1000);
         $self->dumpIdx(5);
         $self->dumpFilter(5);
         return $next;
@@ -1477,7 +1486,7 @@ my $timeOutBetweenEnhancements = 50;
                 $self->{rowContainers}->[$itemNewLine]->pack_start($box,0,0,0);
                 $self->{rowContainers}->[$itemNewLine]->reorder_child($box, $itemNewCol);
 
-                $self->shiftItems($origin, $direction, $limit);
+                $self->shiftItems($origin, $direction, 0, $limit);
                 my $item = splice @{$self->{itemsArray}}, $previousItemsArrayIdx, 1;
                 $newItemsArrayIdx-- if $previousItemsArrayIdx < $newItemsArrayIdx;
                 splice @{$self->{itemsArray}}, $newItemsArrayIdx, 0, $item;
@@ -1516,7 +1525,7 @@ my $timeOutBetweenEnhancements = 50;
                                                             );
                 my $info = $self->{boxes}->[$newDisplayed]->{info};
                 splice @{$self->{boxes}}, $newDisplayed, 1;
-                $self->shiftItems($newDisplayed, -1, scalar @{$self->{boxes}});
+                $self->shiftItems($newDisplayed, -1, 0, scalar @{$self->{boxes}});
                 $self->initConversionTables;
                 $info->{displayed} = $visible;
                 $idx = $self->getFirstVisibleIdx($newDisplayed);
@@ -2426,7 +2435,7 @@ my $timeOutBetweenEnhancements = 50;
                 {
                     $shouldBeSelected = 1
                         if $self->{lists}->{$pg}->isSelected($idx);
-                    $self->{lists}->{$pg}->removeItem($idx);
+                    $self->{lists}->{$pg}->removeItem($idx,1);
                 }
             }
             # Now we should have a list whith just the new groups
@@ -2464,9 +2473,9 @@ my $timeOutBetweenEnhancements = 50;
         return if our $AUTOLOAD =~ /::DESTROY$/;
         (my $name = $AUTOLOAD) =~ s/.*?::(.*)/$1/;
         my $self = shift;
-        GCUtils::printStack(6);
-        print "CALLING $name\n";
-        return $self->{list}->$name(@_);
+        #GCUtils::printStack(6);
+        #print "CALLING $name\n";
+        return $self->{currentList}->$name(@_);
     }
 }
 
