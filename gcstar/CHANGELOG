@@ -1,12 +1,12 @@
-1.5.0
+1.5.0 beta1
 
 	* User interface changes
-		- Items can be grouped in picture mode.
+		- Items can be grouped in picture mode as in detailed mode.
 		- Pictures are resized if needed when displayed in a window.
 		- User filters can be added to toolbar.
 		- A right-click on the "Fetch information" button displays a menu
 		  where the mode to use can be selected.
-		- Columns used for quick searches is the one used for ordering in
+		- Column used for quick searches is the one used for ordering in
 		  detailed mode.
 		- File associated to an item can be a URL (http or ftp) instead of a
 		  local file.
@@ -14,20 +14,20 @@
 		  personal model.
 
 	* Export/Import/Fetch/Extract changes
-		- User can choose for each field from which site information should be
-		  fetched in which order (if missing from 1st, choose 2nd, etc...).
-		 
-	* FolderImport changes (by BubbleGum) see wiki for user doc
-		- Can add only recent items from a folder
-		- Can update path from moved files
-		- Parse filename to retrieve infos and test for subtitle file
-		- Remove custom regular expression from filename
-		- more options when no or many results
+		- User can choose for each field from which sites information should be
+		  fetched and in which order (if missing from 1st, choose 2nd, etc...).
+		- FolderImport changes (by BubbleGum)
+			Can add only recent items from a folder.
+			Can update path from moved files.
+			Parse filename to retrieve infos and test for subtitle file.
+			Remove custom regular expression from filename.
+			More options when no or many results.
 		
 	* Default collections changes
 		- New default collections:
 			Stamps (by Bigoud)
 			Periodicals (by yggdrasiil)
+			Mini vehicles (by jimjim92)
 		- Rank in series added to books collections
 		- Press rating added to movies collections
 
@@ -44,7 +44,7 @@
 			Manga-Sanctuary (FR) provided by Biggriffon.
 
 	* Bugs fixed
-		- Collections with invalid characters will be auto-repaired instead of
+		- Collections with invalid characters are auto-repaired instead of
 		  generating error message and being unusable.
 		- Prevent data corruption if a crash occurs while saving collection.
 		- Histories were lost when editing the collection model.
@@ -68,7 +68,7 @@
 			Bol (Books - IT)
 			Buscape (Books - PT)
 			Cinemotions (Movies - FR)
-			DicoDuNet (FR)
+			DicoDuNet (Video Games - FR)
 			Discogs (Music - EN)
 			FilmWeb (Movies - PL)
 			Fnac (Books - FR)

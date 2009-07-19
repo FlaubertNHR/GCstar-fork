@@ -1,3 +1,102 @@
+1.5.0 beta1
+
+	* Changements dans l'interface utilisateur
+		- Les éléments peuvent être groupés en mode image comme en mode
+		  détaillé.
+		- Les images sont redimensionnées si nécessaires lorsqu'elles sont
+		  affichées dans une fenêtre.
+		- Les filtres utilisateurs peuvent être ajoutés à la barre d'outils.
+		- Un clic droit sur le bouton "Télécharger" affiche un menu permettant
+		  de choisir le mode de récupération des données.
+		- La colonne utilisée pour la recherche rapide en mode détaillée est
+		  celle utilisée pour ordonner.
+		- Le fichier associé à un élément peut être une URL (http ou ftp) au
+		  lieu d'un fichier local.
+		- La boîte de recherche affiche un message quand aucun champ n'a été
+		  sélectionné pour un modèle personnalisé.
+
+	* Changement pour l'exportation, l'importation, la récupération Internet et
+	  l'extraction
+	  	- L'utilisateur peut choisir pour chaque champ de quel site
+	  	  l'information doit être récupérée et dans quel ordre. 
+		- Module d'importation depuis un répertoire modifié par BubbleGum
+			Possibilité d'ajouter seulement les éléments récents.
+			Le chemin peut être mis à jour si le fichier a été déplacé.
+			Le nom de fichier est analysé pour retrouver des informations.
+			Les fichiers sous-titres sont recherchés.
+			Des expressions régulières définies par l'utilisateur permettent
+			d'enlever des éléments des noms des fichiers.
+			Plus de possibilités quand plusieurs ou aucun résultat.
+		
+	* Changements dans les collections par défaut
+		- Nouveaux types de collections :
+			Timbres (par Bigoud).
+			Périodiques/Magazines (par yggdrasiil).
+			Véhicules Miniatures (par jimjim92).
+		- Le rang a été ajouté aux collections de livres.
+		- La note presse a été ajoutée aux collections de films.
+
+	* Nouveaux modules pour récupérer des informations depuis des sites web :
+		- Jeux vidéos:
+			Amazon (CA - EN) et NextGame (IT) écrits par TPF.
+		- Films:
+			Internet Bookshop (IT) écrit par t-storm.
+			Alpacine et CartelesMetropoliGlobal (ES) écrits par DoVerMan.
+			Kinopoisk (RU) écrit par Nazarov Pavel.
+		- Livres:
+			Saraiva (PT) écrit par nirev.
+		- Bandes dessinées:
+			Manga-Sanctuary (FR) écrit par Biggriffon.
+
+	* Corrections de problèmes
+		- Les collections contenant des caractères invalides sont
+		  automatiquement réparées au lieu d'afficher un message d'erreur et
+		  d'être inutilisables.
+		- Protections contre la corruption des données si un problème arrive
+		  au moment de la sauvegarde.
+		- Les historiques étaient perdus lors de la modification du modèle de
+		  collection.
+		- Problèmes corrigés lorsque le regroupement était utilisé et que des
+		  espaces étaient présents dans la liste.
+		- La taille par défaut de l'historique des fichiers ouverts est 5 au
+		  lieu de 1.
+		- La fenêtre de l'élément était affiché après la fermeture de l'image
+		  si affichée dans une fenêtre.
+		- Les recherches avec une comparaison numérique n'était pas bien
+		  sauvegardées.
+		- Des problèmes avec les suffixes ont été corrigés dans le module
+		  d'importation depuis un répertoire.
+		- Quand une collection est verrouillée, les éléments dans le menu
+		  contextuel d'une image sont désactivés si nécessaire.
+		- Les valeurs dans les champs d'options n'étaient pas correctement
+		  exportées avec les modèles personnels.
+		- Problème corrigé si une recherche était lancé alors que l'élément
+		  courant était modifié.
+		- Problèmes corrigés dans certains modules de recherche :
+			Tous les modules Amazon
+			Tous les modules Tvdb (Episodes de séries TV)
+			Adlibris (Livres - FI, SV)
+			Alapage (Livres - FR)
+			Alapage (Jeux vidéos - FR)
+			Allocine (Films - FR)
+			Bedetheque (Bandes dessinées - FR)
+			Bol (Livres - IT)
+			Buscape (Livres - PT)
+			Cinemotions (Films - FR)
+			DicoDuNet (Jeux vidéos - FR)
+			Discogs (Musique - EN)
+			FilmWeb (Films - PL)
+			Fnac (Livres - FR)
+			GameSpot (Jeux vidéos - EN)
+			IMDb (Films - EN)
+			ISBNdb (Livres - EN)
+			JeuxVideo.com (Jeux vidéos - FR)
+			MobyGames (Jeux vidéos - EN)
+			nooSFere (Livres - FR)
+			OFDb (Films - DE)
+
+-------------------------------------------------------------------
+
 1.4.3
 
 	* Nouvelles traductions
@@ -150,7 +249,7 @@
 		  minuscules.
 		- Meilleures performances.
 
-	* Changement dans l'interface utilisateur
+	* Changements dans l'interface utilisateur
 		- Nouvelles images par défaut quand aucun n'est indiquée.
 		- L'utilisateur peut changer l'image par défaut dans les propriétés de
 		  la collection.
