@@ -816,20 +816,14 @@ my $timeOutBetweenEnhancements = 50;
             # First search where it should be inserted
             my ($place, $itemsArrayIdx) = $self->findPlace($item);
             # Prepare the conversions displayed <-> index
-            $self->dumpDisplayed("BEFORE");
-            $self->dumpIdx("BEFORE");
             if (!$keepConversionTables)
             {
                 $self->{displayedToIdx}->{$place} = $idx;
                 $self->{idxToDisplayed}->{$idx} = $place;
             }
-            $self->dumpDisplayed("AFTER 1");
-            $self->dumpIdx("AFTER 1");
             # Then we insert it at correct position
             $self->addDisplayedItem($item, $place);
             splice @{$self->{itemsArray}}, $itemsArrayIdx, 0, $item;
-            $self->dumpDisplayed("AFTER 2");
-            $self->dumpIdx("AFTER 2");
         }
         else
         {
@@ -1047,7 +1041,6 @@ my $timeOutBetweenEnhancements = 50;
     sub shiftItems
     {
         my ($self, $place, $direction, $justFromView, $maxPlace) = @_;
-        $self->dumpCache(1000);
         my $idx = $self->{displayedToIdx}->{$place};
         my $itemLine = int $place / $self->{columns};
         my $itemCol = $place % $self->{columns};
@@ -1126,7 +1119,6 @@ my $timeOutBetweenEnhancements = 50;
         my $nbLower;
         my $currentIdx;
         my @cache;
-        $self->dumpCache(200);
         foreach my $box(@{$self->{boxes}})
         {
             # Find how many are lowers in our indexes
@@ -1142,7 +1134,6 @@ my $timeOutBetweenEnhancements = 50;
             $cache[$box->{info}->{idx}] = $self->{cache}->[$box->{info}->{idx} + $nbLower];
         }
         $self->{cache} = \@cache;
-        $self->dumpCache(300);
     }
 
     sub initConversionTables
@@ -1160,78 +1151,15 @@ my $timeOutBetweenEnhancements = 50;
         }
     }
 
-    sub dumpBoxes
-    {
-        my ($self, $i) = @_;
-        return;
-        print "\n========= Boxes $i =============\n";
-        foreach (@{$self->{boxes}})
-        {
-            print $_->{info}->{idx}, "\n";
-        }
-        print "===============================\n\n";
-    }
-    
-    sub dumpCache
-    {
-        my ($self, $i) = @_;
-        return;
-        return if $i <1000;
-        #return if $self->{header}->get_label !~ /Kung/;
-        my $k = 0;
-        print "\n========= Cache $i for ",$self->{refGroup},"=============\n";
-        foreach (@{$self->{cache}})
-        {
-            print "$k : $_\n";
-            $k++;
-        }
-        print "===============================\n\n";
-    }
-    
-    sub dumpDisplayed
-    {
-        my ($self, $i) = @_;
-        return;
-        return if $i < 1000;
-        use Data::Dumper;
-        print "\n======= Displayed $i for ",$self->{regGroup}," ===========\n";
-        print Dumper($self->{displayedToIdx}), "\n";
-        print "===============================\n\n";
-    }
-    
-    sub dumpFilter
-    {
-        my ($self, $i) = @_;
-        return;
-        use Data::Dumper;
-        print "\n======= Filter $i for ",$self->{header}->get_label," ===========\n";
-        print Dumper($self->{displayed}), "\n";
-        print "===============================\n\n";
-    }
-    
-    sub dumpIdx
-    {
-        my ($self, $i) = @_;
-        return;
-        #return if $i < 999;
-        use Data::Dumper;
-        print "\n======= Idx $i for ",$self->{header}->get_label," ===========\n";
-        print Dumper($self->{idxToDisplayed}), "\n";
-        print "===============================\n\n";
-    }
-    
     sub removeItem
     {
         my ($self, $idx, $justFromView) = @_;
-        $self->dumpDisplayed(0);
-        $self->dumpIdx(0);
         $self->{count}--;
         $self->{displayedNumber}--;
         $self->{header}->hide if $self->{displayedNumber} <= 0;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my $itemLine = int $displayed / $self->{columns};
         #my $itemCol = $displayed % $self->{columns};
-        $self->dumpCache(110);
         $self->{rowContainers}->[$itemLine]->remove(
             $self->{cache}->[$idx]->{eventBox}
         );
@@ -1242,11 +1170,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->{cache}->[$idx]->{eventBox}->destroy;
         $self->{cache}->[$idx]->{eventBox} = 0;
 
-        $self->dumpCache(2000);
-        
         splice @{$self->{cache}}, $idx, 1 if !$justFromView;
-        $self->dumpCache(101);
-
         splice @{$self->{boxes}}, $self->{idxToDisplayed}->{$idx}, 1;
 
         if ($justFromView)
@@ -1257,9 +1181,7 @@ my $timeOutBetweenEnhancements = 50;
         {
             $self->shiftItems($displayed, -1);
         }
-        $self->dumpDisplayed(1000);
         $self->initConversionTables;
-        $self->dumpDisplayed(2);
 
         splice @{$self->{itemsArray}}, $itemsArrayIdx, 1;
         my $next = $self->{displayedToIdx}->{$displayed};
@@ -1279,9 +1201,6 @@ my $timeOutBetweenEnhancements = 50;
         $self->{idxToDisplayed}->{$v} = $k while (($k,$v) = each %{$self->{displayedToIdx}});
 
         $self->{number}--;
-        $self->dumpDisplayed(1000);
-        $self->dumpIdx(5);
-        $self->dumpFilter(5);
         return $next;
     }
 
@@ -2316,17 +2235,14 @@ my $timeOutBetweenEnhancements = 50;
             foreach my $idx(@indexes)
             {
                 my $nbRemoved = 0;
-                $list->dumpIdx(100);
                 if (exists $list->{idxToDisplayed}->{$idx - $nbRemoved})
                 {
                     $list->removeItem($idx - $nbRemoved);
                     push @listWhereAlreadyRemoved,  0 + $list;
                     $nbRemoved++;
                 }
-                $list->dumpCache(120);
                 #splice @{$list->{cache}}, $idx - $nbRemoved, 1;
                 delete $self->{displayed}->{$idx};
-                $list->dumpCache(130);
             }
         }
         # Adjust the total number of items according to what we removed
