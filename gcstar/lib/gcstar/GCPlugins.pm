@@ -762,6 +762,10 @@ sub loadAllPlugins
             $self->set_modal(1);
             $self->set_position('center');
             $self->set_default_size(1,500);
+            my $layoutHbox = new Gtk2::HBox(0,0);
+            $self->{layoutVBox} = new Gtk2::VBox(0,0);
+            $self->vbox->pack_start($layoutHbox, 1,1,0);
+            $layoutHbox->pack_start($self->{layoutVBox},0,0,$GCUtils::margin);
     
             $self->{table} = new Gtk2::Table(1, 3, 0);
             $self->{table}->set_row_spacings($GCUtils::halfMargin);
@@ -774,9 +778,9 @@ sub loadAllPlugins
             $self->{scrollPanelList}->add_with_viewport($self->{table});
     
             $self->{descriptionLabel}=new GCLabel($parent->{lang}->{OptionsPluginsMultiPerFieldDesc});
-            $self->vbox->pack_start($self->{descriptionLabel},0,0,$GCUtils::margin);
+            $self->{layoutVBox}->pack_start($self->{descriptionLabel},0,0,$GCUtils::margin);
     
-            $self->vbox->pack_start($self->{scrollPanelList},1,1,$GCUtils::margin);
+            $self->{layoutVBox}->pack_start($self->{scrollPanelList},1,1,$GCUtils::margin);
     
             $self->setModel($model);
             
@@ -905,7 +909,7 @@ sub loadAllPlugins
             });
             $self->{bottomline}->pack_end($self->{bottomline}->{addToAll},0,0,0);
             
-            $self->vbox->pack_start($self->{bottomline},0,0,$GCUtils::margin);
+            $self->{layoutVBox}->pack_start($self->{bottomline},0,0,$GCUtils::margin);
          }
 
 
