@@ -1,5 +1,5 @@
 {
-    package GCLang::EN::GCModels::GCperiodicals;
+    package GCLang::SV::GCModels::GCperiodicals;
 
     use utf8;
 ###################################################

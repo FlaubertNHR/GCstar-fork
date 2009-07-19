@@ -1,5 +1,5 @@
 {
-    package GCLang::EN::GCModels::GCstamps;
+    package GCLang::SV::GCModels::GCstamps;
 
     use utf8;
 ###################################################
@@ -139,7 +139,7 @@
 
         CoarsedPerforation => 'Ojämn tandning',
         CombPerforation => 'Bruten tandning',
-        CompundPerforation => 'Sammansatt tandning',
+        CompoundPerforation => 'Sammansatt tandning',
         DamagedPerforation => 'Skadad tandning',
         DoublePerforation => 'Dubbeltandning',
         HarrowPerforation => 'Harvig tandning',
