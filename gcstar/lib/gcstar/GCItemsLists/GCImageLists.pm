@@ -2194,13 +2194,20 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
         my $list;
-        if (($idx == -1) || (!defined $idx))
+        if ($self->{groupItems})
         {
-            $list = $self->{lists}->{$self->{orderedLists}->[0]};
+            if (($idx == -1) || (!defined $idx))
+            {
+                $list = $self->{lists}->{$self->{orderedLists}->[0]};
+            }
+            else
+            {
+                $list = $self->{idxToList}->{$idx};
+            }
         }
         else
         {
-            $list = $self->{idxToList}->{$idx};
+            $list = $self->{currentList};
         }
         $list->select($idx, $init, $keepPrevious)
             if $list;
