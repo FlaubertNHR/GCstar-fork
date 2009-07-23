@@ -344,7 +344,9 @@ use Gtk2;
         for (my $pass = 1; $pass <= $plugin->getNumberPasses; $pass++)
         {
             # Force values of query and search field if they are incompatible with current plugin
-            my $compatible = grep /^$searchField$/, @{$plugin->getSearchFieldsArray};
+            my $compatible = 1;
+            $compatible = grep /^$searchField$/, @{$plugin->getSearchFieldsArray}
+                if $searchField;
             if (!$compatible)
             {
                 # If it is not, we use the 1st compatible one
