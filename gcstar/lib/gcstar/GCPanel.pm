@@ -1208,8 +1208,11 @@ use strict;
         $locked = 1 if $self->{parent}->{items}->getLock;
         return if $self->{locked} == $locked;
         $self->{locked} = $locked;
+        my $info;
         foreach (@{$self->{parent}->{model}->{fieldsNames}})
         {
+            $info = $self->{model}->{fieldsInfo}->{$_};
+            next if $info->{type} eq 'button';
             $self->{$_}->lock($locked) if ($self->{$_});
         }
 
