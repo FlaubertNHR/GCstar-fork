@@ -1605,8 +1605,8 @@ my $timeOutBetweenEnhancements = 50;
             $self->setSortButton;
         });
         
-        $self->setGroupingInformation;
         $self->initStyle;
+        $self->setGroupingInformation;
         $self->{empty} = 1;
         $self->{orderedLists} = [];
         $self->{displayed} = {};
@@ -1877,6 +1877,11 @@ my $timeOutBetweenEnhancements = 50;
 
         $self->{collectionField} = $self->{preferences}->groupBy;
         $self->{groupItems} = ($self->{collectionField} ne '');
+        if (!$self->{groupItems})
+        {
+            $self->addGroup($defaultGroup, uc $defaultGroup, 1)
+                if !$self->{currentList};
+        }
     }
 
     sub getGroups
@@ -2013,7 +2018,7 @@ my $timeOutBetweenEnhancements = 50;
         push @{$self->{orderedLists}}, $refGroup
             if ($refGroup ne $defaultGroup);
             
-        if ($immediate)
+        if ($immediate && $self->{groupItems})
         {
             my $place = $self->sortAndFind($refGroup);
             $self->{mainList}->reorder_child($listBox, $place);
@@ -2024,6 +2029,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->{lists}->{$refGroup} = $list;
         $self->{listBoxes}->{$refGroup} = $listBox;
         $self->{currentList} = $list if ! $self->{currentList};
+        $list->done(undef, 1) if $immediate;
         return $list;
     }
 
@@ -2044,8 +2050,7 @@ my $timeOutBetweenEnhancements = 50;
             my $refGroup = uc($group);
             if (! exists $self->{lists}->{$refGroup})
             {
-                my $list = $self->addGroup($group, $refGroup, $immediate);
-                $list->done(undef, 1) if $immediate;
+                $self->addGroup($group, $refGroup, $immediate);
             }
             $self->{currentList} = $self->{lists}->{$refGroup} if $immediate;
             $self->{lists}->{$refGroup}->addItem($info, $immediate, $self->{count}, 0);
@@ -2369,7 +2374,6 @@ my $timeOutBetweenEnhancements = 50;
                 if (! exists $self->{lists}->{$refGroup})
                 {
                     my $list = $self->addGroup($ng, $refGroup, 1);
-                    $list->done(undef, 1)
                 }
                 
                 # 2nd parameter means it should be added immediately
