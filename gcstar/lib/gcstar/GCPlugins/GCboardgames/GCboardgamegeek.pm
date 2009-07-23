@@ -45,189 +45,91 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         
         if ($self->{parsingList})
         {
-            if (($tagname eq "h1") && ($attr->{class} eq "geekitem"))
+          
+            if ($tagname eq "boardgame")
             {
-                $self->{parsingEnded} = 1;
-                $self->{itemIdx} = 0;
-                $self->{itemsList}[0]->{url} = $self->{loadedUrl};
+                my $url = $attr->{objectid};
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.boardgamegeek.com/xmlapi/game/".$url;
+                $self->{isInsideResult} = 1;
             }
-            if ($tagname eq "table")
+            if (($tagname eq "name") && ($self->{isInsideResult}))
             {
-                if ($attr->{class} eq "collection_table")
-                {        
-                    $self->{isInsideResultsTable} = 1;
-	        }                
-            }
-            
-            if (($tagname eq "td") && ($self->{isInsideResultsTable}))
-            {
-                if ($attr->{class} =~ /collection_objectname/)
-                {        
-                    $self->{isInsideResult} = 1;
-	        }                
-            }
-
-            if (($tagname eq "a") && ($self->{isInsideResult}))
-            {
-                if ($attr->{href} =~ /^\/boardgame\//)
+                if ($attr->{primary} eq "true")
                 {
-                    my $url = $attr->{href};
                     $self->{isBoardgame} = 1;
-                    $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
-                    $self->{temporaryName} = "";
-                    $self->{ignoreAltTitle} = 0;
                 }
             }
-
-            if (($tagname eq "span") && ($self->{isInsideResult}))
+            if (($tagname eq "yearpublished") && ($self->{isInsideResult}))
             {
-                if ($attr->{class} =~ /smallerfont dull/)
-                {
-                    $self->{isInsideRelease} = 1;
-                }
+                $self->{isInsideRelease} = 1;
             }
         }
         else
         {
-            if (($tagname eq "h1") && ($attr->{class} eq "geekitem"))
+            if ($tagname eq "boardgame")
+            {
+                $self->{curInfo}->{web} = "http://boardgamegeek.com/boardgame/".$attr->{objectid};
+            }
+            elsif (($tagname eq "name") && ($attr->{primary} eq "true"))
             {
                 $self->{insideName} = 1;
             }
-            elsif (($tagname eq "span") && ($attr->{id} eq "edityear")) 
+            elsif ($tagname eq "yearpublished")
             {
 		$self->{insideYear} = 1;
             } 
-            elsif (($tagname eq "div") && ($attr->{id} =~ m/results_players_thing/)) 
+            elsif ($tagname eq "minplayers") 
             {
-		$self->{insidePlayers} = 1;
+		$self->{insideMinPlayers} = 1;
             }
-            elsif (($tagname eq "div") && ($attr->{id} =~ m/results_boardgamedesigner_thing/)) 
+            elsif ($tagname eq "maxplayers") 
             {
-		$self->{insideDesigners} = 1;           
+		$self->{insideMaxPlayers} = 1;
             }
-            elsif (($tagname eq "a") && ($attr->{href} =~ /^\/boardgamedesigner\//) && ($self->{insideDesigners})) 
+            elsif ($tagname eq "boardgamedesigner") 
             {
 		$self->{insideDesigner} = 1;           
             }
-            elsif (($tagname eq "div") && ($attr->{id} =~ m/results_boardgamepublisher_thing/)) 
-            {
-		$self->{insidePublishers} = 1;           
-            }
-            elsif (($tagname eq "a") && ($attr->{href} =~ /^\/boardgamepublisher\//) && ($self->{insidePublishers})) 
-            {
-		$self->{insidePublisher} = 1;           
-            }
-            elsif (($tagname eq "div") && ($attr->{id} =~ m/results_boardgameartist_thing/)) 
-            {
-		$self->{insideArtists} = 1;           
-            }
-            elsif (($tagname eq "a") && ($attr->{href} =~ /^\/boardgameartist\//) && ($self->{insideArtists})) 
+            elsif ($tagname eq "boardgameartist") 
             {
 		$self->{insideArtist} = 1;           
             }
-            elsif (($tagname eq "div") && ($attr->{id} =~ m/results_playingtime_thing/)) 
+            elsif ($tagname eq "boardgamepublisher") 
+            {
+		$self->{insidePublisher} = 1;           
+            }
+            elsif ($tagname eq "boardgamecategory") 
+            {                 
+		$self->{insideCategory} = 1;
+            }
+            elsif ($tagname eq "boardgamemechanic") 
+            {                 
+		$self->{insideMechanic} = 1;
+            }
+            elsif ($tagname eq "boardgameexpansion")
+            {
+		$self->{insideExpansion} = 1;
+            }
+            elsif ($tagname eq "playingtime")
             {
 		$self->{insidePlayingTime} = 1;
             }
-            elsif (($tagname eq "div") && ($attr->{id} =~ m/results_minage_thing/)) 
+            elsif ($tagname eq "age")
             {
-		$self->{insideAges} = 1;
+		$self->{insideAge} = 1;
             }
-            elsif (($tagname eq "div") && ($attr->{id} =~ m/results_boardgamecategory_thing/)) 
-            {                 
-		$self->{insideCategories} = 1;
-            }
-            elsif (($tagname eq "div") && ($attr->{id} =~ m/results_boardgamemechanic_thing/)) 
-            {
-		$self->{insideMechanics} = 1;
-            }
-            elsif (($tagname eq "div") && ($attr->{id} =~ m/results_expansions_thing/)) 
-            {
-		$self->{insideExpansions} = 1;
-            }
-            elsif (($tagname eq "div") && ($attr->{id} eq "module_4")) 
-            {
-		$self->{insideInfo} = 1;
-            }  
-            elsif (($tagname eq "div") && ($attr->{id} eq "module_10")) 
-            {
-		$self->{insideImages} = 1;
-            }      
             elsif (($tagname eq "div") && ($attr->{id} eq "module_5")) 
             {
 		$self->{insideDescription} = 1;
             }              
-            elsif ($tagname eq "img")
+            elsif ($tagname eq "image")
             {
-                if ($self->{insideImages})
-                {
-                    if (! $self->{curInfo}->{photo1} )
-                    {
-                        $self->{tempPic} = $attr->{src};
-                        $self->{tempPic} =~ s/_mt/_md/;
-                        $self->{curInfo}->{photo1} = $self->{tempPic}
-                    }
-                    elsif (! $self->{curInfo}->{photo2} )
-                    {
-                        $self->{tempPic} = $attr->{src};
-                        $self->{tempPic} =~ s/_mt/_md/;
-                        $self->{curInfo}->{photo2} = $self->{tempPic}
-                    }
-                    elsif (! $self->{curInfo}->{photo3} )
-                    {
-                        $self->{tempPic} = $attr->{src};
-                        $self->{tempPic} =~ s/_mt/_md/;
-                        $self->{curInfo}->{photo3} = $self->{tempPic}
-                    }
-                    elsif (! $self->{curInfo}->{photo4} )
-                    {
-                        $self->{tempPic} = $attr->{src};
-                        $self->{tempPic} =~ s/_mt/_md/;
-                        $self->{curInfo}->{photo4} = $self->{tempPic}
-                    }
-                }
-                elsif ($self->{insideInfo})
-                {
-	            $self->{tempPic} = $attr->{src};
-                    $self->{tempPic} =~ s/_t/_md/;
-                    $self->{curInfo}->{boxpic} = $self->{tempPic} if ! $self->{curInfo}->{boxpic};
-                    $self->{insideInfo} = 0;
-                }
+		$self->{insideImage} = 1;
             }
-            elsif ($tagname eq "a")
+            elsif ($tagname eq "description")
             {
-                $self->{currentHref} = $attr->{href};
-
-                if ($self->{insideCategories})
-                {
-                    $self->{insideCategory} = 1; 
-                }
-                elsif ($self->{insideMechanics})
-                {
-                    $self->{insideMechanic} = 1;
-                }
-                elsif ($self->{insideExpandsList})
-                {
-                    $self->{insideExpands} = 1;
-                }
-                elsif ($self->{insideExpansions})
-                {
-                    $self->{insideExpansion} = 1;
-                }
-            }
-            if ($self->{insideDescription})
-            {
-                if ($tagname eq "br")
-                {
-                    # neatens up the description a little by starting new line on br tags
-                    $self->{curInfo}->{description} .= "\n";
-                }
-                elsif ($tagname eq "li")
-                {
-                    # basic formatting of lists
-                    $self->{curInfo}->{description} .= " - ";
-                }
+		$self->{insideDescription} = 1;
             }
         }
     }
@@ -237,85 +139,30 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         my ($self, $tagname) = @_;	
         $self->{inside}->{$tagname}--;
 
-	if (($self->{isInsideResult}) && ($tagname eq "td"))
+	if (($self->{isInsideResult}) && ($tagname eq "boardgame"))
         {
             $self->{isInsideResult} = 0;
         }
 
-
-
-	if (($self->{isBoardgame}) && ($tagname eq "a"))
-        {
-            $self->{itemsList}[$self->{itemIdx}]->{name} = $self->{temporaryName};
-            $self->{isBoardgame} = 0;
-        }
-        if (($tagname eq "td") && ($self->{insideDesigners})) 
+        if ($tagname eq "boardgame")
         {
             $self->{curInfo}->{designedby} =~ s/(, )$//;
-	    $self->{insideDesigners} = 0;
-        }
-        if (($tagname eq "td") && ($self->{insidePublishers})) 
-        {
-            $self->{curInfo}->{publishedby} =~ s/(, )$//;
-	    $self->{insidePublishers} = 0;
-        }
-        if (($tagname eq "td") && ($self->{insideArtists})) 
-        {
             $self->{curInfo}->{illustratedby} =~ s/(, )$//;
-	    $self->{insideArtists} = 0;
-        }
-
-
-        if ($tagname eq "tr")
-        {
-            $self->{insideCategories} = 0;
-            $self->{insideMechanics} = 0;
-            $self->{insideExpansions} = 0;
-        }
-        if ($tagname eq "ul")
-        {
-            $self->{insideExpandsList} = 0;
-        }
-        if ($tagname eq "div")
-        {
-            $self->{insideDescription} = 0;
-            # remove spaces from start and end of description
-            $self->{curInfo}->{description} =~ s/^\s+//;
-            $self->{curInfo}->{description} =~ s/\s+$//;
-        }
-        if ($self->{insideDescription})
-        {
-            if (($tagname eq "p") || ($tagname eq "h1") || ($tagname eq "h2") || ($tagname eq "h3") || ($tagname eq "h4")) 
-            {
-                # neatens up the description a little by placing blank lines between paragraphs
-                $self->{curInfo}->{description} .= "\n\n";
-            }
-            elsif ($tagname eq "li")
-            {
-                # put new line at end of li elements
-                $self->{curInfo}->{description} .= "\n";      
-            }
-            elsif (($tagname eq "ul") || ($tagname eq "ol"))
-            {
-                # put blank line after ul, ol elements
-                $self->{curInfo}->{description} .= "\n";      
-            }
+            $self->{curInfo}->{publishedby} =~ s/(, )$//;
+            $self->{curInfo}->{categories} =~ s/(, )$//;
+            $self->{curInfo}->{mechanics} =~ s/(, )$//;
+            $self->{curInfo}->{expandedby} =~ s/(, )$//;
         }
     }
 
     sub text
     {
         my ($self, $origtext) = @_;
-
-        return if ((length($origtext) < 2) && ($origtext ne " ") && (! $self->{insideDescription}));
         
         $origtext =~ s/&#34;/"/g;
         $origtext =~ s/&#179;/3/g;
         $origtext =~ s/&#[0-9]*;//g;
         $origtext =~ s/\n//g;
-        $origtext =~ s/^\s{2,//;
-
-
 
         return if ($self->{parsingEnded});
         
@@ -323,26 +170,17 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         {
             if ($self->{isBoardgame})
             {
-	        $self->{temporaryName} .= $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
+                $self->{isBoardgame} = 0;
             }
             if ($self->{isInsideRelease})
             {
-                if ($origtext =~ /\(([0-9]{4,4})\)$/ )
-                {
-                    $self->{itemsList}[$self->{itemIdx}]->{released} = $1;
-                }
+                $self->{itemsList}[$self->{itemIdx}]->{released} = $origtext;
                 $self->{isInsideRelease} = 0;
             }
         }
         else
         {
-
-            if ((($origtext =~ /^Expands/) && ($self->{inside}->{strong})) && ($self->{insideDescription}))
-            {
-		$self->{insideExpandsList} = 1;
-            }
-
-            
             if ($self->{insideName})
             {
                 $self->{curInfo}->{name} = $origtext;
@@ -354,40 +192,40 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                 $self->{curInfo}->{released} =~ s/([^0-9])//g;
                 $self->{insideYear} = 0;
             }
+            elsif ($self->{insideAge})
+            {
+                $self->{curInfo}->{suggestedage} = $origtext;
+                $self->{insideAge} = 0;
+            }
             elsif ($self->{insideDesigner})
             {
                 $self->{curInfo}->{designedby} .= $origtext.', ';
                 $self->{insideDesigner} = 0;
             } 
-            elsif ($self->{insidePublisher})
-            {
-                $self->{curInfo}->{publishedby} .= $origtext.', ';
-                $self->{insidePublisher} = 0;
-            }
             elsif ($self->{insideArtist})
             {
                 $self->{curInfo}->{illustratedby} .= $origtext.', ';
                 $self->{insideArtist} = 0;
             }
-            elsif ($self->{insidePlayers})
+            elsif ($self->{insidePublisher})
             {
-                $self->{curInfo}->{players} = $origtext;
-                $self->{curInfo}->{players} =~ s/\s//g;
-                $self->{insidePlayers} = 0;
+                $self->{curInfo}->{publishedby} .= $origtext.', ';
+                $self->{insidePublisher} = 0;
+            }
+            elsif ($self->{insideMinPlayers})
+            {
+                $self->{minPlayers} = $origtext;
+                $self->{insideMinPlayers} = 0;
+            }
+            elsif ($self->{insideMaxPlayers})
+            {
+                $self->{curInfo}->{players} = $self->{minPlayers}."-".$origtext;
+                $self->{insideMaxPlayers} = 0;
             }
             elsif ($self->{insidePlayingTime})
             {
                 $self->{curInfo}->{playingtime} = $origtext;
-                $self->{curInfo}->{playingtime} =~ s/\s*$//;
-                $self->{curInfo}->{playingtime} =~ s/^\s*//;
                 $self->{insidePlayingTime} = 0;
-            }
-            elsif ($self->{insideAges})
-            {
-                $self->{curInfo}->{suggestedage} = $origtext;
-                $self->{curInfo}->{suggestedage} =~ s/\s*$//;
-                $self->{curInfo}->{suggestedage} =~ s/^\s*//;
-                $self->{insideAges} = 0;
             }
             elsif ($self->{insideCategory})
             {
@@ -399,22 +237,20 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                 $self->{curInfo}->{mechanics} .= $self->capWord($origtext).',';
                 $self->{insideMechanic} = 0;
             }
-            elsif ($self->{insideExpands})
-            {
-                $self->{curInfo}->{expansionfor} = $origtext;
-                $self->{insideExpands} = 0;
-            }
             elsif ($self->{insideExpansion})
             {
-                $self->{tempExpansionName} = $origtext;
-                $self->{tempExpansionName} =~ s/\s*$//;
-                $self->{tempExpansionName} =~ s/^\s*//;
-                $self->{curInfo}->{expandedby} .= $self->capWord($self->{tempExpansionName}).',';
+                $self->{curInfo}->{expandedby} .= $origtext.',';
                 $self->{insideExpansion} = 0;
             }
-            if ($self->{insideDescription})
+            elsif ($self->{insideImage})
             {
-                $self->{curInfo}->{description} .= $origtext;
+                $self->{curInfo}->{boxpic} .= $origtext;
+                $self->{insideImage} = 0;
+            }
+            elsif ($self->{insideDescription})
+            {
+                $self->{curInfo}->{description} = $origtext;
+                $self->{insideDescription} = 0;
             }
         }
     }
@@ -456,7 +292,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
-		return "http://www.boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=$word&B1=Go";
+		return "http://www.boardgamegeek.com/xmlapi/search?search=$word";
     }
     
     sub getItemUrl
