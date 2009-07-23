@@ -1813,7 +1813,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         $self->{parent} = $parent;
 
         $self->{lang} = $parent->{lang};
-        
+        $self->set_default_size(-1,480);
         return $self;
     }
     
@@ -1912,7 +1912,12 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
             $frame->set_label_align(1.0, 0.0);
             my $vbox = new Gtk2::VBox(0,0);
             $self->initBox($vbox, $_->{items});
-            $frame->add($vbox);
+            my $scroll = new Gtk2::ScrolledWindow;
+            $scroll->set_policy ('automatic', 'automatic');
+            $frame->add($scroll);
+            $scroll->add_with_viewport($vbox);
+            $scroll->set_shadow_type('none');
+            $scroll->child->set_shadow_type('none');
             $self->{tabs}->append_page($frame, $_->{title});
         }
 		
