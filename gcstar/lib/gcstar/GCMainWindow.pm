@@ -3282,7 +3282,7 @@ use Gtk2;
 
         $self->{pane}->set_position($self->{options}->split);
 
-        $self->{mainVbox}->pack_start($self->{menubar}, 0, 0, 1);
+        $self->{mainVbox}->pack_start($self->{menubar}, 0, 0, 0);
         $self->{mainHbox}->pack_start($self->{pane},1,1,0);
         $self->{mainVbox}->pack_start($self->{mainHbox}, 1, 1, 0);
 
