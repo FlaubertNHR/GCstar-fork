@@ -24,11 +24,11 @@ name="GCperiodicals">
 		</fields>
 
 		<overlay>
-            <image>cd.png</image>
-			<paddingLeft>44</paddingLeft>
-			<paddingRight>13</paddingRight>
-			<paddingTop>15</paddingTop>
-			<paddingBottom>4</paddingBottom>
+                        <image>subtle.png</image>
+			<paddingLeft>12</paddingLeft>
+			<paddingRight>11</paddingRight>
+			<paddingTop>12</paddingTop>
+			<paddingBottom>0</paddingBottom>
 		</overlay>
 	</options>
 
