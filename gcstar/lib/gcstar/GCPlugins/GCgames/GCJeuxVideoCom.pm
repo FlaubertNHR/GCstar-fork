@@ -172,7 +172,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                         $self->{NbrImage} = 0;
                     }
                 }
-                elsif (($attr->{href} =~ m|/etajvhtm/|) && ! ($self->{urlTips}))
+                elsif (($attr->{href} =~ m^/(etajvhtm|cheats)/^) && ! ($self->{urlTips}))
                 {
                     $self->{urlTips} = $attr->{href};
                 }
@@ -287,6 +287,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getTipsUrl
     {
         my $self = shift;
+        print "RETURNING ",$self->{urlTips},"\n";
         return $self->{urlTips};
         #my $html = $self->loadPage($self->{urlTips}, 0, 1);
         #$html =~ m|<div id="col1">(.*?)<div id="barre_outils">|ms;
