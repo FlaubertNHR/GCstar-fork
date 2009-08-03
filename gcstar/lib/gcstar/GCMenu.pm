@@ -1186,7 +1186,7 @@ use strict;
                         $self->{parent}->setGrouping($field);
                     });
                     my $groupVBox = new Gtk2::VBox(0,0);
-                    $groupVBox->set_border_width($GCUtils::halfMargin);
+                    $groupVBox->set_border_width(0);
                     $groupVBox->pack_start($self->{controls}->{groupOption}, 1, 0, 0);
                     $self->{parent}->{tooltips}->set_tip($self->{controls}->{groupOption}, $self->{lang}->{ToolbarGroupByTooltip}, '');
                     my $groupBox = new Gtk2::HBox(0,0);
