@@ -1315,7 +1315,7 @@ use strict;
 
         my $logoPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{parent}->{logosDir}.'/button.png');
         my ($width, $height) = Gtk2::IconSize->lookup($self->get_icon_size);
-        $logoPixbuf = GCUtils::scaleMaxPixbuf($logoPixbuf, $width * 1.7, $height * 1.7);
+        $logoPixbuf = GCUtils::scaleMaxPixbuf($logoPixbuf, $width, $height);
         
         my $logo = Gtk2::Image->new_from_pixbuf($logoPixbuf);
         my $logoButton = new Gtk2::Button;
