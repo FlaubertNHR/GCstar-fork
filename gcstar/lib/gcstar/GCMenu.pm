@@ -1162,6 +1162,14 @@ use strict;
             if (/^gtk-/)
             {
                 $self->{controls}->{$_} = Gtk2::ToolButton->new_from_stock($_);
+                
+                # Set the important property on the add and save buttons
+                # (shows text in toolbar, depending on gtk settings)
+                if (/add|save/)
+                {
+                    $self->{controls}->{$_}->set_is_important(1);
+                }
+
                 $self->{controls}->{$_}->signal_connect('clicked' => $self->{stockIdToWidget}->{$_}->{callback});
                 $self->{parent}->{tooltips}->set_tip($self->{controls}->{$_}, $self->{stockIdToWidget}->{$_}->{tooltip}, '')
                     if $self->{stockIdToWidget}->{$_}->{tooltip};
