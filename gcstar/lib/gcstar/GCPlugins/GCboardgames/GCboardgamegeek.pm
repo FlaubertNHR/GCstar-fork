@@ -55,10 +55,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             }
             if (($tagname eq "name") && ($self->{isInsideResult}))
             {
-                if ($attr->{primary} eq "true")
-                {
-                    $self->{isBoardgame} = 1;
-                }
+                $self->{isBoardgame} = 1;
             }
             if (($tagname eq "yearpublished") && ($self->{isInsideResult}))
             {
