@@ -4,6 +4,7 @@
 		- When too many fields are shown in the dialog box to select which of
 		  them should be displayed, scrollbars are used.
 	* Bugs fixed
+		- Preview when fetching information was broken.
 		- Button to open the web page associated to an item was disabled when
 		  locking a collection.
 		- It was not possible to modify the title to search for on websites.
