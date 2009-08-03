@@ -245,8 +245,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getItemUrl
     {
         my ($self, $url) = @_;
-		
+		utf8::decode ($url);
         return 'http://www.ofdb.de/' . $url;
+    }
+
+    sub getCharset
+    {
+        my $self = shift;
+    
+        return "UTF-8";
     }
 
     sub getName
