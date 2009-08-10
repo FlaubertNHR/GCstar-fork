@@ -1743,6 +1743,17 @@ BEGIN {
         $self->{histories} = [\@histories];
 
         $self->{box} = new Gtk2::VBox(0,0);
+
+        # If list belongs to an expander, set box size to a reasonable size
+        $self->{box}->{signalHandler} = $self->{box}->signal_connect('size-allocate' => sub {
+            if ($self->{realParent}->isa('GCExpander'))
+            {
+                my $width = $self->allocation->width - ( 2 * $GCUtils::margin) ;
+                $self->{box}->set_size_request(($width >= -1) ? $width : -1 , -1);
+                return 0;
+            }
+        });
+
         $self->{list} = new Gtk2::SimpleList(@listColumns);
         for $i (0..($number - 1))
         {
