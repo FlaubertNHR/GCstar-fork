@@ -2045,7 +2045,8 @@ use Gtk2;
             }
             else
             {
-                push @$groups, {id => 'User', label => 'PanelUser',
+                push @$groups, {id => $self->{parent}->{lang}->{PanelUser},
+                                label => 'PanelUser',
                                 displayed => $self->{parent}->{lang}->{PanelUser}};
             }
         }
@@ -2053,7 +2054,7 @@ use Gtk2;
         foreach (@{$self->{fields}})
         {
             $_->{group} = $defaultGroup if ! $_->{group};
-        }        
+        }
         return $groups;
     }
 
