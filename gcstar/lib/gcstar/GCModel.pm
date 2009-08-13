@@ -577,7 +577,12 @@ our $linkNameSeparator = '##';
         return if ! scalar @{$model->{fieldsNames}};
 
         # Groups part
-        push @{$self->{groups}}, @{$model->{groups}};
+        my %groups = map { $_->{id} => 1 } @{$self->{groups}};
+        foreach (@{$model->{groups}})
+        {
+            push @{$self->{groups}}, $_
+                if !exists $groups{$_->{id}};
+        }
 
         # initFields part
         foreach(@{$model->{fieldsNames}})
@@ -2040,7 +2045,7 @@ use Gtk2;
         {
             if ($self->{personal})
             {
-                push @$groups, {id => 'Main', label => 'OptionsMain',
+                push @$groups, {id => $self->{parent}->{lang}->{OptionsMain}, label => 'OptionsMain',
                                 displayed => $self->{parent}->{lang}->{OptionsMain}};
             }
             else
