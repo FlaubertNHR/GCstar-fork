@@ -8,6 +8,9 @@
 		- Button to open the web page associated to an item was disabled when
 		  locking a collection.
 		- It was not possible to modify the title to search for on websites.
+		- Some collections may not be opened if custom fields were added.
+		- The groups of fields were shown more than once in some places when
+		  adding custom fields.
 		- Many bugs fixed for image mode.
 
 -------------------------------------------------------------------
