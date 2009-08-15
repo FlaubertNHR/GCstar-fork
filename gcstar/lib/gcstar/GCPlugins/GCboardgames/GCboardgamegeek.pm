@@ -289,6 +289,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
+                $word =~ s/the//g;
 		return "http://www.boardgamegeek.com/xmlapi/search?search=$word";
     }
     
