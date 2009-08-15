@@ -180,7 +180,18 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         {
             if ($self->{insideName})
             {
-                $self->{curInfo}->{name} = $origtext;
+                if ($origtext ne $self->{itemsList}[$self->{wantedIdx}]->{name})
+                {
+                    # Name returned by boardgamegeek is different to the one the user selected
+                    # this means they choose an translated name, so use the name they choose
+                    # as the default, and put boardgamegeek's name in as the original (untranslated) name of the game
+                    $self->{curInfo}->{name} = $self->{itemsList}[$self->{wantedIdx}]->{name};   
+                    $self->{curInfo}->{original} = $origtext;
+                }
+                else
+                {
+                    $self->{curInfo}->{name} = $origtext;
+                }
                 $self->{insideName} = 0;
             }
             elsif ($self->{insideYear})
