@@ -115,11 +115,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             elsif ($tagname eq "age")
             {
 		$self->{insideAge} = 1;
-            }
-            elsif (($tagname eq "div") && ($attr->{id} eq "module_5")) 
-            {
-		$self->{insideDescription} = 1;
-            }              
+            }          
             elsif ($tagname eq "image")
             {
 		$self->{insideImage} = 1;
@@ -320,6 +316,11 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     sub getAuthor
     {
         return 'Zombiepig';
+    }
+
+    sub isPreferred
+    {
+        return 1;
     }
     
     sub getLang
