@@ -296,7 +296,10 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
-                $word =~ s/the//g;
+                # Quick and dirty fixes because the bgg api struggles with some words.
+                $word =~ s/the\+/\+/ig;
+                $word =~ s/\+and+/\+/g;
+                $word =~ s/\+of\+/\+/g;
 		return "http://www.boardgamegeek.com/xmlapi/search?search=$word";
     }
     
