@@ -210,8 +210,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideDirector})
             {
-                $self->{curInfo}->{director} = $origtext;
-                $self->{insideDirector} = 0;
+                if ($origtext)
+                {
+                    $origtext =~ s/^\s*//;
+                    $self->{curInfo}->{director} = $origtext;
+                    $self->{insideDirector} = 0;
+                }
             }
             elsif ($self->{insideSynopsis})
             {
@@ -276,7 +280,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{inside}->{h5})
             {
-                $self->{insideDirector} = 1 if $origtext =~ m/(Directed by|Director)/;
+                $self->{insideDirector} = 1 if ($origtext =~ m/(Directed by|Director)/) && ! $self->{curInfo}->{director};
                 $self->{insideSynopsis} = 1 if ($origtext =~ m/Synopsis:|Plot Summary:|Plot Outline:|Plot:/);
                 $self->{insideOtherTitles} = 1 if ($origtext =~ m/Also Known As:/);
                 $self->{insideTime} = 1 if $origtext =~ m/Runtime:/;
@@ -326,7 +330,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         else
         {
             $html =~ s|<a href="synopsis">[^<]*</a>||gi;
-            $html =~ s|<a href="/name/.*?">([^<]*)</a>|$1|gi;
+            $html =~ s|<a href="/name/.*?"[^>]*>([^<]*)</a>|$1|gi;
             $html =~ s|<a href="/character/ch[0-9]*/">([^<]*)</a>|$1|gi;
             #$html =~ s|<a href="/Sections/.*?">([^<]*)</a>|$1|gi;
             $self->{curInfo}->{actors} = [];
