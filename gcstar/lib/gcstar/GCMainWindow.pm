@@ -1096,7 +1096,7 @@ use Gtk2;
         my $imagePrefix = $self->{imagePrefix};
         my $imageDir = $self->getImagesDir;
         if (($file =~ /(\/|\\)$imagePrefix[0-9]*\./)
-         || ($file =~ m|^\Q$imageDir\E|))
+         && ($file =~ m|^\Q$imageDir\E|))
         {
             return $file;
         }
