@@ -228,8 +228,7 @@ sub loadAllPlugins
             $self->{pluginsList} = new Gtk2::SimpleList($parent->{lang}->{PluginsName} => "text",
                                                         $parent->{lang}->{PluginsLang} => "text",
                                                         $parent->{lang}->{PluginsSearchFields} => "text",
-                                                        $parent->{lang}->{PluginsAuthor} => "text",
-                                                        $parent->{lang}->{PluginsPreferred} => "pixbuf",);
+                                                        $parent->{lang}->{PluginsAuthor} => "text",);
             $self->{pluginsList}->set_border_width(5);
             $self->{pluginsList}->set_rules_hint(1);
             $self->{pluginsList}->get_column(0)->set_min_width(150);
@@ -240,11 +239,6 @@ sub loadAllPlugins
             $self->{pluginsList}->signal_connect(row_activated => sub {
                 $self->response('ok');
             });
-
-            # Pixbufs for preferred and standard plugins
-            $self->{starPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star.png');
-            $self->{blankPixbuf} = Gtk2::Gdk::Pixbuf->new ('rgb', 1, 8, 1, 1);
-            $self->{blankPixbuf}->fill(0x00000000);
 
             $self->{currentPluginList} = undef;
 
@@ -350,22 +344,12 @@ sub loadAllPlugins
                     if ((!$list) || ($plugin->getName eq $plugins_array[$i]))
                     {
                         push @newData, [$plugin->getName, "\n".$plugin->getLang."\n",
-                                        $plugin->getSearchFields($model), $plugin->getAuthor,
-                                        $plugin->isPreferred ? $self->{starPixbuf} : $self->{blankPixbuf}];
+                                        $plugin->getSearchFields($model), $plugin->getAuthor];
                         $i++;
                     }
                 }
             }
-
-            # Sort list with preferred plugins first
-            @{$self->{pluginsList}->{data}} = sort {
-                if (($a->[4] == $self->{starPixbuf}) && ($b->[4] == $self->{starPixbuf}))
-                    { return lc($a->[0]) cmp lc($b->[0]); }
-                elsif ($a->[4] == $self->{starPixbuf}) { return -1; } 
-                elsif ($b->[4] == $self->{starPixbuf}) { return 1; } 
-                else { return lc($a->[0]) cmp lc($b->[0]); }
-                }  @newData;
-
+            @{$self->{pluginsList}->{data}} = @newData;
             $self->{pluginsList}->select(0);
         }
     }
@@ -399,7 +383,7 @@ sub loadAllPlugins
             $self->{parent} = $parent;
             $self->{factory} = $parent->{modelsFactory};
 
-            my @columnsNames = ('Name', 'Lang', 'SearchFields', 'Author', 'Preferred');
+            my @columnsNames = ('Name', 'Lang', 'SearchFields', 'Author');
             $self->{pluginsModel} = new Gtk2::TreeStore(map {'Glib::String'} @columnsNames);
             $self->{pluginsList} = Gtk2::TreeView->new_with_model($self->{pluginsModel});
 
@@ -503,24 +487,12 @@ sub loadAllPlugins
                     my $plugin = $model->getPlugin($_);
                     if ((!$list) || ($plugin->getName eq $plugins_array[$i]))
                     {
-                        push @newData, [$plugin->getName, "\n".$plugin->getLang."\n", $plugin->getAuthor,
-                                        $plugin->isPreferred ? $self->{starPixbuf} : $self->{blankPixbuf}];
-
+                        push @newData, [$plugin->getName, "\n".$plugin->getLang."\n", $plugin->getAuthor];
                         $i++;
                     }
                 }
             }
-
-            # Sort list with preferred plugins first
-            @{$self->{pluginsList}->{data}} = sort {
-                if (($a->[4] == $self->{starPixbuf}) && ($b->[4] == $self->{starPixbuf}))
-                    { return lc($a->[0]) cmp lc($b->[0]); }
-                elsif ($a->[4] == $self->{starPixbuf}) { return -1; } 
-                elsif ($b->[4] == $self->{starPixbuf}) { return 1; } 
-                else { return lc($a->[0]) cmp lc($b->[0]); }
-                }  @newData;
-
-
+            @{$self->{pluginsList}->{data}} = @newData;
             $self->{pluginsList}->select(0);
         }
     }
