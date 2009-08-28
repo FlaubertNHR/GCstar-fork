@@ -2429,7 +2429,15 @@ use Gtk2;
             my $dialog = new GCImageDialog($self, $file);
             $dialog->show;
             $dialog->destroy;
-            $self->{itemWindow}->showMe if exists $self->{itemWindow} && $self->{itemWindow}->visible;
+
+            if ((exists $self->{ImportFieldsDialog}) && ($self->{ImportFieldsDialog}->visible))
+            {
+                $self->{ImportFieldsDialog}->showMe;
+            }
+            elsif ((exists $self->{itemWindow}) && ($self->{itemWindow}->visible))
+            {
+                $self->{itemWindow}->showMe;
+            } 
             return;
         }
         elsif ($format eq 'program')
