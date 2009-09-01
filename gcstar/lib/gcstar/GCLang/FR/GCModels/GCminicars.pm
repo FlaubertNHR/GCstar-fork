@@ -38,9 +38,12 @@
         NewItem => 'Nouvelle Miniature',
         Currency => 'Devise',
 
+	  Help => 'Aide sur les Champs à Remplir',
+	  Help1 => 'Aide',
+
 # Traduction des Champs "Main"
 
-        Main => 'La Miniature en Bref',
+        Main => 'La Miniature en Bref ',
 
         Name => 'Nom de la Miniature',
         Exchange => 'Miniature à Échanger ou à Vendre',
@@ -63,7 +66,7 @@
 
 # Traduction des Champs "Details"
 
-        Details => 'La Miniature en Détails',
+        Details => 'La Miniature en Détails ',
 
         Material => 'Matériaux',
         Molding => 'Type du Moule',
@@ -99,7 +102,8 @@
         Colormirror => 'Couleur du Modèle',
         Interior => 'Intérieur du Modèle',
         Wheels => 'Roues / Jantes / Essieux',
-        Registrationnumber => 'Plaque d\'Immatriculation',
+        Registrationnumber1 => 'Plaque d\'Immatriculation Avant',
+        Registrationnumber2 => 'Plaque d\'Immatriculation Arrière',
         Course => 'Course',
         Courselocation => 'Lieu de la Course',
         Courseyear => 'Date de la Course',
@@ -109,11 +113,12 @@
         Carnumber => 'Numéro de la Voiture',
         Pub2 => 'Publicitaires',
         Finishline => 'Place à l\'Arrivée',
+        Steeringwheel => 'Position du volant',
 
 
 # Traduction des Champs "Catalogs"
 
-        Catalogs => 'La Miniature Cataloguée',
+        Catalogs => 'La Miniature Cataloguée ',
 
         Barcode => 'Code à Barres',
         Referencemirror => 'Référence',
@@ -130,22 +135,33 @@
 
 # Traduction des Champs "Pictures"
 
-        Pictures => 'La Miniature en Photos',
+        Pictures => 'La Miniature en Photos ',
 
         OthersComments => 'Remarques Diverses',
         OthersDetails => 'Autres Détails',
-        Front1 => 'Avant',
-        Back1 => 'Arrière',
+        Top1 => 'Dessus',
+        Back1 => 'Dessous',
+	  AVG => 'Avant Gauche',
+	  AV => 'Face Avant',
+	  AVD => 'Avant Droit',
+	  G => 'Profil Gauche',
+	  BOX => 'Boîte',
+	  D => 'Profil Droit',
+	  ARG => 'Arrière Gauche',
+	  AR => 'Face Arrière',
+	  ARD => 'Arrière Droit',
+
+
         Others => 'Divers',
 
 # Traduction des Champs "PanelLending"
 
-        PanelLending => 'Emprunts (Pour Expositions)',
+        PanelLending => 'Emprunts (Pour Expositions) ',
         Comments4 => 'Commentaire',
 
 # Traduction des Champs "Realmodel"
 
-        Realmodel => 'Le Modèle Réel',
+        Realmodel => 'Le Modèle Réel ',
 
         Difference => 'Différences avec la Miniature',
         Front2 => 'Avant',
@@ -153,7 +169,6 @@
         Comments5 => 'Commentaire',
 
         References => 'Références',
-
      );
 }
 

@@ -99,7 +99,8 @@
         Colormirror => 'Model color',
         Interior => 'Interior',
         Wheels => 'Wheels',
-        Registrationnumber => 'Registration number',
+        Registrationnumber1 => 'Front registration number',
+        Registrationnumber2 => 'Back registration number',
         Course => 'Race',
         Courselocation => 'Race place',
         Courseyear => 'Race date',
@@ -109,6 +110,7 @@
         Carnumber => 'Vehicle number',
         Pub2 => 'Advertisers',
         Finishline => 'Finish ranking',
+        Steeringwheel => 'Position of steering wheel',
 
 
 # Catalogs fields
@@ -134,8 +136,17 @@
 
         OthersComments => 'General remarks',
         OthersDetails => 'Other details',
-        Front1 => 'Front',
-        Back1 => 'Back',
+        Top1 => 'Above',
+        Back1 => 'Below',
+        AVG => 'Front Left',
+        AV => 'Front',
+        AVD => 'Front Right',
+        G => 'Left',
+        BOX => 'Box',
+        D => 'Right',
+        ARG => 'Back Left',
+        AR => 'Back',
+        ARD => 'Back Right',
         Others => 'Misc',
 
 # PanelLending fields

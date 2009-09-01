@@ -8,15 +8,24 @@ name="GCminicars">
 	<options>
 
 		<defaults>
-			<image>no.png</image>
+			<image>no_minicars.png</image>
+			<groupby>scale</groupby>
 		</defaults>
 
 		<fields>
 			<cover>picture</cover>
 			<id>gcsautoid</id>
-			<play/>
+			<play>playlist</play>
 			<title>name</title>
 		</fields>
+
+		<overlay>
+			<image>minicars.png</image>
+			<paddingLeft>12</paddingLeft>
+			<paddingRight>12</paddingRight>
+			<paddingTop>0</paddingTop>
+			<paddingBottom>12</paddingBottom>
+		</overlay>
 
 		<values id="favouriteYesno">
 			<value displayed="">0</value>
@@ -52,11 +61,16 @@ name="GCminicars">
 
 	<fields lending="true" tags="true">
 
+# Definition des Champs Communs
+
+		<field value="playlist" format="audio" group="" init="..\lib\gcstar\GCHelp\GCHelpMinicars.pdf" label="Help" type="file" />
+		<field value="name" group="" init="%scale% %manufacturer% %constructor% %modele% %version% (%year%)" label="Name" type="formatted" />
+
 # Definition des Champs "Main"
 
 		<field value="gcsautoid" displayed="" group="" imported="false" init="" label="" type="number" />
 		<field value="rating1" group="Main" label="Rating1" max="10" init="0" type="number" displayas="graphical"/>
-		<field value="name" group="Main" init="%scale% %manufacturer% %constructor% %modele% %version% (%year%)" label="Name" type="formatted" />
+
 		<field value="picture" default="view" group="Main" init="" label="Picture" type="image" />
 		<field value="logo1" default="view" group="Main" init="" label="Logo1" type="image" />
 		<field value="logo2" default="view" group="Main" init="" label="Logo2" type="image" />
@@ -113,7 +127,8 @@ name="GCminicars">
 		<field value="containbox" group="Details" init="" label="Containbox" type="short text" />
 		<field value="framecar" group="Details" init="" label="Framecar" type="short text" />
 		<field value="bodycar" group="Details" init="" label="Bodycar" type="short text" />
-		<field value="registrationnumber" group="Details" init="" label="Registrationnumber" type="short text" />
+		<field value="registrationnumber1" group="Details" init="" label="Registrationnumber1" type="short text" />
+		<field value="registrationnumber2" group="Details" init="" label="Registrationnumber2" type="short text" />
 		<field value="collectiontype" group="Details" history="true" init="" label="Collectiontype" type="history text" />
 		<field value="wheels" group="Details" init="" label="Wheels" type="short text" />
 		<field value="characters" group="Details" init="" label="Characters" type="short text" />
@@ -124,6 +139,7 @@ name="GCminicars">
 		<field value="detailsparts" group="Details" init="" label="Detailsparts" type="short text" />
 		<field value="detailsdecorations" group="Details" init="" label="Detailsdecorations" type="short text" />
 		<field value="colormirror" group="Details" init="%color%" label="Colormirror" type="formatted" />
+		<field value="steeringwheel" group="Details" init="" label="Steeringwheel" type="short text" />
 
 # Definition des Champs "Catalogs"
 
@@ -144,7 +160,7 @@ name="GCminicars">
 
 # Definition des Champs "Pictures"
 
-		<field value="front" default="view" group="Pictures" init="" label="Front" type="image" />
+		<field value="top" default="view" group="Pictures" init="" label="Top" type="image" />
 		<field value="back" default="view" group="Pictures" init="" label="Back" type="image" />
 		<field value="edge1" default="view" group="Pictures" init="" label="Edge1" type="image" />
 		<field value="edge2" default="view" group="Pictures" init="" label="Edge2" type="image" />
@@ -152,6 +168,9 @@ name="GCminicars">
 		<field value="edge4" default="view" group="Pictures" init="" label="Edge4" type="image" />
 		<field value="edge5" default="view" group="Pictures" init="" label="Edge5" type="image" />
 		<field value="edge6" default="view" group="Pictures" init="" label="Edge6" type="image" />
+		<field value="edge7" default="view" group="Pictures" init="" label="Edge7" type="image" />
+		<field value="edge8" default="view" group="Pictures" init="" label="Edge8" type="image" />
+		<field value="edge9" default="view" group="Pictures" init="" label="Edge9" type="image" />
 		<field value="otherscomments" group="Pictures" init="" label="OthersComments" type="long text" />
 		<field value="othersdetails" group="Pictures" init="" label="OthersDetails" type="long text" />
 
@@ -171,13 +190,17 @@ name="GCminicars">
 		<field value="difference" group="Realmodel" init="" label="Difference" type="long text" />
 
 	</fields>
-
+	
 # Lecture / Ecriture
 
 	<panels>
 		<panel editable="true" label="PanelForm" name="form">
 			<item type="line">
-				<item expand="true" for="name" type="value" />
+					<item cols="4" rows="1" type="table" expand="true" >
+						<item col="0" row="1" expand="true" for="name" type="value" />
+						<!--<item col="2" row="1" for="playlist" type="label" />
+						<item col="3" row="1" for="playlist" type="launcher" label="Help1" />-->
+					</item>
 			</item>
 			<item expand="true" type="notebook">
 
@@ -241,7 +264,7 @@ name="GCminicars">
 
 				<item expand="true" title="Details" type="tab" value="bla">
 					<item type="label" label="Caractéristiques Diverses de la Miniature" align="center" />
-					<item cols="4" expand="true" rows="28" type="table" >
+					<item cols="4" expand="true" rows="29" type="table" >
 						<item row="0" col="0" collapsed="%material%" colspan="2" title="Material" type="expander">
 							<item for="material" type="value" />
 						</item>
@@ -323,8 +346,12 @@ name="GCminicars">
 						<item col="1" row="25" for="interior" type="value" />
 						<item col="0" row="26" for="wheels" type="label" />
 						<item col="1" row="26" for="wheels" type="value" />
-						<item col="0" row="27" for="registrationnumber" type="label" />
-						<item col="1" row="27" for="registrationnumber" type="value" />
+						<item col="0" row="27" for="registrationnumber1" type="label" />
+						<item col="1" row="27" for="registrationnumber1" type="value" />
+						<item col="2" row="27" for="registrationnumber2" type="label" />
+						<item col="3" row="27" for="registrationnumber2" type="value" />
+						<item col="0" row="28" for="steeringwheel" type="label" />
+						<item col="1" row="28" for="steeringwheel" type="value" />
 
 						<item col="3" row="15" type="label" label="Véhicules de Course (Rallye,F1,DTM..)" align="center" />
 						<item col="2" row="16" for="course" type="label" />
@@ -406,22 +433,37 @@ name="GCminicars">
 					</item>
 
 					<item type="line" >
-						<item cols="2" rows="2" type="table" expand="true" >
-							<item row="0" col="0" expand="true" type="label" label="Front1" align="center" />
-							<item row="0" col="1" expand="true" type="label" label="Back1" align="center" />
-							<item row="1" col="0" expand="false" for="front" type="value" height="180" width="240" align="center" />
-							<item row="1" col="1" expand="false" for="back" type="value" height="180" width="240" align="center" />
-						</item>
-					</item>
-					<item type="line" >
-						<item cols="3" rows="3" type="table" expand="true" >
-							<item row="0" col="1" expand="true" colspan="1" type="label" label="Others" align="center" />
+						<item cols="3" rows="11" type="table" expand="true" >
 							<item row="1" col="0" expand="false" for="edge1" type="value" height="180" width="240" align="center" />
 							<item row="1" col="1" expand="false" for="edge2" type="value" height="180" width="240" align="center" />
 							<item row="1" col="2" expand="false" for="edge3" type="value" height="180" width="240" align="center" />
-							<item row="2" col="0" expand="false" for="edge4" type="value" height="180" width="240" align="center" />
-							<item row="2" col="1" expand="false" for="edge5" type="value" height="180" width="240" align="center" />
-							<item row="2" col="2" expand="false" for="edge6" type="value" height="180" width="240" align="center" />
+							<item row="5" col="0" expand="false" for="edge4" type="value" height="180" width="240" align="center" />
+							<item row="5" col="1" expand="false" for="edge5" type="value" height="180" width="240" align="center" />
+							<item row="5" col="2" expand="false" for="edge6" type="value" height="180" width="240" align="center" />
+							<item row="9" col="0" expand="false" for="edge7" type="value" height="180" width="240" align="center" />
+							<item row="9" col="1" expand="false" for="edge8" type="value" height="180" width="240" align="center" />
+							<item row="9" col="2" expand="false" for="edge9" type="value" height="180" width="240" align="center" />
+
+							<item row="2" col="0" expand="true" type="label" label="AVG" align="center" />
+							<item row="2" col="1" expand="true" type="label" label="AV" align="center" />
+							<item row="2" col="2" expand="true" type="label" label="AVD" align="center" />
+							<item row="6" col="0" expand="true" type="label" label="G" align="center" />
+							<item row="6" col="1" expand="true" type="label" label="BOX" align="center" />
+							<item row="6" col="2" expand="true" type="label" label="D" align="center" />
+							<item row="10" col="0" expand="true" type="label" label="ARG" align="center" />
+							<item row="10" col="1" expand="true" type="label" label="AR" align="center" />
+							<item row="10" col="2" expand="true" type="label" label="ARD" align="center" />
+
+						</item>
+					</item>
+
+					<item type="line" >
+						<item cols="2" rows="2" type="table" expand="true" >
+							<item row="0" col="0" expand="false" for="top" type="value" height="180" width="240" align="center" />
+							<item row="0" col="1" expand="false" for="back" type="value" height="180" width="240" align="center" />
+							<item row="1" col="0" expand="true" type="label" label="Top1" align="center" />
+							<item row="1" col="1" expand="true" type="label" label="Back1" align="center" />
+
 						</item>
 					</item>
 
@@ -569,7 +611,7 @@ name="GCminicars">
 
 				<item expand="true" title="Details" type="tab" value="bla">
 					<item type="label" label="Caractéristiques Diverses de la Miniature" align="center" />
-					<item cols="4" expand="true" rows="28" type="table" >
+					<item cols="4" expand="true" rows="29" type="table" >
 						<item row="0" col="0" collapsed="%material%" colspan="2" title="Material" type="expander">
 							<item for="material" type="value" />
 						</item>
@@ -651,8 +693,12 @@ name="GCminicars">
 						<item col="1" row="25" for="interior" type="value" />
 						<item col="0" row="26" for="wheels" type="label" />
 						<item col="1" row="26" for="wheels" type="value" />
-						<item col="0" row="27" for="registrationnumber" type="label" />
-						<item col="1" row="27" for="registrationnumber" type="value" />
+						<item col="0" row="27" for="registrationnumber1" type="label" />
+						<item col="1" row="27" for="registrationnumber1" type="value" />
+						<item col="2" row="27" for="registrationnumber2" type="label" />
+						<item col="3" row="27" for="registrationnumber2" type="value" />
+						<item col="0" row="28" for="steeringwheel" type="label" />
+						<item col="1" row="28" for="steeringwheel" type="value" />
 
 						<item col="3" row="15" type="label" label="Véhicules de Course (Rallye,F1,DTM..)" align="center" />
 						<item col="2" row="16" for="course" type="label" />
@@ -734,22 +780,37 @@ name="GCminicars">
 					</item>
 
 					<item type="line" >
-						<item cols="2" rows="2" type="table" expand="true" >
-							<item row="0" col="0" expand="true" type="label" label="Front1" align="center" />
-							<item row="0" col="1" expand="true" type="label" label="Back1" align="center" />
-							<item row="1" col="0" expand="false" for="front" type="value" height="180" width="240" align="center" />
-							<item row="1" col="1" expand="false" for="back" type="value" height="180" width="240" align="center" />
-						</item>
-					</item>
-					<item type="line" >
-						<item cols="3" rows="3" type="table" expand="true" >
-							<item row="0" col="1" expand="true" colspan="1" type="label" label="Others" align="center" />
+						<item cols="3" rows="11" type="table" expand="true" >
 							<item row="1" col="0" expand="false" for="edge1" type="value" height="180" width="240" align="center" />
 							<item row="1" col="1" expand="false" for="edge2" type="value" height="180" width="240" align="center" />
 							<item row="1" col="2" expand="false" for="edge3" type="value" height="180" width="240" align="center" />
-							<item row="2" col="0" expand="false" for="edge4" type="value" height="180" width="240" align="center" />
-							<item row="2" col="1" expand="false" for="edge5" type="value" height="180" width="240" align="center" />
-							<item row="2" col="2" expand="false" for="edge6" type="value" height="180" width="240" align="center" />
+							<item row="5" col="0" expand="false" for="edge4" type="value" height="180" width="240" align="center" />
+							<item row="5" col="1" expand="false" for="edge5" type="value" height="180" width="240" align="center" />
+							<item row="5" col="2" expand="false" for="edge6" type="value" height="180" width="240" align="center" />
+							<item row="9" col="0" expand="false" for="edge7" type="value" height="180" width="240" align="center" />
+							<item row="9" col="1" expand="false" for="edge8" type="value" height="180" width="240" align="center" />
+							<item row="9" col="2" expand="false" for="edge9" type="value" height="180" width="240" align="center" />
+
+							<item row="2" col="0" expand="true" type="label" label="AVG" align="center" />
+							<item row="2" col="1" expand="true" type="label" label="AV" align="center" />
+							<item row="2" col="2" expand="true" type="label" label="AVD" align="center" />
+							<item row="6" col="0" expand="true" type="label" label="G" align="center" />
+							<item row="6" col="1" expand="true" type="label" label="BOX" align="center" />
+							<item row="6" col="2" expand="true" type="label" label="D" align="center" />
+							<item row="10" col="0" expand="true" type="label" label="ARG" align="center" />
+							<item row="10" col="1" expand="true" type="label" label="AR" align="center" />
+							<item row="10" col="2" expand="true" type="label" label="ARD" align="center" />
+
+						</item>
+					</item>
+
+					<item type="line" >
+						<item cols="2" rows="2" type="table" expand="true" >
+							<item row="0" col="0" expand="false" for="top" type="value" height="180" width="240" align="center" />
+							<item row="0" col="1" expand="false" for="back" type="value" height="180" width="240" align="center" />
+							<item row="1" col="0" expand="true" type="label" label="Top1" align="center" />
+							<item row="1" col="1" expand="true" type="label" label="Back1" align="center" />
+
 						</item>
 					</item>
 
