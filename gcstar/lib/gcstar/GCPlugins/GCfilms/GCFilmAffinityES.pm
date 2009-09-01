@@ -81,7 +81,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{curInfo}->{country} = $attr->{title};
                 }
-                elsif ($attr->{src} =~ /filmaffinity\.com\/imgs\/movies\/full/)
+                elsif ($attr->{src} =~ /pics\.filmaffinity\.com/)
                 {
                     $self->{curInfo}->{image} = $attr->{src};
                 }
