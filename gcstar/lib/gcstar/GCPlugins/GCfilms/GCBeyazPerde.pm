@@ -2,7 +2,7 @@ package GCPlugins::GCfilms::GCBeyazPerde;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
+#  Copyright 2007-2009 Zuencap
 #
 #  This file is part of GCstar.
 #
@@ -42,7 +42,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "a")
             {
-                if ($attr->{href} =~ /film.asp/ && $attr->{class} eq "turuncucizgisiz_11_px" )
+                if ($attr->{href} =~ /\/film\// && $attr->{class} eq "turuncucizgisiz_11_px" )
                 {
                     my $url = $attr->{href};
                     $self->{isMovie} = 1;
@@ -67,13 +67,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideSynopsis} = 2;
                 }
             }
-            elsif ($tagname eq "span")
+            elsif ($tagname eq "h1")
             {
                 if ($attr->{class} eq "baslik_filmadi31" )
                 {
                     $self->{insideTitle} = 1;
                 }
-                elsif ($attr->{class} eq "baslik_filmadi32" )
+            }
+            elsif ($tagname eq "h2")
+            {
+                if ($attr->{class} eq "baslik_filmadi32" )
                 {
                     $self->{insideTitle} = 2;
                 }
