@@ -10,7 +10,7 @@ Homepage: http://www.gcstar.org/
 Package: gcstar
 Architecture: all
 Depends: libgtk2-perl, libwww-perl, libarchive-tar-perl, libxml-simple-perl, libxml-parser-perl, libarchive-zip-perl, libmp3-tag-perl, libogg-vorbis-header-pureperl-perl, ${perl:Depends}
-Recommends: libgtk2-spell-perl, libdatetime-format-strptime-perl, libmp3-info-perl, libcddb-perl
+Recommends: libgtk2-spell-perl, libdatetime-format-strptime-perl, libmp3-info-perl, libcddb-perl, libnet-freedb-perl
 Provides: gcfilms  
 Replaces: gcfilms 
 Conflicts: gcfilms (<= 6.4)
