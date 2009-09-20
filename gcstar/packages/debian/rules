@@ -7,43 +7,24 @@
 # This special exception was added by Craig Small in version 0.37 of dh-make.
 
 # Uncomment this to turn on verbose mode.
-#export DH_VERBOSE=1
+export DH_VERBOSE=1
 
+export LANG=C
+export LC_ALL=C
 
+build: patch build-stamp
 
-
-CFLAGS = -Wall -g
-
-ifneq (,$(findstring noopt,$(DEB_BUILD_OPTIONS)))
-	CFLAGS += -O0
-else
-	CFLAGS += -O2
-endif
-
-configure: configure-stamp
-configure-stamp:
+build-stamp: 
 	dh_testdir
-	# Add here commands to configure the package.
-
-	touch configure-stamp
-
-
-build: build-stamp
-
-build-stamp: configure-stamp 
-	dh_testdir
-
-	# Add here commands to compile the package.
-	#docbook-to-man debian/gcfilms.sgml > gcfilms.1
 
 	touch build-stamp
 
-clean:
+clean: clean1 unpatch
+
+clean1:
 	dh_testdir
 	dh_testroot
 	rm -f build-stamp configure-stamp
-
-	# Add here commands to clean up after the build process.
 
 	dh_clean 
 
@@ -52,45 +33,64 @@ install: build
 	dh_testroot
 	dh_clean -k 
 	dh_installdirs
+	./install --text --prefix=$(CURDIR)/debian/gcstar/usr
+	install -D -m 0644 debian/gcstar/usr/share/gcstar/icons/gcstar_16x16.png \
+		debian/gcstar/usr/share/icons/hicolor/16x16/apps/gcstar.png
+	install -D -m 0644 debian/gcstar/usr/share/gcstar/icons/gcstar_24x24.png \
+		debian/gcstar/usr/share/icons/hicolor/24x24/apps/gcstar.png
+	install -D -m 0644 debian/gcstar/usr/share/gcstar/icons/gcstar_32x32.png \
+		debian/gcstar/usr/share/icons/hicolor/32x32/apps/gcstar.png
+	install -D -m 0644 debian/gcstar/usr/share/gcstar/icons/gcstar_48x48.png \
+		debian/gcstar/usr/share/icons/hicolor/48x48/apps/gcstar.png
+	install -D -m 0644 debian/gcstar/usr/share/gcstar/icons/gcstar_64x64.png \
+		debian/gcstar/usr/share/icons/hicolor/64x64/apps/gcstar.png
+	install -D -m 0644 share/applications/gcstar.xml \
+		debian/gcstar/usr/share/mime/packages/gcstar.xml
 
-	# Add here commands to install the package into debian/gcfilms.
-	./install --prefix=$(CURDIR)/debian/gcfilms/usr
+	#this is also in the copyright file
+	-rm debian/gcstar/usr/share/gcstar/LICENSE
+
+	# Installing lintian overrides
+	for LINTIAN in debian/lintian/*; \
+	do \
+		install -D -m 644 $$LINTIAN debian/`basename $$LINTIAN`/usr/share/lintian/overrides/`basename $$LINTIAN` || exit 1; \
+	done
 
 
 # Build architecture-independent files here.
-binary-indep: build install
+binary-arch: build install
 # We have nothing to do by default.
 
 # Build architecture-dependent files here.
-binary-arch: build install
+binary-indep: build install patch
 	dh_testdir
 	dh_testroot
-	dh_installchangelogs 
-	dh_installdocs
+	dh_installchangelogs CHANGELOG
+	dh_installdocs 
 	dh_installexamples
-#	dh_install
+	dh_install
 	dh_installmenu
-#	dh_installdebconf	
-#	dh_installlogrotate
-#	dh_installemacsen
-#	dh_installpam
-#	dh_installmime
-#	dh_installinit
-#	dh_installcron
-#	dh_installinfo
-	dh_installman
+	dh_installman 
 	dh_link
 	dh_strip
 	dh_compress
 	dh_fixperms
-#	dh_perl
-#	dh_python
-#	dh_makeshlibs
+	dh_perl
 	dh_installdeb
 	dh_shlibdeps
 	dh_gencontrol
 	dh_md5sums
-	dh_builddeb
+	dh_builddeb 
+
+patch: patch-stamp
+patch-stamp:
+	dpatch apply-all
+	#dpatch call-all -a=pkg-info >patch-stamp #I don't understand this one.
+	echo patched > patch-stamp
+
+unpatch:
+	dpatch deapply-all
+	rm -rf patch-stamp debian/patched
 
 binary: binary-indep binary-arch
-.PHONY: build clean binary-indep binary-arch binary install configure
+.PHONY: build clean binary-indep binary-arch binary install 
