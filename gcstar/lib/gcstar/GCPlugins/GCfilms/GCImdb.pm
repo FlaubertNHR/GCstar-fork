@@ -333,7 +333,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             $html =~ s|<a href="/name/.*?"[^>]*>([^<]*)</a>|$1|gi;
             $html =~ s|<a href="/character/ch[0-9]*/">([^<]*)</a>|$1|gi;
             #$html =~ s|<a href="/Sections/.*?">([^<]*)</a>|$1|gi;
-            $self->{curInfo}->{actors} = [];
+
+            # Commented out this line, causes bug #14420 when importing from named lists
+            #$self->{curInfo}->{actors} = [];
         }
         
         
