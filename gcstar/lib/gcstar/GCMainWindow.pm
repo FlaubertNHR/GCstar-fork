@@ -3000,9 +3000,11 @@ use Gtk2;
         $self->{context}->append($newWindow);
         
         $self->{context}->append(Gtk2::SeparatorMenuItem->new);
-        
         $self->{context}->{menuDisplayType} = new Gtk2::Menu;
-        $self->{context}->{menuDisplayType}->append(Gtk2::TearoffMenuItem->new());
+        if ($self->{options}->tearoffMenus)
+        {        
+            $self->{context}->{menuDisplayType}->append(Gtk2::TearoffMenuItem->new());
+        }
         my %views = %{$self->{lang}->{OptionsViews}};
         my $displayGroup = undef;
 		foreach (0..(scalar(keys %views) - 1))
