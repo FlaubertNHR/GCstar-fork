@@ -1,8 +1,13 @@
 1.5.0 beta2
 
+
 	* User interface changes
 		- When too many fields are shown in the dialog box to select which of
 		  them should be displayed, scrollbars are used.
+	* Collection changes
+		- Added an optional attribute to collection fields, sorttype, which
+		  overrides the sorting method for that field. Can be either 'number'
+		  or 'date'.
 	* Bugs fixed
 		- Preview when fetching information was broken.
 		- Button to open the web page associated to an item was disabled when
@@ -12,6 +17,10 @@
 		- The groups of fields were shown more than once in some places when
 		  adding custom fields.
 		- Many bugs fixed for image mode.
+		- Cast was not fetched for every title when using imdb with an import
+		  plugin
+		- Sorting by movie release date was not working with non 'yyyy-mm-dd'
+		  formats
 
 -------------------------------------------------------------------
 

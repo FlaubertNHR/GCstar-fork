@@ -824,7 +824,8 @@ use locale;
             foreach my $sorter($field, $secondaryField)
             {
                 next if !$sorter;
-                if ($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'number')
+                if (($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'number') ||
+                    ($parent->{model}->{fieldsInfo}->{$sorter}->{sorttype} eq 'number'))
                 {
                     # Small trick to convert number as follows with a letter
                     # in front of them so cmp will work as expected
@@ -833,7 +834,8 @@ use locale;
                     # which is not contiguous as EBCDIC
                     push @$data, sub {return chr(length($_[0]*1000)+ord('a')).($_[0]*1000)};
                 }
-                elsif ($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'date')
+                elsif (($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'date') ||
+                       ($parent->{model}->{fieldsInfo}->{$sorter}->{sorttype} eq 'date'))
                 {
                     push @$data, \&GCPreProcess::reverseDate;
                 }

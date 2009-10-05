@@ -226,6 +226,14 @@
                                     <xs:attribute name="default" type="xs:string" />
                                     <xs:attribute name="displayed" type="xs:string" />
                                     <xs:attribute name="flat" type="xs:boolean" />
+                                    <xs:attribute name="sorttype">
+                                        <xs:simpleType>
+                                            <xs:restriction base="xs:string">
+                                                <xs:enumeration value="number" />
+                                                <xs:enumeration value="date" />
+                                            </xs:restriction>
+                                        </xs:simpleType>
+                                    </xs:attribute>
                                 </xs:complexType>
                             </xs:element>
                         </xs:sequence>
