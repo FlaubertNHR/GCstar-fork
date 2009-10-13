@@ -532,7 +532,7 @@ name="GCfilms">
 						<item type="label" for="genre" row="5" col="0"/>
 						<item type="value" for="genre" flat="true" row="5" col="1" expand="true"/>
 						<item type="label" for="ratingpress" row="6" col="0"/>
-						<item type="formatted" name="fullRatingpress" value="%rating%/10" row="6" col="1"/>
+						<item type="formatted" name="fullRatingpress" value="%ratingpress%/10" row="6" col="1"/>
 					</item>
 				</item>
 			</item>
