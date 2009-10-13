@@ -66,6 +66,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->{tooltips} = Gtk2::Tooltips->new();
         
         $self->{columns} = $columns;
+        $self->{dynamicSize} = ($columns == 0);
         $self->clearCache;
 
 
@@ -336,12 +337,14 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $columns, $refresh) = @_;
         $self->{columns} = $columns;
-        my $init = $self->{initializing};
-        $self->{initializing} = 1;
-        $self->refresh($refresh);
-        $self->enhanceAllPictures;
-
-        $self->{initializing} = $init;
+        if ($self->{dynamicSize})
+        {
+            my $init = $self->{initializing};
+            $self->{initializing} = 1;
+            $self->refresh($refresh);
+            $self->enhanceAllPictures;
+            $self->{initializing} = $init;
+        }
     }
 
     sub createPixbuf
@@ -2203,7 +2206,14 @@ my $timeOutBetweenEnhancements = 50;
         {
             if (($idx == -1) || (!defined $idx))
             {
-                $list = $self->{lists}->{$self->{orderedLists}->[0]};
+                if (defined $self->{orderedLists}->[0])
+                {
+                    $list = $self->{lists}->{$self->{orderedLists}->[0]};
+                }
+                else
+                {
+                    $list = $self->{lists}->{$defaultGroup};
+                }
             }
             else
             {
