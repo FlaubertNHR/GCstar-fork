@@ -714,6 +714,8 @@ use locale;
                 $self->{columns}->{$field}->set_cell_data_func($renderer, sub {
                     my ($column, $cell, $model, $iter, $colNum) = @_;
                     my $value = $model->get_value($iter, $colNum);
+                    # TODO - not returning correct value when first column is a number
+                    # and a grouping field is set. 
                     # Remove trailing 0
                     $value =~ s/\.[0-9]*?0+$//;
                     $cell->set_property('text', $value);
@@ -796,16 +798,33 @@ use locale;
             }
         }
 
-        # If title is not displayed, we will use the 1st column to display
-        # the generated masters
-        $self->{generatedField} = $self->{titleField};
-        if (!exists $self->{columns}->{$self->{titleField}})
+        # Use grouping field for generated masters, or if that field isn't displayed,
+        # fallback on title, or first column
+        if (exists $self->{columns}->{$self->{collectionField}})
+        {
+            $self->{generatedField} = $self->{collectionField};        
+        }
+        elsif (exists $self->{columns}->{$self->{titleField}})
+        {
+            $self->{generatedField} = $self->{titleField};
+        }
+        else
         {
             $self->{generatedField} = $tmpArray[0];
         }
         $self->{generatedIndex} = $self->{fieldToId}->{$self->{generatedField}};
-        $self->{list}->set_search_column($self->{generatedIndex});
         $self->{list}->set_expander_column($self->{columns}->{$self->{generatedField}});
+        
+        if (exists $self->{columns}->{$self->{titleField}})
+        {
+            $self->{searchField} = $self->{titleField};
+        }
+        else
+        {
+            $self->{searchField} = $tmpArray[0];
+        }
+        $self->{searchIndex} = $self->{fieldToId}->{$self->{searchField}};
+        $self->{list}->set_search_column($self->{searchIndex});
 
         $self->{sorter}->signal_connect('rows-reordered' => sub {
             my ($fieldId, $order) = $self->{sorter}->get_sort_column_id;
@@ -815,6 +834,7 @@ use locale;
         # Initializing sort methods
         my $colIdx = 0;
         #my $secondarySort = 1;
+        my $sorttype = "";
         foreach my $field(@tmpArray)
         {
             my ($secondaryIndex, $secondaryField) = ($self->{secondaryIndex}==-1)
@@ -824,8 +844,46 @@ use locale;
             foreach my $sorter($field, $secondaryField)
             {
                 next if !$sorter;
-                if (($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'number') ||
-                    ($parent->{model}->{fieldsInfo}->{$sorter}->{sorttype} eq 'number'))
+                # Work out how to sort the column
+                if ((!exists $self->{columns}->{$self->{collectionField}}) &&
+                    ($self->{groupItems}) &&
+                    ($sorter eq $self->{generatedField}))
+                {
+                    # The grouping field isn't visible, so we need to set 
+                    # the sort order on the column we're using for the group
+                    # headers to be sorted using the grouping field type 
+                    if (($parent->{model}->{fieldsInfo}->{$self->{collectionField}}->{type} eq 'date') ||
+                        ($parent->{model}->{fieldsInfo}->{$self->{collectionField}}->{sorttype} eq 'date'))
+                    {
+                        $sorttype = "date";
+                    }
+                    elsif (($parent->{model}->{fieldsInfo}->{$self->{collectionField}}->{type} eq 'number') ||
+                             ($parent->{model}->{fieldsInfo}->{$self->{collectionField}}->{sorttype} eq 'number'))
+                    {
+                        $sorttype = "number";
+                    }
+                    else
+                    {                
+                        $sorttype = "text";                    
+                    }                
+                }
+                elsif (($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'number') ||
+                       ($parent->{model}->{fieldsInfo}->{$sorter}->{sorttype} eq 'number'))
+                {
+                    $sorttype = "number";
+                }
+                elsif (($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'date') ||
+                       ($parent->{model}->{fieldsInfo}->{$sorter}->{sorttype} eq 'date'))
+                {
+                    $sorttype = "date";
+                }
+                else
+                {
+                    $sorttype = "text";
+                }
+                
+                # Set the column for the desired type of sorting
+                if ($sorttype eq "number")
                 {
                     # Small trick to convert number as follows with a letter
                     # in front of them so cmp will work as expected
@@ -834,8 +892,7 @@ use locale;
                     # which is not contiguous as EBCDIC
                     push @$data, sub {return chr(length($_[0]*1000)+ord('a')).($_[0]*1000)};
                 }
-                elsif (($parent->{model}->{fieldsInfo}->{$sorter}->{type} eq 'date') ||
-                       ($parent->{model}->{fieldsInfo}->{$sorter}->{sorttype} eq 'date'))
+                elsif ($sorttype eq "date")
                 {
                     push @$data, \&GCPreProcess::reverseDate;
                 }
