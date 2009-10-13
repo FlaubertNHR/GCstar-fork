@@ -2915,7 +2915,15 @@ use Gtk2;
 
         #Change corresponding item in context menu        
         $self->{ignoreContextActivation} = 1;
-        $self->{context}->{menuDisplayType}->set_active($view + 1);
+
+        if ($self->{options}->tearoffMenus)
+        {
+            $self->{context}->{menuDisplayType}->set_active($view + 1);
+        }
+        else
+        {
+            $self->{context}->{menuDisplayType}->set_active($view);            
+        }
         $self->{context}->{menuDisplayType}->get_active->set_active(1);
         $self->{ignoreContextActivation} = 0;
         #Assign context menu to items list that will be in charge of displaying it.
@@ -3584,7 +3592,14 @@ use Gtk2;
     sub checkView
     {
         my $self = shift;
-        $self->{context}->{menuDisplayType}->set_active($self->{options}->view + 1);
+        if ($self->{options}->tearoffMenus)
+        {
+            $self->{context}->{menuDisplayType}->set_active($self->{options}->view + 1);
+        }
+        else
+        {
+            $self->{context}->{menuDisplayType}->set_active($self->{options}->view);
+        }
         $self->{context}->{menuDisplayType}->get_active->set_active(1);
     }
     
