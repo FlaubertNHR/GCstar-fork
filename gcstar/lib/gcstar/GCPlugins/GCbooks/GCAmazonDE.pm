@@ -111,7 +111,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
         {
             if (($self->{inside}->{title})
             && ($origtext !~ /Amazon.com.*? B.+?cher/)
-            && ($origtext !~ /Amazon.de:?\s+.*?B.+?cher$/))
+            && ($origtext !~ /^Amazon.de*/))
             {
                 $self->{parsingEnded} = 1;
             }
@@ -144,7 +144,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             $origtext =~ s/\s*$//;
             if ($self->{inside}->{title})
             {
-                $origtext =~ m/Amazon.de\s*:\s*(.*?):\s*([^:]*):\s*(B.+?cher|English Books)\s*$/;
+                $origtext =~ m/(.*?):\s*Amazon.de\s*:\s*([^:]*):\s*(B.+?cher|English Books)\s*$/;
                 $self->{curInfo}->{title} = $1;
                 $self->{curInfo}->{authors} = $2;
             }
@@ -177,6 +177,19 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
             {
                 $self->{curInfo}->{pages} = $origtext;
                 $self->{insidePages} = 0;
+            }        
+            elsif ($origtext eq 'Produktinformation')
+            {
+                $self->{insideDetails} = 1;
+            }
+            elsif (($origtext eq ">") && !($self->{curInfo}->{genre}))
+            {
+                $self->{insideGenre} = 1;
+            }
+            elsif ($self->{insideGenre} eq 1)
+            {
+                $self->{curInfo}->{genre} = $origtext;
+                $self->{insideGenre} = 0;
             }
             elsif ($self->{inside}->{b})
             {
@@ -193,7 +206,6 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                     $self->{insidePages} = 1;
                     $self->{insideDetails} = 0;
                 }
-                $self->{insideDetails} = 1 if $origtext eq 'Produktinformation';
             }        
         }
     } 

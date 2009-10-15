@@ -68,19 +68,19 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                     if $attr->{src} =~ /go-button-search/;
             }
             return if ! $self->{beginParsing};
-            if (($tagname eq 'div') && ($attr->{class} eq 'productTitle'))
+            if ($tagname eq 'srtitle')
             {
-                $self->{isTitle} = 1 ;
+                $self->{isTitle} = 1;
             }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'ptBrand'))
-            {
-                $self->{isAuthor} = 1 ;
-            }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'format'))
+            elsif ($tagname eq 'format')
             {
                 $self->{isFormat} = 1 ;
             }
-            elsif ($tagname eq 'a')
+            elsif ($tagname eq 'publication')
+            {
+                $self->{isPublication} = 1;
+            }
+            if ($tagname eq 'a')
             {
                 my $urlId;
                 if ($urlId = $self->isItemUrl($attr->{href}))
@@ -114,6 +114,7 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
         $self->{insideContent} = $self->{otherEditions} = 0 if $tagname eq 'div';
+        $self->{isAuthor} = $self->{nextIsAuthor} eq 1 if $tagname eq 'a';   
     }
 
     sub text
@@ -126,29 +127,33 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
         if ($self->{parsingList})
         {
             if (($self->{inside}->{title})
-             && ($origtext !~ /Amazon.fr:.*R.*sultats/)
-             && ($origtext !~ /Amazon.fr:\s+.*?Livres$/))
+             && ($origtext !~ /^Amazon.fr/))
             {
                 $self->{parsingEnded} = 1;
             }
 
             return if ! $self->{beginParsing};
-            if ($self->{isTitle} eq 2)
+            if ($self->{isTitle})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isTitle} = 0;
+                $self->{nextIsAuthor} = 1;
                 return;
             }
             elsif ($self->{isAuthor})
             {
-                $origtext =~ s/par //;
+                $origtext =~ s/^\s*//;
+                $origtext =~ s/\s*$//;    
+                $origtext =~ s/by //;
                 $self->{itemsList}[$self->{itemIdx}]->{authors} = $origtext
                     if ! $self->{itemsList}[$self->{itemIdx}]->{authors};
+                $self->{nextIsAuthor} = 0;
                 $self->{isAuthor} = 0;
             }
-            elsif ($self->{inside}->{publication})
+            elsif ($self->{isPublication})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
+                $self->{isPublication} = 0;
             }
             elsif ($self->{isFormat})
             {
@@ -215,10 +220,27 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                 ($self->{curInfo}->{isbn} = $origtext) =~ s/[^0-9X]//g;
                 $self->{insideIsbn} = 0;
             }
-            elsif ($self->{insidePages})
+           elsif ($self->{insidePages})
             {
                 $self->{curInfo}->{pages} = $origtext;
                 $self->{insidePages} = 0;
+            }
+            elsif ($origtext =~ m/dans la s.rie/)
+            {
+                $self->{insideSerie} = 1;
+            }            
+            elsif ($origtext =~ m/D.tails sur le produit/)
+            {
+                $self->{insideDetails} = 1;
+            }
+            elsif (($origtext eq ">") && !($self->{curInfo}->{genre}))
+            {
+                $self->{insideGenre} = 1;
+            }
+            elsif ($self->{insideGenre} eq 1)
+            {
+                $self->{curInfo}->{genre} = $origtext;
+                $self->{insideGenre} = 0;
             }
             elsif ($self->{inside}->{b})
             {
@@ -230,7 +252,6 @@ use GCPlugins::GCbooks::GCbooksAmazonCommon;
                 $self->{insidePublication} = 1 if $origtext =~ /.*dition/;
                 $self->{insideLanguage} = 1 if $origtext =~ /Langue/;
                 $self->{insideIsbn} = 1 if $origtext =~ /ISBN/;
-                $self->{insideSerie} = 1 if $origtext =~ /Collection/;
                 if ($self->{insideDetails})
                 {
                     $origtext =~ s/:$//;
