@@ -100,13 +100,6 @@ use GCPlugins::GCPluginsBase;
         my ($self, $word) = @_;
         
         #return 'file:///home/tian/Developpement/GCstar/gcstar/bin/tmp.movies.us.html';
-        if ($self->{searchField} eq $self->{codeField})
-        {
-            (my $code = $word) =~ s/\D//g;
-            return ('http://s1.amazon.'.$self->{suffix}.'/exec/varzea/sdp/sai-condition/', ['sdp-sai-asin' => $code])
-                if $self->isEAN($code);
-                # =~ /^978/;
-        }
         return "http://www.amazon.".$self->{suffix}."/gp/search/?redirect=true&search-alias=".$self->{searchType}."&keywords=$word";
     }
     
