@@ -88,6 +88,7 @@ ${LANG_LOAD} "Russian"
 ${LANG_LOAD} "SerbianLatin"
 ${LANG_LOAD} "Turkish"
 
+SetShellVarContext all
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
 OutFile "${PRODUCT_NAME}_${PRODUCT_VERSION}_Setup.exe"
 InstallDir "$PROGRAMFILES\GCstar"
