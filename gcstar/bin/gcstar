@@ -55,29 +55,52 @@ if (exists $ENV{PAR_TEMP})
 # For win32, redirect all the output to files
 if ($^O =~ /win32/i)
 {
-    (my $logdir = $ENV{GCS_BIN_DIR}) =~s/bin/log/;
+    my $logdir = $ENV{'APPDATA'};
+	$logdir =~ s/\\/\//g;
     mkpath $logdir;
     close(STDOUT);
     close(STDERR);
-    open(STDOUT, ">$logdir/out.log");
+    open(STDOUT, ">$logdir/gcstar.log");
     open STDERR, ">&STDOUT";
     select STDERR; $| = 1;
 }
 
 #XDG stuff
 my $home = $ENV{'HOME'};
+$home = $ENV{'APPDATA'} if ($^O =~ /win32/i);
 $home =~ s/\\/\//g if ($^O =~ /win32/i);
 
-$ENV{XDG_CONFIG_HOME} = $RealBin.'/../config' if ($^O =~ /win32/i);
+$ENV{XDG_CONFIG_HOME} = $home.'/gcstar/config' if ($^O =~ /win32/i);
 $ENV{XDG_CONFIG_HOME} = $home.'/.config' if ! exists $ENV{XDG_CONFIG_HOME};
-mkpath $ENV{XDG_CONFIG_HOME};
 
-$ENV{XDG_DATA_HOME} = $RealBin.'/../data' if ($^O =~ /win32/i);
+$ENV{XDG_DATA_HOME} = $home.'/gcstar' if ($^O =~ /win32/i);
 $ENV{XDG_DATA_HOME} = $home.'/.local/share' if ! exists $ENV{XDG_DATA_HOME};
-mkpath $ENV{XDG_DATA_HOME};
 
 $ENV{GCS_CONFIG_HOME} = $ENV{XDG_CONFIG_HOME}.'/gcstar';
 $ENV{GCS_CONFIG_HOME} = $ENV{XDG_CONFIG_HOME} if ($^O =~ /win32/i);
+
+# Migrate settings from old windows data path if required
+if (($^O =~ /win32/i) && !(-d $ENV{XDG_DATA_HOME}))
+{
+    if (-d $RealBin.'/../config')
+    {	
+        print ("Need to migrate settings from old gcstar data store\n");
+		mkpath $ENV{XDG_CONFIG_HOME};
+        mkpath $ENV{XDG_DATA_HOME};
+		my $winRealBin = $RealBin;
+		$winRealBin =~ s/\//\\/g;
+		my $winXDGConfig = $ENV{XDG_CONFIG_HOME};
+		$winXDGConfig =~ s/\//\\/g;
+		my $winXDGData = $ENV{XDG_CONFIG_HOME};
+		$winXDGData =~ s/\//\\/g;
+		system "xcopy /Y \"".$winRealBin."\\..\\config\" \"".$winXDGConfig."\"";
+		system "xcopy /Y \"".$winRealBin."\\..\\data\" \"".$winXDGData."\"";
+    } 
+}
+
+mkpath $ENV{XDG_CONFIG_HOME};
+mkpath $ENV{XDG_DATA_HOME};
+
 mkdir $ENV{GCS_CONFIG_HOME};
 mkdir $ENV{GCS_CONFIG_HOME}.'/GCModels/';
 $ENV{GCS_CONFIG_FILE} = $ENV{GCS_CONFIG_HOME}.'/GCstar.conf';

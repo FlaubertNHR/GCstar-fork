@@ -1,6 +1,5 @@
 1.5.0 beta2
 
-
 	* User interface changes
 		- When too many fields are shown in the dialog box to select which of
 		  them should be displayed, scrollbars are used.
@@ -21,6 +20,11 @@
 		  plugin
 		- Sorting by movie release date was not working with non 'yyyy-mm-dd'
 		  formats
+		- On Windows systems, gcstar now stores its configuration files in the
+		  users Application Data folder, rather than in the gcstar program
+		  folder. This should stop gcstar needing admin rights to run. On first
+		  run of the new version, gcstar should copy the configuration from the
+		  old path.
 
 -------------------------------------------------------------------
 
