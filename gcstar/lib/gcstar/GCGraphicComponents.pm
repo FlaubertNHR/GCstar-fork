@@ -1776,11 +1776,11 @@ BEGIN {
         $self->{box}->pack_start($scroll, 1, 1, 2);
         if (!$readonly)
         {
-            $self->{addButton} = GCButton->newFromStock('gtk-add', 1);
+            $self->{addButton} = GCButton->newFromStock('gtk-add', 0);
             $self->{addButton}->signal_connect('clicked' => sub {
                 $self->addValues;
             });
-            $self->{removeButton} = GCButton->newFromStock('gtk-remove', 1);
+            $self->{removeButton} = GCButton->newFromStock('gtk-remove', 0);
             $hboxActions->pack_start($self->{addButton}, 0, 0, 6);
             $hboxActions->pack_start($self->{removeButton}, 0, 0, 6);
         }
