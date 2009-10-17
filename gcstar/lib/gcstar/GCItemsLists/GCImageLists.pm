@@ -1628,6 +1628,7 @@ my $timeOutBetweenEnhancements = 50;
         my $stockItem = Gtk2::Stock->lookup($order
                                                   ? 'gtk-sort-ascending'
                                                   : 'gtk-sort-descending');
+        $stockItem->{label} =~ s/_//g;
         $self->{sortButton}->set_label($stockItem->{label});
         $self->{sortButton}->set_image($image);
         
