@@ -901,7 +901,7 @@ sub loadAllPlugins
             $self->{bottomline}->{siteAddToAll} = $self->getSourcesListMenu;
             $self->{bottomline}->pack_end($self->{bottomline}->{siteAddToAll},0,0,0);
             
-            $self->{bottomline}->{addToAll} = GCButton->newFromStock('gtk-add', 1);
+            $self->{bottomline}->{addToAll} = GCButton->newFromStock('gtk-add', 0);
             $self->{bottomline}->{addToAll}->signal_connect('clicked' => sub {
                     my $positionAdd=$self->{bottomline}->{positionAddToAll}->getValue(0) eq 'First' ? 0:-1;
                     foreach $field(keys %{$self->{fields}})
