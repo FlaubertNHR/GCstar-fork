@@ -124,34 +124,39 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     }
                 }
             }        
-
-            elsif ($tagname eq "h3")
+            elsif ($tagname eq "actors")
             {
-                $self->{insideActors} = 0;
-   
-                $self->{insideCast}=0;
-                $self->{insideCastLine}=0;
-                $self->{insideRole}=0;
-                $self->{insideActor}=0;
+                $self->{insideActors} = 1;
+                $self->{insideCast} = 0;
+                $self->{insideActor} = 0;
+                $self->{insideRole} = 0;
+            }
+            elsif (($tagname eq "h2") && ($self->{insideActors}))
+            {
+                $self->{insideCast} = 1;
+            }
+            elsif (($tagname eq "a") && ($self->{insideCast} == 1))
+            {
+                $self->{insideActor} = 1;
+            }
+            elsif (($tagname eq "p") && ($self->{insideCast} == 1))
+            {
+                $self->{insideRole} = 1;
+            }
+            elsif (($tagname eq "table") && ($attr->{class} =~ /castingdata/) && ($self->{insideActors}))
+            {
+                # Alternate way the page lists cast
+                $self->{insideCast} = 2;
+            }
+            elsif (($tagname eq "td") && ($self->{insideCast} == 2))
+            {
+                $self->{insideRole} = 2;
+            }
+            elsif (($tagname eq "a") && ($self->{insideCast} == 3))
+            {
+                $self->{insideActor} = 2;
             }
 
-           elsif (($tagname eq "table") && ($attr->{cast} eq "1"))
-           {
-               $self->{insideCast}=1;
-           }
-           elsif (($tagname eq "tr") && ($self->{insideCast}))
-           {
-               $self->{insideCastLine}=1;
-           }
-           elsif (($tagname eq "h5") && ($self->{insideCastLine}))
-           {
-               $self->{insideRole}=1;
-           }
-           elsif (($tagname eq "a") && ($self->{insideCastLine}))
-           {
-               $self->{insideRole}=0;
-               $self->{insideActor}=1;
-           }
         }
     }
 
@@ -178,22 +183,30 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             $self->{insideResults} = 0;
         }   
          
-
-
-       elsif (($tagname eq "td") && ($self->{insideCastLine}))
-       {
-           $self->{insideRole}=0;
-           $self->{insideActor}=0;
-       }
-       elsif (($tagname eq "tr") && ($self->{insideCastLine}))
-       {
-           $self->{insideCastLine}=0;
-       }
-       elsif (($tagname eq "table") && ($self->{insideCast}))
-       {
-           $self->{insideCast}=0;
-       }
-       
+        elsif ($tagname eq "actors")
+        {
+            $self->{insideActors} = 0;
+            $self->{insideCast} = 0;
+            $self->{insideActor} = 0;
+            $self->{insideRole} = 0;
+        }
+        elsif ((($tagname eq "div") || ($tagname eq "table")) && ($self->{insideCast}))
+        {
+            $self->{insideCast} = 0;
+        }
+        elsif (($tagname eq "tr") && ($self->{insideCast} > 1))
+        {
+            $self->{insideActor} = 0;
+            $self->{insideRole} = 0;        
+        }
+        elsif (($tagname eq "a") && ($self->{insideActor}))
+        {
+            $self->{insideActor} = 0;
+        }
+        elsif (($tagname eq "p") && ($self->{insideRole}))
+        {
+            $self->{insideRole} = 0;
+        }
     }
 
     sub text
@@ -323,29 +336,45 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{ratingpress} = ($rating / 4) * 10;
                 $self->{insidePressRating} = 0;
             }
-                
-
-            if ($self->{inside}->{h3})
+            elsif ($self->{insideActor} == 1)
             {
-                if ($self->{insideActors})
+                # Actors from casting page
+                $self->{curInfo}->{actors}->[$self->{actorsCounter}]->[0]=$origtext
+                if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                $self->{actorsCounter}++;
+            }
+            elsif ($self->{insideRole} == 1)
+            {
+                my $role = "";
+                # Roles from casting page              
+                if ($origtext =~ m/R.le : (.*)/)
                 {
-                    #Actors from fichefilm page
-                    $self->{curInfo}->{actors} .= $origtext;
-                    $self->{curInfo}->{actors} =~ s/^\s*//;
+                    $role = $1;
                 }
-                elsif ($self->{insideRole})
+                elsif ($origtext =~ m/R.le/)
                 {
-                    #Roles from casting page
-                    push @{$self->{curInfo}->{actors}}, [$origtext,$origtext] 
+                    # Unknown / empty role
+                    $role = "";
+                }
+                # As we incremented it above, we have one more chance here to add a role
+                # Without <= we would skip the role for last actor
+                push @{$self->{curInfo}->{actors}->[$self->{actorsCounter} - 1]}, $role
                     if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                }
-                elsif ($self->{insideActor})
-                {
-                    #Actors from casting page
-                    $self->{curInfo}->{actors}->[$self->{actorsCounter}]->[0]=$origtext
+            }
+            elsif ($self->{insideRole} == 2)
+            {
+                # Role from casting page
+                $self->{role} = $origtext;
+                $self->{insideCast} = 3;
+                $self->{insideRole} = 0;
+            }
+            elsif ($self->{insideActor} == 2)
+            {
+                # Actor from casting page
+                push @{$self->{curInfo}->{actors}}, [$origtext,$self->{role}]
                     if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                    $self->{actorsCounter}++;
-                }
+                $self->{actorsCounter}++;
+                $self->{insideActor} = 0;
             }
         }
     }
@@ -386,16 +415,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if (!$self->{parsingList})
         {
-            #Remplacing actor list with cast page list
+            # Get cast page list
             my $pageUrl = $self->{loadedUrl};
             $pageUrl =~ s/fichefilm_/casting_/;
             
             my $page = $self->loadPage($pageUrl, 0, 1);
-            # TODO - cast grabbing from here not working
-            if($page =~ m/<a class=."anchor." id=."actors.">(.*)<a class=."anchor." id=."production.">/)
+            # Grab the actors section, place it in the fetched html. Not the nicest way of grabbing
+            # this section, since we end up with mismatched tags, but it works     
+            if ($page =~ m/<a class=.anchor. id=.actors.>(.*?)<a class=.anchor. id=.production.><\/a>/s)
             {
-                my $src = $1;
-                $html =~ s|Avec.*Plus\.\.\.</a>|<table cast=1>$src</table>|i;
+                my $src = "<actors>$1</actors></body>";
+                $html =~ s/<\/body>/$src/;
             }
         }
         
