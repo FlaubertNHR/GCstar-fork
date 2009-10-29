@@ -121,7 +121,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             for my $art (@{$xml->{release}->{artists}->{artist}})
             {
                 $self->{curInfo}->{artist} .= $art->{name}.', ';
-            }
+            }     
             $self->{curInfo}->{artist} =~ s/, $//;
             $self->{curInfo}->{producer} = '';
             $self->{curInfo}->{composer} = '';
@@ -160,12 +160,18 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 $self->{curInfo}->{genre} .= $genre.',';
             }
             $self->{curInfo}->{genre} =~ s/,$//;
-
             $self->{curInfo}->{origin} = $xml->{release}->{country}; 
             $self->{curInfo}->{origin} =~ s/,$//;
-            $self->{curInfo}->{format} = $xml->{release}->{formats}->{format}->{name};
-            $self->{curInfo}->{format} =~ s/,$//;
-            $self->{curInfo}->{web} = 'http://www.discogs.com/release/' . $xml->{release}->{id};
+                     
+            for my $format(@{$xml->{release}->{formats}->{format}})
+            {
+                if (  $self->{curInfo}->{format} eq '')
+                {
+                    $self->{curInfo}->{format} = $format->{name};
+                    $self->{curInfo}->{format} =~ s/,$//; 
+                }
+            }
+            $self->{curInfo}->{web} = 'http://www.discogs.com/release/' . $xml->{release}->{id};            
         }
     }
 
