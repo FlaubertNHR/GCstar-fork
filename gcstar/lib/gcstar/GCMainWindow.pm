@@ -1947,7 +1947,11 @@ use Gtk2;
         }
         $self->filter(1);
         #$self->{filterSearch}->removeTemporaryFilters;
-        $self->{filterSearch}->setMode;
+
+        # What's the point of this line? It clears the filter mode so all filters return to "and" types
+        # resulting in filtered exports giving unexpected results.
+        # Removed 28/10/2009 by zombiepig, but I'm not sure if there'll be unexpected side effects
+        # $self->{filterSearch}->setMode;
     }
 
     sub checkPanelVisibility

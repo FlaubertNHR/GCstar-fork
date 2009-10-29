@@ -25,6 +25,8 @@
 		  folder. This should stop gcstar needing admin rights to run. On first
 		  run of the new version, gcstar should copy the configuration from the
 		  old path.
+		- Exporting only visible items now works properly with "items matching
+		  any of the criteria" type filters.
 
 -------------------------------------------------------------------
 
