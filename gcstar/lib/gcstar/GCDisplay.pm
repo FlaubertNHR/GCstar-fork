@@ -690,7 +690,14 @@ use Gtk2;
     sub initSearch
     {
         my ($self, $filter) = @_;
-        $self->{testAnd}->set_active(($filter->{mode} eq 'and') ? 1 : 0);
+        if ($filter->{mode} eq 'and')
+        {
+            $self->{testAnd}->set_active(1);
+        }
+        elsif ($filter->{mode} eq 'or')
+        {
+            $self->{testOr}->set_active(1);       
+        }
         $self->{useCase}->set_active($filter->{case});
         $self->{ignoreDiacritics}->set_active($filter->{ignoreDiacritics});
         $self->removeItem while $self->{nbFields} > 1;
