@@ -1586,6 +1586,8 @@ use Gtk2;
     {
         my ($self, $noRefresh) = @_;
         $self->setFilter('', '', $noRefresh);
+        # Clear search mode
+        $self->{filterSearch}->setMode;
         $self->{toolbar}->removeSearch
             if $self->{toolbar};
     }
