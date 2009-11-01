@@ -44,7 +44,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($self->{parsingEnded})
             {
                 if (($tagname eq 'a') && 
-                   ($attr->{href} =~ /\/en\/evideos.php\?movie_id=([0-9]*)/))
+                   ($attr->{href} =~ /\/en\/.*\.php\?movie_id=([0-9]*)/))
                 {
                     $self->{hasUrl} = 'film'.$1.'.html';
                 }
@@ -185,6 +185,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($self->{inside}->{a} && $origtext)
                 {
+                    $origtext =~ s/\n//g;
                     $self->{curInfo}->{actors} .= $origtext.', ';
                 }
             }
