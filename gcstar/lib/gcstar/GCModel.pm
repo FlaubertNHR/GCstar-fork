@@ -2505,11 +2505,11 @@ use Gtk2;
         $self->{scrollPanelFields}->add($self->{fieldsList});
         $vboxFieldsList->pack_start($self->{scrollPanelFields},1,1,0);
         my $hboxFieldsActions = new Gtk2::HBox(0,0);
-        my $addButton = Gtk2::Button->new_from_stock('gtk-add');
+        my $addButton = GCButton->newFromStock('gtk-add', 0);
         $addButton->signal_connect('clicked' => sub {
                 $self->addField;
             });
-        $self->{removeButton} = Gtk2::Button->new_from_stock('gtk-remove');
+        $self->{removeButton} = GCButton->newFromStock('gtk-remove', 0);
         $self->{removeButton}->signal_connect('clicked' => sub {
                 $self->removeCurrent;
             });
@@ -2518,11 +2518,11 @@ use Gtk2;
         $vboxFieldsList->pack_start($hboxFieldsActions,0,0,$GCUtils::halfMargin);
 
         my $vboxMove = new Gtk2::VBox(0,0);
-        $self->{toUp} =GCButton->newFromStock('gtk-go-up', 1);
+        $self->{toUp} =GCButton->newFromStock('gtk-go-up', 0);
         $self->{toUp}->signal_connect('clicked' => sub {
             $self->moveDownUp(-1);
         });
-        $self->{toDown} =GCButton->newFromStock('gtk-go-down', 1);
+        $self->{toDown} =GCButton->newFromStock('gtk-go-down', 0);
         $self->{toDown}->signal_connect('clicked' => sub {
             $self->moveDownUp(1);
         });
