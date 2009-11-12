@@ -77,7 +77,7 @@ use utf8;
         $self->{itemsList} = ();
 
         #my $word = uri_escape_utf8($self->{title});
-        my $title2 = encode($self->getCharset, $self->{title});
+        my $title2 = encode($self->getSearchCharset, $self->{title});
         my $word = uri_escape($title2);
         $word =~ s/%20/+/g;
 
@@ -176,11 +176,21 @@ use utf8;
         return '';
     }
 
+    # Character set for web page text
     sub getCharset
     {
         my $self = shift;
     
         return "ISO-8859-1";
+    }
+    
+    # Character set for encoding search term, can sometimes be different
+    # to the page encoding, but we default to the same as the page set
+    sub getSearchCharset
+    {
+        my $self = shift;
+    
+        return getCharset;
     }
     
     sub getNotConverted
@@ -246,7 +256,6 @@ use utf8;
         my ($self, $url) = @_;
         $self->checkProxy;
         my $realUrl = $self->changeUrl($url);
-        
         my $html = $self->loadPage($realUrl);
         $self->{parsingList} = 0;
         #$html = $self->convertCharset($html);
