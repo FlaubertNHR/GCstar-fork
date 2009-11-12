@@ -29,211 +29,114 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
     package GCPlugins::GCfilms::GCPluginThemoviedb;
+    
+    use base 'GCPlugins::GCfilms::GCfilmsPluginsBase';
+    use XML::Simple;
 
-    use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
- 
-    sub start
+    sub parse
     {
-        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
-        $self->{inside}->{$tagname}++;
+        my ($self, $page) = @_;
+        return if $page =~ /^<!DOCTYPE html/;
+        my $xml;
+        my $xs = XML::Simple->new;
 
-        if ($self->{parsingEnded})
-        {
-            return;
-        }
-        
         if ($self->{parsingList})
         {
-          
-            if ($tagname eq "movie")
+            if ($page !~ m/<movie>Nothing found.<\/movie>/)
             {
-                $self->{itemIdx}++;
-                $self->{isInsideResult} = 1;
-            }
-            if (($tagname eq "title") && ($self->{isInsideResult}))
-            {
-                $self->{isFilm} = 1;
-            }
-            if (($tagname eq "release") && ($self->{isInsideResult}))
-            {
-                $self->{isInsideRelease} = 1;
-            }
-            if (($tagname eq "id") && ($self->{isInsideResult}))
-            {
-                $self->{isInsideID} = 1;
-            }
-
-        }
-        else
-        {
-            if ($tagname eq "title")
-            {
-                $self->{insideName} = 1;
-            }
-            elsif (($tagname eq "url") && (!$self->{urlStored}))
-            {
-                $self->{insideURL} = 1;
-            }
-            elsif ($tagname eq "release")
-            {
-		$self->{insideRelease} = 1;
-            } 
-            elsif ($tagname eq "short_overview") 
-            {
-		$self->{insideDescription} = 1;
-            }
-            elsif ($tagname eq "runtime") 
-            {
-		$self->{insideRuntime} = 1;
-            }
-            elsif (($tagname eq "poster") && ($attr->{size} eq "cover") && (!$self->{coverStored})) 
-            {
-		$self->{insideCover} = 1;           
-            }
-            elsif (($tagname eq "person") && ($attr->{job} eq "director"))
-            {
-		$self->{insideDirector} = 1;           
-            }
-            elsif (($tagname eq "name") && ($self->{insideDirector}))
-            {
-		$self->{insideDirectorName} = 1;           
-		$self->{insideDirector} = 0;           
-            }
-            elsif ($tagname eq "country")
-            {
-		$self->{insideCountry} = 1;           
-            }
-            elsif (($tagname eq "name") && ($self->{insideCountry}))
-            {
-		$self->{insideCountryName} = 1;           
-		$self->{insideCountry} = 0;           
-            }
-            elsif (($tagname eq "person") && ($attr->{job} eq "actor"))
-            {
-		$self->{insideActor} = 1;           
-            }
-            elsif (($tagname eq "name") && ($self->{insideActor}))
-            {
-		$self->{insideActorName} = 1;                    
-            }
-            elsif (($tagname eq "role") && ($self->{insideActor}))
-            {
-		$self->{insideRole} = 1;                    
-            }
-        }
-    }
-
-    sub end
-    {
-        my ($self, $tagname) = @_;	
-        $self->{inside}->{$tagname}--;
-
-	if (($self->{isInsideResult}) && ($tagname eq "movie"))
-        {
-            $self->{isInsideResult} = 0;
-        }
-
-        if ($tagname eq "movie")
-        {
-            $self->{curInfo}->{director} =~ s/(, )$//;
-            $self->{curInfo}->{country} =~ s/(, )$//;
-        }
-
-        if ($tagname eq "person")
-        {
-            $self->{insideActor} = 0;                   
-        }
-    }
-
-    sub text
-    {
-        my ($self, $origtext) = @_;
-        
-        $origtext =~ s/&#34;/"/g;
-        $origtext =~ s/&#179;/3/g;
-        $origtext =~ s/&#[0-9]*;//g;
-        $origtext =~ s/\n//g;
-
-        return if ($self->{parsingEnded});
-        
-        if ($self->{parsingList})
-        {
-            if ($self->{isFilm})
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isFilm} = 0;
-            }
-            if ($self->{isInsideRelease})
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{date} = $origtext;
-                $self->{isInsideRelease} = 0;
-            }
-            if ($self->{isInsideID})
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{url} = "http://api.themoviedb.org/2.0/Movie.getInfo?id=$origtext&api_key=9fc8c3894a459cac8c75e3284b712dfc";
-                $self->{isInsideID} = 0;
+                $xml = $xs->XMLin($page, ForceArray => ['movie'], KeyAttr => ['id']);
+                my $movie;
+            
+                foreach $movie ( keys( %{ $xml -> {'movies'} -> {'movie'}} ) )
+                {
+                    # We only want movies, not series and everything else the api returns
+                    if ($xml->{'movies'}->{'movie'}->{$movie}->{'type'} eq "movie")
+                        
+                    {
+                         $self->{itemIdx}++;
+                         $self->{itemsList}[$self->{itemIdx}]->{url} = "http://api.themoviedb.org/2.0/Movie.getInfo?id=" .
+                                $movie . "&api_key=9fc8c3894a459cac8c75e3284b712dfc";    
+                         $self->{itemsList}[$self->{itemIdx}]->{title} = $xml->{'movies'}->{'movie'}->{$movie}->{'name'};
+                         # If the release date is missing, it will be returned as an array, so only save the release if
+                         # it's not an array
+                         if (!ref($xml->{'movies'}->{'movie'}->{$movie}->{'released'}))
+                         {
+                              $self->{itemsList}[$self->{itemIdx}]->{date} = $xml->{'movies'}->{'movie'}->{$movie}->{'released'};
+                         }
+                     }
+                }
             }
         }
         else
         {
-            if ($self->{insideName})
+            $xml = $xs->XMLin($page, ForceArray => ['country', 'person', 'category'], KeyAttr => ['id']);
+            
+            $self->{curInfo}->{title} = $xml->{moviematches}->{movie}->{title};
+            $self->{curInfo}->{webPage} = $xml->{moviematches}->{movie}->{url};
+            
+            # The following fields could be missing from the xml, so we need to check if they're blank
+            # (in which case they'll be a array)
+            $self->{curInfo}->{synopsis} = $xml->{moviematches}->{movie}->{short_overview}
+                if (!ref($xml->{moviematches}->{movie}->{short_overview}));
+            $self->{curInfo}->{ratingpress} = $xml->{moviematches}->{movie}->{rating}
+                if (!ref($xml->{moviematches}->{movie}->{rating}));
+            $self->{curInfo}->{date} = $xml->{moviematches}->{movie}->{release}
+                if (!ref($xml->{moviematches}->{movie}->{release}));
+            $self->{curInfo}->{time} = $xml->{moviematches}->{movie}->{runtime}." mins"
+                if (!ref($xml->{moviematches}->{movie}->{runtime}));
+                
+            for my $country (@{$xml->{moviematches}->{movie}->{production_countries}->{country}})
             {
-                $self->{curInfo}->{title} = $origtext;
-                $self->{insideName} = 0;
-            }
-            elsif ($self->{insideURL})
+                $self->{curInfo}->{country} .= $country->{name}.', ';
+            }     
+            $self->{curInfo}->{country} =~ s/, $//;
+            
+            for my $person (@{$xml->{moviematches}->{movie}->{people}->{person}})
             {
-                $self->{curInfo}->{webPage} = $origtext;
-                $self->{insideURL} = 0;
-                $self->{urlStored} = 1; 
-            }
-            elsif ($self->{insideRelease})
+                my $name = $person->{name};
+                # Strip any blank spaces from start and end of name
+                $name =~ s/\s*$//;
+                $name =~ s/^\s*//;
+                if ($person->{job} eq "director")
+                {
+                    $self->{curInfo}->{director} .= $name.', ';
+                }
+                elsif ($person->{job} eq "actor")
+                {
+                    if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS)
+                    {
+                        push @{$self->{curInfo}->{actors}}, [$name];
+                        my $role = $person->{role};
+                        $role =~ s/\s*$//;
+                        $role =~ s/^\s*//;
+                        push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $role;
+                        $self->{actorsCounter}++;
+                    }
+                }
+            }     
+            $self->{curInfo}->{director} =~ s/, $//;
+            
+            for my $category (@{$xml->{moviematches}->{movie}->{categories}->{category}})
             {
-                $self->{curInfo}->{date} = $origtext;
-                $self->{insideRelease} = 0;
-            }
-            elsif ($self->{insideDescription})
+                push @{$self->{curInfo}->{genre}}, [$category->{name}];
+            }            
+            
+            for my $poster (@{$xml->{moviematches}->{movie}->{poster}})
             {
-                $self->{curInfo}->{synopsis} = $origtext;
-                $self->{insideDescription} = 0;
-            }
-            elsif ($self->{insideRuntime})
-            {
-                $self->{curInfo}->{time} = "$origtext min.";
-                $self->{insideRuntime} = 0;
-            } 
-            elsif ($self->{insideDirectorName})
-            {
-                $self->{curInfo}->{director} .= $origtext.', ';
-                $self->{insideDirectorName} = 0;
-            }
-            elsif ($self->{insideCountryName})
-            {
-                $self->{curInfo}->{country} .= $origtext.', ';
-                $self->{insideCountryName} = 0;
-            }
-            elsif ($self->{insideActorName})
-            {
-                push @{$self->{curInfo}->{actors}}, [$origtext]
-                    if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                $self->{actorsCounter}++;
-                $self->{insideActorName} = 0;
-            }
-            elsif ($self->{insideRole})
-            {
-                # As we incremented it above, we have one more chance here to add a role
-                # Without <= we would skip the role for last actor
-                push @{$self->{curInfo}->{actors}->[$self->{actorsCounter} - 1]}, $origtext
-                    if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                $self->{insideRole} = 0;
-            }
-            elsif ($self->{insideCover})
-            {
-                $self->{curInfo}->{image} = $origtext;
-                $self->{insideCover} = 0;
-                $self->{coverStored} = 1; 
-            }
+                # Fetch either the big original pic, or just the small thumbnail pic
+                if ((($self->{bigPics}) && ($poster->{size} eq "original"))
+                    || (!($self->{bigPics}) && ($poster->{size} eq "thumb")))
+                {
+                    if (!$self->{curInfo}->{image})
+                    {
+                        $self->{curInfo}->{image} = $poster->{content};
+                    }
+                    elsif (!$self->{curInfo}->{backpic})
+                    {
+                        $self->{curInfo}->{backpic} = $poster->{content};
+                    }
+                }
+            }   
         }
     }
 
@@ -251,40 +154,58 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             actors => 0,
         };
 
-        $self->{isMovie} = 0;
-        $self->{curName} = undef;
-        $self->{curUrl} = undef;
-
         return $self;
+    }
+    
+    sub getItemUrl
+    {
+        my ($self, $url) = @_;
+        
+        if (!$url)
+        {
+            # If we're not passed a url, return a hint so that gcstar knows what type
+            # of addresses this plugin handles
+            $url = "http://www.themoviedb.org";
+        }
+        elsif (index($url,"api") < 0)
+        {
+            # Url isn't for the movie db api, so we need to find the movie id
+            # and return a url corresponding to the api page for this movie       
+            my $found = index(reverse($url),"/");
+            if ( $found >= 0 )
+            {
+                my $id = substr(reverse($url), 0, $found);
+                $url = "http://api.themoviedb.org/2.0/Movie.getInfo?id=" .
+                    reverse($id) ."&api_key=9fc8c3894a459cac8c75e3284b712dfc";
+            }
+        }
+        return $url;
     }
 
     sub preProcess
     {
         my ($self, $html) = @_;
-        
-        $self->{parsingEnded} = 0;
-        
-        $html =~ s/"&#34;/'"/g;
-        $html =~ s/&#34;"/"'/g;
-        $html =~ s//'/g;
-        $html =~ s//.../g;
-        $html =~ s|</a></b><br>|</a><br>|;
-             
+
         return $html;
+    }
+    
+    sub decodeEntitiesWanted
+    {
+        return 0;
     }
 
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-		return "http://api.themoviedb.org/2.0/Movie.search?title=$word&api_key=9fc8c3894a459cac8c75e3284b712dfc";
+		my ($self, $word) = @_;		
+
+		return "http://api.themoviedb.org/2.1/Movie.search/en/xml/9fc8c3894a459cac8c75e3284b712dfc/$word";
     }
     
-    sub getItemUrl
+    sub changeUrl
     {
-		my ($self, $url) = @_;
-		
-		return $url if $url =~ /^http:/;
-		return "http://www.themoviedb.org".$url;
+        my ($self, $url) = @_;
+        # Make sure the url is for the api, not the main movie page
+        return $self->getItemUrl($url);
     }
 
     sub getName
@@ -301,8 +222,34 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return 'EN';
     }
+
+    sub getCharset
+    {
+        my $self = shift;
     
+        return "UTF-8";
+    }
     
+    sub getSearchCharset
+    {
+        my $self = shift;
+        
+        # Need urls to be double character encoded
+        return "utf8";
+    }
+
+    sub convertCharset
+    {
+        my ($self, $value) = @_;
+        return $value;
+    }
+
+    sub getNotConverted
+    {
+        my $self = shift;
+        return [];
+    }
+
 }
 
 1;
