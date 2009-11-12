@@ -29,233 +29,122 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
 
 {
     package GCPlugins::GCboardgames::GCPluginboardgamegeek;
-
+    
     use base qw(GCPlugins::GCboardgames::GCboardgamesPluginsBase);
- 
-    sub start
-    {
-        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
-        $self->{inside}->{$tagname}++;
+    use XML::Simple;
+    use HTML::Entities;
+    use Encode;
 
-        if ($self->{parsingEnded})
-        {
-            return;
-        }
-        
+    sub parse
+    {
+        my ($self, $page) = @_;
+        return if $page =~ /^<!DOCTYPE html/;
+        my $xml;
+        my $xs = XML::Simple->new;
+
         if ($self->{parsingList})
         {
-          
-            if ($tagname eq "boardgame")
+            $xml = $xs->XMLin($page, ForceArray => ['boardgame'], KeyAttr => ['objectid']);
+            my $game;
+            foreach $game ( keys( %{ $xml -> {'boardgame'}} ) )
             {
-                my $url = $attr->{objectid};
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.boardgamegeek.com/xmlapi/game/".$url;
-                $self->{isInsideResult} = 1;
-            }
-            if (($tagname eq "name") && ($self->{isInsideResult}))
-            {
-                $self->{isBoardgame} = 1;
-            }
-            if (($tagname eq "yearpublished") && ($self->{isInsideResult}))
-            {
-                $self->{isInsideRelease} = 1;
+                 $self->{itemIdx}++;
+                 $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.boardgamegeek.com/xmlapi/boardgame/".$game;
+                 # Better check how the name is returned, the bgg api can be a little funny here
+                 if (ref($xml->{'boardgame'}->{$game}->{'name'})) 
+                 {
+                    $self->{itemsList}[$self->{itemIdx}]->{name} = $xml->{'boardgame'}->{$game}->{'name'}->{'content'};
+                 }
+                 else
+                 {
+                    $self->{itemsList}[$self->{itemIdx}]->{name} = $xml->{'boardgame'}->{$game}->{'name'};
+                 }   
+                 
+                 # TODO - wait till bgg fixes their api and then see how yearpublished is supposed to work
+                 # if (!ref($xml->{'boardgame'}->{$game}->{'yearpublished'}))
+                 #{
+                 #     $self->{itemsList}[$self->{itemIdx}]->{released} = $xml->{'boardgame'}->{$game}->{'yearpublished'};
+                 #}
             }
         }
         else
         {
-            if ($tagname eq "boardgame")
+            $xml = $xs->XMLin($page, ForceArray => ['name','boardgamedesigner','boardgameartist','boardgamepublisher',
+                                                    'boardgamecategory','boardgamemechanic','boardgameexpansion'],
+                                                    KeyAttr => []);
+
+            $self->{curInfo}->{released} = $xml->{boardgame}->{yearpublished};
+            $self->{curInfo}->{released} =~ s/([^0-9])//g;
+            $self->{curInfo}->{players} = $xml->{boardgame}->{minplayers}."-".$xml->{boardgame}->{maxplayers};
+            $self->{curInfo}->{playingtime} = $xml->{boardgame}->{playingtime}." mins";
+            $self->{curInfo}->{suggestedage} = $xml->{boardgame}->{age};
+            
+            my $primaryName = "";
+            for my $name (@{$xml->{boardgame}->{name}})
             {
-                $self->{curInfo}->{web} = "http://boardgamegeek.com/boardgame/".$attr->{objectid};
-            }
-            elsif (($tagname eq "name") && ($attr->{primary} eq "true"))
-            {
-                $self->{insideName} = 1;
-            }
-            elsif ($tagname eq "yearpublished")
-            {
-		$self->{insideYear} = 1;
+                $primaryName = $name->{content}
+                    if $name->{primary} eq "true";
             } 
-            elsif ($tagname eq "minplayers") 
-            {
-		$self->{insideMinPlayers} = 1;
-            }
-            elsif ($tagname eq "maxplayers") 
-            {
-		$self->{insideMaxPlayers} = 1;
-            }
-            elsif ($tagname eq "boardgamedesigner") 
-            {
-		$self->{insideDesigner} = 1;           
-            }
-            elsif ($tagname eq "boardgameartist") 
-            {
-		$self->{insideArtist} = 1;           
-            }
-            elsif ($tagname eq "boardgamepublisher") 
-            {
-		$self->{insidePublisher} = 1;           
-            }
-            elsif ($tagname eq "boardgamecategory") 
-            {                 
-		$self->{insideCategory} = 1;
-            }
-            elsif ($tagname eq "boardgamemechanic") 
-            {                 
-		$self->{insideMechanic} = 1;
-            }
-            elsif ($tagname eq "boardgameexpansion")
-            {
-		$self->{insideExpansion} = 1;
-            }
-            elsif ($tagname eq "playingtime")
-            {
-		$self->{insidePlayingTime} = 1;
-            }
-            elsif ($tagname eq "age")
-            {
-		$self->{insideAge} = 1;
-            }          
-            elsif ($tagname eq "image")
-            {
-		$self->{insideImage} = 1;
-            }
-            elsif ($tagname eq "description")
-            {
-		$self->{insideDescription} = 1;
-            }
-        }
-    }
 
-    sub end
-    {
-        my ($self, $tagname) = @_;	
-        $self->{inside}->{$tagname}--;
+            if (($primaryName ne $self->{itemsList}[$self->{wantedIdx}]->{name})
+                && ($self->{itemsList}[$self->{wantedIdx}]->{name}))
+            {
+                # Name returned by boardgamegeek is different to the one the user selected
+                # this means they choose an translated name, so use the name they choose
+                # as the default, and put boardgamegeek's name in as the original (untranslated) name of the game
+                $self->{curInfo}->{name} = $self->{itemsList}[$self->{wantedIdx}]->{name};   
+                $self->{curInfo}->{original} = $primaryName;
+            }
+            else
+            {
+                $self->{curInfo}->{name} = $primaryName;
+            }            
+            
+            # Have to decode the html type characters here
+            $self->{curInfo}->{description} = decode_entities($xml->{boardgame}->{description});
+            
+            if ($self->{bigPics})
+            {
+                $self->{curInfo}->{boxpic} =  $xml->{boardgame}->{image};
+            }
+            else
+            {
+                $self->{curInfo}->{boxpic} =  $xml->{boardgame}->{thumbnail};            
+            }
+            
+            for my $designer (@{$xml->{boardgame}->{boardgamedesigner}})
+            {
+                $self->{curInfo}->{designedby} .= $designer->{content}.', ';
+            }     
+            $self->{curInfo}->{designedby} =~ s/, $//;
+            
+            for my $artist (@{$xml->{boardgame}->{boardgameartist}})
+            {
+                $self->{curInfo}->{illustratedby} .= $artist->{content}.', ';
+            }     
+            $self->{curInfo}->{illustratedby} =~ s/, $//;
+            
+            for my $publisher (@{$xml->{boardgame}->{boardgamepublisher}})
+            {
+                $self->{curInfo}->{publishedby} .= $publisher->{content}.', ';
+            }     
+            $self->{curInfo}->{publishedby} =~ s/, $//;    
+            
+            for my $category (@{$xml->{boardgame}->{boardgamecategory}})
+            {
+                push @{$self->{curInfo}->{category}}, [$category->{content}];
+            }                    
 
-	if (($self->{isInsideResult}) && ($tagname eq "boardgame"))
-        {
-            $self->{isInsideResult} = 0;
-        }
-
-        if ($tagname eq "boardgame")
-        {
-            $self->{curInfo}->{designedby} =~ s/(, )$//;
-            $self->{curInfo}->{illustratedby} =~ s/(, )$//;
-            $self->{curInfo}->{publishedby} =~ s/(, )$//;
-            $self->{curInfo}->{categories} =~ s/(, )$//;
-            $self->{curInfo}->{mechanics} =~ s/(, )$//;
-            $self->{curInfo}->{expandedby} =~ s/(, )$//;
-        }
-    }
-
-    sub text
-    {
-        my ($self, $origtext) = @_;
-        
-        $origtext =~ s/&#34;/"/g;
-        $origtext =~ s/&#179;/3/g;
-        $origtext =~ s/&#[0-9]*;//g;
-        $origtext =~ s/\n//g;
-
-        return if ($self->{parsingEnded});
-        
-        if ($self->{parsingList})
-        {
-            if ($self->{isBoardgame})
+            for my $mechanic (@{$xml->{boardgame}->{boardgamemechanic}})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
-                $self->{isBoardgame} = 0;
-            }
-            if ($self->{isInsideRelease})
+                push @{$self->{curInfo}->{mechanics}}, [$mechanic->{content}];
+            }    
+            
+            for my $expansion (@{$xml->{boardgame}->{boardgameexpansion}})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{released} = $origtext;
-                $self->{isInsideRelease} = 0;
-            }
-        }
-        else
-        {
-            if ($self->{insideName})
-            {
-                if ($origtext ne $self->{itemsList}[$self->{wantedIdx}]->{name})
-                {
-                    # Name returned by boardgamegeek is different to the one the user selected
-                    # this means they choose an translated name, so use the name they choose
-                    # as the default, and put boardgamegeek's name in as the original (untranslated) name of the game
-                    $self->{curInfo}->{name} = $self->{itemsList}[$self->{wantedIdx}]->{name};   
-                    $self->{curInfo}->{original} = $origtext;
-                }
-                else
-                {
-                    $self->{curInfo}->{name} = $origtext;
-                }
-                $self->{insideName} = 0;
-            }
-            elsif ($self->{insideYear})
-            {
-                $self->{curInfo}->{released} = $origtext;
-                $self->{curInfo}->{released} =~ s/([^0-9])//g;
-                $self->{insideYear} = 0;
-            }
-            elsif ($self->{insideAge})
-            {
-                $self->{curInfo}->{suggestedage} = $origtext;
-                $self->{insideAge} = 0;
-            }
-            elsif ($self->{insideDesigner})
-            {
-                $self->{curInfo}->{designedby} .= $origtext.', ';
-                $self->{insideDesigner} = 0;
-            } 
-            elsif ($self->{insideArtist})
-            {
-                $self->{curInfo}->{illustratedby} .= $origtext.', ';
-                $self->{insideArtist} = 0;
-            }
-            elsif ($self->{insidePublisher})
-            {
-                $self->{curInfo}->{publishedby} .= $origtext.', ';
-                $self->{insidePublisher} = 0;
-            }
-            elsif ($self->{insideMinPlayers})
-            {
-                $self->{minPlayers} = $origtext;
-                $self->{insideMinPlayers} = 0;
-            }
-            elsif ($self->{insideMaxPlayers})
-            {
-                $self->{curInfo}->{players} = $self->{minPlayers}."-".$origtext;
-                $self->{insideMaxPlayers} = 0;
-            }
-            elsif ($self->{insidePlayingTime})
-            {
-                $self->{curInfo}->{playingtime} = $origtext;
-                $self->{insidePlayingTime} = 0;
-            }
-            elsif ($self->{insideCategory})
-            {
-                $self->{curInfo}->{category} .= $self->capWord($origtext).',';
-                $self->{insideCategory} = 0;
-            }
-            elsif ($self->{insideMechanic})
-            {
-                $self->{curInfo}->{mechanics} .= $self->capWord($origtext).',';
-                $self->{insideMechanic} = 0;
-            }
-            elsif ($self->{insideExpansion})
-            {
-                $self->{curInfo}->{expandedby} .= $origtext.',';
-                $self->{insideExpansion} = 0;
-            }
-            elsif ($self->{insideImage})
-            {
-                $self->{curInfo}->{boxpic} .= $origtext;
-                $self->{insideImage} = 0;
-            }
-            elsif ($self->{insideDescription})
-            {
-                $self->{curInfo}->{description} = $origtext;
-                $self->{insideDescription} = 0;
-            }
+                push @{$self->{curInfo}->{expandedby}}, [$expansion->{content}];
+            }                         
+            $self->{curInfo}->{web} = "http://boardgamegeek.com/boardgame/".$xml->{boardgame}->{objectid};
         }
     }
 
@@ -271,44 +160,61 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             released => 1,
         };
 
-        $self->{isBoardgame} = 0;
-        $self->{curName} = undef;
-        $self->{curUrl} = undef;
-
         return $self;
+    }
+    
+    sub getItemUrl
+    {
+        my ($self, $url) = @_;
+        
+        if (!$url)
+        {
+            # If we're not passed a url, return a hint so that gcstar knows what type
+            # of addresses this plugin handles
+            $url = "http://www.boardgamegeek.com";
+        }
+        elsif (index($url,"xmlapi") < 0)
+        {
+            # Url isn't for the bgg api, so we need to find the game id
+            # and return a url corresponding to the api page for this game       
+            my $found = index(reverse($url),"/");
+            if ( $found >= 0 )
+            {
+                my $id = substr(reverse($url), 0, $found);
+                $url = "http://www.boardgamegeek.com/xmlapi/boardgame/".reverse($id);
+            }
+        }
+        return $url;
     }
 
     sub preProcess
     {
         my ($self, $html) = @_;
-        
-        $self->{parsingEnded} = 0;
-        
-        $html =~ s/"&#34;/'"/g;
-        $html =~ s/&#34;"/"'/g;
-        $html =~ s//'/g;
-        $html =~ s//.../g;
-        $html =~ s|</a></b><br>|</a><br>|;
-             
+
         return $html;
+    }
+    
+    sub decodeEntitiesWanted
+    {
+        return 0;
     }
 
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-                # Quick and dirty fixes because the bgg api struggles with some words.
-                $word =~ s/the\+/\+/ig;
-                $word =~ s/\+and+/\+/g;
-                $word =~ s/\+of\+/\+/g;
-		return "http://www.boardgamegeek.com/xmlapi/search?search=$word";
+        my ($self, $word) = @_;
+        # Quick and dirty fixes because the bgg api struggles with some words.
+        $word =~ s/the\+/\+/ig;
+        $word =~ s/\+and+/\+/g;
+        $word =~ s/\+of\+/\+/g;
+
+        return "http://www.boardgamegeek.com/xmlapi/search?search=$word";
     }
     
-    sub getItemUrl
+    sub changeUrl
     {
-		my ($self, $url) = @_;
-		
-		return $url if $url =~ /^http:/;
-		return "http://www.boardgamegeek.com".$url;
+        my ($self, $url) = @_;
+        # Make sure the url is for the api, not the main movie page
+        return $self->getItemUrl($url);
     }
 
     sub getName
@@ -330,8 +236,34 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     {
         return 'EN';
     }
+
+    sub getCharset
+    {
+        my $self = shift;
     
+        return "UTF-8";
+    }
     
+    sub getSearchCharset
+    {
+        my $self = shift;
+        
+        # Need urls to be double character encoded
+        return "utf8";
+    }
+
+    sub convertCharset
+    {
+        my ($self, $value) = @_;
+        return $value;
+    }
+
+    sub getNotConverted
+    {
+        my $self = shift;
+        return [];
+    }
+
 }
 
 1;
