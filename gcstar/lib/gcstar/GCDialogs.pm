@@ -325,8 +325,43 @@ $hasAboutDialog = 0 if $@;
             $self->vbox->pack_start($self->{scrollArea},1,1,0);
             my ($screenWidth, $screenHeight) = ($self->get_screen->get_width, $self->get_screen->get_height);
             my ($pixWidth, $pixHeight) = ($self->{originalPixbuf}->get_width, $self->{originalPixbuf}->get_height);
-            $pixWidth = $screenWidth - 30 if $pixWidth > ($screenWidth - 30);
-            $pixHeight = $screenHeight - 100 if $pixHeight > ($screenHeight - 100);
+            
+            # Minimum amount of spacing we want to leave for panels, window decorations, borders, etc
+            my $heightMargin = 150;
+            my $widthMargin = 30;
+            
+            my $ratio = $pixWidth / $pixHeight;
+            
+            # Check if picture will fit into screen, or if we'll need to resize
+            if (($pixHeight > ($screenHeight - $heightMargin)) && ($pixWidth <= ($screenWidth - $widthMargin)))
+            {
+                # Image is higher than vertical space we have available, but not wider
+                $pixHeight = $screenHeight - $heightMargin;
+                $pixWidth = $pixHeight * $ratio;
+            }
+            elsif (($pixHeight <= ($screenHeight - $heightMargin)) && ($pixWidth > ($screenWidth - $widthMargin)))
+            {
+                # Image is wider than horizontal space we have available, but not taller
+                $pixWidth = $screenWidth - $widthMargin;
+                $pixHeight = $pixWidth / $ratio;            
+            }
+            elsif (($pixHeight > ($screenHeight - $heightMargin)) && ($pixWidth > ($screenWidth - $widthMargin)))
+            {
+                # Image is both too high and too wide for space we have, so see which direction will be
+                # affected the most
+                if ($screenHeight - $heightMargin - $pixHeight < $screenWidth - $widthMargin - $pixWidth)
+                {
+                    # Constrained by vertical height
+                    $pixHeight = $screenHeight - $heightMargin;
+                    $pixWidth = $pixHeight * $ratio;               
+                }
+                else
+                {
+                    # Constrained by horizontal width
+                    $pixWidth = $screenWidth - $widthMargin;
+                    $pixHeight = $pixWidth / $ratio;                   
+                }
+            }
             $self->{image}->parent->set_size_request($pixWidth, $pixHeight);
         }
         else
