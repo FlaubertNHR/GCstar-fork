@@ -435,32 +435,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        
-        # For some reason, allocine does not like properly encoded accent characters
-        # so we have to strip out all the accents before searching
-        my $decodedWord = $word;
-        # First, decode the search term, since it's already been url encoded
-        $decodedWord =~ s/\%([A-Fa-f0-9]{2})/pack('C', hex($1))/seg;
-        # Then replace accented characters
-        $decodedWord = replaceAccents($decodedWord);
-         
-        return "http://www.allocine.fr/recherche/?q=$decodedWord&f=3&rub=1";
+
+        return "http://www.allocine.fr/recherche/?q=$word&f=3&rub=1";
     }
     
-    require Encode;
-    use Unicode::Normalize;
-    # Strip out accents from a string and replace them with the non-accented character
-    sub replaceAccents
+    sub getSearchCharset
     {
-        my $string = shift;
+        my $self = shift;
         
-        # Decompose string
-        $string = NFD( $string );
-        # Get rid off all the unwanted characters
-        $string =~ s/\pM//g;
-        $string =~ s/[^\0-\x80]//g;
-        
-        return $string;
+        # Need urls to be double character encoded
+        return "utf8";
     }
     
     sub getItemUrl
