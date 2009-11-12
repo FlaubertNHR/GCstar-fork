@@ -24,9 +24,6 @@ package GCPlugins::GCboardgames::GCboardgamesCommon;
 
 use strict;
 
-our $MAX_ACTORS = 6;
-our $MAX_DIRECTORS = 4;
-
 use GCPlugins::GCPluginsBase;
 
 {
@@ -46,6 +43,15 @@ use GCPlugins::GCPluginsBase;
     sub getSearchFieldsArray
     {
         return ['name'];
+    }
+    
+    sub loadUrl
+    {
+        my ($self, $url) = @_;
+        
+        $self->SUPER::loadUrl($url);
+
+        return $self->{curInfo};
     }
 }
 
