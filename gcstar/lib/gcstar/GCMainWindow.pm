@@ -232,11 +232,13 @@ use Gtk2;
         {
             ($baseUrl = $_->getItemUrl) =~ s/http:\/\/(w{3})?//;
             $plugin = $_;
-            last if $url =~ m/$baseUrl/;
+            last if (($baseUrl) && ($url =~ m/$baseUrl/));
         }
+
         return unless $url =~ m/$baseUrl/;
         $self->setWaitCursor($self->{lang}->{StatusGetInfo});
         $self->newItem;
+        $plugin->{bigPics} = $self->{options}->bigPics;
         my $info = $plugin->loadUrl($url);
         $self->restoreCursor;
         return if ! $info->{$self->{model}->{commonFields}->{title}};        
