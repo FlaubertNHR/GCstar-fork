@@ -145,6 +145,11 @@ sub loadAllPlugins
                     $plugin->{nextUrl} = $info->{nextUrl};
 
                     $plugin->load;
+                    
+                    # Remove the user agent part of the data, otherwise the Storable lib complains
+                    # about not being able to store the sub's stored in it.
+                    undef($plugin->{ua});
+                    
                     local $Storable::forgive_me = 1;
                     store_fd $plugin, $self->{data};
                 }
