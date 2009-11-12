@@ -157,7 +157,6 @@ use strict;
         my ($self, $coloredStars, $glowingStars) = @_;
 
         # Make sure we don't try to draw the control before the background has been saved
-
         if ( $self->{blankPixbuf} )
         {
 
@@ -242,17 +241,23 @@ use strict;
         # Called when control is first drawn
         my ($self, $event) = @_; 
 
-        # Make a pixbuf of the empty control
+        # Make a small (1x1) pixbuf of the empty control
         $self->{blankPixbuf} = Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
-                                                      $self->allocation->width,
-                                                      $self->allocation->height);
+                                                      1,
+                                                      1);
 
+        # Now, grab the first tiny section of the empty region. We can't grab the whole
+        # thing, because it might not be visible, and it would get filled with random data
         $self->{blankPixbuf}->get_from_drawable($self->window, $self->get_colormap(),
                                                 0, 0, 0, 0,
-                                                $self->allocation->width,
-                                                $self->allocation->height);
-
-
+                                                1,
+                                                1);
+                                                
+        # Now, resize this pixbuf to the full size of the control
+        $self->{blankPixbuf} = $self->{blankPixbuf}->scale_simple($self->allocation->width,
+                                                                  $self->allocation->height,
+                                                                  'nearest');                                         
+        
         # Draw the initial control
         if ($self->has_focus)
         {

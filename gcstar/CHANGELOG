@@ -29,6 +29,7 @@
 		  any of the criteria" type filters.
 		- Searching OFDB with German characters works properly
 		- No more storable warnings when searching from plugins
+		- Fix star rating widget display with small screen sizes
 
 -------------------------------------------------------------------
 
