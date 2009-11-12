@@ -27,6 +27,7 @@
 		  old path.
 		- Exporting only visible items now works properly with "items matching
 		  any of the criteria" type filters.
+		- Searching OFDB with German characters works properly
 
 -------------------------------------------------------------------
 
