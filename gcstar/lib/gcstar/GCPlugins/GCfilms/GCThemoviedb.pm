@@ -42,71 +42,105 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            if ($page !~ m/<movie>Nothing found.<\/movie>/)
+            if ($page !~ m/>Nothing found.<\/movie/)
             {
-                $xml = $xs->XMLin($page, ForceArray => ['movie'], KeyAttr => ['id']);
+                $xml = $xs->XMLin($page, ForceArray => ['movie','alternative_name'], KeyAttr => ['id']);
                 my $movie;
-            
                 foreach $movie ( keys( %{ $xml -> {'movies'} -> {'movie'}} ) )
                 {
                     # We only want movies, not series and everything else the api returns
                     if ($xml->{'movies'}->{'movie'}->{$movie}->{'type'} eq "movie")
-                        
                     {
-                         $self->{itemIdx}++;
-                         $self->{itemsList}[$self->{itemIdx}]->{url} = "http://api.themoviedb.org/2.0/Movie.getInfo?id=" .
-                                $movie . "&api_key=9fc8c3894a459cac8c75e3284b712dfc";    
-                         $self->{itemsList}[$self->{itemIdx}]->{title} = $xml->{'movies'}->{'movie'}->{$movie}->{'name'};
-                         # If the release date is missing, it will be returned as an array, so only save the release if
-                         # it's not an array
-                         if (!ref($xml->{'movies'}->{'movie'}->{$movie}->{'released'}))
-                         {
-                              $self->{itemsList}[$self->{itemIdx}]->{date} = $xml->{'movies'}->{'movie'}->{$movie}->{'released'};
-                         }
-                     }
+                        $self->{itemIdx}++;
+                        my $url = "http://api.themoviedb.org/2.1/Movie.getInfo/en/xml/9fc8c3894a459cac8c75e3284b712dfc/".$movie;
+                        # If the release date is missing, it will be returned as an array, so only save the release if
+                        # it's not an array
+                        my $released = "";
+                        if (!ref($xml->{'movies'}->{'movie'}->{$movie}->{'released'}))
+                        {
+                            $released = $xml->{'movies'}->{'movie'}->{$movie}->{'released'};
+                        }
+                        $self->{itemsList}[$self->{itemIdx}]->{date} = $released;
+                        $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+                        $self->{itemsList}[$self->{itemIdx}]->{title} = $xml->{'movies'}->{'movie'}->{$movie}->{'name'};
+                        # Now, check if there's any alternative names, and if so, add them in as 
+                        # additional search results.
+                        for my $alternateName (@{$xml->{'movies'}->{'movie'}->{$movie}->{alternative_name}})
+                        {
+                            if (!ref($alternateName))
+                            {
+                                $self->{itemIdx}++;
+                                $self->{itemsList}[$self->{itemIdx}]->{date} = $released;
+                                $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+                                $self->{itemsList}[$self->{itemIdx}]->{title} = $alternateName;
+                            }
+                        }                             
+                        
+                    }
                 }
             }
         }
         else
         {
-            $xml = $xs->XMLin($page, ForceArray => ['country', 'person', 'category'], KeyAttr => ['id']);
-            
-            $self->{curInfo}->{title} = $xml->{moviematches}->{movie}->{title};
-            $self->{curInfo}->{webPage} = $xml->{moviematches}->{movie}->{url};
-            
+            $xml = $xs->XMLin($page, ForceArray => ['country', 'person', 'category', 'size', 'alternative_name'], KeyAttr => ['']);   
+            my $usingAlternateName = 0;
+            if (($xml->{movies}->{movie}->{name} ne $self->{itemsList}[$self->{wantedIdx}]->{title})
+                && ($self->{itemsList}[$self->{wantedIdx}]->{title}))
+            {
+                # Name returned by tmdb is different to the one the user selected
+                # this means they choose an translated name, so use the name they choose
+                # as the default, and put tmdb's name in as the original (untranslated) name of the movie
+                $self->{curInfo}->{title} = $self->{itemsList}[$self->{wantedIdx}]->{title};   
+                $self->{curInfo}->{original} = $xml->{movies}->{movie}->{name};
+            }
+            else
+            {
+                $self->{curInfo}->{title} = $xml->{movies}->{movie}->{name};
+            }   
+            # Now, add any alternate names
+            for my $alternateName (@{$xml->{movies}->{movie}->{alternative_name}})
+            {
+                if ((!ref($alternateName)) && ($alternateName ne $self->{curInfo}->{title}))
+                {
+                    $self->{curInfo}->{original} .= ", "
+                        if $self->{curInfo}->{original};
+                    $self->{curInfo}->{original} .= $alternateName;
+                }
+            }                
+
+            $self->{curInfo}->{webPage} = $xml->{movies}->{movie}->{url};
+
             # The following fields could be missing from the xml, so we need to check if they're blank
             # (in which case they'll be a array)
-            $self->{curInfo}->{synopsis} = $xml->{moviematches}->{movie}->{short_overview}
-                if (!ref($xml->{moviematches}->{movie}->{short_overview}));
-            $self->{curInfo}->{ratingpress} = $xml->{moviematches}->{movie}->{rating}
-                if (!ref($xml->{moviematches}->{movie}->{rating}));
-            $self->{curInfo}->{date} = $xml->{moviematches}->{movie}->{release}
-                if (!ref($xml->{moviematches}->{movie}->{release}));
-            $self->{curInfo}->{time} = $xml->{moviematches}->{movie}->{runtime}." mins"
-                if (!ref($xml->{moviematches}->{movie}->{runtime}));
-                
-            for my $country (@{$xml->{moviematches}->{movie}->{production_countries}->{country}})
+            $self->{curInfo}->{synopsis} = $xml->{movies}->{movie}->{overview}
+                if (!ref($xml->{movies}->{movie}->{overview}));
+            $self->{curInfo}->{ratingpress} = $xml->{movies}->{movie}->{rating}
+                if (!ref($xml->{movies}->{movie}->{rating}));
+            $self->{curInfo}->{date} = $xml->{movies}->{movie}->{released}
+                if (!ref($xml->{movies}->{movie}->{released}));
+            $self->{curInfo}->{time} = $xml->{movies}->{movie}->{runtime}." mins"
+                if (!ref($xml->{movies}->{movie}->{runtime}));
+            for my $country (@{$xml->{movies}->{movie}->{countries}->{country}})
             {
                 $self->{curInfo}->{country} .= $country->{name}.', ';
             }     
             $self->{curInfo}->{country} =~ s/, $//;
-            
-            for my $person (@{$xml->{moviematches}->{movie}->{people}->{person}})
+            for my $person (@{$xml->{movies}->{movie}->{cast}->{person}})
             {
                 my $name = $person->{name};
                 # Strip any blank spaces from start and end of name
                 $name =~ s/\s*$//;
                 $name =~ s/^\s*//;
-                if ($person->{job} eq "director")
+                if ($person->{job} eq "Director")
                 {
                     $self->{curInfo}->{director} .= $name.', ';
                 }
-                elsif ($person->{job} eq "actor")
+                elsif ($person->{job} eq "Actor")
                 {
                     if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS)
                     {
                         push @{$self->{curInfo}->{actors}}, [$name];
-                        my $role = $person->{role};
+                        my $role = $person->{character};
                         $role =~ s/\s*$//;
                         $role =~ s/^\s*//;
                         push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $role;
@@ -115,25 +149,27 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
             }     
             $self->{curInfo}->{director} =~ s/, $//;
-            
-            for my $category (@{$xml->{moviematches}->{movie}->{categories}->{category}})
+            for my $category (@{$xml->{movies}->{movie}->{categories}->{category}})
             {
-                push @{$self->{curInfo}->{genre}}, [$category->{name}];
+                push @{$self->{curInfo}->{genre}}, [$category->{name}]
+                    if ($category->{type} eq 'genre');
             }            
-            
-            for my $poster (@{$xml->{moviematches}->{movie}->{poster}})
+            for my $image (@{$xml->{movies}->{movie}->{images}->{image}})
             {
-                # Fetch either the big original pic, or just the small thumbnail pic
-                if ((($self->{bigPics}) && ($poster->{size} eq "original"))
-                    || (!($self->{bigPics}) && ($poster->{size} eq "thumb")))
+                if ($image->{type} eq "poster")
                 {
-                    if (!$self->{curInfo}->{image})
+                    # Fetch either the big original pic, or just the small thumbnail pic
+                    if ((($self->{bigPics}) && ($image->{size} eq "original"))
+                        || (!($self->{bigPics}) && ($image->{size} eq "thumb")))
                     {
-                        $self->{curInfo}->{image} = $poster->{content};
-                    }
-                    elsif (!$self->{curInfo}->{backpic})
-                    {
-                        $self->{curInfo}->{backpic} = $poster->{content};
+                        if (!$self->{curInfo}->{image})
+                        {
+                            $self->{curInfo}->{image} = $image->{url};
+                        }
+                        elsif (!$self->{curInfo}->{backpic})
+                        {
+                            $self->{curInfo}->{backpic} = $image->{url};
+                        }
                     }
                 }
             }   
