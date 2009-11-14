@@ -47,7 +47,7 @@
         MinimumAge => 'Minimum age',
         Genre => 'Genre',
         Image => 'Picture',
-        Original => 'Original title',
+        Original => 'Alternative titles',
         Actors => 'Cast',
         Actor => 'Actor',
         Role => 'Role',
