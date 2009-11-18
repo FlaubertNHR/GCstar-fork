@@ -31,6 +31,8 @@
 		- No more storable warnings when searching from plugins
 		- Fix star rating widget display with small screen sizes
 		- Better sizing of image display window
+		- GCstar now correctly installs icons in the hicolor theme, and now includes
+		  a scalable svg icon
 
 -------------------------------------------------------------------
 
