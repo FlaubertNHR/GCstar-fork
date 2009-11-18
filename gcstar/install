@@ -113,16 +113,46 @@ sub clean
 
     if (-w '/usr/share/applications')
     {
-	unlink '/usr/share/applications/gcstar.desktop';
+	    unlink '/usr/share/applications/gcstar.desktop';
     }
     else
     {
-	unlink $home.'/.local/share/applications/gcstar.desktop'; 
+	    unlink $home.'/.local/share/applications/gcstar.desktop'; 
     }
 
     unlink '/usr/share/pixmaps/gcstar.png'
-	if (-w '/usr/share/pixmaps');
-
+	    if (-w '/usr/share/pixmaps');
+	
+	# Remove icons
+	unlink '/usr/share/icons/hicolor/16x16/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/16x16/apps');
+	unlink '/usr/share/icons/hicolor/22x22/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/16x16/apps');
+	unlink '/usr/share/icons/hicolor/24x24/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/24x24/apps');
+	unlink '/usr/share/icons/hicolor/32x32/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/32x32/apps');
+	unlink '/usr/share/icons/hicolor/36x36/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/36x36/apps');
+	unlink '/usr/share/icons/hicolor/48x48/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/48x48/apps');
+	unlink '/usr/share/icons/hicolor/64x64/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/64x64/apps');
+	unlink '/usr/share/icons/hicolor/72x72/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/72x72/apps');
+	unlink '/usr/share/icons/hicolor/96x96/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/96x96/apps');
+	unlink '/usr/share/icons/hicolor/128x128/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/128x128/apps');
+	unlink '/usr/share/icons/hicolor/192x192/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/192x192/apps');
+	unlink '/usr/share/icons/hicolor/256x256/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/256x256/apps');
+	unlink '/usr/share/icons/hicolor/scalable/apps/gcstar.svg'
+		if (-w '/usr/share/icons/hicolor/scalable/apps');
+    system 'gtk-update-icon-cache /usr/share/icons/hicolor';
+    
+    # Remove mime type
     unlink '/usr/share/mime/packages/gcstar.xml'
 		if (-w '/usr/share/mime/packages');
 
@@ -167,11 +197,40 @@ sub installMenu
 	copy 'share/gcstar/icons/gcstar_48x48.png', '/usr/share/pixmaps/gcstar.png'
 		if (-w '/usr/share/pixmaps');
 
-        copy 'share/applications/gcstar.xml', '/usr/share/mime/packages'
+	copy 'share/gcstar/icons/gcstar_16x16.png', '/usr/share/icons/hicolor/16x16/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/16x16/apps');
+	copy 'share/gcstar/icons/gcstar_22x22.png', '/usr/share/icons/hicolor/22x22/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/16x16/apps');
+	copy 'share/gcstar/icons/gcstar_24x24.png', '/usr/share/icons/hicolor/24x24/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/24x24/apps');
+	copy 'share/gcstar/icons/gcstar_32x32.png', '/usr/share/icons/hicolor/32x32/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/32x32/apps');
+	copy 'share/gcstar/icons/gcstar_36x36.png', '/usr/share/icons/hicolor/36x36/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/36x36/apps');
+	copy 'share/gcstar/icons/gcstar_48x48.png', '/usr/share/icons/hicolor/48x48/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/48x48/apps');
+	copy 'share/gcstar/icons/gcstar_64x64.png', '/usr/share/icons/hicolor/64x64/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/64x64/apps');
+	copy 'share/gcstar/icons/gcstar_72x72.png', '/usr/share/icons/hicolor/72x72/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/72x72/apps');
+	copy 'share/gcstar/icons/gcstar_96x96.png', '/usr/share/icons/hicolor/96x96/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/96x96/apps');
+	copy 'share/gcstar/icons/gcstar_128x128.png', '/usr/share/icons/hicolor/128x128/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/128x128/apps');
+	copy 'share/gcstar/icons/gcstar_192x192.png', '/usr/share/icons/hicolor/192x192/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/192x192/apps');
+	copy 'share/gcstar/icons/gcstar_256x256.png', '/usr/share/icons/hicolor/256x256/apps/gcstar.png'
+		if (-w '/usr/share/icons/hicolor/256x256/apps');
+	copy 'share/gcstar/icons/gcstar_scalable.svg', '/usr/share/icons/hicolor/scalable/apps/gcstar.svg'
+		if (-w '/usr/share/icons/hicolor/scalable/apps');
+    system 'gtk-update-icon-cache /usr/share/icons/hicolor';
+
+    copy 'share/applications/gcstar.xml', '/usr/share/mime/packages'
 		if (-w '/usr/share/mime/packages');
 
-        system 'update-desktop-database';
-        system 'update-mime-database /usr/share/mime';
+    system 'update-desktop-database';
+    system 'update-mime-database /usr/share/mime';
+    
 
 }
 
