@@ -1,3 +1,50 @@
+1.5.0
+
+	* Changements dans l'interface utilisateur
+		- Quand trop de champs sont affichés dans la boîte de dialogue
+		  permettant de choisir lesquels doivent être affichés, des barres
+		  de défilement sont utilisées.
+	* Changements dans les collections
+		- Ajout d'un attribut optionnel sur les champs d'une collection,
+		  sorttype, qui impose la méthode de tri pour ce champ. Peut contenir
+		  la valeur 'number' ou 'date'.
+	* Corrections de problèmes
+		- La prévisualition lors du téléchargement d'informations ne
+		  fonctionnait plus.
+		- Le bouton pour ouvrir la page web associée à un élément était
+		  désactivée quand la collection était verrouillée.
+		- Il était impossible de changer le titre à rechercher sur les sites
+		  web.
+		- Certaines collections ne pouvaient plus être ouvertes si des champs
+		  personnalisés étaient utilisés.
+		- Les groupes des champs étaient affichés plus d'une fois lors de
+		  l'ajout de champs personnalisés.
+		- Plusieurs corrections pour le mode image.
+		- La liste des acteurs n'était pas récupérée lors de l'utilisation
+		  d'imdb avec un module d'importation.
+		- Le tri par date de sortie ne fonctionnait pas avec des formats
+		  différents de 'yyyy-mm-dd'.
+		- Sur les systèmes Windows, GCstar store à présent sa configuration
+		  dans le répertoire des données applicatives de l'utilisateur, plutôt
+		  que dans le répertoire d'installation. Cela permet d'arrêter que
+		  GCstar ait besoind des droits administrateur pour fonctionner. Au
+		  premier lancement de cette nouvelle version, GCstar va
+		  automatiquement copier la configuration depuis l'ancien emplacement.
+		- Exporter seulement les élément visibles fonctionne à présent
+		  correctement avec les filtres de type "Éléments correspondants à au
+		  moins un critère".
+		- La recherche OFDB avec des caractères allemands fonctionne
+		  correctement.
+		- Plus de message d'avertissement dans la console lors d'une recherche.
+		- Correction avec l'affichage sous forme d'étoile pour les petits
+		  écrans.
+		- Meilleur redimensionnement des images lorsqu'affichées dans une
+		  fenêtre.
+		- GCstar installe maintenant correctement les icones dans le thème
+		  hicolor et contient aussi maintenant une icône vectorielle SVG.
+
+-------------------------------------------------------------------
+
 1.5.0 beta1
 
 	* Changements dans l'interface utilisateur

@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 
-use XML::XSLT;
+use XML::LibXSLT;
 
 my $xslfile = $ARGV[0];
 my $xmlfile = $ARGV[1];

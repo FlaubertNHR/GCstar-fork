@@ -1,4 +1,4 @@
-1.5.0 beta2
+1.5.0
 
 	* User interface changes
 		- When too many fields are shown in the dialog box to select which of
@@ -20,10 +20,10 @@
 		  plugin
 		- Sorting by movie release date was not working with non 'yyyy-mm-dd'
 		  formats
-		- On Windows systems, gcstar now stores its configuration files in the
-		  users Application Data folder, rather than in the gcstar program
-		  folder. This should stop gcstar needing admin rights to run. On first
-		  run of the new version, gcstar should copy the configuration from the
+		- On Windows systems, GCstar now stores its configuration files in the
+		  users Application Data folder, rather than in the GCstar program
+		  folder. This should stop GCstar needing admin rights to run. On first
+		  run of the new version, GCstar should copy the configuration from the
 		  old path.
 		- Exporting only visible items now works properly with "items matching
 		  any of the criteria" type filters.

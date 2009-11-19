@@ -590,8 +590,8 @@ Ils peuvent être ajoutés dans l\'onglet Filtres des réglages de la collection
         'BookmarksNewFolder' => 'Nouveau répertoire',
 
         'AdvancedSearchType' => 'Type de recherche',
-        'AdvancedSearchTypeAnd' => 'Eléments correspondants à tous les critères',
-        'AdvancedSearchTypeOr' => 'Eléments correspondants à au moins un critère',
+        'AdvancedSearchTypeAnd' => 'Éléments correspondants à tous les critères',
+        'AdvancedSearchTypeOr' => 'Éléments correspondants à au moins un critère',
         'AdvancedSearchCriteria' => 'Critères',
         'AdvancedSearchAnyField' => 'N\'importe quel champ',
         'AdvancedSearchSaveTitle' => 'Sauvegarder la recherche',
