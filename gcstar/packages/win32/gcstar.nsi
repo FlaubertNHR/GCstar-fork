@@ -3,7 +3,7 @@
 
 ; Helper defines
 !define PRODUCT_NAME "GCstar"
-!define PRODUCT_VERSION "1.5.0.beta1"
+!define PRODUCT_VERSION "1.5.0"
 !define PRODUCT_PUBLISHER "Tian"
 !define PRODUCT_WEB_SITE "http://www.gcstar.org/"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\${PRODUCT_NAME}"
@@ -88,7 +88,6 @@ ${LANG_LOAD} "Russian"
 ${LANG_LOAD} "SerbianLatin"
 ${LANG_LOAD} "Turkish"
 
-SetShellVarContext all
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
 OutFile "${PRODUCT_NAME}_${PRODUCT_VERSION}_Setup.exe"
 InstallDir "$PROGRAMFILES\GCstar"
@@ -101,6 +100,7 @@ InstType "$(INSTALL_APP_ONLY)"
 InstType "$(INSTALL_FULL)"
 
 Function .onInit
+  SetShellVarContext all
   !define MUI_LANGDLL_ALWAYSSHOW
   !insertmacro MUI_LANGDLL_DISPLAY
 
@@ -127,6 +127,7 @@ Function LaunchGCstar
 FunctionEnd
 
 Section "$(SEC_UN)" SEC01
+  SetShellVarContext all
   SectionIn 3
   ReadRegStr $R0 HKLM \
   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}" \
@@ -137,6 +138,7 @@ Section "$(SEC_UN)" SEC01
 SectionEnd
 
 Section "!GCstar" SEC02
+  SetShellVarContext all
   SectionIn 1 2 3 RO
   SetOutPath "$INSTDIR"
   SetOverwrite try
@@ -167,12 +169,14 @@ SectionEnd
 SectionGroup "$(SEC_ICONS)" GroupSec02
 
 Section "$(SEC_DSK)" SEC05
+  SetShellVarContext all
   SectionIn 1 3
   SetOutPath "$INSTDIR\bin"
   CreateShortCut "$DESKTOP\$(LINK_APPLICATION).lnk" '"$INSTDIR\bin\gcstar.bat"' "" $INSTDIR\share\gcstar\icons\GCstar.ico "" SW_SHOWMINIMIZED "" "$(LINK_APPLICATION_DESCRIPTION)"
 SectionEnd
 
 Section "$(SEC_QUICK)" SEC06
+  SetShellVarContext all
   SectionIn 1 3
   StrCmp $QUICKLAUNCH $TEMP +3
   SetOutPath "$INSTDIR\bin"
@@ -182,6 +186,7 @@ SectionEnd
 SectionGroupEnd
 
 Section -AdditionalIcons
+  SetShellVarContext all
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
   CreateShortCut "$SMPROGRAMS\$ICONS_GROUP\$(LINK_UPDATE).lnk" '"$INSTDIR\bin\update.bat"' "" $INSTDIR\share\gcstar\icons\icon_install.ico "" "" "" "$(LINK_UPDATE_DESCRIPTION)"
   WriteIniStr "$INSTDIR\${PRODUCT_NAME}.url" "InternetShortcut" "URL" "${PRODUCT_WEB_SITE}"
@@ -191,6 +196,7 @@ Section -AdditionalIcons
 SectionEnd
 
 Section -Post
+  SetShellVarContext all
   WriteUninstaller "$INSTDIR\uninst.exe"
   WriteRegStr HKLM "${PRODUCT_DIR_REGKEY}" "" "$INSTDIR"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayName" "$(^Name)"
@@ -226,7 +232,7 @@ Function un.onInit
 FunctionEnd
 
 Section Uninstall
-
+  SetShellVarContext all
   MessageBox MB_ICONQUESTION|MB_YESNO|MB_DEFBUTTON2 "$(UN_QUESTION)" IDYES DoUnInstall
   
   Abort "$(UN_ABORTED)"
