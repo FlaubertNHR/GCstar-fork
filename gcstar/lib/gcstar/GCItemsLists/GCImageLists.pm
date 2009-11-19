@@ -337,14 +337,11 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $columns, $refresh) = @_;
         $self->{columns} = $columns;
-        if ($self->{dynamicSize})
-        {
-            my $init = $self->{initializing};
-            $self->{initializing} = 1;
-            $self->refresh($refresh);
-            $self->enhanceAllPictures;
-            $self->{initializing} = $init;
-        }
+        my $init = $self->{initializing};
+        $self->{initializing} = 1;
+        $self->refresh($refresh);
+        $self->enhanceAllPictures;
+        $self->{initializing} = $init;
     }
 
     sub createPixbuf
