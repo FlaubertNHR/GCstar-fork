@@ -498,6 +498,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Author',
         'PluginsLang' => 'Bahasa',
         'PluginsUseSite' => 'Gunakan situs yang dipilih untuk pencarian seterusnya',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Borrower Configuration',
         'BorrowersList' => 'Peminjam',

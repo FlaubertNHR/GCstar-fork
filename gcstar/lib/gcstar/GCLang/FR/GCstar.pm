@@ -497,6 +497,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Auteur',
         'PluginsLang' => 'Langue',
         'PluginsUseSite' => 'Utiliser le site sélectionné pour les futures recherches',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
         
         'BorrowersTitle' => 'Configuration des emprunteurs',
         'BorrowersList' => 'Emprunteurs',

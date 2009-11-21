@@ -495,6 +495,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Författare',
         'PluginsLang' => 'Språk',
         'PluginsUseSite' => 'Använd valda hemsidor för framtida sökningar',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Konfigurera låntagare',
         'BorrowersList' => 'Låntagare',

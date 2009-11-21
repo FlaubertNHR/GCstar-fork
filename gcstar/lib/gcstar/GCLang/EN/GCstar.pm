@@ -285,6 +285,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Author',
         'PluginsLang' => 'Language',
         'PluginsUseSite' => 'Use selected site for future searches',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar', 
 
         'ResultsTitle' => 'Select an item',
         'ResultsNextTip' => 'Search in next site',

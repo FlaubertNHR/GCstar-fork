@@ -498,6 +498,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Γράφτηκε από',
         'PluginsLang' => 'Γλώσσα',
         'PluginsUseSite' => 'Χρήση της επιλεγμένης ιστοσελίδας για τις αναζητήσεις',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Διαχείριση των δανειοληπτών',
         'BorrowersList' => 'Δανειολήπτες',

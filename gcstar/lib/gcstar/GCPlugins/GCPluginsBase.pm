@@ -193,6 +193,14 @@ use utf8;
         return getCharset;
     }
     
+    # Determines whether plugin should be the default plugins gcstar uses.
+    # Plugins with this attribute set will appear first in plugin list,
+    # and will be highlighted with a star icon
+    sub isPreferred
+    {
+        return 0;
+    }
+  	     
     sub getNotConverted
     {
         my $self = shift;

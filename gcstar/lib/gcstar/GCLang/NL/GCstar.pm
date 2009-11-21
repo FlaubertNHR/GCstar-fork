@@ -496,6 +496,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Auteur',
         'PluginsLang' => 'Taal',
         'PluginsUseSite' => 'Gebruik geselecteerde website voor verdere zoekacties',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Lenersconfiguratie',
         'BorrowersList' => 'Leners',

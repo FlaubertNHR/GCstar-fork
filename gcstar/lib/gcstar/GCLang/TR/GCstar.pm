@@ -502,6 +502,7 @@ http://le-spektre.org\'a aittir.',
         'PluginsAuthor' => 'Yazarı',
         'PluginsLang' => 'Dil',
         'PluginsUseSite' => 'Her zaman bu siteyi kullan',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Ödünç Seçenekleri',
         'BorrowersList' => 'Borrowers',

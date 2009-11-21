@@ -496,6 +496,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Autor',
         'PluginsLang' => 'Jazyk',
         'PluginsUseSite' => 'Použít vybraný server pro další hledání',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Konfigurace dlužníků',
         'BorrowersList' => 'Dlužníci',

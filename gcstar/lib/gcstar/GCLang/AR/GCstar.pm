@@ -516,6 +516,7 @@ mbnoimi@gmail.com',
         'PluginsAuthor' => 'المؤلف',
         'PluginsLang' => 'اللغة',
         'PluginsUseSite' => 'أستخدم الموقع المحدّد من أجل عمليات البحث المستقبلية',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'إعدادات الإستعارة',
         'BorrowersList' => 'المستعيرون',

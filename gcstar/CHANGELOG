@@ -1,3 +1,7 @@
+	- Some plugins are now preferred by gcstar, these are for sites with high quality
+      data and with fully operational plugins. These sites are now shown first in the
+	  plugins list, and are marked by a star.
+
 1.5.0
 
 	* User interface changes

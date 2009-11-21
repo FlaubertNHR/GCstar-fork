@@ -498,6 +498,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Szerző',
         'PluginsLang' => 'Nyelv',
         'PluginsUseSite' => 'A kiválasztott oldal használata további keresésekhez',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Kölcsönvevők beállításai',
         'BorrowersList' => 'Kölcsönvevők',

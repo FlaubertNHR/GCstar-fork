@@ -494,6 +494,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Autor',
         'PluginsLang' => 'Jezik',
         'PluginsUseSite' => 'Koristi odabrani sajt za sledeće pretrage',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Opcije za pozajmljivače',
         'BorrowersList' => 'Pozajmljivači',

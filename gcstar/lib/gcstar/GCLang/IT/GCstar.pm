@@ -503,6 +503,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'PluginsAuthor' => 'Autore',
         'PluginsLang' => 'Lingua',
         'PluginsUseSite' => 'Utilizza il sito selezionato per ricerche future',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Configurazione prestiti',
         'BorrowersList' => 'Beneficiari dei prestiti',

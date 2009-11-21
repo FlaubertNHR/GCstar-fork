@@ -497,6 +497,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Autor',
         'PluginsLang' => 'Limbă',
         'PluginsUseSite' => 'Foloseşte situl selectat pentru viitoarele căutări',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Configurare împrumuturi',
         'BorrowersList' => 'Persoane care au împrumutat',

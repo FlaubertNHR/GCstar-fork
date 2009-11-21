@@ -499,6 +499,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Автор',
         'PluginsLang' => 'Мова',
         'PluginsUseSite' => 'Використовувати поточний сайт для майбутніх пошуків',
+        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Налаштування боржників',
         'BorrowersList' => 'Боржники',

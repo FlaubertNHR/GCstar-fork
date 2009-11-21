@@ -498,6 +498,7 @@ http://le-spektre.org',
         'PluginsAuthor' => 'Автор',
         'PluginsLang' => 'Език',
         'PluginsUseSite' => 'Използване на избрания сайт за бъдещи търсения',
+         'PluginsPreferredTooltip' => 'Site recommended by GCstar',
 
         'BorrowersTitle' => 'Конфигуриране на наемателя',
 		'BorrowersList' => 'Наематели',
