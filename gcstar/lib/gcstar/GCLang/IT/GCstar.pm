@@ -152,6 +152,7 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'DialogEnterNumber' => 'Immetere valore',
 
         'RemoveConfirm' => 'Desideri davvero rimuovere questo articolo?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'Nuovo articolo',
         'NewItemTooltip' => 'Aggiungi un nuovo articolo',
         'NoItemFound' => 'Nessun articolo trovato. Effettuare una ricerca su un altro sito?',

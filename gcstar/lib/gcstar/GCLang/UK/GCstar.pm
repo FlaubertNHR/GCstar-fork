@@ -147,6 +147,7 @@
         'DialogEnterNumber' => 'Будь ласка, введіть значення',
 
         'RemoveConfirm' => 'Ви дійсно хочете усунути цей запис?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'Новий запис',
         'NewItemTooltip' => 'Додати новий запис',
         'NoItemFound' => 'Нічого не знайдено. Ви хочете шукати на іншому сайті?',

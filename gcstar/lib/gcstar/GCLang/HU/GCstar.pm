@@ -147,6 +147,7 @@ hogy melyik oldalról valók az információk.',
         'DialogEnterNumber' => 'Addj meg egy értéket',
 
         'RemoveConfirm' => 'Valóban el akarod távolítani az elemet?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'Új elem',
         'NewItemTooltip' => 'Új elem hozzáadása',
         'NoItemFound' => 'Nincs találat. Akarsz egy másik oldalon keresni?',

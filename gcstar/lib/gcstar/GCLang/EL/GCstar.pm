@@ -147,6 +147,7 @@ search plugins) προορίζονται για <b>προσωπική χρήση
         'DialogEnterNumber' => 'Παρακαλώ εισάγετε τιμή',
 
         'RemoveConfirm' => 'Θέλετε πραγματικά να διαγραφεί το στοιχείο;',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'Νέο στοιχείο',
         'NewItemTooltip' => 'Προσθήκη νέου στοιχείου',
         'NoItemFound' => 'Δεν βρέθηκαν αποτελέσματα. Αναζήτηση σε άλλη ιστοσελίδα;',

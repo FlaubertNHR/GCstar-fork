@@ -146,6 +146,8 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'DialogEnterNumber' => 'Prosím zadej hodnotu',
 
         'RemoveConfirm' => 'Opravdu chcete vymazat tuto položku?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
+
         'DefaultNewItem' => 'Nová položka',
         'NewItemTooltip' => 'Přidat novou položku',
         'NoItemFound' => 'Položka nebyla nalezena. Chcete ji zkusit najít na jiném serveru?',

@@ -147,6 +147,8 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'DialogEnterNumber' => 'Introduzca un valor por favor',
 
         'RemoveConfirm' => '¿Realmente quiere eliminar esta película?',  
+        'RemoveConfirmPlural' => '¿Realmente quiere eliminar estas películas?',
+
         'DefaultNewItem' => 'Elemento nuevo',
         'NewItemTooltip' => 'Añadir una nueva película',
         'NoItemFound' => 'Ninguna película encontrada. ¿Quiere intentar una nueva búsqueda en otro sitio?',

@@ -147,6 +147,7 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'DialogEnterNumber' => 'Vă rugăm introduceţi o valoare',
 
         'RemoveConfirm' => 'Sunteţi sigur că doriţi să ştergeţi acest element?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'Element nou',
         'NewItemTooltip' => 'Adaugă un element nou',
         'NoItemFound' => 'Nu a fost găsit nimic. Doriţi să căutaţi pe alt sit?',

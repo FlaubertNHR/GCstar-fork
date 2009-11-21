@@ -144,6 +144,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'DialogEnterNumber' => 'Var god ange ett värde',
 
         'RemoveConfirm' => 'Är du säker på att du vill ta bort denna artikel?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'Ny artikel',
         'NewItemTooltip' => 'Lägg till en ny artikel',
         'NoItemFound' => 'Ingenting hittades. Vill du söka på en annan hemsida?',

@@ -103,8 +103,8 @@ may use the <b>button below item details</b>.',
             'MenuExport' => '_Export',
     
         'MenuEdit'  => '_Edit',
-            'MenuDuplicate' => 'Du_plicate Item',
-            'MenuEditDeleteCurrent' => '_Remove Item',
+            'MenuDuplicate' => 'Du_plicate Item(s)',
+            'MenuEditDeleteCurrent' => '_Remove Item(s)',
             'MenuEditFields' => '_Change Collection Fields',
             'MenuEditLockItems' => '_Lock Collection',
     
@@ -132,7 +132,7 @@ may use the <b>button below item details</b>.',
             'MenuBugReport' => 'Report a Problem',
             'MenuAbout' => '_About GCstar',
     
-        'MenuNewWindow' => 'Show Item in _New Window',
+        'MenuNewWindow' => 'Show Item(s) in _New Window',
         
         'ContextExpandAll' => 'Expand All',
         'ContextCollapseAll' => 'Collapse All',
@@ -147,6 +147,8 @@ may use the <b>button below item details</b>.',
         'DialogEnterNumber' => 'Please enter value',
 
         'RemoveConfirm' => 'Do you really want to remove this item?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
+
         'DefaultNewItem' => 'New item',
         'NewItemTooltip' => 'Add a new item',
         'NoItemFound' => 'Nothing was found. Would you like to search another site?',

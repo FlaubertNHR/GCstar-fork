@@ -147,6 +147,7 @@
         'DialogEnterNumber' => 'Пожалуйста введите занчение',
 
         'RemoveConfirm' => 'Вы действительно хотите удалить этот фильм?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'Новый элемент',
         'NewItemTooltip' => 'Добавить новый фильм',
         'NoItemFound' => 'Фильм не был найде. Хотите поискать на другом сайте?',

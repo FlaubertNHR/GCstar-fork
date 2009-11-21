@@ -156,6 +156,8 @@
         'DialogEnterNumber' => 'قم بإدخال قيمة',
 
         'RemoveConfirm' => 'هل أنت متأكد من حذف هذا العنصر؟',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
+
         'DefaultNewItem' => 'عنصر جديد',
         'NewItemTooltip' => 'إضافة عنصر جديد',
 		'NoItemFound' => 'لم يتم العثور على أي شيء. هل تود البحث ضمن موقع آخر؟',

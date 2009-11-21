@@ -73,9 +73,11 @@ my $timeOutBetweenEnhancements = 50;
         $self->set_border_width(0);
 
         $self->signal_connect('button_press_event' => sub {
-                my ($widget, $event) = @_;
+            my ($widget, $event) = @_;
+            if ($event->button eq 3)
+            {
                 $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
-                    if $event->button eq 3;
+            }
         });
 
         $self->can_focus(1);
@@ -860,7 +862,8 @@ my $timeOutBetweenEnhancements = 50;
             if $item->{mouseHandler};
         $item->{mouseHandler} = $eventBox->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
-            if ($event->type ne '2button-press')
+
+            if (($event->type ne '2button-press') && !(($event->button eq 3) && ($widget->{selected})))
             {
                 my $state = $event->get_state;
                 my $keepPrevious = 0;
@@ -898,8 +901,7 @@ my $timeOutBetweenEnhancements = 50;
             }
             
             $self->{parent}->displayInWindow if $event->type eq '2button-press';
-            $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time)
-                if $event->button eq 3;
+            $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time) if ($event->button eq 3);
             $widget->grab_focus;
             $self->{container}->setCurrentList($self);
         });

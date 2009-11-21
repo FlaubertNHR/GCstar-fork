@@ -146,6 +146,7 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
         'DialogEnterNumber' => 'Voer een waarde in',
 
         'RemoveConfirm' => 'Ben je zeker dat je dit item wilt verwijderen?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'Nieuw item',
         'NewItemTooltip' => 'Voeg een nieuw item toe',
         'NoItemFound' => 'Niets gevonden. Wil je in een andere website zoeken?',

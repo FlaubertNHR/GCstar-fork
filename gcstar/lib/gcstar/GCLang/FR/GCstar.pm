@@ -148,6 +148,8 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'DialogEnterNumber' => 'Veuillez entrer une valeur',
  
         'RemoveConfirm' => 'Voulez-vous vraiment supprimer cet élément ?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
+
         'DefaultNewItem' => 'Nouvel élément',
         'NewItemTooltip' => 'Ajouter un nouvel élément',
         'NoItemFound' => 'Aucun élément ne correspond. Voulez-vous tenter une recherche sur un autre site ?',

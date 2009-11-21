@@ -146,6 +146,7 @@ Webseite, von der die Informationen stammen.',
         'DialogEnterNumber' => 'Bitte geben Sie einen Wert ein',
 
         'RemoveConfirm' => 'Wollen Sie dieses Element wirklich entfernen?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'Neues Element',
         'NewItemTooltip' => 'Element hinzufügen',
         'NoItemFound' => 'Element nicht gefunden. Möchten Sie auf einer anderen Seite suchen?',

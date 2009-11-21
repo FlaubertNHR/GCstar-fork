@@ -136,7 +136,8 @@ use Gtk2;
                                                    [qw/modal destroy-with-parent/],
                                                    'question',
                                                    'cancel',
-                                                   $self->{lang}->{RemoveConfirm});
+                                                   $self->{items}->{multipleMode} ? $self->{lang}->{RemoveConfirmPlural} :
+                                                                                    $self->{lang}->{RemoveConfirm});
 
             my $delButton = Gtk2::Button->new_from_stock('gtk-delete');
             $delButton->can_default(1);
@@ -2617,6 +2618,7 @@ use Gtk2;
     sub displayInWindow
     {
         my ($self, $idx, $random, $select) = @_;
+
         my $title = $self->{items}->getTitle($idx);
 
         my $window;
@@ -2965,7 +2967,7 @@ use Gtk2;
     sub createContextMenu
     {
         my $self = shift;
-      
+
         # Context menu creation. It is displayed when right clicking on a list item.
         $self->{context} = new Gtk2::Menu;
         
@@ -2973,6 +2975,12 @@ use Gtk2;
         {
             $self->{context}->append(Gtk2::TearoffMenuItem->new());
         }
+        
+        my $newWindow = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuNewWindow});
+        $newWindow->signal_connect("activate" , sub {
+                $self->displayInWindow;
+        });
+        $self->{context}->append($newWindow);
    
         $self->{contextExpand}->{expand} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{ContextExpandAll});
         $self->{contextExpand}->{expand}->signal_connect('activate', sub {
@@ -3008,12 +3016,6 @@ use Gtk2;
             $self->deleteCurrentItem;
         });
         $self->{context}->append($itemDelete);
-        
-        my $newWindow = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuNewWindow});
-        $newWindow->signal_connect("activate" , sub {
-                $self->displayInWindow;
-        });
-        $self->{context}->append($newWindow);
         
         $self->{context}->append(Gtk2::SeparatorMenuItem->new);
         $self->{context}->{menuDisplayType} = new Gtk2::Menu;

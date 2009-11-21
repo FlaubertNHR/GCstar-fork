@@ -147,6 +147,7 @@ may use the <b>button below item details</b>.',
         'DialogEnterNumber' => 'Please enter value',
 
         'RemoveConfirm' => 'Do you really want to remove this item?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'New item',
         'NewItemTooltip' => 'Add a new item',
         'NoItemFound' => 'Tidak menemukan apapun. Apa anda mau mencari di situs yang lain?',

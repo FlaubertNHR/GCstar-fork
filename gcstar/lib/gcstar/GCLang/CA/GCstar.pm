@@ -146,7 +146,9 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
 
         'DialogEnterNumber' => 'Entreu un valor',
 
-        'RemoveConfirm' => 'Realment voleu eliminar aquesta pel·lícula?',  
+        'RemoveConfirm' => 'Realment voleu eliminar aquesta pel·lícula?', 
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
+ 
         'DefaultNewItem' => 'Nou element',
         'NewItemTooltip' => 'Afegeix un nou element',
         'NoItemFound' => 'Cap element trobat. Voleu intentar una nova cerca a un altre lloc?',

@@ -198,10 +198,28 @@ use strict;
     sub getTitle
     {
         my ($self, $idx) = @_;
-
-        my $realIdx = $idx;
-        $realIdx = $self->{currentItem} if ! defined $idx;
-        return ($self->getItemsListFiltered)->[$realIdx]->{$self->{model}->{commonFields}->{title}};
+        if ($self->{multipleMode})
+        {
+            # Multiple items selected, so just use collection title or filename
+            my $name;
+            if ($self->{parent}->{options}->file)
+            {
+                $name = $self->{parent}->{items}->getInformation->{name}
+                    if $self->{parent}->{items};
+                $name ||= basename($self->{parent}->{options}->file);
+            }
+            else
+            {
+                $name = $self->{parent}->{lang}->{UnsavedCollection};
+            }
+            return $name;
+        }
+        else
+        {
+            my $realIdx = $idx;
+            $realIdx = $self->{currentItem} if ! defined $idx;
+            return ($self->getItemsListFiltered)->[$realIdx]->{$self->{model}->{commonFields}->{title}};
+        }    
     }
 
     sub getCurrent

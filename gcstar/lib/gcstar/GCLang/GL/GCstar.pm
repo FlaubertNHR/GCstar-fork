@@ -147,6 +147,8 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
         'DialogEnterNumber' => 'Introduza un valor',
 
         'RemoveConfirm' => 'Está seguro de que quere eliminar este elemento?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
+
         'DefaultNewItem' => 'Novo elemento',
         'NewItemTooltip' => 'Engadir un novo elemento',
         'NoItemFound' => 'Non se atopou nada. Gustaríalle buscar en outra páxina web?',

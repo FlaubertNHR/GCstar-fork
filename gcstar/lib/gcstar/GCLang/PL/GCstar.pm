@@ -147,6 +147,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'DialogEnterNumber' => 'Wprowadź wartość',
 
         'RemoveConfirm' => 'Czy naprawdę chcesz usunąć tą pozycję?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'Nowa pozycja',
         'NewItemTooltip' => 'Dodaj nową pozycję',
         'NoItemFound' => 'Nie znaleziono tej pozycji, czy chcesz przeszukać następną witrynę?',

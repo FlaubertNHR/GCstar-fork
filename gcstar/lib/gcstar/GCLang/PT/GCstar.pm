@@ -146,7 +146,8 @@ pode usar o <b>botão abaixo dos detalhes do item</b>.',
 
         'DialogEnterNumber' => 'Por favor, introduza um valor',
 
-        'RemoveConfirm' => 'Tem certeza que quer apagar este item?',  
+        'RemoveConfirm' => 'Tem certeza que quer apagar este item?', 
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', 
         'DefaultNewItem' => 'Novo item',
         'NewItemTooltip' => 'Adicionar um novo item',
         'NoItemFound' => 'Nada foi encontrado. Deseja tentar a busca em outro site?',

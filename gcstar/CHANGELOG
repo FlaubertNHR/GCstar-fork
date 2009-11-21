@@ -4,6 +4,7 @@
 	- New right click context menu on file chooser control, with the option of choosing
 	  a folder instead of a file. Useful for dvd rips stored in folders, where the folder
       path needs to be passed to an external program.
+	- Better handling for right clicking with multiple items selected in image mode 
 
 1.5.0
 

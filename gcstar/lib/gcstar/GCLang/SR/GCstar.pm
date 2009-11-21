@@ -144,6 +144,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'DialogEnterNumber' => 'Please enter value',
 
         'RemoveConfirm' => 'Da listvarno želite da obrišete ovaj film?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'New item',
         'NewItemTooltip' => 'Dodaj novi film',
         'NoItemFound' => 'Film nije pronađen. Da li želite da pretražite drugi sajt?',

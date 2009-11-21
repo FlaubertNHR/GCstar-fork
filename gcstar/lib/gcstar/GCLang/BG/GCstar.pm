@@ -147,6 +147,7 @@
         'DialogEnterNumber' => 'Please enter value',
 
         'RemoveConfirm' => 'Сигурни ли сте, че желаето премахването на филма?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'New item',
         'NewItemTooltip' => 'Добавяне на нов филм',
         'NoItemFound' => 'Не е намерен филм. Желаети ли търсене в друг сайт?',

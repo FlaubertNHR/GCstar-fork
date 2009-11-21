@@ -151,6 +151,7 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'DialogEnterNumber' => 'Lütfen bir değer giriniz',
 
         'RemoveConfirm' => 'Bu başlığı silmek istediğinize emin misiniz?',
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
         'DefaultNewItem' => 'New item',
         'NewItemTooltip' => 'Yeni başlık eklemek için tıklayın',
         'NoItemFound' => 'Aradığınız başlık bulunamadı. Başka bir siteden arama yapmak ister misiniz?',
