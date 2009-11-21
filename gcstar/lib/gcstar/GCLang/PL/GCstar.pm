@@ -141,6 +141,8 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'ContextImageEditor' => 'Otwórz w edytorze graficznym',
         'ContextImgFront' => 'Przód',
         'ContextImgBack' => 'Tył',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
     
         'DialogEnterNumber' => 'Wprowadź wartość',
 

@@ -141,6 +141,8 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
         'ContextImageEditor' => 'Editor de Imágenes',  
         'ContextImgFront' => 'Frontal',
         'ContextImgBack' => 'Trasera',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
 
         'DialogEnterNumber' => 'Introduzca un valor por favor',
 

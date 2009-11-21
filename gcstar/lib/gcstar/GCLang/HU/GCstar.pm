@@ -141,6 +141,8 @@ hogy melyik oldalról valók az információk.',
         'ContextImageEditor' => 'Image Editor',
         'ContextImgFront' => 'Front',
         'ContextImgBack' => 'Back',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
        
         'DialogEnterNumber' => 'Addj meg egy értéket',
 

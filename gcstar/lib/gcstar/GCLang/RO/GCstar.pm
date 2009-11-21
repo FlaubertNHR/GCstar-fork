@@ -141,6 +141,8 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
         'ContextImageEditor' => 'Image Editor',
         'ContextImgFront' => 'Front',
         'ContextImgBack' => 'Back',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
 
         'DialogEnterNumber' => 'Vă rugăm introduceţi o valoare',
 

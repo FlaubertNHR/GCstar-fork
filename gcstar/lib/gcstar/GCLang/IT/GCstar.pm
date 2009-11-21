@@ -146,6 +146,8 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
         'ContextImageEditor' => 'Image Editor', 
         'ContextImgFront' => 'Front',
         'ContextImgBack' => 'Back',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
 
         'DialogEnterNumber' => 'Immetere valore',
 

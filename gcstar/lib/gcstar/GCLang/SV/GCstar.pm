@@ -138,6 +138,8 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'ContextOpenWith' => 'Öppna me_d',
         'ContextImgFront' => 'Framsida',
         'ContextImgBack' => 'Baksida',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
         
         'DialogEnterNumber' => 'Var god ange ett värde',
 

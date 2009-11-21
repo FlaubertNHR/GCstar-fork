@@ -145,6 +145,8 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'ContextImageEditor' => 'Image Editor',
         'ContextImgFront' => 'Front',
         'ContextImgBack' => 'Back',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
         
         'DialogEnterNumber' => 'Lütfen bir değer giriniz',
 

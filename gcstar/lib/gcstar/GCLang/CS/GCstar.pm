@@ -140,6 +140,8 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'ContextImageEditor' => 'Image Editor',
         'ContextImgFront' => 'Front',
         'ContextImgBack' => 'Back',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
 
         'DialogEnterNumber' => 'Prosím zadej hodnotu',
 

@@ -136,11 +136,13 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
         
         'ContextExpandAll' => 'Expandir todo',
         'ContextCollapseAll' => 'Contraer todo',
-         'ContextChooseImage' => 'Choose _Image',
+        'ContextChooseImage' => 'Choose _Image',
         'ContextOpenWith' => 'Open Wit_h',
         'ContextImageEditor' => 'Image Editor',
         'ContextImgFront' => 'Front',
         'ContextImgBack' => 'Back',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
        
         'DialogEnterNumber' => 'Introduza un valor',
 

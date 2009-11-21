@@ -140,6 +140,8 @@ Webseite, von der die Informationen stammen.',
         'ContextImageEditor' => 'Bildbearbeitungsprogramm',
         'ContextImgFront' => 'Vorderseite',
         'ContextImgBack' => 'Rückseite',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
 
         'DialogEnterNumber' => 'Bitte geben Sie einen Wert ein',
 

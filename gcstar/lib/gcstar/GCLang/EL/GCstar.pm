@@ -141,6 +141,8 @@ search plugins) προορίζονται για <b>προσωπική χρήση
         'ContextOpenWith' => 'Άνοιγμα _με',
         'ContextImgFront' => 'Εξώφυλλο',
         'ContextImgBack' => 'Πίσω φύλλο',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
         
         'DialogEnterNumber' => 'Παρακαλώ εισάγετε τιμή',
 

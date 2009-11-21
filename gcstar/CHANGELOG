@@ -1,6 +1,9 @@
 	- Some plugins are now preferred by gcstar, these are for sites with high quality
       data and with fully operational plugins. These sites are now shown first in the
 	  plugins list, and are marked by a star.
+	- New right click context menu on file chooser control, with the option of choosing
+	  a folder instead of a file. Useful for dvd rips stored in folders, where the folder
+      path needs to be passed to an external program.
 
 1.5.0
 

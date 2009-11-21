@@ -1417,7 +1417,7 @@ use strict;
         }
         elsif ($info->{type} eq 'file')
         {
-            $widget = new GCFile($self);
+            $widget = new GCFile($self, undef, undef, undef, undef, 1);
         }
         elsif ($info->{type} eq 'date')
         {

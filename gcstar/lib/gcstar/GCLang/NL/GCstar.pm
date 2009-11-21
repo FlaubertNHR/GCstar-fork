@@ -140,6 +140,8 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
         'ContextImageEditor' => 'Afbeeldingsbewerker',
         'ContextImgFront' => 'Voorkant',
         'ContextImgBack' => 'Achterkant',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
 
         'DialogEnterNumber' => 'Voer een waarde in',
 

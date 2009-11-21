@@ -142,6 +142,8 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'ContextImageEditor' => 'Editeur d\'images',
         'ContextImgFront' => 'Recto',
         'ContextImgBack' => 'Verso',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
 
         'DialogEnterNumber' => 'Veuillez entrer une valeur',
  

@@ -150,6 +150,8 @@
         'ContextImageEditor' => 'محرر الصور',
         'ContextImgFront' => 'الواجهة',
         'ContextImgBack' => 'الخلفية',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
         
         'DialogEnterNumber' => 'قم بإدخال قيمة',
 

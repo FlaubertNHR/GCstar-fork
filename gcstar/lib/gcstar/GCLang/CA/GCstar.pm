@@ -141,6 +141,8 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'ContextOpenWith' => 'Obri _amb',
         'ContextImgFront' => 'A sobre',
         'ContextImgBack' => 'A sota',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
 
         'DialogEnterNumber' => 'Entreu un valor',
 

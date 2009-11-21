@@ -1137,7 +1137,7 @@ BEGIN {
 
     sub selectValue
     {
-		my $self = shift;
+	my $self = shift;
 
         my $dialog = GCFileChooserDialog->new($self->{title},
                                               $self->{mainParent},
@@ -1187,14 +1187,14 @@ BEGIN {
 
     sub new
     {
-        my ($proto, $parent, $title, $type, $withFilter, $defaultValue) = @_;
+        my ($proto, $parent, $title, $type, $withFilter, $defaultValue, $allowContextMenu) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
         bless ($self, $class);
         $self->{parent} = $parent;
         $self->getMainParent;
- 
+
         $title ||= $self->{parent}->{lang}->{PanelSelectFileTitle};
         $self->{title} = $title;
         $type ||= 'open';
@@ -1207,6 +1207,21 @@ BEGIN {
         $self->{button}->signal_connect('clicked' => sub {
             $self->selectValue;
         });
+
+        if ($allowContextMenu)
+        {
+            my @subMenuFileChoose;
+            $subMenuFileChoose[0] = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{ContextChooseFile});
+            $subMenuFileChoose[0]->signal_connect("activate" , sub {$self->selectValue});
+            $subMenuFileChoose[1] = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{ContextChooseFolder});
+            $subMenuFileChoose[1]->signal_connect("activate" , sub {
+                $self->{type} = 'select-folder';
+                $self->{title} = $parent->{lang}->{ContextChooseFolder};
+                $self->selectValue;
+            });
+            $self->{button}->setContextMenu(\@subMenuFileChoose);
+            $self->{button}->enableContextMenu;
+        }
         
         $self->pack_start($self->{entry}, 1, 1, 0);
 

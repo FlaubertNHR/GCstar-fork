@@ -141,6 +141,8 @@ may use the <b>button below item details</b>.',
         'ContextImageEditor' => 'Buka dengan pengedit gambar',
         'ContextImgFront' => 'Front',
         'ContextImgBack' => 'Back',
+        'ContextChooseFile' => 'Choose a File',
+        'ContextChooseFolder' => 'Choose a Folder',
         
         'DialogEnterNumber' => 'Please enter value',
 
