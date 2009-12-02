@@ -33,6 +33,8 @@ use utf8;
     use URI::Escape;
     use HTML::Entities;
     use Encode;
+    use File::Spec;
+    
 
     sub new
     {
@@ -120,23 +122,41 @@ use utf8;
     sub loadPage
     {
         my ($self, $url, $post, $noSave) = @_;
+        my $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE};
+        my $debugFile;
+        $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
+	       if ($debugPhase > 0);
         $self->{loadedUrl} = $url if ! $noSave;
         my $response;
-        if ($post)
+        my $result;
+        if ($debugPhase != 2)
         {
-            $response = $ua->post($url, $post);
-            #$response = $self->{ua}->post($url, $post);
+            if ($post)
+            {
+                $response = $ua->post($url, $post);
+            }
+            else
+            {
+                $response = $ua->get($url);
+            }
+            my $result;
+            eval {
+                $result = $response->decoded_content;
+            };
+            if ($debugPhase == 1)
+            {
+                open DEBUG_FILE, ">$debugFile";
+                print DEBUG_FILE ($result || $response->content);
+                close DEBUG_FILE;
+            }
         }
         else
         {
-            $response = $ua->get($url);
-            #$response = $self->{ua}->get($url);
+            local $/;
+            open DEBUG_FILE, "$debugFile";
+            $result = <DEBUG_FILE>;
         }
-        my $result;
-        eval {
-            $result = $response->decoded_content;
-        };
-        return $result || $response->content;
+        return $result || ($response && $response->content);
     }
     
     sub capWord
