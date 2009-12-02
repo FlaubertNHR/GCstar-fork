@@ -5,6 +5,7 @@
 	  a folder instead of a file. Useful for dvd rips stored in folders, where the folder
       path needs to be passed to an external program.
 	- Better handling for right clicking with multiple items selected in image mode 
+	- The collection may be saved without cliking on another item.
 
 1.5.0
 

@@ -282,6 +282,7 @@ use strict;
         }
         
         $panel->dataChanged;
+        $GCGraphicComponent::somethingChanged = 0;
     }
 
     sub display

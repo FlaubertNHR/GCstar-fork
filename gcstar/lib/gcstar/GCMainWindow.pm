@@ -1877,6 +1877,7 @@ use Gtk2;
             $self->{panel}->{$field}->resetChanged
                 if $self->{panel}->{$field};
         }
+        $GCGraphicComponent::somethingChanged = 0;
     }
 
     sub refreshFilters
@@ -3725,6 +3726,15 @@ use Gtk2;
         {
             $self->leave;
         }
+        
+        $self->{changedChecked} = Glib::Timeout->add(2000 , sub {
+            if ($GCGraphicComponent::somethingChanged)
+            {
+                $self->markAsUpdated;
+                $GCGraphicComponent::somethingChanged = 0;
+            }
+            return 1;
+        });
     }
 
 }

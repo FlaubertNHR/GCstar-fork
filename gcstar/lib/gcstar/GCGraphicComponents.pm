@@ -124,6 +124,10 @@ sub createWidget
 {
     package GCGraphicComponent;
 
+    use base 'Exporter';
+    our @EXPORT = qw($somethingChanged);
+    our $somethingChanged = 0;
+
     sub expand
     {
     }
@@ -191,6 +195,13 @@ sub createWidget
         return $self->{hasChanged};
     }
     
+    sub setChanged
+    {
+        my $self = shift;
+        $self->{hasChanged} = 1;
+        $somethingChanged = 1;
+    }
+
     sub resetChanged
     {
         my $self = shift;
@@ -339,7 +350,7 @@ sub createWidget
     sub setValue
     {
         my $self = shift;
-        $self->{hasChanged} = 1;
+        $self->setChanged;
         return $self->{linked}->setLinkedValue(@_);
     }
 
@@ -394,7 +405,7 @@ sub createWidget
         my $self = shift;
         return if $self->{readOnly};
         $self->signal_connect('changed' => sub {;
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         });
     }
     
@@ -500,7 +511,7 @@ BEGIN {
     {
         my $self = shift;
         $self->{text}->get_buffer->signal_connect('changed' => sub {;
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         });
     }
     
@@ -605,7 +616,7 @@ BEGIN {
     {
         my $self = shift;
         $self->entry->signal_connect('changed' => sub {;
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         });
     }
 
@@ -775,7 +786,7 @@ BEGIN {
     {
         my $self = shift;
         $self->signal_connect('changed' => sub {;
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         });
     }
 
@@ -1061,7 +1072,7 @@ BEGIN {
     {
         my $self = shift;
         $self->{entry}->signal_connect('changed' => sub {;
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         });
     }
 
@@ -1097,7 +1108,7 @@ BEGIN {
         if ($text eq 'current')
         {
             $text = $self->getCurrentDate;
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         }
         $text = GCUtils::timeToStr($text, $self->{format}) if $self->{format};
         $self->{entry}->set_text($text);
@@ -1246,7 +1257,7 @@ BEGIN {
     {
         my $self = shift;
         $self->{entry}->signal_connect('changed' => sub {;
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         });
     }
 
@@ -1380,7 +1391,7 @@ BEGIN {
     sub setValue
     {
         my ($self, $value) = @_;
-        $self->{hasChanged} = 1;
+        $self->setChanged;
         return $value;
     }
 
@@ -1479,7 +1490,7 @@ BEGIN {
     {
         my ($self, $value) = @_;
 
-        $self->{hasChanged} = 1;
+        $self->setChanged;
         my @urls=split ';',$value;
         if(scalar(@urls)>1)
         {
@@ -1552,7 +1563,7 @@ BEGIN {
         my $self = shift;
 
         $self->signal_connect('toggled' => sub {
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         });
     }
 
@@ -1633,7 +1644,7 @@ BEGIN {
         foreach (@{$self->{check}})
         {
             $_->signal_connect('toggled' => sub {
-                $self->{hasChanged} = 1;
+                $self->setChanged;
             });
         }
     }
@@ -1844,13 +1855,13 @@ BEGIN {
     {
         my $self = shift;
         $self->{list}->get_model->signal_connect('row-inserted' => sub {
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         });
         $self->{list}->get_model->signal_connect('row-deleted' => sub {
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         });
         $self->{list}->get_model->signal_connect('row-changed' => sub {
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         });
     }
 
@@ -2107,7 +2118,7 @@ BEGIN {
     {
         my ($self, $displayedImage, $placer) = @_;
         $self->{displayedImage} = $displayedImage;
-        $self->{hasChanged} = 1 if $self->{trackState};
+        $self->setChanged if $self->{trackState};
         if ($self->{immediate})
         {
             $self->setPicture;
@@ -2259,11 +2270,11 @@ BEGIN {
         {
             if ($self->{flipped})
             {
-                $self->{linkedComponent}->{hasChanged} = 1;
+                $self->{linkedComponent}->setChanged;
             }
             else
             {
-                $self->{hasChanged} = 1;
+                $self->setChanged;
             }
         }
     }
@@ -2303,7 +2314,7 @@ BEGIN {
             if ($response eq 'ok')
             {
                 $self->{previousDirectory} = dirname($fileName);
-                $self->{hasChanged} = 1 if $self->{trackState};
+                $self->setChanged if $self->{trackState};
             }
             else
             {
@@ -2332,7 +2343,7 @@ BEGIN {
     sub setValue
     {
         my ($self, $value) = @_;        
-        $self->{hasChanged} = 1 if $self->{trackState};
+        $self->setChanged if $self->{trackState};
         $self->setActualValue($value);
     }
 
@@ -2405,7 +2416,7 @@ BEGIN {
     sub setLinkedValue
     {
         my ($self, $linkedValue) = @_;
-        $self->{hasChanged} = 1 if $self->{trackState};
+        $self->setChanged if $self->{trackState};
         $self->{backPic} = $linkedValue;
         $self->setImg($linkedValue) if $self->{flipped};
     }
@@ -2988,7 +2999,7 @@ BEGIN {
     {
         my $self = shift;
         $self->signal_connect('changed' => sub {
-            $self->{hasChanged} = 1;
+            $self->setChanged;
         });
     }
 }
