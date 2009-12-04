@@ -23,7 +23,23 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
-    
+
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
+
     use strict;
     use base 'Exporter';
 
@@ -45,7 +61,7 @@ Jakákoliv redistribuce je zakázána bez <b>přímého souhlasu</b> serverů.
 K rozlišení, který server vlastní dané informace, můžete použít
 <b>tlačítko pod detaily každé položky</b>.',
         
-        'AllItemsFiltered' => 'Žádný záznam pro Vaše zadání',
+        'AllItemsFiltered' => 'Žádný záznam pro Vaše zadání', # Accepts model codes
         
 #Installation
         'InstallDirInfo' => 'Instaluji do ',
@@ -97,14 +113,18 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'MenuFile' => '_Soubor',
             'MenuNewList' => '_Nová sbírka',
             'MenuHistory' => 'N_edávné sbírky',
-            'MenuLend' => 'Zobraz _půjčené položky',
+            'MenuLend' => 'Zobraz _půjčené položky', # Accepts model codes
             'MenuImport' => '_Import',	
             'MenuExport' => '_Export',
+            'MenuAddItem' => '_Add Items', # Accepts model codes
     
         'MenuEdit'  => '_Úpravy',
-            'MenuDuplicate' => '_Duplikuj položku',
-            'MenuEditDeleteCurrent' => '_Vymaž položku',
-            'MenuEditFields' => '_Změň pole sbírky',			#Change collection fields
+            'MenuDuplicate' => '_Duplikuj položku', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+            'MenuEditDeleteCurrent' => '_Vymaž položku', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes   
+            'MenuEditFields' => '_Změň pole sbírky',			# Change collection fields
             'MenuEditLockItems' => '_Uzamkni sbírku',
     
         'MenuDisplay' => '_Filtr',
@@ -112,7 +132,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
                 'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => '_Pokročilé vyhledávání',
-            'MenuViewAllItems' => 'Zobrazit _všechny položky',
+            'MenuViewAllItems' => 'Zobrazit _všechny položky', # Accepts model codes
             'MenuNoFilter' => '_Vše',
     
         'MenuConfiguration' => '_Nastavení',
@@ -131,7 +151,8 @@ K rozlišení, který server vlastní dané informace, můžete použít
             'MenuBugReport' => 'Nahlásit _chybu',
             'MenuAbout' => '_O aplikaci GCstar',
     
-        'MenuNewWindow' => 'Zobrazit položky v _novém okně',
+        'MenuNewWindow' => 'Zobrazit položky v _novém okně', # Accepts model codes
+        'MenuNewWindowPlural' => 'Show Items in _New Window', # Accepts model codes
         
         'ContextExpandAll' => 'Zobraz vše',
         'ContextCollapseAll' => 'Skryj vše',
@@ -145,11 +166,11 @@ K rozlišení, který server vlastní dané informace, můžete použít
 
         'DialogEnterNumber' => 'Prosím zadej hodnotu',
 
-        'RemoveConfirm' => 'Opravdu chcete vymazat tuto položku?',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
+        'RemoveConfirm' => 'Opravdu chcete vymazat tuto položku?', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
 
-        'DefaultNewItem' => 'Nová položka',
-        'NewItemTooltip' => 'Přidat novou položku',
+        'DefaultNewItem' => 'Nová položka', # Accepts model codes
+        'NewItemTooltip' => 'Přidat novou položku', # Accepts model codes
         'NoItemFound' => 'Položka nebyla nalezena. Chcete ji zkusit najít na jiném serveru?',
         'OpenList' => 'Prosím vyberte sbírku',
         'SaveList' => 'Prosím vyberte, kam uložit sbírku',
@@ -159,7 +180,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'SaveDontSave' => 'Neukládat',
         'PreferencesTooltip' => 'Umožňuje změnu nastavení',
         'ViewTooltip' => 'Změní zobrazení sbírky',
-        'PlayTooltip' => 'Přehraje video asociované filmem',
+        'PlayTooltip' => 'Přehraje video asociované filmem', # Accepts model codes
         'PlayFileNotFound' => 'File to launch was not found in this location:',
         'PlayRetry' => 'Retry',
 
@@ -182,8 +203,8 @@ K rozlišení, který server vlastní dané informace, můžete použít
         'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Co budu dělat dnes večer?',
-        'RandomError'=> 'Nic nemáte',
-        'RandomEnd'=> 'Nic dalšího nemáte',
+        'RandomError'=> 'Nic nemáte', # Accepts model codes
+        'RandomEnd'=> 'Nic dalšího nemáte', # Accepts model codes
         'RandomNextTip'=> 'Další tip',
         'RandomOkTip'=> 'Přijmout tento tip',
         
@@ -278,10 +299,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'Hodnoty budou považovány za čísla při porovnání',
         'ModelTooltipQuick' => 'Do menu filtr přidá submenu',			#This will add a submenu in the Filters one
 
-        'ResultsTitle' => 'Vyberte si ze seznamu',
+        'ResultsTitle' => 'Vyberte si ze seznamu', # Accepts model codes
         'ResultsNextTip' => 'Hledat na dalším serveru',
         'ResultsPreview' => 'Náhled',
-        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them', # Accepts model codes
         
         'OptionsTitle' => 'Možnosti',
 		'OptionsExpertMode' => 'Expert Mode',
@@ -452,8 +473,8 @@ http://le-spektre.org',
         'PanelTo' =>'Do',
 
         'PanelWeb' => 'Zobrazit informace',
-        'PanelWebTip' => 'Zobrazí informace o vybrané položce na webu',
-        'PanelRemoveTip' => 'Odstraní stávající položku',
+        'PanelWebTip' => 'Zobrazí informace o vybrané položce na webu', # Accepts model codes
+        'PanelRemoveTip' => 'Odstraní stávající položku', # Accepts model codes
 
         'PanelDateSelect' => 'Vyberte datum',
         'PanelNobody' => 'Žádný',
@@ -467,7 +488,7 @@ http://le-spektre.org',
         'PanelBorrower' => 'Dlužník',
         'PanelLendDate' => 'Půjčeno od',
         'PanelHistory' => 'Historie zápůjček',
-        'PanelReturned' => 'Položka vrácena',
+        'PanelReturned' => 'Položka vrácena', # Accepts model codes
         'PanelReturnDate' => 'Datum vrácení',
         'PanelLendedYes' => 'Půjčeno',
         'PanelLendedNo' => 'Dostupné',
@@ -519,9 +540,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'Formát souboru:',
         'BorrowersImportFile' => 'Soubor:',
 
-        'BorrowedTitle' => 'Půjčené položky',
+        'BorrowedTitle' => 'Půjčené položky', # Accepts model codes
         'BorrowedDate' => 'Od',
-        'BorrowedDisplayInPanel' => 'Show item in main window',
+        'BorrowedDisplayInPanel' => 'Show item in main window', # Accepts model codes
 
         'MailTitle' => 'Poslat e-mail',
         'MailFrom' => 'Od: ',
@@ -530,8 +551,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Problém s připojením k SMTP serveru',
         'MailSendmailError' => 'Problém se spuštěním sendmailu',
 
-        'SearchTooltip' => 'Prohledává celý seznam',
-        'SearchTitle' => 'Hledání',
+        'SearchTooltip' => 'Prohledává celý seznam', # Accepts model codes
+        'SearchTitle' => 'Hledání', # Accepts model codes
         'SearchNoField' => 'No field have been selected for the search box.
 Add some of them in the Filters tab of the collection settings.',
 
@@ -570,7 +591,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesDescription' => 'Popis',
         'PropertiesFile' => 'Informace o souboru',
         'PropertiesFilePath' => 'Úplná cesta',
-        'PropertiesItemsNumber' => 'Počet položek',
+        'PropertiesItemsNumber' => 'Počet položek', # Accepts model codes
         'PropertiesFileSize' => 'Velikost',
         'PropertiesFileSizeSymbols' => ['Bytů', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Vlastnosti sbírky',
@@ -594,8 +615,8 @@ Add some of them in the Filters tab of the collection settings.',
         'BookmarksNewFolder' => 'Nový adresář',
 
         'AdvancedSearchType' => 'Typ hledání',
-        'AdvancedSearchTypeAnd' => 'Položky odpovídají všem podmínkám',
-        'AdvancedSearchTypeOr' => 'Položky odpovídají alespoň jedné podmínce',
+        'AdvancedSearchTypeAnd' => 'Položky odpovídají všem podmínkám', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Položky odpovídají alespoň jedné podmínce', # Accepts model codes
         'AdvancedSearchCriteria' => 'Podmínky',
         'AdvancedSearchAnyField' => 'Any field',
         'AdvancedSearchSaveTitle' => 'Save search',

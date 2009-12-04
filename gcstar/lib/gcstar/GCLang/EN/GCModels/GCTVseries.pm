@@ -33,7 +33,12 @@
     our %lang = (
     
         CollectionDescription => 'TV Shows (series) collection',
-        Items => 'Series',
+        Items => {  0 => 'Series',
+                    1 => 'Series',
+                    X => 'Series',
+                    lowercase1 => 'series',
+                    lowercaseX => 'series'
+                    },
         NewItem => 'New series',
         Name => 'Name',
         Season => 'Season',

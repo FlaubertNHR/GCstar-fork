@@ -23,7 +23,23 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
-    
+  
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
+  
     use strict;
     use base 'Exporter';
 
@@ -46,7 +62,7 @@ Bármilyen újraközlés az oldal
 <b>Az elemek alatti gomb</b> megnyomásával nyomonkövethetjük,
 hogy melyik oldalról valók az információk.',
         
-        'AllItemsFiltered' => 'Nincs megfelelő elem a keresési feltételeidhez',
+        'AllItemsFiltered' => 'Nincs megfelelő elem a keresési feltételeidhez', # Accepts model codes
         
 #Installation
         'InstallDirInfo' => 'Telepítés ide',
@@ -98,13 +114,17 @@ hogy melyik oldalról valók az információk.',
         'MenuFile' => '_Fájl',
             'MenuNewList' => '_Új gyűjtemény',
             'MenuHistory' => 'K_orábbi gyűjtemények',
-            'MenuLend' => 'Kölcsönadott _elemek megjelenítése',
+            'MenuLend' => 'Kölcsönadott _elemek megjelenítése', # Accepts model codes
             'MenuImport' => '_Importálás',	
             'MenuExport' => 'E_xportálás',
+            'MenuAddItem' => '_Add Items', # Accepts model codes
     
         'MenuEdit'  => '_Szerkesztés',
-            'MenuDuplicate' => 'Elem _kettőzése',
-            'MenuEditDeleteCurrent' => '_Elem eltávolítása',
+            'MenuDuplicate' => 'Elem _kettőzése', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+            'MenuEditDeleteCurrent' => '_Elem eltávolítása', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes    
             'MenuEditFields' => '_Gyűjtemény mezőinek megváltoztatása',
             'MenuEditLockItems' => 'Gyűjtemény _zárolása',
     
@@ -113,7 +133,7 @@ hogy melyik oldalról valók az információk.',
                 'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'Haladó keresés',
-            'MenuViewAllItems' => '_Elemek mutatása',
+            'MenuViewAllItems' => '_Elemek mutatása', # Accepts model codes
             'MenuNoFilter' => '_Minden',
     
         'MenuConfiguration' => '_Beállítások',
@@ -132,7 +152,8 @@ hogy melyik oldalról valók az információk.',
             'MenuBugReport' => 'Hibajelentés _küldése',
             'MenuAbout' => '_A GCstar-ról',
     
-        'MenuNewWindow' => 'Megjelenítés új _ablakban',
+        'MenuNewWindow' => 'Megjelenítés új _ablakban', # Accepts model codes
+        'MenuNewWindowPlural' => 'Show Items in _New Window', # Accepts model codes
         
         'ContextExpandAll' => 'Szálak kibontása',
         'ContextCollapseAll' => 'Szálak összecsukása',
@@ -146,10 +167,10 @@ hogy melyik oldalról valók az információk.',
        
         'DialogEnterNumber' => 'Addj meg egy értéket',
 
-        'RemoveConfirm' => 'Valóban el akarod távolítani az elemet?',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
-        'DefaultNewItem' => 'Új elem',
-        'NewItemTooltip' => 'Új elem hozzáadása',
+        'RemoveConfirm' => 'Valóban el akarod távolítani az elemet?', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
+        'DefaultNewItem' => 'Új elem', # Accepts model codes
+        'NewItemTooltip' => 'Új elem hozzáadása', # Accepts model codes
         'NoItemFound' => 'Nincs találat. Akarsz egy másik oldalon keresni?',
         'OpenList' => 'Jelölj ki egy gyűjteményt',
         'SaveList' => 'Válaszd ki, hogy hova legyen mentve a gyűjtemény!',
@@ -159,7 +180,7 @@ hogy melyik oldalról valók az információk.',
         'SaveDontSave' => 'Ne mentse',
         'PreferencesTooltip' => 'Beállítások',
         'ViewTooltip' => 'A gyűjtemény megjelenítésének változtatása',
-        'PlayTooltip' => 'Az elemhez kapcsolódó videó lejátszása',
+        'PlayTooltip' => 'Az elemhez kapcsolódó videó lejátszása', # Accepts model codes
         'PlayFileNotFound' => 'File to launch was not found in this location:',
         'PlayRetry' => 'Retry',
 
@@ -182,8 +203,8 @@ hogy melyik oldalról valók az információk.',
         'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Mit nézünk ma este ?',
-        'RandomError'=> 'Nincs kijelölhető elem',
-        'RandomEnd'=> 'Nincs több elem',
+        'RandomError'=> 'Nincs kijelölhető elem', # Accepts model codes
+        'RandomEnd'=> 'Nincs több elem', # Accepts model codes
         'RandomNextTip'=> 'Következő javaslat',
         'RandomOkTip'=> 'Elem elfogadása',
         
@@ -278,10 +299,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'Az értékek az összehasonlításban számként lesznek jelölve',
         'ModelTooltipQuick' => 'Almenü hozzáadása a szűrőkhöz',
         
-        'ResultsTitle' => 'Elem kijelölése',
+        'ResultsTitle' => 'Elem kijelölése', # Accepts model codes
         'ResultsNextTip' => 'Keresés a következő oldalon',
         'ResultsPreview' => 'Előnézet',
-        'ResultsInfo' => 'Több elem hozzáadása lehetséges a gyűjteményhez. Nyomd le a Crtl vagy a Shift gombot, és válassz',
+        'ResultsInfo' => 'Több elem hozzáadása lehetséges a gyűjteményhez. Nyomd le a Crtl vagy a Shift gombot, és válassz', # Accepts model codes
         
         'OptionsTitle' => 'Beállítások',
         'OptionsExpertMode' => 'Expert Mode',
@@ -453,8 +474,8 @@ http://le-spektre.org',
         'PanelTo' =>'Címzett',
 
         'PanelWeb' => 'Információk megtekintése',
-        'PanelWebTip' => 'Információ megtekintése az interneten erről az elemről',
-        'PanelRemoveTip' => 'Jelenlegi elem eltávolítása',
+        'PanelWebTip' => 'Információ megtekintése az interneten erről az elemről', # Accepts model codes
+        'PanelRemoveTip' => 'Jelenlegi elem eltávolítása', # Accepts model codes
 
         'PanelDateSelect' => 'Kijelöl',
         'PanelNobody' => 'Senki',
@@ -468,7 +489,7 @@ http://le-spektre.org',
         'PanelBorrower' => 'Kölcsönvevő',
         'PanelLendDate' => 'Kölcsönadás ideje',
         'PanelHistory' => 'Kölcsönzési előzmények',
-        'PanelReturned' => 'Visszaadva',
+        'PanelReturned' => 'Visszaadva', # Accepts model codes
         'PanelReturnDate' => 'Visszaadás dátuma',
         'PanelLendedYes' => 'Kölcsönadva',
         'PanelLendedNo' => 'Elérhető',
@@ -520,9 +541,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'Fájlformátum:',
         'BorrowersImportFile' => 'Fájl:',
 
-        'BorrowedTitle' => 'Kölcsönadott elemek',
+        'BorrowedTitle' => 'Kölcsönadott elemek', # Accepts model codes
         'BorrowedDate' => 'Kölcsönadás ideje',
-        'BorrowedDisplayInPanel' => 'Show item in main window',
+        'BorrowedDisplayInPanel' => 'Show item in main window', # Accepts model codes
 
         'MailTitle' => 'E-mail küldése',
         'MailFrom' => 'Feladó: ',
@@ -531,8 +552,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Hiba az SMTP szerverhez való kapcsolódáskor',
         'MailSendmailError' => 'Hiba a sendmail futtatásakor',
 
-        'SearchTooltip' => 'Elemek keresése',
-        'SearchTitle' => 'Elem keresése',
+        'SearchTooltip' => 'Elemek keresése', # Accepts model codes
+        'SearchTitle' => 'Elem keresése', # Accepts model codes
         'SearchNoField' => 'No field have been selected for the search box.
 Add some of them in the Filters tab of the collection settings.',
 
@@ -571,7 +592,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesDescription' => 'Leírás',
         'PropertiesFile' => 'Fájlinformáció',
         'PropertiesFilePath' => 'Elérési út',
-        'PropertiesItemsNumber' => 'Elemek száma',
+        'PropertiesItemsNumber' => 'Elemek száma', # Accepts model codes
         'PropertiesFileSize' => 'Méret',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Gyűjtemény tulajdonságai',
@@ -595,8 +616,8 @@ Add some of them in the Filters tab of the collection settings.',
         'BookmarksNewFolder' => 'Új könyvtár',
 
         'AdvancedSearchType' => 'Keresés típusa',
-        'AdvancedSearchTypeAnd' => 'Minden kritériumnak megfelelő elemek',
-        'AdvancedSearchTypeOr' => 'Legalább egy kritériumnak megfelelő elemek',
+        'AdvancedSearchTypeAnd' => 'Minden kritériumnak megfelelő elemek', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Legalább egy kritériumnak megfelelő elemek', # Accepts model codes
         'AdvancedSearchCriteria' => 'Kritérium',
         'AdvancedSearchAnyField' => 'Bármely mező',
         'AdvancedSearchSaveTitle' => 'Save search',

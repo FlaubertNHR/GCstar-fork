@@ -23,7 +23,23 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
-    
+
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
+
     use strict;
     use base 'Exporter';
 
@@ -46,7 +62,7 @@ search plugins) προορίζονται για <b>προσωπική χρήση
 Για να προσδιορίσετε από ποιο site προέρχονται οι πληροφορίες, μπορείτε 
 να χρησιμοποιήσετε το κουμπί κάτω από το σημείο <b>λεπτομέρειες</b>.',
         
-        'AllItemsFiltered' => 'Δεν βρέθηκαν αποτελέσματα σύμφωνα με τα κριτήρια αναζήτησης',
+        'AllItemsFiltered' => 'Δεν βρέθηκαν αποτελέσματα σύμφωνα με τα κριτήρια αναζήτησης', # Accepts model codes
         
 #Installation
         'InstallDirInfo' => 'Εγκατάσταση σε ',
@@ -98,13 +114,17 @@ search plugins) προορίζονται για <b>προσωπική χρήση
         'MenuFile' => '_Αρχείο',
             'MenuNewList' => '_Νέα συλλογή',
             'MenuHistory' => 'Αν_οιγμένα πρόσφατα',
-            'MenuLend' => 'Ε_μφάνιση διανεισμένων στοιχείων',
+            'MenuLend' => 'Ε_μφάνιση διανεισμένων στοιχείων', # Accepts model codes
             'MenuImport' => 'Ει_σαγωγή',	
             'MenuExport' => 'Εξα_γωγή',
+            'MenuAddItem' => '_Add Items', # Accepts model codes 
     
         'MenuEdit'  => '_Επεξεργασία',
-            'MenuDuplicate' => '_Δημιουργία διπλότυπου',
-            'MenuEditDeleteCurrent' => '_Αφαίρεση στοιχείου',
+            'MenuDuplicate' => '_Δημιουργία διπλότυπου', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+            'MenuEditDeleteCurrent' => '_Αφαίρεση στοιχείου', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes    
             'MenuEditFields' => 'Α_ντικατάσταση πεδίων',
             'MenuEditLockItems' => '_Κλείδωμα Συλλογής',
     
@@ -113,7 +133,7 @@ search plugins) προορίζονται για <b>προσωπική χρήση
                 'MenuSavedSearchesEdit' => 'Επεξεργασία αποθηκευμένων αναζητήσεων',
                 'MenuSavedSearchesSave' => 'Αποθήκευση τρέχουσας αναζήτησης',
             'MenuAdvancedSearch' => 'Ε_ξελιγμένη αναζήτηση',
-            'MenuViewAllItems' => 'Εμφάνιση _Όλων ',
+            'MenuViewAllItems' => 'Εμφάνιση _Όλων ', # Accepts model codes
             'MenuNoFilter' => '_Όλα',
     
         'MenuConfiguration' => '_Ρυθμίσεις',
@@ -132,7 +152,8 @@ search plugins) προορίζονται για <b>προσωπική χρήση
             'MenuBugReport' => 'Αναφορά _bug',
             'MenuAbout' => '_Σχετικά με το GCstar',
     
-        'MenuNewWindow' => 'Εμφάνιση στοιχείων σε _Νέο Παράθυρο',
+        'MenuNewWindow' => 'Εμφάνιση στοιχείων σε _Νέο Παράθυρο', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
         
         'ContextExpandAll' => 'Επέκταση όλων',
         'ContextCollapseAll' => 'Σύμπτυξη όλων',
@@ -146,10 +167,11 @@ search plugins) προορίζονται για <b>προσωπική χρήση
         
         'DialogEnterNumber' => 'Παρακαλώ εισάγετε τιμή',
 
-        'RemoveConfirm' => 'Θέλετε πραγματικά να διαγραφεί το στοιχείο;',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
-        'DefaultNewItem' => 'Νέο στοιχείο',
-        'NewItemTooltip' => 'Προσθήκη νέου στοιχείου',
+        'RemoveConfirm' => 'Θέλετε πραγματικά να διαγραφεί το στοιχείο;', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
+        
+        'DefaultNewItem' => 'Νέο στοιχείο', # Accepts model codes
+        'NewItemTooltip' => 'Προσθήκη νέου στοιχείου', # Accepts model codes
         'NoItemFound' => 'Δεν βρέθηκαν αποτελέσματα. Αναζήτηση σε άλλη ιστοσελίδα;',
         'OpenList' => 'Παρακαλώ επιλέξτε συλλογή',
         'SaveList' => 'Παρακαλώ επιλέξτε που να γίνει η αποθήκευση της συλλογής',
@@ -159,7 +181,7 @@ search plugins) προορίζονται για <b>προσωπική χρήση
         'SaveDontSave' => 'Να μην αποθηκευθούν',
         'PreferencesTooltip' => 'Ρύθμιση προτιμήσεων',
         'ViewTooltip' => 'Τρόπος εμφάνισης της συλλογής',
-        'PlayTooltip' => 'Σχετικό Video',
+        'PlayTooltip' => 'Σχετικό Video', # Accepts model codes
         'PlayFileNotFound' => 'Δεν βρέθηκε το αρχείο σε αυτήν την τοποθεσία:',
         'PlayRetry' => 'Επανάληψη',
 
@@ -182,8 +204,8 @@ search plugins) προορίζονται για <b>προσωπική χρήση
         'ErrorModelUserDir' => 'Τα καθορισμένα από τον χρήστη μοντέλα βρίσκονται μέσα στο: ',
         
         'RandomTooltip' => 'Τι θα δω απόψε; ',
-        'RandomError'=> 'Δεν υπάρχει επιλέξιμο στοιχείο',
-        'RandomEnd'=> 'Δεν υπάρχουν άλλα στοιχεία',
+        'RandomError'=> 'Δεν υπάρχει επιλέξιμο στοιχείο', # Accepts model codes
+        'RandomEnd'=> 'Δεν υπάρχουν άλλα στοιχεία', # Accepts model codes
         'RandomNextTip'=> 'Επόμενη πρόταση',
         'RandomOkTip'=> 'Αποδοχή αυτού του στοιχείου',
         
@@ -278,10 +300,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'Θα πρέπει οι τιμές να θεωρούνται ως αριθμητικές για τις συγκρίσεις',
         'ModelTooltipQuick' => 'Αυτό θα προσθέσει ένα υπο-μενού στο μενού Φίλτρα',
         
-        'ResultsTitle' => 'Επιλέξτε ένα στοιχείο',
+        'ResultsTitle' => 'Επιλέξτε ένα στοιχείο', # Accepts model codes
         'ResultsNextTip' => 'Αναζήτηση στο επόμενο site',
         'ResultsPreview' => 'Προεσκόπηση',
-        'ResultsInfo' => 'Μπορείτε να προσθέσετε περισσότερα στοιχεία στην συλλογή, επιλέγοντας τα στοιχεία κρατώντας πατημένο το πλήκτρο Ctrl ή Shift',
+        'ResultsInfo' => 'Μπορείτε να προσθέσετε περισσότερα στοιχεία στην συλλογή, επιλέγοντας τα στοιχεία κρατώντας πατημένο το πλήκτρο Ctrl ή Shift', # Accepts model codes
         
         'OptionsTitle' => 'Προτιμήσεις',
 		'OptionsExpertMode' => 'Λειτουργία για προχωρημένους',
@@ -453,8 +475,8 @@ http://le-spektre.org',
         'PanelTo' =>'Εως',
 
         'PanelWeb' => 'Εμφάνιση πληροφοριών από το Internet',
-        'PanelWebTip' => 'Εμφάνιση πληροφοριών αυτού του στοιχείου στο  Internet',
-        'PanelRemoveTip' => 'Διαγραφή ανωτέρω στοιχείου',
+        'PanelWebTip' => 'Εμφάνιση πληροφοριών αυτού του στοιχείου στο  Internet', # Accepts model codes
+        'PanelRemoveTip' => 'Διαγραφή ανωτέρω στοιχείου', # Accepts model codes
 
         'PanelDateSelect' => 'Αλλαγή',
         'PanelNobody' => 'Κανένας',
@@ -468,7 +490,7 @@ http://le-spektre.org',
         'PanelBorrower' => 'Δανειολήπτες',
         'PanelLendDate' => 'Ημερομηνία δανεισμού',
         'PanelHistory' => 'Ιστορικό δανεισμών',
-        'PanelReturned' => 'Εχει επιστραφεί',
+        'PanelReturned' => 'Εχει επιστραφεί', # Accepts model codes
         'PanelReturnDate' => 'Ημερομηνία επιστροφής',
         'PanelLendedYes' => 'Δανεισμένο',
         'PanelLendedNo' => 'Διαθέσιμο',
@@ -520,9 +542,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'Τύπος αρχείου :',
         'BorrowersImportFile' => 'Αρχείο:',
 
-        'BorrowedTitle' => 'Δανεισμένα στοιχεία',
+        'BorrowedTitle' => 'Δανεισμένα στοιχεία', # Accepts model codes
         'BorrowedDate' => 'Από',
-        'BorrowedDisplayInPanel' => 'Εμφάνιση του στοιχείου στο κυρίως παράθυρο',
+        'BorrowedDisplayInPanel' => 'Εμφάνιση του στοιχείου στο κυρίως παράθυρο', # Accepts model codes
 
         'MailTitle' => 'Στείλτε e-mail',
         'MailFrom' => 'Αποστολέας : ',
@@ -531,8 +553,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Πρόβλημα σύνδεσης με τον SMTP server',
         'MailSendmailError' => 'Πρόβλημα κατά την εκκίνηση του sendmail',
 
-        'SearchTooltip' => 'Αναζήτηση σε όλα τα στοιχεία',
-        'SearchTitle' => 'Αναζήτηση',
+        'SearchTooltip' => 'Αναζήτηση σε όλα τα στοιχεία', # Accepts model codes
+        'SearchTitle' => 'Αναζήτηση', # Accepts model codes
         'SearchNoField' => 'Δεν έχετε επιλέξει κάποιο πεδίο για το κουτί αναζήτησης.
 Προσθέστε μερικά στην καρτέλα με τα φίλτρα στις ρυθμίσεις της συλλογής.',
 
@@ -571,7 +593,7 @@ http://le-spektre.org',
         'PropertiesDescription' => 'Περιγραφή',
         'PropertiesFile' => 'Πληροφορίες αρχείου',
         'PropertiesFilePath' => 'Πλήρη διαδρομή',
-        'PropertiesItemsNumber' => 'Αριθμός στοιχείων',
+        'PropertiesItemsNumber' => 'Αριθμός στοιχείων', # Accepts model codes
         'PropertiesFileSize' => 'Μέγεθος',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Ιδιότητες συλλογής',
@@ -595,8 +617,8 @@ http://le-spektre.org',
         'BookmarksNewFolder' => 'Νέος κατάλογος',
 
         'AdvancedSearchType' => 'Τύπος αναζήτησης',
-        'AdvancedSearchTypeAnd' => 'Στοιχεία που ταιριάζουν με όλα τα κριτήρια',
-        'AdvancedSearchTypeOr' => 'Στοιχεία που ταιριάζουν τουλάχιστον με ένα κριτήριο',
+        'AdvancedSearchTypeAnd' => 'Στοιχεία που ταιριάζουν με όλα τα κριτήρια', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Στοιχεία που ταιριάζουν τουλάχιστον με ένα κριτήριο', # Accepts model codes
         'AdvancedSearchCriteria' => 'Κριτήρια',
         'AdvancedSearchAnyField' => 'Όλα τα πεδία',
         'AdvancedSearchSaveTitle' => 'Αποθήκευση αναζήτησης',

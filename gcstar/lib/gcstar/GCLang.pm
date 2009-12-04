@@ -137,6 +137,26 @@ sub languageDirection
     }
 }
 
+# Used to convert a model-specific string to the full string (eg "New {1}" -> "New game")
+sub updateModelSpecificStrings
+{
+    my ($self) = @_;
+
+    # We need to make a copy of the original language strings, without the model-specific strings
+    if (!$self->{originalLang})
+    {
+        %{$self->{originalLang}} = %{$self->{lang}};
+    }
+    
+    # Now, go and replace any model-specific strings
+    my $itemStrings = $self->{model}->{lang}->{Items};
+    foreach my $string (keys %{$self->{lang}})
+    {
+        $self->{lang}->{$string} = $self->{originalLang}->{$string};
+        $self->{lang}->{$string} =~ s/{(.*)}/$itemStrings->{$1}/e;
+    }    
+}
+
 # Used to check languages (which translation are missing)
 # Usage: perl -e "use GCLang; GCLang::checkLangs"
 sub checkLangs

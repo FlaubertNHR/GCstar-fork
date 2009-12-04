@@ -23,6 +23,22 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
+
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
     
     use strict;
     use base 'Exporter';
@@ -46,7 +62,7 @@
 Для того что определить какой сайт является владельцем информации 
 вы можете использоватье <b>кнопку на закладке детальной информации о фильме</b>.',
         
-        'AllItemsFiltered' => 'Нет фильмов удовлетворяющих вашим критериям',
+        'AllItemsFiltered' => 'Нет фильмов удовлетворяющих вашим критериям', # Accepts model codes
         
 #Installation
         'InstallDirInfo' => 'Инсталлировать в ',
@@ -98,13 +114,17 @@
         'MenuFile' => '_Файл',
             'MenuNewList' => '_Новая коллекция',
             'MenuHistory' => '_Последние коллеции',
-            'MenuLend' => 'Показать фильмы на _Руках',
+            'MenuLend' => 'Показать фильмы на _Руках', # Accepts model codes
             'MenuImport' => '_Импорт',	
             'MenuExport' => '_Экспорт',
+            'MenuAddItem' => '_Add Items', # Accepts model codes
 
         'MenuEdit'  => '_Редактирование',
-            'MenuDuplicate' => '_Дублировать фильм',
-            'MenuEditDeleteCurrent' => '_Удалить фильм',
+            'MenuDuplicate' => '_Дублировать фильм', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+            'MenuEditDeleteCurrent' => '_Удалить фильм', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes    
             'MenuEditFields' => '_Изменить поля коллекции',
             'MenuEditLockItems' => '_Зафиксировать коллекцию',
     
@@ -113,7 +133,7 @@
                 'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'Расширенный _Поиск',
-            'MenuViewAllItems' => 'Показать _ВСЕ фильмы',
+            'MenuViewAllItems' => 'Показать _ВСЕ фильмы', # Accepts model codes
             'MenuNoFilter' => '_Любой',
     
         'MenuConfiguration' => '_Настройки',
@@ -132,7 +152,8 @@
             'MenuBugReport' => 'Отправить отчёт об _ошибке',
             'MenuAbout' => '_О GCstar',
     
-        'MenuNewWindow' => 'Показать фильм в _Новом Окне',
+        'MenuNewWindow' => 'Показать фильм в _Новом Окне', # Accepts model codes
+        'MenuNewWindowPlural' => 'Show Items in _New Window', # Accepts model codes
         
         'ContextExpandAll' => 'Развернуть всё',
         'ContextCollapseAll' => 'Свернуть всё',
@@ -146,10 +167,10 @@
     
         'DialogEnterNumber' => 'Пожалуйста введите занчение',
 
-        'RemoveConfirm' => 'Вы действительно хотите удалить этот фильм?',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
-        'DefaultNewItem' => 'Новый элемент',
-        'NewItemTooltip' => 'Добавить новый фильм',
+        'RemoveConfirm' => 'Вы действительно хотите удалить этот фильм?', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
+        'DefaultNewItem' => 'Новый элемент', # Accepts model codes
+        'NewItemTooltip' => 'Добавить новый фильм', # Accepts model codes
         'NoItemFound' => 'Фильм не был найде. Хотите поискать на другом сайте?',
         'OpenList' => 'Пожалуйста выберите коллекцию',
         'SaveList' => 'Пожалуйста выберите куда сохранить коллекцию',
@@ -159,7 +180,7 @@
         'SaveDontSave' => 'Не сохранять',
         'PreferencesTooltip' => 'Установите свои предпочтения',
         'ViewTooltip' => 'Изменить отоюражение коллекции',
-        'PlayTooltip' => 'Воспроизвести видео ассоциируемое с фильмом',
+        'PlayTooltip' => 'Воспроизвести видео ассоциируемое с фильмом', # Accepts model codes
         'PlayFileNotFound' => 'File to launch was not found in this location:',
         'PlayRetry' => 'Retry',
 
@@ -182,8 +203,8 @@
         'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Чего бы посмотреть сегодня вечером ?',
-        'RandomError'=> 'У вас нет непросмотренных фильмов',
-        'RandomEnd'=> 'Больше нет фильмов',
+        'RandomError'=> 'У вас нет непросмотренных фильмов', # Accepts model codes
+        'RandomEnd'=> 'Больше нет фильмов', # Accepts model codes
         'RandomNextTip'=> 'Следущее предложение',
         'RandomOkTip'=> 'Я согласен на этот фильм',
         
@@ -278,10 +299,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'Должны ли значения считаться цифрами при сравнении',
         'ModelTooltipQuick' => 'Это добавит подменю в фильтры',
 
-        'ResultsTitle' => 'Выберите фильм',
+        'ResultsTitle' => 'Выберите фильм', # Accepts model codes
         'ResultsNextTip' => 'искать на следующем сайте',
         'ResultsPreview' => 'Предпросмотр',
-        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them', # Accepts model codes
         
         'OptionsTitle' => 'Предпочтения',
 		'OptionsExpertMode' => 'Expert Mode',
@@ -452,8 +473,8 @@ http://le-spektre.org',
         'PanelTo' =>'Куда',
 
         'PanelWeb' => 'Смотреть информацию',
-        'PanelWebTip' => 'Посмотреть информацию в Интернет об этом фильме',
-        'PanelRemoveTip' => 'Удалить текущий фильм',
+        'PanelWebTip' => 'Посмотреть информацию в Интернет об этом фильме', # Accepts model codes
+        'PanelRemoveTip' => 'Удалить текущий фильм', # Accepts model codes
 
         'PanelDateSelect' => 'Выберите дату',
         'PanelNobody' => 'Никто',
@@ -467,7 +488,7 @@ http://le-spektre.org',
         'PanelBorrower' => 'Должник',
         'PanelLendDate' => 'С ',
         'PanelHistory' => 'История',
-        'PanelReturned' => 'Фильм возвращён',
+        'PanelReturned' => 'Фильм возвращён', # Accepts model codes
         'PanelReturnDate' => 'Дата возврата',
         'PanelLendedYes' => 'Взято напрокат',
         'PanelLendedNo' => 'Доступно',
@@ -519,9 +540,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'Формат файла:',
         'BorrowersImportFile' => 'Файл:',
 
-        'BorrowedTitle' => 'На руках',
+        'BorrowedTitle' => 'На руках', # Accepts model codes
         'BorrowedDate' => 'С ',
-        'BorrowedDisplayInPanel' => 'Show item in main window',
+        'BorrowedDisplayInPanel' => 'Show item in main window', # Accepts model codes
 
         'MailTitle' => 'Послать e-mail',
         'MailFrom' => 'От: ',
@@ -530,8 +551,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Проблемы в процессе присоединения к SMTP серверу',
         'MailSendmailError' => 'Проблемы при запуске sendmail',
 
-        'SearchTooltip' => 'Искать все фильмы',
-        'SearchTitle' => 'Поиск фильмов',
+        'SearchTooltip' => 'Искать все фильмы', # Accepts model codes
+        'SearchTitle' => 'Поиск фильмов', # Accepts model codes
         'SearchNoField' => 'No field have been selected for the search box.
 Add some of them in the Filters tab of the collection settings.',
 
@@ -570,7 +591,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesDescription' => 'Описание',
         'PropertiesFile' => 'Информация о файле',
         'PropertiesFilePath' => 'Полный путь',
-        'PropertiesItemsNumber' => 'Количество элементов',
+        'PropertiesItemsNumber' => 'Количество элементов', # Accepts model codes
         'PropertiesFileSize' => 'Размер',
         'PropertiesFileSizeSymbols' => ['Байт', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Свойства коллекции',
@@ -594,8 +615,8 @@ Add some of them in the Filters tab of the collection settings.',
         'BookmarksNewFolder' => 'Новая папка',
 
         'AdvancedSearchType' => 'Тип поиска',
-        'AdvancedSearchTypeAnd' => 'Элементы удовлетворяющие всем критериям',
-        'AdvancedSearchTypeOr' => 'Элементы удовлетворяющие по крайней мере одному критерию',
+        'AdvancedSearchTypeAnd' => 'Элементы удовлетворяющие всем критериям', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Элементы удовлетворяющие по крайней мере одному критерию', # Accepts model codes
         'AdvancedSearchCriteria' => 'Критерий',
         'AdvancedSearchAnyField' => 'Any field',
         'AdvancedSearchSaveTitle' => 'Save search',

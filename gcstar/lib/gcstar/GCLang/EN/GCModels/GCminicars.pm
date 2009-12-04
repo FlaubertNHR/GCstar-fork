@@ -34,7 +34,10 @@
         CollectionDescription => 'Mini vehicles collection',
         Items => {0 => 'Vehicle',
                   1 => 'Vehicle',
-                  X => 'Vehicles'},
+                  X => 'Vehicles',
+                  lowercase1 => 'vehicle',
+                  lowercaseX => 'vehicles'
+                  },
         NewItem => 'New vehicle',
         Currency => 'Currency',
 

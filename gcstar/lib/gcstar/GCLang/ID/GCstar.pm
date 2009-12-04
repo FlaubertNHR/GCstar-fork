@@ -23,7 +23,23 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
-    
+
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
+
     use strict;
     use base 'Exporter';
 
@@ -46,7 +62,7 @@ Any redistribution is forbidden without the site\'s
 To determine which site owns the information, you
 may use the <b>button below item details</b>.',
         
-        'AllItemsFiltered' => 'Tidak ada yang cocok dengan kriteria pemilahan',
+        'AllItemsFiltered' => 'Tidak ada yang cocok dengan kriteria pemilahan', # Accepts model codes
         
 #Installation
         'InstallDirInfo' => 'Di install di ',
@@ -98,13 +114,17 @@ may use the <b>button below item details</b>.',
         'MenuFile' => '_File',
             'MenuNewList' => '_Koleksi Baru',
             'MenuHistory' => '_Recent Collections',
-            'MenuLend' => 'Tampilkan _Item yang dipinjam',
+            'MenuLend' => 'Tampilkan _Item yang dipinjam', # Accepts model codes
             'MenuImport' => '_Import',	
             'MenuExport' => '_Export',
+            'MenuAddItem' => '_Add Items', # Accepts model codes
     
         'MenuEdit'  => '_Ubah',
-            'MenuDuplicate' => 'Du_plicate item',
-            'MenuEditDeleteCurrent' => '_Remove item',
+            'MenuDuplicate' => 'Du_plicate item', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+            'MenuEditDeleteCurrent' => '_Remove item', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes    
             'MenuEditFields' => '_Change collection fields',
             'MenuEditLockItems' => '_Lock Collection',
     
@@ -113,7 +133,7 @@ may use the <b>button below item details</b>.',
                 'MenuSavedSearchesSave' => 'Simpan pencarian yang sekarang',
                 'MenuSavedSearchesEdit' => 'Ubah simpanan pencarian',
             'MenuAdvancedSearch' => 'A_dvanced Search',
-            'MenuViewAllItems' => 'Show _All items',
+            'MenuViewAllItems' => 'Show _All items', # Accepts model codes
             'MenuNoFilter' => '_Any',
     
         'MenuConfiguration' => '_Settings',
@@ -132,7 +152,8 @@ may use the <b>button below item details</b>.',
             'MenuBugReport' => 'Report a _bug',
             'MenuAbout' => '_About GCstar',
     
-        'MenuNewWindow' => 'Show item in _New Window',
+        'MenuNewWindow' => 'Show item in _New Window', # Accepts model codes
+        'MenuNewWindowPlural' => 'Show items in _New Window', # Accepts model codes
         
         'ContextExpandAll' => 'Expand all',
         'ContextCollapseAll' => 'Collapse all',
@@ -146,10 +167,10 @@ may use the <b>button below item details</b>.',
         
         'DialogEnterNumber' => 'Please enter value',
 
-        'RemoveConfirm' => 'Do you really want to remove this item?',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
-        'DefaultNewItem' => 'New item',
-        'NewItemTooltip' => 'Add a new item',
+        'RemoveConfirm' => 'Do you really want to remove this item?', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
+        'DefaultNewItem' => 'New item', # Accepts model codes
+        'NewItemTooltip' => 'Add a new item', # Accepts model codes
         'NoItemFound' => 'Tidak menemukan apapun. Apa anda mau mencari di situs yang lain?',
         'OpenList' => 'Harap pilih koleksi',
         'SaveList' => 'Harap pilih lokasi penyimpanan koleksi',
@@ -159,7 +180,7 @@ may use the <b>button below item details</b>.',
         'SaveDontSave' => 'Jangan disimpan',
         'PreferencesTooltip' => 'Set your preferences',
         'ViewTooltip' => 'Change collection display',
-        'PlayTooltip' => 'Play video associated to the item',
+        'PlayTooltip' => 'Play video associated to the item', # Accepts model codes
         'PlayFileNotFound' => 'File to launch was not found in this location:',
         'PlayRetry' => 'Retry',
 
@@ -182,8 +203,8 @@ may use the <b>button below item details</b>.',
         'ErrorModelUserDir' => 'Model buatan pengguna ada di: ',
         
         'RandomTooltip' => 'What to see this evening ?',
-        'RandomError'=> 'You have no item that could be selected',
-        'RandomEnd'=> 'There are no more items',
+        'RandomError'=> 'You have no item that could be selected', # Accepts model codes
+        'RandomEnd'=> 'There are no more items', # Accepts model codes
         'RandomNextTip'=> 'Next suggestion',
         'RandomOkTip'=> 'Accept this item',
         
@@ -278,10 +299,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'Should the values be consider as numbers for comparison',
         'ModelTooltipQuick' => 'This will add a submenu in the Filters one',
         
-        'ResultsTitle' => 'Select an item',
+        'ResultsTitle' => 'Select an item', # Accepts model codes
         'ResultsNextTip' => 'Cari di situs berikutnya',
         'ResultsPreview' => 'Pratayang',
-        'ResultsInfo' => 'Anda dapat menambah barang lebih dari satu ke koleksi dengan menekan+tahan tombol Ctrl atau Shift dan pilih barang yang akan dimasukkan',
+        'ResultsInfo' => 'Anda dapat menambah barang lebih dari satu ke koleksi dengan menekan+tahan tombol Ctrl atau Shift dan pilih barang yang akan dimasukkan', # Accepts model codes
         
         'OptionsTitle' => 'Preferences',
 		'OptionsExpertMode' => 'Expert Mode',
@@ -453,8 +474,8 @@ http://le-spektre.org',
         'PanelTo' =>'Ke',
 
         'PanelWeb' => 'View Information',
-        'PanelWebTip' => 'View information on the web about this item',
-        'PanelRemoveTip' => 'Remove current item',
+        'PanelWebTip' => 'View information on the web about this item', # Accepts model codes
+        'PanelRemoveTip' => 'Remove current item', # Accepts model codes
 
         'PanelDateSelect' => 'Select a Date',
         'PanelNobody' => 'Nobody',
@@ -468,7 +489,7 @@ http://le-spektre.org',
         'PanelBorrower' => 'Peminjam',
         'PanelLendDate' => 'Keluar sejak',
         'PanelHistory' => 'Sejarah peminjaman',
-        'PanelReturned' => 'Barang dikembalikan',
+        'PanelReturned' => 'Barang dikembalikan', # Accepts model codes
         'PanelReturnDate' => 'Tanggal pengembalian',
         'PanelLendedYes' => 'Lended',
         'PanelLendedNo' => 'Tersedia',
@@ -520,9 +541,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'Format file:',
         'BorrowersImportFile' => 'File:',
 
-        'BorrowedTitle' => 'Barang yang dipinjam',
+        'BorrowedTitle' => 'Barang yang dipinjam', # Accepts model codes
         'BorrowedDate' => 'Sejak',
-        'BorrowedDisplayInPanel' => 'Show item in main window',
+        'BorrowedDisplayInPanel' => 'Show item in main window', # Accepts model codes
 
         'MailTitle' => 'Send an e-mail',
         'MailFrom' => 'Dari: ',
@@ -531,8 +552,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Problem when connecting to SMTP server',
         'MailSendmailError' => 'Problem when launching sendmail',
 
-        'SearchTooltip' => 'Search all items',
-        'SearchTitle' => 'Item Search',
+        'SearchTooltip' => 'Search all items', # Accepts model codes
+        'SearchTitle' => 'Item Search', # Accepts model codes
         'SearchNoField' => 'No field have been selected for the search box.
 Add some of them in the Filters tab of the collection settings.',
 
@@ -571,7 +592,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesDescription' => 'Description',
         'PropertiesFile' => 'File Information',
         'PropertiesFilePath' => 'Full path',
-        'PropertiesItemsNumber' => 'Number of items',
+        'PropertiesItemsNumber' => 'Number of items', # Accepts model codes
         'PropertiesFileSize' => 'Size',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Collection properties',
@@ -595,8 +616,8 @@ Add some of them in the Filters tab of the collection settings.',
         'BookmarksNewFolder' => 'New folder',
 
         'AdvancedSearchType' => 'Type of search',
-        'AdvancedSearchTypeAnd' => 'Items matching all criteria',
-        'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
+        'AdvancedSearchTypeAnd' => 'Items matching all criteria', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Items matching at least one criterion', # Accepts model codes
         'AdvancedSearchCriteria' => 'Criteria',
         'AdvancedSearchAnyField' => 'Any field',
         'AdvancedSearchSaveTitle' => 'Simpan pencarian',

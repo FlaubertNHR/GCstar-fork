@@ -32,7 +32,26 @@
     our %lang = (
     
         CollectionDescription => 'Colección de video juegos',
-        Items => 'Juegos',
+        Items => {0 => 'Juego',
+                  1 => 'Juego',
+                  lowercase1 => 'juego',
+                  X => 'Juegos',
+                  lowercaseX => 'juegos',
+                  P1 => 'El Juego',
+                  lowercaseP1 => 'el juego',
+                  U1 => 'Un Juego',
+                  lowercaseU1 => 'un juego',
+                  AP1 => 'Al Juego',
+                  lowercaseAP1 => 'al juego',
+                  DP1 => 'Del Juego',
+                  lowercaseDP1 => 'del juego',
+                  PX => 'Los Juegos',
+                  lowercasePX => 'los juegos',
+                  E1 => 'Este Juego',
+                  lowercaseE1 => 'este juego',
+                  EX => 'Estos Juegos',
+                  lowercaseEX => 'estos juegos'             
+                  },
         NewItem => 'Nuevo juego',
     
         Id => 'Id',

@@ -13,7 +13,26 @@
     our %lang = (
     
         CollectionDescription => 'Colección de vinos',
-        Items => 'Vinos',
+        Items => {0 => 'Vino',
+                  1 => 'Vino',
+                  lowercase1 => 'vino',
+                  X => 'Vinos',
+                  lowercaseX => 'vinos',
+                  P1 => 'El Vino',
+                  lowercaseP1 => 'el vino',
+                  U1 => 'Un Vino',
+                  lowercaseU1 => 'un vino',
+                  AP1 => 'Al Vino',
+                  lowercaseAP1 => 'al vino',
+                  DP1 => 'Del Vino',
+                  lowercaseDP1 => 'del vino',
+                  PX => 'Los Vinos',
+                  lowercasePX => 'los vinos',
+                  E1 => 'Este Vino',
+                  lowercaseE1 => 'este vino',
+                  EX => 'Estos Vinos',
+                  lowercaseEX => 'estos vinos'             
+                  },
         NewItem => 'Nuevo vino',
     
         Name => 'Nombre',

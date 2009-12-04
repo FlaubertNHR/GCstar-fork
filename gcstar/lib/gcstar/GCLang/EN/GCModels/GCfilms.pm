@@ -34,7 +34,10 @@
         CollectionDescription => 'Movies collection',
         Items => {0 => 'Movie',
                   1 => 'Movie',
-                  X => 'Movies'},
+                  X => 'Movies',
+                  lowercase1 => 'movie',
+                  lowercaseX => 'movies'
+                  },
         NewItem => 'New movie',
     
     

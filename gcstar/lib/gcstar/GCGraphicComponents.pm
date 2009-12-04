@@ -24,6 +24,8 @@ package GCGraphicComponents;
 use utf8;
 use Gtk2;
 #use GCBorrowings;
+use Encode;
+
 
 use strict;
 
@@ -2226,6 +2228,7 @@ BEGIN {
     @GCImageButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
 
     use File::Basename;
+    use Encode;
 
     sub animateImg
     {
@@ -2593,6 +2596,8 @@ BEGIN {
             }
             else
             {
+                $fileName =  Glib::filename_from_uri  $fileName; 
+                $fileName = decode('utf8', $fileName);           
                 $fileName =~ s|^file://?(.*)\W*$|$1|;
                 $fileName =~ s|^/*|| if ($^O =~ /win32/i);
                 $fileName =~ s/.$//ms;

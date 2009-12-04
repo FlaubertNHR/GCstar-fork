@@ -23,7 +23,23 @@
 #  Foundation, Inc, 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
 #
 ###################################################
-    
+   
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
+ 
     use strict;
     use base 'Exporter';
 
@@ -45,7 +61,7 @@ Om te bepalen welke site eigenaar van de informatie is,
 
 kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
         
-        'AllItemsFiltered' => 'Geen item komt overeen met je filtercriteria',
+        'AllItemsFiltered' => 'Geen item komt overeen met je filtercriteria', # Accepts model codes
         
 #Installation
         'InstallDirInfo' => 'Installeren in ',
@@ -97,13 +113,17 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
         'MenuFile' => '_Bestand',
             'MenuNewList' => '_Nieuwe collectie',
             'MenuHistory' => '_Recente collecties',
-            'MenuLend' => 'Toon _Uitgeleende items',
+            'MenuLend' => 'Toon _Uitgeleende items', # Accepts model codes
             'MenuImport' => '_Importeer',	
             'MenuExport' => '_Exporteer',
+            'MenuAddItem' => '_Add Items', # Accepts model codes    
     
         'MenuEdit'  => '_Bewerken',
-            'MenuDuplicate' => 'Du_pliceer item',
-            'MenuEditDeleteCurrent' => '_Verwijder item',
+            'MenuDuplicate' => 'Du_pliceer item', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_pliceer items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All items', # Accepts model codes
+            'MenuEditDeleteCurrent' => '_Verwijder item', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove items', # Accepts model codes 
             'MenuEditFields' => 'Ve_rander collectievelden',
             'MenuEditLockItems' => '_Blokkeer collectie',
     
@@ -112,7 +132,7 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
                 'MenuSavedSearchesSave' => 'Bewaar huidige zoekopdracht',
                 'MenuSavedSearchesEdit' => 'Modificeer opgeslagen zoekopdrachten',
             'MenuAdvancedSearch' => 'Geavanceer_de zoekopdracht',
-            'MenuViewAllItems' => 'Toon _Alle items',
+            'MenuViewAllItems' => 'Toon _Alle items', # Accepts model codes
             'MenuNoFilter' => '_Om het even welk',
     
         'MenuConfiguration' => 'In_stellingen',
@@ -131,7 +151,8 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
             'MenuBugReport' => 'Rappor_teer een probleem',
             'MenuAbout' => '_Over GCstar',
     
-        'MenuNewWindow' => 'Toon item in _Nieuw Venster',
+        'MenuNewWindow' => 'Toon item in _Nieuw Venster', # Accepts model codes
+        'MenuNewWindowPlural' => 'Toon items in _Nieuw Venster', # Accepts model codes
         
         'ContextExpandAll' => 'Alles _uitvouwen',
         'ContextCollapseAll' => 'Alles _samenvouwen',
@@ -145,10 +166,10 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
 
         'DialogEnterNumber' => 'Voer een waarde in',
 
-        'RemoveConfirm' => 'Ben je zeker dat je dit item wilt verwijderen?',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
-        'DefaultNewItem' => 'Nieuw item',
-        'NewItemTooltip' => 'Voeg een nieuw item toe',
+        'RemoveConfirm' => 'Ben je zeker dat je dit item wilt verwijderen?', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
+        'DefaultNewItem' => 'Nieuw item', # Accepts model codes
+        'NewItemTooltip' => 'Voeg een nieuw item toe', # Accepts model codes
         'NoItemFound' => 'Niets gevonden. Wil je in een andere website zoeken?',
         'OpenList' => 'Kies collectie',
         'SaveList' => 'Kies waar je de collectie wilt opslaan',
@@ -158,7 +179,7 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
         'SaveDontSave' => 'Niet opslaan',
         'PreferencesTooltip' => 'Instellingen',
         'ViewTooltip' => 'Verander collectiebeeld',
-        'PlayTooltip' => 'Open bestand geassocieerd met dit item',
+        'PlayTooltip' => 'Open bestand geassocieerd met dit item', # Accepts model codes
         'PlayFileNotFound' => 'Bestand niet gevonden op deze plaats:',
         'PlayRetry' => 'Opnieuw',
 
@@ -181,8 +202,8 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
         'ErrorModelUserDir' => 'Door gebruiker gedefinieerde modellen staan in: ',
         
         'RandomTooltip' => 'Wat te bekijken deze avond?',
-        'RandomError'=> 'Je hebt geen selecteerbare items',
-        'RandomEnd'=> 'Er zijn geen items meer',
+        'RandomError'=> 'Je hebt geen selecteerbare items', # Accepts model codes
+        'RandomEnd'=> 'Er zijn geen items meer', # Accepts model codes
         'RandomNextTip'=> 'Volgende suggestie',
         'RandomOkTip'=> 'Accepteer dit item',
         
@@ -275,10 +296,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'Moeten de waarden worden beschouwd als nummers om te vergelijken',
         'ModelTooltipQuick' => 'Dit voegt een submenu toe bij de filters',
         
-        'ResultsTitle' => 'Kies een item',
+        'ResultsTitle' => 'Kies een item', # Accepts model codes
         'ResultsNextTip' => 'Zoek in de volgende website',
         'ResultsPreview' => 'Voorvertoning',
-        'ResultsInfo' => 'Je kan meerdere items toevoegen aan de collectie met Ctrl of Shift',
+        'ResultsInfo' => 'Je kan meerdere items toevoegen aan de collectie met Ctrl of Shift', # Accepts model codes
         
         'OptionsTitle' => 'Voorkeuren',
 		'OptionsExpertMode' => 'Geavanceerde opties',
@@ -450,8 +471,8 @@ http://le-spektre.org',
         'PanelTo' =>'Naar',
 
         'PanelWeb' => 'Bekijk informatie',
-        'PanelWebTip' => 'Bekijk informatie op het internet voor dit item',
-        'PanelRemoveTip' => 'Verwijder huidig item',
+        'PanelWebTip' => 'Bekijk informatie op het internet voor dit item', # Accepts model codes
+        'PanelRemoveTip' => 'Verwijder huidig item', # Accepts model codes
 
         'PanelDateSelect' => 'Kies',
         'PanelNobody' => 'Niemand',
@@ -465,7 +486,7 @@ http://le-spektre.org',
         'PanelBorrower' => 'Lener',
         'PanelLendDate' => 'Uitgeleend sinds',
         'PanelHistory' => 'Uitleengeschiedenis',
-        'PanelReturned' => 'Item teruggebracht',
+        'PanelReturned' => 'Item teruggebracht', # Accepts model codes
         'PanelReturnDate' => 'Datum teruggave',
         'PanelLendedYes' => 'Ooit uitgeleend',
         'PanelLendedNo' => 'Beschikbaar',
@@ -518,9 +539,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'Bestandsformaat:',
         'BorrowersImportFile' => 'Bestand:',
 
-        'BorrowedTitle' => 'Uitgeleende items',
+        'BorrowedTitle' => 'Uitgeleende items', # Accepts model codes
         'BorrowedDate' => 'Sinds',
-        'BorrowedDisplayInPanel' => 'Toon item in hoofdvenster',
+        'BorrowedDisplayInPanel' => 'Toon item in hoofdvenster', # Accepts model codes
 
         'MailTitle' => 'Stuur een e-mail',
         'MailFrom' => 'Van: ',
@@ -529,8 +550,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Probleem bij verbinding met SMTP-server',
         'MailSendmailError' => 'Probleem wanneer sendmail gestart wordt',
 
-        'SearchTooltip' => 'Zoek alle items',
-        'SearchTitle' => 'Zoek item',
+        'SearchTooltip' => 'Zoek alle items', # Accepts model codes
+        'SearchTitle' => 'Zoek item', # Accepts model codes
         'SearchNoField' => 'No field have been selected for the search box.
 Add some of them in the Filters tab of the collection settings.',
 
@@ -569,7 +590,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesDescription' => 'Beschrijving',
         'PropertiesFile' => 'Bestandsinformatie',
         'PropertiesFilePath' => 'Volledig pad',
-        'PropertiesItemsNumber' => 'Aantal items',
+        'PropertiesItemsNumber' => 'Aantal items', # Accepts model codes
         'PropertiesFileSize' => 'Grootte',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Collectie eigenschappen',
@@ -593,8 +614,8 @@ Add some of them in the Filters tab of the collection settings.',
         'BookmarksNewFolder' => 'Nieuwe map',
 
         'AdvancedSearchType' => 'Zoektype',
-        'AdvancedSearchTypeAnd' => 'Items komen met alle criteria overeen',
-        'AdvancedSearchTypeOr' => 'Items komen met minstens één criterium overeen',
+        'AdvancedSearchTypeAnd' => 'Items komen met alle criteria overeen', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Items komen met minstens één criterium overeen', # Accepts model codes
         'AdvancedSearchCriteria' => 'Criteria',
         'AdvancedSearchAnyField' => 'Elk veld',
         'AdvancedSearchSaveTitle' => 'Bewaar zoekopdracht',

@@ -6,6 +6,10 @@
       path needs to be passed to an external program.
 	- Better handling for right clicking with multiple items selected in image mode 
 	- The collection may be saved without cliking on another item.
+	- Language strings are now collection dependant. This results in a nicer user experience,
+	  replacing strings like "New item" with "New movie", "New game", etc. (Language translations
+	  need to be updated to take advantage of this feature).
+	  
 
 1.5.0
 

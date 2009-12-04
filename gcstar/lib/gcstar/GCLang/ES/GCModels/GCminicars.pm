@@ -32,10 +32,26 @@
     our %lang = (
     
         CollectionDescription => 'Mini vehicles collection',
-        Items => {0 => 'Vehicle',
-                  1 => 'Vehicle',
-                  X => 'Vehicles'},
-        NewItem => 'New vehicle',
+        Items => {0 => 'Vehículo',
+                  1 => 'Vehículo',
+                  X => 'Vehículos',
+                  lowercaseX => 'vehículos',
+                  P1 => 'El Vehículo',
+                  lowercaseP1 => 'el vehículo',
+                  U1 => 'Un Vehículo',
+                  lowercaseU1 => 'un vehículo',
+                  AP1 => 'Al Vehículo',
+                  lowercaseAP1 => 'al vehículo',
+                  DP1 => 'Del Vehículo',
+                  lowercaseDP1 => 'del vehículo',
+                  PX => 'Los Vehículos',
+                  lowercasePX => 'los vehículos',
+                  E1 => 'Este Vehículo',
+                  lowercaseE1 => 'este vehículo',
+                  EX => 'Estos Vehículos',
+                  lowercaseEX => 'estos vehículos'             
+                  },
+        NewItem => 'Nuevo vehículo',
         Currency => 'Currency',
 
 # Main fields

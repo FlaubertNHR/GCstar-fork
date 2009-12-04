@@ -29,6 +29,22 @@
 # 
 ###################################################   
 
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
+
     use strict;
     use base 'Exporter';
 
@@ -50,7 +66,7 @@ Bu bilgilerin, ilgili sitenin izni olmaksızın dağıtımı
 
 Bilginin hangi siteden alındığını <b>film detaylarının altındaki link düğmesinden öğrenebilirsiniz.</b>.',
         
-        'AllItemsFiltered' => 'Aradığınız anahtar sözcükle ilişkili bir film bulunamadı.',
+        'AllItemsFiltered' => 'Aradığınız anahtar sözcükle ilişkili bir film bulunamadı.', # Accepts model codes
         
 #Installation
         'InstallDirInfo' => 'Kurulum klasörü ',
@@ -102,13 +118,17 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'MenuFile' => '_Dosya',
             'MenuNewList' => '_Yeni Kolleksiyon',
             'MenuHistory' => '_Son Kullanılanlar',
-            'MenuLend' => 'Ö_dünç Verilenler',
+            'MenuLend' => 'Ö_dünç Verilenler', # Accepts model codes
             'MenuImport' => '_Al',	
             'MenuExport' => '_Ver',
+            'MenuAddItem' => '_Add Items', # Accepts model codes
     
         'MenuEdit'  => 'Düz_enle',
-            'MenuDuplicate' => '_Kopyasını oluştur',
-            'MenuEditDeleteCurrent' => '_Sil',
+            'MenuDuplicate' => '_Kopyasını oluştur', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+            'MenuEditDeleteCurrent' => '_Sil', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes  
             'MenuEditFields' => '_Change collection fields',
             'MenuEditLockItems' => '_Veritabanını kilitle',
     
@@ -117,7 +137,7 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
                 'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'A_dvanced Search',
-            'MenuViewAllItems' => 'Tümünü Göste',
+            'MenuViewAllItems' => 'Tümünü Göste', # Accepts model codes
             'MenuNoFilter' => '_Hepsi',
     
         'MenuConfiguration' => '_Ayarlar',
@@ -136,7 +156,8 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
             'MenuBugReport' => 'Report a _bug',
             'MenuAbout' => 'GCstar _Hakkında',
     
-        'MenuNewWindow' => '_Yeni Pencerede Göster',
+        'MenuNewWindow' => '_Yeni Pencerede Göster', # Accepts model codes
+        'MenuNewWindowPlural' => 'Show Items in _New Window', # Accepts model codes
         
         'ContextExpandAll' => 'Hepsini Aç',
         'ContextCollapseAll' => 'Hepsini Kapa',
@@ -150,10 +171,10 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         
         'DialogEnterNumber' => 'Lütfen bir değer giriniz',
 
-        'RemoveConfirm' => 'Bu başlığı silmek istediğinize emin misiniz?',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
-        'DefaultNewItem' => 'New item',
-        'NewItemTooltip' => 'Yeni başlık eklemek için tıklayın',
+        'RemoveConfirm' => 'Bu başlığı silmek istediğinize emin misiniz?', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
+        'DefaultNewItem' => 'New item', # Accepts model codes
+        'NewItemTooltip' => 'Yeni başlık eklemek için tıklayın', # Accepts model codes
         'NoItemFound' => 'Aradığınız başlık bulunamadı. Başka bir siteden arama yapmak ister misiniz?',
         'OpenList' => 'Lütfen bir veritabanı seçin',
         'SaveList' => 'Listeyi nereye kaydedeceğiniz seçiniz',
@@ -163,7 +184,7 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'SaveDontSave' => 'Don\'t save',
         'PreferencesTooltip' => 'Ayarları yapmak için tıklayınız',
         'ViewTooltip' => 'Koleksiyonun görsel ayarlarını değiştirir',
-        'PlayTooltip' => 'Dosyayı lişkilendirilmiş oynatıcı ile başlatır',
+        'PlayTooltip' => 'Dosyayı lişkilendirilmiş oynatıcı ile başlatır', # Accepts model codes
         'PlayFileNotFound' => 'File to launch was not found in this location:',
         'PlayRetry' => 'Retry',
 
@@ -186,8 +207,8 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
         'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Bana öneride bulun. Rastgele dosya seçer.',
-        'RandomError'=> 'Tüm başlıkları izlemişsiniz ya da veritanında başlık yok.',
-        'RandomEnd'=> 'Tüm başlıkları izlemişsiniz. Başka başlık kalmadı.',
+        'RandomError'=> 'Tüm başlıkları izlemişsiniz ya da veritanında başlık yok.', # Accepts model codes
+        'RandomEnd'=> 'Tüm başlıkları izlemişsiniz. Başka başlık kalmadı.', # Accepts model codes
         'RandomNextTip'=> 'Bir Sonraki Öneri',
         'RandomOkTip'=> 'Tamam bu iyi',
         
@@ -282,10 +303,10 @@ http://le-spektre.org\'a aittir.',
         'ModelTooltipNumeric' => 'Should the values be consider as numbers for comparison',
         'ModelTooltipQuick' => 'This will add a submenu in the Filters one',
         
-        'ResultsTitle' => 'Bir başlık seçiniz',
+        'ResultsTitle' => 'Bir başlık seçiniz', # Accepts model codes
         'ResultsNextTip' => 'Bir sonraki sitede ara',
         'ResultsPreview' => 'Preview',
-        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them', # Accepts model codes
         
         'OptionsTitle' => 'Ayarlar',
 		'OptionsExpertMode' => 'Expert Mode',
@@ -457,8 +478,8 @@ http://le-spektre.org\'a aittir.',
         'PanelTo' =>'To',
 
         'PanelWeb' => 'Bilgileri göster',
-        'PanelWebTip' => 'Bu filmin internet bilgisini göster',
-        'PanelRemoveTip' => 'Seçili filmi siliniz',
+        'PanelWebTip' => 'Bu filmin internet bilgisini göster', # Accepts model codes
+        'PanelRemoveTip' => 'Seçili filmi siliniz', # Accepts model codes
 
         'PanelDateSelect' => 'Tarih Seçiniz',
         'PanelNobody' => 'Kimse',
@@ -472,7 +493,7 @@ http://le-spektre.org\'a aittir.',
         'PanelBorrower' => 'Ödünç Alan',
         'PanelLendDate' => 'Ödünç Verme Tarihi',
         'PanelHistory' => 'Ödünç Geçmişi',
-        'PanelReturned' => 'Geri Dönme Tarihi',
+        'PanelReturned' => 'Geri Dönme Tarihi', # Accepts model codes
         'PanelReturnDate' => 'Geri dönme tarihi',
         'PanelLendedYes' => 'Ödün verilme',
         'PanelLendedNo' => 'Arşivde',
@@ -524,9 +545,9 @@ http://le-spektre.org\'a aittir.',
         'BorrowersImportType' => 'File format:',
         'BorrowersImportFile' => 'File:',
 
-        'BorrowedTitle' => 'Ödünç verilmiş filmler',
+        'BorrowedTitle' => 'Ödünç verilmiş filmler', # Accepts model codes
         'BorrowedDate' => 'Alma Tarihi',
-        'BorrowedDisplayInPanel' => 'Show item in main window',
+        'BorrowedDisplayInPanel' => 'Show item in main window', # Accepts model codes
 
         'MailTitle' => 'E-posta gönder',
         'MailFrom' => 'Kimden: ',
@@ -535,8 +556,8 @@ http://le-spektre.org\'a aittir.',
         'MailSmtpError' => 'SMTP sunucusuna bağlanamıyor',
         'MailSendmailError' => 'Sendmail istemcisini çalıştıramıyor',
 
-        'SearchTooltip' => 'Detaylı arama için tıklayınız',
-        'SearchTitle' => 'Film Arama',
+        'SearchTooltip' => 'Detaylı arama için tıklayınız', # Accepts model codes
+        'SearchTitle' => 'Film Arama', # Accepts model codes
         'SearchNoField' => 'No field have been selected for the search box.
 Add some of them in the Filters tab of the collection settings.',
 
@@ -575,7 +596,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesDescription' => 'Description',
         'PropertiesFile' => 'File Information',
         'PropertiesFilePath' => 'Full path',
-        'PropertiesItemsNumber' => 'Number of items',
+        'PropertiesItemsNumber' => 'Number of items', # Accepts model codes
         'PropertiesFileSize' => 'Size',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Collection properties',
@@ -599,8 +620,8 @@ Add some of them in the Filters tab of the collection settings.',
         'BookmarksNewFolder' => 'New folder',
 
         'AdvancedSearchType' => 'Type of search',
-        'AdvancedSearchTypeAnd' => 'Items matching all criteria',
-        'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
+        'AdvancedSearchTypeAnd' => 'Items matching all criteria', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Items matching at least one criterion', # Accepts model codes
         'AdvancedSearchCriteria' => 'Criteria',
         'AdvancedSearchAnyField' => 'Any field',
         'AdvancedSearchSaveTitle' => 'Save search',

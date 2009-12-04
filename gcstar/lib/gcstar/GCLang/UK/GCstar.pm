@@ -23,6 +23,22 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
+
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
     
     use strict;
     use base 'Exporter';
@@ -46,7 +62,7 @@
 Щоб визначити, який сайт володіє інформацією,
 можна скористатись <b>кнопкою на вкладці подробиць про фільм</b>.',
         
-        'AllItemsFiltered' => 'Не знайдено відповідностей вашому запиту',
+        'AllItemsFiltered' => 'Не знайдено відповідностей вашому запиту', # Accepts model codes
         
 #Installation
         'InstallDirInfo' => 'Встановити до ',
@@ -98,13 +114,17 @@
         'MenuFile' => '_Файл',
             'MenuNewList' => '_Нова колекція',
             'MenuHistory' => '_Останні колекції',
-            'MenuLend' => 'Показати _позичені',
+            'MenuLend' => 'Показати _позичені', # Accepts model codes
             'MenuImport' => '_Імпорт',	
             'MenuExport' => '_Експорт',
+            'MenuAddItem' => '_Add Items', # Accepts model codes
     
         'MenuEdit'  => '_Редагування',
-            'MenuDuplicate' => '_Дублювати фільм',
-            'MenuEditDeleteCurrent' => '_Усунути фільм',
+            'MenuDuplicate' => '_Дублювати фільм', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+            'MenuEditDeleteCurrent' => '_Усунути фільм', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes  
             'MenuEditFields' => '_Змінити поля колекції',
             'MenuEditLockItems' => 'За_блокувати колекцію',
     
@@ -113,7 +133,7 @@
                 'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => '_Розширений пошук',
-            'MenuViewAllItems' => 'Показати _всі записи',
+            'MenuViewAllItems' => 'Показати _всі записи', # Accepts model codes
             'MenuNoFilter' => '_Усі',
     
         'MenuConfiguration' => '_Параметри',
@@ -132,7 +152,8 @@
             'MenuBugReport' => '_Надіслати звіт про помилку',
             'MenuAbout' => '_Про GCstar',
     
-        'MenuNewWindow' => 'Показати запис у _новому вікні',
+        'MenuNewWindow' => 'Показати запис у _новому вікні', # Accepts model codes
+        'MenuNewWindowPlural' => 'Show Items in _New Window', # Accepts model codes
         
         'ContextExpandAll' => 'Розгорнути усі',
         'ContextCollapseAll' => 'Згорнути усі',
@@ -146,10 +167,10 @@
         
         'DialogEnterNumber' => 'Будь ласка, введіть значення',
 
-        'RemoveConfirm' => 'Ви дійсно хочете усунути цей запис?',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
-        'DefaultNewItem' => 'Новий запис',
-        'NewItemTooltip' => 'Додати новий запис',
+        'RemoveConfirm' => 'Ви дійсно хочете усунути цей запис?', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
+        'DefaultNewItem' => 'Новий запис', # Accepts model codes
+        'NewItemTooltip' => 'Додати новий запис', # Accepts model codes
         'NoItemFound' => 'Нічого не знайдено. Ви хочете шукати на іншому сайті?',
         'OpenList' => 'Будь ласка, оберіть колекцію',
         'SaveList' => 'Будь ласка, виберіть куди зберегти колекцію',
@@ -159,7 +180,7 @@
         'SaveDontSave' => 'Не зберігати',
         'PreferencesTooltip' => 'Налаштуйте ваші уподобання',
         'ViewTooltip' => 'Змініть показ колекції',
-        'PlayTooltip' => 'Програвати відео, зв\'язане з записом',
+        'PlayTooltip' => 'Програвати відео, зв\'язане з записом', # Accepts model codes
         'PlayFileNotFound' => 'File to launch was not found in this location:',
         'PlayRetry' => 'Retry',
 
@@ -182,8 +203,8 @@
         'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Що подивитись сьогодні ввечері ?',
-        'RandomError'=> 'У вас немає вибраних записів',
-        'RandomEnd'=> 'Немає більше записів',
+        'RandomError'=> 'У вас немає вибраних записів', # Accepts model codes
+        'RandomEnd'=> 'Немає більше записів', # Accepts model codes
         'RandomNextTip'=> 'Наступна пропозиція',
         'RandomOkTip'=> 'Прийняти цей запис',
         
@@ -278,10 +299,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'Значення можуть використовуватись як числа при порівнянні',
         'ModelTooltipQuick' => 'Це додає підменю у меню Фільтри',
         
-        'ResultsTitle' => 'Виберіть об\'єкт',
+        'ResultsTitle' => 'Виберіть об\'єкт', # Accepts model codes
         'ResultsNextTip' => 'Шукати на наступному сайті',
         'ResultsPreview' => 'Попередній перегляд',
-        'ResultsInfo' => 'Ви можете додавати декілька записів до колекції утримуючи клавішу Ctrl або Shift та вибираючи записи',
+        'ResultsInfo' => 'Ви можете додавати декілька записів до колекції утримуючи клавішу Ctrl або Shift та вибираючи записи', # Accepts model codes
         
         'OptionsTitle' => 'Параметри',
         'OptionsExpertMode' => 'Expert Mode',
@@ -454,8 +475,8 @@ http://le-spektre.org',
         'PanelTo' =>'До',
 
         'PanelWeb' => 'Перегляд інформації',
-        'PanelWebTip' => 'Перегляд інформації в інтернеті про даний запис',
-        'PanelRemoveTip' => 'Усунути поточний запис',
+        'PanelWebTip' => 'Перегляд інформації в інтернеті про даний запис', # Accepts model codes
+        'PanelRemoveTip' => 'Усунути поточний запис', # Accepts model codes
 
         'PanelDateSelect' => 'Обрати',
         'PanelNobody' => 'Ніхто',
@@ -469,7 +490,7 @@ http://le-spektre.org',
         'PanelBorrower' => 'Боржник',
         'PanelLendDate' => 'Позичив',
         'PanelHistory' => 'Історія позичок',
-        'PanelReturned' => 'Річ повернута',
+        'PanelReturned' => 'Річ повернута', # Accepts model codes
         'PanelReturnDate' => 'Дата повернення',
         'PanelLendedYes' => 'Позичено',
         'PanelLendedNo' => 'Доступно',
@@ -521,9 +542,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'Формат файлу:',
         'BorrowersImportFile' => 'Файл:',
 
-        'BorrowedTitle' => 'Позичені речі',
+        'BorrowedTitle' => 'Позичені речі', # Accepts model codes
         'BorrowedDate' => 'З',
-        'BorrowedDisplayInPanel' => 'Show item in main window',
+        'BorrowedDisplayInPanel' => 'Show item in main window', # Accepts model codes
 
         'MailTitle' => 'Надіслати e-mail',
         'MailFrom' => 'Від: ',
@@ -532,8 +553,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Проблема підключення до SMTP сервера',
         'MailSendmailError' => 'Проблема запуску sendmail',
 
-        'SearchTooltip' => 'Шукати всі записи',
-        'SearchTitle' => 'Пошук запису',
+        'SearchTooltip' => 'Шукати всі записи', # Accepts model codes
+        'SearchTitle' => 'Пошук запису', # Accepts model codes
         'SearchNoField' => 'No field have been selected for the search box.
 Add some of them in the Filters tab of the collection settings.',
 
@@ -572,7 +593,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesDescription' => 'Опис',
         'PropertiesFile' => 'Інформація про файл',
         'PropertiesFilePath' => 'Повний шлях',
-        'PropertiesItemsNumber' => 'Кількість записів',
+        'PropertiesItemsNumber' => 'Кількість записів', # Accepts model codes
         'PropertiesFileSize' => 'Розмір',
         'PropertiesFileSizeSymbols' => ['Байтів', 'Кб', 'Мб', 'Гб', 'Тб', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Властивості колекції',
@@ -596,8 +617,8 @@ Add some of them in the Filters tab of the collection settings.',
         'BookmarksNewFolder' => 'Нова тека',
 
         'AdvancedSearchType' => 'Тип пошуку',
-        'AdvancedSearchTypeAnd' => 'Записи, що відповідають всім критеріям',
-        'AdvancedSearchTypeOr' => 'Записи, що відповідають хоча б одному критерію',
+        'AdvancedSearchTypeAnd' => 'Записи, що відповідають всім критеріям', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Записи, що відповідають хоча б одному критерію', # Accepts model codes
         'AdvancedSearchCriteria' => 'Критерій',
         'AdvancedSearchAnyField' => 'Будь-яке поле',
         'AdvancedSearchSaveTitle' => 'Save search',

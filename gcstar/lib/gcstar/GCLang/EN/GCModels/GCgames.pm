@@ -34,7 +34,10 @@
         CollectionDescription => 'Video games collection',
         Items => {0 => 'Game',
                   1 => 'Game',
-                  X => 'Games'},
+                  X => 'Games',
+                  lowercase1 => 'game',
+                  lowercaseX => 'games'
+                  },
         NewItem => 'New game',
     
         Id => 'Id',

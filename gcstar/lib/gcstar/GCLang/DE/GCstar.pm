@@ -23,7 +23,23 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
-    
+
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
+   
     use strict;
     use base 'Exporter';
 
@@ -46,7 +62,7 @@ Seitenbetreiber <b>verboten</b>.
 Der Button unter den Elementen verweist Sie auf die jeweilige
 Webseite, von der die Informationen stammen.',
 
-    'AllItemsFiltered' => 'Kein Element erfüllt Ihre Filtereinstellungen.',
+    'AllItemsFiltered' => 'Kein Element erfüllt Ihre Filtereinstellungen.', # Accepts model codes
         
 	'InstallDirInfo' => 'Installiere nach ',
 	'InstallMandatory' => 'Erforderliche Komponenten',
@@ -97,13 +113,17 @@ Webseite, von der die Informationen stammen.',
 	'MenuFile' => '_Datei',
 		'MenuNewList' => '_Neue Liste',
 		'MenuHistory' => '_Letzte Sammlung',
-		'MenuLend' => '_Verliehenes anzeigen',
+		'MenuLend' => '_Verliehenes anzeigen', # Accepts model codes
 		'MenuImport' => '_Importieren',	
 		'MenuExport' => '_Exportieren',
+        'MenuAddItem' => '_Add Items', # Accepts model codes
 
 	'MenuEdit'  => '_Bearbeiten',
-   	    'MenuDuplicate' => 'Element _duplizieren',
-		'MenuEditDeleteCurrent' => 'Element _entfernen',
+        'MenuDuplicate' => 'Element _duplizieren', # Accepts model codes
+        'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+        'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+        'MenuEditDeleteCurrent' => 'Element _entfernen', # Accepts model codes
+        'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes  
         'MenuEditFields' => 'Felder _bearbeiten',
 		'MenuEditLockItems' => 'Liste _sperren',
 
@@ -112,7 +132,7 @@ Webseite, von der die Informationen stammen.',
         'MenuSavedSearchesSave' => 'Aktuelle Suchanfrage speichern',
         'MenuSavedSearchesEdit' => 'Gespeicherte Suchanfragen bearbeiten',
         'MenuAdvancedSearch' => 'Erweiterte Suche',
-		'MenuViewAllItems' => '_Alle Elemente anzeigen',
+		'MenuViewAllItems' => '_Alle Elemente anzeigen', # Accepts model codes
 		'MenuNoFilter' => '_Alle',
 
 	'MenuConfiguration' => '_Einstellungen',
@@ -131,8 +151,9 @@ Webseite, von der die Informationen stammen.',
         'MenuBugReport' => '_Programmfehler melden',
 		'MenuAbout' => '_Über GCstar',
 
-	'MenuNewWindow' => 'Elemente in neuem _Fenster zeigen',
-        
+	'MenuNewWindow' => 'Elemente in neuem _Fenster zeigen', # Accepts model codes
+    'MenuNewWindowPlural' => 'Show Items in _New Window', # Accepts model codes
+                
         'ContextExpandAll' => 'alle ausklappen',
         'ContextCollapseAll' => 'alle zusammenklappen',
         'ContextChooseImage' => '_Bild wählen',
@@ -145,10 +166,11 @@ Webseite, von der die Informationen stammen.',
 
         'DialogEnterNumber' => 'Bitte geben Sie einen Wert ein',
 
-        'RemoveConfirm' => 'Wollen Sie dieses Element wirklich entfernen?',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
-        'DefaultNewItem' => 'Neues Element',
-        'NewItemTooltip' => 'Element hinzufügen',
+        'RemoveConfirm' => 'Wollen Sie dieses Element wirklich entfernen?', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
+        
+        'DefaultNewItem' => 'Neues Element', # Accepts model codes
+        'NewItemTooltip' => 'Element hinzufügen', # Accepts model codes
         'NoItemFound' => 'Element nicht gefunden. Möchten Sie auf einer anderen Seite suchen?',
         'OpenList' => 'Bitte wählen Sie eine Liste',
         'SaveList' => 'Bitte wählen Sie den Speicherort für die Liste',
@@ -158,7 +180,7 @@ Webseite, von der die Informationen stammen.',
         'SaveDontSave' => 'Nicht speichern',
         'PreferencesTooltip' => 'Ändern der Programmeinstellungen',
         'ViewTooltip' => 'Anzeige der Liste ändern',
-        'PlayTooltip' => 'Mit dem Film verknüpftes Video abspielen',
+        'PlayTooltip' => 'Mit dem Film verknüpftes Video abspielen', # Accepts model codes
         'PlayFileNotFound' => 'Abzuspielende Datei nicht gefunden in:',
         'PlayRetry' => 'Retry',
 
@@ -178,10 +200,11 @@ Webseite, von der die Informationen stammen.',
         'OptionsOpenError'=> 'Kann die Einstellungen nicht laden: ',
         'OptionsSaveError'=> 'Kann die Einstellungen nicht speichern: ',
         'ErrorModelNotFound' => 'Folgendes Modell wurde nicht gefunden: ',
-        'ErrorModelUserDir' => 'Die Nutzerdefinierten Modelle sind in: ',        
+        'ErrorModelUserDir' => 'Die Nutzerdefinierten Modelle sind in: ', 
+               
         'RandomTooltip' => 'Element für heute Abend vorschlagen',
-        'RandomError'=> 'Sie haben keine ungesehenen Elemente',
-        'RandomEnd'=> 'Keine weiteren Vorschläge verfügbar',
+        'RandomError'=> 'Sie haben keine ungesehenen Elemente', # Accepts model codes
+        'RandomEnd'=> 'Keine weiteren Vorschläge verfügbar', # Accepts model codes
         'RandomNextTip'=> 'Nächster Vorschlag',
         'RandomOkTip'=> 'Diesen Vorschlag akzeptieren',
         
@@ -276,10 +299,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'In Vergleichsoperationen wird der Wert als Zahl interpretiert',
         'ModelTooltipQuick' => 'Fügt ein Untermenü zu "Filter" hinzu',
 
-        'ResultsTitle' => 'Wählen Sie einen Eintrag',
+        'ResultsTitle' => 'Wählen Sie einen Eintrag', # Accepts model codes
         'ResultsNextTip' => 'Auf der nächsten Seite suchen',
         'ResultsPreview' => 'Vorschau',
-        'ResultsInfo' => 'Es können mehrere Elemente durch Auswahl bei gedrückter STRG oder UMSCHALT Taste zu der Sammlung hinzugefügt werden.',
+        'ResultsInfo' => 'Es können mehrere Elemente durch Auswahl bei gedrückter STRG oder UMSCHALT Taste zu der Sammlung hinzugefügt werden.', # Accepts model codes
         
         'OptionsTitle' => 'Einstellungen',
 		'OptionsExpertMode' => 'Expertenmodus',
@@ -464,8 +487,8 @@ http://le-spektre.org',
         'PanelTo' =>'Bis',
 
         'PanelWeb' => 'Zeige Informationen',
-        'PanelWebTip' => 'Zeige Informationen über dieses Element im Internet',
-        'PanelRemoveTip' => 'Diesen Element entfernen',
+        'PanelWebTip' => 'Zeige Informationen über dieses Element im Internet', # Accepts model codes
+        'PanelRemoveTip' => 'Diesen Element entfernen', # Accepts model codes
 
         'PanelDateSelect' => 'Wählen Sie ein Datum',
         'PanelNobody' => 'Niemand',
@@ -479,7 +502,7 @@ http://le-spektre.org',
         'PanelBorrower'=> 'Entleiher',
         'PanelLendDate'=> 'verliehen am',
         'PanelHistory'=> 'Verlauf',
-        'PanelReturned' => 'Element zurückgegeben',
+        'PanelReturned' => 'Element zurückgegeben', # Accepts model codes
         'PanelReturnDate' => 'Rückgabedatum',
         'PanelLendedYes' => 'Verliehen',
         'PanelLendedNo' => 'Verfügbar',
@@ -531,9 +554,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'Dateiformat:',
         'BorrowersImportFile' => 'Datei:',
 
-        'BorrowedTitle' => 'Verliehene Elemente',
+        'BorrowedTitle' => 'Verliehene Elemente', # Accepts model codes
         'BorrowedDate' => 'Seit',
-        'BorrowedDisplayInPanel' => 'Elemente im Hauptfenster anzeigen',
+        'BorrowedDisplayInPanel' => 'Elemente im Hauptfenster anzeigen', # Accepts model codes
 
         'MailTitle' => 'E-Mail senden',
         'MailFrom' => 'Von: ',
@@ -542,8 +565,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Problem beim Verbinden zum SMTP-Server',
         'MailSendmailError' => 'Problem beim Starten von Sendmail',
 
-        'SearchTooltip' => 'Alle Elemente durchsuchen',
-        'SearchTitle' => 'Titelsuche',
+        'SearchTooltip' => 'Alle Elemente durchsuchen', # Accepts model codes
+        'SearchTitle' => 'Titelsuche', # Accepts model codes
         'SearchNoField' => 'Es wurden keine Felder für die Suchanfrage ausgewählt.
 Füge einige davon in der Filtersektion unter Einstellungen hinzu.',
 
@@ -582,7 +605,7 @@ Füge einige davon in der Filtersektion unter Einstellungen hinzu.',
         'PropertiesDescription' => 'Beschreibung',
         'PropertiesFile' => 'Dateieigenschaften',
         'PropertiesFilePath' => 'Vollständiger Pfad',
-        'PropertiesItemsNumber' => 'Anzahl enthaltener Elemente',
+        'PropertiesItemsNumber' => 'Anzahl enthaltener Elemente', # Accepts model codes
         'PropertiesFileSize' => 'Dateigröße',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Eigenschaften der Sammlung',
@@ -606,8 +629,8 @@ Füge einige davon in der Filtersektion unter Einstellungen hinzu.',
         'BookmarksNewFolder' => 'Neues Verzeichnis',
 
         'AdvancedSearchType' => 'Art der Suche',
-        'AdvancedSearchTypeAnd' => 'Elemente, die alle Kriterien erfüllen',
-        'AdvancedSearchTypeOr' => 'Elemente, die mindestens ein Kriterium erfüllen',
+        'AdvancedSearchTypeAnd' => 'Elemente, die alle Kriterien erfüllen', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Elemente, die mindestens ein Kriterium erfüllen', # Accepts model codes
         'AdvancedSearchCriteria' => 'Suchkriterium',
         'AdvancedSearchAnyField' => 'In allen Elementen',
         'AdvancedSearchSaveTitle' => 'Suchanfrage speichern',

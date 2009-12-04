@@ -23,6 +23,22 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
+
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
     
     use strict;
     use base 'Exporter';
@@ -43,7 +59,7 @@ Alla nydistribueringar är förbjudna utan respektive hemsidors <b>explicita med
 
 För att avgöra vilken hemsida som äger informationen, så kan du använda <b>knappen under artikelns detaljer</b>.',
         
-        'AllItemsFiltered' => 'Inga artiklar matchar ditt filteringskriterium',
+        'AllItemsFiltered' => 'Inga artiklar matchar ditt filteringskriterium', # Accepts model codes
         
 #Installation
         'InstallDirInfo' => 'Installera i ',
@@ -95,13 +111,17 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'MenuFile' => '_Arkiv',
             'MenuNewList' => '_Ny Samling',
             'MenuHistory' => '_Tidigare Samlingar',
-            'MenuLend' => 'Visa _Lånade Artiklar',
+            'MenuLend' => 'Visa _Lånade Artiklar', # Accepts model codes
             'MenuImport' => '_Importera',	
             'MenuExport' => '_Exportera',
+            'MenuAddItem' => '_Add Items', # Accepts model codes
     
         'MenuEdit'  => '_Redigera',
-            'MenuDuplicate' => 'Ko_piera artikel',
-            'MenuEditDeleteCurrent' => '_Ta bort artikel',
+            'MenuDuplicate' => 'Ko_piera artikel', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+            'MenuEditDeleteCurrent' => '_Ta bort artikel', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes  
             'MenuEditFields' => '_Ändra samlingens fält',
             'MenuEditLockItems' => '_Lås Samling',
     
@@ -110,7 +130,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
                 'MenuSavedSearchesSave' => 'Spara aktuell sökning',
                 'MenuSavedSearchesEdit' => 'Modifiera sparade sökningar',
             'MenuAdvancedSearch' => 'A_vancerad Sök',
-            'MenuViewAllItems' => 'Visa _Alla artiklar',
+            'MenuViewAllItems' => 'Visa _Alla artiklar', # Accepts model codes
             'MenuNoFilter' => '_Någon',
     
         'MenuConfiguration' => '_Inställningar',
@@ -129,7 +149,8 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
             'MenuBugReport' => 'Rapportera en _bugg',
             'MenuAbout' => '_Om GCstar',
     
-        'MenuNewWindow' => 'Visa artikel i _Nytt Fönster',
+        'MenuNewWindow' => 'Visa artikel i _Nytt Fönster', # Accepts model codes
+        'MenuNewWindowPlural' => 'Show Items in _New Window', # Accepts model codes
         
         'ContextExpandAll' => 'Expandera alla',
         'ContextCollapseAll' => 'Komprimera alla',
@@ -143,10 +164,10 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         
         'DialogEnterNumber' => 'Var god ange ett värde',
 
-        'RemoveConfirm' => 'Är du säker på att du vill ta bort denna artikel?',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
-        'DefaultNewItem' => 'Ny artikel',
-        'NewItemTooltip' => 'Lägg till en ny artikel',
+        'RemoveConfirm' => 'Är du säker på att du vill ta bort denna artikel?', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
+        'DefaultNewItem' => 'Ny artikel', # Accepts model codes
+        'NewItemTooltip' => 'Lägg till en ny artikel', # Accepts model codes
         'NoItemFound' => 'Ingenting hittades. Vill du söka på en annan hemsida?',
         'OpenList' => 'Var god välj samling',
         'SaveList' => 'Var god välj vart du vill spara samlingen',
@@ -156,7 +177,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'SaveDontSave' => 'Spara inte',
         'PreferencesTooltip' => 'Ställ in dina inställningar',
         'ViewTooltip' => 'Ändra samlingsvisning',
-        'PlayTooltip' => 'Spela video associerad med artikel',
+        'PlayTooltip' => 'Spela video associerad med artikel', # Accepts model codes
         'PlayFileNotFound' => 'Filen att spela hittades ej på denna platsen:',
         'PlayRetry' => 'Försök igen',
 
@@ -179,8 +200,8 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
         'ErrorModelUserDir' => 'Användardefinierade modeller finns i: ',
         
         'RandomTooltip' => 'Vad ska vi se ikväll ?',
-        'RandomError'=> 'Du har inga artiklar som kan bli valda',
-        'RandomEnd'=> 'Det finns inga fler artiklar',
+        'RandomError'=> 'Du har inga artiklar som kan bli valda', # Accepts model codes
+        'RandomEnd'=> 'Det finns inga fler artiklar', # Accepts model codes
         'RandomNextTip'=> 'Nästa förslag',
         'RandomOkTip'=> 'Acceptera denna artikel',
         
@@ -274,10 +295,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'Bör värdena anses som nummer för jämförelse',
         'ModelTooltipQuick' => 'Detta kommer lägga till en undermeny i Filtermenyn',
         
-        'ResultsTitle' => 'Välj en artikel',
+        'ResultsTitle' => 'Välj en artikel', # Accepts model codes
         'ResultsNextTip' => 'Sök på nästa hemsida',
         'ResultsPreview' => 'Förhandsgranska',
-        'ResultsInfo' => 'Du kan lägga till flera produkter till en samling genom att hålla ner Ctrl- eller Skift-tangenten för att markera dem',
+        'ResultsInfo' => 'Du kan lägga till flera produkter till en samling genom att hålla ner Ctrl- eller Skift-tangenten för att markera dem', # Accepts model codes
         
         'OptionsTitle' => 'Inställningar',
 		'OptionsExpertMode' => 'Expert Läge',
@@ -450,8 +471,8 @@ http://le-spektre.org',
         'PanelTo' =>'Till',
 
         'PanelWeb' => 'Visa Information',
-        'PanelWebTip' => 'Visa information på webben om denna artikel',
-        'PanelRemoveTip' => 'Ta bort aktuell artikel',
+        'PanelWebTip' => 'Visa information på webben om denna artikel', # Accepts model codes
+        'PanelRemoveTip' => 'Ta bort aktuell artikel', # Accepts model codes
 
         'PanelDateSelect' => 'Välj',
         'PanelNobody' => 'Ingen',
@@ -465,7 +486,7 @@ http://le-spektre.org',
         'PanelBorrower' => 'Låntagare',
         'PanelLendDate' => 'Utlånad sedan',
         'PanelHistory' => 'Utlåningshistorik',
-        'PanelReturned' => 'Artikel Returnerad',
+        'PanelReturned' => 'Artikel Returnerad', # Accepts model codes
         'PanelReturnDate' => 'Returnerad datum',
         'PanelLendedYes' => 'Lånad',
         'PanelLendedNo' => 'Tillgänglig',
@@ -517,9 +538,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'Filformat:',
         'BorrowersImportFile' => 'Fil:',
 
-        'BorrowedTitle' => 'Lånade artiklar',
+        'BorrowedTitle' => 'Lånade artiklar', # Accepts model codes
         'BorrowedDate' => 'Sedan',
-        'BorrowedDisplayInPanel' => 'Visa artikel i huvudfönstret',
+        'BorrowedDisplayInPanel' => 'Visa artikel i huvudfönstret', # Accepts model codes
 
         'MailTitle' => 'Skicka e-post',
         'MailFrom' => 'Från: ',
@@ -528,8 +549,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Problem med att ansluta till SMTP servern',
         'MailSendmailError' => 'Problem med att köra sendmail',
 
-        'SearchTooltip' => 'Sök alla artiklar',
-        'SearchTitle' => 'Artikelsökning',
+        'SearchTooltip' => 'Sök alla artiklar', # Accepts model codes
+        'SearchTitle' => 'Artikelsökning', # Accepts model codes
         'SearchNoField' => 'Inget fält har markerats för sökrutan. Lägg till några av dem i fliken  
 Filter under samlingens inställningar.',
 
@@ -568,7 +589,7 @@ Filter under samlingens inställningar.',
         'PropertiesDescription' => 'Beskrivning',
         'PropertiesFile' => 'Filinformation',
         'PropertiesFilePath' => 'Full sökväg',
-        'PropertiesItemsNumber' => 'Antal artiklar',
+        'PropertiesItemsNumber' => 'Antal artiklar', # Accepts model codes
         'PropertiesFileSize' => 'Storlek',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Egenskap för samling',
@@ -592,8 +613,8 @@ Filter under samlingens inställningar.',
         'BookmarksNewFolder' => 'Ny mapp',
 
         'AdvancedSearchType' => 'Typ av sökning',
-        'AdvancedSearchTypeAnd' => 'Artiklarna matchade alla kriterier',
-        'AdvancedSearchTypeOr' => 'Artiklarna matchade åtminstone ett kriterium',
+        'AdvancedSearchTypeAnd' => 'Artiklarna matchade alla kriterier', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Artiklarna matchade åtminstone ett kriterium', # Accepts model codes
         'AdvancedSearchCriteria' => 'Kriterium',
         'AdvancedSearchAnyField' => 'Any field',
         'AdvancedSearchSaveTitle' => 'Spara sökning',

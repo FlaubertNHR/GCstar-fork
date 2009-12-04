@@ -23,7 +23,23 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
-    
+
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
+
     use strict;
     use base 'Exporter';
 
@@ -43,7 +59,7 @@ Svaka daljna distribucija je zabranjena bez <b>jasne dozvole</b> sajta.
 
 Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugme ispod podataka o filmu</b>.',
         
-        'AllItemsFiltered' => 'Nijedan film ne odgovara zadatom kriterijumu',
+        'AllItemsFiltered' => 'Nijedan film ne odgovara zadatom kriterijumu', # Accepts model codes
         
 #Installation
     	'InstallDirInfo' => 'Instaliraj u',
@@ -95,13 +111,17 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
     	'MenuFile' => '_Fajl',
     		'MenuNewList' => '_Nova Kolekcija',
     		'MenuHistory' => '_Poslednje Kolekcije',
-    		'MenuLend' => 'Prikaži Po_zajmljene Filmove',
+    		'MenuLend' => 'Prikaži Po_zajmljene Filmove', # Accepts model codes
     		'MenuImport' => '_Uvezi',	
     		'MenuExport' => '_Izvezi',
+            'MenuAddItem' => '_Add Items', # Accepts model codes
     
     	'MenuEdit'  => '_Izmeni',
-       	    'MenuDuplicate' => '_Dupliraj Film',
-    		'MenuEditDeleteCurrent' => '_Obriši Film',
+            'MenuDuplicate' => '_Dupliraj Film', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+            'MenuEditDeleteCurrent' => '_Obriši Film', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes 
             'MenuEditFields' => '_Change collection fields',
     		'MenuEditLockItems' => '_Zaključaj Kolekciju',
     
@@ -110,7 +130,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
                 'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'A_dvanced Search',
-    		'MenuViewAllItems' => 'Prikaži _Sve Filmove',
+    		'MenuViewAllItems' => 'Prikaži _Sve Filmove', # Accepts model codes
             'MenuNoFilter' => '_Bilo Koji',
     
     	'MenuConfiguration' => '_Podešavanja',
@@ -129,8 +149,9 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
             'MenuBugReport' => 'Report a _bug',
     		'MenuAbout' => '_O GCstar',
     
-    	'MenuNewWindow' => 'Prikaži Film U _Novom Prozoru',
-        
+    	'MenuNewWindow' => 'Prikaži Film U _Novom Prozoru', # Accepts model codes
+        'MenuNewWindowPlural' => 'Show Items in _New Window', # Accepts model codes
+                
         'ContextExpandAll' => 'Expand all',
         'ContextCollapseAll' => 'Collapse all',
         'ContextChooseImage' => 'Choose _Image',
@@ -143,10 +164,10 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
 
         'DialogEnterNumber' => 'Please enter value',
 
-        'RemoveConfirm' => 'Da listvarno želite da obrišete ovaj film?',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
-        'DefaultNewItem' => 'New item',
-        'NewItemTooltip' => 'Dodaj novi film',
+        'RemoveConfirm' => 'Da listvarno želite da obrišete ovaj film?', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
+        'DefaultNewItem' => 'New item', # Accepts model codes
+        'NewItemTooltip' => 'Dodaj novi film', # Accepts model codes
         'NoItemFound' => 'Film nije pronađen. Da li želite da pretražite drugi sajt?',
         'OpenList' => 'Odaberite kolekciju',
         'SaveList' => 'Odaberite gde ćete da sačuvate kolekciju',
@@ -156,7 +177,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'SaveDontSave' => 'Don\'t save',
         'PreferencesTooltip' => 'Podesite svoje parametre',
         'ViewTooltip' => 'Promenite prikaz kolekcije',
-        'PlayTooltip' => 'Pustite film',
+        'PlayTooltip' => 'Pustite film', # Accepts model codes
         'PlayFileNotFound' => 'File to launch was not found in this location:',
         'PlayRetry' => 'Retry',
 
@@ -179,8 +200,8 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Šta gledati večeras ?',
-        'RandomError'=> 'Nemate neodgledanih filmova',
-        'RandomEnd'=> 'Nemate više filmova',
+        'RandomError'=> 'Nemate neodgledanih filmova', # Accepts model codes
+        'RandomEnd'=> 'Nemate više filmova', # Accepts model codes
         'RandomNextTip'=> 'Sledeći predlog',
         'RandomOkTip'=> 'Biram ovaj film',
         
@@ -275,10 +296,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'Should the values be consider as numbers for comparison',
         'ModelTooltipQuick' => 'This will add a submenu in the Filters one',
         
-        'ResultsTitle' => 'Odaberite film',
+        'ResultsTitle' => 'Odaberite film', # Accepts model codes
         'ResultsNextTip' => 'Pretraži sledeći sajt',
         'ResultsPreview' => 'Preview',
-        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them',
+        'ResultsInfo' => 'You can add multiple items to the collection by holding down the Ctrl or the Shift key and selecting them', # Accepts model codes
         
         'OptionsTitle' => 'Podešavanja',
 		'OptionsExpertMode' => 'Expert Mode',
@@ -449,8 +470,8 @@ http://le-spektre.org',
         'PanelTo' =>'To',
 
         'PanelWeb' => 'Pogledaj Informacije',
-        'PanelWebTip' => 'Pogledaj Informacije o ovom filmu na internetu',
-        'PanelRemoveTip' => 'Obriši ovaj film',
+        'PanelWebTip' => 'Pogledaj Informacije o ovom filmu na internetu', # Accepts model codes
+        'PanelRemoveTip' => 'Obriši ovaj film', # Accepts model codes
 
         'PanelDateSelect' => 'Odaberi datum',
         'PanelNobody' => 'Niko',
@@ -464,7 +485,7 @@ http://le-spektre.org',
         'PanelBorrower' => 'Pozajmio',
         'PanelLendDate' => 'Pozajmljen Od',
         'PanelHistory' => 'Istorija Pozajmljivanja',
-        'PanelReturned' => 'Vraćen Film',
+        'PanelReturned' => 'Vraćen Film', # Accepts model codes
         'PanelReturnDate' => 'Datum vraćanja',
         'PanelLendedYes' => 'Pozajmljen',
         'PanelLendedNo' => 'Ovde',
@@ -516,9 +537,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'File format:',
         'BorrowersImportFile' => 'File:',
 
-        'BorrowedTitle' => 'Pozajmljeni filmovi',
+        'BorrowedTitle' => 'Pozajmljeni filmovi', # Accepts model codes
         'BorrowedDate' => 'Od',
-        'BorrowedDisplayInPanel' => 'Show item in main window',
+        'BorrowedDisplayInPanel' => 'Show item in main window', # Accepts model codes
 
         'MailTitle' => 'Pošalji mu e-mail',
         'MailFrom' => 'Od: ',
@@ -527,8 +548,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Problem sa povezivanjem na server za slanje maila (SMTP server)',
         'MailSendmailError' => 'Problem sa startovanjem mail servera (sendmail)',
 
-        'SearchTooltip' => 'Pretraži sve filmove',
-        'SearchTitle' => 'Traži film',
+        'SearchTooltip' => 'Pretraži sve filmove', # Accepts model codes
+        'SearchTitle' => 'Traži film', # Accepts model codes
         'SearchNoField' => 'No field have been selected for the search box.
 Add some of them in the Filters tab of the collection settings.',
 
@@ -567,7 +588,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesDescription' => 'Description',
         'PropertiesFile' => 'File Information',
         'PropertiesFilePath' => 'Full path',
-        'PropertiesItemsNumber' => 'Number of items',
+        'PropertiesItemsNumber' => 'Number of items', # Accepts model codes
         'PropertiesFileSize' => 'Size',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Collection properties',
@@ -591,8 +612,8 @@ Add some of them in the Filters tab of the collection settings.',
         'BookmarksNewFolder' => 'New folder',
 
         'AdvancedSearchType' => 'Type of search',
-        'AdvancedSearchTypeAnd' => 'Items matching all criteria',
-        'AdvancedSearchTypeOr' => 'Items matching at least one criterion',
+        'AdvancedSearchTypeAnd' => 'Items matching all criteria', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Items matching at least one criterion', # Accepts model codes
         'AdvancedSearchCriteria' => 'Criteria',
         'AdvancedSearchAnyField' => 'Any field',
         'AdvancedSearchSaveTitle' => 'Save search',

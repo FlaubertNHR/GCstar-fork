@@ -123,6 +123,31 @@ use strict;
         $self->createFilters($model,
                              $model->{fieldsInfo});
         $self->initExportList($model);
+        
+        # Update menu labels which are collection dependant
+        $self->updateMenus;
+
+    }
+    
+    sub updateMenus
+    {
+        my ($self) = @_;
+        
+        # Update menu labels which are collection dependant
+        $self->{viewAllItems}->get_children->set_label($self->{parent}->{lang}->{MenuViewAllItems});
+        $self->{menuLend}->get_children->set_label($self->{parent}->{lang}->{MenuLend});
+        $self->{duplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
+        $self->{newitem}->get_children->set_label($self->{parent}->{lang}->{MenuAddItem});
+        $self->{deleteCurrentItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
+        $self->{selectAllItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditSelectAllItems});
+
+        # Same for context menu items
+        $self->{parent}->{contextNewWindow}->get_children->set_label($self->{parent}->{lang}->{MenuNewWindow});
+        $self->{parent}->{contextDuplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
+        $self->{parent}->{contextSelectAllItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditSelectAllItems});
+        $self->{parent}->{contextItemDelete}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
+        $self->{parent}->{contextViewAllItems}->get_children->set_label($self->{parent}->{lang}->{MenuViewAllItems});      
+          
     }
 
     sub initFilters
@@ -581,12 +606,12 @@ use strict;
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
         ############################
 
-        my $newitem = Gtk2::ImageMenuItem->new_from_stock('gtk-add');
-        $newitem->set_accel_path('<main>/File/gtk-add');
-        $newitem->signal_connect ('activate' => sub {
-            $self->{parent}->newItem;
+        $self->{newitem} = Gtk2::ImageMenuItem->new_from_stock('gtk-add');
+        $self->{newitem}->set_accel_path('<main>/File/gtk-add');
+        $self->{newitem}->signal_connect ('activate' => sub { 
+                   $self->{parent}->newItem;
         });
-        $self->{menuFile}->append($newitem);
+        $self->{menuFile}->append($self->{newitem});
 
         my $properties = Gtk2::ImageMenuItem->new_from_stock('gtk-properties');
         $properties->set_accel_path('<main>/File/gtk-properties');
@@ -595,12 +620,12 @@ use strict;
         });
         $self->{menuFile}->append($properties);
 
-        my $lend = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuLend});
-        $lend->set_accel_path('<main>/File/Borrowers');
-        $lend->signal_connect ('activate' => sub {
-            $self->{parent}->showBorrowed;
+        $self->{menuLend} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuLend});
+        $self->{menuLend}->set_accel_path('<main>/File/Borrowers');
+        $self->{menuLend}->signal_connect ('activate' => sub {
+             $self->{parent}->showBorrowed;
         });
-        $self->{menuFile}->append($lend);
+        $self->{menuFile}->append($self->{menuLend});
 
         $self->{menuFile}->append(Gtk2::SeparatorMenuItem->new);
         ############################
@@ -687,26 +712,26 @@ use strict;
             $self->{menuEdit}->append($eto);
         }
 
-        my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd');
-        $duplicateItem->set_accel_path('<main>/Edit/gtk-dnd');
-        $duplicateItem->signal_connect('activate' , sub {
+        $self->{duplicateItem} = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd');
+        $self->{duplicateItem}->set_accel_path('<main>/Edit/gtk-dnd');
+        $self->{duplicateItem}->signal_connect('activate' , sub {
             $self->{parent}->duplicateItem;
         });
-        $self->{menuEdit}->append($duplicateItem);
+        $self->{menuEdit}->append($self->{duplicateItem});
 
-        my $selectAllItem = Gtk2::ImageMenuItem->new_from_stock('gtk-select-all');
-        $selectAllItem->set_accel_path('<main>/Edit/gtk-select-all');
-        $selectAllItem->signal_connect('activate' , sub {
+        $self->{selectAllItem} = Gtk2::ImageMenuItem->new_from_stock('gtk-select-all');
+        $self->{selectAllItem}->set_accel_path('<main>/Edit/gtk-select-all');
+        $self->{selectAllItem}->signal_connect('activate' , sub {
             $self->{parent}->selectAll;
         });
-        $self->{menuEdit}->append($selectAllItem);
+        $self->{menuEdit}->append($self->{selectAllItem});
 
-        my $deleteCurrentItem = Gtk2::ImageMenuItem->new_from_stock('gtk-delete');
-        $deleteCurrentItem->set_accel_path('<main>/Edit/gtk-delete');
-        $deleteCurrentItem->signal_connect('activate' , sub {
+        $self->{deleteCurrentItem} = Gtk2::ImageMenuItem->new_from_stock('gtk-delete');
+        $self->{deleteCurrentItem}->set_accel_path('<main>/Edit/gtk-delete');
+        $self->{deleteCurrentItem}->signal_connect('activate' , sub {
             $self->{parent}->deleteCurrentItem;
         });
-        $self->{menuEdit}->append($deleteCurrentItem);
+        $self->{menuEdit}->append($self->{deleteCurrentItem});
 
         $self->{menuEdit}->append(Gtk2::SeparatorMenuItem->new);
         ############################
@@ -791,14 +816,14 @@ use strict;
         $self->{menuDisplay}->append(new Gtk2::SeparatorMenuItem);
         ############################
 
-        my $viewAllItems = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuViewAllItems});
-        $viewAllItems->set_accel_path('<main>/Display/All');
+        $self->{'viewAllItems'} = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuViewAllItems});
+        $self->{'viewAllItems'}->set_accel_path('<main>/Display/All');
         my $refreshImage = Gtk2::Image->new_from_stock('gtk-refresh', 'menu');
-        $viewAllItems->set_image($refreshImage);
-        $viewAllItems->signal_connect('activate' , sub {
+        $self->{'viewAllItems'}->set_image($refreshImage);
+        $self->{'viewAllItems'}->signal_connect('activate' , sub {
                 $self->selectAll
         });
-        $self->{menuDisplay}->append($viewAllItems);
+        $self->{menuDisplay}->append($self->{'viewAllItems'});
 
         $self->{displayItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDisplay});
         $self->{displayItem}->set_submenu($self->{menuDisplay});
@@ -1422,6 +1447,25 @@ use strict;
 
         $self->createUserFilters($model);
 
+        # Update tooltip text
+        $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-add'},
+                                             $self->{lang}->{NewItemTooltip});
+        $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-find'},
+                                             $self->{lang}->{SearchTooltip});
+        $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-refresh'},
+                                             $self->{lang}->{ToolbarAllTooltip});
+        
+        # Update add button text
+        my $addText = $self->{lang}->{MenuAddItem};
+        $addText =~ s/\_//g;
+        foreach ($self->{controls}->{'gtk-add'}->get_children->get_children->get_children)
+        {
+            if ($_->isa(Gtk2::Label::))
+            {
+                $_->set_text($addText);
+            }
+        }
+
         # Hide tonight button if needed
         if ($self->{controls}->{'gtk-execute'})
         {
@@ -1433,6 +1477,9 @@ use strict;
         if ($self->{controls}->{'gtk-media-play'})
         {
             $self->{controls}->{'gtk-media-play'}->show;
+            # Update button tooltip
+            $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-media-play'},
+                                                 $self->{lang}->{PlayTooltip});
             $self->{controls}->{'gtk-media-play'}->hide if !$model->hasPlay;
         }
 

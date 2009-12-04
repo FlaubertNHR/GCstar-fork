@@ -34,7 +34,10 @@
         CollectionDescription => 'Periodicals collection',
         Items => {0 => 'Periodical',
                   1 => 'Periodical',
-                  X => 'Periodicals'},
+                  X => 'Periodicals',
+                  lowercase1 => 'periodical',
+                  lowercaseX => 'periodicals'
+                  },
         NewItem => 'New periodical',
     
         Title => 'Title',

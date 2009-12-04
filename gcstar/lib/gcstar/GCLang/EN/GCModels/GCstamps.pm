@@ -34,7 +34,10 @@
         CollectionDescription => 'Stamp collection',
         Items => {0 => 'Stamps',
                   1 => 'Stamp',
-                  X => 'Stamps'},
+                  X => 'Stamps',
+                  lowercase1 => 'stamp',
+                  lowercaseX => 'stamps'
+                  },
         NewItem => 'New stamp',
 
         General => 'General',

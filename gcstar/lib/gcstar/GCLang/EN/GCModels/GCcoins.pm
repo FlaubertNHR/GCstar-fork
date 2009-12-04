@@ -34,7 +34,10 @@
         CollectionDescription => 'Numismatic collection',
         Items => {0 => 'Coin',
                   1 => 'Coin',
-                  X => 'Coins'},
+                  X => 'Coins',
+                  lowercase1 => 'coin',
+                  lowercaseX => 'coins'
+                  },
         NewItem => 'New coin',
 
         Name => 'Name',

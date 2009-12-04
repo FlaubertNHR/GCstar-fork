@@ -2235,6 +2235,10 @@ use Gtk2;
     sub notifyModelChange
     {
         my ($self, $modelUpdated) = @_;
+
+        # Update strings to reflect model change
+        $self->GCLang::updateModelSpecificStrings;
+        
         #We deactivate some updates
         my $previousInitializing = $self->{initializing};
         $self->{initializing} = 1;
@@ -2249,6 +2253,8 @@ use Gtk2;
         }
         $self->{menubar}->setModel($self->{model});
         $self->{toolbar}->setModel($self->{model});
+        # Update strings in dialogs if needed
+        $self->updateDialogStrings;
         $self->checkToolbarOptions;        
 
         $self->getDialog('Search')->setModel($self->{model})
@@ -2271,6 +2277,19 @@ use Gtk2;
         $self->checkPlugin;
         
         $self->{initializing} = $previousInitializing;
+    }
+    
+    sub updateDialogStrings
+    {
+        my $self = shift;
+        
+        # Update model-specific text strings in dialog boxes
+        $self->getDialog('Properties')->{info}->{itemsLabel}->set_label($self->{lang}->{PropertiesItemsNumber});
+        $self->getDialog('Borrowed')->set_title($self->{lang}->{BorrowedTitle});
+        $self->getDialog('Borrowed')->{returned}->get_children->set_label($self->{lang}->{PanelReturned});
+        $self->getDialog('Borrowed')->{display}->get_children->set_label($self->{lang}->{BorrowedDisplayInPanel});
+        $self->getDialog('Search')->set_title($self->{lang}->{SearchTitle});
+        $self->getDialog('AdvancedSearch')->set_title($self->{lang}->{SearchTitle});
     }
 
     sub editModel
@@ -2749,7 +2768,7 @@ use Gtk2;
 
         if ($message)
         {
-            my $dialog = Gtk2::MessageDialog->new($self->{parent},
+            my $dialog = Gtk2::MessageDialog->new($self,
     		  	                                 [qw/modal destroy-with-parent/],
                                                 'info',
                                                   'ok',
@@ -2977,11 +2996,11 @@ use Gtk2;
             $self->{context}->append(Gtk2::TearoffMenuItem->new());
         }
         
-        my $newWindow = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuNewWindow});
-        $newWindow->signal_connect("activate" , sub {
+        $self->{contextNewWindow} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuNewWindow});
+        $self->{contextNewWindow}->signal_connect("activate" , sub {
                 $self->displayInWindow;
         });
-        $self->{context}->append($newWindow);
+        $self->{context}->append($self->{contextNewWindow});
    
         $self->{contextExpand}->{expand} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{ContextExpandAll});
         $self->{contextExpand}->{expand}->signal_connect('activate', sub {
@@ -2999,24 +3018,24 @@ use Gtk2;
         #$self->{contextExpand}->{separator} = new Gtk2::SeparatorMenuItem;
         $self->{context}->append(Gtk2::SeparatorMenuItem->new);
 
-        my $duplicateItem = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd');
-        $duplicateItem->set_accel_path('<main>/Edit/gtk-dnd');
-        $duplicateItem->signal_connect('activate' , sub {
+        $self->{contextDuplicateItem} = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd');
+        $self->{contextDuplicateItem}->set_accel_path('<main>/Edit/gtk-dnd');
+        $self->{contextDuplicateItem}->signal_connect('activate' , sub {
             $self->duplicateItem;
         });
-        $self->{context}->append($duplicateItem);
+        $self->{context}->append($self->{contextDuplicateItem});
 
-        my $selectAllItem = Gtk2::ImageMenuItem->new_from_stock('gtk-select-all',undef);
-        $selectAllItem->signal_connect("activate" , sub {
+        $self->{contextSelectAllItem} = Gtk2::ImageMenuItem->new_from_stock('gtk-select-all',undef);
+        $self->{contextSelectAllItem}->signal_connect("activate" , sub {
             $self->selectAll;
         });
-        $self->{context}->append($selectAllItem);
+        $self->{context}->append($self->{contextSelectAllItem});
 
-        my $itemDelete = Gtk2::ImageMenuItem->new_from_stock('gtk-delete',undef);
-        $itemDelete->signal_connect("activate" , sub {
+        $self->{contextItemDelete} = Gtk2::ImageMenuItem->new_from_stock('gtk-delete',undef);
+        $self->{contextItemDelete}->signal_connect("activate" , sub {
             $self->deleteCurrentItem;
         });
-        $self->{context}->append($itemDelete);
+        $self->{context}->append($self->{contextItemDelete});
         
         $self->{context}->append(Gtk2::SeparatorMenuItem->new);
         $self->{context}->{menuDisplayType} = new Gtk2::Menu;
@@ -3059,11 +3078,11 @@ use Gtk2;
         my $menuDisplay = Gtk2::Menu->new();
         my $displayItem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuDisplay});
         
-        my $viewAllItems = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
-        $viewAllItems->signal_connect("activate" , sub {
+        $self->{contextViewAllItems} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
+        $self->{contextViewAllItems}->signal_connect("activate" , sub {
                 $self->viewAllItems;
         });
-        $menuDisplay->append($viewAllItems);
+        $menuDisplay->append($self->{contextViewAllItems});
         
         my $searchSelectedItems = Gtk2::ImageMenuItem->new_from_stock('gtk-find',undef);
         $searchSelectedItems->signal_connect("activate" , sub {

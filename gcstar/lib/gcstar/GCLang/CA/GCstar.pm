@@ -24,6 +24,22 @@
 #
 ###################################################
 
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
+
     use strict;
     use base 'Exporter';
 
@@ -46,7 +62,7 @@ l\'autorització explícita dels respectius webs</b>.
 Per a saber quin és el web al que pertany la informació,
 podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
 
-        'AllItemsFiltered' => 'Cap pel·lícula compleix amb els criteris de filtrat',
+        'AllItemsFiltered' => 'Cap pel·lícula compleix amb els criteris de filtrat', # Accepts model codes
 
 #Installation
         'InstallDirInfo' => 'Instal·la a ',
@@ -98,13 +114,17 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'MenuFile' => '_Fitxer',
             'MenuNewList' => '_Nova llista de pel·lícules',	
             'MenuHistory' => '_Fitxers oberts recentment',
-            'MenuLend' => '_Mostra pel·lícules prestades',	
+            'MenuLend' => '_Mostra pel·lícules prestades', # Accepts model codes
             'MenuImport' => '_Importa',
             'MenuExport' => '_Exporta',	
+            'MenuAddItem' => '_Add Items', # Accepts model codes
 
         'MenuEdit'  => '_Edita',
-       	    'MenuDuplicate' => '_Duplica pel·lícula',
-            'MenuEditDeleteCurrent' => '_Esborra pel·lícula actual',
+       	    'MenuDuplicate' => '_Duplica pel·lícula', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+            'MenuEditDeleteCurrent' => '_Esborra pel·lícula actual', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes    
             'MenuEditFields' => '_Canvia camps Col·lecció',
             'MenuEditLockItems' => '_Bloqueja la informació',
         
@@ -113,7 +133,7 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
                  'MenuSavedSearchesSave' => 'Desa la cerca actual',
                  'MenuSavedSearchesEdit' => 'Modica cerques desades',
             'MenuAdvancedSearch' => '_Cerca avançada',
-            'MenuViewAllItems' => '_Mostra tots les elements',
+            'MenuViewAllItems' => '_Mostra tots les elements', # Accepts model codes
             'MenuNoFilter' => '_Tot',
 
         'MenuConfiguration' => '_Configura',	
@@ -132,7 +152,8 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
             'MenuBugReport' => 'Comunica un _error',
             'MenuAbout' => 'A propòsit de _GCstar',	
 
-        'MenuNewWindow' => 'Mostra elements a una nova finestra',
+        'MenuNewWindow' => 'Mostra elements a una nova finestra', # Accepts model codes
+        'MenuNewWindowPlural' => 'Show Items in _New Window', # Accepts model codes
         
         'ContextExpandAll' => 'Expandeix tots',
         'ContextCollapseAll' => 'Colapsa tots',
@@ -146,11 +167,11 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
 
         'DialogEnterNumber' => 'Entreu un valor',
 
-        'RemoveConfirm' => 'Realment voleu eliminar aquesta pel·lícula?', 
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
+        'RemoveConfirm' => 'Realment voleu eliminar aquesta pel·lícula?',  # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
  
-        'DefaultNewItem' => 'Nou element',
-        'NewItemTooltip' => 'Afegeix un nou element',
+        'DefaultNewItem' => 'Nou element', # Accepts model codes
+        'NewItemTooltip' => 'Afegeix un nou element', # Accepts model codes
         'NoItemFound' => 'Cap element trobat. Voleu intentar una nova cerca a un altre lloc?',
         'OpenList' => 'Seleccioneu una col·lecció',
         'SaveList' => 'Seleccioneu on voleu desar la col·lecció',	
@@ -160,7 +181,7 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'SaveDontSave' => 'No ho guardis',
         'PreferencesTooltip' => 'Canvia les preferències',
         'ViewTooltip' => 'Canvia el tipus de col·lecció',
-        'PlayTooltip' => 'Reprodueix el vídeo associat a l\'element',
+        'PlayTooltip' => 'Reprodueix el vídeo associat a l\'element', # Accepts model codes
         'PlayFileNotFound' => 'El fitxer a reproduir no s\'ha trobat en aquest lloc:',
         'PlayRetry' => 'Torna-ho a intentar',
         
@@ -183,8 +204,8 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'ErrorModelUserDir' => 'Els models definits per l\'usuari són a: ',
 
         'RandomTooltip' => 'Qué voleu veure aquesta nit?',
-        'RandomError'=> 'No queden elements per a seleccionar',
-        'RandomEnd'=> 'No hi ha més elements',
+        'RandomError'=> 'No queden elements per a seleccionar', # Accepts model codes
+        'RandomEnd'=> 'No hi ha més elements', # Accepts model codes
         'RandomNextTip'=> 'Següent suggerència',
         'RandomOkTip'=> 'Accepta aquest element',
                         
@@ -279,10 +300,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'Els valors es consideran com nombres per a la comparació',
         'ModelTooltipQuick' => 'Aquest afegirà un submenú al de filtres',
 
-        'ResultsTitle' => 'Tria una pel·lícula',
+        'ResultsTitle' => 'Tria una pel·lícula', # Accepts model codes
         'ResultsNextTip' => 'Cerca en el següent lloc',
         'ResultsPreview' => 'Previsualitza',
-        'ResultsInfo' => 'Podeu afegir múltiples elements a la col·lecció pitjant la tecla Ctrl o Majús i seleccionant-los',
+        'ResultsInfo' => 'Podeu afegir múltiples elements a la col·lecció pitjant la tecla Ctrl o Majús i seleccionant-los', # Accepts model codes
 
         'OptionsTitle' => 'Preferències',
 		'OptionsExpertMode' => 'Mode Expert',
@@ -454,8 +475,8 @@ http://le-spektre.org',
         'PanelTo' =>'Per a',
 
         'PanelWeb' => 'Veure la fitxa a Internet',
-        'PanelWebTip' => 'Veure la fitxa de l\'element a Internet',	
-        'PanelRemoveTip' => 'Elimina l\'element actual', 
+        'PanelWebTip' => 'Veure la fitxa de l\'element a Internet', # Accepts model codes
+        'PanelRemoveTip' => 'Elimina l\'element actual', # Accepts model codes
 
         'PanelDateSelect' => 'Canvia la data',	
         'PanelNobody' => 'Ningú',	
@@ -469,7 +490,7 @@ http://le-spektre.org',
         'PanelBorrower' => 'Prestatari',
         'PanelLendDate' => 'Data',
         'PanelHistory' => 'Historial',
-        'PanelReturned' => 'Element retornat',	
+        'PanelReturned' => 'Element retornat', # Accepts model codes	
         'PanelReturnDate' => 'Data de devolució',
         'PanelLendedYes' => 'Prestada',
         'PanelLendedNo' => 'Disponible',
@@ -521,9 +542,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'Format del fitxer:',
         'BorrowersImportFile' => 'Fitxer:',
 
-        'BorrowedTitle' => 'Elements prestats',	
+        'BorrowedTitle' => 'Elements prestats', # Accepts model codes
         'BorrowedDate' => 'Des del',
-        'BorrowedDisplayInPanel' => 'Mostra l\'element a la finestra principal',
+        'BorrowedDisplayInPanel' => 'Mostra l\'element a la finestra principal', # Accepts model codes
         
         'MailTitle' => 'Envia un correu electrònic',	
         'MailFrom' => 'De: ',	
@@ -532,8 +553,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Problema de connexió amb el servidor SMTP',	
         'MailSendmailError' => 'Problema executant sendmail',	
 
-        'SearchTooltip' => 'Cerca a tots els elements',
-        'SearchTitle' => 'Cerca elements',	
+        'SearchTooltip' => 'Cerca a tots els elements', # Accepts model codes
+        'SearchTitle' => 'Cerca elements', # Accepts model codes	
         'SearchNoField' => 'No heu seleccionat cap camp a la finestra de cerca.
 Afegiu-ne alguns a la pestanya de filtres de la configuració de col·lecció.',
                 
@@ -572,7 +593,7 @@ Afegiu-ne alguns a la pestanya de filtres de la configuració de col·lecció.',
         'PropertiesDescription' => 'Descripció',
         'PropertiesFile' => 'Informació del fitxer',
         'PropertiesFilePath' => 'Cami complet',
-        'PropertiesItemsNumber' => 'Nombre d\'elements',
+        'PropertiesItemsNumber' => 'Nombre d\'elements', # Accepts model codes
         'PropertiesFileSize' => 'Mida',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Propietats de la col·lecció',
@@ -596,8 +617,8 @@ Afegiu-ne alguns a la pestanya de filtres de la configuració de col·lecció.',
         'BookmarksNewFolder' => 'Nova carpeta',
 
         'AdvancedSearchType' => 'Tipus de cerca',
-        'AdvancedSearchTypeAnd' => 'Elements que compleixen amb tots els criteris',
-        'AdvancedSearchTypeOr' => 'Elements que compleixen al menys amb un criteri',
+        'AdvancedSearchTypeAnd' => 'Elements que compleixen amb tots els criteris', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Elements que compleixen al menys amb un criteri', # Accepts model codes
         'AdvancedSearchCriteria' => 'Criteri',
         'AdvancedSearchAnyField' => 'Any field',
         'AdvancedSearchSaveTitle' => 'Desa la cerca',

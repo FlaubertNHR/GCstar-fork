@@ -79,16 +79,15 @@ our $linkNameSeparator = '##';
         $self->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/'.$self->{options}->{defaults}->{image};
         $self->{userFiltersDir} = $ENV{GCS_DATA_HOME}.'/Filters/'.$self->getName;
         $self->{random} = $self->{collection}->{random}->{filter};
-        if (exists $self->{collection}->{lang})
-        {
-            my $langName = $self->{parent}->{options}->lang;
-            my $lang = $self->{collection}->{lang};
-            my %tmpLang;
-            # The string should be splitted to avoid considering some scopped variables
-            eval "use GCLang::$langName"."::GCModels::$lang\n";
-            eval "%tmpLang = %GCLang::$langName"."::GCModels::".$lang."::lang";
-            $self->{lang} = \%tmpLang;
-        }
+        
+        my $lang = exists $self->{collection}->{lang} ? $self->{collection}->{lang} : "GCgeneric";
+        my $langName = $self->{parent}->{options}->lang;
+        my %tmpLang;
+
+        # The string should be splitted to avoid considering some scopped variables
+        eval "use GCLang::$langName"."::GCModels::$lang\n";
+        eval "%tmpLang = %GCLang::$langName"."::GCModels::".$lang."::lang";
+        $self->{lang} = \%tmpLang;
         
         $self->loadPreferences;
         #$self->checkMaster;

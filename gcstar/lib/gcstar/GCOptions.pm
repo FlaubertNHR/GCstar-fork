@@ -217,7 +217,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
                 $self->error('read', $!);
             } # if
         } # if
-    
+
         if (!GCLang::loadLangs($self->lang) && $main)
         {
             $self->lang($DEFAULT_LANG);

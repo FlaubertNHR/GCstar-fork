@@ -34,7 +34,10 @@
         CollectionDescription => 'Books collection',
         Items => {0 => 'Book',
                   1 => 'Book',
-                  X => 'Books'},
+                  X => 'Books',
+                  lowercase1 => 'book',
+                  lowercaseX => 'books'
+                  },
         NewItem => 'New book',
     
         Isbn => 'ISBN',

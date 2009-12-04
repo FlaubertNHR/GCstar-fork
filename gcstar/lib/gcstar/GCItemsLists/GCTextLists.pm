@@ -224,7 +224,30 @@ use locale;
         $self->convertIdxToIter($idx);
         return $self->changeCurrent($previous, $new, $idx, 0);
     }
-
+    
+    sub updateMenus
+    {    
+        # Update menu items to reflect number of items selected
+        my ($self, $nbSelected) = @_;
+        
+        if ($nbSelected > 1)
+        {
+            $self->{parent}->{menubar}->{duplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicatePlural});
+            $self->{parent}->{menubar}->{deleteCurrentItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrentPlural});
+            $self->{parent}->{contextDuplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicatePlural});
+            $self->{parent}->{contextItemDelete}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrentPlural});
+            $self->{parent}->{contextNewWindow}->get_children->set_label($self->{parent}->{lang}->{MenuNewWindowPlural});
+        }
+        else
+        {
+            $self->{parent}->{menubar}->{duplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
+            $self->{parent}->{menubar}->{deleteCurrentItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
+            $self->{parent}->{contextDuplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
+            $self->{parent}->{contextItemDelete}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
+            $self->{parent}->{contextNewWindow}->get_children->set_label($self->{parent}->{lang}->{MenuNewWindow});
+        }
+    }
+    
 }
 
 {
@@ -292,22 +315,29 @@ use locale;
         $self->{list}->get_selection->signal_connect ('changed' => sub {
             return if $self->{deactivateUpdate};
             my @indexes;
+            my $nbSelected;
             $self->{list}->get_selection->selected_foreach(sub {
                 my ($model, $path, $iter, $self) = @_;
                 push @indexes, $self->{completeModel}->get_value($iter, 1);
+                $nbSelected++;
             }, $self);
             return if scalar @indexes == 0;
             $parent->display(@indexes);
             my $iter = $self->getCurrentIter;
             $self->{currentIterString} = $self->convertIterToString($iter);
+            
+            # Update menus to reflect number of items selected
+            $self->updateMenus($nbSelected);
         });
 
         $self->{list}->signal_connect ('row-activated' => sub {
            $parent->displayInWindow;
         });
         $self->{list}->signal_connect('button_press_event' => sub {
-           my ($widget, $event) = @_;
-           return 0 if $event->button ne 3;
+            my ($widget, $event) = @_;
+            return 0 if $event->button ne 3;
+            # TODO - if multiple items are selected, and the click event was on a selected row
+            # we need to return 1, so as not to clear the selection
             $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
             return 0;
         });
@@ -997,9 +1027,11 @@ use locale;
         my ($selection, $self) = @_;
         return if $self->{deactivateUpdate};
         my @indexes;
+        my $nbSelected;
         $self->{list}->get_selection->selected_foreach(sub {
             my ($model, $path, $iter, $self) = @_;
             push @indexes, $self->convertIterToIdx($iter);
+            $nbSelected++;
         }, $self);
         return if scalar @indexes == 0;
         my $iter = $self->getCurrentIter;
@@ -1009,6 +1041,10 @@ use locale;
         $self->{currentIterString} = $self->{selectedIterString}
             if !$self->{currentRemoved};
         $self->checkLock;
+        
+        # Update menu items to reflect number of items selected
+        $self->updateMenus($nbSelected);
+        
     }
 
     sub savePreferences

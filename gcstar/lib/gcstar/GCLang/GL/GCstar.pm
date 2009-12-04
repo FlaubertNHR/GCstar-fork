@@ -23,7 +23,23 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
-    
+
+#
+# MODEL-SPECIFIC CODES
+#
+# Some strings are modified to include the model-specific item type. Inside these strings,
+# any strings contained in {}'s will be replaced by the corresponding string from
+# the Item collection in the model language file. For example:
+#
+# {lowercase1} = {Items}->{lowercase1} (item type, singular, all lowercase). EG: game, movie, book
+# {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
+# {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
+# {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+#
+# GCstar will automatically convert these codes to the relevant translated string. You can 
+# use these codes in any string marked by a "Accepts model codes" comment.    
+#
+   
     use strict;
     use base 'Exporter';
 
@@ -46,7 +62,7 @@ Calquera redistribución está prohibida sen a
 Para determinar a que web pertence a información, debe
 utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
         
-        'AllItemsFiltered' => 'Non hai elementos cumpran os criterios de filtrado',
+        'AllItemsFiltered' => 'Non hai elementos cumpran os criterios de filtrado', # Accepts model codes
         
 #Installation
         'InstallDirInfo' => 'Instalar en ',
@@ -98,13 +114,17 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
         'MenuFile' => '_Ficheiro',
             'MenuNewList' => '_Nova Colección',
             'MenuHistory' => 'Coleccións _Recentes',
-            'MenuLend' => 'Amosar Elementos _Prestados',
+            'MenuLend' => 'Amosar Elementos _Prestados', # Accepts model codes
             'MenuImport' => '_Importar',	
             'MenuExport' => '_Exportar',
+            'MenuAddItem' => '_Add Items', # Accepts model codes
     
         'MenuEdit'  => '_Editar',
-            'MenuDuplicate' => 'Du_plicar elemento',
-            'MenuEditDeleteCurrent' => 'Elimina_r Elemento',
+            'MenuDuplicate' => 'Du_plicar elemento', # Accepts model codes
+            'MenuDuplicatePlural' => 'Du_plicate Items', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Select _All Items', # Accepts model codes
+            'MenuEditDeleteCurrent' => 'Elimina_r Elemento', # Accepts model codes
+            'MenuEditDeleteCurrentPlural' => '_Remove Items', # Accepts model codes 
             'MenuEditFields' => '_Cambiar campos da colección',
             'MenuEditLockItems' => '_Bloquear Colección',
     
@@ -113,7 +133,7 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
                 'MenuSavedSearchesSave' => 'Save current search',
                 'MenuSavedSearchesEdit' => 'Modify saved searches',
             'MenuAdvancedSearch' => 'Procura A_vanzada ',
-            'MenuViewAllItems' => '_Amosar todos os elementos',
+            'MenuViewAllItems' => '_Amosar todos os elementos', # Accepts model codes
             'MenuNoFilter' => '_Calquera',
     
         'MenuConfiguration' => '_Configuración',
@@ -132,7 +152,8 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
             'MenuBugReport' => 'Comunicar un problema',
             'MenuAbout' => '_Acerca de GCstar',
     
-        'MenuNewWindow' => 'Amosar elemento nunha _Nova Xanela',
+        'MenuNewWindow' => 'Amosar elemento nunha _Nova Xanela', # Accepts model codes
+        'MenuNewWindowPlural' => 'Show Items in _New Window', # Accepts model codes
         
         'ContextExpandAll' => 'Expandir todo',
         'ContextCollapseAll' => 'Contraer todo',
@@ -146,11 +167,11 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
        
         'DialogEnterNumber' => 'Introduza un valor',
 
-        'RemoveConfirm' => 'Está seguro de que quere eliminar este elemento?',
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?',
+        'RemoveConfirm' => 'Está seguro de que quere eliminar este elemento?', # Accepts model codes
+        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
 
-        'DefaultNewItem' => 'Novo elemento',
-        'NewItemTooltip' => 'Engadir un novo elemento',
+        'DefaultNewItem' => 'Novo elemento', # Accepts model codes
+        'NewItemTooltip' => 'Engadir un novo elemento', # Accepts model codes
         'NoItemFound' => 'Non se atopou nada. Gustaríalle buscar en outra páxina web?',
         'OpenList' => 'Seleccine unha colección',
         'SaveList' => 'Escolla onde gardar a colección',
@@ -160,7 +181,7 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
         'SaveDontSave' => 'Non gardar',
         'PreferencesTooltip' => 'Aplicar as súas configuracións',
         'ViewTooltip' => 'Cambiar o tipo de visualización',
-        'PlayTooltip' => 'Reproducir un video asociado ao elemento',
+        'PlayTooltip' => 'Reproducir un video asociado ao elemento', # Accepts model codes
         'PlayFileNotFound' => 'File to launch was not found in this location:',
         'PlayRetry' => 'Retry',
 
@@ -183,8 +204,8 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
         'ErrorModelUserDir' => 'User defined models are in: ',
         
         'RandomTooltip' => 'Que pode ver esta noite ?',
-        'RandomError'=> 'Non pode seleccionar ningún elemento',
-        'RandomEnd'=> 'Non hai máis elementos',
+        'RandomError'=> 'Non pode seleccionar ningún elemento', # Accepts model codes
+        'RandomEnd'=> 'Non hai máis elementos', # Accepts model codes
         'RandomNextTip'=> 'Seguinte suxerencia',
         'RandomOkTip'=> 'Aceptar este elemento',
         
@@ -279,10 +300,10 @@ http://le-spektre.org',
         'ModelTooltipNumeric' => 'Deben considerarse os valores como número na comparación?',
         'ModelTooltipQuick' => 'Isto engadirá un submenú no menú de Filtros',
         
-        'ResultsTitle' => 'Seleccionar un elemento',
+        'ResultsTitle' => 'Seleccionar un elemento', # Accepts model codes
         'ResultsNextTip' => 'Procurarr na seguinte Web',
         'ResultsPreview' => 'Previsualizar',
-        'ResultsInfo' => 'Pode engadir varios elementos á colección seleccionandoos mentres preme Ctrl ou Shift',
+        'ResultsInfo' => 'Pode engadir varios elementos á colección seleccionandoos mentres preme Ctrl ou Shift', # Accepts model codes
         
         'OptionsTitle' => 'Preferencias',
 		'OptionsExpertMode' => 'Expert Mode',
@@ -454,8 +475,8 @@ http://le-spektre.org',
         'PanelTo' =>'A',
 
         'PanelWeb' => 'Ver información',
-        'PanelWebTip' => 'Ver información na web acerca deste elemento',
-        'PanelRemoveTip' => 'Eliminar elemento actual',
+        'PanelWebTip' => 'Ver información na web acerca deste elemento', # Accepts model codes
+        'PanelRemoveTip' => 'Eliminar elemento actual', # Accepts model codes
 
         'PanelDateSelect' => 'Seleccionar',
         'PanelNobody' => 'Ninguén',
@@ -469,7 +490,7 @@ http://le-spektre.org',
         'PanelBorrower' => 'Prestatario',
         'PanelLendDate' => 'Fora desde',
         'PanelHistory' => 'Historial de préstamo',
-        'PanelReturned' => 'Elemento devolto',
+        'PanelReturned' => 'Elemento devolto', # Accepts model codes
         'PanelReturnDate' => 'Data de devolución',
         'PanelLendedYes' => 'Prestado',
         'PanelLendedNo' => 'Dispoñible',
@@ -521,9 +542,9 @@ http://le-spektre.org',
         'BorrowersImportType' => 'Formato do ficheiro:',
         'BorrowersImportFile' => 'Ficheiro:',
 
-        'BorrowedTitle' => 'Elementos prestados',
+        'BorrowedTitle' => 'Elementos prestados', # Accepts model codes
         'BorrowedDate' => 'Desde',
-        'BorrowedDisplayInPanel' => 'Show item in main window',
+        'BorrowedDisplayInPanel' => 'Show item in main window', # Accepts model codes
 
         'MailTitle' => 'Enviar un correo electrónico',
         'MailFrom' => 'Desde: ',
@@ -532,8 +553,8 @@ http://le-spektre.org',
         'MailSmtpError' => 'Houbo un problema conectando có servidor SMTP',
         'MailSendmailError' => 'Houbo un problema ao lanzar sendmail',
 
-        'SearchTooltip' => 'Procurar todos os elementos',
-        'SearchTitle' => 'Procura de elementos',
+        'SearchTooltip' => 'Procurar todos os elementos', # Accepts model codes
+        'SearchTitle' => 'Procura de elementos', # Accepts model codes
         'SearchNoField' => 'No field have been selected for the search box.
 Add some of them in the Filters tab of the collection settings.',
 
@@ -572,7 +593,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesDescription' => 'Descripción',
         'PropertiesFile' => 'Información de ficheiro',
         'PropertiesFilePath' => 'Ruta completa',
-        'PropertiesItemsNumber' => 'Número de elementos',
+        'PropertiesItemsNumber' => 'Número de elementos', # Accepts model codes
         'PropertiesFileSize' => 'Tamaño',
         'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Propiedades da colección',
@@ -596,8 +617,8 @@ Add some of them in the Filters tab of the collection settings.',
         'BookmarksNewFolder' => 'Novo cartafol',
 
         'AdvancedSearchType' => 'Tipo de procura',
-        'AdvancedSearchTypeAnd' => 'Elementos que cumpren todos os criterios de procura',
-        'AdvancedSearchTypeOr' => 'Elementos que cumpren polo menos un criterio',
+        'AdvancedSearchTypeAnd' => 'Elementos que cumpren todos os criterios de procura', # Accepts model codes
+        'AdvancedSearchTypeOr' => 'Elementos que cumpren polo menos un criterio', # Accepts model codes
         'AdvancedSearchCriteria' => 'Criterios',
         'AdvancedSearchAnyField' => 'Calquer campo',
         'AdvancedSearchSaveTitle' => 'Save search',

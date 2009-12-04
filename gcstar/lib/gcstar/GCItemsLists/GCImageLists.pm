@@ -1287,7 +1287,12 @@ my $timeOutBetweenEnhancements = 50;
         {
             if (($alreadySelected) && ($nbSelected > 1))
             {
+
                 $self->restoreItem($idx);
+                # Special case where user has deselect items, so now only one item is left selected
+                # and menus need to be updated to reflect that
+                $self->updateMenus(1)
+                    if $nbSelected <= 2;                
                 return;
             }
             $self->{selectedIndexes}->{$idx} = 1;
@@ -1297,6 +1302,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->restorePrevious;
             $self->{selectedIndexes} = {$idx => 1};
         }
+                   
         $self->{current} = $displayed;
         if (! $self->{style}->{withImage})
         {
@@ -1314,7 +1320,32 @@ my $timeOutBetweenEnhancements = 50;
         $self->grab_focus;
         $self->{container}->setCurrentList($self)
             if $self->{container};
+        
+        # Update menu items to reflect number of items selected
+        $self->updateMenus(scalar keys %{$self->{selectedIndexes}});
         return $idx;        
+    }
+
+    sub updateMenus
+    {    
+        # Update menu items to reflect number of items selected
+        my ($self, $nbSelected) = @_;
+        if ($nbSelected > 1)
+        {
+            $self->{parent}->{menubar}->{duplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicatePlural});
+            $self->{parent}->{menubar}->{deleteCurrentItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrentPlural});
+            $self->{parent}->{contextDuplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicatePlural});
+            $self->{parent}->{contextItemDelete}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrentPlural});
+            $self->{parent}->{contextNewWindow}->get_children->set_label($self->{parent}->{lang}->{MenuNewWindowPlural});            
+        }
+        else
+        {
+            $self->{parent}->{menubar}->{duplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
+            $self->{parent}->{menubar}->{deleteCurrentItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
+            $self->{parent}->{contextDuplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
+            $self->{parent}->{contextItemDelete}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
+            $self->{parent}->{contextNewWindow}->get_children->set_label($self->{parent}->{lang}->{MenuNewWindow});    
+        }
     }
 
     sub setHeader

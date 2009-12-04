@@ -731,10 +731,10 @@ $hasAboutDialog = 0 if $@;
         $table->attach($self->{info}->{file}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
         $line++;
         
-        my $itemsLabel = new GCLabel($parent->{lang}->{PropertiesItemsNumber});
+        $self->{info}->{itemsLabel} = new GCLabel($parent->{lang}->{PropertiesItemsNumber});
         $self->{info}->{items} = new GCShortText;
         $self->{info}->{items}->lock(1);
-        $table->attach($itemsLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
+        $table->attach($self->{info}->{itemsLabel}, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
         $table->attach($self->{info}->{items}, 3, 4, $line, $line + 1, ['expand', 'fill'], 'fill', 0, 0);
         $line++;
         

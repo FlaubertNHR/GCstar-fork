@@ -34,7 +34,10 @@
         CollectionDescription => 'Comics collection',
         Items => {0 => 'Comic',
                   1 => 'Comic',
-                  X => 'Comics'},
+                  X => 'Comics',
+                  lowercase1 => 'comic',
+                  lowercaseX => 'comics'
+                  },
         NewItem => 'New comic',
     
     

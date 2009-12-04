@@ -32,7 +32,27 @@
     our %lang = (
     
         CollectionDescription => 'Colección numismática',
-        Items => 'Monedas',
+        Items => {0 => 'Moneda',
+                  1 => 'Moneda',
+                  lowercase1 => 'moneda',
+                  X => 'Monedas',
+                  lowercaseX => 'monedas',
+                  P1 => 'La Moneda',
+                  lowercaseP1 => 'la moneda',
+                  U1 => 'Una Moneda',
+                  lowercaseU1 => 'una moneda',
+                  AP1 => 'A La Moneda',
+                  lowercaseAP1 => 'a la moneda',
+                  DP1 => 'De La Moneda',
+                  lowercaseDP1 => 'de la moneda',
+                  PX => 'Las Monedas',
+                  lowercasePX => 'Las Monedas',
+                  E1 => 'Esta Moneda',
+                  lowercaseE1 => 'esta moneda',
+                  EX => 'Estas Monedas',
+                  lowercaseEX => 'estas monedas'             
+                  },
+                         
         NewItem => 'Nueva moneda',
 
         Name => 'Nombre',

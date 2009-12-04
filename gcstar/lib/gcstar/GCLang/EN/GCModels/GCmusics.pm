@@ -34,7 +34,10 @@
         CollectionDescription => 'Music collection',
         Items => {0 => 'Album',
                   1 => 'Album',
-                  X => 'Albums'},
+                  X => 'Albums',
+                  lowercase1 => 'album',
+                  lowercaseX => 'albums'
+                  },
         NewItem => 'New album',
     
         Unique => 'ISRC/EAN',
