@@ -41,10 +41,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
         
         $self->{codeField} = '';
         $self->{searchType} = 'dvd';
-        
-        return $self;
-    }    
 
+        return $self;
+    }
+        
+    sub getSearchFieldsArray
+    {
+        return ['title'];
+    }
 }
 
 1;

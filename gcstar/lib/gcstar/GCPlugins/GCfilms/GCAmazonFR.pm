@@ -55,42 +55,64 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                     if $attr->{src} =~ /go-button-search/;
             }
             return if ! $self->{beginParsing};
+            if ($tagname eq 'srtitle')
+            {
+                $self->{isTitle} = 1;
+            }
+            elsif ($tagname eq 'publication')
+            {
+                $self->{isPublication} = 1;
+            }
+            elsif ($tagname eq 'actors')
+            {
+                $self->{isActors} = 1;
+            }            
             if ($tagname eq 'a')
             {
-                if (($self->{isItem} eq 1) && ($self->{isUrl}))
+                my $urlId;
+                if ($urlId = $self->isItemUrl($attr->{href}))
                 {
+                    $self->{isTitle} = 2 if $self->{isTitle} eq '1';
+                    return if $self->{alreadyRetrieved}->{$urlId};
+                    $self->{alreadyRetrieved}->{$urlId} = 1;
+                    $self->{currentRetrieved} = $urlId;
+                    my $url = $attr->{href}; 
                     $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                    $self->{isUrl} = 0 ;
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                 }
-            }
-            elsif (($tagname eq 'div') && ($attr->{class} eq 'productTitle'))
-            {
-                $self->{isItem} = 1 ;
-                $self->{isUrl} = 1 ;
-                $self->{isName} = 1 ;
-            }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'binding'))
-            {
-                $self->{inside}->{actors} = 1;
             }
         }
         else
         {
-            if ($tagname eq "img")
+            if (($tagname eq "img") && (!$self->{curInfo}->{image}))
             {
-                if (!$self->{curInfo}->{image})
-                {
-                    $self->{curInfo}->{image} = $self->extractImage($attr);
-                }
+                $self->{curInfo}->{image} = $self->extractImage($attr);
             }
-            elsif ($tagname eq "b")
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'content'))
             {
-            	$self->{insideNameAndDate} = 1 if $attr->{class} eq "sans";
+                $self->{insideContent} = 1;
             }
-            elsif (($tagname eq "span") && ($attr->{id} eq "btAsinTitle"))
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'productDescriptionWrapper'))
             {
-            	$self->{insideNameAndDate} = 1 ;
+                $self->{insideSynopsis} = 1
+                    if (!$self->{curInfo}->{synopsis});
+            }
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'emptyClear'))
+            {
+                $self->{insideSynopsis} = 0;
+            }
+            elsif (($tagname eq "span") && ($self->{insideAge}) && ($attr->{class} =~ /medSprite/))
+            {
+                $attr->{class} =~ s/\s*$//;
+                $self->{curInfo}->{age} = 2 if ($attr->{class} =~ m/G$/);
+                $self->{curInfo}->{age} = 5 if ($attr->{class} =~ m/PG$/);
+                $self->{curInfo}->{age} = 13 if ($attr->{class} =~ m/PG13$/);
+                $self->{curInfo}->{age} = 18 if ($attr->{class} =~ m/R$/);
+                $self->{insideAge} = 0;
+            }
+            elsif ($tagname eq "span")
+            {
+            	$self->{insideNameAndDate} = 1 if $attr->{id} eq "btAsinTitle";
             }
         }
     }
@@ -100,6 +122,11 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
+        if ($tagname eq "li")
+        {
+            $self->{insideActors} = 0;
+            $self->{insideDirector} = 0;
+        }
     }
 
     sub text
@@ -110,32 +137,32 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
            
         if ($self->{parsingList})
         {
+            return if ! $self->{beginParsing};
             if (($self->{inside}->{title})
-             && ($origtext !~ /Amazon.fr:.*R.*sultats/)
-             && ($origtext !~ /Amazon.fr:?\s+.*?DVD$/))
+             && ($origtext !~ /^Amazon.fr/))
             {
                 $self->{parsingEnded} = 1;
             }
-            if (
-                (($self->{inside}->{b})
-                || ($self->{inside}->{span}))            
-             && ($origtext =~ /Trier par/))
-            {
-                $self->{beginParsing} = 1;
-                return;
-            }
-            return if ! $self->{beginParsing};
-            if ($self->{isName} && $self->{inside}->{a})
+            if ($self->{isTitle})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isName} = 0;
+                $self->{isTitle} = 0;
+                return;
             }
-            elsif ($self->{inside}->{actors})
+            elsif ($self->{isPublication})
             {
-                $origtext =~ s/^\W*//;
+                $origtext =~ m/([0-9]{4})/;
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $1;
+                $self->{isPublication} = 0;
+                return;
+            }
+            elsif ($self->{isActors})
+            {
+                $origtext =~ s/^\s*//;
+                $origtext =~ s/\s*$//;
                 $self->{itemsList}[$self->{itemIdx}]->{actors} = $origtext
                     if ! $self->{itemsList}[$self->{itemIdx}]->{actors};
-                $self->{inside}->{actors} = 0;
+                $self->{isActors} = 0;
                 return;
             }
         }
@@ -148,15 +175,23 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                 $self->{curInfo}->{title} = $origtext;
                 $self->{insideNameAndDate} = 0;
             }
-            elsif ($self->{insideActors})
+            elsif (($self->{insideActors}) && ($origtext !~ /^,/))
             {
-                $self->{curInfo}->{actors} = $origtext;
-                $self->{insideActors} = 0;
+                $origtext =~ s/^\s//;
+                $origtext =~ s/\s+,/,/;
+                if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS)
+                {
+                    push @{$self->{curInfo}->{actors}}, [$origtext];
+                    $self->{actorsCounter}++;
+                }
             }
-            elsif ($self->{insideDirector})
+            elsif (($self->{insideDirector}) && ($origtext !~ /^,/))
             {
-                $self->{curInfo}->{director} = $origtext;
-                $self->{insideDirector} = 0;
+                $origtext =~ s/^\s//;
+                $origtext =~ s/,.$//;
+                $self->{curInfo}->{director} .= ", "
+                    if $self->{curInfo}->{director};
+                $self->{curInfo}->{director} .= $origtext;
             }
             elsif ($self->{insideTime})
             {
@@ -169,13 +204,13 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             {
                 $origtext =~ s/^\s//;
                 $origtext =~ s/\n//g;
+                $origtext =~ s/\-$//;
                 $self->{curInfo}->{date} = $origtext;
                 $self->{insideDate} = 0;
             }
-            elsif ($self->{insideSynopsis})
+            elsif (($self->{insideSynopsis}) && ($origtext ne ''))
             {
-                $self->{curInfo}->{synopsis} .= "\n" . $origtext;
-                $self->{insideSynopsis} = 0;
+                $self->{curInfo}->{synopsis} .= $origtext;
             }
             elsif ($self->{insideAudio})
             {
@@ -195,9 +230,6 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                 $self->{insideDirector} = 1 if $origtext =~ /R.alisateurs?\s*:/;
                 $self->{insideDate} = 1 if $origtext =~ /Date de sortie/;
                 $self->{insideTime} = 1 if $origtext =~ /Dur.e\s*:/;
-                $self->{insideSynopsis} = 1 if $origtext =~ /Description/;
-                $self->{insideSynopsis} = 1 if $origtext =~ /Synopsis/;
-                $self->{insideSynopsis} = 1 if $origtext =~ /Fiches du cin.ma/;
                 $self->{insideAudio} = 1 if $origtext =~ /Langue\s*:/;
                 $self->{insideSubTitle} = 1 if $origtext =~ /Sous-titres\s*:/;
             }        
@@ -213,7 +245,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
         $self->{hasField} = {
             title => 1,
-            date => 0,
+            date => 1,
             director => 0,
             actors => 1,
         };
@@ -232,6 +264,8 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         if ($self->{parsingList})
         {
             $self->{isItem} = 0;
+            $html =~ s|~(.*?)<span class="bindingBlock">\(<span class="binding">(.*?)</span>( - .*?[0-9]{4})?\)</span>|<actors>$1</actors><format>$2</format><publication>$3</publication>|gsm;
+
         }
         else
         {
