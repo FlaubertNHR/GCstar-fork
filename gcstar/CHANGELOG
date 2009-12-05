@@ -10,6 +10,9 @@
 	  replacing strings like "New item" with "New movie", "New game", etc. (Language translations
 	  need to be updated to take advantage of this feature).
 	  
+1.5.1
+     * Bugs fixed
+         - Tonight window works as expected after changing collections
 
 1.5.0
 

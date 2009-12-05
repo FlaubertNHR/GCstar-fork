@@ -1774,7 +1774,7 @@ BEGIN {
 
         # If list belongs to an expander, set box size to a reasonable size
         $self->{box}->{signalHandler} = $self->{box}->signal_connect('size-allocate' => sub {
-            if ($self->{realParent}->isa('GCExpander'))
+            if (($self->{realParent}) && ($self->{realParent}->isa('GCExpander')))
             {
                 my $width = $self->allocation->width - ( 2 * $GCUtils::margin) ;
                 $self->{box}->set_size_request(($width >= -1) ? $width : -1 , -1);

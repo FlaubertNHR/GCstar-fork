@@ -2236,6 +2236,10 @@ use Gtk2;
     {
         my ($self, $modelUpdated) = @_;
 
+        # Might need to recreate the Tonight window
+        $self->{remakeRandomWindow} = 1
+  	             if exists($self->{randomWindow});
+  	             
         # Update strings to reflect model change
         $self->GCLang::updateModelSpecificStrings;
         
@@ -2645,10 +2649,13 @@ use Gtk2;
         my $created = 0;
         if ($random)
         {
-            if (! exists $self->{randomWindow})
+            if ((! exists $self->{randomWindow}) || ($self->{remakeRandomWindow}))
             {
+                $self->{randomWindow}->destroy
+  	                if exists $self->{randomWindow};
                 $self->{randomWindow} = new GCRandomItemWindow($self, $title);
                 $created = 1;
+                $self->{remakeRandomWindow} = 0;
             }
 	        $window = $self->{randomWindow};
         }
