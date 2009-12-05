@@ -1458,12 +1458,19 @@ use strict;
         # Update add button text
         my $addText = $self->{lang}->{MenuAddItem};
         $addText =~ s/\_//g;
-        foreach ($self->{controls}->{'gtk-add'}->get_children->get_children->get_children)
+        my $widget = $self->{controls}->{'gtk-add'}->get_children;
+        while ($widget)
         {
-            if ($_->isa(Gtk2::Label::))
+            if ($widget->isa(Gtk2::Label::))
             {
-                $_->set_text($addText);
+                $widget->set_text($addText);
+                last;
             }
+            elsif ($widget->isa(Gtk2::Image::))
+            {
+                last;
+            }
+            $widget = $widget->get_children;
         }
 
         # Hide tonight button if needed
