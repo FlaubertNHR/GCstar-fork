@@ -150,6 +150,13 @@ sub updateModelSpecificStrings
     
     # Now, go and replace any model-specific strings
     my $itemStrings = $self->{model}->{lang}->{Items};
+    # Add default lower case version if it doesn't exist
+    foreach (keys %{$itemStrings})
+    {
+        next if /lowercase/;
+        next if exists $itemStrings->{'lowercase'.$_};
+        $itemStrings->{'lowercase'.$_} = lc $itemStrings->{$_};
+    }
     foreach my $string (keys %{$self->{lang}})
     {
         $self->{lang}->{$string} = $self->{originalLang}->{$string};
