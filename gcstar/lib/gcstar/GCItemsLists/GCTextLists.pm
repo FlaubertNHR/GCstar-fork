@@ -336,10 +336,34 @@ use locale;
         $self->{list}->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
             return 0 if $event->button ne 3;
-            # TODO - if multiple items are selected, and the click event was on a selected row
-            # we need to return 1, so as not to clear the selection
+            
+            # Check if row clicked on is in the current selection
+            my ($path, $column, $cell_x, $cell_y) = $widget->get_path_at_pos( $event->x, $event->y );
+            my $selection = $widget->get_selection;
+            my @rows = $selection->get_selected_rows;
+            my $clickedOnSelection = 0;
+            # Loop through selection to see if current row is selected
+            foreach my $row(@rows)
+            {
+                if ($row->to_string eq $path->to_string)
+                {
+                    $clickedOnSelection = 1;
+                }
+            }
+
+            # Popup the menu
             $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
-            return 0;
+            
+            # If row clicked on was in the selection, return true, else return false to clear selection
+            # to clicked on item
+            if ($clickedOnSelection)
+            {
+                return 1;
+            }
+            else
+            {
+                return 0;
+            } 
         });
 
         $self->{list}->signal_connect('key-press-event' => sub {
@@ -963,10 +987,36 @@ use locale;
         $self->add($self->{list});
         
         $self->{list}->signal_connect('button_press_event' => sub {
-           my ($widget, $event) = @_;
-           return 0 if $event->button ne 3;
+            my ($widget, $event) = @_;
+            return 0 if $event->button ne 3;
+           
+            # Check if row clicked on is in the current selection
+            my ($path, $column, $cell_x, $cell_y) = $widget->get_path_at_pos( $event->x, $event->y );
+            my $selection = $widget->get_selection;
+            my @rows = $selection->get_selected_rows;
+            my $clickedOnSelection = 0;
+            # Loop through selection to see if current row is selected
+            foreach my $row(@rows)
+            {
+                if ($row->to_string eq $path->to_string)
+                {
+                    $clickedOnSelection = 1;
+                }
+            }
+
+            # Popup the menu
             $self->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time);
-            return 0;
+            
+            # If row clicked on was in the selection, return true, else return false to clear selection
+            # to clicked on item
+            if ($clickedOnSelection)
+            {
+                return 1;
+            }
+            else
+            {
+                return 0;
+            } 
         });
 
         $self->{list}->signal_connect('key-press-event' => sub {

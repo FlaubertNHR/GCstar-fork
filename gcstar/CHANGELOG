@@ -4,7 +4,7 @@
 	- New right click context menu on file chooser control, with the option of choosing
 	  a folder instead of a file. Useful for dvd rips stored in folders, where the folder
       path needs to be passed to an external program.
-	- Better handling for right clicking with multiple items selected in image mode 
+	- Right click context menu works as expected when multiple items are selected
 	- The collection may be saved without cliking on another item.
 	- Language strings are now collection dependant. This results in a nicer user experience,
 	  replacing strings like "New item" with "New movie", "New game", etc. (Language translations
