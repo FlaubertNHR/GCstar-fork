@@ -218,7 +218,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-	
+        
         my $key = $self->{searchField};
         my $url;
         if ( $key eq 'title' )

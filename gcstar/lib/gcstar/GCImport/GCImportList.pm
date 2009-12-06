@@ -122,15 +122,14 @@ use GCImport::GCImportBase;
         {
             chomp;
             next if ! $_;
-
             # $_ contains the title to search
             $plugin->{title} = $_;
             $plugin->{type} = 'load';
             $plugin->{urlField} = $self->{model}->{commonFields}->{url};
-
+            $plugin->{searchField} = $titleField;
             #Initialize what will be pushed in the array
             my $info = {$titleField => $_};
-        
+            
             $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$_.')');
             $plugin->load;
 

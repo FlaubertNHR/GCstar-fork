@@ -82,10 +82,10 @@ use utf8;
         my $title2 = encode($self->getSearchCharset, $self->{title});
         my $word = uri_escape($title2);
         $word =~ s/%20/+/g;
-
+        
         my $post;
         my $html;
-
+        
         # For multi-pass plugins, the plugin will have set the url to load for 
         # the next pass as nextUrl. If this doesn't exist, we're either on the 
         # first pass, or only using a one-pass plugin, so call getSearchUrl

@@ -188,7 +188,7 @@ use GCImport::GCImportBase;
                 $values[$j] = decode($self->{options}->{charset}, $values[$j])
                     if $self->{options}->{charset} ne 'utf8';
                 $result[$i]->{$_} = $values[$j] if (!$pluginEnabled);
-                $searchTitle = $values[$j] if (($_ eq 'title') && ($pluginEnabled));
+                $searchTitle = $values[$j] if (($_ eq $titleField) && ($pluginEnabled));
                 $j++;
             }
 	        
@@ -197,6 +197,7 @@ use GCImport::GCImportBase;
                 $plugin->{title} = $searchTitle;
                 $plugin->{type} = 'load';
                 $plugin->{urlField} = $self->{model}->{commonFields}->{url};
+                $plugin->{searchField} = $titleField;
 
                 #Initialize what will be pushed in the array
                 my $info = {$titleField => $searchTitle};
