@@ -11,6 +11,7 @@
 	  need to be updated to take advantage of this feature).
 	- When closing an collection without a filename, you know have the option to save, cancel
 	  or discard the changes.
+	- CSV Import plugin now has the option to pull information from websites during import
 	  
 1.5.1
      * Bugs fixed
