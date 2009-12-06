@@ -40,6 +40,8 @@
         'Charset' => 'Charset',
         'Header' => 'Ignora la prima linea',
         'Separator' => 'Delimitatore',
+        'Plugin' => 'Lato da utilizzare',
+        'UseFirst' => 'In caso di piu\' risultati utilizza il primo',
      );
 }
 

@@ -33,6 +33,8 @@
         'Charset' => 'Charset',
         'Header' => 'İlk satırı yoksay',
         'Separator' => 'Ayırıcı',
+        'Plugin' => 'Kullanıcak site',
+        'UseFirst' => 'Eğer bir çok sonuç varsa ilkini seç',
      );
 }
 

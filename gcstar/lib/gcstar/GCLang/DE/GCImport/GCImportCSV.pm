@@ -33,6 +33,8 @@
         'Charset' => 'Zeichenkodierung',
         'Header' => 'Erste Zeile ignorieren',
         'Separator' => 'Feldtrenner',
+        'Plugin' => 'Zu verwendende Seite',
+        'UseFirst' => 'Bei mehreren Ergebnissen erstes verwenden',
      );
 }
 

@@ -33,6 +33,8 @@
         'Charset' => 'Karakterkódolás',
         'Header' => 'Az első sor mellőzése',
         'Separator' => 'Elválasztó',
+        'Plugin' => 'Használandó oldal',
+        'UseFirst' => 'Az első kijelölése több talál esetén',
      );
 }
 

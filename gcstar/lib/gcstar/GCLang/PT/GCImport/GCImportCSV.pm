@@ -33,6 +33,8 @@
         'Charset' => 'Charset',
         'Header' => 'Ignorar primeira linha',
         'Separator' => 'Separador',
+        'Plugin' => 'Utilizar o site',
+        'UseFirst' => 'Selecionar o primeiro se houver muitos resultados',
      );
 }
 

@@ -33,6 +33,8 @@
         'Charset' => 'Charset',
         'Header' => 'Ignorovat první řádek',
         'Separator' => 'Oddělovač',
+        'Plugin' => 'Použít server',
+        'UseFirst' => 'Při více výsledcích použít první',
      );
 }
 

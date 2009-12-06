@@ -33,6 +33,8 @@
         'Charset' => 'Teckenkodning',
         'Header' => 'Ignorera första raden',
         'Separator' => 'Separator',
+        'Plugin' => 'Hemsida att använda',
+        'UseFirst' => 'Välj först en av många resultat',
      );
 }
 
