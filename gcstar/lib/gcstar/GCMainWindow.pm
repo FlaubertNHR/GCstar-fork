@@ -1454,10 +1454,10 @@ use Gtk2;
         my $fileDialog = new GCFileChooserDialog($self->{lang}->{SaveList}, $self, 'save', 1, 1);
         $fileDialog->set_pattern_filter(['GCstar (.gcs)', '*.gcs']);
         $fileDialog->set_filename($self->{options}->file);
-
+        my $response;
         while (1)
         {
-            my $response = $fileDialog->run;
+            $response = $fileDialog->run;
             if ($response eq 'ok')
             {
                 my $filename = $fileDialog->get_filename;
@@ -1489,6 +1489,17 @@ use Gtk2;
     		last if ($response ne 'ok')
         }
         $fileDialog->destroy;
+        
+        # Check if the user has cancelled the dialog without giving a filename, if so
+        # return false to the save as request
+        if ($response eq 'ok')
+        {
+            return 1;
+        }
+        else
+        {
+            return 0;
+        }
     } 
 
     sub checkAndSave
@@ -1500,7 +1511,7 @@ use Gtk2;
         return 1 if !$self->{items}->getNbItems;
         $self->{items}->updateSelectedItemInfoFromPanel;
         return 1 if !$self->{saveIsNeeded};
-        if ($self->{options}->autosave)
+        if (($self->{options}->autosave) && ($self->{options}->file))
         {
             $self->saveList;
             return 1;
@@ -1525,7 +1536,14 @@ use Gtk2;
         my $response = $dialog->run();
         $dialog->destroy;
 
-        $self->saveList if $response eq 'yes';
+        if ($response eq 'yes')
+        {
+            my $saveResponse = $self->saveList;
+            # If save request has returned false, we need to cancel the current operation
+            return 0 if (!$saveResponse);
+        }
+        
+        
         return 0 if $response eq 'cancel';
         $self->removeUpdatedMark;
 
@@ -1565,16 +1583,18 @@ use Gtk2;
         }
         else
         {
-            my $dialog = Gtk2::MessageDialog->new($self,
-                                                  [qw/modal destroy-with-parent/],
-                                                  'info',
-                                                  'ok-cancel',
-                                                  $self->{lang}->{SaveCurrentList});
-
-            $dialog->set_position('center-on-parent');
-            $response = $dialog->run();
-            $dialog->destroy ;
-            $self->saveAs if ($response eq 'ok');
+            # Run save as dialog
+            my $result = $self->saveAs;
+            # If result of dialog is false, user has cancelled without choosing a filename, so we return false
+            # to the save request to cancel operation
+            if ($result)
+            {
+                return 1;
+            }
+            else
+            {
+                return 0;
+            }
         }
     }
 

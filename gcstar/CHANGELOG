@@ -9,11 +9,14 @@
 	- Language strings are now collection dependant. This results in a nicer user experience,
 	  replacing strings like "New item" with "New movie", "New game", etc. (Language translations
 	  need to be updated to take advantage of this feature).
+	- When closing an collection without a filename, you know have the option to save, cancel
+	  or discard the changes.
 	  
 1.5.1
      * Bugs fixed
          - Tonight window works as expected after changing collections
-
+         - Fixes for Amazon film plugins
+         - Fixes for bedetheque plugin
 1.5.0
 
 	* User interface changes
