@@ -60,6 +60,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                               ForceArray => ['track', 'event', 'relation'],
                               KeyAttr => {'track' => ''});
             $self->{curInfo}->{title} = $xml->{release}->{title};
+            $self->{curInfo}->{web} = 'http://musicbrainz.org/release/'.$xml->{release}->{id}.'.html';
             $self->{curInfo}->{artist} = $xml->{release}->{artist}->{name};
             $self->{curInfo}->{producer} = '';
             $self->{curInfo}->{composer} = '';
@@ -140,8 +141,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub changeUrl
     {
         my ($self, $url) = @_;
-        
         $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels|;
+        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels|;
         return $url;
     }
 
