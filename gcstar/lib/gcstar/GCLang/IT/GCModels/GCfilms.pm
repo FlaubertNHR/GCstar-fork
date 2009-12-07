@@ -38,10 +38,11 @@
 
     our %lang = (
     
-        CollectionDescription => 'Filmoteca (Tian)',
-        Items => 'Film',
+        CollectionDescription => 'Filmoteca',
+        Items => {0 => 'Film',
+                  1 => 'Film',
+                  X => 'Film'},
         NewItem => 'Nuovo film',
-    
     
         Id => 'Id',
         Title => 'Titolo',

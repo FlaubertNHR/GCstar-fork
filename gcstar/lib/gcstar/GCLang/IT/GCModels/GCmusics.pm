@@ -38,8 +38,10 @@
 
     our %lang = (
     
-        CollectionDescription => 'Musicoteca (Tian)',
-        Items => 'Album',
+        CollectionDescription => 'Musicoteca',
+        Items => {0 => 'Album',
+                  1 => 'Album',
+                  X => 'Album'},
         NewItem => 'Nuovo album',
     
         Unique => 'ISRC/EAN',

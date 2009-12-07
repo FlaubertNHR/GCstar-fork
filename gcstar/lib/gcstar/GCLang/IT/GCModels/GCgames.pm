@@ -38,8 +38,10 @@
 
     our %lang = (
     
-        CollectionDescription => 'Videogiochi (Tian)',
-        Items => 'Giochi',
+        CollectionDescription => 'Videogiochi',
+        Items => {0 => 'Giochi',
+                  1 => 'Giochi',
+                  X => 'Giochi'},
         NewItem => 'Nuovo gioco',
     
         Id => 'Id',

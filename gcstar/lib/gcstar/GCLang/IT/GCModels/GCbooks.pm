@@ -38,8 +38,10 @@
 
     our %lang = (
     
-        CollectionDescription => 'Biblioteca (Tian)',
-        Items => 'Libri',
+        CollectionDescription => 'Biblioteca',
+        Items => {0 => 'Libri',
+                  1 => 'Libri',
+                  X => 'Libris'},
         NewItem => 'Libro nuovo',
     
         Isbn => 'ISBN',

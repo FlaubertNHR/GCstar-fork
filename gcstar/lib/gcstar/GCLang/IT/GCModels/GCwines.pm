@@ -21,7 +21,9 @@
     our %lang = (
     
         CollectionDescription => 'Enoteca',
-        Items => 'Vini',
+        Items => {0 => 'Vini',
+                  1 => 'Vini',
+                  X => 'Vini'},
         NewItem => 'Nuovo vino',
     
         Name => 'Nome',

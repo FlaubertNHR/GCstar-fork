@@ -38,8 +38,10 @@
 
     our %lang = (
     
-        CollectionDescription => 'Numismatica (Tian)',
-        Items => 'Monete',
+        CollectionDescription => 'Numismatica',
+        Items => {0 => 'Monete',
+                  1 => 'Monete',
+                  X => 'Monete'},
         NewItem => 'Moneta nuova',
 
         Name => 'Nome',
