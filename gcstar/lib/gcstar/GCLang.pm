@@ -148,20 +148,23 @@ sub updateModelSpecificStrings
         %{$self->{originalLang}} = %{$self->{lang}};
     }
     
-    # Now, go and replace any model-specific strings
     my $itemStrings = $self->{model}->{lang}->{Items};
-    # Add default lower case version if it doesn't exist
-    foreach (keys %{$itemStrings})
-    {
-        next if /lowercase/;
-        next if exists $itemStrings->{'lowercase'.$_};
-        $itemStrings->{'lowercase'.$_} = lc $itemStrings->{$_};
+    # Add default lower case version if it doesn't exist, if the language has support for it
+    if ($itemStrings !~ /.*/)
+    {   
+        foreach (keys %{$itemStrings})
+        {
+            next if /lowercase/;
+            next if exists $itemStrings->{'lowercase'.$_};
+            $itemStrings->{'lowercase'.$_} = lc $itemStrings->{$_};
+        }
     }
+    # Now, go and replace any model-specific strings
     foreach my $string (keys %{$self->{lang}})
     {
         $self->{lang}->{$string} = $self->{originalLang}->{$string};
         $self->{lang}->{$string} =~ s/{(.*)}/$itemStrings->{$1}/e;
-    }    
+    }
 }
 
 # Used to check languages (which translation are missing)
