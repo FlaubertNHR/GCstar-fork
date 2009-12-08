@@ -19,6 +19,7 @@
          - Fixes for Amazon film plugins
          - Fixes for bedetheque plugin
          - Musicbrainz plugin has more robust support for drag-and-dropped urls
+         - Bug fixed preventing opening of collections with custom fields in some circumstances
 1.5.0
 
 	* User interface changes

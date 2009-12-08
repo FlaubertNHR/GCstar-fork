@@ -1843,20 +1843,22 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         }
         $self->createComponents;
         $self->initValues;
-
     }
     
     sub initValues
     {
         my $self = shift;
         $self->{show} = {};
-        
+
         foreach (@{$self->{fields}})
         {
             my $isShown = 1;
             $isShown = 0 if ($self->{options}->hidden =~ m/\|$_\|/);
             $self->{show}->{$_} = $isShown;
-            $self->{$_}->set_active($isShown);
+            # Only set active if field exists. Works around problems caused trying
+            # to open corrupted collections
+            $self->{$_}->set_active($isShown)
+                if exists $self->{$_};
         }
     }
     
