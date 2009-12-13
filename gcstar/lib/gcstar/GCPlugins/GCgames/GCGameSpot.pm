@@ -299,6 +299,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 return if !$origtext;
                 if ($self->{isReleased} eq 2)
                 {
+                    $origtext =~ s/ .$//;
                     $self->{curInfo}->{released} = $origtext;
                     $self->{isReleased} = 0;
                 }
