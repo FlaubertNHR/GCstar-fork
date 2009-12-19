@@ -68,6 +68,7 @@
 
         Details => 'Details',
 
+        MiscCharacteristics => 'Miscellaneous characteristics',
         Material => 'Material',
         Molding => 'Molding',
         Condition => 'Condition',
@@ -75,12 +76,12 @@
         Collectiontype => 'Collection name',
         Serial => 'Series',
         Serialnumber => 'Serial number',
-        Designed => 'Designe date',
+        Designed => 'Design date',
         Madein => 'Manufacture date',
         Box1 => 'Kind of box',
         Box2 => 'Box description',
         Containbox => 'Box contet',
-        Rating2 => 'Réalism',
+        Rating2 => 'Realism',
         Rating3 => 'Finish',
         Acquisition => 'Acquisition date',
         Location => 'Acquisition place',
@@ -89,9 +90,11 @@
         Comments2 => 'Comments',
         Decorationset => 'Decoration set',
         Characters => 'Characters',
+        CarFromFilm => 'Movie car',
         Filmcar => 'Movie related to the vehicle',
         Filmpart => 'Movie part/episode',
         Parts => 'Number of parts',
+        VehiculeDetails => 'Vehicule details',
         Detailsparts => 'Details parts',
         Detailsdecorations => 'Kind of decorations',
         Decorations => 'Nunmber of decorations',
@@ -104,6 +107,7 @@
         Wheels => 'Wheels',
         Registrationnumber1 => 'Front registration number',
         Registrationnumber2 => 'Back registration number',
+        RacingCar => 'Racing car',
         Course => 'Race',
         Courselocation => 'Race place',
         Courseyear => 'Race date',
@@ -120,9 +124,12 @@
 
         Catalogs => 'Catalogs',
 
+        OfficialPicture => 'Official picture',
         Barcode => 'Barcode',
         Referencemirror => 'Reference',
         Year3 => 'Availability date',
+        CatalogCoverPicture => 'Cover',
+        CatalogPagePicture => 'Page',
         Catalogyear => 'Catalog year',
         Catalogedition => 'Catalog edition',
         Catalogpage => 'Catalog page',
@@ -154,6 +161,7 @@
 
 # PanelLending fields
 
+        LendingExplanation => 'Useful exchanges during temporary exhibitions',
         PanelLending => 'Lendings (for exhibitions)',
         Comments4 => 'Comments',
 

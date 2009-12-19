@@ -75,7 +75,7 @@
 # Traduction des Champs "Details"
 
         Details => 'La Miniature en Détails ',
-
+        MiscCharacteristics => 'Caractéristiques Diverses de la Miniature',
         Material => 'Matériaux',
         Molding => 'Type du Moule',
         Condition => 'État du Modèle',
@@ -97,9 +97,11 @@
         Comments2 => 'Commentaire',
         Decorationset => 'Diorama',
         Characters => 'Personnages',
+        CarFromFilm => 'Véhicule de film',
         Filmcar => 'Film Associé à la Voiture',
         Filmpart => 'Épisode du Film / Titre',
         Parts => 'Nombre de Pièces',
+        VehiculeDetails => 'Détails du Véhicule',
         Detailsparts => 'Pièces de Détaillages',
         Detailsdecorations => 'Types de Décorations',
         Decorations => 'Nombre de Décorations',
@@ -112,6 +114,7 @@
         Wheels => 'Roues / Jantes / Essieux',
         Registrationnumber1 => 'Plaque d\'Immatriculation Avant',
         Registrationnumber2 => 'Plaque d\'Immatriculation Arrière',
+        RacingCar => 'Véhicules de Course (Rallye,F1,DTM..)',
         Course => 'Course',
         Courselocation => 'Lieu de la Course',
         Courseyear => 'Date de la Course',
@@ -128,9 +131,12 @@
 
         Catalogs => 'La Miniature Cataloguée ',
 
+        OfficialPicture => 'Photo Officielle de la Miniature',
         Barcode => 'Code à Barres',
         Referencemirror => 'Référence',
         Year3 => 'Date de Sortie',
+        CatalogCoverPicture => 'Couverture',
+        CatalogPagePicture => 'Page',
         Catalogyear => 'Année du Catalogue / Fascicule',
         Catalogedition => 'Édition du Catalogue',
         Catalogpage => 'Page du Catalogue',
@@ -164,6 +170,7 @@
 
 # Traduction des Champs "PanelLending"
 
+        LendingExplanation => 'Permet de faire des échanges pour les expositions temporaires',
         PanelLending => 'Emprunts (Pour Expositions) ',
         Comments4 => 'Commentaire',
 

@@ -61,12 +61,12 @@ name="GCminicars">
 
 	<fields lending="true" tags="true">
 
-# Definition des Champs Communs
+<!-- Definition des Champs Communs -->
 
 		<field value="playlist" format="audio" group="" init="..\lib\gcstar\GCHelp\GCHelpMinicars.pdf" label="Help" type="file" />
 		<field value="name" group="" init="%scale% %manufacturer% %constructor% %modele% %version% (%year%)" label="Name" type="formatted" />
 
-# Definition des Champs "Main"
+<!-- Definition des Champs "Main" -->
 
 		<field value="gcsautoid" displayed="" group="" imported="false" init="" label="" type="number" />
 		<field value="rating1" group="Main" label="Rating1" max="10" init="0" type="number" displayas="graphical"/>
@@ -90,7 +90,7 @@ name="GCminicars">
 		<field value="reference" group="Main" init="" label="Reference" type="short text" />
 		<field value="color" flat="true" group="Main" history="true" init="" label="Color" type="short text" />
 
-# Definition des Champs "Details"
+<!-- Definition des Champs "Details" -->
 
 		<field value="material" flat="true" group="Details" history="true" init="" label="Material" type="single list" />
 		<field value="added" group="Details" init="current" label="PanelAdded" type="date" />
@@ -141,7 +141,7 @@ name="GCminicars">
 		<field value="colormirror" group="Details" init="%color%" label="Colormirror" type="formatted" />
 		<field value="steeringwheel" group="Details" init="" label="Steeringwheel" type="short text" />
 
-# Definition des Champs "Catalogs"
+<!-- Definition des Champs "Catalogs" -->
 
 		<field value="websitec" group="Catalogs" init="" label="Websitec" type="url" />
 		<field value="websitem" group="Catalogs" init="" label="Websitem" type="url" />
@@ -158,7 +158,7 @@ name="GCminicars">
 		<field value="year3" group="Catalogs" init="" label="Year3" type="date" />
 		<field value="referencemirror" group="Catalogs" init="%reference%" label="Referencemirror" type="formatted" />
 
-# Definition des Champs "Pictures"
+<!-- Definition des Champs "Pictures" -->
 
 		<field value="top" default="view" group="Pictures" init="" label="Top" type="image" />
 		<field value="back" default="view" group="Pictures" init="" label="Back" type="image" />
@@ -174,11 +174,11 @@ name="GCminicars">
 		<field value="otherscomments" group="Pictures" init="" label="OthersComments" type="long text" />
 		<field value="othersdetails" group="Pictures" init="" label="OthersDetails" type="long text" />
 
-# Definition des Champs "PanelLending"
+<!-- Definition des Champs "PanelLending" -->
 
 		<field value="comments4" group="PanelLending" init="" label="Comments4" type="long text" />
 
-# Definition des Champs "Realmodel"
+<!-- Definition des Champs "Realmodel" -->
 
 		<field value="front2" default="view" group="Realmodel" init="" label="Head" type="image" />
 		<field value="back2" default="view" group="Realmodel" init="" label="Tail" type="image" />
@@ -191,7 +191,7 @@ name="GCminicars">
 
 	</fields>
 	
-# Lecture / Ecriture
+<!-- Lecture / Ecriture -->
 
 	<panels>
 		<panel editable="true" label="PanelForm" name="form">
@@ -204,7 +204,7 @@ name="GCminicars">
 			</item>
 			<item expand="true" type="notebook">
 
-# Onglet "Main"
+<!-- Onglet "Main" -->
 
 				<item expand="true" title="Main" type="tab" value="bla">
 					<item type="line" align="center" >
@@ -217,7 +217,7 @@ name="GCminicars">
 						<item cols="1" rows="11" type="table" expand="true">
 							<item col="0" for="rating1" row="2" type="label" align="center" />
 							<item col="0" for="rating1" expand="false" row="3" type="value" />
-							<item row="9" col="0" expand="true" type="label" label="La Miniature" align="center" />					
+							<item row="9" col="0" expand="true" type="label" label="Picture1" align="center" />					
 							<item row="8" col="0" expand="false" for="picture" height="180" type="value" width="240" />
 						</item>
 						<item cols="2" rows="10" type="table" expand="true">
@@ -260,10 +260,10 @@ name="GCminicars">
 					</item>
 				</item>
 
-# Onglet "Details"
+<!-- Onglet "Details" -->
 
 				<item expand="true" title="Details" type="tab" value="bla">
-					<item type="label" label="Caractéristiques Diverses de la Miniature" align="center" />
+					<item type="label" label="MiscCharacteristics" align="center" />
 					<item cols="4" expand="true" rows="29" type="table" >
 						<item row="0" col="0" collapsed="%material%" colspan="2" title="Material" type="expander">
 							<item for="material" type="value" />
@@ -317,13 +317,13 @@ name="GCminicars">
 						<item col="0" row="14" for="characters" type="label" />
 						<item col="1" row="14" for="characters" type="value" />
 
-						<item col="3" row="12" type="label" label="Voiture de Film" align="center" />
+						<item col="3" row="12" type="label" label="CarFromFilm" align="center" />
 						<item col="2" row="13" for="filmcar" type="label" />
 						<item col="3" row="13" for="filmcar" type="value" />
 						<item col="2" row="14" for="filmpart" type="label" />
 						<item col="3" row="14" for="filmpart" type="value" />
 
-						<item col="1" row="15" type="label" label="Détails du Véhicule" align="center" />
+						<item col="1" row="15" type="label" label="VehiculeDetails" align="center" />
 						<item col="0" row="16" for="parts" type="label" />
 						<item col="1" row="16" for="parts" type="value" />
 						<item col="0" row="17" for="detailsparts" type="label" />
@@ -353,7 +353,7 @@ name="GCminicars">
 						<item col="0" row="28" for="steeringwheel" type="label" />
 						<item col="1" row="28" for="steeringwheel" type="value" />
 
-						<item col="3" row="15" type="label" label="Véhicules de Course (Rallye,F1,DTM..)" align="center" />
+						<item col="3" row="15" type="label" label="RacingCar" align="center" />
 						<item col="2" row="16" for="course" type="label" />
 						<item col="3" row="16" for="course" type="value" />
 						<item col="2" row="17" for="courselocation" type="label" />
@@ -377,12 +377,12 @@ name="GCminicars">
 
 				</item>
 
-# Onglet "Catalogs"
+<!-- Onglet "Catalogs" -->
 
 				<item expand="true" title="Catalogs" type="tab" value="bla">
 					<item type="line">
 						<item cols="1" rows="9" type="table" expand="true">
-							<item row="8" col="0" expand="true" type="label" label="Photo Officielle de la Miniature" align="center" />					
+							<item row="8" col="0" expand="true" type="label" label="OfficialPicture" align="center" />					
 							<item row="7" col="0" expand="false" for="picture2" height="180" type="value" width="240" />
 						</item>
 						<item cols="2" rows="11" type="table" expand="true">
@@ -410,8 +410,8 @@ name="GCminicars">
 							<item col="1" row="10" for="websiteo" expand="default" type="value" />
 						</item>
 						<item cols="1" rows="4" type="table" expand="true">
-							<item row="1" expand="true" type="label" label="Couverture" align="center" />					
-							<item row="3" expand="true" type="label" label="Page" align="center" />					
+							<item row="1" expand="true" type="label" label="CatalogCoverPicture" align="center" />					
+							<item row="3" expand="true" type="label" label="CatalogPagePicture" align="center" />					
 							<item row="0" for="catalog1" expand="false" height="120" type="value" width="120" />
 							<item row="2" for="catalog2" expand="false" height="120" type="value" width="120" />
 						</item>
@@ -423,7 +423,7 @@ name="GCminicars">
 					</item>
 				</item>
 
-# Onglet "Pictures"
+<!-- Onglet "Pictures" -->
 
 				<item expand="true" title="Pictures" type="tab" value="bla" >
 
@@ -473,10 +473,10 @@ name="GCminicars">
 					</item>
 				</item>
 
-# Onglet "PanelLending"
+<!-- Onglet "PanelLending" -->
 
 				<item title="PanelLending" type="tab" value="lending">
-						<item type="label" label="Permet de faire des échanges pour les expositions temporaires" align="center" />
+						<item type="label" label="LendingExplanation" align="center" />
 					<item rows="3" type="table">
 						<item col="0" for="borrower" row="0" type="label" />
 						<item col="1" for="borrower" row="0" type="value" />
@@ -497,7 +497,7 @@ name="GCminicars">
 					</item>
 				</item>
 
-# Onglet "Realmodel"
+<!-- Onglet "Realmodel" -->
 
 				<item expand="true" title="Realmodel" type="tab" value="bla" >
 
@@ -526,7 +526,7 @@ name="GCminicars">
 					</item>
 				</item>
 
-# Onglet "PanelTags"
+<!-- Onglet "PanelTags" -->
 
 				<item type="tab" value="tagpanel" title="PanelTags">
 					<item type="line">
@@ -541,7 +541,7 @@ name="GCminicars">
 		</panel>
 
 
-######################################################## "Lecture Seule" ###################################################################
+<!-- "Lecture Seule" -->
 
 
 		<panel editable="false" label="PanelReadOnly" name="readonly">
@@ -551,7 +551,7 @@ name="GCminicars">
 			</item>
 			<item expand="true" type="notebook">
 
-# Onglet "Main"
+<!-- Onglet "Main" -->
 
 				<item expand="true" title="Main" type="tab" value="bla">
 					<item type="line" align="center" >
@@ -564,7 +564,7 @@ name="GCminicars">
 						<item cols="1" rows="11" type="table" expand="true">
 							<item col="0" for="rating1" row="2" type="label" align="center" />
 							<item col="0" for="rating1" expand="false" row="3" type="value" />
-							<item row="9" col="0" expand="true" type="label" label="La Miniature" align="center" />					
+							<item row="9" col="0" expand="true" type="label" label="Picture1" align="center" />					
 							<item row="8" col="0" expand="false" for="picture" height="180" type="value" width="240" />
 						</item>
 						<item cols="2" rows="10" type="table" expand="true">
@@ -607,10 +607,10 @@ name="GCminicars">
 					</item>
 				</item>
 
-# Onglet "Details"
+<!-- Onglet "Details" -->
 
 				<item expand="true" title="Details" type="tab" value="bla">
-					<item type="label" label="Caractéristiques Diverses de la Miniature" align="center" />
+					<item type="label" label="MiscCharacteristics" align="center" />
 					<item cols="4" expand="true" rows="29" type="table" >
 						<item row="0" col="0" collapsed="%material%" colspan="2" title="Material" type="expander">
 							<item for="material" type="value" />
@@ -664,13 +664,13 @@ name="GCminicars">
 						<item col="0" row="14" for="characters" type="label" />
 						<item col="1" row="14" for="characters" type="value" />
 
-						<item col="3" row="12" type="label" label="Voiture de Film" align="center" />
+						<item col="3" row="12" type="label" label="CarFromFilm" align="center" />
 						<item col="2" row="13" for="filmcar" type="label" />
 						<item col="3" row="13" for="filmcar" type="value" />
 						<item col="2" row="14" for="filmpart" type="label" />
 						<item col="3" row="14" for="filmpart" type="value" />
 
-						<item col="1" row="15" type="label" label="Détails du Véhicule" align="center" />
+						<item col="1" row="15" type="label" label="VehiculeDetails" align="center" />
 						<item col="0" row="16" for="parts" type="label" />
 						<item col="1" row="16" for="parts" type="value" />
 						<item col="0" row="17" for="detailsparts" type="label" />
@@ -700,7 +700,7 @@ name="GCminicars">
 						<item col="0" row="28" for="steeringwheel" type="label" />
 						<item col="1" row="28" for="steeringwheel" type="value" />
 
-						<item col="3" row="15" type="label" label="Véhicules de Course (Rallye,F1,DTM..)" align="center" />
+						<item col="3" row="15" type="label" label="RacingCar" align="center" />
 						<item col="2" row="16" for="course" type="label" />
 						<item col="3" row="16" for="course" type="value" />
 						<item col="2" row="17" for="courselocation" type="label" />
@@ -724,12 +724,12 @@ name="GCminicars">
 
 				</item>
 
-# Onglet "Catalogs"
+<!-- Onglet "Catalogs" -->
 
 				<item expand="true" title="Catalogs" type="tab" value="bla">
 					<item type="line">
 						<item cols="1" rows="9" type="table" expand="true">
-							<item row="8" col="0" expand="true" type="label" label="Photo Officielle de la Miniature" align="center" />					
+							<item row="8" col="0" expand="true" type="label" label="OfficialPicture" align="center" />					
 							<item row="7" col="0" expand="false" for="picture2" height="180" type="value" width="240" />
 						</item>
 						<item cols="2" rows="11" type="table" expand="true">
@@ -757,8 +757,8 @@ name="GCminicars">
 							<item col="1" row="10" for="websiteo" expand="default" type="value" />
 						</item>
 						<item cols="1" rows="4" type="table" expand="true">
-							<item row="1" expand="true" type="label" label="Couverture" align="center" />					
-							<item row="3" expand="true" type="label" label="Page" align="center" />					
+							<item row="1" expand="true" type="label" label="CatalogCoverPicture" align="center" />					
+							<item row="3" expand="true" type="label" label="CatalogPagePicture" align="center" />					
 							<item row="0" for="catalog1" expand="false" height="120" type="value" width="120" />
 							<item row="2" for="catalog2" expand="false" height="120" type="value" width="120" />
 						</item>
@@ -770,7 +770,7 @@ name="GCminicars">
 					</item>
 				</item>
 
-# Onglet "Pictures"
+<!-- Onglet "Pictures" -->
 
 				<item expand="true" title="Pictures" type="tab" value="bla" >
 
@@ -820,10 +820,10 @@ name="GCminicars">
 					</item>
 				</item>
 
-# Onglet "PanelLending"
+<!-- Onglet "PanelLending" -->
 
 				<item title="PanelLending" type="tab" value="lending">
-						<item type="label" label="Permet de faire des échanges pour les expositions temporaires" align="center" />
+						<item type="label" label="LendingExplanation" align="center" />
 					<item rows="3" type="table">
 						<item col="0" for="borrower" row="0" type="label" />
 						<item col="1" for="borrower" row="0" type="value" />
@@ -844,7 +844,7 @@ name="GCminicars">
 					</item>
 				</item>
 
-# Onglet "Realmodel"
+<!-- Onglet "Realmodel" -->
 
 				<item expand="true" title="Realmodel" type="tab" value="bla" >
 
@@ -873,7 +873,7 @@ name="GCminicars">
 					</item>
 				</item>
 
-# Onglet "PanelTags"
+<!-- Onglet "PanelTags" -->
 
 				<item type="tab" value="tagpanel" title="PanelTags">
 					<item type="line">
