@@ -150,8 +150,8 @@ sub updateModelSpecificStrings
     
     my $itemStrings = $self->{model}->{lang}->{Items};
     # Add default lower case version if it doesn't exist, if the language has support for it
-    if ($itemStrings !~ /.*/)
-    {   
+    if (ref $itemStrings eq 'HASH')
+    {
         foreach (keys %{$itemStrings})
         {
             next if /lowercase/;
