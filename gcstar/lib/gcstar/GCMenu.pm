@@ -129,25 +129,42 @@ use strict;
 
     }
     
+    sub updateItem
+    {
+        my ($self, $item, $label) = @_;
+        foreach my $child($item->get_children)
+        {
+            if ($child->isa('Gtk2::Label'))
+            {
+                $child->set_label($self->{parent}->{lang}->{$label});
+            }
+        }
+    }
+
     sub updateMenus
     {
         my ($self) = @_;
         
-        # Update menu labels which are collection dependant
-        $self->{viewAllItems}->get_children->set_label($self->{parent}->{lang}->{MenuViewAllItems});
-        $self->{menuLend}->get_children->set_label($self->{parent}->{lang}->{MenuLend});
-        $self->{duplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
-        $self->{newitem}->get_children->set_label($self->{parent}->{lang}->{MenuAddItem});
-        $self->{deleteCurrentItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
-        $self->{selectAllItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditSelectAllItems});
-
-        # Same for context menu items
-        $self->{parent}->{contextNewWindow}->get_children->set_label($self->{parent}->{lang}->{MenuNewWindow});
-        $self->{parent}->{contextDuplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
-        $self->{parent}->{contextSelectAllItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditSelectAllItems});
-        $self->{parent}->{contextItemDelete}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
-        $self->{parent}->{contextViewAllItems}->get_children->set_label($self->{parent}->{lang}->{MenuViewAllItems});      
-          
+        # Update labels which are collection dependant
+	# list for each item is: [parent, item name, label index in language]
+        foreach (
+                 # Menu labels
+                 [$self, 'viewAllItems', 'MenuViewAllItems'],
+                 [$self, 'menuLend', 'MenuLend'],
+                 [$self, 'duplicateItem', 'MenuDuplicate'],
+                 [$self, 'newitem', 'MenuAddItem'],
+                 [$self, 'deleteCurrentItem', 'MenuEditDeleteCurrent'],
+                 [$self, 'selectAllItem', 'MenuEditSelectAllItems'],
+                 # Context menu labels
+                 [$self->{parent}, 'contextNewWindow', 'MenuNewWindow'],
+                 [$self->{parent}, 'contextDuplicateItem', 'MenuDuplicate'],
+                 [$self->{parent}, 'contextSelectAllItem', 'MenuEditSelectAllItems'],
+                 [$self->{parent}, 'contextItemDelete', 'MenuEditDeleteCurrent'],
+                 [$self->{parent}, 'contextViewAllItems', 'MenuViewAllItems'],
+                )
+	{
+	    $self->updateItem($_->[0]->{$_->[1]}, $_->[2]);
+	}
     }
 
     sub initFilters

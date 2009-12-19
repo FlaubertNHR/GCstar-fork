@@ -230,22 +230,32 @@ use locale;
         # Update menu items to reflect number of items selected
         my ($self, $nbSelected) = @_;
         
+        my $menu = $self->{parent}->{menubar};
+        my @updateList;
         if ($nbSelected > 1)
         {
-            $self->{parent}->{menubar}->{duplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicatePlural});
-            $self->{parent}->{menubar}->{deleteCurrentItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrentPlural});
-            $self->{parent}->{contextDuplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicatePlural});
-            $self->{parent}->{contextItemDelete}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrentPlural});
-            $self->{parent}->{contextNewWindow}->get_children->set_label($self->{parent}->{lang}->{MenuNewWindowPlural});
+            @updateList = (
+                [$menu, 'duplicateItem', 'MenuDuplicatePlural'],
+                [$menu, 'deleteCurrentItem', 'MenuEditDeleteCurrentPlural'],
+                [$self->{parent}, 'contextDuplicateItem', 'MenuDuplicatePlural'],
+                [$self->{parent}, 'contextItemDelete', 'MenuEditDeleteCurrentPlural'],
+                [$self->{parent}, 'contextNewWindow', 'MenuNewWindowPlural'],
+            );
         }
         else
         {
-            $self->{parent}->{menubar}->{duplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
-            $self->{parent}->{menubar}->{deleteCurrentItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
-            $self->{parent}->{contextDuplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
-            $self->{parent}->{contextItemDelete}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
-            $self->{parent}->{contextNewWindow}->get_children->set_label($self->{parent}->{lang}->{MenuNewWindow});
+            @updateList = (
+                [$menu, 'duplicateItem', 'MenuDuplicate'],
+                [$menu, 'deleteCurrentItem', 'MenuEditDeleteCurrent'],
+                [$self->{parent}, 'contextDuplicateItem', 'MenuDuplicate'],
+                [$self->{parent}, 'contextItemDelete', 'MenuEditDeleteCurrent'],
+                [$self->{parent}, 'contextNewWindow', 'MenuNewWindow'],
+            );
         }
+        foreach (@updateList)
+	{
+	    $menu->updateItem($_->[0]->{$_->[1]}, $_->[2]);
+	}
     }
     
 }
