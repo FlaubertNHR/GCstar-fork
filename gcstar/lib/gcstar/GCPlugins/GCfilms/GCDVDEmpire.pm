@@ -375,6 +375,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		$html =~ s/<b>Directors:<\/b>(.*cast_id[^\/]*<\/a>)/<directors>$1<\/directors>/g ; #/
 		$html =~ s/<b>Genre<\/b>(.*cat_id[^\/]*<\/a>)/<genres>$1<\/genres>/g ; #/
 		$html =~ s/<b>Audio:<\/b>/<audio><\/audio>/g ;
+		$html =~ s/<font face='[^']*' size='[^']*' color='#FFFFFF'>i<\/font>/ /g ;
 	}
 
         return $html;
