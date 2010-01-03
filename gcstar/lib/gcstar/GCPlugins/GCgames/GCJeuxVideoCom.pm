@@ -1,4 +1,4 @@
-package GCPlugins::GCgames::GCJeuxVideoCom;
+ï»¿package GCPlugins::GCgames::GCJeuxVideoCom;
 
 ###################################################
 #
@@ -342,16 +342,17 @@ use GCPlugins::GCgames::GCgamesCommon;
             $html =~ s|<h5><a href="(.+)">||gi;
             $html =~ s|<h3 class="titre_bloc"><span>Plus d'infos</span></h3>|<tpfstopsolution>|gi;
             $html =~ s|<br />|<p>|gi;
+            $html =~ s|<kbd>|<p>|gi;
             $html =~ s|</kbd>||gi;
             $html =~ s|<b>||gi;
             $html =~ s|</b>||gi;
             $html =~ s|<img src="../pics/psx/cercle.gif"\s*(alt="CERCLE")?\s*/>|Cercle|gi;
             $html =~ s|<img src="../pics/psx/croix.gif"\s*(alt="CROIX")?\s*/>|Croix|gi;
-            $html =~ s|<img src="../pics/psx/carre.gif"\s*(alt="CARRE")?\s*/>|Carré|gi;
+            $html =~ s|<img src="../pics/psx/carre.gif"\s*(alt="CARRE")?\s*/>|CarrÃ©|gi;
             $html =~ s|<img src="../pics/psx/triangle.gif"\s*(alt="TRIANGLE")?\s*/>|Triangle|gi;
             $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/cercle.gif"\s*(alt="CERCLE")?\s*/>|Cercle|gi;
             $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/croix.gif"\s*(alt="CROIX")?\s*/>|Croix|gi;
-            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/carre.gif"\s*(alt="CARRE")?\s*/>|Carré|gi;
+            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/carre.gif"\s*(alt="CARRE")?\s*/>|CarrÃ©|gi;
             $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/triangle.gif"\s*(alt="TRIANGLE")?\s*/>|Triangle|gi;
             $html =~ s|\x{92}|'|gi;
             $html =~ s|&#146;|'|gi;
