@@ -438,8 +438,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $word) = @_;
         $word =~ s/\+/ /g;
-        $word =~ s/%3A/:/g;
-        return 'http://www.jeuxvideo.com/recherche/0-'.$word.'.htm';
+        return 'http://www.jeuxvideo.com/recherche/jeux/'.$word.'.htm';
     }
     
     sub getItemUrl
