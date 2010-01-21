@@ -41,7 +41,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ($tagname eq 'ul')
             {
-                    if ( $attr->{class} eq 'liste_liens' )
+                    if ( $attr->{class} eq 'liste_liens on' )
                     {
                         $self->{isGame} = 1 ;
                     }
