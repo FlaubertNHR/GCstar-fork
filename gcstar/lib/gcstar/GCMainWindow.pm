@@ -56,6 +56,7 @@ use Gtk2;
     use GCData;
     use GCMail;
     use GCBookmarks;
+    use GCStats;
 
     use GCItemsLists::GCTextLists;
     use GCItemsLists::GCImageLists;
@@ -2411,8 +2412,17 @@ use Gtk2;
     sub about
     {
         my $self = shift;
-        
+
         $self->getDialog('About')->show;
+    }
+
+    sub stats
+    {
+        my $self = shift;
+        
+        my $dialog = new GCStatsDialog($self);
+        $dialog->setData($self->{model}, $self->{items}->getItemsListFiltered);
+        $dialog->show;
     }
 
     sub showDependencies
@@ -3172,6 +3182,46 @@ use Gtk2;
         #'
         #return $title if $title !~ /^($self->{articlesRegexp})(\s+|('))(.*)/i;
         return ucfirst($4)." ($1$3)";
+    }
+
+    sub transformValue
+    {
+        my ($self, $value, $field, $withMulti) = @_;
+
+        my $type = '';
+        $type = $self->{model}->{fieldsInfo}->{$field}->{type}
+            if defined $self->{model}->{fieldsInfo}->{$field}->{type};
+        if ($field eq $self->{model}->{commonFields}->{borrower}->{name})
+        {
+            $value = $self->{lang}->{PanelNobody} if (! $value) || ($value eq 'none');
+        }
+        else
+        {
+            if ($type eq 'date')
+            {
+                $value = GCUtils::timeToStr($value, $self->{options}->dateFormat);
+            }
+            elsif ($type =~ /list$/o)
+            {
+                if ($withMulti)
+                {
+                    $value = GCPreProcess::multipleListToArray($value);
+                }
+                else
+                {
+                    $value = GCPreProcess::multipleList($value, $type);
+                }
+            }
+            elsif ($type eq 'options')
+            {
+                $value = $self->{items}->valueToDisplayed($value, $field) || $value;
+            }
+            if ($field eq $self->{model}->{commonFields}->{title})
+            {
+               $value = $self->transformTitle($value);
+            }
+        }
+        return $value;
     }
     
     sub new

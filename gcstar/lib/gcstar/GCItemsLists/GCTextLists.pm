@@ -1606,36 +1606,7 @@ use locale;
         }
         else
         {
-            if ($field eq $self->{borrowerField})
-            {
-                $value = $self->{parent}->{lang}->{PanelNobody} if (! $value) || ($value eq 'none');
-            }
-            else
-            {
-                if ($type eq 'date')
-                {
-                    $value = GCUtils::timeToStr($value, $self->{parent}->{options}->dateFormat);
-                }
-                elsif ($type =~ /list$/o)
-                {
-                    if ($multiAllowed && $self->{multi})
-                    {
-                        $value = GCPreProcess::multipleListToArray($value);
-                    }
-                    else
-                    {
-                        $value = GCPreProcess::multipleList($value, $type);
-                    }
-                }
-                elsif ($type eq 'options')
-                {
-                    $value = $self->{parent}->{items}->valueToDisplayed($value, $field) || $value;
-                }
-                if ($field eq $self->{titleField})
-                {
-                   $value = $self->{parent}->transformTitle($value);
-                }
-            }
+            $value = $self->{parent}->transformValue($value, $field, ($multiAllowed && $self->{multi}));
         }
         if ($isForSort)
         {

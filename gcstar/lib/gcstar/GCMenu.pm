@@ -637,6 +637,13 @@ use strict;
         });
         $self->{menuFile}->append($properties);
 
+        my $statistics = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{MenuStats});
+        $statistics->set_accel_path('<main>/File/Stats');
+        $statistics->signal_connect ('activate' => sub {
+            $self->{parent}->stats;
+        });
+        $self->{menuFile}->append($statistics);
+
         $self->{menuLend} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuLend});
         $self->{menuLend}->set_accel_path('<main>/File/Borrowers');
         $self->{menuLend}->signal_connect ('activate' => sub {

@@ -1928,29 +1928,7 @@ my $timeOutBetweenEnhancements = 50;
         $type = $self->{parent}->{model}->{fieldsInfo}->{$field}->{type}
             if defined $self->{parent}->{model}->{fieldsInfo}->{$field}->{type};
         
-        if ($field eq $self->{borrowerField})
-        {
-            $value = $self->{parent}->{lang}->{PanelNobody} if (! $value) || ($value eq 'none');
-        }
-        else
-        {
-            if ($type eq 'date')
-            {
-                $value = GCUtils::timeToStr($value, $self->{parent}->{options}->dateFormat);
-            }
-            elsif ($type =~ /list$/o)
-            {
-                $value = GCPreProcess::multipleListToArray($value);
-            }
-            elsif ($type eq 'options')
-            {
-                $value = $self->{parent}->{items}->valueToDisplayed($value, $field) || $value;
-            }
-            if ($field eq $self->{titleField})
-            {
-               $value = $self->{parent}->transformTitle($value);
-            }
-        }
+        $value = $self->{parent}->transformValue($value, $field, 1);
 
         if (ref($value) eq 'ARRAY')
         {
