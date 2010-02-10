@@ -113,6 +113,7 @@ may use the <b>button below item details</b>.',
 #Menus
         'MenuFile' => '_File',
             'MenuNewList' => '_New Collection',
+            'MenuStats' => 'Statistics',
             'MenuHistory' => '_Recent Collections',
             'MenuLend' => 'Display _Borrowed {X}', # Accepts model codes
             'MenuImport' => '_Import',	
@@ -646,6 +647,16 @@ Add some of them in the Filters tab of the collection settings.',
         'BugReportPlatform' => 'Operating system',
         'BugReportMessage' => 'Error message',
         'BugReportInformation' => 'Additional information',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
 
 #Not used yet
         'GenresTitle' => 'Genre Conversion',
