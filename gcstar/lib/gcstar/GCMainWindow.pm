@@ -2419,10 +2419,13 @@ use Gtk2;
     sub stats
     {
         my $self = shift;
-        
-        my $dialog = new GCStatsDialog($self);
-        $dialog->setData($self->{model}, $self->{items}->getItemsListFiltered);
+        my $dialog = $self->getDialog('Stats');
+        (my $title = $self->{windowTitle}) =~ s/ - GCstar$//;
+        $dialog->setData($self->{model}, $self->{items}->getItemsListFiltered, $title);
         $dialog->show;
+        #my $dialog = new GCStatsDialog($self);
+        #$dialog->setData($self->{model}, $self->{items}->getItemsListFiltered);
+        #$dialog->show;
     }
 
     sub showDependencies
