@@ -34,6 +34,7 @@ use strict;
     use GD::Graph::pie;
     use GD::Graph::area;
     use GD::Text;
+    use Date::Calc qw/Delta_Days Add_Delta_Days/;
 
     sub new
     {
@@ -117,10 +118,6 @@ use strict;
         elsif ($options{type} eq 'history')
         {
             $graph = GD::Graph::area->new($options{width}, $options{height});
-            $graph->set(
-                x_labels_vertical => 1,
-                x_tick_number => 'auto',
-            );
             $graph->set_x_label_font('LiberationSans-Regular.ttf', $options{fontSize});
             $graph->set_y_label_font('LiberationSans-Regular.ttf', $options{fontSize});
             $graph->set_x_axis_font('LiberationSans-Regular.ttf', $options{fontSize});
@@ -129,27 +126,83 @@ use strict;
             $graph->set_values_font('LiberationSans-Regular.ttf', $options{fontSize});
             
             # Modify data to accumulate
-            my $prev = 0;
-            foreach (@{$self->{data}->[1]})
+            if ($options{accumulate})
             {
-                $_ += $prev;
-                $prev = $_;
+                my $prev = 0;
+                foreach (@{$self->{data}->[1]})
+                {
+                    $_ += $prev;
+                    $prev = $_;
+                }
             }
-            # Transform dates into numbers
-            foreach (@{$self->{data}->[0]})
+            # Transform dates into numbers of days
+            # Reference is the 1st one as they are ordered
+            # Or the 2nd one if there are items without value
+            my @refDate;
+            if ($self->{data}->[0]->[0])
             {
-                my $date = GCPreProcess::restoreDate($_);
-                my $transformed = GCUtils::timeToStr($date, '%Y%j');
-                #$self->{dateConversions}->{$transformed} = GCUtils::timeToStr($date, $self->{parent}->{options}->dateFormat);
-                $_ = $transformed;
+                @refDate = split m|/|, $self->{data}->[0]->[0];
+            }
+            else
+            {
+                @refDate = split m|/|, $self->{data}->[0]->[1];
+                # We consider items without value as being the day before
+                @refDate = Add_Delta_Days(@refDate, -1);
+                $self->{data}->[0]->[0] = sprintf('%d/%02d/%02d', @refDate);
+            }
+            my $prev = -1;
+            my @newDates;
+            my $dateFormat = $self->{parent}->{options}->dateFormat;
+            foreach my $date(@{$self->{data}->[0]})
+            {
+                push @newDates, GCUtils::timeToStr(GCPreProcess::restoreDate($date), $dateFormat);
+                if (!$date)
+                {
+                    $prev = 0;
+                    next;
+                }
+                my @cmpDate = split m|/|, $date;
+                my $diff = Delta_Days(@refDate, @cmpDate);
+                if ($diff > $prev + 1)
+                {
+                    my @filler;
+                    $#filler = $diff - $prev - 2;
+                    if (!$options{accumulate})
+                    {
+                        @filler = map {''} @filler;
+                    }
+                    splice (@newDates, $prev + 1, 0, @filler);
+                    splice (@{$self->{data}->[1]}, $prev + 1, 0, @filler);
+                }
+                $prev = $diff;
+            }
+            $self->{data}->[0] = \@newDates;
+            if (!$options{showAllDates})
+            {
+                for my $idx(0..$#newDates)
+                {
+                    my @date = Add_Delta_Days(@refDate, $idx);
+                    my $value;
+                    if ($date[2] == 1)
+                    {
+                        my $dateStr = sprintf('%d/%02d/%02d', @date);
+                        $value = GCUtils::timeToStr(GCPreProcess::restoreDate($dateStr), $dateFormat);
+                    }
+                    else
+                    {
+                        if ($self->{data}->[1]->[$idx])
+                        {
+                            $value = '';
+                        }
+                    }
+                    $self->{data}->[0]->[$idx] = $value;
+                }
             }
             $graph->set(
-                x_number_format => sub {
-                    my $val = shift;
-                    my $date = GCUtils::strToTime($val, '%Y%j');
-                    return GCUtils::timeToStr($date, $self->{parent}->{options}->dateFormat);
-                }
-            )
+                #x_label_skip => 5,
+                x_labels_vertical => 1,
+                show_values => 1,
+            );
         }
         else
         {
@@ -159,8 +212,9 @@ use strict;
             $graph->set('3d' => ($options{type} eq '3dpie'));
         }
         $graph->set_title_font('LiberationSans-Regular.ttf', $options{fontSize});
-        $graph->set( 
+        $graph->set(
             title       => $options{title},
+            show_values => $options{showValues},
             transparent => 0,
             bgclr       => '#ffffff',
             dclrs       => ['#ffdf33', '#1c86ee', '#cdad00', '#6c7b8b', '#ffb618'],
@@ -208,13 +262,17 @@ use strict;
             {value => 'area', displayed => $parent->{lang}->{StatsArea}},
             {value => 'history', displayed => $parent->{lang}->{StatsHistory}},
         ];
-        $self->{typeOption} = new GCMenuList($self->{choices});
-        $self->{typeOption}->setValue('history');
+        $self->{typeOption} = new GCMenuList($self->{choices}, 4);
+        $self->{typeOption}->setValue('3dpie');
         my $typeLabel = new GCLabel($parent->{lang}->{StatsKindOfGraph});
-        my $fieldLabel = new GCLabel($parent->{lang}->{StatsFieldToUse});
+        $self->{fieldLabel} = new GCLabel($parent->{lang}->{StatsFieldToUse});
         $self->{fieldOption} = new GCFieldSelector(0, undef, 1);
+        $self->{dateLabel} = new GCLabel($parent->{lang}->{StatsFieldDate});
+        $self->{dateOption} = new GCFieldSelector(0, undef, 1, 0, 0, 'date');
         $self->{sortByNumberOption} = new GCCheckBox($parent->{lang}->{StatsSortByNumber});
         $self->{sortByNumberOption}->setValue(0);
+        $self->{accumulateOption} = new GCCheckBox($parent->{lang}->{StatsAccumulate});
+        $self->{accumulateOption}->setValue(1);
         $self->{useNumberOption} = new GCCheckBox($parent->{lang}->{StatsDisplayNumber});
         $self->{useNumberOption}->setValue(0);
 
@@ -226,6 +284,10 @@ use strict;
         $self->{heightOption}->setValue(600);
         my $fontLabel = new GCLabel($parent->{lang}->{StatsFontSize});
         $self->{fontOption} = new GCNumeric(12, 1, 100, 1);
+
+        $self->{typeOption}->signal_connect('changed' => sub {
+            $self->checkVisible;
+        });
 
         my $table = new Gtk2::Table(3, 11, 0);
         $table->set_row_spacings($GCUtils::margin);
@@ -240,9 +302,12 @@ use strict;
         $table->attach($self->{heightOption}, 7, 8, 0, 1, 'fill', 'fill', 0, 0);
         $table->attach($fontLabel, 9, 10, 0, 1, 'fill', 'fill', 0, 0);
         $table->attach($self->{fontOption}, 10, 11, 0, 1, 'fill', 'fill', 0, 0);
-        $table->attach($fieldLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
+        $table->attach($self->{fieldLabel}, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
         $table->attach($self->{fieldOption}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
+        $table->attach($self->{dateLabel}, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
+        $table->attach($self->{dateOption}, 1, 2, 1, 2, 'fill', 'fill', 0, 0);
         $table->attach($self->{sortByNumberOption}, 3, 5, 1, 2, 'fill', 'fill', 0, 0);
+        $table->attach($self->{accumulateOption}, 3, 5, 1, 2, 'fill', 'fill', 0, 0);
         $table->attach($self->{useNumberOption}, 6, 8, 1, 2, 'fill', 'fill', 0, 0);
  
         $self->{image} = Gtk2::Image->new;
@@ -255,6 +320,30 @@ use strict;
         return $self;
     }
 
+    sub checkVisible
+    {
+        my $self = shift;
+        my $val = $self->{typeOption}->getValue;
+        if ($val eq 'history')
+        {
+            $self->{fieldLabel}->hide;
+            $self->{fieldOption}->hide;
+            $self->{dateLabel}->show_all;
+            $self->{dateOption}->show_all;
+            $self->{sortByNumberOption}->hide;
+            $self->{accumulateOption}->show_all;
+        }
+        else
+        {
+            $self->{fieldLabel}->show_all;
+            $self->{fieldOption}->show_all;
+            $self->{dateLabel}->hide;
+            $self->{dateOption}->hide;
+            $self->{sortByNumberOption}->show_all;
+            $self->{accumulateOption}->hide;
+        }
+    }
+
     sub setData
     {
         my ($self, $model, $data, $title) = @_;
@@ -262,7 +351,9 @@ use strict;
         $self->{data} = $data;
         $self->{title} = $title;
         $self->{fieldOption}->setModel($model);
-        $self->{fieldOption}->setValue('added');
+        $self->{fieldOption}->setValue('genre');
+        $self->{dateOption}->setModel($model);
+        $self->{dateOption}->setValue('added');
     }
 
     sub show
@@ -272,6 +363,7 @@ use strict;
         #$self->generatePicture;
         $self->SUPER::show();
         $self->show_all;
+        $self->checkVisible;
         $self->set_position('center');
         my $response = 'cancel';
         while (!(($response eq 'close') || ($response eq 'delete-event')))
@@ -288,9 +380,13 @@ use strict;
         my $self = shift;
 
         my $graphType = $self->{typeOption}->getValue;
-        my $sortField = $self->{fieldOption}->getValue;
+        my $sortField = ($graphType eq 'history')
+                        ? $self->{dateOption}->getValue
+                        : $self->{fieldOption}->getValue;
         my $sortByNumber = $self->{sortByNumberOption}->getValue;
-        my $useNumber = $self->{useNumberOption}->getValue;
+        my $accumulate = $self->{accumulateOption}->getValue;
+        my $useNumber = ($graphType =~ /pie/) && $self->{useNumberOption}->getValue;
+        my $showValues = ($graphType !~ /pie/) && $self->{useNumberOption}->getValue;
         my $width = $self->{widthOption}->getValue;
         my $height = $self->{heightOption}->getValue;
         my $fontSize = $self->{fontOption}->getValue;
@@ -307,11 +403,14 @@ use strict;
         }
         $self->{generator}->setData(\@valuesList, $sortByNumber, $type, $useNumber);
         #$self->{generator}->setData($self->{data}, $sortField);
-        my $png = $self->{generator}->generate(type => $graphType,
-                                               title => $self->{title},
-                                               width => $width,
-                                               height => $height,
-                                               fontSize => $fontSize);
+        my $png = $self->{generator}->generate(type         => $graphType,
+                                               showValues   => $showValues,
+                                               accumulate   => $accumulate,
+                                               title        => $self->{title},
+                                               width        => $width,
+                                               height       => $height,
+                                               fontSize     => $fontSize,
+                                               showAllDates => 0);
 
         my $loader = Gtk2::Gdk::PixbufLoader->new;
         $loader->write($png);

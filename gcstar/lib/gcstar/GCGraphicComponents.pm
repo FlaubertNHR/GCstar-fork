@@ -3764,7 +3764,7 @@ BEGIN {
     
     sub new
     {
-        my ($proto, $withImages, $model, $advancedFilter, $withAnyField, $withoutEmpty) = @_;
+        my ($proto, $withImages, $model, $advancedFilter, $withAnyField, $withoutEmpty, $uniqueType) = @_;
         my $class = ref($proto) || $proto;
         my $self = Gtk2::ComboBox->new;
         bless($self, $class);
@@ -3772,6 +3772,7 @@ BEGIN {
         $self->{advancedFilter} = $advancedFilter;
         $self->{withAnyField} = $withAnyField;
         $self->{withoutEmpty} = $withoutEmpty;
+        $self->{uniqueType} = $uniqueType;
         
         $self->{listModel} = Gtk2::TreeStore->new('Glib::String', 'Glib::String');
         $self->set_model($self->{listModel});
@@ -3829,6 +3830,7 @@ BEGIN {
                          )
                         );
                 next if ! $field->{label};
+                next if $self->{uniqueType} && ($self->{uniqueType} ne $model->{fieldsInfo}->{$id}->{type});
                 push @fields, $field;
             }
             if (scalar @fields)

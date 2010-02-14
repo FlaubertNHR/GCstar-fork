@@ -663,6 +663,8 @@ Add some of them in the Filters tab of the collection settings.',
         'StatsFontSize' => 'Font size',
         'StatsDisplayNumber' => 'Show numbers',
         'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
 
 #Not used yet
         'GenresTitle' => 'Genre Conversion',
