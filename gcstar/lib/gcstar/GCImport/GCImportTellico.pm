@@ -298,6 +298,14 @@ use GCImport::GCImportBase;
             }
             $result{editor} =~ s/, $//;
         }
+        if ($entry->{developers}->[0])
+        {
+            for my $developer(@{$entry->{developers}->[0]->{developer}})
+            {
+                $result{developer} .= $developer.', ';
+            }
+            $result{developer} =~ s/, $//;
+        }
         $result{description} = $entry->{description}->[0];
         $result{rating} = $self->convertRating($entry->{rating}->[0]);
         $result{completion} = 100 if $entry->{completed}->[0] eq 'true';
@@ -313,6 +321,7 @@ use GCImport::GCImportBase;
         my %result;
     
         $result{title} = $entry->{title}->[0];
+        $result{isbn} = $entry->{isbn}->[0];
         $result{authors} = [];
         if ($entry->{authors}->[0])
         {
@@ -332,6 +341,7 @@ use GCImport::GCImportBase;
             $result{language} =~ s/, $//;
         }
         $result{serie} = $entry->{series}->[0];
+        $result{rank} = $entry->{series_num}->[0];
         $result{edition} = $entry->{edition}->[0];
         $result{format} = $entry->{binding}->[0];
         $result{description} = $entry->{comments}->[0];
