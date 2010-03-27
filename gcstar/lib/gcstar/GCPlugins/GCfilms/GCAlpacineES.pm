@@ -33,7 +33,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
 
 
-    # text
+  # text
     # Called each time some plain text (between tags) is processed.
     # $origtext is the read text.
     sub text
@@ -53,7 +53,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($self->{inside}->{a} && $self->{insideInfos}){
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
             }
-            return;
         }
 	
        	else{
@@ -67,12 +66,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
        	  	  	$self->{curInfo}->{title} = $1;
        	  	  	$self->{curInfo}->{date} = $2;
                 $self->{insideTitle} = 0;
+				return;
 		    }
 
             # Si existe el hipervinculo "Ampliar" cambiamos la imagen por la ampliada
             if ($self->{inside}->{a} && $origtext eq "Ampliar"){
                 $self->{curInfo}->{image}  =~ /(http:\/\/img.alpacine.com\/carteles\/.*)-[0-9]*(\.jpg)/;
 			    $self->{curInfo}->{image} = $1 . $2;
+				return;
             }
             # Estamos en la puntuación real
             if($self->{insideRating}){
@@ -148,9 +149,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($self->{isSynopsis} eq 1) {
                 $self->{isSynopsis} = 0;
                 $self->{curInfo}->{synopsis} = $origtext;
+                return;
+    		}
+            # Procesamos los premios
+            if ($self->{isAwards} eq 1) {
+                $self->{isAwards} = 0;
+                $self->{curInfo}->{synopsis} = $self->{curInfo}->{synopsis}. "\n\nPremios:\n\t".$origtext;
                 $self->{insideInfos} = 0;
                 return;
     		}
+
             # Condiciones para procesar los campos en el siguiente ciclo
             if($self->{insideInfos}){
                 $self->{isOrigTit} = 1 if $origtext eq "Título original:";
@@ -160,6 +168,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isDirector} =  1 if $origtext eq "Dirección:";
                 $self->{isActors} =  1 if $origtext eq "Interpretación:";
                 $self->{isSynopsis} =  1 if $origtext eq "Sinopsis:";
+				$self->{isAwards} = 1 if $origtext eq "Premios:";
             }
          }
     } 
@@ -219,19 +228,23 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if( ($tagname eq "li" ) &&  ($attr->{class} ne "mas" )){
                 $self->{itemIdx}++;
                 $self->{insideInfos} = 1 ;
+				return;
             }
             if( ($tagname eq "li" ) &&  ($attr->{class} eq "mas" )){
                 $self->{insideInfos} = 0;
+				return;
             }
             # Si estamos en un título y encontramos una tag a, es un enlace a ficha
             if ($tagname eq "a" && $self->{insideInfos}){
                 $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.alpacine.com".$attr->{href};
+				return;
             }
         }
 	# Código para procesar la información de la pelicula seleccionada
         else {
 		    if ($tagname eq "h1"){
                 $self->{insideTitle} = 1;
+				return;
             }        
 		    # Si estamos dentro de una imagen y el src es el del thumb lo asignamos como imagen
 		    if ($tagname eq "img")
@@ -241,10 +254,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			    {
 				    $self->{curInfo}->{image} = $attr->{src};
 			    }
+				return;
 		    }
 
 		    if ($tagname eq "div" && $attr->{class} eq "voto"){
                 $self->{insideRating} = 1;
+				return;
             }        
             
             if( $tagname eq "div"  &&  $attr->{class} eq "datos" ){
@@ -253,7 +268,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
         }
     }
-
 
     # preProcess
     # Called before each page is processed. You can use it to do some substitutions.
@@ -266,16 +280,24 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         # Anulamos el html si coincide con el patron de no resultados
         if($html =~ /^.*No hay resultados para.*$/s){
             $html = "";
+			return $html;
         }
 
         # Recorta el código del listado de resultados, quedandose solo con la parte que nos interesa del html
         # el modificador s/.../$1/s trata el flujo como una sola cadena y reemplaza todo el cuerpo con la parte que nos interesa
-        $html =~ s/^.*<div class="titulo">Pel.culas <span class="resultados">\([0-9]* resultados\)<\/span><\/div><ul>(<li><a.*<\/a> \([0-9]*\)<\/li>).*$/$1/s;
+		if($html =~ s/^.*<div class="titulo">Pel.culas <span class="resultados">\([0-9]* resultado[s]?\)<\/span><\/div><ul>(<li><a.*<\/a> \([0-9]*\)<\/li>).*$/$1/s){
+			return $html;
+		}
 
         # Recorta el código de la ficha, quedandose solo con la parte que nos interesa del html
-        $html =~ s/^.*<div id="titulo">(.*<\/div><\/div>)\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\t\t.*$/$1/gs;
-
-         return $html;
+		# Comprobamos si la pelicula contiene o no premios y nos quedamos con lo que corresponda
+		if($html =~ /^.*<div class="titulo">Premios:.*más\.\.\.<\/a><\/div><\/div>.*$/s){
+			$html =~ s/^.*<div id="titulo">(.*<\/div><\/div>.*\n.*<div class="datox"><div class="titulo">Premios:.*)más\.\.\.<\/a><\/div><\/div>.*$/$1/s;
+		}
+		else{
+			$html =~ s/^.*<div id="titulo">(.*<\/div><\/div>)\n\n\t\t\t\t\n\n\t\t\t\t<hr \/>.*$/$1/s;			
+		}
+		return $html;
     }
 
     # changeUrl
@@ -327,12 +349,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     # getCharset
     # Used to convert charset in web pages.
     # Returns the charset as specified in pages.
-    sub getCharset
-    {
-        my $self = shift;
-        # Charset de la web
-        return "iso-8859-1";
-    }
+    #sub getCharset
+    #{
+    #    my $self = shift;
+    #    # Charset de la web
+    #    return "UTF-8";
+    #}
 
 
     # getItemUrl
@@ -354,7 +376,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
     	my ($self, $word) = @_;
-        return "http://www.alpacine.com/buscar/?buscar=$word";
+		# Hack para evitar problemas con acentos
+		$word =~ s/%E1/a/g;
+		$word =~ s/%E9/e/g;
+		$word =~ s/%ED/i/g;
+		$word =~ s/%F3/o/g;
+		$word =~ s/%FA/u/g;
+		$word =~ s/%C1/A/g;
+		$word =~ s/%C9/E/g;
+		$word =~ s/%CD/I/g;
+		$word =~ s/%D3/O/g;
+		$word =~ s/%DA/U/g;
+
+        return "http://www.alpacine.com/buscar/?buscar=" . $word;
+
     }
 
 
@@ -390,6 +425,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{isDirector} = 0;
         $self->{isActors} = 0;
         $self->{isSynopsis} = 0;
+        $self->{isAwards} = 0;
 
         return $self;
     }
