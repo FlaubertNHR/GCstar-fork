@@ -80,9 +80,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($attr->{src} =~ /^\/imgs\/countries/)
                 {
-                    $self->{curInfo}->{country} = $attr->{alt};
+                    $self->{curInfo}->{country} = $attr->{title};
                 }
-                elsif ($attr->{src} =~ /pics\.filmaffinity\.com\/.*-full\.jpg/)
+                elsif ($attr->{src} =~ /pics.*filmaffinity\.com\/.*-full\.jpg/)
                 {
                     $self->{curInfo}->{image} = $attr->{src}
                         if not exists $self->{curInfo}->{image};
@@ -90,7 +90,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($tagname eq 'a')
             {
-                if ($attr->{href} =~ /pics\.filmaffinity\.com\/.*-large\.jpg/)
+                if ($attr->{href} =~ /pics.*filmaffinity\.com\/.*-large\.jpg/)
                 {
                     $self->{curInfo}->{image} = $attr->{href};
                 }
