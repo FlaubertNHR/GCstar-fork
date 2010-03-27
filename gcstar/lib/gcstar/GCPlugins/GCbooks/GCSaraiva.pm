@@ -4,7 +4,7 @@ package GCPlugins::GCbooks::GCSaraiva;
 #
 #  Plugin for a brazilian bookstore name "Saraiva".
 #  Code written by Guilherme "nirev" Nogueira.
-#  nirev at nirev dot org
+#  guilherme at nirev dot org
 #
 ###################################################
 
@@ -27,32 +27,52 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            if (($tagname eq 'td') && ($attr->{class} eq 'normal'))
+            if (($tagname eq 'div') && ($attr->{class} eq 'hslice'))
             {
                 $self->{isResult} = 1;
-            }
-            elsif (($tagname eq 'a') && $self->{isResult})
-            {
+                $self->{linkCount} = 0;
                 $self->{itemIdx}++;
+            }
+            if (($tagname eq 'span') && ($attr->{class} eq 'entry-title'))
+            {
+                $self->{isTitle} = 1;
+            }
+            if (($tagname eq 'h2') && ($attr->{class} eq 'titulo_autor'))
+            {
+                $self->{isAuthor} = 1;
+            }
+            if (($tagname eq 'a') && $self->{isResult} && $self->{linkCount} == 0 )
+            {
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                $self->{isTitle} = 1 ;
-                $self->{isResult} = 0 ;
+                $self->{linkCount}++;
+            }
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'entry-content'))
+            {
+                $self->{isResult} = 0;
             }
         }
         else
         {
-            if (($tagname eq 'img') && ($attr->{name} eq 'imgproduto'))
+            if (($tagname eq 'img') && ($attr->{id} eq 'imgProd'))
             {
                 my $imgid = $attr->{src};
                 $imgid =~ s/(.)*pro_id=//;
                 $imgid =~ s/&.*$//;
                 $self->{curInfo}->{cover} = 'http://www.livrariasaraiva.com.br/imagem/imagem.dll?tam=2&pro_id='.$imgid;
             }
-            elsif (($tagname eq 'div') && ($attr->{id} eq 'sinopse'))
+            elsif (($tagname eq 'div') && ($attr->{id} eq 'aba1'))
             {
                 $self->{isDescription} = 1;
             }
-            elsif (($tagname eq 'b'))
+            elsif (($tagname eq 'div') && ($attr->{id} eq 'aba2'))
+            {
+                $self->{divInfo} = 1;
+            }
+            elsif (($tagname eq 'div') && ($attr->{id} eq 'produtosAbasMenus'))
+            {
+                $self->{divInfo} = 0;
+            }
+            elsif (($tagname eq 'div') && ($attr->{id} eq 'tituloprod'))
             {
                 $self->{isTitle} = 1;
             }
@@ -68,6 +88,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isAnalyse} = 1;
             }
+            elsif (($tagname eq 'b') && $self->{divInfo} == 1)
+            {
+                $self->{isAnalyse} = 1;
+            }
         }
     }
 
@@ -76,6 +100,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
+
     }
 
     sub text
@@ -87,12 +112,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             if ($self->{isTitle})
             {
                 my $texto = $origtext;
-                $texto =~ s/[0-9]+\.\s//;
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $texto;
                 $self->{isTitle} = 0;
-                $self->{isAuthor} = 1;
             }
-            elsif ($self->{isAuthor})
+            if ($self->{isAuthor})
             {
                 my $texto = $origtext;
                 $texto =~ s/<br>//;
@@ -113,7 +136,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     $authors[$count] =~ s/^\s*//gi;
                     $authors[$count] =~ s/\s*$//gi;
-                    my @names = split(',', $authors[$count]);
+                    my @names = split(', ', $authors[$count]);
                     $authors .= ',' if ($count);
                     $authors .= $names[1].' '.$names[0];
 
@@ -195,6 +218,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isFormat} = 0;
         $self->{isDescription} = 0;
         $self->{isResult} = 0;
+        $self->{linkCount} = 0;
+        $self->{divInfo} = 0;
 
         return $self;
     }
@@ -205,12 +230,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            my $inicio_res = index($html,'<!-- resultado -->');
+            my $inicio_res = index($html,'<div id="esquerdaPesquisa" style="display:none;">esquerdaPesquisa</div>');
             if ( $inicio_res >= 0 )
             {
                $html = substr($html, $inicio_res);
             }
-            my $fim_res = index($html,'<!-- paginacao e criterios -->');
+            my $fim_res = index($html,'<div id="direitaPesquisa" style="display:none;">direitaPesquisa</div>');
             if ( $fim_res >= 0 )
             {
                $html = substr($html, 0, $fim_res);
@@ -219,37 +244,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            #cleaning basic info (top of the page)
-            my $carac = '';
-            my $caracbasicas = index($html,'<!-- carac');
-            if ( $caracbasicas >= 0 )
-            {
-                $carac = substr($html, $caracbasicas);
-            }
-            my $previsao = index($carac,'<!-- previs');
-            if ( $previsao >= 0 )
-            {
-                $carac  = substr($carac, 0, $previsao);
-                $carac .= "</table></td></tr></table>";
-            }
-            #cleaning details (div at bottom of page)
-            my $sinopse = index($html,'<!-- div da sinopse -->');
-            if ( $sinopse >= 0 )
-            {
-                $html = substr($html, $sinopse);
-            }
-            my $opiniao = index($html,'<!-- div opiniao dos clientes/especialista -->');
-            if ( $opiniao >= 0 )
-            {
-                $html = substr($html, 0, $opiniao);
-            }
-            $html =~ s/<br><br>//;
-            $html =  $carac.$html;
-
-print "$html\n\n";
     
         }
-        
+        #print "$html\n\n";       
         return $html;
     }
     
