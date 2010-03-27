@@ -81,7 +81,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            if (($tagname eq "span") && ($attr->{class} eq "bold") && ($self->{insideDate} eq 1))
+            if (($tagname eq "span") && ($self->{insideDate} eq 1))
             {
                 $self->{insideDate} = 2;
             }
@@ -302,15 +302,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext = ";" if $origtext =~ m/^,/;
                 $self->{curInfo}->{genre} .= $origtext;
             }
-            elsif ( $origtext =~ /^\.[\s\n]*Genre/ )
+            elsif ( $origtext =~ /^[\s\n]*Genre/ )
             {
                 $self->{insideCountry} = 0;
                 $self->{insideGenre} = 1;
             }
             elsif ($self->{insideCountry} eq 2)
             {
-                $origtext = ", " if $origtext =~ m/^,/;
-                $self->{curInfo}->{country} .= $origtext;
+                if ($origtext ne '.') {
+                    $origtext = ", " if $origtext =~ m/^,/;
+                    $self->{curInfo}->{country} .= $origtext;
+                }
             }
             elsif ( $origtext =~ /^Long-m.trage/ )
             {
@@ -408,10 +410,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $html) = @_;
         $html =~ s/&nbsp;/ /gi;
         $html =~ s/<b>|<strong>|<\/b>|<\/strong>|<i>|<\/i>//gi;
-        
-        #Remove links for genre
-        $html =~ s|<a href="/film/alaffiche_genre_gen_genre.*?>(.*?)</a>|$1|gi;
-        #"
 
         if (!$self->{parsingList})
         {
