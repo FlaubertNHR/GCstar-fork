@@ -295,13 +295,16 @@ use GCPlugins::GCgames::GCgamesCommon;
                     last if $screen > 2;
                 }
             }
+            elsif ( ($tagname eq 'br') && ($self->{isDescription}) )
+            {
+                $self->{curInfo}->{description} .= "\n";
+            }
         }
     }
 
     sub end
     {
-	my ($self, $tagname) = @_;
-		
+        my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
     }
 
@@ -447,7 +450,9 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        return 'http://www.mobygames.com/search/quick/p,-1/q,'.$word.'/showOnly,9/';
+        print "HELLO\n";
+        return 'http://www.mobygames.com/search/quick/beta,1/q,'.$word.'/';
+        return 'http://www.mobygames.com/search/quick/beta,1/p,-1/q,'.$word.'/showOnly,9/';
     }
     
     sub getItemUrl
