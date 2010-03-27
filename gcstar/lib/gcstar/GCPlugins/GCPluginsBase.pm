@@ -283,6 +283,7 @@ use utf8;
     {
         my ($self, $url) = @_;
         $self->checkProxy;
+        $self->checkCookieJar;
         my $realUrl = $self->changeUrl($url);
         my $html = $self->loadPage($realUrl);
         $self->{parsingList} = 0;
