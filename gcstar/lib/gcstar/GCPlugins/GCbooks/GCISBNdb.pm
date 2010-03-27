@@ -227,6 +227,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isDescription})
             {
+                $origtext =~ s/\n\n/\n/g;
                 $self->{curInfo}->{description} = $origtext;
                 $self->{isDescription} = 0 ;
             }
