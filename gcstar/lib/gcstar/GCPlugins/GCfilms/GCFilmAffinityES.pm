@@ -2,7 +2,8 @@ package GCPlugins::GCfilms::GCFilmAffinityES;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
+#  Copyright 2005-2007 Tian
+#  Edited 2009 by FiXx
 #
 #  This file is part of GCstar.
 #
@@ -43,7 +44,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($self->{parsingEnded})
             {
                 if (($tagname eq 'a') && 
-                   ($attr->{href} =~ /\/es\/addreview.php\?movie_id=([0-9]*)/))
+                   ($attr->{href} =~ /\/es\/.*\.php\?movie_id=([0-9]*)/))
                 {
                     $self->{hasUrl} = 'film'.$1.'.html';
                 }
@@ -81,9 +82,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{curInfo}->{country} = $attr->{title};
                 }
-                elsif ($attr->{src} =~ /pics\.filmaffinity\.com/)
+                elsif ($attr->{src} =~ /pics.*filmaffinity\.com\/.*-full\.jpg/)
                 {
-                    $self->{curInfo}->{image} = $attr->{src};
+                    $self->{curInfo}->{image} = $attr->{src}
+                        if not exists $self->{curInfo}->{image};
+                }
+            }
+            elsif ($tagname eq 'a')
+            {
+                if ($attr->{href} =~ /pics.*filmaffinity\.com\/.*-large\.jpg/)
+                {
+                    $self->{curInfo}->{image} = $attr->{href};
                 }
             }
         }
@@ -94,16 +103,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		my ($self, $tagname) = @_;
 		
         $self->{inside}->{$tagname}--;
-    }
-
-    sub adjustSynopsis
-    {
-        my ($self, $synopsis) = @_;
-        $synopsis =~ s/(SINOPSIS:\s|\s\(FILMAFFINITY\))//g;
-        $synopsis =~ s/(SINOPSIS CORTA:\s|\s\(FILMAFFINITY\))//g;
-        $synopsis =~ s/(SINOPSIS LARGA:\s|\s\(FILMAFFINITY\))//g;
-
-        return $synopsis;
     }
 
     sub text
@@ -121,7 +120,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 return;
             }
-            if ($self->{inside}->{title} && ($origtext !~ /^Búsqueda /))
+            if ($self->{inside}->{title} && ($origtext !~ /^Búsqueda\s+de /))
             {
                 $self->{parsingEnded} = 1;
                 $self->{hasUrl} = 0;
@@ -156,7 +155,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $origtext =~ s/^\s*//;
                  
-            return if (!$origtext || $origtext eq 'Más información');       
+            return if !$origtext;       
             if ($self->{isTitle})
             {
                 $self->{curInfo}->{title} = $origtext;
@@ -186,36 +185,25 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($self->{inside}->{a} && $origtext)
                 {
+                    $origtext =~ s/\n//g;
                     $self->{curInfo}->{actors} .= $origtext.', ';
                 }
             }
-            elsif ($self->{isDescription})
+            elsif ($self->{isGenre})
             {
-                my $origtextback = $origtext;
-                my @arrayFinal;
-
+                $self->{curInfo}->{genre} = $origtext;
+                $self->{curInfo}->{genre} =~ s/\s*\/\s*/,/g;
+                $self->{isGenre} = 0;
+            }
+            elsif ($self->{isSynopsis})
+            {
                 $self->{curInfo}->{synopsis} = $origtext;
-                $origtext =~ /^(.*?)\/(.*?)\/(.*?)$/ms;
-                if (! $1)
-                {
-                    $origtextback =~ /^(.*?)\/(.*?)$/ms;
-                    $self->{curInfo}->{genre} = $1;
-                    @arrayFinal = ($self->adjustSynopsis($2));
-                }
-                else
-                {
-                    $self->{curInfo}->{genre} = $2;
-                    @arrayFinal = ($self->adjustSynopsis($3),'---------------', $1);
-                }
-                $self->{curInfo}->{synopsis} = join("\n\n",@arrayFinal);
-                $self->{curInfo}->{genre} =~ s/\.\s*/,/g;
-                $self->{curInfo}->{synopsis} =~ s/^\s+//;
-                $self->{isDescription} = 0;
+                $self->{isSynopsis} = 0;
             }
             
             if ($self->{inside}->{b})
             {
-                if ($origtext eq 'TITULO ORIGINAL')
+                if ($origtext eq 'TÍTULO ORIGINAL')
                 {
                     $self->{isOrig} = 1;
                 }
@@ -237,14 +225,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 elsif ($origtext eq 'PRODUCTORA')
                 {
-                    $self->{curInfo}->{actors} =~ s/,\s*$//g;
-                    $self->{curInfo}->{actors} =~ s/, PRODUCTORA//;
+                    $self->{curInfo}->{actors} =~ s/, $//;
                     $self->{isActors} = 0;
                 }
-                elsif ($origtext eq 'GÉNERO Y CRÍTICA')
+                elsif ($origtext eq 'GÉNERO')
                 {
-                    $self->{isDescription} = 1;
+                    $self->{isGenre} = 1;
                 }
+                elsif ($origtext eq 'SINOPSIS')
+                {
+                    $self->{isSynopsis} = 1;
+                }                
             }
             
         }
@@ -316,7 +307,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getAuthor
     {
-        return 'Tian && PIN';
+        return 'Tian & PIN edited by FiXx';
     }
     
     sub getLang
