@@ -97,7 +97,7 @@
         VehiculeDetails => 'Vehicule details',
         Detailsparts => 'Details parts',
         Detailsdecorations => 'Kind of decorations',
-        Decorations => 'Nunmber of decorations',
+        Decorations => 'Number of decorations',
         Lwh => 'Length / Width / Height',
         Weight => 'Weight',
         Framecar => 'Chassis',

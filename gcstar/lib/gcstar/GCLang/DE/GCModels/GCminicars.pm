@@ -65,6 +65,7 @@
 
         Details => 'Details',
 
+        MiscCharacteristics => 'Miscellaneous characteristics',
         Material => 'Material',
         Molding => 'Molding',
         Condition => 'Zusatand',
@@ -86,9 +87,11 @@
         Comments2 => 'Kommentare',
         Decorationset => 'Dekorationsausführung',
         Characters => 'Figuren',
+        CarFromFilm => 'Movie car',
         Filmcar => 'Movie related to the vehicle',
         Filmpart => 'Movie part/episode',
         Parts => 'Anzahl der Teile',
+        VehiculeDetails => 'Vehicule details',
         Detailsparts => 'Details parts',
         Detailsdecorations => 'Art der Dekoration',
         Decorations => 'Anzahl der Dokorationen',
@@ -101,6 +104,7 @@
         Wheels => 'Räder',
         Registrationnumber1 => 'Nummernschild vorne',
         Registrationnumber2 => 'Nummernschild hinten',
+        RacingCar => 'Racing car',
         Course => 'Rennen',
         Courselocation => 'Rennplatzierung',
         Courseyear => 'Renndatum',
@@ -117,9 +121,12 @@
 
         Catalogs => 'Katalog',
 
+        OfficialPicture => 'Official picture',
         Barcode => 'Strichcode',
         Referencemirror => 'Verweise',
         Year3 => 'Verfügbarkeitsdatum',
+        CatalogCoverPicture => 'Cover',
+        CatalogPagePicture => 'Page',
         Catalogyear => 'Katalogsjahr',
         Catalogedition => 'Katalogsausgabe',
         Catalogpage => 'Katalogseite',
@@ -151,6 +158,7 @@
 
 # PanelLending fields
 
+        LendingExplanation => 'Useful exchanges during temporary exhibitions',
         PanelLending => 'Verliehen (für Ausstellung)',
         Comments4 => 'Kommentare',
 
