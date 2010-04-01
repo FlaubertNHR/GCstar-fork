@@ -154,7 +154,7 @@ search plugins) προορίζονται για <b>προσωπική χρήση
             'MenuAbout' => '_Σχετικά με το GCstar',
     
         'MenuNewWindow' => 'Εμφάνιση στοιχείων σε _Νέο Παράθυρο', # Accepts model codes
-        'RemoveConfirmPlural' => 'Do you really want to remove these items?', # Accepts model codes
+        'MenuNewWindowPlural' => 'Εμφάνιση στοιχείων σε _Νέο Παράθυρο', # Accepts model codes
         
         'ContextExpandAll' => 'Επέκταση όλων',
         'ContextCollapseAll' => 'Σύμπτυξη όλων',
