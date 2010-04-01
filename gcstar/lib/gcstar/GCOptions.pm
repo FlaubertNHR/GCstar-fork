@@ -232,6 +232,7 @@ our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
         (my $lang = $self->lang) =~ s/(.*)/\L$1\E_$1/;
         $lang =~ s/_EN/_US/; # Fix for english
         $lang =~ s/_CS/_CZ/; # Fix for Czech
+        $lang =~ s/_ZH/_TW/; # Fix for Traditional Chinese
         $lang .= '.UTF-8';
         $lang = 'sr@Latn' if $lang =~ /^sr/;  # Fix for serbian        
         return $lang;
