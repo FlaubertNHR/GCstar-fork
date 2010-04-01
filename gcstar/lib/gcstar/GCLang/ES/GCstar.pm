@@ -113,6 +113,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
 #Menus
         'MenuFile' => '_Archivo',	
             'MenuNewList' => '_Nueva lista de películas',	
+            'MenuStats' => 'Statistics',
             'MenuHistory' => '_Ficheros abiertos recientemente',
             'MenuLend' => '_Ver {lowercaseX} prestadas', # Accepts model codes
             'MenuImport' => '_Importar',
@@ -631,6 +632,24 @@ Add some of them in the Filters tab of the collection settings.',
         'BugReportPlatform' => 'Sistema operativo',
         'BugReportMessage' => 'Mensaje de error',
         'BugReportInformation' => 'Información adicional',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 1;

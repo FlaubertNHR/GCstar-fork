@@ -113,6 +113,7 @@ hogy melyik oldalról valók az információk.',
 #Menus
         'MenuFile' => '_Fájl',
             'MenuNewList' => '_Új gyűjtemény',
+            'MenuStats' => 'Statistics',
             'MenuHistory' => 'K_orábbi gyűjtemények',
             'MenuLend' => 'Kölcsönadott _elemek megjelenítése', # Accepts model codes
             'MenuImport' => '_Importálás',	
@@ -631,6 +632,24 @@ Add some of them in the Filters tab of the collection settings.',
         'BugReportPlatform' => 'Operációsrendszer',
         'BugReportMessage' => 'Hibaüzenet',
         'BugReportInformation' => 'További információk',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 1;

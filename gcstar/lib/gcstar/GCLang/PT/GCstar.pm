@@ -113,6 +113,7 @@ pode usar o <b>botão abaixo dos detalhes do item</b>.',
 #Menus
         'MenuFile' => '_Arquivo',	
             'MenuNewList' => '_Nova coleção',	
+            'MenuStats' => 'Statistics',
             'MenuHistory' => 'Coleções _recentes',
             'MenuLend' => '_Ver itens emprestados', # Accepts model codes
             'MenuImport' => '_Importar',
@@ -631,6 +632,24 @@ Add some of them in the Filters tab of the collection settings.',
         'BugReportPlatform' => 'Operating system',
         'BugReportMessage' => 'Error message',
         'BugReportInformation' => 'Additional information',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 1;

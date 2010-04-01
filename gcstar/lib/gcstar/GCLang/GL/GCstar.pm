@@ -113,6 +113,7 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
 #Menus
         'MenuFile' => '_Ficheiro',
             'MenuNewList' => '_Nova Colección',
+            'MenuStats' => 'Statistics',
             'MenuHistory' => 'Coleccións _Recentes',
             'MenuLend' => 'Amosar Elementos _Prestados', # Accepts model codes
             'MenuImport' => '_Importar',	
@@ -632,6 +633,24 @@ Add some of them in the Filters tab of the collection settings.',
         'BugReportPlatform' => 'Sistema Operativo',
         'BugReportMessage' => 'Mensaxe de erro',
         'BugReportInformation' => 'Información adicional',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 1;

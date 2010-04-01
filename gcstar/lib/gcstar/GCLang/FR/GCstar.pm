@@ -114,6 +114,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
 #Menus
     	'MenuFile' => '_Fichier',
             'MenuNewList' => '_Nouvelle collection',
+            'MenuStats' => 'Statistics',
             'MenuHistory' => 'Fichiers récemment ouverts',
             'MenuLend' => 'Voir les {lowercaseX} empruntés', # Accepts model codes
             'MenuImport' => '_Importer',
@@ -631,6 +632,24 @@ Ils peuvent être ajoutés dans l\'onglet Filtres des réglages de la collection
         'BugReportPlatform' => 'Système d\'exploitation',
         'BugReportMessage' => 'Message d\'erreur',
         'BugReportInformation' => 'Informations complémentaires',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 1;

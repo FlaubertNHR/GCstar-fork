@@ -113,6 +113,7 @@ search plugins) προορίζονται για <b>προσωπική χρήση
 #Menus
         'MenuFile' => '_Αρχείο',
             'MenuNewList' => '_Νέα συλλογή',
+            'MenuStats' => 'Statistics',
             'MenuHistory' => 'Αν_οιγμένα πρόσφατα',
             'MenuLend' => 'Ε_μφάνιση διανεισμένων στοιχείων', # Accepts model codes
             'MenuImport' => 'Ει_σαγωγή',	
@@ -632,6 +633,24 @@ http://le-spektre.org',
         'BugReportPlatform' => 'Λειτουργικό σύστημα',
         'BugReportMessage' => 'Μήνυμα σφάλματος',
         'BugReportInformation' => 'Πρόσθετες πληροφορίες',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 1;

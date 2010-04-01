@@ -113,6 +113,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
 #Menus
         'MenuFile' => 'Plik',
             'MenuNewList' => 'Nowy Zbiór',
+            'MenuStats' => 'Statistics',
             'MenuHistory' => 'Ostatnio używany Zbiór',
             'MenuLend' => 'Wyświetl wypożyczone', # Accepts model codes
             'MenuImport' => 'Import',	
@@ -630,6 +631,24 @@ Dodaj kilka w zakładce Filtry okienka ustawień Zbioru.',
         'BugReportPlatform' => 'System operacyjny',
         'BugReportMessage' => 'Treść zgłoszenia',
         'BugReportInformation' => 'Informacje dodatkowe',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 

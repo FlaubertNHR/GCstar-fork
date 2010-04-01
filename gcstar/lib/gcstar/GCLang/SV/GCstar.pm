@@ -110,6 +110,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
 #Menus
         'MenuFile' => '_Arkiv',
             'MenuNewList' => '_Ny Samling',
+            'MenuStats' => 'Statistics',
             'MenuHistory' => '_Tidigare Samlingar',
             'MenuLend' => 'Visa _Lånade Artiklar', # Accepts model codes
             'MenuImport' => '_Importera',	
@@ -628,6 +629,24 @@ Filter under samlingens inställningar.',
         'BugReportPlatform' => 'Operativsystem',
         'BugReportMessage' => 'Felmeddelande',
         'BugReportInformation' => 'Ytterligare information',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 1;

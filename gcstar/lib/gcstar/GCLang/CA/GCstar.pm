@@ -113,6 +113,7 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
 #Menus
         'MenuFile' => '_Fitxer',
             'MenuNewList' => '_Nova llista de pel·lícules',	
+            'MenuStats' => 'Statistics',
             'MenuHistory' => '_Fitxers oberts recentment',
             'MenuLend' => '_Mostra pel·lícules prestades', # Accepts model codes
             'MenuImport' => '_Importa',
@@ -632,6 +633,24 @@ Afegiu-ne alguns a la pestanya de filtres de la configuració de col·lecció.',
         'BugReportPlatform' => 'Sistema Operatiu',
         'BugReportMessage' => 'Missatge d\'error',
         'BugReportInformation' => 'Informació adicional',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 1;

@@ -112,6 +112,7 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
 #Menus
         'MenuFile' => '_Bestand',
             'MenuNewList' => '_Nieuwe collectie',
+            'MenuStats' => 'Statistics',
             'MenuHistory' => '_Recente collecties',
             'MenuLend' => 'Toon _Uitgeleende items', # Accepts model codes
             'MenuImport' => '_Importeer',	
@@ -629,6 +630,24 @@ Add some of them in the Filters tab of the collection settings.',
         'BugReportPlatform' => 'Besturingssysteem',
         'BugReportMessage' => 'Fout bericht',
         'BugReportInformation' => 'Extra informatie',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 1;

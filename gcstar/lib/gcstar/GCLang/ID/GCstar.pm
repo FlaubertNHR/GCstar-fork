@@ -113,6 +113,7 @@ may use the <b>button below item details</b>.',
 #Menus
         'MenuFile' => '_File',
             'MenuNewList' => '_Koleksi Baru',
+            'MenuStats' => 'Statistics',
             'MenuHistory' => '_Recent Collections',
             'MenuLend' => 'Tampilkan _Item yang dipinjam', # Accepts model codes
             'MenuImport' => '_Import',	
@@ -631,6 +632,24 @@ Add some of them in the Filters tab of the collection settings.',
         'BugReportPlatform' => 'Sistem operasi',
         'BugReportMessage' => 'Pesan error',
         'BugReportInformation' => 'Informasi tambahan',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 1;

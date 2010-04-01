@@ -112,6 +112,7 @@ Webseite, von der die Informationen stammen.',
 #Menus
 	'MenuFile' => '_Datei',
 		'MenuNewList' => '_Neue Liste',
+        'MenuStats' => 'Statistics',
 		'MenuHistory' => '_Letzte Sammlung',
 		'MenuLend' => '_Verliehenes anzeigen', # Accepts model codes
 		'MenuImport' => '_Importieren',	
@@ -644,6 +645,24 @@ Füge einige davon in der Filtersektion unter Einstellungen hinzu.',
         'BugReportPlatform' => 'Betriebssystem',
         'BugReportMessage' => 'Fehlermeldung',
         'BugReportInformation' => 'Zusätzliche Informationen',
+
+#Statistics
+        'StatsFieldToUse' => 'Field to use',
+        'StatsSortByNumber' => 'Sort by number of {lowercaseX}',
+        'StatsGenerate' => 'Generate',
+        'StatsKindOfGraph' => 'Kind of graphic',
+        'StatsBars' => 'Bars',
+        'StatsPie' => 'Pie',
+        'Stats3DPie' => '3D Pie',
+        'StatsArea' => 'Areas',
+        'StatsHistory' => 'History',
+        'StatsWidth' => 'Width',
+        'StatsHeight' => 'Height',
+        'StatsFontSize' => 'Font size',
+        'StatsDisplayNumber' => 'Show numbers',
+        'StatsSave' => 'Save statistics image to a file',
+        'StatsAccumulate' => 'Accumulate values',
+        'StatsShowAllDates' => 'Show all dates',
     );
 }
 1;
