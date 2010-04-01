@@ -210,9 +210,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideDirector})
             {
+                $origtext =~ s/^\s*//;
                 if ($origtext)
                 {
-                    $origtext =~ s/^\s*//;
                     $self->{curInfo}->{director} = $origtext;
                     $self->{insideDirector} = 0;
                 }
