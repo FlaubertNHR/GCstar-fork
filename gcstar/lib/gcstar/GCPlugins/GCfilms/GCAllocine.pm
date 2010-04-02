@@ -156,6 +156,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideActor} = 2;
             }
+            elsif (($tagname eq "br") && ($self->{insideSynopsis} == 2))
+            {
+                $self->{curInfo}->{synopsis} .= "\n";
+            }
 
         }
     }
@@ -203,9 +207,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $self->{insideActor} = 0;
         }
-        elsif (($tagname eq "p") && ($self->{insideRole}))
-        {
-            $self->{insideRole} = 0;
+        elsif ($tagname eq "p") {
+            if ($self->{insideRole})
+            {
+                $self->{insideRole} = 0;
+            }
+            elsif ($self->{insideSynopsis})
+            {
+                $self->{insideSynopsis} = 0;
+            }
         }
     }
 
@@ -279,7 +289,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext = ", " if $origtext =~ m/^,/;
                 $self->{curInfo}->{director} .= $origtext;
             }
-            elsif ( $origtext =~ /^R.alis. par/ )
+            elsif ( $origtext =~ /^R..?alis..? par/ )
             {
                 $self->{insideDirector} = 1;
             }
@@ -292,7 +302,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideOriginal} = 1;
             }
-            elsif ( $origtext =~ m/^[\s\n]*Dur.e[\s\n]*:[\s\n]*(.*)Ann/ )
+            elsif ( $origtext =~ m/^[\s\n]*Dur..?e[\s\n]*:[\s\n]*(.*)Ann/ )
             {          
                 $self->{insideGenre} = 0; 
                 $self->{curInfo}->{time} = $1;
@@ -314,14 +324,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{country} .= $origtext;
                 }
             }
-            elsif ( $origtext =~ /^Long-m.trage/ )
+            elsif ( $origtext =~ /^Long-m..?trage/ )
             {
                 $self->{insideCountry} = 1;
             }
             elsif ($self->{insideSynopsis} eq 2)
             {
-                $self->{curInfo}->{synopsis} = $origtext;
-                $self->{insideSynopsis} = 0;
+                $self->{curInfo}->{synopsis} .= $origtext;
             }
             elsif (($origtext =~ /^Synopsis ./) && !($self->{curInfo}->{synopsis}))
             {
@@ -349,11 +358,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 my $role = "";
                 # Roles from casting page              
-                if ($origtext =~ m/R.le : (.*)/)
+                if ($origtext =~ m/R..?le : (.*)/)
                 {
                     $role = $1;
                 }
-                elsif ($origtext =~ m/R.le/)
+                elsif ($origtext =~ m/R..?le/)
                 {
                     # Unknown / empty role
                     $role = "";
@@ -469,7 +478,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     
     sub getCharset
     {
-        return "ISO-8859-1";
+        return "UTF-8";
     }
 }
 
