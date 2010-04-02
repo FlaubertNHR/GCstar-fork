@@ -372,6 +372,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return 'EN';
     }
 
+    sub isPreferred
+    {
+        return 1;
+    }
 }
 
 1;

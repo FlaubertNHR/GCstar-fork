@@ -359,6 +359,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return 'Edition';
     }
 
+    sub isPreferred
+    {
+        return 1;
+    }
+
 }
 
 1;

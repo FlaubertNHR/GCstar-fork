@@ -470,6 +470,10 @@ use GCPlugins::GCgames::GCgamesCommon;
     
         return "ISO-8859-1";
     }
+    sub isPreferred
+    {
+        return 1;
+    }
 }
 
 1;
