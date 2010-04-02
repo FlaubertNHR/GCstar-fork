@@ -1,25 +1,50 @@
-	- Some plugins are now preferred by gcstar, these are for sites with high quality
-      data and with fully operational plugins. These sites are now shown first in the
-	  plugins list, and are marked by a star.
-	- New right click context menu on file chooser control, with the option of choosing
-	  a folder instead of a file. Useful for dvd rips stored in folders, where the folder
-      path needs to be passed to an external program.
-	- Right click context menu works as expected when multiple items are selected
-	- The collection may be saved without cliking on another item.
-	- Language strings are now collection dependant. This results in a nicer user experience,
-	  replacing strings like "New item" with "New movie", "New game", etc. (Language translations
-	  need to be updated to take advantage of this feature).
-	- When closing an collection without a filename, you know have the option to save, cancel
-	  or discard the changes.
-	- CSV Import plugin now has the option to pull information from websites during import
+1.6.0
+	* New features
+		- Generation of statistics:
+			New item in 'File' menu to create pictures based on number of items
+			having the same value for a given field (e.g. you can see how many
+			video games you have for each genre).
+			Options to select the type of graphic (bars, area, pie).
+			Histories can be created showing the evolution of the collection.
+	* New translations
+		- Chinese (Traditional) translation added thanks to 林雪凡.
+	* Default collections changes
+		- New default collections:
+			Smart cards (by jimjim92).
+	* User interface changes
+		- Language strings are now collection dependant. This results in a
+		  nicer user experience, replacing strings like "New item" with
+		  "New movie", "New game", etc.
+		- New right click context menu on file chooser control, with the option
+		  of choosing a folder instead of a file. Useful for dvd rips stored in
+		  folders, where the folder path needs to be passed to an external
+		  program.
+		- Right click context menu works as expected when multiple items are selected
+		- The collection may be saved without cliking on another item.
+		- When closing an collection without a filename, you know have the
+		  option to save, cancel or discard the changes.
+	* Export/Import/Fetch/Extract changes
+		- New plugin to export in Palm PDB format.
+		- Some plugins are now preferred by gcstar, these are for sites with
+		  high quality data and with fully operational plugins. These sites are
+		  now shown first in the plugins list, and are marked by a star.
+		- CSV Import plugin now has the option to pull information from
+		  websites during import.
+		- DVDFr plugin (Movies - FR) now supports searching by EAN. That means
+		  it can directly be used with a barcode scanner.
+		- Importing from Tellico handles ISBN and rank for book collections and
+		  developers for game collections (patch from DanielS).
+	* New plugins to fetch information from websites:
+		- Movies:
+			Amazon UK (EN) and DVDEmpire (EN) provided by dingsi.
+			CartelesPeliculas (ES) provided by DoVerMan.
+	* Bugs fixed
+		- Bug fixed preventing opening of collections with custom fields in
+		  some circumstances.
+		- Tonight window works as expected after changing collections.
+		- Menus were not updated on Windows systems.
+		- Bug fixed in some website plugins:
 	  
-1.5.1
-     * Bugs fixed
-         - Tonight window works as expected after changing collections
-         - Fixes for Amazon film plugins
-         - Fixes for bedetheque plugin
-         - Musicbrainz plugin has more robust support for drag-and-dropped urls
-         - Bug fixed preventing opening of collections with custom fields in some circumstances
 1.5.0
 
 	* User interface changes
