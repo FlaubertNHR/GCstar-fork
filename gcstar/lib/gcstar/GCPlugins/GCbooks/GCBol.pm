@@ -41,87 +41,143 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-
-            if (($tagname eq 'a') && ($attr->{class} eq 'titoloscheda'))
+        	if ($tagname eq 'td')
             {
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.bol.it" . $attr->{href};
-                $self->{isTitle} = 1 ;
+            	if($self->{bookStep} == 0)
+            	{
+            		$self->{bookStep} = 1 ;	
+            	}
             }
-            elsif (($tagname eq 'a') && ($attr->{class} eq 'autorescheda'))
+            elsif ($tagname eq 'img')
             {
-                $self->{isAuthor} = 1 ;
+            	if($self->{bookStep} == 1)
+            	{
+            		$self->{bookStep} = 2;	
+            	}
             }
-            elsif (($tagname eq 'div') && ($attr->{id} eq 'contentschedadati'))
+            elsif ($tagname eq 'a')
             {
-                $self->{isAnalyse} = 1 ;
+            	if($self->{bookStep}==2)
+            	{
+            		$self->{url} = "http://www.bol.it" . $attr->{href};
+                	$self->{bookStep} = 3 ;
+                	$self->{isTitle} = 1 ;
+            	}
+            	elsif($self->{bookStep}==3)
+            	{
+                	$self->{bookStep} = 4 ;
+                	$self->{isAuthor} = 1 ;
+            	}
+            }
+            elsif ($tagname eq 'br')
+            {
+            	if($self->{bookStep}==4)
+            	{
+                	$self->{isBook} = 1;
+            		$self->{itemIdx}++;
+                	$self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
+                	$self->{itemsList}[$self->{itemIdx}]->{title} = $self->{title};
+                	$self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{author};
+                
+                	$self->{isAnalyse} = 1 ;
+                	$self->{bookStep} = 0 ;
+            	}
+            }
+            elsif (
+            		(($tagname ne 'h4') || ( ($tagname eq 'h4') && ($self->{bookStep} != 2) )) &&
+            	    (($tagname ne 'p') || ( ($tagname eq 'h4') && ($self->{bookStep} != 3) ))
+            	  )
+            {	
+            	$self->{isTitle} = 0;
+        		$self->{isAuthor} = 0;
+        		$self->{isAnalyse} = 0;
+        		$self->{isDescription} = 0;
+        		$self->{isTranslator} = 0;
+        		$self->{isCover} = 0;
+        		$self->{isGenre} = 0;
+        		$self->{isFormat} = 0;
+        		$self->{isPage} = 0;
+        		$self->{isLanguage} = 0;
+        		$self->{isPublisher} = 0;
+        		$self->{isPublication} = 0;
+        		$self->{isISBN} = 0;
+        
+       	 		$self->{isBook} = 0;
+        		$self->{bookStep} = 0;
             }
         }
         else
         {
-            if (($tagname eq 'input') && ( $attr->{name} eq 'mailTitolo'))
-            {
-                $self->{curInfo}->{title} = $attr->{value};
-            }
-            elsif (($tagname eq 'input') && ( $attr->{name} eq 'mailEAN'))
-            {
-                $self->{curInfo}->{isbn} = $attr->{value};
-            }
-            elsif (($tagname eq 'input') && ( $attr->{name} eq 'mailEdizione'))
-            {
-                $self->{curInfo}->{edition} = $attr->{value};
-            }
-            elsif (($tagname eq 'input') && ( $attr->{name} eq 'mailFormato'))
-            {
-                $self->{curInfo}->{format} = $attr->{value};
-            }
-            elsif (($tagname eq 'input') && ( $attr->{name} eq 'mailAnnoPubbl'))
-            {
-                $self->{curInfo}->{publication} = $attr->{value};
-            }
-            elsif (($tagname eq 'input') && ( $attr->{name} eq 'mailLinguaPubbl'))
-            {
-                $self->{curInfo}->{language} = $attr->{value};
-            }
-            elsif (($tagname eq 'input') && ( $attr->{name} eq 'mailAutore'))
-            {
-                $self->{curInfo}->{authors} = $attr->{value};
-                $self->{curInfo}->{authors} =~ s|, |,|gi;
-            }
-            elsif (($tagname eq 'input') && ( $attr->{name} eq 'mailEditore'))
-            {
-                $self->{curInfo}->{publisher} = $attr->{value};
-            }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|/libri/autore\?tipoContrib=TR|i))
-            {
-                $self->{isTranslator} = 1 ;
-            }
-            elsif (($tagname eq 'h1') && ($attr->{class} eq 'schedah1'))
-            {
-                $self->{isCover} = 1 ;
-            }
-            elsif (($tagname eq 'img') && ($self->{isCover}) && ($self->{curInfo}->{cover} eq ''))
+        	if (($tagname eq 'img') && ($attr->{class} eq 'cover'))
             {
                 $self->{curInfo}->{cover} = "http://www.bol.it" . $attr->{src};
-                $self->{curInfo}->{cover} =~ s|\n||gi;
-                $self->{curInfo}->{cover} =~ s|\r||gi;
-                $self->{isCover} = 0 ;
+                $self->{bookStep} = 1;
             }
-            elsif (($tagname eq 'a') && ($attr->{name} eq 'ANNOTATION'))
+            elsif (($tagname eq 'h2') && ($self->{bookStep} == 1))
             {
-                $self->{isDescription} = 1 ;
+                $self->{curInfo}->{title} = "http://www.bol.it" . $attr->{src};
+                $self->{isTitle} = 1;
+                $self->{bookStep} = 2;
             }
-            elsif (($tagname eq 'font') && ($self->{isDescription}))
+            elsif ($self->{bookStep} == 2)
             {
-                $self->{isDescription} = 2 ;
+            	if (($tagname eq 'a') && ($self->{areAuthors} == 0))
+            	{
+            		$self->{isAuthor} = 1;
+            		$self->{areAuthors} = 1;
+            	}
+            	if ($self->{areAuthors} == 1)
+            	{
+            		if ($tagname eq 'a')
+            		{
+            			$self->{isAuthor} = 1;
+            		}
+            		else
+            		{
+            			$self->{bookStep} = 3;
+            			$self->{areAuthors} = 0;
+            		}
+            	}
             }
-            elsif (($tagname eq 'a') && ($attr->{name} eq 'addinfo'))
+            elsif ($self->{bookStep} == 4)
             {
-                $self->{isGenre} = 1 ;
+            	if (($tagname eq 'a') && ($self->{areGenres} == 0))
+            	{
+            		$self->{isGenre} = 1;
+            		$self->{areGenres} = 1;
+            	}
+            	if ($self->{areGenres} == 1)
+            	{
+            		if ($tagname eq 'a')
+            		{
+            			$self->{isGenre} = 1;
+            		}
+            		else
+            		{
+            			$self->{bookStep} = 5;
+            			$self->{areGenres} = 0;
+            		}
+            	}
             }
-            elsif (($tagname eq 'script') && ($self->{isGenre}))
+            elsif ($self->{bookStep} == 6)
             {
-                $self->{isGenre} = 2 ;
+            	if (($tagname eq 'a') && ($self->{areTranslators} == 0))
+            	{
+            		$self->{isTranslator} = 1;
+            		$self->{areTranslators} = 1;
+            	}
+            	if ($self->{areTranslators} == 1)
+            	{
+            		if ($tagname eq 'a')
+            		{
+            			$self->{isTranslator} = 1;
+            		}
+            		else
+            		{
+            			$self->{bookStep} = 6;
+            			$self->{areTranslators} = 0;
+            		}
+            	}
             }
         }
     }
@@ -141,14 +197,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($self->{isTitle})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isTitle} = 0 ;
+                $self->{title} = $origtext;
+                $self->{isTitle} = 0;
             }
             elsif ($self->{isAuthor})
             {
-
-                $self->{itemsList}[$self->{itemIdx}]->{authors} = $origtext;
-                $self->{isAuthor} = 0 ;
+                $self->{author} = $origtext;
+                $self->{isAuthor} = 0;
             }
             elsif ($self->{isAnalyse})
             {
@@ -182,58 +237,121 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $origtext =~ s/^\s+//;
             # Enleve les blancs en fin de chaine
             $origtext =~ s/\s+$//g;
-            if ($self->{isDescription} eq 2)
+            
+            if ($origtext eq 'I contenuti')
             {
-                $self->{curInfo}->{description} = $origtext;
-                $self->{isDescription} = 0 ;
+            	$self->{isDescription} = 1;
             }
-            elsif ($self->{isTranslator})
+            elsif ($origtext eq 'Formato:')
             {
-                $self->{curInfo}->{translator} = $origtext;
-                $self->{isTranslator} = 0 ;
+            	$self->{isFormat} = 1; 
             }
-            elsif ($self->{isGenre} eq 2 )
+            elsif (substr($origtext,0,7) eq 'Pagine:')
             {
-                my $found = index($origtext,"if(sottogenere[k][numero].c==\"");
-                if ( $found >= 0 )
-                {
-                   $origtext = substr($origtext, $found +length('if(sottogenere[k][numero].c=="'),length($origtext)- $found -length('if(sottogenere[k][numero].c=="'));
-                   $origtext = substr($origtext, 0, index($origtext,"\""));
-
-                   my $html = $self->loadPage($self->{curInfo}->{$self->{urlField}}, 0, 1);
-                   my $found = index($html,"\"$origtext");
-                   if ( $found >= 0 )
-                   {
-                      $html = substr($html, 0, $found);
-
-                      my $found = index($html,"<img src=\"");
-                      if ( $found >= 0 )
-                      {
-                         $html = substr($html, $found +length('<img src="'),length($html)- $found -length('<img src="'));
-
-                         $html = reverse($html);
-                         my @array = split(/"/,$html);
-
-                         $self->{curInfo}->{genre} = reverse($array[1]);
-                         $self->{isGenre} = 0 ;
-
-                      }
-                   }
-                }
+            	$self->{isPage} = 1;
             }
-            elsif (($origtext =~ m/EAN:/i) && ($origtext =~ m/\|/i))
+            elsif ($origtext eq 'Lingua:')
             {
-                my @array = split(/\|/,$origtext);
-
-                # Enleve les blancs en debut de chaine
-                $array[1] =~ s/^\s+//;
-                # Enleve les blancs en fin de chaine
-                $array[1] =~ s/\s+$//g;
-
-                if ($array[1] ne '0' )
-                {
-                   $self->{curInfo}->{pages} = $array[1];
-                }
+            	$self->{isLanguage} = 1;
+            }
+            elsif ($origtext eq 'Editore:')
+            {
+            	$self->{isPublisher} = 1;
+            }
+            elsif ($origtext eq 'Anno di pubblicazione')
+            {
+            	$self->{isPublication} = 1;
+            }
+            elsif ($origtext eq 'Codice EAN:')
+            {
+            	$self->{isISBN} = 1;
+            }
+            elsif (($origtext eq 'Traduttore:') || ($origtext eq 'Traduttori:'))
+            {
+            	$self->{bookStep} = 6;
+            }
+            elsif ($origtext eq 'Generi:')
+            {
+            	$self->{bookStep} = 4;
+            }
+            elsif ($origtext ne '')
+            {
+            	if ($self->{isTitle})
+            	{
+            		$self->{curInfo}->{title} = $origtext;
+                	$self->{isTitle} = 0 ;
+            	}
+            	elsif ($self->{isAuthor})
+            	{
+            		if ($self->{curInfo}->{authors} eq '')
+                	{
+                   		$self->{curInfo}->{authors} = $origtext;
+                	}
+                	else
+                	{
+                   		$self->{curInfo}->{authors} .= ", " . $origtext;
+                	}
+                	$self->{isAuthor} = 0 ;
+            	}
+            	elsif ($self->{isDescription})
+            	{
+            		$self->{curInfo}->{description} = $origtext;
+                	$self->{isDescription} = 0 ;
+            	}
+            	elsif ($self->{isFormat})
+            	{
+            		$self->{curInfo}->{format} = $origtext;
+            		$self->{isFormat} = 0;
+            	}
+            	elsif ($self->{isPage})
+            	{
+            		$self->{curInfo}->{pages} = $origtext;
+            		$self->{isPage} = 0;
+            	}
+            	elsif ($self->{isLanguage})
+            	{
+            		$self->{curInfo}->{language} = $origtext;
+            		$self->{isLanguage} = 0;
+            	}
+            	elsif ($self->{isPublisher})
+            	{
+            		$self->{curInfo}->{publisher} = $origtext;
+            		$self->{isPublisher} = 0;
+            	}
+            	elsif ($self->{isPublication})
+            	{
+            		$self->{curInfo}->{publication} = $origtext;
+            		$self->{isPublication} = 0;
+            	}
+            	elsif ($self->{isISBN})
+            	{
+            		$self->{curInfo}->{isbn} = $origtext;
+            		$self->{isISBN} = 0;
+            	}
+            	elsif ($self->{isGenre})
+            	{
+            		if ($self->{curInfo}->{genre} eq '')
+                	{
+                   		$self->{curInfo}->{genre} = $origtext;
+                	}
+                	else
+                	{
+                   		$self->{curInfo}->{genre} .= ", " . $origtext;
+                	}
+                	$self->{isGenre} = 0 ;
+            	}
+            	elsif ($self->{isTranslator})
+            	{
+            		if ($self->{curInfo}->{translator} eq '')
+                	{
+                   		$self->{curInfo}->{translator} = $origtext;
+                	}
+                	else
+                	{
+                   		$self->{curInfo}->{translator} .= ", " . $origtext;
+                	}
+                	$self->{isTranslator} = 0 ;
+            	}
             }
         }
     } 
@@ -261,6 +379,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isTranslator} = 0;
         $self->{isCover} = 0;
         $self->{isGenre} = 0;
+        $self->{isFormat} = 0;
+        $self->{isPage} = 0;
+        $self->{isLanguage} = 0;
+        $self->{isPublisher} = 0;
+        $self->{isPublication} = 0;
+        $self->{isISBN} = 0;
+        $self->{areAuthors} = 0;
+        $self->{areGenres} = 0;
+        $self->{areTranslators} = 0;
+        
+        $self->{isBook} = 0;
+        $self->{bookStep} = 0;
+        $self->{title} = 0;
+        $self->{author} = 0;
 
         return $self;
     }
@@ -283,10 +415,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
             $html =~ s|<u>||gi;
             $html =~ s|<li>|\n* |gi;
-            $html =~ s|<br>|\n|gi;
-            $html =~ s|<br />|\n|gi;
-            $html =~ s|<b>||gi;
-            $html =~ s|</b>||gi;
+            #$html =~ s|<br>|\n|gi;
+            #$html =~ s|<br />|\n|gi;
+            #$html =~ s|<b>||gi;
+            #$html =~ s|</b>||gi;
             $html =~ s|<i>||gi;
             $html =~ s|</i>||gi;
             $html =~ s|<p>|\n|gi;
@@ -294,7 +426,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $html =~ s|\x{92}|'|g;
             $html =~ s|&#146;|'|gi;
             $html =~ s|&#149;|*|gi;
-
         }
         
         return $html;
@@ -303,15 +434,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
-	
+		
         if ($self->{searchField} eq 'isbn')
         {
-           return ('http://www.bol.it/libri/ricerca', ["crc" => "100", "tpric" => "40", "titolo" => "$word", "tpr" => "40"] );
+           return ('http://www.bol.it/libri/ricerca', ["crc" => "100", "crcselect" => "100", "g" => "$word", "tpr" => "10"] );
         }
         else
         {
            $word =~ s/\+/ /g;
-           return ('http://www.bol.it/libri/ricerca', ["crc" => "100", "tpric" => "20", "titolo" => "$word", "tpr" => "20"] );
+           return ('http://www.bol.it/libri/ricerca', ["crc" => "100", "crcselect" => "100", "g" => "$word", "tpr" => "10"] );
         }
 
     }
@@ -347,7 +478,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getSearchFieldsArray
     {
-        return ['ISBN', 'title'];
+        return ['isbn', 'title'];
     }
 }
 
