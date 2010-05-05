@@ -36,74 +36,70 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
         $self->{inside}->{$tagname}++;
-
+		
         if ($self->{parsingList})
         {
-
-            if (($tagname eq 'td') && ($attr->{class} eq 'lbarrasup'))
+            if ($tagname eq 'td')
             {
-                $self->{isBook} = 1 ;
+            	if($self->{bookStep} == 0)
+            	{
+            		$self->{bookStep} = 1 ;	
+            	}
             }
-            elsif ($tagname eq 'script')
+            elsif ($tagname eq 'img')
             {
-                $self->{isBook} = 0 ;
+            	if($self->{bookStep} == 1)
+            	{
+            		$self->{bookStep} = 2;	
+            	}
             }
-            elsif (($tagname eq 'img') && ($self->{isBook}) && (index($attr->{src},".gif") == -1))
+            elsif ($tagname eq 'a')
             {
-                $self->{itemIdx}++;
-                $self->{isUrl} = 1 ;
+            	if($self->{bookStep}==2)
+            	{
+            		$self->{url} = $attr->{href} ;
+                	$self->{bookStep} = 3 ;
+                	$self->{isTitle} = 1 ;
+            	}
             }
-            elsif (($tagname eq 'a') && ($self->{isBook}) && ($self->{isUrl}))
+            elsif (($tagname eq 'br') && ($self->{bookStep}==3))
             {
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                $self->{isUrl} = 0 ;
-            }
-            elsif (($tagname eq 'br') && ($self->{isBook}))
-            {
+                $self->{bookStep} = 4 ;
                 $self->{isAuthor} = 1 ;
             }
-            elsif (($tagname eq 'i') && ($self->{isBook}))
+            elsif (($tagname eq 'i') && ($self->{bookStep}==4))
             {
-                $self->{isPublisher} = 1 ;
+            	$self->{isBook} = 1;
+            	$self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{title};
+                
+                if ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '' )
+                {
+                   my @fields = split /,/, $self->{authorAndYear};
+                   $self->{itemsList}[$self->{itemIdx}]->{authors} = $fields[0];
+                }
+                $self->{isPublisher} = 1;
+            }
+            elsif ($tagname ne 'b')
+            {	
+            	$self->{bookStep} = 0;
+            	$self->{url} = '';
+            	$self->{isBook} = 0;
+                $self->{isUrl} = 0;
+                $self->{isTitle} = 0;
+                $self->{isAuthor} = 0;
+                $self->{isPublisher} = 0;
+                $self->{isPage} = 0;
+                $self->{isSerie} = 0;
+                $self->{isTranslator} = 0;
+                $self->{isDescription} = 0;
             }
         }
         else
-        {
-            if ($self->{isTitle} eq 1)
-            {
-                $self->{isTitle} = 2 ;
-            }
-            elsif ($self->{isPage} eq 1)
-            {
-                $self->{isPage} = 2 ;
-            }
-            elsif ($self->{isTranslator} eq 1)
-            {
-                $self->{isTranslator} = 2 ;
-            }
-            elsif (($tagname eq 'a') && ( index($attr->{href},"libri.html") >= 0))
-            {
-                $self->{isAuthor} = 1 ;
-            }
-            elsif (($tagname eq 'td') && ($attr->{class} eq 'tej'))
-            {
-                $self->{isAnalyse} = 1 ;
-            }
-            elsif (($tagname eq 'td') && ($attr->{align} eq 'left') && ($attr->{valign} eq 'top'))
-            {
-                $self->{isAnalyse} = 1 ;
-            }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m/ExactPublisher/i))
-            {
-                $self->{isPublisher} = 1 ;
-            }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m/EXACTSERIES/i))
-            {
-                $self->{isSerie} = 1 ;
-            }
-            elsif (($tagname eq 'input') && ( $attr->{name} eq 'isbn') && ($self->{curInfo}->{isbn} eq ''))
+        {   
+        	if (($tagname eq 'input') && ( $attr->{name} eq 'isbn') && ($self->{curInfo}->{isbn} eq ''))
             {
                 $self->{curInfo}->{isbn} = $attr->{value} ;
             }
@@ -111,9 +107,25 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{curInfo}->{cover} = $attr->{src};
             }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'tcorpotesto'))
+            elsif ($self->{bookStep} == 1)
             {
-                $self->{isDescription} = 1 ;
+            	if (($tagname eq 'a') && ($self->{areAuthors} == 0))
+            	{
+            		$self->{isAuthor} = 1;
+            		$self->{areAuthors} = 1;
+            	}
+            	if ($self->{areAuthors} == 1)
+            	{
+            		if ($tagname eq 'a')
+            		{
+            			$self->{isAuthor} = 1;
+            		}
+            		else
+            		{
+            			$self->{bookStep} = 2;
+            			$self->{areAuthors} = 0;
+            		}
+            	}
             }
         }
     }
@@ -128,28 +140,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub text
     {
         my ($self, $origtext) = @_;
-
         if ($self->{parsingList})
         {
             if ($self->{isTitle})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                $self->{title} = $origtext;
                 $self->{isTitle} = 0 ;
             }
             elsif ($self->{isAuthor})
             {
-
-                if ($self->{itemsList}[$self->{itemIdx}]->{title} eq '' )
-                {
-                   $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                }
-                elsif ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '' )
-                {
-                   $self->{itemsList}[$self->{itemIdx}]->{authors} = $origtext;
-                   $self->{itemsList}[$self->{itemIdx}]->{authors} =~ s|,||gi;
-                   $self->{itemsList}[$self->{itemIdx}]->{authors} =~ s|;|, |gi;
-                }
-
+				$self->{authorAndYear} = $origtext;
                 $self->{isAuthor} = 0 ;
             }
             elsif ($self->{isPublisher})
@@ -160,78 +160,100 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
        	else
         {
-            # Enleve les blancs en debut de chaine
+        	# Enleve les blancs en debut de chaine
             $origtext =~ s/^\s+//;
             # Enleve les blancs en fin de chaine
             $origtext =~ s/\s+$//g;
-            if ($self->{isTitle} eq 2)
+            if ($origtext eq 'Titolo')
             {
-                $self->{curInfo}->{title} = $origtext;
-                $self->{isTitle} = 0 ;
+            	$self->{isTitle} = 1;
             }
-            elsif ($self->{isAuthor})
+            elsif ($origtext eq 'Autore')
             {
-                if ($self->{curInfo}->{authors} eq '')
-                {
-                   $self->{curInfo}->{authors} = $origtext;
-                }
-                else
-                {
-                   $self->{curInfo}->{authors} .= ", " . $origtext;
-                }
-                $self->{isAuthor} = 0 ;
+            	$self->{bookStep} = 1;
             }
-            elsif ($self->{isAnalyse})
+            elsif ($origtext eq 'Dati')
             {
-                $self->{isTitle} = 1 if ($origtext =~ m/Titolo/i);
-                $self->{isPage} = 1 if ($origtext =~ m/Dati/i);
-                $self->{isTranslator} = 1 if ($origtext =~ m/Traduttore/i);
+            	$self->{isPage} = 1;
+            }
+            elsif ($origtext eq 'Editore')
+            {
+            	$self->{isPublisher} = 1;
+            }
+            elsif ($origtext eq 'Traduttore')
+            {
+            	$self->{isTranslator} = 1;
+            }
+            elsif ($origtext eq '(collana')
+            {
+            	$self->{isSerie} = 1;
+            }
+            elsif ($origtext eq 'Descrizione')
+            {
+            	$self->{isDescription} = 1;
+            }
+            else
+            {
+            	if ($self->{isTitle})
+            	{
+            		$self->{curInfo}->{title} = $origtext;
+                	$self->{isTitle} = 0;
+            	}
+            	elsif ($self->{isAuthor})
+            	{
+                	if ($self->{curInfo}->{authors} eq '')
+                	{
+                   		$self->{curInfo}->{authors} = $origtext;
+                	}
+                	else
+                	{
+                   		$self->{curInfo}->{authors} .= ", " . $origtext;
+                	}
+                	$self->{isAuthor} = 0 ;
+            	}
+            	elsif ($self->{isPage})
+            	{
+                	my @array = split(/,/,$origtext);
 
-                $self->{isAnalyse} = 0 ;
-            }
-            elsif ($self->{isPublisher})
-            {
-                $self->{curInfo}->{publisher} = $origtext;
-                $self->{isPublisher} = 0 ;
-            }
-            elsif (($self->{isPage} eq 2))
-            {
-                my @array = split(/,/,$origtext);
+                	$self->{curInfo}->{publication} = $array[0];
+                	$self->{curInfo}->{pages} = $array[1];
+                	# Enleve les blancs en debut de chaine
+                	$self->{curInfo}->{pages} =~ s/^\s+//;
+                	$self->{curInfo}->{pages} =~ s/p.//;
+                	if ($array[3] ne '')
+                	{
+                   		$self->{curInfo}->{format} = $array[2] . "," .$array[3];
+                	}
+                	else
+                	{
+                   		$self->{curInfo}->{format} = $array[2];
+                	}
+                	# Enleve les blancs en debut de chaine
+                	$self->{curInfo}->{format} =~ s/^\s+//;
 
-                $self->{curInfo}->{publication} = $array[0];
-                $self->{curInfo}->{pages} = $array[1];
-                # Enleve les blancs en debut de chaine
-                $self->{curInfo}->{pages} =~ s/^\s+//;
-                $self->{curInfo}->{pages} =~ s/p.//;
-                if ($array[3] ne '')
-                {
-                   $self->{curInfo}->{format} = $array[2] . "," .$array[3];
-                }
-                else
-                {
-                   $self->{curInfo}->{format} = $array[2];
-                }
-                # Enleve les blancs en debut de chaine
-                $self->{curInfo}->{format} =~ s/^\s+//;
-
-                $self->{isPage} = 0 ;
+                	$self->{isPage} = 0 ;
+            	}
+            	elsif ($self->{isPublisher})
+            	{
+                	$self->{curInfo}->{publisher} = $origtext;
+                	$self->{isPublisher} = 0 ;
+            	}
+            	elsif ($self->{isTranslator})
+            	{
+                	$self->{curInfo}->{translator} = $origtext;
+                	$self->{isTranslator} = 0 ;
+            	}
+            	elsif ($self->{isDescription})
+            	{
+                	$self->{curInfo}->{description} .= $origtext;
+                	$self->{isDescription} = 0 ;
+            	}
+            	elsif ($self->{isSerie})
+            	{
+                	$self->{curInfo}->{serie} = $origtext;
+                	$self->{isSerie} = 0 ;
+            	}
             }
-            elsif ($self->{isTranslator} eq 2)
-            {
-                $self->{curInfo}->{translator} = $origtext;
-                $self->{isTranslator} = 0 ;
-            }
-            elsif ($self->{isDescription})
-            {
-                $self->{curInfo}->{description} .= $origtext;
-                $self->{isDescription} = 0 ;
-            }
-            elsif ($self->{isSerie})
-            {
-                $self->{curInfo}->{serie} = $origtext;
-                $self->{isSerie} = 0 ;
-            }
-
         }
     } 
 
@@ -259,6 +281,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isSerie} = 0;
         $self->{isTranslator} = 0;
         $self->{isDescription} = 0;
+        $self->{areAuthors} = 0;
+        
+        $self->{bookStep} = 0;
+        $self->{url} = '';
+        $self->{authorAndYear} = '';
+        $self->{title} = '';
+        
 
         return $self;
     }
@@ -306,14 +335,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
-	
-        return "http://www.internetbookshop.it/ser/serpge.asp?type=keyword&x=". $word;
+		
+		return "http://www.internetbookshop.it/ser/serpge.asp?type=keyword&x=".$word;
     }
     
     sub getItemUrl
     {
 		my ($self, $url) = @_;
-		
         return $url if $url;
         return 'http://www.internetbookshop.it/';
     }
