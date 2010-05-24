@@ -62,6 +62,9 @@
         Unlockables => 'Unlockables',
         Unlockable => 'Unlockable',
         Howto => 'How to unlock',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'General',
         Details => 'Details',

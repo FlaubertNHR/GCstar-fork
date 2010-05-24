@@ -64,6 +64,9 @@
         Unlockables => 'Megoldások',
         Unlockable => 'Cél',
         Howto => 'Megoldás módja',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'Általános',
         Details => 'Összetevők',

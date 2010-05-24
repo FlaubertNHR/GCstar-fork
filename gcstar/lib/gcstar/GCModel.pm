@@ -92,6 +92,7 @@ our $linkNameSeparator = '##';
         $self->loadPreferences;
         #$self->checkMaster;
         $self->addDefaultFields;
+        $self->addDefaultValues;
         $self->{searchFields} = 0;
         $self->checkLending;
         $self->checkTags;
@@ -514,6 +515,21 @@ our $linkNameSeparator = '##';
                     imported => 'false'
                 };
         }
+    }
+
+    sub addDefaultValues
+    {
+        my $self = shift;
+        
+        # Add file size units if needed
+        my @array;
+        my $val = 0;
+        foreach (@{$self->{parent}->{lang}->{PropertiesFileSizeSymbols}})
+        {
+            push @array, 
+                {displayed => $_, content => $val++};
+        }
+        $self->{collection}->{options}->{values}->{filesizeunits}->{value} = \@array;
     }
 
     sub removeAddedFields

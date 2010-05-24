@@ -11,6 +11,8 @@
 	* Default collections changes
 		- New default collections:
 			Smart cards (by jimjim92).
+		- Video games collection:
+			New fields: Exclusive, Size and Display resolutions.
 	* User interface changes
 		- Language strings are now collection dependant. This results in a
 		  nicer user experience, replacing strings like "New item" with
@@ -44,6 +46,8 @@
 		- Tonight window works as expected after changing collections.
 		- Menus were not updated on Windows systems.
 		- Bug fixed in some website plugins:
+
+-------------------------------------------------------------------
 	  
 1.5.0
 

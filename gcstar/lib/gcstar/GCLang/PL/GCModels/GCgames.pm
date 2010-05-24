@@ -67,6 +67,9 @@
         Unlockables => 'Da się odblokować...',
         Unlockable => 'Do odblokowania',
         Howto => 'Jak to zrobić',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'Ogólne',
         Details => 'Szczegóły',

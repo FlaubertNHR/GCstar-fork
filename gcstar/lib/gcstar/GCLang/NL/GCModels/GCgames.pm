@@ -64,6 +64,9 @@
         Unlockables => 'ontgrendelbare',
         Unlockable => 'ontgrendelbaar',
         Howto => 'Hoe te ontgrendelen',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'Algemeen',
         Details => 'Details',

@@ -64,6 +64,9 @@
         Unlockables => 'Lösungen',
         Unlockable => 'Ziel',
         Howto => 'Lösungsweg',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'Allgemein',
         Details => 'Details',

@@ -63,6 +63,9 @@
         Unlockables => 'Tidak dapat di buka',
         Unlockable => 'Tidak dapat di buka',
         Howto => 'Bagaimana cara membuka',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'General',
         Details => 'Detail',

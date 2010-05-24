@@ -64,6 +64,9 @@
         Unlockables => 'Μπορούν να ξεκλειδωθουν',
         Unlockable => 'Μπορεί να ξεκλειδωθεί',
         Howto => 'Τρόπος ξεκλειδώματος',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'Γενικά',
         Details => 'Λεπτομέρειες',

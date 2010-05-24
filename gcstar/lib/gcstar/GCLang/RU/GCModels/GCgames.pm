@@ -62,6 +62,9 @@
         Unlockables => 'Бонусы',
         Unlockable => 'Бонусы',
         Howto => 'Как разблокировать',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'Общее',
         Details => 'Детали',

@@ -64,6 +64,9 @@
         Unlockables => 'Non bloqueables',
         Unlockable => 'Non bloqueable',
         Howto => 'Como desbloquear',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'Xeral',
         Details => 'Detalles',

@@ -71,6 +71,9 @@
         Unlockables => 'Non bloccabili',
         Unlockable => 'Bloccabile',
         Howto => 'Come sbloccare',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'Generale',
         Details => 'Dettagli',

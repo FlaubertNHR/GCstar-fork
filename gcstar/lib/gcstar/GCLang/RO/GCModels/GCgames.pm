@@ -62,6 +62,9 @@
         Unlockables => 'Deblocări',
         Unlockable => 'Nu poate fi deblocat',
         Howto => 'Cum se deblochează',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'General',
         Details => 'Detalii',

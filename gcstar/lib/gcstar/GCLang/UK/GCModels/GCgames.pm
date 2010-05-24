@@ -63,6 +63,9 @@
         Unlockables => 'Розблокування',
         Unlockable => 'Розблокування',
         Howto => 'Як розблокувати',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'Загальна',
         Details => 'Подробиці',

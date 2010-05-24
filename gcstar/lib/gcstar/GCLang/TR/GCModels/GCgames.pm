@@ -62,6 +62,9 @@
         Unlockables => 'Kilitlenmiş Özellikler',
         Unlockable => 'Kilitlenen',
         Howto => 'Nasıl çözülür?',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
         
         General => 'Genel',
         Details => 'Detay',

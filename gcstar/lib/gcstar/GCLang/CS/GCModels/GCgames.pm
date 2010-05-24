@@ -67,6 +67,9 @@
         Unlockables => 'Možnosti odemčení',
         Unlockable => 'Odemčení',
         Howto => 'Jak odemknout',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'Hlavní',
         Details => 'Detaily',

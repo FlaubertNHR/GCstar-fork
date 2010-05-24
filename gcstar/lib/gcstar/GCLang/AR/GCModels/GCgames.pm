@@ -74,6 +74,9 @@
         Unlockables => 'قابلة لإلغاء الأقفال',
         Unlockable => 'قابلة لإلغاء القفل',
         Howto => 'كيفية إلغاء القفل',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'عام',
         Details => 'تفاصيل',

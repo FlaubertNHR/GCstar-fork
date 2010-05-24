@@ -162,6 +162,12 @@ name="GCgames">
 				init="1"
 				group="details"
 				imported="false"/>
+		<field value="exclusive"
+				type="yesno"
+				label="Exclusive"
+				init="0"
+				group="details"
+				imported="true"/>
 		<field value="added"
 				type="date"
 				label="PanelAdded"
@@ -177,10 +183,29 @@ name="GCgames">
 				step="0.1"
 				group="details"
 				imported="false"/>
+		<field value="resolutions"
+				type="single list"
+				label="Resolutions"
+				init=""
+				group="details"
+				imported="false"/>
 		<field value="location"
 				type="history text"
 				label="PanelLocation"
 				init=""
+				group="details"
+				imported="false"/>
+		<field value="installationsize"
+				type="number"
+				label="InstallationSize"
+				init="0"
+				group="details"
+				imported="false"/>
+		<field value="installationsizeunit"
+				type="options"
+				label="InstallationSizeUnit"
+				init="0"
+				values="filesizeunits"
 				group="details"
 				imported="false"/>
 		<field value="executable"
@@ -286,7 +311,7 @@ name="GCgames">
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="6" cols="4">
+					<item type="table" rows="7" cols="5">
 						<item type="value" for="case" row="0" col="0" colspan="2"/>
 						<item type="value" for="manual" row="0" col="2" colspan="2"/>
 						<item type="label" for="executable" row="1" col="0"/>
@@ -295,10 +320,17 @@ name="GCgames">
 						<item type="value" for="added" row="2" col="1"/>
 						<item type="label" for="rating" row="3" col="0"/>
 						<item type="value" for="rating" row="3" col="1"/>
+						<item type="value" for="exclusive" row="3" col="2"/>
 						<item type="label" for="completion" row="4" col="0"/>
 						<item type="value" for="completion" row="4" col="1"/>
 						<item type="label" for="location" row="5" col="0"/>
 						<item type="value" for="location" row="5" col="1"/>
+						<item type="label" for="installationsize" row="5" col="2"/>
+						<item type="value" for="installationsize" row="5" col="3"/>
+						<item type="value" for="installationsizeunit" row="5" col="4"/>
+						<item type="expander" title="Resolutions" collapsed="%resolutions%" row="6" col="0" colspan="5">
+							<item type="value" for="resolutions"/>
+						</item>
 					</item>
 					<item type="table" rows="4" cols="2" expand="true">
 						<item type="label" label="Screenshots" row="0" col="0" colspan="2"/>

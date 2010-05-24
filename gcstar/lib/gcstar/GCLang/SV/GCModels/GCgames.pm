@@ -62,6 +62,9 @@
         Unlockables => 'Upplåsningar',
         Unlockable => 'Upplåsningsbar',
         Howto => 'Hur låsa upp',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'Allmänt',
         Details => 'Detaljer',

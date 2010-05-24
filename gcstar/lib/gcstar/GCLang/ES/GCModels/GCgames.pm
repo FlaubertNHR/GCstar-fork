@@ -81,6 +81,9 @@
         Unlockables => 'Desbloqueables',
         Unlockable => 'Desbloqueable',
         Howto => 'Cómo desbloquear',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
 
         General => 'General',
         Details => 'Detalles',
