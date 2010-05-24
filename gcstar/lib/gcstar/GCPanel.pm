@@ -358,9 +358,8 @@ use strict;
         if ($expander->{collapsedTemplate}
         && ($expander->get_expanded xor $init))
         {
-            #$expander->setValue($expander->{originalLabel}.$self->{parent}->{lang}->{Separator}.
-            #                    $self->formatLabel($expander->{collapsedTemplate}));
-            $expander->setValue($expander->{originalLabel}.$self->{parent}->{lang}->{Separator},
+            my $label = $self->formatLabel($expander->{collapsedTemplate});
+            $expander->setValue($expander->{originalLabel}.($label ? $self->{parent}->{lang}->{Separator} : ""),
                                 $self->formatLabel($expander->{collapsedTemplate}));
         }
         else
