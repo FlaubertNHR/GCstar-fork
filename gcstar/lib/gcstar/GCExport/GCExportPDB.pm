@@ -50,13 +50,6 @@ use GCExport::GCExportBase;
         return $self;
     }
 
-    sub getName
-    {
-        my $self = shift;
-        
-        return "Palm PDB";
-    }
-    
     sub getOptions
     {
         my $self = shift;
@@ -65,7 +58,7 @@ use GCExport::GCExportBase;
             {
                 name => 'dbname',
                 type => 'short text',
-                label => 'Database name',
+                label => 'DatabaseName',
                 default => 'gcstar'
             },
         ];
