@@ -297,20 +297,23 @@ $hasAboutDialog = 0 if $@;
         }) if $self->{scrollArea};
         my $code = $self->run;
         $self->hide;
+        $self->{windowParent}->showMe;
     }
 
     sub new
     {
-        my ($proto, $parent, $file) = @_;
+        my ($proto, $parent, $file, $windowParent) = @_;
         my $class = ref($proto) || $proto;
+        $windowParent ||= $parent;
         my $self  = $class->SUPER::new($parent->{lang}->{ImportViewPicture},
-                                       $parent,
+                                       $windowParent,
                                        [qw/modal destroy-with-parent/],
                                        'gtk-ok' => 'ok'
                                       );
         bless($self, $class);
 
         $self->{parent} = $parent;
+        $self->{windowParent} = $windowParent;
 
         if (-f $file)
         {

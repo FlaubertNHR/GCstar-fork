@@ -1622,12 +1622,12 @@ sub loadAllPlugins
             (my $tmpFile = tmpnam) .= $suffix;
             GCUtils::downloadFile($location, $tmpFile, $self->{parent});
             $self->window->set_cursor(Gtk2::Gdk::Cursor->new('left_ptr'));
-            $self->{parent}->launch($tmpFile, 'image');
+            $self->{parent}->launch($tmpFile, 'image', 0, $self);
             $self->{info}->{$field} = $tmpFile;
         }
         else
         {
-            $self->{parent}->launch($location, 'image');
+            $self->{parent}->launch($location, 'image', 0, $self);
         }
     }
     

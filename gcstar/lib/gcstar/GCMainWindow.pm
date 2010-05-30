@@ -77,6 +77,12 @@ use Gtk2;
     use Storable qw(store_fd fd_retrieve);
     use File::Temp qw(tempdir);
 
+    sub showMe
+    {
+        my $self = shift;
+        $self->present;
+    }
+
     sub beforeDestroy
     {
 		my $self = shift;
@@ -2484,7 +2490,7 @@ use Gtk2;
 
     sub launch
     {
-        my ($self, $file, $format, $withParams) = @_;
+        my ($self, $file, $format, $withParams, $windowParent) = @_;
         
         $format ||= 'program';
         my $command;
@@ -2492,15 +2498,11 @@ use Gtk2;
         if ($format eq 'image')
         {
             $file = GCUtils::getDisplayedImage($file, '', $self->{options}->file);
-            my $dialog = new GCImageDialog($self, $file);
+            my $dialog = new GCImageDialog($self, $file, $windowParent);
             $dialog->show;
             $dialog->destroy;
 
-            if ((exists $self->{ImportFieldsDialog}) && ($self->{ImportFieldsDialog}->visible))
-            {
-                $self->{ImportFieldsDialog}->showMe;
-            }
-            elsif ((exists $self->{itemWindow}) && ($self->{itemWindow}->visible))
+            if ((exists $self->{itemWindow}) && ($self->{itemWindow}->visible))
             {
                 $self->{itemWindow}->showMe;
             } 

@@ -233,6 +233,7 @@ use GCExport::GCExportBase;
         $dialog->vbox->show_all;
         $dialog->run;
         $dialog->destroy;
+        $parent->showMe;
     }
     
     sub wantsFieldsSelection
