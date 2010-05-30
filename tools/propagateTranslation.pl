@@ -3,7 +3,7 @@
 use strict;
 use File::Copy;
 
-my $baseDir = './gcstar/lib/gcstar/GCLang/';
+my $baseDir = '../gcstar/lib/gcstar/GCLang/';
 
 if ($#ARGV < 0)
 {

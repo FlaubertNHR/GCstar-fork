@@ -4,12 +4,12 @@
     	GCstar build file
     </description>
 	
-	<property name="version" value="1.5.0.beta1"/>
+	<property name="version" value="1.6.0"/>
 	<property name="gcstar_description" value="GCstar - An application for managing your personal collections"/>
 	
     <property file="C:\.config\gcstar.build"/>
 
-    <property name="langs" value="ar,bg,ca,cs,de,el,en_GB,es,fr,gl,hu,id,it,nl,pl,pt,pt_BR,ro,ru,sr,sr@latin,sv,tr,uk"/>
+    <property name="langs" value="ar,bg,ca,cs,de,el,en_GB,es,fr,gl,hu,id,it,nl,pl,pt,pt_BR,ro,ru,sr,sr@latin,sv,tr,uk,zh_TW"/>
 
     <property name="src" location="${build.root}/gcstar"/>
 	<property name="dist" location="${build.root}/dist"/>
