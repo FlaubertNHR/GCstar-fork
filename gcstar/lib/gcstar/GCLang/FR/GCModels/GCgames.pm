@@ -74,9 +74,9 @@
         Unlockables => 'Déblocables',
         Unlockable => 'Déblocable',
         Howto => 'Comment débloquer',
-        Exclusive => 'Exclusive',
-        Resolutions => 'Display resolutions',
-        InstallationSize => 'Size',
+        Exclusive => 'Exclusivité',
+        Resolutions => 'Résolutions',
+        InstallationSize => 'Taille',
 
         General => 'Général',
         Details => 'Détails',
