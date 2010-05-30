@@ -1,4 +1,4 @@
-package GCBookmarks;
+package GCStats;
 
 ###################################################
 #
@@ -25,6 +25,34 @@ use utf8;
 use Gtk2;
 
 use strict;
+
+our $statisticsActivated;
+BEGIN {
+    $statisticsActivated = 1;
+    # Trick for depencies checker. Don't remove these commented lines.
+    #eval 'use GD';
+    #eval 'use GD::Graph::bars';
+    #eval 'use GD::Graph::pie';
+    #eval 'use GD::Graph::area';
+    #eval 'use GD::Text';
+    foreach my $module (qw/GD GD::Graph::bars GD::Graph::pie GD::Graph::area GD::Text/)
+    {
+        eval "use $module";
+        if ($@)
+        {
+            $statisticsActivated = 0;
+            last;
+        }
+    }
+    if ($statisticsActivated)
+    {
+        eval 'use Date::Calc qw/Delta_Days Add_Delta_Days/';
+        if ($@)
+        {
+            $statisticsActivated = 0;
+        }
+    }
+}
 
 {
     package GCStatsImageGenerator;
