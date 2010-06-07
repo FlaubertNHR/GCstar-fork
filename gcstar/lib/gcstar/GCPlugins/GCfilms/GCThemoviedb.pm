@@ -222,11 +222,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             # and return a url corresponding to the api page for this movie       
             my $found = index(reverse($url),"/");
             if ( $found >= 0 )
-            {
+            {               
                 my $id = substr(reverse($url), 0, $found);
-                # Fix this
-                $url = "http://api.themoviedb.org/2.0/Movie.getInfo?id=" .
-                    reverse($id) ."&api_key=9fc8c3894a459cac8c75e3284b712dfc";
+                $url = "http://api.themoviedb.org/2.1/Movie.getInfo/en/xml/9fc8c3894a459cac8c75e3284b712dfc/" .
+                    reverse($id);
+                 use Data::Dumper;
+                 print Dumper($url);
             }
         }
         return $url;
