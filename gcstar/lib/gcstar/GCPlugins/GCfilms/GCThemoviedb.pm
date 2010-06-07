@@ -120,6 +120,19 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if (!ref($xml->{movies}->{movie}->{released}));
             $self->{curInfo}->{time} = $xml->{movies}->{movie}->{runtime}." mins"
                 if (!ref($xml->{movies}->{movie}->{runtime}));
+                  
+            if (!ref($xml->{movies}->{movie}->{certification}))
+            {
+               my $certification;
+               $certification = $xml->{movies}->{movie}->{certification};
+               $self->{curInfo}->{age} = 1 if ($certification eq 'Unrated') || ($certification eq 'Open');
+               $self->{curInfo}->{age} = 2 if ($certification eq 'G') || ($certification eq 'Approved');
+               $self->{curInfo}->{age} = 5 if ($certification eq 'PG') || ($certification eq 'M') || ($certification eq 'GP');
+               $self->{curInfo}->{age} = 13 if $certification eq 'PG-13';
+               $self->{curInfo}->{age} = 17 if $certification eq 'R';
+               $self->{curInfo}->{age} = 18 if ($certification eq 'NC-17') || ($certification eq 'X');
+            }
+                
             for my $country (@{$xml->{movies}->{movie}->{countries}->{country}})
             {
                 $self->{curInfo}->{country} .= $country->{name}.', ';
@@ -211,6 +224,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ( $found >= 0 )
             {
                 my $id = substr(reverse($url), 0, $found);
+                # Fix this
                 $url = "http://api.themoviedb.org/2.0/Movie.getInfo?id=" .
                     reverse($id) ."&api_key=9fc8c3894a459cac8c75e3284b712dfc";
             }
