@@ -1193,8 +1193,18 @@ use Gtk2;
                 if ($info->{$pic} && ($info->{$pic} ne $ignore))
                 {
                     $self->checkPictureToBeRemoved($self->{panel}->$pic);
-                    ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic}, $title);                
-                    $self->{panel}->$pic($info->{$pic});
+                    ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic}, $title);
+                    
+                    # Only set the picture if one was returned. Otherwise the download was rejected, so stick with
+                    # the existing picture
+                    if ($info->{$pic})
+                    {                        
+                        $self->{panel}->$pic($info->{$pic})
+                    }
+                    else
+                    {
+                        $info->{$pic} = $ignore;
+                    }
                 }
                 $info->{$pic} = $previous->{$pic} if $info->{$pic} eq $ignore;
             }
@@ -1220,13 +1230,23 @@ use Gtk2;
             $self->setWaitCursor($self->{lang}->{StatusGetImage});
             GCUtils::downloadFile($pictureUrl, $picture, $self);
             $self->restoreCursor;
+            
+             # Check for file size of returned file. If it's less than 1000, we'll reject it, since it's
+             # most likely a corrupt file
+            my $filesize = -s $picture;
+            if ($filesize < 1000)
+            {
+               unlink $picture;
+               $picture = "";
+            }
         }
         else
         {
             copy $pictureUrl, $picture;
             unlink $pictureUrl;
         }
-        $self->{items}->markToBeAdded($picture);
+        $self->{items}->markToBeAdded($picture)
+            if ($picture);
         return ($self->transformPicturePath($picture), $picture);
     }
 
