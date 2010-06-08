@@ -106,7 +106,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             {
                 $self->addTrack($track->{title}, $track->{duration} / 1000);
             }
-            $self->{curInfo}->{tracks} = $self->getTracks;http://www.antiskeptic.com.au/releases.htm
+            $self->{curInfo}->{tracks} = $self->getTracks;
             $self->{curInfo}->{running} = $self->getTotalTime;
             $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.MZZZZZZZ.jpg'
                 if (($xml->{release}->{asin}) && (!$self->{curInfo}->{cover}));
