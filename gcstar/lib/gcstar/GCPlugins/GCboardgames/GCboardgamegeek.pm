@@ -176,13 +176,9 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         {
             # Url isn't for the bgg api, so we need to find the game id
             # and return a url corresponding to the api page for this game       
-            my $found = index(reverse($url),"/");
-            if ( $found >= 0 )
-            {
-                $url =~ /\/([0-9]+)\//;
-                my $id = $1;
-                $url = "http://www.boardgamegeek.com/xmlapi/boardgame/".$id;
-            }
+            $url =~ /\/([0-9]+)\//;
+            my $id = $1;
+            $url = "http://www.boardgamegeek.com/xmlapi/boardgame/".$id;
         }
         return $url;
     }
