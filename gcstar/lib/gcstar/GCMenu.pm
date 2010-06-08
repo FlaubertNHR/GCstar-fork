@@ -1695,8 +1695,6 @@ use strict;
             {
                 my $stockItem = Gtk2::Stock->lookup($id);
                 (my $label = $stockItem->{label}) =~ s/_//g;
-                  use Data::Dumper;
-                print Dumper($id);
                 my $pixbuf = $self->{parent}->render_icon($id, 'menu');                            
                 push @data, [$pixbuf, $label];
                 $self->{conversionMap}->{$label} = $id if $init;
