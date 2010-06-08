@@ -57,20 +57,47 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         else
         {
             $xml = $xs->XMLin($page,
-                              ForceArray => ['track', 'event', 'relation'],
+                              ForceArray => ['track', 'event', 'relation', 'relation-list'],
                               KeyAttr => {'track' => ''});
             $self->{curInfo}->{title} = $xml->{release}->{title};
             $self->{curInfo}->{web} = 'http://musicbrainz.org/release/'.$xml->{release}->{id}.'.html';
             $self->{curInfo}->{artist} = $xml->{release}->{artist}->{name};
             $self->{curInfo}->{producer} = '';
             $self->{curInfo}->{composer} = '';
-            for my $rel (@{$xml->{release}->{'relation-list'}->{relation}})
+            
+            # Step through the relations
+            for my $relation (@{$xml->{release}->{'relation-list'}})
             {
-                $self->{curInfo}->{producer} .= $rel->{artist}->{name}.', '
-                    if $rel->{type} eq 'Producer';
-                $self->{curInfo}->{composer} .= $rel->{artist}->{name}.', '
-                    if $rel->{type} eq 'Composer';
+                if ($relation->{'target-type'} eq 'Artist')
+                {
+                    # Artist type relations
+                    for my $rel (@{$relation->{relation}})
+                    {
+                        # Search for producer or composer relations                        
+                        $self->{curInfo}->{producer} .= $rel->{artist}->{name}.', '
+                            if $rel->{type} eq 'Producer';
+                        $self->{curInfo}->{composer} .= $rel->{artist}->{name}.', '
+                            if $rel->{type} eq 'Composer';                    
+                    }
+                }
+                elsif ($relation->{'target-type'} eq 'Url')
+                {   
+                    # Look for url type relations. Currently only jamendo works, but we should also cover the archive.org
+                    # relations         
+                    for my $rel (@{$relation->{relation}})
+                    {   
+                        # Alternate cover art sites             
+                        if (($rel->{target} =~ m/jamendo.com/) && (!$self->{curInfo}->{cover}))
+                        {
+                            # Cover art should be on jamendo
+                            $rel->{target} =~ /\/([0-9]+)$/;
+                            my $id = $1;
+                            $self->{curInfo}->{cover} = "http://img.jamendo.com/albums/$id/covers/1.0.jpg";
+                        }
+                    }
+                }
             }
+
             $self->{curInfo}->{producer} =~ s/, $//;
             $self->{curInfo}->{composer} =~ s/, $//;
             $self->{curInfo}->{release} = 
@@ -79,10 +106,10 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             {
                 $self->addTrack($track->{title}, $track->{duration} / 1000);
             }
-            $self->{curInfo}->{tracks} = $self->getTracks;
+            $self->{curInfo}->{tracks} = $self->getTracks;http://www.antiskeptic.com.au/releases.htm
             $self->{curInfo}->{running} = $self->getTotalTime;
             $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.MZZZZZZZ.jpg'
-                if $xml->{release}->{asin};
+                if (($xml->{release}->{asin}) && (!$self->{curInfo}->{cover}));
         }
     }
 
@@ -141,8 +168,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub changeUrl
     {
         my ($self, $url) = @_;
-        $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels|;
-        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels|;
+        $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels|;
+        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels|;
         return $url;
     }
 
