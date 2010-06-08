@@ -92,7 +92,14 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                             # Cover art should be on jamendo
                             $rel->{target} =~ /\/([0-9]+)$/;
                             my $id = $1;
-                            $self->{curInfo}->{cover} = "http://img.jamendo.com/albums/$id/covers/1.0.jpg";
+                            if ($self->{bigPics})
+                            {
+                                $self->{curInfo}->{cover} = "http://img.jamendo.com/albums/$id/covers/1.0.jpg";
+                            }
+                            else
+                            {
+                                $self->{curInfo}->{cover} = "http://img.jamendo.com/albums/$id/covers/1.200.jpg";
+                            }
                         }
                     }
                 }
@@ -108,8 +115,20 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             }
             $self->{curInfo}->{tracks} = $self->getTracks;
             $self->{curInfo}->{running} = $self->getTotalTime;
-            $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.MZZZZZZZ.jpg'
-                if (($xml->{release}->{asin}) && (!$self->{curInfo}->{cover}));
+            
+            # If amazon artwork exists, use it
+            if (($xml->{release}->{asin}) && (!$self->{curInfo}->{cover}))
+            {
+                if ($self->{bigPics})
+                {
+                    $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.LZZZZZZZ.jpg'
+                }
+                else
+                {
+                    $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.MZZZZZZZ.jpg'
+                }
+            }    
+                
         }
     }
 
