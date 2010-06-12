@@ -179,10 +179,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         {
                             $self->{curInfo}->{image} = $image->{url};
                         }
-                        elsif (!$self->{curInfo}->{backpic})
-                        {
-                            $self->{curInfo}->{backpic} = $image->{url};
-                        }
                     }
                 }
             }   
