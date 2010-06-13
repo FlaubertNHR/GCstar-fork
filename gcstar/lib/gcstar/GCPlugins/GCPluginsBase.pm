@@ -139,7 +139,6 @@ use utf8;
             {
                 $response = $ua->get($url);
             }
-            my $result;
             eval {
                 $result = $response->decoded_content;
             };

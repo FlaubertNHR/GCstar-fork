@@ -43,7 +43,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         if ($self->{parsingList})
         {
             if ($page !~ m/>Nothing found.<\/movie/)
-            {
+            {          
                 $xml = $xs->XMLin($page, ForceArray => ['movie','alternative_name'], KeyAttr => ['id']);
                 my $movie;
                 foreach $movie ( keys( %{ $xml -> {'movies'} -> {'movie'}} ) )
@@ -222,8 +222,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 my $id = substr(reverse($url), 0, $found);
                 $url = "http://api.themoviedb.org/2.1/Movie.getInfo/en/xml/9fc8c3894a459cac8c75e3284b712dfc/" .
                     reverse($id);
-                 use Data::Dumper;
-                 print Dumper($url);
             }
         }
         return $url;
@@ -244,7 +242,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;		
-
 		return "http://api.themoviedb.org/2.1/Movie.search/en/xml/9fc8c3894a459cac8c75e3284b712dfc/$word";
     }
     
