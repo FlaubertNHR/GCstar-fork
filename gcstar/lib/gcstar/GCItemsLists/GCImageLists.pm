@@ -345,57 +345,76 @@ my $timeOutBetweenEnhancements = 50;
         $self->enhanceAllPictures;
         $self->{initializing} = $init;
     }
-
-    sub createPixbuf
+    
+    # Resizes artwork to required sizes and saves copies of the images, for fast loading
+    sub createImageCache
     {
-        my ($self, $displayedImage, $borrower, $favourite, $forceEnhancement) = @_;
-        my $pixbuf = undef;
-        if ($displayedImage)
-        {
-            eval {
-                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
-            };
+        my ($self, $srcImage, $useOverlays) = @_;
+
+        # Load in the original source image
+        my $origPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($srcImage);
+        
+        # Loop through possible sizes
+        for (my $size = 0; $size < 5; $size++) {
+            my $imgWidth;
+            my $imgHeight;
+            my $overlay;
+            
+            my $cacheFilename = $srcImage.".cache.".$size;
+            $cacheFilename .= ".overlay"
+                if $useOverlays;
+            
+            # Get size for cached image
+            ($imgWidth, $imgHeight, $overlay) = $self->getDestinationImgSize($useOverlays, $size,
+                                                                            $origPixbuf->get_width,
+                                                                            $origPixbuf->get_height);                    
+            
+            # Scale pixbuf and save
+            my $scaledPixbuf = GCUtils::scaleMaxPixbuf($origPixbuf, $imgWidth, $imgHeight, 0, 0);
+            $scaledPixbuf->save ($cacheFilename, 'jpeg', quality => '99');        
         }
-        if ($@ || !$pixbuf)
+    }
+    
+    # Calculates height and width of list image
+    sub getDestinationImgSize
+    {
+        my ($self, $useOverlays, $size, $origWidth, $origHeight) = @_;
+        
+        my $imgWidth;
+        my $imgHeight;
+        my $overlay;
+        
+        # No overlays
+        $imgWidth = (exists $self->{parent}->{model}->{collection}->{options}->{defaults}->{listImageWidth})
+              ? $self->{parent}->{model}->{collection}->{options}->{defaults}->{listImageWidth}
+              : 120;
+        $imgHeight = (exists $self->{parent}->{model}->{collection}->{options}->{defaults}->{listImageHeight})
+                           ? $self->{parent}->{model}->{collection}->{options}->{defaults}->{listImageHeight}
+                           : 160;
+                               
+        if ($useOverlays)
         {
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{parent}->{defaultImage});
-        }
-
-        my $width;
-        my $height;
-        my $boxWidth = $self->{style}->{imgWidth};
-        my $boxHeight = $self->{style}->{imgHeight};
-
-        my $overlayPaddingLeft; 
-        my $overlayPaddingRight;
-        my $overlayPaddingTop;
-        my $overlayPaddingBottom;
-        my $targetOverlayHeight;
-        my $targetOverlayWidth;
-        my $pixbufTempHeight;
-        my $pixbufTempWidth;
-        my $alpha = 1;
-
-        if ($self->{style}->{useOverlays})
-        {
-
+            # Overlays
+            
             # Calculate size of list image with proportional size of overlay padding added
-            $pixbufTempHeight = (($self->{style}->{overlayPaddingTop} + $self->{style}->{overlayPaddingBottom})/$self->{style}->{overlayPixbuf}->get_height + 1) * $pixbuf->get_height;
-            $pixbufTempWidth = (($self->{style}->{overlayPaddingLeft} + $self->{style}->{overlayPaddingRight})/$self->{style}->{overlayPixbuf}->get_width + 1) * $pixbuf->get_width;
+            my $pixbufTempHeight = (($self->{style}->{overlayPaddingTop} + $self->{style}->{overlayPaddingBottom})/$self->{style}->{overlayPixbuf}->get_height + 1) * $origHeight;
+            my $pixbufTempWidth = (($self->{style}->{overlayPaddingLeft} + $self->{style}->{overlayPaddingRight})/$self->{style}->{overlayPixbuf}->get_width + 1) * $origWidth;
 
             # Find out target size of overlay, keeping the same ratio as the size calculated above (ie, list image + relative padding)
             my $ratio = $pixbufTempHeight / $pixbufTempWidth;
-            if (($pixbufTempWidth > $boxWidth) || ($pixbufTempHeight > $boxHeight))
+            my $targetOverlayHeight;
+            my $targetOverlayWidth;
+            if (($pixbufTempWidth > $imgWidth) || ($pixbufTempHeight > $imgHeight))
             {
-                if (($pixbufTempWidth * $boxHeight/$pixbufTempHeight) < $boxWidth )
+                if (($pixbufTempWidth * $imgHeight/$pixbufTempHeight) < $imgHeight )
                 {
-                    $targetOverlayHeight = $boxHeight;
-                    $targetOverlayWidth = int($boxHeight / $ratio);
+                    $targetOverlayHeight = $imgHeight;
+                    $targetOverlayWidth = int($imgHeight / $ratio);
                 }
                 else
                 {
-                    $targetOverlayHeight = int($boxWidth * $ratio);
-                    $targetOverlayWidth = $boxWidth;
+                    $targetOverlayHeight = int( $imgWidth * $ratio);
+                    $targetOverlayWidth =  $imgWidth;
                 }
             }
             else
@@ -406,17 +425,85 @@ my $timeOutBetweenEnhancements = 50;
             }
 
             # Calculate final offset amounts for target size of overlay
-            $overlayPaddingLeft = int($self->{style}->{overlayPaddingLeft} * $targetOverlayWidth / $self->{style}->{overlayPixbuf}->get_width);
-            $overlayPaddingRight = int($self->{style}->{overlayPaddingRight} * $targetOverlayWidth / $self->{style}->{overlayPixbuf}->get_width);
-            $overlayPaddingTop = int($self->{style}->{overlayPaddingTop} * $targetOverlayHeight / $self->{style}->{overlayPixbuf}->get_height);
-            $overlayPaddingBottom = int($self->{style}->{overlayPaddingBottom} * $targetOverlayHeight / $self->{style}->{overlayPixbuf}->get_height);
+            $overlay->{paddingLeft} = int($self->{style}->{overlayPaddingLeft} * $targetOverlayWidth / $self->{style}->{overlayPixbuf}->get_width);
+            $overlay->{paddingRight} = int($self->{style}->{overlayPaddingRight} * $targetOverlayWidth / $self->{style}->{overlayPixbuf}->get_width);
+            $overlay->{paddingTop} = int($self->{style}->{overlayPaddingTop} * $targetOverlayHeight / $self->{style}->{overlayPixbuf}->get_height);
+            $overlay->{paddingBottom} = int($self->{style}->{overlayPaddingBottom} * $targetOverlayHeight / $self->{style}->{overlayPixbuf}->get_height);
+
+            $imgWidth = $imgWidth - $overlay->{paddingLeft} - $overlay->{paddingRight};
+            $imgHeight = $imgHeight - $overlay->{paddingTop} - $overlay->{paddingBottom};
+        }   
+
+        my $factor = ($size == 0) ? 0.5
+                        : ($size == 1) ? 0.8
+                        : ($size == 3) ? 1.5
+                        : ($size == 4) ? 2
+                        : 1;                        
+        $imgWidth *= $factor;
+        $imgHeight *= $factor;
+        
+        return ($imgWidth, $imgHeight, $overlay);
+    }
+    
+    sub createPixbuf
+    {
+        my ($self, $displayedImage, $borrower, $favourite, $forceEnhancement) = @_;
+        my $pixbuf = undef;
+        my $needToResize = 0;   
+        
+        # Item has a picture assigned
+        if ($displayedImage)
+        {
+            my $cacheFilename = $displayedImage.".cache.".$self->{parent}->{options}->listImgSize;
+            $cacheFilename .= ".overlay"
+                if $self->{style}->{useOverlays};
+          
+            # Does cached image file exist? 
+            if (!(-e $cacheFilename))
+            {
+                # Need to generate the cached images
+                $self->createImageCache($displayedImage, $self->{style}->{useOverlays});
+            }
+            
+            # Grab cached image
+            eval {
+                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($cacheFilename);
+            };
+        }
+        if ($@ || !$pixbuf)
+        {
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{parent}->{defaultImage});
+            $needToResize = 1;
+        }
+
+        my $width;
+        my $height;
+        my $boxWidth = $self->{style}->{imgWidth};
+        my $boxHeight = $self->{style}->{imgHeight};
+
+        my $overlay;
+        my $imgWidth;
+        my $imgHeight;
+        my $targetOverlayHeight;
+        my $targetOverlayWidth;
+        my $pixbufTempHeight;
+        my $pixbufTempWidth;
+        my $alpha = 1;
+
+        if ($self->{style}->{useOverlays})
+        {
+            # Need to call this to get the overlay padding        
+            ($imgWidth, $imgHeight, $overlay) = $self->getDestinationImgSize(1, 2,
+                                                                    $pixbuf->get_width,
+                                                                    $pixbuf->get_height);                    
 
             # Resize the list image to fit into the correct space
             $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,
-                                              $boxWidth - $overlayPaddingLeft - $overlayPaddingRight,
-                                              $boxHeight - $overlayPaddingTop - $overlayPaddingBottom,
+                                              $boxWidth - $overlay->{paddingLeft} - $overlay->{paddingRight},
+                                              $boxHeight - $overlay->{paddingTop} - $overlay->{paddingBottom},
                                               0,
-                                              $self->{initializing} && !$forceEnhancement);
+                                              $self->{initializing} && !$forceEnhancement)
+                                                    if $needToResize;
         }
         else
         {
@@ -425,7 +512,8 @@ my $timeOutBetweenEnhancements = 50;
                                               $boxWidth,
                                               $boxHeight,
                                               0,
-                                              $self->{initializing} && !$forceEnhancement);
+                                              $self->{initializing} && !$forceEnhancement)
+                                                     if $needToResize;
         }
         $width = $pixbuf->get_width;
         $height = $pixbuf->get_height;
@@ -437,8 +525,8 @@ my $timeOutBetweenEnhancements = 50;
             if ($self->{style}->{withImage})
             {
                 # Using background, so center accordingly
-                my $offsetX = 5 * $self->{style}->{factor} + (($boxWidth - ($width + $overlayPaddingLeft + $overlayPaddingRight)) / 2);
-                my $offsetY = 15 * $self->{style}->{factor} + ($boxHeight - ($height + $overlayPaddingTop + $overlayPaddingBottom));
+                my $offsetX = 5 * $self->{style}->{factor} + (($boxWidth - ($width + $overlay->{paddingLeft} + $overlay->{paddingRight})) / 2);
+                my $offsetY = 15 * $self->{style}->{factor} + ($boxHeight - ($height + $overlay->{paddingTop} + $overlay->{paddingBottom}));
 
                 # Make an empty pixbuf to work within
                 my $tempPixbuf =Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
@@ -448,9 +536,9 @@ my $timeOutBetweenEnhancements = 50;
 
                 # Place cover in pixbuf
                 $pixbuf->composite($tempPixbuf,
-                                      $offsetX + $overlayPaddingLeft, $offsetY + $overlayPaddingTop, 
+                                      $offsetX + $overlay->{paddingLeft}, $offsetY + $overlay->{paddingTop}, 
                                       $width , $height,
-                                      $offsetX + $overlayPaddingLeft, $offsetY + $overlayPaddingTop, 
+                                      $offsetX + $overlay->{paddingLeft}, $offsetY + $overlay->{paddingTop}, 
                                       1, 1, 
                                       'nearest', 255);
                 $pixbuf = $tempPixbuf;
@@ -458,11 +546,11 @@ my $timeOutBetweenEnhancements = 50;
                 # Composite overlay picture
                 $self->{style}->{overlayPixbuf}->composite($pixbuf,
                                                   $offsetX, $offsetY,
-                                                  $width + $overlayPaddingLeft + $overlayPaddingRight,
-                                                  $height + $overlayPaddingTop + $overlayPaddingBottom,
+                                                  $width + $overlay->{paddingLeft} + $overlay->{paddingRight},
+                                                  $height + $overlay->{paddingTop} + $overlay->{paddingBottom},
                                                   $offsetX, $offsetY,
-                                                  ($width + $overlayPaddingLeft + $overlayPaddingRight) / $self->{style}->{overlayPixbuf}->get_width,
-                                                  ($height + $overlayPaddingTop + $overlayPaddingBottom) / $self->{style}->{overlayPixbuf}->get_height, 
+                                                  ($width + $overlay->{paddingLeft} + $overlay->{paddingRight}) / $self->{style}->{overlayPixbuf}->get_width,
+                                                  ($height + $overlay->{paddingTop} + $overlay->{paddingBottom}) / $self->{style}->{overlayPixbuf}->get_height, 
                                                   'nearest', 255);
 
                 # Overlay borrower image if required
@@ -472,10 +560,10 @@ my $timeOutBetweenEnhancements = 50;
                    $pixbuf->saturate_and_pixelate($pixbuf, .1, 0);
                    $self->{style}->{lendPixbuf}->composite($pixbuf,
                                                   $pixbuf->get_width - $self->{style}->{lendPixbuf}->get_width - $offsetX,
-                                                  $offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom - $self->{style}->{lendPixbuf}->get_height,
+                                                  $offsetY + $height + $overlay->{paddingTop} + $overlay->{paddingBottom} - $self->{style}->{lendPixbuf}->get_height,
                                                   $self->{style}->{lendPixbuf}->get_width, $self->{style}->{lendPixbuf}->get_height,
                                                   $pixbuf->get_width - $self->{style}->{lendPixbuf}->get_width - $offsetX,
-                                                  $offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom - $self->{style}->{lendPixbuf}->get_height,
+                                                  $offsetY + $height + $overlay->{paddingTop} + $overlay->{paddingBottom} - $self->{style}->{lendPixbuf}->get_height,
                                                   1, 1, 
                                                   'nearest', 255);
                 }
@@ -500,10 +588,10 @@ my $timeOutBetweenEnhancements = 50;
                     $reflect = $pixbuf->flip(0);
                     $reflect->composite(
                         $pixbuf,
-                        0, 2 * ($offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom) - $pixbuf->get_height,
+                        0, 2 * ($offsetY + $height + $overlay->{paddingTop} + $overlay->{paddingBottom}) - $pixbuf->get_height,
                         $pixbuf->get_width,
-                        2 * ($pixbuf->get_height - $height - $offsetY - $overlayPaddingTop - $overlayPaddingBottom) - (10 * $self->{style}->{factor}),
-                        0, 2 * ($offsetY + $height + $overlayPaddingTop + $overlayPaddingBottom) - $pixbuf->get_height,
+                        2 * ($pixbuf->get_height - $height - $offsetY - $overlay->{paddingTop} - $overlay->{paddingBottom}) - (10 * $self->{style}->{factor}),
+                        0, 2 * ($offsetY + $height + $overlay->{paddingTop} + $overlay->{paddingBottom}) - $pixbuf->get_height,
                         1, 1,
                         'nearest', 100
                     );
@@ -534,15 +622,15 @@ my $timeOutBetweenEnhancements = 50;
             {
                 # Not using background, so we need to make an empty pixbuf which is right size for overlay first
                 my $tempPixbuf =Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
-                                                $width + $overlayPaddingLeft + $overlayPaddingRight,
-                                                $height + $overlayPaddingTop + $overlayPaddingBottom);
+                                                $width + $overlay->{paddingLeft} + $overlay->{paddingRight},
+                                                $height + $overlay->{paddingTop} + $overlay->{paddingBottom});
                 $tempPixbuf->fill(0x00000000);
                             
                 # Now, place list image inside empty pixbuf
                 $pixbuf->composite($tempPixbuf,
-                                      $overlayPaddingLeft, $overlayPaddingTop, 
+                                      $overlay->{paddingLeft}, $overlay->{paddingTop}, 
                                       $width , $height,
-                                      $overlayPaddingLeft, $overlayPaddingTop, 
+                                      $overlay->{paddingLeft}, $overlay->{paddingTop}, 
                                       1, 1, 
                                       'nearest', 255 * $alpha);
                 $pixbuf = $tempPixbuf;
@@ -550,11 +638,11 @@ my $timeOutBetweenEnhancements = 50;
                 # Place overlay on top of pixbuf
                 $self->{style}->{overlayPixbuf}->composite($pixbuf,
                                                   0, 0,
-                                                  $width + $overlayPaddingLeft + $overlayPaddingRight,
-                                                  $height + $overlayPaddingTop + $overlayPaddingBottom,
+                                                  $width + $overlay->{paddingLeft} + $overlay->{paddingRight},
+                                                  $height + $overlay->{paddingTop} + $overlay->{paddingBottom},
                                                   0, 0,
-                                                  ($width + $overlayPaddingLeft + $overlayPaddingRight) / $self->{style}->{overlayPixbuf}->get_width,
-                                                  ($height + $overlayPaddingTop + $overlayPaddingBottom) / $self->{style}->{overlayPixbuf}->get_height, 
+                                                  ($width + $overlay->{paddingLeft} + $overlay->{paddingRight}) / $self->{style}->{overlayPixbuf}->get_width,
+                                                  ($height + $overlay->{paddingTop} + $overlay->{paddingBottom}) / $self->{style}->{overlayPixbuf}->get_height, 
                                                   'nearest', 255 * $alpha);
 
                 # Overlay borrower image if required
@@ -708,7 +796,6 @@ my $timeOutBetweenEnhancements = 50;
         $eventBox->can_focus(1);
         # We store the index of the displayed data
         my $image = new Gtk2::Image;
-
         my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
                                                         undef,
                                                         $self->{parent}->{options}->file,
