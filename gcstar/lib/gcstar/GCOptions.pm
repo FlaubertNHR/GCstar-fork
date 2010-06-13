@@ -25,7 +25,7 @@ package GCOptions;
 use strict;
 use Gtk2;
 
-our $DEFAULT_IMG_DIR='./%FILE_BASE%_pictures/';
+our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
 {
     package GCOptionLoader;
