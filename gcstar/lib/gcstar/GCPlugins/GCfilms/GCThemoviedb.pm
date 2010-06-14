@@ -294,6 +294,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         return [];
     }
 
+    sub isPreferred
+    {
+        return 1;
+    }
+
 }
 
 1;
