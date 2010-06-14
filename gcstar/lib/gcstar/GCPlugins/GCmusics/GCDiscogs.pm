@@ -44,7 +44,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         {
             if ( $key eq 'artist' )
             {
-                $xml = $xs->XMLin($page);
+                $xml = $xs->XMLin($page);               
                 my $artist = $xml -> {'artist'} -> {'name'};
                 my $release;
                 foreach $release ( keys( %{ $xml -> {'artist'} -> {'releases'} -> {'release'} } ) )
@@ -97,18 +97,22 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                        my $found = index($release->{title},"-");
                        if ( $found >= 0 )
                        {
+                                       
                           $self->{itemsList}[$self->{itemIdx}]->{title} = substr($release->{title}, $found +length('-'),length($release->{title})- $found -length('-'));
                           # Enleve les blancs en debut de chaine
                           $self->{itemsList}[$self->{itemIdx}]->{title} =~ s/^\s+//;
-    
+                                            
                           $self->{itemsList}[$self->{itemIdx}]->{artist} = substr($release->{title}, 0, $found);
                           # Enleve les blancs en fin de chaine
                           $self->{itemsList}[$self->{itemIdx}]->{artist} =~ s/\s+$//;
-                          
+
                           # Clean up release summary
                           my $tmpTitle = $release->{title};
                           $tmpTitle =~ s/\- //;
-                          $self->{itemsList}[$self->{itemIdx}]->{release} =~ s/^$tmpTitle //;
+                          
+                          # Unsure about this line, seems to not be required anymore, and is breaking parsing
+                          # of search results. EG - searching for "raw animals"
+                          # $self->{itemsList}[$self->{itemIdx}]->{release} =~ s/^$tmpTitle //;
                        }
                        else
                        {
@@ -159,7 +163,20 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             $self->{curInfo}->{running} = $self->getTotalTime;
             for my $cover(@{$xml->{release}->{images}->{image}})
             {
-               $self->{curInfo}->{cover} = $cover->{uri} if $self->{curInfo}->{cover} eq '';
+                if ($self->{curInfo}->{cover} eq '')
+                {
+                    if ($self->{bigPics})
+                    {
+                        $self->{curInfo}->{cover} = $cover->{uri};
+                    }
+                    else
+                    {
+                        $self->{curInfo}->{cover} = $cover->{uri};
+                        # Change to small res cover
+                        $self->{curInfo}->{cover} =~ s/image\/R-/image\/R-150-/;            
+                    }    
+                }
+               
             }
             $self->{curInfo}->{label} = '';
             for my $label (@{$xml->{release}->{labels}->{label}})
@@ -241,12 +258,19 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub getItemUrl
     {
         my ($self, $url) = @_;
-
-        my $found = index(reverse($url),"/");
-        if ( $found >= 0 )
+        if (!$url)
         {
-           my $id = substr(reverse($url), 0, $found);
-           $url = "http://www.discogs.com/release/". reverse($id) ."?f=xml&api_key=e8f5ae8ba2";
+            # If we're not passed a url, return a hint so that gcstar knows what type
+            # of addresses this plugin handles
+            $url = "http://www.discogs.com";
+        }
+        elsif (index($url,"api_key") < 0)
+        {
+            # Url isn't for the discogs api, so we need to find the release id
+            # and return a url corresponding to the api page for this release       
+            $url =~ /release\/([0-9]+)/;
+            my $id = $1;
+            $url = "http://www.discogs.com/release/". $id ."?f=xml&api_key=e8f5ae8ba2";
         }
         return $url;
     }
@@ -255,7 +279,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
         my ($self, $url) = @_;
         
-        return $url;
+        return $self->getItemUrl($url);
     }
 
     sub getName
