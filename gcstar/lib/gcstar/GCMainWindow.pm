@@ -3480,10 +3480,16 @@ use Gtk2;
                 if (($numbers == 1)
                  && ($files[0] =~ /\.gcs.?$/))
                 {
-                    #Special case when only one .gcs file is dropped
+                    # Special case when only one .gcs file is dropped
                     (my $fileName = $files[0]) =~ s/^file:\/\/(.*)\W*$/$1/;
                     $fileName =~ s/.$//ms;
                     $self->openFile($fileName);
+                }
+                elsif (($numbers == 1)
+                 && ($files[0] =~ /^http:\/\//))
+                {
+                    # One url has been dropped, parse it for item data
+                    $self->loadUrl($files[0]);
                 }
                 else
                 {
