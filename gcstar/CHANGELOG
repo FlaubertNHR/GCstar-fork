@@ -6,6 +6,9 @@
 			video games you have for each genre).
 			Options to select the type of graphic (bars, area, pie).
 			Histories can be created showing the evolution of the collection.
+	    - Images thumbnails are now cached. This results in a dramatic speed up
+	        of loading collections when hi-resolution pictures are used.
+	    - Default plugin choice now matches with the user's language settings
 	* New translations
 		- Chinese (Traditional) translation added thanks to 林雪凡.
 	* Default collections changes
@@ -45,6 +48,8 @@
 		  some circumstances.
 		- Tonight window works as expected after changing collections.
 		- Menus were not updated on Windows systems.
+		- Some urls where misinterpreted as collections when drag and dropped 
+		  onto main window
 		- Bug fixed in some website plugins:
 
 -------------------------------------------------------------------
