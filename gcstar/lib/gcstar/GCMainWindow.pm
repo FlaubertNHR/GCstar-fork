@@ -231,7 +231,7 @@ use Gtk2;
 
     sub loadUrl
     {
-        my ($self, $url) = @_;
+        my ($self, $url, $existing) = @_;
         
         my $baseUrl;
         my $plugin;
@@ -245,18 +245,49 @@ use Gtk2;
 
         return unless $url =~ m/$baseUrl/;
         $self->setWaitCursor($self->{lang}->{StatusGetInfo});
-        $self->newItem;
+        
+        # Create a new item if we're not wanting to update the existing one
+        $self->newItem
+            if (!$existing);
         $plugin->{bigPics} = $self->{options}->bigPics;
         my $info = $plugin->loadUrl($url);
         $self->restoreCursor;
-        return if ! $info->{$self->{model}->{commonFields}->{title}};        
-        $self->addItem($info, 0);
+        return if ! $info->{$self->{model}->{commonFields}->{title}};
+          
+        if ($existing)
+        {
+            # We don't want to update the title during a refresh. Otherwise it gets too difficult
+            # with translated titles and alternative titles overriding what the user's entered
+            $info->{$self->{model}->{commonFields}->{title}} = $self->{ignoreString};
+            $self->addItem($info, 0);
+        }
+        else
+        {
+            $self->addItem($info, 1);
+        }
+    }
+
+    sub refreshItemForPanel
+    {
+        my ($self, $panel, $url) = @_;
+
+        $self->{previousPanel} = $self->{panel};
+        $self->{panel} = $panel;
+
+        # Clear the ## part off the end of stored urls
+        $url =~ s/#.*$//;
+        
+        # Fetch information from the stored url
+        $self->loadUrl($url, 1);
+
+        $self->{panel} = $self->{previousPanel} if ($panel);
+        delete $self->{previousPanel};
     }
     
     sub searchItemForPanel
     {
         my ($self, $panel, $pluginType) = @_;
-    
+        
         if ($panel)
         {
             $self->{previousPanel} = $self->{panel};
@@ -1146,7 +1177,7 @@ use Gtk2;
         my ($self, $info, $newItem, $keepId) = @_;
 
         #$self->changeInfo($info);
-
+        
         if ($newItem)
         {
             $self->{items}->updateSelectedItemInfoFromPanel;

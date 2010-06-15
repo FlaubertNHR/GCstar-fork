@@ -465,6 +465,8 @@ http://le-spektre.org',
         'PanelImageNoImage' => 'No image',
         'PanelSelectFileTitle' => 'Odaberi fajl',
         'PanelRestoreDefault' => 'Restore default',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'From',
         'PanelTo' =>'To',

@@ -482,6 +482,8 @@ http://le-spektre.org',
         'PanelImageNoImage' => 'kein Bild',
         'PanelSelectFileTitle' => 'Datei auswählen',
         'PanelRestoreDefault' => 'Voreinstellung herstellen',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'Von',
         'PanelTo' =>'Bis',

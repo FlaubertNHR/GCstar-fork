@@ -99,9 +99,10 @@ name="GCbooks">
 	<panels>
 		<panel editable="true" label="PanelForm" name="form">
 			<item type="line">
-				<item for="isbn" type="value" width="13" />
-				<item expand="true" for="title" type="value" />
-				<item type="special" for="searchButton"/>
+				<item for="isbn" type="value" width="13" nomargin="true" />
+				<item expand="true" for="title" type="value" nomargin="true" />
+				<item type="special" for="searchButton" nomargin="true" />
+				<item type="special" for="refreshButton" nomargin="true" />
 			</item>
 			<item expand="true" type="notebook">
 				<item expand="true" title="General" type="tab" value="main">

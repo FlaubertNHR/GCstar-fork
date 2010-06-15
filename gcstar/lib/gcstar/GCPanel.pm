@@ -1093,6 +1093,13 @@ use strict;
         $self->{deleteButton}->signal_connect("clicked" => \&deleteItem, $self);
         $self->{tooltips}->set_tip($self->{deleteButton}, $self->{parent}->{lang}->{PanelRemoveTip}, '');
         push @{$self->{toDestroy}}, $self->{deleteButton};
+        
+        $self->{refreshButton} = new GCButton($self->{parent}->{lang}->{PanelRefresh});
+        $self->{refreshButton}->signal_connect("clicked" =>  sub {
+            $self->searchItem('refresh');
+            });
+        $self->{tooltips}->set_tip($self->{refreshButton}, $self->{parent}->{lang}->{PanelRefreshTip}, '');
+        push @{$self->{toDestroy}}, $self->{refreshButton};
     }
 
     sub new
@@ -1140,9 +1147,15 @@ use strict;
         my ($self, $pluginType) = @_;
 
         #$self->{parent}->searchItemForPanel($self->{$self->{model}->{commonFields}->{title}}->getValue, $self);
-        $self->{parent}->searchItemForPanel($self, $pluginType);
-
-        $self->showMe;
+        if ($pluginType eq 'refresh')
+        {
+            $self->{parent}->refreshItemForPanel($self, $self->{$self->{model}->{commonFields}->{url}}->getValue);
+        } 
+        else
+        {
+            $self->{parent}->searchItemForPanel($self, $pluginType);
+            $self->showMe;
+        }
     }
 
     sub checkBorrowerButtons
@@ -1220,6 +1233,7 @@ use strict;
         $self->{searchButton}->lock($locked);
         $self->checkBorrowerButtons;
         $self->{deleteButton}->lock($locked);
+        $self->{refreshButton}->lock($locked);
     }
     
     sub setShowOptionForSpecials

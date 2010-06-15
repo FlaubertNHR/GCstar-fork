@@ -469,6 +469,8 @@ http://le-spektre.org',
         'PanelImageNoImage' => 'Tidak ada gambar',
         'PanelSelectFileTitle' => 'Pilih sebuah file',
         'PanelRestoreDefault' => 'Restore default',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'Dari',
         'PanelTo' =>'Ke',

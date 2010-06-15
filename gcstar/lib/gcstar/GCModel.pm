@@ -978,7 +978,7 @@ our $linkNameSeparator = '##';
                       };
             push @{$notebook->{item}}, $tab
         }
-        
+
         if (!$self->{defaultModifier})   
         {
             push @items, $notebook;
@@ -991,13 +991,12 @@ our $linkNameSeparator = '##';
                                     }
                                   ]
                           };
-                       
+
             unshift @{$footer->{item}}, {
                                         type => 'value',
                                         for => $self->{commonFields}->{url},
                                         expand => 'true'
             } if $self->{commonFields}->{url};
-                       
                        
             push @items, $footer;
         }

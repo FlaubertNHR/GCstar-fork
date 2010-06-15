@@ -469,6 +469,8 @@ http://le-spektre.org',
         'PanelImageNoImage' => 'Sem imagem',
         'PanelSelectFileTitle' => 'Selecione um arquivo',
         'PanelRestoreDefault' => 'Restaurar padrões',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'De',
         'PanelTo' =>'Para',

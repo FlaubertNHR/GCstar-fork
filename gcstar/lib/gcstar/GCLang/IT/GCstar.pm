@@ -474,6 +474,8 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'PanelImageNoImage' => 'Nessuna immagine',
         'PanelSelectFileTitle' => 'Seleziona un file',
         'PanelRestoreDefault' => 'Ripristina predefiniti',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'From',
         'PanelTo' =>'To',

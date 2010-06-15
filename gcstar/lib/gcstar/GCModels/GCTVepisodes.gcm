@@ -282,8 +282,9 @@ name="GCTVepisodes">
 				<item type="value" for="episode" width="5"/>	
 			</item>
 			<item type="line">
-				<item type="value" for="name" expand="true"/>
-				<item type="special" for="searchButton"/>
+				<item type="value" for="name" expand="true" nomargin="true" />
+				<item type="special" for="searchButton" nomargin="true" />
+				<item type="special" for="refreshButton" nomargin="true" />
 			</item>
 			<item type="notebook" expand="true">
 				<item type="tab" value="info" title="General">

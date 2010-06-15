@@ -469,6 +469,8 @@ http://le-spektre.org',
         'PanelImageNoImage' => 'Nincs kép',
         'PanelSelectFileTitle' => 'Fájl kiválasztása',
         'PanelRestoreDefault' => 'Visszaállítás',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'Feladó',
         'PanelTo' =>'Címzett',

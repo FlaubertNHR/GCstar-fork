@@ -450,6 +450,8 @@ http://wfst.blogspot.com',
         'PanelImageNoImage' => '沒有圖片',
         'PanelSelectFileTitle' => '選擇一個檔案',
         'PanelRestoreDefault' => '復原到預設值',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'From',
         'PanelTo' =>'To',

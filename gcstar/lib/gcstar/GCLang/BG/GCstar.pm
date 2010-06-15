@@ -470,6 +470,8 @@ http://le-spektre.org',
         'PanelImageNoImage' => 'No image',
         'PanelSelectFileTitle' => 'Избор на файл',
         'PanelRestoreDefault' => 'Restore default',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'From',
         'PanelTo' =>'To',

@@ -278,9 +278,10 @@ name="GCgames">
 	<panels>
 		<panel name="form" label="PanelForm" editable="true">
 			<item type="line">
-				<item type="value" for="ean" width="7" tip=""/>
-				<item type="value" for="name" expand="true"/>
-				<item type="special" for="searchButton"/>
+				<item type="value" for="ean" width="7" tip="" nomargin="true" />
+				<item type="value" for="name" expand="true" nomargin="true" />
+				<item type="special" for="searchButton" nomargin="true" />
+				<item type="special" for="refreshButton" nomargin="true" />
 			</item>
 			<item type="notebook" expand="true">
 				<item type="tab" value="info" title="General">

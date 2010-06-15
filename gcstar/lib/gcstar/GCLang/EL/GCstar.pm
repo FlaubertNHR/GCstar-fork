@@ -470,6 +470,8 @@ http://le-spektre.org',
         'PanelImageNoImage' => 'Καμία εικόνα',
         'PanelSelectFileTitle' => 'Επιλέξτε ένα αρχείο',
         'PanelRestoreDefault' => 'Επαναφορά προεπιλογής',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'Από',
         'PanelTo' =>'Εως',

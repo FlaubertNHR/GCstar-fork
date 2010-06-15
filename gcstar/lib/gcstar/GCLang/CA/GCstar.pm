@@ -470,6 +470,8 @@ http://le-spektre.org',
         'PanelImageNoImage' => 'Sense imatge',
         'PanelSelectFileTitle' => 'Tria un fitxer',
         'PanelRestoreDefault' => 'Restaura els valors per defecte',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'De',
         'PanelTo' =>'Per a',

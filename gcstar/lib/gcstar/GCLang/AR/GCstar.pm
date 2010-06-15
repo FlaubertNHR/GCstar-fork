@@ -487,6 +487,8 @@ mbnoimi@gmail.com',
         'PanelImageNoImage' => 'لا توجد صورة',
         'PanelSelectFileTitle' => 'حدد ملف',
         'PanelRestoreDefault' => 'إستعادة الإفتراضيات',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'من',
         'PanelTo' =>'إلى',

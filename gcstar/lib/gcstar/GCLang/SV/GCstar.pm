@@ -466,6 +466,8 @@ http://le-spektre.org',
         'PanelImageNoImage' => 'Ingen bild',
         'PanelSelectFileTitle' => 'Välj en fil',
         'PanelRestoreDefault' => 'Återställ förvald',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'Från',
         'PanelTo' =>'Till',

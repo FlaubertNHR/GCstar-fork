@@ -116,7 +116,7 @@ use utf8;
                     if ! GCUtils::inArrayTest($_, @noConversion);
             }
         }
-        
+
     }
     
     sub loadPage
@@ -274,7 +274,7 @@ use utf8;
     sub changeUrl
     {
         my ($self, $url) = @_;
-        
+
         return $url;
     }
     

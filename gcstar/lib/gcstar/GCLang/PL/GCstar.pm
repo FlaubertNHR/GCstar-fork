@@ -468,6 +468,8 @@ http://le-spektre.org',
         'PanelImageNoImage' => 'Brak zdjęcia',
         'PanelSelectFileTitle' => 'Wybierz plik',
         'PanelRestoreDefault' => 'Przywróć domyślne',
+        'PanelRefresh' => 'Update',
+        'PanelRefreshTip' => 'Update information from web',
 
         'PanelFrom' =>'Od',
         'PanelTo' =>'Do',

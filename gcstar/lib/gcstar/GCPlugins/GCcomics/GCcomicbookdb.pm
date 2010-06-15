@@ -399,8 +399,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     sub getItemUrl
     {
 		my ($self, $url) = @_;
-		
 		return $url if $url =~ /^http:/;
+		
 		return "http://www.comicbookdb.com".$url;
     }
 
