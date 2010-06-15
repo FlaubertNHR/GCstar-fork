@@ -76,10 +76,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     }
                 }
             }
-            elsif (($tagname eq "img") && ($attr->{src} =~ m|img\.ofdb\.de/film/[0-9]+/[0-9]*.jpg|))
-            {
-                $self->{curInfo}->{image} = $attr->{src}
-                    if ! $self->{curInfo}->{image};
+            elsif ($tagname eq "img")            {
+                if ($attr->{src} =~ m|img\.ofdb\.de/film/[0-9]+/[0-9]*.jpg|)
+                {
+                    $self->{curInfo}->{image} = $attr->{src}
+                        if ! $self->{curInfo}->{image};
+                }
+                elsif ($attr->{src} eq "images/design3/notenspalte.png")
+                {
+                    $self->{curInfo}->{ratingpress} = int( $attr->{alt} + 0.5 )
+                        if ! $self->{curInfo}->{ratingpress};
+                }
             }
             elsif ($tagname eq "a")
             {

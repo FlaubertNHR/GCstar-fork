@@ -51,6 +51,7 @@
 		- Some urls where misinterpreted as collections when drag and dropped 
 		  onto main window
 		- Bug fixed in some website plugins:
+		    - OFDB (by tenbaht)
 
 -------------------------------------------------------------------
 	  
