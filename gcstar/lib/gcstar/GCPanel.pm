@@ -463,10 +463,12 @@ use strict;
             }
             else
             {
-                if (($container->get_children) && (!$container->get_homogeneous))
+                my $margin = $self->{halfMargin};
+                $margin = 0 if (exists $info->{nomargin}) && ($info->{nomargin} eq 'true');
+                if (($container->get_children) && (!$container->get_homogeneous) && ($margin > 0))
                 {
                     my $marginBox = new Gtk2::HBox(0,0);
-                    $container->pack_start($marginBox, 0, 0, $self->{halfMargin});
+                    $container->pack_start($marginBox, 0, 0, $margin);
                 }
                 $container->pack_start($widget, $expand, $expand, 0)
                     if ref($widget) ne 'HASH';
