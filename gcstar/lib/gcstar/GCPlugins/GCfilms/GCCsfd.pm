@@ -410,7 +410,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			elsif ($self->{insideRating})
 			{
 				$origtext =~ s/[ ]*([0-9]+)%[ ]*/$1/;
-                $self->{curInfo}->{rating} = int($origtext/10 + .5);
+                $self->{curInfo}->{ratingpress} = int($origtext/10 + .5);
 				$self->{insideRating} = 0;
 			}
 			elsif ($self->{insideComment})

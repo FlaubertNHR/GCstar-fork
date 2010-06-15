@@ -240,7 +240,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			    # X está entre 0 y 5
 			    if ($attr->{src} =~ /imagenes\/rating([0-5])\.gif/)
 			    {
-				    $self->{curInfo}->{rating} = ($1/5)*10;
+				    $self->{curInfo}->{ratingpress} = ($1/5)*10;
 			    }
 		    }
 		    elsif ($tagname eq "span")

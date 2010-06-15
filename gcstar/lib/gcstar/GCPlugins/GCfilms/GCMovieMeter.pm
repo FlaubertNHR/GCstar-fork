@@ -115,7 +115,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     # Return 0 to hide column, 1 to show it.
     sub hasSearchDirector
     {
-        return 0;
+        return 1;
     }
 
     # hasSearchActors
@@ -213,8 +213,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 				if ($attr->{id} eq "film_info")
 				{
 					$self->{insideFilmInfo} = 1;
+					$self->{filminfo_id} = 0;
+                }
+                elsif ($attr->{id} eq "beslistresults")
+                {
+					$self->{insideFilmInfo} = 0;
 				}
-				
 				elsif ($attr->{id} eq "film_votes")
 				{
 					$self->{insideRating} = 1;
@@ -243,10 +247,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
 			# optional
 			if ($tagname eq "div") {
-				if ($self->{insideFilmInfo}) {
-					$self->{insideFilmInfo} = 0;
-				}
-				elsif ($self->{insideRating}) {
+				if ($self->{insideRating})
+				{
 					$self->{insideRating} = 0;
 				}
 			}
@@ -321,7 +323,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			{
 				$self->{filminfo_id} += 1;
 				# Country Genre Time
-				if ($self->{filminfo_id} == 1) {
+				if ($self->{filminfo_id} == 2) {
 					my @parts = split("\n", $origtext);
 					$self->{curInfo}->{country} = $parts[0];
 					my $genre = $parts[1];
@@ -342,23 +344,23 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 				}
 				if ($origtext =~ s/\nmet\s//) {
 					my @parts = split("\n\n", $origtext);
-					$self->{curInfo}->{actors} = $parts[0];
 					$self->{curInfo}->{synopsis} = $parts[1];
+					$parts[0] =~ s/ en /, /;
+					foreach my $actor (split("\s*,\s*", $parts[0]))
+                    {
+                        push @{$self->{curInfo}->{actors}}, [$actor]
+                            if $self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS;
+                        $self->{actorsCounter}++;
+                    }
 				} 
 			}
 			elsif ($self->{insideRating})
 			{
-				if ($self->{rating}){
-					# Use a dot instead of a comma as decimal seperator
-					$origtext =~ s/,/./;
-					# Set rating and rounds to integer
-					my $rating = sprintf("%.0f",$origtext);
-					#int($origtext + .5);
-					$self->{curInfo}->{rating} = $rating
-				}
-				if ($origtext =~ /gemiddelde/) {
-					$self->{rating} = 1;
-				}
+                # Use a dot instead of a comma as decimal seperator
+                $origtext =~ s/,/./;
+                # Scale rating to a maximum of 10
+                # and round to integer
+                $self->{curInfo}->{ratingpress} = int( $origtext*2 + 0.5 );
 			}
         }
     }
@@ -380,7 +382,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{hasField} = {
             title => 1,
             date => 1,
-            director => 0,
+            director => 1,
             actors => 0,
         };
 

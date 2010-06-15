@@ -203,12 +203,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideOtherTitles} = 0;
                 }
             }
-            elsif ($self->{insideRating})
-            {
-                $origtext =~ s/,/./g;
-                $self->{curInfo}->{rating} = int($origtext + .5);
-                $self->{insideRating} = 0;
-            }
             elsif ($self->{insideTitle} == 1)
             {
                 $self->{curInfo}->{title} = $origtext;
@@ -226,7 +220,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideGenre} = 1 if $origtext eq "T\xfcr : ";
                 $self->{insideTime} = 1 if $origtext =~ m/Yapım/;
                 $self->{insideActors} = 1 if $origtext =~ m/Oyuncular/ || $origtext =~ m/Seslendirenler/;
-                $self->{insideRating} = 1 if $origtext =~ m/SinePuan/;
+                if ( $origtext =~ m{SinePuan:\s+(\d+\,\d+)\s+} )
+                {
+                    my $rating = $1;
+                    $rating =~ s/,/./;
+                    $self->{curInfo}->{ratingpress} = int($rating + 0.5);
+                }
             }
 
         }

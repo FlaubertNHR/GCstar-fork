@@ -198,7 +198,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
             if ($self->{inside}->{rating})
             {
-                $self->{ curInfo }->{rating} = int( $origtext + 0.5 );
+                $self->{ curInfo }->{ratingpress} = int( $origtext + 0.5 );
             }
 
             if ($self->{insideGenre})
@@ -257,7 +257,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             else {
                 if ( $origtext =~ m{User\s+Rating:\s+(\d+\.\d+)/10\s+} ) {
-                    $self->{ curInfo }->{ rating } = int( $1 + 0.5 );
+                    $self->{ curInfo }->{ ratingpress } = int( $1 + 0.5 );
                 }; # if
             }; # if
             

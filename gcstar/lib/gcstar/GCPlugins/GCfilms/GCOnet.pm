@@ -230,7 +230,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{itemActor} = 0;
             }
             elsif ( $self->{inside}->{item_rating} ) {
-                ($self->{curInfo}->{rating}) = $origtext =~ m/^(\d+)/;
+                $self->{curInfo}->{ratingpress} = int ($origtext*2 + 0.5);
             }
         }
     }

@@ -174,7 +174,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{synopsis} .= $txt;
             }
             if ($self->{insideRating}) {
-                $self->{curInfo}->{rating} = $origtext
+                $self->{curInfo}->{ratingpress} = int($origtext + 0.5)
                     if $origtext =~ /^[0-9.]+$/;
             }
         }

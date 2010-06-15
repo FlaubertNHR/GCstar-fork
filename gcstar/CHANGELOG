@@ -53,7 +53,16 @@
 		- Some urls where misinterpreted as collections when drag and dropped 
 		  onto main window
 		- Bug fixed in some website plugins:
-		    - OFDB (by tenbaht)
+		    - Massive amount of plugin fixes provided by Tenbaht, including:
+		        DVDFr
+		        OFDb
+		        Imdb
+		        Alpacine
+		        BeyazPerde
+		        Csfd
+		        Moviemeter
+		        Onet
+		    
 
 -------------------------------------------------------------------
 	  

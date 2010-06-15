@@ -255,7 +255,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{itemMain}=0;
             }
             elsif ( $self->{inside}->{item_rank} ) {
-               $self->{curInfo}->{rating} = $origtext;
+               $self->{curInfo}->{ratingpress} = int($origtext+0.5);
                $self->{pre_itemDetails} = 0;
             }
             elsif ( $self->{pre_itemDetails} ) {

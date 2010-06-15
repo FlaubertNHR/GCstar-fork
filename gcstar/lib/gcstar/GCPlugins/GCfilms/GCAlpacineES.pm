@@ -77,13 +77,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             # Estamos en la puntuación real
             if($self->{insideRating}){
-                $self->{curInfo}->{rating} = $origtext;
+                $self->{curInfo}->{ratingpress} = int( $origtext + 0.5 );
                 $self->{insideRating} = 0;
             }
             # No hay puntuación real, asignamos 0 por defecto
             if($self->{inside}->{div}){
                 if($origtext =~ /Esperando \d votos/){
-                    $self->{curInfo}->{rating} = 0;
+                    $self->{curInfo}->{ratingpress} = 0;
                 }
             }
             # Procesamos el titulo original
