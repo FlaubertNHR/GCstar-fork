@@ -107,7 +107,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{couldBeYear})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{"year"} = $origtext if $origtext =~ m/^[0-9]{4}$/;
+                $self->{itemsList}[ $self->{itemIdx} ]->{date} = $origtext if $origtext =~ m/^[0-9]{4}$/;
                 $self->{couldBeYear} = 0;
                 return;
             }
