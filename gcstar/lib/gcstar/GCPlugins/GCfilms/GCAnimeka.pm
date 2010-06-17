@@ -148,7 +148,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 			elsif ($self->{isYear})
 			{
                 $origtext =~ s/ : ([0-9]{4}) - [0-9]*\s*[A-Z]*/$1/;
-                $self->{itemsList}[$self->{itemIdx}]->{"year"} = $origtext;
+                $self->{itemsList}[ $self->{itemIdx} ]->{date} = $origtext;
                 $self->{isYear} = 0;
 			}
 			elsif ($self->{inside}->{u})
