@@ -136,7 +136,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isYear})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{"year"} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $origtext;
                 $self->{isYear} = 0;
             }
         }
