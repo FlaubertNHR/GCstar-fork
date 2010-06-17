@@ -2,7 +2,7 @@ package GCPlugins::GCfilms::GCDicschop;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
+#  Copyright 2005-2010 Tian, Michael Mayer
 #
 #  This file is part of GCstar.
 #
@@ -28,6 +28,7 @@ use utf8;
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
+
     package GCPlugins::GCfilms::GCPluginDicshop;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
@@ -35,81 +36,116 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
-		
+
         if ($self->{parsingList})
         {
             return if $self->{parsingEnded};
-            if (($tagname eq 'a')
-             && ($attr->{href} =~ /ds\.php\?red=ds_produkt/)
-             && ($attr->{class} eq 'PRODUCTLINK'))
+            if ($tagname eq 'div')
             {
-                $self->{isMovie} = 1;
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                my $info = $attr->{title};
-                if ($info =~ /.*?fr.n ([0-9]{4}) med (.*?) och (.*)\.$/)
+                if ($attr->{class} eq 'ds_l_h')
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{date} = $1;
-                    $self->{itemsList}[$self->{itemIdx}]->{actors} = "$2,$3";
+                    $self->{isMovie} = 1;
+                }
+                elsif ($attr->{class} eq 'ds_l_b')
+                {
+                    $self->{isMovie} = 0;
+                }
+                elsif ($attr->{class} eq 'settingSavePlusContainer')
+                {
+                    $self->{parsingEnded} = 1;
                 }
             }
-            elsif (($tagname eq 'font')
-                && ($attr->{style} eq 'font-size:14px;'))
+            elsif ($self->{isMovie} && ($tagname eq 'a'))
             {
-                $self->{insideCategoryTitle} = 1;
-            }
-            elsif (($tagname eq 'span')
-                && ($attr->{class} eq 'GREY'))
-            {
-                $self->{isPotentialDate} = 1;
+                $self->{itemIdx}++;
+                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
             }
         }
         else
         {
-            if (($tagname eq 'span')
-             && ($attr->{class} eq 'HEADER_PRODUCT'))
+            return if $self->{parsingEnded};
+
+            if ($tagname eq 'div')
             {
-                $self->{isTitle} = 1;
-            }
-            elsif ($tagname eq 'font')
-            {
-                if ($attr->{class} eq 'dsrubrik3')
+                if ($attr->{class} eq "header_section hs_spec")
                 {
                     $self->{isInfo} = 1;
                 }
-            }
-            elsif (($tagname eq 'tr')
-                && ($attr->{bgcolor} eq '#EEEEEE'))
-            {
-                $self->{isPotentialSynopsis} = 1;
+                elsif ($attr->{class} eq "header_section hs_omdomme")
+                {
+                    $self->{isSynopsis} = 0;
+                }
+                elsif ($attr->{class} =~ m/right_cont_section/)
+                {
+                    $self->{parsingEnded} = 1;
+                }
+                elsif (($attr->{class} =~ m/^item([12])$/) && $self->{isInfo})
+                {
+                    $self->{isItem} = $1;
+                }
+                elsif ($attr->{class} =~ m/ds_produkt_left/)
+                {
+                    $self->{isCover} = 1;
+                }
+                elsif ($attr->{class} =~ m/ds_omdomme_top/)
+                {
+                    $self->{isRating} = 1;
+                }
+                elsif ($attr->{class} =~ m/ds_omdomme_cust/)
+                {
+                    $self->{isRating} = 0;
+                }
             }
             elsif ($tagname eq 'img')
             {
-                if ($attr->{src} =~ m{http://www.discshop.se/shop/img/omslag/front_normal/})
+                if ($self->{isCover} && (!$self->{curInfo}->{image}))
                 {
                     $self->{curInfo}->{image} = $attr->{src};
+
+                    if ($self->{bigPics})
+                    {
+                        $self->{curInfo}->{image} =~ s|front_normal|front_large|;
+                        $self->{curInfo}->{backpic} = $self->{curInfo}->{image};
+                        $self->{curInfo}->{backpic} =~ s|front_large|back_large|;
+                    }
+                }
+                elsif ($self->{isRating})
+                {
+                    $self->{curInfo}->{ratingpress} += 2
+                      if ($attr->{src} =~ m/rate_big_1.gif/);
+                    $self->{curInfo}->{ratingpress} += 1
+                      if ($attr->{src} =~ m/rate_big_05.gif/);
                 }
             }
-            elsif ($tagname eq 'table')
+            elsif ($tagname eq 'script')
             {
                 $self->{isSynopsis} = 0;
-                $self->{curInfo}->{synopsis} =~ s/\n*$//;
             }
             elsif ($tagname eq 'br')
             {
                 $self->{curInfo}->{synopsis} .= "\n"
-                    if ($self->{isSynopsis} && $self->{curInfo}->{synopsis});
+                  if ($self->{isSynopsis} && $self->{curInfo}->{synopsis});
             }
         }
     }
 
     sub end
     {
-		my ($self, $tagname) = @_;
-		
+        my ($self, $tagname) = @_;
+
         $self->{inside}->{$tagname}--;
+
+        if ($tagname eq 'div')
+        {
+            $self->{isCover} = 0;
+        }
+        elsif ($tagname eq 'p')
+        {
+            $self->{curInfo}->{synopsis} .= "\n"
+              if ($self->{isSynopsis} && $self->{curInfo}->{synopsis});
+        }
     }
 
     sub text
@@ -122,93 +158,127 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            if ($self->{insideCategoryTitle})
+            # evaluate the search result page
+            if ($self->{isMovie})
             {
-                $self->{parsingEnded} = 1 if $origtext eq 'Spel';
-                $self->{insideCategoryTitle} = 0;
-            }
-            elsif (($self->{isMovie})
-                && (!$self->{itemsList}[$self->{itemIdx}]->{title})
-                && ($origtext))
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isInfo} = 1;
-                $self->{isMovie} = 0;
-            }
-            elsif ($self->{isPotentialDate})
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{date} = $1
-                    if $origtext =~ /\(([-\d]*)\)/;
-                $self->{isPotentialDate} = 0;
-            }
-            elsif ($self->{isInfo})
-            {
-                $origtext =~ /^.*?(\d{4}) +(med +([^-.]*))?/;
-                if ($1)
+                if ($self->{inside}->{b})
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{date} = $1 if $1;
-                    $self->{itemsList}[$self->{itemIdx}]->{actors} = $3;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext;
                 }
-                else
+                elsif ($self->{inside}->{div})
                 {
-                    $origtext =~ /med +([^-.]*)/;
-                    $self->{itemsList}[$self->{itemIdx}]->{actors} = $1
-                        if $1;
+                    $origtext =~ /^.*?(\d{4}) +(med +([^-.]*))?/;
+                    if ($1)
+                    {
+                        $self->{itemsList}[ $self->{itemIdx} ]->{date}   = $1;
+                        $self->{itemsList}[ $self->{itemIdx} ]->{actors} = $3;
+                    }
+                    else
+                    {
+                        $origtext =~ /med +([^-.]*)/;
+                        $self->{itemsList}[ $self->{itemIdx} ]->{actors} = $1
+                          if $1;
+                    }
+                    $self->{itemsList}[ $self->{itemIdx} ]->{actors} =~ s/ och/,/g;
+                    $self->{isMovie} = 0;
                 }
-                $self->{itemsList}[$self->{itemIdx}]->{actors} =~ s/ och/,/g;
-                $self->{isInfo} = 0;
             }
         }
         else
         {
-            if ($self->{isTitle})
+            return if $self->{parsingEnded};
+            # evaluate the film details page
+            if ($self->{inside}->{h3})
             {
-                $self->{curInfo}->{title} = $origtext;
-                $self->{isTitle} = 0;
-            }
-            elsif ($self->{isInfo})
-            {
-                $origtext =~ /(.*?) fr.n ([0-9]{4}) av (.*?) med (.*?) och (.*)\.$/;
-                $self->{curInfo}->{genre} = $1;
-                $self->{curInfo}->{date} = $2;
-                $self->{curInfo}->{director} = $3;
-                $self->{curInfo}->{actors} = "$4,$5";
-                $self->{isInfo} = 0;
-            }
-            elsif ($self->{isSynopsis})
-            {
-                $self->{isPotentialSynopsis} = 0;
-                $self->{curInfo}->{synopsis} .= $origtext;
-            }
-            elsif ($self->{isPotentialSynopsis})
-            {
-                if ($origtext =~ /(Filmens) handling:/i)
+                if ($origtext eq "Filmens handling")
                 {
                     $self->{isSynopsis} = 1;
-                    $self->{curInfo}->{synopsis} = '';
+                }
+            }
+            elsif ($self->{isSynopsis})    # important: elsif, not only if!
+            {
+                $self->{curInfo}->{synopsis} .= $origtext;
+            }
+            elsif ($self->{isItem} == 1)
+            {
+                $self->{key} = $origtext;
+            }
+            elsif ($self->{isItem} == 2)
+            {
+                if (   ($self->{key} eq "Grupp:")
+                    or ($self->{key} eq "Genre:")
+                    or ($self->{key} eq "Underkategori:"))
+                {
+                    $origtext =~ s| *film$||i;    # remove the trailing "film"
+                    $origtext =~ s|/|,|i;
+                    $self->{curInfo}->{genre} .= $origtext . ","
+                      if (!($self->{curInfo}->{genre} =~ m/$origtext/));
+                }
+                elsif ($self->{key} eq "Speltid:")
+                {
+                    $self->{curInfo}->{time} = $origtext;
+                }
+                elsif ($self->{key} eq "Svensk titel:")
+                {
+                    $self->{curInfo}->{title} = $origtext;
+                }
+                elsif ($self->{key} eq "Originaltitel:")
+                {
+                    $self->{curInfo}->{original} = $origtext;
+                }
+                elsif ($self->{key} eq "Produktionsland:")
+                {
+                    if ($self->{curInfo}->{country}) {
+                        $self->{curInfo}->{country} .= ", ";
+                    }
+                    $self->{curInfo}->{country} .= $origtext;
+                }
+                elsif ($self->{key} =~ m/Premi.*r:/)
+                {
+                    $self->{curInfo}->{date} = $origtext;
+                }
+                elsif ($self->{key} eq "Regi:")
+                {
+                    if ($self->{curInfo}->{director})
+                    {
+                        $self->{curInfo}->{director} .= ", ";
+                    }
+                    $self->{curInfo}->{director} = $origtext;
+                }
+                elsif ($self->{key} =~ m/despelare:$/)
+                {
+                    push @{$self->{curInfo}->{actors}}, [$origtext]
+                      if ($self->{actorsCounter} <
+                        $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                    $self->{actorsCounter}++;
+                }
+                elsif ($self->{key} =~ m/ldersgr.*ns:/)
+                {
+                    $origtext =~ m/^(\d+) /;
+                    $self->{curInfo}->{"age"} = $1;
                 }
             }
         }
-    } 
+    }
 
     sub new
     {
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
-        bless ($self, $class);
+        bless($self, $class);
 
         $self->{hasField} = {
-            title => 1,
-            date => 1,
+            title    => 1,
+            date     => 1,
             director => 0,
-            actors => 1,
+            actors   => 1,
+            age      => 1,
         };
 
-        $self->{isInfo} = 0;
-        $self->{isMovie} = 0;
-        $self->{curName} = undef;
-        $self->{curUrl} = undef;
+        $self->{isInfo}   = 0;
+        $self->{isRating} = 0;
+        $self->{isCover}  = 0;
 
         return $self;
     }
@@ -217,58 +287,44 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $html) = @_;
 
-        if ($self->{parsingList})
-        {
-            $self->{parsingEnded} = 0;
-            $self->{insideCategoryTitle} = 0;
-        }
-        else
-        {
-            $self->{isInfo} = 0;
-            $self->{isTitle} = 0;
-            $self->{isPotentialDate} = 0;
-            $self->{isPotentialSynopsis} = 0;
-            $self->{isSynopsis} = 0;
-           # $html =~ s/<A.*?ds_kategori.*?>(.*?)<\/A>/$1/g;
-           # $html =~ s/<A.*?ds_person.*?>(.*?)<\/A>/$1/g;
-            $html =~ s|<a CLASS="blackNUL"[^>]*>([^<]*)</a>|$1|gi;
-            $html =~ s|<FONT COLOR="white">i</FONT>| |gi;
-            $html =~ s/<IMG SRC="img\/design\/pix.gif" WIDTH=2 HEIGHT=5>//g;
-        }
+        $self->{parsingEnded} = 0;
+        $self->{isTitle}      = 0;
+        $self->{isSynopsis}   = 0;
 
         return $html;
     }
-    
+
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-	
-        return "http://www.discshop.se/shop/search_result.php?ref=&subsite=movies&lang=se&_q=$word&__search=1&sok_typ=titel";
+        my ($self, $word) = @_;
+
+        return "http://www.discshop.se/shop/search_solr.php?lang=&cont=ds&"
+          . "soktext=$word&subsite_set=movies&lang=se&subsite=bluray&&ref=";
     }
-    
+
     sub getItemUrl
     {
-		my ($self, $url) = @_;
-		
-        return 'http://www.discshop.se/shop/'.$url;
+        my ($self, $url) = @_;
+
+        return 'http://www.discshop.se/shop/' . $url;
     }
 
     sub changeUrl
     {
         my ($self, $url) = @_;
-        
+
         return $url;
     }
 
     sub getName
     {
-        return "Dicshop.se";
+        return "Discshop.se";
     }
-    
+
     sub getCharset
     {
         my $self = shift;
-    
+
         return "Windows-1252";
     }
 
@@ -276,12 +332,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return 'Tian';
     }
-    
+
     sub getLang
     {
         return 'SV';
     }
-    
+
 }
 
 1;
