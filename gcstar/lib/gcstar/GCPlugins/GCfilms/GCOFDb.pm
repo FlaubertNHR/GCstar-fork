@@ -28,6 +28,7 @@ use utf8;
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
+
     package GCPlugins::GCfilms::GCPluginOFDb;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
@@ -35,20 +36,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
 
         if ($self->{parsingList})
         {
             if ($tagname eq "a")
             {
-                if (($attr->{href} =~ m/view\.php\?page=film&fid=[0-9]*/)
-                 || ($attr->{href} =~ m|^film/[0-9]*|))
+                if (   ($attr->{href} =~ m/view\.php\?page=film&fid=[0-9]*/)
+                    || ($attr->{href} =~ m|^film/[0-9]*|))
                 {
                     $self->{isMovie} = 1;
-                    $self->{isInfo} = 1;
+                    $self->{isInfo}  = 1;
                     $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                    $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
                 }
             }
             elsif ($tagname eq "div")
@@ -72,15 +73,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     elsif ($attr->{size} eq "2")
                     {
                         $self->{insideInfosNames} = 1 if $attr->{class} eq "Normal";
-                        $self->{insideInfos} = 1 if $attr->{class} eq "Daten";
+                        $self->{insideInfos}      = 1 if $attr->{class} eq "Daten";
                     }
                 }
             }
-            elsif ($tagname eq "img")            {
+            elsif ($tagname eq "img")
+            {
                 if ($attr->{src} =~ m|img\.ofdb\.de/film/[0-9]+/[0-9]*.jpg|)
                 {
                     $self->{curInfo}->{image} = $attr->{src}
-                        if ! $self->{curInfo}->{image};
+                      if !$self->{curInfo}->{image};
                 }
                 elsif ($attr->{src} eq "images/design3/notenspalte.png")
                 {
@@ -95,7 +97,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideCountry} = 1;
                 }
                 $self->{curInfo}->{date} = $1
-                    if ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Jahr&Text=([0-9]{4})/);
+                  if ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Jahr&Text=([0-9]{4})/);
             }
             elsif (($tagname eq "div") && ($attr->{class} eq "synopsis"))
             {
@@ -107,13 +109,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub end
     {
         my ($self, $tagname) = @_;
-        
+
         if ($tagname eq "tr")
         {
             $self->{insideDirector} = 0;
-            $self->{insideActors} = 0;
-            $self->{insideGenre} = 0;
-            $self->{insideInfos} = 0;
+            $self->{insideActors}   = 0;
+            $self->{insideGenre}    = 0;
+            $self->{insideInfos}    = 0;
         }
 
         $self->{inside}->{$tagname}--;
@@ -124,19 +126,19 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $origtext) = @_;
 
         return if length($origtext) < 2;
-           
+
         if ($self->{parsingList})
         {
             if ($self->{isMovie})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
-                $self->{isMovie} = 0;
-                $self->{isInfo} = 1;
+                $self->{itemsList}[ $self->{itemIdx} ]->{"title"} = $origtext;
+                $self->{isMovie}                                  = 0;
+                $self->{isInfo}                                   = 1;
                 return;
             }
             elsif ($self->{isYear})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{date} = $origtext;
+                $self->{itemsList}[ $self->{itemIdx} ]->{date} = $origtext;
                 $self->{isYear} = 0;
             }
         }
@@ -149,16 +151,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideInfosNames})
             {
-                $self->{insideOrig} = 1 if $origtext =~ m/Originaltitel:/;
+                $self->{insideOrig}     = 1 if $origtext =~ m/Originaltitel:/;
                 $self->{insideDirector} = 1 if $origtext =~ m/Regie:/;
-                $self->{insideActors} = 1 if $origtext =~ m/Darsteller:/;
-                $self->{insideGenre} = 1 if $origtext =~ m/Genre\(s\):/;
+                $self->{insideActors}   = 1 if $origtext =~ m/Darsteller:/;
+                $self->{insideGenre}    = 1 if $origtext =~ m/Genre\(s\):/;
                 $self->{insideInfosNames} = 0;
             }
             elsif ($self->{insideCountry})
             {
                 $self->{curInfo}->{country} .= ', ' if $self->{curInfo}->{country};
-                $self->{curInfo}->{country} .= $origtext; 
+                $self->{curInfo}->{country} .= $origtext;
                 $self->{insideCountry} = 0;
             }
             elsif ($self->{insideInfos} && $self->{inside}->{font})
@@ -166,8 +168,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if ($self->{insideOrig})
                 {
                     $self->{curInfo}->{original} = $origtext;
-                    $self->{insideOrig} = 0;
-                    $self->{insideInfos} = 0;
+                    $self->{insideOrig}          = 0;
+                    $self->{insideInfos}         = 0;
                 }
                 elsif ($self->{insideDirector})
                 {
@@ -176,7 +178,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif ($self->{insideActors})
                 {
                     push @{$self->{curInfo}->{actors}}, [$origtext]
-                        if $self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS;
+                      if $self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS;
                     $self->{actorsCounter}++;
                 }
                 elsif ($self->{insideGenre})
@@ -194,26 +196,26 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideSynopsis} = 0;
             }
         }
-    } 
+    }
 
     sub new
     {
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
-        bless ($self, $class);
+        bless($self, $class);
 
         $self->{hasField} = {
-            title => 1,
-            date => 1,
+            title    => 1,
+            date     => 1,
             director => 0,
-            actors => 0,
+            actors   => 0,
         };
 
-        $self->{isInfo} = 0;
+        $self->{isInfo}  = 0;
         $self->{isMovie} = 0;
         $self->{curName} = undef;
-        $self->{curUrl} = undef;
+        $self->{curUrl}  = undef;
 
         return $self;
     }
@@ -221,49 +223,47 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
-       
+
         if ($self->{parsingList})
         {
             $html =~ s|<font\s*size="\d+">([^<]*)</font>|$1|gms;
             $html =~ s|onmouseover="[^"]*"||gms;
-            #"
         }
         $html =~ s/[0-9]*\. (<a href='view\.php\?page=film&fid=[0-9]*'>[^<]*)<font size='1'> \/ [^<]*<\/font> \(([0-9]{4})\)<\/a><br>/$1<\/a><div class="year">$2<\/div>/g;
         $html =~ s/<a href="view\.php\?page=liste&Name=[^"]*">([^<]*)<\/a>/$1/g;
         $html =~ s/<a href="view\.php\?page=genre&Genre=[^"]*">([^<]*)<\/a>/$1/g;
         $html =~ s/<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz"><p class="Blocksatz"><b>Inhalt:<\/b>\s?([^<]*)<a href="(view\.php\?page=inhalt&fid=[0-9]*&sid=[0-9]*)">\s?<b>\[mehr\]<\/b><\/a><\/p><\/font>/<div class="synopsis">$1\nhttp:\/\/www.ofdb.de\/$2<\/div>/;
         $html =~ s|<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz"><p\s*class="Blocksatz"><b>Inhalt:</b>\s?([^<]*)<a href="(plot/[0-9]*[^"]*)">\s?<b>\[mehr\]</b></a></p></font>|<div class="synopsis">$1\nhttp://www.ofdb.de/$2</div>|gm;
-        #"
         $html =~ s/%DF/ss/;
 
         return $html;
     }
-    
+
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-	
+
         return "http://www.ofdb.de/view.php?page=suchergebnis&Kat=Titel&SText=$word";
     }
-    
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
-		utf8::decode ($url);
+        utf8::decode($url);
         return 'http://www.ofdb.de/' . $url;
     }
 
     sub getCharset
     {
         my $self = shift;
-    
+
         return "ISO-8859-1";
     }
-    
+
     sub getSearchCharset
     {
         my $self = shift;
-    
+
         return "UTF-8";
     }
 
@@ -271,12 +271,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return "OFDb.de";
     }
-    
+
     sub getAuthor
     {
         return 'MeV';
     }
-    
+
     sub getLang
     {
         return 'DE';
