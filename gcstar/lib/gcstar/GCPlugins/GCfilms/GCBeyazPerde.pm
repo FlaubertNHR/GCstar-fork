@@ -212,7 +212,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     # As we incremented it above, we have one more chance here to add a role
                     # Without <= we would skip the role for last actor
-                    push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}-1]}, $1
+my $rolename = $1;
+$rolename =~ s/[^A-Za-z0-9_ -]//g;
+                    push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}-1]}, $rolename
                       if ($self->{actorsCounter} <=
                         $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
                 }

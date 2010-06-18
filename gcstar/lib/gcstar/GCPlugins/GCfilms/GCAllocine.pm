@@ -28,30 +28,33 @@ use utf8;
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
+
     package GCPlugins::GCfilms::GCPluginAllocine;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
- 
+
     sub start
     {
-        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;        
+        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
         $self->{inside}->{$tagname}++;
 
         if ($self->{parsingList})
         {
-            if ($self->{insideResults} eq 1)       
+            if ($self->{insideResults} eq 1)
             {
-                if (($tagname eq "a") && ($attr->{href} =~ /^\/film\/fichefilm_gen_cfilm=/) && ($self->{isMovie} eq 0))
+                if (   ($tagname eq "a")
+                    && ($attr->{href} =~ /^\/film\/fichefilm_gen_cfilm=/)
+                    && ($self->{isMovie} eq 0))
                 {
                     my $url = $attr->{href};
                     $self->{isMovie} = 1;
-                    $self->{isInfo} = 0;
+                    $self->{isInfo}  = 0;
                     $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
                 }
                 elsif (($tagname eq "td") && ($self->{isMovie} eq 1))
                 {
-                    $self->{isMovie} = 2;       
+                    $self->{isMovie} = 2;
                 }
                 elsif (($tagname eq "a") && ($self->{isMovie} eq 2))
                 {
@@ -59,15 +62,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 elsif (($tagname eq "br") && ($self->{isMovie} eq 3))
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{title} =~ s/^\s*//;
-                    $self->{itemsList}[$self->{itemIdx}]->{title} =~ s/\s*$//; 
-                    $self->{itemsList}[$self->{itemIdx}]->{title} =~ s/\s+/ /g;                 
+                    $self->{itemsList}[ $self->{itemIdx} ]->{title} =~ s/^\s*//;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{title} =~ s/\s*$//;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{title} =~ s/\s+/ /g;
                     $self->{isMovie} = 4;
                 }
-                elsif (($tagname eq "span") && ($attr->{class} eq "fs11") && ($self->{isMovie} eq 4))   
+                elsif (($tagname eq "span")
+                    && ($attr->{class}   eq "fs11")
+                    && ($self->{isMovie} eq 4))
                 {
-                    $self->{isInfo} = 1;
-                    $self->{isMovie} = 0;            
+                    $self->{isInfo}  = 1;
+                    $self->{isMovie} = 0;
                 }
                 elsif (($tagname eq "br") && ($self->{isInfo} eq 1))
                 {
@@ -76,7 +81,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif (($tagname eq "br") && ($self->{isInfo} eq 2))
                 {
                     $self->{isInfo} = 3;
-                }            
+                }
             }
         }
         else
@@ -104,7 +109,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif (($tagname eq "div") && ($attr->{class} eq "poster"))
             {
                 $self->{insidePicture} = 1;
-            }    
+            }
             elsif (($tagname eq "img") && ($self->{insidePicture} == 1))
             {
                 my $src = $attr->{src};
@@ -123,13 +128,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         $self->{curInfo}->{image} = "empty";
                     }
                 }
-            }        
+            }
             elsif ($tagname eq "actors")
             {
                 $self->{insideActors} = 1;
-                $self->{insideCast} = 0;
-                $self->{insideActor} = 0;
-                $self->{insideRole} = 0;
+                $self->{insideCast}   = 0;
+                $self->{insideActor}  = 0;
+                $self->{insideRole}   = 0;
             }
             elsif (($tagname eq "h2") && ($self->{insideActors}))
             {
@@ -143,7 +148,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideRole} = 1;
             }
-            elsif (($tagname eq "table") && ($attr->{class} =~ /castingdata/) && ($self->{insideActors}))
+            elsif (($tagname eq "table")
+                && ($attr->{class} =~ /castingdata/)
+                && ($self->{insideActors}))
             {
                 # Alternate way the page lists cast
                 $self->{insideCast} = 2;
@@ -175,24 +182,24 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         elsif ($tagname eq "span")
         {
-            $self->{insideDirector} = 0;
+            $self->{insideDirector}    = 0;
             $self->{insidePressRating} = 0;
         }
         elsif ($tagname eq "div")
         {
             $self->{insidePicture} = 0;
-        }   
+        }
         elsif ($tagname eq "table")
         {
             $self->{insideResults} = 0;
-        }   
-         
+        }
+
         elsif ($tagname eq "actors")
         {
             $self->{insideActors} = 0;
-            $self->{insideCast} = 0;
-            $self->{insideActor} = 0;
-            $self->{insideRole} = 0;
+            $self->{insideCast}   = 0;
+            $self->{insideActor}  = 0;
+            $self->{insideRole}   = 0;
         }
         elsif ((($tagname eq "div") || ($tagname eq "table")) && ($self->{insideCast}))
         {
@@ -201,13 +208,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         elsif (($tagname eq "tr") && ($self->{insideCast} > 1))
         {
             $self->{insideActor} = 0;
-            $self->{insideRole} = 0;        
+            $self->{insideRole}  = 0;
         }
         elsif (($tagname eq "a") && ($self->{insideActor}))
         {
             $self->{insideActor} = 0;
         }
-        elsif ($tagname eq "p") {
+        elsif ($tagname eq "p")
+        {
             if ($self->{insideRole})
             {
                 $self->{insideRole} = 0;
@@ -227,44 +235,45 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($origtext =~ m/dans les titres de films/)
             {
-                $self->{insideResults} = 1;                
+                $self->{insideResults} = 1;
             }
             if ($self->{isMovie} eq 3)
             {
-                $self->{itemsList}[$self->{itemIdx}]->{title} .= $origtext;
+                $self->{itemsList}[ $self->{itemIdx} ]->{title} .= $origtext;
             }
             if ($self->{isInfo} eq 1)
             {
-                if ( $origtext =~ /\s*([0-9]{4})/ )
+                if ($origtext =~ /\s*([0-9]{4})/)
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{date} = $1;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{date} = $1;
                 }
             }
             elsif ($self->{isInfo} eq 2)
             {
-                if ( $origtext =~ /^\s*de (.*)/ )
+                if ($origtext =~ /^\s*de (.*)/)
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{director} = $1;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{director} = $1;
                 }
             }
             elsif ($self->{isInfo} eq 3)
             {
-                if (( $origtext =~ m/^\s*avec (.*)/ ) && (!$self->{itemsList}[$self->{itemIdx}]->{actors}))
+                if (   ($origtext =~ m/^\s*avec (.*)/)
+                    && (!$self->{itemsList}[ $self->{itemIdx} ]->{actors}))
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{actors} = $1;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{actors} = $1;
                 }
                 $self->{isInfo} = 0;
-            }                        
+            }
         }
         else
         {
             $origtext =~ s/[\r\n]//g;
             $origtext =~ s/^\s*//;
-            $origtext =~ s/\s*$//;    
+            $origtext =~ s/\s*$//;
             if (length($origtext) < 1)
             {
-                $self->{insideGenre} = 0;                            
-            }       
+                $self->{insideGenre} = 0;
+            }
             elsif (($self->{inside}->{h1}) && !($self->{inside}->{script}))
             {
                 $self->{curInfo}->{title} = $origtext;
@@ -274,13 +283,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{date} = $origtext;
                 $self->{insideDate} = 0;
             }
-            elsif (( $origtext =~ /^Date de sortie/ )
-                && ( !$self->{curInfo}->{date} ))
+            elsif (($origtext =~ /^Date de sortie/)
+                && (!$self->{curInfo}->{date}))
             {
                 $self->{insideDate} = 1;
             }
-            elsif (( $origtext =~ /^Date de reprise/ )
-                && ( !$self->{curInfo}->{date} ))
+            elsif (($origtext =~ /^Date de reprise/)
+                && (!$self->{curInfo}->{date}))
             {
                 $self->{insideDate} = 1;
             }
@@ -289,22 +298,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext = ", " if $origtext =~ m/^,/;
                 $self->{curInfo}->{director} .= $origtext;
             }
-            elsif ( $origtext =~ /^R..?alis..? par/ )
+            elsif ($origtext =~ /^R..?alis..? par/)
             {
                 $self->{insideDirector} = 1;
             }
             elsif ($self->{insideOriginal} eq 2)
             {
                 $self->{curInfo}->{original} = $origtext;
-                $self->{insideOriginal} = 0;                
+                $self->{insideOriginal} = 0;
             }
-            elsif ( $origtext =~ /^Titre original/ )
+            elsif ($origtext =~ /^Titre original/)
             {
                 $self->{insideOriginal} = 1;
             }
-            elsif ( $origtext =~ m/^[\s\n]*Dur..?e[\s\n]*:[\s\n]*(.*)Ann/ )
-            {          
-                $self->{insideGenre} = 0; 
+            elsif ($origtext =~ m/^[\s\n]*Dur..?e[\s\n]*:[\s\n]*(.*)Ann/)
+            {
+                $self->{insideGenre} = 0;
                 $self->{curInfo}->{time} = $1;
             }
             elsif ($self->{insideGenre} eq 2)
@@ -312,19 +321,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $origtext = ";" if $origtext =~ m/^,/;
                 $self->{curInfo}->{genre} .= $origtext;
             }
-            elsif ( $origtext =~ /^[\s\n]*Genre/ )
+            elsif ($origtext =~ /^[\s\n]*Genre/)
             {
                 $self->{insideCountry} = 0;
-                $self->{insideGenre} = 1;
+                $self->{insideGenre}   = 1;
             }
             elsif ($self->{insideCountry} eq 2)
             {
-                if ($origtext ne '.') {
+                if ($origtext ne '.')
+                {
                     $origtext = ", " if $origtext =~ m/^,/;
                     $self->{curInfo}->{country} .= $origtext;
                 }
             }
-            elsif ( $origtext =~ /^Long-m..?trage/ )
+            elsif ($origtext =~ /^Long-m..?trage/)
             {
                 $self->{insideCountry} = 1;
             }
@@ -340,7 +350,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insidePressRating} = 1;
             }
-            elsif (( $origtext =~ /^\((.*)\)/ ) && ($self->{insidePressRating} == 1))
+            elsif (($origtext =~ /^\((.*)\)/) && ($self->{insidePressRating} == 1))
             {
                 my $rating = $1;
                 $rating =~ s/,/\./g;
@@ -350,14 +360,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{insideActor} == 1)
             {
                 # Actors from casting page
-                $self->{curInfo}->{actors}->[$self->{actorsCounter}]->[0]=$origtext
-                if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                $self->{curInfo}->{actors}->[ $self->{actorsCounter} ]->[0] = $origtext
+                  if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
                 $self->{actorsCounter}++;
             }
             elsif ($self->{insideRole} == 1)
             {
                 my $role = "";
-                # Roles from casting page              
+                # Roles from casting page
                 if ($origtext =~ m/R..?le : (.*)/)
                 {
                     $role = $1;
@@ -369,21 +379,21 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 # As we incremented it above, we have one more chance here to add a role
                 # Without <= we would skip the role for last actor
-                push @{$self->{curInfo}->{actors}->[$self->{actorsCounter} - 1]}, $role
-                    if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                push @{$self->{curInfo}->{actors}->[ $self->{actorsCounter} - 1 ]}, $role
+                  if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
             }
             elsif ($self->{insideRole} == 2)
             {
                 # Role from casting page
-                $self->{role} = $origtext;
+                $self->{role}       = $origtext;
                 $self->{insideCast} = 3;
                 $self->{insideRole} = 0;
             }
             elsif ($self->{insideActor} == 2)
             {
                 # Actor from casting page
-                push @{$self->{curInfo}->{actors}}, [$origtext,$self->{role}]
-                    if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                push @{$self->{curInfo}->{actors}}, [ $origtext, $self->{role} ]
+                  if ($self->{actorsCounter} <= $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
                 $self->{actorsCounter}++;
                 $self->{insideActor} = 0;
             }
@@ -397,20 +407,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my $self  = $class->SUPER::new();
 
         $self->{hasField} = {
-            title => 1,
-            date => 1,
+            title    => 1,
+            date     => 1,
             director => 1,
-            actors => 1,
+            actors   => 1,
         };
 
-        $self->{isInfo} = 0;
-        $self->{isMovie} = 0;
+        $self->{isInfo}        = 0;
+        $self->{isMovie}       = 0;
         $self->{insideResults} = 0;
-        $self->{curName} = undef;
-        $self->{curUrl} = undef;
-        $self->{actorsCounter}=0;
+        $self->{curName}       = undef;
+        $self->{curUrl}        = undef;
+        $self->{actorsCounter} = 0;
 
-        bless ($self, $class);
+        bless($self, $class);
         return $self;
     }
 
@@ -425,57 +435,58 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             # Get cast page list
             my $pageUrl = $self->{loadedUrl};
             $pageUrl =~ s/fichefilm_/casting_/;
-            
+
             my $page = $self->loadPage($pageUrl, 0, 1);
             # Grab the actors section, place it in the fetched html. Not the nicest way of grabbing
-            # this section, since we end up with mismatched tags, but it works     
-            if ($page =~ m/<a class=.anchor. id=.actors.>(.*?)<a class=.anchor. id=.production.><\/a>/s)
+            # this section, since we end up with mismatched tags, but it works
+            if ($page =~
+                m/<a class=.anchor. id=.actors.>(.*?)<a class=.anchor. id=.production.><\/a>/s)
             {
                 my $src = "<actors>$1</actors></body>";
                 $html =~ s/<\/body>/$src/;
             }
         }
-        
+
         return $html;
     }
-    
+
     sub getSearchUrl
     {
         my ($self, $word) = @_;
 
         return "http://www.allocine.fr/recherche/?q=$word&f=3&rub=1";
     }
-    
+
     sub getSearchCharset
     {
         my $self = shift;
-        
+
         # Need urls to be double character encoded
         return "utf8";
     }
-    
+
     sub getItemUrl
     {
         my ($self, $url) = @_;
-		
-        return "http://www.allocine.fr".$url;
+
+        return "http://www.allocine.fr" . $url;
     }
 
     sub getName
     {
         return "Allocine.fr";
     }
-    
+
     sub getAuthor
     {
         return 'Tian';
     }
-    
+
     sub getLang
     {
         return 'FR';
     }
-    
+
     sub getCharset
     {
         return "UTF-8";

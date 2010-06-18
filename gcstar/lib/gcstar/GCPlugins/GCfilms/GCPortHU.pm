@@ -10,252 +10,309 @@ use strict;
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
+
     package GCPlugins::GCfilms::GCPluginPortHU;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
- 
-    sub start {
+
+    sub start
+    {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
 
-        if ($self->{parsingEnded}) {
+        if ($self->{parsingEnded})
+        {
             return;
         }
-        
-        if ($self->{parsingList}) {
-            if ($tagname eq "a") {
-                if ($attr->{href} =~ m:(/pls/fi/films.film_page.*):) {
-		    if ($self->{insideBoldText}) {
-			my $url = $1;
-			$self->{isMovie} = 1;
-			$self->{isInfo} = 1;
-			$self->{itemIdx}++;
-			$self->{itemsList}[$self->{itemIdx}]->{url} = $url;
-		    } else {
-			$self->{isMovie} = 0;
-			$self->{isInfo} = 0;
-		    }
+
+        if ($self->{parsingList})
+        {
+            if ($tagname eq "a")
+            {
+                if ($attr->{href} =~ m:(/pls/fi/films.film_page.*):)
+                {
+                    if ($self->{insideBoldText})
+                    {
+                        my $url = $1;
+                        $self->{isMovie} = 1;
+                        $self->{isInfo}  = 1;
+                        $self->{itemIdx}++;
+                        $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
+                    }
+                    else
+                    {
+                        $self->{isMovie} = 0;
+                        $self->{isInfo}  = 0;
+                    }
                 }
-            } elsif ($tagname eq "span") {
-		if ($attr->{class} eq "txt") {
-		    $self->{isInfo}++ 
-			if $self->{isInfo};
-		}
-		$self->{insideBoldText} = ($attr->{class} eq "btxt");
-	    }
-        } else {
-            if ($tagname eq "img") {
-                if (($attr->{class} eq "object_picture")
-		    && (! $self->{curInfo}->{image})) {
-		    if ($attr->{src} =~ m:/picture/.*\.jpg$:) {
-			my $img = 'http://port.hu';
-			$img .= $attr->{src};
-			$self->{curInfo}->{image} = $img;
-		    }
-		    $self->{insideOtherTitles} = 0;
-		    $self->{insideDescription} = 1;
+            }
+            elsif ($tagname eq "span")
+            {
+                if ($attr->{class} eq "txt")
+                {
+                    $self->{isInfo}++
+                      if $self->{isInfo};
                 }
-            } elsif ($tagname eq "div") {
-		if (($attr->{class} eq "separator")
-		    && $self->{insideActors}) {
-		    $self->{insideActors} = 0;
-		    $self->{insideSynopsis} = 1;
-		}
-	    } elsif ($tagname eq "span") {
-		if ($attr->{class} eq "blackbigtitle") {
-		    $self->{insideTitle} = 1;
-		}elsif ($attr->{class} eq "btxt") {
-		    $self->{insideBoldText} = 1;
-		}else {
-		    $self->{insideBoldText} = 0;
-		}
-		$self->{insideNormalText} = ($attr->{class} eq "txt");
-	    }
+                $self->{insideBoldText} = ($attr->{class} eq "btxt");
+            }
+        }
+        else
+        {
+            if ($tagname eq "img")
+            {
+                if (   ($attr->{class} eq "object_picture")
+                    && (!$self->{curInfo}->{image}))
+                {
+                    if ($attr->{src} =~ m:/picture/.*\.jpg$:)
+                    {
+                        my $img = 'http://port.hu';
+                        $img .= $attr->{src};
+                        $self->{curInfo}->{image} = $img;
+                    }
+                    $self->{insideOtherTitles} = 0;
+                    $self->{insideDescription} = 1;
+                }
+            }
+            elsif ($tagname eq "div")
+            {
+                if (($attr->{class} eq "separator")
+                    && $self->{insideActors})
+                {
+                    $self->{insideActors}   = 0;
+                    $self->{insideSynopsis} = 1;
+                }
+            }
+            elsif ($tagname eq "span")
+            {
+                if ($attr->{class} eq "blackbigtitle")
+                {
+                    $self->{insideTitle} = 1;
+                }
+                elsif ($attr->{class} eq "btxt")
+                {
+                    $self->{insideBoldText} = 1;
+                }
+                else
+                {
+                    $self->{insideBoldText} = 0;
+                }
+                $self->{insideNormalText} = ($attr->{class} eq "txt");
+            }
         }
     }
 
-    sub end {
-	my ($self, $tagname) = @_;
-		
-	$self->{inside}->{$tagname}--;
+    sub end
+    {
+        my ($self, $tagname) = @_;
+
+        $self->{inside}->{$tagname}--;
     }
 
-    sub text {
+    sub text
+    {
         my ($self, $origtext) = @_;
 
         return if length($origtext) < 2;
-        
+
         $origtext =~ s/&#34;/"/g;
         $origtext =~ s/&#179;/3/g;
         $origtext =~ s/&#[0-9]*;//g;
         $origtext =~ s/\n//g;
 
         return if ($self->{parsingEnded});
-        
-        if ($self->{parsingList}) {
-            if ($self->{isMovie}) {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isMovie} = 0;
-                $self->{isInfo} = 1;
+
+        if ($self->{parsingList})
+        {
+            if ($self->{isMovie})
+            {
+                $self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext;
+                $self->{isMovie}                                = 0;
+                $self->{isInfo}                                 = 1;
                 return;
             }
-	    if ($self->{isInfo} == 1) {
-		if ($origtext =~ m/\((.*)\)/) {
-		    $self->{itemsList}[$self->{itemIdx}]->{original} = $1;
-		}
-		$self->{isInfo} = 0
-		    if $origtext =~ m/^&nbsp;&nbsp;$/;
-	    }
-            if ($self->{isInfo} == 2) {
-		if ($origtext =~ m/([0-9]+)\)/) {
-		    $self->{itemsList}[$self->{itemIdx}]->{date} = $1;
-		}
-		if ($origtext =~ m/([0-9]+)\sperc/) {
-		    $self->{itemsList}[$self->{itemIdx}]->{time} = $1;
-		}
-                $self->{isInfo} = 0; 
+            if ($self->{isInfo} == 1)
+            {
+                if ($origtext =~ m/\((.*)\)/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{original} = $1;
+                }
+                $self->{isInfo} = 0
+                  if $origtext =~ m/^&nbsp;&nbsp;$/;
             }
-        } else {
-	    if ($self->{insideTitle}) {
-		$self->{curInfo}->{title} = $origtext;
-		$self->{insideTitle} = 0;
-		$self->{insideOtherTitles} = 1;
-		$self->{insideDescription} = 1;
-		return;
-	    }
-	    if ($self->{insideOtherTitles} &&
-		$self->{inside}->{center}) {
-		if ($origtext =~ m/\((.*)\)/) {
-		    $self->{curInfo}->{original} = $1;
-		}
-		$self->{insideOtherTitles} = 0;
-		return;
-	    }
-	    if ($self->{insideDescription} &&
-		$self->{insideBoldText}) {
-		if ($origtext =~ m/([0-9]+)\s+perc/) {
-		    $self->{curInfo}->{time} = $1;
-		}
-		if ($origtext =~ m/([0-9]+)$/) {
-		    $self->{curInfo}->{date} = $1;
-		}
-		if ($origtext =~ m/^([0-9]+)\s+�v/) {
+            if ($self->{isInfo} == 2)
+            {
+                if ($origtext =~ m/([0-9]+)\)/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{date} = $1;
+                }
+                if ($origtext =~ m/([0-9]+)\sperc/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{time} = $1;
+                }
+                $self->{isInfo} = 0;
+            }
+        }
+        else
+        {
+            if ($self->{insideTitle})
+            {
+                $self->{curInfo}->{title}  = $origtext;
+                $self->{insideTitle}       = 0;
+                $self->{insideOtherTitles} = 1;
+                $self->{insideDescription} = 1;
+                return;
+            }
+            if (   $self->{insideOtherTitles}
+                && $self->{inside}->{center})
+            {
+                if ($origtext =~ m/\((.*)\)/)
+                {
+                    $self->{curInfo}->{original} = $1;
+                }
+                $self->{insideOtherTitles} = 0;
+                return;
+            }
+            if (   $self->{insideDescription}
+                && $self->{insideBoldText})
+            {
+                if ($origtext =~ m/([0-9]+)\s+perc/)
+                {
+                    $self->{curInfo}->{time} = $1;
+                }
+                if ($origtext =~ m/([0-9]+)$/)
+                {
+                    $self->{curInfo}->{date} = $1;
+                }
+                if ($origtext =~ m/^([0-9]+)\s+�v/)
+                {
                     $self->{curInfo}->{age} = $1;
-		}
-	    }
-
-	    if ($origtext =~ m/^rendez/) {
-		$self->{insideDirector} = 1;
-		$self->{insideOtherTitles} = 0;
-		$self->{insideDescription} = 0;
-		return;
-	    }
-	    if ($self->{insideDirector}) {
-                $self->{curInfo}->{director} = $origtext;
-		$self->{insideDirector} = 0;
-		return;
-	    }
-
-	    if ($origtext =~ m/^szerepl/) {
-		$self->{insideActors} = 1;
-		return;
-	    }
-            if (($self->{insideActors}) && ($self->{inside}->{a})) {
-                $self->{curInfo}->{actors} .= $origtext.', '
-                    if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                $self->{actorsCounter}++;
-		return;
+                }
             }
 
-	    if ($origtext =~ m/^(Linkek|Bemutat|Aj�nl�k)/
-		&& $self->{insideBoldText}) {
-		$self->{parsingEnded} = 1;
-		$self->{insideSynopsis} = 0;
-		return;
-	    }
+            if ($origtext =~ m/^rendez/)
+            {
+                $self->{insideDirector}    = 1;
+                $self->{insideOtherTitles} = 0;
+                $self->{insideDescription} = 0;
+                return;
+            }
+            if ($self->{insideDirector})
+            {
+                $self->{curInfo}->{director} = $origtext;
+                $self->{insideDirector} = 0;
+                return;
+            }
 
-	    if ($self->{insideSynopsis}
-		&& $self->{insideNormalText}
-		&& $self->{inside}->{span}
-		&& !$self->{inside}->{a}) {
+            if ($origtext =~ m/^szerepl/)
+            {
+                $self->{insideActors} = 1;
+                return;
+            }
+            if (($self->{insideActors}) && ($self->{inside}->{a}))
+            {
+                $self->{curInfo}->{actors} .= $origtext . ', '
+                  if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                $self->{actorsCounter}++;
+                return;
+            }
+
+            if (   $origtext =~ m/^(Linkek|Bemutat|Aj�nl�k)/
+                && $self->{insideBoldText})
+            {
+                $self->{parsingEnded}   = 1;
+                $self->{insideSynopsis} = 0;
+                return;
+            }
+
+            if (   $self->{insideSynopsis}
+                && $self->{insideNormalText}
+                && $self->{inside}->{span}
+                && !$self->{inside}->{a})
+            {
                 ($self->{curInfo}->{synopsis} .= $origtext) =~ s/^\s*//;
             }
 
-
-	    #$self->{curInfo}->{genre} .= $self->capWord($origtext).',' if;
+            #$self->{curInfo}->{genre} .= $self->capWord($origtext).',' if;
             #$self->{curInfo}->{country} .= $origtext;
-            
+
         }
     }
 
-    sub new {
+    sub new
+    {
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
-        bless ($self, $class);
+        bless($self, $class);
 
         $self->{hasField} = {
-            title => 1,
-            date => 1,
+            title    => 1,
+            date     => 1,
             director => 0,
-            actors => 0,
-	    original => 1,
+            actors   => 0,
+            original => 1,
         };
 
-        $self->{isInfo} = 0;
-        $self->{isMovie} = 0;
+        $self->{isInfo}            = 0;
+        $self->{isMovie}           = 0;
         $self->{insideDescription} = 0;
-        $self->{insideSynopsis} = 0;
-        $self->{insideActors} = 0;
-        $self->{curName} = undef;
-        $self->{curUrl} = undef;
+        $self->{insideSynopsis}    = 0;
+        $self->{insideActors}      = 0;
+        $self->{curName}           = undef;
+        $self->{curUrl}            = undef;
 
         return $self;
     }
 
-    sub preProcess {
+    sub preProcess
+    {
         my ($self, $html) = @_;
-        
+
         $self->{parsingEnded} = 0;
-        
+
         $html =~ s/"&#34;/'"/g;
         $html =~ s/&#34;"/"'/g;
         $html =~ s|</a></b><br>|</a><br>|;
-        
+
         $self->{insideDescription} = 0;
-        $self->{insideSynopsis} = 0;
-        $self->{insideActors} = 0;
+        $self->{insideSynopsis}    = 0;
+        $self->{insideActors}      = 0;
 
         return $html;
     }
 
-    sub getSearchUrl {
-	my ($self, $word) = @_;
+    sub getSearchUrl
+    {
+        my ($self, $word) = @_;
 
-	my $base_url = 'http://www.port.hu/pls/ci/cinema.film_creator';
-	return "$base_url?i_text=$word&i_film_creator=1";
-    }
-    
-    sub getItemUrl {
-	my ($self, $url) = @_;
-		
-	my $base_url = 'http://www.port.hu';
-	return "$base_url$url";
+        my $base_url = 'http://www.port.hu/pls/ci/cinema.film_creator';
+        return "$base_url?i_text=$word&i_film_creator=1";
     }
 
-    sub getName {
+    sub getItemUrl
+    {
+        my ($self, $url) = @_;
+
+        my $base_url = 'http://www.port.hu';
+        return "$base_url$url";
+    }
+
+    sub getName
+    {
         return "port.hu";
     }
-    
-    sub getAuthor {
+
+    sub getAuthor
+    {
         return 'Anonymous';
     }
-    
-    sub getLang {
+
+    sub getLang
+    {
         return 'HU';
     }
-    
+
 }
 
 1;

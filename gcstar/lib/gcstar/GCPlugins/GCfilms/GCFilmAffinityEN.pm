@@ -29,6 +29,7 @@ use utf8;
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
+
     package GCPlugins::GCfilms::GCPluginFilmAffinityEN;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
@@ -36,43 +37,43 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+
         $self->{inside}->{$tagname}++;
-		
+
         if ($self->{parsingList})
         {
             if ($self->{parsingEnded})
             {
-                if (($tagname eq 'a') && 
-                   ($attr->{href} =~ /\/en\/.*\.php\?movie_id=([0-9]*)/))
+                if (   ($tagname eq 'a')
+                    && ($attr->{href} =~ /\/en\/.*\.php\?movie_id=([0-9]*)/))
                 {
-                    $self->{hasUrl} = 'film'.$1.'.html';
+                    $self->{hasUrl} = 'film' . $1 . '.html';
                 }
             }
-            elsif (!$self->{isMovie} &&
-                ($tagname eq 'a') && 
-                ($attr->{href} =~ /^\/en\/(film.*)$/))
-			{
+            elsif (!$self->{isMovie}
+                && ($tagname eq 'a')
+                && ($attr->{href} =~ /^\/en\/(film.*)$/))
+            {
                 my $url = $1;
                 $self->{isMovie} = 1;
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
             }
-            elsif (($tagname eq 'span') && 
-                   ($attr->{style} eq 'font-size: 10px; color:#666666'))
+            elsif (($tagname eq 'span')
+                && ($attr->{style} eq 'font-size: 10px; color:#666666'))
             {
                 $self->{isDirector} = 1;
             }
-            elsif (($tagname eq 'div') && 
-                   ($attr->{style} eq 'font-size: 10px'))
+            elsif (($tagname eq 'div')
+                && ($attr->{style} eq 'font-size: 10px'))
             {
                 $self->{isActors} = 1;
             }
         }
         else
         {
-            if (($tagname eq 'span') && 
-                ($attr->{style} eq 'color:#990000; font-size:16; font-weight: bold;'))
+            if (   ($tagname eq 'span')
+                && ($attr->{style} eq 'color:#990000; font-size:16; font-weight: bold;'))
             {
                 $self->{isTitle} = 1;
             }
@@ -85,7 +86,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif ($attr->{src} =~ /pics.*filmaffinity\.com\/.*-full\.jpg/)
                 {
                     $self->{curInfo}->{image} = $attr->{src}
-                        if not exists $self->{curInfo}->{image};
+                      if not exists $self->{curInfo}->{image};
                 }
             }
             elsif ($tagname eq 'a')
@@ -100,8 +101,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub end
     {
-		my ($self, $tagname) = @_;
-		
+        my ($self, $tagname) = @_;
+
         $self->{inside}->{$tagname}--;
     }
 
@@ -123,39 +124,39 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($self->{inside}->{title} && ($origtext !~ /^Search\s+for /))
             {
                 $self->{parsingEnded} = 1;
-                $self->{hasUrl} = 0;
-                $self->{itemIdx} = 0;
+                $self->{hasUrl}       = 0;
+                $self->{itemIdx}      = 0;
             }
             elsif ($self->{isMovie})
             {
                 return if $origtext !~ /\w/;
                 return if $origtext eq 'Add to lists';
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isMovie} = 0;
-                $self->{isTitle} = 1;
+                $self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext;
+                $self->{isMovie}                                = 0;
+                $self->{isTitle}                                = 1;
             }
             elsif ($self->{isTitle})
             {
                 (my $year = $origtext) =~ s/\s*\(([0-9]{4})\)\s*/$1/;
-                $self->{itemsList}[$self->{itemIdx}]->{date} = $year;
+                $self->{itemsList}[ $self->{itemIdx} ]->{date} = $year;
                 $self->{isTitle} = 0;
             }
             elsif ($self->{isDirector})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{director} = $origtext;
+                $self->{itemsList}[ $self->{itemIdx} ]->{director} = $origtext;
                 $self->{isDirector} = 0;
             }
             elsif ($self->{isActors})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{actors} = $origtext;
+                $self->{itemsList}[ $self->{itemIdx} ]->{actors} = $origtext;
                 $self->{isActors} = 0;
             }
         }
         else
         {
             $origtext =~ s/^\s*//;
-                 
-            return if !$origtext;       
+
+            return if !$origtext;
             if ($self->{isTitle})
             {
                 $self->{curInfo}->{title} = $origtext;
@@ -164,29 +165,29 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{isOrig})
             {
                 $self->{curInfo}->{original} = $origtext;
-                $self->{isOrig} = 0;   
+                $self->{isOrig} = 0;
             }
             elsif ($self->{isDate})
             {
                 $self->{curInfo}->{date} = $origtext;
-                $self->{isDate} = 0;   
+                $self->{isDate} = 0;
             }
             elsif ($self->{isTime})
             {
                 $self->{curInfo}->{time} = $origtext;
-                $self->{isTime} = 0;   
+                $self->{isTime} = 0;
             }
             elsif ($self->{isDirector})
             {
                 $self->{curInfo}->{director} = $origtext;
-                $self->{isDirector} = 0;   
+                $self->{isDirector} = 0;
             }
             elsif ($self->{isActors})
             {
                 if ($self->{inside}->{a} && $origtext)
                 {
                     $origtext =~ s/\n//g;
-                    $self->{curInfo}->{actors} .= $origtext.', ';
+                    $self->{curInfo}->{actors} .= $origtext . ', ';
                 }
             }
             elsif ($self->{isGenre})
@@ -200,7 +201,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{synopsis} = $origtext;
                 $self->{isSynopsis} = 0;
             }
-            
+
             if ($self->{inside}->{b})
             {
                 if ($origtext eq 'ORIGINAL TITLE')
@@ -235,30 +236,30 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif ($origtext eq 'SYNOPSIS/PLOT')
                 {
                     $self->{isSynopsis} = 1;
-                }                
+                }
             }
-            
+
         }
-    } 
+    }
 
     sub new
     {
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
-        bless ($self, $class);
+        bless($self, $class);
 
         $self->{hasField} = {
-            title => 1,
-            date => 1,
+            title    => 1,
+            date     => 1,
             director => 1,
-            actors => 1,
+            actors   => 1,
         };
 
-        $self->{isInfo} = 0;
+        $self->{isInfo}  = 0;
         $self->{isMovie} = 0;
         $self->{curName} = undef;
-        $self->{curUrl} = undef;
+        $self->{curUrl}  = undef;
 
         return $self;
     }
@@ -271,25 +272,25 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         return $html;
     }
-    
+
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-	
+        my ($self, $word) = @_;
+
         return "http://www.filmaffinity.com/en/search.php?stext=$word&stype=title";
     }
-    
+
     sub getItemUrl
     {
-		my ($self, $url) = @_;
-		
-        return 'http://www.filmaffinity.com/en/'.$url;
+        my ($self, $url) = @_;
+
+        return 'http://www.filmaffinity.com/en/' . $url;
     }
 
     sub changeUrl
     {
         my ($self, $url) = @_;
-        
+
         return $url;
     }
 
@@ -297,11 +298,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return "Film affinity (EN)";
     }
-    
+
     sub getCharset
     {
         my $self = shift;
-    
+
         return "ISO-8859-1";
     }
 
@@ -309,7 +310,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return 'Tian & PIN edited by FiXx';
     }
-    
+
     sub getLang
     {
         return 'EN';

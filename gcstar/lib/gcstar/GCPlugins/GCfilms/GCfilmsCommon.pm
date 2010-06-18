@@ -24,25 +24,26 @@ package GCPlugins::GCfilms::GCfilmsCommon;
 
 use strict;
 
-our $MAX_ACTORS = 10;
+our $MAX_ACTORS    = 10;
 our $MAX_DIRECTORS = 4;
 
 use GCPlugins::GCPluginsBase;
 
 {
+
     package GCPlugins::GCfilms::GCfilmsPluginsBase;
 
     use base qw(GCPluginParser);
-    
+
     sub new
     {
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
-        bless ($self, $class);
+        bless($self, $class);
         return $self;
     }
-    
+
     sub getSearchFieldsArray
     {
         return ['title'];
@@ -51,19 +52,19 @@ use GCPlugins::GCPluginsBase;
     sub loadUrl
     {
         my ($self, $url) = @_;
-        
-        $self->{actorsCounter} = 0;
+
+        $self->{actorsCounter}   = 0;
         $self->{directorCounter} = 0;
         $self->SUPER::loadUrl($url);
 
-        if (! $self->{curInfo}->{title} && $self->{curInfo}->{original})
+        if (!$self->{curInfo}->{title} && $self->{curInfo}->{original})
         {
-            $self->{curInfo}->{title} = $self->{curInfo}->{original};
+            $self->{curInfo}->{title}    = $self->{curInfo}->{original};
             $self->{curInfo}->{original} = '';
         }
         return $self->{curInfo};
     }
-    
+
 }
 
 1;
