@@ -137,6 +137,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideDirector} = 1;
                 }
+                elsif ($origtext eq "User Rating")
+                {
+                    $self->{insideRating} = 1;
+                }
                 elsif ($origtext =~ m/Description/)
                 {
                     $self->{insideSynopsis} = 1;
@@ -171,6 +175,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{curInfo}->{director} = $origtext if $origtext ne "US Distribution";
                     $self->{insideDirector} = 0;
+                }
+                elsif ($self->{insideRating})
+                {
+                    $origtext =~ m|([\d\.]+)/10\.0|;
+                    $self->{curInfo}->{ratingpress} = int ($1 + 0.5);
+                    $self->{insideRating} = 0;
                 }
                 elsif ($self->{insideSynopsis})
                 {
