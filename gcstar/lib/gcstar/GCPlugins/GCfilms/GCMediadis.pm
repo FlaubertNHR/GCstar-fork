@@ -51,10 +51,23 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{itemIdx}++;
                     $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
                 }
+                elsif (($self->{couldBeCast}==1)
+                  && ($attr->{href} =~ m|http://www\.mediadis\.com/products/search\.asp|))
+                {
+                    # yes, found the magic link. director(s) to follow.
+                    $self->{couldBeCast} = 2;
+                }
             }
-            if (($tagname eq 'td') && ($attr->{align} eq 'center') && ($attr->{class} eq 'search-list'))
+            if (($tagname eq 'td') && ($attr->{class} eq 'search-list'))
             {
-                $self->{couldBeYear} = 1;
+                if ($attr->{align} eq 'center')
+                {
+                    $self->{couldBeYear} = 1;
+                }
+                if (($attr->{align} eq 'left') && ($attr->{colspan} eq '5'))
+                {
+                    $self->{couldBeCast} = 1;
+                }
             }
         }
         else
@@ -85,6 +98,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
+
+        if ($self->{parsingList})
+        {
+            if ($tagname eq 'tr') {
+                $self->{couldBeCast} = 0;
+            }
+        }
     }
 
     sub text
@@ -95,26 +115,59 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
+            $origtext =~ s/^\s*(\S*)\s*$/$1/;	# remove surrouding whitespace
+
             if ($self->{isMovie})
             {
-                $self->{itemsList}[ $self->{itemIdx} ]->{"title"} = $self->capWord($origtext);
+                $self->{itemsList}[ $self->{itemIdx} ]->{title} = $self->capWord($origtext);
                 $self->{isMovie}                                  = 0;
                 $self->{isInfo}                                   = 1;
                 return;
             }
-            elsif (($self->{couldBeYear}))
+            elsif ($self->{couldBeYear})
             {
-                $self->{itemsList}[ $self->{itemIdx} ]->{'date'} = $1 if $origtext =~ m/([0-9]{4})/;
+                $self->{itemsList}[ $self->{itemIdx} ]->{date} = $1 
+                  if $origtext =~ m/([0-9]{4})/;
                 $self->{couldBeYear} = 0;
+            }
+            elsif ($self->{couldBeCast} == 2)	# waiting for director name
+            {
+                if ($origtext eq "-")
+                {
+                    $self->{couldBeCast} = 3;	# read actors now
+                }
+                elsif (!$self->{itemsList}[ $self->{itemIdx} ]->{director})
+                {
+                    # revert the failed name transposure done my mediadis:
+                    $origtext =~ s/^(.*) (\S+)$/$2 $1/;
+                    # only one entry, no list.
+                    $self->{itemsList}[ $self->{itemIdx} ]->{director} = $origtext;
+                }
+            }
+            elsif ($self->{couldBeCast} == 3)	# waiting for actors names
+            {
+                if ($origtext)
+                {
+                    # revert the failed name transposure done my mediadis:
+                    $origtext =~ s/^(.*) (\S+)$/$2 $1/;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{actors} .= $origtext;
+                }
             }
         }
         else
         {
             $origtext =~ s/ : //g if !$self->{insideSynopsis};
-            if ($self->{insideGenre})
+            if ($self->{insideRating})
+            {
+                $origtext =~ s{(\d+),(\d+)/10}{$1.$2};
+                $self->{curInfo}->{ratingpress} = int ($origtext + 0.5);
+                $self->{insideRating} = 0;
+            }
+            elsif ($self->{insideGenre})
             {
                 $origtext =~ s/ - /,/g;
-                $self->{curInfo}->{genre} .= $origtext;
+                # don't scream! Convert all caps to first cap only.
+                $self->{curInfo}->{genre} .= ucfirst(lc($origtext)); 
                 $self->{insideGenre} = 0;
             }
             elsif ($self->{insideDate})
@@ -124,8 +177,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideDirector})
             {
-                $origtext =~ s/ - /, /g;
-                $self->{curInfo}->{director} = $origtext if !$self->{curInfo}->{director};
+                if (!$self->{curInfo}->{director})
+                {
+                    my @directors = split(/\s+-\s+/, $origtext);
+                    for (my $i=0; $i<@directors; $i++)
+                    {
+                        # revert the failed name transposure done my mediadis:
+                        $directors[$i] =~ s/^(.*) (\S+)$/$2 $1/;
+                    }
+                    $self->{curInfo}->{director} = join (', ', @directors);
+                }
                 $self->{insideDirector} = 0;
             }
             elsif ($self->{insideSynopsis})
@@ -145,8 +206,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideActors})
             {
-                $origtext =~ s/ - /, /g;
-                $self->{curInfo}->{actors} = $origtext if !$self->{curInfo}->{actors};
+                foreach my $name (split(/\s+-\s+/, $origtext))
+                {
+                    # revert the failed name transposure done my mediadis:
+                    # move the first name part back in front.
+                    $name =~ s/^(.*) (\S+)$/$2 $1/;
+                    # and store the actors in a proper list.
+                    push @{$self->{curInfo}->{actors}}, [$name]
+                      if ($self->{actorsCounter} <
+                        $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                    $self->{actorsCounter}++;
+                }
                 $self->{insideActors} = 0;
             }
             elsif ($self->{insideOrig})
@@ -166,7 +236,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideOrig}     = 1 if $origtext =~ m/Original title/;
                 $self->{insideTime}     = 1 if $origtext =~ m/Duration/;
                 $self->{insideNat}      = 1 if $origtext =~ m/Country/;
-                $self->{insideActors}   = 1 if $origtext =~ m/Actors/;
+                $self->{insideActors}   = 1 if $origtext =~ m/Actors/
+                                            or $origtext =~ m/Voice of/;
+            }
+            if ($self->{inside}->{td})
+            {
+                if ($origtext =~ m/Global rating/)
+                {
+                    $self->{insideRating} = 1;
+                }
             }
         }
     }
@@ -180,9 +258,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         $self->{hasField} = {
             title    => 1,
-            date     => 1,
-            director => 0,
-            actors   => 0
+            date     => 0,  # hide the date as it is wrong most of the time
+            director => 1,
+            actors   => 1
         };
 
         $self->{isInfo}  = 0;
