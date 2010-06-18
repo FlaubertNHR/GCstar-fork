@@ -96,6 +96,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{image} = $attr->{href};
                 }
             }
+            elsif ($tagname eq 'td')
+            {
+                if ($attr->{style} =~ /font-size:22px; font-weight: bold;/)
+                {
+                    $self->{isRating} = 1;
+                }
+            }
         }
     }
 
@@ -201,6 +208,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{synopsis} = $origtext;
                 $self->{isSynopsis} = 0;
             }
+            elsif ($self->{isRating})
+            {
+                $origtext =~ s/,/\./;	# replace comma
+                $self->{curInfo}->{ratingpress} = int($origtext + 0.5);
+                $self->{isRating} = 0;
+            }
 
             if ($self->{inside}->{b})
             {
@@ -277,7 +290,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        return "http://www.filmaffinity.com/en/search.php?stext=$word&stype=title";
+        return "http://www.filmaffinity.com/en/search.php?"
+              ."stext=$word&stype=title";
     }
 
     sub getItemUrl

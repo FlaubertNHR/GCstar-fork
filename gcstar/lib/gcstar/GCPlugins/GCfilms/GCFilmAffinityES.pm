@@ -290,7 +290,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        return "http://www.filmaffinity.com/es/search.php?stext=$word&stype=title";
+        return "http://www.filmaffinity.com/es/search.php?"
+              ."stext=$word&stype=title";
     }
 
     sub getItemUrl
