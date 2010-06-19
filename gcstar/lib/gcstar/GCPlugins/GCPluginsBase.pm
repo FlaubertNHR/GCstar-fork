@@ -338,7 +338,8 @@ use utf8;
     {
         my $self = shift;
         $ua->cookie_jar(HTTP::Cookies::Netscape->new(
-          'file' => "$self->{cookieJar}"));
+          'file' => "$self->{cookieJar}",
+          'autosave' => 1,));
     }
 
     # Used to set the number of passes the plugin requires
