@@ -259,6 +259,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $html =~ s/&#34;"/"'/g;
         $html =~ s|</a></b><br>|</a><br>|;
 
+        if ($self->{parsingList})
+        {
+            $html =~ s{</?span[^>]*>}{}gi;	# remove all <span> tags
+        }
+
         $self->{insideDescription} = 0;
         $self->{insideSynopsis}    = 0;
 
@@ -269,16 +274,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        my $base_url = 'http://odeon.hu/kat.phtml';
-        return "$base_url?search=$word&scat=5&btn_hirlev.x=13&btn_hirlev.y=5";
+        return "http://odeon.hu/kat.phtml?".
+          "search=$word&scat=5&btn_hirlev.x=13&btn_hirlev.y=5";
     }
 
     sub getItemUrl
     {
         my ($self, $url) = @_;
 
-        my $base_url = 'http://www.odeon.hu';
-        return "$base_url$url";
+        return "http://www.odeon.hu$url";
     }
 
     sub getName
