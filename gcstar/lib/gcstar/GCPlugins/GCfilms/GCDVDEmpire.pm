@@ -286,7 +286,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		    }
 		    elsif ( $self->{isRating}) 
 		    {
-			$self->{curInfo}->{rating} = int($origtext * 2); #"number"
+			$self->{curInfo}->{ratingpress} = int($origtext * 2); #"number"
 			$self->{isRating} = 0 ;
 		    }
 		    elsif ( ( !$self->{SynopsisEnded} ) 
