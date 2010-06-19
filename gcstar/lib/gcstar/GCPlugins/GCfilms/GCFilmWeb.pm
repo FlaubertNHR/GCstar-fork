@@ -137,6 +137,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $origtext) = @_;
 
+        $origtext =~ s/^\s*//m;
+        $origtext =~ s/\s*$//m;
+
+        return if !$origtext;
+
         if ($self->{parsingList})
         {
             return if ($self->{parsingEnded});
@@ -145,8 +150,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($self->{inside}->{a})
                 {
-                    $origtext =~ s/^\s*//m;
-                    $origtext =~ s/\s*$//m;
                     my $title;
                     my $original;
                     ($title, $original) = split (/\s*\/\s*/, $origtext, 2);
@@ -165,22 +168,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isCountry})
             {
-                $origtext =~ s/^\s*//m;
-                $origtext =~ s/\s*$//m;
-                return if (!$origtext);
-                $self->{itemsList}[ $self->{itemIdx} ]->{extra} .= ","
-                  if $self->{itemsList}[ $self->{itemIdx} ]->{extra};
-
-                $self->{itemsList}[ $self->{itemIdx} ]->{extra} .= $origtext;
+                $self->{itemsList}[ $self->{itemIdx} ]->{country} .=
+                  $self->{itemsList}[ $self->{itemIdx} ]->{country} ? 
+                  ", " . $origtext 
+                  : $origtext;
                 $self->{isCountry} = 0;
             }
         }
         else
         {
-            $origtext =~ s/^\s*//m;
-            $origtext =~ s/\s*$//m;
-
-            return if !$origtext;
 
             if ($self->{inside}->{title})
             {
@@ -270,6 +266,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             director => 0,
             actors   => 0,
             original => 1,
+            country  => 1,
         };
 
         $self->{isMovie}   = 0;
@@ -320,12 +317,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "FilmWeb";
+        return 'FilmWeb';
     }
 
     sub getExtra
     {
-        return 'produkcja';	# = country
+        return '';
     }
 
 
@@ -333,7 +330,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my $self = shift;
 
-        return "ISO-8859-2";
+        return 'ISO-8859-2';
     }
 
     sub getAuthor

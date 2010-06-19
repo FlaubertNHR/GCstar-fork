@@ -22,6 +22,8 @@ name="GCfilms">
 				<field>date</field>
 				<field>director</field>
 				<field>actors</field>
+				<field>original</field>
+				<field>country</field>
 				<field>format</field>
 			</results>
 		</fields>
