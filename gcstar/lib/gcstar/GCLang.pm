@@ -163,7 +163,14 @@ sub updateModelSpecificStrings
     foreach my $string (keys %{$self->{lang}})
     {
         $self->{lang}->{$string} = $self->{originalLang}->{$string};
-        $self->{lang}->{$string} =~ s/{(.*)}/$itemStrings->{$1}/e;
+        if (ref $itemStrings eq 'HASH') 
+        {
+            $self->{lang}->{$string} =~ s/{(.*)}/$itemStrings->{$1}/e;
+        }
+        else
+        {
+            $self->{lang}->{$string} =~ s/{(.*)}/$itemStrings/e;
+        }
     }
 }
 
