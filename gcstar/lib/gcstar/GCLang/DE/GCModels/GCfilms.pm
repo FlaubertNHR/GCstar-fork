@@ -32,9 +32,14 @@
     our %lang = (
     
         CollectionDescription => 'Filmsammlung',
-        Items => 'Filme',
+        Items => {0 => 'Film',
+                  1 => 'Film',
+                  X => 'Filme',
+                  lowercase1 => 'film',
+                  lowercaseX => 'filme'
+                  },
+        
         NewItem => 'Neuer Film',
-    
     
         Id => 'Kennung',
         Title => 'Titel',

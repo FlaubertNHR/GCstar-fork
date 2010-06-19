@@ -32,7 +32,12 @@
     our %lang = (
     
         CollectionDescription => 'Musiksammlung',
-        Items => 'Alben',
+        Items => {0 => 'Album',
+          1 => 'Album',
+          X => 'Alben',
+          lowercase1 => 'album',
+          lowercaseX => 'alben'
+          },
         NewItem => 'Neues Album',
     
         Unique => 'ISRC/EAN',
