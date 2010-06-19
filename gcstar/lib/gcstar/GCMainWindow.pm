@@ -256,9 +256,19 @@ use Gtk2;
           
         if ($existing)
         {
-            # We don't want to update the title during a refresh. Otherwise it gets too difficult
-            # with translated titles and alternative titles overriding what the user's entered
-            $info->{$self->{model}->{commonFields}->{title}} = $self->{ignoreString};
+            # We only want to update blank fields during the refresh
+            foreach my $field (keys(%{$info}))
+            {
+                # Loop through fields returned and check if they were previously blank
+                # or an empty array. Only exception is the press rating field,
+                # which we'll always want to update
+                if ((($self->{panel}->$field) && ($field ne 'ratingpress'))
+                        && !((ref($self->{panel}->$field)) && ( @{$self->{panel}->$field} == 0)))
+                {
+                    # Ignore field
+                    $info->{$field} =  $self->{ignoreString};
+                }
+            }
             $self->addItem($info, 0);
         }
         else
