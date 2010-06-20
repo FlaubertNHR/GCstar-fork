@@ -11,6 +11,8 @@
 	    - Default plugin choice now matches with the user's language settings
 	    - Added Update button to items, which refreshes the current item's
 	        details from the web page it was originally fetched from
+        - Dragging and dropping video files to a movie collection will add them
+            to the collection
 	* New translations
 		- Chinese (Traditional) translation added thanks to 林雪凡.
 	* Default collections changes

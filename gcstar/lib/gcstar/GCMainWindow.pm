@@ -3512,12 +3512,24 @@ use Gtk2;
         sub drop_handler {
             my ($widget, $context, $widget_x, $widget_y, $data, $info, $time, $self) = @_;
             my $type = $data->type->name;
+            
+            my @videoExtensions = ('.aaf','.3gp','.asf','.avi','.flv','.m1v','.m2v','.m4v','.mkv','.mov',
+                                     '.mpeg','.mpg','.mpe','.mxf','.nsv','.ogg','.ogv','.rm','.swf','.wmv');
+            
+            my @ebookExtensions = ('.txt','.htm','.html','.azw','.opf','.tr2','.tr3','.aeh','.fb2','.chm',
+                                     '.pdf','.ps','.djvu','.lit','.pdb','.dnl','.xeb','.ceb','.lbr','.prc',
+                                     '.mobi','.epub','.lrf','.lrx','.pdg','.doc','.odt','.cbr','.cbz');            
+                                     
             if (($type eq 'text/uri-list')
              || ($type eq 'DROPFILES_DND'))
             {
                 my @files = split /\n/, $data->data;
                 my $numbers = scalar @files;
                 $numbers-- if ($files[$#files] =~ /^\W*$/);
+                
+                my ($filename, undef, $extension) = fileparse($files[0],qr{\..*});
+                $extension =~ s/[^\.\w]//g;
+                
                 if (($numbers == 1)
                  && ($files[0] =~ /\.gcs.?$/))
                 {
@@ -3531,6 +3543,12 @@ use Gtk2;
                 {
                     # One url has been dropped, parse it for item data
                     $self->loadUrl($files[0]);
+                }
+                elsif ((grep {$_ eq $extension} @videoExtensions)
+                         && ($self->{model}->{collection}->{name} eq 'GCfilms'))
+                {
+                    # At least one video file was dropped and a movie collection is open    
+                    $self->handleDroppedFiles(\@files, \@videoExtensions, 'trailer');
                 }
                 else
                 {
@@ -3577,6 +3595,36 @@ use Gtk2;
         $splash->setProgress(0.09) if $splash;
 
         $self->{options}->searchStop(0) if ($^O =~ /win32/i);
+    }
+    
+    sub handleDroppedFiles
+    {
+        my ($self, $files, $acceptedExtensions, $field) = @_;
+
+        foreach (@$files)
+        {
+            # Split filename up into parts
+            my ($filename, undef, $extension) = fileparse($_,qr{\..*});
+            $extension =~ /(\.\w\w\w)/;
+            $extension = $1;
+
+            # Double check that the current file being handled is acceptable
+            if (grep {$_ eq $extension} @$acceptedExtensions)
+            {
+                # Extract a clean version of the filename
+                (my $file = $_) =~ s/\W*$//;
+                $file =~ s/^file:\/\///;
+
+                # Add a new item
+                $self->newItem;
+                
+                # Set the file field to match the dropped filename 
+                $self->{panel}->$field($file);
+                
+                # Fetch info
+                $self->searchItem($filename, undef, 0, $self->{model}->{commonFields}->{title});
+            }
+        }
     }
 
     sub setPanel
