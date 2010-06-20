@@ -451,6 +451,10 @@ http://le-spektre.org',
         'FileChooserDirectory' => 'Κατάλογος',
         'FileChooserOpenDirectory' => 'Επιλέξτε έναν κατάλογο',
         'FileChooserOverwrite' => 'Το αρχείο υπάρχει ήδη. Θέλετε να το αντικαταστήσετε;',
+        'FileAllFiles' => 'All Files',
+        'FileVideoFiles' => 'Video Files',
+        'FileEbookFiles' => 'Ebook Files',
+        'FileGCstarFiles' => 'GCstar Collections',
 
         #Some default panels
         'PanelCompact' => 'Συγκεντρωτικά',

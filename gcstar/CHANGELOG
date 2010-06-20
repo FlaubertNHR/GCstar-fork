@@ -36,6 +36,8 @@
 		- The collection may be saved without cliking on another item.
 		- When closing an collection without a filename, you know have the
 		  option to save, cancel or discard the changes.
+		- File open dialog is no longer case sensitive when filtering extensions
+		- Video and Ebooks file chooser filters files to valid file types
 	* Export/Import/Fetch/Extract changes
 		- New plugin to export in Palm PDB format.
 		- Some plugins are now preferred by gcstar, these are for sites with

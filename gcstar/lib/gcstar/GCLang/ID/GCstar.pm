@@ -450,6 +450,10 @@ http://le-spektre.org',
         'FileChooserDirectory' => 'Direktori',
         'FileChooserOpenDirectory' => 'Pilih direktori',
         'FileChooserOverwrite' => 'This file already exists. Do you want to overwrite it?',
+        'FileAllFiles' => 'All Files',
+        'FileVideoFiles' => 'Video Files',
+        'FileEbookFiles' => 'Ebook Files',
+        'FileGCstarFiles' => 'GCstar Collections',
 
         #Some default panels
         'PanelCompact' => 'Compact',

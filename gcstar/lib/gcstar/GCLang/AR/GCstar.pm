@@ -468,6 +468,10 @@ mbnoimi@gmail.com',
         'FileChooserDirectory' => 'مجلد',
         'FileChooserOpenDirectory' => 'حدد مجلد',
         'FileChooserOverwrite' => 'الملف موجود مسبقاً. هل تود إستبداله؟',
+        'FileAllFiles' => 'All Files',
+        'FileVideoFiles' => 'Video Files',
+        'FileEbookFiles' => 'Ebook Files',
+        'FileGCstarFiles' => 'GCstar Collections',
 
         #Some default panels
         'PanelCompact' => 'مدمج',

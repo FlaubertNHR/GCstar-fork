@@ -1449,7 +1449,7 @@ use Gtk2;
     {
         my $self = shift;
         my $fileDialog = new GCFileChooserDialog($self->{lang}->{OpenList}, $self, 'open', 1);
-        $fileDialog->set_pattern_filter(['GCstar (.gcs)', '*.gcs']);
+        $fileDialog->set_pattern_filter([$self->{lang}->{FileGCstarFiles}, '*.gcs']);
 
         $fileDialog->set_filename($self->{options}->file);
         my $response = $fileDialog->run;
@@ -3512,14 +3512,7 @@ use Gtk2;
         sub drop_handler {
             my ($widget, $context, $widget_x, $widget_y, $data, $info, $time, $self) = @_;
             my $type = $data->type->name;
-            
-            my @videoExtensions = ('.aaf','.3gp','.asf','.avi','.flv','.m1v','.m2v','.m4v','.mkv','.mov',
-                                     '.mpeg','.mpg','.mpe','.mxf','.nsv','.ogg','.ogv','.rm','.swf','.wmv','.iso');
-            
-            my @ebookExtensions = ('.txt','.htm','.html','.azw','.opf','.tr2','.tr3','.aeh','.fb2','.chm',
-                                     '.pdf','.ps','.djvu','.lit','.pdb','.dnl','.xeb','.ceb','.lbr','.prc',
-                                     '.mobi','.epub','.lrf','.lrx','.pdg','.doc','.odt','.cbr','.cbz');            
-                                     
+                                                 
             if (($type eq 'text/uri-list')
              || ($type eq 'DROPFILES_DND'))
             {
@@ -3544,17 +3537,17 @@ use Gtk2;
                     # One url has been dropped, parse it for item data
                     $self->loadUrl($files[0]);
                 }
-                elsif ((grep {$_ eq $extension} @videoExtensions)
+                elsif ((grep {$_ eq $extension} @GCGraphicComponents::videoExtensions)
                          && ($self->{model}->{collection}->{name} eq 'GCfilms'))
                 {
                     # At least one video file was dropped and a movie collection is open    
-                    $self->handleDroppedFiles(\@files, \@videoExtensions, 'trailer');
+                    $self->handleDroppedFiles(\@files, \@GCGraphicComponents::videoExtensions, 'trailer');
                 }
-                elsif ((grep {$_ eq $extension} @ebookExtensions)
+                elsif ((grep {$_ eq $extension} @GCGraphicComponents::ebookExtensions)
                          && ($self->{model}->{collection}->{name} eq 'GCbooks'))
                 {
                     # At least one ebook file was dropped and a book collection is open    
-                    $self->handleDroppedFiles(\@files, \@ebookExtensions, 'digitalfile');
+                    $self->handleDroppedFiles(\@files, \@GCGraphicComponents::ebookExtensions, 'digitalfile');
                 }
                 else
                 {

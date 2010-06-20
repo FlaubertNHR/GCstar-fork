@@ -454,6 +454,10 @@ http://le-spektre.org\'a aittir.',
         'FileChooserDirectory' => 'Directory',
         'FileChooserOpenDirectory' => 'Bir Klasör Seçiniz',
         'FileChooserOverwrite' => 'Bu dosya zaten var. Üzerine yazmak istediğinizden emin misiniz?',
+        'FileAllFiles' => 'All Files',
+        'FileVideoFiles' => 'Video Files',
+        'FileEbookFiles' => 'Ebook Files',
+        'FileGCstarFiles' => 'GCstar Collections',
 
         #Some default panels
         'PanelCompact' => 'İşlevsel',

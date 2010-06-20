@@ -431,6 +431,10 @@ http://wfst.blogspot.com',
         'FileChooserDirectory' => '資料夾',
         'FileChooserOpenDirectory' => '選擇一個資料夾',
         'FileChooserOverwrite' => '這個檔案已經存在，你要複寫它嗎？',
+        'FileAllFiles' => 'All Files',
+        'FileVideoFiles' => 'Video Files',
+        'FileEbookFiles' => 'Ebook Files',
+        'FileGCstarFiles' => 'GCstar Collections',
 
         #Some default panels
         'PanelCompact' => '緊密',

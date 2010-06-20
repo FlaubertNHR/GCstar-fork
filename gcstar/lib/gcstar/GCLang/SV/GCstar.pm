@@ -447,6 +447,10 @@ http://le-spektre.org',
         'FileChooserDirectory' => 'Mapp',
         'FileChooserOpenDirectory' => 'Välj en katalog',
         'FileChooserOverwrite' => 'Den här filen existerar redan. Vill du skriva över den?',
+        'FileAllFiles' => 'All Files',
+        'FileVideoFiles' => 'Video Files',
+        'FileEbookFiles' => 'Ebook Files',
+        'FileGCstarFiles' => 'GCstar Collections',
 
         #Some default panels
         'PanelCompact' => 'Kompakt',

@@ -451,6 +451,10 @@ http://le-spektre.org',
         'FileChooserDirectory' => 'Directori',
         'FileChooserOpenDirectory' => 'Tria un directori',	
         'FileChooserOverwrite' => 'Aquest fitxer ja existeix. Voleu substituir-lo?',
+        'FileAllFiles' => 'All Files',
+        'FileVideoFiles' => 'Video Files',
+        'FileEbookFiles' => 'Ebook Files',
+        'FileGCstarFiles' => 'GCstar Collections',
 
         #Some default panels
         'PanelCompact' => 'Compacte',

@@ -1509,7 +1509,7 @@ $hasAboutDialog = 0 if $@;
                 if (!$@)
                 {
                     $self->{ignoreFilter} = 0;
-                    $filterAll->set_name('*.*');
+                    $filterAll->set_name($self->{parent}->{lang}->{FileAllFiles});
                     $filterAll->add_pattern('*');
                     $self->{dialog}->add_filter($filterAll);
                     $self->{filters} = [];
@@ -1598,16 +1598,38 @@ $hasAboutDialog = 0 if $@;
             $self->{dialog}->remove_filter($_) foreach(@{$self->{filters}});
             $self->{filters} = [];
             $self->{filtersPatterns} = {};
-            foreach (@filters)
+            foreach my $filterPattern (@filters)
             {
                 my $filter;
                 eval '$filter = new Gtk2::FileFilter';
                 return if $@;
-                $filter->set_name($_->[0]);
-                $filter->add_pattern($_->[1]);
+                $filter->set_name($filterPattern->[0]);
+                if (ref($filterPattern->[1]))
+                {
+                    # Filter pattern is an array. Use a custom filter so file extensions are not case sensitive
+                    $filter->add_custom('filename', sub {
+                        my ($filename, undef, $extension) = fileparse(shift->{filename},qr{\..*});
+                        $extension =~ s/[^\.\w]//g;
+                        $extension = lc($extension);
+                        return (grep {$_ eq $extension} @{$filterPattern->[1]});
+                    });
+
+                }
+                else
+                {
+                    # Filter pattern is single valid. Use a custom filter so file extensions are not case sensitive
+                    $filter->add_custom('filename', sub {
+                        my ($filename, undef, $extension) = fileparse(shift->{filename},qr{\..*});
+                        $extension =~ s/[^\.\w]//g;
+                        $extension = lc($extension);
+                        my $filterExt = $filterPattern->[1];
+                        $filterExt =~ s/^[^\.]*//;
+                        return ($extension eq $filterExt);
+                    });
+                }
                 push @{$self->{filters}}, $filter;
                 $self->{dialog}->add_filter($filter);
-                $self->{filtersPatterns}->{$_->[0]} = $_->[1];
+                $self->{filtersPatterns}->{$filterPattern->[0]} = $filterPattern->[1];
             }
             $self->{dialog}->set_filter($self->{filters}->[0]) if $self->{filters}->[0];
         }

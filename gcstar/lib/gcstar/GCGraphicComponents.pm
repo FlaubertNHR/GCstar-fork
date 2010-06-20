@@ -29,6 +29,13 @@ use Encode;
 
 use strict;
 
+our @videoExtensions = ('.aaf','.3gp','.asf','.avi','.flv','.m1v','.m2v','.m4v','.mkv','.mov',
+                           '.mpeg','.mpg','.mpe','.mxf','.nsv','.ogg','.ogv','.rm','.swf','.wmv','.iso');
+            
+our @ebookExtensions = ('.txt','.htm','.html','.azw','.opf','.tr2','.tr3','.aeh','.fb2','.chm',
+                           '.pdf','.ps','.djvu','.lit','.pdb','.dnl','.xeb','.ceb','.lbr','.prc',
+                           '.mobi','.epub','.lrf','.lrx','.pdg','.doc','.odt','.cbr','.cbz');  
+
 sub createWidget
 {
     my ($parent, $info, $comparison) = @_;
@@ -1221,6 +1228,11 @@ BEGIN {
         if (($fieldType eq 'video') || (($fieldType eq 'ebook')))
         {
             $self->{button} = new GCButton($self->{parent}->{lang}->{PanelDateSelect});
+            $self->setPatternFilter([$self->{parent}->{lang}->{FileVideoFiles}, \@videoExtensions])
+                if ($fieldType eq 'video');
+            $self->setPatternFilter([$self->{parent}->{lang}->{FileEbookFiles}, \@ebookExtensions])
+                if ($fieldType eq 'ebook');            
+            $self->{withFilter} = 1;
         }
         else
         {
