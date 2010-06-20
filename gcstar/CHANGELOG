@@ -13,6 +13,8 @@
 	        details from the web page it was originally fetched from
         - Dragging and dropping video files to a movie collection will add them
             to the collection
+        - Dragging and dropping an ebook file to a book collection will link
+            the file to the collection
         - Books collections can now link to a local or online 'digital version'
             of the book
 	* New translations

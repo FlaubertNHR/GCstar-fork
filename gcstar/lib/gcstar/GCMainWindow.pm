@@ -3550,6 +3550,12 @@ use Gtk2;
                     # At least one video file was dropped and a movie collection is open    
                     $self->handleDroppedFiles(\@files, \@videoExtensions, 'trailer');
                 }
+                elsif ((grep {$_ eq $extension} @ebookExtensions)
+                         && ($self->{model}->{collection}->{name} eq 'GCbooks'))
+                {
+                    # At least one ebook file was dropped and a book collection is open    
+                    $self->handleDroppedFiles(\@files, \@ebookExtensions, 'digitalfile');
+                }
                 else
                 {
                     my $fileName = $self->{options}->file;
@@ -3619,9 +3625,10 @@ use Gtk2;
                 $self->newItem;
                 
                 # Set the file field to match the dropped filename 
-                $self->{panel}->$field($file);
+                $self->{panel}->$field(uri_unescape($file));
                 
                 # Fetch info
+                $filename = uri_unescape($filename);
                 $self->searchItem($filename, undef, 0, $self->{model}->{commonFields}->{title});
             }
         }
