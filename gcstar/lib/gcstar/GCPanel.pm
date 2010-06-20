@@ -556,9 +556,19 @@ use strict;
             }
             elsif ($_->{type} eq 'launcher')
             {
-                $widget = Gtk2::Button->new_from_stock('gtk-media-play');
                 my $valueWidget = $self->{$_->{for}};
                 my $format = $self->{model}->{fieldsInfo}->{$_->{for}}->{format};
+                
+                # If the launcher is for a video file, label the button 'play', otherwise, 'open'
+                if ($format eq 'video')
+                {
+                    $widget = Gtk2::Button->new_from_stock('gtk-media-play');
+                }
+                else
+                {
+                    $widget = Gtk2::Button->new_from_stock('gtk-open');
+                }
+                
                 $widget->signal_connect('clicked' => sub {
                     $self->{parent}->launch($valueWidget->getValue, $format);
                 });
@@ -1432,7 +1442,7 @@ use strict;
         }
         elsif ($info->{type} eq 'file')
         {
-            $widget = new GCFile($self, undef, undef, undef, undef, 1);
+            $widget = new GCFile($self, undef, undef, undef, undef, 1, $info->{format});
         }
         elsif ($info->{type} eq 'date')
         {

@@ -1200,7 +1200,7 @@ BEGIN {
 
     sub new
     {
-        my ($proto, $parent, $title, $type, $withFilter, $defaultValue, $allowContextMenu) = @_;
+        my ($proto, $parent, $title, $type, $withFilter, $defaultValue, $allowContextMenu, $fieldType) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
@@ -1216,7 +1216,16 @@ BEGIN {
         $self->{withFilter} = $withFilter;
 
         $self->{entry} = Gtk2::Entry->new;
-        $self->{button} = GCButton->newFromStock('gtk-open');
+        
+        # For video/ebook files, use "select" label
+        if (($fieldType eq 'video') || (($fieldType eq 'ebook')))
+        {
+            $self->{button} = new GCButton($self->{parent}->{lang}->{PanelDateSelect});
+        }
+        else
+        {
+            $self->{button} = GCButton->newFromStock('gtk-open');        
+        }
         $self->{button}->signal_connect('clicked' => sub {
             $self->selectValue;
         });
