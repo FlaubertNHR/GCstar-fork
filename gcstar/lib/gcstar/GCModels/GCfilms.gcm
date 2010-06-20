@@ -348,7 +348,7 @@ name="GCfilms">
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="6" cols="3">
+					<item type="table" rows="7" cols="3">
 						<item type="value" for="seen" row="0" col="0" colspan="2"/>
 						<item type="label" for="identifier" row="0" col="2"/>
 						<item type="value" for="identifier" row="0" col="3"/>
@@ -372,12 +372,12 @@ name="GCfilms">
 						<item type="value" for="added" row="5" col="1"/>
 						<item type="label" for="place" row="5" col="2"/>
 						<item type="value" for="place" row="5" col="3"/>
-					</item>
-					<item type="line">
-						<item type="label" for="trailer"/>
-						<item type="value" for="trailer" expand="true"/>
-						<item type="launcher" for="trailer"/>
-						<item type="extractor" for="trailer"/>
+						<item type="label" for="trailer" row="6" col="0"/>
+						<item type="line" row="6" col="1" colspan="3">
+						    <item type="value" for="trailer" expand="true" nomargin="true"/>
+						    <item type="launcher" for="trailer" nomargin="true"/>
+						    <item type="extractor" for="trailer" nomargin="true"/>
+					    </item>
 					</item>
 					<item type="expander" title="Languages" collapsed="[@Audio@@Separator@%audio%] - [@Subtitles@@Separator@%subt%]">
 						<item type="line" expand="true">
