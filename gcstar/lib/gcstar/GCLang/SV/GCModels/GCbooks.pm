@@ -55,6 +55,7 @@
         Url => 'Hemsida',
         Translator => 'Översättare',
         Artist => 'Artist',
+        DigitalFile => 'Digital version',
 
         General => 'Allmänt',
         Details => 'Detaljer',

@@ -13,6 +13,8 @@
 	        details from the web page it was originally fetched from
         - Dragging and dropping video files to a movie collection will add them
             to the collection
+        - Books collections can now link to a local or online 'digital version'
+            of the book
 	* New translations
 		- Chinese (Traditional) translation added thanks to 林雪凡.
 	* Default collections changes

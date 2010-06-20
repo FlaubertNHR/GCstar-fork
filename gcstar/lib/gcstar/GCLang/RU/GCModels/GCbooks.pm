@@ -55,6 +55,7 @@
         Url => 'Узел ВЭБ',
         Translator => 'Translator',
         Artist => 'Artist',
+        DigitalFile => 'Digital version',
 
         General => 'Общее',
         Details => 'Детали',

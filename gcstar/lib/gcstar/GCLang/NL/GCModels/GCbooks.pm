@@ -57,6 +57,7 @@
         Url => 'Webpagina',
         Translator => 'Vertaler',
         Artist => 'Illustrator',
+        DigitalFile => 'Digital version',
 
         General => 'Algemeen',
         Details => 'Details',

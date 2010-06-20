@@ -60,6 +60,7 @@
         Url => 'Strona internetowa',
         Translator => 'Tłumaczenie',
         Artist => 'Ilustrator',
+        DigitalFile => 'Digital version',
 
         General => 'Ogólne',
         Details => 'Szczegóły',

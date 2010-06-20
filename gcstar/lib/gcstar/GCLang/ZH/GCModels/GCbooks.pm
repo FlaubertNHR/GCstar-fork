@@ -57,6 +57,7 @@
         Url => '網頁',
         Translator => '譯者',
         Artist => '插畫家',
+        DigitalFile => 'Digital version',
 
         General => '一般',
         Details => '書籍細節',

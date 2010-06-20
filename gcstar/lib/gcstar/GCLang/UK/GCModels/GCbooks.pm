@@ -56,6 +56,7 @@
         Url => 'Сторінка тенет',
         Translator => 'Перекладач',
         Artist => 'Художник',
+        DigitalFile => 'Digital version',
 
         General => 'Загальна',
         Details => 'Подробиці',

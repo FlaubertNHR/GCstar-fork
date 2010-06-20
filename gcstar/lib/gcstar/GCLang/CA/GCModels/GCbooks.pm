@@ -55,6 +55,7 @@
         Url => 'Pàgina Web',
         Translator => 'Translator',
         Artist => 'Artist',
+        DigitalFile => 'Digital version',
 
         General => 'General',
         Details => 'Detalls',

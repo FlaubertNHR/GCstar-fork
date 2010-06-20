@@ -13,6 +13,7 @@ name="GCbooks">
 			<title>title</title>
 			<cover>cover</cover>
 			<url>web</url>
+			<play>digitalfile</play>
 			<search>
 				<field>isbn</field>
 				<field>title</field>
@@ -35,7 +36,7 @@ name="GCbooks">
 			<value displayed="ReadYes">1</value>
 		</values>
 		<overlay>
-                        <image>subtle.png</image>
+            <image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>11</paddingRight>
 			<paddingTop>12</paddingTop>
@@ -78,6 +79,7 @@ name="GCbooks">
 		<field value="comments" group="Details" init="" label="Comments" type="long text" />
 		<field value="translator" group="Details" init="" label="Translator" type="short text" imported="true" />
 		<field value="artist" group="Details" init="" label="Artist" type="short text" />
+		<field value="digitalfile" group="Details" init="" label="DigitalFile" type="file" format="ebook" />
 	</fields>
 
 	<filters>
@@ -136,26 +138,31 @@ name="GCbooks">
 					</item>
 				</item>
 				<item expand="true" title="Details" type="tab" value="bla">
-					<item cols="6" expand="true" rows="7" type="table">
-						<item col="0" row="0" colspan="2" for="read" type="value" />
+					<item cols="6" expand="true" rows="8" type="table">
+						<item col="0" row="0" colspan="4" for="read" type="value" />
 						<item col="0" row="1" for="added" type="label" />
-						<item col="1" row="1" for="added" type="value" />
+						<item col="1" row="1" colspan="3" for="added" type="value" />
 						<item col="0" row="2" for="translator" type="label" />
 						<item col="1" row="2" for="translator" type="value" />
-						<item col="3" row="2" for="artist" type="label" />
-						<item col="4" row="2" for="artist" type="value" />
+						<item col="2" row="2" for="artist" type="label" />
+						<item col="3" row="2" for="artist" type="value" />
 						<item col="0" row="3" for="rating" type="label" />
 						<item col="1" row="3" for="rating" type="value" />
-						<item col="3" row="3" for="location" type="label" />
-						<item col="4" row="3" for="location" width="13" type="value" />
+						<item col="2" row="3" for="location" type="label" />
+						<item col="3" row="3" for="location" width="13" type="value" />
 						<item col="0" row="4" for="edition" type="label" />
 						<item col="1" row="4" for="edition" type="value" />
-						<item col="3" row="4" for="format" type="label" />
-						<item col="4" row="4" for="format" width="13" type="value" />
+						<item col="2" row="4" for="format" type="label" />
+						<item col="3" row="4" for="format" width="13" type="value" />
 						<item col="0" row="5" for="acquisition" type="label" />
 						<item col="1" row="5" for="acquisition" type="value" />
-						<item col="0" row="6" for="comments" type="label" />
-						<item col="1" row="6" colspan="5" expand="true" for="comments" type="value" />
+						<item col="0" row="6" type="label" for="digitalfile" nomargin="true"/>
+					    <item col="1" row="6" type="line" colspan="3">
+						    <item type="value" for="digitalfile" expand="true" nomargin="true"/>
+						    <item type="launcher" for="digitalfile" nomargin="true"/>
+					    </item>
+						<item col="0" row="7" for="comments" type="label" />
+						<item col="1" row="7" colspan="3" expand="true" for="comments" type="value" />
 					</item>
 				</item>
 				<item type="tab" value="lending" title="PanelLending">

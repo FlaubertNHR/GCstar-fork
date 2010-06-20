@@ -60,6 +60,7 @@
         Url => 'Webseite',
         Translator => 'Übersetzung',
         Artist => 'Künstler',
+        DigitalFile => 'Digital version',
 
         General => 'Allgemein',
         Details => 'Details',

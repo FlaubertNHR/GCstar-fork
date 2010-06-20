@@ -57,6 +57,7 @@
         Url => 'Weboldal',
         Translator => 'Fordító',
         Artist => 'Illusztrátor',
+        DigitalFile => 'Digital version',
 
         General => 'Általános',
         Details => 'Részletek',

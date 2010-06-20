@@ -60,6 +60,7 @@
         Url => 'Web',
         Translator => 'Překladatel',
         Artist => 'Ilustrace',
+        DigitalFile => 'Digital version',
 
         General => 'Hlavní',
         Details => 'Detaily',

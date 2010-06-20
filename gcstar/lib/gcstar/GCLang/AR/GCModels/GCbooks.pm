@@ -55,6 +55,7 @@
         Url => 'صفحة الإنترنت',
 		Translator => 'المترجم',
         Artist => 'الرسّام',
+        DigitalFile => 'Digital version',
 
         General => 'عام',
         Details => 'تفاصيل',

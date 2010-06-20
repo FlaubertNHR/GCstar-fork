@@ -75,6 +75,7 @@
         Url => 'Página web',
         Translator => 'Traductor',
         Artist => 'Artista',
+        DigitalFile => 'Digital version',
 
         General => 'General',
         Details => 'Detalles',

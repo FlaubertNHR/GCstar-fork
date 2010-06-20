@@ -57,6 +57,7 @@
         Url => 'Ιστοσελίδα',
         Translator => 'Μετάφραση:',
         Artist => 'Επιμέλεια:',
+        DigitalFile => 'Digital version',
 
         General => 'Γενικά',
         Details => 'Λεπτομέρειες',

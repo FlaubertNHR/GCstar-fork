@@ -57,6 +57,7 @@
         Url => 'Páxina web',
         Translator => 'Traductor/a',
         Artist => 'Artista',
+        DigitalFile => 'Digital version',
 
         General => 'Xeral',
         Details => 'Detalles',
