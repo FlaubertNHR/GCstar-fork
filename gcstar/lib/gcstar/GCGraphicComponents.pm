@@ -35,6 +35,9 @@ our @videoExtensions = ('.aaf','.3gp','.asf','.avi','.flv','.m1v','.m2v','.m4v',
 our @ebookExtensions = ('.txt','.htm','.html','.azw','.opf','.tr2','.tr3','.aeh','.fb2','.chm',
                            '.pdf','.ps','.djvu','.lit','.pdb','.dnl','.xeb','.ceb','.lbr','.prc',
                            '.mobi','.epub','.lrf','.lrx','.pdg','.doc','.odt','.cbr','.cbz');  
+                           
+our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram','.smil','.iso',
+                            '.cue','.bin','.mp3','.ogg','.oga','.flac');  
 
 sub createWidget
 {
@@ -1224,14 +1227,16 @@ BEGIN {
 
         $self->{entry} = Gtk2::Entry->new;
         
-        # For video/ebook files, use "select" label
-        if (($fieldType eq 'video') || (($fieldType eq 'ebook')))
+        # For video/ebook/audio files, use "select" label
+        if (($fieldType eq 'video') || ($fieldType eq 'ebook') || ($fieldType eq 'audio'))
         {
             $self->{button} = new GCButton($self->{parent}->{lang}->{PanelDateSelect});
             $self->setPatternFilter([$self->{parent}->{lang}->{FileVideoFiles}, \@videoExtensions])
                 if ($fieldType eq 'video');
             $self->setPatternFilter([$self->{parent}->{lang}->{FileEbookFiles}, \@ebookExtensions])
-                if ($fieldType eq 'ebook');            
+                if ($fieldType eq 'ebook');     
+            $self->setPatternFilter([$self->{parent}->{lang}->{FileAudioFiles}, \@audioExtensions])
+                if ($fieldType eq 'audio');       
             $self->{withFilter} = 1;
         }
         else

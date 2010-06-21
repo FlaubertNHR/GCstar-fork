@@ -471,6 +471,7 @@ mbnoimi@gmail.com',
         'FileAllFiles' => 'All Files',
         'FileVideoFiles' => 'Video Files',
         'FileEbookFiles' => 'Ebook Files',
+        'FileAudioFiles' => 'Audio Files',
         'FileGCstarFiles' => 'GCstar Collections',
 
         #Some default panels

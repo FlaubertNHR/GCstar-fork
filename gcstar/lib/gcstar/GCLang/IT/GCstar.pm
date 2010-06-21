@@ -459,6 +459,7 @@ Andreas Troschka - <swsolutions@om.it.eu.org>',
         'FileAllFiles' => 'All Files',
         'FileVideoFiles' => 'Video Files',
         'FileEbookFiles' => 'Ebook Files',
+        'FileAudioFiles' => 'Audio Files',
         'FileGCstarFiles' => 'GCstar Collections',
 
         'PanelCompact' => 'Compattare',
