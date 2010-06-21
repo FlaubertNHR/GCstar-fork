@@ -3522,7 +3522,8 @@ use Gtk2;
                 
                 my ($filename, undef, $extension) = fileparse($files[0],qr{\..*});
                 $extension =~ s/[^\.\w]//g;
-                
+                $extension = lc($extension);
+
                 if (($numbers == 1)
                  && ($files[0] =~ /\.gcs.?$/))
                 {
@@ -3548,6 +3549,12 @@ use Gtk2;
                 {
                     # At least one ebook file was dropped and a book collection is open    
                     $self->handleDroppedFiles(\@files, \@GCGraphicComponents::ebookExtensions, 'digitalfile');
+                }
+                elsif ((grep {$_ eq $extension} @GCGraphicComponents::audioExtensions)
+                         && ($self->{model}->{collection}->{name} eq 'GCmusics'))
+                {
+                    # At least one audio file was dropped and a music collection is open    
+                    $self->handleDroppedFiles(\@files, \@GCGraphicComponents::audioExtensions, 'playlist');
                 }
                 else
                 {
@@ -3605,7 +3612,7 @@ use Gtk2;
             # Split filename up into parts
             my ($filename, undef, $extension) = fileparse($_,qr{\..*});
             $extension =~ /(\.\w\w\w)/;
-            $extension = $1;
+            $extension = lc($1);
 
             # Double check that the current file being handled is acceptable
             if (grep {$_ eq $extension} @$acceptedExtensions)
