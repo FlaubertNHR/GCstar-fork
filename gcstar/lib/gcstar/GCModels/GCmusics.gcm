@@ -135,9 +135,11 @@ name="GCmusics">
 						<item col="0" row="3" for="format" type="label" />
 						<item col="1" row="3" for="format" type="value" />
 						<item col="0" row="4" for="playlist" type="label" />
-						<item col="1" row="4" expand="default" for="playlist" type="value"/>
-						<item col="2" row="4" for="playlist" type="launcher"/>
-						<item col="3" row="4" for="playlist" type="extractor"/>
+						<item type="line" col="1" row="4" colspan="3">
+						    <item type="value" for="playlist" expand="true" nomargin="true"/>
+						    <item type="launcher" for="playlist" nomargin="true"/>
+						    <item type="extractor" for="playlist" nomargin="true"/>
+					    </item>
 						<item col="0" row="5" type="label" for="comments"/>
 						<item col="1" row="5" colspan="3" type="value" for="comments" expand="true"/>
 					</item>
