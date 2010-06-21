@@ -1520,7 +1520,7 @@ use Gtk2;
     {
         my $self = shift;
         my $fileDialog = new GCFileChooserDialog($self->{lang}->{SaveList}, $self, 'save', 1, 1);
-        $fileDialog->set_pattern_filter(['GCstar (.gcs)', '*.gcs']);
+        $fileDialog->set_pattern_filter([$self->{lang}->{FileGCstarFiles}, '*.gcs']);
         $fileDialog->set_filename($self->{options}->file);
         my $response;
         while (1)
