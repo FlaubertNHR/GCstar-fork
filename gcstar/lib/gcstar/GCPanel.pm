@@ -559,8 +559,8 @@ use strict;
                 my $valueWidget = $self->{$_->{for}};
                 my $format = $self->{model}->{fieldsInfo}->{$_->{for}}->{format};
                 
-                # If the launcher is for a video file, label the button 'play', otherwise, 'open'
-                if ($format eq 'video')
+                # If the launcher is for a video or music file, label the button 'play', otherwise, 'open'
+                if (($format eq 'video') || ($format eq 'audio'))
                 {
                     $widget = Gtk2::Button->new_from_stock('gtk-media-play');
                 }
