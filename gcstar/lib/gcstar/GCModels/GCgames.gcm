@@ -150,6 +150,15 @@ name="GCgames">
 				max="10"
 				group="details"
 				imported="false"/>
+		<field value="ratingpress"
+				type="number"
+				displayas="graphical"
+				label="PanelPressRating"
+				init="0"
+				min="0"
+				max="10"
+				group="details"
+				imported="true"/>
 		<field value="case"
 				type="yesno"
 				label="Case"
@@ -313,15 +322,17 @@ name="GCgames">
 				</item>
 				<item type="tab" value="details" title="Details">
 					<item type="table" rows="7" cols="5">
-						<item type="value" for="case" row="0" col="0" colspan="2"/>
-						<item type="value" for="manual" row="0" col="2" colspan="2"/>
+						<item type="value" for="case" row="0" col="0" colspan="1"/>
+						<item type="value" for="manual" row="0" col="1" colspan="1"/>
+						<item type="value" for="exclusive" row="0" col="2" colspan="1"/>
 						<item type="label" for="executable" row="1" col="0"/>
 						<item type="value" for="executable" row="1" col="1" colspan="3"/>
 						<item type="label" for="added" row="2" col="0"/>
 						<item type="value" for="added" row="2" col="1"/>
 						<item type="label" for="rating" row="3" col="0"/>
 						<item type="value" for="rating" row="3" col="1"/>
-						<item type="value" for="exclusive" row="3" col="2"/>
+						<item type="label" for="ratingpress" row="3" col="2"/>
+						<item type="value" for="ratingpress" row="3" col="3" colspan="2"/>
 						<item type="label" for="completion" row="4" col="0"/>
 						<item type="value" for="completion" row="4" col="1"/>
 						<item type="label" for="location" row="5" col="0"/>

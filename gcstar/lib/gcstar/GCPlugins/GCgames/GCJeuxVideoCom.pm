@@ -201,7 +201,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{testLoaded} = 1;
                 }
             }
-
+            elsif (($tagname eq 'li') && ($attr->{class} eq 'note_redac'))
+            {
+                 $self->{is} = 'ratingpress';
+            }
         }
     }
 
@@ -286,7 +289,11 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $origtext =~ s/non/1/i;
                     $origtext =~ s/oui/Multijoueurs/i;
                 }
-                
+                if ($self->{is} eq 'ratingpress')
+                {
+                    $origtext =~ m|(\d*)/20|;
+                    $origtext = int($1 / 2);
+                }                
                 $self->{curInfo}->{$self->{is}} = $origtext;
                 $self->{is} = '';
             }
@@ -296,7 +303,6 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getTipsUrl
     {
         my $self = shift;
-        print "RETURNING ",$self->{urlTips},"\n";
         return $self->{urlTips};
         #my $html = $self->loadPage($self->{urlTips}, 0, 1);
         #$html =~ m|<div id="col1">(.*?)<div id="barre_outils">|ms;

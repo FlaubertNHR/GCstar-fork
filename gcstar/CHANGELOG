@@ -20,7 +20,7 @@
         - Books collections can now link to a local or online 'digital version'
 		  of the book.
 		- Video games collection:
-			New fields: Exclusive, Size and Display resolutions.
+			New fields: Exclusive, Press rating, Size and Display resolutions.
 	* User interface changes
 		- Language strings are now collection dependant. This results in a
 		  nicer user experience, replacing strings like "New item" with
