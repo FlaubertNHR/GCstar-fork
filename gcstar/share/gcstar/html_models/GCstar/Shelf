@@ -50,7 +50,7 @@ h3
  padding:2em 1em 0em;
  margin:0;
 }
-img
+.imgbox img
 {
  margin:0;
  padding:0;
@@ -101,7 +101,7 @@ td
  background:#f0f0f0;
  display:block;
  min-height:1.5em;
- max-height:10em;
+ max-height:12em;
  overflow:auto;
 }
 #note
