@@ -7,21 +7,18 @@
 			Options to select the type of graphic (bars, area, pie).
 			Histories can be created showing the evolution of the collection.
 	    - Images thumbnails are now cached. This results in a dramatic speed up
-	        of loading collections when hi-resolution pictures are used.
-	    - Default plugin choice now matches with the user's language settings
-	    - Added Update button to items, which refreshes the current item's
-	        details from the web page it was originally fetched from
-        - Dragging and dropping video files to a movie collection will add them
-            to the collection
-        - Dragging and dropping an ebook file to a book collection will link
-            the file to the collection
-        - Books collections can now link to a local or online 'digital version'
-            of the book
+		  of loading collections when hi-resolution pictures are used.
+		- Dragging and dropping a file to a collection will add it to the
+		  collection if the file is:
+			A video file on a movie collection.
+			An ebook file on a book collection.
 	* New translations
 		- Chinese (Traditional) translation added thanks to 林雪凡.
 	* Default collections changes
 		- New default collections:
 			Smart cards (by jimjim92).
+        - Books collections can now link to a local or online 'digital version'
+		  of the book.
 		- Video games collection:
 			New fields: Exclusive, Size and Display resolutions.
 	* User interface changes
@@ -32,7 +29,10 @@
 		  of choosing a folder instead of a file. Useful for dvd rips stored in
 		  folders, where the folder path needs to be passed to an external
 		  program.
-		- Right click context menu works as expected when multiple items are selected
+	    - Added Update button to items, which refreshes the current item's
+          details from the web page it was originally fetched from
+		- Right click context menu works as expected when multiple items are
+		  selected.
 		- The collection may be saved without cliking on another item.
 		- When closing an collection without a filename, you know have the
 		  option to save, cancel or discard the changes.
@@ -43,12 +43,15 @@
 		- Some plugins are now preferred by gcstar, these are for sites with
 		  high quality data and with fully operational plugins. These sites are
 		  now shown first in the plugins list, and are marked by a star.
+		- Default plugin choice now matches with the user's language settings.
 		- CSV Import plugin now has the option to pull information from
 		  websites during import.
 		- DVDFr plugin (Movies - FR) now supports searching by EAN. That means
 		  it can directly be used with a barcode scanner.
 		- Importing from Tellico handles ISBN and rank for book collections and
 		  developers for game collections (patch from DanielS).
+		- HTML export handles pictures and link with generic models (e.g.
+		  Shelf).
 	* New plugins to fetch information from websites:
 		- Movies:
 			Amazon UK (EN) and DVDEmpire (EN) provided by dingsi.
@@ -70,7 +73,6 @@
 		        Csfd
 		        Moviemeter
 		        Onet
-		    
 
 -------------------------------------------------------------------
 	  
