@@ -32,6 +32,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
     use base 'GCPlugins::GCmusics::GCmusicsPluginsBase';
     use XML::Simple;
+    use Locale::Country;
 
     sub parse
     {
@@ -50,8 +51,19 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://musicbrainz.org/album/'.$release->{id}.'.html';
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $release->{title};
                 $self->{itemsList}[$self->{itemIdx}]->{artist} = $release->{artist}->{name};
-                $self->{itemsList}[$self->{itemIdx}]->{release} = 
-                    $release->{'release-event-list'}->{event}->[0]->{date};
+                    
+                my $releaseDate='9999-12-31';
+                for my $releaseEvent (@{$release->{'release-event-list'}->{event}})
+                {
+                    if ($releaseEvent->{date} lt $releaseDate)
+                    {
+                        # Find the earliest release event
+                        $releaseDate = $releaseEvent->{date};
+                    }
+                }
+                
+                $self->{itemsList}[$self->{itemIdx}]->{release} = $releaseDate
+                    if $releaseDate ne '9999-12-31';    
             }
         }
         else
@@ -62,9 +74,10 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             $self->{curInfo}->{title} = $xml->{release}->{title};
             $self->{curInfo}->{web} = 'http://musicbrainz.org/release/'.$xml->{release}->{id}.'.html';
             $self->{curInfo}->{artist} = $xml->{release}->{artist}->{name};
+            $self->{curInfo}->{ratingpress} = int($xml->{release}->{rating}->{content}) * 2;
             $self->{curInfo}->{producer} = '';
             $self->{curInfo}->{composer} = '';
-            
+
             # Step through the relations
             for my $relation (@{$xml->{release}->{'relation-list'}})
             {
@@ -107,8 +120,47 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
             $self->{curInfo}->{producer} =~ s/, $//;
             $self->{curInfo}->{composer} =~ s/, $//;
-            $self->{curInfo}->{release} = 
-                $self->convertDate($xml->{release}->{'release-event-list'}->{event}->[0]->{date});
+
+            my $releaseDate;
+            my $releaseLabel;
+            my $releaseCountry;
+            my $releaseFormat;
+            my $releaseDateFromCompare='9999-12-12';
+            for my $releaseEvent (@{$xml->{release}->{'release-event-list'}->{event}})
+            {
+                my $releaseDateToCompare;
+                # Check if musicbrainz only has the year, if so, set things up so we'll prefer
+                # releases with the month & day over year-only releases
+                if (length($releaseEvent->{date}) == 4)
+                {
+                    $releaseDateToCompare = $releaseEvent->{date}."-12-31";
+                }
+                else
+                {
+                    $releaseDateToCompare = $releaseEvent->{date};                
+                }
+
+                if (($releaseDateToCompare lt $releaseDateFromCompare) ||
+                        (($releaseDateToCompare eq $releaseDateFromCompare) && 
+                            (($releaseEvent->{country} eq 'US') || ($releaseEvent->{country} eq 'GB'))))
+                {
+                    # Find the earliest release event, which has a month & day
+                    # Big call, but we're probably more correct choosing a US or UK release if there's two
+                    # release events with the same date, so prioritise them
+                    $releaseDate = $releaseEvent->{date};
+                    $releaseLabel = $releaseEvent->{label}->{name}
+                        if $releaseEvent->{label};
+                    $releaseCountry = code2country($releaseEvent->{country});
+                    $releaseFormat = $releaseEvent->{format};
+                    $releaseDateFromCompare = $releaseDateToCompare;
+                }
+            }
+            
+            $self->{curInfo}->{release} = $releaseDate;
+            $self->{curInfo}->{label} = $releaseLabel;
+            $self->{curInfo}->{origin} = $releaseCountry;
+            $self->{curInfo}->{format} = $releaseFormat;
+ 
             for my $track(@{$xml->{release}->{'track-list'}->{track}})
             {
                 $self->addTrack($track->{title}, $track->{duration} / 1000);
@@ -187,8 +239,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub changeUrl
     {
         my ($self, $url) = @_;
-        $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels|;
-        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels|;
+        $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels+ratings+labels|;
+        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels+ratings+labels|;
         return $url;
     }
 
