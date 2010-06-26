@@ -65,6 +65,7 @@ name="GCmusics">
 		<field value="genre" group="main" history="true" init="" label="Genre" type="single list" imported="true" />
 		<field value="tracks" group="main" history="false" init="" label="Tracks" type="triple list" imported="true" label1="Number" label2="Track" label3="Time"/>
 		<field value="rating" group="details" init="0" label="PanelRating" max="10" type="number" displayas="graphical" />
+		<field value="ratingpress" group="details" init="0" label="PanelPressRating" max="10" type="number" displayas="graphical" imported="true" />
 		<field value="added" group="details" init="current" label="PanelAdded" type="date" />
 		<field value="location" group="details" init="" label="PanelLocation" type="history text" imported="false"/>
         <field value="origin" group="details" init="" label="Origin" type="history text" imported="true" />
@@ -122,18 +123,20 @@ name="GCmusics">
 					<item cols="4" rows="6" expand="true" type="table">
 						<item col="0" row="0" type="label" for="rating"/>
 						<item col="1" row="0" type="value" for="rating"/>
-						<item col="2" row="0" type="label" for="added"/>
-						<item col="3" row="0" type="value" for="added"/>
+						<item col="2" row="0" type="label" for="ratingpress"/>
+						<item col="3" row="0" type="value" for="ratingpress"/>
 						<item col="0" row="1" type="label" for="location"/>
 						<item col="1" row="1" type="value" for="location"/>
-                        <item col="2" row="1" for="origin" type="label" />
-                        <item col="3" row="1" for="origin" type="value" />
-						<item col="0" row="2" type="label" for="composer"/>
-						<item col="1" row="2" type="value" for="composer"/>
-						<item col="2" row="2" type="label" for="producer"/>
-						<item col="3" row="2" type="value" for="producer"/>
-						<item col="0" row="3" for="format" type="label" />
-						<item col="1" row="3" for="format" type="value" />
+						<item col="2" row="1" type="label" for="added"/>
+						<item col="3" row="1" type="value" for="added"/>
+                        <item col="0" row="2" for="origin" type="label" />
+                        <item col="1" row="2" for="origin" type="value" />
+						<item col="2" row="2" for="format" type="label" />
+						<item col="3" row="2" for="format" type="value" />
+						<item col="0" row="3" type="label" for="composer"/>
+						<item col="1" row="3" type="value" for="composer"/>
+						<item col="2" row="3" type="label" for="producer"/>
+						<item col="3" row="3" type="value" for="producer"/>
 						<item col="0" row="4" for="playlist" type="label" />
 						<item type="line" col="1" row="4" colspan="3">
 						    <item type="value" for="playlist" expand="true" nomargin="true"/>
