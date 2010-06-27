@@ -69,7 +69,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         else
         {
             $xml = $xs->XMLin($page,
-                              ForceArray => ['track', 'event', 'relation', 'relation-list'],
+                              ForceArray => ['track', 'event', 'relation', 'relation-list','tag'],
                               KeyAttr => {'track' => ''});
             $self->{curInfo}->{title} = $xml->{release}->{title};
             $self->{curInfo}->{web} = 'http://musicbrainz.org/release/'.$xml->{release}->{id}.'.html';
@@ -167,6 +167,16 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             }
             $self->{curInfo}->{tracks} = $self->getTracks;
             $self->{curInfo}->{running} = $self->getTotalTime;
+
+            for my $genre(@{$xml->{release}->{'tag-list'}->{tag}})
+            {                   
+                # Capitalize first letter of each word
+                $genre->{content} =~ s/\b(\w+)\b/ucfirst($1)/ge; 
+                # Only add genres if they have more then 1 vote, strips out a lot of 
+                # weird/wrong tags
+                push @{$self->{curInfo}->{genre}}, [$genre->{content}]
+                        if ($genre->{count} > 1);
+            }
             
             # If amazon artwork exists, use it
             if (($xml->{release}->{asin}) && (!$self->{curInfo}->{cover}))
@@ -239,8 +249,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub changeUrl
     {
         my ($self, $url) = @_;
-        $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels+ratings+labels|;
-        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels+ratings+labels|;
+        $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels+ratings+labels+tags|;
+        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels+ratings+labels+tags|;
         return $url;
     }
 
