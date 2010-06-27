@@ -378,11 +378,13 @@ sub loadAllPlugins
                     if ((!$list) || ($plugin->getName eq $plugins_array[$i]))
                     {
                         # Add plugin to list
-                        # Plugin should be marked as a default if it's both preferred, and for the user's language
+                        # Plugin should be marked as a default if it's both preferred, and for the user's language,
+                        # or if isPreferred is 2 (not language dependant)
                         push @newData, [$plugin->getName, "\n".$plugin->getLang."\n",
                                         $plugin->getSearchFields($model), $plugin->getAuthor,
-                                        ($plugin->isPreferred)
-                                            && ($self->{parent}->{options}->lang eq $plugin->getLang)
+                                        ((($plugin->isPreferred == 1)
+                                            && ($self->{parent}->{options}->lang eq $plugin->getLang))
+                                            || ($plugin->isPreferred == 2))
                                             ? $self->{starPixbuf} : $self->{blankPixbuf}];
 
                         $i++;

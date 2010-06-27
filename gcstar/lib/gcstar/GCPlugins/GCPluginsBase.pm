@@ -214,7 +214,9 @@ use utf8;
     
     # Determines whether plugin should be the default plugins gcstar uses.
     # Plugins with this attribute set will appear first in plugin list,
-    # and will be highlighted with a star icon
+    # and will be highlighted with a star icon. A returned value of 1 
+    # means the plugin is preferred if it's language matches the user's language,
+    # a returned value of 2 mean's it's preferred regardless of the language.
     sub isPreferred
     {
         return 0;

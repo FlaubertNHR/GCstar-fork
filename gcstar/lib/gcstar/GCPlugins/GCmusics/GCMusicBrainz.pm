@@ -189,8 +189,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 {
                     $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.MZZZZZZZ.jpg'
                 }
-            }    
-                
+            }                    
         }
     }
 
@@ -291,6 +290,12 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub getSearchFieldsArray
     {
         return ['title', 'artist'];
+    }
+    
+    sub isPreferred
+    {
+        # Return status of 2 means plugin is default regardless of user's language
+        return 2;
     }
 }
 
