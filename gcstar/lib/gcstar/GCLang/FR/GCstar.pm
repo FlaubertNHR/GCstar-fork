@@ -172,8 +172,8 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'RemoveConfirm' => 'Voulez-vous vraiment supprimer {lowercaseM1} ?', # Accepts model codes
         'RemoveConfirmPlural' => 'Voulez-vous vraiment supprimer ces {lowercaseX} ?', # Accepts model codes
 
-        'DefaultNewItem' => 'Nouveau {lowercase1}', # Accepts model codes
-        'NewItemTooltip' => 'Ajouter un nouveau {lowercase1}', # Accepts model codes
+        'DefaultNewItem' => 'Nouvel élément', # Accepts model codes
+        'NewItemTooltip' => 'Ajouter {lowercaseI1}', # Accepts model codes
         'NoItemFound' => 'Aucun{lowercaseC1} ne correspond. Voulez-vous tenter une recherche sur un autre site ?', # Accepts model codes
         'OpenList' => 'Quelle collection ouvrir ?',
         'SaveList' => 'Dans quel fichier enregistrer ?',

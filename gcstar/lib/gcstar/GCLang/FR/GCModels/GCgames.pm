@@ -41,7 +41,7 @@
                   DX => 'Les jeux',
                   DD1 => 'Du jeu',
                   M1 => 'Ce jeu',
-                  C1 => ' jeu',
+                  C1 => ' élément',
                   DA1 => 'e jeu',
                   DAX => 'e jeux'},
         NewItem => 'Nouveau jeu',
