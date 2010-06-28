@@ -149,7 +149,7 @@ xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd" 
   <fields lending="false" tags="false">
     <field displayed="Name" 
     		group="General" 
-    		init="DefaultNewItem" 
+    		init="NewItem" 
     		label="Name" 
     		type="short text" 
     		value="gcsfield1" />
