@@ -157,7 +157,6 @@
         'OpenList' => '請選擇收藏集',
         'SaveList' => '請選擇要將這個收藏集保存在哪裡？',
         'SaveListTooltip' => '保存當前的收藏集',
-        'SaveCurrentList' => '首先請選擇要將這個收藏集保存在哪裡',
         'SaveUnsavedChanges' => '你收藏集中的變更還未儲存，現在儲存嗎？',
         'SaveDontSave' => '不儲存',
         'PreferencesTooltip' => '設定偏好',
