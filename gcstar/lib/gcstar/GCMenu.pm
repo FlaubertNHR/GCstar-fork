@@ -475,7 +475,7 @@ use strict;
         });
         $self->{userFiltersMenu}->append($editUserFilter);
 
-            $self->{userFiltersItem}->show_all;
+        $self->{userFiltersItem}->show_all;
         $self->{menuDisplay}->show_all;
     }
 
