@@ -253,7 +253,7 @@ use Gtk2;
         my $info = $plugin->loadUrl($url);
         $self->restoreCursor;
         return if ! $info->{$self->{model}->{commonFields}->{title}};
-          
+
         if ($existing)
         {
             # We only want to update blank fields during the refresh
@@ -269,12 +269,10 @@ use Gtk2;
                     $info->{$field} =  $self->{ignoreString};
                 }
             }
-            $self->addItem($info, 0);
+            
         }
-        else
-        {
-            $self->addItem($info, 1);
-        }
+        
+        $self->addItem($info, 0);
     }
 
     sub refreshItemForPanel
@@ -1187,17 +1185,45 @@ use Gtk2;
         my ($self, $info, $newItem, $keepId) = @_;
 
         #$self->changeInfo($info);
+        my $ignore = $self->{ignoreString};
         
         if ($newItem)
         {
             $self->{items}->updateSelectedItemInfoFromPanel;
             $self->markAsUpdated;
             my $id = $self->{items}->addItem($info, $keepId);
+            my @picFields = ();
             for my $field (@{$self->{model}->{fieldsNames}})
             {
+                if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
+                {
+                    push @picFields, $field;
+                    next;
+                }
                 $self->{panel}->$field($info->{$field});
             }
-            $self->{panel}->selectTitle;
+            my $title = $info->{$self->{model}->{commonFields}->{title}};
+            my $imagePrefix = $self->{imagePrefix};
+            foreach my $pic(@picFields)
+            {
+                if ($info->{$pic} && ($info->{$pic} ne $ignore))
+                {
+                    $self->checkPictureToBeRemoved($self->{panel}->$pic);
+                    ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic}, $title);
+                    
+                    # Only set the picture if one was returned. Otherwise the download was rejected, so stick with
+                    # the existing picture
+                    if ($info->{$pic})
+                    {                        
+                        $self->{panel}->$pic($info->{$pic})
+                    }
+                    else
+                    {
+                        $info->{$pic} = $ignore;
+                    }
+                }
+            }
+            $self->{items}->updateSelectedItemInfoFromPanel(1);
             $self->{panel}->show if $self->{itemsView}->getNbItems;
             $self->setNbItems;
             my $idField = $self->{model}->{commonFields}->{id};
@@ -1205,7 +1231,6 @@ use Gtk2;
         }
         else
         {
-            my $ignore = $self->{ignoreString};
             my $previous = $self->{panel}->getAsHash;
             my @picFields = ();
             foreach my $field(@{$self->{model}->{fieldsNames}})
