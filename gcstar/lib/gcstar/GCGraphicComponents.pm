@@ -2289,6 +2289,11 @@ BEGIN {
         my ($buttonWidth, $buttonHeight) = ($self->allocation->width, $self->allocation->height);
         my $x = ($buttonWidth - $picWidth - $GCUtils::margin)/ 2;
         my $y = ($buttonHeight -$picHeight - $GCUtils::margin)/ 2;
+
+        # Don't allow negative positions, can happen when button has not been allocated a width/height yet
+        $x = 0 if ($x < 0);
+        $y = 0 if ($y < 0);
+        
         $self->{layout}->move($self->{img}, $x, $y);
     }
 
