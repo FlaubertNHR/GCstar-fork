@@ -47,6 +47,7 @@ my $timeOutBetweenEnhancements = 50;
         my $parent = $container->{parent};
         
         $self->{preferences} = $parent->{model}->{preferences};
+        $self->{imagesDir} = $parent->getImagesDir();
         $self->{coverField} = $parent->{model}->{commonFields}->{cover};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
@@ -360,10 +361,10 @@ my $timeOutBetweenEnhancements = 50;
             my $imgHeight;
             my $overlay;
             
-            my $cacheFilename = $srcImage.".cache.".$size;
+            my $cacheFilename = $self->{imagesDir}.basename($srcImage).".cache.".$size;
             $cacheFilename .= ".overlay"
                 if $useOverlays;
-            
+
             # Get size for cached image
             ($imgWidth, $imgHeight, $overlay) = $self->getDestinationImgSize($useOverlays, $size,
                                                                             $origPixbuf->get_width,
@@ -454,7 +455,7 @@ my $timeOutBetweenEnhancements = 50;
         # Item has a picture assigned
         if ($displayedImage)
         {
-            my $cacheFilename = $displayedImage.".cache.".$self->{parent}->{options}->listImgSize;
+            my $cacheFilename =$self->{imagesDir}.basename($displayedImage).".cache.".$self->{parent}->{options}->listImgSize;
             $cacheFilename .= ".overlay"
                 if $self->{style}->{useOverlays};
           
