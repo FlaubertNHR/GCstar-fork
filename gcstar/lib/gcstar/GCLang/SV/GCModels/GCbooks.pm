@@ -47,21 +47,21 @@
         Rank => 'Grad',
         Bookdescription => 'Beskrivning',
         Pages => 'Antal sidor',
-        Read => 'Läs',
-        Acquisition => 'Förvärvningsdatum',
+        Read => 'Läst',
+        Acquisition => 'Förvärvsdatum',
         Edition => 'Utgåva',
         Format => 'Format',
         Comments => 'Kommentarer',
         Url => 'Hemsida',
         Translator => 'Översättare',
-        Artist => 'Artist',
+        Artist => 'Illustratör',
         DigitalFile => 'Digital version',
 
         General => 'Allmänt',
         Details => 'Detaljer',
 
         ReadNo => 'Ej läst',
-        ReadYes => 'Läs',
+        ReadYes => 'Läst',
      );
 }
 
