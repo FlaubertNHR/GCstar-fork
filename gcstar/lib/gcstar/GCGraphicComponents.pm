@@ -1230,7 +1230,7 @@ BEGIN {
         # For video/ebook/audio files, use "select" label
         if (($fieldType eq 'video') || ($fieldType eq 'ebook') || ($fieldType eq 'audio'))
         {
-            $self->{button} = new GCButton($self->{parent}->{lang}->{PanelDateSelect});
+            $self->{button} = new GCButton($self->{parent}->{lang}->{PanelSelectFileTitle});
             $self->setPatternFilter([$self->{parent}->{lang}->{FileVideoFiles}, \@videoExtensions])
                 if ($fieldType eq 'video');
             $self->setPatternFilter([$self->{parent}->{lang}->{FileEbookFiles}, \@ebookExtensions])
