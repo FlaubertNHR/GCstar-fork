@@ -95,32 +95,43 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ( ($tagname eq 'a') && ( substr($attr->{href},0,6) eq '/game/' ) )
             {
-                    # This part is executed twice when a cover is available
-                    $self->{isGame} = 1;
-                    $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://www.mobygames.com'.$attr->{href}.'';
-                    $self->{isName} = 1 ;
-            }
-            elsif ( ($self->{isGame} eq 1 ) && ($tagname eq 'img') )
-            {
-                    # If a cover is available , the previous part is execute twice, so I remove one
-                    $self->{itemIdx}--
-            }
-            elsif ( ($self->{isGame} eq 1 ) && ($tagname eq 'br') )
-            {
-                    if ( $self->{itemsList}[$self->{itemIdx}]->{released} eq '' )
+                # Test if there is a platform name in it
+                # (i.e. if we can find a second slash after game/ )
+                if ($attr->{href} =~ m|/game/[^/]*/|)
+                {
+                    if ($self->{currentName})
                     {
-                        $self->{isDate} = 1 ;
+                        $self->{itemIdx}++;
+                        $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://www.mobygames.com'.$attr->{href}.'';
+                        $self->{itemsList}[$self->{itemIdx}]->{name} = $self->{currentName};
+                        $self->{isPlatform} = 1;
                     }
-                    elsif ( $self->{itemsList}[$self->{itemIdx}]->{platform} eq '' )
+                    else
                     {
-                        $self->{isPlatform} = 1 ;
+                        # This is a game we want to add
+                        $self->{isGame} = 1;
+                        $self->{itemIdx}++;
+                        $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://www.mobygames.com'.$attr->{href}.'';
+                        $self->{isName} = 1 ;
                     }
-                    
+                }
+                else
+                {
+                    # We will need the name later
+                    $self->{isGameName} = 1;
+                }
             }
             elsif ( ($tagname eq 'a') && ( substr($attr->{href},0,7) eq '/search' ) )
             {
-                        $self->{isGame} = 0;
+                $self->{isGame} = 0;
+            }
+            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'searchResult') )
+            {
+                $self->{currentName} = '';
+            }
+            elsif ($tagname eq 'em')
+            {
+                $self->{isDate} = 1;
             }
         }
         elsif ($self->{parsingTips})
@@ -316,22 +327,35 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ($self->{isName})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
+                #$self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
+                if (!$self->{currentName})
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
+
+                }
                 $self->{isName} = 0;
-            }
-            elsif ($self->{isDate})
-            {
-                my ($dummy, $released) = split(/--/,$origtext);
-                $self->{itemsList}[$self->{itemIdx}]->{released} = $released;
-                $self->{isDate} = 0;
             }
             elsif ($self->{isPlatform})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{platform} = $origtext;
-                $self->{itemsList}[$self->{itemIdx}]->{platform} =~ s/Windows 3.x/PC/;
-                $self->{itemsList}[$self->{itemIdx}]->{platform} =~ s/Windows/PC/;
                 $self->{isPlatform} = 0;
             }
+            elsif ($self->{isGameName})
+            {
+                $self->{currentName} = $origtext;
+                $self->{isGameName} = 0;
+            }
+            elsif ($self->{isDate})
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{released} = $origtext;
+                if (! $self->{itemsList}[$self->{itemIdx}]->{platform})
+                {
+                    $self->{previous} =~ s/[\s\(]*$//g;
+                    $self->{itemsList}[$self->{itemIdx}]->{platform} = $self->{previous};
+                }
+                $self->{isDate} = 0;
+            }
+            $self->{previous} = $origtext;
         }
         elsif ($self->{parsingTips})
         {
@@ -450,9 +474,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        print "HELLO\n";
-        return 'http://www.mobygames.com/search/quick/beta,1/q,'.$word.'/';
-        return 'http://www.mobygames.com/search/quick/beta,1/p,-1/q,'.$word.'/showOnly,9/';
+        return 'http://www.mobygames.com/search/quick?q='.$word.'&p=-1&search=Go&sFilter=1&sG=on';
     }
     
     sub getItemUrl
