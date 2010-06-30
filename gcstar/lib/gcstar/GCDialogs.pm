@@ -1608,7 +1608,7 @@ $hasAboutDialog = 0 if $@;
                 {
                     # Filter pattern is an array. Use a custom filter so file extensions are not case sensitive
                     $filter->add_custom('filename', sub {
-                        my ($filename, undef, $extension) = fileparse(shift->{filename},qr{\..*});
+                        my ($filename, undef, $extension) = fileparse(shift->{filename},qr{\.[^\.]*});
                         $extension =~ s/[^\.\w]//g;
                         $extension = lc($extension);
                         return (grep {$_ eq $extension} @{$filterPattern->[1]});
