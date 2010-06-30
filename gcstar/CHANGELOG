@@ -14,15 +14,6 @@
 			An ebook file on a book collection.
 	* New translations
 		- Chinese (Traditional) translation added thanks to 林雪凡.
-	* Default collections changes
-		- New default collections:
-			Smart cards (by jimjim92).
-        - Books collections can now link to a local or online 'digital version'
-		  of the book.
-		- Video games collection:
-			New fields: Exclusive, Press rating, Size and Display resolutions.
-	    - Music collection
-	        New fields: Press rating
 	* User interface changes
 		- Language strings are now collection dependant. This results in a
 		  nicer user experience, replacing strings like "New item" with
@@ -32,14 +23,27 @@
 		  folders, where the folder path needs to be passed to an external
 		  program.
 	    - Added Update button to items, which refreshes the current item's
-          details from the web page it was originally fetched from
+          details from the web page it was originally fetched from.
+        - Fields with a history have an auto-completion feature when user
+          starts to enter text.
 		- Right click context menu works as expected when multiple items are
 		  selected.
-		- The collection may be saved without cliking on another item.
-		- When closing an collection without a filename, you know have the
+		- The collection may be saved if something was changed without clicking
+		  on an item in the list.
+		- When closing an collection without a filename, you now have the
 		  option to save, cancel or discard the changes.
-		- File open dialog is no longer case sensitive when filtering extensions
+		- File open dialog is no longer case sensitive when filtering
+		  extensions.
 		- Video and Ebooks file chooser filters files to valid file types
+	* Default collections changes
+		- New default collections:
+			Smart cards (by jimjim92).
+        - Books collections can now link to a local or online 'digital version'
+		  of the book.
+		- Video games collection:
+			New fields: Exclusive, Press rating, Size and Display resolutions.
+	    - Music collection
+	        New fields: Press rating
 	* Export/Import/Fetch/Extract changes
 		- New plugin to export in Palm PDB format.
 		- Some plugins are now preferred by gcstar, these are for sites with
@@ -54,7 +58,7 @@
 		  developers for game collections (patch from DanielS).
 		- HTML export handles pictures and link with generic models (e.g.
 		  Shelf).
-	* New plugins to fetch information from websites:
+	* New plugins to fetch information from websites
 		- Movies:
 			Amazon UK (EN) and DVDEmpire (EN) provided by dingsi.
 			CartelesPeliculas (ES) provided by DoVerMan.

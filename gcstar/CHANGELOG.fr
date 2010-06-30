@@ -1,3 +1,96 @@
+1.6.0
+	* Nouvelles fonctionnalités
+		- Génération de statistiques :
+			Nouvelle action dans le menu 'Fichier' pour créer des images basées
+			sur le nombre d'élément ayant la même valeur pour un champ donné
+			(exemple : combien de jeux vidéos dans chaque genre).
+			Le type de graphique est modificable (barres, zones, camembert).
+			Un historique montrant l'évolution de la collection peut être créé.
+	    - Des miniatures des images sont conservées. Cela ammène un temps de
+	      démarrage significativement plus court quand de grandes images sont
+	      utilisées.
+		- Déposer par cliquer-glisser un fichier sur une collection l'y
+		  ajoutera si le fichier est :
+		    Une vidéo sur une collection de film.
+		    Un ebook (ou livre électronique) sur une collection de livres.
+	* Nouvelles traductions
+		- Traduction Chinois (Traditionnel) ajoutée grâce à 林雪凡.
+	* Changements dans l'interface utilisateur
+		- Certains textes affichés dépendent de la collection. Ceci afin de
+		  rendre l'utilisation plus agréable. Par exemple 'Nouvel élément'
+		  est remplacé par 'Nouveau film', "Nouveau jeu', etc selon la
+		  collection en cours.
+		- Nouveau menu lors d'un clic droit sur le bouton permettant de choisir
+		  un fichier. Il propose l'option de choisir à la place un répertoire.
+		  C'est utile si un répertoire doit être passé à un programme externe
+		  comme par exemple pour un rip de DVD.
+		- Les éléments ont un nouveau bouton, 'Rafraîchir' qui va télécharger
+		  à nouveau les informations depuis le site web utilisé au départ.
+		- Les champs avec un historique ont une fonctionnalité de suggestion
+		  automatique quand l'utilisateur commence à taper.
+		- Le menu contextuel du clic droit fonctionne comme attendu quand
+		  plusieurs éléments sont sélectionnés.
+		- La collection peut être sauvegardées s'il y a eu des changements
+		  sans avoir besoin de cliquer sur un élement de la liste.
+		- Lors de la fermeture d'une collection sans nom de fichier,
+		  l'utilisateur a la possibiilté de sauver, annuler ou renoncer aux
+		  changements.
+		- La fenêtre pour ouvrir un fichier n'est plus sensible à la casse pour
+		  les extensions de fichiers.
+		- Nouveaux filtres pour les vidéos et les livres électronique lors de
+		  leur association à un élément de collection.
+	* Changements dans les collections
+		- Nouveaux types de collections :
+			Cartes à puce (par jimjim92).
+		- Les collections de livres peuvent avoir un lien vers une version
+		  électronique locale ou en ligne.
+		- Collection de jeux vidéos :
+			Nouveaux champs : Exclusivité, Note presse, Taille et Résolutions.
+	    - Collection musicale :
+	        Nouveau champ : Note presse.
+	* Changements pour l'exportation, l'importation, la récupération Internet
+	  et l'extraction
+	  	- Nouveau module pour exporter dans le format Palm PDB.
+		- Des modules de récupération sont indiqués comme préférés. Ce sont des
+		  sites proposant du contenant de qualité et dont le module fonctionne
+		  parfaitement. Ils sont indiqués en premier dans la liste des modules
+		  et sont marqués par une étoile.
+		- Les modules par défaut correspondent à la langue de l'utilisateur.
+		- L'importation CSV a une option pour récupérer les informations depuis
+		  des sites Internet.
+		- Le module DVDFr (Films - FR) supporte la recharche par EAN. Ce qui
+		  signifie qu'il est possible de directement l'utiliser avec un lecteur
+		  de code barre.
+		- L'importation de Tellico gère l'ISBN et le rang pour les collections
+		  de livres, et le développeur pour les collections de jeux vidéos
+		  (patch de DanielS).
+		- L'exportation HTML gère correctement les images et les liens avec les
+		  modèles génériques (par exemple Shelf).
+	* Nouveaux modules pour récupérer des informations depuis des sites web
+		- Movies:
+			Amazon UK (EN) et DVDEmpire (EN) écrits par dingsi.
+			CartelesPeliculas (ES) écrit par DoVerMan.
+	* Corrections de problèmes
+		- Correction d'un bug empêchant d'ouvrir une collection avec des champs
+		  utilisateur dans certaines circonstances.
+		- La fenêtre 'Ce soir' fonctionne comme attendu après une changement de
+		  collection.
+		- Les menus n'étaient pas mis à jour sur un système Windows.
+		- Le dépôt d'une collection par cliquer-glisser sur la fenêtre
+		  principale ne fonctionnait pas toujours correctement.
+		- Problèmes corrigés dans certains modules de recherche :
+		    - Nombre important de corrections par Tenbaht, dont :
+		        DVDFr
+		        OFDb
+		        Imdb
+		        Alpacine
+		        BeyazPerde
+		        Csfd
+		        Moviemeter
+		        Onet
+
+-------------------------------------------------------------------
+	  
 1.5.0
 
 	* Changements dans l'interface utilisateur
@@ -62,8 +155,8 @@
 		- La boîte de recherche affiche un message quand aucun champ n'a été
 		  sélectionné pour un modèle personnalisé.
 
-	* Changement pour l'exportation, l'importation, la récupération Internet et
-	  l'extraction
+	* Changements pour l'exportation, l'importation, la récupération Internet
+	  et l'extraction
 	  	- L'utilisateur peut choisir pour chaque champ de quel site
 	  	  l'information doit être récupérée et dans quel ordre. 
 		- Module d'importation depuis un répertoire modifié par BubbleGum
@@ -188,7 +281,7 @@
 		- L'indentifiant et l'étiquette sont importés depuis les collections
 		  créées avec Ant Movie Catalog.
 
-	* Nouveaux modules pour récupérer des informations depuis des sites web :
+	* Nouveaux modules pour récupérer des informations depuis des sites web
 		- nooSFere (Livres - FR) écrit par TPF
 		- TheLegacy (Jeux vidéos - DE) écrit par TPF
 
