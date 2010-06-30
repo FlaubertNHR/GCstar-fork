@@ -14,12 +14,10 @@
         Items => {0 => 'Wein',
           1 => 'Wein',
           X => 'Weine',
-          lowercase1 => 'wein',
-          lowercaseX => 'weine' 
           },
-        
+
         NewItem => 'Neuer Wein',
-    
+
         Name => 'Name',
         Designation => 'Kennzeichnung',
         Vintage => 'Jahrgang',

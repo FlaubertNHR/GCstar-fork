@@ -35,8 +35,6 @@
         Items => {0 => 'Münze',
           1 => 'Münze',
           X => 'Münzen',
-          lowercase1 => 'münze',
-          lowercaseX => 'münzen'
           },
         NewItem => 'Neue Münze',
 

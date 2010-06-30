@@ -33,8 +33,9 @@
     
         CollectionDescription => 'Comicheftsammlung',
         Items => {0 => 'Comicheft',
-                  1 => 'Comicheft',
-                  X => 'Comichefte'},
+          1 => 'Comicheft',
+          X => 'Comichefte'
+                 },
         NewItem => 'Neues Comicheft',
     
     
