@@ -620,6 +620,14 @@ BEGIN {
     
         my $self = $class->SUPER::new;
         $self->{history} = {'' => 1};
+        
+        # Settings for auto-completion
+        $self->{completionModel} = Gtk2::ListStore->new('Glib::String');
+        $self->{completion} = Gtk2::EntryCompletion->new;
+        $self->{completion}->set_model($self->{completionModel});
+        $self->{completion}->set_text_column(0);
+        $self->entry->set_completion($self->{completion});
+
         bless ($self, $class);
         return $self;
     }
@@ -685,7 +693,6 @@ BEGIN {
         my $self = shift;
         my $value = (scalar @_) ? shift : $self->getValue;
         my $noUpdate = shift;
-        #$value = ucfirst $value;
         $value =~ s/^\s*//;
         if (!exists $self->{history}->{$value})
         {
@@ -702,8 +709,21 @@ BEGIN {
         my $self = shift;
         my @values = (scalar @_) ? @_ : sort keys %{$self->{history}};
         my $previousValue = $self->getValue;
+        
+        # Update history list
         $self->set_popdown_strings(@values);
+        
+        # Restore value as it is lost when updating list
         $self->setValue($previousValue);
+        
+        # Update auto-completion list
+        $self->{completionModel}->clear;
+        foreach (@values)
+        {
+            my $iter = $self->{completionModel}->append;
+            $self->{completionModel}->set($iter,
+                                          0 => $_);
+        }
     }
     
     sub getValues
@@ -718,9 +738,6 @@ BEGIN {
         my ($self, $values) = @_;
         $self->{history} = {};
         $self->setDropDown(@$values);
-#        my $previousValue = $self->getValue;
-#        $self->set_popdown_strings(@$values);
-#        $self->setValue($previousValue);
         $self->{history}->{$_} = 1 foreach (@$values);
     }
 
