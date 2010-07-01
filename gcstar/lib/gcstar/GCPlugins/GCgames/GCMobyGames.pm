@@ -93,7 +93,9 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
-            if ( ($tagname eq 'a') && ( substr($attr->{href},0,6) eq '/game/' ) )
+            if ( !$self->{insideSearchImage}
+              && ($tagname eq 'a')
+              && ( substr($attr->{href},0,6) eq '/game/' ) )
             {
                 # Test if there is a platform name in it
                 # (i.e. if we can find a second slash after game/ )
@@ -125,9 +127,16 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isGame} = 0;
             }
-            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'searchResult') )
+            elsif ($tagname eq 'div')
             {
-                $self->{currentName} = '';
+                if ($attr->{class} eq 'searchResult')
+                {
+                    $self->{currentName} = '';
+                }
+                elsif ($attr->{class} eq 'searchImage')
+                {
+                    $self->{insideSearchImage} = 1;
+                }
             }
             elsif ($tagname eq 'em')
             {
@@ -317,6 +326,10 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
+        if ($self->{parsingList} && ($tagname eq 'div'))
+        {
+            $self->{insideSearchImage} = 0;
+        }
     }
 
     sub text
@@ -328,12 +341,14 @@ use GCPlugins::GCgames::GCgamesCommon;
             if ($self->{isName})
             {
                 #$self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
-                if (!$self->{currentName})
+                if ($origtext !~ /^Game:/)
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
-
+                    if (!$self->{currentName})
+                    {
+                        $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
+                    }
+                    $self->{isName} = 0;
                 }
-                $self->{isName} = 0;
             }
             elsif ($self->{isPlatform})
             {
