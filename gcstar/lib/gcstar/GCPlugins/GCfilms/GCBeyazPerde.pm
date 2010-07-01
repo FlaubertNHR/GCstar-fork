@@ -212,9 +212,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     # As we incremented it above, we have one more chance here to add a role
                     # Without <= we would skip the role for last actor
-my $rolename = $1;
-$rolename =~ s/[^A-Za-z0-9_ -]//g;
-                    push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}-1]}, $rolename
+                    push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}-1]}, $1
                       if ($self->{actorsCounter} <=
                         $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
                 }
@@ -307,6 +305,12 @@ $rolename =~ s/[^A-Za-z0-9_ -]//g;
 
         return $url if $url;
         return 'http://beyazperde.mynet.com/';
+    }
+
+    sub convertCharset
+    {
+        my ($self, $value) = @_;
+        return $value;
     }
 
     sub getName
