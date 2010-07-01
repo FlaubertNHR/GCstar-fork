@@ -65,6 +65,8 @@
 	* Bugs fixed
 		- Bug fixed preventing opening of collections with custom fields in
 		  some circumstances.
+		- When fields are hidden, they don't appear anymore in the expanders
+		  (e.g. subtitles in movies collections).
 		- Tonight window works as expected after changing collections.
 		- Menus were not updated on Windows systems.
 		- Some urls where misinterpreted as collections when drag and dropped 

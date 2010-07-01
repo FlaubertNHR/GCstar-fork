@@ -332,15 +332,20 @@ use strict;
     {
         my ($self, $format, $info) = @_;
 
-        my $label;
+        my $label = $format;
+        
+        # Remove from format conditional part using this format:
+        # ?field.....?
+        $label =~ s/\?(\w*)([^\?]*)\?/($self->{show}->{$1}) ? $2 : ''/eg;
+        
         # Allow formatting using %fields[format]%
         if ($info)
         {
-            ($label = $format) =~ s/%(.*?)(\[(.*?)\])*%/$3 ? sprintf($3,$info->{$1}) : $info->{$1}/eg;
+            $label =~ s/%(.*?)(\[(.*?)\])*%/$3 ? sprintf($3,$info->{$1}) : $info->{$1}/eg;
         }
         else
         {
-            ($label = $format) =~ s/%(.*?)(\[(.*?)\])*%/$3 ? sprintf($3,$self->{$1}->getValue(1)) : $self->{$1}->getValue(1)/eg;
+            $label =~ s/%(.*?)(\[(.*?)\])*%/$3 ? sprintf($3,$self->{$1}->getValue(1)) : $self->{$1}->getValue(1)/eg;
         }
         if ($label =~ /^=(.*)$/)
         {
@@ -348,6 +353,13 @@ use strict;
         }
 
         $label =~ s/@(.*?)@/$self->{model}->getDisplayedText($1)/eg;
+        
+        # Strings between ^ cannot be on the end or on the beginning.
+        # Typically used for separators
+        $label =~ s/^\^([^\^]*)\^//;
+        $label =~ s/\^([^\^]*)\^$//;
+        $label =~ s/\^//g;
+        
         return $label;
     }
     

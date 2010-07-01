@@ -73,6 +73,8 @@
 	* Corrections de problèmes
 		- Correction d'un bug empêchant d'ouvrir une collection avec des champs
 		  utilisateur dans certaines circonstances.
+		- Quand des champs sont cachés, ils n'apparaissent plus dans les
+		  versions réduites (ex : sous-titres dans une collection de films).
 		- La fenêtre 'Ce soir' fonctionne comme attendu après une changement de
 		  collection.
 		- Les menus n'étaient pas mis à jour sur un système Windows.
