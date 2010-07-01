@@ -1364,13 +1364,13 @@ my $timeOutBetweenEnhancements = 50;
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my @boxes = @{$self->{boxes}};
-        return $displayed if ! scalar(@boxes);
+        return $idx if ! scalar(@boxes);
         my $alreadySelected = 0;
         $alreadySelected = $boxes[$displayed]->{selected}
             if exists $boxes[$displayed];
         my $nbSelected = scalar keys %{$self->{selectedIndexes}};
 
-        return $displayed if $alreadySelected && ($nbSelected < 2) && (!$init);
+        return $idx if $alreadySelected && ($nbSelected < 2) && (!$init);
         if ($keepPrevious)
         {
             if (($alreadySelected) && ($nbSelected > 1))
@@ -1381,7 +1381,7 @@ my $timeOutBetweenEnhancements = 50;
                 # and menus need to be updated to reflect that
                 $self->updateMenus(1)
                     if $nbSelected <= 2;                
-                return;
+                return $idx;
             }
             $self->{selectedIndexes}->{$idx} = 1;
         }
