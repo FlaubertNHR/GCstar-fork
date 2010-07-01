@@ -2,7 +2,7 @@ package GCPlugins::GCfilms::GCOFDb;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
+#  Copyright 2005-2010 Tian
 #
 #  This file is part of GCstar.
 #
@@ -46,17 +46,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if (   ($attr->{href} =~ m/view\.php\?page=film&fid=[0-9]*/)
                     || ($attr->{href} =~ m|^film/[0-9]*|))
                 {
-                    $self->{isMovie} = 1;
-                    $self->{isInfo}  = 1;
+                    $self->{isTitle}    = 1;
+                    $self->{isInfo}     = 0;
+                    $self->{isOriginal} = 0;
                     $self->{itemIdx}++;
                     $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
                 }
             }
-            elsif ($tagname eq "div")
+            elsif ($tagname eq "font")
             {
-                if ($attr->{class} eq "year")
+                if ($self->{isInfo})
                 {
-                    $self->{isYear} = 1;
+                    $self->{isOriginal} = 1;
                 }
             }
         }
@@ -129,17 +130,24 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            if ($self->{isMovie})
+            if ($self->{isTitle})
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{"title"} = $origtext;
-                $self->{isMovie}                                  = 0;
-                $self->{isInfo}                                   = 1;
+                $self->{isTitle}    = 0;
+                $self->{isInfo}     = 1;
                 return;
             }
-            elsif ($self->{isYear})
+            elsif ($self->{isOriginal})
             {
-                $self->{itemsList}[ $self->{itemIdx} ]->{date} = $origtext;
-                $self->{isYear} = 0;
+                $origtext =~ s{^\s*/\s*}{};
+                $self->{itemsList}[ $self->{itemIdx} ]->{original} = $origtext;
+                $self->{isOriginal} = 0;
+                return;
+            }
+            elsif (($self->{isInfo}) && ($origtext =~ m/\((\d{4})\)/))
+            {
+                $self->{itemsList}[ $self->{itemIdx} ]->{date} = $1;
+                $self->{isInfo} = 0;
             }
         }
         else
@@ -173,7 +181,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 elsif ($self->{insideDirector})
                 {
-                    $self->{curInfo}->{director} .= $self->{curInfo}->{director} ? ', ' . $origtext : $origtext;
+                    $self->{curInfo}->{director} .=
+                      $self->{curInfo}->{director}
+                      ? ', ' . $origtext
+                      : $origtext;
                 }
                 elsif ($self->{insideActors})
                 {
@@ -210,10 +221,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             date     => 1,
             director => 0,
             actors   => 0,
+            original => 1,
         };
 
         $self->{isInfo}  = 0;
-        $self->{isMovie} = 0;
+        $self->{isYear}  = 0;
         $self->{curName} = undef;
         $self->{curUrl}  = undef;
 
@@ -226,15 +238,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            $html =~ s|<font\s*size="\d+">([^<]*)</font>|$1|gms;
             $html =~ s|onmouseover="[^"]*"||gms;
         }
-        $html =~ s/[0-9]*\. (<a href='view\.php\?page=film&fid=[0-9]*'>[^<]*)<font size='1'> \/ [^<]*<\/font> \(([0-9]{4})\)<\/a><br>/$1<\/a><div class="year">$2<\/div>/g;
-        $html =~ s/<a href="view\.php\?page=liste&Name=[^"]*">([^<]*)<\/a>/$1/g;
-        $html =~ s/<a href="view\.php\?page=genre&Genre=[^"]*">([^<]*)<\/a>/$1/g;
-        $html =~ s/<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz"><p class="Blocksatz"><b>Inhalt:<\/b>\s?([^<]*)<a href="(view\.php\?page=inhalt&fid=[0-9]*&sid=[0-9]*)">\s?<b>\[mehr\]<\/b><\/a><\/p><\/font>/<div class="synopsis">$1\nhttp:\/\/www.ofdb.de\/$2<\/div>/;
-        $html =~ s|<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz"><p\s*class="Blocksatz"><b>Inhalt:</b>\s?([^<]*)<a href="(plot/[0-9]*[^"]*)">\s?<b>\[mehr\]</b></a></p></font>|<div class="synopsis">$1\nhttp://www.ofdb.de/$2</div>|gm;
-        $html =~ s/%DF/ss/;
+        $html =~ s{<a href="view\.php\?page=liste&Name=[^"]*">([^<]*)</a>}
+                  {$1}g;
+        $html =~ s{<a href="view\.php\?page=genre&Genre=[^"]*">([^<]*)</a>}
+                  {$1}g;
+        $html =~ s{<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz"><p class="Blocksatz"><b>Inhalt:<\/b>\s?([^<]*)<a href="(view\.php\?page=inhalt&fid=[0-9]*&sid=[0-9]*)">\s?<b>\[mehr\]</b></a></p></font>}
+                  {<div class="synopsis">$1\nhttp://www.ofdb.de/$2</div>};
+        $html =~ s{<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz"><p\s*class="Blocksatz"><b>Inhalt:</b>\s?([^<]*)<a href="(plot/[0-9]*[^"]*)">\s?<b>\[mehr\]</b></a></p></font>}
+                  {<div class="synopsis">$1\nhttp://www.ofdb.de/$2</div>}gm;
+        $html =~ s{%DF}{ss};
 
         return $html;
     }
@@ -243,7 +257,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        return "http://www.ofdb.de/view.php?page=suchergebnis&Kat=Titel&SText=$word";
+        # if $word looks like an EAN, do a EAN search, otherwise title search
+        my $kat = ($word =~ /^[\dX]{8}[\dX]*$/) ? "EAN" : "Titel";
+
+        return "http://www.ofdb.de/view.php?page=suchergebnis&Kat=$kat&SText=$word";
     }
 
     sub getItemUrl
