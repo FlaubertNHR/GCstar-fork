@@ -64,12 +64,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if (   ($attr->{class} eq "object_picture")
                     && (!$self->{curInfo}->{image}))
                 {
-                    if ($attr->{src} =~ m:/picture/.*\.jpg$:)
-                    {
-                        my $img = 'http://port.hu';
-                        $img .= $attr->{src};
-                        $self->{curInfo}->{image} = $img;
-                    }
+                    $self->{curInfo}->{image}  = $attr->{src};
                     $self->{insideOtherTitles} = 0;
                     $self->{insideDescription} = 1;
                 }
@@ -81,6 +76,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideActors}   = 0;
                     $self->{insideSynopsis} = 1;
+                }
+                elsif (($attr->{class} eq "object_picture")
+                    && (!$self->{curInfo}->{image}))
+                {
+                    $attr->{style} =~ m/url\(([^\)]*)\)/;
+                    $self->{curInfo}->{image}  = $1;
+                    $self->{insideOtherTitles} = 0;
+                    $self->{insideDescription} = 1;
                 }
             }
             elsif ($tagname eq "span")
@@ -164,7 +167,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 return;
             }
             if (   $self->{insideOtherTitles}
-                && $self->{inside}->{center})
+                && $self->{insideNormalText})
             {
                 if ($origtext =~ m/\((.*)\)/)
                 {
@@ -209,12 +212,25 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideActors} = 1;
                 return;
             }
-            if (($self->{insideActors}) && ($self->{inside}->{a}))
-            {
-                $self->{curInfo}->{actors} .= $origtext . ', '
-                  if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                $self->{actorsCounter}++;
-                return;
+            if ($self->{insideActors})
+            {     
+                if ($self->{inside}->{a})
+                {
+                    push @{$self->{curInfo}->{actors}}, [$origtext]
+                      if ($self->{actorsCounter} <
+                        $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                    $self->{actorsCounter}++;
+                    return;
+                }
+                elsif ($origtext =~ m/\((.*)\)/)
+                {
+                    # As we incremented it above, we have one more chance here to add a role
+                    # Without <= we would skip the role for last actor
+                    push @{$self->{curInfo}->{actors}->[ $self->{actorsCounter} - 1 ]},
+                      $1
+                      if ($self->{actorsCounter} <=
+                      $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                }
             }
 
             if (   $origtext =~ m/^(Linkek|Bemutat|Aj�nl�k)/
@@ -232,9 +248,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 ($self->{curInfo}->{synopsis} .= $origtext) =~ s/^\s*//;
             }
-
-            #$self->{curInfo}->{genre} .= $self->capWord($origtext).',' if;
-            #$self->{curInfo}->{country} .= $origtext;
 
         }
     }
@@ -294,8 +307,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $url) = @_;
 
-        my $base_url = 'http://www.port.hu';
-        return "$base_url$url";
+        return "http://www.port.hu$url";
+    }
+
+    sub getCharset
+    {
+        my $self = shift;
+
+        return "UTF-8";
+    }
+
+    sub convertCharset
+    {
+        my ($self, $value) = @_;
+        return $value;
     }
 
     sub getName
