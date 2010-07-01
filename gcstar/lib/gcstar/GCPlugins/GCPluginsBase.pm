@@ -154,6 +154,7 @@ use utf8;
             local $/;
             open DEBUG_FILE, "$debugFile";
             $result = <DEBUG_FILE>;
+            utf8::decode($result);
         }
         return $result || ($response && $response->content);
     }
