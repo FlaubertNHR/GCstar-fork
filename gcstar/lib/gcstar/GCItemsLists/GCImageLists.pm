@@ -194,7 +194,7 @@ my $timeOutBetweenEnhancements = 50;
         if ($refresh)
         {
             $self->refresh(1, $splash);
-            $self->enhanceAllPictures;
+            $self->show_all;
         }
         
         $self->{initializing} = 0;
@@ -329,9 +329,6 @@ my $timeOutBetweenEnhancements = 50;
         if ($refresh)
         {
             $self->refresh(0, $splash);
-            Glib::Timeout->add(1000,
-                               \&enhanceAllPictures,
-                               $self);
         }
         $self->{initializing} = 0;
     }
@@ -343,7 +340,7 @@ my $timeOutBetweenEnhancements = 50;
         my $init = $self->{initializing};
         $self->{initializing} = 1;
         $self->refresh($refresh);
-        $self->enhanceAllPictures;
+        $self->show_all;
         $self->{initializing} = $init;
     }
     
@@ -355,6 +352,9 @@ my $timeOutBetweenEnhancements = 50;
         # Load in the original source image
         my $origPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($srcImage);
         
+        # Get original picture format
+        my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info($srcImage);
+
         # Loop through possible sizes
         for (my $size = 0; $size < 5; $size++) {
             my $imgWidth;
@@ -367,12 +367,19 @@ my $timeOutBetweenEnhancements = 50;
 
             # Get size for cached image
             ($imgWidth, $imgHeight, $overlay) = $self->getDestinationImgSize($useOverlays, $size,
-                                                                            $origPixbuf->get_width,
-                                                                            $origPixbuf->get_height);                    
+                                                                            $picWidth,
+                                                                            $picHeight);                    
             
             # Scale pixbuf and save
             my $scaledPixbuf = GCUtils::scaleMaxPixbuf($origPixbuf, $imgWidth, $imgHeight, 0, 0);
-            $scaledPixbuf->save ($cacheFilename, 'jpeg', quality => '99');        
+            if ($picFormat->{name} eq 'jpeg')
+            {
+                $scaledPixbuf->save ($cacheFilename, 'jpeg', quality => '99');        
+            }
+            else
+            {
+                $scaledPixbuf->save ($cacheFilename, 'png');                    
+            }
         }
     }
     
@@ -450,7 +457,6 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $displayedImage, $borrower, $favourite, $forceEnhancement) = @_;
         my $pixbuf = undef;
-        my $needToResize = 0;   
         
         # Item has a picture assigned
         if ($displayedImage)
@@ -471,10 +477,21 @@ my $timeOutBetweenEnhancements = 50;
                 $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($cacheFilename);
             };
         }
+
+        # No picture assigned or using assigned picture failed, so use collection default
         if ($@ || !$pixbuf)
         {
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{parent}->{defaultImage});
-            $needToResize = 1;
+            my $cacheFilename = $self->{imagesDir}.basename($self->{parent}->{defaultImage}).".cache.".$self->{parent}->{options}->listImgSize;
+                        $cacheFilename .= ".overlay"
+                if $self->{style}->{useOverlays};
+
+            # Does cached image file exist? 
+            if (!(-e $cacheFilename))
+            {
+                # Need to generate the cached images
+                $self->createImageCache($self->{parent}->{defaultImage}, $self->{style}->{useOverlays});
+            }            
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($cacheFilename);
         }
 
         my $width;
@@ -497,24 +514,6 @@ my $timeOutBetweenEnhancements = 50;
             ($imgWidth, $imgHeight, $overlay) = $self->getDestinationImgSize(1, 2,
                                                                     $pixbuf->get_width,
                                                                     $pixbuf->get_height);                    
-
-            # Resize the list image to fit into the correct space
-            $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,
-                                              $boxWidth - $overlay->{paddingLeft} - $overlay->{paddingRight},
-                                              $boxHeight - $overlay->{paddingTop} - $overlay->{paddingBottom},
-                                              0,
-                                              $self->{initializing} && !$forceEnhancement)
-                                                    if $needToResize;
-        }
-        else
-        {
-            # No overlays, simple case
-            $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,
-                                              $boxWidth,
-                                              $boxHeight,
-                                              0,
-                                              $self->{initializing} && !$forceEnhancement)
-                                                     if $needToResize;
         }
         $width = $pixbuf->get_width;
         $height = $pixbuf->get_height;
@@ -752,42 +751,6 @@ my $timeOutBetweenEnhancements = 50;
 
 
         return $pixbuf;
-    }
-
-    sub enhanceAllPictures
-    {
-        my $self = shift;
-        $self->show_all;
-        my $i = 1;
-        foreach (@{$self->{enhanceInformation}})
-        {
-            Glib::Timeout->add($self->{offset} + ($i * $timeOutBetweenEnhancements),
-                               \&enhancePicture,
-                               $_);
-              
-            $i++;
-        }
-        $self->{enhanced} = 1;
-        return 0;
-    }
-
-    sub enhancePicture
-    {
-        my $data = shift;
-        my $eventBox = $data->[1];
-        return if ! $eventBox->child;
-        my $self = $data->[0];
-        my $pixbuf = $self->createPixbuf($data->[2], $data->[3], $data->[4], 1);
-        $eventBox->child->set_from_pixbuf($pixbuf);
-        $self->{tooltips}->set_tip($eventBox, $data->[5], '');
-
-        if ($eventBox->{selected})
-        {
-            $self->clearPrevious;
-            $self->{previousPixbufs}->{$eventBox->{idx}} = $pixbuf;
-            $self->select($self->{displayedToIdx}->{$self->{current}}, 1, 1);
-        }
-        return 0;
     }
     
     sub createEventBox
