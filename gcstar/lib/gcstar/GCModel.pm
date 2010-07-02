@@ -2648,6 +2648,11 @@ use Gtk2;
         $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 4, 16, 17, ['expand', 'fill'], 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 4, 17, 18, ['expand', 'fill'], 'fill', 0, 0);  
         
+        $self->{scrollFieldsPane} = new Gtk2::ScrolledWindow;
+        $self->{scrollFieldsPane}->set_policy ('never', 'automatic');
+        $self->{scrollFieldsPane}->set_shadow_type('none');
+        $self->{scrollFieldsPane}->set_border_width($GCUtils::margin);
+        $self->{scrollFieldsPane}->add_with_viewport($self->{fieldsOptionsTable});
 
         my $hboxFields = new Gtk2::HBox(0,0);
         $hboxFields->set_border_width($GCUtils::margin);
@@ -2658,7 +2663,7 @@ use Gtk2;
         $hboxFields->pack_start($vboxFieldsList, 1, 1, 0);
         $hboxFields->pack_start($vboxMove, 0, 0, $GCUtils::halfMargin);
         $self->{fieldsPane}->pack1($hboxFields,1,0);
-        $self->{fieldsPane}->pack2($self->{fieldsOptionsTable},1,0);
+        $self->{fieldsPane}->pack2($self->{scrollFieldsPane},1,0);
         $vboxFields->pack_start($self->{fieldsPane}, 1, 1, 0);
 
         my $optionsTable = new Gtk2::Table(9, 4);
@@ -2758,7 +2763,12 @@ use Gtk2;
         $self->vbox->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
         $self->vbox->pack_start($self->{notebook}, 1, 1, 0);
         $self->vbox->show_all;
-
+        
+        # Set dialog size to fit nicely onto screen
+        my $dialogWidth = $self->get_screen->get_width < 800 ? $self->get_screen->get_width - 50 : 750;
+        my $dialogHeight = $self->get_screen->get_height < 650 ? $self->get_screen->get_height - 50 : 650;
+        $self->set_default_size($dialogWidth, $dialogHeight);
+       
         $self->setSensitive(0);
 
         return $self;
