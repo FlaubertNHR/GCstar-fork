@@ -2551,17 +2551,18 @@ use Gtk2;
         );
         
         my $id = $topicIds{$self->{options}->lang} || $topicIds{EN};
-        #$self->launch('https://gna.org/bugs/?func=additem&group=gcstar', 'url');
+
         my $url;
         if ($message)
         {
+            # TODO: Move this part across to launchpad when https://bugs.launchpad.net/malone/+bug/552142 is fixed
             $url = 'http://forums.gcstar.org/postbug.php?req_subject='.uri_escape($subject).'&req_message='.uri_escape($message).'&fid='.$id;
             $url =~ s/\(/%28/g;
             $url =~ s/\)/%29/g;
         }
         else
         {
-            $url = 'http://forums.gcstar.org/viewforum.php?id='.$id;
+            $url = 'https://bugs.launchpad.net/gcstar/+filebug';
         }
         $self->launch($url, 'url');
     }
