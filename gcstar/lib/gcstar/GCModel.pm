@@ -860,9 +860,8 @@ our $linkNameSeparator = '##';
                 my $extra = undef;
                 if ($type eq 'file')
                 {
-                    $extra = {type => 'launcher', for => $item->{id},
-                              col => '2'}
-                        if $self->{fieldsInfo}->{$item->{id}}->{format} ne 'file';
+                    # Add launcher next to file chooser field
+                    $extra = {type => 'launcher', for => $item->{id}, col => '2'};
                 }
                 if ($hasInfoFrame && ($frameRow < 5) && ! $longField)
                 {
