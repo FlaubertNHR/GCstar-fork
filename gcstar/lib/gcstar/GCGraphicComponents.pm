@@ -1245,8 +1245,6 @@ BEGIN {
         $self->{entry} = Gtk2::Entry->new;
         
         $self->{button} = new GCButton($self->{parent}->{lang}->{PanelSelectFileTitle});
-        use Data::Dumper;
-        print Dumper($fieldType);
 
         # For video/ebook/audio files, set file pattern filters
         if (($fieldType eq 'video') || ($fieldType eq 'ebook') || ($fieldType eq 'audio'))
