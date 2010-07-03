@@ -1244,10 +1244,13 @@ BEGIN {
 
         $self->{entry} = Gtk2::Entry->new;
         
-        # For video/ebook/audio files, use "select" label
+        $self->{button} = new GCButton($self->{parent}->{lang}->{PanelSelectFileTitle});
+        use Data::Dumper;
+        print Dumper($fieldType);
+
+        # For video/ebook/audio files, set file pattern filters
         if (($fieldType eq 'video') || ($fieldType eq 'ebook') || ($fieldType eq 'audio'))
         {
-            $self->{button} = new GCButton($self->{parent}->{lang}->{PanelSelectFileTitle});
             $self->setPatternFilter([$self->{parent}->{lang}->{FileVideoFiles}, \@videoExtensions])
                 if ($fieldType eq 'video');
             $self->setPatternFilter([$self->{parent}->{lang}->{FileEbookFiles}, \@ebookExtensions])
@@ -1256,10 +1259,7 @@ BEGIN {
                 if ($fieldType eq 'audio');       
             $self->{withFilter} = 1;
         }
-        else
-        {
-            $self->{button} = GCButton->newFromStock('gtk-open');        
-        }
+
         $self->{button}->signal_connect('clicked' => sub {
             $self->selectValue;
         });
@@ -1293,7 +1293,9 @@ BEGIN {
             });
         }
         
-        $self->pack_start($self->{button}, 0, 0, 0);
+        # Add the 'select file' button only if the field is not a url field
+        $self->pack_start($self->{button}, 0, 0, 0)
+            if ($fieldType ne 'url');
 
         return $self;
     }
