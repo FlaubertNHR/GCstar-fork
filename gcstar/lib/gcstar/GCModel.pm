@@ -2603,7 +2603,8 @@ use Gtk2;
                                     {value => 'audio', displayed => $parent->{lang}->{ModelFieldFileAudio}},
                                     {value => 'image', displayed => $parent->{lang}->{ModelFieldFileImage}},
                                     {value => 'program', displayed => $parent->{lang}->{ModelFieldFileProgram}},
-                                    {value => 'url', displayed => $parent->{lang}->{ModelFieldFileUrl}}
+                                    {value => 'url', displayed => $parent->{lang}->{ModelFieldFileUrl}},
+                                    {value => 'ebook', displayed => $parent->{lang}->{ModelFieldFileEbook}}
                                  ]);
         my $parametersLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldParameters});
         $self->{fieldsOptionsTable}->attach($parametersLabel, 0, 4, 5, 6, 'fill', 'fill', 0, 0);  
