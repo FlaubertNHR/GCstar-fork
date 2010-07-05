@@ -335,7 +335,7 @@ name="GCTVepisodes">
 						<item type="launcher" for="videofile" nomargin="true"/>
 						<item type="extractor" for="videofile" nomargin="true"/>
 					</item>
-					<item type="expander" title="Languages" collapsed="?audio[@Audio@@Separator@%audio%]?^ - ^?subt[@Subtitles@@Separator@%subt%]?">
+					<item type="expander" title="Languages" collapsed="=audio[@Audio@@Separator@%audio%]=^ - ^=subt[@Subtitles@@Separator@%subt%]=">
 						<item type="line" expand="true">
 							<item type="value" for="audio" expand="true"/>
 							<item type="value" for="subt" expand="true"/>

@@ -379,7 +379,7 @@ name="GCfilms">
 						    <item type="extractor" for="trailer" nomargin="true"/>
 					    </item>
 					</item>
-					<item type="expander" title="Languages" collapsed="?audio[@Audio@@Separator@%audio%]?^ - ^?subt[@Subtitles@@Separator@%subt%]?">
+					<item type="expander" title="Languages" collapsed="=audio[@Audio@@Separator@%audio%]=^ - ^=subt[@Subtitles@@Separator@%subt%]=">
 						<item type="line" expand="true">
 							<item type="value" for="audio" expand="true"/>
 							<item type="value" for="subt" expand="true"/>
@@ -473,7 +473,7 @@ name="GCfilms">
 					<item type="expander" title="Genre" collapsed="%genre%">
 						<item type="value" for="genre"/>
 					</item>
-					<item type="expander" title="Languages" collapsed="?audio[@Audio@@Separator@%audio%]?^ - ^?subt[@Subtitles@@Separator@%subt%]?">
+					<item type="expander" title="Languages" collapsed="=audio[@Audio@@Separator@%audio%]=^ - ^=subt[@Subtitles@@Separator@%subt%]=">
 						<item type="line" expand="true">
 							<item type="value" for="audio"/>
 							<item type="value" for="subt"/>
