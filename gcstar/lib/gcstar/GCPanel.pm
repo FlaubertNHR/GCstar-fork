@@ -335,8 +335,8 @@ use strict;
         my $label = $format;
         
         # Remove from format conditional part using this format:
-        # ?field.....?
-        $label =~ s/\?(\w*)([^\?]*)\?/($self->{show}->{$1}) ? $2 : ''/eg;
+        # =field.....=
+        $label =~ s/\=(\w*)([^\=]*)\=/($self->{show}->{$1}) ? $2 : ''/eg;
         
         # Allow formatting using %fields[format]%
         if ($info)
