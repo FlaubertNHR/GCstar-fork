@@ -2,7 +2,7 @@ package GCPlugins::GCbooks::GCSaraiva;
 
 ###################################################
 #
-#  Plugin for a brazilian bookstore name "Saraiva".
+#  Plugin for a brazilian bookstore named "Saraiva".
 #  Code written by Guilherme "nirev" Nogueira.
 #  guilherme at nirev dot org
 #
@@ -246,7 +246,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
     
         }
-        #print "$html\n\n";       
+
         return $html;
     }
     
@@ -296,7 +296,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getSearchFieldsArray
     {
-        return ['ISBN', 'title'];
+        return ['isbn', 'title'];
     }
 }
 
