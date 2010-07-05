@@ -82,7 +82,6 @@
         PurchasedDate => 'Införskaffad datum',
         Quantity => 'Kvantitet',
         History => 'Historia',
-        Comments => 'Kommentarer',
         Picture1 => 'Bild 1',
         Picture2 => 'Bild 2',
         Picture3 => 'Bild 3',
@@ -183,7 +182,6 @@
         Perfect => 'Perfekt',
         VeryNice => 'Väldigt bra',
         Nice => 'Bra',
-        Average => 'Medel',
         Incomplete => 'Ej komplett',
      );
 }

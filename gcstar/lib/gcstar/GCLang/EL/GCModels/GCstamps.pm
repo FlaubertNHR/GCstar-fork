@@ -82,7 +82,6 @@
         PurchasedDate => 'Ημερομηνία αγοράς',
         Quantity => 'Ποσότητα',
         History => 'Ιστορικό',
-        Comments => 'Σχόλια',
         Picture1 => 'Εικόνα 1',
         Picture2 => 'Εικόνα 2',
         Picture3 => 'Εικόνα 3',
@@ -183,7 +182,6 @@
         Perfect => 'Τέλειο',
         VeryNice => 'Πολύ όμορφο',
         Nice => 'Όμορφο',
-        Average => 'Μέτριο',
         Incomplete => 'Ατελείωτο',
      );
 }

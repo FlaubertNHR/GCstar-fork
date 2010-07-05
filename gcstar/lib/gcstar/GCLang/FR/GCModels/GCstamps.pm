@@ -91,7 +91,6 @@
         PurchasedDate => 'Date d\'achat',
         Quantity => 'Quantité',
         History => 'Historique',
-        Comments => 'Commentaires',
         Picture1 => 'Image 1',
         Picture2 => 'Image 2',
         Picture3 => 'Image 3',
@@ -192,7 +191,6 @@
         Perfect => 'Parfaite',
         VeryNice => 'Très belle',
         Nice => 'Belle',
-        Average => 'Correct',
         Incomplete => 'Incomplète',
      );
 }
