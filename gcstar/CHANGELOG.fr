@@ -50,6 +50,11 @@
 	        Nouveau champ : Note presse.
 	* Changements pour l'exportation, l'importation, la récupération Internet
 	  et l'extraction
+		- Nouveau module pour exporter vers un disque externe. Il se contente
+		  de copier la collection dans un répertoire avec toutes les images
+		  dans un sous-répertoire. Utile pour copier une collection pour
+		  GCstar Viewer.
+		  http://wiki.gcstar.org/fr/gcstar_viewer
 	  	- Nouveau module pour exporter dans le format Palm PDB.
 		- Des modules de récupération sont indiqués comme préférés. Ce sont des
 		  sites proposant du contenant de qualité et dont le module fonctionne

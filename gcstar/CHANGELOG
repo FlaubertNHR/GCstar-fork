@@ -45,6 +45,10 @@
 	    - Music collection
 	        New fields: Press rating
 	* Export/Import/Fetch/Extract changes
+		- New plugin to export to an external disk. It just copies the
+		  collection to a directory with all the pictures in a sub-directory.
+		  Useful to copy a collection for GCstar Viewer
+		  http://wiki.gcstar.org/en/gcstar_viewer
 		- New plugin to export in Palm PDB format.
 		- Some plugins are now preferred by gcstar, these are for sites with
 		  high quality data and with fully operational plugins. These sites are
