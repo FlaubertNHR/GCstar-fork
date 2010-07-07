@@ -174,6 +174,34 @@ sub updateModelSpecificStrings
     }
 }
 
+# Used to convert a single model-specific string to the full string (eg "New {1}" -> "New game")
+sub getGenericModelString
+{
+    my ($self, $string) = @_;
+    my $itemStrings = $self->{model}->{lang}->{Items};
+    # Add default lower case version if it doesn't exist, if the language has support for it
+    if (ref $itemStrings eq 'HASH')
+    {
+        foreach (keys %{$itemStrings})
+        {
+            next if /lowercase/;
+            next if exists $itemStrings->{'lowercase'.$_};
+            $itemStrings->{'lowercase'.$_} = lc $itemStrings->{$_};
+        }
+    }
+    
+    my $fixedString = $string;
+    if (ref $itemStrings eq 'HASH') 
+    {
+        $fixedString =~ s/{(.*)}/$itemStrings->{$1}/e;
+    }
+    else
+    {
+        $fixedString =~ s/{(.*)}/$itemStrings/e;
+    }
+    return $fixedString;
+}
+
 # Used to check languages (which translation are missing)
 # Usage: perl -e "use GCLang; GCLang::checkLangs"
 sub checkLangs

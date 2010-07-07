@@ -1694,7 +1694,8 @@ use strict;
             if ($id =~ /^gtk-/)
             {
                 my $stockItem = Gtk2::Stock->lookup($id);
-                (my $label = $stockItem->{label}) =~ s/_//g;
+                # Make sure string has model dependant parts translated:
+                (my $label = $self->{parent}->GCLang::getGenericModelString($stockItem->{label})) =~ s/_//g;
                 my $pixbuf = $self->{parent}->render_icon($id, 'menu');                            
                 push @data, [$pixbuf, $label];
                 $self->{conversionMap}->{$label} = $id if $init;
