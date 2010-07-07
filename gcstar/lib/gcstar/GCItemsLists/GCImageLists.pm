@@ -1795,8 +1795,30 @@ my $timeOutBetweenEnhancements = 50;
         $self->{style}->{useOverlays} = ($parent->{options}->useOverlays) && ($parent->{model}->{collection}->{options}->{overlay}->{image});        
         $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
         $self->{style}->{skin} = $parent->{options}->listImgSkin;
-        $self->{style}->{withReflect} = ($self->{style}->{withImage} && ($self->{style}->{skin} =~ /Glass/ )) ? 1 : 0;
+        # Reflect setting can be enabled using "withReflect=1" in the listbg style file
+        $self->{style}->{withReflect} = 0;
         $parent->{options}->listImgSize(2) if ! $parent->{options}->exists('listImgSize');
+        
+        my $bgdir;
+        # Load in extra settings from the style file
+        if ($self->{style}->{withImage})
+        {
+            $bgdir = $ENV{GCS_SHARE_DIR}.'/list_bg/'.$self->{style}->{skin};
+            if (open STYLE, $bgdir.'/style')
+            {
+                while (<STYLE>)
+                {
+                    chomp;
+                    next if !$_;
+                    m/^(.*?)\s*=\s*(.*)$/;
+                    my $item = $1;
+                    (my $value = $2) =~ s/^"(.*?)"$/$1/;
+                    $self->{style}->{$item} = $value;
+                }                
+                close STYLE;
+            }
+        }
+        
         # Sets image width/height (for size = 2), getting value from the collection model or setting to
         # default values of 120, 160 if not specified in model file
         $self->{style}->{imgWidth} = (exists $parent->{model}->{collection}->{options}->{defaults}->{listImageWidth})
@@ -1857,8 +1879,6 @@ my $timeOutBetweenEnhancements = 50;
 
         if ($self->{style}->{withImage})
         {
-            my $bgdir = $ENV{GCS_SHARE_DIR}.'/list_bg/'.$self->{style}->{skin};
-
             $self->{style}->{bgPixmap} = $bgdir.'/list_bg.png';
 
             my $tmpPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
@@ -1891,7 +1911,6 @@ my $timeOutBetweenEnhancements = 50;
             my $blue   = int($colors[2] / 257);
             $self->{style}->{activeBgValue} = ($red << 16) + ($green << 8) + $blue;
 
-
             if ($self->{style}->{withReflect}) 
             {
                 $self->{style}->{foregroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($bgdir.'/list_fg.png');
@@ -1900,19 +1919,7 @@ my $timeOutBetweenEnhancements = 50;
                                                                     $self->{style}->{vboxHeight},
                                                                     1);
             }
-            if (open STYLE, $bgdir.'/style')
-            {
-                while (<STYLE>)
-                {
-                    chomp;
-                    next if !$_;
-                    m/^(.*?)\s*=\s*(.*)$/;
-                    my $item = $1;
-                    (my $value = $2) =~ s/^"(.*?)"$/$1/;
-                    $self->{style}->{$item} = $value;
-                }                
-                close STYLE;
-            }
+            
             $self->{groupBgFile} = $bgdir.'/group.png';
         }
         else
