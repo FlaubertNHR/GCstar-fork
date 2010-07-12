@@ -31,7 +31,7 @@
 
     our %lang = (
         'Name' => 'Palm PDB',
-        'DatabaseName' => 'Database name',
+        'DatabaseName' => 'Nom de la base de dades',
      );
 }
 

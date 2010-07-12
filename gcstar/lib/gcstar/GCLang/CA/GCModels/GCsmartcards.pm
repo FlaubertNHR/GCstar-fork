@@ -31,77 +31,77 @@
 
     our %lang = (
     
-        CollectionDescription => 'Smart card collection',
-        Items => {0 => 'Smart card',
-                  1 => 'Smart card',
-                  X => 'Smart cards'},
-        NewItem => 'New smart card',
-        Currency => 'Currency',
+        CollectionDescription => 'Col·lecció de targetes intel·ligents',
+        Items => {0 => 'Targeta intel·ligent',
+                  1 => 'Targeta intel·ligent',
+                  X => 'Targetes intel·ligents'},
+        NewItem => 'Nova targeta intel·ligent',
+        Currency => 'Moneda',
 
-	  Help => 'Help for fields',
-	  Help1 => 'Help',
+	  Help => 'Ajuda pels camps',
+	  Help1 => 'Ajuda',
 
 # Traduction des Champs "Main"
 
-        Main => 'The smart card',
+        Main => 'La targenta intel·ligent',
 
-        Cover => 'Picture',
+        Cover => 'Imatge',
 
-        Name => 'Name',
-        Exchange => 'To be exchanged or sold',
-        Wanted => 'Wanted',
-        Rating1 => 'Global rating',
-        TheSmartCard => 'The smart card, front/back',
+        Name => 'Nom',
+        Exchange => 'Per a canviar o vendre',
+        Wanted => 'La vull',
+        Rating1 => 'Classificació global',
+        TheSmartCard => 'La targeta intel·ligent, devant, derrera',
 
-        Country => 'Country',
+        Country => 'País',
         Color => 'Color',
-        Type1 => 'Card type',
-        Type2 => 'Chip type',
-        Dimension => 'Length / Width / Thickness',
+        Type1 => 'Tipus de targeta',
+        Type2 => 'Tipus de xip',
+        Dimension => 'Llarg / Ample / Gruix',
 
-        Box => 'Box',
-        Chip => 'Chip',
-        Year1 => 'Edition year',
-        Year2 => 'Validity year',
-        Condition => 'Condition',
-        Charge => 'Rechargeable card',
-        Variety => 'Variety',
+        Box => 'Capça',
+        Chip => 'Xip',
+        Year1 => 'Any edició',
+        Year2 => 'Any de validesa',
+        Condition => 'Condició',
+        Charge => 'Targeta recarregable',
+        Variety => 'Varietat',
 
-        Edition => 'Number of exemplars',
-        Serial => 'Serial number',
-        Theme => 'Theme',
+        Edition => 'Nombre d/'exemplars',
+        Serial => 'Número de sèrie',
+        Theme => 'Tema',
 
-        Acquisition => 'Acquired on',
+        Acquisition => 'Adquirida en',
 
-        Catalog0 => 'Catalog',
+        Catalog0 => 'Catàleg',
         Catalog1 => 'Phonecote / Infopuce (YT)',
         Catalog2 => 'La Cote en Poche',
 
-        Reference0 => 'Reference',
-        Reference1 => 'Reference Phonecote / Infopuce (YT)',
-        Reference2 => 'Reference La Cote en Poche',
-        Reference3 => 'Other reference',
+        Reference0 => 'Referència',
+        Reference1 => 'Referència Phonecote / Infopuce (YT)',
+        Reference2 => 'Referència La Cote en Poche',
+        Reference3 => 'Altra referència',
 
-        Quotationnew00 => 'Quotation for new card',
-        Quotationnew10 => 'Quotation Phonecote / Infopuce (YT)',
-        Quotationnew20 => 'Quotation La Cote en Poche',
-        Quotationnew30 => 'Cotation Autre',
-        Quotationold00 => 'Quotation for used card',
-        Quotationold10 => 'Quotation Phonecote / Infopuce (YT)',
-        Quotationold20 => 'Quotation La Cote en Poche',
-        Quotationold30 => 'Other quotation',
+        Quotationnew00 => 'Quota per a la nova targeta',
+        Quotationnew10 => 'Quota Phonecote / Infopuce (YT)',
+        Quotationnew20 => 'Quota La Cote en Poche',
+        Quotationnew30 => 'Quota altra',
+        Quotationold00 => 'Quota per a la targeta usada',
+        Quotationold10 => 'Quota Phonecote / Infopuce (YT)',
+        Quotationold20 => 'Quota La Cote en Poche',
+        Quotationold30 => 'Altra quota',
 
-        Title1 => 'Title',
+        Title1 => 'Títol',
 
-        Unit => 'Units / Minutes number',
+        Unit => 'Unitats / nombre de minuts',
 
-        Pressed => 'Impression type',
-        Location => 'Impression place',
+        Pressed => 'Tipus d/'impressió',
+        Location => 'Lloc d/'impressió',
 
-        Comments1 => 'Comments',
+        Comments1 => 'Comentaris',
 
-        Others => 'Misc.',
-        Weight => 'Weight',
+        Others => 'Altres',
+        Weight => 'Pes',
      );
 }
 
