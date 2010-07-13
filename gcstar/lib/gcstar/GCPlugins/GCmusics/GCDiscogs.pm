@@ -303,6 +303,14 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     
         return "UTF-8";
     }
+    
+    sub getSearchCharset
+    {
+        my $self = shift;
+
+        # Need urls to be double character encoded
+        return "utf8";
+    }
 
     sub convertCharset
     {

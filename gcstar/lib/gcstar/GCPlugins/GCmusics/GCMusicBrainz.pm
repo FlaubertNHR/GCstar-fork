@@ -234,7 +234,6 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 		my ($self, $word) = @_;
 	
         my $key = ($self->{searchField} eq 'artist') ? 'artist' : 'title';
-	
         return "http://musicbrainz.org/ws/1/release/?type=xml&$key=$word";
     }
     
@@ -273,6 +272,14 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         my $self = shift;
     
         return "UTF-8";
+    }
+    
+    sub getSearchCharset
+    {
+        my $self = shift;
+
+        # Need urls to be double character encoded
+        return "utf8";
     }
 
     sub convertCharset
