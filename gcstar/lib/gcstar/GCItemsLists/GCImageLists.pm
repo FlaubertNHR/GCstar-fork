@@ -1625,6 +1625,7 @@ my $timeOutBetweenEnhancements = 50;
     
     use base "Gtk2::VBox";
     use File::Temp qw/ tempfile /;
+    use HTML::Entities;
 
     my $defaultGroup = 'GCMAINDEFAULTGROUP';
 
@@ -2041,16 +2042,19 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $title) = @_;
         my $label;
+        my $fixedTitle = $title;
+        $fixedTitle = encode_entities($title);
+        
         if ($self->{style}->{withImage})
         {
             $label = new GCColorLabel(Gtk2::Gdk::Color->parse('#000000'));
-            $label->set_markup('<span '.$self->{style}->{groupStyle}.">$title</span>");
+            $label->set_markup('<span '.$self->{style}->{groupStyle}.">$fixedTitle</span>");
             GCUtils::setWidgetPixmap($label, $self->{groupBgFile});
         }
         else
         {
             $label = new GCColorLabel($self->{style}->{activeBg});
-            $label->set_markup('<span weight="bold" color="'.$self->{style}->{inactiveBg}->to_string."\">$title</span>");
+            $label->set_markup('<span weight="bold" color="'.$self->{style}->{inactiveBg}->to_string."\">$fixedTitle</span>");
         }
         $label->set_justify($self->{style}->{groupAlign});
         $label->set_padding($GCUtils::halfMargin, $GCUtils::halfMargin);
