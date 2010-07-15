@@ -94,6 +94,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideDirector} = 2;
             }
+            elsif (($tagname eq "a") && ($self->{insideDate} eq 1))
+            {
+                $self->{insideDate} = 2;
+            }
             elsif (($tagname eq "a") && ($self->{insideGenre} eq 1))
             {
                 $self->{insideGenre} = 2;
@@ -115,15 +119,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 my $src = $attr->{src};
                 if (!$self->{curInfo}->{image})
                 {
-                    if ($src =~ /\/nmedia\//)
+                    # http://www.allocine.fr/film/fichefilm_gen_cfilm=17811.html
+                    if (($src =~ /r_160_214/) && !($src =~ /AffichetteAllocine\.gif/i))
                     {
-                        if (($self->{bigPics}) && ($src =~ /r_160_214/))
-                        {
-                            $src =~ s/r_160_214/r_760_x/g;
-                        }
+                        ($src =~ s/r_160_214/r_760_x/g)
+                            if $self->{bigPics};
                         $self->{curInfo}->{image} = $src;
                     }
-                    elsif ($src =~ /AffichetteAllocine\.gif/i)
+                    else
                     {
                         $self->{curInfo}->{image} = "empty";
                     }
@@ -140,7 +143,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideCast} = 1;
             }
-            elsif (($tagname eq "a") && ($self->{insideCast} == 1))
+            elsif (($tagname eq "h3") && ($self->{insideCast} == 1))
             {
                 $self->{insideActor} = 1;
             }
@@ -182,8 +185,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         elsif ($tagname eq "span")
         {
-            $self->{insideDirector}    = 0;
+            $self->{insideDirector} = 0;
+        }
+        elsif (($tagname eq "div") && ($self->{insidePressRating} eq 1))
+        {
+            # http://www.allocine.fr/film/fichefilm_gen_cfilm=5947.html
             $self->{insidePressRating} = 0;
+            # http://www.allocine.fr/film/fichefilm_gen_cfilm=112274.html :
+            # Director become Gregory HoblitconnectClothilde-Mathilde
+            # Because of "Dans les blogs" containing "Réalisé par"
+            $self->{insideInfo} = 0;
         }
         elsif ($tagname eq "div")
         {
@@ -233,7 +244,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            if ($origtext =~ m/dans les titres de films/)
+            if (($origtext =~ m/(\d+) r..?sultats? trouv..?s? dans les titres de films/) && ($1 > 0))
             {
                 $self->{insideResults} = 1;
             }
@@ -277,85 +288,103 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif (($self->{inside}->{h1}) && !($self->{inside}->{script}))
             {
                 $self->{curInfo}->{title} = $origtext;
+                $self->{insideInfo} = 1;
             }
-            elsif (($self->{insideDate} eq 2) && (length($origtext) > 1))
-            {
-                $self->{curInfo}->{date} = $origtext;
-                $self->{insideDate} = 0;
-            }
-            elsif (($origtext =~ /^Date de sortie/)
-                && (!$self->{curInfo}->{date}))
-            {
-                $self->{insideDate} = 1;
-            }
-            elsif (($origtext =~ /^Date de reprise/)
-                && (!$self->{curInfo}->{date}))
-            {
-                $self->{insideDate} = 1;
-            }
-            elsif ($self->{insideDirector} eq 2)
-            {
-                $origtext = ", " if $origtext =~ m/^,/;
-                $self->{curInfo}->{director} .= $origtext;
-            }
-            elsif ($origtext =~ /^R..?alis..? par/)
-            {
-                $self->{insideDirector} = 1;
-            }
-            elsif ($self->{insideOriginal} eq 2)
-            {
-                $self->{curInfo}->{original} = $origtext;
-                $self->{insideOriginal} = 0;
-            }
-            elsif ($origtext =~ /^Titre original/)
-            {
-                $self->{insideOriginal} = 1;
-            }
-            elsif ($origtext =~ m/^[\s\n]*Dur..?e[\s\n]*:[\s\n]*(.*)Ann/)
-            {
-                $self->{insideGenre} = 0;
-                $self->{curInfo}->{time} = $1;
-            }
-            elsif ($self->{insideGenre} eq 2)
-            {
-                $origtext = ";" if $origtext =~ m/^,/;
-                $self->{curInfo}->{genre} .= $origtext;
-            }
-            elsif ($origtext =~ /^[\s\n]*Genre/)
-            {
-                $self->{insideCountry} = 0;
-                $self->{insideGenre}   = 1;
-            }
-            elsif ($self->{insideCountry} eq 2)
-            {
-                if ($origtext ne '.')
+            elsif ($self->{insideInfo} eq 1) {
+                if (($self->{insideDate} eq 2) && (length($origtext) > 1))
+                {
+                    # http://www.allocine.fr/film/fichefilm_gen_cfilm=140683.html
+                    $self->{curInfo}->{date} = $origtext
+                      if !($origtext =~ /inconnu/);
+                    $self->{insideDate} = 0;
+                }
+                elsif (($origtext =~ /^Date de sortie/)
+                    && (!$self->{curInfo}->{date}))
+                {
+                    $self->{insideDate} = 1;
+                }
+                elsif (($origtext =~ /^Date de reprise/)
+                    && (!$self->{curInfo}->{date}))
+                {
+                    $self->{insideDate} = 1;
+                }
+                elsif ($self->{insideDirector} eq 2)
                 {
                     $origtext = ", " if $origtext =~ m/^,/;
-                    $self->{curInfo}->{country} .= $origtext;
+                    $self->{curInfo}->{director} .= $origtext;
                 }
-            }
-            elsif ($origtext =~ /^Long-m..?trage/)
-            {
-                $self->{insideCountry} = 1;
-            }
-            elsif ($self->{insideSynopsis} eq 2)
-            {
-                $self->{curInfo}->{synopsis} .= $origtext;
-            }
-            elsif (($origtext =~ /^Synopsis ./) && !($self->{curInfo}->{synopsis}))
-            {
-                $self->{insideSynopsis} = 1;
-            }
-            elsif ($origtext =~ /^Presse$/)
-            {
-                $self->{insidePressRating} = 1;
-            }
-            elsif (($origtext =~ /^\((.*)\)/) && ($self->{insidePressRating} == 1))
-            {
-                my $rating = $1;
-                $rating =~ s/,/\./g;
-                $self->{curInfo}->{ratingpress} = ($rating / 4) * 10;
-                $self->{insidePressRating} = 0;
+                elsif ($origtext =~ /^R..?alis..? par/)
+                {
+                    $self->{insideDirector} = 1;
+                }
+                elsif ($self->{insideOriginal} eq 2)
+                {
+                    $self->{curInfo}->{original} = $origtext;
+                    $self->{insideOriginal} = 0;
+                }
+                elsif ($origtext =~ /^Titre original/)
+                {
+                    $self->{insideOriginal} = 1;
+                }
+                # http://www.allocine.fr/film/fichefilm_gen_cfilm=46940.html
+                elsif ($origtext =~ /^Interdit aux moins de (\d+) ans/)
+                {
+                    $self->{curInfo}->{age} = $1;
+                }
+                elsif ($origtext =~ m/^[\s\n]*Dur..?e[\s\n]*:[\s\n]*(\S+)(.*)Ann/)
+                {
+                    $self->{insideGenre} = 0;
+                    my $time = $1;
+                    $time =~ /(?:(\d+)h)?(\d+)min/;
+                    $self->{curInfo}->{time} = $1 * 60 + $2 . " ($time)";
+                    
+                    # http://www.allocine.fr/film/fichefilm_gen_cfilm=140683.html
+                    # A bit different, 2 info in the same tag
+                    if (!$self->{curInfo}->{date} && ($origtext =~ /Ann..?e de production/)) {
+                        $self->{insideDate} = 1;
+                    }
+                }
+                elsif ($self->{insideGenre} eq 2)
+                {
+                    $origtext = ";" if $origtext =~ m/^,/;
+                    $self->{curInfo}->{genre} .= $origtext;
+                }
+                elsif ($origtext =~ /^[\s\n]*Genre/)
+                {
+                    $self->{insideCountry} = 0;
+                    $self->{insideGenre}   = 1;
+                }
+                elsif ($self->{insideCountry} eq 2)
+                {
+                    if ($origtext ne '.')
+                    {
+                        $origtext = ", " if $origtext =~ m/^,/;
+                        $self->{curInfo}->{country} .= $origtext;
+                    }
+                }
+                # http://www.allocine.fr/film/fichefilm_gen_cfilm=140683.html
+                elsif ($origtext =~ /(Court|Long)-m..?trage/)
+                {
+                    $self->{insideCountry} = 1;
+                }
+                elsif ($self->{insideSynopsis} eq 2)
+                {
+                    $self->{curInfo}->{synopsis} .= $origtext;
+                }
+                elsif (($origtext =~ /^Synopsis ./) && !($self->{curInfo}->{synopsis}))
+                {
+                    $self->{insideSynopsis} = 1;
+                }
+                elsif ($origtext =~ /^Presse$/)
+                {
+                    $self->{insidePressRating} = 1;
+                }
+                elsif (($origtext =~ /^\((.*)\)/) && ($self->{insidePressRating} == 1))
+                {
+                    my $rating = $1;
+                    $rating =~ s/,/\./g;
+                    $self->{curInfo}->{ratingpress} = ($rating / 4) * 10;
+                }
             }
             elsif ($self->{insideActor} == 1)
             {
@@ -372,6 +401,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $role = $1;
                 }
+                # http://www.allocine.fr/film/casting_gen_cfilm=140683.html
+                # Useless ?
                 elsif ($origtext =~ m/R..?le/)
                 {
                     # Unknown / empty role
@@ -439,8 +470,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             my $page = $self->loadPage($pageUrl, 0, 1);
             # Grab the actors section, place it in the fetched html. Not the nicest way of grabbing
             # this section, since we end up with mismatched tags, but it works
+            # http://www.allocine.fr/film/casting_gen_cfilm=17811.html 2 sections
+            # http://www.allocine.fr/film/casting_gen_cfilm=147034.html 1 section
             if ($page =~
-                m/<a class=.anchor. id=.actors.>(.*?)<a class=.anchor. id=.production.><\/a>/s)
+                #m/<a class=.anchor. id=.actors.>(.*?)<a class=.anchor. id=.\S+.><\/a>/s)
+                #m/<a class=.anchor. id=.actors.>(.*)<div class=.nav_secondary.>/s)
+                m/<a class=.anchor. id=.actors.>(.*)<!-- \/rubric !-->/s)
             {
                 my $src = "<actors>$1</actors></body>";
                 $html =~ s/<\/body>/$src/;
@@ -454,7 +489,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
-        return "http://www.allocine.fr/recherche/?q=$word&f=3&rub=1";
+        # f=3 ?
+        # return "http://www.allocine.fr/recherche/?q=$word&f=3&rub=1";
+        return "http://www.allocine.fr/recherche/1/?q=$word";
     }
 
     sub getSearchCharset
@@ -486,10 +523,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         return 'FR';
     }
-
+    
     sub getCharset
     {
-        return "UTF-8";
+        # return "UTF-8"; # For 1.5.0 Win32
+        return "ISO-8859-1"; # For 1.5.0 Win32 with /lib/gcstar/GCPlugins/ ver.1.5.9svn
     }
 }
 
