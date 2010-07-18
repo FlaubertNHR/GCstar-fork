@@ -122,7 +122,7 @@ use strict;
         $self->{model} = $model;
         $self->createFilters($model,
                              $model->{fieldsInfo});
-        $self->initExportList($model);
+        $self->initExportImportList($model);
         
         # Update menu labels which are collection dependant
         $self->updateMenus;
@@ -240,18 +240,33 @@ use strict;
         $self->unblock;
     }
     
-    sub initExportList
+    sub initExportImportList
     {
         my ($self, $model) = @_;
         
         my $modelName = $model->getName;
-        #It will hide the export modules that don't support current model
+        #It will hide the export/import modules that don't support current model
+        # This code may be factorized.
         foreach my $exporter(@GCExport::exportersArray)
         {
             my $item = $self->{exporters}->{$exporter->getName};
             my @models = @{$exporter->getModels};
             my $show = 0;
             $show = 1 if !@models;
+            foreach (@models)
+            {
+                $show = 1 if $modelName eq $_;
+                last if $show;
+            }
+            $item->hide if !$show;
+            $item->show if $show;
+        }
+        foreach my $importer(@GCImport::importersArray)
+        {
+            my $item = $self->{importers}->{$importer->getName};
+            my @models = @{$importer->getModels};
+            my $show = 0;
+            $show = 1 if (!$importer->shouldBeHidden || !@models);
             foreach (@models)
             {
                 $show = 1 if $modelName eq $_;
@@ -671,7 +686,7 @@ use strict;
         $self->{menuImport} = Gtk2::Menu->new;
         $self->{menuImport}->set_accel_path('<main>/Import');
         $self->{menuImport}->set_accel_group($self->{accel});
-        my %importItems;
+        $self->{importers} = {};
         my $langName = $parent->{options}->lang;
         foreach my $importer(@GCImport::importersArray)
         {
@@ -681,11 +696,11 @@ use strict;
             $item->signal_connect ('activate' => sub {
                 $self->{parent}->import($importer);
             });
-            $importItems{$name} = $item;
+            $self->{importers}->{$name} = $item;
         }
-        foreach my $importerName(sort keys %importItems)
+        foreach my $importerName(sort keys %{$self->{importers}})
         {
-            $self->{menuImport}->append($importItems{$importerName});
+            $self->{menuImport}->append($self->{importers}->{$importerName});
         }        
         $importItem->set_submenu($self->{menuImport});
         $self->{menuFile}->append($importItem);        

@@ -60,6 +60,11 @@ use GCImport::GCImportBase;
         return 1;
     }
     
+    sub shouldBeHidden
+    {
+        return 1;
+    }
+
     sub getFilePatterns
     {
        return ();
