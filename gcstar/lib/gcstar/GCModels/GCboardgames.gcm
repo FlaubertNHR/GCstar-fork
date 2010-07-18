@@ -128,7 +128,7 @@ name="GCboardgames">
 				group="info"
 				imported="true"/>
 		<field value="released"
-				type="short text"
+				type="date"
 				label="Released"
 				init=""
 				group="info"
@@ -285,11 +285,8 @@ name="GCboardgames">
 						<item type="value" for="original" expand="true"/>
 					</item>
 					<item type="line">
-						<item type="box">
-							<item type="value" for="boxpic" width="200" height="200"/>
-						</item>
-						<item type="box" width="6"/>
-						<item type="table" title="Information" rows="6" cols="5">
+						<item type="value" for="boxpic" width="200" height="200"/>
+						<item type="table" title="Information" rows="6" cols="2">
 							<item type="label" for="players" row="0" col="0"/>
 							<item type="value" for="players" row="0" col="1"/>
 							<item type="label" for="playingtime" row="1" col="0"/>
