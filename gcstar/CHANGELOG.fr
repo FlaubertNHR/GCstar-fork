@@ -39,6 +39,8 @@
 		  les extensions de fichiers.
 		- Nouveaux filtres pour les vidéos et les livres électronique lors de
 		  leur association à un élément de collection.
+		- Nouveaux thèmes et thèmes modifiés pour l'affichage de la liste en
+		  images grâce à Qoolman.
 	* Changements dans les collections
 		- Nouveaux types de collections :
 			Cartes à puce (par jimjim92).
@@ -71,6 +73,8 @@
 		  (patch de DanielS).
 		- L'exportation HTML gère correctement les images et les liens avec les
 		  modèles génériques (par exemple Shelf).
+		- L'importation depuis un répertoire n'est plus affichée lorsqu'une
+		  collection d'un type incompatible est ouverte.
 	* Nouveaux modules pour récupérer des informations depuis des sites web
 		- Movies:
 			Amazon UK (EN) et DVDEmpire (EN) écrits par dingsi.
