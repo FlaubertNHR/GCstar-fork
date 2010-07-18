@@ -101,15 +101,15 @@ name="GCmusics">
 				<item expand="true" title="Main" type="tab" value="bla">
 					<item type="line">
 						<item for="cover" height="150" type="value" width="150" />
-						<item cols="2" rows="4" type="frame">
+						<item cols="2" rows="4" type="table">
 							<item col="0" row="0" for="artist" type="label" />
-							<item col="1" row="0" expand="true" for="artist" type="value" />
+							<item col="1" row="0" for="artist" type="value" />
 							<item col="0" row="1" for="running" type="label" />
-							<item col="1" row="1" expand="true" for="running" type="value" />
+							<item col="1" row="1" for="running" type="value" />
 							<item col="0" row="2" for="release" type="label" />
-							<item col="1" row="2" expand="true" for="release" type="value" />
+							<item col="1" row="2" for="release" type="value" />
 							<item col="0" row="3" for="label" type="label" />
-							<item col="1" row="3" expand="true" for="label" type="value" />
+							<item col="1" row="3" for="label" type="value" />
 						</item>
 					</item>
 					<item collapsed="%genre%" title="Genre" type="expander">
