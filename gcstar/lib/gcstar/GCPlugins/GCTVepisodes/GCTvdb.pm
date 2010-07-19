@@ -55,6 +55,14 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         {
             if ($self->{parsingList})
             {
+                if ($tagname eq 'id')
+                {
+                    $self->{isID} = 1;
+                }
+                if ($tagname eq 'seasonid')
+                {
+                    $self->{isSeasonID} = 1;
+                }
                 if ($tagname eq 'series')
                 {
                     $self->{isSeries} = 1;
@@ -138,6 +146,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 $self->{curInfo}->{time} = $self->{itemsList}[$self->{wantedIdx}]->{runtime};
                 $self->{curInfo}->{image} = $self->{itemsList}[$self->{wantedIdx}]->{image};
                 $self->{curInfo}->{synopsis} = $self->{itemsList}[$self->{wantedIdx}]->{overview};
+                $self->{curInfo}->{webPage} = "http://www.thetvdb.com/?tab=episode&seriesid=".$self->{itemsList}[$self->{wantedIdx}]->{seriesID}."&seasonid=".$self->{itemsList}[$self->{wantedIdx}]->{seasonID}."&id=".$self->{itemsList}[$self->{wantedIdx}]->{episodeID};
             }
         }
     }
@@ -191,6 +200,8 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
             {              
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/".$origtext."/all/".$self->siteLanguage().".xml";
+                use Data::Dumper;
+                print Dumper($self->{itemsList}[$self->{itemIdx}]->{nextUrl});
                 $self->{isSeriesID} = 0;
             }        
             if ($self->{isSeriesName})
@@ -203,6 +214,12 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         {        
             if ($self->{parsingList})
             {
+                if (($self->{isID}) && ($self->{isSeries}))
+                {
+                    $self->{seriesID} = $origtext;
+                    $self->{isID} = 0;
+                    return;
+                }                
                 if ($self->{isSeriesName})
                 {
                     $self->{seriesname} = $origtext;
@@ -237,6 +254,19 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                         $self->{itemsList}[$self->{itemIdx}]->{actors} = $self->{actors};
                         $self->{itemsList}[$self->{itemIdx}]->{genre} = $self->{genre};
                         $self->{itemsList}[$self->{itemIdx}]->{runtime} = $self->{runtime};
+                        $self->{itemsList}[$self->{itemIdx}]->{seriesID} = $self->{seriesID};
+                        return;
+                    }
+                    if ($self->{isID})
+                    {
+                       $self->{itemsList}[$self->{itemIdx}]->{episodeID}  = $origtext;
+                        $self->{isID} = 0;
+                        return;
+                    }    
+                    if ($self->{isSeasonID})
+                    {
+                        $self->{itemsList}[$self->{itemIdx}]->{seasonID} = $origtext;
+                        $self->{isSeasonID} = 0;
                         return;
                     }
                     if ($self->{isEpisodeName})
