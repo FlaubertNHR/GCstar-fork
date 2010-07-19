@@ -200,8 +200,6 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
             {              
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/".$origtext."/all/".$self->siteLanguage().".xml";
-                use Data::Dumper;
-                print Dumper($self->{itemsList}[$self->{itemIdx}]->{nextUrl});
                 $self->{isSeriesID} = 0;
             }        
             if ($self->{isSeriesName})
@@ -371,9 +369,32 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
     {
         my ($self, $url) = @_;
 		
-        return $url if $url =~ /^http:/;
-        return "http://www.thetvdb.com".$url;
+        if (!$url)
+        {
+            # If we're not passed a url, return a hint so that gcstar knows what type
+            # of addresses this plugin handles
+            $url = "http://www.thetvdb.com";
+        }
+        elsif (index($url, "api") < 0)
+        {
+            # Url isn't for the tvdb api, so we need to find the episode id
+            # and return a url corresponding to the api page for this movie
+            
+            $url =~ /id=([0-9]+)*/;
+            my $id = $1;
+            $url = "http://www.thetvdb.com/api/A8CC4AF70D0385F3/episodes/$id/en.xml";
+            use Data::Dumper;
+            print Dumper($url);
+        }
+        return $url;
     }	
+    
+    sub changeUrl
+    {
+        my ($self, $url) = @_;
+        # Make sure the url is for the api, not the main movie page
+        return $self->getItemUrl($url);
+    }
 
     sub getNumberPasses
     {
