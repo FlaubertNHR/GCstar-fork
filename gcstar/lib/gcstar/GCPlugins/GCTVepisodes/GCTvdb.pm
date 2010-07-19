@@ -385,6 +385,11 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         return 'EN';
     }
     
+    sub isPreferred
+    {
+        return 1;
+    }
+    
     sub getCharset
     {
         my $self = shift;
