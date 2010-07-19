@@ -274,12 +274,12 @@ name="GCTVepisodes">
 	<panels>
 		<panel name="form" label="PanelForm" editable="true">
 			<item type="line">
-				<item type="value" for="id" width="5"/>
-				<item type="value" for="series" expand="true"/>
-				<item type="label" for="season"/>
-				<item type="value" for="season" width="5"/>
-				<item type="label" for="episode"/>
-				<item type="value" for="episode" width="5"/>	
+				<item type="value" for="id" width="5" nomargin="true" />
+				<item type="value" for="series" expand="true" nomargin="true" />
+				<item type="label" for="season" nomargin="true" />
+				<item type="value" for="season" width="5" nomargin="true" />
+				<item type="label" for="episode" nomargin="true" />
+				<item type="value" for="episode" width="5" nomargin="true" />	
 			</item>
 			<item type="line">
 				<item type="value" for="name" expand="true" nomargin="true" />
@@ -290,7 +290,7 @@ name="GCTVepisodes">
 				<item type="tab" value="info" title="General">
 					<item type="line">
 						<item type="value" for="image" width="170" height="130"/>
-						<item type="table" rows="6" cols="4">
+						<item type="table" rows="4" cols="4">
 							<item type="label" for="firstaired" row="0" col="0"/>
 							<item type="value" for="firstaired" row="0" col="1"/>
 							<item type="label" for="time" row="0" col="2"/>
@@ -299,12 +299,12 @@ name="GCTVepisodes">
 							<item type="value" for="director" row="1" col="1"/>
 							<item type="label" for="writer" row="1" col="2"/>
 							<item type="value" for="writer" row="1" col="3"/>
-							<item type="label" for="country" row="3" col="0"/>
-							<item type="value" for="country" row="3" col="1"/>
-							<item type="label" for="music" row="3" col="2"/>
-							<item type="value" for="music" row="3" col="3"/>
-							<item type="label" for="age" row="4" col="0"/>
-							<item type="value" for="age" row="4" col="1"/>
+							<item type="label" for="country" row="2" col="0"/>
+							<item type="value" for="country" row="2" col="1"/>
+							<item type="label" for="music" row="2" col="2"/>
+							<item type="value" for="music" row="2" col="3"/>
+							<item type="label" for="age" row="3" col="0"/>
+							<item type="value" for="age" row="3" col="1"/>
 						</item>
 					</item>
 					<item type="expander" title="Genre" collapsed="%genre%">
@@ -318,7 +318,7 @@ name="GCTVepisodes">
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="3" cols="4">
+					<item type="table" rows="4" cols="4">
 						<item type="value" for="seen" row="0" col="0" colspan="2"/>
 						<item type="label" for="rating" row="0" col="2"/>
 						<item type="value" for="rating" row="0" col="3"/>
@@ -328,12 +328,12 @@ name="GCTVepisodes">
 						<item type="value" for="added" row="1" col="3"/>
 						<item type="label" for="location" row="2" col="0"/>
 						<item type="value" for="location" row="2" col="1"/>
-					</item>
-					<item type="line" expand="horizontal">
-						<item type="label" for="videofile" nomargin="true"/>
-						<item type="value" for="videofile" expand="true" nomargin="true"/>
-						<item type="launcher" for="videofile" nomargin="true"/>
-						<item type="extractor" for="videofile" nomargin="true"/>
+						<item type="label" for="videofile" row="3" col="0"/>
+						<item type="line" row="3" col="1" colspan="3" expand="horizontal">
+						    <item type="value" for="videofile" expand="true" nomargin="true"/>
+						    <item type="launcher" for="videofile" nomargin="true"/>
+						    <item type="extractor" for="videofile" nomargin="true"/>
+					    </item>
 					</item>
 					<item type="expander" title="Languages" collapsed="=audio[@Audio@@Separator@%audio%]=^ - ^=subt[@Subtitles@@Separator@%subt%]=">
 						<item type="line" expand="true">
