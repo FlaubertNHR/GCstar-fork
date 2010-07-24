@@ -240,7 +240,9 @@ use Gtk2;
         {
             ($baseUrl = $_->getItemUrl) =~ s/http:\/\/(w{3})?//;
             $plugin = $_;
-            last if (($baseUrl) && ($url =~ m/$baseUrl/));
+
+            last if ((($baseUrl) && ($url =~ m/$baseUrl/))
+                    && (($plugin->testURL($url)) || (!$plugin->needsLanguageTest())));
         }
 
         return unless $url =~ m/$baseUrl/;
