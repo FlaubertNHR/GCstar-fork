@@ -213,6 +213,24 @@ use utf8;
         return getCharset;
     }
     
+    # For some plugins, we need extra checks to determine if urls match
+    # the language the plugin is written for. This allows us to correctly determine
+    # if a drag and dropped url is handled by a particular plugin. If these
+    # checks are necessary, return 1, and make sure plugin handles the 
+    # the testURL function correctly
+    sub needsLanguageTest
+    {
+        return 0;
+    }   
+    
+    # Used to test if a given url is handled by the plugin. Only required if 
+    # needsLanguageTest is true.
+    sub testURL
+    {
+        my ($self, $url) = @_;    
+        return 1
+    }
+    
     # Determines whether plugin should be the default plugins gcstar uses.
     # Plugins with this attribute set will appear first in plugin list,
     # and will be highlighted with a star icon. A returned value of 1 
