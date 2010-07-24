@@ -48,6 +48,13 @@ use GCPlugins::GCTVepisodes::GCTvdb;
         
         return 'fr';
     }
+    
+    sub siteLanguageCode
+    {
+        my $self = shift;
+        
+        return 17;
+    }
 
 }
 

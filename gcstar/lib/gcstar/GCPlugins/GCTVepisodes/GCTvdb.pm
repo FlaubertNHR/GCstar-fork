@@ -31,106 +31,122 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
     package GCPlugins::GCTVepisodes::GCPluginTvdb;
 
     use base qw(GCPlugins::GCTVepisodes::GCTVepisodesPluginsBase);
-    use LWP::Simple qw($ua); 
+    use XML::Simple;
     use Encode;
+    use LWP::Simple qw($ua);
 
-    sub start
+    sub parse
     {
-        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-
-        $self->{inside}->{$tagname}++;
+        my ($self, $page) = @_;
+        return if $page =~ /^<!DOCTYPE html/;
+        my $xml;
+        my $xs = XML::Simple->new;
 
         if ($self->{pass} eq 1)
         {
-            if ($tagname eq 'seriesid')
+            # Searching on series name
+            $self->{userIsSearching} = 1;
+            $xml = $xs->XMLin(
+                $page, 
+                ForceArray => ['Series'],
+                KeyAttr    => []
+            );
+                
+            foreach my $series ( @{$xml->{Series}})
             {
-                $self->{isSeriesID} = 1;
-            }
-            if ($tagname eq 'seriesname')
-            {
-                $self->{isSeriesName} = 1;
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/".$series->{id}."/all/".$self->siteLanguage().".xml";
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $series->{SeriesName};
+                $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $series->{FirstAired};
             }
         }
         else
-        {
+        {        
             if ($self->{parsingList})
             {
-                if ($tagname eq 'id')
+                # Searching on episodes
+                $xml = $xs->XMLin(
+                    $page,
+                    ForceArray => ['Episode'],
+                    KeyAttr    => [],
+     
+                );
+
+                foreach my $episode (@{$xml->{Episode}})
                 {
-                    $self->{isID} = 1;
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[$self->{itemIdx}]->{name} = $episode->{EpisodeName}
+                        if (!ref($episode->{EpisodeName}));
+                    $self->{itemsList}[$self->{itemIdx}]->{season} = $episode->{SeasonNumber};
+                    $self->{itemsList}[$self->{itemIdx}]->{episode} = $episode->{EpisodeNumber};
+                    $self->{itemsList}[$self->{itemIdx}]->{director} = $episode->{Director}
+                        if (!ref($episode->{Director}));
+                    $self->{itemsList}[$self->{itemIdx}]->{writer} = $episode->{Writer}
+                        if (!ref($episode->{Writer}));
+                    $self->{itemsList}[$self->{itemIdx}]->{overview} = $episode->{Overview}
+                        if (!ref($episode->{Overview}));
+                    $self->{itemsList}[$self->{itemIdx}]->{image} = "http://thetvdb.com/banners/".$episode->{filename}
+                        if (!ref($episode->{filename}));
+                    $self->{itemsList}[$self->{itemIdx}]->{series} = $xml->{Series}->{SeriesName}
+                        if (!ref($xml->{Series}->{SeriesName}));   
+                    $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $xml->{Series}->{FirstAired}
+                        if (!ref($xml->{Series}->{FirstAired}));      
+                    $self->{itemsList}[$self->{itemIdx}]->{actors} = $xml->{Series}->{Actors}
+                        if (!ref($xml->{Series}->{Actors}));   
+                    $self->{itemsList}[$self->{itemIdx}]->{genre} = $xml->{Series}->{Genre}
+                        if (!ref($xml->{Series}->{Genre}));  
+                    $self->{itemsList}[$self->{itemIdx}]->{runtime} = $xml->{Series}->{Runtime}
+                        if (!ref($xml->{Series}->{Runtime})); 
+                    $self->{itemsList}[$self->{itemIdx}]->{url}  = "http://www.thetvdb.com/?tab=episode&seriesid=".$episode->{seriesid}."&seasonid=".$episode->{seasonid}."&id=".$episode->{id}."&lid=".$self->siteLanguageCode();                                                               
                 }
-                if ($tagname eq 'seasonid')
-                {
-                    $self->{isSeasonID} = 1;
-                }
-                if ($tagname eq 'series')
-                {
-                    $self->{isSeries} = 1;
-                }
-                if ($tagname eq 'seriesname')
-                {
-                    $self->{isSeriesName} = 1;
-                }
-                if ($tagname eq 'actors')
-                {
-                    $self->{isActors} = 1;
-                }
-                if ($tagname eq 'genre')
-                {
-                    $self->{isGenre} = 1;
-                }
-                if ($tagname eq 'runtime')
-                {
-                    $self->{isRuntime} = 1;
-                }
-                if ($self->{isSeries} eq 0)
-                {
-                    if ($tagname eq 'episode')
-                    {
-                        $self->{isEpisode} = 1;
-                        $self->{usedDVDordering} = 0;
-                    }
-                    if ($tagname eq 'episodename')
-                    {
-                        $self->{isEpisodeName} = 1;
-                    }
-                    if ($tagname eq 'dvd_episodenumber') 
-                    {
-                        $self->{isDVDEpisodeNumber} = 1;
-                    }  
-                    if (($tagname eq 'episodenumber') && (!$self->{usedDVDordering}))
-                    {
-                        $self->{isEpisodeNumber} = 1;
-                    }
-                    if ($tagname eq 'dvd_season')
-                    {
-                        $self->{isDVDSeasonNumber} = 1;
-                    }
-                    if (($tagname eq 'seasonnumber') && (!$self->{usedDVDordering}))
-                    {
-                        $self->{isSeasonNumber} = 1;
-                    }
-                    if ($tagname eq 'director')
-                    {
-                        $self->{isDirector} = 1;
-                    }
-                    if ($tagname eq 'firstaired')
-                    {
-                        $self->{isFirstaired} = 1;
-                    }
-                    if ($tagname eq 'writer')
-                    {
-                        $self->{isWriter} = 1;
-                    }
-                    if ($tagname eq 'filename')
-                    {
-                        $self->{isImage} = 1;
-                    }
-                    if ($tagname eq 'overview')
-                    {
-                        $self->{isOverview} = 1;
-                    } 
-                }
+            }
+            elsif (!$self->{userIsSearching})
+            {
+                # Process a given url
+                $xml = $xs->XMLin(
+                    $page,
+                    ForceArray => ['Episode'],
+                    KeyAttr    => [],
+                );
+                
+                # Need to grab the generic series info too
+                my $response = $ua->get('http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/'.$xml->{Episode}[0]->{seriesid}.'/'.$self->siteLanguage().'.xml');
+                my $result;
+                eval {
+                    $result = $response->decoded_content;
+                };
+                my $seriesxml = $xs->XMLin(
+                    $result,
+                    ForceArray => ['Series'],
+                    KeyAttr    => [],
+                );
+                $self->{curInfo}->{season} = $xml->{Episode}[0]->{SeasonNumber};
+                $self->{curInfo}->{episode} = $xml->{Episode}[0]->{EpisodeNumber};
+                $self->{curInfo}->{name} = $xml->{Episode}[0]->{EpisodeName};
+                $self->{curInfo}->{series} = $seriesxml->{Series}[0]->{SeriesName};
+                $self->{curInfo}->{director} = $xml->{Episode}[0]->{Director}
+                    if (!ref($xml->{Episode}[0]->{Director}));
+                $self->{curInfo}->{director} =~ s/^\|//;
+                $self->{curInfo}->{director} =~ s/\|$//;
+                $self->{curInfo}->{firstaired} = $xml->{Episode}[0]->{FirstAired}
+                    if (!ref($xml->{Episode}[0]->{FirstAired}));
+                $self->{curInfo}->{writer} = $xml->{Episode}[0]->{Writer}
+                    if (!ref($xml->{Episode}[0]->{Writer}));
+                $self->{curInfo}->{writer} =~ s/^\|//;
+                $self->{curInfo}->{writer} =~ s/\|$//;
+                $self->{curInfo}->{actors} = $seriesxml->{Series}[0]->{Actors};
+                $self->{curInfo}->{actors} =~ s/^\|//;
+                $self->{curInfo}->{actors} =~ s/\|$//;
+                $self->{curInfo}->{genre} =  $seriesxml->{Series}[0]->{Genre};
+                $self->{curInfo}->{genre} =~ s/^\|//;
+                $self->{curInfo}->{genre} =~ s/\|$//;
+                $self->{curInfo}->{time} =  $seriesxml->{Series}[0]->{Runtime};
+                $self->{curInfo}->{image} = "http://thetvdb.com/banners/".$xml->{Episode}[0]->{filename}
+                        if (!ref($xml->{Episode}[0]->{filename}));
+                $self->{curInfo}->{synopsis} = $xml->{Episode}[0]->{Overview}
+                    if (!ref($xml->{Episode}[0]->{Overview}));
+                $self->{curInfo}->{webPage} = $self->{itemsList}[$self->{wantedIdx}]->{webpage};
+                $self->{curInfo}->{webPage}  = "http://www.thetvdb.com/?tab=episode&seriesid=".$xml->{Episode}[0]->{seriesid}."&seasonid=".$xml->{Episode}[0]->{seasonid}."&id=".$xml->{Episode}[0]->{id}."&lid=".$self->siteLanguageCode();       
             }
             else
             {
@@ -139,201 +155,24 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 $self->{curInfo}->{name} = $self->{itemsList}[$self->{wantedIdx}]->{name};
                 $self->{curInfo}->{series} = $self->{itemsList}[$self->{wantedIdx}]->{series};
                 $self->{curInfo}->{director} = $self->{itemsList}[$self->{wantedIdx}]->{director};
+                $self->{curInfo}->{director} =~ s/^\|//;
+                $self->{curInfo}->{director} =~ s/\|$//;
                 $self->{curInfo}->{firstaired} = $self->{itemsList}[$self->{wantedIdx}]->{firstaired};
                 $self->{curInfo}->{writer} = $self->{itemsList}[$self->{wantedIdx}]->{writer};
+                $self->{curInfo}->{writer} =~ s/^\|//;
+                $self->{curInfo}->{writer} =~ s/\|$//;
                 $self->{curInfo}->{actors} = $self->{itemsList}[$self->{wantedIdx}]->{actors};
+                $self->{curInfo}->{actors} =~ s/^\|//;
+                $self->{curInfo}->{actors} =~ s/\|$//;
                 $self->{curInfo}->{genre} = $self->{itemsList}[$self->{wantedIdx}]->{genre};
+                $self->{curInfo}->{genre} =~ s/^\|//;
+                $self->{curInfo}->{genre} =~ s/\|$//;
                 $self->{curInfo}->{time} = $self->{itemsList}[$self->{wantedIdx}]->{runtime};
                 $self->{curInfo}->{image} = $self->{itemsList}[$self->{wantedIdx}]->{image};
                 $self->{curInfo}->{synopsis} = $self->{itemsList}[$self->{wantedIdx}]->{overview};
-                $self->{curInfo}->{webPage} = "http://www.thetvdb.com/?tab=episode&seriesid=".$self->{itemsList}[$self->{wantedIdx}]->{seriesID}."&seasonid=".$self->{itemsList}[$self->{wantedIdx}]->{seasonID}."&id=".$self->{itemsList}[$self->{wantedIdx}]->{episodeID};
+                $self->{curInfo}->{webPage} = $self->{itemsList}[$self->{wantedIdx}]->{webpage};
             }
-        }
-    }
-
-    sub end
-    {
-	my ($self, $tagname) = @_;
-		
-#        $self->{inside}->{$tagname}--;
-
-        if ($self->{parsingList})
-        {
-            if ($tagname eq 'episode')
-            {
-               $self->{itemsList}[$self->{itemIdx}]->{url} = "";
-               $self->{isEpisode} = 0;
-               $self->{usedDVDordering} = 0;
-            }
-            if ($tagname eq 'series')
-            {
-               $self->{isSeries} = 0;
-            }
-            if ($tagname eq 'dvd_episodenumber')
-            {
-               $self->{isDVDEpisodeNumber} = 0;
-            }
-            if ($tagname eq 'dvd_season')
-            {
-               $self->{isDVDSeasonNumber} = 0;
-            }
-        }
-    }
-
-    sub text
-    {
-        my ($self, $origtext) = @_;
-
-        $origtext =~ s/&#34;/"/g;
-        $origtext =~ s/&#179;/3/g;
-        $origtext =~ s/&#[0-9]*;//g;
-        $origtext =~ s/\n//g;
-        $origtext =~ s/^(\s)*//;
-        $origtext =~ s/^\|//;
-        $origtext =~ s/\|$//;
-
-        return if ($self->{parsingEnded});
-
-        if ($self->{pass} eq 1)
-        {
-            if ($self->{isSeriesID})
-            {              
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = "http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/".$origtext."/all/".$self->siteLanguage().".xml";
-                $self->{isSeriesID} = 0;
-            }        
-            if ($self->{isSeriesName})
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
-                $self->{isSeriesName} = 0;
-            }
-        }
-        else
-        {        
-            if ($self->{parsingList})
-            {
-                if (($self->{isID}) && ($self->{isSeries}))
-                {
-                    $self->{seriesID} = $origtext;
-                    $self->{isID} = 0;
-                    return;
-                }                
-                if ($self->{isSeriesName})
-                {
-                    $self->{seriesname} = $origtext;
-                    $self->{isSeriesName} = 0;
-                    return;
-                }
-                if ($self->{isActors})
-                {
-                    $self->{actors} = $origtext;
-                    $self->{isActors} = 0;
-                    return;
-                }
-                if ($self->{isGenre})
-                {
-                    $self->{genre} = $origtext;
-                    $self->{isGenre} = 0;
-                    return;
-                }
-                if ($self->{isRuntime})
-                {
-                    $self->{runtime} = $origtext;
-                    $self->{isRuntime} = 0;
-                    return;
-                }
-                if ($self->{isSeries} eq 0)
-                {
-                    if ($self->{isEpisode})
-                    {
-                        $self->{itemIdx}++;
-                        $self->{isEpisode} = 0;
-                        $self->{itemsList}[$self->{itemIdx}]->{series} = $self->{seriesname};
-                        $self->{itemsList}[$self->{itemIdx}]->{actors} = $self->{actors};
-                        $self->{itemsList}[$self->{itemIdx}]->{genre} = $self->{genre};
-                        $self->{itemsList}[$self->{itemIdx}]->{runtime} = $self->{runtime};
-                        $self->{itemsList}[$self->{itemIdx}]->{seriesID} = $self->{seriesID};
-                        return;
-                    }
-                    if ($self->{isID})
-                    {
-                       $self->{itemsList}[$self->{itemIdx}]->{episodeID}  = $origtext;
-                        $self->{isID} = 0;
-                        return;
-                    }    
-                    if ($self->{isSeasonID})
-                    {
-                        $self->{itemsList}[$self->{itemIdx}]->{seasonID} = $origtext;
-                        $self->{isSeasonID} = 0;
-                        return;
-                    }
-                    if ($self->{isEpisodeName})
-                    {
-                        $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
-                        $self->{isEpisodeName} = 0;
-                        return;
-                    }
-                    if ($self->{isEpisodeNumber})
-                    {
-                        $self->{itemsList}[$self->{itemIdx}]->{episode} = $origtext;
-                        $self->{itemsList}[$self->{itemIdx}]->{episode} =~ s/(\.0)$//;
-                        $self->{isEpisodeNumber} = 0;
-                        return;
-                    }
-                    if ($self->{isSeasonNumber})
-                    {
-                        $self->{itemsList}[$self->{itemIdx}]->{season} = $origtext;
-                        $self->{isSeasonNumber} = 0;
-                        return;
-                    }
-                    if (($self->{isDVDEpisodeNumber}) && ($origtext ne ""))
-                    {
-                        $self->{itemsList}[$self->{itemIdx}]->{episode} = $origtext;
-                        $self->{itemsList}[$self->{itemIdx}]->{episode} =~ s/(\.0)$//;
-                        $self->{isDVDEpisodeNumber} = 0;
-                        $self->{usedDVDordering} = 1;
-                        return;
-                    }
-                    if (($self->{isDVDSeasonNumber}) && ($origtext ne ""))
-                    {
-                        $self->{itemsList}[$self->{itemIdx}]->{season} = $origtext;
-                        $self->{isDVDSeasonNumber} = 0;
-                        $self->{usedDVDordering} = 1;
-                        return;
-                    }
-                    if ($self->{isDirector})
-                    {
-                        $self->{itemsList}[$self->{itemIdx}]->{director} = $origtext;
-                        $self->{isDirector} = 0;
-                       return;
-                    }
-                    if ($self->{isFirstaired})
-                    {
-                        $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $origtext;
-                        $self->{isFirstaired} = 0;
-                        return;
-                    }
-                    if ($self->{isWriter})
-                    {
-                        $self->{itemsList}[$self->{itemIdx}]->{writer} = $origtext;
-                        $self->{isWriter} = 0;
-                        return;
-                    }
-                    if ($self->{isImage})
-                    {
-                        $origtext =~ s/-/\//g;
-                        $self->{itemsList}[$self->{itemIdx}]->{image} = "http://thetvdb.com/banners/".$origtext;
-                        $self->{isImage} = 0;
-                        return;
-                    }
-                    if ($self->{isOverview})
-                    {
-                        $self->{itemsList}[$self->{itemIdx}]->{overview} = $origtext;
-                        $self->{isOverview} = 0;
-                        return;
-                    }
-                }
-            }
+            
         }
     }
 
@@ -346,6 +185,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
 
         $self->{curName} = undef;
         $self->{curUrl} = undef;
+        $self->{userIsSearching} = undef;
 
         return $self;
     }
@@ -353,10 +193,8 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
-        
-        $self->{parsingEnded} = 0;
 
-        return decode_utf8($html);
+        return $html;
     }
 
     sub getSearchUrl
@@ -368,7 +206,6 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
     sub getItemUrl
     {
         my ($self, $url) = @_;
-		
         if (!$url)
         {
             # If we're not passed a url, return a hint so that gcstar knows what type
@@ -380,11 +217,9 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
             # Url isn't for the tvdb api, so we need to find the episode id
             # and return a url corresponding to the api page for this movie
             
-            $url =~ /id=([0-9]+)*/;
+            $url =~ /[\?&]id=([0-9]+)*/;
             my $id = $1;
-            $url = "http://www.thetvdb.com/api/A8CC4AF70D0385F3/episodes/$id/en.xml";
-            use Data::Dumper;
-            print Dumper($url);
+            $url = "http://www.thetvdb.com/api/A8CC4AF70D0385F3/episodes/$id/".$self->siteLanguage().".xml";
         }
         return $url;
     }	
@@ -405,6 +240,19 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
     {
         return "Tvdb";
     }
+    
+    sub needsLanguageTest
+    {
+        return 1;
+    }
+    
+    sub testURL
+    {
+        my ($self, $url) = @_;    
+        $url =~ /[\?&]lid=([0-9]+)*/;
+        my $id = $1;
+        return ($id == $self->siteLanguageCode());
+    }
 
     sub getReturnedFields
     {
@@ -413,7 +261,8 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         if ($self->{pass} == 1)
         {
             $self->{hasField} = {
-                name => 1
+                name => 1,
+                firstaired => 1,
             };
         }
         else
@@ -441,6 +290,14 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         return 1;
     }
     
+    sub getSearchCharset
+    {
+        my $self = shift;
+        
+        # Need urls to be double character encoded
+        return "utf8";
+    }
+
     sub getCharset
     {
         my $self = shift;
@@ -448,18 +305,25 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         return "UTF-8";
     }
 
-    sub convertCharset
+    sub decodeEntitiesWanted
     {
-        my ($self, $value) = @_;
-        return $value;
-    }
-
+        return 0;
+    } 
+    
     sub siteLanguage
     {
         my $self = shift;
         
         return 'en';
     }
+    
+    sub siteLanguageCode
+    {
+        my $self = shift;
+        
+        return 7;
+    }
+
 }
 
 1;
