@@ -25,6 +25,7 @@ name="GCTVepisodes">
 				<field>season</field>
 				<field>episode</field>
 				<field>name</field>
+				<field>firstaired</field>
 			</results>
 		</fields>
 
