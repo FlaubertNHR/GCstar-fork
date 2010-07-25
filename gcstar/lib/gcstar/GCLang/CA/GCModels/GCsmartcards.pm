@@ -31,11 +31,11 @@
 
     our %lang = (
     
-        CollectionDescription => 'Col·lecció de targetes intel·ligents',
-        Items => {0 => 'Targeta intel·ligent',
-                  1 => 'Targeta intel·ligent',
-                  X => 'Targetes intel·ligents'},
-        NewItem => 'Nova targeta intel·ligent',
+        CollectionDescription => 'ColÂ·lecciÃ³ de targetes intelÂ·ligents',
+        Items => {0 => 'Targeta intelÂ·ligent',
+                  1 => 'Targeta intelÂ·ligent',
+                  X => 'Targetes intelÂ·ligents'},
+        NewItem => 'Nova targeta intelÂ·ligent',
         Currency => 'Moneda',
 
 	  Help => 'Ajuda pels camps',
@@ -43,44 +43,44 @@
 
 # Traduction des Champs "Main"
 
-        Main => 'La targenta intel·ligent',
+        Main => 'La targenta intelÂ·ligent',
 
         Cover => 'Imatge',
 
         Name => 'Nom',
         Exchange => 'Per a canviar o vendre',
         Wanted => 'La vull',
-        Rating1 => 'Classificació global',
-        TheSmartCard => 'La targeta intel·ligent, devant, derrera',
+        Rating1 => 'ClassificaciÃ³ global',
+        TheSmartCard => 'La targeta intelÂ·ligent, devant, derrera',
 
-        Country => 'País',
+        Country => 'PaÃ­s',
         Color => 'Color',
         Type1 => 'Tipus de targeta',
         Type2 => 'Tipus de xip',
         Dimension => 'Llarg / Ample / Gruix',
 
-        Box => 'Capça',
+        Box => 'CapÃ§a',
         Chip => 'Xip',
-        Year1 => 'Any edició',
+        Year1 => 'Any ediciÃ³',
         Year2 => 'Any de validesa',
-        Condition => 'Condició',
+        Condition => 'CondiciÃ³',
         Charge => 'Targeta recarregable',
         Variety => 'Varietat',
 
-        Edition => 'Nombre d/'exemplars',
-        Serial => 'Número de sèrie',
+        Edition => 'Nombre d\'exemplars',
+        Serial => 'NÃºmero de sÃ¨rie',
         Theme => 'Tema',
 
         Acquisition => 'Adquirida en',
 
-        Catalog0 => 'Catàleg',
+        Catalog0 => 'CatÃ leg',
         Catalog1 => 'Phonecote / Infopuce (YT)',
         Catalog2 => 'La Cote en Poche',
 
-        Reference0 => 'Referència',
-        Reference1 => 'Referència Phonecote / Infopuce (YT)',
-        Reference2 => 'Referència La Cote en Poche',
-        Reference3 => 'Altra referència',
+        Reference0 => 'ReferÃ¨ncia',
+        Reference1 => 'ReferÃ¨ncia Phonecote / Infopuce (YT)',
+        Reference2 => 'ReferÃ¨ncia La Cote en Poche',
+        Reference3 => 'Altra referÃ¨ncia',
 
         Quotationnew00 => 'Quota per a la nova targeta',
         Quotationnew10 => 'Quota Phonecote / Infopuce (YT)',
@@ -91,12 +91,12 @@
         Quotationold20 => 'Quota La Cote en Poche',
         Quotationold30 => 'Altra quota',
 
-        Title1 => 'Títol',
+        Title1 => 'TÃ­tol',
 
         Unit => 'Unitats / nombre de minuts',
 
-        Pressed => 'Tipus d/'impressió',
-        Location => 'Lloc d/'impressió',
+        Pressed => 'Tipus d\'impressiÃ³',
+        Location => 'Lloc d\'impressiÃ³',
 
         Comments1 => 'Comentaris',
 
