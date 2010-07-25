@@ -1603,7 +1603,11 @@ use Gtk2;
         # Return value 1 means everything is OK.
         # 0 means the user clicked cancel for save confirmation and then
         # the process should be stopped.
-        return 1 if !$self->{items}->getNbItems;
+        if (!$self->{items}->getNbItems)
+        {
+            $self->removeUpdatedMark;
+            return 1;
+        }
         $self->{items}->updateSelectedItemInfoFromPanel;
         return 1 if !$self->{saveIsNeeded};
         if (($self->{options}->autosave) && ($self->{options}->file))
@@ -3981,6 +3985,7 @@ use Gtk2;
         $self->{changedChecked} = Glib::Timeout->add(2000 , sub {
             if ($GCGraphicComponent::somethingChanged)
             {
+                print "OUH\n";
                 $self->markAsUpdated;
                 $GCGraphicComponent::somethingChanged = 0;
             }
