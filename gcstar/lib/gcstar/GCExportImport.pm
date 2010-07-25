@@ -74,6 +74,17 @@ use strict;
         return 1;
     }
     
+    sub checkOptionalModule
+    {
+        my ($self, $module, $version) = @_;
+        # Save errors
+        my $errors = $self->{errors};
+        my $code = $self->checkModule($module, $version);
+        # And restore them so it won't impact detecting if the module is broken
+        $self->{errors} = $errors;
+        return $code;
+    }
+    
     sub new
     {
         my ($proto) = @_;

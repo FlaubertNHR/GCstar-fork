@@ -44,6 +44,8 @@ use GCExport::GCExportBase;
         my $self  = $class->SUPER::new($parent);
         bless ($self, $class);
 
+        $self->{useZip} = $self->checkOptionalModule('Archive::Zip');
+
         return $self;
     }
     
@@ -67,9 +69,13 @@ use GCExport::GCExportBase;
         $self->{parsingError} = '';
         $self->{options} = $options;
         $self->{options}->{withPictures} = 1;
-        $self->{fileName} = $options->{file};
-        $self->{fileName} .= '.gcs' if ($self->{fileName} !~ m/\.gcs$/);
-        
+        #$self->{fileName} = $options->{file};
+        my $ext = ($self->{options}->{zip} ? 'gcz' : 'gcs');
+        my $outFile = $options->{file};
+        $outFile .= ".$ext" if ($outFile !~ m/\.$ext$/);
+        #$self->{fileName} .= '.gcs' if ($self->{fileName} !~ m/\.gcs$/);
+        $self->{fileName} = $outFile;
+        $self->{fileName} =~ s/z$/s/;
         my $listFile = $self->{fileName};
         my $baseDir = dirname($listFile);
         my $baseName = basename($listFile, '.gcs');
@@ -82,7 +88,6 @@ use GCExport::GCExportBase;
         eval {
             chdir $baseDir;
             die 'Directory not writable' if !-w '.';
-            print "CREATING ",$self->{imageDir},"\n";
             mkdir $self->{imageDir};
 
             $self->{currentDir} = getcwd;
@@ -112,6 +117,32 @@ use GCExport::GCExportBase;
             );
         }
         
+        if ($self->{options}->{zip})
+        {
+            chdir $baseDir;
+            my $zip = Archive::Zip->new();
+            $zip->addFile(basename($self->{fileName}));
+            $zip->addDirectory(basename($self->{imageDir}));
+            my @images = glob $imagesSubDir.'/*';
+            $zip->addFile($_) foreach @images;
+            my $result = $zip->writeToFileNamed($outFile);
+            if ($result)
+            {
+                $self->{parsingError} = GCUtils::formatOpenSaveError(
+                    $self->{options}->{parent}->{lang},
+                    $outFile,
+                    ['SaveError', $@]
+                );
+            }
+            else
+            {
+                # Cleanup to remove everything but the .gcz file
+                unlink $self->{fileName};
+                unlink foreach (@images);
+                rmdir $imagesSubDir;
+            }
+        }
+        
         return $self->getEndInfo;
     }
 
@@ -119,6 +150,17 @@ use GCExport::GCExportBase;
     {
         my $self = shift;
         my @options;
+
+        if ($self->{useZip})
+        {
+            push @options, {
+                name => 'zip',
+                type => 'yesno',
+                label => 'ZipAll',
+                default => '0'
+            };
+        }
+
         return \@options;
     }
 
