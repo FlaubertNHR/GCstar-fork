@@ -1470,6 +1470,8 @@ use Gtk2;
             }
         }
         $self->{openingFile} = 0;
+        # Just to be sure
+        $self->{saveIsNeeded} = 0;
     }
 
     sub openList
@@ -3985,7 +3987,6 @@ use Gtk2;
         $self->{changedChecked} = Glib::Timeout->add(2000 , sub {
             if ($GCGraphicComponent::somethingChanged)
             {
-                print "OUH\n";
                 $self->markAsUpdated;
                 $GCGraphicComponent::somethingChanged = 0;
             }
