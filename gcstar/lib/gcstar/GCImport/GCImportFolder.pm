@@ -248,7 +248,7 @@ use GCImport::GCImportBase;
             # avoid capturing something else than $T,$A ... make already present () not capturing
             $myRegExp =~ s/(?<!\\)\(/(?:/g;
             my $articles='(?:'.join('|',@{$self->{model}->{parent}->{articles}}).')\'?\b';
-            my $myRegExpArt=qr/^(.*?)(?:, ?($articles))?$/i;
+            our $myRegExpArt=qr/^(.*?)(?:, ?($articles))?$/i;
             
             $myRegExp =~ s/\$A/(.*?(?:, ?$articles)?)/g;
             $myRegExp =~ s/\$N/(.*?(?:, ?$articles)?)/g;
@@ -260,7 +260,7 @@ use GCImport::GCImportBase;
             $myRegExp =~ s/\$S/(\\d{1,2}?)/;
             sub deAlpha{
                 my $s;
-                $_[0]=~$myRegExpArt;
+                $_[0] =~ $myRegExpArt;
                 $s=$1;
                 my $a=$2.' ' if $2 && (substr($2,-1) ne '\'');
                 $s=$a.$s if $a;
