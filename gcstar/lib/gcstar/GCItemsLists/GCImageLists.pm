@@ -253,6 +253,11 @@ my $timeOutBetweenEnhancements = 50;
         delete $self->{collectionDir};
         # Determine new current displayed
         $self->{current} = $self->{idxToDisplayed}->{$currentIdx};
+        if ($self->{toBeSelectedLater})
+        {
+            $self->{parent}->display($self->select(-1));
+            $self->{toBeSelectedLater} = 0;
+        }
         #$self->show_all;
     }
 
@@ -1326,6 +1331,11 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $idx, $init, $keepPrevious) = @_;
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
+        if (! $self->{columns})
+        {
+            $self->{toBeSelectedLater} = 1;
+            return $idx;
+        }
         my @boxes = @{$self->{boxes}};
         return $idx if ! scalar(@boxes);
         my $alreadySelected = 0;
@@ -1381,21 +1391,19 @@ my $timeOutBetweenEnhancements = 50;
     {    
         # Update menu items to reflect number of items selected
         my ($self, $nbSelected) = @_;
-        if ($nbSelected > 1)
+        foreach (
+                 # Menu labels
+                 [$self->{parent}->{menubar}, 'duplicateItem', 'MenuDuplicate'],
+                 [$self->{parent}->{menubar}, 'deleteCurrentItem', 'MenuEditDeleteCurrent'],
+                 # Context menu labels
+                 [$self->{parent}, 'contextNewWindow', 'MenuNewWindow'],
+                 [$self->{parent}, 'contextDuplicateItem', 'MenuDuplicate'],
+                 [$self->{parent}, 'contextItemDelete', 'MenuEditDeleteCurrent'],
+                )
         {
-            $self->{parent}->{menubar}->{duplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicatePlural});
-            $self->{parent}->{menubar}->{deleteCurrentItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrentPlural});
-            $self->{parent}->{contextDuplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicatePlural});
-            $self->{parent}->{contextItemDelete}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrentPlural});
-            $self->{parent}->{contextNewWindow}->get_children->set_label($self->{parent}->{lang}->{MenuNewWindowPlural});            
-        }
-        else
-        {
-            $self->{parent}->{menubar}->{duplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
-            $self->{parent}->{menubar}->{deleteCurrentItem}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
-            $self->{parent}->{contextDuplicateItem}->get_children->set_label($self->{parent}->{lang}->{MenuDuplicate});
-            $self->{parent}->{contextItemDelete}->get_children->set_label($self->{parent}->{lang}->{MenuEditDeleteCurrent});
-            $self->{parent}->{contextNewWindow}->get_children->set_label($self->{parent}->{lang}->{MenuNewWindow});    
+            $self->{parent}->{menubar}->updateItem(
+                $_->[0]->{$_->[1]},
+                $_->[2].(($nbSelected > 1) ? 'Plural' : ''));
         }
     }
 
@@ -1625,7 +1633,6 @@ my $timeOutBetweenEnhancements = 50;
     
     use base "Gtk2::VBox";
     use File::Temp qw/ tempfile /;
-    use HTML::Entities;
 
     my $defaultGroup = 'GCMAINDEFAULTGROUP';
 
@@ -2043,7 +2050,8 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $title) = @_;
         my $label;
         my $fixedTitle = $title;
-        $fixedTitle = encode_entities($title);
+        $fixedTitle =~ s/&/&amp;/;
+        $fixedTitle =~ s/</&lt;/;
         
         if ($self->{style}->{withImage})
         {
