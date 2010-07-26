@@ -547,7 +547,6 @@ BEGIN {
             };
             if ($@)
             {
-                print "$@\n";
                 $self->setSpellChecking(0);
             }
         }

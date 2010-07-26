@@ -320,7 +320,6 @@ use GCDialogs;
                         my @values;
                         @values=split m/,/,$option->{valuesList} if(scalar($option->{valuesList}));
                         @values=@{$option->{valuesList}} if (UNIVERSAL::isa( $option->{valuesList}, "ARRAY" ));
-                          print ref $option->{valuesList};
                         foreach $value(@values)
                         {
                             my $item = {

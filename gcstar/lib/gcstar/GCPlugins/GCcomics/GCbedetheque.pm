@@ -60,7 +60,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	sub getItemUrl
 	{
 		my ( $self, $url ) = @_;
-		#print "getitemurl " . $url . "\n";
 		my @array = split( /#/, $url );
 		$self->{site_internal_id} = $array[1];
 
@@ -90,7 +89,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
 	sub new
 	{
-		#print "new()\n";
 		my $proto = shift;
 		my $class = ref($proto) || $proto;
 		my $self  = $class->SUPER::new();
@@ -123,16 +121,12 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 		
 		if ( $self->{parsingList} )
 		{
-			#print "preProcess() - Parsing List\n";
-			
 			#keep only albums, no series or objects
 			$html =~ m/(\d+\salbum\(s\).+)/;
 			$html = $1;
 		}
 		else
 		{
-			#print "preProcess()\n";
-			
 			$self->{isResultsTable} = 0;
 			$self->{parsingEnded}   = 0;
 			$self->{isCover} = 0;
@@ -147,8 +141,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 		my ( $self, $tagname, $attr, $attrseq, $origtext ) = @_;
 		
 		return if ( $self->{parsingEnded} );
-		
-		#print "start() - tagname :" . $tagname . " - attr : " . $attr . " - attrseq : " . $attrseq . " - origtext : " . $origtext . "\n";
 		
 		if ( $self->{parsingList} )
 		{
@@ -188,7 +180,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			{
 				$self->{curInfo}->{image} = 'http://www.bedetheque.com/' . $attr->{href};
 				$self->{isCover} = 1;
-				#print "start() - Cover : " . $self->{curInfo}->{image} . "\n";
 			}
 		}
 	}
@@ -201,14 +192,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
 		return if ( $self->{parsingEnded} );
 
-		#print "text() - origtext : " . $origtext . "\n";
-		
 		if ( $self->{parsingList} )
 		{
 			if ( $self->{isSerie} == 1)
 			{
-				#print "text() - isSerie\n";
-				
 				$self->{itemsList}[ $self->{itemIdx} ]->{series}  = $origtext;
 				$self->{isSerie} = 0;
 			}
@@ -216,12 +203,9 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			{
 				if ( $self->{isTitle} == 1)
 				{
-					#print "text() - isTitle\n";
-					
 					#sometimes the field is "-vol-title", sometimes "--vol-title"
 					$origtext =~ s/-+/-/;
 					my @fields = split( /-/, $origtext );
-					#print $origtext . "|" . @fields . "\n";
 					$self->{itemsList}[ $self->{itemIdx} ]->{volume} = $fields[1];
 					$self->{itemsList}[ $self->{itemIdx} ]->{title}  = $fields[2];
 					$self->{isTitle}                                 = 0;
@@ -238,7 +222,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 					"Dessin :"        => 'illustrator',
 					"Couleurs :"      => 'colourist',
 					"Dépot légal :" => 'publishdate',
-					"Achevé impr. :" => '#printdate ',
+					"Achevé impr. :" => 'printdate ',
 					"Estimation :"    => 'cost',
 					"Editeur :"       => 'publisher',
 					"Collection : "   => 'collection',
@@ -250,19 +234,16 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				if ( exists $td_fields_map{$origtext} )
 				{
 					$self->{current_field} = $td_fields_map{$origtext};
-					#print "text() - Field => $origtext \n";
 				}
 				else
 				{
 					$self->{curInfo}->{$self->{current_field}} = $origtext;
 					$self->{current_field} = "";
-					#print "text() - Value => $origtext \n";
 				}
 			}
 			
 			if ( $self->{isTitle} == 1 )
 			{
-				#print "text() - Title " . $origtext . "\n";
 				$origtext =~ m/(.+)\s-(\d+)-\s(.+)\s-/;    #remove ". " in front of title.
 				$self->{curInfo}->{series} = $1;
 				$self->{curInfo}->{volume} = $2;
@@ -294,7 +275,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				$self->{isIssue} = 0;
 				$self->{isResultsTable} = 0;
 				$self->{parsingEnded}   = 1;
-				##print "end() - End Parsing\n";
 			}
 		}
 	}
