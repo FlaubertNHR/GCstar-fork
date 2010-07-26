@@ -4,7 +4,7 @@ package GCPlugins::GCfilms::GCCsfd;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
+#  Copyright 2005-2010 Christian Jodar
 #  Copyright 2007 Petr Gajdusek (Pajdus) <gajdusek.petr@centrum.cz>
 #
 #  This file is part of GCstar.

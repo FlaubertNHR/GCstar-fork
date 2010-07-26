@@ -4,7 +4,7 @@
     use utf8;
 ###################################################
 #
-#  Copyright 2005-2009 Tian, WG
+#  Copyright 2005-2010 Christian Jodar, WG
 #
 #  This file is part of GCstar.
 #

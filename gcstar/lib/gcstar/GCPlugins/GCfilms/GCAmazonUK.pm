@@ -2,7 +2,7 @@ package GCPlugins::GCfilms::GCAmazonUK;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
+#  Copyright 2005-2010 Christian Jodar
 #  Edited 2009 by FiXx
 #
 #  This file is part of GCstar.

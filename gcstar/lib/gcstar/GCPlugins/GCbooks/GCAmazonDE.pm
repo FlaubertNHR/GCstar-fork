@@ -2,7 +2,7 @@ package GCPlugins::GCbooks::GCAmazonDE;
 
 ###################################################
 #
-#  Copyright 2005-2009 Tian
+#  Copyright 2005-2010 Christian Jodar
 #
 #  Updated 28/02/2010 by palto
 #    * fixed issue with retrieving the description texts
