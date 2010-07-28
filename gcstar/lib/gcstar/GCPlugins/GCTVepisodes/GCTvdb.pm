@@ -317,6 +317,13 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         return 'en';
     }
     
+    sub convertCharset
+    {
+        my ($self, $value) = @_;
+        return $value;
+    }
+
+    
     sub siteLanguageCode
     {
         my $self = shift;
