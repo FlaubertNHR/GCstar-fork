@@ -142,7 +142,7 @@ use GCExport::GCExportBase;
                 rmdir $imagesSubDir;
             }
         }
-        
+        chdir;
         return $self->getEndInfo;
     }
 
