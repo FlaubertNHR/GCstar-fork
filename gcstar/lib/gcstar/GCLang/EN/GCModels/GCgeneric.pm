@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        Items => {0 => 'Item',
+        Items => {0 => 'Items',
                   1 => 'Item',
                   X => 'Items',
                   lowercase1 => 'item',

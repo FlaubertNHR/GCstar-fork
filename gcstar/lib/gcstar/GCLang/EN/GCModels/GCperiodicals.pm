@@ -32,7 +32,7 @@
     our %lang = (
     
         CollectionDescription => 'Periodicals collection',
-        Items => {0 => 'Periodical',
+        Items => {0 => 'Periodicals',
                   1 => 'Periodical',
                   X => 'Periodicals',
                   lowercase1 => 'periodical',

@@ -32,7 +32,7 @@
     our %lang = (
     
         CollectionDescription => 'Numismatic collection',
-        Items => {0 => 'Coin',
+        Items => {0 => 'Coins',
                   1 => 'Coin',
                   X => 'Coins',
                   lowercase1 => 'coin',
