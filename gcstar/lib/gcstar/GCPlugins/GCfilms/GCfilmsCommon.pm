@@ -24,7 +24,7 @@ package GCPlugins::GCfilms::GCfilmsCommon;
 
 use strict;
 
-our $MAX_ACTORS    = 10;
+our $MAX_ACTORS    = 30;
 our $MAX_DIRECTORS = 4;
 
 use GCPlugins::GCPluginsBase;
