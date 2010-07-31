@@ -2318,6 +2318,7 @@ my $timeOutBetweenEnhancements = 50;
     sub getCurrentIdx
     {
         my $self = shift;
+        return 0 if !$self->{currentList};
         return $self->{currentList}->getCurrentIdx;
     }
 
