@@ -517,7 +517,7 @@ http://le-spektre.org',
         'PanelLaunch' => 'Launch',
         'PanelRestoreDefault' => 'Restore Default',
         'PanelRefresh' => 'Update',
-        'PanelRefreshTip' => 'Update information from web',
+        'PanelRefreshTip' => 'Automatically update blank fields',
 
         'PanelFrom' =>'From',
         'PanelTo' =>'To',
