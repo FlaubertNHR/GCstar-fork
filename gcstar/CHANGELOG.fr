@@ -99,6 +99,9 @@
 		        Csfd
 		        Moviemeter
 		        Onet
+	* Modules supprimés :
+		- DVDSpot (site fermé)
+		- MovieClub FR et MovieClub NL (site fermé)
 
 -------------------------------------------------------------------
 	  

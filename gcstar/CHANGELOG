@@ -63,7 +63,7 @@
 		  developers for game collections (patch from DanielS).
 		- HTML export handles pictures and link with generic models (e.g.
 		  Shelf).
-		Folder import is not shown when an incompatible collection is open.
+		- Folder import is not shown when an incompatible collection is open.
 	* New plugins to fetch information from websites
 		- Movies:
 			Amazon UK (EN) and DVDEmpire (EN) provided by dingsi.
@@ -89,7 +89,7 @@
 		        Onet
 			Mediadis
 	* Removed plugins:
-		- dvdspot.com was shut down Okt. 2008, removed the GCfilm 
+		- dvdspot.com was shut down Oct. 2008, removed the GCfilm 
 		  plugin GCDVDSpot.pm
 		- movieclub.be shut down, removed GCfilm plugins
 		  GCMovieClubFR.pm and GCMovieClubNL.pm
