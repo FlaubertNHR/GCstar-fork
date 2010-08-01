@@ -1689,7 +1689,7 @@ use locale;
 
         while ($master)
         {
-            return $master if ($self->{completeModel}->iter_has_child($master))
+            return $master if ($self->{model}->iter_has_child($master))
                            && ($self->getIterCollection($master) eq $realCollection);
             $master = $self->{model}->iter_next($master);
         }
