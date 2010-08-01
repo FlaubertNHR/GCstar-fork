@@ -87,6 +87,12 @@
 		        Csfd
 		        Moviemeter
 		        Onet
+			Mediadis
+	* Removed plugins:
+		- dvdspot.com was shut down Okt. 2008, removed the GCfilm 
+		  plugin GCDVDSpot.pm
+		- movieclub.be shut down, removed GCfilm plugins
+		  GCMovieClubFR.pm and GCMovieClubNL.pm
 
 -------------------------------------------------------------------
 	  
