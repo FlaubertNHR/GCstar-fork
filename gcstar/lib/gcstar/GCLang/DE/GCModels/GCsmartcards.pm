@@ -31,77 +31,77 @@
 
     our %lang = (
     
-        CollectionDescription => 'Smart card collection',
-        Items => {0 => 'Smart card',
-                  1 => 'Smart card',
-                  X => 'Smart cards'},
-        NewItem => 'New smart card',
-        Currency => 'Currency',
+        CollectionDescription => 'Telefonkartensammlung',
+        Items => {0 => 'Karte',
+                  1 => 'Karte',
+                  X => 'Karten'},
+        NewItem => 'Neue Karte',
+        Currency => 'Währung',
 
-	  Help => 'Help for fields',
-	  Help1 => 'Help',
+	  Help => 'Hinweise zu den Eingabefeldern',
+	  Help1 => 'Hilfe',
 
 # Traduction des Champs "Main"
 
-        Main => 'The smart card',
+        Main => 'Kartendaten',
 
-        Cover => 'Picture',
+        Cover => 'Abbildung',
 
         Name => 'Name',
-        Exchange => 'To be exchanged or sold',
-        Wanted => 'Wanted',
-        Rating1 => 'Global rating',
-        TheSmartCard => 'The smart card, front/back',
+        Exchange => 'tauschen oder verkaufen',
+        Wanted => 'gesucht',
+        Rating1 => 'Gesamtbewertung',
+        TheSmartCard => 'Vorder-/Rückseite',
 
-        Country => 'Country',
-        Color => 'Color',
-        Type1 => 'Card type',
-        Type2 => 'Chip type',
-        Dimension => 'Length / Width / Thickness',
+        Country => 'Land',
+        Color => 'Farbe',
+        Type1 => 'Kartentyp',
+        Type2 => 'Modultyp',
+        Dimension => 'Länge/Breite/Dicke',
 
         Box => 'Box',
-        Chip => 'Chip',
-        Year1 => 'Edition year',
-        Year2 => 'Validity year',
-        Condition => 'Condition',
-        Charge => 'Rechargeable card',
-        Variety => 'Variety',
+        Chip => 'Modul',
+        Year1 => 'Ausgabedatum',
+        Year2 => 'Gültigkeitsdatum',
+        Condition => 'Zustand',
+        Charge => 'aufladbar',
+        Variety => 'Variante',
 
-        Edition => 'Number of exemplars',
-        Serial => 'Serial number',
+        Edition => 'Gesamtauflage',
+        Serial => 'Seriennummer',
         Theme => 'Theme',
 
-        Acquisition => 'Acquired on',
+        Acquisition => 'Kaufdatum',
 
-        Catalog0 => 'Catalog',
-        Catalog1 => 'Phonecote / Infopuce (YT)',
-        Catalog2 => 'La Cote en Poche',
+        Catalog0 => 'Katalog',
+        Catalog1 => 'Michel',
+        Catalog2 => 'Sherlock',
 
-        Reference0 => 'Reference',
-        Reference1 => 'Reference Phonecote / Infopuce (YT)',
-        Reference2 => 'Reference La Cote en Poche',
-        Reference3 => 'Other reference',
+        Reference0 => 'Katalognummer',
+        Reference1 => 'Michelnummer',
+        Reference2 => 'Katalognummer Sherlock',
+        Reference3 => 'andere Katalognummer',
 
-        Quotationnew00 => 'Quotation for new card',
-        Quotationnew10 => 'Quotation Phonecote / Infopuce (YT)',
-        Quotationnew20 => 'Quotation La Cote en Poche',
-        Quotationnew30 => 'Cotation Autre',
-        Quotationold00 => 'Quotation for used card',
-        Quotationold10 => 'Quotation Phonecote / Infopuce (YT)',
-        Quotationold20 => 'Quotation La Cote en Poche',
-        Quotationold30 => 'Other quotation',
+        Quotationnew00 => 'Wert ungebraucht',
+        Quotationnew10 => 'Wert Michel',
+        Quotationnew20 => 'Wert Sherlock',
+        Quotationnew30 => 'andere Bewertung',
+        Quotationold00 => 'Wert gebraucht',
+        Quotationold10 => 'Wert Michael',
+        Quotationold20 => 'Wert Sherlock',
+        Quotationold30 => 'andere Bewertung',
 
-        Title1 => 'Title',
+        Title1 => 'Titel',
 
-        Unit => 'Units / Minutes number',
+        Unit => 'Einheiten/Minuten',
 
-        Pressed => 'Impression type',
-        Location => 'Impression place',
+        Pressed => 'Hersteller',
+        Location => 'Ort',
 
-        Comments1 => 'Comments',
+        Comments1 => 'Bemerkung',
 
-        Others => 'Misc.',
-        Weight => 'Weight',
+        Others => 'Sonstiges',
+        Weight => 'Gewicht',
      );
 }
 

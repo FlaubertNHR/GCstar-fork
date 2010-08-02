@@ -41,7 +41,7 @@
         Name => 'Name',
         Season => 'Staffel',
         Part => 'Teil',
-        Episodes => 'Episode',
+        Episodes => 'Folge',
         FirstAired => 'Erstausstrahlung',
         Time => 'Länge',
         Producer => 'Produzent',
