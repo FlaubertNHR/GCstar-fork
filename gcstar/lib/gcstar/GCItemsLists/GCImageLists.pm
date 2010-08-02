@@ -36,6 +36,7 @@ my $timeOutBetweenEnhancements = 50;
     use GCStyle;
     use base "Gtk2::VBox";
     use File::Temp qw/ tempfile /;
+    use Sort::Naturally qw / ncmp /;
     
     sub new
     {
@@ -148,9 +149,7 @@ my $timeOutBetweenEnhancements = 50;
                 sub compare
                 {
                     return (
-                            $a->{title}
-                            cmp
-                            $b->{title}
+                            ncmp ($a->{title}, $b->{title})
                            );
                 }
                 if ($self->{currentOrder} == 1)

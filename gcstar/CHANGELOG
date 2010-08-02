@@ -36,6 +36,8 @@
 		  extensions.
 		- Video and Ebooks file chooser filters files to valid file types
 		- Lots of new skins and skin remakes thanks to Qoolman
+		- Items are now sorted using a 'natural sort' routine, for more
+		  predictable sorting of mixed numeric/text titles
 	* Default collections changes
 		- New default collections:
 			Smart cards (by jimjim92).

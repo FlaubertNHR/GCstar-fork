@@ -27,11 +27,12 @@ package GCTextLists;
 #
 
 use strict;
-use locale;
+use locale;        
 
 {
     package GCBaseTextList;
     use base "Gtk2::ScrolledWindow";
+    use Sort::Naturally qw(ncmp);
 
     sub new
     {
@@ -264,6 +265,7 @@ use locale;
     package GCTextList;
 
     use Gtk2::SimpleList;
+    use Sort::Naturally qw(ncmp);
     use base 'GCBaseTextList';
 
     sub new
@@ -454,11 +456,13 @@ use locale;
     sub sortCaseInsensitive
     {
         my ($childModel, $iter1, $iter2, $self) = @_;
+        
         if ($self->{deactivateSortCache})
         {
             my $val1 = uc($childModel->get_value($iter1, 0));
             my $val2 = uc($childModel->get_value($iter2, 0));
-            return $val1 cmp $val2;
+            # Use a natural string sort method
+            return (ncmp($val1, $val2));
         }
         else
         {
@@ -466,7 +470,8 @@ use locale;
             my $idx2 = $childModel->get_value($iter2, 1);
             my $val1 = uc($childModel->get_value($iter1, 0));
             my $val2 = uc($childModel->get_value($iter2, 0));
-            return $val1 cmp $val2;
+            # Use a natural string sort method
+            return (ncmp($val1, $val2));
         }
     }
 
@@ -677,6 +682,7 @@ use locale;
     
     use File::Basename;
     use base 'GCBaseTextList';
+    use Sort::Naturally qw(ncmp);
 
     sub new
     {
@@ -1175,7 +1181,7 @@ use locale;
                                  : ($colId1, $converter1);
             push @val, $converter->($childModel->get_value($iter[$i], $colId));
         }
-        return $val[0] cmp $val[1];
+        return (ncmp($val[0], $val[1]));
     }
 
     sub sortWithParentFirst
@@ -1198,7 +1204,7 @@ use locale;
             # with an iterator not matching model
             my $val1 = $converter->($childModel->get_value($iter1, $colId));
             my $val2 = $converter->($childModel->get_value($iter2, $colId));
-            return $val1 cmp $val2;
+            return (ncmp($val1, $val2));
         }
         else
         {
