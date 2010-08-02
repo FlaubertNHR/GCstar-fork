@@ -17,9 +17,13 @@ name="GCTVepisodes">
 
 		<fields>
 			<id>id</id>
-			<title>series</title>
+			<title>name</title>
 			<cover>image</cover>
 			<url>webPage</url>
+			<search>
+				<field>name</field>
+				<field>series</field>
+			</search>
 			<results>
 				<field>series</field>
 				<field>season</field>
@@ -84,7 +88,7 @@ name="GCTVepisodes">
 				imported="false"/>
 		<field value="name"
 				type="short text"
-				label="Series"
+				label="Name"
 				init="NewItem"
 				group="main"
 				imported="true"/>
