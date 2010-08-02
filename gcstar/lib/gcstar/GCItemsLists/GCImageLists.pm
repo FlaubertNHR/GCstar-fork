@@ -1283,7 +1283,7 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $idx) = @_;
         my $previous = $self->{idxToDisplayed}->{$idx};
-        return if $previous == -1;
+        return if ($previous == -1) || (!defined $previous);
         $self->{boxes}->[$previous]->modify_bg('normal', $self->{style}->{inactiveBg})
             if (! $self->{style}->{withImage}) && $self->{boxes}->[$previous];
         $self->{boxes}->[$previous]->child->set_from_pixbuf($self->{previousPixbufs}->{$idx})
