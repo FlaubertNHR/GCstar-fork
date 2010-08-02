@@ -367,7 +367,7 @@ sub checkDependencies
     my $optionalsModules = {};
 
     my @files = glob 'lib/gcstar/*';
-    for my $component('GCPlugins', 'GCExport', 'GCImport', 'GCExtract', 'GCBackend')
+    for my $component('GCPlugins', 'GCExport', 'GCImport', 'GCExtract', 'GCBackend', 'GCItemsLists')
     {
         foreach (glob "lib/gcstar/$component/*")
         {
