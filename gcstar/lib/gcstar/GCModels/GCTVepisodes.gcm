@@ -280,6 +280,7 @@ name="GCTVepisodes">
 		<panel name="form" label="PanelForm" editable="true">
 			<item type="line">
 				<item type="value" for="id" width="5" nomargin="true" />
+				<item type="label" for="series" nomargin="true" />
 				<item type="value" for="series" expand="true" nomargin="true" />
 				<item type="label" for="season" nomargin="true" />
 				<item type="value" for="season" width="5" nomargin="true" />
