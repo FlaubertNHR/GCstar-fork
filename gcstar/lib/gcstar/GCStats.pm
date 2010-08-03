@@ -35,7 +35,7 @@ BEGIN {
     #eval 'use GD::Graph::pie';
     #eval 'use GD::Graph::area';
     #eval 'use GD::Text';
-    foreach my $module (qw/GD GD::Graph::bars GD::Graph::pie GD::Graph::area GD::Text/)
+    foreach my $module (qw/GD GD::Graph::bars GD::Graph::pie GD::Graph::area GD::Text Date::Calc/)
     {
         eval "use $module";
         if ($@)
@@ -44,25 +44,10 @@ BEGIN {
             last;
         }
     }
-    if ($statisticsActivated)
-    {
-        eval 'use Date::Calc qw/Delta_Days Add_Delta_Days/';
-        if ($@)
-        {
-            $statisticsActivated = 0;
-        }
-    }
 }
 
 {
     package GCStatsImageGenerator;
-
-    use GD;
-    use GD::Graph::bars;
-    use GD::Graph::pie;
-    use GD::Graph::area;
-    use GD::Text;
-    use Date::Calc qw/Delta_Days Add_Delta_Days/;
 
     sub new
     {
@@ -175,7 +160,7 @@ BEGIN {
             {
                 @refDate = split m|/|, $self->{data}->[0]->[1];
                 # We consider items without value as being the day before
-                @refDate = Add_Delta_Days(@refDate, -1);
+                @refDate = Date::Calc::Add_Delta_Days(@refDate, -1);
                 $self->{data}->[0]->[0] = sprintf('%d/%02d/%02d', @refDate);
             }
             my $prev = -1;
@@ -190,7 +175,7 @@ BEGIN {
                     next;
                 }
                 my @cmpDate = split m|/|, $date;
-                my $diff = Delta_Days(@refDate, @cmpDate);
+                my $diff = Date::Calc::Delta_Days(@refDate, @cmpDate);
                 if ($diff > $prev + 1)
                 {
                     my @filler;
@@ -209,7 +194,7 @@ BEGIN {
             {
                 for my $idx(0..$#newDates)
                 {
-                    my @date = Add_Delta_Days(@refDate, $idx);
+                    my @date = Date::Calc::Add_Delta_Days(@refDate, $idx);
                     my $value;
                     if ($date[2] == 1)
                     {
