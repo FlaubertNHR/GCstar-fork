@@ -2,11 +2,11 @@
 	* Nouvelles fonctionnalités
 		- Génération de statistiques :
 			Nouvelle action dans le menu 'Fichier' pour créer des images basées
-			sur le nombre d'élément ayant la même valeur pour un champ donné
+			sur le nombre d'éléments ayant la même valeur pour un champ donné
 			(exemple : combien de jeux vidéos dans chaque genre).
-			Le type de graphique est modificable (barres, zones, camembert).
+			Le type de graphique est modifiable (barres, zones, camembert).
 			Un historique montrant l'évolution de la collection peut être créé.
-	    - Des miniatures des images sont conservées. Cela ammène un temps de
+		- Des miniatures des images sont conservées. Cela permet un temps de
 	      démarrage significativement plus court quand de grandes images sont
 	      utilisées.
 		- Déposer par cliquer-glisser un fichier sur une collection l'y
@@ -30,19 +30,19 @@
 		  automatique quand l'utilisateur commence à taper.
 		- Le menu contextuel du clic droit fonctionne comme attendu quand
 		  plusieurs éléments sont sélectionnés.
-		- La collection peut être sauvegardées s'il y a eu des changements
+		- La collection peut être sauvegardée s'il y a eu des changements
 		  sans avoir besoin de cliquer sur un élement de la liste.
 		- Lors de la fermeture d'une collection sans nom de fichier,
-		  l'utilisateur a la possibiilté de sauver, annuler ou renoncer aux
-		  changements.
+		  l'utilisateur a la possibilité de sauver, d'annuler ou de renoncer
+		  aux changements.
 		- La fenêtre pour ouvrir un fichier n'est plus sensible à la casse pour
 		  les extensions de fichiers.
-		- Nouveaux filtres pour les vidéos et les livres électronique lors de
+		- Nouveaux filtres pour les vidéos et les livres électroniques lors de
 		  leur association à un élément de collection.
-		- Nouveaux thèmes et thèmes modifiés pour l'affichage de la liste en
-		  images grâce à Qoolman.
+		- Nouveaux thèmes et thèmes modifiés, pour l'affichage de la liste en
+		  images, grâce à Qoolman.
 	* Changements dans les collections
-		- Nouveaux types de collections :
+		- Nouveau type de collection :
 			Cartes à puce (par jimjim92).
 		- Les collections de livres peuvent avoir un lien vers une version
 		  électronique locale ou en ligne.
@@ -54,9 +54,9 @@
 	  et l'extraction
 		- Nouveau module pour exporter vers un disque externe. Il se contente
 		  de copier la collection dans un répertoire avec toutes les images
-		  dans un sous-répertoire. Utile pour copier une collection pour
-		  GCstar Viewer.
-		  http://wiki.gcstar.org/fr/gcstar_viewer
+		  dans un sous-répertoire, avec la possibilité de tout compresser.
+		  Utile pour copier une collection pour GCstar Viewer sur Android.
+			http://wiki.gcstar.org/fr/gcstar_viewer
 	  	- Nouveau module pour exporter dans le format Palm PDB.
 		- Des modules de récupération sont indiqués comme préférés. Ce sont des
 		  sites proposant du contenant de qualité et dont le module fonctionne
@@ -65,9 +65,9 @@
 		- Les modules par défaut correspondent à la langue de l'utilisateur.
 		- L'importation CSV a une option pour récupérer les informations depuis
 		  des sites Internet.
-		- Le module DVDFr (Films - FR) supporte la recharche par EAN. Ce qui
+		- Le module DVDFr (Films - FR) supporte la recherche par EAN. Ce qui
 		  signifie qu'il est possible de directement l'utiliser avec un lecteur
-		  de code barre.
+		  de code-barres.
 		- L'importation de Tellico gère l'ISBN et le rang pour les collections
 		  de livres, et le développeur pour les collections de jeux vidéos
 		  (patch de DanielS).
@@ -84,7 +84,7 @@
 		  utilisateur dans certaines circonstances.
 		- Quand des champs sont cachés, ils n'apparaissent plus dans les
 		  versions réduites (ex : sous-titres dans une collection de films).
-		- La fenêtre 'Ce soir' fonctionne comme attendu après une changement de
+		- La fenêtre 'Ce soir' fonctionne comme attendu après un changement de
 		  collection.
 		- Les menus n'étaient pas mis à jour sur un système Windows.
 		- Le dépôt d'une collection par cliquer-glisser sur la fenêtre
