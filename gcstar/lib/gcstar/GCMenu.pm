@@ -1491,11 +1491,14 @@ use strict;
 
         # Update tooltip text
         $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-add'},
-                                             $self->{lang}->{NewItemTooltip});
+                                             $self->{lang}->{NewItemTooltip})
+	    if $self->{controls}->{'gtk-add'};
         $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-find'},
-                                             $self->{lang}->{SearchTooltip});
+                                             $self->{lang}->{SearchTooltip})
+	    if $self->{controls}->{'gtk-find'};
         $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-refresh'},
-                                             $self->{lang}->{ToolbarAllTooltip});
+                                             $self->{lang}->{ToolbarAllTooltip})
+	    if $self->{controls}->{'gtk-refresh'};
         
         # Update add button text
         my $addText = $self->{lang}->{MenuAddItem};
