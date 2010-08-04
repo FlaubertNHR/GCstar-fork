@@ -314,13 +314,6 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
     {
         return 0;
     } 
-    
-        
-    sub convertCharset
-    {
-        my ($self, $value) = @_;
-        return $value;
-    }
 
     sub siteLanguage
     {
@@ -334,7 +327,6 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
         my ($self, $value) = @_;
         return $value;
     }
-
     
     sub siteLanguageCode
     {
