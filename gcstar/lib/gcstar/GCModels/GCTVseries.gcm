@@ -9,7 +9,6 @@ name="GCTVseries">
 
 		<defaults>
 			<image>no.png</image>
-			<groupby>series</groupby>
 			<sortby>name</sortby>
 		</defaults>
 
@@ -288,22 +287,21 @@ name="GCTVseries">
 	<panels>
 		<panel name="form" label="PanelForm" editable="true">
 			<item type="line">
-				<item type="value" for="id" width="5"/>
-				<item type="value" for="name" expand="true"/>
+				<item type="value" for="id" width="5" nomargin="true"/>
+				<item type="value" for="name" expand="true" nomargin="true"/>
 			</item>
 			<item type="line">
-				<item type="value" for="series" expand="true"/>
-				<item type="label" for="season" width="5"/>
-				<item type="value" for="season"/>
-				<item type="label" for="part" width="5"/>
-				<item type="value" for="part"/>
-				<item type="special" for="searchButton"/>
+				<item type="value" for="series" expand="true" nomargin="true"/>
+				<item type="label" for="season" width="5" nomargin="true"/>
+				<item type="value" for="season" nomargin="true"/>
+				<item type="label" for="part" width="5" nomargin="true"/>
+				<item type="value" for="part" nomargin="true"/>
+				<item type="special" for="searchButton" nomargin="true"/>
 			</item>
 			<item type="notebook" expand="true">
 				<item type="tab" value="info" title="General">
 					<item type="line">
 						<item type="value" for="image" width="130" height="170"/>
-						<item type="box" width="6"/>
 						<item type="table" rows="4" cols="4">
 							<item type="label" for="firstaired" row="0" col="0"/>
 							<item type="value" for="firstaired" row="0" col="1"/>
