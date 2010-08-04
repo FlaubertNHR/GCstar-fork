@@ -546,6 +546,16 @@ BEGIN {
             *timeToStr = sub {return $_[0]};
         }
     }
+    
+    eval 'use Sort::Naturally';
+    if ($@)
+    {
+        *gccmp = sub {return shift cmp shift;};
+    }
+    else
+    {
+        *gccmp = \&Sort::Naturally::ncmp;
+    }
 }
 
 

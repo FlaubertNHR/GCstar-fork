@@ -32,7 +32,7 @@ use locale;
 {
     package GCBaseTextList;
     use base "Gtk2::ScrolledWindow";
-    use Sort::Naturally qw(ncmp);
+    use GCUtils;
 
     sub new
     {
@@ -265,7 +265,7 @@ use locale;
     package GCTextList;
 
     use Gtk2::SimpleList;
-    use Sort::Naturally qw(ncmp);
+    use GCUtils;
     use base 'GCBaseTextList';
 
     sub new
@@ -462,7 +462,7 @@ use locale;
             my $val1 = uc($childModel->get_value($iter1, 0));
             my $val2 = uc($childModel->get_value($iter2, 0));
             # Use a natural string sort method
-            return (ncmp($val1, $val2));
+            return (GCUtils::gccmp($val1, $val2));
         }
         else
         {
@@ -471,7 +471,7 @@ use locale;
             my $val1 = uc($childModel->get_value($iter1, 0));
             my $val2 = uc($childModel->get_value($iter2, 0));
             # Use a natural string sort method
-            return (ncmp($val1, $val2));
+            return (GCUtils::gccmp($val1, $val2));
         }
     }
 
@@ -682,7 +682,7 @@ use locale;
     
     use File::Basename;
     use base 'GCBaseTextList';
-    use Sort::Naturally qw(ncmp);
+    use GCUtils;
 
     sub new
     {
@@ -1181,7 +1181,7 @@ use locale;
                                  : ($colId1, $converter1);
             push @val, $converter->($childModel->get_value($iter[$i], $colId));
         }
-        return (ncmp($val[0], $val[1]));
+        return (GCUtils::gccmp($val[0], $val[1]));
     }
 
     sub sortWithParentFirst
@@ -1204,7 +1204,7 @@ use locale;
             # with an iterator not matching model
             my $val1 = $converter->($childModel->get_value($iter1, $colId));
             my $val2 = $converter->($childModel->get_value($iter2, $colId));
-            return (ncmp($val1, $val2));
+            return (GCUtils::gccmp($val1, $val2));
         }
         else
         {
