@@ -49,7 +49,7 @@
         Producer => 'Producer',
         Music => 'Music',
      );
-     importTranslation('Films');
+     importTranslation('films');
 }
 
 1;
