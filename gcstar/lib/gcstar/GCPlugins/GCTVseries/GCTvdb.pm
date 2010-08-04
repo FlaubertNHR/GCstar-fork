@@ -112,6 +112,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                         my $episodePos = 0;
                         foreach my $checkEpisode (@{$xml->{Episode}})
                         {
+                            # Prefer dvd episode numbers 
                             if (($checkEpisode->{DVD_season} == $episode->{SeasonNumber})
                                 || ((ref($episode->{DVD_season})) && ($checkEpisode->{SeasonNumber} == $episode->{SeasonNumber})))
                             {
@@ -121,16 +122,24 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                                 }
                                 else
                                 {
-                                    push (@{$seasonEpisodes},[ $checkEpisode->{DVD_episodenumber}]);                                
+                                    my $trimmedEpNumber = $checkEpisode->{DVD_episodenumber};
+                                    $trimmedEpNumber =~ /^(\d*)/;
+                                    push (@{$seasonEpisodes},[  $1]);                                
                                 }
                                 
                                 push @{$seasonEpisodes->[ $episodePos ]}, $checkEpisode->{EpisodeName};
                                 $episodePos++;
                             }
                         }
-                        # Need to sort by episode number
-                        $self->{itemsList}[$self->{itemIdx}]->{episodes} = $seasonEpisodes;
 
+                        # If we found episodes, sort them
+                        if (scalar( $seasonEpisodes) > 0)   
+                        {               
+                            my @sortedSeasonEpisodes = sort{ $a->[ 0 ] <=> $b->[ 0 ] } @{$seasonEpisodes};
+                            @{$self->{itemsList}[$self->{itemIdx}]->{episodes}} = @sortedSeasonEpisodes;
+                        }
+                        
+                        
                         $self->{itemsList}[$self->{itemIdx}]->{firstaired} = $xml->{Series}->{FirstAired}
                             if (!ref($xml->{Series}->{FirstAired}));      
                         $self->{itemsList}[$self->{itemIdx}]->{actors} = $xml->{Series}->{Actors}
