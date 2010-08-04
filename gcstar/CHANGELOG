@@ -4,6 +4,16 @@ SVN
 			TV shows (series) collection model. Useful for tracking dvd collections
 			of tv shows.
 
+-------------------------------------------------------------------
+
+1.6.1
+
+	* Bugs fixed
+		- Fixed problem at startup when some items were hidden in the toolbar.
+		- The "View modules" menu was not working anymore.
+
+-------------------------------------------------------------------
+
 1.6.0
 	* New features
 		- Generation of statistics:
