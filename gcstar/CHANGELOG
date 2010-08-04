@@ -1,3 +1,9 @@
+SVN
+	* Default collections changes
+		- New default collections:
+			TV shows (series) collection model. Useful for tracking dvd collections
+			of tv shows.
+
 1.6.0
 	* New features
 		- Generation of statistics:
