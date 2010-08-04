@@ -240,6 +240,11 @@ use utf8;
     {
         return 0;
     }
+    
+    sub getPreferred
+    {
+        return isPreferred;
+    }
   	     
     sub getNotConverted
     {
