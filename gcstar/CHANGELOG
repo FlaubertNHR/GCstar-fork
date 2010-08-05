@@ -15,8 +15,13 @@ SVN
 	* Bugs fixed
 		- Fixed problem at startup when some items were hidden in the toolbar.
 		- The "View modules" menu was not working anymore.
-		- Add play toolbar button for tv episodes collections
-		- Item window was not properly re-constructed after changing collections
+		- Add play toolbar button for tv episodes collections.
+		- Item window was not properly re-constructed after changing collections.
+		- Sort::Naturally is now an optional dependency. If not installed,
+		  sorting won't be done the "natural" way, but it won't prevent from
+		  using GCstar.
+		- Date::Calc module was not shown as an optional dependency while it is
+		  needed for statistics.
 
 -------------------------------------------------------------------
 
