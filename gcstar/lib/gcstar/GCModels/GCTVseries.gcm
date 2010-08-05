@@ -314,6 +314,7 @@ name="GCTVseries">
 				<item type="label" for="part" width="5" nomargin="true"/>
 				<item type="value" for="part" nomargin="true"/>
 				<item type="special" for="searchButton" nomargin="true"/>
+				<item type="special" for="refreshButton" nomargin="true" />
 			</item>
 			<item type="notebook" expand="true">
 				<item type="tab" value="info" title="General">

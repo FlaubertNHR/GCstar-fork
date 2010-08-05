@@ -70,7 +70,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                     ForceArray => ['Episode'],
                     KeyAttr    => [],
                 );
-
+                
                 # Need to grab the banners info too
                 my $response = $ua->get('http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/'.$xml->{Episode}[0]->{seriesid}.'/banners.xml');
                 my $result;
@@ -112,23 +112,26 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                         my $episodePos = 0;
                         foreach my $checkEpisode (@{$xml->{Episode}})
                         {
-                            # Prefer dvd episode numbers 
-                            if (($checkEpisode->{DVD_season} == $episode->{SeasonNumber})
-                                || ((ref($episode->{DVD_season})) && ($checkEpisode->{SeasonNumber} == $episode->{SeasonNumber})))
+                            if (($checkEpisode->{EpisodeNumber} != 0) || (!ref($checkEpisode->{EpisodeName})))
                             {
-                                if (ref($checkEpisode->{DVD_episodenumber}))
+                                # Prefer dvd episode numbers 
+                                if (($checkEpisode->{DVD_season} == $episode->{SeasonNumber})
+                                    || ((ref($checkEpisode->{DVD_season})) && ($checkEpisode->{SeasonNumber} == $episode->{SeasonNumber})))
                                 {
-                                    push (@{$seasonEpisodes},[ $checkEpisode->{EpisodeNumber}]);
+                                    if (ref($checkEpisode->{DVD_episodenumber}))
+                                    {
+                                        push (@{$seasonEpisodes},[ $checkEpisode->{EpisodeNumber}]);
+                                    }
+                                    else
+                                    {
+                                        my $trimmedEpNumber = $checkEpisode->{DVD_episodenumber};
+                                        $trimmedEpNumber =~ /^(\d*)/;
+                                        push (@{$seasonEpisodes},[  $1]);                                
+                                    }
+                                    
+                                    push @{$seasonEpisodes->[ $episodePos ]}, $checkEpisode->{EpisodeName};
+                                    $episodePos++;
                                 }
-                                else
-                                {
-                                    my $trimmedEpNumber = $checkEpisode->{DVD_episodenumber};
-                                    $trimmedEpNumber =~ /^(\d*)/;
-                                    push (@{$seasonEpisodes},[  $1]);                                
-                                }
-                                
-                                push @{$seasonEpisodes->[ $episodePos ]}, $checkEpisode->{EpisodeName};
-                                $episodePos++;
                             }
                         }
 
@@ -148,10 +151,107 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                             if (!ref($xml->{Series}->{Genre}));  
                         $self->{itemsList}[$self->{itemIdx}]->{runtime} = $xml->{Series}->{Runtime}
                             if (!ref($xml->{Series}->{Runtime})); 
-                        $self->{itemsList}[$self->{itemIdx}]->{url}  = "http://www.thetvdb.com/?tab=episode&seriesid=".$episode->{seriesid}."&seasonid=".$episode->{seasonid}."&id=".$episode->{id}."&lid=".$self->siteLanguageCode();     
+                        $self->{itemsList}[$self->{itemIdx}]->{url}  = "http://www.thetvdb.com/?tab=season&seriesid=".$episode->{seriesid}."&seasonid=".$episode->{seasonid}."&lid=".$self->siteLanguageCode();     
                     }                                                          
                 }
 
+            }
+            elsif (!$self->{userIsSearching})
+            {
+                # Process a given url
+                $xml = $xs->XMLin(
+                    $page,
+                    ForceArray => ['Episode'],
+                    KeyAttr    => [],
+                );
+                
+                # Need to grab the banners info too
+                my $response = $ua->get('http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/'.$self->{seriesid}.'/banners.xml');
+                my $result;
+                eval {
+                    $result = $response->decoded_content;
+                };
+                my $bannersxml = $xs->XMLin(
+                    $result,
+                    ForceArray => ['Banner'],
+                    KeyAttr    => [],
+                );
+                
+                $self->{curInfo}->{series} = $xml->{Series}->{SeriesName}
+                    if (!ref($xml->{Series}->{SeriesName}));   
+                $self->{curInfo}->{synopsis} = $xml->{Series}->{Overview}
+                    if (!ref($xml->{Series}->{Overview}));  
+                $self->{curInfo}->{firstaired} = $xml->{Series}->{FirstAired}
+                    if (!ref($xml->{Series}->{FirstAired}));      
+                $self->{curInfo}->{actors} = $xml->{Series}->{Actors}
+                    if (!ref($xml->{Series}->{Actors}));   
+                $self->{curInfo}->{genre} = $xml->{Series}->{Genre}
+                    if (!ref($xml->{Series}->{Genre}));  
+                $self->{curInfo}->{time} = $xml->{Series}->{Runtime}
+                    if (!ref($xml->{Series}->{Runtime}));     
+
+                # Find corresponding season number
+                foreach my $episode (@{$xml->{Episode}})
+                {
+                    if (($episode->{seasonid} == $self->{seasonid})
+                           && (!$self->{curInfo}->{season}))
+                    {
+                        $self->{curInfo}->{season} = $episode->{SeasonNumber}; 
+                        $self->{curInfo}->{webPage}  = "http://www.thetvdb.com/?tab=season&seriesid=".$episode->{seriesid}."&seasonid=".$episode->{seasonid}."&lid=".$self->siteLanguageCode();     
+                    }
+                }
+                
+                my $seasonEpisodes;
+                # Episodes
+                my $episodePos = 0;
+                foreach my $checkEpisode (@{$xml->{Episode}})
+                {
+                    if (($checkEpisode->{EpisodeNumber} != 0) || (!ref($checkEpisode->{EpisodeName})))
+                    {
+                        # Prefer dvd episode numbers 
+                        if (($checkEpisode->{DVD_season} == $self->{curInfo}->{season})
+                            || ((ref($checkEpisode->{DVD_season})) && ($checkEpisode->{SeasonNumber} == $self->{curInfo}->{season})))
+                        {
+                            if (ref($checkEpisode->{DVD_episodenumber}))
+                            {
+                                push (@{$seasonEpisodes},[ $checkEpisode->{EpisodeNumber}]);
+                            }
+                            else
+                            {
+                                my $trimmedEpNumber = $checkEpisode->{DVD_episodenumber};
+                                $trimmedEpNumber =~ /^(\d*)/;
+                                push (@{$seasonEpisodes},[  $1]);                                
+                            }
+                            
+                            push @{$seasonEpisodes->[ $episodePos ]}, $checkEpisode->{EpisodeName};
+                            $episodePos++;
+                        }
+                    }
+                }
+
+                # If we found episodes, sort them
+                if (scalar( $seasonEpisodes) > 0)   
+                {               
+                    my @sortedSeasonEpisodes = sort{ $a->[ 0 ] <=> $b->[ 0 ] } @{$seasonEpisodes};
+                    @{$self->{curInfo}->{episodes}} = @sortedSeasonEpisodes;
+                }
+                    
+                # Find banner
+                foreach my $banner (@{$bannersxml->{Banner}})
+                {
+                    if ($banner->{Season} == $self->{curInfo}->{season})
+                    {
+                        $self->{curInfo}->{image} = "http://thetvdb.com/banners/".$banner->{BannerPath}
+                            if (!$self->{curInfo}->{image});   
+                    }
+                }   
+                
+                $self->{curInfo}->{actors} =~ s/^\|//;
+                $self->{curInfo}->{actors} =~ s/\|$//;
+                $self->{curInfo}->{genre} =~ s/^\|//;
+                $self->{curInfo}->{genre} =~ s/\|$//;
+                $self->{curInfo}->{name} = "temp";
+           
             }
             else
             {
@@ -175,7 +275,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                 $self->{curInfo}->{time} = $self->{itemsList}[$self->{wantedIdx}]->{runtime};
                 $self->{curInfo}->{image} = $self->{itemsList}[$self->{wantedIdx}]->{image};
                 $self->{curInfo}->{synopsis} = $self->{itemsList}[$self->{wantedIdx}]->{overview};
-                $self->{curInfo}->{webPage} = $self->{itemsList}[$self->{wantedIdx}]->{webpage};
+                $self->{curInfo}->{webPage} = $self->{itemsList}[$self->{wantedIdx}]->{url};
                 $self->{curInfo}->{episodes} = $self->{itemsList}[$self->{wantedIdx}]->{episodes};
             }
             
@@ -225,7 +325,11 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
             
             $url =~ /[\?&]id=([0-9]+)*/;
             my $id = $1;
-            $url = "http://www.thetvdb.com/api/A8CC4AF70D0385F3/episodes/$id/".$self->siteLanguage().".xml";
+            $url =~ /[\?&]seriesid=([0-9]+)*/;
+            $self->{seriesid} = $1;
+            $url =~ /[\?&]seasonid=([0-9]+)*/;
+            $self->{seasonid} = $1;
+            $url = "http://www.thetvdb.com/api/A8CC4AF70D0385F3/series/".$self->{seriesid}."/all/".$self->siteLanguage().".xml";
         }
         return $url;
     }	
