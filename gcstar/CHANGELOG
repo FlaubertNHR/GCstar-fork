@@ -3,6 +3,10 @@ SVN
 		- New default collections:
 			TV shows (series) collection model. Useful for tracking dvd collections
 			of tv shows.
+	* New plugins to fetch information from websites
+		- TV shows (series):
+			Thetvdb
+			Themoviedb
 
 -------------------------------------------------------------------
 
@@ -11,6 +15,7 @@ SVN
 	* Bugs fixed
 		- Fixed problem at startup when some items were hidden in the toolbar.
 		- The "View modules" menu was not working anymore.
+		- Add play toolbar button for tv episodes collections
 
 -------------------------------------------------------------------
 

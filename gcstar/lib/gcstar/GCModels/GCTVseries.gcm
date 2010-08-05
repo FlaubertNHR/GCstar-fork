@@ -17,6 +17,7 @@ name="GCTVseries">
 			<title>name</title>
 			<cover>image</cover>
 			<url>webPage</url>
+			<play>videofile</play>
 			<search>
 				<field>series</field>
 			</search>

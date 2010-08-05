@@ -20,6 +20,7 @@ name="GCTVepisodes">
 			<title>name</title>
 			<cover>image</cover>
 			<url>webPage</url>
+			<play>videofile</play>
 			<search>
 				<field>name</field>
 				<field>series</field>
