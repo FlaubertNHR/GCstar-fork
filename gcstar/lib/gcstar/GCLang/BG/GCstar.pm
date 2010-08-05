@@ -223,7 +223,8 @@ Adolfo González: Програмист
 Автор на логото le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Българският превод е направен от Филип Андонов',
-        'AboutDesign' => 'Лого и дизайн на страницата от le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Лого и дизайн на страницата от le Spektre',
 
         'ToolbarRandom' => 'Довечера',
         

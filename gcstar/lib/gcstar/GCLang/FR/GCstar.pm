@@ -223,7 +223,8 @@ Adolfo González : Programmeur
 Logos Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Traduction française par Christian Jodar',
-        'AboutDesign' => 'Logo et webdesign par le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logo et webdesign par le Spektre',
 
         'UnsavedCollection' => 'Collection non sauvegardée',
         'ModelsSelect' => 'Choisissez un type de collection',

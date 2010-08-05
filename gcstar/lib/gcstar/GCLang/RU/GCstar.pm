@@ -221,7 +221,8 @@ Adolfo González: Программист
 Логотипы Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Русский перевод Андрей Гуселетов',
-        'AboutDesign' => 'Логотипы и вэб-дизайн : le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Логотипы и вэб-дизайн : le Spektre',
 
         'ToolbarRandom' => 'Сегодня вечером',
         

@@ -222,7 +222,8 @@ Adolfo González Blázquez : Programación
 Logos Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Traducción : Adolfo González Blázquez',
-        'AboutDesign' => 'Logo y diseño web por le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logo y diseño web por le Spektre',
         
         'ToolbarRandom' => 'Esta noche',
 

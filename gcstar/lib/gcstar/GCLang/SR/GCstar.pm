@@ -218,7 +218,8 @@ Adolfo González: Programer
 Logo Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Prevod na srpski Mario Tomić (http://www.mariotomic.com)',
-        'AboutDesign' => 'Logo i web dizajn le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logo i web dizajn le Spektre',
 
         'ToolbarRandom' => 'Večeras',
         

@@ -227,7 +227,8 @@ Logo Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Traduzione italiana v1.0.2 - 2006-05-04 di: 
 Andreas Troschka - <swsolutions@om.it.eu.org>',
-        'AboutDesign' => 'Logo e webdesign di le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logo e webdesign di le Spektre',
 
         'ToolbarRandom' => 'Non visti',
 

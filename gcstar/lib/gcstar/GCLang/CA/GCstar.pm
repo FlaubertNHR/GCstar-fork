@@ -222,7 +222,8 @@ Adolfo González: Programació
 Logos Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Traducció: Ponç J. Llaneras',
-        'AboutDesign' => 'Logo i disseny web per le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logo i disseny web per le Spektre',
         
         'ToolbarRandom' => 'Aquesta nit',
 

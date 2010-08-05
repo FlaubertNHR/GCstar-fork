@@ -235,7 +235,8 @@ http://mbnoimi.net/
 mhdbnoimi@gmail.com
 bashir.storm@gmail.com
 mbnoimi@gmail.com',
-        'AboutDesign' => 'تم أنجاز الشعار و تصميم الويب من قبل le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+        تم أنجاز الشعار و تصميم الويب من قبل le Spektre',
 
         'ToolbarRandom' => 'هذه اللّيلة',
 

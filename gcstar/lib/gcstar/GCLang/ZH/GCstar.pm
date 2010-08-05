@@ -203,7 +203,8 @@ Logos Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => '中文翻譯由林雪凡製作
 http://wfst.blogspot.com',
-        'AboutDesign' => 'Logo和網路設計： le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logo和網路設計： le Spektre',
 
         'UnsavedCollection' => '未儲存的收藏集',
         'ModelsSelect' => '選擇一個收藏集類型',

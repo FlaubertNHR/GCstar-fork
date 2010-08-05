@@ -221,7 +221,8 @@ Adolfo González : програміст
 Права на логотипи належать le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Український переклад виконав Ailandar',
-        'AboutDesign' => 'Логотип та вебдизайн le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Логотип та вебдизайн le Spektre',
 
         'ToolbarRandom' => 'Цього вечора',
 

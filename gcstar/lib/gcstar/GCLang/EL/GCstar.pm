@@ -222,7 +222,8 @@ Adolfo González: Προγραμματιστής
 Logos Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Γλενταδάκης Δημήτρης dglent@gmail.com',
-        'AboutDesign' => 'Logo and webdesign by le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logo and webdesign by le Spektre',
 
         'ToolbarRandom' => 'Απόψε',
 

@@ -222,7 +222,8 @@ Adolfo González: Programador
 Logos Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Traducción ao Galego por Daniel Espiñeira',
-        'AboutDesign' => 'Logo e deseño web por le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logo e deseño web por le Spektre',
 
         'ToolbarRandom' => 'Esta noite',
 

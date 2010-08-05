@@ -225,7 +225,8 @@ Adolfo González: Programcı
 Logoların telif hakları le Spektre
 http://le-spektre.org\'a aittir.',
         'AboutTranslation' => 'Türkçe çeviri KaraGarga\'ya aittir',
-        'AboutDesign' => 'Logo ve webtasarımı: le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logo ve webtasarımı: le Spektre',
 
         'ToolbarRandom' => 'Gece',
 

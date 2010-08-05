@@ -217,7 +217,8 @@ Adolfo González: Programmerare
         'AboutLicense' => 'Distribuerad under GNU GPL Licensen, Logotyper Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Svensk översättning av anonym medarbetare',
-        'AboutDesign' => 'Logotyper och webbdesign skapad av le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logotyper och webbdesign skapad av le Spektre',
 
         'ToolbarRandom' => 'Ikväll',
 

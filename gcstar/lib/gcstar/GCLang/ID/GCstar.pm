@@ -221,7 +221,8 @@ Adolfo González: Programmer
 Logos Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Terjemahan bahasa Ingrris oleh Yuda Nugrahadi',
-        'AboutDesign' => 'Logo dan desain web oleh le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logo dan desain web oleh le Spektre',
 
         'ToolbarRandom' => 'Malam ini',
 

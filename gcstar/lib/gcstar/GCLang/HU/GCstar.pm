@@ -221,7 +221,8 @@ Adolfo González: Programozó
 Logók Copyright le Spektre
 http://le-spektre.org',
         'AboutTranslation' => 'Magyar fordítás: Takács László Krisztián tlk at t-online dot hu',
-        'AboutDesign' => 'Logó és webdizájn: le Spektre',
+        'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
+Logó és webdizájn: le Spektre',
 
         'ToolbarRandom' => 'Ma este',
 
