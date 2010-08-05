@@ -35,6 +35,7 @@ BEGIN {
     #eval 'use GD::Graph::pie';
     #eval 'use GD::Graph::area';
     #eval 'use GD::Text';
+    #eval 'use Date::Calc';
     foreach my $module (qw/GD GD::Graph::bars GD::Graph::pie GD::Graph::area GD::Text Date::Calc/)
     {
         eval "use $module";
