@@ -47,20 +47,6 @@ use GCPlugins::GCPluginsBase;
     {
         return ['series'];
     }
-
-    sub loadUrl
-    {
-        my ($self, $url) = @_;
-        
-        $self->SUPER::loadUrl($url);
-
-        if (! $self->{curInfo}->{title} && $self->{curInfo}->{original})
-        {
-            $self->{curInfo}->{title} = $self->{curInfo}->{original};
-            $self->{curInfo}->{original} = '';
-        }
-        return $self->{curInfo};
-    }
     
 }
 

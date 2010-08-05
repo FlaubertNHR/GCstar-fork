@@ -22,13 +22,14 @@ name="GCTVseries">
 			</search>
 			<results>
 				<field>series</field>
+				<field>title</field>
 				<field>season</field>
 				<field>firstaired</field>
 			</results>
 		</fields>
 
 		<overlay>
-                        <image>dvd.png</image>
+            <image>dvd.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>16</paddingRight>
 			<paddingTop>16</paddingTop>
@@ -114,6 +115,13 @@ name="GCTVseries">
 				init=""
 				group="main"
 				imported="true"/>
+		<field value="specialep"
+				type="yesno"
+				label="Special"
+				init="0"
+				notnull="true"
+				group="main"
+				imported="true"/>
 		<field value="seen"
 				type="yesno"
 				label="Seen"
@@ -160,7 +168,15 @@ name="GCTVseries">
 		<field value="rating"
 				type="number"
 				displayas="graphical"
-				label="Rating"
+				label="PanelRating"
+				init="0"
+				max="10"
+				group="details"
+				imported="true"/>
+		<field value="ratingpress"
+				type="number"
+				displayas="graphical"
+				label="PanelPressRating"
 				init="0"
 				max="10"
 				group="details"
@@ -302,21 +318,26 @@ name="GCTVseries">
 				<item type="tab" value="info" title="General">
 					<item type="line">
 						<item type="value" for="image" width="130" height="170"/>
-						<item type="table" rows="4" cols="4">
-							<item type="label" for="firstaired" row="0" col="0"/>
-							<item type="value" for="firstaired" row="0" col="1"/>
-							<item type="label" for="time" row="0" col="2"/>
-							<item type="value" for="time" row="0" col="3"/>
-							<item type="label" for="director" row="1" col="0"/>
-							<item type="value" for="director" row="1" col="1"/>
-							<item type="label" for="producer" row="1" col="2"/>
-							<item type="value" for="producer" row="1" col="3"/>
-							<item type="label" for="country" row="2" col="0"/>
-							<item type="value" for="country" row="2" col="1"/>
-							<item type="label" for="music" row="2" col="2"/>
-							<item type="value" for="music" row="2" col="3"/>
-							<item type="label" for="age" row="3" col="0"/>
-							<item type="value" for="age" row="3" col="1"/>
+						<item type="table" rows="5" cols="4">
+							<item type="label" for="title" row="0" col="0"/>
+							<item type="line" row="0" col="1" colspan="3" expand="horizontal">
+						        <item type="value" for="title" expand="true" nomargin="true"/>
+						        <item type="value" for="specialep" nomargin="true"/>
+					        </item>
+							<item type="label" for="firstaired" row="1" col="0"/>
+							<item type="value" for="firstaired" row="1" col="1"/>
+							<item type="label" for="time" row="1" col="2"/>
+							<item type="value" for="time" row="1" col="3"/>
+							<item type="label" for="director" row="2" col="0"/>
+							<item type="value" for="director" row="2" col="1"/>
+							<item type="label" for="producer" row="2" col="2"/>
+							<item type="value" for="producer" row="2" col="3"/>
+							<item type="label" for="country" row="3" col="0"/>
+							<item type="value" for="country" row="3" col="1"/>
+							<item type="label" for="music" row="3" col="2"/>
+							<item type="value" for="music" row="3" col="3"/>
+							<item type="label" for="age" row="4" col="0"/>
+							<item type="value" for="age" row="4" col="1"/>
 						</item>
 					</item>
 					<item type="expander" title="Genre" collapsed="%genre%">
@@ -336,10 +357,12 @@ name="GCTVseries">
 						<item type="value" for="rating" row="0" col="3"/>
 						<item type="label" for="format" row="1" col="0"/>
 						<item type="value" for="format" row="1" col="1"/>
-						<item type="label" for="added" row="1" col="2"/>
-						<item type="value" for="added" row="1" col="3"/>
+						<item type="label" for="ratingpress" row="1" col="2"/>
+						<item type="value" for="ratingpress" row="1" col="3"/>
 						<item type="label" for="location" row="2" col="0"/>
 						<item type="value" for="location" row="2" col="1"/>
+						<item type="label" for="added" row="2" col="2"/>
+						<item type="value" for="added" row="2" col="3"/>
 						<item type="label" for="videofile" row="3" col="0"/>
 						<item type="line" row="3" col="1" colspan="3" expand="horizontal">
 						    <item type="value" for="videofile" expand="true" nomargin="true"/>
