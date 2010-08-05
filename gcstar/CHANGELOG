@@ -16,6 +16,7 @@ SVN
 		- Fixed problem at startup when some items were hidden in the toolbar.
 		- The "View modules" menu was not working anymore.
 		- Add play toolbar button for tv episodes collections
+		- Item window was not properly re-constructed after changing collections
 
 -------------------------------------------------------------------
 

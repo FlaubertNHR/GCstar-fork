@@ -2360,6 +2360,8 @@ use Gtk2;
         # Might need to recreate the Tonight window
         $self->{remakeRandomWindow} = 1
   	             if exists($self->{randomWindow});
+        $self->{remakeItemWindow} = 1
+  	             if exists($self->{itemWindow}); 
   	             
         # Update strings to reflect model change
         $self->GCLang::updateModelSpecificStrings;
@@ -2791,10 +2793,13 @@ use Gtk2;
         }
         else
         {
-            if (! exists $self->{itemWindow})
+            if ((! exists $self->{itemWindow}) || ($self->{remakeItemWindow}))
             {
+                $self->{itemWindow}->destroy
+  	                if exists $self->{itemWindow};
                 $self->{itemWindow} = new GCItemWindow($self, $title);
                 $created = 1;
+                $self->{remakeItemWindow} = 0;
             }
 	        $window = $self->{itemWindow};
         }
