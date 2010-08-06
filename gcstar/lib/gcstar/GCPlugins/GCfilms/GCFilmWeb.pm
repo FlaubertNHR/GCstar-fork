@@ -31,6 +31,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     package GCPlugins::GCfilms::GCPluginFilmWeb;
 
+    use LWP::Simple qw($ua);
+
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
 
     sub start
@@ -76,6 +78,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
+            return if ($self->{parsingEnded});
+
             if ($tagname eq 'strong')
             {
                 if ($attr->{class} eq "rating")
@@ -96,6 +100,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 elsif ($attr->{class} =~ /castListWrapper/)
                 {
                     $self->{isCast} = 1;
+                }
+                elsif ($attr->{class} =~ /additional-info/)
+                {
+                    $self->{parsingEnded} = 1;
                 }
             }
             elsif ($tagname eq 'span')
@@ -141,10 +149,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $origtext =~ s/\s*$//m;
 
         return if !$origtext;
+        return if ($self->{parsingEnded});
 
         if ($self->{parsingList})
         {
-            return if ($self->{parsingEnded});
 
             if ($self->{isMovie})
             {
@@ -182,10 +190,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 # content of title field is formatted like this:
                 # Obcy - 8. pasażer "Nostromo" / Alien (1979) - Filmweb
-                $origtext =~ m|(.*)\s+/\s+(.*)\s+\((\d{4})\)\s+-\s+Filmweb|;
-                $self->{curInfo}->{title}    = $1;
-                $self->{curInfo}->{original} = $2;
-                $self->{curInfo}->{date}     = $3;
+                # or (if polish title and original title are identical):
+                # Batman (1989)  - Filmweb
+                $origtext =~ m|(.*)\s+\((\d{4})\)\s+-\s+Filmweb|;
+                $self->{curInfo}->{date}     = $2;
+                ($self->{curInfo}->{original},
+                 $self->{curInfo}->{title})  = split (/\s+\/\s+/, $1, 2);
+                if (!$self->{curInfo}->{title})
+                {
+                    $self->{curInfo}->{title} = $self->{curInfo}->{original};
+                }
             }
             elsif ($self->{isRating})
             {
@@ -296,6 +310,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+
+        # Grab the home page first to receive a fresh, valid cookie
+        my $response = $ua->get('http://www.filmweb.pl/');
 
         return "http://www.filmweb.pl/search?q=$word&alias=film";
     }
