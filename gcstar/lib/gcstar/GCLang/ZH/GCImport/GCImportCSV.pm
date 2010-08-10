@@ -35,6 +35,7 @@
         'Separator' => '分隔符號',
         'Plugin' => '被使用的站點',
         'UseFirst' => '當回傳太多結果時使用第一個',
+        'SearchField' => 'Search for items using',        
      );
 }
 

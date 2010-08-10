@@ -35,6 +35,7 @@
         'Separator' => 'Oddělovač',
         'Plugin' => 'Použít server',
         'UseFirst' => 'Při více výsledcích použít první',
+        'SearchField' => 'Search for items using',
      );
 }
 

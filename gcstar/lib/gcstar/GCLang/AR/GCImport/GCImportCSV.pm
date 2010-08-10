@@ -47,6 +47,7 @@
         'Separator' => 'الفاصلة',
         'Plugin' => 'موقع سيتم إستعماله',
         'UseFirst' => 'حدد أول نتيجة',
+        'SearchField' => 'Search for items using',
 
      );
 }

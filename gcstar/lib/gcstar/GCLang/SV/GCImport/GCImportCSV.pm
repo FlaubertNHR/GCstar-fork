@@ -35,6 +35,7 @@
         'Separator' => 'Separator',
         'Plugin' => 'Hemsida att använda',
         'UseFirst' => 'Välj först en av många resultat',
+        'SearchField' => 'Search for items using',        
      );
 }
 

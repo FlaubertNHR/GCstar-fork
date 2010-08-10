@@ -35,6 +35,7 @@
         'Separator' => 'Graničnik',
         'Plugin' => 'Sajt koji će da se koristi',
         'UseFirst' => 'Ako ima više rezultata, odaberi prvi',
+        'SearchField' => 'Search for items using',        
      );
 }
 

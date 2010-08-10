@@ -35,6 +35,7 @@
         'Separator' => 'Delimitador',
         'Plugin' => 'Lloc a utilitzar',
         'UseFirst' => 'Selecciona el primer si hi ha molts resultats',
+        'SearchField' => 'Search for items using',
 
      );
 }

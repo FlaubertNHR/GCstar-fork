@@ -35,6 +35,7 @@
         'Separator' => 'Ayırıcı',
         'Plugin' => 'Kullanıcak site',
         'UseFirst' => 'Eğer bir çok sonuç varsa ilkini seç',
+        'SearchField' => 'Search for items using',        
      );
 }
 

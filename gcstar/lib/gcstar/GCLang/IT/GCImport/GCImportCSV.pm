@@ -42,6 +42,7 @@
         'Separator' => 'Delimitatore',
         'Plugin' => 'Lato da utilizzare',
         'UseFirst' => 'In caso di piu\' risultati utilizza il primo',
+        'SearchField' => 'Search for items using',
      );
 }
 

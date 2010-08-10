@@ -35,6 +35,7 @@
         'Separator' => 'Pemisah',
         'Plugin' => 'Situs yang akan digunakan',
         'UseFirst' => 'Pilih yang paling pertama jika hasilnya banyak',
+        'SearchField' => 'Search for items using',
      );
 }
 

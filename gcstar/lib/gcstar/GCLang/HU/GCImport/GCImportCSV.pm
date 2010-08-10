@@ -35,6 +35,7 @@
         'Separator' => 'Elválasztó',
         'Plugin' => 'Használandó oldal',
         'UseFirst' => 'Az első kijelölése több talál esetén',
+        'SearchField' => 'Search for items using',
      );
 }
 

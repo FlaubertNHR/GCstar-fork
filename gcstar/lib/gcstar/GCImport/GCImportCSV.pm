@@ -87,6 +87,12 @@ use GCImport::GCImportBase;
             my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$_};
             $pluginsList .= $plugin->getName . ',';
         }
+        
+        my $searchFieldsList;
+        foreach (@{$self->{model}->getSearchFields})
+        {
+            $searchFieldsList->{$_} = $self->{model}->getDisplayedText($self->{model}->{fieldsInfo}->{$_}->{label});
+        }
  
         return [
             {
@@ -116,6 +122,14 @@ use GCImport::GCImportBase;
                 type => 'options',
                 label => 'Plugin',
                 valuesList => $pluginsList
+            },
+            
+            {
+                name => 'searchfield',
+                type => 'options',
+                label => 'SearchField',
+                valuesList => $searchFieldsList,
+                default => $self->{model}->{commonFields}->{title}
             },
  
             {
@@ -147,7 +161,18 @@ use GCImport::GCImportBase;
         if ($pluginEnabled)
         {
             $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$self->{options}->{plugin}};
-            $titleField = $self->{model}->{commonFields}->{title};
+            $titleField = $self->{options}->{searchfield};
+            
+             # Force values of search field if it's incompatible with current plugin
+            my $compatible = 1;
+            $compatible = grep /^$titleField$/, @{$plugin->getSearchFieldsArray}
+                if $titleField;
+            if (!$compatible)
+            {
+                # If it is not, we use the 1st compatible one
+                $titleField = $plugin->getSearchFieldsArray->[0];
+            }
+
         }
 
         open ITEMS, $file;
@@ -192,7 +217,7 @@ use GCImport::GCImportBase;
                 $j++;
             }
 	        
-	        if ($pluginEnabled)
+	        if (($pluginEnabled) && ($searchTitle ne ''))
 	        {
                 $plugin->{title} = $searchTitle;
                 $plugin->{type} = 'load';
@@ -201,7 +226,7 @@ use GCImport::GCImportBase;
 
                 #Initialize what will be pushed in the array
                 my $info = {$titleField => $searchTitle};
-
+                
                 $self->{options}->{parent}->setWaitCursor($self->{options}->{lang}->{StatusSearch}.' ('.$_.')');
                 $plugin->load;
 

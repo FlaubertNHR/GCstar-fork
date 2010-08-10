@@ -1,4 +1,7 @@
 SVN
+    * New features
+        - CSV plugin now allows you to select which field to use to search for
+            internet results
 	* Default collections changes
 		- New default collections:
 			TV shows (series) collection model. Useful for tracking dvd collections
