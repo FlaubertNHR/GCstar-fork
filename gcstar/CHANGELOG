@@ -10,6 +10,8 @@ SVN
 		- TV shows (series):
 			Thetvdb
 			Themoviedb
+	* Bugs fixed
+	    - Unable to remove more than 9 items from a collection at a time
 
 -------------------------------------------------------------------
 

@@ -488,7 +488,8 @@ use strict;
         my $numbers = $self->{parent}->{itemsView}->getCurrentItems;
 
         my $nbRemoved = 0;
-        foreach my $number(sort @$numbers)
+        # Numerically sort list
+        foreach my $number(sort {$a <=> $b} @$numbers)
         {
             # We need to adjust it because we already removed other ones.
             my $actualNumber = $number - $nbRemoved;
