@@ -524,6 +524,46 @@ sub DateTimeFormatStrToTime
     return $str;
 }
 
+# Our custom natural sort function
+sub gccmp
+{
+    use locale;
+    my ($string1, $string2) = @_;
+    
+    my $test1 = $string1;
+    my $test2 = $string2;
+    
+    # Split strings into arrays by seperating strings from numbers
+    $test1 =~ s/(\d+)/\|$+\|/g;
+    $test2 =~ s/(\d+)/\|$+\|/g;
+    my @test = split(/\|/,$test1);
+    my @test2 = split(/\|/,$test2);
+
+    # Compare each element in the strings
+    my $result = 0;
+    for (my $pass = 0; $pass < scalar @test; $pass++)
+    {
+        # Elements are the same, so keep searching
+        next if (@test[$pass] eq @test2[$pass]);
+        
+        # If both elements are numbers, do a numerical compare
+        if ((@test[$pass] =~ /\d+/)  && (@test2[$pass] =~ /\d+/))      
+        {
+            # Number test
+            $result = @test[$pass] <=> @test2[$pass];
+        }
+        else
+        {
+            # Test elements as strings
+            $result = lc(@test[$pass]) cmp lc(@test2[$pass]);
+        }
+        last; 
+    }
+    
+    return $result;
+}
+
+
 our $hasTimeConversion;
 BEGIN {
     $hasTimeConversion = 1;
@@ -547,15 +587,6 @@ BEGIN {
         }
     }
     
-    eval 'use Sort::Naturally';
-    if ($@)
-    {
-        *gccmp = sub {return shift cmp shift;};
-    }
-    else
-    {
-        *gccmp = \&Sort::Naturally::ncmp;
-    }
 }
 
 
