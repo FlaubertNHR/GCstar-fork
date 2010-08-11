@@ -6,6 +6,7 @@ SVN
 		- New default collections:
 			TV shows (series) collection model. Useful for tracking dvd collections
 			of tv shows.
+			Computer Software collection, written by Qoolman
 		- Video games collection:
 			New fields: Region, Serial Number.			
 	* New plugins to fetch information from websites
