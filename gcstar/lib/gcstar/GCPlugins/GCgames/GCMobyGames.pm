@@ -221,7 +221,12 @@ use GCPlugins::GCgames::GCgamesCommon;
                         #/^coreGameCover/ && ($self->{isBox} = 1, last);
                         /^coreGameRelease/ && ($self->{isEditor} = 1, last);
                     }
-
+                    
+                    if ($attr->{class} =~ m/scoreBoxBig/)
+                    {
+                        $self->{isRating} = 1;
+                    }
+                    
                     if ($self->{curInfo}->{genre})
                     {
                         $self->{isGenre} = 0;
@@ -418,6 +423,11 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
 
                 $self->{is} = '';
+            }
+            elsif ($self->{isRating})
+            {
+                $self->{curInfo}->{ratingpress} = int($origtext/10+0.5);
+                $self->{isRating} = 0;
             }
             elsif ($self->{isDescription})
             {
