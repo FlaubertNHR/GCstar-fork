@@ -408,14 +408,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
                 elsif ($self->{is} eq 'genre')
                 {
-                    if ($self->{curInfo}->{genre})
-                    {
-                       $self->{curInfo}->{genre} .= ' / '.$origtext;
-                    }
-                    else
-                    {
-                       $self->{curInfo}->{genre} = $origtext;
-                    }
+                    push @{$self->{curInfo}->{genre}}, [ $origtext ];
                 }
                 else
                 {
