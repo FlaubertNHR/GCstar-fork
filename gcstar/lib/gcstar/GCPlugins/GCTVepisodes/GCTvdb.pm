@@ -45,7 +45,6 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
         if ($self->{pass} eq 1)
         {
             # Searching on series name
-            $self->{userIsSearching} = 1;
             $xml = $xs->XMLin(
                 $page, 
                 ForceArray => ['Series'],
@@ -100,7 +99,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                     $self->{itemsList}[$self->{itemIdx}]->{url}  = "http://www.thetvdb.com/?tab=episode&seriesid=".$episode->{seriesid}."&seasonid=".$episode->{seasonid}."&id=".$episode->{id}."&lid=".$self->siteLanguageCode();                                                               
                 }
             }
-            elsif (!$self->{userIsSearching})
+            elsif ($self->{pass} != 2)
             {
                 # Process a given url
                 $xml = $xs->XMLin(
@@ -134,18 +133,34 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                     if (!ref($xml->{Episode}[0]->{Writer}));
                 $self->{curInfo}->{writer} =~ s/^\|//;
                 $self->{curInfo}->{writer} =~ s/\|$//;
-                $self->{curInfo}->{actors} = $seriesxml->{Series}[0]->{Actors};
-                $self->{curInfo}->{actors} =~ s/^\|//;
-                $self->{curInfo}->{actors} =~ s/\|$//;
-                $self->{curInfo}->{genre} =  $seriesxml->{Series}[0]->{Genre};
-                $self->{curInfo}->{genre} =~ s/^\|//;
-                $self->{curInfo}->{genre} =~ s/\|$//;
+                
+                if (!ref($seriesxml->{Series}[0]->{Actors}))
+                {
+                    my $actorString = $seriesxml->{Series}[0]->{Actors};
+                    $actorString =~ s/^\|//;
+                    $actorString =~ s/\|$//;
+                    for my $actor (split(/\|/, $actorString))
+                    {
+                        push @{$self->{curInfo}->{actors}}, [$actor];
+                    }                   
+                }
+                
+                if (!ref($seriesxml->{Series}[0]->{Genre}))
+                {
+                    my $genreString = $seriesxml->{Series}[0]->{Genre};
+                    $genreString =~ s/^\|//;
+                    $genreString =~ s/\|$//;
+                    for my $genre (split(/\|/, $genreString))
+                    {
+                        push @{$self->{curInfo}->{genre}}, [$genre];
+                    }
+                }    
+                
                 $self->{curInfo}->{time} =  $seriesxml->{Series}[0]->{Runtime};
                 $self->{curInfo}->{image} = "http://thetvdb.com/banners/".$xml->{Episode}[0]->{filename}
                         if (!ref($xml->{Episode}[0]->{filename}));
                 $self->{curInfo}->{synopsis} = $xml->{Episode}[0]->{Overview}
                     if (!ref($xml->{Episode}[0]->{Overview}));
-                $self->{curInfo}->{webPage} = $self->{itemsList}[$self->{wantedIdx}]->{webpage};
                 $self->{curInfo}->{webPage}  = "http://www.thetvdb.com/?tab=episode&seriesid=".$xml->{Episode}[0]->{seriesid}."&seasonid=".$xml->{Episode}[0]->{seasonid}."&id=".$xml->{Episode}[0]->{id}."&lid=".$self->siteLanguageCode();       
             }
             else
@@ -161,16 +176,26 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 $self->{curInfo}->{writer} = $self->{itemsList}[$self->{wantedIdx}]->{writer};
                 $self->{curInfo}->{writer} =~ s/^\|//;
                 $self->{curInfo}->{writer} =~ s/\|$//;
-                $self->{curInfo}->{actors} = $self->{itemsList}[$self->{wantedIdx}]->{actors};
-                $self->{curInfo}->{actors} =~ s/^\|//;
-                $self->{curInfo}->{actors} =~ s/\|$//;
-                $self->{curInfo}->{genre} = $self->{itemsList}[$self->{wantedIdx}]->{genre};
-                $self->{curInfo}->{genre} =~ s/^\|//;
-                $self->{curInfo}->{genre} =~ s/\|$//;
+                
+                my $actorString = $self->{itemsList}[$self->{wantedIdx}]->{actors};
+                $actorString =~ s/^\|//;
+                $actorString =~ s/\|$//;
+                for my $actor (split(/\|/, $actorString))
+                {
+                    push @{$self->{curInfo}->{actors}}, [$actor];
+                }                
+                
+                my $genreString = $self->{itemsList}[$self->{wantedIdx}]->{genre};
+                $genreString =~ s/^\|//;
+                $genreString =~ s/\|$//;
+                for my $genre (split(/\|/, $genreString))
+                {
+                    push @{$self->{curInfo}->{genre}}, [$genre];
+                }                
                 $self->{curInfo}->{time} = $self->{itemsList}[$self->{wantedIdx}]->{runtime};
                 $self->{curInfo}->{image} = $self->{itemsList}[$self->{wantedIdx}]->{image};
                 $self->{curInfo}->{synopsis} = $self->{itemsList}[$self->{wantedIdx}]->{overview};
-                $self->{curInfo}->{webPage} = $self->{itemsList}[$self->{wantedIdx}]->{webpage};
+                $self->{curInfo}->{webPage} = $self->{itemsList}[$self->{wantedIdx}]->{url};
             }
             
         }
@@ -185,7 +210,6 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
 
         $self->{curName} = undef;
         $self->{curUrl} = undef;
-        $self->{userIsSearching} = undef;
 
         return $self;
     }
