@@ -355,6 +355,12 @@ my $timeOutBetweenEnhancements = 50;
         # Load in the original source image
         my $origPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($srcImage);
         
+        # Make sure destination directory exists
+        if ( ! -e $self->{imagesDir})
+        {
+            mkdir($self->{imagesDir});
+        }
+
         # Get original picture format
         my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info($srcImage);
 
@@ -471,8 +477,9 @@ my $timeOutBetweenEnhancements = 50;
             # Does cached image file exist? 
             if (!(-e $cacheFilename))
             {
-                # Need to generate the cached images
-                $self->createImageCache($displayedImage, $self->{style}->{useOverlays});
+                # Need to generate the cached images, if original picture exists
+                $self->createImageCache($displayedImage, $self->{style}->{useOverlays})
+                    if (-e $displayedImage);
             }
             
             # Grab cached image
@@ -492,7 +499,8 @@ my $timeOutBetweenEnhancements = 50;
             if (!(-e $cacheFilename))
             {
                 # Need to generate the cached images
-                $self->createImageCache($self->{parent}->{defaultImage}, $self->{style}->{useOverlays});
+                $self->createImageCache($self->{parent}->{defaultImage}, $self->{style}->{useOverlays})
+                    if (-e $self->{parent}->{defaultImage});
             }            
             $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($cacheFilename);
         }
