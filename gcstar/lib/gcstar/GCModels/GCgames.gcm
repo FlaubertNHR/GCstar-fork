@@ -268,6 +268,19 @@ name="GCgames">
 				init=""
 				group="tips"
 				imported="true"/>
+		<field value="region"
+				type="history text"
+				label="Region"
+				init=""
+				group="details"
+				imported="true"/>
+		<field value="serialnumber"
+				type="short text"
+				label="SerialNumber"
+				init=""
+				group="details"
+				imported="true"/>	
+			
 	</fields>
 
 	
@@ -287,7 +300,7 @@ name="GCgames">
 	<panels>
 		<panel name="form" label="PanelForm" editable="true">
 			<item type="line">
-				<item type="value" for="ean" width="7" tip="" nomargin="true" />
+				<item type="value" for="ean" width="10" tip="" nomargin="true" />
 				<item type="value" for="name" expand="true" nomargin="true" />
 				<item type="special" for="searchButton" nomargin="true" />
 				<item type="special" for="refreshButton" nomargin="true" />
@@ -298,7 +311,6 @@ name="GCgames">
 						<item type="box">
 							<item type="value" for="boxpic" width="200" height="200"/>
 						</item>
-						<item type="box" width="6"/>
 						<item type="table" title="Information" rows="6" cols="5">
 							<item type="label" for="platform" row="0" col="0"/>
 							<item type="value" for="platform" row="0" col="1"/>
@@ -322,24 +334,33 @@ name="GCgames">
 				</item>
 				<item type="tab" value="details" title="Details">
 					<item type="table" rows="7" cols="5">
-						<item type="value" for="case" row="0" col="0" colspan="1"/>
-						<item type="value" for="manual" row="0" col="1" colspan="1"/>
-						<item type="value" for="exclusive" row="0" col="2" colspan="1"/>
-						<item type="label" for="executable" row="1" col="0"/>
-						<item type="value" for="executable" row="1" col="1" colspan="3"/>
-						<item type="label" for="added" row="2" col="0"/>
-						<item type="value" for="added" row="2" col="1"/>
-						<item type="label" for="rating" row="3" col="0"/>
-						<item type="value" for="rating" row="3" col="1"/>
-						<item type="label" for="ratingpress" row="3" col="2"/>
-						<item type="value" for="ratingpress" row="3" col="3" colspan="2"/>
-						<item type="label" for="completion" row="4" col="0"/>
-						<item type="value" for="completion" row="4" col="1"/>
-						<item type="label" for="location" row="5" col="0"/>
-						<item type="value" for="location" row="5" col="1"/>
-						<item type="label" for="installationsize" row="5" col="2"/>
-						<item type="value" for="installationsize" row="5" col="3"/>
-						<item type="value" for="installationsizeunit" row="5" col="4"/>
+						<item type="line" row="0" col="0" colspan="3">
+						    <item type="value" for="case" />
+						    <item type="value" for="manual" />
+						    <item type="value" for="exclusive" />
+					    </item>
+						<item type="label" for="rating" row="1" col="0"/>
+						<item type="value" for="rating" row="1" col="1"/>
+						<item type="label" for="ratingpress" row="1" col="2"/>
+						<item type="value" for="ratingpress" row="1" col="3" colspan="2"/>		
+						<item type="label" for="completion" row="2" col="0"/>
+						<item type="value" for="completion" row="2" col="1"/>
+						<item type="label" for="added" row="2" col="2"/>
+						<item type="value" for="added" row="2" col="3" colspan="2"/>			
+						<item type="label" for="serialnumber" row="3" col="0"/>
+						<item type="value" for="serialnumber" row="3" col="1"/>
+						<item type="label" for="region" row="3" col="2"/>
+						<item type="value" for="region" row="3" col="3" colspan="2" />					
+						<item type="label" for="location" row="4" col="0"/>
+						<item type="value" for="location" row="4" col="1"/>
+						<item type="label" for="installationsize" row="4" col="2"/>
+						<item type="value" for="installationsize" row="4" col="3"/>
+						<item type="value" for="installationsizeunit" row="4" col="4"/>
+						<item type="label" for="executable" row="5" col="0"/>
+						<item type="line" row="5" col="1" colspan="4">						
+    						<item type="value" for="executable" nomargin="true" expand="true"/>						
+    					    <item type="launcher" for="executable" nomargin="true"/>
+					    </item>
 						<item type="expander" title="Resolutions" collapsed="%resolutions%" row="6" col="0" colspan="5">
 							<item type="value" for="resolutions"/>
 						</item>

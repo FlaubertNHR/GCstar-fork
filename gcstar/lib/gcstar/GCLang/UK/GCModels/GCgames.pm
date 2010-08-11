@@ -66,6 +66,8 @@
         Exclusive => 'Exclusive',
         Resolutions => 'Display resolutions',
         InstallationSize => 'Size',
+        Region => 'Region',
+        SerialNumber => 'Serial Number',        
 
         General => 'Загальна',
         Details => 'Подробиці',

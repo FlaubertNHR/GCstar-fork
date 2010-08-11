@@ -64,6 +64,8 @@
         Unlockables => '可被解鎖的隱藏項目',
         Unlockable => '項目',
         Howto => '作法',
+        Region => 'Region',
+        SerialNumber => 'Serial Number',        
 
         General => '一般',
         Details => '遊戲細節',
