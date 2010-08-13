@@ -32,7 +32,7 @@
     our %lang = (
         'Where' => 'Wo soll gesucht werden',
         'Default' => 'Vorgabeverzeichnis von Alexandria',
-        'Specified' => 'Verzeichnis wie untern angegeben',
+        'Specified' => 'Verzeichnis wie unten angegeben',
      );
 }
 

@@ -52,7 +52,7 @@
         Pages => 'Seiten',
         Read => 'Gelesen',
         Acquisition => 'Anschaffungsdatum',
-        Edition => 'Edition',
+        Edition => 'Auflage',
         Format => 'Format',
         Comments => 'Kommentare',
         Url => 'Webseite',

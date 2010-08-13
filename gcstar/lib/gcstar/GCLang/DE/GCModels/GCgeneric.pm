@@ -31,11 +31,11 @@
 
     our %lang = (
     
-        Items => {0 => 'Item',
-                  1 => 'Item',
-                  X => 'Items'
+        Items => {0 => 'Eintrag',
+                  1 => 'Eintrag',
+                  X => 'Einträge'
                   },
-        NewItem => 'New item',
+        NewItem => 'Neuer Eintrag',
      );
 }
 

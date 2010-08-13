@@ -30,8 +30,8 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => 'External disk',
-        'ZipAll' => 'Put everything in a zipped file (.gcz)',
+        'Name' => 'externes Medium',
+        'ZipAll' => 'alles in eine Zip-Datei packen (.gcz)',
      );
 }
 

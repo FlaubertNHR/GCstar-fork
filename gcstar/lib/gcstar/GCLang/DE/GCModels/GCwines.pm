@@ -23,7 +23,7 @@
         Vintage => 'Jahrgang',
         Vineyard => 'Weingut',
         Type => 'Art',
-        Grapes => 'Trauben',
+        Grapes => 'Rebsorte',
         Soil => 'Erde',
         Producer => 'Abfüller',
         Country => 'Land',
@@ -42,7 +42,7 @@
         BottleLabel => 'Etikett',
         Website => 'Website',
 
-        Tasted => 'Verkostet',
+        Tasted => 'verkostet',
         Comments => 'Kommentar',
         Serving => 'Portion',
         TastingField => 'Bemerkungen',

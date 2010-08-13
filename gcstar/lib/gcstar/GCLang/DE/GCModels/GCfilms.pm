@@ -54,7 +54,7 @@
         Role => 'Rolle',
         Comment => 'Kommentar',
         Synopsis => 'Beschreibung',
-        Seen => 'Gesehen',
+        Seen => 'gesehen',
         Number => '# der Medien',
         Format => 'Format',
         Region => 'Region',
@@ -63,7 +63,7 @@
         Audio => 'Audio',
         Video => 'Videoformat',
         Trailer => 'Videodatei',
-        Serie => 'Sammlung',
+        Serie => 'Serie',
         Rank => 'Teil/Folge',
         Subtitles => 'Untertitel',
 
