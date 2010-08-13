@@ -35,7 +35,7 @@
         'Separator' => 'Feldtrenner',
         'Plugin' => 'Zu verwendende Seite',
         'UseFirst' => 'Bei mehreren Ergebnissen erstes verwenden',
-        'SearchField' => 'Search for items using',
+        'SearchField' => 'verwende dieses Feld für die Suche',
      );
 }
 

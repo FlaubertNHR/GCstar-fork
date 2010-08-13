@@ -65,17 +65,17 @@
         Unlockable => 'Ziel',
         Howto => 'Lösungsweg',
         Exclusive => 'Exclusive',
-        Resolutions => 'Display resolutions',
-        InstallationSize => 'Size',
+        Resolutions => 'Bildschirmauflösungen',
+        InstallationSize => 'Größe',
         Region => 'Region',
-        SerialNumber => 'Serial Number',        
+        SerialNumber => 'Seriennummer',
 
         General => 'Allgemein',
         Details => 'Details',
         Tips => 'Tipps',
         Information => 'Information',
 
-        FilterRatingSelect => 'Bewertung _mindestens ...',
+        FilterRatingSelect => 'Bewertung _mindestens...',
      );
 }
 
