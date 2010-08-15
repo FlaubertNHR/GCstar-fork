@@ -103,41 +103,48 @@ BEGIN {
     {
         my ($self, %options) = @_;
         my $graph;
+        
+        # Plot the graph twice as large as desired, so we can resample it down later, and eliminate
+        # the jagged lines caused by GD::Graph's lack of anti-aliasing
+        my $scaledWidth = $options{width} * 2;
+        my $scaledHeight = $options{height} * 2;   
+        my $scaledFontSize = $options{fontSize} * 2;
+        
         if ($options{type} eq 'bars')
         {
-            $graph = GD::Graph::bars->new($options{width}, $options{height});
+            $graph = GD::Graph::bars->new($scaledWidth, $scaledHeight);
             $graph->set(
                 x_labels_vertical => 1,
             );
-            $graph->set_x_label_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_y_label_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_x_axis_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_y_axis_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_legend_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_values_font('LiberationSans-Regular.ttf', $options{fontSize});
+            $graph->set_x_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_y_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_x_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_y_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_legend_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_values_font('LiberationSans-Regular.ttf', $scaledFontSize);
         }
         elsif ($options{type} eq 'area')
         {
-            $graph = GD::Graph::area->new($options{width}, $options{height});
+            $graph = GD::Graph::area->new($scaledWidth, $scaledHeight);
             $graph->set(
                 x_labels_vertical => 1,
             );
-            $graph->set_x_label_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_y_label_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_x_axis_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_y_axis_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_legend_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_values_font('LiberationSans-Regular.ttf', $options{fontSize});
+            $graph->set_x_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_y_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_x_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_y_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_legend_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_values_font('LiberationSans-Regular.ttf', $scaledFontSize);
         }
         elsif ($options{type} eq 'history')
         {
-            $graph = GD::Graph::area->new($options{width}, $options{height});
-            $graph->set_x_label_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_y_label_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_x_axis_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_y_axis_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_legend_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_values_font('LiberationSans-Regular.ttf', $options{fontSize});
+            $graph = GD::Graph::area->new($scaledWidth, $scaledHeight);
+            $graph->set_x_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_y_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_x_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_y_axis_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_legend_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_values_font('LiberationSans-Regular.ttf', $scaledFontSize);
             
             # Modify data to accumulate
             if ($options{accumulate})
@@ -220,12 +227,12 @@ BEGIN {
         }
         else
         {
-            $graph = GD::Graph::pie->new($options{width}, $options{height});
-            $graph->set_value_font('LiberationSans-Regular.ttf', $options{fontSize});
-            $graph->set_label_font('LiberationSans-Regular.ttf', $options{fontSize});
+            $graph = GD::Graph::pie->new($scaledWidth, $scaledHeight);
+            $graph->set_value_font('LiberationSans-Regular.ttf', $scaledFontSize);
+            $graph->set_label_font('LiberationSans-Regular.ttf', $scaledFontSize);
             $graph->set('3d' => ($options{type} eq '3dpie'));
         }
-        $graph->set_title_font('LiberationSans-Regular.ttf', $options{fontSize});
+        $graph->set_title_font('LiberationSans-Regular.ttf', $scaledFontSize);
         $graph->set(
             title       => $options{title},
             show_values => $options{showValues},
@@ -241,8 +248,12 @@ BEGIN {
         );
       
         my $gd = $graph->plot($self->{data});
+        
+        # Now, resample the graph down to the desired size, effectively anti-aliasing the sharp edges
+        my $aaImage = GD::Image->new($options{width},  $options{height}, 1);
+        $aaImage->copyResampled($gd, 0, 0, 0, 0, $options{width}, $options{height}, $scaledWidth, $scaledHeight);
 
-	return $gd->png;
+	return $aaImage->png;
     }
 }
 
