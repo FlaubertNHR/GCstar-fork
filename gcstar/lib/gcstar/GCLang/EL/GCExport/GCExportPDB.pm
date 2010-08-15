@@ -4,7 +4,7 @@
     use utf8;
 ###################################################
 #
-#  Copyright 2005-2010 Christian Jodar
+#  Copyright 2005-2009 Tian
 #
 #  This file is part of GCstar.
 #
@@ -31,7 +31,7 @@
 
     our %lang = (
         'Name' => 'Palm PDB',
-        'DatabaseName' => 'Database name',
+        'DatabaseName' => 'Όνομα βάσης δεδομένων',
      );
 }
 
