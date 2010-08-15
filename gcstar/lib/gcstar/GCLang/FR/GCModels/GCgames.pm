@@ -77,8 +77,8 @@
         Exclusive => 'Exclusivité',
         Resolutions => 'Résolutions',
         InstallationSize => 'Taille',
-        Region => 'Region',
-        SerialNumber => 'Serial Number',        
+        Region => 'Région',
+        SerialNumber => 'Numéro de série',        
 
         General => 'Général',
         Details => 'Détails',

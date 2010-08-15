@@ -35,7 +35,7 @@
         'Separator' => 'Séparateur',
         'Plugin' => 'Site à utiliser',
         'UseFirst' => 'Choisir le 1er si plusieurs résultats',
-        'SearchField' => 'Search for items using',
+        'SearchField' => 'Chercher en utilisant',
      );
 }
 
