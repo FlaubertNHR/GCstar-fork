@@ -58,7 +58,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     {
                         $self->{itemIdx}++;
                         my $url =
-"http://api.themoviedb.org/2.1/Movie.getInfo/en/xml/9fc8c3894a459cac8c75e3284b712dfc/"
+"http://api.themoviedb.org/2.1/Movie.getInfo/".$self->siteLanguage()."/xml/9fc8c3894a459cac8c75e3284b712dfc/"
                           . $movie;
       # If the release date is missing, it will be returned as an array, so only save the release if
       # it's not an array
@@ -245,7 +245,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 my $id = substr(reverse($url), 0, $found);
                 $url =
-"http://api.themoviedb.org/2.1/Movie.getInfo/en/xml/9fc8c3894a459cac8c75e3284b712dfc/"
+"http://api.themoviedb.org/2.1/Movie.getInfo/".$self->siteLanguage()."/xml/9fc8c3894a459cac8c75e3284b712dfc/"
                   . reverse($id);
             }
         }
@@ -268,7 +268,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
         return
-"http://api.themoviedb.org/2.1/Movie.search/en/xml/9fc8c3894a459cac8c75e3284b712dfc/$word";
+"http://api.themoviedb.org/2.1/Movie.search/".$self->siteLanguage()."/xml/9fc8c3894a459cac8c75e3284b712dfc/$word";
     }
 
     sub changeUrl
@@ -276,6 +276,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $url) = @_;
         # Make sure the url is for the api, not the main movie page
         return $self->getItemUrl($url);
+    }
+    
+    sub siteLanguage
+    {
+        my $self = shift;
+        
+        return 'en';
     }
 
     sub getName
