@@ -340,7 +340,7 @@ name="GCsoftware">
 						<item type="value" for="comments" row="3" col="0" colspan="2" expand="true"/>
 					</item>
 				</item>
-				<item type="tab" value="registaration" title="RegistrationInfo">
+				<item type="tab" value="registration" title="RegistrationInfo">
 					<item type="box" nomargin="true">
 						<item type="label" for="regInfo"/>
 						<item type="value" for="regInfo" expand="true"/>						
