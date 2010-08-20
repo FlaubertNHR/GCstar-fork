@@ -18,6 +18,7 @@ SVN
 	    - Unable to remove more than 9 items from a collection at a time
 	    - Crash when trying to create a cached image from a missing picture, or when
 	        image does not exist
+        - Some characters were incorrectly encoded in read only views
 
 -------------------------------------------------------------------
 

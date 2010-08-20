@@ -1057,7 +1057,7 @@ use strict;
                 {
                     $self->{$name}->setMarkup("<span ".
                                               $self->{styles}->{$self->{style}->{$name}}->{style}.
-                                              ">".$self->{$name}->cleanMarkup($text).'</span>');
+                                              ">".$self->{$name}->cleanMarkup($text, 1).'</span>');
                 }
                 else
                 {

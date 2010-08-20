@@ -166,9 +166,20 @@ sub createWidget
 
     sub cleanMarkup
     {
-        my ($self, $text) = @_;
+        my ($self, $text, $encodeSubset) = @_;
         $text =~ s|<br ?/?>|\n|g;
-        return GCUtils::encodeEntities($text);
+        if ($encodeSubset)
+        {
+            # Encode only the characters set_markup has issues with
+            $text =~ s|&|&amp;|g;                   
+            $text =~ s|<|&lt;|g;       
+            $text =~ s|>|&gt;|g;       
+        }
+        else
+        {
+            $text = GCUtils::encodeEntities($text)
+        }
+        return $text;
     }
 
     sub selectAll
