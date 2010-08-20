@@ -2058,6 +2058,7 @@ my $timeOutBetweenEnhancements = 50;
         my $fixedTitle = $title;
         $fixedTitle =~ s/&/&amp;/;
         $fixedTitle =~ s/</&lt;/;
+        $fixedTitle =~ s/>/&gt;/;        
         
         if ($self->{style}->{withImage})
         {
