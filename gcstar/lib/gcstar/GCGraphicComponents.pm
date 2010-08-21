@@ -3389,7 +3389,7 @@ BEGIN {
                 my $label = new GCColorLabel($self->{style}->{bgColor});
                 $label->set_padding($GCUtils::halfMargin,$GCUtils::halfMargin);
                 #my $label = new GCColorLongLabel($self->{style}->{bgColor}, '2em');
-                $label->setMarkup('<span '.$self->{style}->{style}.'>'.$col.'</span>');
+                $label->setMarkup('<span '.$self->{style}->{style}.'>'.$self->cleanMarkup($col, 1).'</span>');
                 $self->attach($label, $j, $j + 1, $i, $i + 1, ['expand', 'fill'], 'fill', 0, 0);
                 push @{$self->{labels}}, $label;
                 $j++;

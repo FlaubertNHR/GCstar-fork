@@ -1071,7 +1071,6 @@ use strict;
             
                 if ($self->{$name}->acceptMarkup)
                 {
-
                     $self->{$name}->setMarkup("<span ".
                                               $self->{styles}->{$self->{style}->{$name}}->{style}.
                                               ">".$self->{$name}->cleanMarkup($text, 1).'</span>');
