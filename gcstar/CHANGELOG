@@ -19,6 +19,8 @@ SVN
 	    - Crash when trying to create a cached image from a missing picture, or when
 	        image does not exist
         - Some characters were incorrectly encoded in read only views
+        - Add option in collection read only views for fields to "collapse" and hide
+            when they have no content
 
 -------------------------------------------------------------------
 

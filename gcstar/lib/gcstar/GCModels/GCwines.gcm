@@ -343,7 +343,7 @@ name="GCwines">
 			</item>
 			<item type="expander" title="PanelTags">
 				<item expand="true" for="tags" type="value" />
-				<item type="value" for="favourite" values="favouriteYesno" />
+				<item type="value" for="favourite" values="favouriteYesno" collapse="true"/>
 			</item>
 		</panel>
 	</panels>

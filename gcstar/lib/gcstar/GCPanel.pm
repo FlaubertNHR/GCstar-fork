@@ -705,6 +705,11 @@ use strict;
                 $widget->set_border_width($_->{border});
             }
             
+            if (exists $_->{collapse})
+            {
+                $widget->{collapse} = $_->{collapse};            
+            }
+            
             if ($isContainer)
             {
                 $self->createLayout($_, $box, $widget, $noTab);
@@ -1053,8 +1058,20 @@ use strict;
                 if ($self->{displayedValues}->{$name});
             if ($self->{$name})
             {
+                # Hide collapsible fields if the field is empty
+                if (($text !~ m/\S+/) && ($self->{$name}->{collapse}))
+                {
+                    $self->{$name}->hide;
+                }
+                else
+                {
+                    # Otherwise, make sure the field is shown
+                    $self->{$name}->show;                    
+                }
+            
                 if ($self->{$name}->acceptMarkup)
                 {
+
                     $self->{$name}->setMarkup("<span ".
                                               $self->{styles}->{$self->{style}->{$name}}->{style}.
                                               ">".$self->{$name}->cleanMarkup($text, 1).'</span>');
