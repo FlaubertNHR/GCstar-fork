@@ -534,8 +534,13 @@ sub gccmp
     my $test2 = $string2;
     
     # Split strings into arrays by seperating strings from numbers
-    $test1 =~ s/(\d+)/\|$+\|/g;
-    $test2 =~ s/(\d+)/\|$+\|/g;
+    my $nb1 = ($test1 =~ s/(\d+)/\|$+\|/g);
+    my $nb2 = ($test2 =~ s/(\d+)/\|$+\|/g);
+    
+    # If there are no numbers in the test strings, just directly compare
+    return $test1 cmp $test2
+        if ($nb1 == 0) || ($nb2 == 0);
+    
     my @test = split(/\|/,$test1);
     my @test2 = split(/\|/,$test2);
 
