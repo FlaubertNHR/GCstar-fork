@@ -1,12 +1,13 @@
-SVN
-    * New features
-        - CSV plugin now allows you to select which field to use to search for
-            internet results
-        - Graphs generated from statistics are smoothed, to eliminate sharp lines
+1.6.1
+
+	* New features
+		- CSV plugin now allows you to select which field to use to search for
+		  internet results
+		- Graphs generated from statistics are smoothed, to eliminate sharp lines
 	* Default collections changes
 		- New default collections:
-			TV shows (series) collection model. Useful for tracking dvd collections
-			of tv shows.
+			TV shows (series) collection model. Useful for tracking dvd
+			collections of tv shows.
 			Computer Software collection, written by Qoolman
 		- Video games collection:
 			New fields: Region, Serial Number.			
@@ -15,25 +16,17 @@ SVN
 			Thetvdb
 			Themoviedb
 	* Bugs fixed
-	    - Unable to remove more than 9 items from a collection at a time
-	    - Crash when trying to create a cached image from a missing picture, or when
-	        image does not exist
-        - Some characters were incorrectly encoded in read only views
-        - Add option in collection read only views for fields to "collapse" and hide
-            when they have no content
-
--------------------------------------------------------------------
-
-1.6.1
-
-	* Bugs fixed
+		- Unable to remove more than 9 items from a collection at a time
+		- Crash when trying to create a cached image from a missing picture, or when
+		  image does not exist
+		- Some characters were incorrectly encoded in read only views
+		- Add option in collection read only views for fields to "collapse" and hide
+		  when they have no content
 		- Fixed problem at startup when some items were hidden in the toolbar.
 		- The "View modules" menu was not working anymore.
 		- Add play toolbar button for tv episodes collections.
 		- Item window was not properly re-constructed after changing collections.
-		- Sort::Naturally is now an optional dependency. If not installed,
-		  sorting won't be done the "natural" way, but it won't prevent from
-		  using GCstar.
+		- Dependency on Sort::Naturally removed.
 		- Date::Calc module was not shown as an optional dependency while it is
 		  needed for statistics.
 

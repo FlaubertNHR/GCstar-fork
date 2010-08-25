@@ -1,3 +1,38 @@
+1.6.1
+
+	* Nouvelles fonctionnalités
+		- Le module d'importation CSV permet de choisir le champ à utiliser
+		  pour récupérer les informations sur Internet.
+		- Les graphiques générés pour les statistiques sont lissés.
+	* Changements dans les collections
+		- New default collections:
+			Séries TV. Pour par exemple gérer une collection de DVDs de séries.
+			Logiciels, créé par Qoolman
+		- Collections de jeux vidéos :
+			Nouveaux champs : Région, Numéro de série.			
+	* Nouveaux modules pour récupérer des informations depuis des sites web
+		- Séries TV :
+			Thetvdb
+			Themoviedb
+	* Corrections de problèmes
+		- Il était impossible de supprimer plus de 9 éléments d'une collection
+		  en une seule fois.
+		- Arrêt du logiciel lors de l'utilisation d'une image non existante en
+		  mode image.
+		- En mode lecture seule, certains caractères étaient mal affichés.
+		- Ajout d'une option dans les collections en mode lecture seule pour
+		  afficher ou masquer des champs lorsqu'ils sont vides.
+		- Problème corrigé au démarrage quand certains éléments n'étaient pas
+		  présents dans la barre d'outils.
+		- Le menu "Voir les modules" ne fonctionnait plus.
+		- Ajouter du bouton Lecture pour les collections d'épisodes de séries.
+		- Après un changement de collection, il y avait des problèmes lors de
+		  l'affichage d'un élément dans une fenêtre.
+		- La dépendence sur Sort::Naturally a été enlevée.
+		- Date::Calc n'était pas montré dans les dépendances alors qu'il est
+		  nécessaire pour les statistiques.
+-------------------------------------------------------------------
+
 1.6.0
 	* Nouvelles fonctionnalités
 		- Génération de statistiques :
