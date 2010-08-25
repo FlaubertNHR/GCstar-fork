@@ -549,18 +549,18 @@ sub gccmp
     for (my $pass = 0; $pass < scalar @test; $pass++)
     {
         # Elements are the same, so keep searching
-        next if (@test[$pass] eq @test2[$pass]);
+        next if ($test[$pass] eq $test2[$pass]);
         
         # If both elements are numbers, do a numerical compare
-        if ((@test[$pass] =~ /\d+/)  && (@test2[$pass] =~ /\d+/))      
+        if (($test[$pass] =~ /\d+/)  && ($test2[$pass] =~ /\d+/))      
         {
             # Number test
-            $result = @test[$pass] <=> @test2[$pass];
+            $result = $test[$pass] <=> $test2[$pass];
         }
         else
         {
             # Test elements as strings
-            $result = lc(@test[$pass]) cmp lc(@test2[$pass]);
+            $result = lc($test[$pass]) cmp lc($test2[$pass]);
         }
         last; 
     }
