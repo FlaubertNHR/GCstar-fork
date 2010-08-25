@@ -31,6 +31,7 @@
 		- La dépendence sur Sort::Naturally a été enlevée.
 		- Date::Calc n'était pas montré dans les dépendances alors qu'il est
 		  nécessaire pour les statistiques.
+		  
 -------------------------------------------------------------------
 
 1.6.0
