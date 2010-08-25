@@ -31,6 +31,7 @@ use strict;
 
     use GCExport;
     use GCImport;
+    use GCStats;
 
     sub addHistoryMenu
     {
