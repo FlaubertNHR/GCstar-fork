@@ -1,3 +1,7 @@
+SVN
+    * Bugs fixed
+        - Set focus to the title field automatically after adding an item    
+
 1.6.1
 
 	* New features

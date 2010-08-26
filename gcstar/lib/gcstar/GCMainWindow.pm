@@ -1280,6 +1280,10 @@ use Gtk2;
             $self->{items}->updateSelectedItemInfoFromPanel(1);
             $self->{itemsView}->showCurrent;
         }
+        
+        # Set focus to the title field
+        $self->{panel}->{ $self->{model}->{commonFields}->{title} }->grab_focus();
+        
         $self->{panel}->dataChanged;
     }
     
