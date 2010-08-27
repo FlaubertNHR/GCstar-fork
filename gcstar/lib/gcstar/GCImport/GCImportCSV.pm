@@ -157,7 +157,8 @@ use GCImport::GCImportBase;
         my $plugin;
         my $titleField;
         my $pluginEnabled;
-        $pluginEnabled = 1 if ($self->{options}->{plugin} ne $self->{options}->{lang}->{PluginDisabled});
+        $pluginEnabled = 1 if $self->{options}->{plugin}
+                          && ($self->{options}->{plugin} ne $self->{options}->{lang}->{PluginDisabled});
         if ($pluginEnabled)
         {
             $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$self->{options}->{plugin}};
