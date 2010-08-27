@@ -81,7 +81,7 @@ use GCImport::GCImportBase;
             $charsets .= $_.',';
         }
 
-        my $pluginsList = $self->{model}->{parent}->{ModelsDialog}->{factory}->{lang}->{PluginDisabled}.',';
+        my $pluginsList = $self->{model}->{parent}->{lang}->{PluginDisabled}.',';
         foreach (@{$self->{model}->getPluginsNames})
         {
             my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$_};
