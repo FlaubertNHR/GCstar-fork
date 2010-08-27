@@ -1204,6 +1204,7 @@ use Gtk2;
                 }
                 $self->{panel}->$field($info->{$field});
             }
+            $self->{panel}->selectTitle;
             my $title = $info->{$self->{model}->{commonFields}->{title}};
             my $imagePrefix = $self->{imagePrefix};
             foreach my $pic(@picFields)
@@ -1280,10 +1281,6 @@ use Gtk2;
             $self->{items}->updateSelectedItemInfoFromPanel(1);
             $self->{itemsView}->showCurrent;
         }
-        
-        # Set focus to the title field
-        $self->{panel}->{ $self->{model}->{commonFields}->{title} }->grab_focus();
-        
         $self->{panel}->dataChanged;
     }
     
