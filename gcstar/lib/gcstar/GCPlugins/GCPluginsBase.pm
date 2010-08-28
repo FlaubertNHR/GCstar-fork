@@ -374,6 +374,13 @@ use utf8;
         # Most plugins only need to search once, so default to one pass
         return 1;
     }
+    
+    # Returns undef if it doesn't support search using barcode scanner
+    sub getEanField
+    {
+        return undef;
+    }
+    
 }
 
 1;

@@ -1,4 +1,8 @@
 SVN
+	* Export/Import/Fetch/Extract changes
+		- New plugin for batch importing with a barcode scanner. It can be used
+		  with GCstar Scanner for Android or any barcode scanner acting like a
+		  keyboard.
     * Bugs fixed
         - Set focus to the title field automatically after adding an item    
 
