@@ -4,7 +4,10 @@ SVN
 		  with GCstar Scanner for Android or any barcode scanner acting like a
 		  keyboard.
     * Bugs fixed
-        - Set focus to the title field automatically after adding an item    
+        - Set focus to the title field automatically after adding an item  
+    * Plugin changes
+        - Amazon book plugins now use the Amazon Web Service, for more reliable
+          plugin operation
 
 1.6.1
 
