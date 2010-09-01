@@ -51,6 +51,10 @@ my $timeOutBetweenEnhancements = 50;
         $self->{coverField} = $parent->{model}->{commonFields}->{cover};
         $self->{titleField} = $parent->{model}->{commonFields}->{title};
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
+        # Sort field
+        $self->{sortField} = $self->{preferences}->secondarySort
+                                  || $self->{titleField};
+        
         $self->{selectedIndexes} = {};
         $self->{previousSelectedDisplayed} = 0;
         $self->{displayedToItemsArray} = {};
@@ -148,7 +152,7 @@ my $timeOutBetweenEnhancements = 50;
                 sub compare
                 {
                     return (
-                            GCUtils::gccmp ($a->{title}, $b->{title})
+                            GCUtils::gccmp ($a->{sortValue}, $b->{sortValue})
                            );
                 }
                 if ($self->{currentOrder} == 1)
@@ -818,9 +822,10 @@ my $timeOutBetweenEnhancements = 50;
     
     sub findPlace
     {
-        my ($self, $item, $title) = @_;
-        my $refTitle = $title || $item->{title};
-        $refTitle = uc($refTitle);
+        my ($self, $item, $sortvalue) = @_;
+        my $refSortValue = $sortvalue || $item->{sortValue};
+        $refSortValue = uc($refSortValue);
+
         # First search where it should be inserted
         my $place = 0;
         my $itemsIdx = 0;
@@ -828,12 +833,12 @@ my $timeOutBetweenEnhancements = 50;
         {
             foreach my $followingItem(@{$self->{itemsArray}})
             {
-                my $testTitle = uc($followingItem->{title});
-                my $cmp = ($testTitle gt $refTitle);
-                $itemsIdx++ if ! $cmp;
+                my $testSortValue = uc($followingItem->{sortValue});
+                my $cmp = GCUtils::gccmp ($testSortValue, $refSortValue);
+                $itemsIdx++ if ! ($cmp > 0);
                 
                 next if !$followingItem->{displayed};
-                last if $cmp;
+                last if ($cmp > 0);
                 $place++;
             }
         }
@@ -841,12 +846,11 @@ my $timeOutBetweenEnhancements = 50;
         {
             foreach my $followingItem(@{$self->{itemsArray}})
             {
-                my $cmp = (uc($followingItem->{title})
-                           lt
-                           $refTitle);
-                $itemsIdx++ if ! $cmp;
+                my $testSortValue = uc($followingItem->{sortValue});
+                my $cmp = GCUtils::gccmp ($refSortValue, $testSortValue);                           
+                $itemsIdx++ if ! ($cmp > 0);
                 next if !$followingItem->{displayed};
-                last if $cmp;
+                last if ($cmp > 0);
                 $place++;
             }
         }
@@ -857,11 +861,15 @@ my $timeOutBetweenEnhancements = 50;
     sub addItem
     {
         my ($self, $info, $immediate, $idx, $keepConversionTables) = @_;
+        
         my $item = {
                      idx => $idx,
                      title => $self->{parent}->transformTitle($info->{$self->{titleField}}),
                      picture => $info->{$self->{coverField}},
                      borrower => $info->{$self->{borrowerField}},
+                     sortValue => $self->{sortField} eq $self->{titleField}
+                                                                            ? $self->{parent}->transformTitle($info->{$self->{titleField}})
+                                                                            : $info->{$self->{sortField}},
                      favourite => $info->{favourite},
                      displayed => 1,
                    };
@@ -1465,14 +1473,16 @@ my $timeOutBetweenEnhancements = 50;
         $new->{$self->{borrowerField}} = 'none' if $new->{$self->{borrowerField}} eq '';
         my $previousDisplayed = $self->{idxToDisplayed}->{$idx};
         my $newDisplayed = $previousDisplayed;
-        if ($new->{$self->{titleField}} ne $previous->{$self->{titleField}})
+        if ($new->{$self->{sortField}} ne $previous->{$self->{sortField}})
         {
             # Adjust title
             my $newTitle = $self->{parent}->transformTitle($new->{$self->{titleField}});
+            my $newSort = $self->{sortField} eq $self->{titleField} ? $newTitle : $new->{$self->{sortField}};
+
             $self->{boxes}->[$previousDisplayed]->{info}->{title} = $newTitle;
             $self->{tooltips}->set_tip($self->{boxes}->[$previousDisplayed], $newTitle, '');
             my $newItemsArrayIdx;
-            ($newDisplayed, $newItemsArrayIdx) = $self->findPlace(undef, $newTitle);
+            ($newDisplayed, $newItemsArrayIdx) = $self->findPlace(undef, $newSort);
             # We adjust the index as we'll remove an item
             $newDisplayed-- if $newDisplayed > $previousDisplayed;
             if ($previousDisplayed != $newDisplayed)

@@ -1,4 +1,6 @@
 SVN
+	* New features
+		- Option added for sorting items while in image views
 	* Export/Import/Fetch/Extract changes
 		- New plugin for batch importing with a barcode scanner. It can be used
 		  with GCstar Scanner for Android or any barcode scanner acting like a
