@@ -5,6 +5,8 @@ SVN
 		- New plugin for batch importing with a barcode scanner. It can be used
 		  with GCstar Scanner for Android or any barcode scanner acting like a
 		  keyboard.
+	* Default collections changes
+		- Film collection: Country field is now a list box, allowing multiple countries
     * Bugs fixed
         - Set focus to the title field automatically after adding an item  
     * Plugin changes
