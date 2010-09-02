@@ -9,6 +9,7 @@ SVN
 		- Film collection: Country field is now a list box, allowing multiple countries
     * Bugs fixed
         - Set focus to the title field automatically after adding an item  
+        - Correctly handle foreign characters in external filenames under Windows
     * Plugin changes
         - Amazon book plugins now use the Amazon Web Service, for more reliable
           plugin operation
