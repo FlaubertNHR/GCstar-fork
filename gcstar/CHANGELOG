@@ -10,6 +10,7 @@ SVN
     * Bugs fixed
         - Set focus to the title field automatically after adding an item  
         - Correctly handle foreign characters in external filenames under Windows
+        - Correctly sort numeric fields used for grouping in image lists
     * Plugin changes
         - Amazon book plugins now use the Amazon Web Service, for more reliable
           plugin operation

@@ -2041,11 +2041,11 @@ my $timeOutBetweenEnhancements = 50;
         # We sort it
         if ($self->{currentOrder} == 0)
         {
-            @tmpList = reverse sort @tmpList;
+            @tmpList = reverse sort {GCUtils::gccmp($a, $b)} @tmpList;
         }
         else
         {
-            @tmpList = sort @tmpList;
+            @tmpList = sort {GCUtils::gccmp($a, $b)} @tmpList;
         }
         
         # And now we find back its position
@@ -2226,14 +2226,15 @@ my $timeOutBetweenEnhancements = 50;
             }
             # Now the internal lists are ordered, we need to order them
             my @tmpList = @{$self->{orderedLists}};
-            # We sort the list
+
+            # We sort the list, using gccmp to handle sorting of numeric values
             if ($self->{currentOrder} == 0)
             {
-                @tmpList = reverse sort @{$self->{orderedLists}};
+                @tmpList = reverse sort {GCUtils::gccmp($a, $b)} @{$self->{orderedLists}};
             }
             else
             {
-                @tmpList = sort @{$self->{orderedLists}};
+                @tmpList = sort {GCUtils::gccmp($a, $b)} @{$self->{orderedLists}};
             }
             
             # Clear the current view
