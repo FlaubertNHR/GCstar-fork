@@ -75,9 +75,13 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 {
                     if ($attr->{href} =~ m/javascript/)
                     {
-						# Multiple editions of the one issue, need to be
-						# handled differently
+                        # Multiple editions of the one issue, need to be
+                        # handled differently
                         $self->{isSpecialIssue} = 1;
+                    }
+                    elsif ($attr->{href} =~ m/storyarc.php/)
+                    {
+                        # Prevent story arcs from populating lists
                     }
                     elsif ($self->{isSpecialIssue} == 1)
                     {
@@ -198,38 +202,42 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
 
-        if (($self->{isAtResults}) && ($tagname eq "td"))
+        if ($self->{isResultsTable})
         {
-            $self->{isAtResults} = 0;
+            if ($tagname eq "table")
+            {
+                $self->{isResultsTable} = 0;
+            }
+            elsif ($tagname eq "tr")
+            {
+                $self->{resultsTableColumn} = 0;
+            }
         }
-        if (($self->{isResultsTable}) && ($tagname eq "table"))
-        {
-            $self->{isResultsTable} = 0;
-        }
-        if (($self->{isResultsTable}) && ($tagname eq "tr"))
-        {
-            $self->{resultsTableColumn} = 0;
-        }
+
         if ($tagname eq "tbody")
         {
             $self->{isSpecialIssue} = 0;
         }
-        if ($tagname eq "span")
+        elsif ($tagname eq "span")
         {
             $self->{insideHeadline}    = 0;
             $self->{insideSubHeadline} = 0;
             $self->{insideNumber}      = 0;
         }
-        if ($tagname eq "a")
+        elsif ($tagname eq "td")
         {
+            $self->{isAtResults}      = 0;
             $self->{nextisWriters}    = 0;
             $self->{nextisPencillers} = 0;
             $self->{nextisColorists}  = 0;
             $self->{insideWriters}    = 0;
             $self->{insidePencillers} = 0;
             $self->{insideColorists}  = 0;
-            $self->{insidePublisher}  = 0;
-            $self->{insideCoverDate}  = 0;
+        }
+        elsif ($tagname eq "a")
+        {
+            $self->{insidePublisher} = 0;
+            $self->{insideCoverDate} = 0;
         }
     }
 
@@ -308,6 +316,13 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{curInfo}->{volume} = $1;
                 $self->{insideNumber} = 0;
             }
+            elsif (($self->{insideHeadline}) && ($origtext =~ /-\s*Annual\s*(\d+)/))
+            {
+                # Annual volume where #XX isn't in <A HREF... tag
+                $self->{curInfo}->{volume} = $1;
+                $self->{curInfo}->{series} .= " Annual";
+                $self->{insideNumber} = 0;
+            }
             elsif (($self->{insideSubHeadline}) && ($origtext =~ /\"(.*)\"/))
             {
                 $self->{curInfo}->{title} = $1;
@@ -335,46 +350,57 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{nextisPencillers} = 0;
                 $self->{nextisColorists}  = 1;
             }
+            elsif (($origtext eq "Letterer(s):")
+                || ($origtext eq "Inker(s):")
+                || ($origtext eq "Editor(s):")
+                || ($origtext eq "Cover Artist(s):")
+                || ($origtext eq "Characters:")
+                || ($origtext eq "Groups:"))
+            {
+                $self->{nextisWriters}    = 0;
+                $self->{nextisPencillers} = 0;
+                $self->{nextisColorists}  = 0;
+            }
             elsif ($self->{insideWriters})
             {
-				if ($self->{curInfo}->{writer} eq "")
-				{
-					$self->{curInfo}->{writer} = $origtext;
-				}
-				elsif ((index $self->{curInfo}->{writer}, $origtext) == -1)
-				{
-					$self->{curInfo}->{writer} .= ", ";
-					$self->{curInfo}->{writer} .= $origtext;
-				}
-				
+                if ($self->{curInfo}->{writer} eq "")
+                {
+                    $self->{curInfo}->{writer} = $origtext;
+                }
+                elsif ((index $self->{curInfo}->{writer}, $origtext) == -1)
+                {
+                    $self->{curInfo}->{writer} .= ", ";
+                    $self->{curInfo}->{writer} .= $origtext;
+                }
+
                 $self->{insideWriters} = 0;
             }
             elsif ($self->{insidePencillers})
             {
-				if ($self->{curInfo}->{illustrator} eq "")
-				{
-					$self->{curInfo}->{illustrator} = $origtext;
-				}
-				elsif ((index $self->{curInfo}->{illustrator}, $origtext) == -1)
-				{
-					$self->{curInfo}->{illustrator} .= ", ";
-					$self->{curInfo}->{illustrator} .= $origtext;
-				}
-				
+                if ($self->{curInfo}->{illustrator} eq "")
+                {
+                    $self->{curInfo}->{illustrator} = $origtext;
+                }
+                elsif ((index $self->{curInfo}->{illustrator}, $origtext) == -1)
+                {
+                    $self->{curInfo}->{illustrator} .= ", ";
+                    $self->{curInfo}->{illustrator} .= $origtext;
+                }
+
                 $self->{insidePencillers} = 0;
             }
             elsif ($self->{insideColorists})
             {
-				if ($self->{curInfo}->{colourist} eq "")
-				{
-					$self->{curInfo}->{colourist} = $origtext;
-				}
-				elsif ((index $self->{curInfo}->{colourist}, $origtext) == -1)
-				{
-					$self->{curInfo}->{colourist} .= ", ";
-					$self->{curInfo}->{colourist} .= $origtext;
-				}
-				
+                if ($self->{curInfo}->{colourist} eq "")
+                {
+                    $self->{curInfo}->{colourist} = $origtext;
+                }
+                elsif ((index $self->{curInfo}->{colourist}, $origtext) == -1)
+                {
+                    $self->{curInfo}->{colourist} .= ", ";
+                    $self->{curInfo}->{colourist} .= $origtext;
+                }
+
                 $self->{insideColorists} = 0;
             }
             elsif ($origtext eq "Synopsis: ")
@@ -453,7 +479,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     {
         my ($self, $word) = @_;
 
-# Grab the home page first, or the pages fetched are blank (who knows why... must be something funky with the website)
+        $word =~ s/\+%28\d{4}%29$//;    # strip year from end of $word (title)
+
+        # Grab the home page first, or the pages fetched are blank
+        # (who knows why... must be something funky with the website)
         my $response = $ua->get('http://www.comicbookdb.com/');
 
         return
