@@ -1,3 +1,25 @@
+1.6.2
+
+	* Nouvelles fonctionnalités
+		- Nouvelle option pour trier les éléments en mode image
+	* Changements pour l'exportation, l'importation, la récupération Internet
+	  et l'extraction
+        - Les modules Amazon pour les livres utilisent le "Amazon Web Service"
+          pour les rendre plus fiables.
+		- Nouveau module pour importer en masse avec un lecteur de code-barres.
+		  Il peut être utilisé avec GCstar Scanner pour Android, ou n'importe
+		  quel lecteur qui se comporterait comme un clavier.
+	* Changements dans les collections
+		- Collections de films : Le pays est à présent une liste pour permettre
+		  d'indiquer plusieurs pays.
+    * Corrections de problèmes
+    	- Le focus est donné au titre lors de l'ajout d'un élément.
+		- Bonne gestion des caractères spéciaux dans les noms de fichiers
+		  sous Windows;
+		- Correction du tri par nombre lors du groupement en mode image.
+
+-------------------------------------------------------------------
+
 1.6.1
 
 	* Nouvelles fonctionnalités
