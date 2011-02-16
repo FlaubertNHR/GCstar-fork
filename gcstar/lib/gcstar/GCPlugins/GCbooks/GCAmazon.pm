@@ -189,7 +189,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 if ($genre ne 'ignore')
                 {               
                     # Add temporary list to item info
-                    push @{$self->{curInfo}->{genre}}, @genre_list;
+                    push @{$self->{curInfo}->{genre}}, [$_] foreach @genre_list;
                 }
             }   
             
