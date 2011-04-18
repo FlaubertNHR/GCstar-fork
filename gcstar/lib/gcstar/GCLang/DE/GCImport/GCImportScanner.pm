@@ -30,20 +30,20 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'Name' => 'Barcode scanner',
-        'Type' => 'Scanner type',
-        'Local' => 'Local (used as a keyboard)',
-        'Network' => 'Network (eg: GCstar Scanner for Android)',
-        'Port' => 'Port to listen on',
-        'Plugin' => 'Site to be used',
-        'UseFirst' => 'Select first one if many results',
-        'Waiting' => 'Waiting for barcode',
+        'Name' => 'Barcodescanner',
+        'Type' => 'Art des Scanners',
+        'Local' => 'Lokal (Tastaturersatz)',
+        'Network' => 'Netzwerk (z.B.: GCstar Scanner for Android)',
+        'Port' => 'zu nutzender Port',
+        'Plugin' => 'zu nutzende Website',
+        'UseFirst' => 'Verwende erstes von mehreren Ergebnissen',
+        'Waiting' => 'Warte auf Barcode',
         'EAN' => 'Barcode',
-        'ScanPrompt' => 'Scan an item or press on Done',
-        'ScanOtherPrompt' => 'Scan another item or press on Done',
-        'Previous' => '"%s" will be added.',
-        'NothingFound' => 'Nothing was found for "%s". An empty item will be added.',
-        'Terminate' => 'Done',
+        'ScanPrompt' => 'Element scannen oder Vorgang beenden',
+        'ScanOtherPrompt' => 'Ein anderes Element scannen oder Vorgang beenden',
+        'Previous' => '"%s" wird hinzugefügt.',
+        'NothingFound' => 'Für "%s" wurde nichts gefunden. Ein leeres Element wird hinzugefügt.',
+        'Terminate' => 'Vorgang beenden',
      );
 }
 
