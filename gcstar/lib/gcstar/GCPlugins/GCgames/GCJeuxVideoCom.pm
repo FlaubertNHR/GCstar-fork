@@ -39,9 +39,8 @@ use GCPlugins::GCgames::GCgamesCommon;
         return if $self->{parsingEnded};
         if ($self->{parsingList})
         {
-            if (($tagname eq 'div') && ($attr->{id} eq 'new_mc'))
+            if (($tagname eq 'div') && (($attr->{id} eq 'new_mc') || ($attr->{id} eq 'old_mc')))
             {
-                print "IN RESULTS\n";
                 $self->{inResults} = 1;
             }
             elsif ($self->{inResults})
@@ -50,7 +49,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{currentPlatform} = $attr->{alt};
                 }
-                elsif ($tagname eq 'a')
+                elsif (($tagname eq 'a') && ($attr->{href} =~ /^http/))
                 {
                     $self->{itemIdx}++;
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
@@ -67,16 +66,17 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $cover =~ s|(http://[^/]*)/([^i])|$1/images/$2|;
                 if ($self->{bigPics})
                 {
-                    $cover =~ s/-p-/-g-/;
+                    $cover =~ s/-p(-|\.)/-g$1/;
                     $cover =~ s/t(\.jpg)/$1/;
                 }
                 my $back = $cover;
-                if (!($back =~ s/-avant-/-arriere-/))
+                if (!($back =~ s/-avant(-|\.)/-arriere$1/))
                 {
                     $back =~ s/f(t?\.jpg)/r$1/;
                 }
                 $self->{curInfo}->{boxpic} = $cover;
                 $self->{curInfo}->{backpic} = $back;
+		print "GOT : ",$cover," AND ",$back,"\n";
             }
             elsif (($tagname eq 'li') && ($attr->{class} eq 'note_redac'))
             {
