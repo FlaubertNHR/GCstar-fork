@@ -18,6 +18,7 @@ my $version = $ARGV[0];
 my $subject = "GCstar $version";
 
 open CHANGELOG, "../gcstar/CHANGELOG";
+binmode( CHANGELOG, ':utf8' );
 my $changelog_en = '';
 my $in = 0;
 while (<CHANGELOG>)
