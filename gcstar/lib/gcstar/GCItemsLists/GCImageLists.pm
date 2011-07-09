@@ -54,7 +54,7 @@ my $timeOutBetweenEnhancements = 50;
         # Sort field
         $self->{sortField} = $self->{preferences}->secondarySort
                                   || $self->{titleField};
-        
+        $self->{fileIdx} = "";
         $self->{selectedIndexes} = {};
         $self->{previousSelectedDisplayed} = 0;
         $self->{displayedToItemsArray} = {};
@@ -359,6 +359,12 @@ my $timeOutBetweenEnhancements = 50;
         # Load in the original source image
         my $origPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($srcImage);
         
+        my $idField = $self->{parent}->{model}->{commonFields}->{id};
+        my $titleField = $self->{parent}->{model}->{commonFields}->{title};
+        my $gcsautoid = $self->{parent}->{items}->{itemArray}->[$self->{fileIdx}]->{$idField};
+        my $title = $self->{parent}->{items}->{itemArray}->[$self->{fileIdx}]->{$titleField};
+        $title =~ s/[^a-zA-Z0-9]*//g;
+        
         # Make sure destination directory exists
         if ( ! -e $self->{imagesDir})
         {
@@ -374,7 +380,7 @@ my $timeOutBetweenEnhancements = 50;
             my $imgHeight;
             my $overlay;
             
-            my $cacheFilename = $self->{imagesDir}.basename($srcImage).".cache.".$size;
+            my $cacheFilename = $self->{imagesDir}.$gcsautoid.".".$title.".cache.".$size;
             $cacheFilename .= ".overlay"
                 if $useOverlays;
 
@@ -468,18 +474,25 @@ my $timeOutBetweenEnhancements = 50;
     
     sub createPixbuf
     {
-        my ($self, $displayedImage, $borrower, $favourite, $forceEnhancement) = @_;
+        my ($self, $displayedImage, $borrower, $favourite, $fileIdx, $isReplace, $forceEnhancement) = @_;
         my $pixbuf = undef;
+        
+        my $idField = $self->{parent}->{model}->{commonFields}->{id};
+        my $titleField = $self->{parent}->{model}->{commonFields}->{title};
+        my $gcsautoid = $self->{parent}->{items}->{itemArray}->[$fileIdx]->{$idField};
+        my $title = $self->{parent}->{items}->{itemArray}->[$fileIdx]->{$titleField};
+        $title =~ s/[^a-zA-Z0-9]*//g;
+        $self->{fileIdx} = $fileIdx;
         
         # Item has a picture assigned
         if ($displayedImage)
         {
-            my $cacheFilename =$self->{imagesDir}.basename($displayedImage).".cache.".$self->{parent}->{options}->listImgSize;
+            my $cacheFilename =$self->{imagesDir}.$gcsautoid.".".$title.".cache.".$self->{parent}->{options}->listImgSize;
             $cacheFilename .= ".overlay"
                 if $self->{style}->{useOverlays};
           
             # Does cached image file exist? 
-            if (!(-e $cacheFilename))
+            if (!(-e $cacheFilename) || $isReplace)
             {
                 # Need to generate the cached images, if original picture exists
                 $self->createImageCache($displayedImage, $self->{style}->{useOverlays})
@@ -495,12 +508,12 @@ my $timeOutBetweenEnhancements = 50;
         # No picture assigned or using assigned picture failed, so use collection default
         if ($@ || !$pixbuf)
         {
-            my $cacheFilename = $self->{imagesDir}.basename($self->{parent}->{defaultImage}).".cache.".$self->{parent}->{options}->listImgSize;
+            my $cacheFilename = $self->{imagesDir}.$gcsautoid.".".$title.".cache.".$self->{parent}->{options}->listImgSize;
                         $cacheFilename .= ".overlay"
                 if $self->{style}->{useOverlays};
 
             # Does cached image file exist? 
-            if (!(-e $cacheFilename))
+            if (!(-e $cacheFilename) || $isReplace)
             {
                 # Need to generate the cached images
                 $self->createImageCache($self->{parent}->{defaultImage}, $self->{style}->{useOverlays})
@@ -780,7 +793,7 @@ my $timeOutBetweenEnhancements = 50;
                                                         $self->{parent}->{options}->file,
                                                         $self->{collectionDir});
 
-        my $pixbuf = $self->createPixbuf($displayedImage, $info->{borrower}, $info->{favourite});
+        my $pixbuf = $self->createPixbuf($displayedImage, $info->{borrower}, $info->{favourite}, $info->{idx}, 0);
 
         #$self->{tooltips}->set_tip($eventBox, $info->{title}, '');
 
@@ -1228,7 +1241,8 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $idx, $justFromView) = @_;
         $self->{count}--;
         $self->{displayedNumber}--;
-        $self->{header}->hide if $self->{displayedNumber} <= 0;
+        # Fix to remove header only when items are grouped
+        $self->{header}->hide if $self->{container}->{groupItems} && $self->{displayedNumber} <= 0;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         my $itemLine = int $displayed / $self->{columns};
         #my $itemCol = $displayed % $self->{columns};
@@ -1271,7 +1285,11 @@ my $timeOutBetweenEnhancements = 50;
         $self->{idxToDisplayed} = {};
         my ($k,$v);
         $self->{idxToDisplayed}->{$v} = $k while (($k,$v) = each %{$self->{displayedToIdx}});
-
+		
+        # Fix to remove items from "displayed" list on delete
+        my $numDisplayed = scalar(keys %{$self->{container}->{displayed}});
+        delete $self->{container}->{displayed}->{$numDisplayed-1};		
+		
         $self->{number}--;
         return $next;
     }
@@ -1532,7 +1550,7 @@ my $timeOutBetweenEnhancements = 50;
                                                             undef,
                                                             $self->{parent}->{options}->file);
 
-            my $pixbuf = $self->createPixbuf($displayedImage, $borrower, $favourite);
+            my $pixbuf = $self->createPixbuf($displayedImage, $borrower, $favourite, $idx, 1);
             $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
             $boxes[$newDisplayed]->child->set_from_pixbuf($pixbuf);
             $forceSelect = 1;
