@@ -139,6 +139,16 @@ use utf8;
             {
                 $response = $ua->get($url);
             }
+            
+			#UnclePetros 03/07/2011:
+            #code to handle correctly 302 response messages
+            my $label1 = $response->code;
+            if($response->code == '302'){
+            	my $location = $response->header("location");
+            	$response = $ua->get($location);
+            	$self->{loadedUrl} = $location;
+            }
+            
             eval {
                 $result = $response->decoded_content;
             };
