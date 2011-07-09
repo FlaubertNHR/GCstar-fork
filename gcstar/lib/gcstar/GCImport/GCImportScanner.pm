@@ -66,6 +66,7 @@ use GCImport::GCImportBase;
         $self->vbox->pack_start($table, 1, 1, 0);
         $table->show_all;
         $self->setCancelLabel($lang->{Terminate});
+        $self->action_area->remove(($self->action_area->get_children)[$self->{okPosition}]);
         return $self;
     }
     
@@ -94,6 +95,7 @@ use GCImport::GCImportBase;
     sub readSocket
     {
         my ($self) = @_;
+        Glib::Source->remove($self->{socketWatch});
         my $socket = $self->{socket};
         my $line = <$socket>;
         $self->response('cancel') if !$line;
@@ -372,7 +374,6 @@ use GCImport::GCImportBase;
                 }
             }
             $previous = $info->{$titleField};
-            print "STORED $previous\n";
             push @result, $info;
             $self->{options}->{parent}->restoreCursor;            
         }
