@@ -1,0 +1,414 @@
+package GCListOptions;
+
+###################################################
+#
+#  Copyright 2005-2011 Christian Jodar
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+#
+###################################################
+
+use strict;
+use Gtk2;
+
+{
+    package GCListOptionsPanel;
+    use base "Gtk2::VBox";
+    
+    sub setView
+    {
+        my ($self, $view) = @_;
+        return if $view == $self->{currentView};
+        $self->{currentView} = $view;
+        if ($self->{panel})
+        {
+            $self->{scroll}->remove($self->{panel});
+            $self->{panel}->destroy;
+        }
+        
+        $self->{cancel}->set_sensitive(1);
+        $self->{apply}->set_sensitive(1);
+
+        if ($view == 0)
+        {
+            $self->{panel} = new GCEmptyOptionsPanel($self->{optionsManager}, $self->{parent});
+            $self->{cancel}->set_sensitive(0);
+            $self->{apply}->set_sensitive(0);
+        }
+        elsif ($view == 1)
+        {
+            $self->{panel} = new GCImagesOptionsPanel($self->{optionsManager}, $self->{parent});
+        }
+        else
+        {
+            $self->{panel} = new GCEmptyOptionsPanel($self->{optionsManager}, $self->{parent});
+            $self->{cancel}->set_sensitive(0);
+            $self->{apply}->set_sensitive(0);
+        }
+        $self->{panel}->initValues;
+        $self->{scroll}->add_with_viewport($self->{panel});
+    }
+    
+    sub new
+    {
+        my ($proto, $optionsManager, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        
+        my $self  = $class->SUPER::new;
+        $self->{optionsManager} = $optionsManager;
+        $self->{parent} = $parent;
+        $self->{scroll} = new Gtk2::ScrolledWindow;
+        $self->{scroll}->set_policy ('automatic', 'automatic');
+        $self->{scroll}->set_shadow_type('none');
+        my $hbox = new Gtk2::HBox(0,0);
+        $self->{cancel} = GCButton->newFromStock('gtk-clear');
+        $self->{apply} = GCButton->newFromStock('gtk-apply');
+        
+        $hbox->pack_end($self->{apply}, 0, 0, $GCUtils::halfMargin);
+        $hbox->pack_end($self->{cancel}, 0, 0, $GCUtils::halfMargin);
+        $self->pack_start($self->{scroll}, 1, 1, 0);
+        $self->pack_start($hbox, 0, 0, 0);
+
+        $self->{cancel}->signal_connect('clicked' => sub {
+            $self->{panel}->initValues
+                if $self->{panel};
+        });
+        $self->{apply}->signal_connect('clicked' => sub {
+            if ($self->{panel})
+            {
+                $self->{panel}->saveValues;
+                $self->{parent}->setItemsList(0, 1);
+            }
+        });
+        
+
+        bless $self, $class;
+        return $self;    
+    }
+}
+
+{
+    # Class used when there is no option
+    package GCEmptyOptionsPanel;
+    use base "Gtk2::VBox";
+    use GCStyle;
+    
+    sub initValues
+    {
+        my $self = shift;
+    }
+    sub saveValues
+    {
+        my $self = shift;
+    }
+    sub new
+    {
+        my ($proto, $optionsManager, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        
+        my $self  = $class->SUPER::new(0,0);
+        # TODO to be replaced with a translatable label
+        my $label = new GCLabel("No option");
+        $self->pack_start($label,1,1,0);
+        
+        bless $self, $class;
+        return $self;
+    }        
+}
+    
+{
+    # Class used to let user select images options
+    package GCImagesOptionsPanel;
+    use base "Gtk2::Table";
+    use GCStyle;
+    
+    sub initValues
+    {
+        my $self = shift;
+        print "USING ",$self->{optionsManager},"\n";
+        $self->{resizeImgList}->set_active($self->{optionsManager}->resizeImgList);
+        $self->{columns}->set_value($self->{optionsManager}->columns);
+        $self->{imgSizeOption}->setValue($self->{optionsManager}->listImgSize);
+        $self->{optionStyle}->setValue($self->{optionsManager}->listImgSkin);
+        $self->{useOverlays}->set_active($self->{optionsManager}->useOverlays);             
+        $self->{listBgPicture}->set_active($self->{optionsManager}->listBgPicture);
+        $self->activateColors(! $self->{optionsManager}->listBgPicture);
+        $self->{mlbg} = $self->{optionsManager}->listBgColor;
+        $self->{mlfg} = $self->{optionsManager}->listFgColor;
+        $self->{groupByOption}->setValue($self->{optionsManager}->groupBy);
+        $self->{secondarySortOption}->setValue($self->{optionsManager}->secondarySort);        
+    }
+    
+    sub saveValues
+    {
+        my $self = shift;
+        
+        $self->{optionsManager}->resizeImgList(($self->{resizeImgList}->get_active) ? 1 : 0);
+        $self->{optionsManager}->columns($self->{columns}->get_value);
+        $self->{optionsManager}->listImgSize($self->{imgSizeOption}->getValue);
+        $self->{optionsManager}->listImgSkin($self->{optionStyle}->getValue);
+        $self->{optionsManager}->listBgColor($self->{mlbg});
+        $self->{optionsManager}->listFgColor($self->{mlfg});
+        $self->{optionsManager}->listBgPicture(($self->{listBgPicture}->get_active) ? 1 : 0);
+        $self->{optionsManager}->useOverlays(($self->{useOverlays}->get_active) ? 1 : 0);
+        $self->{optionsManager}->groupBy($self->{groupByOption}->getValue);
+        $self->{optionsManager}->secondarySort( $self->{secondarySortOption}->getValue);        
+    }
+    
+    sub changeColor
+    {
+        my ($self, $type) = @_;
+        
+        my $dialog = new Gtk2::ColorSelectionDialog($self->{lang}->{ImagesOptionsSelectColor});
+        my $vboxPicture = new Gtk2::VBox(0,0);
+        my @colors = split m/,/, $self->{'ml'.$type};
+        my $previous = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
+        $dialog->colorsel->set_current_color($previous) if $previous;
+        my $response = $dialog->run;
+        if ($response eq 'ok')
+        {
+            my $color = $dialog->colorsel->get_current_color;
+            $self->{'ml'.$type} = join ',',$color->red, $color->green, $color->blue;
+        }
+        $dialog->destroy;
+    }
+    
+    sub activateColors
+    {
+        my ($self, $value) = @_;
+        
+        $self->{labelStyle}->set_sensitive(!$value);
+        $self->{optionStyle}->set_sensitive(!$value);
+        $self->{labelBg}->set_sensitive($value);
+        $self->{buttonBg}->set_sensitive($value);
+    }
+    
+    sub new
+    {
+        my ($proto, $optionsManager, $parent) = @_;
+        my $class = ref($proto) || $proto;
+        
+        my $self  = $class->SUPER::new(13,4);
+        
+        $self->{optionsManager} = $optionsManager;
+        $self->{lang} = $parent->{lang};
+
+        $self->set_row_spacings($GCUtils::halfMargin);
+        $self->set_col_spacings($GCUtils::margin);
+        $self->set_border_width($GCUtils::margin);
+
+        my $labelColumns = new GCLabel($self->{lang}->{OptionsColumns});
+        my  $adj = Gtk2::Adjustment->new(0, 1, 20, 1, 1, 0) ;
+        $self->{columns} = Gtk2::SpinButton->new($adj, 0, 0);
+
+        $self->{resizeImgList} = new Gtk2::CheckButton($self->{lang}->{ImagesOptionsResizeImgList});
+        $self->{resizeImgList}->signal_connect('clicked' => sub {
+            $self->{columns}->set_sensitive(! $self->{resizeImgList}->get_active);
+        });
+        $self->{resizeImgList}->set_active($self->{resizeImgList});
+
+        my $imgSizeLabel = new GCLabel($self->{lang}->{ImagesOptionsSizeLabel});
+        $self->{imgSizeOption} = new GCMenuList;
+        my %imgSizes = %{$self->{lang}->{ImagesOptionsSizeList}};
+        my @imgValues = map {{value => $_, displayed => $imgSizes{$_}}}
+                                 (sort keys %imgSizes);
+        $self->{imgSizeOption}->setValues(\@imgValues);
+
+        $self->{useOverlays} = new Gtk2::CheckButton($self->{lang}->{ImagesOptionsUseOverlays});
+        $self->{useOverlays}->set_active($self->{useOverlays});
+
+        $self->{listBgPicture} = new Gtk2::CheckButton($self->{lang}->{ImagesOptionsBgPicture});
+        $self->{listBgPicture}->signal_connect('clicked' => sub {
+            $self->activateColors(! $self->{listBgPicture}->get_active);
+        });
+        
+        $self->{labelStyle} = new GCLabel($self->{lang}->{OptionsStyle});
+        $self->{optionStyle} = new GCMenuList;
+        my @styleValues;
+        foreach (@GCStyle::lists)
+        {
+            (my $displayed = $_) =~ s/_/ /g;
+            push @styleValues, {value => $_, displayed => $displayed};
+        }
+        $self->{optionStyle}->setValues(\@styleValues);
+       
+        $self->{labelBg} = new GCLabel($self->{lang}->{ImagesOptionsBg});
+        $self->{buttonBg} = new Gtk2::Button($self->{lang}->{ImagesOptionsSelectColor});
+        $parent->{tooltips}->set_tip($self->{buttonBg},
+                                     $self->{lang}->{ImagesOptionsBgTooltip});
+        $self->{buttonBg}->signal_connect('clicked' => sub {
+            $self->changeColor('bg');
+        });
+        
+        $self->{labelFg} = new GCLabel($self->{lang}->{ImagesOptionsFg});
+        $self->{buttonFg} = new Gtk2::Button($self->{lang}->{ImagesOptionsSelectColor});
+        $self->{buttonFg}->signal_connect('clicked' => sub {
+            $self->changeColor('fg');
+        });
+        $parent->{tooltips}->set_tip($self->{buttonFg},
+                                     $self->{lang}->{ImagesOptionsFgTooltip});
+
+        $self->{groupItems} = new GCLabel($self->{lang}->{DetailedOptionsGroupItems});
+        $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
+        $self->{groupByOption}->setModel($optionsManager->{parent}->{model});
+        
+        $self->{secondarySort} = new GCLabel($self->{lang}->{DetailedOptionsSecondarySort});
+        $self->{secondarySortOption} = new GCFieldSelector(0, undef, 1);
+        $self->{secondarySortOption}->setModel($optionsManager->{parent}->{model});
+
+        my $imagesDisplayGroupLabel = new GCHeaderLabel($self->{lang}->{OptionsImagesDisplayGroup});
+        $self->attach($imagesDisplayGroupLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
+        $self->attach($self->{resizeImgList}, 2, 4, 1, 2, 'fill', 'fill', 0, 0);
+        $self->attach($labelColumns, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
+        $self->attach($self->{columns}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
+        $self->attach($imgSizeLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
+        $self->attach($self->{imgSizeOption}, 3, 4, 3, 4, 'fill', 'fill', 0, 0);
+        $self->attach($self->{groupItems}, 2, 3, 4, 5, 'fill', 'fill', 0, 0);
+        $self->attach($self->{groupByOption}, 3, 4, 4, 5, 'fill', 'fill', 0, 0);
+        $self->attach($self->{secondarySort}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
+        $self->attach($self->{secondarySortOption}, 3, 4, 5, 6, 'fill', 'fill', 0, 0);        
+
+        my $imagesStyleGroupLabel = new GCHeaderLabel($self->{lang}->{OptionsImagesStyleGroup});
+        $self->attach($imagesStyleGroupLabel, 0, 4, 7, 8, 'fill', 'fill', 0, 0);
+        $self->attach($self->{useOverlays}, 2, 4, 8, 9, 'fill', 'fill', 0, 0);
+        $self->attach($self->{listBgPicture}, 2, 4, 9, 10, 'fill', 'fill', 0, 0);
+        $self->attach($self->{labelStyle}, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
+        $self->attach($self->{optionStyle}, 3, 4, 10, 11, 'fill', 'fill', 0, 0);
+        $self->attach($self->{labelBg}, 2, 3, 11, 12, 'fill', 'fill', 0, 0);
+        $self->attach($self->{buttonBg}, 3, 4, 11, 12, 'fill', 'fill', 0, 0);
+        $self->attach($self->{labelFg}, 2, 3, 12, 13, 'fill', 'fill', 0, 0);
+        $self->attach($self->{buttonFg}, 3, 4, 12, 13, 'fill', 'fill', 0, 0);
+
+        $self->show_all;
+
+        bless ($self, $class);
+        return $self;
+    }
+}
+
+
+
+{
+    # Class used to let user select detailed options
+    package GCDetailedOptionsPanel;
+    
+    sub initValues
+    {
+        my $self = shift;
+        
+        $self->{imgSizeOption}->setValue($self->{optionsManager}->{detailImgSize});
+        $self->{groupByOption}->setValue($self->{optionsManager}->{groupBy});
+        $self->{secondarySortOption}->setValue($self->{optionsManager}->{secondarySort});
+        $self->{groupedFirst}->setValue($self->{optionsManager}->{groupedFirst});
+        $self->{addCount}->setValue($self->{optionsManager}->{addCount});
+    }
+    
+    sub saveValues
+    {
+        my $self = shift;
+        
+        $self->{optionsManager}->{detailImgSize} = $self->{imgSizeOption}->getValue;
+        $self->{optionsManager}->{groupBy} =  $self->{groupByOption}->getValue;
+        $self->{optionsManager}->{secondarySort} =  $self->{secondarySortOption}->getValue;
+        $self->{optionsManager}->{groupedFirst} =  $self->{groupedFirst}->getValue;
+        $self->{optionsManager}->{addCount} =  $self->{addCount}->getValue;
+    }
+    
+    sub hideExtra
+    {
+        my $self = shift;
+
+    }
+
+    sub show
+    {
+        my $self = shift;
+
+        $self->initValues;
+        
+        my $code = $self->SUPER::show;
+        if ($code eq 'ok')
+        {
+            $self->saveValues;
+        }
+        $self->hide;
+    }
+    
+    sub new
+    {
+        my ($proto, $optionsManager, $lang, $preIdList) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($optionsManager,
+                                       $lang->{DetailedOptionsTitle},
+                                       $preIdList,
+                                       1);
+
+        $self->{lang} = $lang;
+
+        bless ($self, $class);
+
+        $self = new Gtk2::Table(9,7);
+        $self->set_border_width($GCUtils::margin);
+        $self->set_col_spacings($GCUtils::margin);
+        $self->set_row_spacings($GCUtils::halfMargin);
+
+        $self->{groupItems} = new GCLabel($self->{lang}->{DetailedOptionsGroupItems});
+        $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
+        $self->{groupByOption}->setModel($optionsManager->{optionsManager}->{model});
+
+        $self->{secondarySort} = new GCLabel($self->{lang}->{DetailedOptionsSecondarySort});
+        $self->{secondarySortOption} = new GCFieldSelector(0, undef, 1);
+        $self->{secondarySortOption}->setModel($optionsManager->{optionsManager}->{model});
+
+        $self->{groupedFirst} = new GCCheckBox($self->{lang}->{DetailedOptionsGroupedFirst});
+        $self->{addCount} = new GCCheckBox($self->{lang}->{DetailedOptionsAddCount});
+        
+        my $imgSizeLabel = new GCLabel($self->{lang}->{DetailedOptionsImageSize});
+        $self->{imgSizeOption} = new GCMenuList;
+        my %imgSizes = %{$self->{lang}->{ImagesOptionsSizeList}};
+        my @imgValues = map {{value => $_, displayed => $imgSizes{$_}}}
+                                 (sort keys %imgSizes);
+        $self->{imgSizeOption}->setValues(\@imgValues);
+
+        my $preferencesLabel = new GCHeaderLabel($self->{lang}->{OptionsDetailedPreferencesGroup});
+        $self->attach($preferencesLabel, 0, 6, 0, 1, 'fill', 'fill', 0, 0);
+
+        $self->attach($imgSizeLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
+        $self->attach($self->{imgSizeOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);
+
+        $self->attach($self->{groupItems}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
+        $self->attach($self->{groupByOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
+        $self->attach($self->{secondarySort}, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
+        $self->attach($self->{secondarySortOption}, 3, 4, 3, 4, 'fill', 'fill', 0, 0);
+
+        $self->attach($self->{groupedFirst}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
+        $self->attach($self->{addCount}, 2, 4, 5, 6, 'fill', 'fill', 0, 0);
+
+        my $fieldsLabel = new GCHeaderLabel($self->{lang}->{DetailedOptionsFields});
+        $self->attach($fieldsLabel, 0, 6, 8, 9, 'fill', 'fill', 0, 0);
+
+        $self->vbox->pack_start($self,0,0,0);
+        $self->vbox->remove($self->{marginBox});
+        $self->vbox->reorder_child($self,0);
+
+        $self->set_default_size(-1,480);
+
+        return $self;
+    }
+}
+
+1;

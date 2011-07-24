@@ -425,7 +425,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     sub initValues
     {
         my $self = shift;
-        
+        print "INIT IN OPTIONS\n";
         $self->{viewChanged} = 0;
         $self->{expert}->set_active($self->{options}->expert);
 
@@ -734,10 +734,13 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->SUPER::show_all;
         $self->{hboxImages}->hide;
         $self->{hboxDetails}->hide;
-        $self->{hboxImages}->show_all if ($self->{options}->view == 1);
-        $self->{hboxDetails}->show_all if ($self->{options}->view == 2);
         $self->{hboxSMTP}->hide if $self->{mailerOption}->getValue ne 'SMTP';
-        if (!$self->{expert}->get_active)
+        if ($self->{expert}->get_active)
+        {
+            $self->{hboxImages}->show_all if ($self->{options}->view == 1);
+            $self->{hboxDetails}->show_all if ($self->{options}->view == 2);
+        }
+        else
         {
             # Toolbar and status bar
             $self->{labelToolbar}->hide_all;
@@ -989,8 +992,11 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 my $i = $self->{viewOption}->getValue;
                 $self->{hboxImages}->hide;
                 $self->{hboxDetails}->hide;
-                $self->{hboxImages}->show_all if ($i == 1);
-                $self->{hboxDetails}->show_all if ($i == 2);
+                if ($self->{expert}->get_active)
+                {
+                    $self->{hboxImages}->show_all if ($i == 1);
+                    $self->{hboxDetails}->show_all if ($i == 2);
+                }
         });
         $tableDisplay->attach($self->{hboxImages}, 4, 6, 1, 2, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{hboxDetails}, 4, 6, 1, 2, 'fill', 'fill', 0, 0);
@@ -1416,81 +1422,21 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     # Class used to let user select images options
     package GCImagesOptionsDialog;
     use base "GCModalDialog";
-    
-    sub initValues
-    {
-        my $self = shift;
-        
-        $self->{resizeImgList}->set_active($self->{parent}->{resizeImgList});
-        $self->{columns}->set_value($self->{parent}->{columns});
-        $self->{imgSizeOption}->setValue($self->{parent}->{listImgSize});
-        $self->{optionStyle}->setValue($self->{parent}->{listImgSkin});
-        $self->{useOverlays}->set_active($self->{parent}->{useOverlays});             
-        $self->{listBgPicture}->set_active($self->{parent}->{listBgPicture});
-        $self->activateColors(! $self->{parent}->{listBgPicture});
-        $self->{mlbg} = $self->{parent}->{mlbg};
-        $self->{mlfg} = $self->{parent}->{mlfg};
-        $self->{groupByOption}->setValue($self->{parent}->{groupBy});
-        $self->{secondarySortOption}->setValue($self->{parent}->{secondarySort});        
-    }
-    
-    sub saveValues
-    {
-        my $self = shift;
-        
-        $self->{parent}->{resizeImgList} = (($self->{resizeImgList}->get_active) ? 1 : 0);
-        $self->{parent}->{columns} = $self->{columns}->get_value;
-        $self->{parent}->{listImgSize} = $self->{imgSizeOption}->getValue;
-        $self->{parent}->{listImgSkin} = $self->{optionStyle}->getValue;
-        $self->{parent}->{mlbg} = $self->{mlbg};
-        $self->{parent}->{mlfg} = $self->{mlfg};
-        $self->{parent}->{listBgPicture} = (($self->{listBgPicture}->get_active) ? 1 : 0);
-        $self->{parent}->{useOverlays} = (($self->{useOverlays}->get_active) ? 1 : 0);
-        $self->{parent}->{groupBy} =  $self->{groupByOption}->getValue;
-        $self->{parent}->{secondarySort} =  $self->{secondarySortOption}->getValue;        
-    }
-    
+    use GCItemsLists::GCListOptions;
+
     sub show
     {
         my $self = shift;
 
-        $self->initValues;
+        $self->{panel}->initValues;
         
         $self->show_all;
         my $code = $self->run;
         if ($code eq 'ok')
         {
-            $self->saveValues;
+            $self->{panel}->saveValues;
         }
         $self->hide;
-    }
-    
-    sub changeColor
-    {
-        my ($self, $type) = @_;
-        
-        my $dialog = new Gtk2::ColorSelectionDialog($self->{parent}->{lang}->{ImagesOptionsSelectColor});
-        my $vboxPicture = new Gtk2::VBox(0,0);
-        my @colors = split m/,/, $self->{'ml'.$type};
-        my $previous = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
-        $dialog->colorsel->set_current_color($previous) if $previous;
-        my $response = $dialog->run;
-        if ($response eq 'ok')
-        {
-            my $color = $dialog->colorsel->get_current_color;
-            $self->{'ml'.$type} = join ',',$color->red, $color->green, $color->blue;
-        }
-        $dialog->destroy;
-    }
-    
-    sub activateColors
-    {
-        my ($self, $value) = @_;
-        
-        $self->{labelStyle}->set_sensitive(!$value);
-        $self->{optionStyle}->set_sensitive(!$value);
-        $self->{labelBg}->set_sensitive($value);
-        $self->{buttonBg}->set_sensitive($value);
     }
     
     sub new
@@ -1502,96 +1448,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                        $parent->{lang}->{ImagesOptionsTitle},
                                       );
 
-        my $tableLayout = new Gtk2::Table(13,4);
-        $tableLayout->set_row_spacings($GCUtils::halfMargin);
-        $tableLayout->set_col_spacings($GCUtils::margin);
-        $tableLayout->set_border_width($GCUtils::margin);
+        $self->{panel} = new GCImagesOptionsPanel($parent->{options}, $parent);
 
-        my $labelColumns = new GCLabel($parent->{lang}->{OptionsColumns});
-        my  $adj = Gtk2::Adjustment->new(0, 1, 20, 1, 1, 0) ;
-        $self->{columns} = Gtk2::SpinButton->new($adj, 0, 0);
-
-        $self->{resizeImgList} = new Gtk2::CheckButton($parent->{lang}->{ImagesOptionsResizeImgList});
-        $self->{resizeImgList}->signal_connect('clicked' => sub {
-            $self->{columns}->set_sensitive(! $self->{resizeImgList}->get_active);
-        });
-        $self->{resizeImgList}->set_active($self->{resizeImgList});
-
-        my $imgSizeLabel = new GCLabel($parent->{lang}->{ImagesOptionsSizeLabel});
-        $self->{imgSizeOption} = new GCMenuList;
-        my %imgSizes = %{$parent->{lang}->{ImagesOptionsSizeList}};
-        my @imgValues = map {{value => $_, displayed => $imgSizes{$_}}}
-                                 (sort keys %imgSizes);
-        $self->{imgSizeOption}->setValues(\@imgValues);
-
-        $self->{useOverlays} = new Gtk2::CheckButton($parent->{lang}->{ImagesOptionsUseOverlays});
-        $self->{useOverlays}->set_active($self->{useOverlays});
-
-        $self->{listBgPicture} = new Gtk2::CheckButton($parent->{lang}->{ImagesOptionsBgPicture});
-        $self->{listBgPicture}->signal_connect('clicked' => sub {
-            $self->activateColors(! $self->{listBgPicture}->get_active);
-        });
-        
-        $self->{labelStyle} = new GCLabel($parent->{lang}->{OptionsStyle});
-        $self->{optionStyle} = new GCMenuList;
-        my @styleValues;
-        foreach (@GCStyle::lists)
-        {
-            (my $displayed = $_) =~ s/_/ /g;
-            push @styleValues, {value => $_, displayed => $displayed};
-        }
-        $self->{optionStyle}->setValues(\@styleValues);
-       
-        $self->{labelBg} = new GCLabel($parent->{lang}->{ImagesOptionsBg});
-        $self->{buttonBg} = new Gtk2::Button($parent->{lang}->{ImagesOptionsSelectColor});
-        $parent->{tooltips}->set_tip($self->{buttonBg},
-                                     $parent->{lang}->{ImagesOptionsBgTooltip});
-        $self->{buttonBg}->signal_connect('clicked' => sub {
-            $self->changeColor('bg');
-        });
-        
-        $self->{labelFg} = new GCLabel($parent->{lang}->{ImagesOptionsFg});
-        $self->{buttonFg} = new Gtk2::Button($parent->{lang}->{ImagesOptionsSelectColor});
-        $self->{buttonFg}->signal_connect('clicked' => sub {
-            $self->changeColor('fg');
-        });
-        $parent->{tooltips}->set_tip($self->{buttonFg},
-                                     $parent->{lang}->{ImagesOptionsFgTooltip});
-
-        $self->{groupItems} = new GCLabel($parent->{lang}->{DetailedOptionsGroupItems});
-        $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
-        $self->{groupByOption}->setModel($parent->{parent}->{model});
-        
-        $self->{secondarySort} = new GCLabel($parent->{lang}->{DetailedOptionsSecondarySort});
-        $self->{secondarySortOption} = new GCFieldSelector(0, undef, 1);
-        $self->{secondarySortOption}->setModel($parent->{parent}->{model});
-
-        my $imagesDisplayGroupLabel = new GCHeaderLabel($parent->{lang}->{OptionsImagesDisplayGroup});
-        $tableLayout->attach($imagesDisplayGroupLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{resizeImgList}, 2, 4, 1, 2, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($labelColumns, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{columns}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($imgSizeLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{imgSizeOption}, 3, 4, 3, 4, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{groupItems}, 2, 3, 4, 5, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{groupByOption}, 3, 4, 4, 5, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{secondarySort}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{secondarySortOption}, 3, 4, 5, 6, 'fill', 'fill', 0, 0);        
-
-        my $imagesStyleGroupLabel = new GCHeaderLabel($parent->{lang}->{OptionsImagesStyleGroup});
-        $tableLayout->attach($imagesStyleGroupLabel, 0, 4, 7, 8, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{useOverlays}, 2, 4, 8, 9, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{listBgPicture}, 2, 4, 9, 10, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{labelStyle}, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{optionStyle}, 3, 4, 10, 11, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{labelBg}, 2, 3, 11, 12, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{buttonBg}, 3, 4, 11, 12, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{labelFg}, 2, 3, 12, 13, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{buttonFg}, 3, 4, 12, 13, 'fill', 'fill', 0, 0);
-
-        $tableLayout->show_all;
-
-        $self->vbox->pack_start($tableLayout,1,1,0);
+        $self->vbox->pack_start($self->{panel},1,1,0);
 
         bless ($self, $class);
         return $self;

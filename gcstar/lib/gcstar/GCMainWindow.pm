@@ -110,6 +110,7 @@ use Gtk2;
         $self->{options}->width($width);
         $self->{options}->height($height);
         $self->{options}->split($self->{pane}->get_position) if ($self->{pane});
+        $self->{options}->listPaneSplit($self->{listPane}->get_position) if ($self->{listPane});
 
         $self->{options}->save;
         $self->savePreferences;
@@ -2169,7 +2170,8 @@ use Gtk2;
                 # Actually Plugins, Export and Import don't need the parameter, but
                 # it has no impact and make the code more simple
                 $self->{$name.'Dialog'}->setModel($self->{model})
-                    if $name =~ /^(AdvancedSearch|Search|Options|QueryReplace|Plugins|Export|Import)$/;
+                    if $name =~ /^(AdvancedSearch|Search|Options|QueryReplace|Plugins|Export|Import)$/
+                    && $self->{model};
             }
         }
 
@@ -3074,20 +3076,36 @@ use Gtk2;
         if ($self->{itemsView})
         {
             $current = $self->{itemsView}->getCurrentIdx if !$init;
-            $self->{pane}->remove($self->{itemsView}) if $self->{pane};
+            $self->{listPane}->remove($self->{itemsView}) if $self->{listPane};
             $self->savePreferences if ! $doNotSavePreferences;
             $self->{itemsView}->destroy;
         }
 
-        $self->{itemsView} = new GCTextList($self, $self->{model}->getDisplayedItems)
-            if $view == 0;
-        $self->{itemsView} = new GCImageList($self, $columns) if $view == 1;
-        $self->{itemsView} = new GCDetailedList($self) if $view == 2;
+        if ($view == 0)
+        {
+            $self->{itemsView} = new GCTextList($self, $self->{model}->getDisplayedItems);
+        }
+        elsif ($view == 1)
+        {
+            $self->{itemsView} = new GCImageList($self, $columns);
+        }
+        else
+        {
+            $self->{itemsView} = new GCDetailedList($self);
+        }
         $self->{itemsView}->{initializing} = 1;
+        # It directly passes the dialog window as the options manager
+        # It should be changed by creating an actual options manager that
+        # the dialog window will also use.
+        $self->{listOptionsPanel}->setView($view);
+
         $self->setExpandCollapseInContext($self->{itemsView}->couldExpandAll);
 
-        $self->{pane}->pack1($self->{itemsView},1,0) if $self->{pane};
-        $self->{itemsView}->show_all;
+        if ($self->{listPane})
+        {
+            $self->{listPane}->pack1($self->{itemsView},1,0);
+            $self->{itemsView}->show_all;
+        }
         if ($self->{items})
         {
             $self->reloadList if ! $self->{initializing};
@@ -3518,8 +3536,13 @@ use Gtk2;
         $self->{mainVbox} = new Gtk2::VBox(0, 0);
         $self->{mainHbox} = new Gtk2::HBox(0, 0);
         $self->{pane} = new Gtk2::HPaned;
+        $self->{listPane} = new Gtk2::VPaned;
 
         $self->{pane}->set_position($self->{options}->split);
+        $self->{listPane}->set_position($self->{options}->listPaneSplit);
+        $self->{pane}->pack1($self->{listPane},1,0);
+        $self->{listOptionsPanel} = new GCListOptionsPanel($self->{options}, $self);
+        $self->{listPane}->pack2($self->{listOptionsPanel},1,1);
 
         $self->{mainVbox}->pack_start($self->{menubar}, 0, 0, 0);
         $self->{mainHbox}->pack_start($self->{pane},1,1,0);
