@@ -32,35 +32,37 @@ use Gtk2;
     sub setView
     {
         my ($self, $view) = @_;
-        return if $view == $self->{currentView};
-        $self->{currentView} = $view;
-        if ($self->{panel})
+        if ($view != $self->{currentView})
         {
-            $self->{scroll}->remove($self->{panel});
-            $self->{panel}->destroy;
-        }
-        
-        $self->{cancel}->set_sensitive(1);
-        $self->{apply}->set_sensitive(1);
-
-        if ($view == 0)
-        {
-            $self->{panel} = new GCEmptyOptionsPanel($self->{optionsManager}, $self->{parent});
-            $self->{cancel}->set_sensitive(0);
-            $self->{apply}->set_sensitive(0);
-        }
-        elsif ($view == 1)
-        {
-            $self->{panel} = new GCImagesOptionsPanel($self->{optionsManager}, $self->{parent});
-        }
-        else
-        {
-            $self->{panel} = new GCEmptyOptionsPanel($self->{optionsManager}, $self->{parent});
-            $self->{cancel}->set_sensitive(0);
-            $self->{apply}->set_sensitive(0);
+            $self->{currentView} = $view;
+            if ($self->{panel})
+            {
+                $self->{scroll}->remove($self->{scroll}->get_child);
+                $self->{panel}->destroy;
+            }
+            
+            $self->{cancel}->set_sensitive(1);
+            $self->{apply}->set_sensitive(1);
+    
+            if ($view == 0)
+            {
+                $self->{panel} = new GCEmptyOptionsPanel($self->{optionsManager}, $self->{parent});
+                $self->{cancel}->set_sensitive(0);
+                $self->{apply}->set_sensitive(0);
+            }
+            elsif ($view == 1)
+            {
+                $self->{panel} = new GCImagesOptionsPanel($self->{optionsManager}, $self->{parent});
+            }
+            else
+            {
+                $self->{panel} = new GCEmptyOptionsPanel($self->{optionsManager}, $self->{parent});
+                $self->{cancel}->set_sensitive(0);
+                $self->{apply}->set_sensitive(0);
+            }
+            $self->{scroll}->add_with_viewport($self->{panel});
         }
         $self->{panel}->initValues;
-        $self->{scroll}->add_with_viewport($self->{panel});
     }
     
     sub new
@@ -134,6 +136,7 @@ use Gtk2;
     # Class used to let user select images options
     package GCImagesOptionsPanel;
     use base "Gtk2::Table";
+    #use base "Gtk2::VBox";
     use GCStyle;
     
     sub initValues
@@ -203,15 +206,18 @@ use Gtk2;
         my $class = ref($proto) || $proto;
         
         my $self  = $class->SUPER::new(13,4);
+        #my $self  = $class->SUPER::new(0,0);
         
         $self->{optionsManager} = $optionsManager;
         $self->{lang} = $parent->{lang};
 
+
         $self->set_row_spacings($GCUtils::halfMargin);
         $self->set_col_spacings($GCUtils::margin);
         $self->set_border_width($GCUtils::margin);
+        
 
-        my $labelColumns = new GCLabel($self->{lang}->{OptionsColumns});
+        $self->{labelColumns} = new GCLabel($self->{lang}->{OptionsColumns});
         my  $adj = Gtk2::Adjustment->new(0, 1, 20, 1, 1, 0) ;
         $self->{columns} = Gtk2::SpinButton->new($adj, 0, 0);
 
@@ -221,7 +227,7 @@ use Gtk2;
         });
         $self->{resizeImgList}->set_active($self->{resizeImgList});
 
-        my $imgSizeLabel = new GCLabel($self->{lang}->{ImagesOptionsSizeLabel});
+        $self->{imgSizeLabel} = new GCLabel($self->{lang}->{ImagesOptionsSizeLabel});
         $self->{imgSizeOption} = new GCMenuList;
         my %imgSizes = %{$self->{lang}->{ImagesOptionsSizeList}};
         my @imgValues = map {{value => $_, displayed => $imgSizes{$_}}}
@@ -270,20 +276,24 @@ use Gtk2;
         $self->{secondarySortOption} = new GCFieldSelector(0, undef, 1);
         $self->{secondarySortOption}->setModel($optionsManager->{parent}->{model});
 
-        my $imagesDisplayGroupLabel = new GCHeaderLabel($self->{lang}->{OptionsImagesDisplayGroup});
-        $self->attach($imagesDisplayGroupLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
+        my $tableDisplay = new Gtk2::Table(5,2);
+        $tableDisplay->set_row_spacings($GCUtils::halfMargin);
+        $tableDisplay->set_col_spacings($GCUtils::margin);
+        $tableDisplay->set_border_width($GCUtils::margin);
+        my $imagesDisplayExpander = new GCExpander($self->{lang}->{OptionsImagesDisplayGroup}, 1);
+        $self->attach($imagesDisplayExpander, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
         $self->attach($self->{resizeImgList}, 2, 4, 1, 2, 'fill', 'fill', 0, 0);
-        $self->attach($labelColumns, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
+        $self->attach($self->{labelColumns}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
         $self->attach($self->{columns}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
-        $self->attach($imgSizeLabel, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
+        $self->attach($self->{imgSizeLabel}, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
         $self->attach($self->{imgSizeOption}, 3, 4, 3, 4, 'fill', 'fill', 0, 0);
         $self->attach($self->{groupItems}, 2, 3, 4, 5, 'fill', 'fill', 0, 0);
         $self->attach($self->{groupByOption}, 3, 4, 4, 5, 'fill', 'fill', 0, 0);
         $self->attach($self->{secondarySort}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
         $self->attach($self->{secondarySortOption}, 3, 4, 5, 6, 'fill', 'fill', 0, 0);        
 
-        my $imagesStyleGroupLabel = new GCHeaderLabel($self->{lang}->{OptionsImagesStyleGroup});
-        $self->attach($imagesStyleGroupLabel, 0, 4, 7, 8, 'fill', 'fill', 0, 0);
+        my $imagesStyleExpander = new GCExpander($self->{lang}->{OptionsImagesStyleGroup}, 1);
+        $self->attach($imagesStyleExpander, 0, 4, 7, 8, 'fill', 'fill', 0, 0);
         $self->attach($self->{useOverlays}, 2, 4, 8, 9, 'fill', 'fill', 0, 0);
         $self->attach($self->{listBgPicture}, 2, 4, 9, 10, 'fill', 'fill', 0, 0);
         $self->attach($self->{labelStyle}, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
@@ -292,8 +302,61 @@ use Gtk2;
         $self->attach($self->{buttonBg}, 3, 4, 11, 12, 'fill', 'fill', 0, 0);
         $self->attach($self->{labelFg}, 2, 3, 12, 13, 'fill', 'fill', 0, 0);
         $self->attach($self->{buttonFg}, 3, 4, 12, 13, 'fill', 'fill', 0, 0);
+        
+        $imagesDisplayExpander->signal_connect('activate' => sub {
+            if (!$imagesDisplayExpander->get_expanded)
+            {
+                $self->{resizeImgList}->show_all;
+                $self->{labelColumns}->show_all;
+                $self->{columns}->show_all;
+                $self->{imgSizeLabel}->show_all;
+                $self->{imgSizeOption}->show_all;
+                $self->{groupItems}->show_all;
+                $self->{groupByOption}->show_all;
+                $self->{secondarySort}->show_all;
+                $self->{secondarySortOption}->show_all;
+            }
+            else
+            {
+                $self->{resizeImgList}->hide_all;
+                $self->{labelColumns}->hide_all;
+                $self->{columns}->hide_all;
+                $self->{imgSizeLabel}->hide_all;
+                $self->{imgSizeOption}->hide_all;
+                $self->{groupItems}->hide_all;
+                $self->{groupByOption}->hide_all;
+                $self->{secondarySort}->hide_all;
+                $self->{secondarySortOption}->hide_all;
+            }
+        });  
+        $imagesStyleExpander->signal_connect('activate' => sub {
+            if (!$imagesStyleExpander->get_expanded)
+            {
+                $self->{useOverlays}->show_all;
+                $self->{listBgPicture}->show_all;
+                $self->{labelStyle}->show_all;
+                $self->{optionStyle}->show_all;
+                $self->{labelBg}->show_all;
+                $self->{buttonBg}->show_all;
+                $self->{labelFg}->show_all;
+                $self->{buttonFg}->show_all;
+            }
+            else
+            {
+                $self->{useOverlays}->hide_all;
+                $self->{listBgPicture}->hide_all;
+                $self->{labelStyle}->hide_all;
+                $self->{optionStyle}->hide_all;
+                $self->{labelBg}->hide_all;
+                $self->{buttonBg}->hide_all;
+                $self->{labelFg}->hide_all;
+                $self->{buttonFg}->hide_all;
+            }
+        });
 
         $self->show_all;
+        $imagesDisplayExpander->set_expanded(1);
+        $imagesStyleExpander->set_expanded(1);
 
         bless ($self, $class);
         return $self;

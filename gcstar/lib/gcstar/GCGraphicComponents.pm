@@ -3710,15 +3710,17 @@ BEGIN {
     
     sub new
     {
-        my ($proto, $label) = @_;
+        my ($proto, $label, $bold) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new($label);
 
         bless ($self, $class);
         $self->{hbox} = new Gtk2::HBox(0,0);
-        $self->{label} = new Gtk2::Label;
+        $self->{label} = new Gtk2::Label($label);
         $self->{label}->set_alignment(0,0.5);
+        $self->{label}->set_markup("<b>$label</b>")
+            if $bold;
         $self->{description} = new Gtk2::Label;
         $self->{description}->set_alignment(0,0);
         eval {$self->{description}->set_line_wrap_mode('word');};

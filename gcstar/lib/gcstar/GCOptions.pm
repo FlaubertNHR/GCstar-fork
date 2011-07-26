@@ -425,8 +425,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     sub initValues
     {
         my $self = shift;
-        print "INIT IN OPTIONS\n";
+
         $self->{viewChanged} = 0;
+        $self->{viewOptionsChanged} = 0;
         $self->{expert}->set_active($self->{options}->expert);
 
         if ($self->{options}->programs eq 'system')
@@ -604,81 +605,88 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         my $currentView = $self->{options}->view;
         $self->{options}->view($self->{viewOption}->getValue);
         
-        my $currentResizeImgList = $self->{options}->resizeImgList;
-        my $currentColumns = $self->{options}->columns;
-        my $currentListImgSize = $self->{options}->listImgSize;
-        my $currentImgSkin = $self->{options}->listImgSkin;
-        my $currentBg = $self->{options}->listBgColor;
-        my $currentFg = $self->{options}->listFgColor;
-        my $currentBgPicture = $self->{options}->listBgPicture;
-        my $currentUseOverlays = $self->{options}->useOverlays;
-        my $currentDetailImgSize = $self->{options}->detailImgSize;
-        my $currentDetails = $self->{model}->{preferences}->details;
-        my $currentGroupBy = $self->{model}->{preferences}->groupBy;
-        my $currentSecondarySort = $self->{model}->{preferences}->secondarySort;
-        my $currentGroupedFirst = $self->{model}->{preferences}->groupedFirst;
-        my $currentAddCount = $self->{model}->{preferences}->addCount;
-        $self->{options}->resizeImgList($self->{resizeImgList});
-        $self->{options}->columns($self->{columns});
-        $self->{options}->listImgSize($self->{listImgSize});
-        $self->{options}->listImgSkin($self->{listImgSkin});
-        $self->{options}->listBgColor($self->{mlbg});
-        $self->{options}->listFgColor($self->{mlfg});
-        $self->{options}->useOverlays($self->{useOverlays});
-        $self->{options}->listBgPicture($self->{listBgPicture});
-        $self->{options}->detailImgSize($self->{detailImgSize});
-        $self->{model}->{preferences}->details($self->{details});
-        $self->{model}->{preferences}->groupBy($self->{groupBy});
-        $self->{model}->{preferences}->secondarySort($self->{secondarySort});
-        $self->{model}->{preferences}->groupedFirst($self->{groupedFirst});
-        $self->{model}->{preferences}->addCount($self->{addCount});
-        if (
-             ($currentView != $self->{options}->view)
-             ||
-             (
-                ($self->{options}->view == 1)
-                &&
-                (
-                  ($currentResizeImgList != $self->{options}->resizeImgList)
-                  ||
-                  ($currentColumns != $self->{options}->columns)
-                  ||
-                  ($currentListImgSize ne $self->{options}->listImgSize)
-                  ||
-                  ($currentImgSkin ne $self->{options}->listImgSkin)
-                  ||
-                  ($currentBg ne $self->{options}->listBgColor)
-                  ||
-                  ($currentFg ne $self->{options}->listFgColor)
-                  ||
-                  ($currentBgPicture != $self->{options}->listBgPicture)
-                  ||
-                  ($currentUseOverlays != $self->{options}->useOverlays)
-                  ||
-                  ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
-                  ||
-                  ($currentSecondarySort ne $self->{model}->{preferences}->secondarySort)
-                )
-             )
-             ||
-             (
-                ($self->{options}->view == 2)
-                &&
-                (
-                  ($currentDetailImgSize ne $self->{options}->detailImgSize)
-                  ||
-                  ($currentDetails ne $self->{model}->{preferences}->details)
-                  ||
-                  ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
-                  ||
-                  ($currentSecondarySort ne $self->{model}->{preferences}->secondarySort)
-                  ||
-                  ($currentGroupedFirst ne $self->{model}->{preferences}->groupedFirst)
-                  ||
-                  ($currentAddCount ne $self->{model}->{preferences}->addCount)
-                )
-             )
-           )
+#        my $currentResizeImgList = $self->{options}->resizeImgList;
+#        my $currentColumns = $self->{options}->columns;
+#        my $currentListImgSize = $self->{options}->listImgSize;
+#        my $currentImgSkin = $self->{options}->listImgSkin;
+#        my $currentBg = $self->{options}->listBgColor;
+#        my $currentFg = $self->{options}->listFgColor;
+#        my $currentBgPicture = $self->{options}->listBgPicture;
+#        my $currentUseOverlays = $self->{options}->useOverlays;
+#        my $currentDetailImgSize = $self->{options}->detailImgSize;
+#        my $currentDetails = $self->{model}->{preferences}->details;
+#        my $currentGroupBy = $self->{model}->{preferences}->groupBy;
+#        my $currentSecondarySort = $self->{model}->{preferences}->secondarySort;
+#        my $currentGroupedFirst = $self->{model}->{preferences}->groupedFirst;
+#        my $currentAddCount = $self->{model}->{preferences}->addCount;
+#        $self->{options}->resizeImgList($self->{resizeImgList});
+#        $self->{options}->columns($self->{columns});
+#        $self->{options}->listImgSize($self->{listImgSize});
+#        $self->{options}->listImgSkin($self->{listImgSkin});
+#        $self->{options}->listBgColor($self->{mlbg});
+#        $self->{options}->listFgColor($self->{mlfg});
+#        $self->{options}->useOverlays($self->{useOverlays});
+#        $self->{options}->listBgPicture($self->{listBgPicture});
+#        $self->{options}->detailImgSize($self->{detailImgSize});
+#        $self->{model}->{preferences}->details($self->{details});
+#        $self->{model}->{preferences}->groupBy($self->{groupBy});
+#        $self->{model}->{preferences}->secondarySort($self->{secondarySort});
+#        $self->{model}->{preferences}->groupedFirst($self->{groupedFirst});
+#        $self->{model}->{preferences}->addCount($self->{addCount});
+#        if (
+#             ($currentView != $self->{options}->view)
+#             ||
+#             (
+#                ($self->{options}->view == 1)
+#                &&
+#                (
+#                  ($currentResizeImgList != $self->{options}->resizeImgList)
+#                  ||
+#                  ($currentColumns != $self->{options}->columns)
+#                  ||
+#                  ($currentListImgSize ne $self->{options}->listImgSize)
+#                  ||
+#                  ($currentImgSkin ne $self->{options}->listImgSkin)
+#                  ||
+#                  ($currentBg ne $self->{options}->listBgColor)
+#                  ||
+#                  ($currentFg ne $self->{options}->listFgColor)
+#                  ||
+#                  ($currentBgPicture != $self->{options}->listBgPicture)
+#                  ||
+#                  ($currentUseOverlays != $self->{options}->useOverlays)
+#                  ||
+#                  ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
+#                  ||
+#                  ($currentSecondarySort ne $self->{model}->{preferences}->secondarySort)
+#                )
+#             )
+#             ||
+#             (
+#                ($self->{options}->view == 2)
+#                &&
+#                (
+#                  ($currentDetailImgSize ne $self->{options}->detailImgSize)
+#                  ||
+#                  ($currentDetails ne $self->{model}->{preferences}->details)
+#                  ||
+#                  ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
+#                  ||
+#                  ($currentSecondarySort ne $self->{model}->{preferences}->secondarySort)
+#                  ||
+#                  ($currentGroupedFirst ne $self->{model}->{preferences}->groupedFirst)
+#                  ||
+#                  ($currentAddCount ne $self->{model}->{preferences}->addCount)
+#                )
+#             )
+#           )
+#        {
+#            $self->{parent}->setItemsList(0, 1);
+#            $self->{viewChanged} = 1;
+#        }
+
+        if (($currentView != $self->{options}->view)
+         || ($self->{viewOptionsChanged}))
         {
             $self->{parent}->setItemsList(0, 1);
             $self->{viewChanged} = 1;
@@ -1435,6 +1443,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         if ($code eq 'ok')
         {
             $self->{panel}->saveValues;
+            $self->{parent}->{viewOptionsChanged} = 1;
         }
         $self->hide;
     }
@@ -1448,7 +1457,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                        $parent->{lang}->{ImagesOptionsTitle},
                                       );
 
-        $self->{panel} = new GCImagesOptionsPanel($parent->{options}, $parent);
+        $self->{panel} = new GCImagesOptionsPanel($parent->{options}, $parent->{parent});
+        $self->{parent} = $parent;
 
         $self->vbox->pack_start($self->{panel},1,1,0);
 
@@ -1501,6 +1511,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         if ($code eq 'ok')
         {
             $self->saveValues;
+            $self->{parent}->{viewOptionsChanged} = 1;
         }
         $self->hide;
     }

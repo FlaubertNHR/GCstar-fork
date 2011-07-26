@@ -3068,6 +3068,7 @@ use Gtk2;
     sub setItemsList
     {
         my ($self, $init, $doNotSavePreferences) = @_;
+        GCUtils::printStack(5);
         my $view = $self->{options}->view;
         my $columns = $self->{options}->columns;
         $columns = 0 if $self->{options}->resizeImgList;
