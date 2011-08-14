@@ -124,7 +124,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                }
                $self->{isBox} = 0;
             }
-            elsif ($tagname eq 'h2')
+            elsif (($tagname eq 'h1') && ($attr->{class} eq 'module_title'))
             {
                 $self->{isName} = 1 if ! $self->{curInfo}->{name};
             }
@@ -132,21 +132,29 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isInfo} = 1;
             }
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'module_title_more plat_name'))
+            {
+                $self->{isPlatform} = 1;
+            }
+            elsif (($tagname eq 'span') && ($attr->{property} eq 'v:value'))
+            {
+                $self->{isRating} = 1;
+            }
+            elsif (($tagname eq 'span') && ($self->{isDesc} eq 1))
+            {
+                $self->{isDesc} = 2;
+            }
             elsif (($tagname eq 'p') && ($self->{isPlayers} eq 1))
             {
                 $self->{isPlayers} = 2;
             }
             elsif ($tagname eq 'p')
             {
-                $self->{isDesc} = 1 if $attr->{class} eq 'review deck';
+                $self->{isDesc} = 1 if (($attr->{class} eq 'review deck') || ($attr->{class} eq 'product deck'));
             }
             elsif ($tagname eq 'div')
             {
                 $self->{isDesc} = 1 if $attr->{class} eq 'f12 dots pb5 mb5';
-            }
-            elsif ($tagname eq 'title')
-            {
-                $self->{isPlatform} = 1;
             }
             elsif (($tagname eq 'li') && ($attr->{class} eq 'publisher'))
             {
@@ -180,6 +188,10 @@ use GCPlugins::GCgames::GCgamesCommon;
             elsif (($tagname eq 'a') && ($self->{isReleased} eq 1))
             {
                 $self->{isReleased} = 2;
+            }
+            elsif ($tagname eq 'span')
+            {
+                $self->{isExclu} = 1;
             }
         }
     }
@@ -272,25 +284,40 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $origtext =~ s/\n//g;
                 $self->{curInfo}->{name} = $origtext;
+                $self->{curInfo}->{exclusive} = 'true';
                 $self->{isName} = 0;
             }
-            elsif ($self->{isDesc})
+            elsif ($self->{isDesc} eq 2)
             {
                 $origtext =~ s/^\s*//;
                 $origtext =~ s/\s*$//;
                 $self->{curInfo}->{description} = $origtext;
                 $self->{isDesc} = 0;
             }
+            elsif ($self->{isPlatform})
+            {
+                $origtext =~ s/\(//;
+                $origtext =~ s/\)//;
+                $self->{curInfo}->{platform} = $origtext;
+                $self->{isPlatform} = 0;
+            }
+            elsif ($self->{isRating})
+            {
+                $self->{curInfo}->{ratingpress} = $origtext;
+                $self->{isRating} = 0;
+            }
+            elsif ($self->{isExclu})
+            {
+                if ( $origtext eq 'Also on')
+                {
+                    $self->{curInfo}->{exclusive} = 'false';
+                }
+                $self->{isExclu} = 0;
+            }
             elsif ($self->{isInfo})
             {
                 $self->{isPlayers} = 1 if $origtext =~ /Number of Players:\s*/;
                 $self->{isInfo} = 0;
-            }
-            elsif ($self->{isPlatform})
-            {
-                $origtext =~ /^.*?for\s*(.*?)\s*-/;
-                $self->{curInfo}->{platform} = $1;
-                $self->{isPlatform} = 0;
             }
             else
             {
@@ -352,6 +379,8 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{isInfo} = 0;
         $self->{isCheat} = 0;
         $self->{isDesc} = 0;
+        $self->{isPlatform} = 0;
+        $self->{isRating} = 0;
         $self->{section} = '';
         $self->{isSection} = 0;
         $self->{isDeveloper} = 0;
@@ -360,6 +389,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{isReleased} = 0;
         $self->{isPlayers} = 0;
         $self->{isBox} = 0;
+        $self->{isExclu} = 0;
 
         return $self;
     }
@@ -394,6 +424,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 	
         #return 'http://www.gamespot.com/search.html?qs='.$word.'&sub=g&stype=11&type=11';
         return 'http://www.gamespot.com/pages/search/solr_search_ajax.php?q='.$word.'&type=game&offset=0&tags_only=false&sort=false';
+        #return 'http://www.gamespot.com/search.html?qs=' .$word. '&tag=masthead%3Bsearch';
     }
     
     sub getItemUrl
