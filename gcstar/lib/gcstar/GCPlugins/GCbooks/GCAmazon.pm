@@ -261,15 +261,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;		
-        use Switch;
 
-        my $key;
-        switch ($self->{searchField}) {        
-            case "authors" { $key = 'Author'; }
-            case "title" { $key = 'Title'; }
-            case "isbn" { $key = 'Keywords';
-                          $word =~ s/\D//g; }
-        }                        
+        my $key = 
+            ($self->{searchField} eq 'authors') ? 'Author' :
+            ($self->{searchField} eq 'title')   ? 'Title' :
+            ($self->{searchField} eq 'isbn')    ? 'Keywords' :
+                                                  '';
+       $word =~ s/\D//g
+            if $key eq 'Keywords';
 		return $self->baseAWSUrl."&Operation=ItemSearch&$key=$word&SearchIndex=Books&ResponseGroup=Medium";
     }
     
