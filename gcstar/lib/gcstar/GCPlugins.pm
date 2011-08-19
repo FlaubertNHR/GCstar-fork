@@ -612,20 +612,7 @@ sub loadAllPlugins
             {
                 push @data, $_ if $self->{model}->getPlugin($_)->getLang eq $langName;
             }
-            $self->setListData(\@data);
-        }
-
-        sub getUnusedLabel
-        {
-            my $self = shift;
-            
-            return $self->{parent}->{lang}->{MultiSiteUnused};
-        }
-        sub getUsedLabel
-        {
-            my $self = shift;
-            
-            return $self->{parent}->{lang}->{MultiSiteUsed};
+            $self->getDoubleList->setListData(\@data);
         }
 
         sub setModel
@@ -641,7 +628,10 @@ sub loadAllPlugins
             my $class = ref($proto) || $proto;
             my $self  = $class->SUPER::new(
                                     $parent,
-                                    $parent->{lang}->{MultiSiteTitle}
+                                    $parent->{lang}->{MultiSiteTitle},
+                                    0,
+                                    $parent->{lang}->{MultiSiteUnused},
+                                    $parent->{lang}->{MultiSiteUsed}
                                 );
             bless ($self, $class);
 
@@ -665,8 +655,8 @@ sub loadAllPlugins
                 $self->clearList;
             });            
             
-            $self->{vboxUnused}->pack_start($langButton, 0, 0, 0);
-            $self->{vboxUsed}->pack_start($clearButton, 0, 0, 0);
+            $self->getDoubleList->setDataHandler($self);
+            $self->getDoubleList->addBottomButtons($langButton,$clearButton);
             
             return $self;
         }

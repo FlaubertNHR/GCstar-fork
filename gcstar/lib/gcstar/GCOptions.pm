@@ -1328,7 +1328,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{splash}->set_active(1) if (! $options->exists('splash'));
         $self->{spellCheck} = 0;
         my $restoreAccelOffset = 0;
-        if ($GCGraphicComponents::hasSpellChecker)
+        if ($GCBaseWidgets::hasSpellChecker)
         {
             $self->{spellCheck} = new Gtk2::CheckButton($parent->{lang}->{OptionsSpellCheck});
             $self->{spellCheck}->set_active($options->spellCheck);

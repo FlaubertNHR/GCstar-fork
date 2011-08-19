@@ -1595,12 +1595,12 @@ use strict;
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = $class->SUPER::new($parent, 'Toolbar configuration', 1);
+        my $self  = $class->SUPER::new($parent, 'Toolbar configuration', 1,
+            $parent->{lang}->{ImportExportFieldsUnused}, $parent->{lang}->{ImportExportFieldsUsed});
 
         bless($self, $class);
 
         $self->{separatorString} = $self->{parent}->{lang}->{ToolbarSeparator};
-        $self->addToPermanent($self->{separatorString});
 
         my $defaultButton = new GCButton->newFromStock('gtk-undo', 0, $parent->{lang}->{PanelRestoreDefault});
         $defaultButton->set_border_width($GCUtils::margin);
@@ -1613,8 +1613,9 @@ use strict;
             $self->clearList;
         });            
         
-        $self->{vboxUnused}->pack_start($defaultButton, 0, 0, 0);
-        $self->{vboxUsed}->pack_start($clearButton, 0, 0, 0);
+        $self->getDoubleList->addToPermanent($self->{separatorString});
+        $self->getDoubleList->setDataHandler($self);
+        $self->getDoubleList->addBottomButtons($defaultButton,$clearButton);
 
         $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/'.$GCToolBar::CONFIGURATION_FILE;
         $self->{conversionMap} = {};
@@ -1683,25 +1684,12 @@ use strict;
         close CONFIG;
     }
         
-    sub getUnusedLabel
-    {
-        my $self = shift;
-        
-        return $self->{parent}->{lang}->{ImportExportFieldsUnused};
-    }
-    sub getUsedLabel
-    {
-        my $self = shift;
-        
-        return $self->{parent}->{lang}->{ImportExportFieldsUsed};
-    }
-
     sub preFill
     {
         my $self = shift;
         
         my @data;
-        $self->setListData($self->getDefaultData);
+        $self->getDoubleList->setListData($self->getDefaultData);
     }
     
     sub getDataFromList

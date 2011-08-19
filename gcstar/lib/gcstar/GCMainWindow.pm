@@ -40,7 +40,7 @@ use Gtk2;
     use GCDialogs;
     use GCPlugins;
     use GCModel;
-    use GCGraphicComponents;
+    use GCGraphicComponents::GCBaseWidgets;
     use GCMenu;
     use GCPanel;
     use GCUtils 'glob';
@@ -3068,7 +3068,7 @@ use Gtk2;
     sub setItemsList
     {
         my ($self, $init, $doNotSavePreferences) = @_;
-        GCUtils::printStack(5);
+
         my $view = $self->{options}->view;
         my $columns = $self->{options}->columns;
         $columns = 0 if $self->{options}->resizeImgList;
@@ -3095,9 +3095,7 @@ use Gtk2;
             $self->{itemsView} = new GCDetailedList($self);
         }
         $self->{itemsView}->{initializing} = 1;
-        # It directly passes the dialog window as the options manager
-        # It should be changed by creating an actual options manager that
-        # the dialog window will also use.
+
         $self->{listOptionsPanel}->setView($view);
 
         $self->setExpandCollapseInContext($self->{itemsView}->couldExpandAll);
@@ -3610,23 +3608,23 @@ use Gtk2;
                     # One url has been dropped, parse it for item data
                     $self->loadUrl($files[0]);
                 }
-                elsif ((grep {$_ eq $extension} @GCGraphicComponents::videoExtensions)
+                elsif ((grep {$_ eq $extension} @GCBaseWidgets::videoExtensions)
                          && ($self->{model}->{collection}->{name} eq 'GCfilms'))
                 {
                     # At least one video file was dropped and a movie collection is open    
-                    $self->handleDroppedFiles(\@files, \@GCGraphicComponents::videoExtensions, 'trailer');
+                    $self->handleDroppedFiles(\@files, \@GCBaseWidgets::videoExtensions, 'trailer');
                 }
-                elsif ((grep {$_ eq $extension} @GCGraphicComponents::ebookExtensions)
+                elsif ((grep {$_ eq $extension} @GCBaseWidgets::ebookExtensions)
                          && ($self->{model}->{collection}->{name} eq 'GCbooks'))
                 {
                     # At least one ebook file was dropped and a book collection is open    
-                    $self->handleDroppedFiles(\@files, \@GCGraphicComponents::ebookExtensions, 'digitalfile');
+                    $self->handleDroppedFiles(\@files, \@GCBaseWidgets::ebookExtensions, 'digitalfile');
                 }
-                elsif ((grep {$_ eq $extension} @GCGraphicComponents::audioExtensions)
+                elsif ((grep {$_ eq $extension} @GCBaseWidgets::audioExtensions)
                          && ($self->{model}->{collection}->{name} eq 'GCmusics'))
                 {
                     # At least one audio file was dropped and a music collection is open    
-                    $self->handleDroppedFiles(\@files, \@GCGraphicComponents::audioExtensions, 'playlist');
+                    $self->handleDroppedFiles(\@files, \@GCBaseWidgets::audioExtensions, 'playlist');
                 }
                 else
                 {

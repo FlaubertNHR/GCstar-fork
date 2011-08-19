@@ -24,7 +24,7 @@ package GCPanel;
 use utf8;
 use Gtk2;
 use GCBorrowings;
-use GCGraphicComponents;
+use GCGraphicComponents::GCBaseWidgets;
 
 use strict;
 

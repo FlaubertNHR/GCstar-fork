@@ -1881,7 +1881,7 @@ use Gtk2;
 
     use base 'GCModalDialog';
 
-    use GCGraphicComponents;
+    use GCGraphicComponents::GCBaseWidgets;
 
     sub setPersonalMode
     {

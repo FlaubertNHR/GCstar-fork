@@ -1,4 +1,4 @@
-package GCGraphicComponents;
+package GCBaseWidgets;
 
 ###################################################
 #
@@ -3863,7 +3863,7 @@ BEGIN {
     sub setModel
     {
         my ($self, $model) = @_;
-        
+
         $self->{listModel}->clear;
         my $field;
         my @fieldsInfo = @{$model->getDisplayedInfo};
