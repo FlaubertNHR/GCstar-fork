@@ -405,7 +405,7 @@ Logo und Webdesign von le Spektre',
         'OptionsPicturesWorkingDir' => '%WORKING_DIR% oder . wird durch das Verzeichnis der Sammlung ersetzt (nur am Anfang der Pfadangabe nutzen!)',
         'OptionsPicturesFileBase' => '%FILE_BASE% wird durch den Dateinamen der Sammlung ohne Erweiterung (.gcs) ersetzt',
         'OptionsPicturesWorkingDirError' => '%WORKING_DIR% kann nur am Anfang der Pfadangabe für die Bilder genutzt werden',
-        'OptionsConfigureMailers' => 'Email Programmeinstellung',
+        'OptionsConfigureMailers' => 'E-Mail Programmeinstellung',
 
         'ImagesOptionsButton' => 'Einstellungen',
         'ImagesOptionsTitle' => 'Einstellungen für die Bilderliste',
@@ -545,7 +545,7 @@ Logo und Webdesign von le Spektre',
         'PluginsAuthor' => 'Autor',
         'PluginsLang' => 'Sprache',
         'PluginsUseSite' => 'Gewählte Seite für zukünftige Suchen verwenden',
-        'PluginsPreferredTooltip' => 'Site recommended by GCstar',
+        'PluginsPreferredTooltip' => 'Empfohlen von GCstar',
         'PluginDisabled' => 'Deaktiviert',
 
         'BorrowersTitle' => 'Entleiher bearbeiten',
@@ -612,7 +612,7 @@ Füge einige davon in der Filtersektion unter Einstellungen hinzu.',
         'PropertiesName' => 'Name der Sammlung',
         'PropertiesLang' => 'Sprachcode',
         'PropertiesOwner' => 'Besitzer',
-        'PropertiesEmail' => 'Email',
+        'PropertiesEmail' => 'E-Mail',
         'PropertiesDescription' => 'Beschreibung',
         'PropertiesFile' => 'Dateieigenschaften',
         'PropertiesFilePath' => 'Vollständiger Pfad',
@@ -622,14 +622,14 @@ Füge einige davon in der Filtersektion unter Einstellungen hinzu.',
         'PropertiesCollection' => 'Eigenschaften der Sammlung',
         'PropertiesDefaultPicture' => 'Standardbild',
 
-        'MailProgramsTitle' => 'Programm zum senden von Emails',
+        'MailProgramsTitle' => 'Programm zum senden von E-Mails',
         'MailProgramsName' => 'Name',
         'MailProgramsCommand' => 'Kommandozeile',
         'MailProgramsRestore' => 'Vorgabe wiederherstellen',
         'MailProgramsAdd' => 'Programm hinzufügen',
         'MailProgramsInstructions' => 'In der Kommandozeile werden einige Ersetzungen vorgenommen:
- %f wird ersetzt mit der Email Adresse des Nutzers.
- %t wird ersetzt mit der Email Adresse des Empfängers.
+ %f wird ersetzt mit der E-Mailadresse des Nutzers.
+ %t wird ersetzt mit der E-Mailadresse des Empfängers.
  %s wird ersetzt mit dem Betreff der Nachricht.
  %b wird ersetzt mit dem Nachrichtentext.',
 
