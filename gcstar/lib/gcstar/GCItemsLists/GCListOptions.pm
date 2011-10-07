@@ -27,7 +27,7 @@ use Gtk2;
 
 {
     package GCListOptionsPanel;
-    use base "Gtk2::VBox";
+    use base "Gtk2::Frame";
     
     sub setView
     {
@@ -56,12 +56,10 @@ use Gtk2;
             }
             else
             {
-#                $self->{panel} = new GCEmptyOptionsPanel($self->{optionsManager}, $self->{parent});
-#                $self->{cancel}->set_sensitive(0);
-#                $self->{apply}->set_sensitive(0);
                 $self->{panel} = new GCDetailedOptionsPanel($self->{parent}->{model}->{preferences}, $self->{parent});
             }
             $self->{scroll}->add_with_viewport($self->{panel});
+            $self->{scroll}->child->set_shadow_type('none');
         }
         $self->{panel}->initValues;
     }
@@ -77,14 +75,18 @@ use Gtk2;
         $self->{scroll} = new Gtk2::ScrolledWindow;
         $self->{scroll}->set_policy ('automatic', 'automatic');
         $self->{scroll}->set_shadow_type('none');
-        my $hbox = new Gtk2::HBox(0,0);
+        $self->{hboxButtons} = new Gtk2::HBox(0,0);
         $self->{cancel} = GCButton->newFromStock('gtk-clear');
         $self->{apply} = GCButton->newFromStock('gtk-apply');
         
-        $hbox->pack_end($self->{apply}, 0, 0, $GCUtils::halfMargin);
-        $hbox->pack_end($self->{cancel}, 0, 0, $GCUtils::halfMargin);
-        $self->pack_start($self->{scroll}, 1, 1, 0);
-        $self->pack_start($hbox, 0, 0, 0);
+        $self->{vbox} = new Gtk2::VBox(0,0);
+
+        $self->{hboxButtons}->pack_end($self->{apply}, 0, 0, $GCUtils::halfMargin);
+        $self->{hboxButtons}->pack_end($self->{cancel}, 0, 0, $GCUtils::halfMargin);
+        $self->add($self->{vbox});
+
+        $self->{vbox}->pack_start($self->{scroll}, 1, 1, $GCUtils::quarterMargin);
+        $self->{vbox}->pack_start($self->{hboxButtons}, 0, 0, $GCUtils::quarterMargin);
 
         $self->{cancel}->signal_connect('clicked' => sub {
             $self->{panel}->initValues
@@ -367,7 +369,7 @@ use Gtk2;
 {
     # Class used to let user select detailed options
     package GCDetailedOptionsPanel;
-    use base "Gtk2::Table";
+    use base "Gtk2::VBox";
    
     
     sub initValues
@@ -421,7 +423,7 @@ use Gtk2;
     {
         my ($proto, $optionsManager, $parent, $preIdList) = @_;
         my $class = ref($proto) || $proto;
-        my $self = $class->SUPER::new(10,7);
+        my $self = $class->SUPER::new(0,0);
 
         $self->{lang} = $parent->{lang};
         $self->{optionsManager} = $optionsManager;
@@ -429,8 +431,6 @@ use Gtk2;
         bless ($self, $class);
 
         $self->set_border_width($GCUtils::margin);
-        $self->set_col_spacings($GCUtils::margin);
-        #$self->set_row_spacings($GCUtils::halfMargin);
 
         $self->{groupItems} = new GCLabel($self->{lang}->{DetailedOptionsGroupItems});
         $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
@@ -450,64 +450,32 @@ use Gtk2;
                                  (sort keys %imgSizes);
         $self->{imgSizeOption}->setValues(\@imgValues);
 
-        #my $preferencesLabel = new GCHeaderLabel($self->{lang}->{OptionsDetailedPreferencesGroup});
         my $preferencesExpander = new GCExpander($self->{lang}->{OptionsDetailedPreferencesGroup}, 1);
-        $self->attach($preferencesExpander, 0, 6, 0, 1, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->pack_start($preferencesExpander, 0, 0, $GCUtils::quarterMargin);
 
-        $self->attach($self->{imgSizeLabel}, 2, 3, 1, 2, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{imgSizeOption}, 3, 4, 1, 2, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        my $tablePreferences = new Gtk2::Table(4, 5);
+        $tablePreferences->set_col_spacings($GCUtils::margin);
 
-        $self->attach($self->{groupItems}, 2, 3, 2, 3, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{groupByOption}, 3, 4, 2, 3, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{secondarySort}, 2, 3, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{secondarySortOption}, 3, 4, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $tablePreferences->attach($self->{imgSizeLabel}, 2, 3, 1, 2, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $tablePreferences->attach($self->{imgSizeOption}, 3, 4, 1, 2, 'fill', 'fill', 0, $GCUtils::quarterMargin);
 
-        $self->attach($self->{groupedFirst}, 2, 4, 4, 5, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{addCount}, 2, 4, 5, 6, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $tablePreferences->attach($self->{groupItems}, 2, 3, 2, 3, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $tablePreferences->attach($self->{groupByOption}, 3, 4, 2, 3, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $tablePreferences->attach($self->{secondarySort}, 2, 3, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $tablePreferences->attach($self->{secondarySortOption}, 3, 4, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
 
-        #my $fieldsLabel = new GCHeaderLabel($self->{lang}->{DetailedOptionsFields});
+        $tablePreferences->attach($self->{groupedFirst}, 2, 4, 4, 5, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $tablePreferences->attach($self->{addCount}, 2, 4, 5, 6, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+
+        $preferencesExpander->add($tablePreferences);
+
         my $fieldsExpander = new GCExpander($self->{lang}->{DetailedOptionsFields}, 1);
         my @tmpFieldsArray = split m/\|/, $optionsManager->details;
         $self->{fieldsSelection} = new GCFieldsSelectionWidget($parent, \@tmpFieldsArray, 1);
 
-        $self->attach($fieldsExpander, 0, 6, 8, 9, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{fieldsSelection}, 0, 6, 9, 10, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-
-        $preferencesExpander->signal_connect('activate' => sub {
-            if (!$preferencesExpander->get_expanded)
-            {
-                $self->{imgSizeLabel}->show_all;
-                $self->{imgSizeOption}->show_all;
-                $self->{groupItems}->show_all;
-                $self->{groupByOption}->show_all;
-                $self->{secondarySort}->show_all;
-                $self->{secondarySortOption}->show_all;
-                $self->{groupedFirst}->show_all;
-                $self->{addCount}->show_all;
-            }
-            else
-            {
-                $self->{imgSizeLabel}->hide_all;
-                $self->{imgSizeOption}->hide_all;
-                $self->{groupItems}->hide_all;
-                $self->{groupByOption}->hide_all;
-                $self->{secondarySort}->hide_all;
-                $self->{secondarySortOption}->hide_all;
-                $self->{groupedFirst}->hide_all;
-                $self->{addCount}->hide_all;
-            }
-        });
-
-        $fieldsExpander->signal_connect('activate' => sub {
-            if (!$fieldsExpander->get_expanded)
-            {
-                $self->{fieldsSelection}->show_all;
-            }
-            else
-            {
-                $self->{fieldsSelection}->hide_all;
-            }
-        });
+        $self->pack_start($fieldsExpander, 0, 0, $GCUtils::quarterMargin);
+        $fieldsExpander->add($self->{fieldsSelection});
+        $self->{fieldsSelection}->set_border_width($GCUtils::margin);
 
         $preferencesExpander->set_expanded(1);
         $fieldsExpander->set_expanded(1);

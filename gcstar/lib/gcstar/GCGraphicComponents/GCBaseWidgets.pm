@@ -3944,7 +3944,7 @@ BEGIN {
         $self->{options} = $parent->{options};
         $self->{window} = $parent;
 
-        ($widget, undef) = GCGraphicComponents::createWidget($self, $info, $comparison);
+        ($widget, undef) = GCBaseWidgets::createWidget($self, $info, $comparison);
 
         if ($info->{type} eq 'history text')
         {

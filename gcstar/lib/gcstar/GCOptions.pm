@@ -605,86 +605,6 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         my $currentView = $self->{options}->view;
         $self->{options}->view($self->{viewOption}->getValue);
         
-#        my $currentResizeImgList = $self->{options}->resizeImgList;
-#        my $currentColumns = $self->{options}->columns;
-#        my $currentListImgSize = $self->{options}->listImgSize;
-#        my $currentImgSkin = $self->{options}->listImgSkin;
-#        my $currentBg = $self->{options}->listBgColor;
-#        my $currentFg = $self->{options}->listFgColor;
-#        my $currentBgPicture = $self->{options}->listBgPicture;
-#        my $currentUseOverlays = $self->{options}->useOverlays;
-#        my $currentDetailImgSize = $self->{options}->detailImgSize;
-#        my $currentDetails = $self->{model}->{preferences}->details;
-#        my $currentGroupBy = $self->{model}->{preferences}->groupBy;
-#        my $currentSecondarySort = $self->{model}->{preferences}->secondarySort;
-#        my $currentGroupedFirst = $self->{model}->{preferences}->groupedFirst;
-#        my $currentAddCount = $self->{model}->{preferences}->addCount;
-#        $self->{options}->resizeImgList($self->{resizeImgList});
-#        $self->{options}->columns($self->{columns});
-#        $self->{options}->listImgSize($self->{listImgSize});
-#        $self->{options}->listImgSkin($self->{listImgSkin});
-#        $self->{options}->listBgColor($self->{mlbg});
-#        $self->{options}->listFgColor($self->{mlfg});
-#        $self->{options}->useOverlays($self->{useOverlays});
-#        $self->{options}->listBgPicture($self->{listBgPicture});
-#        $self->{options}->detailImgSize($self->{detailImgSize});
-#        $self->{model}->{preferences}->details($self->{details});
-#        $self->{model}->{preferences}->groupBy($self->{groupBy});
-#        $self->{model}->{preferences}->secondarySort($self->{secondarySort});
-#        $self->{model}->{preferences}->groupedFirst($self->{groupedFirst});
-#        $self->{model}->{preferences}->addCount($self->{addCount});
-#        if (
-#             ($currentView != $self->{options}->view)
-#             ||
-#             (
-#                ($self->{options}->view == 1)
-#                &&
-#                (
-#                  ($currentResizeImgList != $self->{options}->resizeImgList)
-#                  ||
-#                  ($currentColumns != $self->{options}->columns)
-#                  ||
-#                  ($currentListImgSize ne $self->{options}->listImgSize)
-#                  ||
-#                  ($currentImgSkin ne $self->{options}->listImgSkin)
-#                  ||
-#                  ($currentBg ne $self->{options}->listBgColor)
-#                  ||
-#                  ($currentFg ne $self->{options}->listFgColor)
-#                  ||
-#                  ($currentBgPicture != $self->{options}->listBgPicture)
-#                  ||
-#                  ($currentUseOverlays != $self->{options}->useOverlays)
-#                  ||
-#                  ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
-#                  ||
-#                  ($currentSecondarySort ne $self->{model}->{preferences}->secondarySort)
-#                )
-#             )
-#             ||
-#             (
-#                ($self->{options}->view == 2)
-#                &&
-#                (
-#                  ($currentDetailImgSize ne $self->{options}->detailImgSize)
-#                  ||
-#                  ($currentDetails ne $self->{model}->{preferences}->details)
-#                  ||
-#                  ($currentGroupBy ne $self->{model}->{preferences}->groupBy)
-#                  ||
-#                  ($currentSecondarySort ne $self->{model}->{preferences}->secondarySort)
-#                  ||
-#                  ($currentGroupedFirst ne $self->{model}->{preferences}->groupedFirst)
-#                  ||
-#                  ($currentAddCount ne $self->{model}->{preferences}->addCount)
-#                )
-#             )
-#           )
-#        {
-#            $self->{parent}->setItemsList(0, 1);
-#            $self->{viewChanged} = 1;
-#        }
-
         if (($currentView != $self->{options}->view)
          || ($self->{viewOptionsChanged}))
         {
@@ -768,16 +688,12 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             $self->{cdDeviceLabel}->hide_all;
             $self->{cdDevice}->hide_all;
             # Pictures
-#            $self->{labelImagesGroup}->hide_all;
-#            $self->{labelImages}->hide_all;
-#            $self->{images}->hide_all;
             $self->{picturesNameFormat}->hide_all;
             $self->{picturesNameAuto}->hide_all;
             $self->{picturesNameTitle}->hide_all;
             $self->{useRelativePaths}->hide_all;
             # Internet searches
             $self->{searchStop}->hide_all;
-            #$self->{bigPics}->hide_all;
             # Internet access
             $self->{proxycb}->hide_all;
             $self->{proxyurl}->hide_all;
@@ -853,7 +769,6 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         
         
         $fieldsDialog->show;
-        $self->{details} = join('|', @{$self->{fields}});
         $fieldsDialog->destroy;
     }
 
@@ -1398,12 +1313,6 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tabs->append_page_menu($vboxInternet, $internetButton, Gtk2::Label->new($parent->{lang}->{OptionsInternet}));
         $tabs->append_page_menu($vboxConvenience, $conveniencesButton, Gtk2::Label->new($parent->{lang}->{OptionsConveniences}));
 
-#        $tabs->append_page($vboxMain, $parent->{lang}->{OptionsMain});
-#        $tabs->append_page($vboxDisplay, $parent->{lang}->{OptionsDisplay});
-#        $tabs->append_page($vboxPath, $parent->{lang}->{OptionsPaths});
-#        $tabs->append_page($vboxInternet, $parent->{lang}->{OptionsInternet});
-#        $tabs->append_page($vboxConvenience, $parent->{lang}->{OptionsConveniences});
-
         $tabs->set_tab_label_packing ($vboxMain, 1, 0, 'start');
         $tabs->set_tab_label_packing ($vboxDisplay, 1, 0, 'start');
         $tabs->set_tab_label_packing ($vboxPath, 1, 0, 'start');
@@ -1470,47 +1379,20 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 {
     # Class used to let user select detailed options
     package GCDetailedOptionsDialog;
-    use GCDialogs;
-    use base 'GCFieldsSelectionDialog';
-    
-    sub initValues
-    {
-        my $self = shift;
-        
-        $self->{imgSizeOption}->setValue($self->{parent}->{detailImgSize});
-        $self->{groupByOption}->setValue($self->{parent}->{groupBy});
-        $self->{secondarySortOption}->setValue($self->{parent}->{secondarySort});
-        $self->{groupedFirst}->setValue($self->{parent}->{groupedFirst});
-        $self->{addCount}->setValue($self->{parent}->{addCount});
-    }
-    
-    sub saveValues
-    {
-        my $self = shift;
-        
-        $self->{parent}->{detailImgSize} = $self->{imgSizeOption}->getValue;
-        $self->{parent}->{groupBy} =  $self->{groupByOption}->getValue;
-        $self->{parent}->{secondarySort} =  $self->{secondarySortOption}->getValue;
-        $self->{parent}->{groupedFirst} =  $self->{groupedFirst}->getValue;
-        $self->{parent}->{addCount} =  $self->{addCount}->getValue;
-    }
-    
-    sub hideExtra
-    {
-        my $self = shift;
-
-    }
+    use base "GCModalDialog";
+    use GCItemsLists::GCListOptions;
 
     sub show
     {
         my $self = shift;
 
-        $self->initValues;
+        $self->{panel}->initValues;
         
-        my $code = $self->SUPER::show;
+        $self->show_all;
+        my $code = $self->run;
         if ($code eq 'ok')
         {
-            $self->saveValues;
+            $self->{panel}->saveValues;
             $self->{parent}->{viewOptionsChanged} = 1;
         }
         $self->hide;
@@ -1518,64 +1400,23 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     
     sub new
     {
-        my ($proto, $parent, $preIdList) = @_;
+        my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
+        
         my $self  = $class->SUPER::new($parent,
                                        $parent->{lang}->{DetailedOptionsTitle},
-                                       $preIdList,
-                                       1);
+                                      );
+
+        $self->{panel} = new GCDetailedOptionsPanel($parent->{model}->{preferences}, $parent->{parent});
+        $self->{parent} = $parent;
+
+        $self->vbox->pack_start($self->{panel},1,1,0);
 
         bless ($self, $class);
-
-        my $tableLayout = new Gtk2::Table(9,7);
-        $tableLayout->set_border_width($GCUtils::margin);
-        $tableLayout->set_col_spacings($GCUtils::margin);
-        $tableLayout->set_row_spacings($GCUtils::halfMargin);
-
-        $self->{groupItems} = new GCLabel($parent->{lang}->{DetailedOptionsGroupItems});
-        $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
-        $self->{groupByOption}->setModel($parent->{parent}->{model});
-
-        $self->{secondarySort} = new GCLabel($parent->{lang}->{DetailedOptionsSecondarySort});
-        $self->{secondarySortOption} = new GCFieldSelector(0, undef, 1);
-        $self->{secondarySortOption}->setModel($parent->{parent}->{model});
-
-        $self->{groupedFirst} = new GCCheckBox($parent->{lang}->{DetailedOptionsGroupedFirst});
-        $self->{addCount} = new GCCheckBox($parent->{lang}->{DetailedOptionsAddCount});
-        
-        my $imgSizeLabel = new GCLabel($parent->{lang}->{DetailedOptionsImageSize});
-        $self->{imgSizeOption} = new GCMenuList;
-        my %imgSizes = %{$parent->{lang}->{ImagesOptionsSizeList}};
-        my @imgValues = map {{value => $_, displayed => $imgSizes{$_}}}
-                                 (sort keys %imgSizes);
-        $self->{imgSizeOption}->setValues(\@imgValues);
-
-        my $preferencesLabel = new GCHeaderLabel($parent->{lang}->{OptionsDetailedPreferencesGroup});
-        $tableLayout->attach($preferencesLabel, 0, 6, 0, 1, 'fill', 'fill', 0, 0);
-
-        $tableLayout->attach($imgSizeLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{imgSizeOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);
-
-        $tableLayout->attach($self->{groupItems}, 2, 3, 2, 3, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{groupByOption}, 3, 4, 2, 3, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{secondarySort}, 2, 3, 3, 4, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{secondarySortOption}, 3, 4, 3, 4, 'fill', 'fill', 0, 0);
-
-        $tableLayout->attach($self->{groupedFirst}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
-        $tableLayout->attach($self->{addCount}, 2, 4, 5, 6, 'fill', 'fill', 0, 0);
-
-        my $fieldsLabel = new GCHeaderLabel($parent->{lang}->{DetailedOptionsFields});
-        $tableLayout->attach($fieldsLabel, 0, 6, 8, 9, 'fill', 'fill', 0, 0);
-
-        $self->vbox->pack_start($tableLayout,0,0,0);
-        $self->vbox->remove($self->{marginBox});
-        $self->vbox->reorder_child($tableLayout,0);
-
-        $self->set_default_size(-1,480);
-
         return $self;
     }
 }
+
 
 {
     # Class used to let user select program to run
