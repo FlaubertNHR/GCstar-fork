@@ -63,14 +63,15 @@ use strict;
     
     sub refreshInfo
     {
-        my ($self, $info, $forceRefresh) = @_;
+        my ($self, $info, $cacheRefresh) = @_;
         $self->{tooltips}->set_tip($self, $info->{title}, '');
-        my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
-                                                        undef,
-                                                        $self->{file},
-                                                        $self->{collectionDir});
+        delete $self->{zoomedPixbufCache};
+#        my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
+#                                                        undef,
+#                                                        $self->{file},
+#                                                        $self->{collectionDir});
 
-        my $pixbuf = $self->createPixbuf($displayedImage, $info, $forceRefresh);
+        my $pixbuf = $self->createPixbuf($info, $cacheRefresh);
         if (! $self->{style}->{withImage})
         {
             $self->modify_bg('normal', $self->{style}->{inactiveBg});
@@ -119,6 +120,30 @@ use strict;
             $widget->{container}->showPopupMenu($event->button, $event->time) if ($event->button eq 3);
             $widget->grab_focus;
         });
+
+        $self->signal_handler_disconnect($self->{enterHandler})
+            if $self->{enterHandler};
+        $self->{enterHandler} = $self->signal_connect('enter_notify_event' => sub {
+            my ($widget, $event) = @_;
+            if (!$widget->{selected})
+            {
+                my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.05);
+                $widget->child->set_from_pixbuf($pixbuf);
+            }
+        });
+        
+        $self->signal_handler_disconnect($self->{leaveHandler})
+            if $self->{leaveHandler};
+        $self->{leaveHandler} = $self->signal_connect('leave_notify_event' => sub {
+            my ($widget, $event) = @_;
+            if (!$widget->{selected})
+            {
+                my $pixbuf = $self->createPixbuf($self->{info}, 0, 1);
+                $widget->child->set_from_pixbuf($pixbuf);
+            }
+        });
+        
+        
 
         $self->signal_handler_disconnect($self->{keyHandler})
             if $self->{keyHandler};
@@ -201,27 +226,7 @@ use strict;
         #$self->{previousPixbuf} = undef unless $keepPrevious;
         $self->{previousPixbuf} = $pixbuf->copy unless $keepPrevious;
         
-        #$self->{style}->{overlayPaddingTop} = 0;
-        #$self->{style}->{overlayPaddingBottom} = 0;
-        #$self->{style}->{overlayPaddingLeft} = 0;
-        #$self->{style}->{overlayPaddingRight} = 0;
-        #$self->{container}->{parent}->{model}->{collection}->{options}->{defaults}->{listImageWidth} += 10;
-        #$self->{container}->{parent}->{model}->{collection}->{options}->{defaults}->{listImageHeight} += 10;
-       
-#        my $displayedImage = GCUtils::getDisplayedImage($self->{info}->{picture},
-#                                                        undef,
-#                                                        $self->{file},
-#                                                        $self->{collectionDir});
-#
-#        $pixbuf = $self->createPixbuf($displayedImage, $self->{info}, 0, 1);
-#        if (! $self->{style}->{withImage})
-#        {
-#            $self->modify_bg('normal', $self->{style}->{inactiveBg});
-#        }
-#        $self->{previousPixbuf} = $pixbuf->copy;
-#        $self->child->set_from_pixbuf($pixbuf);
-        
-        
+        $pixbuf = $self->createPixbuf($self->{info}, 0, 1.1);
         
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
         $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{style}->{activeBgValue}, $self->{style}->{activeBgValue});
@@ -241,7 +246,9 @@ use strict;
     
     sub createPixbuf
     {
-        my ($self, $displayedImage, $info, $cacheRefresh) = @_;
+        my ($self, $info, $cacheRefresh, $zoom) = @_;
+        
+        my $displayedImage = $info->{picture};
         my $pixbuf = undef;
         
         my $borrower = $info->{borrower};
@@ -253,7 +260,24 @@ use strict;
             $self->{imageCache}->forceCacheUpdateForNextUse;
         }
         
-        $pixbuf = $self->{imageCache}->getPixbuf($info);
+        if ($zoom)
+        {
+            if (! exists $self->{zoomedPixbufCache}->{$zoom})
+            {
+                $self->{zoomedPixbufCache}->{$zoom} = $self->{imageCache}->getPixbuf($info, $zoom);
+            }
+            $pixbuf = $self->{zoomedPixbufCache}->{$zoom};
+#            $pixbuf = $self->{currentBasePixbuf};
+#            $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,
+#                                              $pixbuf->get_width * $zoom,
+#                                              $pixbuf->get_height * $zoom,
+#                                              1, 0);
+        }
+        else
+        {
+            $pixbuf = $self->{imageCache}->getPixbuf($info, $zoom);
+            #$self->{currentBasePixbuf} = $pixbuf;
+        }
 
         my $width;
         my $height;
@@ -268,7 +292,6 @@ use strict;
         my $pixbufTempHeight;
         my $pixbufTempWidth;
         my $alpha = 1;
-
         if ($self->{style}->{useOverlays})
         {
             # Need to call this to get the overlay padding        
@@ -533,7 +556,6 @@ use strict;
             oldCacheDir => $imagesDir,
             defaultImage => $defaultImage,
             forceUpdate => 0,
-            enabled => 1
         };
         # Make sure destination directory exists
         if ( ! -d $self->{cacheDir})
@@ -557,16 +579,9 @@ use strict;
         {
             if (/\.cache\.[0-4](\.|$)/)
             {
-                print "Removing $_\n";
                 move $_, $trashDir;
             }
         }
-    }
-    
-    sub disableCacheForNextUse
-    {
-        my ($self) = @_;
-        $self->{enabled} = 0;
     }
     
     sub forceCacheUpdateForNextUse
@@ -577,9 +592,10 @@ use strict;
     
     sub getPixbuf
     {
-        my ($self, $info) = @_;
+        my ($self, $info, $zoom) = @_;
         my $fileName;
-        if ($self->{enabled})
+        my $pixbuf = undef;
+        if (!$zoom)
         {
             $fileName = $self->getCachedFileName($info);
             if ($self->{forceUpdate} || (! -e $fileName))
@@ -587,16 +603,24 @@ use strict;
                 $self->createImageCache($info);
             }
             $self->{forceUpdate} = 0;
+            eval {
+                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($fileName);
+            };
         }
         else
         {
-            $fileName = $info->{picture};
-            $self->{enabled} = 1;
+            # When a zoom is requested, we have to generate the picture
+            $fileName = $self->getCachedFileName($info);
+            # Get picture size from cached file to avoid re-computing everything
+            my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info($fileName);
+            # Then open the original file
+            eval {
+                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($info->{picture});
+                # And resize it with the zoom factor
+                $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $picWidth * $zoom, $picHeight * $zoom, 1, 0);            
+            };
         }
-        my $pixbuf = undef;
-        eval {
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($fileName);
-        };
+            
         return $pixbuf;
     }
     
