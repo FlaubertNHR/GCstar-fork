@@ -41,32 +41,20 @@ use strict;
         my $self  = $class->SUPER::new;
         bless ($self, $class);
         
+        # Some information that we'll need later
         $self->{info} = $info;
         $self->{container} = $container;
         $self->{style} = $container->{style};
+        $self->{tooltips} = $container->{tooltips};
+        $self->{file} = $container->{parent}->{options}->file;
+        $self->{collectionDir} = $container->{collectionDir};
         $self->{model} = $container->{parent}->{model};
+        $self->{imageCache} = $container->{imageCache};
         
         $self->can_focus(1);
-        # We store the index of the displayed data
         my $image = new Gtk2::Image;
-        my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
-                                                        undef,
-                                                        $container->{parent}->{options}->file,
-                                                        $container->{collectionDir});
-
-        my $pixbuf = $self->createPixbuf($displayedImage, $info->{borrower}, $info->{favourite}, $info->{idx}, 0);
-
-        #$self->{tooltips}->set_tip($eventBox, $info->{title}, '');
-
-        if (! $self->{style}->{withImage})
-        {
-            $self->modify_bg('normal', $self->{style}->{inactiveBg});
-        }
-
-        $image->set_from_pixbuf($pixbuf);
-        # ONLY FOR DEBUG
-        $self->{picture} = $displayedImage;
         $self->add($image);
+        $self->refreshInfo($info);
         $self->set_size_request($container->{style}->{vboxWidth}, $container->{style}->{vboxHeight});
         $self->show_all;
         
@@ -75,19 +63,25 @@ use strict;
     
     sub refreshInfo
     {
-        my ($self, $info) = @_;
+        my ($self, $info, $forceRefresh) = @_;
+        $self->{tooltips}->set_tip($self, $info->{title}, '');
         my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
                                                         undef,
-                                                        $self->{container}->{parent}->{options}->file,
-                                                        $self->{container}->{collectionDir});
+                                                        $self->{file},
+                                                        $self->{collectionDir});
 
-        my $pixbuf = $self->createPixbuf($displayedImage, $info->{borrower}, $info->{favourite}, $info->{idx}, 0);
+        my $pixbuf = $self->createPixbuf($displayedImage, $info, $forceRefresh);
+        if (! $self->{style}->{withImage})
+        {
+            $self->modify_bg('normal', $self->{style}->{inactiveBg});
+        }
         $self->{previousPixbuf} = $pixbuf->copy;
         $self->child->set_from_pixbuf($pixbuf);
         
     }
     
-    sub setInfo
+    # This method sets all the event callbacks
+    sub prepareHandlers
     {
         my ($self, $idx, $info) = @_;
         $self->{idx} = $idx;
@@ -118,13 +112,12 @@ use strict;
                 $widget->{container}->setPreviousSelectedDisplayed($widget->{idx});
         
                 #$self->{parent}->display($widget->{idx}) unless $event->type eq '2button-press';
-                $widget->{container}->{parent}->display(keys %{$widget->{container}->{selectedIndexes}});
+                $widget->{container}->displayDetails(0, keys %{$widget->{container}->{selectedIndexes}});
             }
             
-            $widget->{container}->{parent}->displayInWindow if $event->type eq '2button-press';
-            $widget->{container}->{parent}->{context}->popup(undef, undef, undef, undef, $event->button, $event->time) if ($event->button eq 3);
+            $widget->{container}->displayDetails(1, $widget->{idx}) if $event->type eq '2button-press';
+            $widget->{container}->showPopupMenu($event->button, $event->time) if ($event->button eq 3);
             $widget->grab_focus;
-            $widget->{container}->{container}->setCurrentList($widget->{container});
         });
 
         $self->signal_handler_disconnect($self->{keyHandler})
@@ -132,7 +125,7 @@ use strict;
 
         $self->{keyHandler} = $self->signal_connect('key-press-event' => sub {
             my ($widget, $event) = @_;
-            my $displayed = $self->{container}->{idxToDisplayed}->{$widget->{idx}};
+            my $displayed = $self->{container}->convertIdxToDisplayed($widget->{idx});
             my $key = Gtk2::Gdk->keyval_name($event->keyval);
             if ($key eq 'Delete')
             {
@@ -141,58 +134,52 @@ use strict;
             }
             if (($key eq 'Return') || ($key eq 'space'))
             {
-                $widget->{container}->{parent}->displayInWindow;
+                $widget->{container}->displayDetails(1, $widget->{idx});
                 return 1;
             }
             my $unicode = Gtk2::Gdk->keyval_to_unicode($event->keyval);
             if ($unicode)
             {
                 $self->{container}->showSearch(pack('U',$unicode));
-                $self->{container}->{searchTimeOut} = Glib::Timeout->add(4000, sub {
-                    $self->hideSearch;
-                    $self->{container}->{searchTimeOut} = 0;
-                    return 0;
-                });
             }
             else
             {
+                my $columns = $widget->{container}->getColumnsNumber;
+                
                 ($key eq 'Right')      ? $displayed++ :
                 ($key eq 'Left')       ? $displayed-- :
-                ($key eq 'Down')       ? $displayed += $widget->{container}->{columns} : 
-                ($key eq 'Up')         ? $displayed -= $widget->{container}->{columns} :
-                ($key eq 'Page_Down')  ? $displayed += ($widget->{style}->{pageCount} * $widget->{container}->{columns}):
-                ($key eq 'Page_Up')    ? $displayed -= ($widget->{style}->{pageCount} * $widget->{container}->{columns}):
+                ($key eq 'Down')       ? $displayed += $columns : 
+                ($key eq 'Up')         ? $displayed -= $columns :
+                ($key eq 'Page_Down')  ? $displayed += ($widget->{style}->{pageCount} * $columns):
+                ($key eq 'Page_Up')    ? $displayed -= ($widget->{style}->{pageCount} * $columns):
                 ($key eq 'Home')       ? $displayed = 0 :
-                ($key eq 'End')        ? $displayed = $widget->{container}->{displayedNumber} - 1 :
+                ($key eq 'End')        ? $displayed = $widget->{container}->getNbItems - 1 :
                                          return 1;
 
-                return 1 if ($displayed < 0) || ($displayed >= scalar @{$widget->{container}->{boxes}});
-                my $column = $displayed % $widget->{container}->{container}->{columns};                
-                my $valueIdx = $widget->{container}->{displayedToIdx}->{$displayed};
+                return 1 if ($displayed < 0) || ($displayed >= $widget->{container}->getNbItems);
+                my $column = $displayed % $columns;                
+                my $valueIdx = $widget->{container}->convertDisplayedToIdx($displayed);
 #                my $keepPrevious = 0;
                 my $state = $event->get_state;
                 if ($state =~ /control-mask/)
                 {
-                    $widget->{container}->select($self->{idx}, 0, 1);
-                    delete $widget->{container}->{previousSelectedDisplayed};
+                    $widget->{container}->select($valueIdx, 0, 1);
+                    $widget->{container}->unsetPreviousSelectedDisplayed;
                 }
                 elsif ($state =~ /shift-mask/)
                 {
-                    $widget->{container}->{previousSelectedDisplayed} = $widget->{container}->{idxToDisplayed}->{$widget->{idx}}
-                        if !exists $widget->{container}->{previousSelectedDisplayed};
+                    $widget->{container}->setPreviousSelectedDisplayed($widget->{idx});
                     $widget->{container}->restorePrevious;
-                    $widget->{container}->selectMany($widget->{idx});
+                    $widget->{container}->selectMany($valueIdx);
                 }
                 else
                 {
                     $widget->{container}->select($valueIdx);
-                    delete $widget->{container}->{previousSelectedDisplayed};
+                    $widget->{container}->unsetPreviousSelectedDisplayed;
                 }
-                
-                $widget->{container}->{parent}->display($valueIdx);
-                $widget->{container}->{container}->setCurrentList($self);
-                $widget->{container}->{boxes}->[$displayed]->grab_focus;
-                $widget->{container}->showCurrent unless (($key eq 'Left')  && ($column != ($self->{columns} - 1)))
+                $widget->{container}->displayDetails(0, $valueIdx);
+                $widget->{container}->grab_focus;
+                $widget->{container}->showCurrent unless (($key eq 'Left')  && ($column != ($columns - 1)))
                                        || (($key eq 'Right') && ($column != 0));
             }
             return 1;
@@ -212,7 +199,30 @@ use strict;
         }
         my $pixbuf = $self->child->get_pixbuf;
         #$self->{previousPixbuf} = undef unless $keepPrevious;
-        $self->{previousPixbuf} = $pixbuf->copy unless $keepPrevious;;
+        $self->{previousPixbuf} = $pixbuf->copy unless $keepPrevious;
+        
+        #$self->{style}->{overlayPaddingTop} = 0;
+        #$self->{style}->{overlayPaddingBottom} = 0;
+        #$self->{style}->{overlayPaddingLeft} = 0;
+        #$self->{style}->{overlayPaddingRight} = 0;
+        #$self->{container}->{parent}->{model}->{collection}->{options}->{defaults}->{listImageWidth} += 10;
+        #$self->{container}->{parent}->{model}->{collection}->{options}->{defaults}->{listImageHeight} += 10;
+       
+#        my $displayedImage = GCUtils::getDisplayedImage($self->{info}->{picture},
+#                                                        undef,
+#                                                        $self->{file},
+#                                                        $self->{collectionDir});
+#
+#        $pixbuf = $self->createPixbuf($displayedImage, $self->{info}, 0, 1);
+#        if (! $self->{style}->{withImage})
+#        {
+#            $self->modify_bg('normal', $self->{style}->{inactiveBg});
+#        }
+#        $self->{previousPixbuf} = $pixbuf->copy;
+#        $self->child->set_from_pixbuf($pixbuf);
+        
+        
+        
         $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
         $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{style}->{activeBgValue}, $self->{style}->{activeBgValue});
         $self->child->set_from_pixbuf($pixbuf);
@@ -225,58 +235,25 @@ use strict;
         $self->modify_bg('normal', $self->{style}->{inactiveBg})
             if (! $self->{style}->{withImage});
         $self->child->set_from_pixbuf($self->{previousPixbuf})
-            if $self->{previousPixbuf};
+            if $self->{previousPixbuf} && $self->child;
         $self->{selected} = 0;
     }
     
     sub createPixbuf
     {
-        my ($self, $displayedImage, $borrower, $favourite, $fileIdx, $isReplace, $forceEnhancement) = @_;
+        my ($self, $displayedImage, $info, $cacheRefresh) = @_;
         my $pixbuf = undef;
         
-        my $gcsautoid = $self->{info}->{autoid};
-        my $title = $self->{info}->{title};
-        
-        $title =~ s/[^a-zA-Z0-9]*//g;
-        $self->{fileIdx} = $fileIdx;
+        my $borrower = $info->{borrower};
+        my $favourite = $info->{favourite};
         
         # Item has a picture assigned
-        if ($displayedImage)
+        if ($cacheRefresh)
         {
-            my $cacheFilename = $self->{container}->{imagesDir}.$gcsautoid.".".$title.".cache.".$self->{container}->{parent}->{options}->listImgSize;
-            $cacheFilename .= ".overlay"
-                if $self->{style}->{useOverlays};
-          
-            # Does cached image file exist? 
-            if (!(-e $cacheFilename) || $isReplace)
-            {
-                # Need to generate the cached images, if original picture exists
-                $self->createImageCache($displayedImage, $self->{style}->{useOverlays})
-                    if (-e $displayedImage);
-            }
-            
-            # Grab cached image
-            eval {
-                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($cacheFilename);
-            };
+            $self->{imageCache}->forceCacheUpdateForNextUse;
         }
-
-        # No picture assigned or using assigned picture failed, so use collection default
-        if ($@ || !$pixbuf)
-        {
-            my $cacheFilename = $self->{container}->{imagesDir}.$gcsautoid.".".$title.".cache.".$self->{container}->{parent}->{options}->listImgSize;
-                        $cacheFilename .= ".overlay"
-                if $self->{style}->{useOverlays};
-
-            # Does cached image file exist? 
-            if (!(-e $cacheFilename) || $isReplace)
-            {
-                # Need to generate the cached images
-                $self->createImageCache($self->{container}->{parent}->{defaultImage}, $self->{style}->{useOverlays})
-                    if (-e $self->{container}->{parent}->{defaultImage});
-            }            
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($cacheFilename);
-        }
+        
+        $pixbuf = $self->{imageCache}->getPixbuf($info);
 
         my $width;
         my $height;
@@ -295,9 +272,8 @@ use strict;
         if ($self->{style}->{useOverlays})
         {
             # Need to call this to get the overlay padding        
-            ($imgWidth, $imgHeight, $overlay) = $self->getDestinationImgSize(1, 2,
-                                                                    $pixbuf->get_width,
-                                                                    $pixbuf->get_height);                    
+            ($imgWidth, $imgHeight, $overlay) = $self->{imageCache}->getDestinationImgSize($pixbuf->get_width,
+                                                                                      $pixbuf->get_height);                    
         }
         $width = $pixbuf->get_width;
         $height = $pixbuf->get_height;
@@ -535,23 +511,139 @@ use strict;
         return $pixbuf;
     }
     
+
+    
+}
+
+{
+    package GCImageCache;
+    
+    use File::Path;
+    use File::Copy;
+    
+    sub new
+    {
+        my ($proto, $imagesDir, $imageSize, $style, $defaultImage) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = {
+            imagesDir => $imagesDir,
+            imageSize => $imageSize,
+            style => $style,
+            cacheDir => $imagesDir.'/.cache/',
+            oldCacheDir => $imagesDir,
+            defaultImage => $defaultImage,
+            forceUpdate => 0,
+            enabled => 1
+        };
+        # Make sure destination directory exists
+        if ( ! -d $self->{cacheDir})
+        {
+            mkpath $self->{cacheDir};
+        }
+        bless ($self, $class);
+        
+        $self->clearOldCache;
+        
+        return $self;
+    }
+    
+    # This method removes images cached by previous versions
+    sub clearOldCache
+    {
+        my $self = shift;
+        my $trashDir = $self->{imagesDir}.'.trash';
+        mkpath $trashDir;
+        foreach (glob $self->{oldCacheDir}.'/*')
+        {
+            if (/\.cache\.[0-4](\.|$)/)
+            {
+                print "Removing $_\n";
+                move $_, $trashDir;
+            }
+        }
+    }
+    
+    sub disableCacheForNextUse
+    {
+        my ($self) = @_;
+        $self->{enabled} = 0;
+    }
+    
+    sub forceCacheUpdateForNextUse
+    {
+        my ($self) = @_;
+        $self->{forceUpdate} = 1;
+    }
+    
+    sub getPixbuf
+    {
+        my ($self, $info) = @_;
+        my $fileName;
+        if ($self->{enabled})
+        {
+            $fileName = $self->getCachedFileName($info);
+            if ($self->{forceUpdate} || (! -e $fileName))
+            {
+                $self->createImageCache($info);
+            }
+            $self->{forceUpdate} = 0;
+        }
+        else
+        {
+            $fileName = $info->{picture};
+            $self->{enabled} = 1;
+        }
+        my $pixbuf = undef;
+        eval {
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($fileName);
+        };
+        return $pixbuf;
+    }
+    
+    sub getCachedFileName
+    {
+        my ($self, $info, $size) = @_;
+        
+        my $gcsautoid = $info->{autoid};
+        my $title = $info->{title};
+        
+        $title =~ s/[^a-zA-Z0-9]*//g;
+
+        my $cacheFilename = $self->{cacheDir};
+        if ($info->{picture})
+        {
+            $cacheFilename .= $gcsautoid
+                             ."."
+                             .$title;
+        }
+        else
+        {
+            $cacheFilename .= 'GCSDefaultImage';
+        }
+        $cacheFilename .= (defined $size ? $size : $self->{imageSize});
+        $cacheFilename .= ".overlay"
+            if $self->{style}->{useOverlays};
+        return $cacheFilename;
+    }
+    
     # Resizes artwork to required sizes and saves copies of the images, for fast loading
     sub createImageCache
     {
-        my ($self, $srcImage, $useOverlays) = @_;
+        my ($self, $info) = @_;
+
+        my $srcImage = $info->{picture};
+        if (! -f $srcImage)
+        {
+            $srcImage = $self->{defaultImage};
+            $info->{picture} = "";
+        }
 
         # Load in the original source image
         my $origPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($srcImage);
         
-        my $gcsautoid = $self->{info}->{autoid};
-        my $title = $self->{info}->{title};
+        my $gcsautoid = $info->{autoid};
+        my $title = $info->{title};
         $title =~ s/[^a-zA-Z0-9]*//g;
-        
-        # Make sure destination directory exists
-        if ( ! -e $self->{container}->{imagesDir})
-        {
-            mkdir($self->{container}->{imagesDir});
-        }
 
         # Get original picture format
         my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info($srcImage);
@@ -562,14 +654,12 @@ use strict;
             my $imgHeight;
             my $overlay;
             
-            my $cacheFilename = $self->{container}->{imagesDir}.$gcsautoid.".".$title.".cache.".$size;
-            $cacheFilename .= ".overlay"
-                if $useOverlays;
+            my $cacheFilename = $self->getCachedFileName($info, $size);
 
             # Get size for cached image
-            ($imgWidth, $imgHeight, $overlay) = $self->getDestinationImgSize($useOverlays, $size,
-                                                                            $picWidth,
-                                                                            $picHeight);                    
+            ($imgWidth, $imgHeight, $overlay) = $self->getDestinationImgSize($picWidth,
+                                                                             $picHeight,
+                                                                             $size);
             
             # Scale pixbuf and save
             my $scaledPixbuf = GCUtils::scaleMaxPixbuf($origPixbuf, $imgWidth, $imgHeight, 0, 0);
@@ -587,21 +677,20 @@ use strict;
     # Calculates height and width of list image
     sub getDestinationImgSize
     {
-        my ($self, $useOverlays, $size, $origWidth, $origHeight) = @_;
+        my ($self, $origWidth, $origHeight, $size) = @_;
+        
+        $size = $self->{imageSize}
+            if (!defined $size);
         
         my $imgWidth;
         my $imgHeight;
         my $overlay;
         
         # No overlays
-        $imgWidth = (exists $self->{container}->{parent}->{model}->{collection}->{options}->{defaults}->{listImageWidth})
-              ? $self->{container}->{parent}->{model}->{collection}->{options}->{defaults}->{listImageWidth}
-              : 120;
-        $imgHeight = (exists $self->{container}->{parent}->{model}->{collection}->{options}->{defaults}->{listImageHeight})
-                           ? $self->{container}->{parent}->{model}->{collection}->{options}->{defaults}->{listImageHeight}
-                           : 160;
+        $imgWidth = $self->{style}->{imgWidth};
+        $imgHeight = $self->{style}->{imgHeight};
                                
-        if ($useOverlays)
+        if ($self->{style}->{useOverlays})
         {
             # Overlays
             

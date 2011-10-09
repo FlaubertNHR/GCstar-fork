@@ -40,6 +40,7 @@ my $timeOutBetweenEnhancements = 50;
     
     sub new
     {
+        GCUtils::printStack(5);
         my ($proto, $container, $columns) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new(0,0);
@@ -88,6 +89,11 @@ my $timeOutBetweenEnhancements = 50;
         });
 
         $self->can_focus(1);
+        
+        $self->{imageCache} = new GCImageCache($self->{imagesDir},
+                                               $parent->{options}->listImgSize,
+                                               $container->{style},
+                                               $self->{parent}->{defaultImage});
         
         return $self;
     }
@@ -352,7 +358,12 @@ my $timeOutBetweenEnhancements = 50;
         $self->show_all;
         $self->{initializing} = $init;
     }
-    
+
+    sub getColumnsNumber
+    {
+        my $self = shift;
+        return $self->{columns};
+    }
     
     sub createImageBox
     {
@@ -415,10 +426,14 @@ my $timeOutBetweenEnhancements = 50;
     sub createItemInfo
     {
         my ($self, $idx, $info) = @_;
+        my $displayedImage = GCUtils::getDisplayedImage($info->{$self->{coverField}},
+                                                        undef,
+                                                        $self->{parent}->{options}->file,
+                                                        $self->{collectionDir});
         my $item = {
                      idx => $idx,
                      title => $self->{parent}->transformTitle($info->{$self->{titleField}}),
-                     picture => $info->{$self->{coverField}},
+                     picture => $displayedImage,
                      borrower => $info->{$self->{borrowerField}},
                      sortValue => $self->{sortField} eq $self->{titleField}
                                                                             ? $self->{parent}->transformTitle($info->{$self->{titleField}})
@@ -486,7 +501,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->{displayedToIdx}->{$self->{number}} = $i;
             $self->{idxToDisplayed}->{$i} = $self->{number};
         }
-        $imageBox->setInfo($i, $info);
+        $imageBox->prepareHandlers($i, $info);
 
         if (($self->{number} % $self->{columns}) == 0)
         {
@@ -648,6 +663,18 @@ my $timeOutBetweenEnhancements = 50;
             $displayed++;
         }
     }
+    
+    sub convertIdxToDisplayed
+    {
+        my ($self, $idx) = @_;
+        return $self->{idxToDisplayed}->{$idx};
+    }
+
+    sub convertDisplayedToIdx
+    {
+        my ($self, $displayed) = @_;
+        return $self->{displayedToIdx}->{$displayed};
+    }
 
     sub removeItem
     {
@@ -759,9 +786,32 @@ my $timeOutBetweenEnhancements = 50;
         $self->{parent}->display(keys %{$self->{selectedIndexes}});
     }
 
+    sub selectMany
+    {
+        my ($self, $lastSelected) = @_;
+        
+        my ($min, $max);
+        if ($self->{previousSelectedDisplayed} > $self->{idxToDisplayed}->{$lastSelected})
+        {
+            $min = $self->{idxToDisplayed}->{$lastSelected};
+            $max = $self->{previousSelectedDisplayed};
+        }
+        else
+        {
+            $min = $self->{previousSelectedDisplayed};
+            $max = $self->{idxToDisplayed}->{$lastSelected};
+        }
+        foreach my $displayed($min..$max)
+        {
+            $self->select($self->{displayedToIdx}->{$displayed}, 0, 1);
+        }
+        
+    }
+
     sub select
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
+        $self->{container}->setCurrentList($self);
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         if (! $self->{columns})
@@ -800,23 +850,10 @@ my $timeOutBetweenEnhancements = 50;
         }
                    
         $self->{current} = $displayed;
-#        if (! $self->{style}->{withImage})
-#        {
-#            $boxes[$displayed]->modify_bg('normal', $self->{style}->{activeBg});
-#        
-#        }
 
         $boxes[$displayed]->highlight
             if exists $boxes[$displayed];
 
-#        my $pixbuf = $boxes[$displayed]->child->get_pixbuf
-#            if exists $boxes[$displayed];
-#        $self->clearPrevious unless $keepPrevious;
-#        $self->{previousPixbufs}->{$idx} = $pixbuf->copy;
-#        $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
-#        $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{style}->{activeBgValue}, $self->{style}->{activeBgValue});
-#        $boxes[$displayed]->child->set_from_pixbuf($pixbuf);
-#        $boxes[$displayed]->{selected} = 1;
         $self->grab_focus;
         $self->{container}->setCurrentList($self)
             if $self->{container};
@@ -826,32 +863,37 @@ my $timeOutBetweenEnhancements = 50;
         return $idx;        
     }
 
-    sub selectMany
+    sub displayDetails
     {
-        my ($self, $lastSelected) = @_;
-        
-        my ($min, $max);
-        if ($self->{previousSelectedDisplayed} > $self->{idxToDisplayed}->{$lastSelected})
+        my ($self, $createWindow, @idx) = @_;
+        if ($createWindow)
         {
-            $min = $self->{idxToDisplayed}->{$lastSelected};
-            $max = $self->{previousSelectedDisplayed};
+            $self->{parent}->displayInWindow($idx[0]);
         }
         else
         {
-            $min = $self->{previousSelectedDisplayed};
-            $max = $self->{idxToDisplayed}->{$lastSelected};
+            $self->{parent}->display(@idx);
         }
-        foreach my $displayed($min..$max)
-        {
-            $self->select($self->{displayedToIdx}->{$displayed}, 0, 1);
-        }
+    }
+
+    sub showPopupMenu
+    {
+        my ($self, $button, $time) = @_;
         
+        $self->{parent}->{context}->popup(undef, undef, undef, undef, $button, $time);
     }
 
     sub setPreviousSelectedDisplayed
     {
         my ($self, $idx) = @_;
-        $self->{previousSelectedDisplayed} = $self->{idxToDisplayed}->{$idx};
+        $self->{previousSelectedDisplayed} = $self->{idxToDisplayed}->{$idx}
+            if !exists $self->{previousSelectedDisplayed};
+    }
+
+    sub unsetPreviousSelectedDisplayed
+    {
+        my ($self, $idx) = @_;
+        delete $self->{previousSelectedDisplayed};
     }
 
     sub updateMenus
@@ -981,7 +1023,7 @@ my $timeOutBetweenEnhancements = 50;
         {
             my $item = $self->createItemInfo($idx, $new);
             my @boxes = @{$self->{boxes}};
-            $boxes[$newDisplayed]->refreshInfo($item);
+            $boxes[$newDisplayed]->refreshInfo($item, 1);
             $forceSelect = 1;
             $wantSelect = 1 if $wantSelect ne '';
         }
@@ -1016,6 +1058,11 @@ my $timeOutBetweenEnhancements = 50;
         $self->{searchEntry}->set_text($char);
         $self->{searchEntry}->show_all;
         $self->activateSearch;
+        $self->{container}->{searchTimeOut} = Glib::Timeout->add(4000, sub {
+            $self->hideSearch;
+            $self->{searchTimeOut} = 0;
+            return 0;
+        });
     }
 
     sub activateSearch
