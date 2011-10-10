@@ -40,7 +40,6 @@ my $timeOutBetweenEnhancements = 50;
     
     sub new
     {
-        GCUtils::printStack(5);
         my ($proto, $container, $columns) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new(0,0);
@@ -369,7 +368,7 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $info) = @_;
         
-        my $imageBox = new GCImageBox($self, $info);
+        my $imageBox = new GCImageListItem($self, $info);
         return $imageBox;
     }
 
@@ -1309,6 +1308,7 @@ my $timeOutBetweenEnhancements = 50;
         my $parent = $self->{parent};
 
         my $size = $parent->{options}->listImgSize;
+        $self->{style}->{withAnimation} = $parent->{options}->animateImgList;
         $self->{style}->{withImage} = $parent->{options}->listBgPicture;
         $self->{style}->{useOverlays} = ($parent->{options}->useOverlays) && ($parent->{model}->{collection}->{options}->{overlay}->{image});        
         $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
@@ -1346,10 +1346,6 @@ my $timeOutBetweenEnhancements = 50;
                            ? $parent->{model}->{collection}->{options}->{defaults}->{listImageHeight}
                            : 160;
 
-        $self->{style}->{vboxWidth} = $self->{style}->{imgWidth} + 10;
-        $self->{style}->{vboxHeight} = $self->{style}->{imgHeight} + 10;
-        $self->{style}->{vboxHeight} += 20 if $self->{style}->{withImage};
-
         $self->{style}->{factor} = ($size == 0) ? 0.5
                         : ($size == 1) ? 0.8
                         : ($size == 3) ? 1.5
@@ -1358,6 +1354,8 @@ my $timeOutBetweenEnhancements = 50;
         $self->{style}->{imgWidth} *= $self->{style}->{factor};
         $self->{style}->{imgHeight} *= $self->{style}->{factor};
         $self->{style}->{vboxWidth} = $self->{style}->{imgWidth} + (10 * $self->{style}->{factor});
+        $self->{style}->{vboxWidth} = $self->{style}->{imgWidth} + (25 * $self->{style}->{factor})
+            if ! $self->{style}->{withImage} || ! $self->{style}->{useOverlays};
         $self->{style}->{vboxHeight} = $self->{style}->{imgHeight} + (10 * $self->{style}->{factor});
         $self->{style}->{vboxHeight} += (20 * $self->{style}->{factor}) if $self->{style}->{withImage};
         $self->{style}->{vboxHeight} += (30 * $self->{style}->{factor}) if $self->{style}->{withReflect};

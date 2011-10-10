@@ -149,7 +149,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 emails           => "",
                 view             => 0,
                 columns          => 3,
-                resizeImgList    => 0,
+                resizeImgList    => 1,
+                animateImgList   => 1,
                 listBgPicture    => 1,
                 useOverlays      => 1,
                 mailer           => "Sendmail",
@@ -478,6 +479,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $self->{options}->resizeImgList(0) if ! $self->{options}->exists('resizeImgList');
         $self->{resizeImgList} = $self->{options}->resizeImgList;
+
+        $self->{options}->animateImgList(1) if ! $self->{options}->exists('animateImgList');
+        $self->{animateImgList} = $self->{options}->animateImgList;
 
         $self->{options}->toolbar(3) if ! $self->{options}->exists('toolbar');
         $self->{toolbarOption}->setValue($self->{options}->toolbar);

@@ -25,14 +25,14 @@ package GCImageListComponents;
 use strict;
 
 {
-    package GCImageBox;
+    package GCImageListItem;
     
     use GCUtils;
     use GCStyle;
     use base "Gtk2::EventBox";
     use File::Temp qw/ tempfile /;
     
-    @GCImageBox::ISA = ('Gtk2::EventBox');
+    @GCImageListItem::ISA = ('Gtk2::EventBox');
     
     sub new
     {
@@ -65,6 +65,7 @@ use strict;
     {
         my ($self, $info, $cacheRefresh) = @_;
         $self->{tooltips}->set_tip($self, $info->{title}, '');
+#        $self->{tooltips}->set_widget($self, $info->{title}."\n<b>bla : blu</b>");
         delete $self->{zoomedPixbufCache};
 #        my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
 #                                                        undef,
@@ -79,6 +80,47 @@ use strict;
         $self->{previousPixbuf} = $pixbuf->copy;
         $self->child->set_from_pixbuf($pixbuf);
         
+    }
+    
+    sub savePicture
+    {
+        my $self = shift;
+        $self->{previousPixbuf} = $self->child->get_pixbuf->copy
+           if $self->child;
+    }
+    
+    sub restorePicture
+    {
+        my $self = shift;
+        $self->child->set_from_pixbuf($self->{previousPixbuf})
+            if $self->{previousPixbuf} && $self->child;
+    }
+    
+    sub startZoomAnimation
+    {
+        my $self = shift;
+        $self->{currentZoom} = 1.01;
+        my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.01);
+        $self->child->set_from_pixbuf($pixbuf);
+        $self->{zoomTimeout} = Glib::Timeout->add(20 , sub {
+            my $widget = shift;
+            $widget->{currentZoom} += 0.02;
+            if ($widget->{currentZoom} > 1.06)
+            {
+                $widget->{zoomTimeout} = undef;
+                return 0;
+            }
+            my $pixbuf = $widget->createPixbuf($self->{info}, 0, $widget->{currentZoom});
+            $widget->child->set_from_pixbuf($pixbuf);
+            return 1;
+        }, $self);        
+    }
+    
+    sub stopZoomAnimation
+    {
+        my $self = shift;
+        Glib::Source->remove($self->{zoomTimeout})
+            if $self->{zoomTimeout};
     }
     
     # This method sets all the event callbacks
@@ -121,28 +163,29 @@ use strict;
             $widget->grab_focus;
         });
 
-        $self->signal_handler_disconnect($self->{enterHandler})
-            if $self->{enterHandler};
-        $self->{enterHandler} = $self->signal_connect('enter_notify_event' => sub {
-            my ($widget, $event) = @_;
-            if (!$widget->{selected})
-            {
-                my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.05);
-                $widget->child->set_from_pixbuf($pixbuf);
-            }
-        });
-        
-        $self->signal_handler_disconnect($self->{leaveHandler})
-            if $self->{leaveHandler};
-        $self->{leaveHandler} = $self->signal_connect('leave_notify_event' => sub {
-            my ($widget, $event) = @_;
-            if (!$widget->{selected})
-            {
-                my $pixbuf = $self->createPixbuf($self->{info}, 0, 1);
-                $widget->child->set_from_pixbuf($pixbuf);
-            }
-        });
-        
+        if ($self->{style}->{withAnimation})
+        {
+            $self->signal_handler_disconnect($self->{enterHandler})
+                if $self->{enterHandler};
+            $self->{enterHandler} = $self->signal_connect('enter_notify_event' => sub {
+                my ($widget, $event) = @_;
+                if (!$widget->{selected})
+                {
+                    $widget->startZoomAnimation;
+                }
+            });
+            
+            $self->signal_handler_disconnect($self->{leaveHandler})
+                if $self->{leaveHandler};
+            $self->{leaveHandler} = $self->signal_connect('leave_notify_event' => sub {
+                my ($widget, $event) = @_;
+                if (!$widget->{selected})
+                {
+                    $widget->stopZoomAnimation;
+                    $widget->restorePicture;
+                }
+            });
+        }
         
 
         $self->signal_handler_disconnect($self->{keyHandler})
@@ -222,13 +265,12 @@ use strict;
         {
             $self->modify_bg('normal', $self->{style}->{activeBg});
         }
-        my $pixbuf = $self->child->get_pixbuf;
-        #$self->{previousPixbuf} = undef unless $keepPrevious;
-        $self->{previousPixbuf} = $pixbuf->copy unless $keepPrevious;
+#        $self->savePicture
+#            unless $keepPrevious;
         
-        $pixbuf = $self->createPixbuf($self->{info}, 0, 1.1);
+        my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.1);
         
-        $pixbuf->saturate_and_pixelate($pixbuf, 1.8, 0);
+        $pixbuf->saturate_and_pixelate($pixbuf, 1.5, 0);
         $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{style}->{activeBgValue}, $self->{style}->{activeBgValue});
         $self->child->set_from_pixbuf($pixbuf);
     }
@@ -239,8 +281,7 @@ use strict;
 
         $self->modify_bg('normal', $self->{style}->{inactiveBg})
             if (! $self->{style}->{withImage});
-        $self->child->set_from_pixbuf($self->{previousPixbuf})
-            if $self->{previousPixbuf} && $self->child;
+        $self->restorePicture;
         $self->{selected} = 0;
     }
     
@@ -267,16 +308,10 @@ use strict;
                 $self->{zoomedPixbufCache}->{$zoom} = $self->{imageCache}->getPixbuf($info, $zoom);
             }
             $pixbuf = $self->{zoomedPixbufCache}->{$zoom};
-#            $pixbuf = $self->{currentBasePixbuf};
-#            $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,
-#                                              $pixbuf->get_width * $zoom,
-#                                              $pixbuf->get_height * $zoom,
-#                                              1, 0);
         }
         else
         {
             $pixbuf = $self->{imageCache}->getPixbuf($info, $zoom);
-            #$self->{currentBasePixbuf} = $pixbuf;
         }
 
         my $width;
@@ -754,7 +789,14 @@ use strict;
 
             $imgWidth = $imgWidth - $overlay->{paddingLeft} - $overlay->{paddingRight};
             $imgHeight = $imgHeight - $overlay->{paddingTop} - $overlay->{paddingBottom};
-        }   
+        }
+#        else
+#        {
+#            $overlay->{paddingLeft} = 10;
+#            $overlay->{paddingRight} = 10;
+#            $overlay->{paddingTop} = 10;
+#            $overlay->{paddingBottom} = 10;
+#        }
 
         my $factor = ($size == 0) ? 0.5
                         : ($size == 1) ? 0.8

@@ -145,8 +145,8 @@ use Gtk2;
     sub initValues
     {
         my $self = shift;
-        print "USING ",$self->{optionsManager},"\n";
         $self->{resizeImgList}->set_active($self->{optionsManager}->resizeImgList);
+        $self->{animateImgList}->set_active($self->{optionsManager}->animateImgList);
         $self->{columns}->set_value($self->{optionsManager}->columns);
         $self->{imgSizeOption}->setValue($self->{optionsManager}->listImgSize);
         $self->{optionStyle}->setValue($self->{optionsManager}->listImgSkin);
@@ -164,6 +164,7 @@ use Gtk2;
         my $self = shift;
         
         $self->{optionsManager}->resizeImgList(($self->{resizeImgList}->get_active) ? 1 : 0);
+        $self->{optionsManager}->animateImgList(($self->{animateImgList}->get_active) ? 1 : 0);
         $self->{optionsManager}->columns($self->{columns}->get_value);
         $self->{optionsManager}->listImgSize($self->{imgSizeOption}->getValue);
         $self->{optionsManager}->listImgSkin($self->{optionStyle}->getValue);
@@ -208,7 +209,7 @@ use Gtk2;
         my ($proto, $optionsManager, $parent) = @_;
         my $class = ref($proto) || $proto;
         
-        my $self  = $class->SUPER::new(13,4);
+        my $self  = $class->SUPER::new(14,4);
         #my $self  = $class->SUPER::new(0,0);
         
         $self->{optionsManager} = $optionsManager;
@@ -227,6 +228,12 @@ use Gtk2;
             $self->{columns}->set_sensitive(! $self->{resizeImgList}->get_active);
         });
         $self->{resizeImgList}->set_active($self->{resizeImgList});
+
+        $self->{animateImgList} = new Gtk2::CheckButton($self->{lang}->{ImagesOptionsAnimateImgList});
+        $self->{animateImgList}->signal_connect('clicked' => sub {
+            $self->{columns}->set_sensitive(! $self->{animateImgList}->get_active);
+        });
+        $self->{animateImgList}->set_active($self->{animateImgList});
 
         $self->{imgSizeLabel} = new GCLabel($self->{lang}->{ImagesOptionsSizeLabel});
         $self->{imgSizeOption} = new GCMenuList;
@@ -284,25 +291,26 @@ use Gtk2;
         my $imagesDisplayExpander = new GCExpander($self->{lang}->{OptionsImagesDisplayGroup}, 1);
         $self->attach($imagesDisplayExpander, 0, 4, 0, 1, 'fill', 'fill', 0, $GCUtils::quarterMargin);
         $self->attach($self->{resizeImgList}, 2, 4, 1, 2, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{labelColumns}, 2, 3, 2, 3, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{columns}, 3, 4, 2, 3, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{imgSizeLabel}, 2, 3, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{imgSizeOption}, 3, 4, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{groupItems}, 2, 3, 4, 5, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{groupByOption}, 3, 4, 4, 5, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{secondarySort}, 2, 3, 5, 6, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{secondarySortOption}, 3, 4, 5, 6, 'fill', 'fill', 0, $GCUtils::quarterMargin);        
+        $self->attach($self->{animateImgList}, 2, 4, 2, 3, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{labelColumns}, 2, 3, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{columns}, 3, 4, 3, 4, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{imgSizeLabel}, 2, 3, 4, 5, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{imgSizeOption}, 3, 4, 4, 5, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{groupItems}, 2, 3, 5, 6, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{groupByOption}, 3, 4, 5, 6, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{secondarySort}, 2, 3, 6, 7, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{secondarySortOption}, 3, 4, 6, 7, 'fill', 'fill', 0, $GCUtils::quarterMargin);        
 
         my $imagesStyleExpander = new GCExpander($self->{lang}->{OptionsImagesStyleGroup}, 1);
-        $self->attach($imagesStyleExpander, 0, 4, 7, 8, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{useOverlays}, 2, 4, 8, 9, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{listBgPicture}, 2, 4, 9, 10, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{labelStyle}, 2, 3, 10, 11, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{optionStyle}, 3, 4, 10, 11, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{labelBg}, 2, 3, 11, 12, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{buttonBg}, 3, 4, 11, 12, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{labelFg}, 2, 3, 12, 13, 'fill', 'fill', 0, $GCUtils::quarterMargin);
-        $self->attach($self->{buttonFg}, 3, 4, 12, 13, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($imagesStyleExpander, 0, 4, 8, 9, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{useOverlays}, 2, 4, 9, 10, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{listBgPicture}, 2, 4, 10, 11, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{labelStyle}, 2, 3, 11, 12, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{optionStyle}, 3, 4, 11, 12, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{labelBg}, 2, 3, 12, 13, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{buttonBg}, 3, 4, 12, 13, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{labelFg}, 2, 3, 13, 14, 'fill', 'fill', 0, $GCUtils::quarterMargin);
+        $self->attach($self->{buttonFg}, 3, 4, 13, 14, 'fill', 'fill', 0, $GCUtils::quarterMargin);
         
         $imagesDisplayExpander->signal_connect('activate' => sub {
             if (!$imagesDisplayExpander->get_expanded)
