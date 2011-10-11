@@ -919,7 +919,37 @@ use strict;
         return 1;
     }
 
-    
+    sub getSummary
+    {
+        my ($self, $idx) = @_;
+        
+        my $info = ($self->getItemsListFiltered)->[$idx];
+
+        my $summary = "<b>".GCUtils::encodeEntities($info->{$self->{model}->{commonFields}->{title}})."</b>\n";
+        
+        for my $field (@{$self->{model}->getSummaryFields})
+        {
+            my $value = $info->{$field};
+            
+            if ($field eq $self->{model}->{commonFields}->{borrower}->{name})
+            {
+                $value = $self->{parent}->{lang}->{PanelNobody}
+                    if $value eq 'none';
+                $value = $self->{parent}->{lang}->{PanelUnknown}
+                    if $value eq 'unknown';
+            }
+            else
+            {
+                $value =  GCUtils::encodeEntities($self->transformValue($value, $field));
+            }
+            $summary .= "\n<b>"
+                       .GCUtils::encodeEntities($self->{model}->getDisplayedLabel($field))
+                       .$self->{parent}->{lang}->{Separator}
+                       ."</b>"
+                       .$value;
+        }
+        return $summary;
+    }
 }
 
 1;

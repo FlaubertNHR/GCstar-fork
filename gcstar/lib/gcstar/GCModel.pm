@@ -76,6 +76,7 @@ our $linkNameSeparator = '##';
         $self->{options} = $self->{collection}->{options};
         $self->{commonFields} = $self->{collection}->{options}->{fields};
         $self->{resultsFields} = $self->{collection}->{options}->{fields}->{results}->{field};
+        $self->{summaryFields} = $self->{collection}->{options}->{fields}->{summary}->{field};
         $self->{defaultImage} = $ENV{GCS_SHARE_DIR}.'/logos/'.$self->{options}->{defaults}->{image};
         $self->{userFiltersDir} = $ENV{GCS_DATA_HOME}.'/Filters/'.$self->getName;
         $self->{random} = $self->{collection}->{random}->{filter};
@@ -119,6 +120,21 @@ our $linkNameSeparator = '##';
             }
         }
         return $self->{searchFields};
+    }
+
+    sub getSummaryFields
+    {
+        my $self = shift;
+        
+        if (!$self->{summaryFields})
+        {
+            for my $field (@{$self->{resultsFields}})
+            {
+                next if $field eq $self->{commonFields}->{title};
+                push @{$self->{summaryFields}}, $field;
+            }
+        }
+        return $self->{summaryFields};
     }
 
     sub isSearchField
@@ -1213,7 +1229,6 @@ our $linkNameSeparator = '##';
     sub getDisplayedValue
     {
         my ($self, $values, $value) = @_;
-        
         foreach (@{$self->{collection}->{options}->{'values'}->{$values}->{value}})
         {
             return $self->getDisplayedText($_->{displayed}) if $_->{content} eq $value;

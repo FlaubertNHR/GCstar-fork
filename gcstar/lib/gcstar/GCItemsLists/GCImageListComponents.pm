@@ -50,6 +50,7 @@ use strict;
         $self->{collectionDir} = $container->{collectionDir};
         $self->{model} = $container->{parent}->{model};
         $self->{imageCache} = $container->{imageCache};
+        $self->{dataManager} = $container->{parent}->{items};
         
         $self->can_focus(1);
         my $image = new Gtk2::Image;
@@ -64,8 +65,19 @@ use strict;
     sub refreshInfo
     {
         my ($self, $info, $cacheRefresh) = @_;
-        $self->{tooltips}->set_tip($self, $info->{title}, '');
+#        $self->{tooltips}->set_tip($self, $info->{title}, '');
 #        $self->{tooltips}->set_widget($self, $info->{title}."\n<b>bla : blu</b>");
+
+        # Old versions of Gtk2 don't support set_tooltip_markup
+        eval {
+            $self->set_tooltip_markup($self->{dataManager}->getSummary($info->{idx}));
+        };
+        if ($@)
+        {
+            # So we do it the old way for them
+            $self->{tooltips}->set_tip($self, $info->{title}, '');
+        }
+
         delete $self->{zoomedPixbufCache};
 #        my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
 #                                                        undef,
