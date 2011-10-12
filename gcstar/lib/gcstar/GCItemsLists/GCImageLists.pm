@@ -1016,15 +1016,22 @@ my $timeOutBetweenEnhancements = 50;
             }
         }
 
+        my @boxes = @{$self->{boxes}};
+        my $item = $self->createItemInfo($idx, $new);
         if (($previous->{$self->{coverField}} ne $new->{$self->{coverField}})
          || ($previous->{$self->{borrowerField}} ne $new->{$self->{borrowerField}})
          || ($previous->{favourite} ne $new->{favourite}))
         {
-            my $item = $self->createItemInfo($idx, $new);
-            my @boxes = @{$self->{boxes}};
             $boxes[$newDisplayed]->refreshInfo($item, 1);
             $forceSelect = 1;
             $wantSelect = 1 if $wantSelect ne '';
+        }
+        else
+        {
+            # Popup is refreshed by previous call.
+            # So we just need to explicitely do it here
+            $boxes[$newDisplayed]->setInfo($item);
+            $boxes[$newDisplayed]->refreshPopup;
         }
         if ($self->{filter})
         {

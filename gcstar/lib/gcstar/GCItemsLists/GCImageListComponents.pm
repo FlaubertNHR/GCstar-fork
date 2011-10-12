@@ -62,36 +62,52 @@ use strict;
         return $self;
     }
     
+    sub setInfo
+    {
+        my ($self, $info) = @_;
+
+        $self->{info} = $info;
+    }
+    
     sub refreshInfo
     {
         my ($self, $info, $cacheRefresh) = @_;
-#        $self->{tooltips}->set_tip($self, $info->{title}, '');
-#        $self->{tooltips}->set_widget($self, $info->{title}."\n<b>bla : blu</b>");
 
+        $self->setInfo($info);
+
+        $self->refreshPopup;
+
+        delete $self->{zoomedPixbufCache};
+
+        {
+            my $pixbuf = $self->createPixbuf($info, $cacheRefresh);
+            if (! $self->{style}->{withImage})
+            {
+                $self->modify_bg('normal', $self->{style}->{inactiveBg});
+            }
+            $self->{previousPixbuf} = $pixbuf->copy;
+            $self->child->set_from_pixbuf($pixbuf);
+        }        
+        if ($self->{selected})
+        {
+            $self->{selected} = 0;
+            $self->highlight;
+            $self->{selected} = 1;
+        }
+    }
+    
+    sub refreshPopup
+    {
+        my $self = shift;
         # Old versions of Gtk2 don't support set_tooltip_markup
         eval {
-            $self->set_tooltip_markup($self->{dataManager}->getSummary($info->{idx}));
+            $self->set_tooltip_markup($self->{dataManager}->getSummary($self->{info}->{idx}));
         };
         if ($@)
         {
             # So we do it the old way for them
-            $self->{tooltips}->set_tip($self, $info->{title}, '');
+            $self->{tooltips}->set_tip($self, $$self->{info}->{title}, '');
         }
-
-        delete $self->{zoomedPixbufCache};
-#        my $displayedImage = GCUtils::getDisplayedImage($info->{picture},
-#                                                        undef,
-#                                                        $self->{file},
-#                                                        $self->{collectionDir});
-
-        my $pixbuf = $self->createPixbuf($info, $cacheRefresh);
-        if (! $self->{style}->{withImage})
-        {
-            $self->modify_bg('normal', $self->{style}->{inactiveBg});
-        }
-        $self->{previousPixbuf} = $pixbuf->copy;
-        $self->child->set_from_pixbuf($pixbuf);
-        
     }
     
     sub savePicture
@@ -758,8 +774,8 @@ use strict;
         my $overlay;
         
         # No overlays
-        $imgWidth = $self->{style}->{imgWidth};
-        $imgHeight = $self->{style}->{imgHeight};
+        $imgWidth = $self->{style}->{imgWidth} / $self->{style}->{factor};
+        $imgHeight = $self->{style}->{imgHeight} / $self->{style}->{factor};
                                
         if ($self->{style}->{useOverlays})
         {
@@ -802,13 +818,6 @@ use strict;
             $imgWidth = $imgWidth - $overlay->{paddingLeft} - $overlay->{paddingRight};
             $imgHeight = $imgHeight - $overlay->{paddingTop} - $overlay->{paddingBottom};
         }
-#        else
-#        {
-#            $overlay->{paddingLeft} = 10;
-#            $overlay->{paddingRight} = 10;
-#            $overlay->{paddingTop} = 10;
-#            $overlay->{paddingBottom} = 10;
-#        }
 
         my $factor = ($size == 0) ? 0.5
                         : ($size == 1) ? 0.8
