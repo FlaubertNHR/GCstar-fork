@@ -139,7 +139,8 @@ use strict;
                 return 0;
             }
             my $pixbuf = $widget->createPixbuf($self->{info}, 0, $widget->{currentZoom});
-            $widget->child->set_from_pixbuf($pixbuf);
+            $widget->child->set_from_pixbuf($pixbuf)
+                if $widget->child;
             return 1;
         }, $self);        
     }
@@ -371,7 +372,7 @@ use strict;
             if ($self->{style}->{withImage})
             {
                 # Using background, so center accordingly
-                my $offsetX = 5 * $self->{style}->{factor} + (($boxWidth - ($width + $overlay->{paddingLeft} + $overlay->{paddingRight})) / 2);
+                my $offsetX = (($self->{style}->{offsetX} / 2) * $self->{style}->{factor}) + (($boxWidth - ($width + $overlay->{paddingLeft} + $overlay->{paddingRight})) / 2);
                 my $offsetY = 15 * $self->{style}->{factor} + ($boxHeight - ($height + $overlay->{paddingTop} + $overlay->{paddingBottom}));
 
                 # Make an empty pixbuf to work within
@@ -558,7 +559,7 @@ use strict;
             $reflect = $pixbuf->flip(0)
                 if $self->{style}->{withReflect};
 
-            my $offsetX = 5 * $self->{style}->{factor} + (($boxWidth - $width) / 2);
+            my $offsetX = (($self->{style}->{offsetX} / 2) * $self->{style}->{factor}) + (($boxWidth - $width) / 2);
             my $offsetY = 15 * $self->{style}->{factor} + ($boxHeight - $height);
             if ($self->{style}->{withImage})
             {
@@ -677,8 +678,13 @@ use strict;
             # Get picture size from cached file to avoid re-computing everything
             my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info($fileName);
             # Then open the original file
+            my $origFileName = $info->{picture};
+            if (! -f $origFileName)
+            {
+                $origFileName = $self->{defaultImage};
+            }
             eval {
-                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($info->{picture});
+                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($origFileName);
                 # And resize it with the zoom factor
                 $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $picWidth * $zoom, $picHeight * $zoom, 1, 0);            
             };

@@ -1360,9 +1360,21 @@ my $timeOutBetweenEnhancements = 50;
                         :                        1;                        
         $self->{style}->{imgWidth} *= $self->{style}->{factor};
         $self->{style}->{imgHeight} *= $self->{style}->{factor};
-        $self->{style}->{vboxWidth} = $self->{style}->{imgWidth} + (10 * $self->{style}->{factor});
-        $self->{style}->{vboxWidth} = $self->{style}->{imgWidth} + (25 * $self->{style}->{factor})
-            if ! $self->{style}->{withImage} || ! $self->{style}->{useOverlays};
+        $self->{style}->{offsetX} = 11;
+        if ($self->{style}->{withImage})
+        {
+            if (! $self->{style}->{useOverlays})
+            {
+                $self->{style}->{offsetX} = 26;
+            }
+        }
+        else
+        {
+            $self->{style}->{offsetX} = 22;
+        }
+        
+         $self->{style}->{vboxWidth} = $self->{style}->{imgWidth} + ($self->{style}->{offsetX} * $self->{style}->{factor});
+        
         $self->{style}->{vboxHeight} = $self->{style}->{imgHeight} + (10 * $self->{style}->{factor});
         $self->{style}->{vboxHeight} += (20 * $self->{style}->{factor}) if $self->{style}->{withImage};
         $self->{style}->{vboxHeight} += (30 * $self->{style}->{factor}) if $self->{style}->{withReflect};
