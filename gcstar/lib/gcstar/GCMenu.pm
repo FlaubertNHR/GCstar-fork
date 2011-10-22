@@ -1502,23 +1502,26 @@ use strict;
 	    if $self->{controls}->{'gtk-refresh'};
         
         # Update add button text
-        my $addText = $self->{lang}->{MenuAddItem};
-        $addText =~ s/\_//g;
-        my $widget = $self->{controls}->{'gtk-add'}->get_children;
-        while ($widget)
+        if ($self->{controls}->{'gtk-add'})
         {
-            if ($widget->isa(Gtk2::Label::))
+            my $addText = $self->{lang}->{MenuAddItem};
+            $addText =~ s/\_//g;
+            my $widget = $self->{controls}->{'gtk-add'}->get_children;
+            while ($widget)
             {
-                $widget->set_text($addText);
-                last;
+                if ($widget->isa(Gtk2::Label::))
+                {
+                    $widget->set_text($addText);
+                    last;
+                }
+                elsif ($widget->isa(Gtk2::Image::))
+                {
+                    last;
+                }
+                $widget = $widget->get_children;
             }
-            elsif ($widget->isa(Gtk2::Image::))
-            {
-                last;
-            }
-            $widget = $widget->get_children;
         }
-
+        
         # Hide tonight button if needed
         if ($self->{controls}->{'gtk-execute'})
         {
