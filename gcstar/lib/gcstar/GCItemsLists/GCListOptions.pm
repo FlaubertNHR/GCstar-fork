@@ -32,7 +32,7 @@ use Gtk2;
     sub setView
     {
         my ($self, $view) = @_;
-        if ($view != $self->{currentView})
+        if ((!exists $self->{currentView}) || ($view != $self->{currentView}))
         {
             $self->{currentView} = $view;
             if ($self->{panel})
