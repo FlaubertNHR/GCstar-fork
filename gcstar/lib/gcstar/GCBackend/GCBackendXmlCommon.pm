@@ -247,12 +247,13 @@ use filetest 'access';
                 }
                 else
                 {
-                    #(my $data = $_->{$field}) =~ s/&/&amp;/g;
-                    #$data =~ s/</&lt;/g;
-                    #$data =~ s/>/&gt;/g;
-                    #$data =~ s/"/&quot;/g;
                     (my $data = $_->{$field}) =~ s/([$toBeReplaced])/$xmlConv{$1}/go;
-                    #"
+                    if (($self->{modelLoader}->{model}->{fieldsInfo}->{$field}->{type} eq 'date')
+                     && ($data eq 'current'))
+                    {
+                        my ($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = localtime(time);
+                        $data = sprintf('%02d/%02d/%4d', $mday, $mon+1, 1900+$year);
+                    }
                     print $tmpFd '  ', $field, '="', $data, '"
 ';
                 }
