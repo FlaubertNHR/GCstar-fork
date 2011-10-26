@@ -629,7 +629,7 @@ Add some of them in the Filters tab of the collection settings.',
         'PropertiesFilePath' => 'Full path',
         'PropertiesItemsNumber' => 'Number of {lowercaseX}', # Accepts model codes
         'PropertiesFileSize' => 'Size',
-        'PropertiesFileSizeSymbols' => ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
+        'PropertiesFileSizeSymbols' => ['Bytes', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
         'PropertiesCollection' => 'Collection properties',
         'PropertiesDefaultPicture' => 'Default picture',
 
