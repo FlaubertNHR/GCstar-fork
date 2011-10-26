@@ -1614,7 +1614,7 @@ sub loadAllPlugins
         {
             my ($name,$path,$suffix) = File::Basename::fileparse($location, "\.gif", "\.jpg", "\.jpeg", "\.png");
             $self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));
-            Gtk2->main_iteration while (Gtk2->events_pending);
+            GCUtils::updateUI;
             (my $tmpFile = tmpnam) .= $suffix;
             GCUtils::downloadFile($location, $tmpFile, $self->{parent});
             $self->window->set_cursor(Gtk2::Gdk::Cursor->new('left_ptr'));

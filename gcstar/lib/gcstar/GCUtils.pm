@@ -33,6 +33,18 @@ our $margin = 12;
 our $halfMargin = $margin / 2;
 our $quarterMargin = $margin / 4;
 
+sub updateUI
+{
+    my $loopCount = 0;
+    my $nbEvent = Gtk2->events_pending;
+    while ($nbEvent && ($loopCount < 30))
+    {
+        Gtk2->main_iteration;
+        $loopCount++;
+        $nbEvent = Gtk2->events_pending;
+    }
+}
+
 sub printStack
 {
     my $number = shift;

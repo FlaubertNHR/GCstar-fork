@@ -2015,14 +2015,14 @@ use Gtk2;
         my ($self, $message) = @_;
         $self->setStatus($message);
         $self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));
-        Gtk2->main_iteration while (Gtk2->events_pending);
+        GCUtils::updateUI;
     }
     sub restoreCursor
     {
         my $self = shift;
         $self->restoreStatus;
         $self->window->set_cursor(Gtk2::Gdk::Cursor->new('left_ptr'));
-        Gtk2->main_iteration while (Gtk2->events_pending);
+        GCUtils::updateUI;
     }
 
     sub setFilter
@@ -2980,7 +2980,7 @@ use Gtk2;
     {
         my ($self, $current) = @_;
         $self->{progress}->set_fraction($current);
-        Gtk2->main_iteration while (Gtk2->events_pending);
+        GCUtils::updateUI;
     }
 
     sub setItemsTotal
@@ -3008,7 +3008,7 @@ use Gtk2;
             #$self->{progress}->set_fraction(0.3);
             $self->setProgress(0.3);
         }
-        #Gtk2->main_iteration while (Gtk2->events_pending);
+        GCUtils::updateUI;
     }
 
     sub setProgressForItemsDisplay
@@ -3028,7 +3028,7 @@ use Gtk2;
             $self->setProgress(0.5);
             #$self->{progress}->set_fraction(0.5);
         }
-        #Gtk2->main_iteration while (Gtk2->events_pending);
+        GCUtils::updateUI;
     }
 
     sub setProgressForItemsSort
@@ -3048,7 +3048,7 @@ use Gtk2;
             $self->setProgress(0.7);
             $self->{progress}->set_fraction(0.7);
         }
-        #Gtk2->main_iteration while (Gtk2->events_pending);
+        GCUtils::updateUI;
     }
 
     sub blockListUpdates
