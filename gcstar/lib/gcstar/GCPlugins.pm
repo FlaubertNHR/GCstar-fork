@@ -1383,6 +1383,8 @@ sub loadAllPlugins
             # It corresponds to a leave of the whole widget not from a single cell
             $self->hideTooltip if $event->detail eq 'ancestor';
         });
+        
+        $self->{multipleSelectionLabel}->set_markup('<i>'.$self->{parent}->{lang}->{ResultsInfo}.'</i>');
 
     }
 
