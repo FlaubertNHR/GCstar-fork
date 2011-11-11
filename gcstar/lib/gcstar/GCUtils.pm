@@ -443,10 +443,19 @@ my $rc_style = Gtk2::RcStyle->new;
 
 sub setWidgetPixmap
 {
-    my ($widget, $image) = @_;
-    $rc_style->bg_pixmap_name('normal', $image);
-    $rc_style->bg_pixmap_name('insensitive', $image);
+    my ($widget, $imageFile) = @_;
+    $rc_style->bg_pixmap_name('normal', $imageFile);
+    $rc_style->bg_pixmap_name('insensitive', $imageFile);
     $widget->modify_style($rc_style);
+
+#    my $style = $widget->parent->get_style->copy;
+#    $style->bg_pixmap('normal', $image);
+#    $style->bg_pixmap('insensitive', $image);
+#    $style->bg_pixmap('active', $image);
+#    $style->bg_pixmap('prelight', $image);
+#    $style->bg_pixmap('selected', $image);
+#    $widget->parent->set_style($style);
+
 }
 
 use File::Basename;
