@@ -353,7 +353,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->{columns} = $columns;
         my $init = $self->{initializing};
         $self->{initializing} = 1;
-        $self->refresh($refresh);
+        $self->refresh($refresh) if $refresh;
         $self->show_all;
         $self->{initializing} = $init;
     }
@@ -1421,7 +1421,7 @@ my $timeOutBetweenEnhancements = 50;
                                                  $self->{style}->{vboxWidth},
                                                  $self->{style}->{vboxHeight},
                                                  1);
-            (my $fh, $self->{style}->{tmpBgPixmap}) = tempfile(UNLINK => 1);
+            (my $fh, $self->{style}->{tmpBgPixmapFile}) = tempfile(UNLINK => 1);
             close $fh;
             if ($^O =~ /win32/i)
             {
@@ -1430,9 +1430,12 @@ my $timeOutBetweenEnhancements = 50;
             }
             else
             {
-                $tmpPixbuf->save($self->{style}->{tmpBgPixmap}, 'png');
+                $tmpPixbuf->save($self->{style}->{tmpBgPixmapFile}, 'png');
             }
-            GCUtils::setWidgetPixmap($self->{mainList}->parent, $self->{style}->{tmpBgPixmap});
+            
+            #($self->{style}->{tmpBgPixmap}, $self->{style}->{tmpBgMask}) = $tmpPixbuf->render_pixmap_and_mask(255);
+            
+            GCUtils::setWidgetPixmap($self->{mainList}->parent, $self->{style}->{tmpBgPixmapFile});
             
             $self->{style}->{backgroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
             $self->{style}->{backgroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{style}->{backgroundPixbuf},
@@ -1479,7 +1482,7 @@ my $timeOutBetweenEnhancements = 50;
         $list->{style} = $self->{style};
         if ($self->{style}->{withImage})
         {
-            GCUtils::setWidgetPixmap($list->parent, $self->{style}->{tmpBgPixmap});
+            GCUtils::setWidgetPixmap($list->parent, $self->{style}->{tmpBgPixmapFile});
         }
         else
         {
