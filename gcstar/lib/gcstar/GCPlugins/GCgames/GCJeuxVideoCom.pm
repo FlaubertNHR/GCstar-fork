@@ -76,7 +76,6 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
                 $self->{curInfo}->{boxpic} = $cover;
                 $self->{curInfo}->{backpic} = $back;
-		print "GOT : ",$cover," AND ",$back,"\n";
             }
             elsif (($tagname eq 'li') && ($attr->{class} eq 'note_redac'))
             {
@@ -92,11 +91,13 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{curInfo}->{screenshot1} = $attr->{src};
                     $self->{curInfo}->{screenshot1} =~ s/.gif/.jpg/;
+                    $self->{curInfo}->{screenshot1} =~ s/_m\.jpg/\.jpg/;
                 }
                 elsif (! $self->{curInfo}->{screenshot2})
                 {
                     $self->{curInfo}->{screenshot2} = $attr->{src};
                     $self->{curInfo}->{screenshot2} =~ s/.gif/.jpg/;
+                    $self->{curInfo}->{screenshot2} =~ s/_m\.jpg/\.jpg/;
                     $self->{isScreen} = 0;
                 }
             }
