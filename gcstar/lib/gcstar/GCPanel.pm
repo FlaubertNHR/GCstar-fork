@@ -536,6 +536,12 @@ use strict;
                                 $_->{values}
                              || $self->{model}->{fieldsInfo}->{$_->{for}}->{values};
                     }
+                    # If the item is related to another, it has to be hidden with it
+                    if (exists $self->{model}->{fieldsInfo}->{$_->{for}}->{relatedto})
+                    {
+                        my $relatedTo = $self->{model}->{fieldsInfo}->{$_->{for}}->{relatedto};
+                        push @{$self->{dependencies}->{$relatedTo}}, $widget;
+                    }
                 }
             }
             elsif ($_->{type} eq 'label')
