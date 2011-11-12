@@ -607,6 +607,7 @@ use strict;
     
     use File::Path;
     use File::Copy;
+    use List::Util qw/min/;
     
     sub new
     {
@@ -683,10 +684,16 @@ use strict;
             {
                 $origFileName = $self->{defaultImage};
             }
+            if (!$self->{style}->{useOverlays})
+            {
+                $zoom -= 0.01;
+            }
+            
             eval {
                 $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($origFileName);
-                # And resize it with the zoom factor
-                $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $picWidth * $zoom, $picHeight * $zoom, 1, 0);            
+                my $newWidth = int($picWidth * $zoom);
+                my $newHeight = int($picHeight * $zoom);
+                $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);            
             };
         }
             
