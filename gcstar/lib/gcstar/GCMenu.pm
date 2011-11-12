@@ -1313,6 +1313,7 @@ use strict;
                     $self->{controls}->{userFiltersOption}->signal_connect('changed' => sub {
                         return if $self->{blocked};
                         my $idx = $self->{controls}->{userFiltersOption}->getValue;
+                        $self->{controls}->{userFiltersOption}->{changeInProgress} = 1;
                         if ($idx == -1)
                         {
                             $self->{parent}->removeSearch(0);
@@ -1322,6 +1323,7 @@ use strict;
                             $self->{parent}->removeSearch(1);
                             $self->{parent}->setSearchWithTypes(%{$self->{userFilters}->[$idx]});
                         }
+                        $self->{controls}->{userFiltersOption}->{changeInProgress} = 0;
                     });
                     
                     my $filterBox = new Gtk2::VBox(0,0);
@@ -1583,8 +1585,15 @@ use strict;
     sub removeSearch
     {
         my $self = shift;
+        $self->{blocked} = 1;
         $self->{controls}->{quickEntry}->setValue('')
             if $self->{controls}->{quickEntry};
+        if ($self->{controls}->{userFiltersOption})
+        {
+            $self->{controls}->{userFiltersOption}->clear
+                if !$self->{controls}->{userFiltersOption}->{changeInProgress};
+        }
+        $self->{blocked} = 0;
     }
 
 }
