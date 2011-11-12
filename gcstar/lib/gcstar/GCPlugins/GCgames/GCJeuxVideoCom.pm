@@ -157,7 +157,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{is} = 'editor' if $origtext =~ /Editeur :/;
                 $self->{is} = 'developer' if $origtext =~ /D.*?veloppeur :/;
                 $self->{is} = 'players' if $origtext =~ /Multijoueurs :/;
-                $self->{curInfo}->{exclusive} = 'false' if $origtext =~ /Existe aussi sur :/;
+                $self->{curInfo}->{exclusive} = 0 if $origtext =~ /Existe aussi sur :/;
             }
             elsif ($self->{is})
             {
@@ -210,7 +210,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         else
         {
             $self->{is} = '';
-            $self->{curInfo}->{exclusive} = 'true';
+            $self->{curInfo}->{exclusive} = 1;
             $self->{inScreenshots} = 0;
         }
         return $html;

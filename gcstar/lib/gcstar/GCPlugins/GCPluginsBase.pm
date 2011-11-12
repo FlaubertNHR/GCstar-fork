@@ -323,11 +323,11 @@ use utf8;
         my $html = $self->loadPage($realUrl);
         $self->{parsingList} = 0;
         #$html = $self->convertCharset($html);
+        $self->{curInfo} = {};
+
         $html = $self->preProcess($html);
         decode_entities($html)
             if $self->decodeEntitiesWanted;
-
-        $self->{curInfo} = {};
 
         $self->{curInfo}->{$self->{urlField}} = $url;
         $self->{inside} = undef;
