@@ -1,4 +1,4 @@
-ï»¿package GCPlugins::GCgames::GCJeuxVideoCom;
+package GCPlugins::GCgames::GCJeuxVideoCom;
 
 ###################################################
 #
@@ -58,6 +58,27 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
             }
         }
+        elsif ($self->{parsingTips})
+        {
+            if ( (($tagname eq 'h3') || ($tagname eq 'h4') ) && ($self->{isTip} ne 3))
+            {
+                $self->{isTip} = 2;
+            }
+            elsif ( (($tagname eq 'p') || ($tagname eq 'h5') ) && ($self->{isTip} ne 3))
+            {
+                $self->{isTip} = 1;
+            }
+            elsif ($tagname eq 'tpfstopsolution')
+            {
+                $self->{isTip} = 3;
+            }
+            elsif ($tagname eq 'head')
+            {
+                $self->{isTip} = 0;
+                $self->{urlTips} = '';
+            }
+
+        }
         else
         {
             if (($tagname eq 'meta') && ($attr->{property} eq 'og:image'))
@@ -101,6 +122,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{isScreen} = 0;
                 }
             }
+            elsif (($attr->{href} =~ m^/(etajvhtm|cheats)/^) && ! ($self->{urlTips}))
+            {
+                $self->{urlTips} = $attr->{href};
+            }
         }
     }
 
@@ -130,6 +155,29 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
                 $self->{isGame} = 0;
+            }
+        }
+        elsif ($self->{parsingTips})
+        {
+            # Enleve les blancs en debut de chaine
+            $origtext =~ s/^\s+//;
+            # Enleve les blancs en fin de chaine
+            $origtext =~ s/\s+$//;
+            if ($self->{isTip} eq 2)
+            {
+                $self->{curInfo}->{secrets} .= "\n\n" if $self->{curInfo}->{secrets};
+                $self->{curInfo}->{secrets} .= $origtext;
+                $self->{isTip} = 0;
+            }
+            elsif ($self->{isTip} eq 1)
+            {
+                chomp($origtext);
+                if ( ($self->{curInfo}->{secrets}) && ($origtext ne "") )
+                {
+                   $self->{curInfo}->{secrets} .= "\n"
+                }
+                $self->{curInfo}->{secrets} .= $origtext;
+                $self->{isTip} = 0;
             }
         }
         else
@@ -183,6 +231,16 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
     } 
 
+    sub getTipsUrl
+    {
+        my $self = shift;
+        return $self->{urlTips};
+        #my $html = $self->loadPage($self->{urlTips}, 0, 1);
+        #$html =~ m|<div id="col1">(.*?)<div id="barre_outils">|ms;
+        #$self->{curInfo}->{secrets} = $1;
+        #return '';
+    }
+
     sub new
     {
         my $proto = shift;
@@ -194,6 +252,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             name => 1,
             platform => 1
         };
+
+        $self->{isTip} = 0;
+        $self->{urlTips} = "";
 
         return $self;
     }
@@ -207,6 +268,34 @@ use GCPlugins::GCgames::GCgamesCommon;
             $self->{inResults} = 0;
             $self->{isGame} = 0;
         }
+        elsif ($self->{parsingTips})
+        {
+            $html =~ s|<h4 class="lien_base"><a href="(.+)">Les astuces d|$self->RecupTips($1)|ge;
+            $html =~ s|<h4 class="lien_base"><a href="(.+)">La solution d|$self->RecupSolution($1)|ge;
+            $html =~ s|<h5><a href="(.+)">||gi;
+            $html =~ s|<h3 class="titre_bloc"><span>Plus d'infos</span></h3>|<tpfstopsolution>|gi;
+            $html =~ s|<br />|<p>|gi;
+            $html =~ s|<kbd>|<p>|gi;
+            $html =~ s|</kbd>||gi;
+            $html =~ s|<b>||gi;
+            $html =~ s|</b>||gi;
+            $html =~ s|<img src="../pics/psx/cercle.gif"\s*(alt="CERCLE")?\s*/>|Cercle|gi;
+            $html =~ s|<img src="../pics/psx/croix.gif"\s*(alt="CROIX")?\s*/>|Croix|gi;
+            $html =~ s|<img src="../pics/psx/carre.gif"\s*(alt="CARRE")?\s*/>|Carré|gi;
+            $html =~ s|<img src="../pics/psx/triangle.gif"\s*(alt="TRIANGLE")?\s*/>|Triangle|gi;
+            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/cercle.gif"\s*(alt="CERCLE")?\s*/>|Cercle|gi;
+            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/croix.gif"\s*(alt="CROIX")?\s*/>|Croix|gi;
+            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/carre.gif"\s*(alt="CARRE")?\s*/>|Carré|gi;
+            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/triangle.gif"\s*(alt="TRIANGLE")?\s*/>|Triangle|gi;
+            $html =~ s|\x{92}|'|gi;
+            $html =~ s|&#146;|'|gi;
+            $html =~ s|&#149;|*|gi;
+            $html =~ s|&#156;|oe|gi;
+            $html =~ s|&#133;|...|gi;
+            $html =~ s|\x{85}|...|gi;
+            $html =~ s|\x{8C}|OE|gi;
+            $html =~ s|\x{9C}|oe|gi;
+        }
         else
         {
             $self->{is} = '';
@@ -216,6 +305,72 @@ use GCPlugins::GCgames::GCgamesCommon;
         return $html;
     }
     
+    sub RecupTips
+    {
+        my ($self, $url) = @_;
+        
+        my $html = $self->loadPage($url);
+
+        my $found = index($html,"<div id=\"astuce_detail\" class=\"astuce\">");
+        if ( $found >= 0 )
+        {
+            $html = substr($html, $found +length('<div id="astuce_detail" class="astuce">'),length($html)- $found -length('<div id="astuce_detail" class="astuce">'));
+            $html = substr($html, 0, index($html, "<div id=\"barre_outils_v2\">"));
+        }
+        else
+        {
+            $html = '';
+        }
+        return $html;
+    }
+
+    sub RecupSolution
+    {
+        my ($self, $url) = @_;
+        
+        my $html = $self->loadPage($url);
+        my $savenexturl = '';
+
+        my $found = index($html,"<p class=\"astuces_suiv\"><a href=\"");
+        if ( $found >= 0 )
+        {
+            $savenexturl = substr($html, $found +length('<p class="astuces_suiv"><a href="'),length($html)- $found -length('<p class="astuces_suiv"><a href="'));
+            $savenexturl = substr($savenexturl, 0, index($savenexturl, "\""));
+        }
+
+        $found = index($html,"<div id=\"astuce_detail\" class=\"soluce\">");
+        if ( $found >= 0 )
+        {
+            $html = substr($html, $found +length('<div id="astuce_detail" class="soluce">'),length($html)- $found -length('<div id="astuce_detail" class="soluce">'));
+            $html = substr($html, 0, index($html, "<div id=\"barre_outils_v2\">"));
+            if ( $savenexturl ne "" )
+            {
+                $html .= "<h3>" . $self->RecupSolution($savenexturl);
+            }
+        }
+        else
+        {
+            $html = '';
+        }
+        return $html;
+    }
+
+    sub url_exists
+    {
+        my ($self, $url_a_tester) = @_;
+
+        my $html = $self->loadPage($url_a_tester, 0, 0);
+        my $found = index($html,"<body>");
+        if ( $found >= 0 )
+        {
+            return 0;
+        }
+        else
+        {
+            return 1;
+        }
+    }
+
     sub getSearchUrl
     {
         my ($self, $word) = @_;
