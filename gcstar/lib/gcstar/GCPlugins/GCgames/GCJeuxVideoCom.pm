@@ -60,15 +60,27 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
-            if ( (($tagname eq 'h3') || ($tagname eq 'h4') ) && ($self->{isTip} ne 3))
+            if ($tagname eq 'tpfdebuttpf')
+            {
+                $self->{isTip} = 1;
+            }
+            elsif ( ($tagname eq 'h3') && ($attr->{class} eq 'titre_bloc') && ($self->{isTip} ne 4))
             {
                 $self->{isTip} = 2;
             }
-            elsif ( (($tagname eq 'p') || ($tagname eq 'h5') ) && ($self->{isTip} ne 3))
+            elsif ( (($tagname eq 'h3') || ($tagname eq 'h4') || ($tagname eq 'h5') ) && ($self->{isTip} ne 3) && ($self->{isTip} ne 4))
+            {
+                $self->{isTip} = 2;
+            }
+            elsif ( ($tagname eq 'p') && ($self->{isTip} ne 3) && ($self->{isTip} ne 4))
             {
                 $self->{isTip} = 1;
             }
             elsif ($tagname eq 'tpfstopsolution')
+            {
+                $self->{isTip} = 4;
+            }
+            elsif ($tagname eq 'tpffintpf')
             {
                 $self->{isTip} = 3;
             }
@@ -187,6 +199,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 if ($self->{inside}->{a})
                 {
                     $self->{curInfo}->{name} = $origtext;
+                    $self->{curInfo}->{exclusive} = 1;
                 }
                 elsif ($self->{inside}->{span})
                 {
@@ -235,10 +248,6 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my $self = shift;
         return $self->{urlTips};
-        #my $html = $self->loadPage($self->{urlTips}, 0, 1);
-        #$html =~ m|<div id="col1">(.*?)<div id="barre_outils">|ms;
-        #$self->{curInfo}->{secrets} = $1;
-        #return '';
     }
 
     sub new
@@ -274,11 +283,18 @@ use GCPlugins::GCgames::GCgamesCommon;
             $html =~ s|<h4 class="lien_base"><a href="(.+)">La solution d|$self->RecupSolution($1)|ge;
             $html =~ s|<h5><a href="(.+)">||gi;
             $html =~ s|<h3 class="titre_bloc"><span>Plus d'infos</span></h3>|<tpfstopsolution>|gi;
+            $html =~ s|<div id="boxes_v">|<tpffintpf>|gi;
+            $html =~ s|<p class="lien_base">|<tpffintpf>|gi;
+            $html =~ s|<div class="player_article">|<tpffintpf>|gi;
+            $html =~ s|</object>|<tpfdebuttpf>|gi;
+            $html =~ s|<p class="title_bar">|<tpffintpf>|gi;
+            $html =~ s|<div class="bloc3" id="astuces_ajout"><h3 class="titre_bloc">|<tpffintpf>|gi;
             $html =~ s|<br />|<p>|gi;
             $html =~ s|<kbd>|<p>|gi;
             $html =~ s|</kbd>||gi;
             $html =~ s|<b>||gi;
             $html =~ s|</b>||gi;
+            $html =~ s|<span>||gi;
             $html =~ s|<img src="../pics/psx/cercle.gif"\s*(alt="CERCLE")?\s*/>|Cercle|gi;
             $html =~ s|<img src="../pics/psx/croix.gif"\s*(alt="CROIX")?\s*/>|Croix|gi;
             $html =~ s|<img src="../pics/psx/carre.gif"\s*(alt="CARRE")?\s*/>|Carré|gi;
@@ -299,7 +315,6 @@ use GCPlugins::GCgames::GCgamesCommon;
         else
         {
             $self->{is} = '';
-            $self->{curInfo}->{exclusive} = 1;
             $self->{inScreenshots} = 0;
         }
         return $html;
@@ -310,18 +325,30 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $url) = @_;
         
         my $html = $self->loadPage($url);
+        my $savenexturl = '';
 
-        my $found = index($html,"<div id=\"astuce_detail\" class=\"astuce\">");
+        my $found = index($html,"<p class=\"astuces_suiv\"> <a href=\"");
+        if ( $found >= 0 )
+        {
+            $savenexturl = substr($html, $found +length('<p class="astuces_suiv"> <a href="'),length($html)- $found -length('<p class="astuces_suiv"> <a href="'));
+            $savenexturl = substr($savenexturl, 0, index($savenexturl, "\""));
+        }
+
+        $found = index($html,"<div id=\"astuce_detail\" class=\"astuce\">");
         if ( $found >= 0 )
         {
             $html = substr($html, $found +length('<div id="astuce_detail" class="astuce">'),length($html)- $found -length('<div id="astuce_detail" class="astuce">'));
             $html = substr($html, 0, index($html, "<div id=\"barre_outils_v2\">"));
+            if ( $savenexturl ne "" )
+            {
+                $html .= $self->RecupTips($savenexturl);
+            }
         }
         else
         {
             $html = '';
         }
-        return $html;
+        return "<tpfdebuttpf>" . $html . "<tpffintpf>";
     }
 
     sub RecupSolution
@@ -345,30 +372,14 @@ use GCPlugins::GCgames::GCgamesCommon;
             $html = substr($html, 0, index($html, "<div id=\"barre_outils_v2\">"));
             if ( $savenexturl ne "" )
             {
-                $html .= "<h3>" . $self->RecupSolution($savenexturl);
+                $html .= $self->RecupSolution($savenexturl);
             }
         }
         else
         {
             $html = '';
         }
-        return $html;
-    }
-
-    sub url_exists
-    {
-        my ($self, $url_a_tester) = @_;
-
-        my $html = $self->loadPage($url_a_tester, 0, 0);
-        my $found = index($html,"<body>");
-        if ( $found >= 0 )
-        {
-            return 0;
-        }
-        else
-        {
-            return 1;
-        }
+        return "<tpfdebuttpf>" . $html . "<tpffintpf>";
     }
 
     sub getSearchUrl
