@@ -48,7 +48,7 @@ sub loadLang
         while (<LANG>)
         {
             next if !/LangName/;
-            /'?LangName'?\s*=>\s*'?(\w*)'?/;
+            /'?LangName'?\s*=>\s*'(.*)'/;
             $langs{$lang} = {'LangName' => $1};
             last;
         }
