@@ -138,6 +138,26 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{urlTips} = $attr->{href};
             }
+            elsif (($attr->{href} =~ m/test.htm/) && ! ($self->{curInfo}->{players}))
+            {
+                my $html = $self->loadPage($attr->{href});
+
+                my $found = index($html,"<li><strong>Multijoueurs :</strong>");
+                if ( $found >= 0 )
+                {
+                    $html = substr($html, $found +length('<li><strong>Multijoueurs :</strong>'),length($html)- $found -length('<li><strong>Multijoueurs :</strong>'));
+                    $self->{curInfo}->{players} = substr($html, 0, index($html, "<"));
+
+                    # Enleve les blancs en debut de chaine
+                    $self->{curInfo}->{players} =~ s/^\s+//;
+                    # Enleve les blancs en fin de chaine
+                    $self->{curInfo}->{players} =~ s/\s+$//;
+
+                    $self->{curInfo}->{players} =~ s/-/1/;
+                    $self->{curInfo}->{players} =~ s/non/1/i;
+                    $self->{curInfo}->{players} =~ s/oui/Multijoueurs/i;
+                }
+            }
         }
     }
 
