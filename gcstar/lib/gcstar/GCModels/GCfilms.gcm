@@ -26,6 +26,14 @@ name="GCfilms">
 				<field>country</field>
 				<field>format</field>
 			</results>
+			<summary>
+				<field>director</field>
+				<field>date</field>
+				<field>genre</field>
+				<field>format</field>
+				<field>borrower</field>
+				<field>tags</field>
+			</summary>
 		</fields>
 
 		<overlay>
