@@ -1,3 +1,30 @@
+1.7.0
+	* New translations
+		- Chinese (Simplified) translation added thanks to 林雪凡.
+
+	* User interface changes
+		- All the settings for the current type of list can be changed directly
+		  below the list, on the bottom left of the application. By default,
+		  the settings panel is hidden, but it can be shown by dragging the
+		  separator.
+		- Slight animations have been added in image mode.
+		- A popup is displayed in image mode to show a summary of the item.
+		
+	* Bugs fixed
+		- There was a bug when saving an item which date is the current one.
+		- The list of saved searches in toolbar was not reset when displaying
+		  all collection items.
+		- With collections of video games, the units field was not hidden if
+		  user chose to hide file size.
+		- In image mode, some items were not displayed correctly when grouping.
+        - Bug fixed in some website plugins:
+            All Amazon plugins for books
+            GameSpot
+            jeuxvideo.com
+            MobyGames
+            
+-------------------------------------------------------------------
+
 1.6.2
 
 	* New features
