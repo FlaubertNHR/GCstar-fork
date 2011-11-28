@@ -3919,7 +3919,7 @@ use Gtk2;
         {
             s/^\s*//;
             s/\s*$//;
-            $tmpExpr .= "$_|";
+            $tmpExpr .= "\Q$_\E|";
         }
         chomp $tmpExpr;
         
@@ -4028,6 +4028,20 @@ use Gtk2;
             }
             return 1;
         });
+    }
+
+    sub setFullScreen
+    {
+        my ($self, $fullscreen) = @_;
+        
+        if ($fullscreen)
+        {
+            $self->fullscreen;
+        }
+        else
+        {
+            $self->unfullscreen;
+        }
     }
 
 }
