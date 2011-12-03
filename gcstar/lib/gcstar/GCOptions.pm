@@ -181,6 +181,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             my $options = \%defaults;
             while (my $line = $handle->getline())
             {
+                # Remove last character if white space
+                # This includes carriage return and fix an issue when using DOS-encoded file on Unix system
+                $line =~ s/\s$//;
                 if ($line =~ m{^(.*?)=(.*)$})
                 {
                     $options->{$1} = $2;
