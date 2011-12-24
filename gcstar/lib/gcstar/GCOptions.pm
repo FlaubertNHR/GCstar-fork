@@ -169,6 +169,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 useStars         => 1,
                 bigPics          => 0,
                 listPaneSplit    => 10000,  # Big value to make sure it's hidden by default
+                displayMenuBar   => 1
             ); 
         }; # if
 

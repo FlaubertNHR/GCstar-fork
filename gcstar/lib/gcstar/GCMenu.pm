@@ -886,6 +886,14 @@ use strict;
             $self->{menuConfig}->append($cto);
         }
 
+        $self->{displayItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDisplayMenu});
+        $self->{displayItem}->set_accel_path('<main>/Config/DisplayItem');
+        #$self->{displayItem}->set_submenu($self->createDisplayMenu);
+        $self->attachDisplayMenu;
+        $self->{menuConfig}->append($self->{displayItem});
+
+        $self->{menuConfig}->append(new Gtk2::SeparatorMenuItem);
+
         my $options = Gtk2::ImageMenuItem->new_from_stock('gtk-preferences');
         $options->set_accel_path('<main>/Config/gtk-preferences');
         $options->signal_connect('activate' , sub {
@@ -1103,6 +1111,83 @@ use strict;
         $self->{deactivated} = 0;
         $self->{parent}->blockListUpdates(0);
     }
+    
+    sub attachDisplayMenu
+    {
+        my ($self, $newParent) = @_;
+
+        $newParent = $self->{displayItem}
+            if !$newParent;
+
+        my $displayMenu;
+        if ($self->{displayMenu})
+        {
+            $displayMenu = $self->{displayMenu};
+            $displayMenu->detach;
+        }
+        else
+        {
+            $displayMenu = Gtk2::Menu->new;
+            $displayMenu->set_accel_path('<main>/Config/DisplayMenu');
+            $displayMenu->set_accel_group($self->{accel});
+    
+            my $fullScreen = Gtk2::CheckMenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuDisplayFullScreen});
+            $fullScreen->set_accel_path('<main>/Config/DisplayMenu/Fullscreen');
+            $fullScreen->signal_connect ('activate' => sub {
+                            my $parent = $self;
+                            my $self = shift;
+                            $parent->{parent}->setFullScreen($self->get_active);
+                            $self->toggled();
+            }, $fullScreen);
+            $displayMenu->append($fullScreen);
+            
+            $displayMenu->append(new Gtk2::SeparatorMenuItem);
+    
+            my $menuBar = Gtk2::CheckMenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuDisplayMenuBar});
+            $menuBar->set_accel_path('<main>/Config/DisplayMenu/MenuBar');
+            $menuBar->set_active($self->{parent}->{options}->displayMenuBar);
+            $menuBar->signal_connect ('activate' => sub {
+                            my $parent = $self;
+                            my $self = shift;
+                            $parent->{parent}->setDisplayMenuBar($self->get_active);
+                            $self->toggled();
+            }, $menuBar);
+            $displayMenu->append($menuBar);
+            
+            my $toolBar = Gtk2::CheckMenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuDisplayToolBar});
+            $toolBar->set_accel_path('<main>/Config/DisplayMenu/ToolBar');
+            $toolBar->set_active($self->{parent}->{options}->toolbar);
+            $toolBar->signal_connect ('activate' => sub {
+                            my $parent = $self;
+                            my $self = shift;
+                            my $value = $self->get_active;
+                            # If activated, we set it to the system setting
+                            $value = 3
+                                if $value;
+                            $parent->{parent}->setDisplayToolBar($value);
+                            $self->toggled();
+            }, $toolBar);
+            $displayMenu->append($toolBar);
+
+            my $statusBar = Gtk2::CheckMenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuDisplayStatusBar});
+            $statusBar->set_accel_path('<main>/Config/DisplayMenu/StatusBar');
+            $statusBar->set_active($self->{parent}->{options}->status);
+            $statusBar->signal_connect ('activate' => sub {
+                            my $parent = $self;
+                            my $self = shift;
+                            $parent->{parent}->setDisplayStatusBar($self->get_active);
+                            $self->toggled();
+            }, $statusBar);
+            $displayMenu->append($statusBar);
+
+            $self->{displayMenu} = $displayMenu;
+        }
+
+        $newParent->set_submenu($displayMenu);
+        $newParent->show_all;
+        #return $self->{displayMenu};
+    }
+    
 }
 
 {

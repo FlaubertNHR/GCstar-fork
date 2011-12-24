@@ -3239,12 +3239,15 @@ use Gtk2;
         $self->{context}->{itemDisplayType}->set_submenu($self->{context}->{menuDisplayType});
         $self->{context}->append($self->{context}->{itemDisplayType});
         
+        $self->{context}->{displayItem} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuDisplayMenu});
+        $self->{context}->append($self->{context}->{displayItem});
+        
         $self->{context}->append(Gtk2::SeparatorMenuItem->new);
         
         # Filters selection
                 
         my $menuDisplay = Gtk2::Menu->new();
-        my $displayItem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuDisplay});
+        my $filterItem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuDisplay});
         
         $self->{contextViewAllItems} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
         $self->{contextViewAllItems}->signal_connect("activate" , sub {
@@ -3258,8 +3261,16 @@ use Gtk2;
         });
         $menuDisplay->append($searchSelectedItems);
         
-        $displayItem->set_submenu($menuDisplay);
-        $self->{context}->append($displayItem);
+        $filterItem->set_submenu($menuDisplay);
+        $self->{context}->append($filterItem);
+        
+        $self->{context}->signal_connect('show' => sub {
+            $self->{menubar}->attachDisplayMenu($self->{context}->{displayItem});
+        });
+        
+        $self->{context}->signal_connect('hide' => sub {
+            $self->{menubar}->attachDisplayMenu();
+        });
         
         $self->{context}->show_all;
       
@@ -3529,6 +3540,7 @@ use Gtk2;
 
         $self->{menubar} = new GCMenuBar($self, $self->{AccelMapFile});
         $self->{menubar}->set_name('GCMenubar');
+        
         $self->{bookmarksLoader} = new GCBookmarksLoader($self, $self->{menubar});
         $self->{toolbar} = GCToolBar->new($self);
         
@@ -3661,7 +3673,7 @@ use Gtk2;
         $splash->setProgress(0.07) if $splash;
         
         $self->show_all;
-
+        
         $self->checkDisplayed;
         $self->checkView;
         $self->checkTransform;
@@ -3842,24 +3854,9 @@ use Gtk2;
     {
         my $self = shift;
         
-        if ($self->{options}->status)
-        {
-            $self->{status}->show;
-        }
-        else
-        {
-            $self->{status}->hide;
-        }
-
-        if ($self->{options}->toolbar)
-        {
-            $self->{toolbar}->show;
-        }
-        else
-        {
-            $self->{toolbar}->hide;
-        }
-
+        $self->setDisplayMenuBar($self->{options}->displayMenuBar);
+        $self->setDisplayStatusBar($self->{options}->status);
+        $self->setDisplayToolBar($self->{options}->toolbar);
     }
 
     sub checkProxy
@@ -4044,6 +4041,50 @@ use Gtk2;
         }
     }
 
+    sub setDisplayMenuBar
+    {
+        my ($self, $show) = @_;
+        
+        if ($show)
+        {
+            $self->{menubar}->show_all;
+        }
+        else
+        {
+            $self->{menubar}->hide;
+        }
+        $self->{options}->displayMenuBar($show);
+    }
+
+    sub setDisplayToolBar
+    {
+        my ($self, $show) = @_;
+        
+        if ($show)
+        {
+            $self->{toolbar}->show_all;
+        }
+        else
+        {
+            $self->{toolbar}->hide;
+        }
+        $self->{options}->toolbar($show);
+    }
+
+    sub setDisplayStatusBar
+    {
+        my ($self, $show) = @_;
+        
+        if ($show)
+        {
+            $self->{status}->show_all;
+        }
+        else
+        {
+            $self->{status}->hide;
+        }
+        $self->{options}->status($show);
+    }
 }
 
 1;
