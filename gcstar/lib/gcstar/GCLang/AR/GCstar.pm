@@ -147,6 +147,11 @@
             'MenuNoFilter' => '_أي شيء',
     
         'MenuConfiguration' => '_إعدادات',
+            'MenuDisplayMenu' => 'Display',
+                'MenuDisplayFullScreen' => 'Full screen',
+                'MenuDisplayMenuBar' => 'Menus',
+                'MenuDisplayToolBar' => 'Toolbar',
+                'MenuDisplayStatusBar' => 'Bottom bar',
             'MenuDisplayOptions' => '_المعلومات المعروضة',
             'MenuBorrowers' => '_إستعارة',
             'MenuToolbarConfiguration' => '_عناصر شريط الأدوات',

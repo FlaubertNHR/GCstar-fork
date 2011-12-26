@@ -119,6 +119,11 @@
             'MenuNoFilter' => '全部(_A)',
     
         'MenuConfiguration' => '设置(_S)',
+            'MenuDisplayMenu' => 'Display',
+                'MenuDisplayFullScreen' => 'Full screen',
+                'MenuDisplayMenuBar' => 'Menus',
+                'MenuDisplayToolBar' => 'Toolbar',
+                'MenuDisplayStatusBar' => 'Bottom bar',
             'MenuDisplayOptions' => '显示信息(_D)',
             'MenuBorrowers' => '出借对象(_B)',
             'MenuToolbarConfiguration' => '工具栏控制(_T)',

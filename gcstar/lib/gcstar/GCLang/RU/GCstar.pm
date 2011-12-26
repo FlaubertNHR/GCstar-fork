@@ -138,6 +138,11 @@
             'MenuNoFilter' => '_Любой',
     
         'MenuConfiguration' => '_Настройки',
+            'MenuDisplayMenu' => 'Display',
+                'MenuDisplayFullScreen' => 'Full screen',
+                'MenuDisplayMenuBar' => 'Menus',
+                'MenuDisplayToolBar' => 'Toolbar',
+                'MenuDisplayStatusBar' => 'Bottom bar',
             'MenuDisplayOptions' => '_Отображаемая информация',
             'MenuBorrowers' => '_Должники',
             'MenuToolbarConfiguration' => '_Toolbar controls',

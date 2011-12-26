@@ -135,6 +135,11 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
             'MenuNoFilter' => '_Bilo Koji',
     
     	'MenuConfiguration' => '_Podešavanja',
+            'MenuDisplayMenu' => 'Display',
+                'MenuDisplayFullScreen' => 'Full screen',
+                'MenuDisplayMenuBar' => 'Menus',
+                'MenuDisplayToolBar' => 'Toolbar',
+                'MenuDisplayStatusBar' => 'Bottom bar',
     		'MenuDisplayOptions' => '_Prikazane Informacije',
     		'MenuBorrowers' => '_Pozajmljivači',
             'MenuToolbarConfiguration' => '_Toolbar controls',

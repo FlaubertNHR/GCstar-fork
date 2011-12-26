@@ -2187,7 +2187,6 @@ use Gtk2;
         my $formats = $self->{options}->formats;
         my $layout = $self->{model}->{preferences}->layout;
         my $panelStyle = $self->{options}->panelStyle;
-        my $status = $self->{options}->status;
         my $toolbar = $self->{options}->toolbar;
         my $toolbarPosition = $self->{options}->toolbarPosition;
         my $prevImages = $self->getImagesDir;
@@ -2245,8 +2244,8 @@ use Gtk2;
         $self->checkToolbarPosition
             if ($self->{options}->toolbarPosition ne $toolbarPosition) || ($self->{options}->toolbar ne $toolbar);
             
-        $self->checkDisplayed
-            if ($self->{options}->status ne $status) || !$self->{options}->toolbar;
+        $self->{menubar}->setDisplayToolbarState($self->{options}->toolbar == 0 ? 0 : 1)
+            if $self->{options}->toolbar != $toolbar;
 
         $self->checkPlugin;
         $self->checkView;

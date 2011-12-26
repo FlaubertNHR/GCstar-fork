@@ -143,6 +143,11 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
             'MenuNoFilter' => 'Tutti',
         
         'MenuConfiguration' => 'Configurazione',
+            'MenuDisplayMenu' => 'Display',
+                'MenuDisplayFullScreen' => 'Full screen',
+                'MenuDisplayMenuBar' => 'Menus',
+                'MenuDisplayToolBar' => 'Toolbar',
+                'MenuDisplayStatusBar' => 'Bottom bar',
             'MenuDisplayOptions' => 'Visualizzazione articoli',
             'MenuBorrowers' => 'Gestione prestiti',
             'MenuToolbarConfiguration' => 'Configura _Toolbar',

@@ -1154,20 +1154,22 @@ use strict;
             }, $menuBar);
             $displayMenu->append($menuBar);
             
-            my $toolBar = Gtk2::CheckMenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuDisplayToolBar});
-            $toolBar->set_accel_path('<main>/Config/DisplayMenu/ToolBar');
-            $toolBar->set_active($self->{parent}->{options}->toolbar);
-            $toolBar->signal_connect ('activate' => sub {
+            $self->{displayToolBar} = Gtk2::CheckMenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuDisplayToolBar});
+            $self->{displayToolBar}->set_accel_path('<main>/Config/DisplayMenu/ToolBar');
+            $self->{displayToolBar}->set_active($self->{parent}->{options}->toolbar);
+            $self->{displayToolBar}->signal_connect ('activate' => sub {
                             my $parent = $self;
                             my $self = shift;
+                            return if !$self->{acceptEvents};
                             my $value = $self->get_active;
                             # If activated, we set it to the system setting
                             $value = 3
                                 if $value;
                             $parent->{parent}->setDisplayToolBar($value);
                             $self->toggled();
-            }, $toolBar);
-            $displayMenu->append($toolBar);
+            }, $self->{displayToolBar});
+            $self->{displayToolBar}->{acceptEvents} = 1;
+            $displayMenu->append($self->{displayToolBar});
 
             my $statusBar = Gtk2::CheckMenuItem->new_with_mnemonic($self->{parent}->{lang}->{MenuDisplayStatusBar});
             $statusBar->set_accel_path('<main>/Config/DisplayMenu/StatusBar');
@@ -1188,6 +1190,13 @@ use strict;
         #return $self->{displayMenu};
     }
     
+    sub setDisplayToolbarState
+    {
+        my ($self, $value) = @_;
+        #$self->{displayToolBar}->{acceptEvents} = 0;
+        $self->{displayToolBar}->set_active($value);
+        $self->{displayToolBar}->{acceptEvents} = 1;
+    }
 }
 
 {

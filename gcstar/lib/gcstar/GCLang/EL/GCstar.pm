@@ -138,6 +138,11 @@ search plugins) προορίζονται για <b>προσωπική χρήση
             'MenuNoFilter' => '_Όλα',
     
         'MenuConfiguration' => '_Ρυθμίσεις',
+            'MenuDisplayMenu' => 'Display',
+                'MenuDisplayFullScreen' => 'Full screen',
+                'MenuDisplayMenuBar' => 'Menus',
+                'MenuDisplayToolBar' => 'Toolbar',
+                'MenuDisplayStatusBar' => 'Bottom bar',
             'MenuDisplayOptions' => '_Εμφάνιση Πληροφοριών',
             'MenuBorrowers' => '_Δανειολήπτες',
             'MenuToolbarConfiguration' => '_Κουμπιά γραμμής εργαλειών',

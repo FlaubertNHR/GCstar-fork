@@ -64,6 +64,9 @@
         Unlockables => '可被解鎖的隱藏項目',
         Unlockable => '項目',
         Howto => '作法',
+        Exclusive => 'Exclusive',
+        Resolutions => 'Display resolutions',
+        InstallationSize => 'Size',
         Region => 'Region',
         SerialNumber => 'Serial Number',        
 

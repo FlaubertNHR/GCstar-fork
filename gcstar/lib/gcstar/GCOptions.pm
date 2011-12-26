@@ -137,7 +137,6 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 tearoffMenus     => 0, 
                 toolbar          => 3,
                 toolbarPosition  => 0,
-                status           => 1,
                 transform        => 1,
                 articles         => "le,la,les,l,un,une,des,a,the,der,die,das,ein,eine,el,los,una",
                 askImport        => 0,
@@ -461,7 +460,6 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{spellCheck}->set_active($self->{options}->spellCheck)
             if $self->{spellCheck};
         $self->{useRelativePaths}->set_active($self->{options}->useRelativePaths);
-        $self->{status}->set_active($self->{options}->status);
         $self->{useStars}->set_active($self->{options}->useStars);
         $self->{proxycb}->set_active($self->{options}->proxy);
         $self->{proxyurl}->set_text($self->{options}->proxy);
@@ -577,7 +575,6 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{options}->tearoffMenus(($self->{tearoffMenus}->get_active) ? 1 : 0);
         $self->{options}->spellCheck(($self->{spellCheck}->get_active) ? 1 : 0)
             if $self->{spellCheck};
-        $self->{options}->status(($self->{status}->get_active) ? 1 : 0);
         $self->{options}->useStars(($self->{useStars}->get_active) ? 1 : 0);
         $self->{options}->useRelativePaths(($self->{useRelativePaths}->get_active) ? 1 : 0);
         $self->{options}->useTitleForPics(($self->{picturesNameTitle}->get_active) ? 1 : 0);
@@ -691,7 +688,6 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 $self->{labelDateFormat}->hide_all;
                 $self->{dateFormat}->hide_all;
             }
-            $self->{status}->hide_all;
             $self->{useStars}->hide_all;
             # CD Device
             $self->{cdDeviceLabel}->hide_all;
@@ -991,6 +987,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableDisplay->attach($self->{labelExpandersMode}, 2, 3, 4, 5, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{expandersMode}, 3, 4, 4, 5, 'fill', 'fill', 0, 0);
 
+        $self->{useStars} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseStars});
+        $tableDisplay->attach($self->{useStars}, 4, 6, 4, 5, ['expand', 'fill'], 'fill', 0, 0);
+
         if ($GCUtils::hasTimeConversion)
         {
             $self->{labelDateFormat} = new GCLabel($parent->{lang}->{OptionsDateFormat});
@@ -998,16 +997,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             $self->{dateFormat}->set_width_chars(10);
             $self->{tooltips}->set_tip($self->{dateFormat},
                                        $parent->{lang}->{OptionsDateFormatTooltip});
-            $tableDisplay->attach($self->{labelDateFormat}, 4, 5, 4, 5, 'fill', 'fill', 0, 0);
-            $tableDisplay->attach($self->{dateFormat}, 5, 6, 4, 5, 'fill', 'fill', 0, 0);
+            $tableDisplay->attach($self->{labelDateFormat}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
+            $tableDisplay->attach($self->{dateFormat}, 3, 6, 5, 6, 'fill', 'fill', 0, 0);
         }
-
-        $self->{status} = new Gtk2::CheckButton($parent->{lang}->{OptionsStatus});
-        $self->{status}->set_active($options->status);
-        $tableDisplay->attach($self->{status}, 2, 4, 5, 6, 'fill', 'fill', 0, 0);
-
-        $self->{useStars} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseStars});
-        $tableDisplay->attach($self->{useStars}, 4, 6, 5, 6, ['expand', 'fill'], 'fill', 0, 0);
 
         my $labelDisplayArticlesGroup = new GCHeaderLabel($parent->{lang}->{OptionsDisplayArticlesGroup});
         $tableDisplay->attach($labelDisplayArticlesGroup, 0, 6, 7, 8, 'fill', 'fill', 0, 0);

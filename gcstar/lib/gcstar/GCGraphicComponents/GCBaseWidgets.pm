@@ -226,6 +226,11 @@ sub createWidget
         $somethingChanged = 1;
     }
 
+    sub setWidth
+    {
+        my ($self, $value) = @_;
+    }
+
     sub setHeight
     {
         my ($self, $height) = @_;

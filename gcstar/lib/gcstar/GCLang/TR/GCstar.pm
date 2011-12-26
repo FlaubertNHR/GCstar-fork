@@ -142,6 +142,11 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
             'MenuNoFilter' => '_Hepsi',
     
         'MenuConfiguration' => '_Ayarlar',
+            'MenuDisplayMenu' => 'Display',
+                'MenuDisplayFullScreen' => 'Full screen',
+                'MenuDisplayMenuBar' => 'Menus',
+                'MenuDisplayToolBar' => 'Toolbar',
+                'MenuDisplayStatusBar' => 'Bottom bar',
             'MenuDisplayOptions' => '_Bilgi Alanları',
             'MenuBorrowers' => '_Ödünç Alanlar',
             'MenuToolbarConfiguration' => '_Toolbar controls',

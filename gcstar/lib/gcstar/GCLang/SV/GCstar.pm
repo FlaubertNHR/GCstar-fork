@@ -135,6 +135,11 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
             'MenuNoFilter' => '_Någon',
     
         'MenuConfiguration' => '_Inställningar',
+            'MenuDisplayMenu' => 'Display',
+                'MenuDisplayFullScreen' => 'Full screen',
+                'MenuDisplayMenuBar' => 'Menus',
+                'MenuDisplayToolBar' => 'Toolbar',
+                'MenuDisplayStatusBar' => 'Bottom bar',
             'MenuDisplayOptions' => '_Visad Information',
             'MenuBorrowers' => '_Låntagare',
             'MenuToolbarConfiguration' => '_Verktygsfältets kontroller',

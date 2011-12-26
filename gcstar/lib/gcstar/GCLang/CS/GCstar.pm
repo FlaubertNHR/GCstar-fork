@@ -137,6 +137,11 @@ K rozlišení, který server vlastní dané informace, můžete použít
             'MenuNoFilter' => '_Vše',
     
         'MenuConfiguration' => '_Nastavení',
+            'MenuDisplayMenu' => 'Display',
+                'MenuDisplayFullScreen' => 'Full screen',
+                'MenuDisplayMenuBar' => 'Menus',
+                'MenuDisplayToolBar' => 'Toolbar',
+                'MenuDisplayStatusBar' => 'Bottom bar',
             'MenuDisplayOptions' => '_Zobrazené informace',
             'MenuBorrowers' => '_Dlužníci',
             'MenuToolbarConfiguration' => '_Toolbar controls',

@@ -138,6 +138,11 @@
             'MenuNoFilter' => '_Всякакъв',
 
         'MenuConfiguration' => '_Настройки',
+            'MenuDisplayMenu' => 'Display',
+                'MenuDisplayFullScreen' => 'Full screen',
+                'MenuDisplayMenuBar' => 'Menus',
+                'MenuDisplayToolBar' => 'Toolbar',
+                'MenuDisplayStatusBar' => 'Bottom bar',
             'MenuDisplayOptions' => '_Показана информация',
             'MenuBorrowers' => '_Наематели',
             'MenuToolbarConfiguration' => '_Toolbar controls',
