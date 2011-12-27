@@ -146,6 +146,7 @@
             'MenuDisplayOptions' => '_Показана информация',
             'MenuBorrowers' => '_Наематели',
             'MenuToolbarConfiguration' => '_Toolbar controls',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => 'Конвертиране на жанр',
 
         'MenuBookmarks' => 'My _Collections',

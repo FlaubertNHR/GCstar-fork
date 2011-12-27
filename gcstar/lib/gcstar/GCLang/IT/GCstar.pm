@@ -151,6 +151,7 @@ Per determinare il sito web proprietario delle informazioni consultare l\'etiche
             'MenuDisplayOptions' => 'Visualizzazione articoli',
             'MenuBorrowers' => 'Gestione prestiti',
             'MenuToolbarConfiguration' => 'Configura _Toolbar',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => '_Conversione di Genere',
 
         'MenuBookmarks' => '_Collezioni',

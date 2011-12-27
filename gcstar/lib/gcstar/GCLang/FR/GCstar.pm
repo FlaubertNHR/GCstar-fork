@@ -147,6 +147,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
             'MenuDisplayOptions' => '_Informations à afficher',
             'MenuBorrowers' => '_Emprunteurs',
             'MenuToolbarConfiguration' => '_Boutons de la barre d\'outils',
+            'MenuDefaultValues' => 'Valeurs par défaut lors de l\'ajout d{lowercaseDAX}', # Accepts model codes
             'MenuGenresConversion' => 'Conversions de _genres',
     
         'MenuBookmarks' => 'Mes _collections',

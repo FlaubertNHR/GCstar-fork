@@ -479,7 +479,7 @@ use GCImport::GCImportBase;
             endPluginGetItemInfo:
            
             # Add the default value
-            my $defaultInfo = $self->{model}->getInitInfo;
+            my $defaultInfo = $self->{model}->getDefaultValues;
             
             my $info;
             # TODO : ask the user for order, or even for order on each fields

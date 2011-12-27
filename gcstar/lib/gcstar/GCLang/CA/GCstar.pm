@@ -146,6 +146,7 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
             'MenuDisplayOptions' => '_Informació a mostrar',
             'MenuBorrowers' => '_Prestataris',	
             'MenuToolbarConfiguration' => '_Controls de la barra d\'eines',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => '_Conversió de gèneres',
 
         'MenuBookmarks' => 'Les _meves Col·leccions',

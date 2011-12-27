@@ -146,6 +146,7 @@ pode usar o <b>botão abaixo dos detalhes do item</b>.',
             'MenuDisplayOptions' => '_Informações exibidas',
             'MenuBorrowers' => '_Devedores',	
             'MenuToolbarConfiguration' => '_Toolbar controls',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => 'Conversão de _gêneros',
 
         'MenuBookmarks' => 'Minhas _Coleções',

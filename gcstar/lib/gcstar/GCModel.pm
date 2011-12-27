@@ -93,7 +93,7 @@ our $linkNameSeparator = '##';
         $self->loadPreferences;
         #$self->checkMaster;
         $self->addDefaultFields;
-        $self->addDefaultValues;
+        $self->addPredefinedValues;
         $self->{searchFields} = 0;
         $self->checkLending;
         $self->checkTags;
@@ -302,6 +302,7 @@ our $linkNameSeparator = '##';
             $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/GCModels/'.$self->getName.'.conf';
             $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
         }
+        $self->{defaultValuesFile} = $ENV{GCS_CONFIG_HOME}.'/GCModels/'.$self->getName.'.default.gcs';
     }
 
     sub setDefaults
@@ -346,6 +347,7 @@ our $linkNameSeparator = '##';
         my @fieldsNotNull;
         my @fieldsNotFormatted;
         my @fieldsImage;
+        my @fieldsDate;
         my @managedImages;
         my $name;
         foreach (@{$self->{fields}})
@@ -368,6 +370,10 @@ our $linkNameSeparator = '##';
                 push @fieldsImage, $name;
                 push @managedImages, $name if (exists $_->{imported}) && ($_->{imported} eq 'true');
             }
+            elsif ($_->{type} eq 'date')
+            {
+                push @fieldsDate, $name;
+            }
             push @fieldsNotNull, $name
                 if (exists $_->{notnull}) && ($_->{notnull} eq 'true');
             push @fieldsNotFormatted, $name
@@ -380,6 +386,7 @@ our $linkNameSeparator = '##';
         $self->{fieldsNotFormatted} = \@fieldsNotFormatted;
         $self->{managedImages} = \@managedImages;
         $self->{fieldsImage} = \@fieldsImage;
+        $self->{fieldsDate} = \@fieldsDate;
     }
 
     sub setFilters
@@ -533,7 +540,7 @@ our $linkNameSeparator = '##';
         }
     }
 
-    sub addDefaultValues
+    sub addPredefinedValues
     {
         my $self = shift;
         
@@ -1365,6 +1372,96 @@ our $linkNameSeparator = '##';
         return $info;
     }
 
+    # Required to use current class as a parameter of backend
+    sub preloadModel
+    {
+        my $self = shift;
+        return;
+    }
+    
+    # Required to use current class as a parameter of backend
+    sub setCurrentModel
+    {
+        my $self = shift;
+        return 1;
+    }
+    
+    # Required to use current class as a parameter of backend
+    sub transformPicturePath
+    {
+        my ($self, @args) = @_;
+        
+        # Force the use of absolute path
+        my $currentOption = $self->{parent}->{options}->useRelativePaths;
+        $self->{parent}->{options}->useRelativePaths(0);
+                
+        return $self->{parent}->transformPicturePath(@args);
+        
+        $self->{parent}->{options}->useRelativePaths($currentOption);
+    }
+    
+    sub getDefaultValuesBackend
+    {
+        my ($self) = @_;
+        $self->{defaultValuesBackend} = new GCBackend::GCBeXmlParser($self)
+            if !$self->{defaultValuesBackend};
+        $self->{defaultValuesBackend}->setParameters(file => $self->{defaultValuesFile},
+                                        version => $self->{parent}->{version});
+        return $self->{defaultValuesBackend}
+    }
+
+    sub getDefaultValues
+    {
+        my $self = shift;
+        if (! exists $self->{defaultValues})
+        {
+            # First get the default values as defined in the model
+            my $info = $self->getInitInfo;
+            
+            # Then try to load user ones
+            if ( -r $self->{defaultValuesFile})
+            {
+                my $backend = $self->getDefaultValuesBackend;
+                my $loaded = $backend->load;
+                # We only consider the first item
+                my $userValues = $loaded->{data}->[0];
+                # We store that for later use
+                $self->{defaultValuesInformation} = $loaded->{information};
+                
+                # Remove 'current' value for date, otherwise we'll store the current date
+                # as the default value
+                foreach ($self->{fieldsDate})
+                {
+                    delete $userValues->{$_}
+                        if $userValues->{$_} eq 'current';
+                }
+
+                # Merge init values with the loaded ones                
+                $info = {%{$info}, %{$userValues}};
+            }
+            
+            $self->{defaultValues} = $info;
+        }
+        return $self->{defaultValues};
+    }
+
+    sub setDefaultValues
+    {
+        my ($self, $info) = @_;
+        
+        $self->{defaultValues} = $info;
+        my $backend = $self->getDefaultValuesBackend;
+        
+        my $result = $backend->save([$info],
+                                    $self->{defaultValuesInformation},
+                                    undef,
+                                    1);
+        if ($result->{error})
+        {
+            return $result->{error};
+        }
+    }
+
 
     sub getFilterType
     {
@@ -1427,6 +1524,11 @@ our $linkNameSeparator = '##';
         my $self  = {parent => $parent, isPersonal => $isPersonal};
         bless $self, $class;
         $self->{isInline} = 0;
+
+        # backend expects the model to be in {model}
+        # so we store there a reference to ourselves
+        $self->{model} = $self;
+        
         $self->load($file);
         GCPlugins::loadPlugins($self->getName) if !$isPersonal && !$ENV{GCS_PROFILING};
         return $self;

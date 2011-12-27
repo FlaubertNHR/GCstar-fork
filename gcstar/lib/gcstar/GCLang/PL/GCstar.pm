@@ -146,6 +146,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
             'MenuDisplayOptions' => 'Wyświetlane informacje',
             'MenuBorrowers' => 'Dłużnicy',
             'MenuToolbarConfiguration' => 'Dos_tosuj pasek narzędzi',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => 'Konwersja gatunków',
             
         'MenuBookmarks' => 'Ulubione',

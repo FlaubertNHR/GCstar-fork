@@ -143,6 +143,7 @@ För att avgöra vilken hemsida som äger informationen, så kan du använda <b>
             'MenuDisplayOptions' => '_Visad Information',
             'MenuBorrowers' => '_Låntagare',
             'MenuToolbarConfiguration' => '_Verktygsfältets kontroller',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => 'Genre _Konvertering',
         
         'MenuBookmarks' => 'Mina _Samlingar',

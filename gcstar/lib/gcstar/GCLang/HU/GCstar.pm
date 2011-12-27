@@ -146,6 +146,7 @@ hogy melyik oldalról valók az információk.',
             'MenuDisplayOptions' => '_Megjelenítendő elemek',
             'MenuBorrowers' => '_Kölcsönvevők',
             'MenuToolbarConfiguration' => '_Eszköztár beállítása',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => '_Jellemzők konvertálása',
         
         'MenuBookmarks' => 'S_aját gyűjtemények',

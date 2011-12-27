@@ -146,6 +146,7 @@ puteţi folosi <b>butonul aflat sub detaliile filmului</b>.',
             'MenuDisplayOptions' => '_Informaţii afişate',
             'MenuBorrowers' => '_Persoane care au împrumutat',
             'MenuToolbarConfiguration' => '_Toolbar controls',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => '_Conversie gen',
 
         'MenuBookmarks' => '_Colecţiile mele',

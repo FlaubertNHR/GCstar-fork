@@ -127,6 +127,7 @@
             'MenuDisplayOptions' => '显示信息(_D)',
             'MenuBorrowers' => '出借对象(_B)',
             'MenuToolbarConfiguration' => '工具栏控制(_T)',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => '类型转换(_C)',
         
         'MenuBookmarks' => '我的收藏(_C)',

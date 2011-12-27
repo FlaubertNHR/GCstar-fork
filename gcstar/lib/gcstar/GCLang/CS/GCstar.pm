@@ -145,6 +145,7 @@ K rozlišení, který server vlastní dané informace, můžete použít
             'MenuDisplayOptions' => '_Zobrazené informace',
             'MenuBorrowers' => '_Dlužníci',
             'MenuToolbarConfiguration' => '_Toolbar controls',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => '_Konverze žánru',
         
         'MenuBookmarks' => 'Mé _Sbíky',

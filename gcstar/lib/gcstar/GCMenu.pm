@@ -156,6 +156,7 @@ use strict;
                  [$self, 'newitem', 'MenuAddItem'],
                  [$self, 'deleteCurrentItem', 'MenuEditDeleteCurrent'],
                  [$self, 'selectAllItem', 'MenuEditSelectAllItems'],
+                 [$self, 'defaultValues', 'MenuDefaultValues'],
                  # Context menu labels
                  [$self->{parent}, 'contextNewWindow', 'MenuNewWindow'],
                  [$self->{parent}, 'contextDuplicateItem', 'MenuDuplicate'],
@@ -163,9 +164,9 @@ use strict;
                  [$self->{parent}, 'contextItemDelete', 'MenuEditDeleteCurrent'],
                  [$self->{parent}, 'contextViewAllItems', 'MenuViewAllItems'],
                 )
-	{
-	    $self->updateItem($_->[0]->{$_->[1]}, $_->[2]);
-	}
+        {
+            $self->updateItem($_->[0]->{$_->[1]}, $_->[2]);
+        }
     }
 
     sub initFilters
@@ -886,14 +887,6 @@ use strict;
             $self->{menuConfig}->append($cto);
         }
 
-        $self->{displayItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDisplayMenu});
-        $self->{displayItem}->set_accel_path('<main>/Config/DisplayItem');
-        #$self->{displayItem}->set_submenu($self->createDisplayMenu);
-        $self->attachDisplayMenu;
-        $self->{menuConfig}->append($self->{displayItem});
-
-        $self->{menuConfig}->append(new Gtk2::SeparatorMenuItem);
-
         my $options = Gtk2::ImageMenuItem->new_from_stock('gtk-preferences');
         $options->set_accel_path('<main>/Config/gtk-preferences');
         $options->signal_connect('activate' , sub {
@@ -902,19 +895,11 @@ use strict;
         }, $self->{parent});
         $self->{menuConfig}->append($options);
 
-        my $displayOptions = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDisplayOptions});
-        $displayOptions->set_accel_path('<main>/Config/Display');
-        $displayOptions->signal_connect ('activate' => sub {
-            $self->{parent}->displayOptions;
-        });
-        $self->{menuConfig}->append($displayOptions);
-
-        my $borrowers = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBorrowers});
-        $borrowers->set_accel_path('<main>/Config/Borrowers');
-        $borrowers->signal_connect ('activate' => sub {
-            $self->{parent}->borrowers;
-        });
-        $self->{menuConfig}->append($borrowers);
+        $self->{displayItem} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDisplayMenu});
+        $self->{displayItem}->set_accel_path('<main>/Config/DisplayItem');
+        #$self->{displayItem}->set_submenu($self->createDisplayMenu);
+        $self->attachDisplayMenu;
+        $self->{menuConfig}->append($self->{displayItem});
 
         my $toolbarConfig = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuToolbarConfiguration});
         $toolbarConfig->set_accel_path('<main>/Config/Toolbar');
@@ -922,6 +907,29 @@ use strict;
             $self->{parent}->toolbarOptions;
         });
         $self->{menuConfig}->append($toolbarConfig);
+
+        $self->{menuConfig}->append(new Gtk2::SeparatorMenuItem);
+
+        my $displayOptions = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDisplayOptions});
+        $displayOptions->set_accel_path('<main>/Config/Display');
+        $displayOptions->signal_connect ('activate' => sub {
+            $self->{parent}->displayOptions;
+        });
+        $self->{menuConfig}->append($displayOptions);
+
+        $self->{defaultValues} = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuDefaultValues});
+        $self->{defaultValues}->set_accel_path('<main>/Config/DefaultValues');
+        $self->{defaultValues}->signal_connect ('activate' => sub {
+            $self->{parent}->setDefaultValues;
+        });
+        $self->{menuConfig}->append($self->{defaultValues});
+
+        my $borrowers = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuBorrowers});
+        $borrowers->set_accel_path('<main>/Config/Borrowers');
+        $borrowers->signal_connect ('activate' => sub {
+            $self->{parent}->borrowers;
+        });
+        $self->{menuConfig}->append($borrowers);
 
         my $configitem = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{MenuConfiguration});
         $configitem->set_submenu($self->{menuConfig});

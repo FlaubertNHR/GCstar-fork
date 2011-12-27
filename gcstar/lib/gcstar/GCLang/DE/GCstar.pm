@@ -145,6 +145,7 @@ Webseite, von der die Informationen stammen.',
         'MenuDisplayOptions' => 'Sichtbare _Felder',
         'MenuBorrowers' => 'Ent_leiher',
         'MenuToolbarConfiguration' => '_Werkzeugleiste konfigurieren',
+        'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
         'MenuGenresConversion' => 'Genres _konvertieren',
 
         'MenuBookmarks' => 'Meine _Sammlung',

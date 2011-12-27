@@ -184,10 +184,10 @@ use Gtk2;
         #$self->{panel}->changeState($self->{panel}, 0);
         $self->{menubar}->setCollectionLock(0);
         
-        my $info = $self->{model}->getInitInfo;
-        $self->addItem($info, 1);
+        my $info = $self->{model}->getDefaultValues;
+        $self->addItem($info, 1, undef, 1);
         
-        $self->displayInWindow(undef, 0, 1)
+        $self->displayInWindow(undef, 'item', 1)
             if $self->{panel}->isReadOnly && !$noDisplay;
     }
 
@@ -1186,7 +1186,7 @@ use Gtk2;
     
     sub addItem
     {
-        my ($self, $info, $newItem, $keepId) = @_;
+        my ($self, $info, $newItem, $keepId, $defaultValues) = @_;
 
         #$self->changeInfo($info);
         my $ignore = $self->{ignoreString};
@@ -1214,7 +1214,8 @@ use Gtk2;
                 if ($info->{$pic} && ($info->{$pic} ne $ignore))
                 {
                     $self->checkPictureToBeRemoved($self->{panel}->$pic);
-                    ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic}, $title);
+                    ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic}, $title)
+                        if !$defaultValues;
                     
                     # Only set the picture if one was returned. Otherwise the download was rejected, so stick with
                     # the existing picture
@@ -1307,14 +1308,13 @@ use Gtk2;
             my $filesize = -s $picture;
             if ($filesize < 1000)
             {
-               unlink $picture;
-               $picture = "";
+                unlink $picture;
+                $picture = "";
             }
         }
         else
         {
             copy $pictureUrl, $picture;
-            unlink $pictureUrl;
         }
         $self->{items}->markToBeAdded($picture)
             if ($picture);
@@ -1329,7 +1329,7 @@ use Gtk2;
         $path = GCUtils::getDisplayedImage($path, $path, $file);
         my $dir = undef;
         $dir = dirname($file) if $file;
-        return GCUtils::pathToUnix(File::Spec->rel2abs($path,$dir))
+        return GCUtils::pathToUnix(File::Spec->rel2abs($path,$dir), 1)
             if !$self->{options}->useRelativePaths;
         return GCUtils::pathToUnix(File::Spec->abs2rel($path,$dir));
     }
@@ -2361,10 +2361,12 @@ use Gtk2;
         my ($self, $modelUpdated) = @_;
 
         # Might need to recreate the Tonight window
-        $self->{remakeRandomWindow} = 1
-  	             if exists($self->{randomWindow});
-        $self->{remakeItemWindow} = 1
-  	             if exists($self->{itemWindow}); 
+        $self->{remakeItemWindow}->{random} = 1
+  	             if exists($self->{itemWindow}->{random});
+        $self->{remakeItemWindow}->{item} = 1
+  	             if exists($self->{itemWindow}->{item}); 
+        $self->{remakeItemWindow}->{defaultValues} = 1
+  	             if exists($self->{itemWindow}->{defaultValues}); 
   	             
         # Update strings to reflect model change
         $self->GCLang::updateModelSpecificStrings;
@@ -2602,9 +2604,9 @@ use Gtk2;
             $dialog->show;
             $dialog->destroy;
 
-            if ((exists $self->{itemWindow}) && ($self->{itemWindow}->visible))
+            if ((exists $self->{itemWindow}->{item}) && ($self->{itemWindow}->{item}->visible))
             {
-                $self->{itemWindow}->showMe;
+                $self->{itemWindow}->{item}->showMe;
             } 
             return;
         }
@@ -2781,38 +2783,28 @@ use Gtk2;
         }
     }
     
-    sub displayInWindow
+    sub getItemWindow
     {
-        my ($self, $idx, $random, $select) = @_;
+        my ($self, $type) = @_;
 
-        my $title = $self->{items}->getTitle($idx);
-
-        my $window;
         my $created = 0;
-        if ($random)
+        
+        if ((! exists $self->{itemWindow}->{$type}) || ($self->{remakeItemWindow}->{$type}))
         {
-            if ((! exists $self->{randomWindow}) || ($self->{remakeRandomWindow}))
-            {
-                $self->{randomWindow}->destroy
-  	                if exists $self->{randomWindow};
-                $self->{randomWindow} = new GCRandomItemWindow($self, $title);
-                $created = 1;
-                $self->{remakeRandomWindow} = 0;
-            }
-	        $window = $self->{randomWindow};
+            $self->{itemWindow}->{$type}->destroy
+                if exists $self->{itemWindow}->{$type};
+                
+            $self->{itemWindow}->{$type} = 
+                ($type == 'item')          ? new GCItemWindow($self, "") :
+                ($type == 'random')        ? new GCRandomItemWindow($self, "") :
+                ($type == 'defaultValues') ? new GCItemWindow($self, "") :
+                                             undef;
+  	        $created = 1;      
+  	        $self->{remakeItemWindow}->{$type} = 0
         }
-        else
-        {
-            if ((! exists $self->{itemWindow}) || ($self->{remakeItemWindow}))
-            {
-                $self->{itemWindow}->destroy
-  	                if exists $self->{itemWindow};
-                $self->{itemWindow} = new GCItemWindow($self, $title);
-                $created = 1;
-                $self->{remakeItemWindow} = 0;
-            }
-	        $window = $self->{itemWindow};
-        }
+
+        my $window = $self->{itemWindow}->{$type};
+
         if ($created && $self->{options}->exists('itemWindowWidth'))
         {
             $window->set_default_size(
@@ -2821,8 +2813,6 @@ use Gtk2;
             );
         }
 
-        $window->setTitle($title);
-
         if ($self->{previousWindowPosition})
         {
             $window->move($self->{previousWindowPosition}->{x},
@@ -2830,31 +2820,46 @@ use Gtk2;
         }
         $window->{panel}->setBorrowers;
         $window->{panel}->disableBorrowerChange;
-
-        $self->{items}->displayInPanel($window->{panel}, $idx);
-        $window->{panel}->selectTitle if $select;
         
-#        $self->{itemWindow} = $window;
-        my $code = $window->show;
-#        $self->{itemWindow} = 0;
+        return $window;
+    }
 
-        if (!$random && ($code eq 'ok'))
-        {
-            $self->updateSelectedItemInfoFromGivenPanelAndSelect($window->{panel}, $idx);
-        }
-
+    sub saveItemWindowSettings
+    {
+        my ($self, $window) = @_;
+        
         my ($width, $height) = $window->get_size;
         $self->{options}->itemWindowWidth($width);
         $self->{options}->itemWindowHeight($height);
 
         ($self->{previousWindowPosition}->{x}, $self->{previousWindowPosition}->{y})
             = $window->get_position;
+    }
+    
+    sub displayInWindow
+    {
+        my ($self, $idx, $type, $select) = @_;
 
-#        $window->destroy;
+        my $title = $self->{items}->getTitle($idx);
+
+        my $window = $self->getItemWindow($type);
+        $window->setTitle($title);
+
+        $self->{items}->displayInPanel($window->{panel}, $idx);
+        $window->{panel}->selectTitle if $select;
+        
+        my $code = $window->show;
+
+        if (($type eq 'item') && ($code eq 'ok'))
+        {
+            $self->updateSelectedItemInfoFromGivenPanelAndSelect($window->{panel}, $idx);
+        }
+
+        $self->saveItemWindowSettings($window);
+
         $window->hide;
         
         return $code;
-
     }
 
     sub randomItem
@@ -2896,7 +2901,7 @@ use Gtk2;
             {
         	   $idx = int rand(scalar @{$self->{randomPool}});
         	   $realId = $self->{randomPool}->[$idx]->{realId};
-        	   $code = $self->displayInWindow($realId, 1);
+        	   $code = $self->displayInWindow($realId, 'random');
         	   splice @{$self->{randomPool}}, $idx, 1;
         	   last if ! @{$self->{randomPool}};
             }
@@ -3165,7 +3170,7 @@ use Gtk2;
         
         $self->{contextNewWindow} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuNewWindow});
         $self->{contextNewWindow}->signal_connect("activate" , sub {
-                $self->displayInWindow;
+                $self->displayInWindow(undef, 'item');
         });
         $self->{context}->append($self->{contextNewWindow});
    
@@ -4083,6 +4088,37 @@ use Gtk2;
             $self->{status}->hide;
         }
         $self->{options}->status($show);
+    }
+    
+    sub setDefaultValues
+    {
+        my $self = shift;
+        
+        my $window = $self->getItemWindow('defaultValues');
+        my $title = $self->{lang}->{MenuDefaultValues};
+        
+        $window->setTitle($title);
+
+        my $info = $self->{model}->getDefaultValues;
+use Data::Dumper;
+print "DUMP 1 ",Dumper($info),"\n";
+        $self->{items}->displayDataInPanel($window->{panel}, $info);
+        my $code = $window->show;
+
+        if ($code eq 'ok')
+        {
+            my ($changed, $info, $previous) = $self->{items}->getInfoFromPanel($window->{panel}, $info);
+print "DUMP 2 ",Dumper($info),"\n";
+print "DUMP 3 ",Dumper($previous),"\n";
+            $self->{model}->setDefaultValues($info);
+        }
+
+        $self->saveItemWindowSettings($window);
+
+        $window->hide;
+        
+        return $code;
+        
     }
 }
 

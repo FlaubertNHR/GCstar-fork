@@ -155,6 +155,7 @@
             'MenuDisplayOptions' => '_المعلومات المعروضة',
             'MenuBorrowers' => '_إستعارة',
             'MenuToolbarConfiguration' => '_عناصر شريط الأدوات',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => 'نم_ط التحويل',
         
         'MenuBookmarks' => '_محفوظات',

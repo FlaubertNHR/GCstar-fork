@@ -146,6 +146,7 @@ utilizar <b>o botón situado debaixo dos detalles do elemento</b>.',
             'MenuDisplayOptions' => '_Información amosada',
             'MenuBorrowers' => '_Prestatarios',
             'MenuToolbarConfiguration' => '_Toolbar controls',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => '_Conversión de Xéneros',
         
         'MenuBookmarks' => 'As miñas _Coleccións',

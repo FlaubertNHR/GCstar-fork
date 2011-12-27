@@ -24,6 +24,7 @@ package GCUtils;
 
 use strict;
 use Exporter;
+use Cwd 'abs_path';
 use Gtk2;
 
 use base 'Exporter';
@@ -93,8 +94,9 @@ sub glob
 
 sub pathToUnix
 {
-    my $path = shift;
+    my ($path, $canonical) = @_;
     $path =~ s|\\|/|g if ($^O =~ /win32/i);
+    $path = abs_path($path) if $canonical;
     return $path;
 }
 

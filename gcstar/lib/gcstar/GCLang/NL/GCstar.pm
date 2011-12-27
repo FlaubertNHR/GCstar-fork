@@ -145,6 +145,7 @@ kunt u gebruik maken van de <b>onderstaande knop item details</b>.',
             'MenuDisplayOptions' => 'Getoon_de informatie',
             'MenuBorrowers' => '_Leners',
             'MenuToolbarConfiguration' => '_Werkbalk aanpassen',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => 'Genre om_zetting',
         
         'MenuBookmarks' => 'Mijn _Collecties',

@@ -150,6 +150,7 @@ Bilginin hangi siteden alındığını <b>film detaylarının altındaki link d�
             'MenuDisplayOptions' => '_Bilgi Alanları',
             'MenuBorrowers' => '_Ödünç Alanlar',
             'MenuToolbarConfiguration' => '_Toolbar controls',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => '_Tür Çevrimi',
         
         'MenuBookmarks' => 'My _Collections',

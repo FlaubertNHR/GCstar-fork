@@ -146,6 +146,7 @@ puede usar <b>el botón situado debajo de los detalles de la película</b>.',
             'MenuDisplayOptions' => '_Información a mostrar',
             'MenuBorrowers' => 'Pres_tatarios',	
             'MenuToolbarConfiguration' => 'Controles de la barra de _herramientas',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => 'Conversión de _géneros',
 
         'MenuBookmarks' => 'Mis _Colecciones',

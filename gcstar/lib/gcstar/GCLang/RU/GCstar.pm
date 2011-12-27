@@ -146,6 +146,7 @@
             'MenuDisplayOptions' => '_Отображаемая информация',
             'MenuBorrowers' => '_Должники',
             'MenuToolbarConfiguration' => '_Toolbar controls',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => '_Преобразование жанров',
         
         'MenuBookmarks' => 'Моя _Коллекция',

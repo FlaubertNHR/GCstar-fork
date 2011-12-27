@@ -143,6 +143,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
     		'MenuDisplayOptions' => '_Prikazane Informacije',
     		'MenuBorrowers' => '_Pozajmljivači',
             'MenuToolbarConfiguration' => '_Toolbar controls',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => 'Prebacivanje _Žanra',
     
         'MenuBookmarks' => 'My _Collections',

@@ -174,7 +174,7 @@ use GCImport::GCImportBase;
                                  . "\n";
 
                 # Add the default value
-                my $defaultInfo = $self->{model}->getInitInfo;
+                my $defaultInfo = $self->{model}->getDefaultValues;
                 foreach my $field(keys %$defaultInfo)
                 {
                     next if exists $info->{$field};

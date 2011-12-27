@@ -146,6 +146,7 @@ search plugins) προορίζονται για <b>προσωπική χρήση
             'MenuDisplayOptions' => '_Εμφάνιση Πληροφοριών',
             'MenuBorrowers' => '_Δανειολήπτες',
             'MenuToolbarConfiguration' => '_Κουμπιά γραμμής εργαλειών',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => '_Μετατροπή είδους',
         
         'MenuBookmarks' => 'Οι _Συλλογές μου',

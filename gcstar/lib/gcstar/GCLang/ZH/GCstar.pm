@@ -127,6 +127,7 @@
             'MenuDisplayOptions' => '顯示資訊(_D)',
             'MenuBorrowers' => '出借對象(_B)',
             'MenuToolbarConfiguration' => '工具列控制（_T）',
+            'MenuDefaultValues' => 'Default values for new item', # Accepts model codes
             'MenuGenresConversion' => '類型轉換(_C)',
         
         'MenuBookmarks' => '我的收藏集(_C)',
