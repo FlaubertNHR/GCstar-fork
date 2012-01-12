@@ -458,3 +458,5 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     
     
 }
+
+1;

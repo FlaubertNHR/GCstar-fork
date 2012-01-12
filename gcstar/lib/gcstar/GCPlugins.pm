@@ -43,10 +43,9 @@ sub loadPlugins
     {
         my $plugin = basename($_, '.pm')."\n";
         next if $plugin =~ /Common/;
-        eval "use GCPlugins::".$model."::$plugin";
         (my $class = $plugin) =~ s/^GC/GCPlugin/;
         my $obj;
-        eval "\$obj = new GCPlugins::".$model."::$class";
+        eval "use GCPlugins::".$model."::$plugin; \$obj = new GCPlugins::".$model."::$class;";
         die "Fatal error with plugin $plugin : $@" if $@;
         $pluginsMap{$model}->{$obj->getName} = $obj;
     }

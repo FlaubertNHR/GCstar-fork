@@ -500,3 +500,4 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	}
 }
 
+1;
