@@ -667,6 +667,8 @@ Ils peuvent être ajoutés dans l\'onglet Filtres des réglages de la collection
         'StatsSave' => 'Sauvegarder les statistiques dans un fichier',
         'StatsAccumulate' => 'Accumuler les valeurs',
         'StatsShowAllDates' => 'Montrer toutes les dates',
+
+        'DefaultValuesTip' => 'Les valeurs définies dans cette fenêtre seront utilisées lors de l\'ajout d\'{lowercaseI1}',
     );
 }
 1;

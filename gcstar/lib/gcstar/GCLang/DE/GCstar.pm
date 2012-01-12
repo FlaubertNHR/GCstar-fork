@@ -680,6 +680,8 @@ Füge einige davon in der Filtersektion unter Einstellungen hinzu.',
         'StatsSave' => 'Diagramm als Grafik speichern',
         'StatsAccumulate' => 'Werte zusammenzählen',
         'StatsShowAllDates' => 'alle Daten berücksichtigen',
+
+        'DefaultValuesTip' => 'Values set in this window will be used as the default values when creating a new {1}',
     );
 }
 1;

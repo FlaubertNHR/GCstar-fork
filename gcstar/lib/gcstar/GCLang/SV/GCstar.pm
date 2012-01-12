@@ -664,6 +664,8 @@ Filter under samlingens inställningar.',
         'StatsSave' => 'Spara statistik-bild till fil',
         'StatsAccumulate' => 'Samla ihop värden',
         'StatsShowAllDates' => 'Visa alla datum',
+
+        'DefaultValuesTip' => 'Values set in this window will be used as the default values when creating a new {lowercase1}',
     );
 }
 1;

@@ -646,6 +646,9 @@ Logo和网络设计： le Spektre',
         'StatsDisplayNumber' => '显示数字',
         'StatsSave' => '保存统计图',
         'StatsAccumulate' => '累计值',
-        'StatsShowAllDates' => '显示所有数据',    );
+        'StatsShowAllDates' => '显示所有数据',
+
+        'DefaultValuesTip' => 'Values set in this window will be used as the default values when creating a new {lowercase1}',
+    );
 }
 1;

@@ -667,7 +667,9 @@ Afegiu-ne alguns a la pestanya de filtres de la configuració de col·lecció.',
         'StatsSave' => 'Desa la imatge de les estadístiques a un fitxer',
         'StatsShowAllDates' => 'Mostra totes les dates',
         'StatsSortByNumber' => 'Ordena pel nombre de {lowercaseX}',
-        'StatsWidth' => 'Amplada'
+        'StatsWidth' => 'Amplada',
+
+        'DefaultValuesTip' => 'Values set in this window will be used as the default values when creating a new {lowercase1}',
     );
 }
 1;

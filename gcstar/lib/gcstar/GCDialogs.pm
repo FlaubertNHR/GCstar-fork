@@ -1462,7 +1462,7 @@ $hasAboutDialog = 0 if $@;
         my $self  = $class->SUPER::new($parent, $title);
         bless ($self, $class);
         
-        my $label = new GCLabel('<strong>'.$parent->{lang}->{DefaultValuesTip}.'</strong>');
+        my $label = new GCLabel('<span font-weight="bold">'.$parent->{lang}->{DefaultValuesTip}.'</span>');
         $self->vbox->pack_start($label, 0, 0, $GCUtils::margin);
         $self->vbox->reorder_child($label, 0);
         $label->show_all;

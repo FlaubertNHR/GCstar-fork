@@ -672,6 +672,8 @@ Aggiungine uno o più nella scheda Filtri, nelle impostazioni per la collezione.
         'StatsSave' => 'Salva statistiche su file',
         'StatsAccumulate' => 'Accumula valori',
         'StatsShowAllDates' => 'Mostra tutte le date',
+
+        'DefaultValuesTip' => 'Values set in this window will be used as the default values when creating a new {lowercase1}',
     );
 }
 1;

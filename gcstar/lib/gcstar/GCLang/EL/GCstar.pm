@@ -668,6 +668,8 @@ Logo and webdesign by le Spektre',
         'StatsShowAllDates' => 'Εμφάνιση όλων των ημερομηνιών',
         'StatsSortByNumber' => 'Ταξινόμηση ανά αριθμό {lowercaseX}',
         'StatsWidth' => 'Πλάτος',
+
+        'DefaultValuesTip' => 'Values set in this window will be used as the default values when creating a new {lowercase1}',
     );
 }
 1;
