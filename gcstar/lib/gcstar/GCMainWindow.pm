@@ -2795,9 +2795,9 @@ use Gtk2;
                 if exists $self->{itemWindow}->{$type};
                 
             $self->{itemWindow}->{$type} = 
-                ($type == 'item')          ? new GCItemWindow($self, "") :
-                ($type == 'random')        ? new GCRandomItemWindow($self, "") :
-                ($type == 'defaultValues') ? new GCItemWindow($self, "") :
+                ($type eq 'item')          ? new GCItemWindow($self, "") :
+                ($type eq 'random')        ? new GCRandomItemWindow($self, "") :
+                ($type eq 'defaultValues') ? new GCDefaultValuesWindow($self, "") :
                                              undef;
   	        $created = 1;      
   	        $self->{remakeItemWindow}->{$type} = 0
@@ -4100,16 +4100,12 @@ use Gtk2;
         $window->setTitle($title);
 
         my $info = $self->{model}->getDefaultValues;
-use Data::Dumper;
-print "DUMP 1 ",Dumper($info),"\n";
         $self->{items}->displayDataInPanel($window->{panel}, $info);
         my $code = $window->show;
 
         if ($code eq 'ok')
         {
             my ($changed, $info, $previous) = $self->{items}->getInfoFromPanel($window->{panel}, $info);
-print "DUMP 2 ",Dumper($info),"\n";
-print "DUMP 3 ",Dumper($previous),"\n";
             $self->{model}->setDefaultValues($info);
         }
 

@@ -1452,6 +1452,26 @@ $hasAboutDialog = 0 if $@;
 }
 
 {
+    package GCDefaultValuesWindow;
+    use base 'GCItemWindow';
+
+    sub new
+    {
+        my ($proto, $parent, $title) = @_;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new($parent, $title);
+        bless ($self, $class);
+        
+        my $label = new GCLabel('<strong>'.$parent->{lang}->{DefaultValuesTip}.'</strong>');
+        $self->vbox->pack_start($label, 0, 0, $GCUtils::margin);
+        $self->vbox->reorder_child($label, 0);
+        $label->show_all;
+
+        return $self;
+    }
+}
+
+{
     package GCCriticalErrorDialog;
     use base 'Gtk2::MessageDialog';
     
