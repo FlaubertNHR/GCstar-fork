@@ -234,8 +234,7 @@
 مبرمج: Adolfo González
 ',
         'AboutLicense' => 'المشروع تم تطويره و توزيعه وفق رخصة البرامج مفتوحة المصدر GPL
-Logos Copyright le Spektre
-http://le-spektre.org',
+Logos Copyright le Spektre',
         'AboutTranslation' => 'دعم اللغة العربية: محمد بشير النعيمي 
 http://mbnoimi.net/
 mhdbnoimi@gmail.com

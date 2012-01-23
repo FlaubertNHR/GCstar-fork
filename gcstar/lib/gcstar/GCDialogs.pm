@@ -190,12 +190,12 @@ $hasAboutDialog = 0 if $@;
                 my $logo = Gtk2::Gdk::Pixbuf->new_from_file($logoFile);
                 $self->{about}->set_logo($logo);
             }
-            $self->{about}->set_name('GCstar');
+            $self->{about}->set_program_name('GCstar');
             $self->{about}->set_comments($parent->{lang}->{AboutDesc});
             $self->{about}->set_version($version);
             $self->{about}->set_authors('', @authors);
             $self->{about}->set_documenters(("",'Christian Jodar (Tian)','http://wiki.gcstar.org/'));
-            $self->{about}->set_artists("",$parent->{lang}->{AboutDesign}, 'http://le-spektre.org/');
+            $self->{about}->set_artists("",$parent->{lang}->{AboutDesign});
             $self->{about}->set_copyright($parent->{lang}->{AboutLicense});
             $self->{about}->set_license($license);
             $self->{about}->set_translator_credits("\n".$parent->{lang}->{AboutTranslation});
@@ -233,13 +233,6 @@ $hasAboutDialog = 0 if $@;
     	        $parent->launch($url, 'url');
     	    }, $parent);
        	    my $labelDesign = Gtk2::Label->new($parent->{lang}->{AboutDesign});
-    	    my $designButton = Gtk2::Button->new_with_mnemonic('http://www.le-spektre.org/');
-    	    $designButton->child->set_padding(10,0);
-    	    $designButton->signal_connect('clicked', sub {
-    	        my ($widget, $parent) = @_;
-    	        (my $url = $widget->get_label) =~ s/^_//;
-    	        $parent->launch($url, 'url');
-    	    }, $parent);
     
     	    $self->vbox->set_homogeneous(0);
     	    if (-f $logoFile)
@@ -255,7 +248,6 @@ $hasAboutDialog = 0 if $@;
     	    $hbox->pack_start($button, 1, 0, 10);
     	    $self->vbox->pack_start($hbox, 0, 0, 4);
     	    my $hboxDesign = new Gtk2::HBox(0,0);
-    	    $hboxDesign->pack_start($designButton, 1, 0, 10);
     	    $self->vbox->pack_start($labelDesign, 1, 1, 4);
     	    $self->vbox->pack_start($hboxDesign, 0, 0, 4);
     	

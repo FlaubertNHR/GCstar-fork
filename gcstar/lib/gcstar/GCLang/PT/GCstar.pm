@@ -224,8 +224,7 @@ TPF : Programador
 Adolfo González : Programador
 ',
         'AboutLicense' => 'Distribuído segundo os termos da GNU GPL
-Logos Copyright le Spektre
-http://le-spektre.org',
+Logos Copyright le Spektre',
         'AboutTranslation' => 'Tradução para português (Brasil): Daniel Valença',
         'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
 Logo e webdesign por le Spektre',

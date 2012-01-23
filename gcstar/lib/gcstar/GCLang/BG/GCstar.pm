@@ -226,8 +226,7 @@ Adolfo González: Програмист
 ',
 
         'AboutLicense' => 'Разпространява се под условията на GNU GPL
-Автор на логото le Spektre
-http://le-spektre.org',
+Автор на логото le Spektre',
         'AboutTranslation' => 'Българският превод е направен от Филип Андонов',
         'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
 Лого и дизайн на страницата от le Spektre',

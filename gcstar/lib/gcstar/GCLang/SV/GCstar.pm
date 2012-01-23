@@ -220,8 +220,7 @@ Nyall Dawson (Zombiepig): Programmerare
 TPF: Programmerare
 Adolfo González: Programmerare
 ',
-        'AboutLicense' => 'Distribuerad under GNU GPL Licensen, Logotyper Copyright le Spektre
-http://le-spektre.org',
+        'AboutLicense' => 'Distribuerad under GNU GPL Licensen, Logotyper Copyright le Spektre',
         'AboutTranslation' => 'Svensk översättning av anonym medarbetare',
         'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
 Logotyper och webbdesign skapad av le Spektre',

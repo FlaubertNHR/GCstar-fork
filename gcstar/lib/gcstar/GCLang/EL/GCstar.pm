@@ -225,8 +225,7 @@ TPF: Προγραμματιστής
 Adolfo González: Προγραμματιστής
 ',
         'AboutLicense' => 'Διανέμεται με την άδεια χρήσης GNU GPL
-Logos Copyright le Spektre
-http://le-spektre.org',
+Logos Copyright le Spektre',
         'AboutTranslation' => 'Γλενταδάκης Δημήτρης dglent@gmail.com',
         'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
 Logo and webdesign by le Spektre',

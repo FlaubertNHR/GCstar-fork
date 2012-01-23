@@ -205,8 +205,7 @@ TPF: Programmer
 Adolfo González: Programmer
 ',
         'AboutLicense' => '以GNU GPL授權發佈
-Logos Copyright le Spektre
-http://le-spektre.org',
+Logos Copyright le Spektre',
         'AboutTranslation' => '中文翻譯由林雪凡製作
 http://wfst.blogspot.com',
         'AboutDesign' => 'Łukasz Kowalczk (Qoolman): Skin Designer
