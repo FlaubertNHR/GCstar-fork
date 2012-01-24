@@ -153,7 +153,6 @@ use filetest 'access';
         {
             $versionString = ' version="'.$self->{version}.'"';
         }
-        print "MODEL LOADER : ",$self->{modelLoader},"\n";
         if (($self->{modelLoader}->{model}->isInline)
          || ($self->{modelLoader}->{model}->isPersonal && $self->{standAlone}))
         {

@@ -148,35 +148,6 @@ use strict;
         my $changed;
         my $previous;
         ($changed, $info, $previous) = $self->getInfoFromPanel($self->{panel}, $info);
-#        my $idField = $self->{model}->{commonFields}->{id};
-#        my $panelId = $self->{panel}->$idField;
-#        my $previousId = $info->{$idField};
-#        
-#        my $changed = 0;
-#        if ($panelId &&
-#           ($panelId != $previousId))
-#        {
-#            $info->{$idField} = $self->{panel}->$idField;
-#            $self->{loaded}->{information}->{maxId} = $panelId
-#                if ($panelId > $self->{loaded}->{information}->{maxId});
-#            $self->findMaxId if $previousId == $self->{loaded}->{information}->{maxId};
-#            $changed = 1;
-#        }
-#        $self->{panel}->$idField($info->{$idField}) if $self->{panel}->$idField;
-#
-#        my $previous = {$idField => $previousId};
-#
-#        for my $field (@{$self->{model}->{fieldsNames}})
-#        {
-#            next if $field eq $idField;
-#            $previous->{$field} = $info->{$field};
-#            next if !$self->{panel}->{$field}->hasChanged;
-#            $self->{panel}->{$field}->addHistory if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory});
-#            $changed = 1;
-#            $info->{$field} = $self->{panel}->$field;
-#            $self->{parent}->{menubar}->checkFilter($field);
-#        }
-
         if ($forced)
         {
             $previous->{$_} = 'GCS_FORCED' foreach @$forced;

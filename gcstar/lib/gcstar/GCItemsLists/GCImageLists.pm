@@ -715,10 +715,8 @@ my $timeOutBetweenEnhancements = 50;
             $next = $self->{displayedToIdx}->{--$displayed}
         }
         $self->{current} = $displayed;
-        #$self->select($next, 1);
         
         my $last = scalar @{$self->{itemsArray}};
-        #delete $self->{idxToDisplayed}->{$self->{displayedToIdx}->{$last}};
         delete $self->{displayedToIdx}->{$last};
         # To be sure we still have consistent data, we re-initialize the other hash by swapping keys and values.
         $self->{idxToDisplayed} = {};
@@ -859,7 +857,7 @@ my $timeOutBetweenEnhancements = 50;
         
         # Update menu items to reflect number of items selected
         $self->updateMenus(scalar keys %{$self->{selectedIndexes}});
-        return $idx;        
+        return $idx;
     }
 
     sub displayDetails
@@ -1001,7 +999,6 @@ my $timeOutBetweenEnhancements = 50;
                 }
                 my $box = $self->{cache}->[$idx]->{imageBox};
                 my $previousItemsArrayIdx = $self->displayedToItemsArrayIdx($previousDisplayed);
-                #my $newItemsArrayIdx = $self->displayedToItemsArrayIdx($newDisplayed);
                 $self->{rowContainers}->[$itemPreviousLine]->remove($box);
                 splice @{$self->{boxes}}, $previousDisplayed, 1;
                 $self->{rowContainers}->[$itemNewLine]->pack_start($box,0,0,0);
@@ -1036,12 +1033,14 @@ my $timeOutBetweenEnhancements = 50;
         if ($self->{filter})
         {
             # Test visibility
+            my $previouslyVisible = $self->{filter}->test($previous);
             my $visible = $self->{filter}->test($new);
-            if (! $visible)
+            if ($previouslyVisible && ! $visible)
             {
                 $self->{displayedNumber}--;
                 $self->restorePrevious if $wantSelect;
                 my $itemLine = int $newDisplayed / $self->{columns};
+                
                 $self->{rowContainers}->[$itemLine]->remove(
                                                             $self->{cache}->[$idx]->{imageBox}
                                                             );
@@ -1115,10 +1114,6 @@ my $timeOutBetweenEnhancements = 50;
         }
         else
         {
-#            if (length($query) > 1)
-#            {
-#                $current = $self->{idxToDisplayed}->{$self->{itemsArray}->[$self->{current}]->{idx}};            
-#            }
             foreach(@{$self->{itemsArray}}[$current..$self->{count} - 1])
             {
                 next if !$_->{displayed};
@@ -1947,7 +1942,6 @@ my $timeOutBetweenEnhancements = 50;
     sub changeCurrent
     {
         my ($self, $previous, $new, $idx, $wantSelect) = @_;
-
         if ($self->{groupItems})
         {
             # Will be set to a true value if the 1st added item should be selected
@@ -1976,7 +1970,7 @@ my $timeOutBetweenEnhancements = 50;
                 # If found, we just change it
                 if ($found)
                 {
-                    $self->{lists}->{$pg}->changeCurrent($previous, $new, $idx, 0);
+                    $self->{lists}->{$pg}->changeCurrent($previous, $new, $idx, $wantSelect);
                     # And we remove it from the list
                     splice @newGroups, $place, 1;
                 }

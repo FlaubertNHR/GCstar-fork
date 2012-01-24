@@ -2839,6 +2839,8 @@ use Gtk2;
     sub displayInWindow
     {
         my ($self, $idx, $type, $select) = @_;
+        
+        $type ||= 'item';
 
         my $title = $self->{items}->getTitle($idx);
 
