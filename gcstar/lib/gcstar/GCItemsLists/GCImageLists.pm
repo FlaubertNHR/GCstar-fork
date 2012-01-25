@@ -90,7 +90,7 @@ my $timeOutBetweenEnhancements = 50;
         $self->can_focus(1);
         
         $self->{imageCache} = new GCImageCache($self->{imagesDir},
-                                               $parent->{options}->listImgSize,
+                                               $self->{preferences}->listImgSize,
                                                $container->{style},
                                                $self->{parent}->{defaultImage});
         
@@ -1309,15 +1309,15 @@ my $timeOutBetweenEnhancements = 50;
         my $self = shift;
         my $parent = $self->{parent};
 
-        my $size = $parent->{options}->listImgSize;
-        $self->{style}->{withAnimation} = $parent->{options}->animateImgList;
-        $self->{style}->{withImage} = $parent->{options}->listBgPicture;
-        $self->{style}->{useOverlays} = ($parent->{options}->useOverlays) && ($parent->{model}->{collection}->{options}->{overlay}->{image});        
-        $parent->{options}->listImgSkin($GCStyle::defaultList) if ! $parent->{options}->exists('listImgSkin');
-        $self->{style}->{skin} = $parent->{options}->listImgSkin;
+        my $size = $self->{preferences}->listImgSize;
+        $self->{style}->{withAnimation} = $self->{preferences}->animateImgList;
+        $self->{style}->{withImage} = $self->{preferences}->listBgPicture;
+        $self->{style}->{useOverlays} = ($self->{preferences}->useOverlays) && ($parent->{model}->{collection}->{options}->{overlay}->{image});        
+        $self->{preferences}->listImgSkin($GCStyle::defaultList) if ! $self->{preferences}->exists('listImgSkin');
+        $self->{style}->{skin} = $self->{preferences}->listImgSkin;
         # Reflect setting can be enabled using "withReflect=1" in the listbg style file
         $self->{style}->{withReflect} = 0;
-        $parent->{options}->listImgSize(2) if ! $parent->{options}->exists('listImgSize');
+        $self->{preferences}->listImgSize(2) if ! $self->{preferences}->exists('listImgSize');
         
         my $bgdir;
         # Load in extra settings from the style file
@@ -1437,7 +1437,7 @@ my $timeOutBetweenEnhancements = 50;
                                                                 $self->{style}->{vboxWidth},
                                                                 $self->{style}->{vboxHeight},
                                                                 1);
-            my @colors = split m/,/, $self->{parent}->{options}->listFgColor;
+            my @colors = split m/,/, $self->{preferences}->listFgColor;
             ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
             my $red   = int($colors[0] / 257);
             my $green = int($colors[1] / 257);
@@ -1457,10 +1457,10 @@ my $timeOutBetweenEnhancements = 50;
         }
         else
         {
-            my @colors = split m/,/, $self->{parent}->{options}->listBgColor;
+            my @colors = split m/,/, $self->{preferences}->listBgColor;
             ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
             $self->{style}->{inactiveBg} = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
-            @colors = split m/,/, $self->{parent}->{options}->listFgColor;
+            @colors = split m/,/, $self->{preferences}->listFgColor;
             ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors;
             $self->{style}->{activeBg} = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
             $self->{mainList}->parent->modify_bg('normal', $self->{style}->{inactiveBg});

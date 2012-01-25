@@ -40,9 +40,14 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
     sub new
     {
-        my ($proto, $file, $main) = @_;
+        # fallbackOptions has been added in 1.7.0. Previous versions stored some collection
+        # specific settings at global level. This has been moved to collection level, but to
+        # let users keep their previous settings, it will try to find it at global level if not found
+        # at collection level.
+        
+        my ($proto, $file, $main, $fallbackOptions) = @_;
         my $class = ref($proto) || $proto;
-        my $self  = {created => 0};
+        my $self  = {created => 0, fallbackOptions => $fallbackOptions};
         
         #GCLang::loadLangs;
         
@@ -285,6 +290,10 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         }
         else
         {
+            if (!exists $self->{options}->{$name} && $self->{fallbackOptions})
+            {
+                $self->{options}->{$name} = $self->{fallbackOptions}->$name;
+            }
             return $self->{options}->{$name};
         }
     }
@@ -1367,7 +1376,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                        $parent->{lang}->{ImagesOptionsTitle},
                                       );
 
-        $self->{panel} = new GCImagesOptionsPanel($parent->{options}, $parent->{parent});
+        $self->{panel} = new GCImagesOptionsPanel($parent->{model}->{preferences}, $parent->{parent});
         $self->{parent} = $parent;
 
         $self->vbox->pack_start($self->{panel},1,1,0);

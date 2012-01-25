@@ -300,7 +300,7 @@ our $linkNameSeparator = '##';
         if (! $self->{isInline})
         {
             $self->{configFile} = $ENV{GCS_CONFIG_HOME}.'/GCModels/'.$self->getName.'.conf';
-            $self->{preferences} = new GCOptionLoader($self->{configFile}, 0);
+            $self->{preferences} = new GCOptionLoader($self->{configFile}, 0, $self->{parent}->{options});
         }
         $self->{defaultValuesFile} = $ENV{GCS_CONFIG_HOME}.'/GCModels/'.$self->getName.'.default.gcs';
     }
@@ -1543,7 +1543,7 @@ our $linkNameSeparator = '##';
         $self->{isInline} = 1;
         $self->{xmlString} = $container->{inlineModel};
         $self->{defaultModifier} = $container->{defaultModifier};
-        $self->{preferences} = GCOptionLoader->newFromXmlString($container->{inlinePreferences});
+        $self->{preferences} = GCOptionLoader->newFromXmlString($container->{inlinePreferences}, 0, $self->{parent}->{options});
         $self->loadFromString;
         return $self;
     }
@@ -1555,7 +1555,7 @@ our $linkNameSeparator = '##';
         my $self  = {parent => $parent, isInline => 1, isPersonal => 1};
         bless $self, $class;
         $self->{xmlString} = '<collection><options/><groups/><fields lending="false" tags="false"/></collection>';
-        $self->{preferences} = GCOptionLoader->newFromXmlString('');
+        $self->{preferences} = GCOptionLoader->newFromXmlString('',0, $self->{parent}->{options});
         if ($container)
         {
             $self->{defaultModifier} = $container->{defaultModifier};

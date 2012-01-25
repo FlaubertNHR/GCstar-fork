@@ -708,7 +708,6 @@ use strict;
         my $title = $info->{title};
         
         $title =~ s/[^a-zA-Z0-9]*//g;
-
         my $cacheFilename = $self->{cacheDir};
         if ($info->{picture})
         {
@@ -723,6 +722,7 @@ use strict;
         $cacheFilename .= (defined $size ? $size : $self->{imageSize});
         $cacheFilename .= ".overlay"
             if $self->{style}->{useOverlays};
+
         return $cacheFilename;
     }
     
@@ -744,7 +744,6 @@ use strict;
         my $gcsautoid = $info->{autoid};
         my $title = $info->{title};
         $title =~ s/[^a-zA-Z0-9]*//g;
-
         # Get original picture format
         my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info($srcImage);
 

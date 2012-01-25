@@ -46,13 +46,13 @@ use Gtk2;
     
             if ($view == 0)
             {
-                $self->{panel} = new GCEmptyOptionsPanel($self->{optionsManager}, $self->{parent});
+                $self->{panel} = new GCEmptyOptionsPanel($self->{parent}->{model}->{preferences}, $self->{parent});
                 $self->{cancel}->set_sensitive(0);
                 $self->{apply}->set_sensitive(0);
             }
             elsif ($view == 1)
             {
-                $self->{panel} = new GCImagesOptionsPanel($self->{optionsManager}, $self->{parent});
+                $self->{panel} = new GCImagesOptionsPanel($self->{parent}->{model}->{preferences}, $self->{parent});
             }
             else
             {
@@ -278,11 +278,11 @@ use Gtk2;
 
         $self->{groupItems} = new GCLabel($self->{lang}->{DetailedOptionsGroupItems});
         $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
-        $self->{groupByOption}->setModel($optionsManager->{parent}->{model});
+        $self->{groupByOption}->setModel($parent->{model});
         
         $self->{secondarySort} = new GCLabel($self->{lang}->{DetailedOptionsSecondarySort});
         $self->{secondarySortOption} = new GCFieldSelector(0, undef, 1);
-        $self->{secondarySortOption}->setModel($optionsManager->{parent}->{model});
+        $self->{secondarySortOption}->setModel($parent->{model});
 
 #        my $tableDisplay = new Gtk2::Table(5,2);
 #        $tableDisplay->set_row_spacings($GCUtils::halfMargin);
