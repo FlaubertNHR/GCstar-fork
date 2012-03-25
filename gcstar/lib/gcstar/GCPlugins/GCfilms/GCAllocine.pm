@@ -251,7 +251,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		{
 			$origtext =~ /(\d+)h\s*(\d+)m/;
 			my $time = ($1*60) + $2;
-			$self->{curInfo}->{time} = $time." mins";
+			$self->{curInfo}->{time} = $time." m.";
 			$self->{insideTime} = 0;
 		}
 		elsif ($self->{insideDirector} eq 2)
