@@ -24,7 +24,7 @@ package GCPlugins::GCfilms::GCImdb;
 #
 #  You should have received a copy of the GNU General Public License
 #  along with GCstar; if not, write to the Free Software
-#  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
 
@@ -96,7 +96,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($tagname eq "span")
             {
-                if ($attr->{class} eq "rating-rating")
+                if ($attr->{itemprop} eq "ratingValue")
                 {
                     $self->{insideRating} = 1;
                 }
@@ -329,13 +329,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{synopsis} = $origtext;
                 $self->{insideStoryline} = 0;
             }
-            elsif ($self->{insideDirector} && $self->{inside}->{a})
+            elsif ($self->{insideDirector} && $self->{inside}->{div})
             {
-                if ($self->{curInfo}->{director})
-                {
-                    $self->{curInfo}->{director} .= ", ";
-                }
-                $self->{curInfo}->{director} .= $origtext;
+                    $origtext =~ s/,/, /;
+                    $self->{curInfo}->{director} .= $origtext;		
             }
             elsif ($self->{insideReleaseDate} && !$self->{curInfo}->{date}) {
                 if ($origtext =~ m/([0-9]{4})/)
