@@ -818,8 +818,6 @@ use strict;
 
         $self->reloadList($splash, $fullProgress) unless $noReload;
                 
-#        $self->{parent}->refreshFilters;
-
         if ($ENV{GCS_PROFILING} > 0)
         {
             my $elapsed;

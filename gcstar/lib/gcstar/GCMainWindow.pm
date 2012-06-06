@@ -2855,6 +2855,7 @@ use Gtk2;
         if (($type eq 'item') && ($code eq 'ok'))
         {
             $self->updateSelectedItemInfoFromGivenPanelAndSelect($window->{panel}, $idx);
+            $self->refreshFilters;
         }
 
         $self->saveItemWindowSettings($window);

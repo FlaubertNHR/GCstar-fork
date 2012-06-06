@@ -1027,8 +1027,11 @@ my $timeOutBetweenEnhancements = 50;
         {
             # Popup is refreshed by previous call.
             # So we just need to explicitely do it here
-            $boxes[$newDisplayed]->setInfo($item);
-            $boxes[$newDisplayed]->refreshPopup;
+            if ($boxes[$newDisplayed])
+            {
+                $boxes[$newDisplayed]->setInfo($item);
+                $boxes[$newDisplayed]->refreshPopup;
+            }
         }
         if ($self->{filter})
         {
