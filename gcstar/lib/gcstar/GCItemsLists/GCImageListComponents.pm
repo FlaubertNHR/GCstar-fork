@@ -105,8 +105,9 @@ use strict;
         };
         if ($@)
         {
+            print "$@\n";
             # So we do it the old way for them
-            $self->{tooltips}->set_tip($self, $$self->{info}->{title}, '');
+            $self->{tooltips}->set_tip($self, $self->{info}->{title}, '');
         }
     }
     

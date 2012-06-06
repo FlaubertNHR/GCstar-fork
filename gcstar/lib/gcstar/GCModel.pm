@@ -128,6 +128,7 @@ our $linkNameSeparator = '##';
         
         if (!$self->{summaryFields})
         {
+            $self->{summaryFields} = [];
             for my $field (@{$self->{resultsFields}})
             {
                 next if $field eq $self->{commonFields}->{title};
