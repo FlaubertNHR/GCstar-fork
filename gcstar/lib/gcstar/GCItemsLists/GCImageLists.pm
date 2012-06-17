@@ -159,7 +159,7 @@ my $timeOutBetweenEnhancements = 50;
                 sub compare
                 {
                     return (
-                            GCUtils::gccmp ($a->{sortValue}, $b->{sortValue})
+                            GCUtils::gccmpe($a->{sortValue}, $b->{sortValue})
                            );
                 }
                 if ($self->{currentOrder} == 1)
@@ -398,7 +398,7 @@ my $timeOutBetweenEnhancements = 50;
             foreach my $followingItem(@{$self->{itemsArray}})
             {
                 my $testSortValue = uc($followingItem->{sortValue});
-                my $cmp = GCUtils::gccmp ($testSortValue, $refSortValue);
+                my $cmp = GCUtils::gccmpe($testSortValue, $refSortValue);
                 $itemsIdx++ if ! ($cmp > 0);
                 
                 next if !$followingItem->{displayed};
@@ -411,7 +411,7 @@ my $timeOutBetweenEnhancements = 50;
             foreach my $followingItem(@{$self->{itemsArray}})
             {
                 my $testSortValue = uc($followingItem->{sortValue});
-                my $cmp = GCUtils::gccmp ($refSortValue, $testSortValue);                           
+                my $cmp = GCUtils::gccmpe($refSortValue, $testSortValue);                           
                 $itemsIdx++ if ! ($cmp > 0);
                 next if !$followingItem->{displayed};
                 last if ($cmp > 0);
@@ -1553,11 +1553,11 @@ my $timeOutBetweenEnhancements = 50;
         # We sort it
         if ($self->{currentOrder} == 0)
         {
-            @tmpList = reverse sort {GCUtils::gccmp($a, $b)} @tmpList;
+            @tmpList = reverse sort {GCUtils::gccmpe($a, $b)} @tmpList;
         }
         else
         {
-            @tmpList = sort {GCUtils::gccmp($a, $b)} @tmpList;
+            @tmpList = sort {GCUtils::gccmpe($a, $b)} @tmpList;
         }
         
         # And now we find back its position
@@ -1739,14 +1739,14 @@ my $timeOutBetweenEnhancements = 50;
             # Now the internal lists are ordered, we need to order them
             my @tmpList = @{$self->{orderedLists}};
 
-            # We sort the list, using gccmp to handle sorting of numeric values
+            # We sort the list, using gccmpe to handle sorting of numeric values and dates
             if ($self->{currentOrder} == 0)
             {
-                @tmpList = reverse sort {GCUtils::gccmp($a, $b)} @{$self->{orderedLists}};
+                @tmpList = reverse sort {GCUtils::gccmpe($a, $b)} @{$self->{orderedLists}};
             }
             else
             {
-                @tmpList = sort {GCUtils::gccmp($a, $b)} @{$self->{orderedLists}};
+                @tmpList = sort {GCUtils::gccmpe($a, $b)} @{$self->{orderedLists}};
             }
             
             # Clear the current view

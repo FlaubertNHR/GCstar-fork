@@ -591,6 +591,25 @@ sub gccmp
     return $result;
 }
 
+# Extended version of gccmp that also supports dates
+# Only useful for image mode as text mode handles that in a better way
+sub gccmpe
+{
+    my ($string1, $string2) = @_;
+    
+    my $test1 = $string1;
+    my $test2 = $string2;
+
+    if (($test1 =~ m|([0-9]{2})/([0-9]{2})/([0-9]{4})|)
+     && ($test2 =~ m|([0-9]{2})/([0-9]{2})/([0-9]{4})|))
+    {
+        return (GCPreProcess::reverseDate($test1) cmp GCPreProcess::reverseDate($test2));
+    }
+    else
+    {
+        return gccmp($test1, $test2);
+    }
+}
 
 our $hasTimeConversion;
 BEGIN {
