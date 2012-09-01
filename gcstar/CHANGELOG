@@ -20,6 +20,7 @@
 		- There was a bug when saving an item which date is the current one.
 		- The list of saved searches in toolbar was not reset when displaying
 		  all collection items.
+		- Ranges were not handled correctly when searching.
 		- With collections of video games, the units field was not hidden if
 		  user chose to hide file size.
 		- In image mode, some items were not displayed correctly when grouping.
