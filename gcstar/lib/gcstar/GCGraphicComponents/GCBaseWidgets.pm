@@ -123,8 +123,17 @@ sub createWidget
     }
     elsif ($info->{type} eq 'date')
     {
-        $widget = new GCDate($parent->{window}, $parent->{lang}, 1,
-                             $parent->{options}->dateFormat);
+    	if ($comparison eq 'range')
+        {
+            $widget = new GCRange('date', $parent->{lang}, undef, undef, undef, $parent);
+            $widget->setWidth(16);
+            $withComparisonLabel = 0;
+        }
+        else
+        {
+			$widget = new GCDate($parent->{window}, $parent->{lang}, 1,
+            	                 $parent->{options}->dateFormat);
+        }
     }
     else
     {
@@ -972,7 +981,7 @@ BEGIN {
     
     sub new
     {
-        my ($proto, $type, $lang, $min, $max, $step) = @_;
+        my ($proto, $type, $lang, $min, $max, $step, $parent) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
@@ -985,8 +994,16 @@ BEGIN {
         }
         elsif ($type eq 'numeric text')
         {
-            $self->{from} = new GCCheckedText('0-9.');
+            new GCCheckedText('0-9.');
             $self->{to} = new GCCheckedText('0-9.');
+        }
+        elsif ($type eq 'date')
+        {
+            print "DATE FORMAT : ", $parent->{options}->dateFormat, "\n";
+            $self->{from} = new GCDate($parent->{window}, $lang, 1,
+           	                           $parent->{options}->dateFormat);
+            $self->{to} = new GCDate($parent->{window}, $lang, 1,
+           	                         $parent->{options}->dateFormat);
         }
         else
         {
@@ -1076,7 +1093,7 @@ BEGIN {
         my $self = shift;
         $self->{dialog} = new GCDateSelectionDialog($self->{mainParent})
             if ! $self->{dialog};
-        $self->{dialog}->date($self->getValue);
+        $self->{dialog}->date($self->getRawValue);
         if ($self->{dialog}->show)
         {
             $self->setValue($self->{dialog}->date);
@@ -1141,12 +1158,21 @@ BEGIN {
         return sprintf('%02d/%02d/%4d', $mday, $mon+1, 1900+$year);
     }
     
-    sub getValue
+    
+    sub getRawValue
     {
         my $self = shift;
         my $value = $self->{entry}->get_text;
         $value = GCUtils::strToTime($value, $self->{format})
             if $self->{format} && $value;
+        return $value;
+        
+    }
+    
+    sub getValue
+    {
+        my $self = shift;
+        my $value = $self->getRawValue;
         return GCPreProcess::reverseDate($value) if $self->{reverseDate};
         return $value;
     }
