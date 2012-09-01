@@ -999,7 +999,6 @@ BEGIN {
         }
         elsif ($type eq 'date')
         {
-            print "DATE FORMAT : ", $parent->{options}->dateFormat, "\n";
             $self->{from} = new GCDate($parent->{window}, $lang, 1,
            	                           $parent->{options}->dateFormat);
             $self->{to} = new GCDate($parent->{window}, $lang, 1,
