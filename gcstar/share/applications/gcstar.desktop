@@ -15,4 +15,4 @@ Terminal=false
 StartupNotify=true
 Type=Application
 Categories=Office;
-MimeType=application/x-gcstar
+MimeType=application/x-gcstar;
