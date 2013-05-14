@@ -145,6 +145,9 @@ use Gtk2;
     sub initValues
     {
         my $self = shift;
+        $self->{groupByOption}->setModel($self->{parent}->{model});
+        $self->{secondarySortOption}->setModel($self->{parent}->{model});
+
         $self->{resizeImgList}->set_active($self->{optionsManager}->resizeImgList);
         $self->{animateImgList}->set_active($self->{optionsManager}->animateImgList);
         $self->{columns}->set_value($self->{optionsManager}->columns);
@@ -213,6 +216,7 @@ use Gtk2;
         #my $self  = $class->SUPER::new(0,0);
         
         $self->{optionsManager} = $optionsManager;
+        $self->{parent} = $parent;
         $self->{lang} = $parent->{lang};
 
 #        $self->set_row_spacings($GCUtils::halfMargin);
@@ -384,6 +388,9 @@ use Gtk2;
     {
         my $self = shift;
         
+        $self->{groupByOption}->setModel($self->{parent}->{model});
+        $self->{secondarySortOption}->setModel($self->{parent}->{model});
+
         $self->{imgSizeOption}->setValue($self->{optionsManager}->detailImgSize);
         $self->{groupByOption}->setValue($self->{optionsManager}->groupBy);
         $self->{secondarySortOption}->setValue($self->{optionsManager}->secondarySort);
@@ -435,6 +442,7 @@ use Gtk2;
 
         $self->{lang} = $parent->{lang};
         $self->{optionsManager} = $optionsManager;
+        $self->{parent} = $parent;
 
         bless ($self, $class);
 
