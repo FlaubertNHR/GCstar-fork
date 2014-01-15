@@ -2,7 +2,7 @@ package GCPlugins::GCgames::GCMobyGames;
 
 ###################################################
 #
-#  Copyright 2005-2013 Christian Jodar
+#  Copyright 2005-2014 Christian Jodar
 #
 #  This file is part of GCstar.
 #
@@ -51,11 +51,13 @@ use GCPlugins::GCgames::GCgamesCommon;
         $html =~ s|</p>||gi;
         $html =~ s|<pre>||gi;
         $html =~ s|</pre>||gi;
-        my $found = index($html,"<h3>");
+        $html =~ s|</td>||gi;
+        $html =~ s|</tr>||gi;
+        my $found = index($html,"sbR sbL sbB\">");
         if ( $found >= 0 )
         {
-           $answer = substr($html, $found + length("<h3>"),length($html)- $found -length("<h3>") );
-           $answer = substr($answer, 0, index($answer,"Added by <a"));
+           $answer = substr($html, $found + length('sbR sbL sbB">'),length($html)- $found -length('sbR sbL sbB">') );
+           $answer = substr($answer, 0, index($answer,"</table>"));
 
            $answer = decode_entities($answer);
         }
@@ -123,17 +125,17 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isGame} = 0;
             }
-            elsif ($tagname eq 'div')
+            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'searchData'))
             {
-                if (($attr->{class} eq 'list-info ') || ($attr->{class} eq 'list-info even')) 
+            	$self->{insideSearchImage} = 1;
+            }
+            elsif ($tagname eq 'br')
+            {
+                if ($attr->{clear} eq 'all') 
                 {
                     $self->{currentName} = '';
 		            $self->{insideSearchImage} = 0;
                 }
-            }
-            elsif ( ($tagname eq 'h3') && ($attr->{class} eq 'list'))
-            {
-            	$self->{insideSearchImage} = 1;
             }
             elsif ($tagname eq 'em')
             {
@@ -142,67 +144,20 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
-            if ($tagname eq 'h4')
+            if (($tagname eq 'tr') && ($attr->{class} eq 'mb2'))
             {
                 $self->{isSectionTips} = 1;
             }
-            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'listing') )
+            elsif ( ($tagname eq 'a') && ($self->{isSectionTips}) )
             {
-                $self->{isTip} = 2 if ($self->{isTip} eq 1);
-                $self->{isCode} = 2 if ($self->{isCode} eq 1);
-            }
-            elsif ( ($tagname eq 'a') && ($self->{isTip} eq 2) )
-            {
-                my $answer = $self->extractTips('http://www.mobygames.com'.$attr->{href}.'');
-                if ( ($self->{curInfo}->{secrets}) && ($answer ne "") )
-                {
-                	$self->{curInfo}->{secrets} .= "\n\n";
-                }
-                $self->{curInfo}->{secrets} .= $answer;
-	            $self->{isTip} = 1;
-            }
-            elsif ( ($tagname eq 'a') && ($self->{isCode} eq 2))
-            {
-                my $codes = $self->extractTips('http://www.mobygames.com'.$attr->{href}.'');
-                $Text::Wrap::columns = 80;
-                $codes = Text::Wrap::wrap('', '', $codes);
-
-                my @array = split(/\n/,$codes);
-                my $element;
-
-                foreach $element (@array)
-                {
-	                if (($element =~ m/:/i) && !($element =~ m/type one of the following code/i))
-    	            {
-		                $self->{tmpCheatLine} = [];
-        		        $self->{tmpCheatLine}[0] = substr($element, 0, index($element,":") );
-           				$self->{tmpCheatLine}[1] = substr($element, index($element,":") + length(":"),length($element)- index($element,":") -length(":") );
-
-	                    # Enleve les blancs en debut de chaine
-     	                $self->{tmpCheatLine}[0] =~ s/^\s+//;
-     	                $self->{tmpCheatLine}[1] =~ s/^\s+//;
-          	            # Enleve les blancs en fin de chaine
-              	        $self->{tmpCheatLine}[0] =~ s/\s+$//;
-              	        $self->{tmpCheatLine}[1] =~ s/\s+$//;
-
-            		    push @{$self->{curInfo}->{code}}, $self->{tmpCheatLine};
-                		$self->{tmpCheatLine} = [];
-	                }
-                }
-
-                $self->{isCode} = 1;
-
+                $self->{tip_wait} = $self->extractTips('http://www.mobygames.com'.$attr->{href});
             }
             elsif ($tagname eq 'br')
             {
-                $self->{isTip} = 0;
-                $self->{isCode} = 0;
                 $self->{isSectionTips} = 0;
             }
             elsif ($tagname eq 'head')
             {
-                $self->{isTip} = 0;
-                $self->{isCode} = 0;
                 $self->{isSectionTips} = 0;
             }
 
@@ -210,9 +165,13 @@ use GCPlugins::GCgames::GCgamesCommon;
         else
         {
 
-            if ($tagname eq 'div')
+            if ( ($tagname eq 'div') && ($attr->{id} eq 'gameTitle') )
             {
-                    if ($attr->{class} eq 'box-score-main')
+                    $self->{isName} = 1;
+            }
+            elsif ($tagname eq 'div')
+            {
+                    if ($attr->{class} =~ m/scoreBoxBig/i)
                     {
                         $self->{isRating} = 1;
                     }
@@ -228,10 +187,6 @@ use GCPlugins::GCgames::GCgamesCommon;
 		                $self->{isExclusive} = 0;
                     }
 
-            }
-            elsif ( ($tagname eq 'h1') && ($attr->{class} eq 'hdr1') )
-            {
-                    $self->{isName} = 1;
             }
             elsif ($tagname eq 'tpfdescriptiontpf')
             {
@@ -263,6 +218,13 @@ use GCPlugins::GCgames::GCgamesCommon;
 	                $self->{isExclusive} = 0;
                 }
             }
+            elsif ( ($tagname eq 'a') && ($self->{isName}) )
+            {
+                    $self->{is} = 'name';
+	                $self->{curInfo}->{platform} = $self->{url_plateforme};
+    	            $self->{curInfo}->{exclusive} = 1;
+                    $self->{isName} = 0;
+            }
             elsif ( ($tagname eq 'a') && ($self->{isDate}) )
             {
                     $self->{is} = 'released';
@@ -281,24 +243,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{curInfo}->{boxpic} = $attr->{src};
                     # From here we try to get back cover
                     my $covers = $self->loadPage($self->{rootUrl}.'/cover-art', 0, 1);
-#                    $covers =~ m|<img alt=".*?Back Cover".*?src="([^"]*)"|;
-
-					my $found = index($covers,"alt\":\"Back Cover");
-        			if ( $found >= 0 )
-			        {
-           				$covers = substr($covers, 0, $found + index(substr($covers, $found,length($covers)- $found),"}") );
-           				$covers = reverse($covers);
-           				$covers = substr($covers, 0, index($covers,"{") );
-           				$covers = reverse($covers);
-						$found = index($covers,"src\":\"");
-    	    			if ( $found >= 0 )
-				        {
-		                    $self->{curInfo}->{backpic} = substr($covers, $found + length('src":"'),length($covers)- $found - length('src":"') );
-		                    $self->{curInfo}->{backpic} = substr($self->{curInfo}->{backpic}, 0, index($self->{curInfo}->{backpic}, "\"") );
-		                    $self->{curInfo}->{backpic} =~ s|/small/|/large/|
-        		                if $self->{bigPics};                   
-						}
-					}
+                    $covers =~ m|<img alt=".*?Back Cover".*?src="([^"]*)"|;
+		            $self->{curInfo}->{backpic} = $1;
+		            $self->{curInfo}->{backpic} =~ s|/small/|/large/|
+        		    	if $self->{bigPics};                   
                 }
             }
             elsif ($tagname eq 'html')
@@ -333,7 +281,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
                 $html = $self->loadPage($self->{curInfo}->{$self->{urlField}}.'/screenshots', 0, 1);
                 my $screen = 1;
-                while ($html =~ m|src":"(/images/shots/[^"]*?)"|g)
+                while ($html =~ m|src="(/images/shots/[^"]*?)"|g)
                 {
                     $self->{curInfo}->{'screenshot'.$screen} = 'http://www.mobygames.com' . $1;
                     $self->{curInfo}->{'screenshot'.$screen} =~ s|/images/shots/s/|/images/shots/l/|
@@ -404,19 +352,53 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         elsif ($self->{parsingTips})
         {
-            if ($self->{isSectionTips} eq 1)
+            if ($self->{tip_wait} ne '')
             {
-                if ($origtext =~ m/General Hints\/Tips/i)
-                {
-                   $self->{isTip} = 2;
-                   $self->{isCode} = 0;
-                }
-                elsif ($origtext =~ m/Cheats\/Codes/i)
-                {
-                   $self->{isTip} = 0;
-                   $self->{isCode} = 2;
-                }
+                $self->{isUnlock} = 1 if $origtext =~ /Unlockables/i;
+                $self->{isUnlock} = 1 if $origtext =~ /Achievement/i;
+                $self->{isCode} = 1 if $origtext =~ /Cheat/i;
             }
+            if (($self->{isCode}) || ($self->{isUnlock}))
+            {
+                $Text::Wrap::columns = 80;
+                $self->{tip_wait} = Text::Wrap::wrap('', '', $self->{tip_wait});
+
+                my @array = split(/\n/,$self->{tip_wait});
+                my $element;
+
+                foreach $element (@array)
+                {
+	                if (($element =~ m/:/i) && !($element =~ m/type one of the following code/i))
+    	            {
+		                $self->{tmpCheatLine} = [];
+        		        $self->{tmpCheatLine}[0] = substr($element, 0, index($element,":") );
+           				$self->{tmpCheatLine}[1] = substr($element, index($element,":") + length(":"),length($element)- index($element,":") -length(":") );
+
+	                    # Enleve les blancs en debut de chaine
+     	                $self->{tmpCheatLine}[0] =~ s/^\s+//;
+     	                $self->{tmpCheatLine}[1] =~ s/^\s+//;
+          	            # Enleve les blancs en fin de chaine
+              	        $self->{tmpCheatLine}[0] =~ s/\s+$//;
+              	        $self->{tmpCheatLine}[1] =~ s/\s+$//;
+
+            		    push @{$self->{curInfo}->{code}}, $self->{tmpCheatLine} if ($self->{isCode});
+            		    push @{$self->{curInfo}->{unlockable}}, $self->{tmpCheatLine} if ($self->{isUnlock});
+                		$self->{tmpCheatLine} = [];
+	                }
+                }
+            	$self->{tip_wait} = '';
+            	$self->{isCode} = 0;
+            	$self->{isUnlock} = 0;
+	        }
+            else
+            {
+	        	if ($self->{curInfo}->{secrets})
+    	        {
+        	    	$self->{curInfo}->{secrets} .= "\n\n";
+				}
+                $self->{curInfo}->{secrets} .= $self->{tip_wait};
+            	$self->{tip_wait} = '';
+			}
         }
         else
         {
@@ -441,7 +423,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
                 $self->{is} = '';
             }
-            elsif ($self->{isName})
+            elsif ($self->{isName} eq 3)
             {
                 $self->{curInfo}->{name} = $origtext;
                 $self->{curInfo}->{platform} = $self->{url_plateforme};
@@ -518,13 +500,13 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{isDate} = 0;
         $self->{isGenre} = 0;
         $self->{isDescription} = 0;
-        $self->{isBox} = 0;
         $self->{isSectionTips} = 0;
-        $self->{isTip} = 0;
         $self->{isCode} = 0;
+        $self->{isUnlock} = 0;
         $self->{is} = '';
         $self->{url_plateforme} = '';
         $self->{isExclusive} = 0;
+        $self->{tip_wait} = '';
 
         return $self;
     }
