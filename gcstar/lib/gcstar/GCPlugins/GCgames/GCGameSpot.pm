@@ -56,16 +56,41 @@ use GCPlugins::GCgames::GCgamesCommon;
             elsif (($tagname eq 'time') && ($attr->{class} eq 'media-date') && ($self->{isGame}))
             {
                 $self->{itemsList}[$self->{itemIdx}]->{released} = $attr->{datetime};
+                $self->{isPlatform} = 0;
+
+                my @array = split(/,/,$self->{itemsList}[$self->{itemIdx}]->{platform});
+                my $element;
+
+                my $SaveName = $self->{itemsList}[$self->{itemIdx}]->{name};
+                my $SaveDate = $self->{itemsList}[$self->{itemIdx}]->{released};
+                my $SaveUrl = $self->{itemsList}[$self->{itemIdx}]->{url};
+                $self->{itemIdx}--;
+
+                foreach $element (@array)
+                {
+					if ($element ne '')
+					{
+	                    $self->{itemIdx}++;
+    	                $self->{itemsList}[$self->{itemIdx}]->{name} = $SaveName;
+        	            $self->{itemsList}[$self->{itemIdx}]->{released} = $SaveDate;
+                	    $self->{itemsList}[$self->{itemIdx}]->{platform} = $element;
+		                $self->{itemsList}[$self->{itemIdx}]->{url} = $SaveUrl . 'tpfplatformtpf' . $self->{itemsList}[$self->{itemIdx}]->{platform}. 'tpfreleasetpf' . $self->{itemsList}[$self->{itemIdx}]->{released};
+					}
+                }
             }
             elsif (($tagname eq 'h3') && ($attr->{class} eq 'media-title') && ($self->{isGame}))
             {
                 $self->{isName} = 1;
             }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'media-tags ') && ($self->{isGame}))
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'media-byline') && ($self->{isGame}))
             {
-                $self->{isEnd} = 1;
+                $self->{isPlatform} = 1;
             }
-            elsif (($tagname eq 'div') && ($attr->{class} eq 'navigation navigation--is-top'))
+            elsif (($tagname eq 'span') && ($self->{isPlatform} eq 1))
+            {
+                $self->{isPlatform} = 2;
+            }
+            elsif (($tagname eq 'ul') && ($attr->{class} eq 'paginate'))
             {
                 $self->{isGame} = 0;
             }
@@ -95,16 +120,25 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         else
         {
-            if (($tagname eq 'figure') && ($attr->{'data-embed-type'} eq 'image'))
+            if (($tagname eq 'a') && ($self->{isScreen}))
             {
             	if (! $self->{curInfo}->{screenshot1})
                 {
-                	$self->{curInfo}->{screenshot1} = $attr->{'data-resize-src'};
+                	$self->{curInfo}->{screenshot1} = $attr->{href};
                 }
                 elsif (! $self->{curInfo}->{screenshot2})
                 {
-                	$self->{curInfo}->{screenshot2} = $attr->{'data-resize-src'};
+                	$self->{curInfo}->{screenshot2} = $attr->{href};
                 }
+                $self->{isScreen} = 0;
+            }
+            elsif (($tagname eq 'a') && ($attr->{href} =~ /\/cheats\//))
+            {
+                $self->{urlTips} = $attr->{href};
+            }
+            elsif (($tagname eq 'li') && ($attr->{class} eq 'pod-images__item'))
+            {
+                $self->{isScreen} = 1;
             }
             elsif (($tagname eq 'img') && ($self->{isBox}))
             {
@@ -116,7 +150,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isGame} = 1 if ! $self->{curInfo}->{name};
             }
-            elsif (($tagname eq 'header') && ($self->{isGame}))
+            elsif (($tagname eq 'footer') && ($self->{isGame}))
             {
                 $self->{isGame} = 0;
                 if ($self->{curInfo}->{exclusive} ne 1)
@@ -135,8 +169,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             elsif (($tagname eq 'li') && ($attr->{class} =~ m/system /i) && ($self->{isGame}))
             {
                 $self->{curInfo}->{exclusive} = $self->{curInfo}->{exclusive} + 1;
+            	$self->{isPlatform} = 1 if ($attr->{class} =~ m/$self->{curInfo}->{platform}/i);
             }
-            elsif (($tagname eq 'div') && ($attr->{class} eq 'media-img media-img--boxart') && ($self->{isGame}))
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'media-img imgflare--boxart') && ($self->{isGame}))
             {
                 $self->{isBox} = 1;
             }
@@ -150,13 +185,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isDesc} = 1;
             }
-            elsif (($tagname eq 'span') && ($attr->{itemprop} eq 'rating'))
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'gs-score__cell'))
             {
-                $self->{isRating} = 1;
-            }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ /\/cheats\//))
-            {
-                $self->{urlTips} = $attr->{href};
+                $self->{isRating} = 1 if ! $self->{curInfo}->{ratingpress};
             }
         }
     }
@@ -184,60 +215,23 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
                 $self->{isName} = 0;
             }
-            elsif ($self->{isEnd})
+            elsif ($self->{isPlatform} eq 2)
             {
-		        my $html = $self->loadPage($self->{itemsList}[$self->{itemIdx}]->{url});
+                # Enleve les blancs en debut de chaine
+                $origtext =~ s/^\s+//;
+                # Enleve les blancs en fin de chaine
+                $origtext =~ s/\s+$//;
 
-        		my $found = index($html,"<ul class=\"system-list\">");
-        		if ( $found >= 0 )
-		        {
-        		    $html = substr($html, $found + length('<ul class="system-list">'),length($html)- $found -length('<ul class="system-list">') );
-        			$found = index($html,"</ul>");
-	        		if ( $found >= 0 )
-			        {
-	        		    $html = substr($html, 0, $found);
-			        }
-	        		else
-			        {
-        			    $html = '';
-        			}
-                    $html =~ s/<\/li>/,/gi;
-		        }
-        		else
-		        {
-        		    $html = '';
-        		}
-
-                my @array = split(/,/,$html);
-                my $element;
-
-                my $SaveName = $self->{itemsList}[$self->{itemIdx}]->{name};
-                my $SaveDate = $self->{itemsList}[$self->{itemIdx}]->{released};
-                my $SaveUrl = $self->{itemsList}[$self->{itemIdx}]->{url};
-                $self->{itemIdx}--;
-
-                foreach $element (@array)
+                if ($self->{itemsList}[$self->{itemIdx}]->{platform} eq '')
                 {
-	        		$found = index($element,">");
-    	    		if ( $found >= 0 )
-			        {
-        			    $element = substr($element, $found + length('>'),length($element)- $found -length('>') );
-		            }
-                    # Enleve les blancs en debut de chaine
-                    $element =~ s/^\s+//;
-                    # Enleve les blancs en fin de chaine
-                    $element =~ s/\s+$//;
-
-					if ($element ne '')
-					{
-	                    $self->{itemIdx}++;
-    	                $self->{itemsList}[$self->{itemIdx}]->{name} = $SaveName;
-        	            $self->{itemsList}[$self->{itemIdx}]->{released} = $SaveDate;
-                	    $self->{itemsList}[$self->{itemIdx}]->{platform} = $element;
-		                $self->{itemsList}[$self->{itemIdx}]->{url} = $SaveUrl . 'tpfplatformtpf' . $self->{itemsList}[$self->{itemIdx}]->{platform}. 'tpfreleasetpf' . $self->{itemsList}[$self->{itemIdx}]->{released};
-					}
+                	$self->{itemsList}[$self->{itemIdx}]->{platform} = $origtext;
                 }
-                $self->{isEnd} = 0;
+                else
+                {
+                	$self->{itemsList}[$self->{itemIdx}]->{platform} .= ','.$origtext;
+                }
+
+                $self->{isPlatform} = 1;
             }
         }
         elsif ($self->{parsingTips})
@@ -249,6 +243,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{section} = 'Unlockables' if $origtext =~ /^Unlockables/i;
                 $self->{section} = 'Unlockables' if $origtext =~ /^Achievements/i;
                 $self->{section} = 'Unlockables' if $origtext =~ /^Trophies/i;
+                $self->{section} = 'Unlockables' if $origtext =~ /^Steam Achievements/i;
                 $self->{section} = 'Secrets' if $origtext =~ /^Secrets/i;
                 $self->{section} = 'Secrets' if $origtext =~ /^Easter Eggs/i;
                 
@@ -256,6 +251,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{section} = '' if $origtext =~ /Walkthrough/i;
                 $self->{section} = '' if $origtext =~ /FAQ/i;
                 $self->{isSection} = 0;
+
             }
             elsif (($self->{section} eq 'Codes') || ($self->{section} eq 'Unlockables'))
             {
@@ -320,6 +316,11 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{released} = $self->{url_release};
                 $self->{isName} = 0;
             }
+            elsif ($self->{isPlatform})
+            {
+                $self->{curInfo}->{platform} = $origtext;
+                $self->{isPlatform} = 0;
+            }
             elsif (($origtext eq 'Published By:') && ($self->{isGame}))
             {
                 $self->{isEditor} = 1;
@@ -334,6 +335,11 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($self->{isRating})
             {
+                # Enleve les blancs en debut de chaine
+                $origtext =~ s/^\s+//;
+                # Enleve les blancs en fin de chaine
+                $origtext =~ s/\s+$//;
+
                 $self->{curInfo}->{ratingpress} = $origtext;
                 $self->{isRating} = 0;
             }
@@ -415,7 +421,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         $self->{isName} = 0;
         $self->{isGame} = 0;
-        $self->{isEnd} = 0;
+        $self->{isPlatform} = 0;
         $self->{isCheat} = 0;
         $self->{isDesc} = 0;
         $self->{isTip} = 0;
@@ -428,6 +434,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{isReleased} = 0;
         $self->{isPlayers} = 0;
         $self->{isBox} = 0;
+        $self->{isScreen} = 0;
         $self->{urlTips} = "";
         $self->{url_plateforme} = '';
         $self->{url_release} = '';
@@ -445,12 +452,13 @@ use GCPlugins::GCgames::GCgamesCommon;
         		if ( $found >= 0 )
 		        {
         		    $html = substr($html, $found + length('Cheats For ' . $self->{curInfo}->{platform}),length($html)- $found -length('Cheats For ' . $self->{curInfo}->{platform}) );
-        			$found = index($html,"\"cheats__header\"");
+        			$found = index($html,"\"tab-pane \"");
 	        		if ( $found >= 0 )
 			        {
 	        		    $html = substr($html, 0, $found);
 			        }
 		        }
+				$html =~ s|</h2>||;
 
 ## It takes too much time
 #            $html =~ s|<li class="guideAct"><a href="(.+)">Go to Online Walkthrough|'<tpfdebuttpf>' . $self->RecupSolution($1) . '<tpffintpf>'|ge;
