@@ -2,7 +2,7 @@ package GCPlugins::GCgames::GCJeuxVideoCom;
 
 ###################################################
 #
-#  Copyright 2005-2010 Tian
+#  Copyright 2005-2014 Tian
 #
 #  This file is part of GCstar.
 #
@@ -301,6 +301,11 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             $html =~ s|<h4 class="lien_base"><a href="(.+)">Les astuces d|$self->RecupTips($1)|ge;
             $html =~ s|<h4 class="lien_base"><a href="(.+)">La solution d|$self->RecupSolution($1)|ge;
+
+            $html =~ s|<h4 class="lien_base"><a href="(.+)">Toutes les astuces|$self->RecupTips($1)|ge;
+            $html =~ s|<h4 class="lien_base"><a href="(.+)">(.+)la solution compl|$self->RecupSolution($1)|ge;
+            $html =~ s|<p>Si rien ne s'affiche apr(.)s plusieurs secondes d'attente :</p>|<p>"Une video est disponible"</p>|gi;
+
             $html =~ s|<h5><a href="(.+)">||gi;
             $html =~ s|<h3 class="titre_bloc"><span>Plus d'infos</span></h3>|<tpfstopsolution>|gi;
             $html =~ s|<div id="boxes_v">|<tpffintpf>|gi;
