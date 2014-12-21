@@ -32,132 +32,189 @@ use GCPlugins::GCgames::GCgamesCommon;
 
     use base 'GCPlugins::GCgames::GCgamesPluginsBase';
 
+    sub decryptUrl
+    {
+        my ($self, $src) = @_;
+        my $n = '0A12B34C56D78E9F';
+        my $res = 'http://www.jeuxvideo.com/';
+        my $s = reverse $src;
+        my ($c, $l);
+        while (length $s)
+        {
+            $l = index $n, chop $s;
+            $c = index $n, chop $s;
+            my $car = $l * 16 + $c;
+            $res .= chr $car;    
+        }
+        return $res;
+    }
+
+    sub loadMultipleResults
+    {
+        my ($self, $url) = @_;
+        my $page = $self->loadPage($url);
+        $page =~ /<div\s+class="bloc-onglet-machine">(.*?)<\/div>/s;
+        my $tabs = $1;
+        $page =~ /<strong>Sortie\s+France\s+:\s+<\/strong>(.*)/i;
+        my $released = $1;
+        $page =~ /<meta property="og:title" content="(.*?)">/;
+        my $name = $1;
+        my @lines = split /\n/, $tabs;
+        foreach my $line (@lines)
+        {
+            if ($line =~ /href="([^"]*)".*?>(\w*)<\/a>/)
+            {
+                my $url = $1;
+                my $platform = $2;
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://www.jeuxvideo.com'.$url;
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $name;
+                $self->{itemsList}[$self->{itemIdx}]->{platform} = $platform;
+                $self->{itemsList}[$self->{itemIdx}]->{released} = $released;
+            }
+        }
+    }
+
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
         $self->{inside}->{$tagname}++;
-        return if $self->{parsingEnded};
         if ($self->{parsingList})
         {
-            if (($tagname eq 'div') && (($attr->{id} eq 'new_mc') || ($attr->{id} eq 'old_mc')))
+            if ($tagname eq 'span') 
             {
-                $self->{inResults} = 1;
+                if ($attr->{class} =~ /JvCare\s+([0-9A-F]*)\s+lien-jv/)
+                {
+                    my $url = $self->decryptUrl($1);
+                    if (! exists $self->{urls}->{$url})
+                    {
+                        if ($url =~ /\/$/)
+                        {
+                            #If it ends with a /, it means it's a multi-platform game, and the link points to a common page
+                            $self->loadMultipleResults($url);
+                        }
+                        else
+                        {
+                            $self->{itemIdx}++;
+                            $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+                            $self->{isGame} = 1;
+                            $self->{urls}->{$url} = 1;
+                        }
+                    }
+                }
+                return if !$self->{isGame};
+                if ($attr->{class} =~ /label-machine\s+label-(\w+)/)
+                {
+                    $self->{isPlatform} = 1;
+                }
             }
-            elsif ($self->{inResults})
+            elsif (($tagname eq 'h2') && ($attr->{class} =~ /titre-item/))
             {
-                if ($tagname eq 'img')
-                {
-                    $self->{currentPlatform} = $attr->{alt};
-                }
-                elsif (($tagname eq 'a') && ($attr->{href} =~ /^http/))
-                {
-                    $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                    $self->{itemsList}[$self->{itemIdx}]->{platform} = $self->{currentPlatform};
-                    $self->{isGame} = 1;
-                }
+                $self->{isName} = 1;
             }
         }
         elsif ($self->{parsingTips})
         {
-            if ($tagname eq 'tpfdebuttpf')
-            {
-                $self->{isTip} = 1;
-            }
-            elsif ( ($tagname eq 'h3') && ($attr->{class} eq 'titre_bloc') && ($self->{isTip} ne 4))
-            {
-                $self->{isTip} = 2;
-            }
-            elsif ( (($tagname eq 'h3') || ($tagname eq 'h4') || ($tagname eq 'h5') ) && ($self->{isTip} ne 3) && ($self->{isTip} ne 4))
-            {
-                $self->{isTip} = 2;
-            }
-            elsif ( ($tagname eq 'p') && ($self->{isTip} ne 3) && ($self->{isTip} ne 4))
-            {
-                $self->{isTip} = 1;
-            }
-            elsif ($tagname eq 'tpfstopsolution')
-            {
-                $self->{isTip} = 4;
-            }
-            elsif ($tagname eq 'tpffintpf')
-            {
-                $self->{isTip} = 3;
-            }
-            elsif ($tagname eq 'head')
-            {
-                $self->{isTip} = 0;
-                $self->{urlTips} = '';
-            }
+#            if ($tagname eq 'tpfdebuttpf')
+#            {
+#                $self->{isTip} = 1;
+#            }
+#            elsif ( ($tagname eq 'h3') && ($attr->{class} eq 'titre_bloc') && ($self->{isTip} ne 4))
+#            {
+#                $self->{isTip} = 2;
+#            }
+#            elsif ( (($tagname eq 'h3') || ($tagname eq 'h4') || ($tagname eq 'h5') ) && ($self->{isTip} ne 3) && ($self->{isTip} ne 4))
+#            {
+#                $self->{isTip} = 2;
+#            }
+#            elsif ( ($tagname eq 'p') && ($self->{isTip} ne 3) && ($self->{isTip} ne 4))
+#            {
+#                $self->{isTip} = 1;
+#            }
+#            elsif ($tagname eq 'tpfstopsolution')
+#            {
+#                $self->{isTip} = 4;
+#            }
+#            elsif ($tagname eq 'tpffintpf')
+#            {
+#                $self->{isTip} = 3;
+#            }
+#            elsif ($tagname eq 'head')
+#            {
+#                $self->{isTip} = 0;
+#                $self->{urlTips} = '';
+#            }
 
         }
         else
         {
-            if (($tagname eq 'meta') && ($attr->{property} eq 'og:image'))
+            if ($tagname eq 'span')
             {
-                my $cover = $attr->{content};
-                $cover =~ s|(http://[^/]*)/([^i])|$1/images/$2|;
-                if ($self->{bigPics})
+                if ($attr->{class} eq 'onglet-machine active')
                 {
-                    $cover =~ s/-p(-|\.)/-g$1/;
-                    $cover =~ s/t(\.jpg)/$1/;
+                    $self->{is} = 'platform';
                 }
-                my $back = $cover;
-                if (!($back =~ s/-avant(-|\.)/-arriere$1/))
+                elsif ($attr->{itemprop} eq 'description')
                 {
-                    $back =~ s/f(t?\.jpg)/r$1/;
+                    $self->{is} = 'description';
                 }
-                $self->{curInfo}->{boxpic} = $cover;
-                $self->{curInfo}->{backpic} = $back;
-            }
-            elsif (($tagname eq 'li') && ($attr->{class} eq 'note_redac'))
-            {
-                 $self->{is} = 'ratingpress';
-            }
-            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'series_images') )
-            {
-                    $self->{inScreenshots} = 1;
-            }
-            elsif ( ($tagname eq 'img') && ($self->{inScreenshots}) )
-            {
-                if (! $self->{curInfo}->{screenshot1})
+                elsif ($attr->{itemprop} eq 'genre')
                 {
-                    $self->{curInfo}->{screenshot1} = $attr->{src};
-                    $self->{curInfo}->{screenshot1} =~ s/.gif/.jpg/;
-                    $self->{curInfo}->{screenshot1} =~ s/_m\.jpg/\.jpg/;
+                    $self->{is} = 'genre';
                 }
-                elsif (! $self->{curInfo}->{screenshot2})
+                elsif ($attr->{class} eq 'recto-jaquette actif')
                 {
-                    $self->{curInfo}->{screenshot2} = $attr->{src};
-                    $self->{curInfo}->{screenshot2} =~ s/.gif/.jpg/;
-                    $self->{curInfo}->{screenshot2} =~ s/_m\.jpg/\.jpg/;
-                    $self->{isScreen} = 0;
+                    $self->{is} = 'boxpic';
+                }
+                elsif ($attr->{class} eq 'verso-jaquette actif')
+                {
+                    $self->{is} = 'backpic';
+                }
+                elsif (($attr->{'data-modal'} eq 'image') && $self->{is})
+                {
+                    $self->{curInfo}->{$self->{is}} = 'http:'.$attr->{'data-selector'};
+                    $self->{is} = '';
+                }
+                elsif ($attr->{class} =~ /onglet-machine$/)
+                {
+                    $self->{curInfo}->{exclusive} = 0;
                 }
             }
-            elsif (($attr->{href} =~ m^/(etajvhtm|cheats)/^) && ! ($self->{urlTips}))
+            elsif ($tagname eq 'div')
             {
-                $self->{urlTips} = $attr->{href};
-            }
-            elsif (($attr->{href} =~ m/test.htm/) && ! ($self->{curInfo}->{players}))
-            {
-                my $html = $self->loadPage($attr->{href});
-
-                my $found = index($html,"<li><strong>Multijoueurs :</strong>");
-                if ( $found >= 0 )
+                if ($attr->{class} eq 'titre-meta')
                 {
-                    $html = substr($html, $found +length('<li><strong>Multijoueurs :</strong>'),length($html)- $found -length('<li><strong>Multijoueurs :</strong>'));
-                    $self->{curInfo}->{players} = substr($html, 0, index($html, "<"));
-
-                    # Enleve les blancs en debut de chaine
-                    $self->{curInfo}->{players} =~ s/^\s+//;
-                    # Enleve les blancs en fin de chaine
-                    $self->{curInfo}->{players} =~ s/\s+$//;
-
-                    $self->{curInfo}->{players} =~ s/-/1/;
-                    $self->{curInfo}->{players} =~ s/non/1/i;
-                    $self->{curInfo}->{players} =~ s/oui/Multijoueurs/i;
+                    $self->{is} = 'name';
+                }
+                elsif ($attr->{class} eq 'bloc-note-redac')
+                {
+                    $self->{is} = 'ratingpress';
+                }
+                elsif ($attr->{class} eq 'bloc-img-fiche')
+                {
+                    $self->{is} = 'screenshot1';
                 }
             }
+            elsif ($tagname eq 'img')
+            {
+                if ($self->{is} =~ /screenshot/)
+                {
+                    (my $src = 'http:'.$attr->{src}) =~ s/images-sm/images/;
+                    $self->{curInfo}->{$self->{is}} = $src;
+                    if ($self->{is} eq 'screenshot1')
+                    {
+                        $self->{is} = 'screenshot2';
+                    }
+                    else
+                    {
+                        $self->{is} = '';
+                    }
+                }
+            }
+#            elsif (($attr->{href} =~ m^/(etajvhtm|cheats)/^) && ! ($self->{urlTips}))
+#            {
+#                $self->{urlTips} = $attr->{href};
+#            }
         }
     }
 
@@ -166,99 +223,93 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $tagname) = @_;
 		
         $self->{inside}->{$tagname}--;
-        return if $self->{parsingEnded};
-        if ($self->{parsingList})
-        {
-            if ($tagname eq 'div')
-            {
-                $self->{inResults} = 0;
-            }
-        }
     }
 
     sub text
     {
         my ($self, $origtext) = @_;
 
-        return if $self->{parsingEnded};
         if ($self->{parsingList})
         {
-            if ($self->{isGame})
+            return if !$self->{isGame};
+            if ($origtext eq 'Date de sortie :')
+            {
+                $self->{isReleased} = 1;
+            }
+            elsif ($self->{isPlatform})
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{platform} = $origtext;
+                $self->{isPlatform} = 0;
+            }
+            elsif ($self->{isName})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
-                $self->{isGame} = 0;
+                $self->{isName} = 0;
+            }
+            elsif ($self->{isReleased})
+            {
+                return if $origtext =~ /^\s*$/;
+                $self->{itemsList}[$self->{itemIdx}]->{released} = $origtext;
+                $self->{isReleased} = 0;
             }
         }
         elsif ($self->{parsingTips})
         {
-            # Enleve les blancs en debut de chaine
-            $origtext =~ s/^\s+//;
-            # Enleve les blancs en fin de chaine
-            $origtext =~ s/\s+$//;
-            if ($self->{isTip} eq 2)
-            {
-                $self->{curInfo}->{secrets} .= "\n\n" if $self->{curInfo}->{secrets};
-                $self->{curInfo}->{secrets} .= $origtext;
-                $self->{isTip} = 0;
-            }
-            elsif ($self->{isTip} eq 1)
-            {
-                chomp($origtext);
-                if ( ($self->{curInfo}->{secrets}) && ($origtext ne "") )
-                {
-                   $self->{curInfo}->{secrets} .= "\n"
-                }
-                $self->{curInfo}->{secrets} .= $origtext;
-                $self->{isTip} = 0;
-            }
+#            # Enleve les blancs en debut de chaine
+#            $origtext =~ s/^\s+//;
+#            # Enleve les blancs en fin de chaine
+#            $origtext =~ s/\s+$//;
+#            if ($self->{isTip} eq 2)
+#            {
+#                $self->{curInfo}->{secrets} .= "\n\n" if $self->{curInfo}->{secrets};
+#                $self->{curInfo}->{secrets} .= $origtext;
+#                $self->{isTip} = 0;
+#            }
+#            elsif ($self->{isTip} eq 1)
+#            {
+#                chomp($origtext);
+#                if ( ($self->{curInfo}->{secrets}) && ($origtext ne "") )
+#                {
+#                   $self->{curInfo}->{secrets} .= "\n"
+#                }
+#                $self->{curInfo}->{secrets} .= $origtext;
+#                $self->{isTip} = 0;
+#            }
         }
         else
         {
-            if ($self->{inside}->{h1})
+            $origtext =~ s/^\s*//;
+            if ($self->{is} && $origtext)
             {
-                if ($self->{inside}->{a})
+                if ($self->{is} eq 'genre')
                 {
-                    $self->{curInfo}->{name} = $origtext;
-                    $self->{curInfo}->{exclusive} = 1;
+                     $self->{curInfo}->{$self->{is}} .= "$origtext,";
                 }
-                elsif ($self->{inside}->{span})
+                else
                 {
-                    if ($origtext !~ /^Fiche /)
-                    {
-                        $origtext =~ s/^\s*-?\s*//;
-                        $self->{curInfo}->{platform} = $origtext;
-                    }
-                }
-            }
-            elsif ($self->{inside}->{strong})
-            {
-                $self->{is} = 'released' if ($origtext =~ /Sortie :/) || ($origtext =~ /Sortie France :/);
-                $self->{is} = 'genre' if $origtext =~ /Type :/;
-                $self->{is} = 'description' if $origtext =~ /Descriptif :/;
-                $self->{is} = 'editor' if $origtext =~ /Editeur :/;
-                $self->{is} = 'developer' if $origtext =~ /D.*?veloppeur :/;
-                $self->{is} = 'players' if $origtext =~ /Multijoueurs :/;
-                $self->{curInfo}->{exclusive} = 0 if $origtext =~ /Existe aussi sur :/;
-            }
-            elsif ($self->{is})
-            {
-                $origtext =~ s/^\s*//;
-                $origtext =~ s/\n$//;
-                if ($origtext)
-                {
-                    if ($self->{is} eq 'players')
-                    {
-                        $origtext =~ s/-/1/;
-                        $origtext =~ s/non/1/i;
-                        $origtext =~ s/oui/Multijoueurs/i;
-                    }
-                    if ($self->{is} eq 'ratingpress')
-                    {
-                        $origtext =~ m|(\d*)/20|;
-                        $origtext = int($1 / 2);
-                    }                
                     $self->{curInfo}->{$self->{is}} = $origtext;
-                    $self->{is} = '';
+                }
+                $self->{curInfo}->{$self->{is}} =~ s/Non/1/i if $self->{is} eq 'players';
+                $self->{curInfo}->{$self->{is}} = int($self->{curInfo}->{$self->{is}} / 2) if $self->{is} eq 'ratingpress';
+                $self->{is} = '';
+            }
+            else
+            {
+                if ($origtext eq 'Editeur(s) / Développeur(s) : ')
+                {
+                    $self->{is} = 'editor';
+                }
+                elsif ($origtext =~ /^\s*\|\s*$/)
+                {
+                    $self->{is} = 'developer' if ! $self->{curInfo}->{developer};
+                }
+                elsif ($origtext eq 'Sortie France : ')
+                {
+                    $self->{is} = 'released';
+                }
+                elsif ($origtext eq 'Nombre maximum de joueurs : ')
+                {
+                    $self->{is} = 'players';
                 }
             }
         }
@@ -266,6 +317,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
     sub getTipsUrl
     {
+        return undef;
         my $self = shift;
         return $self->{urlTips};
     }
@@ -279,7 +331,8 @@ use GCPlugins::GCgames::GCgamesCommon;
 
         $self->{hasField} = {
             name => 1,
-            platform => 1
+            platform => 1,
+            released => 1
         };
 
         $self->{isTip} = 0;
@@ -293,54 +346,57 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $html) = @_;
         if ($self->{parsingList})
         {
-            $self->{parsingEnded} = 0;
-            $self->{inResults} = 0;
             $self->{isGame} = 0;
+            $self->{isName} = 0;
+            $self->{isReleased} = 0;
+            $self->{isPlatform} = 0;
+            $self->{urls} = {};
+            $html =~ s/<\/?b>//ge;
         }
         elsif ($self->{parsingTips})
         {
-            $html =~ s|<h4 class="lien_base"><a href="(.+)">Les astuces d|$self->RecupTips($1)|ge;
-            $html =~ s|<h4 class="lien_base"><a href="(.+)">La solution d|$self->RecupSolution($1)|ge;
-
-            $html =~ s|<h4 class="lien_base"><a href="(.+)">Toutes les astuces|$self->RecupTips($1)|ge;
-            $html =~ s|<h4 class="lien_base"><a href="(.+)">(.+)la solution compl|$self->RecupSolution($1)|ge;
-            $html =~ s|<p>Si rien ne s'affiche apr(.)s plusieurs secondes d'attente :</p>|<p>"Une video est disponible"</p>|gi;
-
-            $html =~ s|<h5><a href="(.+)">||gi;
-            $html =~ s|<h3 class="titre_bloc"><span>Plus d'infos</span></h3>|<tpfstopsolution>|gi;
-            $html =~ s|<div id="boxes_v">|<tpffintpf>|gi;
-            $html =~ s|<p class="lien_base">|<tpffintpf>|gi;
-            $html =~ s|<div class="player_article">|<tpffintpf>|gi;
-            $html =~ s|</object>|<tpfdebuttpf>|gi;
-            $html =~ s|<p class="title_bar">|<tpffintpf>|gi;
-            $html =~ s|<div class="bloc3" id="astuces_ajout"><h3 class="titre_bloc">|<tpffintpf>|gi;
-            $html =~ s|<br />|<p>|gi;
-            $html =~ s|<kbd>|<p>|gi;
-            $html =~ s|</kbd>||gi;
-            $html =~ s|<b>||gi;
-            $html =~ s|</b>||gi;
-            $html =~ s|<span>||gi;
-            $html =~ s|<img src="../pics/psx/cercle.gif"\s*(alt="CERCLE")?\s*/>|Cercle|gi;
-            $html =~ s|<img src="../pics/psx/croix.gif"\s*(alt="CROIX")?\s*/>|Croix|gi;
-            $html =~ s|<img src="../pics/psx/carre.gif"\s*(alt="CARRE")?\s*/>|Carr.|gi;
-            $html =~ s|<img src="../pics/psx/triangle.gif"\s*(alt="TRIANGLE")?\s*/>|Triangle|gi;
-            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/cercle.gif"\s*(alt="CERCLE")?\s*/>|Cercle|gi;
-            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/croix.gif"\s*(alt="CROIX")?\s*/>|Croix|gi;
-            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/carre.gif"\s*(alt="CARRE")?\s*/>|Carr.|gi;
-            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/triangle.gif"\s*(alt="TRIANGLE")?\s*/>|Triangle|gi;
-            $html =~ s|\x{92}|'|gi;
-            $html =~ s|&#146;|'|gi;
-            $html =~ s|&#149;|*|gi;
-            $html =~ s|&#156;|oe|gi;
-            $html =~ s|&#133;|...|gi;
-            $html =~ s|\x{85}|...|gi;
-            $html =~ s|\x{8C}|OE|gi;
-            $html =~ s|\x{9C}|oe|gi;
+#            $html =~ s|<h4 class="lien_base"><a href="(.+)">Les astuces d|$self->RecupTips($1)|ge;
+#            $html =~ s|<h4 class="lien_base"><a href="(.+)">La solution d|$self->RecupSolution($1)|ge;
+#
+#            $html =~ s|<h4 class="lien_base"><a href="(.+)">Toutes les astuces|$self->RecupTips($1)|ge;
+#            $html =~ s|<h4 class="lien_base"><a href="(.+)">(.+)la solution compl|$self->RecupSolution($1)|ge;
+#            $html =~ s|<p>Si rien ne s'affiche apr(.)s plusieurs secondes d'attente :</p>|<p>"Une video est disponible"</p>|gi;
+#
+#            $html =~ s|<h5><a href="(.+)">||gi;
+#            $html =~ s|<h3 class="titre_bloc"><span>Plus d'infos</span></h3>|<tpfstopsolution>|gi;
+#            $html =~ s|<div id="boxes_v">|<tpffintpf>|gi;
+#            $html =~ s|<p class="lien_base">|<tpffintpf>|gi;
+#            $html =~ s|<div class="player_article">|<tpffintpf>|gi;
+#            $html =~ s|</object>|<tpfdebuttpf>|gi;
+#            $html =~ s|<p class="title_bar">|<tpffintpf>|gi;
+#            $html =~ s|<div class="bloc3" id="astuces_ajout"><h3 class="titre_bloc">|<tpffintpf>|gi;
+#            $html =~ s|<br />|<p>|gi;
+#            $html =~ s|<kbd>|<p>|gi;
+#            $html =~ s|</kbd>||gi;
+#            $html =~ s|<b>||gi;
+#            $html =~ s|</b>||gi;
+#            $html =~ s|<span>||gi;
+#            $html =~ s|<img src="../pics/psx/cercle.gif"\s*(alt="CERCLE")?\s*/>|Cercle|gi;
+#            $html =~ s|<img src="../pics/psx/croix.gif"\s*(alt="CROIX")?\s*/>|Croix|gi;
+#            $html =~ s|<img src="../pics/psx/carre.gif"\s*(alt="CARRE")?\s*/>|Carr.|gi;
+#            $html =~ s|<img src="../pics/psx/triangle.gif"\s*(alt="TRIANGLE")?\s*/>|Triangle|gi;
+#            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/cercle.gif"\s*(alt="CERCLE")?\s*/>|Cercle|gi;
+#            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/croix.gif"\s*(alt="CROIX")?\s*/>|Croix|gi;
+#            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/carre.gif"\s*(alt="CARRE")?\s*/>|Carr.|gi;
+#            $html =~ s|<img src="http://image.jeuxvideo.com/pics/btajv/psx/triangle.gif"\s*(alt="TRIANGLE")?\s*/>|Triangle|gi;
+#            $html =~ s|\x{92}|'|gi;
+#            $html =~ s|&#146;|'|gi;
+#            $html =~ s|&#149;|*|gi;
+#            $html =~ s|&#156;|oe|gi;
+#            $html =~ s|&#133;|...|gi;
+#            $html =~ s|\x{85}|...|gi;
+#            $html =~ s|\x{8C}|OE|gi;
+#            $html =~ s|\x{9C}|oe|gi;
         }
         else
         {
             $self->{is} = '';
-            $self->{inScreenshots} = 0;
+            $self->{curInfo}->{exclusive} = 1;
         }
         return $html;
     }
@@ -411,13 +467,13 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $word) = @_;
         $word =~ s/\+/ /g;
-        return 'http://www.jeuxvideo.com/recherche/jeux/'.$word.'.htm';
+        return 'http://www.jeuxvideo.com/recherche.php?q='.$word.'&m=9';
     }
     
     sub getItemUrl
     {
         my ($self, $url) = @_;
-		
+
         return $url if $url;
         return 'http://www.jeuxvideo.com/';
     }
@@ -437,12 +493,6 @@ use GCPlugins::GCgames::GCgamesCommon;
         return 'FR';
     }
 
-    sub getCharset
-    {
-        my $self = shift;
-    
-        return "ISO-8859-1";
-    }
     sub isPreferred
     {
         return 1;
