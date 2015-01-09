@@ -2,7 +2,7 @@ package GCPlugins::GCgames::GCMobyGames;
 
 ###################################################
 #
-#  Copyright 2005-2014 Christian Jodar
+#  Copyright 2005-2015 Christian Jodar
 #
 #  This file is part of GCstar.
 #
@@ -165,7 +165,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         else
         {
 
-            if ( ($tagname eq 'div') && ($attr->{id} eq 'gameTitle') )
+            if ( ($tagname eq 'h1') && ($attr->{class} eq 'niceHeaderTitle') )
             {
                     $self->{isName} = 1;
             }
