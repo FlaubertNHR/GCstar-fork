@@ -36,7 +36,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $src) = @_;
         my $n = '0A12B34C56D78E9F';
-        my $res = 'http://www.jeuxvideo.com/';
+        my $res = 'http://www.jeuxvideo.com';
         my $s = reverse $src;
         my ($c, $l);
         while (length $s)
@@ -52,13 +52,13 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub loadMultipleResults
     {
         my ($self, $url) = @_;
-        my $page = $self->loadPage($url);
-        $page =~ /<div\s+class="bloc-onglet-machine">(.*?)<\/div>/s;
+        my $page = $self->loadPage($url);        $page =~ /<div\s+class="bloc-version-dispo">(.*?)<\/div>/s;
         my $tabs = $1;
         $page =~ /<strong>Sortie\s+France\s+:\s+<\/strong>(.*)/i;
         my $released = $1;
-        $page =~ /<meta property="og:title" content="(.*?)">/;
-        my $name = $1;
+        $page =~ /<h1\s+class="highlight">(.*?)<\/h1>/i;
+		my $name = $1;
+		$name =~ s/&#039;/'/g;
         my @lines = split /\n/, $tabs;
         foreach my $line (@lines)
         {
@@ -67,7 +67,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 my $url = $1;
                 my $platform = $2;
                 $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://www.jeuxvideo.com'.$url;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://www.jeuxvideo.com/'.$url;
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $name;
                 $self->{itemsList}[$self->{itemIdx}]->{platform} = $platform;
                 $self->{itemsList}[$self->{itemIdx}]->{released} = $released;
@@ -92,6 +92,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                         {
                             #If it ends with a /, it means it's a multi-platform game, and the link points to a common page
                             $self->loadMultipleResults($url);
+							$self->{urls}->{$url} = 1;
                         }
                         else
                         {
