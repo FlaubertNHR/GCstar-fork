@@ -240,9 +240,7 @@ use GCExport::GCExportBase;
     sub wantsFieldsSelection
     {
         my $self = shift;
-        return $self->{wantsFieldsSelection};
-        #return 0;
-        #return $self->{genericAdded} || $self->{genericModels};
+        return 1;
     }
     
     sub wantsImagesSelection
