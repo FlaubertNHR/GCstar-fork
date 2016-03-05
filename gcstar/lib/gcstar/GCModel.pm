@@ -1176,18 +1176,15 @@ our $linkNameSeparator = '##';
     sub getGroups
     {
         my $self = shift;
-        
-        if (!$self->{groupsHash})
+
+        $self->{groupsHash} = {};
+        foreach (@{$self->{groups}})
         {
-            $self->{groupsHash} = {};
-            foreach (@{$self->{groups}})
-            {
-                $self->{groupsHash}->{$_->{id}} = {
-                                                      id => $_->{id},
-                                                      label => $_->{label},
-                                                      displayed => $self->getDisplayedText($_->{label})
-                                                  };
-            }
+            $self->{groupsHash}->{$_->{id}} = {
+                                                  id => $_->{id},
+                                                  label => $_->{label},
+                                                  displayed => $self->getDisplayedText($_->{label})
+                                              };
         }
         return $self->{groupsHash};
     }

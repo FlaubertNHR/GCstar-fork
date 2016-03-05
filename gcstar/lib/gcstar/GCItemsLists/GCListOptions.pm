@@ -390,13 +390,14 @@ use Gtk2;
         
         $self->{groupByOption}->setModel($self->{parent}->{model});
         $self->{secondarySortOption}->setModel($self->{parent}->{model});
-
+        
         $self->{imgSizeOption}->setValue($self->{optionsManager}->detailImgSize);
         $self->{groupByOption}->setValue($self->{optionsManager}->groupBy);
         $self->{secondarySortOption}->setValue($self->{optionsManager}->secondarySort);
         $self->{groupedFirst}->setValue($self->{optionsManager}->groupedFirst);
         $self->{addCount}->setValue($self->{optionsManager}->addCount);
         
+        $self->{fieldsSelection}->setModel($self->{parent}->{model});
         my @tmpFieldsArray = split m/\|/, $self->{optionsManager}->details;
         $self->{fieldsSelection}->setListFromIds(\@tmpFieldsArray);
 
