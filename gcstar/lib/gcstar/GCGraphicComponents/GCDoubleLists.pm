@@ -23,7 +23,7 @@ package GCDoubleLists;
 ###################################################
 use utf8;
 use Gtk2;
-
+use strict;
 use GCUtils;
     
 {

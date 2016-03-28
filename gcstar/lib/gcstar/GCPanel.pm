@@ -24,7 +24,7 @@ package GCPanel;
 use utf8;
 use Gtk2;
 use GCBorrowings;
-use GCGraphicComponents::GCBaseWidgets;
+use GCGraphicComponents::GCWidgets;
 
 use strict;
 
@@ -1413,6 +1413,10 @@ use strict;
                 }
             }
             $widget = new GCMultipleList($self, $number, \@labels, $withHistory, $readonly,0,$typesRef);
+        }
+        elsif ($info->{type} eq 'images')
+        {
+            $widget = new GCImageListWidget($self->{parent},0,$info->{default});
         }
 		elsif ($info->{type} eq 'checked text')
 		{

@@ -384,7 +384,7 @@ use Gtk2;
 {
     package GCSearchDialog;
     
-    use GCGraphicComponents::GCBaseWidgets;
+    use GCGraphicComponents::GCWidgets;
     
     use base 'GCModalDialog';
     
@@ -576,7 +576,7 @@ use Gtk2;
                     $self->{layoutTable}->attach($label, 0, 1, $row, $row + 1, 'fill', 'fill', 2 * $GCUtils::margin, 0);
 
                     ($self->{$field}, $withComparisonLabel) = 
-                        GCBaseWidgets::createWidget($self, $fieldsInfo->{$field},
+                        GCWidgets::createWidget($self, $fieldsInfo->{$field},
                                                           $filter->{comparison});
                     $self->{$field}->signal_connect('activate' => sub {$self->response('ok')} )
                         if $self->{$field}->isa('GCShortText');
@@ -606,7 +606,7 @@ use Gtk2;
 {
     package GCAdvancedSearchDialog;
     
-    use GCGraphicComponents::GCBaseWidgets;
+    use GCGraphicComponents::GCWidgets;
     
     use base 'GCSearchDialog';
     
@@ -969,7 +969,7 @@ use Gtk2;
 {
     package GCUserFiltersDialog;
     
-    use GCGraphicComponents::GCBaseWidgets;
+    use GCGraphicComponents::GCWidgets;
     use Storable;
     use base 'GCModalDialog';
 

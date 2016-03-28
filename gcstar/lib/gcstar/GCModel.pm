@@ -1996,7 +1996,7 @@ use Gtk2;
 
     use base 'GCModalDialog';
 
-    use GCGraphicComponents::GCBaseWidgets;
+    use GCGraphicComponents::GCWidgets;
 
     sub setPersonalMode
     {

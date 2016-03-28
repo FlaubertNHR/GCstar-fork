@@ -1083,7 +1083,7 @@ $hasAboutDialog = 0 if $@;
 
 {
     package GCFileChooserDialog;
-    use GCGraphicComponents::GCBaseWidgets;
+    use GCGraphicComponents::GCWidgets;
     use File::Basename;
     use File::Spec;
     use Cwd 'realpath';
@@ -1362,7 +1362,7 @@ $hasAboutDialog = 0 if $@;
 {
     package GCItemWindow;
     use base 'GCModalDialog';
-    use GCGraphicComponents::GCBaseWidgets;
+    use GCGraphicComponents::GCWidgets;
 
     sub show
     {

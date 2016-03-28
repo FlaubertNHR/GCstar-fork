@@ -40,7 +40,7 @@ use Gtk2;
     use GCDialogs;
     use GCPlugins;
     use GCModel;
-    use GCGraphicComponents::GCBaseWidgets;
+    use GCGraphicComponents::GCWidgets;
     use GCMenu;
     use GCPanel;
     use GCUtils 'glob';

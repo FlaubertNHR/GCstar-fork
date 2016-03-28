@@ -25,6 +25,8 @@ package GCOptions;
 use strict;
 use Gtk2;
 
+use GCGraphicComponents::GCWidgets;
+
 our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
 {
@@ -1253,7 +1255,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{splash}->set_active(1) if (! $options->exists('splash'));
         $self->{spellCheck} = 0;
         my $restoreAccelOffset = 0;
-        if ($GCBaseWidgets::hasSpellChecker)
+        if ($GCWidgets::hasSpellChecker)
         {
             $self->{spellCheck} = new Gtk2::CheckButton($parent->{lang}->{OptionsSpellCheck});
             $self->{spellCheck}->set_active($options->spellCheck);
