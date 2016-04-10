@@ -1605,7 +1605,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         foreach (@{$self->{fields}})
         {
             my $isShown = 0;
-            $isShown = 1 if $self->{$_}->get_active;
+            $isShown = 1 if $self->{$_} && $self->{$_}->get_active;
             $self->{show}->{$_} = $isShown;
             $hidden .= $_.'|' if !$isShown;
         }
