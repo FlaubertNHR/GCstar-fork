@@ -413,7 +413,6 @@ use Gtk2;
                 # Prepare the plugin with required information
                 $plugin->setProxy($self->{options}->proxy);
                 $plugin->setCookieJar($self->{options}->cookieJar);
-
                 # Title to search
                 $plugin->{title} = $query;
                 $plugin->{pass} = $pass;
@@ -1199,7 +1198,7 @@ use Gtk2;
             my @picFields = ();
             for my $field (@{$self->{model}->{fieldsNames}})
             {
-                if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
+                if (($self->{model}->{fieldsInfo}->{$field}->{type} eq 'image') || ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'images'))
                 {
                     push @picFields, $field;
                     next;
@@ -1214,7 +1213,7 @@ use Gtk2;
                 if ($info->{$pic} && ($info->{$pic} ne $ignore))
                 {
                     $self->checkPictureToBeRemoved($self->{panel}->$pic);
-                    ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic}, $title)
+                    $info->{$pic} = $self->downloadPicture($info->{$pic}, $title)
                         if !$defaultValues;
                     
                     # Only set the picture if one was returned. Otherwise the download was rejected, so stick with
@@ -1241,7 +1240,7 @@ use Gtk2;
             my @picFields = ();
             foreach my $field(@{$self->{model}->{fieldsNames}})
             {
-                if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
+                if (($self->{model}->{fieldsInfo}->{$field}->{type} eq 'image') || ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'images'))
                 {
                     push @picFields, $field;
                     next;
@@ -1265,7 +1264,7 @@ use Gtk2;
                 if ($info->{$pic} && ($info->{$pic} ne $ignore))
                 {
                     $self->checkPictureToBeRemoved($self->{panel}->$pic);
-                    ($info->{$pic}, my $picture) = $self->downloadPicture($info->{$pic}, $title);
+                    $info->{$pic} = $self->downloadPicture($info->{$pic}, $title);
                     
                     # Only set the picture if one was returned. Otherwise the download was rejected, so stick with
                     # the existing picture
@@ -1290,35 +1289,57 @@ use Gtk2;
     sub downloadPicture
     {
         my ($self, $pictureUrl, $title) = @_;
-    
+
         $title ||= $self->{panel}->getValue($self->{model}->{commonFields}->{title});
-
-        my ($name,$path,$suffix) = fileparse($pictureUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
-        $suffix ||= $self->{defaultPictureSuffix};
-        my $picture = $self->getUniqueImageFileName($suffix, $title);
-
-        if ($pictureUrl =~ m|^http://|)
+        my $pictures;
+        if (ref($pictureUrl) eq 'ARRAY')
         {
-            $self->setWaitCursor($self->{lang}->{StatusGetImage});
-            GCUtils::downloadFile($pictureUrl, $picture, $self);
-            $self->restoreCursor;
-            
-             # Check for file size of returned file. If it's less than 1000, we'll reject it, since it's
-             # most likely a corrupt file
-            my $filesize = -s $picture;
-            if ($filesize < 1000)
-            {
-                unlink $picture;
-                $picture = "";
-            }
+            $pictures = $pictureUrl;
         }
         else
         {
-            copy $pictureUrl, $picture;
+            $pictures = [[$pictureUrl]];
         }
-        $self->{items}->markToBeAdded($picture)
-            if ($picture);
-        return ($self->transformPicturePath($picture), $picture);
+        my @result;
+        for my $picInfo(@$pictures)
+        {
+            my $picUrl = $picInfo->[0];
+            my ($name,$path,$suffix) = fileparse($picUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
+            $suffix ||= $self->{defaultPictureSuffix};
+            my $picture = $self->getUniqueImageFileName($suffix, $title);
+    
+            if ($picUrl =~ m|^http://|)
+            {
+                $self->setWaitCursor($self->{lang}->{StatusGetImage});
+                GCUtils::downloadFile($picUrl, $picture, $self);
+                $self->restoreCursor;
+                
+                 # Check for file size of returned file. If it's less than 1000, we'll reject it, since it's
+                 # most likely a corrupt file
+                my $filesize = -s $picture;
+                if ($filesize < 1000)
+                {
+                    unlink $picture;
+                    $picture = "";
+                }
+            }
+            else
+            {
+                copy $picUrl, $picture;
+            }
+            $self->{items}->markToBeAdded($picture)
+                if ($picture);
+            push @result, [$self->transformPicturePath($picture)];
+        }
+        if (ref($pictureUrl) eq 'ARRAY')
+        {
+            return \@result;
+        }
+        else
+        {
+            return $result[0]->[0];
+        }
+        #return $self->transformPicturePath($picture);
     }
 
     sub transformPicturePath

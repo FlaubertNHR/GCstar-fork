@@ -1416,7 +1416,7 @@ use strict;
         }
         elsif ($info->{type} eq 'images')
         {
-            $widget = new GCImageListWidget($self->{parent},0,$info->{default});
+            $widget = new GCImageListWidget($self->{parent},0,$info);
         }
 		elsif ($info->{type} eq 'checked text')
 		{

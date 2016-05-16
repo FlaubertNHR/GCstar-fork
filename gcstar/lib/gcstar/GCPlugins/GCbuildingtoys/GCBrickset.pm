@@ -1,0 +1,213 @@
+package GCPlugins::GCbuildingtoys::GCBrickset;
+
+###################################################
+#
+#  Copyright 2005-2016 Tian
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+#
+###################################################
+
+use strict;
+use utf8;
+
+use XML::Simple;
+use GCPlugins::GCPluginsBase;
+
+{
+    package GCPlugins::GCbuildingtoys::GCPluginBrickset;
+
+    use base qw(GCPluginParser);
+    
+    my %fieldMapping = (
+        setid => 'internalId',
+        brickseturl => 'web',
+        number => 'reference',
+        name => 'name',
+        year => 'released',
+        theme => 'theme',
+        pieces => 'nbpieces',
+        imageurl => 'mainpic',
+        minifigs => 'nbfigs',
+        description => 'description',
+    );
+
+#Cookie:
+#setsListFormat=CSV; setsPageLength=200; setsSortOrder=YearFromDesc;
+
+
+    sub start
+    {
+        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
+        $self->{inside}->{$tagname}++;
+        if ($tagname eq 'sets')
+        {
+            $self->{itemIdx}++ if $self->{parsingList};
+         }
+        else
+        {
+            $self->{currentAttr} = $fieldMapping{$tagname};
+        }
+    }
+
+    sub end
+    {
+        my ($self, $tagname) = @_;
+		
+        $self->{inside}->{$tagname}--;
+        $self->{currentAttr} = '';
+    }
+
+    sub text
+    {
+        my ($self, $origtext) = @_;
+
+        if ($self->{parsingList})
+        {
+            #return if $self->{currentAttr} eq 'web';
+            $self->{itemsList}[$self->{itemIdx}]->{$self->{currentAttr}} = $origtext
+                if $self->{currentAttr};
+            if ($self->{currentAttr} eq 'internalId')
+            {
+                $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://brickset.com/api/v2.asmx/getSet?apiKey=UthW-nzee-P8f6&userHash=&setID='.$origtext;
+            }
+        }
+        else
+        {
+            $self->{curInfo}->{$self->{currentAttr}} = $origtext
+                if $self->{currentAttr};
+            if ($self->{currentAttr} eq 'web')
+            {
+                #Store the lego ID in a fake parameter to retrieve it later to display the webpage
+                $self->{curInfo}->{web} = $origtext.'?internalID='.$self->{curInfo}->{internalId};
+            }
+        }
+    } 
+
+    sub getAdditionalImages
+    {
+        my $self = shift;
+        my $url = 'http://brickset.com/api/v2.asmx/getAdditionalImages?apiKey=UthW-nzee-P8f6&setID='.$self->{curInfo}->{internalId};
+        $self->{parsingTips} = 1;
+        my $xml = $self->loadPage($url, 0, 1);
+        my $xs = XML::Simple->new;
+        my $addImages = $xs->XMLin($xml,
+                                   SuppressEmpty => '',
+                                   ForceArray => 1);
+        for my $img(@{$addImages->{additionalImages}})
+        {
+            push @{$self->{curInfo}->{images}}, $img->{imageURL};
+        }
+    }
+
+    sub getSearchFieldsArray
+    {
+        return ['reference', 'name'];
+    }
+
+    sub new
+    {
+        my $proto = shift;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new();
+        bless ($self, $class);
+
+        $self->{hasField} = {
+            reference => 1,
+            name => 1,
+            mainpic => 1,
+            nbpieces => 1,
+            theme => 1,
+            released => 1
+        };
+
+        return $self;
+    }
+
+    sub preProcess
+    {
+        my ($self, $html) = @_;
+        if ($self->{parsingList})
+        {
+        }
+        else
+        {
+            $self->{curInfo}->{brand} = 'LEGO';
+        }
+        return $html;
+    }
+        
+    sub getItemInfo
+    {
+        my $self = shift;
+
+        $self->SUPER::getItemInfo;
+        $self->getAdditionalImages;
+        
+        return $self->{curInfo};
+    }
+
+    sub getSearchUrl
+    {
+        my ($self, $word) = @_;
+        $word =~ s/\+/ /g;
+        return 'http://brickset.com/api/v2.asmx/getSets?apiKey=UthW-nzee-P8f6&userHash=&theme=&subtheme=&year=&owned=&wanted=&orderby=YearFromDESC&pageSize=200&pageNumber=&userName=&setNumber=&query='.$word;
+        #return 'http://brickset.com/sets?query='.$word;
+    }
+    
+    sub getItemUrl
+    {
+        my ($self, $url) = @_;
+
+        if ($url)
+        {
+            if ($url =~ /internalID=(\d*)/)
+            {
+                return 'http://brickset.com/api/v2.asmx/getSet?apiKey=UthW-nzee-P8f6&userHash=&setID='.$1;
+            }
+        }
+        else
+        {
+            return 'http://brickset.com/';
+        }
+
+        return $url if $url;
+        return 'http://brickset.com/';
+    }
+
+    sub getName
+    {
+        return 'Brickset';
+    }
+    
+    sub getAuthor
+    {
+        return 'Tian';
+    }
+    
+    sub getLang
+    {
+        return 'EN';
+    }
+
+    sub isPreferred
+    {
+        return 1;
+    }
+}
+
+1;

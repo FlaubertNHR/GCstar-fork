@@ -860,14 +860,15 @@ BEGIN {
     
     sub new
     {
-        my ($proto, $parent, $readonly, $default) = @_;
+        my ($proto, $parent, $readonly, $info) = @_;
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new;
 
         $self->{parent} = $parent;
         $self->{readonly} = $readonly;
-        $self->{itemsPerRow} = 2;
+        $self->{itemsPerRow} = $info->{itemsPerRow};
+        $self->{pictureHeight} = $info->{pictureHeight};
         $self->{nbLines} = 0;
         
 		my $hboxActions = new Gtk2::HBox(0,0);
@@ -939,7 +940,7 @@ BEGIN {
                                   300);
         my $isCover = 0;
         my $widget = new GCImageButton($self->{parent}, $img, $isCover, $self->{default});
-        $widget->setHeight(150);
+        $widget->setHeight($self->{pictureHeight});
         $widget->activateStateTracking;
         $widget->setWatcher($self);
 

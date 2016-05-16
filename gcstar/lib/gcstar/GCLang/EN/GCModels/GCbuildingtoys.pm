@@ -61,6 +61,9 @@
 
         Pictures => 'Pictures',
             Images => 'Images',
+            
+        Minifigures => 'Minifigures',
+            MinifiguresPics => 'Pictures of minifigures',
       );
 }
 
