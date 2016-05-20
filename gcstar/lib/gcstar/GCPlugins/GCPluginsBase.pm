@@ -122,7 +122,6 @@ use utf8;
     sub loadPage
     {
         my ($self, $url, $post, $noSave) = @_;
-        print "LOADING $url\n";
         my $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE};
         my $debugFile;
         $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)

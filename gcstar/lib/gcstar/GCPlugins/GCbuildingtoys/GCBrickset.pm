@@ -146,6 +146,13 @@ use GCPlugins::GCPluginsBase;
         }
         else
         {
+            $html =~ s|&lt;li&gt;|- |gm;
+            $html =~ s|&lt;p&gt;||gm;
+            $html =~ s|&lt;/p&gt;|\n|gm;
+            $html =~ s|&lt;ul&gt;||gm;
+            $html =~ s|&lt;/ul&gt;|\n|gm;
+            $html =~ s|&lt;/li&gt;|\n|gm;
+            $html =~ s|\t*||gm;
             $self->{curInfo}->{brand} = 'LEGO';
         }
         return $html;

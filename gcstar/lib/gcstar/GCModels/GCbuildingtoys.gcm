@@ -199,7 +199,13 @@ name="GCbuildingtoys">
 				itemsPerRow="6"
 				pictureHeight="150"
 				imported="true"/>
-			
+		<field value="instructions"
+				type="file"
+				format="ebook"
+				label="Instructions"
+				init=""
+				group="details"
+				imported="false"/>
 	</fields>
 
 	
@@ -249,18 +255,27 @@ name="GCbuildingtoys">
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="7" cols="5">
+					<item type="table" rows="7" cols="3">
 						<item type="line" row="0" col="0" colspan="3">
 						    <item type="value" for="case" />
 						    <item type="value" for="manual" />
 						    <item type="value" for="open" />
 					    </item>
 						<item type="label" for="rating" row="1" col="0"/>
-						<item type="value" for="rating" row="1" col="1"/>
+						<item type="value" for="rating" row="1" col="1" colspan="2"/>
 						<item type="label" for="added" row="2" col="0"/>
 						<item type="value" for="added" row="2" col="1" colspan="2"/>			
-						<item type="label" for="location" row="4" col="0"/>
-						<item type="value" for="location" row="4" col="1"/>
+						<item type="label" for="location" row="3" col="0"/>
+						<item type="value" for="location" row="3" col="1" colspan="2"/>
+						<item type="label" for="instructions" row="4" col="0"/>
+						<item type="line" row="4" col="1" colspan="2">						
+    						<item type="value" for="instructions" nomargin="true" expand="true"/>						
+    					    <item type="launcher" for="instructions" nomargin="true"/>
+					    </item>
+					</item>
+					<item type="table" rows="2" cols="2" expand="true">
+						<item type="label" for="comments" row="1" col="0" colspan="2"/>
+						<item type="value" for="comments" row="2" col="0" colspan="2" expand="true"/>
 					</item>
 				</item>
 				<item type="tab" value="minifigures" title="Minifigures">
