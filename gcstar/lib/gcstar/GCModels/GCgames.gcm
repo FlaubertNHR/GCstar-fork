@@ -59,7 +59,6 @@ name="GCgames">
 		<group id="info" label="General"/>
 		<group id="details" label="Details"/>
 		<group id="tips" label="Tips"/>
-		<group id="extras" label="Extras"/>
 	</groups>
 
 	<random>
@@ -290,15 +289,6 @@ name="GCgames">
 				init=""
 				group="details"
 				imported="true"/>
-
-		<field value="screens"
-				type="images"
-				label="Screens"
-				init=""
-				group="extras"
-				imported="false"/>
-			
-			
 	</fields>
 
 	
@@ -424,9 +414,6 @@ name="GCgames">
 						<item type="value" for="favourite" />
 					</item>
 					<item expand="true" for="tags" type="value" />
-				</item>
-				<item type="tab" value="extras" title="Extras">
-					<item expand="true" type="value" for="screens"/>
 				</item>
 			</item>
 			<item type="line" homogeneous="true">
