@@ -31,36 +31,41 @@
 
     our %lang = (
     
-        CollectionDescription => 'Building toys collection',
-        Items => {0 => 'Sets',
-                  1 => 'Set',
-                  X => 'Sets',
-                  lowercase1 => 'set',
-                  lowercaseX => 'sets'
+        CollectionDescription => 'Collection de jouets de constructions',
+        Items => {0 => 'Ensemble',
+                  1 => 'Ensemble',
+                  X => 'Ensembles',
+                  lowercase1 => 'ensemble',
+                  lowercaseX => 'ensemble'
                   },
-        NewItem => 'New set',
+        NewItem => 'Nouvel ensemble',
     
-        SetDescription => 'Set description',
-            Id => 'Id',
-            Reference => 'Reference',
-            Name => 'Name',
-            MainPic => 'Main picture',
-            Brand => 'Brand',
-            Theme => 'Theme',
-            Released => 'Release Date',            
-            NumberPieces => 'Number of pieces',
-            NumberMiniFigs => 'Number of minifigures',
+        SetDescription => 'Description',
+            Id => 'Identifiant',
+            Reference => 'Référence',
+            Name => 'Nom',
+            MainPic => 'Image principale',
+            Brand => 'Marque',
+            Theme => 'Thème',
+            Released => 'Date de sortie',            
+            NumberPieces => 'Nombre de pièces',
+            NumberMiniFigs => 'Nombre de figurines',
             Description => 'Description',
-            Url => 'Web page',
+            Url => 'Page web',
 
-        Details => 'Details',
-            Case => 'Case',
-            Manual => 'Instructions manual',
-            Open => 'Open',
-            Comments => 'Comments',
+        Details => 'Détails',
+            Case => 'Boîte',
+            Manual => 'Notice',
+            Sealed => 'Scellée',
+            Comments => 'Commentaires',
+            PaidPrice => 'Prix',
+            EstimatedPrice => 'Estimation',
 
-        Pictures => 'Pictures',
+        Pictures => 'Images',
             Images => 'Images',
+            
+        Minifigures => 'Figurines',
+            MinifiguresPics => 'Images des figurines',
       );
 }
 

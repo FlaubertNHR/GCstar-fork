@@ -54,10 +54,12 @@
             Url => 'Web page',
 
         Details => 'Details',
-            Case => 'Case',
+            Box => 'Box',
+            Sealed => 'Sealed',
             Manual => 'Instructions manual',
-            Open => 'Open',
             Comments => 'Comments',
+            PaidPrice => 'Price paid',
+            EstimatedPrice => 'Current estimate',
 
         Pictures => 'Pictures',
             Images => 'Images',
