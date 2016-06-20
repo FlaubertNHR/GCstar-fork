@@ -1,8 +1,8 @@
-ï»¿package GCPlugins::GCboardgames::GCtrictrac;
+package GCPlugins::GCboardgames::GCtrictrac;
 
 ###################################################
 #
-#  Copyright 2005-2010 Christian Jodar
+#  Copyright 2005-2016 Christian Jodar
 #
 #  This file is part of GCstar.
 #
@@ -57,30 +57,24 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                 $self->{itemsList}[0]->{url} = $self->{loadedUrl};
             }
 
-            # Quite easy to parse the search results page since all the information we need (url, title, year) is contained within the <a>
-            # tag for the image of each search result
-
-            # TODO - check how search results look when they do not have an image??
-
-            # Check if tag is an <a>, the url referenced is valid (not "#"), and the onmouseover text looks right
-            if (($tagname eq "a") && ($attr->{href} ne "#") && ($attr->{onmouseover} =~ /^(return overlib)/))
+            if (($tagname eq "div") && ($attr->{class} eq "title"))
             {
-
+                $self->{isBoardgame} = 1;
+            }
+            elsif (($tagname eq "a") && ($self->{isBoardgame} eq 1))
+            {
                 # Add to search results
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} =  $attr->{href};
-
-                my $mouseoverText = $attr->{onmouseover};
-
-                # Parse some regular expressions to find the name and release date
-                if ($mouseoverText =~ /<b>(.+)<\/b>/)
-                {
-                   $self->{itemsList}[$self->{itemIdx}]->{name} = $1;
-                }
-                if ($mouseoverText =~ /<\/b> \((\d+)\)/)
-                {
-                   $self->{itemsList}[$self->{itemIdx}]->{released} = $1;
-                }
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $attr->{title};
+            }
+            elsif (($tagname eq "span") && ($attr->{class} eq "released") && ($self->{isBoardgame} eq 1))
+            {
+                $self->{isDate} = 1;
+            }
+            elsif (($tagname eq "div") && ($self->{isBoardgame} eq 1))
+            {
+                $self->{isBoardgame} = 0;
             }
         }
         else
@@ -88,94 +82,107 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             # Parse the items page here. Basically we do this by seaching for tags which match certain criteria, then preparing to grab
             # the text inside these tags
 
-            if (($tagname eq "font") && ($attr->{style} =~ /FONT-SIZE: 20px/))
+            if (($tagname eq "img") && ($attr->{id} eq "img-game"))
             {
-                $self->{insideName} = 1;
+                $self->{curInfo}->{name} = $attr->{alt};
+                $self->{curInfo}->{boxpic} = $attr->{src};
             }
-            elsif (($tagname eq "font") && ($attr->{style} =~ /FONT-SIZE: 12px/))
+            elsif (($tagname eq "a") && ($attr->{class} eq "prop-link"))
             {
-                if ($self->{nextIsPlayers})
-                {
-                    $self->{insidePlayers} = 1;
-                    $self->{nextIsPlayers} = 0;
-                }
-                if ($self->{nextIsAges})
-                {
-                    $self->{insideAges} = 1;
-                    $self->{nextIsAges} = 0;
-                }
-                if ($self->{nextIsPlayingTime})
-                {
-                    $self->{insidePlayingTime} = 1;
-                    $self->{nextIsPlayingTime} = 0;
-                }
-                
+                $self->{curInfo}->{released} = $attr->{title};
+                $self->{curInfo}->{released} =~ s/([^0-9])//g;
             }
-            elsif (($tagname eq "td") && ($attr->{height} eq "250") && ($attr->{width} eq "250")) 
+            elsif (($tagname eq "p") && ($attr->{class} eq "sentences"))
             {
-                $self->{insideImage} = 1;
-            } 
-            elsif ($tagname eq "img")
-            {
-                if ($self->{insideImage})
-                {
-                    $self->{curInfo}->{boxpic} = "http://trictrac.net".$attr->{src} if ! $self->{curInfo}->{boxpic};
-                    $self->{insideImage} = 0;
-                }
+                $self->{isInfo} = 1;
             }
-            elsif ($tagname eq "a")
+            elsif ($tagname eq "h6")
             {
-                if ($self->{nextIsYear})
-                {
-                    $self->{insideYear} = 1;
-                    $self->{nextIsYear} = 0;
-                }
-                if ($self->{insideDesignerRow})
-                {
-                    $self->{insideDesigner} = 1;
-                }
-                if ($self->{insideIllustratorRow})
-                {
-                    $self->{insideIllustrator} = 1;
-                }
-                if ($self->{nextIsPublishers})
-                {
-                    $self->{insidePublishers} = 1;
-                    $self->{nextIsPublishers} = 0;
-                }
-                if ($self->{insideMechanicRow})
-                {
-                    $self->{insideMechanic} = 1;
-                }
-                if ($self->{insideCategoryRow})
-                {
-                    $self->{insideCategory} = 1;
-                }
-                
+                $self->{isInfo2} = 1;
             }
-            elsif ($tagname eq "b")
+            elsif (($tagname eq "a") && ($self->{insideDesigner} eq "1"))
             {
-                if ($self->{insideExpansionList})
-                {
-                    $self->{insideExpansion} = 1;
-                }
+                # Append text (and trailing ,) to existing designer field
+                $self->{curInfo}->{designedby} .= $attr->{title} .", ";
             }
-            elsif (($tagname eq "p") && ( $attr->{style} =~ /TEXT-ALIGN: justify/))
+            elsif (($tagname eq "a") && ($self->{insideIllustrator} eq "1"))
+            {
+                # Append text (and trailing ,) to existing designer field
+                $self->{curInfo}->{illustratedby} .= $attr->{title} .", ";
+            }
+            elsif (($tagname eq "a") && ($self->{insidePublishers} eq "1"))
+            {
+                # Append text (and trailing ,) to existing designer field
+                $self->{curInfo}->{publishedby} .= $attr->{title} .", ";
+            }
+            elsif (($tagname eq "div") && ($self->{insidePlayers} eq 1))
+            {
+                $self->{insidePlayers} = 2;
+            }
+            elsif (($tagname eq "div") && ($self->{insideAges} eq 1))
+            {
+                $self->{insideAges} = 2;
+            }
+            elsif (($tagname eq "div") && ($self->{insidePlayingTime} eq 1))
+            {
+                $self->{insidePlayingTime} = 2;
+            }
+            elsif (($tagname eq "div") && ($self->{isInfo}))
+            {
+                $self->{isInfo} = 0;
+            }
+            elsif (($tagname eq "h3") && ($attr->{itemprop} eq "description"))
             {
                 $self->{insideDescription} = 1;
             }
-            if ($self->{insideDescription})
+            elsif (($tagname eq "a") && ($attr->{title} eq "Extensions sur ce jeu"))
             {
-                if ($tagname eq "br")
-                {
-                    # neatens up the description a little by starting new line on br tags
-                    $self->{curInfo}->{description} .= "\n";
-                }
-                elsif ($tagname eq "li")
-                {
-                    # basic formatting of lists
-                    $self->{curInfo}->{description} .= " - ";
-                }
+
+                my $found = 0;
+		        my $page = $self->loadPage($attr->{href});
+                $page = substr($page, 0,index($page,"<section class=\"suggestions"));
+				$page =~ s/&#039;/'/g;
+				$page =~ s/&amp;/&/g;
+		        while ($page =~ /<div\s+class="game\s+level-1">(.*?)<\/div>/s )
+		        {
+                    $found = index($page,"<div class=\"game level-1\">");
+    		        $page = substr($page, $found +length('<div class="game level-1">'),length($page)- $found -length('<div class="game level-1">'));
+     		        $page =~ /<a href="(.*?)\s+title="(.*?)">/s ;
+                    $self->{curInfo}->{expandedby} .= $2 .',';
+		        }
+            }
+            elsif (($tagname eq "a") && ($attr->{title} eq "Médias pour ce jeu"))
+            {
+
+                my $found = 0;
+                my $picture = "";
+		        my $page = $self->loadPage($attr->{href});
+                $found = index($page,"<section class=\"photos\" id=\"media-library\">");
+  		        $page = substr($page, $found +length('<section class="photos" id="media-library">'),length($page)- $found -length('<section class="photos" id="media-library">'));
+				$page =~ s/&#039;/'/g;
+				$page =~ s/&amp;/&/g;
+		        while ($page =~ /<a href="(.*?)"\s+title="(.*?)" data-reveal-id="mediaModal" data-reveal-ajax="true">/s )
+		        {
+                    $picture = $1;
+                    if ($self->{curInfo}->{photo1} eq "" )
+	     	        {
+	     	        	$self->{curInfo}->{photo1} = $picture;
+     		        }
+                    elsif ($self->{curInfo}->{photo2} eq "" )
+	     	        {
+	     	        	$self->{curInfo}->{photo2} = $picture;
+     		        }
+                    elsif ($self->{curInfo}->{photo3} eq "" )
+	     	        {
+	     	        	$self->{curInfo}->{photo3} = $picture;
+     		        }
+                    elsif ($self->{curInfo}->{photo4} eq "" )
+	     	        {
+	     	        	$self->{curInfo}->{photo4} = $picture;
+     		        }
+                    $found = index($page,"data-reveal-id=\"mediaModal\" data-reveal-ajax=\"true\">");
+    		        $page = substr($page, $found +length('data-reveal-id="mediaModal" data-reveal-ajax="true">'),length($page)- $found -length('data-reveal-id="mediaModal" data-reveal-ajax="true">'));
+		        }
             }
         }
     }
@@ -184,50 +191,15 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     {
         my ($self, $tagname) = @_;	
         $self->{inside}->{$tagname}--;
-        if ($tagname eq "tr")
+        if ($tagname eq "p")
         {
-            if ($self->{insideDesignerRow})
-            {
-                # Use regex to strip final , off end of line
-                $self->{curInfo}->{designedby} =~ s/(, )$//;
-                $self->{insideDesignerRow} = 0;
-            }
-            if ($self->{insideIllustratorRow})
-            {
-                # Use regex to strip final , off end of line
-                $self->{curInfo}->{illustratedby} =~ s/(, )$//;
-                $self->{insideIllustratorRow} = 0;
-            }
-            if ($self->{insideMechanicRow})
-            {
-                $self->{insideMechanicRow} = 0;
-            }
-            if ($self->{insideCategoryRow})
-            {
-                $self->{insideCategoryRow} = 0;
-            }
-        }
-        elsif ($tagname eq "table")
-        {            
-	        if ($self->{insideExpansionList})
-	        {
-	            $self->{insideExpansionList} = 0;
-	        }
-        }
-        elsif ($tagname eq "b")
-        {
-            if ($self->{insideExpands})
-            {
-                $self->{curInfo}->{expansionfor} =~ s/"//g;
-                $self->{insideExpands} = 0;
-            }
-        }
-        elsif (($tagname eq "td") && ($self->{insideDescription}))
-        {
-            $self->{insideDescription} = 0;
-            # remove spaces from start and end of description
-            $self->{curInfo}->{description} =~ s/^\s+//;
-            $self->{curInfo}->{description} =~ s/\s+$//;
+            # Use regex to strip final , off end of line
+            $self->{curInfo}->{designedby} =~ s/(, )$//;
+            $self->{curInfo}->{illustratedby} =~ s/(, )$//;
+            $self->{curInfo}->{publishedby} =~ s/(, )$//;
+            $self->{insideDesigner} = 0;
+            $self->{insideIllustrator} = 0;
+            $self->{insidePublishers} = 0;
         }
     }
 
@@ -242,139 +214,104 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         $origtext =~ s/\n//g;
         $origtext =~ s/^\s{2,//;
         #French accents substitution
-        $origtext =~ s/&agrave;/Ã /;
-        $origtext =~ s/&eacute;/Ã©/;
+        $origtext =~ s/&agrave;/à/;
+        $origtext =~ s/&eacute;/é/;
         
         return if ($self->{parsingEnded});
         
         if ($self->{parsingList})
         {
     
+            # Enleve les blancs en debut de chaine
+            $origtext =~ s/^\s+//;
+            # Enleve les blancs en fin de chaine
+            $origtext =~ s/\s+$//;
+
+            if ($self->{isDate})
+            {
+               $self->{itemsList}[$self->{itemIdx}]->{released} = $origtext;
+               $self->{isDate} = 0;
+            }
         }
         else
         {
+            # Enleve les blancs en debut de chaine
+            $origtext =~ s/^\s+//;
+            # Enleve les blancs en fin de chaine
+            $origtext =~ s/\s+$//;
+
             # fetching information from page 
-            if ($origtext =~ /^Nom VO/)
+            if (($self->{isInfo} eq "1" ) && !($origtext eq "et") && !($origtext eq ","))
             {
-                $self->{curInfo}->{original} = $origtext;
-                $self->{curInfo}->{original} =~ s/Nom VO : //;
+               if ($origtext =~ /Par/)
+               {
+                  $self->{insideDesigner} = 1;
+                  $self->{insideIllustrator} = 0;
+                  $self->{insidePublishers} = 0;
+               }
+               elsif ($origtext =~ /illustr/)
+               {
+                  $self->{insideDesigner} = 0;
+                  $self->{insideIllustrator} = 1;
+                  $self->{insidePublishers} = 0;
+               }
+               elsif ($origtext =~ /dit/)
+               {
+                  $self->{insideDesigner} = 0;
+                  $self->{insideIllustrator} = 0;
+                  $self->{insidePublishers} = 1;
+               }
+               elsif ($origtext =~ /distribu/)
+               {
+                  $self->{insideDesigner} = 0;
+                  $self->{insideIllustrator} = 0;
+                  $self->{insidePublishers} = 0;
+               }
             }
-            if ($self->{insideName})
-            {
-                $self->{curInfo}->{name} = $origtext;
-                $self->{insideName} = 0;
-            }
-            elsif ($self->{insideYear})
-            {
-                $self->{curInfo}->{released} = $origtext;
-                $self->{curInfo}->{released} =~ s/([^0-9])//g;
-                $self->{insideYear} = 0;
-            }
-            elsif ($self->{insideDesigner})
-            {
-                # Append text (and trailing ,) to existing designer field
-                $self->{curInfo}->{designedby} .= $origtext.", ";
-                $self->{insideDesigner} = 0;
-            }
-            elsif ($self->{insideIllustrator})
-            {
-                # Append text (and trailing ,) to existing designer field
-                $self->{curInfo}->{illustratedby} .= $origtext.", ";
-                $self->{insideIllustrator} = 0;
-            }
-            elsif ($self->{insidePublishers})
-            {
-                $self->{curInfo}->{publishedby} = $origtext;
-                $self->{insidePublishers} = 0;
-            }
-            elsif ($self->{insidePlayers})
+            elsif ($self->{insidePlayers} eq "2")
             {
                 $self->{curInfo}->{players} = $origtext;
                 $self->{insidePlayers} = 0;
+                $self->{isInfo2} = 0;
             }
-            elsif ($self->{insideAges})
+            elsif ($self->{insideAges} eq "2")
             {
                 $self->{curInfo}->{suggestedage} = $origtext;
                 $self->{insideAges} = 0;
+                $self->{isInfo2} = 0;
             }
-            elsif ($self->{insidePlayingTime})
+            elsif ($self->{insidePlayingTime} eq "2")
             {
                 $self->{curInfo}->{playingtime} = $origtext;
                 $self->{insidePlayingTime} = 0;
+                $self->{isInfo2} = 0;
             }            
-            elsif ($self->{insideExpands})
+            elsif ($self->{isInfo2} eq "1" )
             {
-                $self->{curInfo}->{expansionfor} .= $origtext;
-
+               if ($origtext =~ /joueur/)
+               {
+                  $self->{insidePlayers} = 1;
+                  $self->{insideAges} = 0;
+                  $self->{insidePlayingTime} = 0;
+               }
+               elsif ($origtext =~ /âge/)
+               {
+                  $self->{insidePlayers} = 0;
+                  $self->{insideAges} = 1;
+                  $self->{insidePlayingTime} = 0;
+               }
+               elsif ($origtext =~ /dur/)
+               {
+                  $self->{insidePlayers} = 0;
+                  $self->{insideAges} = 0;
+                  $self->{insidePlayingTime} = 1;
+               }
             }
-            elsif ($self->{insideExpansion})
+            elsif ($self->{insideDescription} eq "1")
             {
-                $self->{curInfo}->{expandedby} .= $self->capWord($origtext).',';
-                $self->{insideExpansion} = 0;
-            }
-            elsif ($self->{insideDescription})
-            {
-                $self->{curInfo}->{description} .= $origtext;
-            }
-            elsif ($self->{insideMechanic})
-            {
-                $self->{curInfo}->{mechanics} .= $self->capWord($origtext).',';
-                $self->{insideMechanic} = 0;
-            }
-            elsif ($self->{insideCategory})
-            {
-                $self->{curInfo}->{category} .= $self->capWord($origtext).',';
-                $self->{insideCategory} = 0;
-            }
-            
-
-            # Pre-detection based on text (not tags) for various fields
-            # that have no specific id in tags  
-            if ($origtext =~ /^Ann\xe9e/)
-            {
-                $self->{nextIsYear} = 1;
-            }
-            if ($origtext =~ /^Auteur/)
-            {
-                $self->{insideDesignerRow} = 1;
-            }
-            if ($origtext =~ /^Illustrateur/)
-            {
-                $self->{insideIllustratorRow} = 1;
-            }
-            if ($origtext =~ /^Editeur/)
-            {
-                $self->{nextIsPublishers} = 1;
-            }
-            if ($origtext =~ /^Joueurs/)
-            {
-                $self->{nextIsPlayers} = 1;
-            }
-            if ($origtext =~ /^Age/)
-            {
-                $self->{nextIsAges} = 1;
+                $self->{curInfo}->{description} = $origtext;
+                $self->{insideDescription} = 0;
             }            
-            if ($origtext =~ /^Dur/)
-            {
-                $self->{nextIsPlayingTime} = 1;
-            }
-            if ($origtext =~ /^Ceci est une extension pour/)
-            {
-                $self->{insideExpands} = 1;
-            }
-            if ($origtext =~ /canisme\(s\)/)
-            {
-                $self->{insideMechanicRow} = 1;
-            }
-            if ($origtext =~ /Th.{1,8}me\(s\)/)
-            {
-                $self->{insideCategoryRow} = 1;
-            }
-            if ($origtext =~ /^Les extensions/)
-            {
-                $self->{insideExpansionList} = 1;
-            }
-            
         }
     }
 
@@ -391,6 +328,16 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         };
 
         $self->{isBoardgame} = 0;
+        $self->{isDate} = 0;
+        $self->{isInfo} = 0;
+        $self->{isInfo2} = 0;
+        $self->{insideDesigner} = 0;
+        $self->{insideIllustrator} = 0;
+        $self->{insidePublishers} = 0;
+        $self->{insidePlayers} = 0;
+        $self->{insideAges} = 0;
+        $self->{insidePlayingTime} = 0;
+        $self->{insideDescription} = 0;
         $self->{curName} = undef;
         $self->{curUrl} = undef;
 
@@ -420,17 +367,17 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
 
     sub getSearchUrl
     {
-	my ($self, $word) = @_;
+    	my ($self, $word) = @_;
 	  
         # Url returned below is the for the search page, where $word is replaced by the search  
-	return "http://trictrac.net/index.php3?id=jeux&rub=ludotheque&inf=cat&choix=$word";
+	    return "https://www.trictrac.net/recherche?type=boardgames&page=1&limit=32&display=default&search=$word";
     }
     
     sub getItemUrl
     {
         my ($self, $url) = @_;
 		
-        return $url if $url =~ /^http:/;
+        return $url if (($url =~ /^http:/) || ($url =~ /^https:/));
         if ($url =~ /^\//)
         {
             return "http://trictrac.net".$url;
