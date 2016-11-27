@@ -197,6 +197,12 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ($tagname eq 'span')
             {
+                if ( (($self->{is} eq 'boxpic') || ($self->{is} eq 'backpic')) && (exists $attr->{'data-selector'}) )
+                {
+                    print "STORE ",$attr->{'data-selector'},"\n";
+                    $self->{curInfo}->{$self->{is}} = $attr->{'data-selector'};
+                    $self->{is} = '';
+                }
                 if ($attr->{class} =~ 'label-support active')
                 {
                     $self->{is} = 'platform';
@@ -212,6 +218,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 elsif ($attr->{class} eq 'recto-jaquette actif')
                 {
                     $self->{is} = 'boxpic';
+                    print "BOXPIC\n";
                 }
                 elsif ($attr->{class} eq 'verso-jaquette actif')
                 {
@@ -246,7 +253,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 if ($self->{is} =~ /screenshot/)
                 {
-                    (my $src = 'http:'.$attr->{'data-srcset'}) =~ s/medias-sm/medias/;
+                    (my $src = $attr->{'data-srcset'}) =~ s/s-sm/s/;
                     $self->{curInfo}->{$self->{is}} = $src;
                     if ($self->{is} eq 'screenshot1')
                     {
