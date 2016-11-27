@@ -65,10 +65,6 @@ name="GCbuildingtoys">
 		<group id="minifigs" label="Minifigures"/>
 	</groups>
 
-	<random>
-		<filter field="completion" comparison="lt" numeric="true" value="100"/>
-	</random>
-	
 	<fields lending="false" tags="true">
 		<field value="id"
 				type="number"
@@ -166,6 +162,14 @@ name="GCbuildingtoys">
 				init="1"
 				group="details"
 				imported="false"/>
+		<field value="nbowned"
+				type="number"
+				label="NbOwned"
+				min="0"
+				max="1000"
+				init="1"
+				group="details"
+				imported="false"/>
 		<field value="added"
 				type="date"
 				label="PanelAdded"
@@ -223,14 +227,15 @@ name="GCbuildingtoys">
 
 	
 	<filters>
-		<group label="General">
+		<group label="SetDescription">
 			<filter field="name" comparison="contain"/>
-			<filter field="platform" comparison="eq" quick="true"/>
-			<filter field="genre" comparison="contain" quick="true"/>
+			<filter field="brand" comparison="eq" quick="true"/>
+			<filter field="theme" comparison="eq" quick="true"/>
 		</group>
 		<group label="Details">
-			<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
-			<filter field="completion" comparison="range" numeric="true"/>
+			<filter field="box" comparison="eq" quick="true"/>
+			<filter field="sealed" comparison="eq" quick="true"/>
+			<filter field="manual" comparison="eq" quick="true"/>
 		</group>
 	</filters>
 
@@ -276,6 +281,8 @@ name="GCbuildingtoys">
 					    </item>
 						<item type="label" for="rating" row="1" col="0"/>
 						<item type="value" for="rating" row="1" col="1" colspan="1"/>
+						<item type="label" for="nbowned" row="1" col="4"/>
+						<item type="value" for="nbowned" row="1" col="5" colspan="1"/>
 						<item type="label" for="added" row="2" col="0"/>
 						<item type="value" for="added" row="2" col="1" colspan="1"/>			
 						<item type="label" for="location" row="3" col="0"/>

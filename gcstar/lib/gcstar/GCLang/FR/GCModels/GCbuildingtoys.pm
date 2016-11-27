@@ -54,9 +54,11 @@
             Url => 'Page web',
 
         Details => 'Détails',
-            Case => 'Boîte',
+            Box => 'Boîte',
             Manual => 'Notice',
             Sealed => 'Scellée',
+            NbOwned => 'Exemplaires',
+            Instructions => 'Fichier notice',
             Comments => 'Commentaires',
             PaidPrice => 'Prix',
             EstimatedPrice => 'Estimation',

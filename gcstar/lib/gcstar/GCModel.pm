@@ -350,6 +350,7 @@ our $linkNameSeparator = '##';
         my @fieldsImage;
         my @fieldsDate;
         my @managedImages;
+        my @fieldsMultiImage;
         my $name;
         foreach (@{$self->{fields}})
         {
@@ -371,6 +372,10 @@ our $linkNameSeparator = '##';
                 push @fieldsImage, $name;
                 push @managedImages, $name if (exists $_->{imported}) && ($_->{imported} eq 'true');
             }
+            elsif ($_->{type} eq 'images')
+            {
+                push @fieldsMultiImage, $name;
+            }
             elsif ($_->{type} eq 'date')
             {
                 push @fieldsDate, $name;
@@ -388,6 +393,7 @@ our $linkNameSeparator = '##';
         $self->{managedImages} = \@managedImages;
         $self->{fieldsImage} = \@fieldsImage;
         $self->{fieldsDate} = \@fieldsDate;
+        $self->{fieldsMultiImage} = \@fieldsMultiImage;
     }
 
     sub setFilters

@@ -3080,7 +3080,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{options} = $parent->{options};
         $self->{window} = $parent;
 
-        ($widget, undef) = GCBaseWidgets::createWidget($self, $info, $comparison);
+        ($widget, undef) = GCWidgets::createWidget($self, $info, $comparison);
 
         if ($info->{type} eq 'history text')
         {

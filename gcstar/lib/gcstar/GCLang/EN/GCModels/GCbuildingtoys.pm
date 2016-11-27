@@ -57,6 +57,8 @@
             Box => 'Box',
             Sealed => 'Sealed',
             Manual => 'Instructions manual',
+            NbOwned => 'Number owned',
+            Instructions => 'Electronic instructions',
             Comments => 'Comments',
             PaidPrice => 'Price paid',
             EstimatedPrice => 'Current estimate',

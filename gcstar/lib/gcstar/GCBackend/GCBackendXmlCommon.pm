@@ -228,6 +228,17 @@ use filetest 'access';
                 $_->{$pic} 
                     = $self->{modelLoader}->transformPicturePath($_->{$pic}, undef, $_, $pic);
             }
+            foreach my $pic(@{$self->{modelLoader}->{model}->{fieldsMultiImage}})
+            {
+                use Data::Dumper;
+                next if ! $_->{$pic};
+                foreach my $line(@{$_->{$pic}})
+                {
+                    $line->[0] = $self->{modelLoader}->transformPicturePath($line->[0], undef, $_, $pic);
+                }
+                #$_->{$pic} 
+                #    = $self->{modelLoader}->transformPicturePath($_->{$pic}, undef, $_, $pic);
+            }
 
             print $tmpFd ' <item
 ';

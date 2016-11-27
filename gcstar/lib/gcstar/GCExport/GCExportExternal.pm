@@ -58,6 +58,7 @@ use GCExport::GCExportBase;
     sub transformPicturePath
     {
         my ($self, $path, $file, $item, $field) = @_;
+        #GCUtils::printStack(10);
         my $newPath = $self->duplicatePicture($path,
                                        $field,
                                        $self->{imageDir},
