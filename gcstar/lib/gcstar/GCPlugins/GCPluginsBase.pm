@@ -99,6 +99,7 @@ use utf8;
             $html = $self->loadPage($self->getSearchUrl($word));    
         }
 
+	return if (length $html eq 0);
         $self->{parsingList} = 1;
         $html = $self->preProcess($html);
         decode_entities($html)
@@ -129,7 +130,7 @@ use utf8;
         $self->{loadedUrl} = $url if ! $noSave;
         my $response;
         my $result;
-        if ($debugPhase != 2)
+	if ($debugPhase < 2 || (!(-f $debugFile)))
         {
             if ($post)
             {
@@ -141,9 +142,9 @@ use utf8;
             }
             
 			#UnclePetros 03/07/2011:
-            #code to handle correctly 302 response messages
+            #code to handle correctly 301 and 302 response messages
             my $label1 = $response->code;
-            if($response->code == '302'){
+            if($response->code == '301' || $response->code == '302'){
             	my $location = $response->header("location");
             	$response = $ua->get($location);
             	$self->{loadedUrl} = $location;
@@ -152,9 +153,10 @@ use utf8;
             eval {
                 $result = $response->decoded_content;
             };
-            if ($debugPhase == 1)
+            if ($debugPhase == 1 || $debugPhase == 3)
             {
                 open DEBUG_FILE, ">$debugFile";
+		binmode(DEBUG_FILE, ":utf8");
                 print DEBUG_FILE ($result || $response->content);
                 close DEBUG_FILE;
             }
@@ -164,6 +166,7 @@ use utf8;
             local $/;
             open DEBUG_FILE, "$debugFile";
             $result = <DEBUG_FILE>;
+	    close DEBUG_FILE;
             utf8::decode($result);
         }
         return $result || ($response && $response->content);
