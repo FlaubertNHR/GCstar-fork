@@ -249,6 +249,7 @@ elsif ($execute)
         }
     }
 
+    $execution->setFields($fields) if $fields;
     if ($ARGV[0])
     {
         if ($import)
@@ -260,7 +261,6 @@ elsif ($execute)
             $execution->open($ARGV[0]);
         }
     }
-    $execution->setFields($fields) if $fields;
     $execution->load($title) if $title;
     if ($export)
     {
