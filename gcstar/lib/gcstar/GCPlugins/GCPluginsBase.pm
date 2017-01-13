@@ -360,8 +360,7 @@ use utf8;
     sub checkProxy
     {
         my $self = shift;
-        $ua->proxy(['http'], $self->{proxy});
-        #$self->{ua}->proxy(['http'], $self->{proxy});
+        $ua->proxy(['http','https'], $self->{proxy});
     }
     
     sub setCookieJar
