@@ -149,7 +149,12 @@ use utf8;
             	$response = $ua->get($location);
             	$self->{loadedUrl} = $location;
             }
-            
+
+	    if ($response->code ne '200')
+	    {
+		print "PluginsBase response ".$response->code." url ".$url."\n";
+		return "";
+	    }
             eval {
                 $result = $response->decoded_content;
             };
