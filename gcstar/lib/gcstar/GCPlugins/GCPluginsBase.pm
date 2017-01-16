@@ -343,14 +343,13 @@ use utf8;
         $self->{parsingList} = 0;
         #$html = $self->convertCharset($html);
         
-	# once the urlField is set don't change it (plugins fetching multiple pages for one item)
-        $self->{curInfo}->{$self->{urlField}} = $url if (!$self->{curInfo}->{$self->{urlField}});
-
         $html = $self->preProcess($html);
         decode_entities($html)
             if $self->decodeEntitiesWanted;
 
-        $self->{curInfo}->{$self->{urlField}} = $url;
+	# once the urlField is set don't change it (plugins fetching multiple pages for one item)
+        $self->{curInfo}->{$self->{urlField}} = $url.$GCModel::linkNameSeparator.$self->getName
+	    if (!$self->{curInfo}->{$self->{urlField}});
         $self->{inside} = undef;
         $self->parse($html);
 
@@ -367,7 +366,6 @@ use utf8;
                 $self->{curInfo}->{$_} =~ s/[ \t]*$//gm;
             }
         }
-        $self->{curInfo}->{$self->{urlField}} .= $GCModel::linkNameSeparator.$self->getName;
         return $self->{curInfo};
     }
 
