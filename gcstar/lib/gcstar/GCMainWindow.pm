@@ -240,7 +240,7 @@ use Gtk2;
 
         foreach (values %{$self->{model}->getAllPlugins})
         {
-            ($baseUrl = $_->getItemUrl) =~ s/http:\/\/(w{3})?//;
+            ($baseUrl = $_->getItemUrl) =~ s/https?:\/\/(w{3})?//;
             $plugin = $_;
 
             last if ((($baseUrl) && ($url =~ m/$baseUrl/))
@@ -1308,7 +1308,7 @@ use Gtk2;
             $suffix ||= $self->{defaultPictureSuffix};
             my $picture = $self->getUniqueImageFileName($suffix, $title);
     
-            if ($picUrl =~ m|^http://|)
+            if ($picUrl =~ m|^https?://|)
             {
                 $self->setWaitCursor($self->{lang}->{StatusGetImage});
                 GCUtils::downloadFile($picUrl, $picture, $self);

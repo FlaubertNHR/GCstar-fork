@@ -1595,7 +1595,7 @@ sub loadAllPlugins
                 {
                     unlink $self->{info}->{$field}
                         if ($fieldsInfo->{$field}->{type} eq 'image')
-                        && ($self->{info}->{$field} !~ m|^http://|);
+                        && ($self->{info}->{$field} !~ m,^(http|https)://,);
                     $self->{info}->{$field} = $ignore;
                 }
             }            
@@ -1611,7 +1611,7 @@ sub loadAllPlugins
         my ($self, $field) = @_;
         
         my $location = $self->{info}->{$field};
-        if ($location =~ m|^http://|)
+        if ($location =~ m|^https?://|)
         {
             my ($name,$path,$suffix) = File::Basename::fileparse($location, "\.gif", "\.jpg", "\.jpeg", "\.png");
             $self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));
