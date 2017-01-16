@@ -311,7 +311,18 @@ use utf8;
         };
         my $idx = $self->{wantedIdx};
         my $url = $self->getItemUrl($self->{itemsList}[$idx]->{url});
+	$self->{curInfo} = {};
         $self->loadUrl($url);
+
+	# multi-pass plugins that requires multiple web page to get all info on a single collection item
+	# for example : Allmovie (tabs to get casting), Allocine (idem)
+	# the plugin can set {nextUrl} to fetch next web page, the information is cumulative in {curInfo}
+	while ($self->{curInfo}->{nextUrl})
+	{   
+	    my $nextUrl = $self->{curInfo}->{nextUrl};
+	    $self->{curInfo}->{nextUrl} = 0;
+	    $self->loadUrl($nextUrl);
+	}
         return $self->{curInfo};
     }
         
@@ -331,7 +342,9 @@ use utf8;
         my $html = $self->loadPage($realUrl);
         $self->{parsingList} = 0;
         #$html = $self->convertCharset($html);
-        $self->{curInfo} = {};
+        
+	# once the urlField is set don't change it (plugins fetching multiple pages for one item)
+        $self->{curInfo}->{$self->{urlField}} = $url if (!$self->{curInfo}->{$self->{urlField}});
 
         $html = $self->preProcess($html);
         decode_entities($html)
