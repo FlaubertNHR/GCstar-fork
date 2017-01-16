@@ -106,11 +106,11 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             
             if ($self->{bigPics})
             {
-                $self->{curInfo}->{boxpic} =  $xml->{boardgame}->{image};
+                $self->{curInfo}->{boxpic} =  "http:".$xml->{boardgame}->{image};
             }
             else
             {
-                $self->{curInfo}->{boxpic} =  $xml->{boardgame}->{thumbnail};            
+                $self->{curInfo}->{boxpic} =  "http:".$xml->{boardgame}->{thumbnail};            
             }
             
             for my $designer (@{$xml->{boardgame}->{boardgamedesigner}})
