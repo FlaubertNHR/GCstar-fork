@@ -199,7 +199,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         $origtext =~ s/&#34;/"/g;
         $origtext =~ s/&#179;/3/g;
         $origtext =~ s/\n//g;
-        $origtext =~ s/^\s{2,//;
+        $origtext =~ s/^\s\{2,//;
         #French accents substitution
         $origtext =~ s/&agrave;/à/;
         $origtext =~ s/&Agrave;/À/;
