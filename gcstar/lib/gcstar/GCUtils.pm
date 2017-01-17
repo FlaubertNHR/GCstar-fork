@@ -513,7 +513,7 @@ sub downloadFile
 {
     my ($url, $dest, $settings) = @_;
     my $browser = LWP::UserAgent->new;
-    $browser->proxy(['http'], $settings->{options}->proxy);
+    $browser->proxy(['http','https'], $settings->{options}->proxy);
     $browser->cookie_jar(HTTP::Cookies::Netscape->new(
         'file' => $settings->{options}->cookieJar));
     $browser->agent($settings->{agent});
@@ -547,15 +547,20 @@ sub TimePieceStrToTime
 
 sub DateTimeFormatStrToTime
 {
-    my ($date, $format) = @_;
+    my ($date, $format, $lang) = @_;
     my $str;
+    
+    # if optional parameter $lang is set, use it for the input format    
+    $lang = $lang // $ENV{LANG};  
     eval {
         my $dt = new DateTime::Format::Strptime(
                                 pattern     => $format,
+                                locale      => $lang);
+        my $dt1 = $dt->parse_datetime($date);
+        my $dt2 = new DateTime::Format::Strptime(
+                                pattern     => "%d/%m/%y",
                                 locale      => $ENV{LANG});
-        my $dt2 = $dt->parse_datetime($date);
-        $dt->pattern('%d/%m/%Y');
-        $str = $dt->format_datetime($dt2);
+        $str = $dt2->format_datetime($dt1);
     };
     if ($@)
     {
