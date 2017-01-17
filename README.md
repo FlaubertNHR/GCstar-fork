@@ -49,11 +49,17 @@ Plugins 2016 à vérifier et intégrer
 * Fnac (Varkolac, Kerenoc)
 * Chapitre (Kerenoc)
 * BDphile (Gitlab/Jonas)
-
+* BibliotekaNarodowa (MW)
+* Google Books (MW)
+* Discogs (Ilpiero)
+* Bonito (WG)
+* Merlin (WG)
+* GameSport (
 
 Plugins à retirer
 
 * Alapage
+* Mareno
 
 
 
