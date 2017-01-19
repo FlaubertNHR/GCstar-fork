@@ -38,15 +38,16 @@ Plugins mise  à jour en avance sur SVN
 
 * Allocine (2 passes)
 * Allmovie (2 passes)
-* BoardGameWeek (https)
-* ReservoirJeux (deprecated)
+* BoardGameWeek (correction https)
+* ReservoirJeux (correction deprecated)
+* Fnac (Kerenoc)
+* Bedetheque (jpa31)
 
 Plugins 2016 à vérifier et intégrer
 
 * Amazon FR et DE (Ubuntu-FR/Varkolak)
 * JeuxVideoCom (Kerenoc)
 * LeLivre (Varkolak)
-* Fnac (Varkolac, Kerenoc)
 * Chapitre (Kerenoc)
 * BDphile (Gitlab/Jonas)
 * BibliotekaNarodowa (MW)
