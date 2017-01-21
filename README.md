@@ -42,13 +42,13 @@ Plugins mise  à jour en avance sur SVN
 * ReservoirJeux (correction deprecated)
 * Fnac (Kerenoc)
 * Bedetheque (jpa31)
+* Chapitre (Kerenoc)
 
 Plugins 2016 à vérifier et intégrer
 
 * Amazon FR et DE (Ubuntu-FR/Varkolak)
 * JeuxVideoCom (Kerenoc)
 * LeLivre (Varkolak)
-* Chapitre (Kerenoc)
 * BDphile (Gitlab/Jonas)
 * BibliotekaNarodowa (MW)
 * Google Books (MW)
