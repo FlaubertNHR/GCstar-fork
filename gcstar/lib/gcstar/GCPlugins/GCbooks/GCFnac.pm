@@ -3,7 +3,7 @@ package GCPlugins::GCbooks::GCFnac;
 ###################################################
 #
 #  Copyright 2005-2006 Tian
-#  Copyright 2015-2016 Kerenoc01 on Google Mail
+#  Copyright 2015-2017 Kerenoc01 on Google Mail
 #
 #  This file is part of GCstar.
 #
@@ -75,6 +75,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             if ($attr->{class} =~ m/ProductSummary-(t|subT)itle/)
             {
                 $self->{isTitle} = 1 ;
+                $self->{isAuthor} = 1 ;
             }
             elsif ($attr->{class} eq 'thumbnail-sub--serial')
             {
@@ -82,16 +83,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'div') && ($attr->{class} eq 'ProductSummary-subTitle'))
             {
-		print "\nDBG Fnac title 1 2";
                 $self->{isTitle} = 1 ;
             }
 	    elsif (($self->{isTitle} eq 1) && ($tagname eq 'span'))
             {
 		$self->{isTitle} = 2 ;
-            }
-            elsif (($tagname eq 'div') && ($attr->{class} eq 'ProductSummary-subTitle'))
-            {
-                $self->{isAuthor} = 1 ;
             }
             elsif (($self->{isAuthor} eq 1) && ($tagname eq 'a'))
             {
@@ -278,8 +274,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isDescription} eq 2)
             {
-		$origtext .= "\n";
-                $self->{curInfo}->{description} .= $origtext;
+		$origtext =~ s/\r\n/ /g;
+                $self->{curInfo}->{description} .= $origtext."\n" if ($origtext ne '');
             }
         }
     }
@@ -322,8 +318,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $html) = @_;
 
-        if (! $self->{parsingList})
+        if (1 eq 0 && ! $self->{parsingList})
         {
+	    # est-ce encore necessaire?
 	    $html =~ s|<li>|\n* |gi;
 	    $html =~ s|<br>|\n|gi;
 	    $html =~ s|<br />|\n|gi;
@@ -331,7 +328,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    $html =~ s|</b>||gi;
 	    $html =~ s|<i>||gi;
 	    $html =~ s|</i>||gi;
-	    $html =~ s|<p>|\n|gi;
+	    $html =~ s|<p>|\n\r|gi;
 	    $html =~ s|</p>||gi;
 	    $html =~ s|</h4>||gi;
 	    $html =~ s|\x{92}|'|g;
@@ -348,6 +345,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+	
+	# suppression des accents
+	$word =~ s/%E[89AB]/e/g ; 
+	$word =~ s/%E[024]/a/g ;
+	$word =~ s/%E[EF]/i/g ;
+	$word =~ s/%F[9B]/u/g ;
+	$word =~ s/%F[46]/o/g ;
+	$word =~ s/%E7/c/g ;
+
         return "http://www3.fnac.com/search/quick.do?filter=-3&text=". $word ."&category=book";
     }
     
@@ -406,6 +412,5 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	return "01/".sprintf("%02d",$mois)."/".$dateItems[1];
     }
 }
-
 
 1;
