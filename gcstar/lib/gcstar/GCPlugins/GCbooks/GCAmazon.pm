@@ -237,9 +237,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture of editor and publication date
-	    if (($self->{isEditor} == 0) && ($origtext eq $self->getTranslation(1)))
+	    if ($self->{isEditor} == 0 && index($origtext,$self->getTranslation(1))>-1)
 	    {
-
                 $self->{isEditor} = 1 ;
                 return ;
 	    }
@@ -259,7 +258,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture of language
-	    if (($self->{isLanguage} == 0) && ($origtext eq $self->getTranslation(2)))
+	    if (($self->{isLanguage} == 0) && index($origtext,$self->getTranslation(2)) > -1)
 	    {
                 $self->{isLanguage} = 1 ;
                 return ;
@@ -272,7 +271,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture of ISBN
-	    if (($self->{isISBN} == 0) && ($origtext eq $self->getTranslation(3)))
+	    if (($self->{isISBN} == 0) && index($origtext,$self->getTranslation(3))>-1)
 	    {
                 $self->{isISBN} =1 ;
                 return ;
@@ -285,8 +284,21 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 return ;
 	    }
 
+	    # Capture of series
+	    if (($self->{isSerie} == 0) && index($origtext,$self->getTranslation(5)) > -1)
+	    {
+                $self->{isSerie} =1 ;
+                return ;
+	    }
+	    if (($self->{isSerie} == 1) && ($origtext ne ''))
+	    {
+                $self->{curInfo}->{serie} = $origtext;
+		$self->{isSerie} = 0 ;
+                return ;
+	    }
+
 	    # Capture of book dimensions
-	    if (($self->{isSize} == 0) && ($origtext eq $self->getTranslation(4)))
+	    if (($self->{isSize} == 0) && index($origtext,$self->getTranslation(4)) > -1)
 	    {
                 $self->{isSize} = 1 ;
                 return ;
@@ -379,6 +391,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isPage} = 0;
         $self->{isEditor} = 0;
         $self->{isISBN} = 0;
+        $self->{isSerie} = 0;
         $self->{isDescription} = 0;
 	$self->{isLanguage} = 0 ;
 	$self->{isTheme} = 0 ;

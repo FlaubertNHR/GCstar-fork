@@ -53,11 +53,11 @@ use GCPlugins::GCbooks::GCAmazon;
 
 	 if ($param == 1)
 	 {
-		return 'Editeur :';
+		return 'Editeur';
 	 }
 	 elsif ($param == 2)
 	 {
-		return 'Langue :';
+		return 'Langue';
 	 }
 	 elsif ($param == 3)
 	 {
@@ -69,7 +69,7 @@ use GCPlugins::GCbooks::GCAmazon;
 	 }
 	 elsif ($param == 5)
 	 {
-		return 'Collection :';
+		return 'Collection';
 	 }
     }
 
