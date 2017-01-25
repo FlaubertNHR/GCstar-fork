@@ -36,11 +36,6 @@ use GCPlugins::GCbooks::GCAmazon;
     {
 		return "www.amazon.fr";    
     }
-
-    sub baseAmazonUrl
-    {
-		return "ecs.amazonaws.fr";    
-    }
     
     sub getName
     {
@@ -51,6 +46,33 @@ use GCPlugins::GCbooks::GCAmazon;
     {
         return 'FR';
     }
+
+    sub getTranslation
+    {
+         my $param = $_[1];
+
+	 if ($param == 1)
+	 {
+		return 'Editeur :';
+	 }
+	 elsif ($param == 2)
+	 {
+		return 'Langue :';
+	 }
+	 elsif ($param == 3)
+	 {
+		return 'ISBN-13:';
+	 }
+	 elsif ($param == 4)
+	 {
+		return 'Dimensions du produit:';
+	 }
+	 elsif ($param == 5)
+	 {
+		return 'Collection :';
+	 }
+    }
+
 
 }
 
