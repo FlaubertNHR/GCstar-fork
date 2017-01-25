@@ -422,7 +422,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    # Beginning of authors
 	    $html =~ s|<span class="author notFaded" data-width="">|<varkauthor>|gi;
             # Beginning of image 
-            $html =~ s|class="a-dynamic-image image-stretch-vertical frontImage" id="imgBlkFront" data-a-dynamic-image="{&quot;|><varkimage adress="|;
+            $html =~ s|class="a-dynamic-image image-stretch-vertical frontImage" id="imgBlkFront" data-a-dynamic-image="\{&quot;|><varkimage adress="|;
 
 	    $html =~ s|<BR>||gi;
 	    $html =~ s|<I>||gi;
