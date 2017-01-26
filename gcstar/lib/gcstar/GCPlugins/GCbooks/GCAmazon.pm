@@ -160,6 +160,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isDescription} = 0 ;
                 return ;
 	    }		    
+
+	    # Finishing publication analysis
+	    if (($self->{isPublication} != 0) && ($tagname eq 'li'))
+	    {
+                $self->{isPublication} = 0 ;
+                return ;
+	    }		    
         }
     }
 
@@ -240,9 +247,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    if ($self->{isEditor} == 0 && index($origtext,$self->getTranslation(1))>-1)
 	    {
                 $self->{isEditor} = 1 ;
+		$self->{isPublication} = 1;
                 return ;
 	    }
-	    if (($self->{isEditor} == 1) && ($origtext ne ''))
+	    if (($self->{isEditor} == 1 || $self->{isPublication} == 1) && ($origtext ne ''))
 	    {
 		my @array = split('\(',$origtext);
 		$array[1] =~ s/\)//g;
@@ -251,9 +259,30 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		$array[0] =~ s/\;//g;
 		$array[1] =~ s/^\s+//;
 		$array[1] =~ s/\s+$//g;
-                $self->{curInfo}->{publisher} = $array[0];
-		$self->{curInfo}->{publication} = $array[1];
-                $self->{isEditor} = 0 ;
+                $self->{curInfo}->{publisher} = $array[0] if ($self->{isEditor} == 1);
+
+		if ($self->{isPublication} == 1)
+		{
+		    my $myDate = $array[1];
+		    eval {
+			my $myPattern = "%d %B %Y";
+			if ($self->getLang() =~ m/EN/)
+			{
+			    $myPattern = "%b. %d %Y";
+			}
+			my $dt1 = new DateTime::Format::Strptime(
+			    pattern     => $myPattern,
+			    locale      => $self->getLang(),
+			    on_error    => 'undef');
+			my $dt2 = $dt1->parse_datetime($myDate);
+			my $dt3 = new DateTime::Format::Strptime(
+			    pattern     => "%d/%m/%Y",
+			    locale      => "EN",
+			    on_error    => 'croak');
+			$self->{curInfo}->{publication} = $dt3->format_datetime($dt2);
+		    }
+		};
+		$self->{isEditor} = 0 ;
                 return ;
 	    }
 
@@ -359,7 +388,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
 		else
 		{
-		   $self->{curInfo}->{description} .= $origtext;
+		   $self->{curInfo}->{description} .= " ".$origtext;
 		}
                 return ;
 	    }
@@ -395,6 +424,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isDescription} = 0;
 	$self->{isLanguage} = 0 ;
 	$self->{isTheme} = 0 ;
+	$self->{isEditor} = 0 ;
+	$self->{isPublication} = 0 ;
+
 
         return $self;
     }
@@ -437,13 +469,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
             # Beginning of image 
             $html =~ s|class="a-dynamic-image.*frontImage".*data-a-dynamic-image="\{&quot;|><varkimage adress="|;
 
-	    $html =~ s|<BR>||gi;
+	    $html =~ s|<BR[ /]*>|\n|gi;
 	    $html =~ s|<I>||gi;
 	    $html =~ s|</I>||gi;
             $html =~ s|\x{8C}|OE|gi;
             $html =~ s|\x{9C}|oe|gi;
             $html =~ s|&#146;|'|gi;
-
 	}
         return $html;
     }
@@ -500,11 +531,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	 }
 	 elsif ($param == 3)
 	 {
-		return 'ISBN-13:';
+		return 'ISBN';
 	 }
 	 elsif ($param == 4)
 	 {
 		return 'Product Dimensions:';
+	 }
+	 elsif ($param == 5)
+	 {
+		return 'Series:';
 	 }
 	 elsif ($param == 5)
 	 {
