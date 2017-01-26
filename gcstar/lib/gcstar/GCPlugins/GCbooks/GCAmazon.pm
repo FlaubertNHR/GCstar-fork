@@ -238,11 +238,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    # Capture of page number
 	    if ($self->{isPage} == 1 && $origtext  =~ /^[0-9]+/ && index($origtext,$self->getTranslation(6)) > -1)
 	    {
-		print "\nDBG ".$origtext." ".$self->getTranslation(6);
-		
-		print "\nDBG ".$origtext;
 		$origtext =~ s/ .*//;
-		print "\nDBG ".$origtext;
 		$self->{curInfo}->{pages} = $origtext;
 		$self->{isPage} = 0 ;
                 return ;
@@ -265,6 +261,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		$array[1] =~ s/^\s+//;
 		$array[1] =~ s/\s+$//g;
                 $self->{curInfo}->{publisher} = $array[0] if ($self->{isEditor} == 1);
+		$self->{isEditor} = 0 ;
 
 		if ($self->{isPublication} == 1)
 		{
@@ -285,9 +282,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 			    locale      => "EN",
 			    on_error    => 'croak');
 			$self->{curInfo}->{publication} = $dt3->format_datetime($dt2);
-		    }
+		    };
+		    $self->{curInfo}->{publication} = $array[1] if (! $self->{curInfo}->{publication});
+			
 		};
-		$self->{isEditor} = 0 ;
                 return ;
 	    }
 
@@ -429,7 +427,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isDescription} = 0;
 	$self->{isLanguage} = 0 ;
 	$self->{isTheme} = 0 ;
-	$self->{isEditor} = 0 ;
 	$self->{isPublication} = 0 ;
 
 
@@ -541,10 +538,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	 elsif ($param == 4)
 	 {
 		return 'Product Dimensions:';
-	 }
-	 elsif ($param == 5)
-	 {
-		return 'Series:';
 	 }
 	 elsif ($param == 5)
 	 {
