@@ -71,6 +71,10 @@ use GCPlugins::GCbooks::GCAmazon;
 	 {
 		return 'Collection';
 	 }
+	 elsif ($param == 6)
+	 {
+		return 'pages';
+	 }
     }
 
 

@@ -236,15 +236,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture of page number
-	    if (($self->{isPage} == 1) && ($origtext =~ /^[0-9]+/))
+	    if ($self->{isPage} == 1 && $origtext  =~ /^[0-9]+/ && index($origtext,$self->getTranslation(6)) > -1)
 	    {
-                $self->{curInfo}->{pages} = $origtext;
-                $self->{isPage} = 0 ;
+		print "\nDBG ".$origtext." ".$self->getTranslation(6);
+		
+		print "\nDBG ".$origtext;
+		$origtext =~ s/ .*//;
+		print "\nDBG ".$origtext;
+		$self->{curInfo}->{pages} = $origtext;
+		$self->{isPage} = 0 ;
                 return ;
 	    }
 
 	    # Capture of editor and publication date
-	    if ($self->{isEditor} == 0 && index($origtext,$self->getTranslation(1))>-1)
+	    if ($self->{isEditor} == 0 && index($origtext,$self->getTranslation(1)) > -1)
 	    {
                 $self->{isEditor} = 1 ;
 		$self->{isPublication} = 1;
@@ -300,7 +305,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture of ISBN
-	    if (($self->{isISBN} == 0) && index($origtext,$self->getTranslation(3))>-1)
+	    if (($self->{isISBN} == 0) && index($origtext,$self->getTranslation(3)) > -1)
 	    {
                 $self->{isISBN} =1 ;
                 return ;
@@ -544,6 +549,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	 elsif ($param == 5)
 	 {
 		return 'Series:';
+	 }
+	 elsif ($param == 6)
+	 {
+		return 'pages';
 	 }
     }
 
