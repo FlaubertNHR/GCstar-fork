@@ -29,26 +29,26 @@ Le projet d'origine créé par Tian est sur le site http://www.gcstar.org/index.
 
 Les développements de plugins pour s'adapter aux évolutions des sites web qui fournissent des renseignements sur les éléments des collections sont actuellement répartis et connu via des forums ( https://forum.ubuntu-fr.org/viewtopic.php?id=1919911 , http://forums.gcstar.org/ ) ou sur des forges.
 
-Ce dépôt a été créé à partir de la source SVN en utilisant git-svn, en essayant de préserver les tags et les auteurs (sans doute des erreurs dans les adresses mail). La branche master est destinée à rester synchronisée avec le "trunk" de SVN. Les développements doivent se faire dans des branches spécifiques en attendant leur intégration dans SVN. La branche Test permet de fusionner toutes les modifications et avoir une version à jour pour tests et utilisation. Pour faciliter leur intégration "upstream", les propositions doivent se faire dans des branches séparée (nom commençant par Fix_ pour les corrections de bugs identifiés, Evolution_ pour les améliorations proposées, Plugin_ pour les aspirateurs web).
+Ce dépôt a été créé à partir de la source SVN en utilisant git-svn, en essayant de préserver les tags et les auteurs (sans doute des erreurs dans les adresses mail). La branche master est destinée à rester synchronisée avec le "trunk" de SVN. Les développements doivent se faire dans des branches spécifiques en attendant leur intégration dans SVN. La branche https://gitlab.com/Kerenoc/GCstar/tree/Test permet de fusionner toutes les modifications et avoir une version à jour pour tests et utilisation. Pour faciliter leur intégration "upstream", les propositions doivent se faire dans des branches séparée (nom commençant par Fix_ pour les corrections de bugs identifiés, Evolution_ pour les améliorations proposées, Plugin_ pour les aspirateurs web).
 
 
 # Plugins
 
-Plugins mise  à jour en avance sur SVN
+Plugins mis à jour en avance sur SVN
 
-* Allocine (2 passes)
-* Allmovie (2 passes)
-* BoardGameWeek (correction https)
-* ReservoirJeux (correction deprecated)
-* Fnac (Kerenoc)
-* Bedetheque (jpa31)
-* Chapitre (Kerenoc)
-
+* Allocine (2 passes) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allocine
+* Allmovie (2 passes) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allmovie
+* BoardGameWeek (correction https) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoadGameGeek
+* ReservoirJeux (correction deprecated) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux
+* Fnac (Kerenoc) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC
+* Bedetheque (jpa31) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque
+* Chapitre (Kerenoc) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre
+* Amazon FR et DE (Ubuntu-FR/Varkolak - Kerenoc) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon
+* LeLivre (Varkolak) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre
+* 
 Plugins 2016 à vérifier et intégrer
 
-* Amazon FR et DE (Ubuntu-FR/Varkolak)
 * JeuxVideoCom (Kerenoc)
-* LeLivre (Varkolak)
 * BDphile (Gitlab/Jonas)
 * BibliotekaNarodowa (MW)
 * Google Books (MW)
