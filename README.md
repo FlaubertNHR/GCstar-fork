@@ -48,14 +48,13 @@ Plugins mis à jour en avance sur SVN
 
 Plugins 2016 à vérifier et intégrer
 
-* JeuxVideoCom (Kerenoc)
 * BDphile (Gitlab/Jonas)
 * BibliotekaNarodowa (MW)
 * Google Books (MW)
 * Discogs (Ilpiero)
 * Bonito (WG)
 * Merlin (WG)
-* GameSport (
+* GameSport (??)
 
 Plugins à retirer
 
