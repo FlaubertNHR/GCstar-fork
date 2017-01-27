@@ -393,13 +393,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub decodeDate
     {
+        # replacement par DateTimeFormatStrToTime si merge GCUtils.pm accepté 
+    
 	my ($self, $date) = @_;
-	
+
 	# date déjà dans le bon format
-	return $date if ($date <=~ m|/|);
+	return $date if ($date =~ m|/.*/|);
 
 	# date à convertir au format jour/mois/année
-
 	my @dateItems = split(/\s/, $date);
 	my @listeMois = ("janvier","février","mars","avril","mai","juin",
 			 "juillet","août","septmbre","octobre","novembre","décembre");
@@ -409,6 +410,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	{
 	    $mois++;
 	}
+	$mois++;
 	return "01/".sprintf("%02d",$mois)."/".$dateItems[1];
     }
 }
