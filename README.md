@@ -13,7 +13,7 @@ The upstream project is http://www.gcstar.org/index.en.php by Tian. The source i
 
 Plugins developpement to adapt to the evolution of the web sites used to gather information on the items of the collection is distributed : some appear in forums ( https://forum.ubuntu-fr.org/viewtopic.php?id=1919911 , http://forums.gcstar.org/ ), others is open sources repositories.
 
-This repository was created directly from the SVN using git-svn, trying to preserve tags and authors (some emails must be wrong though). The master branch is intended to be pulled directly from upstream "trunk". All modifications should go in branches, waiting to be integrated in the SVN. The Test branch is there to merge all current changes. Currently, to facilitate the possible contribution to the SVN version, each proposal has a separate branch (starting with Fix_ for bug fixing, Evolution_ for enhancement proposals, Plugin_ for modifications on the web scrapping functions).
+This repository was created directly from the SVN using git-svn, trying to preserve tags and authors (some emails must be wrong though). The [master](https://gitlab.com/Kerenoc/GCstar/tree/master) branch is intended to be pulled directly from upstream "trunk". All modifications should go in branches, waiting to be integrated in the SVN. The [Test](https://gitlab.com/Kerenoc/GCstar/tree/Test) branch is there to merge all current changes. Currently, to facilitate the possible contribution to the SVN version, each proposal has a separate branch (starting with Fix_ for bug fixing, Evolution_ for enhancement proposals, Plugin_ for modifications on the web scrapping functions).
 
 
 # GCstar
@@ -25,26 +25,26 @@ GCstar est écrit en Perl avec des extension Gtk : il tourne sur Linux, Windows 
 
 ## Projet
 
-Le projet d'origine créé par Tian est sur le site http://www.gcstar.org/index.en.php . Le code source en license GPS est disponible via SVN sur http://gna.org/projects/gcstar .
+Le projet d'origine créé par Tian est sur le site http://www.gcstar.org/index.en.php . Le code source en license GPL est disponible via SVN sur http://gna.org/projects/gcstar .
 
-Les développements de plugins pour s'adapter aux évolutions des sites web qui fournissent des renseignements sur les éléments des collections sont actuellement répartis et connu via des forums ( https://forum.ubuntu-fr.org/viewtopic.php?id=1919911 , http://forums.gcstar.org/ ) ou sur des forges.
+Les développements de plugins pour s'adapter aux évolutions des sites web qui fournissent des renseignements sur les éléments des collections sont actuellement répartis et connus via des forums ( https://forum.ubuntu-fr.org/viewtopic.php?id=1919911 , http://forums.gcstar.org/ ) ou sur des forges.
 
-Ce dépôt a été créé à partir de la source SVN en utilisant git-svn, en essayant de préserver les tags et les auteurs (sans doute des erreurs dans les adresses mail). La branche master est destinée à rester synchronisée avec le "trunk" de SVN. Les développements doivent se faire dans des branches spécifiques en attendant leur intégration dans SVN. La branche https://gitlab.com/Kerenoc/GCstar/tree/Test permet de fusionner toutes les modifications et avoir une version à jour pour tests et utilisation. Pour faciliter leur intégration "upstream", les propositions doivent se faire dans des branches séparée (nom commençant par Fix_ pour les corrections de bugs identifiés, Evolution_ pour les améliorations proposées, Plugin_ pour les aspirateurs web).
+Ce dépôt a été créé à partir de la source SVN en utilisant **git-svn**, en essayant de préserver les tags et les auteurs (sans doute des erreurs dans les adresses mail). La branche master est destinée à rester synchronisée avec le "trunk" de SVN. Les développements doivent se faire dans des branches spécifiques en attendant leur intégration dans SVN. La branche https://gitlab.com/Kerenoc/GCstar/tree/Test permet de fusionner toutes les modifications et avoir une version à jour pour tests et utilisation. Pour faciliter leur intégration "upstream", les propositions doivent se faire dans des branches séparée (nom commençant par Fix_ pour les corrections de bugs identifiés, Evolution_ pour les améliorations proposées, Plugin_ pour les aspirateurs web).
 
 
 # Plugins
 
 Plugins mis à jour en avance sur SVN
 
-* Allocine (2 passes) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allocine
-* Allmovie (2 passes) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allmovie
-* BoardGameWeek (correction https) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoadGameGeek
-* ReservoirJeux (correction deprecated) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux
-* Fnac (Kerenoc) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC
-* Bedetheque (jpa31) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque
-* Chapitre (Kerenoc) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre
-* Amazon FR et DE (Ubuntu-FR/Varkolak - Kerenoc) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon
-* LeLivre (Varkolak) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre
+* Allocine (2 passes) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allocine)
+* Allmovie (2 passes) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allmovie)
+* BoardGameWeek (correction https) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoadGameGeek)
+* ReservoirJeux (correction deprecated) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux)
+* Fnac (Kerenoc) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC)
+* Bedetheque (jpa31) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque)
+* Chapitre (Kerenoc) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre)
+* Amazon FR et DE (Ubuntu-FR/Varkolak - Kerenoc) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)
+* LeLivre (Varkolak) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre)
 
 Plugins 2016 à vérifier et intégrer
 
