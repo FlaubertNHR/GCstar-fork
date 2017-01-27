@@ -558,7 +558,7 @@ sub DateTimeFormatStrToTime
                                 locale      => $lang);
         my $dt1 = $dt->parse_datetime($date);
         my $dt2 = new DateTime::Format::Strptime(
-                                pattern     => "%d/%m/%y",
+                                pattern     => "%d/%m/%Y",
                                 locale      => $ENV{LANG});
         $str = $dt2->format_datetime($dt1);
     };
