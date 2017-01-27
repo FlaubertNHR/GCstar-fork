@@ -45,7 +45,7 @@ Plugins mis à jour en avance sur SVN
 * Chapitre (Kerenoc) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre
 * Amazon FR et DE (Ubuntu-FR/Varkolak - Kerenoc) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon
 * LeLivre (Varkolak) https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre
-* 
+
 Plugins 2016 à vérifier et intégrer
 
 * JeuxVideoCom (Kerenoc)
