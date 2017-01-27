@@ -254,24 +254,27 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    if (($self->{isEditor} == 1 || $self->{isPublication} == 1) && ($origtext ne ''))
 	    {
 		my @array = split('\(',$origtext);
-		$array[1] =~ s/\)//g;
+		# le champ contenant l'éditeur et la date de parution peut contenir plusieurs parenthèses
+		# on suppose que la dernière contient la date
+		my $myDate = $array[$#array];
 		$array[0] =~ s/^\s+//;
 		$array[0] =~ s/\s+$//g;
 		$array[0] =~ s/\;//g;
-		$array[1] =~ s/^\s+//;
-		$array[1] =~ s/\s+$//g;
+		$myDate =~ s/\)//g;
+		$myDate =~ s/^\s+//;
+		$myDate =~ s/\s+$//g;
                 $self->{curInfo}->{publisher} = $array[0] if ($self->{isEditor} == 1);
 		$self->{isEditor} = 0 ;
 
 		if ($self->{isPublication} == 1)
 		{
-		    my $myDate = $array[1];
 		    eval {
 			my $myPattern = "%d %B %Y";
 			if ($self->getLang() =~ m/EN/)
 			{
 			    $myPattern = "%b. %d %Y";
 			}
+			print "\nDBG pattern ".$myPattern." date ".$myDate;
 			my $dt1 = new DateTime::Format::Strptime(
 			    pattern     => $myPattern,
 			    locale      => $self->getLang(),
@@ -283,7 +286,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 			    on_error    => 'croak');
 			$self->{curInfo}->{publication} = $dt3->format_datetime($dt2);
 		    };
-		    $self->{curInfo}->{publication} = $array[1] if (! $self->{curInfo}->{publication});
+		    $self->{curInfo}->{publication} = $myDate if (! $self->{curInfo}->{publication});
 			
 		};
                 return ;
