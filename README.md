@@ -54,7 +54,7 @@ Plugins 2016 à vérifier et intégrer
 * Discogs (Ilpiero)
 * Bonito (WG)
 * Merlin (WG)
-* GameSport (??)
+* GameSpot (??)
 
 Plugins à retirer
 
