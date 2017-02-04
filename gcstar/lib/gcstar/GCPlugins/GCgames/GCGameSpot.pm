@@ -44,21 +44,30 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{isGame} = 0;
             }
-            elsif (($tagname eq 'ul') && ($attr->{class} eq 'editorial river search-results'))
+            elsif (($tagname eq 'ul') && ($attr->{class} =~ m/editorial/))
             {
                 $self->{isGame} = 1;
             }
-            elsif (($tagname eq 'a') && ($self->{isGame}))
+            elsif (($tagname eq 'li') && ($attr->{class} eq 'media') && $self->{isGame} eq 1)
+            {
+                $self->{isGame} = 2;
+            }
+            elsif (($tagname eq 'li') && ($attr->{class} eq 'media-group') && $self->{isGame} eq 2)
+            {
+                $self->{isGame} = 3;
+            }
+            elsif (($tagname eq 'a') && ($self->{isName} eq 1))
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://www.gamespot.com'.$attr->{href};
             }
-            elsif (($tagname eq 'time') && ($attr->{class} eq 'media-date') && ($self->{isGame}))
+            elsif (($tagname eq 'time') && ($attr->{class} eq 'media-date') && ($self->{isGame} eq 2))
             {
                 $self->{itemsList}[$self->{itemIdx}]->{released} = $attr->{datetime};
                 $self->{isPlatform} = 0;
-
+		# no platform information anymore on GameSpot search page
                 my @array = split(/,/,$self->{itemsList}[$self->{itemIdx}]->{platform});
+		return if (scalar @array eq 0);
                 my $element;
 
                 my $SaveName = $self->{itemsList}[$self->{itemIdx}]->{name};
@@ -70,7 +79,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
 					if ($element ne '')
 					{
-	                    $self->{itemIdx}++;
+					    $self->{itemIdx}++;
     	                $self->{itemsList}[$self->{itemIdx}]->{name} = $SaveName;
         	            $self->{itemsList}[$self->{itemIdx}]->{released} = $SaveDate;
                 	    $self->{itemsList}[$self->{itemIdx}]->{platform} = $element;
@@ -78,11 +87,11 @@ use GCPlugins::GCgames::GCgamesCommon;
 					}
                 }
             }
-            elsif (($tagname eq 'h3') && ($attr->{class} eq 'media-title') && ($self->{isGame}))
+            elsif ($attr->{class} eq 'media-title' && $self->{isGame} eq 2)
             {
                 $self->{isName} = 1;
             }
-            elsif (($tagname eq 'div') && ($attr->{class} eq 'media-byline') && ($self->{isGame}))
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'media-byline') && ($self->{isGame} eq 2))
             {
                 $self->{isPlatform} = 1;
             }
@@ -93,6 +102,11 @@ use GCPlugins::GCgames::GCgamesCommon;
             elsif (($tagname eq 'ul') && ($attr->{class} eq 'paginate'))
             {
                 $self->{isGame} = 0;
+            }
+            elsif (($tagname eq 'li') && ($attr->{class} eq 'media-group'))
+            {
+		# skip news on a game
+                $self->{isGame} = 1;
             }
         }
         elsif ($self->{parsingTips})
@@ -146,6 +160,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{boxpic} =~ s/_medium/_avatar/ if !$self->{bigPics} ;
                 $self->{isBox} = 0;
             }
+	    elsif ($tagname eq 'div' && $attr->{class} eq 'gameObject')
+	    {
+		$self->{isGame} = 1;
+	    }
             elsif (($tagname eq 'dt') && ($attr->{class} eq 'pod-objectStats__title'))
             {
                 $self->{isGame} = 1 if ! $self->{curInfo}->{name};
@@ -158,7 +176,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 	$self->{curInfo}->{exclusive} = 0;
                 }
             }
-            elsif (($tagname eq 'h3') && ($self->{isGame}))
+            elsif (($tagname eq 'h1') && ($self->{isGame}))
             {
                 $self->{isName} = 1 if ! $self->{curInfo}->{name};
             }
@@ -171,7 +189,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{exclusive} = $self->{curInfo}->{exclusive} + 1;
             	$self->{isPlatform} = 1 if ($attr->{class} =~ m/$self->{curInfo}->{platform}/i);
             }
-            elsif (($tagname eq 'div') && ($attr->{class} eq 'media-img imgflare--boxart') && ($self->{isGame}))
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'img imgflare--boxart') && ($self->{isGame}))
             {
                 $self->{isBox} = 1;
             }
@@ -181,22 +199,42 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{isDeveloper} = 0;
                 $self->{isGenre} = 0;
             }
-            elsif (($tagname eq 'dd') && ($attr->{class} eq 'pod-objectStats__deck'))
+            elsif ($attr->{itemprop} eq 'description')
             {
-                $self->{isDesc} = 1;
+                $self->{curInfo}->{description} = $attr->{content};
             }
             elsif (($tagname eq 'div') && ($attr->{class} eq 'gs-score__cell'))
             {
                 $self->{isRating} = 1 if ! $self->{curInfo}->{ratingpress};
+            }
+            elsif (($tagname eq 'span') && ($attr->{itemprop} eq 'datePublished'))
+            {
+                $self->{isReleased} = 1;
             }
         }
     }
 
     sub end
     {
-		my ($self, $tagname) = @_;
-		
-        $self->{inside}->{$tagname}--;
+	my ($self, $tagname) = @_;
+	
+	$self->{inside}->{$tagname}--;
+        if ($self->{parsingList})
+        {
+	    if ($tagname eq 'ul' && $self->{isGame} eq 3)
+	    {
+		$self->{isGame} = 1;
+	    }
+	} 
+	else
+	{
+	    if ($tagname eq 'dd')
+	    {
+		$self->{isGenre} = 0;
+		$self->{isEditor} = 0;
+		$self->{isDeveloper} = 0;
+	    }
+	}
     }
 
     sub text
@@ -211,9 +249,11 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $origtext =~ s/^\s+//;
                 # Enleve les blancs en fin de chaine
                 $origtext =~ s/\s+$//;
-
-                $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
-                $self->{isName} = 0;
+		if (length($origtext) > 1) 
+		{
+		    $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
+		    $self->{isName} = 0;
+		}
             }
             elsif ($self->{isPlatform} eq 2)
             {
@@ -310,26 +350,31 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ($self->{isName})
             {
-                $origtext =~ s/\n//g;
-                $self->{curInfo}->{name} = $origtext;
-                $self->{curInfo}->{platform} = $self->{url_plateforme};
-                $self->{curInfo}->{released} = $self->{url_release};
-                $self->{isName} = 0;
+                $origtext =~ s/^\s*//;
+                $origtext =~ s/\s*$//;
+		$origtext =~ s/\n//g;
+		if (length($origtext) > 0)
+		{
+		    $self->{curInfo}->{name} = $origtext;
+		    $self->{curInfo}->{platform} = $self->{url_plateforme};
+		    $self->{curInfo}->{released} = $self->{url_release};
+		    $self->{isName} = 0;
+		}
             }
             elsif ($self->{isPlatform})
             {
                 $self->{curInfo}->{platform} = $origtext;
                 $self->{isPlatform} = 0;
             }
-            elsif (($origtext eq 'Published By:') && ($self->{isGame}))
+            elsif (($origtext eq 'Published by:') && ($self->{isGame}))
             {
                 $self->{isEditor} = 1;
             }
-            elsif (($origtext eq 'Developed By:')&& ($self->{isGame}))
+            elsif (($origtext eq 'Developed by:')&& ($self->{isGame}))
             {
                 $self->{isDeveloper} = 1;
             }
-            elsif (($origtext eq 'Genre:')&& ($self->{isGame}))
+            elsif (($origtext eq 'Genre(s):')&& ($self->{isGame}))
             {
                 $self->{isGenre} = 1;
             }
@@ -352,7 +397,12 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{description} = $origtext;
                 $self->{isDesc} = 0;
             }
-            else
+            elsif ($self->{isReleased})
+	    {
+		$self->{curInfo}->{released} = $origtext;
+		$self->{isReleased} = 0;	
+	    }
+	    else
             {
                 $origtext =~ s/^\s*//;
                 $origtext =~ s/\s*$//;
@@ -516,6 +566,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
 		my ($self, $url) = @_;
 
+		return $url;
         my $found = index($url,"tpfplatformtpf");
         if ( $found >= 0 )
         {
