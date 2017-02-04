@@ -37,14 +37,15 @@ Ce dépôt a été créé à partir de la source SVN en utilisant **git-svn**, e
 Plugins mis à jour en avance sur SVN
 
 * Allocine (2 passes) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allocine)
-* Allmovie (2 passes) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allmovie)
-* BoardGameWeek (correction https) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoadGameGeek)
-* ReservoirJeux (correction deprecated) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux)
-* Fnac (Kerenoc) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC)
-* Bedetheque (jpa31) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque)
-* Chapitre (Kerenoc) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre)
-* Amazon FR et DE (Ubuntu-FR/Varkolak - Kerenoc) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)
-* LeLivre (Varkolak) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre)
+* Allmovie (2 passes) [branche Plugin_Allmovie](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allmovie)
+* Amazon FR et DE (Ubuntu-FR/Varkolak - Kerenoc) [branche Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)
+* Chapitre (Kerenoc) [branche Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre)
+* Bedetheque (jpa31) [branche Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque)
+* BoardGameWeek (correction https) [branche Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek)
+* Fnac (Kerenoc) [branche Plugin_FNAC](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC)
+* GameSpot (Kerenoc) [branche Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot)
+* LeLivre (Varkolak) [branche Plugin_Le-Livre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre)
+* ReservoirJeux (correction deprecated) [branche Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux)
 
 Plugins 2016 à vérifier et intégrer
 
@@ -54,7 +55,6 @@ Plugins 2016 à vérifier et intégrer
 * Discogs (Ilpiero)
 * Bonito (WG)
 * Merlin (WG)
-* GameSpot (??)
 
 Plugins à retirer
 
