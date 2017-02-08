@@ -45,6 +45,7 @@ Plugins mis à jour en avance sur SVN
 * Fnac (Kerenoc) [branche Plugin_FNAC](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC)
 * GameSpot (Kerenoc) [branche Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot)
 * LeLivre (Varkolak) [branche Plugin_Le-Livre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre)
+* NooSFere (Varkolak) [branche Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere)
 * ReservoirJeux (correction deprecated) [branche Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux)
 
 Plugins 2016 à vérifier et intégrer
