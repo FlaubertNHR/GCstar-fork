@@ -154,22 +154,22 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isTranslator} = 2 ;
             }
-            elsif ($tagname eq 'br')
-            {
-                $self->{isAnalyseTrans} = 1 ;
-            }
             elsif (($tagname eq 'font') && ($attr->{style} eq 'font-size:12px;') && ($self->{isAnalyse} eq 0))
             {
                 $self->{isAnalyse} = 1 ;
             }
-            elsif (($tagname eq 'img') && ($attr->{name} eq 'couverture'))
+            elsif ($tagname eq 'img' && $attr->{alt} eq "Couverture")
             {
-                $self->{curInfo}->{cover} = "http://www.noosfere.org/icarus/livres/" . $attr->{src} ;
+                $self->{curInfo}->{cover} = $attr->{src} ;
             }
             elsif (($tagname eq 'mytpf') && ($attr->{id} eq 'TPFSTARTCOMMENTTPF'))
             {
                 $self->{isDescription} = 1 ;
             }
+	    elsif ($tagname eq 'br')
+	    {
+		$self->{isTranslator} = 0;
+	    }
         }
     }
 
@@ -268,12 +268,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
                 $self->{isAnalyse} = 2 ;
             }
-            elsif ($self->{isAnalyseTrans})
-            {
-                $self->{isTranslator} = 1 if ($origtext =~ m/Traduction/i);
-
-                $self->{isAnalyseTrans} = 0 ;
-            }
             elsif ($self->{isAuthor} eq 2)
             {
                 if (($self->{curInfo}->{authors} eq '') && ($origtext ne ''))
@@ -302,10 +296,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{publication} = $origtext;
                 $self->{isPublication} = 0 ;
             }
-            elsif ($self->{isTranslator} eq 2)
+            elsif ($self->{isTranslator} > 0)
             {
-                $self->{curInfo}->{translator} = $origtext;
-                $self->{isTranslator} = 0 ;
+		$origtext = ", ".$origtext if ($self->{curInfo}->{translator});
+                $self->{curInfo}->{translator} .= $origtext if ($origtext ne ", &");
             }
             elsif ($self->{isDescription})
             {
@@ -314,10 +308,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 else
                 {
-                   $self->{curInfo}->{description} .= $origtext ."\n";
+		    $self->{curInfo}->{description} .= $origtext ."\n";
                 }
             }
-
+	    elsif ($origtext =~ m/Traduction de/i)
+	    {
+                $self->{isTranslator} = 1;
+                $self->{isAuthor} = 0;
+	    }
         }
     } 
 
@@ -347,7 +345,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isSerie} = 0;
         $self->{isDescription} = 0;
         $self->{isTranslator} = 0;
-        $self->{isAnalyseTrans} = 0;
         $self->{isAnalyse} = 0;
 
         return $self;
@@ -362,7 +359,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
+
             # Le descriptif pouvant contenir des balises html je le repere maintenant
+
             my $found = index($html,"Id=\"R");
             if ( $found >= 0 )
             {
@@ -398,14 +397,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                $html2 =~ s|\x{8C}|OE|gi;
                $html2 =~ s|\x{9C}|oe|gi;
 
-               $html = substr($html, 0, $found) . "><mytpf id=\"TPFSTARTCOMMENTTPF\">" . $html2 ."</mytpf><mytpf id=\"TPFENDCOMMENTTPF\"></mytpf>";
-
+               $html = substr($html, 0, $found) . "><mytpf id=\"TPFSTARTCOMMENTTPF\">" . $html2 . "</mytpf><mytpf id=\"TPFENDCOMMENTTPF\"></mytpf>";
             }
-
-            $html =~ s|<b><p>||gmi;
-            $html =~ s|<br><br>|<br>|gmi;
-            $html =~ s|<br><|<|gmi;
         }
+
         
         return $html;
     }
@@ -445,7 +440,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getAuthor
     {
-        return 'TPF';
+        return 'TPF - Varkolak';
     }
     
     sub getLang
