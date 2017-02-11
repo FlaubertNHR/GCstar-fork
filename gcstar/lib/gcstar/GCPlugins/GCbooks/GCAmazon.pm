@@ -274,7 +274,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 			{
 			    $myPattern = "%b. %d %Y";
 			}
-			print "\nDBG pattern ".$myPattern." date ".$myDate;
 			my $dt1 = new DateTime::Format::Strptime(
 			    pattern     => $myPattern,
 			    locale      => $self->getLang(),
