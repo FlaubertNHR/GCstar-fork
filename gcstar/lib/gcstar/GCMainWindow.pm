@@ -3643,7 +3643,7 @@ use Gtk2;
                     $self->openFile($fileName);
                 }
                 elsif (($numbers == 1)
-                 && ($files[0] =~ /^http:\/\//))
+                 && ($files[0] =~ /^https?:\/\//))
                 {
                     # One url has been dropped, parse it for item data
                     $self->loadUrl($files[0]);
@@ -3692,7 +3692,7 @@ use Gtk2;
                     $self->setNbItems;
                 }
             }
-            elsif ((my $url = $data->data) =~ m/^http:\/\//)
+            elsif ((my $url = $data->data) =~ m/^https?:\/\//)
             {
                 $self->loadUrl($url);
             }
