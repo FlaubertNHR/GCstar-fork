@@ -94,12 +94,17 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }	
 
  	    # Detection of authors
-	    if ($tagname eq 'varkauthor')
+	    if ($tagname eq 'span' && $attr->{class} =~ m/author/i)
 	    {
                 $self->{isAuthor} = 1;
                 return ;
 	    }
 
+	    if ($tagname eq 'span' && $self->{isAuthor} eq 2 && $attr->{class} eq 'contribution')
+	    {
+		$self->{isAuthor} = 3;
+	    }
+	    
 	    # Capture of image
 	    if ($tagname eq 'varkimage')
 	    {
@@ -372,13 +377,38 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
 		# Lower case for author names, except for first letters
 		$origtext =~ s/([[:alpha:]]+)/ucfirst(lc $1)/egi;
-                if ($self->{curInfo}->{authors} eq '')
-                {
-                   $self->{curInfo}->{authors} = $origtext;
-                }
+		$self->{author} = $origtext;
+		$self->{isAuthor} = 2;
+	    }
+
+	    elsif ($self->{isAuthor} == 3 && $origtext ne '')
+	    {
+		if ($origtext =~ m/Traduction/i) {
+		    if ($self->{curInfo}->{translator} eq '')
+		    {
+			$self->{curInfo}->{translator} = $self->{author};
+		    }
+		    else
+		    {
+			$self->{curInfo}->{translator} .= ", " . $self->{author};
+		    }
+		}
 		else
 		{
-		   $self->{curInfo}->{authors} .= ", " . $origtext;
+		    # affichage du role
+		    if (! ($origtext =~ m/Auteur/i ))
+		    {
+			$self->{author} .= " ".$origtext;
+			$self->{author} =~ s/, *$//;
+		    }
+		    if ($self->{curInfo}->{authors} eq '')
+		    {
+			$self->{curInfo}->{authors} = $self->{author};
+		    }
+		    else
+		    {
+			$self->{curInfo}->{authors} .= ", " . $self->{author};
+		    }
 		}
 		$self->{isAuthor} = 0 ;
 		return;
@@ -468,8 +498,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    $html =~ s|<div id="booksTitle" class="feature" data-feature-name="booksTitle">|<varktitle>|gi;
 	    # Beginning of book themes
 	    $html =~ s|<ul class="zg_hrsr">|<varkgenre>|gi;
-	    # Beginning of authors
-	    $html =~ s|<span class="author notFaded" data-width="">|<varkauthor>|gi;
             # Beginning of image 
             $html =~ s|class="a-dynamic-image.*frontImage".*data-a-dynamic-image="\{&quot;|><varkimage adress="|;
 
