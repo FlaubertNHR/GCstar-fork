@@ -38,7 +38,8 @@ Plugins mis à jour en avance sur SVN
 
 * Allocine (2 passes) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allocine)
 * Allmovie (2 passes) [branche Plugin_Allmovie](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allmovie)
-* Amazon FR et DE (Ubuntu-FR/Varkolak - Kerenoc) [branche Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)
+* Amazon FR et DE livres (Ubuntu-FR/Varkolak - Kerenoc) [branche Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)
+* Amazon FR films [branche Plugin_Films_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Films_Amazon)
 * Chapitre (Kerenoc) [branche Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre)
 * Bedetheque (jpa31) [branche Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque)
 * BoardGameWeek (correction https) [branche Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek)
