@@ -54,11 +54,13 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                 $self->{beginParsing} = 1
                     if $attr->{src} =~ /go-button-search/;
             }
-            return if ! $self->{beginParsing};
-            if ($tagname eq 'srtitle')
-            {
-                $self->{isTitle} = 1;
-            }
+	    return if ! $self->{beginParsing};
+	    if ($tagname eq 'h2' && $attr->{"data-attribute"} ne '')
+	    {
+		$self->{itemIdx}++;
+		$self->{itemsList}[$self->{itemIdx}]->{url} = $self->{currentRetrieved};
+		$self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{"data-attribute"};
+	    }
             elsif ($tagname eq 'publication')
             {
                 $self->{isPublication} = 1;
@@ -72,21 +74,15 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                 my $urlId;
                 if ($urlId = $self->isItemUrl($attr->{href}))
                 {
-                    $self->{isTitle} = 2 if $self->{isTitle} eq '1';
-                    return if $self->{alreadyRetrieved}->{$urlId};
-                    $self->{alreadyRetrieved}->{$urlId} = 1;
-                    $self->{currentRetrieved} = $urlId;
-                    my $url = $attr->{href}; 
-                    $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
+		    $self->{currentRetrieved} = $attr->{href};
                 }
             }
         }
         else
         {
-            if (($tagname eq "img") && (!$self->{curInfo}->{image}))
+            if (($tagname eq "img") && ($attr->{id} eq 'landingImage') && (!$self->{curInfo}->{image}))
             {
-                $self->{curInfo}->{image} = $self->extractImage($attr);
+		$self->{curInfo}->{image} = $attr->{src};
             }
             elsif (($tagname eq 'div') && ($attr->{class} eq 'content'))
             {
@@ -113,8 +109,9 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             elsif ($tagname eq "span")
             {
             	$self->{insideNameAndDate} = 1 if $attr->{id} eq "btAsinTitle";
+		$self->{isTitle} = 1 if ($attr->{id} eq 'productTitle');
             }
-        }
+	}
     }
 
     sub end
@@ -142,12 +139,6 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
              && ($origtext !~ /^Amazon.fr/))
             {
                 $self->{parsingEnded} = 1;
-            }
-            if ($self->{isTitle})
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isTitle} = 0;
-                return;
             }
             elsif ($self->{isPublication})
             {
@@ -233,6 +224,11 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                 $self->{insideAudio} = 1 if $origtext =~ /Langue\s*:/;
                 $self->{insideSubTitle} = 1 if $origtext =~ /Sous-titres\s*:/;
             }        
+	    elsif ($self->{isTitle} eq 1 && $origtext =~ m/[a-z0-9]/i)
+	    {
+		$self->{curInfo}->{title} = $origtext;
+		$self->{isTitle} = 0;
+	    }
         }
     } 
 
@@ -283,7 +279,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         }
 
         $self->{parsingEnded} = 0;
-        $self->{alreadyRetrieved} = {};
+        $self->{currentRetrieved} = '';
         $self->{beginParsing} = 1;
 
         return $html;
