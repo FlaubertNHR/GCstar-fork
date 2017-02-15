@@ -61,6 +61,11 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 		$self->{itemsList}[$self->{itemIdx}]->{url} = $self->{currentRetrieved};
 		$self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{"data-attribute"};
 	    }
+	    elsif ($tagname eq 'span' && $attr->{class} eq "a-size-small a-color-secondary")
+	    {
+                $self->{isPublication} = 1 if ($self->{itemIdx} > 0);
+                $self->{isActors} = 1 if ($self->{itemIdx} > 0);
+	    }
             elsif ($tagname eq 'publication')
             {
                 $self->{isPublication} = 1;
@@ -88,14 +93,12 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             {
                 $self->{insideContent} = 1;
             }
-            elsif (($tagname eq 'div') && ($attr->{class} eq 'productDescriptionWrapper'))
+            elsif ($tagname eq 'h3')
             {
                 $self->{insideSynopsis} = 1
                     if (!$self->{curInfo}->{synopsis});
-            }
-            elsif (($tagname eq 'div') && ($attr->{class} eq 'emptyClear'))
-            {
-                $self->{insideSynopsis} = 0;
+                $self->{insideOriginal} = 1
+                    if (!$self->{curInfo}->{original});
             }
             elsif (($tagname eq "span") && ($self->{insideAge}) && ($attr->{class} =~ /medSprite/))
             {
@@ -117,13 +120,17 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
     sub end
     {
         my ($self, $tagname) = @_;
-
+	
         $self->{inside}->{$tagname}--;
         if ($tagname eq "li")
         {
             $self->{insideActors} = 0;
             $self->{insideDirector} = 0;
         }
+	elsif ($tagname eq 'div' && $self->{insideSynopsis} eq 2)
+	{
+	    $self->{insideSynopsis} = 0;
+	}
     }
 
     sub text
@@ -140,14 +147,18 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             {
                 $self->{parsingEnded} = 1;
             }
-            elsif ($self->{isPublication})
+            elsif ($self->{isPublication} eq 1 && $origtext =~ m/^[0-9]{4}$/)
             {
                 $origtext =~ m/([0-9]{4})/;
                 $self->{itemsList}[$self->{itemIdx}]->{date} = $1;
                 $self->{isPublication} = 0;
                 return;
             }
-            elsif ($self->{isActors})
+            elsif ($self->{isActors} eq 1) 
+	    {
+		$self->{isActors} = 2 if ($origtext =~ m/Distribution/);
+	    }
+            elsif ($self->{isActors} eq 2)
             {
                 $origtext =~ s/^\s*//;
                 $origtext =~ s/\s*$//;
@@ -188,18 +199,38 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             {
                 $origtext =~ s/^\s//;
                 $origtext =~ s/\n//g;
-                $self->{curInfo}->{time} = $origtext;
+	        $self->{curInfo}->{time} = $origtext;
+	        $self->{curInfo}->{time} =~ s/ [a-z]+/ /i;
+	     
                 $self->{insideTime} = 0;
             }
             elsif ($self->{insideDate})
             {
                 $origtext =~ s/^\s//;
                 $origtext =~ s/\n//g;
-                $origtext =~ s/\-$//;
-                $self->{curInfo}->{date} = $origtext;
+	        $origtext =~ s/\-$//;	     
+                $self->{curInfo}->{date} = $self->decodeDate($origtext);
                 $self->{insideDate} = 0;
             }
-            elsif (($self->{insideSynopsis}) && ($origtext ne ''))
+            elsif (($self->{insideOriginal} eq 1) && ($origtext =~ m/Description du produit/i ))
+            {
+                $self->{insideOriginal} = 2;
+            }
+            elsif (($self->{insideOriginal} eq 2) && ($origtext ne ''))
+            {
+		if ($origtext =~ m/\(.*\),.*,.*minutes/)
+		{
+		    $origtext =~ s/.*\(//;
+		    $origtext =~ s/\).*//;		    
+		    $self->{curInfo}->{original} .= $origtext;
+		}
+		$self->{insideOriginal} = 0;
+            }
+            elsif (($self->{insideSynopsis} eq 1) && ($origtext eq 'Synopsis' || $origtext eq 'Amazon.fr'))
+            {
+                $self->{insideSynopsis} = 2;
+            }
+            elsif (($self->{insideSynopsis} eq 2) && ($origtext ne ''))
             {
                 $self->{curInfo}->{synopsis} .= $origtext;
             }
@@ -293,6 +324,41 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
     sub getLang
     {
         return 'FR';
+    }
+
+    sub decodeDate
+    {
+	my ($self, $date) = @_;
+
+	# date déjà dans le bon format
+	return $date if ($date =~ m|/.*/|);
+	# année seule
+	return "01/01/".$date if ($date =~ m/^[0-9]+$/);
+	# pas d'année
+	return '' if (! $date =~ m/[0-9][0-9][0-9][0-9]/);
+	if ($date =~ m/trimestre/)
+	{
+	    $date =~ s/[^0-9]* *trimestre */ /;
+	    my @dateItems = split(/\s/, $date);
+	    $date = "01/01/".$dateItems[1] if ($dateItems[0] eq '1');
+	    $date = "01/04/".$dateItems[1] if ($dateItems[0] eq '2');
+	    $date = "01/07/".$dateItems[1] if ($dateItems[0] eq '3');
+	    $date = "01/10/".$dateItems[1] if ($dateItems[0] eq '4');
+	    return $date;
+	}
+        # replacement par DateTimeFormatStrToTime si merge GCUtils.pm accepté 
+    
+	# date à convertir au format jour/mois/année
+	my @dateItems = split(/\s/, $date);
+	my @listeMois = ("janvier","février","mars","avril","mai","juin",
+			 "juillet","août","septembre","octobre","novembre","décembre");
+	my $mois = 0;
+	while ($mois < (scalar @listeMois) && $dateItems[1] ne $listeMois[$mois])
+	{
+	    $mois++;
+	}
+	$mois++;
+	return $dateItems[0]."/".sprintf("%02d",$mois)."/".$dateItems[2];
     }
 
 }
