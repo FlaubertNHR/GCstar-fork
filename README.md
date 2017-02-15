@@ -5,13 +5,13 @@ Management of collections (films, music, games, books, etc...)
 
 ## Software
 
-The application is written in Perl with Gtk modules : it running on Linux, Windows and MacOS.
+The application is written in Perl with Gtk modules : it runs on Linux, Windows and MacOS.
 
 ## Project
 
-The upstream project is http://www.gcstar.org/index.en.php by Tian. The source is available under GPL licence on the SVN repository http://gna.org/projects/gcstar .
+The upstream project is [GCstar](http://www.gcstar.org/index.en.php) by Tian. The source is available under GPL licence on the [SVN repository](http://gna.org/projects/gcstar). There is also a [discussion forum](http://forums.gcstar.org/).
 
-Plugins developpement to adapt to the evolution of the web sites used to gather information on the items of the collection is distributed : some appear in forums ( https://forum.ubuntu-fr.org/viewtopic.php?id=1919911 , http://forums.gcstar.org/ ), others is open sources repositories.
+GCstar used a plugin system to gather information on collection items by scrapping various web sites. The developpement of these plugins is currently very distributed : some appear in forums ( https://forum.ubuntu-fr.org/viewtopic.php?id=1919911 , http://forums.gcstar.org/ ), others is open sources repositories.
 
 This repository was created directly from the SVN using git-svn, trying to preserve tags and authors (some emails must be wrong though). The [master](https://gitlab.com/Kerenoc/GCstar/tree/master) branch is intended to be pulled directly from upstream "trunk". All modifications should go in branches, waiting to be integrated in the SVN. The [Test](https://gitlab.com/Kerenoc/GCstar/tree/Test) branch is there to merge all current changes. Currently, to facilitate the possible contribution to the SVN version, each proposal has a separate branch (starting with Fix_ for bug fixing, Evolution_ for enhancement proposals, Plugin_ for modifications on the web scrapping functions).
 
@@ -25,9 +25,9 @@ GCstar est écrit en Perl avec des extension Gtk : il tourne sur Linux, Windows 
 
 ## Projet
 
-Le projet d'origine créé par Tian est sur le site http://www.gcstar.org/index.en.php . Le code source en license GPL est disponible via SVN sur http://gna.org/projects/gcstar .
+Le projet d'origine créé par Tian est [GCstar](http://www.gcstar.org/). Le code source en license GPL est disponible sur un [dépôt SVN](http://gna.org/projects/gcstar). Il existe aussi un [forum de discussion](http://forums.gcstar.org/).
 
-Les développements de plugins pour s'adapter aux évolutions des sites web qui fournissent des renseignements sur les éléments des collections sont actuellement répartis et connus via des forums ( https://forum.ubuntu-fr.org/viewtopic.php?id=1919911 , http://forums.gcstar.org/ ) ou sur des forges.
+GCstar utilise un système de plugins pour collecter de l'information sur des sites web. Les développements de ces plugins sont actuellement très répartis et connus via des forums ( https://forum.ubuntu-fr.org/viewtopic.php?id=1919911 , http://forums.gcstar.org/ ) ou sur des forges.
 
 Ce dépôt a été créé à partir de la source SVN en utilisant **git-svn**, en essayant de préserver les tags et les auteurs (sans doute des erreurs dans les adresses mail). La branche [master](https://gitlab.com/Kerenoc/GCstar/tree/master) est destinée à rester synchronisée avec le "trunk" de SVN. Les développements doivent se faire dans des branches spécifiques en attendant leur intégration dans SVN. La branche [Test](https://gitlab.com/Kerenoc/GCstar/tree/Test) permet de fusionner toutes les modifications et avoir une version à jour pour tests et utilisation. Pour faciliter leur intégration "upstream", les propositions doivent se faire dans des branches séparée (nom commençant par Fix_ pour les corrections de bugs identifiés, Evolution_ pour les améliorations proposées, Plugin_ pour les aspirateurs web).
 
