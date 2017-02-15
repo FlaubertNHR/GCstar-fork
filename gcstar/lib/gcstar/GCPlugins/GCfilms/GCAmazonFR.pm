@@ -111,6 +111,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             }
             elsif ($tagname eq "span")
             {
+		$self->{insideTheme} = 1 if ($attr->{class} eq "zg_hrsr_ladder");
             	$self->{insideNameAndDate} = 1 if $attr->{id} eq "btAsinTitle";
 		$self->{isTitle} = 1 if ($attr->{id} eq 'productTitle');
             }
@@ -130,6 +131,10 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 	elsif ($tagname eq 'div' && $self->{insideSynopsis} eq 2)
 	{
 	    $self->{insideSynopsis} = 0;
+	}
+	elsif ($tagname eq 'span')
+	{
+	    $self->{insideTheme} = 0;
 	}
     }
 
@@ -246,6 +251,14 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                 $self->{curInfo}->{subt} = $origtext;
                 $self->{insideSubTitle} = 0;
             }
+	    elsif ($self->{insideTheme} eq 1)
+	    {
+		if (! ($origtext =~ m/Blu-ray/i || $origtext =~ m/[>,]/ || $origtext =~ m/^dans/))
+		{
+		    $origtext = ", ".$origtext if ($self->{curInfo}->{genre});
+		    $self->{curInfo}->{genre} .= $origtext;
+		}
+	    }
             elsif ($self->{inside}->{b})
             {
                 $self->{insideActors} = 1 if $origtext =~ /Acteurs\s*:/;
