@@ -87,7 +87,12 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         {
             if (($tagname eq "img") && ($attr->{id} eq 'landingImage') && (!$self->{curInfo}->{image}))
             {
-		$self->{curInfo}->{image} = $attr->{src};
+		if ($attr->{src} =~ m/data:image/)
+		{
+		    # image sent in HTML (film 2010)
+		    $self->{curInfo}->{image} = $attr->{"data-a-dynamic-image"} if ($attr->{"data-a-dynamic-image"});
+		}
+		$self->{curInfo}->{image} = $attr->{src} if (! ($attr->{src} =~ m/data:image/));
             }
             elsif (($tagname eq 'div') && ($attr->{class} eq 'content'))
             {
@@ -100,6 +105,10 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
                 $self->{insideOriginal} = 1
                     if (!$self->{curInfo}->{original});
             }
+	    elsif (($tagname eq 'br' || $tagname eq 'a') && $self->{insideSynopsis} eq 2)
+	    {
+		$self->{insideSynopsis} = 0;
+	    }
             elsif (($tagname eq "span") && ($self->{insideAge}) && ($attr->{class} =~ /medSprite/))
             {
                 $attr->{class} =~ s/\s*$//;
@@ -112,7 +121,6 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             elsif ($tagname eq "span")
             {
 		$self->{insideTheme} = 1 if ($attr->{class} eq "zg_hrsr_ladder");
-            	$self->{insideNameAndDate} = 1 if $attr->{id} eq "btAsinTitle";
 		$self->{isTitle} = 1 if ($attr->{id} eq 'productTitle');
             }
 	}
@@ -175,14 +183,9 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         }
         else
         {
-            $origtext =~ s/\s{2,}//g;
+            $origtext =~ s/\s{2,}/ /g;
 
-            if ($self->{insideNameAndDate})
-            {
-                $self->{curInfo}->{title} = $origtext;
-                $self->{insideNameAndDate} = 0;
-            }
-            elsif (($self->{insideActors}) && ($origtext !~ /^,/))
+            if (($self->{insideActors}) && ($origtext !~ /^,/))
             {
                 $origtext =~ s/^\s//;
                 $origtext =~ s/\s+,/,/;
@@ -270,6 +273,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             }        
 	    elsif ($self->{isTitle} eq 1 && $origtext =~ m/[a-z0-9]/i)
 	    {
+		$origtext =~ s/^ *//;
 		$self->{curInfo}->{title} = $origtext;
 		$self->{isTitle} = 0;
 	    }
@@ -309,17 +313,9 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         }
         else
         {
-            $html =~ s/(<i>|<\/i>)//gim;
-            $html =~ s/<p>/\n/gim;
-            $html =~ s|</p>|\n|gim;
-            $html =~ s/(<ul>|<\/ul>)/\n/gim;
-            $html =~ s/<li>([^<])/- $1/gim;
-            $html =~ s|([^>])</li>|$1\n|gim;
-            $html =~ s|<br ?/?>|\n|gi;
-            $html =~ s|<a href="/gp/imdb/[^"]*">(.*?)</a>|$1|gm;
-#            $html =~ s/<a href="\/exec\/obidos\/search-handle-url\/index=dvd-fr&field-(?:actor|director|keywords)=[^\/]*\/[-0-9]*">([^<]*)<\/a>/$1/gm;
-            $html =~ s/<a href="\/exec\/obidos\/search-handle-url\/index=dvd-fr&field-(?:actor|director|keywords)=[^\/]*">([^<]*)<\/a>/$1/gm;
-            #"
+	    # problem when an image is embedded in the HTML (film 2010)
+	    # the attribute data-a-dynamic-image="{&quote;http would return {
+	    $html =~ s/data-a-dynamic-image="\{&quot;/data-a-dynamic-image="/;
         }
 
         $self->{parsingEnded} = 0;
