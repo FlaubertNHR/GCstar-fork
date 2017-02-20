@@ -416,7 +416,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         # f=3 ?
         # return "http://www.allocine.fr/recherche/?q=$word&f=3&rub=1";
-        return "http://www.allocine.fr/recherche/?q=$word";
+        return "http://www.allocine.fr/recherche/1/?q=$word";
     }
 
     sub getSearchCharset
