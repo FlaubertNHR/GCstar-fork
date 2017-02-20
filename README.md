@@ -49,6 +49,10 @@ Plugins mis à jour en avance sur SVN
 * NooSFere (Varkolak) [branche Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere)
 * ReservoirJeux (correction deprecated) [branche Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux)
 
+Plugins fonctionnant suite à des évolutions
+
+* MusicBrainz (Tian)
+
 Plugins 2016 à vérifier et intégrer
 
 * BDphile (Gitlab/Jonas)
