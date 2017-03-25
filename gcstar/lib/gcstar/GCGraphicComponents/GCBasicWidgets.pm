@@ -880,7 +880,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         }
         elsif ($type eq 'numeric text')
         {
-            new GCCheckedText('0-9.');
+            $self->{from} = new GCCheckedText('0-9.');
             $self->{to} = new GCCheckedText('0-9.');
         }
         elsif ($type eq 'date')
