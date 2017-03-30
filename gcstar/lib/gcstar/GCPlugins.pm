@@ -636,6 +636,8 @@ sub loadAllPlugins
 
             $self->setModel($model);
 
+            $self->getDoubleList->setDataHandler($self);
+
             if (! $self->{model}->{preferences}->exists('multisite'))
             {
                 $self->preFill;
@@ -654,7 +656,6 @@ sub loadAllPlugins
                 $self->clearList;
             });            
             
-            $self->getDoubleList->setDataHandler($self);
             $self->getDoubleList->addBottomButtons($langButton,$clearButton);
             
             return $self;
