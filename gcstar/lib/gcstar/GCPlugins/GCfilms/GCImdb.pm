@@ -77,18 +77,32 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($tagname eq "h1")
             {
-                if ($attr->{class} eq "header")
+                if ($attr->{itemprop} eq "name")
                 {
                     $self->{insideHeader} = 1;
                 }
             }
-            elsif ($tagname eq "div")
+            elsif ($tagname eq "meta")
             {
-                if ($attr->{class} eq "infobar")
+                if ($attr->{itemprop} eq "contentRating")
                 {
-                    $self->{insideInfobar} = 1;
-                }
+#                    my $cert = $attr->{content};
+#                    $self->{curInfo}->{age} = 1 if ($cert eq 'Unrated') || ($cert eq 'Open');
+#                    $self->{curInfo}->{age} = 2 if ($cert eq 'G') || ($cert eq 'Approved');
+#                    $self->{curInfo}->{age} = 5 if ($cert eq 'PG') || ($cert eq 'M') || ($cert eq 'GP');
+#                    $self->{curInfo}->{age} = 13 if ($cert eq 'PG_13');
+#                    $self->{curInfo}->{age} = 17 if ($cert eq 'R');
+#                    $self->{curInfo}->{age} = 18  if ($cert eq 'NC_17') || ($cert eq 'X');
+#
+                     ($self->{curInfo}->{age} = $attr->{content}) =~ s/.*?([0-9]+)$/$1/;
+
+                 }
             }
+            elsif (($tagname eq "div")
+                && ($attr->{class} eq "originalTitle"))
+                {
+                    $self->{insideOriginalTitle} = 1;
+                }
             elsif ($tagname eq "table")
             {
                 if ($attr->{class} eq "cast_list")
@@ -96,15 +110,23 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{insideCastList} = 1;
                 }
             }
+            elsif ($tagname eq "time")
+            {
+                if ($attr->{itemprop} eq "duration")
+                {
+                     ($self->{curInfo}->{time} = $attr->{datetime}) =~ s/[A-Z]*([0-9]+)M/$1\ min/;              
+                }
+            }
             elsif ($tagname eq "span")
             {
+                $self->{insideOriginalTitle} = 0;
                 if ($attr->{itemprop} eq "ratingValue")
                 {
                     $self->{insideRating} = 1;
                 }
-                elsif ($attr->{class} eq "title-extra")
+                elsif ($attr->{itemprop} eq "genre")
                 {
-                    $self->{insideOriginalTitle} = 1;
+                    $self->{insideGenre} = 1;
                 }
                 elsif ($self->{insideCastList})
                 {
@@ -123,16 +145,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         ($self->{curInfo}->{image} = $attr->{src}) =~ s/_V1\._.+\./_V1\._SX1000_SY1000_\./;
                     }
                 }
-                elsif ($self->{insideInfobar} && $attr->{src} =~ m|/certificates/us/|)
-                {
-                    my $cert = $attr->{title};
-                    $self->{curInfo}->{age} = 1 if ($cert eq 'Unrated') || ($cert eq 'Open');
-                    $self->{curInfo}->{age} = 2 if ($cert eq 'G') || ($cert eq 'Approved');
-                    $self->{curInfo}->{age} = 5 if ($cert eq 'PG') || ($cert eq 'M') || ($cert eq 'GP');
-                    $self->{curInfo}->{age} = 13 if $cert eq 'PG_13';
-                    $self->{curInfo}->{age} = 17 if $cert eq 'R';
-                    $self->{curInfo}->{age} = 18  if ($cert eq 'NC_17') || ($cert eq 'X');
-                }
             }
             elsif ($tagname eq "a")
             {
@@ -140,19 +152,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideYear} = 1; 
                 }
-                elsif ($self->{insideInfobar} && $attr->{href} =~ m/genre/)
-                {
-                    $self->{insideGenre} = 1;
-                }
             }
             elsif ($tagname eq 'td')
             {
                 if ($self->{insideCastList})
                 {
-                    #if ($attr->{class} eq 'name')
-                    #{
-                        #$self->{insideActor} = 1;
-                    #}
                    if ($attr->{class} eq 'character')
                     {
                         $self->{insideRole} = 1;
@@ -205,7 +209,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq "span")
             {
                 $self->{insideRating} = 0;
-                $self->{insideOriginalTitle} = 0;
             }
             elsif ($tagname eq "table")
             {
@@ -245,7 +248,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         
         if ($self->{parsingList})
         {
-            #if ($self->{inside}->{h1} && $origtext !~ m/IMDb\s*Title\s*Search/i)
             if ($self->{inside}->{title} && $origtext !~ m/Find\s-\sIMDb/i)
             {
                 $self->{parsingEnded} = 1;
@@ -267,7 +269,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            if ($self->{insideHeader})
+#            if ($self->{insideOriginalTitle} && !$self->{inside}->{span})
+            if ($self->{insideOriginalTitle})
+           {
+                  $self->{curInfo}->{original} = $origtext;
+            }
+            elsif ($self->{insideHeader})
             {
                 if ($self->{insideYear})
                 {
@@ -281,14 +288,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         $self->{curInfo}->{original} = $origtext;
                     }
                 }
-                elsif ($self->{insideOriginalTitle} && !$self->{inside}->{i})
-                {
-                    $self->{curInfo}->{original} = $origtext;
-                }
             }
-            elsif ($self->{insideInfobar})
-            {
-                if ($self->{insideGenre})
+             elsif ($self->{insideGenre})
                 {
                     if ($self->{curInfo}->{genre})
                     {
@@ -296,11 +297,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     }
                     $self->{curInfo}->{genre} .= $origtext;
                 }
-                elsif ($origtext =~ m/([0-9]+ min)/)
-                {
-                    $self->{curInfo}->{time} = $1;
-                }
-            }
             elsif ($self->{insideRating} && $origtext =~ m/[0-9]\.[0-9]/)
             {
                 $self->{curInfo}->{ratingpress} = int($origtext + 0.5);
@@ -339,19 +335,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{synopsis} = $origtext;
                 $self->{insideStoryline} = 0;
             }
-            elsif ($self->{insideDirector} && $self->{inside}->{div})
+            elsif ($self->{insideDirector} && $self->{inside}->{div} && $self->{inside}->{span})
             {
                     $origtext =~ s/,/, /;
+                    $origtext =~ s/\(as\ .*\)$//;
+                    $origtext =~ s/\(uncredited\)//;
                     $self->{curInfo}->{director} .= $origtext;		
+
             }
-            elsif ($self->{insideReleaseDate} && !$self->{curInfo}->{date}) {
-                if ($origtext =~ m/([0-9]{4})/)
-                {
-                    $self->{curInfo}->{date} = $1;
-                    $self->{insideReleaseDate} = 0;
-                }
-            }
-            
             if ($self->{inside}->{h2})
             {
                 $self->{insideStoryline} = 1 if ($origtext eq "Storyline");
@@ -359,9 +350,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{inside}->{h4})
             {
                 $self->{insideDirector} = 1 if $origtext =~ m/Directors?:/;
-                $self->{insideTime} = 1 if $origtext =~ m/Runtime:/;
                 $self->{insideNat} = 1 if $origtext =~ m/Country:/;
-                $self->{insideReleaseDate} = 1 if $origtext =~ m/Release Date:/;
             }
         }
     }
@@ -372,6 +361,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless ($self, $class);
+
+#        uncomment this line to search english titles
+#        $self->{ua}->default_header('Accept-Language' => 'en-US');
+
 
         $self->{hasField} = {
             title => 1,
