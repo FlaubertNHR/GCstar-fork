@@ -83,6 +83,7 @@ use GCExport::GCExportBase;
     {
         my $self = shift;
         $self->{genericModelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/GCstar';
+
         if ($self->{model})
         {
             $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;
@@ -103,6 +104,7 @@ use GCExport::GCExportBase;
 
         my $defaultModel = '';
         $self->{isGeneric} = {};
+	
         foreach (glob $self->{modelsDir}.'/*')
         {
             next if ($_ =~ /\/CVS$/) || ($_ =~ /\.png$/);
@@ -240,7 +242,7 @@ use GCExport::GCExportBase;
     sub wantsFieldsSelection
     {
         my $self = shift;
-        return 1;
+        return $self->{wantsFieldsSelection};
     }
     
     sub wantsImagesSelection
