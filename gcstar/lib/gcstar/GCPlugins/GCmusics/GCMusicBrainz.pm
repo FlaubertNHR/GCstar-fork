@@ -33,6 +33,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     use base 'GCPlugins::GCmusics::GCmusicsPluginsBase';
     use XML::Simple;
     use Locale::Country;
+    use JSON qw( decode_json );
 
     sub parse
     {
@@ -68,6 +69,20 @@ use GCPlugins::GCmusics::GCmusicsCommon;
         }
         else
         {
+	    # plugin with multiple passes : {curInfo}->{title} is set during the first pass
+	    if ($self->{curInfo}->{title})
+	    {
+		# second pass is json from coverartarchive.org
+		my $resu = decode_json($page);
+		for my $image (@{$resu->{images}})
+		{
+		    if ((!$self->{curInfo}->{cover}) || $image->{front})
+		    {
+			$self->{curInfo}->{cover} = $image->{image};
+		    }
+		}
+		return;
+	    }
             $xml = $xs->XMLin($page,
                               ForceArray => ['track', 'event', 'relation', 'relation-list','tag'],
                               KeyAttr => {'track' => ''});
@@ -95,8 +110,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 }
                 elsif ($relation->{'target-type'} eq 'Url')
                 {   
-                    # Look for url type relations. Currently only jamendo works, but we should also cover the archive.org
-                    # relations         
+                    # Look for url type relations. 
+                    # Get covers from jamendo. 
                     for my $rel (@{$relation->{relation}})
                     {   
                         # Alternate cover art sites             
@@ -189,7 +204,13 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 {
                     $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.MZZZZZZZ.jpg'
                 }
-            }                    
+            }
+
+            # Get other URL to try covers from coverartarchive.org 
+            if (!$self->{curInfo}->{cover})
+            {
+		$self->{curInfo}->{nextUrl} = "http://coverartarchive.org/release/".$xml->{release}->{id};
+            }
         }
     }
 
