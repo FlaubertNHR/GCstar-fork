@@ -140,6 +140,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $tagname) = @_;
         
         $self->{inside}->{$tagname}--;
+	$self->{insideTitleVO} = 0 if ($tagname eq "vo");
     }
 
     sub text
