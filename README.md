@@ -36,8 +36,8 @@ Ce dépôt a été créé à partir de la source SVN en utilisant **git-svn**, e
 
 Plugins mis à jour en avance sur SVN
 
-* Allocine (2 passes) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allocine)
-* Allmovie (2 passes) [branche Plugin_Allmovie](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allmovie)
+* Allocine (Tian) (2 passes) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allocine)
+* Allmovie (Zombiepig) (2 passes) [branche Plugin_Allmovie](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allmovie)
 * Amazon FR et DE livres (Ubuntu-FR/Varkolak - Kerenoc) [branche Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)
 * Amazon FR films [branche Plugin_Films_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Films_Amazon)
 * Chapitre (Kerenoc) [branche Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre)
@@ -47,6 +47,7 @@ Plugins mis à jour en avance sur SVN
 * GameSpot (Kerenoc) [branche Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot)
 * Imdb (snaporaz) [branche Plugin_Imdb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Imdb)
 * LeLivre (Varkolak) [branche Plugin_Le-Livre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre)
+* MusicBrainz (Tian) [branche Plugin_MusicBrainz](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MusicBrainz)
 * NooSFere (Varkolak) [branche Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere)
 * ReservoirJeux (correction deprecated) [branche Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux)
 
