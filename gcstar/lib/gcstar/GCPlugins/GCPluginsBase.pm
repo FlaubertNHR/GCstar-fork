@@ -290,7 +290,11 @@ use utf8;
             foreach my $line(@{$value})
             {
                 my $i = 0;
-                map {$_ = decode($self->getCharset, $_)} @{$line};
+		# some sites don't follow their own encoding
+                eval {
+		    map {$_ = decode($self->getCharset, $_)} @{$line};
+		};
+		warn "In PluginsBase ".$@ if $@;
             }
         }
         else
