@@ -92,7 +92,10 @@ use GCExport::GCExportBase;
 
         eval {
             chdir $baseDir;
-            die 'Directory not writable' if !-w '.';
+	    if ($^O !~ /win32/i) # inconsistent behaviour between Strawberry and Active versions
+	    {
+		die 'Directory not writable' if !-w '.'
+	    }
             mkdir $self->{imageDir};
 
             $self->{currentDir} = getcwd;
