@@ -352,15 +352,14 @@ use GCExport::GCExportBase;
             $template =~ s/ /_/;
             if ($self->{isGeneric}->{$template})
             {
-                $file = $self->{genericModelsDir}.'/'.$self->{options}->{template};
+                $file = $self->{genericModelsDir}.'/'.$template;
             }
             else
             {
-                $file = $self->{modelsDir}.'/'.$self->{options}->{template};
+                $file = $self->{modelsDir}.'/'.$template;
             }
 
             $file =~ s/"//g;
-            #"
         }
         # The problem should only happen when using command line, so a die is enough.
         open FILE, $file or die "\nModel $template doesn't exist for this kind of collection";
