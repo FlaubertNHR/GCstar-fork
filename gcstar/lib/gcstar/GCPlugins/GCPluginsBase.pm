@@ -140,9 +140,8 @@ use utf8;
                 $response = $ua->get($url);
             }
             
-			#UnclePetros 03/07/2011:
+	    #UnclePetros 03/07/2011:
             #code to handle correctly 302 response messages
-            my $label1 = $response->code;
             if($response->code == '302'){
             	my $location = $response->header("location");
             	$response = $ua->get($location);
@@ -346,7 +345,12 @@ use utf8;
                 $self->{curInfo}->{$_} =~ s/[ \t]*$//gm;
             }
         }
-        $self->{curInfo}->{$self->{urlField}} .= $GCModel::linkNameSeparator.$self->getName;
+
+	# check if button label for web site is already set
+	my $label = $GCModel::linkNameSeparator.$self->getName;
+	$self->{curInfo}->{$self->{urlField}} .= $label
+	    if (!($self->{curInfo}->{$self->{urlField}} =~ m/$label/));
+
         return $self->{curInfo};
     }
 
