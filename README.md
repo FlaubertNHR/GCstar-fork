@@ -64,6 +64,10 @@ Plugins 2016 à vérifier et intégrer
 * Bonito (WG)
 * Merlin (WG)
 
+Plugins à faire évoluer
+
+* TheMovieDB : new version of API and new key to generate?
+
 Plugins à retirer
 
 * Alapage
