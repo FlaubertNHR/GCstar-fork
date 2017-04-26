@@ -128,6 +128,7 @@ use GCExport::GCExportBase;
                 $self->{genericAdded} = 1;
             }
         }
+        $self->{wantsFieldsSelection} = 1 if ($self->{genericModels} || $self->{genericAdded});
         $self->{modelsFiles} .= 'UseFile,';
         return [
         {
