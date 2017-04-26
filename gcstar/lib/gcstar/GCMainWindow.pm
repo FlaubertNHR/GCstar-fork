@@ -424,6 +424,7 @@ use Gtk2;
                 $plugin->{urlField} = $self->{model}->{commonFields}->{url};
                 $plugin->{bigPics} = $self->{options}->bigPics;
                 $plugin->{searchField} = $searchField;
+                $plugin->{nextUrl} = "" if ($pass == 1);
             
                 $self->setWaitCursor($self->{lang}->{StatusSearch}.' ('.$plugin->getName.')');
                 # Perform the load
