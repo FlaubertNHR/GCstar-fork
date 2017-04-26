@@ -393,6 +393,9 @@ use Gtk2;
             $plugin = $self->{plugin};
         }
 
+	# index of next plugin to try
+	my $idxPlugin = -1;
+	
         # Loop through search/select routine for plugin's desired number of passes
         for (my $pass = 1; $pass <= $plugin->getNumberPasses; $pass++)
         {
@@ -538,7 +541,10 @@ use Gtk2;
                     $pluginType = 'ask';
                 }
                 # Call the same method again with new plugin
-                $self->searchItem($query, $pluginType, $idx, $searchField, $queries);
+		$idxPlugin = $idx;
+		# Break the loop for multipass plugin
+		last; 
+
             }
             # Just one item, directly fetch its information
             elsif ($itemNumber == 1)
@@ -617,10 +623,19 @@ use Gtk2;
                 # If the user pressed Next button, call the same method again with next plugin
                 elsif ($next)
                 {
-                    $self->searchItem($query, $pluginType, $currentPlugin + 1, $searchField, $queries);
+		    $idxPlugin = $currentPlugin + 1;
+		    # break the loop for multipass plugin
+		    last;
+
                 }
             }
         }
+	if ($idxPlugin != -1)
+	{
+	    # trying another site
+	    $self->searchItem($query, $pluginType, $idxPlugin, $searchField, $queries);
+	}
+	
     }
 
     sub searchItemInfoWithPluginList
@@ -700,6 +715,7 @@ use Gtk2;
                 $plugin->{urlField} = $self->{model}->{commonFields}->{url};
                 $plugin->{bigPics} = $self->{options}->bigPics;
                 $plugin->{searchField} = $searchField;
+                $plugin->{nextUrl} = "" if ($pass == 1);
             
                 $self->setWaitCursor($self->{lang}->{StatusSearch}.' ('.$plugin->getName.')');
                 # Perform the load
