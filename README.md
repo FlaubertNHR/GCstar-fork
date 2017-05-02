@@ -49,6 +49,7 @@ Plugins mis à jour en avance sur SVN
 * Imdb (snaporaz) [branche Plugin_Imdb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Imdb)
 * LeLivre (Varkolak) [branche Plugin_Le-Livre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre)
 * MusicBrainz (Tian) [branche Plugin_MusicBrainz](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MusicBrainz)
+* Moviecovers (2emeagauche) [branche Plugin_Moviecovers](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Moviecovers)
 * NooSFere (Varkolak) [branche Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere)
 * ReservoirJeux (correction deprecated) [branche Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux)
 
