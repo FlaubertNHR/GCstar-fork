@@ -63,11 +63,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     if ($alt =~ /^Recto/)
                     {
-#                        $src =~ s/http\:\/\/www\.moviecovers\.com\/DATA\/thumbs\/films\-[A-Za-z0-9-]+\/(.*)/$1/;
+                        #$src =~ s/http\:\/\/www\.moviecovers\.com\/DATA\/thumbs\/films\-[A-Za-z0-9-]+\/(.*)/$1/;
                         $src =~ s/http\:\/\/moviecovers\.com\/DATA\/thumbs\/films\-[A-Za-z0-9-]+\/(.*)/$1/;
                         $self->{curInfo}->{image} =
-                          "http://moviecovers.com/DATA/zipcache/" . $src;
-#                          "http://data.moviecovers.com/DATA/zipcache/" . $src;
+                          "http://moviecovers.com/getjpg.html/" . $src;
+						  #"http://moviecovers.com/DATA/zipcache/" . $src;
+                          #"http://data.moviecovers.com/DATA/zipcache/" . $src;
                     }
                 }
             }
