@@ -1308,7 +1308,7 @@ use Gtk2;
             $suffix ||= $self->{defaultPictureSuffix};
             my $picture = $self->getUniqueImageFileName($suffix, $title);
     
-            if ($picUrl =~ m|^http://|)
+            if ($picUrl =~ m|^https?://|)
             {
                 $self->setWaitCursor($self->{lang}->{StatusGetImage});
                 GCUtils::downloadFile($picUrl, $picture, $self);
