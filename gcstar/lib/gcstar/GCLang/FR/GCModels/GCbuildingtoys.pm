@@ -35,8 +35,18 @@
         Items => {0 => 'Ensemble',
                   1 => 'Ensemble',
                   X => 'Ensembles',
-                  lowercase1 => 'ensemble',
-                  lowercaseX => 'ensemble'
+
+                  I1 => 'Un ensemble',
+                  D1 => 'L\'ensemble',
+                  DX => 'Les ensembles',
+                  DD1 => 'De l\'ensemble',
+                  M1 => 'Cet ensemble',
+                  C1 => ' ensemble',
+                  DA1 => '\'ensemble',
+                  DAX => '\'ensembles',
+#                  lowercase1 => 'ensemble',
+#                  lowercaseX => 'ensemble',
+#		  lowercaseDAX => 'd\'ensembles'
                   },
         NewItem => 'Nouvel ensemble',
     

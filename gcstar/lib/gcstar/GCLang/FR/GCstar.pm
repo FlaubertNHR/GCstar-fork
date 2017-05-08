@@ -157,7 +157,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'MenuHelp' => '_Aide',
             'MenuHelpContent' => '_Contenu',
             'MenuAllPlugins' => 'Voir les _modules',
-            'MenuBugReport' => 'Signaler    un _dysfonctionnement',
+            'MenuBugReport' => 'Signaler un _dysfonctionnement',
             'MenuAbout' => 'À _propos de GCstar',
 
         'MenuNewWindow' => 'Afficher {lowercaseD1} dans une nouvelle fenêtre', # Accepts model codes
