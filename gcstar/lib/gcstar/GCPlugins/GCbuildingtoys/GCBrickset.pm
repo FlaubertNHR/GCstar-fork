@@ -83,7 +83,7 @@ use GCPlugins::GCPluginsBase;
                 if $self->{currentAttr};
             if ($self->{currentAttr} eq 'internalId')
             {
-                $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://brickset.com/api/v2.asmx/getSet?apiKey=UthW-nzee-P8f6&userHash=&setID='.$origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = 'https://brickset.com/api/v2.asmx/getSet?apiKey=UthW-nzee-P8f6&userHash=&setID='.$origtext;
             }
         }
         else
@@ -101,7 +101,7 @@ use GCPlugins::GCPluginsBase;
     sub getAdditionalImages
     {
         my $self = shift;
-        my $url = 'http://brickset.com/api/v2.asmx/getAdditionalImages?apiKey=UthW-nzee-P8f6&setID='.$self->{curInfo}->{internalId};
+        my $url = 'https://brickset.com/api/v2.asmx/getAdditionalImages?apiKey=UthW-nzee-P8f6&setID='.$self->{curInfo}->{internalId};
         $self->{parsingTips} = 1;
         my $xml = $self->loadPage($url, 0, 1);
         my $xs = XML::Simple->new;
@@ -172,7 +172,8 @@ use GCPlugins::GCPluginsBase;
     {
         my ($self, $word) = @_;
         $word =~ s/\+/ /g;
-        return 'http://brickset.com/api/v2.asmx/getSets?apiKey=UthW-nzee-P8f6&userHash=&theme=&subtheme=&year=&owned=&wanted=&orderby=YearFromDESC&pageSize=200&pageNumber=&userName=&setNumber=&query='.$word;
+        return 'https://brickset.com/api/v2.asmx/getSets?apiKey=UthW-nzee-P8f6&userHash=&theme=&subtheme=&year=&owned=&wanted=&orderby=YearFromDESC&pageSize=200&pageNumber=&userName=&setNumber=&query='.$word;
+	
         #return 'http://brickset.com/sets?query='.$word;
     }
     
@@ -184,7 +185,7 @@ use GCPlugins::GCPluginsBase;
         {
             if ($url =~ /internalID=(\d*)/)
             {
-                return 'http://brickset.com/api/v2.asmx/getSet?apiKey=UthW-nzee-P8f6&userHash=&setID='.$1;
+                return 'https://brickset.com/api/v2.asmx/getSet?apiKey=UthW-nzee-P8f6&userHash=&setID='.$1;
             }
         }
         else

@@ -509,6 +509,7 @@ sub getDisplayedImage
 }
 
 use LWP::UserAgent;
+use LWP::Protocol::https;
 sub downloadFile
 {
     my ($url, $dest, $settings) = @_;
@@ -517,6 +518,7 @@ sub downloadFile
     $browser->cookie_jar(HTTP::Cookies::Netscape->new(
         'file' => $settings->{options}->cookieJar));
     $browser->agent($settings->{agent});
+    $browser->ssl_opts(verify_hostname => 0);
     $browser->default_headers->referer($url);
     $browser->get($url, ':content_file' => $dest);
 }

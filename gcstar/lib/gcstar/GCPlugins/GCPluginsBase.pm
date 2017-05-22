@@ -29,6 +29,7 @@ use utf8;
     package GCPluginParser;
     use base qw(HTML::Parser);
     use LWP::Simple qw($ua);
+    use LWP::Protocol::https;
     use HTTP::Cookies::Netscape;
     use URI::Escape;
     use HTML::Entities;
@@ -43,6 +44,7 @@ use utf8;
         my $self  = $class->SUPER::new();
 
         $ua->agent('Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0');
+        $ua->ssl_opts(verify_hostname => 0);
         $ua->default_header('Accept-Encoding' => 'x-gzip');
         $ua->default_header('Accept' => 'text/html, application/xml');
         $self->{ua} = $ua;
@@ -138,7 +140,9 @@ use utf8;
             }
             else
             {
+		print "GETTING $url\n";
                 $response = $ua->get($url);
+                print "GOT: ",$response->code,"\n";
             }
 	    
 	    #UnclePetros 03/07/2011:
@@ -155,7 +159,9 @@ use utf8;
 		return "";
 	    }
             eval {
+		print "GETTING result\n";
                 $result = $response->decoded_content;
+		print "RESULT : $result\n";
             };
             if ($debugPhase == 1 || $debugPhase == 3)
             {
