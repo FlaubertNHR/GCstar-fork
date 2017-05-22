@@ -80,7 +80,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($tagname eq "img")
             {
-                if ($attr->{src} =~ m|img\.ofdb\.de/film/[0-9]+/[0-9]*.jpg|)
+            	if ($attr->{itemprop} eq "image")
+            	{
+            		$self->{curInfo}->{image} = "https://ssl.ofdb.de/".$attr->{src}
+            			if !$self->{curInfo}->{image};	
+            	}
+                elsif ($attr->{src} =~ m|img\.ofdb\.de/film/[0-9]+/[0-9]*.jpg|)
                 {
                     $self->{curInfo}->{image} = $attr->{src}
                       if !$self->{curInfo}->{image};
@@ -93,17 +98,27 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($tagname eq "a")
             {
-                if ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Land&Text=(.*)/)
+            	if ($attr->{href} =~ m{^plot/})
+          	  	{
+            		my $page = $self->loadPage("https://ssl.ofdb.de/".$attr->{href}, 0, 1);
+                	$page =~ m|<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz">.*?</a><br>[^<]*</b>(?:</b>)?<br><br>(.*?)</font>|ms;
+                	$self->{curInfo}->{synopsis} = $1;
+                	$self->{curInfo}->{synopsis} =~ s/<br \/>/\n/gi;
+                	$self->{insideSynopsis} = 0;
+            	}
+            	elsif ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Land&Text=(.*)/)
                 {
                     $self->{insideCountry} = 1;
                 }
-                $self->{curInfo}->{date} = $1
-                  if ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Jahr&Text=([0-9]{4})/);
+                elsif ($attr->{href} =~ m/view\.php\?page=blaettern&Kat=Jahr&Text=([0-9]{4})/) 
+                {
+                	$self->{curInfo}->{date} = $1;
+                }
             }
             elsif (($tagname eq "div") && ($attr->{class} eq "synopsis"))
             {
                 $self->{insideSynopsis} = 1;
-            }
+            } 
         }
     }
 
@@ -244,10 +259,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                   {$1}g;
         $html =~ s{<a href="view\.php\?page=genre&Genre=[^"]*">([^<]*)</a>}
                   {$1}g;
-        $html =~ s{<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz"><p class="Blocksatz"><b>Inhalt:<\/b>\s?([^<]*)<a href="(view\.php\?page=inhalt&fid=[0-9]*&sid=[0-9]*)">\s?<b>\[mehr\]</b></a></p></font>}
-                  {<div class="synopsis">$1\nhttp://www.ofdb.de/$2</div>};
-        $html =~ s{<font face="Arial,Helvetica,sans-serif" size="2" class="Blocksatz"><p\s*class="Blocksatz"><b>Inhalt:</b>\s?([^<]*)<a href="(plot/[0-9]*[^"]*)">\s?<b>\[mehr\]</b></a></p></font>}
-                  {<div class="synopsis">$1\nhttp://www.ofdb.de/$2</div>}gm;
         $html =~ s{%DF}{ss};
 
         return $html;
