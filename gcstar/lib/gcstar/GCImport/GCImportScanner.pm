@@ -166,7 +166,7 @@ use GCImport::GCImportBase;
         my $code = $self->run;
         $self->hide;
         return $self->{ean}->getValue if $code eq 'ok';
-        $self->{socket}->close;
+        $self->{socket}->close if $self->{socket};
         return undef;
     }
 }
