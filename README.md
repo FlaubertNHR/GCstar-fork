@@ -1,4 +1,4 @@
-# GCstar 
+# GCstar
 Management of collections (films, music, games, books, etc...)
 
 (version française ci-dessous)
@@ -34,16 +34,17 @@ Ce dépôt a été créé à partir de la source SVN en utilisant **git-svn**, e
 
 # Plugins
 
-Plugins mis à jour en avance sur SVN
+Plugins mis à jour en avance sur SVN - Plugins with newer versions than SVN
 
 * Allocine (Tian) (2 passes) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allocine)
 * Allmovie (Zombiepig) (2 passes) [branche Plugin_Allmovie](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allmovie)
 * Amazon FR et DE livres (Ubuntu-FR/Varkolak - Kerenoc) [branche Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)
-* Amazon FR films [branche Plugin_Films_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Films_Amazon)
+* Amazon FR et US films (Kerenoc) [branche Plugin_Films_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Films_Amazon)
 * Chapitre (Kerenoc) [branche Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre)
 * Bdphile (Jonas/jojotux) [branche Plugin_Bdphile](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bdphile)
 * Bedetheque (jpa31) [branche Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque)
 * BoardGameWeek (correction https) [branche Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek)
+* Brickset (Tian) [branch Master]
 * Fnac (Kerenoc) [branche Plugin_FNAC](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC)
 * GameSpot (Kerenoc) [branche Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot)
 * Imdb (snaporaz) [branche Plugin_Imdb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Imdb)
@@ -53,11 +54,7 @@ Plugins mis à jour en avance sur SVN
 * NooSFere (Varkolak) [branche Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere)
 * ReservoirJeux (correction deprecated) [branche Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux)
 
-Plugins fonctionnant suite à des évolutions
-
-*  Brickset (Tian)
-
-Plugins 2016 à vérifier et intégrer
+Plugins modifiés à vérifier et intégrer - Plugins to check and integrate
 
 * BDphile (Gitlab/Jonas)
 * BibliotekaNarodowa (MW)
@@ -66,13 +63,13 @@ Plugins 2016 à vérifier et intégrer
 * Bonito (WG)
 * Merlin (WG)
 
-Plugins à faire évoluer
+Plugins à faire évoluer - Plugins to fix
 
 * TheMovieDB : new version of API and new key to generate?
 
-Plugins à retirer
+Plugins à retirer - Plugins to remove
 
-* Alapage
+* Alapaged
 * Mareno
 
 
