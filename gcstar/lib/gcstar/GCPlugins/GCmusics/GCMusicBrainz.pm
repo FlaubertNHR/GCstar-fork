@@ -51,18 +51,26 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://musicbrainz.org/album/'.$release->{id}.'.html';
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $release->{title};
-                $self->{itemsList}[$self->{itemIdx}]->{artist} = $release->{artist}->{name};
-                    
-                my $releaseDate='9999-12-31';
-                for my $releaseEvent (@{$release->{'release-event-list'}->{event}})
+                if (ref($release->{'artist-credit'}->{'name-credit'}) eq "ARRAY")
                 {
-                    if ($releaseEvent->{date} lt $releaseDate)
-                    {
-                        # Find the earliest release event
-                        $releaseDate = $releaseEvent->{date};
-                    }
+                	$self->{itemsList}[$self->{itemIdx}]->{artist} = $release->{'artist-credit'}->{'name-credit'}[0]->{artist}->{name};
+                }
+                else
+                {
+                	$self->{itemsList}[$self->{itemIdx}]->{artist} = $release->{'artist-credit'}->{'name-credit'}->{artist}->{name};
+                	
                 }
                 
+                my $releaseDate='9999-12-31';
+                if (ref($releaseDate = $release->{'release-event-list'}->{'release-event'}) eq 'HASH')
+                {
+                	$releaseDate = $release->{'release-event-list'}->{'release-event'}->{date};
+                }
+                else
+                {
+                	$releaseDate = $release->{'release-event-list'}->{'release-event'}[0]->{date};
+                }
+                                
                 $self->{itemsList}[$self->{itemIdx}]->{release} = $releaseDate
                     if $releaseDate ne '9999-12-31';    
             }
@@ -73,6 +81,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 	    if ($self->{curInfo}->{title})
 	    {
 		# second pass is json from coverartarchive.org
+		return if ($page eq '');
 		my $resu = decode_json($page);
 		for my $image (@{$resu->{images}})
 		{
@@ -254,8 +263,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
 		my ($self, $word) = @_;
 	
-        my $key = ($self->{searchField} eq 'artist') ? 'artist' : 'title';
-        return "http://musicbrainz.org/ws/1/release/?type=xml&$key=$word";
+        my $key = ($self->{searchField} eq 'unique') ? 'barcode:' : '';
+        return "http://musicbrainz.org/ws/2/release/?query=$key$word";
     }
     
     sub getItemUrl
@@ -317,9 +326,13 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
     sub getSearchFieldsArray
     {
-        return ['title', 'artist'];
+        return ['title', 'artist', 'unique'];
     }
     
+    sub getEanField
+    {
+        return 'unique';
+    }
     sub isPreferred
     {
         # Return status of 2 means plugin is default regardless of user's language
