@@ -351,8 +351,10 @@ use strict;
         $self->{data}->{model} = $self->{model}
             if $self->{data};
 
-        $self->{exporter}->process($self->{exportOptions});
-
+        my $result = $self->{exporter}->process($self->{exportOptions});
+        
+        return if ($result ne '');
+       
         CORE::open IN, $self->{exportOptions}->{file};
         if ($self->{useStdOut})
         {

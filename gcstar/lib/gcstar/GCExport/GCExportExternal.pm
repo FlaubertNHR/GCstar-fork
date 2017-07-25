@@ -92,10 +92,10 @@ use GCExport::GCExportBase;
 
         eval {
             chdir $baseDir;
-	    if ($^O !~ /win32/i) # inconsistent behaviour between Strawberry and Active versions
-	    {
-		die 'Directory not writable' if !-w '.'
-	    }
+            if ($^O !~ /win32/i) # inconsistent behaviour between Strawberry and Active versions
+            {
+            	die 'Directory not writable' if !-w '.'
+            }
             mkdir $self->{imageDir};
 
             $self->{currentDir} = getcwd;
@@ -128,6 +128,10 @@ use GCExport::GCExportBase;
         if ($self->{options}->{zip})
         {
             chdir $baseDir;
+            #if (! (-r $self->{fileName} && (-f $self->{fileName}|| -l $self->{fileName})))
+        
+            die "Can't read file ".$self->{fileName} if (! (-r $self->{fileName} && -f $self->{fileName}));
+            
             my $zip = Archive::Zip->new();
             $zip->addFile(basename($self->{fileName}));
             $zip->addDirectory(basename($self->{imageDir}));
@@ -138,13 +142,17 @@ use GCExport::GCExportBase;
             foreach my $image(@images)
             {
                 $zip->addFile($image);
+                die "Can't read image".$image if (! -r $image);
                 my $imgFile = basename($image);
                 my $fullFileName = $self->{imageDir}."/$imgFile";
                 next if !$self->{isCover}->{$image};
                 $self->createMiniature($fullFileName, "$miniDir/$imgFile", 150);
+                die "Can't read image ".basename($miniDir)."/$imgFile" if (! -r basename($miniDir)."/$imgFile");
                 $zip->addFile(basename($miniDir)."/$imgFile");
             }
+
             my $result = $zip->writeToFileNamed($outFile);
+
             if ($result)
             {
                 $self->{parsingError} = GCUtils::formatOpenSaveError(
@@ -153,12 +161,14 @@ use GCExport::GCExportBase;
                     ['SaveError', $@]
                 );
             }
-            else
+            elsif ($self->{original} ne $self->{fileName})
             {
                 # Cleanup to remove everything but the .gcz file
                 unlink $self->{fileName};
                 unlink foreach (@images);
                 rmdir $imagesSubDir;
+                use File::Path 'rmtree';
+                rmtree($miniDir);   
             }
         }
         chdir;
