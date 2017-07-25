@@ -35,7 +35,7 @@ use utf8;
     use HTML::Entities;
     use Encode;
     use File::Spec;
-    
+
 
     sub new
     {
@@ -48,10 +48,10 @@ use utf8;
         $ua->default_header('Accept-Encoding' => 'x-gzip');
         $ua->default_header('Accept' => 'text/html, application/xml');
         $self->{ua} = $ua;
-        
+
         $self->{itemIdx} = -1;
         $self->{itemsList} = ();
-        
+
         bless ($self, $class);
         return $self;
     }
@@ -101,7 +101,7 @@ use utf8;
             $html = $self->loadPage($self->getSearchUrl($word));    
         }
 
-	return if (length $html eq 0);
+        return if (length $html eq 0);
         $self->{parsingList} = 1;
         $html = $self->preProcess($html);
         decode_entities($html)
@@ -128,11 +128,11 @@ use utf8;
         my $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE};
         my $debugFile;
         $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
-	       if ($debugPhase > 0);
+            if ($debugPhase > 0);
         $self->{loadedUrl} = $url if ! $noSave;
         my $response;
         my $result;
-	if ($debugPhase < 2 || (!(-f $debugFile)))
+        if ($debugPhase < 2 || (!(-f $debugFile)))
         {
             if ($post)
             {
@@ -140,33 +140,29 @@ use utf8;
             }
             else
             {
-		print "GETTING $url\n";
                 $response = $ua->get($url);
-                print "GOT: ",$response->code,"\n";
             }
-	    
-	    #UnclePetros 03/07/2011:
+            
+            #UnclePetros 03/07/2011:
             #code to handle correctly 301 and 302 response messages
             if($response->code == '301' || $response->code == '302'){
-            	my $location = $response->header("location");
-            	$response = $ua->get($location);
-            	$self->{loadedUrl} = $location;
+                my $location = $response->header("location");
+                $response = $ua->get($location);
+                $self->{loadedUrl} = $location;
             }
 
-	    if ($response->code ne '200')
-	    {
-		print "PluginsBase response ".$response->code." url ".$url."\n";
-		return "";
-	    }
+            if ($response->code ne '200')
+            {
+                print "PluginsBase response ".$response->code." url ".$url."\n";
+                return "";
+            }
             eval {
-		print "GETTING result\n";
                 $result = $response->decoded_content;
-		print "RESULT : $result\n";
             };
             if ($debugPhase == 1 || $debugPhase == 3)
             {
                 open DEBUG_FILE, ">$debugFile";
-		binmode(DEBUG_FILE, ":utf8");
+                binmode(DEBUG_FILE, ":utf8");
                 print DEBUG_FILE ($result || $response->content);
                 close DEBUG_FILE;
             }
@@ -176,7 +172,7 @@ use utf8;
             local $/;
             open DEBUG_FILE, "$debugFile";
             $result = <DEBUG_FILE>;
-	    close DEBUG_FILE;
+            close DEBUG_FILE;
             utf8::decode($result);
         }
         return $result || ($response && $response->content);
@@ -268,7 +264,7 @@ use utf8;
     {
         return isPreferred;
     }
-  	     
+    
     sub getNotConverted
     {
         my $self = shift;
@@ -295,11 +291,11 @@ use utf8;
             foreach my $line(@{$value})
             {
                 my $i = 0;
-		# some sites don't follow their own encoding
+                # some sites don't follow their own encoding
                 eval {
-		    map {$_ = decode($self->getCharset, $_)} @{$line};
-		};
-		warn "In PluginsBase ".$@ if $@;
+                    map {$_ = decode($self->getCharset, $_)} @{$line};
+                };
+                warn "In PluginsBase ".$@ if $@;
             }
         }
         else
@@ -320,18 +316,18 @@ use utf8;
         };
         my $idx = $self->{wantedIdx};
         my $url = $self->getItemUrl($self->{itemsList}[$idx]->{url});
-	$self->{curInfo} = {};
+        $self->{curInfo} = {};
         $self->loadUrl($url);
 
-	# multi-pass plugins that requires multiple web page to get all info on a single collection item
-	# for example : Allmovie (tabs to get casting), Allocine (idem)
-	# the plugin can set {nextUrl} to fetch next web page, the information is cumulative in {curInfo}
-	while ($self->{curInfo}->{nextUrl})
-	{   
-	    my $nextUrl = $self->{curInfo}->{nextUrl};
-	    $self->{curInfo}->{nextUrl} = 0;
-	    $self->loadUrl($nextUrl);
-	}
+        # multi-pass plugins that requires multiple web page to get all info on a single collection item
+        # for example : Allmovie (tabs to get casting), Allocine (idem)
+        # the plugin can set {nextUrl} to fetch next web page, the information is cumulative in {curInfo}
+        while ($self->{curInfo}->{nextUrl})
+        {
+            my $nextUrl = $self->{curInfo}->{nextUrl};
+            $self->{curInfo}->{nextUrl} = 0;
+            $self->loadUrl($nextUrl);
+        }
         return $self->{curInfo};
     }
         
@@ -356,9 +352,9 @@ use utf8;
         decode_entities($html)
             if $self->decodeEntitiesWanted;
 
-	# once the urlField is set don't change it (plugins fetching multiple pages for one item)
+        # once the urlField is set don't change it (plugins fetching multiple pages for one item)
         $self->{curInfo}->{$self->{urlField}} = $url.$GCModel::linkNameSeparator.$self->getName
-	    if (!$self->{curInfo}->{$self->{urlField}});
+            if (!$self->{curInfo}->{$self->{urlField}});
         $self->{inside} = undef;
         $self->parse($html);
 
@@ -376,19 +372,19 @@ use utf8;
             }
         }
 
-	# check if button label for web site is already set
-	my $label = $GCModel::linkNameSeparator;
-	$self->{curInfo}->{$self->{urlField}} .= $label
-	    if (!($self->{curInfo}->{$self->{urlField}} =~ m/$label/));
+        # check if button label for web site is already set
+        # my $label = $GCModel::linkNameSeparator.$self->getName;
+        my $label = $GCModel::linkNameSeparator;
+        $self->{curInfo}->{$self->{urlField}} .= $label
+            if (!($self->{curInfo}->{$self->{urlField}} =~ m/$label/));
 
         return $self->{curInfo};
     }
 
     sub setProxy
     {
-		my ($self, $proxy) = @_;
-		
-		$self->{proxy} = $proxy;
+        my ($self, $proxy) = @_;
+        $self->{proxy} = $proxy;
     }
     
     sub checkProxy
