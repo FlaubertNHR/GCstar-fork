@@ -192,7 +192,7 @@ name="GCfilms">
 				label="Format"
 				init="DVD"
 				group="details"
-				imported="false"/>
+				imported="true"/>
 		<field value="number"
 				type="number"
 				label="Number"
@@ -209,6 +209,12 @@ name="GCfilms">
 				max="999999"
 				group="details"
 				imported="false"/>
+	       <field value="ean"
+                                type="short text"
+                                label="EAN"
+                                init=""
+                                group="details"
+                                imported="true"/>
 		<field value="place"
 				type="history text"
 				label="PanelLocation"
@@ -266,7 +272,7 @@ name="GCfilms">
 				label="Video"
 				init=""
 				group="details"
-				imported="false"/>
+				imported="true"/>
 		<field value="serie"
 				type="history text"
 				label="Serie"
@@ -300,6 +306,7 @@ name="GCfilms">
 			<filter field="actors" comparison="contain"/>
 			<filter field="age" label="FilterAudienceAge" comparison="le" numeric="true" quick="true"/>
 			<filter field="date" comparison="range" numeric="true" preprocess="extractYear"/>
+			<filter field="ean" comparison="contain"/>
 		</group>
 		<group label="Languages">
 			<filter field="audio" comparison="contain"/>
@@ -341,6 +348,8 @@ name="GCfilms">
 							<item type="value" for="time" row="2" col="1"/>
 							<item type="label" for="age" row="3" col="0"/>
 							<item type="value" for="age" row="3" col="1"/>
+							<item type="label" for="ean" row="4" col="0"/>
+							<item type="value" for="ean" row="4" col="1"/>
 						</item>
 					</item>
 					<item type="expander" title="Country" collapsed="%country%">
@@ -443,6 +452,8 @@ name="GCfilms">
 					<item type="table" for="title" rows="7" cols="8">
 						<item type="label" for="original" row="0" col="0"/>
 						<item type="value" for="original" row="0" col="1" colspan="4"/>
+						<item type="label" for="ean" row="0" col="6"/>
+                                                <item type="value" for="ean" row="0" col="7"/>
 						<item type="label" for="date" row="1" col="0"/>
 						<item type="value" for="date" row="1" col="1" width="18" expand="true"/>
 						<item type="label" for="time" row="1" col="3"/>
@@ -577,6 +588,8 @@ name="GCfilms">
 						<item type="value" for="subt" flat="true" row="6" col="1" expand="true"/>
 						<item type="label" for="video" row="7" col="0"/>
 						<item type="value" for="video" row="7" col="1" expand="true"/>
+						<item type="label" for="ean" row="8" col="0"/>
+						<item type="value" for="ean" row="8" col="1" expand="true"/>
 					</item>
 				</item>
 				<item type="expander" title="PanelLending">
