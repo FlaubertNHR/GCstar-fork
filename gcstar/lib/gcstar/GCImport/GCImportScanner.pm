@@ -373,6 +373,7 @@ use GCImport::GCImportBase;
                     $info->{$field} = $defaultInfo->{$field};
                 }
             }
+            $info->{ean} = $search if (! $info->{ean});
             $previous = $info->{$titleField};
             push @result, $info;
             $self->{options}->{parent}->restoreCursor;            
