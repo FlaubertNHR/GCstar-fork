@@ -1115,7 +1115,17 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                                               $self->{mainParent},
                                               $self->{type},
                                               $self->{withFilter});
-		$dialog->set_filename($self->getValue);
+        # trying to open in the right directory
+        if ($self->getValue ne '')
+        {
+               $dialog->set_filename($self->getValue);
+        }
+        else
+        {
+        	$dialog->set_filename('');
+            my @historyArray = split(/\|/, $self->{mainParent}->{options}->{options}->{history});
+            $dialog->set_filename($historyArray[0]) if (scalar @historyArray > 0);
+        }
         $dialog->set_pattern_filter($self->{patterns})
             if $self->{patterns};
 		my $response = $dialog->run;
