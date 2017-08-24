@@ -31,7 +31,7 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
     use File::Copy;
     use Encode;
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
  
     sub new
     {
@@ -188,10 +188,10 @@ use GCImport::GCImportBase;
         delete $book{loaned};
         #cover
         $file =~ s/yaml$/cover/;
-        if (-e $file)
+        if (-e localName($file))
         {
             my $pic = $self->{options}->{parent}->getUniqueImageFileName('jpg', $book{title});
-            copy $file, $pic;
+            copy localName($file), localName($pic);
             $book{cover} = $pic;
         }
         return \%book;

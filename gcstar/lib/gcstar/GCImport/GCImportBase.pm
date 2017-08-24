@@ -31,6 +31,7 @@ use GCExportImport;
     use base 'GCExportImportBase';
     use File::Basename;
     use File::Copy;
+    use GCUtils 'localName';
     
     #Methods to be overriden in specific classes
     
@@ -183,8 +184,8 @@ use GCExportImport;
             {
                 (my $suffix = $item->{$field}) =~ s/.*?(\.[^.]*)$/$1/;
                 my $imageFile = $self->{options}->{parent}->getUniqueImageFileName($suffix, $title);
-                copy(GCUtils::getDisplayedImage($item->{$field}, '', $file),
-                     $imageFile)
+                copy(localName(GCUtils::getDisplayedImage($item->{$field}, '', $file)),
+                     localName($imageFile))
                     if $item->{$field};
                 $item->{$field} = $imageFile;
             }

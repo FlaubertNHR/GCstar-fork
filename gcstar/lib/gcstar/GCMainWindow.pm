@@ -43,7 +43,7 @@ use Gtk2;
     use GCGraphicComponents::GCWidgets;
     use GCMenu;
     use GCPanel;
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
     use GCOptions;
     use GCStyle;
     use GCBorrowings;
@@ -217,8 +217,8 @@ use Gtk2;
                 my ($base, $suffix) = ($1, $2);
                 my $newPic;
                 my $count = 0;
-                $count++ while (-e ($newPic = $base.'_'.$count.$suffix));
-                copy($origPic,$newPic);
+                $count++ while (-e ($newPic = localName($base.'_'.$count.$suffix)));
+                copy(localName($origPic),$newPic);
                 $self->{items}->markToBeAdded($newPic);
                 $newItem->{$_} = $newPic;
             }
@@ -1116,9 +1116,9 @@ use Gtk2;
             $imagePrefix = $self->{imagePrefix};
         }
 
-        if ( ! -e $imagesDir)
+        if ( ! -e localName($imagesDir))
         {
-            mkdir($imagesDir);
+            mkdir(localName($imagesDir));
         }
 
         my $filePrefix = $imagesDir.$imagePrefix;
@@ -1133,7 +1133,7 @@ use Gtk2;
 
         my $picture = $filePrefix.$mostRecent.$suffix;
 
-        while (-e $picture)
+        while (-e localName($picture))
         {
             $mostRecent++;
             $picture = $filePrefix.$mostRecent.$suffix;
@@ -1316,16 +1316,16 @@ use Gtk2;
                 
                  # Check for file size of returned file. If it's less than 1000, we'll reject it, since it's
                  # most likely a corrupt file
-                my $filesize = -s $picture;
+                my $filesize = -s localName($picture);
                 if ($filesize < 1000)
                 {
-                    unlink $picture;
+                    unlink localName($picture);
                     $picture = "";
                 }
             }
             else
             {
-                copy $picUrl, $picture;
+                copy localName($picUrl), localName($picture);
             }
             $self->{items}->markToBeAdded($picture)
                 if ($picture);
@@ -1892,16 +1892,16 @@ use Gtk2;
         my ($self, $withDialog) = @_;
         my $error = 0;
         my $imagesDir = $self->getImagesDir;
-        if ( ! -e $imagesDir)
+        if ( ! -e localName($imagesDir))
         {
-            eval {mkpath $imagesDir};
-            $error = 1 if (! -e $imagesDir) && (-e $self->{options}->file);
+            eval {mkpath localName($imagesDir)};
+            $error = 1 if (! -e localName($imagesDir)) && (-e localName($self->{options}->file));
         }
         else
         {
             #$error = 1 if !( -d _ && -r _ && -w _ && -x _ )
             # _ cannot be used when filtest access is on
-            $error = 1 if !( -d $imagesDir && -r $imagesDir && -w $imagesDir && -x $imagesDir );
+            $error = 1 if !( -d localName($imagesDir) && -r localName($imagesDir) && -w localName($imagesDir) && -x localNae($imagesDir));
         }
         if ($error)
         {
@@ -2681,7 +2681,7 @@ use Gtk2;
                     # Encode filename to work with foreign characters under Win32
     				$file = Encode::encode("iso-8859-1", $file) if ($^O =~ /win32/i);
 
-                    while (! -e $file)
+                    while (! -e localName($file))
                     {
                         if (!$dialog)
                         {

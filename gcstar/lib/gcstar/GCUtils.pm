@@ -28,7 +28,7 @@ use Cwd 'abs_path';
 use Gtk2;
 
 use base 'Exporter';
-our @EXPORT_OK = qw(glob);
+our @EXPORT_OK = qw(glob localName);
 
 our $margin = 12;
 our $halfMargin = $margin / 2;
@@ -98,6 +98,14 @@ sub pathToUnix
     $path =~ s|\\|/|g if ($^O =~ /win32/i);
     $path = abs_path($path) if $canonical;
     return $path;
+}
+
+sub localName
+{
+	# change file name encoding if necessary (Windows)
+    my $file = shift;
+    return Encode::encode(locale_fs => $file) if ($^O =~ /win32/i);
+    return $file;
 }
 
 sub sizeToHuman

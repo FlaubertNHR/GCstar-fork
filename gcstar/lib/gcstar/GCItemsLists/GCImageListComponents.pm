@@ -610,6 +610,8 @@ use strict;
     use File::Copy;
     use List::Util qw/min/;
     
+    use GCUtils 'localName';
+    
     sub new
     {
         my ($proto, $imagesDir, $imageSize, $style, $defaultImage) = @_;
@@ -624,9 +626,9 @@ use strict;
             forceUpdate => 0,
         };
         # Make sure destination directory exists
-        if ( ! -d $self->{cacheDir})
+        if ( ! -d localName($self->{cacheDir}))
         {
-            mkpath $self->{cacheDir};
+            mkpath localName($self->{cacheDir});
         }
         bless ($self, $class);
         
@@ -640,12 +642,12 @@ use strict;
     {
         my $self = shift;
         my $trashDir = $self->{imagesDir}.'.trash';
-        mkpath $trashDir;
+        mkpath localName($trashDir);
         foreach (glob $self->{oldCacheDir}.'/*')
         {
             if (/\.cache\.[0-4](\.|$)/)
             {
-                move $_, $trashDir;
+                move localName($_), localName($trashDir);
             }
         }
     }
@@ -670,7 +672,7 @@ use strict;
             }
             $self->{forceUpdate} = 0;
             eval {
-                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($fileName);
+                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($fileName));
             };
         }
         else
@@ -681,7 +683,7 @@ use strict;
             my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info($fileName);
             # Then open the original file
             my $origFileName = $info->{picture};
-            if (! -f $origFileName)
+            if (! -f localName($origFileName))
             {
                 $origFileName = $self->{defaultImage};
             }
@@ -691,7 +693,7 @@ use strict;
             }
             
             eval {
-                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($origFileName);
+                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($origFileName));
                 my $newWidth = int($picWidth * $zoom);
                 my $newHeight = int($picHeight * $zoom);
                 $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);            
@@ -733,14 +735,14 @@ use strict;
         my ($self, $info) = @_;
 
         my $srcImage = $info->{picture};
-        if (! -f $srcImage)
+        if (! -f localName($srcImage))
         {
             $srcImage = $self->{defaultImage};
             $info->{picture} = "";
         }
 
         # Load in the original source image
-        my $origPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($srcImage);
+        my $origPixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($srcImage));
         
         my $gcsautoid = $info->{autoid};
         my $title = $info->{title};
@@ -765,11 +767,11 @@ use strict;
             my $scaledPixbuf = GCUtils::scaleMaxPixbuf($origPixbuf, $imgWidth, $imgHeight, 0, 0);
             if ($picFormat->{name} eq 'jpeg')
             {
-                $scaledPixbuf->save ($cacheFilename, 'jpeg', quality => '99');        
+                $scaledPixbuf->save (localName($cacheFilename), 'jpeg', quality => '99');        
             }
             else
             {
-                $scaledPixbuf->save ($cacheFilename, 'png');                    
+                $scaledPixbuf->save (localName($cacheFilename), 'png');                    
             }
         }
     }

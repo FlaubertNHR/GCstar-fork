@@ -32,7 +32,8 @@ use GCExportImport;
 
     use File::Basename;
     use File::Copy;
-    use GCUtils 'glob';
+    
+    use GCUtils qw(glob localName);
     
     #Methods to be overriden in specific classes
     
@@ -184,7 +185,7 @@ use GCExportImport;
                 }
                 else
                 {
-                    copy($newPic, $dest);
+                    copy(localName($newPic), localName($dest));
                 }
                 $newPic = basename($dir).'/'.basename($dest);
             }
@@ -261,18 +262,19 @@ use GCExportImport;
 
         ($self->{dirName} = $self->{fileName}) =~ s/\.[^.]*?$//;
         $self->{dirName} .= '_images';
-        if ( -e $self->{dirName})
+        if ( -e localName($self->{dirName}))
         {
             my @images = glob $self->{dirName}.'/*';
+            # TODO : Kerenoc : check deletion
             unlink foreach (@images);
-            rmdir $self->{dirName};
-            unlink $self->{dirName} if ( -e $self->{dirName});
+            rmdir localName($self->{dirName});
+            unlink localName($self->{dirName}) if ( -e localName($self->{dirName}));
         }
         if ($self->{options}->{withPictures})
         {
-            mkdir $self->{dirName};
+            mkdir localName($self->{dirName});
             #Get a copy of default picture
-            copy($self->{options}->{defaultImage},$self->{dirName});
+            copy(localName($self->{options}->{defaultImage}),localName($self->{dirName}));
             $self->{defaultImage} = basename($self->{dirName}).'/'
                                     .basename($self->{options}->{defaultImage});
        }

@@ -33,7 +33,8 @@ use GCExport::GCExportBase;
     use File::Basename;
     use Cwd;
     use XML::Simple;
-    use GCUtils 'glob';
+    
+    use GCUtils qw(glob localName);
     use GCBackend::GCBackendXmlParser;
     use base qw(GCExport::GCExportBaseClass);
 
@@ -83,10 +84,10 @@ use GCExport::GCExportBase;
         (my $tarfile = $self->{fileName}) =~ s/\.gz$//;
 
         eval {
-            chdir dirname($self->{fileName});
+            chdir localName(dirname($self->{fileName}));
             die 'Directory not writable' if !-w '.';
-            mkdir $baseDir;
-            mkdir $self->{imageDir};
+            mkdir localName($baseDir);
+            mkdir localName($self->{imageDir});
 
             $self->{currentDir} = getcwd;
 
@@ -105,10 +106,10 @@ use GCExport::GCExportBase;
                 die $result->{error}->[1];
             }
 
-            chdir $self->{currentDir};
+            chdir localName($self->{currentDir});
 
             my $tar = Archive::Tar->new();
-            chdir $baseDir;
+            chdir localName($baseDir);
     
             $tar->add_files($listFile, $imagesSubDir);
             my @images = glob $imagesSubDir.'/*';
@@ -139,12 +140,12 @@ use GCExport::GCExportBase;
         }
         
         eval {
-            unlink $listFile;
-            rmdir $imagesSubDir;
+            unlink localName($listFile);
+            rmdir localName($imagesSubDir);
             chdir '..';
-            rmdir $baseDir;
+            rmdir localName($baseDir);
             $tarfile =~ s/\\/\//g if ($^O =~ /win32/i);
-            unlink $tarfile;
+            unlink localName($tarfile);
         };
         return $self->getEndInfo;
     }

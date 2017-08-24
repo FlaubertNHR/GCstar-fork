@@ -37,6 +37,7 @@ use strict;
 
     use File::Spec;
     use File::Basename;
+    use GCUtils 'localName';
     
     sub new
     {
@@ -114,12 +115,12 @@ use strict;
         my $pixbuf;
         eval
         {
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($displayedImage));
         };
         if ($@)
         {
             $displayedImage = $self->{parent}->{defaultImage};
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($displayedImage));
         }
         $self->{realImage} = $displayedImage;
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $self->{width}, $self->{height});
@@ -293,7 +294,7 @@ BEGIN {
             $imageDialog->setWithImagePreview(1);
 
             my $currentFile = $self->{img}->getValue;
-            if ($currentFile)
+            if ($currentFile && -r localName($currentFile))
             {
                 $imageDialog->set_filename($currentFile);
             }

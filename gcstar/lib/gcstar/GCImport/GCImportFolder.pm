@@ -34,6 +34,7 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
 
     use GCPlugins;
+    use GCUtils 'localName';
 
     sub new
     {
@@ -336,7 +337,7 @@ use GCImport::GCImportBase;
                 if(($self->{options}->{skipFileAlreadyInCollection} eq 'SkipFileFileNameAndUpdate') && (exists $fileNameKnown{basename($file)}))
                 {
                     # if filename already in collection, and collection full path invalid : correct it
-                    if (!(-e $fileNameKnown{basename($file)}->{$fileField}))
+                    if (!(-e localName($fileNameKnown{basename($file)}->{$fileField})))
                     {
                         print "Path updated : ",$fileNameKnown{basename($file)}->{$fileField},"\n";
                         print "           --> ",$file,"\n";
@@ -365,7 +366,7 @@ use GCImport::GCImportBase;
                 for my $ext(@subtitlesExt)
                 {
                     my $fileSubsName=$startFileName.'.'.$ext;
-                    if(-e $fileSubsName)
+                    if(-e localName($fileSubsName))
                     {
                         #TODO Try to guess the language see cpan 
                         my $lang=["Yes"];

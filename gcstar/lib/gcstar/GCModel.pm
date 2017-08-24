@@ -24,6 +24,7 @@ package GCModel;
 
 use strict;
 use GCPlugins;
+use GCUtils 'localName';
 
 use Storable;
 
@@ -525,7 +526,7 @@ our $linkNameSeparator = '##';
     {
         my ($self, $name) = @_;
         return 1 if exists $self->{isUserFilterSaved}->{$name};
-        return 1 if -e $self->filterNameToFile($name);
+        return 1 if -e localName($self->filterNameToFile($name));
     }
 
     sub addDefaultFields
@@ -1691,7 +1692,7 @@ our $linkNameSeparator = '##';
                 my $file = $dir.$name;
                 $file .= $self->{modelsSuffix}
                     if $file !~ /$self->{modelsSuffix}$/;
-                next if ! -e $file;
+                next if ! -e localName($file);
                 $self->{cache}->{$cacheId} = GCModelLoader->new($self->{parent},
                                                                 $file,
                                                                 ($dir eq $self->{persoDirectory}));

@@ -33,7 +33,7 @@ use GCExport::GCExportBase;
     use File::Basename;
     use Cwd;
     use XML::Simple;
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
     use GCBackend::GCBackendXmlParser;
     use base qw(GCExport::GCExportBaseClass);
 
@@ -91,9 +91,10 @@ use GCExport::GCExportBase;
         $self->{origDir} = dirname($self->{original});
 
         eval {
-            chdir $baseDir;
+            chdir localName($baseDir);
+            # TODO : Kerenoc : inconsistent behaviour seen between Active Perl and Strawberry 
             die 'Directory not writable' if !-w '.';
-            mkdir $self->{imageDir};
+            mkdir localName($self->{imageDir});
 
             $self->{currentDir} = getcwd;
 
@@ -129,7 +130,7 @@ use GCExport::GCExportBase;
             $zip->addFile(basename($self->{fileName}));
             $zip->addDirectory(basename($self->{imageDir}));
             my $miniDir = $self->{imageDir}.'-mini';
-            mkdir $miniDir;
+            mkdir localName($miniDir);
             $zip->addDirectory(basename($miniDir));
             my @images = glob $imagesSubDir.'/*';
             foreach my $image(@images)
@@ -139,6 +140,7 @@ use GCExport::GCExportBase;
                 my $fullFileName = $self->{imageDir}."/$imgFile";
                 next if !$self->{isCover}->{$image};
                 $self->createMiniature($fullFileName, "$miniDir/$imgFile", 150);
+                die "Can't read image ".basename($miniDir)."/$imgFile" if (! -r localName(basename($miniDir)."/$imgFile"));
                 $zip->addFile(basename($miniDir)."/$imgFile");
             }
             my $result = $zip->writeToFileNamed($outFile);
@@ -153,9 +155,10 @@ use GCExport::GCExportBase;
             else
             {
                 # Cleanup to remove everything but the .gcz file
-                unlink $self->{fileName};
+                unlink localName($self->{fileName});
+                # TODO : Kerenoc : check deletion of images
                 unlink foreach (@images);
-                rmdir $imagesSubDir;
+                rmdir localName($imagesSubDir);
             }
         }
         chdir;

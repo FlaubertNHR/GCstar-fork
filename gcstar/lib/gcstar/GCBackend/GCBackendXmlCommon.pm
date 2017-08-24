@@ -31,6 +31,8 @@ use filetest 'access';
     
     use File::Temp qw/ tempfile /;
     use File::Copy;
+    
+    use GCUtils 'localName';
 
     my %xmlConv = (
                    '&' => '&amp;',
@@ -303,7 +305,7 @@ use filetest 'access';
         close $tmpFd;
 
         # Now everything is OK, we move the temporary file over the correct one
-        if (!move($tmpFile, $self->{file}))
+        if (!move(localName($tmpFile), localName($self->{file})))
         {
             my @error = ('SaveError', $!);
             return {error => \@error};

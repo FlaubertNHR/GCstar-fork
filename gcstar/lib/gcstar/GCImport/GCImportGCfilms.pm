@@ -30,7 +30,7 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
     use File::Basename;
     use File::Copy;
-    use GCUtils;
+    use GCUtils 'localName';
     
     sub new
     {
@@ -157,7 +157,7 @@ use GCImport::GCImportBase;
                     {
                         # We don't change the filename as gcstar has a different pattern for automatic files
                         my $destPath = $self->{options}->{parent}->getImagesDir;
-                        copy($origPath, $destPath) if $origPath ne $destPath;
+                        copy(localName($origPath), localName($destPath)) if $origPath ne $destPath;
                         $result[$i]->{image} = $destPath.$origFile;
                     }
                     else

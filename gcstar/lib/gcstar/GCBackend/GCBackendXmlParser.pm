@@ -32,7 +32,9 @@ use GCBackend::GCBackendXmlCommon;
 
     use File::Temp qw/ tempfile /;
     use File::Copy;
-
+    
+    use GCUtils 'localName';
+    
     use base 'GCBackend::GCBeXmlBase';
     
     my $globalInstance;
@@ -105,7 +107,7 @@ use GCBackend::GCBackendXmlCommon;
                     }
                     close $newCol;
                     close COL;
-                    move($tmpFile, $self->{file});
+                    move(localName($tmpFile), localName($self->{file}));
                 }
                 else
                 {

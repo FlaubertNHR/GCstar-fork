@@ -26,6 +26,8 @@ use strict;
 use Gtk2;
 use utf8;
 
+use GCUtils 'localName';
+
 our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
 
 my $hasAboutDialog = 1;
@@ -1202,8 +1204,8 @@ $hasAboutDialog = 0 if $@;
         $file = $ENV{HOME}.'/' if !$file;
 		$file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
         $file =~ s/\//\\/g if ($^O =~ /win32/i);
-        $file = Cwd::realpath($file)
-            if -e $file;
+        $file = Cwd::realpath(localName($file))
+            if -e localName($file);
         $empty = 1 if $file eq '';
         eval {
             $self->{dialog}->set_filename($file) if (!$empty && !(-d $file));
@@ -1276,7 +1278,7 @@ $hasAboutDialog = 0 if $@;
             $response = $self->{dialog}->run;
             return $response if ($response ne 'ok');
             my $filename = $self->get_filename;
-            if (-e $filename)
+            if (-e localName($filename))
             {
                 my  $dialog = Gtk2::MessageDialog->new($self->{dialog},
                                                        [qw/modal destroy-with-parent/],

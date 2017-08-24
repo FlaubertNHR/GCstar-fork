@@ -34,7 +34,7 @@ use GCExport::GCExportBase;
     use File::Basename;
     use XML::Simple;
     use base qw(GCExport::GCExportBaseClass);
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
 
     our $FieldsList = 'GCSfields';
     our $GroupsList = 'GCSgroups';
@@ -86,7 +86,7 @@ use GCExport::GCExportBase;
         if ($self->{model})
         {
             $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;
-            if ((! $self->{model}->getName) || (! -e $self->{modelsDir}))
+            if ((! $self->{model}->getName) || (! -e localName($self->{modelsDir})))
             {
                 $self->{modelsDir} = $self->{genericModelsDir};
                 $self->{genericModels} = 1;
@@ -339,7 +339,7 @@ use GCExport::GCExportBase;
         if ($template eq 'UseFile')
         {
             $file = $self->{options}->{modelFile};
-            if ( ! -e $file)
+            if ( ! -e localName($file))
             {
                 $self->{errors} = $self->getLang->{ModelNotFound};
                 return 0;
