@@ -354,7 +354,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	$word =~ s/%F[46]/o/g ;
 	$word =~ s/%E7/c/g ;
 
-        return "http://www3.fnac.com/search/quick.do?filter=-3&text=". $word ."&category=book";
+        return "http://www.fnac.com/search/quick.do?filter=-3&text=". $word ."&category=book";
     }
     
     sub getItemUrl
