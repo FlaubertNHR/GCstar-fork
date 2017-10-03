@@ -372,12 +372,13 @@ use utf8;
             }
         }
 
-        # check if button label for web site is already set
-        # my $label = $GCModel::linkNameSeparator.$self->getName;
-        my $label = $GCModel::linkNameSeparator;
-        $self->{curInfo}->{$self->{urlField}} .= $label
-            if (!($self->{curInfo}->{$self->{urlField}} =~ m/$label/));
-
+	# check if button label for web site is already set
+	my $label = $GCModel::linkNameSeparator;
+        if (!($self->{curInfo}->{$self->{urlField}} =~ m/$label/))
+        {
+                $self->{curInfo}->{$self->{urlField}} .= $label.$self->getName;
+        }
+        
         return $self->{curInfo};
     }
 
