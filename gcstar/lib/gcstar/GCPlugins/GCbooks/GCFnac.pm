@@ -72,32 +72,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            if ($attr->{class} =~ m/productHeader-(t|subT)itle/)
+            if ($attr->{class} =~ m/productHeader-Title/)
             {
                 $self->{isTitle} = 1 ;
-                $self->{isAuthor} = 1 ;
-            }
-            elsif ($attr->{class} eq 'thumbnail-sub--serial')
-            {
-                $self->{isTitle} = 0 ;
             }
             elsif (($tagname eq 'div') && ($attr->{class} eq 'ProductHeader-subTitle'))
             {
                 $self->{isTitle} = 1 ;
             }
-            elsif (($self->{isTitle} eq 1) && ($tagname eq 'span'))
-            {
-                $self->{isTitle} = 2 ;
-            }
             elsif (($self->{isAuthor} eq 1) && ($tagname eq 'a'))
             {
                 $self->{isAuthor} = 2 ;
             }
-            elsif (($tagname eq 'a') && ($attr->{class} eq 'expandimg') && ($self->{bigPics}))
-            {
-                $self->{curInfo}->{cover} = $attr->{href} ;
-            }
-            elsif ($attr->{class} eq 'js-ProductVisuals-imagePreview' && ((!$self->{bigPics}) || ($self->{curInfo}->{cover} eq '')))
+            elsif (($tagname eq 'img') && ($attr->{class} =~ m/f-productVisuals-main/i))
             {
                 $self->{curInfo}->{cover} = $attr->{src} ;
             }
@@ -130,6 +117,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isISBN} = 2 if $self->{isISBN}; 
                 $self->{isPage} = 2 if $self->{isPage}; 
                 $self->{isAuthor} = 2 if $self->{isAuthor};
+                $self->{isTranslator} = 2 if $self->{isTranslator};
             }
         }
     }
@@ -186,14 +174,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isAuthor} eq 2)
             {
-                $origtext = ', '+$origtext if ($self->{itemsList}[$self->{itemIdx}]->{authors} ne ''); 
+                $origtext = ', '.$origtext if ($self->{itemsList}[$self->{itemIdx}]->{authors} ne ''); 
                 $self->{itemsList}[$self->{itemIdx}]->{authors} .= $origtext if ($origtext ne '' && $origtext ne ', ');
                 $self->{isAuthor} = 1;
             }
         }
-               else
+        else
         {
-            if ($self->{isTitle} eq '2')
+            if ($self->{isTitle} eq '1')
             {
                 $origtext = ' - '.$origtext if ($self->{curInfo}->{title} ne '');
                 $self->{curInfo}->{title} .= $origtext if ($origtext ne '' && $origtext ne ' - ');
@@ -208,27 +196,23 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPublication} = 1 if ($origtext =~ m/Date de parution/i);
                 $self->{isPage} = 1 if ($origtext =~ m/pages/i);
                 $self->{isTranslator} = 1 if ($origtext =~ m/Traduction/i);
+                $self->{isAuthor} = 1 if ($origtext =~ m/(Auteur|Dessinateur|Sc.nario)/i);
                 $self->{isAnalyse} = 1 ;
-                $self->{isAuthor} = 1 if ($origtext =~ m/Auteur/i);
             }
             elsif ($self->{isAuthor} eq 2)
             {
                 # Enleve les virgules
                 $origtext =~ s/,//;
-                $self->{author} = $origtext;
+                $origtext = ','.$origtext if ($self->{curInfo}->{authors});
+                $self->{curInfo}->{authors} .= $origtext;
                 $self->{isAuthor} = 0;
             }
-            elsif ($self->{isAuthor} eq 1)
+            elsif ($self->{isTranslator} eq 2)
             {
-                if ($origtext =~ m/\(Traduct/)
-                {
-                    $self->{curInfo}->{translator} = $origtext;
-                }
-                elsif ($origtext =~ m/^\(/)
-                {
-                    $self->{curInfo}->{authors} .= $self->{author};
-                    $self->{curInfo}->{authors} .= ", ";
-                }
+                # Enleve les virgules
+                $origtext =~ s/,//;
+                $self->{curInfo}->{translator} = $origtext;
+                $self->{isTranslator} = 0;
             }
             elsif ($self->{isISBN} eq 2)
             {
@@ -268,11 +252,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{curInfo}->{pages} = $origtext;
                 $self->{isPage} = 0 ;
-            }
-            elsif ($self->{isTranslator})
-            {
-                $self->{curInfo}->{translator} = $origtext;
-                $self->{isTranslator} = 0 ;
             }
             elsif ($self->{isDescription} eq 2)
             {
@@ -390,7 +369,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getSearchFieldsArray
     { 
-        return ['isbn', 'title', 'author'];
+        return ['title', 'isbn', 'author'];
     }
 
     sub decodeDate
