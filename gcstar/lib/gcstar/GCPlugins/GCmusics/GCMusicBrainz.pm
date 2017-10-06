@@ -144,7 +144,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
             $self->{curInfo}->{producer} =~ s/, $//;
             $self->{curInfo}->{composer} =~ s/, $//;
-
+            $self->{curInfo}->{ean} = $xml->{release}->{'release-event-list'}->{event}[0]->{barcode};
+            
             my $releaseDate;
             my $releaseLabel;
             my $releaseCountry;
