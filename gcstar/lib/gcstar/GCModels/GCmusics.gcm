@@ -70,6 +70,7 @@ name="GCmusics">
         <field value="running" group="main" init="0" label="Running" type="short text" imported="true" />
 		<field value="release" group="main" init="" label="Release" type="date" imported="true" />
 		<field value="label" group="main" init="" label="Label" type="history text" imported="true"/>
+                <field value="ean" group="main" history="true" init="" label="EAN" type="short text" imported="true" />
 		<field value="genre" group="main" history="true" init="" label="Genre" type="single list" imported="true" />
 		<field value="tracks" group="main" history="false" init="" label="Tracks" type="triple list" imported="true" label1="Number" label2="Track" label3="Time"/>
 		<field value="rating" group="details" init="0" label="PanelRating" max="10" type="number" displayas="graphical" />
@@ -94,7 +95,8 @@ name="GCmusics">
 		</group>
 		<group label="Details">
 			<filter comparison="contain" field="label" numeric="false" quick="false" />
-		</group>
+		        <filter comparison="contain" field="ean" numeric="false" quick="false" />
+                </group>
 	</filters>
 
 	<panels>
@@ -118,6 +120,8 @@ name="GCmusics">
 							<item col="1" row="2" for="release" type="value" />
 							<item col="0" row="3" for="label" type="label" />
 							<item col="1" row="3" for="label" type="value" />
+                                                        <item col="0" row="4" for="ean" type="label" />
+                                                        <item col="1" row="4" for="ean" type="value" />
 						</item>
 					</item>
 					<item collapsed="%genre%" title="Genre" type="expander">
@@ -210,6 +214,8 @@ name="GCmusics">
 						<item col="1" row="3" colspan="1" expand="true" for="location" type="value" flat="true"/>
 						<item col="0" row="4" for="origin" type="label" />
 						<item col="1" row="4" colspan="1" expand="true" for="origin" type="value"/>
+                                                <item col="0" row="5" for="ean" type="label" />
+                                                <item col="1" row="5" colspan="1" expand="true" for="ean" type="value"/>
 					</item>
 				</item>
 			</item>
