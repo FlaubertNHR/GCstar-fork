@@ -127,23 +127,23 @@ use GCExport::GCExportBase;
         {
             chdir $baseDir;
             my $zip = Archive::Zip->new();
-            $zip->addFile(basename($self->{fileName}));
-            $zip->addDirectory(basename($self->{imageDir}));
+            $zip->addFile(localName(basename($self->{fileName})));
+            $zip->addDirectory(localName(basename($self->{imageDir})));
             my $miniDir = $self->{imageDir}.'-mini';
             mkdir localName($miniDir);
-            $zip->addDirectory(basename($miniDir));
+            $zip->addDirectory(localName(basename($miniDir)));
             my @images = glob $imagesSubDir.'/*';
             foreach my $image(@images)
             {
-                $zip->addFile($image);
+                $zip->addFile(localName($image));
                 my $imgFile = basename($image);
                 my $fullFileName = $self->{imageDir}."/$imgFile";
                 next if !$self->{isCover}->{$image};
                 $self->createMiniature($fullFileName, "$miniDir/$imgFile", 150);
                 die "Can't read image ".basename($miniDir)."/$imgFile" if (! -r localName(basename($miniDir)."/$imgFile"));
-                $zip->addFile(basename($miniDir)."/$imgFile");
+                $zip->addFile(localName(basename($miniDir)."/$imgFile"));
             }
-            my $result = $zip->writeToFileNamed($outFile);
+            my $result = $zip->writeToFileNamed(localName($outFile));
             if ($result)
             {
                 $self->{parsingError} = GCUtils::formatOpenSaveError(
@@ -157,7 +157,10 @@ use GCExport::GCExportBase;
                 # Cleanup to remove everything but the .gcz file
                 unlink localName($self->{fileName});
                 # TODO : Kerenoc : check deletion of images
-                unlink foreach (@images);
+                foreach my $image(@images)
+                {
+                    unlink localName($image);
+                }
                 rmdir localName($imagesSubDir);
             }
         }

@@ -2704,7 +2704,7 @@ use Gtk2;
                         last if $response eq 'cancel';
                     }
                     $dialog->destroy if $dialog;
-                    return if ! -e $file;
+                    return if ! -e localName($file);
                 }
             }
 

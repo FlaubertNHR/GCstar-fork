@@ -666,7 +666,7 @@ use strict;
         if (!$zoom)
         {
             $fileName = $self->getCachedFileName($info);
-            if ($self->{forceUpdate} || (! -e $fileName))
+            if ($self->{forceUpdate} || (! -e localName($fileName)))
             {
                 $self->createImageCache($info);
             }

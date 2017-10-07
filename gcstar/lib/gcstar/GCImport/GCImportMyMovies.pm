@@ -35,7 +35,9 @@ use GCImport::GCImportBase;
 
     use base qw(GCImport::GCImportBaseClass);
     
-    use XML::Simple;    	
+    use XML::Simple;    
+    
+    use GCUtils 'localName';	
 
     sub new
     {
@@ -87,7 +89,7 @@ use GCImport::GCImportBase;
 	my $data;
 	# Creates an object / Skip empty ellements
 	$xml = new XML::Simple(suppressempty => 1);
-	$data = $xml->XMLin ("$file");
+	$data = $xml->XMLin (localName($file));
 	
 	my @result; 
 	my $film;

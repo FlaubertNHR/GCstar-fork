@@ -38,7 +38,7 @@ our $linkNameSeparator = '##';
 {
     package GCModelLoader;
 
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
     use XML::Simple;
     $XML::Simple::PREFERRED_PARSER='XML::Parser';
     #$XML::Simple::PREFERRED_PARSER='XML::SAX::Expat';
@@ -451,7 +451,7 @@ our $linkNameSeparator = '##';
         if (!$self->{userFilters})
         {
             my @filters;
-            mkdir $self->{userFiltersDir};
+            mkdir localName($self->{userFiltersDir});
             foreach my $filterFile(sort {uc($a) cmp uc($b)} glob($self->{userFiltersDir}.'/*'))
             {
                 my $xs = XML::Simple->new;
@@ -1424,7 +1424,7 @@ our $linkNameSeparator = '##';
             my $info = $self->getInitInfo;
             
             # Then try to load user ones
-            if ( -r $self->{defaultValuesFile})
+            if ( -r localName($self->{defaultValuesFile}))
             {
                 my $backend = $self->getDefaultValuesBackend;
                 my $loaded = $backend->load;
@@ -1655,14 +1655,14 @@ our $linkNameSeparator = '##';
     package GCModelsCache;
 
     use File::Basename;
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
 
     sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        mkdir $ENV{GCS_DATA_HOME}.'/GCModels/';
-        mkdir $ENV{GCS_DATA_HOME}.'/Filters/';
+        mkdir localName($ENV{GCS_DATA_HOME}.'/GCModels/');
+        mkdir localName($ENV{GCS_DATA_HOME}.'/Filters/');
         my $self  = {
             parent => $parent,
             cache => {},

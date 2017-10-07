@@ -111,14 +111,14 @@ use GCExport::GCExportBase;
             my $tar = Archive::Tar->new();
             chdir localName($baseDir);
     
-            $tar->add_files($listFile, $imagesSubDir);
+            $tar->add_files(localName($listFile), localName($imagesSubDir));
             my @images = glob $imagesSubDir.'/*';
-            $tar->add_files($_) foreach (@images);
-            $tar->write($tarfile);
+            $tar->add_files(localName($_)) foreach (@images);
+            $tar->write(localName($tarfile));
 
-            my $gz = Compress::Zlib::gzopen($self->{fileName}, "wb");
+            my $gz = Compress::Zlib::gzopen(localName($self->{fileName}), "wb");
             $gz or die 'Cannot write';
-            open(TAR, $tarfile) or die "Cannot open $tarfile";
+            open(TAR, localName($tarfile)) or die "Cannot open $tarfile";
             binmode(TAR);
             my $buff;
             while (read(TAR, $buff, 8 * 2**10))
@@ -127,7 +127,10 @@ use GCExport::GCExportBase;
             }
             $gz->gzclose;
             close TAR;
-            unlink foreach (@images);
+            foreach my $image(@images)
+            {
+                unlink $image;   
+            }
         };
         
         if ($@)

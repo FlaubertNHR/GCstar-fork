@@ -32,6 +32,8 @@ use GCImport::GCImportBase;
 
     use base qw(GCImport::GCImportBaseClass);
     use Encode;
+    
+    use GCUtils 'localName';
 
     sub new
     {
@@ -176,7 +178,7 @@ use GCImport::GCImportBase;
 
         }
 
-        open ITEMS, $file;
+        open ITEMS, localName($file);
         binmode(ITEMS, ':utf8')
             if $self->{options}->{charset} eq 'utf8';;
 

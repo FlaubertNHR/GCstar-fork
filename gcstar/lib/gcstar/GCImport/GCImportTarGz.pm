@@ -31,6 +31,7 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
  
     use GCBackend::GCBackendXmlParser;
+    use GCUtils 'localName';
 
     use File::Spec;
     use File::Temp qw/ tempfile tempdir /;
@@ -103,7 +104,7 @@ use GCImport::GCImportBase;
         my ($self, $file) = @_;
         
         my ($tarFh, $tarFilename) = tempfile();
-        my $gz = Compress::Zlib::gzopen($file, "rb");
+        my $gz = Compress::Zlib::gzopen(localName($file), "rb");
         my $buffer;
         print $tarFh $buffer while $gz->gzread($buffer) > 0 ;
         close $tarFh;

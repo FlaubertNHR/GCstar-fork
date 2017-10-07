@@ -30,6 +30,7 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
     use File::Basename;
     use File::Copy;
+    
     use GCUtils 'localName';
     
     sub new
@@ -126,7 +127,7 @@ use GCImport::GCImportBase;
         my ($self, $file) = @_;
         my @result;
 
-        open MOVIES, "<$file";
+        open MOVIES, "<".localName($file);
         my $gotFirstLine = 0;
         my $i = 0;
         while (<MOVIES>)
@@ -151,7 +152,7 @@ use GCImport::GCImportBase;
                 {
                     my $origPath = GCUtils::getDisplayedImage($value, '', $file);
                     my $origFile = basename($origPath);
-                    $origFile = $origPath = '' if ! -f $origPath;
+                    $origFile = $origPath = '' if ! -f localName($origPath);
                     # We copy the image only if it was a generated one and if we use the default path
                     if ($origFile =~ /^gcfilms_/)
                     {

@@ -502,7 +502,7 @@ sub getDisplayedImage
         {
             $dir = '.';
         }
-        if (-f "$dir/$displayedImage")
+        if (-f localName("$dir/$displayedImage"))
         {
             $displayedImage = $dir.'/'.$displayedImage;
         }
@@ -511,7 +511,7 @@ sub getDisplayedImage
             $displayedImage = $default unless (-e $displayedImage);
         }
     }
-    $displayedImage = $default if ! -f $displayedImage;
+    $displayedImage = $default if ! -f localName($displayedImage);
 
     return GCUtils::pathToUnix($displayedImage);
 }

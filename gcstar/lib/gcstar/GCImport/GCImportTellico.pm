@@ -30,6 +30,8 @@ use GCImport::GCImportBase;
 
     use base qw(GCImport::GCImportBaseClass);
     use File::Spec;
+    
+    use GCUtils 'localName';
  
     sub new
     {
@@ -124,7 +126,7 @@ use GCImport::GCImportBase;
         else
         {
             $self->{type} = 'X';
-            open XML, $file;
+            open XML, localName($file);
             $xml = do {local $/; <XML>};
             close XML;
         }
@@ -456,7 +458,7 @@ use GCImport::GCImportBase;
             {
                 # Picture is embedded
                 my $data = MIME::Base64::decode_base64($collection->{images}->[0]->{image}->{$imageId}->{content});
-                open PIC, ">$fileName";
+                open PIC, ">".localName($fileName);
                 print PIC $data;
                 close PIC;
             }

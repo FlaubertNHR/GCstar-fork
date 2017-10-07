@@ -36,6 +36,8 @@ my $INDEX_FILE = 'list.php';
     use File::Basename;
     use File::Path;
     
+    use GCUtils 'localName';
+    
     sub abort
     {
         my ($self, $msg) = @_;
@@ -76,7 +78,7 @@ my $INDEX_FILE = 'list.php';
         
         my $file = $self->{filesList}->[$self->{next}];
         print "Saving in ",$self->{baseInstallation}.$file,"\n";
-        mkpath(dirname($self->{baseInstallation}.$file));
+        mkpath(localName(dirname($self->{baseInstallation}.$file)));
         my $response = $self->{browser}->get($self->{baseUrl}.$file, ':content_file' => $self->{baseInstallation}.$file);
         if (!$response->is_success)
         {

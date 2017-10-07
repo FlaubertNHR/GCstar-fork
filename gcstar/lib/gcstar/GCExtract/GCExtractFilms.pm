@@ -29,6 +29,8 @@ use GCExtract;
     package GCExtract::GCfilmsExtracter;
     use base 'GCItemExtracter';
     
+    use GCUtils 'localName';
+    
     sub new
     {
         my $proto = shift;
@@ -409,7 +411,7 @@ use GCExtract;
     {
         my $self = shift;
    
-        open FILE, '<'.$self->{fileName};
+        open FILE, '<'.localName($self->{fileName});
         binmode FILE;
 
         my $info = {};

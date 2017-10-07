@@ -31,6 +31,8 @@ use GCImport::GCImportBase;
     
     use File::Basename;
     use File::Copy;
+    
+    use GCUtils 'localName';
         
     sub new
     {
@@ -124,7 +126,7 @@ use GCImport::GCImportBase;
         my ($self, $file) = @_;
         my @result;
         
-        open ITEMS, $file;
+        open ITEMS, localName($file);
         binmode ITEMS;
         $self->{file} = \*ITEMS;
         
@@ -207,7 +209,7 @@ use GCImport::GCImportBase;
             {
                 my $pictureName = $self->{options}->{parent}->getUniqueImageFileName($result[$i]->{image},
                                                                                      $result[$i]->{title});            
-                open PIC, "> $pictureName";
+                open PIC, ">". localName($pictureName);
                 binmode PIC;
                 print PIC $picture;
                 close PIC;

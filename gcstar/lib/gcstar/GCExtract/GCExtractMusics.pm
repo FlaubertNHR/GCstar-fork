@@ -29,6 +29,7 @@ use GCDialogs;
 {
     package GCExtractMusicsResultsDialog;
     use base 'GCModalDialog';
+    use GCUtils 'localName';
 
     sub show
     {
@@ -216,7 +217,7 @@ use GCDialogs;
         my ($self) = @_;
         my $file = $self->{fileName};
         my $info = {};
-        return $info if ! -e $file;
+        return $info if ! -e localName($file);
         return $info if ! $self->{hasNetFreeDB};
 
         my $freedb = Net::FreeDB->new;

@@ -359,7 +359,7 @@ use GCExportImport;
 
         $self->postProcess(\$header, \$body);
 
-        open EXPORTFILE, ">".$options->{file};
+        open EXPORTFILE, ">".localName($options->{file});
         binmode( EXPORTFILE, ':utf8') if $self->needsUTF8;
         print EXPORTFILE "$header";
         print EXPORTFILE "$body";

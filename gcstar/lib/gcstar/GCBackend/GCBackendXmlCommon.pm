@@ -56,7 +56,7 @@ use filetest 'access';
     {
         my $self = shift;
         my $version = undef;
-        return $version if (! -r $self->{file});
+        return $version if (! -r localName($self->{file}));
         open DATA, $self->{file};
         binmode(DATA, ':utf8');
         while (<DATA>)

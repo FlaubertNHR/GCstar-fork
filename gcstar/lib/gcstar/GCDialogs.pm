@@ -1089,6 +1089,7 @@ $hasAboutDialog = 0 if $@;
     use File::Basename;
     use File::Spec;
     use Cwd 'realpath';
+    use GCUtils 'localName';
 
     sub new
     {
@@ -1203,20 +1204,21 @@ $hasAboutDialog = 0 if $@;
         my $empty = 0;
         $file = $ENV{HOME}.'/' if !$file;
 		$file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
-        $file =~ s/\//\\/g if ($^O =~ /win32/i);
+
         $file = Cwd::realpath(localName($file))
             if -e localName($file);
+        $file =~ s/\//\\/g if ($^O =~ /win32/i);
         $empty = 1 if $file eq '';
         eval {
-            $self->{dialog}->set_filename($file) if (!$empty && !(-d $file));
-            $self->{dialog}->set_current_folder($file.'/')
+            $self->{dialog}->set_filename(localName($file)) if (!$empty && !(-d localName($file)));
+            $self->{dialog}->set_current_folder(localName($file.'/'))
                 if (($self->{type} eq 'new') && 
-                (($empty) || (-d $file)));
+                (($empty) || (-d localName($file))));
         };
         if ($self->{preview})
         {
             $self->updatePreview($self) if ($self->{type} eq 'old');
-            $self->{preview}->setValue($file) if ($self->{type} eq 'new');
+            $self->{preview}->setValue(localName($file)) if ($self->{type} eq 'new');
         }
     }
 
