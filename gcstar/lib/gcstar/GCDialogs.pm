@@ -1207,7 +1207,7 @@ $hasAboutDialog = 0 if $@;
 
         $file = Cwd::realpath(localName($file))
             if -e localName($file);
-        $file =~ s/\//\\/g if ($^O =~ /win32/i);
+        # $file =~ s/\//\\/g if ($^O =~ /win32/i);
         $empty = 1 if $file eq '';
         eval {
             $self->{dialog}->set_filename(localName($file)) if (!$empty && !(-d localName($file)));
