@@ -125,6 +125,8 @@ use GCExport::GCExportBase;
         
         if ($self->{options}->{zip})
         {
+            die "Can't read file ".$self->{fileName} if (! (-r localName($self->{fileName}) && -f localName($self->{fileName})));
+           
             chdir $baseDir;
             my $zip = Archive::Zip->new();
             $zip->addFile(localName(basename($self->{fileName})));
@@ -157,11 +159,9 @@ use GCExport::GCExportBase;
                 # Cleanup to remove everything but the .gcz file
                 unlink localName($self->{fileName});
                 # TODO : Kerenoc : check deletion of images
-                foreach my $image(@images)
-                {
-                    unlink localName($image);
-                }
-                rmdir localName($imagesSubDir);
+                use File::Path 'rmtree';
+                rmtree localName($imagesSubDir);
+                rmtree(localName($miniDir));       
             }
         }
         chdir;
