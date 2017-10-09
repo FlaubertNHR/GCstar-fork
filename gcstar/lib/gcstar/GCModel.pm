@@ -24,7 +24,6 @@ package GCModel;
 
 use strict;
 use GCPlugins;
-use GCUtils 'localName';
 
 use Storable;
 
@@ -38,15 +37,17 @@ our $linkNameSeparator = '##';
 {
     package GCModelLoader;
 
-    use GCUtils qw(glob localName);
     use XML::Simple;
+    
+    use GCUtils qw(glob localName);
+        
     $XML::Simple::PREFERRED_PARSER='XML::Parser';
     #$XML::Simple::PREFERRED_PARSER='XML::SAX::Expat';
 
     sub load
     {
         my ($self, $file) = @_;
-        open XML, $file;
+        open XML, localName($file);
         binmode(XML, ':utf8');
         $self->{xmlString} = do {local $/; <XML>};
         $self->loadFromString;
@@ -165,7 +166,7 @@ our $linkNameSeparator = '##';
     {
         my ($self, $file) = @_;
         
-        if (!open DATA, '>'.$file)
+        if (!open DATA, '>'.localName($file))
         {
             print "Could not save collection description in $file\n";
             return 0;
@@ -518,7 +519,7 @@ our $linkNameSeparator = '##';
         my ($self, $names) = @_;
         foreach my $name(@$names)
         {
-            unlink $self->filterNameToFile($name);
+            unlink localName($self->filterNameToFile($name));
         }
     }
 
@@ -1708,7 +1709,7 @@ our $linkNameSeparator = '##';
     {
         my ($self, $file) = @_;
         my $result;
-        open DATA, $file;
+        open DATA, localName($file);
         
         while (<DATA>)
         {
@@ -1786,7 +1787,7 @@ our $linkNameSeparator = '##';
         my ($self, $file) = @_;
         my $result;
         
-        open FILE, $file;
+        open FILE, localName($file);
         my $lang;
         while (<FILE>)
         {
@@ -1800,7 +1801,7 @@ our $linkNameSeparator = '##';
         }
         close FILE;
 
-        open LANG, $ENV{GCS_LIB_DIR}.'/GCLang/'.$self->{langName}."/GCModels/$lang.pm";
+        open LANG, localName($ENV{GCS_LIB_DIR}.'/GCLang/'.$self->{langName}."/GCModels/$lang.pm");
         binmode(LANG, ':utf8');
         while (<LANG>)
         {

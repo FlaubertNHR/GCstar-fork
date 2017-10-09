@@ -102,7 +102,9 @@ use GCDialogs;
 
 {
     package GCExtract::GCmusicsExtracter;
+    
     use base 'GCItemExtracter';
+    use GCUtils 'localName';
     
     sub new
     {
@@ -334,7 +336,7 @@ use GCDialogs;
         else
         {
 
-            open FILE, '<'.$self->{fileName};
+            open FILE, '<'.localName($self->{fileName});
             binmode FILE;
 
             $self->{file} = \*FILE;

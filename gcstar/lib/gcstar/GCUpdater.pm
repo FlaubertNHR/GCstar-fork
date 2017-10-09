@@ -93,7 +93,7 @@ my $INDEX_FILE = 'list.php';
         my $self = shift;
         my $response = $self->{browser}->get($self->{baseUrl}.$INDEX_FILE, ':content_file' => $self->{baseInstallation}.$INDEX_FILE);
         $self->abort($self->{lang}->{UpdateNone}) if !$response->is_success;
-        open INDEX, $self->{baseInstallation}.$INDEX_FILE;
+        open INDEX, localName($self->{baseInstallation}.$INDEX_FILE);
         $self->{filesList} = [];
         while (<INDEX>)
         {

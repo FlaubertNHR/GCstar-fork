@@ -25,6 +25,8 @@ package GCMail;
 use strict;
 use utf8;
 
+use GCUtils 'localName';
+
 our $muas = 0;
 
 our %defaultMua = (
@@ -42,7 +44,7 @@ sub getMailers
     {
         if (-f $ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile")
         {
-            open MAILERS, $ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile";
+            open MAILERS, localName($ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile");
             my $xmlString = do {local $/; <MAILERS>};
             close MAILERS;
             my $xs = XML::Simple->new;
@@ -323,7 +325,7 @@ sub getMailers
                                   XMLDecl => '<?xml version="1.0" encoding="UTF-8"?>',
                                   RootName => 'mailers'
                                  );
-        open MAILERS, '>'.$ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile";
+        open MAILERS, '>'.localName($ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile");
         print MAILERS $xmlData;
         close MAILERS;
     }

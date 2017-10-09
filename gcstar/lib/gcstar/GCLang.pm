@@ -31,7 +31,7 @@ our @EXPORT = qw(%langs);
 
 use File::Basename;
 use FindBin qw($RealBin $Script);
-use GCUtils 'glob';
+use GCUtils qw(glob localName);
     
 our %langs;
 our $loaded = 0;
@@ -43,7 +43,7 @@ sub loadLang
     if ($nameOnly)
     {
         # We directly read the file here to save time and memory
-        open LANG, $ENV{GCS_LIB_DIR}."/GCLang/$lang/GCstar.pm" or return 0;
+        open LANG, localName($ENV{GCS_LIB_DIR}."/GCLang/$lang/GCstar.pm") or return 0;
         binmode(LANG, ':utf8' );
         while (<LANG>)
         {

@@ -31,7 +31,7 @@ use GCExport::GCExportBase;
     use base qw(GCExport::GCExportBaseClass);
 
     use File::Basename;    
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
 
     sub new
     {
@@ -156,7 +156,7 @@ use GCExport::GCExportBase;
                 $file =~ s/"//g;
                 #"
             }
-            open FILE, $file;
+            open FILE, localName($file);
             #Read full file
             $model = do { local $/; <FILE> };
             close FILE;

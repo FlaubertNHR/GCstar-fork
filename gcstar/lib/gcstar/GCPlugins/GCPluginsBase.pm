@@ -27,6 +27,7 @@ use utf8;
 
 {
     package GCPluginParser;
+    
     use base qw(HTML::Parser);
     use LWP::Simple qw($ua);
     use LWP::Protocol::https;
@@ -35,7 +36,7 @@ use utf8;
     use HTML::Entities;
     use Encode;
     use File::Spec;
-    
+    use GCUtils 'localName';
 
     sub new
     {
@@ -160,7 +161,7 @@ use utf8;
             };
             if ($debugPhase == 1)
             {
-                open DEBUG_FILE, ">$debugFile";
+                open DEBUG_FILE, ">".localName($debugFile);
                 print DEBUG_FILE ($result || $response->content);
                 close DEBUG_FILE;
             }
@@ -168,7 +169,7 @@ use utf8;
         else
         {
             local $/;
-            open DEBUG_FILE, "$debugFile";
+            open DEBUG_FILE, localName($debugFile);
             $result = <DEBUG_FILE>;
             utf8::decode($result);
         }

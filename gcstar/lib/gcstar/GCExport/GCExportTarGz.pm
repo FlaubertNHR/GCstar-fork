@@ -127,10 +127,7 @@ use GCExport::GCExportBase;
             }
             $gz->gzclose;
             close TAR;
-            foreach my $image(@images)
-            {
-                unlink $image;   
-            }
+            unlink localName($_) foreach (@images);
         };
         
         if ($@)

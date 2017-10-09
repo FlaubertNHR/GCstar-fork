@@ -1320,7 +1320,7 @@ use strict;
         }
         else
         {
-            open CONFIG, $self->{configFile};
+            open CONFIG, localName($self->{configFile});
             my @array;
             foreach (<CONFIG>)
             {
@@ -1772,7 +1772,7 @@ use strict;
         {
             return $self->getDefaultData;
         }
-        open CONFIG, $self->{configFile};
+        open CONFIG, localName($self->{configFile});
         my @array;
         foreach (<CONFIG>)
         {
@@ -1793,7 +1793,7 @@ use strict;
     {
         my ($self, $list) = @_;
 
-        open CONFIG, '>',$self->{configFile};
+        open CONFIG, '>',localName($self->{configFile});
         foreach (@$list)
         {
             print CONFIG $self->{conversionMap}->{$_->[1]}, "\n";

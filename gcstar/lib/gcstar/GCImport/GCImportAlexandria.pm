@@ -152,7 +152,7 @@ use GCImport::GCImportBase;
         my ($self, $file) = @_;
         
         my %book;
-        open BOOK, "<$file";
+        open BOOK, "<".localName($file);
         binmode(BOOK, ':utf8');
         # 1st line contain ruby information
         my $line = <BOOK>;

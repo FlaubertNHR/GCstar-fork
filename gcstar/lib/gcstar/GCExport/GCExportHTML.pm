@@ -361,7 +361,7 @@ use GCExport::GCExportBase;
             #"
         }
         # The problem should only happen when using command line, so a die is enough.
-        open FILE, $file or die "\nModel $template doesn't exist for this kind of collection";
+        open FILE, localName($file) or die "\nModel $template doesn't exist for this kind of collection";
         binmode(FILE, ':utf8' );
         $model = do { local $/; <FILE> };
         close FILE;

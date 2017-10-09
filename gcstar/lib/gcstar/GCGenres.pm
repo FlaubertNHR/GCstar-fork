@@ -321,6 +321,7 @@ use Gtk2;
 {
     package GCGenresConvertor;
 
+    use GCUtils 'localName';
     sub new
     {
         my ($proto, $options) = @_;
@@ -345,7 +346,7 @@ use Gtk2;
 
         if ($file)
         {
-            open FG, "< $file" or return -1;
+            open FG, "<".localName($file) or return -1;
             binmode( FG, ':utf8' );
             foreach(<FG>)
             {
@@ -380,7 +381,7 @@ use Gtk2;
     {
         my ($self, $value, $file) = @_;
         
-        open FG, "> $file" or return -1;
+        open FG, ">".localName($file) or return -1;
         my @values = split /;/, $value;
         
         foreach (@values)

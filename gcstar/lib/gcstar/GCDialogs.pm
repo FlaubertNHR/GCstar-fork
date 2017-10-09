@@ -176,7 +176,7 @@ $hasAboutDialog = 0 if $@;
             };
             bless ($self, $class);
             
-            open LICENSE, "<".$ENV{GCS_SHARE_DIR}.'/LICENSE';
+            open LICENSE, "<".localName($ENV{GCS_SHARE_DIR}.'/LICENSE');
             my $license = do {local $/; <LICENSE>};
             close LICENSE;
             my @authors = split m/\n/, $parent->{lang}->{AboutWho};
@@ -473,7 +473,7 @@ $hasAboutDialog = 0 if $@;
         }
         foreach my $file(@files)
         {
-            open FILE, $file;
+            open FILE, localName($file);
             while (<FILE>)
             {
                 if (

@@ -30,6 +30,8 @@ use strict;
 {
     package GCBookmarksLoader;
     
+    use GCUtils 'localName';
+    
     sub new
     {
         my ($proto, $parent, $menu) = @_;
@@ -45,7 +47,7 @@ use strict;
     {
         my $self = shift;
         
-        open BOOKMARKS, $ENV{GCS_CONFIG_HOME}."/$bookmarksFile";
+        open BOOKMARKS, localName($ENV{GCS_CONFIG_HOME}."/$bookmarksFile");
         my $xmlString = do {local $/; <BOOKMARKS>};
         close BOOKMARKS;
         $self->{menu}->clearBookmarks;
@@ -73,7 +75,7 @@ use strict;
         my $xmlString = $xs->XMLout($bookmarks,
                                     XMLDecl => '<?xml version="1.0" encoding="UTF-8"?>',
                                     RootName => 'bookmarks');
-        open BOOKMARKS, '>'.$ENV{GCS_CONFIG_HOME}."/$bookmarksFile";
+        open BOOKMARKS, '>'.localName($ENV{GCS_CONFIG_HOME}."/$bookmarksFile");
         binmode(BOOKMARKS, ':utf8');
         print BOOKMARKS $xmlString;
         close BOOKMARKS;

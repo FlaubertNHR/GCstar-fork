@@ -592,10 +592,9 @@ use strict;
     sub removeMarkedPictures
     {
         my $self = shift;
-        my $image;
-        foreach $image(@{$self->{imagesToBeRemoved}})
+        foreach my $image(@{$self->{imagesToBeRemoved}})
         {
-            unlink $image;
+            unlink localName($image);
         }
 
         $self->{imagesToBeRemoved} = [];
@@ -612,9 +611,9 @@ use strict;
     {
         my $self = shift;
         my $image;
-        foreach (@{$self->{imagesToBeAdded}})
+        foreach my $image(@{$self->{imagesToBeAdded}})
         {
-            unlink $_;
+            unlink localName($image);
         }
         $self->{oldImagesDirectory} = {};
         $self->{newImagesDirectory} = undef;

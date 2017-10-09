@@ -186,7 +186,7 @@ use strict;
     {
         my $self = shift;
         
-        unlink $_ foreach (@{$self->{toBeRemoved}});
+        unlink GCUtils::localName($_) foreach (@{$self->{toBeRemoved}});
     }
 
     sub leave
@@ -237,7 +237,7 @@ use strict;
         my ($self, $fieldsFile) = @_;
 
         $self->{fields} = [];
-        open FIELDS, '<'.$fieldsFile;
+        open FIELDS, '<'.GCUtils::localName($fieldsFile);
         my $model = <FIELDS>;
         chop $model;
         while (<FIELDS>)
@@ -300,13 +300,13 @@ use strict;
         $self->{data}->save;
         $self->{data}->{options}->useRelativePaths($previousRelativePaths);
         $self->{data}->{options}->file($previousFile);
-        open IN, $self->{file};
+        open IN, GCUtils::localName($self->{file});
         if ($self->{useStdOut})
         {
             print $_ while (<IN>);
         }
         close IN;
-        unlink $self->{file} if $self->{useStdOut};
+        unlink GCUtils::localName($self->{file}) if $self->{useStdOut};
     }
     
     sub open
@@ -359,7 +359,7 @@ use strict;
             print $_ while (<IN>);
         }
         close IN;
-        unlink $self->{exportOptions}->{file} if $self->{useStdOut};
+        unlink GCUtils::localName($self->{exportOptions}->{file}) if $self->{useStdOut};
     }
 
     sub downloadPicture

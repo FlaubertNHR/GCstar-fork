@@ -94,7 +94,7 @@ use GCBackend::GCBackendXmlCommon;
                 {
                     my $charPosition = $1;
                     # We would have failed before if it cannot be opened, so we don't check that.
-                    open COL, $self->{file};
+                    open COL, localName($self->{file});
                     seek COL, $charPosition, 0;
                     my $badChar;
                     read COL, $badChar, 1;
