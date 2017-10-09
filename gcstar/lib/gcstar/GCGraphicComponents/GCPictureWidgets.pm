@@ -299,7 +299,7 @@ BEGIN {
             }
             else
             {
-                $imageDialog->set_filename($self->{previousDirectory});
+                $imageDialog->set_filename($self->{parent}->{previousDirectory});
             }
             my $response = $imageDialog->run;
             $fileName = $imageDialog->get_filename;
@@ -308,7 +308,7 @@ BEGIN {
             $self->{parent}->showMe;
             if ($response eq 'ok')
             {
-                $self->{previousDirectory} = dirname($fileName);
+                $self->{parent}->{previousDirectory} = dirname($fileName);
                 $self->setChanged if $self->{trackState};
             }
             else
@@ -598,7 +598,7 @@ BEGIN {
             $self->changeImage($fileName);
         });
 
-        $self->{previousDirectory} = '';
+        $self->{parent}->{previousDirectory} = '';
         $self->{flipped} = 0;
         $self->{flipActivated} = 0;
 
