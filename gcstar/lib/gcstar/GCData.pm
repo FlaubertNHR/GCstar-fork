@@ -672,6 +672,11 @@ use strict;
                 {
                    $_->{$field} =~ s/$old/$new/gi;
                 }
+                if ($old eq '' && ! $_->{$field})
+                {
+                    # adding a value if replace with an empty current value
+                    $_->{$field} = $new;
+                }
             }
         }
         $self->displayCurrent;
