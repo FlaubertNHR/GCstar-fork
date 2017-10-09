@@ -92,8 +92,10 @@ use GCExport::GCExportBase;
 
         eval {
             chdir localName($baseDir);
-            # TODO : Kerenoc : inconsistent behaviour seen between Active Perl and Strawberry 
-            die 'Directory not writable' if !-w '.';
+            if ($^O !~ /win32/i) # inconsistent behaviour between Strawberry and Active versions
+            {
+                die 'Directory not writable' if !-w '.'
+            }
             mkdir localName($self->{imageDir});
 
             $self->{currentDir} = getcwd;
@@ -145,7 +147,9 @@ use GCExport::GCExportBase;
                 die "Can't read image ".basename($miniDir)."/$imgFile" if (! -r localName(basename($miniDir)."/$imgFile"));
                 $zip->addFile(localName(basename($miniDir)."/$imgFile"));
             }
+            
             my $result = $zip->writeToFileNamed(localName($outFile));
+            
             if ($result)
             {
                 $self->{parsingError} = GCUtils::formatOpenSaveError(
