@@ -574,7 +574,7 @@ use GCExport::GCExportBase;
         
         if ($self->{options}->{open})
         {
-            $self->{options}->{parent}->launch($self->{fileName}, 'url');
+            $self->{options}->{parent}->launch(localName($self->{fileName}), 'url');
         }
         else
         {
