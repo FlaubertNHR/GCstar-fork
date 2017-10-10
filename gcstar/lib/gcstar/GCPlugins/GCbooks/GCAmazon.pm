@@ -79,16 +79,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            if ($tagname eq 'html') 
-            {
-                # minimum initialization
-                $self->{isUrl} = 0;
-                $self->{isTitle} = 0;
-                $self->{isPublication} = 0;
-                $self->{isAuthor} = 0;
-                return;
-            }  
-	    # Detection of book themes
+ 	    # Detection of book themes
 	    if (($self->{isTheme} == 0) && ($tagname eq 'varkgenre'))
 	    {
                 $self->{isTheme} = 1 ;
@@ -483,6 +474,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
+
+        # minimum initialization
+        $self->{isUrl} = 0;
+        $self->{isTitle} = 0;
+        $self->{isPublication} = 0;
+        $self->{isAuthor} = 0;
 
 	if ($self->{parsingList})
         {
