@@ -192,6 +192,8 @@ BEGIN {
                 Gtk2::Button::
     ;
     
+    our $defaultImageDirectory = ''; # when adding a new picture
+
     @GCImageButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
 
     use File::Basename;
@@ -299,6 +301,8 @@ BEGIN {
             }
             else
             {
+                $self->{parent}->{previousDirectory} = $defaultImageDirectory
+                    if ($defaultImageDirectory ne '');
                 $imageDialog->set_filename($self->{parent}->{previousDirectory});
             }
             my $response = $imageDialog->run;
@@ -309,6 +313,7 @@ BEGIN {
             if ($response eq 'ok')
             {
                 $self->{parent}->{previousDirectory} = dirname($fileName);
+                $defaultImageDirectory = dirname($fileName);
                 $self->setChanged if $self->{trackState};
             }
             else
