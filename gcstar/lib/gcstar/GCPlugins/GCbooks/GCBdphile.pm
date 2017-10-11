@@ -298,6 +298,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isPublication})
             {
+                return if ($self->{itemIdx} < 0);
                 $self->{itemsList}[$self->{itemIdx}]->{publication} = substr($origtext, 2);
             }
         }
@@ -392,6 +393,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         $self->{isTitle} = 0;
         $self->{isReeditions} = 0;
+        $self->{isPublication} = 0;
         $self->{author} = "";
         @{$self->{curInfo}{authors}} = ();
 
@@ -423,7 +425,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
-
+            
+        $self->{isTitle} = 0;
+        $self->{isReeditions} = 0;
+        $self->{isPublication} = 0;
+        $self->{author} = "";
+ 
         return $html;
     }
 
