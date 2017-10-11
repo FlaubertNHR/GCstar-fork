@@ -293,7 +293,7 @@ BEGIN {
             $imageDialog->setWithImagePreview(1);
 
             my $currentFile = $self->{img}->getValue;
-            if ($currentFile)
+            if ($currentFile && -r $currentFile)
             {
                 $imageDialog->set_filename($currentFile);
             }
