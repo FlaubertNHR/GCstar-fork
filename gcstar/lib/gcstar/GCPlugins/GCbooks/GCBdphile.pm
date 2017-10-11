@@ -257,10 +257,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     if ($self->{author} ne "")
                     {
+                        
+                        no warnings 'experimental::smartmatch';
                         if (not $self->{author} ~~ @{$self->{curInfo}{authors}})
                         {
                             push @{$self->{curInfo}{authors}}, [$self->{author}];
                         }
+                        # alternative to remove the use of the experimental smartmatch operator
+                        #my $value = $self->{author};
+                        #if (! grep( /^$value$/, @{$self->{curInfo}{authors}} ) ) 
+                        #{
+                        #    print "Did not find it";
+                        #    push @{$self->{curInfo}{authors}}, [$self->{author}];
+                        #}
                         $self->{author} = "";
                     }
                     $self->{isFieldValue} = 0
@@ -298,6 +307,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isPublication})
             {
+                return if ($self->{itemIdx} < 0);
                 $self->{itemsList}[$self->{itemIdx}]->{publication} = substr($origtext, 2);
             }
         }
@@ -333,7 +343,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     {
                         $self->{author} .= $origtext;
                     }
-                    elsif ($self->{fieldName} eq "Éditeur")
+                    elsif ($self->{fieldName} =~  /diteur/)
                     {
                         $self->{curInfo}->{publisher} .= $origtext;
                     }
@@ -392,6 +402,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         $self->{isTitle} = 0;
         $self->{isReeditions} = 0;
+        $self->{isPublication} = 0;
         $self->{author} = "";
         @{$self->{curInfo}{authors}} = ();
 
@@ -423,7 +434,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
-
+            
+        $self->{isTitle} = 0;
+        $self->{isReeditions} = 0;
+        $self->{isPublication} = 0;
+        $self->{author} = "";
+ 
         return $html;
     }
 
