@@ -514,7 +514,10 @@ sub downloadFile
 {
     my ($url, $dest, $settings) = @_;
     my $browser = LWP::UserAgent->new;
-    $browser->proxy(['http','https'], $settings->{options}->proxy);
+    if (!($settings->{options}->proxy =~ m/^#/))
+    {
+        $browser->proxy(['http','https'], $settings->{options}->proxy);
+    }
     $browser->cookie_jar(HTTP::Cookies::Netscape->new(
         'file' => $settings->{options}->cookieJar));
     $browser->agent($settings->{agent});
