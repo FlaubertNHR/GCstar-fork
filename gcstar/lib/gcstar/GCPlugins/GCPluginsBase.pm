@@ -358,9 +358,13 @@ use utf8;
 
     sub setProxy
     {
-		my ($self, $proxy) = @_;
-		
-		$self->{proxy} = $proxy;
+	my ($self, $proxy) = @_;
+        if ($proxy =~ m/^#/) 
+        {
+            $self->{proxy} = '' 
+        } else {
+            $self->{proxy} = $proxy;
+        }      
     }
     
     sub checkProxy
