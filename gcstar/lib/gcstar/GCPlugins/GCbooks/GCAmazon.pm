@@ -585,5 +585,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	 }
     }
 
+    sub getEanField
+    {
+        return 'isbn';
+    }
 }
 1;
