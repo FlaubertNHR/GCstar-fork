@@ -425,6 +425,7 @@ use GCDialogs;
                                                  $self->{fieldsTip});
             $self->{optionsTable}->attach($self->{fieldsSelection},
                                           0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
+            $self->{fields} = $self->{fieldsDialog}->getSelectedIds;
             $self->{fieldsSelection}->signal_connect('clicked' => sub {
                 $self->{fields} = $self->{fieldsDialog}->getSelectedIds
                     if $self->{fieldsDialog}->show;
