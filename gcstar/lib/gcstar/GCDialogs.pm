@@ -1253,7 +1253,7 @@ $hasAboutDialog = 0 if $@;
                         $extension = lc($extension);
                         my $filterExt = $filterPattern->[1];
                         $filterExt =~ s/^[^\.]*//;
-                        return ($extension eq $filterExt);
+                        return ($extension =~ /$filterExt/);
                     });
                 }
                 push @{$self->{filters}}, $filter;
