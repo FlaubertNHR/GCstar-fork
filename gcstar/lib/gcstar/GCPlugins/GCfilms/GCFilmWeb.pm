@@ -57,7 +57,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
             if ($tagname eq 'a')
             {
-                if ($attr->{class} eq 'searchResultTitle')
+                if ($attr->{class} =~ m/hitTitle/)
                 {
                     $self->{isMovie} = 1;
                     $self->{itemIdx}++;
@@ -87,13 +87,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{isRating} = 1;
                 }
             }
+            elsif ($tagname eq 'time')
+            {
+                $self->{isTime} = 1;
+            }
             elsif ($tagname eq 'div')
             {
-                if ($attr->{class} eq "time")
-                {
-                    $self->{isTime} = 1;
-                }
-                elsif ($attr->{class} eq "posterLightbox")
+                if ($attr->{class} eq "posterLightbox")
                 {
                     $self->{isImage} = 1;
                 }
@@ -113,17 +113,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{isSynopsis} = 1;
                 }
             }
-            elsif (($tagname eq 'a') && $self->{isImage})
-            {
-                # big image
-                $self->{curInfo}->{image} = $attr->{href};
-            }
             elsif (($tagname eq 'img') && $self->{isImage})
             {
                 # small image
-                $self->{curInfo}->{image} = $attr->{src}
-                  if (!$self->{bigPics});
+                $self->{curInfo}->{image} = $attr->{src};
                 $self->{isImage} = 0;
+            }
+            elsif (($tagname eq 'a') && $self->{isImage} && $self->{bigPics})
+            {
+                # big image
+                $self->{curInfo}->{image} = $attr->{href};
             }
         }
     }
@@ -260,7 +259,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isTime})
             {
-                $self->{curInfo}->{time} = $origtext;
+                $origtext =~ s/ *min.*//;
+                my @times = (split(" *godz\. *", $origtext));
+                $self->{curInfo}->{time} = $times[0] * 60 + $times[1];
                 $self->{isTime}          = 0;
             }
         }
@@ -314,7 +315,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         # Grab the home page first to receive a fresh, valid cookie
         my $response = $ua->get('http://www.filmweb.pl/');
 
-        return "http://www.filmweb.pl/search?q=$word&alias=film";
+        return "http://www.filmweb.pl/search?q=$word";
     }
 
     sub getItemUrl
@@ -352,7 +353,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getAuthor
     {
-        return 'Tian';
+        return 'Tian - Kerenoc';
     }
 
     sub getLang
