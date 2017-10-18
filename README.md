@@ -45,6 +45,7 @@ Plugins mis à jour en avance sur SVN - Plugins with newer versions than SVN
 * Bedetheque (jpa31) [branche Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque)
 * BoardGameWeek (correction https) [branche Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek)
 * Brickset (Tian) [branch Master]
+* FilmWeb (Tian) [branche Plugin_FilmWeb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FilmWeb)
 * Fnac (Kerenoc) [branche Plugin_FNAC](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC)
 * GameSpot (Kerenoc) [branche Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot)
 * Imdb (snaporaz) [branche Plugin_Imdb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Imdb)
