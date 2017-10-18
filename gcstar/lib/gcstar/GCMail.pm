@@ -42,7 +42,7 @@ sub getMailers
     my $mailers;
     if (!$muas)
     {
-        if (-f $ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile")
+        if (-f localName($ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile"))
         {
             open MAILERS, localName($ENV{GCS_CONFIG_HOME}."/$mailersConfigurationFile");
             my $xmlString = do {local $/; <MAILERS>};

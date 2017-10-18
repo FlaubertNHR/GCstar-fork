@@ -218,9 +218,9 @@ use GCExport::GCExportBase;
         {
             $picFile = $self->{modelsDir}.'/'.$template.'.png';
         }
-        if (-f $picFile)
+        if (-f localName($picFile))
         {
-            my $image = Gtk2::Image->new_from_file($picFile);
+            my $image = Gtk2::Image->new_from_file(localName($picFile));
             $image->set_padding(10,10);
             $dialog->vbox->pack_start($image,0,0,0);
         }

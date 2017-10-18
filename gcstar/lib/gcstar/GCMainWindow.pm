@@ -1048,7 +1048,7 @@ use Gtk2;
         my $self = shift;
         my $previous = $self->{defaultImage};
         my $specific = $self->{items}->getInformation->{defaultImage};
-        if ($specific && (-f $specific))
+        if ($specific && (-f localName($specific)))
         {
             $self->{defaultImage} = $specific;
         }
@@ -1058,7 +1058,7 @@ use Gtk2;
         }
         else
         {
-            if (-f $self->{logosDir}.'no.png')
+            if (-f localName($self->{logosDir}.'no.png'))
             {
                 $self->{defaultImage} = $self->{logosDir}.'no.png';
             }

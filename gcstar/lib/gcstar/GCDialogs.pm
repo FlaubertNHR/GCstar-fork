@@ -318,10 +318,10 @@ $hasAboutDialog = 0 if $@;
         $self->{parent} = $parent;
         $self->{windowParent} = $windowParent;
 
-        if (-f $file)
+        if (-f localName($file))
         {
             $self->{image} = Gtk2::Image->new;
-            $self->{originalPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($file);            
+            $self->{originalPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file(localName($file));            
             $self->{image}->set_from_pixbuf($self->{originalPixbuf});
             $self->{image}->set_size_request(0,0);
             $self->{scrollArea} = new Gtk2::ScrolledWindow;
