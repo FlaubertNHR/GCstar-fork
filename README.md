@@ -51,6 +51,7 @@ Plugins mis à jour en avance sur SVN - Plugins with newer versions than SVN
 * LeLivre (Varkolak) [branche Plugin_Le-Livre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre)
 * MusicBrainz (Tian) [branche Plugin_MusicBrainz](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MusicBrainz)
 * Moviecovers (2emeagauche) [branche Plugin_Moviecovers](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Moviecovers)
+* MovieMeter (MaTiZ) [branche Plugin_MovieMeter](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MovieMeter)
 * NooSFere (Varkolak) [branche Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere)
 * ReservoirJeux (correction deprecated) [branche Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux)
 
