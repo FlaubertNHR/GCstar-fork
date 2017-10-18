@@ -461,7 +461,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
 
-        $self->{ua}->cookie_jar(HTTP::Cookies->new);
+        # $self->{ua}->cookie_jar(HTTP::Cookies->new);
 
         bless($self, $class);
 
