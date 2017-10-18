@@ -214,9 +214,9 @@ BEGIN {
     sub animateImg
     {
         my ($self, $from, $to) = @_;
-        my $pixbuf1 = Gtk2::Gdk::Pixbuf->new_from_file($from);
+        my $pixbuf1 = Gtk2::Gdk::Pixbuf->new_from_file(localName($from));
         $pixbuf1 = GCUtils::scaleMaxPixbuf($pixbuf1, $self->{img}->{width}, $self->{img}->{height});
-        my $pixbuf2 = Gtk2::Gdk::Pixbuf->new_from_file($to);
+        my $pixbuf2 = Gtk2::Gdk::Pixbuf->new_from_file(localName($to));
         $pixbuf2 = GCUtils::scaleMaxPixbuf($pixbuf2, $self->{img}->{width}, $self->{img}->{height});
         my $height = $pixbuf2->get_height;
         my $width = $pixbuf2->get_width;

@@ -1521,9 +1521,9 @@ use locale;
         {
             my $pixbuf;
             eval {
-                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($realPath);
+                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($realPath));
             };
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{parent}->{defaultImage})
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($self->{parent}->{defaultImage}))
                 if $@;
 
             $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,

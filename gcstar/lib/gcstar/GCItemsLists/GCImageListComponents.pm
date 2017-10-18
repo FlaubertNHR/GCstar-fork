@@ -680,7 +680,7 @@ use strict;
             # When a zoom is requested, we have to generate the picture
             $fileName = $self->getCachedFileName($info);
             # Get picture size from cached file to avoid re-computing everything
-            my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info($fileName);
+            my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info(localName($fileName));
             # Then open the original file
             my $origFileName = $info->{picture};
             if (! -f localName($origFileName))
@@ -748,7 +748,7 @@ use strict;
         my $title = $info->{title};
         $title =~ s/[^a-zA-Z0-9]*//g;
         # Get original picture format
-        my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info($srcImage);
+        my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info(localName($srcImage));
 
         # Loop through possible sizes
         for (my $size = 0; $size < 5; $size++) {
