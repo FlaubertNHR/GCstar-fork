@@ -91,24 +91,25 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{isTime} = 1;
             }
+            elsif ($tagname eq 'a' && $attr->{rel} =~ m/v:starring/)
+            {
+                $self->{isActor} = 1;
+            }
+            elsif ($tagname eq 'span' && $attr->{itemprop} =~ m/characterName/)
+            {
+                $self->{isRole} = 1;
+            }
             elsif ($tagname eq 'div')
             {
                 if ($attr->{class} eq "posterLightbox")
                 {
                     $self->{isImage} = 1;
                 }
-                elsif ($attr->{class} =~ /castListWrapper/)
-                {
-                    $self->{isCast} = 1;
-                }
                 elsif ($attr->{class} =~ /additional-info/)
                 {
                     $self->{parsingEnded} = 1;
                 }
-            }
-            elsif ($tagname eq 'span')
-            {
-                if ($attr->{class} eq 'filmDescrBg')
+                elsif ($attr->{class} =~ m/filmPlot/)
                 {
                     $self->{isSynopsis} = 1;
                 }
@@ -137,7 +138,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
                 $self->{key} = "";
         }
-        
     }
 
     sub text
@@ -176,15 +176,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{isCountry})
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{country} .=
-                  $self->{itemsList}[ $self->{itemIdx} ]->{country} ? 
-                  ", " . $origtext 
+                  $self->{itemsList}[ $self->{itemIdx} ]->{country} ?
+                  ", " . $origtext
                   : $origtext;
                 $self->{isCountry} = 0;
             }
         }
         else
         {
-
+print $origtext;
             if ($self->{inside}->{title})
             {
                 # content of title field is formatted like this:
@@ -211,6 +211,29 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{synopsis} = $origtext;
                 $self->{isSynopsis} = 0;
             }
+            elsif ($self->{isActor})
+            {
+                push @{$self->{curInfo}->{actors}}, [$origtext]
+                          if ($self->{actorsCounter} <
+                            $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
+                $self->{actorsCounter}++;
+                $self->{isActor} = 0;
+            }
+            elsif ($self->{isRole})
+            {
+                # As we incremented it above, we have one more
+                # chance here to add a role Without <= we would skip
+                # the role for last actor
+                push @{$self->{curInfo}->{actors}->[ $self->{actorsCounter}-1 ]}, $origtext;
+                $self->{isRole} = 0;
+            }
+            elsif ($self->{isTime})
+            {
+                $origtext =~ s/ *min.*//;
+                my @times = (split(" *godz\. *", $origtext));
+                $self->{curInfo}->{time} = $times[0] * 60 + $times[1];
+                $self->{isTime}          = 0;
+            }
             elsif ($self->{inside}->{th})
             {
                 $self->{key} = $origtext;
@@ -232,37 +255,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{genre} .=
                       $self->{curInfo}->{genre} ? ", " . $origtext : $origtext;
                 }
-            }
-            elsif ($self->{isCast})
-            {
-                if ($self->{inside}->{h3})
-                {
-                    push @{$self->{curInfo}->{actors}}, [$origtext]
-                      if ($self->{actorsCounter} <
-                        $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                    $self->{actorsCounter}++;
-                    $self->{isRole} = 1;
-                }
-                else
-                {
-                    if ($self->{isRole}
-                        && ($self->{actorsCounter} <=
-                           $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS))
-                    {
-                        # As we incremented it above, we have one more
-                        # chance here to add a role Without <= we would skip
-                        # the role for last actor
-                        push @{$self->{curInfo}->{actors}->[ $self->{actorsCounter}-1 ]}, $origtext
-                    }
-                    $self->{isRole} = 0;
-                }
-            }
-            elsif ($self->{isTime})
-            {
-                $origtext =~ s/ *min.*//;
-                my @times = (split(" *godz\. *", $origtext));
-                $self->{curInfo}->{time} = $times[0] * 60 + $times[1];
-                $self->{isTime}          = 0;
             }
         }
     }
