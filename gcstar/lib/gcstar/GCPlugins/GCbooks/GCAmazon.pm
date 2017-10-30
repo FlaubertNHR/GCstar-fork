@@ -52,9 +52,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture URL of book
-	    elsif (($self->{isComment} == 0) && ($self->{isUrl} == 1) && ($tagname eq 'a'))
+	    elsif (($self->{isComment} == 0) && ($self->{isUrl} == 1) && ($tagname eq 'a')  && ($attr->{class} =~ m/detail-page/))
 	    {
-                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                 $self->{itemIdx}++;
+                 my $rootURL = '';
+                 $rootURL = 'http://'.$self->baseWWWamazonUrl if ($attr->{href} =~ m/^\//);
+                 $self->{itemsList}[$self->{itemIdx}]->{url} = $rootURL.$attr->{href};
+                 $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};
 	         $self->{isUrl} = 0 ;
 		 $self->{isTitle} = 1 ;
 		 return;
@@ -64,7 +68,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    elsif (($self->{isComment} == 0) && ($tagname eq 'li') && ($attr->{id} =~ /result_[0-9]+/ ))
 	    {
 		 # Create new entry
-                 $self->{itemIdx}++;
+                 #$self->{itemIdx}++;
 	         $self->{isUrl} = 1 ;
 		 $self->{isAuthor} = 0 ;
 		 return ;
@@ -127,9 +131,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Detection title
-	    elsif (($self->{isTitle} == 0) && ($tagname eq 'varktitle'))
+	    elsif (($tagname eq 'span') && ($attr->{id} =~ m/productTitle/i))
 	    {
-                $self->{isTitle} = 2 ;
+                $self->{isTitle} = 1 ;
                 return ;
 	    }
         }
@@ -189,14 +193,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    # Capture of book title
 	    if (($self->{isComment} == 0) && ($self->{isTitle} == 1) && ($origtext ne ''))
 	    {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                #$self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isTitle} = 0 ;
                 $self->{isPublication} = 1 ;
                 return ;
 	    }	
 
 	    # Capture of book publication date
-	    elsif (($self->{isComment} == 0) && ($self->{isPublication} == 1) && ($origtext ne ''))
+	    elsif (($self->{isComment} == 0) && ($self->{isPublication} == 1) && ($origtext ne '') && ($origtext ne 'by'))
 	    {
                 $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
                 $self->{isAuthor} = 1 ;
@@ -233,7 +237,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $origtext =~ s/\s+$//g;
 
 	    # Capture of title
-	    if (($self->{isTitle} == 2) && ($origtext ne ''))
+	    if (($self->{isTitle} == 1) && ($origtext ne ''))
 	    {
                 $self->{isTitle} = 0 ;
                 $self->{curInfo}->{title} = $origtext;
@@ -501,7 +505,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    $html =~ s|<script id="bookDesc_override_CSS" type="text/undefined">|<varkdescription>|;
 	    #$html =~ s|<div id="bookDesc_outer_postBodyPS" style="overflow: hidden; z-index: 1; height: 0px; display: block;">|</varkdescription>|;
 	    # Beginning of book title
-	    $html =~ s|<div id="booksTitle" class="feature" data-feature-name="booksTitle">|<varktitle>|gi;
+	    # $html =~ s|<div id="booksTitle" class="feature" data-feature-name="booksTitle">|<varktitle>|gi;
 	    # Beginning of book themes
 	    $html =~ s|<ul class="zg_hrsr">|<varkgenre>|gi;
             # Beginning of image 

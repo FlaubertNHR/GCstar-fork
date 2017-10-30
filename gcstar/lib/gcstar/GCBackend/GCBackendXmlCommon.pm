@@ -266,7 +266,8 @@ use filetest 'access';
                         $data = sprintf('%02d/%02d/%4d', $mday, $mon+1, 1900+$year);
                     }
                     print $tmpFd '  ', $field, '="', $data, '"
-';
+ ' if $data;
+                    print '           ', $field, '="', $data, '"\n' if $data;
                 }
             }
             print $tmpFd ' >

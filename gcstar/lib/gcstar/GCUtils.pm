@@ -514,6 +514,7 @@ sub downloadFile
 {
     my ($url, $dest, $settings) = @_;
     my $browser = LWP::UserAgent->new;
+    $browser->show_progress();
     if (!($settings->{options}->proxy =~ m/^#/))
     {
         $browser->proxy(['http','https'], $settings->{options}->proxy);
@@ -522,6 +523,9 @@ sub downloadFile
         'file' => $settings->{options}->cookieJar));
     $browser->agent($settings->{agent});
     $browser->ssl_opts(verify_hostname => 0);
+    $browser->ssl_opts(SSL_verify_mode => 0x00);
+    $browser->ssl_opts(SSL_hostname => '');
+    $browser->ssl_opts(SSL_verifycn_name => '');
     $browser->default_headers->referer($url);
     $browser->get($url, ':content_file' => $dest);
 }
