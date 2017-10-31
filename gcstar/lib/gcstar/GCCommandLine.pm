@@ -374,7 +374,7 @@ use strict;
         $picture .= $suffix;
 
         GCUtils::downloadFile($pictureUrl, $picture, $self->{parent});
-        push @{$self->{toBeRemoved}}, $picture;
+        # push @{$self->{toBeRemoved}}, $picture;
         return $picture;
     }
     
