@@ -456,7 +456,7 @@ use GCImport::GCImportBase;
             {
                 # Picture is embedded
                 my $data = MIME::Base64::decode_base64($collection->{images}->[0]->{image}->{$imageId}->{content});
-                open PIC, ">$fileName";
+                open PIC, '>:raw', "$fileName";
                 print PIC $data;
                 close PIC;
             }

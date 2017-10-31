@@ -124,6 +124,8 @@ use GCExport::GCExportBase;
         my ($self, $data) = @_;
         
         $data =~ s/&/&amp;/g;
+        $data =~ s/</&lt;/g;
+        $data =~ s/>/&gt;/g;
         
         return $data;
     }
