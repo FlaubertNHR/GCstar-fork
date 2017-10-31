@@ -205,7 +205,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 elsif ($self->{isCover} && ($tagname eq 'a'))
                 {
-                    $self->{curInfo}->{cover} = "http".substr($attr->{href},5) ;
+                    $self->{curInfo}->{cover} = $attr->{href};
                     print "\nDEBUG: cover ".$self->{curInfo}->{cover} ;
                     $self->{isCover} = 0 ;
                     $self->{isBackpic} = 1 ;
@@ -213,7 +213,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 elsif ($self->{isBackpic} && ($tagname eq 'a'))
                 {
                     $self->{curInfo}->{backpic} = "http://www.bdphile.info/static/".$attr->{href} ;
-                    #~ print "\nDEBUG: backpic ".$self->{curInfo}->{backpic};
+                    print "\nDEBUG: backpic ".$self->{curInfo}->{backpic};
                     $self->{isBackpic} = 0 ;
                 }
             }
