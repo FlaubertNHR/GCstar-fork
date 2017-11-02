@@ -110,11 +110,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 	    
 	    # Capture of image
-	    elsif ($tagname eq 'varkimage')
+	    elsif ($tagname eq 'img' && ($attr->{id} =~ m/imgBlkFront/i || $attr->{id} =~ m/landingImage/i))
 	    {
-                $attr->{adress} =~ /http.*?\.jpg/;
-		$attr->{adress} =~ s|https://images-na.ssl-images-amazon.com/images/I/|http://z2-ec2.images-amazon.com/images/I/|;
-		$self->{curInfo}->{cover} = $attr->{adress};
+                #$attr->{adress} =~ /http.*?\.jpg/;
+		#$attr->{adress} =~ s|https://images-na.ssl-images-amazon.com/images/I/|http://z2-ec2.images-amazon.com/images/I/|;
+		#$self->{curInfo}->{cover} = $attr->{adress};
+		$self->{curInfo}->{cover} = $attr->{src};
                 return ;
 	    }
 
@@ -509,7 +510,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    # Beginning of book themes
 	    $html =~ s|<ul class="zg_hrsr">|<varkgenre>|gi;
             # Beginning of image 
-            $html =~ s|class="a-dynamic-image.*frontImage".*data-a-dynamic-image="\{&quot;|><varkimage adress="|;
+            # $html =~ s|class="a-dynamic-image.*frontImage".*data-a-dynamic-image="\{&quot;|><varkimage adress="|;
 
 	    $html =~ s|<BR[ /]*>|\n|gi;
 	    $html =~ s|<I>||gi;
