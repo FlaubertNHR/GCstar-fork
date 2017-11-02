@@ -1,6 +1,6 @@
 #! bash
 #
-# tests_automation
+# testPlugins.sh
 #
 # script to execute some GCstar commands to check that some plugins are still working
 #
