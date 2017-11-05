@@ -513,6 +513,67 @@ use LWP::Protocol::https;
 sub downloadFile
 {
     my ($url, $dest, $settings) = @_;
+        my $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE};
+        my $debugFile;
+        $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
+            if ($debugPhase > 0);
+        my $response;
+        my $result;
+        if ($debugPhase < 2 || (!(-f $debugFile)))
+        {
+            my $browser = LWP::UserAgent->new;
+            if (!($settings->{options}->proxy =~ m/^#/))
+            {
+                $browser->proxy(['http','https'], $settings->{options}->proxy);
+            }
+            $browser->cookie_jar(HTTP::Cookies::Netscape->new(
+                'file' => $settings->{options}->cookieJar));
+            $browser->agent($settings->{agent});
+            $browser->ssl_opts(verify_hostname => 0);
+            $browser->default_headers->referer($url);
+            #$browser->get($url, ':content_file' => $dest);
+            $response = $browser->get($url);
+
+            
+            #UnclePetros 03/07/2011:
+            #code to handle correctly 301 and 302 response messages
+            if ($response->code == '301' || $response->code == '302')
+            {
+                my $location = $response->header("location");
+                $response = $browser->get($location);
+            }
+            if ($response->code ne '200')
+            {
+                print "PluginsBase response ".$response->code." url ".$url."\n";
+                return "";
+            }
+            #eval {
+            #    $result = $response->decoded_content;
+            #};
+            if ($debugPhase == 1 || $debugPhase == 3)
+            {
+                open DEBUG_FILE, ">:raw","$debugFile";
+                #binmode(DEBUG_FILE, ":utf8");
+                print DEBUG_FILE ($result || $response->content);
+                close DEBUG_FILE;
+            }
+        }
+        else
+        {
+            local $/;
+            open DEBUG_FILE, "<:raw", "$debugFile";
+            $result = <DEBUG_FILE>;
+            close DEBUG_FILE;
+            #utf8::decode($result);
+        }
+        print "\nDBG downloadFile".length($result);
+        open FILE, ">:raw", "$dest";
+        print FILE $result || $response->content;
+        close FILE;
+}
+sub downloadFileOld
+{
+    my ($url, $dest, $settings) = @_;
     my $browser = LWP::UserAgent->new;
     $browser->show_progress();
     if (!($settings->{options}->proxy =~ m/^#/))
@@ -529,7 +590,6 @@ sub downloadFile
     $browser->default_headers->referer($url);
     $browser->get($url, ':content_file' => $dest);
 }
-
 use POSIX qw/strftime/;
 sub timeToStr
 {
