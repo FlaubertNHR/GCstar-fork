@@ -46,6 +46,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isFound} = 1 ;
             }
+            elsif ($attr->{class} eq 'TitreNiourf')
+            {
+                $self->{isTitle} = 1;
+            }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?numitem=/i) && !($attr->{href} =~ m/numediteur=/i) && !($attr->{href} =~ m/tri=/i))
             {
                 $self->{isTitle} = 1 ;
@@ -130,13 +134,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isDescription} = 0 ;
             }
-            elsif (($tagname eq 'font') && ($attr->{class} eq 'TitreNiourf'))
+            elsif (($tagname eq 'span') && ($attr->{class} eq 'TitreNiourf'))
             {
                 $self->{isAnalyse} = 0 ;
                 $self->{isTitle} = 1 ;
                 $self->{isAuthor} = 0 ;
             }
-            elsif (($tagname eq 'font') && ($attr->{class} eq 'AuteurNiourf'))
+            elsif (($tagname eq 'span') && ($attr->{class} eq 'AuteurNiourf'))
             {
                 $self->{isAuthor} = 1 ;
             }
@@ -151,6 +155,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|editeur.asp\?numediteur=|i) && ($self->{curInfo}->{publisher} eq ''))
             {
                 $self->{isPublisher} = 1 ;
+                $self->{isArtist} = 0;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|collection.asp\?NumCollection=|i) && ($self->{curInfo}->{serie} eq ''))
             {
@@ -278,8 +283,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
                {
                   $self->{curInfo}->{isbn} = substr($origtext, $found +length('ISBN : '),length($origtext)- $found -length('ISBN : '));
                   $self->{curInfo}->{isbn} =~ s/-//g;
+                  $self->{isAnalyse} = 0 ;
                }
-               $self->{isAnalyse} = 2 ;
+               
             }
             elsif ($self->{isAuthor} eq 2)
             {
@@ -340,12 +346,18 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    {
 		$self->{curInfo}->{publication} = $self->decodeDate($origtext); 
 		$self->{isPublication} = 0; 
+		$self->{isAnalyse} = 1;
 	    } 
 	    elsif ($self->{isTranslator} > 0) 
 	    { 
 		$origtext = ", ".$origtext if ($self->{curInfo}->{translator});
 		$self->{curInfo}->{translator} .= $origtext if ($origtext ne ", &"); 
 	    } 
+            elsif ($self->{isArtist} > 0) 
+            { 
+                $origtext = ", ".$origtext if ($self->{curInfo}->{artist});
+                $self->{curInfo}->{artist} .= $origtext if ($origtext ne ", &"); 
+            } 
 	    elsif ($self->{isDescription}) 
 	    { 
 		if ($origtext =~ m/Pas de texte sur la quatri.me de couverture\./i) 
@@ -359,6 +371,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    { 
 		$self->{isTranslator} = 1; 
 		$self->{isAuthor} = 0;
+            } 
+            elsif ($origtext =~ m/Illustration de/i) 
+            { 
+                $self->{isArtist} = 1; 
+                $self->{isTranslator} = 0;
             } 
 	    else 
 	    {
@@ -383,6 +400,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             serie => 1,
         };
 
+        return $self;
+    }
+
+    sub preProcess
+    {
+        my ($self, $html) = @_;
+
         $self->{saveTitle} = '';
         $self->{saveAuthor} = '';
         $self->{previousText} = '';
@@ -395,13 +419,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isDescription} = 0;
         $self->{isTranslator} = 0;
         $self->{isAnalyse} = 0;
-
-        return $self;
-    }
-
-    sub preProcess
-    {
-        my ($self, $html) = @_;
+        $self->{isArtist} = 0;
 
         if ($self->{parsingList})
         {
@@ -411,14 +429,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
             # Le descriptif pouvant contenir des balises html je le repere maintenant
 
-            my $found = index($html,"Id=\"R");
+            my $found = index($html,"Id=\"R"); # Id=\"Résumes
             if ( $found >= 0 )
             {
                my $html2 = substr($html, $found +length('Id="R'),length($html)- $found -length('Id="R'));
-               my $found2 = index($html2,"<TD class=\"noocell_fs15\" valign=\"top\">");
+               my $found2 = index($html2,"<TD class=\"noocell_fs17\" valign=\"top\">");
                if ( $found2 >= 0 )
                {
-                  $html2 = substr($html2, $found2 +length('<TD class="noocell_fs15" valign="top">'),length($html2)- $found2 -length('<TD class="noocell_fs15" valign="top">'));
+                  $html2 = substr($html2, $found2 +length('<TD class="noocell_fs17" valign="top">'),length($html2)- $found2 -length('<TD class="noocell_fs15" valign="top">'));
                }
 
                $found2 = index($html2,"</TD>");
