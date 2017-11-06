@@ -25,69 +25,67 @@ test_books_site() {
   # root for test files
   T=Test_Books
 
-  rm ${T}.*
-  rm ${T}_*
+  rm -r ${T}_$1*
   
   # test download from web site
   perl "$GCSTAR" -x --collection $C -w "$2" -o ${T}_$1.gcs --download "$3"
   cp $GCSTAR_LOG/gcstar.log ${T}_$1_$RANDOM.log
+
   wc  ${T}_$1.gcs
+
   # test saving a gcs fiile
-  perl "$GCSTAR" -x --collection $C  -o ${T}_$1_bis.gcs ${T}_$1.gcs
-  wc  ${T}_$1.gcs
-  wc  ${T}_$1_bis.gcs
-  
+  perl "$GCSTAR" -x --collection $C  -o ${T}_$1_new.gcs ${T}_$1.gcs
+  wc  ${T}_$1_new.gcs
+
   # test export
   perl "$GCSTAR" -x --collection $C -e HTML --exportprefs "template=>Shelf,title=>My Books" -o ${T}_$1.html ${T}_$1.gcs
   perl "$GCSTAR" -x -e External  --exportprefs "zip=>1"  -o ${T}_$1.gcz  ${T}_$1.gcs
   perl "$GCSTAR" -x -e CSV -o ${T}_$1.csv ${T}_$1.gcs
   perl "$GCSTAR" -x -e Tellico -o ${T}_$1.tc ${T}_$1.gcs
-  wc  ${T}_$1.gcs
 
   # test download and export
-  perl "$GCSTAR" -x --collection $C -e HTML --exportprefs "collection=>tmp.gcs" -o ${T}_$1_bis.html --download "$3"
-  wc  ${T}_$1.gcs
+  perl "$GCSTAR" -x --collection $C -e HTML --exportprefs "collection=>tmp.gcs" -o ${T}_$1_new.html --download "$3"
 
   # test import
   perl "$GCSTAR" -x -i Tellico -o ${T}_$1_Tellico.gcs ${T}_$1.tc
+  wc ${T}_$1_Tellico.gcs
 
   echo "________________________________________" $1
-  echo "___ GCS files"
-  wc  ${T}_$1.gcs
+  echo "GCS files"
   grep 'title=' ${T}_$1.gcs | wc
-  grep 'title=' ${T}_$1_bis.gcs | wc
+  grep 'title=' ${T}_$1_new.gcs | wc
   grep 'title=' ${T}_$1_Tellico.gcs | wc
   echo "________________________________________"
-  echo "___ HTML files" 
+  echo "HTML files" 
   grep '<h2>' ${T}_$1.html | wc
-  grep '<h2>' ${T}_$1_bis.html | wc
+  grep '<h2>' ${T}_$1_new.html | wc
   echo "________________________________________"
-  echo "___ CSV file" 
+  echo "CSV file" 
   cat ${T}_$1.csv | wc
   grep -i "$3" ${T}_$1.csv | wc
   echo "________________________________________"
-  echo "___ Tellico file" 
+  echo "Tellico file" 
   grep '<entry>' ${T}_$1.tc | wc
   echo ""
   echo ""
 }
 
-test_books_site "AmazonUS" "Amazon (US)" "Est of Eden"
-exit
-test_books_site "FnacFR" "Fnac (FR)" "A la recherche du temps perdu"
+
+test_books_site "AmazonCA" "Amazon (CA)" "Harry Potter"
+test_books_site "AmazonDE" "Amazon (DE)" "Das Jesus Video"
 test_books_site "AmazonFR" "Amazon (FR)" "A la recherche du temps perdu"
 test_books_site "AmazonUK" "Amazon (UK)" "David Copperfield"
-test_books_site "Bdphile" "Bdphile" "Aquablue"
-test_books_site "AmazonCA" "Amazon (CA)" "Harry Potter"
-test_books_site "AmazonDE" "Amazon (DE)" "Harry Potter"
+test_books_site "AmazonUS" "Amazon (US)" "Est of Eden"
+test_books_site "Bdphile"  "Bdphile"     "Aquablue"
+test_books_site "FnacFR"   "Fnac (FR)"   "A la recherche du temps perdu"
+test_books_site "nooSFere" "nooSFere"    "Harry Potter"
 
 # plugins to check
 test_books_site "BibliotekaNarodowa" "Biblioteka Narodowa" "Harry Potter" # http://alpha.bn.org.pl/search*pol
 test_books_site "Bokkilden" "Bokkilden" "Harry Potter" # https://www.bokkilden.no/enkeltSok.do?enkeltsok=harry+potter&search=&rom=MP
 test_books_site "Chapitre.com" "Chapitre.com" "Harry Potter"
 test_books_site "Le-Livre" "Le-Livre" "Harry Potter"
-test_books_site "nooSFere" "nooSFere" "Harry Potter"
-test_books_site "DoubanBook" "Douban Book" "Harry Potter"
+# test_books_site "DoubanBook" "Douban Book" "Harry Potter" # require a change in plugin name
 
 # plugins that don't work
 #test_books_site "Adlibris (FI)" "Adlibris (FI)" "xxx" https://www.adlibris.com/fi/haku?q=harry+potter
