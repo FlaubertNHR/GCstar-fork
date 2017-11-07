@@ -34,6 +34,10 @@ Ce dépôt a été créé à partir de la source SVN en utilisant **git-svn**, e
 
 # Plugins
 
+Plugins à jour sur SVN - Up-to-date plugins in SVN
+
+* Brickset (Tian) [branch Master]
+
 Plugins mis à jour en avance sur SVN - Plugins with newer versions than SVN
 
 * Allocine (Tian) (2 passes) [branche Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allocine)
@@ -43,8 +47,8 @@ Plugins mis à jour en avance sur SVN - Plugins with newer versions than SVN
 * Chapitre (Kerenoc) [branche Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre)
 * Bdphile (Jonas/jojotux) [branche Plugin_Bdphile](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bdphile)
 * Bedetheque (jpa31) [branche Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque)
+* BibliotekaNarodowa (MW) [branche Plugin_BibliotekaNarodowa](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque/Plugin_BibliotekaNarodowa)
 * BoardGameWeek (correction https) [branche Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek)
-* Brickset (Tian) [branch Master]
 * FilmWeb (Tian) [branche Plugin_FilmWeb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FilmWeb)
 * Fnac (Kerenoc) [branche Plugin_FNAC](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC)
 * GameSpot (Kerenoc) [branche Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot)
@@ -58,7 +62,6 @@ Plugins mis à jour en avance sur SVN - Plugins with newer versions than SVN
 
 Plugins modifiés à vérifier et intégrer - Plugins to check and integrate
 
-* BibliotekaNarodowa (MW)
 * Google Books (MW)
 * Discogs (Ilpiero)
 * Bonito (WG)
@@ -70,7 +73,7 @@ Plugins à faire évoluer - Plugins to fix
 
 Plugins à retirer - Plugins to remove
 
-* Alapaged
+* Alapage
 * Mareno
 
 
