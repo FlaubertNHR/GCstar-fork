@@ -50,7 +50,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    {
 	         $self->{isComment} = 1 ;
 	    }
-
+	    elsif ($tagname eq 'div' && $attr->{class}  eq 's-item-container')
+            {
+                $self->{isSponsored} = 0;
+            }
+	    
+            elsif ($self->{isSponsored} eq 1)
+            {
+                return;
+            }
 	    # Capture URL of book
 	    elsif (($self->{isComment} == 0) && ($self->{isUrl} == 1) && ($tagname eq 'a')  && ($attr->{class} =~ m/detail-page/))
 	    {
@@ -79,6 +87,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    {
 		 $self->{isAuthor} = 0 ;
 		 return ;
+	    }
+	    elsif ($tagname eq 'h5')
+	    {
+	        $self->{isSponsored} = 1;
 	    }
         }
         else
