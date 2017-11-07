@@ -87,7 +87,9 @@ my $searchISBN = "";
             }
             elsif ($self->{isAudio} eq 1 && $tagname eq 'a')
             {
-                $self->{nextUrl} = 'http://alpha.bn.org.pl'.'$attr->{href} if (!$self->{nextUrl});
+                $self->{curInfo}->{nextUrl} = 'http://alpha.bn.org.pl'.$attr->{href} 
+                    if (!$self->{curInfo}->{nextUrl});
+                $self->{isAudio} = 0;
             }
             elsif ($attr->{class} eq 'bibInfoLabel')
             {
