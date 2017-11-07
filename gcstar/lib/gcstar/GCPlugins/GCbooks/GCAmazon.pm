@@ -50,7 +50,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    {
 	         $self->{isComment} = 1 ;
 	    }
-
+	    elsif ($tagname eq 'div' && $attr->{class}  eq 's-item-container')
+            {
+                $self->{isSponsored} = 0;
+            }
+	    
+            elsif ($self->{isSponsored} eq 1)
+            {
+                return;
+            }
 	    # Capture URL of book
 	    elsif (($self->{isComment} == 0) && ($self->{isUrl} == 1) && ($tagname eq 'a')  && ($attr->{class} =~ m/detail-page/))
 	    {
@@ -79,6 +87,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    {
 		 $self->{isAuthor} = 0 ;
 		 return ;
+	    }
+	    elsif ($tagname eq 'h5')
+	    {
+	        $self->{isSponsored} = 1;
 	    }
         }
         else
@@ -110,11 +122,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 	    
 	    # Capture of image
-	    elsif ($tagname eq 'varkimage')
+	    elsif ($tagname eq 'img' && ($attr->{id} =~ m/imgBlkFront/i || $attr->{id} =~ m/landingImage/i))
 	    {
-                $attr->{adress} =~ /http.*?\.jpg/;
-		$attr->{adress} =~ s|https://images-na.ssl-images-amazon.com/images/I/|http://z2-ec2.images-amazon.com/images/I/|;
-		$self->{curInfo}->{cover} = $attr->{adress};
+                #$attr->{adress} =~ /http.*?\.jpg/;
+		#$attr->{adress} =~ s|https://images-na.ssl-images-amazon.com/images/I/|http://z2-ec2.images-amazon.com/images/I/|;
+		#$self->{curInfo}->{cover} = $attr->{adress};
+		$self->{curInfo}->{cover} = $attr->{src};
                 return ;
 	    }
 
@@ -509,7 +522,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    # Beginning of book themes
 	    $html =~ s|<ul class="zg_hrsr">|<varkgenre>|gi;
             # Beginning of image 
-            $html =~ s|class="a-dynamic-image.*frontImage".*data-a-dynamic-image="\{&quot;|><varkimage adress="|;
+            # $html =~ s|class="a-dynamic-image.*frontImage".*data-a-dynamic-image="\{&quot;|><varkimage adress="|;
 
 	    $html =~ s|<BR[ /]*>|\n|gi;
 	    $html =~ s|<I>||gi;
