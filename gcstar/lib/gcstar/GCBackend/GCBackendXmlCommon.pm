@@ -267,7 +267,6 @@ use filetest 'access';
                     }
                     print $tmpFd '  ', $field, '="', $data, '"
  ' if $data;
-                    print '           ', $field, '="', $data, '"\n' if $data;
                 }
             }
             print $tmpFd ' >

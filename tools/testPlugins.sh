@@ -18,7 +18,7 @@ alias perl="$PERL_BIN"
 alias
 
 test_books_site() {
-  echo ===================== $1 $2 $3
+  echo '==================================================' $1 $3
 
   # collection type
   C=GCbooks
@@ -34,32 +34,41 @@ test_books_site() {
   wc  ${T}_$1.gcs
 
   # test saving a gcs fiile
-  perl "$GCSTAR" -x --collection $C  -o ${T}_$1_new.gcs ${T}_$1.gcs
+  perl "$GCSTAR" -x --collection $C \
+       -o ${T}_$1_new.gcs ${T}_$1.gcs
   wc  ${T}_$1_new.gcs
 
   # test export
-  perl "$GCSTAR" -x --collection $C -e HTML --exportprefs "template=>Shelf,title=>My Books" -o ${T}_$1.html ${T}_$1.gcs
-  perl "$GCSTAR" -x -e External  --exportprefs "zip=>1"  -o ${T}_$1.gcz  ${T}_$1.gcs
-  perl "$GCSTAR" -x -e CSV -o ${T}_$1.csv ${T}_$1.gcs
-  perl "$GCSTAR" -x -e Tellico -o ${T}_$1.tc ${T}_$1.gcs
+  perl "$GCSTAR" -x --collection $C -e HTML \
+       --exportprefs "template=>Shelf,title=>My Books" \
+       -o ${T}_$1.html ${T}_$1.gcs
+  perl "$GCSTAR" -x -e External  --exportprefs "zip=>1" \
+       -o ${T}_$1.gcz  ${T}_$1.gcs
+  perl "$GCSTAR" -x -e CSV \
+       -o ${T}_$1.csv ${T}_$1.gcs
+  perl "$GCSTAR" -x -e Tellico \
+       -o ${T}_$1.tc ${T}_$1.gcs
 
   # test download and export
-  perl "$GCSTAR" -x --collection $C -e HTML --exportprefs "collection=>tmp.gcs" -o ${T}_$1_new.html --download "$3"
+  perl "$GCSTAR" -x --collection $C -w "$2" -e HTML \
+       --exportprefs "template=>Shelf,title=>My Books,collection=>tmp.gcs" \
+       -o ${T}_$1_new.html --download "$3"
 
   # test import
-  perl "$GCSTAR" -x -i Tellico -o ${T}_$1_Tellico.gcs ${T}_$1.tc
+  perl "$GCSTAR" -x --collection $C -i Tellico \
+       -o ${T}_$1_Tellico.gcs ${T}_$1.tc
   wc ${T}_$1_Tellico.gcs
 
-  echo "________________________________________" $1
+  echo "______________________________________________________________________________" 
   echo "GCS files"
   grep 'title=' ${T}_$1.gcs | wc
   grep 'title=' ${T}_$1_new.gcs | wc
   grep 'title=' ${T}_$1_Tellico.gcs | wc
-  echo "________________________________________"
+  echo "______________________________________________________________________________"
   echo "HTML files" 
   grep '<h2>' ${T}_$1.html | wc
   grep '<h2>' ${T}_$1_new.html | wc
-  echo "________________________________________"
+  echo "______________________________________________________________________________"
   echo "CSV file" 
   cat ${T}_$1.csv | wc
   grep -i "$3" ${T}_$1.csv | wc
@@ -70,12 +79,11 @@ test_books_site() {
   echo ""
 }
 
-
 test_books_site "AmazonCA" "Amazon (CA)" "Harry Potter"
 test_books_site "AmazonDE" "Amazon (DE)" "Das Jesus Video"
 test_books_site "AmazonFR" "Amazon (FR)" "A la recherche du temps perdu"
 test_books_site "AmazonUK" "Amazon (UK)" "David Copperfield"
-test_books_site "AmazonUS" "Amazon (US)" "Est of Eden"
+test_books_site "AmazonUS" "Amazon (US)" "East of Eden"
 test_books_site "Bdphile"  "Bdphile"     "Aquablue"
 test_books_site "FnacFR"   "Fnac (FR)"   "A la recherche du temps perdu"
 test_books_site "nooSFere" "nooSFere"    "Harry Potter"
