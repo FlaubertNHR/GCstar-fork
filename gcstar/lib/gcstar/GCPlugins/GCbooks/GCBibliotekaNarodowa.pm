@@ -48,7 +48,7 @@ my $searchISBN = "";
                 $self->{isBook} = 7;
                 $self->{itemIdx}++;
             }
-          if (($tagname eq 'frame') && ($attr->{name} eq 'bib_frame') && $self->{isBook} == 7) #od razu mamy wynik
+          elsif (($tagname eq 'frame') && ($attr->{name} eq 'bib_frame') && $self->{isBook} == 7) #od razu mamy wynik
             {
                 $self->{isUrl} = 1;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = "http://alpha.bn.org.pl".$attr->{src};
@@ -56,16 +56,16 @@ my $searchISBN = "";
                 $self->{isBook} = 0;
             }
 
-            if (($tagname eq 'tr') && ($attr->{class} eq 'browseEntry'))
+          elsif (($tagname eq 'tr') && ($attr->{class} eq 'browseEntry'))
               {
                 $self->{isBook} = 1;
                 $self->{itemIdx}++;
               }
-            if (($tagname eq 'td') && ($attr->{class} eq 'browseEntryData') && ($self->{isBook} == 1))
+          elsif (($tagname eq 'td') && ($attr->{class} eq 'browseEntryData') && ($self->{isBook} == 1))
               {
-                $self->{isAuthor} = 2;
+                #$self->{isAuthor} = 2;
               }
-            if (($tagname eq 'a') && ($self->{isBook} == 1) && ($self->{isAuthor} > 0))
+          elsif (($tagname eq 'a') && ($self->{isBook} == 1) && $attr->{href})
               {
                 $self->{isUrl} = 1;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = "http://alpha.bn.org.pl".$attr->{href};
@@ -74,37 +74,41 @@ my $searchISBN = "";
                 $self->{isAuthor} = 0;
                 $self->{isTitle} = 1;
               }
-            if (($tagname eq 'td') && ($attr->{class} eq 'browseEntryYear') && ($self->{isBook} == 1))
+          elsif (($tagname eq 'td') && ($attr->{class} eq 'browseEntryYear') && ($self->{isBook} == 1))
               {
                 $self->{isPublication} = 1;
               }
         }
         else
         {
-             if (($tagname eq 'div') && ($attr->{id} eq 'wrgTIAUTR'))
+            if ($attr->{class} eq 'bibInfoLabel')
+            {
+               $self->{isField} = 1; 
+            }
+            elsif (($tagname eq 'div') && ($attr->{id} eq 'wrgTIAUTR'))
                {
                  $self->{isTitle} = 1;
                  $self->{isAuthor} = 1;
                  $self->{isTranslator} = 1;
                }
-             if (($tagname eq 'div') && ($attr->{id} eq 'wrgISBN'))
+             elsif (($tagname eq 'div') && ($attr->{id} eq 'wrgISBN'))
                {
                  $self->{isISBN} = 1;
                }
-             if (($tagname eq 'div') && ($attr->{id} eq 'wrgPAGES'))
+             elsif (($tagname eq 'div') && ($attr->{id} eq 'wrgPAGES'))
                {
                  $self->{isPage} = 1;
                }
-             if (($tagname eq 'div') && ($attr->{id} eq 'wrgPUBPD'))
+             elsif (($tagname eq 'div') && ($attr->{id} eq 'wrgPUBPD'))
                {
                    $self->{isPublisher} = 1;
                    $self->{isPublication} = 1;
                }
-             if (($tagname eq 'div') && ($attr->{id} eq 'wrgSERIA'))
+             elsif (($tagname eq 'div') && ($attr->{id} eq 'wrgSERIA'))
                {
                 $self->{isSerie} = 1;
               }
-             if (($tagname eq 'div') && ($attr->{id} eq 'wrgEDITI'))
+             elsif (($tagname eq 'div') && ($attr->{id} eq 'wrgEDITI'))
                {
                  $self->{isEdition} = 1;
                }
@@ -144,13 +148,13 @@ my $searchISBN = "";
                   $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                   $self->{isTitle} = 0;
                 }
-              if ($self->{isAuthor} > 0)
+              elsif ($self->{isAuthor} > 0)
                 {
                   $origtext =~ s|\s*\/\s*(.*)\s*;|$1|;
                   $self->{itemsList}[$self->{itemIdx}]->{authors} = $1;
                   $self->{isAuthor} = 1;
                 }
-              if ($self->{isPublication} == 1)
+              elsif ($self->{isPublication} == 1)
                 {
                   $self->{itemsList}[$self->{itemIdx}]->{edition} = $origtext;
                   $self->{isPublication} = 0;
@@ -160,7 +164,30 @@ my $searchISBN = "";
         }
         else
         {
-            if (($self->{isTitle} == 1) && ($self->{isAuthor} == 1) && ($self->{isTranslator} == 1))
+            return if ($origtext eq '');
+            if ($self->{isField} eq 1)
+            {
+               $self->{isAuthor} = 0;
+               $self->{isTitle} = 0;
+               $self->{isPublication} = 0;
+               if ($origtext eq 'Autor')
+               {
+                   $self->{isAuthor} = 2;
+               } 
+               elsif ($origtext =~ m/Tytu/)
+               {
+                   $self->{isTitle} = 1;
+                   $self->{isAuthor} = 1;
+                   $self->{isTranslator} = 1;
+               }
+               elsif ($origtext =~ m/Adres/)
+               {
+                   $self->{isPublication} = 1;
+                   $self->{isPublisher} = 1;
+               }
+               $self->{isField} = 0;
+            }
+            elsif (($self->{isTitle} == 1) && ($self->{isAuthor} == 1) && ($self->{isTranslator} == 1))
               {
                 my ($ti, $au, $tr, $bubu);
                 $origtext =~ m|.*(\.){1}$|;
@@ -192,7 +219,7 @@ my $searchISBN = "";
                 $self->{curInfo}->{translator} = $tr;
                 $self->{isTranslator} = 0;
               }
-            if (($self->{isPublisher} == 1) && ($self->{isPublication} == 1))
+            elsif (($self->{isPublisher} == 1) && ($self->{isPublication} == 1))
               {
                 my ($pu, $pd);
                 $origtext =~ m|(.*)\s:\s(.*),\s(.*)|;
@@ -206,7 +233,7 @@ my $searchISBN = "";
                 $self->{curInfo}->{publication} = $pd;
                 $self->{isPublication} = 0;
               }
-              if ($self->{isISBN} eq '1')
+            elsif ($self->{isISBN} eq '1')
                 {
                   my ($pom1, $pom2);
                   if ($self->{searchField} eq 'isbn')
@@ -231,19 +258,19 @@ my $searchISBN = "";
                     }
                   $self->{isISBN} = 0;
                 }
-              if ($self->{isPage} eq '1')
+              elsif ($self->{isPage} eq '1')
                 {
                   $self->{curInfo}->{pages} = $origtext;
                   $self->{isPage} = 0;
                 }
-              if ($self->{isEdition} eq '1')
+              elsif ($self->{isEdition} eq '1')
                 {
                   $origtext =~ s|[\[\]]||g;
                   $origtext =~ s|(.*)\.{1}$|$1|;
                   $self->{curInfo}->{edition} = $origtext;
                   $self->{isEdition} = 0;
                 }
-             if ($self->{isSerie} eq '1')
+             elsif ($self->{isSerie} eq '1')
                {
                  $self->{curInfo}->{serie} = $origtext;
                  $self->{isSerie} = 0;
