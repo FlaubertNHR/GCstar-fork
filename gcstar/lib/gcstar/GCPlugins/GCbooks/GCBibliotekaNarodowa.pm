@@ -90,6 +90,7 @@ my $searchISBN = "";
                 $self->{curInfo}->{nextUrl} = 'http://alpha.bn.org.pl'.$attr->{href} 
                     if (!$self->{curInfo}->{nextUrl});
                 $self->{isAudio} = 0;
+                $self->{curInfo}->{format} = 'audio';
             }
             elsif ($attr->{class} eq 'bibInfoLabel')
             {
