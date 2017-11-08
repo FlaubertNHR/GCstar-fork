@@ -371,6 +371,7 @@ use strict;
         return '' if ! $pictureUrl;
         my ($name,$path,$suffix) = fileparse($pictureUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
         (undef, my $picture) = tmpnam;
+        $suffix = ".jpg" if (!$suffix);
         $picture .= $suffix;
 
         GCUtils::downloadFile($pictureUrl, $picture, $self->{parent});
