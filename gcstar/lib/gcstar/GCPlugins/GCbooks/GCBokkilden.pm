@@ -105,7 +105,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                    : ($origtext eq 'isbn')           ? 'isbn'
                    : ($origtext eq 'Utgave: ')       ? 'edition'
                    : ($origtext eq 'Genre:')         ? 'genre'
-                   : '';
+                   : $self->{is};
             }
             elsif ($self->{isDescription} eq 1)
             {
@@ -184,9 +184,29 @@ use GCPlugins::GCbooks::GCbooksCommon;
              elsif ($self->{isAuthor} eq 2)
              {
                  return if ($origtext =~ m/^[; ]+$/);
-                 return if ($origtext =~ /(m.fl.|Redakt.*)/);
-                 $self->{curInfo}->{authors} .= ',' if $self->{curInfo}->{authors};
-                 $self->{curInfo}->{authors} .= $origtext;
+                 return if ($origtext =~ /(m.fl.|\(Redakt.*)/);
+                 # detect artist and translator after they were added to authors
+                 if ($origtext =~ m/Illustrat/)
+                 {
+                     my $artist = $self->{curInfo}->{authors};
+                     $artist =~ s/.*,//;
+                     $self->{curInfo}->{artist} .= ',' if $self->{curInfo}->{artist};
+                     $self->{curInfo}->{artist} .= $artist;
+                     $self->{curInfo}->{authors} =~ s/,[^,]*//;
+                 }
+                 elsif ($origtext =~ m/Oversetter/)
+                 {
+                     my $translator = $self->{curInfo}->{authors};
+                     $translator =~ s/.*,//;
+                     $self->{curInfo}->{translator} .= ',' if $self->{curInfo}->{translator};
+                     $self->{curInfo}->{translator} .= $translator;
+                     $self->{curInfo}->{authors} =~ s/,[^,]*//;
+                 }
+                 else
+                 {
+                    $self->{curInfo}->{authors} .= ',' if $self->{curInfo}->{authors};
+                    $self->{curInfo}->{authors} .= $origtext;
+                 }
              }
              elsif ($self->{is})
              {
