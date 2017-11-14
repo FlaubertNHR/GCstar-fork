@@ -47,10 +47,9 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq 'input')
+             if ($tagname eq 'ul') 
             {
-                $self->{beginParsing} = 1
-                    if $attr->{src} =~ /go-button-search/;
+                $self->{beginParsing} = 1 if ($attr->{id} eq "s-results-list-atf");
             }
             return if ! $self->{beginParsing};
             if ($tagname eq 'h2')
