@@ -455,7 +455,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getItemUrl
     {
         my ($self, $url) = @_;
-        return $url if $url =~ /^http:/;
+        return $url if $url =~ /^https?:/;
         return "http://allmovie.com" . $url;
     }
 
