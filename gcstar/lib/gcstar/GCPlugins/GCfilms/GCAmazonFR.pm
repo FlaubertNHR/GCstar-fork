@@ -34,10 +34,10 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-    
+        
         $self->{inside}->{$tagname}++;
-
-	    if ($self->{parsingEnded})
+        
+        if ($self->{parsingEnded})
         {
             if ($self->{itemIdx} < 0)
             {
@@ -49,38 +49,23 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq 'input')
+            $self->{beginParsing} = 1
+                if ($tagname eq 'ul' && $attr->{id} eq "s-results-list-atf");
+                
+            return if ! $self->{beginParsing};
+            
+            if ($tagname eq 'span' && $attr->{class} eq "a-size-small a-color-secondary")
             {
-                $self->{beginParsing} = 1
-                    if $attr->{src} =~ /go-button-search/;
-            }
-	    return if ! $self->{beginParsing};
-	    if ($tagname eq 'h2' && $attr->{"data-attribute"} ne '')
-	    {
-		$self->{itemIdx}++;
-		$self->{itemsList}[$self->{itemIdx}]->{url} = $self->{currentRetrieved};
-		$self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{"data-attribute"};
-	    }
-	    elsif ($tagname eq 'span' && $attr->{class} eq "a-size-small a-color-secondary")
-	    {
-                $self->{isPublication} = 1 if ($self->{itemIdx} > 0);
-                $self->{isActors} = 1 if ($self->{itemIdx} > 0);
-	    }
-            elsif ($tagname eq 'publication')
+                $self->{isPublication} = 1 
+                    if ($self->{itemIdx} && !$self->{itemsList}[$self->{itemIdx}]->{date});
+                $self->{isActors} = 1 
+                    if ($self->{itemIdx} && !$self->{itemsList}[$self->{itemIdx}]->{actors});
+            }           
+            elsif ($tagname eq 'a' && $attr->{class} =~ /s-access-detail-page/)
             {
-                $self->{isPublication} = 1;
-            }
-            elsif ($tagname eq 'actors')
-            {
-                $self->{isActors} = 1;
-            }            
-            if ($tagname eq 'a')
-            {
-                my $urlId;
-                if ($urlId = $self->isItemUrl($attr->{href}))
-                {
-		    $self->{currentRetrieved} = $attr->{href};
-                }
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};   
             }
         }
         else
@@ -320,7 +305,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
         $self->{parsingEnded} = 0;
         $self->{currentRetrieved} = '';
-        $self->{beginParsing} = 1;
+        $self->{beginParsing} = 0;
 
         return $html;
     }
