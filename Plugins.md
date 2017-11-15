@@ -17,7 +17,7 @@ Status of plugins and link to current development
 
 ## Books
 
- | Plugin | Authors | Status | Comment | Branch</th> 
+ | Plugin | Authors | Status | Comment | Branch |
  | ------ | ------- | ------ | ------- | ------ |
  | Amazon FR et DE livres | (Ubuntu-FR/Varkolak - Kerenoc | ok |  | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon) |
  | Chapitre | Kerenoc | ok |  | [Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre) |
