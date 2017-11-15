@@ -1,8 +1,8 @@
 # GCstar Plugins
 Status of plugins and link to current development
 
-
 ## Films
+
 
 | Plugin  | Authors   | Status | Comment | Branch |
 | ----- | ------ | ---- | --- | ---- |
@@ -17,24 +17,23 @@ Status of plugins and link to current development
 
 ## Books
 
-| Plugin  | Authors   | Status | Comment | Branch |
-| ----- | ------ | ---- | --- | ---- |
-| Amazon FR et DE livres  |(Ubuntu-FR/Varkolak - Kerenoc| ok | |  [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon) |
-| Chapitre | Kerenoc | ok |   | [Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre) |
-| Bdphile | Jonas/jojotux | ok |   | [Plugin_Bdphile](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bdphile) |
-| Bedetheque | jpa31 | ok |   | [Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque) |
-| BibliotekaNarodowa | MW | ok |   | [Plugin_BibliotekaNarodowa](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque/Plugin_BibliotekaNarodowa) |
-| Bokkilden | Tian | ok |   | [Plugin_Bokkilden](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bokkilden) |
-| Fnac | Kerenoc | ok |   | [Plugin_FNAC](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC) |
-| Imdb | snaporaz | ok |   | [Plugin_Imdb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Imdb) |
-| LeLivre | Varkolak | ok |   | [Plugin_Le-Livre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre) |
-| NooSFere | Varkolak | ok |   | [Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere) |
-| Google Books (MW) | MW | nok | fix  available ? | |
-| Discogs | Ilpiero | nok | fix available ? | |
-| Bonito | WG |  nok | fix available ? | |
-| Merlin | WG |  nok | fix available ? | |
-| ~~Alapage~~ | | nok | closed site : to remove | | 
-| ~~Mareno~~ | | nok | closed site : to remove | | 
+ | Plugin | Authors | Status | Comment | Branch</th> 
+ | ------ | ------- | ------ | ------- | ------ |
+ | Amazon FR et DE livres | (Ubuntu-FR/Varkolak - Kerenoc | ok |  | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon) |   | Chapitre | Kerenoc | ok |  | [Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre) |
+ | Bdphile | Jonas/jojotux | ok |  | [Plugin_Bdphile](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bdphile) |
+ | Bedetheque | jpa31 | ok |  | [Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque) |
+ | BibliotekaNarodowa | MW | ok |  | [Plugin_BibliotekaNarodowa](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque/Plugin_BibliotekaNarodowa) |
+ | Bokkilden | Tian | ok |  | [Plugin_Bokkilden](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bokkilden) |
+ | Fnac | Kerenoc | ok |  | [Plugin_FNAC](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC) |
+ | Imdb | snaporaz | ok |  | [Plugin_Imdb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Imdb) |
+ | LeLivre | Varkolak | ok |  | [Plugin_Le-Livre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre) |
+ | NooSFere | Varkolak | ok |  | [Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere) |
+ | Google Books (MW) | MW | nok | fix available ? |  |
+ | Discogs | Ilpiero | nok | fix available ? |  |
+ | Bonito | WG | nok | fix available ? |  |
+ | Merlin | WG | nok | fix available ? |  |
+ | ~~Alapage~~ |  | nok | closed site : to remove |  |
+ | ~~Mareno~~ |  | nok | closed site : to remove |  |
 
 ## Video games
 
