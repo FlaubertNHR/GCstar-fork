@@ -19,7 +19,8 @@ Status of plugins and link to current development
 
  | Plugin | Authors | Status | Comment | Branch</th> 
  | ------ | ------- | ------ | ------- | ------ |
- | Amazon FR et DE livres | (Ubuntu-FR/Varkolak - Kerenoc | ok |  | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon) |   | Chapitre | Kerenoc | ok |  | [Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre) |
+ | Amazon FR et DE livres | (Ubuntu-FR/Varkolak - Kerenoc | ok |  | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon) |
+ | Chapitre | Kerenoc | ok |  | [Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre) |
  | Bdphile | Jonas/jojotux | ok |  | [Plugin_Bdphile](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bdphile) |
  | Bedetheque | jpa31 | ok |  | [Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque) |
  | BibliotekaNarodowa | MW | ok |  | [Plugin_BibliotekaNarodowa](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque/Plugin_BibliotekaNarodowa) |
