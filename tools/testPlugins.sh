@@ -17,99 +17,152 @@ GCS_DEBUG_PLUGIN_PHASE=3
 alias perl="$PERL_BIN"
 alias
 
-test_books_site() {
-  echo '==================================================' $1 $3
+test_site() {
+  echo '==================================================' $3 $5
 
   # collection type
-  C=GCbooks
+  C=$2
   # root for test files
-  T=Test_Books
+  T=Test_$1
 
-  rm -r ${T}_$1*
+  rm -r ${T}_$3*
   
   # test download from web site
-  perl "$GCSTAR" -x --collection $C -w "$2" -o ${T}_$1.gcs --download "$3"
-  cp $GCSTAR_LOG/gcstar.log ${T}_$1_$RANDOM.log
+  perl "$GCSTAR" -x --collection $C -w "$4" -o ${T}_$3.gcs --download "$5"
+  cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
 
-  wc  ${T}_$1.gcs
-
+  wc  ${T}_$3.gcs
+  
   # test saving a gcs fiile
   perl "$GCSTAR" -x --collection $C \
-       -o ${T}_$1_new.gcs ${T}_$1.gcs
-  wc  ${T}_$1_new.gcs
+       -o ${T}_$3_new.gcs ${T}_$3.gcs
+  wc  ${T}_$3_new.gcs
 
   # test export
   perl "$GCSTAR" -x --collection $C -e HTML \
        --exportprefs "template=>Shelf,title=>My Books" \
-       -o ${T}_$1.html ${T}_$1.gcs
+       -o ${T}_$3.html ${T}_$3.gcs
   perl "$GCSTAR" -x -e External  --exportprefs "zip=>1" \
-       -o ${T}_$1.gcz  ${T}_$1.gcs
+       -o ${T}_$3.gcz  ${T}_$3.gcs
   perl "$GCSTAR" -x -e CSV \
-       -o ${T}_$1.csv ${T}_$1.gcs
+       -o ${T}_$3.csv ${T}_$3.gcs
   perl "$GCSTAR" -x -e Tellico \
-       -o ${T}_$1.tc ${T}_$1.gcs
+       -o ${T}_$3.tc ${T}_$3.gcs
 
   # test download and export
-  perl "$GCSTAR" -x --collection $C -w "$2" -e HTML \
+  perl "$GCSTAR" -x --collection $C -w "$4" -e HTML \
        --exportprefs "template=>Shelf,title=>My Books,collection=>tmp.gcs" \
-       -o ${T}_$1_new.html --download "$3"
+       -o ${T}_$3_new.html --download "$5"
 
   # test import
   perl "$GCSTAR" -x --collection $C -i Tellico \
-       -o ${T}_$1_Tellico.gcs ${T}_$1.tc
-  wc ${T}_$1_Tellico.gcs
+       -o ${T}_$3_Tellico.gcs ${T}_$3.tc
+  wc ${T}_$3_Tellico.gcs
 
   echo "______________________________________________________________________________" 
   echo "GCS files"
-  grep 'title=' ${T}_$1.gcs | wc
-  grep 'title=' ${T}_$1_new.gcs | wc
-  grep 'title=' ${T}_$1_Tellico.gcs | wc
+  echo $(grep 'title=' ${T}_$3.gcs | wc) ${T}_$3.gcs
+  echo $(grep 'title=' ${T}_$3_new.gcs | wc) ${T}_$3_new.gcs
+  echo $(grep 'title=' ${T}_$3_Tellico.gcs | wc) ${T}_$3_Tellico.gcs
   echo "______________________________________________________________________________"
   echo "HTML files" 
-  grep '<h2>' ${T}_$1.html | wc
-  grep '<h2>' ${T}_$1_new.html | wc
+  echo $(grep '<h2>' ${T}_$3.html | wc) ${T}_$3.html
+  echo $(grep '<h2>' ${T}_$3_new.html | wc) ${T}_$3_new.html
   echo "______________________________________________________________________________"
   echo "CSV file" 
-  cat ${T}_$1.csv | wc
-  grep -i "$3" ${T}_$1.csv | wc
+  echo $(cat ${T}_$3.csv | wc) ${T}_$3.csv
+  echo $(grep -i "$5" ${T}_$3.csv | wc) ${T}_$3.csv
   echo "________________________________________"
   echo "Tellico file" 
-  grep '<entry>' ${T}_$1.tc | wc
+  echo $(grep '<entry>' ${T}_$3.tc | wc) ${T}_$3.tc
   echo ""
   echo ""
 }
 
-test_books_site "AmazonCA" "Amazon (CA)" "Harry Potter"
-test_books_site "AmazonDE" "Amazon (DE)" "Das Jesus Video"
-test_books_site "AmazonFR" "Amazon (FR)" "A la recherche du temps perdu"
-test_books_site "AmazonUK" "Amazon (UK)" "David Copperfield"
-test_books_site "AmazonUS" "Amazon (US)" "East of Eden"
-test_books_site "Bdphile"  "Bdphile"     "Aquablue"
-test_books_site "FnacFR"   "Fnac (FR)"   "A la recherche du temps perdu"
-test_books_site "nooSFere" "nooSFere"    "Harry Potter"
+test_site_books() {
+    test_site Books GCbooks "AmazonCA" "Amazon (CA)" "Harry Potter"
+    test_site Books GCbooks "AmazonDE" "Amazon (DE)" "Das Jesus Video"
+    test_site Books GCbooks "AmazonFR" "Amazon (FR)" "A la recherche du temps perdu"
+    test_site Books GCbooks "AmazonUK" "Amazon (UK)" "David Copperfield"
+    test_site Books GCbooks "AmazonUS" "Amazon (US)" "East of Eden"
+    test_site Books GCbooks "Bdphile"  "Bdphile"     "Aquablue"
+    test_site Books GCbooks "FnacFR"   "Fnac (FR)"   "A la recherche du temps perdu"
+    test_site Books GCbooks "nooSFere" "nooSFere"    "Harry Potter"
 
-# plugins to check
-test_books_site "BibliotekaNarodowa" "Biblioteka Narodowa" "Harry Potter" # http://alpha.bn.org.pl/search*pol
-test_books_site "Bokkilden" "Bokkilden" "Harry Potter" # https://www.bokkilden.no/enkeltSok.do?enkeltsok=harry+potter&search=&rom=MP
-test_books_site "Chapitre.com" "Chapitre.com" "Harry Potter"
-test_books_site "Le-Livre" "Le-Livre" "Harry Potter"
-# test_books_site "DoubanBook" "Douban Book" "Harry Potter" # require a change in plugin name
+    # plugins to check
+    test_site Books GCbooks "BibliotekaNarodowa" "Biblioteka Narodowa" "Harry Potter" # http://alpha.bn.org.pl/search*pol
+    test_site Books GCbooks "Bokkilden" "Bokkilden" "Harry Potter" # https://www.bokkilden.no/enkeltSok.do?enkeltsok=harry+potter&search=&rom=MP
+    test_site Books GCbooks "Chapitre.com" "Chapitre.com" "Harry Potter"
+    test_site Books GCbooks "Le-Livre" "Le-Livre" "Harry Potter"
+    # test_site Books GCbooks "DoubanBook" "Douban Book" "Harry Potter" # require a change in plugin name
 
-# plugins that don't work
-#test_books_site "Adlibris (FI)" "Adlibris (FI)" "xxx" https://www.adlibris.com/fi/haku?q=harry+potter
-#test_books_site "Adlibris (SV)" "Adlibris (SV)" "xxx" https://www.adlibris.com/se/sok?q=harry+potter
-#test_books_site "Alapage" "Alapage" "xxx" 
-#test_books_site "Bol" "#" "Harry Potter" http://www.mondadoristore.it/search/?g=Harry+potter&crc=600&bld=15&swe=N&escal=S&accum=N
-#test_books_site "#Buscape" "#Buscape" "Harry Potter" http://www.buscape.com.br/livros/harry-potter
-#test_books_site "#Casadelibro" "#Casadelibro" "Harry Potter" https://www.casadellibro.com/libros-harry-potter/151
-#test_books_site "#Fnac (PT)" "# Fnac (PT)" "Harry Potter" https://www.fnac.pt/SearchResult/ResultList.aspx?SCat=0%211&Search=harry+potter&sft=1&sa=0
-#test_books_site "#ISBNdb" "#ISBNdb" "9789544464912" http://isbndb.com/search/all?query=9789544464912
+    # plugins that don't work
+    #test_site Books GCbooks "Adlibris (FI)" "Adlibris (FI)" "xxx" https://www.adlibris.com/fi/haku?q=harry+potter
+    #test_site Books GCbooks "Adlibris (SV)" "Adlibris (SV)" "xxx" https://www.adlibris.com/se/sok?q=harry+potter
+    #test_site Books GCbooks "Alapage" "Alapage" "xxx" 
+    #test_site Books GCbooks "Bol" "#" "Harry Potter" http://www.mondadoristore.it/search/?g=Harry+potter&crc=600&bld=15&swe=N&escal=S&accum=N
+    #test_site Books GCbooks "#Buscape" "#Buscape" "Harry Potter" http://www.buscape.com.br/livros/harry-potter
+    #test_site Books GCbooks "#Casadelibro" "#Casadelibro" "Harry Potter" https://www.casadellibro.com/libros-harry-potter/151
+    #test_site Books GCbooks "#Fnac (PT)" "# Fnac (PT)" "Harry Potter" https://www.fnac.pt/SearchResult/ResultList.aspx?SCat=0%211&Search=harry+potter&sft=1&sa=0
+    #test_site Books GCbooks "#ISBNdb" "#ISBNdb" "9789544464912" http://isbndb.com/search/all?query=9789544464912
 
-#test_books_site "#InternetBokHandeln" "#InternetBokHandeln" "Harry Potter"
-#test_books_site "#InternetBookShop" "#InternetBookShop" "Harry Potter"
-#test_books_site "#LiberOnWeb" "#LiberOnWeb" "Harry Potter"
-#test_books_site "Mareno" "Mareno" "Harry Potter"
-#test_books_site "#Mediabooks" "#Mediabooks" "Harry Potter"
-#test_books_site "#Merlin" "#Merlin" "Harry Potter"
-#test_books_site "#NUKat" "#NUKat" "Harry Potter"
-#test_books_site "#Saraiva" "#Saraiva" "Harry Potter"
+    #test_site Books GCbooks "#InternetBokHandeln" "#InternetBokHandeln" "Harry Potter"
+    #test_site Books GCbooks "#InternetBookShop" "#InternetBookShop" "Harry Potter"
+    #test_site Books GCbooks "#LiberOnWeb" "#LiberOnWeb" "Harry Potter"
+    #test_site Books GCbooks "Mareno" "Mareno" "Harry Potter"
+    #test_site Books GCbooks "#Mediabooks" "#Mediabooks" "Harry Potter"
+    #test_site Books GCbooks "#Merlin" "#Merlin" "Harry Potter"
+    #test_site Books GCbooks "#NUKat" "#NUKat" "Harry Potter"
+    #test_site Books GCbooks "#Saraiva" "#Saraiva" "Harry Potter"
+}
+
+test_site_films() {
+    #test_site Films GCfilms Alapage "Alapage.com" "Avatar" # closed site
+    test_site Films GCfilms Allmovie "Allmovie" "Avatar"
+    test_site Films GCfilms Allocine "Allocine.fr" "Avatar"
+    test_site Films GCfilms AmazonDE "Amazon (DE)" "Avatar"
+    test_site Films GCfilms AmazonFR "Amazon (FR)" "Avatar"
+    test_site Films GCfilms AmazonUK "Amazon (UK)" "Avatar"
+    test_site Films GCfilms AmazonUS "Amazon (US)" "Avatar"
+    #test_site Films GCfilms AniDB "AniDB" "Avatar" # to check
+    #test_site Films GCfilms Animator "Animator" "Avatar" # to check
+    #test_site Films GCfilms AnimeNfo "AnimeNfo Anime" "Avatar" # to check
+    #test_site Films GCfilms Animeka "Animeka.com" "Avatar" # to check
+    #test_site Films GCfilms BeyazPerde "Beyaz Perde" "Avatar" # to check
+    test_site Films GCfilms CSFD "CSFD.cz" "Avatar"
+    #test_site Films GCfilms CartelesMetropoliGlobal "CartelesMetropoliGlobal" "Avatar" # to check
+    #test_site Films GCfilms CartelesPeliculas "CartelesPeliculas" "Avatar" # to check
+    #test_site Films GCfilms CinemaClock "CinemaClock.com" "Avatar" # to check
+    #test_site Films GCfilms Cinemotions "Cinemotions.com" "Avatar" # to check
+    #test_site Films GCfilms CulturaliaNet "CulturaliaNet" "Avatar" # to check
+    #test_site Films GCfilms DVDEmpire "DVDEmpire (EN)" "Avatar" # to check
+    test_site Films GCfilms DVDFr "DVDFr.com" "Avatar"
+    test_site Films GCfilms DVDPost "DVDPost.be" "Avatar"
+    #test_site Films GCfilms Discshop "Discshop.se" "Avatar" # to check
+    test_site Films GCfilms FilmAffinityEN "Film affinity (EN)" "Avatar"
+    test_site Films GCfilms FilmAffinityES "Film affinity (ES)" "Avatar"
+    test_site Films GCfilms FilmUP "FilmUP" "Avatar"
+    test_site Films GCfilms FilmWeb "FilmWeb" "Avatar"
+    test_site Films GCfilms IMDb "IMDb" "Avatar"
+    #test_site Films GCfilms InternetBooksop "Internet Bookshop" "Avatar" # to check
+    #test_site Films GCfilms Kinopoisk "Kinopoisk" "Avatar" # to check
+    #test_site Films GCfilms Mediadis "Mediadis" "Avatar" # to check
+    #test_site Films GCfilms MonsieurCinema "MonsieurCinema.com" "Avatar" # to check
+    test_site Films GCfilms MovieCovers "MovieCovers.com" "Avatar"
+    test_site Films GCfilms MovieMeter "MovieMeter.nl" "Avatar"
+    #test_site Films GCfilms NasheKino "NasheKino" "Avatar" # to check
+    test_site Films GCfilms OFDd "OFDb.de" "Avatar"
+    #test_site Films GCfilms Onet "Onet" "Avatar" # to check
+    #test_site Films GCfilms PetrGadjusek "Petr Gajdůšek" "Avatar" # to check
+    #test_site Films GCfilms Stopklatka "Stopklatka" "Avatar" # to check
+    #test_site Films GCfilms TheMovieDB "The Movie DB" "Avatar" # to check
+    #test_site Films GCfilms TheMovieDBDE "The Movie DB (DE)" "Avatar" # to check
+    #test_site Films GCfilms TheMovieDBES "The Movie DB (ES)" "Avatar" # to check
+    test_site Films GCfilms TheMovieDBFR "The Movie DB (FR)" "Avatar" # to check
+    test_site Films GCfilms OdeonHU "odeon.hu" "Avatar"
+    #test_site Films GCfilms PortHU "port.hu" "Avatar" # to check
+    #test_site Films GCfilms "豆瓣" "Avatar"
+}
+
+#test_site_books
+test_site_films
