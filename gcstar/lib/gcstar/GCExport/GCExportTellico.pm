@@ -132,15 +132,21 @@ use GCExport::GCExportBase;
     
     sub transformList
     {
-        my ($self, $list, $tag) = @_;
+        my ($self, $list, $tag, $columns) = @_;
 
         my $result = '';
         if (ref($list) eq 'ARRAY')
         {
             foreach (@{$list})
             {
-                $result .= "    <$tag>".$self->transformData($_->[0])
-                        ."</$tag>\n";
+                my $item = $self->transformData($_->[0]);
+                if (defined $columns)
+                {
+                    $item = "<column>".$item."</column>";
+                    $item .= "<column>".$self->transformData($_->[1])."</column>"
+                        if (defined $_->[1]);
+                }
+                $result .= "    <$tag>".$item."</$tag>\n";
             }
         }
         else
@@ -148,7 +154,9 @@ use GCExport::GCExportBase;
             foreach (split ',', $list)
             {
                 s/;.*$//;
-                $result .= "    <$tag>".$self->transformData($_)."</$tag>\n";
+                my $item = $self->transformData($_);
+                $item = "<column>".$item."</column>" if (defined $columns);
+                $result .= "    <$tag>".$item."</$tag>\n";
             }
         }
         return $result;
@@ -237,10 +245,7 @@ use GCExport::GCExportBase;
    </nationalitys>
    <casts>
 ';
-        foreach (split ',', $movie->{actors})
-        {
-            $result .= "    <cast><column>".$self->transformData($_)."</column></cast>\n";
-        }
+        $result .= $self->transformList($movie->{actors},'cast',1);
         $result .= '   </casts>
    <directors>
     <director>'.$self->transformData($movie->{director}).'</director>
