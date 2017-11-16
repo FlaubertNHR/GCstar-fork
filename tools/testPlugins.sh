@@ -25,12 +25,12 @@ test_site() {
   # root for test files
   T=Test_$1
 
-  rm -r ${T}_$3*
+  rm -r ${T}_$3
   
   # test download from web site
   perl "$GCSTAR" -x --collection $C -w "$4" -o ${T}_$3.gcs --download "$5"
   cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
-
+  
   wc  ${T}_$3.gcs
   
   # test saving a gcs fiile
@@ -124,7 +124,7 @@ test_site_films() {
     test_site Films GCfilms AmazonFR "Amazon (FR)" "Avatar"
     test_site Films GCfilms AmazonUK "Amazon (UK)" "Avatar"
     test_site Films GCfilms AmazonUS "Amazon (US)" "Avatar"
-    #test_site Films GCfilms AniDB "AniDB" "Avatar" # to check
+    #test_site Films GCfilms AniDB "AniDB" "Avatar" # to check http://anidb.net/perl-bin/animedb.pl?adb.search=avatar&show=search&do.search=search
     #test_site Films GCfilms Animator "Animator" "Avatar" # to check
     #test_site Films GCfilms AnimeNfo "AnimeNfo Anime" "Avatar" # to check
     #test_site Films GCfilms Animeka "Animeka.com" "Avatar" # to check
@@ -136,6 +136,7 @@ test_site_films() {
     #test_site Films GCfilms Cinemotions "Cinemotions.com" "Avatar" # to check
     #test_site Films GCfilms CulturaliaNet "CulturaliaNet" "Avatar" # to check
     #test_site Films GCfilms DVDEmpire "DVDEmpire (EN)" "Avatar" # to check
+	#test_site Films GCfilms Douban "豆瓣" "Avatar"
     test_site Films GCfilms DVDFr "DVDFr.com" "Avatar"
     test_site Films GCfilms DVDPost "DVDPost.be" "Avatar"
     #test_site Films GCfilms Discshop "Discshop.se" "Avatar" # to check
@@ -152,17 +153,39 @@ test_site_films() {
     test_site Films GCfilms MovieMeter "MovieMeter.nl" "Avatar"
     #test_site Films GCfilms NasheKino "NasheKino" "Avatar" # to check
     test_site Films GCfilms OFDd "OFDb.de" "Avatar"
+    test_site Films GCfilms OdeonHU "odeon.hu" "Avatar"
     #test_site Films GCfilms Onet "Onet" "Avatar" # to check
     #test_site Films GCfilms PetrGadjusek "Petr Gajdůšek" "Avatar" # to check
+    #test_site Films GCfilms PortHU "port.hu" "Avatar" # to check
     #test_site Films GCfilms Stopklatka "Stopklatka" "Avatar" # to check
     #test_site Films GCfilms TheMovieDB "The Movie DB" "Avatar" # to check
     #test_site Films GCfilms TheMovieDBDE "The Movie DB (DE)" "Avatar" # to check
     #test_site Films GCfilms TheMovieDBES "The Movie DB (ES)" "Avatar" # to check
-    test_site Films GCfilms TheMovieDBFR "The Movie DB (FR)" "Avatar" # to check
-    test_site Films GCfilms OdeonHU "odeon.hu" "Avatar"
-    #test_site Films GCfilms PortHU "port.hu" "Avatar" # to check
-    #test_site Films GCfilms "豆瓣" "Avatar"
+    #test_site Films GCfilms TheMovieDBFR "The Movie DB (FR)" "Avatar" # to check
 }
+
+# test a web site
+ if  [[ $# -eq 5 ]]
+ then
+        test_site $*
+        exit
+ fi
+ 
+ # test a cached
+ if  [[ $# -eq 1 ]]
+ then
+        test_site_$1
+        exit
+ fi
+
+# test everything
+test_site_books
+test_site_films
+
+
+
+test_site_books
+#test_site_films
 
 #test_site_books
 test_site_films
