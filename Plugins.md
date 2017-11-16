@@ -45,6 +45,12 @@ Status of plugins and link to current development
  | ~~Mareno~~ | | nok | closed site : to remove | |
 
 ## Video games
+   
+ | Plugin | Authors | Status | Comment | Branch |
+ | ------ | ------- | ------ | ------- | ------ |
+ | BoardGamegeek | Zombiepig | ok |  | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
+ | GameSpot | Kerenoc | ok |  | [Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot) |
+ | ReservoirJeux | correction deprecated | ok |  | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
 
 ## Board games
 
@@ -61,29 +67,29 @@ Status of plugins and link to current development
 | MusicBrainz | Tian | ok | | [Plugin_MusicBrainz](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MusicBrainz) |
 
 ## Construction sets
+ 
+ | Plugin | Authors | Status | Comment | Branch |
+ | ------ | ------- | ------ | ------- | ------ |
+ | Brickset | Tian | ok |  | [Master](https://gitlab.com/Kerenoc/GCstar/tree/master) |
 
-| Plugin  | Authors   | Status | Comment | Branch |
-| ----- | ------ | ---- | --- | ---- |
-| Brickset | Tian | ok |  | [Master](https://gitlab.com/Kerenoc/GCstar/tree/master) |
 
 ## Comics
 
-| Plugin  | Authors   | Status | Comment | Branch |
-| ----- | ------ | ---- | --- | ---- |
+ | Plugin | Authors | Status | Comment | Branch |
+ | ------ | ------- | ------ | ------- | ------ |
 
 
 ## TV Series
 
-| Plugin  | Authors   | Status | Comment | Branch |
-| ----- | ------ | ---- | --- | ---- |
+ | Plugin | Authors | Status | Comment | Branch |
+ | ------ | ------- | ------ | ------- | ------ |
 
 
 ## TV Episodes
 
-| Plugin  | Authors   | Status | Comment | Branch |
-| ----- | ------ | ---- | --- | ---- |
-
-
+   
+ | Plugin | Authors | Status | Comment | Branch |
+ | ------ | ------- | ------ | ------- | ------ |
 
 
 
