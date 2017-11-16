@@ -46,16 +46,18 @@ Status of plugins and link to current development
 
 ## Video games
 
-| Plugin  | Authors   | Status | Comment | Branch |
-| ----- | ------ | ---- | --- | ---- |
+## Board games
+
+| Plugin | Authors | Status | Comment | Branch |
+| ------ | ------- | ------ | ------- | ------ |
 | BoardGamegeek | Zombiepig | ok | | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
 | GameSpot | Kerenoc | ok | | [Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot) |
 | ReservoirJeux | correction deprecated | ok | | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
 
 ## Music
 
-| Plugin  | Authors   | Status | Comment | Branch |
-| ----- | ------ | ---- | --- | ---- |
+| Plugin | Authors | Status | Comment | Branch |
+| ------ | ------- | ------ | ------- | ------ |
 | MusicBrainz | Tian | ok | | [Plugin_MusicBrainz](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MusicBrainz) |
 
 ## Construction sets
