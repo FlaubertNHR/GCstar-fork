@@ -205,7 +205,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 elsif ($self->{isCover} && ($tagname eq 'a'))
                 {
-
                     $self->{curInfo}->{cover} = $attr->{href};
                     $self->{isCover} = 0 ;
                     $self->{isBackpic} = 1 ;
