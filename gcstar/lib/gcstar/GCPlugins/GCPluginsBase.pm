@@ -132,11 +132,8 @@ use utf8;
         $self->{loadedUrl} = $url if ! $noSave;
         my $response;
         my $result;
-        print "\nDBG PluginBase loadPage ".$url." ".$debugFile." ";
-       
         if ($debugPhase < 2 || (!(-f $debugFile)))
         {
-            print "DBG get";
             if ($post)
             {
                 $response = $ua->post($url, $post);
@@ -156,7 +153,7 @@ use utf8;
 
             if ($response->code ne '200')
             {
-                print "PluginsBase response ".$response->code." url ".$url."\n";
+                print "\nDBG PluginsBase response ".$response->code." url ".$url."\n";
                 return "";
             }
             eval {
@@ -172,7 +169,6 @@ use utf8;
         }
         else
         {
-            print "DBG cache";
             local $/;
             open DEBUG_FILE, "$debugFile";
             $result = <DEBUG_FILE>;
