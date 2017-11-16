@@ -566,7 +566,6 @@ sub downloadFile
             close DEBUG_FILE;
             #utf8::decode($result);
         }
-        print "\nDBG downloadFile".length($result);
         open FILE, ">:raw", "$dest";
         print FILE $result || $response->content;
         close FILE;
