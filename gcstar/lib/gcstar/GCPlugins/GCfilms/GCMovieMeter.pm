@@ -355,7 +355,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $origtext =~ s/[\n\t]//g;
                     foreach my $actor (split(" *, *", $origtext))
                     {
-                        push @{$self->{curInfo}->{actors}}, $actor
+                        push @{$self->{curInfo}->{actors}}, [$actor]
                             if $self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS;
                         $self->{actorsCounter}++;
                     }
