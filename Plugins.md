@@ -10,7 +10,7 @@ Status of plugins and link to current development
 | Allocine | FR | Tian - Kerenoc | ok | 2 passes | [Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allocine) |
 | Amazon DE-FR-UK | DE FR EN | Tian - Kerenoc | ok | common code to be shared | [Plugin_Films_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Films_Amazon)|
 | Amazon US | EN | Tian - Kerenoc | ok | specific code | [Plugin_Films_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Films_Amazon)|
-| CSFD | CZ | Petr Gajdušek | to improve | images, series to be fixed | |
+| CSFD | CZ | Petr Gajduek | to improve | images, series to be fixed | |
 | DVDfr | FR | MeV | ok | | | 
 | FilmAffinityEN | EN | Tian - PIN - FiXx | to fix | images but no information | |
 | FilmAffinityES | ES | Tian - PIN - FiXx | to fix | images but no information, code sharing | |
@@ -24,6 +24,7 @@ Status of plugins and link to current development
 | TheMovieDB | DE EN ES FR | Zombiepig | nok | requires a key to use the new API | |
 
 ## Books
+
 
  | Plugin | Authors | Status | Comment | Branch |
  | ------ | ------- | ------ | ------- | ------ |
@@ -45,6 +46,7 @@ Status of plugins and link to current development
  | ~~Mareno~~ | | nok | closed site : to remove | |
 
 ## Video games
+ 
    
  | Plugin | Authors | Status | Comment | Branch |
  | ------ | ------- | ------ | ------- | ------ |
@@ -54,6 +56,7 @@ Status of plugins and link to current development
 
 ## Board games
 
+
 | Plugin | Authors | Status | Comment | Branch |
 | ------ | ------- | ------ | ------- | ------ |
 | BoardGamegeek | Zombiepig | ok | | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
@@ -62,11 +65,13 @@ Status of plugins and link to current development
 
 ## Music
 
+
 | Plugin | Authors | Status | Comment | Branch |
 | ------ | ------- | ------ | ------- | ------ |
 | MusicBrainz | Tian | ok | | [Plugin_MusicBrainz](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MusicBrainz) |
 
 ## Construction sets
+
  
  | Plugin | Authors | Status | Comment | Branch |
  | ------ | ------- | ------ | ------- | ------ |
@@ -75,11 +80,13 @@ Status of plugins and link to current development
 
 ## Comics
 
+
  | Plugin | Authors | Status | Comment | Branch |
  | ------ | ------- | ------ | ------- | ------ |
 
 
 ## TV Series
+
 
  | Plugin | Authors | Status | Comment | Branch |
  | ------ | ------- | ------ | ------- | ------ |
