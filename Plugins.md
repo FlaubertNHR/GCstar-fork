@@ -48,55 +48,54 @@ Status of plugins and link to current development
 ## Video games
  
    
-| Plugin | Authors | Status | Comment | Branch |
-| ------ | ------- | ------ | ------- | ------ |
-| BoardGamegeek | Zombiepig | ok |  | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
-| GameSpot | Kerenoc | ok |  | [Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot) |
-| ReservoirJeux | correction deprecated | ok |  | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- | ------- | ------ | ------- | ------ |
+| GameSpot | Kerenoc | ok | | [Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot) |
 
 ## Board games
 
 
-| Plugin | Authors | Status | Comment | Branch |
-| ------ | ------- | ------ | ------- | ------ |
-| BoardGamegeek | Zombiepig | ok | | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
-| GameSpot | Kerenoc | ok | | [Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot) |
-| ReservoirJeux | correction deprecated | ok | | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- |------- | ------ | ------- | ------ |
+| BoardGamegeek | EN | Zombiepig | ok | | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
+| ReservoirJeux | FR | correction deprecated | ok | | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
 
 ## Music
 
 
-| Plugin | Authors | Status | Comment | Branch |
-| ------ | ------- | ------ | ------- | ------ |
-| MusicBrainz | Tian | ok | | [Plugin_MusicBrainz](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MusicBrainz) |
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- | ------- | ------ | ------- | ------ |
+| Discogs | FR | TPF | to fix | API keys to get | |
+| MusicBrainz | EN | Tian | ok | | [Plugin_MusicBrainz](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MusicBrainz) |
+| Douban | ZH | BW | ok | |
 
-## Construction sets
+## Construction games
 
  
-| Plugin | Authors | Status | Comment | Branch |
-| ------ | ------- | ------ | ------- | ------ |
-| Brickset | Tian | ok |  | [Master](https://gitlab.com/Kerenoc/GCstar/tree/master) |
+| Plugin   | Lang | Authors | Status | Comment | Branch |
+| -------- | ---- | ------- | ------ | ------- | ------ |
+| Brickset | EN   | Tian    | ok     |         | [Master](https://gitlab.com/Kerenoc/GCstar/tree/master) |
 
 
 ## Comics
 
 
-| Plugin | Authors | Status | Comment | Branch |
-| ------ | ------- | ------ | ------- | ------ |
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- | ------- | ------ | ------- | ------ |
 
 
 ## TV Series
 
 
-| Plugin | Authors | Status | Comment | Branch |
-| ------ | ------- | ------ | ------- | ------ |
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- | ------- | ------ | ------- | ------ |
 
 
 ## TV Episodes
 
    
-| Plugin | Authors | Status | Comment | Branch |
-| ------ | ------- | ------ | ------- | ------ |
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- | ------- | ------ | ------- | ------ |
 
 
 
