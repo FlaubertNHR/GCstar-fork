@@ -38,29 +38,18 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     {
         my ( $self, $word ) = @_;
 
-        my $response = $ua->get('http://www.bedetheque.com/search/') ;
         my $token="" ;
-        if ($response->is_success) {
-          $token = $response->decoded_content ;
-          $token =~ s/.*csrf_token_bedetheque"(\s)*value="//gsi ;
-          $token =~ s/".*//gsi ;
-        } else {
-          print STDERR "\nError in search page request. STOP\n";
-        } ;
 
-        if ($self->{searchField} eq 'series')
-        {
-            return "http://www.bedetheque.com/search/albums?RechSerie=$word&csrf_token_bedetheque=$token";
-        }
-        elsif ($self->{searchField} eq 'writer')
+        if ($self->{searchField} eq 'writer')
         {
             return "http://www.bedetheque.com/search/albums?RechAuteur=$word&csrf_token_bedetheque=$token";
         }
-        else
+        else # ($self->{searchField} eq 'series')
         {
-            return '';
-        }
-
+            return "http://www.bedetheque.com/search/albums?RechSerie=$word";
+            return "http://www.bedetheque.com/search/albums?RechSerie=$word&csrf_token_bedetheque=$token";
+        }                
+        
         #return "http://www.bedetheque.com/index.php?R=1&RechTexte=$word";
     }
 
@@ -402,6 +391,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             {
                 $self->{curInfo}->{series} = $self->{perhapsseries} ;
                 $self->{curInfo}->{series} =~s/^\s+//;
+                $self->{curInfo}->{name} = $self->{curInfo}->{series}." ";
+                $self->{curInfo}->{name} .= sprintf("#%03d",$self->{curInfo}->{volume})." " if ($self->{curInfo}->{volume});
+                $self->{curInfo}->{name} .= $self->{curInfo}->{title};
+                
                 $self->{isSerie}   = 0 ;
                 $self->{doneSerie} = 1 ;
                 $self->{isTabs}    = 0 ;
