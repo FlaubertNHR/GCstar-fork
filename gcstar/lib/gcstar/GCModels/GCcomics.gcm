@@ -67,6 +67,7 @@ name="GCcomics">
 				group="main"
 				init="%series% #%volume[%03d]% %title%"
 				label="Name"
+				imported="true"
 				type="formatted" />
 		<field value="series"
 				type="history text"
