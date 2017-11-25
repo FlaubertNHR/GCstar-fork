@@ -79,7 +79,10 @@ test_site() {
   echo ""
 }
 
-test_site_books() {
+test_sites_books() {
+    echo "=============================================================================="
+    echo "=====  BOOKS                                                             ====="
+    echo "=============================================================================="
     test_site Books GCbooks "AmazonCA" "Amazon (CA)" "Harry Potter"
     test_site Books GCbooks "AmazonDE" "Amazon (DE)" "Das Jesus Video"
     test_site Books GCbooks "AmazonFR" "Amazon (FR)" "A la recherche du temps perdu"
@@ -116,7 +119,10 @@ test_site_books() {
     #test_site Books GCbooks "#Saraiva" "#Saraiva" "Harry Potter"
 }
 
-test_site_films() {
+test_sites_films() {
+    echo "=============================================================================="
+    echo "=====  FILMS                                                             ====="
+    echo "=============================================================================="
     #test_site Films GCfilms Alapage "Alapage.com" "Avatar" # closed site
     test_site Films GCfilms Allmovie "Allmovie" "Avatar"
     test_site Films GCfilms Allocine "Allocine.fr" "Avatar"
@@ -136,7 +142,7 @@ test_site_films() {
     #test_site Films GCfilms Cinemotions "Cinemotions.com" "Avatar" # to check
     #test_site Films GCfilms CulturaliaNet "CulturaliaNet" "Avatar" # to check
     #test_site Films GCfilms DVDEmpire "DVDEmpire (EN)" "Avatar" # to check
-	#test_site Films GCfilms Douban "豆瓣" "Avatar"
+    #test_site Films GCfilms Douban "豆瓣" "Avatar"
     test_site Films GCfilms DVDFr "DVDFr.com" "Avatar"
     test_site Films GCfilms DVDPost "DVDPost.be" "Avatar"
     #test_site Films GCfilms Discshop "Discshop.se" "Avatar" # to check
@@ -164,28 +170,30 @@ test_site_films() {
     #test_site Films GCfilms TheMovieDBFR "The Movie DB (FR)" "Avatar" # to check
 }
 
+test_sites_comics() {
+    echo "=============================================================================="
+    echo "=====  COMICS                                                            ====="
+    echo "=============================================================================="
+    test_site Comics GCcomics Bedetheque     "Bedetheque"      "Aquablue"
+    test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Aquablue"
+    test_site Comics GCcomics MangaSanctuary "Manga-Sanctuary" "Aquablue"
+}
+
 # test a web site
- if  [[ $# -eq 5 ]]
+ if  [ $# -eq 5 ]
  then
         test_site $*
         exit
  fi
  
  # test a cached
- if  [[ $# -eq 1 ]]
+ if  [ $# -eq 1 ]
  then
-        test_site_$1
+        test_sites_$1
         exit
  fi
 
 # test everything
-test_site_books
-test_site_films
-
-
-
-test_site_books
-#test_site_films
-
-#test_site_books
-test_site_films
+test_sites_books
+test_sites_films
+test_sites_comics
