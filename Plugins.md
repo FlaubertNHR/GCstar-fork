@@ -10,7 +10,7 @@ Status of plugins and link to current development
 | Allocine | FR | Tian - Kerenoc | ok | 2 passes | [Plugin_Allocine](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Allocine) |
 | Amazon DE-FR-UK | DE FR EN | Tian - Kerenoc | ok | common code to be shared | [Plugin_Films_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Films_Amazon)|
 | Amazon US | EN | Tian - Kerenoc | ok | specific code | [Plugin_Films_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Films_Amazon)|
-| CSFD | CZ | Petr Gajdušek | to improve | images, series to be fixed | |
+| CSFD | CZ | Petr Gajduek | to improve | images, series to be fixed | |
 | DVDfr | FR | MeV | ok | | | 
 | FilmAffinityEN | EN | Tian - PIN - FiXx | to fix | images but no information | |
 | FilmAffinityES | ES | Tian - PIN - FiXx | to fix | images but no information, code sharing | |
@@ -25,71 +25,77 @@ Status of plugins and link to current development
 
 ## Books
 
- | Plugin | Authors | Status | Comment | Branch |
- | ------ | ------- | ------ | ------- | ------ |
- | Amazon FR et DE livres  | (Ubuntu-FR/Varkolak - Kerenoc | ok | | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)|
- | Chapitre | Kerenoc | ok | | [Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre) |
- | Bdphile | Jonas/jojotux | ok | | [Plugin_Bdphile](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bdphile) |
- | Bedetheque | jpa31 | ok | | [Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque) |
- | BibliotekaNarodowa | MW | ok | | [Plugin_BibliotekaNarodowa](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque/Plugin_BibliotekaNarodowa) |
- | Bokkilden | Tian | ok | | [Plugin_Bokkilden](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bokkilden) |
- | Fnac | Kerenoc | ok | | [Plugin_FNAC](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC) |
- | Imdb | snaporaz | ok | | [Plugin_Imdb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Imdb) |
- | LeLivre | Varkolak | ok | | [Plugin_Le-Livre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre) |
- | NooSFere | Varkolak | ok | | [Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere) |
- | Google Books (MW) | MW | nok | fix available ? | |
- | Discogs | Ilpiero | nok | fix available ? | |
- | Bonito | WG | nok | fix available ? | |
- | Merlin | WG | nok | fix available ? | |
- | ~~Alapage~~ | | nok | closed site : to remove | |
- | ~~Mareno~~ | | nok | closed site : to remove | |
+
+| Plugin | Authors | Status | Comment | Branch |
+| ------ | ------- | ------ | ------- | ------ |
+| Amazon FR et DE livres  | (Ubuntu-FR/Varkolak - Kerenoc | ok | | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)|
+| Chapitre | Kerenoc | ok | | [Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre) |
+| Bdphile | Jonas/jojotux | ok | | [Plugin_Bdphile](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bdphile) |
+| Bedetheque | jpa31 | ok | | [Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque) |
+| BibliotekaNarodowa | MW | ok | | [Plugin_BibliotekaNarodowa](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque/Plugin_BibliotekaNarodowa) |
+| Bokkilden | Tian | ok | | [Plugin_Bokkilden](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bokkilden) |
+| Fnac | Kerenoc | ok | | [Plugin_FNAC](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC) |
+| Imdb | snaporaz | ok | | [Plugin_Imdb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Imdb) |
+| LeLivre | Varkolak | ok | | [Plugin_Le-Livre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre) |
+| NooSFere | Varkolak | ok | | [Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere) |
+| Google Books (MW) | MW | nok | fix available ? | |
+| Discogs | Ilpiero | nok | fix available ? | |
+| Bonito | WG | nok | fix available ? | |
+| Merlin | WG | nok | fix available ? | |
+| ~~Alapage~~ | | nok | closed site : to remove | |
+| ~~Mareno~~ | | nok | closed site : to remove | |
 
 ## Video games
+ 
    
- | Plugin | Authors | Status | Comment | Branch |
- | ------ | ------- | ------ | ------- | ------ |
- | BoardGamegeek | Zombiepig | ok |  | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
- | GameSpot | Kerenoc | ok |  | [Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot) |
- | ReservoirJeux | correction deprecated | ok |  | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- | ------- | ------ | ------- | ------ |
+| GameSpot | Kerenoc | ok | | [Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot) |
 
 ## Board games
 
-| Plugin | Authors | Status | Comment | Branch |
-| ------ | ------- | ------ | ------- | ------ |
-| BoardGamegeek | Zombiepig | ok | | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
-| GameSpot | Kerenoc | ok | | [Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot) |
-| ReservoirJeux | correction deprecated | ok | | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
+
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- |------- | ------ | ------- | ------ |
+| BoardGamegeek | EN | Zombiepig | ok | | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
+| ReservoirJeux | FR | correction deprecated | ok | | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
 
 ## Music
 
-| Plugin | Authors | Status | Comment | Branch |
-| ------ | ------- | ------ | ------- | ------ |
-| MusicBrainz | Tian | ok | | [Plugin_MusicBrainz](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MusicBrainz) |
 
-## Construction sets
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- | ------- | ------ | ------- | ------ |
+| Discogs | FR | TPF | to fix | API keys to get | |
+| MusicBrainz | EN | Tian | ok | | [Plugin_MusicBrainz](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MusicBrainz) |
+| Douban | ZH | BW | ok | |
+
+## Construction games
+
  
- | Plugin | Authors | Status | Comment | Branch |
- | ------ | ------- | ------ | ------- | ------ |
- | Brickset | Tian | ok |  | [Master](https://gitlab.com/Kerenoc/GCstar/tree/master) |
+| Plugin   | Lang | Authors | Status | Comment | Branch |
+| -------- | ---- | ------- | ------ | ------- | ------ |
+| Brickset | EN   | Tian    | ok     |         | [Master](https://gitlab.com/Kerenoc/GCstar/tree/master) |
 
 
 ## Comics
 
- | Plugin | Authors | Status | Comment | Branch |
- | ------ | ------- | ------ | ------- | ------ |
+
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- | ------- | ------ | ------- | ------ |
 
 
 ## TV Series
 
- | Plugin | Authors | Status | Comment | Branch |
- | ------ | ------- | ------ | ------- | ------ |
+
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- | ------- | ------ | ------- | ------ |
 
 
 ## TV Episodes
 
    
- | Plugin | Authors | Status | Comment | Branch |
- | ------ | ------- | ------ | ------- | ------ |
+| Plugin | Lang | Authors | Status | Comment | Branch |
+| ------ | ---- | ------- | ------ | ------- | ------ |
 
 
 
