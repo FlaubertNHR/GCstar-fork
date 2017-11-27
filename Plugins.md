@@ -82,6 +82,9 @@ Status of plugins and link to current development
 
 | Plugin | Lang | Authors | Status | Comment | Branch |
 | ------ | ---- | ------- | ------ | ------- | ------ |
+| Bedetheque | FR | Mckmonster - Jpa31 - Kerenoc | to improve | writer search not working | [Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque) |
+| ComicBookDb | EN | Zombiepig | to improve | writer search not displaying titles | [Plugin_ComicBookDB](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ComicBookDB) |
+| MangaSanctuary | FR | Biggriffon | nok | | |
 
 
 ## TV Series
