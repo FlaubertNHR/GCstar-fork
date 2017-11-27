@@ -50,7 +50,7 @@ Status of plugins and link to current development
    
 | Plugin | Lang | Authors | Status | Comment | Branch |
 | ------ | ---- | ------- | ------ | ------- | ------ |
-| GameSpot | Kerenoc | ok | | [Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot) |
+| GameSpot | EN | Tian - Kerenoc | ok | | [Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot) |
 
 ## Board games
 
@@ -58,7 +58,7 @@ Status of plugins and link to current development
 | Plugin | Lang | Authors | Status | Comment | Branch |
 | ------ | ---- |------- | ------ | ------- | ------ |
 | BoardGamegeek | EN | Zombiepig | ok | | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
-| ReservoirJeux | FR | correction deprecated | ok | | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
+| ReservoirJeux | FR | Florent - Kerenoc | ok | | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
 
 ## Music
 
@@ -69,7 +69,7 @@ Status of plugins and link to current development
 | MusicBrainz | EN | Tian | ok | | [Plugin_MusicBrainz](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MusicBrainz) |
 | Douban | ZH | BW | ok | |
 
-## Construction games
+## Building toys
 
  
 | Plugin   | Lang | Authors | Status | Comment | Branch |
