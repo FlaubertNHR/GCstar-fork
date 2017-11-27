@@ -42,15 +42,12 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
         if ($self->{searchField} eq 'writer')
         {
-            return "http://www.bedetheque.com/search/albums?RechAuteur=$word&csrf_token_bedetheque=$token";
-        }
+            return "https://www.bedetheque.com/search/tout?RechTexte=$word&RechWhere=7";
+         }
         else # ($self->{searchField} eq 'series')
         {
             return "http://www.bedetheque.com/search/albums?RechSerie=$word";
-            return "http://www.bedetheque.com/search/albums?RechSerie=$word&csrf_token_bedetheque=$token";
         }                
-        
-        #return "http://www.bedetheque.com/index.php?R=1&RechTexte=$word";
     }
 
     sub getSearchFieldsArray
@@ -64,7 +61,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my @array = split( /#/, $url );
         $self->{site_internal_id} = $array[1];
 
-        return $url if $url =~ /^http:/;
+        return $url if $url =~ /^https?:/;
         return "http://www.bedetheque.com/" . $url;
     }
 
@@ -80,7 +77,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
     sub getAuthor
     {
-        return 'Mckmonster - Jpa31';
+        return 'Mckmonster - Jpa31 - Kerenoc';
     }
 
     sub getLang
