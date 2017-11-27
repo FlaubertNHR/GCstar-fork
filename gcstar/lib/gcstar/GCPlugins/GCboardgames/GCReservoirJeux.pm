@@ -46,7 +46,15 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         if ($self->{parsingList})
         {
             # Parse the search results here
-            if (($tagname eq "h3") && ($attr->{class} =~ /^rusearch_result/))
+            if ($tagname eq "td" && $attr->{class} eq "Tablo_Main_Frame")
+            {
+                $self->{parsingBegin} = 1;
+            } 
+            elsif ($tagname eq "td" && $attr->{id} =~ m/menu_droite/)
+            {
+                $self->{parsingEnded} = 1;
+            }
+            elsif ($self->{parsingBegin} && ($tagname eq "div") && ($attr->{class} =~ /libelle-liste/))
             {
                 $self->{itemIdx}++;
                 $self->{isBoardgame} = 1;
@@ -54,7 +62,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             }
             if ($self->{isBoardgame})
             {
-                if (($tagname eq "a") && ($attr->{href} ne "#") && ($attr->{class} =~ /^lien_item/))
+                if (($tagname eq "a") && ($attr->{href} ne "#") && ($attr->{class} =~ /ajoutdetail-liste/))
                 {
                     $self->{itemsList}[$self->{itemIdx}]->{url} =  $attr->{href};
                     $self->{isBoardgame} = 0;
@@ -365,6 +373,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     {
         my ($self, $html) = @_;
         
+        $self->{parsingBegin} = 0;
         $self->{parsingEnded} = 0;
         
         $html =~ s/"&#34;/'"/g;
@@ -378,9 +387,10 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     {
 	my ($self, $word) = @_;
 	  
+        return "http://www.reservoir-jeux.com/index.asp?id=392&q=$word&hl=no";
         # Url returned below is the for the search page, where $word is replaced by the search 
         return ('http://www.reservoir-jeux.com/recherche.php', ['search' => $word, 'secteurid' => '-1', 'dv' => '30']);
-    }
+     }
     
     sub getItemUrl
     {
@@ -404,7 +414,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     
     sub getAuthor
     {
-        return 'Florent';
+        return 'Florent - Kerenoc';
     }
     
     sub getLang
