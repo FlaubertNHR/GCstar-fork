@@ -59,6 +59,7 @@ Status of plugins and link to current development
 | ------ | ---- |------- | ------ | ------- | ------ |
 | BoardGamegeek | EN | Zombiepig | ok | | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
 | ReservoirJeux | FR | Florent - Kerenoc | ok | | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
+| TricTrac | FR | Florent | nok | changes in web site | |
 
 ## Music
 
@@ -84,7 +85,7 @@ Status of plugins and link to current development
 | ------ | ---- | ------- | ------ | ------- | ------ |
 | Bedetheque | FR | Mckmonster - Jpa31 - Kerenoc | to improve | writer search not working | [Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque) |
 | ComicBookDb | EN | Zombiepig | to improve | writer search not displaying titles | [Plugin_ComicBookDB](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ComicBookDB) |
-| MangaSanctuary | FR | Biggriffon | nok | | |
+| MangaSanctuary | FR | Biggriffon | nok | changes in web site| |
 
 
 ## TV Series
