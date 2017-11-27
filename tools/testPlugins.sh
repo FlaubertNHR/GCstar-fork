@@ -5,6 +5,12 @@
 # script to execute some GCstar commands to check that some plugins are still working
 #
 
+if [ -x ${GCSTAR+x} ]
+then
+    echo "Environment variables to set : GCSTAR GCSTAR_LOG TEMP"
+    exit
+fi
+
 # location of GCstar main program
 #GCSTAR=
 # directory for GCstar log
@@ -175,18 +181,18 @@ test_sites_comics() {
     echo "=====  COMICS                                                            ====="
     echo "=============================================================================="
     test_site Comics GCcomics Bedetheque     "Bedetheque"      "Aquablue"
-    test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Aquablue"
-    test_site Comics GCcomics MangaSanctuary "Manga-Sanctuary" "Aquablue"
+    test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen"
+    test_site Comics GCcomics MangaSanctuary "Manga-Sanctuary" "Mushishi"
 }
 
 # test a web site
  if  [ $# -eq 5 ]
  then
-        test_site $*
+        test_site $1 $2 $3 "$4" "$5"
         exit
  fi
  
- # test a cached
+ # test for a collection type
  if  [ $# -eq 1 ]
  then
         test_sites_$1
