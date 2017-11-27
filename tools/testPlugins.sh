@@ -24,7 +24,9 @@ alias perl="$PERL_BIN"
 alias
 
 test_site() {
-  echo '==================================================' $3 $5
+  echo "=============================================================================="
+  echo '=====     ' $3 $5
+  echo ''
 
   # collection type
   C=$2
@@ -46,7 +48,7 @@ test_site() {
 
   # test export
   perl "$GCSTAR" -x --collection $C -e HTML \
-       --exportprefs "template=>Shelf,title=>My Books" \
+       --exportprefs "template=>Shelf,title=>$1" \
        -o ${T}_$3.html ${T}_$3.gcs
   perl "$GCSTAR" -x -e External  --exportprefs "zip=>1" \
        -o ${T}_$3.gcz  ${T}_$3.gcs
@@ -67,9 +69,9 @@ test_site() {
 
   echo "______________________________________________________________________________" 
   echo "GCS files"
-  echo $(grep 'title=' ${T}_$3.gcs | wc) ${T}_$3.gcs
-  echo $(grep 'title=' ${T}_$3_new.gcs | wc) ${T}_$3_new.gcs
-  echo $(grep 'title=' ${T}_$3_Tellico.gcs | wc) ${T}_$3_Tellico.gcs
+  echo $(grep -E 'title=|name=' ${T}_$3.gcs | wc) ${T}_$3.gcs
+  echo $(grep -E 'title=|name=' ${T}_$3_new.gcs | wc) ${T}_$3_new.gcs
+  echo $(grep -E 'title=|name=' ${T}_$3_Tellico.gcs | wc) ${T}_$3_Tellico.gcs
   echo "______________________________________________________________________________"
   echo "HTML files" 
   echo $(grep '<h2>' ${T}_$3.html | wc) ${T}_$3.html
@@ -85,10 +87,15 @@ test_site() {
   echo ""
 }
 
-test_sites_books() {
+collection_header() {
     echo "=============================================================================="
-    echo "=====  BOOKS                                                             ====="
+    echo "=====  $1  ====="
     echo "=============================================================================="
+    echo ""
+}
+
+test_sites_Books() {
+    collection_header "BOOKS                                                           "
     test_site Books GCbooks "AmazonCA" "Amazon (CA)" "Harry Potter"
     test_site Books GCbooks "AmazonDE" "Amazon (DE)" "Das Jesus Video"
     test_site Books GCbooks "AmazonFR" "Amazon (FR)" "A la recherche du temps perdu"
@@ -125,10 +132,8 @@ test_sites_books() {
     #test_site Books GCbooks "#Saraiva" "#Saraiva" "Harry Potter"
 }
 
-test_sites_films() {
-    echo "=============================================================================="
-    echo "=====  FILMS                                                             ====="
-    echo "=============================================================================="
+test_sites_Films() {
+    collection_header "FILMS                                                           "
     #test_site Films GCfilms Alapage "Alapage.com" "Avatar" # closed site
     test_site Films GCfilms Allmovie "Allmovie" "Avatar"
     test_site Films GCfilms Allocine "Allocine.fr" "Avatar"
@@ -176,13 +181,35 @@ test_sites_films() {
     #test_site Films GCfilms TheMovieDBFR "The Movie DB (FR)" "Avatar" # to check
 }
 
-test_sites_comics() {
-    echo "=============================================================================="
-    echo "=====  COMICS                                                            ====="
-    echo "=============================================================================="
+test_sites_Comics() {
+    collection_header "COMICS                                     "
     test_site Comics GCcomics Bedetheque     "Bedetheque"      "Aquablue"
     test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen"
     test_site Comics GCcomics MangaSanctuary "Manga-Sanctuary" "Mushishi"
+}
+
+test_sites_BuildingToys() {
+    collection_header "BUILDING TOYS                                                   "
+    test_site BuildingToys GCbuildingtoys Brickset "Brickset" "Skywalker"
+}
+
+test_sites_Musics() {
+    collection_header "MUSICS                                                          "
+    test_site Music GCmusics MusicBrainz "MusicBrainz" "Eliminator"
+    #test_site Music GCmusics DoubanMusic "Doubanmusic" "Eliminator" # requires a patch to GCDoubanmusic.pm
+    #test_site Music GCmusics Discogs "Discogs" "Eliminator" # not working
+}
+
+test_sites_VideoGames() {
+    collection_header "VIDEO GAMES                                                     "
+    test_site VideoGames GCgames Gamespot "GameSpot" "Ultima"
+}
+
+test_sites_BoardGames() {
+    collection_header "BOARD GAMES                                                     "
+    test_site BoardGames GCboardgames BoardGameGeek "Board Game Geek" "Carcassonne"
+    test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"
+    test_site BoardGames GCboardgames TricTrac      "Tric Trac"       "Carcassonne"
 }
 
 # test a web site
@@ -200,6 +227,10 @@ test_sites_comics() {
  fi
 
 # test everything
-test_sites_books
-test_sites_films
-test_sites_comics
+test_sites_Books
+test_sites_Films
+test_sites_Comics
+test_sites_BuildingToys
+test_sites_Musics
+test_sites_VideoGames
+test_sites_BoardGames
