@@ -51,6 +51,9 @@ Status of plugins and link to current development
 | Plugin | Lang | Authors | Status | Comment | Branch |
 | ------ | ---- | ------- | ------ | ------- | ------ |
 | GameSpot | EN | Tian - Kerenoc | ok | | [Plugin_Gamespot](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Gamespot) |
+| JeuxVideoCom | FR | Tian - TPF | ok | | |
+| JeuxVideoFr | FR | Tian | ok | |  |
+| TheLegacy | DE | TPF | ok | | |
 
 ## Board games
 
