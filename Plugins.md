@@ -59,7 +59,7 @@ Status of plugins and link to current development
 | ------ | ---- |------- | ------ | ------- | ------ |
 | BoardGamegeek | EN | Zombiepig | ok | | [Plugin_BoardGameGeek](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_BoardGameGeek) |
 | ReservoirJeux | FR | Florent - Kerenoc | ok | | [Plugin_ReservoirJeux](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_ReservoirJeux) |
-| TricTrac | FR | Florent | nok | changes in web site | |
+| TricTrac | FR | Florent - Kerenoc | ok | | [Plugin_Trictrac](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Trictrac) |
 
 ## Music
 
