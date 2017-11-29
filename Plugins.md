@@ -13,7 +13,8 @@ Status of plugins and link to current development
 | Amazon UK      | EN   | Tian - Kerenoc      | ok         | common code to be shared | [Plugin_Films_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Films_Amazon)|
 | Amazon US      | EN   | Tian - Kerenoc      | ok         | specific code | [Plugin_Films_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Films_Amazon)|
 | CSFD           | CZ   | Petr Gajduek        | to improve | images, series to be fixed | |
-| DVDfr          | FR   | MeV                 | ok         | | | 
+| DVDfr          | FR   | MeV                 | ok         | | |
+| DVDPost        | FR   | MeV                 | nok        | | |  
 | FilmAffinityEN | EN   | Tian - PIN - FiXx   | to fix     | images but no information | |
 | FilmAffinityES | ES   | Tian - PIN - FiXx   | to fix     | images but no information, code sharing | |
 | FilmUP         | IT   | Tian                | ok         | | |
