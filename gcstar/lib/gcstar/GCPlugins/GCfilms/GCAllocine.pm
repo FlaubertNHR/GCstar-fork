@@ -183,9 +183,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
 	elsif ($tagname eq "div") 
         {
-           	$self->{insideCountry} = 0;
-		$self->{insideSynopsis} = 0;
-		$self->{insideGenre} = 0;
+            $self->{insideCountry} = 0;
+            $self->{insideSynopsis} = 0;
+            $self->{insideGenre} = 0;
+            if ($self->{actor})
+            {
+                push @{$self->{curInfo}->{actors}}, [$self->{actor}];
+                push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role};
+                $self->{actorsCounter}++;
+                $self->{actor} = "";
+                $self->{role} = "";
+                $self->{insideActor} = 0;
+            }
         }
 	elsif ($tagname eq "th")
         {
@@ -195,7 +204,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $self->{insideResults} = 0;
         }
-	
     }
 
     sub text
@@ -328,15 +336,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		{
 		    $self->{role} = $origtext;
 		    $self->{insideActor} = 2 if (!$self->{actor});
-		}
-		if ($self->{actor} && $self->{role})
-		{
-                    push @{$self->{curInfo}->{actors}}, [$self->{actor}];
-                    push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role};
-		    $self->{actorsCounter}++;
-		    $self->{actor} = "";
-		    $self->{role} = "";
-		    $self->{insideActor} = 0;
 		}
 	    }
 	    elsif ($origtext =~ /Nationalité/)
