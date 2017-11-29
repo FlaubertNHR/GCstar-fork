@@ -227,10 +227,10 @@ test_sites_BoardGames() {
  fi
 
 # test everything
-test_sites_Books
-test_sites_Films
-test_sites_Comics
+test_sites_BoardGames
 test_sites_BuildingToys
+test_sites_Books
+test_sites_Comics
+test_sites_Films
 test_sites_Musics
 test_sites_VideoGames
-test_sites_BoardGames
