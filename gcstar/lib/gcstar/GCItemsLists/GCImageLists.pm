@@ -172,7 +172,8 @@ my $timeOutBetweenEnhancements = 50;
                 }
             }
         }
-        $self->refresh if ! $self->{initializing};
+        # $self->refresh if ! $self->{initializing};
+        $self->refresh;
         $self->{initializing} = 0;
     }
 

@@ -29,9 +29,9 @@ our $bookmarksFile = 'GCbookmarks.conf';
 use strict;
 {
     package GCBookmarksLoader;
-    
+
     use GCUtils 'localName';
-    
+
     sub new
     {
         my ($proto, $parent, $menu) = @_;

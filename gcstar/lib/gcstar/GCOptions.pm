@@ -473,7 +473,12 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             if $self->{spellCheck};
         $self->{useRelativePaths}->set_active($self->{options}->useRelativePaths);
         $self->{useStars}->set_active($self->{options}->useStars);
-        $self->{proxycb}->set_active($self->{options}->proxy);
+        if ($self->{options}->proxy =~ /^#/)
+        {
+            $self->{proxycb}->set_active(0);
+        } else {
+            $self->{proxycb}->set_active($self->{options}->proxy);
+        }
         $self->{proxyurl}->set_text($self->{options}->proxy);
         $self->{cookieJarcb}->set_active($self->{options}->cookieJar);
         $self->{cookieJarPath}->setValue($self->{options}->cookieJar);
@@ -592,15 +597,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{options}->useTitleForPics(($self->{picturesNameTitle}->get_active) ? 1 : 0);
         $self->{options}->transform(($self->{transform}->get_active) ? 1 : 0);
         $self->{options}->articles($self->{articles}->get_text);
-
-        if ($self->{proxycb}->get_active)
-        {
-            $self->{options}->proxy($self->{proxyurl}->get_text);
-        }
-        else
-        {
-            $self->{options}->proxy('');
-        }
+        $self->{options}->proxy($self->{proxyurl}->get_text);
 
         if ($self->{cookieJarcb}->get_active)
         {
@@ -1164,10 +1161,13 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             if ($self->{proxycb}->get_active)
             {
                 $self->{proxyurl}->set_editable(1);
+                (my $proxy = $options->proxy) =~ s/^#*//;
+                $self->{proxyurl}->set_text($proxy);
             }
             else
             {
                 $self->{proxyurl}->set_editable(0);
+                $self->{proxyurl}->set_text('#'.$options->proxy);
             }
         });
         $tableInternet->attach($self->{proxycb}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);

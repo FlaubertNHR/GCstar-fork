@@ -27,7 +27,6 @@ use strict;
 {
     package GCImageListItem;
     
-    use GCUtils;
     use GCStyle;
     use base "Gtk2::EventBox";
     use File::Temp qw/ tempfile /;
@@ -357,6 +356,7 @@ use strict;
         my $pixbufTempHeight;
         my $pixbufTempWidth;
         my $alpha = 1;
+
         if ($self->{style}->{useOverlays})
         {
             # Need to call this to get the overlay padding        
@@ -365,7 +365,6 @@ use strict;
         }
         $width = $pixbuf->get_width;
         $height = $pixbuf->get_height;
-        
         # Do the composition
 
         if ($self->{style}->{useOverlays})
@@ -610,7 +609,7 @@ use strict;
     use File::Copy;
     use List::Util qw/min/;
     
-    use GCUtils 'localName';
+    use GCUtils qw(localName);
     
     sub new
     {
@@ -625,6 +624,7 @@ use strict;
             defaultImage => $defaultImage,
             forceUpdate => 0,
         };
+        
         # Make sure destination directory exists
         if ( ! -d localName($self->{cacheDir}))
         {
@@ -669,8 +669,10 @@ use strict;
             if ($self->{forceUpdate} || (! -e localName($fileName)))
             {
                 $self->createImageCache($info);
+                $fileName = localName($self->getCachedFileName($info));
             }
             $self->{forceUpdate} = 0;
+            
             eval {
                 $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($fileName));
             };
@@ -682,7 +684,7 @@ use strict;
             # Get picture size from cached file to avoid re-computing everything
             my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info(localName($fileName));
             # Then open the original file
-            my $origFileName = $info->{picture};
+            my $origFileName = localName($info->{picture});
             if (! -f localName($origFileName))
             {
                 $origFileName = $self->{defaultImage};
@@ -734,7 +736,7 @@ use strict;
     {
         my ($self, $info) = @_;
 
-        my $srcImage = $info->{picture};
+        my $srcImage = localName($info->{picture});
         if (! -f localName($srcImage))
         {
             $srcImage = $self->{defaultImage};

@@ -28,7 +28,7 @@ use GCUtils;
 
 {
     package GCImportBorrowersDialog;
-    
+
     use base 'GCModalDialog';
     use GCUtils 'localName';
 

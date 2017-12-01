@@ -31,9 +31,9 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
     
     use XML::Simple;    
-    
+
     use GCUtils 'localName';
-        
+
     sub new
     {
         my $proto = shift;

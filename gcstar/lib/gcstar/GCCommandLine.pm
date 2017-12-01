@@ -29,7 +29,7 @@ use strict;
     
     use File::Basename;
     use File::Temp qw(tempdir);
-    use GCUtils;
+    use GCUtils 'localName';
     
     sub new
     {
@@ -186,7 +186,7 @@ use strict;
     {
         my $self = shift;
         
-        unlink GCUtils::localName($_) foreach (@{$self->{toBeRemoved}});
+        unlink localName($_) foreach (@{$self->{toBeRemoved}});
     }
 
     sub leave
@@ -237,7 +237,7 @@ use strict;
         my ($self, $fieldsFile) = @_;
 
         $self->{fields} = [];
-        open FIELDS, '<'.GCUtils::localName($fieldsFile);
+        open FIELDS, '<'.localName($fieldsFile);
         my $model = <FIELDS>;
         chop $model;
         while (<FIELDS>)
@@ -300,13 +300,13 @@ use strict;
         $self->{data}->save;
         $self->{data}->{options}->useRelativePaths($previousRelativePaths);
         $self->{data}->{options}->file($previousFile);
-        open IN, GCUtils::localName($self->{file});
+        open IN, localName($self->{file});
         if ($self->{useStdOut})
         {
             print $_ while (<IN>);
         }
         close IN;
-        unlink GCUtils::localName($self->{file}) if $self->{useStdOut};
+        unlink localName($self->{file}) if $self->{useStdOut};
     }
     
     sub open
@@ -351,15 +351,17 @@ use strict;
         $self->{data}->{model} = $self->{model}
             if $self->{data};
 
-        $self->{exporter}->process($self->{exportOptions});
-
+        my $result = $self->{exporter}->process($self->{exportOptions});
+        
+        return if ($result ne '');
+       
         CORE::open IN, $self->{exportOptions}->{file};
         if ($self->{useStdOut})
         {
             print $_ while (<IN>);
         }
         close IN;
-        unlink GCUtils::localName($self->{exportOptions}->{file}) if $self->{useStdOut};
+        unlink localName($self->{exportOptions}->{file}) if $self->{useStdOut};
     }
 
     sub downloadPicture
@@ -369,10 +371,11 @@ use strict;
         return '' if ! $pictureUrl;
         my ($name,$path,$suffix) = fileparse($pictureUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
         (undef, my $picture) = tmpnam;
+        $suffix = ".jpg" if (!$suffix);
         $picture .= $suffix;
 
         GCUtils::downloadFile($pictureUrl, $picture, $self->{parent});
-        push @{$self->{toBeRemoved}}, $picture;
+        # push @{$self->{toBeRemoved}}, $picture;
         return $picture;
     }
     

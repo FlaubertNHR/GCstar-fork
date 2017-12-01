@@ -29,11 +29,10 @@ use GCExport::GCExportBase;
 {
     package GCExport::GCExporterTarGz;
 
-    use File::Copy;
     use File::Basename;
     use Cwd;
     use XML::Simple;
-    
+
     use GCUtils qw(glob localName);
     use GCBackend::GCBackendXmlParser;
     use base qw(GCExport::GCExportBaseClass);

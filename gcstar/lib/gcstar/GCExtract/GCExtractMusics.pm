@@ -105,7 +105,7 @@ use GCDialogs;
     
     use base 'GCItemExtracter';
     use GCUtils 'localName';
-    
+
     sub new
     {
         my $proto = shift;

@@ -123,7 +123,7 @@ my $INDEX_FILE = 'list.php';
             toBeUpdated => $toBeUpdated
         };
         bless ($self, $class);
-        $self->abort($self->{lang}->{UpdateNoPermission}.$baseDir) if (! -w $baseDir);     
+        $self->abort($self->{lang}->{UpdateNoPermission}.$baseDir) if (! -w localName($baseDir));     
         $self->{next} = 0;
         $self->{total} = undef;
 

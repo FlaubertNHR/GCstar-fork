@@ -3,7 +3,6 @@ package GCPlugins::GCfilms::GCAmazonUK;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Edited 2009 by FiXx
 #
 #  This file is part of GCstar.
 #
@@ -35,10 +34,10 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+    
         $self->{inside}->{$tagname}++;
 
-	if ($self->{parsingEnded})
+        if ($self->{parsingEnded})
         {
             if ($self->{itemIdx} < 0)
             {
@@ -50,144 +49,219 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if (($self->{beginParsing} eq 0) && ($tagname eq 'div') && ($attr->{id} eq 'Results'))
-            {
-                $self->{beginParsing} = 1;
-            }
-            if (($self->{beginParsing}) && ($tagname eq 'table') && ($attr->{class} eq 'pagnTable'))
-            {
-                $self->{beginParsing} = 0;
-                $self->{parsingEnded} = 1;
-            }
+            $self->{beginParsing} = 1
+                if ($tagname eq 'ul' && $attr->{id} eq "s-results-list-atf");
+                
             return if ! $self->{beginParsing};
-            if ($tagname eq 'a')
+            
+            if ($tagname eq 'span' && $attr->{class} eq "a-size-small a-color-secondary")
             {
-                if (($self->{isItem}) && ($self->{isUrl}))
-                {
-                    $self->{itemIdx}++;
-                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                    $self->{isUrl} = 0 ;
-                }
-            }
-            elsif (($tagname eq 'td') && ($attr->{class} eq 'dataColumn'))
+                $self->{isPublication} = 1 
+                    if ($self->{itemIdx} && !$self->{itemsList}[$self->{itemIdx}]->{date});
+                $self->{isActors} = 1 
+                    if ($self->{itemIdx} && !$self->{itemsList}[$self->{itemIdx}]->{actors});
+            }           
+            elsif ($tagname eq 'a' && $attr->{class} =~ /s-access-detail-page/)
             {
-                $self->{isItem} = 1 ;
-                $self->{isUrl} = 1 ;
-                $self->{isName} = 1 ;
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};   
             }
         }
         else
         {
-            if ($tagname eq "img")
+            if (($tagname eq "img") && ($attr->{id} eq 'landingImage') && (!$self->{curInfo}->{image}))
             {
-                if (!$self->{curInfo}->{image})
-                {
-                    $self->{curInfo}->{image} = $self->extractImage($attr);
-                }
+		if ($attr->{src} =~ m/data:image/)
+		{
+		    # image sent in HTML (film 2010)
+		    $self->{curInfo}->{image} = $attr->{"data-a-dynamic-image"} if ($attr->{"data-a-dynamic-image"});
+		}
+		$self->{curInfo}->{image} = $attr->{src} if (! ($attr->{src} =~ m/data:image/));
+            }
+            elsif (($tagname eq 'div') && ($attr->{class} eq 'content'))
+            {
+                $self->{insideContent} = 1;
+            }
+            elsif ($tagname eq 'h3')
+            {
+                $self->{insideSynopsis} = 1
+                    if (!$self->{curInfo}->{synopsis});
+                $self->{insideOriginal} = 1
+                    if (!$self->{curInfo}->{original});
+            }
+	    elsif (($tagname eq 'br' || $tagname eq 'a') && $self->{insideSynopsis} eq 2)
+	    {
+		$self->{insideSynopsis} = 0;
+	    }
+            elsif (($tagname eq "span") && ($self->{insideAge}) && ($attr->{class} =~ /medSprite/))
+            {
+                $attr->{class} =~ s/\s*$//;
+                $self->{curInfo}->{age} = 2 if ($attr->{class} =~ m/G$/);
+                $self->{curInfo}->{age} = 5 if ($attr->{class} =~ m/PG$/);
+                $self->{curInfo}->{age} = 13 if ($attr->{class} =~ m/PG13$/);
+                $self->{curInfo}->{age} = 18 if ($attr->{class} =~ m/R$/);
+                $self->{insideAge} = 0;
             }
             elsif ($tagname eq "span")
             {
-            	$self->{insideNameAndDate} = 1 if $attr->{id} eq "btAsinTitle";
+		$self->{insideTheme} = 1 if ($attr->{class} eq "zg_hrsr_ladder");
+		$self->{isTitle} = 1 if ($attr->{id} eq 'productTitle');
             }
-            elsif (($tagname eq "div") && ($attr->{class} eq "productDescriptionWrapper"))
-            {
-            	$self->{isSynopsis} = 1;
-            }
-        }
+	}
     }
 
     sub end
     {
-		my ($self, $tagname) = @_;
-
+        my ($self, $tagname) = @_;
+	
         $self->{inside}->{$tagname}--;
-
-	if (($tagname eq 'li') && ($self->{insideActors}))
-	{
+        if ($tagname eq "li")
+        {
             $self->{insideActors} = 0;
+            $self->{insideDirector} = 0;
+        }
+	elsif ($tagname eq 'div' && $self->{insideSynopsis} eq 2)
+	{
+	    $self->{insideSynopsis} = 0;
 	}
-
+	elsif ($tagname eq 'span')
+	{
+	    $self->{insideTheme} = 0;
+	}
     }
 
     sub text
     {
         my ($self, $origtext) = @_;
 
-        return if GCPlugins::GCstar::GCPluginAmazonCommon::text(@_);
         return if length($origtext) < 2;
-        return if ($self->{parsingEnded});
-
+           
         if ($self->{parsingList})
         {
             return if ! $self->{beginParsing};
-            if ($self->{isName})
+            if (($self->{inside}->{title})
+             && ($origtext !~ /^Amazon.co.uk/))
             {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isName} = 0;
-                $self->{isItem} = 0;
-                $self->{inActors} = 1;
+                $self->{parsingEnded} = 1;
             }
-            elsif ($self->{inActors} && $self->{inside}->{td})
+            elsif ($self->{isPublication} eq 1 && $origtext =~ m/^[0-9]{4}$/)
             {
-                $origtext =~ s/^\W*//;
+                $origtext =~ m/([0-9]{4})/;
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $1;
+                $self->{isPublication} = 0;
+                return;
+            }
+            elsif ($self->{isActors} eq 1) 
+	    {
+		$self->{isActors} = 2 if ($origtext =~ m/Starring/);
+	    }
+            elsif ($self->{isActors} eq 2)
+            {
+                $origtext =~ s/^\s*//;
+                $origtext =~ s/\s*$//;
                 $self->{itemsList}[$self->{itemIdx}]->{actors} = $origtext
                     if ! $self->{itemsList}[$self->{itemIdx}]->{actors};
-                $self->{inActors} = 0;
+                $self->{isActors} = 0;
                 return;
             }
         }
-       	else
+        else
         {
-            $origtext =~ s/\s{2,}//g;
+            $origtext =~ s/\s{2,}/ /g;
 
-            if ($self->{insideNameAndDate})
+            if (($self->{insideActors}) && ($origtext !~ /^,/))
             {
-		(my $year = $origtext) =~ s/.*\[([0-9]{4})\].*/$1/ ;
-		(my $title = $origtext) =~ s/^([^\[]*).*$/$1/ ;
-                $self->{curInfo}->{title} = $title;
-                $self->{curInfo}->{origtitle} = $title;
-                $self->{curInfo}->{date} = $year;
-                $self->{insideNameAndDate} = 0;
+                $origtext =~ s/^\s//;
+                $origtext =~ s/\s+,/,/;
+                if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS)
+                {
+                    push @{$self->{curInfo}->{actors}}, [$origtext];
+                    $self->{actorsCounter}++;
+                }
             }
-            elsif (($self->{insideActors}) && $self->{inside}->{a})
+            elsif (($self->{insideDirector}) && ($origtext !~ /^,/))
             {
                 $origtext =~ s/^\s//;
                 $origtext =~ s/,.$//;
-                $self->{curInfo}->{actors} .= $origtext.', ';
-            }
-            elsif ($self->{insideAge})
-            {
-                $origtext =~ m/([0-9]{1,2})/;
-                $self->{curInfo}->{age} = $1;
-                $self->{insideAge} = 0;
-            }
-            elsif ($self->{insideDirector})
-            {
-                $origtext =~ s/^\s//;
-                $origtext =~ s/,.$//;
-                $self->{curInfo}->{director} = $origtext;
-                $self->{insideDirector} = 0;
+                $self->{curInfo}->{director} .= ", "
+                    if $self->{curInfo}->{director};
+                $self->{curInfo}->{director} .= $origtext;
             }
             elsif ($self->{insideTime})
             {
                 $origtext =~ s/^\s//;
                 $origtext =~ s/\n//g;
-                $self->{curInfo}->{time} = $origtext;
+	        $self->{curInfo}->{time} = $origtext;
+	        $self->{curInfo}->{time} =~ s/ [a-z]+/ /i;
+	     
                 $self->{insideTime} = 0;
             }
-            elsif ($self->{isSynopsis})
+            elsif ($self->{insideDate})
             {
-                $self->{curInfo}->{synopsis} = $origtext if ! $self->{hasSynopsis};
-                $self->{isSynopsis} = 0;
-		$self->{hasSynopsis} = 1;
+                $origtext =~ s/^\s//;
+                $origtext =~ s/\n//g;
+	        $origtext =~ s/\-$//;	     
+                $self->{curInfo}->{date} = $self->decodeDate($origtext);
+                $self->{insideDate} = 0;
             }
+            elsif (($self->{insideOriginal} eq 1) && ($origtext =~ m/Product details/i ))
+            {
+                $self->{insideOriginal} = 2;
+            }
+            elsif (($self->{insideOriginal} eq 2) && ($origtext ne ''))
+            {
+		if ($origtext =~ m/\(.*\),.*,.*minutes/)
+		{
+		    $origtext =~ s/.*\(//;
+		    $origtext =~ s/\).*//;		    
+		    $self->{curInfo}->{original} .= $origtext;
+		}
+		$self->{insideOriginal} = 0;
+            }
+            elsif (($self->{insideSynopsis} eq 1) && ($origtext eq 'Synopsis' || $origtext eq 'Amazon.co.uk'))
+            {
+                $self->{insideSynopsis} = 2;
+            }
+            elsif (($self->{insideSynopsis} eq 2) && ($origtext ne ''))
+            {
+                $self->{curInfo}->{synopsis} .= $origtext;
+            }
+            elsif ($self->{insideAudio})
+            {
+                $origtext =~ s/^\s//;
+                $self->{curInfo}->{audio} = $origtext;
+                $self->{insideAudio} = 0;
+            }
+            elsif ($self->{insideSubTitle})
+            {
+                $origtext =~ s/^\s//;
+                $self->{curInfo}->{subt} = $origtext;
+                $self->{insideSubTitle} = 0;
+            }
+	    elsif ($self->{insideTheme} eq 1)
+	    {
+		if (! ($origtext =~ m/Blu-ray/i || $origtext =~ m/[>,]/ || $origtext =~ m/^in/))
+		{
+		    $origtext = ", ".$origtext if ($self->{curInfo}->{genre});
+		    $self->{curInfo}->{genre} .= $origtext;
+		}
+	    }
             elsif ($self->{inside}->{b})
             {
                 $self->{insideActors} = 1 if $origtext =~ /Actors:/;
-                $self->{insideDirector} = 1 if $origtext =~ /Directors:/;
-                $self->{insideAge} = 1 if $origtext =~ /Classification:/;
-                $self->{insideTime} = 1 if $origtext =~ /Run Time:/;
+                $self->{insideDirector} = 1 if $origtext =~ /Directors.*:/;
+                $self->{insideDate} = 1 if $origtext =~ /Release date/i;
+                $self->{insideTime} = 1 if $origtext =~ /Run Time/i;
+                $self->{insideAudio} = 1 if $origtext =~ /Language/;
+                $self->{insideSubTitle} = 1 if $origtext =~ /Subtitles/;
             }        
+	    elsif ($self->{isTitle} eq 1 && $origtext =~ m/[a-z0-9]/i)
+	    {
+		$origtext =~ s/^ *//;
+		$self->{curInfo}->{title} = $origtext;
+		$self->{isTitle} = 0;
+	    }
         }
     } 
 
@@ -200,15 +274,13 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
         $self->{hasField} = {
             title => 1,
-            date => 0,
+            date => 1,
             director => 0,
             actors => 1,
         };
 
         $self->{suffix} = 'co.uk';
 
-        $self->{curName} = undef;
-        $self->{curUrl} = undef;
 
         return $self;
     }
@@ -216,48 +288,66 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
-        $html = $self->SUPER::preProcess($html);
-        if ($self->{parsingList})
-        {
-            $self->{isItem} = 0;
-        }
-        else
-        {
-            $html =~ s/(<i>|<\/i>)//gim;
-            $html =~ s/<p>/\n/gim;
-            $html =~ s|</p>|\n|gim;
-            $html =~ s/(<ul>|<\/ul>)/\n/gim;
-            $html =~ s/<li>([^<])/- $1/gim;
-            $html =~ s|([^>])</li>|$1\n|gim;
-            $html =~ s|<br ?/?>|\n|gi;
-            $html =~ s|<a href="/gp/imdb/[^"]*">(.*?)</a>|$1|gm;
-            $html =~ s|<a href="[^"]*search-alias=dvd&field-keywords=[^"]*">(.*?)</a>|$1|gm;
 
-            $html =~ s/<a href="\/exec\/obidos\/search-handle-url\/index=dvd&field-(?:actor|director|keywords)=[^\/]*\/[-0-9]*">([^<]*)<\/a>/$1/gm;
+        $html = $self->SUPER::preProcess($html);
+        if (!$self->{parsingList})
+        {
+	    # problem when an image is embedded in the HTML (film 2010)
+	    # the attribute data-a-dynamic-image="{&quote;http would return {
+	    $html =~ s/data-a-dynamic-image="\{&quot;/data-a-dynamic-image="/;
         }
 
         $self->{parsingEnded} = 0;
-        $self->{alreadyRetrieved} = {};
+        $self->{currentRetrieved} = '';
         $self->{beginParsing} = 0;
 
         return $html;
     }
-   
+    
     sub getName
     {
         return "Amazon (UK)";
     }
-    
+
     sub getLang
     {
         return 'EN';
     }
 
-    sub getAuthor
+    sub decodeDate
     {
-        return 'Tian & FiXx';
-    }
+	my ($self, $date) = @_;
+
+	# date déjà dans le bon format
+	return $date if ($date =~ m|/.*/|);
+	# année seule
+	return "01/01/".$date if ($date =~ m/^[0-9]+$/);
+	# pas d'année
+	return '' if (! $date =~ m/[0-9][0-9][0-9][0-9]/);
+	if ($date =~ m/trimestre/)
+	{
+	    $date =~ s/[^0-9]* *trimestre */ /;
+	    my @dateItems = split(/\s/, $date);
+	    $date = "01/01/".$dateItems[1] if ($dateItems[0] eq '1');
+	    $date = "01/04/".$dateItems[1] if ($dateItems[0] eq '2');
+	    $date = "01/07/".$dateItems[1] if ($dateItems[0] eq '3');
+	    $date = "01/10/".$dateItems[1] if ($dateItems[0] eq '4');
+	    return $date;
+	}
+        # replacement par DateTimeFormatStrToTime si merge GCUtils.pm accepté 
     
+	# date à convertir au format jour/mois/année
+	my @dateItems = split(/\s/, $date);
+	my @listeMois = ("janvier","février","mars","avril","mai","juin",
+			 "juillet","août","septembre","octobre","novembre","décembre");
+	my $mois = 0;
+	while ($mois < (scalar @listeMois) && $dateItems[1] ne $listeMois[$mois])
+	{
+	    $mois++;
+	}
+	$mois++;
+	return $dateItems[0]."/".sprintf("%02d",$mois)."/".$dateItems[2];
+    }
 
 }
 

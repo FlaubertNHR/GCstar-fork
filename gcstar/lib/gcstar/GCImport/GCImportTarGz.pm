@@ -112,7 +112,7 @@ use GCImport::GCImportBase;
 
         my $tmpDir = tempdir();
         my $oldCwd = getcwd;
-        chdir $tmpDir;
+        chdir localName($tmpDir);
         my $tar = Archive::Tar->new($tarFilename);
         $tar->extract;
         my $listFile = './collection.gcs';
@@ -142,9 +142,9 @@ use GCImport::GCImportBase;
         }
 
         #Cleaning
-        chdir $oldCwd;
+        chdir localName($oldCwd);
         File::Path::rmtree($tmpDir);
-        unlink $tarFilename;
+        unlink localName($tarFilename);
         
         return $itemsArray;
     }

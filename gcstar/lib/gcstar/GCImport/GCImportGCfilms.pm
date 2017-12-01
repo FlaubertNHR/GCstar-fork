@@ -30,9 +30,9 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
     use File::Basename;
     use File::Copy;
-    
+
     use GCUtils 'localName';
-    
+
     sub new
     {
         my $proto = shift;

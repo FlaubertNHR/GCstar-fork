@@ -33,6 +33,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     use base 'GCPlugins::GCmusics::GCmusicsPluginsBase';
     use XML::Simple;
     use Locale::Country;
+    use JSON qw( decode_json );
 
     sub parse
     {
@@ -50,24 +51,47 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://musicbrainz.org/album/'.$release->{id}.'.html';
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $release->{title};
-                $self->{itemsList}[$self->{itemIdx}]->{artist} = $release->{artist}->{name};
-                    
-                my $releaseDate='9999-12-31';
-                for my $releaseEvent (@{$release->{'release-event-list'}->{event}})
+                if (ref($release->{'artist-credit'}->{'name-credit'}) eq "ARRAY")
                 {
-                    if ($releaseEvent->{date} lt $releaseDate)
-                    {
-                        # Find the earliest release event
-                        $releaseDate = $releaseEvent->{date};
-                    }
+                	$self->{itemsList}[$self->{itemIdx}]->{artist} = $release->{'artist-credit'}->{'name-credit'}[0]->{artist}->{name};
+                }
+                else
+                {
+                	$self->{itemsList}[$self->{itemIdx}]->{artist} = $release->{'artist-credit'}->{'name-credit'}->{artist}->{name};
+                	
                 }
                 
+                my $releaseDate='9999-12-31';
+                if (ref($releaseDate = $release->{'release-event-list'}->{'release-event'}) eq 'HASH')
+                {
+                	$releaseDate = $release->{'release-event-list'}->{'release-event'}->{date};
+                }
+                else
+                {
+                	$releaseDate = $release->{'release-event-list'}->{'release-event'}[0]->{date};
+                }
+                                
                 $self->{itemsList}[$self->{itemIdx}]->{release} = $releaseDate
                     if $releaseDate ne '9999-12-31';    
             }
         }
         else
         {
+	    # plugin with multiple passes : {curInfo}->{title} is set during the first pass
+	    if ($self->{curInfo}->{title})
+	    {
+		# second pass is json from coverartarchive.org
+		return if ($page eq '');
+		my $resu = decode_json($page);
+		for my $image (@{$resu->{images}})
+		{
+		    if ((!$self->{curInfo}->{cover}) || $image->{front})
+		    {
+			$self->{curInfo}->{cover} = $image->{image};
+		    }
+		}
+		return;
+	    }
             $xml = $xs->XMLin($page,
                               ForceArray => ['track', 'event', 'relation', 'relation-list','tag'],
                               KeyAttr => {'track' => ''});
@@ -95,8 +119,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 }
                 elsif ($relation->{'target-type'} eq 'Url')
                 {   
-                    # Look for url type relations. Currently only jamendo works, but we should also cover the archive.org
-                    # relations         
+                    # Look for url type relations. 
+                    # Get covers from jamendo. 
                     for my $rel (@{$relation->{relation}})
                     {   
                         # Alternate cover art sites             
@@ -120,7 +144,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
             $self->{curInfo}->{producer} =~ s/, $//;
             $self->{curInfo}->{composer} =~ s/, $//;
-
+            $self->{curInfo}->{ean} = $xml->{release}->{'release-event-list'}->{event}[0]->{barcode};
+            
             my $releaseDate;
             my $releaseLabel;
             my $releaseCountry;
@@ -189,7 +214,13 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 {
                     $self->{curInfo}->{cover} = 'http://images.amazon.com/images/P/'.$xml->{release}->{asin}.'.01.MZZZZZZZ.jpg'
                 }
-            }                    
+            }
+
+            # Get other URL to try covers from coverartarchive.org 
+            if (!$self->{curInfo}->{cover})
+            {
+		$self->{curInfo}->{nextUrl} = "http://coverartarchive.org/release/".$xml->{release}->{id};
+            }
         }
     }
 
@@ -233,8 +264,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
 		my ($self, $word) = @_;
 	
-        my $key = ($self->{searchField} eq 'artist') ? 'artist' : 'title';
-        return "http://musicbrainz.org/ws/1/release/?type=xml&$key=$word";
+        my $key = ($self->{searchField} eq 'unique') ? 'barcode:' : '';
+        return "http://musicbrainz.org/ws/2/release/?query=$key$word";
     }
     
     sub getItemUrl
@@ -296,9 +327,13 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
     sub getSearchFieldsArray
     {
-        return ['title', 'artist'];
+        return ['title', 'artist', 'unique'];
     }
     
+    sub getEanField
+    {
+        return 'unique';
+    }
     sub isPreferred
     {
         # Return status of 2 means plugin is default regardless of user's language

@@ -28,7 +28,7 @@ use GCExtract;
 {
     package GCExtract::GCfilmsExtracter;
     use base 'GCItemExtracter';
-    
+
     use GCUtils 'localName';
     
     sub new

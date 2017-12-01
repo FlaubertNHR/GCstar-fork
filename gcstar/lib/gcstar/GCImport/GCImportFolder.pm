@@ -74,7 +74,7 @@ use GCImport::GCImportBase;
     #Return supported models name
     sub getModels
     {
-        return ['GCfilms', 'GCMusics'];
+        return ['GCfilms', 'GCmusics'];
     }
 
     sub getOptions

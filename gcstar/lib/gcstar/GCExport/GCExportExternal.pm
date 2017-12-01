@@ -29,7 +29,6 @@ use GCExport::GCExportBase;
 {
     package GCExport::GCExporterExternal;
 
-    use File::Copy;
     use File::Basename;
     use Cwd;
     use XML::Simple;
@@ -92,6 +91,7 @@ use GCExport::GCExportBase;
 
         eval {
             chdir localName($baseDir);
+            # TODO: verify if necessary
             if ($^O !~ /win32/i) # inconsistent behaviour between Strawberry and Active versions
             {
                 die 'Directory not writable' if !-w '.'
@@ -128,8 +128,7 @@ use GCExport::GCExportBase;
         if ($self->{options}->{zip})
         {
             die "Can't read file ".$self->{fileName} if (! (-r localName($self->{fileName}) && -f localName($self->{fileName})));
-           
-            chdir $baseDir;
+            chdir localName($baseDir);
             my $zip = Archive::Zip->new();
             $zip->addFile(localName(basename($self->{fileName})));
             $zip->addDirectory(localName(basename($self->{imageDir})));
@@ -139,6 +138,7 @@ use GCExport::GCExportBase;
             my @images = glob $imagesSubDir.'/*';
             foreach my $image(@images)
             {
+                die "Can't read image".$image if (! -r localName($image));
                 $zip->addFile(localName($image));
                 my $imgFile = basename($image);
                 my $fullFileName = $self->{imageDir}."/$imgFile";
@@ -147,9 +147,8 @@ use GCExport::GCExportBase;
                 die "Can't read image ".basename($miniDir)."/$imgFile" if (! -r localName(basename($miniDir)."/$imgFile"));
                 $zip->addFile(localName(basename($miniDir)."/$imgFile"));
             }
-            
+
             my $result = $zip->writeToFileNamed(localName($outFile));
-            
             if ($result)
             {
                 $self->{parsingError} = GCUtils::formatOpenSaveError(
@@ -158,14 +157,14 @@ use GCExport::GCExportBase;
                     ['SaveError', $@]
                 );
             }
-            else
+            elsif ($self->{original} ne $self->{fileName})
             {
                 # Cleanup to remove everything but the .gcz file
                 unlink localName($self->{fileName});
                 # TODO : Kerenoc : check deletion of images
                 use File::Path 'rmtree';
                 rmtree localName($imagesSubDir);
-                rmtree(localName($miniDir));       
+                rmtree(localName($miniDir));
             }
         }
         chdir;

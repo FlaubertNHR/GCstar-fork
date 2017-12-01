@@ -25,7 +25,7 @@
 
 use strict;
 use File::Basename;
-use GCUtils 'glob';    
+use GCUtils qw(glob localName);    
 use GCDialogs;
 
 use base 'Exporter';
@@ -636,6 +636,8 @@ sub loadAllPlugins
 
             $self->setModel($model);
 
+            $self->getDoubleList->setDataHandler($self);
+
             if (! $self->{model}->{preferences}->exists('multisite'))
             {
                 $self->preFill;
@@ -654,7 +656,6 @@ sub loadAllPlugins
                 $self->clearList;
             });            
             
-            $self->getDoubleList->setDataHandler($self);
             $self->getDoubleList->addBottomButtons($langButton,$clearButton);
             
             return $self;
@@ -1593,9 +1594,9 @@ sub loadAllPlugins
                 next if ($fieldsInfo->{$field}->{type} eq 'url');
                 if (! $self->{$field.'Cb'}->get_active)
                 {
-                    unlink $self->{info}->{$field}
+                    unlink localName($self->{info}->{$field})
                         if ($fieldsInfo->{$field}->{type} eq 'image')
-                        && ($self->{info}->{$field} !~ m|^http://|);
+                        && ($self->{info}->{$field} !~ m,^(http|https)://,);
                     $self->{info}->{$field} = $ignore;
                 }
             }            
@@ -1611,7 +1612,7 @@ sub loadAllPlugins
         my ($self, $field) = @_;
         
         my $location = $self->{info}->{$field};
-        if ($location =~ m|^http://|)
+        if ($location =~ m|^https?://|)
         {
             my ($name,$path,$suffix) = File::Basename::fileparse($location, "\.gif", "\.jpg", "\.jpeg", "\.png");
             $self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));

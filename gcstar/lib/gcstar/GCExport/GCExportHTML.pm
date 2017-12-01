@@ -83,6 +83,7 @@ use GCExport::GCExportBase;
     {
         my $self = shift;
         $self->{genericModelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/GCstar';
+
         if ($self->{model})
         {
             $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;
@@ -126,6 +127,7 @@ use GCExport::GCExportBase;
                 $self->{genericAdded} = 1;
             }
         }
+        $self->{wantsFieldsSelection} = 1 if ($self->{genericModels} || $self->{genericAdded});
         $self->{modelsFiles} .= 'UseFile,';
         return [
         {
@@ -240,7 +242,7 @@ use GCExport::GCExportBase;
     sub wantsFieldsSelection
     {
         my $self = shift;
-        return 1;
+        return $self->{wantsFieldsSelection};
     }
     
     sub wantsImagesSelection
@@ -339,7 +341,7 @@ use GCExport::GCExportBase;
         if ($template eq 'UseFile')
         {
             $file = $self->{options}->{modelFile};
-            if ( ! -e localName($file))
+           if ( ! -e localName($file))
             {
                 $self->{errors} = $self->getLang->{ModelNotFound};
                 return 0;
@@ -350,15 +352,14 @@ use GCExport::GCExportBase;
             $template =~ s/ /_/;
             if ($self->{isGeneric}->{$template})
             {
-                $file = $self->{genericModelsDir}.'/'.$self->{options}->{template};
+                $file = $self->{genericModelsDir}.'/'.$template;
             }
             else
             {
-                $file = $self->{modelsDir}.'/'.$self->{options}->{template};
+                $file = $self->{modelsDir}.'/'.$template;
             }
 
             $file =~ s/"//g;
-            #"
         }
         # The problem should only happen when using command line, so a die is enough.
         open FILE, localName($file) or die "\nModel $template doesn't exist for this kind of collection";

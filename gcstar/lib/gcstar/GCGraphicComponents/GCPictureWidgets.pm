@@ -37,8 +37,9 @@ use strict;
 
     use File::Spec;
     use File::Basename;
+
     use GCUtils 'localName';
-    
+
     sub new
     {
         my ($proto, $options, $parent, $fixedSize, $width, $height) = @_;
@@ -193,6 +194,8 @@ BEGIN {
                 Gtk2::Button::
     ;
     
+    our $defaultImageDirectory = ''; # when adding a new picture
+
     @GCImageButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
 
     use File::Basename;
@@ -300,7 +303,9 @@ BEGIN {
             }
             else
             {
-                $imageDialog->set_filename($self->{previousDirectory});
+                $self->{parent}->{previousDirectory} = $defaultImageDirectory
+                    if ($defaultImageDirectory ne '');
+                $imageDialog->set_filename($self->{parent}->{previousDirectory});
             }
             my $response = $imageDialog->run;
             $fileName = $imageDialog->get_filename;
@@ -309,7 +314,8 @@ BEGIN {
             $self->{parent}->showMe;
             if ($response eq 'ok')
             {
-                $self->{previousDirectory} = dirname($fileName);
+                $self->{parent}->{previousDirectory} = dirname($fileName);
+                $defaultImageDirectory = dirname($fileName);
                 $self->setChanged if $self->{trackState};
             }
             else
@@ -599,7 +605,7 @@ BEGIN {
             $self->changeImage($fileName);
         });
 
-        $self->{previousDirectory} = '';
+        $self->{parent}->{previousDirectory} = '';
         $self->{flipped} = 0;
         $self->{flipActivated} = 0;
 

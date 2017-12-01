@@ -37,178 +37,418 @@ use GCPlugins::GCbooks::GCbooksCommon;
     use HTML::Entities;
     use GCUtils;
 
-    sub parse
+    sub start
     {
-        my ($self, $page) = @_;
-        return if $page =~ /^<!DOCTYPE html/;
-        my $xml;
-        my $xs = XML::Simple->new;
+        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
+	
+        $self->{inside}->{$tagname}++;
 
         if ($self->{parsingList})
         {
-            $xml = $xs->XMLin($page, ForceArray => ['Item','Author'], KeyAttr => []);
-            my $book;
-            foreach $book ( @{ $xml -> {'Items'} -> {'Item'} })
+	    # Identify beginning of comments
+	    if (($self->{isComment} == 0) && ($tagname eq 'varkcomment'))
+	    {
+	         $self->{isComment} = 1 ;
+	    }
+	    elsif ($tagname eq 'div' && $attr->{class}  eq 's-item-container')
             {
-                $self->{itemIdx}++;
-                my $url = $self->baseAWSUrl."&Operation=ItemLookup&ResponseGroup=Large,EditorialReview&ItemId=".$book->{ASIN};
-                
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $book->{ItemAttributes}->{'Title'};
-                for my $author (@{$book->{ItemAttributes}->{'Author'}})
-                {
-                    $self->{itemsList}[$self->{itemIdx}]->{authors} .= ", "
-                        if $self->{itemsList}[$self->{itemIdx}]->{authors};
-                    $self->{itemsList}[$self->{itemIdx}]->{authors} .= $author;
-                }
-                $self->{itemsList}[$self->{itemIdx}]->{publication} = $book->{ItemAttributes}->{'PublicationDate'};
-                $self->{itemsList}[$self->{itemIdx}]->{format} = $book->{ItemAttributes}->{'Binding'};
-                $self->{itemsList}[$self->{itemIdx}]->{edition} = $book->{ItemAttributes}->{'Edition'};
+                $self->{isSponsored} = 0;
             }
+	    
+            elsif ($self->{isSponsored} eq 1)
+            {
+                return;
+            }
+	    # Capture URL of book
+	    elsif (($self->{isComment} == 0) && ($self->{isUrl} == 1) && ($tagname eq 'a')  && ($attr->{class} =~ m/detail-page/))
+	    {
+                 $self->{itemIdx}++;
+                 my $rootURL = '';
+                 $rootURL = 'http://'.$self->baseWWWamazonUrl if ($attr->{href} =~ m/^\//);
+                 $self->{itemsList}[$self->{itemIdx}]->{url} = $rootURL.$attr->{href};
+                 $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};
+	         $self->{isUrl} = 0 ;
+		 $self->{isTitle} = 1 ;
+		 return;
+	    }	
+
+	    # Identify beginning of new book (next text is title)
+	    elsif (($self->{isComment} == 0) && ($tagname eq 'li') && ($attr->{id} =~ /result_[0-9]+/ ))
+	    {
+		 # Create new entry
+                 #$self->{itemIdx}++;
+	         $self->{isUrl} = 1 ;
+		 $self->{isAuthor} = 0 ;
+		 return ;
+	    }
+
+	    # Identify end of authors list
+	    elsif (($self->{isComment} == 0) && ($tagname eq 'varkendauthors') && ($self->{isAuthor} != 0))
+	    {
+		 $self->{isAuthor} = 0 ;
+		 return ;
+	    }
+	    elsif ($tagname eq 'h5')
+	    {
+	        $self->{isSponsored} = 1;
+	    }
         }
         else
         {
-            $xml = $xs->XMLin($page, ForceArray => ['Author','EditorialReview','Language'], KeyAttr => []);   
-            $self->{curInfo}->{title} = $xml->{Items}->{Item}->{ItemAttributes}->{Title};
-            for my $author (@{$xml->{Items}->{Item}->{ItemAttributes}->{Author}})
-            {
-                push @{$self->{curInfo}->{authors}}, [$author];
-            }
-            
-            my $htmlDescription;
-            if ($xml->{Items}->{Item}->{EditorialReviews}->{EditorialReview}[0]->{Content})
-            {
-                $htmlDescription = $xml->{Items}->{Item}->{EditorialReviews}->{EditorialReview}[0]->{Content};
-            }
-            else
-            {
-                # Unfortunately the api doesn't always return the product description, which is due to
-                # copyright concerns or something. In this case, grab the product html and parse it for
-                # the description.
-                my $response = $ua->get($xml->{Items}->{Item}->{DetailPageURL});
-                my $result;
-                eval {
-                    $result = $response->decoded_content;
-                };
-                
-                # Replace some bad characters. TODO - will probably need to extend this for de/jp plugins
-                $result =~ s|\x{92}|'|gi;
-                $result =~ s|&#146;|'|gi;
-                $result =~ s|&#149;|*|gi;
-                $result =~ s|&#156;|oe|gi;
-                $result =~ s|&#133;|...|gi;
-                $result =~ s|\x{85}|...|gi;
-                $result =~ s|\x{8C}|OE|gi;
-                $result =~ s|\x{9C}|oe|gi;
-                $result =~ s|&#252;|ü|g;
-                $result =~ s|&#223;|ß|g;
-                $result =~ s|&#246;|ö|g;
-                $result =~ s|&#220;|Ü|g;
-                $result =~ s|&#228;|ä|g;  
-		        $result =~ s/&#132;/&#187;/gm;
-		        $result =~ s/&#147;/&#171;/gm;                              
-                
-                # Chop out the product description
-                $result =~ /<div class="productDescriptionWrapper">(.*?)<(\/)*?div/s;
-                $htmlDescription = $1;
-                
-                # Decode
-                decode_entities($htmlDescription);
-                $htmlDescription = decode('ISO-8859-1', $htmlDescription);
-            }
-            
-            # Replace some html with line breaks, strip out the rest
-            $htmlDescription =~ s/<br>/\n/ig;
-            $htmlDescription =~ s/<p>/\n\n/ig;
-            $htmlDescription =~ s/<(.*?)>//gi;            
-            $htmlDescription =~ s/^\s*//;
-            $htmlDescription =~ s/\s*$//;         
-            $htmlDescription =~ s/ {1,}/ /g;   
-            $self->{curInfo}->{description} = $htmlDescription;
-            
-            $self->{curInfo}->{publisher} = $xml->{Items}->{Item}->{ItemAttributes}->{Publisher}
-                if (!ref($xml->{Items}->{Item}->{ItemAttributes}->{Publisher}));
-            $self->{curInfo}->{publication} = $xml->{Items}->{Item}->{ItemAttributes}->{PublicationDate}
-                if (!ref($xml->{Items}->{Item}->{ItemAttributes}->{PublicationDate}));
-            $self->{curInfo}->{language} = $xml->{Items}->{Item}->{ItemAttributes}->{Languages}->{Language}[0]->{Name}
-                if (ref($xml->{Items}->{Item}->{ItemAttributes}->{Languages}->{Language}));
-            $self->{curInfo}->{pages} = $xml->{Items}->{Item}->{ItemAttributes}->{NumberOfPages}
-                if (!ref($xml->{Items}->{Item}->{ItemAttributes}->{NumberOfPages}));
-            $self->{curInfo}->{isbn} = $xml->{Items}->{Item}->{ItemAttributes}->{EAN}
-                if (!ref($xml->{Items}->{Item}->{ItemAttributes}->{EAN}));
-            $self->{curInfo}->{format} = $xml->{Items}->{Item}->{ItemAttributes}->{Binding}
-                if (!ref($xml->{Items}->{Item}->{ItemAttributes}->{Binding}));
-            $self->{curInfo}->{edition} = $xml->{Items}->{Item}->{ItemAttributes}->{Edition}
-                if (!ref($xml->{Items}->{Item}->{ItemAttributes}->{Edition}));
-            $self->{curInfo}->{web} = $xml->{Items}->{Item}->{DetailPageURL};
+ 	    # Detection of book themes
+	    if (($self->{isTheme} == 0) && ($tagname eq 'varkgenre'))
+	    {
+                $self->{isTheme} = 1 ;
+                return ;
+	    }		
 
-            # Genre handling via Amazon's browsenodes. Stupidly complicated way of doing things, IMO
-            # Loop through all the nodes:
-            for my $node (@{$xml->{Items}->{Item}->{BrowseNodes}->{BrowseNode}})
-            {
-                my $genre = '';
-                my $ancestor = $node;
-                
-                # Push the lowest node to the temporary genre list
-                my @genre_list = ($node->{Name});
-                
-                # Start stepping down through the current node to find it's children
-                while ($ancestor->{Ancestors}->{BrowseNode})
-                {
-                    $ancestor = $ancestor->{Ancestors}->{BrowseNode};
-                    if (($ancestor->{Name} eq 'Specialty Stores') ||
-                        ($ancestor->{Name} eq 'Refinements') || 
-                        ($ancestor->{Name} eq 'Self Service') || 
-                        ($ancestor->{Name} eq 'Specialty Boutique'))
-                    {
-                        # Some categories we definetly want to ignore, since they are full of rubbish tags
-                        $genre = 'ignore';
-                        last;
-                    }
-                    elsif ($ancestor->{Name} =~ m/A\-Z/) 
-                    {
-                        # Clear out the current genres from the node, will be full of rubbish like "Authors A-K"
-                        # Keep looping afterwards though, since there could be valid tags below the author
-                        # specific ones
-                        undef(@genre_list);
-                    }
-                    elsif ($ancestor->{Name} eq 'Subjects')
-                    {
-                        # Don't go deeper than a Subjects node
-                        last;
-                    }
-                    else
-                    {
-                        # Add the current node to the temporary list, if it's not already included in either list
-                        push @genre_list, $ancestor->{Name}
-                            if ((!GCUtils::inArrayTest($ancestor->{Name}, @genre_list)) && 
-                                (!GCUtils::inArrayTest($ancestor->{Name}, @{$self->{curInfo}->{genre}})));
-                    }
-                }
-                
-                if ($genre ne 'ignore')
-                {               
-                    # Add temporary list to item info
-                    push @{$self->{curInfo}->{genre}}, [$_] foreach @genre_list;
-                }
-            }   
-            
-            # Let's sort the list for good measure
-            @{$self->{curInfo}->{genre}} = sort @{$self->{curInfo}->{genre}};
-            
+	    # Detection of book page count
+	    elsif (($self->{isPage} == 0) && ($tagname eq 'varkdata'))
+	    {
+                $self->{isPage} = 1 ;
+                return ;
+	    }	
 
-            # Fetch either the big original pic, or just the small thumbnail pic
-            if ($self->{bigPics})
-            {
-                $self->{curInfo}->{cover} = $xml->{Items}->{Item}->{LargeImage}->{URL};
-            }
-            else
-            {
-                $self->{curInfo}->{cover} = $xml->{Items}->{Item}->{SmallImage}->{URL};
-            }
+ 	    # Detection of authors
+	    elsif ($tagname eq 'span' && $attr->{class} =~ m/author/i)
+	    {
+                $self->{isAuthor} = 1;
+                return ;
+	    }
+
+	    elsif ($tagname eq 'span' && $self->{isAuthor} eq 2 && $attr->{class} eq 'contribution')
+	    {
+		$self->{isAuthor} = 3;
+	    }
+	    
+	    # Capture of image
+	    elsif ($tagname eq 'img' && ($attr->{id} =~ m/imgBlkFront/i || $attr->{id} =~ m/landingImage/i))
+	    {
+                #$attr->{adress} =~ /http.*?\.jpg/;
+		#$attr->{adress} =~ s|https://images-na.ssl-images-amazon.com/images/I/|http://z2-ec2.images-amazon.com/images/I/|;
+		#$self->{curInfo}->{cover} = $attr->{adress};
+		$self->{curInfo}->{cover} = $attr->{src};
+                return ;
+	    }
+
+	    # Detection of book description
+	    elsif (($self->{isDescription} == 0) && ($tagname eq 'varkdescription'))
+	    {
+                $self->{isDescription} = 1 ;
+                return ;
+	    }
+	    elsif (($self->{isDescription} == 1) && ($tagname eq 'div'))
+	    {
+                $self->{isDescription} = 2 ;
+                return ;
+	    }
+
+	    # Detection title
+	    elsif (($tagname eq 'span') && ($attr->{id} =~ m/productTitle/i))
+	    {
+                $self->{isTitle} = 1 ;
+                return ;
+	    }
         }
     }
 
+    sub end
+    {
+        my ($self, $tagname) = @_;
+
+        $self->{inside}->{$tagname}--;
+
+        if ($self->{parsingList})
+        {
+	    # Identify end of comments
+	    if (($self->{isComment} == 1) && ($tagname eq 'varkcomment'))
+	    {
+	         $self->{isComment} = 0 ;
+	    } 
+        }
+
+        else
+        {
+	    # Finishing themes analysis
+	    if (($self->{isTheme} != 0) && ($tagname eq 'li'))
+	    {
+                $self->{isTheme} = 0 ;
+                return ;
+	    }
+
+	    # Finishing description analysis
+	    if (($self->{isDescription} != 0) && ($tagname eq 'div'))
+	    {
+                $self->{isDescription} = 0 ;
+                return ;
+	    }		    
+
+	    # Finishing publication analysis
+	    if (($self->{isPublication} != 0) && ($tagname eq 'li'))
+	    {
+                $self->{isPublication} = 0 ;
+                return ;
+	    }		    
+        }
+    }
+
+    sub text
+    {
+        my ($self, $origtext) = @_;
+
+
+        if ($self->{parsingList})
+        {
+	    # Remove blanks before and after string
+            $origtext =~ s/^\s+//;
+            $origtext =~ s/\s+$//g;
+
+	    # Capture of book title
+	    if (($self->{isComment} == 0) && ($self->{isTitle} == 1) && ($origtext ne ''))
+	    {
+                #$self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                $self->{isTitle} = 0 ;
+                $self->{isPublication} = 1 ;
+                return ;
+	    }	
+
+	    # Capture of book publication date
+	    elsif (($self->{isComment} == 0) && ($self->{isPublication} == 1) && ($origtext ne '') && ($origtext ne 'by'))
+	    {
+                $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
+                $self->{isAuthor} = 1 ;
+                $self->{isPublication} = 0 ;
+                return ;
+	    }	
+   
+	    # Avoid a text area before the first author
+	    elsif (($self->{isComment} == 0) && ($self->{isAuthor} == 1) && ($origtext ne ''))
+	    {
+                $self->{isAuthor} = 2 ;
+                return ;
+	    }
+
+	    # Capture of authors
+	    elsif (($self->{isComment} == 0) && ($self->{isAuthor} == 2) && ($origtext ne ''))
+	    {
+                if ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '')
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{authors} = $origtext;
+		}
+		else
+		{
+		   $self->{itemsList}[$self->{itemIdx}]->{authors} .= " " . $origtext;
+		}
+		return;
+	    }	
+
+        }
+        else
+        {
+	    # Remove blanks before and after string
+            $origtext =~ s/^\s+//;
+            $origtext =~ s/\s+$//g;
+
+	    # Capture of title
+	    if (($self->{isTitle} == 1) && ($origtext ne ''))
+	    {
+                $self->{isTitle} = 0 ;
+                $self->{curInfo}->{title} = $origtext;
+                return ;
+	    }
+
+	    # Capture of page number
+	    elsif ($self->{isPage} == 1 && $origtext  =~ /^[0-9]+/ && index($origtext,$self->getTranslation(6)) > -1)
+	    {
+		$origtext =~ s/ .*//;
+		$self->{curInfo}->{pages} = $origtext;
+		$self->{isPage} = 0 ;
+                return ;
+	    }
+
+	    # Capture of editor and publication date
+	    elsif ($self->{isEditor} == 0 && index($origtext,$self->getTranslation(1)) > -1)
+	    {
+                $self->{isEditor} = 1 ;
+		$self->{isPublication} = 1;
+                return ;
+	    }
+	    elsif (($self->{isEditor} == 1 || $self->{isPublication} == 1) && ($origtext ne ''))
+	    {
+		my @array = split('\(',$origtext);
+		# le champ contenant l'éditeur et la date de parution peut contenir plusieurs parenthèses
+		# on suppose que la dernière contient la date
+		my $myDate = $array[$#array];
+		$array[0] =~ s/^\s+//;
+		$array[0] =~ s/\s+$//g;
+		$array[0] =~ s/\;//g;
+		$myDate =~ s/\)//g;
+		$myDate =~ s/^\s+//;
+		$myDate =~ s/\s+$//g;
+                $self->{curInfo}->{publisher} = $array[0] if ($self->{isEditor} == 1);
+		$self->{isEditor} = 0 ;
+
+		if ($self->{isPublication} == 1)
+		{
+		    eval {
+			my $myPattern = "%d %B %Y";
+			if ($self->getLang() =~ m/EN/)
+			{
+			    $myPattern = "%b. %d %Y";
+			}
+			my $dt1 = new DateTime::Format::Strptime(
+			    pattern     => $myPattern,
+			    locale      => $self->getLang(),
+			    on_error    => 'undef');
+			my $dt2 = $dt1->parse_datetime($myDate);
+			my $dt3 = new DateTime::Format::Strptime(
+			    pattern     => "%d/%m/%Y",
+			    locale      => "EN",
+			    on_error    => 'croak');
+			$self->{curInfo}->{publication} = $dt3->format_datetime($dt2);
+		    };
+		    $self->{curInfo}->{publication} = $myDate if (! $self->{curInfo}->{publication});
+			
+		};
+                return ;
+	    }
+
+	    # Capture of language
+	    elsif (($self->{isLanguage} == 0) && index($origtext,$self->getTranslation(2)) > -1)
+	    {
+                $self->{isLanguage} = 1 ;
+                return ;
+	    }
+	    elsif (($self->{isLanguage} == 1) && ($origtext ne ''))
+	    {
+                $self->{curInfo}->{language} = $origtext;
+                $self->{isLanguage} = 0 ;
+                return ;
+	    }
+
+	    # Capture of ISBN
+	    elsif (($self->{isISBN} == 0) && index($origtext,$self->getTranslation(3)) > -1)
+	    {
+                $self->{isISBN} =1 ;
+                return ;
+	    }
+	    elsif (($self->{isISBN} == 1) && ($origtext ne ''))
+	    {
+		$origtext =~ s|-||gi;
+                $self->{curInfo}->{isbn} = $origtext;
+		$self->{isISBN} = 0 ;
+                return ;
+	    }
+
+	    # Capture of series
+	    elsif (($self->{isSerie} == 0) && index($origtext,$self->getTranslation(5)) > -1)
+	    {
+                $self->{isSerie} =1 ;
+                return ;
+	    }
+	    elsif (($self->{isSerie} == 1) && ($origtext ne ''))
+	    {
+                $self->{curInfo}->{serie} = $origtext;
+		$self->{isSerie} = 0 ;
+                return ;
+	    }
+
+	    # Capture of book dimensions
+	    elsif (($self->{isSize} == 0) && index($origtext,$self->getTranslation(4)) > -1)
+	    {
+                $self->{isSize} = 1 ;
+                return ;
+	    }
+	    elsif (($self->{isSize} == 1) && ($origtext ne ''))
+	    {
+                $self->{curInfo}->{format} = $origtext;
+                $self->{isSize} = 0 ;
+                return ;
+	    }
+
+
+	    # Detection of themes
+	    elsif (($origtext eq '>') && ($self->{isTheme} == 1))
+	    {
+                $self->{isTheme} = 2 ;
+                return ;
+	    }
+
+	    # Capture of themes
+	    elsif (($self->{isTheme} == 2) && ($origtext ne ''))
+            {
+                if ($self->{curInfo}->{genre} eq '')
+                {
+                   $self->{curInfo}->{genre} = $origtext;
+                }
+		else
+		{
+		   $self->{curInfo}->{genre} .= ", " . $origtext;
+		}
+		$self->{isTheme} = 1 ;
+		return;
+            }
+
+	    # Capture of authors
+	    elsif (($self->{isAuthor} == 1) && ($origtext ne '') && ($origtext =~ /^(?:(?!Ajax).)*$/))
+            {
+		# Lower case for author names, except for first letters
+		$origtext =~ s/([[:alpha:]]+)/ucfirst(lc $1)/egi;
+		$self->{author} = $origtext;
+		$self->{isAuthor} = 2;
+	    }
+
+	    elsif ($self->{isAuthor} == 3 && $origtext ne '')
+	    {
+		if ($origtext =~ m/Traduction/i) {
+		    if ($self->{curInfo}->{translator} eq '')
+		    {
+			$self->{curInfo}->{translator} = $self->{author};
+		    }
+		    else
+		    {
+			$self->{curInfo}->{translator} .= ", " . $self->{author};
+		    }
+		}
+		else
+		{
+		    # affichage du rôle
+		    if (! ($origtext =~ m/Auteur/i ))
+		    {
+			$self->{author} .= " ".$origtext;
+			$self->{author} =~ s/, *$//;
+		    }
+		    if ($self->{curInfo}->{authors} eq '')
+		    {
+			$self->{curInfo}->{authors} = $self->{author};
+		    }
+		    else
+		    {
+			$self->{curInfo}->{authors} .= ", " . $self->{author};
+		    }
+		}
+		$self->{isAuthor} = 0 ;
+		return;
+            }
+
+	    # Capture of description
+	    elsif (($self->{isDescription} == 2) && ($origtext ne ''))
+	    {
+                if ($self->{curInfo}->{description} eq '')
+                {
+                   $self->{curInfo}->{description} = $origtext;
+                }
+		else
+		{
+		   $self->{curInfo}->{description} .= " ".$origtext;
+		}
+                return ;
+	    }
+        }
+    }
+
+
+ 
     sub new
     {
         my $proto = shift;
@@ -220,29 +460,31 @@ use GCPlugins::GCbooks::GCbooksCommon;
             title => 1,
             authors => 1,
             publication => 1,
-            format => 1,
-            edition => 1,
+            format => 0,
+            edition => 0,
         };
+
+        $self->{isComment} = 0;
+	$self->{isUrl} = 0;
+	$self->{isTitle} = 0;
+	$self->{isPublication} = 0;
+	$self->{isAuthor} = 0;
+        $self->{isPage} = 0;
+        $self->{isEditor} = 0;
+        $self->{isISBN} = 0;
+        $self->{isSerie} = 0;
+        $self->{isDescription} = 0;
+	$self->{isLanguage} = 0 ;
+	$self->{isTheme} = 0 ;
+	$self->{isPublication} = 0 ;
+
 
         return $self;
     }
     
     sub getItemUrl
     {
-        my ($self, $url) = @_;
-        if (!$url)
-        {
-            # If we're not passed a url, return a hint so that gcstar knows what type
-            # of addresses this plugin handles
-            $url = "http://".$self->baseWWWamazonUrl();
-        }
-        elsif ($url !~ m/sowacs.appspot.com/)
-        {        
-            # Convert amazon url to aws url
-            $url =~ /\/dp\/(\w*)[\/|%3F]/;
-            my $asinid = $1;
-            $url = $self->baseAWSUrl."&Operation=ItemLookup&ResponseGroup=Large,EditorialReview&ItemId=".$asinid;
-        }
+	my ($self, $url) = @_;	
         return $url;
     }
 
@@ -250,50 +492,58 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $html) = @_;
 
+        # minimum initialization
+        $self->{isUrl} = 0;
+        $self->{isTitle} = 0;
+        $self->{isPublication} = 0;
+        $self->{isAuthor} = 0;
+
+	if ($self->{parsingList})
+        {
+	    # Analysis of results must be disabled during comments
+            $html =~ s|<!--|<varkcomment>|gi;
+            $html =~ s|-->|</varkcomment>|gi;
+	    # Remove other commercial offers
+	    $html =~ s|END SPONSORED LINKS SCRIPT.*||s;
+	    # End of authors listing detection 
+	    $html =~ s|</span></div></div><div class="a-row"><div class="a-column a-span7"><div class="a-row a-spacing-none">|<varkendauthors>|gi;
+	    $html =~ s|<h3 class="a-size-small a-color-null s-inline  a-text-normal">|<varkendauthors>|gi;
+	    $html =~ s|<div class="a-row a-spacing-mini">|<varkendauthors>|gi;
+        }
+        else
+        {
+	    # Beginning of book data : pages, editor, publication date, ISBN, dimensions
+	    $html =~ s|<td class="bucket">|<varkdata>|gi;
+	    # Beginning and end of book description
+	    $html =~ s|<script id="bookDesc_override_CSS" type="text/undefined">|<varkdescription>|;
+	    #$html =~ s|<div id="bookDesc_outer_postBodyPS" style="overflow: hidden; z-index: 1; height: 0px; display: block;">|</varkdescription>|;
+	    # Beginning of book title
+	    # $html =~ s|<div id="booksTitle" class="feature" data-feature-name="booksTitle">|<varktitle>|gi;
+	    # Beginning of book themes
+	    $html =~ s|<ul class="zg_hrsr">|<varkgenre>|gi;
+            # Beginning of image 
+            # $html =~ s|class="a-dynamic-image.*frontImage".*data-a-dynamic-image="\{&quot;|><varkimage adress="|;
+
+	    $html =~ s|<BR[ /]*>|\n|gi;
+	    $html =~ s|<I>||gi;
+	    $html =~ s|</I>||gi;
+            $html =~ s|\x{8C}|OE|gi;
+            $html =~ s|\x{9C}|oe|gi;
+            $html =~ s|&#146;|'|gi;
+	}
         return $html;
-    }
-    
-    sub decodeEntitiesWanted
-    {
-        return 0;
     }
 
     sub getSearchUrl
     {
-		my ($self, $word) = @_;		
-
-        my $key = 
-            ($self->{searchField} eq 'authors') ? 'Author' :
-            ($self->{searchField} eq 'title')   ? 'Title' :
-            ($self->{searchField} eq 'isbn')    ? 'Keywords' :
-                                                  '';
-       $word =~ s/\D//g
-            if $key eq 'Keywords';
-		return $self->baseAWSUrl."&Operation=ItemSearch&$key=$word&SearchIndex=Books&ResponseGroup=Medium";
-    }
-    
-    sub baseAWSUrl
-    {	
-        my $self = shift;
-		return "http://sowacs.appspot.com/AWS/%5Bamazon\@gcstar.org%5D".$self->baseAmazonUrl()."/onca/xml?Service=AWSECommerceService&AWSAccessKeyId=AKIAJJ5TJWI62A5OOTQQ&AssociateTag=AKIAJJ5TJWI62A5OOTQQ";
-    }
-    
-    sub baseAmazonUrl
-    {
-		return "ecs.amazonaws.com";    
+		my ($self, $word) = @_;
+		return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?url=search-alias=stripbooks&field-keywords=' . "$word";
     }
     
     sub baseWWWamazonUrl
     {   
 		return "www.amazon.com";    
     }    
-    
-    sub changeUrl
-    {
-        my ($self, $url) = @_;
-        # Make sure the url is for the api, not the main movie page
-        return $self->getItemUrl($url);
-    }
 
     sub getName
     {
@@ -302,7 +552,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     
     sub getAuthor
     {
-        return 'Zombiepig';
+        return 'Varkolak';
     }
     
     sub getLang
@@ -313,33 +563,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getCharset
     {
         my $self = shift;
-    
-        return "UTF-8";
-    }
-    
-    sub getSearchCharset
-    {
-        my $self = shift;
-        
-        # Need urls to be double character encoded
-        return "utf8";
-    }
-
-    sub convertCharset
-    {
-        my ($self, $value) = @_;
-        return $value;
-    }
-
-    sub getNotConverted
-    {
-        my $self = shift;
-        return [];
-    }
-
-    sub isPreferred
-    {
-        return 1;
+        return "ISO-8859-15";
     }
     
     sub getSearchFieldsArray
@@ -347,6 +571,40 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return ['title', 'authors', 'isbn'];
     }
 
-}
+    # Used to get the local translation of editor, language, ISBN, product dimension, series 
+    sub getTranslation
+    {
+         my $param = $_[1];
 
+	 if ($param == 1)
+	 {
+		return 'Publisher:';
+	 }
+	 elsif ($param == 2)
+	 {
+		return 'Language:';
+	 }
+	 elsif ($param == 3)
+	 {
+		return 'ISBN';
+	 }
+	 elsif ($param == 4)
+	 {
+		return 'Product Dimensions:';
+	 }
+	 elsif ($param == 5)
+	 {
+		return 'Series:';
+	 }
+	 elsif ($param == 6)
+	 {
+		return 'pages';
+	 }
+    }
+
+    sub getEanField
+    {
+        return 'isbn';
+    }
+}
 1;

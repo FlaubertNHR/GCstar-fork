@@ -321,7 +321,7 @@ $hasAboutDialog = 0 if $@;
         if (-f localName($file))
         {
             $self->{image} = Gtk2::Image->new;
-            $self->{originalPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file(localName($file));            
+            $self->{originalPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file(localName($file));
             $self->{image}->set_from_pixbuf($self->{originalPixbuf});
             $self->{image}->set_size_request(0,0);
             $self->{scrollArea} = new Gtk2::ScrolledWindow;
@@ -1163,7 +1163,7 @@ $hasAboutDialog = 0 if $@;
     {
         my ($self, $file) = @_;
         
-        #$file = GCUtils::pathToUnix($file);
+        $file = GCUtils::pathToUnix($file);
         if ($self->{autoAppend})
         {
             my $tmpFilter = $self->{dialog}->get_filter;
@@ -1257,7 +1257,7 @@ $hasAboutDialog = 0 if $@;
                         $extension = lc($extension);
                         my $filterExt = $filterPattern->[1];
                         $filterExt =~ s/^[^\.]*//;
-                        return ($extension eq $filterExt);
+                        return ($extension =~ /$filterExt/);
                     });
                 }
                 push @{$self->{filters}}, $filter;

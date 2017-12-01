@@ -73,7 +73,7 @@ name="GCbooks">
 		<field value="publication" group="Main" init="" label="Publication" type="date" imported="true" />
 		<field value="language" group="Main" init="" label="Language" type="history text" imported="true" />
 		<field value="serie" group="Main" init="" label="Serie" type="history text" imported="true" />
-		<field value="rank" group="Main" init="1" label="Rank" type="number" min="0" max="999" imported="true" />
+		<field value="rank" group="Main" init="1" label="Rank" type="number" min="0" max="99999" imported="true" />
 		<field value="edition" group="Details" init="" label="Edition" type="short text" imported="true" />
 		<field value="format" group="Details" init="" label="Format" type="history text" imported="true" />
 		<field value="genre" group="Main" history="true" init="" label="Genre" type="single list" imported="true" />
@@ -87,7 +87,7 @@ name="GCbooks">
 		<field value="location" group="Details" init="" label="PanelLocation" type="history text" />
 		<field value="comments" group="Details" init="" label="Comments" type="long text" />
 		<field value="translator" group="Details" init="" label="Translator" type="short text" imported="true" />
-		<field value="artist" group="Details" init="" label="Artist" type="short text" />
+		<field value="artist" group="Details" init="" label="Artist" type="short text" imported="true" />
 		<field value="digitalfile" group="Details" init="" label="DigitalFile" type="file" format="ebook" />
 	</fields>
 

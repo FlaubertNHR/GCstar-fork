@@ -77,6 +77,8 @@ use Gtk2;
     use Storable qw(store_fd fd_retrieve);
     use File::Temp qw(tempdir);
     use Encode;
+    
+    use GCUtils 'localName';
 
     sub showMe
     {
@@ -240,7 +242,7 @@ use Gtk2;
 
         foreach (values %{$self->{model}->getAllPlugins})
         {
-            ($baseUrl = $_->getItemUrl) =~ s/http:\/\/(w{3})?//;
+            ($baseUrl = $_->getItemUrl) =~ s/https?:\/\/(w{3})?//;
             $plugin = $_;
 
             last if ((($baseUrl) && ($url =~ m/$baseUrl/))
@@ -393,6 +395,9 @@ use Gtk2;
             $plugin = $self->{plugin};
         }
 
+	# index of next plugin to try
+	my $idxPlugin = -1;
+	
         # Loop through search/select routine for plugin's desired number of passes
         for (my $pass = 1; $pass <= $plugin->getNumberPasses; $pass++)
         {
@@ -421,6 +426,7 @@ use Gtk2;
                 $plugin->{urlField} = $self->{model}->{commonFields}->{url};
                 $plugin->{bigPics} = $self->{options}->bigPics;
                 $plugin->{searchField} = $searchField;
+                $plugin->{nextUrl} = "" if ($pass == 1);
             
                 $self->setWaitCursor($self->{lang}->{StatusSearch}.' ('.$plugin->getName.')');
                 # Perform the load
@@ -538,7 +544,10 @@ use Gtk2;
                     $pluginType = 'ask';
                 }
                 # Call the same method again with new plugin
-                $self->searchItem($query, $pluginType, $idx, $searchField, $queries);
+                # TODO: Kerenoc : check if necessary
+                $idxPlugin = $idx;
+                last;
+                #$self->searchItem($query, $pluginType, $idx, $searchField, $queries);
             }
             # Just one item, directly fetch its information
             elsif ($itemNumber == 1)
@@ -617,10 +626,19 @@ use Gtk2;
                 # If the user pressed Next button, call the same method again with next plugin
                 elsif ($next)
                 {
-                    $self->searchItem($query, $pluginType, $currentPlugin + 1, $searchField, $queries);
+		    $idxPlugin = $currentPlugin + 1;
+		    # break the loop for multipass plugin
+		    last;
+
                 }
             }
         }
+	if ($idxPlugin != -1)
+	{
+	    # trying another site
+	    $self->searchItem($query, $pluginType, $idxPlugin, $searchField, $queries);
+	}
+	
     }
 
     sub searchItemInfoWithPluginList
@@ -700,6 +718,7 @@ use Gtk2;
                 $plugin->{urlField} = $self->{model}->{commonFields}->{url};
                 $plugin->{bigPics} = $self->{options}->bigPics;
                 $plugin->{searchField} = $searchField;
+                $plugin->{nextUrl} = "" if ($pass == 1);
             
                 $self->setWaitCursor($self->{lang}->{StatusSearch}.' ('.$plugin->getName.')');
                 # Perform the load
@@ -1116,6 +1135,7 @@ use Gtk2;
             $imagePrefix = $self->{imagePrefix};
         }
 
+
         if ( ! -e localName($imagesDir))
         {
             mkdir(localName($imagesDir));
@@ -1417,6 +1437,7 @@ use Gtk2;
     sub openFile
     {
         my ($self, $filename) = @_;
+        $filename = localName($filename);
         return if !$self->checkAndSave;
         my ($success, $error) = (1, undef);
         $self->initProgress($self->{lang}->{StatusLoad});
@@ -1574,14 +1595,14 @@ use Gtk2;
         my $self = shift;
         my $fileDialog = new GCFileChooserDialog($self->{lang}->{SaveList}, $self, 'save', 1, 1);
         $fileDialog->set_pattern_filter([$self->{lang}->{FileGCstarFiles}, '*.gcs']);
-        $fileDialog->set_filename($self->{options}->file);
+        $fileDialog->set_filename(localName($self->{options}->file));
         my $response;
         while (1)
         {
             $response = $fileDialog->run;
             if ($response eq 'ok')
             {
-                my $filename = $fileDialog->get_filename;
+                my $filename = localName($fileDialog->get_filename);
                 my $previousFile = $self->{options}->file;
                 my $prevImages = $self->getImagesDir;
                 $self->setFile($filename);
@@ -2221,7 +2242,6 @@ use Gtk2;
         $self->savePreferences;
 
         $self->getDialog('Options')->show($tabToShow);
-
         my $newImages = $self->getImagesDir;
         if ($prevImages ne $newImages)
         {
@@ -3643,7 +3663,7 @@ use Gtk2;
                     $self->openFile($fileName);
                 }
                 elsif (($numbers == 1)
-                 && ($files[0] =~ /^http:\/\//))
+                 && ($files[0] =~ /^https?:\/\//))
                 {
                     # One url has been dropped, parse it for item data
                     $self->loadUrl($files[0]);
@@ -3692,7 +3712,7 @@ use Gtk2;
                     $self->setNbItems;
                 }
             }
-            elsif ((my $url = $data->data) =~ m/^http:\/\//)
+            elsif ((my $url = $data->data) =~ m/^https?:\/\//)
             {
                 $self->loadUrl($url);
             }
@@ -3985,8 +4005,10 @@ use Gtk2;
         $self->{items}->setOptions($self->{options});
         return if !$self->{options}->file;
         
+        #my $newFilename = localName($self->{options}->file);
+        #$self->{options}->{file} = $newFilename;
         #if ($self->{items}->setOptions($self->{options}, $splash))
-        my ($success, $error) = $self->{items}->load($self->{options}->file, $splash, 0);
+        my ($success, $error) = $self->{items}->load(localName($self->{options}->file), $splash, 0);
         if ($success)
         {
             $self->checkDefaultImage;

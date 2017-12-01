@@ -32,9 +32,9 @@ use GCBackend::GCBackendXmlCommon;
 
     use File::Temp qw/ tempfile /;
     use File::Copy;
-    
+
     use GCUtils 'localName';
-    
+
     use base 'GCBackend::GCBeXmlBase';
     
     my $globalInstance;

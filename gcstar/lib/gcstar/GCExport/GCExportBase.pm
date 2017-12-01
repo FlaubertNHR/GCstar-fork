@@ -32,9 +32,9 @@ use GCExportImport;
 
     use File::Basename;
     use File::Copy;
-    
+
     use GCUtils qw(glob localName);
-    
+
     #Methods to be overriden in specific classes
     
     sub new
@@ -154,7 +154,7 @@ use GCExportImport;
             $dest =~ s/\.[^.]*$/\.jpg/;
             $format = 'jpeg';
         }
-        $pixbuf->save(localName($dest), $format);       
+        $pixbuf->save(localName($dest), $format);
     }
     
     sub duplicatePicture

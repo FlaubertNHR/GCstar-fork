@@ -37,20 +37,17 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     sub getSearchUrl
     {
         my ( $self, $word ) = @_;
-        if ($self->{searchField} eq 'series')
+
+        my $token="" ;
+
+        if ($self->{searchField} eq 'writer')
+        {
+            return "https://www.bedetheque.com/search/tout?RechTexte=$word&RechWhere=7";
+         }
+        else # ($self->{searchField} eq 'series')
         {
             return "http://www.bedetheque.com/search/albums?RechSerie=$word";
-        }
-        elsif ($self->{searchField} eq 'writer')
-        {
-            return "http://www.bedetheque.com/search/albums?RechAuteur=$word";
-        }
-        else
-        {
-            return '';
-        }
-
-        #return "http://www.bedetheque.com/index.php?R=1&RechTexte=$word";
+        }                
     }
 
     sub getSearchFieldsArray
@@ -64,8 +61,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my @array = split( /#/, $url );
         $self->{site_internal_id} = $array[1];
 
-        # print "getItemUrl $url\n\n";
-        return $url if $url =~ /^http:/;
+        return $url if $url =~ /^https?:/;
         return "http://www.bedetheque.com/" . $url;
     }
 
@@ -81,7 +77,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
     sub getAuthor
     {
-        return 'Mckmonster';
+        return 'Mckmonster - Jpa31 - Kerenoc';
     }
 
     sub getLang
@@ -103,6 +99,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless( $self, $class );
+        
+        $ua->default_header('Referer' => 'http://www.bedetheque.com');
+        $self->{ua} = $ua;
+
 
         $self->{hasField} = {
             series => 1,
@@ -144,8 +144,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         }
         else
         {
-            # print $html ;
-            $html =~ m/(<div class="single-title-wrap serie-wrap">.+)/;
+            #$html =~ m/(<div class="single-title-wrap serie-wrap">.+)/;
+            $html =~ m/(<div class="bandeau-principal">.+)/;
             $html = $1;
             $self->{isResultsTable} = 0;
             $self->{parsingEnded}   = 0;
@@ -183,8 +183,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         {
             if ( !defined ($self->{alternative}) || (!$self->{alternative}) )
             {
-                if ( ( $tagname eq "a" ) && ( $attr->{href} =~ m/album-/ ) )
-                {
+                if ( ( $tagname eq "a" ) && ( $attr->{href} =~ m/www.bedetheque.com\/BD-/ ) ) {
                     $self->{isCollection} = 1;
                     $self->{itemIdx}++;
 
@@ -201,7 +200,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 elsif ( ($self->{inTable}) && ( $tagname eq "li" ) ) {
                     $self->{isVolume} = 1;
                 }
-                elsif ( ($self->{inTable}) && ( $tagname eq "a" ) && ( $attr->{title} eq "tooltip" ) ) {
+                elsif ( ($self->{isVolume}) && ( $tagname eq "a" ) && ( $attr->{title} eq "tooltip" ) ) {
                     $self->{itemsList}[$self->{itemIdx}]->{image} = $attr->{rel};
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 }
@@ -222,7 +221,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     $self->{itemIdx}++;
                     $self->{isVolume} = 1;
                 }
-                elsif ( ($self->{inTable}) && ( $tagname eq "a" ) && ( $attr->{title} eq "tooltip" ) ) {
+                elsif ( ($self->{isVolume}) && ( $tagname eq "a" ) && ( $attr->{title} eq "tooltip" ) ) {
                     $self->{itemsList}[$self->{itemIdx}]->{image} = $attr->{rel};
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 }
@@ -254,10 +253,16 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             elsif ( ( $tagname eq "ul" ) && ( $attr->{class} eq "tabs-album" ) && ( ! $self->{doneSerie} ) ) {
                 $self->{isTabs} = 1;
             }
-            elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "name" )           && ( ! $self->{doneTitle} ) ) {
-                $self->{isTitle} = 1;
+            elsif ( ( $tagname eq "a" ) && ( $attr->{itemprop} eq "url" )               && ( ! $self->{doneTitle} ) ) {
+                # $self->{isTitle} = 1;
+                $self->{curInfo}->{title} = $attr->{title} ;
+                $self->{isTitle}   = 0 ;
+                $self->{doneTitle} = 1 ;
             }
-            elsif ( ( $tagname eq "span" ) && ( $attr->{class} eq "titre-rubrique" )    && ( ! $self->{doneSerie} ) && ( $self->{isTabs} ) ) {
+            elsif ( ( $tagname eq "a" )                                                 && ( ! $self->{doneSerie} ) ) {
+                $self->{perhapsseries} = $attr->{title} ;
+            }
+            elsif ( ( $tagname eq "div" ) && ( $attr->{class} eq "bandeau-menu" )       && ( ! $self->{doneSerie} ) && ( $self->{isTabs} ) ) {
                 $self->{isSerie} = 1;
             }
             elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "author" )         && ( ! $self->{doneWriter} ) ) {
@@ -281,6 +286,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "description" )    && ( ! $self->{doneSynopsis} ) ) {
                 $self->{isSynopsis} = 1;
             }
+            elsif ( ( $tagname eq "meta" ) && ( $attr->{itemprop} eq "alternativeheadline" ) && ( ! $self->{doneVolume} ) ) {
+                $self->{curInfo}->{volume} = $attr->{content};
+                $self->{curInfo}->{volume} =~ s/Tome(\s)*//gsi;
+                $self->{doneVolume} = 1 ;
+            }
             elsif ( ( $tagname eq "ul" ) && ( $attr->{class} eq "liste-albums" ) ) {
                 $self->{doneColourist} = 1; # To avoid getting mess with illustrator
             }
@@ -295,8 +305,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     sub text
     {
         my ( $self, $origtext ) = @_;
-
-        return if ( $origtext eq " " );
 
         return if ( $self->{parsingEnded} );
 
@@ -355,8 +363,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     "Scénario :"      => 'writer',
                     "Dessin :"        => 'illustrator',
                     "Couleurs :"      => 'colourist',
-                    "Dépot légal :" => 'publishdate',
-                    "Achevé impr. :" => 'printdate ',
+                    "Dépot légal :"   => 'publishdate',
+                    "Achevé impr. :"  => 'printdate ',
                     "Estimation :"    => 'cost',
                     "Editeur :"       => 'publisher',
                     "Collection : "   => 'collection',
@@ -376,14 +384,14 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     $self->{current_field} = "";
                 }
             }
-            elsif ( $self->{isTitle} ) {
-                $self->{curInfo}->{title} = $origtext;
-                $self->{isTitle}   = 0 ;
-                $self->{doneTitle} = 1 ;
-            }
-            elsif ( $self->{isSerie} ) {
-                $self->{curInfo}->{series} = $origtext;
+            elsif ( $origtext =~ /La\sS.rie/gsi )
+            {
+                $self->{curInfo}->{series} = $self->{perhapsseries} ;
                 $self->{curInfo}->{series} =~s/^\s+//;
+                $self->{curInfo}->{name} = $self->{curInfo}->{series}." ";
+                $self->{curInfo}->{name} .= sprintf("#%03d",$self->{curInfo}->{volume})." " if ($self->{curInfo}->{volume});
+                $self->{curInfo}->{name} .= $self->{curInfo}->{title};
+                
                 $self->{isSerie}   = 0 ;
                 $self->{doneSerie} = 1 ;
                 $self->{isTabs}    = 0 ;
@@ -417,11 +425,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{curInfo}->{numberboards} = $origtext;
                 $self->{isNumberboards}   = 0 ;
                 $self->{doneNumberboards} = 1 ;
-            }
-            elsif ( $self->{isVolume} ) {
-                $self->{curInfo}->{volume} = $origtext;
-                $self->{isVolume}   = 0 ;
-                $self->{doneVolume} = 1 ;
             }
             elsif ( ( $self->{isLabel} ) && ( $origtext =~ m/Dépot légal/ ) && ( ! $self->{donePublishdate} ) ) {
                 $self->{isPublishdate} = 1 ;
@@ -479,6 +482,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             } else {
                 if ( ( $self->{inTable} ) && ( $tagname eq "span" ) ) {
                     $self->{isTitle} = 0;
+                    $self->{isNumber} = 0;
+                    $self->{isSerie} = 0;
                 } elsif ( ( $self->{inTable} ) && ( $tagname eq "li" ) ) {
                     $self->{isVolume} = 0;
                 }

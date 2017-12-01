@@ -32,7 +32,7 @@ use GCImport::GCImportBase;
 
     use base qw(GCImport::GCImportBaseClass);
     use Encode;
-    
+
     use GCUtils 'localName';
 
     sub new

@@ -166,7 +166,7 @@ use GCImport::GCImportBase;
         my $code = $self->run;
         $self->hide;
         return $self->{ean}->getValue if $code eq 'ok';
-        $self->{socket}->close;
+        $self->{socket}->close if $self->{socket};
         return undef;
     }
 }
@@ -373,6 +373,7 @@ use GCImport::GCImportBase;
                     $info->{$field} = $defaultInfo->{$field};
                 }
             }
+            $info->{ean} = $search if (! $info->{ean});
             $previous = $info->{$titleField};
             push @result, $info;
             $self->{options}->{parent}->restoreCursor;            

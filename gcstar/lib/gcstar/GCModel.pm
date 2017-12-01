@@ -36,8 +36,10 @@ our $linkNameSeparator = '##';
 
 {
     package GCModelLoader;
-
     use XML::Simple;
+    
+    use GCUtils qw(glob localName);
+
     
     use GCUtils qw(glob localName);
         

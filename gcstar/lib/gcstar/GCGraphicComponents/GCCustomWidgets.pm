@@ -41,7 +41,7 @@ use strict;
                         return_type => undef, # void return
                         param_types => [], # instance and data are automatic
             },
-            button_press_event => \&on_click,
+            #button_press_event => \&on_click, duplicate of on_release
             button_release_event => \&on_release,
             motion_notify_event => \&on_move,
             leave_notify_event => \&on_leave,
@@ -296,24 +296,6 @@ use strict;
         }
     }
 
-    sub on_click
-    {
-        # Called when mouse button pressed down, set rating
-        my ($self, $event) = @_;
-
-        my $starsSelected = $self->coordToNumberStars($event->x);
-
-        if ($starsSelected ne $self->{rating})
-        {
-            $self->{rating} = $starsSelected;
-            $self->{starsGlowing} = $starsSelected;
-            $self->draw_stars($self->{rating}, $self->{starsGlowing});
-            $self->signal_emit ("changed");
-        }
-
-        $self->grab_focus;
-    }
-
     sub on_release
     {
         # Called when mouse button released, set rating
@@ -321,6 +303,8 @@ use strict;
 
         my $starsSelected = $self->coordToNumberStars($event->x);
 
+        # alternate the 1st star between on and off
+        $starsSelected = 0 if ($starsSelected eq 1 && $self->{rating} eq 1);
         if ($starsSelected ne $self->{rating})
         {
             $self->{rating} = $starsSelected;

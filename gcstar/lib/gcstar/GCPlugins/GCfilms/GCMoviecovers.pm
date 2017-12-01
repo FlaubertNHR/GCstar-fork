@@ -63,9 +63,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     if ($alt =~ /^Recto/)
                     {
-                        $src =~ s/http\:\/\/www\.moviecovers\.com\/DATA\/thumbs\/films\-[A-Za-z0-9-]+\/(.*)/$1/;
+                        #$src =~ s/http\:\/\/www\.moviecovers\.com\/DATA\/thumbs\/films\-[A-Za-z0-9-]+\/(.*)/$1/;
+                        $src =~ s/http\:\/\/moviecovers\.com\/DATA\/thumbs\/films\-[A-Za-z0-9-]+\/(.*)/$1/;
                         $self->{curInfo}->{image} =
-                          "http://data.moviecovers.com/DATA/zipcache/" . $src;
+                          "http://moviecovers.com/getjpg.html/" . $src;
+						  #"http://moviecovers.com/DATA/zipcache/" . $src;
+                          #"http://data.moviecovers.com/DATA/zipcache/" . $src;
                     }
                 }
             }
@@ -159,9 +162,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
                     $self->{actorsCounter}++;
                 }
-                elsif ($self->{insideSynopsis})
+                elsif (($self->{insideSynopsis}) && ($self->{inside}->{p}))
                 {
                     ($self->{curInfo}->{synopsis} .= $origtext) =~ s/^\s*//;
+		    $self->{insideSynopsis} = 0;
                 }
             }
             if ($self->{inside}->{th})
@@ -172,7 +176,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideTime}     = 1 if $origtext =~ m/Durée/;
                 $self->{insideNat}      = 1 if $origtext =~ m/Nationalité/;
                 $self->{insideDate}     = 1 if $origtext =~ m/Année/;
-#		$self->{insideSynopsis} = 1 if $origtext =~ m/Résumé/;
+		$self->{insideSynopsis} = 1 if $origtext =~ m/Résumé/;
                 $self->{insideOriginal} = 1 if $origtext =~ m/Titre original/;
             }
 
