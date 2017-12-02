@@ -72,8 +72,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            if (   ($tagname eq 'span')
-                && ($attr->{style} eq 'color:#990000; font-size:16; font-weight: bold;'))
+            if ($tagname eq 'h1' && $attr->{id} eq 'main-title')
             {
                 $self->{isTitle} = 1;
             }
@@ -103,6 +102,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{isRating} = 1;
                 }
             }
+            elsif ($tagname eq 'dl' && $attr->{class} eq "movie-info")
+            {
+                $self->{isMovie} = 1;
+            }
         }
     }
 
@@ -111,6 +114,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
+        
+        $self->{isTitle}  = 0 if ($self->{isTitle}  && $tagname eq 'h1');
+        $self->{isMovie}  = 0 if ($self->{isMovie}  && $tagname eq 'dl');
+        $self->{isGenre}  = 0 if ($self->{isGenre}  && $tagname eq 'dd');
+        $self->{isActors} = 0 if ($self->{isActors} && $tagname eq 'dd');
     }
 
     sub text
@@ -162,8 +170,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         else
         {
             $origtext =~ s/^\s*//;
+            $origtext =~ s/\s*$//;
 
-            return if !$origtext;
+            return if (!$origtext || $origtext =~ m/^[\.\|]$/);
             if ($self->{isTitle})
             {
                 $self->{curInfo}->{title} = $origtext;
@@ -181,6 +190,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isTime})
             {
+                $origtext =~ s/ min.*//;
                 $self->{curInfo}->{time} = $origtext;
                 $self->{isTime} = 0;
             }
@@ -199,9 +209,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isGenre})
             {
-                $self->{curInfo}->{genre} = $origtext;
-                $self->{curInfo}->{genre} =~ s/\s*\/\s*/,/g;
-                $self->{isGenre} = 0;
+                $origtext = ','.$origtext if ($self->{curInfo}->{genre} ne '');
+                $self->{curInfo}->{genre} .= $origtext;
             }
             elsif ($self->{isSynopsis})
             {
@@ -214,44 +223,42 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{ratingpress} = int($origtext + 0.5);
                 $self->{isRating} = 0;
             }
-
-            if ($self->{inside}->{b})
+            elsif ($self->{isMovie})
             {
-                if ($origtext eq 'TÍTULO ORIGINAL')
+                if ($origtext =~ m/tulo original/i)
                 {
                     $self->{isOrig} = 1;
                 }
-                elsif ($origtext eq 'AÑO')
+                elsif ($origtext =~ m/^año$/i)
                 {
                     $self->{isDate} = 1;
                 }
-                elsif ($origtext eq 'DURACIÓN')
+                elsif ($origtext =~ m/^durac/i)
                 {
                     $self->{isTime} = 1;
                 }
-                elsif ($origtext eq 'DIRECTOR')
+                elsif ($origtext =~ m/^direc/i)
                 {
                     $self->{isDirector} = 1;
                 }
-                elsif ($origtext eq 'REPARTO')
+                elsif ($origtext =~ m/^reparto/i)
                 {
                     $self->{isActors} = 1;
                 }
-                elsif ($origtext eq 'PRODUCTORA')
+                elsif ($origtext =~ m/productora/i)
                 {
                     $self->{curInfo}->{actors} =~ s/, $//;
                     $self->{isActors} = 0;
                 }
-                elsif ($origtext eq 'GÉNERO')
+                elsif ($origtext =~ m/g.*nero/i)
                 {
                     $self->{isGenre} = 1;
                 }
-                elsif ($origtext eq 'SINOPSIS')
+                elsif ($origtext =~ m/sinopsis/i)
                 {
                     $self->{isSynopsis} = 1;
                 }
             }
-
         }
     }
 
@@ -269,11 +276,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             actors   => 1,
         };
 
-        $self->{isInfo}  = 0;
-        $self->{isMovie} = 0;
-        $self->{curName} = undef;
-        $self->{curUrl}  = undef;
-
         return $self;
     }
 
@@ -282,6 +284,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $html) = @_;
 
         $self->{parsingEnded} = 0;
+
+        $self->{isInfo}  = 0;
+        $self->{isMovie} = 0;
+        $self->{curName} = undef;
+        $self->{curUrl}  = undef;
+        $self->{curInfo}->{genre}  = '';
+        $self->{curInfo}->{actors} = '';
 
         return $html;
     }
