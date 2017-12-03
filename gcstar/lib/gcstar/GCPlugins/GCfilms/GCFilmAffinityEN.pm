@@ -27,240 +27,13 @@ use strict;
 use utf8;
 
 use GCPlugins::GCfilms::GCfilmsCommon;
+use GCPlugins::GCfilms::GCFilmAffinityCommon;
 
 {
 
     package GCPlugins::GCfilms::GCPluginFilmAffinityEN;
 
-    use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
-
-    sub start
-    {
-        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-
-        $self->{inside}->{$tagname}++;
-
-        if ($self->{parsingList})
-        {
-            if ($self->{parsingEnded})
-            {
-                if (   ($tagname eq 'a')
-                    && ($attr->{href} =~ /\/en\/.*\.php\?movie_id=([0-9]*)/))
-                {
-                    $self->{hasUrl} = 'film' . $1 . '.html';
-                }
-            }
-            elsif (!$self->{isMovie}
-                && ($tagname eq 'a')
-                && ($attr->{href} =~ /^\/en\/(film.*)$/))
-            {
-                my $url = $1;
-                $self->{isMovie} = 1;
-                $self->{itemIdx}++;
-                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
-            }
-            elsif (($tagname eq 'span')
-                && ($attr->{style} eq 'font-size: 10px; color:#666666'))
-            {
-                $self->{isDirector} = 1;
-            }
-            elsif (($tagname eq 'div')
-                && ($attr->{style} eq 'font-size: 10px'))
-            {
-                $self->{isActors} = 1;
-            }
-        }
-        else
-        {
-            if ($tagname eq 'h1' && $attr->{id} eq 'main-title')
-            {
-                $self->{isTitle} = 1;
-            }
-            elsif ($tagname eq 'img')
-            {
-                if ($attr->{src} =~ /^\/imgs\/countries/)
-                {
-                    $self->{curInfo}->{country} = $attr->{title};
-                }
-                elsif ($attr->{src} =~ /pics.*filmaffinity\.com\/.*-full\.jpg/)
-                {
-                    $self->{curInfo}->{image} = $attr->{src}
-                      if not exists $self->{curInfo}->{image};
-                }
-            }
-            elsif ($tagname eq 'a')
-            {
-                if ($attr->{href} =~ /pics.*filmaffinity\.com\/.*-large\.jpg/)
-                {
-                    $self->{curInfo}->{image} = $attr->{href};
-                }
-            }
-            elsif ($tagname eq 'td')
-            {
-                if ($attr->{style} =~ /font-size:22px; font-weight: bold;/)
-                {
-                    $self->{isRating} = 1;
-                }
-            }
-            elsif ($tagname eq 'dl' && $attr->{class} eq "movie-info")
-            {
-                $self->{isMovie} = 1;
-            }
-        }
-    }
-
-    sub end
-    {
-        my ($self, $tagname) = @_;
-
-        $self->{inside}->{$tagname}--;
-        
-        $self->{isTitle}  = 0 if ($self->{isTitle}  && $tagname eq 'h1');
-        $self->{isMovie}  = 0 if ($self->{isMovie}  && $tagname eq 'dl');
-        $self->{isGenre}  = 0 if ($self->{isGenre}  && $tagname eq 'dd');
-        $self->{isActors} = 0 if ($self->{isActors} && $tagname eq 'dd');
-    }
-
-    sub text
-    {
-        my ($self, $origtext) = @_;
-
-        if ($self->{parsingList})
-        {
-            if ($self->{parsingEnded})
-            {
-                if ($self->{hasUrl})
-                {
-                    $self->{itemsList}[0]->{url} = $self->{hasUrl};
-                    $self->{hasUrl} = 0;
-                }
-                return;
-            }
-            if ($self->{inside}->{title} && ($origtext !~ /^Search\s+for /))
-            {
-                $self->{parsingEnded} = 1;
-                $self->{hasUrl}       = 0;
-                $self->{itemIdx}      = 0;
-            }
-            elsif ($self->{isMovie})
-            {
-                return if $origtext !~ /\w/;
-                return if $origtext eq 'Add to lists';
-                $self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext;
-                $self->{isMovie}                                = 0;
-                $self->{isTitle}                                = 1;
-            }
-            elsif ($self->{isTitle})
-            {
-                (my $year = $origtext) =~ s/\s*\(([0-9]{4})\)\s*/$1/;
-                $self->{itemsList}[ $self->{itemIdx} ]->{date} = $year;
-                $self->{isTitle} = 0;
-            }
-            elsif ($self->{isDirector})
-            {
-                $self->{itemsList}[ $self->{itemIdx} ]->{director} = $origtext;
-                $self->{isDirector} = 0;
-            }
-            elsif ($self->{isActors})
-            {
-                $self->{itemsList}[ $self->{itemIdx} ]->{actors} = $origtext;
-                $self->{isActors} = 0;
-            }
-        }
-        else
-        {
-            $origtext =~ s/^\s*//;
-            $origtext =~ s/\s*$//;
-
-            return if (!$origtext || $origtext =~ m/^[\.\|]$/);
-            if ($self->{isTitle})
-            {
-                $self->{curInfo}->{title} = $origtext;
-                $self->{isTitle} = 0;
-            }
-            elsif ($self->{isOrig})
-            {
-                $self->{curInfo}->{original} = $origtext;
-                $self->{isOrig} = 0;
-            }
-            elsif ($self->{isDate})
-            {
-                $self->{curInfo}->{date} = $origtext;
-                $self->{isDate} = 0;
-            }
-            elsif ($self->{isTime})
-            {
-                $origtext =~ s/ min.*//;
-                $self->{curInfo}->{time} = $origtext;
-                $self->{isTime} = 0;
-            }
-            elsif ($self->{isDirector})
-            {
-                $self->{curInfo}->{director} = $origtext;
-                $self->{isDirector} = 0;
-            }
-            elsif ($self->{isActors})
-            {
-                if ($self->{inside}->{a} && $origtext)
-                {
-                    $origtext =~ s/\n//g;
-                    $self->{curInfo}->{actors} .= $origtext . ', ';
-                }
-            }
-            elsif ($self->{isGenre})
-            {
-                $origtext = ','.$origtext if ($self->{curInfo}->{genre} ne '');
-                $self->{curInfo}->{genre} .= $origtext;
-            }
-            elsif ($self->{isSynopsis})
-            {
-                $self->{curInfo}->{synopsis} = $origtext;
-                $self->{isSynopsis} = 0;
-            }
-            elsif ($self->{isRating})
-            {
-                $origtext =~ s/,/\./;	# replace comma
-                $self->{curInfo}->{ratingpress} = int($origtext + 0.5);
-                $self->{isRating} = 0;
-            }
-            elsif ($self->{isMovie})
-            {
-                if ($origtext =~ m/original title/i)
-                {
-                    $self->{isOrig} = 1;
-                }
-                elsif ($origtext =~ m/year/i)
-                {
-                    $self->{isDate} = 1;
-                }
-                elsif ($origtext =~ m/running/i)
-                {
-                    $self->{isTime} = 1;
-                }
-                elsif ($origtext =~ m/director/i)
-                {
-                    $self->{isDirector} = 1;
-                }
-                elsif ($origtext =~ m/cast/i)
-                {
-                    $self->{isActors} = 1;
-                }
-                elsif ($origtext =~ m/studio/i)
-                {
-                    $self->{curInfo}->{actors} =~ s/, $//;
-                    $self->{isActors} = 0;
-                }
-                elsif ($origtext =~ m/genre/i)
-                {
-                    $self->{isGenre} = 1;
-                }
-                elsif ($origtext =~ m/synopsis/i)
-                {
-                    $self->{isSynopsis} = 1;
-                }
-            }
-        }
-    }
+    use base qw(GCPlugins::GCfilms::GCPluginFilmAffinityCommon);
 
     sub new
     {
@@ -269,69 +42,24 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my $self  = $class->SUPER::new();
         bless($self, $class);
 
-        $self->{hasField} = {
-            title    => 1,
-            date     => 1,
-            director => 1,
-            actors   => 1,
-        };
-
+        $self->{urlRoot} = 'http://www.filmaffinity.com/en/';
+        $self->{lang} = 'en';
+        $self->{patternOriginal} = qr/original title/i;
+        $self->{patternDate} = qr/year/i;
+        $self->{patternTime} = qr/running/i;
+        $self->{patternDirector} = qr/director/i;
+        $self->{patternActors} = qr/cast/i;
+        $self->{patternGenre} = qr/genre/i;
+        $self->{patternSynopsis} = qr/synopsis/i;
+        $self->{patternSearch} = qr/^Search\s+for /;
+        $self->{patternLists} = qr/Add to lists/;
+                
         return $self;
-    }
-
-    sub preProcess
-    {
-        my ($self, $html) = @_;
-
-        $self->{parsingEnded} = 0;
-
-        $self->{isInfo}  = 0;
-        $self->{isMovie} = 0;
-        $self->{curName} = undef;
-        $self->{curUrl}  = undef;
-        $self->{curInfo}->{genre}  = '';
-        $self->{curInfo}->{actors} = '';
-
-        return $html;
-    }
-
-    sub getSearchUrl
-    {
-        my ($self, $word) = @_;
-
-        return "http://www.filmaffinity.com/en/search.php?"
-              ."stext=$word&stype=title";
-    }
-
-    sub getItemUrl
-    {
-        my ($self, $url) = @_;
-
-        return 'http://www.filmaffinity.com/en/' . $url;
-    }
-
-    sub changeUrl
-    {
-        my ($self, $url) = @_;
-
-        return $url;
     }
 
     sub getName
     {
         return "Film affinity (EN)";
-    }
-
-    sub getCharset
-    {
-        my $self = shift;
-
-        return "ISO-8859-1";
-    }
-
-    sub getAuthor
-    {
-        return 'Tian & PIN edited by FiXx';
     }
 
     sub getLang
