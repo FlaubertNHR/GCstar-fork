@@ -568,7 +568,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     
     sub getSearchFieldsArray
     {
-        # TODO: Kerenoc check if 'isbn' needs to be first to enable EAN/Scanner search
+        # TODO: Kerenoc: check if 'isbn' needs to be first to enable EAN/Scanner search
         return ['title', 'authors', 'isbn'];
     }
 
@@ -606,11 +606,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	 {
 		return 'pages';
 	 }
-    }
-
-    sub getEanField
-    {
-        return 'isbn';
     }
 }
 1;
