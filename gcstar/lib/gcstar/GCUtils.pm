@@ -498,10 +498,6 @@ sub getDisplayedImage
         {
             $displayedImage = $dir.'/'.$displayedImage;
         }
-        else
-        {
-            $displayedImage = $default unless (-e $displayedImage);
-        }
     }
     $displayedImage = $default if ! -f $displayedImage;
 
