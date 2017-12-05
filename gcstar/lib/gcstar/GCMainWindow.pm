@@ -542,10 +542,9 @@ use Gtk2;
                     $pluginType = 'ask';
                 }
                 # Call the same method again with new plugin
-		$idxPlugin = $idx;
-		# Break the loop for multipass plugin
-		last; 
-
+                $idxPlugin = $idx;
+                # Break the loop for multipass plugin
+                last;
             }
             # Just one item, directly fetch its information
             elsif ($itemNumber == 1)

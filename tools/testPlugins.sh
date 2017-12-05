@@ -33,7 +33,7 @@ test_site() {
   # root for test files
   T=Test_$1
 
-  rm -r ${T}_$3
+  rm -r ${T}_$3_*
   
   # test download from web site
   perl "$GCSTAR" -x --collection $C -w "$4" -o ${T}_$3.gcs --download "$5"
@@ -41,7 +41,7 @@ test_site() {
   
   wc  ${T}_$3.gcs
   
-  # test saving a gcs fiile
+  # test saving a gcs file
   perl "$GCSTAR" -x --collection $C \
        -o ${T}_$3_new.gcs ${T}_$3.gcs
   wc  ${T}_$3_new.gcs
@@ -59,10 +59,10 @@ test_site() {
 
   # test download and export
   perl "$GCSTAR" -x --collection $C -w "$4" -e HTML \
-       --exportprefs "template=>Shelf,title=>My Books,collection=>tmp.gcs" \
+       --exportprefs "template=>Shelf,title=>My Collection,collection=>tmp.gcs" \
        -o ${T}_$3_new.html --download "$5"
 
-  # test import
+  # test import from Tellico
   perl "$GCSTAR" -x --collection $C -i Tellico \
        -o ${T}_$3_Tellico.gcs ${T}_$3.tc
   wc ${T}_$3_Tellico.gcs
