@@ -544,10 +544,9 @@ use Gtk2;
                     $pluginType = 'ask';
                 }
                 # Call the same method again with new plugin
-                # TODO: Kerenoc : check if necessary
                 $idxPlugin = $idx;
+                # Break the loop for multipass plugin
                 last;
-                #$self->searchItem($query, $pluginType, $idx, $searchField, $queries);
             }
             # Just one item, directly fetch its information
             elsif ($itemNumber == 1)
@@ -626,10 +625,9 @@ use Gtk2;
                 # If the user pressed Next button, call the same method again with next plugin
                 elsif ($next)
                 {
-		    $idxPlugin = $currentPlugin + 1;
+                    $idxPlugin = $currentPlugin + 1;
 		    # break the loop for multipass plugin
-		    last;
-
+                    last;
                 }
             }
         }
