@@ -148,7 +148,11 @@ use GCExportImport;
         {
             $format = 'png';
         }
-        else
+        elsif ($suffix =~ /gif/i)
+        {
+            $format = 'gif';
+        }
+        else     
         {
             $dest =~ s/\.[^.]*$/\.jpg/;
             $format = 'jpeg';
