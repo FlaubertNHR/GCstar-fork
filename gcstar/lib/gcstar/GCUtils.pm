@@ -509,10 +509,6 @@ sub getDisplayedImage
         {
             $displayedImage = $dir.'/'.$displayedImage;
         }
-        else
-        {
-            $displayedImage = $default unless (-f localName($displayedImage));
-        }
     }
     $displayedImage = $default if (! -f localName($displayedImage));
 
