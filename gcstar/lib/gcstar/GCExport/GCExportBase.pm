@@ -154,7 +154,6 @@ use GCExportImport;
         }
         else     
         {
-            $dest =~ s/\.[^.]*$/\.jpg/;
             $format = 'jpeg';
         }
         $pixbuf->save($dest, $format);       
