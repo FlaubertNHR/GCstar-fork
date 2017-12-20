@@ -193,6 +193,8 @@ use GCImport::GCImportBase;
         my @result;
         my @filesList;
 
+        $directory = GCUtils::pathToUnix($directory);   # normalize file name
+
         #First we try to get the correct plugin
         my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$self->{options}->{plugin}};
         $plugin->{bigPics} = $self->{options}->{parent}->{options}->bigPics;
