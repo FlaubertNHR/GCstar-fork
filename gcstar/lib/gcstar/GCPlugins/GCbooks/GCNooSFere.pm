@@ -144,7 +144,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isAuthor} = 1 ;
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|/icarus/livres/auteur.asp\?NumAuteur=|i) && ($self->{isAuthor} eq 1))
+            elsif (($tagname eq 'span') && ($attr->{class} eq 'sousFicheNiourf'))
+            {
+                $self->{isAnalyse} = 1;
+            }
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|/livres/auteur.asp\?NumAuteur=|i) && ($self->{isAuthor} eq 1))
             {
                 $self->{isAuthor} = 2 ;
             }
@@ -169,7 +173,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isAnalyse} = 1 ;
             }
-            elsif ($tagname eq 'img' && $attr->{alt} eq "Couverture")
+            elsif ($tagname eq 'img' && $attr->{name} eq "couverture")
             {
                 $self->{curInfo}->{cover} = $attr->{src} ;
             }
@@ -182,7 +186,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		if ($self->{isPublisher} eq 2)
 		{
 		    $self->{previousText} =~ s/.*, *//;
-		    $self->{curInfo}->{publication} = $self->decodeDate($self->{previousText}) if (! $self->{curInfo}->{publication});
+		    if (!$self->{previousText} =~ m/\(.*\)/)
+		    {
+		      $self->{curInfo}->{publication} = $self->decodeDate($self->{previousText}) if (! $self->{curInfo}->{publication});
+		    }
 		}
 		$self->{isPublisher} = 0;
 		$self->{isTranslator} = 0;
@@ -197,6 +204,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         $self->{isFound} = 0 ;
         $self->{inside}->{$tagname}--;
+        $self->{isAnalyse} = 0 if ($tagname eq 'span');
     }
 
     sub text
@@ -271,6 +279,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{title} = $origtext;
                 $self->{isTitle} = 0 ;
             }
+            elsif ($self->{isPublication}) 
+            {
+                $self->{curInfo}->{publication} = $self->decodeDate($origtext); 
+                $self->{isPublication} = 0; 
+                $self->{isAnalyse} = 1;
+            } 
+            
             elsif ($self->{isAnalyse} eq 1)
             {
                my $found = index($origtext," pages");
@@ -283,9 +298,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
                {
                   $self->{curInfo}->{isbn} = substr($origtext, $found +length('ISBN : '),length($origtext)- $found -length('ISBN : '));
                   $self->{curInfo}->{isbn} =~ s/-//g;
-                  $self->{isAnalyse} = 0 ;
                }
-               
+               if ($origtext =~ m/D.*p.*t l.*gal :\s*([1-4]*).*trimestre\s*([0-9]*)/)
+               {
+                   my $trimestre = $1;
+                   my $annee = $2;
+                   my $date = "01/".($trimestre*3-2)."/".$annee;
+                   $self->{curInfo}->{publication} = $self->decodeDate($date); 
+                   
+               }
+               if ($origtext =~ m/Genre : (.*)/)
+               {
+                   $self->{curInfo}->{genre} = $1;
+               }           
             }
             elsif ($self->{isAuthor} eq 2)
             {
@@ -341,12 +366,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		$self->{curInfo}->{rank} = $numero if ($numero =~ m/[0-9]+/);
 		$self->{previousText} = $origtext;
 		$self->{isSerie} = 0 ; 
-	    } 
-	    elsif ($self->{isPublication}) 
-	    {
-		$self->{curInfo}->{publication} = $self->decodeDate($origtext); 
-		$self->{isPublication} = 0; 
-		$self->{isAnalyse} = 1;
 	    } 
 	    elsif ($self->{isTranslator} > 0) 
 	    { 
