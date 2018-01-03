@@ -279,18 +279,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
             } 
             elsif ($self->{isAnalyse} eq 1)
             {
-               my $found = index($origtext," pages");
-               if ( $found >= 0 )
+               if ($origtext =~ m/([0-9][0-9]*) *pages/)
                {
-                  $self->{curInfo}->{pages} = substr($origtext, 0, $found);
+                  $self->{curInfo}->{pages} = $1;
                }
-               $found = index($origtext,"ISBN : ");
-               if ( $found >= 0 )
+               elsif ($origtext =~ m/ISBN : ([^ ]*)/)
                {
-                  $self->{curInfo}->{isbn} = substr($origtext, $found +length('ISBN : '),length($origtext)- $found -length('ISBN : '));
+                  $self->{curInfo}->{isbn} = $1;
                   $self->{curInfo}->{isbn} =~ s/-//g;
                }
-               if ($origtext =~ m/D.*p.*t l.*gal :\s*([1-4]*).*trimestre\s*([0-9]*)/)
+               elsif ($origtext =~ m/D.*p.*t l.*gal :\s*([1-4]*).*trimestre\s*([0-9]*)/)
                {
                    my $trimestre = $1;
                    my $annee = $2;
@@ -298,7 +296,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                    $self->{curInfo}->{publication} = $self->decodeDate($date); 
                    
                }
-               if ($origtext =~ m/Genre : (.*)/)
+               elsif ($origtext =~ m/Genre : (.*)/)
                {
                    $self->{curInfo}->{genre} = $1;
                }           
