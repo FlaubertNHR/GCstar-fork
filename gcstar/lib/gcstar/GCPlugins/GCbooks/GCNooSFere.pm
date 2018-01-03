@@ -183,17 +183,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
 	    elsif ($tagname eq 'br')
 	    {
-		if ($self->{isPublisher} eq 2)
-		{
-		    $self->{previousText} =~ s/.*, *//;
-		    if (!$self->{previousText} =~ m/\(.*\)/)
-		    {
-		      $self->{curInfo}->{publication} = $self->decodeDate($self->{previousText}) if (! $self->{curInfo}->{publication});
-		    }
-		}
 		$self->{isPublisher} = 0;
 		$self->{isTranslator} = 0;
-		$self->{isAuthor} = 3 if ($self->{isAuthor} eq 1);
+		$self->{isAuthor} = 3 if ($self->{isAuthor} > 0);
 	    }
         }
     }
@@ -350,7 +342,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{isPublisher} eq 1)
             {
                 $self->{curInfo}->{publisher} = $origtext;
-		$self->{isPublisher} = 2 ; 
+		$self->{isPublisher} = 2 - 2 ; # Kerenoc : to check
 	    } 
 	    elsif ($self->{isSerie} eq 1) 
 	    { 
