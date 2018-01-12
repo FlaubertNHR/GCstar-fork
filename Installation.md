@@ -12,7 +12,7 @@ In the target directory for GCstar, execute the following commands
 
 ````
 sudo apt-get install perl
-apt-get libgtk2-perl
+apt-get install libgtk2-perl
 cpan install XML::Simple
 wget -O - https://gitlab.com/Kerenoc/GCstar/repository/Test/archive.tar.gz | tar xzf -
 mv GCstar-Test-* GCstar
