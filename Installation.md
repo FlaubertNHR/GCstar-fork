@@ -12,8 +12,9 @@ In the target directory for GCstar, execute the following commands
 
 ````
 sudo apt-get install perl
-apt-get install libgtk2-perl
+sudo apt-get install libgtk2-perl
 cpan install XML::Simple
+cpan install DateTime::Format::Strptime
 wget -O - https://gitlab.com/Kerenoc/GCstar/repository/Test/archive.tar.gz | tar xzf -
 mv GCstar-Test-* GCstar
 cd GCstar/gcstar/bin
