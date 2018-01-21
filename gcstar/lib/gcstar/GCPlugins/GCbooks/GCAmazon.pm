@@ -45,22 +45,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-	    # Identify beginning of comments
-	    if (($self->{isComment} == 0) && ($tagname eq 'varkcomment'))
-	    {
-	         $self->{isComment} = 1 ;
-	    }
-	    elsif ($tagname eq 'div' && $attr->{class}  eq 's-item-container')
+            if ($tagname eq 'div' && $attr->{class}  eq 's-item-container')
             {
                 $self->{isSponsored} = 0;
-            }
-	    
+            }	    
             elsif ($self->{isSponsored} eq 1)
             {
                 return;
             }
 	    # Capture URL of book
-	    elsif (($self->{isComment} == 0) && ($self->{isUrl} == 1) && ($tagname eq 'a')  && ($attr->{class} =~ m/detail-page/))
+	    elsif (($self->{isUrl} == 1) && ($tagname eq 'a')  && ($attr->{class} =~ m/detail-page/))
 	    {
                  $self->{itemIdx}++;
                  my $rootURL = '';
@@ -73,7 +67,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }	
 
 	    # Identify beginning of new book (next text is title)
-	    elsif (($self->{isComment} == 0) && ($tagname eq 'li') && ($attr->{id} =~ /result_[0-9]+/ ))
+	    elsif (($tagname eq 'li') && ($attr->{id} =~ /result_[0-9]+/ ))
 	    {
 		 # Create new entry
                  #$self->{itemIdx}++;
@@ -83,7 +77,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Identify end of authors list
-	    elsif (($self->{isComment} == 0) && ($tagname eq 'varkendauthors') && ($self->{isAuthor} != 0))
+	    elsif (($tagname eq 'varkendauthors') && ($self->{isAuthor} != 0))
 	    {
 		 $self->{isAuthor} = 0 ;
 		 return ;
@@ -165,11 +159,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         if ($self->{parsingList})
         {
 	    # Identify end of comments
-	    if (($self->{isComment} == 1) && ($tagname eq 'varkcomment'))
-	    {
-	         $self->{isComment} = 0 ;
-	    } 
-	    elsif ($self->{isAuthor} eq 2 && $tagname eq 'div')
+	    if ($self->{isAuthor} eq 2 && $tagname eq 'div')
 	    {
 	        $self->{isAuthor} = 0;
 	    }
@@ -222,14 +212,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $origtext =~ s/\s+$//g;
 
 	    # Capture of book title
-	    if (($self->{isComment} == 0) && ($self->{isTitle} == 1) && ($origtext ne ''))
+	    if (($self->{isTitle} == 1) && ($origtext ne ''))
 	    {
                 #$self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 return ;
 	    }	
 
 	    # Capture of book publication date
-	    elsif (($self->{isComment} == 0) && ($self->{isPublication} == 2) && ($origtext ne ''))
+	    elsif (($self->{isPublication} == 2) && ($origtext ne ''))
 	    {
 	        if ($origtext ne 'by' && $origtext ne 'de')
 	        {
@@ -244,14 +234,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }	
    
 	    # Avoid a text area before the first author
-	    elsif (($self->{isComment} == 0) && ($self->{isAuthor} == 1) && ($origtext ne ''))
+	    elsif (($self->{isAuthor} == 1) && ($origtext ne ''))
 	    {
                 $self->{isAuthor} = 2 if ($origtext eq 'by' || $origtext eq 'de');
                 return ;
 	    }
 
 	    # Capture of authors
-	    elsif (($self->{isComment} == 0) && ($self->{isAuthor} == 2) && ($origtext ne ''))
+	    elsif (($self->{isAuthor} == 2) && ($origtext ne ''))
 	    {
                 if ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '')
                 {
@@ -486,7 +476,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             edition => 0,
         };
 
-        $self->{isComment} = 0;
 	$self->{isUrl} = 0;
 	$self->{isTitle} = 0;
 	$self->{isPublication} = 0;
