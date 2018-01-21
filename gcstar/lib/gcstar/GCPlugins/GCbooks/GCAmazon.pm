@@ -75,13 +75,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		 $self->{isAuthor} = 0 ;
 		 return ;
 	    }
-
-	    # Identify end of authors list
-	    elsif (($tagname eq 'varkendauthors') && ($self->{isAuthor} != 0))
-	    {
-		 $self->{isAuthor} = 0 ;
-		 return ;
-	    }
 	    elsif ($tagname eq 'h5')
 	    {
 	        $self->{isSponsored} = 1;
@@ -172,8 +165,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    {
                 $self->{isTitle} = 0 ;
                 $self->{isPublication} = 1 ;
-	    }
-	    
+	    }	    
         }
         else
         {
@@ -211,15 +203,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $origtext =~ s/^\s+//;
             $origtext =~ s/\s+$//g;
 
-	    # Capture of book title
-	    if (($self->{isTitle} == 1) && ($origtext ne ''))
-	    {
-                #$self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                return ;
-	    }	
-
-	    # Capture of book publication date
-	    elsif (($self->{isPublication} == 2) && ($origtext ne ''))
+	    if (($self->{isPublication} == 2) && ($origtext ne ''))
 	    {
 	        if ($origtext ne 'by' && $origtext ne 'de')
 	        {
@@ -233,7 +217,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 return ;
 	    }	
    
-	    # Avoid a text area before the first author
+	    # Testing if author
 	    elsif (($self->{isAuthor} == 1) && ($origtext ne ''))
 	    {
                 $self->{isAuthor} = 2 if ($origtext eq 'by' || $origtext eq 'de');
@@ -489,7 +473,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	$self->{isTheme} = 0 ;
 	$self->{isPublication} = 0 ;
 
-
         return $self;
     }
     
@@ -511,15 +494,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
 	if ($self->{parsingList})
         {
-	    # Analysis of results must be disabled during comments
-            #$html =~ s|<!--|<varkcomment>|gi;
-            #$html =~ s|-->|</varkcomment>|gi;
 	    # Remove other commercial offers
 	    $html =~ s|END SPONSORED LINKS SCRIPT.*||s;
 	    # End of authors listing detection 
-	    #$html =~ s|</span></div></div><div class="a-row"><div class="a-column a-span7"><div class="a-row a-spacing-none">|<varkendauthors>|gi;
-	    #$html =~ s|<h3 class="a-size-small a-color-null s-inline  a-text-normal">|<varkendauthors>|gi;
-	    #$html =~ s|<div class="a-row a-spacing-mini">|<varkendauthors>|gi;
         }
         else
         {
@@ -547,13 +524,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-		return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?url=search-alias=stripbooks&field-keywords=' . "$word";
+	my ($self, $word) = @_;
+	return 'http://' . $self->baseWWWamazonUrl . '/s/ref=nb_sb_noss_1?url=search-alias=stripbooks&field-keywords=' . "$word";
     }
     
     sub baseWWWamazonUrl
     {   
-		return "www.amazon.com";    
+	return "www.amazon.com";    
     }    
 
     sub getName
