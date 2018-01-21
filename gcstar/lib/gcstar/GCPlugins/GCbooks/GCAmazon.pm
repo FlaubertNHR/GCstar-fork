@@ -92,6 +92,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    {
 	        $self->{isSponsored} = 1;
 	    }
+	    elsif ($self->{isPublication} && $tagname eq 'span' && $attr->{class} =~ /a-color-secondary/)
+	    {
+	        $self->{isPublication} = 2;
+	    }
         }
         else
         {
@@ -165,8 +169,22 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    {
 	         $self->{isComment} = 0 ;
 	    } 
+	    elsif ($self->{isAuthor} eq 2 && $tagname eq 'div')
+	    {
+	        $self->{isAuthor} = 0;
+	    }
+	    elsif ($self->{isPublication} > 0 && $tagname eq 'div')
+	    {
+	        $self->{isPublication} = 0 ;
+	        $self->{isAuthor} = 1 ;
+	    }
+	    elsif ($self->{isTitle} eq 1 && $tagname eq 'a') 
+	    {
+                $self->{isTitle} = 0 ;
+                $self->{isPublication} = 1 ;
+	    }
+	    
         }
-
         else
         {
 	    # Finishing themes analysis
@@ -207,24 +225,28 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    if (($self->{isComment} == 0) && ($self->{isTitle} == 1) && ($origtext ne ''))
 	    {
                 #$self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isTitle} = 0 ;
-                $self->{isPublication} = 1 ;
                 return ;
 	    }	
 
 	    # Capture of book publication date
-	    elsif (($self->{isComment} == 0) && ($self->{isPublication} == 1) && ($origtext ne '') && ($origtext ne 'by'))
+	    elsif (($self->{isComment} == 0) && ($self->{isPublication} == 2) && ($origtext ne ''))
 	    {
-                $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
-                $self->{isAuthor} = 1 ;
-                $self->{isPublication} = 0 ;
+	        if ($origtext ne 'by' && $origtext ne 'de')
+	        {
+                    $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
+                    $self->{isAuthor} = 1;
+	        }
+	        else 
+	        { 
+	            $self->{isAuthor} = 2;
+	        }
                 return ;
 	    }	
    
 	    # Avoid a text area before the first author
 	    elsif (($self->{isComment} == 0) && ($self->{isAuthor} == 1) && ($origtext ne ''))
 	    {
-                $self->{isAuthor} = 2 ;
+                $self->{isAuthor} = 2 if ($origtext eq 'by' || $origtext eq 'de');
                 return ;
 	    }
 
@@ -501,14 +523,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	if ($self->{parsingList})
         {
 	    # Analysis of results must be disabled during comments
-            $html =~ s|<!--|<varkcomment>|gi;
-            $html =~ s|-->|</varkcomment>|gi;
+            #$html =~ s|<!--|<varkcomment>|gi;
+            #$html =~ s|-->|</varkcomment>|gi;
 	    # Remove other commercial offers
 	    $html =~ s|END SPONSORED LINKS SCRIPT.*||s;
 	    # End of authors listing detection 
-	    $html =~ s|</span></div></div><div class="a-row"><div class="a-column a-span7"><div class="a-row a-spacing-none">|<varkendauthors>|gi;
-	    $html =~ s|<h3 class="a-size-small a-color-null s-inline  a-text-normal">|<varkendauthors>|gi;
-	    $html =~ s|<div class="a-row a-spacing-mini">|<varkendauthors>|gi;
+	    #$html =~ s|</span></div></div><div class="a-row"><div class="a-column a-span7"><div class="a-row a-spacing-none">|<varkendauthors>|gi;
+	    #$html =~ s|<h3 class="a-size-small a-color-null s-inline  a-text-normal">|<varkendauthors>|gi;
+	    #$html =~ s|<div class="a-row a-spacing-mini">|<varkendauthors>|gi;
         }
         else
         {
