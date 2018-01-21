@@ -87,14 +87,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
         else
         {
  	    # Detection of book themes
-	    if (($self->{isTheme} == 0) && ($tagname eq 'varkgenre'))
+	    if ($self->{isTheme} == 0 && $tagname eq 'ul' && $attr->{class} eq "zg_hrsr")
 	    {
                 $self->{isTheme} = 1 ;
                 return ;
 	    }		
 
 	    # Detection of book page count
-	    elsif (($self->{isPage} == 0) && ($tagname eq 'varkdata'))
+	    elsif ($self->{isPage} == 0 && $tagname eq 'td' && $attr->{class} eq "bucket")
 	    {
                 $self->{isPage} = 1 ;
                 return ;
@@ -123,7 +123,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Detection of book description
-	    elsif (($self->{isDescription} == 0) && ($tagname eq 'varkdescription'))
+	    elsif ($self->{isDescription} == 0 && $tagname eq 'script' && $attr->{id} eq "bookDesc_override_CSS")
 	    {
                 $self->{isDescription} = 1 ;
                 return ;
@@ -500,18 +500,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-	    # Beginning of book data : pages, editor, publication date, ISBN, dimensions
-	    $html =~ s|<td class="bucket">|<varkdata>|gi;
-	    # Beginning and end of book description
-	    $html =~ s|<script id="bookDesc_override_CSS" type="text/undefined">|<varkdescription>|;
-	    #$html =~ s|<div id="bookDesc_outer_postBodyPS" style="overflow: hidden; z-index: 1; height: 0px; display: block;">|</varkdescription>|;
-	    # Beginning of book title
-	    # $html =~ s|<div id="booksTitle" class="feature" data-feature-name="booksTitle">|<varktitle>|gi;
-	    # Beginning of book themes
-	    $html =~ s|<ul class="zg_hrsr">|<varkgenre>|gi;
-            # Beginning of image 
-            # $html =~ s|class="a-dynamic-image.*frontImage".*data-a-dynamic-image="\{&quot;|><varkimage adress="|;
-
 	    $html =~ s|<BR[ /]*>|\n|gi;
 	    $html =~ s|<I>||gi;
 	    $html =~ s|</I>||gi;
@@ -540,7 +528,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     
     sub getAuthor
     {
-        return 'Varkolak';
+        return 'Varkolak - Kerenoc';
     }
     
     sub getLang
