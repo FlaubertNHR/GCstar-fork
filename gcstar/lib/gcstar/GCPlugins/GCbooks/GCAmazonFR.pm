@@ -47,42 +47,20 @@ use GCPlugins::GCbooks::GCAmazon;
         return 'FR';
     }
 
-    sub getTranslation
+    sub initTranslations
     {
-         my $param = $_[1];
-
-	 if ($param == 1)
-	 {
-		return 'Editeur';
-	 }
-	 elsif ($param == 2)
-	 {
-		return 'Langue';
-	 }
-	 elsif ($param == 3)
-	 {
-		return 'ISBN-13:';
-	 }
-	 elsif ($param == 4)
-	 {
-		return 'Dimensions du produit:';
-	 }
-	 elsif ($param == 5)
-	 {
-		return 'Collection';
-	 }
-	 elsif ($param == 6)
-	 {
-		return 'pages';
-	 }
-	 elsif ($param == 7)
-         {
-                return 'de';
-         }
-	 
+        my $self = shift;
+        
+        $self->{translations} = {
+            publisher     => "Editeur",
+            language      => "Langue",
+            isbn          => "ISBN-13",
+            dimensions    => "Dimensions du produit:",
+            series        => "Collection",
+            pages         => "pages",
+            by            => "de"
+        };
     }
-
-
 }
 
 1;
