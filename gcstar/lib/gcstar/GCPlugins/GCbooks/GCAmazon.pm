@@ -205,7 +205,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
 	    if (($self->{isPublication} == 2) && ($origtext ne ''))
 	    {
-	        if ($origtext ne 'by' && $origtext ne 'de')
+	        if ($origtext ne $self->getTranslation(7))
 	        {
                     $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
                     $self->{isAuthor} = 1;
@@ -220,8 +220,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    # Testing if author
 	    elsif (($self->{isAuthor} == 1) && ($origtext ne ''))
 	    {
-                $self->{isAuthor} = 2 if ($origtext eq 'by' || $origtext eq 'de');
-                return ;
+                if ($origtext eq $self->getTranslation(7))
+                {
+                    $self->{isAuthor} = 2 ;
+                }
+                else
+                {
+                    $self->{isAuthor} = 0 ;
+                }
 	    }
 
 	    # Capture of authors
@@ -581,6 +587,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	 elsif ($param == 6)
 	 {
 		return 'pages';
+	 }
+	 elsif ($param == 7)
+	 { 
+	        return 'by';
 	 }
     }
 }
