@@ -205,7 +205,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
 	    if (($self->{isPublication} == 2) && ($origtext ne ''))
 	    {
-	        if ($origtext ne $self->getTranslation(7))
+	        if ($origtext ne $self->{translations}->{by})
 	        {
                     $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
                     $self->{isAuthor} = 1;
@@ -220,7 +220,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    # Testing if author
 	    elsif (($self->{isAuthor} == 1) && ($origtext ne ''))
 	    {
-                if ($origtext eq $self->getTranslation(7))
+                if ($origtext eq $self->{translations}->{by})
                 {
                     $self->{isAuthor} = 2 ;
                 }
@@ -260,7 +260,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture of page number
-	    elsif ($self->{isPage} == 1 && $origtext  =~ /^[0-9]+/ && index($origtext,$self->getTranslation(6)) > -1)
+	    elsif ($self->{isPage} == 1 && $origtext  =~ /^[0-9]+/ && index($origtext,$self->{translations}->{pages}) eq 0)
 	    {
 		$origtext =~ s/ .*//;
 		$self->{curInfo}->{pages} = $origtext;
@@ -269,7 +269,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture of editor and publication date
-	    elsif ($self->{isEditor} == 0 && index($origtext,$self->getTranslation(1)) > -1)
+	    elsif ($self->{isEditor} == 0 && index($origtext,$self->{translations}->{publisher}) eq 0)
 	    {
                 $self->{isEditor} = 1 ;
 		$self->{isPublication} = 1;
@@ -316,7 +316,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture of language
-	    elsif (($self->{isLanguage} == 0) && index($origtext,$self->getTranslation(2)) > -1)
+	    elsif (($self->{isLanguage} == 0) && index($origtext,$self->{translations}->{language}) eq 0)
 	    {
                 $self->{isLanguage} = 1 ;
                 return ;
@@ -329,7 +329,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture of ISBN
-	    elsif (($self->{isISBN} == 0) && index($origtext,$self->getTranslation(3)) > -1)
+	    elsif (($self->{isISBN} == 0) && index($origtext,$self->{translations}->{isbn}) eq 0)
 	    {
                 $self->{isISBN} =1 ;
                 return ;
@@ -343,7 +343,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture of series
-	    elsif (($self->{isSerie} == 0) && index($origtext,$self->getTranslation(5)) > -1)
+	    elsif (($self->{isSerie} == 0) && index($origtext,$self->{translations}->{series}) eq 0)
 	    {
                 $self->{isSerie} =1 ;
                 return ;
@@ -356,7 +356,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
 
 	    # Capture of book dimensions
-	    elsif (($self->{isSize} == 0) && index($origtext,$self->getTranslation(4)) > -1)
+	    elsif (($self->{isSize} == 0) && index($origtext,$self->{translations}->{dimensions}) > -1)
 	    {
                 $self->{isSize} = 1 ;
                 return ;
@@ -478,7 +478,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	$self->{isLanguage} = 0 ;
 	$self->{isTheme} = 0 ;
 	$self->{isPublication} = 0 ;
-
+    
+        $self->initTranslations();
+        
         return $self;
     }
     
@@ -559,39 +561,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
         return 'isbn';
     }
 
-    # Used to get the local translation of editor, language, ISBN, product dimension, series 
-    sub getTranslation
+    sub initTranslations
     {
-         my $param = $_[1];
-
-	 if ($param == 1)
-	 {
-		return 'Publisher:';
-	 }
-	 elsif ($param == 2)
-	 {
-		return 'Language:';
-	 }
-	 elsif ($param == 3)
-	 {
-		return 'ISBN';
-	 }
-	 elsif ($param == 4)
-	 {
-		return 'Product Dimensions:';
-	 }
-	 elsif ($param == 5)
-	 {
-		return 'Series:';
-	 }
-	 elsif ($param == 6)
-	 {
-		return 'pages';
-	 }
-	 elsif ($param == 7)
-	 { 
-	        return 'by';
-	 }
+        my $self = shift;
+        
+        $self->{translations} = {
+            publisher     => "Publisher",
+            language      => "Language",
+            isbn          => "isbn",
+            dimensions    => "Product Dimensions",
+            series        => "Series",
+            pages         => "pages",
+            by            => "by"
+        };
     }
 }
 1;

@@ -51,39 +51,19 @@ use GCPlugins::GCbooks::GCAmazon;
         return 'DE';
     }
 
-    sub getTranslation
+    sub initTranslations
     {
-         my $param = $_[1];
-
-	 if ($param == 1)
-	 {
-		return 'Verlag:';
-	 }
-	 elsif ($param == 2)
-	 {
-		return 'Sprache:';
-	 }
-	 elsif ($param == 3)
-	 {
-		return 'ISBN';
-	 }
-	 elsif ($param == 4)
-	 {
-		return 'Product Dimensions:';
-	 }
-	 elsif ($param == 5)
-	 {
-		return 'Series:';
-	 }
-	 elsif ($param == 6)
-	 {
-		return 'Seiten';
-	 }
-	 elsif ($param == 7)
-         {
-                return 'von';
-         }
-	 
+        my $self = shift;
+        
+        $self->{translations} = {
+            publisher     => "Verlag",
+            language      => "Sprache:",
+            isbn          => "ISBN",
+            dimensions    => "e und/oder Gewicht",
+            series        => "Series",
+            pages         => "Seiten",
+            by            => "von"
+        };
     }
 }
 
