@@ -75,6 +75,11 @@ use GCPlugins::GCbooks::GCAmazon;
 	 {
 		return 'pages';
 	 }
+	 elsif ($param == 7)
+         {
+                return 'de';
+         }
+	 
     }
 
 

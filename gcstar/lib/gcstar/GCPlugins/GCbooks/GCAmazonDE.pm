@@ -79,6 +79,11 @@ use GCPlugins::GCbooks::GCAmazon;
 	 {
 		return 'Seiten';
 	 }
+	 elsif ($param == 7)
+         {
+                return 'von';
+         }
+	 
     }
 }
 
