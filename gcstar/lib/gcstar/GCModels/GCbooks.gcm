@@ -124,14 +124,16 @@ name="GCbooks">
 							<item col="1" colspan="3" expand="true" for="publication" row="0" type="value" />
 							<item col="0" for="publisher" row="1" type="label" />
 							<item col="1" colspan="3" expand="true" for="publisher" row="1" type="value" />
-							<item col="0" for="serie" row="2" type="label" />
-							<item col="1" colspan="1" expand="true" for="serie" row="2" type="value" width="5" />
+							<item col="0" for="edition" row="2" type="label" />
+							<item col="1" colspan="1" expand="true" for="edition" row="2" type="value" width="5" />
 							<item col="2" for="rank" row="2" type="label" />
 							<item col="3" colspan="1" expand="true" for="rank" row="2" type="value" />
-							<item col="0" for="language" row="3" type="label" />
-							<item col="1" colspan="3" expand="true" for="language" row="3" type="value" />
-							<item col="0" for="pages" row="4" type="label" />
-							<item col="1" colspan="3" expand="true" for="pages" row="4" type="value" />
+                                                        <item col="0" for="serie" row="3" type="label" />
+                                                        <item col="1" colspan="1" expand="true" for="serie" row="3" type="value" width="5" />
+							<item col="0" for="language" row="4" type="label" />
+							<item col="1" colspan="1" expand="true" for="language" row="4" type="value" />
+							<item col="2" for="pages" row="4" type="label" />
+							<item col="3" colspan="1" expand="true" for="pages" row="4" type="value" />
 						 </item>
 						<item type="line" width="0"/>
 					</item>
