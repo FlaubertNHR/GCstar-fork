@@ -63,13 +63,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isPublisher} = 1 ;
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|./collection.asp\?NumCollection=|i))
-            {
-                 $self-> {isEdition} = 1 ;
-            }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|./serie.asp\?NumSerie=|i))
             {
                 $self->{isSerie} = 1 ;
+            }
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|./collection.asp\?NumCollection=|i))
+            {
+                     $self-> {isEdition} = 1 ;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?numitem=/i) && ($attr->{href} =~ m/numediteur=/i))
             {
@@ -96,7 +96,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                          $self->{itemsList}[$self->{itemIdx}]->{rank} = $self->{saveRank};
                          $self->{itemsList}[$self->{itemIdx}]->{publisher} = $self->{savePublisher};
                          $html = substr($html, $index0, length($html)-$index0);
-                         $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.noosfere.org/livres/niourf.asp?numlivre=" . substr($html,0,$index1-$index0);
+                         $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/niourf.asp?numlivre=" . substr($html,0,$index1-$index0);
                       }
                       else
                       {
@@ -167,9 +167,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPublisher} = 1 ;
                 $self->{isArtist} = 0;
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|collection.asp\?NumCollection=|i) && ($self->{curInfo}->{edition} eq ''))
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|serie.asp\?NumSerie=|i) && ($self->{curInfo}->{serie} eq ''))
             {
                 $self->{isSerie} = 1 ;
+            }
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|collection.asp\?NumCollection=|i) && ($self->{curInfo}->{edition} eq ''))
+            {
+                $self->{isEdition} = 1 ;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|/livres/auteur.asp\?NumAuteur=|i) && ($self->{isTranslator} eq 1))
             {
@@ -240,7 +244,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isPublisher})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{edition} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{publisher} = $origtext;
                 $self->{isPublisher} = 0 ;
             }
             elsif ($self->{isEdition})
@@ -251,7 +255,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{isSerie})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{serie} = $origtext;
-                $self->{isSerie} = 0 ;
+                $self->{isSerie} = 1 ;
             }
             elsif ($self->{isFound} eq 1)
             {
@@ -305,8 +309,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                    my $trimestre = $1;
                    my $annee = $2;
                    my $date = "01/".($trimestre*3-2)."/".$annee;
-                   $self->{curInfo}->{publication} = $self->decodeDate($date)
-
+                   $self->{curInfo}->{publication} = $self->decodeDate($date);
                }
                elsif ($origtext =~ m/Genre : (.*)/)
                {
@@ -352,12 +355,17 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{isPublisher} eq 1)
             {
                 $self->{curInfo}->{publisher} = $origtext;
-                $self->{isPublisher} = 2 - 2 ; # Kerenoc : to check
+                $self->{isPublisher} = 2 ;
+            }
+            elsif ($self->{isEdition} eq 1)
+            {
+                $self->{curInfo}->{edition} = $origtext;
+                $self->{isEdition} = 0 ;
             }
             elsif ($self->{isSerie} eq 1)
             {
-                $self->{curInfo}->{edition} = $origtext;
-                $self->{isSerie} = 3 ;
+                $self->{curInfo}->{serie} = $origtext;
+                $self->{isSerie} = 2 ;
             }
             elsif ($self->{isSerie} eq 2)
             {
@@ -418,6 +426,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             format => 0,
             edition => 1,
             serie => 1,
+            publisher => 1,
         };
 
         return $self;
@@ -434,8 +443,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isTitle} = 0;
         $self->{isAuthor} = 0;
         $self->{isPublisher} = 0;
-        $self->{isPublication} = 0;
         $self->{isEdition} = 0;
+        $self->{isPublication} = 0;
         $self->{isSerie} = 0;
         $self->{isDescription} = 0;
         $self->{isTranslator} = 0;
@@ -530,7 +539,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getAuthor
     {
-        return 'TPF - Varkolak - Kerenoc - HDA12';
+        return 'TPF - Varkolak - Kerenoc - HDA12 - BMHD';
     }
 
     sub getLang
