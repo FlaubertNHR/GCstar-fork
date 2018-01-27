@@ -539,7 +539,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getAuthor
     {
-        return 'TPF - Varkolak - Kerenoc - HDA12 - BMHD';
+        return 'TPF - Varkolak - Kerenoc - HDA12/BMHD';
     }
 
     sub getLang
