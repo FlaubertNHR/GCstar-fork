@@ -63,13 +63,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isPublisher} = 1 ;
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|./serie.asp\?NumSerie=|i))
-            {
-                $self->{isSerie} = 1 ;
-            }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|./collection.asp\?NumCollection=|i))
             {
                      $self-> {isEdition} = 1 ;
+            }
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|./serie.asp\?NumSerie=|i))
+            {
+                $self->{isSerie} = 1 ;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?numitem=/i) && ($attr->{href} =~ m/numediteur=/i))
             {
@@ -93,8 +93,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                          $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
                          $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthor};
                          $self->{itemsList}[$self->{itemIdx}]->{edition} = substr($html,$index2+1,$index3-$index2-1);
-                         $self->{itemsList}[$self->{itemIdx}]->{rank} = $self->{saveRank};
-                         $self->{itemsList}[$self->{itemIdx}]->{publisher} = $self->{savePublisher};
                          $html = substr($html, $index0, length($html)-$index0);
                          $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/niourf.asp?numlivre=" . substr($html,0,$index1-$index0);
                       }
@@ -179,7 +177,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isTranslator} = 2 ;
             }
-            elsif (($tagname eq 'font') && ($attr->{style} eq 'font-size:14px;') && ($self->{isAnalyse} eq 0))
+           elsif (($tagname eq 'font') && ($attr->{style} eq 'font-size:14px;') && ($self->{isAnalyse} eq 0))
             {
                 $self->{isAnalyse} = 1 ;
             }
@@ -292,7 +290,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPublication} = 0;
                 $self->{isAnalyse} = 1;
             }
-
             elsif ($self->{isAnalyse} eq 1)
             {
                if ($origtext =~ m/([0-9][0-9]*) *pages/)
@@ -303,6 +300,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                {
                   $self->{curInfo}->{isbn} = $1;
                   $self->{curInfo}->{isbn} =~ s/-//g;
+               }
+               elsif ($origtext =~ m/Format : (.*)/)
+               {
+                  $self->{curInfo}->{format} = $1;
                }
                elsif ($origtext =~ m/D.*p.*t l.*gal :\s*([1-4]*).*trimestre\s*([0-9]*)/)
                {
@@ -360,6 +361,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{isEdition} eq 1)
             {
                 $self->{curInfo}->{edition} = $origtext;
+                $self->{isEdition} = 2 ;
+            }
+            elsif ($self->{isEdition} eq 2)
+            {
+                my $numero = $origtext;
+                $numero =~ s/,.*//;
+                $numero =~ s/[^0-9]*//g;
+                $self->{curInfo}->{rank} = $numero if ($numero =~ m/[0-9]+/);
+                $self->{previousText} = $origtext;
                 $self->{isEdition} = 0 ;
             }
             elsif ($self->{isSerie} eq 1)
@@ -372,7 +382,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 my $numero = $origtext;
                 $numero =~ s/,.*//;
                 $numero =~ s/[^0-9]*//g;
-                $self->{curInfo}->{rank} = $numero if ($numero =~ m/[0-9]+/);
+                $self->{curInfo}->{volume} = $numero if ($numero =~ m/[0-9]+/);
                 $self->{previousText} = $origtext;
                 $self->{isSerie} = 0 ;
             }
@@ -390,7 +400,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 if ($origtext =~ m/Pas de texte sur la quatri.me de couverture\./i)
                 {
-                } else
+                }
+                else
                 {
                     $self->{curInfo}->{description} .= $origtext ."\n";
                 }
@@ -423,10 +434,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             title => 1,
             authors => 1,
             publication => 0,
+            publisher => 1,
             format => 0,
             edition => 1,
-            serie => 1,
-            publisher => 1,
+            serie => 0,
         };
 
         return $self;
@@ -450,9 +461,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isTranslator} = 0;
         $self->{isAnalyse} = 0;
         $self->{isArtist} = 0;
-        $self->{isPages} = 0;
-        $self->{isGenre} = 0;
-        $self->{isRank} = 0;
+        $self->{isVolume} = 0;
 
         if ($self->{parsingList})
         {
