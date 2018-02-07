@@ -200,6 +200,7 @@ name="GCcomics">
 				label="Signing"
 				init="0"
 				group="details"
+				notnull="true"
 				imported="false"/>
 		<field value="cost"
 				type="number"

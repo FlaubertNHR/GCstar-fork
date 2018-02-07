@@ -746,6 +746,7 @@ our $linkNameSeparator = '##';
                 label => 'PanelFavourite',
                 init => '0',
                 group => 'tagpanel',
+                notnull => 'true',
                 imported => 'false'
             },
             {

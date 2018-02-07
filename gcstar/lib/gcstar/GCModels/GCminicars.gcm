@@ -82,11 +82,11 @@ name="GCminicars">
 		<field value="constructor" flat="true" group="Main" history="true" init="" label="Constructor" type="history text" />
 		<field value="year" group="Main" init="" label="Year" type="number" />
 		<field value="comments1" group="Main" init="" label="Comments1" type="long text" />
-		<field value="exchange" group="Main" init="0" label="Exchange" type="yesno" />
-		<field value="wanted" group="Main" init="0" label="Wanted" type="yesno" />
+		<field value="exchange" group="Main" init="0" label="Exchange" type="yesno" notnull="true" />
+		<field value="wanted" group="Main" init="0" label="Wanted" type="yesno" notnull="true" />
 		<field value="pub" group="Main" label="Pub" history="false" type="history text" init="" />
-		<field value="transformation" group="Main" init="0" label="Transformation" type="yesno" />
-		<field value="kit" group="Main" init="0" label="Kit" type="yesno" />
+		<field value="transformation" group="Main" init="0" label="Transformation" type="yesno" notnull="true" />
+		<field value="kit" group="Main" init="0" label="Kit" type="yesno" notnull="true" />
 		<field value="reference" group="Main" init="" label="Reference" type="short text" />
 		<field value="color" flat="true" group="Main" history="true" init="" label="Color" type="short text" />
 
