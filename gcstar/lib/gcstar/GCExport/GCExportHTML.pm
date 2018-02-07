@@ -58,14 +58,12 @@ use GCExport::GCExportBase;
         return "HTML";
     }
     
-    sub getSuffix
+    sub getFilePatterns
     {
-        my $self = shift;
-        
-        return ".html";
+       return (['HTML (*.html)', '*.html']);
     }
-    
-    sub needsUTF8
+
+   sub needsUTF8
     {
         my $self = shift;
     

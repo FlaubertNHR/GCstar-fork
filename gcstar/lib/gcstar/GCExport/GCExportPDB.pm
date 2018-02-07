@@ -50,6 +50,11 @@ use GCExport::GCExportBase;
         return $self;
     }
 
+    sub getFilePatterns
+    {
+       return (['PDB (*.pdb)', '*.pdb']);
+    }
+
     sub getOptions
     {
         my $self = shift;

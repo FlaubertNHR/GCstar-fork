@@ -46,9 +46,11 @@ use GCExportImport;
         return $self;
     }
 
-    sub getSuffix
+    sub getFilePatterns
     {
-        return '';
+        my $self = shift;
+    
+        return ();
     }
     
     sub getModels
@@ -84,6 +86,14 @@ use GCExportImport;
     {
         return 1;
     }
+    
+    sub getSuffix
+    {
+        my $self = shift;
+        return '' if ! ($self->getFilePatterns)[0];
+        (my $pattern = ($self->getFilePatterns)[0]->[1]) =~ s/.*?([[:alnum:]]+)/$1/;
+        return $pattern;
+    }    
     
     sub getHeader
     {
