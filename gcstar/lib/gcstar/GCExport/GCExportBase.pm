@@ -264,7 +264,7 @@ use GCExportImport;
 
         $self->{options} = $options;
 
-        $options->{file} .= $self->getSuffix
+        $options->{file} .= ".".$self->getSuffix
             if ($self->getSuffix) 
             && ($options->{file} !~ /\.\w*$/);
         $self->{fileName} = $options->{file};

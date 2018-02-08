@@ -90,14 +90,7 @@ use GCExport::GCExportBase;
         my $self = shift;
         return 0;
     }
-
-    sub getSuffix
-    {
-        my $self = shift;
-        
-        return ".pdb";
-    }
-    
+   
     sub preProcess
     {
         my $self =  shift;
