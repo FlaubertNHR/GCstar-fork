@@ -387,7 +387,9 @@ use GCBackend::GCBackendXmlCommon;
 #            }
             foreach (@{$globalModelLoader->{model}->{fieldsNotNull}})
             {
-                $newItem->{$_} = $globalModelLoader->{model}->{fieldsInfo}->{$_}->{init} if ! $newItem->{$_};
+                my $init = $globalModelLoader->{model}->{fieldsInfo}->{$_}->{init};
+                # currently ok as "notnull" is only used for "yesno" fields
+                $newItem->{$_} = "0" if (! $newItem->{$_});
             }
             
             if (!$savedMaxId)
