@@ -392,12 +392,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isSerie} eq 2)
             {
+                return if ($origtext eq '');
                 my $numero = $origtext;
                 $numero =~ s/,.*//;
                 $numero =~ s/[^0-9]*//g;
                 $self->{curInfo}->{volume} = $numero if ($numero =~ m/[0-9]+/);
                 $self->{previousText} = $origtext;
-                $self->{isSerie} = 0 ;
+                $self->{isSerie} = 0 if $numero ne '';
             }
             elsif ($self->{isTranslator} > 0)
             {
