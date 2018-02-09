@@ -221,6 +221,7 @@ use GCUtils;
                 my $fieldType = $model->{fieldsInfo}->{$filter}->{type};
                 $preprocess = ($fieldType eq 'date') ? 'reverseDate'
                             : ($fieldType eq 'number') ? 'noNullNumber'
+                            : ($fieldType eq 'yesno') ? 'noNullNumber'
                             : ($fieldType eq 'single list') ? 'singleList'
                             : ($fieldType eq 'double list') ? 'doubleList'
                             : ($fieldType eq 'triple list') ? 'otherList'
