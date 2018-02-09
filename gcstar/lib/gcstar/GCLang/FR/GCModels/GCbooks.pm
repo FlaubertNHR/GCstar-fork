@@ -54,6 +54,7 @@
         Language => 'Langue',
         Genre => 'Genres',
         Serie => 'Série',
+        Volume => 'Tome',       
         Rank => 'Rang',
         Bookdescription => 'Description',
         Pages => 'Pages',

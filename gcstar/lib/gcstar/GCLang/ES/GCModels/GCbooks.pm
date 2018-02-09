@@ -64,6 +64,7 @@
         Language => 'Idioma',
         Genre => 'Género',
         Serie => 'Serie',
+        Volume => 'Volumen',
         Rank => 'Capítulo',
         Bookdescription => 'Descripción',
         Pages => 'Páginas',
