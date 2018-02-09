@@ -269,6 +269,7 @@ name="GCboardgames">
 		</group>
 		<group label="Details">
 			<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
+                        <filter field="completecontents" comparison="eq" values="both" labeloff="CompleteNo" labelon="CompleteYes" labelselect="CompleteContents" quick="true"/>
 		</group>
 	</filters>
 	<panels>
