@@ -322,11 +322,24 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 if (($self->{curInfo}->{authors} eq '') && ($origtext ne ''))
                 {
                    $self->{curInfo}->{authors} = $origtext;
+                   my (@prenomnom) = split(/ /,$origtext);
+                   my $nom = ();
+                   $nom = pop (@prenomnom);
+                   my $prenom = ();
+                   $prenom = join(" ",@prenomnom);
+                   my $nomprenom = join (' ',$nom, $prenom);
+                   $self->{curInfo}->{authors} = $nomprenom;
                 }
                 elsif ($origtext ne '')
                 {
                    $self->{curInfo}->{authors} .= ', ';
-                   $self->{curInfo}->{authors} .= $origtext;
+                   my (@prenomnom) = split(/ /,$origtext);
+                   my $nom = ();
+                   $nom = pop (@prenomnom);
+                   my $prenom = ();
+                   $prenom = join(" ",@prenomnom);
+                   my $nomprenom = join (' ',$nom, $prenom);
+                   $self->{curInfo}->{authors} .= $nomprenom;
                 }
                 $self->{isAuthor} = 1 ;
             }
