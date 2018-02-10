@@ -1460,6 +1460,7 @@ our $linkNameSeparator = '##';
         my $result = $backend->save([$info],
                                     $self->{defaultValuesInformation},
                                     undef,
+                                    1,
                                     1);
         if ($result->{error})
         {

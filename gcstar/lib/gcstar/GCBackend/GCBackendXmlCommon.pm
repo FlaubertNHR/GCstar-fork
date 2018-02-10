@@ -132,7 +132,7 @@ use filetest 'access';
 
     sub save
     {
-        my ($self, $data, $info, $splash, $keepCurrentValueForDate) = @_;
+        my ($self, $data, $info, $splash, $keepCurrentValueForDate, $saveEmptyFields) = @_;
 
         # Save into a new file to prevent crashes during saving
         (my ($tmpFd, $tmpFile)) = tempfile();
@@ -265,7 +265,7 @@ use filetest 'access';
                         my ($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = localtime(time);
                         $data = sprintf('%02d/%02d/%4d', $mday, $mon+1, 1900+$year);
                     }
-                    print $tmpFd '  ', $field, '="', $data, "\"\n" if $data;
+                    print $tmpFd '  ', $field, '="', $data, "\"\n" if $data || $saveEmptyFields;
                 }
             }
             print $tmpFd ' >
