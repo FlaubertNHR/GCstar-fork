@@ -487,6 +487,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     $self->{curInfo}->{synopsis} = $origtext;
                     $self->{curInfo}->{synopsis} =~ s/^(\s)*//;
                     $self->{curInfo}->{synopsis} =~ s/(\s)*$//;
+                    $self->{curInfo}->{synopsis} .= "\n";
                 }
                 $self->{nextisSynopsis} = 0;
             }
