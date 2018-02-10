@@ -193,8 +193,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isPublisher} = 0;
                 $self->{isTranslator} = 0;
-                $self->{isAuthor} = 3 if ($self->{isAuthor} > 0);
                 $self->{isSerie} = 0;
+                $self->{isTranslation} = 1 if ($self->{isAuthor} > 0);
+                $self->{isAuthor} = 0;
             }
         }
     }
@@ -280,7 +281,17 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $origtext =~ s/^\s+//;
             # Enleve les blancs en fin de chaine
             $origtext =~ s/\s+$//g;
-            if ($self->{isTitle} eq '1')
+            if ($origtext =~ m/Titre original/)
+            {
+                $self->{isTranslation} = 1;
+            }
+            elsif ($origtext =~ m/Traduction de/i)
+            {
+                $self->{isTranslator} = 1;
+                $self->{isAuthor} = 0;
+                $origtext =~ s/ *Traduction.*//;
+            }
+            elsif ($self->{isTitle} eq '1')
             {
                 $self->{curInfo}->{title} = $origtext;
                 $self->{isTitle} = 0 ;
@@ -344,20 +355,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 $self->{isAuthor} = 1 ;
             }
-            elsif ($self->{isAuthor} eq 3)
+            elsif ($self->{isTranslation} eq 1)
             {
-                if ($origtext =~ m/Titre original/)
-                {
-                    $self->{isAuthor} = 1;
-                }
-                else
-                {
-                    if ($origtext =~ m/Traduction de/i)
-                    {
-                        $self->{isTranslator} = 1;
-                        $self->{isAuthor} = 0;
-                        $origtext =~ s/ *Traduction.*//;
-                    }
+                $self->{curInfo}->{original} = $origtext;
+                $self->{isTranslation} = 0;
+            }
+            elsif ($self->{isTranslator} eq 1)
+            {
                     #elsif ($origtext =~ m/Cycle /i)
                     #{
                     # $self->{isAuthor} = 0;
@@ -365,7 +369,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $origtext =~ s/[^ a-zA-Z].*//;
                     $self->{curInfo}->{genre} = $origtext;
                     $self->{isAuthor} = 0;
-                }
             }
             elsif ($self->{isPublisher} eq 1)
             {
@@ -383,7 +386,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $numero =~ s/,.*//;
                 $numero =~ s/[^0-9]*//g;
                 $self->{curInfo}->{rank} = $numero if ($numero =~ m/[0-9]+/);
-                $self->{previousText} = $origtext;
                 $self->{isEdition} = 0 ;
             }
             elsif ($self->{isSerie} eq 1)
@@ -396,7 +398,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 return if ($origtext eq '');
                 my $numero = $origtext;
                 $numero =~ s/,.*//;
-                $self->{previousText} = $origtext;
                 return if ! ($numero =~ m/[0-9]+/);
                 $self->{curInfo}->{volume} = $numero;
             }
@@ -430,10 +431,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isArtist} = 1;
                 $self->{isTranslator} = 0;
             }
-            else
-            {
-                $self->{previousText} = $origtext;
-            }
         }
     }
 
@@ -463,7 +460,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         $self->{saveTitle} = '';
         $self->{saveAuthor} = '';
-        $self->{previousText} = '';
         $self->{isFound} = 0;
         $self->{isTitle} = 0;
         $self->{isAuthor} = 0;
@@ -473,6 +469,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isSerie} = 0;
         $self->{isDescription} = 0;
         $self->{isTranslator} = 0;
+        $self->{isTranslation} = 0;
         $self->{isAnalyse} = 0;
         $self->{isArtist} = 0;
         $self->{isVolume} = 0;
