@@ -177,7 +177,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isTranslator} = 2 ;
             }
-           elsif (($tagname eq 'font') && ($attr->{style} eq 'font-size:14px;') && ($self->{isAnalyse} eq 0))
+            elsif (($tagname eq 'font') && ($attr->{style} eq 'font-size:14px;') && ($self->{isAnalyse} eq 0))
             {
                 $self->{isAnalyse} = 1 ;
             }
@@ -194,6 +194,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPublisher} = 0;
                 $self->{isTranslator} = 0;
                 $self->{isAuthor} = 3 if ($self->{isAuthor} > 0);
+                $self->{isSerie} = 0;
             }
         }
     }
@@ -395,10 +396,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 return if ($origtext eq '');
                 my $numero = $origtext;
                 $numero =~ s/,.*//;
-                $numero =~ s/[^0-9]*//g;
-                $self->{curInfo}->{volume} = $numero if ($numero =~ m/[0-9]+/);
                 $self->{previousText} = $origtext;
-                $self->{isSerie} = 0 if $numero ne '';
+                return if ! ($numero =~ m/[0-9]+/);
+                $self->{curInfo}->{volume} = $numero;
             }
             elsif ($self->{isTranslator} > 0)
             {

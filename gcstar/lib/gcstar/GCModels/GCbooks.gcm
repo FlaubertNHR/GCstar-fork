@@ -24,6 +24,7 @@ name="GCbooks">
 				<field>authors</field>
 				<field>publication</field>
 				<field>format</field>
+                                <field>publisher</field>
 				<field>edition</field>
 				<field>serie</field>
 			</results>
@@ -76,7 +77,7 @@ name="GCbooks">
 		<field value="edition" group="Main" init="" label="Edition" type="history text" imported="true" />
 		<field value="rank" group="Main" init="1" label="Rank" type="number" min="0" max="99999" imported="true" />
 		<field value="serie" group="Main" init="" label="Serie" type="short text" imported="true" />
-		<field value="volume" group="Main" init="" label="Volume" type="number" min="0" max="99" imported="true" />
+		<field value="volume" group="Main" init="" label="Volume" type="short text" imported="true" />
 		<field value="format" group="Details" init="" label="Format" type="history text" imported="true" />
 		<field value="genre" group="Main" history="true" init="" label="Genre" type="single list" imported="true" />
 		<field value="description" group="Main" init="" label="Bookdescription" type="long text" imported="true" />
