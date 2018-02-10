@@ -146,21 +146,33 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 }
                 elsif (($tagname eq "a") && ($self->{nextisWriters}))
                 {
+                    $self->clearFields();
                     $self->{insideWriters}    = 1;
-                    $self->{insidePencillers} = 0;
-                    $self->{insideColorists}  = 0;
-                }
+                 }
                 elsif (($tagname eq "a") && ($self->{nextisPencillers}))
                 {
-                    $self->{insideWriters}    = 0;
+                    $self->clearFields();
                     $self->{insidePencillers} = 1;
-                    $self->{insideColorists}  = 0;
                 }
                 elsif (($tagname eq "a") && ($self->{nextisColorists}))
                 {
-                    $self->{insideWriters}    = 0;
-                    $self->{insidePencillers} = 0;
+                    $self->clearFields();
                     $self->{insideColorists}  = 1;
+                }
+                elsif (($tagname eq "a") && ($self->{nextisInkers}))
+                {
+                    $self->clearFields();
+                    $self->{insideInkers}  = 1;
+                }
+                elsif (($tagname eq "a") && ($self->{nextisLetterers}))
+                {
+                    $self->clearFields();
+                    $self->{insideLetterers}  = 1;
+                }
+                elsif (($tagname eq "a") && ($self->{nextisArtists}))
+                {
+                    $self->clearFields();
+                    $self->{insideArtists}  = 1;
                 }
                 elsif (($tagname eq "a") && ($attr->{href} =~ /imprint.php/))
                 {
@@ -176,7 +188,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 {
                     $self->{insideCoverDate} = 1;
                 }
-                if (   ($tagname eq "span")
+                elsif (   ($tagname eq "span")
                     && ((index $attr->{class}, "test") > -1)
                     && ((index $attr->{class}, "page_subheadline") > -1))
                 {
@@ -194,6 +206,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 {
                     $self->{curInfo}->{image} =
                       "http://www.comicbookdb.com/" . $attr->{src};
+                }
+                elsif ($tagname eq "span" && $attr->{class} eq "size13")
+                {
+                    $self->{insideStories} = 1;
                 }
 
             }
@@ -230,12 +246,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         elsif ($tagname eq "td")
         {
             $self->{isAtResults}      = 0;
-            $self->{nextisWriters}    = 0;
-            $self->{nextisPencillers} = 0;
-            $self->{nextisColorists}  = 0;
-            $self->{insideWriters}    = 0;
-            $self->{insidePencillers} = 0;
-            $self->{insideColorists}  = 0;
+            $self->clearFields();
         }
         elsif ($tagname eq "a")
         {
@@ -359,32 +370,39 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             }
             elsif ($origtext eq "Writer(s):")
             {
+                $self->clearFields();
                 $self->{nextisWriters}    = 1;
-                $self->{nextisPencillers} = 0;
-                $self->{nextisColorists}  = 0;
             }
             elsif ($origtext eq "Penciller(s):")
             {
-                $self->{nextisWriters}    = 0;
+                $self->clearFields();
                 $self->{nextisPencillers} = 1;
-                $self->{nextisColorists}  = 0;
             }
             elsif ($origtext eq "Colorist(s):")
             {
-                $self->{nextisWriters}    = 0;
-                $self->{nextisPencillers} = 0;
+                $self->clearFields();
                 $self->{nextisColorists}  = 1;
             }
-            elsif (($origtext eq "Letterer(s):")
-                || ($origtext eq "Inker(s):")
-                || ($origtext eq "Editor(s):")
-                || ($origtext eq "Cover Artist(s):")
+            elsif ($origtext eq "Letterer(s):")
+            {
+                $self->clearFields();
+                $self->{nextisLetterers} = 1;
+            }
+            elsif ($origtext eq "Inker(s):")
+            {
+                $self->clearFields();
+                $self->{nextisInkers}    = 1;
+            }
+            elsif ($origtext eq "Cover Artist(s):")
+            {
+                $self->clearFields();
+                $self->{nextisArtists}  = 1;
+            }
+            elsif (($origtext eq "Editor(s):")
                 || ($origtext eq "Characters:")
                 || ($origtext eq "Groups:"))
             {
-                $self->{nextisWriters}    = 0;
-                $self->{nextisPencillers} = 0;
-                $self->{nextisColorists}  = 0;
+                $self->clearFields();
             }
             elsif ($self->{insideWriters})
             {
@@ -397,8 +415,42 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     $self->{curInfo}->{writer} .= ", ";
                     $self->{curInfo}->{writer} .= $origtext;
                 }
-
-                $self->{insideWriters} = 0;
+            }
+            elsif ($self->{insideInkers})
+            {
+                if ($self->{curInfo}->{inker} eq "")
+                {
+                    $self->{curInfo}->{inker} = $origtext;
+                }
+                elsif ((index $self->{curInfo}->{inker}, $origtext) == -1)
+                {
+                    $self->{curInfo}->{inker} .= ", ";
+                    $self->{curInfo}->{inker} .= $origtext;
+                }
+            }
+            elsif ($self->{insideLetterers})
+            {
+                if ($self->{curInfo}->{letterer} eq "")
+                {
+                    $self->{curInfo}->{letterer} = $origtext;
+                }
+                elsif ((index $self->{curInfo}->{letterer}, $origtext) == -1)
+                {
+                    $self->{curInfo}->{letterer} .= ", ";
+                    $self->{curInfo}->{letterer} .= $origtext;
+                }
+            }
+            elsif ($self->{insideArtists})
+            {
+                if ($self->{curInfo}->{artist} eq "")
+                {
+                    $self->{curInfo}->{artist} = $origtext;
+                }
+                elsif ((index $self->{curInfo}->{artist}, $origtext) == -1)
+                {
+                    $self->{curInfo}->{artist} .= ", ";
+                    $self->{curInfo}->{artist} .= $origtext;
+                }
             }
             elsif ($self->{insidePencillers})
             {
@@ -411,8 +463,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     $self->{curInfo}->{illustrator} .= ", ";
                     $self->{curInfo}->{illustrator} .= $origtext;
                 }
-
-                $self->{insidePencillers} = 0;
             }
             elsif ($self->{insideColorists})
             {
@@ -425,8 +475,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     $self->{curInfo}->{colourist} .= ", ";
                     $self->{curInfo}->{colourist} .= $origtext;
                 }
-
-                $self->{insideColorists} = 0;
             }
             elsif ($origtext eq "Synopsis: ")
             {
@@ -442,6 +490,13 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 }
                 $self->{nextisSynopsis} = 0;
             }
+            elsif ($self->{insideStories} eq 1)
+            {
+                return if ($origtext eq 'Login');
+                return if ($origtext =~ m/^[\s\t]*$/);
+                $self->{curInfo}->{synopsis} .= "\nStory: ".$origtext;
+                $self->{insideStories} = 0;
+            }
             elsif ($self->{insideCoverDate})
             {
                 $self->{curInfo}->{printdate} = $origtext;
@@ -453,6 +508,26 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{curInfo}->{publishdate} = $self->{curInfo}->{printdate};
             }
         }
+    }
+
+    sub clearFields
+    {
+        my $self = shift;
+
+        $self->{nextisWriters}    = 0;
+        $self->{nextisPencillers} = 0;
+        $self->{nextisColorists}  = 0;
+        $self->{nextisInkers}     = 0;
+        $self->{nextisLetterers}  = 0;
+        $self->{nextisArtists}    = 0;
+        $self->{insideWriters}    = 0;
+        $self->{insidePencillers} = 0;
+        $self->{insideColorists}  = 0;
+        $self->{insideInkers}     = 0;
+        $self->{insideLetterers}  = 0;
+        $self->{insideArtists}    = 0; 
+        
+        $self->{insideStories}    = 0;   
     }
 
     sub new
@@ -470,6 +545,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         $self->{resultsTableColumn} = 0;
         $self->{curName}            = undef;
         $self->{curUrl}             = undef;
+        $self->clearFields();
 
         return $self;
     }
