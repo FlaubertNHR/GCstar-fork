@@ -41,7 +41,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            return if ( $self->{isFound} eq 2 );
             if (($tagname eq 'td') && ($attr->{class} eq 'onglet_bleu'))
             {
                 $self->{isFound} = 1 ;
@@ -108,7 +107,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                    $self->{itemIdx}++;
                    $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
                    $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthor};
-                   $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/" . $attr->{href};
+                   $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/" . $attr->{href}
+                       if (! $self->{itemsList}[$self->{itemIdx}]->{url});
                 }
             }
             elsif ($tagname eq 'h1')
@@ -118,10 +118,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|./niourf.asp\?numlivre=|i))
             {
-                $self->{itemIdx}++;
+                $self->{itemIdx}++ if ($self->{isFound} ne 2);
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
                 $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthor};
-                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/" . $attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/" . $attr->{href}
+                    if (! $self->{itemsList}[$self->{itemIdx}]->{url});
             }
             elsif (($tagname eq 'td') && ($attr->{class} eq 'onglet_biblio1'))
             {
@@ -204,7 +205,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $tagname) = @_;
 
-        $self->{isFound} = 0 ;
         $self->{inside}->{$tagname}--;
         $self->{isAnalyse} = 0 if ($tagname eq 'span');
     }
@@ -265,6 +265,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $origtext =~ s/\s+$//g;
                 if ($origtext eq 'Fiche livre')
                 {
+                   # directly on final page : the search list has only one book 
                    $self->{itemIdx}++;
                    $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
                    $self->{isFound} = 2 ;
@@ -413,13 +414,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isDescription})
             {
-                if ($origtext =~ m/Pas de texte sur la quatri.me de couverture\./i)
-                {
-                }
-                else
-                {
-                    $self->{curInfo}->{description} .= $origtext ."\n";
-                }
+                # if ($origtext =~ m/Pas de texte sur la quatri.me de couverture\./i)
+                $self->{curInfo}->{description} .= $origtext."\n";
             }
             elsif ($origtext =~ m/Traduction de/i)
             {
