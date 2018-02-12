@@ -512,6 +512,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                $html2 =~ s|\x{85}|...|gi;
                $html2 =~ s|\x{8C}|OE|gi;
                $html2 =~ s|\x{9C}|oe|gi;
+               $html2 =~ s|</?sup>||gi;
 
                $html = substr($html, 0, $found) . "><mytpf id=\"TPFSTARTCOMMENTTPF\">" . $html2 . "</mytpf><mytpf id=\"TPFENDCOMMENTTPF\"></mytpf>";
             }
