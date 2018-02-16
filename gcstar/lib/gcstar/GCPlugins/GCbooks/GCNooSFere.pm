@@ -332,27 +332,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isAuthor} eq 2)
             {
+                if (! ($origtext =~ m/^[-A-Z ]+$/) && ($origtext =~ m/ /))
+                {
+                    # detect surname in capital letter and invert with name
+                    $origtext = reverse $origtext;
+                    $origtext =~ s/^([-A-ZÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÔÖ ]+) (.*)/$2 $1/;
+                    $origtext = reverse $origtext; 
+                }
                 if (($self->{curInfo}->{authors} eq '') && ($origtext ne ''))
                 {
                    $self->{curInfo}->{authors} = $origtext;
-                   my (@prenomnom) = split(/ /,$origtext);
-                   my $nom = ();
-                   $nom = pop (@prenomnom);
-                   my $prenom = ();
-                   $prenom = join(" ",@prenomnom);
-                   my $nomprenom = join (' ',$nom, $prenom);
-                   $self->{curInfo}->{authors} = $nomprenom;
                 }
                 elsif ($origtext ne '')
                 {
-                   $self->{curInfo}->{authors} .= ', ';
-                   my (@prenomnom) = split(/ /,$origtext);
-                   my $nom = ();
-                   $nom = pop (@prenomnom);
-                   my $prenom = ();
-                   $prenom = join(" ",@prenomnom);
-                   my $nomprenom = join (' ',$nom, $prenom);
-                   $self->{curInfo}->{authors} .= $nomprenom;
+                   $self->{curInfo}->{authors} .= ', '.$origtext;
                 }
                 $self->{isAuthor} = 1 ;
             }
