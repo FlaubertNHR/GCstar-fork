@@ -198,40 +198,23 @@ my $JSONResultsStructure = "";
 					$self->{curInfo}->{publisher}=$_->{volumeInfo}->{publisher};
 				}
 				
-				#Now the author - the problem is that it's not present in this json, 
-				#we have to download another one, the one from searching.
-				my $durl="https://www.googleapis.com/books/v1/volumes?q=".$_->{id}."&maxResults=40";
-				my $id2=$_->{id};
-				my $htm2 = get $durl;
-				my $json2 = decode_json($htm2);
-				
-				#we will get a set of books in this json, as searching by id is case insensitive
-				#so searching ID like eRe444 will throw both eRe444 as ERE444, erE444 etc.
-				for (@{$json2->{items}})
+				if (defined $_->{volumeInfo}->{authors} )
 				{
-					if (defined $_->{volumeInfo})
-					{
-						if ($_->{id} eq $id2) #got an ID
-						{
-							#decode authors
-							my $a=0;	
-							my $authors1="";
-							while (defined $_->{volumeInfo}->{authors}[$a])
-							{
-								$authors1 = $authors1 . ", " .$_->{volumeInfo}->{authors}[$a];
-								$a++;
-							}
-							substr($authors1,0,2)=""; #todo optimize.
-							$self->{curInfo}->{authors}=$authors1;
-							last;
-						}
-					}
+    	                            #decode authors
+                                    my $a=0;        
+                                    my $authors1="";
+                                    while (defined $_->{volumeInfo}->{authors}[$a])
+                                    {
+                                            $authors1 = $authors1 . ", " .$_->{volumeInfo}->{authors}[$a];
+                                            $a++;
+                                    }
+                                    substr($authors1,0,2)=""; #todo optimize.
+                                    $self->{curInfo}->{authors}=$authors1;
 				}
 				
 				#The only thing left is series. This is not present in any 
 				#JSON. It has to be carefully extracted from HTML.
-				$durl=$self->{curInfo}->{web};
-				$htm2 = get $durl;
+				my $htm2 = $self->loadPage($self->{curInfo}->{web}, 0, 0);
 				$htm2 =~ m|(?<=q\=bibliogroup:%22)(.*)(?=%22)|g;
 				my $ser=$1;
 				$ser =~ s/\+/ /g; #TODO - how about diacritized characters here?
