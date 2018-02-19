@@ -359,7 +359,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "Merlin";
+        return "ZZZ Merlin";
     }
     
     sub getCharset

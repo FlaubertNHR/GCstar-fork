@@ -397,7 +397,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "Casadelibro";
+        return "ZZZ Casadelibro";
     }
     
     sub getAuthor

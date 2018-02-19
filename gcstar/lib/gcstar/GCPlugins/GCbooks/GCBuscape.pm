@@ -451,7 +451,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "Buscape";
+        return "ZZZ Buscape";
     }
     
     sub getCharset

@@ -447,7 +447,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "BDGest";
+        return "ZZZ BDGest";
     }
     
     sub getCharset

@@ -350,7 +350,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "InternetBookShop";
+        return "ZZZ InternetBookShop/IBS";
     }
     
     sub getCharset
