@@ -538,7 +538,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "nooSFere";
+        return "NooSFere";
     }
 
     sub getCharset
