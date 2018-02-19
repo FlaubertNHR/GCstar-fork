@@ -91,7 +91,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                          $self->{itemIdx}++;
                          $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
                          $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthor};
-                         $self->{itemsList}[$self->{itemIdx}]->{edition} = substr($html,$index2+1,$index3-$index2-1);
+                         $self->{itemsList}[$self->{itemIdx}]->{publisher} = substr($html,$index2+1,$index3-$index2-1);
                          $html = substr($html, $index0, length($html)-$index0);
                          $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/niourf.asp?numlivre=" . substr($html,0,$index1-$index0);
                       }
