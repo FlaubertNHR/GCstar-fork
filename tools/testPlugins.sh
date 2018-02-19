@@ -103,6 +103,7 @@ test_sites_Books() {
     test_site Books GCbooks "AmazonUS" "Amazon (US)" "East of Eden"
     test_site Books GCbooks "Bdphile"  "Bdphile"     "Aquablue"
     test_site Books GCbooks "FnacFR"   "Fnac (FR)"   "A la recherche du temps perdu"
+    test_site Books GCbooks "GBooks"   "Google Books" "Harry Potter"
     test_site Books GCbooks "nooSFere" "nooSFere"    "Harry Potter"
 
     # plugins to check
@@ -115,21 +116,22 @@ test_sites_Books() {
     # plugins that don't work
     #test_site Books GCbooks "Adlibris (FI)" "Adlibris (FI)" "xxx" https://www.adlibris.com/fi/haku?q=harry+potter
     #test_site Books GCbooks "Adlibris (SV)" "Adlibris (SV)" "xxx" https://www.adlibris.com/se/sok?q=harry+potter
-    #test_site Books GCbooks "Alapage" "Alapage" "xxx" 
     #test_site Books GCbooks "Bol" "#" "Harry Potter" http://www.mondadoristore.it/search/?g=Harry+potter&crc=600&bld=15&swe=N&escal=S&accum=N
-    #test_site Books GCbooks "#Buscape" "#Buscape" "Harry Potter" http://www.buscape.com.br/livros/harry-potter
-    #test_site Books GCbooks "#Casadelibro" "#Casadelibro" "Harry Potter" https://www.casadellibro.com/libros-harry-potter/151
-    #test_site Books GCbooks "#Fnac (PT)" "# Fnac (PT)" "Harry Potter" https://www.fnac.pt/SearchResult/ResultList.aspx?SCat=0%211&Search=harry+potter&sft=1&sa=0
-    #test_site Books GCbooks "#ISBNdb" "#ISBNdb" "9789544464912" http://isbndb.com/search/all?query=9789544464912
+    #test_site Books GCbooks "Buscape" "#Buscape" "Harry Potter" http://www.buscape.com.br/livros/harry-potter
+    #test_site Books GCbooks "Casadelibro" "#Casadelibro" "Harry Potter" https://www.casadellibro.com/libros-harry-potter/151
+    #test_site Books GCbooks "Fnac (PT)" "# Fnac (PT)" "Harry Potter" https://www.fnac.pt/SearchResult/ResultList.aspx?SCat=0%211&Search=harry+potter&sft=1&sa=0
+    #test_site Books GCbooks "InternetBookShop" "#InternetBookShop" "Harry Potter"
+    #test_site Books GCbooks "ISBNdb" "#ISBNdb" "9789544464912" http://isbndb.com/search/all?query=9789544464912
+    #test_site Books GCbooks "Mediabooks" "#Mediabooks" "Harry Potter"
+    #test_site Books GCbooks "Merlin" "#Merlin" "Harry Potter"
+    #test_site Books GCbooks "NUKat" "#NUKat" "Harry Potter"
+    #test_site Books GCbooks "Saraiva" "#Saraiva" "Harry Potter"
 
-    #test_site Books GCbooks "#InternetBokHandeln" "#InternetBokHandeln" "Harry Potter"
-    #test_site Books GCbooks "#InternetBookShop" "#InternetBookShop" "Harry Potter"
-    #test_site Books GCbooks "#LiberOnWeb" "#LiberOnWeb" "Harry Potter"
+    # plugin for sites that closed
+    #test_site Books GCbooks "Alapage" "Alapage" "xxx" 
+    #test_site Books GCbooks "InternetBokHandeln" "#InternetBokHandeln" "Harry Potter"
     #test_site Books GCbooks "Mareno" "Mareno" "Harry Potter"
-    #test_site Books GCbooks "#Mediabooks" "#Mediabooks" "Harry Potter"
-    #test_site Books GCbooks "#Merlin" "#Merlin" "Harry Potter"
-    #test_site Books GCbooks "#NUKat" "#NUKat" "Harry Potter"
-    #test_site Books GCbooks "#Saraiva" "#Saraiva" "Harry Potter"
+    #test_site Books GCbooks "LiberOnWeb" "#LiberOnWeb" "Harry Potter"
 }
 
 test_sites_Films() {
