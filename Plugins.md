@@ -31,11 +31,11 @@ Status of plugins and link to current development
 
 | Plugin               | Lang | Authors          | Status | Comment | Branch |
 | ------               | ---  | ------           | -----  | ------- | ------ |
-| Amazon CA-UK-US      | EN   | Varkolak-Kerenoc | ok     | | [Plugin_Books_Amazon]
-| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | | [Plugin_Books_Amazon]
-| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | | [Plugin_Books_Amazon (https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)|
+| Amazon CA-UK-US      | EN   | Varkolak-Kerenoc | ok     | | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)
+| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)
+| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)|
 | Bdphile              | FR   | Jonas/jojotux    | ok     | | [Plugin_Bdphile] (https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bdphile) |
-| BibliotekaNarodowa   | PL   | MW               | ok     | ISBN search to fix | [Plugin_BibliotekaNarodowa](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque/Plugin_BibliotekaNarodowa) |
+| BibliotekaNarodowa   | PL   | MW               | ok     | to fix (ISBN search) | [Plugin_BibliotekaNarodowa](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque/Plugin_BibliotekaNarodowa) |
 | Bokkilden            | NO   | Tian             | ok     | | [Plugin_Bokkilden](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bokkilden) |
 | Chapitre             | FR   | TPF-Kerenoc      | ok     | | [Plugin_Chapitre] (https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre) |
 | Doubanbook 豆瓣               | ZH   | BW               | ok     | |
