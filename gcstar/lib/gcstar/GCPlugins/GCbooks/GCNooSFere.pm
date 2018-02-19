@@ -72,7 +72,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?numitem=/i) && ($attr->{href} =~ m/numediteur=/i))
             {
-                my $html = $self->loadPage( "https://www.noosfere.org/livres/" . $attr->{href}, 0, 1 );
+                my $html = $self->loadPage( "https://www.noosfere.org/livres/" . $attr->{href}, 0, 0 );
                 my $found = index($html,"Fiche livre&nbsp;: les &eacute;ditions");
                 if ( $found >= 0 )
                 {
@@ -377,7 +377,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{isEdition} eq 2)
             {
                 my $numero = $origtext;
-                $numero =~ s/,.*//;
+                $numero =~ s/[-,].*//;
                 $numero =~ s/[^0-9]*//g;
                 $self->{curInfo}->{rank} = $numero if ($numero =~ m/[0-9]+/);
                 $self->{isEdition} = 0 ;
