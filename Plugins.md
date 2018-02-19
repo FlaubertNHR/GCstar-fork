@@ -45,7 +45,7 @@ Status of plugins and link to current development
 | NooSFere             | FR   | Varkolak         | ok     | | [Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere) | 
 | AdLibris (FI)        | FI   | TPF              | nok    | to fix | 
 | AdLibris (SV)        | SV   | TPF              | nok    | to fix | 
-| BDGuest              | FR   | jpa31            | nok    | Site Bedetheque (comics) |
+| BDGuest              | FR   | jpa31            | nok    | to fix (Bedetheque comics) |
 | Bol                  | IT   | TPF-UnclePetros  | nok    | to fix (moved to Mondadori) |
 | Buscape              | PT   | TPF              | nok    | to fix | 
 | Casadelibro          | ES   | PPF              | nok    | to fix | 
