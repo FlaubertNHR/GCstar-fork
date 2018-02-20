@@ -54,6 +54,7 @@
         Language => 'Langue',
         Genre => 'Genres',
         Serie => 'Série',
+        Volume => 'Tome',       
         Rank => 'Rang',
         Bookdescription => 'Description',
         Pages => 'Pages',
@@ -65,7 +66,7 @@
         Url => 'Page web',
         Translator => 'Traducteur',
         Artist => 'Artiste',
-        DigitalFile => 'Digital version',
+        DigitalFile => 'Version numérique',
 
         General => 'Fiche',
         Details => 'Détails',

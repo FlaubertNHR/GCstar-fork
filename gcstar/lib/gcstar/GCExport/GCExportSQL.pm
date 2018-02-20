@@ -91,6 +91,11 @@ use GCExport::GCExportBase;
         return "SQL";
     }
     
+    sub getFilePatterns
+    {
+       return (['SQL (*.sql)', '*.sql']);
+    }
+
     sub preProcess
     {
         my $self =  shift;

@@ -49,6 +49,11 @@ use GCExport::GCExportBase;
         return "CSV";
     }
     
+    sub getFilePatterns
+    {
+       return (['CSV (*.csv)', '*.csv']);
+    }
+
     sub getOptions
     {
         my $self = shift;

@@ -337,18 +337,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		my ($self, $word) = @_;
 		
 		return "http://www.internetbookshop.it/ser/serpge.asp?type=keyword&x=".$word;
+                return "https://www.ibs.it/ser/serpge.asp?type=keyword&x=".$word;
     }
     
     sub getItemUrl
     {
 		my ($self, $url) = @_;
         return $url if $url;
+        return 'http://www.ibs.it/';
         return 'http://www.internetbookshop.it/';
     }
 
     sub getName
     {
-        return "InternetBookShop";
+        return "ZZZ InternetBookShop/IBS";
     }
     
     sub getCharset

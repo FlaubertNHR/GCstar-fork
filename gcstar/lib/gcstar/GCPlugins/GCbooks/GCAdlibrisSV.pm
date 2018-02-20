@@ -46,7 +46,7 @@ use GCPlugins::GCbooks::GCbooksAdlibrisCommon;
 
     sub getName
     {
-        return "Adlibris (SV)";
+        return "ZZZ Adlibris (SV)";
     }
     
     sub getLang

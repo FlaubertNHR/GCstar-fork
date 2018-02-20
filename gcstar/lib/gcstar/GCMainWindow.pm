@@ -2567,7 +2567,7 @@ use Gtk2;
         my $self = shift;
         my $dialog = $self->getDialog('Stats');
         (my $title = $self->{windowTitle}) =~ s/ - GCstar$//;
-        $dialog->setData($self->{model}, $self->{items}->getItemsListFiltered, $title);
+        $dialog->setData($self->{model}, $self->{items}->getItemsListFiltered($self->{filterSearch}->getCurrentSearch), $title);
         $dialog->show;
         #my $dialog = new GCStatsDialog($self);
         #$dialog->setData($self->{model}, $self->{items}->getItemsListFiltered);

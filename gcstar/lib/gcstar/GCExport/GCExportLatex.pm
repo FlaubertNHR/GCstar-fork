@@ -23,7 +23,12 @@ use GCExport::GCExportBase;
         my $self = shift;
         return "Latex";
     }
-    
+ 
+     sub getFilePatterns
+    {
+       return (['LATEX (*.tex)', '*.tex']);
+    }
+   
     sub getOptions {
         my $self = shift;
 	return [

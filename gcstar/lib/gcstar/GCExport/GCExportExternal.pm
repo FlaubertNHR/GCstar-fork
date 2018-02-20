@@ -195,6 +195,12 @@ use GCExport::GCExportBase;
 #        
 #        return "External";
 #    }
+
+    sub getFilePatterns
+    {
+       return (['GCstar (*.gcs, *.gcz)', '*.gc[sz]']);
+    }
+
     
     sub getEndInfo
     {

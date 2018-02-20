@@ -64,11 +64,9 @@ use GCExport::GCExportBase;
         return "XML";
     }
 
-    sub getSuffix
+    sub getFilePatterns
     {
-        my $self = shift;
-        
-        return "";
+       return (['XML (*.xml)', '*.xml']);
     }
     
     sub needsUTF8

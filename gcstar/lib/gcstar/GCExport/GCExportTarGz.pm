@@ -49,7 +49,12 @@ use GCExport::GCExportBase;
 
         return $self;
     }
-    
+
+    sub getFilePatterns
+    {
+       return (['TarGz (*.tgz)', '*.tgz']);
+    }
+
     sub wantsOsSeparator
     {
         return 0;

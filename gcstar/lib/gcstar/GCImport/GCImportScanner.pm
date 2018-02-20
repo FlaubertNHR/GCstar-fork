@@ -23,6 +23,12 @@ package GCImport::GCImportList;
 ###################################################
 
 use strict;
+use warnings;
+use diagnostics;
+use threads;
+use threads::shared;
+
+
 
 use GCImport::GCImportBase;
 
@@ -30,7 +36,11 @@ use GCImport::GCImportBase;
     package GCScannerDialog;
     use base 'GCModalDialog';
     use XML::Simple;
-    
+    use Sys::Hostname;
+    use Socket;
+ 
+    my $scanned :shared;   
+
     sub new
     {
         my ($proto, $parent, $lang, $model, $serverSocket) = @_;
@@ -39,14 +49,15 @@ use GCImport::GCImportBase;
                                        $lang->{Waiting});
         bless($self, $class);
 
+        $scanned = '';
+        $self->{thr} = undef;
+        $self->{timer} = undef;
+        $self->{socket} = undef;
+        
         $self->{lang} = $lang;
         $self->{model} = $model;
         $self->{accepted} = 0;
-        if ($serverSocket)
-        {
-            $self->{network} = 1;
-            $self->{serverSocket} = $serverSocket;
-        }
+        print "\nDBG ScannedDialog";
         my $table = new Gtk2::Table(2, 2);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::margin);
@@ -57,12 +68,20 @@ use GCImport::GCImportBase;
         $table->attach($self->{promptLabel}, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
         my $eanLabel = new GCLabel($lang->{EAN});
         $self->{ean} = new GCShortText;
-        $self->{ean}->signal_connect('activate' => sub {$self->response('ok')} );
-        if (!$self->{network})
+        if ($serverSocket)
         {
-            $table->attach($eanLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
-            $table->attach($self->{ean}, 1, 2, 2, 3, ['fill', 'expand'], 'fill', 0, 0);
+            my $waitingMsg = "Waiting on ".inet_ntoa((gethostbyname(hostname))[4]);
+            $self->{ean}->setValue($waitingMsg);
+            print "\nDBG Importerscanner ".$waitingMsg;
+            $self->{network} = 1;
+            $self->{serverSocket} = $serverSocket;
         }
+        else
+        {
+            $self->{ean}->signal_connect('activate' => sub {$self->response('ok')} );        
+        }
+        $table->attach($eanLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
+        $table->attach($self->{ean}, 1, 2, 2, 3, ['fill', 'expand'], 'fill', 0, 0);
         $self->vbox->pack_start($table, 1, 1, 0);
         $table->show_all;
         $self->setCancelLabel($lang->{Terminate});
@@ -95,30 +114,86 @@ use GCImport::GCImportBase;
     sub readSocket
     {
         my ($self) = @_;
-        Glib::Source->remove($self->{socketWatch});
+        print "\nDBG readSocket";
+        Glib::Source->remove($self->{socketWatch}) if $self->{socketWatch};
         my $socket = $self->{socket};
         my $line = <$socket>;
+        print "\nDBG readSocket empty cancelling " if !$line;
+        if ($^O =~ /win32/i && !$line)
+        {
+            $self->{socket}->close;
+            $self->{socket} = undef;
+            print "\nDBG readSocket stopping thread";
+            threads->exit(1);
+            return;
+        }
         $self->response('cancel') if !$line;
+        print "\nDBG readSocket got ".$line;
         my $xs = XML::Simple->new;
         my $scan = $xs->XMLin($line);
         my $code = $scan->{scan}->{content};
-        $code = $self->eanToIsbn($code)
-            if $self->{model} eq 'GCbooks';
+        #$code = $self->eanToIsbn($code)
+        #    if $self->{model} eq 'GCbooks';
         $self->{ean}->setValue($code);
         $self->{previousCode} = $code;
-        $self->response('ok');
+        print "\nDBG readSocket code ".$code;
+        $scanned = $code if ($^O =~ /win32/i && $scanned ne '_STOP_');
+        $self->response('ok') if ($^O !~ /win32/i);        
     }
     
     sub waitForCode
     {
         my $self = shift;
-        $self->{socketWatch} = Glib::IO->add_watch($self->{socket}->fileno,
-          'in',
-          sub {
-              $self->readSocket;
-          });
+        print "\nDBG waitForCode ";
+        if ($^O !~ /win32/i)
+        {
+            print "\nDBG waitForCode wait for read";
+            $self->{socketWatch} = Glib::IO->add_watch($self->{socket}->fileno,
+            'in',
+            sub {
+                  $self->readSocket;
+            });
+            print "\nDBG waitForCade wait for read launched";
+        }
+        else
+        {
+            #$self->{thr}->detach;
+            $SIG{'KILL'} = sub { 
+                print "\nDBG waitForCode killed ".$self->{socket};
+                $self->{socket}->close if $self->{socket};
+                print "\nDBG waitForCode socket closed ".$self->{socket};
+                threads->exit(); 
+                print "\nDBG waitForCode socket end ";
+            };
+            print "\nDBG waitForCode socket ".$self->{socket};
+            $self->{socket} = $self->{serverSocket}->accept
+                if (! $self->{socket});
+            print "\nDBG waitForCode socket connect accepted";
+            my $loop = 1;
+            while ($loop && $scanned ne '_STOP_')
+            {
+                $self->readSocket;
+                $loop = 0 if ($scanned eq '');
+                print "\nDBG waitForCode loop ".$loop." ".$scanned;
+                
+            }
+        }
     }
-
+    
+    sub clock {
+        my $self = shift;
+        print "\nDBG clock";
+        if ($scanned ne '')
+        {
+            print "\nDBG clock ean ".$scanned;
+            $self->{ean}->setValue($scanned);
+            $scanned = '';
+            $self->response('ok');
+            return 0;
+        }
+        return 1;
+    }
+    
     sub eanToIsbn
     {
         my ($self, $code) = @_;
@@ -132,41 +207,69 @@ use GCImport::GCImportBase;
         }
         $checkSum %= 11;
         $checkSum = 'X' if $checkSum == 10;
+        print "\nScanner ISBN ".$sub.$checkSum;
         return $sub.$checkSum;
     }
 
     sub show
     {
         my $self = shift;
+        my $thr = shift;
+        
         $self->SUPER::show();
         $self->show_all;
         $self->showMe;
         if ($self->{network})
         {
+            print "\nDBG show accepted ".$self->{accepted};
             if (!$self->{accepted})
             {
-                $self->{serverWatch} = Glib::IO->add_watch($self->{serverSocket}->fileno,
-                    'in',
-                    sub {
-                        $self->{socket} = $self->{serverSocket}->accept;
-                        $self->{accepted} = 1;
-                        $self->waitForCode;
-                    });
+                if ($^O =~ /win32/i)
+                {
+                    Glib::Object->set_threadsafe (1);
+                    $self->{thr} = threads::async(\&waitForCode, $self)
+                        if (! $self->{thr});
+                    $self->{thr}->set_thread_exit_only(1);
+                    # $self->{thr}->detach;
+                    $self->{timer} = Glib::Timeout->add (1000,\&clock, $self, $self->{thr});
+                    # $thr->join;
+                }
+                else
+                {
+                    $self->{serverWatch} = Glib::IO->add_watch($self->{serverSocket}->fileno,
+                        'in',
+                        sub {
+                            $self->{socket} = $self->{serverSocket}->accept;
+                            $self->{accepted} = 1;
+                            $self->waitForCode;
+                        });
+                }
+            
             }
             else
             {
-                $self->waitForCode;
+                $self->waitForCode if ($^O !~ /win32/i);
             }
         }
         else
         {
+            print "\nDBG show empty focus";
             $self->{ean}->setValue('');
             $self->{ean}->grab_focus;
         }
+        print "\nDBG dialog run";
         my $code = $self->run;
+        print "\nDBG dialog end run ".$code;
         $self->hide;
         return $self->{ean}->getValue if $code eq 'ok';
-        $self->{socket}->close if $self->{socket};
+        Glib::Source->remove($self->{timer}) if ($self->{timer});
+        $self->{socket}->close if ($self->{socket});
+        $self->{socket} = undef;
+        $scanned = '_STOP_';
+        #print "\nDBG killing thread ".$self->{thr}." ".ref($self->{thr});
+        #$self->{thr}->kill('TERM');
+        #$self->{thr}->kill('KILL')->detach if $self->{thr};
+        #print "\nDBG thread closed";
         return undef;
     }
 }
@@ -305,6 +408,7 @@ use GCImport::GCImportBase;
         my $socket;
         if ($self->{options}->{type} eq 'Network')
         {
+            print "\nDBG new socket ".$self->{options}->{port};
             $socket = new IO::Socket::INET(
                 LocalPort => $self->{options}->{port},
                 Proto => 'tcp',

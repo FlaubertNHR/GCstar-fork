@@ -457,7 +457,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "Bol";
+        return "ZZZ Bol/Mondadori";
     }
     
     sub getCharset

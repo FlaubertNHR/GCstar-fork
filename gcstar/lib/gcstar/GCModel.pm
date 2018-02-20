@@ -750,6 +750,7 @@ our $linkNameSeparator = '##';
                 label => 'PanelFavourite',
                 init => '0',
                 group => 'tagpanel',
+                notnull => 'true',
                 imported => 'false'
             },
             {
@@ -1463,6 +1464,7 @@ our $linkNameSeparator = '##';
         my $result = $backend->save([$info],
                                     $self->{defaultValuesInformation},
                                     undef,
+                                    1,
                                     1);
         if ($result->{error})
         {

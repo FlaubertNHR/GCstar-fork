@@ -165,7 +165,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "豆瓣";
+        return " 豆瓣";
     }
     
 

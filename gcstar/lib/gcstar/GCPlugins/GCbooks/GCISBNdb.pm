@@ -342,7 +342,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "ISBNdb";
+        return "ZZZ ISBNdb";
     }
     
     sub getCharset

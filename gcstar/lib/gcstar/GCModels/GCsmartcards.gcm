@@ -84,12 +84,12 @@ name="GCsmartcards">
 		<field value="year2" group="Main" init="" label="Year2" type="date" />
 
 		<field value="comments1" group="Main" init="" label="Comments1" type="long text" />
-		<field value="exchange" group="Main" init="0" label="Exchange" type="yesno" />
-		<field value="wanted" group="Main" init="0" label="Wanted" type="yesno" />
-		<field value="condition" group="Main" init="0" label="Condition" type="yesno" />
+		<field value="exchange" group="Main" init="0" label="Exchange" type="yesno" notnull="true" />
+		<field value="wanted" group="Main" init="0" label="Wanted" type="yesno" notnull="true" />
+		<field value="condition" group="Main" init="0" label="Condition" type="yesno" notnull="true" />
 
-		<field value="variety" group="Main" init="0" label="Variety" type="yesno" />
-		<field value="charge" group="Main" init="0" label="Charge" type="yesno" />
+		<field value="variety" group="Main" init="0" label="Variety" type="yesno" notnull="true" />
+		<field value="charge" group="Main" init="0" label="Charge" type="yesno" notnull="true" />
 
 		<field value="color" flat="true" group="Main" history="true" init="" label="Color" type="short text" />
 

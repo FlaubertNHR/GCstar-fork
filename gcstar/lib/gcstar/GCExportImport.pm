@@ -218,7 +218,7 @@ use GCDialogs;
             $self->{file}->setType($self->{fileType}, $self->{withFilter});
         }
         $self->{file}->setPatternFilter($module->getFilePatterns)
-            if ($self->{type} eq 'import');
+            if ($self->{type} eq 'import' || $self->{type} eq 'export');
 
         $module->setModel($self->{parent}->{model});
         # sorter will only be created for export modules.
@@ -502,7 +502,7 @@ use GCDialogs;
         #$hbox->pack_start($labelFile,0,0,5);
         
         $self->{fileType} = ($type eq 'import') ? 'open' : 'save';
-        $self->{withFilter} = ($self->{type} eq 'import') ? 1 : 0;
+        $self->{withFilter} = ($self->{type} =~ m/(im|ex)port/) ? 1 : 0;
         $self->{file} = new GCFile($self,
                                    $parent->{lang}->{FileChooserOpenFile},
                                    $self->{fileType},

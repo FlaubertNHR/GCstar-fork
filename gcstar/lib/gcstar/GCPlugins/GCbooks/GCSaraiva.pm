@@ -275,7 +275,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "Saraiva";
+        return "ZZZ Saraiva";
     }
     
     sub getCharset

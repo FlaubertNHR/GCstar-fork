@@ -29,24 +29,36 @@ Status of plugins and link to current development
 ## Books
 
 
-| Plugin | Authors | Status | Comment | Branch |
-| ------ | ------- | ------ | ------- | ------ |
-| Amazon FR et DE livres  | (Ubuntu-FR/Varkolak - Kerenoc | ok | | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)|
-| Chapitre | Kerenoc | ok | | [Plugin_Chapitre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre) |
-| Bdphile | Jonas/jojotux | ok | | [Plugin_Bdphile](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bdphile) |
-| Bedetheque | jpa31 | ok | | [Plugin_Bedetheque](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque) |
-| BibliotekaNarodowa | MW | ok | | [Plugin_BibliotekaNarodowa](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque/Plugin_BibliotekaNarodowa) |
-| Bokkilden | Tian | ok | | [Plugin_Bokkilden](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bokkilden) |
-| Fnac | Kerenoc | ok | | [Plugin_FNAC](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC) |
-| Imdb | snaporaz | ok | | [Plugin_Imdb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Imdb) |
-| LeLivre | Varkolak | ok | | [Plugin_Le-Livre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre) |
-| NooSFere | Varkolak | ok | | [Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere) |
-| Google Books (MW) | MW | nok | fix available ? | |
-| Discogs | Ilpiero | nok | fix available ? | |
-| Bonito | WG | nok | fix available ? | |
-| Merlin | WG | nok | fix available ? | |
-| ~~Alapage~~ | | nok | closed site : to remove | |
-| ~~Mareno~~ | | nok | closed site : to remove | |
+| Plugin               | Lang | Authors          | Status | Comment | Branch |
+| ------               | ---  | ------           | -----  | ------- | ------ |
+| Amazon CA-UK-US      | EN   | Varkolak-Kerenoc | ok     | | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)
+| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)
+| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | | [Plugin_Books_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Books_Amazon)|
+| Bdphile              | FR   | Jonas/jojotux    | ok     | | [Plugin_Bdphile] (https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bdphile) |
+| BibliotekaNarodowa   | PL   | MW               | ok     | to fix (ISBN search) | [Plugin_BibliotekaNarodowa](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bedetheque/Plugin_BibliotekaNarodowa) |
+| Bokkilden            | NO   | Tian             | ok     | | [Plugin_Bokkilden](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Bokkilden) |
+| Chapitre             | FR   | TPF-Kerenoc      | ok     | | [Plugin_Chapitre] (https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Chapitre) |
+| Doubanbook 豆瓣               | ZH   | BW               | ok     | |
+| Fnac (FR)            | FR   | TPF-Kerenoc      | ok     | | [Plugin_FNAC] (https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FNAC) |
+| Google Books (MW)    | EN   | MW               | ok     | to fix (covers) | 
+| Le-Livre             | FR   | Varkolak         | ok     | | [Plugin_Le-Livre](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Le-Livre) 
+| NooSFere             | FR   | Varkolak         | ok     | | [Plugin_NooSFere](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_NooSFere) | 
+| AdLibris (FI)        | FI   | TPF              | nok    | to fix | 
+| AdLibris (SV)        | SV   | TPF              | nok    | to fix | 
+| BDGuest              | FR   | jpa31            | nok    | to fix (Bedetheque comics) |
+| Bol                  | IT   | TPF-UnclePetros  | nok    | to fix (moved to Mondadori) |
+| Buscape              | PT   | TPF              | nok    | to fix | 
+| Casadelibro          | ES   | PPF              | nok    | to fix | 
+| Fnac (PT)            | PT   | TPF              | nok    | to fix |
+| InternetBookshop IBS | IT   | TPF              | nok    | to fix (moved to IBS.it) |
+| ISBNdb               | EN   | TPF              | nok    | to fix | 
+| Merlin               | PL   | WG               | nok    | to fix | 
+| NUKat                | PL   | WG               | nok    | to fix |
+| Saraiva              | PT   | Nurev            | nok    | to fix |
+| ~~Alapage~~            | FR   | TPF              | ko     | closed site : removed | |
+| ~~InternetBokHandeln~~ | SV   | TPF              | ko     | closed site : removed | |
+| ~~LiberOnWer~~         | IT   | TPF              | ko     | closed site : removed | |
+| ~~Mareno~~             | PL   | WG               | ko     | closed site : removed | |
 
 ## Video games
  

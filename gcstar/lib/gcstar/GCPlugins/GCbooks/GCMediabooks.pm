@@ -310,7 +310,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "Mediabooks";
+        return "ZZZ Mediabooks/LeyaOnline";
     }
     
     sub getAuthor

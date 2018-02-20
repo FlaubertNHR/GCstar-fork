@@ -362,7 +362,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getName
     {
-        return "Fnac (PT)";
+        return "ZZZ Fnac (PT)";
     }
     
     sub getCharset

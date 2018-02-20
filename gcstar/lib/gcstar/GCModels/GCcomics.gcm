@@ -107,6 +107,24 @@ name="GCcomics">
 				init=""
 				group="info"
 				imported="true"/>
+                <field value="inker"
+                                type="history text"
+                                label="Inker"
+                                init=""
+                                group="info"
+                                imported="true"/>
+                <field value="artist"
+                                type="history text"
+                                label="Artist"
+                                init=""
+                                group="info"
+                                imported="true"/>
+                <field value="letterer"
+                                type="history text"
+                                label="Letterer"
+                                init=""
+                                group="info"
+                                imported="true"/>
 		<field value="publisher"
 				type="history text"
 				label="Publisher"
@@ -200,6 +218,7 @@ name="GCcomics">
 				label="Signing"
 				init="0"
 				group="details"
+				notnull="true"
 				imported="false"/>
 		<field value="cost"
 				type="number"
@@ -270,11 +289,17 @@ name="GCcomics">
 							<item type="label" for="title" row="0" col="0"/>
 							<item type="value" for="title" row="0" col="1" colspan="3"/>
 							<item type="label" for="writer" row="1" col="0"/>
-							<item type="value" for="writer" row="1" col="1" colspan="3"/>
+							<item type="value" for="writer" row="1" col="1" colspan="1"/>
+                                                        <item type="label" for="artist" row="1" col="2"/>
+                                                        <item type="value" for="artist" row="1" col="3" colspan="1"/>
 							<item type="label" for="illustrator" row="2" col="0"/>
-							<item type="value" for="illustrator" row="2" col="1" colspan="3"/>
+							<item type="value" for="illustrator" row="2" col="1" colspan="1"/>
+                                                        <item type="label" for="inker" row="2" col="2"/>
+                                                        <item type="value" for="inker" row="2" col="3" colspan="1"/>
 							<item type="label" for="colourist" row="3" col="0"/>
-							<item type="value" for="colourist" row="3" col="1" colspan="3"/>
+							<item type="value" for="colourist" row="3" col="1" colspan="1"/>
+                                                        <item type="label" for="letterer" row="3" col="2"/>
+                                                        <item type="value" for="letterer" row="3" col="3" colspan="1"/>
 							<item type="label" for="publisher" row="4" col="0"/>
 							<item type="value" for="publisher" row="4" col="1" colspan="3"/>
 						</item>
