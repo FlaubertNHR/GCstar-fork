@@ -5,7 +5,8 @@ Management of collections (films, music, games, books, etc...)
 
 ## Software
 
-The application is written in Perl with Gtk modules : it runs on Linux, Windows and MacOS.
+The application is written in Perl with Gtk modules : it runs on Linux, Windows and MacOS. 
+
 
 ## Project
 
@@ -39,6 +40,12 @@ GCstar peut être utilisé avec deux applications Android :
 
 * **GCstar Viewer** pour visualiser une collection
 * **GCstar Scanner** pour entrer des éléments dans une collection à partir de leur code barre
+
+# Installation
+
+The newest versions of GCstar are not packaged and require a manual [installation](Installation.md).
+
+La dernière version de GCstar nécessite une [installation](Installation.md) manuelle.
 
 # Plugins
 
