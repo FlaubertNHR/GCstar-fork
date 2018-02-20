@@ -92,6 +92,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
                          $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
                          $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthor};
                          $self->{itemsList}[$self->{itemIdx}]->{publisher} = substr($html,$index2+1,$index3-$index2-1);
+                         my $index4 = index($html, "numcollection=", $index3);
+                         my $index5 = index($html, "numediteur=", $index3);
+                         if ($index4 < $index5 || $index5 < 0)
+                         {
+                             # get collection 
+                             $index4 = index($html, '>', $index4);
+                             $index5 = index($html, "</", $index4);
+                             $self->{itemsList}[$self->{itemIdx}]->{edition} = substr($html, $index4+1, $index5-$index4-1);
+                         }
                          $html = substr($html, $index0, length($html)-$index0);
                          $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/niourf.asp?numlivre=" . substr($html,0,$index1-$index0);
                       }
