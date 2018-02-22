@@ -277,6 +277,9 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "publisher" )      && ( ! $self->{donePublisher} ) ) {
                 $self->{isPublisher} = 1;
             }
+            elsif ( ( $tagname eq "span" ) && ( $attr->{class} eq "collection" )      && ( ! $self->{doneCollection} ) ) {
+                $self->{isCollection} = 1;
+            }
             elsif ( ( $tagname eq "span" ) && ( $attr->{itemprop} eq "isbn" )           && ( ! $self->{doneISBN} ) ) {
                 $self->{isISBN} = 1;
             }
@@ -386,7 +389,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             }
             elsif ( $origtext =~ /La\sS.rie/gsi )
             {
-                $self->{curInfo}->{series} = $self->{perhapsseries} ;
                 $self->{curInfo}->{series} =~s/^\s+//;
                 $self->{curInfo}->{name} = $self->{curInfo}->{series}." ";
                 $self->{curInfo}->{name} .= sprintf("#%03d",$self->{curInfo}->{volume})." " if ($self->{curInfo}->{volume});
@@ -415,6 +417,12 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{curInfo}->{publisher} = $origtext;
                 $self->{isPublisher}   = 0 ;
                 $self->{donePublisher} = 1 ;
+            }
+            elsif ( $self->{isCollection} ) {
+                $origtext =~ s/^\(?(.*)\)$/$1/;
+                $self->{curInfo}->{collection} = $origtext;
+                $self->{isCollection}   = 0 ;
+                $self->{doneCollection} = 1 ;
             }
             elsif ( $self->{isISBN} ) {
                 $self->{curInfo}->{isbn} = $origtext;
@@ -506,6 +514,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{isISBN}         = 0;
                 $self->{isNumberboards} = 0;
                 $self->{isPublisher}    = 0;
+                $self->{isCollection}   = 0;
                 $self->{isSerie}        = 0;
                 $self->{isSynopsis}     = 0;
                 $self->{isTitle}        = 0;
