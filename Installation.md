@@ -4,7 +4,7 @@ GCstar is based on the Perl language and the GTK2 library.
 
 ## Linux
 
-On some Linux distributions, GCstar is available as a package and can be installed using the application manager or with a command line. 
+On some Linux distributions, GCstar is available as a package and can be installed using the application manager or with a command line. GCstar can be installed from the source code using the following instructions.
 
 ### Manual installation with *apt*
 
@@ -24,6 +24,9 @@ perl gcstar
 
 ## Windows 
 
+Windows installers for GCstar rely on outdated versions (1.7.0 and 1.7.1). GCstar can be installed from the source code using the following instructions.
+
+
 ### Manual installation using *ActivePerl*
 
 - Install Perl from the ActivePerl website
@@ -31,4 +34,9 @@ perl gcstar
 - Extract an archive of the current dev version ````https://gitlab.com/Kerenoc/GCstar/repository/Test/archive.zip````
 - In the newly created directory go in the ````gcstar\bin```` sub-directory
 - Execute ````perl gcstar````
+
+### Manual installation using *Strawberry Perl*
+
+- Follow the first part of the instructions available on GitHub ````https://github.com/tothi/gcstar-win32````
+ 
 
