@@ -80,7 +80,7 @@ name="GCcomics">
 				label="Volume"
 				init="1"		
 				min="0"
-				max="9999"
+				max="9999999"
 				group="main"
 				imported="true"/>				
 		<field value="title"
@@ -301,18 +301,20 @@ name="GCcomics">
                                                         <item type="label" for="letterer" row="3" col="2"/>
                                                         <item type="value" for="letterer" row="3" col="3" colspan="1"/>
 							<item type="label" for="publisher" row="4" col="0"/>
-							<item type="value" for="publisher" row="4" col="1" colspan="3"/>
-						</item>
+							<item type="value" for="publisher" row="4" col="1" colspan="1"/>
+                                                        <item type="label" for="collection" row="4" col="2"/>
+                                                        <item type="value" for="collection" row="4" col="3" colspan="1"/>
+ 						</item>
 					</item>
 					<item type="table" rows="1" cols="2" expand="true">
 						<item type="value" for="synopsis" row="0" col="0" expand="true"/>
 					</item>
 				</item>
 				<item type="tab" value="details" title="Details">
-					<item type="table" rows="7" cols="4">
-						<item type="label" for="collection" row="0" col="0"/>
-						<item type="value" for="collection" row="0" col="1" colspan="3"/>
-						<item type="label" for="type" row="1" col="0"/>
+					<item type="table" rows="6" cols="4" expand="true">
+                                               <item type="label" for="rating" row="0" col="0"/>
+                                                <item type="value" for="rating" row="0" col="1" colspan="2"/>						<item type="label" for="type" row="1" col="0"/>
+                                                <item type="value" for="signing" row="0" col="3" colspan="1"/>
 						<item type="value" for="type" row="1" col="1"/>
 						<item type="label" for="category" row="1" col="2"/>
 						<item type="value" for="category" row="1" col="3"/>
@@ -320,19 +322,16 @@ name="GCcomics">
 						<item type="value" for="publishdate" row="2" col="1"/>
 						<item type="label" for="printdate" row="2" col="2"/>
 						<item type="value" for="printdate" row="2" col="3"/>
-						<item type="label" for="rating" row="3" col="0"/>
-						<item type="value" for="rating" row="3" col="1"/>
-						<item type="label" for="added" row="4" col="0"/>
-						<item type="value" for="added" row="4" col="1"/>
-						<item type="label" for="cost" row="4" col="2"/>
-						<item type="value" for="cost" row="4" col="3"/>
-						<item type="label" for="isbn" row="5" col="0"/>
-						<item type="value" for="isbn" row="5" col="1"/>
-						<item type="label" for="format" row="5" col="2"/>
-						<item type="value" for="format" row="5" col="3"/>
-						<item type="label" for="numberboards" row="6" col="0"/>
-						<item type="value" for="numberboards" row="6" col="1"/>
-						<item type="value" for="signing" row="6" col="2" colspan="2"/>
+						<item type="label" for="added" row="3" col="0"/>
+						<item type="value" for="added" row="3" col="1"/>
+						<item type="label" for="cost" row="3" col="2"/>
+						<item type="value" for="cost" row="3" col="3"/>
+						<item type="label" for="isbn" row="4" col="0"/>
+						<item type="value" for="isbn" row="4" col="1"/>
+						<item type="label" for="format" row="4" col="2"/>
+						<item type="value" for="format" row="4" col="3"/>
+						<item type="label" for="numberboards" row="5" col="0"/>
+						<item type="value" for="numberboards" row="5" col="1"/>
 
 					</item>
                                         <item type="line">
@@ -343,6 +342,9 @@ name="GCcomics">
 
 					<item type="line" expand="true">
 						<item type="label" for="comment"/>
+                                        </item>
+
+                                        <item type="line" expand="true">
 						<item type="value" for="comment" expand="true"/>
 					</item>
 				</item>
