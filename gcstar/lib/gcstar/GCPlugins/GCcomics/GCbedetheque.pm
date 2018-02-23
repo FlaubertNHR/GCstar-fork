@@ -44,15 +44,20 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         {
             return "https://www.bedetheque.com/search/tout?RechTexte=$word&RechWhere=7";
          }
-        else # ($self->{searchField} eq 'series')
+        elsif ($self->{searchField} eq 'series')
         {
+            $word =~ s/ *\(.*\)//;
             return "http://www.bedetheque.com/search/albums?RechSerie=$word";
-        }                
+        }
+        else
+        {
+            return "https://www.bedetheque.com/search/tout?RechTexte=$word";
+        }
     }
 
     sub getSearchFieldsArray
     {
-        return ['series', 'writer'];
+        return ['series', 'writer', 'title'];
     }
 
     sub getItemUrl
@@ -99,7 +104,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new();
         bless( $self, $class );
-        
+
         $ua->default_header('Referer' => 'http://www.bedetheque.com');
         $self->{ua} = $ua;
 
@@ -168,6 +173,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             $self->{doneTitle}        = 0 ;
             $self->{doneVolume}       = 0 ;
             $self->{doneWriter}       = 0 ;
+            $self->{doneCollection}   = 0 ;
         }
 
         return $html;
@@ -243,6 +249,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         }
         else
         {
+            if ($tagname eq "span")
+            {
+                print "\nDBG Span";
+            }
             if ( ( $self->{isCover} == 0 ) && ( $tagname eq "a" ) && ( $attr->{href} =~ m/Couvertures\/.*\.[jJ][pP][gG]/ ) ) {
                 $self->{curInfo}->{image} = $attr->{href};
                 $self->{isCover} = 1;
@@ -259,7 +269,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{isTitle}   = 0 ;
                 $self->{doneTitle} = 1 ;
             }
-            elsif ( ( $tagname eq "a" )                                                 && ( ! $self->{doneSerie} ) ) {
+            elsif ( ( $tagname eq "a" ) && ($attr->{href} =~ m|www.bedetheque.com/serie-|) && ( ! $self->{doneSerie} ) ) {
+            #elsif ( ( $tagname eq "a" ) && ( ! $self->{doneSerie} ) ) {
                 $self->{perhapsseries} = $attr->{title} ;
             }
             elsif ( ( $tagname eq "div" ) && ( $attr->{class} eq "bandeau-menu" )       && ( ! $self->{doneSerie} ) && ( $self->{isTabs} ) ) {
@@ -335,7 +346,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     if ($self->{isCollection} == 1)
                     {
 
-                   #sometimes the field is "-vol-title", sometimes "--vol-title"
+                        #sometimes the field is "-vol-title", sometimes "--vol-title"
                         $origtext =~ s/-+/-/;
                         if ( $origtext =~ m/(.+)\s-(\d+)-\s(.+)/ ) {
                             $self->{itemsList}[ $self->{itemIdx} ]->{series} = $1;
@@ -389,11 +400,12 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             }
             elsif ( $origtext =~ /La\sS.rie/gsi )
             {
+                $self->{curInfo}->{series} = $self->{perhapsseries};
                 $self->{curInfo}->{series} =~s/^\s+//;
                 $self->{curInfo}->{name} = $self->{curInfo}->{series}." ";
                 $self->{curInfo}->{name} .= sprintf("#%03d",$self->{curInfo}->{volume})." " if ($self->{curInfo}->{volume});
                 $self->{curInfo}->{name} .= $self->{curInfo}->{title};
-                
+
                 $self->{isSerie}   = 0 ;
                 $self->{doneSerie} = 1 ;
                 $self->{isTabs}    = 0 ;
