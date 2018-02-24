@@ -133,6 +133,7 @@ use utf8;
         $self->{loadedUrl} = $url if ! $noSave;
         my $response;
         my $result;
+        print "\nDBG loadPage ".$url;
         if ($debugPhase < 2 || (!(-f $debugFile)))
         {
             if ($post)
@@ -163,6 +164,7 @@ use utf8;
             if ($debugPhase == 1 || $debugPhase == 3)
             {
                 open DEBUG_FILE, ">".localName($debugFile);
+                binmode(DEBUG_FILE, ":utf8");
                 print DEBUG_FILE ($result || $response->content);
                 close DEBUG_FILE;
             }
