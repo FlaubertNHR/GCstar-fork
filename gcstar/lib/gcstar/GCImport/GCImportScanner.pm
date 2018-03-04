@@ -36,8 +36,10 @@ use GCImport::GCImportBase;
     package GCScannerDialog;
     use base 'GCModalDialog';
     use XML::Simple;
-    use Sys::Hostname;
-    use Socket;
+    #use Sys::Hostname;
+    #use Socket;
+    use IO::Socket::INET;
+    
  
     my $scanned :shared;   
 
@@ -70,7 +72,14 @@ use GCImport::GCImportBase;
         $self->{ean} = new GCShortText;
         if ($serverSocket)
         {
-            my $waitingMsg = "Waiting on ".inet_ntoa((gethostbyname(hostname))[4]);
+            #my $waitingMsg = "Waiting on ".inet_ntoa((gethostbyname(hostname))[4]);
+            my $tmpSocket = IO::Socket::INET->new(
+                Proto       => 'udp',
+                PeerAddr    => '198.41.0.4', # a.root-servers.net
+                PeerPort    => '53', # DNS
+            );
+            my $local_ip_address = $tmpSocket->sockhost;
+            my $waitingMsg = "Waiting on ".$local_ip_address;
             $self->{ean}->setValue($waitingMsg);
             print "\nDBG Importerscanner ".$waitingMsg;
             $self->{network} = 1;
@@ -477,7 +486,7 @@ use GCImport::GCImportBase;
                     $info->{$field} = $defaultInfo->{$field};
                 }
             }
-            $info->{ean} = $search if (! $info->{ean});
+            $info->{$plugin->getEanField} = $search if (! $info->{$plugin->getEanField});
             $previous = $info->{$titleField};
             push @result, $info;
             $self->{options}->{parent}->restoreCursor;            

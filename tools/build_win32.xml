@@ -1,5 +1,9 @@
 <project name="GCstar" default="generate" basedir=".">
+	<!-- set global properties for this build -->
+	<!-- 
 	<taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+	-->
+	<property name="build.root" value="C:\My Program Files\GCstar" />
     <description>
     	GCstar build file
     </description>
