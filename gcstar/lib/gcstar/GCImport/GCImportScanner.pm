@@ -290,6 +290,7 @@ use GCImport::GCImportBase;
 
         my $titleField = $self->{model}->{commonFields}->{title};
         my $searchField = $plugin->getEanField;
+        my $pass = 1; # currently only one pass supported
 
         my $i = 0;
 
@@ -322,11 +323,17 @@ use GCImport::GCImportBase;
         {
             chomp $search;
             next if ! $search;
+            # prepare the plugin
+            $plugin->setProxy($self->{options}->{parent}->{options}->proxy);
+            $plugin->setCookieJar($self->{options}->{parent}->{options}->cookieJar);
             # $_ contains the title to search
             $plugin->{title} = $search;
+            $plugin->{pass} = $pass;
             $plugin->{type} = 'load';
             $plugin->{urlField} = $self->{model}->{commonFields}->{url};
             $plugin->{searchField} = $searchField;
+            $plugin->{nextUrl} = "" if ($pass == 1);
+            
             #Initialize what will be pushed in the array
             my $info = {$searchField => $search};
             
