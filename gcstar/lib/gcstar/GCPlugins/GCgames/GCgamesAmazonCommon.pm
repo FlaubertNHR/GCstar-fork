@@ -41,8 +41,18 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ( ($tagname eq 'div') && ($attr->{class} eq 'buying') && ($self->{isGame} ne 2) )
+            if ($tagname eq 'a' && $attr->{class} =~ m/s-access-detail-page/)
             {
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};
+                $self->{itemsList}[$self->{itemIdx}]->{name} = $attr->{title};
+                $self->{isGame} = 1;
+                $self->{isPlatform} = 1;
+            }
+            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'buying') && ($self->{isGame} ne 2) )
+            {
+                print "\nDBG Plugin Music Amazon ======== Trying to prune code 1";
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
                 $self->{isGame} = 2 ;
@@ -59,6 +69,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ( ($tagname eq 'a') && ($self->{isGame} eq 1) && ($self->{isUrl}) )
             {
+                print "\nDBG Plugin Music Amazon ======== Trying to prune code 2";
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 $self->{isUrl} = 0 ;
@@ -67,9 +78,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isName} = 1 ;
             }
-            elsif ( ($tagname eq 'span') && ($attr->{class} eq 'binding') && ($self->{isGame} eq 1) )
+            elsif ( ($tagname eq 'span') && ($attr->{class}=~ m/a-text-bold/) && ($self->{isPlatform}) )
             {
-                $self->{isPlatform} = 1 ;
+                $self->{isPlatform} = 2;
             }
             elsif ( ($tagname eq 'span') && ($attr->{class} eq 'avail') )
             {
@@ -90,6 +101,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ( ($tagname eq 'b') && ($attr->{class} eq 'sans') )
             {
+                print "\nDBG Plugin Music Amazon ======== Trying to prune code 3";
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{SaveUrl};
             }
@@ -99,8 +111,15 @@ use GCPlugins::GCstar::GCAmazonCommon;
         }
         else
         {
-
-            if ( ($tagname eq 'meta') && ($attr->{name} eq 'keywords') )
+            if ($tagname eq 'span' && $attr->{id} eq 'productTitle')
+            {
+                $self->{isName} = 1;
+            }
+            elsif ($tagname eq 'img' && $attr->{id} eq 'landingImage')
+            {
+                $self->{curInfo}->{boxpic} = $attr->{src};
+            }
+            elsif ( ($tagname eq 'meta') && ($attr->{name} eq 'keywords') )
             {
                 my ($name, $editor, @genre) = split(/,/,$attr->{content});
                 $self->{curInfo}->{name} = $name;
@@ -172,10 +191,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
         if ($self->{parsingList})
         {
-            if ($self->{isPlatform})
+            if ($self->{isPlatform} eq 2)
             {
                 $self->{itemsList}[$self->{itemIdx}]->{platform} = $self->transformPlatform($origtext);
-                $self->{isPlatform} = 0;
+                $self->{isPlatform} = 0; # platform found
             }
             elsif ($self->{isName})
             {
@@ -193,7 +212,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
             # Enleve les blancs en fin de chaine
             $origtext =~ s/\s+$//;
 
-            if ($self->{isDate})
+            if ($self->{isName})
+            {
+               $self->{curInfo}->{name} = $origtext; 
+               $self->{isName} = 0;
+            }
+            elsif ($self->{isDate})
             {
                 $self->{curInfo}->{released} = $origtext;
                 $self->{isDate} = 0;
@@ -309,6 +333,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
     {
         return ['ean', 'name'];
     }
+    
+    sub getEanField
+    {
+        return 'ean';
+    } 
 }
 
 1;
