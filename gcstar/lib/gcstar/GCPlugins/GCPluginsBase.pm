@@ -348,6 +348,7 @@ use utf8;
         $self->{parsingList} = 0;
         #$html = $self->convertCharset($html);
         
+        return undef if (length $html eq 0);
         $html = $self->preProcess($html);
         decode_entities($html)
             if $self->decodeEntitiesWanted;
