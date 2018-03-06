@@ -18,12 +18,19 @@ codes = []
 nbCodes = 0;
 
 if len(sys.argv) > 2:
+    if sys.argv[2] == '--loop':
+        loop = True
+        file = 3
+    else:
+        loop = False
+        file = 2
+    print loop, file
     try:
-        with open(sys.argv[2]) as f:
+        with open(sys.argv[file]) as f:
             for l in f.readlines():
                 codes.append(l.strip())
     except:
-        codes.append(sys.argv[2])
+        codes.append(sys.argv[file])
 else:
     codes.append('9782330024307')
     codes.append('9782723493406')
@@ -53,15 +60,17 @@ def sendEAN(code):
     data = "<scans><scan format='EAN_13'>"+code+"</scan></scans>\n"
     print "Sending ", nbCodes, " : ", data
     s.send(data)
-    time.sleep(3)
+    time.sleep(6)
     #i = raw_input().strip()
     i = 'continue'
     if i == 'end': sys.exit()
-    
+
+looping = True
 while True:
     print "Sending all codes"
     for code in codes:
         sendEAN(code)
+    looping = loop
 
     
     
