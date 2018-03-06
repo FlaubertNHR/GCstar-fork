@@ -47,12 +47,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
         
     sub getSearchFieldsArray
     {
-        return ['title'];
+        return ['title','ean'];
     }
 
     sub getEanField
     {
-        return 'title';
+        return 'ean';
     }
 }
 
