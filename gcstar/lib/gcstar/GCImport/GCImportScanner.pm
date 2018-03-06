@@ -23,8 +23,8 @@ package GCImport::GCImportList;
 ###################################################
 
 use strict;
-use warnings;
-use diagnostics;
+#use warnings;
+#use diagnostics;
 use threads;
 use threads::shared;
 
@@ -477,6 +477,7 @@ use GCImport::GCImportBase;
                 }
                 $info = $plugin->getItemInfo;
                 my $title = $info->{$titleField};
+                $info->{$plugin->getEanField} = $search if (! $info->{$plugin->getEanField});
                 $self->{options}->{parent}->{defaultPictureSuffix} = $plugin->getDefaultPictureSuffix;
                 foreach my $field(@{$self->{model}->{managedImages}})
                 {
@@ -493,7 +494,6 @@ use GCImport::GCImportBase;
                     $info->{$field} = $defaultInfo->{$field};
                 }
             }
-            $info->{$plugin->getEanField} = $search if (! $info->{$plugin->getEanField});
             $previous = $info->{$titleField};
             push @result, $info;
             $self->{options}->{parent}->restoreCursor;            
