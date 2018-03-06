@@ -10,13 +10,16 @@ name="GCfilms">
 			<image>no.png</image>
 			<groupby>serie</groupby>
 		</defaults>
-
 		<fields>
 			<id>id</id>
 			<title>title</title>
 			<cover>image</cover>
 			<url>webPage</url>
 			<play>trailer</play>
+                        <search>
+                                <field>ean</field>
+                                <field>title</field>
+                        </search>
 			<results>
 				<field>title</field>
 				<field>date</field>
