@@ -21,6 +21,7 @@ name="GCmusics">
 				<field>title</field>
 				<field>artist</field>
 				<field>label</field>
+				<field>ean</field>
 			</search>
 			<results>
 				<field>title</field>
