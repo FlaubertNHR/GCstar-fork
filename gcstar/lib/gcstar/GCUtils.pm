@@ -511,7 +511,7 @@ sub getDisplayedImage
             $displayedImage = $dir.'/'.$displayedImage;
         }
     }
-    $displayedImage = $default if (-f localName($displayedImage));
+    $displayedImage = $default if (! -f localName($displayedImage));
 
     return GCUtils::pathToUnix($displayedImage);
 }
