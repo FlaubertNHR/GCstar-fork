@@ -483,6 +483,7 @@ sub getDisplayedImage
 {
     my ($displayedImage, $default, $file, $fileDir) = @_;
 
+    $displayedImage = $default if ! $displayedImage;
     if (!File::Spec->file_name_is_absolute($displayedImage))
     {
         my $dir;
