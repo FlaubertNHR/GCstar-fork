@@ -494,6 +494,7 @@ sub getDisplayedImage
 {
     my ($displayedImage, $default, $file, $fileDir) = @_;
 
+    $displayedImage = $default if (! $displayedImage);
     if (!File::Spec->file_name_is_absolute($displayedImage))
     {
         my $dir;
@@ -510,7 +511,7 @@ sub getDisplayedImage
             $displayedImage = $dir.'/'.$displayedImage;
         }
     }
-    $displayedImage = $default if (! -f localName($displayedImage));
+    $displayedImage = $default if (-f localName($displayedImage));
 
     return GCUtils::pathToUnix($displayedImage);
 }
