@@ -474,6 +474,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isEditor} = 0;
         $self->{isISBN} = 0;
         $self->{isSerie} = 0;
+        $self->{isSize} = 0;
         $self->{isDescription} = 0;
 	$self->{isLanguage} = 0 ;
 	$self->{isTheme} = 0 ;
