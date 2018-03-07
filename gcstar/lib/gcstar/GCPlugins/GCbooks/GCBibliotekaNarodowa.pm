@@ -78,6 +78,10 @@ my $searchISBN = "";
               {
                 $self->{isPublication} = 1;
               }
+          elsif ($attr->{class} eq 'bibInfoLabel')
+              {
+                $self->{isField} = 1; 
+              }
         }
         else
         {
@@ -171,7 +175,21 @@ my $searchISBN = "";
                   $self->{isPublication} = 0;
                 }
             }
-
+            elsif ($self->{isField} eq 1)
+            {
+                if ($origtext =~ m/Tytu/)
+                { 
+                    $self->{isTitle} = 1;
+                    $self->{isField} = 0;
+                }
+            }
+            elsif ($self->{isTitle} eq 1)
+            {
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
+                $self->{isTitle} = 0;
+            }
         }
         else
         {
