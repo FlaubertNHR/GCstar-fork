@@ -23,9 +23,9 @@ package GCPlugins::GCfilms::GCDVDFr;
 ###################################################
 
 ###################################
-#                                                           #
+#                                                #
 #            Plugin soumis par MeV               #
-#                                                           #
+#                                                #
 ###################################
 
 use strict;
@@ -132,6 +132,26 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{age} = 16 if $attr->{id} == 5;
                 $self->{curInfo}->{age} = 18 if $attr->{id} > 5;
             }
+            elsif ($tagname eq "ean")
+            {
+                $self->{insideEAN} = 1;
+            }
+            elsif ($tagname eq "sortie")
+            {
+                $self->{insideYear} = 1;
+            }
+            elsif ($tagname eq "format")
+            {
+                $self->{insideFormat} = 1;
+            }
+            elsif ($tagname eq "media")
+            {
+                $self->{isMedia} = 1;
+            }            
+            elsif ($tagname eq "dvdfr")
+            {
+                $self->{insideRatingPress} = 1;
+            }
         }
     }
 
@@ -163,6 +183,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{directorCounter}++;
                 $self->{isDirector} = 0;
             }
+            elsif ($self->{isMedia})
+            {
+                $origtext = '' if $origtext !~ /\w/;
+                $self->{itemsList}[$self->{itemIdx}]->{"format"} = $origtext;
+                $self->{isMedia} = 0;
+            }
             elsif ($self->{isMovie})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
@@ -175,12 +201,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{itemsList}[$self->{itemIdx}]->{"title"} = $origtext;
                 $self->{isTitleFR} = 0;
-            }
-            elsif ($self->{isMedia})
-            {
-                $origtext = '' if $origtext !~ /\w/;
-                $self->{itemsList}[$self->{itemIdx}]->{"format"} = $origtext;
-                $self->{isMedia} = 0;
             }
             elsif ($self->{isEdition})
             {
@@ -228,7 +248,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideYear})
             {
-                $self->{curInfo}->{date} = $origtext;
+                if ($origtext =~ m/-/)
+                {
+                    my ($year, $month, $day) = split m/-/, $origtext;
+                    $self->{curInfo}->{date} = "$day/$month/$year";
+                }
+                else
+                {
+                    $self->{curInfo}->{date} = $origtext;
+                }
                 $self->{insideYear} = 0;
             }
             elsif ($self->{insideSynopsis})
@@ -241,6 +269,28 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{curInfo}->{time} = $origtext;
                 $self->{insideTime} = 0;
+            }
+            elsif ($self->{insideEAN})
+            {
+                $self->{curInfo}->{ean} = $origtext;
+                $self->{insideEAN} = 0;
+            }
+            elsif ($self->{insideFormat})
+            {
+                $self->{curInfo}->{video} = $origtext;
+                $self->{insideFormat} = 0;
+            }
+            elsif ($self->{isMedia})
+            {
+                $origtext = "Blu-Ray" if $origtext eq "BRD";
+                $self->{curInfo}->{format} = $origtext;
+                $self->{isMedia} = 0;
+            }
+            elsif ($self->{insideRatingPress})
+            {
+                $origtext =~ s/,/./;
+                $self->{curInfo}->{ratingpress} = $origtext;
+                $self->{insideRatingPress} = 0;
             }
             elsif ($self->{insideDirector})
             {
@@ -277,6 +327,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{curInfo}->{subt} .= $origtext;
                 }
             }
+            elsif ($self->{insideInfo})
+            {
+                if ($origtext =~ m/Dur.*e/)
+                {
+                    $self->{insideTime} = 1;
+                }
+                elsif ($origtext =~ m/Date de sortie en salle/ )
+                {
+                    $self->{insideYear} = 1;
+                }
+            }
         }
     } 
 
@@ -309,6 +370,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         $self->{directorCounter} = 0;
         $self->{actorsCounter} = 0;
+        
+        $self->{insideInfo} = 0;
 
         return $html;
     }
