@@ -287,7 +287,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "The Movie DB";
+        return "ZZZ The Movie DB";
     }
 
     sub getAuthor
@@ -329,7 +329,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub isPreferred
     {
-        return 1;
+        return 0;
     }
 
 }
