@@ -45,7 +45,7 @@ use GCImport::GCImportBase;
 
     sub new
     {
-        my ($proto, $parent, $lang, $model, $serverSocket) = @_;
+        my ($proto, $parent, $lang, $model, $serverSocket, $port) = @_;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new($parent,
                                        $lang->{Waiting});
@@ -79,7 +79,7 @@ use GCImport::GCImportBase;
                 PeerPort    => '53', # DNS
             );
             my $local_ip_address = $tmpSocket->sockhost;
-            my $waitingMsg = "Waiting on ".$local_ip_address;
+            my $waitingMsg = $local_ip_address." / ".$port;
             $self->{ean}->setValue($waitingMsg);
             print "\nDBG Importerscanner ".$waitingMsg;
             $self->{network} = 1;
@@ -431,7 +431,8 @@ use GCImport::GCImportBase;
         $self->{dialog} = new GCScannerDialog($self->{options}->{parent},
                                               $self->getLang,
                                               $self->{model}->getName,
-                                              $socket);
+                                              $socket,
+                                              $self->{options}->{port});
         my $previous = '';
         while ($search = $self->getBarCode($previous))
         {
