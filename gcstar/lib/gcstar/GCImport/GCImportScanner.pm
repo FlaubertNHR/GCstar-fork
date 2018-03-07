@@ -127,8 +127,8 @@ use GCImport::GCImportBase;
         Glib::Source->remove($self->{socketWatch}) if $self->{socketWatch};
         my $socket = $self->{socket};
         my $line = <$socket>;
-        print "\nDBG readSocket empty cancelling " if !$line;
-        if ($^O =~ /win32/i && !$line)
+        print "\nDBG readSocket empty" if !$line;
+        if (0 && $^O =~ /win32/i && !$line)
         {
             $self->{socket}->close;
             $self->{socket} = undef;
@@ -136,7 +136,8 @@ use GCImport::GCImportBase;
             threads->exit(1);
             return;
         }
-        $self->response('cancel') if !$line;
+        return if ! $line;
+        # $self->response('cancel') if !$line;
         print "\nDBG readSocket got ".$line;
         my $xs = XML::Simple->new;
         my $scan = $xs->XMLin($line);
@@ -182,7 +183,7 @@ use GCImport::GCImportBase;
             while ($loop && $scanned ne '_STOP_')
             {
                 $self->readSocket;
-                $loop = 0 if ($scanned eq '');
+                #$loop = 0 if ($scanned eq '');
                 print "\nDBG waitForCode loop ".$loop." ".$scanned;
                 
             }
