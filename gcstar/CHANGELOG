@@ -1,3 +1,74 @@
+1.x.x
+
+        * New features for users
+                - Support for series in addition to collection for books
+                - Support of original title for books            
+                - Identification of broken plugins (ZZZ...)
+                - Max number in comics series increased to 9999999
+                - Installation procedures on Gitlab to complement GCstar site
+                - Additionnal artist roles for comics (inker, letterer...)
+                - Possible use of Amazon for book scanning
+                - Support for TS video files (DVB recordings)
+                - Memory of previous proxy setting
+                - Improved default location for choosing files
+                - New plugins
+                        BDphile
+                        GBooks
+                        
+        * New features for developpers
+                - Migration from SVN to Git
+                - Support for multipass plugins both for building the search list
+                  and for scrapping pages on items
+                - Better support for HTTPS and proxies
+                - Cache behaviour for plugin debugging (GCS_PLUGIN_DEBUG=3)
+                - Cache of images when debugging
+                - Script for partially testing plugins in command line mode
+                - Script to simulate a scanner
+        
+        * User interfaces changes
+                - Small changes in some panel layouts
+                  
+        * Bugs fixed
+                - Range for advanced search
+                - Exportation of miniatures (jpeg, png)
+                - Actors support and imags support in Tellico export
+                - File extension for exporting
+                - Better support of default values for fields in GCS files
+                - Scanning (Windows)
+                - Accentuated filenames (Windows) 
+                - Some bugs fixed in website plugins:
+                        Allmovie
+                        Allocine
+                        Amazon Books, Films, Games
+                        Bedetheque
+                        BibliotekaNarodowa
+                        BoardGameGeek
+                        Bokkilden
+                        Brickset
+                        Chapitre
+                        DVDFr 
+                        FilmAffinity 
+                        FilmWeb 
+                        Fnac
+                        GameSpot
+                        Imdb
+                        InternetBookShop (IBS)
+                        JeuxVideoCom
+                        LeLivre
+                        MovieCovers
+                        MovieMeter
+                        MusicBrainz
+                        NooSFere
+                        OFDb
+                        ReservoirJeux
+                        TricTrac (to check????)
+                        
+                - Deprecation of plugins
+                        Alapage
+                        InternetBokHandeln
+                        LiberOnWeb
+                        Mareno
+
 1.7.1
 
 	* New features
