@@ -14,8 +14,7 @@ Status of plugins and link to current development
 | Amazon US      | EN   | Tian - Kerenoc      | ok         | specific code | [Plugin_Films_Amazon](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_Films_Amazon)|
 | CSFD           | CZ   | Petr Gajduek        | to improve | images, series to be fixed | |
 | DVDfr          | FR   | MeV                 | ok         | | |
-| DVDPost        | FR   | MeV                 | nok        | | |  
-| FilmAffinityEN | EN   | Tian - PIN - FiXx   | to fix     | images but no information | |
+| FilmAffinityEN | EN   | Tian - PIN - FiXx   | ok         | | |
 | FilmAffinityES | ES   | Tian - PIN - FiXx   | to fix     | images but no information, code sharing | |
 | FilmUP         | IT   | Tian                | ok         | | |
 | FilmWeb        | PL   | Tian                | to improve | some title are missing | [Plugin_FilmWeb](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_FilmWeb) |
@@ -24,6 +23,7 @@ Status of plugins and link to current development
 | MovieMeter     | NL   | MaTiZ               | ok          | | [Plugin_MovieMeter](https://gitlab.com/Kerenoc/GCstar/tree/Plugin_MovieMeter) |
 | OdeonHU        | HU   | Anonymous           | ok          | | |
 | OFDb           | DE   | MeV                 | ok          | | |
+| DVDPost        | FR   | MeV                 | nok        | | |  
 | TheMovieDB     | DE EN ES FR | Zombiepig    | nok         | requires a key to use the new API | |
 
 ## Books
