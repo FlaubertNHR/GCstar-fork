@@ -2958,6 +2958,7 @@ use Gtk2;
                     $self->{panel}->$field($filter->{after})
                         if $self->{items}->{currentItem} == $realId;
                 }
+                $self->markAsUpdated; # status of item may have changed
             }
         }
     	else
