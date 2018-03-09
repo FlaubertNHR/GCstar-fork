@@ -14,7 +14,6 @@ package GCPlugins::GCgames::GCJeuxVideoCom;
 #  GCstar is distributed in the hope that it will be useful,
 #  but WITHOUT ANY WARRANTY; without even the implied warranty of
 #  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#  GNU General Public License for more details.
 #
 #  You should have received a copy of the GNU General Public License
 #  along with GCstar; if not, write to the Free Software
@@ -207,11 +206,16 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{is} = 'platform';
                 }
-                elsif ($attr->{itemprop} eq 'description')
+                elsif ($attr->{itemprop} eq 'description') 
                 {
-                    $self->{is} = 'description';
+                    $self->{curInfo}->{description} = $attr->{content};
                 }
-                elsif ($attr->{itemprop} eq 'genre')
+                elsif ($attr->{itemprop} eq 'datePublished') 
+                {
+                    my ($year, $month, $day) = split m/-/, $attr->{content};
+                    $self->{curInfo}->{released} = "$day/$month/$year";
+                }
+                elsif ($attr->{itemprop} eq 'genre') # deprecated ???
                 {
                     $self->{is} = 'genre';
                 }
@@ -282,6 +286,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         my ($self, $tagname) = @_;
 		
         $self->{inside}->{$tagname}--;
+        $self->{is} = '' if ($tagname eq 'li');
     }
 
     sub text
@@ -356,7 +361,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 if ($self->{is} eq 'genre')
                 {
-                     $self->{curInfo}->{$self->{is}} .= "$origtext,";
+                     $self->{curInfo}->{$self->{is}} .= "$origtext," if (! ($origtext =~ m/\|/) );
+                     print $self->{curInfo}->{$self->{is}};
+                     return;
                 }
                 else
                 {
@@ -391,11 +398,15 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
                 elsif ($origtext eq 'Sortie France : ')
                 {
-                    $self->{is} = 'released';
+                    # $self->{is} = 'released'; # deprecated ????
                 }
                 elsif ($origtext eq 'Nombre maximum de joueurs : ')
                 {
                     $self->{is} = 'players';
+                }
+                elsif ($origtext =~ /^Genre/)
+                {
+                    $self->{is} = 'genre';
                 }
             }
         }
