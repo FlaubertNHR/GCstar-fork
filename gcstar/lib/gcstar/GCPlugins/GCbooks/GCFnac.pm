@@ -384,7 +384,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         # date à convertir au format jour/mois/année
         my @dateItems = split(/\s/, $date);
         my @listeMois = ("janvier","février","mars","avril","mai","juin",
-                         "juillet","août","septmbre","octobre","novembre","décembre");
+                         "juillet","août","septembre","octobre","novembre","décembre");
         my $mois = 0;
         
         while ($mois < (scalar @listeMois) && $dateItems[(scalar @dateItems)-2] ne $listeMois[$mois])
