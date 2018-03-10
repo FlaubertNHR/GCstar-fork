@@ -620,7 +620,7 @@ sub TimePieceStrToTime
 sub DateTimeFormatStrToTime
 {
     my ($date, $format, $lang) = @_;
-    my $str;
+    my $str = $date;
     
     # if optional parameter $lang is set, use it for the input format    
     $lang = $lang // $ENV{LANG};  
@@ -632,7 +632,7 @@ sub DateTimeFormatStrToTime
         my $dt2 = new DateTime::Format::Strptime(
                                 pattern     => "%d/%m/%Y",
                                 locale      => $ENV{LANG});
-        $str = $dt2->format_datetime($dt1);
+        $str = $dt2->format_datetime($dt1) if ($dt1);
     };
     if ($@)
     {
