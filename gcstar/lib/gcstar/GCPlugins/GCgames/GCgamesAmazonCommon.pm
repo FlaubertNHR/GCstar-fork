@@ -32,6 +32,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
     package GCPlugins::GCgames::GCgamesAmazonPluginsBase;
 
     use base ('GCPlugins::GCgames::GCgamesPluginsBase', 'GCPlugins::GCstar::GCPluginAmazonCommon');
+    use GCUtils;
 
     sub start
     {
@@ -78,7 +79,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isName} = 1 ;
             }
-            elsif ( ($tagname eq 'span') && ($attr->{class}=~ m/a-text-bold/) && ($self->{isPlatform}) )
+            elsif ( ($tagname eq 'span') && ($attr->{class}=~ m/color-secondary.*a-text-bold/) && ($self->{isPlatform}) )
             {
                 $self->{isPlatform} = 2;
             }
@@ -174,7 +175,18 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDesc} = 0;
             }
-
+            elsif ($tagname eq 'script')
+            {
+                print "\nDBG script";
+            }
+            elsif ($tagname eq 'i' && $attr->{class} =~ m/a-icon-star/ && $self->{isRating} eq 0)
+            {
+                $self->{isRating} = 1;
+            }
+            elsif ($attr->{id} eq 'brand')
+            {
+                $self->{isEditor} = 1;
+            }
         }
     }
 
@@ -183,6 +195,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
 	my ($self, $tagname) = @_;
 		
         $self->{inside}->{$tagname}--;
+        if (($tagname eq 'tpfdescription') )
+        {
+            $self->{isDesc} = 0;
+        }
     }
 
     sub text
@@ -219,6 +235,9 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($self->{isDate})
             {
+                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%e %B %Y", $self->getLang());
+                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%Y/%m/%d", $self->getLang());
+                
                 $self->{curInfo}->{released} = $origtext;
                 $self->{isDate} = 0;
             }
@@ -233,6 +252,18 @@ use GCPlugins::GCstar::GCAmazonCommon;
             elsif (($self->{isDesc}) && ($origtext ne ""))
             {
                 $self->{curInfo}->{description} .= $origtext ."\n";
+            }
+            elsif ($self->{isEditor})
+            {
+                $self->{curInfo}->{editor} = $origtext;
+                $self->{isEditor} = 0;
+            }
+            elsif ($self->{isRating} eq 1)
+            {
+                $origtext =~ s/\s.*//;
+                $origtext =~ s/,/./;
+                $self->{curInfo}->{ratingpress} = $origtext;
+                $self->{isRating} = 2;
             }
         }
     } 
@@ -268,7 +299,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
             name => 1,
             platform => 1
         };
-
+        
+        return $self;
+    }
+    
+    sub initVariables
+    {
+        my $self = shift;
+        
         $self->{isCodeEAN} = 0;
         $self->{SaveUrl} = '';
         $self->{isName} = 0;
@@ -277,24 +315,13 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $self->{isPlatform} = 0;
         $self->{isDate} = 0;
         $self->{isDesc} = 0;
+        $self->{isRating} = 0;
         $self->{ean} = '';
-
-        return $self;
     }
 
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-
-        if ($self->{searchField} eq 'ean')
-        {
-            $self->{ean} = $word;
-            return "http://s1.amazon." . $self->{suffix} . "/exec/varzea/sdp/sai-condition/" . $word;
-        }
-        else
-        {
-            $self->{ean} = '';
-        }
 
         return 'http://www.amazon.' . $self->{suffix} . '/gp/search/?redirect=true&search-alias=videogames&keywords=' .$word;
     }
