@@ -210,6 +210,13 @@ test_sites_Musics() {
 test_sites_VideoGames() {
     collection_header "VIDEO GAMES                                                     "
     test_site VideoGames GCgames Gamespot "GameSpot" "Ultima"
+    test_site VideoGames GCgames AmazonCA "Amazon (CA)" "Uncharted"
+    test_site VideoGames GCgames AmazonDE "Amazon (DE)" "Uncharted"
+    test_site VideoGames GCgames AmazonFR "Amazon (FR)" "Uncharted"
+    test_site VideoGames GCgames AmazonCA "Amazon (CA)" "Uncharted"
+    test_site VideoGames GCgames AmazonJP "Amazon (JP)" "Uncharted"
+    test_site VideoGames GCgames AmazonUK "Amazon (UK)" "Uncharted"
+    test_site VideoGames GCgames AmazonUS "Amazon (US)" "Uncharted"
 }
 
 test_sites_BoardGames() {

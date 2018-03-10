@@ -48,18 +48,22 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
     {
         my ($self, $html) = @_;
 
+        $self->initVariables;
+
         if ($self->{parsingList})
         {
         }
         else
         {
-            $html =~ s/>Description du produit</><tpfdescription><\/tpfdescription></;
-            $html =~ s/>Descriptions du produit</><tpfdescription><\/tpfdescription></;
+            $html =~ s/Description du produit/<tpfdescription>/;
+            $html =~ s/Descriptions du produit/<tpfdescription>/;
             # Le descriptif pouvant contenir des balises html je le repere maintenant
             my $found = index($html,"<tpfdescription>");
             if ( $found >= 0 )
             {
-               my $html2 = substr($html, $found,length($html)- $found);
+               my $html2 = substr($html, $found, length($html)-$found);
+               my $foundEnd = index($html,'<style type="text/css">', $found);
+               $html2 = substr($html, $found, $foundEnd-$found) if ($foundEnd > 0);
 
                $html2 =~ s|</li>||gi;
                $html2 =~ s|<p>|\n\n|gi;
@@ -71,7 +75,7 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
                $html2 =~ s|<em>||gi;
                $html2 =~ s|</em>||gi;
 
-               $html = substr($html, 0, $found) . $html2 ;
+               $html = substr($html, 0, $found) . $html2."</tpfdescription>" ;
             }
 
             $html =~ s/Date de parution&nbsp;:</<tpfdateparution></gi;

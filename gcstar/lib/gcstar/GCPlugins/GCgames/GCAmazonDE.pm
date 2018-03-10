@@ -31,7 +31,8 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
     package GCPlugins::GCgames::GCPluginAmazonDE;
 
     use base 'GCPlugins::GCgames::GCgamesAmazonPluginsBase';
-
+    use URL::Encode;
+    
     sub new
     {
         my $proto = shift;
@@ -48,18 +49,35 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
     {
         my ($self, $html) = @_;
 
+        $self->initVariables;
+
         if ($self->{parsingList})
         {
         }
         else
         {
-            $html =~ s/>Produktbeschreibungen</><tpfdescription><\/tpfdescription></;
+            #$html =~ s/Produktbeschreibungen/<tpfdescription>/;
             # Le descriptif pouvant contenir des balises html je le repere maintenant
-            my $found = index($html,"<tpfdescription>");
+            #my $found = index($html,"<tpfdescription>");
+            my $found = index($html,"ProductDescriptionIframeResize");
             if ( $found >= 0 )
             {
-               my $html2 = substr($html, $found,length($html)- $found);
-
+                my $foundScriptStart = rindex($html, '<script', $found);
+                my $foundScriptEnd   = index($html, '</script>',$found);
+                my $foundIframeStart = index($html, 'iframeContent', $found);
+                my $html2 = substr($html, $foundIframeStart, 400);
+                $foundIframeStart = index($html, '"', $foundIframeStart);
+                $html2 = substr($html, $foundIframeStart, 400);
+                my $foundIframeEnd   = index($html, '"', $foundIframeStart+1);
+               $html2 = substr($html, $foundIframeStart+1,$foundIframeEnd - $foundIframeStart -1);
+               #my $foundEnd = index($html,'<style type="text/css">', $found);
+               #$html2 = substr($html, $found, $foundEnd-$found) if ($foundEnd > 0);
+               my $html3 = URL::Encode::url_decode($html2);
+            print "\nDBG HTML2DEBUG ".$html;
+               
+               my $foundDescriptionStart = index($html3, 'dir="auto" >');
+               my $foundDescriptionEnd   = index($html3, '<div class="emptyClear"> </div>',$foundDescriptionStart);
+               $html2 = substr($html3, $foundDescriptionStart+12,$foundDescriptionEnd - $foundDescriptionStart -12);
                $html2 =~ s|</li>||gi;
                $html2 =~ s|<p>|\n\n|gi;
                $html2 =~ s|</p>||gi;
@@ -69,8 +87,9 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
                $html2 =~ s|</strong>||gi;
                $html2 =~ s|<em>||gi;
                $html2 =~ s|</em>||gi;
+               $html2 =~ s|%20| |gi;
 
-               $html = substr($html, 0, $found) . $html2 ;
+               $html = substr($html, 0, $foundScriptStart) . '<tpfdescription>' . $html2."</tpfdescription>" ;
             }
 
             $html =~ s/Erscheinungsdatum&nbsp;:</<tpfdateparution></gi;
@@ -94,6 +113,7 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
             $html =~ s|\x{85}|...|gi;
             $html =~ s|\x{8C}|OE|gi;
             $html =~ s|\x{9C}|oe|gi;
+            print "\nDBG HTMLDEBUG ".$html;
 
         }
         return $html;
