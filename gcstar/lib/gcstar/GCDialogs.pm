@@ -26,8 +26,6 @@ use strict;
 use Gtk2;
 use utf8;
 
-use GCUtils 'localName';
-
 our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
 
 my $hasAboutDialog = 1;
@@ -37,6 +35,7 @@ $hasAboutDialog = 0 if $@;
 {
     package GCModalDialog;
     use base "Gtk2::Dialog";
+    use GCUtils 'localName';
     
     sub showMe
     {
@@ -435,7 +434,7 @@ $hasAboutDialog = 0 if $@;
     package GCDependenciesDialog;
     use base "Gtk2::Dialog";
 
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
 
     sub show
     {
