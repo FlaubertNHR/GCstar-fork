@@ -35,6 +35,7 @@ $hasAboutDialog = 0 if $@;
 {
     package GCModalDialog;
     use base "Gtk2::Dialog";
+    use GCUtils 'localName';
     
     sub showMe
     {
@@ -433,7 +434,7 @@ $hasAboutDialog = 0 if $@;
     package GCDependenciesDialog;
     use base "Gtk2::Dialog";
 
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
 
     sub show
     {
