@@ -112,7 +112,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     # plugin for an example of such a site
     sub getNumberPasses
     {
-        return 2;
+        return 1;
     }
 
     # changeUrl
@@ -160,7 +160,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         if ($self->{parsingList})
         {
             # Your code for processing search results here
-            if (($tagname eq 'a') && (index($attr->{href},"series/view/") >= 0))
+            if (($tagname eq 'a') && $attr->{href} =~ m|series/view|)
             {
                 $self->{itemIdx}++ ;
                 $self->{isTitle} = 1 ;
@@ -301,6 +301,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             elsif ($self->{isPublication})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{publication} = substr($origtext, 2);
+                $self->{isPublication} = 0;
+          
             }
         }
         else
