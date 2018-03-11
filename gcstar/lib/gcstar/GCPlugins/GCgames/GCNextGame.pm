@@ -446,7 +446,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
     sub getName
     {
-        return 'NextGame';
+        return 'ZZZ NextGame (Videogame.it)';
     }
     
     sub getCharset

@@ -465,7 +465,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
     sub getName
     {
-        return 'ZZZ jeuxvideo.fr';
+        return 'ZZZ JeuxVideo.fr';
     }
     
     sub getAuthor
