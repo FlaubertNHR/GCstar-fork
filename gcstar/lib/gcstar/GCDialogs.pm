@@ -278,7 +278,8 @@ $hasAboutDialog = 0 if $@;
 {
     package GCImageDialog;
     use base "Gtk2::Dialog";
-
+    use GCUtils 'localName';
+    
     sub show
     {
         my $self = shift;
@@ -1194,6 +1195,15 @@ $hasAboutDialog = 0 if $@;
         
         $file ||= $ENV{HOME};
         my $dir = '.';
+        if (! $file)
+        {
+            # directory of last visited file
+            my $defaultDir = $self->{parent}->{options}->history;
+            $defaultDir =~ s/\|.*//;
+            $dir = dirname($defaultDir);
+            $dir = $ENV{HOME}.'/' if (! -d localName($dir));
+            $file = $dir;
+        }
         if (! File::Spec->file_name_is_absolute( $file ))
         {
             $dir = dirname($self->{parent}->{options}->file)
@@ -1201,8 +1211,8 @@ $hasAboutDialog = 0 if $@;
     	        && ($self->{parent}->{options}->file);
         }
         my $empty = 0;
-        $file = $ENV{HOME}.'/' if !$file;
-		$file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
+
+        $file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
 
         $file = Cwd::realpath(localName($file))
             if -e localName($file);
