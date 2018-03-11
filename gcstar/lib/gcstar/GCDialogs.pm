@@ -1210,9 +1210,17 @@ $hasAboutDialog = 0 if $@;
         $empty = 1 if $file eq '';
         eval {
             $self->{dialog}->set_filename(localName($file)) if (!$empty && !(-d localName($file)));
-            $self->{dialog}->set_current_folder(localName($file.'/'))
-                if (($self->{type} eq 'new') && 
-                (($empty) || (-d localName($file))));
+           
+            if (($self->{type} eq 'new') && 
+                (($empty) || (-d localName($file))))
+            {
+                $self->{dialog}->set_current_folder(localName($file.'/'))
+            }
+            else
+            { 
+                my $direct = dirname($file);
+                $self->{dialog}->set_current_folder(localName($direct));
+            }
         };
         if ($self->{preview})
         {
