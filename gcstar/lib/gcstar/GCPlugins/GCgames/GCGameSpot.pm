@@ -32,6 +32,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
     use base 'GCPlugins::GCgames::GCgamesPluginsBase';
     use Text::Wrap;
+    use GCUtils;
 
     sub start
     {
@@ -397,10 +398,14 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{description} = $origtext;
                 $self->{isDesc} = 0;
             }
-            elsif ($self->{isReleased})
+            elsif ($self->{isReleased} && $self->{curInfo}->{released} eq '')
 	    {
-		$self->{curInfo}->{released} = $origtext;
+		$self->{curInfo}->{released} = GCUtils::DateTimeFormatStrToTime($origtext,"%b %e, %Y", $self->getLang());
 		$self->{isReleased} = 0;	
+	    }
+	    elsif ($origtext =~ m/First Released/i)
+	    {
+	        $self->{isReleased} = 1;
 	    }
 	    else
             {
@@ -572,12 +577,12 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             $self->{url_plateforme} = substr($url, $found +length('tpfplatformtpf'),length($url)- $found -length('tpfplatformtpf'));
             $url = substr($url, 0,$found);
-        	$found = index($self->{url_plateforme},"tpfreleasetpf");
+            $found = index($self->{url_plateforme},"tpfreleasetpf");
     	    if ( $found >= 0 )
-	        {
-            	$self->{url_release} = substr($self->{url_plateforme}, $found +length('tpfreleasetpf'),length($self->{url_plateforme})- $found -length('tpfreleasetpf'));
-	            $self->{url_plateforme} = substr($self->{url_plateforme}, 0, $found);
-	        }
+	    {
+                 $self->{url_release} = substr($self->{url_plateforme}, $found +length('tpfreleasetpf'),length($self->{url_plateforme})- $found -length('tpfreleasetpf'));
+	         $self->{url_plateforme} = substr($self->{url_plateforme}, 0, $found);
+	    }
         }
 
         return 'http://www.gamespot.com' . $url
