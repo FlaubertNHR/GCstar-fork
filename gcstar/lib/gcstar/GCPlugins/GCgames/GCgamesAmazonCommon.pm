@@ -235,9 +235,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
             }
             elsif ($self->{isDate})
             {
-                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%e %B %Y", $self->getLang());
-                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%Y/%m/%d", $self->getLang());
-                
+                $origtext =~ s/\.//g;
+                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%e %B %Y", $self->getLang());  # FR DE
+                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%Y/%m/%d", $self->getLang());  # JA
+                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%e %b %Y", $self->getLang());  # UK
+                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%b %e %Y", $self->getLang());  # CA
+                                                
                 $self->{curInfo}->{released} = $origtext;
                 $self->{isDate} = 0;
             }

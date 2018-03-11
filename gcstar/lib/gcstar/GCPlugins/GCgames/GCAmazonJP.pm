@@ -98,7 +98,6 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
             $html =~ s|\x{85}|...|gi;
             $html =~ s|\x{8C}|OE|gi;
             $html =~ s|\x{9C}|oe|gi;
-
         }
         return $html;
     }

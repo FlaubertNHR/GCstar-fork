@@ -73,6 +73,7 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
                $html2 =~ s|</strong>||gi;
                $html2 =~ s|<em>||gi;
                $html2 =~ s|</em>||gi;
+               $html2 =~ s|\n\s*\n[\s\n]*|\n\n|g;
 
                $html = substr($html, 0, $found) . $html2."<\/tpfdescription>" ;
             }
@@ -99,7 +100,6 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
             $html =~ s|\x{85}|...|gi;
             $html =~ s|\x{8C}|OE|gi;
             $html =~ s|\x{9C}|oe|gi;
-
         }
         return $html;
     }
