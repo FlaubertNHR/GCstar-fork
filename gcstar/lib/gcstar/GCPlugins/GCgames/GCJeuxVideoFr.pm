@@ -487,7 +487,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
     sub isPreferred
     {
-        return 1;
+        return 0;
     }
 
 }
