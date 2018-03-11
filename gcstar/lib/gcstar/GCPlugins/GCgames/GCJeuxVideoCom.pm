@@ -30,6 +30,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     package GCPlugins::GCgames::GCPluginJeuxVideoCom;
 
     use base 'GCPlugins::GCgames::GCgamesPluginsBase';
+    use GCUtils;
 
     sub decryptUrl
     {
@@ -321,8 +322,8 @@ use GCPlugins::GCgames::GCgamesCommon;
             # Enleve les blancs en debut de chaine
             $origtext =~ s/^\s+//;
             # Enleve les blancs en fin de chaine
-#            $origtext =~ s/\s+$//;
-# There are problems with some texts if ended blanks are removed
+            #$origtext =~ s/\s+$//;
+            # There are problems with some texts if ended blanks are removed
             if ($self->{isTip} eq 1)
             {
                 $origtext =~ s|Gameboy|Game Boy|gi;
@@ -357,6 +358,7 @@ use GCPlugins::GCgames::GCgamesCommon;
         else
         {
             $origtext =~ s/^\s*//;
+            $origtext =~ s/[\s\n]*$//;
             if ($self->{is} && $origtext)
             {
                 if ($self->{is} eq 'genre')
@@ -371,7 +373,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
                 $self->{curInfo}->{$self->{is}} =~ s/Non/1/i if $self->{is} eq 'players';
                 $self->{curInfo}->{$self->{is}} = int($self->{curInfo}->{$self->{is}} / 2) if $self->{is} eq 'ratingpress';
-                $self->{curInfo}->{$self->{is}} =~ s/\s+$// if $self->{is} eq 'released';
+                if ($self->{is} eq 'released')
+                {
+                    $self->{curInfo}->{released} = GCUtils::DateTimeFormatStrToTime($self->{curInfo}->{released},"%e %B %Y", $self->getLang()); 
+                }
                 $self->{curInfo}->{$self->{is}} = $self->getPlatformName($self->{curInfo}->{$self->{is}}) if $self->{is} eq 'platform';
                 $self->{is} = '';
             }
@@ -388,7 +393,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 		                $self->{isTip} = 0;
 	                }
                 }
-                elsif ($origtext eq 'Editeur(s) / Développeur(s) : ')
+                elsif ($origtext eq 'Editeur(s) / Développeur(s) :')
                 {
                     $self->{is} = 'editor';
                 }
@@ -396,11 +401,11 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{is} = 'developer' if ! $self->{curInfo}->{developer};
                 }
-                elsif ($origtext eq 'Sortie France : ')
+                elsif ($origtext eq 'Sortie France :')
                 {
-                    # $self->{is} = 'released'; # deprecated ????
+                    $self->{is} = 'released'; # deprecated ????
                 }
-                elsif ($origtext eq 'Nombre maximum de joueurs : ')
+                elsif ($origtext eq 'Nombre maximum de joueurs :')
                 {
                     $self->{is} = 'players';
                 }
