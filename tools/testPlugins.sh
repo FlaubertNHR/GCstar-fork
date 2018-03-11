@@ -128,10 +128,7 @@ test_sites_Books() {
     #test_site Books GCbooks "Saraiva" "#Saraiva" "Harry Potter"
 
     # plugin for sites that closed
-    #test_site Books GCbooks "Alapage" "Alapage" "xxx" 
-    #test_site Books GCbooks "InternetBokHandeln" "#InternetBokHandeln" "Harry Potter"
-    #test_site Books GCbooks "Mareno" "Mareno" "Harry Potter"
-    #test_site Books GCbooks "LiberOnWeb" "#LiberOnWeb" "Harry Potter"
+    # Alapage InternetBokHandeln LiberOnWeb Mareno
 }
 
 test_sites_Films() {
@@ -184,8 +181,7 @@ test_sites_Films() {
     #test_site Films GCfilms TheMovieDBFR "The Movie DB (FR)" "Avatar" # to check
 
     # plugin for sites that closed
-    #test_site Films GCfilms Alapage "Alapage.com" "Avatar" # closed site
-    #test_site Films GCfilms Alpacine "Alpacine" "Avatar" # migrated site
+    # Alapage Alpacine
 }
 
 test_sites_Comics() {
@@ -209,14 +205,24 @@ test_sites_Musics() {
 
 test_sites_VideoGames() {
     collection_header "VIDEO GAMES                                                     "
-    test_site VideoGames GCgames Gamespot "GameSpot" "Ultima"
-    test_site VideoGames GCgames AmazonCA "Amazon (CA)" "Uncharted"
-    test_site VideoGames GCgames AmazonDE "Amazon (DE)" "Uncharted"
-    test_site VideoGames GCgames AmazonFR "Amazon (FR)" "Uncharted"
-    test_site VideoGames GCgames AmazonCA "Amazon (CA)" "Uncharted"
-    test_site VideoGames GCgames AmazonJP "Amazon (JP)" "Uncharted"
-    test_site VideoGames GCgames AmazonUK "Amazon (UK)" "Uncharted"
-    test_site VideoGames GCgames AmazonUS "Amazon (US)" "Uncharted"
+    test_site VideoGames GCgames AmazonCA     "Amazon (CA)"   "Uncharted"
+    test_site VideoGames GCgames AmazonDE     "Amazon (DE)"   "Uncharted"
+    test_site VideoGames GCgames AmazonFR     "Amazon (FR)"   "Uncharted"
+    test_site VideoGames GCgames AmazonCA     "Amazon (CA)"   "Uncharted"
+    test_site VideoGames GCgames AmazonJP     "Amazon (JP)"   "Uncharted"
+    test_site VideoGames GCgames AmazonUK     "Amazon (UK)"   "Uncharted"
+    test_site VideoGames GCgames AmazonUS     "Amazon (US)"   "Uncharted"
+    test_site VideoGames GCgames Gamespot     "GameSpot"      "Ultima"
+    test_site VideoGames GCgames JeuxVideoCom "jeuxvideo.com" "Uncharted"
+    test_site VideoGames GCgames MobyGames    "MobyGames"     "Uncharted"
+    test_site ViedoGames GCgames TheLegacy    "TheLegacy"     "Keen"
+    
+    # plugins that don't work but may be fixed (website available)
+    # test_site VideoGames GCgames JeuxVideoFR  "jeuxvideo.fr"  "Uncharted"
+    # test_site VideoGames GCgames NextGame     "NextGame"      "Uncharted"
+
+    # plugin for sites that closed
+    # Alapage, DicoDuNet, Ludus
 }
 
 test_sites_BoardGames() {
