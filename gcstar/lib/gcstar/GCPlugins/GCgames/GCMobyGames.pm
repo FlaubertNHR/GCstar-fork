@@ -234,18 +234,18 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                     $self->{is} = 'genre';
             }
-            elsif ($tagname eq 'img')
+            elsif ($tagname eq 'img' && ! $self->{curInfo}->{boxpic})
             {
-                if ($attr->{src} =~ m|covers/small|)
+                if ($attr->{src} =~ m|covers/s/|)
                 {
-                    $attr->{src} =~ s|/small/|/large/|
+                    $attr->{src} =~ s|/s/|/l/|
                         if $self->{bigPics};
                     $self->{curInfo}->{boxpic} = $attr->{src};
                     # From here we try to get back cover
                     my $covers = $self->loadPage($self->{rootUrl}.'/cover-art', 0, 1);
                     $covers =~ m|<img alt=".*?Back Cover".*?src="([^"]*)"|;
 		            $self->{curInfo}->{backpic} = $1;
-		            $self->{curInfo}->{backpic} =~ s|/small/|/large/|
+		            $self->{curInfo}->{backpic} =~ s|/s/|/l/|
         		    	if $self->{bigPics};                   
                 }
             }
@@ -525,23 +525,18 @@ use GCPlugins::GCgames::GCgamesCommon;
         }
         else
         {
-        	my $found = index($html,"<meta name=\"description\" content=\"");
+            my $found = index($html,"<h2>Description</h2>");
     	    if ( $found >= 0 )
-	        {
-        	    my $rech_description = substr($html, $found,length($html)- $found);
-	        	$found = index($rech_description,"..");
-	    	    if ( $found >= 0 )
-		        {
-		    	    $rech_description = substr($rech_description, index($rech_description,"for ".$self->{url_plateforme})+length("for ".$self->{url_plateforme}), $found-index($rech_description,"for ".$self->{url_plateforme})-length("for ".$self->{url_plateforme}));
-		    	    $rech_description = substr($rech_description, index($rech_description,";")+1, length($rech_description)-index($rech_description,";")-1);
-                    # Enleve les blancs en debut de chaine
-                    $rech_description =~ s/^\s+//;
-	    	    }
-
-            $html =~ s|<i>||g;
-            $html =~ s|</i>||g;
-            $html =~ s|$rech_description|<tpfdescriptiontpf>$rech_description</tpfdescriptiontpf>|g;
-
+	    {
+                my $rech_description = substr($html, $found,length($html)- $found);
+                $found = index($rech_description,'<div class="sideBarLinks">');
+                if ( $found >= 0 )
+                {
+	           $rech_description = substr($rech_description, 0, $found);
+	        }   
+                $html =~ s|<i>||g;
+                $html =~ s|</i>||g;
+                $html =~ s|$rech_description|<tpfdescriptiontpf>$rech_description</tpfdescriptiontpf>|g;
     	    }
         }
         return $html;
