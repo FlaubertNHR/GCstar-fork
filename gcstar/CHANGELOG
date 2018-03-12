@@ -2,7 +2,7 @@
 
         * New features for users
                 - Support for series in addition to collection for books
-                - Support of original title for books            
+                - Support of original title for books
                 - Identification of broken plugins (ZZZ...)
                 - Max number in comics series increased to 9999999
                 - Installation procedures on Gitlab to complement GCstar site
@@ -14,7 +14,7 @@
                 - New plugins
                         BDphile
                         GBooks
-                        
+
         * New features for developpers
                 - Migration from SVN to Git
                 - Support for multipass plugins both for building the search list
@@ -23,11 +23,12 @@
                 - Cache behaviour for plugin debugging (GCS_PLUGIN_DEBUG=3)
                 - Cache of images when debugging
                 - Script for partially testing plugins in command line mode
-                - Script to simulate a scanner
-        
+        	- Script to simulate a scanner
+		- Function to help normalize dates (in GCUtils)
+
         * User interfaces changes
                 - Small changes in some panel layouts
-                  
+
         * Bugs fixed
                 - Range for advanced search
                 - Exportation of miniatures (jpeg, png)
@@ -35,7 +36,7 @@
                 - File extension for exporting
                 - Better support of default values for fields in GCS files
                 - Scanning (Windows)
-                - Accentuated filenames (Windows) 
+                - Accentuated filenames (Windows)
                 - Some bugs fixed in website plugins:
                         Allmovie
                         Allocine
@@ -46,9 +47,9 @@
                         Bokkilden
                         Brickset
                         Chapitre
-                        DVDFr 
-                        FilmAffinity 
-                        FilmWeb 
+                        DVDFr
+                        FilmAffinity
+                        FilmWeb
                         Fnac
                         GameSpot
                         Imdb
@@ -62,7 +63,7 @@
                         OFDb
                         ReservoirJeux
                         TricTrac (to check????)
-                        
+
                 - Deprecation of plugins
                         Alapage
                         InternetBokHandeln
