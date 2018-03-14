@@ -94,7 +94,7 @@ collection_header() {
     echo ""
 }
 
-test_sites_Books() {
+test_Books() {
     collection_header "BOOKS                                                           "
     test_site Books GCbooks "AmazonCA" "Amazon (CA)" "Harry Potter"
     test_site Books GCbooks "AmazonDE" "Amazon (DE)" "Das Jesus Video"
@@ -131,7 +131,7 @@ test_sites_Books() {
     # Alapage InternetBokHandeln LiberOnWeb Mareno
 }
 
-test_sites_Films() {
+test_Films() {
     collection_header "FILMS                                                           "
     test_site Films GCfilms Allmovie "Allmovie" "Avatar"
     test_site Films GCfilms Allocine "Allocine.fr" "Avatar"
@@ -184,26 +184,26 @@ test_sites_Films() {
     # Alapage Alpacine
 }
 
-test_sites_Comics() {
+test_Comics() {
     collection_header "COMICS                                     "
     test_site Comics GCcomics Bedetheque     "Bedetheque"      "Aquablue"
     test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen"
     test_site Comics GCcomics MangaSanctuary "Manga-Sanctuary" "Mushishi"
 }
 
-test_sites_BuildingToys() {
+test_BuildingToys() {
     collection_header "BUILDING TOYS                                                   "
     test_site BuildingToys GCbuildingtoys Brickset "Brickset" "Skywalker"
 }
 
-test_sites_Musics() {
+test_Musics() {
     collection_header "MUSICS                                                          "
     test_site Music GCmusics MusicBrainz "MusicBrainz" "Eliminator"
     #test_site Music GCmusics DoubanMusic "Doubanmusic" "Eliminator" # requires a patch to GCDoubanmusic.pm
     #test_site Music GCmusics Discogs "Discogs" "Eliminator" # not working
 }
 
-test_sites_VideoGames() {
+test_VideoGames() {
     collection_header "VIDEO GAMES                                                     "
     test_site VideoGames GCgames AmazonCA     "Amazon (CA)"   "Uncharted"
     test_site VideoGames GCgames AmazonDE     "Amazon (DE)"   "Uncharted"
@@ -225,11 +225,29 @@ test_sites_VideoGames() {
     # Alapage, DicoDuNet, Ludus
 }
 
-test_sites_BoardGames() {
+test_BoardGames() {
     collection_header "BOARD GAMES                                                     "
     test_site BoardGames GCboardgames BoardGameGeek "Board Game Geek" "Carcassonne"
     test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"
     test_site BoardGames GCboardgames TricTrac      "Tric Trac"       "Carcassonne"
+}
+
+test_export () {
+    extension="${2,,}"
+    perl "$GCSTAR" -x -c $1 -e $2 -o Test_$3.$extension Test_$3.gcs    
+}
+
+test_Exports () {
+    test_export TVseries Series_Dvdb
+    
+    test_export TVseries CSV Series_Dvdb
+    test_export TVepisodes CSV Episodes_Dvdb
+    test_export Buildingtoys CSV Construction
+    test_export Wines CSV Wines
+    test_export Software CSV Software
+    test_export Minicars CSV Minicars
+    test_export Periodicals CSV Periodicals
+    test_export Coins CSV Coins
 }
 
 # test a web site
@@ -242,15 +260,16 @@ test_sites_BoardGames() {
  # test for a collection type
  if  [ $# -eq 1 ]
  then
-        test_sites_$1
+        test_$1
         exit
  fi
 
 # test everything
-test_sites_BoardGames
-test_sites_BuildingToys
-test_sites_Books
-test_sites_Comics
-test_sites_Films
-test_sites_Musics
-test_sites_VideoGames
+test_BoardGames
+test_BuildingToys
+test_Books
+test_Comics
+test_Films
+test_Musics
+test_VideoGames
+test_Exports
