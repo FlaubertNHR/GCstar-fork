@@ -1188,7 +1188,6 @@ $hasAboutDialog = 0 if $@;
     {
         my ($self, $file) = @_;
         
-        $file ||= $ENV{HOME};
         my $dir = '.';
         if (! File::Spec->file_name_is_absolute( $file ))
         {
