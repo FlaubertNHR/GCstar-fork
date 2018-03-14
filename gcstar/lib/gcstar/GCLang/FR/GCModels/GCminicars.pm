@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Collection de Véhicules Miniatures',
+        CollectionDescription => 'Collection de véhicules miniatures',
         Items => {0 => 'Miniature',
                   1 => 'Miniature',
                   X => 'Miniatures',

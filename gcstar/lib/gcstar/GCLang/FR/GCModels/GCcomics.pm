@@ -31,7 +31,7 @@
 
     our %lang = (
 
-        CollectionDescription => 'Collection de Bandes Dessinées',
+        CollectionDescription => 'Collection de bandes dessinées',
         Items => {0 => 'Bandes Dessinées',
                   1 => 'Bande Dessinée',
                   X => 'Bandes Dessinées',

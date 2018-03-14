@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Collection de Cartes à Puce',
+        CollectionDescription => 'Collection de cartes à puce',
         Items => {0 => 'Carte',
                   1 => 'Carte',
                   X => 'Cartes'},
