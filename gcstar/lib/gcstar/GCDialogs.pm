@@ -1193,7 +1193,6 @@ $hasAboutDialog = 0 if $@;
     {
         my ($self, $file) = @_;
         
-        $file ||= $ENV{HOME};
         my $dir = '.';
         if (! $file)
         {
