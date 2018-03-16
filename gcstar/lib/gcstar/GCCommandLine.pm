@@ -29,7 +29,6 @@ use strict;
     
     use File::Basename;
     use File::Temp qw(tempdir);
-    use GCUtils 'localName';
     
     sub new
     {
@@ -103,6 +102,8 @@ use strict;
     use GCImport;
     use GCPlugins;
     use GCModel;
+
+    use GCUtils 'localName';
 
     sub new
     {

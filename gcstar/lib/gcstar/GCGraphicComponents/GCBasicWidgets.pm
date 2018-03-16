@@ -21,11 +21,10 @@ package GCBaseWidgets;
 #  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
 #
 ###################################################
+
 use utf8;
 use Gtk2;
-#use GCBorrowings;
 use Encode;
-
 
 use strict;
 
@@ -2710,11 +2709,13 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 }
 
 {
-    package GCDialogHeader;
+    package GCDialogHeader;      # TODO remove as this packages doesn't seem to be used
     
     use Glib::Object::Subclass
                 Gtk2::HBox::
     ;
+    
+    use GCUtils 'localName';
     
     @GCDialogHeader::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
     

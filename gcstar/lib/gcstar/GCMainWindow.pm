@@ -61,8 +61,7 @@ use Gtk2;
     use GCItemsLists::GCTextLists;
     use GCItemsLists::GCImageLists;
 
-    #use GCGenres;
-
+    #use GCGenres;  # TODO: check GCGenres usage (changeInfo, genresConversion) 
     # Pragmas
     use filetest 'access';
  
@@ -78,8 +77,6 @@ use Gtk2;
     use File::Temp qw(tempdir);
     use Encode;
     
-    use GCUtils 'localName';
-
     sub showMe
     {
         my $self = shift;

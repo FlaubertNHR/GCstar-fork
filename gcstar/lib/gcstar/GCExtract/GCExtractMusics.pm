@@ -29,7 +29,6 @@ use GCDialogs;
 {
     package GCExtractMusicsResultsDialog;
     use base 'GCModalDialog';
-    use GCUtils 'localName';
 
     sub show
     {

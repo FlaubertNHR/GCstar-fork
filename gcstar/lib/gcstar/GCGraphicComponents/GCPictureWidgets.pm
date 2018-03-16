@@ -201,6 +201,8 @@ BEGIN {
     use File::Basename;
     use Encode;
 
+    use GCUtils 'localName';
+
     sub setChanged
     {
         my $self = shift;

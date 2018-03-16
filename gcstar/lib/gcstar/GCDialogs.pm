@@ -35,7 +35,6 @@ $hasAboutDialog = 0 if $@;
 {
     package GCModalDialog;
     use base "Gtk2::Dialog";
-    use GCUtils 'localName';
     
     sub showMe
     {
@@ -127,6 +126,9 @@ $hasAboutDialog = 0 if $@;
 
 {
     package GCAboutDialog;
+    
+    use GCUtils 'localName';
+    
     if (!$hasAboutDialog)
     {
         use base "Gtk2::Dialog";

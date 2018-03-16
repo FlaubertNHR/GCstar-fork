@@ -39,9 +39,6 @@ our $linkNameSeparator = '##';
     use XML::Simple;
     
     use GCUtils qw(glob localName);
-
-    
-    use GCUtils qw(glob localName);
         
     $XML::Simple::PREFERRED_PARSER='XML::Parser';
     #$XML::Simple::PREFERRED_PARSER='XML::SAX::Expat';
@@ -1586,7 +1583,6 @@ our $linkNameSeparator = '##';
     package GCModelsChanges;
 
     use File::Basename;
-    use GCUtils 'glob';
     my %versionwithchanges;
 
     sub new
