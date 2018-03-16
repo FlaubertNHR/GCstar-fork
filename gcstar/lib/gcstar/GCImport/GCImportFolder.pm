@@ -34,7 +34,7 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
 
     use GCPlugins;
-    use GCUtils 'localName';
+    use GCUtils qw(glob localName);
 
     sub new
     {
@@ -213,9 +213,9 @@ use GCImport::GCImportBase;
             find(sub {
                 return if -d $File::Find::name;
                 return if ! /$suffixes$/;
-                my $name=Encode::decode_utf8($File::Find::name);
+                my $name=localName($File::Find::name);
                 push @filesList, $name;
-            }, $directory);
+            }, localName($directory));
         }
         else
         {

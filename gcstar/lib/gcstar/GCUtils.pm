@@ -89,7 +89,7 @@ sub glob
 {
     my ($pattern) = @_;
     $pattern = '"'.$pattern.'"' if $pattern =~ /[^\\] /;
-    return glob "$pattern";
+    return glob localName("$pattern");
 }
 
 sub pathToUnix
