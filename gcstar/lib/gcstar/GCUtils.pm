@@ -574,7 +574,7 @@ sub downloadFile
             close DEBUG_FILE;
             #utf8::decode($result);
         }
-        open FILE, ">:raw", "$dest";
+        open FILE, ">:raw", localName("$dest");
         print FILE $result || $response->content;
         close FILE;
 }
