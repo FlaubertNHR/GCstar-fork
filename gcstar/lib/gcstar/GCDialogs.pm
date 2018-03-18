@@ -1189,6 +1189,19 @@ $hasAboutDialog = 0 if $@;
         my ($self, $file) = @_;
         
         my $dir = '.';
+
+        if (! $file)
+        {
+            # directory of last visited file
+            my $options = $self->{parent}->{options};
+            $options = $self->{parent}->{parent}->{options} if ! $options;
+            my $defaultDir = $options->history;
+            $defaultDir =~ s/\|.*//;
+            $dir = dirname($defaultDir);
+            $dir = $ENV{HOME}.'/' if (! -d localName($dir));
+            $file = $dir;
+        }
+
         if (! File::Spec->file_name_is_absolute( $file ))
         {
             $dir = dirname($self->{parent}->{options}->file)
