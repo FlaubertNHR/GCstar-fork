@@ -1199,7 +1199,9 @@ $hasAboutDialog = 0 if $@;
         if (! $file)
         {
             # directory of last visited file
-            my $defaultDir = $self->{parent}->{options}->history;
+            my $options = $self->{parent}->{options};
+            $options = $self->{parent}->{parent}->{options} if ! $options;
+            my $defaultDir = $options->history;
             $defaultDir =~ s/\|.*//;
             $dir = dirname($defaultDir);
             $dir = $ENV{HOME}.'/' if (! -d localName($dir));
