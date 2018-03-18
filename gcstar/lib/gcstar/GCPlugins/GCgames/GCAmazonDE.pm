@@ -31,8 +31,9 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
     package GCPlugins::GCgames::GCPluginAmazonDE;
 
     use base 'GCPlugins::GCgames::GCgamesAmazonPluginsBase';
-    use URL::Encode;
-    
+    use Encode;
+    use URI::Escape;
+
     sub new
     {
         my $proto = shift;
@@ -70,7 +71,7 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
                $html2 = substr($html, $foundIframeStart, 400);
                my $foundIframeEnd   = index($html, '"', $foundIframeStart+1);
                $html2 = substr($html, $foundIframeStart+1,$foundIframeEnd - $foundIframeStart -1);
-               my $html3 = URL::Encode::url_decode($html2);
+               my $html3 = Encode::decode('utf8', uri_unescape($html2));
                 
                my $foundDescriptionStart = index($html3, 'dir="auto" >');
                my $foundDescriptionEnd   = index($html3, '<div class="emptyClear"> </div>',$foundDescriptionStart);
