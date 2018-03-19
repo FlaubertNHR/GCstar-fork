@@ -43,7 +43,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($tagname eq "a")
             {
                 my $url = $attr->{href};
-                if ($url =~ m/\/db\/\?p\=show\_film/)
+                if ($url =~ m/\/db.*p\=show\_film/)
                 {
                     $self->{isMovie} = 1;
                     $self->{itemIdx}++;

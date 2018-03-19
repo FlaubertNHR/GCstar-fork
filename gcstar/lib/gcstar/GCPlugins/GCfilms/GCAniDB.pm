@@ -254,7 +254,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return 'AniDB';
+        return 'ZZZ AniDB';
     }
     
     sub getAuthor

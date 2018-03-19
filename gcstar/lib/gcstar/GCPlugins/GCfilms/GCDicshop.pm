@@ -62,6 +62,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{itemIdx}++;
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
             }
+            elsif ($tagname eq 'a' && $attr->{href} =~ m|/filmer/| && $attr->{title})
+            {
+                $self->{itemIdx}++;
+                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
+                $self->{itemsList}[ $self->{itemIdx} ]->{title} = $attr->{title};            
+            }
         }
         else
         {
@@ -297,7 +303,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-
+        
+        return "https://www.discshop.se/products.php?q=$word&post_type=film";
+        return "https://www.discshop.se/search.php?q=$word";
         return "http://www.discshop.se/shop/search_solr.php?lang=&cont=ds&"
           . "soktext=$word&subsite_set=movies&lang=se&subsite=bluray&&ref=";
     }
@@ -318,7 +326,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "Discshop.se";
+        return "ZZZ Discshop.se";
     }
 
     sub getCharset

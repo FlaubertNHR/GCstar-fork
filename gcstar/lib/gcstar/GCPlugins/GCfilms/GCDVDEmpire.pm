@@ -84,6 +84,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{inMovieList}    = 0;
                 $self->{outOfMovieList} = 1;
             }
+            elsif ($tagname eq 'a' && $attr->{label} eq 'Title' && $attr->{title})
+            {
+                $self->{itemIdx}++;
+                $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
+                $self->{itemsList}[ $self->{itemIdx} ]->{title} = $attr->{title};                
+            }
         }
         else {
             if ( $self->{parsingEnded} ) 
@@ -101,7 +107,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 return;
             }
 	    elsif ( ($tagname eq 'div')
-		 && ($attr->{id} eq 'Search_Container') )
+		 && ($attr->{id} eq 'Detail') )
 	    {
 		$self->{isContent} = 1;
 	    }
@@ -110,14 +116,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{inNonContentDiv}    = 1;
             }
+            elsif ($tagname eq 'h1')
+            {
+                $self->{isTitle} = 2 ;
+            }
+            elsif ($tagname eq 'a' && $attr->{id} eq 'front-cover')
+            {
+                $self->{curInfo}->{image} = $attr->{href};
+            }
 	    elsif ( $self->{isContent})
 	    {
-	        if ( ($tagname eq 'td')
-		  && ($attr->{class} eq 'fontxlarge') )
-		{
-		    $self->{isTitle} = 1 ;
-		}
-	        elsif ($tagname eq 'rating')
+	        if ($tagname eq 'rating')
 		{
 		    $self->{isRating} = 1 ;
 		}
@@ -196,7 +205,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 		    && ( !$self->{inNonContentDiv} ) )
 		{
 		    $self->{isContent}    = 0;
-		    $self->{parsingEnded} = 1;
+		    $self->{parsingEnded} = 0;
 		}
 		elsif  (  ( $tagname eq 'div' )
 		    && ( $self->{inNonContentDiv} ) )
@@ -276,15 +285,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 	    {
                 return;
             }
-	    if ($self->{isContent})
+            if ( $self->{isTitle} eq 2) 
+            {
+                $self->{curInfo}->{title} = $origtext; #"short text"
+                $self->{curInfo}->{original} = $origtext; #"short text"
+                $self->{isTitle} = 0 ;
+            }
+	    elsif ($self->{isContent})
 	    {
-		    if ( $self->{isTitle} eq 2) 
-		    {
-			$self->{curInfo}->{title} = $origtext; #"short text"
-			$self->{curInfo}->{original} = $origtext; #"short text"
-			$self->{isTitle} = 0 ;
-		    }
-		    elsif ( $self->{isRating}) 
+		    if ( $self->{isRating}) 
 		    {
 			$self->{curInfo}->{ratingpress} = int($origtext * 2); #"number"
 			$self->{isRating} = 0 ;
@@ -350,6 +359,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $self->{isMovie}  = 0;
         $self->{inMovie}  = 0;
 	$self->{isContent} = 0;
+	$self->{isImage} = 0;
         $self->{curName}  = undef;
         $self->{curUrl}   = undef;
 
