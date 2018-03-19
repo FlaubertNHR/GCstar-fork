@@ -18,6 +18,7 @@ Status of plugins and link to current development
 | Amazon CA-UK-US      | EN   | Varkolak-Kerenoc | ok     | |
 | Amazon FR            | FR   | Varkolak-Kerenoc | ok     | |
 | Amazon FR            | FR   | Varkolak-Kerenoc | ok     | |
+| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | |
 | Bdphile              | FR   | Jonas/jojotux    | ok     | |
 | BibliotekaNarodowa   | PL   | MW               | ok     | to fix (ISBN search) |
 | Bokkilden            | NO   | Tian             | ok     | |
@@ -65,29 +66,43 @@ Status of plugins and link to current development
 
 ## Films
 
-| Plugin         | Lang | Authors             | Status     | Comment |
-| ------         | ---- | -------             | ------     | ------- |
-| Allmovie       | EN   | Zombiepig - Kerenoc | ok         | 2 passes |
-| Allocine       | FR   | Tian - Kerenoc      | ok         | 2 passes |
-| Amazon DE      | DE   | Tian - Kerenoc      | ok         | common code to be shared |
-| Amazon FR      | FR    | Tian - Kerenoc     | ok         | common code to be shared |
-| Amazon UK      | EN   | Tian - Kerenoc      | ok         | common code to be shared |
-| Amazon US      | EN   | Tian - Kerenoc      | ok         | specific code |
-| CSFD           | CZ   | Petr Gajduek        | to improve | images, series to be fixed |
-| DVDfr          | FR   | MeV                 | ok         | |
-| FilmAffinityEN | EN   | Tian - PIN - FiXx   | ok         | |
-| FilmAffinityES | ES   | Tian - PIN - FiXx   | to fix     | images but no information, code sharing |
-| FilmUP         | IT   | Tian                | ok         | |
-| FilmWeb        | PL   | Tian                | to improve | some title are missing |
-| IMDb           | EN   | groms               | to improve | images are missing |
-| Moviecovers    | FR   | 2emeagauche - Patrick Fratczak | ok | |
-| MovieMeter     | NL   | MaTiZ               | ok          | |
-| OdeonHU        | HU   | Anonymous           | ok          | |
-| OFDb           | DE   | MeV                 | ok          | |
-| DVDPost        | FR   | MeV                 | nok         | | |  
-| TheMovieDB     | DE EN ES FR | Zombiepig    | nok         | requires a key to use the new API |
-
-
+| Plugin          | Lang | Authors             | Status     | Comment |
+| ------          | ---- | -------             | ------     | ------- |
+| Allmovie        | EN   | Zombiepig - Kerenoc | ok         | 2 passes |
+| Allocine        | FR   | Tian - Kerenoc      | ok         | 2 passes |
+| Amazon DE       | DE   | Tian - Kerenoc      | ok         | common code to be shared |
+| Amazon FR       | FR   | Tian - Kerenoc      | ok         | common code to be shared |
+| Amazon UK       | EN   | Tian - Kerenoc      | ok         | common code to be shared |
+| Amazon US       | EN   | Tian - Kerenoc      | ok         | specific code |
+| Animator        | RU   | zserghei            | ok         | presumed ok, not tested with cyrillic charset |
+| Animator EN     | EN   | zserghei            | ok         | to improve, minimum English version |
+| Animeka.com     | FR   | MeV                 | ok         | to improve 
+| CSFD            | CZ   | Petr Gajduek        | to improve | search list, images, series to be fixed |
+| DVDEmpire       | EN   | FiXx                | to improve  | lots of missing fields |
+| DVDfr           | FR   | MeV                 | ok         | |
+| FilmAffinityEN  | EN   | Tian - PIN - FiXx   | ok         | |
+| FilmAffinityES  | ES   | Tian - PIN - FiXx   | to fix     | images but no information, code sharing |
+| FilmUP          | IT   | Tian                | ok         | |
+| FilmWeb         | PL   | Tian                | to improve | some title are missing |
+| IMDb            | EN   | groms               | to improve | images are missing |
+| Moviecovers     | FR   | 2emeagauche - Patrick Fratczak | ok | |
+| MovieMeter      | NL   | MaTiZ               | ok          | |
+| OdeonHU         | HU   | Anonymous           | ok          | |
+| OFDb            | DE   | MeV                 | ok          | |
+| AniDB           | EN   | MeV                 | nok         | to fix |
+| AnimeNfo        | EN   | MeV                 | nok         | to fix |
+| Beyaz Perde     | TR   | Zuencap             | nok         | to fix |
+| CinemaClock.com | FR   | MeV                 | nok         | to fix |
+| CineMotions.com | FR   | MeV                 | nok         | to fix |
+| Discshop.se     | SV   | Tian                | nok         | to fix |
+| DVDPost.be      | EN   | MeV                 | nok         | to fix |
+| DVDPost         | FR   | MeV                 | nok         | to fix |
+| Douban 豆瓣             | ZH   | BW                  | nok         | to fix : API v2 |
+| TheMovieDB      | DE EN ES FR | Zombiepig    | nok         | requires a key to use the new API |
+| ~~CartelesPeliculas~~       | ES  | DoVerMan             | ko           | closed web site |
+| ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan             | ko           | closed web site |
+| ~~CulturaliaNet~~           | ES  | MeV                  | ki           | closed web site |
+ 
 ## Music
 
 | Plugin      | Lang | Authors | Status | Comment         |

@@ -261,6 +261,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
 		my ($self, $word) = @_;
 	
+	return ('http://www.animeka.com/search/index.html?type=animes', ["req" => "$word"]); # POST request
+        return "http://www.animeka.com/search/index.html?req=$word&type=animes";
         return "http://www.animeka.com/search/index.html?req=$word&zone_series=1&go_search=1&cat=search";
     }
     

@@ -179,7 +179,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "豆瓣";
+        return "ZZZ 豆瓣";
     }
     
 

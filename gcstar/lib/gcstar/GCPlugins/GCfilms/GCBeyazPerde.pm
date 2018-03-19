@@ -315,7 +315,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "Beyaz Perde";
+        return "ZZZ Beyaz Perde";
     }
 
     sub getAuthor

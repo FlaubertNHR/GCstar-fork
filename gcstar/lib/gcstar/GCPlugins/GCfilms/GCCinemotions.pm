@@ -253,8 +253,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
-	
-		return "http://www.cinemotions.com/recherche/$word.html"
+		$self->loadPage("http://www.cinemotions.com/",0,1);
+		$self->loadPage("http://www.cinemotions.com/rechercher.php", 
+	           [ "zone" => "1", "mot_rech" => "", "new_keyword" => "$word" ], 1);
+		return "http://www.cinemotions.com/recherche/$word";
     }
     
     sub getItemUrl
@@ -266,7 +268,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return 'Cinemotions.com';
+        return 'ZZZ Cinemotions.com';
     }
     
     sub getAuthor

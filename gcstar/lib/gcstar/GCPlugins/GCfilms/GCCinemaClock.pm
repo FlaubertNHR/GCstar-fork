@@ -239,6 +239,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+        
+        return "http://www.cinemaclock.com/search/$word";
 
         return "http://www.cinemaclock.com/aw/csra.aw?"
           . "p=clock&r=que&m=Montreal&j=f&key=$word";
@@ -253,7 +255,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "CinemaClock.com";
+        return "ZZZ CinemaClock.com";
     }
 
     sub getAuthor

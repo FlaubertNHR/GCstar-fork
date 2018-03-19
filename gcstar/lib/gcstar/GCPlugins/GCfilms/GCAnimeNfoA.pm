@@ -243,7 +243,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "AnimeNfo Anime";
+        return "ZZZ AnimeNfo";
     }
 
     sub getAuthor

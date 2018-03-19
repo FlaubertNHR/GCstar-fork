@@ -238,6 +238,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $word) = @_;
 
+        # return ("http://public.dvdpost.be/fr/search_filters", [ 'search' => "$word", "commit" => "search"]);
         return "http://www.dvdpost.be/advanced_search_result2.php?language=fr&keywords=$word";
     }
 
@@ -251,7 +252,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "DVDPost.be";
+        return "ZZZ DVDPost.be";
     }
 
     sub getAuthor
