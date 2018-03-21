@@ -300,9 +300,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $word) = @_;
 
         my $base_url = 'http://www.port.hu/pls/ci/cinema.film_creator';
+        return "https://port.hu/kereso?q=$word";
         return "$base_url?i_text=$word&i_film_creator=1";
     }
-
+;
     sub getItemUrl
     {
         my ($self, $url) = @_;
@@ -325,7 +326,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "port.hu";
+        return "ZZZ Port.hu";
     }
 
     sub getAuthor

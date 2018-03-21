@@ -179,7 +179,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "NasheKino";
+        return "ZZZ NasheKino";
     }
 
     sub getAuthor

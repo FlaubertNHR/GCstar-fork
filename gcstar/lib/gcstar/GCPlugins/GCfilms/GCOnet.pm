@@ -51,7 +51,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $word) = @_;
 
         # Your code here
-
+        return "https://szukaj.onet.pl/wyniki.html?qt=$word";
         return "http://film.onet.pl/filmoteka.html?S=$word";
     }
 
@@ -84,7 +84,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     # Returns the plugin name.
     sub getName
     {
-        return "Onet";
+        return "ZZZ Onet";
     }
 
     # getAuthor

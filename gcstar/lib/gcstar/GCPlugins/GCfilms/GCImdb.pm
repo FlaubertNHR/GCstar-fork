@@ -143,6 +143,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     if (!($attr->{src} =~ m/nopicture/))
                     {
                         ($self->{curInfo}->{image} = $attr->{src}) =~ s/_V1\._.+\./_V1\._SX1000_SY1000_\./;
+                        $self->{insidePrimaryImage} = 0;
                     }
                 }
             }
@@ -162,9 +163,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                         $self->{insideRole} = 1;
                     }
                 }
-                elsif ($attr->{id} eq "img_primary") {
+            }
+            elsif ($tagname eq 'div' && $attr->{class} eq "poster")
+            {
                     $self->{insidePrimaryImage} = 1;
-                }
             }
         }
     }

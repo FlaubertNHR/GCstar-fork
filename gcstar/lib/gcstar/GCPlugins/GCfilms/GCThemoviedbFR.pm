@@ -43,7 +43,7 @@ use GCPlugins::GCfilms::GCThemoviedb;
 
     sub getName
     {
-        return "The Movie DB (FR)";
+        return "ZZZ The Movie DB (FR)";
     }
 
     sub getLang
