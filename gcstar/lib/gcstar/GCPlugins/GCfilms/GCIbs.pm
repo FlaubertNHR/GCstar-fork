@@ -53,11 +53,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         if ($self->{parsingList})
         {
-            if ($tagname eq "a")
+            if ($tagname eq 'li' && $attr->{class} =~ m/^item/)
+            {
+                $self->{isMovie} = 1;
+            }
+            elsif ($tagname eq "a" && $self->{isMovie})
             {
                 my $url = $attr->{href};
-                if (   ($url =~ /^http:\/\/www.ibs.it\/dvd\/[0-9]+\//)
-                    && (!$self->{alreadyListed}->{$url}))
+                if (!$self->{alreadyListed}->{$url})
                 {
                     $self->{isMovie} = 1;
                     $self->{isInfo}  = 1;
@@ -81,18 +84,15 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{currentHref} = $attr->{href};
 
-                if ($attr->{href} =~
-m/javascript:Jackopen\('http:\/\/giotto.internetbookshop.it\/cop\/copdjc.asp\?e=([0-9]+)'\)/
-                  )
+                if ($attr->{href} =~ m|img.ibs.it/images|)
                 {
-                    $self->{curInfo}->{image} =
-                      "http://giotto.internetbookshop.it/cop/copdjc.asp?e=$1";
+                    $self->{curInfo}->{image} = $attr->{href};
                 }
-                if ($attr->{href} =~ m/^\/film\/regista\//)
+                elsif ($attr->{href} =~ m/^\/film\/registi\//)
                 {
                     $self->{insideDirector} = 1;
                 }
-                elsif ($attr->{href} =~ m/^\/film\/attore\//)
+                elsif ($attr->{href} =~ m/^\/film\/attori\//)
                 {
                     $self->{insideActors}   = 1;
                     $self->{insideRoles}    = 0;
@@ -152,11 +152,11 @@ m/javascript:Jackopen\('http:\/\/giotto.internetbookshop.it\/cop\/copdjc.asp\?e=
         $origtext =~ s/&#34;/"/g;
         $origtext =~ s/&#179;/3/g;
         $origtext =~ s/&#[0-9]*;//g;
-        $origtext =~ s/\n//g;
+        $origtext =~ s/[\n\r]\s*//g;
 
         return if ($self->{parsingEnded});
 
-        if ($self->{parsingList})
+        if ($self->{parsingList} && $origtext ne '')
         {
             if ($self->{isMovie})
             {
@@ -166,13 +166,13 @@ m/javascript:Jackopen\('http:\/\/giotto.internetbookshop.it\/cop\/copdjc.asp\?e=
                 $self->{isInfo}                                 = 1;
                 return;
             }
-            if ($self->{isYear})
+            elsif ($self->{isYear})
             {
                 $origtext =~ /([0-9]+)/;
                 $self->{listDate} = $1;
                 $self->{isYear}   = 0;
             }
-            if ($self->{isDirector})
+            elsif ($self->{isDirector})
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{director} = $origtext;
                 $self->{isMovie}                                   = 0;
@@ -232,6 +232,11 @@ m/javascript:Jackopen\('http:\/\/giotto.internetbookshop.it\/cop\/copdjc.asp\?e=
                   if ($self->{actorsCounter} <=
                     $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
                 $self->{insideRoles} = 0;
+            }
+            elsif ($self->{isEAN})
+            { 
+                $self->{ean} = $origtext;
+                $self->{isEAN} = 0;
             }
             elsif ($self->{inside}->{langue})
             {
@@ -293,7 +298,7 @@ m/javascript:Jackopen\('http:\/\/giotto.internetbookshop.it\/cop\/copdjc.asp\?e=
                 $self->{isMovie1} = 0;
                 $self->{isMovie2} = 1;
             }
-            elsif ($origtext eq "Paese, Anno")
+            elsif ($origtext  =~ m/Paese/)
             {
                 $self->{isCountry} = 1;
             }
@@ -321,6 +326,14 @@ m/javascript:Jackopen\('http:\/\/giotto.internetbookshop.it\/cop\/copdjc.asp\?e=
             {
                 $self->{inside}->{langue}    = 0;
                 $self->{inside}->{soustitre} = 1;
+            }
+            elsif ($origtext =~ m/Anno/)
+            {
+                $self->{isYear} = 1;
+            }
+            elsif ($origtext =~ m/EAN/)
+            {
+                $self->{isEAN} = 1;
             }
         }
     }
@@ -377,7 +390,7 @@ m/javascript:Jackopen\('http:\/\/giotto.internetbookshop.it\/cop\/copdjc.asp\?e=
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-
+        return "https://www.ibs.it/search/?ts=as&query=$word&filterProduct_type=MOVIE&query_seo=$word&qs=true";
         return "http://www.ibs.it/dvd/ser/serpge.asp?ty=kw&dh=100&SEQ=Q&T=$word";
     }
 
@@ -391,7 +404,7 @@ m/javascript:Jackopen\('http:\/\/giotto.internetbookshop.it\/cop\/copdjc.asp\?e=
 
     sub getName
     {
-        return "Internet Bookshop";
+        return "IBS - Internet Bookshop";
     }
 
     sub getAuthor

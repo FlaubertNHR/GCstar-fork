@@ -51,7 +51,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $word) = @_;
 
         # Your code here
-
+        
+        return "https://stopklatka.pl/szukaj/$word";
         return "http://www.stopklatka.pl/szukaj/szukaj.asp?kategoria=film&szukaj=$word";
     }
 
@@ -84,7 +85,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     # Returns the plugin name.
     sub getName
     {
-        return "Stopklatka";
+        return "ZZZ Stopklatka";
     }
 
     # getAuthor

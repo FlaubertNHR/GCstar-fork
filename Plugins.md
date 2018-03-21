@@ -78,30 +78,39 @@ Status of plugins and link to current development
 | Animator EN     | EN   | zserghei            | ok         | to improve, minimum English version |
 | Animeka.com     | FR   | MeV                 | ok         | to improve 
 | CSFD            | CZ   | Petr Gajduek        | to improve | search list, images, series to be fixed |
-| DVDEmpire       | EN   | FiXx                | to improve  | lots of missing fields |
+| DVDEmpire       | EN   | FiXx                | to improve | lots of missing fields |
 | DVDfr           | FR   | MeV                 | ok         | |
 | FilmAffinityEN  | EN   | Tian - PIN - FiXx   | ok         | |
 | FilmAffinityES  | ES   | Tian - PIN - FiXx   | to fix     | images but no information, code sharing |
 | FilmUP          | IT   | Tian                | ok         | |
 | FilmWeb         | PL   | Tian                | to improve | some title are missing |
-| IMDb            | EN   | groms               | to improve | images are missing |
+| IBS             | IT   | t-storm             | to improve | missing fields|
+| IMDb            | EN   | groms               | to improve | search list, missing fields|
 | Moviecovers     | FR   | 2emeagauche - Patrick Fratczak | ok | |
-| MovieMeter      | NL   | MaTiZ               | ok          | |
-| OdeonHU         | HU   | Anonymous           | ok          | |
-| OFDb            | DE   | MeV                 | ok          | |
-| AniDB           | EN   | MeV                 | nok         | to fix |
-| AnimeNfo        | EN   | MeV                 | nok         | to fix |
-| Beyaz Perde     | TR   | Zuencap             | nok         | to fix |
-| CinemaClock.com | FR   | MeV                 | nok         | to fix |
-| CineMotions.com | FR   | MeV                 | nok         | to fix |
-| Discshop.se     | SV   | Tian                | nok         | to fix |
-| DVDPost.be      | EN   | MeV                 | nok         | to fix |
-| DVDPost         | FR   | MeV                 | nok         | to fix |
-| Douban 豆瓣             | ZH   | BW                  | nok         | to fix : API v2 |
-| TheMovieDB      | DE EN ES FR | Zombiepig    | nok         | requires a key to use the new API |
-| ~~CartelesPeliculas~~       | ES  | DoVerMan             | ko           | closed web site |
-| ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan             | ko           | closed web site |
-| ~~CulturaliaNet~~           | ES  | MeV                  | ki           | closed web site |
+| MovieMeter      | NL   | MaTiZ               | ok         | |
+| OdeonHU         | HU   | Anonymous           | ok         | |
+| OFDb            | DE   | MeV                 | ok         | |
+| AniDB           | EN   | MeV                 | nok        | to fix |
+| AnimeNfo        | EN   | MeV                 | nok        | to fix |
+| Beyaz Perde     | TR   | Zuencap             | nok        | to fix |
+| CinemaClock.com | FR   | MeV                 | nok        | to fix |
+| CineMotions.com | FR   | MeV                 | nok        | to fix |
+| Kinopoisk       | RU   | Nazarov Pavel       | nok        | to fix |
+| Discshop.se     | SV   | Tian                | nok        | to fix |
+| Douban 豆瓣             | ZH   | BW                  | nok        | to fix : API v2 |
+| DVDPost.be      | EN   | MeV                 | nok        | to fix |
+| DVDPost         | FR   | MeV                 | nok        | to fix |
+| NasheKino       | RU   | zserghei            | nok        | to fix (cyrillic characters) |
+| Onet            | PL   | Marek Cendrowicz    | nok        | to fix |
+| Port.hu         | HU   | Anonymous           | nok        | to fix |
+| Stopklatka      | PL   | Marek Cendrowicz    | nok        | to fix |
+| TheMovieDB      | DE EN ES FR | Zombiepig    | nok        | requires a key to use the new API |
+| ~~CartelesPeliculas~~       | ES  | DoVerMan | ko         | closed web site |
+| ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan | ko         | closed web site |
+| ~~CulturaliaNet~~           | ES  | MeV      | ko         | closed web site |
+| ~~Mediadis~~                | EN  | Tian     | ko         | closed site |
+| ~~MonsieurCinema.com~~      | FR  | MeV      | ko         | closed site |
+
  
 ## Music
 
