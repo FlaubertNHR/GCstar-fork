@@ -287,7 +287,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "odeon.hu";
+        return "Odeon.hu";
     }
 
     sub getAuthor

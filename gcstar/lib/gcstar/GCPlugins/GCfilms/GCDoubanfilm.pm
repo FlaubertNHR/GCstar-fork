@@ -34,92 +34,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     use XML::Simple;
     use Encode;
     use LWP::Simple qw($ua);
-
-    sub parse
-    {
-        my ($self, $page) = @_;
-		return if (($page =~ /^bad imdb/) & ($page =~ /^The/));
-        my $xml;
-        my $xs = XML::Simple->new;
-
-        if ($self->{parsingList})
-        {
-			if ($page =~ /feed>$/)
-			{
-				$xml = $xs->XMLin(
-                    $page,
-					forceArray=>['author'],
-                    KeyAttr    => ['']
-                );
-				foreach my $ItemMovie( @{$xml->{'entry'}}){
-					$self->{itemIdx}++;
-					$self->{itemsList}[ $self->{itemIdx} ]->{'url'}  = $ItemMovie->{'id'};
-					$self->{itemsList}[ $self->{itemIdx} ]->{'title'}  = $ItemMovie->{'title'};
-					foreach my $tmp_author (@{$ItemMovie->{'author'}}){
-						{($self->{itemsList}[ $self->{itemIdx} ]->{'director'} ne '' ) and $self->{itemsList}[ $self->{itemIdx} ]->{'director'}.=',';}
-						$self->{itemsList}[ $self->{itemIdx} ]->{'director'}.=$tmp_author->{'name'};
-					}
-					foreach my $check1(@{$ItemMovie->{'db:attribute'}}){
-						my $db_attr1=$check1->{'name'};
-						SWITCH1: {
-							$db_attr1 eq 'country' and $self->{itemsList}[ $self->{itemIdx} ]->{'country'}=$check1->{'content'} ,last SWITCH1;
-							$db_attr1 eq 'pubdate' and $self->{itemsList}[ $self->{itemIdx} ]->{'date'}=$check1->{'content'} ,last SWITCH1;
-							;
-						}
-					}
-				}
-			}
-			else
-			{
-				$xml = $xs->XMLin(
-                    $page,
-					forceArray=>['author'],
-                    KeyAttr    => ['']
-                );
-				$self->{itemIdx}++;
-				$self->{itemsList}[ $self->{itemIdx} ]->{'url'}  = $xml->{'id'};
-				$self->{itemsList}[ $self->{itemIdx} ]->{'title'}  = $xml->{'title'};
-				foreach my $tmp_author (@{$xml->{'author'}}){
-						$self->{itemsList}[ $self->{itemIdx} ]->{'director'}.=$tmp_author->{'name'};
-						$self->{itemsList}[ $self->{itemIdx} ]->{'director'}.=',';
-				}
-				foreach my $check(@{$xml->{'db:attribute'}}){
-					my $db_attr=$check->{'name'};
-					SWITCH: {
-						$db_attr eq 'country' and $self->{itemsList}[ $self->{itemIdx} ]->{country}=$check->{'content'} ,last;
-						$db_attr eq 'pubdate' and $self->{itemsList}[ $self->{itemIdx} ]->{date}=$check->{'content'} ,last;
-					}
-				}
-			}
-		}
-        else
-        {
-				$xml =$xs->XMLin($page,
-					ForceArray => [ 'author' ],
-					KeyAttr => {'db:tag'=>'name','link'=>'rel'});
-			foreach my $tmp_author (@{$xml->{'author'}}){
-				{($self->{itemsList}[ $self->{itemIdx} ]->{'director'} ne '' ) and $self->{itemsList}[ $self->{itemIdx} ]->{'director'}.=',';}
-					$self->{curInfo}->{director}.=$tmp_author->{'name'};
-			}
-			$self->{curInfo}->{title}=$xml->{'title'};
-			$self->{curInfo}->{original}=$xml->{'title'};
-			$self->{curInfo}->{webPage}=$xml->{'link'}->{'alternate'}->{'href'};
-			$self->{curInfo}->{synopsis}=$xml->{'summary'};			
-			foreach my $check(@{$xml->{'db:attribute'}}){
-				my $db_attr=$check->{'name'};
-				SWITCH2: {
-					$db_attr eq 'country' and $self->{curInfo}->{country}=$check->{'content'} ,last SWITCH2;
-					$db_attr eq 'pubdate' and $self->{curInfo}->{date}=$check->{'content'} ,last SWITCH2;
-					$db_attr eq 'cast' and { ($self->{curInfo}->{actors} ne '' ) and $self->{curInfo}->{actors}.=',' }, $self->{curInfo}->{actors}.=$check->{'content'} ,last SWITCH2;
-					;
-				}
-			}
-			
-			my $tmp_image=$xml->{'link'}->{'image'}->{'href'};
-			$tmp_image =~ s/spic/lpic/;
-			$self->{curInfo}->{image}=$tmp_image;
-		}
-    }
+    use JSON qw( decode_json );
 
     sub new
     {
@@ -142,22 +57,56 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $html) = @_;
 
+        my $json = decode_json($html);
+        
+        if ($self->{parsingList})
+        {
+            print "\nDBG subjects ".$json->{subjects};
+            foreach my $item ( @{$json->{subjects}} )
+            {
+                print "\nDBG item ".$item;
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $item->{title};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://api.douban.com/v2/movie/subject/".$item->{id};             
+                $self->{itemsList}[$self->{itemIdx}]->{date} = $item->{year};   
+                $self->{itemsList}[$self->{itemIdx}]->{director} = $item->{directors}[0]->{name};                  
+            }
+        } 
+        else 
+        {
+            print "\nDBG json ".$json;
+            $self->{curInfo}->{webPage} = $json->{alt};
+            $self->{curInfo}->{image} = $json->{images}->{large};
+            $self->{curInfo}->{original} = $json->{original_title};
+            $self->{curInfo}->{title} = $json->{title};
+            $self->{curInfo}->{date} = $json->{year};
+            $self->{curInfo}->{genres} = '';
+            foreach my $actor ( @{$json->{casts}} )
+            {
+                   push @{$self->{curInfo}->{actors}}, [$actor->{name}];
+            }
+            foreach my $genre ( @{$json->{genres}} )
+            {
+                   push @{$self->{curInfo}->{genre}}, [$genre];
+            }
+            $self->{curInfo}->{country} = $json->{countries}[0];
+        }
+
         return $html;
     }
 
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-	    if ($self->{searchField} eq 'imdb')
+        my ($self, $word) = @_;
+	if ($self->{searchField} eq 'imdb')
         {
            return "http://api.douban.com/movie/subject/imdb/" .$word;
         }
         else
         {
-           return "http://api.douban.com/movie/subjects?q=" .$word;
+           return "http://api.douban.com/v2/movie/search?q=" .$word;
         }
-
-	}
+    }
     
     sub getItemUrl
     {
@@ -179,7 +128,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getName
     {
-        return "ZZZ 豆瓣";
+        return "豆瓣 - Douban";
     }
     
 
