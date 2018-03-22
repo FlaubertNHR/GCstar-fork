@@ -4,7 +4,7 @@
     use utf8;
 ###################################################
 #
-#  Copyright 2005-2010 Christian Jodar
+#  Copyright 2005-2010 Christian Jodar, Mesbedes
 #
 #  This file is part of GCstar.
 #
@@ -20,7 +20,7 @@
 #
 #  You should have received a copy of the GNU General Public License
 #  along with GCstar; if not, write to the Free Software
-#  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
     
@@ -39,15 +39,16 @@
                   lowercaseX => 'coins'
                   },
         NewItem => 'New coin',
-
         Name => 'Name',
         Country => 'Country',
         Year => 'Year',
         Currency => 'Currency',
         Value => 'Value',
         Picture => 'Main picture',
-        Diameter => 'Diameter',
+        Diameter => 'Diameter (mm)',
         Metal => 'Metal',
+        Weight => 'Weight (g)',
+        Depth => 'Depth (mm)',
         Edge => 'Edge',
         Edge1 => 'Edge 1',
         Edge2 => 'Edge 2',
@@ -55,6 +56,8 @@
         Edge4 => 'Edge 4',
         Head => 'Head',
         Tail => 'Tail',
+        Front => 'Front',
+        Back => 'Back',
         Comments => 'Comments',
         History => 'History',
         Website => 'Website',
@@ -63,12 +66,12 @@
         Type => 'Type',
         Coin => 'Coin',
         Banknote => 'Bank note',
-
+        "Anniversary coin" => 'Anniversary coin',
+        Token => 'Token',
         Main => 'Main',
         Description => 'Description',
         Other => 'Other information',
         Pictures => 'Pictures',
-        
         Condition => 'Condition (PCGS)',
         Grade1  => 'BS-1',
         Grade2  => 'FR-2',
@@ -100,7 +103,33 @@
         Grade68 => 'MS-68',
         Grade69 => 'MS-69',
         Grade70 => 'MS-70',
-    
+        Axis => 'Axis',
+        Medal => 'Medal',
+        Monetary => 'Monetary (180º)',
+        Turn => 'Turn',
+        "Years of coinage" => 'Years of coinage',
+        Quantity => 'Quantity',
+        Mint => 'Mint',
+        "Mint mark" => 'Mint mark',
+        Mintmaster => 'Mintmaster',
+        "Mintmaster mark" => 'Mintmaster mark',
+        City => 'City',
+        "City letter" => 'City letter',
+        Series => 'Series',
+        "Edge type" => 'Edge type',
+        Catalogue1 => 'Catalogue1',
+        Number1 => 'Number1',
+        Catalogue2 => 'Catalogue2',
+        Number2 => 'Number2',
+        Number => 'Number',
+        Form => 'Form',
+        Buyed => 'Buyed',
+        Found => 'Found',
+        Bring => 'Bring',
+        Gift => 'Gift',
+        Location => 'Location',
+        Price => 'Price',
+
      );
 }
 

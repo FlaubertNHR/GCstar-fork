@@ -4,7 +4,7 @@
     use utf8;
 ###################################################
 #
-#  Copyright 2005-2010 Christian Jodar
+#  Copyright 2005-2010 Christian Jodar, Mesbedes
 #
 #  This file is part of GCstar.
 #
@@ -20,17 +20,17 @@
 #
 #  You should have received a copy of the GNU General Public License
 #  along with GCstar; if not, write to the Free Software
-#  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 #
 ###################################################
-    
+
     use strict;
     use base 'Exporter';
 
     our @EXPORT = qw(%lang);
 
     our %lang = (
-    
+
         CollectionDescription => 'Collection numismatique',
         Items => {0 => 'Pièce',
                   1 => 'Pièce',
@@ -44,14 +44,18 @@
                   DA1 => 'e pièce',
                   DAX => 'e pièces'},
         NewItem => 'Nouvelle pièce',
-
         Name => 'Nom de la pièce',
+        Main => 'Principal',
+        Description => 'Description',
+        Other => 'Détails',
         Country => 'Pays',
         Year => 'Année',
         Currency => 'Devise',
         Value => 'Valeur',
         Picture => 'Image principale',
         Diameter => 'Diamètre (mm)',
+        Weight => 'Poids (g)',
+        Depth => 'Epaisseur (mm)',
         Metal => 'Métal',
         Edge => 'Tranche',
         Edge1 => 'Tranche 1',
@@ -60,6 +64,8 @@
         Edge4 => 'Tranche 4',
         Head => 'Avers',
         Tail => 'Revers',
+        Front => 'Avers',
+        Back => 'Revers',
         Comments => 'Commentaire',
         History => 'Historique',
         Website => 'Site web',
@@ -68,13 +74,9 @@
         Type => 'Type',
         Coin => 'Pièce',
         Banknote => 'Billet',
-
-        Main => 'Principal',
-        Description => 'Description',
-        Other => 'Infos complémentaires',
-        Pictures => 'Photos',
-    
-        Condition => 'Conservation',
+        "Anniversary coin" => 'Commémorative',
+        Token => 'Jeton',
+        Condition => 'Etat de conservation',
         Grade1  => 'AB-1',
         Grade2  => 'AB-2',
         Grade3  => 'AB-3',
@@ -105,7 +107,32 @@
         Grade68 => 'SPL-68',
         Grade69 => 'SPL-69',
         Grade70 => 'FDC-70',
-
+        Axis => 'Axe',
+        Medal => 'Médaille',
+        Monetary => 'Monnaie (180º)',
+        Turn => 'Décalée',
+        "Years of coinage" => 'Années fabrication',
+        Quantity => 'Quantité fabriquée',
+        Mint => 'Atelier',
+        "Mint mark" => 'Marque atelier',
+        Mintmaster => 'Graveur',
+        "Mintmaster mark" => 'Symbole graveur',
+        City => 'Ville',
+        "City letter" => 'Lettre',
+        Series => 'Série',
+        "Edge type" => 'Type de tranche',
+        Catalogue1 => '1er Сatalogue',
+        Number1 => '1ère Référence',
+        Catalogue2 => '2ème Сatalogue',
+        Number2 => '2ème Référence',
+        Number => 'Numéro',
+        Form => 'Forme',
+        Buyed => 'Achetée',
+        Found => 'Trouvée',
+        Bring => 'Echangée',
+        Gift => 'Donnée',
+        Location => 'Emplacement',
+        Price => 'Prix',
      );
 }
 

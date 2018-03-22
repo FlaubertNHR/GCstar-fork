@@ -1,0 +1,1053 @@
+#
+# More information here: http://wiki.gcstar.org/en/websites_plugins
+#
+
+package GCPlugins::GCcoins::GCNumista;
+
+###################################################
+#
+#  Copyright 2005-2010 Tian
+#  Copyright 2014-2015 MesBedes
+#
+#  This file is part of GCstar.
+#
+#  GCstar is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+#
+#  GCstar is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with GCstar; if not, write to the Free Software
+#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#
+###################################################
+
+use strict;
+use utf8;  # pour dire que le source est en utf8
+use GCPlugins::GCcoins::GCcoinsCommon;
+#use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défaut en utf8
+
+{
+    package GCPlugins::GCcoins::GCPluginNumista;
+    use base 'GCPlugins::GCcoins::GCcoinsPluginsBase';
+
+    # getSearchUrl
+    sub getSearchUrl
+    {
+        my ($self, $word) = @_;
+        my $url;
+        # q=50 permet d'avoir 50 résultats dans la page
+        # les valeurs possibles : 10, 20, 50 ou 100
+
+        if ($self->{searchField} eq 'name')
+        {
+	    # recherche simplifiée sur le nom de la monnaie
+            $url = "http://fr.numista.com/catalogue/index.php?c=&co=y&cno=y&cc=y&cn=y&cj=y&ce=y&cu=y&cat=y&mode=simplifie&p=1&e=&d=&km=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&q=100&r=$word";
+            $url = "https://fr.numista.com/catalogue/index.php?r=$word&p=1&x=0&y=0"; 
+        }
+        elsif ($self->{searchField} eq 'country')
+        {
+            # recherche sur le pays (&r=pays:nom traduit en &r=pays%3Anom)
+            $url = "http://fr.numista.com/catalogue/index.php?c=&co=y&cno=y&cc=y&cn=y&cj=y&ce=y&cu=y&cat=y&mode=simplifie&p=1&e=&d=&km=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&q=100&r=pays:$word";
+        }
+        else
+        {
+            # recherche par KM (&km=numero)
+            $url = "http://fr.numista.com/catalogue/index.php?c=&co=y&cno=y&cc=y&cn=y&cj=y&ce=y&cu=y&cat=y&p=1&e=&d=&km=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&q=100&mode=avance&km=$word";
+        }
+        
+        # todo : extraire la date si elle existe dans le mot recherché
+        # attention à ne pas confondre avec une valeur
+        if ($word =~ /([0-9]{4})/)
+        {
+	    # ne fonctionne pas, l'année n'est pas transmise au reste du script
+	    #$self->{curInfo}->{yearTirage} = $1;
+	}
+	# todo : rajouter la date 
+        return $url;
+    }
+
+    # getItemUrl
+    sub getItemUrl
+    {
+        my ($self, $url) = @_;
+        my $absUrl;
+        $absUrl = "http://fr.numista.com/catalogue/" . $url;
+        return $absUrl;
+    }
+
+    # getCharset
+    sub getCharset
+    {
+        my $self = shift;
+        return "ISO-8859-1";
+    }
+
+    # getName
+    sub getName
+    {
+        return "fr.numista";
+    }
+
+    # getAuthor
+    sub getAuthor
+    {
+        return 'MesBedes';
+    }
+
+    # getLang
+    sub getLang
+    {
+        return 'FR';
+    }
+
+    sub getSearchFieldsArray
+    {
+        return ['name', 'country', 'number1'];
+    }
+
+    # getExtra
+    sub getExtra
+    {
+        return '';
+    }
+
+    # getNumberPasses
+    sub getNumberPasses
+    {
+        return 1;
+    }
+
+    # changeUrl
+    sub changeUrl
+    {
+        my ($self, $url) = @_;
+        return $url;
+    }
+
+
+    # start
+    sub start
+    {
+        my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
+        $self->{inside}->{$tagname}++;
+        if ($self->{parsingList})
+        {
+			# exploitation de la liste des résultats de la recherche
+            if ($self->{insideResults} eq 1)
+            {
+                if (($tagname eq "div") && ($attr->{class} eq "resultat_recherche") && ($self->{isCoin} eq 0))
+                {
+                    $self->{isCoin} = 1;
+					$self->{itemIdx}++;
+					$self->{isInfo} = 0;
+                }
+				elsif (($tagname eq "div") && ($attr->{class} eq "photo_avers") && ($self->{isCoin} eq 1))
+                {
+                    $self->{isCoin} = 2;
+                }
+                elsif (($tagname eq "div") && ($attr->{class} eq "photo_revers") && ($self->{isCoin} eq 2))
+                {
+                    $self->{isCoin} = 3;
+                }
+                elsif (($tagname eq "div") && ($attr->{class} =~ /description_piece/) && ($self->{isCoin} eq 3))
+                {
+                    $self->{isCoin} = 4;
+                }
+                elsif (($tagname eq "span") && ($attr->{class} =~ /^sprite/) && ($self->{isCoin} eq 4))
+                {
+                    $self->{isCoin} = 5;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{country} = $attr->{title};
+                }
+                elsif (($tagname eq "img") && ($self->{isCoin} eq 4))
+                {
+                    $self->{isCoin} = 5;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{country} = $attr->{title};
+                }
+                elsif (($tagname eq "a") && ($attr->{href} =~ /^pieces(\d+)\.html/) && ($self->{isCoin} eq 5))
+                {
+                    my $url = $attr->{href};
+                    $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
+                    $self->{isCoin} = 6;
+                }
+                elsif (($tagname eq "a") && ($attr->{href} =~ /^pieces(\d+)\.html/) && ($self->{isCoin} eq 6))
+                {
+                    $self->{isInfo} = 1;
+                    $self->{isCoin} = 7;
+                }
+            }
+        }
+        else
+        {
+            # le titre de la page
+            if ($tagname eq "h1")
+            {
+                $self->{insideSerie} = 1;
+            }
+            elsif (($tagname eq "span") && ($self->{insideSerie} eq 1))
+            {
+                # todo : il n'y a pas forcément de balise <span> dans la balise <h1>
+                $self->{insideSerie} = 2;
+            }
+
+            ### les infos techniques
+            if (($tagname eq "section") && ($attr->{id} eq "fiche_caracteristiques"))
+            {
+                $self->{insideTech} = 1;
+                $self->{insideSerie} = 0;
+                $self->{insidePicture} = 0;
+                $self->{insideCollec} = 0;
+                $self->{insideDesc} = 0;
+				$self->{insideEch} = 0;
+				$self->{isVoir} = 0 ;
+            }
+            elsif ($tagname eq "td")
+            {
+                if ($self->{isCountry} eq 1)
+                {
+                    $self->{isCountry} = 2 ;
+                }
+                if ($self->{isYear} eq 1)
+                {
+                    $self->{isYear} = 2 ;
+                }
+                if ($self->{isCalend} eq 1)
+                {
+                    $self->{isCalend} = 2 ;
+                }
+                if ($self->{isValue} eq 1)
+                {
+                    $self->{isValue} = 2 ;
+                }
+                if ($self->{isMetal} eq 1)
+                {
+                    $self->{isMetal} = 2 ;
+                }
+                if ($self->{isWeight} eq 1)
+                {
+                    $self->{isWeight} = 2 ;
+                }
+                if ($self->{isDiameter} eq 1)
+                {
+                    $self->{isDiameter} = 2 ;
+                }
+                if ($self->{isDepth} eq 1)
+                {
+                    $self->{isDepth} = 2 ;
+                }
+                if ($self->{isForm} eq 1)
+                {
+                    $self->{isForm} = 2 ;
+                }
+                if ($self->{isAxis} eq 1)
+                {
+                    $self->{isAxis} = 2 ;
+                }
+                if ($self->{isDemon} eq 1)
+                {
+                    $self->{isDemon} = 2 ;
+                }
+                if ($self->{isRef} eq 1)
+                {
+                    $self->{isRef} = 2 ;
+                }
+            }
+            elsif ($tagname eq 'th')
+            {
+                $self->{isAnalyse} = 1 ;
+            }
+            elsif (($tagname eq "td") && ($self->{insideTech} eq 1))
+            {
+                # source
+                $self->{insideTech} = 2;
+            }
+            elsif (($tagname eq "td") && ($self->{insideTech} eq 2))
+            {
+                # pays emetteur
+                $self->{insideTech} = 3;
+            }
+            elsif (($tagname eq "a") && ($self->{isCountry} eq 2))
+            {
+                $self->{isCountry} = 3 ;
+            }
+            elsif (($tagname eq "abbr") && ($self->{isRef} eq 2))
+            {
+                $self->{isRef} = 3 ;
+            }
+            elsif (($tagname eq "div") && ($self->{isRef} eq 3))
+            {
+                $self->{isRef} = 4 ;
+            }
+
+
+            ### les photos
+            #if (($tagname eq "section") && ($attr->{id} eq "fiche_photo"))
+            if (($tagname eq "div") && ($attr->{id} eq "fiche_photo"))
+            {
+                $self->{insidePicture} = 1;
+                $self->{insideTech} = 0;
+                $self->{insideSerie} = 0;
+                $self->{insideCollec} = 0;
+                $self->{insideDesc} = 0;
+				$self->{insideEch} = 0;
+				$self->{isVoir} = 0 ;
+            }
+            elsif (($tagname eq "a") && ($self->{insidePicture} eq 1))
+            {
+                # image de l'avers
+                my $src1 = $attr->{href};
+                
+                if (!($src1 =~ /http:/)) {
+					$src1 = "http:".$src1;
+				}
+                
+                $self->{curInfo}->{front} = $src1;
+                $self->{insidePicture} = 2;
+                $self->{curInfo}->{comments} .= $src1;
+            }
+            elsif (($tagname eq "img") && ($self->{insidePicture} eq 1) && ($attr->{alt} =~ /avers/))
+            {
+                if ($self->{curInfo}->{front} eq "")
+                {
+                    # petite image de l'avers si pas de grande
+                    my $srcp1 = $attr->{src};
+                    $self->{curInfo}->{front} = $srcp1;
+                    $self->{insidePicture} = 2;
+                }
+            }
+            elsif (($tagname eq "a") && ($self->{insidePicture} eq 2))
+            {
+                # image du revers
+                my $src2 = $attr->{href};
+                
+                if (!($src2 =~ /http:/)) {
+					$src2 = "http:".$src2;
+				}
+
+                $self->{curInfo}->{back} = $src2;
+                $self->{insidePicture} = 3;
+                $self->{curInfo}->{comments} .= $src2;
+            }
+            elsif (($tagname eq "img") && ($self->{insidePicture} eq 2) && ($attr->{alt} =~ /revers/))
+            {
+                if ($self->{curInfo}->{back} eq "")
+                {
+                    # petite image du revers si pas de grande
+                    my $srcp2 = $attr->{src};
+                    $self->{curInfo}->{back} = $srcp2;
+                    $self->{insidePicture} = 3;
+                }
+            }
+
+            ### la description
+            if (($tagname eq "section") && ($attr->{id} eq "fiche_descriptions"))
+            {
+                $self->{insideDesc} = 1;
+                $self->{insidePicture} = 0;
+                $self->{insideTech} = 0;
+                $self->{insideSerie} = 0;
+                $self->{insideCollec} = 0;
+				$self->{insideEch} = 0;
+				$self->{isVoir} = 0 ;
+            }
+            elsif (($tagname eq "p") or ($tagname eq "span"))
+            {
+                if ($self->{isCommemo} eq 1)
+                {
+                    $self->{isCommemo} = 2 ;
+                    $self->{isAvers} = 0 ;
+                    $self->{isRevers} = 0 ;
+                    $self->{isTranche} = 0 ;
+					$self->{isComment} = 0 ;
+					$self->{insideCollec} = 0;
+					$self->{insideEch} = 0;
+					$self->{isVoir} = 0 ;
+                }
+                elsif ($self->{isAvers} eq 1)
+                {
+                    $self->{isAvers} = 2 ;
+                    $self->{isCommemo} = 0 ;
+                    $self->{isRevers} = 0 ;
+                    $self->{isTranche} = 0 ;
+					$self->{isComment} = 0 ;
+					$self->{insideCollec} = 0;
+					$self->{insideEch} = 0;
+					$self->{isVoir} = 0 ;
+				}
+                elsif ($self->{isRevers} eq 1)
+                {
+                    $self->{isRevers} = 2 ;
+                    $self->{isCommemo} = 0 ;
+                    $self->{isAvers} = 0 ;
+                    $self->{isTranche} = 0 ;
+					$self->{isComment} = 0 ;
+					$self->{insideCollec} = 0;
+					$self->{insideEch} = 0;
+					$self->{isVoir} = 0 ;
+                }
+                elsif ($self->{isTranche} eq 1)
+                {
+                    $self->{isTranche} = 2 ;
+                    $self->{isCommemo} = 0 ;
+                    $self->{isAvers} = 0 ;
+                    $self->{isRevers} = 0 ;
+					$self->{isComment} = 0 ;
+					$self->{insideCollec} = 0;
+					$self->{insideEch} = 0;
+					$self->{isVoir} = 0 ;
+                }
+                elsif ($self->{isComment} eq 1)
+                {
+					$self->{isComment} = 2 ;
+                    $self->{isTranche} = 0 ;
+                    $self->{isCommemo} = 0 ;
+                    $self->{isAvers} = 0 ;
+                    $self->{isRevers} = 0 ;
+					$self->{insideCollec} = 0;
+					$self->{insideEch} = 0;
+					$self->{isVoir} = 0 ;
+                }
+                elsif ($self->{isVoir} eq 1)
+                {
+					$self->{isVoir} = 2 ;
+					$self->{isComment} = 0 ;
+                    $self->{isTranche} = 0 ;
+                    $self->{isCommemo} = 0 ;
+                    $self->{isAvers} = 0 ;
+                    $self->{isRevers} = 0 ;
+					$self->{insideCollec} = 0;
+					$self->{insideEch} = 0;
+					$self->{insideDesc} = 0;
+                }
+            }
+            elsif (($tagname eq "img") && ($self->{isTranche} eq 2))
+            {
+                # image de la tranche
+                my $src3 = $attr->{src};
+                $self->{curInfo}->{edge1} = $src3;
+                $self->{isTranche} = 3;
+            }
+            elsif ($tagname eq "h3")
+            {
+                $self->{isAnalyse2} = 1 ;
+			}
+
+
+            ### la collection
+            if (($tagname eq "table") && ($attr->{class} eq "collection"))
+            {
+                $self->{insideCollec} = 1;
+                $self->{insidePicture} = 0;
+                $self->{insideTech} = 0;
+                $self->{insideSerie} = 0;
+                $self->{insideDesc} = 0;
+				$self->{insideEch} = 0;
+				$self->{isVoir} = 0 ;
+                $self->{isTranche} = 0 ;
+                $self->{isCommemo} = 0 ;
+                $self->{isAvers} = 0 ;
+                $self->{isRevers} = 0 ;
+                $self->{isComment} = 0 ;
+            }
+            elsif (($tagname eq "td") && ($attr->{class} eq "date"))
+            {
+                $self->{insideCollec} = 2;
+            }
+            elsif (($tagname eq "td") && ($attr->{class} eq "tirage") && ($self->{isAnnee} eq 1))
+            {
+                $self->{insideCollec} = 3;
+            }
+            
+           ### les échanges
+           # on arrête de remplir les autres champs
+            if (($tagname eq "section") && ($attr->{id} eq "fiche_echanges"))
+            {
+                $self->{insideEch} = 1;
+                $self->{insidePicture} = 0;
+                $self->{insideTech} = 0;
+                $self->{insideSerie} = 0;
+                $self->{insideCollec} = 0;
+                $self->{insideDesc} = 0;
+                $self->{isVoir} = 0 ;
+                $self->{isTranche} = 0 ;
+                $self->{isCommemo} = 0 ;
+                $self->{isAvers} = 0 ;
+                $self->{isRevers} = 0 ;
+                $self->{isComment} = 0 ;
+            }
+        }
+    }
+
+    # end
+    sub end
+    {
+        my ($self, $tagname) = @_;
+        $self->{inside}->{$tagname}--;
+        if ($self->{parsingList})
+        {
+        }
+        else
+        {
+            $self->{insideInfo} = 0;
+            # construction du nom de la monnaie
+            # doit correspondre à l'ordre de création du nom dans le modèle GCCoins
+            $self->{curInfo}->{name} = $self->{curInfo}->{value} ." ". $self->{curInfo}->{currency} ." ". $self->{curInfo}->{year} ." ". $self->{curInfo}->{series};
+        }
+    }
+
+    # text
+    sub text
+    {
+        my ($self, $origtext) = @_;
+
+        $origtext =~ s/[\n\s\t]*$//;
+        
+        return if ($origtext eq '');
+        if ($self->{parsingList})
+        {
+            if ((($origtext =~ /(\d+) pi..?ces? trouv..?es?/) || ($origtext =~ /(\d+) pi..?ce a ..?t..? trouv..?e/)) && ($1 > 0))
+            {
+                $self->{insideResults} = 1;
+            }
+            elsif ($self->{isCoin} eq 6)
+            {
+                $self->{itemsList}[ $self->{itemIdx} ]->{series} .= $origtext;
+                $self->{itemsList}[ $self->{itemIdx} ]->{name} .= $origtext;
+            }
+            elsif ($self->{isCoin} eq 7)
+            {
+                if ($origtext =~ /^([0-9]{1,4}-[0-9]{1,4})/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{year} = $1;
+                }
+                elsif ($origtext =~ /^([0-9]{1,4})/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{year} = $1;					
+				}
+                $self->{isCoin} = 0;
+            }
+            elsif ($self->{isInfo} eq 1)
+            {
+                if ($origtext =~ /(KM\# \d+\D?\.?\d*\D?\d*)/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
+                }
+                elsif ($origtext =~ /(Y\# \d+\D?\.?\d*\D?\d*)/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
+                }
+                elsif ($origtext =~ /(C\# \d+\D?\.?\d*\D?\d*)/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
+                }
+                elsif ($origtext =~ /(X\# \d+\D?\.?\d*\D?\d*)/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
+                }
+                elsif ($origtext =~ /(KM\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
+                }
+                elsif ($origtext =~ /(Y\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)/)
+                {
+                    $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
+                }
+            }
+        }
+        else
+        {
+            # Enlève les blancs en début de chaine
+            $origtext =~ s/^\s*//;
+            # Enlève les blancs en fin de chaine
+            $origtext =~ s/\s*$//;
+            if ($self->{insideSerie} eq 1)
+            {
+                if ($self->{inside}->{h1})
+                {
+                    $self->{curInfo}->{series} .= $origtext;
+                }
+            }
+            elsif ($self->{insideSerie} eq 2)
+            {
+                # on complète la série avec la balise <span> si elle existe !
+                $self->{curInfo}->{series} .= " (" . $origtext . ")";
+                $self->{insideSerie} = 0;
+            }
+
+            if ($self->{isAnalyse} eq 1)
+            {
+                $self->{isCountry} = 1 if ($origtext =~ m/Emetteur/i);
+                $self->{isYear} = 1 if (($origtext =~ m/Date/i) || ($origtext =~ m/Dates/i));
+                $self->{isCalend} = 1 if ($origtext =~ m/Calendrier/i);
+                $self->{isValue} = 1 if ($origtext =~ m/Valeur/i);
+                $self->{isMetal} = 1 if ($origtext =~ m/M..?tal/i);
+                $self->{isWeight} = 1 if ($origtext =~ m/Poids/i);
+                $self->{isDiameter} = 1 if ($origtext =~ m/Diam..?tre/i);
+                $self->{isDepth} = 1 if ($origtext =~ m/Epaisseur/i);
+                $self->{isForm} = 1 if ($origtext =~ m/Forme/i);
+                $self->{isAxis} = 1 if ($origtext =~ m/Orientation/i);
+                $self->{isDemon} = 1 if ($origtext =~ m/D..?mon..?tis..?e/i);
+                $self->{isRef} = 1 if ($origtext =~ m/R..?f..?rences/i);
+
+                $self->{isAnalyse} = 0 ;
+            }
+            elsif ($self->{isCountry} eq 3)
+            {
+                $self->{curInfo}->{country} .= $origtext;
+                $self->{isCountry} = 0 ;
+            }
+            elsif ($self->{isYear} eq 2)
+            {
+                if ($origtext =~ /^([0-9]{1,4})/)
+                {
+					# pour le moment c'est la première date d'une fourchette
+					# par exemple prend 1959 quand il y a 1959-1982
+					$self->{curInfo}->{year} = $1;
+					# todo : prendre la date de la recherche initiale (si elle existe)
+					# ne marche pas
+					#$self->{curInfo}->{year} = $self->{curInfo}->{yearTirage};
+                }
+                if ($origtext =~ /([0-9]{1,4}-[0-9]{1,4})/)
+                {
+                    $self->{curInfo}->{years_of_coinage} = $1;
+                }
+                elsif ($origtext =~ /^([0-9]{1,4})/)
+                {
+                    $self->{curInfo}->{years_of_coinage} = $1;
+                }
+                $self->{isYear} = 0 ;
+            }
+            elsif ($self->{isCalend} eq 2)
+            {
+                # todo : mettre un champs calendrier dans le modèle de collection GCcoins ?
+                $self->{curInfo}->{comments} .= "\nCalendrier : ".$origtext."\n";
+                $self->{isCalend} = 0 ;
+            }
+            elsif ($self->{isValue} eq 2)
+            {
+                # on remplace la virgule par le point
+                # a cause de la notation américaine dans GCStar
+                $origtext =~ s/,/\./g;
+                # on enlève les tabulations
+                $origtext =~ s/\t/ /g;
+                if (($origtext =~ /^(\d+) /) | ($origtext =~ /^(\d\/\d) /))
+                {
+                    $self->{curInfo}->{value} = $1;
+                }
+                if ($origtext =~ /^\d+ (\w+ \w+)/)
+                {
+                    # si devise et sous-devise
+                    $self->{curInfo}->{currency} = $1;
+                }
+                elsif (($origtext =~ /^\d+ (\w+)/) | ($origtext =~ /^\d\/\d (\w+)/) | ($origtext =~ /^\d \d\/\d (\w+)/))
+                {
+                    $self->{curInfo}->{currency} = $1;
+                }
+                if ($self->{curInfo}->{value} eq "")
+                {
+                    # si la valeur est vide, on peut rattraper avec la série
+                    if (($self->{curInfo}->{series} =~ /^(\d+) /) | ($self->{curInfo}->{series} =~ /^(\d\/\d) /))
+                    {
+                        $self->{curInfo}->{value} = $1;
+                    }
+                }
+                if ($self->{curInfo}->{currency} eq "")
+                {
+                    # si la devise est vide, on peut rattraper avec la série
+                    if (($self->{curInfo}->{series} =~ /^\d+ (\w+)/) | ($self->{curInfo}->{series} =~ /^\d\/\d (\w+)/))
+                    {
+                        $self->{curInfo}->{currency} = $1;
+                    }
+                }
+                $self->{isValue} = 0 ;
+            }
+            elsif ($self->{isMetal} eq 2)
+            {
+				# todo : parfois le pour mille est un carré 
+				# il faudrait mettre le bon caractère
+				# problème de codification ISO-8859-1 vers UTF8
+				$origtext =~ s/&#8240;/‰/gi;
+				$origtext =~ s/&permil;/‰/gi;
+				#$origtext = Encode::encode('utf8', $origtext);
+				#Encode::from_to($origtext, 'iso-8859-1', 'utf8');
+				
+				# uniformiser les métaux
+				$origtext =~ s/Cupronickel/cupro-nickel/gi;
+
+                $self->{curInfo}->{metal} .= $origtext;
+                $self->{isMetal} = 0 ;
+            }
+            elsif ($self->{isWeight} eq 2)
+            {
+                $origtext =~ s/,/\./g;
+                if ($origtext =~ /(\d+\.?\d*) g/)
+                {
+                    $self->{curInfo}->{weight} = $1;
+                }
+                $self->{isWeight} = 0 ;
+            }
+            elsif ($self->{isDiameter} eq 2)
+            {
+                $origtext =~ s/,/\./g;
+                if ($origtext =~ /(\d+\.?\d*) mm/)
+                {
+                    $self->{curInfo}->{diameter} = $1;
+                }
+                $self->{isDiameter} = 0 ;
+            }
+            elsif ($self->{isDepth} eq 2)
+            {
+                $origtext =~ s/,/\./g;
+                if ($origtext =~ /(\d+\.?\d*) mm/)
+                {
+                    $self->{curInfo}->{depth} = $1;
+                }
+                $self->{isDepth} = 0 ;
+            }
+            elsif ($self->{isForm} eq 2)
+            {
+                $self->{curInfo}->{form} .= $origtext;
+                $self->{isForm} = 0 ;
+            }
+            elsif ($self->{isAxis} eq 2)
+            {
+				# orientation
+				# Frappe monnaie = Monnaie = monetary
+				# Frappe médaille = Médaille = medal
+                if ($origtext =~ /Frappe monnaie/)
+				{
+					$self->{curInfo}->{axis} = "monetary";
+					$self->{isAxis} = 0 ;
+				}
+                if ($origtext =~ /Frappe médaille/)
+				{
+					$self->{curInfo}->{axis} = "medal";
+					$self->{isAxis} = 0 ;
+				}
+            }
+            elsif ($self->{isDemon} eq 2)
+            {
+                # todo : mettre un champs démonétisée dans le modèle de collection GCCoins ?
+                $self->{curInfo}->{comments} .= "\nDémonétisée : ".$origtext."\n";
+                $self->{isDemon} = 0 ;
+            }
+            elsif ($self->{isRef} eq 2)
+            {
+				# test niveau 1
+				# actuellement rien
+				
+            }
+            elsif ($self->{isRef} eq 3)
+            {
+				# test niveau 2
+				# actuellement le contenu de la balise <abbr> (KM) + la valeur (#57)
+                if ($origtext =~ /(KM|Y|C|X)/)
+                {
+                    $self->{curInfo}->{number1} = $1;
+                    $self->{curInfo}->{catalogue1} = "World Coins";
+                }
+                if ($origtext =~ /(\# \d+\D?\.?\d*\D?\d*|\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)/)
+                {
+                    $self->{curInfo}->{number1} .= $1;
+                }
+
+                # todo : recherche des autres références que le World Coins 
+			}
+            elsif ($self->{isRef} eq 4)
+            {
+				# test niveau 3
+				# le contenu de la balise <em>
+				
+                $self->{isRef} = 0 ;
+            }
+
+
+				if ($self->{isAnalyse2} eq 1)
+				{
+					$self->{isCommemo} = 1 if ($origtext =~ m/Pi..?ce comm..?morative/i);
+					$self->{isAvers} = 1 if ($origtext =~ m/Avers/i);
+					$self->{isRevers} = 1 if ($origtext =~ m/Revers/i);
+					$self->{isTranche} = 1 if ($origtext =~ m/Tranche/i);
+					$self->{isComment} = 1 if ($origtext =~ m/Commentaires/i);
+					$self->{isVoir} = 1 if ($origtext =~ m/Voir aussi/i);
+
+					$self->{isAnalyse2} = 0 ;
+				}
+				elsif ($self->{isCommemo} eq 2)
+				{
+					if ($self->{inside}->{p})
+					{
+						# permet de prendre l'information des pièces commémoratives
+						$self->{curInfo}->{comments} .= $origtext."\n";
+					}
+					elsif ($self->{inside}->{span})
+					{
+						$self->{curInfo}->{comments} .= $origtext."\n";
+					}
+				}
+				elsif ($self->{isAvers} eq 2)
+				{
+					if ($self->{inside}->{p})
+					{
+						# on insère un saut de ligne avant le mot "inscription :"
+						$origtext =~ s/^Inscription/ \nInscription/;
+						# on insère un saut de ligne avant le mot "traduction :"
+						$origtext =~ s/^Traduction/ \nTraduction/;
+						# on insère un saut de ligne avant le mot "graveur :"
+						$origtext =~ s/^Graveur/ \nGraveur/;
+						$self->{curInfo}->{head} .= $origtext;
+						#if (($self->{curInfo}->{head} =~ /Graveur :(.*)/) && ($self->{curInfo}->{mintmaster} eq ""))
+						if ($self->{curInfo}->{head} =~ /Graveur :(.*)/)
+						{
+							$self->{curInfo}->{mintmaster} = $1." ";
+							$self->{isMintmaster} = 0 ;
+						}
+					}
+				}
+				elsif ($self->{isRevers} eq 2)
+				{
+					if ($self->{inside}->{p})
+					{
+						# on insère un saut de ligne avant le mot "inscription :"
+						$origtext =~ s/^Inscription/ \nInscription/;
+						# on insère un saut de ligne avant le mot "traduction :"
+						$origtext =~ s/^Traduction/ \nTraduction/;
+						# on insère un saut de ligne avant le mot "graveur :"
+						$origtext =~ s/^Graveur/ \nGraveur/;
+						$self->{curInfo}->{tail} .= $origtext;
+						#if (($self->{curInfo}->{tail} =~ /Graveur :(.*)/) && ($self->{curInfo}->{mintmaster} eq ""))
+						if ($self->{curInfo}->{tail} =~ /Graveur :(.*)/)
+						{
+							# todo : le graveur est répété autant de fois qu'il y a de balise <p>
+							# il faudrait mettre un indicateur pour limiter
+							$self->{curInfo}->{mintmaster} = $1." ";
+							$self->{isMintmaster} = 0 ;
+						}
+					}
+				}
+				elsif ($self->{isTranche} eq 2)
+				{
+					if ($self->{inside}->{p})
+					{
+						# on insère un saut de ligne avant le mot "inscription :"
+						$origtext =~ s/^Inscription/ \nInscription/;
+						# on insère un saut de ligne avant le mot "traduction :"
+						$origtext =~ s/^Traduction/ \nTraduction/;
+						# on insère un saut de ligne avant le mot "graveur :"
+						$origtext =~ s/^Graveur/ \nGraveur/;
+						$self->{curInfo}->{edge} .= $origtext;
+						
+						# enlever le point de fin de ligne pour le type de tranche seulement
+						# todo : ne marche pas avec les phrases complètes
+						$origtext =~ /(.*)\.$/;
+						$self->{curInfo}->{edge_type} .= $1;
+						# si vide on prend tout
+						if ($1 eq "")
+						{
+							$self->{curInfo}->{edge_type} .= $origtext;							
+						}
+					}
+				}
+				elsif ($self->{isComment} eq 2)
+				{
+					if ($self->{inside}->{p})
+					{
+						$self->{curInfo}->{comments} .= $origtext;
+						$self->{isComment} = 0 ;
+					}
+				}
+				elsif ($self->{isVoir} eq 2)
+				{
+					# rien a prendre
+					$self->{isVoir} = 0 ;
+				}
+
+
+            if (($self->{insideCollec} eq 3))
+            {
+                if ($self->{inside}->{td})
+                {
+                    # prend la quantité fabriquée de l'année recherchée
+                    #        voir tableau année/tirage
+                    # actuellement, c'est la première quantité qui est sélectionnée
+                    # l'année recherchée devrait se trouver dans $self->{curInfo}->{yearTirage}
+                    if (($origtext =~ /^([0-9]{1,3})/) | ($origtext =~ /^([0-9]{1,3} [0-9]{3})/) 
+                     | ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3})/) | ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3} [0-9]{3})/))
+                    {
+                        $self->{curInfo}->{quantity} = $1;
+                        $self->{insideCollec} = 0;
+                    }
+                }
+            }
+            # recherche de la bonne ligne du tirage
+            elsif ($self->{insideCollec} eq 2)
+            {
+				# on est sur une ligne de date
+                if ($self->{inside}->{td})
+                {
+                    if ($origtext =~ /([0-9]{1,4})/)
+                    {
+						# on est sur la ligne de l'année recherchée
+						if ($self->{curInfo}->{year} eq $1)
+						{
+							$self->{isAnnee} = 1;
+                        }
+						else 
+						{
+							$self->{isAnnee} = 0;
+						}
+					}
+                }
+            }
+        }
+    }
+
+    # new
+    sub new
+    {
+        my $proto = shift;
+        my $class = ref($proto) || $proto;
+        my $self  = $class->SUPER::new();
+        $self->{hasField} = {
+        name => 1,
+        series => 1,
+        country => 1,
+        number1 => 1,
+        year => 1,
+        value => 1,
+        mint => 1,
+        metal => 1,
+
+        };
+
+        bless ($self, $class);
+
+        # initialisation
+        $self->{isInfo} = 0;
+        $self->{isCoin} = 0;
+
+        # remise à zéro pour recherche suivante
+        $self->{insideResults} = 0;
+        $self->{insideSerie} = 0;
+        $self->{insideTech} = 0;
+        $self->{insidePicture} = 0;
+        $self->{insideCollec} = 0;
+        $self->{insideDesc} = 0;
+        $self->{insideEch} = 0;
+        
+        $self->{isWeight} = 0;
+        $self->{isValue} = 0;
+        $self->{isMetal} = 0;
+        $self->{isDiameter} = 0;
+        $self->{isDepth} = 0;
+        $self->{isForm} = 0;
+        $self->{isAxis} = 0;
+        $self->{isCalend} = 0;
+        $self->{isDemon} = 0;
+        $self->{isRef} = 0;
+        $self->{isCountry} = 0;
+        $self->{isAnalyse} = 0;
+        $self->{isAnalyse2} = 0;
+		$self->{isCommemo} = 0;
+		$self->{isAvers} = 0;
+		$self->{isRevers} = 0;
+		$self->{isTranche} = 0;
+		$self->{isAnnee} = 0;
+		$self->{isComment} = 0;
+		$self->{isVoir} = 0 ;
+		$self->{isMintmaster} = 0 ;
+
+        return $self;
+    }
+
+    # getFields
+    sub getReturnedFields
+    {
+        my $self = shift;
+        $self->{hasField} = {
+        name => 1,
+        series => 1,
+        country => 1,
+        number1 => 1,
+        year => 1,
+        value => 1,
+        mint => 1,
+        metal => 1,
+        };
+    }
+
+    # preProcess
+    sub preProcess
+    {
+        my ($self, $html) = @_;
+        $html =~ s/&ndash;/ /gi;
+        $html =~ s/&nbsp;/ /gi;
+
+        # on remplace les caractères html spéciaux
+        $html =~ s/&#146;/'/gm;
+        $html =~ s/&#039;/'/gm;
+        $html =~ s/&#133;/.../gm;
+        $html =~ s/&#156;/oe/gm;
+        $html =~ s/&#080;/€/gm;
+        $html =~ s/&#x92;/'/gi;
+        $html =~ s/&#092;/'/gm;
+        $html =~ s/&#149;/*/gi;
+        $html =~ s/&#133;/.../gi;
+        $html =~ s/&#x85;/.../gi;
+        $html =~ s/&#x8C;/OE/gi;
+        $html =~ s/&#x9C;/oe/gi;
+        
+        # attention le champ de la valeur n'accepte pas le 1/2 ou 1/4
+        $html =~ s|&frac14;|0\.25|gi;
+        $html =~ s|&frac12;|0\.50|gi;
+        $html =~ s|&#188;|0\.25|gi;
+        $html =~ s|&#189;|0\.50|gi;
+
+        # on supprime la phrase si pas connecté
+        $html =~ s|Gestion de votre collection||gi;
+        $html =~ s|Pour g..?rer votre collection, veuillez vous||gi;
+        $html =~ s|connecter||gi;
+        $html =~ s|ou si ce n'est pas d..?j..? fait,||gi;
+        $html =~ s|inscrivez-vous||gi;
+		# on supprime la phrase des souhaits
+        $html =~ s|Je souhaite obtenir cette pièce||gi;
+        $html =~ s|Je ne souhaite pas obtenir cette pièce||gi;
+		# on supprime la phrase des échanges
+        $html =~ s|Des membres du site désirent échanger cette pièce :||gi;
+        $html =~ s|Acheter des pièces de ||gi;
+
+		#todo : remplacer les caractères spéciaux (point,• ...) qui s'affiche mal () 
+		# surtout les "pour mille" : ‰
+        $html =~ s/&#8240;/‰/gi;
+        $html =~ s/&permil;/‰/gi;
+		
+		# on remplace les flêches de l'orientation
+        $html =~ s/&uarr;/A/gi;
+        $html =~ s/&darr;/V/gi;
+		
+        if ($self->{parsingList})
+        {
+
+        }
+        else
+        {
+            # on remplace les mises en forme html
+            $html =~ s/<strong>|<\/strong>//gim;
+            $html =~ s/<b>|<\/b>//gim;
+            $html =~ s/<i>|<\/i>//gim;
+            $html =~ s/<ul>|<\/ul>/\n/gim;
+            $html =~ s/<li>([^<])/- $1/gim;
+            $html =~ s|([^>])</li>|$1\n|gim;
+            $html =~ s|<br ?/?>|\n|gi;
+        }
+        return $html;
+    }
+
+}
+
+1;
