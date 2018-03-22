@@ -133,55 +133,49 @@ test_Books() {
 
 test_Films() {
     collection_header "FILMS                                                           "
-    test_site Films GCfilms Allmovie "Allmovie" "Avatar"
-    test_site Films GCfilms Allocine "Allocine.fr" "Avatar"
-    test_site Films GCfilms AmazonDE "Amazon (DE)" "Avatar"
-    test_site Films GCfilms AmazonFR "Amazon (FR)" "Avatar"
-    test_site Films GCfilms AmazonUK "Amazon (UK)" "Avatar"
-    test_site Films GCfilms AmazonUS "Amazon (US)" "Avatar"
-    test_site Films GCfilms CSFD "CSFD.cz" "Avatar"
-    test_site Films GCfilms DVDFr "DVDFr.com" "Avatar"
-    test_site Films GCfilms DVDPost "DVDPost.be" "Avatar"
-    test_site Films GCfilms FilmAffinityEN "Film affinity (EN)" "Avatar"
-    test_site Films GCfilms FilmAffinityES "Film affinity (ES)" "Avatar"
-    test_site Films GCfilms FilmUP "FilmUP" "Avatar"
-    test_site Films GCfilms FilmWeb "FilmWeb" "Avatar"
-    test_site Films GCfilms IMDb "IMDb" "Avatar"
-    test_site Films GCfilms MovieCovers "MovieCovers.com" "Avatar"
-    test_site Films GCfilms MovieMeter "MovieMeter.nl" "Avatar"
-    test_site Films GCfilms OFDd "OFDb.de" "Avatar"
-    test_site Films GCfilms OdeonHU "odeon.hu" "Avatar"
+    test_site Films GCfilms Allmovie          "Allmovie"                "Avatar"
+    test_site Films GCfilms Allocine          "Allocine.fr"             "Avatar"
+    test_site Films GCfilms AmazonDE          "Amazon (DE)"             "Avatar"
+    test_site Films GCfilms AmazonFR          "Amazon (FR)"             "Avatar"
+    test_site Films GCfilms AmazonUK          "Amazon (UK)"             "Avatar"
+    test_site Films GCfilms AmazonUS          "Amazon (US)"             "Avatar"
+    test_site Films GCfilms Animator          "Animator"                "Avatar"
+    test_site Films GCfilms AnimatorEN        "AnimatorEN"              "PEK" 
+    test_site Films GCfilms Animeka           "Animeka.com"             "Avatar"
+    test_site Films GCfilms CSFD              "CSFD.cz"                 "Avatar"
+    test_site Films GCfilms Douban            "豆瓣 - Douban"            "Avatar"
+    test_site Films GCfilms DVDEmpire         "DVDEmpire (EN)"          "Avatar"
+    test_site Films GCfilms DVDPost           "DVDPost.be"              "Avatar"   
+    test_site Films GCfilms FilmAffinityEN    "Film affinity (EN)"      "Avatar"
+    test_site Films GCfilms FilmAffinityES    "Film affinity (ES)"      "Avatar"
+    test_site Films GCfilms FilmUP            "FilmUP"                  "Avatar"
+    test_site Films GCfilms FilmWeb           "FilmWeb"                 "Avatar"
+    test_site Films GCfilms InternetBooksop   "IBS - Internet Bookshop" "Avatar" 
+    test_site Films GCfilms IMDb              "IMDb"                    "Avatar"
+    test_site Films GCfilms MovieCovers       "MovieCovers.com"         "Avatar"
+    test_site Films GCfilms MovieMeter        "MovieMeter.nl"           "Avatar"
+    test_site Films GCfilms OdeonHU           "odeon.hu"                "Avatar"
+    test_site Films GCfilms OFDd              "OFDb.de"                 "Avatar"
 
     # plugins that don't work but may be fixed (website available)
-    #test_site Films GCfilms AniDB "AniDB" "Avatar" # to check http://anidb.net/perl-bin/animedb.pl?adb.search=avatar&show=search&do.search=search
-    #test_site Films GCfilms Animator "Animator" "Avatar" # to check
-    #test_site Films GCfilms AnimeNfo "AnimeNfo Anime" "Avatar" # to check
-    #test_site Films GCfilms Animeka "Animeka.com" "Avatar" # to check
-    #test_site Films GCfilms BeyazPerde "Beyaz Perde" "Avatar" # to check
-    #test_site Films GCfilms CartelesMetropoliGlobal "CartelesMetropoliGlobal" "Avatar" # to check
-    #test_site Films GCfilms CartelesPeliculas "CartelesPeliculas" "Avatar" # to check
-    #test_site Films GCfilms CinemaClock "CinemaClock.com" "Avatar" # to check
-    #test_site Films GCfilms Cinemotions "Cinemotions.com" "Avatar" # to check
-    #test_site Films GCfilms CulturaliaNet "CulturaliaNet" "Avatar" # to check
-    #test_site Films GCfilms Dicshop "Discshop.se" "Avatar" # to check
-    #test_site Films GCfilms DVDEmpire "DVDEmpire (EN)" "Avatar" # to check
-    #test_site Films GCfilms Douban "豆瓣" "Avatar"
-    #test_site Films GCfilms InternetBooksop "Internet Bookshop" "Avatar" # to check
-    #test_site Films GCfilms Kinopoisk "Kinopoisk" "Avatar" # to check
-    #test_site Films GCfilms Mediadis "Mediadis" "Avatar" # to check
-    #test_site Films GCfilms MonsieurCinema "MonsieurCinema.com" "Avatar" # to check
-    #test_site Films GCfilms NasheKino "NasheKino" "Avatar" # to check
-    #test_site Films GCfilms Onet "Onet" "Avatar" # to check
-    #test_site Films GCfilms PetrGadjusek "Petr Gajdůšek" "Avatar" # to check
-    #test_site Films GCfilms PortHU "port.hu" "Avatar" # to check
-    #test_site Films GCfilms Stopklatka "Stopklatka" "Avatar" # to check
-    #test_site Films GCfilms TheMovieDB "The Movie DB" "Avatar" # to check
-    #test_site Films GCfilms TheMovieDBDE "The Movie DB (DE)" "Avatar" # to check
-    #test_site Films GCfilms TheMovieDBES "The Movie DB (ES)" "Avatar" # to check
-    #test_site Films GCfilms TheMovieDBFR "The Movie DB (FR)" "Avatar" # to check
+    #test_site Films GCfilms AniDB "AniDB" "Avatar"
+    #test_site Films GCfilms AnimeNfo "AnimeNfo Anime" "Avatar"
+    #test_site Films GCfilms BeyazPerde "Beyaz Perde" "Avatar"
+    #test_site Films GCfilms CinemaClock "CinemaClock.com" "Avatar"
+    #test_site Films GCfilms Cinemotions "Cinemotions.com" "Avatar"
+    #test_site Films GCfilms Dicshop "Discshop.se" "Avatar"
+    #test_site Films GCfilms Kinopoisk "Kinopoisk" "Avatar"
+    #test_site Films GCfilms NasheKino "NasheKino" "Avatar"
+    #test_site Films GCfilms Onet "Onet" "Avatar"
+    #test_site Films GCfilms PortHU "port.hu" "Avatar"
+    #test_site Films GCfilms Stopklatka "Stopklatka" "Avatar"
+    #test_site Films GCfilms TheMovieDB "The Movie DB" "Avatar"
+    #test_site Films GCfilms TheMovieDBDE "The Movie DB (DE)" "Avatar"
+    #test_site Films GCfilms TheMovieDBES "The Movie DB (ES)" "Avatar"
+    #test_site Films GCfilms TheMovieDBFR "The Movie DB (FR)" "Avatar"
 
     # plugin for sites that closed
-    # Alapage Alpacine
+    # Alapage Alpacine CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Mediadis MonsieurCinema 
 }
 
 test_Comics() {

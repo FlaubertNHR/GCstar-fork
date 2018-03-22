@@ -75,8 +75,8 @@ Status of plugins and link to current development
 | Amazon UK       | EN   | Tian - Kerenoc      | ok         | common code to be shared |
 | Amazon US       | EN   | Tian - Kerenoc      | ok         | specific code |
 | Animator        | RU   | zserghei            | ok         | presumed ok, not tested with cyrillic charset |
-| Animator EN     | EN   | zserghei            | ok         | to improve, minimum English version |
-| Animeka.com     | FR   | MeV                 | ok         | to improve 
+| AnimatorEN      | EN   | zserghei            | ok         | to improve, minimum English version |
+| Animeka.com     | FR   | MeV                 | ok         | to improve : search list |
 | CSFD            | CZ   | Petr Gajduek        | to improve | search list, images, series to be fixed |
 | DVDEmpire       | EN   | FiXx                | to improve | lots of missing fields |
 | DVDfr           | FR   | MeV                 | ok         | |
@@ -84,7 +84,7 @@ Status of plugins and link to current development
 | FilmAffinityES  | ES   | Tian - PIN - FiXx   | to fix     | images but no information, code sharing |
 | FilmUP          | IT   | Tian                | ok         | |
 | FilmWeb         | PL   | Tian                | to improve | some title are missing |
-| IBS             | IT   | t-storm             | to improve | missing fields|
+| IBS - Internet Bookshop | IT   | t-storm             | to improve | missing fields |
 | IMDb            | EN   | groms               | to improve | search list, missing fields|
 | Moviecovers     | FR   | 2emeagauche - Patrick Fratczak | ok | |
 | MovieMeter      | NL   | MaTiZ               | ok         | |

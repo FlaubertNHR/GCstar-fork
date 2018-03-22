@@ -124,6 +124,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{inside}->{langueCODEC} = 0;
                 }
             }
+            elsif ($tagname eq "div" && $attr->{id} eq "title")
+            {
+                $self->{isMovie}  = 1;
+                $self->{isMovie1} = 1;
+                $self->{isMovie2} = 1;
+            }
         }
     }
 
@@ -153,6 +159,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $origtext =~ s/&#179;/3/g;
         $origtext =~ s/&#[0-9]*;//g;
         $origtext =~ s/[\n\r]\s*//g;
+        $origtext =~ s/^\s*//g;
 
         return if ($self->{parsingEnded});
 
@@ -170,7 +177,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $origtext =~ /([0-9]+)/;
                 $self->{listDate} = $1;
-                $self->{isYear}   = 0;
+                $self->{isYear} = 0;
             }
             elsif ($self->{isDirector})
             {
@@ -204,9 +211,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isCountry})
             {
-                $origtext =~ /(.+), (.+)/;
-                $self->{curInfo}->{country} .= $1;
-                $self->{curInfo}->{date} = $2;
+                #$origtext =~ /(.+), (.+)/;
+                $self->{curInfo}->{country} = $origtext;
+                #$self->{curInfo}->{date} = $2;
                 $self->{isCountry} = 0;
             }
             elsif ($self->{insideTime})
@@ -235,7 +242,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isEAN})
             { 
-                $self->{ean} = $origtext;
+                $self->{curInfo}->{ean} = $origtext;
                 $self->{isEAN} = 0;
             }
             elsif ($self->{inside}->{langue})
@@ -278,17 +285,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{isMovie2}            = 0;
                 }
             }
-            else
-            {
-                if ($origtext =~ m{User\s+Rating:\s+(\d+\.\d+)/10\s+})
-                {
-                    $self->{curInfo}->{ratingpress} = int($1 + 0.5);
-                }
-                ;    # if
+            elsif ($self->{isYear})
+            { 
+                $self->{curInfo}->{date} = $origtext;
+                $self->{isYear} = 0;
             }
-            ;        # if
-
-            if ($origtext eq "Titolo")
+            elsif ($origtext eq "Titolo")
             {
                 $self->{isMovie1} = 1;
                 $self->{isMovie2} = 0;
@@ -298,7 +300,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isMovie1} = 0;
                 $self->{isMovie2} = 1;
             }
-            elsif ($origtext  =~ m/Paese/)
+            elsif ($origtext =~ m/Paese/)
             {
                 $self->{isCountry} = 1;
             }
@@ -334,7 +336,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($origtext =~ m/EAN/)
             {
                 $self->{isEAN} = 1;
+            }            
+            else
+            {
+                if ($origtext =~ m{User\s+Rating:\s+(\d+\.\d+)/10\s+})
+                {
+                    $self->{curInfo}->{ratingpress} = int($1 + 0.5);
+                }
+                ;    # if
             }
+            ;        # if
+
         }
     }
 
