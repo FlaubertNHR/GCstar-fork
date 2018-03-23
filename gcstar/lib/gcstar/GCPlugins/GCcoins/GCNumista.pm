@@ -951,6 +951,30 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
 
         bless ($self, $class);
 
+        return $self;
+    }
+
+    # getFields
+    sub getReturnedFields
+    {
+        my $self = shift;
+        $self->{hasField} = {
+        name => 1,
+        series => 1,
+        country => 1,
+        number1 => 1,
+        year => 1,
+        value => 1,
+        mint => 1,
+        metal => 1,
+        };
+    }
+
+    # preProcess
+    sub preProcess
+    {
+        my ($self, $html) = @_;
+
         # initialisation
         $self->{isInfo} = 0;
         $self->{isCoin} = 0;
@@ -986,29 +1010,6 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
         $self->{isVoir} = 0 ;
         $self->{isMintmaster} = 0 ;
 
-        return $self;
-    }
-
-    # getFields
-    sub getReturnedFields
-    {
-        my $self = shift;
-        $self->{hasField} = {
-        name => 1,
-        series => 1,
-        country => 1,
-        number1 => 1,
-        year => 1,
-        value => 1,
-        mint => 1,
-        metal => 1,
-        };
-    }
-
-    # preProcess
-    sub preProcess
-    {
-        my ($self, $html) = @_;
         $html =~ s/&ndash;/ /gi;
         $html =~ s/&nbsp;/ /gi;
 
