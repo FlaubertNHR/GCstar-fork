@@ -39,7 +39,7 @@
                   D1 => 'La pièce',
                   DX => 'Les pièces',
                   DD1 => 'De la pièce',
-                  M1 => 'Cette pièces',
+                  M1 => 'Cette pièce',
                   C1 => 'e pièce',
                   DA1 => 'e pièce',
                   DAX => 'e pièces'},
