@@ -1,0 +1,11 @@
+<metamodel>
+	<model>Simple</model>
+	<fields>
+		<field>country</field>
+		<field>number1</field>
+		<field>name</field>
+		<field>mint</field>
+		<field>metal</field>
+		<field>estimate1</field>
+	</fields>
+</metamodel>
