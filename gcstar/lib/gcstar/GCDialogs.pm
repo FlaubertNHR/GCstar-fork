@@ -1198,7 +1198,7 @@ $hasAboutDialog = 0 if $@;
             my $defaultDir = $options->history;
             $defaultDir =~ s/\|.*//;
             $dir = dirname($defaultDir);
-            $dir = $ENV{HOME}.'/' if (! -d localName($dir));
+            $dir = $ENV{HOME}.'/' if (! -d $dir);
             $file = $dir;
         }
 
