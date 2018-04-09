@@ -4,6 +4,6 @@
 #
 sed -e 's/front=/picture=/
 s/edge=/edge1=/
-s/condition=/grades=/
-s/price=/estimate=/'
+s/estimate1/estimate/'
+
 
