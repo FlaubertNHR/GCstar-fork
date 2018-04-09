@@ -67,6 +67,7 @@
         Coin => 'Coin',
         Banknote => 'Bank note',
         "Anniversary coin" => 'Anniversary coin',
+        "Non circulating coin" => 'Non circulating coin',
         Token => 'Token',
         Main => 'Main',
         Description => 'Description',
