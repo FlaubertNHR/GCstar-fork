@@ -75,6 +75,7 @@
         Coin => 'Pièce',
         Banknote => 'Billet',
         "Anniversary coin" => 'Commémorative',
+        "Non circulating coin" => 'Pièce non circulante',
         Token => 'Jeton',
         Condition => 'Etat de conservation',
         Grade1  => 'AB-1',

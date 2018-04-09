@@ -228,47 +228,47 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 {
                     $self->{isCountry} = 2 ;
                 }
-                if ($self->{isYear} eq 1)
+                elsif ($self->{isYear} eq 1)
                 {
                     $self->{isYear} = 2 ;
                 }
-                if ($self->{isCalend} eq 1)
+                elsif ($self->{isCalend} eq 1)
                 {
                     $self->{isCalend} = 2 ;
                 }
-                if ($self->{isValue} eq 1)
+                elsif ($self->{isValue} eq 1)
                 {
                     $self->{isValue} = 2 ;
                 }
-                if ($self->{isMetal} eq 1)
+                elsif ($self->{isMetal} eq 1)
                 {
                     $self->{isMetal} = 2 ;
                 }
-                if ($self->{isWeight} eq 1)
+                elsif ($self->{isWeight} eq 1)
                 {
                     $self->{isWeight} = 2 ;
                 }
-                if ($self->{isDiameter} eq 1)
+                elsif ($self->{isDiameter} eq 1)
                 {
                     $self->{isDiameter} = 2 ;
                 }
-                if ($self->{isDepth} eq 1)
+                elsif ($self->{isDepth} eq 1)
                 {
                     $self->{isDepth} = 2 ;
                 }
-                if ($self->{isForm} eq 1)
+                elsif ($self->{isForm} eq 1)
                 {
                     $self->{isForm} = 2 ;
                 }
-                if ($self->{isAxis} eq 1)
+                elsif ($self->{isAxis} eq 1)
                 {
                     $self->{isAxis} = 2 ;
                 }
-                if ($self->{isDemon} eq 1)
+                elsif ($self->{isDemon} eq 1)
                 {
                     $self->{isDemon} = 2 ;
                 }
-                if ($self->{isRef} eq 1)
+                elsif ($self->{isRef} eq 1)
                 {
                     $self->{isRef} = 2 ;
                 }
@@ -320,16 +320,16 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 if (($src1 =~ /https:/)) {
                     $src1 =~ s/https\:/http\:/;
                 }
-                $self->{curInfo}->{front} = $src1;
+                $self->{curInfo}->{picture} = $src1;
                 $self->{insidePicture} = 2;
             }
             elsif (($tagname eq "img") && ($self->{insidePicture} eq 1) && ($attr->{alt} =~ /avers/))
             {
-                if ($self->{curInfo}->{front} eq "")
+                if ($self->{curInfo}->{picture} eq "")
                 {
                     # petite image de l'avers si pas de grande
                     my $srcp1 = $attr->{src};
-                    $self->{curInfo}->{front} = $srcp1;
+                    $self->{curInfo}->{picture} = $srcp1;
                     $self->{insidePicture} = 2;
                 }
             }
@@ -588,6 +588,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
             # Enlève les blancs en fin de chaine
             $origtext =~ s/\s*$//;
             
+            return if ($origtext eq '');
             if ($self->{insideSerie} eq 1)
             {
                 if ($self->{inside}->{h1})
@@ -616,11 +617,14 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 $self->{isAxis} = 1 if ($origtext =~ m/Orientation/i);
                 $self->{isDemon} = 1 if ($origtext =~ m/D..?mon..?tis..?e/i);
                 $self->{isRef} = 1 if ($origtext =~ m/R..?f..?rences/i);
+                $self->{isType} = 2 if ($origtext =~ m/Type/i);
 
                 $self->{isAnalyse} = 0 ;
             }
             elsif ($self->{isCountry} eq 3)
             {
+                return if ($origtext =~ m/Jetons/i);
+                $origtext =~ s/[()]//g;
                 $self->{curInfo}->{country} .= $origtext;
                 $self->{isCountry} = 0 ;
             }
@@ -723,6 +727,18 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 }
                 $self->{isDiameter} = 0 ;
             }
+            elsif ($self->{isType} eq 2)
+            {
+                $origtext =~ s/,/\./g;
+                $origtext ='coin' if ($origtext =~ m/Pi.*ce courante/i);
+                $origtext ='token' if ($origtext =~ m/Jeton/i);
+                $origtext ='medal' if ($origtext =~ m/M.*daille/i);
+                $origtext ='an_coin' if ($origtext =~ m/Pi.*ce anniversaire/i);
+                $origtext = 'nc_coin' if ($origtext =~ m/Pi.*ce non circulante/i);
+                $self->{curInfo}->{type} = $origtext;
+                $self->{isType} = 0 ;
+            }
+                
             elsif ($self->{isDepth} eq 2)
             {
                 $origtext =~ s/,/\./g;
@@ -1009,6 +1025,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
         $self->{isComment} = 0;
         $self->{isVoir} = 0 ;
         $self->{isMintmaster} = 0 ;
+        $self->{isType} = 0;
 
         $html =~ s/&ndash;/ /gi;
         $html =~ s/&nbsp;/ /gi;
