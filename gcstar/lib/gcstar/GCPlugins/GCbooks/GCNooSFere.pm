@@ -144,11 +144,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            if (($tagname eq 'mytpf') && ($attr->{id} eq 'TPFENDCOMMENTTPF'))
-            {
-                $self->{isDescription} = 0 ;
-            }
-            elsif (($tagname eq 'span') && ($attr->{class} eq 'TitreNiourf'))
+            if (($tagname eq 'span') && ($attr->{class} eq 'TitreNiourf'))
             {
                 $self->{isAnalyse} = 0 ;
                 $self->{isTitle} = 1 ;
@@ -195,10 +191,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{curInfo}->{cover} = $attr->{src} ;
             }
-            elsif (($tagname eq 'mytpf') && ($attr->{id} eq 'TPFSTARTCOMMENTTPF'))
-            {
-                $self->{isDescription} = 1 ;
-            }
             elsif ($tagname eq 'br')
             {
                 $self->{isPublisher} = 0;
@@ -206,6 +198,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isSerie} = 0;
                 $self->{isTranslation} = 1 if ($self->{isAuthor} > 0);
                 $self->{isAuthor} = 0;
+                $self->{curInfo}->{description} .= "\n" if ($self->{isDescription});
+            }
+            elsif ($tagname eq 'div' && $attr->{id} =~ m/R.*sumes|Sommaire|List/)
+            {
+                # categories : R.*sumes|Sommaire|ListRef|CitationListes
+                $self->{isDescription} = 1;
+            }
+            elsif ($tagname eq 'style')
+            {
+                $self->{isDescription} = 0;
+            }
+            elsif ($self->{isDescription})
+            {
+                $self->{curInfo}->{description} .= "\n" if ($tagname eq 'tr' && $self->{curInfo}->{description});
             }
         }
     }
@@ -216,6 +222,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         $self->{inside}->{$tagname}--;
         $self->{isAnalyse} = 0 if ($tagname eq 'span');
+        $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} && $tagname eq 'div');
     }
 
     sub text
@@ -224,22 +231,18 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
+            # Enleve les blancs en debut de chaine
+            $origtext =~ s/^\s+//;
+            # Enleve les blancs en fin de chaine
+            $origtext =~ s/\s+$//g;
             if ($self->{isTitle})
             {
-                # Enleve les blancs en debut de chaine
-                $origtext =~ s/^\s+//;
-                # Enleve les blancs en fin de chaine
-                $origtext =~ s/\s+$//g;
                 $self->{saveTitle} = $origtext;
                 $self->{saveAuthor} = '';
                 $self->{isTitle} = 0 ;
             }
             elsif ($self->{isAuthor} eq 1)
             {
-                # Enleve les blancs en debut de chaine
-                $origtext =~ s/^\s+//;
-                # Enleve les blancs en fin de chaine
-                $origtext =~ s/\s+$//g;
                 if (($self->{saveAuthor} eq '') && ($origtext ne ''))
                 {
                    $self->{saveAuthor} = $origtext;
@@ -268,10 +271,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isFound} eq 1)
             {
-                # Enleve les blancs en debut de chaine
-                $origtext =~ s/^\s+//;
-                # Enleve les blancs en fin de chaine
-                $origtext =~ s/\s+$//g;
                 if ($origtext eq 'Fiche livre')
                 {
                    # directly on final page : the search list has only one book 
@@ -287,12 +286,27 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
+            return if ($origtext eq '');
+
+            if ($self->{isDescription})
+            {
+                # if ($origtext =~ m/Pas de texte sur la quatri.me de couverture\./i)
+                return if ($origtext =~ /^[\r\t ]*$/);
+                my $s = $self->{curInfo}->{description}.$origtext;
+                $s =~ s/[\r\t]//g;
+                $s =~ s/  *( |,|\.)/$1/g;
+                $s =~ s/\n\n*\s\s*/\n\n/g;
+                $s =~ s/^[\n\s]//;
+                $self->{curInfo}->{description} = $s;
+                return;
+            }
+
+            # Enleve les blancs en debut de chaine
+            $origtext =~ s/^\s+//;
             # Enleve les blancs en debut de chaine
             $origtext =~ s/^\s+//;
             # Enleve les blancs en fin de chaine
             $origtext =~ s/\s+$//g;
-
-            return if ($origtext eq '');
 
             if ($origtext =~ m/Titre original/)
             {
@@ -348,7 +362,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     # detect surname in capital letter and invert with name
                     $origtext = reverse $origtext;
-                    $origtext =~ s/^([-A-ZÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÔÖ ]+) (.*)/$2 $1/;
+                    $origtext =~ s/^([-A-Za-zÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÔÖ ]+) (.*)/$2 $1/;
                     $origtext = reverse $origtext; 
                 }
                 if (($self->{curInfo}->{authors} eq '') && ($origtext ne ''))
@@ -417,11 +431,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $origtext = ", ".$origtext if ($self->{curInfo}->{artist});
                 $self->{curInfo}->{artist} .= $origtext if ($origtext ne ", &");
             }
-            elsif ($self->{isDescription})
-            {
-                # if ($origtext =~ m/Pas de texte sur la quatri.me de couverture\./i)
-                $self->{curInfo}->{description} .= $origtext."\n";
-            }
             elsif ($origtext =~ m/Traduction de/i)
             {
                 $self->{isTranslator} = 1;
@@ -480,49 +489,17 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-
-            # Le descriptif pouvant contenir des balises html je le repere maintenant
-
-            my $found = index($html,"Id=\"R"); # Id=\"Résumes
-            if ( $found >= 0 )
-            {
-               my $html2 = substr($html, $found +length('Id="R'),length($html)- $found -length('Id="R'));
-               my $found2 = index($html2,"<TD class=\"noocell_fs17\" valign=\"top\">");
-               if ( $found2 >= 0 )
-               {
-                  $html2 = substr($html2, $found2 +length('<TD class="noocell_fs17" valign="top">'),length($html2)- $found2 -length('<TD class="noocell_fs17" valign="top">'));
-               }
-
-               $found2 = index($html2,"</TD>");
-               if ( $found2 >= 0 )
-               {
-                  $html2 = substr($html2, 0, $found2);
-               }
-
-               $html2 =~ s|<li>|\n* |gi;
-               $html2 =~ s|<br>|\n|gi;
-               $html2 =~ s|<br />|\n|gi;
-               $html2 =~ s|<b>||gi;
-               $html2 =~ s|</b>||gi;
-               $html2 =~ s|<i>||gi;
-               $html2 =~ s|</i>||gi;
-               $html2 =~ s|<p>|\n|gi;
-               $html2 =~ s|</p>||gi;
-               $html2 =~ s|</h4>||gi;
-               $html2 =~ s|\x{92}|'|g;
-               $html2 =~ s|&#146;|'|gi;
-               $html2 =~ s|&#149;|*|gi;
-               $html2 =~ s|&#156;|oe|gi;
-               $html2 =~ s|&#133;|...|gi;
-               $html2 =~ s|\x{85}|...|gi;
-               $html2 =~ s|\x{8C}|OE|gi;
-               $html2 =~ s|\x{9C}|oe|gi;
-               $html2 =~ s|</?sup>||gi;
-
-               $html = substr($html, 0, $found) . "><mytpf id=\"TPFSTARTCOMMENTTPF\">" . $html2 . "</mytpf><mytpf id=\"TPFENDCOMMENTTPF\"></mytpf>";
-            }
+            # transcodage des caractères spéciaux
+            $html =~ s|\x{92}|'|g;
+            $html =~ s|&#146;|'|gi;
+            $html =~ s|&#149;|*|gi;
+            $html =~ s|&#156;|oe|gi;
+            $html =~ s|&#133;|...|gi;
+            $html =~ s|\x{85}|...|gi;
+            $html =~ s|\x{8C}|OE|gi;
+            $html =~ s|\x{9C}|oe|gi;
+            return $html;
         }
-
         return $html;
     }
 
