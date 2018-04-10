@@ -816,6 +816,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                     $self->{isComment} = 1 if ($origtext =~ m/Commentaires/i);
                     $self->{isVoir} = 1 if ($origtext =~ m/Voir aussi/i);
                     $self->{isRevers} = 0 if ($origtext =~ m/Gestion/i); # zone Gestion de ma collection
+                    $self->{isAvers} = 0 if ($origtext =~ m/Gestion/i); # zone Gestion de ma collection
 
                     $self->{isAnalyse2} = 0 ;
                 }
