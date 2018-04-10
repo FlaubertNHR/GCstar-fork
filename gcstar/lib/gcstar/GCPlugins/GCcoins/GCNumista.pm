@@ -815,6 +815,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                     $self->{isTranche} = 1 if ($origtext =~ m/Tranche/i);
                     $self->{isComment} = 1 if ($origtext =~ m/Commentaires/i);
                     $self->{isVoir} = 1 if ($origtext =~ m/Voir aussi/i);
+                    $self->{isRevers} = 0 if ($origtext =~ m/Gestion/i); # zone Gestion de ma collection
 
                     $self->{isAnalyse2} = 0 ;
                 }
@@ -832,7 +833,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 }
                 elsif ($self->{isAvers} eq 2)
                 {
-                    if ($self->{inside}->{p})
+                    if ($self->{inside}->{p} && ! ($self->{inside}->{div} eq 2))
                     {
                         # on insère un saut de ligne avant le mot "inscription :"
                         $origtext =~ s/^Inscription/ \nInscription/;
@@ -851,7 +852,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 }
                 elsif ($self->{isRevers} eq 2)
                 {
-                    if ($self->{inside}->{p})
+                    if ($self->{inside}->{p} && ! ($self->{inside}->{div} eq 2))
                     {
                         # on insère un saut de ligne avant le mot "inscription :"
                         $origtext =~ s/^Inscription/ \nInscription/;
