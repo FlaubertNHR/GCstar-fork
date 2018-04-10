@@ -291,6 +291,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $origtext =~ s/^\s+//;
             # Enleve les blancs en fin de chaine
             $origtext =~ s/\s+$//g;
+
+            return if ($origtext eq '');
+
             if ($origtext =~ m/Titre original/)
             {
                 $self->{isTranslation} = 1;
