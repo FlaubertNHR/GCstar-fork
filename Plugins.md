@@ -1,15 +1,14 @@
 # GCstar Plugins
-Status of plugins and link to current development
-
+Current status of plugins. A *nok* status means that the plugins is not working as expected but the the website is still available and that the plugin could be repared. Any help is welcome to improve or fix plugins. 
 
 ## Board games
-
 
 | Plugin        | Lang | Authors           | Status | Comment |
 | ------        | ---- |-------            | ------ | ------- |
 | BoardGamegeek | EN   | Zombiepig         | ok     |         |
 | ReservoirJeux | FR   | Florent - Kerenoc | ok     |         |
 | TricTrac      | FR   | Florent - Kerenoc | ok     |         |
+
 
 ## Books
 
@@ -47,11 +46,17 @@ Status of plugins and link to current development
 
 
 ## Building toys
-
  
 | Plugin   | Lang | Authors | Status | Comment |
 | -------- | ---- | ------- | ------ | ------- |
 | Brickset | EN   | Tian    | ok     |         |
+
+
+## Coins
+
+| Plugin         | Lang | Authors                      | Status     | Comment                             |
+| ------         | ---- | -------                      | ------     | -------                             |
+| Numista        | FR   | Michel_P                     | ok         | |
 
 
 ## Comics
@@ -153,8 +158,6 @@ Status of plugins and link to current development
 | The Movie DB | EN   | Zombiepieg | ok     |         |
 
 
-
-
 ## Video games
     
 | Plugin        | Lang | Authors        | Status | Comment |
@@ -174,5 +177,4 @@ Status of plugins and link to current development
 | ~~Alapage~~   | FR   | TPF            | ko     |         |
 | ~~DicoDuNet~~ | FR   | TPF            | ko     |         |
 | ~~Ludus~~     | IT   | TPF            | ko     |         |
-
 
