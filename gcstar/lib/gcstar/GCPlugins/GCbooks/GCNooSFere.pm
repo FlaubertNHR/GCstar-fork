@@ -94,7 +94,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                          $self->{itemsList}[$self->{itemIdx}]->{publisher} = substr($html,$index2+1,$index3-$index2-1);
                          my $index4 = index($html, "numcollection=", $index3);
                          my $index5 = index($html, "numediteur=", $index3);
-                         if ($index4 < $index5 || $index5 < 0)
+                         if ($index4 > 0 && ($index4 < $index5 || $index5 < 0) )
                          {
                              # get collection 
                              $index4 = index($html, '>', $index4);
@@ -221,6 +221,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
+        $self->{isSerie} = 0 if ($tagname eq 'td');
         $self->{isAnalyse} = 0 if ($tagname eq 'span');
         $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} && $tagname eq 'div');
     }
