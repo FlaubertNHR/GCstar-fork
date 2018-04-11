@@ -221,7 +221,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
-        $self->{isSerie} = 0 if ($tagname eq 'td');
         $self->{isAnalyse} = 0 if ($tagname eq 'span');
         $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} && $tagname eq 'div');
     }
@@ -267,8 +266,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isSerie})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{serie} = $origtext;
-                $self->{isSerie} = 1 ;
+                if ($origtext eq ')')
+                {
+                    $self->{isSerie} = 0;
+                }
+                else
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{serie} .= $origtext;
+                } 
             }
             elsif ($self->{isFound} eq 1)
             {
@@ -459,7 +464,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             publisher => 1,
             format => 0,
             edition => 1,
-            serie => 0,
+            serie => 1,
         };
 
         return $self;
