@@ -389,7 +389,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     # detect surname in capital letter and invert with name
                     $origtext = reverse $origtext;
-                    $origtext =~ s/^([-A-ZÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÔÖ ]+) (.*)/$2 $1/;
+                    $origtext =~ s/^([-A-ZaciÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÔÖ ]+) (.*)/$2 $1/;
                     $origtext = reverse $origtext;
                 }
                 if (($self->{curInfo}->{authors} eq '') && ($origtext ne ''))
