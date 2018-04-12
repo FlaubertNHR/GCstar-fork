@@ -45,18 +45,24 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isFound} = 1 ;
             }
-            elsif ($attr->{class} eq 'TitreNiourf')
+            elsif (($tagname eq 'td' && $attr->{class} eq 'item_puce')
+                    || $tagname eq 'h1'
+                    || $attr->{class} eq 'TitreNiourf')  # fiche edition ou fiche livre
             {
                 $self->{isTitle} = 1;
+                $self->{saveAuthors} = '';
+                $self->{saveSerie} = '';
+                $self->{savePublisher} = '';
+                $self->{saveEdition} = '';
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?numitem=/i) && !($attr->{href} =~ m/numediteur=/i) && !($attr->{href} =~ m/tri=/i))
             {
                 $self->{isTitle} = 1 ;
-                $self->{isAuthor} = 0 ;
+                $self->{isAuthors} = 0 ;
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|/livres/auteur.asp\?NumAuteur=|i) && ($self->{isAuthor} eq 0))
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|/livres/auteur.asp\?NumAuteur=|i) && ($self->{isAuthors} eq 0))
             {
-                $self->{isAuthor} = 1 ;
+                $self->{isAuthors} = 1 ;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|./editeur.asp\?numediteur=|i))
             {
@@ -64,82 +70,28 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|./collection.asp\?NumCollection=|i))
             {
-                     $self-> {isEdition} = 1 ;
+                     $self->{isEdition} = 1 ;
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|./serie.asp\?NumSerie=|i))
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|./serie.asp\?NumSerie=|i) && ! $self->{saveSerie})
             {
                 $self->{isSerie} = 1 ;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m/editionslivre.asp\?numitem=/i) && ($attr->{href} =~ m/numediteur=/i))
             {
-                my $html = $self->loadPage( "https://www.noosfere.org/livres/" . $attr->{href}, 0, 0 );
-                my $found = index($html,"Fiche livre&nbsp;: les &eacute;ditions");
-                if ( $found >= 0 )
-                {
-                   while (index($html,"./niourf.asp?numlivre="))
-                   {
-                      $found = index($html,"./niourf.asp?numlivre=");
-                      if ( $found >= 0 )
-                      {
-                         my $index0 = $found +length('./niourf.asp?numlivre=');
-                         my $index1 = index($html, "\"",$index0);
-                         my $index2 = index($html, "\'",$index0);
-                         $index1 = $index2 if ($index1 <1 || $index2 < $index1);
-                         $index2 = index($html, "numediteur", $index0);
-                         $index2 = index($html, ">", $index2);
-                         my $index3 = index($html, "<", $index2);
-                         $self->{itemIdx}++;
-                         $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
-                         $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthor};
-                         $self->{itemsList}[$self->{itemIdx}]->{publisher} = substr($html,$index2+1,$index3-$index2-1);
-                         my $index4 = index($html, "numcollection=", $index3);
-                         my $index5 = index($html, "numediteur=", $index3);
-                         if ($index4 > 0 && ($index4 < $index5 || $index5 < 0) )
-                         {
-                             # get collection 
-                             $index4 = index($html, '>', $index4);
-                             $index5 = index($html, "</", $index4);
-                             $self->{itemsList}[$self->{itemIdx}]->{edition} = substr($html, $index4+1, $index5-$index4-1);
-                         }
-                         $html = substr($html, $index0, length($html)-$index0);
-                         $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/niourf.asp?numlivre=" . substr($html,0,$index1-$index0);
-                      }
-                      else
-                      {
-                         last;
-                      }
-
-                   }
-                }
-                else
-                {
-                   $self->{itemIdx}++;
-                   $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
-                   $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthor};
-                   $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/" . $attr->{href}
-                       if (! $self->{itemsList}[$self->{itemIdx}]->{url});
-                }
+                $self->{loadUrl} = "https://www.noosfere.org/livres/" . $attr->{href};
             }
-            elsif ($tagname eq 'h1')
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|./niourf.asp\?numlivre=|i) && $self->{isFound} ne 2)
             {
-                $self->{isTitle} = 1 ;
-                $self->{isAuthor} = 0 ;
-            }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|./niourf.asp\?numlivre=|i))
-            {
-                $self->{itemIdx}++ if ($self->{isFound} ne 2);
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
-                $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthor};
-                $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/" . $attr->{href}
-                    if (! $self->{itemsList}[$self->{itemIdx}]->{url});
+                $self->{saveUrl} = "https://www.noosfere.org/livres/" . $attr->{href};
+                # $self->{itemIdx}++ if ($self->{isFound} ne 2);
             }
             elsif (($tagname eq 'td') && ($attr->{class} eq 'onglet_biblio1'))
             {
-                $self->{isAuthor} = 2 ;
+                $self->{isAuthors} = 2 ;
             }
             elsif (($tagname eq 'table') && ($attr->{class} eq 'piedpage'))
             {
-                $self->{isAuthor} = 0 ;
+                $self->{isAuthors} = 0 ;
             }
         }
         else
@@ -148,19 +100,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isAnalyse} = 0 ;
                 $self->{isTitle} = 1 ;
-                $self->{isAuthor} = 0 ;
+                $self->{isAuthors} = 0 ;
             }
             elsif (($tagname eq 'span') && ($attr->{class} eq 'AuteurNiourf'))
             {
-                $self->{isAuthor} = 1 ;
+                $self->{isAuthors} = 1 ;
             }
             elsif (($tagname eq 'span') && ($attr->{class} eq 'sousFicheNiourf'))
             {
                 $self->{isAnalyse} = 1;
             }
-            elsif (($tagname eq 'a') && ($attr->{href} =~ m|/livres/auteur.asp\?NumAuteur=|i) && ($self->{isAuthor} eq 1))
+            elsif (($tagname eq 'a') && ($attr->{href} =~ m|/livres/auteur.asp\?NumAuteur=|i) && ($self->{isAuthors} eq 1))
             {
-                $self->{isAuthor} = 2 ;
+                $self->{isAuthors} = 2 ;
             }
             elsif (($tagname eq 'a') && ($attr->{href} =~ m|actu_mois.asp\?|i))
             {
@@ -196,8 +148,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPublisher} = 0;
                 $self->{isTranslator} = 0;
                 $self->{isSerie} = 0;
-                $self->{isTranslation} = 1 if ($self->{isAuthor} > 0);
-                $self->{isAuthor} = 0;
+                $self->{isTranslation} = 1 if ($self->{isAuthors} > 0);
+                $self->{isAuthors} = 0;
                 $self->{curInfo}->{description} .= "\n" if ($self->{isDescription});
             }
             elsif ($tagname eq 'div' && $attr->{id} =~ m/R.*sumes|Sommaire|List/)
@@ -223,6 +175,74 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{inside}->{$tagname}--;
         $self->{isAnalyse} = 0 if ($tagname eq 'span');
         $self->{curInfo}->{description} .= "\n" if ($self->{isDescription} && $tagname eq 'div');
+        if ($self->{parsingList})
+        {
+            if ($tagname eq 'table' && $self->{saveUrl})
+            {
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
+                $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthors};
+                $self->{itemsList}[$self->{itemIdx}]->{serie} = $self->{saveSerie};
+                $self->{itemsList}[$self->{itemIdx}]->{publisher} = $self->{savePublisher};
+                $self->{itemsList}[$self->{itemIdx}]->{edition} = $self->{saveEdition};
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{saveUrl};
+                $self->{saveUrl} = '';
+            }
+            elsif ($tagname eq 'td' && $self->{loadUrl})
+            {
+                my $html = $self->loadPage($self->{loadUrl} , 0, 0 );
+                my $found = index($html,"Fiche livre&nbsp;: les &eacute;ditions");
+                if ( $found >= 0 )
+                {
+                   while (index($html,"./niourf.asp?numlivre="))
+                   {
+                      $found = index($html,"./niourf.asp?numlivre=");
+                      if ( $found >= 0 )
+                      {
+                         my $index0 = $found +length('./niourf.asp?numlivre=');
+                         my $index1 = index($html, "\"",$index0);
+                         my $index2 = index($html, "\'",$index0);
+                         $index1 = $index2 if ($index1 <1 || $index2 < $index1);
+                         $index2 = index($html, "numediteur", $index0);
+                         $index2 = index($html, ">", $index2);
+                         my $index3 = index($html, "<", $index2);
+                         $self->{itemIdx}++;
+                         $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
+                         $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthors};
+                         $self->{itemsList}[$self->{itemIdx}]->{serie} = $self->{saveSerie};
+                         $self->{itemsList}[$self->{itemIdx}]->{publisher} = $self->{savePublisher};
+                         $self->{itemsList}[$self->{itemIdx}]->{edition} = $self->{saveEdition};
+                         my $index4 = index($html, "numcollection=", $index3);
+                         my $index5 = index($html, "numediteur=", $index3);
+                         if ($index4 > 0 && ($index4 < $index5 || $index5 < 0) )
+                         {
+                             # get collection
+                             $index4 = index($html, '>', $index4);
+                             $index5 = index($html, "</", $index4);
+                             $self->{itemsList}[$self->{itemIdx}]->{edition} = substr($html, $index4+1, $index5-$index4-1);
+                         }
+                         $html = substr($html, $index0, length($html)-$index0);
+                         $self->{itemsList}[$self->{itemIdx}]->{url} = "https://www.noosfere.org/livres/niourf.asp?numlivre=" . substr($html,0,$index1-$index0);
+                      }
+                      else
+                      {
+                         last;
+                      }
+                   }
+                }
+                else
+                {
+                   $self->{itemIdx}++;
+                   $self->{itemsList}[$self->{itemIdx}]->{title} = $self->{saveTitle};
+                   $self->{itemsList}[$self->{itemIdx}]->{authors} = $self->{saveAuthors};
+                   $self->{itemsList}[$self->{itemIdx}]->{serie} = $self->{saveSerie};
+                   $self->{itemsList}[$self->{itemIdx}]->{edition} = $self->{saveEdition};
+                   $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadUrl}
+                       if (! $self->{itemsList}[$self->{itemIdx}]->{url});
+                }
+                $self->{loadUrl} = '';
+            }
+        }
     }
 
     sub text
@@ -238,30 +258,29 @@ use GCPlugins::GCbooks::GCbooksCommon;
             if ($self->{isTitle})
             {
                 $self->{saveTitle} = $origtext;
-                $self->{saveAuthor} = '';
                 $self->{isTitle} = 0 ;
             }
-            elsif ($self->{isAuthor} eq 1)
+            elsif ($self->{isAuthors} eq 1)
             {
-                if (($self->{saveAuthor} eq '') && ($origtext ne ''))
+                if (($self->{saveAuthors} eq '') && ($origtext ne ''))
                 {
-                   $self->{saveAuthor} = $origtext;
+                   $self->{saveAuthors} = $origtext;
                 }
                 elsif ($origtext ne '')
                 {
-                   $self->{saveAuthor} .= ', ';
-                   $self->{saveAuthor} .= $origtext;
+                   $self->{saveAuthors} .= ', ';
+                   $self->{saveAuthors} .= $origtext;
                 }
-                $self->{isAuthor} = 0 ;
+                $self->{isAuthors} = 0 ;
             }
             elsif ($self->{isPublisher})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{publisher} = $origtext;
+                $self->{savePublisher} = $origtext;
                 $self->{isPublisher} = 0 ;
             }
             elsif ($self->{isEdition})
             {
-                $self->{itemsList}[$self->{itemIdx}]->{edition} = $origtext;
+                $self->{saveEdition} = $origtext;
                 $self->{isEdition} = 0 ;
             }
             elsif ($self->{isSerie})
@@ -272,17 +291,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 else
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{serie} .= $origtext;
-                } 
+                    $self->{saveSerie} .= $origtext;
+                }
             }
             elsif ($self->{isFound} eq 1)
             {
                 if ($origtext eq 'Fiche livre')
                 {
-                   # directly on final page : the search list has only one book 
-                   $self->{itemIdx}++;
-                   $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
-                   $self->{isFound} = 2 ;
+                   # directly on final page : the search list has only one book
+                   $self->{saveUrl} = $self->{loadedUrl};
+                   $self->{isFound} = 2;
+                   #$self->{itemIdx}++;
+                   #$self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
+                   #$self->{isFound} = 2 ;
                 }
                 else
                 {
@@ -321,7 +342,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($origtext =~ m/Traduction de/i)
             {
                 $self->{isTranslator} = 1;
-                $self->{isAuthor} = 0;
+                $self->{isAuthors} = 0;
                 $origtext =~ s/ *Traduction.*//;
             }
             elsif ($self->{isTitle} eq '1')
@@ -362,14 +383,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
                    $self->{curInfo}->{genre} = $1;
                }
             }
-            elsif ($self->{isAuthor} eq 2)
+            elsif ($self->{isAuthors} eq 2)
             {
                 if (! ($origtext =~ m/^[-A-Z ]+$/) && ($origtext =~ m/ /))
                 {
                     # detect surname in capital letter and invert with name
                     $origtext = reverse $origtext;
-                    $origtext =~ s/^([-A-Za-zÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÔÖ ]+) (.*)/$2 $1/;
-                    $origtext = reverse $origtext; 
+                    $origtext =~ s/^([-A-ZÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÔÖ ]+) (.*)/$2 $1/;
+                    $origtext = reverse $origtext;
                 }
                 if (($self->{curInfo}->{authors} eq '') && ($origtext ne ''))
                 {
@@ -379,7 +400,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                    $self->{curInfo}->{authors} .= ', '.$origtext;
                 }
-                $self->{isAuthor} = 1 ;
+                $self->{isAuthors} = 1 ;
             }
             elsif ($self->{isTranslation} eq 1)
             {
@@ -390,11 +411,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                     #elsif ($origtext =~ m/Cycle /i)
                     #{
-                    # $self->{isAuthor} = 0;
+                    # $self->{isAuthors} = 0;
                     #}
                     $origtext =~ s/[^ a-zA-Z].*//;
                     $self->{curInfo}->{genre} = $origtext;
-                    $self->{isAuthor} = 0;
+                    $self->{isAuthors} = 0;
             }
             elsif ($self->{isPublisher} eq 1)
             {
@@ -440,7 +461,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($origtext =~ m/Traduction de/i)
             {
                 $self->{isTranslator} = 1;
-                $self->{isAuthor} = 0;
+                $self->{isAuthors} = 0;
             }
             elsif ($origtext =~ m/Illustration de/i)
             {
@@ -475,10 +496,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $html) = @_;
 
         $self->{saveTitle} = '';
-        $self->{saveAuthor} = '';
+        $self->{saveAuthors} = '';
+        $self->{saveEdition} = '';
+        $self->{saveSerie} = '';
+        $self->{savePublisher} = '';
         $self->{isFound} = 0;
         $self->{isTitle} = 0;
-        $self->{isAuthor} = 0;
+        $self->{isAuthors} = 0;
         $self->{isPublisher} = 0;
         $self->{isEdition} = 0;
         $self->{isPublication} = 0;
