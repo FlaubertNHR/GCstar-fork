@@ -162,8 +162,16 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 	    	}
 		elsif (($tagname eq "div") && ($attr->{itemprop} eq "description"))
             	{
-                	$self->{insideSynopsis} = 1;
+                	$self->{insideSynopsis} = 2;
             	}
+                elsif (($tagname eq "section") && ($attr->{id} eq "synopsis-details"))
+                {
+                        $self->{insideSynopsis} = 1;
+                }
+                elsif ($self->{insideSynopsis} eq 1 && $tagname eq 'div' && $attr->{class} =~ m/synopsis-txt/)
+                {
+                        $self->{insideSynopsis} = 2;                    
+                }
 		elsif (($tagname eq "span") && ($self->{insideDate} eq 1))
 		{
 		    $self->{insideDate} = 2;
@@ -184,7 +192,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 	elsif ($tagname eq "div") 
         {
             $self->{insideCountry} = 0;
-            $self->{insideSynopsis} = 0;
+            $self->{insideSynopsis} = 0 if ($self->{insideSynopsis} eq 2);
             $self->{insideGenre} = 0;
             if ($self->{actor})
             {
@@ -356,7 +364,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 	    {
 		$self->{curInfo}->{age} = $1;
 	    }
-	    elsif ($self->{insideSynopsis} eq 1)
+	    elsif ($self->{insideSynopsis} eq 2)
 	    {
 		$self->{curInfo}->{synopsis} .= $origtext." ";
 		# l'espace après un point est parfois oublié par Allociné
@@ -415,7 +423,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         # f=3 ?
         # return "http://www.allocine.fr/recherche/?q=$word&f=3&rub=1";
-        return "http://www.allocine.fr/recherche/1/?q=$word";
+       return "http://www.allocine.fr/recherche/?q=$word";
+       return "http://www.allocine.fr/recherche/1/?q=$word";
     }
 
     sub getSearchCharset
