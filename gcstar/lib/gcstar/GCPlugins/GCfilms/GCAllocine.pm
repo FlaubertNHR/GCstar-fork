@@ -158,6 +158,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif (($tagname eq "section") && ($attr->{id} eq "synopsis-details"))
             {
                 $self->{insideSynopsis} = 1;
+                $self->{insideSerie} = 0;
             }
             elsif ($self->{insideSynopsis} eq 1 && $tagname eq 'div' && $attr->{class} =~ m/-txt/)
             {
@@ -171,9 +172,9 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 # set URL for casting tab
                 $self->{curInfo}->{nextUrl} = 'http://www.allocine.fr'.$attr->{href}
-                    if (! ($attr->{href} =~ m/episode/ ));
+                    if ( (! ($attr->{href} =~ m/episode/)) && (! ($self->{loadedUrl} =~ m/casting/)));
             }
-            elsif ($attr->{title} eq 'Voir le casting complte')
+            elsif (0 && $attr->{title} eq 'Voir le casting complet')
             {
                 $self->{curInfo}->{nextUrl} = 'http://www.allocine.fr'.$attr->{href};
             }
