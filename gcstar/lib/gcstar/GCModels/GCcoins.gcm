@@ -514,6 +514,11 @@ name="GCcoins">
                             <item row="8" col="2" colspan="2" for="edge1" type="value" height="45" expand="true" />
                         </item>
                     </item>
+                    <item type="line" >
+                        <item for="edge2" type="value" height="45" expand="true" />  
+                        <item for="edge3" type="value" height="45" expand="true" />
+                        <item for="edge4" type="value" height="45" expand="true" />
+                    </item>   
                 </item>
                 <item expand="true" title="Description" type="tab" value="description">
                     <item cols="6" rows="5" type="table" expand="true" >
@@ -548,7 +553,7 @@ name="GCcoins">
                         <item for="website" type="label" />
                         <item for="website" type="value" expand="true" />
                     </item>
-                    <item cols="4" rows="6" type="table" expand="true" >
+                    <item cols="4" rows="6" type="table">
                         <item row="0" col="0" for="catalogue1" type="label" />
                         <item row="0" col="1" for="catalogue1" type="value" expand="true" />
                         <item row="1" col="0" for="number1" type="label" />
@@ -566,11 +571,6 @@ name="GCcoins">
                         <item row="5" col="0" for="references" type="label" />
                         <item row="5" col="1" for="references" type="value" colspan="3" expand="true" />
                     </item>
-                    <item type="line" >
-                        <item for="edge2" type="value" height="45" expand="true" />  
-                        <item for="edge3" type="value" height="45" expand="true" />
-                        <item for="edge4" type="value" height="45" expand="true" />
-                    </item>   
                 </item>
                 <item type="tab" value="tagpanel" title="PanelTags">
                     <item type="line">
