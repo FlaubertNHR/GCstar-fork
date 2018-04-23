@@ -470,7 +470,7 @@ name="GCcoins">
                             <item row="2" col="1" for="value" type="value" expand="true" />
                             <item row="3" col="0" for="currency" type="label" />
                             <item row="3" col="1" for="currency" type="value" width="6" expand="true" />
-                            <item row="4" col="0" for="year" type="label" width="5"  />
+                            <item row="4" col="0" for="year" type="label" width="5" />
                             <item row="4" col="1" for="year" type="value" expand="true" />
                         </item>
                     </item>
@@ -487,7 +487,7 @@ name="GCcoins">
                             <item row="2" col="0" for="depth" type="label" />
                             <item row="2" col="1" for="depth" type="value" expand="true" />
                             <item row="2" col="2" colspan="2" type="expander" title="Metal" collapsed="%metal%">
-                                <item type="value" for="metal"/>
+                                <item type="value" for="metal" />
                             </item>                      
                             <item row="3" col="0" for="form" type="label" width="5" />
                             <item row="3" col="1" for="form" type="value" expand="true" />
@@ -541,35 +541,31 @@ name="GCcoins">
                         <item for="condition" type="label" />
                         <item for="condition" type="value" />
                     </item>
-                    <item type="line" >
-                        <item for="location" type="label" />
-                        <item for="location" type="value" expand="true" />
-                        <item for="added" type="label" />
-                        <item for="added" type="value" />
-                    </item>
-                    <item type="line" >
-                        <item for="price" type="label" />
-                        <item for="price" type="value" />
-                        <item for="website" type="label" />
-                        <item for="website" type="value" expand="true" />
-                    </item>
-                    <item cols="4" rows="6" type="table">
-                        <item row="0" col="0" for="catalogue1" type="label" />
-                        <item row="0" col="1" for="catalogue1" type="value" expand="true" />
-                        <item row="1" col="0" for="number1" type="label" />
-                        <item row="1" col="1" for="number1" type="value" expand="true" />
-                        <item row="2" col="0" for="estimate" type="label" />
-                        <item row="2" col="1" for="estimate" type="value" />
-                        <item row="0" col="2" for="catalogue2" type="label" />
-                        <item row="0" col="3" for="catalogue2" type="value" expand="true" />
-                        <item row="1" col="2" for="number2" type="label" />
-                        <item row="1" col="3" for="number2" type="value" expand="true" />
-                        <item row="2" col="2" for="estimate2" type="label" />
-                        <item row="2" col="3" for="estimate2" type="value" />
-                        <item row="4" col="0" for="history" type="label" />
-                        <item row="4" col="1" for="history" type="value" colspan="3" expand="true" />
-                        <item row="5" col="0" for="references" type="label" />
-                        <item row="5" col="1" for="references" type="value" colspan="3" expand="true" />
+                    <item cols="4" rows="7" type="table" expand="true">
+                        <item row="2" col="0" for="catalogue1" type="label" />
+                        <item row="2" col="1" for="catalogue1" type="value"  />
+                        <item row="2" col="2" for="catalogue2" type="label" />
+                        <item row="2" col="3" for="catalogue2" type="value" />
+                        <item row="3" col="0" for="number1" type="label" />
+                        <item row="3" col="1" for="number1" type="value" />
+                        <item row="3" col="2" for="number2" type="label" />
+                        <item row="3" col="3" for="number2" type="value" />
+                        <item row="4" col="0" for="estimate" type="label" />
+                        <item row="4" col="1" for="estimate" type="value" />
+                        <item row="4" col="2" for="estimate2" type="label" />
+                        <item row="4" col="3" for="estimate2" type="value" />
+                        <item row="5" col="0" for="history" type="label" />
+                        <item row="5" col="1" for="history" type="value" colspan="3" expand="true" />
+                        <item row="6" col="0" for="references" type="label" />
+                        <item row="6" col="1" for="references" type="value" colspan="3" expand="true" />
+                        <item row="1" col="0" for="price" type="label" />
+                        <item row="1" col="1" for="price" type="value" />
+                        <item row="1" col="2" for="website" type="label" />
+                        <item row="1" col="3" for="website" type="value" />
+                        <item row="0" col="0" for="location" type="label" />
+                        <item row="0" col="1" for="location" type="value" />
+                        <item row="0" col="2" for="added" type="label" />
+                        <item row="0" col="3" for="added" type="value" />
                     </item>
                 </item>
                 <item type="tab" value="tagpanel" title="PanelTags">
