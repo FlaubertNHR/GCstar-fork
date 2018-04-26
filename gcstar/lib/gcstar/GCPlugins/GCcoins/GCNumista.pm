@@ -295,6 +295,14 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
             {
                 $self->{isRef} = 3 ;
             }
+            elsif ($tagname eq "abbr" && $self->{isValue} eq 3)
+            {
+                if ($attr->{title} =~ /^([^(]+[^( ]) *\(/)
+                {
+                    $self->{curInfo}->{currency} = $1;                    
+                }
+                $self->{isValue} = 0;           
+            }
             elsif (($tagname eq "div") && ($self->{isRef} eq 3))
             {
                 $self->{isRef} = 4 ;
@@ -520,6 +528,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
         }
         else
         {
+            $self->{isValue} = 0 if ($tagname eq 'tr');
             # construction du nom de la monnaie
             # doit correspondre à l'ordre de création du nom dans le modèle GCCoins
             $self->{curInfo}->{name} = $self->{curInfo}->{value} ." ". $self->{curInfo}->{currency} ." ". $self->{curInfo}->{year} ." ". $self->{curInfo}->{series};
@@ -602,8 +611,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 $self->{curInfo}->{series} .= " (" . $origtext . ")";
                 $self->{insideSerie} = 0;
             }
-
-            if ($self->{isAnalyse} eq 1)
+            elsif ($self->{isAnalyse} eq 1)
             {
                 $self->{isCountry} = 1 if ($origtext =~ m/Emetteur/i);
                 $self->{isYear} = 1 if (($origtext =~ m/Date/i) || ($origtext =~ m/Dates/i));
@@ -662,23 +670,45 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 $origtext =~ s/,/\./g;
                 # on enlève les tabulations
                 $origtext =~ s/\t/ /g;
-                if (($origtext =~ /^(\d+) /) | ($origtext =~ /^(\d\/\d) /))
+                if ($origtext =~ /\(([\d.]+)/)
                 {
                     $self->{curInfo}->{value} = $1;
                 }
-                if ($origtext =~ /^\d+ (\w+ \w+)/)
+                elsif (($origtext =~ /^(\d+) /) || ($origtext =~ /^(\d\/\d) /) || ($origtext =~ /^(\d \d\/\d) /))
+                {
+                    $self->{curInfo}->{value} = $1;
+                    if ($origtext =~ /^\d\/\d/ || ($origtext =~ /^(\d \d\/\d) /))
+                    {
+                        my $myValue;
+                        my $myString = $origtext;
+                        if ($origtext =~ m/\(/)
+                        {
+                            $myString =~ s/.*\n*\(//;
+                            $myString =~ s/.*\n//;
+                            $self->{curInfo}->{value} = $myString;
+                        }
+                        else
+                        {
+                            $myString =~ s/^(\d\/\d).*/\$myValue = $1 ;/;
+                            $myString =~ s/\n.*//;
+                            eval $myString;
+                            $self->{curInfo}->{value} = $myValue if ($myValue);
+                        }
+                    }
+                }
+                if ($origtext =~ /^\d+ (\w+ de \w+)/ || $origtext =~ /^\d+ (\w+ \w+)/)
                 {
                     # si devise et sous-devise
-                    $self->{curInfo}->{currency} = $1;
+                     $self->{curInfo}->{currency} = $1;
                 }
-                elsif (($origtext =~ /^\d+ (\w+)/) | ($origtext =~ /^\d\/\d (\w+)/) | ($origtext =~ /^\d \d\/\d (\w+)/))
+                elsif (($origtext =~ /^\d+ (\w+)/) || ($origtext =~ /^\d\/\d \w+'(\w+)/) || ($origtext =~ /^\d\/\d (\w+)/) || ($origtext =~ /^\d \d\/\d (\w+)/))
                 {
-                    $self->{curInfo}->{currency} = $1;
+                    $self->{curInfo}->{currency} = $1 if ($1 !~ /\d+/);
                 }
                 if ($self->{curInfo}->{value} eq "")
                 {
                     # si la valeur est vide, on peut rattraper avec la série
-                    if (($self->{curInfo}->{series} =~ /^(\d+) /) | ($self->{curInfo}->{series} =~ /^(\d\/\d) /))
+                    if (($self->{curInfo}->{series} =~ /^(\d+) /) || ($self->{curInfo}->{series} =~ /^(\d\/\d) /))
                     {
                         $self->{curInfo}->{value} = $1;
                     }
@@ -686,12 +716,13 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 if ($self->{curInfo}->{currency} eq "")
                 {
                     # si la devise est vide, on peut rattraper avec la série
-                    if (($self->{curInfo}->{series} =~ /^\d+ (\w+)/) | ($self->{curInfo}->{series} =~ /^\d\/\d (\w+)/))
+                    if (($self->{curInfo}->{series} =~ /^\d+ (\w+)/) || ($self->{curInfo}->{series} =~ /^\d\/\d (\w+)/))
                     {
                         $self->{curInfo}->{currency} = $1;
                     }
                 }
-                $self->{isValue} = 0 ;
+                $self->{curInfo}->{currency} =~ s/([\w']+)/\u\L$1/g; # capitalize 1st letter
+                $self->{isValue} = 3 ; # recherche devise
             }
             elsif ($self->{isMetal} eq 2)
             {
@@ -706,7 +737,16 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 # uniformiser les métaux
                 $origtext =~ s/Cupronickel/cupro-nickel/gi;
 
-                $self->{curInfo}->{metal} .= $origtext;
+                #$self->{curInfo}->{metal} .= $origtext;
+                my @data = split (/(;| \- )/, $origtext);
+                foreach my $key (@data)
+                {
+                    $key =~ s/^  *//;
+                    $key =~ s/  *$//;
+                    $key =~ s/([^ ]*) *: *(.*)/$2 ($1)/i;
+                    push @{$self->{curInfo}->{metal}}, [$key] if ($key !~ m/^(;|-)$/);
+                }              
+                # push @{$self->{curInfo}->{metal}}, [$origtext];
                 $self->{isMetal} = 0 ;
             }
             elsif ($self->{isWeight} eq 2)
@@ -805,112 +845,108 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 
                 $self->{isRef} = 0 ;
             }
+            elsif ($self->{isAnalyse2} eq 1)
+            {
+                $self->{isCommemo} = 1 if ($origtext =~ m/Pi..?ce comm..?morative/i);
+                $self->{isAvers} = 1 if ($origtext =~ m/Avers/i);
+                $self->{isRevers} = 1 if ($origtext =~ m/Revers/i);
+                $self->{isTranche} = 1 if ($origtext =~ m/Tranche/i);
+                $self->{isComment} = 1 if ($origtext =~ m/Commentaires/i);
+                $self->{isVoir} = 1 if ($origtext =~ m/Voir aussi/i);
+                $self->{isRevers} = 0 if ($origtext =~ m/Gestion/i); # zone Gestion de ma collection
+                $self->{isAvers} = 0 if ($origtext =~ m/Gestion/i); # zone Gestion de ma collection
 
-
-                if ($self->{isAnalyse2} eq 1)
+                $self->{isAnalyse2} = 0 ;
+            }
+            elsif ($self->{isCommemo} eq 2)
+            {
+                if ($self->{inside}->{p})
                 {
-                    $self->{isCommemo} = 1 if ($origtext =~ m/Pi..?ce comm..?morative/i);
-                    $self->{isAvers} = 1 if ($origtext =~ m/Avers/i);
-                    $self->{isRevers} = 1 if ($origtext =~ m/Revers/i);
-                    $self->{isTranche} = 1 if ($origtext =~ m/Tranche/i);
-                    $self->{isComment} = 1 if ($origtext =~ m/Commentaires/i);
-                    $self->{isVoir} = 1 if ($origtext =~ m/Voir aussi/i);
-                    $self->{isRevers} = 0 if ($origtext =~ m/Gestion/i); # zone Gestion de ma collection
-                    $self->{isAvers} = 0 if ($origtext =~ m/Gestion/i); # zone Gestion de ma collection
-
-                    $self->{isAnalyse2} = 0 ;
+                    # permet de prendre l'information des pièces commémoratives
+                    $self->{curInfo}->{comments} .= $origtext."\n";
                 }
-                elsif ($self->{isCommemo} eq 2)
+                elsif ($self->{inside}->{span})
                 {
-                    if ($self->{inside}->{p})
-                    {
-                        # permet de prendre l'information des pièces commémoratives
-                        $self->{curInfo}->{comments} .= $origtext."\n";
-                    }
-                    elsif ($self->{inside}->{span})
-                    {
-                        $self->{curInfo}->{comments} .= $origtext."\n";
-                    }
+                    $self->{curInfo}->{comments} .= $origtext."\n";
                 }
-                elsif ($self->{isAvers} eq 2)
+            }
+            elsif ($self->{isAvers} eq 2)
+            {
+                if ($self->{inside}->{p} && ! ($self->{inside}->{div} eq 2))
                 {
-                    if ($self->{inside}->{p} && ! ($self->{inside}->{div} eq 2))
+                    # on insère un saut de ligne avant le mot "inscription :"
+                    $origtext =~ s/^Inscription/ \nInscription/;
+                    # on insère un saut de ligne avant le mot "traduction :"
+                    $origtext =~ s/^Traduction/ \nTraduction/;
+                    # on insère un saut de ligne avant le mot "graveur :"
+                    $origtext =~ s/^Graveur/ \nGraveur/;
+                    $self->{curInfo}->{head} .= $origtext;
+                    #if (($self->{curInfo}->{head} =~ /Graveur :(.*)/) && ($self->{curInfo}->{mintmaster} eq ""))
+                    if ($self->{curInfo}->{head} =~ /Graveur :(.*)/)
                     {
-                        # on insère un saut de ligne avant le mot "inscription :"
-                        $origtext =~ s/^Inscription/ \nInscription/;
-                        # on insère un saut de ligne avant le mot "traduction :"
-                        $origtext =~ s/^Traduction/ \nTraduction/;
-                        # on insère un saut de ligne avant le mot "graveur :"
-                        $origtext =~ s/^Graveur/ \nGraveur/;
-                        $self->{curInfo}->{head} .= $origtext;
-                        #if (($self->{curInfo}->{head} =~ /Graveur :(.*)/) && ($self->{curInfo}->{mintmaster} eq ""))
-                        if ($self->{curInfo}->{head} =~ /Graveur :(.*)/)
-                        {
-                            $self->{curInfo}->{mintmaster} = $1." ";
-                            $self->{isMintmaster} = 0 ;
-                        }
+                        $self->{curInfo}->{mintmaster} = $1." ";
+                        $self->{isMintmaster} = 0 ;
                     }
                 }
-                elsif ($self->{isRevers} eq 2)
+            }
+            elsif ($self->{isRevers} eq 2)
+            {
+                if ($self->{inside}->{p} && ! ($self->{inside}->{div} eq 2))
                 {
-                    if ($self->{inside}->{p} && ! ($self->{inside}->{div} eq 2))
+                    # on insère un saut de ligne avant le mot "inscription :"
+                    $origtext =~ s/^Inscription/ \nInscription/;
+                    # on insère un saut de ligne avant le mot "traduction :"
+                    $origtext =~ s/^Traduction/ \nTraduction/;
+                    # on insère un saut de ligne avant le mot "graveur :"
+                    $origtext =~ s/^Graveur/ \nGraveur/;
+                    $self->{curInfo}->{tail} .= $origtext;
+                    #if (($self->{curInfo}->{tail} =~ /Graveur :(.*)/) && ($self->{curInfo}->{mintmaster} eq ""))
+                    if ($self->{curInfo}->{tail} =~ /Graveur :(.*)/)
                     {
-                        # on insère un saut de ligne avant le mot "inscription :"
-                        $origtext =~ s/^Inscription/ \nInscription/;
-                        # on insère un saut de ligne avant le mot "traduction :"
-                        $origtext =~ s/^Traduction/ \nTraduction/;
-                        # on insère un saut de ligne avant le mot "graveur :"
-                        $origtext =~ s/^Graveur/ \nGraveur/;
-                        $self->{curInfo}->{tail} .= $origtext;
-                        #if (($self->{curInfo}->{tail} =~ /Graveur :(.*)/) && ($self->{curInfo}->{mintmaster} eq ""))
-                        if ($self->{curInfo}->{tail} =~ /Graveur :(.*)/)
-                        {
-                            # todo : le graveur est répété autant de fois qu'il y a de balise <p>
-                            # il faudrait mettre un indicateur pour limiter
-                            $self->{curInfo}->{mintmaster} = $1." ";
-                            $self->{isMintmaster} = 0 ;
-                        }
+                        # todo : le graveur est répété autant de fois qu'il y a de balise <p>
+                        # il faudrait mettre un indicateur pour limiter
+                        $self->{curInfo}->{mintmaster} = $1." ";
+                        $self->{isMintmaster} = 0 ;
                     }
                 }
-                elsif ($self->{isTranche} eq 2)
+            }
+            elsif ($self->{isTranche} eq 2)
+            {
+                if ($self->{inside}->{p})
                 {
-                    if ($self->{inside}->{p})
+                    # on insère un saut de ligne avant le mot "inscription :"
+                    $origtext =~ s/^Inscription/ \nInscription/;
+                    # on insère un saut de ligne avant le mot "traduction :"
+                    $origtext =~ s/^Traduction/ \nTraduction/;
+                    # on insère un saut de ligne avant le mot "graveur :"
+                    $origtext =~ s/^Graveur/ \nGraveur/;
+                    $self->{curInfo}->{edge} .= $origtext;
+                    
+                    # enlever le point de fin de ligne pour le type de tranche seulement
+                    # todo : ne marche pas avec les phrases complètes
+                    $origtext =~ /(.*)\.$/;
+                    $self->{curInfo}->{edge_type} .= $1;
+                    # si vide on prend tout
+                    if ($1 eq "")
                     {
-                        # on insère un saut de ligne avant le mot "inscription :"
-                        $origtext =~ s/^Inscription/ \nInscription/;
-                        # on insère un saut de ligne avant le mot "traduction :"
-                        $origtext =~ s/^Traduction/ \nTraduction/;
-                        # on insère un saut de ligne avant le mot "graveur :"
-                        $origtext =~ s/^Graveur/ \nGraveur/;
-                        $self->{curInfo}->{edge} .= $origtext;
-                        
-                        # enlever le point de fin de ligne pour le type de tranche seulement
-                        # todo : ne marche pas avec les phrases complètes
-                        $origtext =~ /(.*)\.$/;
-                        $self->{curInfo}->{edge_type} .= $1;
-                        # si vide on prend tout
-                        if ($1 eq "")
-                        {
-                            $self->{curInfo}->{edge_type} .= $origtext;
-                        }
+                        $self->{curInfo}->{edge_type} .= $origtext;
                     }
                 }
-                elsif ($self->{isComment} eq 2)
+            }
+            elsif ($self->{isComment} eq 2)
+            {
+                if ($self->{inside}->{p})
                 {
-                    if ($self->{inside}->{p})
-                    {
-                        $self->{curInfo}->{comments} .= $origtext."\n";
-                        $self->{isComment} = 0 ;
-                    }
+                    $self->{curInfo}->{comments} .= $origtext."\n";
+                    $self->{isComment} = 0 ;
                 }
-                elsif ($self->{isVoir} eq 2)
-                {
-                    # rien a prendre
-                    $self->{isVoir} = 0 ;
-                }
-
-
-            if (($self->{insideCollec} eq 3))
+            }
+            elsif ($self->{isVoir} eq 2)
+            {
+                # rien a prendre
+                $self->{isVoir} = 0 ;
+            }
+            elsif (($self->{insideCollec} eq 3))
             {
                 if ($self->{inside}->{td})
                 {
