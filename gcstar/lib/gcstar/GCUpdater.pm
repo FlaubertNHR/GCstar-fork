@@ -116,7 +116,7 @@ my $INDEX_FILE = 'list_modified_files.txt';
         my $class = ref($proto) || $proto;
         my $self  = {
             lang => $lang,
-            baseUrl => $BASE_URL.$version.'/',
+            baseUrl => $BASE_URL.$version.'_U/gcstar/lib/gcstar/',
             baseInstallation => $baseDir.'/',
             toBeUpdated => $toBeUpdated
         };
