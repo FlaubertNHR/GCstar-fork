@@ -50,6 +50,7 @@
         Other => 'Détails',
         Country => 'Pays',
         Year => 'Année',
+        Calendar => 'Calendrier',
         Currency => 'Devise',
         Value => 'Valeur',
         Picture => 'Image principale',
