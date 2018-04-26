@@ -661,6 +661,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
             {
                 # todo : mettre un champs calendrier dans le modèle de collection GCcoins ?
                 $self->{curInfo}->{comments} .= "Calendrier : ".$origtext."\n";
+                $self->{curInfo}->{calendar} = $origtext;
                 $self->{isCalend} = 0 ;
             }
             elsif ($self->{isValue} eq 2)
