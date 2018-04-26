@@ -27,8 +27,8 @@ use strict;
 
 use LWP;
 
-my $BASE_URL = 'http://www.gcstar.org/update/';
-my $INDEX_FILE = 'list.php';
+my $BASE_URL = 'https://gitlab.com/Kerenoc/GCstar/raw/v';
+my $INDEX_FILE = 'list_modified_files.txt';
 
 {
     package GCRealUpdater;
