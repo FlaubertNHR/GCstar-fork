@@ -26,8 +26,9 @@ use utf8;
 use strict;
 
 use LWP;
+use Digest::MD5 qw(md5 md5_hex md5_base64);
 
-my $BASE_URL = 'https://gitlab.com/Kerenoc/GCstar/raw/v';
+my $BASE_URL = 'http://gitlab.com/Kerenoc/GCstar/raw/v';
 my $INDEX_FILE = 'list_modified_files.txt';
 
 {
@@ -142,6 +143,7 @@ my $INDEX_FILE = 'list_modified_files.txt';
             updater => GCRealUpdater->new($lang, $baseDir, $toBeUpdated, $version)
         };
         bless ($self, $class);
+        
         return $self;
     }
     
@@ -152,9 +154,32 @@ my $INDEX_FILE = 'list_modified_files.txt';
         my $proxy;
         if (!$self->{noProxy})
         {
-            print $self->{lang}->{UpdateUseProxy};
-            $proxy = <STDIN>;
-            chomp $proxy;
+            # use proxy from options, don't ask
+            #$proxy = <STDIN>;
+            #chomp $proxy;
+            
+            # get environment variables and configuration file
+            # copied from the main gcstar program to avoid modify it
+
+            #XDG stuff
+            my $home = $ENV{'HOME'};
+            $home = $ENV{'APPDATA'} if ($^O =~ /win32/i);
+            $home =~ s/\\/\//g if ($^O =~ /win32/i);
+            
+            $ENV{XDG_CONFIG_HOME} = $home.'/gcstar/config' if ($^O =~ /win32/i);
+            $ENV{XDG_CONFIG_HOME} = $home.'/.config' if ! exists $ENV{XDG_CONFIG_HOME};
+            
+            $ENV{XDG_DATA_HOME} = $home.'/gcstar' if ($^O =~ /win32/i);
+            $ENV{XDG_DATA_HOME} = $home.'/.local/share' if ! exists $ENV{XDG_DATA_HOME};
+            
+            $ENV{GCS_CONFIG_HOME} = $ENV{XDG_CONFIG_HOME}.'/gcstar';
+            $ENV{GCS_CONFIG_HOME} = $ENV{XDG_CONFIG_HOME} if ($^O =~ /win32/i);
+    
+            $ENV{GCS_CONFIG_FILE} = $ENV{GCS_CONFIG_HOME}.'/GCstar.conf';
+            
+            use GCOptions;
+            my $self->{options} = new GCOptionLoader($ENV{GCS_CONFIG_FILE}, 1);
+            $proxy = $self->{options}->proxy if ($self->{options}->proxy !~ m/^#/);
         }
         
         $self->{updater}->createBrowser($proxy);
