@@ -226,6 +226,16 @@ test_BoardGames() {
     test_site BoardGames GCboardgames TricTrac      "Tric Trac"       "Carcassonne"
 }
 
+test_Coins() {
+    # manual tests
+    #     Hercule, 10 Escudos, Mont Saint Michel, Mickey, Napoleon, 300 Euros, 277 Euros
+    #     jeton touristique monnaie de paris, doudou, Obama, 10 Euros, 25 Euros, Taiwan
+    #     grande muraille de chine, tricentenaire connecticut, napoleon III tete nue, comte de toulouse
+    #     afghani Amanullah, thai national bank, Muhammad al Amin, vatican, salva, grosso, lirot
+    #     holstein, prince regent, albert II effigie
+    
+}
+
 test_export () {
     extension="${2,,}"
     perl "$GCSTAR" -x -c $1 -e $2 -o Test_$3.$extension Test_$3.gcs    
