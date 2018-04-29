@@ -675,7 +675,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 {
                     $self->{curInfo}->{value} = $1;
                 }
-                elsif (($origtext =~ /^(\d+) /) || ($origtext =~ /^(\d\/\d) /) || ($origtext =~ /^(\d \d\/\d) /))
+                elsif (($origtext =~ /^([\d ]*\d) /) || ($origtext =~ /^(\d\/\d) /) || ($origtext =~ /^(\d \d\/\d) /))
                 {
                     $self->{curInfo}->{value} = $1;
                     if ($origtext =~ /^\d\/\d/ || ($origtext =~ /^(\d \d\/\d) /))
@@ -702,7 +702,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                     # si devise et sous-devise
                      $self->{curInfo}->{currency} = $1;
                 }
-                elsif (($origtext =~ /^\d+ (\w+)/) || ($origtext =~ /^\d\/\d \w+'(\w+)/) || ($origtext =~ /^\d\/\d (\w+)/) || ($origtext =~ /^\d \d\/\d (\w+)/))
+                elsif (($origtext =~ /^[\d ]*\d (\w+)/) || ($origtext =~ /^\d\/\d \w+'(\w+)/) || ($origtext =~ /^\d\/\d (\w+)/) || ($origtext =~ /^\d \d\/\d (\w+)/))
                 {
                     $self->{curInfo}->{currency} = $1 if ($1 !~ /\d+/);
                 }
@@ -732,6 +732,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 # problème de codification ISO-8859-1 vers UTF8
                 $origtext =~ s/&#8240;/‰/gi;
                 $origtext =~ s/&permil;/‰/gi;
+                $origtext =~ s/‰/‰/g;
                 #$origtext = Encode::encode('utf8', $origtext);
                 #Encode::from_to($origtext, 'iso-8859-1', 'utf8');
                 
@@ -739,12 +740,18 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 $origtext =~ s/Cupronickel/cupro-nickel/gi;
 
                 #$self->{curInfo}->{metal} .= $origtext;
-                my @data = split (/(;| \- )/, $origtext);
+                #$origtext =~ s/(\d),(\d)/$1.$2/g;
+                my @data = split (/(;|:| \- )/, $origtext);
                 foreach my $key (@data)
                 {
+                    next if ($key =~ m/(;|:| - )/);
                     $key =~ s/^  *//;
                     $key =~ s/  *$//;
                     $key =~ s/([^ ]*) *: *(.*)/$2 ($1)/i;
+                    $key =~ s/(centre|anneau|couronne) en ([^,\(]+)/$2 ($1)/gi;
+                    $key =~ s/(centre|anneau|couronne) (.+)/$2 ($1)/i;
+                    $key =~ s/([\w']+)/\u\L$1/; # capitalize 1st letter
+                    
                     push @{$self->{curInfo}->{metal}}, [$key] if ($key !~ m/^(;|-)$/);
                 }              
                 # push @{$self->{curInfo}->{metal}}, [$origtext];
