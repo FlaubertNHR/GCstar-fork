@@ -232,7 +232,7 @@ test_Coins() {
     #     jeton touristique monnaie de paris, doudou, Obama, 10 Euros, 25 Euros, Taiwan
     #     grande muraille de chine, tricentenaire connecticut, napoleon III tete nue, comte de toulouse
     #     afghani Amanullah, thai national bank, Muhammad al Amin, vatican, salva, grosso, lirot
-    #     holstein, prince regent, albert II effigie
+    #     holstein, prince regent, albert II effigie, louisiane
     
 }
 
