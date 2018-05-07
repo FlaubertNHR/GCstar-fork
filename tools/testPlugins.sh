@@ -232,8 +232,40 @@ test_Coins() {
     #     jeton touristique monnaie de paris, doudou, Obama, 10 Euros, 25 Euros, Taiwan
     #     grande muraille de chine, tricentenaire connecticut, napoleon III tete nue, comte de toulouse
     #     afghani Amanullah, thai national bank, Muhammad al Amin, vatican, salva, grosso, lirot
-    #     holstein, prince regent, albert II effigie, louisiane
-    
+    #     holstein, prince regent, albert II effigie, louisiane, krugerrand
+    collection_header "COINS"
+    rm Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Hercule" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "10 Escudos" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Mont Saint Michel" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Mickey" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Napoleon" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "300 Euros" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "277 Euros" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "jeton touristique monnaie de paris" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "doudou" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Obama" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "10 Euros" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "25 Euros" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Taiwan" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "grande muraille de chine" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "tricentenaire connecticut" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "napoleon III tete nue" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "comte de toulouse" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "afghani Amanullah" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "thai national bank" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Muhammad al Amin" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "vatican" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "salva" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "grosso" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "lirot" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "holstein" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "prince regent" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "albert II effigie" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "louisiane" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "krugerrand" ; cat Test_Coins.gcs >> Tests_Coins.gcs
+
+
 }
 
 test_export () {
@@ -277,3 +309,4 @@ test_Films
 test_Musics
 test_VideoGames
 test_Exports
+test_Coins
