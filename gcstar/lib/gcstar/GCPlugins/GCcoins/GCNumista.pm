@@ -45,7 +45,17 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
         # q=50 permet d'avoir 50 résultats dans la page
         # les valeurs possibles : 10, 20, 50 ou 100
 
-        if ($self->{searchField} eq 'name')
+        if ($self->{searchField} eq 'number1')
+        {
+            # recherche par KM (&km=numero)
+            $url = "http://fr.numista.com/catalogue/index.php?ca=3&no=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&p=1&e=&d=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&q=100&mode=avance&km=$word";
+        }
+        elsif ($self->{searchField} eq 'country')
+        {
+            # recherche sur le pays (&r=pays:nom traduit en &r=pays%3Anom)
+            $url = "http://fr.numista.com/catalogue/index.php?ca=3&no=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&mode=simplifie&p=1&e=&d=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&q=100&r=pays:$word";
+        }
+        else # default search by name if ($self->{searchField} eq 'name')
         {
             # recherche simplifiée sur le nom de la monnaie
             # todo : il faut remplacer l'espace par un plus dans les mots recherchés
@@ -60,27 +70,16 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
             $word =~ s/ô/o/gim ;
             $word =~ s/&ocirc;/o/gim ;
 
-
             $url = "http://fr.numista.com/catalogue/index.php?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&q=100&r=$word";
         }
-        elsif ($self->{searchField} eq 'country')
-            {
-                # recherche sur le pays (&r=pays:nom traduit en &r=pays%3Anom)
-                $url = "http://fr.numista.com/catalogue/index.php?ca=3&no=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&mode=simplifie&p=1&e=&d=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&q=100&r=pays:$word";
-            }
-            else
-            {
-                # recherche par KM (&km=numero)
-                $url = "http://fr.numista.com/catalogue/index.php?ca=3&no=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&p=1&e=&d=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&q=100&mode=avance&km=$word";
-            }
-            
-            # todo : extraire la date si elle existe dans le mot recherché
-            # attention à ne pas confondre avec une valeur
-            if ($word =~ /([0-9]{4})/)
-            {
-                # ne fonctionne pas, l'année n'est pas transmise au reste du script
-                #$self->{curInfo}->{yearTirage} = $1;
-            }
+        
+        # todo : extraire la date si elle existe dans le mot recherché
+        # attention à ne pas confondre avec une valeur
+        if ($word =~ /([0-9]{4})/)
+        {
+            # ne fonctionne pas, l'année n'est pas transmise au reste du script
+            #$self->{curInfo}->{yearTirage} = $1;
+        }
         # todo : rajouter la date 
         return $url;
     }
@@ -238,6 +237,10 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 }
                 elsif ($self->{isValue} eq 1)
                 {
+                    if ($attr->{title} =~ /^([^(]+[^( ]) *\(/)
+                    {
+                        $self->{curInfo}->{currency} = $1;                    
+                    }
                     $self->{isValue} = 2 ;
                 }
                 elsif ($self->{isMetal} eq 1)
@@ -454,7 +457,7 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 if (($src3 =~ /https:/)) {
                     $src3 =~ s/https\:/http\:/;
                 }
-                $self->{curInfo}->{edge1} = $src3;
+                $self->{curInfo}->{edge1} = $src3 if ($src3 !~ m/connexion/);
                 $self->{isTranche} = 3;
             }
             elsif (($tagname eq "img") && ($self->{isTranche} eq 3) && ($attr->{class} =~ /haut/))
@@ -671,31 +674,29 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
                 $origtext =~ s/,/\./g;
                 # on enlève les tabulations
                 $origtext =~ s/\t/ /g;
-                if ($origtext =~ /\(([\d.]+)/)
+                if ($origtext =~ m/\(/)
                 {
-                    $self->{curInfo}->{value} = $1;
+                    $origtext =~ s/.*\n*\(//;
+                    $origtext =~ s/.*\n//;
+                    $origtext =~ s/\).*//;
+                    $self->{curInfo}->{value} = $origtext;
                 }
-                elsif (($origtext =~ /^([\d ]*\d) /) || ($origtext =~ /^(\d\/\d) /) || ($origtext =~ /^(\d \d\/\d) /))
+                if (($origtext =~ /^([\d ]*\d) /) || ($origtext =~ /^(\d\/\d) /) || ($origtext =~ /^(\d \d\/\d) /))
                 {
                     $self->{curInfo}->{value} = $1;
                     if ($origtext =~ /^\d\/\d/ || ($origtext =~ /^(\d \d\/\d) /))
                     {
                         my $myValue;
                         my $myString = $origtext;
-                        if ($origtext =~ m/\(/)
-                        {
-                            $myString =~ s/.*\n*\(//;
-                            $myString =~ s/.*\n//;
-                            $self->{curInfo}->{value} = $myString;
-                        }
-                        else
-                        {
-                            $myString =~ s/^(\d\/\d).*/\$myValue = $1 ;/;
-                            $myString =~ s/\n.*//;
-                            eval $myString;
-                            $self->{curInfo}->{value} = $myValue if ($myValue);
-                        }
+                        $myString =~ s/^(\d\/\d).*/\$myValue = $1 ;/;
+                        $myString =~ s/\n.*//;
+                        eval $myString;
+                        $self->{curInfo}->{value} = $myValue if ($myValue);
                     }
+                }
+                elsif ($origtext =~ /\(([\d.]+)/)
+                {
+                    $self->{curInfo}->{value} = $1;
                 }
                 if ($origtext =~ /^\d+ (\w+ de \w+)/ || $origtext =~ /^\d+ (\w+ \w+)/)
                 {
