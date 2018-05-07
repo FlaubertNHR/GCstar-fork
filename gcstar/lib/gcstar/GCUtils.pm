@@ -541,7 +541,7 @@ sub downloadFile
             }
             if ($response->code ne '200')
             {
-                print "PluginsBase response ".$response->code." url ".$url."\n";
+                print "DownloadFile response ".$response->code." url ".$url."\n";
                 return "";
             }
             #eval {
