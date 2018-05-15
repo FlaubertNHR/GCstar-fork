@@ -453,7 +453,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $origtext = ", ".$origtext if ($self->{curInfo}->{translator});
                 $self->{curInfo}->{translator} .= $origtext if ($origtext ne ", &");
             }
-            elsif ($self->{isArtist} > 0)
+            elsif ($self->{isArtist} > 0 && $origtext)
             {
                 $origtext = ", ".$origtext if ($self->{curInfo}->{artist});
                 $self->{curInfo}->{artist} .= $origtext if ($origtext ne ", &");
