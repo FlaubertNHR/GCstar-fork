@@ -423,7 +423,9 @@ use strict;
    sub setInformation
     {
         my ($self, $info) = @_;
-        $self->{loaded}->{information} = $info;
+        # add $info to the current information
+        @{$self->{loaded}->{information}}{keys %$info} = values %$info;
+        return;
     }
 
     sub reloadList
