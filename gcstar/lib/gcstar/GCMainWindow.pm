@@ -253,6 +253,7 @@ use Gtk2;
         $self->newItem
             if (!$existing);
         $plugin->{bigPics} = $self->{options}->bigPics;
+        $plugin->{curInfo} = {};
         my $info = $plugin->loadUrl($url);
         $self->restoreCursor;
         return if ! $info->{$self->{model}->{commonFields}->{title}};
