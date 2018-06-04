@@ -2,6 +2,10 @@
 
 GCstar is based on the Perl language and the GTK2 library.
 
+## Warning
+
+Before installing a new version of GCstar, don't forget to make some backups of all your collection!
+
 ## Linux
 
 On some Linux distributions, GCstar is available as a package and can be installed using the application manager or with a command line. GCstar can be installed from the source code using the following instructions.
