@@ -32,6 +32,8 @@ use GCImport::GCImportBase;
 
     use XML::Simple;
     
+    use GCUtils 'localName';
+     
     sub new
     {
         my $proto = shift;
@@ -96,7 +98,7 @@ use GCImport::GCImportBase;
 
         $xml = XML::Simple->new;
         $data = $xml->XMLin (
-            $file,
+            localName($file),
             forceArray => ['book','authors', 'publishers'],
             KeyAttr    => ['']
         );
