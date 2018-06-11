@@ -2,7 +2,7 @@ package GCImport::GCImportDataCrow;
 
 ###################################################
 #
-#  Copyright 2005-2010 Christian Jodar
+#  Copyright 2018 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -31,9 +31,6 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
 
     use XML::Simple;
-
-
-    use GCUtils 'localName';
     
     sub new
     {
@@ -96,16 +93,17 @@ use GCImport::GCImportBase;
 
                 my $xml;
         my $data;
-        # creer un objet
-        $xml = XML::Simple->new; # sans keyAttr les dvd seront dans une liste ou chaque dvd sera identifie par l'emplacement qu'il a dans cette liste
+
+        $xml = XML::Simple->new;
         $data = $xml->XMLin (
-            localName($file),
+            $file,
             forceArray => ['book','authors', 'publishers'],
             KeyAttr    => ['']
         );
 
         my @result; 
         my $book;
+        
         $file =~ s/.*\///;
         $file =~ s/.xml//;
         
@@ -125,7 +123,7 @@ use GCImport::GCImportBase;
                 $item->{cover} = $book->{'picture-front'};
                 my $pictureName = $book->{'picture-front'};
                 $pictureName =~ s/.*$file/$file/;
-                $pictureName =~ s/\\/\//;
+                $pictureName =~ s/\\/\// if ($^O =~ /win32/i);
                 $item->{cover} = $pictureName;
                 push @result, $item;
         }
