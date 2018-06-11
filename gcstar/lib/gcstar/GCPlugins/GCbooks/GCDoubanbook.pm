@@ -38,75 +38,75 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub parse
     {
         my ($self, $page) = @_;
-		return if (($page =~ /^bad isbn/) & ($page =~ /^The/));
+        return if (($page =~ /^bad isbn/) & ($page =~ /^The/));
         my $xml;
         my $xs = XML::Simple->new;
 
         if ($self->{parsingList})
         {
-			if ($page =~ /feed>$/)
-			{
-				$xml = $xs->XMLin(
+            if ($page =~ /feed>$/)
+            {
+                $xml = $xs->XMLin(
                     $page,
-					forceArray=>['author'],
+                    forceArray=>['author'],
                     KeyAttr    => ['']
                 );
-				foreach my $ItemBook ( @{$xml->{'entry'}}){
-					$self->{itemIdx}++;
-					$self->{itemsList}[ $self->{itemIdx} ]->{'url'}  = $ItemBook->{'id'};
-					$self->{itemsList}[ $self->{itemIdx} ]->{'title'}  = $ItemBook->{'title'};
-					foreach my $tmp_author (@{$ItemBook->{'author'}}){
-						{($self->{itemsList}[ $self->{itemIdx} ]->{'authors'} ne '' ) and $self->{itemsList}[ $self->{itemIdx} ]->{'authors'}.=',';}
-						$self->{itemsList}[ $self->{itemIdx} ]->{'authors'}.=$tmp_author->{'name'};
-					}
-				}
-			}
-			else
-			{
-				$xml = $xs->XMLin(
+                foreach my $ItemBook ( @{$xml->{'entry'}}){
+                    $self->{itemIdx}++;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{'url'}  = $ItemBook->{'id'};
+                    $self->{itemsList}[ $self->{itemIdx} ]->{'title'}  = $ItemBook->{'title'};
+                    foreach my $tmp_author (@{$ItemBook->{'author'}}){
+                        {($self->{itemsList}[ $self->{itemIdx} ]->{'authors'} ne '' ) and $self->{itemsList}[ $self->{itemIdx} ]->{'authors'}.=',';}
+                        $self->{itemsList}[ $self->{itemIdx} ]->{'authors'}.=$tmp_author->{'name'};
+                    }
+                }
+            }
+            else
+            {
+                $xml = $xs->XMLin(
                     $page,
-					forceArray=>['author'],
+                    forceArray=>['author'],
                     KeyAttr    => ['']
                 );
-				$self->{itemIdx}++;
-				$self->{itemsList}[ $self->{itemIdx} ]->{'url'}  = $xml->{'id'};
-				$self->{itemsList}[ $self->{itemIdx} ]->{'title'}  = $xml->{'title'};
-				foreach my $tmp_author (@{$xml->{'author'}}){
-						$self->{itemsList}[ $self->{itemIdx} ]->{'authors'}.=$tmp_author->{'name'};
-						$self->{itemsList}[ $self->{itemIdx} ]->{'authors'}.=',';
-				}
-			}
+                $self->{itemIdx}++;
+                $self->{itemsList}[ $self->{itemIdx} ]->{'url'}  = $xml->{'id'};
+                $self->{itemsList}[ $self->{itemIdx} ]->{'title'}  = $xml->{'title'};
+                foreach my $tmp_author (@{$xml->{'author'}}){
+                        $self->{itemsList}[ $self->{itemIdx} ]->{'authors'}.=$tmp_author->{'name'};
+                        $self->{itemsList}[ $self->{itemIdx} ]->{'authors'}.=',';
+                }
+            }
         }
         else
         {
-				$xml =$xs->XMLin($page,
-					ForceArray => [ 'author' ],
-					KeyAttr => {'db:tag'=>'name','link'=>'rel'});
-			foreach my $tmp_author (@{$xml->{'author'}}){
-					$self->{curInfo}->{authors}.=$tmp_author->{'name'};
-					$self->{curInfo}->{authors}.=',';
-			}
-			$self->{curInfo}->{title}=$xml->{'title'};
-			$self->{curInfo}->{description}=$xml->{'summary'};
-			$self->{curInfo}->{web}=$xml->{'link'}->{'alternate'}->{'href'};
-			foreach my $check(@{$xml->{'db:attribute'}}){
-				my $db_attr=$check->{'name'};
-				SWITCH: {
-					$db_attr eq 'publisher' and $self->{curInfo}->{publisher}=$check->{'content'} ,last;
-					$db_attr eq 'pubdate' and $self->{curInfo}->{publication}=$check->{'content'} ,last;
-					$db_attr eq 'pages' and $self->{curInfo}->{pages}=$check->{'content'} ,last;
-					$db_attr eq 'isbn13' and $self->{curInfo}->{isbn}=$check->{'content'} ,last;
-					$db_attr eq 'binding' and $self->{curInfo}->{format}=$check->{'content'} ,last;					
-					$db_attr eq 'translator' and { ($self->{curInfo}->{translator} ne '' ) and $self->{curInfo}->{translator}.=',' }, $self->{curInfo}->{translator}.=$check->{'content'} ,last;
-					$db_attr eq 'author-intro' and $self->{curInfo}->{description}.="\n\n".$check->{'content'},last;
-					;
-				}
-			}
-			
-			my $tmp_image=$xml->{'link'}->{'image'}->{'href'};
-			$tmp_image =~ s/spic/lpic/;
-			$self->{curInfo}->{cover}=$tmp_image;
-		}
+            $xml =$xs->XMLin($page,
+                    ForceArray => [ 'author' ],
+                    KeyAttr => {'db:tag'=>'name','link'=>'rel'});
+            foreach my $tmp_author (@{$xml->{'author'}}){
+                    $self->{curInfo}->{authors}.=$tmp_author->{'name'};
+                    $self->{curInfo}->{authors}.=',';
+            }
+            $self->{curInfo}->{title}=$xml->{'title'};
+            $self->{curInfo}->{description}=$xml->{'summary'};
+            $self->{curInfo}->{web}=$xml->{'link'}->{'alternate'}->{'href'};
+            foreach my $check(@{$xml->{'db:attribute'}}){
+                my $db_attr=$check->{'name'};
+                SWITCH: {
+                    $db_attr eq 'publisher' and $self->{curInfo}->{publisher}=$check->{'content'} ,last;
+                    $db_attr eq 'pubdate' and $self->{curInfo}->{publication}=$check->{'content'} ,last;
+                    $db_attr eq 'pages' and $self->{curInfo}->{pages}=$check->{'content'} ,last;
+                    $db_attr eq 'isbn13' and $self->{curInfo}->{isbn}=$check->{'content'} ,last;
+                    $db_attr eq 'binding' and $self->{curInfo}->{format}=$check->{'content'} ,last;                    
+                    $db_attr eq 'translator' and { ($self->{curInfo}->{translator} ne '' ) and $self->{curInfo}->{translator}.=',' }, $self->{curInfo}->{translator}.=$check->{'content'} ,last;
+                    $db_attr eq 'author-intro' and $self->{curInfo}->{description}.="\n\n".$check->{'content'},last;
+                    ;
+                }
+            }
+            
+            my $tmp_image=$xml->{'link'}->{'image'}->{'href'};
+            $tmp_image =~ s/spic/lpic/;
+            $self->{curInfo}->{cover}=$tmp_image;
+        }
     }
 
     sub new
@@ -133,8 +133,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-	    if ($self->{searchField} eq 'isbn')
+        my ($self, $word) = @_;
+        if ($self->{searchField} eq 'isbn')
         {
            return "http://api.douban.com/book/subject/isbn/" .$word;
         }
@@ -143,13 +143,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
            return "http://api.douban.com/book/subjects?q=" .$word;
         }
 
-	}
+    }
     
     sub getItemUrl
     {
         my ($self, $url) = @_;
         return $url;
-    }	
+    }    
     
     sub changeUrl
     {
@@ -209,7 +209,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         # Need urls to be double character encoded
         return "UTF-8";
     }
-	    sub getSearchFieldsArray
+        sub getSearchFieldsArray
     {
         return ['isbn', 'title'];
     }
