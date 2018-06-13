@@ -226,45 +226,49 @@ test_BoardGames() {
     test_site BoardGames GCboardgames TricTrac      "Tric Trac"       "Carcassonne"
 }
 
+test_Coins_Search() {
+    FileName=Test_Coin_${1// /_}.gcs
+    echo $FileName
+    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o $FileName --download "$1"
+    cat $FileName >> Tests_Coins.gcs
+    wc $FileName
+}
+
 test_Coins() {
     # manual tests
-    #     Hercule, 10 Escudos, Mont Saint Michel, Mickey, Napoleon, 300 Euros, 277 Euros
-    #     jeton touristique monnaie de paris, doudou, Obama, 10 Euros, 25 Euros, Taiwan
-    #     grande muraille de chine, tricentenaire connecticut, napoleon III tete nue, comte de toulouse
-    #     afghani Amanullah, thai national bank, Muhammad al Amin, vatican, salva, grosso, lirot
-    #     holstein, prince regent, albert II effigie, louisiane, krugerrand
     collection_header "COINS"
     rm Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Hercule" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "10 Escudos" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Mont Saint Michel" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Mickey" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Napoleon" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "300 Euros" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "277 Euros" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "jeton touristique monnaie de paris" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "doudou" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Obama" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "10 Euros" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "25 Euros" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Taiwan" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "grande muraille de chine" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "tricentenaire connecticut" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "napoleon III tete nue" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "comte de toulouse" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "afghani Amanullah" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "thai national bank" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "Muhammad al Amin" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "vatican" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "salva" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "grosso" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "lirot" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "holstein" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "prince regent" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "albert II effigie" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "louisiane" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-    perl "$GCSTAR" -x --collection GCcoins -w "fr.numista" -o Test_Coins.gcs --download "krugerrand" ; cat Test_Coins.gcs >> Tests_Coins.gcs
-
+    test_Coins_Search "300 Euros"
+    test_Coins_Search "277 Euros"
+    test_Coins_Search "Hercule"
+    test_Coins_Search "10 Escudos"
+    test_Coins_Search "Mont Saint Michel"
+    test_Coins_Search "Mickey"
+    test_Coins_Search "Napoleon"
+    test_Coins_Search "jeton touristique monnaie de paris"
+    test_Coins_Search "doudou"
+    test_Coins_Search "Obama"
+    test_Coins_Search "10 Euros"
+    test_Coins_Search "25 Euros"
+    test_Coins_Search "Taiwan"
+    test_Coins_Search "grande muraille de chine"
+    test_Coins_Search "tricentenaire connecticut"
+    test_Coins_Search "napoleon III tete nue"
+    test_Coins_Search "comte de toulouse"
+    test_Coins_Search "afghani Amanullah"
+    test_Coins_Search "thai national bank"
+    test_Coins_Search "Muhammad al Amin"
+    test_Coins_Search "vatican"
+    test_Coins_Search "salva"
+    test_Coins_Search "grosso"
+    test_Coins_Search "lirot"
+    test_Coins_Search "holstein"
+    test_Coins_Search "prince regent"
+    test_Coins_Search "albert II effigie"
+    test_Coins_Search "louisiane"
+    test_Coins_Search "krugerrand"
+    test_Coins_Search "Margrethe"
+ 
 
 }
 
