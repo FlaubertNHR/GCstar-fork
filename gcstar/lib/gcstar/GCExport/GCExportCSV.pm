@@ -135,7 +135,9 @@ use GCExport::GCExportBase;
             $value = $self->SUPER::transformValue($value, $field);
         }
         $value =~ s/,+$//;
-        $value =~ s /$self->{options}->{sep}/$self->{options}->{rep}/g;            
+        my $sep = $self->{options}->{sep};
+        $sep = '\|' if ($self->{options}->{sep} eq '|');
+        $value =~ s/$sep/$self->{options}->{rep}/g;
         $value =~ s/\n|\r//g;
         $value =~ s/<br\/>/ /g;
         $value = encode($self->{options}->{charset}, $value)
@@ -156,7 +158,9 @@ use GCExport::GCExportBase;
                 my $column = $self->{model}->{fieldsInfo}->{$_}->{displayed};
                 $result .= $self->transformValue($column).$self->{options}->{sep};
             }
-            $result =~ s/$self->{options}->{sep}$//;
+            my $sep = $self->{options}->{sep};
+            $sep = '\|' if ($self->{options}->{sep} eq '|');
+            $result =~ s/$sep$//g;
             $result .= "\n";
         }
         
