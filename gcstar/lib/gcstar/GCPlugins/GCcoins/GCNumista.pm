@@ -156,7 +156,11 @@ use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défau
             }
             if ($self->{insideResults} eq 1)
             {
-                if (($tagname eq "div") && ($attr->{class} eq "resultat_recherche") && ($self->{isCoin} eq 0))
+                if (    ($tagname eq "div") 
+                     && ($attr->{class} eq "resultat_recherche")
+                     && ($self->{isCoin} eq 0)
+                     && ! ($attr->{id} eq "ad_coin_list")
+                     )
                 {
                     $self->{isCoin} = 1;
                     $self->{itemIdx}++;
