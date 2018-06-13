@@ -626,6 +626,7 @@ Ils peuvent être ajoutés dans l\'onglet Filtres des réglages de la collection
  %s sera remplacé par le sujet du message.
  %b sera remplacé par le contenu du message.',
 
+#Bookmarks
         'BookmarksBookmarks' => 'Collections',
         'BookmarksFolder' => 'Répertoire',
         'BookmarksLabel' => 'Nom',
@@ -643,6 +644,7 @@ Ils peuvent être ajoutés dans l\'onglet Filtres des réglages de la collection
         'AdvancedSearchUseCase' => 'Différencier majuscules et minuscules',
         'AdvancedSearchIgnoreDiacritics' => 'Ignorer les accents et autres diacritiques',
 
+#Bug report
         'BugReportSubject' => 'Rapport d\'erreur généré depuis GCstar',
         'BugReportVersion' => 'Version',
         'BugReportPlatform' => 'Système d\'exploitation',

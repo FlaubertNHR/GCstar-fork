@@ -639,6 +639,7 @@ Füge einige davon in der Filtersektion unter Einstellungen hinzu.',
  %s wird ersetzt mit dem Betreff der Nachricht.
  %b wird ersetzt mit dem Nachrichtentext.',
 
+#Bookmarks
         'BookmarksBookmarks' => 'Lesezeichen',
         'BookmarksFolder' => 'Verzeichnis',
         'BookmarksLabel' => 'Beschriftung',
@@ -656,6 +657,7 @@ Füge einige davon in der Filtersektion unter Einstellungen hinzu.',
         'AdvancedSearchUseCase' => 'Groß/Kleinschreibung beachten',
         'AdvancedSearchIgnoreDiacritics' => 'Sonderzeichen ignorieren',
 
+#Bug report
         'BugReportSubject' => 'Fehlermeldung erstellt von GCstar',
         'BugReportVersion' => 'Version',
         'BugReportPlatform' => 'Betriebssystem',
