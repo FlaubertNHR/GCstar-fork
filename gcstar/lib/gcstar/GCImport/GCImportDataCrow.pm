@@ -28,12 +28,13 @@ use GCImport::GCImportBase;
 
 {
     package GCImport::GCImporterDataCrow;
+
     use base qw(GCImport::GCImportBaseClass);
 
+    use File::Copy;
     use XML::Simple;
-    
+
     use GCUtils 'localName';
-     
     sub new
     {
         my $proto = shift;
@@ -47,12 +48,12 @@ use GCImport::GCImportBase;
     {
         return "DataCrow (.xml)";
     }
-    
+
     sub getFilePatterns
     {
        return (['DataCrow (.xml)', '*.xml']);
     }
-    
+
     sub getModelName
     {
         my $self = shift;
@@ -61,21 +62,9 @@ use GCImport::GCImportBase;
 
     sub getOptions
     {
-        my $self = shift;
-        return [
-        {
-            name => 'copyPics',
-            type => 'yesno',
-            label => 'CopyPictures',
-            default => '1'
-        }];
+        return [];
     }
-    
-    # Ignored for the moment
-    sub wantsFieldsSelection
-    {
-        return 0;
-    }
+
     sub getEndInfo
     {
         return "";
@@ -89,29 +78,22 @@ use GCImport::GCImportBase;
         $self->{modelsFactory} = $parent->{modelsFactory};
         $self->{modelAlreadySet} = 0;
 
-        my $copyPics = 1;
-        $copyPics = $self->{options}->{copyPics}
-            if exists $self->{options}->{copyPics};
-
-                my $xml;
-        my $data;
-
-        $xml = XML::Simple->new;
-        $data = $xml->XMLin (
+        my $xml = XML::Simple->new;
+        my $data = $xml->XMLin (
             localName($file),
             forceArray => ['book','authors', 'publishers'],
             KeyAttr    => ['']
         );
 
-        my @result; 
+        my @result;
         my $book;
-        
+
         $file =~ s/.*\///;
         $file =~ s/.xml//;
-        
+
         foreach $book(@{$data->{book}}){
                 my $item;
-                
+
                 $item->{title} = $book->{title};
                 $item->{date} = $book->{created};
                 $item->{publication} = $book->{year};
@@ -123,10 +105,17 @@ use GCImport::GCImportBase;
                 $item->{authors} = $book->{'authors-list'};
                 $item->{publisher} = $book->{'publishers-list'};
                 $item->{cover} = $book->{'picture-front'};
+                # get cover pictures
                 my $pictureName = $book->{'picture-front'};
                 $pictureName =~ s/.*$file/$file/;
                 $pictureName =~ s/\\/\// if ($^O =~ /win32/i);
-                $item->{cover} = $pictureName;
+                if (-e localName($pictureName))
+                {
+                    my $pic = $self->{options}->{parent}->getUniqueImageFileName('jpg', $book->{title});
+                    copy localName($pictureName), localName($pic);
+                    $item->{cover} = $pic;
+                }
+
                 push @result, $item;
         }
         return \@result;
