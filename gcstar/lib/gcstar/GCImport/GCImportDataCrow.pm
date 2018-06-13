@@ -31,10 +31,10 @@ use GCImport::GCImportBase;
 
     use base qw(GCImport::GCImportBaseClass);
 
+    use File::Basename;
     use File::Copy;
     use XML::Simple;
 
-    use GCUtils 'localName';
     sub new
     {
         my $proto = shift;
@@ -80,16 +80,16 @@ use GCImport::GCImportBase;
 
         my $xml = XML::Simple->new;
         my $data = $xml->XMLin (
-            localName($file),
+            $file,
             forceArray => ['book','authors', 'publishers'],
             KeyAttr    => ['']
         );
 
         my @result;
         my $book;
-
-        $file =~ s/.*\///;
-        $file =~ s/.xml//;
+        
+        my($filename, $dirs, $suffix) = fileparse($file);
+        $filename =~ s/.xml//;
 
         foreach $book(@{$data->{book}}){
                 my $item;
@@ -107,12 +107,12 @@ use GCImport::GCImportBase;
                 $item->{cover} = $book->{'picture-front'};
                 # get cover pictures
                 my $pictureName = $book->{'picture-front'};
-                $pictureName =~ s/.*$file/$file/;
+                $pictureName =~ s/.*$filename/$filename/;
                 $pictureName =~ s/\\/\// if ($^O =~ /win32/i);
-                if (-e localName($pictureName))
+                if (-e $pictureName)
                 {
                     my $pic = $self->{options}->{parent}->getUniqueImageFileName('jpg', $book->{title});
-                    copy localName($pictureName), localName($pic);
+                    copy $pictureName, $pic;
                     $item->{cover} = $pic;
                 }
 
