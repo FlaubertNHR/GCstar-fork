@@ -10,6 +10,8 @@ Since version 1.5.0, a system for model-dependant strings was introduced. Some o
                   lowercase1 => 'movie',
                   lowercaseX => 'movies'
                   },
+
+Lowercase version are now generated automatically.
                   
 Within model-dependant strings, gcstar will replace any instances of strings like {lowercase1} with the corresponding string from the model file. For example, 
 'MenuLend' => 'Display _Borrowed {X}', will be converted to 'Display _Borrowed Movies' when a GCfilms model is loaded.
