@@ -191,6 +191,7 @@ use GCImport::GCImportBase;
         }
         delete $book{loaned};
         $book{genre} = $book{tags} if $book{tags};
+        $book{read} = 1 if $book{read} eq 'true';
         $book{read} = 0 if $book{read} eq 'false';
         delete $book{comments} if $book{comments} eq "''" or $book{comments} eq '"';
         my ($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = localtime(time);
