@@ -31,6 +31,7 @@ use GCImport::GCImportBase;
 
     use base qw(GCImport::GCImportBaseClass);
 
+    use File::Basename;
     use File::Copy;
     use XML::Simple;
 
@@ -87,9 +88,9 @@ use GCImport::GCImportBase;
 
         my @result;
         my $book;
-
-        $file =~ s/.*\///;
-        $file =~ s/.xml//;
+        
+        my($filename, $dirs, $suffix) = fileparse($file);
+        $filename =~ s/.xml//;
 
         foreach $book(@{$data->{book}}){
                 my $item;
@@ -107,7 +108,7 @@ use GCImport::GCImportBase;
                 $item->{cover} = $book->{'picture-front'};
                 # get cover pictures
                 my $pictureName = $book->{'picture-front'};
-                $pictureName =~ s/.*$file/$file/;
+                $pictureName =~ s/.*$filename/$filename/;
                 $pictureName =~ s/\\/\// if ($^O =~ /win32/i);
                 if (-e localName($pictureName))
                 {
