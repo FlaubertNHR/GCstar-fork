@@ -23,7 +23,8 @@
                   M1 => 'Ce vin',
                   C1 => ' vin',
                   DA1 => 'e vin',
-                  DAX => 'e vins'},
+                  DAX => 'e vins',
+                  GEN => ''},
         NewItem => 'Nouvelle bouteille',
     
         Name => 'Nom',

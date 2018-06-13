@@ -42,7 +42,8 @@
                   M1 => 'Cette bande dessinée',
                   C1 => 'e bande dessinée',
                   DA1 => 'e bande dessinée',
-                  DAX => 'e bandes dessinées'},
+                  DAX => 'e bandes dessinées',
+                  GEN => 'e'},
         NewItem => 'Nouvelle BD',
 
 

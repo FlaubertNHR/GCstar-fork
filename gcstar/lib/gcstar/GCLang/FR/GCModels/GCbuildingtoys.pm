@@ -44,10 +44,8 @@
                   C1 => ' ensemble',
                   DA1 => '\'ensemble',
                   DAX => '\'ensembles',
-#                  lowercase1 => 'ensemble',
-#                  lowercaseX => 'ensemble',
-#		  lowercaseDAX => 'd\'ensembles'
-                  },
+#                 lowercaseDAX => 'd\'ensembles'
+                  GEN => ''},
         NewItem => 'Nouvel ensemble',
     
         SetDescription => 'Description',

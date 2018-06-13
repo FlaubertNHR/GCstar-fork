@@ -42,7 +42,8 @@
                   M1 => 'Ce livre',
                   C1 => ' livre',
                   DA1 => 'e livre',
-                  DAX => 'e livres'},
+                  DAX => 'e livres',
+                  GEN => ''},
         NewItem => 'Nouveau livre',
     
         Isbn => 'ISBN',

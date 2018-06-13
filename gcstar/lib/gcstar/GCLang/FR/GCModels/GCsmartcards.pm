@@ -34,7 +34,8 @@
         CollectionDescription => 'Collection de cartes à puce',
         Items => {0 => 'Carte',
                   1 => 'Carte',
-                  X => 'Cartes'},
+                  X => 'Cartes',
+                  GEN => ''},
         NewItem => 'Nouvelle Carte à Puce',
         Currency => 'Devise',
 
