@@ -42,7 +42,8 @@
                   M1 => 'Ce périodique',
                   C1 => ' périodique',
                   DA1 => 'e périodique',
-                  DAX => 'e périodiques'},
+                  DAX => 'e périodiques',
+                  GEN => ''},
         NewItem => 'Nouveau périodique',
     
         Title => 'Titre',

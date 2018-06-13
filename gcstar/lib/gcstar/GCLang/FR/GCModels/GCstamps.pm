@@ -42,7 +42,8 @@
                   M1 => 'Ce timbre',
                   C1 => ' timbre',
                   DA1 => 'e timbre',
-                  DAX => 'e timbres'},
+                  DAX => 'e timbres',
+                  GEN => ''},
         NewItem => 'Nouveau timbre',
 
         General => 'Général',

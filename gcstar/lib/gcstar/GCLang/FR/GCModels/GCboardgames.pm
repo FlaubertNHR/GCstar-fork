@@ -42,7 +42,8 @@
                   M1 => 'Ce jeu',
                   C1 => ' jeu',
                   DA1 => 'e jeu',
-                  DAX => 'e jeux'},
+                  DAX => 'e jeux',
+                  GEN => ''},
         NewItem => 'Nouveau jeu',
     
         Id => 'Id',

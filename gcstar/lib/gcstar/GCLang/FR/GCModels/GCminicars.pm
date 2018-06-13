@@ -42,7 +42,8 @@
                   M1 => 'Cette miniature',
                   C1 => 'e miniature',
                   DA1 => 'e miniature',
-                  DAX => 'e miniatures'},
+                  DAX => 'e miniatures',
+                  GEN => 'e'},
         NewItem => 'Nouvelle Miniature',
         Currency => 'Devise',
 

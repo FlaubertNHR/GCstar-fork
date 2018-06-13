@@ -42,6 +42,7 @@
         Name => 'Name',
         Country => 'Country',
         Year => 'Year',
+        Calendar => 'Calendar',
         Currency => 'Currency',
         Value => 'Value',
         Picture => 'Main picture',

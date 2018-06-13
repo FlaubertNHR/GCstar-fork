@@ -36,7 +36,8 @@
                   1 => 'Application',
                   X => 'Applications',
                   lowercase1 => 'application',
-                  lowercaseX => 'applications'},
+                  lowercaseX => 'applications',
+                  GEN => 'e'},
         NewItem => 'Nouvelle application',
     
         Id => 'Identifian',

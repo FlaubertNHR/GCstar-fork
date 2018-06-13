@@ -42,7 +42,8 @@
                   M1 => 'Cet album',
                   C1 => ' album',
                   DA1 => '\'album',
-                  DAX => '\'albums'},
+                  DAX => '\'albums',
+                  GEN => ''},
         NewItem => 'Nouvel album',
     
         Unique => 'ISRC/EAN',

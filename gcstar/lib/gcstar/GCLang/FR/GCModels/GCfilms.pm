@@ -42,7 +42,8 @@
                   M1 => 'Ce film',
                   C1 => ' film',
                   DA1 => 'e film',
-                  DAX => 'e films'},
+                  DAX => 'e films',
+                  GEN => ''},
         NewItem => 'Nouveau film',
     
     

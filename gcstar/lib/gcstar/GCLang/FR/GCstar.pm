@@ -116,7 +116,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
             'MenuNewList' => '_Nouvelle collection',
             'MenuStats' => 'Statistiques',
             'MenuHistory' => 'Fichiers récemment ouverts',
-            'MenuLend' => 'Voir les {lowercaseX} empruntés', # Accepts model codes
+            'MenuLend' => 'Voir les {lowercaseX} emprunté{GEN}s', # Accepts model codes
             'MenuImport' => '_Importer',
             'MenuExport' => '_Exporter',
             'MenuAddItem' => '_Ajouter {lowercaseI1}', # Accepts model codes
@@ -651,7 +651,7 @@ Ils peuvent être ajoutés dans l\'onglet Filtres des réglages de la collection
 
 #Statistics
         'StatsFieldToUse' => 'Champ à utiliser',
-        'StatsSortByNumber' => 'Trier par nombre de {lowercaseX}',
+        'StatsSortByNumber' => 'Trier par nombre d{DAX}',
         'StatsGenerate' => 'Générer',
         'StatsKindOfGraph' => 'Type de représentation',
         'StatsBars' => 'Barres',
