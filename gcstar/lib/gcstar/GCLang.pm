@@ -165,11 +165,13 @@ sub updateModelSpecificStrings
         $self->{lang}->{$string} = $self->{originalLang}->{$string};
         if (ref $itemStrings eq 'HASH') 
         {
-            $self->{lang}->{$string} =~ s/{(.*)}/$itemStrings->{$1}/e;
+            #$self->{lang}->{$string} =~ s/{(.*)}/$itemStrings->{$1}/ge;
+            keys %{$itemStrings}; # reset the internal iterator so a prior each() doesn't affect the loop
+            while(my($k, $v) = each %{$itemStrings}) { $self->{lang}->{$string} =~ s/{$k}/$v/ge; }
         }
         else
         {
-            $self->{lang}->{$string} =~ s/{(.*)}/$itemStrings/e;
+            $self->{lang}->{$string} =~ s/{(.*)}/$itemStrings/ge;
         }
     }
 }
