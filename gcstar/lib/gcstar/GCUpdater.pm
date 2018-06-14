@@ -90,8 +90,10 @@ my $INDEX_FILE = 'list_modified_files.txt';
     sub getIndex
     {
         my $self = shift;
+        print "Getting index file ".$self->{baseUrl}.$INDEX_FILE."\n";
         my $response = $self->{browser}->get($self->{baseUrl}.$INDEX_FILE, ':content_file' => $self->{baseInstallation}.$INDEX_FILE);
-        $self->abort($self->{lang}->{UpdateNone}) if !$response->is_success;
+        $self->abort("!!! ".$self->{lang}->{UpdateNone}) if !$response->is_success;
+        print "Saving in ".$self->{baseInstallation}.$INDEX_FILE."\n";
         open INDEX, $self->{baseInstallation}.$INDEX_FILE;
         $self->{filesList} = [];
         while (<INDEX>)
