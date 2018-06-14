@@ -56,9 +56,6 @@ name="GCsoftware">
 			<value displayed="PublicDomain">Public Domain</value>
 			<value displayed="OtherLicense">Other</value>
 		</values>		
-		<values id="">
-			<value displayed=""></value>
-		</values>
 	</options>
 
 	

@@ -51,9 +51,6 @@ name="GCbuildingtoys">
 			<value displayed="">0</value>
 			<value displayed="PanelFavourite">1</value>
 		</values>
-		<values id="">
-			<value displayed=""></value>
-		</values>
 	</options>
 
 	
