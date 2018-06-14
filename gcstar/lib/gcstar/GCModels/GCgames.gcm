@@ -38,7 +38,7 @@ name="GCgames">
 		</fields>
 
 		<overlay>
-            <image>dvd.png</image>
+                        <image>dvd.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>16</paddingRight>
 			<paddingTop>16</paddingTop>
