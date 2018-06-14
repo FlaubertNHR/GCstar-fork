@@ -2,8 +2,8 @@
 <collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd"
 name="GCbuildingtoys">
-	<lang>GCbuildingtoys</lang>
 
+	<lang>GCbuildingtoys</lang>
 	<options>
 
 		<defaults>
@@ -40,7 +40,7 @@ name="GCbuildingtoys">
 		</fields>
 
 		<overlay>
-       		<image>subtle.png</image>
+                        <image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>11</paddingRight>
 			<paddingTop>12</paddingTop>

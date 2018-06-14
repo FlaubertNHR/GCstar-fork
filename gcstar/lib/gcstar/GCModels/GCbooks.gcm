@@ -37,6 +37,13 @@ name="GCbooks">
 				<field>tags</field>
 			</summary>
 		</fields>
+                <overlay>
+                        <image>subtle.png</image>
+                        <paddingLeft>12</paddingLeft>
+                        <paddingRight>11</paddingRight>
+                        <paddingTop>12</paddingTop>
+                        <paddingBottom>0</paddingBottom>
+                </overlay>
 		<values id="favouriteYesno">
 			<value displayed="">0</value>
 			<value displayed="PanelFavourite">1</value>
@@ -45,13 +52,6 @@ name="GCbooks">
 			<value displayed="ReadNo">0</value>
 			<value displayed="ReadYes">1</value>
 		</values>
-		<overlay>
-            <image>subtle.png</image>
-			<paddingLeft>12</paddingLeft>
-			<paddingRight>11</paddingRight>
-			<paddingTop>12</paddingTop>
-			<paddingBottom>0</paddingBottom>
-		</overlay>
 	</options>
 
 	<groups>

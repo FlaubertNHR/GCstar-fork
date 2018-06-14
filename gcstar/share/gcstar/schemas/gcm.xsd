@@ -9,7 +9,7 @@
 -->
 
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
-    <xs:complexType name="panelsItem">
+    <xs:complexType name="panelsItem" mixed="true">
         <xs:sequence maxOccurs="unbounded">
             <xs:element name="item" type="panelsItem" maxOccurs="unbounded" minOccurs="0" />
         </xs:sequence>
@@ -22,6 +22,9 @@
         <xs:attribute name="editable" type="xs:string" />
         <xs:attribute name="title" type="xs:string" />
         <xs:attribute name="collapsed" type="xs:string" />
+        <xs:attribute name="expanded" type="xs:boolean" />
+        <xs:attribute name="homogeneous" type="xs:boolean" />
+        <xs:attribute name="collapse" type="xs:boolean" />
         <xs:attribute name="value" type="xs:string" />
         <xs:attribute name="values" type="xs:string" />
         <xs:attribute name="place" type="xs:string" />
@@ -85,17 +88,6 @@
                                     </xs:all>                                    
                                 </xs:complexType>
                             </xs:element>
-                            <xs:element name="overlay">
-                                <xs:complexType>
-                                    <xs:all>
-                                        <xs:element name="image" type="xs:string" minOccurs="0" />
-                                        <xs:element name="paddingLeft" type="xs:integer" minOccurs="0" />
-                                        <xs:element name="paddingRight" type="xs:integer" minOccurs="0" />
-                                        <xs:element name="paddingTop" type="xs:integer" minOccurs="0" />
-                                        <xs:element name="paddingBottom" type="xs:integer" minOccurs="0" />
-                                    </xs:all>                                    
-                                </xs:complexType>
-                            </xs:element>
                             <xs:element name="fields">
                                 <xs:complexType>
                                     <xs:all>
@@ -118,7 +110,25 @@
                                                 </xs:sequence>
                                             </xs:complexType>
                                         </xs:element>
+                                        <xs:element name="summary" minOccurs="0">
+                                            <xs:complexType>
+                                                <xs:sequence>
+                                                    <xs:element name="field" type="xs:string" maxOccurs="unbounded"/>
+                                                </xs:sequence>
+                                            </xs:complexType>
+                                        </xs:element>
                                     </xs:all>
+                                </xs:complexType>
+                            </xs:element>
+                            <xs:element name="overlay">
+                                <xs:complexType>
+                                    <xs:all>
+                                        <xs:element name="image" type="xs:string" minOccurs="0" />
+                                        <xs:element name="paddingLeft" type="xs:integer" minOccurs="0" />
+                                        <xs:element name="paddingRight" type="xs:integer" minOccurs="0" />
+                                        <xs:element name="paddingTop" type="xs:integer" minOccurs="0" />
+                                        <xs:element name="paddingBottom" type="xs:integer" minOccurs="0" />
+                                    </xs:all>                                    
                                 </xs:complexType>
                             </xs:element>
                             <xs:element name="values" minOccurs="0" maxOccurs="unbounded">
@@ -201,6 +211,7 @@
                                                 <xs:enumeration value="options" />
                                                 <xs:enumeration value="file" />
                                                 <xs:enumeration value="image" />
+                                                <xs:enumeration value="images" />
                                                 <xs:enumeration value="checked text" />
                                                 <xs:enumeration value="triple list" />
                                                 <xs:enumeration value="formatted" />
@@ -234,6 +245,9 @@
                                             </xs:restriction>
                                         </xs:simpleType>
                                     </xs:attribute>
+                                    <xs:attribute name="linkedto" type="xs:string" />
+                                    <xs:attribute name="displayas" type="xs:string" />
+                                    <xs:attribute name="relatedto" type="xs:string" />
                                 </xs:complexType>
                             </xs:element>
                         </xs:sequence>
@@ -244,7 +258,7 @@
                 <xs:element name="filters">
                     <xs:complexType>
                         <xs:sequence>
-                            <xs:element name="group" maxOccurs="unbounded">
+                            <xs:element name="group" minOccurs="0" maxOccurs="unbounded">
                                 <xs:complexType>
                                     <xs:sequence>
                                         <xs:element name="filter" maxOccurs="unbounded">

@@ -54,7 +54,6 @@ name="GCcomics">
 	</groups>
 
 	<random>
-		<filter />
 	</random>
 
 	<fields lending="true" tags="true">

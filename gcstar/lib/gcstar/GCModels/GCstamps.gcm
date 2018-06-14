@@ -9,8 +9,14 @@ xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd" 
     	<image>no_stamp.png</image>
     	<groupby>year</groupby>
     </defaults>
-    <fields cover="gcsfield38" id="gcsautoid" play="" title="gcsfield1">
-      <results></results>
+    <fields> 
+      <cover>gcsfield38</cover>
+      <id>gcsautoid</id>
+      <play></play>
+      <title>gcsfield1</title>
+      <results>
+           <field>gcsfield1</field>
+      </results>
     </fields>
     <overlay>
 			<image>canevas-timbre.png</image>
@@ -19,7 +25,6 @@ xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd" 
 			<paddingTop>55</paddingTop>
 			<paddingBottom>76</paddingBottom>
     </overlay>
-    <values id="gcsfield12" />
     <values id="types">
 		<value displayed="">0</value>
 		<value displayed="AirMail">1</value>
@@ -164,9 +169,9 @@ xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd" 
     		group="General" 
     		init="" 
     		label="Year" 
-    		max="" 
-    		min="" 
-    		step="" 
+    		max="0" 
+    		min="3000" 
+    		step="1" 
     		type="number" 
     		value="gcsfield42" />
     <field displayed="Catalog" 
@@ -395,9 +400,9 @@ xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd" 
     		group="Value" 
     		init="" 
     		label="Quantity" 
-    		max="" 
-    		min="" 
-    		step="" 
+    		max="1000000000" 
+    		min="0" 
+    		step="1" 
     		type="number" 
     		value="gcsfield34" />
     <field displayed="History" 

@@ -15,7 +15,10 @@ name="GCwines">
 			<title>name</title>
 			<cover>bottlelabel</cover>
 			<url>website</url>
-			<results></results>
+			<results>
+			     <field>vineyard</field>
+			     <field>name</field>
+			</results>
 			<summary>
 				<field>vineyard</field>
 				<field>vintage</field>
@@ -23,6 +26,13 @@ name="GCwines">
 				<field>tags</field>
 			</summary>
 		</fields>
+                <overlay>
+                        <image>subtle.png</image>
+                        <paddingLeft>12</paddingLeft>
+                        <paddingRight>16</paddingRight>
+                        <paddingTop>16</paddingTop>
+                        <paddingBottom>2</paddingBottom>
+                </overlay>
 
 		<values id="tasted">
 			<value displayed="TastedNo">0</value>
@@ -80,18 +90,22 @@ name="GCwines">
 		<field value="grapes"
 				type="single list"
 				history="true"
+				init=""
 				group="Main"
 				label="Grapes"/>
 		<field value="soil"
 				type="history text"
+				init=""
 				group="Main"
 				label="Soil"/>
 		<field value="producer"
 				type="history text"
+				init=""
 				group="Main"
 				label="Producer"/>
 		<field value="country"
 				type="history text"
+				init=""
 				group="Main"
 				label="Country"/>
 		<field value="volume"
@@ -101,10 +115,12 @@ name="GCwines">
 				label="Volume"/>
 		<field value="alcohol"
 				type="number"
+				init=""
 				group="Main"
 				label="Alcohol"/>
 		<field value="medal"
 				type="short text"
+				init=""
 				group="Main"
 				label="Distinction"/>
 
@@ -115,6 +131,7 @@ name="GCwines">
 				label="Location"/>
 		<field value="shelfindex"
 				type="short text"
+				init=""
 				displayed="Position"
 				group="Details"
 				label="ShelfIndex"/>
@@ -125,24 +142,29 @@ name="GCwines">
 				label="Quantity"/>
 		<field value="purchasedate"
 				type="date"
+				init="current"
 				group="Details"
 				label="PurchaseDate"/>
 		<field value="purchaseprice"
 				type="number"
+				init=""
 				group="Details"
 				label="PurchasePrice"/>
 		<field value="gift"
 				type="short text"
+				init=""
 				group="Details"
 				label="Gift"/>
 		<field value="bottlelabel"
 				group="Details"
 				label="BottleLabel"
 				type="image"
+		                init=""
 				default="view"/>
 		<field value="website"
 				group="Details"
 				label="Website"
+				init=""
 				type="url" />
 		<field value="tasted"
 				type="yesno"
@@ -159,14 +181,17 @@ name="GCwines">
 				displayas="graphical"/>
 		<field value="comments"
 				type="long text"
+				init=""
 				group="Tasting"
 				label="Comments"/>
 		<field value="serving"
 				type="long text"
+				init=""
 				group="Tasting"
 				label="Serving"/>
 		<field value="tasting"
 				type="long text"
+				init=""
 				group="Tasting"
 				label="TastingField"/>
 	</fields>
