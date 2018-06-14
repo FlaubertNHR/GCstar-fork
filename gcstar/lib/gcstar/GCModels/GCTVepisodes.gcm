@@ -12,7 +12,7 @@ name="GCTVepisodes">
 			<listImageWidth>173</listImageWidth>
 			<listImageHeight>110</listImageHeight>
 			<groupby>series</groupby>
-			<sortby>season</sortby>
+			<!-- unused <sortby>season</sortby> -->
 		</defaults>
 
 		<fields>
@@ -126,7 +126,7 @@ name="GCTVepisodes">
 				init="0"
 				notnull="true"
 				group="details"
-				imported="main"/>
+				imported="true"/>
 		<field value="firstaired"
 				type="short text"
 				label="FirstAired"

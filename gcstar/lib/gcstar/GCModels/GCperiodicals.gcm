@@ -42,11 +42,11 @@ name="GCperiodicals">
     <field label="Articles" history="false" group="main" init="" label1="Article" label2="Page" label3="Résumé" type="triple list" value="gcsfield7" />
     <field label="" group="" imported="false" init="" type="number" value="gcsautoid" />
   </fields>
-  <filters>
-  </filters>
   <groups>
     <group id="main" label="General" />
   </groups>
+  <filters>
+  </filters>
   <panels>
     <panel editable="true" label="PanelForm" name="form">
       <item type="line">

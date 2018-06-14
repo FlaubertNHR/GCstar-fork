@@ -30,6 +30,13 @@ name="GCcoins">
                 <field>metal</field>
             </results>
         </fields>
+        <overlay>
+                <image>subtle.png</image>
+                <paddingLeft>12</paddingLeft>
+                <paddingRight>11</paddingRight>
+                <paddingTop>12</paddingTop>
+                <paddingBottom>0</paddingBottom>
+        </overlay>
         <values id="favouriteYesno">
             <value displayed="">0</value>
             <value displayed="PanelFavourite">1</value>
@@ -445,9 +452,6 @@ name="GCcoins">
     <filters>
         <group label="Main">
             <filter field="type" comparison="contain" quick="true" />
-        </group>
-        <group label="Description">
-
         </group>
         <group label="Other">
             <filter field="catalogue1" comparison="contain" quick="true" />

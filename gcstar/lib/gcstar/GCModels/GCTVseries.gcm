@@ -9,7 +9,7 @@ name="GCTVseries">
 
 		<defaults>
 			<image>no.png</image>
-			<sortby>name</sortby>
+			<!-- unused <sortby>name</sortby> -->
 		</defaults>
 
 		<fields>
@@ -129,7 +129,7 @@ name="GCTVseries">
 				init="0"
 				notnull="true"
 				group="details"
-				imported="main"/>
+				imported="true"/>
 		<field value="firstaired"
 				type="short text"
 				label="FirstAired"
