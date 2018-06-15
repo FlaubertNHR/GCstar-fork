@@ -125,7 +125,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
             'MenuDuplicate' => '_Dupliquer {lowercaseD1}', # Accepts model codes
             'MenuDuplicatePlural' => '_Dupliquer {lowercaseDX}', # Accepts model codes
             'MenuEditSelectAllItems' => 'Selectionner tous {lowercaseDX}', # Accepts model codes
-            'MenuEditDeleteCurrent' => 'Su_pprimer {lowercaseD1} courant', # Accepts model codes
+            'MenuEditDeleteCurrent' => 'Su_pprimer {lowercaseD1} courant{GEN}', # Accepts model codes
             'MenuEditDeleteCurrentPlural' => 'Su_pprimer {lowercaseDX}', # Accepts model codes
             'MenuEditFields' => '_Changer les champs de la collection',
             'MenuEditLockItems' => 'Verroui_ller les informations',
@@ -211,7 +211,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'ErrorModelUserDir' => 'Les modèles créés par l\'utilisateur sont dans : ',
 
         'RandomTooltip' => 'Que vais-je regarder ce soir ?',
-        'RandomError'=> 'Vous n\'avez pas d{lowercaseDA1} pouvant être sélectionné', # Accepts model codes
+        'RandomError'=> 'Vous n\'avez pas d{lowercaseDA1} pouvant être sélectionné{GEN}', # Accepts model codes
         'RandomEnd'=> 'Il n\'y a plus d\'autre {lowercase1}', # Accepts model codes
         'RandomNextTip'=> 'Proposition suivante',
         'RandomOkTip'=> 'Accepter cet élément',
