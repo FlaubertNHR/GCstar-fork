@@ -47,7 +47,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
         if ($self->{parsingList})
         {
-             if ($tagname eq 'ul') 
+            if ($tagname eq 'ul')
             {
                 $self->{beginParsing} = 1 if ($attr->{id} eq "s-results-list-atf");
             }
@@ -63,14 +63,24 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             elsif ($tagname eq 'actors')
             {
                 $self->{isActors} = 1;
-            }            
-            if ($tagname eq 'a' && $attr->{class} =~ /access-detail-page/)
+            }
+            elsif ($tagname eq 'li')
+            {
+                $self->{beginParsing} = 2;
+            }
+            elsif ($tagname eq 'h5')
+            {
+                # Sponsored item
+                $self->{beginParsing} = 1;
+            }
+            elsif ($tagname eq 'a' && $attr->{class} =~ /access-detail-page/ && $self->{beginParsing} eq 2)
             {
             	my $urlId;	
             		$self->{itemIdx}++;
             		$self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
             		$self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};	
             		$self->{isTitle} = 0;	
+                        $self->{beginParsing} = 1;
            }
         }
         else
@@ -117,9 +127,13 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             {
             	$self->{insideName} = 1;
             }
-            elsif ($tagname eq "div" && $attr->{id} eq "dv-dp-title-content")
+            elsif ($tagname eq "h1" && $attr->{'data-automation-id'} eq "title")
             {
             	$self->{insideName} = 1;
+            }
+            elsif ($tagname eq "h1" && $attr->{id} eq "aiv-content-title")
+            {
+                $self->{insideName} = 1;
             }
             elsif ($tagname eq "span" && $attr->{class} eq "release-year")
             {
@@ -164,14 +178,8 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         return if ($self->{parsingEnded});
         if ($self->{parsingList})
         {
-            return if ! $self->{beginParsing};
-            if ($self->{isTitle})
-            {
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isTitle} = 0;
-                return;
-            }
-            elsif ($self->{isPublication})
+            return if $self->{beginParsing} ne 2;
+            if ($self->{isPublication})
             {
                 $origtext =~ m/([0-9]{4})/;
                 $self->{itemsList}[$self->{itemIdx}]->{date} = $1;
@@ -200,7 +208,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             	if ($origtext ne '')
             	{
                 	$self->{curInfo}->{title} = $origtext;
-           			$self->{insideName} = 0;
+                        $self->{insideName} = 0;
             	}
             }
             elsif ($self->{insideDate})
