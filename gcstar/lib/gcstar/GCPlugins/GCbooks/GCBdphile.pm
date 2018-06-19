@@ -256,19 +256,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     if ($self->{author} ne "")
                     {
-                        
-                        no warnings 'experimental::smartmatch';
-                        if (not $self->{author} ~~ @{$self->{curInfo}{authors}})
+                        if (! (grep $self->{author}, @{$self->{curInfo}{authors}}))
                         {
                             push @{$self->{curInfo}{authors}}, [$self->{author}];
                         }
-                        # alternative to remove the use of the experimental smartmatch operator
-                        #my $value = $self->{author};
-                        #if (! grep( /^$value$/, @{$self->{curInfo}{authors}} ) ) 
-                        #{
-                        #    print "Did not find it";
-                        #    push @{$self->{curInfo}{authors}}, [$self->{author}];
-                        #}
                         $self->{author} = "";
                     }
                     $self->{isFieldValue} = 0
