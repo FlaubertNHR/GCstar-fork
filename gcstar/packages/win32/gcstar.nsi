@@ -3,7 +3,7 @@
 
 ; Helper defines
 !define PRODUCT_NAME "GCstar"
-!define PRODUCT_VERSION "1.7.1"
+!define PRODUCT_VERSION "1.7.2"
 !define PRODUCT_PUBLISHER "Tian"
 !define PRODUCT_WEB_SITE "http://www.gcstar.org/"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\${PRODUCT_NAME}"
@@ -153,7 +153,7 @@ Section "!GCstar" SEC02
 
   FileOpen $1 "$INSTDIR\bin\gcstar.bat" a
   FileSeek $1 0 END
-  FileWrite $1 "set LANG=$(LANG_CODE)$\r$\n"
+  FileWrite $1 "$\r$\nset LANG=$(LANG_CODE)$\r$\n"
   FileWrite $1 "start gcstar.exe %1$\r$\n"
   FileClose $1
 
