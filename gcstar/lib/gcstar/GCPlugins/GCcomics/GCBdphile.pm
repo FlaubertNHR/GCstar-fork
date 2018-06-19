@@ -258,8 +258,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 {
                     if ($self->{author} ne "")
                     {
-                    	use experimental 'smartmatch';
-                        if (not $self->{author} ~~ @{$self->{curInfo}{authors}})
+                        if (! (grep $self->{author}, @{$self->{curInfo}{authors}}))
                         {
                             push @{$self->{curInfo}{authors}}, [$self->{author}];
                         }
