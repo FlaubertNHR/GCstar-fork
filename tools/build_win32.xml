@@ -1,10 +1,11 @@
 <project name="GCstar" default="generate" basedir=".">
 	<taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+	<property name="build.root" value="C:\My Program Files\GCstar" />
     <description>
     	GCstar build file
     </description>
 	
-	<property name="version" value="1.6.0"/>
+	<property name="version" value="1.7.2"/>
 	<property name="gcstar_description" value="GCstar - An application for managing your personal collections"/>
 	
     <property file="C:\.config\gcstar.build"/>
@@ -15,13 +16,13 @@
 	<property name="dist" location="${build.root}/dist"/>
 	<property name="win32" location="${dist}/win32"/>
     <property name="gtk_dest" location="${win32}/usr"/>
-    <property name="gtk_src" location="C:/Program Files/GTK2-Runtime"/>
+    <property name="gtk_src" location="C:/Program Files (x86)/GTK2-Runtime"/>
     <property name="rsync_dir" location="C:/Program Files/cwRsync/bin/"/>
     <property name="gna" location="${dist}/${build.gna_subdir}"/>
     <property name="cyggna" value="${build.cygroot}/dist/${build.gna_subdir}"/>
 	
     <property name="generator" value="${src}/packages/win32/createExe.bat"/>
-	<property name="makensis" value="C:/Program Files/NSIS/makensis.exe"/>
+	<property name="makensis" value="C:/Program Files (x86)/NSIS/makensis.exe"/>
     <property name="rsync" value="${rsync_dir}/rsync"/>
 	<property name="nsis_script" value="${win32}/gcstar.nsi"/>
 
