@@ -1,7 +1,3 @@
-#
-# More information here: http://wiki.gcstar.org/en/websites_plugins
-#
-
 package GCPlugins::GCcoins::GCNumista;
 
 ###################################################
@@ -30,8 +26,11 @@ package GCPlugins::GCcoins::GCNumista;
 use strict;
 use utf8;  # pour dire que le source est en utf8
 use GCPlugins::GCcoins::GCcoinsCommon;
-use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défaut en utf8
-# todo : comment récupérer les liens en https ? avec V1.7.1 ?
+# use open qw(:std :utf8); # pour dire que les entrées et sorties sont par défaut en utf8
+
+#
+# More information here: http://wiki.gcstar.org/en/websites_plugins
+#
 
 {
     package GCPlugins::GCcoins::GCPluginNumista;
