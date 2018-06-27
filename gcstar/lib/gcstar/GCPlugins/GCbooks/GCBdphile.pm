@@ -211,8 +211,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 }
                 elsif ($self->{isBackpic} && ($tagname eq 'a') && ($attr->{href} =~ m/image/))
                 {
-                    $self->{curInfo}->{backpic} = $attr->{href};
-                    print "\nDBG: backpic ".$self->{curInfo}->{backpic};
+                    $self->{curInfo}->{backpic} = "https://www.bdphile.info/static/".$attr->{href};
                     $self->{isBackpic} = 0 ;
                 }
             }
