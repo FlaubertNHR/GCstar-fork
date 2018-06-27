@@ -334,16 +334,16 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 if (($src1 =~ /https:/)) {
                     $src1 =~ s/https\:/http\:/;
                 }
-                $self->{curInfo}->{picture} = $src1;
+                $self->{curInfo}->{front} = $src1;
                 $self->{insidePicture} = 2;
             }
             elsif (($tagname eq "img") && ($self->{insidePicture} eq 1) && ($attr->{alt} =~ /avers/))
             {
-                if ($self->{curInfo}->{picture} eq "")
+                if ($self->{curInfo}->{front} eq "")
                 {
                     # petite image de l'avers si pas de grande
                     my $srcp1 = $attr->{src};
-                    $self->{curInfo}->{picture} = $srcp1;
+                    $self->{curInfo}->{front} = $srcp1;
                     $self->{insidePicture} = 2;
                 }
             }
