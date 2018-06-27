@@ -86,6 +86,11 @@
                 <include name="*.bat"/>
             </fileset>
         </copy>
+        <copy todir="${win32}/usr/lib">
+            <fileset dir="${src}/packages/win32/lib">
+                <include name="*.dll"/>
+            </fileset>
+        </copy>
         <copy todir="${gtk_dest}">
             <fileset dir="${gtk_src}">
                 <include name="lib/**"/>
