@@ -167,7 +167,7 @@ sub updateModelSpecificStrings
         {
             #$self->{lang}->{$string} =~ s/{(.*)}/$itemStrings->{$1}/ge;
             keys %{$itemStrings}; # reset the internal iterator so a prior each() doesn't affect the loop
-            while(my($k, $v) = each %{$itemStrings}) { $self->{lang}->{$string} =~ s/{$k}/$v/ge; }
+            while(my($k, $v) = each %{$itemStrings}) { $self->{lang}->{$string} =~ s/\{$k\}/$v/ge; }
         }
         else
         {
