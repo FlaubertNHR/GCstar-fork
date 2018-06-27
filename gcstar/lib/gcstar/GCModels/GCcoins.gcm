@@ -9,7 +9,7 @@ name="GCcoins">
             <groupby>country</groupby>
         </defaults>
         <fields>
-            <cover>picture</cover>
+            <cover>front</cover>
             <id>gcsautoid</id>
             <play/>
             <title>name</title>
@@ -110,7 +110,7 @@ name="GCcoins">
             label="Name" 
             type="formatted"
             imported="true" />
-        <field value="picture"
+        <field value="front"
             default="view" 
             group="Main" 
             init="" 
@@ -469,7 +469,7 @@ name="GCcoins">
             <item expand="true" type="notebook">
                 <item expand="true" title="Main" type="tab" value="main">
                     <item type="line">
-                        <item for="picture" height="150" type="value" width="180" />
+                        <item for="front" height="150" type="value" width="180" />
                         <item for="back" height="150" type="value" width="180" />
                         <item cols="2" rows="6" type="table">
                             <item row="0" col="0" for="country" type="label" />
