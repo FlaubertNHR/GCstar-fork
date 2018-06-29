@@ -2,7 +2,8 @@ image: inikolaev/jdk-ant
 
 test:
     script:
-        echo "Test Start"
-        ant
-        echo "Test End
+        - echo "Test Start"
+        - cd tools
+        - ant
+        - echo "Test End"
     
