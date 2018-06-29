@@ -3,7 +3,7 @@ image: inikolaev/jdk-ant
 test:
     script:
         - echo "Test Start"
-        - apt-get update && apt-get install -y
+        - apt-get install -y curl
         - mkdir dist
         - mkdir bin
         - cd bin
