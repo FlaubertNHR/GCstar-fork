@@ -3,6 +3,8 @@ image: inikolaev/jdk-ant
 test:
     script:
         - echo "Test Start"
+        - echo $PATH
+        - apk -U update
         - apk add --no-cache curl
         - mkdir dist
         - mkdir bin
