@@ -6,8 +6,8 @@ test:
         - mkdir dist
         - mkdir bin
         - cd bin
-        - wget https://github.com/megastep/makeself/releases/download/release-2.4.0/makeself-2.4.0.run
-        - ./makeself-2.4.0.run
+        - curl -L https://github.com/megastep/makeself/releases/download/release-2.4.0/makeself-2.4.0.run --output makeself-2.4.0.run
+        - sh ./makeself-2.4.0.run
         - cd ..
         - cd tools
         - ant
