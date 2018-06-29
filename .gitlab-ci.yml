@@ -3,7 +3,7 @@ image: inikolaev/jdk-ant
 test:
     script:
         - echo "Test Start"
-        - apt-get install -y curl
+        - apk add --no-cache curl
         - mkdir dist
         - mkdir bin
         - cd bin
