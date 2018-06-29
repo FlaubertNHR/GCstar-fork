@@ -1,0 +1,8 @@
+image: inikolaev/jdk-ant
+
+test:
+    script:
+        echo "Test Start"
+        ant
+        echo "Test End
+    
