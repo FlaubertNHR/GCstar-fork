@@ -3,6 +3,7 @@ image: inikolaev/jdk-ant
 test:
     script:
         - echo "Test Start"
+        - mkdir dist
         - cd tools
         - ant
         - echo "Test End"
