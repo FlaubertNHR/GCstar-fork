@@ -1,4 +1,4 @@
-image: anapsix/alpine-java:jdk7
+image: alpine
 
 test:
     script:
@@ -6,7 +6,6 @@ test:
         - echo $PATH
         - apk -U update
         - apk add --no-cache curl apache-ant
-        - apk add --no-cache apache-ant-contrib
         - mkdir dist
         - mkdir bin
         - cd bin
