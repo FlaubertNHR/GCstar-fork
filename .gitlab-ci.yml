@@ -1,4 +1,4 @@
-image: inikolaev/jdk-ant
+image: alpine
 
 test:
     script:
