@@ -3,9 +3,9 @@ image: alpine
 test:
     script:
         - echo "Test Start"
-        - echo $PATH
         - apk -U update
         - apk add --no-cache curl apache-ant
+        - echo $PATH
         - mkdir dist
         - mkdir bin
         - cd bin
