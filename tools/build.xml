@@ -8,6 +8,7 @@
 	<!-- configure with command line <property name="build.root" value="" /> -->
 	<property name="build.root" value=".." />
 	<property name="build.dist" location="${build.root}/dist"/>
+	<property name="build.bin" location="${build.root}/bin"/>
 
     <property file="${user.home}/.config/gcstar.build"/>
 
@@ -23,7 +24,7 @@
 	<property name="fedora" location="${build.dist}/fedora/${fc.releasever}"/>
 	<property name="extras" location="${build.dist}/extras/gcstar/FC-${fc.releasever}"/>
 	<property name="createrepo" value="/usr/bin/createrepo"/>
-	<property name="makeself" value="${user.home}/bin/makeself/makeself.sh"/>
+	<property name="makeself" value="${build.bin}/makeself.sh"/>
 	<property name="tmpdir" value="/tmp/gcstar_build"/>
 	<property name="makensis" value="/usr/bin/makensis"/>
 	<property name="nsis" value="${win32}/gcstar.nsi"/>
