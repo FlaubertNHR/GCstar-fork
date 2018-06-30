@@ -11,6 +11,7 @@ test:
         - cd bin
         - curl -L https://github.com/megastep/makeself/releases/download/release-2.4.0/makeself-2.4.0.run --output makeself-2.4.0.run
         - sh ./makeself-2.4.0.run
+        - mv makeself-2.4.0/makeself.sh .
         - cd ..
         - cd tools
         - ant
