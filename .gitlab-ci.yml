@@ -5,7 +5,8 @@ test:
         - echo "Test Start"
         - echo $PATH
         - apk -U update
-        - apk add --no-cache curl
+        - apk add --no-cache curl apache-ant
+        - apk add --no-cache apache-ant-contrib
         - mkdir dist
         - mkdir bin
         - cd bin
