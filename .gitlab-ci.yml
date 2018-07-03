@@ -9,7 +9,7 @@ prepareDebian:
     stage: prepare
     script:
         - echo "Prepare Start"
-        - apt install rpm perl libgtk2-perl
+        - apt install rpm perl-base libgtk2-perl
 
 test:
     stage: test
