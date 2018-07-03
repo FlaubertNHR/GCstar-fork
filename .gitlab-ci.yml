@@ -4,7 +4,7 @@ test:
     script:
         - echo "Test Start"
         - apk -U update
-        - apk add --no-cache curl openjdk8 apache-ant rpm
+        - apk add --no-cache curl openjdk8 apache-ant rpm perl
         - echo $PATH
         - mkdir dist
         - mkdir RPM
