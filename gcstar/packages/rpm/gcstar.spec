@@ -23,8 +23,9 @@ GCstar - Application permettant de gérer des collections.
 
 %install
 #%__cp -a . "${RPM_BUILD_ROOT-/}"
-./install --prefix=${RPM_BUILD_ROOT}/usr/ >/dev/null
-
+ls -l ./install
+#./install --prefix=${RPM_BUILD_ROOT}/usr/ >/dev/null
+./install --prefix=${RPM_BUILD_ROOT}/usr/ 
 
 %clean
 [ "$RPM_BUILD_ROOT" != "/" ] && rm -rf "$RPM_BUILD_ROOT"
