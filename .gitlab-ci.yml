@@ -13,6 +13,7 @@ prepareDebian:
 
 test:
     stage: test
+    script:
         - echo "Test Start"
         - echo $PATH
         - mkdir dist
