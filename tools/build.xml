@@ -8,7 +8,8 @@
 	<!-- configure with command line <property name="build.root" value="" /> -->
 	<property name="build.root" value=".." />
 	<property name="build.dist" location="${build.root}/dist"/>
-	<property name="build.bin" location="${build.root}/bin"/>
+	<property name="build.bin"  location="${build.root}/bin"/>
+	<property name="build.rpm"  location="${build.root}/RPM"/>
 
     <property file="${user.home}/.config/gcstar.build"/>
 
