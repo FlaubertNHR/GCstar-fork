@@ -16,5 +16,6 @@ test:
         - cd ..
         - cd tools
         - ant
+        - ls -l ../RPM/BUILD/gcstar
         - echo "Test End"
     
