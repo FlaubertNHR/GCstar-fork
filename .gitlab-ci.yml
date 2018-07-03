@@ -1,6 +1,6 @@
-image: alpine
+image: avastsoftware/alpine-perl-extended
+#image: alpine
 #image: inikolaev/jdk-ant
-
 
 stages: 
     - prepare
