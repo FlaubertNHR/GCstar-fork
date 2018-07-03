@@ -19,6 +19,7 @@ test:
         - ls -l ../RPM/BUILD/gcstar
         - echo "Test End"
     after_script:
-        - ls -l ../RPM/BUILD/gcstar
+        - ls -l 
+        - ls -l RPM/BUILD/gcstar
         
     
