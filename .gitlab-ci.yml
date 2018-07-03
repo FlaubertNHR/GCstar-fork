@@ -1,5 +1,6 @@
-image: inikolaev/jdk-ant
-# image: alpine
+image: alpine
+#image: inikolaev/jdk-ant
+
 
 stages: 
     - prepare
