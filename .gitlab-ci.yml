@@ -18,4 +18,7 @@ test:
         - ant
         - ls -l ../RPM/BUILD/gcstar
         - echo "Test End"
+    after_script:
+        - ls -l ../RPM/BUILD/gcstar
+        
     
