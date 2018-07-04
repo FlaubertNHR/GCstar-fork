@@ -3,7 +3,6 @@ image: alpine
 #image: inikolaev/jdk-ant
 
 stages: 
-    - prepare
     - test
     
 .prepareDebian:
@@ -12,7 +11,7 @@ stages:
         - echo "Prepare Start"
         - apt install rpm perl-base libgtk2-perl
 
-prepareAlpine:
+.prepareAlpine:
     stage: prepare
     script:
         - echo "Test Start"
@@ -21,13 +20,20 @@ prepareAlpine:
         - cat /etc/apk/repositories
         - apk add --no-cache curl openjdk8 apache-ant rpm make pkgconfig g++
         - apk add --no-cache perl perl-dev 
-        - apk add cairo cairo-dev pango pango-dev gtk+2.0 gtk+2.0-dev
+        - apk add cairo cairo-dev pango pango-dev gtk+2.0
         - cpan install Gtk2
         
 test:
     stage: test
     script:
         - echo "Test Start"
+        - apk -U update
+        - echo "http://dl-cdn.alpinelinux.org/alpine/v3.7/testing" >> /etc/apk/repositories
+        - cat /etc/apk/repositories
+        - apk add --no-cache curl openjdk8 apache-ant rpm make pkgconfig g++
+        - apk add --no-cache perl perl-dev 
+        - apk add cairo cairo-dev pango pango-dev gtk+2.0
+        - cpan install Gtk2
         - echo $PATH
         - mkdir dist
         - mkdir RPM
