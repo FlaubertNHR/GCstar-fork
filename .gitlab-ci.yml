@@ -20,7 +20,7 @@ prepareAlpine:
         - echo "http://dl-cdn.alpinelinux.org/alpine/v3.7/testing" >> /etc/apk/repositories
         - cat /etc/apk/repositories
         - apk add --no-cache curl openjdk8 apache-ant rpm make pkgconfig g++
-        - apk add --no-cache perl perl-dev cairo cairo-dev pango
+        - apk add --no-cache perl perl-dev cairo cairo-dev pango pango-dev
         - cpan install Gtk2
         
 test:
