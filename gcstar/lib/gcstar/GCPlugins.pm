@@ -46,8 +46,9 @@ sub loadPlugins
         (my $class = $plugin) =~ s/^GC/GCPlugin/;
         my $obj;
         eval "use GCPlugins::".$model."::$plugin; \$obj = new GCPlugins::".$model."::$class;";
-        die "Fatal error with plugin $plugin : $@" if $@;
-        $pluginsMap{$model}->{$obj->getName} = $obj;
+        # die "Fatal error with plugin $plugin : $@" if $@;
+        print "\nDBG Plugins : error with plugin $plugin : $@" if $@;
+        $pluginsMap{$model}->{$obj->getName} = $obj if ! $@;
     }
     my @names = sort keys %{$pluginsMap{$model}};
     $pluginsNameArrays{$model} = \@names;
