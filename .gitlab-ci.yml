@@ -25,6 +25,7 @@ stages:
         
 test:
     stage: test
+    when : manual
     script:
         - echo "Test Start"
         - apk -U update
