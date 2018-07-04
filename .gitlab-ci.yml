@@ -20,7 +20,7 @@ stages:
         - cat /etc/apk/repositories
         - apk add --no-cache curl openjdk8 apache-ant rpm make pkgconfig g++
         - apk add --no-cache perl perl-dev 
-        - apk add cairo cairo-dev pango pango-dev gtk+2.0
+        - apk add cairo cairo-dev pango pango-dev gtk+2.0 gtk+2.0-dev
         - cpan install Gtk2
         
 test:
@@ -32,7 +32,7 @@ test:
         - cat /etc/apk/repositories
         - apk add --no-cache curl openjdk8 apache-ant rpm make pkgconfig g++
         - apk add --no-cache perl perl-dev 
-        - apk add cairo cairo-dev pango pango-dev gtk+2.0
+        - apk add cairo cairo-dev pango pango-dev gtk+2.0 gtk+2.0-dev
         - cpan install Gtk2
         - echo $PATH
         - mkdir dist
