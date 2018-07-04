@@ -19,7 +19,7 @@ stages:
         - echo "http://dl-cdn.alpinelinux.org/alpine/v3.7/testing" >> /etc/apk/repositories
         - cat /etc/apk/repositories
         - apk add --no-cache curl openjdk8 apache-ant rpm make pkgconfig g++
-        - apk add --no-cache perl perl-dev perl-lwp-protocol-https
+        - apk add --no-cache perl perl-dev perl-lwp-protocol-https perl-xml-simple
         - apk add cairo cairo-dev pango pango-dev gtk+2.0 gtk+2.0-dev
         - cpan install Gtk2
         
@@ -31,7 +31,7 @@ test:
         - echo "http://dl-cdn.alpinelinux.org/alpine/v3.7/testing" >> /etc/apk/repositories
         - cat /etc/apk/repositories
         - apk add --no-cache curl openjdk8 apache-ant rpm make pkgconfig g++
-        - apk add --no-cache perl perl-dev perl-lwp-protocol-https
+        - apk add --no-cache perl perl-dev perl-lwp-protocol-https perl-xml-simple
         - apk add cairo cairo-dev pango pango-dev gtk+2.0 gtk+2.0-dev
         - cpan install Gtk2
         - echo $PATH
