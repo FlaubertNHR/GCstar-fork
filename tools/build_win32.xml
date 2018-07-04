@@ -8,7 +8,7 @@
     <property name="version" value="1.7.2"/>
     <property name="gcstar_description" value="GCstar - An application for managing your personal collections"/>
   
-    <property file="${user.home}/.config\gcstar.build"/>
+    <property file="${user.home}\.config\gcstar.build"/>
 
     <property name="build.root" value=".." />
 
@@ -29,6 +29,8 @@
     <property name="nsis_script" value="${win32}/gcstar.nsi"/>
 	
     <target name="clean">
+        <mkdir dir="${dist}" />
+        <mkdir dir="${dist}/win32" />
         <delete dir="${win32}/bin"/>
         <delete dir="${win32}/lib"/>
         <delete dir="${win32}/share"/>
@@ -64,7 +66,7 @@
         </exec>
     </target>
         
-    <target name="prepare_files" depends="clean">        
+    <target name="prepare_files" depends="clean">
         <copy todir="${win32}">
             <fileset dir="${src}">
                 <include name="LICENSE"/>
