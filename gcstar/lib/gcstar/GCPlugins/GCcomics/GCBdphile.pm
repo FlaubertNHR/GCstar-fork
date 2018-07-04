@@ -207,14 +207,12 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 elsif ($self->{isCover} && ($tagname eq 'a'))
                 {
                     $self->{curInfo}->{cover} = "http".substr($attr->{href},5) ;
-                    print "\nDEBUG: cover ".$self->{curInfo}->{cover} ;
                     $self->{isCover} = 0 ;
                     $self->{isBackpic} = 1 ;
                 }
-                elsif ($self->{isBackpic} && ($tagname eq 'a'))
+                elsif ($self->{isBackpic} && ($tagname eq 'a') && ($attr->{href} =~ m/image/))
                 {
-                    $self->{curInfo}->{backpic} = "http://www.bdphile.info/static/".$attr->{href} ;
-                    #~ print "\nDEBUG: backpic ".$self->{curInfo}->{backpic};
+                    $self->{curInfo}->{backpic} = "https://www.bdphile.info/static/".$attr->{href} ;
                     $self->{isBackpic} = 0 ;
                 }
             }
@@ -258,7 +256,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 {
                     if ($self->{author} ne "")
                     {
-                        if (! (grep $self->{author}, @{$self->{curInfo}{authors}}))
+                        if (! (grep /$self->{author}/, @{$self->{curInfo}{authors}}))
                         {
                             push @{$self->{curInfo}{authors}}, [$self->{author}];
                         }
@@ -324,6 +322,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     else
                     {
                         $self->{curInfo}->{title} = $self->{curInfo}->{serie}.", ".$origtext; # met en prefix la série
+                        $self->{curInfo}->{volume} = $1 if ($origtext =~ /Tome *([\d]*)/i);
                     }
                 }
                 elsif ($self->{isFieldName})
@@ -347,6 +346,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     elsif ($self->{fieldName} eq "Format")
                     {
                         $self->{curInfo}->{format} .= $origtext;
+                        $self->{curInfo}->{pages} = $1 if ($origtext =~ /([\d]*) *Pages/i);
                     }
                     elsif ($self->{fieldName} eq "EAN")
                     {
