@@ -47,9 +47,14 @@ test:
         - ant
         - ls -l ../RPM/BUILD/gcstar
         - echo "Test End"
+    artifacts:
+        paths:
+        - dist
+        - RPM
+        - bin
     after_script:
         - ls -l 
-        - ls -l RPM/BUILD/gcstar
+        - ls -l dist
     
 
     
