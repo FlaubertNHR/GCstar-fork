@@ -255,10 +255,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     if ($self->{author} ne "")
                     {
-                        if (! (grep $self->{author}, @{$self->{curInfo}{authors}}))
+                        if (! (grep /$self->{author}/, @{$self->{curInfo}{authors}}))
                         {
                             push @{$self->{curInfo}{authors}}, [$self->{author}];
                         }
+
                         $self->{author} = "";
                     }
                     $self->{isFieldValue} = 0
@@ -320,6 +321,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     else
                     {
                         $self->{curInfo}->{title} = $self->{curInfo}->{serie}.", ".$origtext; # met en prefix la série
+                        $self->{curInfo}->{volume} = $1 if ($origtext =~ /Tome *([\d]*)/i);
                     }
                 }
                 elsif ($self->{isFieldName})
@@ -331,6 +333,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     if (($self->{fieldName} eq "Scénario") || ($self->{fieldName} eq "Dessin") || ($self->{fieldName} eq "Couleurs") || ($self->{fieldName} eq "Lettrage"))
                     {
                         $self->{author} .= $origtext;
+                        if ($self->{fieldName} eq "Dessin")
+                        {
+                           $origtext = ", ".$origtext if ($self->{curInfo}->{artist});
+                           $self->{curInfo}->{artist} .= $origtext; 
+                        }                       
                     }
                     elsif ($self->{fieldName} =~  /diteur/)
                     {
@@ -343,10 +350,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     elsif ($self->{fieldName} eq "Format")
                     {
                         $self->{curInfo}->{format} .= $origtext;
+                        $self->{curInfo}->{pages} = $1 if ($origtext =~ /([\d]*) *Pages/i);
                     }
                     elsif ($self->{fieldName} eq "EAN")
                     {
-                        $self->{curInfo}->{isbn} .= $origtext;
+                        $origtext =~ s/\-//g;
+                        $self->{curInfo}->{isbn} = $origtext;
                     }
                 }
                 elsif (($self->{isDescription}) && ($origtext ne "Synopsis"))
