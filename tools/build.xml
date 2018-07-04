@@ -1,28 +1,31 @@
 <project name="GCstar" default="generate" basedir=".">
-	<description>
-            GCstar build file
-	</description>
+        <description>
+              GCstar build file
+        </description>
         
         <property name="version" value="1.7.2"/>
         <property name="gcstar_description" value="GCstar - An application for managing your personal collections"/>
 
-	<!-- configure with command line <property name="build.root" value="" /> -->
+        <property name="build.root" value=".." />
+        <property name="build.dist" location="${build.root}/dist"/>
+        <property name="build.bin"  location="${build.root}/bin"/>
+        <property name="build.rpm"  location="${build.root}/RPM"/>
 
-	<property name="build.dist" location="${build.root}/dist"/>
         <property file="${user.home}/.config/gcstar.build"/>
+
         <property name="src" location="${build.root}/gcstar"/>
         <property name="mailer" value="${build.root}/tools/generateMail.pl"/>
-        <property name="versionfile" location="${src}/bin/gcstar"/>
+          <property name="versionfile" location="${src}/bin/gcstar"/>
         <property name="header.inc"  location="${build.site}/header.inc.php"/>
-        <property name="rpmtmp"  location="${build.root}/rpm_tmp"/>
-        <property name="rpminst" value="/usr"/>
-        <property name="rpmsources" location="${build.rpm}/SOURCES"/>
+          <property name="rpmtmp"  location="${build.root}/rpm_tmp"/>
+          <property name="rpminst" value="/usr"/>
+          <property name="rpmsources" location="${build.rpm}/SOURCES"/>
         <property name="rpmurl" value="http://download.gna.org/gcstar/Rpm/"/>
         <property name="win32" location="${build.dist}/win32"/>
         <property name="fedora" location="${build.dist}/fedora/${fc.releasever}"/>
         <property name="extras" location="${build.dist}/extras/gcstar/FC-${fc.releasever}"/>
         <property name="createrepo" value="/usr/bin/createrepo"/>
-        <property name="makeself" value="${user.home}/bin/makeself/makeself.sh"/>
+        <property name="makeself" value="${build.bin}/makeself.sh"/>
         <property name="tmpdir" value="/tmp/gcstar_build"/>
         <property name="makensis" value="/usr/bin/makensis"/>
         <property name="nsis" value="${win32}/gcstar.nsi"/>
@@ -50,13 +53,13 @@
                 <!--<replaceregexp file="${header.inc}" match="(\$version = ')[0-9]+\.[0-9a-z]+" replace="\1${version}'" flags="gi" encoding="ISO-8859-1"/>-->
         </target>
         
-        <target name="targz" depends="version">
-                <tar tarfile="${build.dist}/gcstar-${version}.tar.gz" compression="gzip">
-                        <tarfileset dir="${src}" includes="**" excludes="install" prefix="gcstar"/>
-                        <tarfileset dir="${src}" includes="install" prefix="gcstar" mode="755"/>
+          <target name="targz" depends="version">
+                  <tar tarfile="${build.dist}/gcstar-${version}.tar.gz" compression="gzip">
+                          <tarfileset dir="${src}" includes="**" excludes="install" prefix="gcstar"/>
+                          <tarfileset dir="${src}" includes="install" prefix="gcstar" mode="755"/>
                 </tar>
-                <copy file="${build.dist}/gcstar-${version}.tar.gz" tofile="${build.dist}/gcstar.tar.gz"/>
-        </target>
+                  <copy file="${build.dist}/gcstar-${version}.tar.gz" tofile="${build.dist}/gcstar.tar.gz"/>
+          </target>
 
         <target name="makeself" depends="targz">
                 <untar
@@ -65,14 +68,16 @@
                         compression="gzip"/>
                 <chmod file="${tmpdir}/gcstar/install" perm="+x"/>
                 <exec executable="${makeself}">
-                        <arg value="${tmpdir}/gcstar"/>
+                    <arg value="${tmpdir}/gcstar"/>
                         <arg value="${build.dist}/gcstar-${version}.run"/>
                         <arg value="${gcstar_description}"/>
                         <arg value="./install"/>
                 </exec>
-        </target>
+
+          </target>
 
         <target name="rpm" depends="version">
+                <mkdir dir="${build.rpm}" />
                 <copy todir="${build.rpm}/SPECS" file="${src}/packages/rpm/gcstar.spec"/>
                 <delete dir="/var/tmp/gcstar-root/" />
                 <delete dir="${rpmtmp}${rpminst}"/>
@@ -147,7 +152,7 @@
                             <include name="bin/*"/>
                             <include name="share/gcstar/**"/>
                     </fileset>
-                </copy>
+                  </copy>
                 <copy file="${src}/packages/win32/gcstar.nsi" todir="${win32}"/>
                 <copy todir="${win32}">
                         <fileset dir="${src}/packages/win32">
