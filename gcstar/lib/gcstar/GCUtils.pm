@@ -623,7 +623,11 @@ sub DateTimeFormatStrToTime
     my $str = $date;
     
     # if optional parameter $lang is set, use it for the input format    
-    $lang = $lang // $ENV{LANG};  
+    $lang = $lang // $ENV{LANG};
+    $lang =~ s/^DE$/de-DE/; # prevent conversion to nds-DE
+    $date =~ s/[\.\,]//;
+    $date =~ s/Sept /Sep /; # bad Amazon dates
+    
     eval {
         my $dt = new DateTime::Format::Strptime(
                                 pattern     => $format,

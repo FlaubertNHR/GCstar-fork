@@ -30,6 +30,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     package GCPlugins::GCgames::GCPluginJeuxVideoCom;
 
     use base 'GCPlugins::GCgames::GCgamesPluginsBase';
+
     use GCUtils;
 
     sub decryptUrl
@@ -375,7 +376,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{curInfo}->{$self->{is}} = int($self->{curInfo}->{$self->{is}} / 2) if $self->{is} eq 'ratingpress';
                 if ($self->{is} eq 'released')
                 {
-                    $self->{curInfo}->{released} = GCUtils::DateTimeFormatStrToTime($self->{curInfo}->{released},"%e %B %Y", $self->getLang()); 
+                    $self->{curInfo}->{released} = GCUtils::strToTime($self->{curInfo}->{released},"%e %B %Y", $self->getLang()); 
                 }
                 $self->{curInfo}->{$self->{is}} = $self->getPlatformName($self->{curInfo}->{$self->{is}}) if $self->{is} eq 'platform';
                 $self->{is} = '';

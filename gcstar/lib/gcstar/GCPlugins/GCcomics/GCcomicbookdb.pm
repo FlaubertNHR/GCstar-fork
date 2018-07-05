@@ -31,11 +31,13 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
     package GCPlugins::GCcomics::GCPlugincomicbookdb;
 
+    use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
+
     use LWP::Simple qw($ua);
     use HTTP::Cookies;
 
-    use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
-
+    use GCUtils;
+    
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
