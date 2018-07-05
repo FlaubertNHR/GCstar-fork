@@ -75,11 +75,12 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
                $html2 =~ s|</em>||gi;
                $html2 =~ s|\n\s*\n[\s\n]*|\n\n|g;
 
-               $html = substr($html, 0, $found) . $html2."<\/tpfdescription>" ;
+               $html = substr($html, 0, $found) . $html2."<\/tpfdescription>".substr($html,$foundEnd) ;
             }
 
             $html =~ s/Release Date&nbsp;:</<tpfdateparution></gi;
-            $html =~ s/Release Date:</<tpfdateparution></gi;
+            $html =~ s/Release date[^<]*</<tpfdateparution></gi;
+            print $html;
             $html =~ s/<b>Platform:<\/b> &nbsp;</<tpfplateforme><\/tpfplateforme></gi;
             $html =~ s/<b>Platform:<\/b>/<tpfplateforme><\/tpfplateforme>/gi;
             $html =~ s/registerImage\("original_image",/<\/script><tpfcouverture src=/gi;

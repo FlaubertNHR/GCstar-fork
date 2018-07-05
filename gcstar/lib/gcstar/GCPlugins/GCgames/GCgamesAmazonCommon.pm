@@ -32,6 +32,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
     package GCPlugins::GCgames::GCgamesAmazonPluginsBase;
 
     use base ('GCPlugins::GCgames::GCgamesPluginsBase', 'GCPlugins::GCstar::GCPluginAmazonCommon');
+    
     use GCUtils;
 
     sub start
@@ -233,13 +234,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
                $self->{curInfo}->{name} = $origtext; 
                $self->{isName} = 0;
             }
-            elsif ($self->{isDate})
+            elsif ($self->{isDate} && $origtext =~ m/\d/)
             {
-                $origtext =~ s/\.//g;
-                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%e %B %Y", $self->getLang());  # FR DE
-                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%Y/%m/%d", $self->getLang());  # JA
-                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%e %b %Y", $self->getLang());  # UK
-                $origtext = GCUtils::DateTimeFormatStrToTime($origtext,"%b %e %Y", $self->getLang());  # CA
+                $origtext = GCUtils::strToTime($origtext,"%e %B %Y", $self->getLang());  # FR DE
+                $origtext = GCUtils::strToTime($origtext,"%Y/%m/%d", $self->getLang());  # JA
+                $origtext = GCUtils::strToTime($origtext,"%e %b %Y", $self->getLang());  # UK
+                $origtext = GCUtils::strToTime($origtext,"%b %e %Y", $self->getLang());  # CA
                                                 
                 $self->{curInfo}->{released} = $origtext;
                 $self->{isDate} = 0;

@@ -41,6 +41,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     package GCPlugins::GCfilms::GCPluginAllmovie;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
+    
+    use GCUtils;
 
     sub start
     {
@@ -287,18 +289,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $origtext =~ s/\(.*//g;
                 $origtext =~ s/\s+$//g;
-                $self->{curInfo}->{date} = $origtext;
-		# use GCUtils::strToTime($origtext, "%b %d, %Y", "EN"); if implemented
-		eval {
-		    my $dt1 = new DateTime::Format::Strptime(
-			pattern     => "%b %d, %Y",
-			locale      => "EN");
-		    my $dt2 = $dt1->parse_datetime($origtext);
-		    my $dt3 = new DateTime::Format::Strptime(
-			pattern     => "%d/%m/%Y",
-			locale      => "EN");
-		    $self->{curInfo}->{date} = $dt3->format_datetime($dt2);
-		};
+                $self->{curInfo}->{date} = GCUtils::strToTime($origtext, "%b %d %Y", "EN");
 		$self->{insideYearRuntime} = 0;
 	    }
             elsif ($self->{insideActors} eq 2)

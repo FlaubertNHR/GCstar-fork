@@ -28,8 +28,10 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 
 {
     package GCPlugins::GCfilms::GCPluginAmazonUK;
-
+    
     use base qw(GCPlugins::GCfilms::GCfilmsAmazonPluginsBase);
+
+    use GCUtils;
 
     sub start
     {
@@ -334,19 +336,10 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
 	    $date = "01/10/".$dateItems[1] if ($dateItems[0] eq '4');
 	    return $date;
 	}
-        # replacement par DateTimeFormatStrToTime si merge GCUtils.pm accepté 
-    
-	# date à convertir au format jour/mois/année
-	my @dateItems = split(/\s/, $date);
-	my @listeMois = ("janvier","février","mars","avril","mai","juin",
-			 "juillet","août","septembre","octobre","novembre","décembre");
-	my $mois = 0;
-	while ($mois < (scalar @listeMois) && $dateItems[1] ne $listeMois[$mois])
-	{
-	    $mois++;
-	}
-	$mois++;
-	return $dateItems[0]."/".sprintf("%02d",$mois)."/".$dateItems[2];
+        $date = GCUtils::strToTime($date,"%e %B %Y",$self->getLang());
+        $date = GCUtils::strToTime($date,"%e %b %Y",$self->getLang());
+        $date = GCUtils::strToTime($date,"%b %e %Y",$self->getLang());
+        return  GCUtils::strToTime($date,"%B %Y",$self->getLang());
     }
 
 }

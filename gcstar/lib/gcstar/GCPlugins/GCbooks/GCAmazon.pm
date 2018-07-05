@@ -243,7 +243,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		}
 		return;
 	    }	
-
         }
         else
         {
@@ -292,31 +291,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
 		if ($self->{isPublication} == 1)
 		{
-		    eval {
-			my $myPattern = "%d %B %Y";
-			$myDate =~ s/[\.\,]//;
-			my $myLang = $self->getLang();
-			$myLang =~ s/^DE$/de-DE/; # prevent conversion to nds-DE
-			if ($myLang =~ m/EN/)
-			{
-			    $myPattern = "%b %d %Y";
-			    # UK is different from CA
-			    $myDate =~ s/(\d+) (\w+) /$2 $1 / if $myDate =~ m/^\d/;
-			    # fix some CA dates
-			    $myDate =~ s/Sept /Sep /;
-			}
-			my $dt1 = new DateTime::Format::Strptime(
-			    pattern     => $myPattern,
-			    locale      => $myLang,
-			    on_error    => 'undef');
-			my $dt2 = $dt1->parse_datetime($myDate);
-                        my $dt3 = new DateTime::Format::Strptime(
-                            pattern     => "%d/%m/%Y",
-                            locale      => "EN",
-                            on_error    => 'croak');
-			$self->{curInfo}->{publication} = $dt3->format_datetime($dt2);
-		    };
-		    $self->{curInfo}->{publication} = $myDate if (! $self->{curInfo}->{publication});
+                    $myDate = GCUtils::strToTime($myDate,"%d %B %Y",$self->getLang());
+                    $myDate = GCUtils::strToTime($myDate,"%B %d %Y",$self->getLang());
+		    $self->{curInfo}->{publication} = GCUtils::strToTime($myDate,"%d %b %Y",$self->getLang());
 		};
                 return ;
 	    }

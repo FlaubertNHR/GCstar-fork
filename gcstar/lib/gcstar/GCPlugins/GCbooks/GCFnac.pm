@@ -32,7 +32,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
     package GCPlugins::GCbooks::GCPluginFnac;
 
     use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
+    
     use URI::Escape;
+
+    use GCUtils;
 
     sub start
     {
@@ -374,25 +377,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub decodeDate
     {
-        # replacement par DateTimeFormatStrToTime si merge GCUtils.pm accepté 
-    
         my ($self, $date) = @_;
 
         # date déjà dans le bon format
         return $date if ($date =~ m|/.*/|);
 
-        # date à convertir au format jour/mois/année
-        my @dateItems = split(/\s/, $date);
-        my @listeMois = ("janvier","février","mars","avril","mai","juin",
-                         "juillet","août","septembre","octobre","novembre","décembre");
-        my $mois = 0;
-        
-        while ($mois < (scalar @listeMois) && $dateItems[(scalar @dateItems)-2] ne $listeMois[$mois])
-        {
-            $mois++;
-        }
-        $mois++;
-        return "01/".sprintf("%02d",$mois)."/".$dateItems[1];
+        $date = GCUtils::strToTime($date,"%e %B %Y","FR");
+        return GCUtils::strToTime($date,"%B %Y","FR");
     }
 }
 
