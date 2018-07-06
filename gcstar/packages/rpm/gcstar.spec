@@ -34,7 +34,7 @@ GCstar - Application permettant de gérer des collections.
 /usr/lib/gcstar/
 /usr/share/gcstar/
 /usr/man/man1/gcstar.1.gz
-%attr(0755,root,root) /usr/bin/gcstar
+# %attr(0755,root,root) /usr/bin/gcstar
 
 %changelog
 * Tue Feb 08 2005 Tian <tian@c-sait.net>
