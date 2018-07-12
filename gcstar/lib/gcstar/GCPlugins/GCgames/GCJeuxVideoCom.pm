@@ -200,7 +200,6 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 if ( (($self->{is} eq 'boxpic') || ($self->{is} eq 'backpic')) && (exists $attr->{'data-selector'}) )
                 {
-                    print "STORE ",$attr->{'data-selector'},"\n";
                     $self->{curInfo}->{$self->{is}} = $attr->{'data-selector'};
                     $self->{is} = '';
                 }
@@ -224,7 +223,6 @@ use GCPlugins::GCgames::GCgamesCommon;
                 elsif ($attr->{class} eq 'recto-jaquette actif')
                 {
                     $self->{is} = 'boxpic';
-                    print "BOXPIC\n";
                 }
                 elsif ($attr->{class} eq 'verso-jaquette actif')
                 {
@@ -360,12 +358,11 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             $origtext =~ s/^\s*//;
             $origtext =~ s/[\s\n]*$//;
-            if ($self->{is} && $origtext)
+            if ($self->{is} && $origtext && $origtext ne '|')
             {
                 if ($self->{is} eq 'genre')
                 {
                      $self->{curInfo}->{$self->{is}} .= "$origtext," if (! ($origtext =~ m/\|/) );
-                     print $self->{curInfo}->{$self->{is}};
                      return;
                 }
                 else
@@ -379,7 +376,9 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{curInfo}->{released} = GCUtils::strToTime($self->{curInfo}->{released},"%e %B %Y", $self->getLang()); 
                 }
                 $self->{curInfo}->{$self->{is}} = $self->getPlatformName($self->{curInfo}->{$self->{is}}) if $self->{is} eq 'platform';
-                $self->{is} = '';
+                $self->{is} = ''          if $self->{is} ne 'editor';
+                $self->{is} = 'developer' if $self->{is} eq 'editor';
+                
             }
             else
             {
@@ -398,7 +397,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{is} = 'editor';
                 }
-                elsif ($origtext =~ /^\s*\|\s*$/)
+                elsif ($self->{is} eq 'editor' && $origtext =~ /^\s*\|\s*$/)
                 {
                     $self->{is} = 'developer' if ! $self->{curInfo}->{developer};
                 }
