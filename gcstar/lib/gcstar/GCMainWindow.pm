@@ -1917,7 +1917,7 @@ use Gtk2;
         else
         {
             #$error = 1 if !( -d _ && -r _ && -w _ && -x _ )
-            # _ cannot be used when filtest access is on
+            # _ cannot be used when filetest access is on
             $error = 1 if !( -d localName($imagesDir) && -r localName($imagesDir) && -w localName($imagesDir) && -x localName($imagesDir));
         }
         if ($error)
