@@ -30,7 +30,6 @@ use base 'Exporter';
 our @EXPORT = qw(%langs);
 
 use File::Basename;
-use FindBin qw($RealBin $Script);
 use GCUtils qw(glob localName);
     
 our %langs;
