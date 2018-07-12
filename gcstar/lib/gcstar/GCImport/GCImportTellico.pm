@@ -271,6 +271,7 @@ use GCImport::GCImportBase;
     
         #Picture management
         $result{image} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});
+        $result{backpic} = $self->getPicture($collection, $entry->{backpic}->[0], $result{title});
         
         return \%result;
     }
@@ -313,6 +314,7 @@ use GCImport::GCImportBase;
         $result{completion} = 100 if $entry->{completed}->[0] eq 'true';
         $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
         $result{boxpic} = $self->getPicture($collection, $entry->{cover}->[0], $result{name});
+        $result{backpic} = $self->getPicture($collection, $entry->{backpic}->[0], $result{title});
         return \%result;
     }
 	
@@ -361,6 +363,7 @@ use GCImport::GCImportBase;
         $result{rating} = $self->convertRating($entry->{rating}->[0]);
         $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
         $result{cover} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});
+        $result{backpic} = $self->getPicture($collection, $entry->{backpic}->[0], $result{title});
         return \%result;
     }
 
@@ -412,6 +415,7 @@ use GCImport::GCImportBase;
         $result{rating} = $self->convertRating($entry->{rating}->[0]);
         $result{borrower} = 'Unknown' if ($entry->{loaned}->[0] eq 'true');
         $result{cover} = $self->getPicture($collection, $entry->{cover}->[0], $result{title});
+        $result{backpic} = $self->getPicture($collection, $entry->{backpic}->[0], $result{title});
         return \%result;
     }
 
