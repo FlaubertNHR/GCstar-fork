@@ -233,6 +233,8 @@ use GCExport::GCExportBase;
 
         my $imageInfos = $self->encodeImage($movie->{image});
         $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
+        my $backInfos = $self->encodeImage($movie->{backpic});
+        $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
 
         my $year = GCPreProcess::extractYear($movie->{date});
 
@@ -270,9 +272,9 @@ use GCExport::GCExportBase;
 ';
         }
         
-        $result .= '   <cover>'.$imageInfos->{id}.'</cover>
-';
-        
+        $result .= "   <cover>".$imageInfos->{id}."</cover>\n";
+        $result .= "   <backpic>".$backInfos->{id}."</backpic>\n";
+
         $result .= '  </entry>
 ';
 
@@ -290,6 +292,8 @@ use GCExport::GCExportBase;
 
         my $imageInfos = $self->encodeImage($item->{boxpic});
         $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
+        my $backInfos = $self->encodeImage($item->{backpic});
+        $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
 
         my $year = GCPreProcess::extractYear($item->{released});
 
@@ -319,8 +323,8 @@ use GCExport::GCExportBase;
 ';
         }
         
-        $result .= '   <cover>'.$imageInfos->{id}.'</cover>
-';
+        $result .= "   <cover>".$imageInfos->{id}."</cover>\n";
+        $result .= "   <backpic>".$backInfos->{id}."</backpic>\n";
         
         $result .= '  </entry>
 ';
@@ -339,6 +343,8 @@ use GCExport::GCExportBase;
 
         my $imageInfos = $self->encodeImage($item->{cover});
         $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
+        my $backInfos = $self->encodeImage($item->{backpic});
+        $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
 
         my $year = GCPreProcess::extractYear($item->{publication});
 
@@ -378,8 +384,8 @@ use GCExport::GCExportBase;
 ';
         }
         
-        $result .= '   <cover>'.$imageInfos->{id}.'</cover>
-';
+        $result .= "   <cover>".$imageInfos->{id}."</cover>\n";
+        $result .= "   <backpic>".$backInfos->{id}."</backpic>\n";
         
         $result .= '  </entry>
 ';
@@ -398,6 +404,8 @@ use GCExport::GCExportBase;
 
         my $imageInfos = $self->encodeImage($item->{cover});
         $self->{imagesInfos}->{$imageInfos->{id}} = $imageInfos;
+        my $backInfos = $self->encodeImage($item->{backpic});
+        $self->{imagesInfos}->{$backInfos->{id}} = $backInfos;
 
         my $year = GCPreProcess::extractYear($item->{release});
 
@@ -436,8 +444,8 @@ use GCExport::GCExportBase;
             $result .= '   <loaned>true</loaned>
 ';
         }
-        $result .= '   <cover>'.$imageInfos->{id}.'</cover>
-';
+        $result .= "   <cover>".$imageInfos->{id}."</cover>\n";
+        $result .= "   <backpic>".$backInfos->{id}."</backpic>\n";
       
         $result .= '  </entry>
 ';
