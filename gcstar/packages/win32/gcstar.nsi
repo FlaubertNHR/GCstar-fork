@@ -49,7 +49,7 @@
 !insertmacro MUI_PAGE_WELCOME
 ; License page
 !define MUI_LICENSEPAGE_CHECKBOX
-;!insertmacro MUI_PAGE_LICENSE "LICENSE"
+!insertmacro MUI_PAGE_LICENSE "LICENSE"
 ; Components page
 !insertmacro MUI_PAGE_COMPONENTS
 ; Directory page
