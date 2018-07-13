@@ -18,7 +18,7 @@
     <property name="dist" location="${build.root}/dist"/>
     <property name="win32" location="${dist}/win32"/>
     <property name="gtk_dest" location="${win32}/usr"/>
-    <property name="gtk_src" location="C:/Program Files (x86)/GTK2-Runtime"/>
+    <property name="gtk_src" location="C:/Program Files/GTK2-Runtime Win64"/>
     <property name="rsync_dir" location="C:/Program Files/cwRsync/bin/"/>
     <property name="gna" location="${dist}/${build.gna_subdir}"/>
     <property name="cyggna" value="${build.cygroot}/dist/${build.gna_subdir}"/>
