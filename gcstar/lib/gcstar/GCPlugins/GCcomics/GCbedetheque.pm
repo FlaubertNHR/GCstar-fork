@@ -115,9 +115,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             volume => 1,
           };
 
-        $self->{isResultsTable}   = 0;
-        $self->{isCover}          = 0;
-        $self->{itemIdx}          = 0;
         $self->{last_cover}       = "";
         $self->{site_internal_id} = "";
         $self->{serie}            = "";
@@ -146,6 +143,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $html = $1;
                 $self->{alternative} = 1;
             }
+        $self->{isResultsTable}   = 0;
+        $self->{isCover}          = 0;
+        $self->{itemIdx}          = -1;
+        $self->{isVolume}         = 0;
         }
         else
         {
@@ -192,25 +193,32 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 if ( ( $tagname eq "a" ) && ( $attr->{href} =~ m/www.bedetheque.com\/BD-/ ) ) {
                     $self->{isCollection} = 1;
                     $self->{itemIdx}++;
+                    $self->{isVolume} = 1;
 
                     my $searchUrl =  substr($attr->{href},0,index($attr->{href},".")).substr($attr->{href},index($attr->{href},"."));
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $searchUrl;
-                    $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};
+                    if ($searchUrl =~ /\/BD-(.*)-Tome-(\d+)-(.*)-\d+.html/ )
+                    {
+                        $self->{itemsList}[ $self->{itemIdx} ]->{series}  = $1;
+                        $self->{itemsList}[ $self->{itemIdx} ]->{volume}  = $2;
+                    }
+                    
+                    $self->{itemsList}[$self->{itemIdx}]->{title} .= $attr->{title} if $attr->{title} ne 'tooltip';
 
                     #$self->{itemsList}[ $self->{itemIdx} ]->{url} =
                     #  "http://www.bedetheque.com/" . $attr->{href};
                 }
-                elsif ( ( $tagname eq "ul" ) && ( $attr->{class} eq "search-list" ) ) {
+                elsif (0 && ( $tagname eq "ul" ) && ( $attr->{class} eq "search-list" || $attr->{class} eq "nav-liste") ) {
                     $self->{inTable} = 1;
                 }
-                elsif ( ($self->{inTable}) && ( $tagname eq "li" ) ) {
+                elsif (0 && ($self->{inTable}) && ( $tagname eq "li" ) ) {
                     $self->{isVolume} = 1;
                 }
                 elsif ( ($self->{isVolume}) && ( $tagname eq "a" ) && ( $attr->{title} eq "tooltip" ) ) {
                     $self->{itemsList}[$self->{itemIdx}]->{image} = $attr->{rel};
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 }
-                elsif ( ($self->{isVolume}) && ( $tagname eq "span" ) && ( $attr->{class} eq "titre" ) ) {
+                elsif ( ($self->{isVolume}) && ( $tagname eq "span" ) && ( $attr->{class} eq "titre" || $attr->{class} eq "libelle" || $attr->{class} eq "highlight") ) {
                     $self->{isTitle} = 1;
                 }
                 elsif ( ($self->{isVolume}) && ( $tagname eq "span" ) && ( $attr->{class} eq "serie" ) ) {
@@ -220,7 +228,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     $self->{isNumber} = 1;
                 }
             } else {
-                if ( ( $tagname eq "ul" ) && ( $attr->{class} eq "search-list" ) ) {
+                if ( ( $tagname eq "ul" ) && ( $attr->{class} eq "search-list" || $attr->{class} eq "nav-list") ) {
                     $self->{inTable} = 1;
                 }
                 elsif ( ($self->{inTable}) && ( $tagname eq "li" ) ) {
@@ -231,7 +239,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     $self->{itemsList}[$self->{itemIdx}]->{image} = $attr->{rel};
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                 }
-                elsif ( ($self->{isVolume}) && ( $tagname eq "span" ) && ( $attr->{class} eq "titre" ) ) {
+                elsif ( ($self->{isVolume}) && ( $tagname eq "span" ) && ( $attr->{class} eq "titre" || $attr->{class} eq "libelle") ) {
                     $self->{isTitle} = 1;
                 }
                 elsif ( ($self->{isVolume}) && ( $tagname eq "span" ) && ( $attr->{class} eq "serie" ) ) {
@@ -249,13 +257,13 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         }
         else
         {
-            if ($tagname eq "span")
-            {
-                print "\nDBG Span";
-            }
             if ( ( $self->{isCover} == 0 ) && ( $tagname eq "a" ) && ( $attr->{href} =~ m/Couvertures\/.*\.[jJ][pP][gG]/ ) ) {
                 $self->{curInfo}->{image} = $attr->{href};
                 $self->{isCover} = 1;
+            }
+            elsif ( $tagname eq "img" && $attr->{src} =~ /_versos/ )
+            { 
+                $self->{curInfo}->{backpic} = $attr->{src};
             }
             elsif ( $tagname eq "label" ) {
                 $self->{isLabel} = 1;
@@ -320,6 +328,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     {
         my ( $self, $origtext ) = @_;
 
+        return if ( $origtext eq '' );
         return if ( $self->{parsingEnded} );
 
         if ( $self->{parsingList} )
@@ -332,8 +341,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 }
                 elsif ( $self->{isTitle} == 1)
                 {
-                    $self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext;
-                    $self->{isTitle} = 0;
+                    $self->{itemsList}[ $self->{itemIdx} ]->{title} .= $origtext;
+                    # $self->{isTitle} = 0;
                 }
                 elsif ( $self->{isNumber} == 1)
                 {
@@ -498,6 +507,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     #end of collection, next field is title
                     $self->{isTitle}      = 1;
                     $self->{isCollection} = 0;
+                }
+                elsif ( $tagname eq 'a' )
+                {
+                     $self->{isTitle} = 0;
+                     $self->{isVolume} = 0;
                 }
             } else {
                 if ( ( $self->{inTable} ) && ( $tagname eq "span" ) ) {
