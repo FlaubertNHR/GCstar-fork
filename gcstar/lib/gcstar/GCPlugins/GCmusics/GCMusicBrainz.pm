@@ -62,13 +62,15 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 }
                 
                 my $releaseDate='9999-12-31';
-                if (ref($releaseDate = $release->{'release-event-list'}->{'release-event'}) eq 'HASH')
+                if (ref($release->{'release-event-list'}->{'release-event'}) eq 'HASH')
                 {
-                	$releaseDate = $release->{'release-event-list'}->{'release-event'}->{date};
+                	$releaseDate = $release->{'release-event-list'}->{'release-event'}->{date}
+                	   if (ref($release->{'release-event-list'}->{'release-event'}->{date}) ne 'HASH');
                 }
                 else
                 {
-                	$releaseDate = $release->{'release-event-list'}->{'release-event'}[0]->{date};
+                	$releaseDate = $release->{'release-event-list'}->{'release-event'}[0]->{date}
+                	   if (ref($release->{'release-event-list'}->{'release-event'}[0]->{date}) ne 'HASH');
                 }
                                 
                 $self->{itemsList}[$self->{itemIdx}]->{release} = $releaseDate
