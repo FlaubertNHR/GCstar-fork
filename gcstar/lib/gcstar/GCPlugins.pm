@@ -311,10 +311,21 @@ sub loadAllPlugins
                $self->{fieldsList}->signal_connect('changed' => sub {
                    # Only change the search query if it's not empty, otherwise keep existing value 
                    if ($self->{queries}->{$self->{fieldsList}->getValue})
-                   {    
-                       $self->{query}->setValue(
-                           $self->{queries}->{$self->{fieldsList}->getValue}
-                       );
+                   {
+                       # the field can be a list
+                       my $myValue = $self->{queries}->{$self->{fieldsList}->getValue};
+                       if (ref($myValue) eq 'ARRAY')
+                       {
+                           if (@{$myValue})
+                           {
+                               $myValue = @{@{$myValue}[0]}[0];
+                           }
+                           else
+                           {
+                               $myValue = '';
+                           }
+                       }
+                       $self->{query}->setValue($myValue);
                    }
                });
                #$self->{fieldsList}->setDefaultValues(shift);
