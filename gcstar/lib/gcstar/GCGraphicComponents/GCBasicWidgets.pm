@@ -1,4 +1,4 @@
-package GCBaseWidgets;
+package GCBasicWidgets;
 
 ###################################################
 #
