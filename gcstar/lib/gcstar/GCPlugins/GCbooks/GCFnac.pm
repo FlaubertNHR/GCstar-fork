@@ -372,7 +372,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
     sub getSearchFieldsArray
     { 
-        return ['title', 'isbn', 'author'];
+        return ['title', 'isbn', 'authors'];
     }
 
     sub decodeDate
