@@ -31,7 +31,9 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
     
     use XML::Simple;    
-        
+
+    use GCUtils 'localName';
+
     sub new
     {
         my $proto = shift;
@@ -82,7 +84,7 @@ use GCImport::GCImportBase;
 	my $data;
 	# creer un objet
 	$xml = XML::Simple->new; # sans keyAttr les dvd seront dans une liste ou chaque dvd sera identifie par l'emplacement qu'il a dans cette liste
-	$data = $xml->XMLin ("$file");
+	$data = $xml->XMLin (localName($file));
 
 	
 	my @result; 

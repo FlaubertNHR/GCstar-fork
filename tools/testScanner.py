@@ -4,54 +4,74 @@
 #
 # emulation of GCstar scanner
 #
+# args:
+#      port to use
+#      ISBN code or name of file containing a list of codes
+#
 
 import sys
 import time
 import socket
 
-print "Starting"
-s = socket.socket(
-    socket.AF_INET, socket.SOCK_STREAM)
+codes = []
 
-s.connect(("127.0.0.1", int(sys.argv[1])))
-print "Connected"
+nbCodes = 0;
 
 if len(sys.argv) > 2:
-    code = sys.argv[2]
+    if sys.argv[2] == '--loop':
+        loop = True
+        file = 3
+    else:
+        loop = False
+        file = 2
+    print loop, file
+    try:
+        with open(sys.argv[file]) as f:
+            for l in f.readlines():
+                codes.append(l.strip())
+    except:
+        codes.append(sys.argv[file])
 else:
-    code = '9782330024307'
+    codes.append('9782330024307')
+    codes.append('9782723493406')
 
-# 9782330024307 : Silo
-# 2723493407 : Vertical 2
-# 2330024304 : Silo => Amazon
-# 9782266206907 : Secrets (Robert Jordan) => NooSFere
-# 2265081574 : Le réveil des Titans => NooSFere
-
-data = "<scans><scan format='EAN_13'>"+code+"</scan></scans>\n"
-print "Sending ", data
-s.send(data)
-#print "Sent - Waiting"
-#response = s.recv(1024)
-#print "Response:",response
-
-time.sleep(10)
-s.close()
-time.sleep(10)
+print codes
 
 print "Starting"
 s = socket.socket(
     socket.AF_INET, socket.SOCK_STREAM)
 
-s.connect(("127.0.0.1", int(sys.argv[1])))
+s.connect(('127.0.0.1', int(sys.argv[1])))
 print "Connected"
 
-# Vertical 2
-# 
-data = "<scans><scan format='EAN_13'>9782723493406</scan></scans>\n"
-print data
-s.send(data)
-print "Sent - Waiting"
-time.sleep(15)
-print "Closing"
-s.close()
+# 9782330024307 : Silo
+# 9782266206907 : Secrets (Robert Jordan) => NooSFere
+# 2265081574 : Le réveil des Titans => NooSFere
+# 2723493407 : Vertical 2
+# 2330024304 : Silo => Amazon
+# 9782723493406
+
+
+
+def sendEAN(code):
+    global nbCodes
+
+    nbCodes += 1
+    data = "<scans><scan format='EAN_13'>"+code+"</scan></scans>\n"
+    print "Sending ", nbCodes, " : ", data
+    s.send(data)
+    time.sleep(6)
+    #i = raw_input().strip()
+    i = 'continue'
+    if i == 'end': sys.exit()
+
+looping = True
+while True:
+    print "Sending all codes"
+    for code in codes:
+        sendEAN(code)
+    looping = loop
+
+    
+    
 

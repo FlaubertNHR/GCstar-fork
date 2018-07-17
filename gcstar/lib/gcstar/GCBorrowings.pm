@@ -28,7 +28,9 @@ use GCUtils;
 
 {
     package GCImportBorrowersDialog;
+
     use base 'GCModalDialog';
+    use GCUtils 'localName';
 
     use XML::Simple;
 
@@ -36,7 +38,7 @@ use GCUtils;
     {
         my ($self, $file) = @_;
         my @result;
-        open XML, $file;
+        open XML, localName($file);
         my $xmlString = do {local $/; <XML>};
         close XML;
         my $xs = XML::Simple->new;
@@ -54,7 +56,7 @@ use GCUtils;
     {
         my ($self, $file) = @_;
         my @result;
-        open DATA, $file;
+        open DATA, localName($file);
         my %current;
         while (<DATA>)
         {
@@ -75,7 +77,7 @@ use GCUtils;
     {
         my ($self, $file) = @_;
         my @result;
-        open DATA, $file;
+        open DATA, localName($file);
         my %current;
         while (<DATA>)
         {

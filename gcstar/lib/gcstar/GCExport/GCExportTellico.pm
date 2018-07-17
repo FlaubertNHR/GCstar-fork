@@ -30,7 +30,7 @@ use GCExport::GCExportBase;
     package GCExport::GCExporterTellico;
 
     use base qw(GCExport::GCExportBaseClass);
-    use GCUtils;
+    use GCUtils 'localName';
 
     sub new
     {
@@ -173,7 +173,7 @@ use GCExport::GCExportBase;
         my $image = GCUtils::getDisplayedImage($file, $self->{options}->{defaultImage}, $self->{original});
         (my $suffix = $image) =~ s/.*?\.([^.]*)$/$1/;
         $suffix = 'jpeg' if $suffix eq 'jpg';
-        open PIC, "<:raw", "$image" or return (undef,undef,undef);
+        open PIC, "<:raw", localName($image) or return (undef,undef,undef);
         my $data = do {local $/; <PIC>};
         close PIC;
         my $pictureId = Digest::MD5::md5_hex($data).'.'.$suffix;

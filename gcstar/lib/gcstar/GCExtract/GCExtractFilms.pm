@@ -29,13 +29,15 @@ use GCExtract;
     package GCExtract::GCfilmsExtracter;
     use base 'GCItemExtracter';
     
+    use GCUtils 'localName';
+    
     sub new
     {
         my $proto = shift;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new(@_);
         bless ($self, $class);
-
+        
         return $self;
     }
     
@@ -463,7 +465,7 @@ use GCExtract;
     {
         my $self = shift;
    
-        open FILE, '<'.$self->{fileName};
+        open FILE, '<'.localName($self->{fileName});
         binmode FILE;
 
         my $info = {};
@@ -473,7 +475,7 @@ use GCExtract;
         $self->{magic} = $magic;
         read FILE,$magic,4;
         my $numMagic = unpack("N",$magic);
-                
+
         if ($magic eq 'RIFF')
         {
             $info = $self->getAviInfo;

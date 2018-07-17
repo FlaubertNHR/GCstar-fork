@@ -32,6 +32,7 @@ use strict;
     use GCExport;
     use GCImport;
     use GCStats;
+    use GCUtils 'localName';
 
     sub addHistoryMenu
     {
@@ -1029,7 +1030,7 @@ use strict;
         $self->setSaveActive(0);
 
         $self->{AccelMapFile} = $accelMapFile;
-        if (-f $accelMapFile)
+        if (-f localName($accelMapFile))
         {
             Gtk2::AccelMap->load($accelMapFile);
         }
@@ -1210,6 +1211,7 @@ use strict;
 {
     package GCToolBar;
     use base 'Gtk2::Toolbar';
+    use GCUtils 'localName';
 
     our $CONFIGURATION_FILE = 'Toolbar';
     our @DEFAULT_CONTROLS = (
@@ -1312,13 +1314,13 @@ use strict;
     {
         my $self = shift;
         my @controls;
-        if (! -f $self->{configFile})
+        if (! -f localName($self->{configFile}))
         {
             @controls = @GCToolBar::DEFAULT_CONTROLS;
         }
         else
         {
-            open CONFIG, $self->{configFile};
+            open CONFIG, localName($self->{configFile});
             my @array;
             foreach (<CONFIG>)
             {
@@ -1704,6 +1706,7 @@ use strict;
 {
     package GCToolbarOptionsDialog;
     use base 'GCDoubleListDialog';
+    use GCUtils 'localName';
 
     sub new
     {
@@ -1765,11 +1768,11 @@ use strict;
     sub getData
     {
         my $self = shift;
-        if (! -f $self->{configFile})
+        if (! -f localName($self->{configFile}))
         {
             return $self->getDefaultData;
         }
-        open CONFIG, $self->{configFile};
+        open CONFIG, localName($self->{configFile});
         my @array;
         foreach (<CONFIG>)
         {
@@ -1790,7 +1793,7 @@ use strict;
     {
         my ($self, $list) = @_;
 
-        open CONFIG, '>',$self->{configFile};
+        open CONFIG, '>',localName($self->{configFile});
         foreach (@$list)
         {
             print CONFIG $self->{conversionMap}->{$_->[1]}, "\n";

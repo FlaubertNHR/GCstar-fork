@@ -32,6 +32,7 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
 
     use GCPlugins;
+    use GCUtils 'localName';
 
     sub new
     {
@@ -106,7 +107,7 @@ use GCImport::GCImportBase;
 
         my $titleField = $self->{model}->{commonFields}->{title};
 
-        open ITEMS, $file;
+        open ITEMS, localName($file);
         binmode(ITEMS, ':utf8');
 
         my $i = 0;

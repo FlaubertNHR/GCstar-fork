@@ -27,7 +27,6 @@ use strict;
 {
     package GCImageListItem;
     
-    use GCUtils;
     use GCStyle;
     use base "Gtk2::EventBox";
     use File::Temp qw/ tempfile /;
@@ -357,6 +356,7 @@ use strict;
         my $pixbufTempHeight;
         my $pixbufTempWidth;
         my $alpha = 1;
+
         if ($self->{style}->{useOverlays})
         {
             # Need to call this to get the overlay padding        
@@ -365,7 +365,6 @@ use strict;
         }
         $width = $pixbuf->get_width;
         $height = $pixbuf->get_height;
-        
         # Do the composition
 
         if ($self->{style}->{useOverlays})
@@ -610,6 +609,8 @@ use strict;
     use File::Copy;
     use List::Util qw/min/;
     
+    use GCUtils qw(localName);
+    
     sub new
     {
         my ($proto, $imagesDir, $imageSize, $style, $defaultImage) = @_;
@@ -623,10 +624,11 @@ use strict;
             defaultImage => $defaultImage,
             forceUpdate => 0,
         };
+        
         # Make sure destination directory exists
-        if ( ! -d $self->{cacheDir})
+        if ( ! -d localName($self->{cacheDir}))
         {
-            mkpath $self->{cacheDir};
+            mkpath localName($self->{cacheDir});
         }
         bless ($self, $class);
         
@@ -640,12 +642,12 @@ use strict;
     {
         my $self = shift;
         my $trashDir = $self->{imagesDir}.'.trash';
-        mkpath $trashDir;
+        mkpath localName($trashDir);
         foreach (glob $self->{oldCacheDir}.'/*')
         {
             if (/\.cache\.[0-4](\.|$)/)
             {
-                move $_, $trashDir;
+                move localName($_), localName($trashDir);
             }
         }
     }
@@ -664,13 +666,15 @@ use strict;
         if (!$zoom)
         {
             $fileName = $self->getCachedFileName($info);
-            if ($self->{forceUpdate} || (! -e $fileName))
+            if ($self->{forceUpdate} || (! -e localName($fileName)))
             {
                 $self->createImageCache($info);
+                $fileName = localName($self->getCachedFileName($info));
             }
             $self->{forceUpdate} = 0;
+            
             eval {
-                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($fileName);
+                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($fileName));
             };
         }
         else
@@ -678,10 +682,10 @@ use strict;
             # When a zoom is requested, we have to generate the picture
             $fileName = $self->getCachedFileName($info);
             # Get picture size from cached file to avoid re-computing everything
-            my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info($fileName);
+            my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info(localName($fileName));
             # Then open the original file
-            my $origFileName = $info->{picture};
-            if (! -f $origFileName)
+            my $origFileName = localName($info->{picture});
+            if (! -f localName($origFileName))
             {
                 $origFileName = $self->{defaultImage};
             }
@@ -691,7 +695,7 @@ use strict;
             }
             
             eval {
-                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($origFileName);
+                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($origFileName));
                 my $newWidth = int($picWidth * $zoom);
                 my $newHeight = int($picHeight * $zoom);
                 $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);            
@@ -732,21 +736,21 @@ use strict;
     {
         my ($self, $info) = @_;
 
-        my $srcImage = $info->{picture};
-        if (! -f $srcImage)
+        my $srcImage = localName($info->{picture});
+        if (! -f localName($srcImage))
         {
             $srcImage = $self->{defaultImage};
             $info->{picture} = "";
         }
 
         # Load in the original source image
-        my $origPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($srcImage);
+        my $origPixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($srcImage));
         
         my $gcsautoid = $info->{autoid};
         my $title = $info->{title};
         $title =~ s/[^a-zA-Z0-9]*//g;
         # Get original picture format
-        my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info($srcImage);
+        my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info(localName($srcImage));
 
         # Loop through possible sizes
         for (my $size = 0; $size < 5; $size++) {
@@ -765,11 +769,11 @@ use strict;
             my $scaledPixbuf = GCUtils::scaleMaxPixbuf($origPixbuf, $imgWidth, $imgHeight, 0, 0);
             if ($picFormat->{name} eq 'jpeg')
             {
-                $scaledPixbuf->save ($cacheFilename, 'jpeg', quality => '99');        
+                $scaledPixbuf->save (localName($cacheFilename), 'jpeg', quality => '99');        
             }
             else
             {
-                $scaledPixbuf->save ($cacheFilename, 'png');                    
+                $scaledPixbuf->save (localName($cacheFilename), 'png');                    
             }
         }
     }

@@ -29,11 +29,10 @@ use GCExport::GCExportBase;
 {
     package GCExport::GCExporterExternal;
 
-    use File::Copy;
     use File::Basename;
     use Cwd;
     use XML::Simple;
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
     use GCBackend::GCBackendXmlParser;
     use base qw(GCExport::GCExportBaseClass);
 
@@ -91,12 +90,13 @@ use GCExport::GCExportBase;
         $self->{origDir} = dirname($self->{original});
 
         eval {
-            chdir $baseDir;
+            chdir localName($baseDir);
+            # TODO: verify if necessary
             if ($^O !~ /win32/i) # inconsistent behaviour between Strawberry and Active versions
             {
-            	die 'Directory not writable' if !-w '.'
+                die 'Directory not writable' if !-w '.'
             }
-            mkdir $self->{imageDir};
+            mkdir localName($self->{imageDir});
 
             $self->{currentDir} = getcwd;
 
@@ -127,32 +127,28 @@ use GCExport::GCExportBase;
         
         if ($self->{options}->{zip})
         {
-            chdir $baseDir;
-            #if (! (-r $self->{fileName} && (-f $self->{fileName}|| -l $self->{fileName})))
-        
-            die "Can't read file ".$self->{fileName} if (! (-r $self->{fileName} && -f $self->{fileName}));
-            
+            die "Can't read file ".$self->{fileName} if (! (-r localName($self->{fileName}) && -f localName($self->{fileName})));
+            chdir localName($baseDir);
             my $zip = Archive::Zip->new();
-            $zip->addFile(basename($self->{fileName}));
-            $zip->addDirectory(basename($self->{imageDir}));
+            $zip->addFile(localName(basename($self->{fileName})));
+            $zip->addDirectory(localName(basename($self->{imageDir})));
             my $miniDir = $self->{imageDir}.'-mini';
-            mkdir $miniDir;
-            $zip->addDirectory(basename($miniDir));
+            mkdir localName($miniDir);
+            $zip->addDirectory(localName(basename($miniDir)));
             my @images = glob $imagesSubDir.'/*';
             foreach my $image(@images)
             {
-                $zip->addFile($image);
-                die "Can't read image".$image if (! -r $image);
+                die "Can't read image".$image if (! -r localName($image));
+                $zip->addFile(localName($image));
                 my $imgFile = basename($image);
                 my $fullFileName = $self->{imageDir}."/$imgFile";
                 next if !$self->{isCover}->{$image};
                 $self->createMiniature($fullFileName, "$miniDir/$imgFile", 150);
-                die "Can't read image ".basename($miniDir)."/$imgFile" if (! -r basename($miniDir)."/$imgFile");
-                $zip->addFile(basename($miniDir)."/$imgFile");
+                die "Can't read image ".basename($miniDir)."/$imgFile" if (! -r localName(basename($miniDir)."/$imgFile"));
+                $zip->addFile(localName(basename($miniDir)."/$imgFile"));
             }
 
-            my $result = $zip->writeToFileNamed($outFile);
-
+            my $result = $zip->writeToFileNamed(localName($outFile));
             if ($result)
             {
                 $self->{parsingError} = GCUtils::formatOpenSaveError(
@@ -164,11 +160,11 @@ use GCExport::GCExportBase;
             elsif ($self->{original} ne $self->{fileName})
             {
                 # Cleanup to remove everything but the .gcz file
-                unlink $self->{fileName};
-                unlink foreach (@images);
-                rmdir $imagesSubDir;
+                unlink localName($self->{fileName});
+                # TODO : Kerenoc : check deletion of images
                 use File::Path 'rmtree';
-                rmtree($miniDir);   
+                rmtree localName($imagesSubDir);
+                rmtree(localName($miniDir));
             }
         }
         chdir;

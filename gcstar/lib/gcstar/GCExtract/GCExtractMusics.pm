@@ -101,8 +101,10 @@ use GCDialogs;
 
 {
     package GCExtract::GCmusicsExtracter;
-    use base 'GCItemExtracter';
     
+    use base 'GCItemExtracter';
+    use GCUtils 'localName';
+
     sub new
     {
         my $proto = shift;
@@ -216,7 +218,7 @@ use GCDialogs;
         my ($self) = @_;
         my $file = $self->{fileName};
         my $info = {};
-        return $info if ! -e $file;
+        return $info if ! -e localName($file);
         return $info if ! $self->{hasNetFreeDB};
 
         my $freedb = Net::FreeDB->new;
@@ -333,7 +335,7 @@ use GCDialogs;
         else
         {
 
-            open FILE, '<'.$self->{fileName};
+            open FILE, '<'.localName($self->{fileName});
             binmode FILE;
 
             $self->{file} = \*FILE;

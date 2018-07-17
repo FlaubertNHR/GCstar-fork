@@ -37,7 +37,9 @@ use strict;
 
     use File::Spec;
     use File::Basename;
-    
+
+    use GCUtils 'localName';
+
     sub new
     {
         my ($proto, $options, $parent, $fixedSize, $width, $height) = @_;
@@ -114,12 +116,12 @@ use strict;
         my $pixbuf;
         eval
         {
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($displayedImage));
         };
         if ($@)
         {
             $displayedImage = $self->{parent}->{defaultImage};
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($displayedImage);
+            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($displayedImage));
         }
         $self->{realImage} = $displayedImage;
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $self->{width}, $self->{height});
@@ -199,6 +201,8 @@ BEGIN {
     use File::Basename;
     use Encode;
 
+    use GCUtils 'localName';
+
     sub setChanged
     {
         my $self = shift;
@@ -215,9 +219,9 @@ BEGIN {
     sub animateImg
     {
         my ($self, $from, $to) = @_;
-        my $pixbuf1 = Gtk2::Gdk::Pixbuf->new_from_file($from);
+        my $pixbuf1 = Gtk2::Gdk::Pixbuf->new_from_file(localName($from));
         $pixbuf1 = GCUtils::scaleMaxPixbuf($pixbuf1, $self->{img}->{width}, $self->{img}->{height});
-        my $pixbuf2 = Gtk2::Gdk::Pixbuf->new_from_file($to);
+        my $pixbuf2 = Gtk2::Gdk::Pixbuf->new_from_file(localName($to));
         $pixbuf2 = GCUtils::scaleMaxPixbuf($pixbuf2, $self->{img}->{width}, $self->{img}->{height});
         my $height = $pixbuf2->get_height;
         my $width = $pixbuf2->get_width;
@@ -295,7 +299,7 @@ BEGIN {
             $imageDialog->setWithImagePreview(1);
 
             my $currentFile = $self->{img}->getValue;
-            if ($currentFile) #  && -r $currentFile
+            if ($currentFile && -r localName($currentFile))
             {
                 $imageDialog->set_filename($currentFile);
             }

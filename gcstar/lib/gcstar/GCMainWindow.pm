@@ -43,7 +43,7 @@ use Gtk2;
     use GCGraphicComponents::GCWidgets;
     use GCMenu;
     use GCPanel;
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
     use GCOptions;
     use GCStyle;
     use GCBorrowings;
@@ -61,8 +61,7 @@ use Gtk2;
     use GCItemsLists::GCTextLists;
     use GCItemsLists::GCImageLists;
 
-    #use GCGenres;
-
+    #use GCGenres;  # TODO: check GCGenres usage (changeInfo, genresConversion) 
     # Pragmas
     use filetest 'access';
  
@@ -77,7 +76,7 @@ use Gtk2;
     use Storable qw(store_fd fd_retrieve);
     use File::Temp qw(tempdir);
     use Encode;
-
+    
     sub showMe
     {
         my $self = shift;
@@ -217,8 +216,8 @@ use Gtk2;
                 my ($base, $suffix) = ($1, $2);
                 my $newPic;
                 my $count = 0;
-                $count++ while (-e ($newPic = $base.'_'.$count.$suffix));
-                copy($origPic,$newPic);
+                $count++ while (-e ($newPic = localName($base.'_'.$count.$suffix)));
+                copy(localName($origPic),$newPic);
                 $self->{items}->markToBeAdded($newPic);
                 $newItem->{$_} = $newPic;
             }
@@ -624,10 +623,9 @@ use Gtk2;
                 # If the user pressed Next button, call the same method again with next plugin
                 elsif ($next)
                 {
-		    $idxPlugin = $currentPlugin + 1;
+                    $idxPlugin = $currentPlugin + 1;
 		    # break the loop for multipass plugin
-		    last;
-
+                    last;
                 }
             }
         }
@@ -1065,7 +1063,7 @@ use Gtk2;
         my $self = shift;
         my $previous = $self->{defaultImage};
         my $specific = $self->{items}->getInformation->{defaultImage};
-        if ($specific && (-f $specific))
+        if ($specific && (-f localName($specific)))
         {
             $self->{defaultImage} = $specific;
         }
@@ -1075,7 +1073,7 @@ use Gtk2;
         }
         else
         {
-            if (-f $self->{logosDir}.'no.png')
+            if (-f localName($self->{logosDir}.'no.png'))
             {
                 $self->{defaultImage} = $self->{logosDir}.'no.png';
             }
@@ -1133,9 +1131,10 @@ use Gtk2;
             $imagePrefix = $self->{imagePrefix};
         }
 
-        if ( ! -e $imagesDir)
+
+        if ( ! -e localName($imagesDir))
         {
-            mkdir($imagesDir);
+            mkdir(localName($imagesDir));
         }
 
         my $filePrefix = $imagesDir.$imagePrefix;
@@ -1150,7 +1149,7 @@ use Gtk2;
 
         my $picture = $filePrefix.$mostRecent.$suffix;
 
-        while (-e $picture)
+        while (-e localName($picture))
         {
             $mostRecent++;
             $picture = $filePrefix.$mostRecent.$suffix;
@@ -1333,16 +1332,16 @@ use Gtk2;
                 
                  # Check for file size of returned file. If it's less than 1000, we'll reject it, since it's
                  # most likely a corrupt file
-                my $filesize = -s $picture;
+                my $filesize = -s localName($picture);
                 if ($filesize < 1000)
                 {
-                    unlink $picture;
+                    unlink localName($picture);
                     $picture = "";
                 }
             }
             else
             {
-                copy $picUrl, $picture;
+                copy localName($picUrl), localName($picture);
             }
             $self->{items}->markToBeAdded($picture)
                 if ($picture);
@@ -1434,6 +1433,7 @@ use Gtk2;
     sub openFile
     {
         my ($self, $filename) = @_;
+        $filename = localName($filename);
         return if !$self->checkAndSave;
         my ($success, $error) = (1, undef);
         $self->initProgress($self->{lang}->{StatusLoad});
@@ -1591,14 +1591,14 @@ use Gtk2;
         my $self = shift;
         my $fileDialog = new GCFileChooserDialog($self->{lang}->{SaveList}, $self, 'save', 1, 1);
         $fileDialog->set_pattern_filter([$self->{lang}->{FileGCstarFiles}, '*.gcs']);
-        $fileDialog->set_filename($self->{options}->file);
+        $fileDialog->set_filename(localName($self->{options}->file));
         my $response;
         while (1)
         {
             $response = $fileDialog->run;
             if ($response eq 'ok')
             {
-                my $filename = $fileDialog->get_filename;
+                my $filename = localName($fileDialog->get_filename);
                 my $previousFile = $self->{options}->file;
                 my $prevImages = $self->getImagesDir;
                 $self->setFile($filename);
@@ -1909,16 +1909,16 @@ use Gtk2;
         my ($self, $withDialog) = @_;
         my $error = 0;
         my $imagesDir = $self->getImagesDir;
-        if ( ! -e $imagesDir)
+        if ( ! -e localName($imagesDir))
         {
-            eval {mkpath $imagesDir};
-            $error = 1 if (! -e $imagesDir) && (-e $self->{options}->file);
+            eval {mkpath localName($imagesDir)};
+            $error = 1 if (! -e localName($imagesDir)) && (-e localName($self->{options}->file));
         }
         else
         {
             #$error = 1 if !( -d _ && -r _ && -w _ && -x _ )
             # _ cannot be used when filetest access is on
-            $error = 1 if !( -d $imagesDir && -r $imagesDir && -w $imagesDir && -x $imagesDir );
+            $error = 1 if !( -d localName($imagesDir) && -r localName($imagesDir) && -w localName($imagesDir) && -x localName($imagesDir));
         }
         if ($error)
         {
@@ -2238,7 +2238,6 @@ use Gtk2;
         $self->savePreferences;
 
         $self->getDialog('Options')->show($tabToShow);
-
         my $newImages = $self->getImagesDir;
         if ($prevImages ne $newImages)
         {
@@ -2698,7 +2697,7 @@ use Gtk2;
                     # Encode filename to work with foreign characters under Win32
     				$file = Encode::encode("iso-8859-1", $file) if ($^O =~ /win32/i);
 
-                    while (! -e $file)
+                    while (! -e localName($file))
                     {
                         if (!$dialog)
                         {
@@ -2721,7 +2720,7 @@ use Gtk2;
                         last if $response eq 'cancel';
                     }
                     $dialog->destroy if $dialog;
-                    return if ! -e $file;
+                    return if ! -e localName($file);
                 }
             }
 
@@ -4003,8 +4002,10 @@ use Gtk2;
         $self->{items}->setOptions($self->{options});
         return if !$self->{options}->file;
         
+        #my $newFilename = localName($self->{options}->file);
+        #$self->{options}->{file} = $newFilename;
         #if ($self->{items}->setOptions($self->{options}, $splash))
-        my ($success, $error) = $self->{items}->load($self->{options}->file, $splash, 0);
+        my ($success, $error) = $self->{items}->load(localName($self->{options}->file), $splash, 0);
         if ($success)
         {
             $self->checkDefaultImage;

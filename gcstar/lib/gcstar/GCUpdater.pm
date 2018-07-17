@@ -37,6 +37,8 @@ my $INDEX_FILE = 'list_modified_files.txt';
     use File::Basename;
     use File::Path;
     
+    use GCUtils 'localName';
+    
     sub abort
     {
         my ($self, $msg) = @_;
@@ -77,7 +79,7 @@ my $INDEX_FILE = 'list_modified_files.txt';
         
         my $file = $self->{filesList}->[$self->{next}];
         print "Saving in ",$self->{baseInstallation}.$file,"\n";
-        mkpath(dirname($self->{baseInstallation}.$file));
+        mkpath(localName(dirname($self->{baseInstallation}.$file)));
         my $response = $self->{browser}->get($self->{baseUrl}.$file, ':content_file' => $self->{baseInstallation}.$file);
         if (!$response->is_success)
         {
@@ -94,7 +96,7 @@ my $INDEX_FILE = 'list_modified_files.txt';
         my $response = $self->{browser}->get($self->{baseUrl}.$INDEX_FILE, ':content_file' => $self->{baseInstallation}.$INDEX_FILE);
         $self->abort("!!! ".$self->{lang}->{UpdateNone}) if !$response->is_success;
         print "Saving in ".$self->{baseInstallation}.$INDEX_FILE."\n";
-        open INDEX, $self->{baseInstallation}.$INDEX_FILE;
+        open INDEX, localName($self->{baseInstallation}.$INDEX_FILE);
         $self->{filesList} = [];
         while (<INDEX>)
         {
@@ -124,7 +126,7 @@ my $INDEX_FILE = 'list_modified_files.txt';
             toBeUpdated => $toBeUpdated
         };
         bless ($self, $class);
-        $self->abort($self->{lang}->{UpdateNoPermission}.$baseDir) if (! -w $baseDir);     
+        $self->abort($self->{lang}->{UpdateNoPermission}.$baseDir) if (! -w localName($baseDir));     
         $self->{next} = 0;
         $self->{total} = undef;
 

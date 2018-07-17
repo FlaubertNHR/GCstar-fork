@@ -39,7 +39,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     use IO::File;
     use POSIX (':errno_h');
     use GCLang;
-
+    use GCUtils 'localName';
+    
     sub new
     {
         # fallbackOptions has been added in 1.7.0. Previous versions stored some collection
@@ -307,7 +308,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{modelsFactory} = $parent->{modelsFactory};
         my $gcfilmsconf = $ENV{XDG_CONFIG_HOME}.'/gcfilms/gcfilms.conf';
 
-        if ( -e $gcfilmsconf)
+        if ( -e localName($gcfilmsconf))
         {
             my  $dialog = Gtk2::MessageDialog->new($parent,
                         [qw/modal destroy-with-parent/],

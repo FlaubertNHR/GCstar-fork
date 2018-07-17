@@ -33,6 +33,8 @@ use GCBackend::GCBackendXmlCommon;
     use File::Temp qw/ tempfile /;
     use File::Copy;
 
+    use GCUtils 'localName';
+
     use base 'GCBackend::GCBeXmlBase';
     
     my $globalInstance;
@@ -49,7 +51,7 @@ use GCBackend::GCBackendXmlCommon;
     {
         my ($self, $splash) = @_;
 
-        if (! -r $self->{file})
+        if (! -r localName($self->{file}))
         {
             my @error = ('OpenError', '');
             return {error => \@error};
@@ -79,7 +81,7 @@ use GCBackend::GCBackendXmlCommon;
         while (1)
         {
             eval {
-                $parser->parsefile($self->{file});
+                $parser->parsefile(localName($self->{file}));
             };
             if ($@)
             {
@@ -92,7 +94,7 @@ use GCBackend::GCBackendXmlCommon;
                 {
                     my $charPosition = $1;
                     # We would have failed before if it cannot be opened, so we don't check that.
-                    open COL, $self->{file};
+                    open COL, localName($self->{file});
                     seek COL, $charPosition, 0;
                     my $badChar;
                     read COL, $badChar, 1;
@@ -105,7 +107,7 @@ use GCBackend::GCBackendXmlCommon;
                     }
                     close $newCol;
                     close COL;
-                    move($tmpFile, $self->{file});
+                    move(localName($tmpFile), localName($self->{file}));
                 }
                 else
                 {

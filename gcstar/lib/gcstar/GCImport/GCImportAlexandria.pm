@@ -32,7 +32,7 @@ use GCImport::GCImportBase;
     use base qw(GCImport::GCImportBaseClass);
     use File::Copy;
     use Encode;
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
  
     sub new
     {
@@ -153,7 +153,7 @@ use GCImport::GCImportBase;
         my ($self, $file) = @_;
         
         my %book;
-        open BOOK, "<$file";
+        open BOOK, "<".localName($file);
         binmode(BOOK, ':utf8');
         # 1st line contain ruby information
         my $line = <BOOK>;
@@ -201,10 +201,10 @@ use GCImport::GCImportBase;
 
         #cover
         $file =~ s/yaml$/cover/;
-        if (-e $file)
+        if (-e localName($file))
         {
             my $pic = $self->{options}->{parent}->getUniqueImageFileName('jpg', $book{title});
-            copy $file, $pic;
+            copy localName($file), localName($pic);
             $book{cover} = $pic;
         }
         return \%book;

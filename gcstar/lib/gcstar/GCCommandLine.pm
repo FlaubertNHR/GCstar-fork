@@ -29,7 +29,6 @@ use strict;
     
     use File::Basename;
     use File::Temp qw(tempdir);
-    use GCUtils;
     
     sub new
     {
@@ -103,6 +102,8 @@ use strict;
     use GCImport;
     use GCPlugins;
     use GCModel;
+
+    use GCUtils 'localName';
 
     sub new
     {
@@ -186,7 +187,7 @@ use strict;
     {
         my $self = shift;
         
-        unlink $_ foreach (@{$self->{toBeRemoved}});
+        unlink localName($_) foreach (@{$self->{toBeRemoved}});
     }
 
     sub leave
@@ -237,7 +238,7 @@ use strict;
         my ($self, $fieldsFile) = @_;
 
         $self->{fields} = [];
-        open FIELDS, '<'.$fieldsFile;
+        open FIELDS, '<'.localName($fieldsFile);
         my $model = <FIELDS>;
         chop $model;
         while (<FIELDS>)
@@ -300,13 +301,13 @@ use strict;
         $self->{data}->save;
         $self->{data}->{options}->useRelativePaths($previousRelativePaths);
         $self->{data}->{options}->file($previousFile);
-        open IN, $self->{file};
+        open IN, localName($self->{file});
         if ($self->{useStdOut})
         {
             print $_ while (<IN>);
         }
         close IN;
-        unlink $self->{file} if $self->{useStdOut};
+        unlink localName($self->{file}) if $self->{useStdOut};
     }
     
     sub open
@@ -361,7 +362,7 @@ use strict;
             print $_ while (<IN>);
         }
         close IN;
-        unlink $self->{exportOptions}->{file} if $self->{useStdOut};
+        unlink localName($self->{exportOptions}->{file}) if $self->{useStdOut};
     }
 
     sub downloadPicture

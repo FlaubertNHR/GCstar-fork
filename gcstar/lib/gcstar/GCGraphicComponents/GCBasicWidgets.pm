@@ -21,11 +21,10 @@ package GCBasicWidgets;
 #  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
 #
 ###################################################
+
 use utf8;
 use Gtk2;
-#use GCBorrowings;
 use Encode;
-
 
 use strict;
 
@@ -2710,11 +2709,13 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 }
 
 {
-    package GCDialogHeader;
+    package GCDialogHeader;      # TODO remove as this packages doesn't seem to be used
     
     use Glib::Object::Subclass
                 Gtk2::HBox::
     ;
+    
+    use GCUtils 'localName';
     
     @GCDialogHeader::ISA = ('Gtk2::HBox', 'GCGraphicComponent');
     
@@ -2730,9 +2731,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{label}->set_markup("<span size='large' weight='bold'>$text</span>");
         $self->{label}->set_alignment(0,0.5);
         
-        if (-f $logosDir.$imageStock.'.png')
+        if (-f localName($logosDir.$imageStock.'.png'))
         {
-            $self->{image} = Gtk2::Image->new_from_file($logosDir.$imageStock.'.png');
+            $self->{image} = Gtk2::Image->new_from_file(localName($logosDir.$imageStock.'.png'));
             $self->pack_start($self->{image},0,1,5);
         }
         

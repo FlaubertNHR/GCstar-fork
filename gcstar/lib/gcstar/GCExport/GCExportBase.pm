@@ -32,8 +32,9 @@ use GCExportImport;
 
     use File::Basename;
     use File::Copy;
-    use GCUtils 'glob';
-    
+
+    use GCUtils qw(glob localName);
+
     #Methods to be overriden in specific classes
     
     sub new
@@ -149,7 +150,7 @@ use GCExportImport;
 
         $source =~ /.*?(\.[^.]*)$/;
         my $suffix = $1;
-        my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file($source);
+        my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($source));
         my ($width, $height) = ($pixbuf->get_width, $pixbuf->get_height);
         my $picWidth = $width * ($newHeight / $height);
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $picWidth, $newHeight, 1);
@@ -166,7 +167,7 @@ use GCExportImport;
         {
             $format = 'jpeg';
         }
-        $pixbuf->save($dest, $format);       
+        $pixbuf->save(localName($dest), $format);
     }
     
     sub duplicatePicture
@@ -197,7 +198,7 @@ use GCExportImport;
                 }
                 else
                 {
-                    copy($newPic, $dest);
+                    copy(localName($newPic), localName($dest));
                 }
                 $newPic = basename($dir).'/'.basename($dest);
             }
@@ -274,18 +275,22 @@ use GCExportImport;
 
         ($self->{dirName} = $self->{fileName}) =~ s/\.[^.]*?$//;
         $self->{dirName} .= '_images';
-        if ( -e $self->{dirName})
+        if ( -e localName($self->{dirName}))
         {
             my @images = glob $self->{dirName}.'/*';
-            unlink foreach (@images);
-            rmdir $self->{dirName};
-            unlink $self->{dirName} if ( -e $self->{dirName});
+            # TODO : Kerenoc : check deletion
+            foreach my $image(@images)
+            {
+                unlink localName($image);
+            }
+            rmdir localName($self->{dirName});
+            unlink localName($self->{dirName}) if ( -e localName($self->{dirName}));
         }
         if ($self->{options}->{withPictures})
         {
-            mkdir $self->{dirName};
+            mkdir localName($self->{dirName});
             #Get a copy of default picture
-            copy($self->{options}->{defaultImage},$self->{dirName});
+            copy(localName($self->{options}->{defaultImage}),localName($self->{dirName}));
             $self->{defaultImage} = basename($self->{dirName}).'/'
                                     .basename($self->{options}->{defaultImage});
        }
@@ -370,7 +375,7 @@ use GCExportImport;
 
         $self->postProcess(\$header, \$body);
 
-        open EXPORTFILE, ">".$options->{file};
+        open EXPORTFILE, ">".localName($options->{file});
         binmode( EXPORTFILE, ':utf8') if $self->needsUTF8;
         print EXPORTFILE "$header";
         print EXPORTFILE "$body";

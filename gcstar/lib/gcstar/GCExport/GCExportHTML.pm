@@ -34,7 +34,7 @@ use GCExport::GCExportBase;
     use File::Basename;
     use XML::Simple;
     use base qw(GCExport::GCExportBaseClass);
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
 
     our $FieldsList = 'GCSfields';
     our $GroupsList = 'GCSgroups';
@@ -85,7 +85,7 @@ use GCExport::GCExportBase;
         if ($self->{model})
         {
             $self->{modelsDir} = $ENV{GCS_SHARE_DIR}.'/html_models/'.$self->{model}->getName;
-            if ((! $self->{model}->getName) || (! -e $self->{modelsDir}))
+            if ((! $self->{model}->getName) || (! -e localName($self->{modelsDir})))
             {
                 $self->{modelsDir} = $self->{genericModelsDir};
                 $self->{genericModels} = 1;
@@ -219,9 +219,9 @@ use GCExport::GCExportBase;
         {
             $picFile = $self->{modelsDir}.'/'.$template.'.png';
         }
-        if (-f $picFile)
+        if (-f localName($picFile))
         {
-            my $image = Gtk2::Image->new_from_file($picFile);
+            my $image = Gtk2::Image->new_from_file(localName($picFile));
             $image->set_padding(10,10);
             $dialog->vbox->pack_start($image,0,0,0);
         }
@@ -340,7 +340,7 @@ use GCExport::GCExportBase;
         if ($template eq 'UseFile')
         {
             $file = $self->{options}->{modelFile};
-            if ( ! -e $file)
+           if ( ! -e localName($file))
             {
                 $self->{errors} = $self->getLang->{ModelNotFound};
                 return 0;
@@ -361,7 +361,7 @@ use GCExport::GCExportBase;
             $file =~ s/"//g;
         }
         # The problem should only happen when using command line, so a die is enough.
-        open FILE, $file or die "\nModel $template doesn't exist for this kind of collection";
+        open FILE, localName($file) or die "\nModel $template doesn't exist for this kind of collection";
         binmode(FILE, ':utf8' );
         $model = do { local $/; <FILE> };
         close FILE;
@@ -574,7 +574,7 @@ use GCExport::GCExportBase;
         
         if ($self->{options}->{open})
         {
-            $self->{options}->{parent}->launch($self->{fileName}, 'url');
+            $self->{options}->{parent}->launch(localName($self->{fileName}), 'url');
         }
         else
         {

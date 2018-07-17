@@ -27,6 +27,7 @@ use utf8;
 
 {
     package GCPluginParser;
+    
     use base qw(HTML::Parser);
     use LWP::Simple qw($ua);
     use LWP::Protocol::https;
@@ -35,7 +36,7 @@ use utf8;
     use HTML::Entities;
     use Encode;
     use File::Spec;
-
+    use GCUtils 'localName';
 
     sub new
     {
@@ -132,6 +133,7 @@ use utf8;
         $self->{loadedUrl} = $url if ! $noSave;
         my $response;
         my $result;
+        print "\nDBG loadPage ".$url;
         if ($debugPhase < 2 || (!(-f $debugFile)))
         {
             if ($post)
@@ -153,7 +155,7 @@ use utf8;
 
             if ($response->code ne '200')
             {
-                print "\nDBG PluginsBase response ".$response->code." url ".$url."\n";
+                print "PluginsBase response ".$response->code." url ".$url."\n";
                 return "";
             }
             eval {
@@ -161,7 +163,7 @@ use utf8;
             };
             if ($debugPhase == 1 || $debugPhase == 3)
             {
-                open DEBUG_FILE, ">$debugFile";
+                open DEBUG_FILE, ">".localName($debugFile);
                 binmode(DEBUG_FILE, ":utf8");
                 print DEBUG_FILE ($result || $response->content);
                 close DEBUG_FILE;
@@ -170,7 +172,7 @@ use utf8;
         else
         {
             local $/;
-            open DEBUG_FILE, "$debugFile";
+            open DEBUG_FILE, localName($debugFile);
             $result = <DEBUG_FILE>;
             close DEBUG_FILE;
             utf8::decode($result);

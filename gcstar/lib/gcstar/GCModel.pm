@@ -36,16 +36,17 @@ our $linkNameSeparator = '##';
 
 {
     package GCModelLoader;
-
-    use GCUtils 'glob';
     use XML::Simple;
+    
+    use GCUtils qw(glob localName);
+        
     $XML::Simple::PREFERRED_PARSER='XML::Parser';
     #$XML::Simple::PREFERRED_PARSER='XML::SAX::Expat';
 
     sub load
     {
         my ($self, $file) = @_;
-        open XML, $file;
+        open XML, localName($file);
         binmode(XML, ':utf8');
         $self->{xmlString} = do {local $/; <XML>};
         $self->loadFromString;
@@ -164,7 +165,7 @@ our $linkNameSeparator = '##';
     {
         my ($self, $file) = @_;
         
-        if (!open DATA, '>'.$file)
+        if (!open DATA, '>'.localName($file))
         {
             print "Could not save collection description in $file\n";
             return 0;
@@ -450,7 +451,7 @@ our $linkNameSeparator = '##';
         if (!$self->{userFilters})
         {
             my @filters;
-            mkdir $self->{userFiltersDir};
+            mkdir localName($self->{userFiltersDir});
             foreach my $filterFile(sort {uc($a) cmp uc($b)} glob($self->{userFiltersDir}.'/*'))
             {
                 my $xs = XML::Simple->new;
@@ -517,7 +518,7 @@ our $linkNameSeparator = '##';
         my ($self, $names) = @_;
         foreach my $name(@$names)
         {
-            unlink $self->filterNameToFile($name);
+            unlink localName($self->filterNameToFile($name));
         }
     }
 
@@ -525,7 +526,7 @@ our $linkNameSeparator = '##';
     {
         my ($self, $name) = @_;
         return 1 if exists $self->{isUserFilterSaved}->{$name};
-        return 1 if -e $self->filterNameToFile($name);
+        return 1 if -e localName($self->filterNameToFile($name));
     }
 
     sub addDefaultFields
@@ -1424,7 +1425,7 @@ our $linkNameSeparator = '##';
             my $info = $self->getInitInfo;
             
             # Then try to load user ones
-            if ( -r $self->{defaultValuesFile})
+            if ( -r localName($self->{defaultValuesFile}))
             {
                 my $backend = $self->getDefaultValuesBackend;
                 my $loaded = $backend->load;
@@ -1582,7 +1583,6 @@ our $linkNameSeparator = '##';
     package GCModelsChanges;
 
     use File::Basename;
-    use GCUtils 'glob';
     my %versionwithchanges;
 
     sub new
@@ -1656,14 +1656,14 @@ our $linkNameSeparator = '##';
     package GCModelsCache;
 
     use File::Basename;
-    use GCUtils 'glob';
+    use GCUtils qw(glob localName);
 
     sub new
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        mkdir $ENV{GCS_DATA_HOME}.'/GCModels/';
-        mkdir $ENV{GCS_DATA_HOME}.'/Filters/';
+        mkdir localName($ENV{GCS_DATA_HOME}.'/GCModels/');
+        mkdir localName($ENV{GCS_DATA_HOME}.'/Filters/');
         my $self  = {
             parent => $parent,
             cache => {},
@@ -1693,7 +1693,7 @@ our $linkNameSeparator = '##';
                 my $file = $dir.$name;
                 $file .= $self->{modelsSuffix}
                     if $file !~ /$self->{modelsSuffix}$/;
-                next if ! -e $file;
+                next if ! -e localName($file);
                 $self->{cache}->{$cacheId} = GCModelLoader->new($self->{parent},
                                                                 $file,
                                                                 ($dir eq $self->{persoDirectory}));
@@ -1709,7 +1709,7 @@ our $linkNameSeparator = '##';
     {
         my ($self, $file) = @_;
         my $result;
-        open DATA, $file;
+        open DATA, localName($file);
         
         while (<DATA>)
         {
@@ -1787,7 +1787,7 @@ our $linkNameSeparator = '##';
         my ($self, $file) = @_;
         my $result;
         
-        open FILE, $file;
+        open FILE, localName($file);
         my $lang;
         while (<FILE>)
         {
@@ -1801,7 +1801,7 @@ our $linkNameSeparator = '##';
         }
         close FILE;
 
-        open LANG, $ENV{GCS_LIB_DIR}.'/GCLang/'.$self->{langName}."/GCModels/$lang.pm";
+        open LANG, localName($ENV{GCS_LIB_DIR}.'/GCLang/'.$self->{langName}."/GCModels/$lang.pm");
         binmode(LANG, ':utf8');
         while (<LANG>)
         {

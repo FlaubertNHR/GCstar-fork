@@ -28,7 +28,7 @@ use Cwd 'abs_path';
 use Gtk2;
 
 use base 'Exporter';
-our @EXPORT_OK = qw(glob);
+our @EXPORT_OK = qw(glob localName);
 
 our $margin = 12;
 our $halfMargin = $margin / 2;
@@ -89,7 +89,7 @@ sub glob
 {
     my ($pattern) = @_;
     $pattern = '"'.$pattern.'"' if $pattern =~ /[^\\] /;
-    return glob "$pattern";
+    return glob localName("$pattern");
 }
 
 sub pathToUnix
@@ -99,6 +99,7 @@ sub pathToUnix
     $path = abs_path($path) if $canonical;
     return $path;
 }
+
 
 sub sizeToHuman
 {
@@ -478,12 +479,22 @@ sub setWidgetPixmap
 }
 
 use File::Basename;
+use File::Path;
+use File::Copy;
+
+sub localName
+{
+	# change file name encoding if necessary (Windows)
+    my $file = shift;
+    return Encode::encode(locale_fs => $file) if ($^O =~ /win32/i);
+    return $file;
+}
 
 sub getDisplayedImage
 {
     my ($displayedImage, $default, $file, $fileDir) = @_;
 
-    $displayedImage = $default if ! $displayedImage;
+    $displayedImage = $default if (! $displayedImage);
     if (!File::Spec->file_name_is_absolute($displayedImage))
     {
         my $dir;
@@ -495,12 +506,12 @@ sub getDisplayedImage
         {
             $dir = '.';
         }
-        if (-f "$dir/$displayedImage")
+        if (-f localName("$dir/$displayedImage"))
         {
             $displayedImage = $dir.'/'.$displayedImage;
         }
     }
-    $displayedImage = $default if ! -f $displayedImage;
+    $displayedImage = $default if (! -f localName($displayedImage));
 
     return GCUtils::pathToUnix($displayedImage);
 }
@@ -563,7 +574,7 @@ sub downloadFile
             close DEBUG_FILE;
             #utf8::decode($result);
         }
-        open FILE, ">:raw", "$dest";
+        open FILE, ">:raw", localName("$dest");
         print FILE $result || $response->content;
         close FILE;
 }
@@ -580,7 +591,7 @@ sub downloadFileOld
     $browser->agent($settings->{agent});
     $browser->ssl_opts(verify_hostname => 0);
     $browser->default_headers->referer($url);
-    $browser->get($url, ':content_file' => $dest);
+    my $result = $browser->get($url, ':content_file' => localName($dest));
 }
 use POSIX qw/strftime/;
 sub timeToStr

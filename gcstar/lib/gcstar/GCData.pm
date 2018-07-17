@@ -24,7 +24,6 @@ package GCData;
 
 use strict;
 
-
 {
     package GCItems;
     #
@@ -36,6 +35,7 @@ use strict;
     use File::Path;
     use File::Basename;
 
+    use GCUtils 'localName';
     use GCModel;
     use GCBackend::GCBackendXmlParser;
 
@@ -594,10 +594,9 @@ use strict;
     sub removeMarkedPictures
     {
         my $self = shift;
-        my $image;
-        foreach $image(@{$self->{imagesToBeRemoved}})
+        foreach my $image(@{$self->{imagesToBeRemoved}})
         {
-            unlink $image;
+            unlink localName($image);
         }
 
         $self->{imagesToBeRemoved} = [];
@@ -614,9 +613,9 @@ use strict;
     {
         my $self = shift;
         my $image;
-        foreach (@{$self->{imagesToBeAdded}})
+        foreach my $image(@{$self->{imagesToBeAdded}})
         {
-            unlink $_;
+            unlink localName($image);
         }
         $self->{oldImagesDirectory} = {};
         $self->{newImagesDirectory} = undef;
@@ -839,7 +838,7 @@ use strict;
     {
         my ($self) = @_;
         eval {
-            mkpath $self->{newImagesDirectory};
+            mkpath localName($self->{newImagesDirectory});
             my $file;
             my $dataFile = $self->{previousFile} ? $self->{previousFile}  : $self->{options}->file;
             foreach (@{$self->getItemsListFiltered})
@@ -851,20 +850,19 @@ use strict;
                                                        $dataFile);
                     # Not moving picture if it is not in the previous directory
                     next if !$file;
-                    next if ! exists $self->{oldImagesDirectory}->{Cwd::realpath(dirname($file))};
+                    next if ! exists $self->{oldImagesDirectory}->{Cwd::realpath(localName(dirname($file)))};
                     (my $suffix = $file) =~ s/.*?(\.[^.]*)$/$1/;
                     my $new = 
                         $self->{parent}->getUniqueImageFileName(
                             $suffix, 
                             $_->{$self->{model}->{commonFields}->{title}});
-                    
                     if ($self->{copyImagesWhenChangingDir})
                     {
-                        copy $file, $new;
+                        copy localName($file), localName($new);
                     }
                     else
                     {
-                        move $file, $new;
+                        move localName($file), localName($new);
                     }
                     $_->{$pic} = $new;
                 }

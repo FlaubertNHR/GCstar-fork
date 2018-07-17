@@ -25,7 +25,7 @@
 
 use strict;
 use File::Basename;
-use GCUtils 'glob';    
+use GCUtils qw(glob localName);    
 use GCDialogs;
 
 use base 'Exporter';
@@ -1606,7 +1606,7 @@ sub loadAllPlugins
                 next if ($fieldsInfo->{$field}->{type} eq 'url');
                 if (! $self->{$field.'Cb'}->get_active)
                 {
-                    unlink $self->{info}->{$field}
+                    unlink localName($self->{info}->{$field})
                         if ($fieldsInfo->{$field}->{type} eq 'image')
                         && ($self->{info}->{$field} !~ m,^(http|https)://,);
                     $self->{info}->{$field} = $ignore;

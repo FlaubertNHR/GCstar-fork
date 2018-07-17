@@ -126,6 +126,9 @@ $hasAboutDialog = 0 if $@;
 
 {
     package GCAboutDialog;
+    
+    use GCUtils 'localName';
+    
     if (!$hasAboutDialog)
     {
         use base "Gtk2::Dialog";
@@ -174,7 +177,7 @@ $hasAboutDialog = 0 if $@;
             };
             bless ($self, $class);
             
-            open LICENSE, "<".$ENV{GCS_SHARE_DIR}.'/LICENSE';
+            open LICENSE, "<".localName($ENV{GCS_SHARE_DIR}.'/LICENSE');
             my $license = do {local $/; <LICENSE>};
             close LICENSE;
             my @authors = split m/\n/, $parent->{lang}->{AboutWho};
@@ -277,7 +280,8 @@ $hasAboutDialog = 0 if $@;
 {
     package GCImageDialog;
     use base "Gtk2::Dialog";
-
+    use GCUtils 'localName';
+    
     sub show
     {
         my $self = shift;
@@ -316,10 +320,10 @@ $hasAboutDialog = 0 if $@;
         $self->{parent} = $parent;
         $self->{windowParent} = $windowParent;
 
-        if (-f $file)
+        if (-f localName($file))
         {
             $self->{image} = Gtk2::Image->new;
-            $self->{originalPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($file);            
+            $self->{originalPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file(localName($file));
             $self->{image}->set_from_pixbuf($self->{originalPixbuf});
             $self->{image}->set_size_request(0,0);
             $self->{scrollArea} = new Gtk2::ScrolledWindow;
@@ -433,6 +437,8 @@ $hasAboutDialog = 0 if $@;
     package GCDependenciesDialog;
     use base "Gtk2::Dialog";
 
+    use GCUtils qw(glob localName);
+
     sub show
     {
         my $self = shift;
@@ -469,7 +475,7 @@ $hasAboutDialog = 0 if $@;
         }
         foreach my $file(@files)
         {
-            open FILE, $file;
+            open FILE, localName($file);
             while (<FILE>)
             {
                 if (
@@ -1085,6 +1091,7 @@ $hasAboutDialog = 0 if $@;
     use File::Basename;
     use File::Spec;
     use Cwd 'realpath';
+    use GCUtils 'localName';
 
     sub new
     {
@@ -1158,7 +1165,7 @@ $hasAboutDialog = 0 if $@;
     {
         my ($self, $file) = @_;
         
-        #$file = GCUtils::pathToUnix($file);
+        $file = GCUtils::pathToUnix($file);
         if ($self->{autoAppend})
         {
             my $tmpFilter = $self->{dialog}->get_filter;
@@ -1189,7 +1196,6 @@ $hasAboutDialog = 0 if $@;
         my ($self, $file) = @_;
         
         my $dir = '.';
-
         if (! $file)
         {
             # directory of last visited file
@@ -1198,10 +1204,9 @@ $hasAboutDialog = 0 if $@;
             my $defaultDir = $options->history;
             $defaultDir =~ s/\|.*//;
             $dir = dirname($defaultDir);
-            $dir = $ENV{HOME}.'/' if (! -d $dir);
+            $dir = $ENV{HOME}.'/' if (! -d localName($dir));
             $file = $dir;
         }
-
         if (! File::Spec->file_name_is_absolute( $file ))
         {
             $dir = dirname($self->{parent}->{options}->file)
@@ -1209,22 +1214,31 @@ $hasAboutDialog = 0 if $@;
     	        && ($self->{parent}->{options}->file);
         }
         my $empty = 0;
-        $file = $ENV{HOME}.'/' if !$file;
-		$file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
-        $file =~ s/\//\\/g if ($^O =~ /win32/i);
-        $file = Cwd::realpath($file)
-            if -e $file;
+
+        $file = $dir.'/'.$file if (! File::Spec->file_name_is_absolute( $file ));
+
+        $file = Cwd::realpath(localName($file))
+            if -e localName($file);
+        # $file =~ s/\//\\/g if ($^O =~ /win32/i);
         $empty = 1 if $file eq '';
         eval {
-            $self->{dialog}->set_filename($file) if (!$empty && !(-d $file));
-            $self->{dialog}->set_current_folder($file.'/')
-                if (($self->{type} eq 'new') && 
-                (($empty) || (-d $file)));
+            $self->{dialog}->set_filename(localName($file)) if (!$empty && !(-d localName($file)));
+           
+            if (($self->{type} eq 'new') && 
+                (($empty) || (-d localName($file))))
+            {
+                $self->{dialog}->set_current_folder(localName($file.'/'))
+            }
+            else
+            { 
+                my $direct = dirname($file);
+                $self->{dialog}->set_current_folder(localName($direct));
+            }
         };
         if ($self->{preview})
         {
             $self->updatePreview($self) if ($self->{type} eq 'old');
-            $self->{preview}->setValue($file) if ($self->{type} eq 'new');
+            $self->{preview}->setValue(localName($file)) if ($self->{type} eq 'new');
         }
     }
 
@@ -1286,7 +1300,7 @@ $hasAboutDialog = 0 if $@;
             $response = $self->{dialog}->run;
             return $response if ($response ne 'ok');
             my $filename = $self->get_filename;
-            if (-e $filename)
+            if (-e localName($filename))
             {
                 my  $dialog = Gtk2::MessageDialog->new($self->{dialog},
                                                        [qw/modal destroy-with-parent/],

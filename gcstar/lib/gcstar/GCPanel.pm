@@ -734,11 +734,11 @@ use strict;
     use Glib::Object::Subclass
                 Gtk2::Frame::
     ;
-
     @GCReadOnlyPanel::ISA = ('GCItemPanel');
 
     use File::Basename;
-
+    use GCUtils 'localName';
+    
     sub new
     {
         my ($proto, $parent, $options, $layout) = @_;
@@ -797,7 +797,7 @@ use strict;
         $self->{styles} = {};
         my $styleFile = $ENV{GCS_SHARE_DIR}.'/panels/'.$style;
         
-        open STYLE, $styleFile;
+        open STYLE, localName($styleFile);
         while (<STYLE>)
         {
             chomp;

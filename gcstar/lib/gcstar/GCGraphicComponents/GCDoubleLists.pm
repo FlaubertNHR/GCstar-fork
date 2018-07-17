@@ -339,7 +339,8 @@ use GCUtils;
     package GCFieldsSelectionWidget;
     
     use base 'GCDoubleListWidget';
-    
+    use GCUtils 'localName';
+
     sub getInitData
     {
         my $self = shift;
@@ -389,7 +390,7 @@ use GCUtils;
         if ($response eq 'ok')
         {
             $self->{filename} = $fileDialog->get_filename;
-            open FILE, '<'.$self->{filename};
+            open FILE, '<'.localName($self->{filename});
             my $model = <FILE>;
             chop $model;
             if ($model eq $self->{model}->getName)
@@ -428,7 +429,7 @@ use GCUtils;
         if ($response eq 'ok')
         {
             $self->{filename} = $fileDialog->get_filename;
-            open FILE, '>'.$self->{filename};
+            open FILE, '>'.localName($self->{filename});
             print FILE $self->{model}->getName, "\n" if $self->{model};
             foreach (@{$self->{usedArray}})
             {

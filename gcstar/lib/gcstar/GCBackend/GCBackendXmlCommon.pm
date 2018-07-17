@@ -32,6 +32,8 @@ use filetest 'access';
     use File::Temp qw/ tempfile /;
     use File::Copy;
 
+    use GCUtils 'localName';
+
     my %xmlConv = (
                    '&' => '&amp;',
                    '"' => '&quot;',
@@ -54,8 +56,8 @@ use filetest 'access';
     {
         my $self = shift;
         my $version = undef;
-        return $version if (! -r $self->{file});
-        open DATA, $self->{file};
+        return $version if (! -r localName($self->{file}));
+        open DATA, localName($self->{file});
         binmode(DATA, ':utf8');
         while (<DATA>)
         {
@@ -71,7 +73,7 @@ use filetest 'access';
     sub prepareModel
     {
         my ($self, $file) = @_;
-        open COLLECTION, $file;
+        open COLLECTION, localName($file);
         my $model;
         while (<COLLECTION>)
         {
@@ -302,7 +304,7 @@ use filetest 'access';
         close $tmpFd;
 
         # Now everything is OK, we move the temporary file over the correct one
-        if (!move($tmpFile, $self->{file}))
+        if (!move(localName($tmpFile), localName($self->{file})))
         {
             my @error = ('SaveError', $!);
             return {error => \@error};
