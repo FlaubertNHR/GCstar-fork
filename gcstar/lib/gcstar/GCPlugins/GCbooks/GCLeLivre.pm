@@ -86,6 +86,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         $self->{inside}->{$tagname}--;
         $self->{isComm} = 0 if ($tagname eq 'div');
+        $self->{curInfo}->{description} .= "\n" if ($self->{isComm} && $tagname eq 'p');
     }
 
     sub text
