@@ -28,7 +28,7 @@ use GCExtract;
 {
     package GCExtract::GCfilmsExtracter;
     use base 'GCItemExtracter';
-
+    
     use GCUtils 'localName';
     
     sub new
@@ -37,7 +37,7 @@ use GCExtract;
         my $class = ref($proto) || $proto;
         my $self  = $class->SUPER::new(@_);
         bless ($self, $class);
-
+        
         return $self;
     }
     
@@ -303,6 +303,60 @@ use GCExtract;
         
         return $info;
     }
+
+    sub getExifInfo
+    {
+        my $self = shift;
+        my $fln = $self->{fileName};
+        my $exifTool;
+        
+        # Image::ExifTool may not be present : prevent syntax error
+        eval '$exifTool = new Image::ExifTool;';
+        
+        my $exifinfo = $exifTool->ImageInfo($fln);
+        my $info = {};
+
+        $info->{type} = $exifinfo->{FileType}.':'.$exifinfo->{VideoCodecID};
+        #$info->{audioEncoding} = substr $exifinfo->{AudioCodecID}, 2;
+        
+	my $audCount=0;
+	my $subCount=0;
+        my $tracki=0;
+	my $tc="";
+	my $audInfo="";
+	my $subInfo="";
+        while ($exifinfo->{"TrackType".$tc}){
+		my $trt=$exifinfo->{"TrackType".$tc};
+		my $trl=$exifinfo->{"TrackLanguage".$tc};
+		my $trn=$exifinfo->{"TrackName".$tc};
+		my $succcpc=utf8::decode($trn);
+		if ($trt eq 'Audio'){
+			my $atc=$audCount>0?" (".$audCount.")":"";
+			my $trc=$exifinfo->{"AudioCodecID".$atc};
+			$info->{audioAll}->[$audCount]->[0] = $trl.":".$trn;
+			$info->{audioAll}->[$audCount]->[1] = substr $trc, 2;
+			$audInfo=$audInfo.($audInfo?";":"").$trl.":".$trc;
+			$audCount++;
+		}elsif($trt eq 'Subtitle'){
+			$info->{subtitle}->[$subCount]->[0] = $trl.":".$trn;
+			$subInfo=$subInfo.($subInfo?";":"").$trl;
+			$subCount++;
+		}
+                $tracki++;
+		$tc=" (".$tracki.")";
+        }
+	$info->{audioEncoding} = $audInfo;
+	$info->{subtitleInfo} = $subInfo;
+
+        
+        $info->{width} =  $exifinfo->{ImageWidth};
+        $info->{height} = $exifinfo->{ImageHeight};
+        
+        $info->{length} = $exifinfo->{Duration};
+
+        return $info;
+    }
+
     
     sub findOgmPage
     {
@@ -421,7 +475,7 @@ use GCExtract;
         $self->{magic} = $magic;
         read FILE,$magic,4;
         my $numMagic = unpack("N",$magic);
-                
+
         if ($magic eq 'RIFF')
         {
             $info = $self->getAviInfo;
@@ -433,6 +487,18 @@ use GCExtract;
         elsif (($numMagic == 0x000001ba) || ($numMagic == 0x000001b3))
         {
             $info = $self->getMpgInfo;
+        }
+        elsif ($numMagic == 0x1a45dfa3)
+        {
+            close FILE;
+            
+            # check if Image::ExifTool module is present
+            eval 'use Image::ExifTool';
+            if ($@)
+            {
+                $info = $self->getExifInfo;
+            }
+ 
         }
         else
         {
@@ -450,7 +516,12 @@ use GCExtract;
         $result->{time} = {displayed => $info->{length}, value => $info->{length}};
         $result->{video} = {displayed => $info->{type}, value => $info->{type}};
         my $currentAudio = $self->{panel}->audio;
-        if ($info->{audioEncoding})
+	if ($info->{audioAll})
+	{
+            $result->{audio}->{value} = $info->{audioAll};
+            $result->{audio}->{displayed} = $info->{audioEncoding};
+	}
+        elsif ($info->{audioEncoding})
         {
             $currentAudio->[0]->[1] = $info->{audioEncoding};
             $result->{audio}->{value} = $currentAudio;
@@ -465,13 +536,17 @@ use GCExtract;
                 $info->{width}.'*'.$info->{height};
             $result->{comment}->{value} = $comment . $result->{comment}->{displayed};
         }
+	if ($info->{subtitle}){
+	    $result->{subt}->{value} = $info->{subtitle};
+	    $result->{subt}->{displayed} = $info->{subtitleInfo};
+	}
         
         return $result;
     }
     
     sub getFields
     {
-        return ['time', 'video', 'audio', 'comment'];
+        return ['time', 'video', 'audio', 'comment', 'subt'];
     }
 }
 
