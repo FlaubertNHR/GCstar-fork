@@ -3666,23 +3666,23 @@ use Gtk2;
                     # One url has been dropped, parse it for item data
                     $self->loadUrl($files[0]);
                 }
-                elsif ((grep {$_ eq $extension} @GCBaseWidgets::videoExtensions)
+                elsif ((grep {$_ eq $extension} @GCBasicWidgets::videoExtensions)
                          && ($self->{model}->{collection}->{name} eq 'GCfilms'))
                 {
                     # At least one video file was dropped and a movie collection is open    
-                    $self->handleDroppedFiles(\@files, \@GCBaseWidgets::videoExtensions, 'trailer');
+                    $self->handleDroppedFiles(\@files, \@GCBasicWidgets::videoExtensions, 'trailer');
                 }
-                elsif ((grep {$_ eq $extension} @GCBaseWidgets::ebookExtensions)
+                elsif ((grep {$_ eq $extension} @GCBasicWidgets::ebookExtensions)
                          && ($self->{model}->{collection}->{name} eq 'GCbooks'))
                 {
                     # At least one ebook file was dropped and a book collection is open    
-                    $self->handleDroppedFiles(\@files, \@GCBaseWidgets::ebookExtensions, 'digitalfile');
+                    $self->handleDroppedFiles(\@files, \@GCBasicWidgets::ebookExtensions, 'digitalfile');
                 }
-                elsif ((grep {$_ eq $extension} @GCBaseWidgets::audioExtensions)
+                elsif ((grep {$_ eq $extension} @GCBasicWidgets::audioExtensions)
                          && ($self->{model}->{collection}->{name} eq 'GCmusics'))
                 {
                     # At least one audio file was dropped and a music collection is open    
-                    $self->handleDroppedFiles(\@files, \@GCBaseWidgets::audioExtensions, 'playlist');
+                    $self->handleDroppedFiles(\@files, \@GCBasicWidgets::audioExtensions, 'playlist');
                 }
                 else
                 {
