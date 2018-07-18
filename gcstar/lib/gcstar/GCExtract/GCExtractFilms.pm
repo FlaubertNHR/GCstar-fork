@@ -492,7 +492,7 @@ use GCExtract;
             
             # check if Image::ExifTool module is present
             eval 'use Image::ExifTool';
-            if ($@)
+            if (! $@)
             {
                 $info = $self->getExifInfo;
             }
