@@ -121,6 +121,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPage} = 2 if $self->{isPage}; 
                 $self->{isAuthor} = 2 if $self->{isAuthor};
                 $self->{isTranslator} = 2 if $self->{isTranslator};
+                $self->{isArtist} = 2 if $self->{isArtist};
             }
         }
     }
@@ -188,6 +189,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $origtext = ' - '.$origtext if ($self->{curInfo}->{title} ne '');
                 $self->{curInfo}->{title} .= $origtext if ($origtext ne '' && $origtext ne ' - ');
+                if ($self->{curInfo}->{title} =~ /(.*) - Tome (\d+) : /)
+                {
+                    $self->{curInfo}->{serie} = $1;
+                    $self->{curInfo}->{volume} = $2;
+                }
                 $self->{isTitle} = 0 ;
             }
             elsif ($self->{isAnalyse} eq 2)
@@ -199,6 +205,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPublication} = 1 if ($origtext =~ m/Date de parution/i);
                 $self->{isPage} = 1 if ($origtext =~ m/pages/i);
                 $self->{isTranslator} = 1 if ($origtext =~ m/Traduction/i);
+                $self->{isArtist} = 1 if ($origtext =~ m/Illustration/i);
                 $self->{isAuthor} = 1 if ($origtext =~ m/(Auteur|Dessinateur|Sc.nario)/i);
                 $self->{isAnalyse} = 1 ;
             }
@@ -216,6 +223,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $origtext =~ s/,//;
                 $self->{curInfo}->{translator} = $origtext;
                 $self->{isTranslator} = 0;
+            }
+            elsif ($self->{isArtist} eq 2)
+            {
+                # Enleve les virgules
+                $origtext =~ s/,//;
+                $self->{curInfo}->{artist} = $origtext if ! ($origtext =~ m/illustration/i);
+                $self->{isArtist} = 0;
             }
             elsif ($self->{isISBN} eq 2)
             {
@@ -236,12 +250,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 if ($origtext =~ m/(.*),.* ([0-9]+) *$/)
                 {
-                    $self->{curInfo}->{serie} = $1;
+                    $self->{curInfo}->{edition} = $1;
                     $self->{curInfo}->{rank} = $2;
                 }
                 else 
                 {
-                    $self->{curInfo}->{serie} = $origtext;
+                    $self->{curInfo}->{edition} = $origtext;
                 }
                 $self->{isSerie} = 0 ;
             }
@@ -284,17 +298,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             publisher => 1,
         };
 
-        $self->{isTitle} = 0;
-        $self->{isAuthor} = 0;
-        $self->{isPublisher} = 0;
-        $self->{isISBN} = 0;
-        $self->{isPublication} = 0;
-        $self->{isFormat} = 0;
-        $self->{isSerie} = 0;
-        $self->{isPage} = 0;
-        $self->{isDescription} = 0;
-        $self->{isTranslator} = 0;
-
         return $self;
     }
 
@@ -323,6 +326,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
             $html =~ s|\x{8C}|OE|gi;
             $html =~ s|\x{9C}|oe|gi;
         }        
+
+        $self->{isTitle} = 0;
+        $self->{isAuthor} = 0;
+        $self->{isPublisher} = 0;
+        $self->{isISBN} = 0;
+        $self->{isPublication} = 0;
+        $self->{isFormat} = 0;
+        $self->{isSerie} = 0;
+        $self->{isPage} = 0;
+        $self->{isDescription} = 0;
+        $self->{isTranslator} = 0;
+        $self->{isArtist} = 0;
+
         return $html;
     }
 
