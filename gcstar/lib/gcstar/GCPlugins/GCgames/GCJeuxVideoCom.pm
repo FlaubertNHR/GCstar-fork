@@ -88,18 +88,20 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub loadMultipleResults
     {
         my ($self, $url) = @_;
-        my $page = $self->loadPage($url);        $page =~ /<div\s+class="game-top-version-dispo">(.*?)<\/div>/s;
-        my $tabs = $1;
-        $page =~ /<strong>Sortie\s+France\s+:\s+<\/strong>(.*)/i;
+        my $page = $self->loadPage($url);
+        $page =~ m/<time>([^<]*)<\/time>/s;
         my $released = $1;
-        $page =~ /<h1\s+class="highlight">(.*?)<\/h1>/i;
-		my $name = $1;
-		$name =~ s/&#039;/'/g;
-		$name =~ s/&amp;/&/g;
-        my @lines = split /\n/, $tabs;
+        $page =~ m/Banner__title">([^<]*)</s;
+        my $name = $1;
+        $name =~ s/&#039;/'/g;
+        $name =~ s/&amp;/&/g;       
+        $page =~ s/.*Banner__platforms[^<]*</</s;
+        $page =~ s/<\/ul>.*//s;
+        my @lines = split /href="/, $page;
+        my $platform = '';
         foreach my $line (@lines)
         {
-            if ($line =~ /href="([^"]*)".*?>([0-9a-zA-Z_. -]*)<\/a>/)
+            if ($line =~ /(\/jeux[^"]*)".*Link *">\n* *([0-9a-zA-Z_. -]*).*<\/a>/s)
             {
                 my $url = $1;
                 my $platform = $self->getPlatformName($2);
@@ -128,18 +130,20 @@ use GCPlugins::GCgames::GCgamesCommon;
         $self->{inside}->{$tagname}++;
         if ($self->{parsingList})
         {
+            return if $self->{ending};
             if ($tagname eq 'span') 
             {
                 if (($attr->{class} =~ /JvCare\s+([0-9A-F]*)\s+lien-jv/) && ($attr->{title} ne ""))
                 {
                     my $url = $self->decryptUrl($1);
+                    print $url, $origtext;
                     if (! exists $self->{urls}->{$url})
                     {
                         if ($url =~ /\/$/)
                         {
                             #If it ends with a /, it means it's a multi-platform game, and the link points to a common page
                             $self->loadMultipleResults($url);
-							$self->{urls}->{$url} = 1;
+                            $self->{urls}->{$url} = 1;
                         }
                         else
                         {
@@ -154,7 +158,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 	                        {
 				                if (!($array[$#array] =~ /date/i))
                 				{
-									$self->{itemsList}[$self->{itemIdx}]->{released} = $array[$#array];
+							$self->{itemsList}[$self->{itemIdx}]->{released} = $array[$#array];
 				                }
     	                    }
 
@@ -167,6 +171,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{isPlatform} = 1;
                 }
+            }
+            elsif ($tagname eq 'div' && $attr->{class} eq 'recherche-aphabetique-sous-titre')
+            {
+                $self->{ending} = 1;
             }
         }
         elsif ($self->{parsingTips})
@@ -203,13 +211,9 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{curInfo}->{$self->{is}} = $attr->{'data-selector'};
                     $self->{is} = '';
                 }
-                if ($attr->{class} =~ 'label-support active')
+                if ($attr->{class} =~ m/platformLink--active/)
                 {
                     $self->{is} = 'platform';
-                }
-                elsif ($attr->{itemprop} eq 'description') 
-                {
-                    $self->{curInfo}->{description} = $attr->{content};
                 }
                 elsif ($attr->{itemprop} eq 'datePublished') 
                 {
@@ -220,10 +224,6 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{is} = 'genre';
                 }
-                elsif ($attr->{class} eq 'recto-jaquette actif')
-                {
-                    $self->{is} = 'boxpic';
-                }
                 elsif ($attr->{class} eq 'verso-jaquette actif')
                 {
                     $self->{is} = 'backpic';
@@ -232,6 +232,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{curInfo}->{$self->{is}} = 'http:'.$attr->{'data-selector'};
                     $self->{is} = '';
+                }
+                elsif ($attr->{class} =~ m/Banner__title/)
+                {   
+                    $self->{is} = 'name';
                 }
             }
             elsif ($tagname eq 'div')
@@ -252,6 +256,18 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{curInfo}->{exclusive} = 0;
                 }
+                elsif ($attr->{class} =~ m/CharacteristicsDetailed__tr/)
+                {
+                    $self->{is} = undef;
+                }
+            }
+            elsif ($tagname eq 'text' && $attr->{class} =~ m/gameCharacteristicsMain__gaugeText/)
+            {
+                $self->{is} = 'ratingpress';
+            } 
+            elsif (0 && $tagname eq 'h1' && $attr->{class} =~ m/breadcrumb__currentItem/)
+            {
+                    $self->{is} = 'name';                
             }
             elsif ($tagname eq 'img')
             {
@@ -268,6 +284,14 @@ use GCPlugins::GCgames::GCgamesCommon;
                         $self->{is} = '';
                     }
                 }
+                elsif ($attr->{class} =~ m/_coverImage/ && ! $self->{curInfo}->{boxpic})
+                {
+                    $self->{curInfo}->{boxpic} = $attr->{src};
+                }
+            }
+            elsif ($tagname eq 'p' && $attr->{class} =~ m/_synopsis/)
+            {
+                $self->{is} = 'description';
             }
             elsif (($tagname eq 'h2') && ($attr->{class} =~ /titre-bloc/))
             {
@@ -323,6 +347,8 @@ use GCPlugins::GCgames::GCgamesCommon;
             # Enleve les blancs en fin de chaine
             #$origtext =~ s/\s+$//;
             # There are problems with some texts if ended blanks are removed
+            return if $origtext eq '';
+            
             if ($self->{isTip} eq 1)
             {
                 $origtext =~ s|Gameboy|Game Boy|gi;
@@ -358,7 +384,9 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             $origtext =~ s/^\s*//;
             $origtext =~ s/[\s\n]*$//;
-            if ($self->{is} && $origtext && $origtext ne '|')
+            return if $origtext eq '';
+            
+            if ($self->{is} && $origtext ne '|')
             {
                 if ($self->{is} eq 'genre')
                 {
@@ -393,7 +421,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 		                $self->{isTip} = 0;
 	                }
                 }
-                elsif ($origtext eq 'Editeur(s) / Développeur(s) :')
+                elsif ($origtext eq 'Editeur(s) / Développeur(s)')
                 {
                     $self->{is} = 'editor';
                 }
@@ -401,7 +429,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{is} = 'developer' if ! $self->{curInfo}->{developer};
                 }
-                elsif ($origtext eq 'Sortie France :')
+                elsif ($origtext eq 'Date de sortie :')
                 {
                     $self->{is} = 'released'; # deprecated ????
                 }
@@ -412,6 +440,10 @@ use GCPlugins::GCgames::GCgamesCommon;
                 elsif ($origtext =~ /^Genre/)
                 {
                     $self->{is} = 'genre';
+                }
+                elsif ($origtext =~ /^Support/)
+                {
+                    $self->{is} = undef;
                 }
             }
         }
@@ -452,6 +484,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             $self->{isReleased} = 0;
             $self->{isPlatform} = 0;
             $self->{urls} = {};
+            $self->{ending} = 0;
             $html =~ s/<\/?b>//ge;
         }
         elsif ($self->{parsingTips})
