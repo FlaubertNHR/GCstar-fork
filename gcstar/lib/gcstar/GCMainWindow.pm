@@ -1320,7 +1320,9 @@ use Gtk2;
         for my $picInfo(@$pictures)
         {
             my $picUrl = $picInfo->[0];
-            my ($name,$path,$suffix) = fileparse($picUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
+            my $cleanPicUrl = $picUrl;
+            $cleanPicUrl =~ s/\?.*//;
+            my ($name,$path,$suffix) = fileparse($cleanPicUrl, "\.gif", "\.jpg", "\.jpeg", "\.png");
             $suffix ||= $self->{defaultPictureSuffix};
             my $picture = $self->getUniqueImageFileName($suffix, $title);
     
