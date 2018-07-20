@@ -71,7 +71,7 @@
             <fileset dir="${src}">
                 <include name="LICENSE"/>
                 <include name="lib/**"/>
-                <include name="bin/*"/>
+                <include name="bin/gcstar.exe"/>
                 <include name="share/gcstar/**"/>
             </fileset>
         </copy>
