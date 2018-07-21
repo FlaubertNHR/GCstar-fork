@@ -320,6 +320,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             if ($tagname eq "a" and $attr->{href} =~ m/\/film\/[0-9]+-.*/)
             {
                 $self->{isMovie} = 1;
+                return if ( $self->{itemIdx} ne -1 && $self->{itemsList}[ $self->{itemIdx} ]->{url} eq $attr->{href} );
                 $self->{itemIdx}++;
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $attr->{href};
                 $self->{insideDetails} = 1 if ($self->{insideOtherMovies} != 1);
@@ -352,48 +353,53 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
 
             # Poster
-            if (    $tagname eq "img"
-                and $attr->{src} =~ /^http:\/\/img\.csfd\.cz\/posters\//)
+            elsif (    $tagname eq "img"
+                and $attr->{src} =~ /\/\/img\.csfd\.cz\/.*posters\//)
             {
-                $self->{curInfo}->{image} = $attr->{src};
+                $self->{curInfo}->{image} = "http:".$attr->{src};
             }
 
             # Original name and other names
-            if ($tagname eq "ul" and $attr->{class} eq "names")
+            elsif ($tagname eq "ul" and $attr->{class} eq "names")
             {
                 $self->{isTitles} = 1;
             }
 
-            if ($tagname eq "img" and $self->{isTitles})
+            elsif ($tagname eq "img" and $self->{isTitles})
             {
                 $self->{isOrigTitle} = 1 if ($attr->{alt} !~ /název$/);
                 $self->{isSKTitle}   = 1 if ($attr->{alt} =~ /SK název$/);
             }
 
             # Genre
-            if ($tagname eq "p" and $attr->{class} eq "genre")
+            elsif ($tagname eq "p" and $attr->{class} eq "genre")
             {
                 $self->{insideGenre} = 1;
             }
 
             # Info (country ,date, time = duration)
-            if ($tagname eq "p" and $attr->{class} eq "origin")
+            elsif ($tagname eq "p" and $attr->{class} eq "origin")
             {
                 $self->{insideInfo} = 1;
             }
 
+            elsif ($tagname eq "span" and $attr->{itemprop} eq "dateCreated")
+            {
+                $self->{insideInfo} = 2;
+            }
+
             # Rating
-            if ($tagname eq "h2" and $attr->{class} eq "average")
+            elsif ($tagname eq "h2" and $attr->{class} eq "average")
             {
                 $self->{insideRating} = 1;
             }
 
             # Comments
-            if ($tagname eq "h5" and $attr->{class} eq "author")
+            elsif ($tagname eq "h5" and $attr->{class} eq "author")
             {
                 $self->{insideCommentAuthor} = 1;
             }
-            if ($self->{awaitingComment} and $tagname eq "p" and $attr->{class} eq "post")
+            elsif ($self->{awaitingComment} and $tagname eq "p" and $attr->{class} eq "post")
             {
                 $self->{awaitingComment} = 0;
                 $self->{insideComment}   = 1;
@@ -451,38 +457,39 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{isTitles} = 0;
             }
 
-            if ( $tagname eq "body" )
+            elsif ( $tagname eq "body" )
             {
             	$self->{curInfo}->{original} ||= $self->{curInfo}->{title};
             } 
 
             # Actors
-            if ($tagname eq "div" and $self->{insideActors})
+            elsif ($tagname eq "div" and $self->{insideActors})
             {
                 $self->{curInfo}->{actors} = join(', ', @{$self->{actors}});
                 $self->{insideActors} = 0;
             }
 
             # Directors
-            if ($tagname eq "div" and $self->{insideDirectors})
+            elsif ($tagname eq "div" and $self->{insideDirectors})
             {
                 $self->{curInfo}->{director} = join(', ', @{$self->{directors}});
                 $self->{insideDirectors} = 0;
             }
 
             # Comment
+            elsif ($tagname eq "h5" and $self->{insideCommentAuthor})
+            {
+                $self->{insideCommentAuthor} = 0              
+            }
 
-            $self->{insideCommentAuthor} = 0
-              if ($tagname eq "h5" and $self->{insideCommentAuthor});
-
-            if ($tagname eq "li" and $self->{isComment})
+            elsif ($tagname eq "li" and $self->{isComment})
             {
                 $self->{curInfo}->{comment} .= "\n";
                 $self->{isComment} = 0;
             }
 
             # Debug
-            if ($tagname eq "body" and $self->{debug})
+            elsif ($tagname eq "body" and $self->{debug})
             {
                 use Data::Dumper;
                 print Dumper $self->{curInfo};
@@ -571,7 +578,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{title} = $origtext
                   if !$self->{curInfo}->{title};
             }
-            if ($self->{inside}->{h3} and $self->{isTitles})
+            elsif ($self->{inside}->{h3} and $self->{isTitles})
             {
                 $self->{titlesCounter}++;
                 $self->{titles}[ $self->{titlesCounter} ] = $origtext;
@@ -588,7 +595,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
 
             # Genre
-            if ($self->{insideGenre})
+            elsif ($self->{insideGenre})
             {
                 $origtext =~ s/ \/ /,/g;
                 $self->{curInfo}->{genre} = $origtext;
@@ -596,7 +603,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
 
             # Extra movie info: country, date (year), time
-            if ($self->{insideInfo})
+            elsif ($self->{insideInfo} eq 1)
             {
                 my ($country, $year, $time) = split(', ', $origtext);
                 $country =~ s/ \/ /,/g;
@@ -607,20 +614,30 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
                 $self->{insideInfo} = 0;
             }
-
+            elsif ($self->{insideInfo} eq 2)
+            {
+                $self->{curInfo}->{released} = $origtext;
+                $self->{insideInfo} = 3;
+            }
+            elsif ($self->{insideInfo} eq 3)
+            {
+                $self->{curInfo}->{time} = $1 if ($origtext =~ m/, (\d+) min/ );
+                $self->{insideInfo} = 0;
+            }
+              
             # Directors and Actors
-            if ($self->{inside}->{h4})
+            elsif ($self->{inside}->{h4})
             {
                 $self->{insideDirectors} = 1 if ($origtext =~ /^Režie:/);
                 $self->{insideActors}    = 1 if ($origtext =~ /^Hrají:/);
             }
 
-            if ($self->{inside}->{a} and $self->{insideDirectors})
+            elsif ($self->{inside}->{a} and $self->{insideDirectors})
             {
                 push @{$self->{directors}}, $origtext;
                 $self->{directorsCounter}++;
             }
-            if ($self->{inside}->{a} and $self->{insideActors})
+            elsif ($self->{inside}->{a} and $self->{insideActors})
             {
                 #push @{$self->{curInfo}->{actors}}, [$origtext]
                 #  if ($self->{actorsCounter} <
@@ -631,17 +648,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
 
             # Synopsis
-            if ($self->{inside}->{h3})
+            elsif ($self->{inside}->{h3})
             {
                 $self->{awaitingSynopsis} = 1 if ($origtext eq "Obsah");
             }
-            if ($self->{inside}->{li} and $self->{insideSynopsis})
+            elsif ($self->{inside}->{li} and $self->{insideSynopsis})
             {
-                $self->{curInfo}->{synopsis} .= $origtext . "\n\n\n";
+                $self->{curInfo}->{synopsis} .= $origtext . "\n" if $origtext ne '';
             }
 
             # Rating
-            if ($self->{insideRating})
+            elsif ($self->{insideRating})
             {
                 $origtext =~ s/([0-9]+)%/$1/;
                 $self->{curInfo}->{ratingpress} = int($origtext / 10 + .5)
@@ -650,12 +667,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
 
             # Comments
-            if ($self->{inside}->{a} and $self->{insideCommentAuthor})
+            elsif ($self->{inside}->{a} and $self->{insideCommentAuthor})
             {
                 $self->{curInfo}->{comment} .= $origtext . " napsal(a):\n";
                 $self->{awaitingComment} = 1;
             }
-            if ($self->{insideComment})
+            elsif ($self->{insideComment})
             {
                 $self->{curInfo}->{comment} .= $origtext . "\n\n";
                 $self->{insideComment} = 0;
