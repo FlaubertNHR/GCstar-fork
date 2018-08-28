@@ -530,6 +530,7 @@ use GCExtract;
         if ($info->{width} && $info->{height})
         {
             my $comment = $self->{panel}->comment;
+            $comment = '' if ref($comment) eq 'ARRAY';
             $comment .= "\n" if $comment && ($comment !~ /\n$/m);
             $result->{comment}->{displayed} = 
                 $self->{model}->getDisplayedText('ExtractSize').$self->{parent}->{lang}->{Separator}.
