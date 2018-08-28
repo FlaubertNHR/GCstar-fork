@@ -30,7 +30,6 @@ use GCPlugins::GCPluginsBase;
     package GCPlugins::GCcoins::GCcoinsPluginsBase;
 
     use base qw(GCPluginParser);
-    use HTML::Entities;
     
     sub new
     {
