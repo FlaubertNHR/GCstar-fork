@@ -41,11 +41,14 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-        my $url;
-
-        $url = 'https://www.bdphile.info/search/series/?q='.$word;
-
-        return $url;
+        if ($self->{searchField} eq 'series')
+        {
+            return 'https://www.bdphile.info/search/series/?q='.$word
+        }
+        else
+        {
+            return 'https://www.bdphile.info/search/album/?q='.$word;
+        }
     }
 
     # getItemUrl
