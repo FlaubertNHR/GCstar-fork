@@ -327,6 +327,7 @@ Adolfo González: Программист
         'OptionsWarning' => 'Внимание : изменения на этой вкладке не будут применыны до перезагрузки приложения.',
         'OptionsRemoveConfirm' => 'Спрашивать подтверждение перед удалением фильма',
         'OptionsAutoSave' => 'Автоматически сохранять коллекцию',
+        'OptionsBackup' => 'Backup collection file',
         'OptionsAutoLoad' => 'Загружать предыдущую коллекцию при старте',
         'OptionsSplash' => 'Показывать стартовый экран',
         'OptionsTearoffMenus' => 'Enable tear-off menus',

@@ -734,7 +734,8 @@ use strict;
         $self->{backend} = new GCBackend::GCBeXmlParser($self->{parent})
            if !$self->{backend};
         $self->{backend}->setParameters(file => $file,
-                                        version => $self->{parent}->{version});
+                                        version => $self->{parent}->{version},
+                                        backup => $self->{parent}->{options}->backup);
         return $self->{backend};
     }
 

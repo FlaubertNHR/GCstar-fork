@@ -327,6 +327,7 @@ Adolfo González : програміст
         'OptionsWarning' => 'Попередження: Зміни на цій сторінці будуть застосовані після перезавантаження програми.',
         'OptionsRemoveConfirm' => 'Питати підтвердження перед видаленням записів',
         'OptionsAutoSave' => 'Автоматично зберігати колекцію',
+        'OptionsBackup' => 'Backup collection file',
         'OptionsAutoLoad' => 'Завантажувати попередню колекцію при запуску',
         'OptionsSplash' => 'Показувати екран заставки',
         'OptionsTearoffMenus' => 'Enable tear-off menus',

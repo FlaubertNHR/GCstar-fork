@@ -329,6 +329,7 @@ Adolfo González: Програмист
         'OptionsWarning' => 'Внимание: Промените няма да имат ефект докато приложението не бъде рестартирано.',
         'OptionsRemoveConfirm' => 'Изисване на потвърждение преди изтриване',
         'OptionsAutoSave' => 'Автоматично съхраняване на колекция',
+        'OptionsBackup' => 'Backup collection file',
         'OptionsAutoLoad' => 'Load previous collection on startup',
         'OptionsSplash' => 'Показване на splash екран',
         'OptionsTearoffMenus' => 'Enable tear-off menus',

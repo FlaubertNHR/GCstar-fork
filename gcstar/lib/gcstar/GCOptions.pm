@@ -128,6 +128,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             %defaults = (
                 images           => $GCOptions::DEFAULT_IMG_DIR,
                 autosave         => 1,
+                backup           => 0,
                 noautoload       => 0,
                 programs         => "system",
                 browser          => "firefox",
@@ -348,6 +349,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                                 'view',
                                 'split',
                                 'autosave',
+                                'backup',
                                 'articles',
                                 'lang',
                                 'template',
@@ -465,6 +467,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{images}->setValue($self->{options}->images);
         $self->{confirm}->set_active($self->{options}->confirm);
         $self->{autosave}->set_active($self->{options}->autosave);
+        $self->{backup}->set_active($self->{options}->backup);
         $self->{autoload}->set_active(! $self->{options}->noautoload);
         $self->{splash}->set_active($self->{options}->splash);
         $self->{tearoffMenus}->set_active($self->{options}->tearoffMenus);
@@ -587,6 +590,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{options}->images($self->{images}->getValue);
         $self->{options}->confirm(($self->{confirm}->get_active) ? 1 : 0);
         $self->{options}->autosave(($self->{autosave}->get_active) ? 1 : 0);
+        $self->{options}->backup(($self->{backup}->get_active) ? 1 : 0);
         $self->{options}->noautoload(($self->{autoload}->get_active) ? 0 : 1);
         $self->{options}->splash(($self->{splash}->get_active) ? 1 : 0);
         $self->{options}->tearoffMenus(($self->{tearoffMenus}->get_active) ? 1 : 0);
@@ -1249,6 +1253,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{confirm}->set_active($options->confirm);
         $self->{autosave} = new Gtk2::CheckButton($parent->{lang}->{OptionsAutoSave});
         $self->{autosave}->set_active($options->autosave);
+        $self->{backup} = new Gtk2::CheckButton($parent->{lang}->{OptionsBackup});
+        $self->{backup}->set_active($options->backup);
         $self->{autoload} = new Gtk2::CheckButton($parent->{lang}->{OptionsAutoLoad});
         $self->{autoload}->set_active(! $options->noautoload);
         $self->{splash} = new Gtk2::CheckButton($parent->{lang}->{OptionsSplash});
@@ -1274,10 +1280,11 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableFeature->attach($self->{confirm}, 2, 4, 2, 3, 'fill', 'fill', 0, 0);
         $tableFeature->attach($self->{autosave}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);
         $tableFeature->attach($self->{autoload}, 2, 4, 4, 5, 'fill', 'fill', 0, 0);
-        $tableFeature->attach($self->{spellCheck}, 2, 4, 5, 6, 'fill', 'fill', 0, 0)
+        $tableFeature->attach($self->{backup}, 2, 4, 5, 6, 'fill', 'fill', 0, 0);
+        $tableFeature->attach($self->{spellCheck}, 2, 4, 6, 7, 'fill', 'fill', 0, 0)
             if $self->{spellCheck};
         $tableFeature->attach($self->{OptionsRestoreAccelerators}, 2, 3,
-                              5 + $restoreAccelOffset, 6 + $restoreAccelOffset,
+                              6 + $restoreAccelOffset, 7 + $restoreAccelOffset,
                              'fill', 'fill', 0, 0);
 
         my $fileHistoryLabelText = $parent->{lang}->{MenuHistory};

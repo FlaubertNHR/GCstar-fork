@@ -304,6 +304,9 @@ use filetest 'access';
         close $tmpFd;
 
         # Now everything is OK, we move the temporary file over the correct one
+        
+        copy (localName($self->{file}), localName($self->{file}.'_backup'))
+            if ($self->{backup});
         if (!move(localName($tmpFile), localName($self->{file})))
         {
             my @error = ('SaveError', $!);
