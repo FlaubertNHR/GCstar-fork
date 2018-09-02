@@ -396,7 +396,6 @@ Adolfo González : програміст
         'OptionsPicturesWorkingDir' => '%WORKING_DIR% або . буде замінене текою колекції (вживається лише на початку шляху)',
         'OptionsPicturesFileBase' => '%FILE_BASE% буде замінене іменем колекції без суфіксу (.gcs)',
         'OptionsPicturesWorkingDirError' => '%WORKING_DIR% може вживатись тільки на початку шляху до зображень',
-        'OptionsPicturesWorkingDirError' => '%WORKING_DIR% може вживатись тільки на початку шляху до зображень',
         'OptionsConfigureMailers' => 'Налаштування поштових програм',
 
         'ImagesOptionsButton' => 'Налаштування',

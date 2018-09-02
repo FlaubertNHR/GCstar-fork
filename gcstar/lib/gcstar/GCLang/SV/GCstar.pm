@@ -392,7 +392,6 @@ Logotyper och webbdesign skapad av le Spektre',
         'OptionsPicturesWorkingDir' => '%WORKING_DIR% eller . kommer att ersättas med samlingskatalogen (använd bara början av sökvägen)',
         'OptionsPicturesFileBase' => '%FILE_BASE% kommer att ersättas med samlingsfilnamnet utan suffix (.gcs)',
         'OptionsPicturesWorkingDirError' => '%WORKING_DIR% kan enbart användas i början av sökvägen för bilder',
-        'OptionsPicturesWorkingDirError' => '%WORKING_DIR% kan enbart användas i början av sökvägen för bilder',
         'OptionsConfigureMailers' => 'Konfigurera e-postklienter',
 
         'ImagesOptionsButton' => 'Inställningar',
