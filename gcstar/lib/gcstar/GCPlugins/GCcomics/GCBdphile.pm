@@ -101,13 +101,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     {
         return ['isbn','title','series'];
     }
-    # getExtra
-    # Used if the plugin wants an extra column to be displayed in search results
-    # Return the column title or empty string to hide the column.
-    sub getExtra
-    {
-        return 'Type d\'édition';
-    }
 
     # getNumberPasses
     # Used to set the number of search "passes" the plugin requires. This defaults to
@@ -115,7 +108,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     # plugin for an example of such a site
     sub getNumberPasses
     {
-        return 1;
+        return 2;
     }
 
     # changeUrl
@@ -163,7 +156,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         if ($self->{parsingList})
         {
             # Your code for processing search results here
-            if (($tagname eq 'a') && $attr->{href} =~ m|series/view|)
+            if ( $self->{pass} eq 1 && ($tagname eq 'a') && $attr->{href} =~ m|series/view|)
             {
                 $self->{itemIdx}++ ;
                 $self->{isTitle} = 1 ;
@@ -173,6 +166,25 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 #~ $self->{itemsList}[$self->{itemIdx}]->{title} = "" ;
                 $self->{itemsList}[$self->{itemIdx}]->{cover} = "https://www.bdphile.info/static/images/media/cover/".substr($self->{itemsList}[$self->{itemIdx}]->{url},36,-1).".jpg" ;
             }
+            elsif ( $self->{pass} eq 2 && ($tagname eq 'a') && $attr->{href} =~ m|album|)
+            {
+                return if (! $attr->{title});
+                $self->{itemIdx}++ ;
+                $self->{isPublication} = 0 ;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href} ;
+                if ($attr->{title} =~ /^(\d+|INT|COF)\. (.*)/)
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
+                    $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;                    
+                }
+                else
+                {
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title} ;
+                }
+
+                $self->{itemsList}[$self->{itemIdx}]->{cover} = "https://www.bdphile.info/static/images/media/cover/".substr($self->{itemsList}[$self->{itemIdx}]->{url},36,-1).".jpg" ;
+            }
+            
         }
         else
         {
@@ -209,7 +221,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 }
                 elsif ($self->{isCover} && ($tagname eq 'a'))
                 {
-                    $self->{curInfo}->{cover} = "http".substr($attr->{href},5) ;
+                    $self->{curInfo}->{image} = $attr->{href};
                     $self->{isCover} = 0 ;
                     $self->{isBackpic} = 1 ;
                 }
@@ -259,10 +271,9 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 {
                     if ($self->{author} ne "")
                     {
-                        if (! (grep /$self->{author}/, @{$self->{curInfo}{authors}}))
-                        {
-                            push @{$self->{curInfo}{authors}}, [$self->{author}];
-                        }
+
+                        $self->{curInfo}->{writer} .= ', ' if $self->{curInfo}->{writer};
+                        $self->{curInfo}->{writer} .= $self->{author};
                         $self->{author} = "";
                     }
                     $self->{isFieldValue} = 0
@@ -289,14 +300,17 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             {
                 if($origtext =~ /(.*)\s\((.*)\)\s(.*)/)
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{serie} = $1 ;
+                    $self->{itemsList}[$self->{itemIdx}]->{series} = $1 ;
                     $self->{itemsList}[$self->{itemIdx}]->{extra} = $2 ;
                     $self->{itemsList}[$self->{itemIdx}]->{title} = $3 ;
                 }
                 else
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                    $self->{itemsList}[$self->{itemIdx}]->{series}  = $origtext
+                        if ($self->{searchField} eq 'series');
                 }
+                $self->{isTitle} = 0;
             }
             elsif ($self->{isPublication})
             {
@@ -314,18 +328,22 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
                 if ($self->{isSerie})
                 {
-                    $self->{curInfo}->{serie} .= $origtext;
+                    $self->{curInfo}->{series} .= $origtext;
                 }
                 elsif ($self->{isTitle})
                 {
-                    if ($self->{curInfo}->{serie} eq "")
+                    if ($self->{curInfo}->{series} eq "")
                     {
                         $self->{curInfo}->{title} = $origtext;
                     }
                     else
                     {
-                        $self->{curInfo}->{title} = $self->{curInfo}->{serie}.", ".$origtext; # met en prefix la série
-                        $self->{curInfo}->{volume} = $1 if ($origtext =~ /Tome *([\d]*)/i);
+                        if ($origtext =~ /^Tome *([\d]*) *:* *(.*)/i)
+                        {
+                            $self->{curInfo}->{volume} = $1 ;
+                            $origtext = $2;
+                        }
+                        $self->{curInfo}->{title} = $origtext; 
                     }
                 }
                 elsif ($self->{isFieldName})
@@ -334,9 +352,21 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 }
                 elsif ($self->{isFieldValue})
                 {
-                    if (($self->{fieldName} eq "Scénario") || ($self->{fieldName} eq "Dessin") || ($self->{fieldName} eq "Couleurs") || ($self->{fieldName} eq "Lettrage"))
+                    if (($self->{fieldName} eq "Scénario") || $self->{fieldName} =~ /Auteur/)
                     {
                         $self->{author} .= $origtext;
+                    }
+                    elsif ($self->{fieldName} eq "Dessin")
+                    {
+                        $self->{curInfo}->{illustrator} .= $origtext;
+                    }
+                    elsif ($self->{fieldName} eq "Lettrage")
+                    {
+                        $self->{curInfo}->{letterer} .= $origtext;
+                    }
+                    elsif ($self->{fieldName} eq "Couleurs")
+                    {
+                        $self->{curInfo}->{colourist} .= $origtext;
                     }
                     elsif ($self->{fieldName} eq "Éditeur")
                     {
@@ -344,7 +374,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     }
                     elsif ($self->{fieldName} eq "Date de publication")
                     {
-                        $self->{curInfo}->{publication} .= $origtext;
+                        $self->{curInfo}->{publishdate} .= $origtext;
+                    }
+                    elsif ($self->{fieldName} eq "Collection")
+                    {
+                        $self->{curInfo}->{collection} .= $origtext;
                     }
                     elsif ($self->{fieldName} eq "Format")
                     {
@@ -396,31 +430,25 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
         bless ($self, $class);
 
-        $self->{isTitle} = 0;
-        $self->{isReeditions} = 0;
-        $self->{author} = "";
-        @{$self->{curInfo}{authors}} = ();
-
         return $self;
     }
 
-    # getFields
-    # Called on each pass, by plugins with getNumberPasses > 1
-    # to get the columns return by the plugin during that pass
-    #~ sub getReturnedFields
-    #~ {
-        #~ my $self = shift;
+    sub getReturnedFields
+    {
+        my $self = shift;
 
-        #~ # This member should be initialized as a reference
-        #~ # to a hash. Each keys is a field that could be
-        #~ # in results with value 1 or 0 if it is returned
-        #~ # or not. For the list of keys, check the model file
-        #~ # (.gcm) and search for tags <field> in
-        #~ # /collection/options/fields/results
-        #~ $self->{hasField} = {
-            #~ title => 1,
-        #~ };
-    #~ }
+        if ($self->{pass} == 1)
+        {
+            $self->{hasField} = {series => 1,};
+        }
+        else
+        {
+            $self->{hasField} = {
+                title  => 1,
+                volume => 1,
+            };
+        }
+    }
 
     # preProcess
     # Called before each page is processed. You can use it to do some substitutions.
@@ -429,6 +457,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     sub preProcess
     {
         my ($self, $html) = @_;
+
+        $self->{isTitle} = 0;
+        $self->{isReeditions} = 0;
+        $self->{author} = "";
+        @{$self->{curInfo}{authors}} = ();
 
         return $html;
     }
