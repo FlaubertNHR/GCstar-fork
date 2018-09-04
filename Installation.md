@@ -10,9 +10,9 @@ Before installing a new version of GCstar, don't forget to make some backups of 
 
 On some Linux distributions, GCstar is available as a package and can be installed using the application manager or with a command line. GCstar can be installed from the source code using the following instructions.
 
-### Manual installation with *apt*
+### Dependencies installation with *apt*
 
-In the target directory for GCstar, execute the following commands
+Execute the following commands to install Perl and some libraries
 
 ````
 sudo apt-get install perl
@@ -25,6 +25,16 @@ cd GCstar/gcstar/bin
 perl gcstar
 ````
 
+### Installation of the application
+
+In the target directory for GCstar, execute the following commands
+
+````
+wget -O - https://gitlab.com/Kerenoc/GCstar/repository/Test/archive.tar.gz | tar xzf -
+mv GCstar-Test-* GCstar
+cd GCstar/gcstar/bin
+perl gcstar
+````
 
 ## Windows 
 
