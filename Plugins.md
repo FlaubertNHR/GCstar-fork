@@ -63,9 +63,9 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 | Plugin         | Lang | Authors                      | Status     | Comment                             |
 | ------         | ---- | -------                      | ------     | -------                             |
+| Bdphile        | FR   | Jonas/jojotux - Kerenoc      | to test    | migration from books plugin done    |
 | Bedetheque     | FR   | Mckmonster - Jpa31 - Kerenoc | to improve | writer search not working           |
-| ComicBookDb    | EN   | Zombiepig                    | to improve | writer search not displaying titles |
-| Bdphile        | FR   | Jonas/jojotux - Kerenoc      | nok        | migration from books plugin to complete |
+| ComicBookDb    | EN   | Zombiepig                    | to improve | writer search not displaying titles, pb for EU users |
 | MangaSanctuary | FR   | Biggriffon                   | nok        | changes in web site                 |
 
 
@@ -102,7 +102,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | CineMotions.com | FR   | MeV                 | nok        | to fix |
 | Kinopoisk       | RU   | Nazarov Pavel       | nok        | to fix |
 | Discshop.se     | SV   | Tian                | nok        | to fix |
-| Douban 豆瓣             | ZH   | BW                  | nok        | to fix : API v2 |
+| Douban 豆瓣     | ZH   | BW                  | nok        | to fix : API v2 |
 | DVDPost.be      | EN   | MeV                 | nok        | to fix |
 | DVDPost         | FR   | MeV                 | nok        | to fix |
 | NasheKino       | RU   | zserghei            | nok        | to fix (cyrillic characters) |
