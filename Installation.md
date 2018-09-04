@@ -19,10 +19,6 @@ sudo apt-get install perl
 sudo apt-get install libgtk2-perl
 cpan install XML::Simple
 cpan install DateTime::Format::Strptime
-wget -O - https://gitlab.com/Kerenoc/GCstar/repository/Test/archive.tar.gz | tar xzf -
-mv GCstar-Test-* GCstar
-cd GCstar/gcstar/bin
-perl gcstar
 ````
 
 ### Installation of the application
@@ -35,6 +31,8 @@ mv GCstar-Test-* GCstar
 cd GCstar/gcstar/bin
 perl gcstar
 ````
+
+If GCstar was already installed, copy the **gcstar** script in the appropriate binaries directory (probably **/usr/bin**, check with the "which gcstar" command) and copy the **lib** directory in the libraries directory (probably **/usr/lib/gcstar**).
 
 ## Windows 
 
