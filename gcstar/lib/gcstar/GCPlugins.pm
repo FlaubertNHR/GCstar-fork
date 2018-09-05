@@ -1232,10 +1232,11 @@ sub loadAllPlugins
         $self->{plugin} = $plugin;
         $self->set_title($self->{parent}->{lang}->{ResultsTitle}.' ('.$plugin->getName.')');
  
+        # If plugin is a multi-pass plugin, then update the column headers for this pass
+        $plugin->getReturnedFields() if $plugin->getNumberPasses > 1;
+
         for my $i (0..$self->{nbCols} - 2)
         {
-            # If plugin is a multi-pass plugin, then update the column headers for this pass
-            $plugin->getReturnedFields() if $plugin->getNumberPasses > 1;
 
             $self->{results}->get_column($i)->set_visible($plugin->hasField($self->{fields}->[$i]));
         }
