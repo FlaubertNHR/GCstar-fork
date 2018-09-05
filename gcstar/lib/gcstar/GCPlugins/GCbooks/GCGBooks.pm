@@ -1,4 +1,4 @@
-package GCPlugins::GCbooks::GCbooksBibliotekaNarodowa;
+package GCPlugins::GCbooks::GCGBooks;
 
 ###################################################
 #
@@ -149,7 +149,7 @@ my $JSONResultsStructure = "";
                                 else
                                 {
                                         $self->{curInfo}->{title}=$_->{volumeInfo}->{title}; #title
-                                        print "\nDBG GBooks title ".$_->{volumeInfo}->{title}." ".uri_escape($_->{volumeInfo}->{title});
+                                        # print "\nDBG GBooks title ".$_->{volumeInfo}->{title}." ".uri_escape($_->{volumeInfo}->{title});
                                 }
                                 $self->{curInfo}->{web}=$_->{volumeInfo}->{previewLink}; #url
                                 if (defined $_->{volumeInfo}->{authors}) #authors
@@ -220,6 +220,18 @@ my $JSONResultsStructure = "";
                                     $self->{curInfo}->{authors}=$authors1;
                                 }
                                 
+                                if (defined $_->{volumeInfo}->{categories}) #genre
+                                {
+                                        my $a = 0;
+                                        my $genre = "";
+                                        while (defined $_->{volumeInfo}->{categories}[$a])
+                                        {
+                                                $genre = $genre . ", " .$_->{volumeInfo}->{categories}[$a];
+                                                $a++;
+                                        }
+                                        $genre =~ s/^, //;
+                                        $self->{curInfo}->{genre} = $genre;
+                                }
                                 #The only thing left is series. This is not present in any 
                                 #JSON. It has to be carefully extracted from HTML.
                                 my $htm2 = $self->loadPage($self->{curInfo}->{web}, 0, 0);
