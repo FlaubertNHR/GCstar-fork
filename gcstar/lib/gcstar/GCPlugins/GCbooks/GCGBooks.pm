@@ -149,7 +149,6 @@ my $JSONResultsStructure = "";
                                 else
                                 {
                                         $self->{curInfo}->{title}=$_->{volumeInfo}->{title}; #title
-                                        # print "\nDBG GBooks title ".$_->{volumeInfo}->{title}." ".uri_escape($_->{volumeInfo}->{title});
                                 }
                                 $self->{curInfo}->{web}=$_->{volumeInfo}->{previewLink}; #url
                                 if (defined $_->{volumeInfo}->{authors}) #authors
