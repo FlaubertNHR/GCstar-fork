@@ -78,7 +78,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     # Returns the plugin name.
     sub getName
     {
-        return "ZZZ Bdphile";
+        return "Bdphile";
     }
 
     # getAuthor
@@ -86,7 +86,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     # Returns the plugin author name.
     sub getAuthor
     {
-        return 'Jonas';
+        return 'Jonas - Kerenoc';
     }
 
     # getLang
@@ -358,14 +358,17 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     }
                     elsif ($self->{fieldName} eq "Dessin")
                     {
+                        $self->{curInfo}->{illustrator} .= ', ' if $self->{curInfo}->{illustrator};
                         $self->{curInfo}->{illustrator} .= $origtext;
                     }
                     elsif ($self->{fieldName} eq "Lettrage")
                     {
+                        $self->{curInfo}->{letterer} .= ', ' if $self->{curInfo}->{letterer};
                         $self->{curInfo}->{letterer} .= $origtext;
                     }
                     elsif ($self->{fieldName} eq "Couleurs")
                     {
+                        $self->{curInfo}->{colourist} .= ', ' if $self->{curInfo}->{colourist};
                         $self->{curInfo}->{colourist} .= $origtext;
                     }
                     elsif ($self->{fieldName} eq "Éditeur")
@@ -418,7 +421,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         $self->{hasField} = {
             serie => 1,
             title => 1,
-            authors => 0,
+            writer => 0,
+            illustrator => 0,
             publisher => 0,
             publication => 1,
             format => 0,
@@ -461,7 +465,6 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         $self->{isTitle} = 0;
         $self->{isReeditions} = 0;
         $self->{author} = "";
-        @{$self->{curInfo}{authors}} = ();
 
         return $html;
     }
