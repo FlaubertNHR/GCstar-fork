@@ -3,6 +3,7 @@ package GCPlugins::GCfilms::GCDVDPost;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2016-2018 Kerenoc on Gmail
 #
 #  This file is part of GCstar.
 #
@@ -296,18 +297,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         my ($self, $url) = @_;
 
         return $url;
-        return "http://www.dvdpost.be/" . $url . "&language=fr" unless $url eq '';
-        return "http://www.dvdpost.be/";
+        #return "http://www.dvdpost.be/" . $url . "&language=fr" unless $url eq '';
+        #return "http://www.dvdpost.be/";
     }
 
     sub getName
     {
-        return "ZZZ DVDPost.be";
+        return "DVDPost.be";
     }
 
     sub getAuthor
     {
-        return 'MeV';
+        return 'MeV - Kerenoc';
     }
 
     sub getLang
