@@ -53,7 +53,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             } 
             elsif ($tagname eq "a" && $self->{isMovie} eq 1)
             {
-                # if (($attr->{href} =~ /^product_info\.php\?products_id=/))
                 if ($attr->{href} =~ m/\/products\//)
                 {
                     my $url = $attr->{href};
@@ -68,17 +67,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "img")
             {
-                if ($attr->{src} =~ /\/images\/dvd\//)
+                if ($self->{insideRating} && $attr->{alt} eq 'Star-on')
+                {
+                   $self->{curInfo}->{rating} += 2; 
+                }
+                elsif ($self->{insideRating} && $attr->{alt} eq 'Star-half')
+                {
+                   $self->{curInfo}->{rating} += 1; 
+                }
+                elsif ($attr->{src} =~ /\/images\/dvd\//)
                 {
                     $self->{curInfo}->{image} = $attr->{src};
-                }
-                elsif ($self->{insideAge})
-                {
-                    (my $fileName = $attr->{src}) =~ s|.+/([^/]+)$|$1|;
-                    $self->{curInfo}->{age} = 2  if $fileName eq 'all.gif';
-                    $self->{curInfo}->{age} = 12 if $fileName eq '-12.gif';
-                    $self->{curInfo}->{age} = 16 if $fileName eq '-16.gif';
-                    $self->{insideAge}      = 0;
                 }
             }
             elsif ($tagname eq 'h2')
@@ -106,6 +105,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{insideFormats} = 1;
                 $self->{indexFormats} = 0;
             }
+            elsif ($tagname eq 'div' && $attr->{id} =~ /votes/)
+            {
+                $self->{insideRating} = 1;
+            }
             elsif ($tagname eq 'div')
             {
                 $self->{insideActors} = 0;
@@ -118,12 +121,18 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($tagname eq 'td' && $self->{insideFormats} eq 3)
             {
                 $self->{indexFormats} += 1;
-                $self->{insideSubt} = 1 if ($self->{indexFormats} eq $self->{indexSubt});
+                $self->{insideSubt}  = 1 if ($self->{indexFormats} eq $self->{indexSubt});
+                $self->{insideAudio} = 1 if ($self->{indexFormats} eq $self->{indexAudio});
             }
             elsif ($tagname eq 'span' && $self->{insideSubt} eq 1)
             {
                 $self->{curInfo}->{subt} .= ', ' if $self->{curInfo}->{subt};
                 $self->{curInfo}->{subt} .= $attr->{title};
+            }
+            elsif ($tagname eq 'span' && $self->{insideAudio} eq 1)
+            {
+                $self->{curInfo}->{audio} .= ', ' if $self->{curInfo}->{audio};
+                $self->{curInfo}->{audio} .= $attr->{title};
             }
         }
     }
@@ -142,7 +151,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $self->{insideFormats} = 0;
             $self->{insideSubt} = 0;
+            $self->{insideAudio} = 0;
             $self->{curInfo}->{time} =~ s/ Min *//; 
+        }
+        if ($tagname eq 'div' && $self->{insideRating})
+        {
+            $self->{insideRating} = 0;
         }
     }
 
@@ -166,7 +180,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $origtext =~ s/\n*//g if !$self->{insideSynopsis};
             $origtext =~ s/\s{2,}//g;
-
+            return if $origtext eq '';
+            
             if ($self->{insideDate})
             {
                 $self->{curInfo}->{date} = $origtext;
@@ -182,26 +197,27 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideSynopsis})
             {
-                $self->{curInfo}->{synopsis} .= $origtext if !$origtext =~ /SYNOPSIS :/;
+                $self->{curInfo}->{synopsis} .= $origtext if !($origtext =~ /SYNOPSIS :/);
             }
             elsif ($self->{insideFormats} eq 2)
             {
                 $self->{indexFormats} += 1;
-                $self->{indexTime}    = $self->{indexFormats} if $origtext =~ /^Dur/i;
-                $self->{indexCountry} = $self->{indexFormats} if $origtext =~ /^Pays/i;
-                $self->{indexAge}     = $self->{indexFormats} if $origtext =~ /^Public/i;
-                $self->{indexVideo}   = $self->{indexFormats} if $origtext =~ /^Image/i;
-                $self->{indexAudio}   = $self->{indexFormats} if $origtext =~ /^Son/i;
-                $self->{indexSubt}    = $self->{indexFormats} if $origtext =~ /^Sous-titres/i;
+                $self->{indexTime}     = $self->{indexFormats} if $origtext =~ /^Dur/i;
+                $self->{indexCountry}  = $self->{indexFormats} if $origtext =~ /^Pays/i;
+                $self->{indexAge}      = $self->{indexFormats} if $origtext =~ /^Public/i;
+                $self->{indexVideo}    = $self->{indexFormats} if $origtext =~ /^Image/i;
+                $self->{indexEncoding} = $self->{indexFormats} if $origtext =~ /^Son/i;
+                $self->{indexSubt}     = $self->{indexFormats} if $origtext =~ /^Sous-titres/i;
+                $self->{indexAudio}    = $self->{indexFormats} if $origtext =~ /^Audio/i;
                 $self->{insideFormats} = 1;
             }
             elsif ($self->{insideFormats} eq 3)
             {
-                $self->{curInfo}->{time}    = $origtext if ($self->{indexFormats} eq $self->{indexTime});
-                $self->{curInfo}->{country} = $origtext if ($self->{indexFormats} eq $self->{indexCountry});
-                $self->{curInfo}->{age}     = $origtext if ($self->{indexFormats} eq $self->{indexAge});
-                $self->{curInfo}->{video}   = $origtext if ($self->{indexFormats} eq $self->{indexVideo});
-                $self->{curInfo}->{audio}   = $origtext if ($self->{indexFormats} eq $self->{indexAudio});
+                $self->{curInfo}->{time}     = $origtext if ($self->{indexFormats} eq $self->{indexTime});
+                $self->{curInfo}->{country}  = $origtext if ($self->{indexFormats} eq $self->{indexCountry});
+                $self->{curInfo}->{age}      = $origtext if ($self->{indexFormats} eq $self->{indexAge});
+                $self->{curInfo}->{video}    = $origtext if ($self->{indexFormats} eq $self->{indexVideo});
+                $self->{curInfo}->{encoding} = $origtext if ($self->{indexFormats} eq $self->{indexEncoding});
             }
             elsif ($self->{insideActors} eq 1)
             {
@@ -210,18 +226,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{curInfo}->{actors} .= ', ' if $self->{curInfo}->{actors};
                 $self->{curInfo}->{actors} .= $origtext;
                 $self->{insideActors} = 0;
-            }
-            elsif ($self->{insideOrig})
-            {
-                $self->{curInfo}->{original} = $origtext if !$self->{curInfo}->{original};
-                $self->{insideOrig} = 0;
-            }
-            elsif ($self->{inside}->{b})
-            {
-                $self->{insideDirector} = 1 if $origtext =~ m/R.alisateur/;
-                $self->{insideTime}     = 1 if $origtext =~ m/Dur.e/;
-                $self->{insideActors}   = 1 if $origtext =~ m/Acteurs/;
-                $self->{insideAge}      = 1 if $origtext =~ m/Public/;
             }
             elsif ($self->{insideTitle})
             {
@@ -272,6 +276,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $html =~ s/<u>|<\/u>//g;
         $html =~ s/<a href="directors\.php\?directors\_id=[0-9]*">([^<]*)<\/a>/$1/gi;
         $html =~ s/<a href="actors\.php\?actors\_id=[0-9]*">([^<]*)<\/a>/$1/gi;
+        
+        $self->{curInfo}->{synopsis} = '';
 
         return $html;
     }
