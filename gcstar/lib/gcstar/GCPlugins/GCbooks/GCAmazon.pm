@@ -289,6 +289,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{publisher} = $array[0] if ($self->{isEditor} == 1);
 		$self->{isEditor} = 0 ;
 
+		return if ($#array eq 0); # no publication date
 		if ($self->{isPublication} == 1)
 		{
                     $myDate = GCUtils::strToTime($myDate,"%d %B %Y",$self->getLang());
