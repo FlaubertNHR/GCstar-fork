@@ -58,12 +58,18 @@ use GCPlugins::GCbooks::GCbooksCommon;
         {
             if ($tagname eq 'img')
             {
-		$self->{curInfo}->{cover} = 'http://www.le-livre.fr' . $attr->{src}
-		      if $attr->{class} =~ m/image-detail/;
+		$self->{curInfo}->{cover} = $attr->{src}
+		      if $attr->{src} =~ m/photos/ && !$self->{curInfo}->{cover};
+		$self->{curInfo}->{cover} = $self->{curInfo}->{cover}.'https://www.le-livre.fr'
+		      if ($self->{curInfo}->{cover} =~ /^\//);
             }
             elsif ($tagname eq 'h1' && $attr->{itemprop} eq 'name')
             {
                 $self->{isTitle} = 1;
+            }
+            elsif ($tagname eq 'span' && $self->{isTitle} eq 1)
+            {
+                $self->{isTitle} = 2;
             }
             elsif ($tagname eq 'divers')
             {
@@ -87,6 +93,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{inside}->{$tagname}--;
         $self->{isComm} = 0 if ($tagname eq 'div');
         $self->{curInfo}->{description} .= "\n" if ($self->{isComm} && $tagname eq 'p');
+        $self->{isTitle} = 1 if ($tagname eq 'span' && $self->{isTitle} eq 2);
     }
 
     sub text
@@ -119,7 +126,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
        	else
         {
-            if ($self->{isTitle})
+            if ($self->{isTitle} eq 1)
             {
                 $self->{curInfo}->{title} = $origtext;
                 $self->{isTitle} = 0;
