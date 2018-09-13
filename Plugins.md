@@ -83,6 +83,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | AnimatorEN      | EN   | zserghei            | ok         | to improve, minimum English version |
 | Animeka.com     | FR   | MeV                 | ok         | to improve : search list |
 | CSFD            | CZ   | Petr Gajduek        | to improve | search list, images, series to be fixed |
+| Douban 豆瓣             | ZH   | BW                  | ok         | moved to API v2 |
 | DVDEmpire       | EN   | FiXx                | to improve | lots of missing fields |
 | DVDfr           | FR   | MeV                 | ok         | |
 | DVDPost         | FR   | MeV - Kerenoc       | ok         | |
@@ -103,7 +104,6 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | CineMotions.com | FR   | MeV                 | nok        | to fix |
 | Kinopoisk       | RU   | Nazarov Pavel       | nok        | to fix |
 | Discshop.se     | SV   | Tian                | nok        | to fix |
-| Douban 豆瓣             | ZH   | BW                  | nok        | to fix : API v2 |
 | DVDPost.be      | EN   | MeV                 | nok        | to fix, based on French version |
 | NasheKino       | RU   | zserghei            | nok        | to fix (cyrillic characters) |
 | Onet            | PL   | Marek Cendrowicz    | nok        | to fix |
