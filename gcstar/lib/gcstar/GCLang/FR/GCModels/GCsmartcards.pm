@@ -35,7 +35,17 @@
         Items => {0 => 'Carte',
                   1 => 'Carte',
                   X => 'Cartes',
-                  GEN => ''},
+                  I1 => 'Une carte',
+                  D1 => 'La carte',
+                  DX => 'Les cartes',
+                  DD1 => 'De la carte',
+                  M1 => 'Cette carte',
+                  C1 => 'e carte',
+                  DA1 => 'e carte',
+                  DAX => 'e cartes',
+                  T => 'tes',
+                  GEN => 'e'},
+
         NewItem => 'Nouvelle Carte à Puce',
         Currency => 'Devise',
 

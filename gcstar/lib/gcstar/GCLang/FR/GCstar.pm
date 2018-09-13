@@ -124,7 +124,7 @@ le <b>bouton situé en dessous de sa fiche</b>.',
         'MenuEdit'  => '_Édition',
             'MenuDuplicate' => '_Dupliquer {lowercaseD1}', # Accepts model codes
             'MenuDuplicatePlural' => '_Dupliquer {lowercaseDX}', # Accepts model codes
-            'MenuEditSelectAllItems' => 'Selectionner tous {lowercaseDX}', # Accepts model codes
+            'MenuEditSelectAllItems' => 'Sélectionner tou{T} {lowercaseDX}', # Accepts model codes
             'MenuEditDeleteCurrent' => 'Su_pprimer {lowercaseD1} courant{GEN}', # Accepts model codes
             'MenuEditDeleteCurrentPlural' => 'Su_pprimer {lowercaseDX}', # Accepts model codes
             'MenuEditFields' => '_Changer les champs de la collection',

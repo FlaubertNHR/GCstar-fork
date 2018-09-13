@@ -42,6 +42,7 @@
                   C1 => ' élément',
                   DA1 => '\'élément',
                   DAX => '\'éléments',
+                  T => 's',
                   GEN => ''
                   },
         NewItem => 'Nouvel élément',

@@ -43,6 +43,7 @@
                   C1 => ' jeu',
                   DA1 => 'e jeu',
                   DAX => 'e jeux',
+                  T => 's',
                   GEN => ''},
         NewItem => 'Nouveau jeu',
     
@@ -62,7 +63,7 @@
         ExpandedBy => 'Extension(s) existante(s)',
         ExpansionFor => 'Extension de',
         GameFamily => 'Famille du jeu',
-		IllustratedBy => 'Illustrateur(s)',
+	IllustratedBy => 'Illustrateur(s)',
         Url => 'Page web',
         TimesPlayed => 'Nombre de parties jouées',
         CompleteContents => 'Contenu complet',

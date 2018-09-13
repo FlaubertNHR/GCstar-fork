@@ -43,6 +43,7 @@
                   C1 => ' livre',
                   DA1 => 'e livre',
                   DAX => 'e livres',
+                  T => 's',
                   GEN => ''},
         NewItem => 'Nouveau livre',
     

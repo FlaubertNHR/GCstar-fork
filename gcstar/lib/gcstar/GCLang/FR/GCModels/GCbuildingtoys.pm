@@ -35,7 +35,6 @@
         Items => {0 => 'Ensemble',
                   1 => 'Ensemble',
                   X => 'Ensembles',
-
                   I1 => 'Un ensemble',
                   D1 => 'L\'ensemble',
                   DX => 'Les ensembles',
@@ -44,7 +43,7 @@
                   C1 => ' ensemble',
                   DA1 => '\'ensemble',
                   DAX => '\'ensembles',
-#                 lowercaseDAX => 'd\'ensembles'
+                  T => 's',
                   GEN => ''},
         NewItem => 'Nouvel ensemble',
     

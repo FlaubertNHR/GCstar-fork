@@ -32,7 +32,6 @@
     our %lang = (
     
         CollectionDescription => 'Collection de jeux vidéo',
-        #Items => 'Jeux',
         Items => {0 => 'Jeu',
                   1 => 'Jeu',
                   X => 'Jeux',
@@ -44,6 +43,7 @@
                   C1 => ' jeu',
                   DA1 => 'e jeu',
                   DAX => 'e jeux',
+                  T => 's',
                   GEN => ''},
         NewItem => 'Nouveau jeu',
     

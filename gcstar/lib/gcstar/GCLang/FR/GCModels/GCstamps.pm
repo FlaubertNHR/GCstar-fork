@@ -32,7 +32,7 @@
     our %lang = (
 
         CollectionDescription => 'Collection de timbres',
-        Items => {0 => 'Timbres',
+        Items => {0 => 'Timbre',
                   1 => 'Timbre',
                   X => 'Timbres',
                   I1 => 'Un timbre',
@@ -43,6 +43,7 @@
                   C1 => ' timbre',
                   DA1 => 'e timbre',
                   DAX => 'e timbres',
+                  T => 's',
                   GEN => ''},
         NewItem => 'Nouveau timbre',
 

@@ -32,7 +32,7 @@
     our %lang = (
 
         CollectionDescription => 'Collection de bandes dessinées',
-        Items => {0 => 'Bandes Dessinées',
+        Items => {0 => 'Bande Dessinée',
                   1 => 'Bande Dessinée',
                   X => 'Bandes Dessinées',
                   I1 => 'Une bande dessinée',
@@ -43,6 +43,7 @@
                   C1 => 'e bande dessinée',
                   DA1 => 'e bande dessinée',
                   DAX => 'e bandes dessinées',
+                  T => 'tes',
                   GEN => 'e'},
         NewItem => 'Nouvelle BD',
 

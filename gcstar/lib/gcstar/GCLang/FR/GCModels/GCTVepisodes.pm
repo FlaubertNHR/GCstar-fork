@@ -44,6 +44,7 @@
                   C1 => ' épisode',
                   DA1 => '\'épisode',
                   DAX => '\'épisodes',
+                  T => 's',
                   GEN => ''},
         NewItem => 'Nouvel épisode',
         NewSeries => 'Nouvelle série',

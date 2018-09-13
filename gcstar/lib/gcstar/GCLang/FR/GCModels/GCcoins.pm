@@ -43,6 +43,7 @@
                   C1 => 'e pièce',
                   DA1 => 'e pièce',
                   DAX => 'e pièces',
+                  T => 'tes',
                   GEN => 'e'},
         NewItem => 'Nouvelle pièce',
         Name => 'Nom de la pièce',

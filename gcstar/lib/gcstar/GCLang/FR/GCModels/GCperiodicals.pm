@@ -43,6 +43,7 @@
                   C1 => ' périodique',
                   DA1 => 'e périodique',
                   DAX => 'e périodiques',
+                  T => 's',
                   GEN => ''},
         NewItem => 'Nouveau périodique',
     

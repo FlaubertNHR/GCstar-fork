@@ -43,6 +43,7 @@
                   C1 => ' film',
                   DA1 => 'e film',
                   DAX => 'e films',
+                  T => 's',
                   GEN => ''},
         NewItem => 'Nouveau film',
     

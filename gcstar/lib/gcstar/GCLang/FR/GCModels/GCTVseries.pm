@@ -44,6 +44,7 @@
                   C1 => 'e série',
                   DA1 => 'e série',
                   DAX => 'e séries',
+                  T => 'tes',
                   GEN => 'e'},
         NewItem => 'Nouvelle série',
         Name => 'Nom',

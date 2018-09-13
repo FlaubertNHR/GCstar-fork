@@ -24,6 +24,7 @@
                   C1 => ' vin',
                   DA1 => 'e vin',
                   DAX => 'e vins',
+                  T => 's',
                   GEN => ''},
         NewItem => 'Nouvelle bouteille',
     

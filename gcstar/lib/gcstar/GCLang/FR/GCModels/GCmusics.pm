@@ -43,6 +43,7 @@
                   C1 => ' album',
                   DA1 => '\'album',
                   DAX => '\'albums',
+                  T => 's',
                   GEN => ''},
         NewItem => 'Nouvel album',
     
