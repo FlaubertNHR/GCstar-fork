@@ -32,6 +32,7 @@
     our %lang = (
         'Charset' => 'Charset',
         'Header' => 'Игнориране на първия ред',
+        'FieldsWithQuotes' => 'Fields with quotes',
         'Separator' => 'Разделител',
         'Plugin' => 'Сайт, който да бъде използван',
         'UseFirst' => 'Избер на първия ако има много резултати',

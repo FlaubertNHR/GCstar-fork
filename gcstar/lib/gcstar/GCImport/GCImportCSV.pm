@@ -59,7 +59,7 @@ use GCImport::GCImportBase;
     {
         return 1;
     }
-    
+   
     sub getName
     {
         my $self = shift;
@@ -120,6 +120,13 @@ use GCImport::GCImportBase;
             },
             
             {
+                name => 'fieldsWithQuotes',
+                type => 'yesno',
+                label => 'FieldsWithQuotes',
+                default => '0'
+            },
+            
+            {
                 name => 'plugin',
                 type => 'options',
                 label => 'Plugin',
@@ -148,6 +155,81 @@ use GCImport::GCImportBase;
     {
         my $self = shift;
         return $self->{model}->getName;
+    }
+
+    sub processQuotes
+    {
+        # process lines with quotes
+        my $sep = shift;
+        my $line = shift;
+
+        my $state = 'start_field';
+        my $c;
+        my $output = '';
+        for my $c (split //, $line)
+        {
+            if ($state eq 'start_field')
+            {
+                if ($c eq '"')
+                {
+                    $state = 'quote_1';
+                }
+                elsif ($c eq $sep)
+                {
+                    $output .= $sep;
+                }
+                else
+                {
+                    $output .= $c;
+                    $state = 'field';
+                }
+            }
+            elsif ($state eq 'field')
+            {
+                if ($c eq $sep)
+                {
+                    $output .= $c;
+                    $state = 'start_field';
+                }
+                else
+                {
+                    $output .= $c;
+                }
+            }
+            elsif ($state eq 'quote_1')
+            {
+                if ($c eq $sep)
+                {
+                    $output .= 'GCSTAR_quoted_sep';
+                }
+                elsif ($c eq '"')
+                {
+                    $state = 'quote_2';
+                }
+                else
+                {
+                    $output .= $c;
+                }
+            }
+            elsif ($state eq 'quote_2')
+            {
+                if ($c eq '"')
+                {
+                    $output .= '"';
+                    $state = 'quote_1';
+                }
+                elsif ($c eq $sep)
+                {
+                    $output .= $sep;
+                    $state = 'start_field';
+                }
+                else
+                {
+                    print '\nDBG ImportCSV problem : single quote $line';
+                }
+            }
+        }
+        return $output;
     }
 
     sub getItemsArray
@@ -184,6 +266,7 @@ use GCImport::GCImportBase;
 
         my $sep = $self->{options}->{sep};
         my $ignoreFirstLine = $self->{options}->{withHeader};
+        my $fieldsWithQuotes = $self->{options}->{fieldsWithQuotes};
 
         my $resultsDialog;
         if ((!$self->{options}->{first}) && ($pluginEnabled))
@@ -204,6 +287,13 @@ use GCImport::GCImportBase;
             }
         
             chomp;
+            
+            if ($fieldsWithQuotes)
+            {
+                my $unquotedLine = processQuotes($sep, $_);
+                $_ = $unquotedLine;    
+            }
+            
             # Special characters are escaped
             my @values =  split m/\Q$sep\E/;
 
@@ -215,13 +305,17 @@ use GCImport::GCImportBase;
             {
                 $values[$j] = decode($self->{options}->{charset}, $values[$j])
                     if $self->{options}->{charset} ne 'utf8';
+
+                # replace back escaped separators in fields
+                $values[$j] =~ s/GCSTAR_quoted_sep/$sep/g if ($fieldsWithQuotes);
+
                 $result[$i]->{$_} = $values[$j] if (!$pluginEnabled);
                 $searchTitle = $values[$j] if (($_ eq $titleField) && ($pluginEnabled));
                 $j++;
             }
 	        
-	        if (($pluginEnabled) && ($searchTitle ne ''))
-	        {
+	    if (($pluginEnabled) && ($searchTitle ne ''))
+	    {
                 $plugin->{title} = $searchTitle;
                 $plugin->{type} = 'load';
                 $plugin->{urlField} = $self->{model}->{commonFields}->{url};

@@ -44,6 +44,7 @@
     our %lang = (
         'Charset' => 'الترميز',
         'Header' => 'تجاهل السطر الأول',
+        'FieldsWithQuotes' => 'Fields with quotes',
         'Separator' => 'الفاصلة',
         'Plugin' => 'موقع سيتم إستعماله',
         'UseFirst' => 'حدد أول نتيجة',

@@ -32,6 +32,7 @@
     our %lang = (
         'Charset' => 'Joc de caràcters',
         'Header' => 'Ignora la primera línia',
+        'FieldsWithQuotes' => 'Fields with quotes',
         'Separator' => 'Delimitador',
         'Plugin' => 'Lloc a utilitzar',
         'UseFirst' => 'Selecciona el primer si hi ha molts resultats',

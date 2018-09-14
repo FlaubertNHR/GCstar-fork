@@ -32,6 +32,7 @@
     our %lang = (
         'Charset' => 'Karakterkódolás',
         'Header' => 'Az első sor mellőzése',
+        'FieldsWithQuotes' => 'Fields with quotes',
         'Separator' => 'Elválasztó',
         'Plugin' => 'Használandó oldal',
         'UseFirst' => 'Az első kijelölése több talál esetén',
