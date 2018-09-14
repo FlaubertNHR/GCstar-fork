@@ -4,25 +4,32 @@
         * New features for users
                 - Option to create a backup of a collection when saving
                   (.gcs_backup extension)
-		      - Better support of accentuated filenames in Windows
-		      - Support of MKV for film extractions (thanks to ignace72)
-		      - Support of backpics in Tellico import and export
-		      - Improvement of Coins 
+		- Better support of accentuated filenames in Windows
+		- Support of MKV for film extractions (thanks to ignace72)
+		- Support of backpics in Tellico import and export
+		- Improvement of Coins model : thanks to Michel_P
+		- CSV exports : allow vertical bar separator
+		- Improve imports from Alexandria and DataCrow
+	
                 - New plugins
     	              - Bdphile (Comics)
 		      - Numista (Coins) : thanks to Michel_P
 
         * New features for developpers
-	       - Small changes in builders (Windows)
-	       - Use of GitLab CI/CD to generate some packages
+		- Small changes in builders (Windows)
+		- Use of GitLab CI/CD to generate some packages
 				  
         * Bugs fixed
-	       - Workaround to avoid a bug in Perl/GTk for scanner support on
-	         Windows
-	       - Change dependency for Liberation font (pb of licensing for Debian)
-	       - Change source for plugin update : Gitlab instead of SVN
-	       - Plugins
-	               - DVDPost (films) : reactivated
+		- Workaround to avoid a bug in Perl/GTk for scanner support on
+		  Windows
+		- Change dependency for Liberation font (pb of licensing for Debian)
+		- Change source for plugin update : Gitlab instead of SVN
+		- Small bugs in models XSD and XML
+
+		- Plugins
+			- Douban (films) : moved to API v2
+			- DVDPost (films) : reactivated
+	               
 				  
 --------------------------------------------------------------------------------
 
