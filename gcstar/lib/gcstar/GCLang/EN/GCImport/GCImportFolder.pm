@@ -58,10 +58,6 @@
         'SkipFileFileNameAndUpdate' => 'based on file name (but update path in collection)',
         'InfoFromFileNameRegExp' => 'Parse file name with this regular expression',
         'InfoFromFileNameRegExpTooltip' => 'Use this to retrieve infos from filename (applied after removing extension).\nLeave empty if not needed.\nKnown fields : \n$T:Title, $A:Alphabetised title, $Y:Release date, $S:Season, $E:Episode, $N:Alphabetised serie name, $x:Part number, $y: Total part number',
-
-        'InfoFromFileNameRegExp' => 'Parse file name with this regular expression',
-        'InfoFromFileNameRegExpTooltip' => 'Use this to retrieve infos from filename (applied before removing anything).\nLeave empty if not needed.\nKnown fields : $T:Title, $A:Article, $Y:Year, $S:Season, $E:Episode, $N:Serie Name'
-     
      );
 
     # As this plugin shares some values with ImportList, it adds them from it
