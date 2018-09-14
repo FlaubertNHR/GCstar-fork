@@ -35,6 +35,16 @@
 # {1} = {Items}->{1} (item type, singular, with first letter uppercase). EG: Game, Movie, Book
 # {lowercaseX} = {Items}->{lowercaseX} (item type, multiple, lowercase). EG: games, movies, books
 # {X} = {Items}->{X} (item type, multiple, with first letter uppercase). EG Games, Movies, Books    
+# I1 => {Un item}, {Une item} (undefinite article, signular)
+# D1 => {Le item}, {L'item}, {La item} (definite article, singular)
+# DX => {Les items} (definite article, plural)
+# DD1 => {Du item}, {De l'item}, {De la item} (possesive, singular)
+# M1 => {Ce item}, {Cet item}, {Cette item} (demonstrative, singular)
+# C1 => Aucun{ item}, Aucun{e item} (absence of item, sujbect of verb)
+# DA1 => d{e item}, d{' item} (absence of item, complement of verb)
+# DAX => '{e items}', d{' items} (complement of verb, plural
+# T => Tous{s}, Tou{tes} (inclusion, plural)
+# GEN => {}, {e} (genre ending for adjectives)
 #
 # GCstar will automatically convert these codes to the relevant translated string. You can 
 # use these codes in any string marked by a "Accepts model codes" comment.    
