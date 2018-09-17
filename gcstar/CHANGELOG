@@ -10,6 +10,7 @@
 		- Improvement of Coins model : thanks to Michel_P
 		- CSV exports : allow vertical bar separator
 		- Improve imports from Alexandria and DataCrow
+		- Option to import CSV with quoted fields
 	
                 - New plugins
     	              - Bdphile (Comics)
@@ -18,7 +19,10 @@
         * New features for developpers
 		- Small changes in builders (Windows)
 		- Use of GitLab CI/CD to generate some packages
-				  
+		- Tools to identify missing translations
+			tools/checkTranslations.sh
+			tools/translations_to_check.sh
+
         * Bugs fixed
 		- Workaround to avoid a bug in Perl/GTk for scanner support on
 		  Windows
