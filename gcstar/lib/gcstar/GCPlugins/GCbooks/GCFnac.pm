@@ -3,7 +3,7 @@ package GCPlugins::GCbooks::GCFnac;
 ###################################################
 #
 #  Copyright 2005-2006 Tian
-#  Copyright 2015-2017 Kerenoc01 on Google Mail
+#  Copyright 2015-2017 Kerenoc
 #
 #  This file is part of GCstar.
 #

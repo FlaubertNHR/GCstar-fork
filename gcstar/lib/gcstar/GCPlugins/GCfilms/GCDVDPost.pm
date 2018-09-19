@@ -3,7 +3,7 @@ package GCPlugins::GCfilms::GCDVDPost;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2016-2018 Kerenoc on Gmail
+#  Copyright 2016-2018 Kerenoc
 #
 #  This file is part of GCstar.
 #

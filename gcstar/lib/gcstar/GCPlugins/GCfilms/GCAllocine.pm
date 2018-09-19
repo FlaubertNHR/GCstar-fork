@@ -3,7 +3,7 @@ package GCPlugins::GCfilms::GCAllocine;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2015-2018 Kérénoc (kerenoc01 à Google Mail)
+#  Copyright 2015-2018 Kerenoc
 #
 #  This file is part of GCstar.
 #

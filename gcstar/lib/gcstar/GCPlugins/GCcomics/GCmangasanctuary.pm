@@ -464,7 +464,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	{
 		my ( $self, $word ) = @_;
 		$word =~ s/\+/ /g;
-		return ('http://www.manga-sanctuary.com/recherche/tout/', ['keywords' => $word]);
+		return ('https://www.manga-sanctuary.com/recherche.php', ['keywords' => $word]);
 
 	}
 

@@ -3,6 +3,7 @@ package GCPlugins::GCbooks::GCBdphile;
 ###################################################
 #
 #  Copyright 2005-2007 Jonas
+#  Copyright 2016-2018 Kerenoc
 #
 #  This file is part of GCstar.
 #

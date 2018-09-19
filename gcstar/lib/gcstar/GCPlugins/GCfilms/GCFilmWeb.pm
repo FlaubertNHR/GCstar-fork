@@ -3,6 +3,7 @@ package GCPlugins::GCfilms::GCFilmWeb;
 ###################################################
 #
 #  Copyright 2005-2010 Tian, Michael Mayer
+#  Copyright 2016-2018 Kerenoc
 #
 #  This file is part of GCstar.
 #

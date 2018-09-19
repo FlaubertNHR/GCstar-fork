@@ -3,6 +3,7 @@ package GCPlugins::GCbooks::GCAmazon;
 ###################################################
 #
 #  Copyright 2005-2009 Tian
+#  Copyright 2016-2018 Kerenoc
 #
 #  This file is part of GCstar.
 #

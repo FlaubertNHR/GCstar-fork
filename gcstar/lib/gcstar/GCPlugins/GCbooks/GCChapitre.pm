@@ -3,7 +3,7 @@ package GCPlugins::GCbooks::GCChapitre;
 ###################################################
 #
 #  Copyright 2005-2006 Tian
-#  Copyright 2015-2016 Kereno01 on Google Mail
+#  Copyright 2015-2016 Kerenoc
 #
 #  This file is part of GCstar.
 #

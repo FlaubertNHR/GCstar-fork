@@ -3,6 +3,7 @@ package GCPlugins::GCPluginsBase;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2016-2018 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -36,6 +37,8 @@ use utf8;
     use HTML::Entities;
     use Encode;
     use File::Spec;
+    # use IO::Socket::SSL 'debug4';
+
     use GCUtils 'localName';
 
     sub new

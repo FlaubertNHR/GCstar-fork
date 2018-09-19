@@ -3,6 +3,7 @@ package GCPlugins::GCbooks::GCNooSFere;
 ###################################################
 #
 #  Copyright 2005-2006 Tian
+#  Copyright 2016-2018 Kerenoc
 #
 #  This file is part of GCstar.
 #

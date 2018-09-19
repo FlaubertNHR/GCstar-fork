@@ -4,6 +4,7 @@ package GCPlugins::GCfilms::GCFilmAffinityES;
 #
 #  Copyright 2005-2007 Tian
 #  Edited 2009 by FiXx
+#  Copyright 2016-2018 Kerenoc
 #
 #  This file is part of GCstar.
 #

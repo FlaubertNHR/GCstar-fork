@@ -3,7 +3,7 @@ package GCPlugins::GCfilms::GCAllmovie;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2015-2016 Kerenoc (kerenoc01 on Google mail)
+#  Copyright 2015-2016 Kerenoc
 #
 #  This file is part of GCstar.
 #

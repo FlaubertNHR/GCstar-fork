@@ -5,6 +5,7 @@ package GCPlugins::GCfilms::GCMovieMeter;
 #  Copyright 2005-2010 Christian Jodar
 #  Copyright 2007 Petr Gajdusek (Pajdus) <gajdusek.petr@centrum.cz>
 #  Copyright 2007 Mattias de Hollander (MaTiZ) <mdehollander@gmail.com>
+#  Copyright 2016-2018 Kerenoc
 #
 #  This file is part of GCstar.
 #
