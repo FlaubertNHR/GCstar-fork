@@ -24,11 +24,8 @@ package GCImport::GCImportList;
 ###################################################
 
 use strict;
-#use warnings;
-#use diagnostics;
 use threads;
 use threads::shared;
-
 
 
 use GCImport::GCImportBase;
@@ -37,10 +34,7 @@ use GCImport::GCImportBase;
     package GCScannerDialog;
     use base 'GCModalDialog';
     use XML::Simple;
-    #use Sys::Hostname;
-    #use Socket;
     use IO::Socket::INET;
-    
  
     my $scanned :shared;   
 
@@ -73,7 +67,6 @@ use GCImport::GCImportBase;
         $self->{ean} = new GCShortText;
         if ($serverSocket)
         {
-            #my $waitingMsg = "Waiting on ".inet_ntoa((gethostbyname(hostname))[4]);
             my $tmpSocket = IO::Socket::INET->new(
                 Proto       => 'udp',
                 PeerAddr    => '198.41.0.4', # a.root-servers.net
