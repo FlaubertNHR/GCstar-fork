@@ -2,154 +2,239 @@
 <collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 xsi:noNamespaceSchemalocation="https://gitlab.com/Kerenoc/GCstar/raw/Test/gcstar/share/gcstar/schemas/gcm-revision5.xsd"
 name="GCgadgets">
-	<lang>GCgadgets</lang>
+    <lang>GCgadgets</lang>
 
-  	<options>
-    	<defaults>
-    		<image>no.png</image>
-    	</defaults>
-    	<fields>
-    		<cover>image</cover>
-    		<id>gcsautoid</id>
-			<play></play>
-			<title>name</title>
-			<url></url>
-  	  </fields>
-  	  <values id="filesizeunits">
- 	     	<value displayed="octets">0</value>
- 	     	<value displayed="Ko">1</value>
- 	     	<value displayed="Mo">2</value>
-	      	<value displayed="Go">3</value>
-	      	<value displayed="To">4</value>
-	      	<value displayed="Po">5</value>
-	      	<value displayed="Eo">6</value>
- 	     	<value displayed="Zo">7</value>
-     	 	<value displayed="Yo">8</value>
-    	</values>
-  	</options>
- 	<fields lending="true" tags="true">
-	    <field displayed="Name"            group="Principal" init="DefaultNewItem" label="name" type="short text" value="name" />
-	    <field displayed="EAN"             group="Principal" init="" label="EAN" type="short text" value="EAN" />
-	    <field displayed="UPC"             group="Principal" init="" label="UPC" type="short text" value="UPC" />
-	    <field displayed="Characteristics" group="Principal" init="" label="Characteristics" type="long text" value="characteristics" />
-  	  	<field displayed="Description"     group="Principal" init="" label="Description" type="long text" value="description" />
-  	  	<field displayed="Notes"           group="Principal" init="" label="Notes" type="long text" value="notes" />
- 	   	<field displayed="Quantity"        group="Principal" displayas="text" init="" label="Quantity" max="" min="" step="" type="number" value="quantity" />
-    	<field displayed="PurchaseDate"    group="Principal" init="" label="PurchaseDate" type="date" value="purchasedate" />
-    	<field displayed="Price"           group="Principal" displayas="text" init="" label="Price" max="" min="" step="" type="number" value="price" />
-    	<field displayed="Brand"           group="Principal" init="" label="Brand" type="history text" value="brand" />
-    	<field displayed="Origin"          group="Principal" init="" label="Origin" type="history text" value="origin" />
-    	<field displayed="location"        group="Principal" init="" label="Location" type="history text" value="location" />
-    	<field displayed="Image"           group="Principal" default="view" init="" label="Image" type="image" value="image" />
-    	<field displayed="Genres"          group="Principal" flat="true" history="true" init="" label="Genres" type="single list" value="genres" />
-    	<field displayed=""                group="Principal" imported="false" init="" label="" type="number" value="gcsautoid" />
-  	</fields>
-  	<groups>
-    	<group id="Principal" label="Principal" />
-  	</groups>
-  	<filters>
-    	<group label="Principal">
-      		<filter comparison="contain" field="name" numeric="false" quick="false" />
-      		<filter comparison="range" field="purchasedate" labelselect="Intervalle" numeric="false" quick="false" />
-    		<filter comparison="contain" field="brand" numeric="false" quick="false" />
-      		<filter comparison="contain" field="origin" numeric="false" quick="false" />
-      		<filter comparison="contain" field="location" numeric="false" quick="false" />
-    	</group>
-    	<group label="tagpanel">
-      		<filter comparison="contain" field="favourite" numeric="false" quick="true" />
-      		<filter comparison="contain" field="tags" numeric="false" quick="true" />
-    	</group>
-  	</filters>
-  	<panels>
+      <options>
+        <defaults>
+            <image>no.png</image>
+        </defaults>
+        <fields>
+            <cover>image</cover>
+            <id>id</id>
+            <play></play>
+            <title>name</title>
+            <url></url>
+        </fields>
+        <values id="filesizeunits">
+              <value displayed="octets">0</value>
+              <value displayed="Ko">1</value>
+              <value displayed="Mo">2</value>
+              <value displayed="Go">3</value>
+              <value displayed="To">4</value>
+              <value displayed="Po">5</value>
+              <value displayed="Eo">6</value>
+              <value displayed="Zo">7</value>
+              <value displayed="Yo">8</value>
+        </values>
+      </options>
+     <fields lending="true" tags="true">
+        <field value="name"
+            displayed="Name"
+            group="Principal"
+            init="DefaultNewItem"
+            label="name"
+            type="short text" />
+        <field value="EAN"
+            displayed="EAN"
+            group="Principal"
+            init=""
+            label="EAN"
+            type="short text" />
+        <field value="UPC"
+            displayed="UPC"
+            group="Principal"
+            init=""
+            label="UPC"
+            type="short text" />
+        <field value="characteristics"
+            displayed="Characteristics"
+             group="Principal"
+             init=""
+             label="Characteristics"
+             type="long text" />
+            <field value="description"
+                displayed="Description"
+                group="Principal"
+                init=""
+                label="Description"
+                type="long text" />
+            <field value="notes"
+                displayed="Notes"
+                group="Principal"
+                init=""
+                label="Notes"
+                type="long text" />
+            <field value="quantity"
+                displayed="Quantity"
+                group="Principal"
+                displayas="text"
+                init=""
+                label="Quantity"
+                max=""
+                min=""
+                step=""
+                type="number" />
+        <field value="purchasedate"
+            displayed="PurchaseDate"
+            group="Principal"
+            init=""
+            label="PurchaseDate"
+            type="date" />
+        <field value="price"
+            displayed="Price"
+            group="Principal"
+            displayas="text"
+            init="" label="Price"
+            max=""
+            min=""
+            step="" type="number" />
+        <field value="brand"
+            displayed="Brand"
+            group="Principal"
+            init=""
+            label="Brand"
+            type="history text" />
+        <field value="origin"
+            displayed="Origin"
+            group="Principal"
+            init=""
+            label="Origin"
+            type="history text" />
+        <field value="location"
+            displayed="location"
+            group="Principal"
+            init=""
+            label="Location"
+            type="history text" />
+        <field value="image"
+            displayed="Image"
+            group="Principal"
+            default="view"
+            init=""
+            label="Image"
+            type="image" />
+        <field value="genres"
+            displayed="Genres"
+            group="Principal"
+            flat="true"
+            history="true"
+            init=""
+            label="Genres"
+            type="single list" />
+        <field value="id"
+            displayed=""
+            group="Principal"
+            imported="false"
+            init=""
+            label=""
+            type="number" />
+      </fields>
+      <groups>
+        <group id="Principal" label="Principal" />
+      </groups>
+      <filters>
+        <group label="Principal">
+              <filter comparison="contain" field="name" numeric="false" quick="false" />
+              <filter comparison="range" field="purchasedate" labelselect="Intervalle" numeric="false" quick="false" />
+            <filter comparison="contain" field="brand" numeric="false" quick="false" />
+              <filter comparison="contain" field="origin" numeric="false" quick="false" />
+              <filter comparison="contain" field="location" numeric="false" quick="false" />
+        </group>
+        <group label="tagpanel">
+              <filter comparison="contain" field="favourite" numeric="false" quick="true" />
+              <filter comparison="contain" field="tags" numeric="false" quick="true" />
+        </group>
+      </filters>
+      <panels>
       <panel editable="true" label="PanelForm" name="form">
-      	<item type="line">
-        	<item for="gcsautoid" type="number" />
-        	<item expand="true" for="name" type="value" />
-      	</item>
-      	<item expand="true" type="notebook">
-        	<item expand="true" title="Principal" type="tab" value="bla">
-         		<item type="line">
-           			<item for="image" height="150" type="value" width="150" />
-            		<item cols="4" type="frame" expand="true">
-             			<item row="0" col="0" for="brand" type="label" />
-            			<item row="0" col="1" colspan="1" expand="default" for="brand" type="value" />
-            			<item row="0" col="2" for="origin" type="label" />
-            			<item row="0" col="3" colspan="1" expand="default" for="origin" type="value" />
-              			<item row="1" col="0" for="EAN" type="label" />
-              			<item row="1" col="1" colspan="1" expand="true" for="EAN" type="value" />
-              			<item row="1" col="2" for="UPC" type="label" />
-              			<item row="1" col="3" colspan="1" expand="true" for="UPC" type="value" />
-              			<item row="2" col="0" for="quantity" type="label" />
-              			<item row="2" col="1" colspan="1" expand="true" for="quantity" type="value" />
-            			<item row="2" col="2" for="location" type="label" />
-            			<item row="2" col="3" colspan="1" expand="default" for="location" type="value" />
-              			<item row="3" col="0" for="purchasedate" type="label" />
-              			<item row="3" col="1" colspan="1" expand="true" for="purchasedate" type="value" />
-              			<item row="3" col="2" for="price" type="label" />
-              			<item row="3" col="3" colspan="1" expand="true" for="price" type="value" />
-            		</item>
-          		</item>
-          		<item cols="2" rows="4" type="table">
-            		<item col="0" for="characteristics" row="0" type="label" />
-            		<item col="1" colspan="3" expand="true" for="characteristics" row="0" type="value" />
-            		<item col="0" for="description" row="1" type="label" />
-            		<item col="1" colspan="3" expand="true" for="description" row="1" type="value" />
-            		<item col="0" for="notes" row="2" type="label" />
-            		<item col="1" colspan="3" expand="true" for="notes" row="2" type="value" />
-            		<item col="0" collapsed="%genres%" colspan="3" row="3" title="Genres" type="expander">
-              		<item for="genres" type="value" />
-          		</item>
-			</item>
-		</item>
+          <item type="line">
+            <item for="id" type="value" />
+            <item expand="true" for="name" type="value" />
+          </item>
+          <item expand="true" type="notebook">
+            <item expand="true" title="Principal" type="tab" value="bla">
+                 <item type="line">
+                       <item for="image" height="150" type="value" width="150" />
+                    <item cols="4" type="frame" expand="true">
+                         <item row="0" col="0" for="brand" type="label" />
+                        <item row="0" col="1" colspan="1" expand="default" for="brand" type="value" />
+                        <item row="0" col="2" for="origin" type="label" />
+                        <item row="0" col="3" colspan="1" expand="default" for="origin" type="value" />
+                          <item row="1" col="0" for="EAN" type="label" />
+                          <item row="1" col="1" colspan="1" expand="true" for="EAN" type="value" />
+                          <item row="1" col="2" for="UPC" type="label" />
+                          <item row="1" col="3" colspan="1" expand="true" for="UPC" type="value" />
+                          <item row="2" col="0" for="quantity" type="label" />
+                          <item row="2" col="1" colspan="1" expand="true" for="quantity" type="value" />
+                        <item row="2" col="2" for="location" type="label" />
+                        <item row="2" col="3" colspan="1" expand="default" for="location" type="value" />
+                          <item row="3" col="0" for="purchasedate" type="label" />
+                          <item row="3" col="1" colspan="1" expand="true" for="purchasedate" type="value" />
+                          <item row="3" col="2" for="price" type="label" />
+                          <item row="3" col="3" colspan="1" expand="true" for="price" type="value" />
+                    </item>
+                  </item>
+                  <item cols="2" rows="4" type="table">
+                    <item col="0" for="characteristics" row="0" type="label" />
+                    <item col="1" colspan="3" expand="true" for="characteristics" row="0" type="value" />
+                    <item col="0" for="description" row="1" type="label" />
+                    <item col="1" colspan="3" expand="true" for="description" row="1" type="value" />
+                    <item col="0" for="notes" row="2" type="label" />
+                    <item col="1" colspan="3" expand="true" for="notes" row="2" type="value" />
+                    <item col="0" collapsed="%genres%" colspan="3" row="3" title="Genres" type="expander">
+                      <item for="genres" type="value" />
+                  </item>
+            </item>
+        </item>
         <item title="PanelLending" type="tab" value="lending">
-          	<item rows="3" type="table">
-            	<item col="0" for="borrower" row="0" type="label" />
-            	<item col="1" for="borrower" row="0" type="value" />
-            	<item col="2" for="mailButton" row="0" type="special" />
-            	<item col="0" for="lendDate" row="1" type="label" />
-            	<item col="1" for="lendDate" row="1" type="value" />
-            	<item col="2" for="itemBackButton" row="1" type="special" />
-          	</item>
-          	<item align="left" for="borrowings" type="label" />
-          	<item expand="true" type="line">
-            	<item type="box" width="64" />
-            	<item expand="true" for="borrowings" type="value" />
-            	<item type="box" width="64" />
-          	</item>
+              <item rows="3" type="table">
+                <item col="0" for="borrower" row="0" type="label" />
+                <item col="1" for="borrower" row="0" type="value" />
+                <item col="2" for="mailButton" row="0" type="special" />
+                <item col="0" for="lendDate" row="1" type="label" />
+                <item col="1" for="lendDate" row="1" type="value" />
+                <item col="2" for="itemBackButton" row="1" type="special" />
+              </item>
+              <item align="left" for="borrowings" type="label" />
+              <item expand="true" type="line">
+                <item type="box" width="64" />
+                <item expand="true" for="borrowings" type="value" />
+                <item type="box" width="64" />
+              </item>
         </item>
         <item title="PanelTags" type="tab" value="tagpanel">
-          	<item type="line">
-            	<item for="favourite" type="value" />
-          	</item>
-          	<item expand="true" for="tags" type="value" />
-        	</item>
-      	</item>
-      	<item type="line">
-        	<item expand="true" for="deleteButton" type="special" />
-      	</item>
+              <item type="line">
+                <item for="favourite" type="value" />
+              </item>
+              <item expand="true" for="tags" type="value" />
+            </item>
+          </item>
+          <item type="line">
+            <item expand="true" for="deleteButton" type="special" />
+          </item>
       </panel>
       <panel editable="false" label="PanelReadOnly" name="readonly">
-      	<item type="line">
-        	<item col="0" colspan="3" expand="true" for="name" row="0" style="header" type="value" />
-      	</item>
-      	<item type="line">
-        	<item style="page" type="box" width="150">
-          		<item for="image" type="value" width="140" />
-        	</item>
-        	<item expand="true" type="box">
-          		<item cols="2" expand="true" type="table">
-            		<item col="0" for="EAN" row="0" type="label" />
-            		<item col="1" colspan="1" expand="true" flat="false" for="EAN" row="0" type="value" />
-            	<item col="0" for="UPC" row="1" type="label" />
-            		<item col="1" colspan="1" expand="true" flat="false" for="UPC" row="1" type="value" />
-            		<item col="0" for="quantity" row="2" type="label" />
-            		<item col="1" colspan="1" expand="true" flat="false" for="quantity" row="2" type="value" />
-            		<item col="0" for="purchasedate" row="3" type="label" />
-            		<item col="1" colspan="1" expand="true" flat="false" for="purchasedate" row="3" type="value" />
-            		<item col="0" for="price" row="4" type="label" />
-            		<item col="1" colspan="1" expand="true" flat="false" for="price" row="4" type="value" />
-          		</item>
-        	</item>
+          <item type="line">
+            <item col="0" colspan="3" expand="true" for="name" row="0" style="header" type="value" />
+          </item>
+          <item type="line">
+            <item style="page" type="box" width="150">
+                  <item for="image" type="value" width="140" />
+            </item>
+            <item expand="true" type="box">
+                  <item cols="2" expand="true" type="table">
+                    <item col="0" for="EAN" row="0" type="label" />
+                    <item col="1" colspan="1" expand="true" flat="false" for="EAN" row="0" type="value" />
+                <item col="0" for="UPC" row="1" type="label" />
+                    <item col="1" colspan="1" expand="true" flat="false" for="UPC" row="1" type="value" />
+                    <item col="0" for="quantity" row="2" type="label" />
+                    <item col="1" colspan="1" expand="true" flat="false" for="quantity" row="2" type="value" />
+                    <item col="0" for="purchasedate" row="3" type="label" />
+                    <item col="1" colspan="1" expand="true" flat="false" for="purchasedate" row="3" type="value" />
+                    <item col="0" for="price" row="4" type="label" />
+                    <item col="1" colspan="1" expand="true" flat="false" for="price" row="4" type="value" />
+                  </item>
+            </item>
       </item>
       <item cols="2" expand="true" rows="7" type="table">
         <item col="0" for="characteristics" row="0" type="label" />
@@ -168,21 +253,21 @@ name="GCgadgets">
         <item col="1" colspan="1" expand="true" flat="false" for="genres" row="6" type="value" />
       </item>
       <item title="PanelLending" type="expander">
-        	<item cols="2" rows="4" type="table">
-          		<item col="0" for="borrower" row="0" type="label" />
-          		<item col="1" expand="true" for="borrower" row="0" type="value" />
-          		<item col="0" for="lendDate" row="1" type="label" />
-          		<item col="1" expand="true" for="lendDate" row="1" type="value" />
-          		<item col="0" colspan="2" expand="true" height="12" row="2" type="line" />
-          		<item col="0" colspan="2" expand="true" row="2" type="line">
-            			<item style="page" type="box" width="50" />
-            			<item expand="true" for="borrowings" type="value" />
-            			<item style="page" type="box" width="50" />
-          		</item>
-        	</item>
+            <item cols="2" rows="4" type="table">
+                  <item col="0" for="borrower" row="0" type="label" />
+                  <item col="1" expand="true" for="borrower" row="0" type="value" />
+                  <item col="0" for="lendDate" row="1" type="label" />
+                  <item col="1" expand="true" for="lendDate" row="1" type="value" />
+                  <item col="0" colspan="2" expand="true" height="12" row="2" type="line" />
+                  <item col="0" colspan="2" expand="true" row="2" type="line">
+                        <item style="page" type="box" width="50" />
+                        <item expand="true" for="borrowings" type="value" />
+                        <item style="page" type="box" width="50" />
+                  </item>
+            </item>
       </item>
       <item title="PanelTags" type="expander">
-        	<item expand="true" for="tags" type="value" />
+            <item expand="true" for="tags" type="value" />
       </item>
     </panel>
   </panels>
