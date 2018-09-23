@@ -5,8 +5,9 @@
     
     <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
 
+    <property environment="env"/>
     <property file="${user.home}\.config\gcstar.build"/>
-
+    
     <property name="version" value="1.7.2"/>
     <property name="gcstar_description" value="GCstar - An application for managing your personal collections"/>
   
@@ -17,6 +18,7 @@
     <property name="src" location="${build.root}/gcstar"/>
     <property name="dist" location="${build.root}/dist"/>
     <property name="win32" location="${dist}/win32"/>
+    <property name="perl_src" location="${env.PERL}/bin"/>
     <property name="gtk_src" location="C:/Program Files/GTK2-Runtime"/>
     <property name="gtk_dest" location="${win32}/usr"/>
     <property name="generator" value="${src}/packages/win32/createExe.bat"/>
@@ -97,8 +99,14 @@
             <fileset dir="${gtk_src}">
                 <include name="lib/**"/>
                 <include name="etc/**"/>
-                <include name="bin/**"/>
+                <include name="bin/**.dll"/>
                 <include name="share/themes/**"/>
+            </fileset>
+        </copy>
+        <copy todir="${gtk_dest}/lib">
+            <fileset dir="${perl_src}">
+                <include name="s1s**.dll"/>
+                <include name="zs1**.dll"/>
             </fileset>
         </copy>
         <foreach list="${langs}" delimiter="," param="lang" target="copylang"/>
@@ -118,13 +126,20 @@
             </fileset>
         </delete>
     </target>
+    
+    <target name="tweak_exe">
+        <exec executable="${env.PERL}/bin/perl.exe"  dir="${win32}/bin">
+	    <arg value="change_gcstar_icon.pl" />
+	</exec>
+    </target>
+
     <target name="create_installer">
         <exec executable="${makensis}">
               <arg value="${nsis_script}"/>
         </exec>
     </target>
-        
-    <target name="generate" depends="prepare_files, version, create_exe, create_installer" />
+    
+    <target name="generate" depends="prepare_files, version, create_exe, tweak_exe, create_installer" />
     <target name="deliver" depends="generate, upload"/>
     
 </project>
