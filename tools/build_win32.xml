@@ -2,7 +2,6 @@
     <description>
         GCstar build file
     </description>
-
     
     <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
 
@@ -18,7 +17,7 @@
     <property name="src" location="${build.root}/gcstar"/>
     <property name="dist" location="${build.root}/dist"/>
     <property name="win32" location="${dist}/win32"/>
-    <property name="gtk_src" location="C:/Program Files/GTK2-Runtime Win64"/>
+    <property name="gtk_src" location="C:/Program Files/GTK2-Runtime"/>
     <property name="gtk_dest" location="${win32}/usr"/>
     <property name="generator" value="${src}/packages/win32/createExe.bat"/>
     <property name="makensis" value="C:/Program Files (x86)/NSIS/makensis.exe"/>
@@ -85,7 +84,8 @@
         </copy>
         <copy todir="${win32}/bin">
             <fileset dir="${src}/packages/win32">
-                <include name="*.bat"/>
+              <include name="*.bat"/>
+	      <include name="*.pl"/>
             </fileset>
         </copy>
         <copy todir="${win32}/usr/lib">
@@ -110,19 +110,21 @@
         </copy>
     </target>
 
-    <target name="win32">
+    <target name="create_exe">
         <exec executable="${generator}" dir="${win32}/bin"/>
 	<delete>
             <fileset dir="${win32}/bin">
                 <include name="par*.exe"/>
             </fileset>
         </delete>
+    </target>
+    <target name="create_installer">
         <exec executable="${makensis}">
               <arg value="${nsis_script}"/>
         </exec>
     </target>
         
-    <target name="generate" depends="prepare_files, version, win32" />
+    <target name="generate" depends="prepare_files, version, create_exe, create_installer" />
     <target name="deliver" depends="generate, upload"/>
     
 </project>
