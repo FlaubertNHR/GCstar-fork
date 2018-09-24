@@ -105,9 +105,15 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             {
                 $self->{insideContent} = 1;
             }
-            elsif ($tagname eq 'div' && 
+            elsif ($tagname eq 'div' &&
             		(   $attr->{class} eq 'productDescriptionWrapper'
-            		 || $attr->{class} eq 'dv-simple-synopsis dv-extender'))
+            		 || $attr->{class} eq 'dv-simple-synopsis dv-extender'
+            		 || $attr->{id}    eq 'productDescription'))
+            {
+                	$self->{insideSynopsis} = 1
+                    	if (!$self->{curInfo}->{synopsis});	
+            }
+            elsif ($tagname eq 'div' && $attr->{'data-automation-id'} eq 'synopsis')
             {
                 	$self->{insideSynopsis} = 1
                     	if (!$self->{curInfo}->{synopsis});	
@@ -129,6 +135,13 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             {
             	$self->{insideName} = 1;
             }
+            elsif($tagname eq "span" && $attr->{class} =~ m/amazon-rating/)
+            {
+            	my $ratingpress = $attr->{class};
+            	$ratingpress =~ s/.*stars-//;
+            	$ratingpress =~ s/".*//;
+            	$self->{curInfo}->{ratingpress} = $ratingpress;
+            }
             elsif ($tagname eq "h1" && $attr->{'data-automation-id'} eq "title")
             {
             	$self->{insideName} = 1;
@@ -141,6 +154,19 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             {
             	$self->{insideDate} = 1;
             }
+            elsif ($tagname eq "span" && $attr->{'data-automation-id'} eq 'release-year-badge')
+            {
+            	$self->{insideDate} = 1;
+            }
+            elsif ($tagname eq "span" && $attr->{'data-automation-id'} eq 'imdb-rating-badge')
+            {
+            	$self->{insideRatingpress} = 1;
+            }
+            elsif ($tagname eq "i" && $attr->{class} =~ /a-icon-star/)
+            {
+            	# Rating over 5 max : multiply by 2
+            	$self->{insideRatingpress} = 2 if (!$self->{curInfo}->{ratingpress});
+            }
             elsif ($tagname eq "div" && $attr->{class} eq "dp-meta-icon-container")
             {
             	$self->{insideImage} = 1;
@@ -148,7 +174,21 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             elsif ($tagname eq "dt") 
             {
             	$self->{insideTime} = 2;
-            }          
+            }
+            elsif ($tagname eq 'span' && $attr->{class} eq 'av-badge-text')
+            { 
+            	$self->{insideTime} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} eq 'av-bgimg__div')
+            { 
+            	$attr->{style} =~ s/.*url\(//;
+            	$attr->{style} =~ s/\).*//;
+            	$self->{curInfo}->{image} = $attr->{style};
+            }
+            elsif ($tagname eq 'div' && $attr->{class} =~ /av-fallback-packshot/)
+            { 
+            	$self->{insideImage} = 1;
+            }
         }
     }
 
@@ -169,6 +209,11 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         elsif ($self->{insideSynopsis} && ($tagname eq "div"))
         {
             $self->{insideSynopsis} = 0;
+        }
+        elsif ($tagname eq "span")
+        {
+            $self->{insideTime} = 0;
+            $self->{insideRatingpress} = 0;
         }
     }
 
@@ -241,9 +286,9 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             		if ($origtext =~ m/([0-9]*) *hours *([0-9]*) *minutes/)
             		{
             			$origtext = $1 * 60 + $2 ;
-            			$origtext .= " minutes";
+            			# $origtext .= " minutes";
             		}
-            	
+            		$origtext =~ s/ min.*//;
                 	$self->{curInfo}->{time} = $origtext;
                 	$self->{insideTime} = 0;
             }
@@ -255,7 +300,12 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             }
             elsif (($self->{insideSynopsis}) && ($origtext ne ''))
             {
-                $self->{curInfo}->{synopsis} .= $origtext;
+                $self->{curInfo}->{synopsis} .= $origtext." ";
+            }
+            elsif (($self->{insideRatingpress}) && ($origtext ne ''))
+            {
+            	$origtext =~ s/ .*//;
+                $self->{curInfo}->{ratingpress} = $origtext * $self->{insideRatingpress};
             }
             elsif ($self->{insideContent} && ($origtext ne ''))
             {
