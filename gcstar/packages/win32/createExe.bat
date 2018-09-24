@@ -11,6 +11,7 @@
  -M LWP -M LWP::Simple -M LWP::UserAgent -M Net::SMTP -M URI::Escape ^
  -M HTTP::Cookies::Netscape -M HTML::Entities -M Text::Wrap -M XML::Simple ^
  -M DateTime::Format::Strptime -M Date::Calc -M Time::Piece ^
+ -M Image::ExifTool ^
  -M MP3::Info -M MP3::Tag ^
  -M Archive::Tar -M Archive::Zip -M Compress::Zlib -M Digest::MD5 ^
  -M FindBin ^
@@ -21,6 +22,10 @@
  --link="%PERL%\site\lib\auto\Gtk2\Gtk2.dll" ^
  --link="%PERL%\site\lib\auto\Cairo\Cairo.dll" ^
  -vvv
+
+"%PERL%\bin\perl" change_gcstar_icon.pl
+
+dir
 
 rem -M Net::FreeDB ^
 rem -M Ogg::Vorbis::Header::PurePerl -M Getopt::Long ^
