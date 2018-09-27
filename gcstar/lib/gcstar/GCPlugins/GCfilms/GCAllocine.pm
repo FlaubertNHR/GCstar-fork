@@ -199,7 +199,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             $self->{insideCountry} = 0;
             $self->{insideSynopsis} = 0 if ($self->{insideSynopsis} eq 2);
-            if ($self->{actor})
+            if ($self->{actor} && $self->{role})
             {
                 push @{$self->{curInfo}->{actors}}, [$self->{actor}];
                 push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role};
