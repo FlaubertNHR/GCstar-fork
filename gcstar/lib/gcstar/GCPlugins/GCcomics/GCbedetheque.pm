@@ -329,6 +329,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     {
         my ( $self, $origtext ) = @_;
 
+		$origtext =~ s/ *$//;
         return if ( $origtext eq '' );
         return if ( $self->{parsingEnded} );
 
@@ -461,6 +462,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 $self->{isLabel} = 0 ;
             }
             elsif ( $self->{isPublishdate} ) {
+            	my @publishDate = split m|/|, $origtext;
+            	$origtext = '01/'.$origtext if (scalar(@publishDate) eq 2);
                 $self->{curInfo}->{publishdate} = $origtext;
                 $self->{isPublishdate}   = 0 ;
                 $self->{donePublishdate} = 1 ;
