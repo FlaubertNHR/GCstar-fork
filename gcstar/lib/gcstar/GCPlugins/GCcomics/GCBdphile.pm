@@ -378,7 +378,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                     }
                     elsif ($self->{fieldName} eq "Date de publication")
                     {
-                        $self->{curInfo}->{publishdate} .= $origtext;
+                        $self->{curInfo}->{publishdate} = GCUtils::strToTime($origtext,"%B %Y",$self->getLang());
                     }
                     elsif ($self->{fieldName} eq "Collection")
                     {
