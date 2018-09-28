@@ -296,8 +296,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif (($self->{insideDate} eq 2) && (length($origtext) > 1))
             {
-                $self->{curInfo}->{date} = $self->decodeDate($origtext)
-                    if !($origtext =~ /inconnu/);
+                $self->{curInfo}->{date} = GCUtils::strToTime($origtext,"%d %B %Y",$self->getLang())
+                	if !($origtext =~ /inconnu/);
                 $self->{insideDate} = 0;
                 $self->{insideTime} = 1;
             }
@@ -494,29 +494,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         # return "UTF-8"; # For 1.5.0 Win32
         return "ISO-8859-1"; # For 1.5.0 Win32 with /lib/gcstar/GCPlugins/ ver.1.5.9svn
-    }
-
-    sub decodeDate
-    {
-        my ($self, $date) = @_;
-        
-        # date déjà dans le bon format
-        return $date if ($date =~ m|/|);
-
-        # date à convertir au format jour/mois/année
-
-        my @dateItems = split(/\s/, $date);
-        my @listeMois = ("janvier","f.*vrier","mars","avril","mai","juin",
-                         "juillet","ao.*t","septembre","octobre","novembre","décembre");
-        my $mois = 0;
-        my $nbDates = (scalar @dateItems);
-        
-        while ($mois < (scalar @listeMois) && !($dateItems[$nbDates-2] =~ m/$listeMois[$mois]/))
-        {
-            $mois++;
-        }
-        $mois++;
-        return sprintf("%02d/%02d",$dateItems[0],$mois)."/".$dateItems[$nbDates-1] if ($nbDates > 2);
     }
 }
 
