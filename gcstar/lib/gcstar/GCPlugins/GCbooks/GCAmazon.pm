@@ -293,8 +293,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		return if ($#array eq 0); # no publication date
 		if ($self->{isPublication} == 1)
 		{
-                    $myDate = GCUtils::strToTime($myDate,"%d %B %Y",$self->getLang());
-                    $myDate = GCUtils::strToTime($myDate,"%B %d %Y",$self->getLang());
+            $myDate = GCUtils::strToTime($myDate,"%d %B %Y",$self->getLang());
+            $myDate = GCUtils::strToTime($myDate,"%B %d %Y",$self->getLang());
+            $myDate = GCUtils::strToTime($myDate,"%Y",$self->getLang());
 		    $self->{curInfo}->{publication} = GCUtils::strToTime($myDate,"%d %b %Y",$self->getLang());
 		};
                 return ;
