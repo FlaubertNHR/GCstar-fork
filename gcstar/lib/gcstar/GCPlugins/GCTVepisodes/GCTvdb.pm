@@ -129,6 +129,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 $self->{curInfo}->{director} =~ s/\|$//;
                 $self->{curInfo}->{firstaired} = $xml->{Episode}[0]->{FirstAired}
                     if (!ref($xml->{Episode}[0]->{FirstAired}));
+                $self->{curInfo}->{firstaired} =~ s/(.*)-(.*)-(.*)/$3\/$2\/$1/;
                 $self->{curInfo}->{writer} = $xml->{Episode}[0]->{Writer}
                     if (!ref($xml->{Episode}[0]->{Writer}));
                 $self->{curInfo}->{writer} =~ s/^\|//;
@@ -173,6 +174,7 @@ use GCPlugins::GCTVepisodes::GCTVepisodesCommon;
                 $self->{curInfo}->{director} =~ s/^\|//;
                 $self->{curInfo}->{director} =~ s/\|$//;
                 $self->{curInfo}->{firstaired} = $self->{itemsList}[$self->{wantedIdx}]->{firstaired};
+                $self->{curInfo}->{firstaired} =~ s/(.*)-(.*)-(.*)/$3\/$2\/$1/;
                 $self->{curInfo}->{writer} = $self->{itemsList}[$self->{wantedIdx}]->{writer};
                 $self->{curInfo}->{writer} =~ s/^\|//;
                 $self->{curInfo}->{writer} =~ s/\|$//;
