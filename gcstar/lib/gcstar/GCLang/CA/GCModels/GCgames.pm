@@ -68,6 +68,7 @@
         Exclusive => 'Exclusive',
         Resolutions => 'Display resolutions',
         InstallationSize => 'Size',
+        SizeUnit => 'Size unit',
         Region => 'Regió',
         SerialNumber => 'Número de sèrie',        
 

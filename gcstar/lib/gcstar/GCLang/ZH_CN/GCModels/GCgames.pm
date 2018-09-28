@@ -67,6 +67,7 @@
 		Exclusive => '精选',
 		Resolutions => '显示分辨率',
         InstallationSize => '大小',
+        SizeUnit => 'Size unit',
         Region => '地区',
         SerialNumber => '序列号',        
 

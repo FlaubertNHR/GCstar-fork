@@ -78,6 +78,7 @@
         Exclusive => 'Exclusivité',
         Resolutions => 'Résolutions',
         InstallationSize => 'Taille',
+        SizeUnit => 'Unité',
         Region => 'Région',
         SerialNumber => 'Numéro de série',        
 
