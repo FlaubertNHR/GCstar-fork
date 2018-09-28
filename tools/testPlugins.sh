@@ -209,7 +209,6 @@ test_VideoGames() {
     test_site VideoGames GCgames Gamespot     "GameSpot"      "Ultima"
     test_site VideoGames GCgames JeuxVideoCom "jeuxvideo.com" "Uncharted"
     test_site VideoGames GCgames MobyGames    "MobyGames"     "Uncharted"
-    test_site ViedoGames GCgames TheLegacy    "TheLegacy"     "Keen"
     
     # plugins that don't work but may be fixed (website available)
     # test_site VideoGames GCgames JeuxVideoFR  "jeuxvideo.fr"  "Uncharted"
@@ -217,6 +216,7 @@ test_VideoGames() {
 
     # plugin for sites that closed
     # Alapage, DicoDuNet, Ludus
+    # test_site VideoGames GCgames TheLegacy    "TheLegacy"     "Keen"
 }
 
 test_BoardGames() {

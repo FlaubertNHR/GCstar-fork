@@ -171,10 +171,10 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | GameSpot      | EN   | Tian - Kerenoc | ok     |         |
 | JeuxVideoCom  | FR   | Tian - TPF     | ok     |         |
 | MobyGames     | EN   | TPF            | ok     |         |
-| TheLegacy     | DE   | TPF            | ok     |         |
 | JeuxVideoFr   | FR   | Tian           | nok    | some pages are broken |
 | NextGames     | IT   | TPF            | nok    | site moved to videogames.it |
 | ~~Alapage~~   | FR   | TPF            | ko     |         |
 | ~~DicoDuNet~~ | FR   | TPF            | ko     |         |
 | ~~Ludus~~     | IT   | TPF            | ko     |         |
+|~~TheLegac~~   | DE   | TPF            | ko     | site closed before GDPR enforcement |
 

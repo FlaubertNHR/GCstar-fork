@@ -287,7 +287,7 @@ use GCPlugins::GCgames::GCgamesCommon;
 
     sub getName
     {
-        return 'TheLegacy';
+        return 'ZZZ TheLegacy';
     }
     
     sub getAuthor
