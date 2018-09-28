@@ -402,7 +402,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($self->{isReleased} && $self->{curInfo}->{released} eq '')
 	    {
-		$self->{curInfo}->{released} = GCUtils::strToTime($origtext,"%b %e, %Y", $self->getLang());
+		$self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%b %e %Y", $self->getLang());
 		$self->{isReleased} = 0;	
 	    }
 	    elsif ($origtext =~ m/First Released/i)
