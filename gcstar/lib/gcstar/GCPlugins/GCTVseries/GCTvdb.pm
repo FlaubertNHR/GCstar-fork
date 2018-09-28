@@ -181,6 +181,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                     if (!ref($xml->{Series}->{Overview}));  
                 $self->{curInfo}->{firstaired} = $xml->{Series}->{FirstAired}
                     if (!ref($xml->{Series}->{FirstAired}));      
+                $self->{curInfo}->{firstaired} =~ s/(.*)-(.*)-(.*)/$3\/$2\/$1/;
                 $self->{curInfo}->{time} = $xml->{Series}->{Runtime}
                     if (!ref($xml->{Series}->{Runtime}));     
                 
@@ -275,6 +276,7 @@ use GCPlugins::GCTVseries::GCTVseriesCommon;
                 $self->{curInfo}->{director} =~ s/^\|//;
                 $self->{curInfo}->{director} =~ s/\|$//;
                 $self->{curInfo}->{firstaired} = $self->{itemsList}[$self->{wantedIdx}]->{firstaired};
+                $self->{curInfo}->{firstaired} =~ s/(.*)-(.*)-(.*)/$3\/$2\/$1/;
                 $self->{curInfo}->{writer} = $self->{itemsList}[$self->{wantedIdx}]->{writer};
                 $self->{curInfo}->{writer} =~ s/^\|//;
                 $self->{curInfo}->{writer} =~ s/\|$//;
