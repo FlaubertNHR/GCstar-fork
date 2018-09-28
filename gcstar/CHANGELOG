@@ -1,47 +1,61 @@
 --------------------------------------------------------------------------------
-1.8.0
+1.8.0 (Candidate)
+
+	* Release with packages, merged with master branch
 
         * New features for users
-                - Option to create a backup of a collection when saving
-                  (.gcs_backup extension)
-		- Better support of accentuated filenames in Windows
-		- Support of MKV for film extractions (thanks to ignace72)
-		- Support of backpics in Tellico import and export
-		- Improvement of Coins model : thanks to Michel_P
-		- CSV exports : allow vertical bar separator
-		- Improve imports from Alexandria and DataCrow
-		- Option to import CSV with quoted fields
-	
-                - New plugins
-    	              - Bdphile (Comics)
-		      - Numista (Coins) : thanks to Michel_P
-		      - AnimatorEN (Films)
+            	- Option to create a backup of a collection when saving
+              	  (.gcs_backup extension)
+				- Better support of accentuated filenames in Windows
+				- Support of MKV for film extractions (thanks to ignace72)
+				- Support of backpics in Tellico import and export
+				- Improvement of Coins model (thanks to Michel_P)
+				- CSV exports : allow vertical bar separator
+				- Improve imports from Alexandria and DataCrow
+				- Option to import CSV with quoted fields
+				- Plugins produce normalized dates : the display format can be
+				  in the preferences and sort/statistics functions are more
+				  consistent
+				  
+		- New collection:
+	        	- Gadgets : for devices and pieces of equipment
 
-        * New features for developpers
-		- Small changes in builders (Windows)
-		- Use of GitLab CI/CD to generate some packages
-		- Tools to identify missing translations
-			tools/checkTranslations.sh
-			tools/translations_to_check.sh
+        - New plugins
+    			- Bdphile (Comics)
+		    	- Numista (Coins) : thanks to Michel_P
+		    	- AnimatorEN (Films)
+		    	
+		- Plugin unavailable
+				- TheLegacy (VideoGames) : closed before enforcement of GDPR
+				- ComicBookDb (Comics) : unavailable from Europe, may require a proxy
+
+        * New features for developers
+				- Small changes in builders (Windows)
+				- Use of GitLab CI/CD to generate some packages
+				- Tools to identify missing translations
+						- tools/checkTranslations.sh
+						- tools/translations_to_check.sh
 
         * Bugs fixed
-		- Workaround to avoid a bug in Perl/GTk for scanner support on
-		  Windows
-		- Change dependency for Liberation font (pb of licensing for Debian)
-		- Change source for plugin update : Gitlab instead of SVN
-		- Small bugs in models XSD and XML
+				- Workaround to avoid a bug in Perl/GTk for scanner support on
+				  Windows
+				- Change dependency for Liberation font (pb of licensing for Debian)
+				- Change source for plugin update : Gitlab instead of SVN
+				- Small bugs in models XML/GCM and XSD (revision 5)
+				- Update XSD link in GCM models
+				- Missing name for "file size unit" field (problem in import/export)
 
-		- Plugins
-			- Douban (films) : moved to API v2
-			- DVDPost (films) : reactivated
-	               
-				  
+		- Plugins fixed
+				- Douban (films) : moved to API v2
+				- DVDPost (films) : reactivated
+
 --------------------------------------------------------------------------------
 
 1.7.2
 
         * First version without Tian : thanks for all the work done on GCstar!
         * Version without packaging for specific operating systems
+
         * New features for users
                 - Support for series in addition to collection for books
                 - Support of original title for books
@@ -57,7 +71,7 @@
                         BDphile (books)
                         GBooks
 
-        * New features for developpers
+        * New features for developers
                 - Migration from SVN to Git
                 - Support for multipass plugins both for building the search list
                   and for scrapping pages on items
