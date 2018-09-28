@@ -416,6 +416,13 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     push @{$self->{curInfo}->{genre}}, [ $origtext ];
                 }
+                elsif ($self->{is} eq 'released')
+                {
+                	# trying to normalize the date, choosing first day of month or year
+                	$self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%b %e %Y", $self->getLang());
+                	$self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%b %Y", $self->getLang());
+                	$self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%Y", $self->getLang());
+                }
                 else
                 {
                     $self->{curInfo}->{$self->{is}} = $origtext;
