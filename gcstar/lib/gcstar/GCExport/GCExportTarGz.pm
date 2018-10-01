@@ -52,7 +52,7 @@ use GCExport::GCExportBase;
 
     sub getFilePatterns
     {
-       return (['TarGz (*.tgz)', '*.tgz']);
+       return (['TarGz (*.tgz, *.tar.gz)', ['.tgz', '.tar.gz']]);
     }
 
     sub wantsOsSeparator
@@ -76,16 +76,14 @@ use GCExport::GCExportBase;
         $self->{options} = $options;
         $self->{options}->{withPictures} = 1;
         $self->{fileName} = $options->{file};
-        $self->{fileName} .= '.tar.gz' if ($self->{fileName} !~ m/\.tar\.gz$/);
         
         my $listFile = 'collection.gcs';
         my $baseDir = 'tmp_items_tar_gz';
+        my $tarfile = '_tmp_collection_tar_gz.tar';
         my $imagesSubDir = 'images';
         $self->{imageDir} = $baseDir.'/'.$imagesSubDir;
         $self->{original} = $options->{collection};
-        #$self->{original} =~ s/\\/\//g if ($^O =~ /win32/i);
         $self->{origDir} = dirname($self->{original});
-        (my $tarfile = $self->{fileName}) =~ s/\.gz$//;
 
         eval {
             chdir localName(dirname($self->{fileName}));

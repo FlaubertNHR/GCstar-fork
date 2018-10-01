@@ -1222,8 +1222,7 @@ $hasAboutDialog = 0 if $@;
         # $file =~ s/\//\\/g if ($^O =~ /win32/i);
         $empty = 1 if $file eq '';
         eval {
-            $self->{dialog}->set_filename(localName($file)) if (!$empty && !(-d localName($file)));
-           
+            $self->{dialog}->set_current_name(basename(localName($file))) if (!$empty && !(-d localName($file)));
             if (($self->{type} eq 'new') && 
                 (($empty) || (-d localName($file))))
             {
@@ -1261,7 +1260,7 @@ $hasAboutDialog = 0 if $@;
                 {
                     # Filter pattern is an array. Use a custom filter so file extensions are not case sensitive
                     $filter->add_custom('filename', sub {
-                        my ($filename, undef, $extension) = fileparse(shift->{filename},qr{\.[^\.]*});
+                        my ($filename, undef, $extension) = fileparse(shift->{filename},qr{\..*});
                         $extension =~ s/[^\.\w]//g;
                         $extension = lc($extension);
                         return (grep {$_ eq $extension} @{$filterPattern->[1]});
@@ -1277,7 +1276,7 @@ $hasAboutDialog = 0 if $@;
                         $extension = lc($extension);
                         my $filterExt = $filterPattern->[1];
                         $filterExt =~ s/^[^\.]*//;
-                        return ($extension =~ /$filterExt/);
+                        return ($extension eq $filterExt);
                     });
                 }
                 push @{$self->{filters}}, $filter;

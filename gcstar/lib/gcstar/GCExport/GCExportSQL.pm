@@ -41,13 +41,6 @@ use GCExport::GCExportBase;
         return $self;
     }
     
-    sub getSuffix
-    {
-        my $self = shift;
-        
-        return "";
-    }
-
     sub getOptions
     {
         my $self = shift;

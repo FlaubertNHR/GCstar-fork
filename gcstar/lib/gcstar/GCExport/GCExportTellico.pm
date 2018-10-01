@@ -64,7 +64,7 @@ use GCExport::GCExportBase;
 
     sub getFilePatterns
     {
-       return (['Tellico (*.tc)', '*.tc']);
+       return (['Tellico (*.tc)', ['.tc','.xml']]);
     }
     
     sub getModels

@@ -885,9 +885,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         elsif ($type eq 'date')
         {
             $self->{from} = new GCDate($parent->{window}, $lang, 1,
-           	                           $parent->{options}->dateFormat);
+                                          $parent->{options}->dateFormat);
             $self->{to} = new GCDate($parent->{window}, $lang, 1,
-           	                         $parent->{options}->dateFormat);
+                                        $parent->{options}->dateFormat);
         }
         else
         {
@@ -1108,30 +1108,47 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
     sub selectValue
     {
-	my $self = shift;
+        my $self = shift;
 
         my $dialog = GCFileChooserDialog->new($self->{title},
                                               $self->{mainParent},
                                               $self->{type},
                                               $self->{withFilter});
-        # trying to open in the right directory
+
+        # trying to open the right file, using the history, guessing the extension
+        my $fileName = '';
         if ($self->getValue ne '')
         {
-            $dialog->set_filename($self->getValue);
+            $fileName = $self->getValue;
+        }
+        elsif ($self->{mainParent}->{options}->{options}->{file})
+        {
+            $fileName = $self->{mainParent}->{options}->{options}->{file};
         }
         else
         {
             $dialog->set_filename('');
             my @historyArray = split(/\|/, $self->{mainParent}->{options}->{options}->{history});
-            $dialog->set_filename($historyArray[0]) if (scalar @historyArray > 0);
+            $fileName = $historyArray[0] if (scalar @historyArray > 0);
+        }
+        if ($self->{patterns})
+        {
+            $dialog->set_pattern_filter($self->{patterns});
+            my $pattern = $self->{patterns}[1];
+            if (!($fileName =~ /.$pattern/))
+            {
+                $fileName =~ s/\..*$//;
+                $fileName .= substr($pattern,1) if (ref($pattern) ne 'ARRAY');
+                $fileName .= @$pattern[0]       if (ref($pattern) eq 'ARRAY');
+            }
         }
 
-        $dialog->set_pattern_filter($self->{patterns})
-            if $self->{patterns};
-	my $response = $dialog->run;
-	if ($response eq 'ok')
-	{
-	        $self->setValue($dialog->get_filename);
+        $dialog->set_filename($fileName);
+
+        my $response = $dialog->run;
+        if ($response eq 'ok')
+        {
+            $self->setValue($dialog->get_filename);
         }
         $dialog->hide;
         $self->{parent}->showMe;
@@ -1194,9 +1211,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->setPatternFilter([$self->{parent}->{lang}->{FileVideoFiles}, \@videoExtensions])
                 if ($fieldType eq 'video');
             $self->setPatternFilter([$self->{parent}->{lang}->{FileEbookFiles}, \@ebookExtensions])
-                if ($fieldType eq 'ebook');     
+                if ($fieldType eq 'ebook');
             $self->setPatternFilter([$self->{parent}->{lang}->{FileAudioFiles}, \@audioExtensions])
-                if ($fieldType eq 'audio');       
+                if ($fieldType eq 'audio');
             $self->{withFilter} = 1;
         }
 
@@ -1299,10 +1316,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
     sub selectValue
     {
-		my $self = shift;
-		my $url = $self->getValue;
-		return if !$url;
-		$self->{opener}->launch($url, 'url');
+        my $self = shift;
+        my $url = $self->getValue;
+        return if !$url;
+        $self->{opener}->launch($url, 'url');
     }
 
     sub new
@@ -1356,7 +1373,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         {
             my $tmpWidget = $self;
             $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
-            ($tmpWidget->get_children)[1]->set_label($label);        
+            ($tmpWidget->get_children)[1]->set_label($label);
         }
 
         bless ($self, $class);
@@ -1696,7 +1713,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{readonly} = $readonly;
         $self->{withHistory} = $withHistory;
 
-		my $hboxActions = new Gtk2::HBox(0,0);
+        my $hboxActions = new Gtk2::HBox(0,0);
 
         my @histories;
         my @listColumns;
@@ -2106,7 +2123,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $i = 0;
         if ($value)
         {
-    		foreach (@{$self->{values}})
+            foreach (@{$self->{values}})
             {
                 last if $_->{value} eq $value;
                 $i++;

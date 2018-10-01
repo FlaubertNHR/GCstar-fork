@@ -62,7 +62,7 @@ use GCImport::GCImportBase;
     
     sub getFilePatterns
     {
-       return (['Tar gzip (.tar.gz, .tgz)', '*.(tar.gz|tgz)']);
+       return (['Tar gzip (*.tgz, *.tar.gz)', ['.tgz','.tar.gz']]);
     }
     
     sub getModelName
