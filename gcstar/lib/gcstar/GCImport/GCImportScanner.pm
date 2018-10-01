@@ -1,4 +1,4 @@
-package GCImport::GCImportList;
+package GCImport::GCImportScanner;
 
 ###################################################
 #
