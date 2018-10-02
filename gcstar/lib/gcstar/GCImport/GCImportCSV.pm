@@ -32,6 +32,8 @@ use GCImport::GCImportBase;
 
     use base qw(GCImport::GCImportBaseClass);
     use Encode;
+    use File::Basename;
+    use File::Spec;
 
     use GCUtils 'localName';
 
@@ -313,9 +315,15 @@ use GCImport::GCImportBase;
                 $searchTitle = $values[$j] if (($_ eq $titleField) && ($pluginEnabled));
                 $j++;
             }
-	        
-	    if (($pluginEnabled) && ($searchTitle ne ''))
-	    {
+            foreach my $field(@{$self->{model}->{managedImages}})
+            {
+                my $myImage = $result[$i]->{$field};
+                $myImage = dirname($file).'/'.$myImage if (! File::Spec->file_name_is_absolute( $myImage ));
+                $result[$i]->{$field} = GCUtils::pathToUnix($myImage);
+            }
+            
+            if (($pluginEnabled) && ($searchTitle ne ''))
+            {
                 $plugin->{title} = $searchTitle;
                 $plugin->{type} = 'load';
                 $plugin->{urlField} = $self->{model}->{commonFields}->{url};
@@ -386,8 +394,8 @@ use GCImport::GCImportBase;
                 
                 push @result, $info;
                 $self->{options}->{parent}->restoreCursor;  
-            }	    
-	    
+            }
+
             $i++;
         }
         close ITEMS;
