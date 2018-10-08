@@ -693,6 +693,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         {
             # Standard numeric field
             $step = 1 if !$step;
+            $min = 0 if $min eq '';
+            $max = 999999 if $max eq '';
+            $default = $min if $default eq '';
             my $pageStep = 10 * $step;
 
             my $decimals = 0;
@@ -703,7 +706,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $accel = 0.2 if $values > 100;
             $accel = 0.5 if $values > 500;
             $accel = 1.0 if $values > 2000;
-            $default = 0 if $default eq '';
+ 
             my $adj = Gtk2::Adjustment->new($default, $min, $max, $step, $pageStep, 0) ;
             $self = $class->SUPER::new($adj, $accel, $decimals);
             $self->{default} = $default;
@@ -1955,16 +1958,16 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             my @values = split m/,/, $value;
             foreach my $entry (@values)
             {
-            	my @items;
-            	if ($entry =~ /\|/)
-            	{   # field seperated by vertical bars
+                my @items;
+                if ($entry =~ /\|/)
+                {   # field separated by vertical bars
                     @items = split m/\|/, $entry;
-            	}
-            	else
-            	{   # second field between parenthesis
-            		$entry =~ s/ *\((.*)\)/;$1/;
+                }
+                else
+                {   # second field between parenthesis
+                    $entry =~ s/ *\((.*)\)/;$1/;
                     @items = split m/;/, $entry;
-             	}
+                }
                 s/^\s*// foreach(@items);
                 push @{$self->{list}->{data}}, \@items;
             }
