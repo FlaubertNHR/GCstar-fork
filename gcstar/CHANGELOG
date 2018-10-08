@@ -44,6 +44,9 @@
 				- Small bugs in models XML/GCM and XSD (revision 5)
 				- Update XSD link in GCM models
 				- Missing name for "file size unit" field (problem in import/export)
+				- Missing images in CSV imports
+				- Support of double or multiple lists in CSV imports (actors for example)
+				- Default min and max values for numbers
 
 		- Plugins fixed
 				- Douban (films) : moved to API v2
