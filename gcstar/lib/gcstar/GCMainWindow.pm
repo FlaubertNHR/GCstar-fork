@@ -1370,7 +1370,9 @@ use Gtk2;
         $dir = dirname($file) if $file;
         return GCUtils::pathToUnix(File::Spec->rel2abs($path,$dir), 1)
             if !$self->{options}->useRelativePaths;
-        return GCUtils::pathToUnix(File::Spec->abs2rel($path,$dir));
+        return GCUtils::pathToUnix(File::Spec->abs2rel($path,$dir))
+            if File::Spec->file_name_is_absolute($path);
+        return GCUtils::pathToUnix($path);
     }
 
     sub addBookmark
