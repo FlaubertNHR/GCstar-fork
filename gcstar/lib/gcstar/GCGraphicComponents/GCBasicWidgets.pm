@@ -1955,7 +1955,16 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             my @values = split m/,/, $value;
             foreach my $entry (@values)
             {
-                my @items = split m/;/, $entry;
+            	my @items;
+            	if ($entry =~ /\|/)
+            	{   # field seperated by vertical bars
+                    @items = split m/\|/, $entry;
+            	}
+            	else
+            	{   # second field between parenthesis
+            		$entry =~ s/ *\((.*)\)/;$1/;
+                    @items = split m/;/, $entry;
+             	}
                 s/^\s*// foreach(@items);
                 push @{$self->{list}->{data}}, \@items;
             }
