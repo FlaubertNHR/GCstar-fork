@@ -56,7 +56,7 @@ sub createWidget
         #in that case.
         my $default = $info->{min};
         $default = $info->{max}
-        if $comparison =~ /^l/;
+            if $comparison =~ /^l/;
         if (exists $info->{min})
         {
             if ($comparison eq 'range')
