@@ -35,14 +35,15 @@ test:
         - apk add --no-cache perl perl-dev perl-lwp-protocol-https perl-xml-simple
         - apk add cairo cairo-dev pango pango-dev gtk+2.0 gtk+2.0-dev
         - cpan install Gtk2
-        - echo $PATH
+        - echo ==== $PATH
         - mkdir dist
         - mkdir RPM
         - mkdir bin
         - cd bin
         - curl -L https://github.com/megastep/makeself/releases/download/release-2.4.0/makeself-2.4.0.run --output makeself-2.4.0.run
         - sh ./makeself-2.4.0.run
-        - mv makeself-2.4.0/makeself.sh .
+        - mv makeself-2.4.0/*.sh .
+        - ls -l *.sh
         - cd ..
         - cd tools
         - ant
