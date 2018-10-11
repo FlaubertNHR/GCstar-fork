@@ -3,7 +3,7 @@ image: alpine:3.7
 #image: inikolaev/jdk-ant
 
 stages: 
-    - test
+    - build_packages
     
 .prepareDebian:
     stage: prepare
@@ -11,23 +11,11 @@ stages:
         - echo "Prepare Start"
         - apt install rpm perl-base libgtk2-perl
 
-.prepareAlpine:
-    stage: prepare
-    script:
-        - echo "Test Start"
-        - apk -U update
-        - echo "http://dl-cdn.alpinelinux.org/alpine/v3.7/testing" >> /etc/apk/repositories
-        - cat /etc/apk/repositories
-        - apk add --no-cache curl openjdk8 apache-ant rpm make pkgconfig g++
-        - apk add --no-cache perl perl-dev perl-lwp-protocol-https perl-xml-simple
-        - apk add cairo cairo-dev pango pango-dev gtk+2.0 gtk+2.0-dev
-        - cpan install Gtk2
-        
-test:
-    stage: test
+build_packages:
+    stage: build_packages
     when : manual
     script:
-        - echo "Test Start"
+        - echo "Start building packages"
         - apk -U update
         - echo "http://dl-cdn.alpinelinux.org/alpine/v3.7/testing" >> /etc/apk/repositories
         - cat /etc/apk/repositories
@@ -35,7 +23,6 @@ test:
         - apk add --no-cache perl perl-dev perl-lwp-protocol-https perl-xml-simple
         - apk add cairo cairo-dev pango pango-dev gtk+2.0 gtk+2.0-dev
         - cpan install Gtk2
-        - echo ==== $PATH
         - mkdir dist
         - mkdir RPM
         - mkdir bin
@@ -43,19 +30,15 @@ test:
         - curl -L https://github.com/megastep/makeself/releases/download/release-2.4.0/makeself-2.4.0.run --output makeself-2.4.0.run
         - sh ./makeself-2.4.0.run
         - mv makeself-2.4.0/*.sh .
-        - ls -l *.sh
         - cd ..
         - cd tools
         - ant
         - ls -l ../RPM/BUILD/gcstar
-        - echo "Test End"
+        - echo "End building packages"
     artifacts:
         paths:
         - dist
-        - RPM
-        - bin
     after_script:
-        - ls -l 
         - ls -l dist
     
 
