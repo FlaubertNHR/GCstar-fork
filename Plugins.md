@@ -15,8 +15,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Plugin               | Lang | Authors          | Status | Comment |
 | ------               | ---  | ------           | -----  | ------- |
 | Amazon CA-UK-US      | EN   | Varkolak-Kerenoc | ok     | |
-| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | |
-| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | |
+| Amazon DE            | DE   | Varkolak-Kerenoc | ok     | |
 | Amazon FR            | FR   | Varkolak-Kerenoc | ok     | |
 | Bdphile              | FR   | Jonas/jojotux    | ok     | |
 | BibliotekaNarodowa   | PL   | MW               | ok     | to fix (ISBN search) |
@@ -116,6 +115,13 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | ~~Mediadis~~                | EN  | Tian     | ko         | closed site |
 | ~~MonsieurCinema.com~~      | FR  | MeV      | ko         | closed site |
 
+## Gadgets
+
+| Plugin               | Lang | Authors          | Status | Comment |
+| ------               | ---  | ------           | -----  | ------- |
+| Amazon CA-UK-US      | EN   | Varkolak-Kerenoc | ok     | |
+| Amazon DE            | DE   | Varkolak-Kerenoc | ok     | |
+| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | |
  
 ## Music
 

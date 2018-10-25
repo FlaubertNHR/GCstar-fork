@@ -49,7 +49,7 @@
     
         EAN => 'EAN',
         UPC => 'UPC',
-        Title => 'Titre',
+        Title => 'Nom',
         Characteristics => 'Caractéristiques',
         Description => 'Description',
         Notes => 'Notes',
