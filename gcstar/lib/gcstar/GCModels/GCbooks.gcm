@@ -24,7 +24,7 @@ name="GCbooks">
 				<field>authors</field>
 				<field>publication</field>
 				<field>format</field>
-                                <field>publisher</field>
+                <field>publisher</field>
 				<field>edition</field>
 				<field>serie</field>
 			</results>
