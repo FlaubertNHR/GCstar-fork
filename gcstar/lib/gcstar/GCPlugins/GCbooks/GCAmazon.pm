@@ -142,6 +142,26 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isTitle} = 1 ;
                 return ;
             }
+            
+            # Detection of details
+            elsif ($tagname eq 'div' && $attr->{id} eq 'detail-bullets_feature_div')
+            {
+            	$self->{isDetails} = 1;
+            }
+            elsif ($self->{isDetails} eq 1 && $tagname eq 'div')
+            {
+                $self->{isDetails} += 1
+                    if ($attr->{class} eq 'content' || $attr->{class} eq 'disclaim');
+            }
+            elsif ($tagname eq 'style' || ($self->{isDetails} eq 2 && $tagname eq 'div'))
+            {
+            	$self->{isDetails} = 0;
+            }
+            elsif ($self->{isDetails} && $tagname eq 'li')
+            {
+            	print '\n';
+            	$self->{curInfo}->{characteristics} .= "\n"; 
+            }
         }
     }
 
@@ -179,17 +199,23 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
 
             # Finishing description analysis
-            if (($self->{isDescription} != 0) && ($tagname eq 'div'))
+            elsif (($self->{isDescription} != 0) && ($tagname eq 'div'))
             {
                 $self->{isDescription} = 0 ;
                 return ;
             }
 
             # Finishing publication analysis
-            if (($self->{isPublication} != 0) && ($tagname eq 'li'))
+            elsif (($self->{isPublication} != 0) && ($tagname eq 'li'))
             {
                 $self->{isPublication} = 0 ;
                 return ;
+            }
+            
+            # Finishing product details
+            elsif ($self->{isDetails} && $tagname eq 'div')
+            {
+                $self->{isDetails} -= 1;	
             }
         }
     }
@@ -251,6 +277,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
             # Remove blanks before and after string
             $origtext =~ s/^\s+//;
             $origtext =~ s/\s+$//g;
+            $origtext =~ s/\n//g;
+            return if ($origtext eq '');
 
             # Capture of title
             if (($self->{isTitle} == 1) && ($origtext ne ''))
@@ -434,6 +462,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		        }
                 return ;
             }
+            
+            # Capture of details
+            elsif ($self->{isDetails} eq 2)
+            {
+            	print $origtext.' ';
+                $self->{curInfo}->{characteristics} .= $origtext." ";; 
+            }
         }
     }
 
@@ -451,20 +486,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             format => 0,
             edition => 0,
         };
-
-        $self->{isUrl} = 0;
-        $self->{isTitle} = 0;
-        $self->{isPublication} = 0;
-        $self->{isAuthor} = 0;
-        $self->{isPage} = 0;
-        $self->{isEditor} = 0;
-        $self->{isISBN} = 0;
-        $self->{isSerie} = 0;
-        $self->{isSize} = 0;
-        $self->{isDescription} = 0;
-        $self->{isLanguage} = 0 ;
-        $self->{isTheme} = 0 ;
-        $self->{isPublication} = 0 ;
 
         $self->initTranslations();
 
@@ -484,9 +505,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
         # minimum initialization
         $self->{isUrl} = 0;
         $self->{isTitle} = 0;
-        $self->{isPublication} = 0;
         $self->{isAuthor} = 0;
-
+        $self->{isPage} = 0;
+        $self->{isEditor} = 0;
+        $self->{isISBN} = 0;
+        $self->{isSerie} = 0;
+        $self->{isSize} = 0;
+        $self->{isDescription} = 0;
+        $self->{isLanguage} = 0 ;
+        $self->{isTheme} = 0 ;
+        $self->{isPublication} = 0 ;
+        $self->{isDetails} = 0;
+        $self->{curInfo}->{characteristics} = "";
+        
         if ($self->{parsingList})
         {
             # Remove other commercial offers
