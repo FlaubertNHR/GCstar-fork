@@ -63,7 +63,6 @@ use GCPlugins::GCbooks::GCAmazon;
         $self->{searchType} = 'gadgets';
         return ['title', 'ean'];
     }
-
 }
 
 1;

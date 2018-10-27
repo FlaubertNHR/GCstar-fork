@@ -71,7 +71,10 @@ use GCPlugins::GCbooks::GCAmazon;
             dimensions    => "Dimensions du produit:",
             series        => "Collection",
             pages         => "pages",
-            by            => "de"
+            by            => "de",
+            product       => "Informations sur le produit",
+            details       => "Descriptif technique",
+            additional    => "Informations compl"
         };
     }
 }

@@ -62,7 +62,13 @@ use GCPlugins::GCbooks::GCAmazon;
             dimensions    => "e und/oder Gewicht",
             series        => "Series",
             pages         => "Seiten",
-            by            => "von"
+            by            => "von",
+            product       => "Produktinformation",
+            details       => "Technische Details",
+            additional    => "Zusätzliche Produktinformationen",
+            end           => "Feedback",
+            sponsored     => "Gesponsert",
+            description   => "Produktbeschreibungen"
         };
     }
 }

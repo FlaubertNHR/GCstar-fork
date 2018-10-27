@@ -50,32 +50,46 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isSponsored} = 0;
             }
+            elsif ($tagname eq 'div' && $attr->{class}  =~ /s-result-list/)
+            {
+                $self->{isSponsored} = 0;
+            }
+            elsif ($tagname eq 'div' && $attr->{class}  =~ /sg-col-inner/)
+            {
+                $self->{isSponsored} = 0;            	
+            }
+            elsif (($tagname eq 'li') && ($attr->{id} =~ /result_[0-9]+/ ))
+            {
+                $self->{isUrl} = 1 ;
+                $self->{isAuthor} = 0 ;
+            }
+            elsif ($tagname eq 'div')
+            {
+                if ($attr->{'data-asin'})
+                {
+                    $self->{isUrl} = 1 ;
+                    $self->{isAuthor} = 0 ;
+                
+                }
+            }
             elsif ($self->{isSponsored} eq 1)
             {
                 return;
             }
             # Capture URL of book
-            elsif (($self->{isUrl} == 1) && ($tagname eq 'a')  && ($attr->{class} =~ m/detail-page/))
+            elsif ($self->{isUrl} && $tagname eq 'a' && $attr->{href} =~ /keyword/)
             {
-                $self->{itemIdx}++;
+            	return if ($self->{isSponsored});
+            	$self->{isSponsored} = 0;
                 my $rootURL = '';
                 $rootURL = 'http://'.$self->baseWWWamazonUrl if ($attr->{href} =~ m/^\//);
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $rootURL.$attr->{href};
-                $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};
+                $self->{url} = $rootURL.$attr->{href};
+                #$self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};
                 $self->{isUrl} = 0 ;
                 $self->{isTitle} = 1 ;
-                return;
             }
 
             # Identify beginning of new book (next text is title)
-            elsif (($tagname eq 'li') && ($attr->{id} =~ /result_[0-9]+/ ))
-            {
-                # Create new entry
-                #$self->{itemIdx}++;
-                $self->{isUrl} = 1 ;
-                $self->{isAuthor} = 0 ;
-                return ;
-            }
             elsif ($tagname eq 'h5')
             {
                 $self->{isSponsored} = 1;
@@ -91,21 +105,18 @@ use GCPlugins::GCbooks::GCbooksCommon;
             if ($self->{isTheme} == 0 && $tagname eq 'ul' && $attr->{class} eq "zg_hrsr")
             {
                 $self->{isTheme} = 1 ;
-                return ;
             }
 
             # Detection of book page count
             elsif ($self->{isPage} == 0 && $tagname eq 'td' && $attr->{class} eq "bucket")
             {
                 $self->{isPage} = 1 ;
-                return ;
             }
 
             # Detection of authors
             elsif ($tagname eq 'span' && $attr->{class} =~ m/author/i)
             {
                 $self->{isAuthor} = 1;
-                return ;
             }
 
             elsif ($tagname eq 'span' && $self->{isAuthor} eq 2 && $attr->{class} eq 'contribution')
@@ -114,33 +125,33 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
 
             # Capture of image
-            elsif ($tagname eq 'img' && ($attr->{id} =~ m/imgBlkFront/i || $attr->{id} =~ m/landingImage/i))
+            elsif ($tagname eq 'img' && ($attr->{id} =~ m/imgBlkFront/i || $attr->{id} =~ m/landingImage/i || $attr->{id} =~ m/main\-image/i))
             {
                 #$attr->{adress} =~ /http.*?\.jpg/;
                 #$attr->{adress} =~ s|https://images-na.ssl-images-amazon.com/images/I/|http://z2-ec2.images-amazon.com/images/I/|;
                 #$self->{curInfo}->{cover} = $attr->{adress};
                 $self->{curInfo}->{cover} = $attr->{src};
                 $self->{curInfo}->{image} = $attr->{src};
-                return ;
             }
 
             # Detection of book description
             elsif ($self->{isDescription} == 0 && $tagname eq 'script' && $attr->{id} eq "bookDesc_override_CSS")
             {
                 $self->{isDescription} = 1 ;
-                return ;
             }
             elsif (($self->{isDescription} == 1) && ($tagname eq 'div'))
             {
                 $self->{isDescription} = 2 ;
-                return ;
-            }
+	        }
+	        elsif ($tagname eq 'div' && $attr->{id} eq 'productDescription')
+	        {
+	        	$self->{isDescription} = 2;
+	        }
 
             # Detection title
             elsif (($tagname eq 'span') && ($attr->{id} =~ m/productTitle/i))
             {
                 $self->{isTitle} = 1 ;
-                return ;
             }
             
             # Detection of details
@@ -153,7 +164,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isDetails} += 1
                     if ($attr->{class} eq 'content' || $attr->{class} eq 'disclaim');
             }
-            elsif ($tagname eq 'style' || ($self->{isDetails} eq 2 && $tagname eq 'div'))
+            elsif ($tagname eq 'style' || 0 && ($self->{isDetails} eq 2 && $tagname eq 'div'))
             {
             	$self->{isDetails} = 0;
             }
@@ -183,7 +194,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPublication} = 0 ;
                 $self->{isAuthor} = 1 ;
             }
-            elsif ($self->{isTitle} eq 1 && $tagname eq 'a')
+            elsif (0 && $self->{isTitle} eq 1 && $tagname eq 'a')
             {
                 $self->{isTitle} = 0 ;
                 $self->{isPublication} = 1 ;
@@ -195,25 +206,22 @@ use GCPlugins::GCbooks::GCbooksCommon;
             if (($self->{isTheme} != 0) && ($tagname eq 'li'))
             {
                 $self->{isTheme} = 0 ;
-                return ;
             }
 
             # Finishing description analysis
             elsif (($self->{isDescription} != 0) && ($tagname eq 'div'))
             {
                 $self->{isDescription} = 0 ;
-                return ;
             }
 
             # Finishing publication analysis
             elsif (($self->{isPublication} != 0) && ($tagname eq 'li'))
             {
                 $self->{isPublication} = 0 ;
-                return ;
             }
             
             # Finishing product details
-            elsif ($self->{isDetails} && $tagname eq 'div')
+            elsif (0 && $self->{isDetails} && $tagname eq 'div')
             {
                 $self->{isDetails} -= 1;	
             }
@@ -230,8 +238,24 @@ use GCPlugins::GCbooks::GCbooksCommon;
             # Remove blanks before and after string
             $origtext =~ s/^\s+//;
             $origtext =~ s/\s+$//g;
+            return if ($origtext eq '');
 
-	        if (($self->{isPublication} == 2) && ($origtext ne ''))
+            if ($origtext =~ /$self->{translations}->{sponsored}/)
+            {
+            	$self->{isSponsored} = 1 ;
+            	$self->{isTitle} = 0;
+            	return;
+            }
+            
+            if ($self->{isTitle} eq 1)
+            {
+                $self->{itemIdx}++;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
+                $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
+                $self->{isTitle} = 0 ;
+                $self->{isAuthor} = 1;
+            }
+	        elsif (($self->{isPublication} == 2) && ($origtext ne ''))
 	        {
 	            if ($origtext ne $self->{translations}->{by})
 	            {
@@ -242,7 +266,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	            {
 	                $self->{isAuthor} = 2;
 	            }
-	            return ;
 	        }
 	
 	        # Testing if author
@@ -259,9 +282,14 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	        }
 	
 	        # Capture of authors
-	        elsif (($self->{isAuthor} == 2) && ($origtext ne ''))
+	        elsif ($self->{isAuthor} == 2)
 	        {
-	            if ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '')
+	            if ($origtext eq '|')
+	            {
+	            	$self->{isPublication} = 1;
+	            	$self->{isAuthor} = 0;
+	            }
+	            elsif ($self->{itemsList}[$self->{itemIdx}]->{authors} eq '')
 	            {
 	                $self->{itemsList}[$self->{itemIdx}]->{authors} = $origtext;
 	            }
@@ -269,7 +297,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	            {
 	                $self->{itemsList}[$self->{itemIdx}]->{authors} .= " " . $origtext;
 	            }
-	            return;
 	        }
 	    }
         else
@@ -285,7 +312,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isTitle} = 0 ;
                 $self->{curInfo}->{title} = $origtext;
-                return ;
             }
 
             # Capture of page number
@@ -294,7 +320,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $origtext =~ s/ .*//;
                 $self->{curInfo}->{pages} = $origtext;
                 $self->{isPage} = 0 ;
-                return ;
             }
 
             # Capture of editor and publication date
@@ -302,7 +327,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isEditor} = 1 ;
                 $self->{isPublication} = 1;
-                return ;
             }
             elsif (($self->{isEditor} == 1 || $self->{isPublication} == 1) && ($origtext ne ''))
             {
@@ -327,60 +351,51 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $myDate = GCUtils::strToTime($myDate,"%Y",$self->getLang());
                     $self->{curInfo}->{publication} = GCUtils::strToTime($myDate,"%d %b %Y",$self->getLang());
                 };
-                return ;
             }
 
             # Capture of language
             elsif (($self->{isLanguage} == 0) && index($origtext,$self->{translations}->{language}) eq 0)
             {
                 $self->{isLanguage} = 1 ;
-                return ;
             }
             elsif (($self->{isLanguage} == 1) && ($origtext ne ''))
             {
                 $self->{curInfo}->{language} = $origtext;
                 $self->{isLanguage} = 0 ;
-                return ;
             }
 
             # Capture of ISBN
             elsif (($self->{isISBN} == 0) && index($origtext,$self->{translations}->{isbn}) eq 0)
             {
                 $self->{isISBN} =1 ;
-                return ;
             }
             elsif (($self->{isISBN} == 1) && ($origtext ne ''))
             {
                 $origtext =~ s|-||gi;
                 $self->{curInfo}->{isbn} = $origtext;
                 $self->{isISBN} = 0 ;
-                return ;
             }
 
             # Capture of series
             elsif (($self->{isSerie} == 0) && index($origtext,$self->{translations}->{series}) eq 0)
             {
                 $self->{isSerie} =1 ;
-                return ;
             }
             elsif (($self->{isSerie} == 1) && ($origtext ne ''))
             {
                 $self->{curInfo}->{serie} = $origtext;
                 $self->{isSerie} = 0 ;
-                return ;
             }
 
             # Capture of book dimensions
             elsif (($self->{isSize} == 0) && index($origtext,$self->{translations}->{dimensions}) > -1)
             {
                 $self->{isSize} = 1 ;
-                return ;
             }
             elsif (($self->{isSize} == 1) && ($origtext ne ''))
             {
                 $self->{curInfo}->{format} = $origtext;
                 $self->{isSize} = 0 ;
-                return ;
             }
 
 
@@ -388,7 +403,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif (($origtext eq '>') && ($self->{isTheme} == 1))
             {
                 $self->{isTheme} = 2 ;
-                return ;
             }
 
             # Capture of themes
@@ -403,7 +417,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{curInfo}->{genre} .= ", " . $origtext;
                 }
                 $self->{isTheme} = 1 ;
-                return;
             }
 
             # Capture of authors
@@ -446,7 +459,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     }
                 }
                 $self->{isAuthor} = 0 ;
-                return;
             }
 
 	        # Capture of description
@@ -460,9 +472,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		        {
 		           $self->{curInfo}->{description} .= " ".$origtext;
 		        }
-                return ;
             }
             
+            elsif ($origtext eq $self->{translations}->{product})
+            {
+                $self->{isDetails} = 2;   	
+            }
+            elsif ($origtext eq $self->{translations}->{end})
+            {
+                $self->{isDetails} = 0;     
+            }
+            elsif (0 && $origtext eq $self->{translations}->{details})
+            {
+                $self->{isDetails} = 2;       
+            }
             # Capture of details
             elsif ($self->{isDetails} eq 2)
             {
@@ -516,6 +539,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isTheme} = 0 ;
         $self->{isPublication} = 0 ;
         $self->{isDetails} = 0;
+        $self->{isSponsored} = 0;
         $self->{curInfo}->{characteristics} = "";
         
         if ($self->{parsingList})
@@ -590,7 +614,12 @@ use GCPlugins::GCbooks::GCbooksCommon;
             dimensions    => "Product Dimensions",
             series        => "Series",
             pages         => "pages",
-            by            => "by"
+            by            => "by",
+            product       => "Product information",
+            details       => "Technical Details",
+            additional    => "Additional Information",
+            end           => "Feedback",
+            sponsored     => "Sponsored"
         };
     }
 }

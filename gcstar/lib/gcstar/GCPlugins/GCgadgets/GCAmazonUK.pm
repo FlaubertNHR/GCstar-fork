@@ -64,5 +64,4 @@ use GCPlugins::GCbooks::GCAmazon;
         return ['title', 'ean'];
     }
 }
-
 1;
