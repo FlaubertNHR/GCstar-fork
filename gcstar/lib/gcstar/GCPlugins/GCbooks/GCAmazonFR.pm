@@ -58,7 +58,16 @@ use GCPlugins::GCbooks::GCAmazon;
             dimensions    => "Dimensions du produit:",
             series        => "Collection",
             pages         => "pages",
-            by            => "de"
+            by            => "de",
+            product       => "Informations sur le produit",
+            details       => "Descriptif technique",
+            additional    => "Informations complémentaires",
+            end           => "Votre avis",
+            sponsored     => "Sponsorisé",
+            description   => "Description",
+            author        => "Auteur",
+            translator    => "Traduction",
+            artist        => "Illustration"
         };
     }
 }

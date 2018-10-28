@@ -68,7 +68,10 @@ use GCPlugins::GCbooks::GCAmazon;
             additional    => "Zusätzliche Produktinformationen",
             end           => "Feedback",
             sponsored     => "Gesponsert",
-            description   => "Produktbeschreibungen"
+            description   => "Produktbeschreibungen",
+            author        => "Autor",
+            translator    => "bersetzer",  # Übersetzer
+            artist        => "Illustrator"
         };
     }
 }

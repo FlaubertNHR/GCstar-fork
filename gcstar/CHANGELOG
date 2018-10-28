@@ -16,15 +16,16 @@
 				- Plugins produce normalized dates : the display format can be
 				  in the preferences and sort/statistics functions are more
 				  consistent
-				  
+
 		- New collection:
-	        	- Gadgets : for devices and pieces of equipment
+		        - Gadgets : for devices and pieces of equipment, with search
+		          on Amazon sites
 
         - New plugins
     			- Bdphile (Comics)
 		    	- Numista (Coins) : thanks to Michel_P
 		    	- AnimatorEN (Films)
-		    	
+
 		- Plugin unavailable
 				- TheLegacy (VideoGames) : closed before enforcement of GDPR
 				- ComicBookDb (Comics) : unavailable from Europe, may require a proxy

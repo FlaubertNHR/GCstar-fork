@@ -231,23 +231,21 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub text
     {
         my ($self, $origtext) = @_;
-
+        # Remove blanks before and after string
+        $origtext =~ s/^\s+//;
+        $origtext =~ s/\s+$//g;
+        $origtext =~ s/\n//g;
+        return if ($origtext eq '');
 
         if ($self->{parsingList})
         {
-            # Remove blanks before and after string
-            $origtext =~ s/^\s+//;
-            $origtext =~ s/\s+$//g;
-            return if ($origtext eq '');
-
             if ($origtext =~ /$self->{translations}->{sponsored}/)
             {
             	$self->{isSponsored} = 1 ;
             	$self->{isTitle} = 0;
-            	return;
             }
-            
-            if ($self->{isTitle} eq 1)
+           
+            elsif ($self->{isTitle} eq 1)
             {
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
@@ -301,23 +299,24 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	    }
         else
         {
-            # Remove blanks before and after string
-            $origtext =~ s/^\s+//;
-            $origtext =~ s/\s+$//g;
-            $origtext =~ s/\n//g;
-            return if ($origtext eq '');
-
             # Capture of title
-            if (($self->{isTitle} == 1) && ($origtext ne ''))
+            if ($self->{isTitle} == 1)
             {
                 $self->{isTitle} = 0 ;
                 $self->{curInfo}->{title} = $origtext;
+                $self->{isEdition} = 1;
             }
-
-            # Capture of page number
-            elsif ($self->{isPage} == 1 && $origtext  =~ /^[0-9]+/ && index($origtext,$self->{translations}->{pages}) eq 0)
+            elsif ($self->{isEdition})
             {
-                $origtext =~ s/ .*//;
+            	$self->{isEdition} = 0;
+            	$self->{curInfo}->{edition} = $origtext;
+            	$self->{isPublication} = 1;
+            }
+            
+            # Capture of page number
+            elsif ($origtext  =~ / $self->{translations}->{pages}$/)
+            {
+                $origtext =~ s/.* ([0-9]+) $self->{translations}->{pages}/$1/;
                 $self->{curInfo}->{pages} = $origtext;
                 $self->{isPage} = 0 ;
             }
@@ -340,16 +339,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $myDate =~ s/\)//g;
                 $myDate =~ s/^\s+//;
                 $myDate =~ s/\s+$//g;
+                $myDate =~ s/\.//g;
                 $self->{curInfo}->{publisher} = $array[0] if ($self->{isEditor} == 1);
                 $self->{isEditor} = 0 ;
 
-                return if ($#array eq 0); # no publication date
+                #return if ($#array eq 0); # no publication date
                 if ($self->{isPublication} == 1)
                 {
                     $myDate = GCUtils::strToTime($myDate,"%d %B %Y",$self->getLang());
                     $myDate = GCUtils::strToTime($myDate,"%B %d %Y",$self->getLang());
-                    $myDate = GCUtils::strToTime($myDate,"%Y",$self->getLang());
-                    $self->{curInfo}->{publication} = GCUtils::strToTime($myDate,"%d %b %Y",$self->getLang());
+                    $myDate = GCUtils::strToTime($myDate,"%Y",$self->getLang()) if ($myDate =~ /^\d+$/);
+                    $myDate = GCUtils::strToTime($myDate,"%d %b %Y",$self->getLang());
+                    $self->{curInfo}->{publication} = $myDate;
+                    $self->{isPublication} = 0;
                 };
             }
 
@@ -430,7 +432,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
             elsif ($self->{isAuthor} == 3 && $origtext ne '')
             {
-	            if ($origtext =~ m/Traduction/i)
+            	my $patternTranslator = $self->{translations}->{translator};
+	            if ($origtext =~ m/$self->{translations}->{translator}/i)
 	            {
 	                if ($self->{curInfo}->{translator} eq '')
 	                {
@@ -441,10 +444,22 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	                    $self->{curInfo}->{translator} .= ", " . $self->{author};
 	                }
 	            }
+                elsif ($origtext =~ m/$self->{translations}->{artist}/i)
+                {
+                    if ($self->{curInfo}->{artist} eq '')
+                    {
+                        $self->{curInfo}->{artist} = $self->{author};
+                    }
+                    else
+                    {
+                        $self->{curInfo}->{artist} .= ", " . $self->{author};
+                    }
+                }
 	            else
                 {
                     # affichage du rôle
-                    if (! ($origtext =~ m/Auteur/i ))
+                    my $pattern = $self->{translations}->{author};
+                    if (! ($origtext =~ m/$self->{translations}->{author}/i ))
                     {
                         $self->{author} .= " ".$origtext;
                         $self->{author} =~ s/, *$//;
@@ -619,7 +634,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             details       => "Technical Details",
             additional    => "Additional Information",
             end           => "Feedback",
-            sponsored     => "Sponsored"
+            sponsored     => "Sponsored",
+            description   => "Description",
+            author        => "Author",
+            translator    => "Translator",
+            artist        => "Illustrator"
         };
     }
 }
