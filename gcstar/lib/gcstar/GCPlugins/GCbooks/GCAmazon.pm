@@ -102,7 +102,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         else
         {
             # Detection of book themes
-            if ($self->{isTheme} == 0 && $tagname eq 'ul' && $attr->{class} eq "zg_hrsr")
+            if ($self->{isTheme} == 0 && $tagname eq 'li' && $attr->{class} eq "zg_hrsr_item")
             {
                 $self->{isTheme} = 1 ;
             }
@@ -402,13 +402,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
 
             # Detection of themes
-            elsif (($origtext eq '>') && ($self->{isTheme} == 1))
+            elsif (($origtext eq '>' || $origtext =~ /#\d/) && ($self->{isTheme} == 1))
             {
                 $self->{isTheme} = 2 ;
             }
 
             # Capture of themes
-            elsif (($self->{isTheme} == 2) && ($origtext ne ''))
+            elsif (($self->{isTheme} == 2) && ($origtext ne 'in'))
             {
                 if ($self->{curInfo}->{genre} eq '')
                 {
