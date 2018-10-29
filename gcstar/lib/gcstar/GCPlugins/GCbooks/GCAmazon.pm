@@ -94,10 +94,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isSponsored} = 1;
             }
-            elsif ($self->{isPublication} && $tagname eq 'span' && $attr->{class} =~ /a-color-secondary/)
-            {
-                $self->{isPublication} = 2;
-            }
         }
         else
         {
@@ -184,20 +180,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            # Identify end of comments
+            # Identify end of authors
             if ($self->{isAuthor} eq 2 && $tagname eq 'div')
             {
                 $self->{isAuthor} = 0;
-            }
-            elsif ($self->{isPublication} > 0 && $tagname eq 'div')
-            {
-                $self->{isPublication} = 0 ;
-                $self->{isAuthor} = 1 ;
-            }
-            elsif (0 && $self->{isTitle} eq 1 && $tagname eq 'a')
-            {
-                $self->{isTitle} = 0 ;
-                $self->{isPublication} = 1 ;
             }
         }
         else
@@ -221,10 +207,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             
             # Finishing product details
-            elsif (0 && $self->{isDetails} && $tagname eq 'div')
-            {
-                $self->{isDetails} -= 1;	
-            }
         }
     }
 
@@ -251,32 +233,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{url};
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
                 $self->{isTitle} = 0 ;
-                $self->{isAuthor} = 1;
+                $self->{isPublication} = 1;
+                $self->{isAuthor} = 0;
             }
-	        elsif (($self->{isPublication} == 2) && ($origtext ne ''))
+            elsif (($self->{isPublication} || $self->{isAuthor}) && $origtext eq $self->{translations}->{by})
+            {
+                $self->{isPublication} = 0;
+                $self->{isAuthor} = 2;
+            	
+            }
+	        elsif ($self->{isPublication})
 	        {
-	            if ($origtext ne $self->{translations}->{by})
-	            {
-	                $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
-	                $self->{isAuthor} = 1;
-	            }
-	            else
-	            {
-	                $self->{isAuthor} = 2;
-	            }
-	        }
-	
-	        # Testing if author
-	        elsif (($self->{isAuthor} == 1) && ($origtext ne ''))
-	        {
-	            if ($origtext eq $self->{translations}->{by})
-	            {
-	                $self->{isAuthor} = 2 ;
-	            }
-	            else
-	            {
-	                $self->{isAuthor} = 0 ;
-	            }
+                $self->{itemsList}[$self->{itemIdx}]->{publication} = $origtext;
+                $self->{isAuthor} = 1;
+                $self->{isPublication} = 0;
 	        }
 	
 	        # Capture of authors
@@ -327,7 +297,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isEditor} = 1 ;
                 $self->{isPublication} = 1;
             }
-            elsif (($self->{isEditor} == 1 || $self->{isPublication} == 1) && ($origtext ne ''))
+            elsif ($self->{isEditor} == 1 || $self->{isPublication} == 1) 
             {
                 my @array = split('\(',$origtext);
                 # le champ contenant l'éditeur et la date de parution peut contenir plusieurs parenthèses
@@ -360,7 +330,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isLanguage} = 1 ;
             }
-            elsif (($self->{isLanguage} == 1) && ($origtext ne ''))
+            elsif ($self->{isLanguage} == 1)
             {
                 $self->{curInfo}->{language} = $origtext;
                 $self->{isLanguage} = 0 ;
@@ -371,7 +341,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isISBN} =1 ;
             }
-            elsif (($self->{isISBN} == 1) && ($origtext ne ''))
+            elsif ($self->{isISBN} == 1)
             {
                 $origtext =~ s|-||gi;
                 $self->{curInfo}->{isbn} = $origtext;
@@ -383,7 +353,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isSerie} =1 ;
             }
-            elsif (($self->{isSerie} == 1) && ($origtext ne ''))
+            elsif ($self->{isSerie} == 1)
             {
                 $self->{curInfo}->{serie} = $origtext;
                 $self->{isSerie} = 0 ;
@@ -394,21 +364,20 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isSize} = 1 ;
             }
-            elsif (($self->{isSize} == 1) && ($origtext ne ''))
+            elsif ($self->{isSize} == 1)
             {
                 $self->{curInfo}->{format} = $origtext;
                 $self->{isSize} = 0 ;
             }
 
-
             # Detection of themes
-            elsif (($origtext eq '>' || $origtext =~ /#\d/) && ($self->{isTheme} == 1))
+            elsif (($origtext eq '>' || $origtext =~ /#\d/) && $self->{isTheme} == 1)
             {
                 $self->{isTheme} = 2 ;
             }
 
             # Capture of themes
-            elsif (($self->{isTheme} == 2) && ($origtext ne 'in'))
+            elsif ($self->{isTheme} == 2 && $origtext ne 'in')
             {
                 if ($self->{curInfo}->{genre} eq '')
                 {
@@ -422,7 +391,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
 
             # Capture of authors
-            elsif (($self->{isAuthor} == 1) && ($origtext ne '') && ($origtext =~ /^(?:(?!Ajax).)*$/))
+            elsif ($self->{isAuthor} == 1 && $origtext =~ /^(?:(?!Ajax).)*$/)
             {
                 # Lower case for author names, except for first letters
                 $origtext =~ s/([[:alpha:]]+)/ucfirst(lc $1)/egi;
@@ -430,7 +399,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isAuthor} = 2;
             }
 
-            elsif ($self->{isAuthor} == 3 && $origtext ne '')
+            elsif ($self->{isAuthor} == 3)
             {
             	my $patternTranslator = $self->{translations}->{translator};
 	            if ($origtext =~ m/$self->{translations}->{translator}/i)
@@ -477,7 +446,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
 
 	        # Capture of description
-	        elsif (($self->{isDescription} == 2) && ($origtext ne ''))
+	        elsif ($self->{isDescription} == 2)
 	        {
                 if ($self->{curInfo}->{description} eq '')
                 {
@@ -497,10 +466,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isDetails} = 0;     
             }
-            elsif (0 && $origtext eq $self->{translations}->{details})
-            {
-                $self->{isDetails} = 2;       
-            }
+
             # Capture of details
             elsif ($self->{isDetails} eq 2)
             {
