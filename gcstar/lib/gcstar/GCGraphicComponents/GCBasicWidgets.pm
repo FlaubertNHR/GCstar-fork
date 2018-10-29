@@ -1965,7 +1965,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                 }
                 else
                 {   # second field between parenthesis
-                    $entry =~ s/ *\((.*)\)/;$1/;
+                    $entry =~ s/ *\((.*)\)/;$1/ if $self->{number} ne 1;
                     @items = split m/;/, $entry;
                 }
                 s/^\s*// foreach(@items);
