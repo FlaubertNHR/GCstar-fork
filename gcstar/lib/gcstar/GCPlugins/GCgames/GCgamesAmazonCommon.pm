@@ -46,18 +46,14 @@ use GCPlugins::GCstar::GCAmazonCommon;
             if ($tagname eq 'a' && $attr->{class} =~ m/s-access-detail-page/)
             {
                 $self->{itemIdx}++;
+                $attr->{href} = 'http://www.amazon.'.$self->{suffix}.$attr->{href}
+                    if ($attr->{href} =~/^\//);
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
+                
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $attr->{title};
                 $self->{isGame} = 1;
                 $self->{isPlatform} = 1;
-            }
-            elsif ( ($tagname eq 'div') && ($attr->{class} eq 'buying') && ($self->{isGame} ne 2) )
-            {
-                print "\nDBG Plugin Music Amazon ======== Trying to prune code 1";
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{loadedUrl};
-                $self->{isGame} = 2 ;
             }
             elsif ( ($tagname eq 'h1') && ($attr->{class} eq 'headerblocktitle') && ($self->{isGame} ne 2) )
             {
@@ -68,13 +64,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isGame} = 1 ;
                 $self->{isUrl} = 1 ;
-            }
-            elsif ( ($tagname eq 'a') && ($self->{isGame} eq 1) && ($self->{isUrl}) )
-            {
-                print "\nDBG Plugin Music Amazon ======== Trying to prune code 2";
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
-                $self->{isUrl} = 0 ;
             }
             elsif ( ($tagname eq 'span') && ($attr->{class} eq 'srTitle') && ($self->{isGame} eq 1) )
             {
@@ -100,12 +89,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{SaveUrl} = $attr->{href};
                 $self->{isCodeEAN} = 0 ;
-            }
-            elsif ( ($tagname eq 'b') && ($attr->{class} eq 'sans') )
-            {
-                print "\nDBG Plugin Music Amazon ======== Trying to prune code 3";
-                $self->{itemIdx}++;
-                $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{SaveUrl};
             }
         }
         elsif ($self->{parsingTips})
@@ -176,10 +159,6 @@ use GCPlugins::GCstar::GCAmazonCommon;
             {
                 $self->{isDesc} = 0;
             }
-            elsif ($tagname eq 'script')
-            {
-                print "\nDBG script";
-            }
             elsif ($tagname eq 'i' && $attr->{class} =~ m/a-icon-star/ && $self->{isRating} eq 0)
             {
                 $self->{isRating} = 1;
@@ -193,7 +172,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
 
     sub end
     {
-	my ($self, $tagname) = @_;
+	    my ($self, $tagname) = @_;
 		
         $self->{inside}->{$tagname}--;
         if (($tagname eq 'tpfdescription') )
@@ -228,6 +207,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
             $origtext =~ s/^\s+//;
             # Enleve les blancs en fin de chaine
             $origtext =~ s/\s+$//;
+            $origtext =~ s/\n//g;
+            return if ($origtext eq '');
 
             if ($self->{isName})
             {
@@ -244,15 +225,12 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $self->{curInfo}->{released} = $origtext;
                 $self->{isDate} = 0;
             }
-            elsif ($self->{isPlatform})
+            elsif ($self->{isPlatform}) 
             {
-                if ($origtext ne '' )
-                {
-                   $self->{curInfo}->{platform} = $self->transformPlatform($origtext);
-                   $self->{isPlatform} = 0;
-                }
+                $self->{curInfo}->{platform} = $self->transformPlatform($origtext);
+                $self->{isPlatform} = 0;
             }
-            elsif (($self->{isDesc}) && ($origtext ne ""))
+            elsif ($self->{isDesc})
             {
                 $self->{curInfo}->{description} .= $origtext ."\n";
             }
