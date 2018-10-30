@@ -61,10 +61,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         
         if ($self->{parsingList})
         {
-            print "\nDBG subjects ".$json->{subjects};
             foreach my $item ( @{$json->{subjects}} )
             {
-                print "\nDBG item ".$item;
                 $self->{itemIdx}++;
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $item->{title};
                 $self->{itemsList}[$self->{itemIdx}]->{url} = "https://api.douban.com/v2/movie/subject/".$item->{id};             
@@ -74,7 +72,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         } 
         else 
         {
-            print "\nDBG json ".$json;
             $self->{curInfo}->{webPage} = $json->{alt};
             $self->{curInfo}->{image} = $json->{images}->{large};
             $self->{curInfo}->{original} = $json->{original_title};

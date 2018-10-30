@@ -136,9 +136,9 @@ use utf8;
         $self->{loadedUrl} = $url if ! $noSave;
         my $response;
         my $result;
-        print "\nDBG loadPage ".$url;
         if ($debugPhase < 2 || (!(-f $debugFile)))
         {
+            print "\nLoading page ".$url;
             if ($post)
             {
                 $response = $ua->post($url, $post);
@@ -175,6 +175,7 @@ use utf8;
         else
         {
             local $/;
+            print "\nLoading page ".$url." from cache ".$debugFile." ";
             open DEBUG_FILE, localName($debugFile);
             $result = <DEBUG_FILE>;
             close DEBUG_FILE;
