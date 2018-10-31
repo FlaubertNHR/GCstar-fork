@@ -37,6 +37,7 @@ use GCImport::GCImportBase;
     use File::Temp qw/ tempfile tempdir /;
     use Cwd;
     use File::Copy;
+    use File::Path;
     
     #use GCData;
 
@@ -50,7 +51,6 @@ use GCImport::GCImportBase;
 
         $self->checkModule('Compress::Zlib');
         $self->checkModule('Archive::Tar');
-        $self->checkModule('File::Path');
 
         return $self;
     }
