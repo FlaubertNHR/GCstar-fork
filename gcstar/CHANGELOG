@@ -17,16 +17,16 @@
 				  in the preferences and sort/statistics functions are more
 				  consistent
 
-		- New collection:
+		* New collections:
 		        - Gadgets : for devices and pieces of equipment, with search
 		          on Amazon sites
 
-        - New plugins
+        * New plugins
     			- Bdphile (Comics)
 		    	- Numista (Coins) : thanks to Michel_P
 		    	- AnimatorEN (Films)
 
-		- Plugin unavailable
+		* Plugins unavailable
 				- TheLegacy (VideoGames) : closed before enforcement of GDPR
 				- ComicBookDb (Comics) : unavailable from Europe, may require a proxy
 
@@ -36,7 +36,10 @@
 				- Tools to identify missing translations
 						- tools/checkTranslations.sh
 						- tools/translations_to_check.sh
-
+        * Packaging
+        
+                - Dependency on JSON library for GBooks, Douban and MusicBrainz plugin
+                
         * Bugs fixed
 				- Workaround to avoid a bug in Perl/GTk for scanner support on
 				  Windows
