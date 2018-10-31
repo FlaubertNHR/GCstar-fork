@@ -713,7 +713,7 @@ sub gccmpe
 our $hasTimeConversion;
 BEGIN {
     $hasTimeConversion = 1;
-    eval 'use DateTime::Format::Strptime qw/strptime/';
+    eval 'use DateTime::Format::Strptime';
     if (!$@)
     {
         *strToTime = \&DateTimeFormatStrToTime;

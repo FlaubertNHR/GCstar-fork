@@ -465,7 +465,7 @@ $hasAboutDialog = 0 if $@;
             {
                 if (-d $_)
                 {
-                    push @files, glob $ENV{GCS_LIB_DIR}."/$component/$_/*.pm";
+                    push @files, glob "$_/*.pm";
                 }
                 else
                 {
