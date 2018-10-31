@@ -4,26 +4,27 @@ GCstar is based on the Perl language and the GTK2 library.
 
 ## Warning
 
-Before installing a new version of GCstar, don't forget to make some backups of all your collection!
+Before installing a new version of GCstar, don't forget to make some backups of all your collections!
 
 ## Linux
 
 On some Linux distributions, GCstar is available as a package and can be installed using the application manager or with a command line. GCstar can be installed from the source code using the following instructions.
 
-### Dependencies installation with *apt*
+### Dependencies installation with *apt* and *cpan*
 
-Execute the following commands to install Perl and some libraries
+Execute the following commands (or similar commands according to the Linux distribution) to install Perl and some libraries
 
 ````
 sudo apt-get install perl
 sudo apt-get install libgtk2-perl
 cpan install XML::Simple
 cpan install DateTime::Format::Strptime
+cpan install JSON
 ````
 
 ### Installation of the application
 
-In the target directory for GCstar, execute the following commands
+In the target directory for GCstar, execute the following commands to get a minimal version of GCstar
 
 ````
 wget -O - https://gitlab.com/Kerenoc/GCstar/repository/Test/archive.tar.gz | tar xzf -
@@ -31,8 +32,30 @@ mv GCstar-Test-* GCstar
 cd GCstar/gcstar/bin
 perl gcstar
 ````
+If GCstar was already installed, copy the **gcstar** script in the appropriate binaries directory (probably **/usr/bin**, check with the "which gcstar" command) and copy the **lib** directory in the libraries directory (probably **/usr/lib/gcstar** or **/usr/share/gcstar/lib**).
 
-If GCstar was already installed, copy the **gcstar** script in the appropriate binaries directory (probably **/usr/bin**, check with the "which gcstar" command) and copy the **lib** directory in the libraries directory (probably **/usr/lib/gcstar** or **/usr/share/gcstar/lbi**).
+### Installation of optional modules
+
+To get a fully functional version of GCstar (statistics, importation/exportation, archives), some additional Perl modules are required
+
+````
+Archive::Tar
+Archive::Zip
+Compress::Zlib
+Date::Calc
+Digest::MD5
+GD
+GD::Graph
+GD::Text
+Image::ExifTool
+MIME::Base64
+MP3::Info
+MP3::Tag
+Net::FreeDB
+Ogg::Vorbis::Header::PurePerl
+Time::Piece
+````
+
 
 ## Windows 
 
