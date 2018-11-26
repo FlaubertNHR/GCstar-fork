@@ -136,9 +136,9 @@ use utf8;
         $self->{loadedUrl} = $url if ! $noSave;
         my $response;
         my $result;
+        print "\nLoading page ".$url;
         if ($debugPhase < 2 || (!(-f $debugFile)))
         {
-            print "\nLoading page ".$url;
             if ($post)
             {
                 $response = $ua->post($url, $post);
@@ -175,7 +175,7 @@ use utf8;
         else
         {
             local $/;
-            print "\nLoading page ".$url." from cache ".$debugFile." ";
+            print "\nPage in cache ".$debugFile." ";
             open DEBUG_FILE, localName($debugFile);
             $result = <DEBUG_FILE>;
             close DEBUG_FILE;
@@ -379,8 +379,8 @@ use utf8;
             }
         }
 
-	# check if button label for web site is already set
-	my $label = $GCModel::linkNameSeparator;
+        # check if button label for web site is already set
+        my $label = $GCModel::linkNameSeparator;
         if (!($self->{curInfo}->{$self->{urlField}} =~ m/$label/))
         {
                 $self->{curInfo}->{$self->{urlField}} .= $label.$self->getName;
@@ -391,7 +391,7 @@ use utf8;
 
     sub setProxy
     {
-	my ($self, $proxy) = @_;
+        my ($self, $proxy) = @_;
         if ($proxy =~ m/^#/) 
         {
             $self->{proxy} = '' 
