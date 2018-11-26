@@ -88,6 +88,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 			}
 			$self->{curInfo}->{title}=$xml->{'title'};
 			$self->{curInfo}->{web}=$xml->{'link'}->{'alternate'}->{'href'};
+			my $numTrack = 0;
 			foreach my $check(@{$xml->{'db:attribute'}}){
 				my $db_attr=$check->{'name'};
 				SWITCH: {
@@ -95,18 +96,39 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 					$db_attr eq 'pubdate' and $self->{curInfo}->{release}=$check->{'content'} ,last;
 					$db_attr eq 'ean' and $self->{curInfo}->{unique}=$check->{'content'} ,last;
 					$db_attr eq 'media' and $self->{curInfo}->{format}=$check->{'content'} ,last;
-					if ($db_attr eq 'tracks') { my @chains = split(/(?=\d+\.)/, $check->{'content'});
-					foreach my $track ( @chains ){
-							my $num=$track;my $name=$track;
-							$num=~ s/(^\d+).*/$1/;
-							$num=~ s/\n//g;
-							$name =~ s/^\d+\.(.*)/$1/;
-							$name=~s/\n//g;
-							$num=encode("utf8",$num);
-							$name=encode("utf8",$name);
-							$self->addTrack($name,0,$num);
-							}
-						last SWITCH;}
+					if ($db_attr eq 'tracks') 
+					{ 
+					   my @chains = split(/(?=\d+\.)/, $check->{'content'});
+					   if (scalar @chains eq 1)
+					   {
+					       @chains = split(/\n/, $check->{'content'});
+					   }
+					   foreach my $track ( @chains ){
+					   if ($track =~ m/\t/)
+					   {
+					       my @tracks = split(/\t[\t\s]*/, $track);
+					       print @tracks;
+					       $self->addTrack($tracks[1],$tracks[2], $tracks[0]);
+					   }
+					   else
+					   {
+					       my $num = '';my $name=$track;my $duration;
+                           $numTrack += 1;
+						   if ($name =~ m/^(\d+)\.*\s*(.*)\s([0-9:]*:\d+)\n*$/)
+						   {
+							 $num = $1;
+							 $name = $2;
+							 $duration = $3;
+						   }
+						   $num = $numTrack if ($num eq '');
+						   $name =~ s/^\d+\.(.*)/$1/;
+						   $name=~s/\n//g;
+						   $num=encode("utf8",$num);
+						   $name=encode("utf8",$name);
+						   $self->addTrack($name,$duration,$num);
+					   }
+					}
+					last SWITCH;}
 					;
 				}
 			}
@@ -114,6 +136,15 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 			my $tmp_image=$xml->{'link'}->{'image'}->{'href'};
 			$tmp_image =~ s/spic/lpic/;
 			$self->{curInfo}->{cover}=$tmp_image;
+            $self->{curInfo}->{running} = $self->getTotalTime;
+            if ($self->{curInfo}->{release} =~ m/\-.*\-/)
+            {
+                $self->{curInfo}->{release} = GCUtils::strToTime($self->{curInfo}->{release},"%Y-%m-%d", $self->getLang());	
+            }
+            elsif ($self->{curInfo}->{release} =~ m/\-/)
+            {
+                $self->{curInfo}->{release} = GCUtils::strToTime($self->{curInfo}->{release},"%Y-%m", $self->getLang()); 	
+            }
 		}
     }
 
@@ -134,6 +165,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
     sub preProcess
     {
+    	
         my ($self, $html) = @_;
 
         return $html;
@@ -165,7 +197,8 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
     sub getName
     {
-        return "豆瓣";
+        return "Douban";
+        return "豆瓣 - Douban";
     }
     
 
