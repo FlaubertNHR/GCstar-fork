@@ -93,16 +93,17 @@ use GCPlugins::GCgames::GCgamesCommon;
         {
             if ( $self->{insideSearchImage}
               && ($tagname eq 'a')
-              && ( substr($attr->{href},0,6) eq '/game/' ) )
+              && ($attr->{href} =~ m|/game/| ) )
             {
                 # Test if there is a platform name in it
                 # (i.e. if we can find a second slash after game/ )
                 if ($attr->{href} =~ m|/game/[^/]*/|)
                 {
+                    $self->{itemIdx}++;
+                    $attr->{href} = $self->normUrl($attr->{href});
+                    $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                     if ($self->{currentName})
                     {
-                        $self->{itemIdx}++;
-                        $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://www.mobygames.com'.$attr->{href}.'';
                         $self->{itemsList}[$self->{itemIdx}]->{name} = $self->{currentName};
                         $self->{isPlatform} = 1;
                     }
@@ -110,8 +111,6 @@ use GCPlugins::GCgames::GCgamesCommon;
                     {
                         # This is a game we want to add
                         $self->{isGame} = 1;
-                        $self->{itemIdx}++;
-                        $self->{itemsList}[$self->{itemIdx}]->{url} = 'http://www.mobygames.com'.$attr->{href}.'';
                         $self->{isName} = 1 ;
                     }
                 }
@@ -121,20 +120,20 @@ use GCPlugins::GCgames::GCgamesCommon;
                     $self->{isGameName} = 1;
                 }
             }
-            elsif ( ($tagname eq 'a') && ( substr($attr->{href},0,7) eq '/search' ) )
+            elsif ( ($tagname eq 'a') && ($attr->{href} =~ m|/search| ))
             {
                 $self->{isGame} = 0;
             }
             elsif ( ($tagname eq 'div') && ($attr->{class} eq 'searchData'))
             {
-            	$self->{insideSearchImage} = 1;
+                $self->{insideSearchImage} = 1;
             }
             elsif ($tagname eq 'br')
             {
                 if ($attr->{clear} eq 'all') 
                 {
                     $self->{currentName} = '';
-		            $self->{insideSearchImage} = 0;
+                    $self->{insideSearchImage} = 0;
                 }
             }
             elsif ($tagname eq 'em')
@@ -150,7 +149,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ( ($tagname eq 'a') && ($self->{isSectionTips}) )
             {
-                $self->{tip_wait} = $self->extractTips('http://www.mobygames.com'.$attr->{href});
+                $self->{tip_wait} = $self->extractTips($self->normUrl($attr->{href}));
             }
             elsif ($tagname eq 'br')
             {
@@ -183,14 +182,14 @@ use GCPlugins::GCgames::GCgamesCommon;
 
                     if ($attr->{class} ne 'listing-detail')
                     {
-	                    $self->{isDescription} = 0;
-		                $self->{isExclusive} = 0;
+                        $self->{isDescription} = 0;
+                        $self->{isExclusive} = 0;
                     }
 
             }
             elsif ($tagname eq 'tpfdescriptiontpf')
             {
-	                $self->{isDescription} = 1;
+                    $self->{isDescription} = 1;
             }
             elsif ( ($tagname eq 'a') && ($attr->{class} eq 'edit') )
             {
@@ -210,19 +209,19 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 if ($self->{isExclusive} eq 1)
                 {
-	                $self->{isExclusive} = $self->{isExclusive} + 1;
+                    $self->{isExclusive} = $self->{isExclusive} + 1;
                 }
                 else
                 {
-	                $self->{curInfo}->{exclusive} = 0;
-	                $self->{isExclusive} = 0;
+                    $self->{curInfo}->{exclusive} = 0;
+                    $self->{isExclusive} = 0;
                 }
             }
             elsif ( ($tagname eq 'a') && ($self->{isName}) )
             {
                     $self->{is} = 'name';
-	                $self->{curInfo}->{platform} = $self->{url_plateforme};
-    	            $self->{curInfo}->{exclusive} = 1;
+                    $self->{curInfo}->{platform} = $self->{url_plateforme};
+                    $self->{curInfo}->{exclusive} = 1;
                     $self->{isName} = 0;
             }
             elsif ( ($tagname eq 'a') && ($self->{isDate}) )
@@ -236,17 +235,17 @@ use GCPlugins::GCgames::GCgamesCommon;
             }
             elsif ($tagname eq 'img' && ! $self->{curInfo}->{boxpic})
             {
-                if ($attr->{src} =~ m|covers/s/|)
+                if ($attr->{src} =~ m,(covers|shots)/s/,)
                 {
                     $attr->{src} =~ s|/s/|/l/|
                         if $self->{bigPics};
-                    $self->{curInfo}->{boxpic} = $attr->{src};
+                    $self->{curInfo}->{boxpic} = $self->normUrl($attr->{src});
                     # From here we try to get back cover
                     my $covers = $self->loadPage($self->{rootUrl}.'/cover-art', 0, 1);
                     $covers =~ m|<img alt=".*?Back Cover".*?src="([^"]*)"|;
-		            $self->{curInfo}->{backpic} = $1;
-		            $self->{curInfo}->{backpic} =~ s|/s/|/l/|
-        		    	if $self->{bigPics};                   
+                    $self->{curInfo}->{backpic} = $self->normUrl($1);
+                    $self->{curInfo}->{backpic} =~ s|/s/|/l/|
+                        if $self->{bigPics};                   
                 }
             }
             elsif ($tagname eq 'html')
@@ -283,7 +282,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                 my $screen = 1;
                 while ($html =~ m|src="(/images/shots/[^"]*?)"|g)
                 {
-                    $self->{curInfo}->{'screenshot'.$screen} = 'http://www.mobygames.com' . $1;
+                    $self->{curInfo}->{'screenshot'.$screen} = $self->normUrl($1);
                     $self->{curInfo}->{'screenshot'.$screen} =~ s|/images/shots/s/|/images/shots/l/|
                         if $self->{bigPics};
                     $screen++;
@@ -343,7 +342,7 @@ use GCPlugins::GCgames::GCgamesCommon;
                     {
                         $self->{previous} =~ s/[\s\(]*$//g;
                         $self->{itemsList}[$self->{itemIdx}]->{platform} = $self->{previous};
-	                    $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{itemsList}[$self->{itemIdx}]->{url} . 'tpfplatformtpf' . $self->{itemsList}[$self->{itemIdx}]->{platform};
+                        $self->{itemsList}[$self->{itemIdx}]->{url} = $self->{itemsList}[$self->{itemIdx}]->{url} . 'tpfplatformtpf' . $self->{itemsList}[$self->{itemIdx}]->{platform};
                     }
                 }
                 $self->{isDate} = 0;
@@ -368,37 +367,37 @@ use GCPlugins::GCgames::GCgamesCommon;
 
                 foreach $element (@array)
                 {
-	                if (($element =~ m/:/i) && !($element =~ m/type one of the following code/i))
-    	            {
-		                $self->{tmpCheatLine} = [];
-        		        $self->{tmpCheatLine}[0] = substr($element, 0, index($element,":") );
-           				$self->{tmpCheatLine}[1] = substr($element, index($element,":") + length(":"),length($element)- index($element,":") -length(":") );
+                    if (($element =~ m/:/i) && !($element =~ m/type one of the following code/i))
+                    {
+                        $self->{tmpCheatLine} = [];
+                        $self->{tmpCheatLine}[0] = substr($element, 0, index($element,":") );
+                        $self->{tmpCheatLine}[1] = substr($element, index($element,":") + length(":"),length($element)- index($element,":") -length(":") );
 
-	                    # Enleve les blancs en debut de chaine
-     	                $self->{tmpCheatLine}[0] =~ s/^\s+//;
-     	                $self->{tmpCheatLine}[1] =~ s/^\s+//;
-          	            # Enleve les blancs en fin de chaine
-              	        $self->{tmpCheatLine}[0] =~ s/\s+$//;
-              	        $self->{tmpCheatLine}[1] =~ s/\s+$//;
+                        # Enleve les blancs en debut de chaine
+                        $self->{tmpCheatLine}[0] =~ s/^\s+//;
+                        $self->{tmpCheatLine}[1] =~ s/^\s+//;
+                        # Enleve les blancs en fin de chaine
+                        $self->{tmpCheatLine}[0] =~ s/\s+$//;
+                        $self->{tmpCheatLine}[1] =~ s/\s+$//;
 
-            		    push @{$self->{curInfo}->{code}}, $self->{tmpCheatLine} if ($self->{isCode});
-            		    push @{$self->{curInfo}->{unlockable}}, $self->{tmpCheatLine} if ($self->{isUnlock});
-                		$self->{tmpCheatLine} = [];
-	                }
+                        push @{$self->{curInfo}->{code}}, $self->{tmpCheatLine} if ($self->{isCode});
+                        push @{$self->{curInfo}->{unlockable}}, $self->{tmpCheatLine} if ($self->{isUnlock});
+                        $self->{tmpCheatLine} = [];
+                    }
                 }
-            	$self->{tip_wait} = '';
-            	$self->{isCode} = 0;
-            	$self->{isUnlock} = 0;
-	        }
+                $self->{tip_wait} = '';
+                $self->{isCode} = 0;
+                $self->{isUnlock} = 0;
+            }
             else
             {
-	        	if ($self->{curInfo}->{secrets})
-    	        {
-        	    	$self->{curInfo}->{secrets} .= "\n\n";
-				}
+                if ($self->{curInfo}->{secrets})
+                {
+                    $self->{curInfo}->{secrets} .= "\n\n";
+                }
                 $self->{curInfo}->{secrets} .= $self->{tip_wait};
-            	$self->{tip_wait} = '';
-			}
+                $self->{tip_wait} = '';
+            }
         }
         else
         {
@@ -418,10 +417,11 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
                 elsif ($self->{is} eq 'released')
                 {
-                	# trying to normalize the date, choosing first day of month or year
-                	$self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%b %e %Y", $self->getLang());
-                	$self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%b %Y", $self->getLang());
-                	$self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%Y", $self->getLang());
+                    # trying to normalize the date, choosing first day of month or year
+                    $self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%b %e %Y", $self->getLang());
+                    $self->{curInfo}->{released} = GCUtils::strToTime($self->{curInfo}->{released},"%b %Y", $self->getLang());
+                    $self->{curInfo}->{released} = GCUtils::strToTime($self->{curInfo}->{released},"%Y", $self->getLang())
+                       if (!($self->{curInfo}->{released} =~ m|/|));
                 }
                 else
                 {
@@ -533,20 +533,30 @@ use GCPlugins::GCgames::GCgamesCommon;
         else
         {
             my $found = index($html,"<h2>Description</h2>");
-    	    if ( $found >= 0 )
-	    {
+            if ( $found >= 0 )
+            {
                 my $rech_description = substr($html, $found,length($html)- $found);
                 $found = index($rech_description,'<div class="sideBarLinks">');
                 if ( $found >= 0 )
                 {
-	           $rech_description = substr($rech_description, 0, $found);
-	        }   
+                    $rech_description = substr($rech_description, 0, $found);
+                    $rech_description =~ s/\(/\\\(/g;
+                    $rech_description =~ s/\)/\\\)/g;
+                }
                 $html =~ s|<i>||g;
                 $html =~ s|</i>||g;
                 $html =~ s|$rech_description|<tpfdescriptiontpf>$rech_description</tpfdescriptiontpf>|g;
-    	    }
+            }
         }
         return $html;
+    }
+    
+    sub normUrl
+    {
+        my ($self, $url) = @_;
+        $url = 'http://www.mobygames.com'.$url 
+                        if ($url =~ m|^/|);
+        return $url    
     }
     
     sub getSearchUrl
@@ -565,7 +575,7 @@ use GCPlugins::GCgames::GCgamesCommon;
             $self->{url_plateforme} = substr($url, $found +length('tpfplatformtpf'),length($url)- $found -length('tpfplatformtpf'));
             $url = substr($url, 0,$found);
         }
-		
+        
         return $url if $url;
         return 'http://www.mobygames.com/';
     }
