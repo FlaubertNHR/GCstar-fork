@@ -187,6 +187,14 @@ use GCPlugins::GCmusics::GCmusicsCommon;
             $self->{curInfo}->{label} = $releaseLabel;
             $self->{curInfo}->{origin} = $releaseCountry;
             $self->{curInfo}->{format} = $releaseFormat;
+            if ($self->{curInfo}->{release} =~ m/\-.*\-/)
+            {
+                $self->{curInfo}->{release} = GCUtils::strToTime($self->{curInfo}->{release},"%Y-%m-%d", $self->getLang()); 
+            }
+            elsif ($self->{curInfo}->{release} =~ m/\-/)
+            {
+                $self->{curInfo}->{release} = GCUtils::strToTime($self->{curInfo}->{release},"%Y-%m", $self->getLang());    
+            }
  
             for my $track(@{$xml->{release}->{'track-list'}->{track}})
             {
