@@ -37,7 +37,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub start
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
-	
+        
         $self->{inside}->{$tagname}++;
 
         if ($self->{parsingList})
@@ -52,16 +52,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = 'https://www.le-livre.fr'.$attr->{href};
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title};
                 $self->{isTitle} = 0;
-	    }
+            }
         }
         else
         {
             if ($tagname eq 'img')
             {
-		$self->{curInfo}->{cover} = $attr->{src}
-		      if $attr->{src} =~ m/photos/ && !$self->{curInfo}->{cover};
-		$self->{curInfo}->{cover} = $self->{curInfo}->{cover}.'https://www.le-livre.fr'
-		      if ($self->{curInfo}->{cover} =~ /^\//);
+                $self->{curInfo}->{cover} = $attr->{src}
+                      if $attr->{src} =~ m/photos/ && !$self->{curInfo}->{cover};
+                $self->{curInfo}->{cover} = $self->{curInfo}->{cover}.'https://www.le-livre.fr'
+                      if ($self->{curInfo}->{cover} =~ /^\//);
             }
             elsif ($tagname eq 'h1' && $attr->{itemprop} eq 'name')
             {
@@ -124,7 +124,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPublisher} = 0 ;
             }
         }
-       	else
+        else
         {
             if ($self->{isTitle} eq 1)
             {
@@ -140,16 +140,16 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{curInfo}->{description} .= $origtext;
                 my @array = split(/[\.*]/,$origtext);
-		for my $i (0 .. $#array)
-		{
-		   if ($array[$i] =~ s/.*[0-9]-//i)
-		   {
-		   	#$array[$i] =~ s/.*-//i;
-			$array[$i] =~ s/^\s+//;
-                	$self->{curInfo}->{genre} = $array[$i];
-		   }
-		}
-		if ($self->{isPublisher} eq 2  && !$self->{curInfo}->{publisher})
+                for my $i (0 .. $#array)
+                {
+                   if ($array[$i] =~ s/.*[0-9]-//i)
+                   {
+                           #$array[$i] =~ s/.*-//i;
+                        $array[$i] =~ s/^\s+//;
+                        $self->{curInfo}->{genre} = $array[$i];
+                   }
+                }
+                if ($self->{isPublisher} eq 2  && !$self->{curInfo}->{publisher})
                 {
                     $origtext =~ s/IMP\. /IMP /g;
                     my @array = split(/[\.]/,$origtext);
@@ -173,13 +173,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($self->{isAuthor})
             {
                 my @array = split(/-/,$origtext);
-		$array[0] =~ s/([\w']+)/\u\L$1/g;
+                $array[0] =~ s/([\w']+)/\u\L$1/g;
                 $self->{curInfo}->{authors} = $array[0];
-		for my $i (1 .. $#array)
-		{
-		   $array[$i] =~ s/([\w']+)/\u\L$1/g;
-		   $self->{curInfo}->{authors} .= ", " . $array[$i];
-		}
+                for my $i (1 .. $#array)
+                {
+                   $array[$i] =~ s/([\w']+)/\u\L$1/g;
+                   $self->{curInfo}->{authors} .= ", " . $array[$i];
+                }
                 $self->{isAuthor} = 0 ;
             }
             elsif ($origtext eq 'Auteur')
@@ -245,7 +245,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
-
+        return "https://www.le-livre.fr/recherche-avancee.html?select_titre=".$word;
         return "https://www.le-livre.fr/recherche-rapide.html?select_base=0&RechercheRap=".$word."&Submit_Rech_Rapide=+";
         return "http://www.le-livre.fr/default.asp?Rech=1&Submit_Rech_Rapide=1&rechercherap=". $word;
     }
@@ -253,7 +253,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getItemUrl
     {
         my ($self, $url) = @_;
-		
+                
         return $url;
     }
 
