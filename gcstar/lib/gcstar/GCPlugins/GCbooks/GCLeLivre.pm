@@ -75,13 +75,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isFormat} = 1;
             }
-            elsif ($tagname eq 'div' && $attr->{id} eq 'DecriptP')
+            elsif ($tagname eq 'div' && $attr->{id} eq 'description')
             { 
                 $self->{isComm} = 1;
             }
-            elsif ($self->{isComm} && $tagname eq 'p')
+            elsif ($self->{isComm} && $tagname eq 'div' && $attr->{itemprop} eq 'description')
             { 
-                $self->{isPublisher}++;
+                $self->{isComm} = 2;
             }
         }
     }
@@ -91,7 +91,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         my ($self, $tagname) = @_;
 
         $self->{inside}->{$tagname}--;
-        $self->{isComm} = 0 if ($tagname eq 'div');
+        $self->{isComm} = 0 if ($tagname eq 'div' && $self->{isComm} eq 2);
         $self->{curInfo}->{description} .= "\n" if ($self->{isComm} && $tagname eq 'p');
         $self->{isTitle} = 1 if ($tagname eq 'span' && $self->{isTitle} eq 2);
     }
@@ -136,7 +136,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{isbn} = $origtext;
                 $self->{isISBN} = 0;
             }
-            elsif ($self->{isComm})
+            elsif ($self->{isComm} eq 2)
             {
                 $self->{curInfo}->{description} .= $origtext;
                 my @array = split(/[\.*]/,$origtext);
@@ -149,27 +149,32 @@ use GCPlugins::GCbooks::GCbooksCommon;
                         $self->{curInfo}->{genre} = $array[$i];
                    }
                 }
-                if ($self->{isPublisher} eq 2  && !$self->{curInfo}->{publisher})
-                {
-                    $origtext =~ s/IMP\. /IMP /g;
-                    my @array = split(/[\.]/,$origtext);
-                    $array[0] =~ s/([\w']+)/\u\L$1/g;
-                    $self->{curInfo}->{publisher} = $array[0];
-                    $array[1] =~ s/^\s+//;
-                    $self->{curInfo}->{publication} = $array[1];
-                    $array[2] =~ s/^\s+//;
-                    $self->{curInfo}->{format} = $array[2];
-                    for my $i (3 .. $#array)
-                    {
-                       if ($array[$i] =~ /pages/i)
-                       {
-                            $array[$i] =~ s/ pages.*//i;
-                            $array[$i] =~ s/^\s+//;
-                            $self->{curInfo}->{pages} = $array[$i];
-                       }
-                    }
-                } 
             }
+            elsif ($self->{isPublication})
+            {
+            	$self->{curInfo}->{publication} = $origtext;
+            	$self->{isPublication} = 0;
+            }
+            elsif ($self->{isPublisher} eq 2  && !$self->{curInfo}->{publisher})
+            {
+                $origtext =~ s/IMP\. /IMP /g;
+                my @array = split(/[\.]/,$origtext);
+                $array[0] =~ s/([\w']+)/\u\L$1/g;
+                $self->{curInfo}->{publisher} = $array[0];
+                $array[1] =~ s/^\s+//;
+                $self->{curInfo}->{publication} = $array[1];
+                $array[2] =~ s/^\s+//;
+                $self->{curInfo}->{format} = $array[2];
+                for my $i (3 .. $#array)
+                {
+                   if ($array[$i] =~ /pages/i)
+                   {
+                        $array[$i] =~ s/ pages.*//i;
+                        $array[$i] =~ s/^\s+//;
+                        $self->{curInfo}->{pages} = $array[$i];
+                   }
+                }
+            } 
             elsif ($self->{isAuthor})
             {
                 my @array = split(/-/,$origtext);
@@ -186,7 +191,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isAuthor} = 1;
             }
-            elsif ($origtext eq 'ISBN')
+            elsif ($origtext eq 'Impression')
+            {
+                $self->{isPublication} = 1;
+            }
+            elsif ($origtext eq 'Editeur')
+            {
+                $self->{isPublisher} = 2;
+            }
+            elsif ($origtext eq 'ISBN 10')
             {
                 $self->{isISBN} = 1;
             }
@@ -234,6 +247,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isTitle} = 0;
         $self->{isAuthor} = 0;
         $self->{isPublisher} = 0;
+        $self->{isPublication} = 0;
         $self->{isISBN} = 0;
         $self->{isFormat} = 0;
         $self->{isTranslator} = 0;
