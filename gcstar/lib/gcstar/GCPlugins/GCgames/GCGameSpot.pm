@@ -403,8 +403,9 @@ use GCPlugins::GCgames::GCgamesCommon;
             elsif ($self->{isReleased} && $self->{curInfo}->{released} eq '')
 	    {
 	    	# trying several date format to normalize it
-			$self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%b %e %Y", $self->getLang());
-			$self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%B %Y", $self->getLang());
+			$self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%b %d %Y", $self->getLang());
+			$self->{curInfo}->{released} = GCUtils::strToTime((lc $origtext),"%B %Y", $self->getLang())
+			     if ($self->{curInfo}->{released} eq (lc $origtext));
 			$self->{isReleased} = 0;	
 	    }
 	    elsif ($origtext =~ m/First Released/i)
