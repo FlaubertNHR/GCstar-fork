@@ -167,7 +167,8 @@ my $JSONResultsStructure = "";
                                 if (defined $_->{volumeInfo}->{publishedDate}) #year
                                 {
                                     my ($year, $month, $day) = split m/-/, $_->{volumeInfo}->{publishedDate};
-                                    $self->{curInfo}->{publication} = "$day/$month/$year";
+                                    $self->{curInfo}->{publication} = "01/01/$year";
+                                    $self->{curInfo}->{publication} = "$day/$month/$year" if ($day && $month)
                                 }
                                 
                                 if (defined $_->{volumeInfo}->{imageLinks}->{medium})
