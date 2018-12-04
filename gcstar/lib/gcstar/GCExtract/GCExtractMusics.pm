@@ -136,6 +136,10 @@ use GCDialogs;
     {
         my ($self, $title, $time, $number) = @_;
         $self->{currentTrack}++;
+        if ($time =~ m/:/)
+        {
+        	$time = $self->stringToSeconds($time);
+        }
         $self->{totalTime} += $time;
         $number = $self->{currentTrack} if !defined $number;
         push @{$self->{tracks}},
@@ -148,6 +152,15 @@ use GCDialogs;
         return $self->{tracks};
     }
 
+    sub stringToSeconds
+    {
+        my ($self, $time) = @_;
+        my @times = split(/:/, $time);
+        $time = $times[0] * 60 + $times[1];
+        $time = $time * 60 + $times[2] if (scalar @times eq 3);
+        return $time;
+    }
+    
     sub secondsToString
     {
         my ($self, $time) = @_;
