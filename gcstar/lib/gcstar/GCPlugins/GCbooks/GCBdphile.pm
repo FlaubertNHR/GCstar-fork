@@ -33,6 +33,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
     package GCPlugins::GCbooks::GCPluginBdphile;
 
     use base 'GCPlugins::GCbooks::GCbooksPluginsBase';
+    
+    use GCUtils;
 
     # getSearchUrl
     # Used to get the URL that to be used to perform searches.
@@ -345,6 +347,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     }
                     elsif ($self->{fieldName} eq "Date de publication")
                     {
+		                $origtext = GCUtils::strToTime($origtext,"%d %B %Y",$self->getLang());
+		                $origtext = GCUtils::strToTime($origtext,"%Y",$self->getLang()) if ($origtext =~ /^\d+$/);
+		                $origtext = GCUtils::strToTime($origtext,"%d %b %Y",$self->getLang());
+		                $origtext = GCUtils::strToTime($origtext,"%B %Y",$self->getLang());
                         $self->{curInfo}->{publication} .= $origtext;
                     }
                     elsif ($self->{fieldName} eq "Format")
