@@ -80,7 +80,7 @@ my $searchISBN = "";
               }
           elsif ($attr->{class} eq 'bibInfoLabel')
               {
-                $self->{isField} = 1; 
+                $self->{isField} = 1;
               }
         }
         else
@@ -91,14 +91,14 @@ my $searchISBN = "";
             }
             elsif ($self->{isAudio} eq 1 && $tagname eq 'a')
             {
-                $self->{curInfo}->{nextUrl} = 'http://alpha.bn.org.pl'.$attr->{href} 
+                $self->{curInfo}->{nextUrl} = 'http://alpha.bn.org.pl'.$attr->{href}
                     if (!$self->{curInfo}->{nextUrl});
                 $self->{isAudio} = 0;
                 $self->{curInfo}->{format} = 'audio';
             }
             elsif ($attr->{class} eq 'bibInfoLabel')
             {
-               $self->{isField} = 1; 
+               $self->{isField} = 1;
             }
             elsif (($tagname eq 'div') && ($attr->{id} eq 'wrgTIAUTR'))
                {
@@ -178,7 +178,7 @@ my $searchISBN = "";
             elsif ($self->{isField} eq 1)
             {
                 if ($origtext =~ m/Tytu/)
-                { 
+                {
                     $self->{isTitle} = 1;
                     $self->{isField} = 0;
                 }
@@ -202,14 +202,14 @@ my $searchISBN = "";
                if ($origtext eq 'Autor')
                {
                    $self->{isAuthor} = 2;
-               } 
+               }
                elsif ($origtext =~ m/Tytu/)
                {
                    $self->{isTitle} = 1;
                    $self->{isAuthor} = 1;
                    $self->{isTranslator} = 1;
                }
-               elsif ($origtext =~ m/Adres/)
+               elsif ($origtext =~ m/Adres wydawniczy/)
                {
                    $self->{isPublication} = 1;
                    $self->{isPublisher} = 1;
@@ -240,6 +240,7 @@ my $searchISBN = "";
                 $au =~ s|, |,|g;
                 $au =~ s|^\s*||;
                 $au =~ s|\s*$||;
+                $au =~ s|\[(.*)\]|$1|;
                 $self->{curInfo}->{authors} = $au;
                 $self->{isAuthor} = 0;
                 $tr =~ s|[\[\]]||g;
@@ -249,62 +250,100 @@ my $searchISBN = "";
                 $self->{isTranslator} = 0;
               }
             elsif (($self->{isPublisher} == 1) && ($self->{isPublication} == 1))
-              {
+            {
                 my ($pu, $pd);
                 $origtext =~ m|(.*)\s:\s(.*),\s(.*)|;
-                $pu = $2;
-                $pd = $3;
-                $pu =~ s|([^"]*")?([^"]*)"?|$2|;
-                $pu =~ s|[\[\]]||g;
-                $self->{curInfo}->{publisher} = $pu;
+                if ($3)
+                {
+	                $pu = $2;
+	                $pd = $3;
+	                $pu =~ s|([^"]*")?([^"]*)"?|$2|;
+	                $pu =~ s|[\[\]]||g;
+	                $self->{curInfo}->{publisher} = $pu;
+	                $pd =~ s|[^\d]||g;
+	                $self->{curInfo}->{publication} = $pd;
+                }
+                else
+                {
+                	#$origtext =~ s/\.*//;
+                	$origtext =~ s|^(\d\d\d\d+).$|$1|;
+                    $origtext =~ s|(\d+) I (\d+)|$1/01/$2|;
+                    $origtext =~ s|(\d+) II (\d+)|$1/02/$2|;
+                    $origtext =~ s|(\d+) III (\d+)|$1/03/$2|;
+                    $origtext =~ s|(\d+) IV (\d+)|$1/04/$2|;
+                    $origtext =~ s|(\d+) V (\d+)|$1/05/$2|;
+                    $origtext =~ s|(\d+) VI (\d+)|$1/06/$2|;
+                    $origtext =~ s|(\d+) VII (\d+)|$1/07/$2|;                	
+                    $origtext =~ s|(\d+) VIII (\d+)|$1/08/$2|;
+                    $origtext =~ s|(\d+) IX (\d+)|$1/09/$2|;
+                    $origtext =~ s|(\d+) X (\d+)|$1/10/$2|;
+                    $origtext =~ s|(\d+) XI (\d+)|$1/11/$2|;
+                    $origtext =~ s|(\d+) XII (\d+)|$1/12/$2|;
+                    $origtext =~ s|^I (\d+)|01/01/$1|;
+                    $origtext =~ s|^II (\d+)|01/02/$1|;
+                    $origtext =~ s|^III (\d+)|01/03/$1|;
+                    $origtext =~ s|^IV (\d+)|01/04/$1|;
+                    $origtext =~ s|^V (\d+)|01/05/$1|;
+                    $origtext =~ s|^VI (\d+)|01/06/$1|;
+                    $origtext =~ s|^VII (\d+)|01/07/$1|;
+                    $origtext =~ s|^VIII (\d+)|01/08/$1|;
+                    $origtext =~ s|^IX (\d+)|01/09/$1|;
+                    $origtext =~ s|^X (\d+)|01/10/$1|;
+                    $origtext =~ s|^XI (\d+)|01/11/$1|;
+                    $origtext =~ s|^XII (\d+)|01/12/$1|;
+                	$self->{curInfo}->{publication} = $origtext;
+                }
                 $self->{isPublisher} = 0;
-                $pd =~ s|[^\d]||g;
-                $self->{curInfo}->{publication} = $pd;
                 $self->{isPublication} = 0;
-              }
+            }
+            elsif ($self->{isPublication} == 1)
+            {
+            	$self->{curInfo}->{publication} = $origtext;
+            	$self->{isPublication} = 0;
+            }
             elsif ($self->{isISBN} eq '1')
+            {
+                my ($pom1, $pom2);
+                if ($self->{searchField} eq 'isbn')
                 {
-                  my ($pom1, $pom2);
-                  if ($self->{searchField} eq 'isbn')
-                    {
-                      $pom1 = $self->{searchISBN};
-                      $pom2 = $origtext;
-                      $pom2 =~ s|[^\dX]||g;
-                      $pom1 =~ s|-||g;
-                      $pom2 =~ s|-||g;
-                      if ($pom1 eq $pom2)
-                        {
-                          $self->{curInfo}->{isbn} = $self->{searchISBN};
-                        }
-                      else
-                        {
-                          $self->{curInfo}->{isbn} = $origtext;
-                        }
-                    }
-                  else
-                    {
-                      $self->{curInfo}->{isbn} = $origtext;
-                    }
-                  $self->{isISBN} = 0;
+                     $pom1 = $self->{searchISBN};
+                     $pom2 = $origtext;
+                     $pom2 =~ s|[^\dX]||g;
+                     $pom1 =~ s|-||g;
+                     $pom2 =~ s|-||g;
+                     if ($pom1 eq $pom2)
+                     {
+                        $self->{curInfo}->{isbn} = $self->{searchISBN};
+                     }
+                     else
+                     {
+                        $self->{curInfo}->{isbn} = $origtext;
+                     }
                 }
-              elsif ($self->{isPage} eq '1')
+                else
                 {
-                  $self->{curInfo}->{pages} = $origtext;
-                  $self->{isPage} = 0;
+                    $self->{curInfo}->{isbn} = $origtext;
                 }
-              elsif ($self->{isEdition} eq '1')
-                {
-                  $origtext =~ s|[\[\]]||g;
-                  $origtext =~ s|(.*)\.{1}$|$1|;
-                  $self->{curInfo}->{edition} = $origtext;
-                  $self->{isEdition} = 0;
-                }
-             elsif ($self->{isSerie} eq '1')
-               {
-                 $self->{curInfo}->{serie} = $origtext;
-                 $self->{isSerie} = 0;
-               }
-         }
+                $self->{isISBN} = 0;
+            }
+            elsif ($self->{isPage} eq '1')
+            {
+                $self->{curInfo}->{pages} = $origtext;
+                $self->{isPage} = 0;
+            }
+            elsif ($self->{isEdition} eq '1')
+            {
+                $origtext =~ s|[\[\]]||g;
+                $origtext =~ s|(.*)\.{1}$|$1|;
+                $self->{curInfo}->{edition} = $origtext;
+                $self->{isEdition} = 0;
+            }
+            elsif ($self->{isSerie} eq '1')
+            {
+                $self->{curInfo}->{serie} = $origtext;
+                $self->{isSerie} = 0;
+            }
+        }
     }
 
     sub new
@@ -367,7 +406,7 @@ my $searchISBN = "";
              $html =~ s|<div id="wrgSERIA">(.*)( / [^<]*)</div>|<div id="wrgSERIA">$1</div>|;
              $html =~ s|<td.*>Opis fiz</td>\s*<.*>\s*(\d*)\D.*</td>|<div id="wrgPAGES">$1</div>|m;
              $html =~ s|<td.*>TytuŁ</td>\s*<.*>\s*(.*)\s*</td>|<div id="wrgTIAUTR">$1</div>|m;
-             $html =~ s|<td.*>Adres wyd</td>\s*<.*>\s*(.*)\s*</td>|<div id="wrgPUBPD">$1</div>|m;
+             #$html =~ s|<td.*>Adres wyd</td>\s*<.*>\s*(.*)\s*</td>|<div id="wrgPUBPD">$1</div>|m;
              $html =~ s|<td.*>Wydanie</td>\s*<.*>\s*(.*)\s*</td>|<div id="wrgEDITI">$1</div>|m;
         }
 
@@ -376,7 +415,7 @@ my $searchISBN = "";
 
     sub getSearchUrl
     {
-	my ($self, $word) = @_;
+    	my ($self, $word) = @_;
         my $bubu;
         if ($self->{searchField} eq 'isbn')
           {
