@@ -82,6 +82,7 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
             $html =~ s/Release date[^<]*</<tpfdateparution></gi;
             $html =~ s/<b>Platform:<\/b> &nbsp;</<tpfplateforme><\/tpfplateforme></gi;
             $html =~ s/<b>Platform:<\/b>/<tpfplateforme><\/tpfplateforme>/gi;
+            $html =~ s/\s*Platform\s*:\s*/<tpfplateforme><\/tpfplateforme>/gi;
             $html =~ s/registerImage\("original_image",/<\/script><tpfcouverture src=/gi;
             $html =~ s/registerImage\("alt_image_1",/<\/script><tpfscreenshot1 src=/gi;
             $html =~ s/registerImage\("alt_image_2",/<\/script><tpfscreenshot2 src=/gi;
