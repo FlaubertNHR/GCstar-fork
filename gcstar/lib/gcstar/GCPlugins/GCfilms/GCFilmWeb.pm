@@ -185,14 +185,14 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-print $origtext;
             if ($self->{inside}->{title})
             {
                 # content of title field is formatted like this:
                 # Obcy - 8. pasażer "Nostromo" / Alien (1979) - Filmweb
                 # or (if polish title and original title are identical):
                 # Batman (1989)  - Filmweb
-                $origtext =~ m|(.*)\s+\((\d{4})\)\s+-\s+Filmweb|;
+                # Awatar: Legenda Aanga (SerialTV 2005-2008) - Filmweb
+                $origtext =~ m|(.*)\s+\(.*(\d{4})\)\s+-\s+Filmweb|;
                 $self->{curInfo}->{date}     = $2;
                 ($self->{curInfo}->{original},
                  $self->{curInfo}->{title})  = split (/\s+\/\s+/, $1, 2);
