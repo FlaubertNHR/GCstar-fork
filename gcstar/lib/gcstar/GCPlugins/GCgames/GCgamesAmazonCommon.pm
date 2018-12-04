@@ -222,7 +222,7 @@ use GCPlugins::GCstar::GCAmazonCommon;
                 $origtext = GCUtils::strToTime($origtext,"%e %b %Y", $self->getLang());  # UK
                 $origtext = GCUtils::strToTime($origtext,"%b %e %Y", $self->getLang());  # CA
                                                 
-                $self->{curInfo}->{released} = $origtext;
+                $self->{curInfo}->{released} = $origtext if (! $self->{curInfo}->{released});
                 $self->{isDate} = 0;
             }
             elsif ($self->{isPlatform}) 
