@@ -50,7 +50,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         if ($self->{parsingList})
         {
-            if (($tagname eq 'h3'))
+            if (($tagname eq 'article'))
             {
                 $self->{isBook} = 1;
                 $self->{itemIdx}++;
@@ -61,6 +61,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href};
                     $self->{isTitle} = 1;
+                }
+                elsif ($tagname eq 'cite')
+                {
+                	$self->{isAuthor} = 1;
                 }
             }
         }
@@ -80,23 +84,19 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{isTitle} = 1;
             }
-            elsif ($tagname eq 'p' && $self->{isTitle})
+            elsif ($tagname eq 'span' && $attr->{itemprop} eq 'author' &&!$self->{curInfo}->{authors})
             {
                 $self->{isTitle} = 0;
                 $self->{isAuthor} = 2;
             }
-            elsif ($tagname eq 'p' && $self->{isAuthor} eq 1)
-            {
-                $self->{isAuthor} = 2;
-            }
             elsif ($attr->{class} eq 'text' && $attr->{itemprop} eq 'description')
-            {   
+            {
                 $self->{isDescription} = 1;
             }
             elsif (($self->{isBook}) && $self->{inside}->{aside})
             {
                 my $origtext = $attr->{itemprop};
-                $self->{is} = 
+                $self->{is} =
                      ($origtext eq 'datePublished')  ? 'publication'
                    : ($origtext eq 'publisher')      ? 'publisher'
                    : ($origtext eq 'Innb.: ')        ? 'format'
@@ -119,27 +119,34 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         my ($self, $tagname) = @_;
         $self->{inside}->{$tagname}--;
-        if ($tagname eq 'div')
-        {
-            $self->{isTitle} = 0;
-            $self->{isDescription} = 0;
-        } 
-        elsif ($tagname eq 'p')
-        {
-            $self->{isAuthor} = 0;
-        } 
-        elsif ($tagname eq 'h3')
-        {
-            $self->{isBook} = 0;
-        } 
-        elsif ($tagname eq 'h2' && !$self->{isDescription})
-        {
-            $self->{isAuthor} = 1;
-        }
-        elsif ($tagname eq 'aside')
+
+        if ($tagname eq 'aside')
         {
             $self->{parsingEnded} = 1;
-        } 
+        }
+        elsif ($self->{parsingList})
+        {
+	        if ($tagname eq 'h3')
+	        {
+	            $self->{isBook} = 0;
+	        }
+	        elsif ($tagname eq 'cite')
+	        {
+	        	$self->{isAuthor} = 0;
+	        }
+        }
+        else
+        {
+	        if ($tagname eq 'div')
+	        {
+	            $self->{isTitle} = 0;
+	            $self->{isDescription} = 0;
+	        }
+	        elsif ($tagname eq 'p')
+	        {
+	            $self->{isAuthor} = 0;
+	        }
+        }
     }
 
     sub text
@@ -153,12 +160,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             if ($self->{isTitle})
             {
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                $self->{isTitle} = 0; 
-                $self->{isAuthor} = 1;                     
+                $self->{isTitle} = 0;
             }
             elsif ($self->{isAuthor})
             {
-                return if ($origtext =~ m/^ *$/);
+                return if ($origtext =~ m/^[\n ]*$/);
                 $self->{itemsList}[$self->{itemIdx}]->{authors} .= ','
                     if $self->{itemsList}[$self->{itemIdx}]->{authors};
                 $self->{itemsList}[$self->{itemIdx}]->{authors} .= $origtext;
@@ -185,6 +191,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
              {
                  return if ($origtext =~ m/^[; ]+$/);
                  return if ($origtext =~ /(m.fl.|\(Redakt.*)/);
+                 return if ($origtext =~ /^\.+/);
                  # detect artist and translator after they were added to authors
                  if ($origtext =~ m/Illustrat/)
                  {
@@ -192,7 +199,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                      $artist =~ s/.*,//;
                      $self->{curInfo}->{artist} .= ',' if $self->{curInfo}->{artist};
                      $self->{curInfo}->{artist} .= $artist;
-                     $self->{curInfo}->{authors} =~ s/,[^,]*//;
+                     $self->{curInfo}->{authors} =~ s/,[^,]*$//;
                  }
                  elsif ($origtext =~ m/Oversetter/)
                  {
@@ -200,12 +207,15 @@ use GCPlugins::GCbooks::GCbooksCommon;
                      $translator =~ s/.*,//;
                      $self->{curInfo}->{translator} .= ',' if $self->{curInfo}->{translator};
                      $self->{curInfo}->{translator} .= $translator;
-                     $self->{curInfo}->{authors} =~ s/,[^,]*//;
+                     $self->{curInfo}->{authors} =~ s/,[^,]*$//;
+                     print "\nDBG ".$self->{curInfo}->{authors};
                  }
                  else
                  {
-                    $self->{curInfo}->{authors} .= ',' if $self->{curInfo}->{authors};
-                    $self->{curInfo}->{authors} .= $origtext;
+                    $self->{curInfo}->{authors} .= ','
+                        if ($self->{curInfo}->{authors} && !($origtext =~ m/\(.*\)/));
+                    $origtext =~ s/; *//;
+                    $self->{curInfo}->{authors} .= ' '.$origtext;
                  }
              }
              elsif ($self->{is})
@@ -223,7 +233,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                  $self->{is} = '';
              }
              elsif ($self->{isDescription} eq 1)
-             { 
+             {
                  $self->{curInfo}->{description} .= $origtext." ";
              }
              elsif ($self->{inside}->{translator})
@@ -234,7 +244,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
              }
              elsif (($self->{isBook}) && $self->{inside}->{aside})
              {
-                 $self->{is} = 
+                 $self->{is} =
                      ($origtext eq 'Utgitt: ') ? 'publication'
                    : ($origtext eq 'Forlag: ') ? 'publisher'
                    : ($origtext eq 'Innb.: ')  ? 'format'
@@ -288,7 +298,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             #"
             #$html =~ s|<a href="sok\.do\?.*?rolle1=Oversetter">(.*?)</a>|<translator>$1</translator>|gim;
         }
-        
+
         return $html;
     }
 
@@ -309,7 +319,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getCharset
     {
         my $self = shift;
-    
+
         return 'UTF-8';
     }
 
@@ -322,7 +332,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
     {
         return 'Bokkilden';
     }
-    
+
     sub getLang
     {
         return 'NO';
