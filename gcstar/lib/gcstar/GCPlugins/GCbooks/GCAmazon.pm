@@ -283,43 +283,106 @@ use GCPlugins::GCbooks::GCbooksCommon;
             # Capture of page number
             elsif ($origtext  =~ / $self->{translations}->{pages}$/)
             {
-                $origtext =~ s/.* ([0-9]+) $self->{translations}->{pages}/$1/;
+                $origtext =~ s/[^0-9]*([0-9]+) $self->{translations}->{pages}/$1/;
                 $self->{curInfo}->{pages} = $origtext;
                 $self->{isPage} = 0 ;
             }
 
-            # Capture of editor and publication date
-            elsif ($self->{isEditor} == 0 && index($origtext,$self->{translations}->{publisher}) eq 0)
+           # Capture of authors
+            elsif ($self->{isAuthor} == 1 && $origtext =~ /^(?:(?!Ajax).)*$/)
             {
+                # Lower case for author names, except for first letters
+                $origtext =~ s/([[:alpha:]]+)/ucfirst(lc $1)/egi;
+                $self->{author} = $origtext;
+                $self->{isAuthor} = 2;
+            }
+
+            elsif ($self->{isAuthor} == 3)
+            {
+                if ($origtext =~ m/$self->{translations}->{author}/i)
+                {
+                    $self->{author} = ", ".$self->{author}
+                        if ($self->{curInfo}->{authors} ne '');
+                    $self->{curInfo}->{authors} .= $self->{author};
+                }
+                elsif ($origtext =~ m/$self->{translations}->{translator}/i)
+                {
+                    $self->{author} = ", ".$self->{author}
+                        if ($self->{curInfo}->{translator} ne '');
+                    $self->{curInfo}->{translator} .= $self->{author};
+                }
+                elsif ($origtext =~ m/$self->{translations}->{artist}/i)
+                {
+                    $self->{author} = ", ".$self->{author}
+                        if ($self->{curInfo}->{artist} ne '');
+                    $self->{curInfo}->{artist} .= $self->{author};
+                }
+                elsif ($origtext =~ m/$self->{translations}->{publisher}/i)
+                {
+                    $self->{author} = ", ".$self->{author}
+                        if ($self->{curInfo}->{publisher} ne '');
+                    $self->{curInfo}->{publisher} .= $self->{author};
+                }
+                else
+                {
+                    # affichage du rôle
+                    $origtext =~ s/,$//;
+                    $origtext =~ s/,/ &/g;
+                    $self->{author} .= " ".$origtext;
+                    $self->{author} =~ s/, *$//;
+                    $self->{author} = ", ".$self->{author}
+                        if ($self->{curInfo}->{authors} ne '');
+                    $self->{curInfo}->{authors} .= $self->{author};
+                }
+                $self->{isAuthor} = 0 ;
+            }
+
+            # Capture of editor and publication date
+            elsif ($origtext =~ /^\(*$self->{translations}->{publisher}.*:/)
+            #elsif ($origtext =~ /^\(*(Editeur.*:)/)
+            {
+            	print "\nDBG $origtext";
+            	print "=== ".$self->{translations}->{publisher};
                 $self->{isEditor} = 1 ;
-                $self->{isPublication} = 1;
+            }
+            elsif ($origtext =~ /^\(*$self->{translations}->{publication}/)
+            {
+                $self->{isPublication} = 1 ;
             }
             elsif ($self->{isEditor} == 1 || $self->{isPublication} == 1)
             {
-                my @array = split('\(',$origtext);
+                print "\nDBG Amazon editor ".$self->{isEditor}." publication ".$self->{isPublication}." - ".$origtext; 
+                my $myDate;
+                if ($self->{isEditor} && $origtext ne '&')
+                {
+                	my @array = split('\(',$origtext);
+                	$self->{isEditor} = 0 ;
+                    $array[0] =~ s/\;.*//g;
+                    $self->{curInfo}->{publisher} = $array[0] if (! $self->{curInfo}->{publisher});
+                    return if ($#array eq 0);
+                    $myDate = $array[$#array];
+                } 
+                else
+                {
+                    $self->{isPublication} = 0;
+                	$myDate = $origtext;
+                	$myDate =~ s/.*–\s+//; # beware : not the usual minus caracter
+                	return if (! ($myDate =~ /\d\d\d\d/));
+                }
+                return if ($self->{curInfo}->{publication});
                 # le champ contenant l'éditeur et la date de parution peut contenir plusieurs parenthèses
                 # on suppose que la dernière contient la date
-                my $myDate = $array[$#array];
-                $array[0] =~ s/^\s+//;
-                $array[0] =~ s/\s+$//g;
-                $array[0] =~ s/\;//g;
                 $myDate =~ s/\)//g;
                 $myDate =~ s/^\s+//;
                 $myDate =~ s/\s+$//g;
                 $myDate =~ s/\.//g;
-                $self->{curInfo}->{publisher} = $array[0] if ($self->{isEditor} == 1);
-                $self->{isEditor} = 0 ;
-
-                #return if ($#array eq 0); # no publication date
-                if ($self->{isPublication} == 1)
-                {
-                    $myDate = GCUtils::strToTime($myDate,"%d %B %Y",$self->getLang());
-                    $myDate = GCUtils::strToTime($myDate,"%B %d %Y",$self->getLang());
-                    $myDate = GCUtils::strToTime($myDate,"%Y",$self->getLang()) if ($myDate =~ /^\d+$/);
-                    $myDate = GCUtils::strToTime($myDate,"%d %b %Y",$self->getLang());
-                    $self->{curInfo}->{publication} = $myDate;
-                    $self->{isPublication} = 0;
-                };
+                $myDate =~ s/\-\s*//;
+                $myDate = GCUtils::strToTime($myDate,"%d %B %Y",$self->getLang());
+                $myDate = GCUtils::strToTime($myDate,"%B %d %Y",$self->getLang());
+                $myDate = GCUtils::strToTime($myDate,"%Y",$self->getLang()) if ($myDate =~ /^\d+$/);
+                $myDate = GCUtils::strToTime($myDate,"%d %b %Y",$self->getLang());
+                $myDate = GCUtils::strToTime($myDate,"%B %Y",$self->getLang());
+                $self->{curInfo}->{publication} = $myDate;
             }
 
             # Capture of language
@@ -387,47 +450,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                         if (! ($self->{curInfo}->{genre} =~ /$origtext/));
                 }
                 $self->{isTheme} = 1 ;
-            }
-
-            # Capture of authors
-            elsif ($self->{isAuthor} == 1 && $origtext =~ /^(?:(?!Ajax).)*$/)
-            {
-                # Lower case for author names, except for first letters
-                $origtext =~ s/([[:alpha:]]+)/ucfirst(lc $1)/egi;
-                $self->{author} = $origtext;
-                $self->{isAuthor} = 2;
-            }
-
-            elsif ($self->{isAuthor} == 3)
-            {
-                if ($origtext =~ m/$self->{translations}->{author}/i)
-                {
-                    $self->{authors} = ", ".$self->{author}
-                        if ($self->{curInfo}->{authors} ne '');
-                    $self->{curInfo}->{authors} .= $self->{author};
-                }
-	            elsif ($origtext =~ m/$self->{translations}->{translator}/i)
-	            {
-                    $self->{author} = ", ".$self->{author}
-                        if ($self->{curInfo}->{translator} ne '');
-                    $self->{curInfo}->{translator} .= $self->{author};
-	            }
-                elsif ($origtext =~ m/$self->{translations}->{artist}/i)
-                {
-                    $self->{author} = ", ".$self->{author}
-                        if ($self->{curInfo}->{artist} ne '');
-                    $self->{curInfo}->{artist} .= $self->{author};
-                }
-                else
-                {
-                    # affichage du rôle
-                    $self->{author} .= " ".$origtext;
-                    $self->{author} =~ s/, *$//;
-                    $self->{author} = ", ".$self->{author}
-                        if ($self->{curInfo}->{authors} ne '');
-                    $self->{curInfo}->{authors} .= $self->{author};
-                }
-                $self->{isAuthor} = 0 ;
             }
 
 	        # Capture of description
@@ -575,7 +597,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
         $self->{translations} = {
             publisher     => "Publisher",
-            language      => "Language",
+            publication   => "Audible.com Release Date",
+            language      => "Language:",
             isbn          => "isbn",
             dimensions    => "Product Dimensions",
             series        => "Series",
