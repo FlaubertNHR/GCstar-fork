@@ -85,9 +85,9 @@ use Gtk2;
 
     sub beforeDestroy
     {
-		my $self = shift;
-		$self->leave;
-		return 1;
+        my $self = shift;
+        $self->leave;
+        return 1;
     }
 
     sub savePreferences
@@ -161,7 +161,7 @@ use Gtk2;
             $confirm = ($check->get_active ? 0 : 1);
             $dialog->destroy;
         }
-	
+    
         if ($response eq 'yes')
         {
             $self->markAsUpdated;
@@ -174,7 +174,7 @@ use Gtk2;
 
     sub newItem
     {
-			
+            
         my ($self, $self2, $noDisplay) = @_;
         $self = $self2 if $self2;
 
@@ -199,7 +199,7 @@ use Gtk2;
 
     sub duplicateItem
     {
-			
+            
         my ($self, $self2) = @_;
         $self = $self2 if $self2;
 
@@ -354,10 +354,10 @@ use Gtk2;
             if (!$plugin)
             {
                 my $dialog = Gtk2::MessageDialog->new($self,
-							   [qw/modal destroy-with-parent/],
-							   'error',
-							   'ok',
-							   $self->{lang}->{MultiSiteEmptyError});
+						                               [qw/modal destroy-with-parent/],
+						                               'error',
+						                               'ok',
+						                               $self->{lang}->{MultiSiteEmptyError});
 
                 $dialog->set_position('center-on-parent');
                 my $response = $dialog->run;
@@ -393,9 +393,9 @@ use Gtk2;
             $plugin = $self->{plugin};
         }
 
-	# index of next plugin to try
-	my $idxPlugin = -1;
-	
+    # index of next plugin to try
+    my $idxPlugin = -1;
+    
         # Loop through search/select routine for plugin's desired number of passes
         for (my $pass = 1; $pass <= $plugin->getNumberPasses; $pass++)
         {
@@ -453,10 +453,10 @@ use Gtk2;
                 my $getInfo = 0;
                 # Dialog with progress bar and cancel button
                 my $dialog = Gtk2::MessageDialog->new($self,
-                    [qw/modal destroy-with-parent/],
-                    'info',
-                    'cancel',
-                    $self->{lang}->{StatusSearch} . "\n" . $plugin->getName);
+									                    [qw/modal destroy-with-parent/],
+									                    'info',
+									                    'cancel',
+									                    $self->{lang}->{StatusSearch} . "\n" . $plugin->getName);
                     
                 my $progress = new Gtk2::ProgressBar;
                 $dialog->vbox->pack_start($progress,1,1,10);
@@ -624,17 +624,17 @@ use Gtk2;
                 elsif ($next)
                 {
                     $idxPlugin = $currentPlugin + 1;
-		    # break the loop for multipass plugin
+            # break the loop for multipass plugin
                     last;
                 }
             }
         }
-	if ($idxPlugin != -1)
-	{
-	    # trying another site
-	    $self->searchItem($query, $pluginType, $idxPlugin, $searchField, $queries);
-	}
-	
+    if ($idxPlugin != -1)
+    {
+        # trying another site
+        $self->searchItem($query, $pluginType, $idxPlugin, $searchField, $queries);
+    }
+    
     }
 
     sub searchItemInfoWithPluginList
@@ -743,10 +743,10 @@ use Gtk2;
                 my $getInfo = 0;
                 # Dialog with progress bar and cancel button
                 my $dialog = Gtk2::MessageDialog->new($self,
-                    [qw/modal destroy-with-parent/],
-                    'info',
-                    'cancel',
-                    $self->{lang}->{StatusSearch} . "\n" . $plugin->getName);
+									                    [qw/modal destroy-with-parent/],
+									                    'info',
+									                    'cancel',
+									                    $self->{lang}->{StatusSearch} . "\n" . $plugin->getName);
                     
                 my $progress = new Gtk2::ProgressBar;
                 $dialog->vbox->pack_start($progress,1,1,10);
@@ -898,10 +898,10 @@ use Gtk2;
                 # Indicates if something was returned by plugin
                 my $getInfo = 0;
                 my $dialogGet = Gtk2::MessageDialog->new($self,
-                    [qw/modal destroy-with-parent/],
-                    'info',
-                    'cancel',
-                    $self->{lang}->{StatusGetInfo});
+									                    [qw/modal destroy-with-parent/],
+									                    'info',
+									                    'cancel',
+									                    $self->{lang}->{StatusGetInfo});
                     
                 my $progress = new Gtk2::ProgressBar;
                 $dialogGet->vbox->pack_start($progress,1,1,10);
@@ -982,10 +982,10 @@ use Gtk2;
                 # Indicates if something was returned by plugin
                 my $getInfo = 0;
                 my $dialogGet = Gtk2::MessageDialog->new($self,
-                    [qw/modal destroy-with-parent/],
-                    'info',
-                    'cancel',
-                    $self->{lang}->{StatusGetInfo});
+									                    [qw/modal destroy-with-parent/],
+									                    'info',
+									                    'cancel',
+									                    $self->{lang}->{StatusGetInfo});
                     
                 my $progress = new Gtk2::ProgressBar;
                 $dialogGet->vbox->pack_start($progress,1,1,10);
@@ -1458,7 +1458,7 @@ use Gtk2;
              || (($collectionVersion[0] == $softVersion[0])
               && ($collectionVersion[1] > $softVersion[1])))
             {
-         	    my $dialog = Gtk2::MessageDialog->new($self,
+                 my $dialog = Gtk2::MessageDialog->new($self,
                                                       [qw/modal destroy-with-parent/],
                                                       'warning',
                                                       'yes-no',
@@ -1627,8 +1627,8 @@ use Gtk2;
                 {
                     $self->setFile($previousFile);
                 }            
-    		}
-    		last if ($response ne 'ok')
+            }
+            last if ($response ne 'ok')
         }
         $fileDialog->destroy;
         
@@ -1712,14 +1712,14 @@ use Gtk2;
             else
             {
                 my $dialog = Gtk2::MessageDialog->new($self,
-                                              [qw/modal destroy-with-parent/],
-                                              'error',
-                                              'ok',
-                                              GCUtils::formatOpenSaveError(
-                                                $self->{lang},
-                                                $self->{options}->file,
-                                                $error
-                                              ));
+		                                              [qw/modal destroy-with-parent/],
+		                                              'error',
+		                                              'ok',
+		                                              GCUtils::formatOpenSaveError(
+		                                                $self->{lang},
+		                                                $self->{options}->file,
+		                                                $error
+		                                              ));
                 $dialog->set_position('center-on-parent');
                 $dialog->run();
                 $dialog->destroy ;
@@ -1943,10 +1943,10 @@ use Gtk2;
             $self->{splash}->hide if $self->{splash};
             my $fileDialog = new GCFileChooserDialog($self->{lang}->{FileChooserOpenDirectory}, $self, 'select-folder');
             my  $errorDialog = Gtk2::MessageDialog->new($self,
-						   [qw/modal destroy-with-parent/],
-						   'error',
-						   'ok',
-						   $self->{lang}->{ImageError});
+							                           [qw/modal destroy-with-parent/],
+							                           'error',
+							                           'ok',
+							                           $self->{lang}->{ImageError});
 
             $errorDialog->set_position('center-on-parent');
             $fileDialog->set_filename($imagesDir);
@@ -2403,12 +2403,12 @@ use Gtk2;
 
         # Might need to recreate the Tonight window
         $self->{remakeItemWindow}->{random} = 1
-  	             if exists($self->{itemWindow}->{random});
+                   if exists($self->{itemWindow}->{random});
         $self->{remakeItemWindow}->{item} = 1
-  	             if exists($self->{itemWindow}->{item}); 
+                   if exists($self->{itemWindow}->{item}); 
         $self->{remakeItemWindow}->{defaultValues} = 1
-  	             if exists($self->{itemWindow}->{defaultValues}); 
-  	             
+                   if exists($self->{itemWindow}->{defaultValues}); 
+                   
         # Update strings to reflect model change
         $self->GCLang::updateModelSpecificStrings;
         
@@ -2656,7 +2656,7 @@ use Gtk2;
            if ($^O =~ /win32/i)
             {
                 # Encode filename to work with foreign characters
-				$file = Encode::encode("iso-8859-1", $file);
+                $file = Encode::encode("iso-8859-1", $file);
 
                 if ($withParams)
                 {
@@ -2699,17 +2699,17 @@ use Gtk2;
                     my $dialog;
 
                     # Encode filename to work with foreign characters under Win32
-    				$file = Encode::encode("iso-8859-1", $file) if ($^O =~ /win32/i);
+                    $file = Encode::encode("iso-8859-1", $file) if ($^O =~ /win32/i);
 
                     while (! -e localName($file))
                     {
                         if (!$dialog)
                         {
                             $dialog = Gtk2::MessageDialog->new($self,
-                                [qw/modal destroy-with-parent/],
-                                'warning',
-                                'none',
-                                $self->{lang}->{PlayFileNotFound}."\n\n".$file);
+								                                [qw/modal destroy-with-parent/],
+								                                'warning',
+								                                'none',
+								                                $self->{lang}->{PlayFileNotFound}."\n\n".$file);
                             my $cancelButton = Gtk2::Button->new_from_stock('gtk-cancel');
                             $dialog->add_action_widget($cancelButton, 'cancel');
                             my $retryButton = Gtk2::Button->new($self->{lang}->{PlayRetry});
@@ -2840,8 +2840,8 @@ use Gtk2;
                 ($type eq 'random')        ? new GCRandomItemWindow($self, "") :
                 ($type eq 'defaultValues') ? new GCDefaultValuesWindow($self, "") :
                                              undef;
-  	        $created = 1;      
-  	        $self->{remakeItemWindow}->{$type} = 0
+              $created = 1;      
+              $self->{remakeItemWindow}->{$type} = 0
         }
 
         my $window = $self->{itemWindow}->{$type};
@@ -2943,11 +2943,11 @@ use Gtk2;
             my $idx = 0;
             while ($code eq 'no')
             {
-        	   $idx = int rand(scalar @{$self->{randomPool}});
-        	   $realId = $self->{randomPool}->[$idx]->{realId};
-        	   $code = $self->displayInWindow($realId, 'random');
-        	   splice @{$self->{randomPool}}, $idx, 1;
-        	   last if ! @{$self->{randomPool}};
+               $idx = int rand(scalar @{$self->{randomPool}});
+               $realId = $self->{randomPool}->[$idx]->{realId};
+               $code = $self->displayInWindow($realId, 'random');
+               splice @{$self->{randomPool}}, $idx, 1;
+               last if ! @{$self->{randomPool}};
             }
             $message = $self->{lang}->{RandomEnd} if $code eq 'no';
             if ($code eq 'ok')
@@ -2963,21 +2963,21 @@ use Gtk2;
                 $self->markAsUpdated; # status of item may have changed
             }
         }
-    	else
-    	{
-    	   $message = $self->{lang}->{RandomError};
-    	}
+        else
+        {
+           $message = $self->{lang}->{RandomError};
+        }
 
         if ($message)
         {
             my $dialog = Gtk2::MessageDialog->new($self,
-    		  	                                 [qw/modal destroy-with-parent/],
-                                                'info',
-                                                  'ok',
-                                                  $message);
+                                                   [qw/modal destroy-with-parent/],
+                                                   'info',
+                                                   'ok',
+                                                   $message);
             $dialog->set_position('center-on-parent');
-    		$dialog->run();
-	       	$dialog->destroy;
+            $dialog->run();
+               $dialog->destroy;
         }
         
         #Clean items array.
@@ -3262,12 +3262,12 @@ use Gtk2;
         }
         my %views = %{$self->{lang}->{OptionsViews}};
         my $displayGroup = undef;
-		foreach (0..(scalar(keys %views) - 1))
-		{
-		    my $item = Gtk2::RadioMenuItem->new_with_mnemonic($displayGroup, $views{$_});
-		    $item->signal_connect('activate', sub {
-		        my ($widget, $self) = @_;
-		        return if ($self->{ignoreContextActivation});
+        foreach (0..(scalar(keys %views) - 1))
+        {
+            my $item = Gtk2::RadioMenuItem->new_with_mnemonic($displayGroup, $views{$_});
+            $item->signal_connect('activate', sub {
+                my ($widget, $self) = @_;
+                return if ($self->{ignoreContextActivation});
                 if ($widget->get_active)
                 {
                     my $group = $widget->get_group;
@@ -3279,11 +3279,11 @@ use Gtk2;
                     $self->checkView;
                     
                 }
-		    }, $self);
-		    $self->{context}->{menuDisplayType}->append($item);
-		    $displayGroup = $item->get_group;
-		}
-		
+            }, $self);
+            $self->{context}->{menuDisplayType}->append($item);
+            $displayGroup = $item->get_group;
+        }
+        
         $self->{context}->{itemDisplayType} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{OptionsView});
         $self->{context}->{itemDisplayType}->set_submenu($self->{context}->{menuDisplayType});
         $self->{context}->append($self->{context}->{itemDisplayType});
@@ -3696,10 +3696,10 @@ use Gtk2;
                         if (!$self->importWithDetect($_))
                         {
                             my $dialog = Gtk2::MessageDialog->new($self,
-							    [qw/modal destroy-with-parent/],
-							    'error',
-							    'ok',
-							    $self->{lang}->{ImportDropError});
+									                                [qw/modal destroy-with-parent/],
+									                                'error',
+									                                'ok',
+									                                $self->{lang}->{ImportDropError});
 
                             $dialog->set_position('center-on-parent');
                             my $response = $dialog->run;
@@ -3910,9 +3910,9 @@ use Gtk2;
 
     sub checkProxy
     {
-		my $self= shift;
-		
-		$self->{plugin}->setProxy($self->{options}->proxy) if ($self->{plugin});
+        my $self= shift;
+        
+        $self->{plugin}->setProxy($self->{options}->proxy) if ($self->{plugin});
     }
     
     sub checkCookieJar
