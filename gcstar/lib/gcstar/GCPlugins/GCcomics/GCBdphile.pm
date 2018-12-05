@@ -46,9 +46,13 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         {
             return 'https://www.bdphile.info/search/series/?q='.$word
         }
-        else
+        elsif ($self->{searchField} eq 'title')
         {
             return 'https://www.bdphile.info/search/album/?q='.$word;
+        }
+        else
+        {
+            return 'https://www.bdphile.info/search/author/?q='.$word;
         }
     }
 
@@ -100,7 +104,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
     sub getSearchFieldsArray
     {
-        return ['isbn','title','series'];
+        return ['writer','title','series'];
     }
 
     # getNumberPasses
@@ -109,7 +113,14 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     # plugin for an example of such a site
     sub getNumberPasses
     {
-        return 2;
+        my ($self, $url) = @_;
+
+        # one pass when searching an album
+        return 1 if ($self->{searchField} eq 'title');
+        # two pass to choose a serie then an album
+        return 2 if ($self->{searchField} eq 'series');
+        # three pass to choose writer then serie then album
+        return 3;
     }
 
     # changeUrl
@@ -167,25 +178,49 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 #~ $self->{itemsList}[$self->{itemIdx}]->{title} = "" ;
                 $self->{itemsList}[$self->{itemIdx}]->{cover} = "https://www.bdphile.info/static/images/media/cover/".substr($self->{itemsList}[$self->{itemIdx}]->{url},36,-1).".jpg" ;
             }
-            elsif ( $self->{pass} eq 2 && ($tagname eq 'a') && $attr->{href} =~ m|album|)
+            elsif ( $self->{pass} eq 1 && ($tagname eq 'a') && $attr->{href} =~ m|author/view|)
             {
-                return if (! $attr->{title});
+                $self->{itemIdx}++ ;
+                $self->{isTitle} = 1 ;
+                $self->{isPublication} = 0 ;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href} ;
+                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $attr->{href} ;
+                #~ $self->{itemsList}[$self->{itemIdx}]->{title} = "" ;
+                #$self->{itemsList}[$self->{itemIdx}]->{cover} = "https://www.bdphile.info/static/images/media/cover/".substr($self->{itemsList}[$self->{itemIdx}]->{url},36,-1).".jpg" ;
+            }
+            elsif ( $self->{pass} eq 2 && ($tagname eq 'a') && $attr->{href} =~ m|series/bd|)
+            {
+                $self->{itemIdx}++ ;
+                $self->{isTitle} = 1 ;
+                $self->{isPublication} = 0 ;
+                $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href} ;
+                $self->{itemsList}[$self->{itemIdx}]->{nextUrl} = $attr->{href} ;
+                #~ $self->{itemsList}[$self->{itemIdx}]->{title} = "" ;
+                #$self->{itemsList}[$self->{itemIdx}]->{cover} = "https://www.bdphile.info/static/images/media/cover/".substr($self->{itemsList}[$self->{itemIdx}]->{url},36,-1).".jpg" ;
+            }
+            elsif ($self->{pass} eq $self->getNumberPasses && ($tagname eq 'a') && $attr->{href} =~ m,/album/(view|bd)/,)
+            {
                 $self->{itemIdx}++ ;
                 $self->{isPublication} = 0 ;
                 $self->{itemsList}[$self->{itemIdx}]->{url} = $attr->{href} ;
-                if ($attr->{title} =~ /^(\d+|INT|COF)\. (.*)/)
+                if ($attr->{title})
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
-                    $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;                    
+	                if ($attr->{title} =~ /^(\d+|INT|COF)\. (.*)/)
+	                {
+	                    $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
+	                    $self->{itemsList}[$self->{itemIdx}]->{volume} = $1;
+	                }
+	                else
+	                {
+	                    $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title} ;
+	                }
                 }
                 else
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{title} = $attr->{title} ;
+                    $self->{isTitle} = 1;
                 }
-
                 $self->{itemsList}[$self->{itemIdx}]->{cover} = "https://www.bdphile.info/static/images/media/cover/".substr($self->{itemsList}[$self->{itemIdx}]->{url},36,-1).".jpg" ;
             }
-            
         }
         else
         {
@@ -294,7 +329,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
     {
         my ($self, $origtext) = @_;
 
-       if ($self->{parsingList})
+        if ($self->{parsingList})
         {
             # Your code for processing search results here
             if ($self->{isTitle})
@@ -308,8 +343,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                 else
                 {
                     $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext;
-                    $self->{itemsList}[$self->{itemIdx}]->{series}  = $origtext
-                        if ($self->{searchField} eq 'series');
+                    $self->{itemsList}[$self->{itemIdx}]->{series}  = $origtext;
+                    #    if ($self->{searchField} eq 'series');
                 }
                 $self->{isTitle} = 0;
             }
@@ -317,7 +352,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
             {
                 $self->{itemsList}[$self->{itemIdx}]->{publication} = substr($origtext, 2);
                 $self->{isPublication} = 0;
-          
+
             }
         }
         else
@@ -344,7 +379,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
                             $self->{curInfo}->{volume} = $1 ;
                             $origtext = $2;
                         }
-                        $self->{curInfo}->{title} = $origtext; 
+                        $self->{curInfo}->{title} = $origtext;
                     }
                 }
                 elsif ($self->{isFieldName})
