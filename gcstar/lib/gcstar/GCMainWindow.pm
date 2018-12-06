@@ -392,9 +392,8 @@ use Gtk2;
         {
             $plugin = $self->{plugin};
         }
-
-    # index of next plugin to try
-    my $idxPlugin = -1;
+        # index of next plugin to try
+        my $idxPlugin = -1;
     
         # Loop through search/select routine for plugin's desired number of passes
         for (my $pass = 1; $pass <= $plugin->getNumberPasses; $pass++)
@@ -624,7 +623,7 @@ use Gtk2;
                 elsif ($next)
                 {
                     $idxPlugin = $currentPlugin + 1;
-            # break the loop for multipass plugin
+                    # break the loop for multipass plugin
                     last;
                 }
             }
