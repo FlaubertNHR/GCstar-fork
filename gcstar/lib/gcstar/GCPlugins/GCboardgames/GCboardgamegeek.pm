@@ -31,6 +31,8 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
     package GCPlugins::GCboardgames::GCPluginboardgamegeek;
     
     use base qw(GCPlugins::GCboardgames::GCboardgamesPluginsBase);
+
+    use LWP::Simple qw($ua);
     use XML::Simple;
     use HTML::Entities;
     use Encode;
@@ -51,14 +53,14 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                  $self->{itemIdx}++;
                  $self->{itemsList}[$self->{itemIdx}]->{url} = "http://www.boardgamegeek.com/xmlapi/boardgame/".$game;
                  # Better check how the name is returned, the bgg api can be a little funny here
-                 if (ref($xml->{'boardgame'}->{$game}->{'name'})) 
+                 if (ref($xml->{'boardgame'}->{$game}->{'name'}))
                  {
                     $self->{itemsList}[$self->{itemIdx}]->{name} = $xml->{'boardgame'}->{$game}->{'name'}->{'content'};
                  }
                  else
                  {
                     $self->{itemsList}[$self->{itemIdx}]->{name} = $xml->{'boardgame'}->{$game}->{'name'};
-                 }   
+                 }
                  
                  if (!ref($xml->{'boardgame'}->{$game}->{'yearpublished'}))
                  {
@@ -83,7 +85,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             {
                 $primaryName = $name->{content}
                     if $name->{primary} eq "true";
-            } 
+            }
 
             if (($primaryName ne $self->{itemsList}[$self->{wantedIdx}]->{name})
                 && ($self->{itemsList}[$self->{wantedIdx}]->{name}))
@@ -91,13 +93,13 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                 # Name returned by boardgamegeek is different to the one the user selected
                 # this means they choose an translated name, so use the name they choose
                 # as the default, and put boardgamegeek's name in as the original (untranslated) name of the game
-                $self->{curInfo}->{name} = $self->{itemsList}[$self->{wantedIdx}]->{name};   
+                $self->{curInfo}->{name} = $self->{itemsList}[$self->{wantedIdx}]->{name};
                 $self->{curInfo}->{original} = $primaryName;
             }
             else
             {
                 $self->{curInfo}->{name} = $primaryName;
-            }            
+            }
             
             # Have to decode the html type characters here
             $self->{curInfo}->{description} = decode_entities($xml->{boardgame}->{description});
@@ -106,40 +108,40 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             
             if ($self->{bigPics})
             {
-                $self->{curInfo}->{boxpic} =  "http:".$xml->{boardgame}->{image};
+                $self->{curInfo}->{boxpic} =  $xml->{boardgame}->{image};
             }
             else
             {
-                $self->{curInfo}->{boxpic} =  "http:".$xml->{boardgame}->{thumbnail};            
+                $self->{curInfo}->{boxpic} =  $xml->{boardgame}->{thumbnail};
             }
-            
+
             for my $designer (@{$xml->{boardgame}->{boardgamedesigner}})
             {
                 $self->{curInfo}->{designedby} .= $designer->{content}.', ';
-            }     
+            }
             $self->{curInfo}->{designedby} =~ s/, $//;
             
             for my $artist (@{$xml->{boardgame}->{boardgameartist}})
             {
                 $self->{curInfo}->{illustratedby} .= $artist->{content}.', ';
-            }     
+            }
             $self->{curInfo}->{illustratedby} =~ s/, $//;
             
             for my $publisher (@{$xml->{boardgame}->{boardgamepublisher}})
             {
                 $self->{curInfo}->{publishedby} .= $publisher->{content}.', ';
-            }     
-            $self->{curInfo}->{publishedby} =~ s/, $//;    
+            }
+            $self->{curInfo}->{publishedby} =~ s/, $//;
             
             for my $category (@{$xml->{boardgame}->{boardgamecategory}})
             {
                 push @{$self->{curInfo}->{category}}, [$category->{content}];
-            }                    
+            }
 
             for my $mechanic (@{$xml->{boardgame}->{boardgamemechanic}})
             {
                 push @{$self->{curInfo}->{mechanics}}, [$mechanic->{content}];
-            }    
+            }
             
             for my $expansion (@{$xml->{boardgame}->{boardgameexpansion}})
             {
@@ -155,7 +157,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
                 {
                     push @{$self->{curInfo}->{expandedby}}, [$expansion->{content}];
                 }
-            }                         
+            }
             $self->{curInfo}->{web} = "http://boardgamegeek.com/boardgame/".$xml->{boardgame}->{objectid};
         }
     }
@@ -188,7 +190,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
         elsif (index($url,"xmlapi") < 0)
         {
             # Url isn't for the bgg api, so we need to find the game id
-            # and return a url corresponding to the api page for this game       
+            # and return a url corresponding to the api page for this game
             $url =~ /\/([0-9]+)[\/]*/;
             my $id = $1;
             $url = "http://www.boardgamegeek.com/xmlapi/boardgame/".$id;
