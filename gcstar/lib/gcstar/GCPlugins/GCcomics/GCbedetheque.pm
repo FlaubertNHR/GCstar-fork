@@ -32,9 +32,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
     package GCPlugins::GCcomics::GCPluginbedetheque;
 
+    use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
+
     use LWP::Simple qw($ua);
 
-    use base qw(GCPlugins::GCcomics::GCcomicsPluginsBase);
     sub getSearchUrl
     {
         my ( $self, $word ) = @_;
