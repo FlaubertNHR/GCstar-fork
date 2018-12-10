@@ -50,6 +50,7 @@
         Main => 'Principal',
         Description => 'Description',
         Other => 'Détails',
+        Pictures => 'Pictures',
         Country => 'Pays',
         Year => 'Année',
         Calendar => 'Calendrier',
