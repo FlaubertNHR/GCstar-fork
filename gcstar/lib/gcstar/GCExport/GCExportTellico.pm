@@ -248,8 +248,9 @@ use GCExport::GCExportBase;
         $result .= $self->transformList($movie->{genre}, 'genre');
         $result .= '   </genres>
    <nationalitys>
-    <nationality>'.$self->transformData($movie->{country}).'</nationality>
-   </nationalitys>
+';
+        $result .= $self->transformList($movie->{country}, 'nationality');
+        $result .= '   </nationalitys>
    <casts>
 ';
         $result .= $self->transformList($movie->{actors},'cast',1);
