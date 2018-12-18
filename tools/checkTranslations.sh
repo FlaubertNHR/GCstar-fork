@@ -27,7 +27,7 @@ do
     		getFieldsList ../$lang/$i > tmp_$lang.txt
     		cmp tmp_EN.txt tmp_$lang.txt 2> /dev/null > /dev/null || (
     		    echo "         ------ $i"
-    		    diff tmp_EN.txt tmp_$lang.txt | grep "< " |grep -v "< lowercase" )
+    		    diff tmp_EN.txt tmp_$lang.txt | grep "< " | sed 's/^< //' | grep -v "< _lowercase_" )
     	    done
 	cd ..
 	)
