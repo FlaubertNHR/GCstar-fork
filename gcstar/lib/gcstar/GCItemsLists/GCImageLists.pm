@@ -884,8 +884,7 @@ my $timeOutBetweenEnhancements = 50;
     sub setPreviousSelectedDisplayed
     {
         my ($self, $idx) = @_;
-        $self->{previousSelectedDisplayed} = $self->{idxToDisplayed}->{$idx}
-            if !exists $self->{previousSelectedDisplayed};
+        $self->{previousSelectedDisplayed} = $self->{idxToDisplayed}->{$idx};
     }
 
     sub unsetPreviousSelectedDisplayed
