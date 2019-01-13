@@ -3967,7 +3967,8 @@ use Gtk2;
             $tmpExpr .= "\Q$_\E|";
         }
         chomp $tmpExpr;
-        
+        $tmpExpr =~ s/\|$//;
+
         $self->{articles} = \@array;
         #$self->{articlesRegexp} = $tmpExpr;
         $self->{articlesRegexp} = qr/^($tmpExpr)(\s+|('))(.*)/i;
