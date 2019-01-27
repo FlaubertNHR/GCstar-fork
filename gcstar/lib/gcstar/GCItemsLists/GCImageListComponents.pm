@@ -294,9 +294,8 @@ use strict;
         {
             $self->modify_bg('normal', $self->{style}->{activeBg});
         }
-#        $self->savePicture
-#            unless $keepPrevious;
-        
+        # $self->savePicture
+        #     unless $keepPrevious;
         my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.1);
         
         $pixbuf->saturate_and_pixelate($pixbuf, 1.5, 0);

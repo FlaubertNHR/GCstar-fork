@@ -810,6 +810,7 @@ my $timeOutBetweenEnhancements = 50;
     {
         my ($self, $idx, $init, $keepPrevious) = @_;
         $self->{container}->setCurrentList($self);
+        return if (! (defined $idx));
         $idx = $self->{displayedToIdx}->{0} if $idx == -1;
         my $displayed = $self->{idxToDisplayed}->{$idx};
         if (! $self->{columns})
@@ -975,6 +976,7 @@ my $timeOutBetweenEnhancements = 50;
             $self->{tooltips}->set_tip($self->{boxes}->[$previousDisplayed], $newTitle, '');
             my $newItemsArrayIdx;
             ($newDisplayed, $newItemsArrayIdx) = $self->findPlace(undef, $newSort);
+            $self->{itemsArray}[$previousDisplayed]->{sortValue} = $newSort;
             # We adjust the index as we'll remove an item
             $newDisplayed-- if $newDisplayed > $previousDisplayed;
             if ($previousDisplayed != $newDisplayed)
