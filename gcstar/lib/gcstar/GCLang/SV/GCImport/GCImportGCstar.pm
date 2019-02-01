@@ -31,6 +31,7 @@
 
     our %lang = (
         'CopyPictures' => 'Kopiera bilder',
+        'OverwriteItems' => 'Overwrite items with similar names',
      );
 }
 

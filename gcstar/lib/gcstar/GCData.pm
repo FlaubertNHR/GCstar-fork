@@ -529,11 +529,25 @@ use strict;
         $self->displayCurrent;
     }
 
+    sub writeItem
+    {
+        my ($self, $idx, $info) = @_;
+
+        for my $field (@{$self->{model}->{fieldsNames}})
+        {
+            next if $field eq $self->{model}->{commonFields}->{id};
+            if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory})
+            {
+                $self->{panel}->{$field}->addHistory($info->{$field});
+            }
+            $self->{itemArray}->[$idx]->{$field} = $info->{$field};
+        }
+    }
+
     sub addItem
     {
         my ($self, $info, $keepId, $noSelect) = @_;
         my $nbItems = scalar @{$self->{itemArray}};
-#        $self->{panel}->show if ! $nbItems;
 
         my $currentId;
         if ($keepId)
@@ -813,7 +827,6 @@ use strict;
                 }
                 $self->{panel}->{$hfield}->setDropDown;
             }
-#            $self->{loaded}->{gotHistory} = 2;
         }
         elsif ($self->{loaded}->{gotHistory} == 2)
         {
@@ -910,15 +923,15 @@ use strict;
 
         # We re-generate histories to give it to backend
         # Deactivated for the moment
-#        if ($self->{panel})
-#        {
-#            my %histories;
-#            for my $hfield(@{$self->{model}->{fieldsHistory}})
-#            {
-#                $histories{$hfield} = $self->{panel}->{$hfield}->getValues;
-#            }
-#            $backend->setHistories(\%histories);
-#        }
+        #        if ($self->{panel})
+        #        {
+        #            my %histories;
+        #            for my $hfield(@{$self->{model}->{fieldsHistory}})
+        #            {
+        #                $histories{$hfield} = $self->{panel}->{$hfield}->getValues;
+        #            }
+        #            $backend->setHistories(\%histories);
+        #        }
 
         my $result = $backend->save($self->{itemArray},
                                     $self->{loaded}->{information},

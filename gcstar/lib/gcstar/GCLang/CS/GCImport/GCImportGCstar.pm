@@ -31,6 +31,7 @@
 
     our %lang = (
         'CopyPictures' => 'Kopírovat obrázky',
+        'OverwriteItems' => 'Overwrite items with similar names',
      );
 }
 

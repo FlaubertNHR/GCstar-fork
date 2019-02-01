@@ -43,6 +43,7 @@
 
     our %lang = (
         'CopyPictures' => 'نسخ الصور',
+        'OverwriteItems' => 'Overwrite items with similar names',
      );
 }
 

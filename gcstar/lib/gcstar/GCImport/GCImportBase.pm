@@ -158,9 +158,26 @@ use GCExportImport;
         }
 
         my $generateId = $self->generateId;
-        foreach (@tmpArray)
+        foreach my $info(@tmpArray)
         {
-            $options->{parent}->{items}->addItem($_, !$generateId, 1);
+            my $itemExists = 0;
+            if ($options->{overwriteItems})
+            {
+                # overwrite the first items with the same title
+                my $nbItems = scalar @{$options->{parent}->{items}->{itemArray}};
+                my $titleName = $self->{model}->{commonFields}->{title};
+                for (my $i=0; $i < $nbItems && ! $itemExists; $i++) {
+                    if ($info->{$titleName} eq $options->{parent}->{items}->{itemArray}[$i]->{$titleName})
+                    {
+                        $itemExists = 1;
+                        $options->{parent}->{items}->writeItem($i,$info);
+                    }
+                }
+            }
+            if (! $itemExists)
+            {
+                $options->{parent}->{items}->addItem($info, !$generateId, 1);
+            }
         }
         $options->{parent}->{items}->unselect;
         $self->{options}->{parent}->restoreCursor;

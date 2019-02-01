@@ -65,6 +65,12 @@ use GCImport::GCImportBase;
             type => 'yesno',
             label => 'CopyPictures',
             default => '1'
+        },
+        {
+            name => 'overwriteItems',
+            type => 'yesno',
+            label => 'OverwriteItems',#.$self->{model}->{fieldsInfo}->{title}->{displayed}, #$self->{model}->{commonFields}->{title},
+            default => '0'
         }];
     }
     
