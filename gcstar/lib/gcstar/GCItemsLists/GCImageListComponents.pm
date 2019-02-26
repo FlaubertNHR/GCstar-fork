@@ -675,7 +675,7 @@ use strict;
         if (!$zoom)
         {
             $fileName = $self->getCachedFileName($info);
-            if ($self->{forceUpdate} || (! -e localName($fileName)))
+            if ($self->{forceUpdate} || (! -r localName($fileName)))
             {
                 $self->createImageCache($info);
                 $fileName = localName($self->getCachedFileName($info));
@@ -694,8 +694,8 @@ use strict;
             my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info(localName($fileName));
             # Then open the original file
             my $origFileName = localName($info->{picture});
-            if (! -f localName($origFileName))
-            {
+            if ((! -f localName($origFileName)) || (! -f localName($origFileName)))
+            { 
                 $origFileName = $self->{defaultImage};
             }
             if (!$self->{style}->{useOverlays})
