@@ -65,7 +65,17 @@ use strict;
     {
         my ($self, $info) = @_;
 
-        $self->{info} = $info;
+        if ($self->{info})
+        {
+            foreach my $key(keys(%{$info}))
+            {
+               $self->{info}->{$key} = $info->{$key};
+            }
+        }
+        else
+        {
+            $self->{info} = $info;
+        }
     }
     
     sub refreshInfo
