@@ -231,8 +231,8 @@ sub checkLangs
             {
                 #next if $langName eq $otherRef;
                 push @{$results{$langName}{warning}}, $_
-                    if ($langs{$langName}->{$_} eq $langs{$ref}->{$_})
-                #    || ($langs{$langName}->{$_} eq $langs{$otherRef}->{$_});
+                    if ($langs{$langName}->{$_} eq $langs{$ref}->{$_});
+               #    || ($langs{$langName}->{$_} eq $langs{$otherRef}->{$_});
             }
         }
     }
@@ -244,7 +244,7 @@ sub checkLangs
         foreach my $value(@{$results{$_}{error}})
         {
             next if $value =~ m|^GC.*?/|;
-            print "'$value' => '",$langs{$ref}->{$value},"',\n";
+            print "GCstar.pm '$value' => '",$langs{$ref}->{$value},"',\n";
         }
         print "\n";
         foreach my $value(@{$results{$_}{error}})
@@ -257,8 +257,8 @@ sub checkLangs
         foreach my $value(@{$results{$_}{warning}})
         {
             next if $value =~ m|^GC.*?/|;
-            print "'$value' => '",$langs{$_}->{$value},"',\n";
-        }
+            print "GCstar.pm '$value' => '",$langs{$_}->{$value},"',\n";
+        }      
         print "\n";
         foreach my $value(@{$results{$_}{warning}})
         {

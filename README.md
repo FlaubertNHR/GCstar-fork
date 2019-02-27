@@ -57,6 +57,11 @@ GCstar est basé sur une architecture à base de modules complémentaires (plugi
 
 Une [listes des plugins](Plugins.md) est utilisée pour tracer leur disponibilité et leurs évolutions.
 
+# Contributions
+
+Software contributions are welcome on this Gitlab repository or in the [GCstar forum](http://forums.gcstar.org/). Some help is also need to [check or contribute translations](Translations.md) for already supported languages or new languages.
+
+Les contributions au code de GCstar sont les bienvenus sur ce dépôt Gitlab ou sur le [forum GCstar](http://forums.gcstar.org/). De l'aide est aussi nécessaire pour [vérifier ou compléter les traductions](Translations.md) pour les langues déjà supportée ou pour de nouvelles traductions.
 
 
 
