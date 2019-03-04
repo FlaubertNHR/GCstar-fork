@@ -1,60 +1,74 @@
 --------------------------------------------------------------------------------
 1.8.0 (Candidate)
 
-	* Release with packages, merged with master branch
+    * Release with packages, merged with master branch
 
         * New features for users
-            	- Option to create a backup of a collection when saving
-              	  (.gcs_backup extension)
-				- Better support of accentuated filenames in Windows
-				- Support of MKV for film extractions (thanks to ignace72)
-				- Support of backpics in Tellico import and export
-				- Improvement of Coins model (thanks to Michel_P)
-				- CSV exports : allow vertical bar separator
-				- Improve imports from Alexandria and DataCrow
-				- Option to import CSV with quoted fields
-				- Plugins produce normalized dates : the display format can be
-				  in the preferences and sort/statistics functions are more
-				  consistent
+            - Option to create a backup of a collection when saving
+              (.gcs_backup extension)
+            - Better support of accentuated filenames in Windows
+            - Support of MKV for film extractions (thanks to ignace72)
+            - Support of backpics in Tellico import and export
+            - Improvement of Coins model (thanks to Michel_P)
+            - CSV exports : allow vertical bar separator
+            - Improved imports from Alexandria and DataCrow
+            - Option to import CSV with quoted fields
+            - Option to overwrite items when importing (from GCstar collection or
+              scanner) : can be used to eliminate duplicates
+            - Plugins produce normalized dates : the display format can be set
+              in the preferences and sort/statistics functions are more
+              consistent
 
-		* New collections:
-		        - Gadgets : for devices and pieces of equipment, with search
-		          on Amazon sites
+        * New collections:
+            - Gadgets : for devices and pieces of equipment, with search
+              on Amazon sites
 
         * New plugins
-    			- Bdphile (Comics)
-		    	- Numista (Coins) : thanks to Michel_P
-		    	- AnimatorEN (Films)
+            - Bdphile (Comics)
+            - Numista (Coins) : thanks to Michel_P
+            - AnimatorEN (Films)
 
-		* Plugins unavailable
-				- TheLegacy (VideoGames) : closed before enforcement of GDPR
-				- ComicBookDb (Comics) : unavailable from Europe, may require a proxy
+        * Plugins evolutiqons
+            - Douban (films) : moved to API v2
+            - DVDPost (films) : reactivated
+            - IMDB : site changes
+            - BoardGameGeek : fix images
+            - BDphile : search by title or writer
+            - MobyGames : site changers
+            - Amazon : various improvements
+            
+        * Plugins unavailable
+            - TheLegacy (VideoGames) : closed before enforcement of GDPR
+            - ComicBookDb (Comics) : unavailable from Europe, may require a 
+              proxy or VPN
 
         * New features for developers
-				- Small changes in builders (Windows)
-				- Use of GitLab CI/CD to generate some packages
-				- Tools to identify missing translations
-						- tools/checkTranslations.sh
-						- tools/translations_to_check.sh
-        * Packaging
-        
-                - Dependency on JSON library for GBooks, Douban and MusicBrainz plugin
+            - Small changes in builders (Windows)
+            - Use of GitLab CI/CD to generate some packages
+            - Tools to identify missing translations
+                - tools/checkTranslations.sh
+                - tools/translations_to_check.sh
+
+        * Packaging       
+            - Dependency on JSON library for GBooks, Douban and MusicBrainz plugin
                 
         * Bugs fixed
-				- Workaround to avoid a bug in Perl/GTk for scanner support on
-				  Windows
-				- Change dependency for Liberation font (pb of licensing for Debian)
-				- Change source for plugin update : Gitlab instead of SVN
-				- Small bugs in models XML/GCM and XSD (revision 5)
-				- Update XSD link in GCM models
-				- Missing name for "file size unit" field (problem in import/export)
-				- Missing images in CSV imports
-				- Support of double or multiple lists in CSV imports (actors for example)
-				- Default min and max values for numbers
+            - Workaround to avoid a bug in Perl/GTk for scanner support on
+              Windows
+            - Change dependency for Liberation font (pb of licensing for Debian)
+            - Change source for updates : Gitlab instead of SVN
+            - Small bugs fixes in models XML/GCM and XSD (revision 5)
+            - Update XSD link in GCM models
+            - Missing name for "file size unit" field (problem in import/export)
+            - Missing images in CSV imports
+            - Support of double or multiple lists in CSV imports (actors for example)
+            - Default min and max values for numbers
+            - Bug in image list : sorting, columns, selections
+            - Problem in titles with articles for some languages
+            - Fix duration for extracted music
+            
 
-		- Plugins fixed
-				- Douban (films) : moved to API v2
-				- DVDPost (films) : reactivated
+
 
 --------------------------------------------------------------------------------
 
@@ -64,74 +78,73 @@
         * Version without packaging for specific operating systems
 
         * New features for users
-                - Support for series in addition to collection for books
-                - Support of original title for books
-                - Identification of broken plugins (ZZZ...)
-                - Max number in comics series increased to 9999999
-                - Installation procedures on Gitlab to complement GCstar site
-                - Additionnal artist roles for comics (inker, letterer...)
-                - Possible use of Amazon for book scanning
-                - Support for TS video files (DVB recordings)
-                - Memory of previous proxy setting
-                - Improved default location for choosing files
-                - New plugins
-                        BDphile (books)
-                        GBooks
+            - Support for series in addition to collection for books
+            - Support of original title for books
+            - Identification of broken plugins (ZZZ...)
+            - Max number in comics series increased to 9999999
+            - Installation procedures on Gitlab to complement GCstar site
+            - Additionnal artist roles for comics (inker, letterer...)
+            - Possible use of Amazon for book scanning
+            - Support for TS video files (DVB recordings)
+            - Memory of previous proxy setting
+            - Improved default location for choosing files
+            - New plugins
+                    BDphile (books)
+                    GBooks
 
         * New features for developers
-                - Migration from SVN to Git
-                - Support for multipass plugins both for building the search list
-                  and for scrapping pages on items
-                - Better support for HTTPS and proxies
-                - Cache behaviour for plugin debugging (GCS_PLUGIN_DEBUG=3)
-                - Cache of images when debugging
-                - Script for partially testing plugins in command line mode
-                - Script to simulate a scanner
-                - Function to help normalize dates (in GCUtils)
+            - Migration from SVN to Git
+            - Support for multipass plugins both for building the search list
+              and for scrapping pages on items
+            - Better support for HTTPS and proxies
+            - Cache behaviour for plugin debugging (GCS_PLUGIN_DEBUG=3)
+            - Cache of images when debugging
+            - Script for partially testing plugins in command line mode
+            - Script to simulate a scanner
+            - Function to help normalize dates (in GCUtils)
 
         * User interfaces changes
-                - Small changes in some panel layouts
+            - Small changes in some panel layouts
 
         * Bugs fixed
-                - Range for advanced search
-                - Exportation of miniatures (jpeg, png)
-                - Actors support and imags support in Tellico export
-                - File extension for exporting
-                - Better support of default values for fields in GCS files
-                - Scanning (Windows)
-                - Accentuated filenames (Windows)
-                - Some bugs fixed in website plugins:
-                        Allmovie
-                        Allocine
-                        Amazon Books, Films, Games
-                        Bedetheque
-                        BibliotekaNarodowa
-                        BoardGameGeek
-                        Bokkilden
-                        Brickset
-                        Chapitre
-                        DVDFr
-                        FilmAffinity
-                        FilmWeb
-                        Fnac
-                        GameSpot
-                        Imdb
-                        InternetBookShop (IBS)
-                        JeuxVideoCom
-                        LeLivre
-                        MovieCovers
-                        MovieMeter
-                        MusicBrainz
-                        NooSFere
-                        OFDb
-                        ReservoirJeux
-                        TricTrac (to check????)
-
-                - Deprecation of plugins
-                        Alapage
-                        InternetBokHandeln
-                        LiberOnWeb
-                        Mareno
+            - Range for advanced search
+            - Exportation of miniatures (jpeg, png)
+            - Actors support and imags support in Tellico export
+            - File extension for exporting
+            - Better support of default values for fields in GCS files
+            - Scanning (Windows)
+            - Accentuated filenames (Windows)
+            - Some bugs fixed in website plugins:
+                Allmovie
+                Allocine
+                Amazon Books, Films, Games
+                Bedetheque
+                BibliotekaNarodowa
+                BoardGameGeek
+                Bokkilden
+                Brickset
+                Chapitre
+                DVDFr
+                FilmAffinity
+                FilmWeb
+                Fnac
+                GameSpot
+                Imdb
+                InternetBookShop (IBS)
+                JeuxVideoCom
+                LeLivre
+                MovieCovers
+                MovieMeter
+                MusicBrainz
+                NooSFere
+                OFDb
+                ReservoirJeux
+                TricTrac (to check????)
+            - Deprecation of plugins
+                Alapage
+                InternetBokHandeln
+                LiberOnWeb
+                Mareno
 
 -------------------------------------------------------------------
 
