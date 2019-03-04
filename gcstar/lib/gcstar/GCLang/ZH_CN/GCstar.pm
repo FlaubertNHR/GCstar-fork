@@ -433,6 +433,7 @@ Logo和网络设计： le Spektre',
         'ImportCurrentList' => '添加到当前的收藏',
         'ImportDropError' => '至少有一个文件打开错误，将加载之前的列表。',
         'ImportGenerateId' => '对每个项目产生ID',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => '请选择要使用的文件',
         'FileChooserDirectory' => '目录',

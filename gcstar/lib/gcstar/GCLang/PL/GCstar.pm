@@ -454,6 +454,7 @@ Logo i webmaster: le Spektre',
         'ImportCurrentList' => 'Dodaj do aktualnego Zbioru',
         'ImportDropError' => 'Jeden lub więcej z ładowanych plików spowodował błąd. Poprzednia lista zostanie przywrócona.',
         'ImportGenerateId' => 'Utwórz identyfikator dla każdej z pozycji',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Wybierz plik, który chcesz użyć',
         'FileChooserDirectory' => 'Katalog',

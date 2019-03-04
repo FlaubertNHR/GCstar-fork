@@ -450,6 +450,7 @@ Logotyper och webbdesign skapad av le Spektre',
         'ImportCurrentList' => 'Lägg till aktuell samling',
         'ImportDropError' => 'Det uppstod ett fel med att öppna åtminstone en fil. Föregående lista kommer laddas om.',
         'ImportGenerateId' => 'Generera identifierare för varje artikel',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Var god välj en fil att använda',
         'FileChooserDirectory' => 'Mapp',

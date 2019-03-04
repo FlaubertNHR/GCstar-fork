@@ -455,6 +455,7 @@ Logo i disseny web per le Spektre',
         'ImportCurrentList' => 'Afegeix al llistat actual',
         'ImportDropError' => 'Hi ha hagut un error obrint al menys un fitxer. Es recarregarà el llistat anterior.',
         'ImportGenerateId' => 'Genera un identificador per a cada element',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Tria el fitxer a utilitzar', 	
         'FileChooserDirectory' => 'Directori',

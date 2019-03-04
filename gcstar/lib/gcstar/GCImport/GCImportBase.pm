@@ -163,11 +163,17 @@ use GCExportImport;
             my $itemExists = 0;
             if ($options->{overwriteItems})
             {
-                # overwrite the first items with the same title
-                my $nbItems = scalar @{$options->{parent}->{items}->{itemArray}};
-                my $titleName = $self->{model}->{commonFields}->{title};
+                # overwrite the first item with the same title or EAN/ISBN
+                my $allItems = $options->{parent}->{items}->{itemArray};
+                my $nbItems = scalar @{$allItems};
+                my $overwriteName = $self->{model}->{commonFields}->{title};
+                if ($self->{moduleName} =~ m/Scanner/)
+                {
+                    $overwriteName = 'ean';
+                    $overwriteName = 'isbn' if ($realModel eq 'GCbooks' || $realModel eq 'GCcomics'); 
+                }
                 for (my $i=0; $i < $nbItems && ! $itemExists; $i++) {
-                    if ($info->{$titleName} eq $options->{parent}->{items}->{itemArray}[$i]->{$titleName})
+                    if ($info->{$overwriteName} eq @{$allItems}[$i]->{$overwriteName})
                     {
                         $itemExists = 1;
                         $options->{parent}->{items}->writeItem($i,$info);

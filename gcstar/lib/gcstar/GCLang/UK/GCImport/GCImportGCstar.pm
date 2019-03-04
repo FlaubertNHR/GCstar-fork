@@ -31,7 +31,6 @@
 
     our %lang = (
         'CopyPictures' => 'Копіювати зображення',
-        'OverwriteItems' => 'Overwrite items with similar names',
      );
 }
 

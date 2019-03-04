@@ -460,6 +460,7 @@ Logo e webdesign di le Spektre',
         'ImportCurrentList' => 'Aggiungere alla collezione corrente',
         'ImportDropError' => 'Si e\' verificato un errore durante l\'apertura di almeno un file. Viene ricaricata la precedente collezione!',
         'ImportGenerateId' => 'Generare identificatore per ogni articolo',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Selezionare l\'elenco',
         'FileChooserDirectory' => 'Directory',

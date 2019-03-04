@@ -454,6 +454,7 @@ Logo şi design web de către le Spektre',
         'ImportCurrentList' => 'Adaugă la colecţia curentă',
         'ImportDropError' => 'A intervenit o eroare la deschiderea a cel puţin unui fişier. Listă precedentă va fi reîncărcată.',
         'ImportGenerateId' => 'Generează identificator pentru fiecare element',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Vă rugăm selectaţi fişierul pentru folosire',
         'FileChooserDirectory' => 'Directory',

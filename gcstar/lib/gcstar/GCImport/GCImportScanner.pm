@@ -329,11 +329,15 @@ use GCImport::GCImportBase;
         my $self = shift;
         
         my $pluginsList = '';
+        my $nameEAN;
         foreach (@{$self->{model}->getPluginsNames})
         {
             my $plugin = $GCPlugins::pluginsMap{$self->{model}->getName}->{$_};
-            $pluginsList .= $plugin->getName . ','
-                if $plugin->getEanField;
+            if ($plugin->getEanField)
+            {
+                $pluginsList .= $plugin->getName . ',';
+                $nameEAN = $plugin->getEanField;
+            }
         }
         
         
@@ -347,7 +351,7 @@ use GCImport::GCImportBase;
                 changedCallback => sub {shift; $self->checkPortField(@_)},
             },
                       
-    	    {
+            {
                 name => 'port',
                 type => 'number',
                 label => 'Port',
@@ -369,6 +373,13 @@ use GCImport::GCImportBase;
                 label => 'UseFirst',
                 default => '1'
             },
+
+            {
+                name => 'overwriteItems',
+                type => 'yesno',
+                label => $self->{model}->{parent}->{lang}->{ImportOverwriteItems}." (".$nameEAN.")",
+                default => '0'
+            }
         ];
     }
       

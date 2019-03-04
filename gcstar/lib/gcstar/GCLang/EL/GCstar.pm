@@ -455,6 +455,7 @@ Logo and webdesign by le Spektre',
         'ImportCurrentList' => 'Προσθήκη σε αυτή τη συλλογή',
         'ImportDropError' => 'Σφάλμα κατά το άνοιγμα τουλάχιστον ενός αρχείου. Θα γίνει επαναφόρτωση της προηγούμενης λίστας.',
         'ImportGenerateId' => 'Δημιουργία αναγνωριστικού για κάθε στοιχείο',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Επιλέξτε αρχείο προς χρήση',
         'FileChooserDirectory' => 'Κατάλογος',

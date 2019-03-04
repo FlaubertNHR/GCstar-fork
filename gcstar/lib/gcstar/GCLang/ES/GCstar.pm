@@ -455,6 +455,7 @@ Logo y diseño web por le Spektre',
         'ImportCurrentList' => 'Añadir al listado actual',
         'ImportDropError' => 'Hubo un error abriendo al menos un fichero. Se recargará el listado anterior.',
         'ImportGenerateId' => 'Generate identifier for each item',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => '¿En qué fichero guardar?', 	
         'FileChooserDirectory' => 'Directorio',

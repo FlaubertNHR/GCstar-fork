@@ -456,6 +456,7 @@ Adolfo González: Програмист
         'ImportCurrentList' => 'Добавяне към текущата колекция',
         'ImportDropError' => 'There was an error opening at least one file. Previous list will be reloaded.',
         'ImportGenerateId' => 'Generate identifier for each item',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Моля изберете друг файл',
         'FileChooserDirectory' => 'Directory',

@@ -454,6 +454,7 @@ Adolfo González : програміст
         'ImportCurrentList' => 'Додати до поточної колекції',
         'ImportDropError' => 'Виникла помилка при відкритті щонайменше одного файлу. Попередній список буде перевантажений.',
         'ImportGenerateId' => 'Створити ідентифікатор для кожного запису',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Будь ласка, оберіть файл для використання',
         'FileChooserDirectory' => 'Directory',

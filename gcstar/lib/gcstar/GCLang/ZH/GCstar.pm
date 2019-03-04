@@ -434,6 +434,7 @@ Logo和網路設計： le Spektre',
         'ImportCurrentList' => '加入當前的收藏集',
         'ImportDropError' => 'There was an error opening at least one file. Previous list will be reloaded.',
         'ImportGenerateId' => '對每個項目產生ID',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => '請選擇要使用的檔案',
         'FileChooserDirectory' => '資料夾',

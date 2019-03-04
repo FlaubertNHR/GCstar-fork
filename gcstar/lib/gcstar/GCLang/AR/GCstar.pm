@@ -472,6 +472,7 @@ mbnoimi@gmail.com',
         'ImportCurrentList' => 'إضافة للمجموعة الحالية',
         'ImportDropError' => 'حدث خطأ أثناء فتح الملف. القائمة السابقة سيعاد تحميلها من جديد',
 		'ImportGenerateId' => 'إنشاء رقم معرّف من أجل كل عنصر',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'قم بتحديد ملف ليتم إستعاله',
         'FileChooserDirectory' => 'مجلد',

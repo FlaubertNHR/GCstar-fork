@@ -31,7 +31,6 @@
 
     our %lang = (
         'CopyPictures' => 'Képek másolása',
-        'OverwriteItems' => 'Overwrite items with similar items',
      );
 }
 

@@ -451,6 +451,7 @@ Logo i web dizajn le Spektre',
         'ImportCurrentList' => 'Dodaj u trenutnu kolekciju',
         'ImportDropError' => 'Došlo je do greške pri otvaranju najmanje jednog fajla. Učitaće se prethodna lista.',
         'ImportGenerateId' => 'Generate identifier for each item',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Odaberi fajl koji ?eš da koristiš',
         'FileChooserDirectory' => 'Directory',

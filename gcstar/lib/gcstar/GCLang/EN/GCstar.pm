@@ -492,6 +492,7 @@ Logo and webdesign by le Spektre',
         'ImportCurrentList' => 'Add to current collection',
         'ImportDropError' => 'There was an error opening at least one file. Previous list will be reloaded.',
         'ImportGenerateId' => 'Generate identifier for each item',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
 #File chooser
         'FileChooserOpenFile' => 'Please select file to use',

@@ -31,7 +31,6 @@
 
     our %lang = (
         'CopyPictures' => 'Salin gambar',
-        'OverwriteItems' => 'Overwrite items with similar names',
      );
 }
 

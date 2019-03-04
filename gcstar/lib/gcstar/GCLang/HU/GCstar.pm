@@ -454,6 +454,7 @@ Logó és webdizájn: le Spektre',
         'ImportCurrentList' => 'Hozzáadás a jelenlegi gyűjteményhez',
         'ImportDropError' => 'A fájl betöltésekor hiba történt. Az előző lista vissza lesz töltve.',
         'ImportGenerateId' => 'Azonosító létrehozása minden elemhez',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Válaszd ki a használandó fájlt!',
         'FileChooserDirectory' => 'Könyvtár',

@@ -454,6 +454,7 @@ Logo e webdesign por le Spektre',
         'ImportCurrentList' => 'Adicionar para coleção atual',
         'ImportDropError' => 'Ocorreu um erro ao abrir em pelo menos um arquivo. A lista anterior será recarregada.',
         'ImportGenerateId' => 'Gerar identificador para cada item',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Por favor, selecione um arquivo', 	
         'FileChooserDirectory' => 'Directory',

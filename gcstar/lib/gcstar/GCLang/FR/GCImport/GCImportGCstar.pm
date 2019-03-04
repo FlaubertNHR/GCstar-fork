@@ -30,9 +30,7 @@
     our @EXPORT = qw(%lang);
 
     our %lang = (
-        'CopyPictures' => 'Copier les images',
-        'OverwriteItems' => 'Ecraser les éléments avec le même nom',
-        
+        'CopyPictures' => 'Copier les images',        
      );
 }
 

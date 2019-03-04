@@ -458,6 +458,7 @@ Logo ve webtasarımı: le Spektre',
         'ImportCurrentList' => 'Açık olan veritabanına aktar',
         'ImportDropError' => 'Dosyanın açılmasında sorun çıktı. Bir önceki veritabanı yüklenecek.',
         'ImportGenerateId' => 'Generate identifier for each item',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Lütfen bir dosya seçiniz',
         'FileChooserDirectory' => 'Directory',

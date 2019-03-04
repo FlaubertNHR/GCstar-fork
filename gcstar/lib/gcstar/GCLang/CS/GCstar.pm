@@ -454,6 +454,7 @@ Logo a webdesign od le Spektre',
         'ImportCurrentList' => 'Přidat do stávající kolekce',
         'ImportDropError' => 'Při otevírání souboru se vyskytl problém. Znovu se načte předchozí seznam.',
         'ImportGenerateId' => 'Vytvořit identifikátor pro každou položku',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Prosím vyberte soubor',
         'FileChooserDirectory' => 'Directory',

@@ -69,7 +69,7 @@ use GCImport::GCImportBase;
         {
             name => 'overwriteItems',
             type => 'yesno',
-            label => 'OverwriteItems',#.$self->{model}->{fieldsInfo}->{title}->{displayed}, #$self->{model}->{commonFields}->{title},
+            label => $self->{model}->{parent}->{lang}->{ImportOverwriteItems}." (".$self->{model}->{fieldsInfo}->{$self->{model}->{commonFields}->{title}}->{displayed}.")",
             default => '0'
         }];
     }

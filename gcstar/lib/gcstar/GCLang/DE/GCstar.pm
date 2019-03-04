@@ -454,6 +454,7 @@ Logo und Webdesign von le Spektre',
         'ImportCurrentList' => 'Zur aktuellen Sammlung hinzufügen',
         'ImportDropError' => 'Es gab mindestens einen Fehler beim Öffnen der Dateien. Vorherige Liste wird wiederhergestellt.',
         'ImportGenerateId' => 'ID für jedes Element erzeugen',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Bitte wählen Sie die zu verwendende Datei',
         'FileChooserDirectory' => 'Verzeichnis',

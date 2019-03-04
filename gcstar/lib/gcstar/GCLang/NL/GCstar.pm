@@ -451,6 +451,7 @@ Logo en webdesign door le Spektre',
         'ImportCurrentList' => 'Voeg aan huidige collectie toe',
         'ImportDropError' => 'Er was een fout tijdens het openen van minstens één bestand. De vorige lijst wordt herladen.',
         'ImportGenerateId' => 'Genereer identificatie voor ieder item',
+        'ImportOverwriteItems' => 'Overwrite similar items',
 
         'FileChooserOpenFile' => 'Kies een bestand om te gebruiken',
         'FileChooserDirectory' => 'Map',
