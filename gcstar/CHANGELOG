@@ -27,6 +27,7 @@
             - Bdphile (Comics)
             - Numista (Coins) : thanks to Michel_P
             - AnimatorEN (Films)
+            - UPCitemDB (Gagdets) : test API, limit on calls per day
 
         * Plugins evolutiqons
             - Douban (films) : moved to API v2
@@ -44,6 +45,8 @@
 
         * New features for developers
             - Small changes in builders (Windows)
+            - Use of URL local:// for plugin with a common pass for list and 
+              items (Gadgets UPCitemDB) 
             - Use of GitLab CI/CD to generate some packages
             - Tools to identify missing translations
                 - tools/checkTranslations.sh

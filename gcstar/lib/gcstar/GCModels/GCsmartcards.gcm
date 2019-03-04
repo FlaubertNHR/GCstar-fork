@@ -72,7 +72,7 @@ name="GCsmartcards">
                 <field value="type1" flat="true" group="Main" history="true" init="" label="Type1" type="history text" />
                 <field value="type2" flat="true" group="Main" history="true" init="" label="Type2" type="history text" />
                 <field value="dimension" flat="true" group="Main" history="true" init="" label="Dimension" type="history text" />
-                <field value="location" flat="true" group="Main" history="true" init="" label="Location" type="history text" />
+                <field value="location" flat="true" group="Main" history="true" init="" label="PanelLocation" type="history text" />
                 <field value="pressed" flat="true" group="Main" history="true" init="" label="Pressed" type="history text" />
                 <field value="title1" flat="true" group="Main" history="true" init="" label="Title1" type="short text" />
                 <field value="edition" flat="true" group="Main" history="true" init="" label="Edition" type="history text" />

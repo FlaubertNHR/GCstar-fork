@@ -73,7 +73,7 @@ name="GCbooks">
 		<field value="publisher" group="Main" init="" label="Publisher" type="history text" imported="true" />
 		<field value="publication" group="Main" init="" label="Publication" type="date" imported="true" />
 		<field value="language" group="Details" init="" label="Language" type="history text" imported="true" />
-                <field value="original" group="Main" init="" label="Original" type="short text" imported="true" />
+		<field value="original" group="Main" init="" label="Original" type="short text" imported="true" />
 		<field value="edition" group="Main" init="" label="Edition" type="history text" imported="true" />
 		<field value="rank" group="Main" init="1" label="Rank" type="number" min="0" max="999999" imported="true" />
 		<field value="serie" group="Main" init="" label="Serie" type="history text" imported="true" />

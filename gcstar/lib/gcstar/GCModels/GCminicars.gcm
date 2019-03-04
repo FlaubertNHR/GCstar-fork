@@ -103,7 +103,7 @@ name="GCminicars">
 		<field value="carnumber" group="Details" init="" label="Carnumber" type="number" />
 		<field value="courseyear" group="Details" init="" label="Courseyear" type="date" />
 		<field value="courselocation" group="Details" history="true" init="" label="Courselocation" type="history text" />
-		<field value="location" group="Details" init="" label="Location" type="short text" />
+		<field value="location" group="Details" init="" label="PanelLocation" type="short text" />
 		<field value="box1" flat="true" group="Details" history="true" init="" label="Box1" type="history text" />
 		<field value="box2" flat="true" group="Details" history="true" init="" label="Box2" type="history text" />
 		<field value="condition" flat="true" group="Details" history="true" init="" label="Condition" type="history text" />
