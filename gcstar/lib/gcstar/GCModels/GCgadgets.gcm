@@ -9,11 +9,11 @@ name="GCgadgets">
             <image>no.png</image>
         </defaults>
         <fields>
-            <cover>image</cover>
             <id>id</id>
             <title>title</title>
-            <play></play>
+            <cover>cover</cover>
             <url>web</url>
+            <play></play>
             <search>
                 <field>ean</field>
                 <field>title</field>
@@ -21,19 +21,8 @@ name="GCgadgets">
         </fields>
         <results>
             <field>title</field>
-            <field>serie</field>
+            <field>brand</field>
         </results>
-        <values id="filesizeunits">
-              <value displayed="octets">0</value>
-              <value displayed="Ko">1</value>
-              <value displayed="Mo">2</value>
-              <value displayed="Go">3</value>
-              <value displayed="To">4</value>
-              <value displayed="Po">5</value>
-              <value displayed="Eo">6</value>
-              <value displayed="Zo">7</value>
-              <value displayed="Yo">8</value>
-        </values>
       </options>
       <fields lending="true" tags="true">
         <field value="title"
@@ -48,13 +37,6 @@ name="GCgadgets">
             group="Main"
             init=""
             label="EAN"
-            type="short text"
-            imported="true" />
-        <field value="UPC"
-            displayed="UPC"
-            group="Main"
-            init=""
-            label="UPC"
             type="short text"
             imported="true" />
         <field value="characteristics"
@@ -172,8 +154,8 @@ name="GCgadgets">
       <panels>
       <panel editable="true" label="PanelForm" name="form">
           <item type="line">
-            <item for="id" type="value" />
-            <item expand="true" for="title" type="value" />
+            <item for="ean" type="value" width="13" nomargin="true"/>
+            <item for="title" type="value" expand="true" />
             <item type="special" for="searchButton" nomargin="true" />
           </item>
           <item expand="true" type="notebook">
@@ -185,10 +167,6 @@ name="GCgadgets">
                         <item row="0" col="1" colspan="1" expand="default" for="brand" type="value" />
                         <item row="0" col="2" for="origin" type="label" />
                         <item row="0" col="3" colspan="1" expand="default" for="origin" type="value" />
-                        <item row="1" col="0" for="ean" type="label" />
-                        <item row="1" col="1" colspan="1" expand="true" for="ean" type="value" />
-                        <item row="1" col="2" for="UPC" type="label" />
-                        <item row="1" col="3" colspan="1" expand="true" for="UPC" type="value" />
                         <item row="2" col="0" for="quantity" type="label" />
                         <item row="2" col="1" colspan="1" expand="true" for="quantity" type="value" />
                         <item row="2" col="2" for="location" type="label" />
@@ -249,10 +227,8 @@ name="GCgadgets">
             </item>
             <item expand="true" type="box">
                   <item cols="2" expand="true" type="table">
-                    <item col="0" for="ean" row="0" type="label" />
-                    <item col="1" colspan="1" expand="true" flat="false" for="ean" row="0" type="value" />
-                <item col="0" for="UPC" row="1" type="label" />
-                    <item col="1" colspan="1" expand="true" flat="false" for="UPC" row="1" type="value" />
+                    <item col="0" for="ean" row="2" type="label" />
+                    <item col="1" colspan="1" expand="true" flat="false" for="ean" row="2" type="value" />
                     <item col="0" for="quantity" row="2" type="label" />
                     <item col="1" colspan="1" expand="true" flat="false" for="quantity" row="2" type="value" />
                     <item col="0" for="purchasedate" row="3" type="label" />
