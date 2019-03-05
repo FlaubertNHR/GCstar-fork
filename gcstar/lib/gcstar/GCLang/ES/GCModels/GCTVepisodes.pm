@@ -56,6 +56,8 @@
         NewItem => 'Episodio nuevo',
         NewSeries => 'Nueva serie',
         Episode => 'Episodio',
+
+        Writer => 'Writer',
     );
     # Both of them are required as importTranslation doesn't recurse
     importTranslation('films');

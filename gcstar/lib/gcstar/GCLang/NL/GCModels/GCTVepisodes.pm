@@ -37,6 +37,8 @@
         NewItem => 'Nieuwe aflevering',
         NewSeries => 'Nieuwe serie',
         Episode => 'Aflevering',
+
+        Writer => 'Writer',
     );
     # Beiden zijn nodig als importTranslation niet voorvalt
     importTranslation('films');

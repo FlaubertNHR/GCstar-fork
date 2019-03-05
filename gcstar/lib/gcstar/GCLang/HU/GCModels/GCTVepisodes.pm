@@ -37,6 +37,8 @@
         NewItem => 'Új epizód',
         NewSeries => 'Új sorozatok',
         Episode => 'Epizód',
+
+        Writer => 'Writer',
     );
     # Both of them are required as importTranslation doesn't recurse
     importTranslation('films');

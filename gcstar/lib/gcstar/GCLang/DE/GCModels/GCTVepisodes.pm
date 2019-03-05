@@ -40,6 +40,7 @@
         NewItem => 'Neue Folge',
         NewSeries => 'Neue Serie',
         Episode => 'Folge',
+        
         Writer => 'Drehbuch',
     );
     # Both of them are required as importTranslation doesn't recurse

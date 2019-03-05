@@ -37,6 +37,9 @@
         NewItem => '新章节',
         NewSeries => '新系列',
         Episode => '集',
+
+        General => 'General',
+        Writer => 'Writer',
     );
     # Both of them are required as importTranslation doesn't recurse
     importTranslation('films');
