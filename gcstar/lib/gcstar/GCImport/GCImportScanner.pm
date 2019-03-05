@@ -35,8 +35,8 @@ use GCImport::GCImportBase;
     use base 'GCModalDialog';
     use XML::Simple;
     use IO::Socket::INET;
- 
-    my $scanned :shared;   
+
+    my $scanned :shared;
 
     sub new
     {
@@ -81,7 +81,7 @@ use GCImport::GCImportBase;
         }
         else
         {
-            $self->{ean}->signal_connect('activate' => sub {$self->response('ok')} );        
+            $self->{ean}->signal_connect('activate' => sub {$self->response('ok')} );
         }
         $table->attach($eanLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
         $table->attach($self->{ean}, 1, 2, 2, 3, ['fill', 'expand'], 'fill', 0, 0);
@@ -108,7 +108,7 @@ use GCImport::GCImportBase;
         else
         {
             my $previous = $self->{previousCode};
-            ($label = $self->{lang}->{NothingFound}) =~ s|%s|<b>$previous</b>|;            
+            ($label = $self->{lang}->{NothingFound}) =~ s|%s|<b>$previous</b>|;
         }
         $self->{previousLabel}->set_markup($label);
         $self->{promptLabel}->set_label($self->{lang}->{ScanOtherPrompt});
@@ -142,7 +142,7 @@ use GCImport::GCImportBase;
         $self->{previousCode} = $code;
         print "\nDBG readSocket code ".$code;
         $scanned = $code if ($^O =~ /win32/i && $scanned ne '_STOP_');
-        $self->response('ok') if ($^O !~ /win32/i);        
+        $self->response('ok') if ($^O !~ /win32/i);
     }
     
     sub waitForCode
@@ -162,11 +162,11 @@ use GCImport::GCImportBase;
         else
         {
             #$self->{thr}->detach;
-            $SIG{'KILL'} = sub { 
+            $SIG{'KILL'} = sub {
                 print "\nDBG waitForCode killed ".$self->{socket};
                 $self->{socket}->close if $self->{socket};
                 print "\nDBG waitForCode socket closed ".$self->{socket};
-                threads->exit(); 
+                threads->exit();
                 print "\nDBG waitForCode socket end ";
             };
             print "\nDBG waitForCode socket ".$self->{socket};
@@ -179,7 +179,6 @@ use GCImport::GCImportBase;
                 $self->readSocket;
                 #$loop = 0 if ($scanned eq '');
                 print "\nDBG waitForCode loop ".$loop." ".$scanned;
-                
             }
         }
     }
@@ -283,7 +282,7 @@ use GCImport::GCImportBase;
 
     use base qw(GCImport::GCImportBaseClass);
 
-    use IO::Socket; 
+    use IO::Socket;
     use GCPlugins;
 
     sub new
@@ -340,7 +339,6 @@ use GCImport::GCImportBase;
             }
         }
         
-        
         return [
             {
                 name => 'type',
@@ -350,7 +348,6 @@ use GCImport::GCImportBase;
                 default => 'Local',
                 changedCallback => sub {shift; $self->checkPortField(@_)},
             },
-                      
             {
                 name => 'port',
                 type => 'number',
@@ -358,31 +355,42 @@ use GCImport::GCImportBase;
                 default => 50007,
                 min => 1024,
                 max => 65536,
-            },   
-
+            },
             {
                 name => 'plugin',
                 type => 'options',
                 label => 'Plugin',
                 valuesList => $pluginsList
             },
-
             {
                 name => 'first',
                 type => 'yesno',
                 label => 'UseFirst',
                 default => '1'
             },
-
             {
                 name => 'overwriteItems',
                 type => 'yesno',
                 label => $self->{model}->{parent}->{lang}->{ImportOverwriteItems}." (".$nameEAN.")",
                 default => '0'
-            }
-        ];
+            },
+            {
+                name => 'location',
+                type => 'short text',
+                label => 'PanelLocation',
+                tooltip => 'LocationTooltip',
+                default => '',
+            },
+            {
+                name => 'tags',
+                type => 'short text',
+                label => 'PanelTags',
+                tooltip => 'TagsTooltip',
+                default => '',
+            },
+         ];
     }
-      
+
     sub getModelName
     {
         my $self = shift;
@@ -392,7 +400,7 @@ use GCImport::GCImportBase;
     sub getBarCode
     {
         my ($self, $previous) = @_;
-        #my $dialog = new 
+        #my $dialog = new
         $self->{dialog}->setPrevious($previous);
         return $self->{dialog}->show;
     }
@@ -430,7 +438,7 @@ use GCImport::GCImportBase;
                 Proto => 'tcp',
                 Listen => 1,
                 Reuse => 1
-            ); 
+            );
         }
         
         $self->{dialog} = new GCScannerDialog($self->{options}->{parent},
@@ -503,12 +511,11 @@ use GCImport::GCImportBase;
             }
             $previous = $info->{$titleField};
             push @result, $info;
-            $self->{options}->{parent}->restoreCursor;            
+            $self->{options}->{parent}->restoreCursor;
         }
         $socket->close if $socket;
         return \@result;
     }
-    
     
     sub getEndInfo
     {
@@ -517,6 +524,5 @@ use GCImport::GCImportBase;
         return $message;
     }
 }
-
 
 1;

@@ -160,6 +160,21 @@ use GCExportImport;
         my $generateId = $self->generateId;
         foreach my $info(@tmpArray)
         {
+            # option to set location (scanner)
+            if ($options->{location})
+            {
+                $info->{location} = $options->{location};
+                $info->{place} = $options->{location} if ($realModel eq 'GCfilms');
+            }
+            # option to set tags (scanner)
+            if ($options->{tags})
+            {
+                undef $info->{tags};
+                foreach my $tags (split /;/, $options->{tags})
+                {
+                    push @{$info->{tags}}, [$tags];
+                }
+            }
             my $itemExists = 0;
             if ($options->{overwriteItems})
             {

@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------
 1.8.0 (Candidate)
 
-    * Release with packages, merged with master branch
+    * Release with packages, to merge with master branch
 
         * New features for users
             - Option to create a backup of a collection when saving
@@ -15,6 +15,7 @@
             - Option to import CSV with quoted fields
             - Option to overwrite items when importing (from GCstar collection or
               scanner) : can be used to eliminate duplicates
+            - Option to set location and tags when importing using the scanner
             - Plugins produce normalized dates : the display format can be set
               in the preferences and sort/statistics functions are more
               consistent
@@ -81,7 +82,7 @@
         * Version without packaging for specific operating systems
 
         * New features for users
-            - Support for series in addition to collection for books
+            - Support for series in book collections
             - Support of original title for books
             - Identification of broken plugins (ZZZ...)
             - Max number in comics series increased to 9999999
@@ -91,6 +92,8 @@
             - Support for TS video files (DVB recordings)
             - Memory of previous proxy setting
             - Improved default location for choosing files
+            - Replacing an empty string for field will set the field if empty
+              for all items of a collections (for example tags)
             - New plugins
                     BDphile (books)
                     GBooks

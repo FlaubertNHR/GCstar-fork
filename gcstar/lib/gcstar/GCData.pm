@@ -533,9 +533,21 @@ use strict;
     {
         my ($self, $idx, $info) = @_;
 
+        # for tags, merge lists without duplicates instead of overwriting
+        undef $info->{tags} if ($info->{tags} eq '');
+        foreach my $tag (@{$self->{itemArray}->[$idx]->{tags}})
+        {
+            my $tagExists = 0;
+            foreach my $infoTag (@{$info->{tags}})
+            {
+                $tagExists = 1 if ((@{$tag})[0] eq (@{$infoTag})[0]);
+            }
+            push @{$info->{tags}}, $tag if (! $tagExists);
+        }
         for my $field (@{$self->{model}->{fieldsNames}})
         {
             next if $field eq $self->{model}->{commonFields}->{id};
+            next if ($info->{$field} eq $self->{model}->{defaultValues}->{$field});
             if ($self->{model}->{fieldsInfo}->{$field}->{hasHistory})
             {
                 $self->{panel}->{$field}->addHistory($info->{$field});
