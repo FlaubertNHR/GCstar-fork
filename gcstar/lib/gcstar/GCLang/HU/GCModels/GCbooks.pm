@@ -46,6 +46,7 @@
         Language => 'Nyelv',
         Genre => 'Jellemzők',
         Serie => 'Sorozatok',
+        Volume => 'Kötet',
         Rank => 'Értékelés',
         Bookdescription => 'Leírás',
         Pages => 'Oldalak',

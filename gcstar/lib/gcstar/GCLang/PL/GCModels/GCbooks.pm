@@ -49,6 +49,7 @@
         Language => 'Język',
         Genre => 'Gatunek',
         Serie => 'Seria',
+        Volume => 'Volume',
         Rank => 'Ranga',
         Bookdescription => 'Opis',
         Pages => 'Stron',

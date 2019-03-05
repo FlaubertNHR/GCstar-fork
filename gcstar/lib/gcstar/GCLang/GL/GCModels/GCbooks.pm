@@ -46,6 +46,7 @@
         Language => 'Lingua',
         Genre => 'Xénero',
         Serie => 'Serie',
+        Volume => 'Volume',
         Rank => 'Puntuación',
         Bookdescription => 'Descripción',
         Pages => 'Páxinas',

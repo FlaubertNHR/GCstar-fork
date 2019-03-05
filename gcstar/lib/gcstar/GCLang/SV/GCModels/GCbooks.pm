@@ -44,6 +44,7 @@
         Language => 'Språk',
         Genre => 'Genre',
         Serie => 'Serie',
+        Volume => 'Volume',
         Rank => 'Grad',
         Bookdescription => 'Beskrivning',
         Pages => 'Antal sidor',

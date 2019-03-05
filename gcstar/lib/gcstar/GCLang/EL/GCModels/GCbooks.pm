@@ -45,6 +45,7 @@
         Publication => 'Ημερομηνία έκδοσης',
         Language => 'Γλώσσα',
         Genre => 'Κατηγορία',
+        Volume => 'Τόμος',
         Serie => 'Σειρά',
         Rank => 'Rank',
         Bookdescription => 'Περιγραφή',

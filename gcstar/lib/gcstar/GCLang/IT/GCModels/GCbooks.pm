@@ -53,6 +53,7 @@
         Language => 'Lingua',
         Genre => 'Genere',
         Serie => 'Serie',
+        Volume => 'Volume',
         Rank => 'Rank',
         Bookdescription => 'Descrizione',
         Pages => 'Pagine',

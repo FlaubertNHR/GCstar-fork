@@ -46,6 +46,7 @@
         Language => 'Taal',
         Genre => 'Genre',
         Serie => 'Serie',
+        Volume => 'Deel',
         Rank => 'Rank',
         Bookdescription => 'Beschrijving',
         Pages => 'Pagina\'s',

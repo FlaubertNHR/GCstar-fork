@@ -44,6 +44,7 @@
         Language => 'Язык',
         Genre => 'Жанр',
         Serie => 'Коллеция',
+        Volume => 'Volume',
         Rank => 'Ранг',
         Bookdescription => 'Описание',
         Pages => 'Страниц',

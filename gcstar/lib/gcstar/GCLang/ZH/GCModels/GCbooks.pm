@@ -46,6 +46,7 @@
         Language => '語言',
         Genre => '類型',
         Serie => '系列',
+        Volume => '卷號',
         Rank => '等級',
         Bookdescription => '書籍描述',
         Pages => '頁數',

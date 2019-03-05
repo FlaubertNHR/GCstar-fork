@@ -44,6 +44,7 @@
         Language => 'Limbă',
         Genre => 'Gen',
         Serie => 'Colecţie',
+        Volume => 'Volume',
         Rank => 'Poziţie',
         Bookdescription => 'Descriere',
         Pages => 'Pagini',

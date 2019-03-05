@@ -49,6 +49,7 @@
         Language => 'Jazyk',
         Genre => 'Žánr',
         Serie => 'Sbírka',
+        Volume => 'Volume',
         Rank => 'Pořadí',
         Bookdescription => 'Popis',
         Pages => 'Počet stran',

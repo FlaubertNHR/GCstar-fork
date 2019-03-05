@@ -44,6 +44,7 @@
         Language => 'اللغة',
         Genre => 'النوع',
         Serie => 'سلسلة',
+        Volume => 'Volume',
         Rank => 'الرتبة',
         Bookdescription => 'الوصف',
         Pages => 'صفحات',

@@ -44,6 +44,7 @@
         Language => 'Мова',
         Genre => 'Жанр',
         Serie => 'Серія',
+        Volume => 'Volume',
         Rank => 'Розряд',
         Bookdescription => 'Опис',
         Pages => 'Сторінок',

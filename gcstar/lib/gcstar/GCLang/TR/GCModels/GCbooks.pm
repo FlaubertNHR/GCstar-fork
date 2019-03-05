@@ -44,6 +44,7 @@
         Language => 'Language',
         Genre => 'Genre',
         Serie => 'Koleksiyon',
+        Volume => 'Volume',
         Rank => 'Sıralama',
         Bookdescription => 'Description',
         Pages => 'Pages',
