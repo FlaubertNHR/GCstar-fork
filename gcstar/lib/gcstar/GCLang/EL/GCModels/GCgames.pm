@@ -67,6 +67,7 @@
         Exclusive => 'Exclusive',
         Resolutions => 'Display resolutions',
         InstallationSize => 'Size',
+        SizeUnit => 'Size unit',
         Region => 'Περιοχή',
         SerialNumber => 'Σειριακός αριθμός',
 

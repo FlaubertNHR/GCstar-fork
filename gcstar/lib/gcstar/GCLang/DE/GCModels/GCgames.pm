@@ -67,6 +67,7 @@
         Exclusive => 'Exclusive',
         Resolutions => 'Bildschirmauflösungen',
         InstallationSize => 'Größe',
+        SizeUnit => 'Size unit',
         Region => 'Region',
         SerialNumber => 'Seriennummer',
 
