@@ -54,13 +54,20 @@
             Url => 'Web page',
 
         Details => 'Details',
-            Case => 'Case',
+            Box => 'Box',
+            Sealed => 'Sealed',
             Manual => 'Instructions manual',
-            Open => 'Open',
+            NbOwned => 'Number owned',
+            Instructions => 'Electronic instructions',
             Comments => 'Comments',
+            PaidPrice => 'Price paid',
+            EstimatedPrice => 'Current estimate',
 
         Pictures => 'Pictures',
             Images => 'Images',
+
+        Minifigures => 'Minifigures',
+            MinifiguresPics => 'Pictures of minifigures',
       );
 }
 
