@@ -4,7 +4,7 @@
     use utf8;
 ###################################################
 #
-#  Copyright 2005-2010 Christian Jodar
+#  Copyright 2005-2010 Christian Jodar, Mesbedes
 #
 #  This file is part of GCstar.
 #
@@ -38,11 +38,14 @@
         Name => 'الإسم',
         Country => 'البلد',
         Year => 'العام',
+        Calendar => 'Calendar',
         Currency => 'العملة',
         Value => 'القيمة',
         Picture => 'الصورة الرئيسية',
         Diameter => 'القطر',
         Metal => 'معدني',
+        Weight => 'Weight (g)',
+        Depth => 'Depth (mm)',
         Edge => 'الحافة',
         Edge1 => 'الحافة 1',
         Edge2 => 'الحافة 2',
@@ -50,6 +53,8 @@
         Edge4 => 'الحافة 4',
         Head => 'الترويسة',
         Tail => 'التذييل',
+        Front => 'Front',
+        Back => 'Back',
         Comments => 'تعليقات',
         History => 'التاريخ',
         Website => 'موقع الإنترنت',
@@ -59,6 +64,10 @@
         Coin => 'العملة',
         Banknote => 'ملاحظة المصرف',
 
+        "Anniversary coin" => 'Anniversary coin',
+        "Non circulating coin" => 'Non circulating coin',
+        Token => 'Token',
+        
         Main => 'عام',
         Description => 'الوصف',
         Other => 'معلومات أخرى',
@@ -96,6 +105,33 @@
         Grade69 => 'MS-69',
         Grade70 => 'MS-70',
     
+        Axis => 'Axis',
+        Medal => 'Medal',
+        Monetary => 'Monetary (180º)',
+        Turn => 'Turn',
+        "Years of coinage" => 'Years of coinage',
+        Quantity => 'Quantity',
+        Mint => 'Mint',
+        "Mint mark" => 'Mint mark',
+        Mintmaster => 'Mintmaster',
+        "Mintmaster mark" => 'Mintmaster mark',
+        City => 'City',
+        "City letter" => 'City letter',
+        Series => 'Series',
+        "Edge type" => 'Edge type',
+        Catalogue1 => 'Catalogue1',
+        Number1 => 'Number1',
+        Catalogue2 => 'Catalogue2',
+        Number2 => 'Number2',
+        Number => 'Number',
+        Form => 'Form',
+        Buyed => 'Bought',
+        Found => 'Found',
+        Bring => 'Bring',
+        Gift => 'Gift',
+        Location => 'Location',
+        Price => 'Price',
+        
      );
 }
 

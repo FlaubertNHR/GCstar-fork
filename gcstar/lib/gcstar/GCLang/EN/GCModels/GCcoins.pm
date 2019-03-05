@@ -20,7 +20,7 @@
 #
 #  You should have received a copy of the GNU General Public License
 #  along with GCstar; if not, write to the Free Software
-#  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+#  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
 #
 ###################################################
     
@@ -37,8 +37,9 @@
                   X => 'Coins',
                   lowercase1 => 'coin',
                   lowercaseX => 'coins'
-                  },
+                  },                 
         NewItem => 'New coin',
+        
         Name => 'Name',
         Country => 'Country',
         Year => 'Year',
@@ -67,13 +68,16 @@
         Type => 'Type',
         Coin => 'Coin',
         Banknote => 'Bank note',
+        
         "Anniversary coin" => 'Anniversary coin',
         "Non circulating coin" => 'Non circulating coin',
         Token => 'Token',
+        
         Main => 'Main',
         Description => 'Description',
         Other => 'Other information',
         Pictures => 'Pictures',
+        
         Condition => 'Condition (PCGS)',
         Grade1  => 'BS-1',
         Grade2  => 'FR-2',
@@ -105,6 +109,7 @@
         Grade68 => 'MS-68',
         Grade69 => 'MS-69',
         Grade70 => 'MS-70',
+
         Axis => 'Axis',
         Medal => 'Medal',
         Monetary => 'Monetary (180º)',
@@ -125,13 +130,13 @@
         Number2 => 'Number2',
         Number => 'Number',
         Form => 'Form',
-        Buyed => 'Buyed',
+        Buyed => 'Bought',
         Found => 'Found',
         Bring => 'Bring',
         Gift => 'Gift',
         Location => 'Location',
         Price => 'Price',
-
+        
      );
 }
 
