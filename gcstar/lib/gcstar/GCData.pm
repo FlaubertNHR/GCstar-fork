@@ -410,7 +410,10 @@ use strict;
     {
         my ($self, $itemsList) = @_;
 
-        $self->{itemArray} = $itemsList;
+        foreach (@{$itemsList})
+        {
+            push @{$self->{itemArray}}, $_;
+        }
     }
 
     sub getInformation

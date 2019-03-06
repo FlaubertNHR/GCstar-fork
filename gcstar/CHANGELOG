@@ -19,6 +19,8 @@
             - Plugins produce normalized dates : the display format can be set
               in the preferences and sort/statistics functions are more
               consistent
+            - Support for the import of multiple files in command line mode : allows 
+              to merge collections
 
         * New collections:
             - Gadgets : for devices and pieces of equipment, with search

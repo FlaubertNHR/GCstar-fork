@@ -250,17 +250,18 @@ elsif ($execute)
     }
 
     $execution->setFields($fields) if $fields;
-    if ($ARGV[0])
+    if ($import)
     {
-        if ($import)
+        foreach my $importArg(@ARGV)
         {
-            $execution->import($ARGV[0], $inPrefs);
-        }
-        else
-        {
-            $execution->open($ARGV[0]);
+           $execution->import($importArg, $inPrefs);
         }
     }
+    elsif ($ARGV[0])
+    {
+        $execution->open($ARGV[0]);
+    }
+    
     $execution->load($title) if $title;
     if ($export)
     {
