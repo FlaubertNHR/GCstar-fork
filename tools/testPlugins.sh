@@ -21,70 +21,131 @@ fi
 GCS_DEBUG_PLUGIN_PHASE=3
 
 alias perl="$PERL_BIN"
-alias
+
+count_file()
+{
+	if test -f $1
+	then
+		extension="${1##*.}"
+		case $extension in
+			"gcs")
+				echo $(grep -E 'title=|name=' $1 | wc) $1
+				;;
+    		"html")
+    			echo $(grep '<h2>' $1 | wc) $1
+    			;;
+    		*) 
+    			echo $(cat $1 | wc) $1
+    			;;
+    	esac	
+	else
+		echo "#### ERROR #### " $1
+	fi
+}
+
+merge_files()
+{
+    echo "=============================================================================="
+    echo '=====     Merging ' $1 $2
+    echo ''
+  
+    # collection type
+    C=$1
+    # root for test files
+    R=Test_$2
+    # import type
+    I=$3
+    
+    shift; shift ; shift
+    
+    FILES=""
+    for i in $*
+    do
+      FILES="$FILES ${R}_$i.gcs"
+    done
+
+    perl "$GCSTAR" -x --collection $C -o ${R}_all.gcs -i $I $FILES
+    
+    perl "$GCSTAR" -x -e CSV \
+         -o ${R}_all.csv ${R}_all.gcs
+  
+    echo "______________________________________________________________________________" 
+    echo "Merged file"
+    
+    count_file ${R}_all.gcs
+    count_file ${R}_all.csv
+ 
+    if test -f ${R}_all.gcs
+    then
+    	echo $(grep -E 'title=|name=' ${R}_all.gcs | wc) ${R}_all.gcs
+    	echo $(cat ${R}_all.csv | wc) ${R}_all.csv
+    else
+    	echo "#### ERROR ####  " ${R}_all.gcs
+    fi
+}
 
 test_site() {
-  echo "=============================================================================="
-  echo '=====     ' $3 $5
-  echo ''
-
-  # collection type
-  C=$2
-  # root for test files
-  T=Test_$1
-
-  rm -r ${T}_$3_*
+    echo "=============================================================================="
+    echo '=====     ' $3 $5
+    echo ''
   
-  # test download from web site
-  perl "$GCSTAR" -x --collection $C -w "$4" -o ${T}_$3.gcs --download "$5"
-  cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
+    # collection type
+    C=$2
+    # root for test files
+    T=Test_$1
   
-  wc  ${T}_$3.gcs
+    rm -r ${T}_$3_* 2>&1 > /dev/null
+    
+    # test download from web site
+    perl "$GCSTAR" -x --collection $C -w "$4" -o ${T}_$3.gcs --download "$5"
+    cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
+
+    count_file ${T}_$3.gcs
+    
+    # test saving a gcs file
+    perl "$GCSTAR" -x --collection $C \
+         -o ${T}_$3_new.gcs ${T}_$3.gcs
+    count_file  ${T}_$3_new.gcs
   
-  # test saving a gcs file
-  perl "$GCSTAR" -x --collection $C \
-       -o ${T}_$3_new.gcs ${T}_$3.gcs
-  wc  ${T}_$3_new.gcs
-
-  # test export
-  perl "$GCSTAR" -x --collection $C -e HTML \
-       --exportprefs "template=>Shelf,title=>$1" \
-       -o ${T}_$3.html ${T}_$3.gcs
-  perl "$GCSTAR" -x -e External  --exportprefs "zip=>1" \
-       -o ${T}_$3.gcz  ${T}_$3.gcs
-  perl "$GCSTAR" -x -e CSV \
-       -o ${T}_$3.csv ${T}_$3.gcs
-  perl "$GCSTAR" -x -e Tellico \
-       -o ${T}_$3.tc ${T}_$3.gcs
-
-  # test download and export
-  perl "$GCSTAR" -x --collection $C -w "$4" -e HTML \
-       --exportprefs "template=>Shelf,title=>My Collection,collection=>tmp.gcs" \
-       -o ${T}_$3_new.html --download "$5"
-
-  # test import from Tellico
-  perl "$GCSTAR" -x --collection $C -i Tellico \
-       -o ${T}_$3_Tellico.gcs ${T}_$3.tc
-  wc ${T}_$3_Tellico.gcs
-
-  echo "______________________________________________________________________________" 
-  echo "GCS files"
-  echo $(grep -E 'title=|name=' ${T}_$3.gcs | wc) ${T}_$3.gcs
-  echo $(grep -E 'title=|name=' ${T}_$3_new.gcs | wc) ${T}_$3_new.gcs
-  echo $(grep -E 'title=|name=' ${T}_$3_Tellico.gcs | wc) ${T}_$3_Tellico.gcs
-  echo "______________________________________________________________________________"
-  echo "HTML files" 
-  echo $(grep '<h2>' ${T}_$3.html | wc) ${T}_$3.html
-  echo $(grep '<h2>' ${T}_$3_new.html | wc) ${T}_$3_new.html
-  echo "______________________________________________________________________________"
-  echo "CSV file" 
-  echo $(cat ${T}_$3.csv | wc) ${T}_$3.csv
-  echo $(grep -i "$5" ${T}_$3.csv | wc) ${T}_$3.csv
-  echo "________________________________________"
-  echo "Tellico file" 
-  echo $(grep '<entry>' ${T}_$3.tc | wc) ${T}_$3.tc
-  echo ""
-  echo ""
+    # test export
+    perl "$GCSTAR" -x --collection $C -e HTML \
+         --exportprefs "template=>Shelf,title=>$1" \
+         -o ${T}_$3.html ${T}_$3.gcs
+    #perl "$GCSTAR" -x -e External  --exportprefs "zip=>1" \
+    #     -o ${T}_$3.gcz  ${T}_$3.gcs
+    perl "$GCSTAR" -x -e CSV \
+         -o ${T}_$3.csv ${T}_$3.gcs
+    perl "$GCSTAR" -x -e Tellico \
+         -o ${T}_$3.tc ${T}_$3.gcs
+  
+    # test download and export
+    perl "$GCSTAR" -x --collection $C -w "$4" -e HTML \
+         --exportprefs "template=>Shelf,title=>My Collection,collection=>tmp.gcs" \
+         -o ${T}_$3_new.html --download "$5"
+  
+    # test import from Tellico
+    perl "$GCSTAR" -x --collection $C -i Tellico \
+         -o ${T}_$3_Tellico.gcs ${T}_$3.tc
+    count_file ${T}_$3_Tellico.gcs
+  
+    echo "______________________________________________________________________________" 
+    echo "GCS files"
+    count_file ${T}_$3.gcs
+    count_file ${T}_$3_new.gcs
+    count_file ${T}_$3_Tellico.gcs
+    echo "______________________________________________________________________________"
+    echo "HTML files" 
+    count_file ${T}_$3.html
+    count_file ${T}_$3_new.html
+    echo "______________________________________________________________________________"
+    echo "CSV file" 
+    count_file ${T}_$3.csv
+    count_file ${T}_$3.csv
+    echo "________________________________________"
+    echo "Tellico file" 
+    count_file ${T}_$3.tc
+    echo ""
+    echo ""
 }
 
 collection_header() {
@@ -129,6 +190,9 @@ test_Books() {
 
     # plugin for sites that closed
     # Alapage InternetBokHandeln LiberOnWeb Mareno
+    
+    merge_files GCBooks Books GCstar AmazonCA AmazonDE AmazonFR AmazonUK AmazonUS Bdphile FnacFR GBooks \
+	       nooSFere BibliotekaNarodowa Bokkilden Chapitre.com Le-Livre
 }
 
 test_Films() {
@@ -175,7 +239,11 @@ test_Films() {
     #test_site Films GCfilms TheMovieDBFR "The Movie DB (FR)" "Avatar"
 
     # plugin for sites that closed
-    # Alapage Alpacine CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Mediadis MonsieurCinema 
+    # Alapage Alpacine CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Mediadis MonsieurCinema
+
+    merge_files GCfims Films GCstar Allmovie Allocine AmazonDE AmazonFR AmazonUK AmazonUS \
+	       Animator AnimatorEN Animeka CSFD Douban DvDEmpire DVDPost FilmAffinityEN FilmAffinityES \
+	       FilmUP FilmWeb InternetBooksop IMDb MovieCovers MovieMeter OdeonHU OFDd
 }
 
 test_Comics() {
@@ -183,6 +251,8 @@ test_Comics() {
     test_site Comics GCcomics Bedetheque     "Bedetheque"      "Aquablue"
     test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen"
     test_site Comics GCcomics MangaSanctuary "Manga-Sanctuary" "Mushishi"
+
+    merge_files GCcomics Comics GCstar Bedetheque ComicBookDB MangaSanctuary
 }
 
 test_BuildingToys() {
@@ -202,7 +272,6 @@ test_VideoGames() {
     test_site VideoGames GCgames AmazonCA     "Amazon (CA)"   "Uncharted"
     test_site VideoGames GCgames AmazonDE     "Amazon (DE)"   "Uncharted"
     test_site VideoGames GCgames AmazonFR     "Amazon (FR)"   "Uncharted"
-    test_site VideoGames GCgames AmazonCA     "Amazon (CA)"   "Uncharted"
     test_site VideoGames GCgames AmazonJP     "Amazon (JP)"   "Uncharted"
     test_site VideoGames GCgames AmazonUK     "Amazon (UK)"   "Uncharted"
     test_site VideoGames GCgames AmazonUS     "Amazon (US)"   "Uncharted"
@@ -217,6 +286,9 @@ test_VideoGames() {
     # plugin for sites that closed
     # Alapage, DicoDuNet, Ludus
     # test_site VideoGames GCgames TheLegacy    "TheLegacy"     "Keen"
+
+    merge_files GCgames VideoGames GCstar AmazonCA AmazonDE AmazonFR AmazonJP AmazonUK \
+		AmazonUS Gamespot JeuxVideoCom MobyGames
 }
 
 test_BoardGames() {
@@ -224,6 +296,58 @@ test_BoardGames() {
     test_site BoardGames GCboardgames BoardGameGeek "Board Game Geek" "Carcassonne"
     test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"
     test_site BoardGames GCboardgames TricTrac      "Tric Trac"       "Carcassonne"
+
+    merge_files GCboardgames BoardGames GCstar BoardGameGeek ReservoirJeux TricTrac
+}
+
+test_Gadgets() {
+    collection_header "GADGETS                                                         "
+    test_site Gadgets GCgadgets AmazonCA_Clock "Amazon (CA)" "4905524962031" # _Clock
+    test_site Gadgets GCgadgets AmazonCA_Earphones "Amazon (CA)" "4905524727685" # _Earphones
+    test_site Gadgets GCgadgets AmazonCA_Disk "Amazon (CA)" "0763649091173" # _Disk
+    test_site Gadgets GCgadgets AmazonCA_Camera_bis "Amazon (CA)" "0074101037722" # _Camera_bis
+    merge_files GCgadgets Gadgets_AmazonCA GCstar Clock Earphones Disk Camera_bis 
+
+    test_site Gadgets GCgadgets AmazonDE_Clock      "Amazon (DE)" "4905524962031" # Clock
+    test_site Gadgets GCgadgets AmazonDE_Earphones  "Amazon (DE)" "4905524727685" # Earphones
+    test_site Gadgets GCgadgets AmazonDE_Camera     "Amazon (DE)" "4548736014367" # Camera
+    test_site Gadgets GCgadgets AmazonDE_Disk       "Amazon (DE)" "0763649091173" # Disk
+    test_site Gadgets GCgadgets AmazonDE_Book       "Amazon (DE)" "978274915827"  # Livre
+    merge_files GCgadgets Gadgets_AmazonDE GCstar Clock Earphones Camera Disk Book
+
+    test_site Gadgets GCgadgets AmazonFR_Clock      "Amazon (FR)" "4905524962031" # Clock
+    test_site Gadgets GCgadgets AmazonFR_Earphones  "Amazon (FR)" "4905524727685" # Earphones
+    test_site Gadgets GCgadgets AmazonFR_Camera     "Amazon (FR)" "4548736014367" # Camera
+    test_site Gadgets GCgadgets AmazonFR_Disk       "Amazon (FR)" "0763649091173" # Disk
+    merge_files GCgadgets Gadgets_AmazonFR GCstar Clock Earphones Camera Disk
+
+    test_site Gadgets GCgadgets AmazonQC_Clock      "Amazon (QC)" "4905524962031" # Clock
+    test_site Gadgets GCgadgets AmazonQC_Earphones  "Amazon (QC)" "4905524727685" # Earphones
+    test_site Gadgets GCgadgets AmazonQC_Disk       "Amazon (QC)" "0763649091173" # Disk
+    test_site Gadgets GCgadgets AmazonQC_Camera_bis "Amazon (QC)" "0074101037722" # Camera bis
+    merge_files GCgadgets Gadgets_AmazonQC GCstar Clock Earphones Disk Camera_bis
+
+    test_site Gadgets GCgadgets AmazonUK_Clock      "Amazon (UK)" "4905524962031" # Clock
+    test_site Gadgets GCgadgets AmazonUK_Earphones  "Amazon (UK)" "4905524727685" # Earphones
+    test_site Gadgets GCgadgets AmazonUK_Camera     "Amazon (UK)" "4548736014367" # Camera
+    test_site Gadgets GCgadgets AmazonUK_Disk       "Amazon (UK)" "0763649091173" # Disk
+    merge_files GCgadgets Gadgets_AmazonUK GCstar Clock Earphones Camera Disk
+
+    test_site Gadgets GCgadgets AmazonUS_Clock      "Amazon (US)" "4905524962031" # Clock
+    test_site Gadgets GCgadgets AmazonUS_Earphones  "Amazon (US)" "4905524727685" # Earphones
+    test_site Gadgets GCgadgets AmazonUS_Disk       "Amazon (US)" "0763649091173" # Disk
+    test_site Gadgets GCgadgets AmazonUS_Camera_bis "Amazon (US)" "0074101037722" # Camera bis
+    merge_files GCgadgets Gadgets_AmazonUS GCstar Clock Earphones Disk Camera_bis
+
+    test_site Gadgets GCgadgets UPCitemDB_Clock      "UPC item DB" "4905524962031" # Clock
+    test_site Gadgets GCgadgets UPCitemDB_Earphones  "UPC item DB" "4905524727685" # Earphones
+    test_site Gadgets GCgadgets UPCitemDB_Camera     "UPC item DB" "4548736014367" # Camera
+    test_site Gadgets GCgadgets UPCitemDB_Disk       "UPC item DB" "0763649091173" # Disk
+    test_site Gadgets GCgadgets UPCitemDB_Camera_bis "UPC item DB" "0074101037722" # Camera bis
+    merge_files GCgadgets Gadgets_UPCitemDB GCstar Clock Earphones Camera Disk Camera_bis
+
+    merge_files GCgadgets Gadgets GCstar AmazonCA_all AmazonDE_all AmazonFR_all AmazonQC_all \
+		AmazonUK_all AmazonUS_all UPCitemDB_all
 }
 
 test_Coins_Search() {
@@ -268,8 +392,6 @@ test_Coins() {
     test_Coins_Search "louisiane"
     test_Coins_Search "krugerrand"
     test_Coins_Search "Margrethe"
- 
-
 }
 
 test_export () {
@@ -314,3 +436,4 @@ test_Musics
 test_VideoGames
 test_Exports
 test_Coins
+test_Gadgets
