@@ -394,7 +394,7 @@ use Gtk2;
         }
         # index of next plugin to try
         my $idxPlugin = -1;
-    
+
         # Loop through search/select routine for plugin's desired number of passes
         for (my $pass = 1; $pass <= $plugin->getNumberPasses; $pass++)
         {
@@ -1108,7 +1108,7 @@ use Gtk2;
                 if ($imagesDir =~ m/^(%WORKING_DIR%|\.)/)
                 || ($imagesDir =~ m/%FILE_BASE%/);
         }
-        
+
         return GCUtils::pathToUnix($imagesDir);
     }
 
@@ -1136,6 +1136,8 @@ use Gtk2;
             mkdir(localName($imagesDir));
         }
 
+		# limit length of file name for portability
+		$imagePrefix = substr $imagePrefix, 0, 120;
         my $filePrefix = $imagesDir.$imagePrefix;
         my @tmp_filenames;
         @tmp_filenames = glob $filePrefix.'*.*';

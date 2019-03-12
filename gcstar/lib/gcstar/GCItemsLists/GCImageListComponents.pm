@@ -722,6 +722,8 @@ use strict;
         my $title = $info->{title};
         
         $title =~ s/[^a-zA-Z0-9]*//g;
+        # limit length of filename for portability
+        $title = substr $title, 0, 120 ; 
         my $cacheFilename = $self->{cacheDir};
         if ($info->{picture})
         {
@@ -756,8 +758,8 @@ use strict;
         my $origPixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($srcImage));
         
         my $gcsautoid = $info->{autoid};
-        my $title = $info->{title};
-        $title =~ s/[^a-zA-Z0-9]*//g;
+        #my $title = $info->{title};
+        #$title =~ s/[^a-zA-Z0-9]*//g;
         # Get original picture format
         my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info(localName($srcImage));
 
@@ -778,7 +780,7 @@ use strict;
             my $scaledPixbuf = GCUtils::scaleMaxPixbuf($origPixbuf, $imgWidth, $imgHeight, 0, 0);
             if ($picFormat->{name} eq 'jpeg')
             {
-                $scaledPixbuf->save (localName($cacheFilename), 'jpeg', quality => '99');        
+                $scaledPixbuf->save (localName($cacheFilename), 'jpeg', quality => '99');     
             }
             else
             {
