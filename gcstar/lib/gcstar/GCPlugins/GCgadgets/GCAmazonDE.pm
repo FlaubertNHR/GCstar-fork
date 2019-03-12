@@ -53,24 +53,35 @@ use GCPlugins::GCbooks::GCAmazon;
 
     sub getSearchFieldsArray
     {
-        my $self = shift;
-        
-        $self->{searchType} = 'gadgets';
         return ['title', 'ean'];
     }
 
     sub initTranslations
     {
         my $self = shift;
-        
+             
+        $self->{searchType} = 'gadgets';
+
         $self->{translations} = {
             publisher     => "Verlag",
+            publication   => "Audible.com Release Date",
+            publisher     => "Verlag:",
+            publication   => "Audible.de Erscheinungsdatum:",
             language      => "Sprache:",
             isbn          => "ISBN",
             dimensions    => "e und/oder Gewicht",
             series        => "Series",
             pages         => "Seiten",
-            by            => "von"
+            by            => "von",
+            product       => "Produktinformation",
+            details       => "Technische Details",
+            additional    => "Zusätzliche Produktinformationen",
+            end           => "Feedback",
+            sponsored     => "Gesponsert",
+            description   => "Produktbeschreibungen",
+            author        => "Autor",
+            translator    => "bersetzer",  # Übersetzer
+            artist        => "Illustrator"
         };
     }
 }

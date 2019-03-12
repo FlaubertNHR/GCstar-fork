@@ -56,12 +56,22 @@ use GCPlugins::GCbooks::GCAmazon;
         return 0;
     }
 
+    # TODO : check that ean field is ok with command line
+    sub getEanField
+    {
+        return 'ean'
+    }
+
     sub getSearchFieldsArray
     {
-        my $self = shift;
-        
-        $self->{searchType} = 'gadgets';
         return ['title', 'ean'];
+    }
+    
+    sub initTranslations
+    {
+    	my $self = shift;
+
+        $self->{searchType} = 'gadgets';    	
     }
 }
 

@@ -33,10 +33,14 @@ use GCPlugins::GCbooks::GCAmazon;
     
     sub getSearchFieldsArray
     {
-        my $self = shift;
-        
-        $self->{searchType} = 'gadgets';
         return ['title', 'ean'];
+    }
+    
+    sub initTranslations
+    {
+        my $self = shift;
+             
+        $self->{searchType} = 'gadgets';
     }
 }
 

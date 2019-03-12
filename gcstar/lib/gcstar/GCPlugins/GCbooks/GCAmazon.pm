@@ -3,7 +3,7 @@ package GCPlugins::GCbooks::GCAmazon;
 ###################################################
 #
 #  Copyright 2005-2009 Tian
-#  Copyright 2016-2018 Kerenoc
+#  Copyright 2016-2019 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -30,6 +30,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
 {
     package GCPlugins::GCbooks::GCPluginAmazon;
+    
+    # used for Books and Gadgets
 
     use base qw(GCPlugins::GCbooks::GCbooksPluginsBase);
     use XML::Simple;
@@ -113,6 +115,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($tagname eq 'span' && $attr->{class} =~ m/author/i)
             {
                 $self->{isAuthor} = 1;
+                $self->{isBrand} = 0;
             }
 
             elsif ($tagname eq 'span' && $self->{isAuthor} eq 2 && $attr->{class} eq 'contribution')
@@ -161,10 +164,13 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
             	$self->{isDetails} = 0;
             }
-            elsif ($self->{isDetails} && $tagname eq 'li')
+            elsif ($self->{isDetails} && $tagname eq 'li') 
             {
-            	print '\n';
                 $self->{curInfo}->{characteristics} .= "\n";
+            }
+            elsif ($self->{isDetails} eq 2 && $tagname eq 'td' && $attr->{class} eq 'value') 
+            {
+                $self->{curInfo}->{characteristics} .= " : ";
             }
         }
     }
@@ -201,6 +207,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif (($self->{isPublication} != 0) && ($tagname eq 'li'))
             {
                 $self->{isPublication} = 0 ;
+            }
+            # Table of characteristics
+            elsif ($self->{isDetails} eq 2 && $tagname eq 'tr') 
+            {
+                $self->{curInfo}->{characteristics} .= "\n";
             }
             
             # Finishing product details
@@ -273,7 +284,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{title} = $origtext;
                 $self->{isEdition} = 1;
             }
-            elsif ($self->{isEdition})
+            elsif ($self->{isEdition} && index($origtext,$self->{translations}->{by}) ne 0)
             {
             	$self->{isEdition} = 0;
             	$self->{curInfo}->{edition} = $origtext;
@@ -341,8 +352,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             elsif ($origtext =~ /^\(*$self->{translations}->{publisher}.*:/)
             #elsif ($origtext =~ /^\(*(Editeur.*:)/)
             {
-            	print "\nDBG $origtext";
-            	print "=== ".$self->{translations}->{publisher};
                 $self->{isEditor} = 1 ;
             }
             elsif ($origtext =~ /^\(*$self->{translations}->{publication}/)
@@ -396,6 +405,18 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isLanguage} = 0 ;
             }
 
+            # Capture of brand
+            elsif ($self->{curInfo}->{title} && ! $self->{curInfo}->{brand} && index($origtext,$self->{translations}->{by}) eq 0)
+            {
+            	$self->{isBrand} = 1;
+            	$self->{isEdition} = 0;
+            }
+            elsif ($self->{isBrand})
+            {
+            	$self->{curInfo}->{brand} = $origtext;
+            	$self->{isBrand} = 0;
+            }
+            
             # Capture of ISBN
             elsif (($self->{isISBN} == 0) && index($origtext,$self->{translations}->{isbn}) eq 0)
             {
@@ -477,7 +498,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             # Capture of details
             elsif ($self->{isDetails} eq 2)
             {
-            	print $origtext.' ';
                 $self->{curInfo}->{characteristics} .= $origtext." ";
             }
         }
@@ -528,8 +548,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isPublication} = 0 ;
         $self->{isDetails} = 0;
         $self->{isSponsored} = 0;
+        $self->{isBrand} = 0;
         $self->{curInfo}->{characteristics} = "";
-        
+        $self->{curInfo}->{ean} = $self->{title} if ($self->{searchType} eq 'gadgets');
+       
         if ($self->{parsingList})
         {
             # Remove other commercial offers
