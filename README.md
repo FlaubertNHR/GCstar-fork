@@ -43,25 +43,25 @@ GCstar peut être utilisé avec deux applications Android :
 
 # Installation
 
-The newest versions of GCstar are not packaged and require a manual [installation](Installation.md).
+The newest versions of GCstar are not packaged and require a manual [installation](resources/Installation.md).
 
-La dernière version de GCstar nécessite une [installation](Installation.md) manuelle.
+La dernière version de GCstar nécessite une [installation](resources/Installation.md) manuelle.
 
 # Plugins
 
 GCstar uses a plugin architecture to get information on items of collections from web sites. These plugins can easily be modified to adapt to changes of the web sites and can be updated without reinstalling GCstar.
 
-A [list of plugins and their status](Plugins.md) is used to keep track of changes.
+A [list of plugins and their status](resources/Plugins.md) is used to keep track of changes.
 
 GCstar est basé sur une architecture à base de modules complémentaires (plugin) permettant d'enrichir les informations à partir de sites web. Ces modules peuvent facilement être modifiés pour prendre en compte les évolutions des sites et peuvent être mis à jour sans réinstaller GCstar.
 
-Une [listes des plugins](Plugins.md) est utilisée pour tracer leur disponibilité et leurs évolutions.
+Une [listes des plugins](resources/Plugins.md) est utilisée pour tracer leur disponibilité et leurs évolutions.
 
 # Contributions
 
-Software contributions are welcome on this Gitlab repository or in the [GCstar forum](http://forums.gcstar.org/). Some help is also need to [check or contribute translations](Translations.md) for already supported languages or new languages.
+Software contributions are welcome on this Gitlab repository or in the [GCstar forum](http://forums.gcstar.org/). Some help is also need to [check or contribute translations](resources/Translations.md) for already supported languages or new languages.
 
-Les contributions au code de GCstar sont les bienvenus sur ce dépôt Gitlab ou sur le [forum GCstar](http://forums.gcstar.org/). De l'aide est aussi nécessaire pour [vérifier ou compléter les traductions](Translations.md) pour les langues déjà supportée ou pour de nouvelles traductions.
+Les contributions au code de GCstar sont les bienvenus sur ce dépôt Gitlab ou sur le [forum GCstar](http://forums.gcstar.org/). De l'aide est aussi nécessaire pour [vérifier ou compléter les traductions](resources/Translations.md) pour les langues déjà supportée ou pour de nouvelles traductions.
 
 
 
