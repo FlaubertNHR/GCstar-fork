@@ -486,7 +486,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
 		        }
             }
             
-            elsif ($origtext eq $self->{translations}->{product})
+            elsif ($origtext =~ /^$self->{translations}->{product}/)
             {
                 $self->{isDetails} = 2;   	
             }

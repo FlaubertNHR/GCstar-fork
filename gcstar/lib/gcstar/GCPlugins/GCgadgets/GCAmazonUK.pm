@@ -64,6 +64,7 @@ use GCPlugins::GCbooks::GCAmazon;
     sub initTranslations
     {
         my $self = shift;
+    	$self->SUPER::initTranslations();
              
         $self->{searchType} = 'gadgets';
     }   
