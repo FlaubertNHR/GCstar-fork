@@ -208,7 +208,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                      $self->{curInfo}->{translator} .= ',' if $self->{curInfo}->{translator};
                      $self->{curInfo}->{translator} .= $translator;
                      $self->{curInfo}->{authors} =~ s/,[^,]*$//;
-                     print "\nDBG ".$self->{curInfo}->{authors};
                  }
                  else
                  {
