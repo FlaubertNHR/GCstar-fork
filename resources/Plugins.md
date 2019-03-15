@@ -121,7 +121,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | ------               | ---  | ------           | -----  | ------- |
 | Amazon CA-UK-US      | EN   | Varkolak-Kerenoc | ok     | |
 | Amazon DE            | DE   | Varkolak-Kerenoc | ok     | |
-| Amazon FR-QC         | FR   | Varkolak-Kerenoc | ok     | |
+| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | |
 | UPC item DB          | EN   | Kerenoc          | ok     | trial API, limit on calls per day |
  
 ## Music

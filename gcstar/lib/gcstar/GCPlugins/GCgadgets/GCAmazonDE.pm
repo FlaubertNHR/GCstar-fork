@@ -51,6 +51,11 @@ use GCPlugins::GCbooks::GCAmazon;
         return 'DE';
     }
 
+    sub getEanField
+    {
+        return 'ean'
+    }
+
     sub getSearchFieldsArray
     {
         return ['title', 'ean'];

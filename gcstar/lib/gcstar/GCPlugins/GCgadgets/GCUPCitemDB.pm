@@ -113,7 +113,6 @@ use utf8;
             $self->{result} = decode_json($html);
             for my $item (@{$self->{result}->{items}})
             {
-            	print "\nDBG UPCitemDB ".$item;
             	$self->{itemIdx}++;
             	$self->{itemsList}[$self->{itemIdx}]->{title} = $item->{title};
             	$self->{itemsList}[$self->{itemIdx}]->{ean} = $item->{ean};
@@ -123,11 +122,9 @@ use utf8;
         else
         {
         	# JSON already parsed
-        	print "\nDBG html ".$html;
         	return if (! $html =~ m|local://(\d+)|);
         	$html =~ s|.*//||;
         	my $info = $self->{result}->{items}[$html];
-        	print "\nDBG ".$info;
             $self->{curInfo}->{ean} = $info->{ean};
             $self->{curInfo}->{title} = $info->{title};
             $self->{curInfo}->{brand} = $info->{brand};

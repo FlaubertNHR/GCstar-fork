@@ -302,6 +302,7 @@ test_BoardGames() {
 
 test_Gadgets() {
     collection_header "GADGETS                                                         "
+
     test_site Gadgets GCgadgets AmazonCA_Clock "Amazon (CA)" "4905524962031" # _Clock
     test_site Gadgets GCgadgets AmazonCA_Earphones "Amazon (CA)" "4905524727685" # _Earphones
     test_site Gadgets GCgadgets AmazonCA_Disk "Amazon (CA)" "0763649091173" # _Disk
@@ -320,12 +321,6 @@ test_Gadgets() {
     test_site Gadgets GCgadgets AmazonFR_Camera     "Amazon (FR)" "4548736014367" # Camera
     test_site Gadgets GCgadgets AmazonFR_Disk       "Amazon (FR)" "0763649091173" # Disk
     merge_files GCgadgets Gadgets_AmazonFR GCstar Clock Earphones Camera Disk
-
-    test_site Gadgets GCgadgets AmazonQC_Clock      "Amazon (QC)" "4905524962031" # Clock
-    test_site Gadgets GCgadgets AmazonQC_Earphones  "Amazon (QC)" "4905524727685" # Earphones
-    test_site Gadgets GCgadgets AmazonQC_Disk       "Amazon (QC)" "0763649091173" # Disk
-    test_site Gadgets GCgadgets AmazonQC_Camera_bis "Amazon (QC)" "0074101037722" # Camera bis
-    merge_files GCgadgets Gadgets_AmazonQC GCstar Clock Earphones Disk Camera_bis
 
     test_site Gadgets GCgadgets AmazonUK_Clock      "Amazon (UK)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonUK_Earphones  "Amazon (UK)" "4905524727685" # Earphones

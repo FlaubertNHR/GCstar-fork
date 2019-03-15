@@ -31,6 +31,11 @@ use GCPlugins::GCbooks::GCAmazon;
     
     use base qw(GCPlugins::GCbooks::GCPluginAmazon);
     
+    sub getEanField
+    {
+        return 'ean';
+    }
+
     sub getSearchFieldsArray
     {
         return ['title', 'ean'];

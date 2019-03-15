@@ -71,7 +71,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 {
                     $self->{isUrl} = 1 ;
                     $self->{isAuthor} = 0 ;
-                
                 }
             }
             elsif ($self->{isSponsored} eq 1)
@@ -143,7 +142,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
 	        {
 	        	$self->{isDescription} = 2;
 	        }
-
+	        elsif ($self->{isDescription} eq 2 && $tagname eq 'br')
+	        {
+	        	$self->{curInfo}->{description} .= "\n";
+	        }
+	        
             # Detection title
             elsif (($tagname eq 'span') && ($attr->{id} =~ m/productTitle/i))
             {
@@ -164,13 +167,31 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
             	$self->{isDetails} = 0;
             }
-            elsif ($self->{isDetails} && $tagname eq 'li') 
+            elsif ($self->{isDetails} eq 2 && $tagname eq 'li') 
             {
                 $self->{curInfo}->{characteristics} .= "\n";
             }
             elsif ($self->{isDetails} eq 2 && $tagname eq 'td' && $attr->{class} eq 'value') 
             {
                 $self->{curInfo}->{characteristics} .= " : ";
+            }
+            elsif ($tagname eq 'div' && $attr->{id} eq 'feature-bullets')
+           	{
+            	$self->{isDetails} = 1;
+            } 
+            elsif ($self->{isDetails} eq 1 && $tagname eq 'span' && $attr->{class} eq 'a-list-item')
+            {
+				$self->{isDetails} = 3;
+            } 
+            elsif ($self->{isDetails} eq 3 && $tagname eq 'li')
+            {
+            	$self->{isDetails} = 2;
+            }
+            elsif ($self->{isEdition} && $tagname eq 'div' && $attr->{id} =~  m/averageCustomerReviews/)
+            { 
+            	$self->{isEdition} = 0;
+            	$self->{isRating} = 0;
+            	# TODO : add rating for Amazon books
             }
         }
     }
@@ -213,7 +234,10 @@ use GCPlugins::GCbooks::GCbooksCommon;
             {
                 $self->{curInfo}->{characteristics} .= "\n";
             }
-            
+            elsif ($self->{isDetails} eq 2 && $tagname eq 'ul')
+            {
+            	$self->{isDetails} = 0;
+            }
             # Finishing product details
         }
     }
@@ -299,7 +323,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{isPage} = 0 ;
             }
 
-           # Capture of authors
+            # Capture of authors
             elsif ($self->{isAuthor} == 1 && $origtext =~ /^(?:(?!Ajax).)*$/)
             {
                 # Lower case for author names, except for first letters
@@ -350,7 +374,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
 
             # Capture of editor and publication date
             elsif ($origtext =~ /^\(*$self->{translations}->{publisher}.*:/)
-            #elsif ($origtext =~ /^\(*(Editeur.*:)/)
             {
                 $self->{isEditor} = 1 ;
             }
@@ -360,7 +383,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
             }
             elsif ($self->{isEditor} == 1 || $self->{isPublication} == 1)
             {
-                print "\nDBG Amazon editor ".$self->{isEditor}." publication ".$self->{isPublication}." - ".$origtext; 
                 my $myDate;
                 if ($self->{isEditor} && $origtext ne '&')
                 {
@@ -549,9 +571,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
         $self->{isDetails} = 0;
         $self->{isSponsored} = 0;
         $self->{isBrand} = 0;
-        $self->{curInfo}->{characteristics} = "";
-        $self->{curInfo}->{ean} = $self->{title} if ($self->{searchType} eq 'gadgets');
-       
+        $self->{isRating} = 0;
+        
         if ($self->{parsingList})
         {
             # Remove other commercial offers
@@ -560,12 +581,17 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            $html =~ s|<BR[ /]*>|\n|gi;
-            $html =~ s|<I>||gi;
+            $html =~ s|<BR[ /]*>|<br>|gi;
+            $html =~ s|<P>|<br>|gi;
+            $html =~ s|<I>|<br>* |gi;
             $html =~ s|</I>||gi;
             $html =~ s|\x{8C}|OE|gi;
             $html =~ s|\x{9C}|oe|gi;
             $html =~ s|&#146;|'|gi;
+
+        	$self->{curInfo}->{characteristics} = "";
+        	$self->{curInfo}->{ean} = $self->{title} 
+        		if ($self->{searchType} eq 'gadgets' && ! ($self->{searchField} eq 'title'));
         }
         return $html;
     }
@@ -626,7 +652,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
             series        => "Series",
             pages         => "pages",
             by            => "by",
-            product       => "Product information",
+            product       => "(Product information|Product details)",
             details       => "Technical Details",
             additional    => "Additional Information",
             end           => "Feedback",

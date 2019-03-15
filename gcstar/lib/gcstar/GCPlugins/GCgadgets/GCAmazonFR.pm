@@ -42,14 +42,14 @@ use GCPlugins::GCbooks::GCAmazon;
         return "Amazon (FR)";
     }
     
-    sub getEanField
-    {
-        return 'ean';
-    }
-
     sub getLang
     {
         return 'FR';
+    }
+
+    sub getEanField
+    {
+        return 'ean';
     }
 
     sub getSearchFieldsArray
