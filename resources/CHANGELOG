@@ -25,14 +25,16 @@
         * New collections:
             - Gadgets : for devices and pieces of equipment, with search
               on Amazon sites
+            - MusicCourses : contribution by lesagnic (forum)
 
         * New plugins
             - Bdphile (Comics)
             - Numista (Coins) : thanks to Michel_P
             - AnimatorEN (Films)
+            - Amazon (Gadgets) : sharing code with books
             - UPCitemDB (Gagdets) : test API, limit on calls per day
 
-        * Plugins evolutiqons
+        * Plugins evolutions
             - Douban (films) : moved to API v2
             - DVDPost (films) : reactivated
             - IMDB : site changes

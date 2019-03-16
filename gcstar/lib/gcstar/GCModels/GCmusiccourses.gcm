@@ -1,0 +1,966 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<collection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.gcstar.org/schemas/gcm-revision4.xsd" name="GCMusicCourses">
+	<lang>GCMusicCourses</lang>
+	<options>
+		<defaults>
+			<image>no.png</image>
+			<groupby>publisher</groupby>
+		</defaults>
+		<fields>
+			<id>id</id>
+			<title>title</title>
+			<cover>image</cover>
+			<url>webPage</url>
+			<play>video1Path</play>
+			<results>
+				<field>title</field>
+				<field>publisher</field>
+				<field>series</field>
+				<field>director</field>
+				<field>date</field>
+				<field>time</field>
+				<field>identifier</field>
+				<field>upc</field>
+				<field>isbn10</field>
+				<field>isbn13</field>
+				<field>synopsis</field>
+				<field>actors</field>
+				<field>instrument</field>
+				<field>genre</field>
+				<field>level</field>
+				<field>video1Format</field>
+				<field>ratingpress</field>
+			</results>
+		</fields>
+		<overlay>
+			<image>dvd.png</image>
+			<paddingLeft>12</paddingLeft>
+			<paddingRight>16</paddingRight>
+			<paddingTop>16</paddingTop>
+			<paddingBottom>2</paddingBottom>
+		</overlay>
+		<values id="favouriteYesno">
+			<value displayed="">0</value>
+			<value displayed="PanelFavourite">1</value>
+		</values>
+		<values id="seen">
+			<value displayed="SeenNo">0</value>
+			<value displayed="SeenYes">1</value>
+		</values>
+		<values id="videoMissing">
+			<value displayed="MissingNo">0</value>
+			<value displayed="MissingYes">1</value>
+		</values>
+		<values id="audioMissing">
+			<value displayed="MissingNo">0</value>
+			<value displayed="MissingYes">1</value>
+		</values>
+		<values id="docMissing">
+			<value displayed="MissingNo">0</value>
+			<value displayed="MissingYes">1</value>
+		</values>
+		<values id="tabMissing">
+			<value displayed="MissingNo">0</value>
+			<value displayed="MissingYes">1</value>
+		</values>
+	</options>
+	<groups>
+		<group id="main" label="Main"/>
+		<group id="identification" label="Identification"/>
+		<group id="details" label="Details"/>
+		<group id="tracks" label="Tracks"/>
+		<group id="review" label="Review"/>
+	</groups>
+	<random>
+		<filter field="seen" comparison="eq" numeric="true" value="0" after="1"/>
+	</random>
+	<fields lending="false" tags="false">
+		<!--
+		
+		    MAIN
+				
+		-->
+		<field value="id" type="number" label="Id" init="" group="main" imported="false"/>
+		<field value="title" type="short text" label="Title" init="NewItem" group="main" imported="true"/>
+		<field value="image" type="image" label="Image" init="" group="main" imported="true"/>
+		<field value="backpic" type="image" label="ContextImgBack" init="" group="main" linkedto="image" imported="true"/>
+		<!--
+		
+		    IDENTIFICATION
+				
+		-->
+		<field value="publisher" type="single list" label="Publisher" init=",,," group="identification" imported="true"/>
+		<field value="series" type="history text" label="Series" init="" group="identification" imported="true"/>
+		<field value="director" type="single list" label="Director" init=",,," group="identification" imported="true"/>
+		<field value="date" type="date" label="Date" init="" group="identification" imported="true" sorttype="date"/>
+		<field value="time" type="short text" label="Time" init="" group="identification" imported="true"/>
+		<field value="volume" type="number" label="Volume" init="" group="identification" imported="true"/>
+		<field value="dvd" type="number" label="LabelDVD" init="" group="identification" imported="true"/>
+		<field value="identifier" type="short text" label="Identifier" init="" group="identification" imported="true"/>
+		<field value="upc" type="short text" label="UPC" init="" group="identification" imported="true"/>
+		<field value="isbn10" type="short text" label="ISBN10" init="" group="identification" imported="true"/>
+		<field value="isbn13" type="short text" label="ISBN13" init="" group="identification" imported="true"/>
+		<field value="webPage" type="url" label="Url" init="" group="identification" imported="true"/>
+		<field value="webSource" type="url" label="SourceUrl" init="" group="identification" imported="true"/>
+		<field value="synopsis" type="long text" label="Synopsis" init="" group="identification" imported="true"/>
+		<!--
+		
+		    DETAILS
+				
+		-->
+		<field value="actors" type="single list" label="Performer" init=",,," group="details" imported="true"/>
+		<field value="instrument" type="single list" label="Instrument" init=",,," group="details" imported="true"/>
+		<field value="genre" type="single list" label="Genre" init=",,," group="details" imported="true"/>
+		<field value="song" type="single list" label="Song" init=",,," group="details" imported="true"/>
+		<field value="artist" type="single list" label="Artist" init=",,," group="details" imported="true"/>
+		<field value="technique" type="single list" label="Technique" init=",,," group="details" imported="true"/>
+		<field value="exercise" type="single list" label="Exercise" init=",,," group="details" imported="true"/>
+		<field value="level" type="single list" label="Level" init=",,," group="details" imported="true"/>
+		<field value="key" type="single list" label="Key" init=",,," group="details" imported="true"/>
+		<field value="tuning" type="single list" label="Tuning" init=",,," group="details" imported="true"/>
+		<field value="videoMissing" type="yesno" label="videoMissing" init="0" notnull="true" group="details" imported="false"/>
+		<field value="video1Format" type="history text" label="Format" init="" group="details" imported="true"/>
+		<field value="video1Path" type="file" format="video" label="Path" init="" group="details" imported="false"/>
+		<field value="video1Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="video2Path" format="video" group="details" init="" label="Path" type="file"/>
+		<field value="video2Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="video2Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="video3Path" format="video" group="details" init="" label="Path" type="file"/>
+		<field value="video3Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="video3Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="video4Path" format="video" group="details" init="" label="Path" type="file"/>
+		<field value="video4Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="video4Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="video5Path" format="video" group="details" init="" label="Path" type="file"/>
+		<field value="video5Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="video5Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="video6Path" format="video" group="details" init="" label="Path" type="file"/>
+		<field value="video6Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="video6Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="video7Path" format="video" group="details" init="" label="Path" type="file"/>
+		<field value="video7Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="video7Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="video8Path" format="video" group="details" init="" label="Path" type="file"/>
+		<field value="video8Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="video8Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="video9Path" format="video" group="details" init="" label="Path" type="file"/>
+		<field value="video9Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="video9Name" type="history text" label="Name" init="" group="details" imported="false"/>
+
+		<field value="audioMissing" type="yesno" label="AudioMissing" init="0" notnull="true" group="details" imported="false"/>
+		<field value="audio1Path" format="audio" group="details" init="" label="Path" type="file"/>
+		<field value="audio1Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="audio1Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="audio2Path" format="audio" group="details" init="" label="Path" type="file"/>
+		<field value="audio2Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="audio2Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="audio3Path" format="audio" group="details" init="" label="Path" type="file"/>
+		<field value="audio3Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="audio3Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="audio4Path" format="audio" group="details" init="" label="Path" type="file"/>
+		<field value="audio4Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="audio4Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="audio5Path" format="audio" group="details" init="" label="Path" type="file"/>
+		<field value="audio5Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="audio5Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="audio6Path" format="audio" group="details" init="" label="Path" type="file"/>
+		<field value="audio6Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="audio6Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="audio7Path" format="audio" group="details" init="" label="Path" type="file"/>
+		<field value="audio7Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="audio7Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="audio8Path" format="audio" group="details" init="" label="Path" type="file"/>
+		<field value="audio8Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="audio8Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="audio9Path" format="audio" group="details" init="" label="Path" type="file"/>
+		<field value="audio9Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="audio9Name" type="history text" label="Name" init="" group="details" imported="false"/>
+				
+		<field value="docMissing" type="yesno" label="DocMissing" init="0" notnull="true" group="details" imported="false"/>
+		<field value="doc1Path" format="ebook" group="details" init="" label="Path" type="file"/>
+		<field value="doc1Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="doc1Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="doc2Path" format="ebook" group="details" init="" label="Path" type="file"/>
+		<field value="doc2Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="doc2Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="doc3Path" format="ebook" group="details" init="" label="Path" type="file"/>
+		<field value="doc3Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="doc3Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="doc4Path" format="ebook" group="details" init="" label="Path" type="file"/>
+		<field value="doc4Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="doc4Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="doc5Path" format="ebook" group="details" init="" label="Path" type="file"/>
+		<field value="doc5Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="doc5Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="doc6Path" format="ebook" group="details" init="" label="Path" type="file"/>
+		<field value="doc6Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="doc6Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="doc7Path" format="ebook" group="details" init="" label="Path" type="file"/>
+		<field value="doc7Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="doc7Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="doc8Path" format="ebook" group="details" init="" label="Path" type="file"/>
+		<field value="doc8Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="doc8Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="doc9Path" format="ebook" group="details" init="" label="Path" type="file"/>
+		<field value="doc9Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="doc9Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		
+		<field value="tab" format="" group="details" init="" label="Tab" type="file"/>
+		<field value="tabFormat" type="history text" label="TabFormat" init="GPX" group="details" imported="false"/>
+		<field value="tabMissing" type="yesno" label="TabMissing" init="0" notnull="true" group="details" imported="false"/>
+		<field value="tab1Path" group="details" init="" label="Path" type="file"/>
+		<field value="tab1Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="tab1Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="tab2Path" group="details" init="" label="Path" type="file"/>
+		<field value="tab2Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="tab2Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="tab3Path" group="details" init="" label="Path" type="file"/>
+		<field value="tab3Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="tab3Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="tab4Path" group="details" init="" label="Path" type="file"/>
+		<field value="tab4Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="tab4Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="tab5Path" group="details" init="" label="Path" type="file"/>
+		<field value="tab5Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="tab5Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="tab6Path" group="details" init="" label="Path" type="file"/>
+		<field value="tab6Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="tab6Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="tab7Path" group="details" init="" label="Path" type="file"/>
+		<field value="tab7Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="tab7Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="tab8Path" group="details" init="" label="Path" type="file"/>
+		<field value="tab8Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="tab8Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<field value="tab9Path" group="details" init="" label="Path" type="file"/>
+		<field value="tab9Format" type="history text" label="Format" init="" group="details" imported="false"/>
+		<field value="tab9Name" type="history text" label="Name" init="" group="details" imported="false"/>
+		<!--
+		
+		    REVIEW
+				
+		-->
+		<field value="seen" type="yesno" label="Seen" init="0" notnull="true" group="details" imported="false"/>
+		<field value="rating" type="number" displayas="graphical" label="PanelRating" init="0" min="0" max="10" group="review" imported="true"/>
+		<field value="ratingpress" type="number" displayas="graphical" label="PanelPressRating" init="0" min="0" max="10" group="info" imported="true"/>
+		<field value="comment" type="long text" label="Comment" init="" group="review" imported="true"/>
+	</fields>
+	<filters>
+		<!--<group label="General">
+			<filter field="title" comparison="contain"/>
+			<filter field="original" comparison="contain"/>
+			<filter field="director" comparison="contain"/>
+			<filter field="genre" comparison="contain" quick="true"/>
+			<filter field="actors" comparison="contain"/>
+			<filter field="age" label="FilterAudienceAge" comparison="le" numeric="true" quick="true"/>
+			<filter field="date" comparison="range" numeric="true" preprocess="extractYear"/>
+		</group> -->
+		<group label="Reviews">
+			<filter field="seen" comparison="eq" values="both" labeloff="FilterSeenNo" labelon="FilterSeenYes" quick="true"/>
+			<filter field="rating" comparison="ge" numeric="true" labelselect="FilterRatingSelect" quick="true"/>
+		</group>
+		<group label="Series">
+			<filter field="series" comparison="contain"  quick="true"/>
+		</group>
+		<group label="Songs">
+			<filter field="song" comparison="contain" quick="true"/>
+		</group>
+		<group label="Artists">
+			<filter field="artist" comparison="contain" quick="true"/>
+		</group>
+		<group label="Genres">
+			<filter field="genre" comparison="contain" quick="true"/>
+		</group>
+		<group label="Techniques">
+			<filter field="technique" comparison="contain" quick="true"/>
+		</group>
+	</filters>
+	<panels>
+		<panel name="form" label="PanelForm" editable="true">
+			<item type="line">
+				<item type="value" for="id" width="5" nomargin="true"/>
+				<item type="value" for="title" expand="true" nomargin="true"/>
+				<item type="special" for="searchButton" nomargin="true"/>
+				<item type="special" for="refreshButton" nomargin="true"/>
+			</item>
+			<item type="line">
+				<item type="box">
+					<item type="value" for="image" width="350" height="500"/>
+				</item>
+				<item type="notebook" expand="true">
+					<item type="tab" value="info" title="Identification">
+						<item type="expander" title="Publishers" collapsed="%publisher%">
+							<item type="value" for="publisher" colspan="2"/>
+						</item>
+						<item type="expander" title="Series" collapsed="%series%">
+							<item type="value" for="series" colspan="2"/>
+						</item>
+						<item type="expander" title="Directors" collapsed="%director%">
+							<item type="value" for="director"/>
+						</item>
+						<item type="table" rows="6" cols="4">
+							<item type="label" for="date" row="0" col="0"/>
+							<item type="value" for="date" row="0" col="1" expand="horizontal"/>
+							<item type="label" for="time" row="0" col="2"/>
+							<item type="value" for="time" row="0" col="3" expand="horizontal"/>
+							<item type="label" for="dvd" row="1" col="0"/>
+							<item type="value" for="dvd" row="1" col="1"/>
+							<item type="label" for="volume" row="1" col="2"/>
+							<item type="value" for="volume" row="1" col="3"/>
+							<item type="label" for="identifier" row="2" col="0"/>
+							<item type="value" for="identifier" row="2" col="1"/>
+							<item type="label" for="upc" row="2" col="2"/>
+							<item type="value" for="upc" row="2" col="3"/>
+							<item type="label" for="isbn10" row="3" col="0"/>
+							<item type="value" for="isbn10" row="3" col="1"/>
+							<item type="label" for="isbn13" row="3" col="2"/>
+							<item type="value" for="isbn13" row="3" col="3"/>
+							<item type="label" for="webPage" row="4" col="0"/>
+							<item type="value" for="webPage" row="4" col="1" colspan="3"/>
+							<item type="label" for="webSource" row="5" col="0"/>
+							<item type="value" for="webSource" row="5" col="1" colspan="3"/>
+						</item>
+						<item type="table" rows="2" cols="2" expand="true">
+							<item type="label" for="synopsis" row="0" col="0"/>
+							<item type="value" for="synopsis" row="1" col="0" colspan="2" expand="true"/>
+						</item>
+					</item>
+					<!-- end tab -->
+					<item type="tab" value="details" title="Details">
+						<item type="expander" title="Instruments" collapsed="%instrument%">
+							<item type="value" for="instrument"/>
+						</item>
+						<item type="expander" title="Genres" collapsed="%genre%">
+							<item type="value" for="genre"/>
+						</item>
+						<item type="expander" title="Performers" collapsed="%actors%">
+							<item type="value" for="actors"/>
+						</item>
+						<item type="expander" title="Songs" collapsed="%song%">
+							<item type="value" for="song"/>
+						</item>
+						<item type="expander" title="Artists" collapsed="%artist%">
+							<item type="value" for="artist"/>
+						</item>
+						<item type="expander" title="Techniques" collapsed="%technique%">
+							<item type="value" for="technique"/>
+						</item>
+						<item type="expander" title="Exercises" collapsed="%exercise%">
+							<item type="value" for="exercise"/>
+						</item>
+						<item type="expander" title="Levels" collapsed="%level%">
+							<item type="value" for="level"/>
+						</item>
+						<item type="expander" title="Keys" collapsed="%key%">
+							<item type="value" for="key"/>
+						</item>
+						<item type="expander" title="Tunings" collapsed="%tuning%">
+							<item type="value" for="tuning"/>
+						</item>
+					</item>
+					<item type="tab" value="video" title="Video">
+						<item type="line">
+							<item type="value" for="videoMissing"/>
+						</item>
+						<item type="expander" title="Video1" collapsed="%video1Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="video1Path" row="0" col="1"/>
+								<item type="value" for="video1Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="video1Name" row="1" col="3"/>
+								<item type="value" for="video1Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="video1Format" row="1" col="1"/>
+								<item type="value" for="video1Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="video1Path" row="1" col="5"/>
+								<item type="extractor" for="video1Path" row="1" col="6"/>
+							</item>
+						</item>
+						<item type="expander" title="Video2" collapsed="%video2Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="video2Path" row="0" col="1"/>
+								<item type="value" for="video2Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="video2Name" row="1" col="3"/>
+								<item type="value" for="video2Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="video2Format" row="1" col="1"/>
+								<item type="value" for="video2Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="video2Path" row="1" col="5"/>
+								<item type="extractor" for="video2Path" row="1" col="6"/>
+							</item>
+						</item>
+						<item type="expander" title="Video3" collapsed="%video3Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="video3Path" row="0" col="1"/>
+								<item type="value" for="video3Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="video3Name" row="1" col="3"/>
+								<item type="value" for="video3Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="video3Format" row="1" col="1"/>
+								<item type="value" for="video3Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="video3Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="video3Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Video4" collapsed="%video4Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="video4Path" row="0" col="1"/>
+								<item type="value" for="video4Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="video4Name" row="1" col="3"/>
+								<item type="value" for="video4Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="video4Format" row="1" col="1"/>
+								<item type="value" for="video4Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="video4Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="video4Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Video5" collapsed="%video5Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="video5Path" row="0" col="1"/>
+								<item type="value" for="video5Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="video5Name" row="1" col="3"/>
+								<item type="value" for="video5Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="video5Format" row="1" col="1"/>
+								<item type="value" for="video5Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="video5Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="video5Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Video6" collapsed="%video6Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="video6Path" row="0" col="1"/>
+								<item type="value" for="video6Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="video6Name" row="1" col="3"/>
+								<item type="value" for="video6Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="video6Format" row="1" col="1"/>
+								<item type="value" for="video6Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="video6Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="video6Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Video7" collapsed="%video7Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="video7Path" row="0" col="1"/>
+								<item type="value" for="video7Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="video7Name" row="1" col="3"/>
+								<item type="value" for="video7Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="video7Format" row="1" col="1"/>
+								<item type="value" for="video7Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="video7Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="video7Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Video8" collapsed="%video8Name%" row="0" col="0">
+							<item type="table" rows="2" cols="8" expand="true">
+								<item type="label" for="video8Path" row="0" col="1"/>
+								<item type="value" for="video8Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="video8Name" row="1" col="3"/>
+								<item type="value" for="video8Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="video8Format" row="1" col="1"/>
+								<item type="value" for="video8Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="video8Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="video8Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Video9" collapsed="%video9Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="video9Path" row="0" col="1"/>
+								<item type="value" for="video9Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="video9Name" row="1" col="3"/>
+								<item type="value" for="video9Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="video9Format" row="1" col="1"/>
+								<item type="value" for="video9Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="video9Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="video9Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+
+
+					</item>
+					<item type="tab" value="audio" title="Audio">
+						<item type="line">
+							<item type="value" for="audioMissing"/>
+						</item>
+						<item type="expander" title="Audio1" collapsed="%audio1Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="audio1Path" row="0" col="1"/>
+								<item type="value" for="audio1Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="audio1Name" row="1" col="3"/>
+								<item type="value" for="audio1Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="audio1Format" row="1" col="1"/>
+								<item type="value" for="audio1Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="audio1Path" row="1" col="5"/>
+								<item type="extractor" for="audio1Path" row="1" col="6"/>
+							</item>
+						</item>
+						<item type="expander" title="Audio2" collapsed="%audio2Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="audio2Path" row="0" col="1"/>
+								<item type="value" for="audio2Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="audio2Name" row="1" col="3"/>
+								<item type="value" for="audio2Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="audio2Format" row="1" col="1"/>
+								<item type="value" for="audio2Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="audio2Path" row="1" col="5"/>
+								<item type="extractor" for="audio2Path" row="1" col="6"/>
+							</item>
+						</item>
+						<item type="expander" title="Audio3" collapsed="%audio3Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="audio3Path" row="0" col="1"/>
+								<item type="value" for="audio3Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="audio3Name" row="1" col="3"/>
+								<item type="value" for="audio3Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="audio3Format" row="1" col="1"/>
+								<item type="value" for="audio3Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="audio3Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="audio3Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Audio4" collapsed="%audio4Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="audio4Path" row="0" col="1"/>
+								<item type="value" for="audio4Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="audio4Name" row="1" col="3"/>
+								<item type="value" for="audio4Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="audio4Format" row="1" col="1"/>
+								<item type="value" for="audio4Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="audio4Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="audio4Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Audio5" collapsed="%audio5Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="audio5Path" row="0" col="1"/>
+								<item type="value" for="audio5Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="audio5Name" row="1" col="3"/>
+								<item type="value" for="audio5Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="audio5Format" row="1" col="1"/>
+								<item type="value" for="audio5Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="audio5Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="audio5Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Audio6" collapsed="%audio6Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="audio6Path" row="0" col="1"/>
+								<item type="value" for="audio6Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="audio6Name" row="1" col="3"/>
+								<item type="value" for="audio6Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="audio6Format" row="1" col="1"/>
+								<item type="value" for="audio6Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="audio6Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="audio6Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Audio7" collapsed="%audio7Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="audio7Path" row="0" col="1"/>
+								<item type="value" for="audio7Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="audio7Name" row="1" col="3"/>
+								<item type="value" for="audio7Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="audio7Format" row="1" col="1"/>
+								<item type="value" for="audio7Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="audio7Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="audio7Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Audio8" collapsed="%audio8Name%" row="0" col="0">
+							<item type="table" rows="2" cols="8" expand="true">
+								<item type="label" for="audio8Path" row="0" col="1"/>
+								<item type="value" for="audio8Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="audio8Name" row="1" col="3"/>
+								<item type="value" for="audio8Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="audio8Format" row="1" col="1"/>
+								<item type="value" for="audio8Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="audio8Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="audio8Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Audio9" collapsed="%audio9Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="audio9Path" row="0" col="1"/>
+								<item type="value" for="audio9Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="audio9Name" row="1" col="3"/>
+								<item type="value" for="audio9Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="audio9Format" row="1" col="1"/>
+								<item type="value" for="audio9Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="audio9Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="audio9Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+					</item>
+					<item type="tab" value="doc" title="Doc">
+						<item type="line">
+							<item type="value" for="docMissing"/>
+						</item>
+						<item type="expander" title="Doc1" collapsed="%doc1Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="doc1Path" row="0" col="1"/>
+								<item type="value" for="doc1Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="doc1Name" row="1" col="3"/>
+								<item type="value" for="doc1Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="doc1Format" row="1" col="1"/>
+								<item type="value" for="doc1Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="doc1Path" row="1" col="5"/>
+								<item type="extractor" for="doc1Path" row="1" col="6"/>
+							</item>
+						</item>
+						<item type="expander" title="Doc2" collapsed="%doc2Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="doc2Path" row="0" col="1"/>
+								<item type="value" for="doc2Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="doc2Name" row="1" col="3"/>
+								<item type="value" for="doc2Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="doc2Format" row="1" col="1"/>
+								<item type="value" for="doc2Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="doc2Path" row="1" col="5"/>
+								<item type="extractor" for="doc2Path" row="1" col="6"/>
+							</item>
+						</item>
+						<item type="expander" title="Doc3" collapsed="%doc3Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="doc3Path" row="0" col="1"/>
+								<item type="value" for="doc3Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="doc3Name" row="1" col="3"/>
+								<item type="value" for="doc3Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="doc3Format" row="1" col="1"/>
+								<item type="value" for="doc3Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="doc3Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="doc3Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Doc4" collapsed="%doc4Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="doc4Path" row="0" col="1"/>
+								<item type="value" for="doc4Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="doc4Name" row="1" col="3"/>
+								<item type="value" for="doc4Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="doc4Format" row="1" col="1"/>
+								<item type="value" for="doc4Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="doc4Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="doc4Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Doc5" collapsed="%doc5Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="doc5Path" row="0" col="1"/>
+								<item type="value" for="doc5Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="doc5Name" row="1" col="3"/>
+								<item type="value" for="doc5Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="doc5Format" row="1" col="1"/>
+								<item type="value" for="doc5Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="doc5Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="doc5Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Doc6" collapsed="%doc6Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="doc6Path" row="0" col="1"/>
+								<item type="value" for="doc6Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="doc6Name" row="1" col="3"/>
+								<item type="value" for="doc6Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="doc6Format" row="1" col="1"/>
+								<item type="value" for="doc6Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="doc6Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="doc6Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Doc7" collapsed="%doc7Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="doc7Path" row="0" col="1"/>
+								<item type="value" for="doc7Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="doc7Name" row="1" col="3"/>
+								<item type="value" for="doc7Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="doc7Format" row="1" col="1"/>
+								<item type="value" for="doc7Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="doc7Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="doc7Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Doc8" collapsed="%doc8Name%" row="0" col="0">
+							<item type="table" rows="2" cols="8" expand="true">
+								<item type="label" for="doc8Path" row="0" col="1"/>
+								<item type="value" for="doc8Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="doc8Name" row="1" col="3"/>
+								<item type="value" for="doc8Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="doc8Format" row="1" col="1"/>
+								<item type="value" for="doc8Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="doc8Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="doc8Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Doc9" collapsed="%doc9Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="doc9Path" row="0" col="1"/>
+								<item type="value" for="doc9Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="doc9Name" row="1" col="3"/>
+								<item type="value" for="doc9Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="doc9Format" row="1" col="1"/>
+								<item type="value" for="doc9Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="doc9Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="doc9Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+					</item>
+					<item type="tab" value="tab" title="Tab">
+						<item type="line">
+							<item type="value" for="tabMissing"/>
+						</item>
+						<item type="expander" title="Tab1" collapsed="%tab1Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="tab1Path" row="0" col="1"/>
+								<item type="value" for="tab1Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="tab1Name" row="1" col="3"/>
+								<item type="value" for="tab1Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="tab1Format" row="1" col="1"/>
+								<item type="value" for="tab1Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="tab1Path" row="1" col="5"/>
+								<item type="extractor" for="tab1Path" row="1" col="6"/>
+							</item>
+						</item>
+						<item type="expander" title="Tab2" collapsed="%tab2Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="tab2Path" row="0" col="1"/>
+								<item type="value" for="tab2Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="tab2Name" row="1" col="3"/>
+								<item type="value" for="tab2Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="tab2Format" row="1" col="1"/>
+								<item type="value" for="tab2Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="tab2Path" row="1" col="5"/>
+								<item type="extractor" for="tab2Path" row="1" col="6"/>
+							</item>
+						</item>
+						<item type="expander" title="Tab3" collapsed="%tab3Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="tab3Path" row="0" col="1"/>
+								<item type="value" for="tab3Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="tab3Name" row="1" col="3"/>
+								<item type="value" for="tab3Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="tab3Format" row="1" col="1"/>
+								<item type="value" for="tab3Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="tab3Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="tab3Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Tab4" collapsed="%tab4Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="tab4Path" row="0" col="1"/>
+								<item type="value" for="tab4Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="tab4Name" row="1" col="3"/>
+								<item type="value" for="tab4Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="tab4Format" row="1" col="1"/>
+								<item type="value" for="tab4Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="tab4Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="tab4Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Tab5" collapsed="%tab5Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="tab5Path" row="0" col="1"/>
+								<item type="value" for="tab5Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="tab5Name" row="1" col="3"/>
+								<item type="value" for="tab5Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="tab5Format" row="1" col="1"/>
+								<item type="value" for="tab5Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="tab5Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="tab5Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Tab6" collapsed="%tab6Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="tab6Path" row="0" col="1"/>
+								<item type="value" for="tab6Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="tab6Name" row="1" col="3"/>
+								<item type="value" for="tab6Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="tab6Format" row="1" col="1"/>
+								<item type="value" for="tab6Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="tab6Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="tab6Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Tab7" collapsed="%tab7Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="tab7Path" row="0" col="1"/>
+								<item type="value" for="tab7Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="tab7Name" row="1" col="3"/>
+								<item type="value" for="tab7Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="tab7Format" row="1" col="1"/>
+								<item type="value" for="tab7Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="tab7Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="tab7Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Tab8" collapsed="%tab8Name%" row="0" col="0">
+							<item type="table" rows="2" cols="8" expand="true">
+								<item type="label" for="tab8Path" row="0" col="1"/>
+								<item type="value" for="tab8Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="tab8Name" row="1" col="3"/>
+								<item type="value" for="tab8Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="tab8Format" row="1" col="1"/>
+								<item type="value" for="tab8Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="tab8Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="tab8Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+						<item type="expander" title="Tab9" collapsed="%tab9Name%" row="0" col="0">
+							<item type="table" rows="2" cols="7" expand="true">
+								<item type="label" for="tab9Path" row="0" col="1"/>
+								<item type="value" for="tab9Path" row="0" col="2" colspan="5"/>
+								<item type="label" for="tab9Name" row="1" col="3"/>
+								<item type="value" for="tab9Name" row="1" col="4" expand="horizontal"/>
+								<item type="label" for="tab9Format" row="1" col="1"/>
+								<item type="value" for="tab9Format" row="1" col="2" width="6"/>
+								<item type="launcher" for="tab9Path" row="1" col="5" nomargin="true"/>
+								<item type="extractor" for="tab9Path" row="1" col="6" nomargin="true"/>
+							</item>
+						</item>
+					</item>
+					<item type="tab" value="review" title="Review">
+						<item type="line">
+							<item type="value" for="seen"/>
+						</item>
+						<item type="table" rows="1" cols="4">
+							<item type="label" for="rating" row="0" col="0"/>
+							<item type="value" for="rating" row="0" col="1"/>
+							<item type="label" for="ratingpress" row="0" col="2"/>
+							<item type="value" for="ratingpress" row="0" col="3"/>
+						</item>
+						<item type="label" for="comment"/>
+						<item type="value" for="comment" expand="true"/>
+					</item>
+				</item>
+				<!-- end notebook -->
+			</item>
+			<item type="line" homogeneous="true">
+				<item type="special" for="deleteButton" expand="true"/>
+			</item>
+		</panel>
+		<panel name="compact" label="PanelCompact" editable="true">
+			<item type="line">
+				<item type="value" for="id" width="5"/>
+				<item type="value" for="title" expand="true"/>
+				<item type="special" for="searchButton"/>
+				<item type="special" for="deleteButton"/>
+			</item>
+			<item type="line">
+				<item type="box">
+					<item type="value" for="image" width="130" height="170"/>
+				</item>
+				<item type="box" expand="true">
+					<item type="table" for="title" rows="7" cols="8">
+						<item type="label" for="date" row="1" col="0"/>
+						<item type="value" for="date" row="1" col="1" width="18" expand="true"/>
+						<item type="label" for="time" row="1" col="3"/>
+						<item type="value" for="time" row="1" col="4" width="8" expand="true"/>
+						<item type="label" for="director" row="2" col="0"/>
+						<item type="value" for="director" row="2" col="1" width="18"/>
+						<!--	<item type="label" for="ratingpress" row="2" col="3"/>
+						<item type="value" for="ratingpress" row="2" col="4"/>-->
+						<item type="label" for="video1Path" row="2" col="6"/>
+						<item type="value" for="video1Path" row="2" col="7" width="8"/>
+						<item type="label" for="series" row="3" col="0"/>
+						<item type="value" for="series" row="3" col="1" width="8"/>
+						<item type="label" for="video1Format" row="4" col="0"/>
+						<item type="value" for="video1Format" row="4" col="1" width="8"/>
+						<item type="label" for="identifier" row="5" col="0"/>
+						<item type="value" for="identifier" row="5" col="1"/>
+						<item type="value" for="seen" row="5" col="6" colspan="2"/>
+						<item type="label" for="rating" row="5" col="3"/>
+						<item type="value" for="rating" row="5" col="4"/>
+					</item>
+					<item type="expander" title="Genres" collapsed="%genre%">
+						<item type="value" for="genre"/>
+					</item>
+					<item type="expander" title="Performers" collapsed="%actors%">
+						<item type="value" for="actors"/>
+					</item>
+				</item>
+			</item>
+			<item type="table" rows="2" cols="2" expand="true">
+				<item type="label" for="synopsis" row="0" col="0"/>
+				<item type="value" for="synopsis" row="0" col="1" expand="true"/>
+				<item type="label" for="comment" row="1" col="0"/>
+				<item type="value" for="comment" row="1" col="1" expand="true"/>
+			</item>
+			<item type="line">
+				<item type="box">
+					<item type="value" for="webPage" place="end" width="200"/>
+				</item>
+			</item>
+		</panel>
+		<panel name="readonly" label="PanelReadOnly" editable="false">
+			<item type="table" rows="2" cols="3">
+				<item type="value" for="title" style="header" row="0" col="0" colspan="3" expand="true"/>
+				<item type="box" row="1" col="0" width="100" expand="false" style="page"/>
+				<item type="box" row="1" col="2" width="100" expand="false" style="box">
+					<item type="formatted" name="fullrating" value="%rating%/10" style="box" nomargin="true"/>
+					<item type="value" for="seen" style="box" nomargin="true" values="seen"/>
+				</item>
+			</item>
+			<item type="line">
+				<item type="box" width="150" style="page">
+					<item type="value" for="image"/>
+				</item>
+				<item type="box" expand="true">
+					<item type="table" rows="6" cols="2" expand="true">
+						<item type="label" for="date" row="0" col="0"/>
+						<item type="value" for="date" row="0" col="1" expand="true"/>
+						<item type="label" for="director" row="1" col="0"/>
+						<item type="value" for="director" row="1" col="1" expand="true"/>
+						<item type="label" for="time" row="2" col="0"/>
+						<item type="value" for="time" row="2" col="1" expand="true"/>
+						<item type="label" for="genre" row="3" col="0"/>
+						<item type="value" for="genre" flat="true" row="3" col="1" expand="true"/>
+						<!--<item type="label" for="ratingpress" row="6" col="0"/>
+						<item type="formatted" name="fullRatingpress" value="%ratingpress%/10" row="6" col="1"/>-->
+					</item>
+				</item>
+			</item>
+			<item type="box">
+				<item type="table" rows="4" cols="2" expand="true">
+					<item type="label" for="actors" row="1" col="0"/>
+					<item type="value" for="actors" row="1" col="1" expand="true" flat="true" height="100"/>
+					<item type="label" for="synopsis" row="2" col="0"/>
+					<item type="value" for="synopsis" row="2" col="1" height="100" expand="true"/>
+					<item type="label" for="comment" row="3" col="0"/>
+					<item type="value" for="comment" row="3" col="1" height="100" expand="true"/>
+				</item>
+				<!--<item type="expander" title="Details">
+					<item type="table" rows="8" cols="2" expand="true">
+						<item type="label" for="video1Format" row="0" col="0"/>
+						<item type="formatted" name="fullformat" value="%format% (%number%)" row="0" col="1" expand="true"/>
+						<item type="label" for="region" row="1" col="0"/>
+						<item type="value" for="region" row="1" col="1" expand="true"/>
+						<item type="label" for="place" row="2" col="0"/>
+						<item type="value" for="place" row="2" col="1" expand="true"/>
+						<item type="label" for="identifier" row="3" col="0"/>
+						<item type="value" for="identifier" row="3" col="1" expand="true"/>
+						<item type="label" for="serie" row="4" col="0"/>
+						<item type="value" for="serie" row="4" col="1" expand="true"/>
+						<item type="label" for="audio" row="5" col="0"/>
+						<item type="value" for="audio" flat="true" row="5" col="1" expand="true"/>
+						<item type="label" for="subt" row="6" col="0"/>
+						<item type="value" for="subt" flat="true" row="6" col="1" expand="true"/>
+						<item type="label" for="video1Path" row="7" col="0"/>
+						<item type="value" for="video1Path" row="7" col="1" expand="true"/>
+					</item>
+				</item>-->
+				<!--<item type="expander" title="PanelLending">
+					<item type="table" rows="4" cols="2" expand="true">
+						<item type="label" for="borrower" row="0" col="0"/>
+						<item type="value" for="borrower" row="0" col="1" expand="true"/>
+						<item type="label" for="lendDate" row="1" col="0"/>
+						<item type="value" for="lendDate" row="1" col="1" expand="true"/>
+						<item type="line" row="2" col="0" colspan="2" height="12" expand="true"/>
+						<item type="line"  row="3" col="0" colspan="2" expand="true">
+							<item type="box" width="50" style="page"/>
+							<item type="value" for="borrowings" expand="true"/>
+							<item type="box" width="50" style="page"/>
+						</item>
+					</item>
+				</item>
+				<item type="expander" title="PanelTags">
+					<item expand="true" for="tags" type="value" />
+					<item type="value" for="favourite" values="favouriteYesno" collapse="true"/>
+				</item> -->
+			</item>
+		</panel> -->
+	</panels>
+</collection>
