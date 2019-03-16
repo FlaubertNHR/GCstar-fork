@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Collection de jouets de constructions',
+        CollectionDescription => 'Collection de jouets de construction',
         Items => {0 => 'Ensemble',
                   1 => 'Ensemble',
                   X => 'Ensembles',

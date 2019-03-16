@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Stamp collection',
+        CollectionDescription => 'Stamps collection',
         Items => {0 => 'Stamps',
                   1 => 'Stamp',
                   X => 'Stamps',

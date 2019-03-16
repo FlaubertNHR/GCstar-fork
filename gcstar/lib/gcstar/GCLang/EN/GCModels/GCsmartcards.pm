@@ -31,7 +31,7 @@
 
     our %lang = (
     
-        CollectionDescription => 'Smart card collection',
+        CollectionDescription => 'Smart cards collection',
         Items => {0 => 'Smart cards',
                   1 => 'Smart card',
                   X => 'Smart cards'},
