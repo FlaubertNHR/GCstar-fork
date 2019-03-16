@@ -44,9 +44,11 @@
             - Amazon : various improvements
             
         * Plugins unavailable
-            - TheLegacy (VideoGames) : closed before enforcement of GDPR
-            - ComicBookDb (Comics) : unavailable from Europe, may require a 
+            - TheLegacy (VideoGames) : closed because of the enforcement of GDPR
+            - ComicBookDb (Comics) : unavailable from Europe (GDPR), may require a 
               proxy or VPN
+            - ReservoirJeux (BoarGames) : closed site
+            
 
         * New features for developers
             - Small changes in builders (Windows)

@@ -6,8 +6,8 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Plugin        | Lang | Authors           | Status | Comment |
 | ------        | ---- |-------            | ------ | ------- |
 | BoardGamegeek | EN   | Zombiepig         | ok     |         |
-| ReservoirJeux | FR   | Florent - Kerenoc | ok     |         |
 | TricTrac      | FR   | Florent - Kerenoc | ok     |         |
+|~~ReservoirJeux~~ | FR   | Florent - Kerenoc | ok     | closed site (removed) |
 
 
 ## Books

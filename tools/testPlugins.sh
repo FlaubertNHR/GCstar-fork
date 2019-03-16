@@ -294,9 +294,10 @@ test_VideoGames() {
 test_BoardGames() {
     collection_header "BOARD GAMES                                                     "
     test_site BoardGames GCboardgames BoardGameGeek "Board Game Geek" "Carcassonne"
-    test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"
     test_site BoardGames GCboardgames TricTrac      "Tric Trac"       "Carcassonne"
 
+    # test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"
+    
     merge_files GCboardgames BoardGames GCstar BoardGameGeek ReservoirJeux TricTrac
 }
 
@@ -422,13 +423,16 @@ test_Exports () {
  fi
 
 # test everything
+test_Coins
 test_BoardGames
 test_BuildingToys
 test_Books
 test_Comics
 test_Films
+test_Gadgets
 test_Musics
 test_VideoGames
+
 test_Exports
-test_Coins
-test_Gadgets
+
+
