@@ -48,7 +48,7 @@
             - ComicBookDb (Comics) : unavailable from Europe (GDPR), may require a 
               proxy or VPN
             - ReservoirJeux (BoarGames) : closed site
-            
+            - FNAC (FR) : protection system based on Javascript
 
         * New features for developers
             - Small changes in builders (Windows)

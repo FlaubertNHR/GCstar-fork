@@ -21,7 +21,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | BibliotekaNarodowa   | PL   | MW               | ok     | to fix (ISBN search) |
 | Bokkilden            | NO   | Tian             | ok     | |
 | Chapitre             | FR   | TPF-Kerenoc      | ok     | |
-| Doubanbook 豆瓣       | ZH   | BW               | ok     | |
+| Doubanbook 豆瓣               | ZH   | BW               | ok     | |
 | Fnac (FR)            | FR   | TPF-Kerenoc      | ok     | |
 | Google Books (MW)    | EN   | MW               | ok     | to fix (covers) | 
 | Le-Livre             | FR   | Varkolak         | ok     | |
@@ -32,6 +32,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Bol                  | IT   | TPF-UnclePetros  | nok    | to fix (moved to Mondadori) |
 | Buscape              | PT   | TPF              | nok    | to fix | 
 | Casadelibro          | ES   | PPF              | nok    | to fix | 
+| Fnac (FR)            | FR   | TPF-Kerenoc      | nok    | to fix : protection system |
 | Fnac (PT)            | PT   | TPF              | nok    | to fix |
 | InternetBookshop IBS | IT   | TPF              | nok    | to fix (moved to IBS.it) |
 | ISBNdb               | EN   | TPF              | nok    | to fix | 
