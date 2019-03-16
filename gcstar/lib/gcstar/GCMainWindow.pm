@@ -3408,6 +3408,10 @@ use Gtk2;
             {
                 $value = $self->{items}->valueToDisplayed($value, $field) || $value;
             }
+            elsif ($type eq 'button')
+            {
+                $value =~ s/.*##//;
+            }
             if ($field eq $self->{model}->{commonFields}->{title})
             {
                $value = $self->transformTitle($value);

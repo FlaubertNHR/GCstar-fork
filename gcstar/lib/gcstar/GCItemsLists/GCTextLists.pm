@@ -934,6 +934,10 @@ use locale;
                     {
                         $sorttype = "number";
                     }
+                    elsif (($parent->{model}->{fieldsInfo}->{$self->{collectionField}}->{type} eq 'button'))
+                    {
+                        $sorttype = "button";
+                    }
                     else
                     {                
                         $sorttype = "text";                    
@@ -967,6 +971,14 @@ use locale;
                 elsif ($sorttype eq "date")
                 {
                     push @$data, \&GCPreProcess::reverseDate;
+                }
+                elsif ($sorttype eq "button")
+                {
+                    push @$data, sub {
+                                        my $sortvalue = $_[0];
+                                        $sortvalue =~ s/.*##//;
+                                        return uc $sortvalue
+                    };
                 }
                 else
                 {

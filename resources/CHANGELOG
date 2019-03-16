@@ -21,6 +21,7 @@
               consistent
             - Support for the import of multiple files in command line mode : allows 
               to merge collections
+            - Items in list can be grouped by web site
 
         * New collections:
             - Gadgets : for devices and pieces of equipment, with search

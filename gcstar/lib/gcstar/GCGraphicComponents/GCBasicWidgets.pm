@@ -3069,7 +3069,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                       && (
                              ($id eq $model->{commonFields}->{id})
                           || ($id eq $model->{commonFields}->{title})
-                          || ($id eq $model->{commonFields}->{url})
+                          # allow grouping by web site (url)
+                          # || ($id eq $model->{commonFields}->{url})
                          )
                         );
                 next if ! $field->{label};
