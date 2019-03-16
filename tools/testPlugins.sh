@@ -24,23 +24,23 @@ alias perl="$PERL_BIN"
 
 count_file()
 {
-	if test -f $1
-	then
-		extension="${1##*.}"
-		case $extension in
-			"gcs")
-				echo $(grep -E 'title=|name=' $1 | wc) $1
-				;;
-    		"html")
-    			echo $(grep '<h2>' $1 | wc) $1
-    			;;
-    		*) 
-    			echo $(cat $1 | wc) $1
-    			;;
-    	esac	
-	else
-		echo "#### ERROR #### " $1
-	fi
+    if test -f $1
+    then
+        extension="${1##*.}"
+        case $extension in
+            "gcs")
+                echo $(grep -E 'title=|name=' $1 | wc) $1
+                ;;
+            "html")
+                echo $(grep '<h2>' $1 | wc) $1
+                ;;
+            *)
+                echo $(cat $1 | wc) $1
+                ;;
+        esac
+    else
+        echo "#### ERROR #### " $1
+    fi
 }
 
 merge_files()
@@ -50,25 +50,31 @@ merge_files()
     echo ''
   
     # collection type
-    C=$1
+    C=$2
     # root for test files
-    R=Test_$2
+    R=Test_$1
     # import type
     I=$3
     
     shift; shift ; shift
     
-    FILES=""
-    for i in $*
-    do
-      FILES="$FILES ${R}_$i.gcs"
-    done
+    if [ "$1" = "-f" ]
+    then
+        shift
+        FILES=$*
+    else
+        FILES=""
+        for i in $*
+        do
+            FILES="$FILES ${R}_$i.gcs"
+        done
+    fi
 
     perl "$GCSTAR" -x --collection $C -o ${R}_all.gcs -i $I $FILES
     
     perl "$GCSTAR" -x -e CSV \
          -o ${R}_all.csv ${R}_all.gcs
-  
+    
     echo "______________________________________________________________________________" 
     echo "Merged file"
     
@@ -77,10 +83,10 @@ merge_files()
  
     if test -f ${R}_all.gcs
     then
-    	echo $(grep -E 'title=|name=' ${R}_all.gcs | wc) ${R}_all.gcs
-    	echo $(cat ${R}_all.csv | wc) ${R}_all.csv
+        echo $(grep -E 'title=|name=' ${R}_all.gcs | wc) ${R}_all.gcs
+        echo $(cat ${R}_all.csv | wc) ${R}_all.csv
     else
-    	echo "#### ERROR ####  " ${R}_all.gcs
+        echo "#### ERROR ####  " ${R}_all.gcs
     fi
 }
 
@@ -191,8 +197,8 @@ test_Books() {
     # plugin for sites that closed
     # Alapage InternetBokHandeln LiberOnWeb Mareno
     
-    merge_files GCBooks Books GCstar AmazonCA AmazonDE AmazonFR AmazonUK AmazonUS Bdphile FnacFR GBooks \
-	       nooSFere BibliotekaNarodowa Bokkilden Chapitre.com Le-Livre
+    merge_files Books GCBooks GCstar AmazonCA AmazonDE AmazonFR AmazonUK AmazonUS Bdphile FnacFR GBooks \
+           nooSFere BibliotekaNarodowa Bokkilden Chapitre.com Le-Livre
 }
 
 test_Films() {
@@ -241,9 +247,9 @@ test_Films() {
     # plugin for sites that closed
     # Alapage Alpacine CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Mediadis MonsieurCinema
 
-    merge_files GCfims Films GCstar Allmovie Allocine AmazonDE AmazonFR AmazonUK AmazonUS \
-	       Animator AnimatorEN Animeka CSFD Douban DvDEmpire DVDPost FilmAffinityEN FilmAffinityES \
-	       FilmUP FilmWeb InternetBooksop IMDb MovieCovers MovieMeter OdeonHU OFDd
+    merge_files Films GCfims GCstar Allmovie Allocine AmazonDE AmazonFR AmazonUK AmazonUS \
+           Animator AnimatorEN Animeka CSFD Douban DvDEmpire DVDPost FilmAffinityEN FilmAffinityES \
+           FilmUP FilmWeb InternetBooksop IMDb MovieCovers MovieMeter OdeonHU OFDd
 }
 
 test_Comics() {
@@ -252,7 +258,7 @@ test_Comics() {
     test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen"
     test_site Comics GCcomics MangaSanctuary "Manga-Sanctuary" "Mushishi"
 
-    merge_files GCcomics Comics GCstar Bedetheque ComicBookDB MangaSanctuary
+    merge_files Comics GCcomics GCstar Bedetheque ComicBookDB MangaSanctuary
 }
 
 test_BuildingToys() {
@@ -287,8 +293,8 @@ test_VideoGames() {
     # Alapage, DicoDuNet, Ludus
     # test_site VideoGames GCgames TheLegacy    "TheLegacy"     "Keen"
 
-    merge_files GCgames VideoGames GCstar AmazonCA AmazonDE AmazonFR AmazonJP AmazonUK \
-		AmazonUS Gamespot JeuxVideoCom MobyGames
+    merge_files VideoGames GCgames GCstar AmazonCA AmazonDE AmazonFR AmazonJP AmazonUK \
+        AmazonUS Gamespot JeuxVideoCom MobyGames
 }
 
 test_BoardGames() {
@@ -298,7 +304,7 @@ test_BoardGames() {
 
     # test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"
     
-    merge_files GCboardgames BoardGames GCstar BoardGameGeek ReservoirJeux TricTrac
+    merge_files BoardGames GCboardgames GCstar BoardGameGeek TricTrac
 }
 
 test_Gadgets() {
@@ -308,42 +314,42 @@ test_Gadgets() {
     test_site Gadgets GCgadgets AmazonCA_Earphones "Amazon (CA)" "4905524727685" # _Earphones
     test_site Gadgets GCgadgets AmazonCA_Disk "Amazon (CA)" "0763649091173" # _Disk
     test_site Gadgets GCgadgets AmazonCA_Camera_bis "Amazon (CA)" "0074101037722" # _Camera_bis
-    merge_files GCgadgets Gadgets_AmazonCA GCstar Clock Earphones Disk Camera_bis 
+    merge_files Gadgets_AmazonCA GCgadgets GCstar Clock Earphones Disk Camera_bis 
 
     test_site Gadgets GCgadgets AmazonDE_Clock      "Amazon (DE)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonDE_Earphones  "Amazon (DE)" "4905524727685" # Earphones
     test_site Gadgets GCgadgets AmazonDE_Camera     "Amazon (DE)" "4548736014367" # Camera
     test_site Gadgets GCgadgets AmazonDE_Disk       "Amazon (DE)" "0763649091173" # Disk
     test_site Gadgets GCgadgets AmazonDE_Book       "Amazon (DE)" "978274915827"  # Livre
-    merge_files GCgadgets Gadgets_AmazonDE GCstar Clock Earphones Camera Disk Book
+    merge_files Gadgets_AmazonDE GCgadgets GCstar Clock Earphones Camera Disk Book
 
     test_site Gadgets GCgadgets AmazonFR_Clock      "Amazon (FR)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonFR_Earphones  "Amazon (FR)" "4905524727685" # Earphones
     test_site Gadgets GCgadgets AmazonFR_Camera     "Amazon (FR)" "4548736014367" # Camera
     test_site Gadgets GCgadgets AmazonFR_Disk       "Amazon (FR)" "0763649091173" # Disk
-    merge_files GCgadgets Gadgets_AmazonFR GCstar Clock Earphones Camera Disk
+    merge_files Gadgets_AmazonFR GCgadgets GCstar Clock Earphones Camera Disk
 
     test_site Gadgets GCgadgets AmazonUK_Clock      "Amazon (UK)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonUK_Earphones  "Amazon (UK)" "4905524727685" # Earphones
     test_site Gadgets GCgadgets AmazonUK_Camera     "Amazon (UK)" "4548736014367" # Camera
     test_site Gadgets GCgadgets AmazonUK_Disk       "Amazon (UK)" "0763649091173" # Disk
-    merge_files GCgadgets Gadgets_AmazonUK GCstar Clock Earphones Camera Disk
+    merge_files Gadgets_AmazonUK GCgadgets GCstar Clock Earphones Camera Disk
 
     test_site Gadgets GCgadgets AmazonUS_Clock      "Amazon (US)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonUS_Earphones  "Amazon (US)" "4905524727685" # Earphones
     test_site Gadgets GCgadgets AmazonUS_Disk       "Amazon (US)" "0763649091173" # Disk
     test_site Gadgets GCgadgets AmazonUS_Camera_bis "Amazon (US)" "0074101037722" # Camera bis
-    merge_files GCgadgets Gadgets_AmazonUS GCstar Clock Earphones Disk Camera_bis
+    merge_files Gadgets_AmazonUS GCgadgets GCstar Clock Earphones Disk Camera_bis
 
     test_site Gadgets GCgadgets UPCitemDB_Clock      "UPC item DB" "4905524962031" # Clock
     test_site Gadgets GCgadgets UPCitemDB_Earphones  "UPC item DB" "4905524727685" # Earphones
     test_site Gadgets GCgadgets UPCitemDB_Camera     "UPC item DB" "4548736014367" # Camera
     test_site Gadgets GCgadgets UPCitemDB_Disk       "UPC item DB" "0763649091173" # Disk
     test_site Gadgets GCgadgets UPCitemDB_Camera_bis "UPC item DB" "0074101037722" # Camera bis
-    merge_files GCgadgets Gadgets_UPCitemDB GCstar Clock Earphones Camera Disk Camera_bis
+    merge_files Gadgets_UPCitemDB GCgadgets GCstar Clock Earphones Camera Disk Camera_bis
 
-    merge_files GCgadgets Gadgets GCstar AmazonCA_all AmazonDE_all AmazonFR_all AmazonQC_all \
-		AmazonUK_all AmazonUS_all UPCitemDB_all
+    merge_files Gadgets GCgadgets GCstar AmazonCA_all AmazonDE_all AmazonFR_all AmazonQC_all \
+        AmazonUK_all AmazonUS_all UPCitemDB_all
 }
 
 test_Coins_Search() {
@@ -357,6 +363,7 @@ test_Coins_Search() {
 test_Coins() {
     # manual tests
     collection_header "COINS"
+    
     rm Tests_Coins.gcs
     test_Coins_Search "300 Euros"
     test_Coins_Search "277 Euros"
@@ -388,6 +395,8 @@ test_Coins() {
     test_Coins_Search "louisiane"
     test_Coins_Search "krugerrand"
     test_Coins_Search "Margrethe"
+
+    merge_files Coins GCcoins GCstar -f Test_Coin_*.gcs
 }
 
 test_export () {
