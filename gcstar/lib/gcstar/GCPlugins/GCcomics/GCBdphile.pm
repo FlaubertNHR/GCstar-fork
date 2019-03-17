@@ -104,7 +104,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 
     sub getSearchFieldsArray
     {
-        return ['writer','title','series'];
+        return ['title','series','writer'];
     }
 
     # getNumberPasses
@@ -469,6 +469,9 @@ use GCPlugins::GCcomics::GCcomicsCommon;
         };
 
         bless ($self, $class);
+
+        $self->{searchField} = ($self->getSearchFieldsArray())[0][0]
+        	if (! $self->{searchField});
 
         return $self;
     }

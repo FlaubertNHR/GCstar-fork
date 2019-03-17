@@ -256,6 +256,8 @@ use strict;
         $self->{plugin}->{title} = $title;
         $self->{plugin}->{type} = 'load';
         $self->{plugin}->{urlField} = $self->{model}->{commonFields}->{url};
+        $self->{plugin}->{pass} = 1;
+        
         $self->{plugin}->load;
         my $itemNumber = $self->{plugin}->getItemsNumber();
         $self->{plugin}->{type} = 'info';
