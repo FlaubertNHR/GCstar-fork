@@ -52,6 +52,12 @@ use strict;
         return $self->{parent}->setModel($model);
     }
 
+	sub formatLabel
+	{
+        my ($self, $format, $info) = @_;
+		return GCItemPanel::formatLabel(@_);		
+	}
+	
     sub transformTitle
     {
         my ($self, $title) = @_;
@@ -270,6 +276,13 @@ use strict;
             foreach (@{$self->{model}->{managedImages}})
             {
                 $info->{$_} = $self->downloadPicture($info->{$_});
+            }
+            foreach my $field (@{$self->{model}->{fieldsNames}})
+        	{
+            	if ($self->{model}->{fieldsInfo}->{$field}->{type} eq 'formatted')
+            	{
+            		$info->{$field} = $self->{parent}->formatLabel($self->{model}->{fieldsInfo}->{$field}->{init},$info);            		
+            	}
             }
             push @data, $info;
         }
