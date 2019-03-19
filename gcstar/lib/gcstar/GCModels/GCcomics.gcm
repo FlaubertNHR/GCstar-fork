@@ -29,7 +29,7 @@ name="GCcomics">
 		</fields>
 
 		<overlay>
-            		<image>subtle.png</image>
+            <image>subtle.png</image>
 			<paddingLeft>12</paddingLeft>
 			<paddingRight>11</paddingRight>
 			<paddingTop>12</paddingTop>
