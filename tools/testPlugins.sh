@@ -71,22 +71,21 @@ merge_files()
     fi
 
     perl "$GCSTAR" -x --collection $C -o ${R}_all.gcs -i $I $FILES
-    
     perl "$GCSTAR" -x -e CSV \
-         -o ${R}_all.csv ${R}_all.gcs
+         -o ${R}_all_csv.csv ${R}_all.gcs
     
     echo "______________________________________________________________________________" 
     echo "Merged file"
     
     count_file ${R}_all.gcs
-    count_file ${R}_all.csv
+    count_file ${R}_all_csv.csv
  
     if test -f ${R}_all.gcs
     then
         echo $(grep -E 'title=|name=' ${R}_all.gcs | wc) ${R}_all.gcs
-        echo $(cat ${R}_all.csv | wc) ${R}_all.csv
+        echo $(cat ${R}_all_csv.csv | wc) ${R}_all_csv.csv
     else
-        echo "#### ERROR ####  " ${R}_all.gcs
+        echo "#### ERROR #### " ${R}_all.gcs
     fi
 }
 
@@ -120,7 +119,7 @@ test_site() {
     #perl "$GCSTAR" -x -e External  --exportprefs "zip=>1" \
     #     -o ${T}_$3.gcz  ${T}_$3.gcs
     perl "$GCSTAR" -x -e CSV \
-         -o ${T}_$3.csv ${T}_$3.gcs
+         -o ${T}_$3_csv.csv ${T}_$3.gcs
     perl "$GCSTAR" -x -e Tellico \
          -o ${T}_$3.tc ${T}_$3.gcs
   
@@ -145,8 +144,8 @@ test_site() {
     count_file ${T}_$3_new.html
     echo "______________________________________________________________________________"
     echo "CSV file" 
-    count_file ${T}_$3.csv
-    count_file ${T}_$3.csv
+    count_file ${T}_$3_csv.csv
+    count_file ${T}_$3_csv.csv
     echo "________________________________________"
     echo "Tellico file" 
     count_file ${T}_$3.tc
@@ -254,11 +253,12 @@ test_Films() {
 
 test_Comics() {
     collection_header "COMICS                                     "
+    test_site Comics GCcomics Bdphile        "Bdphile"         "Aquablue"
     test_site Comics GCcomics Bedetheque     "Bedetheque"      "Aquablue"
     test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen"
     test_site Comics GCcomics MangaSanctuary "Manga-Sanctuary" "Mushishi"
 
-    merge_files Comics GCcomics GCstar Bedetheque ComicBookDB MangaSanctuary
+    merge_files Comics GCcomics GCstar BDphile Bedetheque ComicBookDB MangaSanctuary
 }
 
 test_BuildingToys() {
@@ -299,11 +299,11 @@ test_VideoGames() {
 
 test_BoardGames() {
     collection_header "BOARD GAMES                                                     "
+
     test_site BoardGames GCboardgames BoardGameGeek "Board Game Geek" "Carcassonne"
     test_site BoardGames GCboardgames TricTrac      "Tric Trac"       "Carcassonne"
 
-    # test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"
-    
+    # test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"   
     merge_files BoardGames GCboardgames GCstar BoardGameGeek TricTrac
 }
 
