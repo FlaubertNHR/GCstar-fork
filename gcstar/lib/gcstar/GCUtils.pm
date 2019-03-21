@@ -575,25 +575,18 @@ sub downloadFile
             close DEBUG_FILE;
             #utf8::decode($result);
         }
-        open FILE, ">:raw", localName("$dest");
-        print FILE $result || $response->content;
-        close FILE;
+        if ($dest)
+        {
+        	open FILE, ">:raw", localName("$dest");
+        	print FILE $result || $response->content;
+        	close FILE;
+        }
+        else
+        {
+        	return $result;
+        }
 }
-sub downloadFileOld
-{
-    my ($url, $dest, $settings) = @_;
-    my $browser = LWP::UserAgent->new;
-    if (!($settings->{options}->proxy =~ m/^#/))
-    {
-        $browser->proxy(['http','https'], $settings->{options}->proxy);
-    }
-    $browser->cookie_jar(HTTP::Cookies::Netscape->new(
-        'file' => $settings->{options}->cookieJar));
-    $browser->agent($settings->{agent});
-    $browser->ssl_opts(verify_hostname => 0);
-    $browser->default_headers->referer($url);
-    my $result = $browser->get($url, ':content_file' => localName($dest));
-}
+
 use POSIX qw/strftime/;
 sub timeToStr
 {
