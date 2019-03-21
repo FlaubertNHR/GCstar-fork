@@ -1,4 +1,4 @@
-package GCPlugins::GCMusicCourses::GCMusicCoursesCommon;
+package GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
 
 ###################################################
 #
@@ -31,7 +31,7 @@ use GCPlugins::GCPluginsBase;
 
 {
 
-    package GCPlugins::GCMusicCourses::GCMusicCoursesPluginsBase;
+    package GCPlugins::GCmusiccourses::GCMusicCoursesPluginsBase;
 
     use base qw(GCPluginParser);
 

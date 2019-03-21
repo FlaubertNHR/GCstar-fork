@@ -1,4 +1,4 @@
-package GCPlugins::GCMusicCourses::GCAlfred;
+package GCPlugins::GCmusiccourses::GCAlfred;
 
 ###################################################
 #
@@ -25,13 +25,13 @@ package GCPlugins::GCMusicCourses::GCAlfred;
 use strict;
 use utf8;
 
-use GCPlugins::GCMusicCourses::GCMusicCoursesCommon;
+use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
 
 {
 
     package GCPlugins::GCMusicCourses::GCPluginAlfred;
 
-    use base qw(GCPlugins::GCMusicCourses::GCMusicCoursesPluginsBase);
+    use base qw(GCPlugins::GCmusiccourses::GCMusicCoursesPluginsBase);
 
     sub start {
         my ( $self, $tagname, $attr, $attrseq, $origtext ) = @_;
