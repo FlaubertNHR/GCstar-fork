@@ -3,7 +3,7 @@ package GCPlugins::GCPluginsBase;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
-#  Copyright 2016-2018 Kerenoc
+#  Copyright 2016-2019 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -55,6 +55,7 @@ use utf8;
 
         $self->{itemIdx} = -1;
         $self->{itemsList} = ();
+        $self->{oldPass} = -1;
 
         bless ($self, $class);
         return $self;
@@ -80,39 +81,51 @@ use utf8;
         $self->checkProxy;
         $self->checkCookieJar;
          
-        $self->{itemIdx} = -1;
-        $self->{isInfo} = 0;
-        $self->{itemsList} = ();
-
+        # reset list if in a new pass for multi-pass plugin
+        if (! $self->{nextUrl} || $self->{pass} ne $self->{oldPass})
+        {
+            $self->{isInfo} = 0;
+            $self->{itemIdx} = -1;
+            $self->{itemsList} = ();
+        }
+        $self->{oldPass} = $self->{pass};
+        
         #my $word = uri_escape_utf8($self->{title});
         my $title2 = encode($self->getSearchCharset, $self->{title});
         my $word = uri_escape($title2);
         $word =~ s/%20/+/g;
         
-        my $post;
-        my $html;
-        
-        # For multi-pass plugins, the plugin will have set the url to load for 
-        # the next pass as nextUrl. If this doesn't exist, we're either on the 
-        # first pass, or only using a one-pass plugin, so call getSearchUrl
-        # to find the url to retrieve
-        if ($self->{nextUrl})
+        # loop while a nextUrl is provided (multi-pass plugin)
+        my $loop = 1;
+        while ($loop)
         {
-            $html = $self->loadPage($self->{nextUrl});
+            my $post;
+            my $html;
+            my $nextUrl;
+            $loop = 0;
+            # For multi-pass plugins, the plugin will have set the url to load for
+            # the next pass as nextUrl. If this doesn't exist, we're either on the
+            # first pass, or only using a one-pass plugin, so call getSearchUrl
+            # to find the url to retrieve
+            if ($self->{nextUrl})
+            {
+                $html = $self->loadPage($self->{nextUrl});
+            }
+            else
+            {
+                $html = $self->loadPage($self->getSearchUrl($word));
+            }
+            
+            return if (length $html eq 0);
+            $self->{parsingList} = 1;
+            $html = $self->preProcess($html);
+            decode_entities($html)
+                if $self->decodeEntitiesWanted;
+            $self->{inside} = undef;
+            $nextUrl = $self->{nextUrl};
+            $self->parse($html);
+            $loop = 1 if ($self->{nextUrl} && $nextUrl ne $self->{nextUrl});
         }
-        else
-        {
-            $html = $self->loadPage($self->getSearchUrl($word));    
-        }
-
-        return if (length $html eq 0);
-        $self->{parsingList} = 1;
-        $html = $self->preProcess($html);
-        decode_entities($html)
-            if $self->decodeEntitiesWanted;
-        $self->{inside} = undef;
-        $self->parse($html);
-        
         my @noConversion = @{$self->getNotConverted};
         foreach my $item (@{$self->{itemsList}})
         {
