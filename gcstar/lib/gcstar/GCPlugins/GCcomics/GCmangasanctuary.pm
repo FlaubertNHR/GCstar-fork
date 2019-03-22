@@ -3,8 +3,7 @@ package GCPlugins::GCcomics::GCmangasanctuary;
 ###################################################
 #
 #  Copyright 2005-2007 Tian
-#
-#  This file is part of GCstar.
+#  Copyright 2016-2019 Garenkreiz
 #
 #  GCstar is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -38,27 +37,69 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	sub start
 	{
 		my ( $self, $tagname, $attr, $attrseq, $origtext ) = @_;
-		if ( $self->{parsingList} )# partie en rapport à la page de résultats
+		
+		if ( $self->{parsingList} && $self->{pass} eq 1 )# partie en rapport à la page de résultats
 		{
 
 			#The interesting part to parse looks like this :
 			#<li class="row1"><a href="/manhwa-rebirth-vol-2-simple-s1397-p682.html">Rebirth #2</a> <span>Manhwa</span></li>
-			if ( $tagname eq "a" )
+			if ( $tagname eq "a" && $attr->{href} =~ m|bdd/manga/(\d+)-| && ! $self->{isDebut} )
 			{
 				$self->{isDebut} = 1;
 				$self->{itemIdx}++;
 				$self->{itemsList}[ $self->{itemIdx} ]->{url} = "http://www.manga-sanctuary.com" . $attr->{href};
-				$attr->{href} =~ m/\/(.*?)-.*-vol-\d+-(.*?)-s\d+-p\d+.html/;
-				$self->{itemsList}[ $self->{itemIdx} ]->{type} =  $1;
-				$self->{itemsList}[ $self->{itemIdx} ]->{format} = $2;
+				$self->{itemsList}[ $self->{itemIdx} ]->{url} = "https://www.manga-sanctuary.com/fiche_serie_editions.php?id=".$1;
+                $self->{itemsList}[ $self->{itemIdx}]->{nextUrl} = $attr->{href} = $self->{itemsList}[ $self->{itemIdx} ]->{url};
 			}
 		}
-		else# partie en rapport à la page de l'élément
+		elsif ( $self->{parsingList} && $self->{pass} eq 2 )# partie en rapport à la page de résultats
+		{
+
+			#The interesting part to parse looks like this :
+			#<li class="row1"><a href="/manhwa-rebirth-vol-2-simple-s1397-p682.html">Rebirth #2</a> <span>Manhwa</span></li>
+			if ( $tagname eq "a" && $attr->{href} =~ m|^/manga-| )
+			{
+				$self->{isDebut} = 1;
+				my $url = "http://www.manga-sanctuary.com" . $attr->{href};
+				# check if item was already detected
+				for(my $idx = 0; $idx <= $self->{itemIdx};$idx++)
+				{
+					if ($url eq $self->{itemsList}[$idx]->{url})
+					{
+						return;
+					}
+				}
+				$self->{itemIdx}++;
+				$self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
+				# $self->{itemsList}[ $self->{itemIdx} ]->{url} = "https://www.manga-sanctuary.com/fiche_serie_editions.php?id=".$1;
+				$attr->{href} =~ m/\/(.*?)-.*-vol-(\d+)-(.*?)-s\d+-p\d+.html/;
+				$self->{itemsList}[ $self->{itemIdx} ]->{type} =  $1;
+				$self->{itemsList}[ $self->{itemIdx} ]->{volume} = $2;
+				$self->{itemsList}[ $self->{itemIdx} ]->{format} = $3;
+			}
+			elsif ( $tagname eq "a" && $attr->{href} =~ m|fiche_serie_editions| )# partie en rapport à la page de résultats
+			{
+				my $newUrl = "https://www.manga-sanctuary.com".$attr->{href};				
+				if (! ( grep { $_ eq $newUrl } @{$self->{doneUrlArray}} ))
+				{
+					push @{$self->{nextUrlArray}}, $newUrl if (! (grep  { $_ eq  $newUrl } @{$self->{nextUrlArray}} ));
+					
+				}
+			}
+			elsif ( $tagname eq "endoffile")
+			{
+				if (! defined $self->{nextUrl} && scalar $self->{nextUrlArray})
+				{
+						$self->{nextUrl} = pop @{$self->{nextUrlArray}};
+				} 
+			}			
+		}
+		else # partie en rapport à la page de l'élément
 		{
 
 			#Commencer par récupérer l'image
 			#<a target="_blank" href="/couvertures/big/rebirth1gd.jpg"><img src="/couvertures/rebirth1gd.jpg"></a>
-			if (   ( $tagname eq "a" ) && ( $attr->{href} =~ m/couvertures.*\.[jJ][pP][gG]/ ) )
+			if (   ( $tagname eq "a" ) && ( $attr->{href} =~ m/public\/img.*\.[jJ][pP][gG]/ ) )
 			{
 				my $response = $ua->get("http://www.manga-sanctuary.com" . $attr->{href});
 				if ($response->content_type =~ m/text\/html/) #la grande image n'existe pas
@@ -67,16 +108,21 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				}
 				else#la grande image existe
 				{
-					$self->{curInfo}->{image} = "http://www.manga-sanctuary.com" . $attr->{href};
+					$self->{curInfo}->{image} = $attr->{href};
 				}
 			}
-			if (  ( $tagname eq "img" ) && ( $attr->{src} =~ m/couvertures.*\.[jJ][pP][gG]/ ) && ($self->{downloadThumbnail} == 1) )
+			elsif ( $tagname eq "a" && $attr->{href} =~ m|^/manga-| )
+			{
+				$attr->{href} =~ m/\/(.*?)-.*-vol-(\d+)-(.*?)-s\d+-p\d+.html/;
+				$self->{curInfo}->{volume} = $2;
+			}
+			elsif (  ( $tagname eq "img" ) && ( $attr->{src} =~ m/public\/img.*\.[jJ][pP][gG]/ ) && ($self->{downloadThumbnail} == 1) )
 			{
 				$self->{curInfo}->{image} = "http://www.manga-sanctuary.com" . $attr->{src};
 				$self->{downloadThumbnail} =0;
 			}
 			#Code général détection dt et dd
-			if ( $tagname eq "dt")
+			elsif ( $tagname eq "dt")
 			{
 				$self->{tagDTdetected} =1;
 			}elsif ( $tagname eq "dd")
@@ -88,12 +134,18 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			}elsif ( $tagname eq "p")
 			{
 				$self->{tagPdetected} =1;
+			}elsif ( $tagname eq "h1")
+			{
+				$self->{serieDetected} =1;
+			}elsif ( $tagname eq "a" && $attr->{href} =~m/bdd\/editeurs/)
+			{
+				$self->{publisherDetected} =1;
 			}elsif ( $tagname eq "a")
 			{
 				$self->{tagAdetected} =1;
 			}
 			#Code pour différencier les types de titres (original /français)			
-			if (  ( $tagname eq "img") && ( $attr->{src} =~ m/\/design\/img\/flags/ ) && ($self->{titleDetected} == 1) )
+			elsif (  ( $tagname eq "img") && ( $attr->{src} =~ m/\/design\/img\/flags/ ) && ($self->{titleDetected} == 1) )
 			{
 				$attr->{src} =~ m/\/(\d*)\.png$/;
 				if ($1 == 77)
@@ -107,7 +159,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			}
 			#Code pour récupérer la notation
 			#<ul id="notation">\nStaff MS:<img src="/design/img/9.gif" title="8.5/10"/></ul>
-			if (  ( $tagname eq "ul") && ( $attr->{id} =~ m/notation/ ) )
+			elsif (  ( $tagname eq "ul") && ( $attr->{id} =~ m/notation/ ) )
 			{
 				$self->{notationDetected} = 1;
 			}elsif (  ( $tagname eq "img") && ( $self->{notationDetected} == 1 ) )
@@ -157,6 +209,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				$self->{genresDetected} =0;
 				$self->{scenaristeDetected} =0;
 				$self->{dessinateurDetected} =0;
+				$self->{isbnDetected} =0;
+				$self->{formatDetected} =0;
 			}elsif ( $tagname eq "div")#Le code à récupérer pour un titre h3 donné se trouve après la balise <\h3> donc on ne peut pas l'utiliser.
 			{
 				$self->{tagH3detected} =0;
@@ -180,24 +234,34 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	sub text
 	{
 		my ( $self, $origtext ) = @_;
+        $origtext =~ s/^\s+//;
+        $origtext =~ s/\s+$//;
+        $origtext =~ s/\n*//g;
 
-		return if ( $origtext eq " " );
-
+		return if ( $origtext eq '' );
 		return if ( $self->{parsingEnded} );
 
 		if ( $self->{parsingList} )# partie en rapport à la page de résultats
 		{
 			if ( $self->{isDebut} )
 			{
-				$self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext;
+				$self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext if ($self->{pass} ne 1);
+			    $self->{itemsList}[ $self->{itemIdx} ]->{series} = $origtext if ($self->{pass} eq 1);
 				$self->{isDebut}                                = 0;
-				$self->{isFin}                                 	= 1;
+				$self->{isFin}                                	= 1;
 			}
 		}
 		else# partie en rapport à la page de l'élément
 		{
+			return if ( $origtext eq '***');
 			
-			if ( $self->{tagDTdetected} == 1 )
+			#PublishDate
+			#<dt><label>Date de sortie:</label></dt>\n<dd>31/10/2002</dd>
+			if ($origtext =~ m/^Paru le/)
+			{
+				$self->{publishdateDetected} =1;
+			}
+			elsif ( $self->{tagDTdetected} == 1 )
 			{
 				#Title
 				#<dt><label>Titre <img src="/design/img/flags/112.png"></label></dt><dd>&#37507;&#22818; Last Order </dd><dt><label>Titre <img src="/design/img/flags/77.png"></label></dt><dd>Gunnm Last Order</dd>
@@ -211,23 +275,11 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				{
 					$self->{volumeDetected} =1;
 				}
-				#Publisher
-				#<dt><label>Editeur:</label></dt>\n<dd><a href="http://www.manga-sanctuary.com/bdd/editeurs/6-glenat.html" title="Glénat">Glénat</a></dd>
-				elsif ($origtext =~ m/^Editeur/)
-				{
-					$self->{publisherDetected} =1;
-				}
 				#collection
 				#<dt><label>Label:</label></dt>\n<dd>Kana Shonen</dd>
 				elsif ($origtext =~ m/^Label/)
 				{
 					$self->{collectionDetected} =1;
-				}
-				#PublishDate
-				#<dt><label>Date de sortie:</label></dt>\n<dd>31/10/2002</dd>
-				elsif ($origtext =~ m/^Date de sortie/)
-				{
-					$self->{publishdateDetected} =1;
 				}
 				#cost
 				#<dt><label>Prix:</label></dt>\n<dd>6.5 EUR</dd>
@@ -255,7 +307,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				}
 				#scenariste  [de la fiche série]
 				#<dt><label>ScÃ©nariste</label></dt>
-				elsif ($origtext =~ m/^ScÃ©nariste/)
+				elsif ($origtext =~ m/^Sc.*nariste/)
 				{
 					$self->{scenaristeDetected} =1;
 				}
@@ -265,9 +317,43 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				{
 					$self->{dessinateurDetected} =1;
 				}
+				elsif ($origtext =~ m/^EAN/)
+				{
+					$self->{isbnDetected} =1;
+				}
+				elsif ($origtext =~ m/^Format/)
+				{
+					$self->{formatDetected} =1;
+				}	
 			}
 
-			if ( $self->{tagDDdetected} == 1 )
+			elsif ($self->{serieDetected} == 1)
+			{
+				$self->{curInfo}->{series} = $origtext;
+				$self->{serieDetected} = 0;
+			}
+			elsif ($self->{scenaristeDetected} == 1)
+			{
+				$self->{curInfo}->{writer} = $origtext;
+				$self->{scenaristeDetected} =0;
+			}
+			elsif ($self->{dessinateurDetected} == 1)
+			{
+				$self->{curInfo}->{illustrator} = $origtext;
+				$self->{dessinateurDetected} =0;
+			}
+			elsif ($self->{publisherDetected} == 1)
+			{
+				$self->{curInfo}->{publisher} = $origtext;
+				$self->{publisherDetected} =0;
+			}
+			elsif ($self->{publishdateDetected} == 1)
+			{
+				$self->{curInfo}->{publishdate} = $origtext;
+				$self->{publishdateDetected} =0;
+			}
+
+			elsif ( $self->{tagDDdetected} == 1 )
 			{
 				if ($self->{titleDetected} == 1)
 				{
@@ -275,7 +361,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 					if ($self->{titreFrancais} == 1)
 					{
 						#$self->{curInfo}->{title} =  $1; #Je désactive le titre car c'est le même que la série
-						$self->{curInfo}->{series} =  $1;
+						$self->{curInfo}->{title} =  $1;
 					}
 					else
 					{
@@ -289,20 +375,10 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 					$self->{curInfo}->{volume} = $1;
 					$self->{volumeDetected} =0;
 				}
-				elsif ($self->{publisherDetected} == 1)
-				{
-					$self->{curInfo}->{publisher} = $origtext;
-					$self->{publisherDetected} =0;
-				}
 				elsif ($self->{collectionDetected} == 1)
 				{
 					$self->{curInfo}->{collection} = $origtext;
 					$self->{collectionDetected} =0;
-				}
-				elsif ($self->{publishdateDetected} == 1)
-				{
-					$self->{curInfo}->{publishdate} = $origtext;
-					$self->{publishdateDetected} =0;
 				}
 				elsif ($self->{costDetected} == 1)
 				{
@@ -323,11 +399,20 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 				elsif ($self->{genresDetected} == 1)
 				{
 					$origtext =~ m/^\s*(.*?)\s*$/;
-					$self->{curInfo}->{synopsis} .= "Genres : ".$1."\n\n";
-					$self->{genresDetected} =0;
+					$self->{curInfo}->{synopsis} .= "Genres : ".$1."\n\n" if ($1 ne ',');
 				}
+				elsif ($self->{isbnDetected} == 1)
+				{
+					$origtext =~ m/^\s*(.*?)\s*$/;
+					$self->{curInfo}->{isbn} = $1;
+				}
+				elsif ($self->{formatDetected} == 1)
+				{
+					$origtext =~ m/^\s*(.*?)\s*$/;
+					$self->{curInfo}->{format} = $1;
+				}				
 			}
-			if ( $self->{tagH3detected} == 1 )
+			elsif ( $self->{tagH3detected} == 1 )
 			{
 				#Code détection synopsis
 				# <h3><span>Synopsis</span></h3>
@@ -352,7 +437,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			#		$self->{curInfo}->{synopsis} .= "\n\nRéactions :\n";
 			#	}
 			}
-			if ( $self->{tagPdetected} == 1 )
+			elsif ( $self->{tagPdetected} == 1 )
 			{
 				if ($self->{synopsisDetected} == 1)
 				{
@@ -373,18 +458,8 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			#		$self->{genresDetected} =0;
 			#	}
 			}
-			if ( $self->{tagAdetected} == 1 )
+			elsif ( $self->{tagAdetected} == 1 )
 			{
-				if ($self->{scenaristeDetected} == 1)
-				{
-					$self->{curInfo}->{writer} = $origtext;
-					$self->{scenaristeDetected} =0;
-				}
-				elsif ($self->{dessinateurDetected} == 1)
-				{
-					$self->{curInfo}->{illustrator} = $origtext;
-					$self->{dessinateurDetected} =0;
-				}
 			}
 		}
 	}
@@ -405,9 +480,9 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 			title   => 1,
 			type   => 1,
 			format => 1,
+			volume => 1,
+			series => 1
 		};
-
-
 
 		$self->{itemIdx} = 0;
 		$self->{downloadThumbnail} = 0;
@@ -416,6 +491,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 		$self->{tagH3detected} =0;
 		$self->{tagPdetected} =0;
 		$self->{titleDetected} =0;
+		$self->{serieDetected} =0;
 		$self->{titreFrancais} = 1;#défaut francais
 		$self->{publisherDetected} =0;
 		$self->{collectionDetected} =0;
@@ -430,7 +506,12 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 		$self->{scenaristeDetected} =0;
 		$self->{dessinateurDetected} =0;
 		$self->{notationDetected} = 0;
-
+		$self->{isbnDetected} = 0;
+		$self->{formatDetected} = 0;
+		
+		$self->{nextUrlArray} = [];
+		$self->{doneUrlArray} = [];
+		
 		return $self;
 	}
 
@@ -438,25 +519,23 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	{
 		my ( $self, $html ) = @_;
 
-		if ( $self->{parsingList} ) # partie en rapport à la page de résultats 
+		if ( $self->{parsingList} && $self->{pass} eq 1) # partie en rapport à la page de résultats 
 		{
 			#keep only Volumes
-			$html =~ m/<h3>Volumes\s\(\d+\)<\/h3>\s*(.*?)\s*<h3>Critiques/s;
+			$html =~ m/class="titre_res_rech">(.*?)\s*<div class="titre_res_rech">Actualit/s;
 			$html = $1;
 		}
 		else # partie en rapport à la page de l'élément
 		{
-			$html =~ m/<div id="contenu">\s*(<ul id="menu_fiche">\s*<li><a href="(http:\/\/www.manga-sanctuary.com.*?)">.*?)\s*<h3><span>Mes actions<\/span><\/h3>/s;
-			$html = $1;
-			
-			#récupération des infos de la fiche série 
-			my $response = $ua->get($2);
-			$response->content =~ m/<h3><span>Staff<\/span><\/h3>\s*(.*?<\/dl>)/s;
-
-			$html .= "\n\n <fiche série>\n\n".$1; 
-
+			$html =~ m/(<h1.*?)<div id="fan"/s;
+			$html = $1."<endoffile> EOF </endoffile>";
 		}
-		
+
+		if ($self->{nextUrl} && ! (grep {$_ eq $self->{nextUrl} } @{$self->{doneUrlArray}}))
+		{
+			push @{$self->{doneUrlArray}}, $self->{nextUrl} ;
+		}
+		undef $self->{nextUrl};
 		return $html;
 	}
 
@@ -464,7 +543,7 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	{
 		my ( $self, $word ) = @_;
 		$word =~ s/\+/ /g;
-		return ('https://www.manga-sanctuary.com/recherche.php', ['keywords' => $word]);
+		return ('https://www.manga-sanctuary.com/recherche.php?keywords='.$word, ['keywords' => $word]);
 
 	}
 
@@ -475,14 +554,32 @@ use GCPlugins::GCcomics::GCcomicsCommon;
 	#	my @array = split( /#/, $url );
 	#	$self->{site_internal_id} = $array[1];
 
-		return $url if $url =~ /^http:/;
+		return $url if $url =~ /^http/;
 		return "http://www.manga-sanctuary.com" . $url;
 	}
 
 	sub getNumberPasses
 	{
-		return 1;
+		return 2;
 	}
+
+    sub getReturnedFields
+    {
+        my $self = shift;
+
+        if ($self->{pass} == 1)
+        {
+            $self->{hasField} = {series => 1,};
+        }
+        else
+        {
+            $self->{hasField} = {
+                title  => 1,
+                volume => 1,
+                format => 1,
+            };
+        }
+    }
 
 	sub getName
 	{
