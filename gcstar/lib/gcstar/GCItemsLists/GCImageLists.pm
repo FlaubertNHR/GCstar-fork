@@ -755,7 +755,7 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $idx) = @_;
 
         my $previous = $self->{idxToDisplayed}->{$idx};
-        next if ($previous == -1) || (!defined $previous) || (!$self->{boxes}->[$previous]);
+        return if ($previous == -1) || (!defined $previous) || (!$self->{boxes}->[$previous]);
            
         $self->{boxes}->[$previous]->unhighlight;
         delete $self->{selectedIndexes}->{$idx};
