@@ -63,11 +63,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{curInfo}->{cover} = $self->{curInfo}->{cover}.'https://www.le-livre.fr'
                       if ($self->{curInfo}->{cover} =~ /^\//);
             }
-            elsif ($tagname eq 'h1' && $attr->{itemprop} eq 'name')
+            elsif ($tagname eq 'h1')
             {
                 $self->{isTitle} = 1;
             }
-            elsif ($tagname eq 'span' && $self->{isTitle} eq 1)
+            elsif ($tagname eq 'span' && $attr->{itemprop} eq 'name' && $self->{isTitle} eq 1)
             {
                 $self->{isTitle} = 2;
             }
@@ -126,7 +126,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
         }
         else
         {
-            if ($self->{isTitle} eq 1)
+            if ($self->{isTitle} eq 2)
             {
                 $self->{curInfo}->{title} = $origtext;
                 $self->{isTitle} = 0;
