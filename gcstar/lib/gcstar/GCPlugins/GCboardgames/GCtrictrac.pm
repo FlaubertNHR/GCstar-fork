@@ -60,7 +60,7 @@ use GCPlugins::GCboardgames::GCboardgamesCommon;
             {
                 $self->{isBoardgame} = 1;
             }
-            elsif (($tagname eq "a") && ($self->{isBoardgame} eq 1))
+            elsif (($tagname eq "a") && ($attr->{itemprop} eq "name") && ($self->{isBoardgame} eq 1))
             {
                 # Add to search results
                 $self->{itemIdx}++;
