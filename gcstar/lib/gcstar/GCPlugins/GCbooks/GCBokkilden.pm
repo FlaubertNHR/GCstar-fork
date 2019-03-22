@@ -220,16 +220,26 @@ use GCPlugins::GCbooks::GCbooksCommon;
              elsif ($self->{is})
              {
                  $origtext =~ s/^\s*//;
-                 $self->{curInfo}->{$self->{is}} = $origtext;
-                 if ($self->{is} eq 'genre')
-                 {
-                     $self->{curInfo}->{genre} =~ s/;\s*/,/g;
-                 }
-                 elsif ($self->{is} eq 'pages')
-                 {
-                     $self->{curInfo}->{pages} =~ s/[^0-9]//g;
-                 }
+                 my $type = $self->{is};
                  $self->{is} = '';
+                 if ($type eq 'genre')
+                 {
+                     $origtext =~ s/;\s*/,/g;
+                 }
+                 elsif ($type eq 'pages')
+                 {
+                     $origtext =~ s/[^0-9]//g;
+                 }
+                 elsif ($type eq 'serie')
+                 {
+                 	$self->{is} = 'volume';
+                 }
+                 elsif ($type eq 'volume')
+                 {
+                 	$origtext =~ s/.*\s//;
+                 	$origtext = '' if (! ($origtext =~ m/^\d+$/));
+                 }
+                 $self->{curInfo}->{$type} = $origtext;
              }
              elsif ($self->{isDescription} eq 1)
              {
@@ -251,7 +261,8 @@ use GCPlugins::GCbooks::GCbooksCommon;
                    : ($origtext eq 'Sider: ')  ? 'pages'
                    : ($origtext eq 'ISBN: ')   ? 'isbn'
                    : ($origtext eq 'Utgave: ') ? 'edition'
-                   : ($origtext eq 'Genre:')  ? 'genre'
+                   : ($origtext eq 'Genre:')   ? 'genre'
+                   : ($origtext eq 'SERIE:')   ? 'serie'
                    : '';
             }
          }
@@ -304,8 +315,9 @@ use GCPlugins::GCbooks::GCbooksCommon;
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+        return "https://www.bokkilden.no/enkeltSok.do?enkeltsok=".$word."&rom=MP";
         return "http://www.bokkilden.no/SamboWeb/sok.do?rom=MP&enkeltsok=$word&innsnevre=ja";
-    }
+   }
 
     sub getItemUrl
     {
