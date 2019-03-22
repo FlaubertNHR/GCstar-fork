@@ -1,5 +1,5 @@
 {
-    package GCLang::FR::GCModels::GCMusicCourses;
+    package GCLang::FR::GCModels::GCmusiccourses;
 
     use utf8;
 ###################################################

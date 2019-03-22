@@ -29,7 +29,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
 
 {
 
-    package GCPlugins::GCMusicCourses::GCPluginAlfred;
+    package GCPlugins::GCmusiccourses::GCPluginAlfred;
 
     use base qw(GCPlugins::GCmusiccourses::GCMusicCoursesPluginsBase);
 
