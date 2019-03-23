@@ -34,6 +34,7 @@
             - AnimatorEN (Films)
             - Amazon (Gadgets) : sharing code with books
             - UPCitemDB (Gagdets) : test API, limit on calls per day
+            - Alfred (MusicCources) : contribution by lesagnic / FiXx
 
         * Plugins evolutions
             - Douban (films) : moved to API v2
@@ -43,6 +44,7 @@
             - BDphile : search by title or writer
             - MobyGames : site changers
             - Amazon : various improvements
+            - MangaSanctuary : site changes
             
         * Plugins unavailable
             - TheLegacy (VideoGames) : closed because of the enforcement of GDPR

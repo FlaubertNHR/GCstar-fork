@@ -22,7 +22,6 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Bokkilden            | NO   | Tian             | ok     | |
 | Chapitre             | FR   | TPF-Kerenoc      | ok     | |
 | Doubanbook 豆瓣               | ZH   | BW               | ok     | |
-| Fnac (FR)            | FR   | TPF-Kerenoc      | ok     | |
 | Google Books (MW)    | EN   | MW               | ok     | to fix (covers) | 
 | Le-Livre             | FR   | Varkolak         | ok     | |
 | NooSFere             | FR   | Varkolak         | ok     | |
@@ -134,13 +133,11 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Discogs     | FR   | TPF     | nok    | API keys to get |
 
 
-## Music
+## Music Courses
 
 | Plugin      | Lang | Authors | Status | Comment         |
 | ------      | ---- | ------- | ------ | -------         |
-| Douban      | ZH   | BW      | ok     |                 |
-| MusicBrainz | EN   | Tian    | ok     |                 |
-| Discogs     | FR   | TPF     | nok    | API keys to get |
+| Alfred      | EN   | FiXx    | ok     |                 |
 
 
 ## TV Episodes

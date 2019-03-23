@@ -46,7 +46,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 my $url = $attr->{href};
                 $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
                 $self->{itemsList}[ $self->{itemIdx} ]->{title} = $attr->{'data-title'};
-# Result display doesn't manage arrays. Simple list fields are managed as texts. No push
+                # Result display doesn't manage arrays. Simple list fields are managed as texts. No push
 				$self->{itemsList}[ $self->{itemIdx} ]->{publisher} = $self->getName();
             }
 			if ( !($self->{itemIdx} < 0) )
@@ -100,34 +100,6 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
 			elsif ($attr->{class} =~ /product-subtitle/ || $attr->{id} =~ /_lblSubTitle$/)
             {
                 $self->{insideSubTitle} = 1;
-            }
-            elsif ($attr->{id} eq 'additional-info')
-            {
-            	$self->{insideInfos} = 1;
-            }
-			elsif ($attr->{id} =~ /_lblSeries$/)
-            {
-                $self->{insideSeries} = 1;
-            }
-            elsif ($attr->{id} =~ /_lblItem$/)
-            {
-                $self->{insideIdentifier} = 1;
-            }
-            elsif ($attr->{id} =~ /_lblUPC$/)
-            {
-                $self->{insideUpc} = 1;
-            }
-            elsif ($attr->{id} =~ /_lblISBN10$/)
-            {
-                $self->{insideIsbn10} = 1;
-            }
-            elsif ($attr->{id} =~ /_lblISBN13$/)
-            {
-                $self->{insideIsbn13} = 1;
-            }
-            elsif ($tagname eq 'h3' || $attr->{id} =~ /_lblDescription$/)
-            {
-                $self->{insideSynopsis} = 1;
             }
             elsif ($attr->{id} =~ /_lblAuthor$/)
             {
@@ -196,11 +168,6 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 $self->{itemsList}[ $self->{itemIdx} ]->{identifier} = $origtext;
                 $self->{insideIdentifier} = 0;
             }
-            elsif ($self->{insideInstrument})
-            {
-                $self->{itemsList}[ $self->{itemIdx} ]->{instrument} = $origtext;
-                $self->{insideInstrument} = 0;
-            }
             elsif ($self->{insideVideo1Format})
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{video1Format} = $origtext;
@@ -251,11 +218,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 $self->{curInfo}->{isbn13} = $origtext;
                 $self->{insideIsbn13} = 0;
             }
-            elsif ($self->{insideSynopsis} eq 1 && $origtext eq 'Description')
-            {
-            	$self->{insideSynopsis} = 2;
-            }
-            elsif ($self->{insideSynopsis} eq 2)
+            elsif ($self->{insideSynopsis})
             {
                 $self->{curInfo}->{synopsis} = $origtext;
 				push @{$self->{curInfo}->{publisher}}, [$self->getName()];
@@ -282,6 +245,28 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 $self->{curInfo}->{video1Format} = $origtext;
                 $self->{insideVideo1Format} = 0;
             }
+            elsif ($origtext eq 'Additional Information')
+            {
+                $self->{insideInfos} = 1;
+                $self->{insideSongs} = 0;
+            }
+            elsif ($origtext eq 'Contents')
+            {
+                $self->{insideSongs} = 1;
+            }
+            elsif ($origtext eq 'Description')
+            {
+                $self->{insideSynopsis} = 1;
+            }
+            elsif ($self->{insideSongs} && $origtext eq 'Title')
+            {
+                $self->{insideSongs} = 2;
+            }
+            elsif ($self->{insideSongs} eq 2)
+            {
+                $origtext = ", ".$origtext if $self->{curInfo}->{song};
+                $self->{curInfo}->{song} .= $origtext;
+            }
             elsif ($self->{insideInfos})
             {
                 $self->{insideSeries}      = 1 if ($origtext eq 'Series:');
@@ -291,6 +276,7 @@ use GCPlugins::GCmusiccourses::GCMusicCoursesCommon;
                 $self->{insideInstrument}  = 1 if ($origtext eq 'Instrument:');
                 $self->{insideArtist}      = 1 if ($origtext eq 'Artist:');
                 $self->{insideIdentifier}  = 1 if ($origtext eq 'Item Number:');
+                $self->{insideVideoFormat} = 1 if ($origtext eq 'Format:');
             }
 		}
 
