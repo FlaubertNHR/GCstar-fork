@@ -884,7 +884,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif ($self->{isAvers} eq 2)
             {
-                if ($self->{inside}->{p} && ! ($self->{inside}->{div} eq 2))
+                if ($self->{inside}->{p})
                 {
                     # on insère un saut de ligne avant le mot "inscription :"
                     $origtext =~ s/^Inscription/ \nInscription/;
@@ -903,7 +903,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif ($self->{isRevers} eq 2)
             {
-                if ($self->{inside}->{p} && ! ($self->{inside}->{div} eq 2))
+                if ($self->{inside}->{p})
                 {
                     # on insère un saut de ligne avant le mot "inscription :"
                     $origtext =~ s/^Inscription/ \nInscription/;
