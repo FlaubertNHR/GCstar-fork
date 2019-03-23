@@ -100,7 +100,7 @@
 		<field value="upc" type="short text" label="UPC" init="" group="identification" imported="true"/>
 		<field value="isbn10" type="short text" label="ISBN10" init="" group="identification" imported="true"/>
 		<field value="isbn13" type="short text" label="ISBN13" init="" group="identification" imported="true"/>
-		<field value="webPage" type="url" label="Url" init="" group="identification" imported="true"/>
+		<field value="webPage" type="button" format="url" label="Url" init="" group="identification" imported="true"/>
 		<field value="webSource" type="url" label="SourceUrl" init="" group="identification" imported="true"/>
 		<field value="synopsis" type="long text" label="Synopsis" init="" group="identification" imported="true"/>
 		<!--
