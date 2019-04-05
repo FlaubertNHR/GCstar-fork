@@ -353,7 +353,17 @@ use utf8;
         }
         return $self->{curInfo};
     }
-        
+    
+    sub existsUrl()
+    {
+       my ($self, $url) = @_;
+       foreach my $item(@{$self->{itemsList}})
+       {
+             return 1 if ($item->{url} eq $url);
+       }
+       return 0;
+    }
+    
     sub changeUrl
     {
         my ($self, $url) = @_;
