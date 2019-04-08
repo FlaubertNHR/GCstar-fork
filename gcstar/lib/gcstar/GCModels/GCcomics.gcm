@@ -22,6 +22,7 @@ name="GCcomics">
 				<field>series</field>
 				<field>volume</field>
 				<field>title</field>
+                <field>writer</field>
 				<field>type</field>
 				<field>format</field>
 				<field>publishdate</field>
