@@ -337,7 +337,7 @@ use strict;
         # Remove from format conditional part using this format:
         # =field.....=
         $label =~ s/\=(\w*)([^\=]*)\=/($self->{show}->{$1}) ? $2 : ''/eg;
-        
+
         # Allow formatting using %fields[format]%
         if ($info)
         {
@@ -367,16 +367,23 @@ use strict;
     {
         my ($self, $expander, $init) = @_;
 
+        my $count = 0;
+        my $label;
+        $label = $self->formatLabel($expander->{collapsedTemplate}) if $expander->{collapsedTemplate};
+        $count = (scalar (split /,/, $label)) if $expander->{collapsedTemplate};
+        $count = 0 if ($label =~ m/\]\s*$/);
+        
         if ($expander->{collapsedTemplate}
         && ($expander->get_expanded xor $init))
         {
             my $label = $self->formatLabel($expander->{collapsedTemplate});
             $expander->setValue($expander->{originalLabel}.($label ? $self->{parent}->{lang}->{Separator} : ""),
-                                $self->formatLabel($expander->{collapsedTemplate}));
+                                $label);
         }
         else
         {
             $expander->setValue($expander->{originalLabel});
+            $expander->setValue($expander->{originalLabel}." (".$count.")") if $count;
         }
     }
     
