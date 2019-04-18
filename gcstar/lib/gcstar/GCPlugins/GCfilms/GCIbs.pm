@@ -2,6 +2,7 @@ package GCPlugins::GCfilms::GCIbs;
 ###################################################
 #
 #  Copyright 2008 t-storm
+#  Copyright 2016-2019 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -26,7 +27,6 @@ use strict;
 use GCPlugins::GCfilms::GCfilmsCommon;
 
 {
-
     package GCPlugins::GCfilms::GCPluginIbs;
 
     use base qw(GCPlugins::GCfilms::GCfilmsPluginsBase);
@@ -35,46 +35,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $tagname, $attr, $attrseq, $origtext) = @_;
 
-        $self->{inside}->{$tagname}++;
-
-        if ($self->{parsingEnded})
-        {
-            return;
-            if ($tagname eq "a")
-            {
-                if ($attr->{href} =~ m/mymovies\/list\?pending\&add=([0-9]*)/)
-                {
-                    $self->{itemIdx} = 0;
-                    $self->{itemsList}[0]->{url} = '/title/tt' . $1 . '/';
-                }
-            }
-            return;
-        }
-
         if ($self->{parsingList})
         {
-            if ($tagname eq 'li' && $attr->{class} =~ m/^item/)
+            if ($tagname eq 'li' && $attr->{class} =~ m/search-list-item/)
             {
-                $self->{isMovie} = 1;
+                $self->{inside}->{movie} = 1;
             }
-            elsif ($tagname eq "a" && $self->{isMovie})
+            elsif ($tagname eq "a" && $self->{inside}->{movie})
             {
                 my $url = $attr->{href};
+                $url =~ s/\?.*//;
                 if (!$self->{alreadyListed}->{$url})
                 {
-                    $self->{isMovie} = 1;
-                    $self->{isInfo}  = 1;
+                    $self->{inside}->{movie} = 1;
                     $self->{itemIdx}++;
                     $self->{itemsList}[ $self->{itemIdx} ]->{url} = $url;
                     $self->{alreadyListed}->{$url} = 1;
-                }
-            }
-            elsif ($tagname eq 'td')
-            {
-                if ($attr->{class} eq 'ttitolettobianco')
-                {
-                    $self->{isYear}  = 1;
-                    $self->{isMovie} = 0;
                 }
             }
         }
@@ -82,26 +58,23 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         {
             if ($tagname eq "a")
             {
-                $self->{currentHref} = $attr->{href};
-
                 if ($attr->{href} =~ m|img.ibs.it/images|)
                 {
                     $self->{curInfo}->{image} = $attr->{href};
                 }
-                elsif ($attr->{href} =~ m/^\/film\/registi\//)
+                elsif (0 && $attr->{href} =~ m/^\/film\/registi\//)
                 {
-                    $self->{insideDirector} = 1;
+                    $self->{inside}->{director} = 1;
                 }
                 elsif ($attr->{href} =~ m/^\/film\/attori\//)
                 {
-                    $self->{insideActors}   = 1;
-                    $self->{insideRoles}    = 0;
-                    $self->{insideDirector} = 0;
+                    $self->{inside}->{actors}   = 1;
+                    $self->{inside}->{roles}    = 0;
+                    $self->{inside}->{director} = 0;
                 }
                 else
                 {
-                    $self->{insideSynopsis} = 0 if ($attr->{href} =~ m/plotsummary/);
-                    $self->{insideGenre} = 1
+                    $self->{inside}->{genre} = 1
                       if ($attr->{href} =~ m|/Sections/Genres/|)
                       && !($self->{curInfo}->{synopsis}
                         || $self->{curInfo}->{country}
@@ -112,23 +85,33 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 if ($attr->{class} eq 'lbarrasup')
                 {
-                    $self->{isMovie}        = 1;
-                    $self->{insideSynopsis} = 0;
-                }
-            }
-            elsif ($tagname eq "SPAN")
-            {
-                if ($self->{inside}->{langue})
-                {
-                    $self->{inside}->{langueLANG}  = 1;
-                    $self->{inside}->{langueCODEC} = 0;
+                    $self->{inside}->{movie} = 1;
                 }
             }
             elsif ($tagname eq "div" && $attr->{id} eq "title")
             {
-                $self->{isMovie}  = 1;
-                $self->{isMovie1} = 1;
-                $self->{isMovie2} = 1;
+                $self->{inside}->{movie}  = 1;
+            }
+            elsif ($tagname eq 'ul')
+            {
+                if ($attr->{class} =~ m/category-list/ || $attr->{class} eq 'levels')
+                {
+                    $self->{inside}->{genre} = 1;
+                }
+            }
+            elsif ($tagname eq 'div')
+            {
+                $self->{inside}->{movie} = 0;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} =~ m/allcontent/)
+            {
+            	# longuest description for movie
+                $self->{inside}->{synopsis} = 1;
+                $self->{curInfo}->{synopsis} = '';
+            }
+            elsif ($tagname eq 'br')
+            {
+            	$self->{inside}->{synopsis} = 0;
             }
         }
     }
@@ -136,101 +119,136 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub end
     {
         my ($self, $tagname) = @_;
-        if ($tagname eq "SPAN")
+        if ($tagname eq 'div')
         {
-            if ($self->{inside}->{langue})
-            {
-                $self->{inside}->{langueLANG}  = 0;
-                $self->{inside}->{langueCODEC} = 1;
-            }
+            $self->{inside}->{genre}    = 0;
+            $self->{inside}->{synopsis} = 0;
+            $self->{inside}->{director} = 0;
         }
-
-        $self->{inside}->{$tagname}--;
-
+        elsif ($tagname eq 'li')
+        {
+            $self->{inside}->{audio} = 0;
+            $self->{inside}->{subt}  = 0;
+        }
     }
 
     sub text
     {
         my ($self, $origtext) = @_;
 
-        return if length($origtext) < 2;
-
         $origtext =~ s/&#34;/"/g;
         $origtext =~ s/&#179;/3/g;
         $origtext =~ s/&#[0-9]*;//g;
         $origtext =~ s/[\n\r]\s*//g;
         $origtext =~ s/^\s*//g;
+        $origtext =~ s/\s*$//;
+        return if ($origtext eq '' || $origtext eq ',');
 
-        return if ($self->{parsingEnded});
-
-        if ($self->{parsingList} && $origtext ne '')
+        if ($self->{parsingList})
         {
-            if ($self->{isMovie})
+            if ($self->{inside}->{movie})
             {
+                return if $self->{itemIdx} eq -1;
                 $self->{itemsList}[ $self->{itemIdx} ]->{title} = $origtext;
                 $self->{itemsList}[ $self->{itemIdx} ]->{date}  = $self->{listDate};
-                $self->{isMovie}                                = 0;
-                $self->{isInfo}                                 = 1;
+                $self->{inside}->{movie} = 0;
                 return;
             }
-            elsif ($self->{isYear})
+            elsif ($self->{inside}->{date})
             {
                 $origtext =~ /([0-9]+)/;
                 $self->{listDate} = $1;
-                $self->{isYear} = 0;
+                $self->{inside}->{date} = 0;
             }
-            elsif ($self->{isDirector})
+            elsif ($self->{inside}->{director})
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{director} = $origtext;
-                $self->{isMovie}                                   = 0;
-                $self->{isInfo}                                    = 0;
-                $self->{isDirector}                                = 0;
-                return;
+                $self->{inside}->{director} = 0;
             }
-            $self->{isDirector} = 1 if $origtext =~ m/Regia di /;
+            $self->{inside}->{director} = 1 if $origtext eq 'Regia';
+            $self->{inside}->{date} = 1 if $origtext eq 'Anno';
         }
         else
         {
-            $self->{inside}->{langue} = 0 if $origtext =~ m/Lingua sottotitoli/;
-            if ($self->{insideGenre})
+            foreach my $item (keys %{$self->{patterns}})
             {
-                $origtext =~ s/\s*$//;
-                $self->{curInfo}->{genre} .= $self->capWord($origtext) . ',';
-                $self->{curInfo}->{genre} =~ s|\s*/\s*|,|g;
-                $self->{insideGenre} = 0;
+                if ($origtext =~ m/^$self->{patterns}->{$item}/ && ! $self->{curInfo}->{$item})
+                {
+                    $origtext =~ s/^$self->{patterns}->{$item}:*\s*//;
+                    $self->{inside}->{$item} = 1;
+                    return if (! $origtext);
+                }
+                if ($self->{inside}->{$item})
+                {
+                    $origtext =~ s/\s+min\s*// if $item eq 'time';
+                    $origtext = $self->{curInfo}->{$item}.', '.$origtext
+                       if ($item eq 'synopsis' || $item eq 'director') && $self->{curInfo}->{$item};
+                    if ($item eq 'ratingpress')
+                    {
+                        if ($origtext =~ m{(\d+\,\d+)\s+di\s5\s*})
+                        {
+                            $origtext = $1;
+                            $origtext =~ s/\,/\./;
+                            $origtext = int(2*$origtext + 0.5);
+                        }
+                        $self->{curInfo}->{$item} = $origtext;
+                    }
+                    elsif ($item eq 'audio')
+                    {
+                        my @languages = split(';',$origtext);
+                        foreach my $lang (@languages)
+                        {
+                            if ($lang =~ m/\s*(.*)\s*\((.*)\)\s*/)
+                            {
+                                push @{$self->{curInfo}->{audio}}, [$1, $2];
+                            }
+                        }
+                    }
+                    elsif ($self->{inside}->{subt})
+                    {
+                        my @subtitles = split('; ', $origtext);
+                        foreach my $titl (@subtitles)
+                        {
+                            push @{$self->{curInfo}->{subt}}, [$titl];
+                        }
+                    }
+                    else
+                    {
+                        $self->{curInfo}->{$item} = $origtext;
+                    }
+                    $self->{inside}->{$item} = 0 if $item ne 'synopsis' && $item ne 'director';
+                    return;
+                }
             }
-            elsif ($self->{insideDirector})
+
+            if ($origtext =~ m/Vietato ai minori di ([0-9]+) anni/)
+            {
+                $self->{curInfo}->{age} = $1;
+            }
+            elsif ($self->{inside}->{genre})
+            {
+                $origtext = $self->capWord($origtext);
+                return if $self->{curInfo}->{genre} =~ m/^$origtext/;
+                return if $self->{curInfo}->{genre} =~ m/,\s*$origtext\s*,/;
+                return if $self->{curInfo}->{genre} =~ m/,\s*$origtext\s*$/;
+                $self->{curInfo}->{genre} .= $origtext . ',';
+                $self->{curInfo}->{genre} =~ s|\s*/\s*|,|g;
+            }
+            elsif (0 && $self->{inside}->{director})
             {
                 $self->{curInfo}->{director} = $origtext;
-                $self->{insideDirector} = 0;
+                $self->{inside}->{director} = 0;
             }
-            elsif ($self->{insideSynopsis})
+            elsif ($self->{inside}->{actors} )
             {
-                ($self->{curInfo}->{synopsis} .= $origtext) =~ s/^\s*//;
-                $self->{insideSynopsis} = 0;
-            }
-            elsif ($self->{isCountry})
-            {
-                #$origtext =~ /(.+), (.+)/;
-                $self->{curInfo}->{country} = $origtext;
-                #$self->{curInfo}->{date} = $2;
-                $self->{isCountry} = 0;
-            }
-            elsif ($self->{insideTime})
-            {
-                $self->{curInfo}->{time} = $origtext;
-                $self->{curInfo}->{time} =~ s/.*?://;
-                $self->{insideTime} = 0;
-            }
-            elsif ($self->{insideActors})
-            {
+                $self->{inside}->{actors} = 0;
+                return if ($origtext =~ m/Approfondisci/);
                 push @{$self->{curInfo}->{actors}}, [$origtext]
                   if ($self->{actorsCounter} <
                     $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
                 $self->{actorsCounter}++;
-                $self->{insideActors} = 0;
             }
-            elsif ($self->{insideRoles})
+            elsif ($self->{inside}->{roles})
             {
                 # As we incremented it above, we have one more chance here to add a role
                 # Without <= we would skip the role for last actor
@@ -238,115 +256,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                   $origtext
                   if ($self->{actorsCounter} <=
                     $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
-                $self->{insideRoles} = 0;
+                $self->{inside}->{roles} = 0;
             }
-            elsif ($self->{isEAN})
-            { 
-                $self->{curInfo}->{ean} = $origtext;
-                $self->{isEAN} = 0;
-            }
-            elsif ($self->{inside}->{langue})
+            elsif ($self->{inside}->{movie})
             {
-                if ($self->{inside}->{span})
-                {
-                    $self->{curInfo}->{language} = $origtext;
-                }
-                else
-                {
-                    $origtext =~ s/^, //;
-                    $origtext =~ s/ - $//;
-                    push @{$self->{curInfo}->{audio}},
-                      [ $self->{curInfo}->{language}, $origtext ];
-                }
+                $self->{curInfo}->{title} = $origtext;
+                $self->{inside}->{movie} = 0;
             }
-            elsif ($self->{inside}->{soustitre})
-            {
-                my @sottotitoli = split(' - ', $origtext);
-                my $subss;
-                foreach $subss (@sottotitoli)
-                {
-                    push @{$self->{curInfo}->{subt}}, [$subss];
-                }
-
-                $self->{inside}->{soustitre} = 0;
-            }
-            elsif ($self->{isMovie})
-            {
-
-                if ($self->{isMovie1})
-                {
-                    $self->{curInfo}->{title} = $origtext;
-                    $self->{isMovie1} = 0;
-                }
-                elsif ($self->{isMovie2})
-                {
-                    $self->{curInfo}->{original} = $origtext;
-                    $self->{isMovie}             = 0;
-                    $self->{isMovie2}            = 0;
-                }
-            }
-            elsif ($self->{isYear})
-            { 
-                $self->{curInfo}->{date} = $origtext;
-                $self->{isYear} = 0;
-            }
-            elsif ($origtext eq "Titolo")
-            {
-                $self->{isMovie1} = 1;
-                $self->{isMovie2} = 0;
-            }
-            elsif ($origtext eq "Titolo originale")
-            {
-                $self->{isMovie1} = 0;
-                $self->{isMovie2} = 1;
-            }
-            elsif ($origtext =~ m/Paese/)
-            {
-                $self->{isCountry} = 1;
-            }
-            elsif ($origtext eq "Dati tecnici")
-            {
-                $self->{insideTime} = 1;
-            }
-            elsif ($origtext eq "Genere")
-            {
-                $self->{insideGenre} = 1;
-            }
-            elsif ($origtext eq "Descrizione")
-            {
-                $self->{insideSynopsis} = 1;
-            }
-            elsif ($origtext =~ m/Vietato ai minori di ([0-9]+) anni/)
-            {
-                $self->{curInfo}->{age} = $1;
-            }
-            elsif ($origtext eq "Lingua audio")
-            {
-                $self->{inside}->{langue} = 1;
-            }
-            elsif ($origtext eq "Lingua sottotitoli")
-            {
-                $self->{inside}->{langue}    = 0;
-                $self->{inside}->{soustitre} = 1;
-            }
-            elsif ($origtext =~ m/Anno/)
-            {
-                $self->{isYear} = 1;
-            }
-            elsif ($origtext =~ m/EAN/)
-            {
-                $self->{isEAN} = 1;
-            }            
-            else
-            {
-                if ($origtext =~ m{User\s+Rating:\s+(\d+\.\d+)/10\s+})
-                {
-                    $self->{curInfo}->{ratingpress} = int($1 + 0.5);
-                }
-                ;    # if
-            }
-            ;        # if
-
         }
     }
 
@@ -364,10 +280,20 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             actors   => 0,
         };
 
-        $self->{isInfo}  = 0;
-        $self->{isMovie} = 0;
-        $self->{curName} = undef;
-        $self->{curUrl}  = undef;
+        # patterns used to detect the fields
+        $self->{patterns} = {
+            date        => 'Anno',
+            synopsis    => 'Descrizione',
+            time        => 'Durata',
+            format      => 'Supporto',
+            country     => 'Paese',
+            ean         => 'EAN',
+            original    => 'Titolo originale',
+            ratingpress => 'Media clienti',
+            audio       => 'Lingua audio',
+            subt        => 'Lingua sottotitoli',
+            director    => 'Regia',
+        };
 
         return $self;
     }
@@ -376,12 +302,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     {
         my ($self, $html) = @_;
 
-        $self->{parsingEnded} = 0;
-
         $html =~ s/"&#34;/'"/g;
         $html =~ s/&#34;"/"'/g;
-        $html =~ s|</a></b><br>|</a><br>|;
-        $html =~ s{</?(?:b|small)>}{}gi;
+
+        foreach my $item ('movie', 'director', 'actors', 'genre', 'roles')
+        {
+            $self->{inside}->{$item} = 0;
+        }
+        foreach my $item (keys %{$self->{patterns}})
+        {
+            $self->{inside}->{$item} = 0;
+        }
 
         if ($self->{parsingList})
         {
@@ -389,21 +320,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         }
         else
         {
-            $html =~ s|<a href="synopsis">[^<]*</a>||gi;
-            $html =~ s|<a href="/name/.*?">([^<]*)</a>|$1|gi;
-            $html =~ s|<a href="/character/ch[0-9]*/">([^<]*)</a>|$1|gi;
-            #$html =~ s|<a href="/Sections/.*?">([^<]*)</a>|$1|gi;
+            $html =~ s|.*<div class="container main-ctn">|<div>|s;
             $self->{curInfo}->{actors} = [];
         }
-
         return $html;
     }
 
     sub getSearchUrl
     {
         my ($self, $word) = @_;
+
         return "https://www.ibs.it/search/?ts=as&query=$word&filterProduct_type=MOVIE&query_seo=$word&qs=true";
-        return "http://www.ibs.it/dvd/ser/serpge.asp?ty=kw&dh=100&SEQ=Q&T=$word";
     }
 
     sub getItemUrl
@@ -421,7 +348,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
     sub getAuthor
     {
-        return 't-storm';
+        return 't-storm - Kerenoc';
     }
 
     sub getLang
