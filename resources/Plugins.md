@@ -12,36 +12,36 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 ## Books
 
-| Plugin               | Lang | Authors          | Status | Comment |
-| ------               | ---  | ------           | -----  | ------- |
-| Amazon CA-UK-US      | EN   | Varkolak-Kerenoc | ok     | |
-| Amazon DE            | DE   | Varkolak-Kerenoc | ok     | |
-| Amazon FR            | FR   | Varkolak-Kerenoc | ok     | |
-| Bdphile              | FR   | Jonas/jojotux    | ok     | |
-| BibliotekaNarodowa   | PL   | MW               | ok     | to fix (ISBN search) |
-| Bokkilden            | NO   | Tian             | ok     | |
-| Chapitre             | FR   | TPF-Kerenoc      | ok     | |
-| Doubanbook 豆瓣               | ZH   | BW               | ok     | |
-| Google Books (MW)    | EN   | MW               | ok     | to fix (covers) | 
-| Le-Livre             | FR   | Varkolak         | ok     | |
-| NooSFere             | FR   | Varkolak         | ok     | |
-| AdLibris (FI)        | FI   | TPF              | nok    | to fix | 
-| AdLibris (SV)        | SV   | TPF              | nok    | to fix | 
-| BDGuest              | FR   | jpa31            | nok    | to fix (Bedetheque comics) |
-| Bol                  | IT   | TPF-UnclePetros  | nok    | to fix (moved to Mondadori) |
-| Buscape              | PT   | TPF              | nok    | to fix | 
-| Casadelibro          | ES   | PPF              | nok    | to fix | 
-| Fnac (FR)            | FR   | TPF-Kerenoc      | nok    | to fix : protection system |
-| Fnac (PT)            | PT   | TPF              | nok    | to fix |
-| InternetBookshop IBS | IT   | TPF              | nok    | to fix (moved to IBS.it) |
-| ISBNdb               | EN   | TPF              | nok    | to fix | 
-| Merlin               | PL   | WG               | nok    | to fix | 
-| NUKat                | PL   | WG               | nok    | to fix |
-| Saraiva              | PT   | Nurev            | nok    | to fix |
-| ~~Alapage~~            | FR   | TPF              | ko     | closed site : removed |
-| ~~InternetBokHandeln~~ | SV   | TPF              | ko     | closed site : removed |
-| ~~LiberOnWer~~         | IT   | TPF              | ko     | closed site : removed |
-| ~~Mareno~~             | PL   | WG               | ko     | closed site : removed |
+| Plugin               | Lang | Authors               | Status | Comment |
+| ------               | ---  | ------                | -----  | ------- |
+| Amazon CA-UK-US      | EN   | Varkolak-Kerenoc      | ok     | |
+| Amazon DE            | DE   | Varkolak-Kerenoc      | ok     | |
+| Amazon FR            | FR   | Varkolak-Kerenoc      | ok     | |
+| Bdphile              | FR   | Jonas/jojotux-Kerenoc | ok     | |
+| Bokkilden            | NO   | Tian                  | ok     | |
+| Chapitre             | FR   | TPF-Kerenoc           | ok     | |
+| Doubanbook 豆瓣               | ZH   | BW                    | ok     | |
+| Google Books (MW)    | EN   | MW                    | ok     | to fix (covers) | 
+| Le-Livre             | FR   | Varkolak              | ok     | |
+| NooSFere             | FR   | Varkolak              | ok     | |
+| AdLibris (FI)        | FI   | TPF                   | nok    | to fix | 
+| AdLibris (SV)        | SV   | TPF                   | nok    | to fix | 
+| BDGuest              | FR   | jpa31                 | nok    | to fix (Bedetheque comics) |
+| BibliotekaNarodowa   | PL   | MW                    | nok    | require Javascript, to fix (ISBN search) |
+| Bol                  | IT   | TPF-UnclePetros       | nok    | to fix (moved to Mondadori) |
+| Buscape              | PT   | TPF                   | nok    | to fix | 
+| Casadelibro          | ES   | PPF                   | nok    | to fix | 
+| Fnac (FR)            | FR   | TPF - Kerenoc         | nok    | to fix : protection system |
+| Fnac (PT)            | PT   | TPF                   | nok    | to fix |
+| InternetBookshop IBS | IT   | TPF                   | nok    | to fix (moved to IBS.it) |
+| ISBNdb               | EN   | TPF                   | nok    | to fix | 
+| Merlin               | PL   | WG                    | nok    | to fix | 
+| NUKat                | PL   | WG                    | nok    | to fix |
+| Saraiva              | PT   | Nurev                 | nok    | to fix |
+| ~~Alapage~~            | FR   | TPF                 | ko     | closed site : removed |
+| ~~InternetBokHandeln~~ | SV   | TPF                 | ko     | closed site : removed |
+| ~~LiberOnWer~~         | IT   | TPF                 | ko     | closed site : removed |
+| ~~Mareno~~             | PL   | WG                  | ko     | closed site : removed |
 
 
 ## Building toys
@@ -62,58 +62,58 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 | Plugin         | Lang | Authors                      | Status     | Comment                             |
 | ------         | ---- | -------                      | ------     | -------                             |
-| Bdphile        | FR   | Jonas/jojotux - Kerenoc      | to test    | migration from books plugin done    |
+| Bdphile        | FR   | Jonas/jojotux - Kerenoc      | ok         | migration from books plugin done    |
 | Bedetheque     | FR   | Mckmonster - Jpa31 - Kerenoc | to improve | writer search not working           |
-| ComicBookDb    | EN   | Zombiepig                    | to improve | writer search not displaying titles, pb for EU users |
+| ComicBookDb    | EN   | Zombiepig                    | no         | writer search not displaying titles, pb for EU users |
 | MangaSanctuary | FR   | Biggriffon                   | nok        | changes in web site                 |
 
 
 ## Films
 
-| Plugin          | Lang | Authors             | Status     | Comment |
-| ------          | ---- | -------             | ------     | ------- |
-| Allmovie        | EN   | Zombiepig - Kerenoc | ok         | 2 passes |
-| Allocine        | FR   | Tian - Kerenoc      | ok         | 2 passes |
-| Amazon DE       | DE   | Tian - Kerenoc      | ok         | common code to be shared |
-| Amazon FR       | FR   | Tian - Kerenoc      | ok         | common code to be shared |
-| Amazon UK       | EN   | Tian - Kerenoc      | ok         | common code to be shared |
-| Amazon US       | EN   | Tian - Kerenoc      | ok         | specific code |
-| Animator        | RU   | zserghei            | ok         | presumed ok, not tested with cyrillic charset |
-| AnimatorEN      | EN   | zserghei            | ok         | to improve, minimum English version |
-| Animeka.com     | FR   | MeV                 | ok         | to improve : search list |
-| CSFD            | CZ   | Petr Gajduek        | to improve | search list, images, series to be fixed |
-| Douban 豆瓣             | ZH   | BW                  | ok         | moved to API v2 |
-| DVDEmpire       | EN   | FiXx                | to improve | lots of missing fields |
-| DVDfr           | FR   | MeV                 | ok         | |
-| DVDPost         | FR   | MeV - Kerenoc       | ok         | |
-| FilmAffinityEN  | EN   | Tian - PIN - FiXx   | ok         | |
-| FilmAffinityES  | ES   | Tian - PIN - FiXx   | to fix     | images but no information, code sharing |
-| FilmUP          | IT   | Tian                | ok         | |
-| FilmWeb         | PL   | Tian                | to improve | some title are missing |
-| IBS - Internet Bookshop | IT   | t-storm             | to improve | missing fields |
-| IMDb            | EN   | groms               | to improve | search list, missing fields|
-| Moviecovers     | FR   | 2emeagauche - Patrick Fratczak | ok | |
-| MovieMeter      | NL   | MaTiZ               | ok         | |
-| OdeonHU         | HU   | Anonymous           | ok         | |
-| OFDb            | DE   | MeV                 | ok         | |
-| AniDB           | EN   | MeV                 | nok        | to fix |
-| AnimeNfo        | EN   | MeV                 | nok        | to fix |
-| Beyaz Perde     | TR   | Zuencap             | nok        | to fix |
-| CinemaClock.com | FR   | MeV                 | nok        | to fix |
-| CineMotions.com | FR   | MeV                 | nok        | to fix |
-| Kinopoisk       | RU   | Nazarov Pavel       | nok        | to fix |
-| Discshop.se     | SV   | Tian                | nok        | to fix |
-| DVDPost.be      | EN   | MeV                 | nok        | to fix, based on French version |
-| NasheKino       | RU   | zserghei            | nok        | to fix (cyrillic characters) |
-| Onet            | PL   | Marek Cendrowicz    | nok        | to fix |
-| Port.hu         | HU   | Anonymous           | nok        | to fix |
-| Stopklatka      | PL   | Marek Cendrowicz    | nok        | to fix |
-| TheMovieDB      | DE EN ES FR | Zombiepig    | nok        | requires a key to use the new API |
-| ~~CartelesPeliculas~~       | ES  | DoVerMan | ko         | closed web site |
-| ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan | ko         | closed web site |
-| ~~CulturaliaNet~~           | ES  | MeV      | ko         | closed web site |
-| ~~Mediadis~~                | EN  | Tian     | ko         | closed site |
-| ~~MonsieurCinema.com~~      | FR  | MeV      | ko         | closed site |
+| Plugin          | Lang | Authors                     | Status     | Comment |
+| ------          | ---- | -------                     | ------     | ------- |
+| Allmovie        | EN   | Zombiepig - Kerenoc         | ok         | 2 passes |
+| Allocine        | FR   | Tian - Kerenoc              | ok         | 2 passes |
+| Amazon DE       | DE   | Tian - Kerenoc              | ok         | common code to be shared |
+| Amazon FR       | FR   | Tian - Kerenoc              | ok         | common code to be shared |
+| Amazon UK       | EN   | Tian - Kerenoc              | ok         | common code to be shared |
+| Amazon US       | EN   | Tian - Kerenoc              | ok         | specific code |
+| Animator        | RU   | zserghei                    | ok         | presumed ok, not tested with cyrillic charset |
+| AnimatorEN      | EN   | zserghei                    | ok         | to improve, minimum English version |
+| Animeka.com     | FR   | MeV                         | to fix     | changes in web site |
+| CSFD            | CZ   | Petr Gajduek                | ok         | |
+| Douban 豆瓣             | ZH   | BW                          | ok         | moved to API v2 |
+| DVDEmpire       | EN   | FiXx                        | to improve | lots of missing fields |
+| DVDfr           | FR   | MeV                         | ok         | |
+| DVDPost         | FR   | MeV - Kerenoc               | ok         | |
+| FilmAffinityEN  | EN   | Tian - PIN - FiXx - Kerenoc | ok         | |
+| FilmAffinityES  | ES   | Tian - PIN - FiXx - Kerenoc | ok         | |
+| FilmUP          | IT   | Tian                        | ok         | |
+| FilmWeb         | PL   | Tian - Kerenoc              | to improve | |
+| IBS - Internet Bookshop | IT   | t-storm             | ok         | |
+| IMDb            | EN   | groms                       | ok         | |
+| Moviecovers     | FR   | 2emeagauche - P Fratczak    | ok | |
+| MovieMeter      | NL   | MaTiZ                       | ok         | |
+| OdeonHU         | HU   | Anonymous                   | ok         | |
+| OFDb            | DE   | MeV                         | ok         | |
+| AniDB           | EN   | MeV                         | nok        | to fix |
+| AnimeNfo        | EN   | MeV                         | nok        | to fix |
+| Beyaz Perde     | TR   | Zuencap                     | nok        | to fix |
+| CinemaClock.com | FR   | MeV                         | nok        | to fix |
+| CineMotions.com | FR   | MeV                         | nok        | to fix |
+| Kinopoisk       | RU   | Nazarov Pavel               | nok        | to fix |
+| Discshop.se     | SV   | Tian                        | nok        | to fix |
+| DVDPost.be      | EN   | MeV                         | nok        | to fix, based on French version |
+| NasheKino       | RU   | zserghei                    | nok        | to fix (cyrillic characters) |
+| Onet            | PL   | Marek Cendrowicz            | nok        | to fix |
+| Port.hu         | HU   | Anonymous                   | nok        | to fix |
+| Stopklatka      | PL   | Marek Cendrowicz            | nok        | to fix |
+| TheMovieDB      | DE EN ES FR | Zombiepig            | nok        | requires a key to use the new API |
+| ~~CartelesPeliculas~~       | ES  | DoVerMan         | ko         | closed web site |
+| ~~CartelesMetropoliGlobal~~ | ES  | DoVerMan         | ko         | closed web site |
+| ~~CulturaliaNet~~           | ES  | MeV              | ko         | closed web site |
+| ~~Mediadis~~                | EN  | Tian             | ko         | closed site |
+| ~~MonsieurCinema.com~~      | FR  | MeV              | ko         | closed site |
 
 ## Gadgets
 
