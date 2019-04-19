@@ -58,7 +58,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
             if ($tagname eq 'a')
             {
-                if ($attr->{class} =~ m/hitTitle/)
+                if ($attr->{class} =~ m/filmPreview/)
                 {
                     $self->{isMovie} = 1;
                     $self->{itemIdx}++;
@@ -90,6 +90,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($tagname eq 'time')
             {
+                $self->{isOriginal} = 0;
                 $self->{isTime} = 1;
             }
             elsif ($tagname eq 'a' && $attr->{rel} =~ m/v:starring/)
@@ -125,6 +126,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 # big image
                 $self->{curInfo}->{image} = $attr->{href};
+            }
+            elsif ($tagname eq 'h2' && ! $self->{curInfo}->{original})
+            {
+            	$self->{isOriginal} = 1;
             }
         }
     }
@@ -192,13 +197,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 # or (if polish title and original title are identical):
                 # Batman (1989)  - Filmweb
                 # Awatar: Legenda Aanga (SerialTV 2005-2008) - Filmweb
-                $origtext =~ m|(.*)\s+\(.*(\d{4})\)\s+-\s+Filmweb|;
-                $self->{curInfo}->{date}     = $2;
-                ($self->{curInfo}->{original},
-                 $self->{curInfo}->{title})  = split (/\s+\/\s+/, $1, 2);
-                if (!$self->{curInfo}->{title})
+                print "\nDBG title ".$origtext;
+                if ($origtext =~ m|(.*)\s+\(([^\d]*)\s*([\d\-]+)\)\s+-\s+Filmweb|)
                 {
-                    $self->{curInfo}->{title} = $self->{curInfo}->{original};
+                    $self->{curInfo}->{date}  = $3;
+                    $self->{curInfo}->{title} = $1;
+                    $self->{curInfo}->{genre} = $2 if $2;
                 }
             }
             elsif ($self->{isRating})
@@ -231,8 +235,17 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{isTime})
             {
                 $origtext =~ s/ *min.*//;
-                my @times = (split(" *godz\. *", $origtext));
-                $self->{curInfo}->{time} = $times[0] * 60 + $times[1];
+                if ($origtext =~ m/(\d+) *godz\. *(\d+)/ )
+                {
+                    #my @times = (split(" *godz\. *", $origtext));
+                    #$self->{curInfo}->{time} = $times[0] * 60 + $times[1];
+                    $self->{curInfo}->{time} = $1 * 60 + $2;
+                }
+                else
+                { 
+                	$self->{curInfo}->{time} = $origtext;
+                }
+
                 $self->{isTime}          = 0;
             }
             elsif ($self->{inside}->{th})
@@ -257,6 +270,11 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                       $self->{curInfo}->{genre} ? ", " . $origtext : $origtext;
                 }
             }
+            elsif ($self->{isOriginal})
+            {
+            	$self->{curInfo}->{original} .= $origtext;
+            	$self->{isOriginal} = 0;
+            }
         }
     }
 
@@ -277,11 +295,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             country  => 1,
         };
 
-        $self->{isMovie}   = 0;
-        $self->{isYear}    = 0;
-        $self->{isCountry} = 0;
-        $self->{curName}   = undef;	# why?
-        $self->{curUrl}    = undef;	# why?
 
         return $self;
     }
@@ -292,6 +305,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         $self->{parsingEnded}  = 0;
         $self->{insideResults} = 0;
+        $self->{isOriginal} = 0;
+        $self->{isMovie}   = 0;
+        $self->{isYear}    = 0;
+        $self->{isCountry} = 0;
 
         if ($self->{parsingList})
         {
