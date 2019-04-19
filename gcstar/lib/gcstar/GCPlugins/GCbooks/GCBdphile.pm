@@ -153,15 +153,6 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $self->{authorField} => 1,
             };
         }
-        elsif ($self->{searchField} eq $self->{title})
-        {
-            $self->{hasField} = {
-                $self->{seriesField} => 1,
-                title  => 1,
-                volume => 1,
-                # $self->{publicationField} => 1,
-            };
-        }
         else
         {
             $self->{hasField} = {
@@ -404,10 +395,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
             # Your code for processing search results here
             if ($self->{isTitle})
             {
-                if ($origtext =~ /(.* \d+\.)\s(.*)/)
+                if ($origtext =~ /(.*)\s(\d+)\.\s(.*)/)
                 {
-                    $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $3;
                     $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $1;
+                    $self->{itemsList}[$self->{itemIdx}]->{volume} = $2;
                 }
                 elsif ($origtext =~ /(.*)\s\((.*)\)\s(.*)/)
                 {
@@ -415,16 +407,11 @@ use GCPlugins::GCbooks::GCbooksCommon;
                     $self->{itemsList}[$self->{itemIdx}]->{extra} = $2 ;
                     $self->{itemsList}[$self->{itemIdx}]->{title} = $3 ;
                 }
-                if ($origtext =~ /(.* \d+\.)\s(.*)/)
-                {
-                    $self->{itemsList}[$self->{itemIdx}]->{title} = $2;
-                    $self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $1;
-                }
                 else
                 {
                 	$self->{itemsList}[$self->{itemIdx}]->{$self->{authorField}} = $origtext
                        if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/author/,;               	
-                    $self->{itemsList}[$self->{itemIdx}]->{$self->{authorField}} = $origtext
+                    $self->{itemsList}[$self->{itemIdx}]->{title} = $origtext
                        if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/album/,;                   
                 	$self->{itemsList}[$self->{itemIdx}]->{$self->{seriesField}} = $origtext
                 	   if $self->{itemsList}[$self->{itemIdx}]->{url} =~ m,/series/,;
