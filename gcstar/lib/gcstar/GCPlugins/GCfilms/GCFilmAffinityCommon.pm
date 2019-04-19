@@ -51,7 +51,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{hasUrl} = 'film' . $1 . '.html';
                 }
             }
-            elsif (!$self->{isMovie} && $tagname eq 'a' && $attr->{href} =~ /^\/[a-z][a-z]\/(film.*)$/)
+            elsif ($self->{searchingMovie} && $tagname eq 'a' && $attr->{href} =~ /^\/[a-z][a-z]\/(film.*)$/)
             {
                 my $url = $1;
                 $self->{itemIdx}++;
@@ -60,12 +60,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 $self->{itemsList}[ $self->{itemIdx} ]->{title} = $attr->{title};
                 $self->{itemsList}[ $self->{itemIdx} ]->{date} = $self->{currentDate};
             }
-            elsif (($tagname eq 'a')
+            elsif (($tagname eq 'a') && $self->{searchingMovie}
                 && ($attr->{href} =~ m/search.php.stype=director/))
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{director} = $attr->{title};
             }
-            elsif (($tagname eq 'a')
+            elsif (($tagname eq 'a') && $self->{searchingMovie}
                 && ($attr->{href} =~ m/search.php.stype=cast/))
             {
                 $self->{itemsList}[ $self->{itemIdx} ]->{actors} = $attr->{title};
@@ -74,6 +74,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{isDate} = 1;
                 $self->{isMovie} = 0;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} eq 'z-search')
+            { 
+            	$self->{searchingMovie} = 1;
             }
         }
         else
@@ -246,11 +250,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
 
         $self->{isInfo}  = 0;
         $self->{isMovie} = 0;
+        $self->{searchingMovie} = 0;
         $self->{curName} = undef;
         $self->{curUrl}  = undef;
         $self->{curInfo}->{genre}  = '';
         $self->{curInfo}->{actors} = '';
 
+        
         return $html;
     }
 
