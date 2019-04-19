@@ -153,6 +153,15 @@ use utf8;
         $self->{loadedUrl} = $url if ! $noSave;
         my $response;
         my $result;
+        if ($post && $debugPhase > 0)
+        {
+            foreach my $postItem(@{$post})
+            {
+                $debugFile .= '_'.$postItem;
+            }
+            $debugFile =~ s/\+/_/g;
+            $debugFile =~ s/\s/_/g;
+        }
         print "\nLoading page ".$url;
         if ($debugPhase < 2 || (!(-f $debugFile)))
         {
