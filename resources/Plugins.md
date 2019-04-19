@@ -1,5 +1,5 @@
 # GCstar Plugins
-Current status of plugins. A *nok* status means that the plugins is not working as expected but the the website is still available and that the plugin could be repared. Any help is welcome to improve or fix plugins. 
+Current status of plugins. A *nok* status means that the plugins is not working as expected but the the website is still available and that the plugin could be repared. A *ko* status means that the web site disappeared. Any help is welcome to improve or fix plugins. 
 
 ## Board games
 
@@ -80,7 +80,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 | Amazon US       | EN   | Tian - Kerenoc              | ok         | specific code |
 | Animator        | RU   | zserghei                    | ok         | presumed ok, not tested with cyrillic charset |
 | AnimatorEN      | EN   | zserghei                    | ok         | to improve, minimum English version |
-| Animeka.com     | FR   | MeV                         | to fix     | changes in web site |
+| Animeka.com     | FR   | MeV                         | ok         | |
 | CSFD            | CZ   | Petr Gajduek                | ok         | |
 | Douban 豆瓣             | ZH   | BW                          | ok         | moved to API v2 |
 | DVDEmpire       | EN   | FiXx                        | to improve | lots of missing fields |

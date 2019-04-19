@@ -23,9 +23,9 @@ package GCPlugins::GCfilms::GCAnimeka;
 ###################################################
 
 ###################################
-#														   #
-#			Plugin soumis par MeV			   #
-#														   #
+#								  #
+#			Plugin soumis par MeV #
+#								  #
 ###################################
 
 use strict;
@@ -70,6 +70,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 if (($attr->{href} =~ /^\/animes\/detail\//))
                 {
                     my $url = $attr->{href};
+                    return if $self->existsUrl($url);
                     $self->{isMovie} = 1;
                     $self->{isInfo} = 1;
                     $self->{itemIdx}++;
@@ -260,8 +261,12 @@ use GCPlugins::GCfilms::GCfilmsCommon;
     sub getSearchUrl
     {
 		my ($self, $word) = @_;
-	
-	return ('http://www.animeka.com/search/index.html?type=animes', ["req" => "$word"]); # POST request
+        
+        $word =~ s/\+/ /g;
+        # $self->loadPage("http://www.animeka.com/",0,1);
+        return ('https://www.animeka.com/search/index.html', ["req" => "$word", "type" => "animes"]); # POST request
+		return 'https://www.animeka.com/searchRequest.php?animes_hidden=animes_hidden&animes_title_filter='.$word;
+	    return ('http://www.animeka.com/search/index.html?type=animes', ["req" => "$word"]); # POST request
         return "http://www.animeka.com/search/index.html?req=$word&type=animes";
         return "http://www.animeka.com/search/index.html?req=$word&zone_series=1&go_search=1&cat=search";
     }
