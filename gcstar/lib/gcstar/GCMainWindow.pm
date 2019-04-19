@@ -582,7 +582,6 @@ use Gtk2;
                     if ($pass == $plugin->getNumberPasses)
                     {
                         # Final pass, so grab item information
-
                         my $indexes = $resultsDialog->getItemsIndexes;
                         # Fetch the information from the website
                         $self->downloadItemInfoFromPlugin($plugin, $indexes->[0]);
@@ -612,11 +611,8 @@ use Gtk2;
                         # TODO - make sure we stop users from selecting more than one item
                         # on anything but the last pass. At the moment this will ignore
                         # everything but the first item selected
-                        if ($resultsDialog->{validated})
-                        {
-                            my $indexes = $resultsDialog->getItemsIndexes;            
-                            $plugin->{nextUrl} = @items[$indexes->[0]]->{nextUrl};
-                        }
+                        my $indexes = $resultsDialog->getItemsIndexes;
+                        $plugin->{nextUrl} = @items[$indexes->[0]]->{nextUrl};
                     }
                 }
                 # If the user pressed Next button, call the same method again with next plugin
@@ -628,12 +624,11 @@ use Gtk2;
                 }
             }
         }
-    if ($idxPlugin != -1)
-    {
-        # trying another site
-        $self->searchItem($query, $pluginType, $idxPlugin, $searchField, $queries);
-    }
-    
+        if ($idxPlugin != -1)
+        {
+            # trying another site
+            $self->searchItem($query, $pluginType, $idxPlugin, $searchField, $queries);
+        }
     }
 
     sub searchItemInfoWithPluginList
@@ -681,7 +676,7 @@ use Gtk2;
         my ($self, $query, $whenMultiple, $plugin, $searchField, $queries) = @_;
         # Search for information on websites thanks to plugins
         # Return $info
-                
+
         # When information are previewed, they are stored in this map to avoid getting twice
         # the same information. The key is the index in the list of results.
         $self->{previewCache} = {};
@@ -809,7 +804,7 @@ use Gtk2;
             # to select another one
             if ($itemNumber == 0)
             {
-                
+                # TODO : check this case
             }
             # Just one item, directly fetch its information
             elsif ($itemNumber == 1 || $whenMultiple eq 'TakeFirst')
@@ -853,11 +848,8 @@ use Gtk2;
                         else
                         {
                             # More passes to do, so find next url to parse
-                            if ($resultsDialog->{validated})
-                            {
-                                my $indexes = $resultsDialog->getItemsIndexes;            
-                                $plugin->{nextUrl} = @items[$indexes->[0]]->{nextUrl};
-                            }
+                            my $indexes = $resultsDialog->getItemsIndexes;
+                            $plugin->{nextUrl} = @items[$indexes->[0]]->{nextUrl};
                         }
                     }
                 }
