@@ -41,67 +41,9 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
 
         $self->{suffix} = 'co.uk';
 
+        $self->initTranslations;
+        
         return $self;
-    }
-
-    sub preProcess
-    {
-        my ($self, $html) = @_;
-
-        $self->initVariables;
-
-        if ($self->{parsingList})
-        {
-        }
-        else
-        {
-            $html =~ s/Product [dD]escription/><tpfdescription>/;
-            # $html =~ s/Reviews/<tpfdescription>/;
-            # Le descriptif pouvant contenir des balises html je le repere maintenant
-            my $found = index($html,"<tpfdescription>");
-            if ( $found >= 0 )
-            {
-               my $html2 = substr($html, $found,length($html)- $found);
-               my $foundEnd = index($html,'<style type="text/css">', $found);
-               $html2 = substr($html, $found, $foundEnd-$found) if ($foundEnd > 0);
-
-               $html2 =~ s|</li>||gi;
-               $html2 =~ s|<p>|\n\n|gi;
-               $html2 =~ s|</p>||gi;
-               $html2 =~ s|<ul>|\n|gi;
-               $html2 =~ s|</ul>|\n\n|gi;
-               $html2 =~ s|<strong>||gi;
-               $html2 =~ s|</strong>||gi;
-               $html2 =~ s|<em>||gi;
-               $html2 =~ s|</em>||gi;
-               $html2 =~ s|\n\s*\n[\s\n]*|\n\n|g;
-
-               $html = substr($html, 0, $found) . $html2."</tpfdescription>" ;
-            }
-
-            $html =~ s/Release Date&nbsp;:</<tpfdateparution></gi;
-            $html =~ s/Release Date:</<tpfdateparution></gi;
-            $html =~ s/<b>Platform:<\/b> &nbsp;</<tpfplateforme><\/tpfplateforme></gi;
-            $html =~ s/<b>Platform:<\/b>/<tpfplateforme><\/tpfplateforme>/gi;
-            $html =~ s/registerImage\("original_image",/<\/script><tpfcouverture src=/gi;
-            $html =~ s/registerImage\("alt_image_1",/<\/script><tpfscreenshot1 src=/gi;
-            $html =~ s/registerImage\("alt_image_2",/<\/script><tpfscreenshot2 src=/gi;
-            $html =~ s|<b>||gi;
-            $html =~ s|</b>||gi;
-            $html =~ s|<i>||gi;
-            $html =~ s|</i>||gi;
-            $html =~ s|<li>|*|gi;
-            $html =~ s|<br>|\n|gi;
-            $html =~ s|<br />|\n|gi;
-            $html =~ s|\x{92}|'|gi;
-            $html =~ s|&#146;|'|gi;
-            $html =~ s|&#149;|*|gi;
-            $html =~ s|&#133;|...|gi;
-            $html =~ s|\x{85}|...|gi;
-            $html =~ s|\x{8C}|OE|gi;
-            $html =~ s|\x{9C}|oe|gi;
-        }
-        return $html;
     }
 
     sub getName

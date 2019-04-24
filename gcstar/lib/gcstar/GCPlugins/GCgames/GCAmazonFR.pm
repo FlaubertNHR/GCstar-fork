@@ -41,7 +41,34 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
 
         $self->{suffix} = 'fr';
 
+        $self->initTranslations;
+        
         return $self;
+    }
+
+    sub initTranslations
+    {
+        my $self = shift;
+        
+        $self->{translations} = {
+            publisher     => "(Editeur|Édition)",
+            publication   => "Date de publication :",
+            language      => "Langue :",
+            isbn          => "ISBN-13",
+            dimensions    => "Dimensions du produit:",
+            series        => "Collection",
+            pages         => "pages",
+            by            => "de",
+            product       => "Informations sur le produit",
+            details       => "Descriptif technique",
+            additional    => "Informations complémentaires",
+            end           => "Votre avis",
+            sponsored     => "Sponsorisé",
+            description   => "Description",
+            author        => "Auteur",
+            translator    => "Traduction",
+            artist        => "Illustration"
+        };
     }
 
     sub preProcess
@@ -52,6 +79,8 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
 
         if ($self->{parsingList})
         {
+            $html =~ s/.*s-search-results"/<span /s;
+            $html =~ s/<div class="s-result-list-placeholder.*//s;
         }
         else
         {

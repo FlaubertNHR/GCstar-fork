@@ -43,7 +43,34 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
 
         $self->{suffix} = 'de';
 
+        $self->initTranslations;
+        
         return $self;
+    }
+
+    sub initTranslations
+    {
+        my $self = shift;
+        
+        $self->{translations} = {
+            publisher     => "Verlag:",
+            publication   => "Audible.de Erscheinungsdatum:",
+            language      => "Sprache:",
+            isbn          => "ISBN",
+            dimensions    => "e und/oder Gewicht",
+            series        => "Series",
+            pages         => "Seiten",
+            by            => "von",
+            product       => "Produktinformation",
+            details       => "Technische Details",
+            additional    => "Zusätzliche Produktinformationen",
+            end           => "Feedback",
+            sponsored     => "Gesponsert",
+            description   => "Produktbeschreibungen",
+            author        => "Autor",
+            translator    => "bersetzer",  # Übersetzer
+            artist        => "Illustrator"
+        };
     }
 
     sub preProcess
@@ -54,6 +81,8 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
 
         if ($self->{parsingList})
         {
+            $html =~ s/.*s-search-results"/<span /s;
+            $html =~ s/<div class="s-result-list-placeholder.*//s;
         }
         else
         {

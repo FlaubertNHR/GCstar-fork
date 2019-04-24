@@ -41,6 +41,8 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
 
         $self->{suffix} = 'co.jp';
 
+        $self->initTranslations;
+        
         return $self;
     }
 
@@ -52,6 +54,8 @@ use GCPlugins::GCgames::GCgamesAmazonCommon;
 
         if ($self->{parsingList})
         {
+            $html =~ s/.*s-search-results"/<span /s;
+            $html =~ s/<div class="s-result-list-placeholder.*//s;
         }
         else
         {
