@@ -87,6 +87,9 @@ merge_files()
     else
         echo "#### ERROR #### " ${R}_all.gcs
     fi
+	echo ""
+	echo ""
+	echo ""
 }
 
 test_site() {
@@ -100,7 +103,8 @@ test_site() {
     T=Test_$1
   
     rm -r ${T}_$3_* 2>&1 > /dev/null
-    
+
+	sleep 1
     # test download from web site
     perl "$GCSTAR" -x --collection $C -w "$4" -o ${T}_$3.gcs --download "$5"
     cp $GCSTAR_LOG/gcstar.log ${T}_$3_$RANDOM.log
@@ -145,7 +149,6 @@ test_site() {
     echo "______________________________________________________________________________"
     echo "CSV file" 
     count_file ${T}_$3_csv.csv
-    count_file ${T}_$3_csv.csv
     echo "________________________________________"
     echo "Tellico file" 
     count_file ${T}_$3.tc
@@ -162,21 +165,22 @@ collection_header() {
 
 test_Books() {
     collection_header "BOOKS                                                           "
-    test_site Books GCbooks "AmazonCA" "Amazon (CA)" "Harry Potter"
-    test_site Books GCbooks "AmazonDE" "Amazon (DE)" "Das Jesus Video"
-    test_site Books GCbooks "AmazonFR" "Amazon (FR)" "A la recherche du temps perdu"
-    test_site Books GCbooks "AmazonUK" "Amazon (UK)" "David Copperfield"
-    test_site Books GCbooks "AmazonUS" "Amazon (US)" "East of Eden"
-    test_site Books GCbooks "Bdphile"  "Bdphile"     "Aquablue"
-    test_site Books GCbooks "FnacFR"   "Fnac (FR)"   "A la recherche du temps perdu"
-    test_site Books GCbooks "GBooks"   "Google Books" "Harry Potter"
-    test_site Books GCbooks "nooSFere" "nooSFere"    "Harry Potter"
+    test_site Books GCbooks "AmazonCA"     "Amazon (CA)"  "Harry Potter"
+    test_site Books GCbooks "AmazonDE"     "Amazon (DE)"  "Das Jesus Video"
+    test_site Books GCbooks "AmazonFR"     "Amazon (FR)"  "A la recherche du temps perdu"
+    test_site Books GCbooks "AmazonUK"     "Amazon (UK)"  "David Copperfield"
+    test_site Books GCbooks "AmazonUS"     "Amazon (US)"  "East of Eden"
+    test_site Books GCbooks "Bdphile"      "Bdphile"      "Aquablue"
+    test_site Books GCbooks "Bokkilden"    "Bokkilden"    "Harry Potter" # https://www.bokkilden.no/enkeltSok.do?enkeltsok=harry+potter&search=&rom=MP
+    test_site Books GCbooks "Chapitre.com" "Chapitre.com" "Harry Potter"
+    test_site Books GCbooks "GBooks"       "Google Books" "Harry Potter"
+    test_site Books GCbooks "NooSFere"     "NooSFere"     "Harry Potter"
 
     # plugins to check
     test_site Books GCbooks "BibliotekaNarodowa" "Biblioteka Narodowa" "Harry Potter" # http://alpha.bn.org.pl/search*pol
-    test_site Books GCbooks "Bokkilden" "Bokkilden" "Harry Potter" # https://www.bokkilden.no/enkeltSok.do?enkeltsok=harry+potter&search=&rom=MP
-    test_site Books GCbooks "Chapitre.com" "Chapitre.com" "Harry Potter"
+
     test_site Books GCbooks "Le-Livre" "Le-Livre" "Harry Potter"
+    test_site Books GCbooks "FnacFR"   "Fnac (FR)"   "A la recherche du temps perdu"
     # test_site Books GCbooks "DoubanBook" "Douban Book" "Harry Potter" # require a change in plugin name
 
     # plugins that don't work but may be fixed (website available)
@@ -196,8 +200,9 @@ test_Books() {
     # plugin for sites that closed
     # Alapage InternetBokHandeln LiberOnWeb Mareno
     
-    merge_files Books GCBooks GCstar AmazonCA AmazonDE AmazonFR AmazonUK AmazonUS Bdphile FnacFR GBooks \
-           nooSFere BibliotekaNarodowa Bokkilden Chapitre.com Le-Livre
+    merge_files Books GCBooks GCstar \
+                AmazonCA AmazonDE AmazonFR AmazonUK AmazonUS Bdphile FnacFR GBooks \
+                NooSFere BibliotekaNarodowa Bokkilden Chapitre.com Le-Livre
 }
 
 test_Films() {
@@ -208,22 +213,22 @@ test_Films() {
     test_site Films GCfilms AmazonFR          "Amazon (FR)"             "Avatar"
     test_site Films GCfilms AmazonUK          "Amazon (UK)"             "Avatar"
     test_site Films GCfilms AmazonUS          "Amazon (US)"             "Avatar"
-    test_site Films GCfilms Animator          "Animator"                "Avatar"
+    test_site Films GCfilms Animator          "Animator"                "Ava"    
     test_site Films GCfilms AnimatorEN        "AnimatorEN"              "PEK" 
     test_site Films GCfilms Animeka           "Animeka.com"             "Avatar"
     test_site Films GCfilms CSFD              "CSFD.cz"                 "Avatar"
-    test_site Films GCfilms Douban            "豆瓣 - Douban"            "Avatar"
+    test_site Films GCfilms Douban            "豆瓣 - Douban"              "Avatar"
     test_site Films GCfilms DVDEmpire         "DVDEmpire (EN)"          "Avatar"
     test_site Films GCfilms DVDPost           "DVDPost.be"              "Avatar"   
     test_site Films GCfilms FilmAffinityEN    "Film affinity (EN)"      "Avatar"
     test_site Films GCfilms FilmAffinityES    "Film affinity (ES)"      "Avatar"
     test_site Films GCfilms FilmUP            "FilmUP"                  "Avatar"
     test_site Films GCfilms FilmWeb           "FilmWeb"                 "Avatar"
-    test_site Films GCfilms InternetBooksop   "IBS - Internet Bookshop" "Avatar" 
+    test_site Films GCfilms InternetBookshop  "IBS - Internet Bookshop" "Avatar" 
     test_site Films GCfilms IMDb              "IMDb"                    "Avatar"
     test_site Films GCfilms MovieCovers       "MovieCovers.com"         "Avatar"
     test_site Films GCfilms MovieMeter        "MovieMeter.nl"           "Avatar"
-    test_site Films GCfilms OdeonHU           "odeon.hu"                "Avatar"
+    test_site Films GCfilms OdeonHU           "Odeon.hu"                "Avatar"
     test_site Films GCfilms OFDd              "OFDb.de"                 "Avatar"
 
     # plugins that don't work but may be fixed (website available)
@@ -246,9 +251,11 @@ test_Films() {
     # plugin for sites that closed
     # Alapage Alpacine CartelesMetropoliGlobal CartelesPeliculas CulturaliaNet Mediadis MonsieurCinema
 
-    merge_files Films GCfims GCstar Allmovie Allocine AmazonDE AmazonFR AmazonUK AmazonUS \
-           Animator AnimatorEN Animeka CSFD Douban DvDEmpire DVDPost FilmAffinityEN FilmAffinityES \
-           FilmUP FilmWeb InternetBooksop IMDb MovieCovers MovieMeter OdeonHU OFDd
+    merge_files Films GCfilms GCstar \
+                Allmovie Allocine AmazonDE AmazonFR AmazonUK AmazonUS \
+                Animator AnimatorEN Animeka CSFD Douban DvDEmpire DVDPost \
+                FilmAffinityEN FilmAffinityES FilmUP FilmWeb InternetBookshop \
+                IMDb MovieCovers MovieMeter OdeonHU OFDd
 }
 
 test_Comics() {
@@ -258,23 +265,29 @@ test_Comics() {
     test_site Comics GCcomics ComicBookDB    "Comic Book DB"   "Before Watchmen"
     test_site Comics GCcomics MangaSanctuary "Manga-Sanctuary" "Mushishi"
 
-    merge_files Comics GCcomics GCstar BDphile Bedetheque ComicBookDB MangaSanctuary
+    merge_files Comics GCcomics GCstar \
+                BDphile Bedetheque ComicBookDB MangaSanctuary
 }
 
 test_BuildingToys() {
     collection_header "BUILDING TOYS                                                   "
+
     test_site BuildingToys GCbuildingtoys Brickset "Brickset" "Skywalker"
 }
 
 test_Musics() {
     collection_header "MUSICS                                                          "
+
     test_site Music GCmusics MusicBrainz "MusicBrainz" "Eliminator"
+
     #test_site Music GCmusics DoubanMusic "Doubanmusic" "Eliminator" # requires a patch to GCDoubanmusic.pm
+
     #test_site Music GCmusics Discogs "Discogs" "Eliminator" # not working
 }
 
 test_VideoGames() {
     collection_header "VIDEO GAMES                                                     "
+
     test_site VideoGames GCgames AmazonCA     "Amazon (CA)"   "Uncharted"
     test_site VideoGames GCgames AmazonDE     "Amazon (DE)"   "Uncharted"
     test_site VideoGames GCgames AmazonFR     "Amazon (FR)"   "Uncharted"
@@ -293,8 +306,9 @@ test_VideoGames() {
     # Alapage, DicoDuNet, Ludus
     # test_site VideoGames GCgames TheLegacy    "TheLegacy"     "Keen"
 
-    merge_files VideoGames GCgames GCstar AmazonCA AmazonDE AmazonFR AmazonJP AmazonUK \
-        AmazonUS Gamespot JeuxVideoCom MobyGames
+    merge_files VideoGames GCgames GCstar \
+                AmazonCA AmazonDE AmazonFR AmazonJP AmazonUK AmazonUS \
+                Gamespot JeuxVideoCom MobyGames
 }
 
 test_BoardGames() {
@@ -304,41 +318,47 @@ test_BoardGames() {
     test_site BoardGames GCboardgames TricTrac      "Tric Trac"       "Carcassonne"
 
     # test_site BoardGames GCboardgames ReservoirJeux "Reservoir Jeux"  "Carcassonne"   
-    merge_files BoardGames GCboardgames GCstar BoardGameGeek TricTrac
+
+    merge_files BoardGames GCboardgames GCstar \
+                BoardGameGeek TricTrac
 }
 
 test_Gadgets() {
     collection_header "GADGETS                                                         "
 
-    test_site Gadgets GCgadgets AmazonCA_Clock "Amazon (CA)" "4905524962031" # _Clock
-    test_site Gadgets GCgadgets AmazonCA_Earphones "Amazon (CA)" "4905524727685" # _Earphones
-    test_site Gadgets GCgadgets AmazonCA_Disk "Amazon (CA)" "0763649091173" # _Disk
+    test_site Gadgets GCgadgets AmazonCA_Clock      "Amazon (CA)" "4905524962031" # _Clock
+    test_site Gadgets GCgadgets AmazonCA_Earphones  "Amazon (CA)" "4905524727685" # _Earphones
+    test_site Gadgets GCgadgets AmazonCA_Disk       "Amazon (CA)" "0763649091173" # _Disk
     test_site Gadgets GCgadgets AmazonCA_Camera_bis "Amazon (CA)" "0074101037722" # _Camera_bis
+
     merge_files Gadgets_AmazonCA GCgadgets GCstar Clock Earphones Disk Camera_bis 
 
     test_site Gadgets GCgadgets AmazonDE_Clock      "Amazon (DE)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonDE_Earphones  "Amazon (DE)" "4905524727685" # Earphones
     test_site Gadgets GCgadgets AmazonDE_Camera     "Amazon (DE)" "4548736014367" # Camera
     test_site Gadgets GCgadgets AmazonDE_Disk       "Amazon (DE)" "0763649091173" # Disk
-    test_site Gadgets GCgadgets AmazonDE_Book       "Amazon (DE)" "978274915827"  # Livre
+
     merge_files Gadgets_AmazonDE GCgadgets GCstar Clock Earphones Camera Disk Book
 
     test_site Gadgets GCgadgets AmazonFR_Clock      "Amazon (FR)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonFR_Earphones  "Amazon (FR)" "4905524727685" # Earphones
     test_site Gadgets GCgadgets AmazonFR_Camera     "Amazon (FR)" "4548736014367" # Camera
     test_site Gadgets GCgadgets AmazonFR_Disk       "Amazon (FR)" "0763649091173" # Disk
+
     merge_files Gadgets_AmazonFR GCgadgets GCstar Clock Earphones Camera Disk
 
     test_site Gadgets GCgadgets AmazonUK_Clock      "Amazon (UK)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonUK_Earphones  "Amazon (UK)" "4905524727685" # Earphones
     test_site Gadgets GCgadgets AmazonUK_Camera     "Amazon (UK)" "4548736014367" # Camera
     test_site Gadgets GCgadgets AmazonUK_Disk       "Amazon (UK)" "0763649091173" # Disk
+
     merge_files Gadgets_AmazonUK GCgadgets GCstar Clock Earphones Camera Disk
 
     test_site Gadgets GCgadgets AmazonUS_Clock      "Amazon (US)" "4905524962031" # Clock
     test_site Gadgets GCgadgets AmazonUS_Earphones  "Amazon (US)" "4905524727685" # Earphones
     test_site Gadgets GCgadgets AmazonUS_Disk       "Amazon (US)" "0763649091173" # Disk
     test_site Gadgets GCgadgets AmazonUS_Camera_bis "Amazon (US)" "0074101037722" # Camera bis
+
     merge_files Gadgets_AmazonUS GCgadgets GCstar Clock Earphones Disk Camera_bis
 
     test_site Gadgets GCgadgets UPCitemDB_Clock      "UPC item DB" "4905524962031" # Clock
@@ -346,10 +366,12 @@ test_Gadgets() {
     test_site Gadgets GCgadgets UPCitemDB_Camera     "UPC item DB" "4548736014367" # Camera
     test_site Gadgets GCgadgets UPCitemDB_Disk       "UPC item DB" "0763649091173" # Disk
     test_site Gadgets GCgadgets UPCitemDB_Camera_bis "UPC item DB" "0074101037722" # Camera bis
+
     merge_files Gadgets_UPCitemDB GCgadgets GCstar Clock Earphones Camera Disk Camera_bis
 
-    merge_files Gadgets GCgadgets GCstar AmazonCA_all AmazonDE_all AmazonFR_all AmazonQC_all \
-        AmazonUK_all AmazonUS_all UPCitemDB_all
+    merge_files Gadgets GCgadgets GCstar \
+                AmazonCA_all AmazonDE_all AmazonFR_all AmazonQC_all \
+                AmazonUK_all AmazonUS_all UPCitemDB_all
 }
 
 test_Coins_Search() {
@@ -405,8 +427,6 @@ test_export () {
 }
 
 test_Exports () {
-    test_export TVseries Series_Dvdb
-    
     test_export TVseries CSV Series_Dvdb
     test_export TVepisodes CSV Episodes_Dvdb
     test_export Buildingtoys CSV Construction
@@ -432,6 +452,7 @@ test_Exports () {
  fi
 
 # test everything
+
 test_Coins
 test_BoardGames
 test_BuildingToys
