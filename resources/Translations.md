@@ -4,7 +4,7 @@ Thanks to several contributors, GCstar is available in many languages in additio
 
 The GCstar site has a [documentation page](http://wiki.gcstar.org/en/translators) on adding new languages or contributing missing translations.
 
-Below is a set of links to files listing for each language the texts that are either missing (errors) or need to be checked as the translation is similar to English (warnings). Feel free to contribute to the translation by proposing merge requests on Gitlab or posting your translation file in the [GCstar forum](http://forums.gcstar.org/) or contacting kerenoc01 on Google.
+Below is a set of links to files listing for each language the texts that are either missing (errors) or need to be checked as the translation is similar to English (warnings). There may be false positives if there is no difference from English. Feel free to contribute to the translation by proposing merge requests on Gitlab or posting your translation file in the [GCstar forum](http://forums.gcstar.org/) or contacting kerenoc01 on Google.
 
 | Language    | Code | Translations to check |
 | --------    | ---- | --------------------- |
@@ -14,7 +14,6 @@ Below is a set of links to files listing for each language the texts that are ei
 | Czech       | CS | [../tools/Translations_Checks/checkLang_CS.txt](../tools/Translations_Checks/checkLang_CS.txt) |
 | Deutsch     | DE | [../tools/Translations_Checks/checkLang_DE.txt](../tools/Translations_Checks/checkLang_DE.txt) |
 | Ελληνικά    | EL | [../tools/Translations_Checks/checkLang_EL.txt](../tools/Translations_Checks/checkLang_EL.txt) |
-| English     | EN | [../tools/Translations_Checks/checkLang_EL.txt](../tools/Translations_Checks/checkLang_EN.txt) |
 | Español     | ES | [../tools/Translations_Checks/checkLang_ES.txt](../tools/Translations_Checks/checkLang_ES.txt) |
 | Français    | FR | [../tools/Translations_Checks/checkLang_FR.txt](../tools/Translations_Checks/checkLang_FR.txt) |
 | Galego      | GL | [../tools/Translations_Checks/checkLang_GL.txt](../tools/Translations_Checks/checkLang_GL.txt) |
