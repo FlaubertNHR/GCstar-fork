@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------
 1.8.0 (Candidate)
 
-    * Release with packages, to merge with master branch
+    * Release for packaging, to merge with master branch
 
         * New features for users
             - Option to create a backup of a collection when saving
@@ -19,55 +19,53 @@
             - Plugins produce normalized dates : the display format can be set
               in the preferences and sort/statistics functions are more
               consistent
-            - Support for the import of multiple files in command line mode : allows 
-              to merge collections
-            - Items in list can be grouped by web site
+            - Support for the import of multiple files in command line mode :
+              allows to merge collections
+            - Items in collections can be grouped by web site
+            - Display the number of items when a list is expanded
 
         * New collections:
-            - Gadgets : for devices and pieces of equipment, with search
-              on Amazon sites
+            - Gadgets : for devices and pieces of equipment, with searches on
+              Amazon sites
             - MusicCourses : contribution by lesagnic (forum)
 
         * New plugins
-            - Bdphile (Comics)
+            - Bdphile (Comics) : sharing code with book plugin
             - Numista (Coins) : thanks to Michel_P
-            - AnimatorEN (Films)
+            - AnimatorEN (Films) : access to the English version of the site
             - Amazon (Gadgets) : sharing code with books
             - UPCitemDB (Gagdets) : test API, limit on calls per day
             - Alfred (MusicCources) : contribution by lesagnic / FiXx
 
         * Plugins evolutions
-            - Douban (films) : moved to API v2
-            - DVDPost (films) : reactivated
-            - IMDB : site changes
-            - BoardGameGeek : fix images
-            - BDphile : search by title or writer
-            - MobyGames : site changers
-            - Amazon : various improvements
-            - MangaSanctuary : site changes
+            - Douban (Films) : moved to API v2
+            - DVDPost (Films) : reactivated
+            - IMDB (Films) : site changes
+            - BoardGameGeek (BoardGames) : fix images
+            - BDphile (Books) : search by title or writer
+            - MobyGames (Games) : site changers
+            - Amazon (Books, Films, Games) : various improvements and fixes
+            - MangaSanctuary (Comics) : site changes
             
         * Plugins unavailable
             - TheLegacy (VideoGames) : closed because of the enforcement of GDPR
             - ComicBookDb (Comics) : unavailable from Europe (GDPR), may require a 
               proxy or VPN
-            - ReservoirJeux (BoarGames) : closed site
+            - ReservoirJeux (BoardGames) : closed site
             - FNAC (FR) : protection system based on Javascript
 
         * New features for developers
             - Small changes in builders (Windows)
-            - Use of URL local:// for plugin with a common pass for list and 
+            - Use of URL local:// for plugins with a common pass for lists and 
               items (Gadgets UPCitemDB) 
             - Use of GitLab CI/CD to generate some packages
-            - Tools to identify missing translations
-                - tools/checkTranslations.sh
-                - tools/translations_to_check.sh
+            - Tool to generate files to check translatios : tools/checkLang.sh
 
         * Packaging       
             - Dependency on JSON library for GBooks, Douban and MusicBrainz plugin
                 
         * Bugs fixed
-            - Workaround to avoid a bug in Perl/GTk for scanner support on
-              Windows
+            - Workaround to avoid a bug in Perl/GTk for scanner support on Windows
             - Change dependency for Liberation font (pb of licensing for Debian)
             - Change source for updates : Gitlab instead of SVN
             - Small bugs fixes in models XML/GCM and XSD (revision 5)
@@ -79,8 +77,6 @@
             - Bug in image list : sorting, columns, selections
             - Problem in titles with articles for some languages
             - Fix duration for extracted music
-            
-
 
 
 --------------------------------------------------------------------------------
@@ -160,6 +156,7 @@
                 InternetBokHandeln
                 LiberOnWeb
                 Mareno
+
 
 -------------------------------------------------------------------
 
