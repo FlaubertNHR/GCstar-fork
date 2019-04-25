@@ -427,7 +427,11 @@ my $searchISBN = "";
             $bubu = "t";
             $self->{searchISBN} = "";
           }
+        return "http://katalogi.bn.org.pl/discovery/search?query=any,contains,".$word."&tab=LibraryCatalog&vid=48OMNIS_NLOP:48OMNIS_NLOP&lang=pl&offset=0";
         return "http://alpha.bn.org.pl/search*pol/".$bubu."?SEARCH=".$word;
+        # TODO : use protocol Z39.50 hostname: eu.alma.exlibrisgroup.com:1921 database: 48OMNIS_NLOP
+        
+       
     }
 
     sub getItemUrl
