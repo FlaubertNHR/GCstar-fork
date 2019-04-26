@@ -1,8 +1,8 @@
-package GCPlugins::GCgames::GCJeuxVideoCom;
+﻿package GCPlugins::GCgames::GCJeuxVideoCom;
 
 ###################################################
 #
-#  Copyright 2005-2016 Tian
+#  Copyright 2005-2019 Tian
 #
 #  This file is part of GCstar.
 #
@@ -14,6 +14,7 @@ package GCPlugins::GCgames::GCJeuxVideoCom;
 #  GCstar is distributed in the hope that it will be useful,
 #  but WITHOUT ANY WARRANTY; without even the implied warranty of
 #  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
 #
 #  You should have received a copy of the GNU General Public License
 #  along with GCstar; if not, write to the Free Software
@@ -89,8 +90,12 @@ use GCPlugins::GCgames::GCgamesCommon;
     {
         my ($self, $url) = @_;
         my $page = $self->loadPage($url);
-        $page =~ m/<time>([^<]*)<\/time>/s;
+        $page =~ /class="gameCharacteristicsMain__infoLabel">Date\s+de\s+sortie\s+:\s+<\/span>(.*?)<\/div>/s;
         my $released = $1;
+        # Enleve les blancs en debut de chaine
+        $released =~ s/^\s+//;
+        # Enleve les blancs en fin de chaine
+        $released =~ s/\s+$//;
         $page =~ m/Banner__title">([^<]*)</s;
         my $name = $1;
         $name =~ s/&#039;/'/g;
@@ -151,16 +156,16 @@ use GCPlugins::GCgames::GCgamesCommon;
                             $self->{itemsList}[$self->{itemIdx}]->{url} = $url;
                             $self->{isGame} = 1;
                             # Note : some game's name contains '-' => not use $attr->{title}
-			                $self->{isName} = 1;
+                            $self->{isName} = 1;
 
-							my @array = split(/-/,$attr->{title});
-							if (scalar(@array) ge 3 )
-	                        {
-				                if (!($array[$#array] =~ /date/i))
-                				{
-							$self->{itemsList}[$self->{itemIdx}]->{released} = $array[$#array];
-				                }
-    	                    }
+                            my @array = split(/-/,$attr->{title});
+                            if (scalar(@array) ge 3 )
+                            {
+                                if (!($array[$#array] =~ /date/i))
+                                {
+                            $self->{itemsList}[$self->{itemIdx}]->{released} = $array[$#array];
+                                }
+                            }
 
                             $self->{urls}->{$url} = 1;
                         }
@@ -200,33 +205,18 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $self->{isTip} = 0;
                 $self->{urlTips} = '';
             }
-
         }
         else
         {
             if ($tagname eq 'span')
             {
-                if ( (($self->{is} eq 'boxpic') || ($self->{is} eq 'backpic')) && (exists $attr->{'data-selector'}) )
-                {
-                    $self->{curInfo}->{$self->{is}} = $attr->{'data-selector'};
-                    $self->{is} = '';
-                }
                 if ($attr->{class} =~ m/platformLink--active/)
                 {
                     $self->{is} = 'platform';
                 }
-                elsif ($attr->{itemprop} eq 'datePublished') 
-                {
-                    my ($year, $month, $day) = split m/-/, $attr->{content};
-                    $self->{curInfo}->{released} = "$day/$month/$year";
-                }
-                elsif ($attr->{itemprop} eq 'genre') # deprecated ???
-                {
-                    $self->{is} = 'genre';
-                }
                 elsif ($attr->{class} eq 'verso-jaquette actif')
                 {
-                    $self->{is} = 'backpic';
+                    $self->{is} = 'backpic'; # A REVOIR => pour l instant le verso des jaquettes n a plus l air d etre sur le site
                 }
                 elsif (($attr->{'data-modal'} eq 'image') && $self->{is})
                 {
@@ -237,25 +227,40 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {   
                     $self->{is} = 'name';
                 }
+               elsif ($attr->{class} =~ m/gameHeaderBanner__platformLink/)
+               {
+                    $self->{isExclu} = 1;
+                }
             }
             elsif ($tagname eq 'div')
             {
-                if ($attr->{class} eq 'game-top-title')
+                if ($attr->{class} eq 'latestImages__inner')
                 {
-                    $self->{is} = 'name';
+                    $self->{isScreenshot} = 1;
                 }
-                elsif ($attr->{class} eq 'bloc-note-redac')
+                elsif ($attr->{class} eq 'latestImages__bottom')
                 {
-                    $self->{is} = 'ratingpress';
+                    $self->{isScreenshot} = 0;
                 }
-                elsif ($attr->{class} eq 'bloc-img-fiche')
+                elsif (($self->{isScreenshot}) && (exists $attr->{'data-srcset-background'}))
                 {
-                    $self->{is} = 'screenshot1';
-                }
-                elsif ($attr->{class} eq 'bloc-all-support')
-                {
-                    $self->{curInfo}->{exclusive} = 0;
-                }
+                    if ($self->{curInfo}->{screenshot1} eq '')
+                    {
+                        $self->{curInfo}->{screenshot1} = $attr->{'data-srcset-background'};
+                        if ($self->{bigPics})
+                        {
+                           $self->{curInfo}->{screenshot1} =~ s|/images-sm/|/images/|gi;
+                        }
+                    }
+                    elsif ($self->{curInfo}->{screenshot2} eq '')
+                    {
+                        $self->{curInfo}->{screenshot2} = $attr->{'data-srcset-background'};
+                        if ($self->{bigPics})
+                        {
+                           $self->{curInfo}->{screenshot2} =~ s|/images-sm/|/images/|gi;
+                        }
+                    }
+                } 
                 elsif ($attr->{class} =~ m/CharacteristicsDetailed__tr/)
                 {
                     $self->{is} = undef;
@@ -265,42 +270,33 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 $self->{is} = 'ratingpress';
             } 
-            elsif (0 && $tagname eq 'h1' && $attr->{class} =~ m/breadcrumb__currentItem/)
-            {
-                    $self->{is} = 'name';                
-            }
             elsif ($tagname eq 'img')
             {
-                if ($self->{is} =~ /screenshot/)
+                if (($attr->{class} =~ m/_coverImage/) && ! ($self->{curInfo}->{boxpic}) && ! ($attr->{src} =~ m|/no-img/|))
                 {
-                    (my $src = $attr->{'data-srcset'}) =~ s/s-sm/s/;
-                    $self->{curInfo}->{$self->{is}} = $src;
-                    if ($self->{is} eq 'screenshot1')
-                    {
-                        $self->{is} = 'screenshot2';
-                    }
-                    else
-                    {
-                        $self->{is} = '';
-                    }
-                }
-                elsif ($attr->{class} =~ m/_coverImage/ && ! $self->{curInfo}->{boxpic})
-                {
-                    $self->{curInfo}->{boxpic} = $attr->{src};
+                   if ( ($self->{bigPics}) && (exists $attr->{'data-selector'}) )
+                   {
+                       $self->{curInfo}->{boxpic} = $attr->{'data-selector'};
+                   }
+                   else
+                   {
+                       $self->{curInfo}->{boxpic} = $attr->{src};
+                   }
+                   # Ne fonctionne pas a tous les coups mais pour l instant pas trouve mieux
+                   if ($self->{curInfo}->{boxpic} =~ m/-avant-/)
+                   {
+                      $self->{curInfo}->{backpic} = $self->{curInfo}->{boxpic};
+                      $self->{curInfo}->{backpic} =~ s|-avant-|-arriere-|gi;
+                   }
                 }
             }
             elsif ($tagname eq 'p' && $attr->{class} =~ m/_synopsis/)
             {
                 $self->{is} = 'description';
             }
-            elsif (($tagname eq 'h2') && ($attr->{class} =~ /titre-bloc/))
+            elsif (($tagname eq 'a') && ($attr->{class} =~ /icon-menu-tips/))
             {
-                $self->{isTip} = 1;
-            }
-            elsif (($self->{isTip} eq 2) && ($attr->{href} =~ /wiki/i))
-            {
-                $self->{urlTips} = "http://www.jeuxvideo.com/" . $attr->{href};
-                $self->{isTip} = 0;
+                $self->{urlTips} = "http://www.jeuxvideo.com" . $attr->{href};
             }
         }
     }
@@ -308,7 +304,7 @@ use GCPlugins::GCgames::GCgamesCommon;
     sub end
     {
         my ($self, $tagname) = @_;
-		
+        
         $self->{inside}->{$tagname}--;
         $self->{is} = '' if ($tagname eq 'li');
     }
@@ -323,19 +319,19 @@ use GCPlugins::GCgames::GCgamesCommon;
             if ($self->{isPlatform})
             {
                 if ($self->{itemsList}[$self->{itemIdx}]->{platform} eq "" )
-        		{
-    	        	# Enleve le " - " présent en début de chaîne
-	        	    $origtext =~ s/- //;
-                	$self->{itemsList}[$self->{itemIdx}]->{platform} = $self->getPlatformName($origtext);
-		        }
+                {
+                    # Enleve le " - " présent en début de chaîne
+                    $origtext =~ s/- //;
+                    $self->{itemsList}[$self->{itemIdx}]->{platform} = $self->getPlatformName($origtext);
+                }
                 $self->{isPlatform} = 0;
             }
             elsif ($self->{isName})
             {
-            	# Enleve les blancs en debut de chaine
-        	    $origtext =~ s/^\s+//;
-    	        # Enleve les blancs en fin de chaine
-	            $origtext =~ s/\s+$//;
+                # Enleve les blancs en debut de chaine
+                $origtext =~ s/^\s+//;
+                # Enleve les blancs en fin de chaine
+                $origtext =~ s/\s+$//;
                 $self->{itemsList}[$self->{itemIdx}]->{name} = $origtext;
                 $self->{isName} = 0;
             }
@@ -355,15 +351,15 @@ use GCPlugins::GCgames::GCgamesCommon;
                 $origtext =~ s|Megadrive|Mega Drive|gi;
                 $origtext =~ s|PlayStation Portable|PSP|gi;
                 $origtext =~ s|PlayStation Vita|PS Vita|gi;
-	            
-            	if (($origtext =~ /$self->{curInfo}->{platform}/i) || ($origtext =~ /astuce/i) || ($origtext =~ /renseignement/i) || ($origtext =~ /campagne/i))
-	            {
-                	$self->{isTip} = 2;
-    	        }
-	            else
-	            {
-                	$self->{isTip} = 0;
-    	        }
+                
+                if (($origtext =~ /$self->{curInfo}->{platform}/i) || ($origtext =~ /astuce/i) || ($origtext =~ /renseignement/i) || ($origtext =~ /campagne/i))
+                {
+                    $self->{isTip} = 2;
+                }
+                else
+                {
+                    $self->{isTip} = 0;
+                }
             }
             elsif ($self->{isTip} eq 4)
             {
@@ -397,6 +393,9 @@ use GCPlugins::GCgames::GCgamesCommon;
                 {
                     $self->{curInfo}->{$self->{is}} = $origtext;
                 }
+                if ($self->{is} eq 'players')
+                {
+                }
                 $self->{curInfo}->{$self->{is}} =~ s/Non/1/i if $self->{is} eq 'players';
                 $self->{curInfo}->{$self->{is}} = int($self->{curInfo}->{$self->{is}} / 2) if $self->{is} eq 'ratingpress';
                 if ($self->{is} eq 'released')
@@ -413,14 +412,22 @@ use GCPlugins::GCgames::GCgamesCommon;
             {
                 if ($self->{isTip} eq 1)
                 {
-            		if (($origtext =~ /wiki/i) || ($origtext =~ /etajv/i))
-	                {
-		                $self->{isTip} = 2;
-	                }
-	                else
-	                {
-		                $self->{isTip} = 0;
-	                }
+                    if (($origtext =~ /wiki/i) || ($origtext =~ /etajv/i))
+                    {
+                        $self->{isTip} = 2;
+                    }
+                    else
+                    {
+                        $self->{isTip} = 0;
+                    }
+                }
+                elsif ($self->{isExclu} eq 1)
+                {
+                    if ($origtext =~ /Tout support/i)
+                    {
+                                $self->{curInfo}->{exclusive} = 0;
+                    }
+                $self->{isExclu} = 0;
                 }
                 elsif ($origtext eq 'Editeur(s) / Développeur(s)')
                 {
@@ -432,9 +439,9 @@ use GCPlugins::GCgames::GCgamesCommon;
                 }
                 elsif ($origtext eq 'Date de sortie :')
                 {
-                    $self->{is} = 'released'; # deprecated ????
+                    $self->{is} = 'released';
                 }
-                elsif ($origtext eq 'Nombre maximum de joueurs :')
+                elsif ($origtext eq 'Nombre maximum de joueurs')
                 {
                     $self->{is} = 'players';
                 }
@@ -469,28 +476,40 @@ use GCPlugins::GCgames::GCgamesCommon;
             released => 1
         };
 
-        $self->{isTip} = 0;
-        $self->{urlTips} = "";
-
         return $self;
     }
 
     sub preProcess
     {
         my ($self, $html) = @_;
+
+        $self->{isTip} = 0;
+        $self->{urlTips} = "";
+        $self->{isGame} = 0;
+        $self->{isName} = 0;
+        $self->{isPlatform} = 0;
+        $self->{isExclu} = 0;
+        $self->{isScreenshot} = 0;
+        $self->{urls} = {};
+        $self->{ending} = 0;
+        
         if ($self->{parsingList})
         {
-            $self->{isGame} = 0;
-            $self->{isName} = 0;
-            $self->{isReleased} = 0;
-            $self->{isPlatform} = 0;
-            $self->{urls} = {};
-            $self->{ending} = 0;
             $html =~ s/<\/?b>//ge;
         }
         elsif ($self->{parsingTips})
         {
-            $html =~ s|<a data-jvcode="HTMLBLOCK" href="(.+)">|$self->RecupTips("http://www.jeuxvideo.com" . $1)|ge;
+            my $found = index($html,"<div class=\"titre-bloc\">");
+            if ( $found >= 0 )
+            {
+                $html = substr($html, $found +length('<div class="titre-bloc">'),length($html)- $found -length('<div class="titre-bloc">'));
+                $found = index($html,"<div class=\"bloc-lien-revision\">");
+                if ( $found >= 0 )
+                {
+                    $html = substr($html, 0, $found);
+                }
+            }
+            $html =~ s|<a href="(.+?)">|$self->RecupTips("http://www.jeuxvideo.com" . $1)|ge;
             $html =~ s|Chargement du lecteur vid(.)o...|<p>"Une video est disponible"</p>|gi;
             $html =~ s|Partager sur :||gi;
             $html =~ s|<img src="//www.jeuxvideo.com/img/keys/(.+?).gif" alt="(.+?)" />|$2|gi;
@@ -513,13 +532,12 @@ use GCPlugins::GCgames::GCgamesCommon;
         if ( $found >= 0 )
         {
             $html = substr($html, $found +length('<h2 class="titre-bloc">'),length($html)- $found -length('<h2 class="titre-bloc">'));
-	        $found = index($html,"<div class=\"bloc-lien-revision\">");
-	        if ( $found >= 0 )
-	        {
-	            $html = substr($html, 0, $found);
-	        }
+            $found = index($html,"<div class=\"bloc-lien-revision\">");
+            if ( $found >= 0 )
+            {
+                $html = substr($html, 0, $found);
+            }
         }
-
         return "<tpfdebuttpf>" . $html . "<tpffintpf>";
     }
     
