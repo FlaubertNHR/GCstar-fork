@@ -69,6 +69,8 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             duration      => "Dur.e",
             subtitles     => "Sous-titres",             
             video         => "Format",         
+            sponsored     => "Sponsoris",
+            stars         => "[^ ]*toiles sur 5",
         };
     }
     

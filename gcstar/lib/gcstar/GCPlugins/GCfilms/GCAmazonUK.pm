@@ -58,7 +58,7 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
         
         $self->{translations} = {
             audio         => "Language",
-            description   => "Product details",
+            description   => "Product description",
             site          => "Amazon.co.uk",
             distribution  => "Starring",
             minutes       => "minutes",
@@ -69,6 +69,8 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             duration      => "Running time",
             subtitles     => "Subtitles",             
             video         => "Format",         
+            sponsored     => "Sponsored",
+            stars         => "out of 5 stars",
         };
     }
     

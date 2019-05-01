@@ -69,8 +69,9 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             duration      => "Spieldauer",
             subtitles     => "Untertitel",
             video         => "Format",         
+            sponsored     => "Gesponsert",
+            stars         => "von 5 Sternen",
         };
-
     }
     
     sub getName
