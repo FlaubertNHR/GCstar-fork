@@ -3,6 +3,7 @@ package GCPlugins::GCfilms::GCAmazonDE;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2019 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -65,12 +66,18 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             in            => "in",
             actors        => "Darsteller",
             director      => "Regisseur.e.",
-            date          => "Erscheinungstermin",
+            date          => "(Erscheinungstermin|Produktionsjahr)",
             duration      => "Spieldauer",
             subtitles     => "Untertitel",
             video         => "Format",         
             sponsored     => "Gesponsert",
             stars         => "von 5 Sternen",
+            genre         => "Genre",
+            age           => "Alterseinstufung",
+            ratedG        => "Freigegeben ohne Altersbesch",
+            ratedPG       => "FSK 6",   # to be checked
+            ratedPG13     => "FSK 12",  # to be checked
+            ratedR        => "FSK 18",  # to be checked
         };
     }
     

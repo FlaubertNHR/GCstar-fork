@@ -3,6 +3,7 @@ package GCPlugins::GCfilms::GCAmazonUK;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2019 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -71,6 +72,12 @@ use GCPlugins::GCfilms::GCfilmsAmazonCommon;
             video         => "Format",         
             sponsored     => "Sponsored",
             stars         => "out of 5 stars",
+            genre         => "Genre",
+            age           => "Rated",
+            ratedG        => "(Universal|Suitable for all)",
+            ratedPG       => "Parental Guidance",     # to be checked
+            ratedPG13     => "Parental Guidance 13",
+            ratedR        => "Restricted", 
         };
     }
     

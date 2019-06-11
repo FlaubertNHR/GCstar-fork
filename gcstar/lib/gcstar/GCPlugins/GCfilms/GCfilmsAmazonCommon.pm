@@ -3,6 +3,7 @@ package GCPlugins::GCfilms::GCfilmsAmazonCommon;
 ###################################################
 #
 #  Copyright 2005-2010 Christian Jodar
+#  Copyright 2019 Kerenoc
 #
 #  This file is part of GCstar.
 #
@@ -101,6 +102,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
 		        }
 		        $self->{curInfo}->{image} = $attr->{src} if (! ($attr->{src} =~ m/data:image/));
             }
+            elsif ($attr->{'data-automation-id'} eq 'synopsis') # US Prime video
+            {
+                    $self->{insideSynopsis} = 2;
+            }
             elsif ($tagname eq 'h2')
             {
                 $self->{insideSynopsis} = 1
@@ -116,19 +121,39 @@ use GCPlugins::GCstar::GCAmazonCommon;
 	        {
 	           $self->{insideSynopsis} = 0;
 	        }
-            elsif (($tagname eq "span") && ($self->{insideAge}) && ($attr->{class} =~ /medSprite/))
+            elsif ($tagname eq 'span' && $attr->{'data-automation-id'} =~  m/maturity-rating/ && ! $self->{curInfo}->{age})
             {
-                $attr->{class} =~ s/\s*$//;
-                $self->{curInfo}->{age} = 2 if ($attr->{class} =~ m/G$/);
-                $self->{curInfo}->{age} = 5 if ($attr->{class} =~ m/PG$/);
-                $self->{curInfo}->{age} = 13 if ($attr->{class} =~ m/PG13$/);
-                $self->{curInfo}->{age} = 18 if ($attr->{class} =~ m/R$/);
-                $self->{insideAge} = 0;
+                $attr->{title} =~ s/\s*$//;
+                $self->{curInfo}->{age} = $self->decodeAge($attr->{title});
+            }
+            elsif ($tagname eq 'div' && ($attr->{class} =~  m/bgimg-desktop/ || $attr->{class} =~  m/fallback-packshot/) )
+            {
+                $self->{insideImage} = 1;
+            }
+            elsif ($tagname eq 'div' && $attr->{class} =~ m/bgimg__div/ && $self->{insideImage})
+            {
+                if ($attr->{style} =~ m/url\((.*)\)/)
+                {
+                    $self->{curInfo}->{image} = $1;
+                    $self->{insideImage} = 0;
+                }
+            }
+            elsif ($tagname eq 'img' && $self->{insideImage})
+            {
+                $self->{curInfo}->{image} = $attr->{src};
+                $self->{insideImage} = 0;
             }
             elsif ($tagname eq "span")
             {
 		        $self->{insideGenre} = 1 if ($attr->{class} eq "zg_hrsr_ladder");
 		        $self->{isTitle} = 1 if ($attr->{id} eq 'productTitle');
+		        $self->{insideField} = 1 if ($attr->{class} =~ m/color-secondary/);
+                $self->{insideDate} = 1 if ($attr->{'data-automation-id'} =~ m/release-year/); # US Prime video
+            }
+            elsif ($tagname eq "h1" && $attr->{'data-automation-id'} eq "title")
+            {
+                # US Prime video
+                $self->{isTitle} = 1;
             }
             elsif ($tagname eq 'li' && $attr->{class} eq "swatchElement selected")
             {
@@ -165,7 +190,13 @@ use GCPlugins::GCstar::GCAmazonCommon;
         }
 	    elsif ($tagname eq 'span')
 	    {
-	        $self->{insideGenre} = 0;
+            $self->{insideGenre} = 0;
+	    }
+	    elsif ($tagname eq 'dd')   # US Prime Video
+	    {
+            $self->{insideGenre} = 0;
+	        $self->{insideDirector} = 0;
+	        $self->{insideActors} = 0;
 	    }
     }
 
@@ -218,6 +249,8 @@ use GCPlugins::GCstar::GCAmazonCommon;
         {
             $origtext =~ s/\s{2,}/ /g;
             $origtext =~ s/\s+,/,/;
+            $origtext =~ s/^\s*//;
+            $origtext =~ s/\s*$//;
 
             if (($self->{insideActors}) && ($origtext !~ /^,/))
             {
@@ -234,10 +267,11 @@ use GCPlugins::GCstar::GCAmazonCommon;
                     if $self->{curInfo}->{director};
                 $self->{curInfo}->{director} .= $origtext;
             }
-            elsif ($self->{insideTime})
+            elsif (($self->{insideTime} || $origtext =~ m/\d+ min/) && ! $self->{curInfo}->{time})
             {
                 $self->{curInfo}->{time} = $origtext;
-                $self->{curInfo}->{time} =~ s/ [a-z]+/ /i;
+                $self->{curInfo}->{time} =~ s/ [a-z]+//i;
+                $self->{curInfo}->{time} =~ s/\..*//i;
                 $self->{insideTime} = 0;
             }
             elsif ($self->{insideDate})
@@ -300,19 +334,13 @@ use GCPlugins::GCstar::GCAmazonCommon;
 		            $self->{curInfo}->{genre} .= $origtext;
 		        }
 	        }
-            elsif ($self->{inside}->{b})
+            elsif ($self->{insideAge} eq 1 && ! $self->{curInfo}->{age})
             {
-                $self->{insideActors} = 1 if $origtext =~ /$self->{translations}->{actors}\s*:/;
-                $self->{insideDirector} = 1 if $origtext =~ /$self->{translations}->{director}\s*:/;
-                $self->{insideDate} = 1 if $origtext =~ /$self->{translations}->{date}.*:/i;
-                $self->{insideTime} = 1 if $origtext =~ /$self->{translations}->{duration}\s*:/i;
-                $self->{insideAudio} = 1 if $origtext =~ /$self->{translations}->{audio}\s*:/;
-                $self->{insideSubTitle} = 1 if $origtext =~ /$self->{translations}->{subtitles}\s*:/;
-                $self->{insideVideo} = 1 if $origtext =~ /$self->{translations}->{video}\s*:/;
+                $self->{curInfo}->{age} = $self->decodeAge($origtext);
+                $self->{insideAge} = 0;
             }
-	        elsif ($self->{isTitle} eq 1 && $origtext =~ m/[a-z0-9]/i)
+	        elsif ($self->{isTitle} eq 1)
 	        {
-		        $origtext =~ s/^ *//;
 		        $self->{curInfo}->{title} = $origtext;
 		        $self->{isTitle} = 0;
 	        }
@@ -320,11 +348,23 @@ use GCPlugins::GCstar::GCAmazonCommon;
 	        {
 	            return if (! ($origtext =~ m/$self->{translations}->{stars}/));
                 $origtext =~ s/\s*$self->{translations}->{stars}//;
+                $origtext =~ s/,/./;
                 $self->{curInfo}->{ratingpress} = $origtext * 2;
                 $self->{insideRatingPress} = 0;
-
 	        }
-	
+            elsif ($self->{inside}->{b} || $self->{inside}->{dt} || $self->{insideField})
+            {
+                $self->{insideActors}   = 1 if $origtext =~ /^$self->{translations}->{actors}\s*:*/;
+                $self->{insideDirector} = 1 if $origtext =~ /^$self->{translations}->{director}\s*:*/;
+                $self->{insideDate}     = 1 if $origtext =~ /^$self->{translations}->{date}.*:/i;
+                $self->{insideTime}     = 1 if $origtext =~ /^$self->{translations}->{duration}\s*:/i;
+                $self->{insideAudio}    = 1 if $origtext =~ /^$self->{translations}->{audio}\s*:/;
+                $self->{insideSubTitle} = 1 if $origtext =~ /^$self->{translations}->{subtitles}\s*:/;
+                $self->{insideVideo}    = 1 if $origtext =~ /^$self->{translations}->{video}\s*:/;
+                $self->{insideGenre}    = 1 if $origtext =~ /^$self->{translations}->{genre}\s*/;
+                $self->{insideAge}      = 1 if $origtext =~ /^$self->{translations}->{age}\s*/;
+                $self->{insideField} = 0;
+            }	
         }
     }
 
@@ -346,7 +386,10 @@ use GCPlugins::GCstar::GCAmazonCommon;
         $self->{insideVideo} = 0;
         $self->{insideFormat} = 0;
         $self->{insideSynopsis} = 0;
-        $self->{insideRatingPress} = 1;
+        $self->{insideRatingPress} = 0;
+        $self->{insideImage} = 0;
+        $self->{insideAge} = 0;
+        $self->{insideField} = 0;
 
         if ($self->{parsingList})
         {
@@ -387,6 +430,19 @@ use GCPlugins::GCstar::GCAmazonCommon;
     sub getEanField
     {
         return 'ean';
+    }
+    
+    sub decodeAge()
+    {
+        my ($self, $age) = @_;
+        
+        my $resultAge;
+        $resultAge = 2 if $age =~ m/^$self->{translations}->{ratedG}/i;
+        $resultAge = 5 if $age =~ m/^$self->{translations}->{ratedPG}/i;
+        $resultAge = 13 if $age =~ m/^$self->{translations}->{ratedPG13}/i;
+        $resultAge = 18 if $age =~ m/^$self->{translations}->{ratedR}/i;
+        $resultAge = $1 if ($age =~ m/(\d+)/);
+        return $resultAge;
     }
 
     sub decodeDate
