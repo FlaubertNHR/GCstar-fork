@@ -197,7 +197,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 # or (if polish title and original title are identical):
                 # Batman (1989)  - Filmweb
                 # Awatar: Legenda Aanga (SerialTV 2005-2008) - Filmweb
-                print "\nDBG title ".$origtext;
                 if ($origtext =~ m|(.*)\s+\(([^\d]*)\s*([\d\-]+)\)\s+-\s+Filmweb|)
                 {
                     $self->{curInfo}->{date}  = $3;
