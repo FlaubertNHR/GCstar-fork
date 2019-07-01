@@ -149,17 +149,13 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $self->{insideActors} = 1;
             }
-            elsif ($self->{insideActors} eq 1 && $tagname eq "a")
+            elsif ($self->{insideActors} eq 1 && $tagname eq "div" && $attr->{class} eq "cast_role")
             {
                 $self->{insideActors} = 2;
             }
-                elsif ($self->{insideActors} eq 2 && $tagname eq "div" && $attr->{class} eq "cast_role")
-                {
-                    $self->{insideActors} = 3;
-                }
             elsif (($tagname eq "div") && ($attr->{itemprop} eq "description"))
             {
-                        $self->{insideSynopsis} = 1;
+                $self->{insideSynopsis} = 1;
             }
             elsif (($tagname eq "a") && ($attr->{href} =~ m/\/cast-crew/ ))
             {
@@ -170,11 +166,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                     $self->{firstPass} = 0;
                 }
             }
-            elsif (
-                ($tagname eq "div")
-                && (   ($attr->{id} eq "left-sidebar-title")
-                    || ($attr->{id} eq "left-sidebar-title-small"))
-              )
+            elsif (    ($tagname eq "div")
+                    && (     ($attr->{id} eq "left-sidebar-title")
+                         || ($attr->{id} eq "left-sidebar-title-small"))
+                  )
             {
                 $self->{insideLeftSidebarTitle} = 1;
             }
@@ -222,6 +217,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
         $origtext =~ s/&#179;/3/g;
         $origtext =~ s/&#[0-9]*;//g;
         $origtext =~ s/\n//g;
+                
+        # Strip leading and tailing spaces
+        $origtext =~ s/^\s+//;
+        $origtext =~ s/\s+$//g;
 
         if ($self->{parsingList})
         {
@@ -232,8 +231,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{isYear})
             {
-                $origtext =~ s/^\s+\(*//;
-                $origtext =~ s/\)*\s+$//g;
+                $origtext =~ s/^\s*\(*//;
+                $origtext =~ s/\)*\s*$//g;
                 
                 $self->{itemsList}[ $self->{itemIdx} ]->{date} = $origtext
                 #$self->{isYear} = 0;
@@ -253,28 +252,22 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{firstPass} = 1;
                 }
-                
-                # Strip leading and tailing spaces
-                $origtext =~ s/^\s+//;
-                $origtext =~ s/\s+$//g;
                 $self->{curInfo}->{title} = $origtext;
                 $self->{insideTitle} = 0;
             }
             elsif ($self->{insideDirector} eq 2)
             {
-                $origtext =~ s/^\s+//;
-                $origtext =~ s/\s+$//g;
                 $self->{curInfo}->{director} = $origtext;
                 $self->{insideDirector}      = 0;
                 $self->{insideDirectorList}  = 0;
             }
             elsif ($self->{insideGenre} eq 2)
             {
-                        my $genre = $self->capWord($origtext);
-                        if (! ($self->{curInfo}->{genre} =~ m/$genre/))
-                        {
-                             $self->{curInfo}->{genre} .= $self->capWord($origtext) . ',';
-                        }
+                my $genre = $self->capWord($origtext);
+                if (! ($self->{curInfo}->{genre} =~ m/$genre/))
+                {
+                    $self->{curInfo}->{genre} .= $self->capWord($origtext) . ',';
+                }
                 $self->{insideGenre} = 0;
             }
             elsif ($self->{insideYear})
@@ -287,11 +280,10 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             elsif ($self->{insideYearRuntime} eq 2)
             {
                 $origtext =~ s/\(.*//g;
-                $origtext =~ s/\s+$//g;
                 $self->{curInfo}->{date} = GCUtils::strToTime($origtext, "%b %d %Y", "EN");
                         $self->{insideYearRuntime} = 0;
-                }
-            elsif ($self->{insideActors} eq 2)
+            }
+            elsif ($self->{insideActors} eq 1)
             {
                 #$self->{curInfo}->{actors} .= $origtext . ', '
                 #  if ($self->{actorsCounter} < $GCPlugins::GCfilms::GCfilmsCommon::MAX_ACTORS);
@@ -299,10 +291,8 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 #$self->{insideActors} = 0;
                 $self->{actor} = $origtext if (! $self->{actor});
             }
-            elsif ($self->{insideActors} eq 3)
+            elsif ($self->{insideActors} eq 2)
             {
-                $origtext =~ s/^\s*//;
-                $origtext =~ s/\s*$//;
                 $self->{role} = $origtext;
                 push @{$self->{curInfo}->{actors}}, [$self->{actor}];
                 push @{$self->{curInfo}->{actors}->[$self->{actorsCounter}]}, $self->{role};
@@ -313,7 +303,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             }
             elsif ($self->{insideSynopsis})
             {
-                $origtext =~ s/^\s+//;
                 $self->{curInfo}->{synopsis} .= $origtext." ";
             }
             elsif ($self->{insideCountry} eq 2)
@@ -345,8 +334,28 @@ use GCPlugins::GCfilms::GCfilmsCommon;
             {
                 $origtext =~ s/\s//g;
                 $self->{curinfo}->{ratingPress} = $origtext * 2;
+            }            
+            elsif ($origtext =~ /Is part of the series:$/)
+            {
+                $self->{nextIsSeries} = 1;
             }
-            
+
+            elsif ($self->{insideOtherTitles})
+            {
+                $self->{tempOriginal} = $origtext;
+                $self->{tempOriginal} =~ s/\s*$//;
+                $self->{tempOriginal} =~ s/^\s*//;
+
+                $self->{curInfo}->{original} .= $self->{tempOriginal} . ', ';
+                $self->{insideOtherTitles} = 0;
+
+            }
+            elsif ($self->{insideSeries})
+            {
+                $self->{curInfo}->{serie} = $origtext;
+                $self->{curInfo}->{serie} =~ s/( \[.*\])//;
+                $self->{insideSeries} = 0;
+            }
             # be careful to keep this test at the end
             elsif ($self->{insideLeftSidebarTitle})
             {
@@ -370,27 +379,6 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 {
                     $self->{insideRating} = 1;
                 }
-            }
-            elsif ($origtext =~ /Is part of the series:$/)
-            {
-                $self->{nextIsSeries} = 1;
-            }
-
-            elsif ($self->{insideOtherTitles})
-            {
-                $self->{tempOriginal} = $origtext;
-                $self->{tempOriginal} =~ s/\s*$//;
-                $self->{tempOriginal} =~ s/^\s*//;
-
-                $self->{curInfo}->{original} .= $self->{tempOriginal} . ', ';
-                $self->{insideOtherTitles} = 0;
-
-            }
-            elsif ($self->{insideSeries})
-            {
-                $self->{curInfo}->{serie} = $origtext;
-                $self->{curInfo}->{serie} =~ s/( \[.*\])//;
-                $self->{insideSeries} = 0;
             }
         }
     }
