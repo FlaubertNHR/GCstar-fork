@@ -227,7 +227,7 @@ use GCImport::GCImportBase;
                 }
                 else
                 {
-                    print '\nDBG ImportCSV problem : single quote $line';
+                    print '\nDBG ImportCSV problem : single quote in $line';
                 }
             }
         }
