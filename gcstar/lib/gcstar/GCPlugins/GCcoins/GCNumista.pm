@@ -621,7 +621,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{isYear} = 1 if (($origtext =~ m/Date/i) || ($origtext =~ m/Dates/i));
                 $self->{isCalend} = 1 if ($origtext =~ m/Calendrier/i);
                 $self->{isValue} = 1 if ($origtext =~ m/Valeur/i);
-                $self->{isMetal} = 1 if ($origtext =~ m/M..?tal/i);
+                $self->{isMetal} = 1 if ($origtext =~ m/Composition/i);
                 $self->{isWeight} = 1 if ($origtext =~ m/Poids/i);
                 $self->{isDiameter} = 1 if ($origtext =~ m/Diam..?tre/i);
                 $self->{isDepth} = 1 if ($origtext =~ m/Epaisseur/i);
@@ -892,7 +892,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 }
                 elsif ($self->{isAvers} eq 2)
                 {
-                    if ($self->{inside}->{p} && ! ($self->{inside}->{div} eq 2))
+                    if ($self->{inside}->{p})
                     {
                         # on insère un saut de ligne avant le mot "inscription :"
                         $origtext =~ s/^Inscription/ \nInscription/;
@@ -901,16 +901,18 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         # on insère un saut de ligne avant le mot "graveur :"
                         $origtext =~ s/^Graveur/ \nGraveur/;
                         $self->{curInfo}->{head} .= $origtext;
-                        if ($self->{curInfo}->{head} =~ /Graveur :(.*)/)
+
+                        if (($self->{curInfo}->{head}  =~ /Graveur :(.*), né/) || ($self->{curInfo}->{head}  =~ /Graveur :(.*)/))
                         {
-                            $self->{curInfo}->{mintmaster} = $1." ";
+                            # todo : ne pas prendre tout le texte derrière le nom du graveur
+                            $self->{curInfo}->{mintmaster} .= $1;
                             $self->{isMintmaster} = 0 ;
                         }
                     }
                 }
                 elsif ($self->{isRevers} eq 2)
                 {
-                    if ($self->{inside}->{p} && ! ($self->{inside}->{div} eq 2))
+                    if ($self->{inside}->{p})
                     {
                         # on insère un saut de ligne avant le mot "inscription :"
                         $origtext =~ s/^Inscription/ \nInscription/;
@@ -919,11 +921,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         # on insère un saut de ligne avant le mot "graveur :"
                         $origtext =~ s/^Graveur/ \nGraveur/;
                         $self->{curInfo}->{tail} .= $origtext;
-                        if ($self->{curInfo}->{tail} =~ /Graveur :(.*)/)
+
+                        if (($self->{curInfo}->{tail} =~ /Graveur :(.*), né/) || ($self->{curInfo}->{tail} =~ /Graveur :(.*)/))
                         {
-                            # todo : le graveur est répété autant de fois qu'il y a de balise <p>
-                            # il faudrait mettre un indicateur pour limiter
-                            $self->{curInfo}->{mintmaster} = $1." ";
+                            # todo : ne pas prendre tout le texte derrière le nom du graveur
+                            $self->{curInfo}->{mintmaster} .= " ".$1;
                             $self->{isMintmaster} = 0 ;
                         }
                     }
