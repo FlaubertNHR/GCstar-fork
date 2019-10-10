@@ -17,14 +17,15 @@ codes = []
 
 nbCodes = 0;
 
+looping = False
 if len(sys.argv) > 2:
     if sys.argv[2] == '--loop':
-        loop = True
+        looping = True
         file = 3
     else:
-        loop = False
+        looping = False
         file = 2
-    print loop, file
+    print looping, file
     try:
         with open(sys.argv[file]) as f:
             for l in f.readlines():
@@ -65,12 +66,12 @@ def sendEAN(code):
     i = 'continue'
     if i == 'end': sys.exit()
 
-looping = True
-while True:
+loop = True
+while loop:
     print "Sending all codes"
     for code in codes:
         sendEAN(code)
-    looping = loop
+	loop = looping
 
     
     
