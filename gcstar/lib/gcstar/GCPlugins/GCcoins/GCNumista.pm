@@ -688,7 +688,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                    # exemple : 1 000 000 Francs CFA (Éléphant d'Afrique)
                     $self->{curInfo}->{value} = $1;
                 }
-                elsif ($origtext =~ /^(\d+) |^(\d+,?\d*) /)
+                elsif ($origtext =~ /^(\d+) |^(\d+\.?\d*) /)
                 {
                     # todo : récupérer des valeurs avec décimal
                     # exemple : 2,50 euros The Family of Man
@@ -696,13 +696,14 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 }
                 elsif ($origtext =~ /^(\d\/\d+) /)
                 {
-                    # on se trouve avec des fractions 1/2, 1/4, 1/8, 1/12,...
-                    # il faut transformer en 0.50, 0.25, , 0.125, 0.083, ...
+                    # on se trouve avec des fractions 1/2, 1/4, 1/8, 1/12, 1/16 ...
+                    # il faut transformer en 0.50, 0.25, , 0.125, 0.083, 0.0625 ...
                     my $val = $1;
                     $val =~ s/1\/2/0\.50/;
                     $val =~ s/1\/4/0\.25/;
                     $val =~ s/1\/8/0\.125/;
                     $val =~ s/1\/12/0\.083/;
+                    $val =~ s/1\/16/0\.0625/;
                     $self->{curInfo}->{value} = $val;
                 }
                 
@@ -718,7 +719,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     # attention, il peut n'y avoir qu'un seul mot (cents)
                     $self->{curInfo}->{currency} = $1;
                 }
-                elsif (($origtext =~ /^\d+ (\w+ \w+)|^\d+,?\d* (\w+ \w+)/) || ($origtext =~ /^\d+ (\w+)|^\d+,?\d* (\w+)/))
+                elsif (($origtext =~ /^\d+ (\w+ \w+)|^\d+\.?\d* (\w+ \w+)/) || ($origtext =~ /^\d+ (\w+)|^\d+\.?\d* (\w+)/))
                 {
                     # todo : récupérer aussi quand des valeurs avec décimal
                     # exemple : 2,50 euros The Family of Man
@@ -765,7 +766,14 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # exemple 2 euros All 2007 : Bi-métallique ; centre : maillechort - anneau : cupronickel
                 # exemple 2 livres Gib 1998 : Bimétallique : centre en cupronickel, anneau en laiton
                 # exemple 20 francs Mon 1992 : Trimétallique : Cu 92%, Al 6%, Ni 2% / nickel / Cu 92%, Al 6%, Ni 2%
-                $origtext =~ s/\.| \: | \(|\)| \; | - | et | ou | \+ | entouré | \/ /\,/gi;
+                if ($origtext =~ /(\d+\,?\d*)‰/)
+                {
+                    # remplacer la virgule décimale par un point sinon 2 métaux au lieu d'un seul
+                    # attention, le point peut servir pour le séparateur décimal à la place de la virgule
+                    # exemple : argent 999,9‰
+                    $origtext =~ s/\,/\./;
+                }
+                $origtext =~ s/ \: | \(|\)| \; | - | et | ou | \+ | entouré | \/ /\,/gi;
                 $self->{curInfo}->{metal} .= $origtext;
                 $self->{isMetal} = 0 ;
             }
