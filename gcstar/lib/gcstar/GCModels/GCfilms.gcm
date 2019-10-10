@@ -56,6 +56,7 @@ name="GCfilms">
 			<value displayed="AgeUnrated">1</value>
 			<value displayed="AgeAll">2</value>
 			<value displayed="AgeParent">5</value>
+			<value displayed="6">6</value>
 			<value displayed="10">10</value>
 			<value displayed="11">11</value>
 			<value displayed="12">12</value>
@@ -212,12 +213,12 @@ name="GCfilms">
 				max="999999"
 				group="details"
 				imported="false"/>
-	       <field value="ean"
-                                type="short text"
-                                label="EAN"
-                                init=""
-                                group="details"
-                                imported="true"/>
+		<field value="ean"
+				type="short text"
+				label="EAN"
+				init=""
+				group="details"
+				imported="true"/>
 		<field value="place"
 				type="history text"
 				label="PanelLocation"
@@ -299,7 +300,6 @@ name="GCfilms">
 				imported="false"/>
 	</fields>
 
-	
 	<filters>
 		<group label="General">
 			<filter field="title" comparison="contain"/>
@@ -323,7 +323,6 @@ name="GCfilms">
 			<filter field="borrower" comparison="eq" quick="true"/>
 		</group>
 	</filters>
-
 
 	<panels>
 		<panel name="form" label="PanelForm" editable="true">
