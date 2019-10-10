@@ -7,7 +7,7 @@ package GCPlugins::GCcoins::GCNumista;
 ###################################################
 #
 #  Copyright 2005-2010 Tian
-#  Copyright 2014-2015 MesBedes
+#  Copyright 2014-2019 MesBedes
 #
 #  This file is part of GCstar.
 #
@@ -295,10 +295,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             {
                 $self->{isRef} = 3 ;
             }
-            elsif (($tagname eq "div") && ($self->{isRef} eq 3))
-            {
-                $self->{isRef} = 4 ;
-            }
 
             ### les photos
             # attention les photos sont maintenant avant les caractéristiques
@@ -558,27 +554,27 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isInfo} eq 1)
             {
                 # il faut récupérer la première référence Krause (KM) seulement
-                if ($origtext =~ /(KM\# \d+\D?\.?\d*\D?\d*)|(KM\# \d+\D?\.?\d*\D?\d*)\,/)
+                if ($origtext =~ /(KM\# \d+\D?\.?\d*\D?\d*)|(KM\# \d+\D?\.?\d*\D?\d*)|(KM\#\d+\D?\.?\d*\D?\d*)|(KM\#\d+\D?\.?\d*\D?\d*)\,/)
                 {
                     $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
                 }
-                elsif ($origtext =~ /(Y\# \d+\D?\.?\d*\D?\d*)|(Y\# \d+\D?\.?\d*\D?\d*)\,/)
+                elsif ($origtext =~ /(Y\# \d+\D?\.?\d*\D?\d*)|(Y\# \d+\D?\.?\d*\D?\d*)|(Y\#\d+\D?\.?\d*\D?\d*)|(Y\#\d+\D?\.?\d*\D?\d*)\,/)
                 {
                     $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
                 }
-                elsif ($origtext =~ /(C\# \d+\D?\.?\d*\D?\d*)|(C\# \d+\D?\.?\d*\D?\d*)\,/)
+                elsif ($origtext =~ /(C\# \d+\D?\.?\d*\D?\d*)|(C\# \d+\D?\.?\d*\D?\d*)|(C\#\d+\D?\.?\d*\D?\d*)|(C\#\d+\D?\.?\d*\D?\d*)\,/)
                 {
                     $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
                 }
-                elsif ($origtext =~ /(X\# \d+\D?\.?\d*\D?\d*)|(X\# \d+\D?\.?\d*\D?\d*)\,/)
+                elsif ($origtext =~ /(X\# \d+\D?\.?\d*\D?\d*)|(X\# \d+\D?\.?\d*\D?\d*)|(X\#\d+\D?\.?\d*\D?\d*)|(X\#\d+\D?\.?\d*\D?\d*)\,/)
                 {
                     $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
                 }
-                elsif ($origtext =~ /(KM\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(KM\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
+                elsif ($origtext =~ /(KM\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(KM\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(KM\#[A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(KM\#[A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
                 {
                     $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
                 }
-                elsif ($origtext =~ /(Y\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(Y\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
+                elsif ($origtext =~ /(Y\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(Y\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(Y\#[A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(Y\#[A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
                 {
                     $self->{itemsList}[ $self->{itemIdx} ]->{number1} = $1;
                 }
@@ -834,35 +830,36 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif ($self->{isRef} eq 2)
             {
                 # test niveau 1
-                # actuellement rien
-                
+                # rien ?
             }
             elsif ($self->{isRef} eq 3)
             {
                 # test niveau 2
-                # actuellement le contenu de la balise <abbr> (KM) + la valeur (#57)
+                # avant le 04/10/2019 le contenu de la balise <abbr> (KM) + la valeur (#57)
+                # modification après le 04/10/2019 : KM dans la balise <abbr> et la valeur (#57) en dehors
                 if ($origtext =~ /(KM|Y|C|X)/)
                 {
                     $self->{curInfo}->{number1} .= $1;
                     $self->{curInfo}->{catalogue1} = "World Coins";
+                    $self->{isRef} = 4 ;
                 }
-                if ($origtext =~ /(\# \d+\D?\.?\d*\D?\d*)|(\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(\# \d+\D?\.?\d*\D?\d*)\,|(\# [A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
+            }
+            elsif ($self->{isRef} eq 4)
+            {
+                # la suite de la balise <td> ? (entre abbr et div/em) :
+                if ($origtext =~ /(\# )/)
                 {
-                    # todo : on ne prend que la première valeur
+                    $self->{curInfo}->{number1} .= $1;
+                }
+                if ($origtext =~ /(\d+\D?\.?\d*\D?\d*)|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)|(\d+\D?\.?\d*\D?\d*)\,|([A-Z]{0,2}\d+\D?\.?\d*\D?\d*)\,/)
+                {
                     $self->{curInfo}->{number1} .= $1;
                     # on vire la virgule 
                     $self->{curInfo}->{number1} =~ s/,//gi;
                     # on vire l'espace dedans pour faciliter la recherche par référence
                     $self->{curInfo}->{number1} =~ s/ //;
-                    $self->{isRef} = 0;
                 }
-            }
-            elsif ($self->{isRef} eq 4)
-            {
-                # test niveau 3
-                # le contenu de la balise <em>
-                
-                $self->{isRef} = 0 ;
+                 $self->{isRef} = 0 ;
             }
 
                 if ($self->{isAnalyse2} eq 1)
