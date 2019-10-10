@@ -129,6 +129,12 @@ name="GCcoins">
             label="Year" 
             type="number"
             imported="true" />
+        <field value="calendar" 
+            group="Main" 
+            init="" 
+            label="Calendar" 
+            type="history text"
+            imported="true" />
         <field value="quantity" 
             group="Main" 
             init="" 
@@ -224,7 +230,7 @@ name="GCcoins">
             history="true"
             init=""
             label="Metal" 
-            type="history text" 
+            type="single list" 
             imported="true" />
         <field value="weight" 
             group="Main" 
@@ -434,7 +440,6 @@ name="GCcoins">
             label="Price" 
             type="number"
             imported="false" />
-
     </fields>
 
     <filters>
@@ -479,10 +484,13 @@ name="GCcoins">
                             <item row="2" col="1" for="year" type="value" expand="true" />
                             <item row="2" col="2" for="years_of_coinage" type="label" />
                             <item row="2" col="3" for="years_of_coinage" type="value" expand="true" />
+                            <item row="3" col="0" for="calendar" type="label" />
+                            <item row="3" col="1" for="calendar" type="value" expand="true" />
                             <item row="3" col="2" for="quantity" type="label" />
                             <item row="3" col="3" for="quantity" type="value" expand="true" />
-                            <item row="4" col="0" for="metal" type="label" />
-                            <item row="4" col="1" for="metal" type="value" expand="true" />
+                            <item row="4" col="0" colspan="2" type="expander" title="Metal" collapsed="%metal%">
+                                <item for="metal" type="value" />
+                            </item>
                             <item row="4" col="2" for="diameter" type="label" />
                             <item row="4" col="3" for="diameter" type="value" expand="true" />
                             <item row="5" col="0" for="weight" type="label" width="5" />
