@@ -34,7 +34,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
 {
     package GCPlugins::GCcoins::GCPluginNumista;
-    use base 'GCPlugins::GCcoins::GCcoinsPluginsBase';
+    use base qw(GCPlugins::GCcoins::GCcoinsPluginsBase);
+    use URI::Escape;
 
     # getSearchUrl
     sub getSearchUrl
@@ -47,18 +48,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
         if ($self->{searchField} eq 'name')
         {
             # recherche simplifiée sur le nom de la monnaie
-            # todo : remplacer les caractères accentués
-            # la recherche ne marche pas si un accent
-            $word =~ s/&egrave;/e/gim;
-            $word =~ s/&eacute;/e/gim;
-            $word =~ s/&acirc;/a/gim;
-            $word =~ s/&ocirc;/o/gim;
+            # remplacer les caractères accentués (plus besoin)
+           # $word =~ s/&egrave;/e/gim;
+           # $word =~ s/&eacute;/e/gim;
+           # $word =~ s/&acirc;/a/gim;
+           # $word =~ s/&ocirc;/o/gim;
 
-            $word =~ tr/ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝÆŒàáâãäåçèéêëìíîïñòóôõöùúûüýÿæœ/AAAAAACEEEEIIIINOOOOOUUUUYAOaaaaaaceeeeiiiinooooouuuuyyao/;
-
-# todo : faut-il remplacer tous les caractères accentués ?
-# pourquoi les caractères accentués ne passent pas la recherche ?
-
+           # $word =~ tr/ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝÆŒàáâãäåçèéêëìíîïñòóôõöùúûüýÿæœ/AAAAAACEEEEIIIINOOOOOUUUUYAOaaaaaaceeeeiiiinooooouuuuyyao/;
 
             $url = "http://fr.numista.com/catalogue/index.php?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&q=100&r=$word";
         }
@@ -73,18 +69,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 # todo : ne marche pas si séparateur espace
                 # KM# 757 ne fonctionne pas, il faut envoyer KM#757
                 $word =~ s/ //;
-                #$url = "http://fr.numista.com/catalogue/index.php?ca=3&no=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&p=1&e=&d=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&q=100&mode=avance&km=$word";
                 $url = "http://fr.numista.com/catalogue/index.php?mode=simplifie&p=1&e=&d=&ca=3&no=&i=&v=&m=&a=&t=&dg=&w=&g=&f=&c=&tb=y&tc=y&tn=y&tp=y&tp=y&tt=y&te=y&cat=y&q=100&r=".$word;
             }
-            
-            # todo : extraire la date si elle existe dans le mot recherché
-            # attention à ne pas confondre avec une valeur
-            if ($word =~ /([0-9]{4})/)
-            {
-                # ne fonctionne pas, l'année n'est pas transmise au reste du script
-                #$self->{curInfo}->{yearTirage} = $1;
-            }
-        # todo : rajouter la date 
         return $url;
     }
 
@@ -125,6 +111,13 @@ use GCPlugins::GCcoins::GCcoinsCommon;
     sub getSearchFieldsArray
     {
         return ['name', 'country', 'number1'];
+    }
+
+    # getSearchCharset
+    sub getSearchCharset
+    {
+        my $self = shift;
+        return "utf8";
     }
 
     # getExtra
@@ -210,65 +203,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif (($tagname eq "span") && ($self->{insideSerie} eq 1))
             {
-                # todo : il n'y a pas forcément de balise <span> dans la balise <h1>
+                # attention : il n'y a pas forcément de balise <span> dans la balise <h1>
                 $self->{insideSerie} = 2;
-            }
-
-            ### les photos
-            # attention les photos sont avant les caractéristiques maintenant
-            if (($tagname eq "div") && ($attr->{id} eq "fiche_photo"))
-            {
-                $self->{insidePicture} = 1;
-                $self->{insideTech} = 0;
-                $self->{insideSerie} = 0;
-                $self->{insideCollec} = 0;
-                $self->{insideDesc} = 0;
-                $self->{insideEch} = 0;
-                $self->{isVoir} = 0 ;
-            }
-            elsif (($tagname eq "a") && ($self->{insidePicture} eq 1))
-            {
-                # image de l'avers
-                my $src1 = $attr->{href};
-                
-                # le https met la pagaille (pb de certificat ?, bug de GCstar ?)
-                if (($src1 =~ /https:/)) {
-                    $src1 =~ s/https\:/http\:/;
-                }
-                $self->{curInfo}->{picture} = $src1;
-                $self->{insidePicture} = 2;
-            }
-            elsif (($tagname eq "img") && ($self->{insidePicture} eq 1) && ($attr->{alt} =~ /avers/))
-            {
-                if ($self->{curInfo}->{picture} eq "")
-                {
-                    # petite image de l'avers si pas de grande
-                    my $srcp1 = $attr->{src};
-                    $self->{curInfo}->{picture} = $srcp1;
-                    $self->{insidePicture} = 2;
-                }
-            }
-            elsif (($tagname eq "a") && ($self->{insidePicture} eq 2))
-            {
-                # image du revers
-                my $src2 = $attr->{href};
-                
-                # le https met la pagaille (pb de certificat ?)
-                if (($src2 =~ /https:/)) {
-                    $src2 =~ s/https\:/http\:/;
-                }
-                $self->{curInfo}->{back} = $src2;
-                $self->{insidePicture} = 3;
-            }
-            elsif (($tagname eq "img") && ($self->{insidePicture} eq 2) && ($attr->{alt} =~ /revers/))
-            {
-                if ($self->{curInfo}->{back} eq "")
-                {
-                    # petite image du revers si pas de grande
-                    my $srcp2 = $attr->{src};
-                    $self->{curInfo}->{back} = $srcp2;
-                    $self->{insidePicture} = 3;
-                }
             }
 
             ### les infos techniques
@@ -348,7 +284,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             }
             elsif (($tagname eq "td") && ($self->{insideTech} eq 2))
             {
-                # pays emetteur
+                # pays émetteur
                 $self->{insideTech} = 3;
             }
             elsif (($tagname eq "a") && ($self->{isCountry} eq 2))
@@ -362,6 +298,63 @@ use GCPlugins::GCcoins::GCcoinsCommon;
             elsif (($tagname eq "div") && ($self->{isRef} eq 3))
             {
                 $self->{isRef} = 4 ;
+            }
+
+            ### les photos
+            # attention les photos sont maintenant avant les caractéristiques
+            if (($tagname eq "div") && ($attr->{id} eq "fiche_photo"))
+            {
+                $self->{insidePicture} = 1;
+                $self->{insideTech} = 0;
+                $self->{insideSerie} = 0;
+                $self->{insideCollec} = 0;
+                $self->{insideDesc} = 0;
+                $self->{insideEch} = 0;
+                $self->{isVoir} = 0 ;
+            }
+            elsif (($tagname eq "a") && ($self->{insidePicture} eq 1))
+            {
+                # image de l'avers
+                my $src1 = $attr->{href};
+                
+                # le https met la pagaille (pb de certificat ?, bug de GCstar ?)
+                if (($src1 =~ /https:/)) {
+                    $src1 =~ s/https\:/http\:/;
+                }
+                $self->{curInfo}->{picture} = $src1;
+                $self->{insidePicture} = 2;
+            }
+            elsif (($tagname eq "img") && ($self->{insidePicture} eq 1) && ($attr->{alt} =~ /avers/))
+            {
+                if ($self->{curInfo}->{picture} eq "")
+                {
+                    # petite image de l'avers si pas de grande
+                    my $srcp1 = $attr->{src};
+                    $self->{curInfo}->{picture} = $srcp1;
+                    $self->{insidePicture} = 2;
+                }
+            }
+            elsif (($tagname eq "a") && ($self->{insidePicture} eq 2))
+            {
+                # image du revers
+                my $src2 = $attr->{href};
+                
+                # le https met la pagaille (pb de certificat ?)
+                if (($src2 =~ /https:/)) {
+                    $src2 =~ s/https\:/http\:/;
+                }
+                $self->{curInfo}->{back} = $src2;
+                $self->{insidePicture} = 3;
+            }
+            elsif (($tagname eq "img") && ($self->{insidePicture} eq 2) && ($attr->{alt} =~ /revers/))
+            {
+                if ($self->{curInfo}->{back} eq "")
+                {
+                    # petite image du revers si pas de grande
+                    my $srcp2 = $attr->{src};
+                    $self->{curInfo}->{back} = $srcp2;
+                    $self->{insidePicture} = 3;
+                }
             }
 
             ### la description
@@ -472,25 +465,6 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{isAnalyse2} = 1 ;
             }
 
-           ### les millésimes
-           # toto : attention, le site a été refondu complètement dans cette partie
-           # a revoir
-            if (($tagname eq "section") && ($attr->{id} eq "fiche_millesimes"))
-            {
-                $self->{insideCollec} = 1 ;
-                $self->{insidePicture} = 0 ;
-                $self->{insideTech} = 0 ;
-                $self->{insideSerie} = 0 ;
-                $self->{insideDesc} = 0 ;
-                $self->{insideEch} = 0 ;
-                $self->{isVoir} = 0 ;
-                $self->{isTranche} = 0 ;
-                $self->{isCommemo} = 0 ;
-                $self->{isAvers} = 0 ;
-                $self->{isRevers} = 0 ;
-                $self->{isComment} = 0 ;
-            }
-
             ### la collection
             if (($tagname eq "table") && ($attr->{class} eq "collection"))
             {
@@ -518,7 +492,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
 
            ### les échanges
            # on arrête de remplir les autres champs
-           # toto : attention, le site a été refondu complètement dans cette partie
+           # todo : attention, le site a été refondu complètement dans cette partie
             if (($tagname eq "section") && ($attr->{id} eq "fiche_echanges"))
             {
                 $self->{insideEch} = 1 ;
@@ -612,7 +586,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $self->{itemsList}[ $self->{itemIdx} ]->{number1} =~ s/,//gi;
                 # remplir la colonne métal dans le résultat de la recherche
                 # todo : trouver un autre moyen de détection du métal
-                if ($origtext =~ /Argent|Or|Cuivre|Bronze|Cupro|Bi-m|Alu|Nickel|Zinc|Laiton|Fer|Acier|Alliage/)
+                if ($origtext =~ /Argent |Or |Cuivre|Bronze|Cupro|Bi-m|Alu|Nickel|Zinc|Laiton|Fer |Acier|Alliage|Billon|Maille/)
                 {
                     $self->{itemsList}[ $self->{itemIdx} ]->{metal} .= $origtext;
                 }
@@ -708,40 +682,57 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $origtext =~ s/,/\./g;
                 # on enlève les tabulations
                 $origtext =~ s/\t/ /g;
-                if (($origtext =~ /^(\d+) /) | ($origtext =~ /^(\d\/\d) /))
+                if ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3}) /)
                 {
+                   # on se trouve sur un format de nombre avec des espaces
+                   # exemple : 1 000 000 Francs CFA (Éléphant d'Afrique)
                     $self->{curInfo}->{value} = $1;
                 }
-                elsif ($origtext =~ /\(([\d.]+)/)
+                elsif ($origtext =~ /^(\d+) |^(\d+,?\d*) /)
                 {
-                    # on se trouve dans la valeur converti en unité monétaire du pays
-                    # par exemple : 0,05 rouble pour représenter 5 kopecks
-                    # todo : ce n'est pas ce que l'on veut récupérer
-                    #$self->{curInfo}->{value} = $1;
+                    # todo : récupérer des valeurs avec décimal
+                    # exemple : 2,50 euros The Family of Man
+                    $self->{curInfo}->{value} = $1;
                 }
-
-                if ($origtext =~ /^\d+ (\w+ de \w+)/ || $origtext =~ /^\d+ (\w+ d'\w+)/ || $origtext =~ /^\d+ (\w+ \w+)/ || $origtext =~ /^\d+ (\w+)/)
+                elsif ($origtext =~ /^(\d\/\d+) /)
+                {
+                    # on se trouve avec des fractions 1/2, 1/4, 1/8, 1/12,...
+                    # il faut transformer en 0.50, 0.25, , 0.125, 0.083, ...
+                    my $val = $1;
+                    $val =~ s/1\/2/0\.50/;
+                    $val =~ s/1\/4/0\.25/;
+                    $val =~ s/1\/8/0\.125/;
+                    $val =~ s/1\/12/0\.083/;
+                    $self->{curInfo}->{value} = $val;
+                }
+                
+                if ($origtext =~ /^[0-9]{1,3} [0-9]{3} [0-9]{3} (\w+ \w+)|^[0-9]{1,3} [0-9]{3} [0-9]{3} (\w+)/)
+                {
+                    # on se trouve sur un format de nombre avec des espaces
+                    $self->{curInfo}->{currency} = $1;
+                }
+                elsif (($origtext =~ /^\d+ (\w+ de \w+)/) || ($origtext =~ /^\d+ (\w+ d'\w+)/))
                 {
                     # si devise et sous-devise (plusieurs mots)
                     # pour "cent d'euro" ou "centime de franc", on récupère tout
                     # attention, il peut n'y avoir qu'un seul mot (cents)
                     $self->{curInfo}->{currency} = $1;
                 }
-                elsif (($origtext =~ /^[\d ]*\d (\w+)/) || ($origtext =~ /^\d\/\d \w+'(\w+)/) || ($origtext =~ /^\d\/\d (\w+)/) || ($origtext =~ /^\d \d\/\d (\w+)/))
+                elsif (($origtext =~ /^\d+ (\w+ \w+)|^\d+,?\d* (\w+ \w+)/) || ($origtext =~ /^\d+ (\w+)|^\d+,?\d* (\w+)/))
                 {
-                    # au pire on récupère l'unité monétaire
-                    $self->{curInfo}->{currency} = $1 if ($1 !~ /\d+/);
+                    # todo : récupérer aussi quand des valeurs avec décimal
+                    # exemple : 2,50 euros The Family of Man
+                    $self->{curInfo}->{currency} = $1;
                 }
-                elsif ($origtext =~ /^([^(]+[^( ]) *\(/)
+                elsif ($origtext =~ /^\d\/\d (\w+)/)
                 {
-                    # on se trouve dans la valeur converti en unité monétaire du pays
-                    # par exemple : 0,05 rouble pour 5 kopecks
+                    # les valeurs sous forme de fractions
                     $self->{curInfo}->{currency} = $1;
                 }
                 if ($self->{curInfo}->{value} eq "")
                 {
                     # si la valeur est vide, on peut rattraper avec la série
-                    if (($self->{curInfo}->{series} =~ /^(\d+) /) || ($self->{curInfo}->{series} =~ /^(\d\/\d) /))
+                    if (($self->{curInfo}->{series} =~ /^(\d+) /) || ($self->{curInfo}->{series} =~ /^(\d\/\d+) /))
                     {
                         $self->{curInfo}->{value} = $1;
                     }
@@ -749,13 +740,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 if ($self->{curInfo}->{currency} eq "")
                 {
                     # si la devise est vide, on peut rattraper avec la série
-                    if (($self->{curInfo}->{series} =~ /^\d+ (\w+)/) || ($self->{curInfo}->{series} =~ /^\d\/\d (\w+)/))
+                    if (($self->{curInfo}->{series} =~ /^\d+ (\w+)/) || ($self->{curInfo}->{series} =~ /^\d\/\d+ (\w+)/))
                     {
                         $self->{curInfo}->{currency} = $1;
                     }
                 }
-                # todo : pas au bon endroit, car le d de "cent d'euro" devient D
-                #$self->{curInfo}->{currency} =~ s/([\w']+)/\u\L$1/g; # capitalize 1st letter
                 $self->{isValue} = 0 ;
             }
             elsif ($self->{isMetal} eq 2)
@@ -768,22 +757,16 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 $origtext =~ s/‰/‰/g;
                 
                 # uniformiser les métaux
-                $origtext =~ s/Cupronickel/cupro-nickel/gi;
-                
+                $origtext =~ s/Cupronickel/Cupro-nickel/gi;
+                $origtext =~ s/Bimétallique/Bi-métallique/gi;
                 # nouveau champ métal avec plusieurs valeurs possibles
-                my @data = split (/(;|:| \- )/, $origtext);
-                foreach my $key (@data)
-                {
-                    next if ($key =~ m/(;|:| - )/);
-                    $key =~ s/^  *//;
-                    $key =~ s/  *$//;
-                    $key =~ s/([^ ]*) *: *(.*)/$2 ($1)/i;
-                    $key =~ s/(centre|anneau|couronne) en ([^,\(]+)/$2 ($1)/gi;
-                    $key =~ s/(centre|anneau|couronne) (.+)/$2 ($1)/i;
-                    $key =~ s/([\w']+)/\u\L$1/; # capitalize 1st letter
-                    
-                    push @{$self->{curInfo}->{metal}}, [$key] if ($key !~ m/^(;|-)$/);
-                }              
+                # chaque valeur séparée par une virgule
+                # todo : revoir les types de séparateur existant sur Numista
+                # exemple 2 euros All 2007 : Bi-métallique ; centre : maillechort - anneau : cupronickel
+                # exemple 2 livres Gib 1998 : Bimétallique : centre en cupronickel, anneau en laiton
+                # exemple 20 francs Mon 1992 : Trimétallique : Cu 92%, Al 6%, Ni 2% / nickel / Cu 92%, Al 6%, Ni 2%
+                $origtext =~ s/\.| \: | \(|\)| \; | - | et | ou | \+ | entouré | \/ /\,/gi;
+                $self->{curInfo}->{metal} .= $origtext;
                 $self->{isMetal} = 0 ;
             }
             elsif ($self->{isWeight} eq 2)
@@ -873,7 +856,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 
                 $self->{isRef} = 0 ;
             }
-            
+
                 if ($self->{isAnalyse2} eq 1)
                 {
                     $self->{isCommemo} = 1 if ($origtext =~ m/Pi..?ce comm..?morative/i);
@@ -973,7 +956,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     # rien a prendre
                     $self->{isVoir} = 0 ;
                 }
-                
+
             if (($self->{insideCollec} eq 3))
             {
                 if ($self->{inside}->{td})
@@ -982,8 +965,8 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                     #        voir tableau année/tirage
                     # actuellement, c'est la première (ou la dernière) quantité qui est sélectionnée
                     # l'année recherchée devrait se trouver dans $self->{curInfo}->{yearTirage}
-                    if (($origtext =~ /^([0-9]{1,3})/) | ($origtext =~ /^([0-9]{1,3} [0-9]{3})/)
-                     | ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3})/) | ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3} [0-9]{3})/))
+                    if (($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3} [0-9]{3})/) || ($origtext =~ /^([0-9]{1,3} [0-9]{3} [0-9]{3})/) 
+                         || ($origtext =~ /^([0-9]{1,3} [0-9]{3})/) || ($origtext =~ /^([0-9]{1,3})/))
                     {
                         $self->{curInfo}->{quantity} = $1;
                         $self->{insideCollec} = 0;
@@ -991,7 +974,7 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                 }
             }
             # recherche de la bonne ligne du tirage
-            # toto : à finir
+            # todo : à finir
             elsif ($self->{insideCollec} eq 2)
             {
                 # on est sur une ligne de date
@@ -1003,6 +986,11 @@ use GCPlugins::GCcoins::GCcoinsCommon;
                         if ($self->{curInfo}->{year} eq $1)
                         {
                             $self->{isAnnee} = 1;
+                            if ($origtext =~ /[0-9]{1,4} (\w+)/)
+                            {
+                                 # todo : on récupère les lettres d'atelier qui se trouvent après l'année
+                                 $self->{curInfo}->{city_letter} = $1;
+                            }
                         }
                         else 
                         {
