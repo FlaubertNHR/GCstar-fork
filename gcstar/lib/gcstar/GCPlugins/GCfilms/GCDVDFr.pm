@@ -255,7 +255,7 @@ use GCPlugins::GCfilms::GCfilmsCommon;
                 }
                 else
                 {
-                    $self->{curInfo}->{date} = $origtext;
+                    $self->{curInfo}->{date} = $origtext if $origtext ne '0000';
                 }
                 $self->{insideYear} = 0;
             }
