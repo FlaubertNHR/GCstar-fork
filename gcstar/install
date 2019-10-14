@@ -84,11 +84,10 @@ our ($mand, $opt, $optModules) = checkDependencies('GC');
 sub clean
 {
     my $baseDir = shift;
-
-    my $home = $ENV{HOME};
+    $baseDir .= '/' if $baseDir !~ /\/$/;
 
     verbosePrint $lang{InstallCleanDirectory}, $baseDir;
-    foreach (glob $baseDir.'/lib/gcstar/*')
+    foreach (glob $baseDir.'lib/gcstar/*')
     {
         unlink if -f $_;
         if (-d _)
@@ -97,7 +96,7 @@ sub clean
         }
     }
     
-    foreach (glob $baseDir.'/share/gcstar/*')
+    foreach (glob $baseDir.'share/gcstar/*')
     {
         unlink if -f $_;
         if (-d _)
@@ -106,58 +105,53 @@ sub clean
         }
     }
     
-    unlink $baseDir.'/bin/'.$binName;
-    unlink $baseDir.'/man/man1/'.$binName.'.1.gz';
+    unlink $baseDir.'bin/'.$binName;
+    unlink $baseDir.'man/man1/'.$binName.'.1.gz';
 
     # remove menu and mime items
 
-    if (-w '/usr/share/applications')
-    {
-	    unlink '/usr/share/applications/gcstar.desktop';
-    }
-    else
-    {
-	    unlink $home.'/.local/share/applications/gcstar.desktop'; 
-    }
+    unlink $baseDir.'share/applications/gcstar.desktop'
+        if (-w $baseDir.'share/applications');
 
-    unlink '/usr/share/pixmaps/gcstar.png'
-	    if (-w '/usr/share/pixmaps');
+    unlink $baseDir.'share/pixmaps/gcstar.png'
+	    if (-w $baseDir.'share/pixmaps');
 	
 	# Remove icons
-	unlink '/usr/share/icons/hicolor/16x16/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/16x16/apps');
-	unlink '/usr/share/icons/hicolor/22x22/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/16x16/apps');
-	unlink '/usr/share/icons/hicolor/24x24/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/24x24/apps');
-	unlink '/usr/share/icons/hicolor/32x32/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/32x32/apps');
-	unlink '/usr/share/icons/hicolor/36x36/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/36x36/apps');
-	unlink '/usr/share/icons/hicolor/48x48/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/48x48/apps');
-	unlink '/usr/share/icons/hicolor/64x64/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/64x64/apps');
-	unlink '/usr/share/icons/hicolor/72x72/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/72x72/apps');
-	unlink '/usr/share/icons/hicolor/96x96/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/96x96/apps');
-	unlink '/usr/share/icons/hicolor/128x128/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/128x128/apps');
-	unlink '/usr/share/icons/hicolor/192x192/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/192x192/apps');
-	unlink '/usr/share/icons/hicolor/256x256/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/256x256/apps');
-	unlink '/usr/share/icons/hicolor/scalable/apps/gcstar.svg'
-		if (-w '/usr/share/icons/hicolor/scalable/apps');
-    system 'gtk-update-icon-cache /usr/share/icons/hicolor';
+	unlink $baseDir.'share/icons/hicolor/16x16/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/16x16/apps');
+	unlink $baseDir.'share/icons/hicolor/22x22/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/16x16/apps');
+	unlink $baseDir.'share/icons/hicolor/24x24/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/24x24/apps');
+	unlink $baseDir.'share/icons/hicolor/32x32/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/32x32/apps');
+	unlink $baseDir.'share/icons/hicolor/36x36/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/36x36/apps');
+	unlink $baseDir.'share/icons/hicolor/48x48/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/48x48/apps');
+	unlink $baseDir.'share/icons/hicolor/64x64/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/64x64/apps');
+	unlink $baseDir.'share/icons/hicolor/72x72/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/72x72/apps');
+	unlink $baseDir.'share/icons/hicolor/96x96/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/96x96/apps');
+	unlink $baseDir.'share/icons/hicolor/128x128/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/128x128/apps');
+	unlink $baseDir.'share/icons/hicolor/192x192/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/192x192/apps');
+	unlink $baseDir.'share/icons/hicolor/256x256/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/256x256/apps');
+	unlink $baseDir.'share/icons/hicolor/scalable/apps/gcstar.svg'
+		if (-w $baseDir.'share/icons/hicolor/scalable/apps');
+    system 'gtk-update-icon-cache '.$baseDir.'share/icons/hicolor'
+        if (-e $baseDir.'share/icons/hicolor/index.theme');
     
     # Remove mime type
-    unlink '/usr/share/mime/packages/gcstar.xml'
-		if (-w '/usr/share/mime/packages');
+    unlink $baseDir.'share/mime/packages/gcstar.xml'
+		if (-w $baseDir.'share/mime/packages');
 
-    system 'update-desktop-database';
-    system 'update-mime-database /usr/share/mime';
+    system 'update-desktop-database '.$baseDir.'share/applications';
+    system 'update-mime-database '.$baseDir.'share/mime';
 
 }
 
@@ -181,88 +175,79 @@ sub recursiveCopy
 
 sub installMenu
 {
-	my $home = $ENV{HOME};
+    my $baseDir = shift;
+    $baseDir .= '/' if $baseDir !~ /\/$/;
 
-	if (-w '/usr/share/applications')
-	{
-        verbosePrint $lang{InstallCopyDesktop}, '/usr/share/applications';
-		copy 'share/applications/gcstar.desktop', '/usr/share/applications';
-	}
-	else
-	{
-        verbosePrint $lang{InstallCopyDesktop}, $home.'/.local/share/applications';
-		copy 'share/applications/gcstar.desktop', $home.'/.local/share/applications';
-	}
+    verbosePrint $lang{InstallCopyDesktop}, $baseDir.'share/applications';
+    copy 'share/applications/gcstar.desktop', $baseDir.'share/applications'
+        if (-w $baseDir.'share/applications');
 
-	copy 'share/gcstar/icons/gcstar_48x48.png', '/usr/share/pixmaps/gcstar.png'
-		if (-w '/usr/share/pixmaps');
+	copy 'share/gcstar/icons/gcstar_48x48.png', $baseDir.'share/pixmaps/gcstar.png'
+		if (-w $baseDir.'share/pixmaps');
 
-	copy 'share/gcstar/icons/gcstar_16x16.png', '/usr/share/icons/hicolor/16x16/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/16x16/apps');
-	copy 'share/gcstar/icons/gcstar_22x22.png', '/usr/share/icons/hicolor/22x22/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/16x16/apps');
-	copy 'share/gcstar/icons/gcstar_24x24.png', '/usr/share/icons/hicolor/24x24/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/24x24/apps');
-	copy 'share/gcstar/icons/gcstar_32x32.png', '/usr/share/icons/hicolor/32x32/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/32x32/apps');
-	copy 'share/gcstar/icons/gcstar_36x36.png', '/usr/share/icons/hicolor/36x36/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/36x36/apps');
-	copy 'share/gcstar/icons/gcstar_48x48.png', '/usr/share/icons/hicolor/48x48/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/48x48/apps');
-	copy 'share/gcstar/icons/gcstar_64x64.png', '/usr/share/icons/hicolor/64x64/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/64x64/apps');
-	copy 'share/gcstar/icons/gcstar_72x72.png', '/usr/share/icons/hicolor/72x72/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/72x72/apps');
-	copy 'share/gcstar/icons/gcstar_96x96.png', '/usr/share/icons/hicolor/96x96/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/96x96/apps');
-	copy 'share/gcstar/icons/gcstar_128x128.png', '/usr/share/icons/hicolor/128x128/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/128x128/apps');
-	copy 'share/gcstar/icons/gcstar_192x192.png', '/usr/share/icons/hicolor/192x192/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/192x192/apps');
-	copy 'share/gcstar/icons/gcstar_256x256.png', '/usr/share/icons/hicolor/256x256/apps/gcstar.png'
-		if (-w '/usr/share/icons/hicolor/256x256/apps');
-	copy 'share/gcstar/icons/gcstar_scalable.svg', '/usr/share/icons/hicolor/scalable/apps/gcstar.svg'
-		if (-w '/usr/share/icons/hicolor/scalable/apps');
-    system 'gtk-update-icon-cache /usr/share/icons/hicolor';
-
-    copy 'share/applications/gcstar.xml', '/usr/share/mime/packages'
-		if (-w '/usr/share/mime/packages');
-
-    system 'update-desktop-database';
-    system 'update-mime-database /usr/share/mime';
+	copy 'share/gcstar/icons/gcstar_16x16.png', $baseDir.'share/icons/hicolor/16x16/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/16x16/apps');
+	copy 'share/gcstar/icons/gcstar_22x22.png', $baseDir.'share/icons/hicolor/22x22/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/16x16/apps');
+	copy 'share/gcstar/icons/gcstar_24x24.png', $baseDir.'share/icons/hicolor/24x24/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/24x24/apps');
+	copy 'share/gcstar/icons/gcstar_32x32.png', $baseDir.'share/icons/hicolor/32x32/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/32x32/apps');
+	copy 'share/gcstar/icons/gcstar_36x36.png', $baseDir.'share/icons/hicolor/36x36/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/36x36/apps');
+	copy 'share/gcstar/icons/gcstar_48x48.png', $baseDir.'share/icons/hicolor/48x48/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/48x48/apps');
+	copy 'share/gcstar/icons/gcstar_64x64.png', $baseDir.'share/icons/hicolor/64x64/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/64x64/apps');
+	copy 'share/gcstar/icons/gcstar_72x72.png', $baseDir.'share/icons/hicolor/72x72/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/72x72/apps');
+	copy 'share/gcstar/icons/gcstar_96x96.png', $baseDir.'share/icons/hicolor/96x96/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/96x96/apps');
+	copy 'share/gcstar/icons/gcstar_128x128.png', $baseDir.'share/icons/hicolor/128x128/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/128x128/apps');
+	copy 'share/gcstar/icons/gcstar_192x192.png', $baseDir.'share/icons/hicolor/192x192/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/192x192/apps');
+	copy 'share/gcstar/icons/gcstar_256x256.png', $baseDir.'share/icons/hicolor/256x256/apps/gcstar.png'
+		if (-w $baseDir.'share/icons/hicolor/256x256/apps');
+	copy 'share/gcstar/icons/gcstar_scalable.svg', $baseDir.'share/icons/hicolor/scalable/apps/gcstar.svg'
+		if (-w $baseDir.'share/icons/hicolor/scalable/apps');
+    system 'gtk-update-icon-cache '.$baseDir.'share/icons/hicolor'
+        if (-e $baseDir.'share/icons/hicolor/index.theme');
     
+    copy 'share/applications/gcstar.xml', $baseDir.'share/mime/packages'
+		if (-w $baseDir.'share/mime/packages');
 
+    system 'update-desktop-database '.$baseDir.'share/applications';
+    system 'update-mime-database '.$baseDir.'share/mime';
 }
 
 sub doInstall
 {
-    my ($baseDir, $baseDir2) = @_;
-    $baseDir = $baseDir2->get_text if $baseDir2;
-
+    my $baseDir = shift;
     $baseDir .= '/' if $baseDir !~ /\/$/;
     print $lang{InstallDirInfo}.$baseDir."\n";
 
-    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'/bin';
-    mkpath $baseDir.'/bin';
-    copy 'bin/gcstar', $baseDir.'/bin/'.$binName;
+    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'bin';
+    mkpath $baseDir.'bin';
+    copy 'bin/gcstar', $baseDir.'bin/'.$binName;
     
-    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'/man/man1';
-    mkpath $baseDir.'/man/man1';
-    my $manPage = "$baseDir/man/man1/$binName.1";
+    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'share/man/man1';
+    mkpath $baseDir.'share/man/man1';
+    my $manPage = $baseDir."share/man/man1/$binName.1";
     copy 'man/gcstar.1', $manPage;
     `gzip -f $manPage 2>&1 >/dev/null`;
     
-    chmod 0755, $baseDir.'/bin/'.$binName;
+    chmod 0755, $baseDir.'bin/'.$binName;
 
     #Copying lib
-    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'/lib/gcstar';
-    recursiveCopy('lib/gcstar', $baseDir.'/lib/gcstar');
+    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'lib/gcstar';
+    recursiveCopy('lib/gcstar', $baseDir.'lib/gcstar');
 
     #Copying share
-    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'/share/gcstar';
-    recursiveCopy('share/gcstar', $baseDir.'/share/gcstar');
+    verbosePrint $lang{InstallCopyDirectory}, $baseDir.'share/gcstar';
+    recursiveCopy('share/gcstar', $baseDir.'share/gcstar');
 
-    chmod 0755, $baseDir.'/share/gcstar/helpers/xdg-open';
+    chmod 0755, $baseDir.'share/gcstar/helpers/xdg-open';
 }
 
 if ($type eq 'text')
@@ -343,7 +328,7 @@ if ($type eq 'text')
     if (-w $dir && !$dirError)
     {
         clean $dir unless ($withoutClean);
-        installMenu unless ($withoutMenu);
+        installMenu $dir unless ($withoutMenu);
         doInstall $dir;
     	$dir .= '/' if $dir !~ /\/$/;
         print "\n",$lang{InstallEnd},"\n",$lang{InstallNoError},"\n",$lang{InstallLaunch},$dir,"bin/",$binName,"\n";
@@ -455,7 +440,8 @@ sub graphicInstall
         clean($installDialog->{path}->get_text)
             if $installDialog->{clean}->get_active;
 	
-        installMenu if $installDialog->{menu}->get_active;
+        installMenu($installDialog->{path}->get_text)
+            if $installDialog->{menu}->get_active;
 	
         doInstall($installDialog->{path}->get_text);
 	
