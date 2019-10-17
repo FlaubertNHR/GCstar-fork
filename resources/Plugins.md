@@ -14,6 +14,7 @@ Current status of plugins. A *nok* status means that the plugins is not working 
 
 | Plugin               | Lang | Authors               | Status | Comment |
 | ------               | ---  | ------                | -----  | ------- |
+| Amazon BR	           | PT   | Varkolak-Kerenoc-Knight Rider | ok     | |
 | Amazon CA-UK-US      | EN   | Varkolak-Kerenoc      | ok     | |
 | Amazon DE            | DE   | Varkolak-Kerenoc      | ok     | |
 | Amazon FR            | FR   | Varkolak-Kerenoc      | ok     | |

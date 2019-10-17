@@ -408,6 +408,7 @@ use GCPlugins::GCbooks::GCbooksCommon;
                 $myDate =~ s/\s+$//g;
                 $myDate =~ s/\.//g;
                 $myDate =~ s/\-\s*//;
+                $myDate =~ s/ de / /g;
                 $myDate = GCUtils::strToTime($myDate,"%d %B %Y",$self->getLang());
                 $myDate = GCUtils::strToTime($myDate,"%B %d %Y",$self->getLang());
                 $myDate = GCUtils::strToTime($myDate,"%Y",$self->getLang()) if ($myDate =~ /^\d+$/);
