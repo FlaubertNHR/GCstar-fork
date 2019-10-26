@@ -53,53 +53,59 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 $self->{itemsList}[$self->{itemIdx}]->{title} = $release->{title};
                 if (ref($release->{'artist-credit'}->{'name-credit'}) eq "ARRAY")
                 {
-                	$self->{itemsList}[$self->{itemIdx}]->{artist} = $release->{'artist-credit'}->{'name-credit'}[0]->{artist}->{name};
+                    $self->{itemsList}[$self->{itemIdx}]->{artist} = $release->{'artist-credit'}->{'name-credit'}[0]->{artist}->{name};
                 }
                 else
                 {
-                	$self->{itemsList}[$self->{itemIdx}]->{artist} = $release->{'artist-credit'}->{'name-credit'}->{artist}->{name};
-                	
+                    $self->{itemsList}[$self->{itemIdx}]->{artist} = $release->{'artist-credit'}->{'name-credit'}->{artist}->{name};
                 }
-                
+
                 my $releaseDate='9999-12-31';
                 if (ref($release->{'release-event-list'}->{'release-event'}) eq 'HASH')
                 {
-                	$releaseDate = $release->{'release-event-list'}->{'release-event'}->{date}
-                	   if (ref($release->{'release-event-list'}->{'release-event'}->{date}) ne 'HASH');
+                    $releaseDate = $release->{'release-event-list'}->{'release-event'}->{date}
+                       if (ref($release->{'release-event-list'}->{'release-event'}->{date}) ne 'HASH');
                 }
                 else
                 {
-                	$releaseDate = $release->{'release-event-list'}->{'release-event'}[0]->{date}
-                	   if (ref($release->{'release-event-list'}->{'release-event'}[0]->{date}) ne 'HASH');
+                    $releaseDate = $release->{'release-event-list'}->{'release-event'}[0]->{date}
+                       if (ref($release->{'release-event-list'}->{'release-event'}[0]->{date}) ne 'HASH');
                 }
-                                
+
                 $self->{itemsList}[$self->{itemIdx}]->{release} = $releaseDate
-                    if $releaseDate ne '9999-12-31';    
+                    if $releaseDate ne '9999-12-31';
             }
         }
         else
         {
-	    # plugin with multiple passes : {curInfo}->{title} is set during the first pass
-	    if ($self->{curInfo}->{title})
-	    {
-		# second pass is json from coverartarchive.org
-		return if ($page eq '');
-		my $resu = decode_json($page);
-		for my $image (@{$resu->{images}})
-		{
-		    if ((!$self->{curInfo}->{cover}) || $image->{front})
-		    {
-			$self->{curInfo}->{cover} = $image->{image};
-		    }
-		}
-		return;
-	    }
+            # plugin with multiple passes : {curInfo}->{title} is set during the first pass
+            if ($self->{curInfo}->{title})
+            {
+                # second pass is json from coverartarchive.org
+                return if ($page eq '');
+                my $resu = decode_json($page);
+                for my $image (@{$resu->{images}})
+                {
+                    if ((!$self->{curInfo}->{cover}) || $image->{front})
+                    {
+                        $self->{curInfo}->{cover} = $image->{image};
+                    }
+                }
+                return;
+            }
             $xml = $xs->XMLin($page,
                               ForceArray => ['track', 'event', 'relation', 'relation-list','tag'],
                               KeyAttr => {'track' => ''});
             $self->{curInfo}->{title} = $xml->{release}->{title};
             $self->{curInfo}->{web} = 'http://musicbrainz.org/release/'.$xml->{release}->{id}.'.html';
-            $self->{curInfo}->{artist} = $xml->{release}->{artist}->{name};
+            if (ref $xml->{release}->{'artist-credit'}->{'name-credit'} eq 'HASH')
+            {
+                $self->{curInfo}->{artist} = $xml->{release}->{'artist-credit'}->{'name-credit'}->{artist}->{name};
+            }
+            else
+            {
+                $self->{curInfo}->{artist} = $xml->{release}->{'artist-credit'}->{'name-credit'}[0]->{artist}->{name};
+            }
             $self->{curInfo}->{ratingpress} = int($xml->{release}->{rating}->{content}) * 2;
             $self->{curInfo}->{producer} = '';
             $self->{curInfo}->{composer} = '';
@@ -112,20 +118,20 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                     # Artist type relations
                     for my $rel (@{$relation->{relation}})
                     {
-                        # Search for producer or composer relations                        
+                        # Search for producer or composer relations
                         $self->{curInfo}->{producer} .= $rel->{artist}->{name}.', '
                             if $rel->{type} eq 'Producer';
                         $self->{curInfo}->{composer} .= $rel->{artist}->{name}.', '
-                            if $rel->{type} eq 'Composer';                    
+                            if $rel->{type} eq 'Composer';
                     }
                 }
                 elsif ($relation->{'target-type'} eq 'Url')
-                {   
-                    # Look for url type relations. 
-                    # Get covers from jamendo. 
+                {
+                    # Look for url type relations.
+                    # Get covers from jamendo.
                     for my $rel (@{$relation->{relation}})
-                    {   
-                        # Alternate cover art sites             
+                    {
+                        # Alternate cover art sites
                         if (($rel->{target} =~ m/jamendo.com/) && (!$self->{curInfo}->{cover}))
                         {
                             # Cover art should be on jamendo
@@ -146,13 +152,15 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
             $self->{curInfo}->{producer} =~ s/, $//;
             $self->{curInfo}->{composer} =~ s/, $//;
-            $self->{curInfo}->{ean} = $xml->{release}->{'release-event-list'}->{event}[0]->{barcode};
-            
+            $self->{curInfo}->{ean} = $xml->{release}->{barcode};
+
             my $releaseDate;
             my $releaseLabel;
             my $releaseCountry;
             my $releaseFormat;
             my $releaseDateFromCompare='9999-12-12';
+            $releaseDate = $xml->{release}->{date};
+            $releaseCountry = $xml->{release}->{country};
             for my $releaseEvent (@{$xml->{release}->{'release-event-list'}->{event}})
             {
                 my $releaseDateToCompare;
@@ -164,11 +172,11 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 }
                 else
                 {
-                    $releaseDateToCompare = $releaseEvent->{date};                
+                    $releaseDateToCompare = $releaseEvent->{date};
                 }
 
                 if (($releaseDateToCompare lt $releaseDateFromCompare) ||
-                        (($releaseDateToCompare eq $releaseDateFromCompare) && 
+                        (($releaseDateToCompare eq $releaseDateFromCompare) &&
                             (($releaseEvent->{country} eq 'US') || ($releaseEvent->{country} eq 'GB'))))
                 {
                     # Find the earliest release event, which has a month & day
@@ -182,37 +190,45 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                     $releaseDateFromCompare = $releaseDateToCompare;
                 }
             }
-            
+
             $self->{curInfo}->{release} = $releaseDate;
             $self->{curInfo}->{label} = $releaseLabel;
             $self->{curInfo}->{origin} = $releaseCountry;
             $self->{curInfo}->{format} = $releaseFormat;
             if ($self->{curInfo}->{release} =~ m/\-.*\-/)
             {
-                $self->{curInfo}->{release} = GCUtils::strToTime($self->{curInfo}->{release},"%Y-%m-%d", $self->getLang()); 
+                $self->{curInfo}->{release} = GCUtils::strToTime($self->{curInfo}->{release},"%Y-%m-%d", $self->getLang());
             }
             elsif ($self->{curInfo}->{release} =~ m/\-/)
             {
-                $self->{curInfo}->{release} = GCUtils::strToTime($self->{curInfo}->{release},"%Y-%m", $self->getLang());    
+                $self->{curInfo}->{release} = GCUtils::strToTime($self->{curInfo}->{release},"%Y-%m", $self->getLang());
             }
- 
-            for my $track(@{$xml->{release}->{'track-list'}->{track}})
+            my $tracks;
+            if (ref $xml->{release}->{'medium-list'}->{medium} eq 'ARRAY')
             {
-                $self->addTrack($track->{title}, $track->{duration} / 1000);
+                $tracks = $xml->{release}->{'medium-list'}->{medium}[0]->{'track-list'}->{track};
+            }
+            else
+            {
+                $tracks = $xml->{release}->{'medium-list'}->{medium}->{'track-list'}->{track};
+            };
+            for my $track(@{$tracks})
+            {
+                $self->addTrack($track->{recording}->{title}, $track->{length} / 1000);
             }
             $self->{curInfo}->{tracks} = $self->getTracks;
             $self->{curInfo}->{running} = $self->getTotalTime;
 
             for my $genre(@{$xml->{release}->{'tag-list'}->{tag}})
-            {                   
+            {
                 # Capitalize first letter of each word
-                $genre->{content} =~ s/\b(\w+)\b/ucfirst($1)/ge; 
-                # Only add genres if they have more then 1 vote, strips out a lot of 
+                $genre->{content} =~ s/\b(\w+)\b/ucfirst($1)/ge;
+                # Only add genres if they have more then 1 vote, strips out a lot of
                 # weird/wrong tags
                 push @{$self->{curInfo}->{genre}}, [$genre->{content}]
                         if ($genre->{count} > 1);
             }
-            
+
             # If amazon artwork exists, use it
             if (($xml->{release}->{asin}) && (!$self->{curInfo}->{cover}))
             {
@@ -226,10 +242,10 @@ use GCPlugins::GCmusics::GCmusicsCommon;
                 }
             }
 
-            # Get other URL to try covers from coverartarchive.org 
+            # Get other URL to try covers from coverartarchive.org
             if (!$self->{curInfo}->{cover})
             {
-		$self->{curInfo}->{nextUrl} = "http://coverartarchive.org/release/".$xml->{release}->{id};
+                $self->{curInfo}->{nextUrl} = "http://coverartarchive.org/release/".$xml->{release}->{id};
             }
         }
     }
@@ -264,7 +280,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
         return $html;
     }
-    
+
     sub decodeEntitiesWanted
     {
         return 0;
@@ -272,15 +288,15 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
     sub getSearchUrl
     {
-		my ($self, $word) = @_;
-	
+        my ($self, $word) = @_;
+
         my $key = ($self->{searchField} eq 'unique') ? 'barcode:' : '';
         return "http://musicbrainz.org/ws/2/release/?query=$key$word";
     }
-    
+
     sub getItemUrl
     {
-		my ($self, $url) = @_;
+        my ($self, $url) = @_;
         return $url if $url;
         return "http://musicbrainz.org/";
     }
@@ -288,8 +304,9 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub changeUrl
     {
         my ($self, $url) = @_;
-        $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels+ratings+labels+tags|;
-        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/1/release/$1?type=xml&inc=artist+tracks+release-events+artist-rels+url-rels+ratings+labels+tags|;
+        print "\nDBG MusicBrainz ".$url;
+        $url =~ s|http://musicbrainz.org/album/(.*?)\.html|http://musicbrainz.org/ws/2/release/$1?inc=artists+recordings|;
+        $url =~ s|http://musicbrainz.org/release/(.*?)\.html|http://musicbrainz.org/ws/2/release/$1?inc=artists+recordings|;
         return $url;
     }
 
@@ -297,12 +314,12 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
         return 'MusicBrainz';
     }
-    
+
     sub getAuthor
     {
         return 'Tian';
     }
-    
+
     sub getLang
     {
         return 'EN';
@@ -311,10 +328,10 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     sub getCharset
     {
         my $self = shift;
-    
+
         return "UTF-8";
     }
-    
+
     sub getSearchCharset
     {
         my $self = shift;
@@ -339,7 +356,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
     {
         return ['title', 'artist', 'unique'];
     }
-    
+
     sub getEanField
     {
         return 'unique';
