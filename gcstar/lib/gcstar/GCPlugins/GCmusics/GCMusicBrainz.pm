@@ -152,7 +152,7 @@ use GCPlugins::GCmusics::GCmusicsCommon;
 
             $self->{curInfo}->{producer} =~ s/, $//;
             $self->{curInfo}->{composer} =~ s/, $//;
-            $self->{curInfo}->{ean} = $xml->{release}->{barcode};
+            $self->{curInfo}->{ean} = $xml->{release}->{barcode} if $xml->{release}->{barcode};
 
             my $releaseDate;
             my $releaseLabel;
