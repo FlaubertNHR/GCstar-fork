@@ -148,7 +148,7 @@ use utf8;
         
         my $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE};
         my $debugFile;
-        $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
+        $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url,File::Spec->tmpdir)
             if ($debugPhase > 0);
         $self->{loadedUrl} = $url if ! $noSave;
         my $response;

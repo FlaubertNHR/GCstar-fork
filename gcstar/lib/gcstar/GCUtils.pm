@@ -119,8 +119,20 @@ sub sizeToHuman
 sub getSafeFileName
 {
     my $file = shift;
+    my $dir  = shift;
     
     $file =~ s/[^-a-zA-Z0-9_.]/_/g;
+    # trying to cope with some long names (260 characters on Windows)
+    if ($^O =~ /win32/i)
+    {
+        my $maxFilenameLength = 257;
+        $maxFilenameLength = 257 - length($dir) if (defined $dir);
+        $file =~ s/_//g
+           if (length($file) > $maxFilenameLength);
+        $file = substr $file, 0, $maxFilenameLength
+           if (length($file) > $maxFilenameLength);
+    }
+
     return $file;
 }
 
@@ -524,7 +536,7 @@ sub downloadFile
     my ($url, $dest, $settings) = @_;
         my $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE};
         my $debugFile;
-        $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
+        $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url,File::Spec->tmpdir)
             if ($debugPhase > 0);
         my $response;
         my $result;
