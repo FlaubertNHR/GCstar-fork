@@ -170,7 +170,7 @@ sub loadAllPlugins
         }
     }
  
-    use Gtk2;
+    use Gtk3;
  
     {
         package GCPluginsDialog;
@@ -220,7 +220,7 @@ sub loadAllPlugins
             $self->{parent} = $parent;
 
             $self->{titleGroup} = new GCGroup($parent->{lang}->{PluginsQuery});
-            my $queryHbox = new Gtk2::HBox(0,0);
+            my $queryHbox = new Gtk3::HBox(0,0);
             $self->{query} = new GCShortText;
             $self->{query}->signal_connect(activate => sub {
                 $self->response('ok');
@@ -236,7 +236,7 @@ sub loadAllPlugins
             my $pluginGroup = undef;
             my $pluginsFrame = new GCGroup($parent->{lang}->{PluginsFrame});
              
-            $self->{pluginsList} = new Gtk2::SimpleList($parent->{lang}->{PluginsName} => "text",
+            $self->{pluginsList} = new Gtk3::SimpleList($parent->{lang}->{PluginsName} => "text",
                                                         $parent->{lang}->{PluginsLang} => "text",
                                                         $parent->{lang}->{PluginsSearchFields} => "text",
                                                         $parent->{lang}->{PluginsAuthor} => "text",
@@ -276,25 +276,25 @@ sub loadAllPlugins
             });
 
             # Pixbufs for preferred and standard plugins
-            $self->{starPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star.png');
-            $self->{blankPixbuf} = Gtk2::Gdk::Pixbuf->new ('rgb', 1, 8, 1, 1);
+            $self->{starPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star.png');
+            $self->{blankPixbuf} = Gtk3::Gdk::Pixbuf->new ('rgb', 1, 8, 1, 1);
             $self->{blankPixbuf}->fill(0x00000000);
 
             $self->{currentPluginList} = undef;
 
             #$self->setModel;
     
-            my $scrollPanelList = new Gtk2::ScrolledWindow;
+            my $scrollPanelList = new Gtk3::ScrolledWindow;
             $scrollPanelList->set_border_width(5);
             $scrollPanelList->set_policy ('never', 'automatic');
             $scrollPanelList->set_shadow_type('etched-in');
             $scrollPanelList->add($self->{pluginsList});
 
-            $self->{useThisSite} = Gtk2::CheckButton->new($parent->{lang}->{PluginsUseSite});
+            $self->{useThisSite} = Gtk3::CheckButton->new($parent->{lang}->{PluginsUseSite});
             
-            my $pluginBox = new Gtk2::VBox(0,0);
+            my $pluginBox = new Gtk3::VBox(0,0);
             $pluginBox->pack_start($scrollPanelList, 1, 1, 0);
-            $pluginBox->pack_start(Gtk2::VBox->new, 0, 0, $GCUtils::halfMargin);
+            $pluginBox->pack_start(Gtk3::VBox->new, 0, 0, $GCUtils::halfMargin);
             $pluginBox->pack_start($self->{useThisSite}, 0, 0, 0);
             
             $pluginsFrame->addWidget($pluginBox);
@@ -452,15 +452,15 @@ sub loadAllPlugins
             $self->{factory} = $parent->{modelsFactory};
 
             my @columnsNames = ('Name', 'Lang', 'SearchFields', 'Author', 'Preferred');
-            $self->{pluginsModel} = new Gtk2::TreeStore(map {'Glib::String'} @columnsNames);
-            $self->{pluginsList} = Gtk2::TreeView->new_with_model($self->{pluginsModel});
+            $self->{pluginsModel} = new Gtk3::TreeStore(map {'Glib::String'} @columnsNames);
+            $self->{pluginsList} = Gtk3::TreeView->new_with_model($self->{pluginsModel});
 
             my @columns;
             my $i = 0;
             for my $col(@columnsNames)
             {
-                my $column = Gtk2::TreeViewColumn->new_with_attributes($parent->{lang}->{'Plugins'.$col},
-                                                                       Gtk2::CellRendererText->new,
+                my $column = Gtk3::TreeViewColumn->new_with_attributes($parent->{lang}->{'Plugins'.$col},
+                                                                       Gtk3::CellRendererText->new,
                                                                        'text' => $i);
                 $column->set_resizable(1);
                 $self->{pluginsList}->append_column($column);
@@ -470,15 +470,15 @@ sub loadAllPlugins
             $self->{pluginsList}->set_border_width(5);
             $self->{pluginsList}->set_rules_hint(1);
 
-            my $scrollPanelList = new Gtk2::ScrolledWindow;
+            my $scrollPanelList = new Gtk3::ScrolledWindow;
             $scrollPanelList->set_border_width(5);
             $scrollPanelList->set_policy ('never', 'automatic');
             $scrollPanelList->set_shadow_type('etched-in');
             $scrollPanelList->add($self->{pluginsList});
 
-            $self->{useThisSite} = Gtk2::CheckButton->new($parent->{lang}->{PluginsUseSite});
+            $self->{useThisSite} = Gtk3::CheckButton->new($parent->{lang}->{PluginsUseSite});
 
-            my $pluginBox = new Gtk2::VBox(0,0);
+            my $pluginBox = new Gtk3::VBox(0,0);
             $pluginBox->pack_start($scrollPanelList, 1, 1, 0);
 
             for my $modelInfo (@{$self->{factory}->getDefaultModels})
@@ -663,12 +663,12 @@ sub loadAllPlugins
                 $self->{initialized} = 1;
             }
 
-            my $langButton = new Gtk2::Button($parent->{lang}->{MultiSiteLang});
+            my $langButton = new Gtk3::Button($parent->{lang}->{MultiSiteLang});
             $langButton->set_border_width($GCUtils::margin);
             $langButton->signal_connect('clicked' => sub {
                 $self->preFill;
             });
-            my $clearButton = new Gtk2::Button($parent->{lang}->{MultiSiteClear});
+            my $clearButton = new Gtk3::Button($parent->{lang}->{MultiSiteClear});
             $clearButton->set_border_width($GCUtils::margin);
             $clearButton->signal_connect('clicked' => sub {
                 $self->clearList;
@@ -731,20 +731,20 @@ sub loadAllPlugins
             
             my $curNbSite=0;
             $self->{fields}->{$field}->{'SiteListMenus'}=[];
-            $self->{fields}->{$field}->{'SiteListAddLast'}=new Gtk2::Button("+");
+            $self->{fields}->{$field}->{'SiteListAddLast'}=new Gtk3::Button("+");
             $self->{fields}->{$field}->{'SiteListAddLast'}->signal_connect('clicked' => sub {
                     $self->addSiteListToField($field,-1);
             });
             $self->{fields}->{$field}->{'SiteListAddLast'}->set_no_show_all(1);
             
-            $self->{fields}->{$field}->{'SiteListAddFirst'}=new Gtk2::Button("+");
+            $self->{fields}->{$field}->{'SiteListAddFirst'}=new Gtk3::Button("+");
             $self->{fields}->{$field}->{'SiteListAddFirst'}->signal_connect('clicked' => sub {
                     $self->addSiteListToField($field,0);
             });
             $self->{table}->attach($self->{fields}->{$field}->{'SiteListAddFirst'}, $startColMenus, 1+$startColMenus, $row, $row + 1, 'fill', 'fill', 0, 0);
             
-            my $Align = new Gtk2::Alignment(0.0, 0.5, 0.0, 0.0);
-            my $Hbox = new Gtk2::HBox();
+            my $Align = new Gtk3::Alignment(0.0, 0.5, 0.0, 0.0);
+            my $Hbox = new Gtk3::HBox();
             $self->{fields}->{$field}->{'Hbox'}=$Hbox;
             $Hbox->pack_start($self->{fields}->{$field}->{'SiteListAddLast'},1,0,0);
             $Align->add($Hbox);
@@ -833,17 +833,17 @@ sub loadAllPlugins
             $self->set_modal(1);
             $self->set_position('center');
             $self->set_default_size(1,500);
-            my $layoutHbox = new Gtk2::HBox(0,0);
-            $self->{layoutVBox} = new Gtk2::VBox(0,0);
+            my $layoutHbox = new Gtk3::HBox(0,0);
+            $self->{layoutVBox} = new Gtk3::VBox(0,0);
             $self->vbox->pack_start($layoutHbox, 1,1,0);
             $layoutHbox->pack_start($self->{layoutVBox},0,0,$GCUtils::margin);
     
-            $self->{table} = new Gtk2::Table(1, 3, 0);
+            $self->{table} = new Gtk3::Table(1, 3, 0);
             $self->{table}->set_row_spacings($GCUtils::halfMargin);
             $self->{table}->set_col_spacings($GCUtils::margin);
             $self->{table}->set_border_width($GCUtils::margin);
     
-            $self->{scrollPanelList} = new Gtk2::ScrolledWindow;
+            $self->{scrollPanelList} = new Gtk3::ScrolledWindow;
             $self->{scrollPanelList}->set_policy ('never', 'automatic');
             $self->{scrollPanelList}->set_shadow_type('none');
             $self->{scrollPanelList}->add_with_viewport($self->{table});
@@ -937,9 +937,9 @@ sub loadAllPlugins
                 $self->{bottomline}->destroy;
                 undef $self->{bottomline};
             }
-            $self->{bottomline}=new Gtk2::HBox;
+            $self->{bottomline}=new Gtk3::HBox;
             
-            $self->{bottomline}->{selectAll}=new Gtk2::Button($parent->{lang}->{ImportSelectAll});
+            $self->{bottomline}->{selectAll}=new Gtk3::Button($parent->{lang}->{ImportSelectAll});
             $self->{bottomline}->{selectAll}->signal_connect('clicked' => sub {
                 while ( my ($field, $row) = each(%{$self->{fields}}) ) {
                      $row->{'Cb'}->setValue(1);
@@ -947,7 +947,7 @@ sub loadAllPlugins
             });
             $self->{bottomline}->pack_start($self->{bottomline}->{selectAll},0,0,0);
             
-            $self->{bottomline}->{selectNone}=new Gtk2::Button($parent->{lang}->{ImportSelectNone});
+            $self->{bottomline}->{selectNone}=new Gtk3::Button($parent->{lang}->{ImportSelectNone});
             $self->{bottomline}->{selectNone}->signal_connect('clicked' => sub {
                 while ( my ($field, $row) = each(%{$self->{fields}}) ) {
                      $row->{'Cb'}->setValue(0);
@@ -955,7 +955,7 @@ sub loadAllPlugins
             });
             $self->{bottomline}->pack_start($self->{bottomline}->{selectNone},0,0,0);
             
-            $self->{bottomline}->{clear}=new Gtk2::Button($parent->{lang}->{OptionsPluginsMultiPerFieldClearSelected});
+            $self->{bottomline}->{clear}=new Gtk3::Button($parent->{lang}->{OptionsPluginsMultiPerFieldClearSelected});
             $self->{bottomline}->{clear}->signal_connect('clicked' => sub {
                 while ( my ($field, $row) = each(%{$self->{fields}}) ) {
                      $self->removeAllSourceListFromField($field) if $row->{'Cb'}->getValue;
@@ -1275,7 +1275,7 @@ sub loadAllPlugins
         $self->{withExtra} = 0;
         $self->{withNext} = 0;
         $self->{multipleSelection} = 0;
-        $self->{nextButton} = Gtk2::Button->new_from_stock('gtk-go-forward');
+        $self->{nextButton} = Gtk3::Button->new_from_stock('gtk-go-forward');
         $parent->{tooltips}->set_tip($self->{nextButton},
                                      $parent->{lang}->{ResultsNextTip});
         $self->add_action_widget($self->{nextButton}, 'no');
@@ -1285,31 +1285,31 @@ sub loadAllPlugins
         $self->set_modal(1);
         $self->set_position('center');
 
-        $self->{scrollPanelList} = new Gtk2::ScrolledWindow;
+        $self->{scrollPanelList} = new Gtk3::ScrolledWindow;
         $self->{scrollPanelList}->set_policy ('never', 'automatic');
         $self->{scrollPanelList}->set_shadow_type('etched-in');
                                             
         $self->vbox->pack_start($self->{scrollPanelList}, 1, 1, 0);
-        $self->vbox->pack_start(Gtk2::HSeparator->new, 0, 0, 0);
-        my $fillBox = new Gtk2::HBox(0,0);
+        $self->vbox->pack_start(Gtk3::HSeparator->new, 0, 0, 0);
+        my $fillBox = new Gtk3::HBox(0,0);
         $self->{multipleSelectionLabel} = GCLabel->new('<i>'.$parent->{lang}->{ResultsInfo}.'</i>');
         $self->{multipleSelectionLabel}->set_line_wrap(1);
         $self->{multipleSelectionLabel}->set_justify('center');
         $self->{multipleSelectionLabel}->set_padding($GCUtils::margin, 0);
-        $fillBox->pack_start(Gtk2::HBox->new(0,0),1,1,0);
+        $fillBox->pack_start(Gtk3::HBox->new(0,0),1,1,0);
         $fillBox->pack_start($self->{multipleSelectionLabel}, 0, 0, $GCUtils::margin);
-        $fillBox->pack_start(Gtk2::HBox->new(0,0),1,1,0);
+        $fillBox->pack_start(Gtk3::HBox->new(0,0),1,1,0);
         $self->vbox->pack_start($fillBox, 0 , 0, $GCUtils::margin);
          
-        # To create a tooltip as it is not implemented directly in Gtk2
-        $self->{tooltipLabel} = Gtk2::Label->new;
+        # To create a tooltip as it is not implemented directly in Gtk3
+        $self->{tooltipLabel} = Gtk3::Label->new;
         $self->{tooltipLabel}->set_line_wrap(1);
         $self->{tooltipLabel}->set_padding($GCUtils::margin, $GCUtils::margin);
-        $self->{tooltip} = Gtk2::Window->new('popup');
+        $self->{tooltip} = Gtk3::Window->new('popup');
         $self->{tooltip}->set_decorated(0);
         $self->{tooltip}->set_sensitive(1);
-        $self->{tooltip}->modify_fg('normal', Gtk2::Gdk::Color->parse('#000000'));
-        $self->{tooltip}->modify_bg('normal', Gtk2::Gdk::Color->parse('#ffffbf'));
+        $self->{tooltip}->modify_fg('normal', Gtk3::Gdk::Color->parse('#000000'));
+        $self->{tooltip}->modify_bg('normal', Gtk3::Gdk::Color->parse('#ffffbf'));
         $self->{tooltip}->set_position('mouse');
         $self->{tooltip}->add($self->{tooltipLabel});
         $self->{tooltip}->signal_connect('button_press_event' => sub {
@@ -1369,7 +1369,7 @@ sub loadAllPlugins
 
         $self->{nbCols} = scalar @{$self->{fields}};
         
-        $self->{results} = Gtk2::SimpleList->new(@cols);
+        $self->{results} = Gtk3::SimpleList->new(@cols);
         
         $self->{results}->set_rules_hint(1);
         $self->{results}->set_headers_clickable(1);
@@ -1514,12 +1514,12 @@ sub loadAllPlugins
                     if (!$self->{tooltipDisplayed})
                     {
                         $self->{tooltip}->show_all;
-                        Gtk2->grab_add($self->{tooltip});
-                        Gtk2::Gdk->pointer_grab(
+                        Gtk3->grab_add($self->{tooltip});
+                        Gtk3::Gdk->pointer_grab(
                             $self->{tooltip}->window, 1,
                             [qw/button-press-mask button-release-mask pointer-motion-mask/],
                             undef, undef, 0);
-                        Gtk2::Gdk->keyboard_grab ($self->{tooltip}->window, 0, 0);
+                        Gtk3::Gdk->keyboard_grab ($self->{tooltip}->window, 0, 0);
                         $self->{tooltip}->grab_focus;
                         my ($thisx, $thisy) = $self->{tooltip}->window->get_origin;
                         # The window to be a bit away from the mouse pointer.
@@ -1537,7 +1537,7 @@ sub loadAllPlugins
         my $self = shift;
         if ($self->{tooltipDisplayed})
         {
-            Gtk2->grab_remove($self->{tooltip});
+            Gtk3->grab_remove($self->{tooltip});
             $self->{tooltip}->hide;
             $self->{tooltipDisplayed} = 0;
         }
@@ -1634,11 +1634,11 @@ sub loadAllPlugins
         if ($location =~ m|^https?://|)
         {
             my ($name,$path,$suffix) = File::Basename::fileparse($location, "\.gif", "\.jpg", "\.jpeg", "\.png");
-            $self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));
+            $self->window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
             GCUtils::updateUI;
             (my $tmpFile = tmpnam) .= $suffix;
             GCUtils::downloadFile($location, $tmpFile, $self->{parent});
-            $self->window->set_cursor(Gtk2::Gdk::Cursor->new('left_ptr'));
+            $self->window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
             $self->{parent}->launch($tmpFile, 'image', 0, $self);
             $self->{info}->{$field} = $tmpFile;
         }
@@ -1675,14 +1675,14 @@ sub loadAllPlugins
     {
         my ($self, $field, $row, $mandatory) = @_;
         my $fieldsInfo = $self->{parent}->{model}->{fieldsInfo};
-        $self->{$field.'Cb'} = new Gtk2::CheckButton($self->{parent}->{model}->getDisplayedText($fieldsInfo->{$field}->{label}));
+        $self->{$field.'Cb'} = new Gtk3::CheckButton($self->{parent}->{model}->getDisplayedText($fieldsInfo->{$field}->{label}));
         if ($mandatory)
         {
             $self->{$field.'Cb'}->set_sensitive(0);
             $self->{$field.'Cb'}->set_active(1);
             $self->{$field.'Cb'}->{mandatory} = 1;
         }
-        $self->{$field} = new Gtk2::Entry;
+        $self->{$field} = new Gtk3::Entry;
         $self->{$field}->set_editable(0);
         $self->{table}->attach($self->{$field.'Cb'}, 0, 1, $row, $row + 1, 'fill', ['fill', 'expand'], 0, 0);
         $self->{table}->attach($self->{$field}, 1, 2, $row, $row + 1, ['fill', 'expand'], 'fill', 0, 0);
@@ -1704,12 +1704,12 @@ sub loadAllPlugins
         $self->set_position('center');
         $self->set_default_size(1,500);
 
-        $self->{table} = new Gtk2::Table(1, 2, 0);
+        $self->{table} = new Gtk3::Table(1, 2, 0);
         $self->{table}->set_row_spacings($GCUtils::halfMargin);
         $self->{table}->set_col_spacings($GCUtils::margin);
         $self->{table}->set_border_width($GCUtils::margin);
 
-        $self->{scrollPanelList} = new Gtk2::ScrolledWindow;
+        $self->{scrollPanelList} = new Gtk3::ScrolledWindow;
         $self->{scrollPanelList}->set_policy ('never', 'automatic');
         $self->{scrollPanelList}->set_shadow_type('none');
         $self->{scrollPanelList}->add_with_viewport($self->{table});
@@ -1757,7 +1757,7 @@ sub loadAllPlugins
         foreach $field(@picFields)
         {
             $self->createItem($field, $row);
-            $self->{imagesButton}->{$field} = new Gtk2::Button($parent->{lang}->{ImportViewPicture});
+            $self->{imagesButton}->{$field} = new Gtk3::Button($parent->{lang}->{ImportViewPicture});
             $self->{imagesButton}->{$field}->signal_connect('clicked' => sub {
                 $self->showImage($field);
             });
@@ -1773,7 +1773,7 @@ sub loadAllPlugins
 
         $row++;
 
-        $self->{selectAll} = new Gtk2::Button($parent->{lang}->{ImportSelectAll});
+        $self->{selectAll} = new Gtk3::Button($parent->{lang}->{ImportSelectAll});
         $self->{selectAll}->signal_connect('clicked' => sub {
                 my @children = $self->{table}->get_children;
                 foreach (@children)
@@ -1783,7 +1783,7 @@ sub loadAllPlugins
         });
         $self->{table}->attach($self->{selectAll}, 0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
         $row++;
-        $self->{selectNone} = new Gtk2::Button($parent->{lang}->{ImportSelectNone});
+        $self->{selectNone} = new Gtk3::Button($parent->{lang}->{ImportSelectNone});
         $self->{selectNone}->signal_connect('clicked' => sub {
                 my @children = $self->{table}->get_children;
                 # Remove 2 items corresponding to website to keep it checked

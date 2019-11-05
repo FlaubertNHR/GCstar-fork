@@ -22,7 +22,7 @@ package GCStats;
 #
 ###################################################
 use utf8;
-use Gtk2;
+use Gtk3;
 
 use strict;
 
@@ -266,7 +266,7 @@ BEGIN {
 
 {
     package GCStatsDialog;
-    use base "Gtk2::Dialog";
+    use base "Gtk3::Dialog";
     
     use GCUtils;
     use GCDialogs;
@@ -330,7 +330,7 @@ BEGIN {
             $self->checkVisible;
         });
 
-        my $table = new Gtk2::Table(3, 11, 0);
+        my $table = new Gtk3::Table(3, 11, 0);
         $table->set_row_spacings($GCUtils::margin);
         $table->set_col_spacings($GCUtils::margin);
         $table->set_border_width($GCUtils::halfMargin);
@@ -353,7 +353,7 @@ BEGIN {
         $table->attach($groupDatesByLabel, 9, 10, 1, 2, 'fill', 'fill', 0, 0);
         $table->attach($self->{groupDatesByOption}, 10, 11, 1, 2, 'fill', 'fill', 0, 0);
  
-        $self->{image} = Gtk2::Image->new;
+        $self->{image} = Gtk3::Image->new;
 
         $self->vbox->pack_start($self->{image},1,1,0);
         $self->vbox->pack_start($table,0,0,0);
@@ -459,7 +459,7 @@ BEGIN {
                                                fontSize     => $fontSize,
                                                showAllDates => 0);
 
-        my $loader = Gtk2::Gdk::PixbufLoader->new;
+        my $loader = Gtk3::Gdk::PixbufLoader->new;
         $loader->write($png);
         $loader->close;
         $self->{pixbuf} = $loader->get_pixbuf;

@@ -65,9 +65,9 @@ use GCDialogs;
                                        $model->getDisplayedText('ResultsDialog'));
         $self->{parent} = $parent;
 
-        my $hbox = new Gtk2::HBox(0,0);
+        my $hbox = new Gtk3::HBox(0,0);
         
-        $self->{results} = new Gtk2::SimpleList(
+        $self->{results} = new Gtk3::SimpleList(
                 $model->getDisplayedText('Genre') => 'text',
                 $model->getDisplayedText('Title') => 'text',
                 $model->getDisplayedText('Artist') => 'text',
@@ -86,7 +86,7 @@ use GCDialogs;
             $self->response('ok');
         });
 
-        my $scrollPanelList = new Gtk2::ScrolledWindow;
+        my $scrollPanelList = new Gtk3::ScrolledWindow;
         $scrollPanelList->set_policy ('never', 'automatic');
         $scrollPanelList->set_shadow_type('etched-in');
         $scrollPanelList->set_border_width($GCUtils::margin);

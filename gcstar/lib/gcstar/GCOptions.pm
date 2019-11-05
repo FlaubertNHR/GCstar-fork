@@ -23,7 +23,7 @@ package GCOptions;
 ###################################################
 
 use strict;
-use Gtk2;
+use Gtk3;
 
 use GCGraphicComponents::GCWidgets;
 
@@ -313,14 +313,14 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         if ( -e localName($gcfilmsconf))
         {
-            my  $dialog = Gtk2::MessageDialog->new($parent,
+            my  $dialog = Gtk3::MessageDialog->new($parent,
                         [qw/modal destroy-with-parent/],
                         'question',
                         'ok-cancel',
                         $parent->{lang}->{GCfilmsImportQuestion});
             
-            my $withOptionsCb = new Gtk2::CheckButton($parent->{lang}->{GCfilmsImportOptions});
-            my $withDataCb = new Gtk2::CheckButton($parent->{lang}->{GCfilmsImportData});
+            my $withOptionsCb = new Gtk3::CheckButton($parent->{lang}->{GCfilmsImportOptions});
+            my $withDataCb = new Gtk3::CheckButton($parent->{lang}->{GCfilmsImportData});
             $dialog->vbox->pack_start($withOptionsCb, 0, 0, 0);
             $dialog->vbox->pack_start($withDataCb, 0, 0, 0);
             $dialog->vbox->show_all;
@@ -426,7 +426,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     package GCOptionsDialog;
 
     use Glib::Object::Subclass
-                Gtk2::Dialog::
+                Gtk3::Dialog::
     ;
     
     @GCOptionsDialog::ISA = ('GCModalDialog');
@@ -647,7 +647,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{parent}->checkImagesDirectory(1);
         $self->{options}->historysize($self->{historysize}->get_value);
         $self->{parent}->{menubar}->{menuHistoryItem}->remove_submenu();
-        $self->{parent}->{menubar}->{menuHistory} = Gtk2::Menu->new();
+        $self->{parent}->{menubar}->{menuHistory} = Gtk3::Menu->new();
         $self->{parent}->{menubar}->addHistoryMenu();
         
         #$self->{model}->{preferences}->details($self->{details});
@@ -765,7 +765,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             }
             else
             {
-                my  $dialog = Gtk2::MessageDialog->new_with_markup($self->{parent},
+                my  $dialog = Gtk3::MessageDialog->new_with_markup($self->{parent},
                         [qw/modal destroy-with-parent/],
                         'error',
                         'ok',
@@ -851,7 +851,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         ################
         # Main options
         ################
-        my $tableMain = new Gtk2::Table(3,2,0);
+        my $tableMain = new Gtk3::Table(3,2,0);
         $tableMain->set_row_spacings($GCUtils::halfMargin);
         $tableMain->set_col_spacings($GCUtils::margin);
         $tableMain->set_border_width($GCUtils::margin);
@@ -875,27 +875,27 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableMain->attach($labelStyle, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
         $tableMain->attach($self->{styleOption}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
 	
-        $self->{tearoffMenus} = new Gtk2::CheckButton($parent->{lang}->{OptionsTearoffMenus});
+        $self->{tearoffMenus} = new Gtk3::CheckButton($parent->{lang}->{OptionsTearoffMenus});
         $self->{tearoffMenus}->set_active($options->tearoffMenus);
         $self->{tearoffMenus}->set_active(1) if (! $options->exists('tearoffMenus'));
         $tableMain->attach($self->{tearoffMenus}, 0, 2, 3, 4, 'fill', 'fill', 0, 0);
 
-        my $labelWarning = new Gtk2::Label;
+        my $labelWarning = new Gtk3::Label;
         $labelWarning->set_markup('<b>'.$parent->{lang}->{OptionsWarning}.'</b>');
         $labelWarning->set_use_underline(1);
         $labelWarning->set_line_wrap(1);
         $labelWarning->set_justify('center');
         
-        my $vboxMain = new Gtk2::VBox(0,0);
+        my $vboxMain = new Gtk3::VBox(0,0);
         $vboxMain->set_border_width(20);
         $vboxMain->pack_start($tableMain,1,1,0);
-        #$vboxMain->pack_start(Gtk2::HSeparator->new,1,1,10);
+        #$vboxMain->pack_start(Gtk3::HSeparator->new,1,1,10);
         $vboxMain->pack_start($labelWarning,1,1,0);
 
         ##################
         # Display options
         ##################
-        my $tableDisplay = new Gtk2::Table(10, 6, 0);
+        my $tableDisplay = new Gtk3::Table(10, 6, 0);
         $tableDisplay->set_row_spacings($GCUtils::halfMargin);
         $tableDisplay->set_col_spacings($GCUtils::margin);
         $tableDisplay->set_border_width($GCUtils::margin);
@@ -915,8 +915,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableDisplay->attach($labelView, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{viewOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0);
 
-        $self->{hboxImages} = new Gtk2::HBox(0,0);
-        $self->{imagesButton} = new Gtk2::Button($parent->{lang}->{ImagesOptionsButton});
+        $self->{hboxImages} = new Gtk3::HBox(0,0);
+        $self->{imagesButton} = new Gtk3::Button($parent->{lang}->{ImagesOptionsButton});
         $self->{imagesButton}->signal_connect('clicked', sub {
             $self->{imagesOptionsDialog} = new GCImagesOptionsDialog($self)
                 if ! $self->{imagesOptionsDialog};
@@ -924,8 +924,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         });
         $self->{hboxImages}->pack_start($self->{imagesButton}, 0, 0, 0);
 
-        $self->{hboxDetails} = new Gtk2::HBox(0,0);
-        $self->{buttonDetails} = new Gtk2::Button($parent->{lang}->{ImagesOptionsButton});
+        $self->{hboxDetails} = new Gtk3::HBox(0,0);
+        $self->{buttonDetails} = new Gtk3::Button($parent->{lang}->{ImagesOptionsButton});
         $self->{buttonDetails}->signal_connect('clicked' => sub {
             $self->changeDetails;
         });
@@ -1002,7 +1002,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableDisplay->attach($self->{labelExpandersMode}, 2, 3, 4, 5, 'fill', 'fill', 0, 0);
         $tableDisplay->attach($self->{expandersMode}, 3, 4, 4, 5, 'fill', 'fill', 0, 0);
 
-        $self->{useStars} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseStars});
+        $self->{useStars} = new Gtk3::CheckButton($parent->{lang}->{OptionsUseStars});
         $tableDisplay->attach($self->{useStars}, 4, 6, 4, 5, ['expand', 'fill'], 'fill', 0, 0);
 
         if ($GCUtils::hasTimeConversion)
@@ -1019,25 +1019,25 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         my $labelDisplayArticlesGroup = new GCHeaderLabel($parent->{lang}->{OptionsDisplayArticlesGroup});
         $tableDisplay->attach($labelDisplayArticlesGroup, 0, 6, 7, 8, 'fill', 'fill', 0, 0);
 
-        $self->{transform} = new Gtk2::CheckButton($parent->{lang}->{OptionsTransform});
+        $self->{transform} = new Gtk3::CheckButton($parent->{lang}->{OptionsTransform});
         $tableDisplay->attach($self->{transform}, 2, 6, 8, 9, 'fill', 'fill', 0, 0);
         my $labelArticles = new GCLabel($parent->{lang}->{OptionsArticles});
         $tableDisplay->attach($labelArticles, 2, 4, 9, 10, 'fill', 'fill', 0, 0); 
-		$self->{articles} = new Gtk2::Entry;
+		$self->{articles} = new Gtk3::Entry;
 		$self->{articles}->set_width_chars(10);
         $tableDisplay->attach($self->{articles}, 4, 6, 9, 10, ['expand', 'fill'], 'fill', 0, 0);
         $options->articles('le,la,les,l,un,une,des,a,the') if (! $options->exists('articles'));
 
-        my $vboxDisplay = new Gtk2::VBox(0,0);
+        my $vboxDisplay = new Gtk3::VBox(0,0);
         $vboxDisplay->set_border_width(0);
         $vboxDisplay->pack_start($tableDisplay, 0, 0, 0);
 
         #################
         # Paths options
         #################
-        my $vboxPath = new Gtk2::VBox(0,0);
+        my $vboxPath = new Gtk3::VBox(0,0);
 
-        my $tablePath = new Gtk2::Table(14, 4, 0);
+        my $tablePath = new Gtk3::Table(14, 4, 0);
         my $pathRow = -1;
         $tablePath->set_row_spacings($GCUtils::halfMargin);
         $tablePath->set_col_spacings($GCUtils::margin);
@@ -1047,18 +1047,18 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $pathRow++;
         $tablePath->attach($labelProgramsGroup, 0, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
         
-        $self->{systemPrograms} = new Gtk2::RadioButton(undef, $parent->{lang}->{OptionsProgramsSystem});
+        $self->{systemPrograms} = new Gtk3::RadioButton(undef, $parent->{lang}->{OptionsProgramsSystem});
         $pathRow++;
         $tablePath->attach($self->{systemPrograms}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
         $self->{programTypeGroup} = $self->{systemPrograms}->get_group;
-        $self->{userPrograms} = new Gtk2::RadioButton($self->{programTypeGroup}, $parent->{lang}->{OptionsProgramsUser});
+        $self->{userPrograms} = new Gtk3::RadioButton($self->{programTypeGroup}, $parent->{lang}->{OptionsProgramsUser});
         $self->{defineProgramsButton} = new GCButton($parent->{lang}->{OptionsProgramsSet});
         $self->{defineProgramsButton}->signal_connect('clicked' => sub {
             $self->{programsDialog} = new GCProgramsOptionsDialog($self)
                 if ! $self->{programsDialog};
             $self->{programsDialog}->show;
         });
-        my $hboxDefinePrograms = new Gtk2::HBox(0,0);
+        my $hboxDefinePrograms = new Gtk3::HBox(0,0);
         $hboxDefinePrograms->pack_start($self->{userPrograms}, 0, 0, 0);
         $hboxDefinePrograms->pack_start($self->{defineProgramsButton}, 0, 0, 2*$GCUtils::margin);
         $pathRow++;
@@ -1099,15 +1099,15 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{picturesNameFormat} = new GCLabel($parent->{lang}->{OptionsPicturesFormat});
         $pathRow += 2;
         $tablePath->attach($self->{picturesNameFormat}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
-        $self->{picturesNameAuto} = new Gtk2::RadioButton(undef, $parent->{lang}->{OptionsPicturesFormatInternal});
+        $self->{picturesNameAuto} = new Gtk3::RadioButton(undef, $parent->{lang}->{OptionsPicturesFormatInternal});
         $pathRow++;
         $tablePath->attach($self->{picturesNameAuto}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
         $self->{picturesNameGroup} = $self->{picturesNameAuto}->get_group;
-        $self->{picturesNameTitle} = new Gtk2::RadioButton($self->{picturesNameGroup}, $parent->{lang}->{OptionsPicturesFormatTitle});
+        $self->{picturesNameTitle} = new Gtk3::RadioButton($self->{picturesNameGroup}, $parent->{lang}->{OptionsPicturesFormatTitle});
         $pathRow++;
         $tablePath->attach($self->{picturesNameTitle}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 2*$GCUtils::margin, 0);
 
-        $self->{useRelativePaths} = new Gtk2::CheckButton($parent->{lang}->{OptionsUseRelativePaths});
+        $self->{useRelativePaths} = new Gtk3::CheckButton($parent->{lang}->{OptionsUseRelativePaths});
         $self->{useRelativePaths}->set_active($options->useRelativePaths);
         $self->{useRelativePaths}->set_active(0) if (! $options->exists('useRelativePaths'));
         $pathRow++;
@@ -1118,7 +1118,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         ###################
         # Internet options
         ###################
-        my $tableInternet = new Gtk2::Table(12, 5, 0);
+        my $tableInternet = new Gtk3::Table(12, 5, 0);
         $tableInternet->set_row_spacings($GCUtils::halfMargin);
         $tableInternet->set_col_spacings($GCUtils::margin);
         $tableInternet->set_border_width($GCUtils::margin);
@@ -1128,7 +1128,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 	    
         $self->{pluginLabel} = new GCLabel($parent->{lang}->{OptionsPlugins});
         $self->{pluginOption} = new GCMenuList;
-        $self->{pluginList} = new Gtk2::Button($parent->{lang}->{OptionsPluginsList});
+        $self->{pluginList} = new Gtk3::Button($parent->{lang}->{OptionsPluginsList});
         $self->{pluginList}->signal_connect('clicked' => sub {
             $parent->getDialog('MultiSite')->show if (($self->{pluginOption}->getValue eq 'multi') 
              || ($self->{pluginOption}->getValue eq 'multiask'));
@@ -1146,22 +1146,22 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
                 $self->{pluginList}->hide;
             }
         });		
-        $self->{askImport} = new Gtk2::CheckButton($parent->{lang}->{OptionsAskImport});
+        $self->{askImport} = new Gtk3::CheckButton($parent->{lang}->{OptionsAskImport});
         $tableInternet->attach($self->{pluginLabel}, 2, 3, 1, 2, 'fill', 'fill', 0, 0); 
         $tableInternet->attach($self->{pluginOption}, 3, 4, 1, 2, 'fill', 'fill', 0, 0); 
         $tableInternet->attach($self->{pluginList}, 4, 5, 1, 2, 'fill', 'fill', 20, 0);
         $tableInternet->attach($self->{askImport}, 2, 5, 2, 3, 'fill', 'fill', 0, 0); 
-        $self->{bigPics} = new Gtk2::CheckButton($parent->{lang}->{OptionsBigPics});
+        $self->{bigPics} = new Gtk3::CheckButton($parent->{lang}->{OptionsBigPics});
         $tableInternet->attach($self->{bigPics}, 2, 5, 3, 4, 'fill', 'fill', 0, 0);
-        $self->{searchStop} = new Gtk2::CheckButton($parent->{lang}->{OptionsSearchStop});
+        $self->{searchStop} = new Gtk3::CheckButton($parent->{lang}->{OptionsSearchStop});
         $tableInternet->attach($self->{searchStop}, 2, 5, 4, 5, 'fill', 'fill', 0, 0) if ($^O !~ /win32/i);
 
         my $settingsGroupLabel = new GCHeaderLabel($parent->{lang}->{OptionsInternetSettingsGroup});
         $tableInternet->attach($settingsGroupLabel, 0, 5, 6, 7, 'fill', 'fill', 0, 0); 
 	
-        $self->{proxycb} = new Gtk2::CheckButton($parent->{lang}->{OptionsProxy});
+        $self->{proxycb} = new Gtk3::CheckButton($parent->{lang}->{OptionsProxy});
         $self->{proxycb}->set_active($options->proxy);
-        $self->{proxyurl} = new Gtk2::Entry;
+        $self->{proxyurl} = new Gtk3::Entry;
         $self->{proxyurl}->set_text($options->proxy);
         $self->{proxycb}->signal_connect('clicked' => sub {
             if ($self->{proxycb}->get_active)
@@ -1179,7 +1179,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableInternet->attach($self->{proxycb}, 2, 3, 7, 8, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{proxyurl}, 3, 4, 7, 8, 'fill', 'shrink', 0, 0);
         
-        $self->{cookieJarcb} = new Gtk2::CheckButton($parent->{lang}->{OptionsCookieJar});
+        $self->{cookieJarcb} = new Gtk3::CheckButton($parent->{lang}->{OptionsCookieJar});
         $self->{cookieJarcb}->set_active($options->cookieJar);
         $self->{cookieJarcb}->signal_connect('clicked' => sub {
             if ($self->{cookieJarcb}->get_active)
@@ -1199,7 +1199,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableInternet->attach($self->{cookieJarPath}, 3, 4, 8, 9, 'fill', 'fill', 0, 0);
 
         my $labelFrom = new GCLabel($self->{parent}->{lang}->{OptionsFrom});
-        $self->{from} = new Gtk2::Entry;
+        $self->{from} = new Gtk3::Entry;
         $tableInternet->attach($labelFrom, 2, 3, 9, 10, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{from}, 3, 4, 9, 10, 'fill', 'fill', 0, 0);
 
@@ -1209,9 +1209,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableInternet->attach($self->{mailerLabel}, 2, 3, 10, 11, 'fill', 'fill', 0, 0);
         $tableInternet->attach($self->{mailerOption}, 3, 4, 10, 11, 'fill', 'fill', 0, 0);
         
-        $self->{hboxSMTP} = new Gtk2::HBox(0,0);
+        $self->{hboxSMTP} = new Gtk3::HBox(0,0);
         my $SMTPLabel = new GCLabel($parent->{lang}->{OptionsSMTP});
-        $self->{smtp} = new Gtk2::Entry;
+        $self->{smtp} = new Gtk3::Entry;
         $self->{smtp}->set_text($options->smtp);
         $self->{smtp}->set_width_chars(20);
         $self->{hboxSMTP}->pack_start($SMTPLabel,0,0,0);
@@ -1230,7 +1230,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         });
         
         my $mailersButton = new GCButton($parent->{lang}->{OptionsConfigureMailers});
-        $self->{hboxMua} = new Gtk2::HBox(0,0);
+        $self->{hboxMua} = new Gtk3::HBox(0,0);
         $self->{hboxMua}->pack_start($mailersButton,0,0,0);
         $tableInternet->attach($self->{hboxMua}, 2, 4, 11, 12, 'fill', 'fill', 0, 0);
         $mailersButton->signal_connect('clicked' => sub {
@@ -1238,39 +1238,39 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             $self->initMailerOption if $dialog->show;
         });
 
-        my $vboxInternet = new Gtk2::VBox(0,0);
+        my $vboxInternet = new Gtk3::VBox(0,0);
         $vboxInternet->set_border_width(0);
         $vboxInternet->pack_start($tableInternet,0,0,0);
 
         ###################
         # Features options
         ###################
-        my $vboxConvenience = new Gtk2::VBox(0,0);
-        my $tableFeature = new Gtk2::Table(11, 5, 0);
+        my $vboxConvenience = new Gtk3::VBox(0,0);
+        my $tableFeature = new Gtk3::Table(11, 5, 0);
         $tableFeature->set_row_spacings($GCUtils::halfMargin);
         $tableFeature->set_col_spacings($GCUtils::margin);
         $tableFeature->set_border_width($GCUtils::margin);
 
-        $self->{confirm} = new Gtk2::CheckButton($parent->{lang}->{OptionsRemoveConfirm});
+        $self->{confirm} = new Gtk3::CheckButton($parent->{lang}->{OptionsRemoveConfirm});
         $self->{confirm}->set_active($options->confirm);
-        $self->{autosave} = new Gtk2::CheckButton($parent->{lang}->{OptionsAutoSave});
+        $self->{autosave} = new Gtk3::CheckButton($parent->{lang}->{OptionsAutoSave});
         $self->{autosave}->set_active($options->autosave);
-        $self->{backup} = new Gtk2::CheckButton($parent->{lang}->{OptionsBackup});
+        $self->{backup} = new Gtk3::CheckButton($parent->{lang}->{OptionsBackup});
         $self->{backup}->set_active($options->backup);
-        $self->{autoload} = new Gtk2::CheckButton($parent->{lang}->{OptionsAutoLoad});
+        $self->{autoload} = new Gtk3::CheckButton($parent->{lang}->{OptionsAutoLoad});
         $self->{autoload}->set_active(! $options->noautoload);
-        $self->{splash} = new Gtk2::CheckButton($parent->{lang}->{OptionsSplash});
+        $self->{splash} = new Gtk3::CheckButton($parent->{lang}->{OptionsSplash});
         $self->{splash}->set_active($options->splash);
         $self->{splash}->set_active(1) if (! $options->exists('splash'));
         $self->{spellCheck} = 0;
         my $restoreAccelOffset = 0;
         if ($GCWidgets::hasSpellChecker)
         {
-            $self->{spellCheck} = new Gtk2::CheckButton($parent->{lang}->{OptionsSpellCheck});
+            $self->{spellCheck} = new Gtk3::CheckButton($parent->{lang}->{OptionsSpellCheck});
             $self->{spellCheck}->set_active($options->spellCheck);
             $restoreAccelOffset = 1;
         }
-        $self->{OptionsRestoreAccelerators} = new Gtk2::Button($parent->{lang}->{OptionsRestoreAccelerators});
+        $self->{OptionsRestoreAccelerators} = new Gtk3::Button($parent->{lang}->{OptionsRestoreAccelerators});
         $self->{OptionsRestoreAccelerators}->signal_connect('clicked' => sub {
             $self->{parent}->{menubar}->restoreDefaultAccels;
         });
@@ -1295,9 +1295,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tableFeature->attach($self->{fileHistoryLabel}, 0, 4, 9, 10, 'fill', 'fill', 0, 0);        
 
         $self->{labelHistorysize} = new GCLabel($parent->{lang}->{OptionsHistory});
-        my $adjHistory = Gtk2::Adjustment->new(0, 1, 20, 1, 1, 0) ;
-        $self->{historysize} = Gtk2::SpinButton->new($adjHistory, 0, 0);
-        $self->{buttonClearHistory} = new Gtk2::Button($parent->{lang}->{OptionsClearHistory});
+        my $adjHistory = Gtk3::Adjustment->new(0, 1, 20, 1, 1, 0) ;
+        $self->{historysize} = Gtk3::SpinButton->new($adjHistory, 0, 0);
+        $self->{buttonClearHistory} = new Gtk3::Button($parent->{lang}->{OptionsClearHistory});
         $self->{buttonClearHistory}->signal_connect('clicked' => sub {
             $self->{options}->history('');
         });
@@ -1311,7 +1311,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         # Tab Gesture Stuff
         ###################
 
-        my $tabs = Gtk2::Notebook->new();
+        my $tabs = Gtk3::Notebook->new();
         $tabs->set_name('GCOptionsTabs');
         $tabs->set_tab_pos('left');
         $tabs->set_show_border(0);
@@ -1329,11 +1329,11 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $conveniencesButton = GCImageBox->new_from_stock('gtk-properties',
                                                           $parent->{lang}->{OptionsConveniences});
         
-        $tabs->append_page_menu($vboxMain, $mainButton, Gtk2::Label->new($parent->{lang}->{OptionsMain}));
-        $tabs->append_page_menu($vboxDisplay, $displayButton, Gtk2::Label->new($parent->{lang}->{OptionsDisplay}));
-        $tabs->append_page_menu($vboxPath, $pathButton, Gtk2::Label->new($parent->{lang}->{OptionsPaths}));
-        $tabs->append_page_menu($vboxInternet, $internetButton, Gtk2::Label->new($parent->{lang}->{OptionsInternet}));
-        $tabs->append_page_menu($vboxConvenience, $conveniencesButton, Gtk2::Label->new($parent->{lang}->{OptionsConveniences}));
+        $tabs->append_page_menu($vboxMain, $mainButton, Gtk3::Label->new($parent->{lang}->{OptionsMain}));
+        $tabs->append_page_menu($vboxDisplay, $displayButton, Gtk3::Label->new($parent->{lang}->{OptionsDisplay}));
+        $tabs->append_page_menu($vboxPath, $pathButton, Gtk3::Label->new($parent->{lang}->{OptionsPaths}));
+        $tabs->append_page_menu($vboxInternet, $internetButton, Gtk3::Label->new($parent->{lang}->{OptionsInternet}));
+        $tabs->append_page_menu($vboxConvenience, $conveniencesButton, Gtk3::Label->new($parent->{lang}->{OptionsConveniences}));
 
         $tabs->set_tab_label_packing ($vboxMain, 1, 0, 'start');
         $tabs->set_tab_label_packing ($vboxDisplay, 1, 0, 'start');
@@ -1343,7 +1343,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $self->vbox->pack_start($tabs, 1, 1, 0);
         $self->{optionstabs}=$tabs;
-        $self->{expert} = new Gtk2::CheckButton($parent->{lang}->{OptionsExpertMode});
+        $self->{expert} = new Gtk3::CheckButton($parent->{lang}->{OptionsExpertMode});
         $self->{expert}->signal_connect('toggled' => sub {
             $self->show_all;
         });
@@ -1491,7 +1491,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $self->{programs} = ['browser', 'player', 'audio', 'imageEditor'];
 
-        my $tablePath = new Gtk2::Table(scalar @{$self->{programs}} + 1, 4);
+        my $tablePath = new Gtk3::Table(scalar @{$self->{programs}} + 1, 4);
         $tablePath->set_row_spacings($GCUtils::halfMargin);
         $tablePath->set_col_spacings($GCUtils::margin);
         $tablePath->set_border_width($GCUtils::margin);
@@ -1522,7 +1522,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 {
     # Class used to let user select information to be displayed
     package GCDisplayOptionsDialog;
-    use base "Gtk2::Dialog";
+    use base "Gtk3::Dialog";
     
     sub show
     {
@@ -1639,7 +1639,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $box->set_border_width(2);
         foreach (@$values)
         {
-            $self->{$_->{id}} = new Gtk2::CheckButton($_->{label});
+            $self->{$_->{id}} = new Gtk3::CheckButton($_->{label});
             $box->pack_start($self->{$_->{id}}, 0,0,5);
         }
     }
@@ -1648,17 +1648,17 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
     {
         my $self = shift;
         
-        $self->{tabs} = Gtk2::Notebook->new();
+        $self->{tabs} = Gtk3::Notebook->new();
         $self->{tabs}->set_border_width(12);
         foreach (@{$self->{fieldsInfo}})
         {
-            my $frame = new Gtk2::Frame();
+            my $frame = new Gtk3::Frame();
             $frame->set_shadow_type('none');
             $frame->set_border_width($GCUtils::margin);
             $frame->set_label_align(1.0, 0.0);
-            my $vbox = new Gtk2::VBox(0,0);
+            my $vbox = new Gtk3::VBox(0,0);
             $self->initBox($vbox, $_->{items});
-            my $scroll = new Gtk2::ScrolledWindow;
+            my $scroll = new Gtk3::ScrolledWindow;
             $scroll->set_policy ('automatic', 'automatic');
             $frame->add($scroll);
             $scroll->add_with_viewport($vbox);
@@ -1667,8 +1667,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             $self->{tabs}->append_page($frame, $_->{title});
         }
 		
-		$self->{hboxActions} = new Gtk2::HBox(0,0);
-		my $allButton = new Gtk2::Button($self->{lang}->{DisplayOptionsAll});
+		$self->{hboxActions} = new Gtk3::HBox(0,0);
+		my $allButton = new Gtk3::Button($self->{lang}->{DisplayOptionsAll});
 		$allButton->signal_connect( clicked => sub {
 		  $self->selectAll;
 		});

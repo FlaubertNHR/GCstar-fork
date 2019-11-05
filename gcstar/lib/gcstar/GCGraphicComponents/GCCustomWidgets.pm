@@ -27,13 +27,13 @@ use strict;
 
 {
     package GCRatingWidget;
-    use Gtk2;
+    use Gtk3;
     use POSIX;
-    use Gtk2::Gdk::Keysyms;
+    use Gtk3::Gdk::Keysyms;
 
 
     use Glib::Object::Subclass
-        Gtk2::DrawingArea::,
+        Gtk3::DrawingArea::,
         signals => {
             changed => {
                         method      => 'do_rating_changed',
@@ -90,10 +90,10 @@ use strict;
         $self->{direction} = 'LTR';
 
         # Load into some pixbufs the graphics for the stars
-        $self->{pixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star.png');
-        $self->{pixbufDark} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/stardark.png');
-        $self->{pixbufHover} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star_hover.png');
-        $self->{pixbufDarkHover} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/stardark_hover.png');
+        $self->{pixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star.png');
+        $self->{pixbufDark} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/stardark.png');
+        $self->{pixbufHover} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/star_hover.png');
+        $self->{pixbufDarkHover} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/icons/stardark_hover.png');
 
         # Grab width and height of pixbuf
         $self->{pixbufWidth} = $self->{pixbuf}->get_width;
@@ -102,7 +102,7 @@ use strict;
         # Allow focus
         $self->can_focus(1);
 
-        $self->{tooltips} = Gtk2::Tooltips->new();
+        $self->{tooltips} = Gtk3::Tooltips->new();
 
         $self->add_events(['exposure-mask',
                            'visibility-notify-mask',
@@ -203,7 +203,7 @@ use strict;
 
             # Fill the drawable with our generated pixbuf of the stars
             $self->realize;
-            my $windowgc = Gtk2::Gdk::GC->new($self->window); 
+            my $windowgc = Gtk3::Gdk::GC->new($self->window); 
             $targetPixbuf->render_to_drawable($self->window,
                                               $windowgc,
                                               0, 0, 0, 0,
@@ -242,7 +242,7 @@ use strict;
         my ($self, $event) = @_; 
 
         # Make a small (1x1) pixbuf of the empty control
-        $self->{blankPixbuf} = Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
+        $self->{blankPixbuf} = Gtk3::Gdk::Pixbuf->new('rgb', 1, 8,
                                                       1,
                                                       1);
 
@@ -366,8 +366,8 @@ use strict;
         # Called when key pressed
         my ($self, $event) = @_;
 
-        if ( ($event->keyval eq $Gtk2::Gdk::Keysyms{Right}) && ($self->{direction} eq 'LTR') ||
-             ($event->keyval eq $Gtk2::Gdk::Keysyms{Left}) && ($self->{direction} ne 'LTR') )
+        if ( ($event->keyval eq $Gtk3::Gdk::Keysyms{Right}) && ($self->{direction} eq 'LTR') ||
+             ($event->keyval eq $Gtk3::Gdk::Keysyms{Left}) && ($self->{direction} ne 'LTR') )
         {
             # Increase rating
             $self->{rating}++ if $self->{rating} < $self->{maxStars}; 
@@ -377,8 +377,8 @@ use strict;
             # Cancel key propagation
             return 1;
         }
-        elsif ( ($event->keyval eq $Gtk2::Gdk::Keysyms{Left}) && ($self->{direction} eq 'LTR') ||
-                ($event->keyval eq $Gtk2::Gdk::Keysyms{Right}) && ($self->{direction} ne 'LTR') )
+        elsif ( ($event->keyval eq $Gtk3::Gdk::Keysyms{Left}) && ($self->{direction} eq 'LTR') ||
+                ($event->keyval eq $Gtk3::Gdk::Keysyms{Right}) && ($self->{direction} ne 'LTR') )
         {
             # Decrease rating
             $self->{rating}-- if $self->{rating} > 0; 

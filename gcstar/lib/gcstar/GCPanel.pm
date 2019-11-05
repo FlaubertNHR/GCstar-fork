@@ -22,7 +22,7 @@ package GCPanel;
 #
 ###################################################
 use utf8;
-use Gtk2;
+use Gtk3;
 use GCBorrowings;
 use GCGraphicComponents::GCWidgets;
 
@@ -30,7 +30,7 @@ use strict;
 
 {
     package GCItemPanel;
-    @GCItemPanel::ISA = ('Gtk2::Frame');
+    @GCItemPanel::ISA = ('Gtk3::Frame');
     
     sub new
     {
@@ -61,11 +61,11 @@ use strict;
         #$self->{defaultImage} = $parent->getDefaultImage;
         $self->{tooltips} = $parent->{tooltips};
         
-        $self->{infoBox} = new Gtk2::VBox(1,0);
-        $self->{viewAllBox} = new Gtk2::EventBox;
-        $self->{viewAllVBox} = new Gtk2::VBox(0,0);
-        $self->{viewAll} = new Gtk2::HBox(0,0);
-        $self->{viewAllButton} = new Gtk2::Button->new_from_stock('gtk-refresh');
+        $self->{infoBox} = new Gtk3::VBox(1,0);
+        $self->{viewAllBox} = new Gtk3::EventBox;
+        $self->{viewAllVBox} = new Gtk3::VBox(0,0);
+        $self->{viewAll} = new Gtk3::HBox(0,0);
+        $self->{viewAllButton} = new Gtk3::Button->new_from_stock('gtk-refresh');
         $self->{viewAll}->pack_start($self->{viewAllButton},1,0,50);
         $self->{viewAllVBox}->pack_start($self->{viewAll},0,0,0);
         $self->{viewAllBox}->add($self->{viewAllVBox});
@@ -189,7 +189,7 @@ use strict;
                 if ($show->{$_})
                 {
                     # Useful for GCLinkedComponent
-                    $widget->show if !$widget->isa('Gtk2::Widget');
+                    $widget->show if !$widget->isa('Gtk3::Widget');
                     #$parentsToHide{$widget->{realParent}} = 0;
                     my $parent = $widget->{realParent};
                     while ($parent)
@@ -255,7 +255,7 @@ use strict;
         my $parent = $self->parent;
         while ($parent)
         {
-           last if ($parent->isa('Gtk2::Window'));
+           last if ($parent->isa('Gtk3::Window'));
            $parent = $parent->parent;
         }
         $parent->present if $parent;
@@ -316,7 +316,7 @@ use strict;
 
         my $label = $self->{model}->getDisplayedText($info->{label});
         $label .= $self->{parent}->{lang}->{Separator} if $withSeparator;
-        my $widget = new Gtk2::Label($label);
+        my $widget = new Gtk3::Label($label);
         $widget->set_alignment(0, 0.5);
         return $widget;
     }
@@ -428,12 +428,12 @@ use strict;
     {
         my ($self, $container, $widget, $info) = @_;
         $info->{expand} = 'default' if !exists $info->{expand};
-        if ($container->isa('Gtk2::Notebook'))
+        if ($container->isa('Gtk3::Notebook'))
         {
             $container->append_page($widget,
                                     $self->{model}->getDisplayedText($info->{title}));
         }
-        elsif ($container->isa('Gtk2::Table'))
+        elsif ($container->isa('Gtk3::Table'))
         {
             my $left = $info->{col};
             my $right = $left + ($info->{colspan} ? $info->{colspan} : 1);
@@ -445,7 +445,7 @@ use strict;
             if ($info->{expand} eq 'shrink')
             {
                 $fill = ['expand', 'fill'];
-                my $hbox = new Gtk2::HBox(0,0);
+                my $hbox = new Gtk3::HBox(0,0);
                 $hbox->pack_start($widget,0,0,0);
                 $widget = $hbox;
             }
@@ -467,7 +467,7 @@ use strict;
         else
         {
             my $expand = ($info->{expand} eq 'true') ? 1 : 0;
-            if ($container->isa('Gtk2::VBox'))
+            if ($container->isa('Gtk3::VBox'))
             {
                 my $margin = $self->{halfMargin};
                 $margin = 0 if (exists $info->{nomargin}) && ($info->{nomargin} eq 'true');
@@ -486,7 +486,7 @@ use strict;
                 $margin = 0 if (exists $info->{nomargin}) && ($info->{nomargin} eq 'true');
                 if (($container->get_children) && (!$container->get_homogeneous) && ($margin > 0))
                 {
-                    my $marginBox = new Gtk2::HBox(0,0);
+                    my $marginBox = new Gtk3::HBox(0,0);
                     $container->pack_start($marginBox, 0, 0, $margin);
                 }
                 $container->pack_start($widget, $expand, $expand, 0)
@@ -587,17 +587,17 @@ use strict;
                 # If the launcher is for a video or music file, label the button 'play'
                 if (($format eq 'video') || ($format eq 'audio') || ($format eq 'ebook'))
                 {
-                    $widget = Gtk2::Button->new_from_stock('gtk-media-play');
+                    $widget = Gtk3::Button->new_from_stock('gtk-media-play');
                 }
                 elsif ($format eq 'program')
                 {
                     # For program launchers, label the button 'launch'
-                    $widget = Gtk2::Button->new($self->{parent}->{lang}->{PanelLaunch});
+                    $widget = Gtk3::Button->new($self->{parent}->{lang}->{PanelLaunch});
                 }
                 else
                 {
                     # Label the button 'open'
-                    $widget = Gtk2::Button->new_from_stock('gtk-open');
+                    $widget = Gtk3::Button->new_from_stock('gtk-open');
                 }
                 
                 $widget->signal_connect('clicked' => sub {
@@ -607,7 +607,7 @@ use strict;
             }
             elsif ($_->{type} eq 'extractor')
             {
-                $widget = Gtk2::Button->new($self->{parent}->{lang}->{ExtractButton});
+                $widget = Gtk3::Button->new($self->{parent}->{lang}->{ExtractButton});
                 my $valueWidget = $self->{$_->{for}};
                 $widget->signal_connect('clicked' => sub {
                     $self->{parent}->extractInfo($valueWidget->getValue, $self);
@@ -618,7 +618,7 @@ use strict;
             {
                 my $homogeneous = (exists $_->{homogeneous} && ($_->{homogeneous} eq 'true'))
                                 ? 1 : 0;
-                $widget = new Gtk2::HBox($homogeneous, $self->{margin});
+                $widget = new Gtk3::HBox($homogeneous, $self->{margin});
                 #$widget->set_border_width($self->{halfMargin});
                 $widget->set_size_request(-1, $_->{height}) if $_->{height};
                 $box = $widget;
@@ -626,12 +626,12 @@ use strict;
             }
             elsif ($_->{type} eq 'box')
             {
-                $widget = new Gtk2::VBox(0,0);
+                $widget = new Gtk3::VBox(0,0);
                 #$widget->set_border_width($self->{halfMargin});
                 $box = $widget;
                 if ($_->{width})
                 {
-#                    $widget = new Gtk2::EventBox;
+#                    $widget = new Gtk3::EventBox;
 #                    $widget->add($box);
                     $widget->set_size_request($_->{width}, -1);
                 }
@@ -641,11 +641,11 @@ use strict;
             {
                 if ($noTab)
                 {
-                    $widget = new Gtk2::VBox(0,0);
+                    $widget = new Gtk3::VBox(0,0);
                 }
                 else
                 {
-                    $widget = new Gtk2::Notebook;
+                    $widget = new Gtk3::Notebook;
                 }
                 #$widget->set_border_width($self->{margin});
                 $box = $widget;
@@ -653,15 +653,15 @@ use strict;
             }
             elsif ($_->{type} eq 'tab')
             {
-                $widget = new Gtk2::VBox(0,0);
+                $widget = new Gtk3::VBox(0,0);
                 if ($noTab)
                 {
-                    my $label = new Gtk2::Label;
+                    my $label = new Gtk3::Label;
                     $label->set_markup('<b>'.$self->{model}->getDisplayedText($_->{title}).'</b>');
                     $label->set_alignment(0,0);
                     $widget->pack_start($label, 0, 0, 0);
                     $widget->set_border_width(0);
-                    $box = new Gtk2::VBox(0,0);
+                    $box = new Gtk3::VBox(0,0);
                     $box->set_border_width($self->{margin});
                     $widget->pack_start($box, 1, 1, 0);
                 }
@@ -674,7 +674,7 @@ use strict;
             }
             elsif ($_->{type} eq 'table')
             {
-                $widget = new Gtk2::Table($_->{rows},$_->{cols});
+                $widget = new Gtk3::Table($_->{rows},$_->{cols});
                 #$widget->set_border_width($self->{margin});
                 $widget->set_col_spacings($self->{colSpacing});
                 $widget->set_row_spacings($self->{rowSpacing});
@@ -686,7 +686,7 @@ use strict;
                 $widget = new GCGroup($self->{model}->getDisplayedText($_->{title}));
                 $widget->set_border_width(0);
                 $widget->setPadding(0);
-                $box = new Gtk2::Table($_->{rows},$_->{cols});
+                $box = new Gtk3::Table($_->{rows},$_->{cols});
                 $box->set_border_width($self->{halfMargin});
                 $box->set_col_spacings($self->{margin});
                 $box->set_row_spacings($self->{halfMargin});
@@ -706,7 +706,7 @@ use strict;
                 });
                 $widget->set_expanded(1) if (defined $_->{expanded}) && ($_->{expanded} eq 'true');
                 push @{$self->{expanders}}, $widget;
-                $box = new Gtk2::VBox(0,0);
+                $box = new Gtk3::VBox(0,0);
                 $box->set_border_width($self->{halfMargin});
                 $widget->add($box);
                 $isContainer = 1;
@@ -739,7 +739,7 @@ use strict;
     package GCReadOnlyPanel;
 
     use Glib::Object::Subclass
-                Gtk2::Frame::
+                Gtk3::Frame::
     ;
     @GCReadOnlyPanel::ISA = ('GCItemPanel');
 
@@ -759,23 +759,23 @@ use strict;
         $self->{rowSpacing} = $self->{quarterMargin};
         $self->loadStyles($options->panelStyle);
 
-        $self->{inBox} = new Gtk2::VBox(0, 0);
+        $self->{inBox} = new Gtk3::VBox(0, 0);
         $self->{inBox}->set_border_width($self->{margin});
        
         $self->set_name('GCItemFrame');
 
-        $self->{inBox} = new Gtk2::VBox(0, 0);
-        my $hboxMargins = new Gtk2::HBox(0,0);
+        $self->{inBox} = new Gtk3::VBox(0, 0);
+        my $hboxMargins = new Gtk3::HBox(0,0);
         $hboxMargins->pack_start($self->{inBox}, 1, 1, 50);
-        $self->{mainBox} = new Gtk2::EventBox;
+        $self->{mainBox} = new Gtk3::EventBox;
         $self->{mainBox}->modify_bg('normal', $self->{styles}->{page}->{bgColor});
         $self->{mainBox}->add($hboxMargins);
 
-        my $realMain = new Gtk2::VBox(0,0);
+        my $realMain = new Gtk3::VBox(0,0);
 
 #        GCUtils::setWidgetPixmap($self->{mainBox},$ENV{GCS_SHARE_DIR}.'/logos/splash.png');
 
-#        $self->{backgroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/logos/splash.png');
+#        $self->{backgroundPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($ENV{GCS_SHARE_DIR}.'/logos/splash.png');
 #        $self->{mainBox}->signal_connect('expose-event' => sub {
 #            $self->paintBg;
 #        });
@@ -788,7 +788,7 @@ use strict;
         $self->show_all;
 
 
-        $self->{warning} = new Gtk2::Label;
+        $self->{warning} = new Gtk3::Label;
         
         $self->{infoBox}->pack_start($self->{warning},1,1,0);
         $self->{infoBox}->pack_start($self->{viewAllBox},1,1,0);
@@ -820,7 +820,7 @@ use strict;
         close STYLE;
         foreach (keys %{$self->{styles}})
         {
-            $self->{styles}->{$_}->{bgColor} = Gtk2::Gdk::Color->parse($self->{styles}->{$_}->{bg});
+            $self->{styles}->{$_}->{bgColor} = Gtk3::Gdk::Color->parse($self->{styles}->{$_}->{bg});
             $self->{styles}->{$_}->{style} = $self->{styles}->{$_}->{style}
                                            . " foreground='".$self->{styles}->{$_}->{color}."'";
         }
@@ -861,7 +861,7 @@ use strict;
 #        $self->{mainBox}->set_app_paintable(1);
 #        if (! $self->{gcMain})
 #        {
-#            $self->{gcMain} = Gtk2::Gdk::GC->new($window);
+#            $self->{gcMain} = Gtk3::Gdk::GC->new($window);
 #        }
 #        $window->draw_pixbuf($self->{gcMain}, $self->{backgroundPixbuf}, 0, 0, 0, 0, -1, -1, "none", 5, 5); 
 #    }
@@ -915,11 +915,11 @@ use strict;
         
         if ($widget->isa('GCColorExpander'))
         {
-            my $arrowColor = Gtk2::Gdk::Color->parse($self->{styles}->{expander}->{arrow});
+            my $arrowColor = Gtk3::Gdk::Color->parse($self->{styles}->{expander}->{arrow});
             my $prelightColor;
             if (exists $self->{styles}->{expander}->{prelight})
             {
-                $prelightColor = Gtk2::Gdk::Color->parse($self->{styles}->{expander}->{prelight});
+                $prelightColor = Gtk3::Gdk::Color->parse($self->{styles}->{expander}->{prelight});
             }
             else
             {
@@ -1104,7 +1104,7 @@ use strict;
     package GCFormPanel;
 
     use Glib::Object::Subclass
-                Gtk2::Frame::
+                Gtk3::Frame::
     ;
     @GCFormPanel::ISA = ('GCItemPanel');
 
@@ -1129,16 +1129,16 @@ use strict;
             $self->searchItem;
         });
         my @subMenuSearch;
-        $subMenuSearch[0]=Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextChooseOne});
+        $subMenuSearch[0]=Gtk3::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextChooseOne});
         $subMenuSearch[0]->signal_connect("activate" , sub {$self->searchItem('ask')});
         
-        $subMenuSearch[1]=Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextMultiSite});
+        $subMenuSearch[1]=Gtk3::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextMultiSite});
         $subMenuSearch[1]->signal_connect("activate" ,sub {$self->searchItem('multi')});
         
-        $subMenuSearch[2]=Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextMultiSitePerField});
+        $subMenuSearch[2]=Gtk3::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextMultiSitePerField});
         $subMenuSearch[2]->signal_connect("activate" ,sub {$self->searchItem('multiperfield')});
         
-        $subMenuSearch[3]=Gtk2::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextOptions});
+        $subMenuSearch[3]=Gtk3::ImageMenuItem->new_with_mnemonic($self->{parent}->{lang}->{PanelSearchContextOptions});
         $subMenuSearch[3]->signal_connect("activate" ,sub {$self->{parent}->options(0,3)});
         
         $self->{searchButton}->setContextMenu(\@subMenuSearch);
@@ -1172,12 +1172,12 @@ use strict;
         $self->{colSpacing} = $self->{margin};
         $self->{rowSpacing} = $self->{halfMargin};
 
-        $self->{mainBox} = new Gtk2::VBox(0, 0);
+        $self->{mainBox} = new Gtk3::VBox(0, 0);
         $self->{mainBox}->set_border_width($self->{margin});
 
         $self->set_name('GCItemFrame');
 
-        my $realMain = new Gtk2::VBox(0,0);
+        my $realMain = new Gtk3::VBox(0,0);
 
         $realMain->pack_start($self->{mainBox},1,1,0);
         $self->{layoutBox} = $self->{mainBox};
@@ -1185,7 +1185,7 @@ use strict;
         $self->add($realMain);
         $self->show_all;
 
-        $self->{warning} = new Gtk2::Label;
+        $self->{warning} = new Gtk3::Label;
         
         $self->{infoBox}->pack_start($self->{warning},1,1,0);
         $self->{infoBox}->pack_start($self->{viewAllBox},1,1,0);

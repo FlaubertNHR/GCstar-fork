@@ -19,7 +19,7 @@
     <property name="dist" location="${build.root}/dist"/>
     <property name="win32" location="${dist}/win32"/>
     <property name="perl_src" location="${env.PERL}/bin"/>
-    <property name="gtk_src" location="C:/Program Files/GTK2-Runtime Win64"/>
+    <property name="gtk_src" location="C:/Program Files/GTK3-Runtime Win64"/>
     <property name="gtk_dest" location="${win32}/usr"/>
     <property name="generator" value="${src}/packages/win32/createExe.bat"/>
     <property name="makensis" value="C:/Program Files (x86)/NSIS/makensis.exe"/>

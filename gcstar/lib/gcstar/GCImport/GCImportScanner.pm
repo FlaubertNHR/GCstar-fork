@@ -55,7 +55,7 @@ use GCImport::GCImportBase;
         $self->{model} = $model;
         $self->{accepted} = 0;
         print "\nDBG ScannedDialog";
-        my $table = new Gtk2::Table(2, 2);
+        my $table = new Gtk3::Table(2, 2);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::margin);
         $table->set_border_width($GCUtils::margin);

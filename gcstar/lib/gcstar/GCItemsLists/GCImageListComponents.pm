@@ -28,10 +28,10 @@ use strict;
     package GCImageListItem;
     
     use GCStyle;
-    use base "Gtk2::EventBox";
+    use base "Gtk3::EventBox";
     use File::Temp qw/ tempfile /;
     
-    @GCImageListItem::ISA = ('Gtk2::EventBox');
+    @GCImageListItem::ISA = ('Gtk3::EventBox');
     
     sub new
     {
@@ -52,7 +52,7 @@ use strict;
         $self->{dataManager} = $container->{parent}->{items};
         
         $self->can_focus(1);
-        my $image = new Gtk2::Image;
+        my $image = new Gtk3::Image;
         $self->add($image);
         $self->refreshInfo($info);
         $self->set_size_request($container->{style}->{vboxWidth}, $container->{style}->{vboxHeight});
@@ -108,7 +108,7 @@ use strict;
     sub refreshPopup
     {
         my $self = shift;
-        # Old versions of Gtk2 don't support set_tooltip_markup
+        # Old versions of Gtk3 don't support set_tooltip_markup
         eval {
             $self->set_tooltip_markup($self->{dataManager}->getSummary($self->{info}->{idx}));
         };
@@ -233,7 +233,7 @@ use strict;
         $self->{keyHandler} = $self->signal_connect('key-press-event' => sub {
             my ($widget, $event) = @_;
             my $displayed = $self->{container}->convertIdxToDisplayed($widget->{idx});
-            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+            my $key = Gtk3::Gdk->keyval_name($event->keyval);
             if ($key eq 'Delete')
             {
                 $widget->{container}->{parent}->deleteCurrentItem;
@@ -244,7 +244,7 @@ use strict;
                 $widget->{container}->displayDetails(1, $widget->{idx});
                 return 1;
             }
-            my $unicode = Gtk2::Gdk->keyval_to_unicode($event->keyval);
+            my $unicode = Gtk3::Gdk->keyval_to_unicode($event->keyval);
             if ($unicode)
             {
                 $self->{container}->showSearch(pack('U',$unicode));
@@ -385,7 +385,7 @@ use strict;
                 my $offsetY = 15 * $self->{style}->{factor} + ($boxHeight - ($height + $overlay->{paddingTop} + $overlay->{paddingBottom}));
 
                 # Make an empty pixbuf to work within
-                my $tempPixbuf =Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
+                my $tempPixbuf =Gtk3::Gdk::Pixbuf->new('rgb', 1, 8,
                                                 $self->{style}->{backgroundPixbuf}->get_width,
                                                 $self->{style}->{backgroundPixbuf}->get_height);
                 $tempPixbuf->fill(0x00000000);
@@ -477,7 +477,7 @@ use strict;
             else
             {
                 # Not using background, so we need to make an empty pixbuf which is right size for overlay first
-                my $tempPixbuf =Gtk2::Gdk::Pixbuf->new('rgb', 1, 8,
+                my $tempPixbuf =Gtk3::Gdk::Pixbuf->new('rgb', 1, 8,
                                                 $width + $overlay->{paddingLeft} + $overlay->{paddingRight},
                                                 $height + $overlay->{paddingTop} + $overlay->{paddingBottom});
                 $tempPixbuf->fill(0x00000000);
@@ -683,7 +683,7 @@ use strict;
             $self->{forceUpdate} = 0;
             
             eval {
-                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($fileName));
+                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($fileName));
             };
         }
         else
@@ -691,7 +691,7 @@ use strict;
             # When a zoom is requested, we have to generate the picture
             $fileName = $self->getCachedFileName($info);
             # Get picture size from cached file to avoid re-computing everything
-            my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info(localName($fileName));
+            my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf->get_file_info(localName($fileName));
             # Then open the original file
             my $origFileName = localName($info->{picture});
             if ((! -f localName($origFileName)) || (! -f localName($origFileName)))
@@ -704,7 +704,7 @@ use strict;
             }
             
             eval {
-                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($origFileName));
+                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($origFileName));
                 my $newWidth = int($picWidth * $zoom);
                 my $newHeight = int($picHeight * $zoom);
                 $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $newWidth, $newHeight, 1, 0);            
@@ -755,13 +755,13 @@ use strict;
         }
 
         # Load in the original source image
-        my $origPixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($srcImage));
+        my $origPixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($srcImage));
         
         my $gcsautoid = $info->{autoid};
         #my $title = $info->{title};
         #$title =~ s/[^a-zA-Z0-9]*//g;
         # Get original picture format
-        my ($picFormat, $picWidth, $picHeight) = Gtk2::Gdk::Pixbuf->get_file_info(localName($srcImage));
+        my ($picFormat, $picWidth, $picHeight) = Gtk3::Gdk::Pixbuf->get_file_info(localName($srcImage));
 
         # Loop through possible sizes
         for (my $size = 0; $size < 5; $size++) {

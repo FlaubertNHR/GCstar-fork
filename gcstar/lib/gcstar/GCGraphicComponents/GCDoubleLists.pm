@@ -22,7 +22,7 @@ package GCDoubleLists;
 #
 ###################################################
 use utf8;
-use Gtk2;
+use Gtk3;
 use strict;
 use GCUtils;
     
@@ -31,7 +31,7 @@ use GCUtils;
     #item from a list and order them.
     package GCDoubleListWidget;
 
-    use base 'Gtk2::HBox';
+    use base 'Gtk3::HBox';
 
     sub init
     {
@@ -248,42 +248,42 @@ use GCUtils;
         
         if ($withPixbuf)
         {
-            $self->{unused} = new Gtk2::SimpleList(
+            $self->{unused} = new Gtk3::SimpleList(
                 '' => 'pixbuf',
                 $self->{unusedLabel} => 'text'
             );
-            $self->{used} = new Gtk2::SimpleList(
+            $self->{used} = new Gtk3::SimpleList(
                 '' => 'pixbuf',
                 $self->{usedLabel} => 'text'
             );
         }
         else
         {
-            $self->{unused} = new Gtk2::SimpleList(
+            $self->{unused} = new Gtk3::SimpleList(
                 $self->{unusedLabel} => "text"
             );
-            $self->{used} = new Gtk2::SimpleList(
+            $self->{used} = new Gtk3::SimpleList(
                 $self->{usedLabel} => "text"
             );
         }
-        $self->{scrollPanelUnused} = new Gtk2::ScrolledWindow;
+        $self->{scrollPanelUnused} = new Gtk3::ScrolledWindow;
         $self->{scrollPanelUnused}->set_policy ('never', 'automatic');
         $self->{scrollPanelUnused}->set_shadow_type('etched-in');
         $self->{scrollPanelUnused}->add($self->{unused});
-        $self->{vboxUnused} = new Gtk2::VBox(0,0);
+        $self->{vboxUnused} = new Gtk3::VBox(0,0);
         $self->{vboxUnused}->pack_start($self->{scrollPanelUnused}, 1, 1, 0);
 
-        my $vboxChange = new Gtk2::VBox(1,1);
-        my $tmpVbox = new Gtk2::VBox(0,0);
-        my $toRight = new Gtk2::Button('->');
+        my $vboxChange = new Gtk3::VBox(1,1);
+        my $tmpVbox = new Gtk3::VBox(0,0);
+        my $toRight = new Gtk3::Button('->');
         $toRight->remove($toRight->child);
-        $toRight->add(Gtk2::Image->new_from_stock('gtk-go-forward', 'button'));
+        $toRight->add(Gtk3::Image->new_from_stock('gtk-go-forward', 'button'));
         $toRight->signal_connect('clicked' => sub {
             $self->moveFromTo('unused', 'used');
         });
-        my $toLeft = new Gtk2::Button('<-');
+        my $toLeft = new Gtk3::Button('<-');
         $toLeft->remove($toLeft->child);
-        $toLeft->add(Gtk2::Image->new_from_stock('gtk-go-back', 'button'));
+        $toLeft->add(Gtk3::Image->new_from_stock('gtk-go-back', 'button'));
         $toLeft->signal_connect('clicked' => sub {
             $self->moveFromTo('used', 'unused');
         });
@@ -291,11 +291,11 @@ use GCUtils;
         $tmpVbox->pack_start($toLeft,0,0,$GCUtils::margin);
         $vboxChange->pack_start($tmpVbox,1,0,0);
         
-        $self->{scrollPanelUsed} = new Gtk2::ScrolledWindow;
+        $self->{scrollPanelUsed} = new Gtk3::ScrolledWindow;
         $self->{scrollPanelUsed}->set_policy ('never', 'automatic');
         $self->{scrollPanelUsed}->set_shadow_type('etched-in');
         $self->{scrollPanelUsed}->add($self->{used});
-        $self->{vboxUsed} = new Gtk2::VBox(0,0);
+        $self->{vboxUsed} = new Gtk3::VBox(0,0);
         $self->{vboxUsed}->pack_start($self->{scrollPanelUsed}, 1, 1, 0);
 
         $self->{unused}->signal_connect ('row-activated' => sub {
@@ -305,28 +305,28 @@ use GCUtils;
             $self->moveFromTo('used', 'unused');
         });
                      
-        $self->{vboxRight} = new Gtk2::VBox(0,0);
-        my $toUp = new Gtk2::Button('^');
+        $self->{vboxRight} = new Gtk3::VBox(0,0);
+        my $toUp = new Gtk3::Button('^');
         $toUp->remove($toUp->child);
-        $toUp->add(Gtk2::Image->new_from_stock('gtk-go-up', 'button'));
+        $toUp->add(Gtk3::Image->new_from_stock('gtk-go-up', 'button'));
         $toUp->signal_connect('clicked' => sub {
             $self->moveDownUp(-1);
         });
-        my $toDown = new Gtk2::Button('_');
+        my $toDown = new Gtk3::Button('_');
         $toDown->remove($toDown->child);
-        $toDown->add(Gtk2::Image->new_from_stock('gtk-go-down', 'button'));
+        $toDown->add(Gtk3::Image->new_from_stock('gtk-go-down', 'button'));
         $toDown->signal_connect('clicked' => sub {
             $self->moveDownUp(1);
         });
         $self->{vboxRight}->pack_start($toUp, 0, 0, $GCUtils::margin);
         $self->{vboxRight}->pack_start($toDown, 0, 0, $GCUtils::margin);
                     
-        $self->pack_start(new Gtk2::HBox,0,0,$GCUtils::margin);
+        $self->pack_start(new Gtk3::HBox,0,0,$GCUtils::margin);
         $self->pack_start($self->{vboxUnused},1,1,$GCUtils::halfMargin);
         $self->pack_start($vboxChange,0,0,$GCUtils::halfMargin);
         $self->pack_start($self->{vboxUsed},1,1,$GCUtils::halfMargin);
         $self->pack_start($self->{vboxRight},0,0,$GCUtils::halfMargin);
-        $self->pack_start(new Gtk2::HBox,0,0,$GCUtils::quarterMargin);
+        $self->pack_start(new Gtk3::HBox,0,0,$GCUtils::quarterMargin);
 
         $self->{scrollPanelUnused}->set_size_request(150,-1);
         $self->{scrollPanelUsed}->set_size_request(150,-1);
@@ -406,7 +406,7 @@ use GCUtils;
             }
             else
             {
-                my $dialog = Gtk2::MessageDialog->new($self,
+                my $dialog = Gtk3::MessageDialog->new($self,
                                           [qw/modal destroy-with-parent/],
                                           'error',
                                           'ok',
@@ -513,15 +513,15 @@ use GCUtils;
         
         $self->{ignoreField} = $ignoreField;
         $self->{lang} = $parent->{lang};
-        $self->{tooltips} = Gtk2::Tooltips->new();
+        $self->{tooltips} = Gtk3::Tooltips->new();
 
         $self->setDataHandler($self);
-        my $fillButton = new Gtk2::Button($parent->{lang}->{ImportExportFieldsFill});
+        my $fillButton = new Gtk3::Button($parent->{lang}->{ImportExportFieldsFill});
         $fillButton->set_border_width($GCUtils::margin);
         $fillButton->signal_connect('clicked' => sub {
             $self->fillList;
         });
-        my $clearButton = new Gtk2::Button($parent->{lang}->{ImportExportFieldsClear});
+        my $clearButton = new Gtk3::Button($parent->{lang}->{ImportExportFieldsClear});
         $clearButton->set_border_width($GCUtils::margin);
         $clearButton->signal_connect('clicked' => sub {
             $self->clearList;
@@ -529,19 +529,19 @@ use GCUtils;
 
         $self->addBottomButtons($fillButton, $clearButton);        
         
-        my $loadButton = new Gtk2::Button('open');
+        my $loadButton = new Gtk3::Button('open');
         $self->{tooltips}->set_tip($loadButton,
                                    $parent->{lang}->{FieldsListOpen});
         $loadButton->remove($loadButton->child);
-        $loadButton->add(Gtk2::Image->new_from_stock('gtk-open', 'button'));
+        $loadButton->add(Gtk3::Image->new_from_stock('gtk-open', 'button'));
         $loadButton->signal_connect('clicked' => sub {
             $self->loadFromFile;
         });
-        my $saveButton = new Gtk2::Button('save');
+        my $saveButton = new Gtk3::Button('save');
         $self->{tooltips}->set_tip($saveButton,
                                    $parent->{lang}->{FieldsListSave});
         $saveButton->remove($saveButton->child);
-        $saveButton->add(Gtk2::Image->new_from_stock('gtk-save', 'button'));
+        $saveButton->add(Gtk3::Image->new_from_stock('gtk-save', 'button'));
         $saveButton->signal_connect('clicked' => sub {
             $self->saveToFile;
         });            

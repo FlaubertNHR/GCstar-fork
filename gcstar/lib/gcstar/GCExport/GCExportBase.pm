@@ -150,7 +150,7 @@ use GCExportImport;
 
         $source =~ /.*?(\.[^.]*)$/;
         my $suffix = $1;
-        my $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($source));
+        my $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($source));
         my ($width, $height) = ($pixbuf->get_width, $pixbuf->get_height);
         my $picWidth = $width * ($newHeight / $height);
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $picWidth, $newHeight, 1);
@@ -248,7 +248,7 @@ use GCExportImport;
     sub getStockLabel
     {
         my ($self, $stock) = @_;
-        my $item = Gtk2::Stock->lookup($stock);
+        my $item = Gtk3::Stock->lookup($stock);
         my $label = '';
         ($label = $item->{label}) =~ s/_//
             if $item;

@@ -25,16 +25,16 @@ package GCMainWindow;
 use utf8;
     
 use strict;
-use Gtk2;
+use Gtk3;
 
 {
     package GCFrame;
 
     use Glib::Object::Subclass
-                Gtk2::Window::
+                Gtk3::Window::
     ;
     
-    @GCFrame::ISA = ('Gtk2::Window');
+    @GCFrame::ISA = ('Gtk3::Window');
 
     # Internal modules
     use GCDialogs;
@@ -140,22 +140,22 @@ use Gtk2;
 
         if ($self->{options}->confirm)
         {
-            my  $dialog = Gtk2::MessageDialog->new($self,
+            my  $dialog = Gtk3::MessageDialog->new($self,
                                                    [qw/modal destroy-with-parent/],
                                                    'question',
                                                    'cancel',
                                                    $self->{items}->{multipleMode} ? $self->{lang}->{RemoveConfirmPlural} :
                                                                                     $self->{lang}->{RemoveConfirm});
 
-            my $delButton = Gtk2::Button->new_from_stock('gtk-delete');
+            my $delButton = Gtk3::Button->new_from_stock('gtk-delete');
             $delButton->can_default(1);
             $dialog->add_action_widget($delButton, 'yes');
             $delButton->show_all;
             $dialog->set_default_response('yes');
             $dialog->set_position('center-on-parent');
-            my $check = new Gtk2::CheckButton($self->{lang}->{OptionsDontAsk});
+            my $check = new Gtk3::CheckButton($self->{lang}->{OptionsDontAsk});
             $dialog->vbox->pack_start($check,0,0,5);
-            $dialog->vbox->pack_start(Gtk2::HSeparator->new,0,0,5);
+            $dialog->vbox->pack_start(Gtk3::HSeparator->new,0,0,5);
             $dialog->vbox->show_all;
             $response = $dialog->run;
             $confirm = ($check->get_active ? 0 : 1);
@@ -353,7 +353,7 @@ use Gtk2;
             $plugin = $self->{model}->getPlugin($pluginName);
             if (!$plugin)
             {
-                my $dialog = Gtk2::MessageDialog->new($self,
+                my $dialog = Gtk3::MessageDialog->new($self,
 						                               [qw/modal destroy-with-parent/],
 						                               'error',
 						                               'ok',
@@ -451,13 +451,13 @@ use Gtk2;
                 store_fd $info, $self->{searchJob}->{command};
                 my $getInfo = 0;
                 # Dialog with progress bar and cancel button
-                my $dialog = Gtk2::MessageDialog->new($self,
+                my $dialog = Gtk3::MessageDialog->new($self,
 									                    [qw/modal destroy-with-parent/],
 									                    'info',
 									                    'cancel',
 									                    $self->{lang}->{StatusSearch} . "\n" . $plugin->getName);
                     
-                my $progress = new Gtk2::ProgressBar;
+                my $progress = new Gtk3::ProgressBar;
                 $dialog->vbox->pack_start($progress,1,1,10);
                 $progress->set_pulse_step(0.05);
                 $progress->show_all;
@@ -528,7 +528,7 @@ use Gtk2;
                 }
                 else
                 {
-                    my  $dialog = Gtk2::MessageDialog->new($self,
+                    my  $dialog = Gtk3::MessageDialog->new($self,
                                                            [qw/modal destroy-with-parent/],
                                                            'error',
                                                            'yes-no',
@@ -736,13 +736,13 @@ use Gtk2;
                 store_fd $info, $self->{searchJob}->{command};
                 my $getInfo = 0;
                 # Dialog with progress bar and cancel button
-                my $dialog = Gtk2::MessageDialog->new($self,
+                my $dialog = Gtk3::MessageDialog->new($self,
 									                    [qw/modal destroy-with-parent/],
 									                    'info',
 									                    'cancel',
 									                    $self->{lang}->{StatusSearch} . "\n" . $plugin->getName);
                     
-                my $progress = new Gtk2::ProgressBar;
+                my $progress = new Gtk3::ProgressBar;
                 $dialog->vbox->pack_start($progress,1,1,10);
                 $progress->set_pulse_step(0.05);
                 $progress->show_all;
@@ -888,13 +888,13 @@ use Gtk2;
                 store_fd $plugin, $self->{searchJob}->{command};
                 # Indicates if something was returned by plugin
                 my $getInfo = 0;
-                my $dialogGet = Gtk2::MessageDialog->new($self,
+                my $dialogGet = Gtk3::MessageDialog->new($self,
 									                    [qw/modal destroy-with-parent/],
 									                    'info',
 									                    'cancel',
 									                    $self->{lang}->{StatusGetInfo});
                     
-                my $progress = new Gtk2::ProgressBar;
+                my $progress = new Gtk3::ProgressBar;
                 $dialogGet->vbox->pack_start($progress,1,1,10);
                 $progress->set_pulse_step(0.05);
                 $progress->show_all;
@@ -972,13 +972,13 @@ use Gtk2;
                 store_fd $plugin, $self->{searchJob}->{command};
                 # Indicates if something was returned by plugin
                 my $getInfo = 0;
-                my $dialogGet = Gtk2::MessageDialog->new($self,
+                my $dialogGet = Gtk3::MessageDialog->new($self,
 									                    [qw/modal destroy-with-parent/],
 									                    'info',
 									                    'cancel',
 									                    $self->{lang}->{StatusGetInfo});
                     
-                my $progress = new Gtk2::ProgressBar;
+                my $progress = new Gtk3::ProgressBar;
                 $dialogGet->vbox->pack_start($progress,1,1,10);
                 $progress->set_pulse_step(0.05);
                 $progress->show_all;
@@ -1423,7 +1423,7 @@ use Gtk2;
         }
         $self->{options}->history(join '|', @historyArray);
         $self->{menubar}->{menuHistoryItem}->remove_submenu;
-        $self->{menubar}->{menuHistory} = new Gtk2::Menu;
+        $self->{menubar}->{menuHistory} = new Gtk3::Menu;
         $self->{menubar}->addHistoryMenu(\@historyArray);
     }
     
@@ -1451,7 +1451,7 @@ use Gtk2;
              || (($collectionVersion[0] == $softVersion[0])
               && ($collectionVersion[1] > $softVersion[1])))
             {
-                 my $dialog = Gtk2::MessageDialog->new($self,
+                 my $dialog = Gtk3::MessageDialog->new($self,
                                                       [qw/modal destroy-with-parent/],
                                                       'warning',
                                                       'yes-no',
@@ -1655,16 +1655,16 @@ use Gtk2;
             $self->saveList;
             return 1;
         }
-        my $dialog = Gtk2::MessageDialog->new($self,
+        my $dialog = Gtk3::MessageDialog->new($self,
                                               [qw/modal destroy-with-parent/],
                                               'warning',
                                               'none',
                                               $self->{lang}->{SaveUnsavedChanges});
-        my $noButton = Gtk2::Button->new($self->{lang}->{SaveDontSave});
+        my $noButton = Gtk3::Button->new($self->{lang}->{SaveDontSave});
         $dialog->add_action_widget($noButton, 'no');
-        my $cancelButton = Gtk2::Button->new_from_stock('gtk-cancel');
+        my $cancelButton = Gtk3::Button->new_from_stock('gtk-cancel');
         $dialog->add_action_widget($cancelButton, 'cancel');
-        my $saveButton = Gtk2::Button->new_from_stock('gtk-save');
+        my $saveButton = Gtk3::Button->new_from_stock('gtk-save');
         $saveButton->can_default(1);
         $dialog->add_action_widget($saveButton, 'yes');
         $noButton->show_all;
@@ -1704,7 +1704,7 @@ use Gtk2;
             }
             else
             {
-                my $dialog = Gtk2::MessageDialog->new($self,
+                my $dialog = Gtk3::MessageDialog->new($self,
 		                                              [qw/modal destroy-with-parent/],
 		                                              'error',
 		                                              'ok',
@@ -1888,7 +1888,7 @@ use Gtk2;
             $msg = $self->{lang}->{OptionsSaveError};
         }
             
-        my $dialog = Gtk2::MessageDialog->new($self,
+        my $dialog = Gtk3::MessageDialog->new($self,
                                               [qw/modal destroy-with-parent/],
                                               'error',
                                               'ok',
@@ -1935,7 +1935,7 @@ use Gtk2;
         {
             $self->{splash}->hide if $self->{splash};
             my $fileDialog = new GCFileChooserDialog($self->{lang}->{FileChooserOpenDirectory}, $self, 'select-folder');
-            my  $errorDialog = Gtk2::MessageDialog->new($self,
+            my  $errorDialog = Gtk3::MessageDialog->new($self,
 							                           [qw/modal destroy-with-parent/],
 							                           'error',
 							                           'ok',
@@ -2049,14 +2049,14 @@ use Gtk2;
     {
         my ($self, $message) = @_;
         $self->setStatus($message);
-        $self->window->set_cursor(Gtk2::Gdk::Cursor->new('watch'));
+        $self->window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
         GCUtils::updateUI;
     }
     sub restoreCursor
     {
         my $self = shift;
         $self->restoreStatus;
-        $self->window->set_cursor(Gtk2::Gdk::Cursor->new('left_ptr'));
+        $self->window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
         GCUtils::updateUI;
     }
 
@@ -2698,14 +2698,14 @@ use Gtk2;
                     {
                         if (!$dialog)
                         {
-                            $dialog = Gtk2::MessageDialog->new($self,
+                            $dialog = Gtk3::MessageDialog->new($self,
 								                                [qw/modal destroy-with-parent/],
 								                                'warning',
 								                                'none',
 								                                $self->{lang}->{PlayFileNotFound}."\n\n".$file);
-                            my $cancelButton = Gtk2::Button->new_from_stock('gtk-cancel');
+                            my $cancelButton = Gtk3::Button->new_from_stock('gtk-cancel');
                             $dialog->add_action_widget($cancelButton, 'cancel');
-                            my $retryButton = Gtk2::Button->new($self->{lang}->{PlayRetry});
+                            my $retryButton = Gtk3::Button->new($self->{lang}->{PlayRetry});
                             $retryButton->can_default(1);
                             $dialog->add_action_widget($retryButton, 'yes');
                             $cancelButton->show_all;
@@ -2963,7 +2963,7 @@ use Gtk2;
 
         if ($message)
         {
-            my $dialog = Gtk2::MessageDialog->new($self,
+            my $dialog = Gtk3::MessageDialog->new($self,
                                                    [qw/modal destroy-with-parent/],
                                                    'info',
                                                    'ok',
@@ -3199,65 +3199,65 @@ use Gtk2;
         my $self = shift;
 
         # Context menu creation. It is displayed when right clicking on a list item.
-        $self->{context} = new Gtk2::Menu;
+        $self->{context} = new Gtk3::Menu;
         
         if ($self->{options}->tearoffMenus)
         {
-            $self->{context}->append(Gtk2::TearoffMenuItem->new());
+            $self->{context}->append(Gtk3::TearoffMenuItem->new());
         }
         
-        $self->{contextNewWindow} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuNewWindow});
+        $self->{contextNewWindow} = Gtk3::MenuItem->new_with_mnemonic($self->{lang}->{MenuNewWindow});
         $self->{contextNewWindow}->signal_connect("activate" , sub {
                 $self->displayInWindow(undef, 'item');
         });
         $self->{context}->append($self->{contextNewWindow});
    
-        $self->{contextExpand}->{expand} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{ContextExpandAll});
+        $self->{contextExpand}->{expand} = Gtk3::MenuItem->new_with_mnemonic($self->{lang}->{ContextExpandAll});
         $self->{contextExpand}->{expand}->signal_connect('activate', sub {
             $self->{itemsView}->expandAll;
         });
         $self->{context}->append($self->{contextExpand}->{expand});
 
-        $self->{contextExpand}->{collapse} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{ContextCollapseAll});
+        $self->{contextExpand}->{collapse} = Gtk3::MenuItem->new_with_mnemonic($self->{lang}->{ContextCollapseAll});
         $self->{contextExpand}->{collapse}->signal_connect('activate', sub {
             $self->{itemsView}->collapseAll;
         });
         $self->{context}->append($self->{contextExpand}->{collapse});
         
         
-        #$self->{contextExpand}->{separator} = new Gtk2::SeparatorMenuItem;
-        $self->{context}->append(Gtk2::SeparatorMenuItem->new);
+        #$self->{contextExpand}->{separator} = new Gtk3::SeparatorMenuItem;
+        $self->{context}->append(Gtk3::SeparatorMenuItem->new);
 
-        $self->{contextDuplicateItem} = Gtk2::ImageMenuItem->new_from_stock('gtk-dnd');
+        $self->{contextDuplicateItem} = Gtk3::ImageMenuItem->new_from_stock('gtk-dnd');
         $self->{contextDuplicateItem}->set_accel_path('<main>/Edit/gtk-dnd');
         $self->{contextDuplicateItem}->signal_connect('activate' , sub {
             $self->duplicateItem;
         });
         $self->{context}->append($self->{contextDuplicateItem});
 
-        $self->{contextSelectAllItem} = Gtk2::ImageMenuItem->new_from_stock('gtk-select-all',undef);
+        $self->{contextSelectAllItem} = Gtk3::ImageMenuItem->new_from_stock('gtk-select-all',undef);
         $self->{contextSelectAllItem}->signal_connect("activate" , sub {
             $self->selectAll;
         });
         $self->{context}->append($self->{contextSelectAllItem});
 
-        $self->{contextItemDelete} = Gtk2::ImageMenuItem->new_from_stock('gtk-delete',undef);
+        $self->{contextItemDelete} = Gtk3::ImageMenuItem->new_from_stock('gtk-delete',undef);
         $self->{contextItemDelete}->signal_connect("activate" , sub {
             $self->deleteCurrentItem;
         });
         $self->{context}->append($self->{contextItemDelete});
         
-        $self->{context}->append(Gtk2::SeparatorMenuItem->new);
-        $self->{context}->{menuDisplayType} = new Gtk2::Menu;
+        $self->{context}->append(Gtk3::SeparatorMenuItem->new);
+        $self->{context}->{menuDisplayType} = new Gtk3::Menu;
         if ($self->{options}->tearoffMenus)
         {        
-            $self->{context}->{menuDisplayType}->append(Gtk2::TearoffMenuItem->new());
+            $self->{context}->{menuDisplayType}->append(Gtk3::TearoffMenuItem->new());
         }
         my %views = %{$self->{lang}->{OptionsViews}};
         my $displayGroup = undef;
         foreach (0..(scalar(keys %views) - 1))
         {
-            my $item = Gtk2::RadioMenuItem->new_with_mnemonic($displayGroup, $views{$_});
+            my $item = Gtk3::RadioMenuItem->new_with_mnemonic($displayGroup, $views{$_});
             $item->signal_connect('activate', sub {
                 my ($widget, $self) = @_;
                 return if ($self->{ignoreContextActivation});
@@ -3277,27 +3277,27 @@ use Gtk2;
             $displayGroup = $item->get_group;
         }
         
-        $self->{context}->{itemDisplayType} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{OptionsView});
+        $self->{context}->{itemDisplayType} = Gtk3::MenuItem->new_with_mnemonic($self->{lang}->{OptionsView});
         $self->{context}->{itemDisplayType}->set_submenu($self->{context}->{menuDisplayType});
         $self->{context}->append($self->{context}->{itemDisplayType});
         
-        $self->{context}->{displayItem} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuDisplayMenu});
+        $self->{context}->{displayItem} = Gtk3::MenuItem->new_with_mnemonic($self->{lang}->{MenuDisplayMenu});
         $self->{context}->append($self->{context}->{displayItem});
         
-        $self->{context}->append(Gtk2::SeparatorMenuItem->new);
+        $self->{context}->append(Gtk3::SeparatorMenuItem->new);
         
         # Filters selection
                 
-        my $menuDisplay = Gtk2::Menu->new();
-        my $filterItem = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuDisplay});
+        my $menuDisplay = Gtk3::Menu->new();
+        my $filterItem = Gtk3::MenuItem->new_with_mnemonic($self->{lang}->{MenuDisplay});
         
-        $self->{contextViewAllItems} = Gtk2::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
+        $self->{contextViewAllItems} = Gtk3::MenuItem->new_with_mnemonic($self->{lang}->{MenuViewAllItems});
         $self->{contextViewAllItems}->signal_connect("activate" , sub {
                 $self->viewAllItems;
         });
         $menuDisplay->append($self->{contextViewAllItems});
         
-        my $searchSelectedItems = Gtk2::ImageMenuItem->new_from_stock('gtk-find',undef);
+        my $searchSelectedItems = Gtk3::ImageMenuItem->new_from_stock('gtk-find',undef);
         $searchSelectedItems->signal_connect("activate" , sub {
                 $self->search('displayed');
         });
@@ -3478,64 +3478,64 @@ use Gtk2;
         my $self = shift;
         
         my $baseStock;
-        $baseStock->{translation_domain} = 'gtk20';
+        $baseStock->{translation_domain} = 'gtk30';
         $baseStock->{keyval} = 0;
         $baseStock->{modifier} = [  ];
         
         $baseStock->{stock_id} = 'gtk-execute';
         $baseStock->{label} = $self->{lang}->{ToolbarRandom};                
-        Gtk2::Stock->add($baseStock);
+        Gtk3::Stock->add($baseStock);
         
         $baseStock->{stock_id} = 'gtk-refresh';
         $baseStock->{label} = $self->{lang}->{ToolbarAll};
-        Gtk2::Stock->add($baseStock);
+        Gtk3::Stock->add($baseStock);
         
         $baseStock->{stock_id} = 'gtk-convert';
         $baseStock->{label} = $self->{lang}->{MenuImport};
-        Gtk2::Stock->add($baseStock);
+        Gtk3::Stock->add($baseStock);
         
         $baseStock->{stock_id} = 'gtk-revert-to-saved';
         $baseStock->{label} = $self->{lang}->{MenuExport};
-        Gtk2::Stock->add($baseStock);
+        Gtk3::Stock->add($baseStock);
 
         $baseStock->{stock_id} = 'gtk-dnd';
         $baseStock->{label} = $self->{lang}->{MenuDuplicate};
-        Gtk2::Stock->add($baseStock);
-        my $iconFactory = Gtk2::IconFactory->new;
-        $iconFactory->add('gtk-dnd', (Gtk2::IconFactory->lookup_default ('gtk-copy')));
+        Gtk3::Stock->add($baseStock);
+        my $iconFactory = Gtk3::IconFactory->new;
+        $iconFactory->add('gtk-dnd', (Gtk3::IconFactory->lookup_default ('gtk-copy')));
         $iconFactory->add_default;      
 
         $baseStock->{stock_id} = 'gtk-jump-to';
         $baseStock->{label} = $self->{lang}->{PanelSearchButton};
-        Gtk2::Stock->add($baseStock);
+        Gtk3::Stock->add($baseStock);
 
         $baseStock->{stock_id} = 'gtk-help';
         #$baseStock->{keyval} = 'F1';
         #$baseStock->{modifier} = [];
         $baseStock->{label} = $self->{lang}->{MenuHelpContent};
-        Gtk2::Stock->add($baseStock);
+        Gtk3::Stock->add($baseStock);
 
         $baseStock->{stock_id} = 'gtk-about';
         $baseStock->{label} = $self->{lang}->{MenuAbout};
-        Gtk2::Stock->add($baseStock);
+        Gtk3::Stock->add($baseStock);
         
         $baseStock->{stock_id} = 'gtk-zoom-in';
         $baseStock->{label} = $self->{lang}->{ResultsPreview};
-        Gtk2::Stock->add($baseStock);
+        Gtk3::Stock->add($baseStock);
         
-        my $addStock = Gtk2::Stock->lookup('gtk-add');
+        my $addStock = Gtk3::Stock->lookup('gtk-add');
         # Ctrl-T
         $addStock->{keyval} = ord('T');
         $addStock->{modifier} = [ 'control-mask' ];
-        Gtk2::Stock->add($addStock);
+        Gtk3::Stock->add($addStock);
         
-        my $selectAllStock = Gtk2::Stock->lookup('gtk-select-all');
+        my $selectAllStock = Gtk3::Stock->lookup('gtk-select-all');
         if (!$selectAllStock)
         {
             $baseStock->{stock_id} = 'gtk-select-all';
             $baseStock->{label} = $self->{lang}->{DisplayOptionsAll};
             $baseStock->{modifier} = [];
-            Gtk2::Stock->add($baseStock);
+            Gtk3::Stock->add($baseStock);
         }
         
     }
@@ -3552,14 +3552,14 @@ use Gtk2;
 
         $self->{modelsFactory} = new GCModelsCache($self);
 
-        Gtk2::Rc->parse($self->{style}->{rcFile});
+        Gtk3::Rc->parse($self->{style}->{rcFile});
 
         $self->{AccelMapFile} = $ENV{GCS_CONFIG_HOME}.'/AccelMap';
         $self->{agent} = 'Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0';
         $self->{ignoreString} = 'gcf_000_ignore';
         $self->{imagePrefix} = 'gcstar_';
         
-        $self->{tooltips} = Gtk2::Tooltips->new();
+        $self->{tooltips} = Gtk3::Tooltips->new();
         if ($self->{searchJob}->{command})
         {
             $self->{searchJob}->{command}->autoflush(1);
@@ -3568,14 +3568,14 @@ use Gtk2;
         
         $self->refreshTitle;
         my $iconPrefix = $ENV{GCS_SHARE_DIR}.'/icons/gcstar_';
-        my $pixbuf16 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'16x16.png');
-        my $pixbuf32 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'32x32.png');
-        my $pixbuf48 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'48x48.png');
-        my $pixbuf64 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'64x64.png');
+        my $pixbuf16 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'16x16.png');
+        my $pixbuf32 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'32x32.png');
+        my $pixbuf48 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'48x48.png');
+        my $pixbuf64 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'64x64.png');
         $self->set_default_icon_list($pixbuf16, $pixbuf32, $pixbuf48, $pixbuf64);
 
         $self->signal_connect(delete_event => \&beforeDestroy, $self);
-        $self->signal_connect(destroy => sub { Gtk2->main_quit; });
+        $self->signal_connect(destroy => sub { Gtk3->main_quit; });
         
         $self->createContextMenu;
 
@@ -3590,10 +3590,10 @@ use Gtk2;
         $self->{bookmarksLoader} = new GCBookmarksLoader($self, $self->{menubar});
         $self->{toolbar} = GCToolBar->new($self);
         
-        $self->{mainVbox} = new Gtk2::VBox(0, 0);
-        $self->{mainHbox} = new Gtk2::HBox(0, 0);
-        $self->{pane} = new Gtk2::HPaned;
-        $self->{listPane} = new Gtk2::VPaned;
+        $self->{mainVbox} = new Gtk3::VBox(0, 0);
+        $self->{mainHbox} = new Gtk3::HBox(0, 0);
+        $self->{pane} = new Gtk3::HPaned;
+        $self->{listPane} = new Gtk3::VPaned;
 
         $self->{pane}->set_position($self->{options}->split);
         $self->{listPane}->set_position($self->{options}->listPaneSplit);
@@ -3605,9 +3605,9 @@ use Gtk2;
         $self->{mainHbox}->pack_start($self->{pane},1,1,0);
         $self->{mainVbox}->pack_start($self->{mainHbox}, 1, 1, 0);
 
-        $self->{status} = Gtk2::Statusbar->new;
+        $self->{status} = Gtk3::Statusbar->new;
         $self->{status}->set_has_resize_grip(1);
-        $self->{progress} = new Gtk2::ProgressBar;
+        $self->{progress} = new Gtk3::ProgressBar;
         $self->{progress}->set_size_request(100,-1);
         $self->{status}->pack_start($self->{progress}, 0, 0, 5);
         $self->{mainVbox}->pack_start($self->{status},0,0,0);
@@ -3624,14 +3624,14 @@ use Gtk2;
 
         $self->signal_connect(drag_data_received => \&drop_handler, $self);
 
-        my $target_list = Gtk2::TargetList->new();
-        my $atom1 = Gtk2::Gdk::Atom->new('text/uri-list');
-        my $atom2 = Gtk2::Gdk::Atom->new('text/plain');
+        my $target_list = Gtk3::TargetList->new();
+        my $atom1 = Gtk3::Gdk::Atom->new('text/uri-list');
+        my $atom2 = Gtk3::Gdk::Atom->new('text/plain');
         $target_list->add($atom1, 0, 0);
         $target_list->add($atom2, 0, 0);
         if ($^O =~ /win32/i)
         {
-            my $atom3 = Gtk2::Gdk::Atom->new('DROPFILES_DND');
+            my $atom3 = Gtk3::Gdk::Atom->new('DROPFILES_DND');
             $target_list->add($atom3, 0, 0);
         }
         
@@ -3692,7 +3692,7 @@ use Gtk2;
                     {
                         if (!$self->importWithDetect($_))
                         {
-                            my $dialog = Gtk2::MessageDialog->new($self,
+                            my $dialog = Gtk3::MessageDialog->new($self,
 									                                [qw/modal destroy-with-parent/],
 									                                'error',
 									                                'ok',
@@ -3816,7 +3816,7 @@ use Gtk2;
         $self->setPanel;
         $self->{panel}->createContent($self->{model});
 
-        $self->{scrollPanelItem} = new Gtk2::ScrolledWindow;
+        $self->{scrollPanelItem} = new Gtk3::ScrolledWindow;
         $self->{scrollPanelItem}->set_policy ('automatic', 'automatic');
         $self->{scrollPanelItem}->set_shadow_type('none');
         $self->{scrollPanelItem}->add_with_viewport($self->{panel});

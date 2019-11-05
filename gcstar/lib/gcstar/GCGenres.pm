@@ -23,11 +23,11 @@ package GCGenres;
 ###################################################
 
 use strict;
-use Gtk2;
+use Gtk3;
 
 {
     package GCGenresGroupsDialog;
-    use base "Gtk2::Dialog";
+    use base "Gtk3::Dialog";
     use utf8;
 
     sub initValues
@@ -133,32 +133,32 @@ use Gtk2;
         my $idx = $idxtmp[0];
         my $line = $self->{categories}->{data}->[$idx];
         
-        my $dialog = new Gtk2::Dialog($self->{parent}->{lang}->{GenresModify},
+        my $dialog = new Gtk3::Dialog($self->{parent}->{lang}->{GenresModify},
                                                         $self,
                                                         [qw/modal destroy-with-parent/],
                                                         @GCDialogs::okCancelButtons
                                                     );
         
-        my $table = new Gtk2::Table(3,2,0);
+        my $table = new Gtk3::Table(3,2,0);
          
-        my $labelCategory = new Gtk2::Label($self->{parent}->{lang}->{GenresCategoryName});
+        my $labelCategory = new Gtk3::Label($self->{parent}->{lang}->{GenresCategoryName});
         $table->attach($labelCategory, 0, 1, 0, 1, 'fill', 'fill', 5, 5);
-        my $category = new Gtk2::Entry;
+        my $category = new Gtk3::Entry;
         $category->set_text($line->[0]);
-        my $hbox1 = new Gtk2::HBox(0,0);
+        my $hbox1 = new Gtk3::HBox(0,0);
         $hbox1->pack_start($category,1,1,0);
         $table->attach($hbox1, 1, 2, 0, 1, 'fill', 'fill', 5, 5);
  
-        my $labelMembers = new Gtk2::Label($self->{parent}->{lang}->{GenresCategoryMembers});
+        my $labelMembers = new Gtk3::Label($self->{parent}->{lang}->{GenresCategoryMembers});
         $table->attach($labelMembers, 0, 1, 1, 2, 'fill', 'fill', 5, 5);
-        my $members = new Gtk2::Entry;
+        my $members = new Gtk3::Entry;
         $members->set_text($line->[1]);
-        my $hbox2 = new Gtk2::HBox(0,0);
+        my $hbox2 = new Gtk3::HBox(0,0);
         $hbox2->pack_start($members,1,1,0);
         $table->attach($hbox2, 1, 2, 1, 2, 'fill', 'fill', 5, 5);
        
-        my $labelFoo = new Gtk2::Label('');
-        my $labelBar = new Gtk2::Label('');
+        my $labelFoo = new Gtk3::Label('');
+        my $labelBar = new Gtk3::Label('');
         $table->attach($labelFoo, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
         $table->attach($labelBar, 1, 2, 2, 3, 'expand', 'expand', 0, 0);
        
@@ -242,9 +242,9 @@ use Gtk2;
         $self->{lang} = $parent->{lang};
         $self->{options} = $parent->{options};
 
-        my $hbox = new Gtk2::HBox(0,0);
+        my $hbox = new Gtk3::HBox(0,0);
         
-        $self->{categories} = new Gtk2::SimpleList($parent->{lang}->{GenresCategoryName} => "text",
+        $self->{categories} = new Gtk3::SimpleList($parent->{lang}->{GenresCategoryName} => "text",
                                                 $parent->{lang}->{GenresCategoryMembers} => "text");
         $self->{categories}->set_column_editable(0, 1);
         $self->{categories}->set_column_editable(1, 1);
@@ -261,35 +261,35 @@ use Gtk2;
         $self->{order} = 1;
         $self->{sort} = -1;
 
-        my $scrollPanelList = new Gtk2::ScrolledWindow;
+        my $scrollPanelList = new Gtk3::ScrolledWindow;
         $scrollPanelList->set_policy ('never', 'automatic');
         $scrollPanelList->set_shadow_type('etched-in');
         $scrollPanelList->add($self->{categories});
         
-        my $vboxButtons = new Gtk2::VBox(0,0);
-        my $addButton = Gtk2::Button->new_from_stock('gtk-add');
+        my $vboxButtons = new Gtk3::VBox(0,0);
+        my $addButton = Gtk3::Button->new_from_stock('gtk-add');
         $addButton->signal_connect('clicked' => sub {
                 $self->add;
             });
-        my $removeButton = Gtk2::Button->new_from_stock('gtk-remove');
+        my $removeButton = Gtk3::Button->new_from_stock('gtk-remove');
         $removeButton->signal_connect('clicked' => sub {
                 $self->removeCurrent;
             });
             
-        my $clearButton = Gtk2::Button->new_from_stock('gtk-clear');
+        my $clearButton = Gtk3::Button->new_from_stock('gtk-clear');
         $clearButton->signal_connect('clicked' => sub {
                 $self->clear;
             });
 
-        my $editButton = Gtk2::Button->new_from_stock('gtk-properties');
+        my $editButton = Gtk3::Button->new_from_stock('gtk-properties');
         $editButton->signal_connect('clicked' => sub {
                 $self->editCurrent;
             });
-        my $openButton = Gtk2::Button->new_from_stock('gtk-open');
+        my $openButton = Gtk3::Button->new_from_stock('gtk-open');
         $openButton->signal_connect('clicked' => sub {
                 $self->load;
             });
-        my $exportButton = Gtk2::Button->new_from_stock('gtk-save-as');
+        my $exportButton = Gtk3::Button->new_from_stock('gtk-save-as');
         $exportButton->signal_connect('clicked' => sub {
                 $self->export;
             });

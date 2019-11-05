@@ -26,7 +26,7 @@ package GCUtils;
 use strict;
 use Exporter;
 use Cwd 'abs_path';
-use Gtk2;
+use Gtk3;
 
 use base 'Exporter';
 our @EXPORT_OK = qw(glob localName);
@@ -38,12 +38,12 @@ our $quarterMargin = $margin / 4;
 sub updateUI
 {
     my $loopCount = 0;
-    my $nbEvent = Gtk2->events_pending;
+    my $nbEvent = Gtk3->events_pending;
     while ($nbEvent && ($loopCount < 30))
     {
-        Gtk2->main_iteration;
+        Gtk3->main_iteration;
         $loopCount++;
-        $nbEvent = Gtk2->events_pending;
+        $nbEvent = Gtk3->events_pending;
     }
 }
 
@@ -119,20 +119,8 @@ sub sizeToHuman
 sub getSafeFileName
 {
     my $file = shift;
-    my $dir  = shift;
     
     $file =~ s/[^-a-zA-Z0-9_.]/_/g;
-    # trying to cope with some long names (260 characters on Windows)
-    if ($^O =~ /win32/i)
-    {
-        my $maxFilenameLength = 257;
-        $maxFilenameLength = 257 - length($dir) if (defined $dir);
-        $file =~ s/_//g
-           if (length($file) > $maxFilenameLength);
-        $file = substr $file, 0, $maxFilenameLength
-           if (length($file) > $maxFilenameLength);
-    }
-
     return $file;
 }
 
@@ -472,7 +460,7 @@ sub inArrayTest
     return 0;
 }
 
-my $rc_style = Gtk2::RcStyle->new;
+my $rc_style = Gtk3::RcStyle->new;
 
 sub setWidgetPixmap
 {
@@ -536,7 +524,7 @@ sub downloadFile
     my ($url, $dest, $settings) = @_;
         my $debugPhase = $ENV{GCS_DEBUG_PLUGIN_PHASE};
         my $debugFile;
-        $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url,File::Spec->tmpdir)
+        $debugFile = File::Spec->tmpdir.'/'.GCUtils::getSafeFileName($url)
             if ($debugPhase > 0);
         my $response;
         my $result;

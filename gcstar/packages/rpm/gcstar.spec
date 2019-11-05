@@ -6,7 +6,7 @@ Release: 1
 Group: Applications/Databases
 License: GPL
 Source: gcstar-%{version}.tar.gz
-Requires: perl-Gtk2 >= 1.054
+Requires: perl-Gtk3 >= 1.054
 BuildRoot: %{_tmppath}/%{name}-root
 URL: https://gna.org/projects/gcstar/
 BuildArch: noarch

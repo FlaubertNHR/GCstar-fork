@@ -5,7 +5,7 @@
  -M filetest ^
  -M threads -M threads::shared ^
  -M JSON ^
- -M Glib::Object::Subclass -M Gtk2::SimpleList -M Gtk2::Gdk::Keysyms ^
+ -M Glib::Object::Subclass -M Gtk3::SimpleList -M Gtk3::Gdk::Keysyms ^
  -M Locale::Country ^
  -M MIME::Base64 -M Unicode::Normalize ^
  -M LWP -M LWP::Simple -M LWP::UserAgent -M Net::SMTP -M URI::Escape ^
@@ -19,7 +19,7 @@
  -a "..\lib\gcstar;lib" ^
  -a "..\share\gcstar;share" ^
  --link="%PERL%\site\lib\auto\Glib\Glib.dll" ^
- --link="%PERL%\site\lib\auto\Gtk2\Gtk2.dll" ^
+ --link="%PERL%\site\lib\auto\Gtk3\Gtk3.dll" ^
  --link="%PERL%\site\lib\auto\Cairo\Cairo.dll" ^
  -vvv
 

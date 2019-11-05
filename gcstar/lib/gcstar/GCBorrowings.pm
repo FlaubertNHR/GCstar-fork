@@ -110,7 +110,7 @@ use GCUtils;
                 my $file = $self->{file}->getValue;
                 if (!$file)
                 {
-                    my $dialog = Gtk2::MessageDialog->new($self,
+                    my $dialog = Gtk3::MessageDialog->new($self,
                                                           [qw/modal destroy-with-parent/],
                                                           'error',
                                                           'ok',
@@ -158,7 +158,7 @@ use GCUtils;
         $self->{parent} = $parent;
         $self->{lang} = $parent->{lang};
 
-        my $table = new Gtk2::Table(2,2,0);
+        my $table = new Gtk3::Table(2,2,0);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::halfMargin);
         $table->set_border_width($GCUtils::margin);
@@ -314,23 +314,23 @@ use GCUtils;
     {
         my $self = shift;
         
-        my $dialog = new Gtk2::Dialog($self->{parent}->{lang}->{BorrowersAdd},
+        my $dialog = new Gtk3::Dialog($self->{parent}->{lang}->{BorrowersAdd},
                                                         $self,
                                                         [qw/modal destroy-with-parent/],
                                                         @GCDialogs::okCancelButtons
                                                     );
         
-        my $table = new Gtk2::Table(2,2,0);
+        my $table = new Gtk3::Table(2,2,0);
                                                     
-        my $labelName = new Gtk2::Label($self->{parent}->{lang}->{BorrowersName});
+        my $labelName = new Gtk3::Label($self->{parent}->{lang}->{BorrowersName});
         $table->attach($labelName, 0, 1, 0, 1, 'expand', 'fill', 5, 5);
-        my $name = new Gtk2::Entry;
+        my $name = new Gtk3::Entry;
         $name->signal_connect('activate' => sub {$dialog->response('ok')});
         $table->attach($name, 1, 2, 0, 1, 'expand', 'fill', 5, 5);
  
-        my $labelEmail = new Gtk2::Label($self->{parent}->{lang}->{BorrowersEmail});
+        my $labelEmail = new Gtk3::Label($self->{parent}->{lang}->{BorrowersEmail});
         $table->attach($labelEmail, 0, 1, 1, 2, 'expand', 'fill', 5, 5);
-        my $email = new Gtk2::Entry;
+        my $email = new Gtk3::Entry;
         $email->signal_connect('activate' => sub {$dialog->response('ok')});
         $table->attach($email, 1, 2, 1, 2, 'expand', 'fill', 5, 5);
        
@@ -366,9 +366,9 @@ use GCUtils;
         $self->{options} = $parent->{options};
 
         my $borrowersFrame = new GCGroup($self->{parent}->{lang}->{BorrowersList});
-        my $hbox = new Gtk2::HBox(0,0);
+        my $hbox = new Gtk3::HBox(0,0);
         
-        $self->{people} = new Gtk2::SimpleList($parent->{lang}->{BorrowersName} => "text",
+        $self->{people} = new Gtk3::SimpleList($parent->{lang}->{BorrowersName} => "text",
                                                 $parent->{lang}->{BorrowersEmail} => "text");
         $self->{people}->set_column_editable(1, 1);
         $self->{people}->set_rules_hint(1);
@@ -383,28 +383,28 @@ use GCUtils;
         $self->{order} = 1;
         $self->{sort} = -1;
 
-        my $scrollPanelList = new Gtk2::ScrolledWindow;
+        my $scrollPanelList = new Gtk3::ScrolledWindow;
         $scrollPanelList->set_policy ('never', 'automatic');
         $scrollPanelList->set_shadow_type('etched-in');
         $scrollPanelList->set_border_width(0);
         $scrollPanelList->add($self->{people});
         
-        my $vboxButtons = new Gtk2::VBox(0,0);
-        my $addButton = Gtk2::Button->new_from_stock('gtk-add');
+        my $vboxButtons = new Gtk3::VBox(0,0);
+        my $addButton = Gtk3::Button->new_from_stock('gtk-add');
         $addButton->signal_connect('clicked' => sub {
                 $self->add;
             });
-        my $removeButton = Gtk2::Button->new_from_stock('gtk-remove');
+        my $removeButton = Gtk3::Button->new_from_stock('gtk-remove');
         $removeButton->signal_connect('clicked' => sub {
                 $self->removeCurrent;
             });
             
-        my $importButton = Gtk2::Button->new_from_stock('gtk-convert');
+        my $importButton = Gtk3::Button->new_from_stock('gtk-convert');
         $importButton->signal_connect('clicked' => sub {
                 $self->importBorrowers;
             });
             
-        #my $editButton = new Gtk2::Button($parent->{lang}->{BorrowersEdit});
+        #my $editButton = new Gtk3::Button($parent->{lang}->{BorrowersEdit});
         $vboxButtons->pack_start($addButton,0,0,$GCUtils::halfMargin);
         $vboxButtons->pack_start($removeButton,0,0,$GCUtils::halfMargin);
         $vboxButtons->pack_start($importButton,0,0,$GCUtils::halfMargin);
@@ -417,15 +417,15 @@ use GCUtils;
         $self->vbox->pack_start($borrowersFrame,1,1,0);
 
         my $templateFrame = new GCGroup($self->{parent}->{lang}->{BorrowersTemplate});
-        my $templateBox = new Gtk2::VBox(0,0);
+        my $templateBox = new Gtk3::VBox(0,0);
         $templateFrame->addWidget($templateBox);
 
         $self->{mailTemplate} = new GCLongText;
         $self->{mailTemplate}->set_size_request(-1,80);
 
-        my $hboxSubject = new Gtk2::HBox(0,0);
-        my $labelSubject = new Gtk2::Label($self->{parent}->{lang}->{BorrowersSubject});
-        $self->{subject} = new Gtk2::Entry;
+        my $hboxSubject = new Gtk3::HBox(0,0);
+        my $labelSubject = new Gtk3::Label($self->{parent}->{lang}->{BorrowersSubject});
+        $self->{subject} = new Gtk3::Entry;
         $hboxSubject->pack_start($labelSubject,0,0,0);
         $hboxSubject->pack_start($self->{subject},0,0,$GCUtils::halfMargin);
         
@@ -434,11 +434,11 @@ use GCUtils;
         $templateBox->pack_start($hboxSubject,0,0,0);
         $templateBox->pack_start($self->{mailTemplate},1,1,$GCUtils::halfMargin);
         
-        my $label1 = new Gtk2::Label($self->{parent}->{lang}->{BorrowersNotice1});
+        my $label1 = new Gtk3::Label($self->{parent}->{lang}->{BorrowersNotice1});
         $label1->set_alignment(0,0);
-        my $label2 = new Gtk2::Label($self->{parent}->{lang}->{BorrowersNotice2});
+        my $label2 = new Gtk3::Label($self->{parent}->{lang}->{BorrowersNotice2});
         $label2->set_alignment(0,0);
-        my $label3 = new Gtk2::Label($self->{parent}->{lang}->{BorrowersNotice3});
+        my $label3 = new Gtk3::Label($self->{parent}->{lang}->{BorrowersNotice3});
         $label3->set_alignment(0,0);
         $templateBox->pack_start($label1,0,0,0);
         $templateBox->pack_start($label2,0,0,0);
@@ -453,7 +453,7 @@ use GCUtils;
 
 {
     package GCBorrowedDialog;
-    use base "Gtk2::Dialog";
+    use base "Gtk3::Dialog";
 
     sub setList
     {
@@ -569,23 +569,23 @@ use GCUtils;
         $self->{parent} = $parent;
         $self->{options} = $parent->{options};
 
-        my $hbox = new Gtk2::HBox(0,0);
+        my $hbox = new Gtk3::HBox(0,0);
         
-        $self->{listModel} = new Gtk2::ListStore('Glib::String', 'Glib::String', 'Glib::String',
+        $self->{listModel} = new Gtk3::ListStore('Glib::String', 'Glib::String', 'Glib::String',
                                                  'Glib::Int', 'Glib::Int');
-        $self->{listView} = Gtk2::TreeView->new_with_model($self->{listModel});
+        $self->{listView} = Gtk3::TreeView->new_with_model($self->{listModel});
         $self->{listView}->set_rules_hint(1);
         $self->{listView}->set_headers_clickable(1);
 
         my @columns;
-        push @columns, Gtk2::TreeViewColumn->new_with_attributes('',
-                                                                 Gtk2::CellRendererText->new, 
+        push @columns, Gtk3::TreeViewColumn->new_with_attributes('',
+                                                                 Gtk3::CellRendererText->new, 
                                                                  'text' => 0);
-        push @columns, Gtk2::TreeViewColumn->new_with_attributes($parent->{lang}->{PanelBorrower},
-                                                                 Gtk2::CellRendererText->new, 
+        push @columns, Gtk3::TreeViewColumn->new_with_attributes($parent->{lang}->{PanelBorrower},
+                                                                 Gtk3::CellRendererText->new, 
                                                                  'text' => 1);
-        push @columns, Gtk2::TreeViewColumn->new_with_attributes($parent->{lang}->{BorrowedDate},
-                                                                 Gtk2::CellRendererText->new, 
+        push @columns, Gtk3::TreeViewColumn->new_with_attributes($parent->{lang}->{BorrowedDate},
+                                                                 Gtk3::CellRendererText->new, 
                                                                  'text' => 2);
         $self->{titleColumn} = $columns[0];
         for my $i (0..2)
@@ -611,19 +611,19 @@ use GCUtils;
             $self->showHistory;
         });
 
-        my $scrollPanelList = new Gtk2::ScrolledWindow;
+        my $scrollPanelList = new Gtk3::ScrolledWindow;
         $scrollPanelList->set_policy ('never', 'automatic');
         $scrollPanelList->set_shadow_type('etched-in');
         $scrollPanelList->set_border_width($GCUtils::margin);
         $scrollPanelList->add($self->{listView});
 
-        $self->{context} = new Gtk2::Menu;
-        $self->{returned} = Gtk2::MenuItem->new($parent->{lang}->{PanelReturned});
+        $self->{context} = new Gtk3::Menu;
+        $self->{returned} = Gtk3::MenuItem->new($parent->{lang}->{PanelReturned});
         $self->{returned}->signal_connect('activate', sub {
             $self->returnItem;
         });
         $self->{context}->append($self->{returned});
-        $self->{display} = Gtk2::MenuItem->new($parent->{lang}->{BorrowedDisplayInPanel});
+        $self->{display} = Gtk3::MenuItem->new($parent->{lang}->{BorrowedDisplayInPanel});
         $self->{display}->signal_connect('activate', sub {
             my $iter = $self->{listView}->get_selection->get_selected;
             my $idx = $self->{listModel}->get($iter, 4);
@@ -647,7 +647,7 @@ use GCUtils;
                       $parent->{lang}->{PanelReturnDate});
         $self->{history} = new GCMultipleList($self, 3, \@labels, 0, 2);
 
-        my $historyBox = new Gtk2::VBox(0,0);
+        my $historyBox = new Gtk3::VBox(0,0);
         $historyBox->set_border_width($GCUtils::margin);
         $historyBox->pack_start($self->{history}, 1, 1, 0);
 

@@ -301,7 +301,7 @@ if ($MULTI_PROCESS)
     }
 }
 
-use Gtk2;
+use Gtk3;
 use GCMainWindow;
 
 my %searchJob = ();
@@ -322,11 +322,11 @@ if ($MULTI_PROCESS)
         close RDATA;
     }
 }
-Gtk2->init;
+Gtk3->init;
 my $window = new GCFrame($options, $VERSION, \%searchJob);
 
-#Gtk2->set_locale;
-Gtk2->main;
+#Gtk3->set_locale;
+Gtk3->main;
 
 if ($^O =~ /win32/i)
 {

@@ -6,7 +6,7 @@ More information available on http://www.gcstar.org/
 Install
 -------
 
-You need to have Gtk2, perl and perl-gtk2 on your system.
+You need to have Gtk3, perl and perl-gtk3 on your system.
 
 Then launch install script (being root for a system wide installation).
 Here are available options:

@@ -2,15 +2,15 @@ Source: gcstar
 Section: x11
 Priority: optional
 Maintainer: Alexander Wirt <formorer@debian.org>, Nyall <nyall@zombiepigs.net>
-Build-Depends-Indep: libgtk2-perl, libwww-perl, libxml-parser-perl, libxml-simple-perl, libmp3-tag-perl, libogg-vorbis-header-pureperl-perl
+Build-Depends-Indep: libgtk3-perl, libwww-perl, libxml-parser-perl, libxml-simple-perl, libmp3-tag-perl, libogg-vorbis-header-pureperl-perl
 Build-Depends: debhelper (>= 7), dpatch
 Standards-Version: 3.8.0
 Homepage: http://www.gcstar.org/
 
 Package: gcstar
 Architecture: all
-Depends: libgtk2-perl, libwww-perl, libarchive-tar-perl, libxml-simple-perl, libxml-parser-perl, libarchive-zip-perl, libmp3-tag-perl, libogg-vorbis-header-pureperl-perl, libgd-gd2-perl, libgd-graph-perl, libgd-text-perl, libdate-calc-perl, ${perl:Depends}
-Recommends: libgtk2-spell-perl, libdatetime-format-strptime-perl, libmp3-info-perl, libcddb-perl, libnet-freedb-perl
+Depends: libgtk3-perl, libwww-perl, libarchive-tar-perl, libxml-simple-perl, libxml-parser-perl, libarchive-zip-perl, libmp3-tag-perl, libogg-vorbis-header-pureperl-perl, libgd-gd2-perl, libgd-graph-perl, libgd-text-perl, libdate-calc-perl, ${perl:Depends}
+Recommends: libgtk3-spell-perl, libdatetime-format-strptime-perl, libmp3-info-perl, libcddb-perl, libnet-freedb-perl
 Provides: gcfilms  
 Replaces: gcfilms 
 Conflicts: gcfilms (<= 6.4)

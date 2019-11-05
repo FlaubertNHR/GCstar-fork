@@ -23,18 +23,18 @@ package GCDialogs;
 ###################################################
 
 use strict;
-use Gtk2;
+use Gtk3;
 use utf8;
 
 our @okCancelButtons = ('gtk-cancel'=>'cancel', 'gtk-ok'=>'ok');
 
 my $hasAboutDialog = 1;
-eval 'Gtk2::AboutDialog->set_email_hook(undef, undef)';
+eval 'Gtk3::AboutDialog->set_email_hook(undef, undef)';
 $hasAboutDialog = 0 if $@;
 
 {
     package GCModalDialog;
-    use base "Gtk2::Dialog";
+    use base "Gtk3::Dialog";
     
     sub showMe
     {
@@ -60,7 +60,7 @@ $hasAboutDialog = 0 if $@;
         my ($self, $label) = @_;
         my @buttons = $self->action_area->get_children;
         my $tmpWidget = $buttons[0];
-        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
+        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk3::HBox');
         ($tmpWidget->get_children)[1]->set_label($label);        
     }
     
@@ -69,7 +69,7 @@ $hasAboutDialog = 0 if $@;
         my ($self, $label) = @_;
         my @buttons = $self->action_area->get_children;
         my $tmpWidget = $buttons[1];
-        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk2::HBox');
+        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk3::HBox');
         ($tmpWidget->get_children)[1]->set_label($label);        
     }
     
@@ -131,7 +131,7 @@ $hasAboutDialog = 0 if $@;
     
     if (!$hasAboutDialog)
     {
-        use base "Gtk2::Dialog";
+        use base "Gtk3::Dialog";
     }
     
     sub show
@@ -172,7 +172,7 @@ $hasAboutDialog = 0 if $@;
         if ($hasAboutDialog)
         {
             $self = {
-                about => new Gtk2::AboutDialog,
+                about => new Gtk3::AboutDialog,
                 parent => $parent
             };
             bless ($self, $class);
@@ -190,7 +190,7 @@ $hasAboutDialog = 0 if $@;
 
             if (-f $logoFile)
             {
-                my $logo = Gtk2::Gdk::Pixbuf->new_from_file($logoFile);
+                my $logo = Gtk3::Gdk::Pixbuf->new_from_file($logoFile);
                 $self->{about}->set_logo($logo);
             }
             $self->{about}->set_program_name('GCstar');
@@ -219,44 +219,44 @@ $hasAboutDialog = 0 if $@;
                                            'gtk-ok' => 'ok'
                                           );
             bless ($self, $class);
-    	    my $labelDesc = Gtk2::Label->new($parent->{lang}->{AboutDesc});
-    	    my $labelVersion = Gtk2::Label->new($parent->{lang}->{AboutVersion}.' '.$version);
-    	    #my $labelTeam = Gtk2::Label->new($parent->{lang}->{AboutTeam});
+    	    my $labelDesc = Gtk3::Label->new($parent->{lang}->{AboutDesc});
+    	    my $labelVersion = Gtk3::Label->new($parent->{lang}->{AboutVersion}.' '.$version);
+    	    #my $labelTeam = Gtk3::Label->new($parent->{lang}->{AboutTeam});
             
-            my $who = new Gtk2::Label($parent->{lang}->{AboutWho});
+            my $who = new Gtk3::Label($parent->{lang}->{AboutWho});
             
-            my $labelTranslation = Gtk2::Label->new($parent->{lang}->{AboutTranslation});
-    	    my $labelLicense = Gtk2::Label->new($parent->{lang}->{AboutLicense});
+            my $labelTranslation = Gtk3::Label->new($parent->{lang}->{AboutTranslation});
+    	    my $labelLicense = Gtk3::Label->new($parent->{lang}->{AboutLicense});
     	    $labelLicense->set_justify('center');
-    	    my $button = Gtk2::Button->new_with_mnemonic('_http://www.gcstar.org/');
+    	    my $button = Gtk3::Button->new_with_mnemonic('_http://www.gcstar.org/');
     	    $button->child->set_padding(10,0);
     	    $button->signal_connect('clicked', sub {
     	        my ($widget, $parent) = @_;
     	        (my $url = $widget->get_label) =~ s/^_//;
     	        $parent->launch($url, 'url');
     	    }, $parent);
-       	    my $labelDesign = Gtk2::Label->new($parent->{lang}->{AboutDesign});
+       	    my $labelDesign = Gtk3::Label->new($parent->{lang}->{AboutDesign});
     
     	    $self->vbox->set_homogeneous(0);
     	    if (-f $logoFile)
             {
-                my $image = Gtk2::Image->new_from_file($logoFile);
+                my $image = Gtk3::Image->new_from_file($logoFile);
                 $self->vbox->pack_start($image, 0, 0, 0);
             }
     	    $self->vbox->pack_start($labelDesc, 1, 1, 4);
     	    $self->vbox->pack_start($labelVersion, 1, 1, 4);
     	    $self->vbox->pack_start($labelLicense, 1, 1, 4);
-            $self->vbox->pack_start(Gtk2::HSeparator->new, 1, 1, 4);    	    
-    	    my $hbox = new Gtk2::HBox(0,0);
+            $self->vbox->pack_start(Gtk3::HSeparator->new, 1, 1, 4);    	    
+    	    my $hbox = new Gtk3::HBox(0,0);
     	    $hbox->pack_start($button, 1, 0, 10);
     	    $self->vbox->pack_start($hbox, 0, 0, 4);
-    	    my $hboxDesign = new Gtk2::HBox(0,0);
+    	    my $hboxDesign = new Gtk3::HBox(0,0);
     	    $self->vbox->pack_start($labelDesign, 1, 1, 4);
     	    $self->vbox->pack_start($hboxDesign, 0, 0, 4);
     	
-    	    my $teamButton = Gtk2::Button->new($parent->{lang}->{AboutTeam});
+    	    my $teamButton = Gtk3::Button->new($parent->{lang}->{AboutTeam});
     	    $teamButton->signal_connect('clicked' => sub {
-    	       my $dialog = Gtk2::MessageDialog->new($self,
+    	       my $dialog = Gtk3::MessageDialog->new($self,
 							   [qw/modal destroy-with-parent/],
 							   'info',
 							   'ok',
@@ -279,7 +279,7 @@ $hasAboutDialog = 0 if $@;
 
 {
     package GCImageDialog;
-    use base "Gtk2::Dialog";
+    use base "Gtk3::Dialog";
     use GCUtils 'localName';
     
     sub show
@@ -322,11 +322,11 @@ $hasAboutDialog = 0 if $@;
 
         if (-f localName($file))
         {
-            $self->{image} = Gtk2::Image->new;
-            $self->{originalPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file(localName($file));
+            $self->{image} = Gtk3::Image->new;
+            $self->{originalPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file(localName($file));
             $self->{image}->set_from_pixbuf($self->{originalPixbuf});
             $self->{image}->set_size_request(0,0);
-            $self->{scrollArea} = new Gtk2::ScrolledWindow;
+            $self->{scrollArea} = new Gtk3::ScrolledWindow;
             $self->{scrollArea}->set_policy ('automatic', 'automatic');
             $self->{scrollArea}->set_shadow_type('none');
             $self->{scrollArea}->add_with_viewport($self->{image});
@@ -374,7 +374,7 @@ $hasAboutDialog = 0 if $@;
         }
         else
         {
-            my $label = new Gtk2::Label;
+            my $label = new Gtk3::Label;
             $label->set_markup('<b>'.$parent->{lang}->{PanelImageNoImage}.'</b>');
             $self->vbox->pack_start($label,1,1,4 * $GCUtils::margin);
         }
@@ -385,7 +385,7 @@ $hasAboutDialog = 0 if $@;
 
 {
     package GCNumberEntryDialog;
-    use base "Gtk2::Dialog";
+    use base "Gtk3::Dialog";
 
     sub getUserValue
     {
@@ -414,12 +414,12 @@ $hasAboutDialog = 0 if $@;
                               @GCDialogs::okCancelButtons
                               );
 
-        my $label = Gtk2::Label->new($parent->{lang}->{DialogEnterNumber});
+        my $label = Gtk3::Label->new($parent->{lang}->{DialogEnterNumber});
         $label->set_line_wrap(1);
         $label->set_padding(5,0);
         $self->{value} = new GCNumeric(($min + $max) / 2, $min, $max, $step);
 
-        my $hboxRating = new Gtk2::HBox(1,10);
+        my $hboxRating = new Gtk3::HBox(1,10);
 
         $self->vbox->set_homogeneous(0);
         $self->vbox->set_spacing(20);
@@ -435,7 +435,7 @@ $hasAboutDialog = 0 if $@;
 
 {
     package GCDependenciesDialog;
-    use base "Gtk2::Dialog";
+    use base "Gtk3::Dialog";
 
     use GCUtils qw(glob localName);
 
@@ -504,8 +504,8 @@ $hasAboutDialog = 0 if $@;
         my @oks = ();
         foreach my $opt(sort @optionals)
         {
-            my $label1 = new Gtk2::Label($opt);
-            my $label2 = new Gtk2::Label;
+            my $label1 = new Gtk3::Label($opt);
+            my $label2 = new Gtk3::Label;
 
             $@ = '';
             eval "use $opt";
@@ -532,7 +532,7 @@ $hasAboutDialog = 0 if $@;
         }
 
         my $i = 0;
-        my $labelOpt = new Gtk2::Label;
+        my $labelOpt = new Gtk3::Label;
         $labelOpt->set_markup('<b>'.$self->{parent}->{lang}->{InstallOptional}.'</b>');
         $self->{tableDepend}->attach($labelOpt, 0, 2, $i, $i+1, 'expand', 'fill', 0, $GCUtils::margin);
         $i++;
@@ -566,11 +566,11 @@ $hasAboutDialog = 0 if $@;
 
         $self->{parent} = $parent;
 
-        $self->{tableDepend} = new Gtk2::Table(1, 2, 0);
+        $self->{tableDepend} = new Gtk3::Table(1, 2, 0);
         $self->{tableDepend}->set_row_spacings(10);
         $self->{tableDepend}->set_col_spacings(20);
         $self->{tableDepend}->set_border_width(10);
-        $self->{scrollDepend} = new Gtk2::ScrolledWindow;
+        $self->{scrollDepend} = new Gtk3::ScrolledWindow;
         $self->{scrollDepend}->set_policy ('automatic', 'automatic');
         $self->{scrollDepend}->add_with_viewport($self->{tableDepend});
         $self->{scrollDepend}->set_size_request(300, 200);
@@ -626,7 +626,7 @@ $hasAboutDialog = 0 if $@;
         my $self  = $class->SUPER::new($parent,
                                        $title || $parent->{lang}->{PanelDateSelect});
 
-        $self->{calendar} = new Gtk2::Calendar;
+        $self->{calendar} = new Gtk3::Calendar;
         $self->{calendar}->signal_connect('day-selected-double-click' => sub {
             $self->response('ok');
         });
@@ -645,7 +645,7 @@ $hasAboutDialog = 0 if $@;
     package GCPropertiesDialog;
 
     use Glib::Object::Subclass
-                Gtk2::Dialog::
+                Gtk3::Dialog::
     ;
     
     @GCPropertiesDialog::ISA = ('GCModalDialog');
@@ -672,7 +672,7 @@ $hasAboutDialog = 0 if $@;
             last if $response ne 'ok';
             my $errorMessage = $self->checkValues;
             last if !$errorMessage;
-            my  $dialog = Gtk2::MessageDialog->new_with_markup($self->{parent},
+            my  $dialog = Gtk3::MessageDialog->new_with_markup($self->{parent},
                     [qw/modal destroy-with-parent/],
                     'error',
                     'ok',
@@ -714,14 +714,14 @@ $hasAboutDialog = 0 if $@;
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $title = Gtk2::Stock->lookup('gtk-properties')->{label};
+        my $title = Gtk3::Stock->lookup('gtk-properties')->{label};
         $title =~ s/_//g;
         my $self  = $class->SUPER::new($parent,
                                        $title);
 
         $self->{parent} = $parent;
                               
-        my $table = new Gtk2::Table(14,4,0);
+        my $table = new Gtk3::Table(14,4,0);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::halfMargin);
         $table->set_border_width($GCUtils::margin);
@@ -862,7 +862,7 @@ $hasAboutDialog = 0 if $@;
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $title = Gtk2::Stock->lookup('gtk-find-and-replace')->{label};
+        my $title = Gtk3::Stock->lookup('gtk-find-and-replace')->{label};
         $title =~ s/_//g;
         my $self  = $class->SUPER::new($parent,
                                        $title,
@@ -875,12 +875,12 @@ $hasAboutDialog = 0 if $@;
         $self->{lang} = $parent->{lang};
         $self->{options} = $parent->{options};
                               
-        $self->{layoutTable} = new Gtk2::Table(4,2,0);
+        $self->{layoutTable} = new Gtk3::Table(4,2,0);
         $self->{layoutTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{layoutTable}->set_col_spacings($GCUtils::margin);
         $self->{layoutTable}->set_border_width($GCUtils::margin);
 
-        my $fieldLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceField});
+        my $fieldLabel = new Gtk3::Label($parent->{lang}->{QueryReplaceField});
         $fieldLabel->set_alignment(0,0.5);
         $self->{fieldsOption} = new GCFieldSelector(0, undef, 0);
         $self->{fieldsOption}->signal_connect('changed' => sub {
@@ -889,14 +889,14 @@ $hasAboutDialog = 0 if $@;
         $self->{layoutTable}->attach($fieldLabel, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
         $self->{layoutTable}->attach($self->{fieldsOption}, 1, 2, 0, 1, 'fill', 'expand', 0, 0);
 
-        my $oldLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceOld});
+        my $oldLabel = new Gtk3::Label($parent->{lang}->{QueryReplaceOld});
         $oldLabel->set_alignment(0,0.5);
 
         $self->{old} = new GCShortText;
         $self->{layoutTable}->attach($oldLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
         $self->{layoutTable}->attach($self->{old}, 1, 2, 1, 2, 'fill', 'expand', 0, 0);
                               
-        my $newLabel = new Gtk2::Label($parent->{lang}->{QueryReplaceNew});
+        my $newLabel = new Gtk3::Label($parent->{lang}->{QueryReplaceNew});
         $newLabel->set_alignment(0,0.5);
         $self->{new} = new GCShortText;
         $self->{layoutTable}->attach($newLabel, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
@@ -971,7 +971,7 @@ $hasAboutDialog = 0 if $@;
 
         $self->{doubleList} = new GCDoubleListWidget($withPixbuf, $unusedLabel, $usedLabel);
 
-        $self->{marginBox} = new Gtk2::VBox;
+        $self->{marginBox} = new Gtk3::VBox;
         $self->vbox->pack_start($self->{marginBox}, 0, 0, $GCUtils::halfMargin);
         $self->vbox->pack_start($self->{doubleList}, 1, 1, 0);
         
@@ -1072,7 +1072,7 @@ $hasAboutDialog = 0 if $@;
 
         $self->{fieldsDoubleList} = new GCFieldsSelectionWidget($parent->{parent}, $preList, $isIdList, $ignoreField);
 
-        $self->{marginBox} = new Gtk2::VBox;
+        $self->{marginBox} = new Gtk3::VBox;
         $self->vbox->pack_start($self->{marginBox}, 0, 0, $GCUtils::halfMargin);
         $self->vbox->pack_start($self->{fieldsDoubleList}, 1, 1, 0);
         
@@ -1103,10 +1103,10 @@ $hasAboutDialog = 0 if $@;
         $self->{ignoreFilter} = 1;
         $self->{autoAppend} = 0;
         my $dialog;
-        eval { $dialog = new Gtk2::FileChooserDialog($title, $parent, $action, @GCDialogs::okCancelButtons) };
+        eval { $dialog = new Gtk3::FileChooserDialog($title, $parent, $action, @GCDialogs::okCancelButtons) };
         if ($@)
         {
-            $self->{dialog}  = new Gtk2::FileSelection($title);
+            $self->{dialog}  = new Gtk3::FileSelection($title);
             $self->{dialog}->main_vbox->show_all;
             my @vboxChildren = $self->{dialog}->main_vbox->get_children;
             my @buttonBoxChildren = $vboxChildren[0]->get_children;
@@ -1139,7 +1139,7 @@ $hasAboutDialog = 0 if $@;
                 $self->{autoAppend} = $autoAppend;
                 my $filterAll;
                 $@ = '';
-                eval '$filterAll = new Gtk2::FileFilter';
+                eval '$filterAll = new Gtk3::FileFilter';
                 if (!$@)
                 {
                     $self->{ignoreFilter} = 0;
@@ -1253,7 +1253,7 @@ $hasAboutDialog = 0 if $@;
             foreach my $filterPattern (@filters)
             {
                 my $filter;
-                eval '$filter = new Gtk2::FileFilter';
+                eval '$filter = new Gtk3::FileFilter';
                 return if $@;
                 $filter->set_name($filterPattern->[0]);
                 if (ref($filterPattern->[1]))
@@ -1301,7 +1301,7 @@ $hasAboutDialog = 0 if $@;
             my $filename = $self->get_filename;
             if (-e localName($filename))
             {
-                my  $dialog = Gtk2::MessageDialog->new($self->{dialog},
+                my  $dialog = Gtk3::MessageDialog->new($self->{dialog},
                                                        [qw/modal destroy-with-parent/],
                                                        'question',
                                                        'yes-no',
@@ -1416,7 +1416,7 @@ $hasAboutDialog = 0 if $@;
             $self->{panel}->{$_}->setValues($parent->{panel}->getValues($_));
         }
 
-        my $scrollPanelItem = new Gtk2::ScrolledWindow;
+        my $scrollPanelItem = new Gtk3::ScrolledWindow;
         $scrollPanelItem->set_policy ('automatic', 'automatic');
         $scrollPanelItem->set_shadow_type('none');
         $scrollPanelItem->add_with_viewport($self->{panel});
@@ -1488,7 +1488,7 @@ $hasAboutDialog = 0 if $@;
 
 {
     package GCCriticalErrorDialog;
-    use base 'Gtk2::MessageDialog';
+    use base 'Gtk3::MessageDialog';
     
     sub new
     {
@@ -1506,7 +1506,7 @@ $hasAboutDialog = 0 if $@;
         
         my $label = $parent->{lang}->{MenuBugReport};
         $label =~ s/_//g;
-        my $bugReport = new Gtk2::Button($label);
+        my $bugReport = new Gtk3::Button($label);
         $self->action_area->pack_start($bugReport,0,0,0);
         $self->action_area->reorder_child($bugReport,0);
         $bugReport->show_all;

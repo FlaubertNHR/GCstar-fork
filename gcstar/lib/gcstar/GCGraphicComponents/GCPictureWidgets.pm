@@ -22,7 +22,7 @@ package GCImageListWidget;
 #
 ###################################################
 use utf8;
-use Gtk2;
+use Gtk3;
 
 use strict;
 
@@ -30,10 +30,10 @@ use strict;
     package GCItemImage;
     
     use Glib::Object::Subclass
-                Gtk2::Image::
+                Gtk3::Image::
     ;
     
-    @GCItemImage::ISA = ('Gtk2::Image', 'GCGraphicComponent');
+    @GCItemImage::ISA = ('Gtk3::Image', 'GCGraphicComponent');
 
     use File::Spec;
     use File::Basename;
@@ -44,8 +44,8 @@ use strict;
     {
         my ($proto, $options, $parent, $fixedSize, $width, $height) = @_;
         my $class = ref($proto) || $proto;
-#        my $self  = Gtk2::Image->new_from_file($parent->{defaultImage});
-        my $self  = Gtk2::Image->new;
+#        my $self  = Gtk3::Image->new_from_file($parent->{defaultImage});
+        my $self  = Gtk3::Image->new;
         $self->{options} = $options;
         #$self->{defaultImage} = $defaultImage;
         $self->{parent} = $parent;
@@ -116,12 +116,12 @@ use strict;
         my $pixbuf;
         eval
         {
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($displayedImage));
+            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($displayedImage));
         };
         if ($@)
         {
             $displayedImage = $self->{parent}->{defaultImage};
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($displayedImage));
+            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($displayedImage));
         }
         $self->{realImage} = $displayedImage;
         $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf, $self->{width}, $self->{height});
@@ -191,12 +191,12 @@ BEGIN {
     package GCImageButton;
 
     use Glib::Object::Subclass
-                Gtk2::Button::
+                Gtk3::Button::
     ;
     
     our $defaultImageDirectory = ''; # when adding a new picture
 
-    @GCImageButton::ISA = ('Gtk2::Button', 'GCGraphicComponent');
+    @GCImageButton::ISA = ('Gtk3::Button', 'GCGraphicComponent');
 
     use File::Basename;
     use Encode;
@@ -219,9 +219,9 @@ BEGIN {
     sub animateImg
     {
         my ($self, $from, $to) = @_;
-        my $pixbuf1 = Gtk2::Gdk::Pixbuf->new_from_file(localName($from));
+        my $pixbuf1 = Gtk3::Gdk::Pixbuf->new_from_file(localName($from));
         $pixbuf1 = GCUtils::scaleMaxPixbuf($pixbuf1, $self->{img}->{width}, $self->{img}->{height});
-        my $pixbuf2 = Gtk2::Gdk::Pixbuf->new_from_file(localName($to));
+        my $pixbuf2 = Gtk3::Gdk::Pixbuf->new_from_file(localName($to));
         $pixbuf2 = GCUtils::scaleMaxPixbuf($pixbuf2, $self->{img}->{width}, $self->{img}->{height});
         my $height = $pixbuf2->get_height;
         my $width = $pixbuf2->get_width;
@@ -437,9 +437,9 @@ BEGIN {
         $self->{linkedComponent} = $linked;
 
         $self->{flipActivated} = 1;
-        $self->{frontFlipImage} = Gtk2::Image->new_from_file($ENV{GCS_SHARE_DIR}.'/overlays/flip.png');
+        $self->{frontFlipImage} = Gtk3::Image->new_from_file($ENV{GCS_SHARE_DIR}.'/overlays/flip.png');
         $self->{frontFlipImage}->set_no_show_all(1);
-        $self->{backFlipImage} = Gtk2::Image->new_from_file($ENV{GCS_SHARE_DIR}.'/overlays/flip2.png');
+        $self->{backFlipImage} = Gtk3::Image->new_from_file($ENV{GCS_SHARE_DIR}.'/overlays/flip2.png');
         $self->{backFlipImage}->set_no_show_all(1);
         my $pixbuf = $self->{frontFlipImage}->get_pixbuf;
         my ($picWidth, $picHeight) = ($pixbuf->get_width, $pixbuf->get_height);
@@ -493,7 +493,7 @@ BEGIN {
         $self->signal_connect('key-press-event' => sub {
             return 0 if ! $self->{flipActivated};
             my ($widget, $event) = @_;
-            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+            my $key = Gtk3::Gdk->keyval_name($event->keyval);
             
             if (($key eq 'f') || ($key eq 'BackSpace'))
             {
@@ -538,7 +538,7 @@ BEGIN {
 
         $default = 'view' if !$default;
 
-        $self->{layout} = new Gtk2::Fixed;
+        $self->{layout} = new Gtk3::Fixed;
         $self->{layout}->put($img, 0, 0);
          $self->add($self->{layout});
         
@@ -576,14 +576,14 @@ BEGIN {
 
         #Drag and drop a picture on a button
         $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
-        my $target_list = Gtk2::TargetList->new();
-        my $atom1 = Gtk2::Gdk::Atom->new('text/uri-list');
-        my $atom2 = Gtk2::Gdk::Atom->new('text/plain');
+        my $target_list = Gtk3::TargetList->new();
+        my $atom1 = Gtk3::Gdk::Atom->new('text/uri-list');
+        my $atom2 = Gtk3::Gdk::Atom->new('text/plain');
         $target_list->add($atom1, 0, 0);
         $target_list->add($atom2, 0, 0);
         if ($^O =~ /win32/i)
         {
-            my $atom2 = Gtk2::Gdk::Atom->new('DROPFILES_DND');
+            my $atom2 = Gtk3::Gdk::Atom->new('DROPFILES_DND');
             $target_list->add($atom2, 0, 0);
         }
         $self->drag_dest_set_target_list($target_list);
@@ -621,15 +621,15 @@ BEGIN {
         my $parent;
         $parent = $self->{parent};
 
-        $self->{imgContext} = new Gtk2::Menu;
+        $self->{imgContext} = new Gtk3::Menu;
 
         if ($parent->{options}->tearoffMenus)
         {
-            $self->{imgContext}->append(Gtk2::TearoffMenuItem->new());
+            $self->{imgContext}->append(Gtk3::TearoffMenuItem->new());
         }
 
-        $self->{itemOpen} = Gtk2::ImageMenuItem->new_with_mnemonic($parent->{lang}->{ContextChooseImage});
-        my $itemOpenImage = Gtk2::Image->new_from_stock('gtk-open', 'menu');
+        $self->{itemOpen} = Gtk3::ImageMenuItem->new_with_mnemonic($parent->{lang}->{ContextChooseImage});
+        my $itemOpenImage = Gtk3::Image->new_from_stock('gtk-open', 'menu');
         $self->{itemOpen}->set_image($itemOpenImage);
         # This item will be deactivated if the component is locked
         $self->{itemOpen}->set_sensitive(!$self->{locked});
@@ -637,7 +637,7 @@ BEGIN {
             $self->changeImage;
         });
         $self->{imgContext}->append($self->{itemOpen});
-        $self->{itemShow} = Gtk2::ImageMenuItem->new_from_stock('gtk-zoom-100',undef);
+        $self->{itemShow} = Gtk3::ImageMenuItem->new_from_stock('gtk-zoom-100',undef);
         $self->{itemShow}->signal_connect("activate" , sub {
             $self->showImage;
         });
@@ -647,7 +647,7 @@ BEGIN {
 
         if ($self->{linkedComponent})
         {
-            $self->{itemFlip} = Gtk2::MenuItem->new($self->{flipped} ?
+            $self->{itemFlip} = Gtk3::MenuItem->new($self->{flipped} ?
                                                         $parent->{lang}->{ContextImgFront} :
                                                         $parent->{lang}->{ContextImgBack});
             $self->{itemFlip}->signal_connect("activate" , sub {
@@ -656,7 +656,7 @@ BEGIN {
             $self->{imgContext}->append($self->{itemFlip});
         }
 
-        $self->{itemClear} = Gtk2::ImageMenuItem->new_from_stock('gtk-clear',undef);
+        $self->{itemClear} = Gtk3::ImageMenuItem->new_from_stock('gtk-clear',undef);
         # This item will be deactivated if the component is locked
         $self->{itemClear}->set_sensitive(!$self->{locked});
         $self->{itemClear}->signal_connect("activate" , sub {
@@ -667,8 +667,8 @@ BEGIN {
         $self->{itemClear}->set_sensitive(0) if $self->isDefaultImage();
         $self->{imgContext}->show_all;
 
-        my $itemOpenWith = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{ContextOpenWith});
-        $self->{menuOpenWith} = Gtk2::Menu->new;
+        my $itemOpenWith = Gtk3::MenuItem->new_with_mnemonic($parent->{lang}->{ContextOpenWith});
+        $self->{menuOpenWith} = Gtk3::Menu->new;
 
         if ($hasGnome2VFS && ($parent->{options}->programs eq 'system' || $parent->{options}->imageEditor eq ''))
         { 
@@ -682,7 +682,7 @@ BEGIN {
             foreach (@mimeList)
             {
                 my $launchApp = $_;
-                my $item = Gtk2::MenuItem->new_with_mnemonic($launchApp->get_name);
+                my $item = Gtk3::MenuItem->new_with_mnemonic($launchApp->get_name);
                 $item->signal_connect ('activate' => sub {
                         $self->openWith($launchApp);
                 });
@@ -694,7 +694,7 @@ BEGIN {
         elsif ($parent->{options}->programs eq 'system' || $parent->{options}->imageEditor eq '')
         {
             # Can't parse applications, so use system default app  
-            my $item = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{ContextImageEditor});
+            my $item = Gtk3::MenuItem->new_with_mnemonic($parent->{lang}->{ContextImageEditor});
 
             my $command;
             $command = ($^O =~ /win32/i) ? ''
@@ -716,7 +716,7 @@ BEGIN {
         else
         {
             # Use user defined app  
-            my $item = Gtk2::MenuItem->new_with_mnemonic($parent->{lang}->{ContextImageEditor});
+            my $item = Gtk3::MenuItem->new_with_mnemonic($parent->{lang}->{ContextImageEditor});
             $item->signal_connect ('activate' => sub {
                      $self->openWithImageEditor($parent->{options}->imageEditor);
             });
@@ -734,8 +734,8 @@ BEGIN {
         
         if (exists $self->{extraStock})
         {
-            $self->{imgContext}->append(Gtk2::SeparatorMenuItem->new);
-            $self->{extraMenu} = Gtk2::ImageMenuItem->new_from_stock($self->{extraStock}, undef);
+            $self->{imgContext}->append(Gtk3::SeparatorMenuItem->new);
+            $self->{extraMenu} = Gtk3::ImageMenuItem->new_from_stock($self->{extraStock}, undef);
             $self->{extraMenu}->set_sensitive(!$self->{locked});
             $self->{extraMenu}->signal_connect('activate' => $self->{extraCallback});
             $self->{imgContext}->append($self->{extraMenu});
@@ -859,10 +859,10 @@ BEGIN {
     package GCImageListWidget;
     
         use Glib::Object::Subclass
-                Gtk2::VBox::
+                Gtk3::VBox::
     ;
     
-    @GCImageListWidget::ISA = ('Gtk2::VBox', 'GCGraphicComponent');
+    @GCImageListWidget::ISA = ('Gtk3::VBox', 'GCGraphicComponent');
     
     
     
@@ -880,7 +880,7 @@ BEGIN {
         $self->{pictureHeight} = $info->{pictureHeight};
         $self->{nbLines} = 0;
         
-		my $hboxActions = new Gtk2::HBox(0,0);
+		my $hboxActions = new Gtk3::HBox(0,0);
 
         # If list belongs to an expander, set box size to a reasonable size
         $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
@@ -892,8 +892,8 @@ BEGIN {
             }
         });
 
-        $self->{list} = Gtk2::Table->new(1,2,1);
-        my $scroll = new Gtk2::ScrolledWindow;
+        $self->{list} = Gtk3::Table->new(1,2,1);
+        my $scroll = new Gtk3::ScrolledWindow;
         $scroll->set_policy ('automatic', 'automatic');
         $scroll->set_shadow_type('etched-in');
         $scroll->set_size_request(-1, 120);
@@ -928,7 +928,7 @@ BEGIN {
         #FIXME Without this hack, the pictures are not initially shown until something is done
         #It seems to force a refresh
         Glib::Timeout->add(100, sub {
-            $self->{list}->signal_emit('size-allocate', Gtk2::Gdk::Rectangle->new(0,0,$self->{list}->allocation->width,$self->{list}->allocation->height));
+            $self->{list}->signal_emit('size-allocate', Gtk3::Gdk::Rectangle->new(0,0,$self->{list}->allocation->width,$self->{list}->allocation->height));
             return 0;
         });
     }

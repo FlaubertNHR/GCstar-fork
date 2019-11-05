@@ -141,7 +141,7 @@ use GCDialogs;
                 if (($self->{module}->wantsFieldsSelection)
                     && (scalar @{$self->{fields}} == 0))
                 {
-                    my $dialog = Gtk2::MessageDialog->new($self,
+                    my $dialog = Gtk3::MessageDialog->new($self,
                                                               [qw/modal destroy-with-parent/],
                                                               'error',
                                                               'ok',
@@ -169,7 +169,7 @@ use GCDialogs;
                     $type ||= 'info';
                     if ($info)
                     {
-                        my $dialog = Gtk2::MessageDialog->new($self,
+                        my $dialog = Gtk3::MessageDialog->new($self,
                                                               [qw/modal destroy-with-parent/],
                                                               $type,
                                                               'ok',
@@ -183,7 +183,7 @@ use GCDialogs;
                 }
                 else
                 {
-                    my $dialog = Gtk2::MessageDialog->new($self,
+                    my $dialog = Gtk3::MessageDialog->new($self,
                                                           [qw/modal destroy-with-parent/],
                                                           'error',
                                                           'ok',
@@ -360,7 +360,7 @@ use GCDialogs;
                 }
                 if ($option->{buttonLabel})
                 {
-                    my $button = Gtk2::Button->new($module->getLang->{$option->{buttonLabel}});
+                    my $button = Gtk3::Button->new($module->getLang->{$option->{buttonLabel}});
                     $button->signal_connect('clicked' => $option->{buttonCallback}, [$self,$widget]);
                     $self->{optionsTable}->attach($button, 2, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
                 }
@@ -368,16 +368,16 @@ use GCDialogs;
             }
 #            elsif ($type eq 'colorSelection')
 #            {
-#                $widget = new Gtk2::HBox(0,0);
-#                $widget->pack_start(new Gtk2::Label($label), 0,0,0);
-#                my $entry = new Gtk2::Entry;
+#                $widget = new Gtk3::HBox(0,0);
+#                $widget->pack_start(new Gtk3::Label($label), 0,0,0);
+#                my $entry = new Gtk3::Entry;
 #                $entry->set_text($value);
 #                $widget->pack_start($entry, 1,1,5);
 #
-#                my $button = Gtk2::Button->new_from_stock('gtk-select-color');
+#                my $button = Gtk3::Button->new_from_stock('gtk-select-color');
 #                $button->signal_connect('clicked' => sub {
-#                    my $dialog = new Gtk2::ColorSelectionDialog($label);
-#                    my $previous = Gtk2::Gdk::Color->parse($entry->get_text);
+#                    my $dialog = new Gtk3::ColorSelectionDialog($label);
+#                    my $previous = Gtk3::Gdk::Color->parse($entry->get_text);
 #                    $dialog->colorsel->set_current_color($previous) if $previous;
 #                    my $response = $dialog->run;
 #                    if ($response eq 'ok')
@@ -420,7 +420,7 @@ use GCDialogs;
         if ($module->wantsFieldsSelection)
         {
             $self->{optionsTable}->resize($row, 3);
-            $self->{fieldsSelection} = new Gtk2::Button($self->{fieldsButtonLabel});
+            $self->{fieldsSelection} = new Gtk3::Button($self->{fieldsButtonLabel});
             $self->{parent}->{tooltips}->set_tip($self->{fieldsSelection},
                                                  $self->{fieldsTip});
             $self->{optionsTable}->attach($self->{fieldsSelection},
@@ -480,19 +480,19 @@ use GCDialogs;
         $self->{type} = $type;
         
         $self->{optionsFrame} = new GCGroup($parent->{lang}->{OptionsTitle});
-        $self->{optionsTable} = new Gtk2::Table(0,3);
+        $self->{optionsTable} = new Gtk3::Table(0,3);
         $self->{optionsTable}->set_border_width($GCUtils::halfMargin);
         $self->{optionsTable}->set_col_spacings($GCUtils::margin);
         $self->{optionsTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{optionsFrame}->addWidget($self->{optionsTable});
 
-        #$self->{fileVbox} = new Gtk2::VBox(0,0);
+        #$self->{fileVbox} = new Gtk3::VBox(0,0);
 
-        #my $sep = new Gtk2::HSeparator;
-        #my $hbox = new Gtk2::HBox(0,0);
+        #my $sep = new Gtk3::HSeparator;
+        #my $hbox = new Gtk3::HBox(0,0);
         
         $self->{dataFrame} = new GCGroup($parent->{lang}->{ImportExportData});
-        $self->{dataTable} = new Gtk2::Table(1,2);
+        $self->{dataTable} = new Gtk3::Table(1,2);
         $self->{dataTable}->set_border_width($GCUtils::halfMargin);
         $self->{dataTable}->set_col_spacings($GCUtils::margin);
         $self->{dataTable}->set_row_spacings($GCUtils::halfMargin);

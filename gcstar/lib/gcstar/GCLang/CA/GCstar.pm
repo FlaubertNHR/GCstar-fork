@@ -216,7 +216,7 @@ podeu usar <b>el botó situat devall dels detalls de la pel·lícula</b>.',
         'RandomOkTip'=> 'Accepta aquest element',
                         
         'AboutTitle' => 'A propòsit de GCstar',
-        'AboutDesc' => 'Gtk2 Catàleg de pel·lícules',
+        'AboutDesc' => 'Gtk3 Catàleg de pel·lícules',
         'AboutVersion' => 'Versió',
         'AboutTeam' => 'Equip',
         'AboutWho' => 'Christian Jodar (Tian): Gestió del projecte, Programació

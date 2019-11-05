@@ -212,7 +212,7 @@ Da biste odredili koji sajt je vlasnik informacija, možete da koristite <b>dugm
         'RandomOkTip'=> 'Biram ovaj film',
         
         'AboutTitle' => 'O GCstar',
-        'AboutDesc' => 'Gtk2 Katalog Filmova',
+        'AboutDesc' => 'Gtk3 Katalog Filmova',
         'AboutVersion' => 'Verzija',
         'AboutTeam' => 'Tim',
         'AboutWho' => 'Christian Jodar (Tian): Vođa projekta, Programer

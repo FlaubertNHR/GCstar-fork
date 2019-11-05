@@ -22,7 +22,7 @@ package GCWidgets;
 #
 ###################################################
 use utf8;
-use Gtk2;
+use Gtk3;
 
 use strict;
 
@@ -139,7 +139,7 @@ sub createWidget
 
 our $hasSpellChecker;
 BEGIN {
-    eval 'use Gtk2::Spell';
+    eval 'use Gtk3::Spell';
     if ($@)
     {
         $hasSpellChecker = 0;

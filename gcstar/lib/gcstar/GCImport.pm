@@ -45,14 +45,14 @@ sub loadImporters
     }
 }
 
-use Gtk2;
+use Gtk3;
 use GCExportImport;
 
 
 {
     package GCImportDialog;
     use Glib::Object::Subclass
-                Gtk2::Dialog::
+                Gtk3::Dialog::
     ;
     
     @GCImportDialog::ISA = ('GCExportImportDialog');
@@ -109,16 +109,16 @@ use GCExportImport;
         my $self  = $class->SUPER::new($parent, $parent->{lang}->{ImportListTitle}, 'import');
         bless ($self, $class);
 
-        my $vboxInsert = new Gtk2::VBox(0,0);
+        my $vboxInsert = new Gtk3::VBox(0,0);
         $vboxInsert->set_border_width(0);
         
-        $self->{newList} = new Gtk2::RadioButton(undef, $parent->{lang}->{ImportNewList});
-        $self->{currentList} = new Gtk2::RadioButton($self->{newList}->get_group, $parent->{lang}->{ImportCurrentList});
+        $self->{newList} = new Gtk3::RadioButton(undef, $parent->{lang}->{ImportNewList});
+        $self->{currentList} = new Gtk3::RadioButton($self->{newList}->get_group, $parent->{lang}->{ImportCurrentList});
                 
 #        $vboxInsert->pack_start($self->{newList},1,1,0);
 #        $vboxInsert->pack_start($self->{currentList},1,1,0);
 #        
-#        $self->vbox->pack_start(new Gtk2::HSeparator, 1, 1, 5);
+#        $self->vbox->pack_start(new Gtk3::HSeparator, 1, 1, 5);
 #        $self->vbox->pack_start($vboxInsert,0,0,0);
 
         $self->{dataTable}->resize(4, 2);

@@ -1818,7 +1818,7 @@ our $linkNameSeparator = '##';
     }
 }
 
-use Gtk2;
+use Gtk3;
 
 {
     package GCModelsDialog;
@@ -1901,10 +1901,10 @@ use Gtk2;
         bless ($self, $class);
         $self->{parent} = $parent;
 
-        my $column = Gtk2::TreeViewColumn->new_with_attributes('', Gtk2::CellRendererText->new, 
+        my $column = Gtk3::TreeViewColumn->new_with_attributes('', Gtk3::CellRendererText->new, 
                                                                'text' => 0);
-        $self->{modelsModel} = new Gtk2::TreeStore('Glib::String');
-        $self->{modelsList} = Gtk2::TreeView->new_with_model($self->{modelsModel});
+        $self->{modelsModel} = new Gtk3::TreeStore('Glib::String');
+        $self->{modelsList} = Gtk3::TreeView->new_with_model($self->{modelsModel});
         $self->{modelsList}->append_column($column);
         $self->{modelsList}->set_headers_visible(0);
         $self->{modelsList}->signal_connect ('row-activated' => sub {
@@ -1912,7 +1912,7 @@ use Gtk2;
              $self->response('ok');
         });        
 
-        my $scrollPanelList = new Gtk2::ScrolledWindow;
+        my $scrollPanelList = new Gtk3::ScrolledWindow;
         $scrollPanelList->set_border_width(5);
         $scrollPanelList->set_policy('never', 'automatic');
         $scrollPanelList->set_shadow_type('etched-in');
@@ -2600,13 +2600,13 @@ use Gtk2;
         bless ($self, $class);
 
         $self->{parent} = $parent;
-        $self->{tooltips} = Gtk2::Tooltips->new();
+        $self->{tooltips} = Gtk3::Tooltips->new();
         
         $self->{currentField} = -1;
         $self->{currentFilter} = -1;
         $self->{fieldsPrefix} = 'gcsfield';
         
-        my $hboxCollectionName = new Gtk2::HBox(0,0);
+        my $hboxCollectionName = new Gtk3::HBox(0,0);
         my $collectionNameLabel = new GCLabel($parent->{lang}->{ModelName});
         $self->{collectionName} = new GCShortText;
         $self->{tooltips}->set_tip($self->{collectionName},
@@ -2614,15 +2614,15 @@ use Gtk2;
         $hboxCollectionName->pack_start($collectionNameLabel, 0, 0, $GCUtils::margin);
         $hboxCollectionName->pack_start($self->{collectionName}, 1, 1, 0);
         
-        $self->{notebook} = new Gtk2::Notebook;
+        $self->{notebook} = new Gtk3::Notebook;
         $self->{notebook}->set_tab_pos('left');
         $self->{notebook}->set_show_border(0);
         
-        my $vboxFields = new Gtk2::VBox(0,0);
-        my $vboxOptions = new Gtk2::VBox(0,0);
-        my $vboxFilters = new Gtk2::VBox(0,0);
+        my $vboxFields = new Gtk3::VBox(0,0);
+        my $vboxOptions = new Gtk3::VBox(0,0);
+        my $vboxFilters = new Gtk3::VBox(0,0);
 
-        $self->{fieldsList} = new Gtk2::SimpleList(
+        $self->{fieldsList} = new Gtk3::SimpleList(
             '' => "text"
         );
         $self->{fieldsList}->signal_connect (cursor_changed => sub {
@@ -2634,13 +2634,13 @@ use Gtk2;
         });
         
         $self->{fieldsList}->set_headers_visible(0);
-        my $vboxFieldsList = new Gtk2::VBox(0,0);
-        $self->{scrollPanelFields} = new Gtk2::ScrolledWindow;
+        my $vboxFieldsList = new Gtk3::VBox(0,0);
+        $self->{scrollPanelFields} = new Gtk3::ScrolledWindow;
         $self->{scrollPanelFields}->set_policy ('automatic', 'automatic');
         $self->{scrollPanelFields}->set_shadow_type('etched-in');
         $self->{scrollPanelFields}->add($self->{fieldsList});
         $vboxFieldsList->pack_start($self->{scrollPanelFields},1,1,0);
-        my $hboxFieldsActions = new Gtk2::HBox(0,0);
+        my $hboxFieldsActions = new Gtk3::HBox(0,0);
         my $addButton = GCButton->newFromStock('gtk-add', 0);
         $addButton->signal_connect('clicked' => sub {
                 $self->addField;
@@ -2653,7 +2653,7 @@ use Gtk2;
         $hboxFieldsActions->pack_start($self->{removeButton},1,1,$GCUtils::halfMargin);  
         $vboxFieldsList->pack_start($hboxFieldsActions,0,0,$GCUtils::halfMargin);
 
-        my $vboxMove = new Gtk2::VBox(0,0);
+        my $vboxMove = new Gtk3::VBox(0,0);
         $self->{toUp} =GCButton->newFromStock('gtk-go-up', 0);
         $self->{toUp}->signal_connect('clicked' => sub {
             $self->moveDownUp(-1);
@@ -2665,7 +2665,7 @@ use Gtk2;
         $vboxMove->pack_start($self->{toUp}, 0, 0, $GCUtils::margin);
         $vboxMove->pack_start($self->{toDown}, 0, 0, $GCUtils::margin);
         
-        $self->{fieldsOptionsTable} = new Gtk2::Table(18, 4);
+        $self->{fieldsOptionsTable} = new Gtk3::Table(18, 4);
         $self->{fieldsOptionsTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{fieldsOptionsTable}->set_col_spacings($GCUtils::margin);
         $self->{fieldsOptionsTable}->set_border_width($GCUtils::margin);
@@ -2771,15 +2771,15 @@ use Gtk2;
         $self->{fieldsOptionsTable}->attach($self->{params}->{values}, 3, 4, 16, 17, ['expand', 'fill'], 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($self->{valuesListLegend}, 3, 4, 17, 18, ['expand', 'fill'], 'fill', 0, 0);  
         
-        $self->{scrollFieldsPane} = new Gtk2::ScrolledWindow;
+        $self->{scrollFieldsPane} = new Gtk3::ScrolledWindow;
         $self->{scrollFieldsPane}->set_policy ('never', 'automatic');
         $self->{scrollFieldsPane}->set_shadow_type('none');
         $self->{scrollFieldsPane}->set_border_width($GCUtils::margin);
         $self->{scrollFieldsPane}->add_with_viewport($self->{fieldsOptionsTable});
 
-        my $hboxFields = new Gtk2::HBox(0,0);
+        my $hboxFields = new Gtk3::HBox(0,0);
         $hboxFields->set_border_width($GCUtils::margin);
-        $self->{fieldsPane} = new Gtk2::HPaned;
+        $self->{fieldsPane} = new Gtk3::HPaned;
         $self->{fieldsPane}->signal_connect('size-allocate' => sub {
             $self->{scrollPanelFilters}->set_size_request($self->{scrollPanelFields}->allocation->width, -1);
         });
@@ -2789,7 +2789,7 @@ use Gtk2;
         $self->{fieldsPane}->pack2($self->{scrollFieldsPane},1,0);
         $vboxFields->pack_start($self->{fieldsPane}, 1, 1, 0);
 
-        my $optionsTable = new Gtk2::Table(9, 4);
+        my $optionsTable = new Gtk3::Table(9, 4);
         $optionsTable->set_row_spacings($GCUtils::halfMargin);
         $optionsTable->set_col_spacings($GCUtils::margin);
         $optionsTable->set_border_width($GCUtils::margin);
@@ -2834,7 +2834,7 @@ use Gtk2;
         });
 
 
-        $self->{filtersList} = new Gtk2::SimpleList('' => "text");
+        $self->{filtersList} = new Gtk3::SimpleList('' => "text");
         $self->{filtersList}->set_model($self->{fieldsList}->get_model);
         $self->{filtersList}->signal_connect (cursor_changed => sub {
             my ($sl, $path, $column) = @_;
@@ -2844,7 +2844,7 @@ use Gtk2;
         });
 
         $self->{filtersList}->set_headers_visible(0);
-        $self->{scrollPanelFilters} = new Gtk2::ScrolledWindow;
+        $self->{scrollPanelFilters} = new Gtk3::ScrolledWindow;
         $self->{scrollPanelFilters}->set_policy ('automatic', 'automatic');
         $self->{scrollPanelFilters}->set_shadow_type('etched-in');
         $self->{scrollPanelFilters}->add($self->{filtersList});
@@ -2862,7 +2862,7 @@ use Gtk2;
         $self->{tooltips}->set_tip($self->{filter}->{quick},
                                    $parent->{lang}->{ModelTooltipQuick});
 
-        $self->{filtersOptionsTable} = new Gtk2::Table(4, 4);
+        $self->{filtersOptionsTable} = new Gtk3::Table(4, 4);
         $self->{filtersOptionsTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{filtersOptionsTable}->set_col_spacings($GCUtils::margin);
         $self->{filtersOptionsTable}->set_border_width($GCUtils::margin);
@@ -2873,7 +2873,7 @@ use Gtk2;
         $self->{filtersOptionsTable}->attach($self->{filter}->{numeric}, 2, 4, 2, 3, 'fill', 'fill', 0, 0);  
         $self->{filtersOptionsTable}->attach($self->{filter}->{quick}, 2, 4, 3, 4, 'fill', 'fill', 0, 0);  
 
-        my $hboxFilters = new Gtk2::HBox(0,0);
+        my $hboxFilters = new Gtk3::HBox(0,0);
         $hboxFilters->set_border_width($GCUtils::margin);
         $hboxFilters->pack_start($self->{scrollPanelFilters}, 0, 0, 0);
         $hboxFilters->pack_start($self->{filtersOptionsTable}, 1, 1, $GCUtils::halfMargin);

@@ -23,12 +23,12 @@ package GCExtract;
 ###################################################
 
 use strict;
-use Gtk2;
+use Gtk3;
 
 {
     package GCExtractDialog;
 
-    use base qw 'Gtk2::Dialog';
+    use base qw 'Gtk3::Dialog';
 
     sub show
     {
@@ -90,7 +90,7 @@ use Gtk2;
         $self->{extractedArray} = $infoExtractor->getFields;
         #['length', 'size', 'type', 'audioEncoding'];
 
-        my $table = new Gtk2::Table(4,2);
+        my $table = new Gtk3::Table(4,2);
         $table->set_col_spacings(10);
         $table->set_row_spacings(10);
         $table->set_border_width(10);
@@ -99,9 +99,9 @@ use Gtk2;
         foreach (@{$self->{extractedArray}})
         {
             (my $capsField = $_) =~ s/^(.)/\U$1\E/;
-            $self->{$_.'Cb'} = new Gtk2::CheckButton($model->getDisplayedLabel($_).$parent->{lang}->{Separator});
+            $self->{$_.'Cb'} = new Gtk3::CheckButton($model->getDisplayedLabel($_).$parent->{lang}->{Separator});
             $self->{$_.'Cb'}->set_active(1);
-            $self->{$_} = new Gtk2::Label;
+            $self->{$_} = new Gtk3::Label;
             $table->attach($self->{$_.'Cb'}, 0, 1, $i, $i+1, 'fill', 'fill', 0, 0);
             $table->attach($self->{$_}, 1, 2, $i, $i+1, 'fill', 'fill', 0, 0);
             $i++;
@@ -109,7 +109,7 @@ use Gtk2;
 
         $self->vbox->pack_start($table,1,1,0);
 
-        $self->{importButton} = new Gtk2::Button($parent->{lang}->{ExtractImport});
+        $self->{importButton} = new Gtk3::Button($parent->{lang}->{ExtractImport});
         $self->add_action_widget($self->{importButton}, 'ok');
 
         $self->{parent} = $parent;

@@ -204,7 +204,7 @@ use GCExport::GCExportBase;
         my ($self, $data) = @_;
         my ($parent, $list) = @{$data};
         (my $template = $list->getValue) =~ s/ /_/g;
-        my $dialog = new Gtk2::Dialog($self->getLang->{Preview}.' - '.$list->getValue,
+        my $dialog = new Gtk3::Dialog($self->getLang->{Preview}.' - '.$list->getValue,
                                       $parent,
                                       [qw/modal destroy-with-parent/],
                                       'gtk-ok' => 'ok',
@@ -221,13 +221,13 @@ use GCExport::GCExportBase;
         }
         if (-f localName($picFile))
         {
-            my $image = Gtk2::Image->new_from_file(localName($picFile));
+            my $image = Gtk3::Image->new_from_file(localName($picFile));
             $image->set_padding(10,10);
             $dialog->vbox->pack_start($image,0,0,0);
         }
         else
         {
-            my $label = new Gtk2::Label;
+            my $label = new Gtk3::Label;
             $label->set_markup('<b>'.$self->getLang->{NoPreview}.'</b>');
             $dialog->vbox->pack_start($label,1,1,0);
             $dialog->set_default_size(300,300);

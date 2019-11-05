@@ -22,7 +22,7 @@ package GCBookmarks;
 #
 ###################################################
 use utf8;
-use Gtk2;
+use Gtk3;
 
 our $bookmarksFile = 'GCbookmarks.conf';
 
@@ -86,7 +86,7 @@ use strict;
 
 {
     package GCBookmarksFolders;
-    use base 'Gtk2::TreeView';
+    use base 'Gtk3::TreeView';
 
     sub new
     {
@@ -95,10 +95,10 @@ use strict;
 
         my $self = $class->SUPER::new();
         $self->{class} = $class;
-        $self->{model} = new Gtk2::TreeStore('Glib::String', 'Glib::Int');
+        $self->{model} = new Gtk3::TreeStore('Glib::String', 'Glib::Int');
         $self->set_model($self->{model});
         $self->{parent} = $parent;
-        my $column = Gtk2::TreeViewColumn->new_with_attributes($parent->{lang}->{BookmarksFolder}, Gtk2::CellRendererText->new, 
+        my $column = Gtk3::TreeViewColumn->new_with_attributes($parent->{lang}->{BookmarksFolder}, Gtk3::CellRendererText->new, 
                                                                'text' => 0, 'editable' => 1);
         $self->append_column($column);
         
@@ -126,7 +126,7 @@ use strict;
 
         $self->signal_connect('key-press-event' => sub {
                 my ($widget, $event) = @_;
-                my $key = Gtk2::Gdk->keyval_name($event->keyval);
+                my $key = Gtk3::Gdk->keyval_name($event->keyval);
                 if ($key eq 'Delete')
                 {
                     $self->removeFolder;
@@ -239,7 +239,7 @@ use strict;
         $self->{currentIdx} = 0;
         $self->{model}->clear;
         $self->addBookmarksDir($bookmarks, undef);
-        $self->expand_row(Gtk2::TreePath->new_from_string('0'), 0);
+        $self->expand_row(Gtk3::TreePath->new_from_string('0'), 0);
         $self->{parent}->setBookmarksList($self->{bookmarks}->[$self->{currentIdx}]);
     }
 
@@ -334,7 +334,7 @@ use GCDialogs;
         bless($self, $class);
         $self->{entry} = new GCShortText;
         $self->{entry}->signal_connect('activate' => sub {$self->response('ok')} );
-        my $hbox = new Gtk2::HBox(0,0);
+        my $hbox = new Gtk3::HBox(0,0);
         $hbox->pack_start($self->{entry},1,1,$GCUtils::margin);
         $self->vbox->pack_start($hbox,1,1,$GCUtils::margin);
         return $self;
@@ -366,7 +366,7 @@ use GCDialogs;
                                       );
         bless($self, $class);
 
-        my $table = new Gtk2::Table(2, 2);
+        my $table = new Gtk3::Table(2, 2);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::margin);
         $table->set_border_width($GCUtils::margin);
@@ -416,7 +416,7 @@ use GCDialogs;
                                       
         $self->{lang} = $parent->{lang};
 
-        my $table = new Gtk2::Table(2, 2);
+        my $table = new Gtk3::Table(2, 2);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::margin);
         $table->set_border_width($GCUtils::margin);
@@ -431,7 +431,7 @@ use GCDialogs;
         $table->attach($self->{path}, 1, 2, 1, 2, ['fill', 'expand'], 'fill', 0, 0);
         
         $self->{folders} = new GCBookmarksFolders($self);        
-        my $scroller = new Gtk2::ScrolledWindow;
+        my $scroller = new Gtk3::ScrolledWindow;
         $scroller->set_policy ('automatic', 'automatic');
         $scroller->add($self->{folders});
         $table->attach($scroller, 0, 2, 2, 3, ['fill', 'expand'], ['fill', 'expand'], 0, 0);
@@ -513,11 +513,11 @@ use GCDialogs;
         $self->{lang} = $parent->{lang};
 
         $self->{folders} = new GCBookmarksFolders($self);        
-        my $scroller1 = new Gtk2::ScrolledWindow;
+        my $scroller1 = new Gtk3::ScrolledWindow;
         $scroller1->set_policy ('automatic', 'automatic');
         $scroller1->set_shadow_type('etched-in');
         $scroller1->add($self->{folders});
-        $self->{bookmarksList} = new Gtk2::SimpleList($parent->{lang}->{BookmarksBookmarks} => 'text',
+        $self->{bookmarksList} = new Gtk3::SimpleList($parent->{lang}->{BookmarksBookmarks} => 'text',
                                                       'Path' => 'text');
         $self->{blockAddSignal} = 0;
         $self->{bookmarksList}->get_model->signal_connect('row-inserted' => sub {
@@ -534,7 +534,7 @@ use GCDialogs;
         $self->{bookmarksList}->enable_model_drag_source('button1-mask','move', $targetEntryMove);
         $self->{bookmarksList}->signal_connect('key-press-event' => sub {
                 my ($widget, $event) = @_;
-                my $key = Gtk2::Gdk->keyval_name($event->keyval);
+                my $key = Gtk3::Gdk->keyval_name($event->keyval);
                 if ($key eq 'Delete')
                 {
                     $self->deleteBookmark;
@@ -543,13 +543,13 @@ use GCDialogs;
                 return 0;
         });
 
-        my $hboxFolders = new Gtk2::HBox(0,0);
-        my $vboxFolders = new Gtk2::VBox(0,0);
-        my $newFolder = new Gtk2::Button->new_from_stock('gtk-new');
+        my $hboxFolders = new Gtk3::HBox(0,0);
+        my $vboxFolders = new Gtk3::VBox(0,0);
+        my $newFolder = new Gtk3::Button->new_from_stock('gtk-new');
         $newFolder->signal_connect('clicked' => sub {
             $self->addFolder;
         });
-        my $removeFolder = new Gtk2::Button->new_from_stock('gtk-delete');
+        my $removeFolder = new Gtk3::Button->new_from_stock('gtk-delete');
         $removeFolder->signal_connect('clicked' => sub {
             $self->{folders}->removeFolder;
         });
@@ -559,33 +559,33 @@ use GCDialogs;
         $hboxFolders->pack_start($scroller1,1,1,0);
 
 
-        my $scroller2 = new Gtk2::ScrolledWindow;
+        my $scroller2 = new Gtk3::ScrolledWindow;
         $scroller2->set_policy ('automatic', 'automatic');
         $scroller2->set_shadow_type('etched-in');
         $scroller2->add($self->{bookmarksList});
         
-        my $hboxList = new Gtk2::HBox(0,0);
+        my $hboxList = new Gtk3::HBox(0,0);
         $hboxList->pack_start($scroller2,1,1,0);
-        my $vboxList = new Gtk2::VBox(0,0);
+        my $vboxList = new Gtk3::VBox(0,0);
         $hboxList->pack_start($vboxList,0,0,$GCUtils::margin);
         
-        my $up = new Gtk2::Button->new_from_stock('gtk-go-up');
+        my $up = new Gtk3::Button->new_from_stock('gtk-go-up');
         $up->signal_connect('clicked' => sub {
             $self->moveDownUp(-1);
         });
-        my $down = new Gtk2::Button->new_from_stock('gtk-go-down');
+        my $down = new Gtk3::Button->new_from_stock('gtk-go-down');
         $down->signal_connect('clicked' => sub {
             $self->moveDownUp(1);
         });
-        my $edit = new Gtk2::Button->new_from_stock('gtk-edit');
+        my $edit = new Gtk3::Button->new_from_stock('gtk-edit');
         $edit->signal_connect('clicked' => sub {
             $self->edit;
         });
-        my $new = new Gtk2::Button->new_from_stock('gtk-new');
+        my $new = new Gtk3::Button->new_from_stock('gtk-new');
         $new->signal_connect('clicked' => sub {
             $self->newBookmark;
         });
-        my $delete = new Gtk2::Button->new_from_stock('gtk-delete');
+        my $delete = new Gtk3::Button->new_from_stock('gtk-delete');
         $delete->signal_connect('clicked' => sub {
             $self->deleteBookmark;
         });
@@ -595,7 +595,7 @@ use GCDialogs;
         $vboxList->pack_start($new,0,0,$GCUtils::halfMargin);
         $vboxList->pack_start($delete,0,0,$GCUtils::halfMargin);
         
-        my $paned = new Gtk2::HPaned;
+        my $paned = new Gtk3::HPaned;
         $paned->pack1($hboxFolders, 1, 0);
         $paned->pack2($hboxList, 1, 0);
 
@@ -610,7 +610,7 @@ use GCDialogs;
         my $currentId = ($self->{bookmarksList}->get_selected_indices)[0];
         return if (!defined($currentId)) || ($currentId < 0);
         my ($label, $path) = @{$self->{bookmarksList}->{data}->[$currentId]};
-        (my $title = Gtk2::Stock->lookup('gtk-edit')->{label}) =~ s/_//;
+        (my $title = Gtk3::Stock->lookup('gtk-edit')->{label}) =~ s/_//;
         my $dialog = new GCBookmarkPropertiesDialog($self, $title);
         $dialog->{label}->setValue($label);
         $dialog->{path}->setValue($path);
@@ -627,7 +627,7 @@ use GCDialogs;
     {
         my $self = shift;
         $self->{blockAddSignal} = 1;
-        (my $title = Gtk2::Stock->lookup('gtk-new')->{label}) =~ s/_//;
+        (my $title = Gtk3::Stock->lookup('gtk-new')->{label}) =~ s/_//;
         my $dialog = new GCBookmarkPropertiesDialog($self, $title, 'gtk-new');
         $dialog->{label}->clear();
         $dialog->{path}->clear();

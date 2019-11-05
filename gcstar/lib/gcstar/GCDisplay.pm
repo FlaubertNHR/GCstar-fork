@@ -380,7 +380,7 @@ use GCUtils;
     }
 }
 
-use Gtk2;
+use Gtk3;
 
 {
     package GCSearchDialog;
@@ -519,7 +519,7 @@ use Gtk2;
         $self->{window} = $self;
 
         $self->{comparisonConvertor} = new GCComparisonSelector($parent);
-        $self->{layoutTable} = new Gtk2::Table(1,3,0);
+        $self->{layoutTable} = new Gtk3::Table(1,3,0);
         $self->{layoutTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{layoutTable}->set_col_spacings($GCUtils::margin);
         $self->{layoutTable}->set_border_width($GCUtils::margin);
@@ -595,7 +595,7 @@ use Gtk2;
                 }
                 else
                 {
-                    $self->{layoutTable}->attach(Gtk2::HSeparator->new, 0, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
+                    $self->{layoutTable}->attach(Gtk3::HSeparator->new, 0, 3, $row, $row + 1, 'fill', 'fill', 0, 0);
                 }
                 $row++;
             }
@@ -784,16 +784,16 @@ use Gtk2;
         }
         else
         {
-            my $dialog = new Gtk2::Dialog($self->{parent}->{lang}->{AdvancedSearchSaveTitle},
+            my $dialog = new Gtk3::Dialog($self->{parent}->{lang}->{AdvancedSearchSaveTitle},
                                           $self,
                                           [qw/modal destroy-with-parent/],
                                           @GCDialogs::okCancelButtons
                                           );
     
-            my $hbox = Gtk2::HBox->new(0, $GCUtils::halfMargin);
-            my $label = Gtk2::Label->new($self->{parent}->{lang}->{AdvancedSearchSaveName});
+            my $hbox = Gtk3::HBox->new(0, $GCUtils::halfMargin);
+            my $label = Gtk3::Label->new($self->{parent}->{lang}->{AdvancedSearchSaveName});
             $hbox->pack_start($label, 0, 0, 0);
-            my $entry = Gtk2::Entry->new;
+            my $entry = Gtk3::Entry->new;
             $hbox->pack_start($entry, 1, 1, 0);
             $hbox->show_all;
             $dialog->vbox->pack_start($hbox, 1, 1, $GCUtils::margin);
@@ -807,7 +807,7 @@ use Gtk2;
                     $name = $entry->get_text;
                     if ($self->{model}->existsUserFilter($name))
                     {
-                        my $errorDialog = Gtk2::MessageDialog->new($self,
+                        my $errorDialog = Gtk3::MessageDialog->new($self,
                            [qw/modal destroy-with-parent/],
                            'error',
                            'ok',
@@ -857,16 +857,16 @@ use Gtk2;
         $self->{userFilter} = $userFilter;
         $self->vbox->remove($self->{layoutTable});
 
-        my $allTable = new Gtk2::Table(11,3,0);
+        my $allTable = new Gtk3::Table(11,3,0);
         $allTable->set_row_spacings($GCUtils::halfMargin);
         $allTable->set_col_spacings($GCUtils::margin);
         $allTable->set_border_width($GCUtils::margin);
         
         my $labelType = new GCHeaderLabel($parent->{lang}->{AdvancedSearchType});
-        $self->{testAnd} = new Gtk2::RadioButton(undef, $parent->{lang}->{AdvancedSearchTypeAnd});
-        $self->{testOr} = new Gtk2::RadioButton($self->{testAnd}->get_group, $parent->{lang}->{AdvancedSearchTypeOr});
+        $self->{testAnd} = new Gtk3::RadioButton(undef, $parent->{lang}->{AdvancedSearchTypeAnd});
+        $self->{testOr} = new Gtk3::RadioButton($self->{testAnd}->get_group, $parent->{lang}->{AdvancedSearchTypeOr});
 
-        my $prefStock = Gtk2::Stock->lookup('gtk-preferences');
+        my $prefStock = Gtk3::Stock->lookup('gtk-preferences');
         (my $prefLabel = $prefStock->{label}) =~ s/_//;
         my $labelPreferences = new GCHeaderLabel($prefLabel);
         $self->{useCase} = new GCCheckBox($parent->{lang}->{AdvancedSearchUseCase});
@@ -882,7 +882,7 @@ use Gtk2;
         $allTable->attach($self->{ignoreDiacritics}, 2, 3, $offset1 + 6, $offset1 + 7, 'fill', 'fill', 0, 0);
 
         my $labelCriteria = new GCHeaderLabel($parent->{lang}->{AdvancedSearchCriteria});
-        my $scrolled = new Gtk2::ScrolledWindow;
+        my $scrolled = new Gtk3::ScrolledWindow;
         $scrolled->set_policy ('never', 'automatic');
         $scrolled->set_border_width(0);
         $scrolled->set_shadow_type('none');
@@ -893,20 +893,20 @@ use Gtk2;
         $allTable->attach($labelCriteria, 0, 3, $offset2 + 0, $offset2 + 1, 'fill', 'fill', 0, 0);
         $allTable->attach($scrolled, 2, 3, $offset2 + 1, $offset2 + 2, ['expand', 'fill'], ['expand', 'fill'], 0, 0);
 
-        my $hboxAction = new Gtk2::HBox(0,0);
-        $self->{add} = Gtk2::Button->new_from_stock('gtk-add');
+        my $hboxAction = new Gtk3::HBox(0,0);
+        $self->{add} = Gtk3::Button->new_from_stock('gtk-add');
         $self->{add}->signal_connect('clicked' => sub {
             $self->addItem;
         });
         $hboxAction->pack_start($self->{add}, 0, 0, 0);
-        $self->{remove} = Gtk2::Button->new_from_stock('gtk-remove');
+        $self->{remove} = Gtk3::Button->new_from_stock('gtk-remove');
         $self->{remove}->signal_connect('clicked' => sub {
             $self->removeItem;
         });
         $hboxAction->pack_start($self->{remove}, 0, 0, $GCUtils::margin);
 #        if (!$userFilter)
 #        {
-#            $self->{save} = Gtk2::Button->new_from_stock('gtk-save');
+#            $self->{save} = Gtk3::Button->new_from_stock('gtk-save');
 #            $self->{save}->signal_connect('clicked' => sub {
 #                $self->saveSearch;
 #            });
@@ -1102,19 +1102,19 @@ use Gtk2;
         $self->set_position('center-on-parent');
         $self->{parent} = $parent;
         $self->{lang} = $parent->{lang};
-        my $hBox = new Gtk2::HBox(0,0);
+        my $hBox = new Gtk3::HBox(0,0);
         $hBox->set_border_width($GCUtils::margin);
-        my $buttonBox = new Gtk2::VBox(0,0);
+        my $buttonBox = new Gtk3::VBox(0,0);
         
-        my $editButton = new Gtk2::Button->new_from_stock('gtk-edit');
+        my $editButton = new Gtk3::Button->new_from_stock('gtk-edit');
         $editButton->signal_connect('clicked' => sub {
             $self->editFilter;
         });
-        my $newButton = new Gtk2::Button->new_from_stock('gtk-new');
+        my $newButton = new Gtk3::Button->new_from_stock('gtk-new');
         $newButton->signal_connect('clicked' => sub {
             $self->newFilter;
         });
-        my $deleteButton = new Gtk2::Button->new_from_stock('gtk-delete');
+        my $deleteButton = new Gtk3::Button->new_from_stock('gtk-delete');
         $deleteButton->signal_connect('clicked' => sub {
             $self->deleteFilter;
         });
@@ -1123,14 +1123,14 @@ use Gtk2;
         $buttonBox->pack_start($deleteButton, 0, 0, $GCUtils::halfMargin);
         $buttonBox->pack_start($editButton, 0, 0, $GCUtils::halfMargin);
 
-        $self->{filtersList} = new Gtk2::SimpleList($parent->{lang}->{MenuSavedSearches} => 'text');
+        $self->{filtersList} = new Gtk3::SimpleList($parent->{lang}->{MenuSavedSearches} => 'text');
         $self->{filtersList}->set_column_editable(0, 1);
         $self->{filtersList}->get_model->signal_connect("row-changed" => sub {
             return if $self->{initializing};
             $self->renameFilter;
         });
 
-        my $scroller = new Gtk2::ScrolledWindow;
+        my $scroller = new Gtk3::ScrolledWindow;
         $scroller->set_policy ('automatic', 'automatic');
         $scroller->set_shadow_type('etched-in');
         $scroller->add($self->{filtersList});

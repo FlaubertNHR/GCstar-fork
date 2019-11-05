@@ -62,7 +62,7 @@ sub getMailers
 
 {
     package GCMailDialog;
-    use base "Gtk2::Dialog";
+    use base "Gtk3::Dialog";
     use Net::SMTP;
    
     sub show
@@ -97,7 +97,7 @@ sub getMailers
             }
             else
             {
-                my  $dialog = Gtk2::MessageDialog->new($self,
+                my  $dialog = Gtk3::MessageDialog->new($self,
                         [qw/modal destroy-with-parent/],
                         'error',
                         'ok',
@@ -113,7 +113,7 @@ sub getMailers
             my $smtp = Net::SMTP->new($self->{options}->smtp);
             if (!$smtp)
             {
-                my  $dialog = Gtk2::MessageDialog->new($self,
+                my  $dialog = Gtk3::MessageDialog->new($self,
                         [qw/modal destroy-with-parent/],
                         'error',
                         'ok',
@@ -171,22 +171,22 @@ sub getMailers
         $self->{options} = $parent->{options};
         my $items = $self->{parent}->{items};
 
-        my $table = new Gtk2::Table(2,2,0);
+        my $table = new Gtk3::Table(2,2,0);
         $table->set_row_spacings($GCUtils::margin);
         $table->set_col_spacings(0);
         $table->set_border_width($GCUtils::margin);
         
-        my $labelFrom = new Gtk2::Label($parent->{lang}->{MailFrom});
+        my $labelFrom = new Gtk3::Label($parent->{lang}->{MailFrom});
         $labelFrom->set_alignment(0,0.5);
-        $self->{from} = new Gtk2::Entry;
+        $self->{from} = new Gtk3::Entry;
         $self->{from}->set_text($from);
-        my $labelTo = new Gtk2::Label($parent->{lang}->{MailTo});
+        my $labelTo = new Gtk3::Label($parent->{lang}->{MailTo});
         $labelTo->set_alignment(0,0.5);
-        $self->{to} = new Gtk2::Entry;
+        $self->{to} = new Gtk3::Entry;
         $self->{to}->set_text($to);
-        my $labelSubject = new Gtk2::Label($parent->{lang}->{MailSubject});
+        my $labelSubject = new Gtk3::Label($parent->{lang}->{MailSubject});
         $labelSubject->set_alignment(0,0.5);
-        $self->{subject} = new Gtk2::Entry;
+        $self->{subject} = new Gtk3::Entry;
         $self->{subject}->set_text($subject);
                 
         $table->attach($labelFrom, 0, 1, 0, 1, 'fill', 'fill', 0, 0);
@@ -196,11 +196,11 @@ sub getMailers
         $table->attach($labelSubject, 0, 1, 2, 3, 'fill', 'fill', 0, 0);
         $table->attach($self->{subject}, 1, 2, 2, 3, 'fill', 'fill', 0, 0);
        
-        $self->{mailContent} = new Gtk2::TextView;
+        $self->{mailContent} = new Gtk3::TextView;
         $self->{mailContent}->set_editable(1);
         $self->{mailContent}->set_wrap_mode('word');
         $self->{mailContent}->get_buffer->set_text($body);
-        my $scrollContent = new Gtk2::ScrolledWindow;
+        my $scrollContent = new Gtk3::ScrolledWindow;
         $scrollContent->set_border_width(10);
         $scrollContent->set_shadow_type('in');
         $scrollContent->set_policy('automatic', 'automatic');
@@ -366,22 +366,22 @@ sub getMailers
     {
         my $self = shift;
         
-        my $dialog = new Gtk2::Dialog($self->{parent}->{lang}->{MailProgramsAdd},
+        my $dialog = new Gtk3::Dialog($self->{parent}->{lang}->{MailProgramsAdd},
                                                         $self,
                                                         [qw/modal destroy-with-parent/],
                                                         @GCDialogs::okCancelButtons
                                                     );
         
-        my $table = new Gtk2::Table(2,2,0);
+        my $table = new Gtk3::Table(2,2,0);
                                                     
         my $labelName = new GCLabel($self->{parent}->{lang}->{MailProgramsName});
         $table->attach($labelName, 0, 1, 0, 1, 'fill', 'fill', 5, 5);
-        my $name = new Gtk2::Entry;
+        my $name = new Gtk3::Entry;
         $table->attach($name, 1, 2, 0, 1, 'expand', 'fill', 5, 5);
  
         my $labelEmail = new GCLabel($self->{parent}->{lang}->{MailProgramsCommand});
         $table->attach($labelEmail, 0, 1, 1, 2, 'fill', 'fill', 5, 5);
-        my $email = new Gtk2::Entry;
+        my $email = new Gtk3::Entry;
         $table->attach($email, 1, 2, 1, 2, 'expand', 'fill', 5, 5);
        
         $dialog->vbox->pack_start($table,1,1,0);
@@ -415,9 +415,9 @@ sub getMailers
         $self->{lang} = $parent->{lang};
         $self->{options} = $parent->{options};
 
-        my $hbox = new Gtk2::HBox(0,0);
+        my $hbox = new Gtk3::HBox(0,0);
         
-        $self->{mailers} = new Gtk2::SimpleList($parent->{lang}->{MailProgramsName} => "text",
+        $self->{mailers} = new Gtk3::SimpleList($parent->{lang}->{MailProgramsName} => "text",
                                                 $parent->{lang}->{MailProgramsCommand} => "text");
         $self->{mailers}->set_column_editable(0, 1);
         $self->{mailers}->set_column_editable(1, 1);
@@ -433,23 +433,23 @@ sub getMailers
         $self->{order} = 1;
         $self->{sort} = -1;
 
-        my $scrollPanelList = new Gtk2::ScrolledWindow;
+        my $scrollPanelList = new Gtk3::ScrolledWindow;
         $scrollPanelList->set_policy ('never', 'automatic');
         $scrollPanelList->set_shadow_type('etched-in');
         $scrollPanelList->set_border_width(0);
         $scrollPanelList->add($self->{mailers});
         
-        my $vboxButtons = new Gtk2::VBox(0,0);
-        my $addButton = Gtk2::Button->new_from_stock('gtk-add');
+        my $vboxButtons = new Gtk3::VBox(0,0);
+        my $addButton = Gtk3::Button->new_from_stock('gtk-add');
         $addButton->signal_connect('clicked' => sub {
                 $self->add;
             });
-        my $removeButton = Gtk2::Button->new_from_stock('gtk-remove');
+        my $removeButton = Gtk3::Button->new_from_stock('gtk-remove');
         $removeButton->signal_connect('clicked' => sub {
                 $self->removeCurrent;
             });
             
-        my $restoreButton = Gtk2::Button->new($parent->{lang}->{MailProgramsRestore});
+        my $restoreButton = Gtk3::Button->new($parent->{lang}->{MailProgramsRestore});
         $restoreButton->signal_connect('clicked' => sub {
                 $self->restoreDefault;
             });

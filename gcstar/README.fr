@@ -6,7 +6,7 @@ Plus d'informations : http://www.gcstar.org/
 Installation
 ------------
 
-Vous devez avoir au préalable installé Gtk2, perl et perl-gtk2.
+Vous devez avoir au préalable installé Gtk3, perl et perl-gtk3.
 Puis lancez le script install comme indiqué ci-dessous.
 Pour faire une installation sur tout le systeme, lancez le en tant que root.
 

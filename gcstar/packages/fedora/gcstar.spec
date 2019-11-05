@@ -11,7 +11,7 @@ BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildArch:      noarch
 
 BuildRequires:    desktop-file-utils
-Requires:         perl-Gtk2
+Requires:         perl-Gtk3
 
 %define desktop_vendor fedora
 

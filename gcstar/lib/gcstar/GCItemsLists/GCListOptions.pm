@@ -23,11 +23,11 @@ package GCListOptions;
 ###################################################
 
 use strict;
-use Gtk2;
+use Gtk3;
 
 {
     package GCListOptionsPanel;
-    use base "Gtk2::Frame";
+    use base "Gtk3::Frame";
     
     sub setView
     {
@@ -72,14 +72,14 @@ use Gtk2;
         my $self  = $class->SUPER::new;
         $self->{optionsManager} = $optionsManager;
         $self->{parent} = $parent;
-        $self->{scroll} = new Gtk2::ScrolledWindow;
+        $self->{scroll} = new Gtk3::ScrolledWindow;
         $self->{scroll}->set_policy ('automatic', 'automatic');
         $self->{scroll}->set_shadow_type('none');
-        $self->{hboxButtons} = new Gtk2::HBox(0,0);
+        $self->{hboxButtons} = new Gtk3::HBox(0,0);
         $self->{cancel} = GCButton->newFromStock('gtk-clear');
         $self->{apply} = GCButton->newFromStock('gtk-apply');
         
-        $self->{vbox} = new Gtk2::VBox(0,0);
+        $self->{vbox} = new Gtk3::VBox(0,0);
 
         $self->{hboxButtons}->pack_end($self->{apply}, 0, 0, $GCUtils::halfMargin);
         $self->{hboxButtons}->pack_end($self->{cancel}, 0, 0, $GCUtils::halfMargin);
@@ -109,7 +109,7 @@ use Gtk2;
 {
     # Class used when there is no option
     package GCEmptyOptionsPanel;
-    use base "Gtk2::VBox";
+    use base "Gtk3::VBox";
     use GCStyle;
     
     sub initValues
@@ -138,8 +138,8 @@ use Gtk2;
 {
     # Class used to let user select images options
     package GCImagesOptionsPanel;
-    use base "Gtk2::Table";
-    #use base "Gtk2::VBox";
+    use base "Gtk3::Table";
+    #use base "Gtk3::VBox";
     use GCStyle;
     
     sub initValues
@@ -183,10 +183,10 @@ use Gtk2;
     {
         my ($self, $type) = @_;
         
-        my $dialog = new Gtk2::ColorSelectionDialog($self->{lang}->{ImagesOptionsSelectColor});
-        my $vboxPicture = new Gtk2::VBox(0,0);
+        my $dialog = new Gtk3::ColorSelectionDialog($self->{lang}->{ImagesOptionsSelectColor});
+        my $vboxPicture = new Gtk3::VBox(0,0);
         my @colors = split m/,/, $self->{'ml'.$type};
-        my $previous = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
+        my $previous = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2]);
         $dialog->colorsel->set_current_color($previous) if $previous;
         my $response = $dialog->run;
         if ($response eq 'ok')
@@ -224,16 +224,16 @@ use Gtk2;
         $self->set_border_width($GCUtils::margin);
 
         $self->{labelColumns} = new GCLabel($self->{lang}->{OptionsColumns});
-        my  $adj = Gtk2::Adjustment->new(0, 1, 20, 1, 1, 0) ;
-        $self->{columns} = Gtk2::SpinButton->new($adj, 0, 0);
+        my  $adj = Gtk3::Adjustment->new(0, 1, 20, 1, 1, 0) ;
+        $self->{columns} = Gtk3::SpinButton->new($adj, 0, 0);
 
-        $self->{resizeImgList} = new Gtk2::CheckButton($self->{lang}->{ImagesOptionsResizeImgList});
+        $self->{resizeImgList} = new Gtk3::CheckButton($self->{lang}->{ImagesOptionsResizeImgList});
         $self->{resizeImgList}->signal_connect('clicked' => sub {
             $self->{columns}->set_sensitive(! $self->{resizeImgList}->get_active);
         });
         $self->{resizeImgList}->set_active($self->{resizeImgList});
 
-        $self->{animateImgList} = new Gtk2::CheckButton($self->{lang}->{ImagesOptionsAnimateImgList});
+        $self->{animateImgList} = new Gtk3::CheckButton($self->{lang}->{ImagesOptionsAnimateImgList});
         $self->{animateImgList}->signal_connect('clicked' => sub {
             $self->{columns}->set_sensitive(! $self->{animateImgList}->get_active);
         });
@@ -246,10 +246,10 @@ use Gtk2;
                                  (sort keys %imgSizes);
         $self->{imgSizeOption}->setValues(\@imgValues);
 
-        $self->{useOverlays} = new Gtk2::CheckButton($self->{lang}->{ImagesOptionsUseOverlays});
+        $self->{useOverlays} = new Gtk3::CheckButton($self->{lang}->{ImagesOptionsUseOverlays});
         $self->{useOverlays}->set_active($self->{useOverlays});
 
-        $self->{listBgPicture} = new Gtk2::CheckButton($self->{lang}->{ImagesOptionsBgPicture});
+        $self->{listBgPicture} = new Gtk3::CheckButton($self->{lang}->{ImagesOptionsBgPicture});
         $self->{listBgPicture}->signal_connect('clicked' => sub {
             $self->activateColors(! $self->{listBgPicture}->get_active);
         });
@@ -265,7 +265,7 @@ use Gtk2;
         $self->{optionStyle}->setValues(\@styleValues);
        
         $self->{labelBg} = new GCLabel($self->{lang}->{ImagesOptionsBg});
-        $self->{buttonBg} = new Gtk2::Button($self->{lang}->{ImagesOptionsSelectColor});
+        $self->{buttonBg} = new Gtk3::Button($self->{lang}->{ImagesOptionsSelectColor});
         $parent->{tooltips}->set_tip($self->{buttonBg},
                                      $self->{lang}->{ImagesOptionsBgTooltip});
         $self->{buttonBg}->signal_connect('clicked' => sub {
@@ -273,7 +273,7 @@ use Gtk2;
         });
         
         $self->{labelFg} = new GCLabel($self->{lang}->{ImagesOptionsFg});
-        $self->{buttonFg} = new Gtk2::Button($self->{lang}->{ImagesOptionsSelectColor});
+        $self->{buttonFg} = new Gtk3::Button($self->{lang}->{ImagesOptionsSelectColor});
         $self->{buttonFg}->signal_connect('clicked' => sub {
             $self->changeColor('fg');
         });
@@ -288,7 +288,7 @@ use Gtk2;
         $self->{secondarySortOption} = new GCFieldSelector(0, undef, 1);
         $self->{secondarySortOption}->setModel($parent->{model});
 
-#        my $tableDisplay = new Gtk2::Table(5,2);
+#        my $tableDisplay = new Gtk3::Table(5,2);
 #        $tableDisplay->set_row_spacings($GCUtils::halfMargin);
 #        $tableDisplay->set_col_spacings($GCUtils::margin);
 #        $tableDisplay->set_border_width($GCUtils::margin);
@@ -381,7 +381,7 @@ use Gtk2;
 {
     # Class used to let user select detailed options
     package GCDetailedOptionsPanel;
-    use base "Gtk2::VBox";
+    use base "Gtk3::VBox";
    
     
     sub initValues
@@ -470,7 +470,7 @@ use Gtk2;
         my $preferencesExpander = new GCExpander($self->{lang}->{OptionsDetailedPreferencesGroup}, 1);
         $self->pack_start($preferencesExpander, 0, 0, $GCUtils::quarterMargin);
 
-        my $tablePreferences = new Gtk2::Table(4, 5);
+        my $tablePreferences = new Gtk3::Table(4, 5);
         $tablePreferences->set_col_spacings($GCUtils::margin);
 
         $tablePreferences->attach($self->{imgSizeLabel}, 2, 3, 1, 2, 'fill', 'fill', 0, $GCUtils::quarterMargin);

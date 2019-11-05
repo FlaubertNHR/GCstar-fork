@@ -1,6 +1,6 @@
 # GCstar installation
 
-GCstar is based on the Perl language and the GTK2 library.
+GCstar is based on the Perl language and the GTK3 library.
 
 ## Warning
 
@@ -16,7 +16,7 @@ Execute the following commands (or similar commands according to the Linux distr
 
 ````
 sudo apt-get install perl
-sudo apt-get install libgtk2-perl
+sudo apt-get install libgtk3-perl
 cpan install XML::Simple
 cpan install DateTime::Format::Strptime
 cpan install JSON
@@ -66,7 +66,7 @@ Windows installers for GCstar rely on outdated versions (1.7.0 and 1.7.1). GCsta
 
 - Install Perl from the ActivePerl website
 - Add a package repository: ````ppm repo add http://www.sisyphusion.tk/ppm/````
-- Install the GTK2 library :  ````ppm install gtk2````
+- Install the GTK3 library :  ````ppm install gtk3````
 - Extract an archive of the current dev version ````https://gitlab.com/Kerenoc/GCstar/repository/Test/archive.zip````
 - From the newly created directory go into the ````gcstar\bin```` sub-directory
 - Execute ````perl gcstar````

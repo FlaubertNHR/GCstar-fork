@@ -31,7 +31,7 @@ use locale;
 
 {
     package GCBaseTextList;
-    use base "Gtk2::ScrolledWindow";
+    use base "Gtk3::ScrolledWindow";
     use GCUtils;
 
     sub new
@@ -182,7 +182,7 @@ use locale;
                 elsif ($currentIdx == $number)
                 {
                     # We store them for future removal
-                    push @toBeRemoved, new Gtk2::TreeRowReference($model, $path);
+                    push @toBeRemoved, new Gtk3::TreeRowReference($model, $path);
                 }
                 return 0;
             });
@@ -192,7 +192,7 @@ use locale;
         my $offset = 0;
         foreach my $path(keys %pathToChange)
         {
-            my $iter = $self->{model}->get_iter(Gtk2::TreePath->new($path));
+            my $iter = $self->{model}->get_iter(Gtk3::TreePath->new($path));
             my $currentIdx = ($self->{model}->get($iter))[$self->{idxColumn}];
             $self->{model}->set($iter, $self->{idxColumn}, ($currentIdx - $pathToChange{$path}));
             if ($nextPath eq $path)
@@ -264,7 +264,7 @@ use locale;
 {
     package GCTextList;
 
-    use Gtk2::SimpleList;
+    use Gtk3::SimpleList;
     use GCUtils;
     use base 'GCBaseTextList';
 
@@ -285,20 +285,20 @@ use locale;
         my $columnType = ($parent->{model}->{fieldsInfo}->{$self->{titleField}}->{type} eq 'number') ? 
                          'Glib::Int' :
                         'Glib::String';
-        my $column = Gtk2::TreeViewColumn->new_with_attributes($title,  Gtk2::CellRendererText->new, 
+        my $column = Gtk3::TreeViewColumn->new_with_attributes($title,  Gtk3::CellRendererText->new, 
                                                                'text' => 0);
         $column->set_resizable(1);
         $column->set_reorderable(1);
         $column->set_sort_column_id(0);
         # Columns are: Title, Index, isVisible
-        $self->{model} = new Gtk2::TreeStore($columnType, 'Glib::Int', 'Glib::Boolean');
-        $self->{filter} = new Gtk2::TreeModelFilter($self->{model});
+        $self->{model} = new Gtk3::TreeStore($columnType, 'Glib::Int', 'Glib::Boolean');
+        $self->{filter} = new Gtk3::TreeModelFilter($self->{model});
         $self->{filter}->set_visible_column(2);
         {
             package GCSimpleTreeModelSort;
             use Glib::Object::Subclass
-                Gtk2::TreeModelSort::,
-                interfaces => [ 'Gtk2::TreeDragDest' ],
+                Gtk3::TreeModelSort::,
+                interfaces => [ 'Gtk3::TreeDragDest' ],
                 ;
             
             sub new
@@ -311,7 +311,7 @@ use locale;
         $self->{sorter} = new GCSimpleTreeModelSort($self->{filter});
         $self->{subModel} = $self->{filter};
         $self->{completeModel} = $self->{sorter};
-        $self->{list} = Gtk2::TreeView->new_with_model($self->{sorter});
+        $self->{list} = Gtk3::TreeView->new_with_model($self->{sorter});
         $self->{list}->append_column($column);
         $self->{list}->set_headers_clickable(1);
         $self->{list}->set_rules_hint(1);
@@ -380,7 +380,7 @@ use locale;
 
         $self->{list}->signal_connect('key-press-event' => sub {
                 my ($widget, $event) = @_;
-                my $key = Gtk2::Gdk->keyval_name($event->keyval);
+                my $key = Gtk3::Gdk->keyval_name($event->keyval);
                 if ($key eq 'Delete')
                 {
                     $self->{parent}->deleteCurrentItem;
@@ -752,21 +752,21 @@ use locale;
             my $attribute;
             if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'image')
             {
-                push @columnsType, 'Gtk2::Gdk::Pixbuf';
-                $renderer = Gtk2::CellRendererPixbuf->new;
+                push @columnsType, 'Gtk3::Gdk::Pixbuf';
+                $renderer = Gtk3::CellRendererPixbuf->new;
                 $attribute = 'pixbuf';
                 $self->{imageIndex} = $col;
             }
             elsif ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'yesno')
             {
                 push @columnsType, 'Glib::Boolean';
-                $renderer = Gtk2::CellRendererToggle->new;
+                $renderer = Gtk3::CellRendererToggle->new;
                 $attribute = 'active';
             }
             elsif ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
             {
                 push @columnsType, 'Glib::Double';
-                $renderer = Gtk2::CellRendererText->new;
+                $renderer = Gtk3::CellRendererText->new;
                 $attribute = 'text';
                 push @{$self->{numericFields}}, $field;
             }
@@ -775,11 +775,11 @@ use locale;
                 $self->{isUsingDate} = 1
                     if $parent->{model}->{fieldsInfo}->{$field}->{type} eq 'date';
                 push @columnsType, 'Glib::String';
-                $renderer = Gtk2::CellRendererText->new;
+                $renderer = Gtk3::CellRendererText->new;
                 $attribute = 'text';
             }
             $self->{secondaryIndex} = $col if $field eq $self->{secondaryField};
-            $self->{columns}->{$field} = Gtk2::TreeViewColumn->new_with_attributes($title, $renderer, 
+            $self->{columns}->{$field} = Gtk3::TreeViewColumn->new_with_attributes($title, $renderer, 
                                                                                    ($attribute) ? ($attribute => $col) : ());
             if ($parent->{model}->{fieldsInfo}->{$field}->{type} eq 'number')
             {
@@ -823,12 +823,12 @@ use locale;
             $self->{secondaryIndex} = ++$col;
         }
 
-        $self->{model} = new Gtk2::TreeStore(@columnsType);        
+        $self->{model} = new Gtk3::TreeStore(@columnsType);        
         {
             package GCTreeModelSort;
             use Glib::Object::Subclass
-                Gtk2::TreeModelSort::,
-                interfaces => [ Gtk2::TreeDragDest:: ],
+                Gtk3::TreeModelSort::,
+                interfaces => [ Gtk3::TreeDragDest:: ],
                 ;
             
             sub new
@@ -839,7 +839,7 @@ use locale;
             }
         }
 
-        $self->{filter} = new Gtk2::TreeModelFilter($self->{model});
+        $self->{filter} = new Gtk3::TreeModelFilter($self->{model});
         $self->{sorter} = new GCTreeModelSort($self->{filter});
 
         $self->{filter}->set_visible_column($self->{visibleCol});
@@ -847,7 +847,7 @@ use locale;
         $self->{subModel} = $self->{filter};
         $self->{completeModel} = $self->{sorter};
 
-        $self->{list} = Gtk2::TreeView->new_with_model($self->{completeModel});
+        $self->{list} = Gtk3::TreeView->new_with_model($self->{completeModel});
         $self->{list}->append_column($_) foreach (@{$self->{columnsArray}});
         
         $self->{list}->set_name('GCItemsDetailsList');
@@ -1051,7 +1051,7 @@ use locale;
 
         $self->{list}->signal_connect('key-press-event' => sub {
             my ($treeview, $event) = @_;
-            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+            my $key = Gtk3::Gdk->keyval_name($event->keyval);
             if ($key eq 'Delete')
             {
                 return 1 if !$self->{count};
@@ -1533,9 +1533,9 @@ use locale;
         {
             my $pixbuf;
             eval {
-                $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($realPath));
+                $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($realPath));
             };
-            $pixbuf = Gtk2::Gdk::Pixbuf->new_from_file(localName($self->{parent}->{defaultImage}))
+            $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file(localName($self->{parent}->{defaultImage}))
                 if $@;
 
             $pixbuf = GCUtils::scaleMaxPixbuf($pixbuf,
@@ -1919,7 +1919,7 @@ use locale;
                 $self->{currentIterString} = $self->convertIterToString($currentIter);
             }
         }
-        $self->{list}->expand_to_path(Gtk2::TreePath->new($self->{currentIterString}))
+        $self->{list}->expand_to_path(Gtk3::TreePath->new($self->{currentIterString}))
             if $self->{currentIterString} =~ /:/;
         #Lock panel if we are on a master
         $self->checkLock($currentIter);

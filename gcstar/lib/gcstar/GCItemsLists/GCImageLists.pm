@@ -35,7 +35,7 @@ my $timeOutBetweenEnhancements = 50;
     use GCItemsLists::GCImageListComponents;
     use GCUtils;
     use GCStyle;
-    use base "Gtk2::VBox";
+    use base "Gtk3::VBox";
     use File::Temp qw/ tempfile /;
     
     sub new
@@ -70,7 +70,7 @@ my $timeOutBetweenEnhancements = 50;
         
         $self->{parent} = $container->{parent};
         
-        $self->{tooltips} = Gtk2::Tooltips->new();
+        $self->{tooltips} = Gtk3::Tooltips->new();
         
         $self->{columns} = $columns;
         $self->{dynamicSize} = ($columns == 0);
@@ -506,7 +506,7 @@ my $timeOutBetweenEnhancements = 50;
         if (($self->{number} % $self->{columns}) == 0)
         {
             #New row begin
-            $self->{currentRow} = new Gtk2::HBox(0,0);
+            $self->{currentRow} = new Gtk3::HBox(0,0);
             push @{$self->{rowContainers}}, $self->{currentRow};
             $self->pack_start($self->{currentRow},0,0,0);
             $self->{currentRow}->show_all if ! $self->{initializing};
@@ -1147,7 +1147,7 @@ my $timeOutBetweenEnhancements = 50;
 {
     package GCImageList;
     
-    use base "Gtk2::VBox";
+    use base "Gtk3::VBox";
     use File::Temp qw/ tempfile /;
 
     my $defaultGroup = 'GCMAINDEFAULTGROUP';
@@ -1165,15 +1165,15 @@ my $timeOutBetweenEnhancements = 50;
 
         $self->{borrowerField} = $parent->{model}->{commonFields}->{borrower}->{name};
 
-        $self->{scroll} = new Gtk2::ScrolledWindow;
+        $self->{scroll} = new Gtk3::ScrolledWindow;
         $self->{scroll}->set_policy ('automatic', 'automatic');
         $self->{scroll}->set_shadow_type('none');
 
-        $self->{searchEntry} = new Gtk2::Entry;
+        $self->{searchEntry} = new Gtk3::Entry;
         #$self->{list} = new GCBaseImageList($self, $columns);
         
         $self->{orderSet} = 0;
-        $self->{sortButton} = Gtk2::Button->new;
+        $self->{sortButton} = Gtk3::Button->new;
         $self->setSortButton($self->{preferences}->sortOrder);
         $self->{searchEntry}->signal_connect('changed' => sub {
             return if ! $self->{searchEntry}->get_text;
@@ -1184,7 +1184,7 @@ my $timeOutBetweenEnhancements = 50;
             Glib::Source->remove($self->{searchTimeOut})
                 if $self->{searchTimeOut};
             return if ! $self->{searchEntry}->get_text;
-            my $key = Gtk2::Gdk->keyval_name($event->keyval);
+            my $key = Gtk3::Gdk->keyval_name($event->keyval);
             if ($key eq 'Escape')
             {
                 $self->hideSearch;
@@ -1200,7 +1200,7 @@ my $timeOutBetweenEnhancements = 50;
         });
 
         #$self->{scroll}->add_with_viewport($self->{list});
-        $self->{mainList} = new Gtk2::VBox(0,0);
+        $self->{mainList} = new Gtk3::VBox(0,0);
         $self->{scroll}->add_with_viewport($self->{mainList});
         #$self->{list}->initPixmaps;
 
@@ -1226,11 +1226,11 @@ my $timeOutBetweenEnhancements = 50;
         my ($self, $order) = @_;
         $order = $self->{currentOrder}
             if !defined $order;
-        my $image = Gtk2::Image->new_from_stock($order
+        my $image = Gtk3::Image->new_from_stock($order
                                                   ? 'gtk-sort-descending'
                                                   : 'gtk-sort-ascending',
                                                 'button');
-        my $stockItem = Gtk2::Stock->lookup($order
+        my $stockItem = Gtk3::Stock->lookup($order
                                                   ? 'gtk-sort-ascending'
                                                   : 'gtk-sort-descending');
         $stockItem->{label} =~ s/_//g;
@@ -1387,7 +1387,7 @@ my $timeOutBetweenEnhancements = 50;
                         : ($size < 3) ? 'med'
                         : ($size < 4) ? 'large'
                         :                       'xlarge';  
-        $self->{style}->{lendPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($lendImageFile.'.png');
+        $self->{style}->{lendPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($lendImageFile.'.png');
 
         # Pixbuf for favourite icon
         my $favImageFile = $ENV{GCS_SHARE_DIR}.'/overlays/favourite_';
@@ -1396,12 +1396,12 @@ my $timeOutBetweenEnhancements = 50;
                        : ($size < 3) ? 'med'
                        : ($size < 4) ? 'large'
                        :                       'xlarge';  
-        $self->{style}->{favPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($favImageFile.'.png');
+        $self->{style}->{favPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($favImageFile.'.png');
 
         if ($self->{style}->{useOverlays})
         {
             $self->{style}->{overlayImage} = $ENV{GCS_SHARE_DIR}.'/overlays/'.$parent->{model}->{collection}->{options}->{overlay}->{image};
-            $self->{style}->{overlayPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{style}->{overlayImage});
+            $self->{style}->{overlayPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($self->{style}->{overlayImage});
 
             $self->{style}->{overlayPaddingLeft} = $parent->{model}->{collection}->{options}->{overlay}->{paddingLeft};
             $self->{style}->{overlayPaddingRight} = $parent->{model}->{collection}->{options}->{overlay}->{paddingRight};
@@ -1416,7 +1416,7 @@ my $timeOutBetweenEnhancements = 50;
         {
             $self->{style}->{bgPixmap} = $bgdir.'/list_bg.png';
 
-            my $tmpPixbuf = Gtk2::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
+            my $tmpPixbuf = Gtk3::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
             $tmpPixbuf = GCUtils::scaleMaxPixbuf($tmpPixbuf,
                                                  $self->{style}->{vboxWidth},
                                                  $self->{style}->{vboxHeight},
@@ -1437,7 +1437,7 @@ my $timeOutBetweenEnhancements = 50;
             
             GCUtils::setWidgetPixmap($self->{mainList}->parent, $self->{style}->{tmpBgPixmapFile});
             
-            $self->{style}->{backgroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
+            $self->{style}->{backgroundPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
             $self->{style}->{backgroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{style}->{backgroundPixbuf},
                                                                 $self->{style}->{vboxWidth},
                                                                 $self->{style}->{vboxHeight},
@@ -1451,7 +1451,7 @@ my $timeOutBetweenEnhancements = 50;
 
             if ($self->{style}->{withReflect}) 
             {
-                $self->{style}->{foregroundPixbuf} = Gtk2::Gdk::Pixbuf->new_from_file($bgdir.'/list_fg.png');
+                $self->{style}->{foregroundPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($bgdir.'/list_fg.png');
                 $self->{style}->{foregroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{style}->{foregroundPixbuf},
                                                                     $self->{style}->{vboxWidth},
                                                                     $self->{style}->{vboxHeight},
@@ -1464,10 +1464,10 @@ my $timeOutBetweenEnhancements = 50;
         {
             my @colors = split m/,/, $self->{preferences}->listBgColor;
             ($colors[0], $colors[1], $colors[2]) = (65535, 65535, 65535) if !@colors;
-            $self->{style}->{inactiveBg} = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
+            $self->{style}->{inactiveBg} = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2]);
             @colors = split m/,/, $self->{preferences}->listFgColor;
             ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors;
-            $self->{style}->{activeBg} = new Gtk2::Gdk::Color($colors[0], $colors[1], $colors[2]);
+            $self->{style}->{activeBg} = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2]);
             $self->{mainList}->parent->modify_bg('normal', $self->{style}->{inactiveBg});
             $self->{mainList}->parent->modify_bg('active', $self->{style}->{inactiveBg});
             $self->{mainList}->parent->modify_bg('prelight', $self->{style}->{inactiveBg});
@@ -1586,7 +1586,7 @@ my $timeOutBetweenEnhancements = 50;
         
         if ($self->{style}->{withImage})
         {
-            $label = new GCColorLabel(Gtk2::Gdk::Color->parse('#000000'));
+            $label = new GCColorLabel(Gtk3::Gdk::Color->parse('#000000'));
             $label->set_markup('<span '.$self->{style}->{groupStyle}.">$fixedTitle</span>");
             GCUtils::setWidgetPixmap($label, $self->{groupBgFile});
         }
@@ -1598,14 +1598,14 @@ my $timeOutBetweenEnhancements = 50;
         $label->set_justify($self->{style}->{groupAlign});
         $label->set_padding($GCUtils::halfMargin, $GCUtils::halfMargin);
         return $label;
-        return new Gtk2::Label($title);
+        return new Gtk3::Label($title);
     }
 
     sub addGroup
     {
         my ($self, $group, $refGroup, $immediate) = @_;
         
-        my $listBox = new Gtk2::VBox(0,0);
+        my $listBox = new Gtk3::VBox(0,0);
         my $list = new GCBaseImageList($self, $self->{columns});
         if ($self->{groupItems})
         {
@@ -1623,7 +1623,7 @@ my $timeOutBetweenEnhancements = 50;
             $list->{refGroup} = $refGroup;
             $label->show_all;
         }
-        my $eventBox = new Gtk2::EventBox;
+        my $eventBox = new Gtk3::EventBox;
         $eventBox->add($list);
         $listBox->pack_start($eventBox, 0, 0, 0);
         $self->{mainList}->pack_start($listBox, 0, 0, 0);

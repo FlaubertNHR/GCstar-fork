@@ -215,7 +215,7 @@ można użyć <b>przycisku pod szczegółami</b>.',
         'RandomOkTip'=> 'Wybierz',
 
         'AboutTitle' => 'O programie',
-        'AboutDesc' => 'Menedżer Zbiorów Gtk2',
+        'AboutDesc' => 'Menedżer Zbiorów Gtk3',
         'AboutVersion' => 'Wersja',
         'AboutTeam' => 'Organizacja',
         'AboutWho' => 'Christian Jodar (Tian): Project manager, Programmer
