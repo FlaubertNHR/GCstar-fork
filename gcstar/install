@@ -418,11 +418,11 @@ sub checkDependencies
 
 eval
 '
-    use Gtk2 \'-init\';
+    use Gtk3 \'-init\';
     use GCDialogs;
 ';
 
-our $installDialog = Gtk2::Window->new('toplevel');
+our $installDialog = Gtk3::Window->new('toplevel');
 
 sub graphicInstall
 {
@@ -447,7 +447,7 @@ sub graphicInstall
 	
 	    $dir .= '/' if $dir !~ /\/$/;
 	    
-        my $dialog = Gtk2::MessageDialog->new($installDialog,
+        my $dialog = Gtk3::MessageDialog->new($installDialog,
                         [qw/modal destroy-with-parent/],
                         'info',
                         'ok',
@@ -455,11 +455,11 @@ sub graphicInstall
         $dialog->run();
         $dialog->destroy ;
 	
-        Gtk2->main_quit;
+        Gtk3->main_quit;
     }
     else
     {
-     	my $dialog = Gtk2::MessageDialog->new($installDialog,
+     	my $dialog = Gtk3::MessageDialog->new($installDialog,
 						[qw/modal destroy-with-parent/],
 						'error',
 						'ok',
@@ -495,25 +495,25 @@ sub updateLabel
 
 $installDialog->set_title($lang{InstallTitle});
 my $iconPrefix = 'share/gcstar/icons/gcstar_';
-my $pixbuf16 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'16x16.png');
-my $pixbuf32 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'32x32.png');
-my $pixbuf48 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'48x48.png');
-my $pixbuf64 = Gtk2::Gdk::Pixbuf->new_from_file($iconPrefix.'64x64.png');
-$installDialog->set_icon_list($pixbuf16, $pixbuf32, $pixbuf48, $pixbuf64);
-#$installDialog->set_icon_from_file('share/gcstar/icons/gcstar_16x16.png');
+my @pixarr = [Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'16x16.png'),
+              Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'32x32.png'),
+              Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'48x48.png'),
+              Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'64x64.png')];
+              
+$installDialog->set_icon_list(@pixarr);
 
-my $vbox = new Gtk2::VBox(0,0);
+my $vbox = new Gtk3::VBox(0,0);
 
 my %mand = %$mand;
 my %opt = %$opt;
-my $tableDepend = new Gtk2::Table(3 + scalar(keys %mand) + scalar(keys %opt),2, 0);
+my $tableDepend = new Gtk3::Table(3 + scalar(keys %mand) + scalar(keys %opt),2, 0);
 $tableDepend->set_row_spacings(10);
 $tableDepend->set_col_spacings(20);
 $tableDepend->set_border_width(10);
 
 my $mandMissing = 0;
 my $optMissing = 0;
-my $labelMand = new Gtk2::Label;
+my $labelMand = new Gtk3::Label;
 $labelMand->set_markup('<b>'.$lang{InstallMandatory}.'</b>');
 $labelMand->set_alignment(0.5, 0.0);
 $tableDepend->attach($labelMand, 0, 2, 0, 1, 'expand', 'fill', 0, 10);
@@ -521,8 +521,8 @@ my @missings;
 my @oks;
 foreach (sort keys %mand)
 {
-    my $label1 = new Gtk2::Label($_);
-    my $label2 = new Gtk2::Label;
+    my $label1 = new Gtk3::Label($_);
+    my $label2 = new Gtk3::Label;
     
     if ($mand{$_} eq $lang{InstallMissing})
     {
@@ -554,9 +554,9 @@ foreach (@oks)
 }
 
 %opt = %$opt;
-my $labelOpt = new Gtk2::Label;
+my $labelOpt = new Gtk3::Label;
 $labelOpt->set_markup('<b>'.$lang{InstallOptional}.'</b>');
-$tableDepend->attach(new Gtk2::HSeparator, 0, 2, $i, $i+1, 'fill', 'fill', 0, 10);
+$tableDepend->attach(new Gtk3::HSeparator, 0, 2, $i, $i+1, 'fill', 'fill', 0, 10);
 $i++;
 $tableDepend->attach($labelOpt, 0, 2, $i, $i+1, 'expand', 'fill', 0, 10);
 
@@ -565,8 +565,8 @@ $i++;
 @oks = ();
 foreach (sort keys %opt)
 {
-    my $label1 = new Gtk2::Label($_);
-    my $label2 = new Gtk2::Label;
+    my $label1 = new Gtk3::Label($_);
+    my $label2 = new Gtk3::Label;
 
     if ($opt{$_} eq $lang{InstallMissing})
     {
@@ -604,29 +604,29 @@ foreach (@oks)
     $i++;
 }
 
-my $scrollDepend = new Gtk2::ScrolledWindow;
+my $scrollDepend = new Gtk3::ScrolledWindow;
 $scrollDepend->set_policy ('automatic', 'automatic');
 $scrollDepend->set_shadow_type('none');
 $scrollDepend->add_with_viewport($tableDepend);
 $scrollDepend->set_size_request(300, 200);
 
 my $hasErrors = 0;
-my $errorLabel = new Gtk2::Label;
+my $errorLabel = new Gtk3::Label;
 $errorLabel->set_line_wrap(1);
 $errorLabel->set_justify('center');
-my $vboxDepend = new Gtk2::VBox(0,0);
-my $vboxPath = new Gtk2::VBox(0,0);
-my $hboxActions = new Gtk2::HBox(0,0);
-my $hboxControls = new Gtk2::HBox(0,1);
-my $vboxOptions = new Gtk2::VBox(0,0);
-my $ok = new Gtk2::Button->new_from_stock('gtk-ok');
-my $cancel = new Gtk2::Button->new_from_stock('gtk-cancel');
-my $next = new Gtk2::Button->new_from_stock('gtk-go-forward');
-my $previous = new Gtk2::Button->new_from_stock('gtk-go-back');
+my $vboxDepend = new Gtk3::VBox(0,0);
+my $vboxPath = new Gtk3::VBox(0,0);
+my $hboxActions = new Gtk3::HBox(0,0);
+my $hboxControls = new Gtk3::HBox(0,1);
+my $vboxOptions = new Gtk3::VBox(0,0);
+my $ok = new Gtk3::Button->new_from_stock('gtk-ok');
+my $cancel = new Gtk3::Button->new_from_stock('gtk-cancel');
+my $next = new Gtk3::Button->new_from_stock('gtk-go-forward');
+my $previous = new Gtk3::Button->new_from_stock('gtk-go-back');
 
-$ok->can_default(1);
-$cancel->can_default(1);
-$next->can_default(1);
+$ok->set_can_default(1);
+$cancel->set_can_default(1);
+$next->set_can_default(1);
 
 $hboxControls->pack_end($ok, 0, 1, 5);
 $hboxControls->pack_end($next, 0, 1, 5);
@@ -652,21 +652,21 @@ else
     	$errorLabel->set_markup('<b>'.$lang{InstallMissingNone}.'</b>');
 	}
     
-    $installDialog->{menu} = new Gtk2::CheckButton($lang{InstallWithMenu});
+    $installDialog->{menu} = new Gtk3::CheckButton($lang{InstallWithMenu});
     $installDialog->{menu}->set_active(1);
     $vboxOptions->pack_start($installDialog->{menu},0,0,10);
 
-    $installDialog->{clean} = new Gtk2::CheckButton($lang{InstallWithClean});
+    $installDialog->{clean} = new Gtk3::CheckButton($lang{InstallWithClean});
     $installDialog->{clean}->set_active(1);
     $vboxOptions->pack_start($installDialog->{clean},0,0,10);
 
     $hboxActions->set_border_width(20);
-    my $pathLabel = new Gtk2::Label($lang{InstallSelectDirectory});
-    $installDialog->{path} = new Gtk2::Entry;
+    my $pathLabel = new Gtk3::Label($lang{InstallSelectDirectory});
+    $installDialog->{path} = new Gtk3::Entry;
     $installDialog->{path}->set_text('/usr/local/');
     $installDialog->{path}->set_activates_default(1);
     $hboxActions->pack_start($installDialog->{path},1,1,5);
-    my $openButton = Gtk2::Button->new_from_stock('gtk-open');
+    my $openButton = Gtk3::Button->new_from_stock('gtk-open');
     $openButton->signal_connect('clicked', \&browse, $installDialog);
     $hboxActions->pack_start($openButton,0,0,5);
     $vboxPath->pack_start($pathLabel,0,0,5);
@@ -677,31 +677,31 @@ $vboxDepend->pack_start($errorLabel,0,0,10);
 $vboxDepend->pack_start($scrollDepend,1,1,0);
 
 
-my $sep1 = new Gtk2::HSeparator;
-my $sep2 = new Gtk2::HSeparator;
+my $sep1 = new Gtk3::HSeparator;
+my $sep2 = new Gtk3::HSeparator;
 
-#my $image = Gtk2::Image->new_from_file('share/gcstar/logos/about.png');
+#my $image = Gtk3::Image->new_from_file('share/gcstar/logos/about.png');
 #$vbox->pack_start($image,0,0,10);
 
-my $tabs = Gtk2::Notebook->new();
+my $tabs = Gtk3::Notebook->new();
 $tabs->set_border_width(0);
 $tabs->set_tab_pos('left');
 $tabs->set_show_border(1);
 $tabs->set_show_tabs(0);
 
-$tabs->append_page($vboxDepend, $lang{InstallDependencies});
-$tabs->append_page($vboxPath, $lang{InstallPath});
-$tabs->append_page($vboxOptions, $lang{InstallOptions});
+$tabs->append_page($vboxDepend, Gtk3::Label->new($lang{InstallDependencies}));
+$tabs->append_page($vboxPath, Gtk3::Label->new($lang{InstallPath}));
+$tabs->append_page($vboxOptions, Gtk3::Label->new($lang{InstallOptions}));
 
-my $headerBox = new Gtk2::EventBox;
-my $colorHeaderBg = Gtk2::Gdk::Color->parse('#ffffff');
+my $headerBox = new Gtk3::EventBox;
+my $colorHeaderBg = Gtk3::Gdk::Color::parse('#ffffff');
 $headerBox->modify_bg('normal', $colorHeaderBg);
-my $hboxLabel = new Gtk2::HBox;
-my $leftBox = new Gtk2::EventBox;
+my $hboxLabel = new Gtk3::HBox;
+my $leftBox = new Gtk3::EventBox;
 $leftBox->modify_bg('normal', $colorHeaderBg);
 $leftBox->set_size_request(83,57);
-my $tabLabel = new Gtk2::Label;
-my $image = Gtk2::Image->new_from_file('share/gcstar/logos/install.png');
+my $tabLabel = new Gtk3::Label;
+my $image = Gtk3::Image->new_from_file('share/gcstar/logos/install.png');
 $hboxLabel->pack_start($leftBox,0,0,0);
 $hboxLabel->pack_start($tabLabel,1,1,0);
 $hboxLabel->pack_start($image,0,0,0);
@@ -715,8 +715,8 @@ $next->signal_connect('clicked' => sub {
     updateLabel($tabs, $tabLabel);
     if ($currentPage == 2)
     {
-        my $allocation = $next->allocation;
-        $ok->set_size_request($allocation->width, $allocation->height);
+        my $allocation = $next->get_allocation;
+        $ok->set_size_request($allocation->{width}, $allocation->{height});
         $ok->show;
         $next->hide;
         $ok->grab_default;
@@ -737,11 +737,11 @@ $previous->signal_connect('clicked' => sub {
     }
 });
 
-my $vboxIn = new Gtk2::VBox(0,0);
+my $vboxIn = new Gtk3::VBox(0,0);
 $vboxIn->pack_start($headerBox,0,0,0);
-$vboxIn->pack_start(Gtk2::HSeparator->new,0,0,5);
+$vboxIn->pack_start(Gtk3::HSeparator->new,0,0,5);
 $vboxIn->pack_start($tabs,1,1,0);
-my $hboxSpace = new Gtk2::HBox(0,0);
+my $hboxSpace = new Gtk3::HBox(0,0);
 $hboxSpace->pack_start($vboxIn,1,1,12);
 $vbox->pack_start($hboxSpace,1,1,10);
 
@@ -751,8 +751,8 @@ $vbox->pack_start($hboxControls,0,0,5);
 $installDialog->add($vbox);
 
 $ok->signal_connect('clicked' => \&graphicInstall);
-$cancel->signal_connect('clicked' => sub { Gtk2->main_quit; });
-$installDialog->signal_connect(destroy => sub { Gtk2->main_quit; });
+$cancel->signal_connect('clicked' => sub { Gtk3->main_quit; });
+$installDialog->signal_connect(destroy => sub { Gtk3->main_quit; });
 
 $installDialog->show_all;
 $ok->hide;
@@ -769,6 +769,6 @@ else
 	$next->grab_default;
 }
 
-Gtk2->main;
+Gtk3->main;
 
 0;
