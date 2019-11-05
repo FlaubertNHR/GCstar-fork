@@ -1032,7 +1032,7 @@ use strict;
         $self->{AccelMapFile} = $accelMapFile;
         if (-f localName($accelMapFile))
         {
-            Gtk3::AccelMap->load($accelMapFile);
+            Gtk3::AccelMap::load($accelMapFile);
         }
         else
         {
@@ -1047,35 +1047,35 @@ use strict;
     sub save
     {
         my $self = shift;
-        Gtk3::AccelMap->save($self->{AccelMapFile});
+        Gtk3::AccelMap::save($self->{AccelMapFile});
     }
 
     sub restoreDefaultAccels
     {
         my $self = shift;
 
-        Gtk3::AccelMap->foreach(undef, sub {
+        Gtk3::AccelMap::foreach(undef, sub {
             my ($path, $key, $modifier, $changed) = @_;
             if ($path =~ m|(gtk-.*?)$|)
             {
-                my $stockItem = Gtk3::Stock->lookup($1);
-                Gtk3::AccelMap->change_entry($path,
+                my $stockItem = Gtk3::Stock::lookup($1);
+                Gtk3::AccelMap::change_entry($path,
                                              $stockItem->{keyval},
                                              $stockItem->{modifier},
                                              1);
             }
             else
             {
-                Gtk3::AccelMap->change_entry($path,
+                Gtk3::AccelMap::change_entry($path,
                                              undef,
                                              [],
                                              1);
             }
         });
 
-        Gtk3::AccelMap->change_entry('<main>/Bookmarks/Add',
+        Gtk3::AccelMap::change_entry('<main>/Bookmarks/Add',
                                      ord('d'),
-                                     'control-mask',
+ 	                            'control-mask',
                                      1);
         
 
@@ -1343,8 +1343,8 @@ use strict;
                 }
 
                 $self->{controls}->{$_}->signal_connect('clicked' => $self->{stockIdToWidget}->{$_}->{callback});
-                $self->{parent}->{tooltips}->set_tip($self->{controls}->{$_}, $self->{stockIdToWidget}->{$_}->{tooltip}, '')
-                    if $self->{stockIdToWidget}->{$_}->{tooltip};
+                #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{$_}, $self->{stockIdToWidget}->{$_}->{tooltip}, '')
+                #GTK    if $self->{stockIdToWidget}->{$_}->{tooltip};
                 $self->insert($self->{controls}->{$_}, -1);
 
             }
@@ -1368,7 +1368,7 @@ use strict;
                     my $groupVBox = new Gtk3::VBox(0,0);
                     $groupVBox->set_border_width(0);
                     $groupVBox->pack_start($self->{controls}->{groupOption}, 1, 0, 0);
-                    $self->{parent}->{tooltips}->set_tip($self->{controls}->{groupOption}, $self->{lang}->{ToolbarGroupByTooltip}, '');
+                    #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{groupOption}, $self->{lang}->{ToolbarGroupByTooltip}, '');
                     my $groupBox = new Gtk3::HBox(0,0);
                     $groupBox->pack_start($self->{controls}->{groupLabel}, 0, 0, 0);
                     $groupBox->pack_start($groupVBox, 1, 1, $GCUtils::halfMargin);
@@ -1483,8 +1483,8 @@ use strict;
                     $quickFieldsBox->set_border_width(0);
                     $quickFieldsBox->pack_start($self->{controls}->{quickFields}, 1, 0, 0);
                     $quickBox->pack_start($quickFieldsBox, 0, 0, 0);
-                    $self->{parent}->{tooltips}->set_tip($self->{controls}->{quickEntry}, $self->{lang}->{ToolbarQuickSearchTooltip}, '');
-                    $self->{parent}->{tooltips}->set_tip($self->{controls}->{quickFields}, $self->{lang}->{ToolbarQuickSearchTooltip}, '');
+                    #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{quickEntry}, $self->{lang}->{ToolbarQuickSearchTooltip}, '');
+                    #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{quickFields}, $self->{lang}->{ToolbarQuickSearchTooltip}, '');
                     my $quickItem = new Gtk3::ToolItem;
                     $quickItem->add($quickBox);
                     $self->insert($quickItem, -1);
@@ -1496,7 +1496,7 @@ use strict;
         $separator->set_draw(0);
 
         my $logoPixbuf = Gtk3::Gdk::Pixbuf->new_from_file($self->{parent}->{logosDir}.'/button.png');
-        my ($width, $height) = Gtk3::IconSize->lookup($self->get_icon_size);
+        my ($width, $height) = Gtk3::IconSize::lookup($self->get_icon_size);
         $logoPixbuf = GCUtils::scaleMaxPixbuf($logoPixbuf, $width, $height);
         
         my $logo = Gtk3::Image->new_from_pixbuf($logoPixbuf);
@@ -1505,8 +1505,8 @@ use strict;
         my $logoItem = new Gtk3::ToolItem;
         $logoItem->add($logoButton);
         $logoButton->set_relief('none');
-        $self->{parent}->{tooltips}->set_tip($logoButton,
-                                             $self->{lang}->{AboutTitle});
+        #GTK $self->{parent}->{tooltips}->set_tip($logoButton,
+        #GTK                                     $self->{lang}->{AboutTitle});
         $logoButton->signal_connect('clicked' , sub {
             $self->{parent}->about;
         });
@@ -1597,15 +1597,15 @@ use strict;
         $self->createUserFilters($model);
 
         # Update tooltip text
-        $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-add'},
-                                             $self->{lang}->{NewItemTooltip})
-	    if $self->{controls}->{'gtk-add'};
-        $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-find'},
-                                             $self->{lang}->{SearchTooltip})
-	    if $self->{controls}->{'gtk-find'};
-        $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-refresh'},
-                                             $self->{lang}->{ToolbarAllTooltip})
-	    if $self->{controls}->{'gtk-refresh'};
+        #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-add'},
+        #GTK                                      $self->{lang}->{NewItemTooltip})
+        #GTK      if $self->{controls}->{'gtk-add'};
+        #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-find'},
+        #GTK                                     $self->{lang}->{SearchTooltip})
+        #GTK     if $self->{controls}->{'gtk-find'};
+        #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-refresh'},
+        #GTK                                     $self->{lang}->{ToolbarAllTooltip})
+        #GTK     if $self->{controls}->{'gtk-refresh'};
         
         # Update add button text
         if ($self->{controls}->{'gtk-add'})
@@ -1640,8 +1640,8 @@ use strict;
         {
             $self->{controls}->{'gtk-media-play'}->show;
             # Update button tooltip
-            $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-media-play'},
-                                                 $self->{lang}->{PlayTooltip});
+            #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-media-play'},
+            #GTK                                     $self->{lang}->{PlayTooltip});
             $self->{controls}->{'gtk-media-play'}->hide if !$model->hasPlay;
         }
 
@@ -1682,7 +1682,7 @@ use strict;
         }
         else
         {
-            $self->set_icon_size($size == 1 ? 'small-toolbar' : 'large-toolbar');
+            #$self->set_icon_size($size == 1 ? 'small-toolbar' : 'large-toolbar');
         }
     }
 
@@ -1817,7 +1817,7 @@ use strict;
         {
             if ($id =~ /^gtk-/)
             {
-                my $stockItem = Gtk3::Stock->lookup($id);
+                my $stockItem = Gtk3::Stock::lookup($id);
                 # Make sure string has model dependant parts translated:
                 (my $label = $self->{parent}->GCLang::getGenericModelString($stockItem->{label})) =~ s/_//g;
                 my $pixbuf = $self->{parent}->render_icon($id, 'menu');                            

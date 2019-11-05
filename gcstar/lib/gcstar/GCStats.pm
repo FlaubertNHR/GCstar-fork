@@ -355,8 +355,8 @@ BEGIN {
  
         $self->{image} = Gtk3::Image->new;
 
-        $self->vbox->pack_start($self->{image},1,1,0);
-        $self->vbox->pack_start($table,0,0,0);
+        $self->get_content_area->pack_start($self->{image},1,1,0);
+        $self->get_content_area->pack_start($table,0,0,0);
 
         ($self->action_area->get_children)[1]->set_sensitive(0);
 

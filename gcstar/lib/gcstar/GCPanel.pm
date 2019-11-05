@@ -252,11 +252,11 @@ use strict;
     sub showMe
     {
         my $self = shift;
-        my $parent = $self->parent;
+        my $parent = $self->get_parent;
         while ($parent)
         {
            last if ($parent->isa('Gtk3::Window'));
-           $parent = $parent->parent;
+           $parent = $parent->get_parent;
         }
         $parent->present if $parent;
     }
@@ -674,7 +674,7 @@ use strict;
             }
             elsif ($_->{type} eq 'table')
             {
-                $widget = new Gtk3::Table($_->{rows},$_->{cols});
+                $widget = new Gtk3::Table($_->{rows},$_->{cols}, 1);
                 #$widget->set_border_width($self->{margin});
                 $widget->set_col_spacings($self->{colSpacing});
                 $widget->set_row_spacings($self->{rowSpacing});
@@ -686,7 +686,7 @@ use strict;
                 $widget = new GCGroup($self->{model}->getDisplayedText($_->{title}));
                 $widget->set_border_width(0);
                 $widget->setPadding(0);
-                $box = new Gtk3::Table($_->{rows},$_->{cols});
+                $box = new Gtk3::Table($_->{rows},$_->{cols}, 1);
                 $box->set_border_width($self->{halfMargin});
                 $box->set_col_spacings($self->{margin});
                 $box->set_row_spacings($self->{halfMargin});

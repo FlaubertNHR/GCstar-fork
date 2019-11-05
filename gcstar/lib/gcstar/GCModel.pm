@@ -1901,7 +1901,7 @@ use Gtk3;
         bless ($self, $class);
         $self->{parent} = $parent;
 
-        my $column = Gtk3::TreeViewColumn->new_with_attributes('', Gtk3::CellRendererText->new, 
+        my $column = Gtk3::TreeViewColumn->new_with_attributes('Toto', Gtk3::CellRendererText->new, 
                                                                'text' => 0);
         $self->{modelsModel} = new Gtk3::TreeStore('Glib::String');
         $self->{modelsList} = Gtk3::TreeView->new_with_model($self->{modelsModel});
@@ -1918,7 +1918,7 @@ use Gtk3;
         $scrollPanelList->set_shadow_type('etched-in');
         $scrollPanelList->add($self->{modelsList});
 
-        $self->vbox->pack_start($scrollPanelList, 1, 1, 10);
+        $self->get_content_area->pack_start($scrollPanelList, 1, 1, 10);
         
         $self->{factory} = $factory;
         $self->{initVersion} = $init;
@@ -1951,7 +1951,11 @@ use Gtk3;
         $self->{modelsModel}->clear;
 
         my $iter = $self->{modelsModel}->append(undef);
+	print "\nDBG Model setModelsList iter ".$iter;
+	print "\nDBG Model setModelsList new type ".$self->{parent}->{lang}->{ModelNewType};
+	
         $self->{modelsModel}->set($iter, (0 => $self->{parent}->{lang}->{ModelNewType}));
+	print "\nDBG Model get_iter_first ".$self->{modelsModel}->get_iter_first();
 
         $self->{persoList} = $self->{factory}->getPersonalModels;
         if (scalar @{$self->{persoList}})
@@ -1964,16 +1968,23 @@ use Gtk3;
                 $self->{modelsModel}->set($iter, (0 => $_->{description}));
             }
         }
+	print "\nDBG Model get_iter_first ".$self->{modelsModel}->get_iter_first();
+
         my $defaultIter = $self->{modelsModel}->append(undef);
         $self->{modelsModel}->set($defaultIter, (0 => $self->{parent}->{lang}->{ModelsDefault}));
         $self->{defaultList} = $self->{factory}->getDefaultModels;
         foreach (@{$self->{defaultList}})
         {
             $iter = $self->{modelsModel}->append($defaultIter);
+	    print "\nDBG Model ".$_->{name};
             $self->{modelsModel}->set($iter, (0 => $_->{description}));
         }
-        $self->{modelsList}->expand_row($self->{modelsModel}->get_path($defaultIter), 0);
-        $self->{modelsList}->get_selection->select_iter($self->{modelsModel}->get_iter_first);
+	print "\nDBG Model get_iter_first ".$self->{modelsModel}->get_iter_first();
+
+        #$self->{modelsList}->expand_row($self->{modelsModel}->get_path($defaultIter), 0);
+	my $myTreeSelection = $self->{modelsList}->get_selection();
+	print "\nDBG Model get_selection ".$myTreeSelection;
+        #$self->{modelsList}->get_selection->select_iter($self->{modelsModel}->get_iter_first);
 
         $self->addImport if $self->{initVersion};
 
@@ -2600,7 +2611,7 @@ use Gtk3;
         bless ($self, $class);
 
         $self->{parent} = $parent;
-        $self->{tooltips} = Gtk3::Tooltips->new();
+        $self->{tooltips} = Gtk3::Tooltip->new();
         
         $self->{currentField} = -1;
         $self->{currentFilter} = -1;
@@ -2665,7 +2676,7 @@ use Gtk3;
         $vboxMove->pack_start($self->{toUp}, 0, 0, $GCUtils::margin);
         $vboxMove->pack_start($self->{toDown}, 0, 0, $GCUtils::margin);
         
-        $self->{fieldsOptionsTable} = new Gtk3::Table(18, 4);
+        $self->{fieldsOptionsTable} = new Gtk3::Table(18, 4, 1);
         $self->{fieldsOptionsTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{fieldsOptionsTable}->set_col_spacings($GCUtils::margin);
         $self->{fieldsOptionsTable}->set_border_width($GCUtils::margin);
@@ -2789,7 +2800,7 @@ use Gtk3;
         $self->{fieldsPane}->pack2($self->{scrollFieldsPane},1,0);
         $vboxFields->pack_start($self->{fieldsPane}, 1, 1, 0);
 
-        my $optionsTable = new Gtk3::Table(9, 4);
+        my $optionsTable = new Gtk3::Table(9, 4, 1);
         $optionsTable->set_row_spacings($GCUtils::halfMargin);
         $optionsTable->set_col_spacings($GCUtils::margin);
         $optionsTable->set_border_width($GCUtils::margin);
@@ -2862,7 +2873,7 @@ use Gtk3;
         $self->{tooltips}->set_tip($self->{filter}->{quick},
                                    $parent->{lang}->{ModelTooltipQuick});
 
-        $self->{filtersOptionsTable} = new Gtk3::Table(4, 4);
+        $self->{filtersOptionsTable} = new Gtk3::Table(4, 4, 1);
         $self->{filtersOptionsTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{filtersOptionsTable}->set_col_spacings($GCUtils::margin);
         $self->{filtersOptionsTable}->set_border_width($GCUtils::margin);
@@ -2883,9 +2894,9 @@ use Gtk3;
         $self->{notebook}->append_page($vboxOptions, $parent->{lang}->{ModelOptions});
         $self->{notebook}->append_page($vboxFilters, $parent->{lang}->{ModelFilters});
 
-        $self->vbox->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
-        $self->vbox->pack_start($self->{notebook}, 1, 1, 0);
-        $self->vbox->show_all;
+        $self->get_content_area->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
+        $self->get_content_area->pack_start($self->{notebook}, 1, 1, 0);
+        $self->get_content_area->show_all;
         
         # Set dialog size to fit nicely onto screen
         my $dialogWidth = $self->get_screen->get_width < 800 ? $self->get_screen->get_width - 50 : 750;

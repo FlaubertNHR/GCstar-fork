@@ -321,9 +321,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             
             my $withOptionsCb = new Gtk3::CheckButton($parent->{lang}->{GCfilmsImportOptions});
             my $withDataCb = new Gtk3::CheckButton($parent->{lang}->{GCfilmsImportData});
-            $dialog->vbox->pack_start($withOptionsCb, 0, 0, 0);
-            $dialog->vbox->pack_start($withDataCb, 0, 0, 0);
-            $dialog->vbox->show_all;
+            $dialog->get_content_area->pack_start($withOptionsCb, 0, 0, 0);
+            $dialog->get_content_area->pack_start($withDataCb, 0, 0, 0);
+            $dialog->get_content_area->show_all;
             #$parent->{splash}->hide if $parent->{splash};
             my $response = $dialog->run;
             my $withOptions = $withOptionsCb->get_active;
@@ -1341,14 +1341,14 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $tabs->set_tab_label_packing ($vboxInternet, 1, 0, 'start');
         $tabs->set_tab_label_packing ($vboxConvenience, 1, 0, 'start');
 
-        $self->vbox->pack_start($tabs, 1, 1, 0);
+        $self->get_content_area->pack_start($tabs, 1, 1, 0);
         $self->{optionstabs}=$tabs;
         $self->{expert} = new Gtk3::CheckButton($parent->{lang}->{OptionsExpertMode});
         $self->{expert}->signal_connect('toggled' => sub {
             $self->show_all;
         });
         $self->{expert}->set_border_width($GCUtils::margin);
-        $self->vbox->pack_start($self->{expert}, 0, 1, 0);
+        $self->get_content_area->pack_start($self->{expert}, 0, 1, 0);
 
         $self->{lang} = $parent->{lang};
 
@@ -1391,7 +1391,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{panel} = new GCImagesOptionsPanel($parent->{model}->{preferences}, $parent->{parent});
         $self->{parent} = $parent;
 
-        $self->vbox->pack_start($self->{panel},1,1,0);
+        $self->get_content_area->pack_start($self->{panel},1,1,0);
 
         bless ($self, $class);
         return $self;
@@ -1432,7 +1432,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{panel} = new GCDetailedOptionsPanel($parent->{model}->{preferences}, $parent->{parent});
         $self->{parent} = $parent;
 
-        $self->vbox->pack_start($self->{panel},1,1,0);
+        $self->get_content_area->pack_start($self->{panel},1,1,0);
 
         bless ($self, $class);
         return $self;
@@ -1491,7 +1491,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $self->{programs} = ['browser', 'player', 'audio', 'imageEditor'];
 
-        my $tablePath = new Gtk3::Table(scalar @{$self->{programs}} + 1, 4);
+        my $tablePath = new Gtk3::Table(scalar @{$self->{programs}} + 1, 4, 1);
         $tablePath->set_row_spacings($GCUtils::halfMargin);
         $tablePath->set_col_spacings($GCUtils::margin);
         $tablePath->set_border_width($GCUtils::margin);
@@ -1512,7 +1512,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $tablePath->show_all;
 
-        $self->vbox->pack_start($tablePath,1,1,0);
+        $self->get_content_area->pack_start($tablePath,1,1,0);
 
         bless ($self, $class);
         return $self;
@@ -1568,9 +1568,9 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $self->{options} = $model->{preferences};
         if ($self->{tabs})
         {
-            $self->vbox->remove($self->{hboxActions});
+            $self->get_content_area->remove($self->{hboxActions});
             $self->{hboxActions}->destroy;
-            $self->vbox->remove($self->{tabs});
+            $self->get_content_area->remove($self->{tabs});
             $self->{tabs}->destroy;
         }
 
@@ -1663,7 +1663,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             $frame->add($scroll);
             $scroll->add_with_viewport($vbox);
             $scroll->set_shadow_type('none');
-            $scroll->child->set_shadow_type('none');
+            #GTK $scroll->child->set_shadow_type('none');
             $self->{tabs}->append_page($frame, $_->{title});
         }
 		
@@ -1674,8 +1674,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 		});
 		$self->{hboxActions}->pack_end($allButton,1,0,20);
 		
-		$self->vbox->pack_start($self->{tabs}, 1, 1, 2);
-        $self->vbox->pack_start($self->{hboxActions}, 0, 0, 10);
+		$self->get_content_area->pack_start($self->{tabs}, 1, 1, 2);
+        $self->get_content_area->pack_start($self->{hboxActions}, 0, 0, 10);
     }
 }
 

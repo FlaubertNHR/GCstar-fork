@@ -336,7 +336,7 @@ use GCDialogs;
         $self->{entry}->signal_connect('activate' => sub {$self->response('ok')} );
         my $hbox = new Gtk3::HBox(0,0);
         $hbox->pack_start($self->{entry},1,1,$GCUtils::margin);
-        $self->vbox->pack_start($hbox,1,1,$GCUtils::margin);
+        $self->get_content_area->pack_start($hbox,1,1,$GCUtils::margin);
         return $self;
     }
     
@@ -366,7 +366,7 @@ use GCDialogs;
                                       );
         bless($self, $class);
 
-        my $table = new Gtk3::Table(2, 2);
+        my $table = new Gtk3::Table(2, 2, 1);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::margin);
         $table->set_border_width($GCUtils::margin);
@@ -380,7 +380,7 @@ use GCDialogs;
         $table->attach($self->{label}, 1, 2, 0, 1, ['fill', 'expand'], 'fill', 0, 0);
         $table->attach($pathLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
         $table->attach($self->{path}, 1, 2, 1, 2, ['fill', 'expand'], 'fill', 0, 0);
-        $self->vbox->pack_start($table, 1, 1, 0);
+        $self->get_content_area->pack_start($table, 1, 1, 0);
         $table->show_all;
         return $self;
     }
@@ -416,7 +416,7 @@ use GCDialogs;
                                       
         $self->{lang} = $parent->{lang};
 
-        my $table = new Gtk3::Table(2, 2);
+        my $table = new Gtk3::Table(2, 2, 1);
         $table->set_row_spacings($GCUtils::halfMargin);
         $table->set_col_spacings($GCUtils::margin);
         $table->set_border_width($GCUtils::margin);
@@ -436,7 +436,7 @@ use GCDialogs;
         $scroller->add($self->{folders});
         $table->attach($scroller, 0, 2, 2, 3, ['fill', 'expand'], ['fill', 'expand'], 0, 0);
 
-        $self->vbox->pack_start($table, 1, 1, 0);
+        $self->get_content_area->pack_start($table, 1, 1, 0);
         $self->set_default_size(400, 300);
         
         bless ($self, $class);
@@ -599,7 +599,7 @@ use GCDialogs;
         $paned->pack1($hboxFolders, 1, 0);
         $paned->pack2($hboxList, 1, 0);
 
-        $self->vbox->pack_start($paned, 1, 1, $GCUtils::margin);
+        $self->get_content_area->pack_start($paned, 1, 1, $GCUtils::margin);
         $self->set_default_size(600, 400);
         return $self;
     }
@@ -610,7 +610,7 @@ use GCDialogs;
         my $currentId = ($self->{bookmarksList}->get_selected_indices)[0];
         return if (!defined($currentId)) || ($currentId < 0);
         my ($label, $path) = @{$self->{bookmarksList}->{data}->[$currentId]};
-        (my $title = Gtk3::Stock->lookup('gtk-edit')->{label}) =~ s/_//;
+        (my $title = Gtk3::Stock::lookup('gtk-edit')->{label}) =~ s/_//;
         my $dialog = new GCBookmarkPropertiesDialog($self, $title);
         $dialog->{label}->setValue($label);
         $dialog->{path}->setValue($path);
@@ -627,7 +627,7 @@ use GCDialogs;
     {
         my $self = shift;
         $self->{blockAddSignal} = 1;
-        (my $title = Gtk3::Stock->lookup('gtk-new')->{label}) =~ s/_//;
+        (my $title = Gtk3::Stock::lookup('gtk-new')->{label}) =~ s/_//;
         my $dialog = new GCBookmarkPropertiesDialog($self, $title, 'gtk-new');
         $dialog->{label}->clear();
         $dialog->{path}->clear();

@@ -24,6 +24,14 @@ package GCMainWindow;
 
 use utf8;
     
+BEGIN {
+  use Glib::Object::Introspection;
+  Glib::Object::Introspection->setup(
+    basename => 'Gio',
+    version => '2.0',
+    package => 'Glib::IO');
+}
+
 use strict;
 use Gtk3;
 
@@ -154,9 +162,9 @@ use Gtk3;
             $dialog->set_default_response('yes');
             $dialog->set_position('center-on-parent');
             my $check = new Gtk3::CheckButton($self->{lang}->{OptionsDontAsk});
-            $dialog->vbox->pack_start($check,0,0,5);
-            $dialog->vbox->pack_start(Gtk3::HSeparator->new,0,0,5);
-            $dialog->vbox->show_all;
+            $dialog->get_content_area->pack_start($check,0,0,5);
+            $dialog->get_content_area->pack_start(Gtk3::HSeparator->new,0,0,5);
+            $dialog->get_content_area->show_all;
             $response = $dialog->run;
             $confirm = ($check->get_active ? 0 : 1);
             $dialog->destroy;
@@ -458,7 +466,7 @@ use Gtk3;
 									                    $self->{lang}->{StatusSearch} . "\n" . $plugin->getName);
                     
                 my $progress = new Gtk3::ProgressBar;
-                $dialog->vbox->pack_start($progress,1,1,10);
+                $dialog->get_content_area->pack_start($progress,1,1,10);
                 $progress->set_pulse_step(0.05);
                 $progress->show_all;
                 my $pulseTimeout = Glib::Timeout->add(50 , sub {
@@ -743,7 +751,7 @@ use Gtk3;
 									                    $self->{lang}->{StatusSearch} . "\n" . $plugin->getName);
                     
                 my $progress = new Gtk3::ProgressBar;
-                $dialog->vbox->pack_start($progress,1,1,10);
+                $dialog->get_content_area->pack_start($progress,1,1,10);
                 $progress->set_pulse_step(0.05);
                 $progress->show_all;
                 my $pulseTimeout = Glib::Timeout->add(50 , sub {
@@ -895,7 +903,7 @@ use Gtk3;
 									                    $self->{lang}->{StatusGetInfo});
                     
                 my $progress = new Gtk3::ProgressBar;
-                $dialogGet->vbox->pack_start($progress,1,1,10);
+                $dialogGet->get_content_area->pack_start($progress,1,1,10);
                 $progress->set_pulse_step(0.05);
                 $progress->show_all;
                 my $pulseTimeout = Glib::Timeout->add(50 , sub {
@@ -979,7 +987,7 @@ use Gtk3;
 									                    $self->{lang}->{StatusGetInfo});
                     
                 my $progress = new Gtk3::ProgressBar;
-                $dialogGet->vbox->pack_start($progress,1,1,10);
+                $dialogGet->get_content_area->pack_start($progress,1,1,10);
                 $progress->set_pulse_step(0.05);
                 $progress->show_all;
                 my $pulseTimeout = Glib::Timeout->add(50 , sub {
@@ -1431,6 +1439,7 @@ use Gtk3;
     {
         my ($self, $filename) = @_;
         $filename = localName($filename);
+
         return if !$self->checkAndSave;
         my ($success, $error) = (1, undef);
         $self->initProgress($self->{lang}->{StatusLoad});
@@ -3265,7 +3274,7 @@ use Gtk3;
                 {
                     my $group = $widget->get_group;
                     my $i = 0;
-                    $i++ while ($views{$i} ne $widget->child->get_label);
+                    $i++ while ($views{$i} ne $widget->get_child->get_label);
                     $self->{options}->view($i);
                     $self->setItemsList(0)
                         if ! $self->{initializing};
@@ -3477,67 +3486,69 @@ use Gtk3;
     {
         my $self = shift;
         
+        print "\nDBG GCMainWindow createStockItems";
         my $baseStock;
         $baseStock->{translation_domain} = 'gtk30';
         $baseStock->{keyval} = 0;
         $baseStock->{modifier} = [  ];
+	print "\nDBG GCMainWindow createStockItems ".$baseStock;                
         
         $baseStock->{stock_id} = 'gtk-execute';
-        $baseStock->{label} = $self->{lang}->{ToolbarRandom};                
-        Gtk3::Stock->add($baseStock);
+        $baseStock->{label} = $self->{lang}->{ToolbarRandom};
+	print "\nDBG GCMainWindow createStockItems ".$baseStock;                
+        Gtk3::Stock::stock_add($baseStock);
         
         $baseStock->{stock_id} = 'gtk-refresh';
         $baseStock->{label} = $self->{lang}->{ToolbarAll};
-        Gtk3::Stock->add($baseStock);
+        Gtk3::Stock::add($baseStock);
         
         $baseStock->{stock_id} = 'gtk-convert';
         $baseStock->{label} = $self->{lang}->{MenuImport};
-        Gtk3::Stock->add($baseStock);
+        Gtk3::Stock::add($baseStock);
         
         $baseStock->{stock_id} = 'gtk-revert-to-saved';
         $baseStock->{label} = $self->{lang}->{MenuExport};
-        Gtk3::Stock->add($baseStock);
+        Gtk3::Stock::add($baseStock);
 
         $baseStock->{stock_id} = 'gtk-dnd';
         $baseStock->{label} = $self->{lang}->{MenuDuplicate};
-        Gtk3::Stock->add($baseStock);
+        Gtk3::Stock::add($baseStock);
         my $iconFactory = Gtk3::IconFactory->new;
-        $iconFactory->add('gtk-dnd', (Gtk3::IconFactory->lookup_default ('gtk-copy')));
+        $iconFactory->add('gtk-dnd', (Gtk3::IconFactory::lookup_default ('gtk-copy')));
         $iconFactory->add_default;      
 
         $baseStock->{stock_id} = 'gtk-jump-to';
         $baseStock->{label} = $self->{lang}->{PanelSearchButton};
-        Gtk3::Stock->add($baseStock);
+        Gtk3::Stock::add($baseStock);
 
         $baseStock->{stock_id} = 'gtk-help';
         #$baseStock->{keyval} = 'F1';
         #$baseStock->{modifier} = [];
         $baseStock->{label} = $self->{lang}->{MenuHelpContent};
-        Gtk3::Stock->add($baseStock);
+        Gtk3::Stock::add($baseStock);
 
         $baseStock->{stock_id} = 'gtk-about';
         $baseStock->{label} = $self->{lang}->{MenuAbout};
-        Gtk3::Stock->add($baseStock);
+        Gtk3::Stock::add($baseStock);
         
         $baseStock->{stock_id} = 'gtk-zoom-in';
         $baseStock->{label} = $self->{lang}->{ResultsPreview};
-        Gtk3::Stock->add($baseStock);
+        Gtk3::Stock::add($baseStock);
         
-        my $addStock = Gtk3::Stock->lookup('gtk-add');
+        my $addStock = Gtk3::Stock::lookup('gtk-add');
         # Ctrl-T
         $addStock->{keyval} = ord('T');
         $addStock->{modifier} = [ 'control-mask' ];
         Gtk3::Stock->add($addStock);
         
-        my $selectAllStock = Gtk3::Stock->lookup('gtk-select-all');
+        my $selectAllStock = Gtk3::Stock::lookup('gtk-select-all');
         if (!$selectAllStock)
         {
             $baseStock->{stock_id} = 'gtk-select-all';
             $baseStock->{label} = $self->{lang}->{DisplayOptionsAll};
             $baseStock->{modifier} = [];
-            Gtk3::Stock->add($baseStock);
+            Gtk3::Stock::add($baseStock);
         }
-        
     }
 
     sub init
@@ -3547,19 +3558,19 @@ use Gtk3;
 
         $self->{options}->save if $self->checkImagesDirectory(1);
         
-        $self->createStockItems;
+        # $self->createStockItems;
         $splash->setProgress(0.01) if $splash;
 
         $self->{modelsFactory} = new GCModelsCache($self);
 
-        Gtk3::Rc->parse($self->{style}->{rcFile});
+        # Gtk3::Rc->parse($self->{style}->{rcFile});
 
         $self->{AccelMapFile} = $ENV{GCS_CONFIG_HOME}.'/AccelMap';
         $self->{agent} = 'Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.7.5) Gecko/20041111 Firefox/1.0';
         $self->{ignoreString} = 'gcf_000_ignore';
         $self->{imagePrefix} = 'gcstar_';
         
-        $self->{tooltips} = Gtk3::Tooltips->new();
+        $self->{tooltips} = Gtk3::Tooltip->new();
         if ($self->{searchJob}->{command})
         {
             $self->{searchJob}->{command}->autoflush(1);
@@ -3572,7 +3583,9 @@ use Gtk3;
         my $pixbuf32 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'32x32.png');
         my $pixbuf48 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'48x48.png');
         my $pixbuf64 = Gtk3::Gdk::Pixbuf->new_from_file($iconPrefix.'64x64.png');
-        $self->set_default_icon_list($pixbuf16, $pixbuf32, $pixbuf48, $pixbuf64);
+
+	Gtk3::Window::set_default_icon_list([$pixbuf16, $pixbuf32, $pixbuf48, $pixbuf64]);
+	Gtk3::Window::set_default_icon($pixbuf32);
 
         $self->signal_connect(delete_event => \&beforeDestroy, $self);
         $self->signal_connect(destroy => sub { Gtk3->main_quit; });
@@ -3588,9 +3601,13 @@ use Gtk3;
         $self->{menubar}->set_name('GCMenubar');
         
         $self->{bookmarksLoader} = new GCBookmarksLoader($self, $self->{menubar});
+
+	print "\nDBG GCMainWindow init toolbar";
         $self->{toolbar} = GCToolBar->new($self);
         
         $self->{mainVbox} = new Gtk3::VBox(0, 0);
+	$self->add($self->{mainVbox});
+
         $self->{mainHbox} = new Gtk3::HBox(0, 0);
         $self->{pane} = new Gtk3::HPaned;
         $self->{listPane} = new Gtk3::VPaned;
@@ -3606,7 +3623,7 @@ use Gtk3;
         $self->{mainVbox}->pack_start($self->{mainHbox}, 1, 1, 0);
 
         $self->{status} = Gtk3::Statusbar->new;
-        $self->{status}->set_has_resize_grip(1);
+        
         $self->{progress} = new Gtk3::ProgressBar;
         $self->{progress}->set_size_request(100,-1);
         $self->{status}->pack_start($self->{progress}, 0, 0, 5);
@@ -3614,28 +3631,31 @@ use Gtk3;
 
         $self->setSensitive(0);
         $self->checkToolbarPosition;
-        $self->add($self->{mainVbox});
-
-        $splash->setProgress(0.05) if $splash;
-
+	
         $self->set_default_size($self->{options}->width,$self->{options}->height);
 
-        $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
+        $splash->setProgress(0.3) if $splash;
+        #$self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
+        $splash->setProgress(0.4) if $splash;
 
         $self->signal_connect(drag_data_received => \&drop_handler, $self);
 
+        print "\nDBG GCMainWindow init setting target";
+        $splash->setProgress(0.5) if $splash;
         my $target_list = Gtk3::TargetList->new();
-        my $atom1 = Gtk3::Gdk::Atom->new('text/uri-list');
-        my $atom2 = Gtk3::Gdk::Atom->new('text/plain');
+        my $atom1 = Gtk3::Gdk::Atom::intern('text/uri-list',0);
+        my $atom2 = Gtk3::Gdk::Atom::intern('text/plain',0);
         $target_list->add($atom1, 0, 0);
         $target_list->add($atom2, 0, 0);
         if ($^O =~ /win32/i)
         {
-            my $atom3 = Gtk3::Gdk::Atom->new('DROPFILES_DND');
+            my $atom3 = Gtk3::Gdk::Atom::intern('DROPFILES_DND',0);
             $target_list->add($atom3, 0, 0);
         }
         
-        $self->drag_dest_set_target_list($target_list);
+        #$self->drag_dest_set_target_list($target_list);
+
+        $splash->setProgress(0.6) if $splash;
 
         sub drop_handler {
             my ($widget, $context, $widget_x, $widget_y, $data, $info, $time, $self) = @_;
@@ -3716,7 +3736,7 @@ use Gtk3;
             }
         }
 
-        $splash->setProgress(0.07) if $splash;
+        $splash->setProgress(0.7) if $splash;
         
         $self->show_all;
         
@@ -3847,9 +3867,9 @@ use Gtk3;
         if ($self->{toolbar})
         {
             $self->{mainHbox}->remove($self->{toolbar})
-                if ($self->{toolbar}->parent eq $self->{mainHbox});
+                if ($self->{toolbar}->get_parent eq $self->{mainHbox});
             $self->{mainVbox}->remove($self->{toolbar})
-                if ($self->{toolbar}->parent eq $self->{mainVbox});
+                if ($self->{toolbar}->get_parent eq $self->{mainVbox});
         };
     }
 
@@ -4008,6 +4028,7 @@ use Gtk3;
         #$self->{options}->{file} = $newFilename;
         #if ($self->{items}->setOptions($self->{options}, $splash))
         my ($success, $error) = $self->{items}->load(localName($self->{options}->file), $splash, 0);
+
         if ($success)
         {
             $self->checkDefaultImage;
@@ -4044,6 +4065,7 @@ use Gtk3;
     {
         my $self = shift;
         
+        print "\nDBG GCMainWindow initEnd";
         if ($self->{options}->{created})
         {
             $self->{options}->checkPreviousGCfilms($self);

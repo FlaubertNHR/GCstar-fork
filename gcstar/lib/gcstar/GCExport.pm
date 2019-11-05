@@ -89,9 +89,9 @@ use GCExportImport;
         $self->{sortLabel} = GCLabel->new($parent->{lang}->{ExportSortBy});
         $self->{sorter} = new GCFieldSelector(0, undef, 0);
         $self->{orderLabel} = GCLabel->new($parent->{lang}->{ExportOrder});
-        my $ascStock = Gtk3::Stock->lookup('gtk-sort-ascending');
+        my $ascStock = Gtk3::Stock::lookup('gtk-sort-ascending');
         (my $ascStockLabel = $ascStock->{label}) =~ s/_//;
-        my $descStock = Gtk3::Stock->lookup('gtk-sort-descending');
+        my $descStock = Gtk3::Stock::lookup('gtk-sort-descending');
         (my $descStockLabel = $descStock->{label}) =~ s/_//;
         $self->{order} = new GCMenuList([
             {value => 'asc', displayed => $ascStockLabel},
@@ -106,8 +106,8 @@ use GCExportImport;
         $self->{dataTable}->attach($self->{labelFile}, 0, 1, 3, 4, 'fill', 'fill', 0, 0);
         $self->{dataTable}->attach($self->{file}, 1, 2, 3, 4, ['fill', 'expand'], 'fill', 0, 0);
 
-#        $self->vbox->pack_start(new Gtk3::HSeparator, 0, 0, 5);
-#        $self->vbox->pack_start($self->{filter},0,0,0);
+#        $self->get_content_area->pack_start(new Gtk3::HSeparator, 0, 0, 5);
+#        $self->get_content_area->pack_start($self->{filter},0,0,0);
 
         return $self;
     }

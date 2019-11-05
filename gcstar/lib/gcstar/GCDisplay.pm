@@ -524,7 +524,7 @@ use Gtk3;
         $self->{layoutTable}->set_col_spacings($GCUtils::margin);
         $self->{layoutTable}->set_border_width($GCUtils::margin);
         
-        $self->vbox->pack_start($self->{layoutTable}, 1, 1, 0);
+        $self->get_content_area->pack_start($self->{layoutTable}, 1, 1, 0);
         return $self;
     }
     
@@ -796,7 +796,7 @@ use Gtk3;
             my $entry = Gtk3::Entry->new;
             $hbox->pack_start($entry, 1, 1, 0);
             $hbox->show_all;
-            $dialog->vbox->pack_start($hbox, 1, 1, $GCUtils::margin);
+            $dialog->get_content_area->pack_start($hbox, 1, 1, $GCUtils::margin);
             $dialog->set_default_response('ok');
             $entry->set_activates_default(1);
             while (1)
@@ -855,7 +855,7 @@ use Gtk3;
 
         $self->{parent} = $parent;
         $self->{userFilter} = $userFilter;
-        $self->vbox->remove($self->{layoutTable});
+        $self->get_content_area->remove($self->{layoutTable});
 
         my $allTable = new Gtk3::Table(11,3,0);
         $allTable->set_row_spacings($GCUtils::halfMargin);
@@ -866,7 +866,7 @@ use Gtk3;
         $self->{testAnd} = new Gtk3::RadioButton(undef, $parent->{lang}->{AdvancedSearchTypeAnd});
         $self->{testOr} = new Gtk3::RadioButton($self->{testAnd}->get_group, $parent->{lang}->{AdvancedSearchTypeOr});
 
-        my $prefStock = Gtk3::Stock->lookup('gtk-preferences');
+        my $prefStock = Gtk3::Stock::lookup('gtk-preferences');
         (my $prefLabel = $prefStock->{label}) =~ s/_//;
         my $labelPreferences = new GCHeaderLabel($prefLabel);
         $self->{useCase} = new GCCheckBox($parent->{lang}->{AdvancedSearchUseCase});
@@ -914,7 +914,7 @@ use Gtk3;
 #        }
         $allTable->attach($hboxAction, 2, 3, $offset2 + 2, $offset2 + 3, 'fill', 'fill', 0, 0);
 
-        $self->vbox->pack_start($allTable,1,1,0);
+        $self->get_content_area->pack_start($allTable,1,1,0);
         
         $self->set_size_request(-1, 400);
         return $self;
@@ -1138,7 +1138,7 @@ use Gtk3;
         $hBox->pack_start($scroller, 1, 1, $GCUtils::margin);
         $hBox->pack_start($buttonBox, 0, 0, $GCUtils::margin);
 
-        $self->vbox->pack_start($hBox, 1, 1, 0);
+        $self->get_content_area->pack_start($hBox, 1, 1, 0);
         $self->set_default_size(400, 400);
         return $self;
     }

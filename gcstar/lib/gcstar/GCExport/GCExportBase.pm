@@ -248,7 +248,7 @@ use GCExportImport;
     sub getStockLabel
     {
         my ($self, $stock) = @_;
-        my $item = Gtk3::Stock->lookup($stock);
+        my $item = Gtk3::Stock::lookup($stock);
         my $label = '';
         ($label = $item->{label}) =~ s/_//
             if $item;

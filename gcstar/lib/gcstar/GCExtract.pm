@@ -90,7 +90,7 @@ use Gtk3;
         $self->{extractedArray} = $infoExtractor->getFields;
         #['length', 'size', 'type', 'audioEncoding'];
 
-        my $table = new Gtk3::Table(4,2);
+        my $table = new Gtk3::Table(4,2,1);
         $table->set_col_spacings(10);
         $table->set_row_spacings(10);
         $table->set_border_width(10);
@@ -107,7 +107,7 @@ use Gtk3;
             $i++;
         }
 
-        $self->vbox->pack_start($table,1,1,0);
+        $self->get_content_area->pack_start($table,1,1,0);
 
         $self->{importButton} = new Gtk3::Button($parent->{lang}->{ExtractImport});
         $self->add_action_widget($self->{importButton}, 'ok');

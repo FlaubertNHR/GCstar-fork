@@ -523,10 +523,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     
 
     use Glib::Object::Subclass
-                Gtk3::Combo::
+                Gtk3::ComboBox::
     ;
     
-    @GCHistoryText::ISA = ('Gtk3::Combo', 'GCGraphicComponent');
+    @GCHistoryText::ISA = ('Gtk3::ComboBox', 'GCGraphicComponent');
     
     sub new
     {
@@ -2802,7 +2802,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         bless ($self, $class);
 
-        my $image = Gtk3::Image->new_from_stock($stockId, 'large-toolbar');
+        #my $image = Gtk3::Image::new_from_stock($stockId, 'large-toolbar');
+        my $image = Gtk3::Image::new_from_stock($stockId, 2);
         $self->init($image, $label);
          
         return $self;        

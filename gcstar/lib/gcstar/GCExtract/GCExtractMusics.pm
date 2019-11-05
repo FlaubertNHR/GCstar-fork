@@ -92,7 +92,7 @@ use GCDialogs;
         $scrollPanelList->set_border_width($GCUtils::margin);
         $scrollPanelList->add($self->{results});
 
-        $self->vbox->pack_start($scrollPanelList,1,1,0);
+        $self->get_content_area->pack_start($scrollPanelList,1,1,0);
 
         $self->set_default_size(-1,300);
         return $self;

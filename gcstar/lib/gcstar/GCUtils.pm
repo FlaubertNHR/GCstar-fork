@@ -38,12 +38,12 @@ our $quarterMargin = $margin / 4;
 sub updateUI
 {
     my $loopCount = 0;
-    my $nbEvent = Gtk3->events_pending;
+    my $nbEvent = Gtk3::events_pending;
     while ($nbEvent && ($loopCount < 30))
     {
-        Gtk3->main_iteration;
+        Gtk3::main_iteration;
         $loopCount++;
-        $nbEvent = Gtk3->events_pending;
+        $nbEvent = Gtk3::events_pending;
     }
 }
 
@@ -465,8 +465,8 @@ my $rc_style = Gtk3::RcStyle->new;
 sub setWidgetPixmap
 {
     my ($widget, $imageFile) = @_;
-    $rc_style->bg_pixmap_name('normal', $imageFile);
-    $rc_style->bg_pixmap_name('insensitive', $imageFile);
+    #GTK $rc_style->bg_pixmap_name('normal', $imageFile);
+    #GTK $rc_style->bg_pixmap_name('insensitive', $imageFile);
     $widget->modify_style($rc_style);
 
 #    my $style = $widget->parent->get_style->copy;

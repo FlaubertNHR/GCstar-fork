@@ -29,7 +29,6 @@ use strict;
     package GCRatingWidget;
     use Gtk3;
     use POSIX;
-    use Gtk3::Gdk::Keysyms;
 
 
     use Glib::Object::Subclass
@@ -45,8 +44,8 @@ use strict;
             button_release_event => \&on_release,
             motion_notify_event => \&on_move,
             leave_notify_event => \&on_leave,
-            size_request => \&do_size_request,
-            expose_event => \&on_expose,
+            # size_request => \&do_size_request,
+            draw => \&on_expose,
             focus_in_event => \&on_focus,
             key_press_event => \&on_keypress
         },
@@ -102,7 +101,7 @@ use strict;
         # Allow focus
         $self->can_focus(1);
 
-        $self->{tooltips} = Gtk3::Tooltips->new();
+        $self->{tooltips} = Gtk3::Tooltip->new();
 
         $self->add_events(['exposure-mask',
                            'visibility-notify-mask',
@@ -366,8 +365,8 @@ use strict;
         # Called when key pressed
         my ($self, $event) = @_;
 
-        if ( ($event->keyval eq $Gtk3::Gdk::Keysyms{Right}) && ($self->{direction} eq 'LTR') ||
-             ($event->keyval eq $Gtk3::Gdk::Keysyms{Left}) && ($self->{direction} ne 'LTR') )
+        if ( ($event->keyval eq $Gtk3::Gdk::KEY_Right) && ($self->{direction} eq 'LTR') ||
+             ($event->keyval eq $Gtk3::Gdk::KEY_Left) && ($self->{direction} ne 'LTR') )
         {
             # Increase rating
             $self->{rating}++ if $self->{rating} < $self->{maxStars}; 
@@ -377,8 +376,8 @@ use strict;
             # Cancel key propagation
             return 1;
         }
-        elsif ( ($event->keyval eq $Gtk3::Gdk::Keysyms{Left}) && ($self->{direction} eq 'LTR') ||
-                ($event->keyval eq $Gtk3::Gdk::Keysyms{Right}) && ($self->{direction} ne 'LTR') )
+        elsif ( ($event->keyval eq $Gtk3::Gdk::KEY_Left) && ($self->{direction} eq 'LTR') ||
+                ($event->keyval eq $Gtk3::Gdk::KEY_Right) && ($self->{direction} ne 'LTR') )
         {
             # Decrease rating
             $self->{rating}-- if $self->{rating} > 0; 

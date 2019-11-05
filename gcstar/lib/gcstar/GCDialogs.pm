@@ -118,7 +118,7 @@ $hasAboutDialog = 0 if $@;
         
         $self->{parent} = $parent;
 
-        $self->vbox->set_border_width($GCUtils::margin);
+        $self->get_content_area->set_border_width($GCUtils::margin);
 
         return $self;
     }
@@ -156,8 +156,8 @@ $hasAboutDialog = 0 if $@;
     sub changeStyle
     {
         my $self = shift;
-        $self->{vBox}->set_border_width(0);
-        ($self->{vBox}->get_children)[1]->set_border_width($self->{border});
+        $self->{vbox}->set_border_width(0);
+        ($self->{vbox}->get_children)[1]->set_border_width($self->{border});
     }
 
     sub new
@@ -203,8 +203,8 @@ $hasAboutDialog = 0 if $@;
             $self->{about}->set_license($license);
             $self->{about}->set_translator_credits("\n".$parent->{lang}->{AboutTranslation});
             $self->{about}->set_website("http://www.gcstar.org/");
-            $self->{vBox} = $self->{about}->get_children;
-            $self->{border} = $self->{vBox}->get_border_width;
+            $self->{vbox} = $self->{about}->get_children;
+            $self->{border} = $self->{vbox}->get_border_width;
             if ($self->{about}->signal_query('style_set'))
             {
                 $self->{about}->signal_connect('style_set' => sub {$self->changeStyle });
@@ -237,22 +237,22 @@ $hasAboutDialog = 0 if $@;
     	    }, $parent);
        	    my $labelDesign = Gtk3::Label->new($parent->{lang}->{AboutDesign});
     
-    	    $self->vbox->set_homogeneous(0);
+            $self->get_content_area->set_homogeneous(0);
     	    if (-f $logoFile)
             {
                 my $image = Gtk3::Image->new_from_file($logoFile);
-                $self->vbox->pack_start($image, 0, 0, 0);
+                $self->get_content_area->pack_start($image, 0, 0, 0);
             }
-    	    $self->vbox->pack_start($labelDesc, 1, 1, 4);
-    	    $self->vbox->pack_start($labelVersion, 1, 1, 4);
-    	    $self->vbox->pack_start($labelLicense, 1, 1, 4);
-            $self->vbox->pack_start(Gtk3::HSeparator->new, 1, 1, 4);    	    
+    	    $self->get_content_area->pack_start($labelDesc, 1, 1, 4);
+    	    $self->get_content_area->pack_start($labelVersion, 1, 1, 4);
+    	    $self->get_content_area->pack_start($labelLicense, 1, 1, 4);
+            $self->get_content_area->pack_start(Gtk3::HSeparator->new, 1, 1, 4);    	    
     	    my $hbox = new Gtk3::HBox(0,0);
     	    $hbox->pack_start($button, 1, 0, 10);
-    	    $self->vbox->pack_start($hbox, 0, 0, 4);
+    	    $self->get_content_area->pack_start($hbox, 0, 0, 4);
     	    my $hboxDesign = new Gtk3::HBox(0,0);
-    	    $self->vbox->pack_start($labelDesign, 1, 1, 4);
-    	    $self->vbox->pack_start($hboxDesign, 0, 0, 4);
+    	    $self->get_content_area->pack_start($labelDesign, 1, 1, 4);
+    	    $self->get_content_area->pack_start($hboxDesign, 0, 0, 4);
     	
     	    my $teamButton = Gtk3::Button->new($parent->{lang}->{AboutTeam});
     	    $teamButton->signal_connect('clicked' => sub {
@@ -268,7 +268,7 @@ $hasAboutDialog = 0 if $@;
     	    $self->action_area->reorder_child($teamButton,0);
     	
     	
-    	    #$self->vbox->set_size_request(400,-1);
+    	    #$self->get_content_area->set_size_request(400,-1);
     	    $self->set_resizable(0);
     		$self->set_position('center-always');
         }
@@ -294,7 +294,7 @@ $hasAboutDialog = 0 if $@;
             return if ($width == $self->{width}) && ($height == $self->{height});
             my $allocation = $self->{scrollArea}->allocation;
             return if $allocation->height < 10;
-            $self->{image}->parent->set_size_request(-1, -1);
+            $self->{image}->get_parent->set_size_request(-1, -1);
             $self->set_position('center');
             my $pixbuf = GCUtils::scaleMaxPixbuf($self->{originalPixbuf}, $allocation->width, $allocation->height);
             $self->{image}->set_from_pixbuf($pixbuf);
@@ -330,7 +330,7 @@ $hasAboutDialog = 0 if $@;
             $self->{scrollArea}->set_policy ('automatic', 'automatic');
             $self->{scrollArea}->set_shadow_type('none');
             $self->{scrollArea}->add_with_viewport($self->{image});
-            $self->vbox->pack_start($self->{scrollArea},1,1,0);
+            $self->get_content_area->pack_start($self->{scrollArea},1,1,0);
             my ($screenWidth, $screenHeight) = ($self->get_screen->get_width, $self->get_screen->get_height);
             my ($pixWidth, $pixHeight) = ($self->{originalPixbuf}->get_width, $self->{originalPixbuf}->get_height);
             
@@ -370,13 +370,13 @@ $hasAboutDialog = 0 if $@;
                     $pixHeight = $pixWidth / $ratio;                   
                 }
             }
-            $self->{image}->parent->set_size_request($pixWidth, $pixHeight);
+            $self->{image}->get_parent->set_size_request($pixWidth, $pixHeight);
         }
         else
         {
             my $label = new Gtk3::Label;
             $label->set_markup('<b>'.$parent->{lang}->{PanelImageNoImage}.'</b>');
-            $self->vbox->pack_start($label,1,1,4 * $GCUtils::margin);
+            $self->get_content_area->pack_start($label,1,1,4 * $GCUtils::margin);
         }
 
         return $self;
@@ -421,12 +421,12 @@ $hasAboutDialog = 0 if $@;
 
         my $hboxRating = new Gtk3::HBox(1,10);
 
-        $self->vbox->set_homogeneous(0);
-        $self->vbox->set_spacing(20);
-        $self->vbox->pack_start($label, 0, 0, 5);
+        $self->get_content_area->set_homogeneous(0);
+        $self->get_content_area->set_spacing(20);
+        $self->get_content_area->pack_start($label, 0, 0, 5);
         $hboxRating->pack_start($self->{value}, 0, 0, 5);
-        $self->vbox->pack_start($hboxRating, 0, 0, 5);
-        $self->vbox->show_all;
+        $self->get_content_area->pack_start($hboxRating, 0, 0, 5);
+        $self->get_content_area->show_all;
 
         bless ($self, $class);
         return $self;
@@ -574,7 +574,7 @@ $hasAboutDialog = 0 if $@;
         $self->{scrollDepend}->set_policy ('automatic', 'automatic');
         $self->{scrollDepend}->add_with_viewport($self->{tableDepend});
         $self->{scrollDepend}->set_size_request(300, 200);
-        $self->vbox->pack_start($self->{scrollDepend},1,1,10);
+        $self->get_content_area->pack_start($self->{scrollDepend},1,1,10);
 
         $self->checkDependencies;
 
@@ -631,8 +631,8 @@ $hasAboutDialog = 0 if $@;
             $self->response('ok');
         });
         
-        $self->vbox->pack_start($self->{calendar}, 0, 0, 5);
-        $self->vbox->show_all;
+        $self->get_content_area->pack_start($self->{calendar}, 0, 0, 5);
+        $self->get_content_area->show_all;
         
         $self->set_default_size(1,1);
 
@@ -714,7 +714,7 @@ $hasAboutDialog = 0 if $@;
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $title = Gtk3::Stock->lookup('gtk-properties')->{label};
+        my $title = Gtk3::Stock::lookup('gtk-properties')->{label};
         $title =~ s/_//g;
         my $self  = $class->SUPER::new($parent,
                                        $title);
@@ -804,8 +804,8 @@ $hasAboutDialog = 0 if $@;
         $table->attach($defaultImageLabel, 2, 3, $line, $line + 1, 'fill', 'fill', 0, 0);
         $table->attach($self->{properties}->{defaultImage}, 3, 4, $line, $line + 1, ['expand', 'fill'], ['fill'], 0, 0);
 
-        $self->vbox->pack_start($table, 1, 1, 5);
-        $self->vbox->show_all;
+        $self->get_content_area->pack_start($table, 1, 1, 5);
+        $self->get_content_area->show_all;
 
         bless ($self, $class);
         return $self;
@@ -862,7 +862,7 @@ $hasAboutDialog = 0 if $@;
     {
         my ($proto, $parent) = @_;
         my $class = ref($proto) || $proto;
-        my $title = Gtk3::Stock->lookup('gtk-find-and-replace')->{label};
+        my $title = Gtk3::Stock::lookup('gtk-find-and-replace')->{label};
         $title =~ s/_//g;
         my $self  = $class->SUPER::new($parent,
                                        $title,
@@ -905,8 +905,8 @@ $hasAboutDialog = 0 if $@;
         $self->{useCase} = new GCCheckBox($parent->{lang}->{AdvancedSearchUseCase});
         $self->{layoutTable}->attach($self->{useCase}, 0, 2, 3, 4, 'fill', 'fill', 0, 0);
 
-        $self->vbox->pack_start($self->{layoutTable}, 1, 1, 5);
-        $self->vbox->show_all;
+        $self->get_content_area->pack_start($self->{layoutTable}, 1, 1, 5);
+        $self->get_content_area->show_all;
 
         bless ($self, $class);
         return $self;
@@ -972,8 +972,8 @@ $hasAboutDialog = 0 if $@;
         $self->{doubleList} = new GCDoubleListWidget($withPixbuf, $unusedLabel, $usedLabel);
 
         $self->{marginBox} = new Gtk3::VBox;
-        $self->vbox->pack_start($self->{marginBox}, 0, 0, $GCUtils::halfMargin);
-        $self->vbox->pack_start($self->{doubleList}, 1, 1, 0);
+        $self->get_content_area->pack_start($self->{marginBox}, 0, 0, $GCUtils::halfMargin);
+        $self->get_content_area->pack_start($self->{doubleList}, 1, 1, 0);
         
         # Without some default size, everything will be shrinked as there are some scrollers
         $self->set_default_size(200,400);
@@ -1073,8 +1073,8 @@ $hasAboutDialog = 0 if $@;
         $self->{fieldsDoubleList} = new GCFieldsSelectionWidget($parent->{parent}, $preList, $isIdList, $ignoreField);
 
         $self->{marginBox} = new Gtk3::VBox;
-        $self->vbox->pack_start($self->{marginBox}, 0, 0, $GCUtils::halfMargin);
-        $self->vbox->pack_start($self->{fieldsDoubleList}, 1, 1, 0);
+        $self->get_content_area->pack_start($self->{marginBox}, 0, 0, $GCUtils::halfMargin);
+        $self->get_content_area->pack_start($self->{fieldsDoubleList}, 1, 1, 0);
         
         # Without some default size, everything will be shrinked as there are some scrollers
         $self->set_default_size(200,400);
@@ -1115,7 +1115,7 @@ $hasAboutDialog = 0 if $@;
                 $buttonBoxChildren[1]->hide;
                 $buttonBoxChildren[2]->hide;
                 $self->{dialog}->selection_entry->hide;
-                $self->{dialog}->file_list->parent->hide;
+                $self->{dialog}->file_list->get_parent->hide;
             }
             elsif ($action eq 'open')
             {
@@ -1342,7 +1342,7 @@ $hasAboutDialog = 0 if $@;
             else
             {
                 $self->{dialog}->file_list->signal_connect('cursor-changed' => \&updatePreview, $self);
-                $self->{dialog}->file_list->parent->parent->parent->pack_start($self->{preview},0,0,5);
+                $self->{dialog}->file_list->get_parent->get_parent->get_parent->pack_start($self->{preview},0,0,5);
             }
             $self->{preview}->show;
         }
@@ -1350,7 +1350,7 @@ $hasAboutDialog = 0 if $@;
         {
             if ($self->{preview})
             {
-                $self->{dialog}->file_list->parent->parent->parent->remove($self->{preview}) if ($self->{type} eq 'old');
+                $self->{dialog}->file_list->get_parent->get_parent->get_parent->remove($self->{preview}) if ($self->{type} eq 'old');
                 $self->{preview}->destroy;
                 $self->{preview} = undef;
             }
@@ -1421,9 +1421,9 @@ $hasAboutDialog = 0 if $@;
         $scrollPanelItem->set_shadow_type('none');
         $scrollPanelItem->add_with_viewport($self->{panel});
 
-        $self->vbox->add($scrollPanelItem);
+        $self->get_content_area->add($scrollPanelItem);
 
-        $self->vbox->show_all;
+        $self->get_content_area->show_all;
         $self->{panel}->setShowOption($parent->getDialog('DisplayOptions')->{show}, 1);
         
         #Adjust some settings
@@ -1478,8 +1478,8 @@ $hasAboutDialog = 0 if $@;
         bless ($self, $class);
         
         my $label = new GCLabel('<span font-weight="bold">'.$parent->{lang}->{DefaultValuesTip}.'</span>');
-        $self->vbox->pack_start($label, 0, 0, $GCUtils::margin);
-        $self->vbox->reorder_child($label, 0);
+        $self->get_content_area->pack_start($label, 0, 0, $GCUtils::margin);
+        $self->get_content_area->reorder_child($label, 0);
         $label->show_all;
 
         return $self;
@@ -1494,6 +1494,7 @@ $hasAboutDialog = 0 if $@;
     {
         my ($proto, $parent, $message) = @_;
         my $class = ref($proto) || $proto;
+	print "\nDBG Dialog CriticalErrorDialog ".$parent." ".$message." ".$class;
         my $self  = $class->SUPER::new($parent,
                                        [qw/modal destroy-with-parent/],
                                        'error',

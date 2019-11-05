@@ -118,8 +118,8 @@ use GCExportImport;
 #        $vboxInsert->pack_start($self->{newList},1,1,0);
 #        $vboxInsert->pack_start($self->{currentList},1,1,0);
 #        
-#        $self->vbox->pack_start(new Gtk3::HSeparator, 1, 1, 5);
-#        $self->vbox->pack_start($vboxInsert,0,0,0);
+#        $self->get_content_area->pack_start(new Gtk3::HSeparator, 1, 1, 5);
+#        $self->get_content_area->pack_start($vboxInsert,0,0,0);
 
         $self->{dataTable}->resize(4, 2);
         $self->{dataTable}->attach($self->{newList}, 0, 2, 0, 1, 'fill', 'fill', 0, 0);

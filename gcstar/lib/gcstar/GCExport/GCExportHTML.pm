@@ -223,16 +223,16 @@ use GCExport::GCExportBase;
         {
             my $image = Gtk3::Image->new_from_file(localName($picFile));
             $image->set_padding(10,10);
-            $dialog->vbox->pack_start($image,0,0,0);
+            $dialog->get_content_area->pack_start($image,0,0,0);
         }
         else
         {
             my $label = new Gtk3::Label;
             $label->set_markup('<b>'.$self->getLang->{NoPreview}.'</b>');
-            $dialog->vbox->pack_start($label,1,1,0);
+            $dialog->get_content_area->pack_start($label,1,1,0);
             $dialog->set_default_size(300,300);
         }
-        $dialog->vbox->show_all;
+        $dialog->get_content_area->show_all;
         $dialog->run;
         $dialog->destroy;
         $parent->showMe;

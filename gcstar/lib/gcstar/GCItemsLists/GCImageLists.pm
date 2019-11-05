@@ -70,7 +70,7 @@ my $timeOutBetweenEnhancements = 50;
         
         $self->{parent} = $container->{parent};
         
-        $self->{tooltips} = Gtk3::Tooltips->new();
+        $self->{tooltips} = Gtk3::Tooltip->new();
         
         $self->{columns} = $columns;
         $self->{dynamicSize} = ($columns == 0);
@@ -313,8 +313,8 @@ my $timeOutBetweenEnhancements = 50;
         my $self = shift;
 
         # TODO : This will be different with many lists
-        #my $parent = $self->parent;
-        #$self->parent->remove($self)
+        #my $parent = $self->get_parent;
+        #$self->get_parent->remove($self)
         #    if $parent;
 
         my @children = $self->get_children;
@@ -1230,7 +1230,7 @@ my $timeOutBetweenEnhancements = 50;
                                                   ? 'gtk-sort-descending'
                                                   : 'gtk-sort-ascending',
                                                 'button');
-        my $stockItem = Gtk3::Stock->lookup($order
+        my $stockItem = Gtk3::Stock::lookup($order
                                                   ? 'gtk-sort-ascending'
                                                   : 'gtk-sort-descending');
         $stockItem->{label} =~ s/_//g;
@@ -1435,7 +1435,7 @@ my $timeOutBetweenEnhancements = 50;
             
             #($self->{style}->{tmpBgPixmap}, $self->{style}->{tmpBgMask}) = $tmpPixbuf->render_pixmap_and_mask(255);
             
-            GCUtils::setWidgetPixmap($self->{mainList}->parent, $self->{style}->{tmpBgPixmapFile});
+            GCUtils::setWidgetPixmap($self->{mainList}->get_parent, $self->{style}->{tmpBgPixmapFile});
             
             $self->{style}->{backgroundPixbuf} = Gtk3::Gdk::Pixbuf->new_from_file($self->{style}->{bgPixmap});
             $self->{style}->{backgroundPixbuf} = GCUtils::scaleMaxPixbuf($self->{style}->{backgroundPixbuf},
@@ -1468,11 +1468,11 @@ my $timeOutBetweenEnhancements = 50;
             @colors = split m/,/, $self->{preferences}->listFgColor;
             ($colors[0], $colors[1], $colors[2]) = (0, 0, 0) if !@colors;
             $self->{style}->{activeBg} = new Gtk3::Gdk::Color($colors[0], $colors[1], $colors[2]);
-            $self->{mainList}->parent->modify_bg('normal', $self->{style}->{inactiveBg});
-            $self->{mainList}->parent->modify_bg('active', $self->{style}->{inactiveBg});
-            $self->{mainList}->parent->modify_bg('prelight', $self->{style}->{inactiveBg});
-            $self->{mainList}->parent->modify_bg('selected', $self->{style}->{inactiveBg});
-            $self->{mainList}->parent->modify_bg('insensitive', $self->{style}->{inactiveBg});
+            $self->{mainList}->get_parent->modify_bg('normal', $self->{style}->{inactiveBg});
+            $self->{mainList}->get_parent->modify_bg('active', $self->{style}->{inactiveBg});
+            $self->{mainList}->get_parent->modify_bg('prelight', $self->{style}->{inactiveBg});
+            $self->{mainList}->get_parent->modify_bg('selected', $self->{style}->{inactiveBg});
+            $self->{mainList}->get_parent->modify_bg('insensitive', $self->{style}->{inactiveBg});
         }
     }
 
@@ -1482,16 +1482,16 @@ my $timeOutBetweenEnhancements = 50;
         $list->{style} = $self->{style};
         if ($self->{style}->{withImage})
         {
-            GCUtils::setWidgetPixmap($list->parent, $self->{style}->{tmpBgPixmapFile});
+            GCUtils::setWidgetPixmap($list->get_parent, $self->{style}->{tmpBgPixmapFile});
         }
         else
         {
             $self->set_border_width(5);
-            $list->parent->modify_bg('normal', $self->{style}->{inactiveBg});
-            $list->parent->modify_bg('active', $self->{style}->{inactiveBg});
-            $list->parent->modify_bg('prelight', $self->{style}->{inactiveBg});
-            $list->parent->modify_bg('selected', $self->{style}->{inactiveBg});
-            $list->parent->modify_bg('insensitive', $self->{style}->{inactiveBg});
+            $list->get_parent->modify_bg('normal', $self->{style}->{inactiveBg});
+            $list->get_parent->modify_bg('active', $self->{style}->{inactiveBg});
+            $list->get_parent->modify_bg('prelight', $self->{style}->{inactiveBg});
+            $list->get_parent->modify_bg('selected', $self->{style}->{inactiveBg});
+            $list->get_parent->modify_bg('insensitive', $self->{style}->{inactiveBg});
         }
     }
 

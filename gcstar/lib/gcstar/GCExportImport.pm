@@ -480,7 +480,7 @@ use GCDialogs;
         $self->{type} = $type;
         
         $self->{optionsFrame} = new GCGroup($parent->{lang}->{OptionsTitle});
-        $self->{optionsTable} = new Gtk3::Table(0,3);
+        $self->{optionsTable} = new Gtk3::Table(0,3, 1);
         $self->{optionsTable}->set_border_width($GCUtils::halfMargin);
         $self->{optionsTable}->set_col_spacings($GCUtils::margin);
         $self->{optionsTable}->set_row_spacings($GCUtils::halfMargin);
@@ -492,7 +492,7 @@ use GCDialogs;
         #my $hbox = new Gtk3::HBox(0,0);
         
         $self->{dataFrame} = new GCGroup($parent->{lang}->{ImportExportData});
-        $self->{dataTable} = new Gtk3::Table(1,2);
+        $self->{dataTable} = new Gtk3::Table(1,2, 1);
         $self->{dataTable}->set_border_width($GCUtils::halfMargin);
         $self->{dataTable}->set_col_spacings($GCUtils::margin);
         $self->{dataTable}->set_row_spacings($GCUtils::halfMargin);
@@ -513,10 +513,10 @@ use GCDialogs;
         #$self->{fileVbox}->pack_start($sep, 0, 0, 2);
         #$self->{fileVbox}->pack_start($hbox, 0, 0, 10);
 
-        $self->vbox->set_homogeneous(0);
-        $self->vbox->pack_start($self->{optionsFrame},1,1,0);
-        $self->vbox->pack_start($self->{dataFrame},0,0,0);
-        #$self->vbox->pack_start($self->{fileVbox}, 0, 0, 0);
+        $self->get_content_area->set_homogeneous(0);
+        $self->get_content_area->pack_start($self->{optionsFrame},1,1,0);
+        $self->get_content_area->pack_start($self->{dataFrame},0,0,0);
+        #$self->get_content_area->pack_start($self->{fileVbox}, 0, 0, 0);
 
         bless ($self, $class);
         return $self;

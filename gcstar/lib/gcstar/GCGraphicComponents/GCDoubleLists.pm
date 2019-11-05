@@ -513,7 +513,7 @@ use GCUtils;
         
         $self->{ignoreField} = $ignoreField;
         $self->{lang} = $parent->{lang};
-        $self->{tooltips} = Gtk3::Tooltips->new();
+        $self->{tooltips} = Gtk3::Tooltip->new();
 
         $self->setDataHandler($self);
         my $fillButton = new Gtk3::Button($parent->{lang}->{ImportExportFieldsFill});

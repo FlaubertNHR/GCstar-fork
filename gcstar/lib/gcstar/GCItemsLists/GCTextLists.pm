@@ -646,7 +646,7 @@ use locale;
         my $self = shift;
         
         my $path = $self->{list}->get_selection->get_selected_rows;
-        $self->{list}->scroll_to_cell($path) if $path;
+        #GTK $self->{list}->scroll_to_cell($path) if $path;
     }
 
     sub changeCurrent

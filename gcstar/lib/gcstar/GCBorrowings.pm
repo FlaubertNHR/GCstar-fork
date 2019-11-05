@@ -178,7 +178,7 @@ use GCUtils;
         $table->attach($fileLabel, 0, 1, 1, 2, 'fill', 'fill', 0, 0);
         $table->attach($self->{file}, 1, 2, 1, 2, ['expand', 'fill'], 'fill', 0, 0);
 
-        $self->vbox->pack_start($table, 1, 1, 0);
+        $self->get_content_area->pack_start($table, 1, 1, 0);
 
         return $self;
     }
@@ -334,8 +334,8 @@ use GCUtils;
         $email->signal_connect('activate' => sub {$dialog->response('ok')});
         $table->attach($email, 1, 2, 1, 2, 'expand', 'fill', 5, 5);
        
-        $dialog->vbox->pack_start($table,1,1,0);
-        $dialog->vbox->show_all;
+        $dialog->get_content_area->pack_start($table,1,1,0);
+        $dialog->get_content_area->show_all;
                                                     
         if ($dialog->run eq 'ok')
         {
@@ -414,7 +414,7 @@ use GCUtils;
         $hbox->pack_start($vboxButtons,0,0,$GCUtils::margin);
         $hbox->set_border_width(0);
         $borrowersFrame->addWidget($hbox);
-        $self->vbox->pack_start($borrowersFrame,1,1,0);
+        $self->get_content_area->pack_start($borrowersFrame,1,1,0);
 
         my $templateFrame = new GCGroup($self->{parent}->{lang}->{BorrowersTemplate});
         my $templateBox = new Gtk3::VBox(0,0);
@@ -444,7 +444,7 @@ use GCUtils;
         $templateBox->pack_start($label2,0,0,0);
         $templateBox->pack_start($label3,0,0,0);
         
-        $self->vbox->pack_start($templateFrame, 1, 1, 0);
+        $self->get_content_area->pack_start($templateFrame, 1, 1, 0);
         
         return $self;
     }
@@ -654,8 +654,8 @@ use GCUtils;
         $historyExpander->add($historyBox);
         $historyExpander->show_all;
 
-        $self->vbox->pack_start($scrollPanelList,1,1,0);
-        $self->vbox->pack_start($historyExpander,0,0, $GCUtils::halfMargin);
+        $self->get_content_area->pack_start($scrollPanelList,1,1,0);
+        $self->get_content_area->pack_start($historyExpander,0,0, $GCUtils::halfMargin);
  
         return $self;
     }

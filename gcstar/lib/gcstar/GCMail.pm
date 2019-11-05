@@ -207,8 +207,8 @@ sub getMailers
         $scrollContent->set_size_request(-1,80);
         $scrollContent->add($self->{mailContent});
                                             
-        $self->vbox->pack_start($table,0,0,10);
-        $self->vbox->pack_start($scrollContent,1,1,10);
+        $self->get_content_area->pack_start($table,0,0,10);
+        $self->get_content_area->pack_start($scrollContent,1,1,10);
  
         return $self;
     }
@@ -384,8 +384,8 @@ sub getMailers
         my $email = new Gtk3::Entry;
         $table->attach($email, 1, 2, 1, 2, 'expand', 'fill', 5, 5);
        
-        $dialog->vbox->pack_start($table,1,1,0);
-        $dialog->vbox->show_all;
+        $dialog->get_content_area->pack_start($table,1,1,0);
+        $dialog->get_content_area->show_all;
                                                     
         if ($dialog->run eq 'ok')
         {
@@ -464,8 +464,8 @@ sub getMailers
         $hbox->pack_start($scrollPanelList,1,1,0);
         $hbox->pack_start($vboxButtons,0,0,$GCUtils::margin);
         $hbox->set_border_width($GCUtils::margin);
-        $self->vbox->pack_start($hbox,1,1,0);
-        $self->vbox->pack_start($instructions,0,0,0);
+        $self->get_content_area->pack_start($hbox,1,1,0);
+        $self->get_content_area->pack_start($instructions,0,0,0);
         
         return $self;
     }

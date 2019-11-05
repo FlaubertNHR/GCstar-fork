@@ -164,8 +164,8 @@ use Gtk3;
        
         $dialog->set_default_size(500,1);
         
-        $dialog->vbox->pack_start($table,1,1,0);
-        $dialog->vbox->show_all;
+        $dialog->get_content_area->pack_start($table,1,1,0);
+        $dialog->get_content_area->show_all;
                                                     
         if ($dialog->run eq 'ok')
         {
@@ -304,7 +304,7 @@ use Gtk3;
         $hbox->pack_start($scrollPanelList,1,1,10);
         $hbox->pack_start($vboxButtons,0,0,10);
       
-        $self->vbox->pack_start($hbox,1,1,10);
+        $self->get_content_area->pack_start($hbox,1,1,10);
         
         $self->{convertor} = new GCGenresConvertor($self->{options});
         

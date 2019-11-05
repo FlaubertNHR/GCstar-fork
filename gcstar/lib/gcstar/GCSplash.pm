@@ -61,10 +61,10 @@ use Gtk3;
         $self->{progress} = new Gtk3::ProgressBar;
         $self->{progress}->set_size_request(240,-1);
 
-        my $color_fg = Gtk3::Gdk::Color->parse('#1c86ee');
-        my $color_progress_bg = Gtk3::Gdk::Color->parse('#ffffff');
-        my $color_progress_fg = Gtk3::Gdk::Color->parse('#1c86ee');
-        my $color_progress_text = Gtk3::Gdk::Color->parse('#cdad00');
+        my $color_fg = Gtk3::Gdk::Color::parse('#1c86ee');
+        my $color_progress_bg = Gtk3::Gdk::Color::parse('#ffffff');
+        my $color_progress_fg = Gtk3::Gdk::Color::parse('#1c86ee');
+        my $color_progress_text = Gtk3::Gdk::Color::parse('#cdad00');
 
         $self->{label}->modify_fg('normal', $color_fg);
         $self->{progress}->modify_bg('normal', $color_progress_bg);
@@ -72,7 +72,10 @@ use Gtk3;
         $self->{progress}->modify_bg('prelight', $color_progress_fg);
 
         my $eventbox = Gtk3::EventBox->new();
-        my $img = Gtk3::Image->new_from_pixmap (undef, undef);
+        my $img = Gtk3::Image->new();
+        $img->set_from_file($self->{splashImage});
+
+
         my $inbox = new Gtk3::Fixed;
         $eventbox->add($inbox);
         $inbox->put($img,0,0);
@@ -86,16 +89,6 @@ use Gtk3;
         $self->{vbox}->pack_start($drawing_area,0,0,0);
         $drawing_area->realize;
 		
-        my ($pango_w, $pango_h) = (300,200);
-        my $pixmap = Gtk3::Gdk::Pixmap->new ($drawing_area->window,
-                $pango_w,
-                $pango_h,
-                -1);
-
-        my $pixbuf = Gtk3::Gdk::Pixbuf->new_from_file($self->{splashImage});
-        my ($pm, $m) = $pixbuf->render_pixmap_and_mask(255);
-    	$img->set_from_pixmap($pm, $m);
-    	$self->shape_combine_mask ($m, 0, 0) if $m;
         $self->set_position('center');
         $self->{vbox}->show_all;
         $self->show;

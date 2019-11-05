@@ -59,7 +59,7 @@ use Gtk3;
                 $self->{panel} = new GCDetailedOptionsPanel($self->{parent}->{model}->{preferences}, $self->{parent});
             }
             $self->{scroll}->add_with_viewport($self->{panel});
-            $self->{scroll}->child->set_shadow_type('none');
+            #GTK $self->{scroll}->child->set_shadow_type('none');
         }
         $self->{panel}->initValues;
     }
@@ -212,7 +212,7 @@ use Gtk3;
         my ($proto, $optionsManager, $parent) = @_;
         my $class = ref($proto) || $proto;
         
-        my $self  = $class->SUPER::new(14,4);
+        my $self  = $class->SUPER::new(14,4,1);
         #my $self  = $class->SUPER::new(0,0);
         
         $self->{optionsManager} = $optionsManager;
@@ -266,8 +266,9 @@ use Gtk3;
        
         $self->{labelBg} = new GCLabel($self->{lang}->{ImagesOptionsBg});
         $self->{buttonBg} = new Gtk3::Button($self->{lang}->{ImagesOptionsSelectColor});
-        $parent->{tooltips}->set_tip($self->{buttonBg},
-                                     $self->{lang}->{ImagesOptionsBgTooltip});
+        #GTK $parent->{tooltips}->set_tip($self->{buttonBg},
+        #GTK                             $self->{lang}->{ImagesOptionsBgTooltip});
+        $self->{buttonBg}->set_tooltip_text($self->{lang}->{ImagesOptionsBgTooltip});
         $self->{buttonBg}->signal_connect('clicked' => sub {
             $self->changeColor('bg');
         });
@@ -277,9 +278,9 @@ use Gtk3;
         $self->{buttonFg}->signal_connect('clicked' => sub {
             $self->changeColor('fg');
         });
-        $parent->{tooltips}->set_tip($self->{buttonFg},
-                                     $self->{lang}->{ImagesOptionsFgTooltip});
-
+        #GTK $parent->{tooltips}->set_tip($self->{buttonFg},
+        #GTK                             $self->{lang}->{ImagesOptionsFgTooltip});
+        $self->{buttonFg}->set_tooltip_text($self->{lang}->{ImagesOptionsFgTooltip});
         $self->{groupItems} = new GCLabel($self->{lang}->{DetailedOptionsGroupItems});
         $self->{groupByOption} = new GCFieldSelector(0, undef, 1);
         $self->{groupByOption}->setModel($parent->{model});
@@ -470,7 +471,7 @@ use Gtk3;
         my $preferencesExpander = new GCExpander($self->{lang}->{OptionsDetailedPreferencesGroup}, 1);
         $self->pack_start($preferencesExpander, 0, 0, $GCUtils::quarterMargin);
 
-        my $tablePreferences = new Gtk3::Table(4, 5);
+        my $tablePreferences = new Gtk3::Table(4, 5, 1);
         $tablePreferences->set_col_spacings($GCUtils::margin);
 
         $tablePreferences->attach($self->{imgSizeLabel}, 2, 3, 1, 2, 'fill', 'fill', 0, $GCUtils::quarterMargin);
