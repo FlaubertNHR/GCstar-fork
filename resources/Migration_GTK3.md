@@ -16,12 +16,14 @@ As Gtk2 is no longer supported on Debian and Ubuntu, the migration is welcome to
 - some class methods call changed from -> to ::
 - changes to radiobutton
 - adaptation to models where tables are missing cols or rows
+- models fixed for missing cols or rows attributes
 
 ## To check
 
 - append_page_menu, append_page
 - ->window->set_cursor
-- all models
+
+
 
 
 

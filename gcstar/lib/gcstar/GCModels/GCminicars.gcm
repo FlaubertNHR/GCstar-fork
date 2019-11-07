@@ -477,7 +477,7 @@ name="GCminicars">
 
 				<item title="PanelLending" type="tab" value="lending">
 						<item type="label" label="LendingExplanation" align="center" />
-					<item rows="3" type="table">
+					<item rows="2" cols="3" type="table">
 						<item col="0" for="borrower" row="0" type="label" />
 						<item col="1" for="borrower" row="0" type="value" />
 						<item col="2" for="mailButton" row="0" type="special" />
@@ -824,7 +824,7 @@ name="GCminicars">
 
 				<item title="PanelLending" type="tab" value="lending">
 						<item type="label" label="LendingExplanation" align="center" />
-					<item rows="3" type="table">
+					<item rows="2" cols="3" type="table">
 						<item col="0" for="borrower" row="0" type="label" />
 						<item col="1" for="borrower" row="0" type="value" />
 						<item col="2" for="mailButton" row="0" type="special" />

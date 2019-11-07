@@ -162,7 +162,7 @@ name="GCgadgets">
                 <item expand="true" title="Main" type="tab" value="bla">
                     <item type="line">
                         <item for="cover" height="150" type="value" width="150" />
-                        <item cols="4" type="frame" expand="true">
+                        <item cols="4" rows="4" type="frame" expand="true">
                             <item row="0" col="0" for="brand" type="label" />
                             <item row="0" col="1" colspan="1" expand="default" for="brand" type="value" />
                             <item row="0" col="2" for="origin" type="label" />
@@ -190,7 +190,7 @@ name="GCgadgets">
                     </item>
                 </item>
                 <item title="PanelLending" type="tab" value="lending">
-                    <item rows="3" type="table">
+                    <item cols="3" rows="3" type="table">
                         <item col="0" for="borrower" row="0" type="label" />
                         <item col="1" for="borrower" row="0" type="value" />
                         <item col="2" for="mailButton" row="0" type="special" />
@@ -226,7 +226,7 @@ name="GCgadgets">
                     <item for="cover" type="value" width="140" />
                 </item>
                 <item expand="true" type="box">
-                    <item cols="2" expand="true" type="table">
+                    <item cols="2" rows="5" expand="true" type="table">
                       <item col="0" for="ean" row="2" type="label" />
                       <item col="1" colspan="1" expand="true" flat="false" for="ean" row="2" type="value" />
                       <item col="0" for="quantity" row="2" type="label" />

@@ -488,7 +488,7 @@ name="GCstamps">
         <item expand="true" title="General" type="tab" value="bla">
           <item type="line">
             <item for="gcsfield38" height="150" type="value" width="150" />
-            <item cols="2" type="frame">
+            <item cols="2" rows="4" type="frame">
               <item col="0" for="gcsfield2" row="0" type="label" />
               <item col="1" colspan="1" expand="true" for="gcsfield2" row="0" type="value" />
               <item col="0" for="gcsfield42" row="1" type="label" />
@@ -607,7 +607,7 @@ name="GCstamps">
           <item for="gcsfield38" type="value" width="140" />
         </item>
         <item expand="true" type="box">
-          <item cols="2" expand="true" type="table">
+          <item cols="2" rows="4" expand="true" type="table">
             <item col="0" for="gcsfield2" row="0" type="label" />
             <item col="1" colspan="1" expand="true" flat="false" for="gcsfield2" row="0" type="value" />
             <item col="0" for="gcsfield42" row="1" type="label" />
