@@ -276,13 +276,13 @@ use GCUtils;
         my $vboxChange = new Gtk3::VBox(1,1);
         my $tmpVbox = new Gtk3::VBox(0,0);
         my $toRight = new Gtk3::Button('->');
-        $toRight->remove($toRight->child);
+        $toRight->remove($toRight->get_child);
         $toRight->add(Gtk3::Image->new_from_stock('gtk-go-forward', 'button'));
         $toRight->signal_connect('clicked' => sub {
             $self->moveFromTo('unused', 'used');
         });
         my $toLeft = new Gtk3::Button('<-');
-        $toLeft->remove($toLeft->child);
+        $toLeft->remove($toLeft->get_child);
         $toLeft->add(Gtk3::Image->new_from_stock('gtk-go-back', 'button'));
         $toLeft->signal_connect('clicked' => sub {
             $self->moveFromTo('used', 'unused');
@@ -307,13 +307,13 @@ use GCUtils;
                      
         $self->{vboxRight} = new Gtk3::VBox(0,0);
         my $toUp = new Gtk3::Button('^');
-        $toUp->remove($toUp->child);
+        $toUp->remove($toUp->get_child);
         $toUp->add(Gtk3::Image->new_from_stock('gtk-go-up', 'button'));
         $toUp->signal_connect('clicked' => sub {
             $self->moveDownUp(-1);
         });
         my $toDown = new Gtk3::Button('_');
-        $toDown->remove($toDown->child);
+        $toDown->remove($toDown->get_child);
         $toDown->add(Gtk3::Image->new_from_stock('gtk-go-down', 'button'));
         $toDown->signal_connect('clicked' => sub {
             $self->moveDownUp(1);
@@ -477,7 +477,8 @@ use GCUtils;
         $self->{model} = $model;
         if ($model)
         {
-            my $groups = $model->getGroups;
+            print "\nDBG DoubleList setModel ".$model;
+            my $groups = $model->getGroups();
             $self->{separator} = $model->getDisplayedText('Separator');
             while (my ($key, $value) = each %{$model->{fieldsInfo}})
             {
@@ -513,8 +514,7 @@ use GCUtils;
         
         $self->{ignoreField} = $ignoreField;
         $self->{lang} = $parent->{lang};
-        $self->{tooltips} = Gtk3::Tooltip->new();
-
+ 
         $self->setDataHandler($self);
         my $fillButton = new Gtk3::Button($parent->{lang}->{ImportExportFieldsFill});
         $fillButton->set_border_width($GCUtils::margin);
@@ -530,17 +530,15 @@ use GCUtils;
         $self->addBottomButtons($fillButton, $clearButton);        
         
         my $loadButton = new Gtk3::Button('open');
-        $self->{tooltips}->set_tip($loadButton,
-                                   $parent->{lang}->{FieldsListOpen});
-        $loadButton->remove($loadButton->child);
+        $loadButton->set_tooltip_text($parent->{lang}->{FieldsListOpen});
+        $loadButton->remove($loadButton->get_child);
         $loadButton->add(Gtk3::Image->new_from_stock('gtk-open', 'button'));
         $loadButton->signal_connect('clicked' => sub {
             $self->loadFromFile;
         });
         my $saveButton = new Gtk3::Button('save');
-        $self->{tooltips}->set_tip($saveButton,
-                                   $parent->{lang}->{FieldsListSave});
-        $saveButton->remove($saveButton->child);
+        $saveButton->set_tooltip_text($parent->{lang}->{FieldsListSave});
+        $saveButton->remove($saveButton->get_child);
         $saveButton->add(Gtk3::Image->new_from_stock('gtk-save', 'button'));
         $saveButton->signal_connect('clicked' => sub {
             $self->saveToFile;

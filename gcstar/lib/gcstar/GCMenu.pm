@@ -513,7 +513,7 @@ use strict;
         $self->{deactivated} = 1;
         my $values = $self->{parent}->{panel}->getValues($field);
         $values = $values->[0] if ref($values->[0]) eq 'ARRAY';
-        my $current = $self->{'menuFilter'.$field}->get_active->child->get_label;
+        my $current = $self->{'menuFilter'.$field}->get_active->get_child->get_label;
         my $first = 1;
         foreach ($self->{'menuFilter'.$field}->get_children)
         {
@@ -1343,8 +1343,8 @@ use strict;
                 }
 
                 $self->{controls}->{$_}->signal_connect('clicked' => $self->{stockIdToWidget}->{$_}->{callback});
-                #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{$_}, $self->{stockIdToWidget}->{$_}->{tooltip}, '')
-                #GTK    if $self->{stockIdToWidget}->{$_}->{tooltip};
+                $self->{controls}->{$_}->set_tooltip_text($self->{stockIdToWidget}->{$_}->{tooltip})
+                    if $self->{stockIdToWidget}->{$_}->{tooltip};
                 $self->insert($self->{controls}->{$_}, -1);
 
             }
@@ -1368,7 +1368,7 @@ use strict;
                     my $groupVBox = new Gtk3::VBox(0,0);
                     $groupVBox->set_border_width(0);
                     $groupVBox->pack_start($self->{controls}->{groupOption}, 1, 0, 0);
-                    #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{groupOption}, $self->{lang}->{ToolbarGroupByTooltip}, '');
+                    $self->{controls}->{groupOption}->set_tooltip_text($self->{lang}->{ToolbarGroupByTooltip});
                     my $groupBox = new Gtk3::HBox(0,0);
                     $groupBox->pack_start($self->{controls}->{groupLabel}, 0, 0, 0);
                     $groupBox->pack_start($groupVBox, 1, 1, $GCUtils::halfMargin);
@@ -1483,8 +1483,8 @@ use strict;
                     $quickFieldsBox->set_border_width(0);
                     $quickFieldsBox->pack_start($self->{controls}->{quickFields}, 1, 0, 0);
                     $quickBox->pack_start($quickFieldsBox, 0, 0, 0);
-                    #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{quickEntry}, $self->{lang}->{ToolbarQuickSearchTooltip}, '');
-                    #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{quickFields}, $self->{lang}->{ToolbarQuickSearchTooltip}, '');
+                    $self->{controls}->{quickEntry}->set_tooltip_text($self->{lang}->{ToolbarQuickSearchTooltip}, '');
+                    $self->{controls}->{quickFields}->set_tooltip_text($self->{lang}->{ToolbarQuickSearchTooltip}, '');
                     my $quickItem = new Gtk3::ToolItem;
                     $quickItem->add($quickBox);
                     $self->insert($quickItem, -1);
@@ -1505,8 +1505,7 @@ use strict;
         my $logoItem = new Gtk3::ToolItem;
         $logoItem->add($logoButton);
         $logoButton->set_relief('none');
-        #GTK $self->{parent}->{tooltips}->set_tip($logoButton,
-        #GTK                                     $self->{lang}->{AboutTitle});
+        $logoButton->set_tooltip_text($self->{lang}->{AboutTitle});
         $logoButton->signal_connect('clicked' , sub {
             $self->{parent}->about;
         });
@@ -1597,15 +1596,12 @@ use strict;
         $self->createUserFilters($model);
 
         # Update tooltip text
-        #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-add'},
-        #GTK                                      $self->{lang}->{NewItemTooltip})
-        #GTK      if $self->{controls}->{'gtk-add'};
-        #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-find'},
-        #GTK                                     $self->{lang}->{SearchTooltip})
-        #GTK     if $self->{controls}->{'gtk-find'};
-        #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-refresh'},
-        #GTK                                     $self->{lang}->{ToolbarAllTooltip})
-        #GTK     if $self->{controls}->{'gtk-refresh'};
+        $self->{controls}->{'gtk-add'}->set_tooltip_text($self->{lang}->{NewItemTooltip})
+            if $self->{controls}->{'gtk-add'};
+        $self->{controls}->{'gtk-find'}->set_tooltip_text($self->{lang}->{SearchTooltip})
+            if $self->{controls}->{'gtk-find'};
+        $self->{controls}->{'gtk-refresh'}->set_tooltip_text($self->{lang}->{ToolbarAllTooltip})
+            if $self->{controls}->{'gtk-refresh'};
         
         # Update add button text
         if ($self->{controls}->{'gtk-add'})
@@ -1640,8 +1636,7 @@ use strict;
         {
             $self->{controls}->{'gtk-media-play'}->show;
             # Update button tooltip
-            #GTK $self->{parent}->{tooltips}->set_tip($self->{controls}->{'gtk-media-play'},
-            #GTK                                     $self->{lang}->{PlayTooltip});
+            $self->{controls}->{'gtk-media-play'}->set_tooltip_text($self->{lang}->{PlayTooltip});
             $self->{controls}->{'gtk-media-play'}->hide if !$model->hasPlay;
         }
 

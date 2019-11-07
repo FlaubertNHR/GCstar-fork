@@ -395,8 +395,7 @@ use GCDialogs;
 #            }
             $widget->set_sensitive(0) if $option->{insensitive};
             $widget->setValue($value);
-            $self->{parent}->{tooltips}->set_tip($widget,
-                                                 $module->getLang->{$option->{tooltip}})
+            $widget->set_tooltip_text($module->getLang->{$option->{tooltip}})
                 if $option->{tooltip};
             $options{$option->{name}} = $widget;
             $row++;
@@ -421,8 +420,7 @@ use GCDialogs;
         {
             $self->{optionsTable}->resize($row, 3);
             $self->{fieldsSelection} = new Gtk3::Button($self->{fieldsButtonLabel});
-            $self->{parent}->{tooltips}->set_tip($self->{fieldsSelection},
-                                                 $self->{fieldsTip});
+            $self->{fieldsSelection}->set_tooltip_text($self->{fieldsTip});
             $self->{optionsTable}->attach($self->{fieldsSelection},
                                           0, 1, $row, $row + 1, 'fill', 'fill', 0, 0);
             $self->{fields} = $self->{fieldsDialog}->getSelectedIds;

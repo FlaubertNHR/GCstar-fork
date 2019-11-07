@@ -111,15 +111,17 @@ use GCExportImport;
 
         my $vboxInsert = new Gtk3::VBox(0,0);
         $vboxInsert->set_border_width(0);
-        
-        $self->{newList} = new Gtk3::RadioButton(undef, $parent->{lang}->{ImportNewList});
-        $self->{currentList} = new Gtk3::RadioButton($self->{newList}->get_group, $parent->{lang}->{ImportCurrentList});
-                
-#        $vboxInsert->pack_start($self->{newList},1,1,0);
-#        $vboxInsert->pack_start($self->{currentList},1,1,0);
+
+        $self->{newList} = Gtk3::RadioButton->new_with_label_from_widget(undef,$parent->{lang}->{ImportNewList});
+        $self->{newList}->signal_connect( toggled => \&toggled, 1 );
+        $self->{currentList} = Gtk3::RadioButton->new_with_label_from_widget($self->{newList}, $parent->{lang}->{ImportCurrentList});
+        $self->{currentList}->signal_connect( toggled => \&toggled, 2 );
+               
+#       $vboxInsert->pack_start($self->{newList},1,1,0);
+#       $vboxInsert->pack_start($self->{currentList},1,1,0);
 #        
-#        $self->get_content_area->pack_start(new Gtk3::HSeparator, 1, 1, 5);
-#        $self->get_content_area->pack_start($vboxInsert,0,0,0);
+#       $self->get_content_area->pack_start(new Gtk3::HSeparator, 1, 1, 5);
+#       $self->get_content_area->pack_start($vboxInsert,0,0,0);
 
         $self->{dataTable}->resize(4, 2);
         $self->{dataTable}->attach($self->{newList}, 0, 2, 0, 1, 'fill', 'fill', 0, 0);

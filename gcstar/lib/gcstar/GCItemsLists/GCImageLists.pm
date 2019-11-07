@@ -70,8 +70,6 @@ my $timeOutBetweenEnhancements = 50;
         
         $self->{parent} = $container->{parent};
         
-        $self->{tooltips} = Gtk3::Tooltip->new();
-        
         $self->{columns} = $columns;
         $self->{dynamicSize} = ($columns == 0);
         $self->clearCache;
@@ -87,7 +85,7 @@ my $timeOutBetweenEnhancements = 50;
             }
         });
 
-        $self->can_focus(1);
+        $self->set_can_focus(1);
         
         $self->{imageCache} = new GCImageCache($self->{imagesDir},
                                                $self->{preferences}->listImgSize,
@@ -937,10 +935,10 @@ my $timeOutBetweenEnhancements = 50;
         my $ypos = 0;
         if ($self->{header})
         {
-            $ypos = $self->{header}->allocation->y;
+            $ypos = $self->{header}->get_allocation->y;
             # We scroll also the size of the header.
             # But we don't do that for the 1st row to have it displayed then.
-            $ypos += $self->{header}->allocation->height
+            $ypos += $self->{header}->get_allocation->height
                 if $row;
         }
         # Add the items before
@@ -973,7 +971,7 @@ my $timeOutBetweenEnhancements = 50;
             my $newSort = $self->{sortField} eq $self->{titleField} ? $newTitle : $new->{$self->{sortField}};
 
             $self->{boxes}->[$previousDisplayed]->{info}->{title} = $newTitle;
-            $self->{tooltips}->set_tip($self->{boxes}->[$previousDisplayed], $newTitle, '');
+            $self->{boxes}->[$previousDisplayed]->set_tooltip_text($newTitle, '');
             my $newItemsArrayIdx;
             ($newDisplayed, $newItemsArrayIdx) = $self->findPlace(undef, $newSort);
             $self->{itemsArray}[$previousDisplayed]->{sortValue} = $newSort;
@@ -1283,7 +1281,7 @@ my $timeOutBetweenEnhancements = 50;
     {
         my $self = shift;
         return if !$self->{style}->{vboxWidth};
-        my $width = $self->{scroll}->child->allocation->width - 15;
+        my $width = $self->{scroll}->get_child->get_allocation->width - 15;
         return if $width < 0;
         if (($self->{scroll}->get_hscrollbar->visible)
          || ($width > (($self->{columns} + 1) * $self->{style}->{vboxWidth})))

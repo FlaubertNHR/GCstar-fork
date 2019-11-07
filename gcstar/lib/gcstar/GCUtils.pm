@@ -302,7 +302,7 @@ sub RtfToString
     sub wrapText
     {
         my ($widget, $text) = @_;
-        my $width = $widget->allocation->width;
+        my $width = $widget->get_allocation->width;
         $width -= 30;
         (my $oneline = $text) =~ s/\n/ /gm;
         my $layout = $widget->create_pango_layout($oneline);
@@ -426,7 +426,7 @@ sub findPosition
     my $child;
     foreach $child(@children)
     {
-        return $i if (($i !=0) && ($child->child->get_label() gt $label));
+        return $i if (($i !=0) && ($child->get_child->get_label() gt $label));
         $i++;
     }
     return $i;

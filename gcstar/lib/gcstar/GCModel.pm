@@ -1568,6 +1568,7 @@ our $linkNameSeparator = '##';
             $self->{defaultModifier} = $container->{defaultModifier};
         }
         $self->loadFromString;
+
         return $self;
     }
     
@@ -1951,11 +1952,8 @@ use Gtk3;
         $self->{modelsModel}->clear;
 
         my $iter = $self->{modelsModel}->append(undef);
-	print "\nDBG Model setModelsList iter ".$iter;
-	print "\nDBG Model setModelsList new type ".$self->{parent}->{lang}->{ModelNewType};
 	
         $self->{modelsModel}->set($iter, (0 => $self->{parent}->{lang}->{ModelNewType}));
-	print "\nDBG Model get_iter_first ".$self->{modelsModel}->get_iter_first();
 
         $self->{persoList} = $self->{factory}->getPersonalModels;
         if (scalar @{$self->{persoList}})
@@ -1968,23 +1966,18 @@ use Gtk3;
                 $self->{modelsModel}->set($iter, (0 => $_->{description}));
             }
         }
-	print "\nDBG Model get_iter_first ".$self->{modelsModel}->get_iter_first();
-
         my $defaultIter = $self->{modelsModel}->append(undef);
         $self->{modelsModel}->set($defaultIter, (0 => $self->{parent}->{lang}->{ModelsDefault}));
         $self->{defaultList} = $self->{factory}->getDefaultModels;
         foreach (@{$self->{defaultList}})
         {
             $iter = $self->{modelsModel}->append($defaultIter);
-	    print "\nDBG Model ".$_->{name};
             $self->{modelsModel}->set($iter, (0 => $_->{description}));
         }
-	print "\nDBG Model get_iter_first ".$self->{modelsModel}->get_iter_first();
 
-        #$self->{modelsList}->expand_row($self->{modelsModel}->get_path($defaultIter), 0);
-	my $myTreeSelection = $self->{modelsList}->get_selection();
-	print "\nDBG Model get_selection ".$myTreeSelection;
-        #$self->{modelsList}->get_selection->select_iter($self->{modelsModel}->get_iter_first);
+        #GTK $self->{modelsList}->expand_row($self->{modelsModel}->get_path($defaultIter), 0);
+	    my $myTreeSelection = $self->{modelsList}->get_selection();
+        #GTK $self->{modelsList}->get_selection->select_iter($self->{modelsModel}->get_iter_first);
 
         $self->addImport if $self->{initVersion};
 
@@ -2620,8 +2613,7 @@ use Gtk3;
         my $hboxCollectionName = new Gtk3::HBox(0,0);
         my $collectionNameLabel = new GCLabel($parent->{lang}->{ModelName});
         $self->{collectionName} = new GCShortText;
-        $self->{tooltips}->set_tip($self->{collectionName},
-                                   $self->{parent}->{lang}->{ModelTooltipName});
+        $self->{collectionName}->set_tooltip_text($self->{parent}->{lang}->{ModelTooltipName});
         $hboxCollectionName->pack_start($collectionNameLabel, 0, 0, $GCUtils::margin);
         $hboxCollectionName->pack_start($self->{collectionName}, 1, 1, 0);
         
@@ -2685,8 +2677,7 @@ use Gtk3;
         #############
         my $nameLabel = GCLabel->new($parent->{lang}->{ModelFieldName});
         $self->{params}->{label} = new GCShortText;
-        $self->{tooltips}->set_tip($self->{params}->{label},
-                                   $parent->{lang}->{ModelTooltipLabel});
+        $self->{params}->{label}->set_tooltip_text($parent->{lang}->{ModelTooltipLabel});
         $self->{params}->{label}->signal_connect('focus-out-event' => sub {
             $self->changeCurrentLabel;
             return 0;
@@ -2710,8 +2701,7 @@ use Gtk3;
         });
         my $groupLabel = GCLabel->new($parent->{lang}->{ModelFieldGroup});
         $self->{params}->{group} = new GCHistoryText;
-        $self->{tooltips}->set_tip($self->{params}->{group},
-                                   $parent->{lang}->{ModelTooltipGroup});
+        $self->{params}->{group}->set_tooltip_text($parent->{lang}->{ModelTooltipGroup});
         my $informationLabel = new GCHeaderLabel($parent->{lang}->{ModelFieldInformation});
         $self->{fieldsOptionsTable}->attach($informationLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);  
         $self->{fieldsOptionsTable}->attach($nameLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);  
@@ -2725,12 +2715,10 @@ use Gtk3;
         #############
         $self->{params}->{history} = GCCheckBox->new($parent->{lang}->{ModelFieldHasHistory});
         $self->{params}->{flat} = GCCheckBox->new($parent->{lang}->{ModelFieldFlat});
-        $self->{tooltips}->set_tip($self->{params}->{history},
-                                   $parent->{lang}->{ModelTooltipHistory});
+        $self->{params}->{history}->set_tooltip_text($parent->{lang}->{ModelTooltipHistory});
         $self->{formatLabel} = GCLabel->new($parent->{lang}->{ModelFieldFileFormat});
         $self->{params}->{format} = new GCMenuList;
-        $self->{tooltips}->set_tip($self->{params}->{format},
-                                   $parent->{lang}->{ModelTooltipFormat});
+        $self->{params}->{format}->set_tooltip_text($parent->{lang}->{ModelTooltipFormat});
         $self->{params}->{format}->setValues([
                                     {value => 'file', displayed => $parent->{lang}->{ModelFieldFileFile}},
                                     {value => 'video', displayed => $parent->{lang}->{ModelFieldFileVideo}},
@@ -2792,7 +2780,7 @@ use Gtk3;
         $hboxFields->set_border_width($GCUtils::margin);
         $self->{fieldsPane} = new Gtk3::HPaned;
         $self->{fieldsPane}->signal_connect('size-allocate' => sub {
-            $self->{scrollPanelFilters}->set_size_request($self->{scrollPanelFields}->allocation->width, -1);
+            $self->{scrollPanelFilters}->set_size_request($self->{scrollPanelFields}->get_allocation->width, -1);
         });
         $hboxFields->pack_start($vboxFieldsList, 1, 1, 0);
         $hboxFields->pack_start($vboxMove, 0, 0, $GCUtils::halfMargin);
@@ -2814,12 +2802,9 @@ use Gtk3;
         my $playFieldLabel = GCLabel->new($parent->{lang}->{ModelOptionsFieldsPlay});
         $self->{common}->{play} = new GCMenuList;
         $self->{hasLending} = new GCCheckBox($parent->{lang}->{ModelCollectionSettingsLending});
-        $self->{tooltips}->set_tip($self->{hasLending},
-                                   $parent->{lang}->{ModelTooltipLending});
+        $self->{hasLending}->set_tooltip_text($parent->{lang}->{ModelTooltipLending});
         $self->{hasTags} = new GCCheckBox($parent->{lang}->{ModelCollectionSettingsTagging});
-        $self->{tooltips}->set_tip($self->{hasTags},
-                                   $parent->{lang}->{ModelTooltipTagging});
-
+        $self->{hasTags}->set_tooltip_text($parent->{lang}->{ModelTooltipTagging});
         my $commonFieldsLabel = new GCHeaderLabel($parent->{lang}->{ModelOptionsFields});
         $optionsTable->attach($commonFieldsLabel, 0, 4, 0, 1, 'fill', 'fill', 0, 0);
         $optionsTable->attach($titleFieldLabel, 2, 3, 1, 2, 'fill', 'fill', 0, 0);
@@ -2867,12 +2852,9 @@ use Gtk3;
         $self->{comparisonLabel} = GCLabel->new($parent->{lang}->{ModelFilterComparison});
         $self->{filter}->{comparison} = new GCComparisonSelector($parent);
         $self->{filter}->{numeric} = GCCheckBox->new($parent->{lang}->{ModelFilterNumeric});
-        $self->{tooltips}->set_tip($self->{filter}->{numeric},
-                                   $parent->{lang}->{ModelTooltipNumeric});
+        $self->{filter}->{numeric}->set_tooltip_text($parent->{lang}->{ModelTooltipNumeric});
         $self->{filter}->{quick} = GCCheckBox->new($parent->{lang}->{ModelFilterQuick});
-        $self->{tooltips}->set_tip($self->{filter}->{quick},
-                                   $parent->{lang}->{ModelTooltipQuick});
-
+        $self->{filter}->{quick}->set_tooltip_text($parent->{lang}->{ModelTooltipQuick});
         $self->{filtersOptionsTable} = new Gtk3::Table(4, 4, 1);
         $self->{filtersOptionsTable}->set_row_spacings($GCUtils::halfMargin);
         $self->{filtersOptionsTable}->set_col_spacings($GCUtils::margin);
@@ -2890,10 +2872,10 @@ use Gtk3;
         $hboxFilters->pack_start($self->{filtersOptionsTable}, 1, 1, $GCUtils::halfMargin);
         $vboxFilters->pack_start($hboxFilters,1,1,0);
 
-        $self->{notebook}->append_page($vboxFields, $parent->{lang}->{ModelFields});
-        $self->{notebook}->append_page($vboxOptions, $parent->{lang}->{ModelOptions});
-        $self->{notebook}->append_page($vboxFilters, $parent->{lang}->{ModelFilters});
-
+        $self->{notebook}->append_page($vboxFields); #GTK , $parent->{lang}->{ModelFields});
+        $self->{notebook}->append_page($vboxOptions); #GTK , $parent->{lang}->{ModelOptions});
+        $self->{notebook}->append_page($vboxFilters); #GTK , $parent->{lang}->{ModelFilters});
+        
         $self->get_content_area->pack_start($hboxCollectionName, 0, 0, $GCUtils::margin);
         $self->get_content_area->pack_start($self->{notebook}, 1, 1, 0);
         $self->get_content_area->show_all;

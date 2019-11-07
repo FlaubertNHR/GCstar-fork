@@ -398,7 +398,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $locked) = @_;
         return if $self->{readOnly};
-        #$self->can_focus(!$locked);
+        #$self->set_can_focus(!$locked);
         $self->set_editable(!$locked);
     }
 }
@@ -507,7 +507,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $locked) = @_;
     
-        $self->{text}->can_focus(!$locked);
+        $self->{text}->set_can_focus(!$locked);
     }
     
     sub setHeight
@@ -526,7 +526,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                 Gtk3::ComboBox::
     ;
     
-    @GCHistoryText::ISA = ('Gtk3::ComboBox', 'GCGraphicComponent');
+    @GCHistoryText::ISA = ('Gtk3::ComboBoxText', 'GCGraphicComponent');
     
     sub new
     {
@@ -541,7 +541,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{completion} = Gtk3::EntryCompletion->new;
         $self->{completion}->set_model($self->{completionModel});
         $self->{completion}->set_text_column(0);
-        $self->entry->set_completion($self->{completion});
+        #GTK $self->entry->set_completion($self->{completion});
 
         bless ($self, $class);
         return $self;
@@ -550,9 +550,9 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub activateStateTracking
     {
         my $self = shift;
-        $self->entry->signal_connect('changed' => sub {;
-            $self->setChanged;
-        });
+        #GTK $self->entry->signal_connect('changed' => sub {;
+        #GTK     $self->setChanged;
+        #GTK });
     }
 
     sub isEmpty
@@ -565,14 +565,15 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub selectAll
     {
         my $self = shift;
-        $self->entry->select_region(0, -1);
-        $self->entry->grab_focus;
+        #GTK $self->entry->select_region(0, -1);
+        #GTK $self->entry->grab_focus;
     }
 
     sub getValue
     {
         my $self = shift;
         my @children = $self->get_children;
+        return '' if (! @children);
         return $children[0]->get_text if $children[0];
     }
     
@@ -580,6 +581,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $text) = @_;
         my @children = $self->get_children;
+        return if (! @children); #GTK
         $children[0]->set_text($text);
     }
 
@@ -592,6 +594,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     sub setWidth
     {
         my ($self, $value) = @_;
+        return if (! $self->get_children);
         ($self->get_children)[0]->set_width_chars($value);
     }
     
@@ -599,7 +602,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $locked) = @_;
     
-        ($self->get_children)[0]->can_focus(!$locked);
+        ($self->get_children)[0]->set_can_focus(!$locked);
         ($self->get_children)[1]->set_sensitive(!$locked);
     }
     
@@ -626,7 +629,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $previousValue = $self->getValue;
         
         # Update history list
-        $self->set_popdown_strings(@values);
+        #GTK $self->set_popdown_strings(@values);
         
         # Restore value as it is lost when updating list
         $self->setValue($previousValue);
@@ -820,7 +823,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
 
         if ($self->{format} eq 'text')
         {
-            $self->can_focus(!$locked);
+            $self->set_can_focus(!$locked);
             my $step = ($locked ? 0 : $self->{step});
             $self->set_increments($step, $self->{pageStep});
         }
@@ -1093,7 +1096,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $locked) = @_;
     
-        $self->{entry}->can_focus(!$locked);
+        $self->{entry}->set_can_focus(!$locked);
         $self->{button}->set_sensitive(!$locked);
     }
 }
@@ -1244,8 +1247,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         if ($defaultValue)
         {
             $self->{defaultButton} = GCButton->newFromStock('gtk-undo', 0, $parent->{lang}->{PanelRestoreDefault});
-            $parent->{tooltips}->set_tip($self->{defaultButton},
-                $parent->{lang}->{PanelRestoreDefault}.$parent->{lang}->{Separator}.$defaultValue)
+            $self->{defaultButton}->set_tooltip($parent->{lang}->{PanelRestoreDefault}.$parent->{lang}->{Separator}.$defaultValue)
                     if $parent->{tooltips};
             $self->pack_start($self->{defaultButton}, 0, 0, 0);
             $self->{defaultButton}->signal_connect('clicked' => sub {
@@ -1303,7 +1305,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($self, $locked) = @_;
     
-        $self->{entry}->can_focus(!$locked);
+        $self->{entry}->set_can_focus(!$locked);
         $self->{button}->set_sensitive(!$locked);
     }
 }
@@ -1352,7 +1354,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $class = ref($proto) || $proto;
     
         my $self = $class->SUPER::new($label);
-
+       
         bless ($self, $class);
         return $self;
     }
@@ -1369,13 +1371,13 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         if ($nolabel)
         {
             my $tmpWidget = $self;
-            $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk3::HBox');
+            $tmpWidget = $tmpWidget->get_child while ! $tmpWidget->isa('Gtk3::HBox');
             ($tmpWidget->get_children)[1]->destroy;
         }
         elsif ($label)
         {
             my $tmpWidget = $self;
-            $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk3::HBox');
+            $tmpWidget = $tmpWidget->get_child while ! $tmpWidget->isa('Gtk3::HBox');
             ($tmpWidget->get_children)[1]->set_label($label);
         }
 
@@ -1632,10 +1634,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         my $self = $class->SUPER::new(0,0);
         bless ($self, $class);
         
-        $self->{check}->[0] = new Gtk3::RadioButton(undef,$parent->{lang}->{CheckUndef});
+        $self->{check}->[0] = Gtk3::RadioButton::new(undef,$parent->{lang}->{CheckUndef});
         $self->{group} = $self->{check}->[0]->get_group;
-        $self->{check}->[1] = new Gtk3::RadioButton($self->{group},$parent->{lang}->{CheckNo});
-        $self->{check}->[2] = new Gtk3::RadioButton($self->{group},$parent->{lang}->{CheckYes});
+        $self->{check}->[1] = Gtk3::RadioButton::new($self->{group},$parent->{lang}->{CheckNo});
+        $self->{check}->[2] = Gtk3::RadioButton::new($self->{group},$parent->{lang}->{CheckYes});
         
         $self->pack_start($self->{check}->[0], 0, 0, 10);
         $self->pack_start($self->{check}->[1], 0, 0, 10);
@@ -1709,7 +1711,6 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
     {
         my ($proto, $parent, $number, $labels, $withHistory, $readonly, $useFiles,$types) = @_;
         my $class = ref($proto) || $proto;
-    
         my $self = $class->SUPER::new(0,0);
 
         $self->{number} = $number;
@@ -1747,16 +1748,16 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                 elsif ($withHistory && (!$types || $types->[$i] eq 'history'))
                 {
                     $self->{entries}->[$i] = GCHistoryText->new;
-                    $self->{entries}->[$i]->entry->signal_connect('activate' => sub {
-                        my $widget = $self->{entries}->[$i];
-                        if ($widget->getValue)
-                        {
-                            $self->addValues;
-                            # FIXME. It seems this does nothing:
-                            $self->{entries}->[0]->grab_focus;
-                        }
-                        $widget->entry->signal_stop_emission_by_name('activate');
-                    });
+                    #GTK $self->{entries}->[$i]->entry->signal_connect('activate' => sub {
+                    #GTK     my $widget = $self->{entries}->[$i];
+                    #GTK     if ($widget->getValue)
+                    #GTK     {
+                    #GTK         $self->addValues;
+                    #GTK         # FIXME. It seems this does nothing:
+                    #GTK         $self->{entries}->[0]->grab_focus;
+                    #GTK     }
+                    #GTK     $widget->entry->signal_stop_emission_by_name('activate');
+                    #GTK });
                     $self->{withHistoryField}->[$i]=1;
                 }
                 else
@@ -1769,7 +1770,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
                     $self->{withHistoryField}->[$i]=0 if $withHistory;
                 }
             }
-            $self->{entries}->[$i]->setWidth(12);
+            #GTK $self->{entries}->[$i]->setWidth(12);
             $hboxActions->pack_start($self->{entries}->[$i], 1, 1, 6);
         }
 
@@ -1781,7 +1782,7 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{box}->{signalHandler} = $self->{box}->signal_connect('size-allocate' => sub {
             if (($self->{realParent}) && ($self->{realParent}->isa('GCExpander')))
             {
-                my $width = $self->allocation->width - ( 2 * $GCUtils::margin) ;
+                my $width = $self->get_allocation->width - ( 2 * $GCUtils::margin) ;
                 $self->{box}->set_size_request(($width >= -1) ? $width : -1 , -1);
                 return 0;
             }
@@ -2181,7 +2182,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         $self->{values} = $values;
         $self->{separatorPosition} = $separatorPosition || 9999;
 
-        $model->clear;
+        $model->clear
+        ;
         my $i = 0;
         foreach (@$values)
         {
@@ -2396,10 +2398,10 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
             $self->{opener}->launch($value, 'url');
         });
         $self->signal_connect('enter-notify-event' => sub {
-            $self->window->set_cursor(Gtk3::Gdk::Cursor->new('hand2'))
-                if $self->getValue;
+            #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('hand2'))
+            #GTK     if $self->getValue;
         });
-        #$self->window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
+        #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
         return $self;
     }
 }
@@ -2926,8 +2928,8 @@ our @audioExtensions = ('.m3u','.pls','.asx','.wax','.wvx','.b4s','.kpl','.ram',
         else
         {
             $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
-                my $width = $self->allocation->width 
-                          - $self->{label}->allocation->width
+                my $width = $self->get_allocation->get_width 
+                          - $self->{label}->get_allocation->get_width
                           - ( 4 * $GCUtils::margin);
                 $self->{description}->set_size_request(($width >= -1) ? $width : -1 , -1);
                 return 0;

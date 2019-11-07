@@ -59,8 +59,6 @@ use strict;
         $self->set_shadow_type('none');
         
         #$self->{defaultImage} = $parent->getDefaultImage;
-        $self->{tooltips} = $parent->{tooltips};
-        
         $self->{infoBox} = new Gtk3::VBox(1,0);
         $self->{viewAllBox} = new Gtk3::EventBox;
         $self->{viewAllVBox} = new Gtk3::VBox(0,0);
@@ -430,8 +428,8 @@ use strict;
         $info->{expand} = 'default' if !exists $info->{expand};
         if ($container->isa('Gtk3::Notebook'))
         {
-            $container->append_page($widget,
-                                    $self->{model}->getDisplayedText($info->{title}));
+            $container->append_page($widget);#GTK ,$self->{model}->getDisplayedText($info->{title}));
+            
         }
         elsif ($container->isa('Gtk3::Table'))
         {
@@ -518,7 +516,6 @@ use strict;
 
             # TODO We should return an error here
             $_->{type} = 'default' if ! exists $_->{type};
-
             if ($_->{type} eq 'formatted')
             {
                 my $info = {};
@@ -647,7 +644,7 @@ use strict;
                 {
                     $widget = new Gtk3::Notebook;
                 }
-                #$widget->set_border_width($self->{margin});
+                $widget->set_border_width($self->{margin});
                 $box = $widget;
                 $isContainer = 1;
             }
@@ -674,6 +671,8 @@ use strict;
             }
             elsif ($_->{type} eq 'table')
             {
+                # GTK3 seems to be more strict on the existence of rows and cols
+                print "\nDBG GCPanel Table : check rows and cols in model ".$_->{rows}." ".$_->{cols};
                 $widget = new Gtk3::Table($_->{rows},$_->{cols}, 1);
                 #$widget->set_border_width($self->{margin});
                 $widget->set_col_spacings($self->{colSpacing});
@@ -686,6 +685,7 @@ use strict;
                 $widget = new GCGroup($self->{model}->getDisplayedText($_->{title}));
                 $widget->set_border_width(0);
                 $widget->setPadding(0);
+                print "\nDBG GCPanel Frame : check rows and cols in model ".$_->{rows}." ".$_->{cols};
                 $box = new Gtk3::Table($_->{rows},$_->{cols}, 1);
                 $box->set_border_width($self->{halfMargin});
                 $box->set_col_spacings($self->{margin});
@@ -1143,19 +1143,19 @@ use strict;
         
         $self->{searchButton}->setContextMenu(\@subMenuSearch);
         $self->{searchButton}->enableContextMenu;
-        $self->{tooltips}->set_tip($self->{searchButton}, $self->{parent}->{lang}->{PanelSearchTip}, '');
+        $self->{searchButton}->set_tooltip_text($self->{parent}->{lang}->{PanelSearchTip});
         push @{$self->{toDestroy}}, $self->{searchButton};
         
         $self->{deleteButton} = GCButton->newFromStock('gtk-delete');
         $self->{deleteButton}->signal_connect("clicked" => \&deleteItem, $self);
-        $self->{tooltips}->set_tip($self->{deleteButton}, $self->{parent}->{lang}->{PanelRemoveTip}, '');
+        $self->{deleteButton}->set_tooltip_text($self->{parent}->{lang}->{PanelRemoveTip});
         push @{$self->{toDestroy}}, $self->{deleteButton};
         
         $self->{refreshButton} = new GCButton($self->{parent}->{lang}->{PanelRefresh});
         $self->{refreshButton}->signal_connect("clicked" =>  sub {
             $self->searchItem('refresh');
             });
-        $self->{tooltips}->set_tip($self->{refreshButton}, $self->{parent}->{lang}->{PanelRefreshTip}, '');
+        $self->{refreshButton}->set_tooltip_text($self->{parent}->{lang}->{PanelRefreshTip});
         push @{$self->{toDestroy}}, $self->{refreshButton};
     }
 
@@ -1514,7 +1514,7 @@ use strict;
         }
         
         $widget->{name} = $info->{value} if $widget;
-        $self->{tooltips}->set_tip($widget, $self->{model}->getDisplayedText($info->{tip}), '')
+        $widget->set_tooltip_text($self->{model}->getDisplayedText($info->{tip}))
             if $info->{tip};
         $widget->activateStateTracking;
         return $widget;

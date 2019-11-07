@@ -44,14 +44,13 @@ use strict;
         $self->{info} = $info;
         $self->{container} = $container;
         $self->{style} = $container->{style};
-        $self->{tooltips} = $container->{tooltips};
         $self->{file} = $container->{parent}->{options}->file;
         $self->{collectionDir} = $container->{collectionDir};
         $self->{model} = $container->{parent}->{model};
         $self->{imageCache} = $container->{imageCache};
         $self->{dataManager} = $container->{parent}->{items};
         
-        $self->can_focus(1);
+        $self->set_can_focus(1);
         my $image = new Gtk3::Image;
         $self->add($image);
         $self->refreshInfo($info);
@@ -95,7 +94,7 @@ use strict;
                 $self->modify_bg('normal', $self->{style}->{inactiveBg});
             }
             $self->{previousPixbuf} = $pixbuf->copy;
-            $self->child->set_from_pixbuf($pixbuf);
+            $self->get_child->set_from_pixbuf($pixbuf);
         }        
         if ($self->{selected})
         {
@@ -116,22 +115,22 @@ use strict;
         {
             print "$@\n";
             # So we do it the old way for them
-            $self->{tooltips}->set_tip($self, $self->{info}->{title}, '');
+            $self->set_tootip_text($self->{info}->{title}, '');
         }
     }
     
     sub savePicture
     {
         my $self = shift;
-        $self->{previousPixbuf} = $self->child->get_pixbuf->copy
-           if $self->child;
+        $self->{previousPixbuf} = $self->get_child->get_pixbuf->copy
+           if $self->get_child;
     }
     
     sub restorePicture
     {
         my $self = shift;
-        $self->child->set_from_pixbuf($self->{previousPixbuf})
-            if $self->{previousPixbuf} && $self->child;
+        $self->get_child->set_from_pixbuf($self->{previousPixbuf})
+            if $self->{previousPixbuf} && $self->get_child;
     }
     
     sub startZoomAnimation
@@ -139,7 +138,7 @@ use strict;
         my $self = shift;
         $self->{currentZoom} = 1.01;
         my $pixbuf = $self->createPixbuf($self->{info}, 0, 1.01);
-        $self->child->set_from_pixbuf($pixbuf);
+        $self->get_child->set_from_pixbuf($pixbuf);
         $self->{zoomTimeout} = Glib::Timeout->add(20 , sub {
             my $widget = shift;
             $widget->{currentZoom} += 0.02;
@@ -149,8 +148,8 @@ use strict;
                 return 0;
             }
             my $pixbuf = $widget->createPixbuf($self->{info}, 0, $widget->{currentZoom});
-            $widget->child->set_from_pixbuf($pixbuf)
-                if $widget->child;
+            $widget->get_child->set_from_pixbuf($pixbuf)
+                if $widget->get_child;
             return 1;
         }, $self);        
     }
@@ -310,7 +309,7 @@ use strict;
         
         $pixbuf->saturate_and_pixelate($pixbuf, 1.5, 0);
         $pixbuf = $pixbuf->composite_color_simple ($pixbuf->get_width, $pixbuf->get_height, 'nearest',220, 128, $self->{style}->{activeBgValue}, $self->{style}->{activeBgValue});
-        $self->child->set_from_pixbuf($pixbuf);
+        $self->get_child->set_from_pixbuf($pixbuf);
     }
     
     sub unhighlight

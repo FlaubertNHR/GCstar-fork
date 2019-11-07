@@ -1430,7 +1430,7 @@ use Gtk3;
             $#historyArray = $maxSize - 1;
         }
         $self->{options}->history(join '|', @historyArray);
-        $self->{menubar}->{menuHistoryItem}->remove_submenu;
+        #GTK self->{menubar}->{menuHistoryItem}->remove_submenu;
         $self->{menubar}->{menuHistory} = new Gtk3::Menu;
         $self->{menubar}->addHistoryMenu(\@historyArray);
     }
@@ -1584,7 +1584,6 @@ use Gtk3;
                 }
             }
         }
-
         $self->{items}->clearList;
         $self->reloadDone(1);
         $self->setFile('');
@@ -2039,6 +2038,7 @@ use Gtk3;
         $self->{menubar}->setSaveActive(0);
         $self->{toolbar}->setSaveActive(0);
 
+        return if (! defined $self->{mode});
         # Make sure the panel status is resetted
         for my $field (@{$self->{model}->{fieldsNotFormatted}})
         {
@@ -2058,14 +2058,14 @@ use Gtk3;
     {
         my ($self, $message) = @_;
         $self->setStatus($message);
-        $self->window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
+        #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
         GCUtils::updateUI;
     }
     sub restoreCursor
     {
         my $self = shift;
         $self->restoreStatus;
-        $self->window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
+        #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
         GCUtils::updateUI;
     }
 
@@ -3486,16 +3486,13 @@ use Gtk3;
     {
         my $self = shift;
         
-        print "\nDBG GCMainWindow createStockItems";
         my $baseStock;
         $baseStock->{translation_domain} = 'gtk30';
         $baseStock->{keyval} = 0;
         $baseStock->{modifier} = [  ];
-	print "\nDBG GCMainWindow createStockItems ".$baseStock;                
         
         $baseStock->{stock_id} = 'gtk-execute';
         $baseStock->{label} = $self->{lang}->{ToolbarRandom};
-	print "\nDBG GCMainWindow createStockItems ".$baseStock;                
         Gtk3::Stock::stock_add($baseStock);
         
         $baseStock->{stock_id} = 'gtk-refresh';
@@ -3570,7 +3567,6 @@ use Gtk3;
         $self->{ignoreString} = 'gcf_000_ignore';
         $self->{imagePrefix} = 'gcstar_';
         
-        $self->{tooltips} = Gtk3::Tooltip->new();
         if ($self->{searchJob}->{command})
         {
             $self->{searchJob}->{command}->autoflush(1);
@@ -3602,11 +3598,10 @@ use Gtk3;
         
         $self->{bookmarksLoader} = new GCBookmarksLoader($self, $self->{menubar});
 
-	print "\nDBG GCMainWindow init toolbar";
         $self->{toolbar} = GCToolBar->new($self);
         
         $self->{mainVbox} = new Gtk3::VBox(0, 0);
-	$self->add($self->{mainVbox});
+        $self->add($self->{mainVbox});
 
         $self->{mainHbox} = new Gtk3::HBox(0, 0);
         $self->{pane} = new Gtk3::HPaned;
@@ -3640,7 +3635,6 @@ use Gtk3;
 
         $self->signal_connect(drag_data_received => \&drop_handler, $self);
 
-        print "\nDBG GCMainWindow init setting target";
         $splash->setProgress(0.5) if $splash;
         my $target_list = Gtk3::TargetList->new();
         my $atom1 = Gtk3::Gdk::Atom::intern('text/uri-list',0);
@@ -4065,7 +4059,6 @@ use Gtk3;
     {
         my $self = shift;
         
-        print "\nDBG GCMainWindow initEnd";
         if ($self->{options}->{created})
         {
             $self->{options}->checkPreviousGCfilms($self);

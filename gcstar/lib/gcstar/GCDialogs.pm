@@ -60,7 +60,7 @@ $hasAboutDialog = 0 if $@;
         my ($self, $label) = @_;
         my @buttons = $self->action_area->get_children;
         my $tmpWidget = $buttons[0];
-        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk3::HBox');
+        $tmpWidget = $tmpWidget->get_child while ! $tmpWidget->isa('Gtk3::HBox');
         ($tmpWidget->get_children)[1]->set_label($label);        
     }
     
@@ -69,7 +69,7 @@ $hasAboutDialog = 0 if $@;
         my ($self, $label) = @_;
         my @buttons = $self->action_area->get_children;
         my $tmpWidget = $buttons[1];
-        $tmpWidget = $tmpWidget->child while ! $tmpWidget->isa('Gtk3::HBox');
+        $tmpWidget = $tmpWidget->get_child while ! $tmpWidget->isa('Gtk3::HBox');
         ($tmpWidget->get_children)[1]->set_label($label);        
     }
     
@@ -229,7 +229,7 @@ $hasAboutDialog = 0 if $@;
     	    my $labelLicense = Gtk3::Label->new($parent->{lang}->{AboutLicense});
     	    $labelLicense->set_justify('center');
     	    my $button = Gtk3::Button->new_with_mnemonic('_http://www.gcstar.org/');
-    	    $button->child->set_padding(10,0);
+    	    $button->get_child->set_padding(10,0);
     	    $button->signal_connect('clicked', sub {
     	        my ($widget, $parent) = @_;
     	        (my $url = $widget->get_label) =~ s/^_//;
@@ -292,7 +292,7 @@ $hasAboutDialog = 0 if $@;
             return if !$self->{scrollArea};
             my ($width, $height) = $self->get_size;
             return if ($width == $self->{width}) && ($height == $self->{height});
-            my $allocation = $self->{scrollArea}->allocation;
+            my $allocation = $self->{scrollArea}->get_allocation;
             return if $allocation->height < 10;
             $self->{image}->get_parent->set_size_request(-1, -1);
             $self->set_position('center');
@@ -984,7 +984,7 @@ $hasAboutDialog = 0 if $@;
 
 {
     #Class that is used to let user select
-    #fields needed in export.
+    #fields needed in export or import.
     package GCFieldsSelectionDialog;
 
     use base 'GCModalDialog';
@@ -1456,10 +1456,8 @@ $hasAboutDialog = 0 if $@;
         
         $self->{panel}->deactivate;
 
-        $parent->{tooltips}->set_tip(($self->action_area->get_children)[1],
-                                     $parent->{lang}->{RandomOkTip});
-        $parent->{tooltips}->set_tip(($self->action_area->get_children)[0],
-                                     $parent->{lang}->{RandomNextTip});
+        ($self->action_area->get_children)[1]->set_tooltip_text($parent->{lang}->{RandomOkTip});
+        ($self->action_area->get_children)[0]->set_tooltip_text($parent->{lang}->{RandomNextTip});
 
         $self->set_default_response('no');
         return $self;
@@ -1494,7 +1492,8 @@ $hasAboutDialog = 0 if $@;
     {
         my ($proto, $parent, $message) = @_;
         my $class = ref($proto) || $proto;
-	print "\nDBG Dialog CriticalErrorDialog ".$parent." ".$message." ".$class;
+	    print "\nDBG Dialog CriticalErrorDialog ".$parent." ".$message." ".$class;
+        #GTK bug in customized error dialog
         my $self  = $class->SUPER::new($parent,
                                        [qw/modal destroy-with-parent/],
                                        'error',

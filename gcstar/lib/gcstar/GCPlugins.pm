@@ -1276,8 +1276,7 @@ sub loadAllPlugins
         $self->{withNext} = 0;
         $self->{multipleSelection} = 0;
         $self->{nextButton} = Gtk3::Button->new_from_stock('gtk-go-forward');
-        $parent->{tooltips}->set_tip($self->{nextButton},
-                                     $parent->{lang}->{ResultsNextTip});
+        $self->{nextButton}->set_tooltip_text($parent->{lang}->{ResultsNextTip});
         $self->add_action_widget($self->{nextButton}, 'no');
 
         $self->{parent} = $parent;
@@ -1324,7 +1323,7 @@ sub loadAllPlugins
             my ($widget, $event) = @_;
             my ($x, $y) = ($event->x_root, $event->y_root);
             my ($xoffset, $yoffset) = $widget->window->get_root_origin;
-            my $allocation = $widget->allocation();
+            my $allocation = $widget->get_allocation();
             my $x1 = $xoffset + 2 * $allocation->x;
             my $y1 = $yoffset + 2 * $allocation->y;
             my $x2 = $x1 + $allocation->width;
@@ -1451,7 +1450,6 @@ sub loadAllPlugins
         $self->{items} = \@items;
 
         @{$self->{results}->{data}} = ();
-        $self->{tooltipsStrings} = {};
 
         my $idx = 0;
         my $col = 0;
@@ -1634,11 +1632,11 @@ sub loadAllPlugins
         if ($location =~ m|^https?://|)
         {
             my ($name,$path,$suffix) = File::Basename::fileparse($location, "\.gif", "\.jpg", "\.jpeg", "\.png");
-            $self->window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
+            #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('watch'));
             GCUtils::updateUI;
             (my $tmpFile = tmpnam) .= $suffix;
             GCUtils::downloadFile($location, $tmpFile, $self->{parent});
-            $self->window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
+            #GTK $self->window->set_cursor(Gtk3::Gdk::Cursor->new('left_ptr'));
             $self->{parent}->launch($tmpFile, 'image', 0, $self);
             $self->{info}->{$field} = $tmpFile;
         }

@@ -646,7 +646,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $self->{parent}->checkImagesDirectory(1);
         $self->{options}->historysize($self->{historysize}->get_value);
-        $self->{parent}->{menubar}->{menuHistoryItem}->remove_submenu();
+        #GTK $self->{parent}->{menubar}->{menuHistoryItem}->remove_submenu();
         $self->{parent}->{menubar}->{menuHistory} = Gtk3::Menu->new();
         $self->{parent}->{menubar}->addHistoryMenu();
         
@@ -1010,8 +1010,7 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             $self->{labelDateFormat} = new GCLabel($parent->{lang}->{OptionsDateFormat});
             $self->{dateFormat} = new GCShortText;
             $self->{dateFormat}->set_width_chars(10);
-            $self->{tooltips}->set_tip($self->{dateFormat},
-                                       $parent->{lang}->{OptionsDateFormatTooltip});
+            $self->{dateFormat}->set_tooltip_text($parent->{lang}->{OptionsDateFormatTooltip});
             $tableDisplay->attach($self->{labelDateFormat}, 2, 3, 5, 6, 'fill', 'fill', 0, 0);
             $tableDisplay->attach($self->{dateFormat}, 3, 6, 5, 6, 'fill', 'fill', 0, 0);
         }
@@ -1047,11 +1046,11 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $pathRow++;
         $tablePath->attach($labelProgramsGroup, 0, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
         
-        $self->{systemPrograms} = new Gtk3::RadioButton(undef, $parent->{lang}->{OptionsProgramsSystem});
+        $self->{systemPrograms} = Gtk3::RadioButton::new(undef, $parent->{lang}->{OptionsProgramsSystem});
         $pathRow++;
         $tablePath->attach($self->{systemPrograms}, 2, 4, $pathRow, $pathRow + 1, 'fill', 'fill', 0, 0);
         $self->{programTypeGroup} = $self->{systemPrograms}->get_group;
-        $self->{userPrograms} = new Gtk3::RadioButton($self->{programTypeGroup}, $parent->{lang}->{OptionsProgramsUser});
+        $self->{userPrograms} = Gtk3::RadioButton::new($self->{programTypeGroup}, $parent->{lang}->{OptionsProgramsUser});
         $self->{defineProgramsButton} = new GCButton($parent->{lang}->{OptionsProgramsSet});
         $self->{defineProgramsButton}->signal_connect('clicked' => sub {
             $self->{programsDialog} = new GCProgramsOptionsDialog($self)
@@ -1329,11 +1328,11 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
         $conveniencesButton = GCImageBox->new_from_stock('gtk-properties',
                                                           $parent->{lang}->{OptionsConveniences});
         
-        $tabs->append_page_menu($vboxMain, $mainButton, Gtk3::Label->new($parent->{lang}->{OptionsMain}));
-        $tabs->append_page_menu($vboxDisplay, $displayButton, Gtk3::Label->new($parent->{lang}->{OptionsDisplay}));
-        $tabs->append_page_menu($vboxPath, $pathButton, Gtk3::Label->new($parent->{lang}->{OptionsPaths}));
-        $tabs->append_page_menu($vboxInternet, $internetButton, Gtk3::Label->new($parent->{lang}->{OptionsInternet}));
-        $tabs->append_page_menu($vboxConvenience, $conveniencesButton, Gtk3::Label->new($parent->{lang}->{OptionsConveniences}));
+        $tabs->append_page_menu($vboxMain, $mainButton); #GTK , Gtk3::Label->new($parent->{lang}->{OptionsMain}));
+        $tabs->append_page_menu($vboxDisplay, $displayButton); # GTK , Gtk3::Label->new($parent->{lang}->{OptionsDisplay}));
+        $tabs->append_page_menu($vboxPath, $pathButton); #GTK, Gtk3::Label->new($parent->{lang}->{OptionsPaths}));
+        $tabs->append_page_menu($vboxInternet, $internetButton); #GTK, Gtk3::Label->new($parent->{lang}->{OptionsInternet}));
+        $tabs->append_page_menu($vboxConvenience, $conveniencesButton); #GTK, Gtk3::Label->new($parent->{lang}->{OptionsConveniences}));
 
         $tabs->set_tab_label_packing ($vboxMain, 1, 0, 'start');
         $tabs->set_tab_label_packing ($vboxDisplay, 1, 0, 'start');
@@ -1576,7 +1575,6 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
 
         $self->{fieldsInfo} = $model->getDisplayedInfo;
         $self->{fields} = $model->getFieldsCopy;
-        
         #Add special items
         if (! $model->isPersonal)
         {
@@ -1663,8 +1661,8 @@ our $DEFAULT_IMG_DIR='./.%FILE_BASE%_pictures/';
             $frame->add($scroll);
             $scroll->add_with_viewport($vbox);
             $scroll->set_shadow_type('none');
-            #GTK $scroll->child->set_shadow_type('none');
-            $self->{tabs}->append_page($frame, $_->{title});
+            $scroll->get_child->set_shadow_type('none');
+            $self->{tabs}->append_page($frame); #GTK, $_->{title});
         }
 		
 		$self->{hboxActions} = new Gtk3::HBox(0,0);

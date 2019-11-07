@@ -99,9 +99,7 @@ use strict;
         $self->{pixbufHeight} = $self->{pixbuf}->get_height; 
 
         # Allow focus
-        $self->can_focus(1);
-
-        $self->{tooltips} = Gtk3::Tooltip->new();
+        $self->set_can_focus(1);
 
         $self->add_events(['exposure-mask',
                            'visibility-notify-mask',
@@ -192,9 +190,9 @@ use strict;
                 {
                    # Right to Left
                    $starPixbuf->composite($targetPixbuf,
-                                                  $self->allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
+                                                  $self->get_allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0,
                                                   $self->{pixbufWidth} , $self->{pixbufHeight},
-                                                  $self->allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
+                                                  $self->get_allocation->width - ((($count + 1) * $self->{pixbufWidth}) + BORDER_WIDTH), 0, 
                                                   1, 1, 
                                                   'nearest', 255);
                 }
@@ -206,8 +204,8 @@ use strict;
             $targetPixbuf->render_to_drawable($self->window,
                                               $windowgc,
                                               0, 0, 0, 0,
-                                              $self->allocation->width,
-                                              $self->allocation->height,
+                                              $self->get_allocation->width,
+                                              $self->get_allocation->height,
                                               'normal', 0,0);
         }
     }
@@ -220,7 +218,7 @@ use strict;
         if ($self->{direction} ne 'LTR')
         {
             # Right to Left, easiest just to flip to coordinate over
-            $x = $self->allocation->width - $x;
+            $x = $self->get_allocation->width - $x;
         }
 
         if ($x < ($self->{pixbufWidth} / 3))
@@ -253,8 +251,8 @@ use strict;
                                                 1);
                                                 
         # Now, resize this pixbuf to the full size of the control
-        $self->{blankPixbuf} = $self->{blankPixbuf}->scale_simple($self->allocation->width,
-                                                                  $self->allocation->height,
+        $self->{blankPixbuf} = $self->{blankPixbuf}->scale_simple($self->get_allocation->width,
+                                                                  $self->get_allocation->height,
                                                                   'nearest');                                         
         
         # Draw the initial control
@@ -334,12 +332,12 @@ use strict;
 
         if ($self->{direction} eq 'LTR')
         {
-            $self->{tooltips}->set_tip($self, $tipValue."/".$self->{maxStars});
+            $self->set_tooltip_text($tipValue."/".$self->{maxStars});
         }
         else
         {
             # Hmmm - not sure if a / is the right symbol to use for rtl languages, perhaps it should be a \ ?
-            $self->{tooltips}->set_tip($self, $self->{maxStars}."/".$tipValue);
+            $self->set_tooltip_text($self->{maxStars}."/".$tipValue);
         }
     }
 

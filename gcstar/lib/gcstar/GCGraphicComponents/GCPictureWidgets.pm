@@ -246,7 +246,7 @@ BEGIN {
     {
         my ($self) = @_;
         my ($picWidth, $picHeight) = $self->{img}->getSize;
-        my ($buttonWidth, $buttonHeight) = ($self->allocation->width, $self->allocation->height);
+        my ($buttonWidth, $buttonHeight) = ($self->get_allocation->width, $self->get_allocation->height);
         my $x = int(($buttonWidth - $picWidth - $GCUtils::margin)/ 2);
         my $y = int(($buttonHeight -$picHeight - $GCUtils::margin)/ 2);
 
@@ -509,13 +509,13 @@ BEGIN {
             $self->{settingTip} = 1;
             if ($self->{flipActivated} && ($x > $self->{flipX}) && ($y > $self->{flipY}))
             {
-                $self->{tooltips}->set_tip($self, $self->{flipped} ?
-                                                  $self->{parent}->{lang}->{ContextImgFront} :
-                                                  $self->{parent}->{lang}->{ContextImgBack});
+                $self->set_tooltip_text($self->{flipped} ?
+                                             $self->{parent}->{lang}->{ContextImgFront} :
+                                             $self->{parent}->{lang}->{ContextImgBack});
             }
             else
             {
-                $self->{tooltips}->set_tip($self, $self->{tip});
+                $self->set_tooltip_text($self->{tip});
             }
             $self->{settingTip} = 0;
             return 0;
@@ -540,7 +540,7 @@ BEGIN {
 
         $self->{layout} = new Gtk3::Fixed;
         $self->{layout}->put($img, 0, 0);
-         $self->add($self->{layout});
+        $self->add($self->{layout});
         
         $self->{img} = $img;
         $self->{default} = $default;
@@ -554,11 +554,10 @@ BEGIN {
 
         $self->{parent} = $parent;
         $self->getMainParent;
-        $self->{tooltips} = $self->{mainParent}->{tooltips};
 
         $self->{tip} = ($default eq 'open') ? $parent->{lang}->{PanelImageTipOpen} : $parent->{lang}->{PanelImageTipView};
         $self->{tip} .= $parent->{lang}->{PanelImageTipMenu};
-        $self->{tooltips}->set_tip($self, $self->{tip});
+        $self->set_tooltip_text($self->{tip});
 
         $self->signal_connect('button_press_event' => sub {
             my ($widget, $event) = @_;
@@ -575,15 +574,15 @@ BEGIN {
         });
 
         #Drag and drop a picture on a button
-        $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
+        #GTK $self->drag_dest_set('all', ['copy','private','default','move','link','ask']);
         my $target_list = Gtk3::TargetList->new();
-        my $atom1 = Gtk3::Gdk::Atom->new('text/uri-list');
-        my $atom2 = Gtk3::Gdk::Atom->new('text/plain');
+        my $atom1 = Gtk3::Gdk::Atom::intern('text/uri-list',0);
+        my $atom2 = Gtk3::Gdk::Atom::intern('text/plain',0);
         $target_list->add($atom1, 0, 0);
         $target_list->add($atom2, 0, 0);
         if ($^O =~ /win32/i)
         {
-            my $atom2 = Gtk3::Gdk::Atom->new('DROPFILES_DND');
+            my $atom2 = Gtk3::Gdk::Atom::intern('DROPFILES_DND',0);
             $target_list->add($atom2, 0, 0);
         }
         $self->drag_dest_set_target_list($target_list);
@@ -886,7 +885,7 @@ BEGIN {
         $self->{signalHandler} = $self->signal_connect('size-allocate' => sub {
             if (($self->{realParent}) && ($self->{realParent}->isa('GCExpander')))
             {
-                my $width = $self->allocation->width - ( 2 * $GCUtils::margin) ;
+                my $width = $self->get_allocation->width - ( 2 * $GCUtils::margin) ;
                 $self->set_size_request(($width >= -1) ? $width : -1 , -1);
                 return 0;
             }
@@ -928,7 +927,7 @@ BEGIN {
         #FIXME Without this hack, the pictures are not initially shown until something is done
         #It seems to force a refresh
         Glib::Timeout->add(100, sub {
-            $self->{list}->signal_emit('size-allocate', Gtk3::Gdk::Rectangle->new(0,0,$self->{list}->allocation->width,$self->{list}->allocation->height));
+            $self->{list}->signal_emit('size-allocate', Gtk3::Gdk::Rectangle->new(0,0,$self->{list}->get_allocation->width,$self->{list}->get_allocation->height));
             return 0;
         });
     }
@@ -1023,7 +1022,7 @@ BEGIN {
         #but to be sure, we just compute its rank in the array based on coordinates.
         for my $img($self->{list}->get_children)
         {
-            my ($col, $line) = $self->{list}->child_get($img, qw(left-attach top-attach));
+            my ($col, $line) = $self->{list}->get_child_get($img, qw(left-attach top-attach));
             $orderedChildren[$self->coordToIdx($line, $col)] = $img;
         }
         return @orderedChildren;        
